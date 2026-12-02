@@ -9,6 +9,7 @@
 
 import { isRecord } from "@dashi/shape";
 import { defaultScale } from "@dashi/ui";
+import { loginWallpaper } from "./wallpaper.ts";
 
 export interface Screen {
   name: string;
@@ -55,8 +56,13 @@ export function mainScreen(screens: readonly Screen[]): string | undefined {
 /**
  * Calls `onScreens` with the screens now and whenever they change; resolves to
  * a stop function. Without the socket (an older compositor, a test) it never calls.
+ * The login screen's wallpaper (wallpaper.ts) goes with the first requests.
  */
-export async function watchScreens(onScreens: (screens: Screen[]) => void, path = process.env.DASHI_COMP_SOCKET): Promise<() => void> {
+export async function watchScreens(
+  onScreens: (screens: Screen[]) => void,
+  path = process.env.DASHI_COMP_SOCKET,
+  wallpaper: { path: string; mode: "fill" } | null = loginWallpaper(),
+): Promise<() => void> {
   if (!path) return () => {};
   let buffered = "";
   let next = 1;
@@ -87,6 +93,6 @@ export async function watchScreens(onScreens: (screens: Screen[]) => void, path 
       },
     },
   });
-  socket.write(ask("subscribe") + ask("outputs"));
+  socket.write(ask("subscribe") + ask("outputs") + (wallpaper ? ask("wallpaper", wallpaper) : ""));
   return () => socket.end();
 }

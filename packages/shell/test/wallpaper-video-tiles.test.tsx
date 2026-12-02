@@ -1,8 +1,8 @@
-// Settings › Wallpaper's saved videos (settings-app/lib/panes/wallpaper-live.tsx): looked up when the list changes, not on every draw.
+// Settings › Wallpaper's saved photos and videos (settings-app/lib/panes/wallpaper-parts.tsx): looked up when the lists change, not on every draw.
 import { expect, test } from "bun:test";
 import { type NativeTransport, render, Text } from "@mirinjs/metal";
 import { useState } from "react";
-import { useVideoTiles } from "../src/settings-app/lib/panes/wallpaper-live.tsx";
+import { useWallpaperTiles } from "../src/settings-app/lib/panes/wallpaper-parts.tsx";
 import { settle } from "./support/time.ts";
 
 test("the disk is asked about each saved video once per list, however often the section draws", async () => {
@@ -12,7 +12,7 @@ test("the disk is asked about each saved video once per list, however often the 
     return true;
   };
   function Clips({ videos, draw }: { videos: string[]; draw: number }) {
-    const tiles = useVideoTiles(videos, exists);
+    const tiles = useWallpaperTiles([], videos, exists);
     return <Text>{`${draw}: ${tiles.map((tile) => tile.title).join(", ")}`}</Text>;
   }
   let show: (next: { videos: string[]; draw: number }) => void = () => {};

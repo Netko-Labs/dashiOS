@@ -245,7 +245,7 @@
     "error": "no such file",
     "event": "wallpaper",
     "ok": false,
-    "path": "/usr/share/dashi/wallpapers/dusk.png"
+    "path": "/home/alexk/Pictures/lake.jpg"
   },
   {
     "event": "window-icon",

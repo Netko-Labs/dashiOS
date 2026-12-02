@@ -15,8 +15,8 @@ import { CORNER_NAMES, POINTER_SIZE, REDUCE_MOTION } from "../shared/appearance/
 import { type Fields, isPhotoPath, type SectionOf } from "../shared/settings/index.ts";
 import { parseSpaceNames } from "../spaces/names.ts";
 import type { SpaceNames } from "../spaces/types.ts";
-import { isWallpaperRef, WALLPAPER_MODES } from "../wallpaper/catalog.ts";
-import { FRAME_RATES, isVideoList, isVideoPath, LIVE_SHADERS, WALLPAPER_KINDS } from "../wallpaper/live/choice.ts";
+import { isWallpaperRef, LOOKS, WALLPAPER_MODES } from "../wallpaper/catalog.ts";
+import { isVideoList, isVideoPath, WALLPAPER_KINDS } from "../wallpaper/live/choice.ts";
 import { X11_SCALINGS } from "../xwayland-scale.ts";
 
 /**
@@ -104,11 +104,14 @@ export const WALLPAPER = {
   mode: literal(...WALLPAPER_MODES),
   photos: guarded(isPhotoList, `a list of up to ${MAX_PHOTOS} photos`),
   kind: literal(...WALLPAPER_KINDS),
-  shader: literal(...LIVE_SHADERS.map((shader) => shader.id)),
   video: guarded(isVideoPath, "an absolute path to an MP4, WebM, MKV, or MOV file"),
   videos: guarded(isVideoList, "a list of videos"),
-  fps: literal(...FRAME_RATES),
   pauseOnBattery: bool(),
+  follow: bool(),
+  look: literal(...LOOKS),
+  lockScreen: bool(),
+  daily: bool(),
+  changedOn: str({ pattern: /^\d{4}-\d{2}-\d{2}$/ }),
 };
 
 export const DOCK = { style: literal(...DOCK_STYLES), autohide: bool(), visible: bool(), magnify: bool() };

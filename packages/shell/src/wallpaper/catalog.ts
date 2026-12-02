@@ -1,15 +1,15 @@
 /**
- * The wallpapers Dashi ships (shell/wallpapers/, drawn by generate.ts) and
- * what settings.json's `appearance.wallpaper.path` may name: a bundled
- * wallpaper by its id ("midnight"), or a photo by absolute path. Turning a
- * choice into the compositor's `wallpaper` request is a pure function here;
- * the compositor loads the file and falls back to its built-in gradient when
- * it cannot (comp/src/wallpaper/).
+ * The wallpapers Dashi ships and what settings.json's `appearance.wallpaper` may name (design.html WP-1, decisions.md
+ * D847, D960): Mochi (the default) and Riso, each drawn in a Light and a Dark look (shell/wallpapers/, generate.ts),
+ * or a photo by absolute path. Turning a choice into the compositor's `wallpaper` request is a pure function here:
+ * Dashi's own show the look Appearance is in (while Follow Light and Dark is on, the default), and a photo is dimmed
+ * by a fifth by night; Dashi's draw their own Dark and are never dimmed. A wallpaper Dashi no longer ships (Dusk,
+ * Midnight, Dawn, Mist, Aurora) is read as the default; a person's own photo stays.
  */
 
 import { join } from "node:path";
 import { isPhotoPath } from "../shared/settings/index.ts";
-import { type FrameRate, type LiveKeys, type LiveShader, resolveLive } from "./live/choice.ts";
+import { type LiveKeys, resolveLive } from "./live/choice.ts";
 
 export const WALLPAPER_MODES = ["fill", "fit", "center"] as const;
 export type WallpaperMode = (typeof WALLPAPER_MODES)[number];
@@ -17,77 +17,100 @@ export const DEFAULT_WALLPAPER_MODE: WallpaperMode = "fill";
 
 export const isWallpaperMode = (value: unknown): value is WallpaperMode => WALLPAPER_MODES.some((mode) => mode === value);
 
+/** A wallpaper's two looks. */
+export const LOOKS = ["light", "dark"] as const;
+export type Look = (typeof LOOKS)[number];
+export const isLook = (value: unknown): value is Look => LOOKS.some((look) => look === value);
+
 export interface Bundled {
   id: string;
   title: string;
+  /** The line under its tile in Settings (WP-3). */
+  note: string;
 }
 
-/** In the order System Settings shows them; the first is the default, and is what the compositor draws by itself. */
+/** In the order System Settings shows them; the first is the default. */
 export const BUNDLED: readonly Bundled[] = [
-  { id: "dusk", title: "Dusk" },
-  { id: "midnight", title: "Midnight" },
-  { id: "dawn", title: "Dawn" },
-  { id: "mist", title: "Mist" },
-  { id: "aurora", title: "Aurora" },
+  { id: "mochi", title: "Mochi", note: "Default" },
+  { id: "riso", title: "Riso", note: "Light and Dark" },
 ];
 
-export const DEFAULT_WALLPAPER = "dusk";
+export const DEFAULT_WALLPAPER = "mochi";
+
+/** What Dashi shipped before Mochi (D847): a person on one of them is on the default now. */
+export const RETIRED_WALLPAPERS: readonly string[] = ["dusk", "midnight", "dawn", "mist", "aurora"];
 
 /** The directory the wallpapers live in, next to the shell's sources. */
 export const WALLPAPER_DIR: string = join(import.meta.dir, "..", "..", "wallpapers");
 
 const BUNDLED_ID = /^[a-z][a-z0-9-]{0,31}$/;
-/** What `appearance.wallpaper.path` may hold. */
+/** What `appearance.wallpaper.path` may hold: a name (one Dashi ships, or shipped) or a photo's path. */
 export const isWallpaperRef = (value: unknown): value is string => isPhotoPath(value) || (typeof value === "string" && BUNDLED_ID.test(value));
 
 export const isBundled = (ref: string): boolean => BUNDLED.some((entry) => entry.id === ref);
-export const bundledPath = (id: string): string => join(WALLPAPER_DIR, `${id}.png`);
-export const thumbnailPath = (id: string): string => join(WALLPAPER_DIR, `${id}.thumb.png`);
+/** A look of a wallpaper Dashi ships, as the compositor shows it. */
+export const bundledPath = (id: string, look: Look, dir: string = WALLPAPER_DIR): string => join(dir, `${id}-${look}.webp`);
+/** A look's still (400 × 250): Settings' hero and the Displays pane. */
+export const stillPath = (id: string, look: Look, dir: string = WALLPAPER_DIR): string => join(dir, `${id}-${look}.still.webp`);
+/** Its tile in Settings: the Light look left, the Dark look right. */
+export const tilePath = (id: string, dir: string = WALLPAPER_DIR): string => join(dir, `${id}.tile.webp`);
 
-/** The choice as the settings hold it: nothing set is the default wallpaper. */
+/** The choice as the settings hold it: nothing set is the default wallpaper, following Light and Dark. */
 export interface WallpaperChoice extends LiveKeys {
   path?: string | undefined;
   mode: WallpaperMode;
+  /** Follow Light and Dark (WP-3): on unless false. */
+  follow?: boolean | undefined;
+  /** The look kept while Follow Light and Dark is off; Light unless set. */
+  look?: Look | undefined;
+  /** Show on the lock screen: on unless false; off, the lock shows Dashi's default (wallpaper/lock.ts). */
+  lockScreen?: boolean | undefined;
+  /** Change every day (wallpaper/daily.ts): off unless true; `changedOn` is the day it last moved (YYYY-MM-DD). */
+  daily?: boolean | undefined;
+  changedOn?: string | undefined;
 }
 
-/** IPC `wallpaper`: an image file, the built-in gradient, one of the compositor's animated shaders, or a video it plays. */
-export type WallpaperRequest =
-  | { path: string; mode: WallpaperMode }
-  | { gradient: true; mode: WallpaperMode }
-  | { shader: LiveShader; fps: FrameRate; mode: WallpaperMode }
-  | { video: string; mode: WallpaperMode };
-
-/**
- * The compositor's `wallpaper` request for `choice`: the animated shader or
- * the video when one is chosen, else the still wallpaper. An unknown bundled
- * name is the default.
- */
-export function wallpaperRequest(choice: WallpaperChoice, dir: string = WALLPAPER_DIR): WallpaperRequest {
-  const { path, mode } = choice;
-  const live = resolveLive(choice);
-  if (live.wallpaper.kind === "shader") return { shader: live.wallpaper.shader, fps: live.fps, mode };
-  if (live.wallpaper.kind === "video") return { video: live.wallpaper.video, mode };
-  if (path === undefined || path === DEFAULT_WALLPAPER || !isWallpaperRef(path)) return { gradient: true, mode };
-  if (isPhotoPath(path)) return { path, mode };
-  return isBundled(path) ? { path: join(dir, `${path}.png`), mode } : { gradient: true, mode };
-}
-
-/** The ref the pane shows as selected. */
-export const selectedRef = (choice: WallpaperChoice): string => choice.path ?? DEFAULT_WALLPAPER;
-
-/** A still of what is behind the windows, to take colours from: a picture, or a video's first frame. */
-export type WallpaperStill = { image: string } | { video: string };
-
-/**
- * The still of `choice` (the accent's From wallpaper reads it): a bundled
- * wallpaper's small thumbnail, a photo itself, a shader's thumbnail, or a
- * video. The built-in gradient is Dusk's picture, which it draws.
- */
-export function wallpaperStill(choice: WallpaperChoice, dir: string = WALLPAPER_DIR): WallpaperStill {
-  const live = resolveLive(choice);
-  if (live.wallpaper.kind === "shader") return { image: join(dir, `live-${live.wallpaper.shader}.thumb.png`) };
-  if (live.wallpaper.kind === "video") return { video: live.wallpaper.video };
+/** The ref a stored path comes to: a photo's path, or one of Dashi's own (anything else, or nothing, is the default). */
+export function selectedRef(choice: Pick<WallpaperChoice, "path">): string {
   const { path } = choice;
-  if (path !== undefined && isPhotoPath(path)) return { image: path };
-  return { image: join(dir, `${path !== undefined && isBundled(path) ? path : DEFAULT_WALLPAPER}.thumb.png`) };
+  if (path !== undefined && isPhotoPath(path)) return path;
+  return path !== undefined && isBundled(path) ? path : DEFAULT_WALLPAPER;
+}
+
+/** The look Dashi's wallpaper shows: Appearance's while it follows Light and Dark, else the one kept. */
+export const lookFor = (choice: Pick<WallpaperChoice, "follow" | "look">, dark: boolean): Look =>
+  choice.follow === false ? (choice.look ?? "light") : dark ? "dark" : "light";
+
+/** How much light a photo loses by night while it follows Light and Dark (WP-1: a fifth). */
+export const PHOTO_NIGHT_DIM = 0.2;
+
+/** IPC `wallpaper`: a picture (a photo dimmed by night), or a video the compositor plays. */
+export type WallpaperRequest = { path: string; mode: WallpaperMode; dim?: number } | { video: string; mode: WallpaperMode };
+
+/**
+ * The compositor's `wallpaper` request for `choice` in Dark Mode or not: the video when one is chosen, else the
+ * picture: one of Dashi's own in its look (always filling the screen: it is drawn for one), or a photo as the person
+ * placed it, a fifth darker by night.
+ */
+export function wallpaperRequest(choice: WallpaperChoice, dark: boolean, dir: string = WALLPAPER_DIR): WallpaperRequest {
+  const live = resolveLive(choice);
+  if (live.wallpaper.kind === "video") return { video: live.wallpaper.video, mode: choice.mode };
+  const ref = selectedRef(choice);
+  if (!isPhotoPath(ref)) return { path: bundledPath(ref, lookFor(choice, dark), dir), mode: "fill" };
+  return dark && choice.follow !== false ? { path: ref, mode: choice.mode, dim: PHOTO_NIGHT_DIM } : { path: ref, mode: choice.mode };
+}
+
+/**
+ * What the lock shows (WP-3, Show on the lock screen): the wallpaper itself, or with the row off, Dashi's default in
+ * the look the wallpaper follows (a person's photo stays off the lock).
+ */
+export function lockChoice(choice: WallpaperChoice): WallpaperChoice {
+  return choice.lockScreen === false ? { mode: DEFAULT_WALLPAPER_MODE, follow: choice.follow, look: choice.look } : choice;
+}
+
+/** The still of what is behind the windows now, for a picture of it (Settings' hero, Displays): a still of Dashi's look, a photo itself, or none for a video. */
+export function wallpaperStill(choice: WallpaperChoice, dark: boolean, dir: string = WALLPAPER_DIR): string | null {
+  if (resolveLive(choice).wallpaper.kind === "video") return null;
+  const ref = selectedRef(choice);
+  return isPhotoPath(ref) ? ref : stillPath(ref, lookFor(choice, dark), dir);
 }

@@ -21,7 +21,7 @@ import { Page, Switch } from "../../ui.tsx";
 import { PAGE } from "../row.tsx";
 import { Setting } from "../setting.tsx";
 import { Failure, Value } from "./parts.tsx";
-import { NO_CHOOSER } from "./wallpaper-live.tsx";
+import { NO_CHOOSER } from "./wallpaper-parts.tsx";
 
 /** The picture at its row's end, a knob's size; the name's field. */
 const AVATAR = PAGE.knob;

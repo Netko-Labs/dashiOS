@@ -38,7 +38,7 @@ export class IdlePolicy {
   private blanked = false;
   private readonly stopListening: () => void;
   private readonly warned = new Set<string>();
-  /** Told when the screens go off and come back, for what should not run behind a blank screen (live wallpapers). */
+  /** Told when the screens go off and come back, for what should not run behind a blank screen (a video wallpaper). */
   onBlanked: ((blanked: boolean) => void) | null = null;
   /** Told when the person has been away for the sleep threshold; the shell puts the computer to sleep (power/). */
   onSleep: (() => void) | null = null;

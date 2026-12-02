@@ -70,8 +70,10 @@ export interface PaneContext {
   pointers?: PointerDevices;
   /** The keyboard layouts xkb knows. */
   layouts: XkbLayouts;
-  /** The desktop's file chooser for "Add Photo…" (Wallpaper). */
+  /** The desktop's file chooser for "Add a photo…" (Wallpaper). */
   chooser: PhotoChooser;
+  /** Opens the folder a file is in, in Files (Wallpaper's Show in Files). */
+  showInFiles(path: string): void;
   /** Control Center's stores and layout, for its editor (Settings › Control Center); null before the menus start. */
   controlCenter?: () => ControlCenterEditor | null;
   /** Wi-Fi, Bluetooth, sound, power, and accounts: the machine panes (services.ts). */

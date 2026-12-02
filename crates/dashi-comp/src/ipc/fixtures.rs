@@ -128,7 +128,7 @@ fn windows_and_screens(into: &mut BTreeMap<&'static str, Value>) {
     example!(into, "gpus", Nothing, none.clone(), Gpus, json!({ "gpus": [{ "card": "card1", "open": true, "draws": true, "kept": false, "screens": ["eDP-1"], "buffers": 0, "answering": true }] }));
     example!(into, "frame-stats", Nothing, none.clone(), FrameStats, json!({ "screens": [{ "output": "HDMI-A-1", "drawnBy": "card1", "shownBy": "card0", "path": "gpu-copy", "refreshMhz": 60000, "vrr": false, "seconds": 10.0, "frames": 598, "late": 2, "missedVblanks": 2, "idle": 3, "failed": 0, "waited": 0, "composeMs": { "mean": 1.25, "max": 4.5 }, "commitMs": { "mean": 0.25, "max": 0.5 }, "gpuMs": { "mean": 3.5, "max": 9.0 }, "flipMs": { "mean": 6.5, "max": 23.5 }, "startMs": 10.0 }] }));
     example!(into, "gpu-keep", GpuKeep, json!({ "card": "card0", "on": true }), Done, none.clone());
-    example!(into, "wallpaper", WallpaperParams, json!({ "shader": "aurora", "fps": 30, "mode": "fill" }), Done, none);
+    example!(into, "wallpaper", WallpaperParams, json!({ "path": "/home/alexk/Pictures/lake.jpg", "mode": "fill", "dim": 0.2 }), Done, none);
 }
 
 #[rustfmt::skip]
@@ -227,7 +227,7 @@ fn events() -> Vec<Event> {
         swipe(SwipePhase::End { cancelled: false }),
         Event::Idle { seconds: 300 },
         Event::Active,
-        Event::Wallpaper { path: Some("/usr/share/dashi/wallpapers/dusk.png".into()), ok: false, error: Some("no such file".into()) },
+        Event::Wallpaper { path: "/home/alexk/Pictures/lake.jpg".into(), ok: false, error: Some("no such file".into()) },
         Event::WindowIcon { window: 7, name: Some("accessories-text-editor".into()), path: None },
         Event::Bell { window: Some(7) },
         Event::Selection { mime_types: vec!["text/plain;charset=utf-8".into()], window: Some(7), x11: false },

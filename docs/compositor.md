@@ -57,8 +57,8 @@ shell's client:
   window is minimized or hidden however that happened.
 - **Session:** `lock.rs`, `idle/` (`protocols`, `ipc`), `keys/` (keymap,
   bindings, ❖ phases, the snippets' keywords watched as the person types, Super told to the window a button is held down in: a ❖-click, ❖ during a drag), `agent_seat/` (a second seat an agent drives, drawn
-  with its own pointer), `capture.rs`, `wallpaper/` (`request`, `live`,
-  `tick`), `outputs/` (`config`, `apply`, `place`, `report`, `chrome`).
+  with its own pointer), `capture.rs`, `wallpaper/` (`set`: a request,
+  a picture decoded and dimmed on a thread, a video; `layer`, `fit`, `video`), `outputs/` (`config`, `apply`, `place`, `report`, `chrome`).
 - **IPC (`ipc/`):** `server` (the socket and replies), `incoming` (each connection's requests, read and run), `frame`, `peer` (who connected), `table` (every method, who may ask it, what runs), `methods/` (what each does, by area, with its params and reply as serde types), `protocol/` (the IPC's one Rust definition: `Event`, `Window`, the `outputs` reply, ids and numbers that refuse what is out of range), `grants` (`ipc-clients`).
 - Text in the compositor (title bars) with cosmic-text.
 
@@ -124,7 +124,7 @@ crates/dashi-comp/src/
   background.rs     blocking work (PNG encoding, file IO) on a thread, back as a calloop event
   outputs/          `outputs`, `output`, `outputs-config`, VRR modes, `mirror` (mirror.rs)
   session/          the session client, trust, a socket's peer held by a pidfd (process.rs), lock, idle, agent input
-  wallpaper/        pictures, video (GStreamer), live looks
+  wallpaper/        pictures (a photo dimmed by night as it decodes), video (GStreamer); true black until named
 ```
 
 ## Milestones

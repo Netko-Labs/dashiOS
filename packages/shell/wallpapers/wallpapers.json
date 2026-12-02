@@ -1,0 +1,34 @@
+{
+  "mochi": {
+    "light": {
+      "clock": {
+        "top": "#A461AC",
+        "middle": "#9755A0",
+        "foot": "#894A95"
+      }
+    },
+    "dark": {
+      "clock": {
+        "top": "#F2D6FB",
+        "middle": "#E1C4EB",
+        "foot": "#CFB3DB"
+      }
+    }
+  },
+  "riso": {
+    "light": {
+      "clock": {
+        "top": "#A362AC",
+        "middle": "#8D59A9",
+        "foot": "#6F55AA"
+      }
+    },
+    "dark": {
+      "clock": {
+        "top": "#F3D6F9",
+        "middle": "#DDC6EC",
+        "foot": "#C4B8E0"
+      }
+    }
+  }
+}

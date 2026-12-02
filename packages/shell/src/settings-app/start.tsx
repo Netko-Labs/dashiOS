@@ -8,10 +8,13 @@
  */
 
 import { homedir } from "node:os";
+import { dirname } from "node:path";
+import { pathToFileURL } from "node:url";
 import type { AgentStore, AnswerStatus, Grants, Passwords } from "../agents/index.ts";
 import { registerShellApp, SETTINGS_APP_ID } from "../apps.ts";
 import type { ClipboardHistory } from "../clipboard/history.ts";
 import type { Compositor } from "../compositor/index.ts";
+import { openFile } from "../file-manager.ts";
 import { type OverlayHandle, openOverlay } from "../overlay.tsx";
 import type { PrivacyStore } from "../privacy/index.ts";
 import type { RegionStore } from "../region/index.ts";
@@ -155,6 +158,7 @@ function paneContext(
     ...(options.pointers ? { pointers: options.pointers } : {}),
     layouts: loadLayouts(),
     chooser: portalChooser(),
+    showInFiles: (path) => openFile(pathToFileURL(dirname(path)).href),
     services: options.services(),
     ...(options.controlCenter ? { controlCenter: options.controlCenter } : {}),
     about: readAbout,

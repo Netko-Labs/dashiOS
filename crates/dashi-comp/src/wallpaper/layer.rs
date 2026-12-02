@@ -18,17 +18,17 @@ use smithay::{
 
 use super::{
     fit::{self, Mode},
-    procedural::{self, Look},
     video,
 };
 
 pub(crate) struct Wallpaper {
-    pub(super) shown: Shown,
+    /// Nothing until the shell names a wallpaper: the screen's own true black shows.
+    pub(super) shown: Option<Shown>,
     pub(super) mode: Mode,
     pub(super) paused: bool,
     /// Bumped by each request: a picture or video that finishes loading for an older one is dropped.
     pub(super) generation: u64,
-    /// Event sources of the content being shown (a video's channels, a live look's timer).
+    /// Event sources of the content being shown (a picture's decode, a video's channels).
     pub(super) sources: Vec<RegistrationToken>,
     pub(super) player: Option<video::Player>,
 }
@@ -37,38 +37,18 @@ pub(crate) struct Wallpaper {
 pub(super) struct Shown {
     pub(super) buffer: MemoryRenderBuffer,
     pub(super) size: (i32, i32),
-    /// Live looks always fill; pictures and videos follow the mode.
-    pub(super) follows_mode: bool,
 }
 
 impl Default for Wallpaper {
     fn default() -> Self {
         Self {
-            shown: procedural_shown(Look::Gradient, 0.0),
+            shown: None,
             mode: Mode::Fill,
             paused: false,
             generation: 0,
             sources: Vec::new(),
             player: None,
         }
-    }
-}
-
-pub(super) fn procedural_shown(look: Look, t: f32) -> Shown {
-    let mut pixels = vec![0u8; procedural::WIDTH * procedural::HEIGHT * 4];
-    procedural::draw(look, t, &mut pixels);
-    let size = (procedural::WIDTH as i32, procedural::HEIGHT as i32);
-    Shown {
-        buffer: MemoryRenderBuffer::from_slice(
-            &pixels,
-            Fourcc::Abgr8888,
-            size,
-            1,
-            Transform::Normal,
-            None,
-        ),
-        size,
-        follows_mode: false,
     }
 }
 
@@ -85,14 +65,10 @@ impl Wallpaper {
         R: Renderer + ImportMem,
         R::TextureId: Clone + Send + 'static,
     {
-        let mode = if self.shown.follows_mode {
-            self.mode
-        } else {
-            Mode::Fill
-        };
-        let (w, h) = self.shown.size;
+        let shown = self.shown.as_ref()?;
+        let (w, h) = shown.size;
         let (src, dst) = fit::place(
-            mode,
+            self.mode,
             (f64::from(w), f64::from(h)),
             (f64::from(size.w), f64::from(size.h)),
             scale.x,
@@ -107,7 +83,7 @@ impl Wallpaper {
         MemoryRenderBufferRenderElement::from_buffer(
             renderer,
             at,
-            &self.shown.buffer,
+            &shown.buffer,
             None,
             Some(source),
             Some(dest),
@@ -119,24 +95,22 @@ impl Wallpaper {
 }
 
 /// A video frame into the shown buffer: drawn in place when the size is the same.
-pub(super) fn show_frame(shown: &mut Shown, frame: video::Frame) {
-    if !shown.follows_mode || shown.size != (frame.width, frame.height) {
-        let buffer = MemoryRenderBuffer::from_slice(
-            &frame.rgba,
-            Fourcc::Abgr8888,
-            (frame.width, frame.height),
-            1,
-            Transform::Normal,
-            None,
-        );
-        *shown = Shown {
-            buffer,
-            size: (frame.width, frame.height),
-            follows_mode: true,
-        };
-        return;
-    }
+pub(super) fn show_frame(shown: &mut Option<Shown>, frame: video::Frame) {
     let size = (frame.width, frame.height);
+    let Some(shown) = shown.as_mut().filter(|shown| shown.size == size) else {
+        *shown = Some(Shown {
+            buffer: MemoryRenderBuffer::from_slice(
+                &frame.rgba,
+                Fourcc::Abgr8888,
+                size,
+                1,
+                Transform::Normal,
+                None,
+            ),
+            size,
+        });
+        return;
+    };
     let _ = shown.buffer.render().draw(|pixels| {
         let n = pixels.len().min(frame.rgba.len());
         pixels[..n].copy_from_slice(&frame.rgba[..n]);
