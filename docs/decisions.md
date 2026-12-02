@@ -11350,3 +11350,21 @@ short words, as the rulebook is written.
   the row's end, so a long name gives way a little sooner. The Installer's rows and Calculator's tape keep the wash
   alone for now.
 - **Undo:** drop `ChosenBar` and `ChosenTick` from their rows and CO-9's two sentences.
+
+### D1106. Numbers in ink, the colour on the glyph; facts read down one edge; one format
+
+- **Date:** 2026-12-02. `v10/r-type` (T3, the roast's typographer, `mock-numbers`; challenges CO-11; reversible).
+- **Question:** CO-11 printed a widget's one number in its colour's ink: four widgets side by side were four numerals
+  in four colours (a red "18 h" for an event that is no error), so colour carried the hierarchy and the type did
+  nothing. Settings' facts (Network's Ethernet, About) set the name loud and SemiBold and the value grey at the far
+  right, in proportional figures with no common edge. Formats disagreed: "10 %" beside "42%", "2 h 00 min" beside
+  "1 h 59 min", "H 23° L 13°" beside "H 24° · L 13°". The Notes widget printed raw backticks.
+- **Choice:** a widget's number is ink, the text colour, in both modes; the colour stays on its glyph, its bars and its
+  graphs, and a low charge turns the glyph and the bar, not the number (CO-13). The battery's row of dots is a bar,
+  as the frame draws a device's (`LimitBar`). A card of facts is `Fact` rows: the name quiet at the left in a 120
+  column, the value in ink beside it, left-aligned, rows 36 tall. One format: no space before %, a span in
+  `spanWords` ("2 h", "1 h 59 min", "45 min"), a range "H 23° · L 13°". A note's preview takes its inline marks off.
+- **Cost:** the widgets lose a loud splash of colour; their colour is now a glyph and a bar. The Keep Awake countdown
+  reads "2 h" then "1 h 59 min", so its width changes once at the hour.
+- **Undo:** `cardColours.value` back to `colourOf(…, "value")`; `Fact` back to `Setting` and `Value`; the formats in
+  the T3 commit.

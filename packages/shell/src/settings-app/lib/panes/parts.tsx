@@ -1,14 +1,73 @@
 /**
  * Small pieces the panes share beyond ui.tsx's: a value at the end of a row,
- * the row-end button, a list row, a round icon, a destructive action that
- * confirms in place, and a failure's sentence.
+ * a fact in a card of facts, the row-end button, a list row, a round icon, a
+ * destructive action that confirms in place, and a failure's sentence.
  */
 
 import { Button, CLEAR, Knob, SPACE, TYPE, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import { useColors } from "../../colors.ts";
+import { type SettingId, settingRow } from "../../registry/index.ts";
+import { Spot } from "../../spot.tsx";
 import { PAGE, useCardRow } from "../row.tsx";
+
+/** A fact row's measures (D1106): its name in a column 120 wide, the row at least 36 tall, 8 above and below. */
+export const FACT = { label: 120, row: 36, pad: SPACE.m } as const;
+
+/**
+ * A fact in a card of facts (SE-6; decisions.md D1106): its name quiet at the left, in a column of its own, and its
+ * value in ink beside it, left-aligned, so the card reads down one edge and the facts are the loud part; a value of
+ * more lines stacks, and `detail` is a quieter line under it. A Spot, so a link or the search lands on it.
+ */
+export function Fact({
+  id,
+  title,
+  detail,
+  testID,
+  children,
+}: {
+  id: SettingId;
+  title?: string;
+  detail?: string;
+  testID?: string;
+  children: string | readonly string[];
+}) {
+  const colors = useColors();
+  useCardRow(false);
+  const lines = typeof children === "string" ? [children] : children;
+  return (
+    <Spot id={id}>
+      <View
+        style={{
+          minHeight: FACT.row,
+          flexDirection: "row",
+          alignItems: "flex-start",
+          gap: PAGE.gap,
+          paddingTop: FACT.pad,
+          paddingBottom: FACT.pad,
+          paddingLeft: PAGE.inset,
+          paddingRight: PAGE.inset,
+        }}
+      >
+        <View style={{ width: FACT.label, flexShrink: 0 }}>
+          <Text numberOfLines={1} style={{ fontSize: TYPE.panel.body.size, color: colors.textMuted }}>
+            {title ?? settingRow(id).title}
+          </Text>
+        </View>
+        <View {...(testID !== undefined ? { testID } : {})} style={{ flex: 1, minWidth: 0, flexDirection: "column" }}>
+          {lines.map((line, index) => (
+            // Lines of a value never reorder.
+            <Text key={index} numberOfLines={1} style={{ fontSize: TYPE.panel.body.size, color: colors.text }}>
+              {line}
+            </Text>
+          ))}
+          {detail !== undefined && <Text style={{ fontSize: TYPE.panel.detail.size, color: colors.textMuted }}>{detail}</Text>}
+        </View>
+      </View>
+    </Spot>
+  );
+}
 
 /** A value at the end of a row, muted and right-aligned (several lines stack). */
 export function Value({ children, testID }: { children: string | readonly string[]; testID?: string }) {

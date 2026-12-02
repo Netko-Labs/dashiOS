@@ -20,3 +20,4 @@ export {
 export { elapsedText } from "./elapsed.ts";
 export type { Timers } from "./real-timers.ts";
 export { realTimers } from "./real-timers.ts";
+export { spanWords } from "./span.ts";

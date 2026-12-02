@@ -2,7 +2,8 @@
  * Network's wired and private links, as the Network frames draw them (desktop-settings-network-*): one card of the
  * things with colours of their own (SE-18), each VPN on mauve under a shield and each Ethernet port on blue under its
  * plug, white glyphs on the colour's tile in both modes (CO-14); a link that is up says so in success's green with a
- * tick. An Ethernet port's facts (address, router, DNS, MAC) follow in a card of plain facts, with no knobs (SE-6).
+ * tick. An Ethernet port's facts (address, router, DNS, MAC) follow in a card of plain facts, with no knobs (SE-6):
+ * each name quiet at the left and its value in ink beside it, left-aligned (`Fact`, D1106).
  */
 
 import { CHECK, Knob, type RistrettoName, SPACE, TYPE, WEIGHT } from "@dashi/ui";
@@ -14,8 +15,7 @@ import { useColors } from "../../colors.ts";
 import { Spot } from "../../spot.tsx";
 import { Switch } from "../../ui.tsx";
 import { PAGE } from "../row.tsx";
-import { Setting } from "../setting.tsx";
-import { Failure, ListRow, Value } from "./parts.tsx";
+import { Fact, Failure, ListRow, Value } from "./parts.tsx";
 
 /** A thing with a colour of its own: its glyph white on that colour's tile (SE-18, CO-14). */
 const Thing = ({ glyph, colour }: { glyph: string; colour: RistrettoName }) => <Knob glyph={glyph} size={PAGE.knob} colour={colour} />;
@@ -74,30 +74,22 @@ function EthernetFacts({ device, named }: { device: EthernetInfo; named: boolean
       <Group testID={`net-ethernet:${device.name}`}>
         {device.connected && (
           <>
-            <Setting id="network/ip-address">
-              <Value testID="net-ethernet-ip">{device.address ?? "Unknown"}</Value>
-            </Setting>
-            {device.mask !== null && (
-              <Setting id="network/subnet-mask">
-                <Value>{device.mask}</Value>
-              </Setting>
-            )}
-            {device.router !== null && (
-              <Setting id="network/router">
-                <Value>{device.router}</Value>
-              </Setting>
-            )}
+            <Fact id="network/ip-address" testID="net-ethernet-ip">
+              {device.address ?? "Unknown"}
+            </Fact>
+            {device.mask !== null && <Fact id="network/subnet-mask">{device.mask}</Fact>}
+            {device.router !== null && <Fact id="network/router">{device.router}</Fact>}
             {device.dns.length > 0 && (
-              <Setting id="network/dns-servers">
-                <Value testID="net-ethernet-dns">{device.dns}</Value>
-              </Setting>
+              <Fact id="network/dns-servers" testID="net-ethernet-dns">
+                {device.dns}
+              </Fact>
             )}
           </>
         )}
         {device.mac !== null && (
-          <Setting id="network/mac-address">
-            <Value testID="net-ethernet-mac">{device.mac}</Value>
-          </Setting>
+          <Fact id="network/mac-address" testID="net-ethernet-mac">
+            {device.mac}
+          </Fact>
         )}
       </Group>
     </>

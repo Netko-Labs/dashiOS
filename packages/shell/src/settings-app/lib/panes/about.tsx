@@ -1,7 +1,8 @@
 /**
  * About: Dashi and the machine it runs on. It opens with its first card, not
  * a hero (SE-A33): the system's name and version first. A reading it can't
- * make leaves its row out; "Unknown" never shows (SE-17).
+ * make leaves its row out; "Unknown" never shows (SE-17). Its facts are
+ * `Fact`s: each name quiet, its value in ink beside it (D1106).
  */
 
 import { useMemo } from "react";
@@ -10,7 +11,7 @@ import { formatMemory, formatStorage, versionLine } from "../../../shared/machin
 import type { PaneContext } from "../../context.ts";
 import { Page } from "../../ui.tsx";
 import { Setting } from "../setting.tsx";
-import { Value } from "./parts.tsx";
+import { Fact } from "./parts.tsx";
 
 export function AboutPane({ about, openSetup }: Pick<PaneContext, "about" | "openSetup">) {
   // Read once when the pane opens; none of it changes while Settings is up.
@@ -19,39 +20,37 @@ export function AboutPane({ about, openSetup }: Pick<PaneContext, "about" | "ope
   return (
     <Page title="About">
       <Group testID="about-system">
-        <Setting id="about/version" title={info.os?.name ?? "Dashi"}>
-          <Value testID="about-version">{versionLine(info)}</Value>
-        </Setting>
-        <Setting id="about/name">
-          <Value>{info.hostname}</Value>
-        </Setting>
+        <Fact id="about/version" title={info.os?.name ?? "Dashi"} testID="about-version">
+          {versionLine(info)}
+        </Fact>
+        <Fact id="about/name">{info.hostname}</Fact>
         {info.base !== null && (
-          <Setting id="about/based-on">
-            <Value testID="about-base">{info.base}</Value>
-          </Setting>
+          <Fact id="about/based-on" testID="about-base">
+            {info.base}
+          </Fact>
         )}
-        <Setting id="about/kernel">
-          <Value testID="about-kernel">{info.kernel}</Value>
-        </Setting>
+        <Fact id="about/kernel" testID="about-kernel">
+          {info.kernel}
+        </Fact>
       </Group>
       <Group testID="about-hardware">
         {cpu !== null && (
-          <Setting id="about/processor">
-            <Value testID="about-cpu">{cpu}</Value>
-          </Setting>
+          <Fact id="about/processor" testID="about-cpu">
+            {cpu}
+          </Fact>
         )}
-        <Setting id="about/memory">
-          <Value testID="about-memory">{formatMemory(info.memory)}</Value>
-        </Setting>
+        <Fact id="about/memory" testID="about-memory">
+          {formatMemory(info.memory)}
+        </Fact>
         {info.gpus.length > 0 && (
-          <Setting id="about/graphics">
-            <Value testID="about-gpu">{info.gpus}</Value>
-          </Setting>
+          <Fact id="about/graphics" testID="about-gpu">
+            {info.gpus}
+          </Fact>
         )}
         {info.disk !== null && (
-          <Setting id="about/storage" detail={`${formatStorage(info.disk.free)} available`}>
-            <Value testID="about-disk">{formatStorage(info.disk.total)}</Value>
-          </Setting>
+          <Fact id="about/storage" detail={`${formatStorage(info.disk.free)} available`} testID="about-disk">
+            {formatStorage(info.disk.total)}
+          </Fact>
         )}
       </Group>
       <Group testID="about-setup">

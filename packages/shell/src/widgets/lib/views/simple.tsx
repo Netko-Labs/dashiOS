@@ -1,6 +1,6 @@
 /** Clock and World Clocks (no colour), Battery (green) and System (green: the machine's activity, CO-11). */
 
-import { SPACE } from "@dashi/ui";
+import { LimitBar, SPACE } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
 import { useEffect } from "react";
 import { hereZone, zoneCity } from "../../../shared/calendar/index.ts";
@@ -105,6 +105,9 @@ const batteryWords = (state: string, percent: number, minutes: number | undefine
   return percent < CHARGE.low ? "Low" : "On battery";
 };
 
+/** The battery's bar, under its words (D1106). */
+const BATTERY_BAR = 6;
+
 /** A charge under these is a reading in warning's peach, then error's red (CO-13). */
 const CHARGE = { low: 20, critical: 10 } as const;
 
@@ -113,7 +116,6 @@ const chargeColour = (percent: number): "red" | "peach" | null => (percent < CHA
 
 export function BatteryWidget({ size }: { size: WidgetSize }) {
   const { hub, colours, tally } = useWidgetEnv();
-  const c = useCard();
   const battery = useSource(hub?.system, { battery: null }).battery;
   if (!battery)
     return (
@@ -127,23 +129,25 @@ export function BatteryWidget({ size }: { size: WidgetSize }) {
   const words = batteryWords(battery.state, battery.percent, battery.minutesLeft);
   const low = chargeColour(battery.percent);
   const house = { down: tally.houseDown, onAir: false };
+  // The number is ink (D1106); a low charge's peach or red is on the glyph and the bar (CO-13).
+  const lowMark = low ? colourOf(colours, low, house, "mark") : undefined;
   return (
     <>
-      <Head left={<Lab>{battery.state === "charging" ? "Charging" : "This laptop"}</Lab>} right={<Glyph name="bolt" size={13} tone="mark" />} />
-      <Grow />
-      <Num
-        value={String(battery.percent)}
-        unit="%"
-        size={size === "compact" ? 40 : 76}
-        weight={battery.percent / 100}
-        {...(low ? { ink: colourOf(colours, low, house) } : {})}
+      <Head
+        left={<Lab>{battery.state === "charging" ? "Charging" : "This laptop"}</Lab>}
+        right={<Glyph name="bolt" size={13} tone="mark" {...(lowMark ? { color: lowMark } : {})} />}
       />
+      <Grow />
+      <Num value={String(battery.percent)} unit="%" size={size === "compact" ? 40 : 76} weight={battery.percent / 100} />
       {size === "small" ? (
         <>
           <Grow />
           <Words>{words}</Words>
-          <View style={{ height: 7 }} />
-          <DotRow count={20} value={battery.percent / 100} pitch={7.2} radius={0.3} lit={low ? colourOf(colours, low, house, "mark") : c.mark} unlit={c.off} />
+          <View style={{ height: SPACE.m }} />
+          {/* The charge as a bar, as the frame draws a device's (CO-11): green, peach under 20, red under 10. */}
+          <View style={{ flexDirection: "row", alignSelf: "stretch" }}>
+            <LimitBar percent={battery.percent} limit={null} height={BATTERY_BAR} />
+          </View>
         </>
       ) : (
         <Meta>{words}</Meta>
@@ -168,7 +172,7 @@ export function SystemWidget({ size }: { size: WidgetSize }) {
     );
   const rows: [string, string][] = [
     ["Memory", `${load.memoryUsed} / ${load.memoryTotal} GB`],
-    ...(load.graphics === null ? [] : [["Graphics", `${load.graphics} %`] as [string, string]]),
+    ...(load.graphics === null ? [] : [["Graphics", `${load.graphics}%`] as [string, string]]),
   ];
   return (
     <>
