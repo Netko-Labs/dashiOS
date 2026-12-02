@@ -143,6 +143,7 @@ function youOf(props: LockScreenProps, signIn: SignIn): YouProps {
     hint: signIn.hint,
     error: signIn.status === "wrong",
     shake: signIn.shake,
+    nod: signIn.nod,
   };
 }
 

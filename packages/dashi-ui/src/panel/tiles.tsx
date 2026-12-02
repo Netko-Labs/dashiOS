@@ -19,15 +19,19 @@
  * tile battery-tile.tsx. A dimmed tile is an applet's that isn't running (CC-3).
  */
 
-import { Svg, Text, View } from "@mirinjs/metal";
+import { type PointerInfo, Svg, Text, View } from "@mirinjs/metal";
+import { useControlState } from "../control-state.tsx";
 import { useFocusGap } from "../frosted.tsx";
 import { type ControlPalette, ON_COLOUR, OPACITY, pill, type RistrettoName, SPACE, TYPE, toneOf, useDark, WEIGHT } from "../theme/index.ts";
 import { useControlColors } from "./colors.ts";
+import { pressInset, usePressWeight } from "./motion.ts";
 
 /** A tile's measures (the frames' Control Center): its corners, its knob and glyph, a slider's bar and its chip, the battery's bar. */
 export const TILE = {
   /** Every tile's corners, on or off. */
   radius: 18,
+  /** A tile's height (the grid's row, 62): what a press weighs on. */
+  row: 62,
   /** The hairline round a tile. */
   edge: 1,
   /** A wide tile's knob, a circle. */
@@ -85,19 +89,32 @@ export function knobLook(look: Pick<TileLook, "on" | "colour" | "deep">, colors:
   return { fill: colors.on, glyph: colors.onInk };
 }
 
+/** One press (M3, D1193): the tile held gives up `pressInset` on each side, as if 94 % of itself, and springs back. */
+function usePressed(): { onPointer?: (event: PointerInfo) => void; margin: number } {
+  const press = useControlState();
+  const weight = usePressWeight(press.pressed);
+  return { ...(press.onPointer ? { onPointer: press.onPointer } : {}), margin: pressInset(weight, TILE.row) };
+}
+
 export function WideTile({ look, onToggle, onOpen }: { look: TileLook } & TilePress) {
   const colors = useControlColors();
   const knob = knobLook(look, colors, useDark());
   const gap = useFocusGap(false, colors.onInk);
+  const { margin, ...press } = usePressed();
   return (
     <View
       testID={look.testID}
+      {...press}
       onPress={onOpen ?? onToggle}
       accessibilityRole={onOpen ? "button" : "switch"}
       accessibilityLabel={look.title}
       accessibilityState={{ checked: look.on }}
       style={{
         flex: 1,
+        marginTop: margin,
+        marginBottom: margin,
+        marginLeft: margin,
+        marginRight: margin,
         flexDirection: "row",
         alignItems: "center",
         gap: SPACE.gap,
@@ -150,15 +167,21 @@ export function RoundTile({ look, onToggle, onOpen }: { look: TileLook } & TileP
   const colors = useControlColors();
   const knob = knobLook(look, colors, useDark());
   const gap = useFocusGap(false, colors.onInk);
+  const { margin, ...press } = usePressed();
   return (
     <View
       testID={look.testID}
+      {...press}
       onPress={onToggle ?? onOpen}
       accessibilityRole="switch"
       accessibilityLabel={look.title}
       accessibilityState={{ checked: look.on }}
       style={{
         flex: 1,
+        marginTop: margin,
+        marginBottom: margin,
+        marginLeft: margin,
+        marginRight: margin,
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",

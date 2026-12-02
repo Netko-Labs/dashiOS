@@ -107,6 +107,7 @@ export {
   type PanelEdge,
   panelEdge,
   panelFieldGround,
+  pressInset,
   RoundTile,
   type SliderLook,
   SliderTile,
@@ -119,6 +120,7 @@ export {
   useControlColors,
   useGrow,
   usePanelEdge,
+  usePressWeight,
   useSpring,
   WideTile,
 } from "./panel/index.ts";

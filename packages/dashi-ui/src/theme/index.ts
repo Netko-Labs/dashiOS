@@ -36,10 +36,12 @@ export { GNOME_ACCENT, GTK_DARK, GTK_LIGHT, type GtkNamedColors, type GtkStatusC
 export { deepen, deltaE, hexToOklch, maxChroma, type Oklch, oklchToHex } from "./lib/oklch.ts";
 export { LOCK_SCREEN } from "./lock.ts";
 export {
+  BREATH,
   CURVE,
   DELAY,
   MOTION,
   OPACITY,
+  PRESS,
   pill,
   RADIUS,
   SHADOW,

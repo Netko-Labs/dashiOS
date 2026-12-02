@@ -1,7 +1,8 @@
 /**
  * Signing in on one screen (LK-4, LK-5; decisions.md D988): the password typed, its check, and what the line
  * under the field says. Enter checks it (the controller enforces the waits after misses); a wrong one empties
- * the field, turns its edge red's ink, says why and shakes the field (240 ms, none under Reduce Motion). A press
+ * the field, turns its edge red's ink at once, says why and shakes it in two damped beats while the face nods
+ * "no" (the jelly "no": 340 ms in all, none under Reduce Motion; M3, D1193). A press
  * on a card waits for the password and then opens what it asked ("Unlock to open Calendar"). While a password
  * is checked the lock doesn't go back to rest.
  */
@@ -10,7 +11,7 @@ import { LOCK_SCREEN } from "@dashi/ui";
 import { useState } from "react";
 import type { Verdict } from "./attempts.ts";
 import { useFrames } from "./frames.ts";
-import { shakeAt } from "./motion.ts";
+import { nodAt, shakeAt } from "./motion.ts";
 import type { LockScene } from "./scene.ts";
 
 /** The line under the field for each moment. */
@@ -31,6 +32,8 @@ export interface SignIn {
   status: SignInStatus;
   hint: string;
   shake: number;
+  /** The face's nod with the field's shake (M3's jelly "no"). */
+  nod: number;
   type: (text: string) => void;
   submit: () => Promise<void>;
   /** Forget what was typed (back to rest). */
@@ -84,6 +87,7 @@ export function useSignIn({ scene, onSubmit, waitMs, reduced }: SignInNeeds): Si
     status,
     hint,
     shake: wrongAt === null ? 0 : shakeAt(now - wrongAt, reduced),
+    nod: wrongAt === null ? 0 : nodAt(now - wrongAt, reduced),
     type: (text) => {
       scene.touch();
       setPassword(text);

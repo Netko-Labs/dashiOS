@@ -7,7 +7,7 @@
  * for a white glyph on a knob.
  */
 
-import { Svg, View } from "@mirinjs/metal";
+import { type Pulse, Svg, View } from "@mirinjs/metal";
 import { OPACITY, type RistrettoName, toneOf, useDark } from "./theme/index.ts";
 
 const svg = (body: string): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">${body}</svg>`;
@@ -34,14 +34,29 @@ export const STEAM_COLOUR: RistrettoName = "rosewater";
  * The bowl at `size`, its steam over it: the bowl in `ink` (the words' colour where it stands), the steam in
  * rosewater's glyph tone (by day deepened until it holds 3:1 on white, by night its Dark tone), or `steamInk`.
  */
-export function Bowl({ size, ink, steam: amount = "lit", steamInk, testID }: { size: number; ink: string; steam?: Steam; steamInk?: string; testID?: string }) {
+export function Bowl({
+  size,
+  ink,
+  steam: amount = "lit",
+  steamInk,
+  breath,
+  testID,
+}: {
+  size: number;
+  ink: string;
+  steam?: Steam;
+  steamInk?: string;
+  /** The steam breathes on the one heartbeat (`BREATH`, M3), where the host can: what is kept warm is alive. */
+  breath?: Pulse;
+  testID?: string;
+}) {
   const dark = useDark();
   const steamColour = steamInk ?? toneOf(STEAM_COLOUR, dark).glyph;
   return (
     <View testID={testID} style={{ width: size, height: size }}>
       <Svg markup={BOWL} size={size} color={ink} />
       {amount !== "none" && (
-        <View testID={testID ? `${testID}:steam` : undefined} style={{ position: "absolute", left: 0, top: 0 }}>
+        <View testID={testID ? `${testID}:steam` : undefined} {...(breath ? { pulse: breath } : {})} style={{ position: "absolute", left: 0, top: 0 }}>
           <Svg markup={STEAM} size={size} color={steamColour} {...(amount === "faint" ? { opacity: OPACITY.half } : {})} />
         </View>
       )}

@@ -86,8 +86,10 @@ const REACH = {
  * The motion (LK-4's table, in ms from the reach). The frost and the clock's step 0–`clockMs`; the glass
  * turning to ink `inkFrom`–`inkTo`, linear; the rest leaving 0–`leaveMs`; you rising 0–`riseMs`; the field
  * fading in and growing from `fieldGrow` `fieldFrom`–`fieldTo`; the rest arriving `arriveFrom`–`arriveTo`.
- * Back to rest takes `backMs`; 10 s with nothing typed goes back (`idleMs`). A wrong password shakes
- * the field `shakes` times `shake` points in `wrongMs`. Under Reduce Motion the rest fades out
+ * Back to rest takes `backMs`; 10 s with nothing typed goes back (`idleMs`). A wrong password is the jelly
+ * "no" (M3, D1193): the field's ring flinches red at once and holds still `flinchMs`, then shakes in `beats`
+ * (points across, each a half-beat, damped), the face nodding `nod` of it with them, settled by `wrongMs`.
+ * Under Reduce Motion nothing moves: the ring turns red, no more. Under Reduce Motion the rest fades out
  * 0–`reduced.leaveMs` and the sign-in fades in `reduced.inFrom`–`reduced.inTo`. The pointer reaches once it
  * moves `pointer` points; a frame of the motion is `frameMs`.
  */
@@ -105,9 +107,11 @@ const MOTION = {
   arriveTo: 300,
   backMs: 240,
   idleMs: 10_000,
-  wrongMs: 240,
-  shakes: 3,
-  shake: 6,
+  wrongMs: 340,
+  flinchMs: 100,
+  beats: [9, -6, 3],
+  beatsMs: 200,
+  nod: 1 / 3,
   reduced: { leaveMs: 80, inFrom: 80, inTo: 200 },
   pointer: 8,
   frameMs: 16,

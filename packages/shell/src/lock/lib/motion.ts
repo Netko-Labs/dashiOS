@@ -88,9 +88,18 @@ export function backFrame(ms: number, reduced = false): ReachFrame {
 export const REACH_MS = M.totalMs;
 export const BACK_MS = M.backMs;
 
-/** A wrong password: the field's offset across `ms` in (3 shakes of 6 points in 240 ms, ease-in-out); none under Reduce Motion. */
+/**
+ * A wrong password, the jelly "no" (M3, D1193): the field's offset across `ms` in. Still for the flinch (the ring
+ * turns red at once), then the beats, each a half sine of its points (9 right, 6 left, 3 right) in `beatsMs`, then
+ * still again; none under Reduce Motion.
+ */
 export function shakeAt(ms: number, reduced = false): number {
-  if (reduced || ms <= 0 || ms >= M.wrongMs) return 0;
-  const t = ms / M.wrongMs;
-  return Math.sin(t * M.shakes * 2 * Math.PI) * M.shake * (1 - CURVE.inOut(t));
+  const into = ms - M.flinchMs;
+  if (reduced || into <= 0 || into >= M.beatsMs) return 0;
+  const each = M.beatsMs / M.beats.length;
+  const beat = Math.min(M.beats.length - 1, Math.floor(into / each));
+  return (M.beats[beat] ?? 0) * Math.sin(((into - beat * each) / each) * Math.PI);
 }
+
+/** The face's nod with the field's beats: `nod` of their offset, the head shaking "no". */
+export const nodAt = (ms: number, reduced = false): number => shakeAt(ms, reduced) * M.nod;

@@ -11345,3 +11345,24 @@ short words, as the rulebook is written.
   theme names it (`windowShapes.rest`, `pebble`, `edge`, `glyph`; `WINDOW_LIGHTS`).
 - **Cost:** colour is earned, so a glance no longer finds close by its red; the shapes still say what they do.
 - **Undo:** revert the M4 commit (design.html's table goes back with it).
+
+### D1193. One heartbeat, one press, one jelly "no"
+
+- **Date:** 2026-12-02. `v10/r-motion` (M3; reversible; the delight roast's `mock-beat`). **Changes design.html's
+  MO-2** (three more exceptions) and **adds MO-5**; AN-3's breaths and the lock's wrong-password row change with it.
+- **Question:** what is alive looked switched off (each pulse on its own clock, most none), a press changed only a
+  colour, and a wrong password only turned the field red.
+- **Choice:** *one heartbeat:* `BREATH` (4 s, opacity 1 → 0.55 → 1, 4 steps a second) on mirin's `pulse`, which now
+  keeps time from the wall clock's day (mirin `pulse.rs`, `Clock`), so every host (bar, Dock, widgets) breathes in
+  step; the Now tag, Keep Awake's steam while it is on, and a lamp that asks (three breaths, then it holds: AN-3)
+  breathe it. The agents' mark is r-agents' (A1, A3) to put on it. *One press:* `PRESS.held` (0.94): a Control
+  Center tile and a Dock tile held give up that much on each side (Metal has no transforms: margins on the tile,
+  the Dock's picture drawn smaller in its box) and let go on the documented spring; none under Reduce Motion.
+  *The jelly "no":* the field's ring turns red at once, it holds still 100 ms, then shakes in half sines of 9, 6
+  and 3 points over 200 ms, the face nodding a third of it (no rotation in Metal, so a nod, not a tilt); nothing
+  moves under Reduce Motion. The words stay "Wrong password. Try again." (the naming is T5's).
+- **Not done:** the press on the kit's `Button` (its size is its content's; a press would move its row) and the
+  Battery Saver's pause; Glance's clock.
+- **Cost:** a loop runs for as long as Keep Awake is on (4 steps a second in the bar's host; mirin draws nothing
+  between steps); the attention lamp's breaths take 12 s, not 4.8.
+- **Undo:** revert the M3 commits (Dashi's and mirin's).
