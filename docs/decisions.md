@@ -11293,3 +11293,22 @@ short words, as the rulebook is written.
   day, white at 18 % by night) under a white knob with the small shadow; on glass (Control Center) it keeps the glass
   edge round its muted knob (CO-6).
 - **Undo:** `offEdge` for the panel look whatever the ground, and its muted knob, in `switch.tsx`.
+
+### D1160. [X2] A Control Center tile says its state in words and a shape: On or Off, and a tick on a knob that is on
+
+- **Date:** 2026-12-02. `v10/r-access` (the roast's X2, `mock-state`; reversible; the kit's `panel/tiles.tsx`,
+  `theme/tones.ts`, Control Center's `lookOf`, Keep Awake's `tileLine`).
+- **Question:** a tile's state was its knob's colour alone: Focus and Dark said only their names, on and off
+  differing by a disc going from a well to lavender; Keep Awake, off while an app held the computer awake, said
+  "Awake: Firefox", which reads as on; green's knob held its white glyph at 2.89:1, under CO-6's 3:1 for a glyph.
+- **Choice:** a knob that is on wears a tick at its foot (a 14 disc of the text under a white tick, ringed in white;
+  by night the text's disc under a black tick, ringed in black); a round tile says its state under its name, 10.5 in
+  the sub (On or Off; a status what it is, "Connected"; a page its line; a button nothing), its disc 28 (was 32) and
+  glyph 16 so both lines fit the 62 tile; Keep Awake's line says On or Off first ("Off · Firefox", "On · 2 h 00 min").
+  The knob keeps CC-1's tones: the mock's deeper discs (4.5:1, the deep words tone) would change CC-1's colours, which
+  the brief keeps, so only a Light tone under CO-6's 3:1 walks to its deep glyph tone by day (green, `#33AB00`, a new
+  `knob` job in `toneOf`).
+- **Why:** colour alone fails colour-blind people, low vision and glare; the words and the tick cost one line and one
+  disc. The launcher's chosen row (r-type's T4) and attention's pink count (r-agents' A1) are other items.
+- **Undo:** revert the commit: `knob` back to `tile` in `knobLook`, no `KnobTick`, the round tile's single word and
+  32 disc, and `tileLine`'s "Awake:" and bare time.
