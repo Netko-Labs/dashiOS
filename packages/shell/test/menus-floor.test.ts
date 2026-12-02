@@ -51,3 +51,10 @@ test("the banners name their apps' glyph colours as marks, and red's dot when on
   expect(bannerNeeds([banner("keep-awake", "normal", true)])).toEqual([]);
   expect(bannerNeeds([])).toEqual([]);
 });
+
+test("the widget area names its widgets' colours as marks", () => {
+  expect(popoverNeeds({ popover: { kind: "notification-center" }, appName: null, context: null }, "mauve", ["red", "sky"])).toEqual([
+    { colour: "red", as: "mark" },
+    { colour: "sky", as: "mark" },
+  ]);
+});

@@ -10879,7 +10879,9 @@ short words, as the rulebook is written.
   colour (CC-1); a wide tile's line is 11.5 in the sub at full strength and a round tile's word 10.5 SemiBold in the
   text (words are the text and the sub, GL-1: the floor counts the sub, never a dimmed text). The battery row, Now
   Playing (62, its sleeve a 40 square at a card's corners) and Keep Awake's menu's quiet disc take the same dress.
-  The panel keeps its 28 corners and 12 of padding (the frames' 26 and 11 are within a point).
+  The panel keeps its 28 corners and 12 of padding (the frames' 26 and 11 are within a point). The off knob and the
+  tile no longer wear the glass control edge (CO-6's 3:1 outline): the frames draw the tile's fill under a 6 %
+  hairline and the knob's well, nothing more, and the frames win where a rule isn't the owner's.
 - **Cost:** Control Center is 36 points taller in the default layout; a saved layout with a tall slider pair grows by
   18.
 - **Undo:** `GRID.row` back to 56, `TILE` back to `{ radius: { off: 28, on: 18 }, knob: 44 }` and the knob's corner.
@@ -10921,8 +10923,9 @@ short words, as the rulebook is written.
   words at 4.5:1 or a mark at 3:1, on the glass or on its fill, modelled as the host composites it in sRGB) into the
   one ink whose plain floor asks every ground they ask; a need no ground can meet (a pale Light tone by day) is left
   out rather than turning the glass solid. The popover names Control Center's words on its tiles' fill (and the
-  accent's ink there while Keep Awake's page shows Allow Sleep) and a menu's red row while one shows
-  (`menus/floor.ts`); the banners name their glyphs' colours (`notifications/floor.ts`). `GlassSync.name` re-sends the
+  accent's ink there while Keep Awake's page shows Allow Sleep), a menu's red row while one shows, and the widget
+  area its widgets' colours as marks (`menus/floor.ts`); the banners name their glyphs' colours
+  (`notifications/floor.ts`). `GlassSync.name` re-sends the
   style only when a floor changes.
 - **Cost:** by night Control Center's glass goes darker over a bright glow than the plain floor would make it.
 - **Undo:** stop naming (`GlassSync.name` unused); `floors` is optional on the wire.
