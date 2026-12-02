@@ -10,7 +10,7 @@ import { CURVE, useDark } from "@dashi/ui";
 import { Image, useWindowGlass, View } from "@mirinjs/metal";
 import { useEffect, useRef, useState } from "react";
 import { pictureFile } from "../../shared/icons/index.ts";
-import { type AndonPlace, type KeyState, keyLamps, type Lamp, lampPicture } from "./andon.ts";
+import { type AndonPlace, type KeyState, keyLamps, type Lamp, type LampClip, lampPicture } from "./andon.ts";
 
 /** The motion table (design.html "Andon's glow"), in ms. */
 export const ANDON_MOTION = {
@@ -95,7 +95,19 @@ function useLampLevel(role: Lamp["role"], on: boolean): number {
 }
 
 /** One role's lamp under a key of `side`, kept while it fades out. */
-function RoleLamp({ kind, lamps, side, place }: { kind: Lamp["role"]; lamps: readonly Lamp[]; side: number; place: AndonPlace }) {
+function RoleLamp({
+  kind,
+  lamps,
+  side,
+  place,
+  clip,
+}: {
+  kind: Lamp["role"];
+  lamps: readonly Lamp[];
+  side: number;
+  place: AndonPlace;
+  clip?: LampClip | undefined;
+}) {
   const mode = useDark() ? "dark" : "light";
   const solid = !useWindowGlass().available;
   const now = lamps.find((lamp) => lamp.role === kind);
@@ -104,7 +116,7 @@ function RoleLamp({ kind, lamps, side, place }: { kind: Lamp["role"]; lamps: rea
   const level = useLampLevel(kind, now !== undefined);
   const lamp = now ?? last.current;
   if (!lamp || level <= 0.001) return null;
-  const picture = lampPicture(lamp, side, mode, solid);
+  const picture = lampPicture(lamp, side, mode, solid, clip);
   const source = pictureFile(`lamp-${place}-${kind}-${mode}${solid ? "-solid" : ""}`, picture.svg);
   return (
     <View style={{ position: "absolute", left: picture.x, top: picture.y, width: picture.width, height: picture.height }}>
@@ -120,16 +132,18 @@ export interface KeyLampsProps {
   side: number;
   /** The app's own colour (its tile's; another maker's glow), or null. */
   colour: string | null;
+  /** The panel the lamps lie in, from the key's top left: a lamp reaching into its rounded corners is cut to it. */
+  clip?: LampClip | undefined;
 }
 
 /** Every lamp of one key, each fading on its own; drawn behind the key (the caller places it under the icons). */
-export function KeyLamps({ state, place, side, colour }: KeyLampsProps) {
+export function KeyLamps({ state, place, side, colour, clip }: KeyLampsProps) {
   const lamps = keyLamps(state, place, useDark() ? "dark" : "light", colour);
   return (
     <View style={{ position: "absolute", left: 0, top: 0, width: side, height: side }}>
-      <RoleLamp kind="front" lamps={lamps} side={side} place={place} />
-      <RoleLamp kind="attention" lamps={lamps} side={side} place={place} />
-      <RoleLamp kind="pointer" lamps={lamps} side={side} place={place} />
+      <RoleLamp kind="front" lamps={lamps} side={side} place={place} clip={clip} />
+      <RoleLamp kind="attention" lamps={lamps} side={side} place={place} clip={clip} />
+      <RoleLamp kind="pointer" lamps={lamps} side={side} place={place} clip={clip} />
     </View>
   );
 }

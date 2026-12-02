@@ -1,11 +1,12 @@
 /**
  * One launcher row and one section head, on Dashi's measures (docs/design.html
- * LA-1, TY-1, RA-1): rows 40 tall with 28 px icons, a 7 px radius inside the
- * panel's 5 px padding and 12 px corners, the name at 13, what follows it at
- * 12, the kind at 11, all times the person's text size (measures.ts). One
- * line each (VS-2), except a question asked in place (an add-on's "Get …?",
- * which says what it can reach): it wraps, and the row grows to hold it. The selected row is a kombu wash behind ink, with a 3 px
- * kombu bar at its left edge (CO-6).
+ * LA-1, TY-1, RA-2): rows 40 tall with 28 px icons, 10 in at both ends, a 9
+ * radius inside the panel's 4 of padding and 14 corners (the Mochi frame), the
+ * name at 13 SemiBold, what follows it at 12, the kind at 11, all times the
+ * person's text size (measures.ts). One line each (VS-2), except a question
+ * asked in place (an add-on's "Get …?", which says what it can reach): it
+ * wraps, and the row grows to hold it. The selected row is the chosen row's
+ * look (CO-9): a wash of the accent by day, its deep tone under white by night.
  *
  * At the right end a row shows one thing: a setting's control (its switch,
  * which Space flips, or its value), else the key that does it (a menu
@@ -13,7 +14,7 @@
  * else its kind. Keys are drawn as glyphs (@dashi/ui Shortcut).
  */
 
-import { KEY_GLYPHS, type Palette, RADIUS, Shortcut, SPACE, Switch, useColors, WEIGHT } from "@dashi/ui";
+import { CHEVRON_RIGHT, type Palette, RADIUS, Shortcut, SPACE, Switch, useColors, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { AppIcon } from "../../shared/apps/index.ts";
 import type { Row, RowIcon, Tone } from "../row-model.ts";
@@ -160,7 +161,8 @@ function Title({ row, ink, m }: { row: Row; ink: string; m: Measures }) {
           fontSize: m.title,
           color: ink,
           ...(row.question ? { lineHeight: Math.round(m.title * 1.38) } : {}),
-          ...(row.strong ? { fontWeight: WEIGHT.semibold } : {}),
+          // Every name SemiBold, as the Mochi frame sets them; an answer (a sum, an extension's result) Bold over them.
+          fontWeight: row.strong ? WEIGHT.bold : WEIGHT.semibold,
         }}
       >
         {row.title}
@@ -192,8 +194,8 @@ export function ResultRow({ row, selected, onPress, onHover, onContextMenu, digi
         // A question wraps: the row grows with it (the list follows its rows' height), and its key stays at the right end.
         ...(row.question ? { minHeight: m.row, paddingTop: QUESTION_PAD, paddingBottom: QUESTION_PAD } : { height: m.row }),
         paddingLeft: SPACE.gap,
-        paddingRight: SPACE.inset,
-        borderRadius: RADIUS.control,
+        paddingRight: SPACE.gap,
+        borderRadius: RADIUS.panelRow,
         // One mark only: the pointer moves the selection, so a row has no hover tint of its own.
         ...(selected ? { backgroundColor: colors.selectionWash } : {}),
       }}
@@ -228,7 +230,7 @@ export function ResultRow({ row, selected, onPress, onHover, onContextMenu, digi
       </View>
       <RowEnd row={row} digit={digit} quiet={quiet} selected={selected} m={m} />
       {row.stop && onStop && <StopSquare id={row.id} onStop={onStop} />}
-      {row.more && <Svg markup={KEY_GLYPHS["→"] ?? ""} size={m.detail} color={quiet} />}
+      {row.more && <Svg markup={CHEVRON_RIGHT} size={m.detail} color={quiet} />}
     </View>
   );
 }
@@ -249,7 +251,8 @@ export function SectionHead({ title, aside }: { title: string; aside?: string })
   const colors = useColors();
   const m = useMeasures();
   return (
-    <View style={{ height: m.head, flexDirection: "row", alignItems: "center", paddingLeft: SPACE.inset, paddingRight: SPACE.inset, gap: SPACE.m }}>
+    // Its words line up with the rows' icons, 10 in (the Mochi frame).
+    <View style={{ height: m.head, flexDirection: "row", alignItems: "center", paddingLeft: SPACE.gap, paddingRight: SPACE.gap, gap: SPACE.m }}>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text numberOfLines={1} style={{ fontSize: m.small, fontWeight: WEIGHT.semibold, color: colors.textMuted }}>
           {title}

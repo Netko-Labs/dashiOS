@@ -18,7 +18,7 @@ import type { SettingsStore } from "../settings-app/index.ts";
 import type { RegistryStores } from "../settings-app/registry/index.ts";
 import { controlFlags, type FlagsStore } from "../shared/control-center/index.ts";
 import { Software, standIn } from "../shared/software/index.ts";
-import { checkPath, openSoftwareUpdates, UpdateCheck } from "../software/index.ts";
+import { checkPath, openSoftwareUpdates, UpdateCheck, UpdatesWaiting, whenStoreCloses } from "../software/index.ts";
 import { BatteryAlerts, type System } from "../system/index.ts";
 import type { ToplevelStore } from "../toplevels.ts";
 import type { Look } from "./look.ts";
@@ -71,7 +71,9 @@ export function startSpoken({ notifications, toplevels, system, developmentRun, 
   const calendar = startCalendar({ notifications: notifications.store, toplevels, ...(developmentRun ? { statePath: null } : {}) });
   services.add("calendar", () => calendar.close());
   // The daily look for app and system updates, told in one quiet notification; it installs nothing (software/update-check.ts).
-  const stopUpdateCheck = new UpdateCheck({
+  // How many wait is the Store's count in the Dock (DK-3); the Store's last window closing looks again, quietly.
+  const waiting = late.set("updatesWaiting", new UpdatesWaiting());
+  const check = new UpdateCheck({
     software: new Software(standIn() ?? {}),
     notifications: notifications.store,
     open: () =>
@@ -82,8 +84,13 @@ export function startSpoken({ notifications, toplevels, system, developmentRun, 
       }),
     canLook: () => mayLookForUpdates(system.store.getSnapshot()),
     statePath: developmentRun ? null : checkPath(),
-  }).start();
-  services.add("update check", stopUpdateCheck);
+    waiting,
+  });
+  services.add("update check", check.start());
+  services.add(
+    "store closes",
+    whenStoreCloses(toplevels, () => void check.recount()),
+  );
   return calendar;
 }
 

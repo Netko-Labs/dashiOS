@@ -10,7 +10,7 @@
 
 import { CLEAR, Frosted, LOGO, SEARCH, useColors } from "@dashi/ui";
 import { type Bounds, type PointerInfo, Svg, View } from "@mirinjs/metal";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { appFor } from "../../apps.ts";
 import type { MenuController } from "../../menus/index.ts";
 import type { Entry } from "../../shared/app-entries/index.ts";
@@ -18,16 +18,19 @@ import type { App } from "../../shared/apps/index.ts";
 import { TASKBAR } from "../../theme.ts";
 import { type ToplevelStore, useToplevels } from "../../toplevels.ts";
 import { type AttentionStore, useAttention } from "../attention.ts";
+import { type DockBadges, entryBadge, useBadges } from "../badges.ts";
 import { type DockController, useStarting } from "../controller.ts";
 import { dockLayout, matchEntry } from "../layout.ts";
 import { type PinStore, usePins } from "../pins.ts";
 import type { DockPrefs } from "../prefs.ts";
 import type { TileStore } from "../tiles.ts";
+import type { PictureHost } from "../types.ts";
 import type { Autohide } from "./autohide.ts";
 import { reorderByCenters, reorderIndex } from "./gesture.ts";
 import { buildDockMenu, buildDockOptionsMenu } from "./menu.ts";
 import { inPreviewOrder, type PressSetup, usePress } from "./press.ts";
 import { iconRise, Painted, panelOpacity, Slide, type SlideState, useSlide } from "./slide.tsx";
+import { type TaskbarHover, useTaskbarHover } from "./taskbar-hover.tsx";
 import { TaskbarKeyView } from "./taskbar-key.tsx";
 import { type TaskbarKey, taskbarCenters, taskbarKeys } from "./taskbar-model.ts";
 
@@ -59,6 +62,12 @@ interface TaskbarProps {
   tiles?: Pick<TileStore, "set"> | null;
   /** Start and search: the launcher. */
   openLauncher?: () => void;
+  /** What apps say on their keys (DK-3): a count, a progress. */
+  badges?: DockBadges | null;
+  /** The hover pictures' and peek's compositor (AN-5); none: no pictures. */
+  pictures?: PictureHost | null;
+  /** Told the rects of the surface that take the pointer: the bar, and the pictures while they show. */
+  onRegion?: (rects: readonly Bounds[]) => void;
 }
 
 /** What a press needs: the kept apps' order, where a drag drops, and the menu a hold opens. */
@@ -71,10 +80,10 @@ function pressSetup(order: readonly string[], laid: ReadonlyMap<string, Bounds>,
   };
 }
 
-/** The bar: thin glass the screen's width (its solid twin where glass is off), its keys in a row from the left. */
+/** The bar: thin glass the screen's width (its solid twin where glass is off), its keys in a row from the left, at the surface's foot. */
 function barStyle(slid: SlideState) {
   return {
-    flex: 1,
+    height: TASKBAR.height,
     flexDirection: "row",
     alignItems: "center",
     paddingLeft: TASKBAR.inset,
@@ -114,11 +123,52 @@ function SystemKey({ markup, label, onPress, testID }: { markup: string; label: 
   );
 }
 
-export function Taskbar(props: TaskbarProps) {
-  const { apps, catalog, pins, toplevels, controller, menus, output, attention = null, prefs = null, autohide = null, slide = null, tiles = null } = props;
+/** The keys' row: one key per app, each told its lamps' state, its badge, its press, its drag and its pictures. */
+function KeyRow(props: { bar: ReturnType<typeof useBar>; hover: TaskbarHover; tiles: Pick<TileStore, "set"> | null; controller: DockController }) {
+  const { bar, hover, tiles, controller } = props;
+  return (
+    <>
+      {bar.keys.map((key, index) => (
+        <TaskbarKeyView
+          key={key.key}
+          taskbarKey={key}
+          rise={iconRise(bar.slid.rise, index)}
+          starting={bar.starting.has(key.entry.key)}
+          attention={bar.wanting.has(key.entry.key)}
+          badge={entryBadge(bar.said, key.entry)}
+          held={hover.held(key.key)}
+          dim={bar.preview?.dragging === key.entry.key ? (bar.preview.pulledOut ? 0.3 : 0.6) : 1}
+          onHover={(inside) => hover.keyHover(key.key, inside)}
+          onPress={() => {
+            hover.dismiss();
+            if (!bar.swallows(key.entry.key)) controller.pressKey(key.entry);
+          }}
+          onBringForward={() => controller.press(key.entry)}
+          onPointer={(event) => {
+            if (event.phase === "down") hover.dismiss();
+            bar.pointer(key, event);
+          }}
+          onLayout={(bounds) => {
+            bar.laid.current.set(key.key, bounds);
+            tiles?.set(key.entry.key, bounds);
+          }}
+          onMenu={(x) => {
+            hover.dismiss();
+            bar.openMenu(key.key, x);
+          }}
+        />
+      ))}
+    </>
+  );
+}
+
+/** The bar's state: its keys, what they say, where they were laid, and what a press or a right-click on one does. */
+function useBar(props: TaskbarProps) {
+  const { apps, catalog, pins, toplevels, controller, menus, output, attention = null, autohide = null, slide = null } = props;
   const windows = useToplevels(toplevels);
   const starting = useStarting(controller);
   const wanting = useAttention(attention);
+  const said = useBadges(props.badges ?? null);
   const layout = dockLayout(usePins(pins), catalog, windows);
   const slid = useSlide(slide ?? STILL);
   const { preview, pointer: press, swallows } = usePress(pins, autohide);
@@ -144,39 +194,37 @@ export function Taskbar(props: TaskbarProps) {
     const setup = event.phase === "down" ? pressSetup(order, laid.current, () => openMenu(key.key, event.x)) : NO_SETUP;
     press(key.entry, place < 0 ? null : place, event, setup);
   };
+  return { keys, laid, slid, starting, wanting, said, preview, swallows, appName, above, openMenu, pointer };
+}
 
+export function Taskbar(props: TaskbarProps) {
+  const { menus, output, prefs = null, slide = null, tiles = null } = props;
+  const bar = useBar(props);
+  const [width, setWidth] = useState<number | null>(null);
+  const hover = useTaskbarHover({ host: props.pictures ?? null, keys: bar.keys, laid: bar.laid, width, output, onRegion: props.onRegion });
+  // The pictures go while the bar moves (autohide) or an app is dragged.
+  const moving = bar.slid.position > 0 || bar.preview?.dragging !== undefined;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: dismissed as the bar starts moving.
+  useEffect(() => {
+    if (moving) hover.dismiss();
+  }, [moving]);
   return (
-    <Frosted
-      level="thin"
-      testID="taskbar"
-      onContextMenu={(event) => {
-        if (prefs) void menus.openDockMenu(event.x, buildDockOptionsMenu(prefs.snapshot), appName, output, above);
-      }}
-      style={barStyle(slid)}
-    >
-      <Painted slide={slide} />
-      <SystemKey markup={LOGO} label="Start" onPress={props.openLauncher} testID="taskbar-start" />
-      <SystemKey markup={SEARCH} label="Search" onPress={props.openLauncher} testID="taskbar-search" />
-      {keys.map((key, index) => (
-        <TaskbarKeyView
-          key={key.key}
-          taskbarKey={key}
-          rise={iconRise(slid.rise, index)}
-          starting={starting.has(key.entry.key)}
-          attention={wanting.has(key.entry.key)}
-          dim={preview?.dragging === key.entry.key ? (preview.pulledOut ? 0.3 : 0.6) : 1}
-          onPress={() => {
-            if (!swallows(key.entry.key)) controller.pressKey(key.entry);
-          }}
-          onBringForward={() => controller.press(key.entry)}
-          onPointer={(event) => pointer(key, event)}
-          onLayout={(bounds) => {
-            laid.current.set(key.key, bounds);
-            tiles?.set(key.entry.key, bounds);
-          }}
-          onMenu={(x) => openMenu(key.key, x)}
-        />
-      ))}
-    </Frosted>
+    <View style={{ flex: 1, flexDirection: "column", justifyContent: "flex-end" }}>
+      {hover.panel}
+      <Frosted
+        level="thin"
+        testID="taskbar"
+        onLayout={(bounds) => setWidth(bounds.width)}
+        onContextMenu={(event) => {
+          if (prefs) void menus.openDockMenu(event.x, buildDockOptionsMenu(prefs.snapshot), bar.appName, output, bar.above);
+        }}
+        style={barStyle(bar.slid)}
+      >
+        <Painted slide={slide} />
+        <SystemKey markup={LOGO} label="Start" onPress={props.openLauncher} testID="taskbar-start" />
+        <SystemKey markup={SEARCH} label="Search" onPress={props.openLauncher} testID="taskbar-search" />
+        <KeyRow bar={bar} hover={hover} tiles={tiles} controller={props.controller} />
+      </Frosted>
+    </View>
   );
 }

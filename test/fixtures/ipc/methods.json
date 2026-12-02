@@ -686,6 +686,17 @@
     "reply": {},
     "who": "shell"
   },
+  "peek": {
+    "params": {
+      "outline": {
+        "level": "thin",
+        "radius": 12.0
+      },
+      "window": 7
+    },
+    "reply": {},
+    "who": "shell"
+  },
   "place": {
     "params": {
       "space": 1,

@@ -42,16 +42,16 @@ export function useShownAfter(active: boolean, ms: number = LOADING_DELAY_MS): b
   return active && shown;
 }
 
-/** The bar's heights: small in a row or a card, regular on its own. */
-export const PROGRESS_BAR = { small: 4, regular: 6 } as const;
+/** The bar's heights: a mark's under a taskbar key (the marks' place, AN-5), small in a row or a card, regular on its own. */
+export const PROGRESS_BAR = { mark: 3, small: 4, regular: 6 } as const;
 
 export interface ProgressBarProps {
   /** 0 to 1; `null` when how much is done isn't known. */
   value: number | null;
   /** Pixels; fills its row by default. */
   width?: number;
-  /** `small` (4 tall) in a row or a card; `regular` (6) on its own in a dialog or a page. */
-  size?: "small" | "regular";
+  /** `mark` (3 tall) in a taskbar key's marks' place; `small` (4) in a row or a card; `regular` (6) on its own in a dialog or a page. */
+  size?: "mark" | "small" | "regular";
   testID?: string;
   /** What is going on, for screen readers ("Downloading Notes"); the share done is said after it. */
   label?: string;
@@ -63,7 +63,7 @@ export function ProgressBar({ value, width, size = "small", testID = "progress",
   const colors = useColors();
   const fill = tone === "agent" ? colors.agentInk : colors.accentInk;
   const tick = useTick(value === null, SWEEP_TICKS);
-  const height = size === "small" ? PROGRESS_BAR.small : PROGRESS_BAR.regular;
+  const height = PROGRESS_BAR[size];
   // In shares of the track, so the bar needs no measuring: a spacer, then the lit part.
   const before = value === null ? sweepOffset(tick, 1000) / 10 : 0;
   const lit = value === null ? SEGMENT * 100 : clampFraction(value) * 100;

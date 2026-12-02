@@ -7,7 +7,7 @@
  * here.
  */
 
-import { BareField, Chip, SEARCH, Shortcut, SPACE, useColors } from "@dashi/ui";
+import { BareField, Chip, RADIUS, SEARCH, Shortcut, SPACE, useColors } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { noticeAccess } from "../access.ts";
@@ -90,6 +90,45 @@ function Hints({ hints }: { hints: readonly Hint[] }) {
   );
 }
 
+/** With nothing typed and nothing else to say, the key that closes the launcher, as its key reads (the Mochi frame). */
+function EscKey() {
+  const colors = useColors();
+  const m = useMeasures();
+  return (
+    <View
+      testID="launcher:esc"
+      style={{
+        flexShrink: 0,
+        paddingLeft: SPACE.s,
+        paddingRight: SPACE.s,
+        paddingTop: SPACE.px,
+        paddingBottom: SPACE.px,
+        borderRadius: RADIUS.row,
+        borderWidth: 1,
+        borderColor: colors.separator,
+      }}
+    >
+      <Text style={{ fontSize: m.small, color: colors.textMuted }}>esc</Text>
+    </View>
+  );
+}
+
+/** The row's right end: a word on what just happened, else the keys that do something here, else "esc" while it rests. */
+function FieldEnd({ notice, hints, resting, access }: { notice: FieldProps["notice"]; hints: readonly Hint[]; resting: boolean; access?: true }) {
+  const colors = useColors();
+  const m = useMeasures();
+  if (notice)
+    return (
+      <View testID="launcher:notice" {...(access ? noticeAccess(notice.text) : {})} style={{ flexShrink: 1, minWidth: 0 }}>
+        <Text numberOfLines={1} style={{ fontSize: m.detail, color: notice.ok ? colors.textMuted : colors.error }}>
+          {notice.text}
+        </Text>
+      </View>
+    );
+  if (hints.length > 0) return <Hints hints={hints} />;
+  return resting ? <EscKey /> : null;
+}
+
 /** The launcher's one chrome row: the magnifier (or the persona's spark), the scope, the kit's bare field, the hints. */
 export function FieldRow({
   value,
@@ -157,15 +196,7 @@ export function FieldRow({
           {...(access ? { access } : {})}
         />
       </View>
-      {notice ? (
-        <View testID="launcher:notice" {...(access ? noticeAccess(notice.text) : {})} style={{ flexShrink: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={{ fontSize: m.detail, color: notice.ok ? colors.textMuted : colors.error }}>
-            {notice.text}
-          </Text>
-        </View>
-      ) : (
-        hints.length > 0 && <Hints hints={hints} />
-      )}
+      <FieldEnd notice={notice ?? null} hints={hints} resting={value === "" && !chip && !trailing} {...(access ? { access: true } : {})} />
       {trailing}
     </View>
   );

@@ -11039,3 +11039,92 @@ short words, as the rulebook is written.
   workstream of their own. CO-11's note says so.
 - **Cost:** the widgets frame doesn't match: its layout and those three kinds.
 - **Undo:** nothing to undo; the frame stays the target.
+
+### D1030. The launcher wears its Mochi frame: rows 9 inside 4, names SemiBold, "esc" at rest
+
+- **Date:** 2026-12-02. `v10/sweep-dock` (z6b, reversible). LA-1, RA-1, RA-2; `desktop-launcher-*`.
+- **Question:** RA-2 said rows 8 inside 5 of padding, but 8 is off RA-1's scale (D790 left the rows at 7 inside 4);
+  the approved frame draws the launcher's rows 9 round inside 4, names at 13 SemiBold, the field ending in "esc".
+- **Choice:** the frame's measures, the newer word: `RADIUS.panelRow` 9 (on H21a's scale, a kit token) inside the
+  panel's 4, each row 10 in at both ends and its section heads' words lined up with the rows' icons; every row's name
+  SemiBold and an answer (a sum, an extension's result) Bold over them; with nothing typed, no chip and nothing to
+  say, the field ends in "esc" on a hairline key; All apps' grid is four outlined boxes and its way on a chevron.
+  RA-2 now says 9 inside 4 for every panel that lists; the agents' panel, the switcher, "…" and the notification
+  centre follow with z6a. The placeholder "Search, or ask Dashi" was already the frame's whenever Dashi can answer.
+- **Not done:** the frame's dim over the desktop behind the launcher (6 % by day, 30 % by night): it needs a surface
+  over the whole screen, or the compositor dimming under a layer; left for the owner to want.
+- **Undo:** `RADIUS.panelRow` back to `RADIUS.control`, `fontWeight` back to `row.strong`, drop `EscKey`.
+
+### D1031. A taskbar key says its app's count on its glyph and its progress in its marks' place
+
+- **Date:** 2026-12-02. z6b (reversible). DK-3, AN-5; the Mochi set's `bar.js`.
+- **Choice:** the apps' own words (D801) reach the taskbar too: a count on the glyph's top right corner, a pill 15
+  tall of the accent under white, ringed in the bar's twin; a progress takes the marks' place (the key says one thing
+  at its foot), the kit's `ProgressBar` a mark tall (`PROGRESS_BAR.mark` 3, new) and 28 wide, on the track. The
+  frame's paused and failed bars (peach, red) are not drawn: the launcher API says neither.
+- **Undo:** drop `badge` from `TaskbarKeyView`.
+
+### D1032. The Store's count is the shell's own word: how many updates wait
+
+- **Date:** 2026-12-02. z6b (reversible). DK-3: the Store's "3" in the frames.
+- **Question:** the frames draw the Store's count while it is closed, so the Store can't say it over the bus. What
+  is counted, and how does it stay true?
+- **Choice:** the daily look (`software/update-check.ts`) says how many wait: each app update one and the system's
+  update one, as its notice counts them ("3 app updates and a system update"); at start what it last found. The Dock
+  files it as the shell's own word for `dev.dashi.software`, under any word the Store itself would send
+  (`DockBadges.own`). When the Store's last window closes the shell looks again, telling nothing, and what it finds
+  counts as told, so the count stays true after updating there and the next daily look announces only what is new.
+- **Cost:** the Store's sidebar counts each system package ("Updates 6" beside the key's "3"): the Store's own page,
+  left to z6c or later. The look after the Store closes runs on battery too (once, right after the person used it).
+- **Undo:** drop `waiting` from `UpdateCheck` and `startSpoken`; the Store's key says nothing again.
+
+### D1033. The taskbar's hover pictures: live windows on regular glass, over the key
+
+- **Date:** 2026-12-02. z6b (reversible). AN-5; the taskbar round's README "Hover and click" and `thumbs.js`.
+- **Choice:** resting 400 ms on a key with windows raises their pictures over it, the next key's at once while they
+  show, and they go 300 ms after the pointer has left both; a panel of regular glass, radius 14 with 8 of padding,
+  a card each 196 wide (to 120 when many, 8 at most), radius 9: the app's tile 16, the title, the kit's ✕ while
+  pointed at (it closes that window), and the window drawn live by the compositor (`window-thumbnails`) once the cards
+  hold still 50 ms. A press on a card brings its window forward; a press on a key, its menu or a drag closes them;
+  the key stays lit while the pointer is in them. The taskbar's surface keeps the pictures' room over the bar and takes
+  clicks there only while they show (`input-region`).
+- **Not done:** middle-click on a card to close its window: Metal's pointer events carry no button (mirin), and ✕
+  does the same. A speaker on a card that plays sound: the shell knows sound per app, not per window.
+- **Undo:** drop `pictures` from `startDock`; the surface back to the bar's height.
+
+### D1034. Peek is the compositor's: one window alone, the others thin glass
+
+- **Date:** 2026-12-02. z6b (reversible). AN-5 ("that window alone; the others are thin glass outlines").
+- **Choice:** a shell-only IPC request, `peek {window?, outline?: {level, radius}}`: the compositor draws that window
+  in front, where it is, and every other window on the screens as a pane of the level's glass in its place, title bar
+  included, at the windows' corner radius (`render/scene/peek.rs`, the tile preview's pane maker, `Owner::Peek`); no
+  window ends it; a window not on a screen (minimized, another Space's) leaves the windows as they are, and the shell
+  peeks only at one that shows. Not in Mission Control nor in a window's own capture. Where glass can't be drawn the
+  others are left out.
+- **Undo:** drop the request; the pictures still work without it.
+
+### D1035. A lamp reaching into the Dock's rounded corners is cut to the panel's shape
+
+- **Date:** 2026-12-02. z6b (reversible). AN-1; seen in the VM: Files in front lit the Dock's square corner.
+- **Choice:** Metal cuts the lamps' row to the panel's rectangle only (D937), so a lamp whose picture reaches into one of
+  the panel's corners carries a clip of the panel's rounded rect in its own SVG (`lampPicture`'s `clip`); the others are
+  drawn as before, so only the ends' pictures change and the cache keeps a handful.
+- **Undo:** stop passing `clip` in `dock/lib/panel.tsx`.
+
+### D1036. The minimize animation aims at the tile measured from the surface's real top
+
+- **Date:** 2026-12-02. z6b (a fix). Found adding the taskbar's room over the bar.
+- **Found:** `tileRect` took the Dock's surface to be the panel's height, but since the label and magnification
+  (D800) the surface is taller by their room, and the tiles are measured from its top: a window minimized towards a
+  point below its tile. The taskbar's surface is now taller too (D1033).
+- **Choice:** the surface's height is the panel's plus its headroom, for both styles.
+- **Undo:** none wanted.
+
+### D1037. `desktop-apps-*` is GTK and Qt beside Files; the snap preview stays WI-10's
+
+- **Date:** 2026-12-02. z6b (reversible).
+- **Choice:** the frame the brief calls the apps grid draws a GTK app and a Qt app beside Files over the Dock; Dashi has
+  no apps grid but the launcher's All apps (A to Z), dressed as the launcher's rows (D1030). z6b's part of the frame
+  is its Dock (Text Editor in front, its lavender lamp): seen. The GTK and Qt dress is the theme's. No frame draws the
+  snap preview: seen beside the guide over Mochi in both modes, a pane of thin glass 10 round, 6 in, and kept.
+- **Undo:** nothing to undo.

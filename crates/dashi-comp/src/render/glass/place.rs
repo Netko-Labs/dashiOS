@@ -107,12 +107,39 @@ impl Glass {
         radius: f64,
         scale: Scale<f64>,
     ) -> Option<GlassElement> {
-        let style = self.style.as_ref().filter(|_| self.can())?;
-        let look = style.look(level, radius)?;
         let key = PaneKey {
             owner: Owner::TilePreview,
             index: 0,
         };
+        self.drawn_pane(key, rect, (level, radius), scale)
+    }
+
+    /// The `index`th window's outline while another is peeked at (AN-5): a pane of `level` at
+    /// `rect` (the screen's pixels), `radius` round in points; none where glass can't be drawn.
+    pub(crate) fn outline_element(
+        &self,
+        index: usize,
+        rect: Rectangle<i32, Physical>,
+        (level, radius): (super::Level, f64),
+        scale: Scale<f64>,
+    ) -> Option<GlassElement> {
+        let key = PaneKey {
+            owner: Owner::Peek,
+            index,
+        };
+        self.drawn_pane(key, rect, (level, radius), scale)
+    }
+
+    /// A pane the compositor draws for itself (no surface wears it): `key`'s, of `level` at `rect`.
+    fn drawn_pane(
+        &self,
+        key: PaneKey,
+        rect: Rectangle<i32, Physical>,
+        (level, radius): (super::Level, f64),
+        scale: Scale<f64>,
+    ) -> Option<GlassElement> {
+        let style = self.style.as_ref().filter(|_| self.can())?;
+        let look = style.look(level, radius)?;
         Some(
             GlassElement::new(key, rect, at_scale(look, scale, 1.0), 1.0)
                 .clipped(None, style.twin(level)),

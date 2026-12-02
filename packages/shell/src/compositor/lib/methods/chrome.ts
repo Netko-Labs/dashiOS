@@ -38,7 +38,7 @@ const WindowStyle = obj({
 const GlassFloor = obj({ ink: str(), ratio: num({ min: 1, max: 21 }) });
 
 /** A material level (`glass-style`; dashi-chrome-v1's `level`). */
-const GlassLevel = literal("thin", "regular", "thick", "paper", "veil");
+export const GlassLevel = literal("thin", "regular", "thick", "paper", "veil");
 
 /** A pane of frosted glass behind a shell surface (render/glass/ in dashi-comp): its level, or its own look. */
 const GlassPane = obj({

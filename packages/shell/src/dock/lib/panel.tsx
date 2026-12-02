@@ -9,12 +9,12 @@
  * magnification (view.tsx keeps which one).
  */
 
-import { Frosted, GLASS, useColors, useDark } from "@dashi/ui";
+import { Frosted, GLASS, SPACE, useColors, useDark } from "@dashi/ui";
 import { type Bounds, type PointerInfo, View } from "@mirinjs/metal";
 import { type ReactNode, useState, useSyncExternalStore } from "react";
 import { iconPath } from "../../shared/apps/index.ts";
 import { DOCK } from "../../theme.ts";
-import { type Badge, badgeFor } from "../badges.ts";
+import { type Badge, entryBadge } from "../badges.ts";
 import type { DockEntry, MinimizedEntry } from "../layout.ts";
 import { ASK_RIM, dockSign } from "../sign.ts";
 import type { TileStore } from "../tiles.ts";
@@ -64,9 +64,6 @@ export interface DockPanelProps {
   onTrashMenu(centerX: number): void;
   onTrashDrop(paths: readonly string[]): void;
 }
-
-/** The ids a Dock entry's badge may be filed under: its key, and the app id it was started from. */
-const badgeIds = (entry: DockEntry): string[] => [entry.key, entry.app.id].filter((id): id is string => typeof id === "string" && id !== "");
 
 /** One key in the Dock, for its icon and its lamps alike: a kept or running app, a minimized window, the Trash. */
 interface Key {
@@ -124,7 +121,7 @@ export function DockPanel(props: DockPanelProps) {
         running={key.running}
         state={key.state}
         lit={isLit(key.running, key.state)}
-        badge={badgeFor(props.badges, ...badgeIds(entry))}
+        badge={entryBadge(props.badges, entry)}
         opacity={(kept ? props.opacityOf(entry.key) : 1) * dim}
         onPress={() => props.onPress(entry)}
         onPointer={(event, centerX) => props.onPointer(entry, kept ? key.index : null, centerX, event)}
@@ -181,25 +178,51 @@ export function DockPanel(props: DockPanelProps) {
   );
 }
 
+/** A divider's room in the row: its line and the margins round it (icon.tsx `Divider`). */
+const DIVIDER_ROOM = 1 + 2 * SPACE.xxs;
+
+/** Each key's left edge in the row (from the panel's left), laid out as the row lays it: padding, slots and dividers, gaps between. */
+export function slotLefts(groups: readonly (readonly { size: number }[])[]): number[] {
+  const lefts: number[] = [];
+  let x = DOCK.paddingX;
+  groups.forEach((group, at) => {
+    if (at > 0) x += DIVIDER_ROOM + DOCK.gap;
+    for (const each of group) {
+      lefts.push(x);
+      x += each.size + DOCK.gap;
+    }
+  });
+  return lefts;
+}
+
 /**
  * Andon's lamps (AN-1), a row laid out as the icons are (the same slots, the same dividers' room) under them, so each
- * lamp lies behind its own key and never over a neighbour's tile; clipped to the panel. A lamp stays put while its icon
- * magnifies and lifts: it grows with the tile, from the Dock's foot.
+ * lamp lies behind its own key and never over a neighbour's tile; clipped to the panel, and a lamp that reaches into
+ * the panel's rounded corners cut to its shape (Metal clips a rectangle). A lamp stays put while its icon magnifies and
+ * lifts: it grows with the tile, from the Dock's foot.
  */
 function DockLamps({ groups, magnifyAt }: { groups: readonly (readonly Key[])[]; magnifyAt: number | null }) {
   const mode = useDark() ? "dark" : "light";
-  const slot = (key: Key) => {
-    const size = magnifiedSize(DOCK.icon, magnified(key.index, magnifyAt));
+  const [row, setRow] = useState<{ width: number; height: number } | null>(null);
+  const sized = groups.map((group) => group.map((key) => ({ key, size: magnifiedSize(DOCK.icon, magnified(key.index, magnifyAt)) })));
+  const lefts = slotLefts(sized);
+  const slot = ({ key, size }: { key: Key; size: number }, at: number) => {
+    const top = DOCK.paddingTop + DOCK.icon - size;
+    const clip = row ? { x: -(lefts[at] ?? 0), y: -top, width: row.width, height: row.height, radius: GLASS.dock.radius } : undefined;
     return (
       <View key={key.key} style={{ width: size, height: DOCK.icon, position: "relative" }}>
         <View style={{ position: "absolute", left: 0, top: DOCK.icon - size, width: size, height: size }}>
-          <KeyLamps state={key.state} place="dock" side={size} colour={appColour(key.icon, mode, key.appId)} />
+          <KeyLamps state={key.state} place="dock" side={size} colour={appColour(key.icon, mode, key.appId)} clip={clip} />
         </View>
       </View>
     );
   };
+  let at = 0;
   return (
     <View
+      onLayout={(bounds) =>
+        setRow((now) => (now?.width === bounds.width && now.height === bounds.height ? now : { width: bounds.width, height: bounds.height }))
+      }
       style={{
         position: "absolute",
         left: 0,
@@ -216,7 +239,7 @@ function DockLamps({ groups, magnifyAt }: { groups: readonly (readonly Key[])[];
         paddingTop: DOCK.paddingTop,
       }}
     >
-      {groups.flatMap((group, at) => [...(at > 0 ? [<Divider key={`divider-${at}`} hidden />] : []), ...group.map(slot)])}
+      {sized.flatMap((group, index) => [...(index > 0 ? [<Divider key={`divider-${index}`} hidden />] : []), ...group.map((each) => slot(each, at++))])}
     </View>
   );
 }

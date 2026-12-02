@@ -50,6 +50,9 @@ describe("the scales are design.html's", () => {
     expect([RADIUS.thumb, RADIUS.check, RADIUS.row, RADIUS.control, RADIUS.card, RADIUS.sheet]).toEqual([2, 4, 5, 7, 10, 12]);
     // A menu is 12, as the Mochi frames draw it (D1005).
     expect([RADIUS.menu, RADIUS.panelCard, RADIUS.panel, RADIUS.capsuleCard, RADIUS.dock, RADIUS.icon]).toEqual([12, 24, 28, 17.5, 20, 10.5]);
+    // RA-2: a listing panel's rows nest inside it, 4 in from its 14 (the Mochi launcher's 9 inside 4).
+    expect([RADIUS.panelList, RADIUS.panelRow]).toEqual([14, 9]);
+    expect(RADIUS.panelRow + SPACE.xs).toBeLessThanOrEqual(RADIUS.panelList);
     expect(Object.values(SHADOW).sort()).toEqual(["lg", "sm", "xl"]);
     // xl's reach past its box, from Metal's preset: its far layer is 20 down, spread −5, σ 25; two σ past that shape.
     const { above, side, below }: { above: number; side: number; below: number } = SHADOW_REACH.xl;

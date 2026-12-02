@@ -158,7 +158,8 @@ fn chrome_and_spaces(into: &mut BTreeMap<&'static str, Value>) {
     example!(into, "space-move", SpaceMove, json!({ "window": 7, "space": 2 }), Done, none.clone());
     example!(into, "overview", OverviewParams, json!({ "windows": [{ "id": 7, "rect": { "x": 80, "y": 120, "width": 400, "height": 300 } }] }), Done, none.clone());
     example!(into, "space-previews", SpacePreviews, json!({ "output": "eDP-1", "rects": [{ "space": 0, "x": 20, "y": 40, "w": 160, "h": 100, "screen": "eDP-1" }] }), Done, none.clone());
-    example!(into, "window-thumbnails", WindowThumbnails, json!({ "rects": [{ "window": 7, "x": 300, "y": 200, "w": 240, "h": 180 }] }), Done, none);
+    example!(into, "window-thumbnails", WindowThumbnails, json!({ "rects": [{ "window": 7, "x": 300, "y": 200, "w": 240, "h": 180 }] }), Done, none.clone());
+    example!(into, "peek", Peek, json!({ "window": 7, "outline": { "level": "thin", "radius": 12 } }), Done, none);
 }
 
 #[rustfmt::skip]

@@ -184,6 +184,7 @@ hidden) keep getting frame callbacks, so they stay live.
 | --- | --- | --- | --- |
 | `space-previews` | shell | `{output, rects: [{space, x, y, w, h, screen?}]}` | `{}`; drawn on `output`: each Space's windows (top first, as they stand or wait on that Space) and the wallpaper, as screen `screen` (default `output`) shows them, scaled into its rect (the rect should have that screen's shape; the share picker shows every screen this way); an unknown screen or a `space` past 15 is an error. Per screen: one screen's request leaves the others' |
 | `window-thumbnails` | shell | `{rects: [{window, x, y, w, h}]}` | `{}`; each window (title bar included) as large as fits its rect, never larger than it is, centered; windows that are gone are left out |
+| `peek` | shell | `{window?, outline?: {level: "thin"\|"regular"\|"thick"\|"paper"\|"veil", radius: 0 to 64000}}` | `{}`; the taskbar's peek (design.html AN-5): `window` drawn alone, in front, where it is, and every other window on the screens drawn in its place (title bar included) as a pane of `outline`'s material, `radius` round in points, or not at all without `outline` or where glass can't be drawn; no `window` draws every window as it is again. A window that is gone peeks nothing; one that is not on a screen (minimized, another Space's) leaves the windows as they are. Not drawn in Mission Control, nor in a window's own capture. What is peeked at, and when, is the shell's (`src/dock/lib/taskbar-pictures.tsx`) |
 
 ### Capture and agents
 

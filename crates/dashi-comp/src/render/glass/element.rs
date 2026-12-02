@@ -27,6 +27,8 @@ pub(crate) enum Owner {
     Surface(smithay::reexports::wayland_server::backend::ObjectId),
     /// Where a dragged window would tile (WI-10): no words on it, so its tone goes nowhere.
     TilePreview,
+    /// A window's outline while another is peeked at (AN-5): no words on it either.
+    Peek,
 }
 
 /// Which pane this is, from frame to frame: its owner and its place in the list.

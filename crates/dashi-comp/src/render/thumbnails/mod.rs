@@ -17,4 +17,4 @@ mod store;
 pub(crate) use draw::thumbnail_elements;
 pub(crate) use element::Thumb;
 pub(crate) use place::{fit, on_preview};
-pub(crate) use store::Thumbnails;
+pub(crate) use store::{Peeked, Thumbnails};

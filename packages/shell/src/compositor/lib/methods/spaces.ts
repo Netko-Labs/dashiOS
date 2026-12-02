@@ -2,6 +2,7 @@
 
 import { bool, int, list, num, obj, optional, str } from "@dashi/shape";
 import { FrameShape, WindowId } from "../../wire.ts";
+import { GlassLevel } from "./chrome.ts";
 import { Done, method } from "./spec.ts";
 
 /** A Space's index, from 0. */
@@ -22,4 +23,6 @@ export const SPACES = {
   overview: method("shell", obj({ windows: optional(list(obj({ id: num({ min: 0 }), rect: FrameShape }))), duration: optional(num({ min: 0 })) }), Done),
   "space-previews": method("shell", obj({ output: str(), rects: list(obj({ space: Space, ...Picture, screen: optional(str()) }), { max: 64 }) }), Done),
   "window-thumbnails": method("shell", obj({ rects: list(obj({ window: num({ min: 0 }), ...Picture }), { max: 64 }) }), Done),
+  /** The taskbar's peek (AN-5): `window` alone, the others panes of `outline`'s glass; no `window`, as they are. */
+  peek: method("shell", obj({ window: optional(WindowId), outline: optional(obj({ level: GlassLevel, radius: num({ min: 0, max: 64_000 }) })) }), Done),
 };
