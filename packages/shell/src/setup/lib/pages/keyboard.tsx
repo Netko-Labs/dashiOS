@@ -11,7 +11,7 @@ export function KeyboardPage({ ctx }: { ctx: SetupContext }) {
       <TextField testID="setup-keyboard-test" value={typed} placeholder="Type here to try your keyboard" onChangeText={setTyped} />
       <Group>
         {ctx.layouts.layouts.length === 0 ? (
-          <Note testID="setup-no-layouts">The list of layouts is not installed on this system. You can set one later in System Settings.</Note>
+          <Note testID="setup-no-layouts">The list of layouts is not installed on this system. You can set one later in Settings.</Note>
         ) : (
           <LayoutPicker layouts={ctx.layouts} settings={ctx.settings} />
         )}

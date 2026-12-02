@@ -11314,3 +11314,21 @@ short words, as the rulebook is written.
   elsewhere with Inter installed but Noto Sans words now draws its numbers in Noto Sans too.
 - **Undo:** drop the two exports and `MIRIN_METAL_FONT` from `SESSION_VARIABLES`; mirin's `pick_display` back to
   Inter Display whenever installed.
+
+### D1104. Dashi's own words: Settings, Quick controls, Dock & Taskbar, Details, Make archive, Quiet, Welcome
+
+- **Date:** 2026-12-02. `v10/r-type` (T5, the roast's brand critic, `mock-words`; reversible: strings).
+- **Question:** the names people see were macOS's, nearly word for word: System Settings, Control Center, Desktop &
+  Dock, Get Info, Compress, Focus, Setup Assistant (and "Spaces" in the shortcuts sheet). The guide's own open question
+  ("Borrowed names") waited for a naming pass.
+- **Choice:** what people see says Settings ("Settings…" in the Dashi menu), Quick controls, Dock & Taskbar, Details,
+  Make archive, Quiet, Welcome and Desktops; the guide keeps the list (VO-12) and its vocabulary. "Quiet" is the whole
+  feature, not only the tile: the menu bar's item, Settings › Notifications' row and the agents' words say it too, so
+  one switch has one name. The code keeps its names (`settings-app`, `control-center`, `focus`, `dnd`, `setup`,
+  `open_setup_assistant`): a rename there is churn for no one's eyes. The old words stay findable: the launcher's
+  intents keep "system settings" and "setup assistant", and Settings' search keeps "focus" and "do not disturb". The
+  agents' tools say the new names (their listing's golden file moves with them), so an agent tells the person what the
+  screen says. Logs keep the code's names. "Night Shift" is still borrowed: the brand critic named no word for it.
+- **Cost:** "s" in the launcher is Settings now (the shell's own app wins the tie with Software), and "ss" no longer
+  finds it by its initials. A person who learned the old names finds them by search only.
+- **Undo:** revert the T5 commit; the strings are all in it.

@@ -91,7 +91,7 @@ const GROUPS: ReadonlyArray<[string, Rows]> = [
       ["Next app", "❖Tab"],
       ["Next window", "❖`"],
       ["Overview", "⌃↑"],
-      ["Spaces", "⌃← ⌃→"],
+      ["Desktops", "⌃← ⌃→"],
       ["Lock screen", "⌃❖Q"],
       ["Force Quit", "⌥❖Esc"],
       ["Dock hiding", "⌥❖D"],

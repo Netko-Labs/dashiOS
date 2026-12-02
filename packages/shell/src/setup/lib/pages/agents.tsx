@@ -9,7 +9,7 @@ import type { SetupContext } from "../context.ts";
 /** What each promise is, in the words the consent sheet uses. */
 const PROMISES = [
   "Agents start with nothing. The first time one needs something, a sheet asks you on screen.",
-  "Allow Once lasts until it disconnects; Always Allow is kept for only the permissions you chose, and you can take it back in System Settings > Agents.",
+  "Allow Once lasts until it disconnects; Always Allow is kept for only the permissions you chose, and you can take it back in Settings > Agents.",
   "The menu bar shows each agent and what it is doing. The stop square on its pill cuts it off.",
   "Dashi's own permission and password sheets and the lock screen are out of an agent's reach. Force quitting an app always asks you first.",
 ] as const;
@@ -37,7 +37,7 @@ export function AgentsPage({ ctx }: { ctx: Pick<SetupContext, "settings" | "answ
       </Group>
       <Caption>
         Claude Code, Codex and OpenCode answer with your own subscription. A local model keeps your words on this computer. Claude and GPT use your key. You can
-        change this in System Settings › Agents.
+        change this in Settings › Agents.
       </Caption>
       <Group testID="setup-agent-promises">
         {PROMISES.map((text) => (
@@ -64,7 +64,7 @@ export function AgentsPage({ ctx }: { ctx: Pick<SetupContext, "settings" | "answ
           </View>
         ))}
       </Group>
-      <Caption>Nothing is allowed here. You can see and change what you allowed any time in System Settings.</Caption>
+      <Caption>Nothing is allowed here. You can see and change what you allowed any time in Settings.</Caption>
     </>
   );
 }

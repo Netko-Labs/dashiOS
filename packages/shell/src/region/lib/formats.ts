@@ -22,7 +22,7 @@ const FILE = "50-dashi-region.conf";
 /** The environment.d file for `formats`; checked, since its text is read by systemd. */
 export function formatsFile(formats: string): string {
   if (!isFormatsLocale(formats)) throw new TypeError(`bad formats locale: ${JSON.stringify(formats)}`);
-  return `# Written by System Settings, Language & Region. Delete the "region" setting there to remove it.\n${FORMAT_VARIABLES.map((name) => `${name}=${formats}`).join("\n")}\n`;
+  return `# Written by Settings, Language & Region. Delete the "region" setting there to remove it.\n${FORMAT_VARIABLES.map((name) => `${name}=${formats}`).join("\n")}\n`;
 }
 
 export interface FormatsDeps {

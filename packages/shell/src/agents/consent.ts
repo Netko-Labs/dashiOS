@@ -70,7 +70,7 @@ export const SCOPES = [
     id: "settings",
     label: "Change settings",
     detail:
-      "Dark Mode, Do Not Disturb, Night Shift, window corners, text and pointer size, motion, the Dock, the trackpad and mouse, screen scaling, Wi-Fi, the time zone, 24-hour time, region formats, the sound output and volume, the power mode, Keep Awake for its own work, and what the menu bar shows: it can read them (with your network, Bluetooth, power, and account details), join networks and connect Bluetooth devices you have used before. It never gets a password",
+      "Dark Mode, Quiet, Night Shift, window corners, text and pointer size, motion, the Dock, the trackpad and mouse, screen scaling, Wi-Fi, the time zone, 24-hour time, region formats, the sound output and volume, the power mode, Keep Awake for its own work, and what the menu bar shows: it can read them (with your network, Bluetooth, power, and account details), join networks and connect Bluetooth devices you have used before. It never gets a password",
   },
 ] as const;
 

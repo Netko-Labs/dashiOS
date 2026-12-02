@@ -40,12 +40,12 @@ const COMMANDS: readonly Command[] = [
   },
   {
     id: "settings",
-    title: "System Settings",
+    title: "Settings",
     words: ["settings", "preferences", "control panel"],
     kind: "open",
     action: { kind: "settings" },
     shortcut: "❖,",
-    done: "System Settings is open.",
+    done: "Settings is open.",
   },
   {
     id: "force-quit",

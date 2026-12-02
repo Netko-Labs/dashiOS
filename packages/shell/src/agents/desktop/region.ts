@@ -68,7 +68,7 @@ export function setRegionFormats(call: Extract<Call, { name: "set_region_formats
 }
 
 export function openSetupAssistant(call: Extract<Call, { name: "open_setup_assistant" }>, ctx: RunContext): ToolResult {
-  ctx.status("Opening the Setup Assistant");
+  ctx.status("Opening Welcome");
   ctx.desktop.setup.open(call.page ?? undefined);
-  return text("The Setup Assistant is open on the person's screen. They make the choices; click and type_text do not reach it.");
+  return text("Welcome is open on the person's screen. They make the choices; click and type_text do not reach it.");
 }

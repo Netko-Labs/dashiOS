@@ -1,7 +1,7 @@
 {
   "format": "dashicon/1",
   "id": "dev.dashi.settings",
-  "name": "System Settings",
+  "name": "Settings",
   "idea": "A switch, on (its knob cut through to the glass), over a slider, full to its knob and faint after it.",
   "system": "nyuhaku",
   "tile": "overlay",

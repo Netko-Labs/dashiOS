@@ -128,7 +128,7 @@ export function foldedItems(folded: readonly ToolId[], props: ToolbarProps): Men
       { label: "Rotate Left", keys: KEYS["rotate-left"], onPress: props.onTurnLeft, disabled: !props.canTurn },
       { label: "Rotate Right", keys: KEYS["rotate-right"], onPress: props.onTurnRight, disabled: !props.canTurn },
     ],
-    info: [{ label: "Get Info", keys: KEYS.info, onPress: props.onInfo, disabled: noPicture }],
+    info: [{ label: "Details", keys: KEYS.info, onPress: props.onInfo, disabled: noPicture }],
   };
   return folded.flatMap((tool) => rows[tool]);
 }

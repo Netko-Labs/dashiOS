@@ -240,7 +240,7 @@ export function AppearancePane({ flags, settings }: { flags: FlagsStore; setting
         <Setting id="appearance/other-icons" control="appearance-other-icons" />
       </Group>
       <Caption>
-        Light and Dark are the same choice as Control Center's Dark Mode. The accent never colours a widget, the agents' mauve, the microphone, an error or
+        Light and Dark are the same choice as Dark in Quick controls. The accent never colours a widget, the agents' mauve, the microphone, an error or
         something that asks: those keep their meaning whatever you pick. Other apps follow it where they can.
       </Caption>
     </Page>

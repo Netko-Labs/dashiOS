@@ -203,11 +203,11 @@ class Core {
     const fact = options.remember ? asksRemember(text) : null;
     if (fact !== null) return ruled({ say: options.remember?.(fact) ? "I'll remember that." : "I couldn't write that down." });
     const way = wayOf(options.settings().agents.answerer);
-    if (way === "none") return ruled({ say: "Choose who answers in System Settings, Agents.", failed: { go: "agents" } });
+    if (way === "none") return ruled({ say: "Choose who answers in Settings, Agents.", failed: { go: "agents" } });
     if (way === "plan")
       return by === "voice"
         ? options.planner.ask(text, signal)
-        : ruled({ say: "Not yet: GPT needs Dashi's loop, which isn't built. Choose another answerer in System Settings, Agents.", failed: { go: "agents" } });
+        : ruled({ say: "Not yet: GPT needs Dashi's loop, which isn't built. Choose another answerer in Settings, Agents.", failed: { go: "agents" } });
     try {
       return await this.loop(way, text, signal, hears, by);
     } catch (error) {

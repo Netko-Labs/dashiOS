@@ -7,11 +7,11 @@ import type { MenuContext } from "../src/menus/types.ts";
 
 const ctx: MenuContext = { appName: "Desktop", windows: [], focused: null, canLaunch: false, canOpenHelp: false };
 
-test("the Dashi menu has Search… with ❖Space, just above System Settings…", () => {
+test("the Dashi menu has Search… with ❖Space, just above Settings…", () => {
   const rows = buildMenu("dashi", ctx).flatMap((entry) => (entry.kind === "item" ? [entry] : []));
   const at = rows.findIndex((row) => row.label === "Search…");
   expect(rows[at]).toMatchObject({ keys: "❖Space", action: { kind: "search" } });
-  expect(rows[at + 1]?.label).toBe("System Settings…");
+  expect(rows[at + 1]?.label).toBe("Settings…");
 });
 
 test("choosing Search… opens the launcher", async () => {

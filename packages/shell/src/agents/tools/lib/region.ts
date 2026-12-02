@@ -69,8 +69,8 @@ export const regionTools: readonly ToolDef[] = [
   }),
   tool({
     name: "open_setup_assistant",
-    title: "Open the Setup Assistant",
-    description: `Show the Setup Assistant window to the person (language, keyboard, Wi-Fi, time zone, appearance, agents): they make the choices, you do not. Optionally start on one page: ${PAGES.join(", ")}. It cannot be driven with click or type_text.`,
+    title: "Open Welcome",
+    description: `Show the Welcome window to the person (language, keyboard, Wi-Fi, time zone, appearance, agents): they make the choices, you do not. Optionally start on one page: ${PAGES.join(", ")}. It cannot be driven with click or type_text.`,
     scope: "settings",
     readOnly: false,
     destructive: false,

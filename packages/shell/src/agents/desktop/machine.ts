@@ -33,7 +33,7 @@ export async function setBluetoothConnection(call: Extract<Call, { name: "set_bl
   }
   switch (result.reason) {
     case "off":
-      return toolError("Bluetooth is off or not available here; the person turns it on in Settings or Control Center.");
+      return toolError("Bluetooth is off or not available here; the person turns it on in Settings or Quick controls.");
     case "none":
       return toolError(`No paired device is called “${call.device}”; list_bluetooth_devices shows them. Pairing a new one is the person's to do.`);
     case "many":

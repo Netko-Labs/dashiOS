@@ -124,7 +124,7 @@ function menuSpecs(context: PreviewMenuContext, recentRows: MenuItemSpec[]): Men
         { id: "export", label: "Export…", shortcut: KEYS.export, enabled: context.canExport && seeing },
         { id: "print", label: "Print…", shortcut: KEYS.print, enabled: context.canPrint && seeing },
         { type: "separator" },
-        { id: "info", label: "Get Info", shortcut: KEYS.info, enabled: seeing },
+        { id: "info", label: "Details", shortcut: KEYS.info, enabled: seeing },
         { type: "separator" },
         { id: "trash", label: "Move to Trash", shortcut: KEYS.trash, enabled: open, destructive: true },
       ],

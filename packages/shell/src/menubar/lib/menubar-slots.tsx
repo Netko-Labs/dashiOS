@@ -125,10 +125,10 @@ function moonSlot({ dnd, colors, on, named, toCenter }: SlotContext): StatusSlot
       key: "dnd",
       goes: GOES.dnd,
       inArea: true,
-      label: "Do Not Disturb",
+      label: "Quiet",
       open: toCenter,
       node: (
-        <StatusItem testID="status-dnd" onPress={on.controlCenter} {...named("Do Not Disturb")}>
+        <StatusItem testID="status-dnd" onPress={on.controlCenter} {...named("Quiet")}>
           <Svg markup={MOON} size={15} color={colors.text} />
         </StatusItem>
       ),
@@ -141,10 +141,10 @@ function controlCenterSlot({ colors, on, named, toCenter }: SlotContext): Status
     key: "control-center",
     goes: null,
     inArea: true,
-    label: "Control Center",
+    label: "Quick controls",
     open: toCenter,
     node: (
-      <StatusItem testID="status-control-center" onPress={on.controlCenter} {...named("Control Center")}>
+      <StatusItem testID="status-control-center" onPress={on.controlCenter} {...named("Quick controls")}>
         <Svg markup={CONTROL_CENTER} size={15} color={colors.text} />
       </StatusItem>
     ),

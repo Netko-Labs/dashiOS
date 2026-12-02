@@ -61,7 +61,7 @@ export function askRow(query: string, answerer: AnswererInfo, model: string | nu
 export const setUpRow: Row = {
   id: SET_UP_ROW,
   title: "Set up an agent…",
-  detail: "choose who answers in System Settings",
+  detail: "choose who answers in Settings",
   kind: "Settings",
   icon: { glyph: SPARKLE },
   action: act({ kind: "set-up" }),

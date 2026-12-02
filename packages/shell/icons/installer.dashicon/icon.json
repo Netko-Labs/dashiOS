@@ -2,7 +2,7 @@
   "format": "dashicon/1",
   "id": "dev.dashi.installer",
   "name": "Install Dashi",
-  "idea": "An arrow going down into a drive: put Dashi on this computer. Rosewater, Setup Assistant's: Dashi's own setup.",
+  "idea": "An arrow going down into a drive: put Dashi on this computer. Rosewater, Welcome's: Dashi's own setup.",
   "system": "nyuhaku",
   "tile": "rosewater",
   "layers": [

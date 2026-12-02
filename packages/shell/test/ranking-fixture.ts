@@ -22,8 +22,8 @@ export const ENTRIES: Entry[] = [
   app("org.gnome.Messages", "Messages", ["sms", "chat", "text"]),
   app("code", "Visual Studio Code", ["vscode", "development", "programming"]),
   app("org.gnome.DejaDup", "Backups", ["backup", "restore", "snapshot", "deja dup"]),
-  app(SETTINGS_APP_ID, "System Settings", [...SHELL, "dev.dashi.settings"], { shell: true }),
-  app(SETUP_APP_ID, "Setup Assistant", [...SHELL, "setup", "assistant", "welcome", "first run", "language", "region", "time zone", "dev.dashi.setup"], {
+  app(SETTINGS_APP_ID, "Settings", [...SHELL, "dev.dashi.settings"], { shell: true }),
+  app(SETUP_APP_ID, "Welcome", [...SHELL, "setup", "assistant", "welcome", "first run", "language", "region", "time zone", "dev.dashi.setup"], {
     shell: true,
   }),
   // As settings-app/search.ts registers them: "settings" only when nothing else answers (paneLook).
