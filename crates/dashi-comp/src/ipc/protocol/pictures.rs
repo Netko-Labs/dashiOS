@@ -4,7 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{Coord, Count, Int, Rect};
+use super::{Coord, Count, Int, Real, Rect};
 use crate::wallpaper::Mode;
 
 /// `space-previews`'s params: pictures of Spaces drawn on `output`.
@@ -89,9 +89,8 @@ impl SpacesAnswer {
 pub(crate) struct WallpaperParams {
     pub paused: Option<bool>,
     pub mode: Option<Mode>,
-    pub gradient: Option<bool>,
-    pub shader: Option<String>,
-    pub fps: Option<Count>,
     pub path: Option<String>,
+    /// How much of a picture's light is taken away, 0 to 0.9 (the shell's photo by night: 0.2).
+    pub dim: Option<Real<0, 900>>,
     pub video: Option<String>,
 }

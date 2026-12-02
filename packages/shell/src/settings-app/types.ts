@@ -20,8 +20,8 @@ import type { DictationSettings } from "../shared/pill/index.ts";
 import type { ClockSettings, RegionSettings } from "../shared/time/index.ts";
 import type { SpaceNames } from "../spaces/types.ts";
 import type { VoiceSettings } from "../voice/types.ts";
-import type { WallpaperMode } from "../wallpaper/catalog.ts";
-import type { FrameRate, LiveShader, WallpaperKind } from "../wallpaper/live/choice.ts";
+import type { Look, WallpaperMode } from "../wallpaper/catalog.ts";
+import type { WallpaperKind } from "../wallpaper/live/choice.ts";
 import type { X11Scaling } from "../xwayland-scale.ts";
 
 export interface IdleSettings {
@@ -77,20 +77,26 @@ export interface AppearanceSettings {
 
 /** `appearance.wallpaper`: what the desktop shows behind everything, and the photos the person added. */
 export interface WallpaperSettings {
-  /** A bundled wallpaper's id or an absolute path; none is the default (wallpaper/catalog.ts). */
+  /** A bundled wallpaper's id or an absolute path; none is the default, Mochi (wallpaper/catalog.ts). */
   path?: string;
   mode?: WallpaperMode;
   /** Photos added in System Settings, most recent first. */
   photos?: string[];
   /** What runs behind the windows; a picture unless set (wallpaper/live/choice.ts). */
   kind?: WallpaperKind;
-  shader?: LiveShader;
   /** The video playing, and the videos added in System Settings, most recent first. */
   video?: string;
   videos?: string[];
-  fps?: FrameRate;
-  /** Live wallpapers stop on battery unless this is false. */
+  /** A video wallpaper stops on battery unless this is false. */
   pauseOnBattery?: boolean;
+  /** Follow Light and Dark: on unless false; off, Dashi's wallpaper keeps `look` (Light unless set). */
+  follow?: boolean;
+  look?: Look;
+  /** Show on the lock screen: on unless false. */
+  lockScreen?: boolean;
+  /** Change every day: off unless true; `changedOn` is the day it last moved (wallpaper/daily.ts). */
+  daily?: boolean;
+  changedOn?: string;
 }
 
 export interface NightShiftSettings {

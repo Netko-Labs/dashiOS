@@ -4,9 +4,11 @@
  * colour, the ring concentric with the picture (its radius the picture's,
  * plus the room and the ring); where the choices are colours themselves (the
  * swatches, Your Dashi's), the ring is ink, so it never competes with them.
- * Its caption, if any, sits under the ring, SemiBold while chosen. A Tab stop
- * with the option role; put the choices in one focus group (a listbox) so the arrows move
- * between them (KB-1).
+ * Its caption, if any, sits under the ring, SemiBold while chosen; a note
+ * may follow it on a line of its own, in the muted colour (a wallpaper's
+ * "Default", WP-3), and the two may start at the picture's left edge instead
+ * of centring under it. A Tab stop with the option role; put the choices in
+ * one focus group (a listbox) so the arrows move between them (KB-1).
  */
 
 import { Text, View } from "@mirinjs/metal";
@@ -37,6 +39,10 @@ export interface PictureChoiceProps {
   /** Words under the ring; `small` for a swatch's 11. */
   caption?: string;
   small?: boolean;
+  /** A second line under the caption, muted (Settings › Wallpaper's "Default", "Light and Dark"). */
+  note?: string;
+  /** Where the caption and note sit: centred under the picture (the default), or from its left edge. */
+  align?: "center" | "start";
   /** The tile's width (the caption is cut to it); its content's otherwise. */
   width?: number;
   /** Stretch across its row (Appearance's themes share the hero). */
@@ -56,6 +62,8 @@ export function PictureChoice({
   ring = "on",
   caption,
   small,
+  note,
+  align = "center",
   width,
   grow,
   disabled,
@@ -104,20 +112,54 @@ export function PictureChoice({
         {children}
       </View>
       {caption !== undefined && (
-        // A one-line caption is as wide as its slot, so it centres in the tile's width.
-        <View style={{ alignSelf: "stretch", alignItems: "center" }}>
-          <Text
-            numberOfLines={1}
-            style={{
-              fontSize: small ? TYPE.caption.size : TYPE.secondary.size,
-              fontWeight: chosen ? WEIGHT.semibold : WEIGHT.regular,
-              color: chosen || !small ? ink : muted,
-              textAlign: "center",
-            }}
-          >
-            {caption}
-          </Text>
-        </View>
+        <Caption
+          caption={caption}
+          note={note}
+          start={align === "start"}
+          inset={room + ringWidth}
+          bold={chosen || note !== undefined}
+          small={small === true}
+          ink={chosen || !small ? ink : muted}
+          muted={muted}
+        />
+      )}
+    </View>
+  );
+}
+
+/** The words under a picture: as wide as its slot, so they centre in the tile's width (or start at the picture's edge). */
+function Caption({
+  caption,
+  note,
+  start,
+  inset,
+  bold,
+  small,
+  ink,
+  muted,
+}: {
+  caption: string;
+  note: string | undefined;
+  start: boolean;
+  inset: number;
+  bold: boolean;
+  small: boolean;
+  ink: string;
+  muted: string;
+}) {
+  const textAlign = start ? "left" : "center";
+  return (
+    <View style={{ alignSelf: "stretch", alignItems: start ? "flex-start" : "center", paddingLeft: start ? inset : 0 }}>
+      <Text
+        numberOfLines={1}
+        style={{ fontSize: small ? TYPE.caption.size : TYPE.secondary.size, fontWeight: bold ? WEIGHT.semibold : WEIGHT.regular, color: ink, textAlign }}
+      >
+        {caption}
+      </Text>
+      {note !== undefined && (
+        <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: muted, textAlign }}>
+          {note}
+        </Text>
       )}
     </View>
   );

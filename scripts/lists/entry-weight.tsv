@@ -10,6 +10,7 @@ packages/greeter/src/main.tsx	packages/greeter/src/screens.ts
 packages/greeter/src/main.tsx	packages/greeter/src/sessions.ts
 packages/greeter/src/main.tsx	packages/greeter/src/users.ts
 packages/greeter/src/main.tsx	packages/greeter/src/view.tsx
+packages/greeter/src/main.tsx	packages/greeter/src/wallpaper.ts
 packages/shell/apps/activity-monitor/main.tsx	packages/shell/apps/activity-monitor
 packages/shell/apps/activity-monitor/main.tsx	packages/shell/apps/kit
 packages/shell/apps/activity-monitor/main.tsx	packages/shell/src/shared/app-menus

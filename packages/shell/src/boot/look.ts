@@ -19,19 +19,20 @@ import { setOtherIconsChoice } from "../shared/icons/index.ts";
 import { hostAbilities } from "../shared/metal/index.ts";
 import type { System } from "../system/index.ts";
 import { TextSize } from "../text-size.ts";
-import { reportWallpaper, type WallpaperChoice, WallpaperSync } from "../wallpaper/index.ts";
+import { DEFAULT_WALLPAPER_MODE, reportWallpaper, startDailyWallpaper, type WallpaperChoice, WallpaperSync } from "../wallpaper/index.ts";
 import { LiveWallpaperController } from "../wallpaper/live/controller.ts";
 import { DEFAULT_X11_SCALING, type XwaylandChoice, type XwaylandScaling } from "../xwayland-scale.ts";
 import type { Desktops } from "./desktop.ts";
 import type { Services } from "./services.ts";
+import type { Stores } from "./session.ts";
 
 /** What the settings last said, for the pieces that read it later, and the ones made later. */
 export interface LookState {
   /** Settings → Appearance → Reduce Motion, for what the shell itself animates (the Dock's entrance). */
   reduceMotion: boolean;
   wallpaperChoice: WallpaperChoice | null;
-  // Live wallpapers (the compositor's shaders and videos) pause by the system store, so their
-  // controller starts after it; until then a choice goes to the plain sync (wallpaper/live/).
+  // A video wallpaper pauses by the system store, so its controller starts after it; until
+  // then a choice goes to the plain sync (wallpaper/live/).
   liveWallpaper: LiveWallpaperController | null;
   /** What X11 apps hear (xwayland-scale.ts): the settings say it, X11 scaling follows. */
   xwaylandChoice: XwaylandChoice;
@@ -59,11 +60,42 @@ interface Applied extends Look {
 }
 
 /** Idle, the window chrome, the wallpaper, the pointer, the text size and the input method; settings.json applied to them. */
-export function startLook(compositor: Compositor | null, desktops: Desktops, dockPrefs: DockPrefs, services: Services): Look {
+export function startLook(compositor: Compositor | null, desktops: Desktops, stores: Pick<Stores, "dockPrefs" | "settingsStore">, services: Services): Look {
   const look = makeLook(compositor, services);
-  const stopSettings = compositor ? startSettings(compositor, (settings) => applySettings(look, settings, desktops, dockPrefs)) : () => {};
+  const stopSettings = compositor ? startSettings(compositor, (settings) => applySettings(look, settings, desktops, stores.dockPrefs)) : () => {};
   services.add("settings", stopSettings);
+  // Change every day (WP-3): the shell moves the wallpaper on, through the settings file System Settings writes.
+  const { settingsStore } = stores;
+  const daily = startDailyWallpaper({
+    wallpaper: () => {
+      const saved = settingsStore.getSnapshot().data.wallpaper;
+      return { ...saved, mode: saved.mode ?? DEFAULT_WALLPAPER_MODE };
+    },
+    patch: (changes) => settingsStore.patch("wallpaper", changes),
+    subscribe: settingsStore.subscribe,
+  });
+  services.add("wallpaper each day", daily);
   return look;
+}
+
+/** Dashi's wallpapers take Dark Mode's look and a photo dims by night (controlFlags); the lock may show the default instead (sync.ts). */
+function followWallpaper(compositor: Compositor | null, wallpaper: WallpaperSync | null, services: Services): void {
+  if (!compositor || !wallpaper) return;
+  const flags = controlFlags();
+  wallpaper.setDark(flags.getSnapshot().dark);
+  services.add(
+    "wallpaper look",
+    flags.subscribe(() => wallpaper.setDark(flags.getSnapshot().dark)),
+  );
+  const stopEvents = compositor.on((event) => {
+    if (event.event === "wallpaper") reportWallpaper(event);
+    else if (event.event === "lock") wallpaper.setLocked(event.locked);
+  });
+  services.add("wallpaper events", stopEvents);
+  void compositor
+    .session()
+    .then((session) => wallpaper.setLocked(session.locked))
+    .catch(() => {});
 }
 
 function makeLook(compositor: Compositor | null, services: Services): Applied {
@@ -84,8 +116,7 @@ function makeLook(compositor: Compositor | null, services: Services): Applied {
   const gtkCorners = new CornerFeed();
   // The wallpaper behind the windows and the lock screen (IPC `wallpaper`; wallpaper/).
   const wallpaper = compositor ? new WallpaperSync(compositor) : null;
-  const stopWallpaperEvents = compositor?.on((event) => event.event === "wallpaper" && reportWallpaper(event));
-  services.add("wallpaper events", () => stopWallpaperEvents?.());
+  followWallpaper(compositor, wallpaper, services);
   const state: LookState = {
     reduceMotion: false,
     wallpaperChoice: null,
@@ -93,7 +124,7 @@ function makeLook(compositor: Compositor | null, services: Services): Applied {
     xwaylandChoice: { scaling: DEFAULT_X11_SCALING, pointerSize: DEFAULT_POINTER_SIZE },
     xwaylandScaling: null,
   };
-  services.add("live wallpaper", () => state.liveWallpaper?.stop());
+  services.add("video wallpaper", () => state.liveWallpaper?.stop());
   // What other apps read about Dark Mode, the font, and the pointer (appearance/, pointer.ts).
   const appearanceDeps = sessionDeps();
   // The pointer's size: the compositor's, GTK's, and X11's (pointer.ts).
@@ -152,7 +183,7 @@ function applySettings(look: Applied, settings: Settings, desktops: Desktops, do
   void spaces?.controller.apply(settings.spaces);
 }
 
-/** Live wallpapers, once the system store they pause by is up. */
+/** A video wallpaper's pausing, once the system store it pauses by is up. */
 export function startLiveWallpaper(look: Look, compositor: Compositor | null, system: System): void {
   const { wallpaper, idle, state } = look;
   if (!compositor || !wallpaper) return;
@@ -165,5 +196,5 @@ export function startLiveWallpaper(look: Look, compositor: Compositor | null, sy
   if (idle) idle.onBlanked = (blanked) => controller.screensBlanked(blanked);
   system.store.subscribe(() => controller.powerChanged());
   if (state.wallpaperChoice) controller.apply(state.wallpaperChoice);
-  void controller.start().catch((error) => console.error("dashi-shell: live wallpapers did not start:", error));
+  void controller.start().catch((error) => console.error("dashi-shell: the video wallpaper's pausing did not start:", error));
 }

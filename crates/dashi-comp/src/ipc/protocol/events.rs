@@ -229,7 +229,7 @@ pub(crate) enum Event {
     },
     Active,
     Wallpaper {
-        path: Option<String>,
+        path: String,
         ok: bool,
         #[serde(skip_serializing_if = "Option::is_none")]
         error: Option<String>,

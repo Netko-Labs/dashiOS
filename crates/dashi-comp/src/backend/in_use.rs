@@ -12,8 +12,8 @@ use crate::{
     state::Dashi,
 };
 
-/// Dashi's evening purple behind the windows, until wallpapers (C2).
-pub(crate) const BACKGROUND: [f32; 4] = [0.106, 0.082, 0.188, 1.0];
+/// True black behind everything until the shell names a wallpaper (design.html, "Dark is true black").
+pub(crate) const BACKGROUND: [f32; 4] = [0.0, 0.0, 0.0, 1.0];
 
 /// The backend in use, owned by the compositor's state.
 #[derive(Default)]

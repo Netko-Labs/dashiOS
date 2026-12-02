@@ -47,7 +47,7 @@ export interface SystemStores {
   wifiStore: WifiStore;
 }
 
-/** PipeWire, the battery, network and volume, the live wallpaper that pauses by them, and the Wi-Fi list. */
+/** PipeWire, the battery, network and volume, a video wallpaper that pauses by them, and the Wi-Fi list. */
 export function startSystemStores(compositor: Compositor | null, wifi: WifiSetup, look: Look, services: Services): SystemStores {
   // PipeWire's objects: one pw-dump --monitor for the session, which the mixer, the outputs, the
   // levels, Control Center's slider and the bar's speaker all follow (sound/apps/watch.ts). It only reads.

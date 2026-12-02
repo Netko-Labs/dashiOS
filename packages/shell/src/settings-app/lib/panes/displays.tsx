@@ -15,6 +15,7 @@
  * show comes back by itself.
  */
 
+import { useDark } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
 import { useCallback, useState, useSyncExternalStore } from "react";
 import { DeviceStore, useDevices } from "../../../control-center/devices.ts";
@@ -25,8 +26,7 @@ import type { ScreenInfo } from "../../../displays.ts";
 import type { Laptop } from "../../../laptop/start.ts";
 import { Button, Caption, Group } from "../../../shared/cards/index.ts";
 import { SUN } from "../../../shared/settings/index.ts";
-import { selectedRef } from "../../../wallpaper/catalog.ts";
-import { wallpaperTiles } from "../../../wallpaper/tiles.ts";
+import { DEFAULT_WALLPAPER_MODE, wallpaperStill } from "../../../wallpaper/catalog.ts";
 import { useScreens, useSettings } from "../../hooks.ts";
 import type { SettingsStore } from "../../store.ts";
 import { Choices, Hero, Page, Slider, Switch } from "../../ui.tsx";
@@ -129,12 +129,12 @@ function MirrorRow({ monitors, store }: { monitors: readonly Monitor[]; store: S
   );
 }
 
-/** The picture the hero's screens show: the wallpaper's tile, else the default one. */
+/** The picture the hero's screens show: the wallpaper in use, in the look showing now (a video's still picture under it). */
 function useWallpaperPicture(settings: SettingsStore): string {
   const { wallpaper } = useSettings(settings).data;
-  const tiles = wallpaperTiles(wallpaper.photos ?? []);
-  const ref = selectedRef({ path: wallpaper.path, mode: wallpaper.mode ?? "fill" });
-  return tiles.find((tile) => tile.ref === ref)?.image ?? tiles[0]?.image ?? "";
+  const dark = useDark();
+  const still = { path: wallpaper.path, mode: wallpaper.mode ?? DEFAULT_WALLPAPER_MODE, follow: wallpaper.follow, look: wallpaper.look };
+  return wallpaperStill(still, dark) ?? "";
 }
 
 export function DisplaysPane({

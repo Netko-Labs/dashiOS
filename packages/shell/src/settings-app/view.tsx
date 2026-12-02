@@ -118,7 +118,7 @@ function Pane({ id, ctx }: { id: PaneId; ctx: PaneContext }) {
     case "appearance":
       return <AppearancePane flags={ctx.flags} settings={ctx.settings} />;
     case "wallpaper":
-      return <WallpaperPane settings={ctx.settings} chooser={ctx.chooser} />;
+      return <WallpaperPane settings={ctx.settings} chooser={ctx.chooser} showInFiles={ctx.showInFiles} />;
     case "displays":
       return (
         <DisplaysPane

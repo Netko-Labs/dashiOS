@@ -20,7 +20,7 @@
  *     "appearance": { "cornerRadius": "medium", "reduceMotion": false,
  *                     "highlightActiveWindow": false,
  *                     "pointerSize": 24, "textSize": 1, "x11Apps": "sharp", "accent": { "preset": "momo" },
- *                     "wallpaper": { "path": "midnight", "mode": "fill" } },
+ *                     "wallpaper": { "path": "riso", "mode": "fill" } },
  *     "dock": { "style": "dock", "autohide": false, "visible": true },
  *     "spaces": { "count": 3, "names": ["Work", null, "Games"], "switchOnActivate": true,
  *                 "fullscreenDesktop": true }
@@ -50,13 +50,13 @@
  * points (pointer.ts); `textSize` is 1 (the default), 1.15, 1.3, or 1.5, what the
  * shell's type is multiplied by (text-size.ts); `x11Apps` is "sharp" (the default) or "stretched",
  * how X11 apps meet a scaled screen (xwayland-scale.ts). `accent` is one of Ristretto's ten by name ("teal"; a choice
- * saved before Mochi is read as the nearest), the colour of what is on or chosen (appearance/accent.ts); none is mauve. `wallpaper.path` is a bundled wallpaper's id or an
- * absolute path to a PNG or JPEG (none is the built-in gradient);
- * `wallpaper.mode` is "fill" (the default), "fit", or "center"
- * (wallpaper/catalog.ts). `wallpaper.kind` ("picture", "shader", or "video")
- * chooses a live wallpaper, with `shader`, `video`, `fps` (15, 30, 60), and
- * `pauseOnBattery` (wallpaper/live/choice.ts); an older file's
- * "wallpaperengine" reads as a picture.
+ * saved before Mochi is read as the nearest), the colour of what is on or chosen (appearance/accent.ts); none is mauve. `wallpaper.path` is a bundled wallpaper's id ("riso") or an
+ * absolute path to a photo (none, or a retired name, is Mochi); `wallpaper.mode`
+ * is "fill" (the default), "fit", or "center" for a photo; `follow`, `look`,
+ * `lockScreen`, `daily` and `changedOn` are Settings › Wallpaper's rows
+ * (wallpaper/catalog.ts, daily.ts). `wallpaper.kind` ("picture" or "video")
+ * chooses a video, with `video` and `pauseOnBattery` (wallpaper/live/choice.ts);
+ * an older file's "wallpaperengine" or "shader" reads as a picture.
  * `clock` (`hour24`, `showDate`) and `region` (`formats`, `firstWeekday`) are the person's
  * date and time habits (clock.ts, region/); the shell reads them through
  * settings-app/store.ts, which holds their keys.

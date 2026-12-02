@@ -93,7 +93,7 @@ startPersonaPiece({ settingsStore, services, late });
 const talking = startTalking({ compositor, settingsStore, services, late });
 startDictating({ compositor, settingsStore, services, late, talking });
 const desktops = await startDesktops({ compositor, settingsStore, screens, services, late });
-const look = startLook(compositor, desktops, stores.dockPrefs, services);
+const look = startLook(compositor, desktops, stores, services);
 const arranging = await startArranging(compositor, desktops, services, late);
 const radios = chooseRadios();
 const overview = startOverview(compositor, desktops.spaces, services, late);

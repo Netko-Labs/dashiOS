@@ -10277,3 +10277,119 @@ short words, as the rulebook is written.
 - **Choice:** `glow` from `known-icons.json`; else the mean colour of the icon's opaque edge when it is a colour
   (OKLCH chroma ≥ 0.05); else a white lamp by night and a slate one by day.
 - **Undo:** `otherGlow` in `others.ts`.
+
+### D960. Mochi and Riso ship as pictures, drawn again by a generator in the repo
+
+- **Date:** 2026-12-02. `v10/mochi-walls` (z4; reversible).
+- **Question:** the wallpapers are drawn by code (the Mochi set's `walls/src/`: a ray marcher for Mochi, a print for
+  Riso). Draw them on the person's machine, at their screen's size, or ship pictures; at what size, in what format?
+- **Choice:** pictures, drawn by `packages/shell/wallpapers/generate.ts`, a TypeScript port of the set's renderer
+  (its scenes in `src/scenes/`, Bun workers over one shared picture), painting `RISTRETTO`'s Dark tones (Mochi's
+  fillings by day are the same hues at L 0.69, chroma × 1.16, as the set's). Each look 3840 × 2400 (the laptop's
+  16:10; a 4K screen at 1:1, the 2880 × 1800 laptop scaled down), lossless WebP through ImageMagick, about 11 MB for
+  the four; a 400 × 250 still of each look (Settings' hero, Displays) and a 300 × 188 tile of each wallpaper (its
+  Light look left, its Dark look right, cut as the frame cuts it). Measured against the set's finals: Mochi 52 dB
+  PSNR, true black the same 55.7 % of the Dark look; Riso 34 to 36 dB, its grain drawn at the shipped size.
+- **Why:** a ray-marched picture costs a minute on eight cores: never at login, never on battery. Lossy WebP was
+  dozens of times smaller but banded the night's glows and blurred the print's edges (its colour is halved).
+- **Cost:** 11 MB in the package and in git each time they are drawn again; ImageMagick on the machine that draws.
+- **Undo:** ship the set's finals as they are, or draw at another `--size`.
+
+### D961. A random dither, never an ordered one
+
+- **Date:** 2026-12-02. `v10/mochi-walls` (z4; reversible).
+- **Choice:** the pictures go to 8 bits with a random dither of one step, seeded by the pixel (the same picture every
+  time), and true black kept exactly #000000. A first cut used an 8 × 8 Bayer pattern (Mochi by day 1.1 MB instead
+  of 3.2): in the VM the compositor scaled it to 1920 × 1200 and the pattern beat into soft squircle ghosts along the
+  milk floor's faintest gradients, plain to see. The random dither shows none.
+- **Cost:** about 3 MB more for the four looks.
+- **Undo:** `quantize` in `wallpapers/src/image.ts`.
+
+### D962. The compositor draws true black until it is told; the gradient and the live shaders leave
+
+- **Date:** 2026-12-02. `v10/mochi-walls` (z4; reversible). D847 retired Dusk, Midnight, Dawn, Mist and the live
+  shaders.
+- **Choice:** `wallpaper/procedural.rs` (Dusk's gradient and Northern Lights, Drift and Tide) and the requests
+  `{gradient}` and `{shader, fps}` are gone; until a picture or a video is named nothing is drawn behind the windows
+  but the frame's clear colour, now true black (it was the old evening purple). The shell names Mochi at start; the
+  login screen asks for Mochi's Dark look with its first requests (`greeter/src/wallpaper.ts`, D849), from the
+  shell's folder (dashi-greeter requires dashi). The `wallpaper` event always names its file.
+- **Undo:** the gradient from git, and `{gradient: true}` as the default again.
+
+### D963. A photo is a fifth darker by night, dimmed by the compositor as it decodes
+
+- **Date:** 2026-12-02. `v10/mochi-walls` (z4; reversible). WP-1.
+- **Choice:** `wallpaper {path, mode, dim}`: the compositor scales each pixel's colour by `1 - dim` on its decode
+  thread (0 to 0.9); the shell sends 0.2 for a photo by night while it follows Light and Dark, and nothing for
+  Dashi's own (they draw their own Dark) or with Follow off. In the VM the photo's pixels by night are 0.80 of its
+  day ones. A video is not dimmed: WP-1 names photos, and a frame-by-frame dim would cost the loop.
+- **Why:** every place that draws the wallpaper (the screen, glass, Mission Control, the lock) gets the same pixels.
+- **Undo:** drop `dim` and draw the photo as it is.
+
+### D964. The upgrade reads the retired wallpapers as Mochi, quietly
+
+- **Date:** 2026-12-02. `v10/mochi-walls` (z4; reversible).
+- **Choice:** a stored `path` naming Dusk, Midnight, Dawn, Mist or Aurora (or any name Dashi doesn't ship) is read as
+  the default, Mochi; `kind: "shader"` reads as a picture, and `shader` and `fps` are read past without a problem
+  (`RETIRED_KINDS`, `RETIRED_KEYS`); a person's photo or video stays as it was. Nothing rewrites the file: the next
+  choice in Settings writes over it. Proved in the VM on a 0.9 file (`path: "dusk"`, `kind: "shader"`).
+- **Undo:** keep the old names in `BUNDLED`.
+
+### D965. Settings › Wallpaper's rows the frame doesn't draw show only when they apply
+
+- **Date:** 2026-12-02. `v10/mochi-walls` (z4; reversible). WP-3.
+- **Choice:** the frame draws Dashi's two, "Add a photo…" and three rows. The photos and videos a person added join
+  the tiles after Dashi's ("Photo", "Video"), "Add a photo…" last (it takes a photo or a video, one chooser). How a
+  photo fills the screen shows only while a photo is in use (Dashi's are composed for the screen); Pause on battery
+  only while a video is; with Follow Light and Dark off, a Look row (Light, Dark) says which look Dashi's keeps
+  (turning Follow off keeps the look showing then, so nothing moves on screen). The frame rate and the Live section go with the shaders. The tile's two lines are the kit's
+  `PictureChoice` with `note` and `align: "start"`; each picture has a hairline, as the frame's, so a Dark look keeps
+  its edge on a dark card.
+- **Undo:** the rows always shown.
+
+### D966. WP-2 measured on the VM's pixels
+
+- **Date:** 2026-12-02. `v10/mochi-walls` (z4). The brief: "the glass floor over Mochi (measure on pixels in the VM)".
+- **Choice:** the measure is the design's (each word's ink against every pixel of its own ground, the 5th percentile)
+  on screenshots of Control Center and the launcher, over Mochi and over plain milk and black (so the wallpaper is
+  charged only for what it adds), Light and Dark (`dashi-0.10.0-review/41-mochi-walls/measure/`). With the floor,
+  Mochi adds no word under 4.5:1 by day and one by night: Control Center's "Off" under Keyboard, 4.36 (7.07 on black),
+  a word on a tile's fill over the mauve sweet's glow; the launcher's lowest by night 4.54. The mockup's fixed glass
+  had 7 such words (lowest 3.26).
+- **Cost:** that one word stays under 4.5 until the floor holds words on fills over a glow (z6, with the glass).
+
+### D967. Off the lock screen, the lock shows Mochi
+
+- **Date:** 2026-12-02. `v10/mochi-walls` (z4; reversible). WP-3's "Show on the lock screen", silent on what shows.
+- **Choice:** off, the lock shows Dashi's default in the look the wallpaper follows: while locked the shell asks the
+  compositor for Mochi and, unlocked, for the wallpaper again (`lockChoice`, `WallpaperSync.setLocked`). A person's
+  photo stays off a screen anyone can see. The lock's clock takes Mochi's colours then (`clockColoursFor`).
+- **Undo:** the lock always on the wallpaper.
+
+### D968. Change every day: the next of Dashi's and the photos, once a day
+
+- **Date:** 2026-12-02. `v10/mochi-walls` (z4; reversible). WP-3.
+- **Choice:** each new local day the wallpaper moves to the next in Settings' order (Mochi, Riso, then the photos
+  still there; a video moves to Mochi), at the shell's first look after midnight (it looks every ten minutes and when
+  the settings change, so a machine asleep through midnight moves within ten minutes of waking); `changedOn` keeps the
+  day, so it moves once. Turned on, today's stays.
+- **Undo:** off, or another order in `dailyPatch`.
+
+### D969. The lock clock's colours ship beside each look
+
+- **Date:** 2026-12-02. `v10/mochi-walls` (z4; reversible). D848: the clock takes the wallpaper's colour.
+- **Choice:** `wallpaper/clock.ts` gathers it as the set's `walls20.py` does (only colour counts, near and far, the
+  mode's lightness, lit from above) and gives the clock's top, middle and foot; the generator writes each look's into
+  `wallpapers.json`, and `clockColoursFor(choice, dark)` reads them for z5 (null for a photo: z5 gathers its pixels
+  with `gatherClockColours`). Where a picture has no colour the hue is Ristretto's mauve (308°), not the mockup's 302.
+- **Undo:** the colours from z5's own gathering.
+
+### D970. One composition, 16:10, until the compositor takes a picture per screen
+
+- **Date:** 2026-12-02. `v10/mochi-walls` (z4; reversible).
+- **Question:** design.html: "a camera frames the group to the screen's aspect … never cropped". Ship a picture per
+  aspect?
+- **Choice:** no: the compositor shows one picture on every screen, and three aspects would treble the 11 MB. Dashi
+  ships the laptop's 16:10, filled on other screens (a 16:9 screen loses a twentieth top and bottom); the generator
+  draws any size (`--size`), ready for a picture per screen.
+- **Undo:** per-screen pictures in `wallpaper` and three renders a look.

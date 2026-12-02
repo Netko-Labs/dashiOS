@@ -851,9 +851,9 @@
   },
   "wallpaper": {
     "params": {
-      "fps": 30,
+      "dim": 0.2,
       "mode": "fill",
-      "shader": "aurora"
+      "path": "/home/alexk/Pictures/lake.jpg"
     },
     "reply": {},
     "who": "shell"

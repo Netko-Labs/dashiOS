@@ -11,10 +11,9 @@ const Mode = literal("fill", "fit", "center");
 const Wallpaper = obj({
   paused: optional(bool()),
   mode: optional(Mode),
-  gradient: optional(bool()),
-  shader: optional(str()),
-  fps: optional(num()),
   path: optional(str()),
+  /** The share of a picture's light taken away, 0 to 0.9 (a photo by night: 0.2). */
+  dim: optional(num({ min: 0, max: 0.9 })),
   video: optional(str()),
 });
 

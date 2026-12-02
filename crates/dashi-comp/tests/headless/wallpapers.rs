@@ -44,29 +44,12 @@ fn wallpapers_are_checked_then_shown() {
             .unwrap()
             .contains("absolute")
     );
+    // Dashi's gradient and the live shaders are gone (decisions.md D847): their requests are refused.
     assert!(
-        ipc.request("wallpaper", json!({ "gradient": true, "mode": "tile" }))["error"].is_string()
+        ipc.request("wallpaper", json!({ "gradient": true, "mode": "fill" }))["error"].is_string()
     );
-    assert!(
-        ipc.request("wallpaper", json!({ "shader": "plasma", "fps": 30 }))["error"].is_string()
-    );
-
-    assert_eq!(
-        ipc.request("wallpaper", json!({ "gradient": true, "mode": "fill" }))["result"],
-        json!({})
-    );
-    assert_eq!(
-        wallpaper_event(&mut ipc),
-        json!({ "event": "wallpaper", "path": null, "ok": true })
-    );
-    assert_eq!(
-        ipc.request(
-            "wallpaper",
-            json!({ "shader": "tide", "fps": 30, "mode": "fill" })
-        )["result"],
-        json!({})
-    );
-    assert_eq!(wallpaper_event(&mut ipc)["ok"], true);
+    assert!(ipc.request("wallpaper", json!({ "shader": "tide", "fps": 30 }))["error"].is_string());
+    assert!(ipc.request("wallpaper", json!({ "mode": "fill" }))["error"].is_string());
     assert_eq!(
         ipc.request("wallpaper", json!({ "paused": true }))["result"],
         json!({})
@@ -89,6 +72,15 @@ fn wallpapers_are_checked_then_shown() {
         wallpaper_event(&mut ipc),
         json!({ "event": "wallpaper", "path": picture, "ok": true })
     );
+    // A photo by night: dimmed by a fifth as it decodes; more than 0.9 is refused.
+    let dim = json!({ "path": picture, "mode": "fill", "dim": 0.2 });
+    assert_eq!(ipc.request("wallpaper", dim)["result"], json!({}));
+    assert_eq!(
+        wallpaper_event(&mut ipc),
+        json!({ "event": "wallpaper", "path": picture, "ok": true })
+    );
+    let dark = json!({ "path": picture, "dim": 1 });
+    assert!(ipc.request("wallpaper", dark)["error"].is_string());
 }
 
 #[test]
