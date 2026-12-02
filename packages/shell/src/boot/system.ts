@@ -7,7 +7,7 @@
 import { LockWatch } from "../agents/index.ts";
 import { type BluetoothSetup, chooseBluetooth } from "../bluetooth/index.ts";
 import type { Compositor } from "../compositor/index.ts";
-import { LockController } from "../lock/index.ts";
+import { LockController, type LockNeeds } from "../lock/index.ts";
 import { holdingBar } from "../menubar/index.ts";
 import { openOverlay } from "../overlay.tsx";
 import { type Polkit, startPolkit } from "../polkit/index.ts";
@@ -84,15 +84,26 @@ interface GuardsNeeds {
   compositor: Compositor | null;
   look: Look;
   settingsStore: SettingsStore;
+  /** The machine's state: the lock's status reads the network from it. */
+  systemStore?: LockNeeds["system"];
   developmentRun: boolean;
   services: Services;
   late: Late<LateParts>;
 }
 
+/** While locked, a pause this long makes the next input reach to sign in. */
+const LOCK_RETURN_SECONDS = 2;
+
 /** The lock screen, sleep and the power key, screen sharing, the portal's grants, and polkit. */
-export function startGuards({ compositor, look, settingsStore, developmentRun, services, late }: GuardsNeeds): Guards {
-  // The lock screen; a session left locked by an earlier shell gets it back.
-  const lockScreen = compositor ? new LockController(compositor) : null;
+export function startGuards({ compositor, look, settingsStore, systemStore, developmentRun, services, late }: GuardsNeeds): Guards {
+  // The lock screen; a session left locked by an earlier shell gets it back. While it's up it wears its own glass.
+  const locked = (on: boolean): void => {
+    look.glass?.set({ locked: on });
+    // The pointer moving after a short pause reaches to sign in (LK-4): the idle clock says the person is back.
+    void look.idle?.watchReturn(on ? LOCK_RETURN_SECONDS : 0);
+  };
+  const lockNeeds = { settings: settingsStore, ...(systemStore ? { system: systemStore } : {}), locked };
+  const lockScreen = compositor ? new LockController(compositor, lockNeeds) : null;
   void lockScreen?.resume();
   // Only a checkout's session can ask for it: the installed dashi-session clears the variable.
   lockScreen?.devCapture();

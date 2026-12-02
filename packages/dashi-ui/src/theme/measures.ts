@@ -36,8 +36,6 @@ export const TYPE = {
   title: role(20, 26),
   /** 28: a hero's one figure (the battery's charge). */
   figure: role(28, 34),
-  /** 120 Inter Display ExtraLight, hours over minutes: the lock, the login screen and Glance (Q1). */
-  clock: role(120, 112),
   /** The panel look's row (Q5). */
   panel: {
     /** 10.5: group labels, a round tile's word, hints, keycaps (600). */

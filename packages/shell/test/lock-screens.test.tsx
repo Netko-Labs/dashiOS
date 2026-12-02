@@ -78,10 +78,12 @@ function harness(names: string[], pointer: { x: number; y: number } | null) {
     };
     return transport as unknown as NativeHostTransport;
   };
-  const controller = new LockController(compositor, spawn);
+  const locked: boolean[] = [];
+  const controller = new LockController(compositor, { locked: (on) => locked.push(on) }, spawn);
   return {
     controller,
     hosts,
+    locked,
     replug(next: string[]) {
       outputs = next.map((name, index) => screen(name, index * 1920));
       for (const listener of [...listeners]) listener({ event: "outputs-changed" } as CompositorEvent);
@@ -95,6 +97,8 @@ test("locking covers every screen, the whole lock on the pointer's", async () =>
   await settle();
   expect(run.hosts.map((host) => host.output)).toEqual(["HDMI-A-1", "eDP-1"]);
   expect(run.controller.isLocked).toBe(true);
+  // While it's up the lock wears its own glass (D982).
+  expect(run.locked).toEqual([true]);
 });
 
 test("a screen plugged in while locked is covered; one unplugged is let go; nothing doubles", async () => {

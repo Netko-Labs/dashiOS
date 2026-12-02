@@ -1,27 +1,9 @@
 /**
- * The rows of Recently changed, Date & Time, Language & Region, Lock Screen, Users &
+ * The rows of Recently changed, Date & Time, Language & Region, Users &
  * Accounts, Notifications, Passwords, Agents, Privacy & Security, and About.
  */
 
-import {
-  AT,
-  CALENDAR,
-  CHIP,
-  CLOCK,
-  DISK,
-  DISPLAY,
-  GLOBE,
-  GPU,
-  IMAGE,
-  KEY,
-  LANGUAGE,
-  LOCK,
-  MEMORY,
-  MOON,
-  REFRESH,
-  SPARK,
-  USER,
-} from "../../../shared/settings/index.ts";
+import { AT, CALENDAR, CHIP, CLOCK, DISK, GLOBE, GPU, IMAGE, KEY, LANGUAGE, LOCK, MEMORY, MOON, REFRESH, SPARK, USER } from "../../../shared/settings/index.ts";
 import type { ChoiceOption, RowDef } from "../types.ts";
 import { flag, storedChoice, storedSwitch } from "../values.ts";
 
@@ -86,24 +68,6 @@ export const YOU_ROWS = [
     keywords: ["date format", "number format"],
     kind: "value",
     stack: true,
-  },
-
-  {
-    id: "lock-screen/turn-display-off",
-    glyph: DISPLAY,
-    title: "Turn display off after",
-    name: "When the screens go dark",
-    detail: "Set in Battery & Power, beside sleep.",
-    keywords: ["screen saver"],
-    kind: "action",
-  },
-  {
-    id: "lock-screen/lock-now",
-    glyph: LOCK,
-    title: "Lock the screen",
-    detail: "Covers the screen until you type your password.",
-    keywords: ["lock"],
-    kind: "action",
   },
 
   { id: "users/full-name", glyph: USER, title: "Full name", keywords: ["name", "real name"], kind: "value" },

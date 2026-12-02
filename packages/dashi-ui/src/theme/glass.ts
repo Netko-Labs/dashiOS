@@ -10,7 +10,11 @@
  */
 
 import { GLASS_SURFACES } from "./glass-surfaces.ts";
-import { RISTRETTO_GLASS } from "./ristretto.ts";
+import { RISTRETTO_GLASS, RISTRETTO_NEUTRALS } from "./ristretto.ts";
+
+/** The lock's milk (by day) and black (by night): paper's tint and true black (LK-4, LK-9). */
+const MILK = RISTRETTO_GLASS.paper.light;
+const BLACK = RISTRETTO_NEUTRALS.dark.window;
 
 /** Frost's four materials, thinnest first. */
 export type GlassLevel = "thin" | "regular" | "thick" | "paper";
@@ -68,21 +72,47 @@ const LEVELS: Readonly<Record<GlassLevel, GlassMaterial>> = {
 };
 
 /**
- * The veil (D722, Frost v2): the whole wallpaper frosted, under the lock, the login screen and (with no
- * tint and no floor) the overview. Its tint is shaped by what sits on it: on the lock a band behind the
- * clock and who signs in, feathered to a quarter at the sides. It has no solid twin: where glass is off
- * the wallpaper shows sharp under the lock's own wash (LOGIN, LOGIN_LIGHT). Its floor reads the hardest
- * ground within `floorReach` points of each pixel, as lock-v3 floored the whole veil from where its words
- * sit: the lake's light and shade still show through, where a floor per pixel flattened them into one
- * pastel (D822).
+ * The veil (D722; Mochi's sheet since z5, LK-4, D981): the lock's and the login screen's sheet, the whole
+ * wallpaper frosted when the person reaches to sign in, under milk by day and true black by night, floored
+ * for every word on it. Its floor reads the hardest ground within `floorReach` points of each pixel, so the
+ * wallpaper's light and shade still show through (D822). Under Reduce Transparency it is its solid twin,
+ * milk or black (LK-12). At rest the lock wears no veil: the wallpaper is sharp (LK-1).
  */
 const VEIL = {
-  blur: 24,
-  saturation: 1.2,
+  blur: 30,
+  saturation: 2,
   floorReach: 137,
-  light: { tint: "#F6F6F8", least: 0.12 },
-  dark: { tint: "#0A0A0C", least: 0.18 },
+  light: { tint: MILK, least: 0.62, solid: RISTRETTO_GLASS.milk },
+  dark: { tint: BLACK, least: 0.5, solid: BLACK },
 } as const;
+
+/**
+ * The lock's own materials (LK-6, LK-9, D982). While the lock is up nothing else shows, so the shell sends
+ * these in place of thin, regular and paper (glass-style.ts) and the regular ones again before it unlocks.
+ * Paper is the plates (the weather's and the cards'): the wallpaper frosted σ 20, saturation 1.6, under
+ * milk or black from 0.35 or 0.15, floored for their words. Regular is the live card: the sheet's glass.
+ * Thin is a face's bead: milk 0.62 or black 0.34. Their solid twins are LK-12's.
+ */
+const LOCKED: Readonly<Record<"thin" | "regular" | "paper", GlassMaterial>> = {
+  thin: {
+    blur: 20,
+    saturation: 1.6,
+    light: { tint: MILK, least: 0.62, solid: RISTRETTO_GLASS.milk },
+    dark: { tint: BLACK, least: 0.34, solid: LEVELS.thin.dark.solid },
+  },
+  regular: {
+    blur: 30,
+    saturation: 2,
+    light: { tint: MILK, least: 0.62, solid: RISTRETTO_GLASS.milk },
+    dark: { tint: BLACK, least: 0.5, solid: LEVELS.thin.dark.solid },
+  },
+  paper: {
+    blur: 20,
+    saturation: 1.6,
+    light: { tint: MILK, least: 0.35, solid: RISTRETTO_GLASS.milk },
+    dark: { tint: BLACK, least: 0.15, solid: LEVELS.thin.dark.solid },
+  },
+};
 
 /** The grain on every material: static, never animated, from one tile, so a smooth blur never bands. */
 const GRAIN = {
@@ -152,11 +182,12 @@ const ON_AIR = { blur: 30, spread: 3, light: 0.6, dark: 0.55 } as const;
 
 /**
  * Frost, every number in one token (design.html "Glass" binds each): `levels` (`GLASS.levels.thin.blur`),
- * the `veil`, the parts every level has, and the surfaces the glass rounds drew (`glass-surfaces.ts`).
+ * the `veil`, the lock's `locked` materials, the parts every level has, and the surfaces the glass rounds drew (`glass-surfaces.ts`).
  */
 export const GLASS = {
   levels: LEVELS,
   veil: VEIL,
+  locked: LOCKED,
   grain: GRAIN,
   rim: RIM,
   hairline: HAIRLINE,

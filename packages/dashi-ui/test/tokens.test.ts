@@ -39,10 +39,10 @@ import {
 describe("the scales are design.html's", () => {
   test("TY-1: the app row, the panel row and the named sizes, no others", () => {
     const { panel, widget, ...app } = TYPE;
-    expect(Object.values(app).map((role) => role.size)).toEqual([11, 12, 13, 15, 17, 20, 28, 120]);
+    expect(Object.values(app).map((role) => role.size)).toEqual([11, 12, 13, 15, 17, 20, 28]);
     expect(Object.values(panel).map((role) => role.size)).toEqual([10.5, 11.5, 12.5, 13.5, 18]);
     expect(Object.values(widget).map((role) => role.size)).toEqual([9.5, 10.5, 12.5]);
-    for (const role of [...Object.values(app), ...Object.values(panel)]) if (role !== TYPE.clock) expect(role.line).toBeGreaterThan(role.size);
+    for (const role of [...Object.values(app), ...Object.values(panel)]) expect(role.line).toBeGreaterThan(role.size);
   });
   test("TK-1: spacing, radii, shadows, opacity and motion", () => {
     expect(Object.values(SPACE)).toEqual([1, 2, 4, 6, 8, 10, 12, 14, 16, 20, 24]);

@@ -7,10 +7,9 @@
  */
 
 import { Svg, Text, View } from "@mirinjs/metal";
-import { type ReactNode, useContext } from "react";
+import type { ReactNode } from "react";
 import { Frosted } from "./frosted.tsx";
 import { CHEVRON_LEFT } from "./glyphs.ts";
-import { InSplit } from "./login-split.tsx";
 import { Picture } from "./picture.tsx";
 import { LOGIN, type LoginColors } from "./theme/colors.ts";
 import { pill, RADIUS, SPACE, TYPE, WEIGHT } from "./theme/measures.ts";
@@ -34,10 +33,10 @@ export function Avatar({
   picture?: string;
   size?: number;
   colors?: LoginColors;
-  /** On the split screen: the initials on regular glass (frost-objects board 28, LK-3). */
+  /** On glass: the initials on regular glass. */
   glass?: boolean;
 }): ReactNode {
-  const glass = useContext(InSplit) || glassAsked;
+  const glass = glassAsked;
   const round = { width: size, height: size, borderRadius: pill(size), alignItems: "center", justifyContent: "center" } as const;
   const letter = <Text style={{ fontSize: TYPE.figure.size, fontWeight: WEIGHT.semibold, color: colors.ink }}>{(name[0] ?? "?").toUpperCase()}</Text>;
   const initial = glass ? (
@@ -85,12 +84,15 @@ export function LoginChip({
   onPress,
   testID,
   colors = LOGIN,
+  glass = false,
 }: {
   label: string;
   accessibilityLabel: string;
   onPress: () => void;
   testID: string;
   colors?: LoginColors;
+  /** On glass: thin glass instead of its wash. */
+  glass?: boolean;
 }): ReactNode {
   const look = {
     height: LOGIN_PARTS.chip,
@@ -101,8 +103,8 @@ export function LoginChip({
   } as const;
   const words = <Text style={{ fontSize: TYPE.secondary.size, color: colors.muted }}>{label}</Text>;
   const role = { testID, focusable: true, accessibilityRole: "button", accessibilityLabel, onPress } as const;
-  // On the split screen the chip is thin glass (LK-3); in the column, its wash.
-  return useContext(InSplit) ? (
+  // On glass (the login screen's sheet) the chip is thin glass; elsewhere its wash.
+  return glass ? (
     <Frosted level="thin" {...role} style={look}>
       {words}
     </Frosted>
@@ -129,7 +131,7 @@ export function LoginPerson({
   colors?: LoginColors;
   glass?: boolean;
 }): ReactNode {
-  const glass = useContext(InSplit) || glassAsked;
+  const glass = glassAsked;
   return (
     <View
       testID={testID}

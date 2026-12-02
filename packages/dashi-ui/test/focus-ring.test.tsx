@@ -4,13 +4,14 @@ import type { ReactNode } from "react";
 import { AlertWindow } from "../src/alert.tsx";
 import { Button } from "../src/button.tsx";
 import { Choices } from "../src/choices.tsx";
-import { LOGIN_FOCUS_RING, LoginScreen } from "../src/login-screen.tsx";
 import { MenuList } from "../src/popup-menu.tsx";
 import { Segmented } from "../src/segmented.tsx";
 import { Sheet } from "../src/sheet.tsx";
 import { SidebarItem } from "../src/sidebar.tsx";
+import { LoginScreen } from "../src/sign-in/index.ts";
 import { Switch } from "../src/switch.tsx";
 import { Appearance } from "../src/theme/appearance.ts";
+import { LOGIN } from "../src/theme/colors.ts";
 import { contrastRatio } from "../src/theme/contrast.ts";
 import { darkColors, lightColors } from "../src/theme/palette.ts";
 import { ToolbarButton } from "../src/toolbar-button.tsx";
@@ -87,7 +88,7 @@ test("the ring is lavender, the keyboard's alone, in both modes: never the accen
     expect(contrastRatio(colors.focusRing, "#ffffff")).not.toBeCloseTo(contrastRatio(colors.selection, "#ffffff"), 1);
   }
   // One source: the login screen's is Dark's.
-  expect(LOGIN_FOCUS_RING).toBe(darkColors.focusRing);
+  expect(LOGIN.focusRing).toBe(darkColors.focusRing);
 });
 
 test("the roots @dashi/ui draws name the ring too: a sheet, an alert window, the login screen", async () => {
@@ -121,12 +122,15 @@ test("the roots @dashi/ui draws name the ring too: a sheet, an alert window, the
   }
   const login = fakeHost();
   const screen = render(
-    <LoginScreen day="Friday" time="9:41" name="Alex Kim" value="" hint="Enter your password" onChangeText={noop} onSubmit={noop} />,
+    <LoginScreen day="Friday" time="9:41" display={false} name="Alex Kim" value="" hint="Type your password" onChangeText={noop} onSubmit={noop} />,
     login.transport,
   );
   await settle();
-  expect((JSON.parse(login.last()) as Node).props.focusRingColor).toBe(LOGIN_FOCUS_RING);
+  const sheet = screen.nodeId("lock-sheet");
+  const find = (node: Node): Node | undefined =>
+    node.props.id === sheet ? node : (node.children ?? []).map((child) => (isNode(child) ? find(child) : undefined)).find(Boolean);
+  expect(find(JSON.parse(login.last()) as Node)?.props.focusRingColor).toBe(LOGIN.focusRing);
   screen.unmount();
-  // The login screen's ground is dark in either mode: its ring stands 3:1 on it.
-  expect(contrastRatio(LOGIN_FOCUS_RING, "#140e22")).toBeGreaterThanOrEqual(3);
+  // The login screen's sheet is dark in either mode: its ring stands 3:1 on it.
+  expect(contrastRatio(LOGIN.focusRing, "#140e22")).toBeGreaterThanOrEqual(3);
 });
