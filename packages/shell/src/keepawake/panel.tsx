@@ -1,7 +1,7 @@
 /**
- * Keep Awake's menu under its bean (the design's menu-light.png and
+ * Keep Awake's menu under its bowl (the design's menu-light.png and
  * menu-dark.png), in a bar menu's dress (regular glass, radius 10, the kit's
- * rows): the header (the bean on its disc, "Keep Awake", what it does, the
+ * rows): the header (the bowl on its disc, "Keep Awake", what it does, the
  * switch); for how long (choices.ts; off, the same rows turn it on); on a
  * laptop, "Keep working with the lid closed" with its switch and line, and on
  * battery the guards' line under it; the apps keeping it awake with Allow
@@ -9,31 +9,31 @@
  * or Space choose it, Esc closes; choosing a row closes the menu, a switch
  * leaves it open.
  *
- * Its colours (D915): the disc is Battery & power's green under a white bean
- * while on (the tile tone by day, the deep glyph tone by night, as Control
- * Center's knob, CC-1) and the quiet knob while off; the switches, a ticked
- * row and a lit row are the accent (CO-2); words are the text and the sub.
+ * Its colours: the disc is the bowl's own rosewater under a white bowl and its
+ * steam while on (its deep tone, which white holds 4.5:1 on, as Control
+ * Center's knob; M6, D1191) and the quiet knob with an empty bowl while off;
+ * the switches, a ticked row and a lit row are the accent (CO-2); words are
+ * the text and the sub.
  */
 
-import { CLEAR, Frosted, MENU, MenuRow, ON_COLOUR, pill, SHADOW, SPACE, toneOf, useColors, useControlColors, useDark } from "@dashi/ui";
+import { CLEAR, Frosted, MENU, MenuRow, ON_COLOUR, pill, SHADOW, SPACE, STEAM_COLOUR, toneOf, useColors, useControlColors, useDark } from "@dashi/ui";
 import { Svg, useWindowGlass, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
-import { paneColour } from "../shared/settings/index.ts";
 import { formatTime, useClockPrefs } from "../shared/time/index.ts";
 import { type LengthChoice, lengthChoices } from "./choices.ts";
 import { useCountdownNow } from "./countdown.ts";
-import { beanGlyph } from "./glyphs.ts";
+import { bowlGlyph } from "./glyphs.ts";
 import { KEEP_AWAKE_LIST, KeepAwakeHead, KeepAwakeRows } from "./lib/list.tsx";
 import type { HoldingApp, KeepAwakeActions, KeepAwakeSnapshot } from "./types.ts";
 
-/** 304 wide (the design's); the header's disc 28 with a 16 bean; an app's icon 16; the lid's glyph 16, the battery's 14. */
-export const KEEP_AWAKE_PANEL = { width: 304, disc: 28, bean: 16, ...KEEP_AWAKE_LIST } as const;
+/** 304 wide (the design's); the header's disc 28 with a 16 bowl; an app's icon 16; the lid's glyph 16, the battery's 14. */
+export const KEEP_AWAKE_PANEL = { width: 304, disc: 28, bowl: 16, ...KEEP_AWAKE_LIST } as const;
 
 export interface KeepAwakePanelProps {
   snapshot: KeepAwakeSnapshot;
   apps: readonly HoldingApp[];
   actions: KeepAwakeActions;
-  /** The panel's right edge, in screen points (the bean's). */
+  /** The panel's right edge, in screen points (the bowl's). */
   right: number;
   onClose: () => void;
   onEscape: () => void;
@@ -45,10 +45,10 @@ interface Pickable {
   run: () => void;
 }
 
-/** The header's lead: the bean on its disc, Battery & power's green under white while on, the quiet knob while off. */
+/** The header's lead: the bowl on its disc, rosewater's deep tone under white while on, the quiet knob while off. */
 function Disc({ on }: { on: boolean }) {
   const panel = useControlColors();
-  const green = toneOf(paneColour("battery"), useDark()).tile;
+  const rosewater = toneOf(STEAM_COLOUR, useDark()).fill;
   return (
     <View
       testID={on ? "keep-awake-disc-on" : "keep-awake-disc"}
@@ -58,10 +58,10 @@ function Disc({ on }: { on: boolean }) {
         borderRadius: pill(KEEP_AWAKE_PANEL.disc),
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: on ? green : panel.well,
+        backgroundColor: on ? rosewater : panel.well,
       }}
     >
-      <Svg markup={beanGlyph(on)} size={KEEP_AWAKE_PANEL.bean} color={on ? ON_COLOUR : panel.offInk} />
+      <Svg markup={bowlGlyph(on)} size={KEEP_AWAKE_PANEL.bowl} color={on ? ON_COLOUR : panel.offInk} />
     </View>
   );
 }

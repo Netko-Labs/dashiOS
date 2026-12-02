@@ -60,6 +60,8 @@ export interface TileLook {
   dim?: boolean;
   /** The colour its knob wears when on (CC-1: its Settings pane's); none or null: the accent. */
   colour?: RistrettoName | null;
+  /** Its knob wears the colour's deep tone by day too, where white needs it: Keep Awake's rosewater bowl (M6, D1191). */
+  deep?: boolean;
   /** A small glyph leading a wide tile's second line (Keep Awake's laptop: the lid option is on). */
   detailGlyph?: string;
 }
@@ -77,9 +79,9 @@ const dimmed = (dim: boolean | undefined) => (dim ? { opacity: OPACITY.half } : 
 export const tileGround = (colors: ControlPalette) => ({ backgroundColor: colors.off, borderWidth: TILE.edge, borderColor: colors.tileEdge });
 
 /** A knob's fill and its glyph: the pane's colour's tile under white when on (the accent without one), a well when off. */
-export function knobLook(look: Pick<TileLook, "on" | "colour">, colors: ControlPalette, dark: boolean): { fill: string; glyph: string } {
+export function knobLook(look: Pick<TileLook, "on" | "colour" | "deep">, colors: ControlPalette, dark: boolean): { fill: string; glyph: string } {
   if (!look.on) return { fill: colors.well, glyph: colors.offInk };
-  if (look.colour) return { fill: toneOf(look.colour, dark).tile, glyph: ON_COLOUR };
+  if (look.colour) return { fill: look.deep ? toneOf(look.colour, dark).fill : toneOf(look.colour, dark).tile, glyph: ON_COLOUR };
   return { fill: colors.on, glyph: colors.onInk };
 }
 

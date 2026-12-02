@@ -13,7 +13,7 @@ import { Svg, useWindowGlass, View } from "@mirinjs/metal";
 import { MOON } from "../control-center/index.ts";
 import { ExtraItem, type ExtrasStore, type MenuBarExtra, TILE, useExtras } from "../extras/index.ts";
 import { networkGlyph, speakerGlyph } from "../glyphs.ts";
-import { beanGlyph } from "../keepawake/index.ts";
+import { bowlGlyph } from "../keepawake/index.ts";
 import { KeyCatcher } from "../overlay.tsx";
 import { type SystemStore, useSystem } from "../system/store.ts";
 
@@ -95,7 +95,7 @@ export function OverflowRow({ keys, right, extras, system, openKey, keepAwakeOn 
       return [<GlyphTile key={key} testID="overflow-volume" markup={speakerGlyph(volume.level, volume.muted)} onPress={() => actions.controlCenter("main")} />];
     if (key === "dnd") return [<GlyphTile key={key} testID="overflow-dnd" markup={MOON} onPress={() => actions.controlCenter("main")} />];
     if (key === "keep-awake" && actions.keepAwake)
-      return [<GlyphTile key={key} testID="overflow-keep-awake" markup={beanGlyph(keepAwakeOn)} onPress={() => actions.keepAwake?.(right)} />];
+      return [<GlyphTile key={key} testID="overflow-keep-awake" markup={bowlGlyph(keepAwakeOn)} onPress={() => actions.keepAwake?.(right)} />];
     return [];
   });
   const width = tiles.length * TILE + Math.max(0, tiles.length - 1) * OVERFLOW.gap + OVERFLOW.padding * 2 + 2;

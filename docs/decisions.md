@@ -11308,3 +11308,23 @@ short words, as the rulebook is written.
 - **Cost:** a round tile can be drawn two or four columns wide (its disc and word centred in it); the page no longer
   matches the caffeine frame.
 - **Undo:** revert the M5 commit (the page, `page-groups.tsx`, `wholeRows` in `layout.ts`).
+
+### D1191. Dashi's bowl is drawn once in the kit, and is Keep Awake's sign, the empty places' and the welcome's
+
+- **Date:** 2026-12-02. `v10/r-motion` (M6; reversible; the brand's `mock-signs` and `mock-welcome`, the delight
+  roast's `mock-empty`).
+- **Question:** the bowl lived only in Setup's icon and the bar's mark; Keep Awake wore another app's coffee bean in
+  Battery & power's green, and empty places said nothing.
+- **Choice:** `@dashi/ui`'s `bowl.tsx` is the Setup icon's symbolic as two glyphs (the bowl, its steam), drawn once:
+  `Bowl` puts the steam over the bowl in rosewater's glyph tone; `BOWL_STEAM` is the two in one colour. Keep Awake
+  takes it everywhere it showed the bean: the bar (the bowl in the bar's ink under rosewater's steam on, an empty
+  bowl in the second ink off), its menu's disc and its Control Center knob (rosewater's deep tone under white, by
+  day too: its Light tone holds only 2:1 under white, so `TileLook.deep`), Settings' rows, the overflow, and its
+  own icon (`keep-awake.dashicon`, the Setup drawing on rosewater). `EmptyState` takes `bowl`: an empty folder and
+  Notes' empty list show an empty bowl in rosewater. Setup's welcome puts Mochi's still across the page with the
+  Setup tile on its lower edge; About This Computer the tile on the wallpaper's picture (the sheet 32 taller).
+- **Not done:** the login screen. The greeter can't reach the shell's icons and runs from the installed packages in
+  the VM; the bowl on its pillows there is left for the lead to place with r-access's bead (X4).
+- **Cost:** Keep Awake's colour is its own, not its pane's (CC-1 names it); the menu bar's mark (`LOGO`) is still
+  the older drawing.
+- **Undo:** revert the M6 commit.

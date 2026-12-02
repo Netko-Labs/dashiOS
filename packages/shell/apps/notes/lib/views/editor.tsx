@@ -164,7 +164,7 @@ function NoNote({ props }: { props: EditorProps }) {
           testID="no-notes"
           title={empty.title}
           message={empty.message}
-          glyph={NOTE}
+          bowl
           {...(empty.canCreate ? { action: <Button label="New note" testID="empty-new" primary onPress={onNew} /> } : {})}
         />
       )}

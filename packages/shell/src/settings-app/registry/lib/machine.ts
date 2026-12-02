@@ -1,6 +1,6 @@
 /** The rows of Network, Bluetooth, Sound, Battery & Power (Keep Awake's group among them), and Graphics. */
 
-import { BEAN, HOURGLASS, LAPTOP, TIMER } from "../../../keepawake/glyphs.ts";
+import { bowlGlyph, HOURGLASS, LAPTOP, TIMER } from "../../../keepawake/glyphs.ts";
 import { KEEP_AWAKE_DEFAULTS } from "../../../keepawake/settings.ts";
 import { BATTERY, BLUETOOTH, DISPLAY, GAUGE, GPU, MENUBAR, MIC, MIC_OFF, MOON, MUTE, PLUG, REFRESH, VOLUME, WIFI } from "../../../shared/settings/index.ts";
 import { BLANK_CHOICES, DEFAULT_BLANK_AFTER, SLEEP_CHOICES } from "../../lib/controls.ts";
@@ -213,7 +213,7 @@ export const MACHINE_ROWS = [
   },
   {
     id: "battery/keep-awake",
-    glyph: BEAN,
+    glyph: bowlGlyph(true),
     title: "Keep Awake",
     detail: "Keeps the screen on and the computer from sleeping, as long as you say",
     keywords: KEEP_AWAKE_WORDS,
@@ -253,7 +253,7 @@ export const MACHINE_ROWS = [
     glyph: MENUBAR,
     title: "Show in the menu bar",
     name: "Show Keep Awake in the menu bar",
-    keywords: [...KEEP_AWAKE_WORDS, "menu bar", "bean"],
+    keywords: [...KEEP_AWAKE_WORDS, "menu bar", "bowl"],
     kind: "choice",
     options: KEEP_AWAKE_BAR,
     value: storedChoice("keepAwake", "bar", KEEP_AWAKE_DEFAULTS.bar, KEEP_AWAKE_BAR),
