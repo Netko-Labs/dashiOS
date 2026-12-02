@@ -7,9 +7,7 @@ import {
   darkColors,
   GLASS,
   LIGHT_CONTROLS,
-  LOGIN_GROUND,
-  LOGIN_INK,
-  LOGIN_MUTED,
+  LOGIN,
   lightColors,
   panelEdge,
   RISTRETTO_NEUTRALS,
@@ -144,11 +142,11 @@ test("Terminal's Dark ground is the black ground, under Dashi's ink", () => {
   expect(DARK_TERMINAL.ink).toBe(TRUE_BLACK.ink);
 });
 
-test("the login and lock screens darken the wallpaper toward black, and their words read on it over white", () => {
-  expect(LOGIN_GROUND.slice(0, 7)).toBe(TRUE_BLACK.ground);
-  // The darkest the field's ground can be is the scrim over a white wallpaper: #b8 of black over white.
-  const scrimOverWhite = "#474747";
-  expect(contrastRatio(LOGIN_INK, scrimOverWhite)).toBeGreaterThanOrEqual(4.5);
-  expect(contrastRatio(LOGIN_MUTED, scrimOverWhite)).toBeGreaterThanOrEqual(3);
-  expect(darkColors.text).toBe(LOGIN_INK);
+test("by night the lock's and the login screen's words are white, over true black's sheet (LK-11)", () => {
+  // Where no glass is drawn the sheet is the wallpaper under black: the words hold over it on white wallpaper too.
+  expect(LOGIN.ground.slice(0, 7)).toBe(TRUE_BLACK.ground);
+  const sheetOverWhite = "#666666";
+  expect(contrastRatio(LOGIN.ink, sheetOverWhite)).toBeGreaterThanOrEqual(4.5);
+  expect(LOGIN.ink).toBe("#FFFFFF");
+  expect(LOGIN.muted).toBe(RISTRETTO_NEUTRALS.dark.sub);
 });

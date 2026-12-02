@@ -16,6 +16,8 @@ export const QUESTION = svg(`${stroke("M5.6 5.6a2.4 2.4 0 1 1 3.6 2.1c-.8.5-1.2 
 export const SQUARE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="2.5" fill="#000"/></svg>`;
 /** A plus: add one more (the overview's new Desktop). */
 export const ADD = svg(stroke("M8 3.2v9.6M3.2 8h9.6", 1.6));
+/** Take away: a row's −, beside the gallery's + (Settings › Lock screen's widgets). */
+export const REMOVE = svg(stroke("M3.2 8h9.6", 1.6));
 export const CHEVRON_UP = svg(stroke("M4.5 10l3.5-3.5 3.5 3.5", 1.6));
 export const CHEVRON_DOWN = svg(stroke("M4.5 6.5l3.5 3.5 3.5-3.5", 1.6));
 /** Three dots: "More" where there is no room for the word (a toolbar's, the menu bar's, a row's). One glyph everywhere. */
@@ -25,6 +27,8 @@ export const MORE = svg(
 /** A chevron up over a chevron down: a pop-up button, whose menu opens over it. */
 export const CHEVRON_LEFT = svg(stroke("M10 4.5L6.5 8l3.5 3.5", 1.6));
 export const CHEVRON_RIGHT = svg(stroke("M6 4.5L9.5 8 6 11.5", 1.6));
+/** An arrow ahead: the lock's go button (LK-4). */
+export const ARROW_RIGHT = svg(stroke("M3.4 8h9.2M9 4.4L12.6 8 9 11.6", 1.6));
 /** Something went wrong: an exclamation in a circle (ErrorState). */
 export const PROBLEM = svg(
   `<circle cx="8" cy="8" r="6.2" stroke="#000" stroke-width="1.3" fill="none"/>${stroke("M8 4.8v3.8", 1.6)}<circle cx="8" cy="11.1" r=".95" fill="#000"/>`,
@@ -53,3 +57,5 @@ export const CHECK =
 export const SLEEP = svg(`<path d="M12.9 9.7A5.6 5.6 0 0 1 6.3 3.1a5.6 5.6 0 1 0 6.6 6.6z" fill="#000"/>`);
 export const RESTART = svg(stroke("M12.6 8.6A4.7 4.7 0 1 1 11.2 4.7", 1.6) + stroke("M11.6 2.2v2.8H8.8", 1.6));
 export const SHUT_DOWN = svg(stroke("M8 2.2v5.4", 1.6) + stroke("M4.9 4.4a4.8 4.8 0 1 0 6.2 0", 1.6));
+/** Wi-Fi: three arcs, one over the other (the lock's status, LK-4). */
+export const WIFI = svg(stroke("M2.2 6.2a8.2 8.2 0 0 1 11.6 0", 1.5) + stroke("M4.4 8.6a5 5 0 0 1 7.2 0", 1.5) + stroke("M6.6 11a1.9 1.9 0 0 1 2.8 0", 1.5));

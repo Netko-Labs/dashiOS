@@ -12,8 +12,10 @@ describe("glass-style: Frost's numbers, as the compositor takes them", () => {
     expect(light.levels.regular.tint.endsWith("9E")).toBe(true);
     const dark = glassStyle({ ...LIGHT, dark: true });
     expect(dark.levels.thick.tint).toBe(withAlpha(GLASS.levels.thick.dark.tint, GLASS.levels.thick.dark.least));
-    // The veil has no solid twin: where glass is solid the lock's wallpaper shows sharp.
-    expect(light.levels.veil.solid).toBeUndefined();
+    // The veil is the lock's sheet: σ 30, saturation 2.0, milk 0.62 by day and true black 0.50 by night, and solid
+    // milk or black under Reduce Transparency (LK-4, LK-12).
+    expect(light.levels.veil).toMatchObject({ blur: 30, saturation: 2, tint: withAlpha(GLASS.veil.light.tint, 0.62), solid: GLASS.veil.light.solid });
+    expect(dark.levels.veil).toMatchObject({ tint: "#00000080", solid: "#000000" });
     // The veil's floor reads the hardest ground round each pixel (D822); the others' read the pixel.
     expect(light.levels.veil.reach).toBe(GLASS.veil.floorReach);
     expect(light.levels.regular.reach).toBeUndefined();
@@ -47,6 +49,21 @@ describe("glass-style: Frost's numbers, as the compositor takes them", () => {
       expect(gray.levels[level].tint).toBe(tinted.levels[level].tint);
     }
     expect(tinted.levels.regular.saturation).toBe(GLASS.levels.regular.saturation);
+  });
+
+  test("while the lock is up it wears its own: plates, the live card and beads in place of paper, regular and thin (D982)", () => {
+    const locked = glassStyle({ ...LIGHT, locked: true });
+    expect(locked.levels.paper).toEqual({
+      blur: 20,
+      saturation: 1.6,
+      tint: withAlpha(GLASS.locked.paper.light.tint, 0.35),
+      solid: GLASS.locked.paper.light.solid,
+    });
+    expect(locked.levels.regular).toMatchObject({ blur: 30, saturation: 2 });
+    expect(glassStyle({ ...LIGHT, dark: true, locked: true }).levels.thin.tint).toBe(withAlpha("#000000", 0.34));
+    // Thick is no lock's, and the session's own come back with `locked` off.
+    expect(locked.levels.thick).toEqual(glassStyle(LIGHT).levels.thick);
+    expect(glassStyle({ ...LIGHT, locked: false }).levels.paper).toEqual(glassStyle(LIGHT).levels.paper);
   });
 
   test("α as two hex digits", () => {

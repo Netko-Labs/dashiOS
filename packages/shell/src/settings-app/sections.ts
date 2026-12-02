@@ -11,6 +11,7 @@ import { isModelChoices } from "../agents/assistant/models.ts";
 import { isVrrMode } from "../display-config/monitors.ts";
 import { isAliasMap, isKeyMap } from "../launcher/person-keys.ts";
 import { isFallbackList, isQuicklinkList } from "../launcher/quicklink-list.ts";
+import { isLockWidgetList } from "../lock/settings.ts";
 import { isPersonaLanguage, isPersonaNote, isPersonaYou } from "../persona/index.ts";
 import { GRAPHICS_FIELDS, POWER_FIELDS } from "../power/modes/settings.ts";
 import { isCorrectionChoice } from "../rewrite/index.ts";
@@ -59,6 +60,14 @@ export const SECTIONS = {
   clock: CLOCK_SECTION,
   region: REGION_SECTION,
   spaces: { path: ["spaces"], fields: SPACES },
+  lockScreen: {
+    path: ["lockScreen"],
+    fields: {
+      widgets: guarded(isLockWidgetList, "the weather and at most two cards, each once"),
+      showDetails: bool(),
+      live: bool(),
+    },
+  },
   power: { path: ["power"], fields: POWER_FIELDS },
   graphics: { path: ["graphics"], fields: GRAPHICS_FIELDS },
   launcher: {
@@ -164,6 +173,7 @@ export function readSettings(raw: unknown): SettingsData {
     dock: section(SECTIONS.dock),
     displays,
     spaces: section(SECTIONS.spaces),
+    lockScreen: section(SECTIONS.lockScreen),
     power: section(SECTIONS.power),
     graphics: section(SECTIONS.graphics),
     launcher: section(SECTIONS.launcher),

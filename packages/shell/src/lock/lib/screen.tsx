@@ -1,161 +1,259 @@
 /**
- * The lock screen: @dashi/ui's LoginScreen with the lock's own rules. Enter
- * checks the password (the controller enforces the waits after misses); a
- * wrong one says so and clears the field. It is the split lock on every
- * screen size (lock-v3 C and #narrow, LK-1, D803, D806): the day, the clock
- * and who signs in at the left edge, the power pills, and Today where the
- * screen gives it room (widgets/lock-today.tsx: a pane at the right, or a
- * bottom sheet on a screen taller than wide). A press on a card asks for the
- * password first and says what it will open ("Unlock to open Notes"), then
- * does exactly that. Untouched for a while it rests into Glance; any key or
- * press wakes it.
- *
- * The cover (`cover`, on every other screen: D554, MS-6) is the left half
- * alone, at the same place: no Today, no power buttons, no Glance. Both
- * follow the person's mode, as the widgets do (Q2, D671).
+ * The lock on one screen (LK-1 to LK-5, MS-6; decisions.md D988): the scene every screen shares, drawn here in
+ * this screen's size and the person's mode. Any key reaches and types (the first key is kept), as does a click;
+ * Esc goes back; the sign-in comes where the person reached. On the screen the person was on, you, the cards and
+ * the live card show at rest, and untouched for a while it rests into Glance. A press on a card or the live card
+ * asks for the password and then opens it; the live card's buttons work without it.
  */
 
-import { LoginScreen, type PowerAction, type TodayPlace, useDark } from "@dashi/ui";
-import { View } from "@mirinjs/metal";
-import { type ReactNode, useEffect, useState } from "react";
-import { formatLongDay, useClockPrefs, usesHour24 } from "../../shared/time/index.ts";
-import {
-  Glance,
-  LockToday,
-  lockOpenerOf,
-  lockTime,
-  type Placement,
-  todayEventsShown,
-  useClockDisplay,
-  usePlacements,
-  useWidgetEnvFor,
-  WidgetEnvProvider,
-  type WidgetHub,
-  widgetHub,
-  widgetInfo,
-} from "../../widgets/index.ts";
+import { LOCK_CLOCK, loginColors, type PowerAction, useDark } from "@dashi/ui";
+import { View, type WindowKeyInfo } from "@mirinjs/metal";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { formatLongDay, useClockPrefs, useMinuteClock, usesHour24 } from "../../shared/time/index.ts";
+import { lockActions, lockOpenerOf, lockTime, useClockDisplay, useLockSources, widgetHub, widgetInfo } from "../../widgets/index.ts";
+import { type LockWidget, lockWidgets, showsDetails, showsLive } from "../settings.ts";
 import type { Verdict } from "./attempts.ts";
-import { unlockHint, useResting } from "./rest.ts";
+import { eventCard, nextEvent, weatherWords } from "./cards.ts";
+import { type ClockColours, useScreenGlass } from "./colours.ts";
+import { cardsFor, type LiveAct, liveThings, liveWords } from "./content.ts";
+import { useReachFrame } from "./frames.ts";
+import { Glance } from "./glance.tsx";
+import { pickLive, type Shown } from "./live.ts";
+import { useResting } from "./rest.ts";
+import type { LockScene } from "./scene.ts";
+import { type SignIn, useSignIn } from "./sign-in.ts";
+import type { LockStatus } from "./status.tsx";
+import { type LockContent, LockView, type YouProps } from "./view.tsx";
 
-export type LockPower = PowerAction;
+/** What the lock reads from settings and the system, shared by every screen (controller.tsx). */
+export interface LockLookState {
+  lockScreen: Parameters<typeof lockWidgets>[0];
+  reduceMotion: boolean;
+  reduceTransparency: boolean;
+  /** A person's photo behind the lock (dimmed a fifth by night). */
+  photo: boolean;
+  status: Omit<LockStatus, "battery">;
+}
 
-/** The clock reads the time this often. */
-const TICK_MS = 1000;
-
-function useNow(): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), TICK_MS);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
+export interface LockLook {
+  subscribe(listener: () => void): () => void;
+  getSnapshot(): LockLookState;
 }
 
 export interface LockScreenProps {
+  /** This screen's host. */
+  host: string;
+  /** The screen the person was on: you, the cards and the live card at rest, and Glance. */
+  main: boolean;
+  scene: LockScene;
+  look: LockLook;
+  colours: ClockColours | null;
   name: string;
-  /** The account picture, when the person chose one. */
-  picture?: string;
-  /** "right" when the password is (the screen then goes away); the controller enforces the waits. */
+  picture?: string | undefined;
   onSubmit: (password: string) => Promise<Verdict>;
-  /** Milliseconds to wait before the next try, after repeated misses. */
   waitMs: () => number;
-  /** Sleep, restart, or shut down; without it there are no power buttons. */
-  onPower?: (what: LockPower) => void;
-  /** Another screen's: the field without the widgets (D554). */
-  cover?: boolean;
+  onPower?: (what: PowerAction) => void;
 }
 
-const HINTS = { idle: "Enter your password", checking: "Checking…", wrong: "Wrong password. Try again.", waiting: "Wait a moment…" } as const;
+/** A key that types: one character, not a control. */
+const typed = (key: WindowKeyInfo): string => (key.text && key.text.length === 1 && key.text >= " " && !key.ctrl && !key.meta ? key.text : "");
 
-type Pending = { label: string; run: () => void } | null;
-
-/** The lock's day and clock, and its look: the person's mode (Q2, D671) and the clock's face (D670). */
-function useLockFace(): { day: string; time: string; mode: "light" | "dark"; display: boolean } {
-  const now = useNow();
-  const clock = useClockPrefs();
-  const dark = useDark();
-  const display = useClockDisplay();
-  return { day: formatLongDay(now, clock), time: lockTime(now.getTime(), usesHour24(clock)), mode: dark ? "dark" : "light", display };
-}
-
-/** A press on any card: its app, or the notification area, once the password is in. */
-function presser(hub: WidgetHub | null, touch: () => void, setPending: (pending: Pending) => void): (placement: Pick<Placement, "kind">) => void {
-  return (placement) => {
-    touch();
-    const opener = lockOpenerOf(placement, () => hub?.openArea());
-    const name = widgetInfo(placement.kind)?.name ?? "it";
-    setPending({ label: opener.where === "app" ? name : `${name} in Notifications`, run: opener.run });
-  };
-}
-
-export function LockScreen({ name, picture, onSubmit, waitMs, onPower, cover = false }: LockScreenProps): ReactNode {
-  const face = useLockFace();
-  const [password, setPassword] = useState("");
-  const [status, setStatus] = useState<keyof typeof HINTS>("idle");
-  const [pending, setPending] = useState<Pending>(null);
-  const [touched, setTouched] = useState(0);
-  const [resting, wake] = useResting(touched);
-  const hub = widgetHub();
-  const placements = usePlacements(hub);
-  // The widgets take the lock's mode too; the login screen stays Dark.
-  const env = useWidgetEnvFor(hub, { locked: true, placements, open: setPending, dark: face.mode === "dark" });
-  const press = presser(hub, () => setTouched((n) => n + 1), setPending);
-
-  const submit = async (): Promise<void> => {
-    if ((status !== "idle" && status !== "wrong") || password === "") return;
-    const wait = waitMs();
-    if (wait > 0) {
-      setStatus("waiting");
-      await Bun.sleep(wait);
-    }
-    setStatus("checking");
-    const verdict = await onSubmit(password);
-    // Busy or still waiting: keep what was typed, try again on Enter.
-    if (verdict === "busy" || verdict === "wait") {
-      setStatus("idle");
-      return;
-    }
-    setPassword("");
-    setStatus(verdict === "right" ? "idle" : "wrong");
-    // Unlocked: what the press asked for, and nothing else.
-    if (verdict === "right" && pending) {
-      pending.run();
-      setPending(null);
-    }
-  };
-
-  // One view at the root: Metal draws only a tree's first root, so Glance beside the login screen was never drawn (pass 50).
+export function LockScreen(props: LockScreenProps) {
+  const {
+    scene,
+    look,
+    size,
+    setSize,
+    mode,
+    minute,
+    prefs,
+    hour24,
+    display,
+    frame,
+    signIn,
+    sources,
+    content,
+    screen,
+    resting,
+    here,
+    reach,
+    onKey,
+    press,
+    rest,
+  } = useLockScreen(props);
+  const day = formatLongDay(new Date(minute), prefs);
+  const time = lockTime(minute, hour24);
   return (
-    <WidgetEnvProvider value={env}>
-      <View testID="lock-screen" style={{ flex: 1 }}>
-        <LoginScreen
-          {...face}
-          name={name}
-          picture={picture}
-          value={password}
-          onChangeText={(text) => {
-            setTouched((n) => n + 1);
-            setPassword(text);
-            if (status === "wrong") setStatus("idle");
-          }}
-          onSubmit={() => void submit()}
-          hint={status === "idle" ? unlockHint(pending, HINTS.idle) : HINTS[status]}
-          error={status === "wrong"}
-          {...(onPower ? { onPower } : {})}
-          // Today where the person is, in the place this screen gives it (LK-1); the cover is the left half alone (MS-6).
-          {...(cover ? {} : { today: (place: TodayPlace) => <LockToday place={place} placements={placements} onPress={press} /> })}
+    <View
+      testID="lock-screen"
+      onLayout={(bounds) => setSize({ width: bounds.width, height: bounds.height })}
+      onPress={() => reach()}
+      onWindowKeyDown={onKey}
+      accessibilityLabel={`Locked. ${time}, ${day}. ${props.name}. ${signIn.hint}.`}
+      style={{ flex: 1 }}
+    >
+      {size.width > 0 && screen ? (
+        <LockView
+          {...size}
+          frame={frame}
+          mode={mode}
+          colors={loginColors(mode)}
+          display={display}
+          day={day}
+          time={time}
+          glass={screen.glass}
+          solid={look.reduceTransparency ? LOCK_CLOCK.solid[screen.light ? "black" : "milk"] : null}
+          dim={look.photo && mode === "dark"}
+          breath={look.photo}
+          main={props.main}
+          signIn={here}
+          content={content.shown}
+          status={{ ...look.status, battery: sources.battery }}
+          you={youOf(props, signIn)}
+          {...(props.onPower ? { onPower: props.onPower } : {})}
+          onCard={(kind) => press(widgetInfo(kind)?.name ?? "it", openerFor(kind))}
+          onLive={() => content.live && press(content.live.title, liveOpener(content.live.thing.key))}
+          onAct={act}
         />
-        {resting && !cover ? (
-          <Glance
-            day={face.day}
-            eventsShown={todayEventsShown(placements)}
-            onWake={() => {
-              setTouched((n) => n + 1);
-              wake();
-            }}
-          />
-        ) : null}
-      </View>
-    </WidgetEnvProvider>
+      ) : null}
+      {resting && props.main && scene.phase === "rest" && size.width > 0 ? (
+        <Glance {...size} now={minute} day={day} time={time} display={display} next={content.glanceNext} counts={content.counts} onWake={rest} />
+      ) : null}
+    </View>
   );
+}
+
+/** You and the field, as this screen's sign-in has them. */
+function youOf(props: LockScreenProps, signIn: SignIn): YouProps {
+  return {
+    name: props.name,
+    picture: props.picture,
+    restLine: "Type your password",
+    field: {
+      value: signIn.password,
+      onChangeText: signIn.type,
+      onSubmit: () => void signIn.submit(),
+      onEscape: () => props.scene.rest(),
+      placeholder: "Password",
+      secure: true,
+      wrong: signIn.status === "wrong",
+      checking: signIn.status === "checking",
+      autoFocus: true,
+    },
+    hint: signIn.hint,
+    error: signIn.status === "wrong",
+    shake: signIn.shake,
+  };
+}
+
+/** Everything one screen of the lock follows: the scene, the look, the time, the motion, the sign-in, the content, the keys. */
+function useLockScreen(props: LockScreenProps) {
+  const scene = useSyncExternalStore(props.scene.subscribe, props.scene.getSnapshot);
+  const look = useSyncExternalStore(props.look.subscribe, props.look.getSnapshot);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const mode: "light" | "dark" = useDark() ? "dark" : "light";
+  const minute = useMinuteClock().getTime();
+  const prefs = useClockPrefs();
+  const hour24 = usesHour24(prefs);
+  const display = useClockDisplay();
+  const frame = useReachFrame(scene, look.reduceMotion);
+  const signIn = useSignIn({ scene: props.scene, onSubmit: props.onSubmit, waitMs: props.waitMs, reduced: look.reduceMotion });
+  const sources = useLockSources(minute);
+  const content = useLockContent(sources, look, minute, hour24);
+  const screen = useScreenGlass(props.colours, size.width, size.height, mode);
+  const [touched, setTouched] = useState(0);
+  // Untouched for a while at rest it rests into Glance; going back to rest counts as a touch.
+  const [resting, wake] = useResting(`${touched}:${scene.since}`);
+  const here = scene.phase === "reach" && scene.at === props.host;
+  // Back at rest the field forgets what was typed.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only the phase turning to rest clears it
+  useEffect(() => {
+    if (scene.phase === "rest") signIn.clear();
+  }, [scene.phase]);
+  const reach = (first = ""): void => {
+    setTouched((n) => n + 1);
+    wake();
+    props.scene.reach(props.host);
+    if (first) signIn.type(signIn.password + first);
+  };
+  const onKey = (key: WindowKeyInfo): void => {
+    if (key.key === "escape") return props.scene.rest();
+    if (here && key.key === "enter") return void signIn.submit();
+    reach(typed(key));
+  };
+  const press = (label: string, run: () => void): void => {
+    reach();
+    signIn.setPending({ label, run });
+  };
+  /** A press on Glance: back to rest as it was. */
+  const rest = (): void => {
+    setTouched((n) => n + 1);
+    wake();
+  };
+  return {
+    scene,
+    look,
+    size,
+    setSize,
+    mode,
+    minute,
+    prefs,
+    hour24,
+    display,
+    frame,
+    signIn,
+    sources,
+    content,
+    screen,
+    resting,
+    here,
+    reach,
+    onKey,
+    press,
+    rest,
+  };
+}
+
+/** What the lock shows from its sources: the cards, the weather, the one live thing (kept 10 s), Glance's words. */
+function useLockContent(sources: ReturnType<typeof useLockSources>, look: LockLookState, now: number, hour24: boolean) {
+  const [shown, setShown] = useState<Shown | null>(null);
+  const details = showsDetails(look.lockScreen);
+  const chosen = showsLive(look.lockScreen) ? pickLive(liveThings(sources), shown, Date.now()) : null;
+  useEffect(() => {
+    if (chosen && chosen.key !== shown?.key) setShown({ key: chosen.key, at: Date.now() });
+  }, [chosen, shown]);
+  const live = chosen ? liveWords(chosen, sources, Date.now(), hour24, details) : null;
+  const widgets = lockWidgets(look.lockScreen);
+  const next = eventCard(nextEvent(sources.occurrences, now), now, hour24, details);
+  const counts = [
+    sources.notifications > 0 ? `${sources.notifications} notification${sources.notifications === 1 ? "" : "s"}` : null,
+    sources.playing?.title ?? null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const shownContent: LockContent = {
+    weather: widgets.weather ? weatherWords(sources.weather) : null,
+    cards: cardsFor(widgets.cards, sources, now, hour24, details, chosen?.kind ?? null),
+    live,
+  };
+  return { shown: shownContent, live, glanceNext: next ? { figure: next.figure, words: next.line } : null, counts: counts || null };
+}
+
+/** A card's app, once the password is in (the notification area for a card with none). */
+const openerFor = (kind: LockWidget): (() => void) => lockOpenerOf({ kind }, () => widgetHub()?.openArea()).run;
+
+/** The live thing's place, once the password is in: what asks, the player, else the notification area. */
+function liveOpener(key: string): () => void {
+  const hub = widgetHub();
+  if (key.startsWith("ask:")) return () => hub?.openAsk(key.slice("ask:".length));
+  if (key === "music") return () => void hub?.media.raise().catch(() => {});
+  return () => hub?.openArea();
+}
+
+/** The live card's buttons: they work without signing in (LK-6). */
+function act(action: LiveAct): void {
+  if (action.kind === "playPause") lockActions.playPause();
+  else if (action.kind === "next") lockActions.next();
+  else if (action.kind === "pause") lockActions.pauseTimer(action.id);
+  else lockActions.resumeTimer(action.id);
 }

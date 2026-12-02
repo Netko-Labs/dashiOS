@@ -1,6 +1,8 @@
+/** The login screen and the lock's sign-in (LK-3, LK-4): the field, power tucked away, the people at the bottom left. */
+
 import { expect, test } from "bun:test";
 import { render } from "@mirinjs/metal";
-import { LoginScreen, type PowerAction } from "../src/login-screen.tsx";
+import { initialsOf, LoginScreen, type PowerAction } from "../src/sign-in/index.ts";
 import { fakeHost, layOut } from "./host.ts";
 import { settle } from "./support/time.ts";
 
@@ -19,37 +21,73 @@ function stops(tree: Node, out: Node[] = []): Node[] {
   return out;
 }
 
-test("Tab reaches Sleep, Restart and Shut Down after the password field, and the keyboard presses them as a click does", async () => {
+const PEOPLE = [
+  { key: "alexk", name: "Alex Kim" },
+  { key: "sam", name: "Sam Park" },
+];
+
+function screen(onPower: (what: PowerAction) => void, chosen: string[] = []) {
   const host = fakeHost();
-  const asked: PowerAction[] = [];
   const root = render(
     <LoginScreen
-      day="Sunday, November 1"
-      time="5:04"
+      day="Tuesday, December 1"
+      time="9:41"
+      display={false}
       name="Alex Kim"
       value=""
       onChangeText={() => {}}
       onSubmit={() => {}}
       hint=""
-      onPower={(what) => asked.push(what)}
+      people={PEOPLE}
+      chosen="alexk"
+      onChoose={(key) => chosen.push(key)}
+      onPower={onPower}
     />,
     host.transport,
   );
+  return { host, root };
+}
+
+test("Tab goes from the field to power, then the people; power opens Sleep, Restart… and Shut Down…, the last two asking first", async () => {
+  const asked: PowerAction[] = [];
+  const { host, root } = screen((what) => asked.push(what));
   await settle();
-  layOut(host, root.nodeId("login-screen"));
+  layOut(host, root.nodeId("login-screen"), 1097, 686);
   await settle();
   const order = stops(JSON.parse(host.last()) as Node);
-  expect(order.map((node) => node.type)).toEqual(["input", "view", "view", "view"]);
-  expect(order.slice(1).map((node) => node.props.id)).toEqual([root.nodeId("login-sleep"), root.nodeId("login-restart"), root.nodeId("login-shutdown")]);
-
-  // Space or Return on a focused view is a press (Metal sends one): the first arms it, the second does it.
-  const shutDown = root.nodeId("login-shutdown") as string;
+  expect(order[0]?.type).toBe("input");
+  expect(order[1]?.props.id).toBe(root.nodeId("login-power"));
+  expect(order.at(-1)?.props.id).toBe(root.nodeId("login-person-sam"));
+  host.emit({ type: "press", nodeId: root.nodeId("login-power") ?? "" });
+  await settle();
+  const shutDown = root.nodeId("login-shutdown") ?? "";
   host.emit({ type: "press", nodeId: shutDown });
   await settle();
   expect(asked).toEqual([]);
-  expect(host.last()).toContain("Click to Shut Down");
+  expect(host.last()).toContain("Click again to Shut Down");
   host.emit({ type: "press", nodeId: shutDown });
   await settle();
   expect(asked).toEqual(["shutdown"]);
+  // Sleep goes at once.
+  host.emit({ type: "press", nodeId: root.nodeId("login-sleep") ?? "" });
+  await settle();
+  expect(asked).toEqual(["shutdown", "sleep"]);
   root.unmount();
+});
+
+test("everyone at the bottom left, the one signing in marked; choosing another is the host's", async () => {
+  const chosen: string[] = [];
+  const { host, root } = screen(() => {}, chosen);
+  await settle();
+  layOut(host, root.nodeId("login-screen"), 1097, 686);
+  await settle();
+  expect(root.nodeId("login-person-alexk")).toBeDefined();
+  host.emit({ type: "press", nodeId: root.nodeId("login-person-sam") ?? "" });
+  await settle();
+  expect(chosen).toEqual(["sam"]);
+  root.unmount();
+});
+
+test("a person's initials: the first letters of their first two words", () => {
+  expect([initialsOf("Alex Kim"), initialsOf("alex"), initialsOf("  "), initialsOf("Ana María López")]).toEqual(["AK", "A", "?", "AM"]);
 });

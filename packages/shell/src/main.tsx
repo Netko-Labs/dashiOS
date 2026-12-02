@@ -100,7 +100,13 @@ const overview = startOverview(compositor, desktops.spaces, services, late);
 
 // The machine's state, the lock screen and power, and who may capture or ask for a password.
 const system = startSystemStores(compositor, radios.wifi, look, services);
-const guards = startGuards({ compositor, look, settingsStore, developmentRun: radios.developmentRun, services, late });
+const guards = startGuards({ compositor, look, settingsStore, systemStore: system.system.store, developmentRun: radios.developmentRun, services, late });
+// The lid opening and the person's first input after a pause reach to sign in on the lock (LK-4).
+services.add("lock reach", desktops.lid?.onChange((closed) => !closed && guards.lockScreen?.reach()) ?? (() => {}));
+if (look.idle && guards.lockScreen) {
+  const lock = guards.lockScreen;
+  look.idle.onActive = () => lock.isLocked && lock.reach();
+}
 
 // Agents' groundwork, notifications and what speaks through them, Control Center's switches.
 const basics = startAgentBasics(compositor, services, talking.voice);

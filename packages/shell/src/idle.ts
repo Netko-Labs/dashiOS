@@ -42,6 +42,10 @@ export class IdlePolicy {
   onBlanked: ((blanked: boolean) => void) | null = null;
   /** Told when the person has been away for the sleep threshold; the shell puts the computer to sleep (power/). */
   onSleep: (() => void) | null = null;
+  /** Told on the person's first input after a pause (`watchReturn`): the lock reaches to sign in (LK-4). */
+  onActive: (() => void) | null = null;
+  /** While set, a pause this long (seconds) is one too, so the next input says the person is back (the lock's). */
+  private returnSeconds = 0;
   private holds: IdleHolds = { screen: () => false, sleep: () => false };
   /** Thresholds that passed while held, and the timers that count them again after the holds went. */
   private readonly passed = new Set<number>();
@@ -67,9 +71,16 @@ export class IdlePolicy {
     await this.register();
   }
 
-  /** The compositor replaces its thresholds as a set, so both are sent together. */
+  /** While the lock is up, a short pause counts too, so the pointer moving after it reaches (LK-4); 0 stops. */
+  async watchReturn(seconds: number): Promise<void> {
+    if (seconds === this.returnSeconds) return;
+    this.returnSeconds = seconds;
+    await this.register();
+  }
+
+  /** The compositor replaces its thresholds as a set, so they are sent together. */
   private async register(): Promise<void> {
-    const timeouts = [...new Set([this.seconds, this.sleepSeconds].filter((seconds) => seconds > 0))];
+    const timeouts = [...new Set([this.seconds, this.sleepSeconds, this.returnSeconds].filter((seconds) => seconds > 0))];
     try {
       await this.host.idle({ timeouts });
     } catch (error) {
@@ -113,6 +124,7 @@ export class IdlePolicy {
     } else if (event.event === "active") {
       this.forgetPassed();
       if (this.blanked) void this.power(true);
+      this.onActive?.();
     }
   }
 

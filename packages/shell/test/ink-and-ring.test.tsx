@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { Appearance, Button, contrastRatio, DARK_CONTROLS, darkColors, LIGHT_CONTROLS, LOGIN_FOCUS_RING, lightColors } from "@dashi/ui";
+import { Appearance, Button, contrastRatio, DARK_CONTROLS, darkColors, LIGHT_CONTROLS, LOGIN, lightColors } from "@dashi/ui";
 import { type NativeEvent, type NativeTransport, render, View } from "@mirinjs/metal";
 import { ConfirmSheet } from "../src/menus/lib/power-sheets.tsx";
 import { settle } from "./support/time.ts";
@@ -24,7 +24,7 @@ function fakeHost(): { transport: NativeTransport; last: () => string } {
 test("Control Center's and Settings' ring is @dashi/ui's lavender, 3:1 on their grounds, Light and Dark", () => {
   expect(LIGHT_CONTROLS.focus).toBe(lightColors.focusRing);
   expect(DARK_CONTROLS.focus).toBe(darkColors.focusRing);
-  expect(LOGIN_FOCUS_RING).toBe(darkColors.focusRing);
+  expect(LOGIN.focusRing).toBe(darkColors.focusRing);
   expect([lightColors.focusRing, darkColors.focusRing]).toEqual(["#8079FF", "#B2BDFF"]);
   for (const palette of [LIGHT_CONTROLS, DARK_CONTROLS]) {
     const grounds = [palette.surface, palette.off, palette.window, palette.chip, ...(palette === DARK_CONTROLS ? [palette.sidebar] : [])];

@@ -6,7 +6,7 @@
 
 import { Arranger } from "../arrange/index.ts";
 import type { Compositor, CompositorWindow } from "../compositor/index.ts";
-import { DisplayManager, DisplayStore, keepSheet, ScreenScales, scaleForMonitor, watchLid } from "../display-config/index.ts";
+import { DisplayManager, DisplayStore, keepSheet, type LidSource, ScreenScales, scaleForMonitor, watchLid } from "../display-config/index.ts";
 import { startDisplays } from "../displays.ts";
 import { FullscreenBars } from "../fullscreen.ts";
 import { startGestures } from "../gestures.ts";
@@ -34,6 +34,8 @@ export interface Desktops {
   displays: DisplayManager | null;
   /** The scale chosen for each monitor, by its identity (display-config/scale.ts). */
   scales: ScreenScales;
+  /** The laptop's lid, where there is one: opening it reaches to sign in on the lock (LK-4). */
+  lid: LidSource | null;
 }
 
 /** Spaces, a Desktop for each full-screen window, and the screens' scale and arrangement. */
@@ -82,7 +84,7 @@ export async function startDesktops({ compositor, settingsStore, screens, servic
     stopArrangements();
     displayLid?.close();
   });
-  return { spaces, fullscreenDesktops, displays, scales };
+  return { spaces, fullscreenDesktops, displays, scales, lid: displayLid };
 }
 
 export interface Arranging {

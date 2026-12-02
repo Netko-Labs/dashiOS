@@ -37,6 +37,7 @@ export { GLYPH_BUTTON, GlyphButton, type GlyphButtonProps } from "./glyph-button
 export * as glyphs from "./glyphs.ts";
 export {
   ADD,
+  ARROW_RIGHT,
   CHECK,
   CHEVRON_DOWN,
   CHEVRON_LEFT,
@@ -51,6 +52,7 @@ export {
   OFFLINE,
   PROBLEM,
   QUESTION,
+  REMOVE,
   RESTART,
   SEARCH,
   SHUT_DOWN,
@@ -58,36 +60,14 @@ export {
   SQUARE,
   STOP,
   WARNING,
+  WIFI,
 } from "./glyphs.ts";
-export {
-  CLOCK_DAY,
-  ClockHead,
-  type ClockHeadProps,
-  clockFace,
-  clockParts,
-  InksClock,
-  type InksClockProps,
-  LockClock,
-  type LockClockProps,
-} from "./inks-clock.tsx";
 export { InlineField, type InlineFieldProps } from "./inline-field.tsx";
 export { KeySink, type KeySinkProps } from "./key-sink.tsx";
 export { KeyedText, type KeyedTextStyle, keyGlyphSize, namesKeys } from "./keyed-text.tsx";
 export { KEYPAD_KEY, KeypadKey, type KeypadKeyProps, type KeypadKeyTone } from "./keypad-key.tsx";
 export { type KeyInput, keyName } from "./keys.ts";
-export { clockBlock, clockFor, type LockLayout, type LockShape, lockLayout, lockShape, paneWidth, type TodayPlace, WHO_HEIGHT } from "./lock-layout.ts";
 export { Avatar, LOGIN_PARTS, LoginBackLink, LoginChip, LoginPerson } from "./login-parts.tsx";
-export {
-  LOGIN_FOCUS_RING,
-  LOGIN_GROUND,
-  LOGIN_INK,
-  LOGIN_MUTED,
-  LoginScreen,
-  type LoginScreenProps,
-  type PowerAction,
-} from "./login-screen.tsx";
-export { initialsOf, SplitLogin, type SplitLoginProps, type SplitPower } from "./login-split.tsx";
-export { WhoSignsIn, type WhoSignsInProps } from "./login-who.tsx";
 export { MENU, type MenuRowKind, menuHeight, menuLabelLeft, placeMenu, rowTop, type Size } from "./menu-place.ts";
 export { type MenuHighlight, MenuHighlightContext, MenuLine, MenuRow, type MenuRowProps, menuHighlight } from "./menu-row.tsx";
 export { MONTH_GRID, MonthGrid, type MonthGridProps } from "./month-grid.tsx";
@@ -153,6 +133,42 @@ export { type RowLook, rowLook, TextSelectionLook } from "./selection.tsx";
 export { SHEET_MARGIN, SHEET_RADIUS, Sheet, SheetCard, type SheetPlace, type SheetProps, sheetBodyRoom, sheetWidth } from "./sheet.tsx";
 export { KEY_GLYPHS, Shortcut, shortcutParts } from "./shortcut.tsx";
 export { railTip, SIDEBAR, SIDEBAR_ROW_HEIGHT, SidebarItem, type SidebarItemProps } from "./sidebar.tsx";
+export {
+  Breath,
+  FaceBead,
+  type FaceBeadProps,
+  FaceName,
+  figureInset,
+  figureSize,
+  GlassRoundButton,
+  type GlassRoundButtonProps,
+  INITIALS,
+  InkClock,
+  type InkClockProps,
+  initialsOf,
+  inkClockTop,
+  LIVE_RING,
+  LiveCardFrame,
+  type LiveCardFrameProps,
+  LockCardFrame,
+  type LockCardFrameProps,
+  LoginBackdrop,
+  LoginScreen,
+  type LoginScreenProps,
+  PeopleList,
+  type PeopleListProps,
+  type Person,
+  POWER_CONFIRM_MS,
+  type PowerAction,
+  PowerBead,
+  type PowerBeadProps,
+  SignInField,
+  type SignInFieldProps,
+  SignInMiddle,
+  type SignInMiddleProps,
+  SignInSheet,
+  type SignInSheetProps,
+} from "./sign-in/index.ts";
 export { Slider, type SliderProps } from "./slider.tsx";
 export {
   type Direction,

@@ -1,12 +1,12 @@
 /**
- * Locking the screen (⌃❖Q; later idle and the lid). The lock screen is a
- * Metal session-lock surface on every screen, a host each (lib/screens.ts,
- * D554): while it's up, dashi-comp shows and feeds nothing else
- * (comp/src/session/lock.rs). It follows the screens: one plugged in while
- * locked is covered, and the whole lock moves to a screen that is left when
- * its own goes. It unlocks only after the password checks out; if a lock
- * screen dies first, the session stays locked and a new one takes over, and
- * a restarted shell does the same at startup.
+ * Locking the screen (⌃❖Q, the Dashi menu, the lid, sleep; Keep Awake's lid locks through `lock()` too). The lock
+ * screen is a Metal session-lock surface on every screen, a host each (lib/screens.ts, D554): while it's up,
+ * dashi-comp shows and feeds nothing else (comp/src/session/lock.rs). It follows the screens: one plugged in while
+ * locked is covered, and the whole lock moves to a screen that is left when its own goes. Every screen shares one
+ * scene (lib/scene.ts: at rest, or reaching to sign in on one of them) and the clock's colours (lib/colours.ts).
+ * While it's up the shell sends the lock's own glass, and the session's again before it unlocks (D982). It
+ * unlocks only after the password checks out; if a lock screen dies first, the session stays locked and a new
+ * one takes over, and a restarted shell does the same at startup.
  */
 
 import { TextSelectionLook } from "@dashi/ui";
@@ -18,14 +18,20 @@ import { spawnShellHost } from "../shared/metal/index.ts";
 import { runPower } from "../shutdown.ts";
 import { Attempts, type Verdict } from "./lib/attempts.ts";
 import { accountPicture, checkPassword, displayName, lockedUser } from "./lib/auth.ts";
+import { ClockColours } from "./lib/colours.ts";
 import { startDevCapture } from "./lib/dev-capture.ts";
-import { LockScreen, type LockPower as PowerAction } from "./lib/screen.tsx";
+import { type LookSources, LookStore } from "./lib/look.ts";
+import { LockScene } from "./lib/scene.ts";
+import { LockScreen } from "./lib/screen.tsx";
 import { planLock } from "./lib/screens.ts";
+import { readStill } from "./lib/still.ts";
 
 /** A lock screen that died comes back after this. */
 const RESPAWN_MS = 1000;
 /** After an unlock, whether it went through is checked this soon. */
 const UNLOCK_CHECK_MS = 300;
+/** The whole lock's host, when the compositor named no screens. */
+const MAIN = "main";
 
 /** One screen's lock host. */
 interface Shown {
@@ -39,6 +45,12 @@ interface Shown {
 
 export type LockCompositor = Pick<Compositor, "session" | "outputs" | "windows" | "on" | "capture">;
 
+/** What the lock reads and tells besides the compositor (boot/system.ts). */
+export interface LockNeeds extends LookSources {
+  /** The lock is up (true) or about to go (false): its own glass then (glass-style.ts), the idle clock's short pause. */
+  locked?: (locked: boolean) => void;
+}
+
 export class LockController {
   private readonly shown = new Set<Shown>();
   /** Locked from the shell's side: from `lock()` until the password checks out. */
@@ -49,11 +61,17 @@ export class LockController {
   private readonly user = lockedUser();
   private readonly attempts = new Attempts((password) => checkPassword(this.user, password));
   private name = this.user;
+  private readonly scene = new LockScene();
+  private readonly look: LookStore;
+  private readonly colours: ClockColours;
 
   constructor(
     private readonly compositor: LockCompositor,
+    private readonly needs: LockNeeds = {},
     private readonly spawn: typeof spawnShellHost = spawnShellHost,
   ) {
+    this.look = new LookStore(needs);
+    this.colours = new ClockColours(() => this.look.wallpaper(), readStill);
     void displayName(this.user).then((name) => {
       this.name = name;
     });
@@ -82,11 +100,20 @@ export class LockController {
     if (this.wanted) return;
     this.wanted = true;
     this.unlocking = false;
+    this.scene.rest();
+    this.needs.locked?.(true);
     // Screens plugged in or out while locked are covered or let go.
     this.stopScreens = this.compositor.on((event) => {
       if (event.event === "outputs-changed") this.sync();
     });
     this.sync();
+  }
+
+  /** The person came back (the pointer moved, the lid opened): at rest, reach to sign in on the whole lock's screen (LK-4). */
+  reach(): void {
+    if (!this.wanted || this.scene.getSnapshot().phase !== "rest") return;
+    const main = [...this.shown].find((each) => each.main);
+    this.scene.reach(main?.output ?? MAIN);
   }
 
   /** A host on every screen, the whole lock screen on one (lib/screens.ts); one at a time. */
@@ -124,12 +151,17 @@ export class LockController {
     const root = render(
       <TextSelectionLook>
         <LockScreen
+          host={output ?? MAIN}
+          main={main}
+          scene={this.scene}
+          look={this.look}
+          colours={this.colours}
           name={this.name}
           picture={accountPicture(this.user)}
           onSubmit={(password) => this.submit(host, password)}
           waitMs={() => this.attempts.waitMs()}
           // The Dashi menu's own path: logind on a real session, refused anywhere else.
-          {...(main ? { onPower: (what: PowerAction) => runPower(what) } : { cover: true })}
+          onPower={(what) => runPower(what)}
         />
       </TextSelectionLook>,
       host,
@@ -162,9 +194,12 @@ export class LockController {
     this.wanted = false;
     this.stopScreens?.();
     this.stopScreens = null;
+    // The session's glass again before the desktop shows.
+    this.needs.locked?.(false);
     // That host unlocks the session (every screen) and exits; the others go with it.
     host.unlock();
     for (const each of [...this.shown]) if (each.host !== host) this.close(each);
+    this.scene.rest();
     // A cover whose lock came after the unlock would hold the session locked: then the lock screen comes back.
     setTimeout(() => void this.resume(), UNLOCK_CHECK_MS);
     return verdict;

@@ -45,17 +45,19 @@ export const onOf = (colors: Palette): OnColors => ({ on: colors.selection, onIn
 export const CAPTURE_AREA = { outside: "#00000059", edge: "#ffffffd9", labelGround: "#000000a6", labelInk: "#ffffff" } as const;
 
 /**
- * The login screen's and the lock's words and controls over the wallpaper:
- * its ground (the wallpaper darkened, or lightened), Ristretto's text and 70%
- * of it, the field (its edge the focus ring while it has the keyboard, KB-2),
- * the power buttons and one held, the initials' disc, the session chip, a
- * wrong password's words (the mode's error ink) and the ring.
+ * The lock's and the login screen's words and controls (LK-4, LK-11; decisions.md D983): words in the text
+ * colour by day and white by night, never coloured; the line in sub; the field a wash of white (`GLASS.fill`)
+ * with the glass edge, its ring lavender while it has the keyboard and red's ink when the password was
+ * wrong; the go button a disc of the words' colour under white by day and black by night; a bead's and a
+ * held button's washes; `ground`, the sheet where no glass is drawn (the login screen's compositor draws
+ * none): the wallpaper under milk or black.
  */
 export interface LoginColors {
   ground: string;
   ink: string;
   muted: string;
   field: string;
+  edge: string;
   button: string;
   buttonHeld: string;
   initialsGround: string;
@@ -66,42 +68,54 @@ export interface LoginColors {
   onInk: string;
 }
 
-/** The login screen (always: nobody has signed in to choose) and the lock in Dark: the wallpaper darkened to 72% black. */
+const NIGHT = RISTRETTO_NEUTRALS.dark;
+const DAY = RISTRETTO_NEUTRALS.light;
+
+/** The login screen (always: nobody has signed in to choose a mode) and the lock by night. */
 export const LOGIN: LoginColors = {
-  ground: `${TRUE_BLACK.ground}b8`,
-  ink: TRUE_BLACK.ink,
-  muted: `${TRUE_BLACK.ink}b3`,
-  field: "#ffffff26",
-  button: "#ffffff26",
-  buttonHeld: "#ffffff59",
-  initialsGround: "#ffffff2e",
-  chip: "#ffffff1a",
+  ground: `${TRUE_BLACK.ground}99`,
+  ink: ON_COLOUR,
+  muted: NIGHT.sub,
+  field: `${ON_COLOUR}1A`,
+  edge: `${ON_COLOUR}70`,
+  button: `${ON_COLOUR}1A`,
+  buttonHeld: `${ON_COLOUR}38`,
+  initialsGround: `${ON_COLOUR}2E`,
+  chip: `${ON_COLOUR}1A`,
   wrong: darkColors.error,
   focusRing: darkColors.focusRing,
-  onInk: darkColors.onPrimary,
+  onInk: TRUE_BLACK.ground,
 };
 
-/** Ristretto's text by day: the lock's words in Light. */
-const DAY_TEXT = RISTRETTO_NEUTRALS.light.text;
-
-/**
- * The lock in Light: the wallpaper lightened to 82% paper under Ristretto's
- * text, so its words read on any wallpaper as Dark's do; its washes are the
- * text's.
- */
+/** The lock by day: Ristretto's text over milk. */
 export const LOGIN_LIGHT: LoginColors = {
-  ground: `${RISTRETTO_GLASS.paper.light}d0`,
-  ink: DAY_TEXT,
-  muted: `${DAY_TEXT}b3`,
-  field: `${DAY_TEXT}1a`,
-  button: `${DAY_TEXT}1a`,
-  buttonHeld: `${DAY_TEXT}40`,
-  initialsGround: `${DAY_TEXT}24`,
-  chip: `${DAY_TEXT}14`,
+  ground: `${RISTRETTO_GLASS.paper.light}D9`,
+  ink: DAY.text,
+  muted: DAY.sub,
+  field: `${ON_COLOUR}8C`,
+  edge: `${DAY.text}9E`,
+  button: `${DAY.text}1A`,
+  buttonHeld: `${DAY.text}40`,
+  initialsGround: `${DAY.text}24`,
+  chip: `${DAY.text}14`,
   wrong: lightColors.error,
   focusRing: lightColors.focusRing,
-  onInk: lightColors.onPrimary,
+  onInk: ON_COLOUR,
 };
+
+/**
+ * The lock's glass clock round its colour (LK-2, decisions.md D987): a white rim along its top edges (lit from
+ * above: strong by day, a breath by night), a hairline of the text round it by day, and its solid face under
+ * Reduce Transparency (LK-12: milk, or black on a light wallpaper). A person's photo is dimmed a fifth by night
+ * under the lock (`dim`, LK-1); Dashi's own wallpapers draw their own Dark.
+ */
+export const LOCK_CLOCK = {
+  rim: { light: `${ON_COLOUR}E6`, dark: `${ON_COLOUR}38` },
+  hairline: `${DAY.text}29`,
+  solid: { milk: RISTRETTO_GLASS.milk, black: TRUE_BLACK.ground },
+  dim: `${TRUE_BLACK.ground}33`,
+  clear: CLEAR,
+} as const;
 
 /** The set for a mode: the login screen asks for "dark" always, the lock for the person's mode. */
 export const loginColors = (mode: "light" | "dark"): LoginColors => (mode === "light" ? LOGIN_LIGHT : LOGIN);

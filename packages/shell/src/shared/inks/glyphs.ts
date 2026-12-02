@@ -16,6 +16,9 @@ const PATHS = {
   fog: '<path d="M2.5 6.5h11M3.5 9.5h9M2.5 12.5h11"/>',
   moon: '<path d="M12.8 10.2A5.4 5.4 0 0 1 5.8 3.2a5.4 5.4 0 1 0 7 7z"/>',
   bolt: '<path d="M9 1.5 3.8 9h4l-1 5.5L12.2 7h-4z"/>',
+  laptop: '<rect x="3" y="3.5" width="10" height="7" rx="1.2"/><path d="M1.5 12.5h13"/>',
+  battery:
+    '<rect x="1.5" y="5" width="11.5" height="6" rx="1.6"/><path d="M14.4 7.2v1.6"/><rect x="3.2" y="6.7" width="7.6" height="2.6" rx=".5" fill="#000" stroke="none"/>',
   play: '<path d="M5 3.2v9.6L12.6 8z" fill="#000"/>',
   pause: '<path d="M5.5 3.5v9M10.5 3.5v9" stroke-width="2.2"/>',
   next: '<path d="M3 3.8v8.4L8.4 8zM8.4 3.8v8.4L13.8 8z" fill="#000" stroke-width="1"/>',

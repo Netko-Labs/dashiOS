@@ -16,6 +16,7 @@ export {
   HIT_AREA,
   INK_TILE,
   KNOB,
+  LOCK_CLOCK,
   LOGIN,
   LOGIN_LIGHT,
   type LoginColors,
@@ -32,6 +33,7 @@ export { type ControlPalette, controlPalette, DARK_CONTROLS, LIGHT_CONTROLS } fr
 export { GLASS, type GlassLevel, type GlassMaterial, type GlassTone } from "./glass.ts";
 export { GNOME_ACCENT, GTK_DARK, GTK_LIGHT, type GtkNamedColors, type GtkStatusColors, WINDOW_LIGHTS, type WindowLights } from "./gtk.ts";
 export { deepen, deltaE, hexToOklch, maxChroma, type Oklch, oklchToHex } from "./lib/oklch.ts";
+export { LOCK_SCREEN } from "./lock.ts";
 export {
   CURVE,
   DELAY,

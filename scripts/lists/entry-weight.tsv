@@ -299,6 +299,7 @@ packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/hardware
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/input-method.ts
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/laptop
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/launcher
+packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/lock
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/menubar
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/menus
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/network

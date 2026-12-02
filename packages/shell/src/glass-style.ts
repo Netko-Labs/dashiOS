@@ -9,7 +9,9 @@
  *   Settings › Battery › Lighter glass on battery saver is on (`appearance.lighterGlassOnSaver`, D729);
  * - Tint glass with the wallpaper (`appearance.tintGlass`, GL-4) off: every level's saturation is 1;
  * - a GPU that can't frost (`{frosted: false}`): the compositor draws no glass, and clients paint their
- *   own fills (dashi_glass_v1 `drawing(none)`); `frosted` says so to the shell's own surfaces.
+ *   own fills (dashi_glass_v1 `drawing(none)`); `frosted` says so to the shell's own surfaces;
+ * - the lock up (`locked`): thin, regular and paper are the lock's own (`GLASS.locked`: its beads, its live
+ *   card, its plates), since nothing else shows then; the session's come back before it unlocks (D982).
  * Other apps get glass too unless the person turns it off (`appearance.glassForApps`, D731); the
  * shell's own processes always do (`glass-clients`).
  */
@@ -31,6 +33,8 @@ export interface GlassInputs {
   lighterOnSaver: boolean;
   /** The wallpaper's colour comes through by saturation (on by default); off, saturation 1. */
   tintGlass: boolean;
+  /** The lock is up: it wears its own materials (lock/, D982). */
+  locked?: boolean;
 }
 
 type Level = { blur: number; saturation: number; tint: string; solid?: string; reach?: number };
@@ -71,7 +75,7 @@ const UNTINTED = 1;
 export function glassStyle(inputs: GlassInputs): GlassStyle {
   const tone = inputs.dark ? "dark" : "light";
   const level = (name: GlassLevel): Level => {
-    const material = GLASS.levels[name];
+    const material = inputs.locked === true && name !== "thick" ? GLASS.locked[name] : GLASS.levels[name];
     const look = material[tone];
     const saturation = inputs.tintGlass ? material.saturation : UNTINTED;
     return { blur: material.blur, saturation, tint: withAlpha(look.tint, look.least), solid: look.solid };
@@ -92,6 +96,7 @@ export function glassStyle(inputs: GlassInputs): GlassStyle {
         blur: veil.blur,
         saturation: inputs.tintGlass ? veil.saturation : UNTINTED,
         tint: withAlpha(veil[tone].tint, veil[tone].least),
+        solid: veil[tone].solid,
         reach: veil.floorReach,
       },
     },
@@ -108,7 +113,7 @@ export function glassStyle(inputs: GlassInputs): GlassStyle {
 export class GlassSync {
   /** Nothing is sent before Dark Mode is known (a first style in the wrong mode would flash). */
   private dark: boolean | null = null;
-  private inputs: Omit<GlassInputs, "dark"> = { reduceTransparency: false, batterySaver: false, lighterOnSaver: true, tintGlass: true };
+  private inputs: Omit<GlassInputs, "dark"> = { reduceTransparency: false, batterySaver: false, lighterOnSaver: true, tintGlass: true, locked: false };
   private sentStyle = "";
   private sentClients = "";
   /** Whether the compositor frosts (null until it answered): false, the shell's own glass paints its fill. */

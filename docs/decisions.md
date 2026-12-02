@@ -10393,3 +10393,209 @@ short words, as the rulebook is written.
   ships the laptop's 16:10, filled on other screens (a 16:9 screen loses a twentieth top and bottom); the generator
   draws any size (`--size`), ready for a picture per screen.
 - **Undo:** per-screen pictures in `wallpaper` and three renders a look.
+
+### D980. The Mochi lock replaces C · Split: the sign-in in the kit, the lock in the shell
+
+- **Date:** 2026-12-02. `v10/mochi-lock` (reversible).
+- **Question:** the approved lock (`vision-v1/mochi/lock-*`, `lock2/`, placement b) replaces the split lock with its
+  Today pane. Where do its pieces live, when the login screen (another program, the greeter) follows it?
+- **Choice:** what both screens draw is `@dashi/ui`'s `sign-in/` module (the sheet, the ink clock, the face, the
+  field, power, the people, the login screen, the lock's card frames); the lock itself is the shell's
+  `packages/shell/src/lock/` (the scene, its motion, the glass clock and its colour, the widgets' words, the live
+  card, Glance). Every measure, time and material is `LOCK_SCREEN` (theme/lock.ts). Gone: `SplitLogin`,
+  `lockLayout`, `LockClock`, `InksClock`, `WhoSignsIn`, `GLASS.lock`, Today (`lock-today.tsx`, `today-cards.tsx`)
+  and the split Glance (`glance.tsx`, `glance-split.tsx`, `glance-words.ts`).
+- **Cost:** the greeter and the lock share the kit's pieces but not their layout code; a change to the reach's
+  places is made in both `sign-in/login.tsx` and `lock/lib/layout.ts`.
+- **Undo:** the split lock is in git history before this branch (`login-split.tsx`, `lock-today.tsx`).
+
+### D981. The veil is the reach's sheet; it comes at once
+
+- **Date:** 2026-12-02. `v10/mochi-lock` (reversible).
+- **Question:** LK-4 frosts the wallpaper (σ 30, saturation 2.0, milk ≥ 0.62 or black ≥ 0.50) over 240 ms. The
+  compositor's panes have no strength to animate: glass is there or not.
+- **Choice:** `GLASS.veil` is that sheet (paper's milk by day, true black by night, its floor reading 137 pt round
+  each pixel as before), worn only while reaching, with a solid twin (milk, black) for Reduce Transparency
+  (LK-12). The frost comes at once on the first frame of the reach while the clock, you and the field move as the
+  table says; at rest nothing is over the wallpaper. The overview no longer wore the veil, so nothing else
+  changes. Under Reduce Transparency the sheet asks for no glass and is that twin itself: mirin's host paints a
+  glass view's own fill wherever the compositor draws none, and the VM showed the wallpaper sharp behind the sign-in
+  while the fill was clear (`sign-in/sheet.tsx`'s `solid`). Elsewhere the fill under the veil is the wash, so a
+  compositor without glass shows the login screen's wash.
+- **Cost:** the frost cuts in where the frames fade it in over 240 ms.
+- **Undo:** a pane strength in dashi-chrome-v1 (a protocol version, mirin's host and the compositor) would let
+  the shell ramp it; then `frosted` becomes a number in `lock/lib/motion.ts`.
+
+### D982. While the lock is up it wears its own materials
+
+- **Date:** 2026-12-02. `v10/mochi-lock` (reversible).
+- **Question:** the lock's plates (σ 20, saturation 1.6, milk from 0.35 or black from 0.15), its live card (the
+  sheet's glass) and its beads (milk 0.62, black 0.34) are none of Frost's four levels, and the protocol names
+  only those and the veil.
+- **Choice:** while the lock is up nothing else shows, so the shell sends `GLASS.locked` in place of paper,
+  regular and thin (`glass-style.ts` `locked`), and the session's own again just before the password unlocks.
+  Thick is untouched. The idle clock's short pause rides the same switch (D988).
+- **Cost:** a frame of the desktop could show the lock's paper if the unlock outran the style; the style goes first.
+- **Undo:** add levels to dashi-chrome-v1 and mirin's `Material` instead.
+
+### D983. The sign-in's colours: the text by day, white by night, the field's own edge as its ring
+
+- **Date:** 2026-12-02. `v10/mochi-lock` (reversible).
+- **Question:** `LOGIN` and `LOGIN_LIGHT` were the split lock's washes over a darkened wallpaper.
+- **Choice:** they are LK-4's and LK-11's: words Ristretto's text by day and white by night, the line in sub,
+  the field white 0.55 or 0.10 (`GLASS.fill`) under the glass edge, the go button a disc of the words' colour under
+  a white arrow by day and a black one by night, red's ink when wrong, and `ground` the sheet's wash where no glass
+  is drawn. The keyboard's lavender is the field's own edge while it has the keys (as every Dashi field does),
+  not a second ring 2 pt outside it.
+- **Undo:** a ring view round the field, shown while it has the keyboard, once Metal tells a field's focus.
+
+### D984. The clock as Metal can draw it: Inter Display Light, one colour a band, not stretched
+
+- **Date:** 2026-12-02. `v10/mochi-lock` (reversible).
+- **Question:** LK-2's clock is Inter Display at 360, tabular, tracked −0.02 em, drawn 1.3 times tall, in glass
+  lit from above with a rim, a hairline and a soft shadow. Metal fills a text with one colour, takes CSS's nine
+  weights, and can't scale, track or blur text.
+- **Choice:** Inter Display Light (300): unstretched, its strokes for the figures' height are the frames' (Regular,
+  the nearest weight to 360, read twice as heavy in the VM). Its figures as tall as LK-2 says (so about 1.3 times
+  wider than the frames'), proportional figures (D803), centred; the glass is the time drawn in 12 bands, each
+  clipped to its slice and filled with its colour (D987); a white copy one point higher is the rim along the top
+  edges; by day four copies at ±0.6 pt in the text at 0.16 are the hairline; no shadow. The weather is placed 28 pt
+  right of the figures as measured, so it follows the time's width.
+- **Cost:** the clock is wider and not as tall-and-thin as the poster the owner approved, and has no shadow.
+- **Undo:** a vertical scale for text in sumi (a glyph sprite transform and a taller line) would let the clock be
+  set 1.3 times smaller and drawn tall; `figureSize` then divides by 1.3.
+
+### D985. Power is one bead; no Accessibility bead and no people on the lock yet
+
+- **Date:** 2026-12-02. `v10/mochi-lock` (reversible).
+- **Question:** LK-4 puts Accessibility and power as beads at the bottom right and the other people at the
+  bottom left.
+- **Choice:** power is a bead that opens Sleep, Restart… and Shut Down…; the last two ask with a second press
+  within 3 s ("Click again to Restart"), as the pills did. The Accessibility bead isn't drawn: the lock has
+  nothing to offer from it yet. The lock shows no people: switching to another person needs the display manager to
+  start their login, which Dashi can't do yet. The login screen shows everyone (D986).
+- **Undo:** the bead and the list are kit pieces (`PowerBead`, `PeopleList`); add them to `lock/lib/view.tsx`.
+
+### D986. The login screen is the reach with everyone at the bottom left
+
+- **Date:** 2026-12-02. `v10/mochi-lock` (reversible).
+- **Question:** LK-3: the login screen is the reach state with everyone in the people list, in Dark. The greeter's
+  compositor draws no glass (nobody sends it a glass style), and it had a page of its own to pick who.
+- **Choice:** `LoginScreen` is the sheet's wash over the wallpaper, the ink clock, the person chosen (the one who
+  signed in last, else the first) with the field, the session as a chip under the line, power, and everyone at the
+  bottom left (a choice starts their login); Tab goes from the field to power, then the people (LK-5). The other
+  screens show the sheet and the clock (`LoginBackdrop`). The picking page is gone.
+- **Cost:** no status at the top right, where the reach has the layout, Wi-Fi and the battery: the greeter reads none
+  of them yet (seen beside lock2's `people.png` in the VM).
+- **Undo:** the greeter's `view.tsx` in git history has the picker.
+
+### D987. The clock's colour is gathered from a still of the wallpaper, in the shell
+
+- **Date:** 2026-12-02. `v10/mochi-lock` (reversible).
+- **Question:** LK-2's glass takes the wallpaper's colour. z4 ships each Dashi wallpaper's; a photo must be read.
+- **Choice:** the shell reads a still 96 wide (as tall as the screen's shape, cropped as the wallpaper fills it)
+  with ImageMagick (the dashi package requires it) or FFmpeg's first frame of a video, once per wallpaper, mode and
+  screen size, and gathers it as the reference set's `walls20.py` does (ported to `lock/lib/clock-colour.ts`; on
+  Mochi's laptop renders it matches walls20's field within two levels a channel). The glass is 12 bands, one colour
+  each taken at the clock's middle (columns showed seams down the figures in the VM), floored together for 3:1 + 0.3
+  against the wallpaper under each band by one shift, so the light from above never breaks: darker by day and
+  lighter by night, the other way where that can't hold (a white photo by night), at most 0.3 in lightness (over a
+  busy photo the clock keeps a deep colour rather than turning black). The ground is read over the figures' width
+  only (2.5 em), so a colour beside them never darkens them. A person's photo is dimmed a fifth by night first.
+  Until it is read, and where it can't be, the clock is mauve's glass. Every wallpaper is read from its pixels until
+  z4's catalogue names a colour.
+- **Cost:** about 50 ms of work and one ImageMagick run when the wallpaper or a screen changes.
+- **Undo:** use the colour z4's catalogue ships for Dashi's own wallpapers and read photos only.
+
+### D988. One scene for every screen; the motion is drawn from the shell; the person's return reaches
+
+- **Date:** 2026-12-02. `v10/mochi-lock` (reversible).
+- **Question:** LK-3 and LK-4: reaching frosts every screen and brings the sign-in where the person is; a key,
+  a click, the pointer moving more than 8 pt and the lid opening reach. Metal reports no pointer moves without a
+  button held.
+- **Choice:** the controller keeps one scene (`lock/lib/scene.ts`: at rest, or reaching on a screen) that every
+  screen's host draws; a host that is typed on takes the sign-in. The motion is drawn every 16 ms from the time the
+  scene changed (`lock/lib/frames.ts`, `motion.ts`), only while it moves. Esc or 10 s with nothing typed goes back;
+  a password being checked holds it. The pointer: while locked the idle clock counts a 2 s pause, and the next
+  input after one (the pointer moving any distance) reaches on the whole lock's screen; the lid opening reaches
+  through logind's `LidClosed`.
+- **Cost:** a pointer move under 8 pt after a pause also reaches.
+- **Undo:** a pointer-move event in mirin (`onPointerMove`) would let the lock measure 8 pt itself.
+
+### D989. The lock's widgets, their details and their settings
+
+- **Date:** 2026-12-02. `v10/mochi-lock` (reversible).
+- **Question:** LK-9 and LK-10, and Settings › Lock screen as `lock2/widgets/settings.png` draws it.
+- **Choice:** settings.json's `lockScreen`: `widgets` (the weather and at most two cards, in order; none set is
+  the weather, the next event and the batteries), `showDetails` (off) and `live` (on). The cards Dashi can fill
+  today: the next event, the batteries, a timer, an agent, the latest note; the world clock and CPU and disk come
+  later. Details hidden is "Busy · in 49 min", "Timer", "A note"; an agent's words never show (LK-7: Agents › Show
+  progress words isn't built). The batteries' line is how the computer's lasts ("3 h 10 min left"); a headphone's
+  battery needs the Bluetooth store wired to the lock. Per-widget overrides (Never, When unlocked, Always) and
+  editing on the lock come later.
+- **Undo:** the keys are read in `lock/settings.ts`; nothing else stores them.
+
+### D990. One live thing from what Dashi knows: asks, runs, timers, music
+
+- **Date:** 2026-12-02. `v10/mochi-lock` (reversible).
+- **Question:** LK-6's order names a call and an update, which have no source in Dashi.
+- **Choice:** the order is kept whole (`lock/lib/live.ts`); what fills it is what waits for the person (Dashi's
+  asks, a run that asks), a run at work, timers (under a minute or ended is due) and music that plays. The card is
+  in the foot's middle; a card the live thing repeats steps out; it keeps its place 10 s; play or pause, next, and
+  a timer's pause work without signing in; a press asks for the password and opens it.
+- **Undo:** a source for calls or updates adds a `LiveThing` in `lock/lib/content.ts`.
+
+### D991. The status names the layout, Wi-Fi and the battery; a low battery shows at rest
+
+- **Date:** 2026-12-02. `v10/mochi-lock` (reversible).
+- **Choice:** reaching, the top right says the first keyboard layout as two capitals (an English one "EN"), Wi-Fi
+  when it is joined, the battery and its number; at rest only a battery under 10 % that isn't charging.
+- **Undo:** `lock/lib/status.tsx`.
+
+### D992. Glance is the rest's layout on true black
+
+- **Date:** 2026-12-02. `v10/mochi-lock` (reversible).
+- **Choice:** after 30 s untouched at rest on the person's screen: the date and the clock where the rest has them,
+  white at 60 %, no glass; the next event's time and its card's words under the clock (so details stay hidden as
+  the card's do); the notifications' count and the song as the foot's line; the burn-in nudge as before.
+- **Undo:** `lock/lib/glance.tsx`.
+
+### D993. Settings › Lock screen without a choice of placement
+
+- **Date:** 2026-12-02. `v10/mochi-lock` (reversible).
+- **Question:** `settings.png` draws the three placements to choose from; the owner chose b.
+- **Choice:** the pane draws the lock on the person's wallpaper, its widgets each with a −, the ones that can be
+  added, Show details while locked, One live thing on the lock, Notifications on the lock (None), then Lock now and
+  when the screens go dark. No placement choice and no Edit on the lock… (later).
+- **Undo:** `settings-app/lib/panes/lock-screen.tsx`.
+
+### D994. "Type your password": the lock can't read a finger
+
+- **Date:** 2026-12-02. `v10/mochi-lock` (reversible).
+- **Question:** LK-1's line is "Touch the fingerprint reader or type your password" where there is a reader.
+- **Choice:** the lock checks passwords only (`unix_chkpwd`); fprintd is the vault's (dashi-secretd). Inviting a
+  touch it can't read would mislead, so the line is "Type your password" until the lock asks fprintd.
+- **Undo:** verify with fprintd from the lock and say the reader's line when one is enrolled.
+
+### D995. A breath of the lock's glass behind its words over a person's photo
+
+- **Date:** 2026-12-02. `v10/mochi-lock` (reversible).
+- **Question:** in the VM, by day over the lake the weather's small lines and your name and line were lost over the
+  busy photo. LK-1's answer is a breath of frost behind the words where the wallpaper is busy (the wallpaper blurred
+  10 pt under black or milk, a feathered ellipse, only as strong as it needs); Metal draws no feathered shape.
+- **Choice:** over a person's photo (not Dashi's own wallpapers, whose composition keeps those places calm) the date,
+  the weather, and your name with its line sit on plates of the lock's paper glass (`Breath`: σ 20, its tint floored
+  for the words, so only as strong as they need), 12 × 4 pt past them, 18 round; the name and the line share one
+  plate (two touched like a snowman in the VM). It leaves with the rest when you reach.
+- **Cost:** a plate where the frames draw a soft oval; it shows on every photo, busy or not.
+- **Undo:** `breath={look.photo}` in `lock/lib/screen.tsx` to `false`; a busyness measure from the still could turn it
+  on only where needed.
+
+### D996. Glance waits again after every return to rest, and a press wakes it to rest
+
+- **Date:** 2026-12-02. `v10/mochi-lock` (reversible).
+- **Found:** in the VM, Esc from the sign-in after half a minute dropped straight into Glance (its wait counted from
+  the last key), and a press on Glance went into the sign-in.
+- **Choice:** the wait restarts whenever the scene changes; a press on Glance wakes the lock to rest as it was; a key
+  still reaches and types (LK-5).
+- **Undo:** `useResting(touched)` and `onWake={() => reach()}` in `lock/lib/screen.tsx`.
