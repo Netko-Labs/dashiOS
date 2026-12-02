@@ -11317,3 +11317,26 @@ short words, as the rulebook is written.
   agents' panel and the launcher's Now row say it whole).
 - **Undo:** revert the commit: `createTurns` spawns the pill again, the bar loses `turnSlots`, and the compositor's
   `window-rings` can stay unused.
+
+### D1131. Agents get a seat: the panel is a list with keys, a turn first with Done ↩, ⌥❖A from anywhere
+
+- **Date:** 2026-12-02. `v10/r-agents` (reversible; roast item A2; power-user `mock-agents`).
+- **Question:** the mark's panel listed agents as cards with buttons and nothing else: no count, no key to reach it,
+  no keys inside it, and an agent waiting on the person's turn showed only "Waiting for you" on a chip, with Done far
+  away in a pill over the window. How much of the frame's run list (rows with keys, ↩ jump, ⇧↩ take over, ⌫ stop,
+  "later") does the panel take on?
+- **Choice:** the panel keeps every card and row it had (steps, questions, Show, Stop, Undo: what a pointer needs) and
+  becomes a list with keys around them. Its head says "Agents", how many run and how many need the person, and ⌥❖A,
+  a new binding to `dashi://dashi/agents` (the registry's "Agents" command, so the launcher finds it too) placed before
+  the reserved ⌥❖ chords. A turn waiting on the person is the first row, its agent's connection folded into it: the
+  window it waits on, named by its title, and Done ↩ in pink's deep tone under white, the row ringed in attention's
+  pink. Every row has its key, ⌥1 to ⌥9 (the kit's new `Keycap`, UI-19); ↑ ↓ move the keyboard's lavender ring, ↩ or
+  a row's ⌥ key does its way on (Done, Answer, Show), ⌫ stops it, Esc closes; the foot names the keys beside Stop all.
+  Done here counts only from the person's own press or key on the popover's layer (`input-origin`), as A1's chip does.
+- **Not done:** ⇧↩ "take over" (no agent can be paused and handed back yet: only stopped) and "later" (a turn has no
+  snooze); app icons in place of the agents' tiles (a run doesn't say which app it works in); the frame's quieter rows
+  without buttons (the buttons stay for the pointer).
+- **Cost:** the panel's run card moved to `lib/run-card.tsx` to keep the files under 300 lines; a turn's window is named
+  by one `windows` request when it starts. A2 uses A1's turn store (`turnDone`): rejecting A1's look should keep
+  `agent-sheets/lib/turns.ts`.
+- **Undo:** revert the commit; ⌥❖A goes back to the reserved ⌥❖ chords.

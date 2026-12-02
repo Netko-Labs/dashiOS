@@ -161,6 +161,8 @@ export const KEYMAP: Keymap = {
     { when: "super+alt+d", bind: "toggle-autohide" },
     // ⌥❖V: the clipboard history, in the launcher (clipboard/). Before the reserved ⌥❖ rule below.
     { when: "super+alt+v", bind: "dashi://clipboard/history" },
+    // ⌥❖A: the agents' panel, its list with keys (agents-panel/, D1131). Before the reserved ⌥❖ rule below.
+    { when: "super+alt+a", bind: "dashi://dashi/agents" },
     // Reserved for the lock screen, emoji, and Hide Others.
     { when: "super+ctrl+*", swallow: true },
     { when: "super+alt+*", swallow: true },

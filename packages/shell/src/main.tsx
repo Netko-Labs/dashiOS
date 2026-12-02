@@ -121,7 +121,7 @@ hostAssistant(late, basics.agentUi, basics.passwords.vault.tokens, (name) => set
 
 // Force Quit, agents from the launcher and their server, System Settings and the Setup Assistant.
 const settingsApps = startSettingsApps(compositor, system, services, late);
-const handoff = startHandoff({ compositor, settingsStore, agentStore: basics.agentStore, notifications, registryStores, services, late });
+const handoff = startHandoff({ compositor, settingsStore, basics, notifications, registryStores, services, late });
 const agents = late.set(
   "agents",
   startAgentServer({

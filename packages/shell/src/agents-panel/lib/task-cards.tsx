@@ -4,10 +4,10 @@
  * it said when it is done, Stop while it can be stopped, and Undo for each
  * settings change that can be put back. A plan that waits for a yes is not
  * answered here: "Answer" shows it where it is (the card on the Dock, or
- * the launcher).
+ * the launcher). Its key in the panel (⌥1–9) at its title's end (D1131).
  */
 
-import { CHECK, CLOSE, ON_COLOUR, OPACITY, RADIUS, SPACE, TYPE, toneOf, useColors, useDark, useSurface, WEIGHT } from "@dashi/ui";
+import { CHECK, CLOSE, Keycap, ON_COLOUR, OPACITY, RADIUS, SPACE, TYPE, toneOf, useColors, useDark, useSurface, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { cut, type TaskView } from "../../agents/index.ts";
 import { SPARK } from "../../shared/settings/index.ts";
@@ -66,7 +66,19 @@ function TaskStep({ step }: { step: TaskView["steps"][number] }) {
   );
 }
 
-export function TaskCard({ task, first, focused, tasks }: { task: TaskView; first: boolean; focused: boolean; tasks: PanelTasks }) {
+export function TaskCard({
+  task,
+  first,
+  focused,
+  tasks,
+  keys = null,
+}: {
+  task: TaskView;
+  first: boolean;
+  focused: boolean;
+  tasks: PanelTasks;
+  keys?: string | null;
+}) {
   const colors = useColors();
   const surface = useSurface();
   // An agent's tile (UI-5, CO-3): the agents' mauve under a white glyph, its deep glyph tone by night (CO-14).
@@ -93,9 +105,14 @@ export function TaskCard({ task, first, focused, tasks }: { task: TaskView; firs
         <Svg markup={SPARK} size={15} color={ON_COLOUR} />
       </View>
       <View style={{ flex: 1, minWidth: 0, flexDirection: "column", gap: SPACE.xxs }}>
-        <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
-          {cut(task.request, 60)}
-        </Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.s, minWidth: 0 }}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
+              {cut(task.request, 60)}
+            </Text>
+          </View>
+          {keys !== null && <Keycap keys={keys} />}
+        </View>
         <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: task.phase === "planned" ? colors.attention : colors.textMuted }}>
           {taskLine(task)}
         </Text>

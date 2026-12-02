@@ -66,17 +66,31 @@ export function nowItems(input: { turns: readonly Turn[]; tasks: readonly TaskVi
 export class TurnWatch {
   private turns: readonly Turn[] = [];
   private readonly listeners = new Set<() => void>();
+  /** Each agent's turn up now, by the order it was tracked in: a turn that went only takes down its own. */
+  private readonly live = new Map<number, number>();
+  private serial = 0;
 
-  /** `turn` is up until `done` settles. */
+  /** `turn` is up until `done` settles (an agent's newer turn takes its place). */
   track<T>(turn: Turn, done: Promise<T>): Promise<T> {
+    const serial = ++this.serial;
+    this.live.set(turn.agent, serial);
     this.turns = [...this.turns.filter((each) => each.agent !== turn.agent), turn];
     this.notify();
     const gone = () => {
-      this.turns = this.turns.filter((each) => each !== turn);
+      if (this.live.get(turn.agent) !== serial) return;
+      this.live.delete(turn.agent);
+      this.turns = this.turns.filter((each) => each.agent !== turn.agent);
       this.notify();
     };
     done.then(gone, gone);
     return done;
+  }
+
+  /** The window agent `agent`'s turn waits on, as the panel names it, once the shell has looked it up. */
+  name(agent: number, where: string): void {
+    if (!this.turns.some((turn) => turn.agent === agent && turn.where !== where)) return;
+    this.turns = this.turns.map((turn) => (turn.agent === agent ? { ...turn, where } : turn));
+    this.notify();
   }
 
   subscribe = (listener: () => void): (() => void) => {

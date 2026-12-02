@@ -36,7 +36,7 @@ import { SETTINGS_APP_ID } from "../apps.ts";
 import { runningCapsule } from "../capsule/index.ts";
 import type { Compositor } from "../compositor/index.ts";
 import { openFile } from "../file-manager.ts";
-import { ContextSource, type HandoffShell, startHandoffShell } from "../handoff-shell.tsx";
+import { ContextSource, type HandoffShell, PANEL_LAYER, startHandoffShell } from "../handoff-shell.tsx";
 import { LAUNCHER_MOTION } from "../launcher/resident.tsx";
 import { SHELL_SENDER } from "../notifications/index.ts";
 import type { Notifications } from "../notifications/service.ts";
@@ -46,6 +46,7 @@ import { machineDesktop } from "../settings-app/machine-desktop.ts";
 import { agentRow, type RegistryStores, valueOf } from "../settings-app/registry/index.ts";
 import { taskHooks } from "./assistant.ts";
 import type { Arranging, Desktops } from "./desktop.ts";
+import { panelTurns, trackTurns } from "./lib/agent-turns.ts";
 import type { Switches } from "./notices.ts";
 import type { Screenshots } from "./overlays.tsx";
 import type { LateParts } from "./parts.ts";
@@ -89,8 +90,7 @@ export function startAgentBasics(compositor: Compositor | null, services: Servic
   services.add("agent sheets", () => agentUi.close());
   // A "Your turn" is in the menu bar's chip and the launcher's Now while it waits (agents/ask/now.ts).
   const turnWatch = new TurnWatch();
-  const showTurn = agentUi.turn;
-  agentUi.turn = (turn, signal) => turnWatch.track(turn, showTurn(turn, signal));
+  trackTurns(agentUi, turnWatch, compositor);
   // Only the person turns Work alone on, with their own press in Settings; it ends with the shell (logout).
   const alone = new WorkAlone({
     // Its window, by its app id, asked of the compositor (`input-origin`): an agent's pointer or keys there, or no compositor, is a no.
@@ -118,7 +118,7 @@ export interface Handoff {
 interface HandoffNeeds {
   compositor: Compositor | null;
   settingsStore: SettingsStore;
-  agentStore: AgentStore;
+  basics: Pick<AgentBasics, "agentStore" | "turnWatch" | "agentUi">;
   notifications: Notifications;
   registryStores: RegistryStores;
   services: Services;
@@ -130,13 +130,13 @@ interface HandoffNeeds {
  * dashi-agent; one chip in the menu bar, its panel for their cards and questions, a notification when done.
  * What they reach (the registry, the menus, the launcher) is late-bound: they start once a person asks.
  */
-export function startHandoff({ compositor, settingsStore, agentStore, notifications, registryStores, services, late }: HandoffNeeds): Handoff {
+export function startHandoff({ compositor, settingsStore, basics, notifications, registryStores, services, late }: HandoffNeeds): Handoff {
   const launcherContext = new ContextSource();
   const talk: { run: string | null } = { run: null };
   const handoffShell = startHandoffShell({
     settings: settingsStore,
     env: process.env,
-    agents: agentStore,
+    agents: basics.agentStore,
     // The agents' server starts below; the panel's Stop reaches it once it has.
     stopAgent: (id) => late.get("agents")?.stop(id),
     stopAgents: () => late.get("agents")?.stopAll(),
@@ -161,6 +161,7 @@ export function startHandoff({ compositor, settingsStore, agentStore, notificati
       talk.run = run;
       late.get("launcher").open();
     },
+    turns: panelTurns(basics.turnWatch, basics.agentUi, compositor, PANEL_LAYER),
   });
   services.add("handoff", () => handoffShell.close());
   return { handoffShell, launcherContext, talk };

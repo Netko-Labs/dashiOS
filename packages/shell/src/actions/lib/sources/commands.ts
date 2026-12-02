@@ -86,6 +86,14 @@ const COMMANDS: readonly Command[] = [
     done: "Asking about logging out.",
   },
   {
+    id: "agents",
+    title: "Agents",
+    words: ["agents", "running agents", "what are agents doing", "agent list", "your turn"],
+    kind: "open",
+    action: { kind: "agents" },
+    done: "The agents' panel is open.",
+  },
+  {
     id: "shortcuts",
     title: "Keyboard shortcuts",
     words: ["keys", "hotkeys", "cheat sheet"],
