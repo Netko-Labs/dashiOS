@@ -45,7 +45,7 @@ export function InfoSheet({
       buttons={[{ label: "Done", testID: "info-sheet:done", kind: "primary", onPress: onClose }]}
     >
       {status !== undefined ? (
-        <Text style={{ fontSize: TYPE.secondary.size, color: failed ? colors.critical : colors.textMuted }}>{status}</Text>
+        <Text style={{ fontSize: TYPE.secondary.size, color: failed ? colors.error : colors.textMuted }}>{status}</Text>
       ) : (
         <Group testID="info-sheet:rows">
           {rows.map(([label, value]) => (

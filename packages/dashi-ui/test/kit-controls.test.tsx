@@ -16,8 +16,8 @@ import { TextArea } from "../src/text-area.tsx";
 import { TextField } from "../src/text-field.tsx";
 import { TextLink } from "../src/text-link.tsx";
 import { LIGHT_CONTROLS } from "../src/theme/controls.ts";
-import { INK_PAPER, INK_TEXT } from "../src/theme/inks.ts";
 import { lightColors } from "../src/theme/palette.ts";
+import { RISTRETTO, RISTRETTO_GLASS } from "../src/theme/ristretto.ts";
 import { noop } from "./support/controls-view.ts";
 import { fakeClockEachTest } from "./support/time.ts";
 import { type SentNode, sent, words } from "./support/tree.ts";
@@ -42,10 +42,10 @@ test("Button: 28, a small 24 in 12 SemiBold, fill takes the row; the panel look 
   expect(node("regular")?.props.shrink).toBe(false);
   expect(node("small")?.props.shrink).toBe(false);
   expect(node("pill")?.props.shrink).toBe(false);
-  expect(node("pill")?.props).toMatchObject({ height: 36, cornerRadius: 18, background: LIGHT_CONTROLS.text });
+  expect(node("pill")?.props).toMatchObject({ height: 36, cornerRadius: 18, background: lightColors.primary });
   expect(node("pill-small")?.props).toMatchObject({ height: 28, cornerRadius: 14 });
-  // Disabled: dimmed whole, never a Tab stop, and still ume.
-  expect(node("off")?.props).toMatchObject({ opacity: 0.4, background: lightColors.umeFill });
+  // Disabled: dimmed whole, never a Tab stop, and still red.
+  expect(node("off")?.props).toMatchObject({ opacity: 0.4, background: lightColors.danger });
   expect(node("off")?.props.focusable).toBeUndefined();
   root.unmount();
 });
@@ -57,9 +57,9 @@ test("Button: the inks look is a 28 pill on the Inks' paper with ink words; neve
       <Button testID="inks-ink" label="Done" look="inks" primary onPress={noop} />
     </View>,
   );
-  expect(node("inks")?.props).toMatchObject({ height: 28, cornerRadius: 14, background: INK_PAPER.light, borderColor: INK_TEXT.light.hairline });
+  expect(node("inks")?.props).toMatchObject({ height: 28, cornerRadius: 14, background: RISTRETTO_GLASS.paper.light, borderColor: lightColors.separator });
   expect(node("inks")?.props).toMatchObject({ focusable: true, access: { role: "button", label: "Edit widgets" } });
-  expect(node("inks-ink")?.props.background).toBe(INK_TEXT.light.ink);
+  expect(node("inks-ink")?.props.background).toBe(lightColors.primary);
   root.unmount();
 });
 
@@ -77,18 +77,16 @@ test("Switch: the panel look is 46 × 28, its off track an outline; on is the on
   root.unmount();
 });
 
-test("Switch: the inks look is the widget area's, 36 × 20 in the Inks' ink, never the accent", async () => {
+test("Switch: the inks look is the widget area's, 36 × 20, on in the accent as every kit control (CO-11), off on the line", async () => {
   const { node, root } = await sent(
     <View>
       <Switch testID="inks-on" look="inks" on label="May go on air" onChange={noop} />
       <Switch testID="inks-off" look="inks" on={false} label="May go on air" onChange={noop} />
     </View>,
   );
-  expect(node("inks-on")?.props).toMatchObject({ width: INKS_SWITCH.width, height: INKS_SWITCH.height, background: INK_TEXT.light.ink });
+  expect(node("inks-on")?.props).toMatchObject({ width: INKS_SWITCH.width, height: INKS_SWITCH.height, background: lightColors.selection });
   expect(node("inks-on")?.props).toMatchObject({ access: { role: "switch", label: "May go on air", checked: true }, focusable: true });
-  expect(node("inks-off")?.props.background).toBe(INK_TEXT.light.hairline);
-  expect(node("inks-on")?.props.background).not.toBe(lightColors.selection);
-  expect(INK_PAPER.light).toBeDefined();
+  expect(node("inks-off")?.props.background).toBe(lightColors.separator);
   root.unmount();
 });
 
@@ -136,20 +134,20 @@ test("Checkbox: a 16 box, off an edge on the field, on the one on with its tick;
   root.unmount();
 });
 
-test("Chip: 18 tall, a pill, 11 SemiBold on its tone's wash; the toolbar's is 24", async () => {
+test("Chip: 18 tall, a pill, 11 SemiBold on its colour's fill under white; the toolbar's is 24", async () => {
   const { node, root } = await sent(
     <View>
       <Chip testID="agent" label="Connected" tone="agent" />
       <Chip testID="bar" label="Offline" tone="warning" size="toolbar" />
     </View>,
   );
-  expect(node("agent")?.props).toMatchObject({ height: CHIP.height, cornerRadius: 9, background: lightColors.agentWash });
+  expect(node("agent")?.props).toMatchObject({ height: CHIP.height, cornerRadius: 9, background: lightColors.agent });
   expect(words(node("agent"))).toEqual(["Connected"]);
-  expect(node("bar")?.props).toMatchObject({ height: CHIP.toolbarHeight, background: lightColors.brothWash });
+  expect(node("bar")?.props).toMatchObject({ height: CHIP.toolbarHeight, background: RISTRETTO.peach.deep.words });
   root.unmount();
 });
 
-test("Segmented: glyph segments carry a name; the chosen one is raised with shadow sm; the panel look's pills wear on", async () => {
+test("Segmented: glyph segments carry a name; the chosen one is the accent with shadow sm; the panel look's pills wear on", async () => {
   const views = [
     { value: "grid", label: "Icons", glyph: SEARCH },
     { value: "list", label: "List", glyph: SEARCH },
@@ -170,12 +168,12 @@ test("Segmented: glyph segments carry a name; the chosen one is raised with shad
     </View>,
   );
   expect(node("view:grid")?.props).toMatchObject({ access: { role: "tab", label: "Icons", selected: false } });
-  expect(node("view:list")?.props).toMatchObject({ shadow: "sm" });
+  expect(node("view:list")?.props).toMatchObject({ shadow: "sm", background: lightColors.selection });
   expect(node("size:2")?.props).toMatchObject({ height: SEGMENTED.height, background: lightColors.selection });
   root.unmount();
 });
 
-test("TextField: a glyph keeps its text clear, a wrong value is ume, and the line under it says why", async () => {
+test("TextField: a glyph keeps its text clear, a wrong value is red, and the line under it says why", async () => {
   const { node, root } = await sent(
     <View>
       <TextField testID="name" value="" label="Name" glyph={SEARCH} onChangeText={noop} />
@@ -190,7 +188,7 @@ test("TextField: a glyph keeps its text clear, a wrong value is ume, and the lin
     focusBorderColor: lightColors.focusRing,
     access: { label: "Name" },
   });
-  expect(node("code")?.props).toMatchObject({ borderColor: lightColors.critical, focusBorderColor: lightColors.critical });
+  expect(node("code")?.props).toMatchObject({ borderColor: lightColors.error, focusBorderColor: lightColors.error });
   expect(words(node("code:message"))).toEqual(["Six digits."]);
   expect(node("off:frame")?.props.opacity).toBe(0.4);
   expect(words(node("off"))).toEqual(["alexk"]);

@@ -238,10 +238,10 @@ export function PageSection({ children, trailing }: { children: string; trailing
 /** A quiet line in place of rows ("Wi-Fi is off"), or under them (why a mode was chosen). */
 export function PageNote({ children, testID, tone = "muted" }: { children: string; testID?: string; tone?: "muted" | "critical" }) {
   const colors = useControlColors();
-  const { ume } = useColors();
+  const { error } = useColors();
   return (
     <View testID={testID} style={{ paddingHorizontal: SPACE.m, paddingVertical: SPACE.xs }}>
-      <Text style={{ fontSize: TYPE.caption.size, color: tone === "critical" ? ume : colors.muted }}>{children}</Text>
+      <Text style={{ fontSize: TYPE.caption.size, color: tone === "critical" ? error : colors.muted }}>{children}</Text>
     </View>
   );
 }

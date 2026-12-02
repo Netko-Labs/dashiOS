@@ -13,7 +13,7 @@ export function useControlColors(): ControlPalette {
   const dark = useDark();
   const base = controlPalette(dark, useAccent());
   const glass = useContext(OnGlassContext);
-  return glass ? glassControls(base, dark, glass) : base;
+  return glass ? glassControls(base, dark) : base;
 }
 
 /** On glass an off knob wears the glass control edge (CC-1); a lit one sits on the accent and needs none. */

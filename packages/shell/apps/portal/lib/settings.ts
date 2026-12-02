@@ -10,7 +10,8 @@
  * key by key.
  */
 
-import { type AppLook, accentFill, gtkThemeName, INTERFACE_FONT, nearestAccent, WINDOW_BUTTONS } from "../../../src/shared/appearance/index.ts";
+import type { AccentName } from "@dashi/ui";
+import { type AppLook, accentFill, gnomeAccent, gtkThemeName, INTERFACE_FONT, WINDOW_BUTTONS } from "../../../src/shared/appearance/index.ts";
 import { DBusError, type InterfaceSpec, type Variant, variant } from "../../../src/shared/dbus/index.ts";
 
 export const SETTINGS = "org.freedesktop.impl.portal.Settings";
@@ -22,8 +23,8 @@ export interface LookState {
   reduceMotion: boolean;
   pointerSize: number;
   look: AppLook;
-  /** The accent's seed, as the shell resolved it (control-center.json); null is Kombu. */
-  accent?: string | null;
+  /** The accent, as the shell resolved it (control-center.json); null is the default, mauve. */
+  accent?: AccentName | null;
 }
 
 export type SettingsTable = Map<string, Map<string, Variant>>;
@@ -53,7 +54,7 @@ export function settingsTable(state: LookState): SettingsTable {
     ["enable-animations", variant("b", !state.reduceMotion)],
     ["text-scaling-factor", variant("d", 1)],
   ]);
-  if (state.look.accent) gnome.set("accent-color", variant("s", nearestAccent(fill)));
+  if (state.look.accent) gnome.set("accent-color", variant("s", gnomeAccent(state.accent ?? null)));
   if (state.look.interFont) {
     gnome.set("font-name", variant("s", INTERFACE_FONT));
     gnome.set("document-font-name", variant("s", INTERFACE_FONT));

@@ -6,7 +6,7 @@
  */
 
 import { join } from "node:path";
-import { type FieldValue, isRefusal, parseGlyph, type ViewNode } from "@dashi/applet";
+import { type FieldValue, isRefusal, parseGlyph, TONES, type ViewNode } from "@dashi/applet";
 import type { Row, RowIcon, RowPreview, Tone } from "../row-model.ts";
 import type { Section } from "../sections.ts";
 import { KEYS, type Verb } from "../verbs.ts";
@@ -17,10 +17,14 @@ const prop = (node: ViewNode, name: string): string | undefined => {
   return typeof value === "string" ? value : undefined;
 };
 
-const TONES: readonly Tone[] = ["primary", "secondary", "tertiary", "accent", "ume", "broth", "moss"];
+/**
+ * The wire's tones (@dashi/applet `TONES`, protocol 6) in their order, as Mochi's roles: the text at three
+ * strengths, the accent, then the error, warning and success jobs (red, peach, green).
+ */
+const ROLES: readonly Tone[] = ["primary", "secondary", "tertiary", "accent", "error", "warning", "success"];
 export const toneOf = (node: ViewNode): Tone | undefined => {
-  const tone = prop(node, "tone");
-  return TONES.find((each) => each === tone);
+  const at = (TONES as readonly string[]).indexOf(prop(node, "tone") ?? "");
+  return at < 0 ? undefined : ROLES[at];
 };
 
 /** A row's id for a node, and back. */

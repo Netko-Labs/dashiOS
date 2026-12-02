@@ -106,13 +106,13 @@ function PanelButton({
   accessibilityLabel,
 }: ButtonProps) {
   const colors = useControlColors();
-  const { critical, primaryHover, primaryPressed } = useColors();
+  const { error, primary: accent, onPrimary, primaryHover, primaryPressed } = useColors();
   const state = useControlState({ disabled, focused });
   const small = size === "small";
   const m = BUTTON.panel;
   const height = small ? m.smallHeight : m.height;
-  const ink = primary ? colors.window : danger ? critical : colors.text;
-  const rest = primary ? colors.text : state.pressed ? colors.lit : CLEAR;
+  const ink = primary ? onPrimary : danger ? error : colors.text;
+  const rest = primary ? accent : state.pressed ? colors.lit : CLEAR;
   return (
     <View
       testID={testID}

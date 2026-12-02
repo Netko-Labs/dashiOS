@@ -76,8 +76,8 @@ describe("editing from the keyboard", () => {
 
   test("the tag says the size in words, and the step after a resize", () => {
     const weather = DASHI_WIDGETS.find((info) => info.kind === "weather") ?? null;
-    expect(tagOf(weather, null, "small")).toBe("Weather · mizu · Small");
-    expect(tagOf(weather, "small", "wide")).toBe("Weather · mizu · Small → Wide");
+    expect(tagOf(weather, null, "small")).toBe("Weather · sapphire · Small");
+    expect(tagOf(weather, "small", "wide")).toBe("Weather · sapphire · Small → Wide");
   });
 });
 
@@ -105,7 +105,7 @@ describe("Weather on air", () => {
   const ok = (rainFrom: number) => ({ status: "ok" as const, now: { place: "Lisbon", temperature: 19, code: 61, high: 21, low: 13, rainFrom, at: 0 } });
   test("only when the person allowed it, and only in the 15 minutes before rain", () => {
     expect(weatherOnAir(ok(1_000_000), false, 1_000_000 - 60_000)).toEqual([]);
-    expect(weatherOnAir(ok(1_000_000), true, 1_000_000 - 60_000)[0]).toMatchObject({ reason: "due", deadline: 1_000_000, ink: "mizu" });
+    expect(weatherOnAir(ok(1_000_000), true, 1_000_000 - 60_000)[0]).toMatchObject({ reason: "due", deadline: 1_000_000, colour: "sapphire" });
     expect(weatherOnAir(ok(1_000_000), true, 1_000_000 - 20 * 60_000)).toEqual([]);
   });
 });

@@ -11,7 +11,7 @@
  * switch). Escape gives the crumbs back.
  */
 
-import { MENU, rowLook, SEARCH_FIELD, SelectionBar, SHADOW, SPACE, TYPE, useColors } from "@dashi/ui";
+import { MENU, rowLook, SEARCH_FIELD, SHADOW, SPACE, TYPE, useColors } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { useFilesState } from "./context.ts";
 import { sidebarGlyph } from "./glyphs.ts";
@@ -85,7 +85,6 @@ export function SuggestionList({ suggestions, home }: { suggestions: Suggestions
               hoverBackgroundColor: look.hover,
             }}
           >
-            {index === highlighted && <SelectionBar rowHeight={MENU.row} />}
             <Svg markup={sidebarGlyph("folder")} size={TYPE.body.size} color={look.glyph} />
             <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: look.ink }}>
               {item.replace(/\/$/, "").replace(home, "~")}

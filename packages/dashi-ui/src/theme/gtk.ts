@@ -1,12 +1,15 @@
 /**
- * Dashi's colours as GTK knows them (libadwaita's named colours, which
- * adw-gtk3 copies): the grounds comp's title bars paint, the status pairs,
- * and GNOME's own accents for the portal. The shell writes them into the
- * person's gtk.css (shell/src/shared/appearance/gtk-colors.ts), with the
- * person's accent drawn in.
+ * Dashi's colours as GTK knows them (libadwaita's named colours, which adw-gtk3 copies), on Ristretto (D858): the
+ * grounds the compositor's title bars paint (D840: the card when active, the window's ground when not), the
+ * status pairs (white on each colour's fill, by night its deep tone: CO-14), the window's three shapes, and the
+ * libadwaita accent each of the ten is nearest, for the portal. The shell writes them into the person's gtk.css
+ * (shell/src/shared/appearance/gtk-colors.ts), with the person's accent drawn in.
  */
 
-import { lightColors, TRUE_BLACK } from "./palette.ts";
+import type { AccentName } from "./accent/index.ts";
+import { GLASS } from "./glass.ts";
+import { RISTRETTO_MODES, RISTRETTO_NEUTRALS } from "./ristretto.ts";
+import { ON_COLOUR, toneOf } from "./tones.ts";
 
 /** The libadwaita named colors Dashi sets; the custom property is the same name with dashes. */
 type GtkSurface = "window" | "view" | "headerbar" | "sidebar" | "secondary_sidebar" | "card" | "dialog" | "popover" | "thumbnail";
@@ -18,111 +21,113 @@ type GtkColorName =
 export type GtkNamedColors = Readonly<Record<GtkColorName, string>>;
 export type GtkStatusColors = Pick<GtkNamedColors, `${GtkStatus}_${"bg" | "fg"}_color`>;
 
-/**
- * Same in both modes: the accent, the destructive ume (comp's close light),
- * broth for warnings, a moss green that is not the accent for success, and
- * ume again for errors. libadwaita derives the readable text variants
- * (`accent_color`, `warning_color`, ...) from these, darker on light and
- * lighter on dark, so they are not set here.
- */
-/**
- * The window lights as the compositor paints them (comp/src/theme.rs), for
- * GTK's own title bars (shell/src/appearance/lib/gtk-css.ts): close,
- * minimize and zoom in both modes, and an unfocused window's lights a step
- * stronger than comp's `control_inactive` (#CECBC6 / #525256), since
- * libadwaita fades an unfocused headerbar to half.
- */
-export const WINDOW_LIGHTS = {
-  close: "#D0596F",
-  minimize: "#E5B13F",
-  zoom: "#4A9A7E",
-  inactiveLight: "#B9B5AD",
-  inactiveDark: "#66666C",
-} as const;
+/** The window's three shapes in one mode (error, warning, success: red, peach, green), and faint for a window without focus (D840). */
+export interface WindowLights {
+  close: string;
+  minimize: string;
+  zoom: string;
+  inactive: string;
+}
 
-export const GTK_STATUS: GtkStatusColors = {
-  accent_bg_color: lightColors.selection,
-  accent_fg_color: "#ffffff",
-  destructive_bg_color: "#D0596F",
-  destructive_fg_color: "#ffffff",
-  warning_bg_color: "#E5B13F",
-  warning_fg_color: "rgba(0, 0, 0, 0.8)",
-  success_bg_color: "#4F9A3E",
-  success_fg_color: "#ffffff",
-  error_bg_color: "#D0596F",
-  error_fg_color: "#ffffff",
+/** The window's shapes as the compositor paints them (titlebar.rs), for GTK's own title bars (gtk-css.ts). */
+export const WINDOW_LIGHTS: Readonly<Record<"light" | "dark", WindowLights>> = {
+  light: { ...RISTRETTO_MODES.light.windowShapes, inactive: RISTRETTO_NEUTRALS.light.faint },
+  dark: { ...RISTRETTO_MODES.dark.windowShapes, inactive: RISTRETTO_NEUTRALS.dark.faint },
 };
 
+/**
+ * The status pairs in a mode: white words on each colour's fill (its Light tone where white holds 4.5:1, else
+ * its deep tone; by night its deep tone). libadwaita derives its own text variants from the fills. The accent's
+ * pair is the default's; gtk-colors.ts draws the person's in.
+ */
+function status(dark: boolean): GtkStatusColors {
+  const fill = (name: "mauve" | "red" | "peach" | "green"): string => toneOf(name, dark).fill;
+  return {
+    accent_bg_color: fill("mauve"),
+    accent_fg_color: ON_COLOUR,
+    destructive_bg_color: fill("red"),
+    destructive_fg_color: ON_COLOUR,
+    warning_bg_color: fill("peach"),
+    warning_fg_color: ON_COLOUR,
+    success_bg_color: fill("green"),
+    success_fg_color: ON_COLOUR,
+    error_bg_color: fill("red"),
+    error_fg_color: ON_COLOUR,
+  };
+}
+
+const DAY = RISTRETTO_NEUTRALS.light;
+const NIGHT = RISTRETTO_NEUTRALS.dark;
+
+/** By day: the window's cool grey, white views and cards, the title bar the card's white when active and the window's grey when not. */
 export const GTK_LIGHT: GtkNamedColors = {
-  ...GTK_STATUS,
-  window_bg_color: "#FAF9F6",
-  window_fg_color: "#1D1D1F",
-  view_bg_color: "#FFFFFF",
-  view_fg_color: "#1D1D1F",
-  // comp's LIGHT title bar: active, then inactive, with its title ink.
-  headerbar_bg_color: "#EEEBE4",
-  headerbar_fg_color: "rgba(29, 35, 32, 0.92)",
-  headerbar_backdrop_color: "#F6F4EF",
-  sidebar_bg_color: "#EEEBE4",
-  sidebar_fg_color: "#1D1D1F",
-  sidebar_backdrop_color: "#F6F4EF",
-  secondary_sidebar_bg_color: "#F3F1EC",
-  secondary_sidebar_fg_color: "#1D1D1F",
-  secondary_sidebar_backdrop_color: "#F8F6F2",
-  card_bg_color: "#FFFFFF",
-  card_fg_color: "#1D1D1F",
-  dialog_bg_color: "#FAF9F6",
-  dialog_fg_color: "#1D1D1F",
-  popover_bg_color: "#FFFFFF",
-  popover_fg_color: "#1D1D1F",
-  thumbnail_bg_color: "#FFFFFF",
-  thumbnail_fg_color: "#1D1D1F",
+  ...status(false),
+  window_bg_color: DAY.window,
+  window_fg_color: DAY.text,
+  view_bg_color: DAY.card,
+  view_fg_color: DAY.text,
+  headerbar_bg_color: DAY.card,
+  headerbar_fg_color: DAY.text,
+  headerbar_backdrop_color: DAY.window,
+  sidebar_bg_color: GLASS.levels.thick.light.solid,
+  sidebar_fg_color: DAY.text,
+  sidebar_backdrop_color: DAY.window,
+  secondary_sidebar_bg_color: DAY.window,
+  secondary_sidebar_fg_color: DAY.text,
+  secondary_sidebar_backdrop_color: DAY.window,
+  card_bg_color: DAY.card,
+  card_fg_color: DAY.text,
+  dialog_bg_color: DAY.window,
+  dialog_fg_color: DAY.text,
+  popover_bg_color: DAY.card,
+  popover_fg_color: DAY.text,
+  thumbnail_bg_color: DAY.card,
+  thumbnail_fg_color: DAY.text,
 };
 
 /**
- * True black (TRUE_BLACK in @dashi/ui): the window and the view are the
- * black ground, a headerbar and a sidebar the raised step comp paints a
- * focused title bar (#141417), the first lift when unfocused (#0B0B0D);
- * cards, dialogs and popovers the raised step; the ink 92% white.
+ * True black: the window and the view are the black ground, a headerbar Ristretto's card (#0E0E13) as the
+ * compositor paints a focused title bar and the black ground when unfocused; sidebars and cards the card, popovers
+ * the raised step; the words Ristretto's text.
  */
 export const GTK_DARK: GtkNamedColors = {
-  ...GTK_STATUS,
-  window_bg_color: TRUE_BLACK.ground,
-  window_fg_color: TRUE_BLACK.ink,
-  view_bg_color: TRUE_BLACK.ground,
-  view_fg_color: TRUE_BLACK.ink,
-  headerbar_bg_color: TRUE_BLACK.raised,
-  headerbar_fg_color: "rgba(236, 236, 238, 0.92)",
-  headerbar_backdrop_color: TRUE_BLACK.lift,
-  sidebar_bg_color: TRUE_BLACK.raised,
-  sidebar_fg_color: TRUE_BLACK.ink,
-  sidebar_backdrop_color: TRUE_BLACK.lift,
-  secondary_sidebar_bg_color: TRUE_BLACK.lift,
-  secondary_sidebar_fg_color: TRUE_BLACK.ink,
-  secondary_sidebar_backdrop_color: TRUE_BLACK.lift,
-  card_bg_color: TRUE_BLACK.raised,
-  card_fg_color: TRUE_BLACK.ink,
-  dialog_bg_color: TRUE_BLACK.raised,
-  dialog_fg_color: TRUE_BLACK.ink,
-  popover_bg_color: TRUE_BLACK.raised,
-  popover_fg_color: TRUE_BLACK.ink,
-  thumbnail_bg_color: TRUE_BLACK.raised,
-  thumbnail_fg_color: TRUE_BLACK.ink,
+  ...status(true),
+  window_bg_color: NIGHT.window,
+  window_fg_color: NIGHT.text,
+  view_bg_color: NIGHT.window,
+  view_fg_color: NIGHT.text,
+  headerbar_bg_color: NIGHT.card,
+  headerbar_fg_color: NIGHT.text,
+  headerbar_backdrop_color: NIGHT.window,
+  sidebar_bg_color: NIGHT.card,
+  sidebar_fg_color: NIGHT.text,
+  sidebar_backdrop_color: NIGHT.window,
+  secondary_sidebar_bg_color: NIGHT.card,
+  secondary_sidebar_fg_color: NIGHT.text,
+  secondary_sidebar_backdrop_color: NIGHT.window,
+  card_bg_color: NIGHT.card,
+  card_fg_color: NIGHT.text,
+  dialog_bg_color: NIGHT.card,
+  dialog_fg_color: NIGHT.text,
+  popover_bg_color: NIGHT.raised,
+  popover_fg_color: NIGHT.text,
+  thumbnail_bg_color: NIGHT.raised,
+  thumbnail_fg_color: NIGHT.text,
 };
 
 /**
- * The GNOME accent the portal's `accent-color` can name that is nearest
- * `hex` (by distance in sRGB), for apps that read the portal instead of the
- * CSS. These are libadwaita's `--accent-*` values.
+ * The libadwaita accent the portal's `accent-color` names for each of the ten (D858), the nearest of GNOME's
+ * nine in OKLab (worked out once; names only, so no other platform's colour is written here: CO-4).
  */
-export const GNOME_ACCENTS: Readonly<Record<string, string>> = {
-  blue: "#3584e4",
-  teal: "#2190a4",
-  green: "#3a944a",
-  yellow: "#c88800",
-  orange: "#ed5b00",
-  red: "#e62d42",
-  pink: "#d56199",
-  purple: "#9141ac",
-  slate: "#6f8396",
+export const GNOME_ACCENT: Readonly<Record<AccentName, string>> = {
+  mauve: "purple",
+  pink: "pink",
+  red: "red",
+  peach: "orange",
+  yellow: "yellow",
+  green: "green",
+  teal: "teal",
+  sapphire: "teal",
+  blue: "blue",
+  lavender: "blue",
 };

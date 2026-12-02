@@ -4,7 +4,7 @@
  * shape of the person's own (docs/decisions.md D59, D75).
  */
 
-import { PictureChoice, RADIUS, SPACE } from "@dashi/ui";
+import { PictureChoice, RADIUS, SPACE, toneOf, useDark } from "@dashi/ui";
 import { Svg, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { useSyncExternalStore } from "react";
@@ -50,10 +50,12 @@ const quiet = (guard: PersonOnly, row: string): { detail?: string } => (guard.re
 export function Look({ settings, persona, guard }: { settings: SettingsStore; persona: { source: PersonaSource }; guard: PersonOnly }) {
   const view = useSyncExternalStore(persona.source.subscribe, persona.source.view);
   const colors = useColors();
+  // The chosen mark and dots take Dashi's colour as a glyph on the card: its ink by day, its Dark tone by night.
+  const worn = toneOf(view.colour.id, useDark()).ink;
   return (
     <Group testID="persona-look">
       <Setting id="persona/colour" testID="persona-colour" {...quiet(guard, "persona/colour")}>
-        <Swatches value={view.colour.id} onChange={(colour) => guard.mine("persona/colour", () => settings.patch("persona", { colour: colour.to }))} />
+        <Swatches value={view.colour.id} onChange={(colour) => guard.mine("persona/colour", () => settings.patch("persona", { colour: colour.id }))} />
       </Setting>
       <Setting id="persona/mark" testID="persona-mark" {...quiet(guard, "persona/mark")} stack>
         <View
@@ -70,7 +72,7 @@ export function Look({ settings, persona, guard }: { settings: SettingsStore; pe
               chosen={view.mark === glyph}
               onPress={() => guard.mine("persona/mark", () => settings.patch("persona", { mark: glyph }))}
             >
-              <Svg markup={markSvg(glyph)} size={TILE.glyph} color={view.mark === glyph ? view.colour.to : colors.text} />
+              <Svg markup={markSvg(glyph)} size={TILE.glyph} color={view.mark === glyph ? worn : colors.text} />
             </Tile>
           ))}
         </View>
@@ -91,7 +93,7 @@ export function Look({ settings, persona, guard }: { settings: SettingsStore; pe
               chosen={view.dots === shape.id}
               onPress={() => guard.mine("persona/dots", () => settings.patch("persona", { dots: shape.id }))}
             >
-              <FaceDots dots={shape.id} motion="still" mood="rest" color={view.dots === shape.id ? view.colour.to : colors.text} />
+              <FaceDots dots={shape.id} motion="still" mood="rest" color={view.dots === shape.id ? worn : colors.text} />
             </Tile>
           ))}
         </View>

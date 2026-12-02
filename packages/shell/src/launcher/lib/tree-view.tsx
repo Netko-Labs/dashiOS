@@ -54,7 +54,7 @@ export function GridCells({
                   alignItems: "center",
                   justifyContent: "center",
                   gap: SPACE.xxs,
-                  ...(isSelected ? { backgroundColor: colors.selectionWash, borderWidth: 2, borderColor: colors.selectionBar } : {}),
+                  ...(isSelected ? { backgroundColor: colors.selectionWash, borderWidth: 2, borderColor: colors.accentInk } : {}),
                 }}
               >
                 <Text style={{ fontSize: Math.round(m.row * 0.8) }}>{"text" in row.icon ? row.icon.text : ""}</Text>

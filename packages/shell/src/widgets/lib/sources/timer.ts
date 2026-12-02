@@ -87,7 +87,7 @@ export class Timers extends Source<readonly Timer[]> {
   onAir(now: number = this.clock.now()): OnAirItem[] {
     return this.getSnapshot().map((timer) => {
       const done = timer.endsAt !== null && timer.endsAt <= now;
-      const base = { key: `timer:${timer.id}`, label: timer.label, glyph: "timer", ink: "wakame" as const };
+      const base = { key: `timer:${timer.id}`, label: timer.label, glyph: "timer", colour: "sky" as const };
       if (done) return { ...base, reason: "due", since: timer.endsAt ?? now, deadline: timer.endsAt ?? now };
       return { ...base, reason: "running", since: timer.since, ...(timer.endsAt === null ? {} : { countdown: timer.endsAt }) };
     });

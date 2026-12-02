@@ -167,7 +167,7 @@ test("Dashi: the step with Stop, the answer as it is spoken, done", async () => 
 });
 
 test("a persona's mark and colour show on Dashi's capsule, never on dictation's", async () => {
-  const miso: Persona = { ...DEFAULT_PERSONA, name: "Miso", colour: "#1f8a5b", mark: "dots" };
+  const miso: Persona = { ...DEFAULT_PERSONA, name: "Miso", colour: "green", mark: "dots" };
   const listening = await drawn(voice({ phase: "key-down" }), { persona: miso });
   expect(listening.has("capsule-disc")).toBe(false);
   expect(listening.node("capsule:voice:key-down")?.props.background).not.toBe(

@@ -1,24 +1,22 @@
 /**
  * Dashi's file and folder icons (design.html IC-2): one recipe for every
  * place a file shows (Files, the chooser, a drag). A document is a page with
- * a folded corner, white in Light and graphite in Dark, with its category's
- * glyph in that category's tint; a type with no category gets a blank page
- * and its extension as a label (file-icon.tsx draws the label). A folder is
- * mizu blue, and a special folder (Documents, Downloads…) carries the
- * sidebar's glyph for it as an emblem. The pictures are SVG documents built
+ * a folded corner, milk in Light and smoke in Dark, with its category's
+ * glyph in that category's Ristretto colour (D853: its Light tone by day, its
+ * Dark tone by night); a type with no category gets a blank page and its
+ * extension as a label (file-icon.tsx draws the label). A folder is blue, and
+ * a special folder (Documents, Downloads…) carries the sidebar's glyph for it
+ * as an emblem. The pictures are SVG documents built
  * here and written once to the cache, so an Image (and a drag) can show
  * them; no icon theme is mixed in.
  */
 
 import { existsSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { FILE_ICONS, FILE_TINTS, type FileIconColors } from "@dashi/ui";
+import { FILE_ICONS, type FileIconColors } from "@dashi/ui";
 import { type Category, cacheHome, categoryOf, INODE_DIRECTORY } from "../../files/index.ts";
 import { sidebarGlyph } from "../glyphs.ts";
 import type { GlyphName } from "../location.ts";
-
-/** The document categories with a glyph of their own, and the tint each wears (@dashi/ui FILE_TINTS). */
-export const CATEGORY_TINTS: Readonly<Record<Exclude<Category, "folder" | "other">, string>> = FILE_TINTS;
 
 /** The emblems a special folder can carry: the sidebar's glyph for it. */
 export type Emblem = Extract<GlyphName, "home" | "desktop" | "documents" | "downloads" | "pictures" | "music" | "videos">;
@@ -32,7 +30,7 @@ export const LIGHT_INK: IconInk = FILE_ICONS.light;
 
 export const DARK_INK: IconInk = FILE_ICONS.dark;
 
-/** The 16-unit glyphs drawn on a page, stroked in the category's tint. */
+/** The 16-unit glyphs drawn on a page, stroked in the category's colour (@dashi/ui FILE_COLOURS, by mode: `glyphs`). */
 const PAGE_GLYPHS: Readonly<Record<Exclude<Category, "folder" | "other">, string>> = {
   image: '<rect x="2" y="3" width="12" height="10" rx="1.6"/><circle cx="5.6" cy="6.2" r="1.1"/><path d="M2.6 11.6l3.6-3.4 2.6 2.4 2-1.8 2.6 2.4"/>',
   audio: '<path d="M6.2 11.6V3.6l6.4-1.4v8"/><circle cx="4.6" cy="11.8" r="1.8"/><circle cx="11" cy="10.4" r="1.8"/>',
@@ -73,7 +71,7 @@ export function iconMarkup(kind: IconKind, ink: IconInk): string {
   const glyph =
     kind.category === "other"
       ? ""
-      : `<g transform="translate(21 27) scale(1.5)" fill="none" stroke="${ink.lift[kind.category] ?? CATEGORY_TINTS[kind.category]}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${PAGE_GLYPHS[kind.category]}</g>`;
+      : `<g transform="translate(21 27) scale(1.5)" fill="none" stroke="${ink.glyphs[kind.category]}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${PAGE_GLYPHS[kind.category]}</g>`;
   return [
     open,
     `<defs>${gradient("p", ink.page)}</defs>`,

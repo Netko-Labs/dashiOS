@@ -129,7 +129,7 @@ export function More({
             width: ATTENTION_DOT.size,
             height: ATTENTION_DOT.size,
             borderRadius: pill(ATTENTION_DOT.size),
-            backgroundColor: colors.critical,
+            backgroundColor: colors.attentionMark,
           }}
         />
       )}

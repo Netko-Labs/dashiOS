@@ -68,7 +68,8 @@ function PlainBar({ height, width, left }: { height: number; width: number; left
           width: left + KNOB / 2,
           height: TRACK,
           borderRadius: TRACK / 2,
-          backgroundColor: colors.selection,
+          // The filled part is a line in the accent (CO-10): its ink by day, its Dark tone by night.
+          backgroundColor: colors.accentInk,
         }}
       />
       <View style={{ position: "absolute", left, top: 2, width: KNOB, height: KNOB, borderRadius: KNOB / 2, backgroundColor: KNOB_INK, shadow: SHADOW.sm }} />

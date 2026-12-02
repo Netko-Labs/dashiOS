@@ -2,9 +2,9 @@
  * The accent's live preview, under its row (the accent's design frame 1):
  * Dashi's real controls, drawn by @dashi/ui with the palette every app paints
  * with, so it shows what a pick does before anything else is opened: a list
- * with its selected row, selected text, switches, a tick, a slider, a chosen
- * pill, a menu highlight, and what stays ink whatever the pick (Q3): progress,
- * a link and the Save button. Nothing in it does anything.
+ * with its chosen row, selected text, switches, a tick, a slider, a chosen
+ * pill, a menu highlight, progress and the Save button (the accent: CO-2),
+ * and a link, which stays blue whatever the pick. Nothing in it does anything.
  */
 
 import {
@@ -15,7 +15,6 @@ import {
   ProgressBar,
   RADIUS,
   rowLook,
-  SelectionBar,
   Slider,
   SPACE,
   Switch,
@@ -55,7 +54,6 @@ function PreviewRow({ label, selected }: { label: string; selected: boolean }) {
         backgroundColor: look.ground,
       }}
     >
-      {selected && <SelectionBar rowHeight={PREVIEW.row} />}
       <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: look.ink }}>
         {label}
       </Text>
@@ -63,7 +61,7 @@ function PreviewRow({ label, selected }: { label: string; selected: boolean }) {
   );
 }
 
-/** "Dinner at Alex Kim's", the name selected as a field selects it. */
+/** "Dinner at Alex Kim's", the name selected as a field selects it (CO-9: by night white on the deep tone). */
 function SelectedText() {
   const colors = useColors();
   return (
@@ -83,7 +81,7 @@ function SelectedText() {
         </Text>
       </View>
       <View style={{ flexShrink: 0, backgroundColor: colors.textSelection, borderRadius: RADIUS.thumb }}>
-        <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: colors.text }}>
+        <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: colors.onSelection }}>
           Alex Kim's
         </Text>
       </View>
@@ -134,7 +132,7 @@ export function AccentPreview() {
         <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.m }}>
           <Button label="Save" primary onPress={noop} testID="accent-preview-save" focusable={false} />
           <View style={{ flexShrink: 1 }}>
-            <Text style={{ fontSize: TYPE.caption.size, color: colors.textMuted }}>Buttons and links stay ink</Text>
+            <Text style={{ fontSize: TYPE.caption.size, color: colors.textMuted }}>Links stay blue</Text>
           </View>
         </View>
       </Column>

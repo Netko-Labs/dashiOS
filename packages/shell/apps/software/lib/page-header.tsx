@@ -64,5 +64,5 @@ export function PageHeader({
 /** A further line under the summary: 12, muted, or ume for a warning ("no longer maintained"). */
 export function HeaderLine({ children, warning }: { children: string; warning?: boolean }) {
   const colors = useColors();
-  return <Text style={{ fontSize: TYPE.secondary.size, color: warning ? colors.ume : colors.textMuted }}>{children}</Text>;
+  return <Text style={{ fontSize: TYPE.secondary.size, color: warning ? colors.error : colors.textMuted }}>{children}</Text>;
 }

@@ -58,7 +58,7 @@ export function Notice({ text, tone = "info", action, onDismiss, children, testI
           }}
         >
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ fontSize: TYPE.secondary.size, color: tone === "error" ? colors.ume : colors.text }}>{text}</Text>
+            <Text style={{ fontSize: TYPE.secondary.size, color: tone === "error" ? colors.error : colors.text }}>{text}</Text>
           </View>
           {action}
           {onDismiss !== undefined && (

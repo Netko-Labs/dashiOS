@@ -11,12 +11,11 @@
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, unlinkSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { TINTS } from "@dashi/ui";
 import { isErrno } from "../files/errno.ts";
 import { isRegularFile, writeAtomic, writeNew } from "../fs/index.ts";
 import { type EventInput, makeEvent } from "./event.ts";
 import { isColor, MAX_ICS_BYTES, parseIcs } from "./ics.ts";
-import { EXTENSION, idFor, isCalendarId, paletteColor } from "./ids.ts";
+import { EXTENSION, idFor, isCalendarId, PALETTE, paletteColor } from "./ids.ts";
 import { addTimezoneBlocks, cleanName, writeIcs } from "./lib/ics-write.ts";
 import { type CalEvent, type Calendar, CalendarError, type IcsFile } from "./types.ts";
 
@@ -159,7 +158,7 @@ export class CalendarStore {
   }
 
   recolor(id: string, color: string): void {
-    if (!isColor(color)) throw new CalendarError(`A color is written like ${TINTS.mizu.toLowerCase()}.`);
+    if (!isColor(color)) throw new CalendarError(`A color is written like ${PALETTE[0]}.`);
     this.mutate(id, (calendar) => {
       calendar.color = color.toLowerCase();
     });

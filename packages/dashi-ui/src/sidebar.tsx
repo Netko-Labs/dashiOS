@@ -2,7 +2,7 @@
  * A sidebar row as System Settings draws it: an optional glyph tile, the
  * label, an optional count at the end, and an optional accessory (a row's
  * own action: an eject, a check, a More button); the chosen row takes the
- * one selection look (selection.tsx): the wash and its 3 px bar.
+ * one selection look (selection.tsx): a wash by day, the deep tone by night, no bar.
  *
  * In the rail (LA-5), a sidebar folded to 56 when the content would get less
  * than its least, the row is its glyph centred in a 32 row, named by a
@@ -11,7 +11,7 @@
 
 import { Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
-import { rowLook, SelectionBar } from "./selection.tsx";
+import { rowLook } from "./selection.tsx";
 import { RADIUS, SPACE, TYPE, useColors, WEIGHT } from "./theme/index.ts";
 import { TILE_SIZE, Tile } from "./tile.tsx";
 import { useTooltip } from "./tooltip.tsx";
@@ -92,8 +92,7 @@ export function SidebarItem({ label, selected, onPress, testID, tile, glyph, til
         focusRingColor: colors.focusRing,
       }}
     >
-      {selected && <SelectionBar rowHeight={height} />}
-      {/* The accent marks the selected row only (its wash and bar); a glyph is ink on it and muted at rest (CO-2). */}
+      {/* The accent marks the selected row only (CO-9); a glyph is onSelection on it and muted at rest (CO-2). */}
       {mark}
       {!rail && (
         // The count is smaller than the name: the two share a baseline (centered boxes left the count high).

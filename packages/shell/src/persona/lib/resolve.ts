@@ -20,7 +20,7 @@ import {
 import { CHARACTERS, type Character, DASHI, presetCharacter } from "./characters.ts";
 import { isPersonaLanguage, type PersonaLanguage } from "./language.ts";
 import { checkName, NOTE_MAX, plainText, YOU_MAX } from "./name.ts";
-import { type Colour, colourById, colourOfHex, VIOLET } from "./palette.ts";
+import { type Colour, colourById, colourOf, MAUVE } from "./palette.ts";
 import { promptBlocks } from "./prompt.ts";
 
 /** settings.json `persona`: the keys the others count on, and the persona piece's own. */
@@ -47,9 +47,8 @@ export interface PersonaView {
   missing: string | null;
   talk: PersonaTalk;
   language: PersonaLanguage;
+  /** The chosen colour, one of the six; mauve while none is (D857). */
   colour: Colour;
-  /** The `#rrggbb` the hub is given: the chosen colour's, else the agents' purple as before. */
-  hex: string;
   mark: PersonaMark;
   dots: PersonaDots;
   /** The chosen character's way of moving its dots. */
@@ -73,8 +72,7 @@ export function resolvePersona(settings: { persona: PersonaSection; voice: { voi
     missing: chosen !== undefined && character === undefined ? chosen : null,
     talk: isPersonaTalk(held.talk) ? held.talk : DEFAULT_PERSONA.talk,
     language: isPersonaLanguage(held.language) ? held.language : "auto",
-    colour: colourOfHex(held.colour) ?? VIOLET,
-    hex: colourOfHex(held.colour)?.to ?? DEFAULT_PERSONA.colour,
+    colour: colourOf(held.colour) ?? MAUVE,
     mark: isPersonaMark(held.mark) ? held.mark : DEFAULT_PERSONA.mark,
     dots: isPersonaDots(held.dots) ? held.dots : DEFAULT_PERSONA.dots,
     motion: (character ?? DASHI).motion,
@@ -104,7 +102,7 @@ export function hubPersona(view: PersonaView, language: "en" | "es"): Persona {
   }
   return {
     name: view.name,
-    colour: view.hex,
+    colour: view.colour.id,
     mark: view.mark,
     dots: view.dots,
     motion: view.motion,
@@ -153,7 +151,7 @@ export function chooseCharacter(
     persona: {
       character: to.id,
       talk: to.talk,
-      colour: (colourById(to.colour) ?? VIOLET).to,
+      colour: (colourById(to.colour) ?? MAUVE).id,
       mark: to.mark,
       dots: to.dots,
       ...(follows ? { name: to.name } : {}),

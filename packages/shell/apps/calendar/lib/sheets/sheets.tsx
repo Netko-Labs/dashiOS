@@ -4,10 +4,11 @@
  * the following ones, or all of them. The file sheets are in file-sheets.tsx.
  */
 
-import { AlertSheet, alertButtonsWidth, ConfirmSheet, FormSheet, pill, SPACE, TextField, useColors, WARNING } from "@dashi/ui";
+import { AlertSheet, alertButtonsWidth, ConfirmSheet, FormSheet, pill, SPACE, TextField, useColors, useDark, WARNING } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
 import { useState } from "react";
 import { type EventInput, isColor, PALETTE } from "../../../../src/shared/calendar/index.ts";
+import { markOf } from "../colors.ts";
 import type { Scope } from "../edits.ts";
 import type { OccurrenceRef } from "../state.ts";
 
@@ -54,6 +55,7 @@ export function CalendarSheet({
   onCancel: () => void;
 }) {
   const colors = useColors();
+  const dark = useDark();
   const [name, setName] = useState(initialName);
   const [color, setColor] = useState(initialColor);
   const submit = (): void => {
@@ -95,7 +97,8 @@ export function CalendarSheet({
               borderRadius: pill(SWATCH.size),
               alignItems: "center",
               justifyContent: "center",
-              backgroundColor: each,
+              // Each of Ristretto's fourteen in its tone for the mode (CO-16); the file keeps its Light tone.
+              backgroundColor: markOf(each, dark),
               borderWidth: color.toLowerCase() === each ? SWATCH.ring : 0,
               borderColor: colors.text,
               focusRingColor: colors.focusRing,

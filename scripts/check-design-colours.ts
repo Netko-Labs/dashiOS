@@ -16,7 +16,7 @@
 //                    bar's ring): that is its job.
 //   foreign-palette  another platform's system colours outside the GTK bridge.
 // Each hit counts against its file, on its workstream's list, scripts/lists/h23/<W>.txt, which only shrinks:
-// z2 (the kit and every module on Ristretto) empties them; then any hit fails.
+// z2 (the kit and every module on Ristretto) emptied them (decisions.md D860), so any hit fails.
 // Run: bun scripts/check-design-colours.ts [--shrink] [--list]
 
 import { join } from "node:path";
@@ -99,8 +99,8 @@ if (import.meta.main) {
   for (const each of hits) found.set(each.file, (found.get(each.file) ?? 0) + 1);
   const header = [
     "# H23 (scripts/check-design-colours.ts): colours off Mochi's rules, per file (retired, off Ristretto, black on",
-    "# colour by night, the focus colour off its ring, another platform's). Shrink-only; z2 empties every list:",
-    "# fix the code (design.html CO-1, CO-14, KB-2), then `bun scripts/check-design-colours.ts --shrink`.",
+    "# colour by night, the focus colour off its ring, another platform's). Empty since z2 (D860): any hit fails;",
+    "# fix the code (design.html CO-1, CO-14, KB-2), never list it.",
   ];
   const outcomes = byWorkstream("h23", found, "colours off Mochi's rules", header);
   console.log(`check-design-colours: ${hits.length} off Mochi's colour rules; files listed per workstream: ${listedCounts(outcomes)}`);

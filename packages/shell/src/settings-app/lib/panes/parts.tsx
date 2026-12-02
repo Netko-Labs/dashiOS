@@ -4,7 +4,7 @@
  * confirms in place, and a failure's sentence.
  */
 
-import { Button, CLEAR, Knob, SelectionBar, SPACE, TYPE, WEIGHT } from "@dashi/ui";
+import { Button, CLEAR, Knob, SPACE, TYPE, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import { useColors } from "../../colors.ts";
@@ -112,7 +112,6 @@ export function ListRow({
         ...(pressable ? { focusRingColor: colors.focusRing } : {}),
       }}
     >
-      {picked && <SelectionBar />}
       {leading}
       <View style={{ flex: 1, flexDirection: "column", gap: SPACE.px, minWidth: 0 }}>
         <Text
@@ -150,7 +149,7 @@ export function RoundIcon({ glyph, lit, size = 40 }: { glyph: string; lit: boole
 /**
  * A row's destructive action, confirmed in place (SE-12, PA-1): "Delete…"
  * (or the row's own verb: Forget, Remove, Delete all) turns into Cancel and
- * the verb in ume, and only that second press acts. While it asks,
+ * the verb in red (CO-7), and only that second press acts. While it asks,
  * `onAsking` lets the row say what will be lost.
  */
 export function ConfirmDelete({
@@ -193,7 +192,7 @@ export function ConfirmDelete({
 export const VAULT_TROUBLE = "Try again; if it keeps failing, log out and in again to restart Dashi's vault.";
 
 /**
- * A failure (SE-9, PA-6): 11.5 in the critical colour, one sentence of what
+ * A failure (SE-9, PA-6): 11.5 in error's red (CO-7), one sentence of what
  * happened and one of what to do, on the rows' 16 edge, under the card it is
  * about.
  */
@@ -201,7 +200,7 @@ export function Failure({ children, testID }: { children: string; testID: string
   const colors = useColors();
   return (
     <View testID={testID} style={{ flexShrink: 0, paddingHorizontal: PAGE.inset }}>
-      <Text style={{ fontSize: TYPE.panel.detail.size, color: colors.critical }}>{children}</Text>
+      <Text style={{ fontSize: TYPE.panel.detail.size, color: colors.error }}>{children}</Text>
     </View>
   );
 }

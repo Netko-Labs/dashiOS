@@ -10,12 +10,12 @@
  * Dark side by side with it. Apps don't use it (every window follows Dark
  * Mode, CO-8); it is for showing both.
  *
- * The same source says the person's accent (accent/: the seed, already
- * resolved, the wallpaper's included); a source without one, or null, is
- * Kombu, Dashi's own.
+ * The same source says the person's accent (one of Ristretto's ten, CO-10);
+ * a source without one, or null, is mauve, the default.
  */
 
 import { createContext, createElement, type ReactNode, useContext, useSyncExternalStore } from "react";
+import type { AccentName } from "./accent/index.ts";
 import { OnGlassContext, paintedPalette, WindowFocusContext } from "./on-glass.ts";
 import type { Palette } from "./palette.ts";
 import { paletteFor } from "./palette-for.ts";
@@ -23,8 +23,8 @@ import { paletteFor } from "./palette-for.ts";
 export interface AppearanceSource {
   subscribe(listener: () => void): () => void;
   isDark(): boolean;
-  /** The accent's seed (`#RRGGBB`), or null for Kombu. */
-  accent?(): string | null;
+  /** The accent, or null for the default (mauve). */
+  accent?(): AccentName | null;
 }
 
 const LIGHT: AppearanceSource = { subscribe: () => () => {}, isDark: () => false };
@@ -58,8 +58,8 @@ export function useSessionDark(): boolean {
 
 const noAccent = (): null => null;
 
-/** The accent's seed right now (null: Kombu); repaints the caller when it changes. */
-export function useAccent(): string | null {
+/** The accent right now (null: the default, mauve); repaints the caller when it changes. */
+export function useAccent(): AccentName | null {
   return useSyncExternalStore(source.subscribe, source.accent ?? noAccent);
 }
 

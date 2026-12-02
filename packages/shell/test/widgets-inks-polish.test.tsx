@@ -6,10 +6,11 @@
  */
 
 import { describe, expect, test } from "bun:test";
-import { inkTokens } from "@dashi/ui";
+import { darkColors, lightColors, RISTRETTO } from "@dashi/ui";
 import { type NativeTransport, render } from "@mirinjs/metal";
 import { tallySlots } from "../src/menubar/lib/menubar-tally-slots.tsx";
 import { textWidth } from "../src/shared/file-browser/tile-name.ts";
+import { widgetColours } from "../src/shared/inks/index.ts";
 import type { TallyView } from "../src/tally/index.ts";
 import { fittedTag, TAG } from "../src/widgets/edit.tsx";
 import { Blank, Card, DASHI_WIDGETS, WidgetEnvProvider, type WidgetHub } from "../src/widgets/index.ts";
@@ -44,11 +45,11 @@ async function print(node: React.ReactNode): Promise<string> {
 
 function music(size: "small" | "wide", air: boolean): React.ReactNode {
   const media = { subscribe: () => () => {}, getSnapshot: () => song, command: async () => {} };
-  const inks = inkTokens("light");
-  const env = { hub: { media } as unknown as WidgetHub, now: 0, hour24: true, tally: QUIET, inks, locked: false, placedKinds: [], open() {} };
+  const colours = widgetColours(false, lightColors.primary, lightColors.onPrimary);
+  const env = { hub: { media } as unknown as WidgetHub, now: 0, hour24: true, tally: QUIET, colours, locked: false, placedKinds: [], open() {} };
   return (
     <WidgetEnvProvider value={env}>
-      <Card look={{ inks, ink: "album", air, houseDown: false, redact: false }} width={size === "small" ? 172 : 356} height={172}>
+      <Card look={{ colours, colour: "pink", air, houseDown: false, redact: false }} width={size === "small" ? 172 : 356} height={172}>
         <MediaWidget size={size} air={air} />
       </Card>
     </WidgetEnvProvider>
@@ -73,7 +74,7 @@ describe("Music on air", () => {
 
   test("the bar has a capsule with the track's words, never a bare dot by the clock", () => {
     const item = mediaOnAir({ ...song, playing: true })[0] ?? null;
-    const slots = tallySlots({ ...QUIET, holder: item?.key ?? null, item }, "#D9471B", () => {});
+    const slots = tallySlots({ ...QUIET, holder: item?.key ?? null, item }, RISTRETTO.pink.light, () => {});
     expect(slots.map((slot) => slot.key)).toEqual(["tally-holder"]);
     expect(slots[0]?.label).toBe("On air: Slow Tide");
   });
@@ -98,7 +99,7 @@ describe("the chosen card's tag", () => {
 
   test("is never cut: the fullest words that fit the card, whole", () => {
     expect(fittedTag(rundown, null, "large", 356)).toBe("Rundown · Large");
-    expect(fittedTag(weather, null, "wide", 356)).toBe("Weather · mizu · Wide");
+    expect(fittedTag(weather, null, "wide", 356)).toBe("Weather · sapphire · Wide");
     for (const [from, to] of [
       [null, "compact"],
       ["small", "compact"],
@@ -116,9 +117,9 @@ describe("the chosen card's tag", () => {
 
 describe("a blank that fills its row", () => {
   test("its line takes what is left of the row, not a fixed width, and stops short of the lock", async () => {
-    const inks = inkTokens("dark");
+    const colours = widgetColours(true, darkColors.primary, darkColors.onPrimary);
     const tree = await print(
-      <Card look={{ inks, ink: "miso", air: false, houseDown: false, redact: true }} width={172} height={80}>
+      <Card look={{ colours, colour: "red", air: false, houseDown: false, redact: true }} width={172} height={80}>
         <Blank what="Event" width="fill" />
       </Card>,
     );

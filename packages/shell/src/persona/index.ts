@@ -27,7 +27,7 @@ export {
 } from "./lib/files.ts";
 export { isPersonaLanguage, LANGUAGES, type PersonaLanguage, promptLanguage } from "./lib/language.ts";
 export { checkName, NAME_MAX, type NameCheck, NOTE_MAX, plainText, TAKEN_NAME, YOU_MAX } from "./lib/name.ts";
-export { COLOUR_IDS, COLOURS, type Colour, type ColourId, colourById, colourOfHex, VIOLET } from "./lib/palette.ts";
+export { COLOUR_IDS, COLOURS, type Colour, type ColourId, colourById, colourOf, MAUVE } from "./lib/palette.ts";
 export { CHARACTER_TEXT_MAX, characterText, OPEN, promptBlocks, spokenContext } from "./lib/prompt.ts";
 export {
   type CharacterChoice,

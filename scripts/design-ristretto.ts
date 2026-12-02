@@ -14,6 +14,7 @@ export const THEME_FILES = {
   sets: "packages/dashi-ui/src/theme/sets.ts",
   accent: "packages/dashi-ui/src/theme/accent/accent.ts",
   ristretto: "packages/dashi-ui/src/theme/ristretto.ts",
+  tones: "packages/dashi-ui/src/theme/tones.ts",
 } as const;
 
 /** A fill and what is drawn on it, by night, with the file that holds them. */
@@ -116,41 +117,75 @@ export function isBlackOnColour(pair: DarkPair): boolean {
   return laidL < fillL;
 }
 
-/** The pairs the theme draws words on by night: the palette's fills, the controls', the amber, GTK's, each accent. */
+/**
+ * The pairs the theme draws words or a glyph on by night: the palette's fills and washes, the controls', GTK's, the
+ * capsule's and the persona's, each of the ten accents, and every Ristretto colour's fill, wash and tile (tones.ts).
+ * A token renamed or removed drops out (z2 keeps this list current: decisions.md D831).
+ */
 export function darkPairs(theme: unknown): DarkPair[] {
   const out: DarkPair[] = [];
   const add = (file: string, what: string, fill: unknown, words: unknown): void => {
     if (typeof fill === "string" && typeof words === "string") out.push({ file, what, fill, words });
   };
   const dark = get(theme, "darkColors");
-  for (const fill of ["selection", "selectionHover", "selectionPressed"])
-    add(THEME_FILES.palette, `darkColors.${fill}`, get(dark, fill), get(dark, "onAccent"));
-  for (const fill of ["primary", "primaryHover", "primaryPressed"]) add(THEME_FILES.palette, `darkColors.${fill}`, get(dark, fill), get(dark, "onPrimary"));
-  for (const fill of ["umeFill", "umeFillHover", "umeFillPressed"]) add(THEME_FILES.palette, `darkColors.${fill}`, get(dark, fill), get(theme, "ON_DANGER"));
-  add(THEME_FILES.palette, "darkColors.agent", get(dark, "agent"), get(theme, "ON_AGENT"));
+  const palette = (fills: readonly string[], words: unknown): void => {
+    for (const fill of fills) add(THEME_FILES.palette, `darkColors.${fill}`, get(dark, fill), words);
+  };
+  palette(["selection", "selectionHover", "selectionPressed"], get(dark, "onAccent"));
+  palette(["primary", "primaryHover", "primaryPressed"], get(dark, "onPrimary"));
+  palette(["selectionWash", "textSelection"], get(dark, "onSelection"));
+  palette(["danger", "dangerHover", "dangerPressed"], get(theme, "ON_DANGER"));
+  palette(["errorWash", "warningWash", "agentWash", "captureWash", "findWash", "findCurrent"], get(dark, "onWash"));
+  palette(["microphoneWash"], get(dark, "onMicrophoneWash"));
+  palette(["agent"], get(theme, "ON_AGENT"));
+  palette(["verified"], get(theme, "ON_COLOUR"));
   add(THEME_FILES.controls, "DARK_CONTROLS.on", get(theme, "DARK_CONTROLS.on"), get(theme, "DARK_CONTROLS.onInk"));
   add(THEME_FILES.controls, "DARK_CONTROLS.fill", get(theme, "DARK_CONTROLS.fill"), get(theme, "DARK_CONTROLS.fillInk"));
-  add(THEME_FILES.colors, "AMBER", get(theme, "AMBER.fill"), get(theme, "AMBER.ink"));
   for (const status of ["accent", "destructive", "warning", "success", "error"])
     add(THEME_FILES.gtk, `GTK_DARK.${status}`, get(theme, `GTK_DARK.${status}_bg_color`), get(theme, `GTK_DARK.${status}_fg_color`));
   add(THEME_FILES.sets, "CAPSULE.dashiFill", get(theme, "CAPSULE.dashiFill"), get(theme, "CAPSULE.white"));
+  const persona = get(theme, "PERSONA_COLORS");
+  if (Array.isArray(persona))
+    for (const colour of persona) add(THEME_FILES.sets, `PERSONA_COLORS ${String(get(colour, "id"))}`, get(colour, "fill"), get(theme, "ON_COLOUR"));
   accentPairs(theme, out);
+  tonePairs(theme, out);
   ristrettoPairs(theme, out);
   return out;
 }
 
-/** Each accent preset drawn by night: its fill and the words on it. */
+/** Each of the ten accents drawn by night: its fill and its chosen row under the words on them. */
 function accentPairs(theme: unknown, out: DarkPair[]): void {
-  const presets = get(theme, "ACCENT_PRESETS");
-  const draw = get(theme, "drawAccent");
-  if (!Array.isArray(presets) || typeof draw !== "function") return;
-  for (const preset of presets) {
-    const seed = get(preset, "seed");
-    if (typeof seed !== "string") continue;
-    const drawn: unknown = draw(seed, true);
-    const fill = get(drawn, "fill");
-    const words = get(drawn, "on");
-    if (typeof fill === "string" && typeof words === "string") out.push({ file: THEME_FILES.accent, what: `accent ${String(get(preset, "id"))}`, fill, words });
+  const choices = get(theme, "ACCENT_CHOICES");
+  const draw = get(theme, "accentTokens");
+  if (!Array.isArray(choices) || typeof draw !== "function") return;
+  const white = get(theme, "darkColors.onAccent");
+  for (const name of choices) {
+    const drawn: unknown = draw(name, true);
+    for (const key of ["selection", "selectionHover", "selectionPressed", "selectionWash"]) {
+      const fill = get(drawn, key);
+      if (typeof fill === "string" && typeof white === "string")
+        out.push({ file: THEME_FILES.accent, what: `accent ${String(name)} ${key}`, fill, words: white });
+    }
+  }
+}
+
+/** Every Ristretto colour by job by night (tones.ts): its fill and tile under white, its wash under its words. */
+function tonePairs(theme: unknown, out: DarkPair[]): void {
+  const names = get(theme, "RISTRETTO_NAMES");
+  const toneOf = get(theme, "toneOf");
+  const white = get(theme, "ON_COLOUR");
+  if (!Array.isArray(names) || typeof toneOf !== "function" || typeof white !== "string") return;
+  for (const name of names) {
+    const tone: unknown = toneOf(name, true);
+    const pairs: [string, unknown][] = [
+      ["fill", white],
+      ["tile", white],
+      ["wash", get(tone, "onWash")],
+    ];
+    for (const [job, words] of pairs) {
+      const fill = get(tone, job);
+      if (typeof fill === "string" && typeof words === "string") out.push({ file: THEME_FILES.tones, what: `toneOf(${String(name)}).${job}`, fill, words });
+    }
   }
 }
 

@@ -78,12 +78,12 @@ test("every focusable control rings in purple under any root, Light and Dark (KB
   }
 });
 
-test("the ring is shiso purple, the agents' color and the keyboard's, in both modes; never kombu", () => {
-  expect(lightColors.focusRing).toBe("#6E56CF");
+test("the ring is lavender, the keyboard's alone, in both modes: never the accent, never the agents' mauve (KB-2)", () => {
+  expect([lightColors.focusRing, darkColors.focusRing]).toEqual(["#8079FF", "#B2BDFF"]);
   for (const colors of [lightColors, darkColors]) {
-    expect(colors.focusRing).toBe(colors.agent);
+    expect(colors.focusRing).not.toBe(colors.agent);
     expect(colors.focusRing).not.toBe(colors.selection);
-    // Beside a green switch or an "on" pill the ring is another hue, so it never vanishes into them.
+    // Beside a switch or an "on" pill the ring is another tone, so it never vanishes into them.
     expect(contrastRatio(colors.focusRing, "#ffffff")).not.toBeCloseTo(contrastRatio(colors.selection, "#ffffff"), 1);
   }
   // One source: the login screen's is Dark's.

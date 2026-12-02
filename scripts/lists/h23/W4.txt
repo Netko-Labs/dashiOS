@@ -1,12 +1,3 @@
 # H23 (scripts/check-design-colours.ts): colours off Mochi's rules, per file (retired, off Ristretto, black on
-# colour by night, the focus colour off its ring, another platform's). Shrink-only; z2 empties every list:
-# fix the code (design.html CO-1, CO-14, KB-2), then `bun scripts/check-design-colours.ts --shrink`.
-2	packages/shell/src/appearance/accent.ts
-2	packages/shell/src/battery/lib/panel.tsx
-2	packages/shell/src/control-center/page-parts.tsx
-2	packages/shell/src/night-shift.ts
-3	packages/shell/src/settings-app/lib/accent/card.tsx
-2	packages/shell/src/settings-app/lib/accent/swatches.tsx
-3	packages/shell/src/settings-app/lib/panes/app-disc.tsx
-2	packages/shell/src/settings-app/lib/panes/battery-usage.tsx
-1	packages/shell/src/settings-app/registry/lib/persona.ts
+# colour by night, the focus colour off its ring, another platform's). Empty since z2 (D860): any hit fails;
+# fix the code (design.html CO-1, CO-14, KB-2), never list it.

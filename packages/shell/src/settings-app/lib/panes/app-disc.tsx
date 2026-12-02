@@ -1,9 +1,9 @@
 /**
  * An app on a row's knob (Sound's mixer, Clipboard's left-out apps): its
- * icon, or its name's first letter on its tint.
+ * icon, or its name's first letter on a colour of its own (CO-16).
  */
 
-import { ON_TINT, pill, TYPE, tintFor, useControlColors, WEIGHT } from "@dashi/ui";
+import { ON_COLOUR, pill, TYPE, toneFor, toneOf, useControlColors, useDark, WEIGHT } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { AppIcon } from "../../../shared/apps/index.ts";
 import { PAGE } from "../row.tsx";
@@ -13,10 +13,12 @@ const ICON = 24;
 
 /**
  * The app's icon on the row's 40 knob; an app without one shows its name's
- * first letter on its tint (a blank square read as an unticked box: SE-A43).
+ * first letter in white on a colour picked by its name in CO-16's order, the
+ * colour's fill (a blank square read as an unticked box: SE-A43).
  */
 export function AppDisc({ icon, name }: { icon: string | undefined; name: string }) {
   const colors = useControlColors();
+  const dark = useDark();
   const letter = icon === undefined;
   return (
     <View
@@ -27,11 +29,11 @@ export function AppDisc({ icon, name }: { icon: string | undefined; name: string
         borderRadius: pill(PAGE.knob),
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: letter ? tintFor(name) : colors.knobRest,
+        backgroundColor: letter ? toneOf(toneFor(name), dark).fill : colors.knobRest,
       }}
     >
       {letter ? (
-        <Text style={{ fontSize: TYPE.panel.name.size, fontWeight: WEIGHT.semibold, color: ON_TINT }}>{(name.trim()[0] ?? "?").toUpperCase()}</Text>
+        <Text style={{ fontSize: TYPE.panel.name.size, fontWeight: WEIGHT.semibold, color: ON_COLOUR }}>{(name.trim()[0] ?? "?").toUpperCase()}</Text>
       ) : (
         <AppIcon source={icon} style={{ width: ICON, height: ICON }} />
       )}

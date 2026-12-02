@@ -127,7 +127,7 @@ function InstalledAppletRow({ applet, entry }: { applet: InstalledApplet; entry:
           <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
             {applet.manifest.name}
           </Text>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: pulled ? colors.ume : colors.textMuted }}>
+          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: pulled ? colors.error : colors.textMuted }}>
             {detail}
           </Text>
         </View>

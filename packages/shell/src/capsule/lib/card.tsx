@@ -27,7 +27,7 @@ export type CardAnswer = { do: "yes" } | { do: "no" } | { do: "choose"; text: st
 export interface CardProps {
   card: OpenCard;
   colours: CapsuleColours;
-  /** The persona's own colour: the card's rim (CP-11). Its disc wears `colours.fill`, darkened for its white mark. */
+  /** The persona's own colour, its deep tone: the card's rim (CP-11). Its disc wears `colours.fill` under its white mark. */
   personaColour: string;
   /** Dashi's name, or the persona's. */
   name: string;
@@ -197,8 +197,9 @@ function Choices({
 }
 
 /**
- * The card's colours on its glass (frost-objects board 17): words in the glass's primary and secondary
- * inks, buttons outlined in the glass control edge and the yes filled in ink, choices on a fill.
+ * The card's colours on its glass (frost-objects board 17): words in Ristretto's text and sub (GL-1),
+ * buttons outlined in the glass control edge and the yes filled in the accent under white (UI-8), choices
+ * on a fill, a waiting dot pink (CO-15).
  */
 export function glassCardColours(colors: Palette, persona: CapsuleColours): CapsuleColours {
   return {
@@ -208,12 +209,13 @@ export function glassCardColours(colors: Palette, persona: CapsuleColours): Caps
     rim: colors.controlEdge,
     primary: colors.primary,
     onPrimary: colors.onPrimary,
-    ok: colors.moss,
-    amber: persona.amber,
+    ok: colors.success,
+    asks: persona.asks,
+    waits: colors.attentionMark,
   };
 }
 
-/** The card's rim: the persona's colour, or the purple focus rim while it has the keyboard (CP-11). */
+/** The card's rim: the persona's colour, or the lavender focus rim while it has the keyboard (CP-11, KB-2). */
 export function cardRim(keyboard: boolean, personaColour: string, focusRing: string): { borderWidth: number; borderColor: string } {
   return keyboard ? { borderWidth: CARD.focusRim, borderColor: focusRing } : { borderWidth: CARD.rim, borderColor: personaColour };
 }

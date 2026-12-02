@@ -8,7 +8,7 @@ import { CAPSULE } from "../src/capsule/lib/measures.ts";
 import { dotHeights } from "../src/capsule/lib/parts.tsx";
 import { CapsuleView, type ViewState } from "../src/capsule/lib/view.tsx";
 import type { Place, Shown } from "../src/capsule/types.ts";
-import { CHARACTERS, checkCharacterFile, VIOLET } from "../src/persona/index.ts";
+import { CHARACTERS, checkCharacterFile, MAUVE } from "../src/persona/index.ts";
 import { CapsulePreview, SAYING } from "../src/settings-app/lib/panes/persona-parts.tsx";
 import { BLINK_MS, FACE_HEIGHT, faceFrame, faceTick, WAYS, WORD_MS } from "../src/shared/face/index.ts";
 import {
@@ -194,7 +194,7 @@ test("the preview says its line when the character changes, then rests; never at
     const now = cell<{ motion: "calm" | "bright"; still: boolean }>({ motion: "calm", still: false });
     function Preview() {
       const { motion, still } = useSyncExternalStore(now.subscribe, now.getSnapshot);
-      return <CapsulePreview colour={VIOLET} mark="spark" dots="line" motion={motion} name="Dashi" line="Hi. I am Dashi." still={still} />;
+      return <CapsulePreview colour={MAUVE} mark="spark" dots="line" motion={motion} name="Dashi" line="Hi. I am Dashi." still={still} />;
     }
     const root = render(<Preview />, transport);
     await settle();

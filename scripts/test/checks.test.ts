@@ -1,6 +1,7 @@
 // The hard-rule checks' pure parts: what each counts as an offence.
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
+import { libraryModules } from "../boot-weight.ts";
 import { STEPS } from "../check.ts";
 import { castsIn, ipcMethods } from "../check-boundaries.ts";
 import { allowed } from "../check-licenses.ts";
@@ -98,6 +99,25 @@ describe("H8 compositor methods", () => {
   test("reads the request tables and stops at the events", () => {
     const doc = "# x\n## Requests\n| `windows` | `{}` | x |\n| `send-keys` | x | x |\n## Events\n| `window-opened` | x |\n";
     expect([...ipcMethods(doc)]).toEqual(["windows", "send-keys"]);
+  });
+});
+
+describe("H16 boot weight", () => {
+  test("only third-party libraries count: Dashi's and mirin's own packages don't (D865)", () => {
+    const store = "node_modules/.bun";
+    const react = `${store}/react@19.3.1/node_modules/react/index.js`;
+    const scheduler = `${store}/scheduler@0.27.0/node_modules/scheduler/index.js`;
+    const openai = `${store}/openai@6.0.0/node_modules/openai/index.mjs`;
+    const modules = [
+      "packages/shell/src/main.tsx",
+      react,
+      scheduler,
+      `${store}/@mirinjs+metal@file+..+mirin+packages+mirin-metal/node_modules/@mirinjs/metal/src/render.ts`,
+      "node_modules/@mirinjs/metal-ui/src/index.ts",
+      "node_modules/@dashi/ui/src/index.ts",
+      openai,
+    ];
+    expect(libraryModules(modules)).toEqual([react, scheduler, openai]);
   });
 });
 

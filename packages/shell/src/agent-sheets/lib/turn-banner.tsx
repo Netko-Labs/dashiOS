@@ -33,11 +33,11 @@ export function TurnBanner({ turn, onDone }: { turn: Turn; onDone: () => void })
           paddingRight: SPACE.gap,
           borderRadius: RADIUS.sheet,
           borderWidth: 1,
-          borderColor: colors.agent,
+          borderColor: colors.agentInk,
           shadow: SHADOW.lg,
         }}
       >
-        <View style={{ width: DOT, height: DOT, borderRadius: pill(DOT), backgroundColor: colors.agent }} />
+        <View style={{ width: DOT, height: DOT, borderRadius: pill(DOT), backgroundColor: colors.agentInk }} />
         <View style={{ flex: 1, flexDirection: "column", gap: SPACE.px }}>
           <Text
             style={{ fontSize: TYPE.body.size, lineHeight: TYPE.body.line, fontWeight: WEIGHT.bold, color: colors.text }}

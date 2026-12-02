@@ -7,6 +7,9 @@
  * answer has come, each opened by a press), then its words as they are
  * written, paragraphs, lists, code and pressable links. A question that
  * waits is one line with its buttons; a failure says why with its one way on.
+ * Both sit on the quiet fill with a dot of their job's colour before the words
+ * (pink waits on you, red failed: CO-15, CO-7), so the words and the buttons
+ * are on no colour in either mode (CO-14).
  */
 
 import { Button, ON_AGENT, OPACITY, pill, RADIUS, SPACE, useColors, WEIGHT } from "@dashi/ui";
@@ -22,8 +25,13 @@ const CROSS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const CHEVRON_RIGHT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;
 const CHEVRON_DOWN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`;
 const MIC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>`;
-/** The mark over Dashi's turn: a 20 disc in the persona's colour, its spark 12; a step's running ring 12. */
-const WHO = { disc: 20, glyph: 12, ring: 12 } as const;
+/** The mark over Dashi's turn: a 20 disc in the persona's colour, its spark 12; a step's running ring 12; a line's job dot 7. */
+const WHO = { disc: 20, glyph: 12, ring: 12, dot: 7 } as const;
+
+/** The dot before a line's words, in its job's colour (a mark: its Light tone by day, Dark tone by night). */
+function JobDot({ color }: { color: string }) {
+  return <View style={{ width: WHO.dot, height: WHO.dot, borderRadius: pill(WHO.dot), backgroundColor: color, flexShrink: 0 }} />;
+}
 
 /** The indent of Dashi's lines under its name: the mark's disc and its gap (27). */
 export const TURN_INDENT = WHO.disc + SPACE.s + SPACE.px;
@@ -84,7 +92,7 @@ function StepLine({ step, open, onPress }: { step: TurnStep; open: boolean; onPr
         {running ? (
           <View style={{ width: WHO.ring, height: WHO.ring, borderRadius: pill(WHO.ring), borderWidth: 2, borderColor: colors.agent, opacity: OPACITY.half }} />
         ) : (
-          <Svg markup={step.ok ? CHECK : CROSS} size={13} color={step.ok ? colors.moss : colors.ume} />
+          <Svg markup={step.ok ? CHECK : CROSS} size={13} color={step.ok ? colors.success : colors.error} />
         )}
       </View>
       <View style={{ flexShrink: 1 }}>
@@ -173,7 +181,7 @@ export function Answer({ text, working, onLink }: { text: string; working: boole
   const caret = (
     <View
       testID="talk:caret"
-      style={{ width: 7, height: 14, borderRadius: RADIUS.thumb, backgroundColor: colors.agent, opacity: OPACITY.soft, marginLeft: SPACE.xxs }}
+      style={{ width: 7, height: 14, borderRadius: RADIUS.thumb, backgroundColor: colors.agentInk, opacity: OPACITY.soft, marginLeft: SPACE.xxs }}
     />
   );
   const lastText = blocks.findLastIndex((block) => block.kind !== "code");
@@ -235,9 +243,10 @@ export function WaitingLine({ waiting, onAnswer }: { waiting: Waiting; onAnswer:
         padding: SPACE.m,
         paddingLeft: SPACE.inset,
         borderRadius: RADIUS.card,
-        backgroundColor: colors.brothWash,
+        backgroundColor: colors.button,
       }}
     >
+      <JobDot color={colors.attentionMark} />
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: m.title, color: colors.text }}>{waiting.text}</Text>
       </View>
@@ -267,9 +276,10 @@ export function FailedLine({ turn, onGo }: { turn: DashiTurn; onGo: (go: "launch
         padding: SPACE.m,
         paddingLeft: SPACE.inset,
         borderRadius: RADIUS.card,
-        backgroundColor: colors.umeWash,
+        backgroundColor: colors.button,
       }}
     >
+      <JobDot color={colors.error} />
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: m.title, color: colors.text }}>{turn.text}</Text>
       </View>

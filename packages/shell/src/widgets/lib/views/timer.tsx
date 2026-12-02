@@ -1,4 +1,4 @@
-/** Timer (wakame): the time left large, thickening as it nears zero (#14); Pause, +1 min, and a quick start when none runs. */
+/** Timer (sky, CO-11): the time left large, thickening as it nears zero (#14); Pause, +1 min, and a quick start when none runs. */
 
 import { SPACE } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
@@ -16,7 +16,7 @@ export const QUICK_TIMERS = [3, 5, 10, 25] as const;
 
 /** A timer's card, in the column or as a live card: the 1 Hz tick redraws this card only. */
 export function TimerFace({ timer, size, air, live }: { timer: Timer; size: WidgetSize; air: boolean; live?: boolean }) {
-  const { hub, hour24, inks } = useWidgetEnv();
+  const { hub, hour24 } = useWidgetEnv();
   const c = useCard();
   const now = useSecondTick(timer.endsAt !== null);
   const left = timeLeft(timer, now);
@@ -48,12 +48,12 @@ export function TimerFace({ timer, size, air, live }: { timer: Timer; size: Widg
               <Meta>{ends}</Meta>
             </View>
           }
-          right={air ? <NowTag tally={inks.tally} /> : null}
+          right={air ? <NowTag /> : null}
         />
         <View style={{ flexDirection: "row", gap: SPACE.button, alignItems: "flex-end" }}>
           <Num value={countdownText(timer.endsAt ?? now + left, now)} size={46} weight={weight} />
           <View style={{ flex: 1, flexDirection: "column", gap: SPACE.m }}>
-            <DotRow count={28} value={share} pitch={7.1} radius={0.32} lit={c.value} unlit={c.off} />
+            <DotRow count={28} value={share} pitch={7.1} radius={0.32} lit={c.mark} unlit={c.off} />
             <View style={{ flexDirection: "row", gap: SPACE.s }}>
               {buttons}
               <Grow />
@@ -65,13 +65,13 @@ export function TimerFace({ timer, size, air, live }: { timer: Timer; size: Widg
     );
   return (
     <>
-      <Head left={<Lab>{timer.label}</Lab>} right={air ? <NowTag tally={inks.tally} /> : <Meta>{ends}</Meta>} />
+      <Head left={<Lab>{timer.label}</Lab>} right={air ? <NowTag /> : <Meta>{ends}</Meta>} />
       <Grow />
       <Num value={text} size={size === "compact" ? 40 : text.length > 4 ? 48 : 64} weight={weight} />
       {size === "compact" ? null : (
         <>
           <Grow />
-          <DotRow count={20} value={share} pitch={7.2} radius={0.32} lit={c.value} unlit={c.off} />
+          <DotRow count={20} value={share} pitch={7.2} radius={0.32} lit={c.mark} unlit={c.off} />
           <View style={{ flexDirection: "row", gap: SPACE.s, marginTop: SPACE.gap }}>{buttons}</View>
         </>
       )}

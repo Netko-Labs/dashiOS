@@ -116,7 +116,7 @@ function Privacy({ ctx }: { ctx: PaneContext }) {
 function Pane({ id, ctx }: { id: PaneId; ctx: PaneContext }) {
   switch (id) {
     case "appearance":
-      return <AppearancePane flags={ctx.flags} settings={ctx.settings} {...(ctx.pickPixel ? { pick: ctx.pickPixel } : {})} />;
+      return <AppearancePane flags={ctx.flags} settings={ctx.settings} />;
     case "wallpaper":
       return <WallpaperPane settings={ctx.settings} chooser={ctx.chooser} />;
     case "displays":
@@ -265,7 +265,7 @@ export function SettingsWindow({ ctx, nav, spots, find }: { ctx: PaneContext; na
       <MenuHighlightContext.Provider value={highlight}>
         <SpotContext.Provider value={spots ?? null}>
           <SaveError.Provider value={error !== null}>
-            {/* The focus ring is Control Center's purple in every control inside. Esc that no control took clears the search. */}
+            {/* The focus ring is Control Center's lavender in every control inside. Esc that no control took clears the search. */}
             <View
               testID="settings-window"
               onWindowKeyDown={(event) => {

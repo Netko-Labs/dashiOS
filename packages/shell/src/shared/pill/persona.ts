@@ -6,9 +6,9 @@
  * Dashi sounds and looks, never what it may do.
  */
 
-/** The glyph in Dashi's white disc (look.ts draws each). */
-import { CAPSULE } from "@dashi/ui";
+import { PERSONA_COLOUR_IDS, type PersonaColourId } from "@dashi/ui";
 
+/** The glyph in Dashi's white disc (look.ts draws each). */
 export const PERSONA_GLYPHS = ["spark", "bowl", "dot", "moon", "leaf", "drop", "flame", "paw"] as const;
 export type PersonaGlyph = (typeof PERSONA_GLYPHS)[number];
 /** What leads Dashi's capsule: a glyph in its disc, or `dots` for no disc at all (the first slice's choice, still honoured). Dictation's capsule is always five dots. */
@@ -27,8 +27,8 @@ export type PersonaTalk = (typeof PERSONA_TALK)[number];
 export interface Persona {
   /** What Dashi is called in the capsule, the bar and what it says of itself. */
   name: string;
-  /** The capsule's colour while Dashi does things, `#rrggbb`; the agents' purple unless set. Dictation's capsule stays ink. */
-  colour: string;
+  /** The capsule's colour while Dashi does things: one of the persona's six by name (D857), worn as its deep tone under white; mauve unless set. Dictation's capsule stays the text. */
+  colour: PersonaColourId;
   mark: PersonaMark;
   /** The five dots' shape at rest. */
   dots: PersonaDots;
@@ -43,7 +43,7 @@ export interface Persona {
 
 export const DEFAULT_PERSONA: Persona = {
   name: "Dashi",
-  colour: CAPSULE.defaultPurple,
+  colour: "mauve",
   mark: "spark",
   dots: "line",
   motion: "calm",
@@ -58,7 +58,7 @@ export interface PersonaSettings {
   name?: string;
   /** A character's id (the persona piece's presets, or the person's own). */
   character?: string;
-  /** `#rrggbb`. */
+  /** One of the persona's six by name; a `#rrggbb` saved before Mochi is read as its nearest (persona/lib/palette.ts). */
   colour?: string;
   mark?: string;
   dots?: string;
@@ -67,7 +67,9 @@ export interface PersonaSettings {
 
 export const isPersonaName = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length >= 1 && value.length <= 24 && !/[\n\r\0]/.test(value);
-export const isPersonaColour = (value: unknown): value is string => typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value);
+/** A stored colour: one of the six's names, or a `#rrggbb` kept from before Mochi (read as its nearest). */
+export const isPersonaColour = (value: unknown): value is string =>
+  typeof value === "string" && ((PERSONA_COLOUR_IDS as readonly string[]).includes(value) || /^#[0-9a-fA-F]{6}$/.test(value));
 export const isPersonaMark = (value: unknown): value is PersonaMark => PERSONA_MARKS.some((mark) => mark === value);
 export const isPersonaGlyph = (value: unknown): value is PersonaGlyph => PERSONA_GLYPHS.some((glyph) => glyph === value);
 export const isPersonaDots = (value: unknown): value is PersonaDots => PERSONA_DOTS.some((dots) => dots === value);

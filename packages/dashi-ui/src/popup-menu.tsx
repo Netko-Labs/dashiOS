@@ -20,6 +20,8 @@ export interface MenuItem {
   keys?: string;
   /** A tick before it (a view option that is on); `false` keeps the room for one. */
   checked?: boolean;
+  /** It destroys (Move to Trash): red's ink at rest, white on the accent when lit (design.html "What the frames paint"). */
+  destructive?: boolean;
 }
 
 /** The line between two groups of a menu's items (PA-9). */
@@ -93,6 +95,7 @@ export function MenuList({
         ticks={ticks}
         {...(item.checked !== undefined ? { checked: item.checked } : {})}
         {...(item.disabled ? { disabled: true } : {})}
+        {...(item.destructive ? { destructive: true } : {})}
         lit={index === hovered}
         focusable
         onHoverChange={(over) => setHovered((now) => (over ? index : now === index ? null : now))}

@@ -26,10 +26,9 @@ export interface MenuHighlight {
 
 /**
  * Menus inside it light their rows with this instead of the accent under `onAccent`:
- * Settings and Control Center give their own "on" green and its ink, so a
- * menu opened from a row of pills lights in the chosen pill's green
- * (docs/design.html CO-9). Portals keep it: a menu in the window's layer
- * still reads it.
+ * Settings and Control Center give their own "on" and its words, so a menu
+ * opened from a row of pills lights in the chosen pill's colour (docs/design.html
+ * CO-9). Portals keep it: a menu in the window's layer still reads it.
  */
 export const MenuHighlightContext = createContext<MenuHighlight | null>(null);
 
@@ -47,19 +46,33 @@ export interface MenuRowProps {
   ticks: boolean;
   checked?: boolean;
   disabled?: boolean;
-  /** Under the pointer or the arrow keys: kombu, white ink (or the surface's `MenuHighlightContext`). */
+  /** Under the pointer or the arrow keys: the accent under white (or the surface's `MenuHighlightContext`). */
   lit: boolean;
+  /** It destroys (Move to Trash): its words in red's ink at rest, white on the accent when lit, like any row. */
+  destructive?: boolean;
   /** Tab can reach it (a window's menu; the menu bar's take the keys themselves). */
   focusable?: boolean;
   onHoverChange?: (over: boolean) => void;
   onPress?: () => void;
 }
 
-export function MenuRow({ label, testID, keys, ticks, checked, disabled = false, lit, focusable = false, onHoverChange, onPress }: MenuRowProps) {
+export function MenuRow({
+  label,
+  testID,
+  keys,
+  ticks,
+  checked,
+  disabled = false,
+  lit,
+  destructive = false,
+  focusable = false,
+  onHoverChange,
+  onPress,
+}: MenuRowProps) {
   const colors = useColors();
   const look = menuHighlight(useContext(MenuHighlightContext), colors.selection, colors.onAccent);
   const shown = lit && !disabled;
-  const ink = disabled ? colors.textDisabled : shown ? look.ink : colors.text;
+  const ink = disabled ? colors.textDisabled : shown ? look.ink : destructive ? colors.error : colors.text;
   const keysInk = disabled ? colors.textDisabled : shown ? look.keysInk : colors.textMuted;
   return (
     <View

@@ -64,7 +64,7 @@ export function AccountSetting({
       <View style={{ flexDirection: "row", alignItems: "flex-start", gap: SPACE.gap }}>
         <View style={{ flex: 1, minWidth: 0, flexDirection: "column", gap: SPACE.xxs }}>
           <Text style={{ fontSize: TYPE.body.size, fontWeight: row.login ? WEIGHT.semibold : WEIGHT.regular, color: colors.text }}>{words.title}</Text>
-          <Text style={{ fontSize: TYPE.caption.size, color: step.kind === "failed" ? colors.critical : colors.textMuted }}>{words.detail}</Text>
+          <Text style={{ fontSize: TYPE.caption.size, color: step.kind === "failed" ? colors.error : colors.textMuted }}>{words.detail}</Text>
         </View>
         {row.login !== null ? (
           <Button

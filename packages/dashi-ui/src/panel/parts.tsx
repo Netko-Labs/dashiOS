@@ -7,7 +7,7 @@
  */
 
 import { Svg, Text, View } from "@mirinjs/metal";
-import { pill, RADIUS, SPACE, TYPE, useColors } from "../theme/index.ts";
+import { pill, RADIUS, SPACE, TYPE, toneOf, useDark } from "../theme/index.ts";
 import { useControlColors } from "./colors.ts";
 
 /**
@@ -96,18 +96,20 @@ export function InkFill({ length, total, standing, radius }: { length: number; t
   );
 }
 
-/** Under this charge a reading turns ume (CO-13). */
+/** Under this charge a reading turns error's red (CO-13). */
 export const LOW_CHARGE = 10;
+/** Under this charge a reading turns warning's peach (CO-13). */
+export const LOW_WARNING = 20;
 
 /**
- * A reading's bar filled to `percent` in the fill's ink, ume under 10 %
- * (CO-13: a reading is never "on"), with a tick at the charge limit (the
- * battery row, the battery panel's gauge, Settings' battery hero). Widths
- * are shares of the bar, so it fits whatever room it is given.
+ * A reading's bar filled to `percent` in the battery's green, warning's peach under 20 % and error's red under
+ * 10 % (CO-13: a reading is its own colour, never "on"; a bar is a mark, its Light tone by day and its Dark tone by
+ * night), with a tick at the charge limit (the battery row, the battery panel's gauge, Settings' battery hero).
+ * Widths are shares of the bar, so it fits whatever room it is given.
  */
 export function LimitBar({ percent, limit, height, label }: { percent: number; limit: number | null; height: number; label?: boolean }) {
   const colors = useControlColors();
-  const { critical } = useColors();
+  const reading = toneOf(percent < LOW_CHARGE ? "red" : percent < LOW_WARNING ? "peach" : "green", useDark()).mark;
   const share = (value: number): `${number}%` => `${Math.min(Math.max(value, 0), 100)}%`;
   const tick = height + 8;
   return (
@@ -120,7 +122,7 @@ export function LimitBar({ percent, limit, height, label }: { percent: number; l
           bottom: 0,
           width: share(percent),
           borderRadius: height / 2,
-          backgroundColor: percent < LOW_CHARGE ? critical : colors.fill,
+          backgroundColor: reading,
         }}
       />
       {limit !== null && limit < 100 && (

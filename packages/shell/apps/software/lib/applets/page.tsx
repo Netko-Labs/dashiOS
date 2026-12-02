@@ -171,10 +171,10 @@ function AppletPageBody({ entry }: { entry: StoreApplet }) {
                 {describeWhen(manifest.when)}
               </Text>
             </View>
-            {here === true && <Svg markup={CHECK_MARK} size={11} color={colors.moss} />}
+            {here === true && <Svg markup={CHECK_MARK} size={11} color={colors.success} />}
             {here !== null && (
               <View style={{ flexShrink: 0 }}>
-                <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: here ? colors.moss : colors.textMuted }}>
+                <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: here ? colors.success : colors.textMuted }}>
                   {here ? "this computer" : "· not this computer"}
                 </Text>
               </View>

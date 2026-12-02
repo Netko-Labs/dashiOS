@@ -1,22 +1,23 @@
 /**
  * The gallery (round five, frame 3): a panel beside the column. On the left
  * every widget there is, Dashi's and then those from extensions, with the
- * sizes each offers in words; on the right the chosen one's ink ("prints in
- * mizu": the ingredient shows only here and on the edit tag, #19), what it
+ * sizes each offers in words; on the right the chosen one's colour ("wears
+ * sapphire": its name shows only here and on the edit tag, #19), what it
  * shows, and a real preview of each size. A press on a preview adds it in
  * that size. Weather's "May go on air" is here, off by default. It has no
  * buttons of its own: the area's bar (Add · Done) and Esc close it; ↑ ↓
  * choose in the list, ← → pick a size (ringed) and Return adds it.
  * On glass (frost-objects board 22): regular, radius 18; its previews are
- * paper's solid twin (glass under glass, GL-2); the chosen kind wears the
- * neutral pick (ink 10 % and a 3-point ink bar: the accent never paints
- * here, H23); the picked size is ringed in ink (EDIT_RING).
+ * paper's solid twin (glass under glass, GL-2); the chosen kind is the
+ * chosen row (CO-9: a wash of the accent by day, its deep tone under white
+ * by night, no bar); the picked size is ringed in the text (EDIT_RING:
+ * editing isn't choosing, D767).
  */
 
-import { CLEAR, Frosted, inkPick, pill, RADIUS, SHADOW, SPACE, Switch, TYPE, WEIGHT } from "@dashi/ui";
+import { CLEAR, Frosted, pill, RADIUS, SHADOW, SPACE, Switch, TYPE, useColors, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { glyph } from "../shared/inks/index.ts";
-import { printsIn } from "./catalog.ts";
+import { wearsWords } from "./catalog.ts";
 import { useWidgetEnv } from "./env.tsx";
 import { SIZE_ORDER, SPANS, sizeWord, span } from "./layout.ts";
 import { EDIT_RING } from "./lib/edit-ring.ts";
@@ -45,11 +46,13 @@ export function sizeRange(sizes: readonly WidgetSize[]): string {
   return `${sizeWord(sorted[0] ?? "small")} – ${sizeWord(sorted.at(-1) ?? "small")}`;
 }
 
-/** A list row's measures: 32 tall, its ink dot 7 across; the chosen row's bar 3 wide, 6 in from its top and bottom. */
-const ROW = { height: 32, dot: 7, dotEdge: 1.2, bar: 3, barInset: 6 } as const;
+/** A list row's measures: 32 tall, its colour's dot 7 across (a ring for a widget with none). */
+const ROW = { height: 32, dot: 7, dotEdge: 1.2 } as const;
 
 function ListRow({ info, chosen, onPress }: { info: WidgetInfo; chosen: boolean; onPress: () => void }) {
-  const { inks } = useWidgetEnv();
+  const { colours } = useWidgetEnv();
+  const colors = useColors();
+  const words = chosen ? colors.onSelection : colours.text.ink;
   return (
     <View
       testID={`gallery:${info.kind}`}
@@ -65,38 +68,24 @@ function ListRow({ info, chosen, onPress }: { info: WidgetInfo; chosen: boolean;
         paddingLeft: SPACE.inset,
         paddingRight: SPACE.inset,
         borderRadius: RADIUS.control,
-        // Chosen in ink, never the accent (CO-9's neutral look, H23): ink at 10 %, a 3-point ink bar.
-        backgroundColor: chosen ? inkPick(inks.text.ink).wash : CLEAR,
+        // The chosen row (CO-9): a wash of the accent by day, its deep tone under white by night; no bar.
+        backgroundColor: chosen ? colors.selectionWash : CLEAR,
       }}
     >
-      {chosen ? (
-        <View
-          testID={`gallery-bar:${info.kind}`}
-          style={{
-            position: "absolute",
-            left: 0,
-            top: ROW.barInset,
-            bottom: ROW.barInset,
-            width: ROW.bar,
-            borderRadius: RADIUS.thumb,
-            backgroundColor: inkPick(inks.text.ink).bar,
-          }}
-        />
-      ) : null}
       <View
         style={{
           width: ROW.dot,
           height: ROW.dot,
           borderRadius: pill(ROW.dot),
-          ...(info.ink ? { backgroundColor: inks.ink[info.ink] } : { borderWidth: ROW.dotEdge, borderColor: inks.text.tertiary }),
+          ...(info.colour ? { backgroundColor: colours.mark[info.colour] } : { borderWidth: ROW.dotEdge, borderColor: chosen ? words : colours.text.faint }),
         }}
       />
       <View style={{ flex: 1 }}>
-        <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: inks.text.ink }}>
+        <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: words }}>
           {info.name}
         </Text>
       </View>
-      <Text style={{ fontSize: TYPE.panel.detail.size, color: inks.text.tertiary }}>{sizeRange(info.sizes)}</Text>
+      <Text style={{ fontSize: TYPE.panel.detail.size, color: chosen ? words : colours.text.secondary }}>{sizeRange(info.sizes)}</Text>
     </View>
   );
 }
@@ -122,11 +111,11 @@ export interface GalleryProps {
 }
 
 export function Gallery({ infos, chosen, onChoose, sizeAt, onAdd, mayGoOnAir, fit = { width: GALLERY.width, list: GALLERY.list } }: GalleryProps) {
-  const { inks } = useWidgetEnv();
+  const { colours } = useWidgetEnv();
   const info = infos.find((each) => each.kind === chosen) ?? null;
   const section = (title: string) => (
     <View style={{ marginTop: SPACE.gap, marginBottom: SPACE.xs, marginLeft: SPACE.xs }}>
-      <Text style={{ fontSize: TYPE.inks.small.size, fontWeight: WEIGHT.semibold, color: inks.text.secondary }}>{title}</Text>
+      <Text style={{ fontSize: TYPE.widget.small.size, fontWeight: WEIGHT.semibold, color: colours.text.secondary }}>{title}</Text>
     </View>
   );
   const rows = (list: readonly WidgetInfo[]) =>
@@ -144,13 +133,13 @@ export function Gallery({ infos, chosen, onChoose, sizeAt, onAdd, mayGoOnAir, fi
         {theirs.length > 0 ? section("FROM EXTENSIONS") : null}
         {rows(theirs)}
       </View>
-      <View style={{ width: 1, alignSelf: "stretch", backgroundColor: inks.text.hairline }} />
+      <View style={{ width: 1, alignSelf: "stretch", backgroundColor: colours.text.hairline }} />
       {info ? <Detail info={info} sizeAt={sizeAt} onAdd={onAdd} {...(mayGoOnAir ? { mayGoOnAir } : {})} /> : null}
     </Frosted>
   );
 }
 
-/** The chosen widget: its ink, what it shows, and a real preview of each size it offers (up to Wide). */
+/** The chosen widget: its colour, what it shows, and a real preview of each size it offers (up to Wide). */
 function Detail({
   info,
   sizeAt,
@@ -162,18 +151,18 @@ function Detail({
   onAdd: GalleryProps["onAdd"];
   mayGoOnAir?: GalleryProps["mayGoOnAir"];
 }) {
-  const { inks } = useWidgetEnv();
+  const { colours } = useWidgetEnv();
   const previews = previewSizes(info);
   return (
     <View style={{ flex: 1, flexDirection: "column", gap: SPACE.gap }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.m }}>
-        <Svg markup={glyph(info.glyph)} size={14} color={info.ink ? inks.ink[info.ink] : inks.text.ink} />
-        <Text style={{ fontSize: TYPE.inks.small.size, fontWeight: WEIGHT.semibold, color: inks.text.ink }}>{info.name.toUpperCase()}</Text>
+        <Svg markup={glyph(info.glyph)} size={14} color={info.colour ? colours.mark[info.colour] : colours.text.ink} />
+        <Text style={{ fontSize: TYPE.widget.small.size, fontWeight: WEIGHT.semibold, color: colours.text.ink }}>{info.name.toUpperCase()}</Text>
         <View style={{ flex: 1 }} />
-        <Text style={{ fontSize: TYPE.panel.detail.size, color: inks.text.tertiary }}>{printsIn(info)}</Text>
-        {info.ink ? <View style={{ width: ROW.dot, height: ROW.dot, borderRadius: pill(ROW.dot), backgroundColor: inks.ink[info.ink] }} /> : null}
+        <Text style={{ fontSize: TYPE.panel.detail.size, color: colours.text.secondary }}>{wearsWords(info)}</Text>
+        {info.colour ? <View style={{ width: ROW.dot, height: ROW.dot, borderRadius: pill(ROW.dot), backgroundColor: colours.mark[info.colour] }} /> : null}
       </View>
-      <Text style={{ fontSize: TYPE.body.size, lineHeight: TYPE.panel.name.line, color: inks.text.ink }}>{`${info.blurb}. Press a size to add it.`}</Text>
+      <Text style={{ fontSize: TYPE.body.size, lineHeight: TYPE.panel.name.line, color: colours.text.ink }}>{`${info.blurb}. Press a size to add it.`}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACE.button }}>
         {previews.map((size, at) => (
           <View key={size} testID={`add:${info.kind}:${size}`} onPress={() => onAdd(info, size)} style={{ flexDirection: "column", gap: SPACE.s }}>
@@ -188,12 +177,12 @@ function Detail({
                   height: span(SPANS[size].rows) + 2 * EDIT_RING.out,
                   borderRadius: EDIT_RING.radius(oneRow(size)),
                   borderWidth: EDIT_RING.width,
-                  borderColor: inks.text.ink,
+                  borderColor: colours.text.ink,
                 }}
               />
             ) : null}
             <WidgetTile kind={info.kind} size={size} width={span(SPANS[size].cols)} height={span(SPANS[size].rows)} air={false} solid />
-            <Text style={{ fontSize: TYPE.panel.detail.size, color: inks.text.secondary }}>{sizeWord(size)}</Text>
+            <Text style={{ fontSize: TYPE.panel.detail.size, color: colours.text.secondary }}>{sizeWord(size)}</Text>
           </View>
         ))}
       </View>
@@ -202,14 +191,16 @@ function Detail({
   );
 }
 
-/** Weather's "May go on air", off by default: the kit's Switch in the inks look (the accent never paints here). */
+/** Weather's "May go on air", off by default: the kit's Switch in the inks look (on in the accent, CO-11). */
 function OnAirRow({ on, set }: { on: boolean; set(on: boolean): void }) {
-  const { inks } = useWidgetEnv();
+  const { colours } = useWidgetEnv();
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.inset, paddingTop: SPACE.gap, borderTopWidth: 1, borderColor: inks.text.hairline }}>
+    <View
+      style={{ flexDirection: "row", alignItems: "center", gap: SPACE.inset, paddingTop: SPACE.gap, borderTopWidth: 1, borderColor: colours.text.hairline }}
+    >
       <View style={{ flex: 1, flexDirection: "column" }}>
-        <Text style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: inks.text.ink }}>May go on air</Text>
-        <Text style={{ fontSize: TYPE.secondary.size, color: inks.text.secondary }}>
+        <Text style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: colours.text.ink }}>May go on air</Text>
+        <Text style={{ fontSize: TYPE.secondary.size, color: colours.text.secondary }}>
           When rain starts within 15 minutes, Weather may take the tally for up to 2 minutes. Off unless you turn it on.
         </Text>
       </View>

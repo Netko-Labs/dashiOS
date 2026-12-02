@@ -1,5 +1,5 @@
 /**
- * A link in words (Q3, CO-1, SE-14): ink and underlined, never the accent.
+ * A link in words (CO-1, SE-14): blue's ink, underlined, never the accent.
  * "Other…" in a row of pills, a jump to another Settings pane by its name.
  * Focusable, with the link role and its words as its name.
  */
@@ -7,7 +7,6 @@
 import { Text, View } from "@mirinjs/metal";
 import type { Look } from "./button-measures.ts";
 import { useControlState } from "./control-state.tsx";
-import { useControlColors } from "./panel/index.ts";
 import { RADIUS, TYPE, useColors, WEIGHT } from "./theme/index.ts";
 
 export function TextLink({
@@ -27,9 +26,9 @@ export function TextLink({
   size?: "regular" | "small";
 }) {
   const colors = useColors();
-  const panel = useControlColors();
   const state = useControlState({ disabled });
-  const ink = look === "panel" ? panel.text : colors.text;
+  // A link's words are blue's ink, underlined (CO-1's link role; GL-1 on glass).
+  const ink = colors.link;
   return (
     <View
       testID={testID}

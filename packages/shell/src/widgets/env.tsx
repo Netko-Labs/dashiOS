@@ -1,7 +1,7 @@
 /** What every widget view reads besides its own data: the hub, the minute, the clock's style, the tally, and where it is drawn. */
 
-import type { InkTokens } from "@dashi/ui";
 import { createContext, useContext } from "react";
+import type { WidgetColours } from "../shared/inks/index.ts";
 import type { TallyView } from "../tally/index.ts";
 import type { WidgetHub } from "./hub.ts";
 
@@ -11,7 +11,8 @@ export interface WidgetEnv {
   now: number;
   hour24: boolean;
   tally: TallyView;
-  inks: InkTokens;
+  /** What the cards print with: paper, Ristretto's words and each widget's colour (CO-11). */
+  colours: WidgetColours;
   /** On the lock screen: nothing opens, private parts follow each instance's choice. */
   locked: boolean;
   /** The kinds placed in this column (the Rundown leaves out what they show). */

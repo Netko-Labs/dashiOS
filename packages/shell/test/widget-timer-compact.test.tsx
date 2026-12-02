@@ -4,8 +4,9 @@
  */
 
 import { expect, test } from "bun:test";
-import { inkTokens } from "@dashi/ui";
+import { lightColors } from "@dashi/ui";
 import { type NativeTransport, render } from "@mirinjs/metal";
+import { widgetColours } from "../src/shared/inks/index.ts";
 import { Card, WidgetEnvProvider, type WidgetHub } from "../src/widgets/index.ts";
 import { TimerWidget } from "../src/widgets/lib/views/timer.tsx";
 import { settle } from "./support/time.ts";
@@ -17,12 +18,12 @@ async function tree(size: "compact" | "small"): Promise<string> {
   const trees: string[] = [];
   const transport: NativeTransport = { send: (sent) => trees.push(sent), onEvent() {}, onClose() {}, simulate() {}, close() {} };
   const timers = { subscribe: () => () => {}, getSnapshot: () => NONE, start() {} };
-  const inks = inkTokens("light");
-  const env = { hub: { timers } as unknown as WidgetHub, now: 0, hour24: true, tally: QUIET, inks, locked: false, placedKinds: [], open() {} };
+  const colours = widgetColours(false, lightColors.primary, lightColors.onPrimary);
+  const env = { hub: { timers } as unknown as WidgetHub, now: 0, hour24: true, tally: QUIET, colours, locked: false, placedKinds: [], open() {} };
   const root = render(
     <WidgetEnvProvider value={env}>
       <Card
-        look={{ inks, ink: "wakame", air: false, houseDown: false, redact: false }}
+        look={{ colours, colour: "sky", air: false, houseDown: false, redact: false }}
         width={172}
         height={size === "compact" ? 80 : 172}
         compact={size === "compact"}

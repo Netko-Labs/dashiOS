@@ -1,5 +1,5 @@
 # H16: the shell start-up graph (bun scripts/boot-weight.ts). library-modules is a ceiling on the modules
-# from node_modules at start: fail above it, and fail when more than 10 under it (lower it). Dashi's own modules
-# don't count: splitting a long file (H2) adds modules without adding code.
+# from node_modules at start: fail above it, and fail when more than 10 under it (lower it). Dashi's and mirin's
+# own modules don't count: splitting a long file (H2) adds modules without adding code (D2, D865).
 # banned:<package> counts a banned package's modules at start; may only shrink. The AI SDKs are banned, and gone.
-27	library-modules
+10	library-modules

@@ -11,7 +11,7 @@
  * all" stops them all, as ⌃❖Esc does.
  */
 
-import { CHECK, CLOSE, Frosted, OPACITY, RADIUS, SHADOW, SPACE, TYPE, useColors, useSolidTwin, useSurface, WEIGHT } from "@dashi/ui";
+import { CHECK, CLOSE, Frosted, ON_AGENT, OPACITY, RADIUS, SHADOW, SPACE, TYPE, useColors, useSolidTwin, useSurface, WEIGHT } from "@dashi/ui";
 import { ScrollView, Svg, Text, View } from "@mirinjs/metal";
 import { useContext, useSyncExternalStore } from "react";
 import {
@@ -37,6 +37,8 @@ import { type PanelTasks, PanelTasksContext } from "./tasks.tsx";
 export const AGENTS_PANEL = { width: 380, padding: SPACE.s, radius: RADIUS.panelList } as const;
 /** A step's done or failed mark: a glyph on the 16 grid (IC-3). */
 const STEP_MARK = 11;
+/** A question an agent asks: ringed pink (CO-15), its words and choices on the quiet fill (CO-14). */
+const ASK_BOX = { flexDirection: "column", gap: SPACE.xs, marginTop: SPACE.s, padding: SPACE.m, borderWidth: 1.5 } as const;
 
 export function useRuns(runs: Pick<AgentRuns, "subscribe" | "getSnapshot">): readonly RunView[] {
   return useSyncExternalStore(runs.subscribe, runs.getSnapshot);
@@ -63,7 +65,7 @@ function QuestionBox({ run, question, onAnswer }: { run: RunView; question: RunQ
   return (
     <View
       testID={`agents-question:${run.id}`}
-      style={{ flexDirection: "column", gap: SPACE.xs, marginTop: SPACE.s, padding: SPACE.m, borderRadius: RADIUS.card, backgroundColor: colors.brothWash }}
+      style={{ ...ASK_BOX, borderRadius: RADIUS.card, backgroundColor: colors.button, borderColor: colors.attentionMark }}
     >
       <Text style={{ fontSize: TYPE.panel.body.size, fontWeight: WEIGHT.semibold, color: colors.text }}>{question.title}</Text>
       {question.detail && <Text style={{ fontSize: TYPE.secondary.size, color: colors.textMuted }}>{question.detail}</Text>}
@@ -103,9 +105,9 @@ function StepRow({ step }: { step: RunView["steps"][number] }) {
     <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.s, height: 18 }}>
       <View style={{ width: 12, alignItems: "center" }}>
         {step.state === "running" ? (
-          <View style={{ width: 7, height: 7, borderRadius: RADIUS.check, backgroundColor: colors.agent }} />
+          <View style={{ width: 7, height: 7, borderRadius: RADIUS.check, backgroundColor: colors.agentInk }} />
         ) : (
-          <Svg markup={step.state === "done" ? CHECK : CLOSE} size={STEP_MARK} color={step.state === "done" ? colors.textMuted : colors.criticalInk} />
+          <Svg markup={step.state === "done" ? CHECK : CLOSE} size={STEP_MARK} color={step.state === "done" ? colors.textMuted : colors.error} />
         )}
       </View>
       <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: step.state === "running" ? colors.text : colors.textMuted }}>
@@ -141,9 +143,11 @@ function RunCard({ run, entry, now, first, focused, actions }: RunCardProps) {
         gap: SPACE.gap,
         padding: SPACE.gap,
         borderRadius: RADIUS.card,
-        // A card is a fill on the panel's glass (frost-objects board 03), a step apart from the one above.
+        // A card is a fill on the panel's glass (frost-objects board 03), a step apart from the one above; the one
+        // the panel's keys are on wears the keyboard's lavender ring (KB-2), its ground and words unchanged (D880).
         ...(first ? {} : { marginTop: SPACE.s }),
-        backgroundColor: focused ? colors.selectionWash : surface.card,
+        backgroundColor: surface.card,
+        ...(focused ? { borderWidth: SPACE.xxs, borderColor: colors.focusRing } : {}),
         ...(working ? {} : { opacity: OPACITY.soft }),
       }}
     >
@@ -154,11 +158,12 @@ function RunCard({ run, entry, now, first, focused, actions }: RunCardProps) {
           borderRadius: RADIUS.control,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: colors.agentWash,
+          // An agent's tile (UI-5, CO-3): the agents' mauve under a white glyph (its deep tone by night, CO-14).
+          backgroundColor: colors.agent,
           position: "relative",
         }}
       >
-        <Svg markup={harnessGlyph(run.harness)} size={15} color={colors.agent} />
+        <Svg markup={harnessGlyph(run.harness)} size={15} color={ON_AGENT} />
         {entry?.watching && <TileDot ring={ground} />}
       </View>
       <View style={{ flex: 1, minWidth: 0, flexDirection: "column", gap: SPACE.xxs }}>

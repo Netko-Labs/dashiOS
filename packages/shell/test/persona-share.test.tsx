@@ -84,7 +84,7 @@ const ABUELA = {
   name: "Abuela",
   about: { en: "Fusses over you, then gets it done." },
   prompt: { en: "You speak like a loving grandmother.", es: "Hablas como una abuela cariñosa." },
-  colour: "berry",
+  colour: "maroon",
   mark: "leaf",
   dots: "smile",
   motion: "warm",
@@ -135,7 +135,7 @@ test("Export…: this Dashi as one file, with its own name, colour, mark and dot
   const { view, picks, home } = await pane({ is: true });
   await view.press("persona-character-choice:wasabi");
   await view.submit("persona-name-field", "Pixel");
-  await view.press("persona-colour:berry");
+  await view.press("persona-colour:maroon");
   await view.press("persona-mark:paw");
   await view.press("persona-dots:hop");
   await view.submit("persona-you-field", "Alex");
@@ -146,7 +146,7 @@ test("Export…: this Dashi as one file, with its own name, colour, mark and dot
   // What it calls the person stays here.
   expect(text).not.toContain("Alex");
   const read = checkCharacterFile(text);
-  expect(read.ok && read.character).toMatchObject({ id: "pixel", name: "Pixel", colour: "berry", mark: "paw", dots: "hop", motion: "dry", talk: "less" });
+  expect(read.ok && read.character).toMatchObject({ id: "pixel", name: "Pixel", colour: "maroon", mark: "paw", dots: "hop", motion: "dry", talk: "less" });
   expect(read.ok && read.character.prompt.en).toContain("dry, quick and honest");
   expect(view.tree()).toContain("Exported “Pixel”.");
   const agent = await pane({ is: false });

@@ -71,7 +71,7 @@ export function TileDot({ ring }: { ring: string }) {
         borderRadius: pill(TILE_DOT),
         borderWidth: 2,
         borderColor: ring,
-        backgroundColor: colors.critical,
+        backgroundColor: colors.error,
       }}
     />
   );

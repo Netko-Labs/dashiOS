@@ -7,7 +7,7 @@
  *   { "dashiCharacter": 1, "id": "abuela", "name": "Abuela",
  *     "about": { "en": "Fusses over you, then gets it done." },
  *     "prompt": { "en": "You speak like a loving grandmother…", "es": "Hablas como una abuela cariñosa…" },
- *     "talk": "normal", "colour": "berry", "mark": "leaf", "dots": "smile", "motion": "warm", "voice": { "en": "af_heart", "es": "ef_dora" } }
+ *     "talk": "normal", "colour": "maroon", "mark": "leaf", "dots": "smile", "motion": "warm", "voice": { "en": "af_heart", "es": "ef_dora" } }
  *
  * Only the person writes there: no agent tool does, and an agent's sandbox has the folder read-only
  * at most (test/persona-agents.test.ts).

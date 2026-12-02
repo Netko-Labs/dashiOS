@@ -3,7 +3,6 @@
 import { type DragFiles, type DropInfo, type Modifiers, type PointerInfo, Svg, Text, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import { CHEVRON_DOWN, CHEVRON_UP } from "./glyphs.ts";
-import { SelectionBar } from "./selection.tsx";
 import { nextSort, type SortableColumn, type SortState } from "./table-sort.ts";
 import { CLEAR, RADIUS, TYPE, useColors, useSurface, WEIGHT } from "./theme/index.ts";
 
@@ -142,7 +141,6 @@ export function TableRow<T>({ row, columns, testID, striped, chosen, muted, heig
         ...(dropOver ? { borderWidth: 2, borderColor: colors.selection } : {}),
       }}
     >
-      {chosen && <SelectionBar rowHeight={height} />}
       {columns.map((column) => (
         <View key={column.key} style={cellBox(column.width, column.align)}>
           {column.cell ? (

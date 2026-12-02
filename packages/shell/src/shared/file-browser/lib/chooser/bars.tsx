@@ -93,12 +93,12 @@ export function NameRow({ model, input }: { model: ChooserModel; input: ChooserI
   );
 }
 
-/** What is wrong with what was typed or chosen: a line in ume over the listing (PA-6). */
+/** What is wrong with what was typed or chosen: a line in red's ink over the listing (PA-6, CO-7). */
 export function ProblemNote({ problem }: { problem: string }) {
   const colors = useColors();
   return (
     <View testID="chooser:problem" accessibilityRole="alert">
-      <Text style={{ fontSize: TYPE.secondary.size, color: colors.ume }}>{problem}</Text>
+      <Text style={{ fontSize: TYPE.secondary.size, color: colors.error }}>{problem}</Text>
     </View>
   );
 }

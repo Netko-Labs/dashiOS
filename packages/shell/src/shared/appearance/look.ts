@@ -10,7 +10,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { ACCENT, nearestAccent } from "./gtk-colors.ts";
+import { gnomeAccent } from "./gtk-colors.ts";
 
 /** The window buttons of apps that draw their own: left, as Dashi's title bars. */
 export const WINDOW_BUTTONS = "close,minimize,maximize:";
@@ -26,7 +26,7 @@ export const INTERFACE_FONT = "Inter 11";
 export interface AppLook {
   /** adw-gtk3 is installed: GTK 3 apps then look like libadwaita; otherwise they keep Adwaita. */
   adwGtk3?: boolean;
-  /** The GNOME accent nearest Dashi's (gtk-colors.ts `nearestAccent`), for apps that read the portal's accent-color. */
+  /** The libadwaita accent for Dashi's default (gtk-colors.ts `gnomeAccent`), for apps that read the portal's accent-color. */
   accent?: string;
   /** Inter is installed: GTK apps get it as their interface and document font. */
   interFont?: boolean;
@@ -72,7 +72,7 @@ export interface Probes {
 export function detectLook({ env, home, exists, closestFamily }: Probes): AppLook {
   return {
     adwGtk3: hasGtk3Theme(ADW_GTK3, env, home, exists) && hasGtk3Theme(`${ADW_GTK3}-dark`, env, home, exists),
-    accent: nearestAccent(ACCENT),
+    accent: gnomeAccent(null),
     interFont: isInter(closestFamily(INTERFACE_FAMILY)),
   };
 }

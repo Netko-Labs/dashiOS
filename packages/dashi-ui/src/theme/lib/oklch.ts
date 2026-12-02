@@ -1,9 +1,8 @@
 /**
- * OKLCH and sRGB, the arithmetic the inks (inks.ts) and the accent's guard
- * (accent/) are both made with, one copy: a colour
- * from lightness, chroma and hue, brought into the screen's gamut by lowering
- * chroma only (never hue or lightness), and the distance between two colours
- * in OKLab. Metal is handed the hex; nothing here runs per frame.
+ * OKLCH and sRGB, one copy of the arithmetic the theme's colours are made with (tones.ts, the accent's steps): a
+ * colour from lightness, chroma and hue, brought into the screen's gamut by lowering chroma only (never hue or
+ * lightness), a colour walked deeper under the pointer, and the distance between two colours in OKLab. Metal is
+ * handed the hex; nothing here runs per frame.
  */
 
 export interface Oklch {
@@ -68,6 +67,15 @@ export function oklchToHex({ L, C, H }: Oklch): string {
     rgb = linearRgb(L, c, H);
   }
   return `#${rgb.map(channel).join("").toUpperCase()}`;
+}
+
+/**
+ * `hex` walked `by` deeper in OKLCH lightness, its hue and chroma kept (chroma lowered only where the screen can't
+ * show it): an accent or red fill under the pointer and held (D833), so white words on it only gain.
+ */
+export function deepen(hex: string, by: number): string {
+  const { L, C, H } = hexToOklch(hex);
+  return oklchToHex({ L: Math.max(0, L - by), C, H });
 }
 
 /** ΔE in OKLab (Euclidean): how far apart two colours look. */

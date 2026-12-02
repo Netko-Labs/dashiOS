@@ -159,7 +159,7 @@ export function FieldRow({
       </View>
       {notice ? (
         <View testID="launcher:notice" {...(access ? noticeAccess(notice.text) : {})} style={{ flexShrink: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={{ fontSize: m.detail, color: notice.ok ? colors.textMuted : colors.critical }}>
+          <Text numberOfLines={1} style={{ fontSize: m.detail, color: notice.ok ? colors.textMuted : colors.error }}>
             {notice.text}
           </Text>
         </View>

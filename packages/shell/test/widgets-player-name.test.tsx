@@ -9,8 +9,9 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { inkTokens } from "@dashi/ui";
+import { lightColors } from "@dashi/ui";
 import { type NativeTransport, render } from "@mirinjs/metal";
+import { widgetColours } from "../src/shared/inks/index.ts";
 import { Card, Meta } from "../src/widgets/index.ts";
 import { readPlaying } from "../src/widgets/lib/sources/media.ts";
 import { busWord, desktopName, playerName } from "../src/widgets/lib/sources/player-name.ts";
@@ -49,7 +50,7 @@ describe("a player's name", () => {
   test("the header's small line is one line, cut with an ellipsis", async () => {
     const trees: string[] = [];
     const transport: NativeTransport = { send: (tree) => trees.push(tree), onEvent() {}, onClose() {}, simulate() {}, close() {} };
-    const look = { inks: inkTokens("light"), ink: null, air: false, houseDown: false, redact: false };
+    const look = { colours: widgetColours(false, lightColors.primary, lightColors.onPrimary), colour: null, air: false, houseDown: false, redact: false };
     const root = render(
       <Card look={look} width={360} height={172}>
         <Meta max={16}>A player with a very long name indeed</Meta>

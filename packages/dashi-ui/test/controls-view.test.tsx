@@ -27,10 +27,9 @@ test("a disabled button is the whole button dimmed, and a shown press deepens it
   );
   await settle();
   expect(host.last()).toContain('"opacity":0.4');
-  // Still ink, not gray and not kombu: a disabled primary reads as primary.
+  // Still the accent, not grey: a disabled primary reads as primary.
   expect(host.last()).toContain(lightColors.primary);
   expect(host.last()).toContain(lightColors.primaryPressed);
-  expect(host.last()).not.toContain(lightColors.selection);
   root.unmount();
 });
 
@@ -64,14 +63,16 @@ test("a progress bar fills to its value; without one it slides", async () => {
     <View>
       <ProgressBar testID="half" value={0.5} width={200} />
       <ProgressBar testID="busy" value={null} width={200} />
+      <ProgressBar testID="agent" value={0.3} width={200} tone="agent" />
     </View>,
     host.transport,
   );
   await settle();
   expect(root.nodeId("half")).toBeDefined();
-  // Q3: progress is ink on its track, never the accent.
-  expect(host.last()).toContain(`"background":"${lightColors.text}"`);
-  expect(host.last()).not.toContain(lightColors.selection);
+  // CO-2, CO-10: progress is a line in the accent (its ink by day); an agent's run is the agents' mauve.
+  expect(host.last()).toContain(`"background":"${lightColors.accentInk}"`);
+  expect(host.last()).toContain(`"background":"${lightColors.agentInk}"`);
+  expect(host.last()).not.toContain(`"background":"${lightColors.text}"`);
   root.unmount();
 });
 

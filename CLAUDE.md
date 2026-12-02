@@ -91,7 +91,7 @@ only shrink, so fix offenders, never add them, and trim the list
 - H13: every shell script passes `bash -n` and shellcheck.
 - H14: nothing generated is committed; no conflict markers; `CLAUDE.md` and `AGENTS.md` match; versions match.
 - H15: every dependency's licence is on the allowed list, or listed with its reason.
-- H16: heavy libraries (the AI SDKs) never load at shell start; the count of library modules at start has a ceiling (Dashi's own modules don't count: splitting files adds them).
+- H16: heavy libraries (the AI SDKs) never load at shell start; the count of library modules at start has a ceiling (Dashi's and mirin's own modules don't count: splitting files adds them).
 - H17: a system service scores 5.0 or better on `systemd-analyze security`.
 - H18: only a module's own files import its `lib/`; `lib/` is never in a package's `exports` and holds no entry point.
 - H19: from outside a module, import its `index.ts` (or a file its `index.ts` re-exports), never a file inside it; only an `index.ts` re-exports.

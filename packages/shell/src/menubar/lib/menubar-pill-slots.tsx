@@ -8,6 +8,7 @@
  * the agents' panel, where each one has its row and Stop.
  */
 
+import { isRistrettoName, RISTRETTO } from "@dashi/ui";
 import { useSyncExternalStore } from "react";
 import { AgentMark } from "../../agent-mark.tsx";
 import { DEFAULT_PERSONA, markSvg } from "../../shared/pill/index.ts";
@@ -28,8 +29,10 @@ export interface PillNow {
 export function usePill(pill: BarPill | undefined, agent: string): PillNow | null {
   const persona = useSyncExternalStore(pill?.hub.persona.subscribe ?? NEVER, pill ? pill.hub.persona.getSnapshot : () => DEFAULT_PERSONA);
   if (!pill) return null;
-  // The default purple follows the appearance (lighter in Dark); a colour the person chose is theirs.
-  const colour = persona.colour.toLowerCase() === DEFAULT_PERSONA.colour.toLowerCase() ? agent : persona.colour;
+  // The default mauve follows the appearance (its ink by day, its Dark tone by night); a colour the person chose is
+  // theirs, its deep tone when it names one of Ristretto's (D857).
+  const chosen = persona.colour.toLowerCase() === DEFAULT_PERSONA.colour.toLowerCase() ? null : persona.colour;
+  const colour = chosen === null ? agent : isRistrettoName(chosen) ? RISTRETTO[chosen].deep.words : chosen;
   return { colour, glyph: markSvg(persona.mark), name: persona.name };
 }
 

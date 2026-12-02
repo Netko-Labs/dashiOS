@@ -147,7 +147,7 @@ function AreaNotes({ store, env, now, onClose }: { store: NotificationAreaProps[
       })}
       {folded.more ? (
         <Card
-          look={{ inks: env.inks, ink: null, air: false, houseDown: env.tally.houseDown, redact: false }}
+          look={{ colours: env.colours, colour: null, air: false, houseDown: env.tally.houseDown, redact: false }}
           width={COLUMN_WIDTH}
           height={38}
           compact

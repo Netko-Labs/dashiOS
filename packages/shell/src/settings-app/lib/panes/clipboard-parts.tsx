@@ -59,7 +59,7 @@ function AddLeftOut({ settings, list }: { settings: SettingsStore; list: readonl
 
 /**
  * The apps whose copies are never kept: one ListRow each (its icon on the
- * knob, or its letter on a tint), Remove at the row's end (SE-11, SE-A43).
+ * knob, or its letter on its colour), Remove at the row's end (SE-11, SE-A43).
  */
 function LeftOutRows({ settings, list, installed }: { settings: SettingsStore; list: readonly string[]; installed: InstalledApp }) {
   // One row per app, whatever ids the list keeps for it (KeePassXC's app id and program); Remove takes them all.

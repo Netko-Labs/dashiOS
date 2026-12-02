@@ -95,7 +95,7 @@ function Problem({ testID, children }: { testID: string; children: string }) {
   const colors = useColors();
   return (
     <View testID={testID} style={{ flexShrink: 0, paddingHorizontal: FRAME.caption }}>
-      <Text style={{ fontSize: TYPE.panel.detail.size, lineHeight: TYPE.panel.detail.line, color: colors.critical }}>{children}</Text>
+      <Text style={{ fontSize: TYPE.panel.detail.size, lineHeight: TYPE.panel.detail.line, color: colors.error }}>{children}</Text>
     </View>
   );
 }

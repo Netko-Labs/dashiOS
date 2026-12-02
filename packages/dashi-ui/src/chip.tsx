@@ -1,13 +1,14 @@
 /**
  * The one status chip (UI-12): a state in a few words, never a control. 18
- * tall, a pill, 11 SemiBold on its tone's wash ("Connected" on the agents'
- * wash); in a toolbar it is VS-5's 24, 12 SemiBold. A tone says the job:
- * neutral, an agent's, a failure (ume), a caution (broth), done (moss words
- * on the neutral wash: done is not "on").
+ * tall, a pill, 11 SemiBold; in a toolbar it is VS-5's 24, 12 SemiBold. A
+ * tone says the job: neutral (the quiet fill under sub words), or a colour's
+ * fill under white words in both modes (CO-14: Ristretto's inks hold 4.5:1
+ * only on paper, so a colour never carries its own words on a wash): an
+ * agent's mauve ("Connected"), a failure red, a caution peach, done green.
  */
 
 import { Image, Svg, Text, View } from "@mirinjs/metal";
-import { pill, SPACE, TYPE, useColors, WEIGHT } from "./theme/index.ts";
+import { ON_COLOUR, pill, SPACE, TYPE, toneOf, useColors, useDark, WEIGHT } from "./theme/index.ts";
 import type { Palette } from "./theme/palette.ts";
 
 export type ChipTone = "neutral" | "agent" | "danger" | "warning" | "success";
@@ -15,20 +16,13 @@ export type ChipTone = "neutral" | "agent" | "danger" | "warning" | "success";
 /** Its measures: the two heights, the inset, a glyph and its gap. */
 export const CHIP = { height: 18, toolbarHeight: 24, inset: SPACE.s + SPACE.px, toolbarInset: SPACE.gap, glyph: 11, toolbarGlyph: 13, gap: SPACE.xs } as const;
 
-/** A tone's wash and words. */
-export function chipColors(tone: ChipTone, colors: Palette): { wash: string; ink: string } {
-  switch (tone) {
-    case "agent":
-      return { wash: colors.agentWash, ink: colors.agentInk };
-    case "danger":
-      return { wash: colors.umeWash, ink: colors.ume };
-    case "warning":
-      return { wash: colors.brothWash, ink: colors.broth };
-    case "success":
-      return { wash: colors.button, ink: colors.moss };
-    case "neutral":
-      return { wash: colors.button, ink: colors.textMuted };
-  }
+/** The colour each coloured tone wears (CO-1's roles). */
+const TONE_COLOUR = { agent: "mauve", danger: "red", warning: "peach", success: "green" } as const;
+
+/** A tone's ground and words. */
+export function chipColors(tone: ChipTone, colors: Palette, dark: boolean): { wash: string; ink: string } {
+  if (tone === "neutral") return { wash: colors.button, ink: colors.textMuted };
+  return { wash: toneOf(TONE_COLOUR[tone], dark).fill, ink: ON_COLOUR };
 }
 
 export function Chip({
@@ -49,7 +43,7 @@ export function Chip({
   testID?: string;
 }) {
   const colors = useColors();
-  const { wash, ink } = chipColors(tone, colors);
+  const { wash, ink } = chipColors(tone, colors, useDark());
   const toolbar = size === "toolbar";
   const height = toolbar ? CHIP.toolbarHeight : CHIP.height;
   return (

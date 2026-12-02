@@ -1,8 +1,9 @@
 /**
  * Ristretto, Mochi's palette (docs/design.html "Colour", CO-1; decisions.md D830): Catppuccin's fourteen colours
- * and its grey, overlay, made louder, with every tone the frames paint. Values only: nothing reads this file yet
- * (z2 moves the kit and every module onto it, and palette.ts, tints.ts and inks.ts go then). H24 binds these
- * values to design.html's tables, and H23 holds every colour in theme/ to them (scripts/check-design-colours.ts).
+ * and its grey, overlay, made louder, with every tone the frames paint. Values only: the kit draws every colour
+ * from them (z2, D860: palette.ts, controls.ts, surface.ts, gtk.ts, sets.ts, and tones.ts for a colour by its
+ * job). H24 binds these values to design.html's tables, and H23 holds every colour in theme/ to them
+ * (scripts/check-design-colours.ts).
  * From `dashi-0.10.0-design/vision-v1/mochi/palette.json` (1 Dec 2026), byte for byte. Hex is sRGB.
  *
  * Colours derived from Catppuccin (https://catppuccin.com, github.com/catppuccin/palette v1.8.0), MIT licence,

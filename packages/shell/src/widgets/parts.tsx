@@ -25,16 +25,28 @@ export function cut(text: string, max: number): string {
 export function Lab({ children, strong, max = 30 }: { children: string; strong?: boolean; max?: number }) {
   const c = useCard();
   return (
-    <Text style={{ fontSize: TYPE.inks.small.size, fontWeight: WEIGHT.semibold, color: strong ? c.ink : c.secondary }}>{cut(children.toUpperCase(), max)}</Text>
+    <Text style={{ fontSize: TYPE.widget.small.size, fontWeight: WEIGHT.semibold, color: strong ? c.ink : c.secondary }}>
+      {cut(children.toUpperCase(), max)}
+    </Text>
   );
 }
 
-/** A small line in the tertiary ink: one line, cut with an ellipsis at `max`. */
+/** A small line in the sub colour (words are the text and sub, CO-11): one line, cut with an ellipsis at `max`. */
 export function Meta({ children, max = 32 }: { children: string; max?: number }) {
   const c = useCard();
   return (
-    <Text numberOfLines={1} style={{ fontSize: TYPE.panel.detail.size, color: c.tertiary }}>
+    <Text numberOfLines={1} style={{ fontSize: TYPE.panel.detail.size, color: c.secondary }}>
       {cut(children, max)}
+    </Text>
+  );
+}
+
+/** "needs you" in attention's pink (CO-11, CO-15): an agent in this card asks. */
+export function NeedsYou() {
+  const c = useCard();
+  return (
+    <Text numberOfLines={1} style={{ fontSize: TYPE.panel.detail.size, fontWeight: WEIGHT.semibold, color: c.attention }}>
+      needs you
     </Text>
   );
 }
@@ -65,7 +77,7 @@ export function Words({ children, lines = 1, ink, max = 40 }: { children: string
   return (
     <Text
       {...(lines === 1 ? { numberOfLines: 1 as const } : {})}
-      style={{ fontSize: TYPE.inks.body.size, lineHeight: TYPE.body.line, color: ink ? c.ink : c.secondary }}
+      style={{ fontSize: TYPE.widget.body.size, lineHeight: TYPE.body.line, color: ink ? c.ink : c.secondary }}
     >
       {lines === 1 ? cut(children, max) : children}
     </Text>
@@ -76,8 +88,9 @@ export function Words({ children, lines = 1, ink, max = 40 }: { children: string
 const NUM = { unitLeast: 14, unitScale: 0.3 } as const;
 
 /**
- * The one number (role "value"): printed in the card's ink, its unit beside
- * it at max(14, 0.3 em) in the same ink, weight 400 (#12). Inter Display,
+ * The one number (role "value"): printed in the card's colour (its ink by
+ * day, its Dark tone by night, CO-11), its unit beside it at max(14, 0.3 em)
+ * in the same colour, weight 400 (#12). Inter Display,
  * its weight following the value (#14: `weight` 0–1 → 300 to 500) where the
  * host draws it, Regular or Medium on an older one (lib/numerals.ts).
  */
@@ -111,7 +124,8 @@ export function Num({
   );
 }
 
-export function Glyph({ name, size = 14, tone = "ink" }: { name: GlyphName; size?: number; tone?: "ink" | "value" | "secondary" | "tertiary" }) {
+/** A glyph in the text, the sub, or the card's colour (`mark`: its Light tone by day, its Dark tone by night). */
+export function Glyph({ name, size = 14, tone = "ink" }: { name: GlyphName; size?: number; tone?: "ink" | "mark" | "secondary" }) {
   const c = useCard();
   return <Svg markup={glyph(name)} size={size} color={c[tone]} />;
 }
@@ -143,8 +157,9 @@ const GLYPH_NAMES: Partial<Record<GlyphName, string>> = { plus: "Add a minute", 
 
 /**
  * A widget's button: the kit's Button in the inks look, in the card's own
- * colours (on air or on glass too), 26 tall; or a round GlyphButton, 30
- * (60 wide when it leads, filled).
+ * colours (on air or on glass too), the one that goes ahead the accent under
+ * white (CO-11), 26 tall; or a round GlyphButton, 30 (60 wide when it leads,
+ * filled).
  */
 export function Btn({
   label,
@@ -211,8 +226,8 @@ export function Blank({ what, width }: { what?: string; width: number | "fill" }
         ...(fill ? { flex: 1, minWidth: 0, marginRight: BLANK_LOCK_ROOM } : {}),
       }}
     >
-      {what ? <Text style={{ fontSize: TYPE.inks.label.size, fontWeight: WEIGHT.semibold, color: c.tertiary }}>{what.toUpperCase()}</Text> : null}
-      <View style={{ height: 1, marginBottom: SPACE.xxs, backgroundColor: c.tertiary, ...(fill ? { flex: 1, minWidth: BLANK_LEAST } : { width }) }} />
+      {what ? <Text style={{ fontSize: TYPE.widget.label.size, fontWeight: WEIGHT.semibold, color: c.secondary }}>{what.toUpperCase()}</Text> : null}
+      <View style={{ height: 1, marginBottom: SPACE.xxs, backgroundColor: c.faint, ...(fill ? { flex: 1, minWidth: BLANK_LEAST } : { width }) }} />
     </View>
   );
 }
@@ -222,17 +237,18 @@ export function Private({ what, width, children }: { what: string; width: number
   return useRedacted() ? <Blank what={what} width={width} /> : children;
 }
 
-/** The "Now" tag: 18 tall, the tally's dot 7 (CO-12). */
+/** The "Now" tag: 18 tall, its dot 7 (CO-12). */
 const NOW_TAG = { height: 18, dot: 7 } as const;
 
 /** How the "Now" tag breathes, where the host can (round five: one opacity loop, still under Reduce Motion). */
 export const NOW_BREATH = { from: 0.4, to: 1, periodMs: 2000, fps: 4 } as const;
 
 /**
- * The "Now" tag on the card on air (CO-12, frost-objects board 22): the tally's 7-point vermilion dot
- * beside "Now" in the card's ink, as the bar's capsule carries it; it breathes on a host that takes `pulse`.
+ * The "Now" tag on the card on air (CO-12, frost-objects board 22, D844): a 7-point dot in the holder's own
+ * colour (the card's mark: a timer sky, music pink, an agent mauve) beside "Now" in the text, as the bar's
+ * capsule carries it; it breathes on a host that takes `pulse`.
  */
-export function NowTag({ tally }: { tally: string }) {
+export function NowTag() {
   const { pulse } = useHostAbilities();
   const c = useCard();
   return (
@@ -241,14 +257,14 @@ export function NowTag({ tally }: { tally: string }) {
       {...(pulse ? { pulse: NOW_BREATH } : {})}
       style={{ flexDirection: "row", alignItems: "center", gap: SPACE.s, height: NOW_TAG.height }}
     >
-      <View testID="now-dot" style={{ width: NOW_TAG.dot, height: NOW_TAG.dot, borderRadius: pill(NOW_TAG.dot), backgroundColor: tally }} />
+      <View testID="now-dot" style={{ width: NOW_TAG.dot, height: NOW_TAG.dot, borderRadius: pill(NOW_TAG.dot), backgroundColor: c.mark }} />
       <Text style={{ fontSize: TYPE.caption.size, fontWeight: WEIGHT.semibold, color: c.ink }}>Now</Text>
     </View>
   );
 }
 
-/** A live item on standby: a hollow ring in the tertiary ink. */
+/** A live item on standby: a hollow ring in faint (it needn't be read). */
 export function Standby() {
   const c = useCard();
-  return <View testID="standby" style={{ width: 8, height: 8, borderRadius: RADIUS.check, borderWidth: 1.3, borderColor: c.tertiary }} />;
+  return <View testID="standby" style={{ width: 8, height: 8, borderRadius: RADIUS.check, borderWidth: 1.3, borderColor: c.faint }} />;
 }

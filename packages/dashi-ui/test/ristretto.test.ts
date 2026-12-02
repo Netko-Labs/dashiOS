@@ -1,6 +1,6 @@
 // Ristretto's values hold what design.html says of them (CO-1, CO-6, CO-14): each ink 4.5:1 on paper, each deep
 // tone white-ready (words 4.5:1, a glyph 3:1), no two colours closer than 0.108 in OKLab, and by night nothing dark
-// on a colour. Values only: nothing in the kit reads them yet (z2).
+// on a colour. The kit's palettes are drawn from them (z2); contrast.test.ts and accent.test.ts hold those.
 import { describe, expect, test } from "bun:test";
 import {
   ACCENT_CHOICES,

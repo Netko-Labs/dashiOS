@@ -1,7 +1,7 @@
 /**
- * The ink ring of widget edit mode (frost-objects board 22, D792): round the card being edited and the
- * gallery's picked size, `width` of ink, `out` outside the card, its corner the card's plus that. Ink,
- * never the accent: editing isn't choosing (H23); purple stays the keyboard's (KB-2).
+ * The ring of widget edit mode (frost-objects board 22, D792): round the card being edited and the gallery's
+ * picked size, `width` of the text colour, `out` outside the card, its corner the card's plus that. The text,
+ * never the accent: editing isn't choosing (CO-9, D767); lavender stays the keyboard's (KB-2).
  */
 
 import { RADIUS } from "@dashi/ui";

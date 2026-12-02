@@ -5,9 +5,10 @@
  * disabled ink, so `**` and `#` stay in the text but step back; elsewhere a
  * bullet's dot is muted, a table's rows and a rule's place have no ink (the
  * page draws them under the field), and a
- * ticked box is moss (done is not selected); the search's words sit on a
- * broth wash. Which runs take a press (a box, a link) comes back beside
- * them. Pure.
+ * ticked box is success's green (done is not chosen); the search's words
+ * sit on Find's yellow (CO-16: a 40 % wash under the text by day, the deep
+ * tone under white by night). Which runs take a press (a box, a link) comes
+ * back beside them. Pure.
  */
 
 import { CLEAR, type Palette, TYPE, WEIGHT } from "@dashi/ui";
@@ -17,7 +18,7 @@ import type { Span } from "./markup.ts";
 import type { Shown } from "./project.ts";
 import { BODY_SIZE, headingSize } from "./sizes.ts";
 
-export type Ink = Pick<Palette, "textMuted" | "textDisabled" | "moss" | "button" | "brothWash">;
+export type Ink = Pick<Palette, "textMuted" | "textDisabled" | "success" | "button" | "findWash" | "onWash">;
 
 /** A span that takes a press: a checklist box, or a link. */
 export type Pressable = Extract<Span, { kind: "box" | "link" }>;
@@ -62,13 +63,13 @@ function runOf(span: Shown, ink: Ink, rowSize: RowSize): TextRun | null {
     case "done":
       return { ...at, color: ink.textMuted, textDecorationLine: "line-through" };
     case "box":
-      return { ...at, color: span.checked ? ink.moss : ink.textMuted, fontWeight: WEIGHT.bold, press: true };
+      return { ...at, color: span.checked ? ink.success : ink.textMuted, fontWeight: WEIGHT.bold, press: true };
     case "link":
       return { ...at, textDecorationLine: "underline", press: true };
   }
 }
 
-/** The runs for `spans`, then a wash on each of `matches` (Find). */
+/** The runs for `spans`, then Find's yellow under each of `matches`, its words the wash's (white by night). */
 export function lookOf(spans: readonly Shown[], ink: Ink, matches: readonly Selection[] = [], rowSize: RowSize = () => BODY_SIZE): Look {
   const runs: TextRun[] = [];
   const pressable = new Map<number, Pressable>();
@@ -78,6 +79,6 @@ export function lookOf(spans: readonly Shown[], ink: Ink, matches: readonly Sele
     if (span.kind === "box" || span.kind === "link") pressable.set(runs.length, span);
     runs.push(run);
   }
-  for (const match of matches) runs.push({ start: match.start, end: match.end, backgroundColor: ink.brothWash });
+  for (const match of matches) runs.push({ start: match.start, end: match.end, backgroundColor: ink.findWash, color: ink.onWash });
   return { runs, pressable };
 }

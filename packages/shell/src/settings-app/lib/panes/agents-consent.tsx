@@ -1,6 +1,6 @@
 /**
  * Settings › Agents, the consent dashboard: each agent that may do
- * something for good, or is connected now ("Connected now" in shiso), with
+ * something for good, or is connected now ("Connected now" in the agents' mauve), with
  * what it may do, riskiest first, each in one line of what it means
  * (privacy-words.ts), and what it did lately (the settings it changed, with
  * Undo, and its last connection). Revoke takes back one permission, Revoke
@@ -88,7 +88,7 @@ export function givenWords(since: number | null, now: Date, locale?: string): st
 
 /**
  * The card's head (SE-8, a ListRow): the agent's name, where it runs,
- * "Connected now" on shiso's wash (the kit's Chip) while it is, and
+ * "Connected now" on the agents' mauve under white (the kit's Chip) while it is, and
  * Revoke all (kept in place, off, once all are revoked).
  */
 function AgentHead({ agent, onRevokeAll }: { agent: ShownCard; onRevokeAll: (() => void) | null }) {

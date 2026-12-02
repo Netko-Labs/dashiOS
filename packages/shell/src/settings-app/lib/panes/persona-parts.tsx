@@ -55,7 +55,7 @@ export function CapsulePreview({
         gap: SPACE.m,
         paddingLeft: mark === "dots" ? CAPSULE_INSET.dots : CAPSULE_INSET.disc,
         paddingRight: CAPSULE_INSET.end,
-        backgroundColor: colour.to,
+        backgroundColor: colour.fill,
         borderWidth: 1,
         borderColor: CAPSULE.line,
       }}
@@ -164,7 +164,7 @@ function useSaying(line: string, what: string, still: boolean): number | null {
 /** A swatch: 26 round, in a listbox 8 apart. */
 const SWATCH = { size: 26, gap: SPACE.m } as const;
 
-/** Six round swatches; the chosen one wears the ink ring (the choices are colours: PictureChoice's ink). */
+/** Six round swatches, each the colour the capsule wears (its deep tone, D857); the chosen one wears the ink ring (the choices are colours: PictureChoice's ink). */
 export function Swatches({ value, onChange }: { value: ColourId; onChange: (colour: Colour) => void }) {
   return (
     <View
@@ -183,7 +183,7 @@ export function Swatches({ value, onChange }: { value: ColourId; onChange: (colo
           radius={SWATCH.size / 2}
           onPress={() => onChange(colour)}
         >
-          <View style={{ width: SWATCH.size, height: SWATCH.size, borderRadius: SWATCH.size / 2, backgroundColor: colour.to }} />
+          <View style={{ width: SWATCH.size, height: SWATCH.size, borderRadius: SWATCH.size / 2, backgroundColor: colour.fill }} />
         </PictureChoice>
       ))}
     </View>

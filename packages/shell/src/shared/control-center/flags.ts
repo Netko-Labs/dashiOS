@@ -11,7 +11,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { isRecord } from "@dashi/shape";
-import { isAccentHex, setAppearanceSource } from "@dashi/ui";
+import { type AccentName, isAccentName, setAppearanceSource } from "@dashi/ui";
 import { useSyncExternalStore } from "react";
 
 export interface Flags {
@@ -28,13 +28,12 @@ export interface Flags {
   /** Night Shift: the screens' colors are warmed. */
   night: boolean;
   /**
-   * The accent's seed as the shell resolved it (appearance/accent.ts: a
-   * preset's, a picked colour, or the wallpaper's), so every app's process
-   * paints the same accent without finding the wallpaper's itself. Absent:
-   * Kombu. settings.json's `appearance.accent` is the person's choice; this
-   * is only what it came to.
+   * The accent as the shell resolved it (appearance/accent.ts: one of
+   * Ristretto's ten, CO-10), so every app's process paints the same accent.
+   * Absent: mauve, the default. settings.json's `appearance.accent` is the
+   * person's choice; this is only what it came to.
    */
-  accent?: string | undefined;
+  accent?: AccentName | undefined;
 }
 
 /** How long Focus was turned on for (design.html CC-6): an hour, until this evening, until tomorrow morning. */
@@ -56,7 +55,7 @@ export function parseFlags(text: string): Flags {
   if (!isRecord(value)) return DEFAULTS;
   const { dnd, dark, night, accent, dndUntil, dndFor } = value;
   const until = dnd === true && typeof dndUntil === "number" && Number.isFinite(dndUntil) && isFocusFor(dndFor) ? { dndUntil, dndFor } : {};
-  return { dnd: dnd === true, ...until, dark: dark === true, night: night === true, ...(isAccentHex(accent) ? { accent: accent.toUpperCase() } : {}) };
+  return { dnd: dnd === true, ...until, dark: dark === true, night: night === true, ...(isAccentName(accent) ? { accent } : {}) };
 }
 
 const same = (a: Flags, b: Flags): boolean =>

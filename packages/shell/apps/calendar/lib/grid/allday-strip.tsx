@@ -5,10 +5,10 @@
  * part picks the day; a double click makes an event there.
  */
 
-import { CLEAR, OPACITY, RADIUS, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { CLEAR, OPACITY, RADIUS, SPACE, TYPE, useColors, useDark, WEIGHT } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { type Day, dayPart, type Occurrence } from "../../../../src/shared/calendar/index.ts";
-import { inkOn, tint } from "../colors.ts";
+import { barFill, inkOn, markOf, tint } from "../colors.ts";
 import { titleOf } from "../format.ts";
 import { allDayOn, MONTH_CHIP_HEIGHT } from "../layout.ts";
 import { occurrenceKey, PICKED_RING } from "./event-block.tsx";
@@ -44,6 +44,7 @@ function AllDayBar({
   handlers: GridHandlers;
 }) {
   const colors = useColors();
+  const dark = useDark();
   const { drag, selectedEvent } = state;
   const key = occurrenceKey(occurrence);
   const dragged = drag?.moved === true && drag.occurrence !== undefined && occurrenceKey(drag.occurrence) === key;
@@ -65,14 +66,14 @@ function AllDayBar({
         paddingHorizontal: SPACE.xs,
         borderRadius: RADIUS.check,
         justifyContent: "center",
-        backgroundColor: color,
+        backgroundColor: barFill(color, dark),
         borderWidth: selectedEvent === key ? PICKED_RING : 0,
         borderColor: colors.text,
         opacity: dragged ? OPACITY.disabled : 1,
         focusRingColor: colors.focusRing,
       }}
     >
-      <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, fontWeight: WEIGHT.semibold, color: inkOn(color) }}>
+      <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, fontWeight: WEIGHT.semibold, color: inkOn() }}>
         {titleOf(occurrence.event)}
       </Text>
     </View>
@@ -99,6 +100,7 @@ function AllDayCell({
   handlers: GridHandlers;
 }) {
   const colors = useColors();
+  const dark = useDark();
   const { pending } = state;
   const pendingDay = pending?.allDay ? dayPart(pending.start) : null;
   const all = allDayOn(occurrences, day);
@@ -117,7 +119,7 @@ function AllDayCell({
         borderLeftWidth: RULE,
         borderColor: colors.separator,
         overflow: "hidden",
-        backgroundColor: ghost && covers(ghost, day) ? tint(colorOf(ghost.occurrence.calendarId), LANDING_WASH) : CLEAR,
+        backgroundColor: ghost && covers(ghost, day) ? tint(markOf(colorOf(ghost.occurrence.calendarId), dark), LANDING_WASH) : CLEAR,
       }}
     >
       {pending && day === pendingDay && (

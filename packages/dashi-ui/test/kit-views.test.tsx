@@ -13,6 +13,7 @@ import { PICTURE_CHOICE, PictureChoice, pictureRingRadius } from "../src/picture
 import { railTip, SidebarItem } from "../src/sidebar.tsx";
 import { controlPalette } from "../src/theme/controls.ts";
 import { lightColors } from "../src/theme/palette.ts";
+import { toneOf } from "../src/theme/tones.ts";
 import { AppWindow } from "../src/window.tsx";
 import { placeOf } from "../src/window-title.tsx";
 import { noop, windowKey } from "./support/controls-view.ts";
@@ -30,8 +31,8 @@ test("ErrorState: ume for what failed, broth for offline; a sentence, a message,
   );
   expect(node("failed")?.props.access).toMatchObject({ role: "alert" });
   expect(words(node("failed"))).toEqual(["Couldn’t open “Report.pdf”.", "It may have moved."]);
-  expect(json()).toContain(`"color":"${lightColors.ume}"`);
-  expect(json()).toContain(`"color":"${lightColors.broth}"`);
+  expect(json()).toContain(`"color":"${lightColors.error}"`);
+  expect(json()).toContain(`"color":"${lightColors.warning}"`);
   root.unmount();
 });
 
@@ -121,7 +122,7 @@ describe("MonthGrid", () => {
     expect(addMonths(2026, 11, 1)).toEqual({ year: 2027, month: 0 });
     expect(dayKey({ year: 2026, month: 10, date: 24 })).toBe("2026-11-24");
   });
-  test("today is an ink disc, the chosen day the selection wash, a marked day an ink dot; ‹ › step the month", async () => {
+  test("today is Calendar's red under white, the chosen day the chosen row's wash, a marked day a dot; ‹ › step the month", async () => {
     const steps: number[] = [];
     const today = { year: 2026, month: 10, date: 24 };
     const { node, host, root } = await sent(
@@ -138,14 +139,14 @@ describe("MonthGrid", () => {
       />,
     );
     expect(words(node("m:title"))).toEqual(["November 2026"]);
-    expect(node("m:2026-11-24")?.props.background).toBe(lightColors.primary);
+    expect(node("m:2026-11-24")?.props.background).toBe(toneOf("red", false).fill);
     expect(node("m:2026-11-26")?.props.background).toBe(lightColors.selectionWash);
     expect(JSON.stringify(node("m:2026-11-25"))).toContain(`"background":"${lightColors.text}"`);
     expect(node("m:2026-11-24")?.props.access).toMatchObject({ role: "button", label: "Tuesday, November 24, 2026" });
     host.emit({ type: "press", nodeId: root.nodeId("m:next") ?? "" });
     host.emit({ type: "press", nodeId: root.nodeId("m:previous") ?? "" });
     expect(steps).toEqual([1, -1]);
-    expect(JSON.stringify(node("m:2026-11-24"))).not.toContain(lightColors.selection.toLowerCase());
+    expect(JSON.stringify(node("m:2026-11-24"))).not.toContain(lightColors.selection);
     root.unmount();
   });
 });

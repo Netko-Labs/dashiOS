@@ -16,10 +16,11 @@ import { useControlColors } from "./panel/index.ts";
 import { CLEAR, OPACITY, SPACE, TYPE, useColors, WEIGHT } from "./theme/index.ts";
 
 /** The ring's width, the room between it and the picture, and the caption's gap. */
-export const PICTURE_CHOICE = { ring: 2.5, room: SPACE.xxs, gap: SPACE.xs } as const;
+/** The accent's ring 2.5 round a chosen picture; 2 in the text colour round a chosen colour (CO-9). */
+export const PICTURE_CHOICE = { ring: 2.5, inkRing: 2, room: SPACE.xxs, gap: SPACE.xs } as const;
 
 /** The ring's outer radius for a picture of this radius with this room: concentric with it. */
-export const pictureRingRadius = (radius: number, room: number = PICTURE_CHOICE.room): number => radius + room + PICTURE_CHOICE.ring;
+export const pictureRingRadius = (radius: number, room: number = PICTURE_CHOICE.room, ring: number = PICTURE_CHOICE.ring): number => radius + room + ring;
 
 export interface PictureChoiceProps {
   testID: string;
@@ -63,10 +64,12 @@ export function PictureChoice({
 }: PictureChoiceProps) {
   const colors = useColors();
   const panel = useControlColors();
-  const on = look === "panel" ? panel.on : colors.selection;
+  // A ring is a line in the accent (CO-9, CO-10): its ink by day, its Dark tone by night, in either look.
+  const on = colors.accentInk;
   const ink = look === "panel" ? panel.text : colors.text;
   const muted = look === "panel" ? panel.muted : colors.textMuted;
-  const outer = pictureRingRadius(radius, room);
+  const ringWidth = ring === "ink" ? PICTURE_CHOICE.inkRing : PICTURE_CHOICE.ring;
+  const outer = pictureRingRadius(radius, room, ringWidth);
   return (
     <View
       testID={testID}
@@ -92,7 +95,7 @@ export function PictureChoice({
           ...(grow ? { alignSelf: "stretch" } : {}),
           padding: room,
           borderRadius: outer,
-          borderWidth: PICTURE_CHOICE.ring,
+          borderWidth: ringWidth,
           borderColor: chosen ? (ring === "ink" ? ink : on) : CLEAR,
           alignItems: "center",
           justifyContent: "center",

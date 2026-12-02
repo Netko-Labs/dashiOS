@@ -10,9 +10,10 @@
  * glyphs.
  */
 
-import { Checkbox, MORE, SidebarItem, SidebarSection, SPACE, ToolbarButton } from "@dashi/ui";
+import { Checkbox, MORE, SidebarItem, SidebarSection, SPACE, ToolbarButton, useDark } from "@dashi/ui";
 import { ScrollView, View } from "@mirinjs/metal";
 import type { Calendar } from "../../../../src/shared/calendar/index.ts";
+import { tileOf } from "../colors.ts";
 import { CALENDAR, IMPORT, PLUS } from "../glyphs.ts";
 import { MiniMonth, type MiniMonthProps } from "./mini-month.tsx";
 
@@ -57,6 +58,7 @@ function CalendarRow({
   onChoose: () => void;
   onMenu: (x: number, y: number) => void;
 }) {
+  const dark = useDark();
   return (
     <View testID={`calendar-row:${calendar.id}`} onContextMenu={(event) => onMenu(event.x, event.y)} style={{ flexDirection: "column", flexShrink: 0 }}>
       <SidebarItem
@@ -64,7 +66,7 @@ function CalendarRow({
         label={calendar.name}
         selected={chosen}
         rail={rail}
-        tile={{ glyph: CALENDAR, tint: calendar.color }}
+        tile={{ glyph: CALENDAR, tint: tileOf(calendar.color, dark) }}
         {...(rail && !visible ? { badge: "Hidden" } : {})}
         onPress={onChoose}
         accessory={

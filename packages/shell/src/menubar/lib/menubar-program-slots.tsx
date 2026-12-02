@@ -235,7 +235,7 @@ export function useStatusSlots(sources: StatusSources, popover: Popover | null, 
           : null,
       ),
     openSound: () => void menus.toggleControlCenter(appName, "sound", output),
-    pill: usePill(sources.pill, colors.agent),
+    pill: usePill(sources.pill, colors.agentInk),
   };
   const { battery, network, volume } = useSystem(system);
   const { menuBar } = useSettings(settings).data;

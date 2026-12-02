@@ -9,7 +9,8 @@
 
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { type AppLook, accentFill, DEFAULT_STYLE, detectLook, type GtkStyle, nearestAccent, realProbes } from "../shared/appearance/index.ts";
+import type { AccentName } from "@dashi/ui";
+import { type AppLook, DEFAULT_STYLE, detectLook, type GtkStyle, gnomeAccent, realProbes } from "../shared/appearance/index.ts";
 import type { FlagsStore } from "../shared/control-center/index.ts";
 import { hasProgram, type Run, run } from "../system/exec.ts";
 import { type AppCommand, appThemeCommands, appThemeGate, type Gate, readCompositorEnviron } from "./apps.ts";
@@ -62,10 +63,10 @@ export class AppThemeSync {
 
   constructor(private readonly deps: Pick<AppearanceDeps, "has" | "run" | "look">) {}
 
-  /** Resolves when the commands for these values (and any before them) have finished. `accent` is the seed; null is Kombu. */
-  apply(dark: boolean, accent: string | null = null): Promise<void> {
-    // The portal's and gsettings' accent is a name: the GNOME accent nearest the accent as Light draws it.
-    const look: AppLook | undefined = this.deps.look?.accent ? { ...this.deps.look, accent: nearestAccent(accentFill(accent)) } : this.deps.look;
+  /** Resolves when the commands for these values (and any before them) have finished. `accent` null is the default, mauve. */
+  apply(dark: boolean, accent: AccentName | null = null): Promise<void> {
+    // The portal's and gsettings' accent is a name: the libadwaita accent the theme names for the person's (D858).
+    const look: AppLook | undefined = this.deps.look?.accent ? { ...this.deps.look, accent: gnomeAccent(accent) } : this.deps.look;
     const key = `${dark}|${look?.accent ?? ""}`;
     if (this.applied === key) return this.queue;
     this.applied = key;

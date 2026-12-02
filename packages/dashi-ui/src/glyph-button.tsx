@@ -107,9 +107,10 @@ function WindowGlyphButton({
 
 /** The inks look: round, 30 (60 wide), a hairline ring at rest or the card's fill; the glyph in ink or on the fill. */
 function InksGlyphButton({ glyph, label, onPress, testID, filled, disabled, focusable = true, focused, inks, wide }: GlyphButtonProps) {
-  const { focusRing } = useColors();
+  const colors = useColors();
   const dark = useDark();
-  const c = inks ?? inksButtonColors(dark);
+  const { focusRing } = colors;
+  const c = inks ?? inksButtonColors(colors, dark);
   const state = useControlState({ disabled, focused });
   const m = GLYPH_BUTTON.inks;
   const rest = filled ? c.fill : CLEAR;

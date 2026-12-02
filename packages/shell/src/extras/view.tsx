@@ -119,7 +119,15 @@ export function ExtraItem({ extra, open, onMenu, onActivate, tile = false, acces
       {extra.attention && (
         <View
           testID={`extra-attention:${extra.key}`}
-          style={{ position: "absolute", top: 2, right: 3, width: SIGN.dot, height: SIGN.dot, borderRadius: pill(SIGN.dot), backgroundColor: colors.critical }}
+          style={{
+            position: "absolute",
+            top: 2,
+            right: 3,
+            width: SIGN.dot,
+            height: SIGN.dot,
+            borderRadius: pill(SIGN.dot),
+            backgroundColor: colors.attentionMark,
+          }}
         />
       )}
     </View>

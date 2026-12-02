@@ -123,7 +123,8 @@ function Dots({ still }: { still: boolean }) {
             width: VOICE_DOT,
             height: VOICE_DOT,
             borderRadius: pill(VOICE_DOT),
-            backgroundColor: colors.agent,
+            // A mark, not a fill: the agents' bright tone by night (CO-14).
+            backgroundColor: colors.agentInk,
             opacity: still || dot === lit ? 1 : OPACITY.disabled,
           }}
         />

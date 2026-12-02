@@ -21,7 +21,6 @@ import { type Measures, STANDARD, useMeasures } from "./measures.ts";
 
 export const ROW_HEIGHT = STANDARD.row;
 export const HEAD_HEIGHT = STANDARD.head;
-const BAR = { width: 3, height: 20 };
 /** Left of a row's name: its padding, icon, and the gap after it. */
 export const nameIndent = (m: Measures): number => 10 + m.icon + 10;
 
@@ -35,14 +34,14 @@ const DOT = 6;
 /** The stop square at a running agent's right end, as the menu bar's pill draws it. */
 const STOP = 9;
 
-/** A tone's ink (an extension's tag or glyph); on the selection's wash, the selection's ink. */
+/** A tone's ink (an extension's tag or glyph); on the chosen row, the chosen row's words. */
 export const toneInk = (colors: Palette, tone: Tone | undefined): string =>
-  tone === "moss"
-    ? colors.moss
-    : tone === "ume"
-      ? colors.criticalInk
-      : tone === "broth"
-        ? colors.broth
+  tone === "success"
+    ? colors.success
+    : tone === "error"
+      ? colors.error
+      : tone === "warning"
+        ? colors.warning
         : tone === "accent"
           ? colors.accentInk
           : tone === "secondary" || tone === "tertiary"
@@ -65,11 +64,11 @@ function Icon({ icon, m, agent }: { icon: RowIcon; m: Measures; agent?: Row["age
     <View
       style={{ width: m.icon, height: m.icon, borderRadius: m.icon * 0.24, alignItems: "center", justifyContent: "center", backgroundColor: colors.button }}
     >
-      <Svg markup={icon.glyph} size={m.glyph} color={agent === "ask" ? colors.agent : toneInk(colors, icon.tone)} />
+      <Svg markup={icon.glyph} size={m.glyph} color={agent === "ask" ? colors.attentionMark : toneInk(colors, icon.tone)} />
       {agent === "dot" && (
         <View
           testID="launcher:agent-dot"
-          style={{ position: "absolute", right: -1, bottom: -1, width: DOT, height: DOT, borderRadius: DOT / 2, backgroundColor: colors.agent }}
+          style={{ position: "absolute", right: -1, bottom: -1, width: DOT, height: DOT, borderRadius: DOT / 2, backgroundColor: colors.agentInk }}
         />
       )}
     </View>
@@ -151,24 +150,6 @@ function RightEnd({ row, digit, quiet, m }: { row: Row; digit: number | undefine
   return null;
 }
 
-/** The selected row's 3 px bar at its left edge (CO-6), centred on a row's height (a question's first line). */
-function SelectionBar({ m }: { m: Measures }) {
-  const colors = useColors();
-  return (
-    <View
-      style={{
-        position: "absolute",
-        left: 0,
-        top: (m.row - BAR.height) / 2,
-        width: BAR.width,
-        height: BAR.height,
-        borderRadius: RADIUS.thumb,
-        backgroundColor: colors.selectionBar,
-      }}
-    />
-  );
-}
-
 /** A row's name: one line, or a question's words wrapped. An extension's name may be long (a pull request's title): it gives way too, with its words after it. */
 function Title({ row, ink, m }: { row: Row; ink: string; m: Measures }) {
   return (
@@ -191,9 +172,9 @@ function Title({ row, ink, m }: { row: Row; ink: string; m: Measures }) {
 export function ResultRow({ row, selected, onPress, onHover, onContextMenu, digit, onStop, access }: ResultRowProps) {
   const colors = useColors();
   const m = useMeasures();
-  // On the wash every word is ink: muted ink there would fall under 4.5:1. A destructive row stays red, selected or not.
-  // Ask's words are shiso until it is selected: then they are the selection's ink, like any row's.
-  const ink = row.danger ? colors.criticalInk : selected ? colors.onSelection : row.agent === "ask" ? colors.agentInk : colors.text;
+  // On the chosen row every word is its words (CO-9: the text by day, white by night). A destructive row is red's ink at
+  // rest and the chosen row's once chosen, as a menu's is (CO-7); Ask's words are the agents' mauve until it is chosen.
+  const ink = selected ? colors.onSelection : row.danger ? colors.error : row.agent === "ask" ? colors.agentInk : colors.text;
   const quiet = selected ? colors.onSelection : colors.textMuted;
   return (
     <View
@@ -217,7 +198,6 @@ export function ResultRow({ row, selected, onPress, onHover, onContextMenu, digi
         ...(selected ? { backgroundColor: colors.selectionWash } : {}),
       }}
     >
-      {selected && <SelectionBar m={m} />}
       <Icon icon={row.icon} m={m} {...(row.agent ? { agent: row.agent } : {})} />
       <View style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: SPACE.m }}>
         <Title row={row} ink={ink} m={m} />
@@ -240,7 +220,7 @@ export function ResultRow({ row, selected, onPress, onHover, onContextMenu, digi
         )}
         {row.detail !== undefined && (
           <View style={{ flexShrink: 1, minWidth: 0, ...(row.long ? { maxWidth: DETAIL_BESIDE_LONG } : {}) }}>
-            <Text numberOfLines={1} style={{ fontSize: m.detail, color: row.attention && !selected ? colors.broth : quiet }}>
+            <Text numberOfLines={1} style={{ fontSize: m.detail, color: row.attention && !selected ? colors.attention : quiet }}>
               {row.detail}
             </Text>
           </View>

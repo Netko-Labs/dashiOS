@@ -2,8 +2,8 @@
  * One notification banner: icon, summary, a short body, and a button for each
  * action beyond `default` (a click anywhere else runs `default`, or just
  * dismisses). Regular glass, 356 wide, radius 18, shadow xl (NO-5, NO-6,
- * D766): its words and small Buttons read the glass (the vibrant inks, the
- * glass control edge). Each banner is its own overlay surface, because a
+ * D766): its words and small Buttons read the glass (Ristretto's text and
+ * sub, the glass control edge: GL-1, D838). Each banner is its own overlay surface, because a
  * Metal host can't resize or move its layer surface yet; `bannerHeight` says
  * how tall to make it so the stack (stack.ts) can place them in their lane.
  */

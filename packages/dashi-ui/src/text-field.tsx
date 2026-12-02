@@ -63,7 +63,7 @@ export function TextField({
   const surface = useSurface();
   const m = TEXT_FIELD;
   const size = look === "panel" ? TYPE.panel.body.size : TYPE.body.size;
-  const edge = invalid ? colors.critical : colors.controlEdge;
+  const edge = invalid ? colors.error : colors.controlEdge;
   const lead = glyph === undefined ? m.padding : m.glyphInset + m.glyph + m.glyphGap;
   const plain = glyph === undefined && (message === undefined || message === "") && !disabled;
   const sizing = plain && width !== undefined ? { width } : { flex: 1 };
@@ -91,7 +91,7 @@ export function TextField({
         color: colors.text,
         placeholderColor: colors.textDisabled,
         borderColor: edge,
-        focusBorderColor: invalid ? colors.critical : colors.focusRing,
+        focusBorderColor: invalid ? colors.error : colors.focusRing,
       }}
     />
   );
@@ -113,7 +113,7 @@ export function TextField({
       </View>
       {message !== undefined && message !== "" && (
         <View testID={`${testID}:message`}>
-          <Text style={{ fontSize: TYPE.caption.size, lineHeight: TYPE.caption.line, color: invalid ? colors.ume : colors.textMuted }}>{message}</Text>
+          <Text style={{ fontSize: TYPE.caption.size, lineHeight: TYPE.caption.line, color: invalid ? colors.error : colors.textMuted }}>{message}</Text>
         </View>
       )}
     </View>

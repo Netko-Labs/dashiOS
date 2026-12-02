@@ -6,7 +6,7 @@
  * the version. A tool says how to use it ("Type ripgrep in Terminal").
  */
 
-import { Button, Group, INK_TILE, ON_TINT, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { Button, Group, INK_TILE, ON_COLOUR, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
 import { ScrollView, Svg, Text, View } from "@mirinjs/metal";
 import type { CatalogEntry, Offer } from "../../../src/shared/software/index.ts";
 import { useCatalog, useOfferState } from "./catalog-hooks.ts";
@@ -72,7 +72,7 @@ export function PackagePage({ entry, offer }: { entry: CatalogEntry; offer: Offe
                 justifyContent: "center",
               }}
             >
-              <Svg markup={TERMINAL} size={TOOL_GLYPH} color={ON_TINT} />
+              <Svg markup={TERMINAL} size={TOOL_GLYPH} color={ON_COLOUR} />
             </View>
           ) : (
             <AppIcon {...icon} name={entry.name} size={PAGE_ICON} />

@@ -1,298 +1,212 @@
-/** Dashi's colors, in a light and a dark set that fill the same names. */
+/**
+ * Dashi's colours, in a Light and a Dark set that fill the same names: Ristretto's (docs/design.html "Colour",
+ * CO-1; decisions.md D860), on milk by day and on true black by night. Every value is one of `ristretto.ts`'s
+ * tones or neutrals (at an alpha where it is a wash or a line), drawn here by job; the accent's keys are the
+ * default accent's, mauve, and `paletteFor` draws the person's choice into them (accent/).
+ */
 
-/** Every color the shell paints with; light and dark fill the same names. */
+import { accentTokens, DEFAULT_ACCENT } from "./accent/index.ts";
+import { deepen } from "./lib/oklch.ts";
+import { RISTRETTO, RISTRETTO_NEUTRALS } from "./ristretto.ts";
+import { ON_COLOUR, toneOf } from "./tones.ts";
+
+/** Every colour the shell paints with; Light and Dark fill the same names. */
 export interface Palette {
+  /** Words: Ristretto's text. */
   text: string;
+  /** Secondary words: Ristretto's sub, a grey of its own (TY, D838). */
   textMuted: string;
-  /** Ink for what can't be used right now: a dimmed menu row or button. */
+  /** What can't be used right now, or needn't be read: Ristretto's faint. */
   textDisabled: string;
+  /** The bar's and the Dock's fills where glass isn't drawn: the window's ground, translucent. */
   menuBar: string;
-  /** The hairline along the menu bar's bottom edge, as on the Mac: it is what separates glass from windows. */
+  /** The hairline along the bar's foot and round a window (DE-2): it is what separates glass from windows. */
   menuBarEdge: string;
   dock: string;
   dockBorder: string;
   hover: string;
+  /** Between rows: Ristretto's line. */
   separator: string;
+  /** The Dock's running dot: the text (white by night). */
   dot: string;
-  /** Overlays that hold text (launcher, shortcut sheet): opaque until the compositor can blur behind them (DE-4, D697). */
+  /** Overlays that hold words, opaque where glass isn't drawn (DE-4). */
   launcher: string;
-  /** Dropdowns and Control Center: opaque, since nothing blurs what is behind them yet (DE-4, D697). */
+  /** A window's own menu: solid, its card (VS-3). */
   menu: string;
-  /** Every menu's edge, the menu bar's and a window's alike: a dark hairline in Light, true black's 12% edge in Dark, where a shadow has nothing to darken. */
+  /** Every menu's edge: a 12 % hairline in both modes. */
   menuEdge: string;
-  /** The on-screen display (volume, brightness): glass with ink segments. */
+  /** The on-screen display where glass isn't drawn. */
   osd: string;
-  osdOn: string;
-  osdOff: string;
-  /** A battery at its last few percent: ume, as `critical`. */
+  /** A battery at its last few percent: error's ink (CO-13). */
   batteryLow: string;
-  /**
-   * Kombu, the person's color, and it means on or chosen and nothing else:
-   * the selected row, a chosen pill, a switch that is on, a tick. White on
-   * it is AA (5.1:1), so it is a little deeper than the brand's #3E8A72.
-   * Never a decoration, a hover, an icon at rest, a button or a ring.
-   */
+  /** The accent under white words: a switch, a tick, a lit menu row, a chosen pill or segment, a count (CO-2). */
   selection: string;
-  /** Kombu under the pointer, and pressed: a chosen thing deepens, never lightens, so white on it stays AA. */
+  /** A step deeper under the pointer, and another while held (D833): white only gains. */
   selectionHover: string;
   selectionPressed: string;
-  /**
-   * The one primary button (button-look.ts): ink. The ink itself under
-   * `onPrimary` words in Light, the light ink under black words in Dark. It
-   * steps toward the page under the pointer and more while held (lighter in
-   * Light, where ink to black can't be seen; dimmer in Dark), each step 1.2
-   * to 1 or more from the one before, and `onPrimary` is AA on all three
-   * (decisions.md D44). A default secondary button's 2 px edge is `primary` too.
-   */
+  /** The button that goes ahead: the accent under white (UI-8, D833). A default secondary's 2 px edge is it too. */
   primary: string;
   primaryHover: string;
   primaryPressed: string;
-  /** The words on a primary button. */
+  /** The words on a primary button: white (CO-14). */
   onPrimary: string;
-  /**
-   * A selected row in a list, a table or a sidebar (the launcher, every app:
-   * selection.tsx, CO-9): a 14% kombu wash
-   * behind ink, with a 3 px `selectionBar` at the row's left edge. Ink on it
-   * passes CO-6 in both modes, over any wallpaper.
-   */
+  /** The chosen row (CO-9, D834): a 20 % wash of the accent by day under the text, its deep tone by night under white. */
   selectionWash: string;
-  /**
-   * Selected text in a field (CO-9): kombu washed deeper than a row's
-   * `selectionWash`, since it has no bar to mark it, so a word or two stands
-   * out at least 1.3:1 from every window ground. The field's own ink stays
-   * on it (well over 4.5:1).
-   */
+  /** Selected text (CO-9): a 30 % wash by day, the deep tone by night, while the field has the keyboard. */
   textSelection: string;
-  /**
-   * The 3 px bar on a `selectionWash` row: `selection` in light mode, the
-   * brand's lighter kombu in Dark Mode, where the deeper `selection` would
-   * stand out only 2.6:1 on the launcher's glass.
-   */
-  selectionBar: string;
-  /** Text on `selectionWash`. */
+  /** Words on `selectionWash`: the text by day, white by night. */
   onSelection: string;
-  /** Words and glyphs on a `selection` fill (a menu highlight, a tick, a chosen pill): white, or near-black on a light accent. */
+  /** Words and glyphs on the accent's fill: white. */
   onAccent: string;
-  /**
-   * The focus ring (KB-2), and a text field's edge while it has the
-   * keyboard: shiso purple, the one ring in every app, the shell, the
-   * launcher, sheets and the login screen (`agent`'s value: purple is the
-   * agents' and the keyboard's). 2 px wide and 2 px out from the control,
-   * only after the keyboard moved focus. Dark's is the lighter shiso, well
-   * over 3:1 on true black and its lifts and glass.
-   */
+  /** The keyboard's ring and only that (KB-2): lavender, 2 px outside a 2 px gap. */
   focusRing: string;
-  /** An open menu bar item, the "…" row's open item, the Dock's open taskbar button: a soft ink wash, not a selection (CO-9). */
+  /** An open bar item, the "…" row's open item, the taskbar's open button: a soft wash of the text, not a selection (CO-9). */
   openWash: string;
-  /** Secondary buttons' fill (and a hover wash); their edge is `controlEdge`. */
+  /** A secondary button's fill: the text at 7 % by day, white at 12 % by night; its edge is `controlEdge`. */
   button: string;
-  /** The edge of a secondary button: at least 3:1 against the window, the sidebar, and a card. */
+  /** A secondary control's edge: 3:1 on the window, the sidebar and a card (CO-6). */
   controlEdge: string;
   /** A secondary control while it is held down: deeper than its hover (UI-4). */
   pressed: string;
   checkbox: string;
-  /** Urgent things (a critical notification's mark): ume, the same value as `ume`. Prefer `ume` in new code. */
-  critical: string;
-  /** Ume, for closing, destroying, and errors: error text and a destructive action's words, AA on every window ground. */
-  ume: string;
-  /** Ume under white text: a destructive button (5.1:1). */
-  umeFill: string;
-  /** A destructive button under the pointer, and pressed: deeper ume, white still AA. */
-  umeFillHover: string;
-  umeFillPressed: string;
-  /** Ume washed: the tile behind a destructive sheet's glyph. */
-  umeWash: string;
-  /** Broth, for caution and setting aside: warning text, AA on every window ground. */
-  broth: string;
-  /** Broth washed: behind a warning's glyph. */
-  brothWash: string;
+  /** Errors, and what destroys, as words and marks: red's ink (CO-7). */
+  error: string;
+  /** Red washed (CO-14): by day a 20 % wash under the text, by night red's deep tone under white. */
+  errorWash: string;
+  /** A destructive button: red under white (D833), a step deeper under the pointer and held. */
+  danger: string;
+  dangerHover: string;
+  dangerPressed: string;
+  /** Careful, soon, low: peach's ink. */
+  warning: string;
+  /** Peach washed, as `errorWash`. */
+  warningWash: string;
+  /** Words and glyphs on any wash of a colour (`errorWash`, `warningWash`, `agentWash`, `captureWash`): the text by day, white by night (CO-14). */
+  onWash: string;
   /**
-   * Find's matches in a document's text (Text Editor): broth washed behind
-   * the words, and deeper on the match Find is on (`findCurrent`), under the
-   * text's own ink (at least 4.5:1 on both) and apart from kombu's selection.
+   * Find's matches in a document's text (CO-16, D855): by day a 40 % wash of yellow's Light tone under the text,
+   * the current one its full Light tone; by night yellow's deep tone under white, the current one deeper.
    */
   findWash: string;
   findCurrent: string;
-  /** Moss, for success ("Installed", "Saved"): text, AA on every window ground. Not kombu: done is not selected. */
-  moss: string;
-  /**
-   * Kombu as words: a link, AA on every window ground and on `button` (a
-   * store pill's verb, Get or Update, is ink: it goes ahead, it is not on). The brand's lighter kombu in
-   * Dark Mode, where `selection` as text is too quiet.
-   */
+  /** Done, connected, on and well: green's ink ("Installed", "Saved"). Not the accent: done is not chosen. */
+  success: string;
+  /** A window or an agent asking (CO-15): pink's ink as words, its Light (Dark) tone as a mark. */
+  attention: string;
+  attentionMark: string;
+  /** A link's words, underlined: blue's ink. */
+  link: string;
+  /** Lines and glyphs in the accent: a ring, progress, a sidebar's glyphs (CO-10). */
   accentInk: string;
-  /** Flathub's seal behind a verified publisher's check (white on it). Flathub's mark, not Dashi's: only for "verified by Flathub". */
+  /** Flathub's seal behind a verified publisher's white check: blue's tile. Only for "verified by Flathub". */
   verified: string;
-  /** Words that destroy (Quit, Move to Trash) in the launcher: ume that reads at 4.5:1 on the glass and on `selectionWash`. */
-  criticalInk: string;
   /** Tiles and cards on Control Center's panel. */
   tile: string;
   /** A card under the pointer. */
   tileHover: string;
   /** A slider's empty track, and an off switch's circle. */
   track: string;
-  /** Shiso, agents' own color and only theirs: the pill, the consent sheet's mark. Never a decoration. */
+  /** The agents' mauve, fixed (CO-3, D836): a fill under white (the consent tile, a badge). */
   agent: string;
+  /** Words and glyphs in the agents' mauve on a ground. */
   agentInk: string;
+  /** The agents' mauve washed, as `errorWash`. */
   agentWash: string;
-  /** The menu bar pill while the screen is being shared: ume, washed; its dot is `ume`. */
+  /** The bar's pill while the screen is seen or recorded: red washed (D856). */
   captureWash: string;
-  /**
-   * An app is using the microphone: the menu bar's pill (its glyph, on the
-   * wash) and the dot on Control Center's and Settings' rows. Orange, apart
-   * from the red of a screen being seen; a glyph, 3:1 at least on the bar.
-   */
+  /** An app is using the microphone (D856): peach, as a dot (on Control Center's and Settings' rows). */
   microphone: string;
+  /** The bar's microphone pill: peach washed, its glyph `onMicrophoneWash` (peach's ink by day, white by night). */
   microphoneWash: string;
+  onMicrophoneWash: string;
 }
 
-export const lightColors: Palette = {
-  text: "#1d1d1f",
-  textMuted: "#1d1d1fa6",
-  textDisabled: "#1d1d1f55",
-  menuBar: "#f5f5f7c7",
-  menuBarEdge: "#0000002b",
-  dock: "#f5f5f799",
-  dockBorder: "#ffffff73",
-  hover: "#ffffff59",
-  separator: "#1d1d1f26",
-  dot: "#1d1d1fcc",
-  launcher: "#f5f5f7",
-  menu: "#f6f6f8",
-  menuEdge: "#1d1d1f26",
-  osd: "#f5f5f7e0",
-  osdOn: "#1d1d1fd9",
-  osdOff: "#1d1d1f26",
-  batteryLow: "#AD3F55",
-  selection: "#357A64",
-  selectionHover: "#2F6E5A",
-  selectionPressed: "#29614F",
-  primary: "#1d1d1f",
-  primaryHover: "#3a3a3e",
-  primaryPressed: "#55555b",
-  onPrimary: "#ffffff",
-  selectionWash: "#3E8A7224",
-  textSelection: "#3E8A7240",
-  selectionBar: "#357A64",
-  onSelection: "#1d1d1f",
-  onAccent: "#ffffff",
-  focusRing: "#6E56CF",
-  openWash: "#1d1d1f24",
-  button: "#1d1d1f12",
-  controlEdge: "#1d1d1f80",
-  pressed: "#1d1d1f42",
-  checkbox: "#1d1d1f66",
-  critical: "#AD3F55",
-  ume: "#AD3F55",
-  umeFill: "#B8475C",
-  umeFillHover: "#A94054",
-  umeFillPressed: "#99394B",
-  umeWash: "#D0596F24",
-  broth: "#86600A",
-  brothWash: "#E5B13F33",
-  findWash: "#E5B13F40",
-  findCurrent: "#E5B13F99",
-  moss: "#38722C",
-  accentInk: "#2F6E5A",
-  verified: "#3B8FD0",
-  criticalInk: "#963549",
-  tile: "#ffffffb8",
-  tileHover: "#ffffffe6",
-  track: "#1d1d1f1f",
-  agent: "#6E56CF",
-  agentInk: "#3B2A8A",
-  agentWash: "#6E56CF24",
-  captureWash: "#D0596F24",
-  microphone: "#B85A12",
-  microphoneWash: "#E07A2A29",
-};
-
 /**
- * True black (AMOLED), Dark Mode's steps: the ground every window and page
- * paints, two near-black lifts for what sits on it (a sidebar, a field and a
- * stripe on `lift`; a card, a tile, a menu and a title bar on `raised`), the
- * ink at 92% white, and the hairlines (white at 10% between rows, 12% at an
- * edge) that stand in for shadows, which have nothing to darken on black.
- * Every Dark ground in Dashi comes from these: the palette and surfaces
- * below, Control Center's and Settings' controls, GTK's colors, Terminal,
+ * True black (AMOLED), Dark's steps: the ground every window and page paints, Ristretto's card and raised for
+ * what sits on it, the text, and the hairlines that stand in for shadows, which have nothing to darken on black.
+ * Every Dark ground in Dashi comes from these: the palette and surfaces, the panel look, GTK's colours, Terminal,
  * and the compositor's title bars (`titlebar.rs`, checked by a test).
  */
 export const TRUE_BLACK = {
-  ground: "#000000",
-  lift: "#0b0b0d",
-  raised: "#141417",
-  ink: "#ececee",
-  hairline: "#ffffff1a",
-  edge: "#ffffff1f",
+  ground: RISTRETTO_NEUTRALS.dark.window,
+  lift: RISTRETTO_NEUTRALS.dark.card,
+  raised: RISTRETTO_NEUTRALS.dark.raised,
+  ink: RISTRETTO_NEUTRALS.dark.text,
+  hairline: RISTRETTO_NEUTRALS.dark.line,
+  edge: `${ON_COLOUR}1F`,
 } as const;
 
-const { ground: BLACK, lift: LIFT, raised: RAISED, ink: INK, hairline: HAIRLINE, edge: EDGE } = TRUE_BLACK;
+/** A step of the pointer on a fill (D833). */
+const STEP = 0.04;
+
+/** The colours one mode paints with, drawn from Ristretto. */
+function mochi(dark: boolean): Palette {
+  const n = RISTRETTO_NEUTRALS[dark ? "dark" : "light"];
+  const red = toneOf("red", dark);
+  const peach = toneOf("peach", dark);
+  const mauve = toneOf("mauve", dark);
+  const pink = toneOf("pink", dark);
+  const yellow = RISTRETTO.yellow;
+  const onWash = mauve.onWash;
+  const muted = (alpha: string): string => `${dark ? ON_COLOUR : n.text}${alpha}`;
+  return {
+    text: n.text,
+    textMuted: n.sub,
+    textDisabled: n.faint,
+    menuBar: `${n.window}${dark ? "E6" : "C7"}`,
+    menuBarEdge: dark ? TRUE_BLACK.edge : "#0000002B",
+    dock: `${n.window}${dark ? "CC" : "99"}`,
+    dockBorder: dark ? TRUE_BLACK.edge : `${ON_COLOUR}73`,
+    hover: `${ON_COLOUR}${dark ? "1A" : "59"}`,
+    separator: n.line,
+    dot: n.text,
+    launcher: dark ? n.card : n.window,
+    menu: dark ? n.raised : n.card,
+    menuEdge: dark ? TRUE_BLACK.edge : `${n.text}26`,
+    osd: `${dark ? n.card : n.window}E6`,
+    batteryLow: red.ink,
+    ...accentTokens(DEFAULT_ACCENT, dark),
+    onPrimary: ON_COLOUR,
+    onSelection: onWash,
+    onAccent: ON_COLOUR,
+    focusRing: RISTRETTO.lavender[dark ? "dark" : "light"],
+    openWash: muted("24"),
+    button: dark ? `${ON_COLOUR}1F` : `${n.text}12`,
+    controlEdge: dark ? `${n.text}66` : `${n.text}99`,
+    pressed: dark ? `${ON_COLOUR}3D` : `${n.text}42`,
+    checkbox: dark ? `${n.text}66` : `${n.text}99`,
+    error: red.ink,
+    errorWash: red.wash,
+    danger: red.fill,
+    dangerHover: deepen(red.fill, STEP),
+    dangerPressed: deepen(red.fill, 2 * STEP),
+    warning: peach.ink,
+    warningWash: peach.wash,
+    onWash,
+    findWash: dark ? yellow.deep.words : `${yellow.light}66`,
+    findCurrent: dark ? deepen(yellow.deep.words, 2 * STEP) : yellow.light,
+    success: toneOf("green", dark).ink,
+    attention: pink.ink,
+    attentionMark: pink.mark,
+    link: toneOf("blue", dark).ink,
+    verified: toneOf("blue", dark).tile,
+    tile: `${ON_COLOUR}${dark ? "17" : "B8"}`,
+    tileHover: `${ON_COLOUR}${dark ? "29" : "E6"}`,
+    track: dark ? `${ON_COLOUR}2E` : n.line,
+    agent: mauve.fill,
+    agentInk: mauve.ink,
+    agentWash: mauve.wash,
+    captureWash: red.wash,
+    microphone: peach.mark,
+    microphoneWash: peach.wash,
+    onMicrophoneWash: dark ? ON_COLOUR : peach.ink,
+  };
+}
+
+export const lightColors: Palette = mochi(false);
 
 /**
- * True black: the ground is #000000, and what sits on it lifts by the
- * near-black steps above, edged in white hairlines. Muted ink is 60% of the
- * ink. Glass over the wallpaper (the menu bar, the Dock) is black, never a
- * smoky gray; glass that holds text over windows (the launcher, menus, the
- * on-screen display) is a lift, opaque where it holds text (DE-4). The accent, ume, broth, moss
- * and shiso keep their jobs and their Dark inks.
+ * True black: the ground is #000000, and what sits on it lifts by Ristretto's near-black steps, edged in white
+ * hairlines. Words and glyphs on a colour are white on its deep tone (CO-14).
  */
-export const darkColors: Palette = {
-  text: INK,
-  textMuted: `${INK}99`,
-  textDisabled: `${INK}55`,
-  menuBar: `${BLACK}e6`,
-  menuBarEdge: EDGE,
-  dock: `${BLACK}cc`,
-  dockBorder: EDGE,
-  hover: "#ffffff1a",
-  separator: HAIRLINE,
-  dot: `${INK}cc`,
-  launcher: LIFT,
-  menu: RAISED,
-  menuEdge: EDGE,
-  osd: `${LIFT}e6`,
-  osdOn: `${INK}d9`,
-  osdOff: `${INK}26`,
-  batteryLow: "#E8798F",
-  selection: "#357A64",
-  selectionHover: "#2F6E5A",
-  selectionPressed: "#29614F",
-  primary: INK,
-  primaryHover: "#d6d6da",
-  primaryPressed: "#c0c0c6",
-  onPrimary: BLACK,
-  selectionWash: "#3E8A7238",
-  textSelection: "#3E8A7280",
-  selectionBar: "#3E8A72",
-  onSelection: INK,
-  onAccent: "#ffffff",
-  focusRing: "#8B76E8",
-  openWash: "#ffffff24",
-  button: "#ffffff1f",
-  controlEdge: `${INK}66`,
-  pressed: "#ffffff3d",
-  checkbox: `${INK}66`,
-  critical: "#E8798F",
-  ume: "#E8798F",
-  umeFill: "#B8475C",
-  umeFillHover: "#A94054",
-  umeFillPressed: "#99394B",
-  umeWash: "#E8798F3d",
-  broth: "#E5B13F",
-  brothWash: "#E5B13F3d",
-  findWash: "#E5B13F33",
-  findCurrent: "#E5B13F73",
-  moss: "#6CB45B",
-  accentInk: "#7FD1B2",
-  verified: "#3B8FD0",
-  criticalInk: "#F09AAB",
-  tile: "#ffffff17",
-  tileHover: "#ffffff29",
-  track: "#ffffff2e",
-  agent: "#8B76E8",
-  agentInk: "#cfc6f7",
-  agentWash: "#8B76E83d",
-  captureWash: "#E8798F3d",
-  microphone: "#F0954A",
-  microphoneWash: "#F0954A3d",
-};
+export const darkColors: Palette = mochi(true);

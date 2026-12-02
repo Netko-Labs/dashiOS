@@ -1,17 +1,27 @@
-import { lightColors, ON_TINT } from "@dashi/ui";
+import { ON_COLOUR, toneOf } from "@dashi/ui";
+import { calendarTone } from "../../../src/shared/calendar/index.ts";
 
-/** Calendar colors on the screen: the ink that reads on one, a see-through wash of it, and the same wash made solid on a ground. */
+/**
+ * Calendar colours on the screen (CO-16, CO-14): a calendar's stored colour is drawn as the nearest of Ristretto's
+ * fourteen, in the mode in use: a bar under its title is the colour's fill under white (its Light tone where white
+ * holds 4.5:1, else its deep tone; by night its deep tone), a dot or an edge its mark, a block by day a wash of it
+ * under the text and by night its deep tone under white.
+ */
 
-/** 0 (black) to 1 (white), by the usual weights of red, green, and blue. */
-export function luminance(color: string): number {
-  const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(color);
-  if (!match) return 0;
-  const [r, g, b] = [match[1], match[2], match[3]].map((part) => Number.parseInt(part ?? "0", 16) / 255) as [number, number, number];
-  return 0.299 * r + 0.587 * g + 0.114 * b;
-}
+/** The colour's fill under a bar's title (an all-day event, a month's bar): white words on it in both modes. */
+export const barFill = (color: string, dark: boolean): string => toneOf(calendarTone(color), dark).fill;
 
-/** Ink for text on `color`: the Light ink on a light color (yellow), the tints' white otherwise. */
-export const inkOn = (color: string): string => (luminance(color) > 0.68 ? lightColors.text : ON_TINT);
+/** Words on a calendar's fill: white (CO-14: never black on colour, a yellow by day on its deep tone). */
+export const inkOn = (): string => ON_COLOUR;
+
+/** A dot or an edge in a calendar's colour: its Light tone by day, its Dark tone by night. */
+export const markOf = (color: string, dark: boolean): string => toneOf(calendarTone(color), dark).mark;
+
+/** A tile under a white glyph (the sidebar's calendars): its Light tone by day, its deep glyph tone by night. */
+export const tileOf = (color: string, dark: boolean): string => toneOf(calendarTone(color), dark).tile;
+
+/** A block's ground by night: the colour's deep tone, white words on it (never a dim wash, CO-14). */
+export const deepOf = (color: string): string => toneOf(calendarTone(color), true).fill;
 
 /** `color` at `alpha` (0 to 1) as #RRGGBBAA. */
 export function tint(color: string, alpha: number): string {

@@ -20,7 +20,7 @@ export function LanguagePage({ ctx }: { ctx: SetupContext }) {
         onFormats={(formats) => ctx.settings.patch("region", { formats })}
       />
       <View testID="setup-language-note" style={{ flexShrink: 0 }}>
-        <Text style={{ fontSize: TYPE.caption.size, color: state.error ? colors.critical : colors.textMuted }}>
+        <Text style={{ fontSize: TYPE.caption.size, color: state.error ? colors.error : colors.textMuted }}>
           {state.error
             ? describeFailure(state.error)
             : state.busy === "language"

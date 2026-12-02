@@ -7,6 +7,7 @@
  */
 
 import { describe, expect, test } from "bun:test";
+import { RISTRETTO } from "@dashi/ui";
 import { type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
 import { AgentMark } from "../src/agent-mark.tsx";
 import { AgentRuns } from "../src/agents/handoff/store.ts";
@@ -236,13 +237,15 @@ describe("the drawn mark", () => {
     plain.unmount();
   });
 
-  test("needs you: amber, and it counts", async () => {
+  test("needs you: pink's deep tone under white, in both modes, and it counts (CO-15, D837)", async () => {
     const { trees, transport } = host();
     const root = render(<AgentMark need={3} watching={false} open={false} label="Dashi: 3 jobs need you" tip="" onPress={() => {}} />, transport);
     await settle();
     expect(root.nodeId("agent-mark-count")).toBeDefined();
     expect(trees.at(-1)).toContain('"3"');
-    expect(trees.at(-1)?.toLowerCase()).toContain("#f0b93c");
+    const drawn = trees.at(-1)?.toLowerCase() ?? "";
+    expect(drawn).toContain(`"background":"${RISTRETTO.pink.deep.words.toLowerCase()}"`);
+    expect(drawn).toContain('"color":"#ffffff"');
     root.unmount();
   });
 });

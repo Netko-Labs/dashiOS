@@ -122,10 +122,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** The look every card on Today wears: paper glass, as every widget's (D791, D807). */
+/** The look every card on Today wears: paper glass, as every widget's (D791, D807); the song on air glows in Music's pink (D844). */
 function useTodayLook(air = false) {
-  const { inks } = useWidgetEnv();
-  return { inks, ink: air ? ("album" as const) : null, air, houseDown: false, redact: false } as const;
+  const { colours } = useWidgetEnv();
+  return { colours, colour: air ? ("pink" as const) : null, air, houseDown: false, redact: false } as const;
 }
 
 /** One app's notifications, hidden (NO-7): "Messages", "2 new notifications", the lock and when. */
@@ -187,7 +187,7 @@ export function PlayingCard({
       <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: SPACE.inset }}>
         <Sleeve size={compact ? GLASS.lock.pill.height : GLASS.lock.sleeve} />
         <SongWords song={song} />
-        {air ? <NowTag tally={look.inks.tally} /> : null}
+        {air ? <NowTag /> : null}
         {compact ? null : <Btn icon="prev" round onPress={() => void hub?.media.command("Previous")} testID="lock-previous" />}
         <Btn icon={song.playing ? "pause" : "play"} round onPress={() => void hub?.media.command("PlayPause")} testID="lock-play" />
         {compact ? null : <Btn icon="next" round onPress={() => void hub?.media.command("Next")} testID="lock-next" />}
@@ -199,7 +199,7 @@ export function PlayingCard({
 function Sleeve({ size }: { size: number }) {
   const card = useCard();
   return (
-    <View style={{ width: size, height: size, borderRadius: pill(size), backgroundColor: card.tertiary, alignItems: "center", justifyContent: "center" }}>
+    <View style={{ width: size, height: size, borderRadius: pill(size), backgroundColor: card.secondary, alignItems: "center", justifyContent: "center" }}>
       <Svg markup={glyph("music")} size={size / 2} color={card.paper} />
     </View>
   );

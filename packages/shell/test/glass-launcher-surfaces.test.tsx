@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, test } from "bun:test";
-import { darkColors, Frosted, GLASS, inkTokens, lightColors } from "@dashi/ui";
+import { darkColors, Frosted, GLASS, lightColors } from "@dashi/ui";
 import { type NativeEvent, render, View } from "@mirinjs/metal";
 import type { ReactElement } from "react";
 import { Card as CapsuleCard, cardRim, glassCardColours } from "../src/capsule/lib/card.tsx";
@@ -14,6 +14,7 @@ import { BANNER, Banner } from "../src/notifications/lib/banner.tsx";
 import { bannerLane } from "../src/notifications/lib/place.ts";
 import { place } from "../src/notifications/stack.tsx";
 import { NotificationStore } from "../src/notifications/store.ts";
+import { widgetColours } from "../src/shared/inks/index.ts";
 import { DEFAULT_PERSONA, type PillAsk } from "../src/shared/pill/index.ts";
 import { Card, COLUMN_WIDTH, Num } from "../src/widgets/index.ts";
 import { EDIT_RING } from "../src/widgets/lib/edit-ring.ts";
@@ -49,8 +50,8 @@ async function onGlass(element: ReactElement): Promise<(testID: string) => Recor
   return (testID) => find(tree, root.nodeId(testID) ?? "\u0000")?.props ?? {};
 }
 
-const inks = inkTokens("light");
-const look = { inks, ink: "matcha" as const, air: false, houseDown: false, redact: false };
+const colours = widgetColours(false, lightColors.primary, lightColors.onPrimary);
+const look = { colours, colour: "green" as const, air: false, houseDown: false, redact: false };
 
 describe("widgets and the area's cards (CO-11, NO-5)", () => {
   test("a card is paper glass; inside the gallery's glass a preview is paper's solid twin (GL-2)", async () => {
@@ -81,7 +82,7 @@ describe("widgets and the area's cards (CO-11, NO-5)", () => {
     expect(props("card").material).toBe("paper");
   });
 
-  test("the edit ring stands 3 out in 2 of ink, its corner the card's plus that", () => {
+  test("the edit ring stands 3 out in 2 of the text, its corner the card's plus that", () => {
     expect(EDIT_RING).toMatchObject({ width: 2, out: 3 });
     expect(EDIT_RING.radius(false)).toBe(21);
     expect(EDIT_RING.radius(true)).toBe(17);

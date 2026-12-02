@@ -23,13 +23,13 @@ const DETAIL_WHOLE_WORD = 12;
 /** The facts column's width. */
 const FACTS = 200;
 
-/** Each alert's word, and its ink: a note and an important one the accent, a tip moss, a warning broth, a caution ume (D376). */
+/** Each alert's word, and its ink: a note and an important one the accent, a tip success, a warning warning, a caution error (D376, CO-1). */
 const ALERT: Readonly<Record<Alert, { word: string; tone: Tone }>> = {
   note: { word: "Note", tone: "accent" },
-  tip: { word: "Tip", tone: "moss" },
+  tip: { word: "Tip", tone: "success" },
   important: { word: "Important", tone: "accent" },
-  warning: { word: "Warning", tone: "broth" },
-  caution: { word: "Caution", tone: "ume" },
+  warning: { word: "Warning", tone: "warning" },
+  caution: { word: "Caution", tone: "error" },
 };
 
 const prop = (node: ViewNode, name: string): string => {
@@ -65,12 +65,12 @@ function DetailTable({ table, m }: { table: Table; m: Measures }) {
   );
 }
 
-/** A task list's item as Notes draws one: its box bold, moss once done; a done item's words muted and struck through. */
+/** A task list's item as Notes draws one: its box bold, success's green once done; a done item's words muted and struck through. */
 function Task({ block, m }: { block: Extract<MarkdownBlock, { kind: "task" }>; m: Measures }) {
   const colors = useColors();
   return (
     <View testID={`launcher:detail:task:${block.done ? "done" : "open"}`} style={{ flexDirection: "row", gap: SPACE.s, alignItems: "flex-start" }}>
-      <Text style={{ fontSize: m.title, fontWeight: WEIGHT.bold, color: block.done ? colors.moss : colors.textMuted }}>
+      <Text style={{ fontSize: m.title, fontWeight: WEIGHT.bold, color: block.done ? colors.success : colors.textMuted }}>
         {block.done ? TASK_BOX.done : TASK_BOX.open}
       </Text>
       <View style={{ flexShrink: 1 }}>

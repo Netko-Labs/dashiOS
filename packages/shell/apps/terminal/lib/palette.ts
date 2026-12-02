@@ -1,16 +1,16 @@
 /**
  * The Terminal's colors: its ground and ink, and the 16 ANSI colors programs
- * name (`ls --color`, prompts, `git diff`), a light set and a dark set made
- * from Dashi's ingredients: red from ume, yellow from broth, green from moss,
- * cyan from kombu, magenta from shiso. dashi-term resolves programs' colors
- * through them (the `colors` message); a program can still set its own
- * (OSC 4, 10, 11), and the view draws whatever ground and ink the engine
- * reports. docs/design.html, "Terminal colors", lists them.
+ * name (`ls --color`, prompts, `git diff`): Ristretto's sixteen
+ * (`RISTRETTO_TERMINAL`, D854), the ground white by day and true black by
+ * night, the ink Ristretto's text, the cursor rosewater. dashi-term resolves
+ * programs' colors through them (the `colors` message); a program can still
+ * set its own (OSC 4, 10, 11), and the view draws whatever ground and ink the
+ * engine reports. docs/design.html, "Terminal colours", lists them.
  *
- * Every color a program writes text in is AA (4.5:1) on its ground, except
- * the one that is the ground's own side (white, and bright white, in Light
- * Mode; black in Dark Mode). In Light Mode the bright colors are a step
- * darker, not lighter, so they stay readable.
+ * By day 0 to 7 are the inks (a program's words hold 4.5:1; 7 is a light grey
+ * kept for backgrounds, as is bright 15) and 8 to 15 the Light tones walked
+ * to 3:1; by night 0 to 7 are the Dark tones (0, black, holds 4.47:1 on
+ * black) and the bright eight a step lighter.
  */
 
 import { TERMINAL, type TerminalColors } from "@dashi/ui";
@@ -39,7 +39,7 @@ export const ANSI_NAMES = [
 
 export const LIGHT_TERMINAL: TerminalPalette = TERMINAL.light;
 
-/** Dark is true black: the window's ground and Dashi's 92% ink. */
+/** Dark is true black: the window's ground and Ristretto's text. */
 export const DARK_TERMINAL: TerminalPalette = TERMINAL.dark;
 
 export function terminalPalette(dark: boolean): TerminalPalette {

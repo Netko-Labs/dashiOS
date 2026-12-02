@@ -6,16 +6,16 @@
  * not a button or a status chip; "3 more" is grid/more-events.tsx.
  */
 
-import { CLEAR, OPACITY, pill, RADIUS, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { CLEAR, OPACITY, pill, RADIUS, SPACE, TYPE, useColors, useDark, WEIGHT } from "@dashi/ui";
 import { type Bounds, type PointerInfo, Text, View } from "@mirinjs/metal";
 import { dayPart, type Occurrence } from "../../../../src/shared/calendar/index.ts";
 import type { ClockPrefs } from "../../../../src/shared/time/index.ts";
-import { inkOn, tint } from "../colors.ts";
+import { barFill, deepOf, inkOn, markOf, tint } from "../colors.ts";
 import { clockShort, titleOf } from "../format.ts";
 import { occurrenceKey, PICKED_RING } from "../grid/event-block.tsx";
 import { MONTH_CHIP_HEIGHT } from "../layout.ts";
 
-/** A timed event's dot, and its colour's wash when it is picked or under the pointer. */
+/** A timed event's dot, and its colour's wash by day when it is picked or under the pointer (by night picked is its deep tone under white). */
 const DOT = 6;
 const WASH = { picked: 0.3, pickedHover: 0.36, hover: 0.18 } as const;
 
@@ -29,9 +29,10 @@ interface LinePress {
   onPointer: (info: PointerInfo) => void;
 }
 
-/** An all-day event, or a timed one that began on an earlier day: a bar in its calendar's colour. */
+/** An all-day event, or a timed one that began on an earlier day: a bar of its calendar's colour under white (CO-14). */
 function EventBar({ common, color, title, selected, dragged }: { common: LinePress; color: string; title: string; selected: boolean; dragged: boolean }) {
   const colors = useColors();
+  const dark = useDark();
   return (
     <View
       {...common}
@@ -41,14 +42,14 @@ function EventBar({ common, color, title, selected, dragged }: { common: LinePre
         paddingHorizontal: SPACE.xs,
         borderRadius: RADIUS.check,
         justifyContent: "center",
-        backgroundColor: color,
+        backgroundColor: barFill(color, dark),
         borderWidth: selected ? PICKED_RING : 0,
         borderColor: colors.text,
         opacity: dragged ? OPACITY.disabled : 1,
         focusRingColor: colors.focusRing,
       }}
     >
-      <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, fontWeight: WEIGHT.semibold, color: inkOn(color) }}>
+      <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, fontWeight: WEIGHT.semibold, color: inkOn() }}>
         {title}
       </Text>
     </View>
@@ -78,8 +79,12 @@ export function EventLine({
   onPointer: (info: PointerInfo) => void;
 }) {
   const colors = useColors();
+  const dark = useDark();
   const { event } = occurrence;
   const title = titleOf(event);
+  const mark = markOf(color, dark);
+  // Picked by night: the colour's deep tone under white, never a dim wash (CO-14); the pointer's is the quiet fill.
+  const onDeep = selected && dark;
   // A timed event that began on an earlier day is a bar on this one.
   const bar = event.allDay || dayPart(occurrence.start) < day;
   const common: LinePress = {
@@ -103,21 +108,21 @@ export function EventLine({
         gap: SPACE.s,
         paddingHorizontal: SPACE.xxs,
         borderRadius: RADIUS.check,
-        backgroundColor: selected ? tint(color, WASH.picked) : CLEAR,
-        hoverBackgroundColor: tint(color, selected ? WASH.pickedHover : WASH.hover),
+        backgroundColor: onDeep ? deepOf(color) : selected ? tint(mark, WASH.picked) : CLEAR,
+        hoverBackgroundColor: onDeep ? deepOf(color) : dark ? colors.button : tint(mark, selected ? WASH.pickedHover : WASH.hover),
         opacity: dragged ? OPACITY.disabled : 1,
         focusRingColor: colors.focusRing,
       }}
     >
-      <View style={{ width: DOT, height: DOT, borderRadius: pill(DOT), backgroundColor: color, flexShrink: 0 }} />
+      <View style={{ width: DOT, height: DOT, borderRadius: pill(DOT), backgroundColor: onDeep ? inkOn() : mark, flexShrink: 0 }} />
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: colors.text }}>
+        <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: onDeep ? inkOn() : colors.text }}>
           {title}
         </Text>
       </View>
       {timed && (
         <View style={{ flexShrink: 0 }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: colors.textMuted }}>
+          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: onDeep ? inkOn() : colors.textMuted }}>
             {clockShort(occurrence.start, prefs)}
           </Text>
         </View>

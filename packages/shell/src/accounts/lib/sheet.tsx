@@ -150,7 +150,7 @@ export function PasswordChangeSheet({
         onCancel={onClose}
       />
       <View testID="pw-hint">
-        <Text style={{ fontSize: TYPE.caption.size, lineHeight: TYPE.caption.line, color: refusal ? colors.ume : colors.textMuted }}>{hint}</Text>
+        <Text style={{ fontSize: TYPE.caption.size, lineHeight: TYPE.caption.line, color: refusal ? colors.error : colors.textMuted }}>{hint}</Text>
       </View>
     </FormSheet>
   );

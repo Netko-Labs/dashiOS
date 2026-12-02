@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import type { WindowKeyInfo } from "@mirinjs/metal";
 import { extensionLabel } from "../src/shared/file-browser/file-icon.tsx";
 import { browserKey } from "../src/shared/file-browser/keys.ts";
-import { CATEGORY_TINTS, DARK_INK, iconKind, iconMarkup, LIGHT_INK } from "../src/shared/file-browser/lib/file-icons.ts";
+import { DARK_INK, iconKind, iconMarkup, LIGHT_INK } from "../src/shared/file-browser/lib/file-icons.ts";
 import { foldCrumbs } from "../src/shared/file-browser/lib/omnibox/crumbs.tsx";
 import { navigate } from "../src/shared/file-browser/lib/selection.ts";
 import { DEFAULT_PREFS, parsePrefs } from "../src/shared/file-browser/prefs.ts";
@@ -90,10 +90,13 @@ test("one icon recipe: a page with its category's glyph, a folder with a special
   expect(iconKind({ kind: "file", mime: "image/png" })).toEqual({ folder: false, category: "image" });
   expect(iconKind({ kind: "file", mime: "application/octet-stream" })).toEqual({ folder: false, category: "other" });
   expect(iconKind({ kind: "folder", mime: "inode/directory" }, "downloads")).toEqual({ folder: true, emblem: "downloads" });
+  // A category's glyph in its Ristretto colour (D853): its Light tone by day, its Dark tone by night.
   const page = iconMarkup({ folder: false, category: "image" }, LIGHT_INK);
-  expect(page).toContain(CATEGORY_TINTS.image);
+  expect(page).toContain(LIGHT_INK.glyphs.image);
   expect(page).toContain(LIGHT_INK.page[0]);
-  expect(iconMarkup({ folder: false, category: "image" }, DARK_INK)).toContain(DARK_INK.page[0]);
+  const night = iconMarkup({ folder: false, category: "image" }, DARK_INK);
+  expect(night).toContain(DARK_INK.page[0]);
+  expect(night).toContain(DARK_INK.glyphs.image);
   // An unknown type's page is blank: its extension is drawn on it as a label.
   expect(iconMarkup({ folder: false, category: "other" }, LIGHT_INK)).not.toContain("stroke-linecap");
   expect(iconMarkup({ folder: true, emblem: "documents" }, LIGHT_INK)).toContain(LIGHT_INK.emblem);

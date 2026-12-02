@@ -6,11 +6,11 @@
  * it is dragged it stays faintly where it was.
  */
 
-import { OPACITY, RADIUS, SHADOW, SPACE, TYPE, useColors, useSurface, WEIGHT } from "@dashi/ui";
+import { deepen, OPACITY, RADIUS, SHADOW, SPACE, TYPE, useColors, useDark, useSurface, WEIGHT } from "@dashi/ui";
 import { type Bounds, type PointerInfo, Text, View } from "@mirinjs/metal";
 import type { Occurrence } from "../../../../src/shared/calendar/index.ts";
 import type { ClockPrefs } from "../../../../src/shared/time/index.ts";
-import { over, tint } from "../colors.ts";
+import { deepOf, inkOn, markOf, over, tint } from "../colors.ts";
 import { clock, titleOf } from "../format.ts";
 import { type Placed, yAtMinutes } from "../layout.ts";
 import type { DragKind } from "./drag.ts";
@@ -25,8 +25,21 @@ const SIDE = { left: 2, right: 4 } as const;
 /** A block's least height, and a ghost's. */
 const BLOCK_LEAST = 16;
 const GHOST_LEAST = 14;
-/** Its calendar's colour washed over the window's ground: at rest, under the pointer, picked, picked and under the pointer. */
+/** Its calendar's colour washed over the window's ground by day: at rest, under the pointer, picked, picked and under the pointer. */
 const WASH = { rest: 0.26, hover: 0.4, picked: 0.55, pickedHover: 0.6, ghost: 0.5 } as const;
+/** By night its deep tone under white (CO-14): a step deeper under the pointer, two when picked (D833's steps). */
+const NIGHT_STEP = 0.04;
+
+/** A block's ground, under the pointer, and its words: a wash of its colour by day, its deep tone under white by night. */
+export function blockLook(color: string, dark: boolean, window: string, selected: boolean): { rest: string; hover: string; words: string | null } {
+  if (dark) {
+    const deep = deepOf(color);
+    const rest = selected ? deepen(deep, 2 * NIGHT_STEP) : deep;
+    return { rest, hover: deepen(rest, NIGHT_STEP), words: inkOn() };
+  }
+  const mark = markOf(color, false);
+  return { rest: over(mark, selected ? WASH.picked : WASH.rest, window), hover: over(mark, selected ? WASH.pickedHover : WASH.hover, window), words: null };
+}
 /** A block shorter than this is one line; from this tall it shows its place too. */
 const ONE_LINE_BELOW = 34;
 const PLACE_FROM = 46;
@@ -68,6 +81,8 @@ export function blockParts(width: number, height: number): { oneLine: boolean; t
 export function EventBlock({ placed, color, width, prefs, selected, dragged, resizable, onPointer, onPress }: BlockProps) {
   const colors = useColors();
   const surface = useSurface();
+  const dark = useDark();
+  const look = blockLook(color, dark, surface.window, selected);
   const { occurrence } = placed;
   const { event } = occurrence;
   const top = yAtMinutes(placed.top);
@@ -100,10 +115,10 @@ export function EventBlock({ placed, color, width, prefs, selected, dragged, res
         paddingVertical: compact ? 0 : SPACE.xxs,
         borderRadius: RADIUS.row,
         borderLeftWidth: EVENT_EDGE,
-        borderColor: color,
+        borderColor: markOf(color, dark),
         // Solid, on the window's ground: the hour lines stop at its edge, and a block drawn over another hides what it covers.
-        backgroundColor: over(color, selected ? WASH.picked : WASH.rest, surface.window),
-        hoverBackgroundColor: over(color, selected ? WASH.pickedHover : WASH.hover, surface.window),
+        backgroundColor: look.rest,
+        hoverBackgroundColor: look.hover,
         ...(placed.left > 0 ? { shadow: SHADOW.sm } : {}),
         opacity: dragged ? OPACITY.disabled : 1,
         focusRingColor: colors.focusRing,
@@ -111,20 +126,20 @@ export function EventBlock({ placed, color, width, prefs, selected, dragged, res
     >
       {/* The title first: it takes the room, and the time gives way before it does. */}
       <View style={compact ? { flexShrink: 1, minWidth: 0 } : { width: "100%" }}>
-        <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
+        <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, fontWeight: WEIGHT.semibold, color: look.words ?? colors.text }}>
           {titleOf(event)}
         </Text>
       </View>
       {parts.time && (
         <View style={compact ? { flexShrink: 0 } : { width: "100%" }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: colors.textMuted }}>
+          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: look.words ?? colors.textMuted }}>
             {clock(occurrence.start, prefs)}
           </Text>
         </View>
       )}
       {parts.place && event.location !== "" && (
         <View style={{ width: "100%" }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: colors.textMuted }}>
+          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: look.words ?? colors.textMuted }}>
             {event.location}
           </Text>
         </View>
@@ -143,6 +158,8 @@ export function EventBlock({ placed, color, width, prefs, selected, dragged, res
 /** Where a drag would put an event (or a new one): the same block, solid, with its new times. */
 export function GhostBlock({ top, bottom, color, title, times }: { top: number; bottom: number; color: string; title: string; times: string }) {
   const colors = useColors();
+  const dark = useDark();
+  const words = dark ? inkOn() : null;
   return (
     <View
       testID="ghost"
@@ -159,16 +176,16 @@ export function GhostBlock({ top, bottom, color, title, times }: { top: number; 
         paddingVertical: SPACE.xxs,
         borderRadius: RADIUS.row,
         borderLeftWidth: EVENT_EDGE,
-        borderColor: color,
-        backgroundColor: tint(color, WASH.ghost),
+        borderColor: markOf(color, dark),
+        backgroundColor: dark ? deepOf(color) : tint(markOf(color, false), WASH.ghost),
         // What a drag carries floats, as a menu does (DE-1).
         shadow: SHADOW.xl,
       }}
     >
-      <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
+      <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, fontWeight: WEIGHT.semibold, color: words ?? colors.text }}>
         {title}
       </Text>
-      <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: colors.textMuted }}>
+      <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: words ?? colors.textMuted }}>
         {times}
       </Text>
     </View>

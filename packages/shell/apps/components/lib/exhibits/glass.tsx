@@ -14,9 +14,7 @@ import {
   GLASS,
   type GlassLevel,
   GlyphButton,
-  glassInkTokens,
   glyphs,
-  inkTokens,
   KnobButton,
   OffGlass,
   ProgressBar,
@@ -31,6 +29,7 @@ import {
   TextLink,
   TILE,
   TYPE,
+  toneOf,
   useColors,
   useControlColors,
   useDark,
@@ -182,19 +181,19 @@ function Selection() {
   );
 }
 
-/** The coloured inks a surface shows, as they are on glass (GL-5). */
+/** The colours a surface shows, as they are on glass (GL-5): each colour's ink, counted by the floor, no step of its own. */
 function Inks() {
   const colors = useColors();
   const dark = useDark();
-  const inks = glassInkTokens(inkTokens(dark ? "dark" : "light"));
   const words = (text: string, color: string) => <Text style={{ fontSize: TYPE.secondary.size, fontWeight: WEIGHT.semibold, color }}>{text}</Text>;
+  const mic = colors.onMicrophoneWash;
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACE.gap, alignItems: "center" }}>
-      {words("Couldn't save", colors.ume)}
-      {words("86%", inks.ink.matcha)}
-      {words("3:12", inks.ink.wakame)}
-      <View style={{ paddingHorizontal: SPACE.s, borderRadius: RADIUS.row, backgroundColor: colors.microphoneWash }}>{words("Mic", colors.microphone)}</View>
-      <View style={{ paddingHorizontal: SPACE.s, borderRadius: RADIUS.row, backgroundColor: colors.button }}>{words("Stop", colors.ume)}</View>
+      {words("Couldn't save", colors.error)}
+      {words("86%", toneOf("green", dark).ink)}
+      {words("3:12", toneOf("sky", dark).ink)}
+      <View style={{ paddingHorizontal: SPACE.s, borderRadius: RADIUS.row, backgroundColor: colors.microphoneWash }}>{words("Mic", mic)}</View>
+      <View style={{ paddingHorizontal: SPACE.s, borderRadius: RADIUS.row, backgroundColor: colors.button }}>{words("Stop", colors.error)}</View>
     </View>
   );
 }
@@ -275,16 +274,16 @@ export function GlassPage() {
           </Column>
         </Appearance>
       ))}
-      <OnGlass title="Words" note="The vibrant inks, a link in ink, words on a fill in primary (GL-1).">
+      <OnGlass title="Words" note="Ristretto's text and sub, a link in blue's ink, words on a fill in the text (GL-1).">
         {() => <Words />}
       </OnGlass>
-      <OnGlass title="Controls" note="Edges are the glass edge, quiet fills white on the glass, a chosen segment raised on paper (CO-6).">
+      <OnGlass title="Controls" note="Edges are the glass edge, quiet fills white on the glass, a chosen segment the accent under white (CO-6, D839).">
         {() => <Controls />}
       </OnGlass>
-      <OnGlass title="Selection" note="The accent at 22% under primary words; neutral in a window without focus (CO-9).">
+      <OnGlass title="Selection" note="The accent at 20% under the text by day, its deep tone under white by night; neutral without focus (CO-9).">
         {() => <Selection />}
       </OnGlass>
-      <OnGlass title="Coloured inks" note="Ume, matcha, wakame and the microphone one step darker in Light, ume on a fill lighter in Dark (GL-5).">
+      <OnGlass title="Colours on glass" note="Each colour's ink by day and Dark tone by night, counted by the floor; no colour takes a step on glass (GL-5).">
         {() => <Inks />}
       </OnGlass>
       <OnGlass title="The panel look" note="An off knob wears the glass edge; the ring keeps a white gap on a lit tile (CC-1, KB-2).">

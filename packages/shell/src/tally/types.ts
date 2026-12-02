@@ -1,6 +1,6 @@
 /** The tally's data: what may go on air, and who holds it now. */
 
-import type { InkName } from "@dashi/ui";
+import type { RistrettoName } from "@dashi/ui";
 
 /**
  * Why an item may go on air, strongest first. Only something critical may
@@ -27,8 +27,8 @@ export interface OnAirItem {
   countdown?: number;
   /** The category glyph it carries wherever colour would have to. */
   glyph: string;
-  /** The ink its card floods with; null for plain ink (extensions, notifications). */
-  ink: InkName | null;
+  /** The Ristretto colour its card wears and glows in on air (CO-11, CO-12); null for none (extensions, notifications). */
+  colour: RistrettoName | null;
 }
 
 /** Who holds the tally, and what the rest of the house does. */
@@ -39,7 +39,7 @@ export interface TallyView {
   item: OnAirItem | null;
   /** What else is live, on standby (a hollow ring), newest first. */
   standby: readonly OnAirItem[];
-  /** House lights are down: every ink but the holder's is dimmed (at most 2 minutes). */
+  /** House lights are down: every colour but the holder's is dimmed to 15 % chroma (at most 2 minutes). */
   houseDown: boolean;
   /** The person pinned it. */
   pinned: string | null;
