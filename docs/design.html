@@ -533,7 +533,7 @@
     </ol>
 
     <h2>Typography</h2>
-    <p><strong>Inter</strong> everywhere (<code>INTERFACE_FAMILY</code>, <code>shared/appearance/look.ts</code>), with Noto Sans for scripts Inter lacks and Noto Sans Mono for code. GTK apps get "Inter 11". The compositor's window titles are SemiBold 13. Every specimen below is editable.</p>
+    <p><strong>Inter</strong> everywhere (<code>INTERFACE_FAMILY</code>, <code>shared/appearance/look.ts</code>), with Noto Sans for scripts Inter lacks and Noto Sans Mono for code. The session names it for every Metal host, <code>MIRIN_METAL_FONT=Inter</code> (<code>session/dashi-session</code>, and <code>dashi-greeter</code> for the login screen; the portal's dialogs hear it with the display): fontconfig's own sans-serif is Noto Sans on Fedora 44, where Noto's rule (57) outranks Inter's (63), so nothing named Inter before and every surface was drawn in Noto Sans. mirin draws a named family only where fontconfig has it, else sans-serif, and sets numbers and large titles in that family's own display cut, Inter Display (decisions.md D1100). GTK apps get "Inter 11". The compositor's window titles are SemiBold 13. Every specimen below is editable.</p>
     <div id="type-scale"></div>
     <ul class="small">
       <li>Weights: Regular for reading, SemiBold (600) for labels that head something, Bold (700) for titles and the menu bar's app name. No Light for words, except the boot splash's title; numbers follow TY-2.</li>
@@ -1504,12 +1504,11 @@
       <tr><td>Default window radius</td><td>The shell's default is Medium (12) and allows 0–20; the compositor starts at 10 and accepts 0–32 until the shell speaks. Make them agree.</td></tr>
       <tr><td>Blur behind glass</td><td>Settled: Frost (decisions.md D720 to D729), drawn by the compositor (D730 to D738) and worn through the kit's <code>Frosted</code> (D770 to D775). Until each surface moves onto it, its glass stays opaque (DE-4).</td></tr>
       <tr><td>Open and close animation</td><td>Windows appear and vanish.</td></tr>
-      <tr><td>The Metal host's font</td><td>Inter is used because fontconfig's sans-serif resolves to it; the shell doesn't set <code>MIRIN_METAL_FONT</code>.</td></tr>
       <tr><td>The desktop's glass floor</td><td>Mochi adds 7 words under 4.5:1 on fixed glass (Control Center by night, the launcher by day); the floor lifts them (WP-2). Measured in the VM once the surfaces wear Ristretto (z6).</td></tr>
       <tr><td>A mascot</td><td>Kombu the sprite left with the Kombu colour (D846). A mascot drawn in Mochi's look is the owner's to ask for.</td></tr>
       <tr><td>Helium's icon</td><td>Dashi's drawing of Helium's asterisk until GA; ask Helium's makers before then (IC-9).</td></tr>
     </table>
-    <p class="small muted">Closed in 0.10: metal-ui or <code>@dashi/ui</code> (one kit, <code>@dashi/ui</code>, in two looks: UI-1, decisions.md D573); Terminal colors (moved into the theme: CO-5, D579); Accent choices (Ristretto's ten: CO-10, D835); the palette, the icons, the wallpapers and the lock (Mochi, 1 Dec: D830 to D859).</p>
+    <p class="small muted">Closed in 0.10: metal-ui or <code>@dashi/ui</code> (one kit, <code>@dashi/ui</code>, in two looks: UI-1, decisions.md D573); Terminal colors (moved into the theme: CO-5, D579); Accent choices (Ristretto's ten: CO-10, D835); the palette, the icons, the wallpapers and the lock (Mochi, 1 Dec: D830 to D859); the Metal host's font (the session names Inter: D1100).</p>
   </main>
 </div>
 <script>

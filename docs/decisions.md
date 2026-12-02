@@ -11293,3 +11293,24 @@ short words, as the rulebook is written.
   day, white at 18 % by night) under a white knob with the small shadow; on glass (Control Center) it keeps the glass
   edge round its muted knob (CO-6).
 - **Undo:** `offEdge` for the panel look whatever the ground, and its muted knob, in `switch.tsx`.
+
+### D1100. Dashi's session names Inter; mirin sets numbers in the words' own display cut
+
+- **Date:** 2026-12-02. `v10/r-type` (T1, the roast's typographer; reversible). mirin `v10-r-type`.
+- **Question:** every surface was drawn in Noto Sans, though the guide says "Inter everywhere": mirin's Metal host
+  takes `MIRIN_METAL_FONT`, else `fc-match sans-serif`, and nothing named Inter. On Fedora 44 fontconfig's
+  sans-serif is Noto Sans: `57-google-noto-sans.conf` prefers it before `63-rsms-inter.conf` prefers Inter. The guide
+  said fontconfig gave Inter. Meanwhile mirin's display text (the lock's clock, a widget's number, a title at 20 and
+  up) asked for Inter Display whenever it was installed, so Inter Display numbers sat beside Noto Sans words.
+- **Choice:** the session names Dashi's face: `dashi-session` and `dashi-greeter` export
+  `MIRIN_METAL_FONT="${MIRIN_METAL_FONT:-Inter}"` (a family set in environment.d wins), and the supervisor passes it to
+  systemd --user and D-Bus activation with the display, so the portal's dialogs have it too. In mirin (the fault at
+  the source, with tests in `fonts.rs`): a named family is used only when fontconfig has it, else `sans-serif` (a
+  family it lacks would be drawn in the text system's weightless fallback); and the display cut follows the words'
+  family, "<family> Display" when fontconfig has it (Inter Display for Inter), else the words' family. No fontconfig
+  rule in the package: changing the system's sans-serif or system-ui would change every program's text (web pages
+  among them) for what is Dashi's own choice; GTK apps already get "Inter 11" through their settings (`look.ts`).
+- **Cost:** a person who uninstalls Inter gets Noto Sans and a line on the host's stderr, as before; a mirin app
+  elsewhere with Inter installed but Noto Sans words now draws its numbers in Noto Sans too.
+- **Undo:** drop the two exports and `MIRIN_METAL_FONT` from `SESSION_VARIABLES`; mirin's `pick_display` back to
+  Inter Display whenever installed.
