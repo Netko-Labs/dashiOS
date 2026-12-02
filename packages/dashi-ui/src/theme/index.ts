@@ -91,6 +91,21 @@ export {
 export { darkColors, lightColors, type Palette, TRUE_BLACK } from "./palette.ts";
 export { paletteFor } from "./palette-for.ts";
 export {
+  ACCENT_CHOICES,
+  RISTRETTO,
+  RISTRETTO_GLASS,
+  RISTRETTO_MODES,
+  RISTRETTO_NAMES,
+  RISTRETTO_NEUTRALS,
+  RISTRETTO_ROLES,
+  RISTRETTO_TERMINAL,
+  type RistrettoColour,
+  type RistrettoMode,
+  type RistrettoName,
+  type RistrettoNeutrals,
+  type RoleTone,
+} from "./ristretto.ts";
+export {
   CAPSULE,
   FILE_ICONS,
   FILE_TINTS,

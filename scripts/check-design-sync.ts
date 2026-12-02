@@ -4,8 +4,10 @@
 // @dashi/ui's exports (`TYPE.body`, `RADIUS.card`, `MENU.padding`, `BUTTON.window.height`). The
 // numbers in the text, in order, are the token's: a TYPE role is its size then its line (one or
 // both may be stated), a WEIGHT its number (Metal names them: normal 400, semibold 600, bold 700,
-// extralight 200, light 300, medium 500), a SHADOW its preset's name, anything else its number.
-// A name that is no export fails as surely as a value that differs. No list: it fails on any row.
+// extralight 200, light 300, medium 500), a SHADOW its preset's name, a colour its hex (the first
+// `#RRGGBB` or `#RRGGBBAA` in the text, in any case: `RISTRETTO.mauve.light` is "#8B00E7"), anything
+// else its number. A name that is no export fails as surely as a value that differs. No list: it fails
+// on any row.
 // Run: bun scripts/check-design-sync.ts [--list]
 
 import { join } from "node:path";
@@ -22,6 +24,9 @@ export interface Disagreement extends Binding {
 }
 
 const WEIGHTS: Readonly<Record<string, number>> = { thin: 100, extralight: 200, light: 300, normal: 400, medium: 500, semibold: 600, bold: 700 };
+/** A colour as the theme writes one: `#RGB`, `#RRGGBB` or `#RRGGBBAA`. */
+const COLOUR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+const HEXES = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3})\b/gi;
 
 /** Every bound element in a page's HTML: its token, its text without markup, its line. */
 export function bindings(html: string): Binding[] {
@@ -62,6 +67,7 @@ export function stated(value: unknown): Array<number | string> | null {
 export function disagreement(binding: Binding, tokens: unknown): string | null {
   const value = at(tokens, binding.token);
   if (value === undefined) return `${binding.token} is no @dashi/ui export`;
+  if (typeof value === "string" && COLOUR.test(value)) return colourDisagreement(binding, value);
   const want = stated(value);
   if (want === null) return `${binding.token} is not a measure`;
   const words = binding.text.match(/-?\d+(?:\.\d+)?|[a-z]+/gi) ?? [];
@@ -71,6 +77,14 @@ export function disagreement(binding: Binding, tokens: unknown): string | null {
   if (said.length === 0) return `the page states no value for ${binding.token}`;
   const differs = said.some((each, index) => index >= want.length || each !== want[index]);
   return differs ? `the page says ${said.join(" / ")}, the code ${want.join(" / ")}` : null;
+}
+
+/** Why a colour binding disagrees: the first hex the page states is not the token's. */
+function colourDisagreement(binding: Binding, value: string): string | null {
+  const said = binding.text.match(HEXES);
+  if (said === null) return `the page states no colour for ${binding.token}`;
+  const first = (said[0] ?? "").toUpperCase();
+  return first === value.toUpperCase() ? null : `the page says ${first}, the code ${value.toUpperCase()}`;
 }
 
 export async function checkSync(html: string): Promise<{ bound: number; wrong: Disagreement[] }> {
