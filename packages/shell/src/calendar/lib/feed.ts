@@ -6,7 +6,18 @@
  * days that have events from it.
  */
 
-import { busyDays, type Calendar, CalendarStore, type Day, type Occurrence, occurrencesIn, readSidecar, watchCalendars } from "../../shared/calendar/index.ts";
+import type { RistrettoName } from "@dashi/ui";
+import {
+  busyDays,
+  type Calendar,
+  CalendarStore,
+  calendarTone,
+  type Day,
+  type Occurrence,
+  occurrencesIn,
+  readSidecar,
+  watchCalendars,
+} from "../../shared/calendar/index.ts";
 
 export class CalendarFeed {
   private calendars: Calendar[] = [];
@@ -50,6 +61,12 @@ export class CalendarFeed {
   /** The occurrences in [from, to) in the calendars the person has not hidden, in time order (the widgets' calendar and Rundown). */
   occurrences(from: Day, to: Day): Occurrence[] {
     return occurrencesIn(this.calendars, from, to, this.hidden);
+  }
+
+  /** A calendar's colour as it is drawn (CO-16: the nearest of Ristretto's fourteen), or null for one it doesn't have. */
+  colourOf(id: string): RistrettoName | null {
+    const calendar = this.calendars.find((each) => each.id === id);
+    return calendar ? calendarTone(calendar.color) : null;
   }
 
   subscribe = (listener: () => void): (() => void) => {

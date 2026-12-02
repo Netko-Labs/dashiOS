@@ -32,10 +32,10 @@ export const TUCK = { marginTop: -SPACE.xs } as const;
 /** A space between two words of a caption at 11.5. */
 const CAPTION = { space: 3, above: SPACE.s } as const;
 
-/** Settings' surfaces, from Control Center's tokens: a text field or a sunk list sits on the window's color. */
+/** Settings' surfaces, from Control Center's tokens: its cards (white, by night #0E0E13); a text field or a sunk list sits on the window's color. */
 export function useSurface(): Surface {
   const colors = useControlColors();
-  return { window: colors.window, sidebar: colors.sidebar, card: colors.off, field: colors.window, stripe: colors.surface, canvas: colors.surface };
+  return { window: colors.window, sidebar: colors.sidebar, card: colors.card, field: colors.window, stripe: colors.surface, canvas: colors.surface };
 }
 
 /** A card's rows: fragments opened up, so rows grouped in `<>…</>` get their hairlines too. */
@@ -76,7 +76,7 @@ export function Group({ children, testID, list }: { children: ReactNode; testID?
       <View
         {...(testID !== undefined ? { testID } : {})}
         {...focusGroupOf(list)}
-        style={{ flexShrink: 0, flexDirection: "column", borderRadius: CARD_RADIUS, backgroundColor: colors.off, overflow: "hidden" }}
+        style={{ flexShrink: 0, flexDirection: "column", borderRadius: CARD_RADIUS, backgroundColor: colors.card, overflow: "hidden" }}
       >
         {/* Always there, so lighting the card never remounts its rows. */}
         <View style={{ flexDirection: "column", backgroundColor: lit ? colors.lit : CLEAR }}>

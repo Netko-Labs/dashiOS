@@ -6,9 +6,9 @@
 
 import { useMemo } from "react";
 import { Button, Group } from "../../../shared/cards/index.ts";
+import { formatMemory, formatStorage, versionLine } from "../../../shared/machine/index.ts";
 import type { PaneContext } from "../../context.ts";
 import { Page } from "../../ui.tsx";
-import { formatMemory, formatStorage, versionLine } from "../about.ts";
 import { Setting } from "../setting.tsx";
 import { Value } from "./parts.tsx";
 

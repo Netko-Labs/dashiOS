@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { RISTRETTO, RISTRETTO_TERMINAL } from "@dashi/ui";
 import { closeCopy, stillRunning } from "../apps/terminal/lib/closing.ts";
 import { terminalMenus } from "../apps/terminal/lib/menus.ts";
-import { ANSI_NAMES, contrast, DARK_TERMINAL, groundSide, LIGHT_TERMINAL, terminalPalette } from "../apps/terminal/lib/palette.ts";
+import { ANSI_NAMES, contrast, DARK_TERMINAL, groundSide, LEGIBLE, LIGHT_TERMINAL, legibleOn, terminalPalette } from "../apps/terminal/lib/palette.ts";
 import { lookFor } from "../apps/terminal/lib/views/line.tsx";
 import { reservedBy } from "../src/app-menus/lib/reserved.ts";
 import { chordFromShortcut } from "../src/app-menus/shortcut.ts";
@@ -54,6 +54,29 @@ describe("the terminal palette", () => {
     expect(contrast(black as string, green as string)).toBeGreaterThanOrEqual(3);
     expect(contrast(black as string, yellow as string)).toBeGreaterThanOrEqual(3);
   });
+});
+
+test("a program's words on a background of its own hold 4.5:1: ls's 37;41 by day was 2.4:1 (D1066)", () => {
+  const day = LIGHT_TERMINAL.ansi as string[];
+  const night = DARK_TERMINAL.ansi as string[];
+  // White on red, white on blue, black on green and on yellow: ls's setuid, sticky, other-writable and setgid colours.
+  const pairs: [string, string][] = [
+    [day[7] as string, day[1] as string],
+    [day[7] as string, day[4] as string],
+    [day[0] as string, day[2] as string],
+    [day[0] as string, day[3] as string],
+    [night[7] as string, night[1] as string],
+    [night[0] as string, night[2] as string],
+    [night[0] as string, night[3] as string],
+  ];
+  expect(contrast(day[7] as string, day[1] as string)).toBeLessThan(2.6);
+  for (const [fg, bg] of pairs) expect(contrast(legibleOn(fg, bg), bg)).toBeGreaterThanOrEqual(LEGIBLE);
+  // Day white on red walks lighter, only as far as it must; a pair that already holds is left as the program set it.
+  const white = legibleOn(day[7] as string, day[1] as string);
+  expect(contrast(white, "#FFFFFF")).toBeLessThan(contrast(day[7] as string, "#FFFFFF"));
+  expect(contrast(white, day[1] as string)).toBeLessThan(LEGIBLE + 0.5);
+  expect(legibleOn(LIGHT_TERMINAL.ink, LIGHT_TERMINAL.ground)).toBe(LIGHT_TERMINAL.ink);
+  expect(legibleOn("fg", "#000000")).toBe("fg");
 });
 
 test("the grid paints with the palette until a program sets its own ink and ground; the cursor rosewater, the selection the fields'", () => {

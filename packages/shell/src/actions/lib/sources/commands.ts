@@ -30,7 +30,14 @@ type Command = {
 } & ({ action: MenuAction } | { capture: CaptureKind });
 
 const COMMANDS: readonly Command[] = [
-  { id: "about", title: "About Dashi", words: ["version", "about"], kind: "open", action: { kind: "about-dashi" }, done: "About Dashi is open." },
+  {
+    id: "about",
+    title: "About This Computer",
+    words: ["version", "about", "dashi", "dashios"],
+    kind: "open",
+    action: { kind: "about-dashi" },
+    done: "About This Computer is open.",
+  },
   {
     id: "settings",
     title: "System Settings",

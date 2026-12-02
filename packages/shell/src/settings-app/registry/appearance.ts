@@ -2,7 +2,7 @@
 
 import { ACCENT_CHOICES, accentLabel, DEFAULT_ACCENT, DEFAULT_TEXT_SIZE, isAccentName, TEXT_SIZES } from "@dashi/ui";
 import { CORNER_NAMES, type CornerName, DEFAULT_CORNERS, DEFAULT_POINTER_SIZE, POINTER_SIZES } from "../../shared/appearance/index.ts";
-import { BATTERY, CLOCK, CONTRAST, CORNER, DISPLAY, DROP, IMAGE, LOCK, MOON, MOTION, POINTER, RING, SUN, TEXT } from "../../shared/settings/index.ts";
+import { BATTERY, CLOCK, CONTRAST, CORNER, DISPLAY, IMAGE, LOCK, MOON, MOTION, POINTER, RING, SLIDERS, SUN, TEXT } from "../../shared/settings/index.ts";
 import { DEFAULT_WALLPAPER_MODE } from "../../wallpaper/catalog.ts";
 import type { Binding, ChoiceOption, RowDef } from "./types.ts";
 import { choiceSchema, flag, storedChoice, storedSwitch } from "./values.ts";
@@ -70,7 +70,7 @@ export const APPEARANCE_ROWS = [
   },
   {
     id: "appearance/accent",
-    glyph: DROP,
+    glyph: CONTRAST,
     title: "Accent colour",
     detail: "Switches, the selection, chosen pills and counts.",
     keywords: ["accent", "accent color", "accent colour", "color", "colour", "highlight color", "selection color", "theme color", ...ACCENT_CHOICES],
@@ -147,9 +147,9 @@ export const APPEARANCE_ROWS = [
   },
   {
     id: "appearance/reduce-transparency",
-    glyph: CONTRAST,
+    glyph: SLIDERS,
     title: "Reduce transparency",
-    detail: "Glass turns solid: menus, panels, the bar and the Dock keep their colors.",
+    detail: "Menus, the bar and the Dock turn solid.",
     keywords: ["transparency", "glass", "blur", "frosted", "solid"],
     kind: "switch",
     value: storedSwitch("appearance", "reduceTransparency", false),
@@ -157,9 +157,9 @@ export const APPEARANCE_ROWS = [
   },
   {
     id: "appearance/tint-glass",
-    glyph: DROP,
+    glyph: IMAGE,
     title: "Tint glass with the wallpaper",
-    detail: "The wallpaper's color comes through the glass. Off, glass stays gray.",
+    detail: "Glass takes a little of the colour behind it.",
     keywords: ["glass", "tint", "wallpaper color", "vibrancy"],
     kind: "switch",
     value: storedSwitch("appearance", "tintGlass", true),

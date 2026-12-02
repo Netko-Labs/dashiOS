@@ -13,7 +13,7 @@
  * black) and the bright eight a step lighter.
  */
 
-import { TERMINAL, type TerminalColors } from "@dashi/ui";
+import { hexToOklch, oklchToHex, TERMINAL, type TerminalColors } from "@dashi/ui";
 
 /** The colours one appearance draws with (@dashi/ui's TERMINAL set). */
 export type TerminalPalette = TerminalColors;
@@ -61,4 +61,38 @@ function luminance(hex: string): number {
 export function contrast(a: string, b: string): number {
   const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
   return (light + 0.05) / (dark + 0.05);
+}
+
+/** What a program's words hold on a cell background of its own: CO-6's words. */
+export const LEGIBLE = 4.5;
+
+const HEX = /^#[0-9a-f]{6}$/i;
+const STEP = 0.02;
+const legible = new Map<string, string>();
+
+/** `fg` walked in OKLCH lightness by `step` until it holds `least` on `bg`, or can go no further. */
+function walked(fg: string, bg: string, least: number, step: number): string {
+  const start = hexToOklch(fg);
+  let hex = fg;
+  for (let L = start.L + step; contrast(hex, bg) < least && L >= 0 && L <= 1; L += step) hex = oklchToHex({ ...start, L });
+  return hex;
+}
+
+/**
+ * A program's text on a cell background the program set (ls's setuid files, 37;41: day white on red, 2.4:1), walked
+ * in OKLCH lightness, its hue and chroma kept, until it holds 4.5:1, as a terminal's minimum contrast does: the
+ * smaller move of the two ways that reach it, else the way that comes nearest (decisions.md D1066). Text on the
+ * ground keeps the palette's own colours, which the palette measures (groundSide).
+ */
+export function legibleOn(fg: string, bg: string, least = LEGIBLE): string {
+  if (!HEX.test(fg) || !HEX.test(bg) || contrast(fg, bg) >= least) return fg;
+  const key = `${fg}|${bg}|${least}`;
+  const known = legible.get(key);
+  if (known) return known;
+  const ways = [walked(fg, bg, least, STEP), walked(fg, bg, least, -STEP)];
+  const from = hexToOklch(fg).L;
+  const reaching = ways.filter((way) => contrast(way, bg) >= least).sort((a, b) => Math.abs(hexToOklch(a).L - from) - Math.abs(hexToOklch(b).L - from));
+  const best = reaching[0] ?? ways.sort((a, b) => contrast(b, bg) - contrast(a, bg))[0] ?? fg;
+  legible.set(key, best);
+  return best;
 }

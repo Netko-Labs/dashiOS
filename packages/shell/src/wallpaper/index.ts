@@ -24,7 +24,6 @@ export {
   wallpaperStill,
 } from "./catalog.ts";
 export { type PhotoChooser, portalChooser } from "./chooser.ts";
-export { type ClockColours, clockColoursFor, gatherClockColours } from "./clock.ts";
 export { type DailyChange, type DailyClock, type DailyHost, dailyPatch, dayOf, nextRef, startDailyWallpaper } from "./daily.ts";
 export { isVideoList, isVideoPath, RETIRED_KEYS, RETIRED_KINDS, WALLPAPER_KINDS, type WallpaperKind } from "./live/choice.ts";
 export { LiveWallpaperController } from "./live/controller.ts";

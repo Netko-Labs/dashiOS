@@ -4,7 +4,7 @@
  * arrows choose as they go: KB-1), not a button.
  */
 
-import { Knob, ON_COLOUR, pill, rowLook, SPACE, TYPE, toneOf, useColors, useControlColors, useDark, WEIGHT } from "@dashi/ui";
+import { Knob, ON_COLOUR, pill, type RistrettoName, rowLook, SPACE, TYPE, toneOf, useColors, useControlColors, useDark, WEIGHT } from "@dashi/ui";
 import { type Bounds, Text, View } from "@mirinjs/metal";
 import { SIDEBAR } from "./sidebar-measures.ts";
 
@@ -12,16 +12,20 @@ import { SIDEBAR } from "./sidebar-measures.ts";
 const PANE_ROW = { afterKnob: 9, end: SPACE.gap, where: 84, badge: 18, glyph: 15 } as const;
 
 /**
- * A pane: its knob, its name, a count at the end. Chosen, it is the chosen
- * row (CO-9, SE-2: by day a wash of the accent under the text, by night its
- * deep tone under white; a neutral wash while the window has no focus), and
- * its knob stays as it is. A search result says its pane at the end
- * (`where`), and Agents its count of agents waiting for you (`badge`).
+ * A pane: its glyph on a tile of the pane's colour (SE-18: white on the
+ * colour's Light tone by day, on its deep glyph tone by night, rounded like a
+ * knob, 8 on 26), its name, a count at the end. Chosen, it is the chosen row
+ * (CO-9, SE-2: by day a wash of the accent under the text, by night its deep
+ * tone under white; a neutral wash while the window has no focus), and its
+ * tile stays as it is. A search result sits on its pane's tile and says its
+ * pane at the end (`where`), and Agents its count of agents waiting for you
+ * (`badge`).
  */
 export function PaneRow({
   testID,
   label,
   glyph,
+  colour,
   selected,
   badge,
   where,
@@ -31,6 +35,8 @@ export function PaneRow({
   testID: string;
   label: string;
   glyph: string;
+  /** The pane's colour (SE-18, `PaneInfo.colour`): its tile's. */
+  colour: RistrettoName;
   selected: boolean;
   badge?: number;
   where?: string;
@@ -62,7 +68,7 @@ export function PaneRow({
         focusRingColor: colors.focus,
       }}
     >
-      <Knob glyph={glyph} size={SIDEBAR.knob} glyphSize={PANE_ROW.glyph} />
+      <Knob glyph={glyph} size={SIDEBAR.knob} glyphSize={PANE_ROW.glyph} colour={colour} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text
           numberOfLines={1}

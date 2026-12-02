@@ -59,6 +59,8 @@ export interface MenusOptions {
   openForceQuit(): void;
   /** Opens System Settings. */
   openSettings?(): void;
+  /** The wallpaper in use as a picture, in a mode: About This Computer's (wallpaper/ `inUse`). */
+  wallpaperPicture?(dark: boolean): string | null;
   /** Opens the launcher (Search… in the Dashi menu). */
   openSearch?(): void;
   /** Carries out a chosen row of a Dock icon's menu (dock/). */

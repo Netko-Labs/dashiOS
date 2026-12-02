@@ -2,8 +2,8 @@
  * Appearance (docs/design.html, "Settings"): its hero is the themes, Light,
  * Dark and Automatic (dark in the evening), as pictures to pick from (the
  * one Dark Mode control here; Control Center's tile is the same switch).
- * Under them, the accent (lib/accent/: presets, Custom…, the wallpaper's,
- * and a live preview). Automatic is chosen there and only there; while it is, its hours show as
+ * Under them, the accent's ten and Tint glass with the wallpaper (lib/accent/,
+ * as the frames draw the card). Automatic is chosen there and only there; while it is, its hours show as
  * the card's first row ("Dark from 7 PM to 7 AM"). Then how it looks: the
  * text size of the shell's surfaces and GTK apps (`appearance.textSize`,
  * text-size.ts), how round windows are (`appearance.cornerRadius`; the
@@ -13,7 +13,7 @@
  * (`appearance.highlightActiveWindow`, appearance/window-style.ts).
  */
 
-import { CLEAR, DARK_CONTROLS, LIGHT_CONTROLS, PictureChoice, RADIUS, SPACE } from "@dashi/ui";
+import { CLEAR, DARK_CONTROLS, DEFAULT_ACCENT, LIGHT_CONTROLS, PictureChoice, RADIUS, SHADOW, SPACE, toneOf, useAccent, useDark } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { AUTO_DARK_FROM, AUTO_DARK_TO } from "../appearance/auto.ts";
@@ -29,23 +29,56 @@ import { Spot } from "./spot.tsx";
 import type { SettingsStore } from "./store.ts";
 import { Choices, Hero, Page } from "./ui.tsx";
 
-/** A theme's picture: its surface, a bar, and a card, in that theme's own tokens; each bar is its mode's hairline, as the menu bar's edge reads there. */
+/**
+ * A theme's picture in that theme's own tokens, as the Appearance frames draw it: its ground, the menu bar's strip
+ * along the top, a window at the left (white under a soft shadow by day; the raised step with its hairline by
+ * night) and a pill of the accent beside it, in the accent's mark for the mode showing (D1062).
+ */
 const THEME = {
-  light: { ground: LIGHT_CONTROLS.surface, bar: LIGHT_CONTROLS.line, card: LIGHT_CONTROLS.off },
-  dark: { ground: DARK_CONTROLS.surface, bar: DARK_CONTROLS.line, card: DARK_CONTROLS.off },
+  light: { ground: LIGHT_CONTROLS.surface, bar: LIGHT_CONTROLS.card, window: LIGHT_CONTROLS.card, edge: CLEAR, shadow: SHADOW.sm },
+  dark: { ground: DARK_CONTROLS.surface, bar: DARK_CONTROLS.off, window: DARK_CONTROLS.off, edge: DARK_CONTROLS.line, shadow: undefined },
 } as const;
 
 type Theme = (typeof THEME)[keyof typeof THEME];
 
-/** A theme's picture: 84 tall at radius 14, ringed 4 out when chosen (design.html, "Settings": Hero). */
-const THEME_PICTURE = { height: 84, radius: 14, room: SPACE.xs } as const;
+/**
+ * A theme's picture: 84 tall at radius 14, ringed 4 out when chosen (design.html, "Settings": Hero). Its parts as the
+ * frames place them: the bar's strip 9 tall; the window 22 down, 48 tall, from a tenth in, half the width; the pill
+ * 28 down, 11 tall, a fifth of the width, a tenth from the right.
+ */
+const THEME_PICTURE = {
+  height: 84,
+  radius: 14,
+  room: SPACE.xs,
+  bar: 9,
+  window: { top: 22, height: 48, before: "10%", width: "51%" },
+  pill: { top: 28, height: 11, after: "9%", width: "21%" },
+} as const;
 
-/** The picture, 84 tall: a bar along the top, a card under it; `ground` false leaves the ground to its holder (Automatic's halves). */
+/** The picture: the bar's strip, the window, the accent's pill; `ground` false leaves the ground to its holder (Automatic's halves). */
 function ThemePicture({ theme, ground = true }: { theme: Theme; ground?: boolean }) {
+  const accent = toneOf(useAccent() ?? DEFAULT_ACCENT, useDark()).mark;
+  const { window, pill } = THEME_PICTURE;
   return (
-    <View style={{ flex: 1, position: "relative", borderRadius: THEME_PICTURE.radius, backgroundColor: ground ? theme.ground : CLEAR }}>
-      <View style={{ position: "absolute", left: 10, top: 10, right: 36, height: 10, borderRadius: RADIUS.row, backgroundColor: theme.bar }} />
-      <View style={{ position: "absolute", left: 10, top: 28, width: "60%", height: 38, borderRadius: RADIUS.card, backgroundColor: theme.card }} />
+    <View style={{ flex: 1, position: "relative", overflow: "hidden", borderRadius: THEME_PICTURE.radius, backgroundColor: ground ? theme.ground : CLEAR }}>
+      <View style={{ position: "absolute", left: 0, top: 0, right: 0, height: THEME_PICTURE.bar, backgroundColor: theme.bar }} />
+      <View style={{ position: "absolute", left: 0, right: 0, top: window.top, height: window.height, flexDirection: "row" }}>
+        <View style={{ width: window.before }} />
+        <View
+          style={{
+            width: window.width,
+            borderRadius: RADIUS.control,
+            backgroundColor: theme.window,
+            borderWidth: 1,
+            borderColor: theme.edge,
+            ...(theme.shadow ? { shadow: theme.shadow } : {}),
+          }}
+        />
+      </View>
+      <View style={{ position: "absolute", left: 0, right: 0, top: pill.top, height: pill.height, flexDirection: "row", justifyContent: "flex-end" }}>
+        <View style={{ width: pill.width, borderRadius: RADIUS.row, backgroundColor: accent }} />
+        <View style={{ width: pill.after }} />
+      </View>
     </View>
   );
 }
@@ -203,7 +236,6 @@ export function AppearancePane({ flags, settings }: { flags: FlagsStore; setting
       </Group>
       <Group testID="appearance-glass">
         <Setting id="appearance/reduce-transparency" control="appearance-reduce-transparency" />
-        <Setting id="appearance/tint-glass" control="appearance-tint-glass" />
         <Setting id="appearance/glass-for-apps" control="appearance-glass-for-apps" />
         <Setting id="appearance/other-icons" control="appearance-other-icons" />
       </Group>

@@ -10865,3 +10865,168 @@ short words, as the rulebook is written.
 - **Choice:** the wait restarts whenever the scene changes; a press on Glance wakes the lock to rest as it was; a key
   still reaches and types (LK-5).
 - **Undo:** `useResting(touched)` and `onWake={() => reach()}` in `lock/lib/screen.tsx`.
+
+### D1060. Settings' sidebar: each pane on its colour's tile, at the guide's measures
+
+- **Date:** 2026-12-02. `v10/sweep-apps` (z6c; reversible; SE-18, the desktop-settings-* frames).
+- **Question:** the frames draw each pane's glyph white on a tile of its colour, in pills 26 pt tall with 21 pt tiles
+  in a 205 pt sidebar; the guide (written from the frames on 1 Dec) says 30 pt pills with 26 pt knobs, "radius 8 on
+  26". Which measures, and what does a search result wear?
+- **Choice:** the guide's measures, with the frames' colour: `PaneRow` draws the kit's `Knob` with the pane's
+  `colour` (its Light tone by day, its deep glyph tone by night, under white; radius 8 on 26), chosen or not. A
+  search result sits on its pane's tile with its own glyph, so the list keeps one look while it is searched.
+- **Why:** SE-18 states the 26 and was written from these frames; the colour is what the frames show at a glance.
+- **Cost:** the sidebar is a little roomier than the mockup's.
+- **Undo:** drop `colour` from `PaneRow` (the resting circle again), or move `SIDEBAR` to 26 and 21.
+
+### D1061. Appearance's accent card as drawn: the ten and Tint glass, no preview
+
+- **Date:** 2026-12-02. `v10/sweep-apps` (z6c; reversible). D871 left the live preview to z6.
+- **Choice:** the accent card holds the accent's row and Tint glass with the wallpaper, as the frames draw it; the
+  live preview of controls leaves (the whole window repaints at a pick, so it is the preview). The frames' words for
+  the glass rows ("Glass takes a little of the colour behind it.", "Menus, the bar and the Dock turn solid.") and
+  glyphs (the accent's half-disc, Tint glass's picture, Reduce transparency's switch over a slider). Not built from
+  the frame: Show scroll bars (Dashi has no such setting), the "Wallpaper: Mochi" field with Choose… (it shows a
+  field's selection and the ring; Wallpaper is the pane under Appearance), and Lighter glass on battery saver stays
+  in Battery & power, where its address is (SE-4).
+- **Undo:** `AccentPreview` from git into the card; the rows back to the glass card.
+
+### D1062. Appearance's themes are drawn as the frames draw them
+
+- **Date:** 2026-12-02. `v10/sweep-apps` (z6c; reversible).
+- **Choice:** each theme's picture is its ground, the menu bar's strip along its top, a window at its left (white
+  under a soft shadow by day, the raised step with its hairline by night) and a pill of the accent beside it, in the
+  accent's mark for the mode showing (mauve's Light tone by day in all three, its Dark tone by night), placed as the
+  frames place them in the guide's 84 pt picture.
+- **Undo:** the bar-and-card picture from git.
+
+### D1063. Settings' cards are Ristretto's card by night; a knob rests on the frames' grey
+
+- **Date:** 2026-12-02. `v10/sweep-apps` (z6c; reversible; a kit change, `theme/controls.ts`).
+- **Question:** Settings painted its cards and heroes in the panel's off tile, the raised step `#16161C` by night;
+  the frames paint `#0E0E13`, Ristretto's card, and a row's resting knob `#F2F2F2` / `#202025` (the code had the
+  text at 10 % and white at 10 %).
+- **Choice:** `ControlPalette.card` (the card's white by day, Ristretto's card by night) for Settings' and the
+  Installer's cards and heroes; `knobRest` the text at 7 % (`#F2F2F4` on the card) and white at 7.5 % (`#202025` on
+  the card, as drawn). Control Center's tiles keep `off`. A field sunk in a card stays the window's colour (CO-8),
+  though the frames draw it `#202025` by night.
+- **Undo:** `card` back to `off` in `shared/cards` and `ui.tsx`; `knobRest` back to `1A`.
+
+### D1064. Network: the VPNs and the Ethernet ports are things with colours, in one card
+
+- **Date:** 2026-12-02. `v10/sweep-apps` (z6c; reversible; SE-18, desktop-settings-network-*).
+- **Choice:** Wi-Fi's row on sapphire; each VPN on mauve under a shield and each Ethernet port on blue under its
+  plug, in one card as drawn (`network-links.tsx`); a link that is up says "Connected" in success's green with a
+  tick; an Ethernet port's facts (address, mask, router, DNS, MAC) in a card of plain facts under it (SE-6: one left
+  edge); "No VPNs yet…" a caption under the card. The firewall's row and "Ask to join new networks" are not built:
+  Dashi has neither (SE-17).
+- **Undo:** the Ethernet and VPN sections from git.
+
+### D1065. About This Computer and Setup's welcome as the Mochi set draws them
+
+- **Date:** 2026-12-02. `v10/sweep-apps` (z6c; reversible; D832, about-*.png, setup-*.png).
+- **Choice:** the bowl menu's row and the launcher's command are "About This Computer" (design.html's name for it);
+  its sheet is the frame's card: the wallpaper in use in the look showing, "DashiOS 0.10.0", the machine in plain
+  lines (its name; the processor, its marketing name short, and its threads; memory and graphics; storage and what is
+  free; what it is based on), a line left out when its fact isn't known (SE-3), More in Settings… (Settings › About)
+  and OK. The reader moved to `shared/machine` (Settings › About and the menus both use it). Setup's welcome says
+  "Welcome to DashiOS" with "0.10.0" under it in the accent's ink where the frame says "v1 · Mochi", over Setup
+  Assistant's own icon on its squircle.
+- **Undo:** the "About Dashi" sheet and the bare bowl from git.
+
+### D1066. A program's words on its own background hold 4.5:1 in Terminal
+
+- **Date:** 2026-12-02. `v10/sweep-apps` (z6c; reversible; CO-6).
+- **Question:** Ristretto's day white (7, `#9A9DAE`) is a grey for backgrounds; ls colours setuid files 37;41, white
+  on red, 2.4:1 by day. Change the sixteen (the owner's approved values), or the pair?
+- **Choice:** the pair: where a program puts words on a cell background of its own and they fall under 4.5:1, the
+  words are walked in OKLCH lightness, hue and chroma kept, the smaller move of the two ways that reach it
+  (`legibleOn`), as a terminal's minimum contrast does. Words on the ground keep the sixteen exactly.
+- **Undo:** drop `legibleOn` from `views/line.tsx`.
+
+### D1067. Text Editor's matches by night are white on yellow's deep tone (mirin `highlightText`)
+
+- **Date:** 2026-12-02. `v10/sweep-apps`, mirin `v10-sweep-apps` (z6c; reversible; CO-16).
+- **Choice:** mirin's `TextHighlight` takes `textColor`, its words drawn in it over the runs and under the
+  selection's words, from a host whose `protocol` line says `highlightText` (an older one refuses the tree); Text
+  Editor sends the wash's words (`onWash`: white by night, the text by day) to such a host. The current match stays a
+  step deeper rather than ringed: Metal rings no run of text.
+- **Undo:** stop sending `textColor`; mirin's change can stay.
+
+### D1068. Titles at 20: the title face in Software and the Installer, SemiBold in Notes
+
+- **Date:** 2026-12-02. `v10/sweep-apps` (z6c; reversible; TY-2).
+- **Choice:** Software's page header and the Installer's title take `useTitleFace` (Inter Display SemiBold, Inter
+  SemiBold on an older host). Notes' title is a field, which has no weight of its own: one run over its words makes it
+  SemiBold; a field's runs take no Inter Display yet, so it is Inter SemiBold, as on a host without the display face.
+- **Undo:** the bold titles and Notes' regular title from git.
+
+### D1069. The Calendar widget's events wear their calendars' colours
+
+- **Date:** 2026-12-02. `v10/sweep-apps` (z6c; reversible; NO-3, the widgets frame).
+- **Choice:** a 7 pt dot before each event's title in its calendar's mark (CO-16's nearest of the fourteen, through
+  the calendar bridge's `colourOf`); dimmed with the card while the house lights are down (CO-12); none while the
+  card is redacted on the lock (LK-10). The month keeps marking no busy days (#27).
+- **Undo:** drop `EventDot` from `widgets/lib/views/calendar.tsx` and `colourOf` from the bridge.
+
+### D1070. The lock's clock has one colour reader: z5's
+
+- **Date:** 2026-12-02. `v10/sweep-apps` (z6c; reversible). Supersedes D969; D922 found nothing read z4's.
+- **Question:** z4 gathered each Dashi wallpaper's clock colours into `wallpapers.json` (`wallpaper/clock.ts`); z5's
+  lock gathers them from a still of what it shows (`lock/lib/colours.ts`, `clock-colour.ts`). Keep which?
+- **Choice:** z5's: it is what the lock runs, it reads Dashi's wallpapers, a photo and a video's frame the same way,
+  on each screen's own shape, and floors the glass against the wallpaper under it (z4's had no floor). z4's reader,
+  its manifest and the generator's step are removed.
+- **Cost:** a Dashi wallpaper's colour is gathered at run time (one ImageMagick read per wallpaper, mode and screen)
+  rather than shipped.
+- **Undo:** `wallpaper/clock.ts` and `wallpapers.json` from git, and the lock reading them for Dashi's own.
+
+### D1071. A sidebar's glyphs are the accent's ink in a focused window
+
+- **Date:** 2026-12-02. `v10/sweep-apps` (z6c; reversible; CO-2; a kit change, `dashi-ui/src/sidebar.tsx`).
+- **Choice:** `SidebarItem`'s bare glyph at rest is the accent's ink (its Dark tone by night) while its window has
+  focus and the sub without it, in every app's sidebar of glyphs (Files' places, the chooser's, Notes' folders, the
+  Store's places); on the chosen row it is its words' colour.
+- **Undo:** `look.glyph` for the glyph again.
+
+### D1072. Files' status line in the frames' words
+
+- **Date:** 2026-12-02. `v10/sweep-apps` (z6c; reversible; D845 keeps it in the omnibox).
+- **Choice:** "15 items, 1 selected · 212 GB free"; "15 items · 212 GB free" with nothing chosen; no free space where
+  none is known. The selection's size leaves the line (Get Info and the list's Size column say it).
+- **Undo:** `statusLine` from git.
+
+### D1073. A chosen file in an icon view; the path's suggestions lit as a menu
+
+- **Date:** 2026-12-02. `v10/sweep-apps` (z6c; reversible; CO-9, LA-4).
+- **Choice:** a chosen file's icon tile is washed neutral (the button's fill) and its name sits in a pill of the
+  accent under white; without focus the pill is the neutral wash under the text. The omnibox's suggestions are a
+  menu, so the picked one is a menu's lit row, the accent under white, not a list's wash.
+- **Undo:** the whole cell washed and `rowLook` for the suggestions, from git.
+
+### D1074. The Store's stand-in tiles are squircles
+
+- **Date:** 2026-12-02. `v10/sweep-apps` (z6c; reversible; RA-1, IC-1, IC-8).
+- **Choice:** a letter tile while an icon downloads and a terminal tool's tile are the squircle (`SQUIRCLE_SVG`, the
+  tile's own curve in `currentColor`, from `shared/icons`), and an applet's picture goes through the shared
+  `AppIcon` as another maker's icon (on milk, or cut to the squircle as it is). `iconRadius` is gone.
+- **Undo:** `iconRadius` and the rounded views from git.
+
+### D1075. Files' tags are a feature of their own, not dress
+
+- **Date:** 2026-12-02. `v10/sweep-apps` (z6c; reversible).
+- **Question:** the Files frames draw a Tags section and a tag's dot under a file's name; Files has no tags at all.
+- **Choice:** the colours are decided (CO-16, D855) and the guide says so, but tags (keeping them as `user.xdg.tags`,
+  choosing them, the sidebar's section, a tag's listing) are a feature for after the sweep, with its own design pass.
+- **Undo:** none needed; build the feature.
+
+### D1076. The panel look's switch off is a filled track under a white knob, as the frames draw it
+
+- **Date:** 2026-12-02. `v10/sweep-apps` (z6c; reversible; a kit change, `dashi-ui/src/switch.tsx`). Found in the VM.
+- **Question:** Settings' off switches were a 2 px outline round a muted knob ("so off is visible", from before
+  Mochi); the Settings frames and the frames table draw off as a light track (`#E4E4E4`, by night `#39393D`) under a
+  white knob.
+- **Choice:** off on a card or a window, the panel look fills its track as the window look does (`track`: the line by
+  day, white at 18 % by night) under a white knob with the small shadow; on glass (Control Center) it keeps the glass
+  edge round its muted knob (CO-6).
+- **Undo:** `offEdge` for the panel look whatever the ground, and its muted knob, in `switch.tsx`.

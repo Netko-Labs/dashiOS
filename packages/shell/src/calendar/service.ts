@@ -59,6 +59,7 @@ export function startCalendar(options: CalendarOptions): CalendarService {
   setCalendarBridge({
     busyDays: (from, to) => feed.busyDays(from, to),
     occurrences: (from, to) => feed.occurrences(from, to),
+    colourOf: (id) => feed.colourOf(id),
     subscribe: feed.subscribe,
     getVersion: feed.getVersion,
     openDay: (day) => void openDay(day),

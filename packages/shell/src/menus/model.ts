@@ -26,7 +26,7 @@ const SEPARATOR: MenuEntry = { kind: "separator" };
 const item = (label: string, action: MenuAction | null, keys?: string): MenuEntry => ({ kind: "item", label, keys, action });
 
 const dashiMenu = (): MenuEntry[] => [
-  item("About Dashi", { kind: "about-dashi" }),
+  item("About This Computer", { kind: "about-dashi" }),
   SEPARATOR,
   // The launcher, so the pointer finds it too; its key is shown, so it is learned.
   item("Search…", { kind: "search" }, "❖Space"),
