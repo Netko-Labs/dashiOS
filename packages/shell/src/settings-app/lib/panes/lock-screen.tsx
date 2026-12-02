@@ -13,7 +13,7 @@ import { DEFAULT_LOCK_WIDGETS, LOCK_WIDGET_NAMES, LOCK_WIDGETS, type LockWidget,
 import { Button, Caption, Group } from "../../../shared/cards/index.ts";
 import { paneTitle } from "../../../shared/settings/index.ts";
 import { formatLongDay, formatTimeBare, useClockPrefs } from "../../../shared/time/index.ts";
-import { DEFAULT_WALLPAPER_MODE, wallpaperStill } from "../../../wallpaper/index.ts";
+import { DEFAULT_WALLPAPER_MODE } from "../../../wallpaper/index.ts";
 import { useSettings } from "../../hooks.ts";
 import type { SettingsStore } from "../../store.ts";
 import { Page } from "../../ui.tsx";
@@ -42,7 +42,7 @@ export function LockScreenPane({ settings, lock, show }: { settings: SettingsSto
       <Group>
         <View style={{ padding: SPACE.inset, alignItems: "center" }}>
           <LockPreview
-            still={wallpaperStill({ ...wallpaper, mode: wallpaper.mode ?? DEFAULT_WALLPAPER_MODE })}
+            wallpaper={{ ...wallpaper, mode: wallpaper.mode ?? DEFAULT_WALLPAPER_MODE }}
             widgets={lockWidgets(lockScreen)}
             day={formatLongDay(now, prefs)}
             time={formatTimeBare(now, prefs)}

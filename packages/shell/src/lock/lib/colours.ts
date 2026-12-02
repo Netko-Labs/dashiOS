@@ -1,8 +1,9 @@
 /**
  * The clock's colours for each screen (LK-2; decisions.md D987): worked out when the wallpaper, the mode or the
  * screen's size changes, never as the minutes turn, and kept. Until a still is read (or when it can't be) the
- * clock is mauve's glass. A person's photo is dimmed a fifth by night before its colour is read, as the lock
- * shows it; whether the wallpaper is light decides Reduce Transparency's solid clock (black on a light one).
+ * clock is mauve's glass. A person's photo is dimmed a fifth by night (while it follows Light and Dark) before its
+ * colour is read, as the lock shows it; Dashi's own are read in the mode's look. Whether the wallpaper is light
+ * decides Reduce Transparency's solid clock (black on a light one).
  */
 
 import { useSyncExternalStore } from "react";
@@ -12,10 +13,12 @@ import { clockBox } from "./glass-clock.tsx";
 import { restClock } from "./layout.ts";
 import { type ReadStill, stillSize } from "./still.ts";
 
-/** The wallpaper behind the lock: the still its colour is read from, and whether it is a person's photo. */
+/** The wallpaper behind the lock: the still its colour is read from, whether it is a person's photo, and whether the night dims it. */
 export interface LockWallpaper {
   still: WallpaperStill;
   photo: boolean;
+  /** Read a fifth darker, as the lock shows it: a photo by night while it follows Light and Dark. */
+  dim?: boolean;
 }
 
 export interface ScreenGlass {
@@ -41,7 +44,7 @@ export class ClockColours {
   private version = 0;
 
   constructor(
-    private readonly wallpaper: () => LockWallpaper,
+    private readonly wallpaper: (dark: boolean) => LockWallpaper,
     private readonly read: ReadStill,
   ) {}
 
@@ -54,7 +57,7 @@ export class ClockColours {
 
   /** The glass for a screen `width` × `height` in `mode`: kept, or mauve's while it is read. */
   for(width: number, height: number, mode: Mode): ScreenGlass {
-    const wallpaper = this.wallpaper();
+    const wallpaper = this.wallpaper(mode === "dark");
     const key = JSON.stringify([wallpaper, mode, Math.round(width), Math.round(height)]);
     const kept = this.kept.get(key);
     if (kept) return kept;
@@ -67,7 +70,7 @@ export class ClockColours {
     const size = stillSize(width, height);
     const rgb = await this.read(wallpaper.still, size.width, size.height).catch(() => null);
     const raw: Still | null = rgb ? { ...size, rgb } : null;
-    const still = raw && wallpaper.photo && mode === "dark" ? dimmed(raw) : raw;
+    const still = raw && wallpaper.dim === true ? dimmed(raw) : raw;
     this.kept.set(key, {
       glass: clockGlass(still, mode, clockBox(restClock(height), width, height)),
       light: still ? lightness(still) > 0.5 : mode === "light",

@@ -108,9 +108,19 @@ export function lockChoice(choice: WallpaperChoice): WallpaperChoice {
   return choice.lockScreen === false ? { mode: DEFAULT_WALLPAPER_MODE, follow: choice.follow, look: choice.look } : choice;
 }
 
+/** What a small picture of the wallpaper is read from: a picture (a still of Dashi's look, a photo), or a video's first frame. */
+export type WallpaperStill = { image: string } | { video: string };
+
+/** What a picture of `choice` in a mode is read from (the lock's clock colour, Settings' lock preview): the video itself, else `wallpaperStill`'s picture. */
+export function wallpaperSource(choice: WallpaperChoice, dark: boolean, dir: string = WALLPAPER_DIR): WallpaperStill {
+  const live = resolveLive(choice);
+  if (live.wallpaper.kind === "video") return { video: live.wallpaper.video };
+  const ref = selectedRef(choice);
+  return { image: isPhotoPath(ref) ? ref : stillPath(ref, lookFor(choice, dark), dir) };
+}
+
 /** The still of what is behind the windows now, for a picture of it (Settings' hero, Displays): a still of Dashi's look, a photo itself, or none for a video. */
 export function wallpaperStill(choice: WallpaperChoice, dark: boolean, dir: string = WALLPAPER_DIR): string | null {
-  if (resolveLive(choice).wallpaper.kind === "video") return null;
-  const ref = selectedRef(choice);
-  return isPhotoPath(ref) ? ref : stillPath(ref, lookFor(choice, dark), dir);
+  const source = wallpaperSource(choice, dark, dir);
+  return "image" in source ? source.image : null;
 }

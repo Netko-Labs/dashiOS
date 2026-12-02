@@ -18,7 +18,9 @@ export {
   type WallpaperChoice,
   type WallpaperMode,
   type WallpaperRequest,
+  type WallpaperStill,
   wallpaperRequest,
+  wallpaperSource,
   wallpaperStill,
 } from "./catalog.ts";
 export { type PhotoChooser, portalChooser } from "./chooser.ts";

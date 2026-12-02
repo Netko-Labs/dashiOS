@@ -71,7 +71,7 @@ export class LockController {
     private readonly spawn: typeof spawnShellHost = spawnShellHost,
   ) {
     this.look = new LookStore(needs);
-    this.colours = new ClockColours(() => this.look.wallpaper(), readStill);
+    this.colours = new ClockColours((dark) => this.look.wallpaper(dark), readStill);
     void displayName(this.user).then((name) => {
       this.name = name;
     });

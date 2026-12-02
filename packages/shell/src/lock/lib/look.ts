@@ -7,7 +7,7 @@
 
 import { isPhotoPath } from "../../shared/settings/index.ts";
 import type { Network } from "../../system/index.ts";
-import { DEFAULT_WALLPAPER_MODE, type WallpaperChoice, wallpaperStill } from "../../wallpaper/index.ts";
+import { DEFAULT_WALLPAPER_MODE, lockChoice, type WallpaperChoice, wallpaperSource } from "../../wallpaper/index.ts";
 import type { LockScreenSettings } from "../settings.ts";
 import type { LockWallpaper } from "./colours.ts";
 import type { LockLook, LockLookState } from "./screen.tsx";
@@ -31,13 +31,17 @@ export interface LookSources {
   system?: Store<{ network: Network | null }>;
 }
 
-/** The wallpaper choice settings.json holds, whole. */
-const choiceOf = (data: LockSettingsData): WallpaperChoice => ({ ...data.wallpaper, mode: data.wallpaper?.mode ?? DEFAULT_WALLPAPER_MODE });
+/** The wallpaper the lock shows: the one settings.json holds, or Dashi's default with Show on the lock screen off (WP-3). */
+const choiceOf = (data: LockSettingsData): WallpaperChoice => lockChoice({ ...data.wallpaper, mode: data.wallpaper?.mode ?? DEFAULT_WALLPAPER_MODE });
 
-/** The lock's wallpaper: the still its colour is read from, and whether it is a person's photo. */
-export function lockWallpaper(data: LockSettingsData): LockWallpaper {
+/**
+ * The lock's wallpaper in a mode: the still its colour is read from (Dashi's own in the mode's look), whether it is a
+ * person's photo, and whether the night dims it a fifth, as the compositor shows it (wallpaper/catalog.ts).
+ */
+export function lockWallpaper(data: LockSettingsData, dark: boolean): LockWallpaper {
   const choice = choiceOf(data);
-  return { still: wallpaperStill(choice), photo: isPhotoPath(choice.path) };
+  const photo = isPhotoPath(choice.path);
+  return { still: wallpaperSource(choice, dark), photo, dim: photo && dark && choice.follow !== false };
 }
 
 /** The snapshot for settings `data` and the `network`. */
@@ -46,7 +50,7 @@ export function lookOf(data: LockSettingsData, network: Network | null): LockLoo
     lockScreen: data.lockScreen,
     reduceMotion: data.appearance?.reduceMotion === true,
     reduceTransparency: data.appearance?.reduceTransparency === true,
-    photo: lockWallpaper(data).photo,
+    photo: isPhotoPath(choiceOf(data).path),
     status: { layout: layoutLabel(data.keyboard?.layout), network },
   };
 }
@@ -82,9 +86,9 @@ export class LookStore implements LockLook {
 
   readonly getSnapshot = (): LockLookState => this.state;
 
-  /** The wallpaper now (the clock's colour reads it when the screen asks). */
-  wallpaper(): LockWallpaper {
-    return lockWallpaper(this.sources.settings?.getSnapshot().data ?? EMPTY);
+  /** The wallpaper now, in a mode (the clock's colour reads it when the screen asks). */
+  wallpaper(dark: boolean): LockWallpaper {
+    return lockWallpaper(this.sources.settings?.getSnapshot().data ?? EMPTY, dark);
   }
 
   private refresh(): void {

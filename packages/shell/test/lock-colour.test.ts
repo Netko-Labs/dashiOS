@@ -3,6 +3,7 @@
 import { describe, expect, test } from "bun:test";
 import { hexToOklch } from "@dashi/ui";
 import { clockGlass, dimmed, floored, gaussian, glassColour, type Still } from "../src/lock/lib/clock-colour.ts";
+import { lockWallpaper } from "../src/lock/lib/look.ts";
 import { stillCommand, stillSize } from "../src/lock/lib/still.ts";
 
 /** A still of one colour, or of two: `left` on the left half, `right` on the right. */
@@ -98,5 +99,24 @@ describe("the still", () => {
       "rgb:-",
     ]);
     expect(stillCommand({ video: "/v/sea.mp4" }, 96, 54)[0]).toBe("ffmpeg");
+  });
+
+  test("it is read from what the lock shows, in the mode's look; a photo is dimmed by night while it follows Light and Dark", () => {
+    const image = (data: Parameters<typeof lockWallpaper>[0], dark: boolean): string | null => {
+      const { still } = lockWallpaper(data, dark);
+      return "image" in still ? still.image : null;
+    };
+    expect(image({}, true)).toEndWith("/mochi-dark.still.webp");
+    expect(image({ wallpaper: { path: "riso" } }, false)).toEndWith("/riso-light.still.webp");
+    // Show on the lock screen off: the lock shows Mochi, never the person's photo.
+    expect(lockWallpaper({ wallpaper: { path: "/home/alexk/Pictures/sea.jpg", lockScreen: false } }, true)).toMatchObject({ photo: false, dim: false });
+    expect(lockWallpaper({ wallpaper: { path: "/home/alexk/Pictures/sea.jpg" } }, true)).toEqual({
+      still: { image: "/home/alexk/Pictures/sea.jpg" },
+      photo: true,
+      dim: true,
+    });
+    expect(lockWallpaper({ wallpaper: { path: "/home/alexk/Pictures/sea.jpg" } }, false).dim).toBe(false);
+    expect(lockWallpaper({ wallpaper: { path: "/home/alexk/Pictures/sea.jpg", follow: false } }, true).dim).toBe(false);
+    expect(lockWallpaper({ wallpaper: { kind: "video", video: "/home/alexk/Videos/rain.mp4" } }, true).still).toEqual({ video: "/home/alexk/Videos/rain.mp4" });
   });
 });

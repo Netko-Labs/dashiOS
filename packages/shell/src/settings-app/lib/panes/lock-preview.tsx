@@ -1,6 +1,7 @@
 /**
- * Settings › Lock screen's picture of the lock (lock2/widgets' `settings.png`; decisions.md D993): the person's
- * wallpaper with the lock laid out on it as the lock lays it out, the date, the clock, the weather beside it,
+ * Settings › Lock screen's picture of the lock (lock2/widgets' `settings.png`; decisions.md D993): the wallpaper
+ * the lock shows (the person's, or Dashi's default with Show on the lock screen off, WP-3), in the mode's look,
+ * with the lock laid out on it as the lock lays it out, the date, the clock, the weather beside it,
  * the cards above you and you, at the size of a card's picture (PREVIEW). Words are the lock's (the text colour
  * by day, white by night); the clock is mauve's tone here, the lock gathers the wallpaper's own colour.
  */
@@ -8,7 +9,7 @@
 import { LOCK_SCREEN, loginColors, RADIUS, RISTRETTO, TYPE, useDark } from "@dashi/ui";
 import { Image, Text, View } from "@mirinjs/metal";
 import { LOCK_WIDGET_NAMES, type LockWidget } from "../../../lock/settings.ts";
-import type { WallpaperStill } from "../../../wallpaper/index.ts";
+import { lockChoice, type WallpaperChoice, wallpaperSource } from "../../../wallpaper/index.ts";
 
 /** The picture's size, in points: the laptop's 1097 × 686 at a quarter. */
 export const PREVIEW = { width: 274, height: 172 } as const;
@@ -19,17 +20,19 @@ const scale = PREVIEW.height / LAPTOP;
 const { rest } = LOCK_SCREEN;
 
 export function LockPreview({
-  still,
+  wallpaper,
   widgets,
   day,
   time,
 }: {
-  still: WallpaperStill;
+  wallpaper: WallpaperChoice;
   widgets: { weather: boolean; cards: readonly LockWidget[] };
   day: string;
   time: string;
 }) {
-  const mode = useDark() ? "dark" : "light";
+  const dark = useDark();
+  const mode = dark ? "dark" : "light";
+  const still = wallpaperSource(lockChoice(wallpaper), dark);
   const colors = loginColors(mode);
   const clock = Math.round(rest.clockShare * LAPTOP) * scale;
   const card = { width: rest.card.width * scale, height: rest.card.height * scale };

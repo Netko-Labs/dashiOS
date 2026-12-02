@@ -16,6 +16,7 @@ import {
   selectedRef,
   type WallpaperChoice,
   wallpaperRequest,
+  wallpaperSource,
   wallpaperStill,
   wallpaperTiles,
 } from "../src/wallpaper/index.ts";
@@ -69,6 +70,13 @@ describe("the compositor's request", () => {
     expect(wallpaperStill(choice({ path: "riso" }), true, DIR)).toBe(`${DIR}/riso-dark.still.webp`);
     expect(wallpaperStill(choice({ path: "/p/a.png" }), true, DIR)).toBe("/p/a.png");
     expect(wallpaperStill(choice({ kind: "video", video: "/v/a.mp4" }), true, DIR)).toBeNull();
+  });
+
+  test("what a small picture is read from (the lock's clock, its preview): the look's still, the photo, a video's frame", () => {
+    expect(wallpaperSource(choice(), false, DIR)).toEqual({ image: `${DIR}/mochi-light.still.webp` });
+    expect(wallpaperSource(choice({ path: "riso" }), true, DIR)).toEqual({ image: `${DIR}/riso-dark.still.webp` });
+    expect(wallpaperSource(choice({ path: "/p/a.png" }), true, DIR)).toEqual({ image: "/p/a.png" });
+    expect(wallpaperSource(choice({ kind: "video", video: "/v/a.mp4" }), true, DIR)).toEqual({ video: "/v/a.mp4" });
   });
 });
 
