@@ -5,9 +5,9 @@
  */
 
 import { expect, test } from "bun:test";
-import { Appearance, darkColors, lightColors } from "@dashi/ui";
+import { Appearance, darkColors, lightColors, SHADOW_REACH } from "@dashi/ui";
 import { type NativeHostOptions, type NativeTransport, render } from "@mirinjs/metal";
-import { TURN, TURN_FOOT, TurnBanner } from "../src/agent-sheets/lib/turn-banner.tsx";
+import { TURN, TURN_FOOT, TURN_HIT, TurnBanner } from "../src/agent-sheets/lib/turn-banner.tsx";
 import { BannerStack } from "../src/notifications/stack.tsx";
 import { NotificationStore } from "../src/notifications/store.ts";
 import { settle } from "./support/time.ts";
@@ -43,7 +43,11 @@ test("the pill: 560 × 96 as drawn, a pill, ringed in attention's pink, its dot 
     expect(byTest("turn-done")).toBeDefined();
     root.unmount();
   }
-  expect(TURN_FOOT).toBe((TURN.height + TURN.pill.height) / 2);
+  // The pill hangs under the surface's top, and the surface keeps the xl shadow's reach under it, so no edge cuts it.
+  expect(TURN_FOOT).toBe(TURN.pill.top + TURN.pill.height);
+  expect(TURN.height - TURN_FOOT).toBe(SHADOW_REACH.xl.below);
+  // It takes the pointer on the pill only (input-region), centred in its surface, its shadow's room left to the windows.
+  expect(TURN_HIT).toEqual({ x: SHADOW_REACH.xl.side, y: TURN.pill.top, width: 560, height: 96 });
 });
 
 test("the banners' lane starts under the pill while it shows, and comes back up when it goes", async () => {

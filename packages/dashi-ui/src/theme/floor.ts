@@ -59,21 +59,26 @@ const ratioOf = (need: FloorNeed): number => (need.as === "mark" ? GLASS.floor.g
 /** The ratio the floor is sent with: words' and its margin. */
 export const FLOOR_RATIO = GLASS.floor.ratio + GLASS.floor.margin;
 
+/** Half the grain: the compositor lays it on after the floor (pane.glsl), grey ± this. */
+const GRAIN_HALF = GLASS.grain.amount / 2;
+
 /**
  * The glass's luminance this need allows: by day the least (dark words want a light ground), by night the most
- * (light words want a dark one), the glass's grey taken under the fill; null when no ground meets it.
+ * (light words want a dark one), the glass's grey taken under the fill and the grain; null when no ground meets it.
+ * The grain lands after the floor, so its light half by night (its dark half by day) must keep the ratio too: on a
+ * tile the fill lifts it with the rest, and its brightest grains left the words 4.43:1 on VM pixels (WP-2).
  */
 function bound(need: FloorNeed, dark: boolean): number | null {
   const ink = luminanceOf(inkOf(need, dark));
   const ratio = ratioOf(need);
   const ground = dark ? (ink + 0.05) / ratio - 0.05 : ratio * (ink + 0.05) - 0.05;
   if (ground < 0 || ground > 1) return null;
-  if (!need.onFill) return ground;
-  // White at the fill's α over a grey glass `v` (sRGB): v (1 − a) + a. Solve for the glass under the bound.
-  const a = GLASS.fill[dark ? "dark" : "light"];
+  // White at the fill's α over a grey glass `v` (sRGB): v (1 − a) + a. Solve for the glass, then leave the grain room;
+  // a need only the grain puts out of reach still asks the glass as far as it goes (white by day, black by night).
+  const a = need.onFill ? GLASS.fill[dark ? "dark" : "light"] : 0;
   const v = (encoded(ground) - a) / (1 - a);
   if (v < 0) return dark ? null : 0;
-  return linear(Math.min(1, v));
+  return linear(Math.min(1, Math.max(0, v + (dark ? -GRAIN_HALF : GRAIN_HALF))));
 }
 
 /** A grey of luminance `l`, as `#rrggbb`. */

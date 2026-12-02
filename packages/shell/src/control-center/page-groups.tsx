@@ -6,7 +6,26 @@
  * is built from these; the other pages keep the tile dress (page-parts.tsx) until the frames draw them.
  */
 
-import { BUTTON, Button, GlyphButton, ON_COLOUR, pill, RadioMark, SPACE, Switch, TILE, TYPE, tileGround, useColors, useControlColors, WEIGHT } from "@dashi/ui";
+import {
+  BUTTON,
+  Button,
+  GLASS,
+  GlyphButton,
+  glassFill,
+  ON_COLOUR,
+  pill,
+  RadioMark,
+  SPACE,
+  Switch,
+  TILE,
+  TYPE,
+  tileGround,
+  useColors,
+  useControlColors,
+  useDark,
+  useOnGlass,
+  WEIGHT,
+} from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { AppIcon } from "../shared/apps/index.ts";
@@ -100,10 +119,21 @@ export function GroupCaption({ children }: { children: string }) {
 }
 
 /** A card of rows on the tiles' ground, a hairline between two rows. */
+/**
+ * A page's card: a tile's ground; on glass by night, half its fill (the stripe's), so the accent's words on it (Allow
+ * Sleep) hold 4.5:1: the floor can't darken the glass past its tint, and on the whole fill mauve's Dark tone met 4.26
+ * at best (D1011). Off glass (the page in Settings) it keeps the tile's ground.
+ */
 export function GroupCard({ testID, children }: { testID?: string; children: ReactNode }) {
   const colors = useControlColors();
+  const dark = useDark();
+  const onGlass = useOnGlass() !== null;
+  const night = dark && onGlass ? { backgroundColor: glassFill(true, -GLASS.fill.dark / 2) } : {};
   return (
-    <View testID={testID} style={{ flexDirection: "column", borderRadius: TILE.radius, ...tileGround(colors), paddingVertical: SPACE.xxs, overflow: "hidden" }}>
+    <View
+      testID={testID}
+      style={{ flexDirection: "column", borderRadius: TILE.radius, ...tileGround(colors), ...night, paddingVertical: SPACE.xxs, overflow: "hidden" }}
+    >
       {children}
     </View>
   );
@@ -158,17 +188,21 @@ export function GroupRow({ testID, label, why, detail, chosen, glyph, icon, acti
       {chosen !== undefined && <RadioMark chosen={chosen} />}
       {glyph !== undefined && <Svg markup={glyph} size={PAGE_GROUP.glyph} color={colors.muted} />}
       {icon !== undefined && <AppIcon source={icon} style={{ width: PAGE_GROUP.glyph, height: PAGE_GROUP.glyph }} />}
-      <View style={{ flex: 1, flexDirection: "row", minWidth: 0, overflow: "hidden" }}>
-        <Text
-          numberOfLines={1}
-          style={{ fontSize: TYPE.panel.body.size, ...(strong ? { fontWeight: WEIGHT.semibold } : {}), color: action ? accentInk : colors.text }}
-        >
-          {label}
-        </Text>
-        {why ? (
-          <Text numberOfLines={1} style={{ fontSize: TYPE.panel.body.size, color: colors.muted }}>
-            {` · ${why}`}
+      <View style={{ flex: 1, flexDirection: "row", alignItems: "center", minWidth: 0, overflow: "hidden" }}>
+        <View style={{ flexShrink: why ? 0 : 1, minWidth: 0 }}>
+          <Text
+            numberOfLines={1}
+            style={{ fontSize: TYPE.panel.body.size, ...(strong ? { fontWeight: WEIGHT.semibold } : {}), color: action ? accentInk : colors.text }}
+          >
+            {label}
           </Text>
+        </View>
+        {why ? (
+          <View style={{ flexShrink: 1, minWidth: 0 }}>
+            <Text numberOfLines={1} style={{ fontSize: TYPE.panel.body.size, color: colors.muted }}>
+              {` · ${why}`}
+            </Text>
+          </View>
         ) : null}
       </View>
       {detail ? <Text style={{ fontSize: TYPE.panel.detail.size, color: colors.muted }}>{detail}</Text> : null}

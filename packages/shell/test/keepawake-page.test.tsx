@@ -6,7 +6,7 @@
  */
 
 import { expect, test } from "bun:test";
-import { Appearance, DARK_CONTROLS, darkColors, LIGHT_CONTROLS, lightColors, ON_COLOUR, toneOf } from "@dashi/ui";
+import { Appearance, DARK_CONTROLS, darkColors, Frosted, GLASS, glassFill, LIGHT_CONTROLS, lightColors, ON_COLOUR, toneOf } from "@dashi/ui";
 import { type NativeTransport, render, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { KeepAwakePage } from "../src/keepawake/page.tsx";
@@ -120,4 +120,22 @@ test("statusWords says what it does and until when, in the mockup's words", () =
   );
   expect(statusWords({ on: false, until: null, by: null }, 0, [], time)).toEqual({ title: "Off", line: "Your computer sleeps as you set" });
   expect(statusWords({ on: false, until: null, by: null }, 0, ["Firefox", "Steam"], time).line).toBe("2 apps keep it awake");
+});
+
+test("on glass by night its cards take half the fill, so Allow Sleep's accent holds 4.5:1 (D1011); by day, a tile's ground", async () => {
+  const onGlass = (dark: boolean) => (
+    <Appearance dark={dark}>
+      <Frosted level="regular">{page(true, dark)}</Frosted>
+    </Appearance>
+  );
+  const night = await drawn(onGlass(true));
+  expect(night.find("keep-awake-page-apps")?.props?.background).toBe(glassFill(true, -GLASS.fill.dark / 2));
+  night.unmount();
+  const day = await drawn(onGlass(false));
+  expect(day.find("keep-awake-page-apps")?.props?.background).toBe(glassFill(false));
+  day.unmount();
+  // Off glass (the page in Settings) the card keeps the tile's ground.
+  const settings = await drawn(page(true, true));
+  expect(settings.find("keep-awake-page-apps")?.props?.background).toBe(DARK_CONTROLS.off);
+  settings.unmount();
 });

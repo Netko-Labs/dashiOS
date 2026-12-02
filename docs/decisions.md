@@ -10973,7 +10973,8 @@ short words, as the rulebook is written.
 - **Choice:** the agents' "Your turn" is a 560 × 96 pill of regular glass at the top centre, radius 48, as the board
   draws it; an agent waiting on the person asks, so it is ringed 2 in attention's pink with a pink dot (CO-15), never
   the agents' mauve (the mark says an agent acts); "Your turn: …" 15 SemiBold, the line in the sub keeps that the
-  agent "is paused and can't see this window until you press Done" (the promise the blank makes), Done the primary.
+  agent "is paused and can't see this window until Done" (the promise the blank makes; one line, as the board's
+  sub is), Done the primary.
   While one shows, the banners' lane starts a banner gap under its foot (`Notifications.liftLane`,
   `BannerStack.lift`), and comes back up when the last one goes.
 - **Undo:** `TurnBanner` back to the radius-12 card with its mauve edge; `onTurnFoot` unset.
@@ -10985,3 +10986,56 @@ short words, as the rulebook is written.
   Ristretto's by `calendarTone`) as a mark: its Light tone by day, its Dark tone by night; an indicator, never a
   letter. The widget asks the calendar service through the bridge (`colourOf`); without the service there is no dot.
 - **Undo:** drop `CalendarDot` from `widgets/lib/views/calendar.tsx`.
+
+### D1010. The floor leaves room for the grain
+
+- **Date:** 2026-12-02. `v10/sweep-chrome` (reversible; GL-5, WP-2; D1003).
+- **Question:** on the VM's pixels by night, Control Center's tile words met 4.43:1 ("Awake: Firefox", "3 h 33 min")
+  with D1003's floor in place. The compositor lays the grain (grey ± 0.0175) after the floor, so a bright grain under
+  a word lifts its ground past what the floor held; the fill lifts it again.
+- **Choice:** `floorFor` asks each need's ground half the grain further (darker by night, lighter by day), so the
+  words keep their ratio on the grain's worst half. A need only the grain puts out of reach still asks the glass as far
+  as it goes. Measured again on the VM by night: the lowest tile word 4.69:1, "Off" 4.92:1.
+- **Cost:** a named floor's glass is a little darker by night (lighter by day) than the words alone ask.
+- **Undo:** drop `GRAIN_HALF` from `bound` in `theme/floor.ts`.
+
+### D1011. On glass by night a page's cards take half the fill
+
+- **Date:** 2026-12-02. `v10/sweep-chrome` (reversible; D1002, D1003, CO-2).
+- **Question:** Keep Awake's page puts Allow Sleep, the accent's words, on a card of the glass's fill. By night the
+  fill (white at 10 %) lifts the ground under it, and the floor can't darken the glass past black: mauve's Dark tone
+  met 4.07:1 on the VM and 4.26:1 at best on any glass.
+- **Choice:** a page card on glass by night is half the fill (the stripe's, white at 5 %), so the accent's words hold
+  4.5:1 (4.83:1 measured); by day, and off glass (the page in Settings), it keeps a tile's ground. The tiles keep
+  theirs: their words are the text and the sub, which the floor holds.
+- **Cost:** by night the page's cards stand a little less from the glass than the grid's tiles.
+- **Undo:** drop `night` from `GroupCard` in `control-center/page-groups.tsx`.
+
+### D1012. The "Your turn" pill keeps the whole of its shadow and takes the pointer on itself only
+
+- **Date:** 2026-12-02. `v10/sweep-chrome` (reversible; DE-1, NO-6; D1007).
+- **Question:** the pill floats on its own layer surface with Metal's xl shadow, whose far layer falls 20 down with
+  σ 25. Its surface kept 20 round it, so the shadow ended in a straight line 12 levels deep by day, and that room took
+  the pointer from the windows under it.
+- **Choice:** `SHADOW_REACH.xl` (`theme/measures.ts`) says how far xl reaches past its box, two σ past its shape: 25
+  above, 45 to the sides, 65 below. The pill's surface keeps it (`TURN`), the pill hangs 20 under the surface's top so
+  the banners' lane still starts a gap under its foot, and the surface takes the pointer on the pill only (the IPC's
+  `input-region` for `dashi.agent-turn`, `TURN_HIT`): clicks beside it reach the windows. The banners keep their room
+  (16, 12 above, 24 below): they share one namespace at different heights, so no input region can follow each, and a
+  deeper room would take the clicks meant for the banner under it. Their shadow's last few levels stay cut.
+- **Cost:** the pill's surface is larger (640 × 181), transparent round the pill.
+- **Undo:** `TURN` 600 × 136 with the pill centred; drop `inputRegion` from `AgentUiOptions`.
+
+### D1013. The widgets stay in the area; the frame's desktop of widgets waits
+
+- **Date:** 2026-12-02. `v10/sweep-chrome` (reversible; CO-11, NO-6; desktop-widgets-*).
+- **Question:** the widgets frame lays twelve widgets on the desktop itself, anywhere, at sizes off the area's grid
+  (168 × 150, 250 × 150, 318 × 96), with live cards among them, and draws three kinds otherwise than Dashi does:
+  Battery as a bar for each device (the laptop, a keyboard, earbuds), Notes with a lemon bar beside the note's lines,
+  Activity as "34 % CPU" over a graph. Dashi keeps its widgets in the notification area's column, on its grid.
+- **Choice:** the sweep dresses the area and the widgets as they are (paper glass, the frames' words and colours, the
+  floor named, the Calendar widget's dots, D1009) and leaves the desktop of widgets, a feature with its own placing
+  and editing, and the three kinds' new faces (a device's battery needs a source the shell doesn't read yet) to a
+  workstream of their own. CO-11's note says so.
+- **Cost:** the widgets frame doesn't match: its layout and those three kinds.
+- **Undo:** nothing to undo; the frame stays the target.

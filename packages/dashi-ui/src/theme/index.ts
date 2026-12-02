@@ -43,6 +43,7 @@ export {
   pill,
   RADIUS,
   SHADOW,
+  SHADOW_REACH,
   type ShadowToken,
   SPACE,
   TYPE,

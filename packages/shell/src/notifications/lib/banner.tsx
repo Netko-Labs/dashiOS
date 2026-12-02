@@ -23,7 +23,11 @@ export const BANNER = {
   radius: GLASS.banner.radius,
   /** Between two banners in the lane. */
   gap: GLASS.banner.gap,
-  /** Transparent room round the panel for its shadow: at its sides and top, and below it, where xl falls. */
+  /**
+   * Transparent room round the panel for its shadow: at its sides and top, and below it, where xl falls. Not its whole
+   * reach (`SHADOW_REACH`): the banners share one namespace at different heights, so no input region can follow each,
+   * and a deeper room would take the clicks meant for the banner under it (D1012).
+   */
   shadow: SPACE.page,
   shadowTop: SPACE.inset,
   shadowBelow: SPACE.xl,

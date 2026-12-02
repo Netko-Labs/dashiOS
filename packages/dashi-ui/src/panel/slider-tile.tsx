@@ -19,7 +19,7 @@
 import { Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { fillLength, levelAt } from "../slider-math.ts";
-import { pill, SPACE, TYPE, WEIGHT } from "../theme/index.ts";
+import { pill, SHADOW, SPACE, TYPE, useDark, WEIGHT } from "../theme/index.ts";
 import { useControlColors } from "./colors.ts";
 import { GLYPH_DISC, GlyphDisc, InkFill } from "./parts.tsx";
 import { TILE } from "./tiles.tsx";
@@ -48,9 +48,10 @@ function Level({ value, onFill }: { value: string; onFill: boolean }) {
   return <Text style={{ fontSize: TYPE.secondary.size, fontWeight: WEIGHT.semibold, color: onFill ? colors.fillInk : colors.text }}>{value}</Text>;
 }
 
-/** The frames' flat slider: its name over a 36 pill, the glyph at the left, the level at the right. */
+/** The frames' flat slider: its name over a 36 pill, its fill a pill too, the glyph at the left, the level at the right. */
 function FlatSlider({ look, onLevel }: { look: SliderLook; onLevel: (level: number) => void }) {
   const colors = useControlColors();
+  const dark = useDark();
   const radius = pill(TILE.flatBar);
   const fill = fillLength(look.level, look.width);
   const onFill = (from: number) => fill > from;
@@ -74,7 +75,21 @@ function FlatSlider({ look, onLevel }: { look: SliderLook; onLevel: (level: numb
         onPointer={(event) => dragTo(onLevel, false)(event.x, event.y, event.bounds)}
         style={{ height: TILE.flatBar, position: "relative", borderRadius: radius, backgroundColor: colors.well, overflow: "hidden" }}
       >
-        <InkFill length={fill} total={look.width} standing={false} radius={radius} lifted />
+        {fill > 0 && (
+          <View
+            testID={`${look.testID}-fill`}
+            style={{
+              position: "absolute",
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: fill,
+              borderRadius: Math.min(radius, fill / 2),
+              backgroundColor: colors.fill,
+              ...(dark ? {} : { shadow: SHADOW.sm }),
+            }}
+          />
+        )}
         <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: SPACE.m, paddingHorizontal: SPACE.inset }}>
           <View testID={`${look.testID}-glyph`}>
             <Svg markup={look.glyph} size={TILE.flatGlyph} color={onFill(SPACE.inset + TILE.flatGlyph / 2) ? colors.fillInk : colors.text} />

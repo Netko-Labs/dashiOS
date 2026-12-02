@@ -26,6 +26,7 @@ import {
   RISTRETTO,
   RISTRETTO_TERMINAL,
   SHADOW,
+  SHADOW_REACH,
   SPACE,
   scaleType,
   TERMINAL,
@@ -50,6 +51,9 @@ describe("the scales are design.html's", () => {
     // A menu is 12, as the Mochi frames draw it (D1005).
     expect([RADIUS.menu, RADIUS.panelCard, RADIUS.panel, RADIUS.capsuleCard, RADIUS.dock, RADIUS.icon]).toEqual([12, 24, 28, 17.5, 20, 10.5]);
     expect(Object.values(SHADOW).sort()).toEqual(["lg", "sm", "xl"]);
+    // xl's reach past its box, from Metal's preset: its far layer is 20 down, spread −5, σ 25; two σ past that shape.
+    const { above, side, below }: { above: number; side: number; below: number } = SHADOW_REACH.xl;
+    expect({ above, side, below }).toEqual({ above: 2 * 25 - 20 - 5, side: 2 * 25 - 5, below: 20 - 5 + 2 * 25 });
     expect(Object.values(OPACITY)).toEqual([0.4, 0.5, 0.6, 0.75, 0.85]);
     expect(MOTION.step).toBe(80);
     expect(MOTION.long).toBe(300);

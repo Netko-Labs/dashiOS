@@ -29,12 +29,16 @@ function limitGround(ink: string, dark: boolean): number {
 /** White at the fill's α over a grey glass `v`, as the host draws it. */
 const onFill = (v: number, dark: boolean): number => v * (1 - GLASS.fill[dark ? "dark" : "light"]) + GLASS.fill[dark ? "dark" : "light"];
 
+/** The grain's worst grain for words by night (its light half) or by day (its dark half): it lands after the floor. */
+const grained = (v: number, dark: boolean): number => v + (dark ? 1 : -1) * (GLASS.grain.amount / 2);
+
 test("by night Control Center's words on a tile hold 4.5:1 on the glass the floor lets through (Off, 4.36 before)", () => {
   const floor = floorFor([{ colour: "sub", as: "words", onFill: true }], true);
   expect(floor).not.toBeNull();
   const ground = limitGround(floor?.ink ?? "#000000", true);
   const sub = RISTRETTO_NEUTRALS.dark.sub;
-  expect(contrastRatio(sub, greyHex(onFill(ground, true)))).toBeGreaterThanOrEqual(4.6);
+  // Its brightest grain too: the grain lands after the floor and the fill lifts it (4.43 on VM pixels without it).
+  expect(contrastRatio(sub, greyHex(onFill(grained(ground, true), true)))).toBeGreaterThanOrEqual(4.6);
   // The plain floor alone lets the tile's words fall well under it.
   const plain = limitGround(sub, true);
   expect(contrastRatio(sub, greyHex(onFill(plain, true)))).toBeLessThan(4.5);
@@ -43,7 +47,7 @@ test("by night Control Center's words on a tile hold 4.5:1 on the glass the floo
 test("by night a red menu row holds 4.5:1: the floor's ink is red's Dark tone", () => {
   const floor = floorFor([{ colour: "red", as: "words" }], true);
   const ground = limitGround(floor?.ink ?? "#000000", true);
-  expect(contrastRatio(RISTRETTO.red.dark, greyHex(ground))).toBeGreaterThanOrEqual(4.6);
+  expect(contrastRatio(RISTRETTO.red.dark, greyHex(grained(ground, true)))).toBeGreaterThanOrEqual(4.6);
   expect(floor?.ratio).toBe(FLOOR_RATIO);
 });
 
@@ -52,7 +56,10 @@ test("by day a fill only helps dark words; a colour's ink asks more of the glass
   expect(floorFor([{ colour: "sub", as: "words", onFill: true }], false)).toBeNull();
   const green = floorFor([{ colour: "green", as: "words" }], false);
   expect(green).not.toBeNull();
-  expect(contrastRatio(RISTRETTO.green.ink.light, greyHex(limitGround(green?.ink ?? "#ffffff", false)))).toBeGreaterThanOrEqual(4.6);
+  const ground = limitGround(green?.ink ?? "#ffffff", false);
+  expect(contrastRatio(RISTRETTO.green.ink.light, greyHex(ground))).toBeGreaterThanOrEqual(4.6);
+  // Its darkest grain too, as far as white glass goes (only the grain puts the margin out of reach): over the rule's 4.5.
+  expect(contrastRatio(RISTRETTO.green.ink.light, greyHex(grained(ground, false)))).toBeGreaterThanOrEqual(4.5);
   // Green's Light tone as a mark can't reach 3:1 on white: left out, never a solid glass for nothing.
   expect(floorFor([{ colour: "green", as: "mark" }], false)).toBeNull();
 });
