@@ -9,11 +9,12 @@ import { KNOB_BUTTON, KnobButton } from "../src/panel/knob-button.tsx";
 import { LimitBar } from "../src/panel/parts.tsx";
 import { RoundTile, SliderTile, TILE, WideTile } from "../src/panel/tiles.tsx";
 import { Switch } from "../src/switch.tsx";
-import { LIGHT_CONTROLS } from "../src/theme/controls.ts";
+import { Appearance } from "../src/theme/appearance.ts";
+import { DARK_CONTROLS, LIGHT_CONTROLS } from "../src/theme/controls.ts";
 import { ON_COLOUR, toneOf } from "../src/theme/tones.ts";
 import { noop } from "./support/controls-view.ts";
 import { fakeClockEachTest } from "./support/time.ts";
-import { sent, words } from "./support/tree.ts";
+import { type SentNode, sent, words } from "./support/tree.ts";
 
 fakeClockEachTest();
 
@@ -62,6 +63,41 @@ test("a slider tile names its level; the battery tile is a button that says its 
   expect(node("cc-battery")?.props).toMatchObject({ access: { role: "button", label: "Battery 64%, 5 h" } });
   expect(words(node("cc-battery"))).toContain("64%");
   root.unmount();
+});
+
+/** The colour of the glyph drawn under `node` (a slider's, on its disc). */
+const glyphInk = (node: SentNode | null): unknown => {
+  const all = (each: SentNode): SentNode[] => [each, ...(each.children ?? []).flatMap((child) => (typeof child === "string" ? [] : all(child)))];
+  return node ? all(node).find((each) => each.props.markup === SEARCH)?.props.color : undefined;
+};
+
+test("a slider's glyph takes the fill's ink once the fill reaches it, standing or lying, by day and by night (D923)", async () => {
+  for (const dark of [false, true]) {
+    const slider = (testID: string, level: number, standing: boolean) => (
+      <SliderTile
+        look={{ testID, title: "Sound", glyph: SEARCH, level, value: "50%", width: standing ? 74 : 320, height: standing ? 176 : 56 }}
+        standing={standing}
+        onLevel={noop}
+      />
+    );
+    const { node, root } = await sent(
+      <Appearance dark={dark}>
+        <View>
+          {slider("standing-full", 0.5, true)}
+          {slider("standing-empty", 0, true)}
+          {slider("lying-full", 0.5, false)}
+        </View>
+      </Appearance>,
+    );
+    const colors = dark ? DARK_CONTROLS : LIGHT_CONTROLS;
+    expect([dark, glyphInk(node("standing-full")), glyphInk(node("standing-empty")), glyphInk(node("lying-full"))]).toEqual([
+      dark,
+      colors.fillInk,
+      colors.text,
+      colors.fillInk,
+    ]);
+    root.unmount();
+  }
 });
 
 test("a reading's bar is the battery's green, peach under 20 % and red under 10 % (CO-13), never the accent", async () => {

@@ -7,7 +7,7 @@
  */
 
 import { Svg, Text, View } from "@mirinjs/metal";
-import { ON_COLOUR, pill, RADIUS, type RistrettoName, SPACE, TYPE, toneOf, useDark } from "../theme/index.ts";
+import { CLEAR, ON_COLOUR, pill, RADIUS, type RistrettoName, SPACE, TYPE, toneOf, useDark } from "../theme/index.ts";
 import { useControlColors } from "./colors.ts";
 
 /** How much tighter a filled knob's corner is: a share of its size (a tile that is on, a thing with a colour). */
@@ -57,24 +57,29 @@ export function Knob({
   );
 }
 
-/** The chip a slider's glyph sits on: 32 across, the surface's color. */
-const SLIDER_CHIP = 32;
+/** The chip a slider's glyph sits on: 32 across. */
+export const GLYPH_DISC = 32;
 
-export function GlyphDisc({ glyph }: { glyph: string }) {
+/**
+ * A slider's glyph on its chip, the surface's colour, in the text. Once the fill reaches it (`onFill`: past its
+ * middle) the chip goes and the glyph takes the fill's ink, as the level's words do (D841: a slider's glyph and level
+ * are the text on its fill; by night the fill is milk, so the glass's light words would vanish on it, D923).
+ */
+export function GlyphDisc({ glyph, onFill = false }: { glyph: string; onFill?: boolean }) {
   const colors = useControlColors();
   return (
     <View
       style={{
-        width: SLIDER_CHIP,
-        height: SLIDER_CHIP,
-        borderRadius: pill(SLIDER_CHIP),
+        width: GLYPH_DISC,
+        height: GLYPH_DISC,
+        borderRadius: pill(GLYPH_DISC),
         flexShrink: 0,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: colors.chip,
+        backgroundColor: onFill ? CLEAR : colors.chip,
       }}
     >
-      <Svg markup={glyph} size={18} color={colors.text} />
+      <Svg markup={glyph} size={18} color={onFill ? colors.fillInk : colors.text} />
     </View>
   );
 }

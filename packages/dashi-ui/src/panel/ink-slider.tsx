@@ -134,7 +134,7 @@ export function InkSlider({ value, range = UNIT_RANGE, testID, glyph, format, wi
       <InkFill length={fill} total={width} standing={false} radius={radius} />
       {glyph !== undefined && (
         <View style={{ position: "absolute", left: 4, top: 4 }}>
-          <GlyphDisc glyph={glyph} />
+          <GlyphDisc glyph={glyph} onFill={fill >= INK_SLIDER.height / 2} />
         </View>
       )}
       {words !== undefined && <Words words={words} width={width} fill={fill} />}

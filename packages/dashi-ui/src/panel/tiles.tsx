@@ -26,7 +26,7 @@ import { fillLength, levelAt } from "../slider-math.ts";
 import { type ControlPalette, ON_COLOUR, OPACITY, pill, RADIUS, type RistrettoName, SPACE, TYPE, toneOf, useDark, WEIGHT } from "../theme/index.ts";
 import { knobEdge, useControlColors } from "./colors.ts";
 import { useSpring } from "./motion.ts";
-import { GlyphDisc, InkFill } from "./parts.tsx";
+import { GLYPH_DISC, GlyphDisc, InkFill } from "./parts.tsx";
 
 /** A tile's measures: its corners off and on, its knob and glyph, a flat slider's label chip, the battery's bar. */
 export const TILE = {
@@ -238,12 +238,12 @@ export function SliderTile({ look, standing, onLevel, lead }: { look: SliderLook
             <Text style={value}>{look.value}</Text>
           </View>
           <View style={{ position: "absolute", bottom: TILE.glyphBottom, left: 0, right: 0, alignItems: "center" }}>
-            <GlyphDisc glyph={look.glyph} />
+            <GlyphDisc glyph={look.glyph} onFill={fill >= TILE.glyphBottom + GLYPH_DISC / 2} />
           </View>
         </>
       ) : (
         <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: SPACE.gap, paddingLeft: SPACE.inset, paddingRight: SPACE.button }}>
-          {lead ?? <GlyphDisc glyph={look.glyph} />}
+          {lead ?? <GlyphDisc glyph={look.glyph} onFill={fill >= SPACE.inset + GLYPH_DISC / 2} />}
           <View style={{ paddingHorizontal: SPACE.m, paddingVertical: SPACE.xxs, borderRadius: TILE.chipRadius, backgroundColor: colors.chip }}>
             <Text style={{ fontSize: TYPE.secondary.size, fontWeight: WEIGHT.semibold, color: colors.text }}>{look.title}</Text>
           </View>

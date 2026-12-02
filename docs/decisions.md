@@ -10397,6 +10397,20 @@ short words, as the rulebook is written.
   read by anything yet.
 - **Undo:** one still for both modes, as z5 had it.
 
+### D923. A slider's glyph on its fill takes the fill's ink
+
+- **Date:** 2026-12-02. `v10/mochi-merge` (reversible; `@dashi/ui` `GlyphDisc`'s `onFill`).
+- **Question:** in the merge's VM proof, Control Center's standing volume slider by night showed its level dark on
+  the milk fill but its speaker glyph light on a clear chip on that milk: gone. On glass the panel's chip is a
+  translucent fill and its glyph the glass's light words; D841 says a slider's glyph and level are the text on its
+  fill. Give the chip a solid dark ground, or let the glyph follow the fill as the level does?
+- **Choice:** as the level: once the fill passes the chip's middle the chip goes and the glyph takes `fillInk`
+  (the day's text on white or milk), as the caffeine and Mochi frames draw "☀ 68 %" on the fill; on the track it
+  keeps its chip and the text. Standing and lying tiles and Settings' ink slider alike.
+- **Cost:** a flat slider's name still sits on its glass chip over the fill (by night light words on a clear chip
+  over milk); the frames have no such chip (the name is a heading above the slider), which is z6's to dress.
+- **Undo:** drop `onFill` from the three callers.
+
 ### D930. Dashi's icons are SVG pictures the Metal host draws, made by the shell from the `.dashicon` files
 
 - **Date:** 2026-12-02. `v10/mochi-icons` (z3, reversible).
