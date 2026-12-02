@@ -146,6 +146,7 @@ pub(crate) const METHODS: &[Method] = &[
     // Shell chrome and input claims
     shell("chrome", typed!(chrome::chrome)),
     shell("window-style", typed!(chrome::window_style)),
+    shell("window-rings", typed!(chrome::window_rings)),
     shell("glass", typed!(chrome::glass)),
     shell("glass-style", typed!(chrome::glass_style)),
     shell("glass-clients", typed!(chrome::glass_clients)),

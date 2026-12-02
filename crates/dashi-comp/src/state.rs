@@ -121,6 +121,8 @@ pub(crate) struct Dashi {
     pub chrome_style: ChromeStyle,
     /// The depth between windows (`window-style`; render/depth/).
     pub window_style: crate::render::depth::Style,
+    /// The windows the shell rings whatever has the keyboard (`window-rings`; render/depth/rings.rs).
+    pub window_rings: Vec<(crate::wm::WindowId, crate::render::depth::style::Line)>,
     pub chrome_objects: Vec<(WlSurface, ChromeObject)>,
     pub cursor_status: CursorImageStatus,
     /// The icon a client gave the drag it started (wl_data_device.start_drag),

@@ -11,21 +11,28 @@ import { markState, mergeAgents, outsideAgents } from "../src/agents/mark.ts";
 import type { AgentInfo } from "../src/agents/presence.ts";
 import { barPill } from "../src/boot/lib/bar-sources.ts";
 import * as menubar from "../src/menubar/index.ts";
-import { agentMarkSlot } from "../src/menubar/lib/menubar-pill-slots.tsx";
+import { agentMarkSlot, turnSlots } from "../src/menubar/lib/menubar-pill-slots.tsx";
 import type { ProgramContext } from "../src/menubar/lib/menubar-program-slots.tsx";
 
-const slotsFor = (agents: readonly AgentInfo[], runs = new AgentRuns({ now: () => 0 })) => {
+const contextFor = (agents: readonly AgentInfo[], runs = new AgentRuns({ now: () => 0 }), turns: ProgramContext["turns"] = []) => {
   const entries = mergeAgents(agents, runs.getSnapshot());
+  const done: number[] = [];
   const context = {
-    sources: { output: undefined, menus: { toggleAgents: async () => {} } },
+    sources: {
+      output: undefined,
+      menus: { toggleAgents: async () => {} },
+      turns: { subscribe: () => () => {}, getSnapshot: () => turns, done: (agent: number) => void done.push(agent), show: () => {} },
+    },
     mark: markState(entries),
     outside: outsideAgents(entries),
     pill: null,
     tip: () => {},
     appName: "Helium",
+    turns,
   } as unknown as ProgramContext;
-  return agentMarkSlot(context, false);
+  return { context, done };
 };
+const slotsFor = (agents: readonly AgentInfo[], runs = new AgentRuns({ now: () => 0 })) => agentMarkSlot(contextFor(agents, runs).context, false);
 
 const dashi = (extra: Partial<AgentInfo> = {}): AgentInfo => ({
   id: 7,
@@ -64,4 +71,19 @@ test("Dashi in front of the person is not in the bar; kept working on its own, i
   expect(shown([dashi()])).toEqual([]);
   background = true;
   expect(shown([dashi()]).map((slot) => slot.key)).toEqual(["agent-mark"]);
+});
+
+test("an agent waiting on the person's turn: a chip against the mark, never hidden, and the mark pink with the count (D1130)", () => {
+  const outside: AgentInfo = { id: 3, name: "claude", status: "Waiting for you", scopes: [], since: 1, acted: 1, harness: "claude-code" };
+  const turn = { agent: 3, who: { name: "claude", detail: "", claims: null, remote: false }, reason: "sign in to the bank", window: 7 };
+  const { context, done } = contextFor([outside], new AgentRuns({ now: () => 0 }), [turn]);
+  const chips = turnSlots(context);
+  expect(chips.map((slot) => [slot.key, slot.goes])).toEqual([["turn:3", null]]);
+  expect(chips[0]?.label).toBe("Your turn: sign in to the bank. Done");
+  // Return under the bar's ring is Done, as a press is.
+  chips[0]?.open?.run(null);
+  expect(done).toEqual([3]);
+  expect(agentMarkSlot(context, false)[0]?.label).toContain("1 agent needs you");
+  // No turns, no chip.
+  expect(turnSlots(contextFor([outside]).context)).toEqual([]);
 });

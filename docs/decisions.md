@@ -11293,3 +11293,27 @@ short words, as the rulebook is written.
   day, white at 18 % by night) under a white knob with the small shadow; on glass (Control Center) it keeps the glass
   edge round its muted knob (CO-6).
 - **Undo:** `offEdge` for the panel look whatever the ground, and its muted knob, in `switch.tsx`.
+
+### D1130. "Your turn" lives in the bar: a chip against the mark, a ring on the window, no pill over the work
+
+- **Date:** 2026-12-02. `v10/r-agents` (reversible; roast item A1; delight `mock-turn`, power-user `mock-agents`;
+  supersedes D1007's pill and D1012's room for its shadow).
+- **Question:** an agent that hands the person a window (`hand_over`) put a 560 × 96 pill at the top centre, over the
+  window it waited on: it hid Files' toolbar and first row until Done, said the same thing twice, and named no window.
+  Where does "your turn" go, and how does the person tell which window it means?
+- **Choice:** the menu bar says it, in its one row: a chip against the agents' mark (the paused glyph, "Your turn", what
+  is asked, cut at 220, and Done), on the card's ground ringed in attention's pink, Done pink's deep tone under white in
+  both modes; one chip per agent that waits, never into "…". The mark turns pink and counts each turn with the sheets
+  that wait (CO-15). The window it waits on wears a ring of pink's deep tone (#CE1FC1, which holds 4.5:1 on a white
+  window and a black one alike, so one colour serves both modes), 2.5 wide, drawn by the compositor outside its frame
+  whatever has the keyboard: a new shell-only IPC request, `window-rings` (the whole list each time, at most 16), in
+  place of the focus ring and beside the edge. A press on the chip's words brings the window forward; Done, a press or
+  Return under the bar's keyboard ring, counts only from the person's own hands (`input-origin` on `dashi.menubar`).
+  The banners' lane no longer moves (NO-6): `BannerStack.lift` and `liftLane` went with the pill.
+- **Not done:** the delight frame's motion (the mark's pulse, the chip unfurling from it, the rim drawn clockwise,
+  folding back to the mark after 20 s): motion is r-motion's beat (M3), and a chip that folds away would leave the
+  person without Done whenever the agents' panel doesn't offer it (A2 does). The ring doesn't breathe.
+- **Cost:** a compositor request and per-window state; a long reason shows only its first 220 points in the bar (the
+  agents' panel and the launcher's Now row say it whole).
+- **Undo:** revert the commit: `createTurns` spawns the pill again, the bar loses `turnSlots`, and the compositor's
+  `window-rings` can stay unused.

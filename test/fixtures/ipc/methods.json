@@ -885,6 +885,19 @@
     },
     "who": "granted"
   },
+  "window-rings": {
+    "params": {
+      "rings": [
+        {
+          "color": "#CE1FC1",
+          "width": 2.5,
+          "window": 7
+        }
+      ]
+    },
+    "reply": {},
+    "who": "shell"
+  },
   "window-style": {
     "params": {
       "edge": {

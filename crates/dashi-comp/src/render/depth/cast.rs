@@ -165,6 +165,10 @@ pub(crate) fn window_depth(
         style.fade
     };
     let focused = state.depth_focused(id);
+    // A window the shell rings (an agent waits on it: rings.rs) wears that ring whatever has the keyboard.
+    let marked = (role != Role::Sheet)
+        .then(|| super::rings::ring_of(&state.window_rings, id))
+        .flatten();
     // A shadow stays on its window's own screen.
     let middle = placed.frame.loc + placed.frame.size.downscale(2.0).to_point();
     let own_screen = state
@@ -198,9 +202,13 @@ pub(crate) fn window_depth(
         },
         width: line.width * scale.x,
     };
-    // The ring takes the edge's place on the focused window, fading in as the edge fades out.
-    let ringed = style.ring.shows() && placed.ring && role != Role::Sheet;
-    let ring = ringed.then(|| line(style.ring, lit)).filter(|_| lit > 0.0);
+    // The ring takes the edge's place on the focused window, fading in as the edge fades out; a ringed
+    // window keeps its edge, and its own ring outside it, lit or not.
+    let ringed = marked.is_none() && style.ring.shows() && placed.ring && role != Role::Sheet;
+    let ring = match marked {
+        Some(mark) => Some(line(mark, 1.0)),
+        None => ringed.then(|| line(style.ring, lit)).filter(|_| lit > 0.0),
+    };
     let edge = (style.edge.shows() && (role != Role::Filled || style.edge_filled))
         .then(|| line(style.edge, if ringed { 1.0 - lit } else { 1.0 }))
         .filter(Line::shows);

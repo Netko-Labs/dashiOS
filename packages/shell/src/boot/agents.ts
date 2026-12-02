@@ -82,11 +82,12 @@ export function startAgentBasics(compositor: Compositor | null, services: Servic
   // A sheet's yes counts only if the person pressed it (agents/person.ts); an agent's question is said aloud, or typed.
   const agentUi = createAgentUi({
     inputOrigin: (params) => (compositor ? compositor.inputOrigin(params) : Promise.reject(new Error("no compositor"))),
-    inputRegion: (params) => compositor?.inputRegion(params) ?? Promise.resolve(),
+    // The window an agent hands the person wears attention's pink until Done (agent-sheets/lib/turns.ts).
+    windowRings: (params) => compositor?.windowRings(params) ?? Promise.resolve(),
     voice: () => voice,
   });
   services.add("agent sheets", () => agentUi.close());
-  // A "Your turn" is in the launcher's Now too while its banner is up (agents/ask/now.ts).
+  // A "Your turn" is in the menu bar's chip and the launcher's Now while it waits (agents/ask/now.ts).
   const turnWatch = new TurnWatch();
   const showTurn = agentUi.turn;
   agentUi.turn = (turn, signal) => turnWatch.track(turn, showTurn(turn, signal));
@@ -199,8 +200,6 @@ interface ServerNeeds {
 export function startAgentServer(needs: ServerNeeds): Agents | null {
   const { compositor, basics, handoff, stores, desktops, arranging, system, guards, notifications, switches, settings, screenshots, late } = needs;
   const { settingsStore } = stores;
-  // While an agent's "Your turn" pill shows at the top centre, the banners' lane starts under it (NO-6, D1007).
-  basics.agentUi.onTurnFoot((foot) => notifications.liftLane(foot));
   const agents = compositor
     ? startAgents({
         compositor,

@@ -25,7 +25,7 @@ import { startXwaylandScaling } from "../xwayland-scale.ts";
 import type { AgentBasics, Handoff } from "./agents.ts";
 import type { Catalog, KeepingAwake, Programs } from "./apps.ts";
 import type { Arranging } from "./desktop.ts";
-import { barPill, barSources, chipSource } from "./lib/bar-sources.ts";
+import { BAR_NAMESPACE, barPill, barSources, chipSource } from "./lib/bar-sources.ts";
 import { taskbarPictureHost } from "./lib/taskbar-pictures.ts";
 import type { Look } from "./look.ts";
 import type { BarMenus } from "./menus.tsx";
@@ -268,7 +268,7 @@ function openMenuBar(needs: BarsNeeds, pill: BarPill, output: string | undefined
         layer: "top",
         anchor: ["top", "left", "right"],
         exclusiveZone: MENU_BAR_HEIGHT,
-        namespace: "dashi.menubar",
+        namespace: BAR_NAMESPACE,
         ...(output === undefined ? {} : { output }),
       },
     },

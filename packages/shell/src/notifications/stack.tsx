@@ -50,8 +50,6 @@ export function place(banners: readonly Pick<Notification, "id" | "body" | "acti
 
 export class BannerStack {
   private readonly shown = new Map<number, Shown>();
-  /** How far the lane starts under its usual top: the agents' "Your turn" pill's room while one shows (NO-6). */
-  private lifted = 0;
   private stop: (() => void) | null = null;
   /** The screen of the current run of banners; set once `chosen`. */
   private output: string | undefined;
@@ -86,17 +84,6 @@ export class BannerStack {
     this.shown.clear();
   }
 
-  /**
-   * Something at the top centre reaches `foot` points under the work area's top (the agents' "Your turn" pill; 0:
-   * nothing): the lane starts a banner gap under it, and the banners shown move there (NO-6, D1007).
-   */
-  lift(foot: number): void {
-    const lifted = foot > 0 ? Math.max(0, foot + BANNER.gap - BANNER.shadowTop) : 0;
-    if (lifted === this.lifted) return;
-    this.lifted = lifted;
-    if (this.stop) this.sync();
-  }
-
   /** The ids on screen, in the order of their surfaces' creation. */
   get ids(): number[] {
     return [...this.shown.keys()];
@@ -104,7 +91,7 @@ export class BannerStack {
 
   private sync(): void {
     const banners = this.store.getSnapshot().banners;
-    const wanted = new Map(place(banners).map((placement) => [placement.id, { ...placement, top: placement.top + this.lifted }]));
+    const wanted = new Map(place(banners).map((placement) => [placement.id, placement]));
     for (const [id, shown] of [...this.shown]) {
       if (wanted.has(id)) continue;
       this.shown.delete(id);
