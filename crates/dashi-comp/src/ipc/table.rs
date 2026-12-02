@@ -169,6 +169,7 @@ pub(crate) const METHODS: &[Method] = &[
     // Live pictures
     shell("space-previews", typed!(spaces::space_previews)),
     shell("window-thumbnails", typed!(spaces::window_thumbnails)),
+    shell("peek", typed!(spaces::peek)),
     // Capture and agents
     Method { name: "capture", who: Who::Shell, run: later!(capture::capture) },
     shell("screencopy-clients", typed!(agents::screencopy_clients)),

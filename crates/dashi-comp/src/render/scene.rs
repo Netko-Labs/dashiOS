@@ -3,6 +3,7 @@
 //! shadow: windows.rs), then the bottom and background layers.
 
 mod layers;
+mod peek;
 mod pointer;
 mod special;
 
@@ -207,6 +208,16 @@ fn window_elements<R>(
         if let Some((window, content)) = waits {
             framed_window(state, renderer, &window, content.loc, spot, elements);
         }
+        return;
+    }
+    // A window peeked at from the taskbar's pictures: it alone, the others glass (AN-5); only while
+    // the shell that asked is there, so a shell that died mid-peek leaves no window hidden.
+    if view.only.is_none()
+        && state.overview.is_none()
+        && state.ipc.has_subscribers()
+        && let Some(peeked) = state.thumbnails.peek
+        && peek::peek_elements(state, renderer, spot, peeked, elements)
+    {
         return;
     }
     let shown: Vec<Window> = state.space.elements().rev().cloned().collect();

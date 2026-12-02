@@ -20,9 +20,11 @@ import type { DockBadges } from "./badges.ts";
 import type { DockController } from "./controller.ts";
 import { Autohide } from "./lib/autohide.ts";
 import { compositorEdges } from "./lib/edges.ts";
+import { PICTURES_HEADROOM } from "./lib/pictures-model.ts";
 import { Slide } from "./lib/slide.tsx";
 import { type DockHandle, DockSurface } from "./lib/surface.ts";
 import { Taskbar } from "./lib/taskbar.tsx";
+import { hoverRegion } from "./lib/taskbar-hover.tsx";
 import { DOCK_HEADROOM, Dock } from "./lib/view.tsx";
 import type { PinStore } from "./pins.ts";
 import type { DockPrefs } from "./prefs.ts";
@@ -30,6 +32,7 @@ import { DockPresenter, specOf } from "./presenter.ts";
 import { dockSign } from "./sign.ts";
 import type { TileStore } from "./tiles.ts";
 import type { DockTrash } from "./trash.ts";
+import type { PictureHost } from "./types.ts";
 
 export interface StartDockOptions {
   prefs: DockPrefs;
@@ -56,6 +59,8 @@ export interface StartDockOptions {
   trash?: DockTrash | null;
   /** The taskbar's Start and search (AN-5): the launcher. */
   openLauncher?: () => void;
+  /** The taskbar's hover pictures and peek (AN-5): what they ask of the compositor; none, no pictures. */
+  pictures?: PictureHost | null;
 }
 
 export interface DockRuntime {
@@ -81,8 +86,9 @@ export function viewSurface(variant: string, output: string | undefined): { heig
   const height = taskbar ? TASKBAR.height : DOCK_HEIGHT;
   const margin = taskbar ? 0 : DOCK.margin;
   return {
-    // The Dock's surface keeps room above its panel for a magnified icon and the label (DK-2, DK-6); it takes clicks only on the panel.
-    height: taskbar ? height : height + DOCK_HEADROOM,
+    // The Dock's surface keeps room above its panel for a magnified icon and the label (DK-2, DK-6), the taskbar's for its
+    // hover pictures (AN-5); each takes clicks only on its panel, and the taskbar on its pictures while they show.
+    height: height + (taskbar ? PICTURES_HEADROOM : DOCK_HEADROOM),
     surface: {
       layer: "top",
       anchor: ["bottom", "left", "right"],
@@ -147,10 +153,10 @@ function regionSender(compositor: StartDockOptions["compositor"]): (rects: reado
     const key = JSON.stringify(wire);
     if (key === region) return;
     region = key;
-    // The capsule sits beside the panel when a window fills down to the Dock (sign.ts).
+    // The capsule sits beside the Dock's panel when a window fills down to it (sign.ts); the taskbar has no side.
     const panel = rects?.[0];
     const place = dockSign.place.getSnapshot();
-    if (place && panel) dockSign.place.set({ ...place, panel: { x: panel.x, width: panel.width } });
+    if (place && panel && place.style === "dock") dockSign.place.set({ ...place, panel: { x: panel.x, width: panel.width } });
     compositor
       ?.inputRegion({ namespace: DOCK_NAMESPACE, rects: wire })
       .catch((error) => console.error("dashi-shell: the Dock takes clicks across the screen:", error instanceof Error ? error.message : error));
@@ -183,10 +189,17 @@ export function startDock(options: StartDockOptions): DockRuntime {
         ...(output === undefined ? {} : { output }),
       };
       const taskbar = specOf(variant).style === "taskbar";
-      // The taskbar takes clicks across the screen; the Dock only on its panel.
-      if (taskbar) clickable(null);
+      // The taskbar takes clicks across the screen's foot (and on its pictures while they show); the Dock only on its panel.
+      if (taskbar) clickable(hoverRegion(null, null));
       const element = taskbar ? (
-        <Taskbar {...shared} autohide={autohide} {...(options.openLauncher ? { openLauncher: options.openLauncher } : {})} />
+        <Taskbar
+          {...shared}
+          autohide={autohide}
+          badges={options.badges ?? null}
+          pictures={options.pictures ?? null}
+          onRegion={(rects) => clickable(rects)}
+          {...(options.openLauncher ? { openLauncher: options.openLauncher } : {})}
+        />
       ) : (
         <Dock
           {...shared}

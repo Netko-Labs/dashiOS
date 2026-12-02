@@ -117,6 +117,8 @@ export const RADIUS = {
   sheet: 12,
   /** 14: a panel that asks or lists, on regular glass (RA-2): the agents' panel, the switcher, "…" (a sheet's 14 too, once it moves). */
   panelList: 14,
+  /** 9: a row inside a panel that lists, 4 in from its 14 (RA-2; the launcher's rows, as the Mochi frame draws them). */
+  panelRow: 9,
   /** 18: a widget on paper glass (CO-11, D720); 14 for one row. */
   inkCard: 18,
   inkCardRow: 14,

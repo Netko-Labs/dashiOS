@@ -44,4 +44,31 @@ export const TASKBAR = {
   menuGap: 6,
   /** The marks (AN-2): a dash per window, the first long in front; 3 tall, 3 apart, their top this far over the plate's foot. */
   mark: { short: 6, long: 16, height: 3, apart: 3, inset: 6, run: 0.62, strong: 0.88 },
+  /**
+   * What an app says on its key (DK-3, AN-5; the Mochi set's `bar.js`): a count, a pill `height` tall (at least as wide),
+   * `padding` at its sides, its left `right` in from the glyph's right edge and its top `up` over the glyph's, ringed
+   * `ring` in the bar's twin; a progress, a bar `width` wide in the marks' place, as tall as a mark.
+   */
+  badge: { height: 15, padding: SPACE.xs, right: 8, up: 5, ring: 1.5 },
+  progress: { width: 28 },
+  /**
+   * The hover pictures (AN-5; the taskbar round's `thumbs.js`): regular glass, `pad` round its cards, `above` over the
+   * bar and kept `edge` in from its ends; cards `card` wide (down to `least`, `most` at once), `gap` apart, `cardPad`
+   * in at their sides and foot; a card's head `head` tall (the app's tile `tile`, its title, ✕ while pointed at),
+   * `headGap` over the window's live picture, `picture` tall.
+   */
+  pictures: {
+    card: 196,
+    least: 120,
+    most: 8,
+    pad: SPACE.m,
+    gap: SPACE.m,
+    cardPad: SPACE.m,
+    head: 24,
+    headGap: SPACE.s,
+    picture: 108,
+    tile: 16,
+    above: SPACE.m,
+    edge: SPACE.m,
+  },
 } as const;

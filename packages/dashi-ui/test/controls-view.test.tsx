@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "../src/button.tsx";
 import { ShowStates } from "../src/control-state.tsx";
 import { Row } from "../src/controls.tsx";
-import { ProgressBar } from "../src/progress.tsx";
+import { PROGRESS_BAR, ProgressBar } from "../src/progress.tsx";
 import { Slider } from "../src/slider.tsx";
 import { Appearance, setAppearanceSource, useColors } from "../src/theme/appearance.ts";
 import { darkColors, lightColors } from "../src/theme/palette.ts";
@@ -73,6 +73,15 @@ test("a progress bar fills to its value; without one it slides", async () => {
   expect(host.last()).toContain(`"background":"${lightColors.accentInk}"`);
   expect(host.last()).toContain(`"background":"${lightColors.agentInk}"`);
   expect(host.last()).not.toContain(`"background":"${lightColors.text}"`);
+  root.unmount();
+});
+
+test("a progress in a taskbar key's marks' place is a mark tall (AN-5)", async () => {
+  const host = fakeHost();
+  const root = render(<ProgressBar testID="key" value={0.62} width={28} size="mark" />, host.transport);
+  await settle();
+  expect(PROGRESS_BAR.mark).toBe(3);
+  expect(host.last()).toContain(`"width":28,"height":${PROGRESS_BAR.mark}`);
   root.unmount();
 });
 

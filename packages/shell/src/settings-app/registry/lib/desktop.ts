@@ -45,7 +45,7 @@ export const DESKTOP_ROWS = [
     glyph: IMAGE,
     title: "Style",
     name: "Dock style",
-    detail: "The Dock floats above the bottom edge; the taskbar fills it, with a button for each window.",
+    detail: "The Dock floats above the bottom edge; the taskbar fills it, an icon for each app.",
     keywords: ["dock", "taskbar"],
     kind: "choice",
     stack: true,

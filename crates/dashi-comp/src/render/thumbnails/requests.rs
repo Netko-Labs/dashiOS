@@ -3,9 +3,12 @@
 
 use smithay::utils::Rectangle;
 
-use super::store::{MOST, Preview, Rect};
+use super::store::{MOST, Peeked, Preview, Rect};
 use crate::{
-    ipc::protocol::{Coord, SpacePreviews, WindowThumbnails},
+    ipc::{
+        methods::spaces::Outline,
+        protocol::{Coord, SpacePreviews, WindowThumbnails},
+    },
     state::Dashi,
     wm::WindowId,
 };
@@ -84,6 +87,15 @@ impl Dashi {
             .collect();
         self.thumbnails_changed();
         Ok(())
+    }
+
+    /// `peek {window?, outline?}` (AN-5): `window` shown alone, the other windows drawn as
+    /// `outline`'s panes where they are; none ends it. A window that is gone peeks nothing, and
+    /// one that is not on a screen is drawn as it is (render/scene/peek.rs).
+    pub(crate) fn set_peek(&mut self, window: Option<WindowId>, outline: Option<Outline>) {
+        self.thumbnails.peek = window
+            .filter(|id| self.windows.get(*id).is_some_and(|e| e.announced))
+            .map(|window| Peeked { window, outline });
     }
 
     /// Windows in a picture that are not on screen (another Desktop's, minimized, hidden).

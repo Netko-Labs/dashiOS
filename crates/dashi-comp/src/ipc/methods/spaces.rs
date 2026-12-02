@@ -6,9 +6,10 @@ use serde::{Deserialize, Serialize};
 use super::{Ask, done};
 use crate::{
     ipc::protocol::{
-        Count, Done, Finite, Int, OverviewParams, SpacePreviews, SpacesAnswer, WindowId,
+        Count, Done, Finite, Int, OverviewParams, Real, SpacePreviews, SpacesAnswer, WindowId,
         WindowThumbnails,
     },
+    render::glass::Level,
     state::Dashi,
     wm::MAX_SPACES,
 };
@@ -116,4 +117,27 @@ pub(crate) fn window_thumbnails(
     params: WindowThumbnails,
 ) -> Result<Done, String> {
     done(state.set_window_thumbnails(&params))
+}
+
+/// `peek`'s params (design.html AN-5): `window` shown alone, every other window on the screens
+/// drawn where it is as a pane of `outline` (a material `level`, `radius` round in points), or
+/// not at all without one; no `window`, every window as it is.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Peek {
+    pub window: Option<WindowId>,
+    pub outline: Option<Outline>,
+}
+
+/// How the other windows are drawn while one is peeked at.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Outline {
+    pub level: Level,
+    pub radius: Real<0, 64_000>,
+}
+
+pub(crate) fn peek(state: &mut Dashi, _: &Ask, params: Peek) -> Result<Done, String> {
+    state.set_peek(params.window.map(|window| window.0), params.outline);
+    Ok(Done {})
 }

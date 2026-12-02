@@ -20,6 +20,8 @@ import { pickPrimary } from "../menubar/menubars.ts";
 import type { Entry } from "../shared/app-entries/index.ts";
 import { DOCK, DOCK_HEIGHT, TASKBAR } from "../theme.ts";
 import { appKey } from "./layout.ts";
+import { PICTURES_HEADROOM } from "./lib/pictures-model.ts";
+import { DOCK_HEADROOM } from "./lib/view.tsx";
 import type { DockSettings } from "./settings.ts";
 import type { TileStore } from "./tiles.ts";
 
@@ -39,10 +41,14 @@ export function dockScreen(outputs: readonly Output[], home: string | null | und
   return screens.find((screen) => screen.name === name)?.frame ?? null;
 }
 
-/** The tile's rectangle on the desktop, whole pixels. The Dock's surface hugs the bottom edge, above its margin. */
+/**
+ * The tile's rectangle on the desktop, whole pixels. The Dock's surface hugs the bottom edge, above its margin, and is
+ * taller than its panel by the room it keeps over it (the label and a magnified icon; the taskbar's hover pictures):
+ * the bounds are measured from the surface's top.
+ */
 export function tileRect(bounds: Bounds, { screen, style }: Placement): Frame {
   const taskbar = style === "taskbar";
-  const height = taskbar ? TASKBAR.height : DOCK_HEIGHT;
+  const height = taskbar ? TASKBAR.height + PICTURES_HEADROOM : DOCK_HEIGHT + DOCK_HEADROOM;
   const margin = taskbar ? 0 : DOCK.margin;
   const top = screen.y + screen.height - margin - height;
   return {

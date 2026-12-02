@@ -8,7 +8,7 @@ use smithay::{
     utils::{Logical, Rectangle},
 };
 
-use crate::wm::WindowId;
+use crate::{ipc::methods::spaces::Outline, wm::WindowId};
 
 /// More pictures than any panel of the shell's shows.
 pub(super) const MOST: usize = 64;
@@ -26,8 +26,17 @@ pub(super) struct Preview {
     pub screen: String,
 }
 
+/// The window peeked at from the taskbar's pictures (AN-5), and how the others are drawn meanwhile.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct Peeked {
+    pub window: WindowId,
+    pub outline: Option<Outline>,
+}
+
 #[derive(Default)]
 pub(crate) struct Thumbnails {
+    /// The window shown alone (`peek`), while the shell says so.
+    pub(crate) peek: Option<Peeked>,
     /// Per screen name, the Desktop pictures drawn on it.
     pub(super) previews: HashMap<String, Vec<Preview>>,
     /// Window pictures: (window, rect).

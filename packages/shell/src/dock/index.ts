@@ -13,4 +13,4 @@ export { ASK_RIM, type DockPlace, dockSign } from "./sign.ts";
 export { type DockRuntime, startDock } from "./start.tsx";
 export { TileStore } from "./tiles.ts";
 export { DockTrash } from "./trash.ts";
-export type { DockMenuAction } from "./types.ts";
+export type { DockMenuAction, PictureHost, PicturePlace, PictureWindow } from "./types.ts";

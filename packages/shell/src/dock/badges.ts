@@ -9,8 +9,10 @@
  * Telegram send it. Each app's latest word stands until it says otherwise or
  * leaves the bus (its unique name losing its owner), which clears it.
  *
- * The Dock draws a count as an ink pill and progress as an ink bar on a
- * paper plate, never red, never the accent (lib/icon.tsx).
+ * The Dock draws a count as a pill of the accent under white and progress as
+ * a bar of the accent on a paper plate (lib/icon.tsx); the taskbar the same
+ * count on the glyph's corner and the progress in its marks' place
+ * (lib/taskbar-badge.tsx). Never red: red means destructive (DK-3).
  */
 
 import { useSyncExternalStore } from "react";
@@ -62,7 +64,12 @@ export interface BadgeBus {
 }
 
 export class DockBadges {
+  /** What the Dock draws: the shell's own words, each under any word of the app's own. */
   private badges: BadgeMap = new Map();
+  /** What apps said over the bus. */
+  private said: BadgeMap = new Map();
+  /** The shell's own words for apps (the Store's updates waiting, software/waiting.ts). */
+  private ownWords: BadgeMap = new Map();
   /** Which bus name last spoke for each app, so its leaving clears it. */
   private readonly senders = new Map<string, string>();
   private readonly listeners = new Set<() => void>();
@@ -92,8 +99,19 @@ export class DockBadges {
     const app = appIdOfUri(uri);
     if (!app) return;
     if (message.sender) this.senders.set(app, message.sender);
-    const next = readUpdate(this.badges.get(app) ?? {}, properties);
+    const next = readUpdate(this.said.get(app) ?? {}, properties);
     this.set(app, showsBadge(next) ? next : null);
+  }
+
+  /** The shell's own word for an app (the Store's count of updates waiting); null takes it back. An app's own word wins. */
+  own(app: string, badge: Badge | null): void {
+    const shown = badge && showsBadge(badge) ? badge : null;
+    if (!shown && !this.ownWords.has(app)) return;
+    const next = new Map(this.ownWords);
+    if (shown) next.set(app, shown);
+    else next.delete(app);
+    this.ownWords = next;
+    this.merge();
   }
 
   /** A bus name left: what it said goes with it. */
@@ -112,12 +130,16 @@ export class DockBadges {
   }
 
   private set(app: string, badge: Badge | null): void {
-    const had = this.badges.get(app);
-    if (!badge && !had) return;
-    const next = new Map(this.badges);
+    if (!badge && !this.said.has(app)) return;
+    const next = new Map(this.said);
     if (badge) next.set(app, badge);
     else next.delete(app);
-    this.badges = next;
+    this.said = next;
+    this.merge();
+  }
+
+  private merge(): void {
+    this.badges = new Map([...this.ownWords, ...this.said]);
     for (const listener of this.listeners) listener();
   }
 }
@@ -137,4 +159,9 @@ export function badgeFor(badges: BadgeMap, ...ids: readonly string[]): Badge | u
     if (found) return found;
   }
   return undefined;
+}
+
+/** The badge of an app's key, in the Dock or on the taskbar: filed under its key, or the app id it was started from. */
+export function entryBadge(badges: BadgeMap, entry: { key: string; app: { id?: string | undefined } }): Badge | undefined {
+  return badgeFor(badges, ...[entry.key, entry.app.id].filter((id): id is string => typeof id === "string" && id !== ""));
 }

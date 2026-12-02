@@ -31,8 +31,8 @@ import { LINK_GLYPH } from "./command-glyphs.ts";
 import { isPane, type LauncherItem, type LauncherWindow, launcherIndex, windowsOf } from "./items.ts";
 import { calculate } from "./math.ts";
 
-/** A 2 × 2 grid (All apps), drawn in ink like the panes' glyphs. */
-const GRID = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1.2" fill="#000"/><rect x="9" y="2" width="5" height="5" rx="1.2" fill="#000"/><rect x="2" y="9" width="5" height="5" rx="1.2" fill="#000"/><rect x="9" y="9" width="5" height="5" rx="1.2" fill="#000"/></svg>`;
+/** A 2 × 2 grid (All apps), drawn in ink like the panes' glyphs: four boxes in Nyūhaku's 1.5 line, as the Mochi frame draws it. */
+const GRID = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><g fill="none" stroke="#000" stroke-width="1.5" stroke-linejoin="round"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1.2"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1.2"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1.2"/><rect x="9" y="9" width="4.5" height="4.5" rx="1.2"/></g></svg>`;
 
 export interface ListInput {
   query: string;

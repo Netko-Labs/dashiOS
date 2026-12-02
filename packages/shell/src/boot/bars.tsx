@@ -15,8 +15,10 @@ import { type BarPill, barHold, MenuBar, MenuBars, startBarTips } from "../menub
 import type { Menus } from "../menus/index.ts";
 import type { NotifyInput } from "../notifications/index.ts";
 import { openOverlay } from "../overlay.tsx";
+import { CORNER_RADIUS, DEFAULT_CORNERS } from "../shared/appearance/index.ts";
 import type { App } from "../shared/apps/index.ts";
 import { configureMachineEnd } from "../shutdown.ts";
+import { SOFTWARE_ID } from "../software/index.ts";
 import { MENU_BAR_HEIGHT } from "../theme.ts";
 import type { VoiceParts } from "../voice/index.ts";
 import { startXwaylandScaling } from "../xwayland-scale.ts";
@@ -24,6 +26,7 @@ import type { AgentBasics, Handoff } from "./agents.ts";
 import type { Catalog, KeepingAwake, Programs } from "./apps.ts";
 import type { Arranging } from "./desktop.ts";
 import { barPill, barSources, chipSource } from "./lib/bar-sources.ts";
+import { taskbarPictureHost } from "./lib/taskbar-pictures.ts";
 import type { Look } from "./look.ts";
 import type { BarMenus } from "./menus.tsx";
 import type { Notices } from "./notices.ts";
@@ -204,6 +207,13 @@ function openDock(needs: BarsNeeds, dockTiles: TileStore, onLost: (output: strin
   const extras = startDockExtras((question) => needs.agents.agentUi.confirmPerson(question));
   catalog.dock.trash = extras.trash;
   services.add("dock badges and trash", () => extras.close());
+  // The Store's key says how many updates wait (DK-3): the shell's own word for it, which the Store's own would cover.
+  const waiting = needs.late.peek("updatesWaiting");
+  if (waiting) {
+    const tell = (): void => extras.badges.own(SOFTWARE_ID, { count: waiting.getSnapshot() });
+    tell();
+    services.add("store badge", waiting.subscribe(tell));
+  }
   const dockRuntime = startDock({
     badges: extras.badges,
     trash: extras.trash,
@@ -219,6 +229,14 @@ function openDock(needs: BarsNeeds, dockTiles: TileStore, onLost: (output: strin
     compositor,
     onLost,
     reduceMotion: () => needs.look.state.reduceMotion,
+    // The taskbar's hover pictures and peek (AN-5): the outlines a peek draws wear the windows' own corners.
+    pictures: compositor
+      ? taskbarPictureHost({
+          compositor,
+          catalog: catalog.catalog,
+          radius: () => CORNER_RADIUS[stores.settingsStore.getSnapshot().data.appearance.cornerRadius ?? DEFAULT_CORNERS],
+        })
+      : null,
     // The taskbar's Start and search open the launcher (AN-5), as the capsule's does.
     openLauncher: () => {
       if (!needs.late.peek("overlays")?.has("launcher")) needs.late.peek("launcher")?.open();

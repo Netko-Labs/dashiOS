@@ -30,6 +30,7 @@ import type { SetupAssistant } from "../setup/index.ts";
 import type { Entry } from "../shared/app-entries/index.ts";
 import type { Clipboard as SystemClipboard } from "../shared/clipboard/index.ts";
 import type { PillHub } from "../shared/pill/index.ts";
+import type { UpdatesWaiting } from "../software/index.ts";
 import type { AssistantHost } from "./assistant.ts";
 import type { LauncherOpener } from "./launcher.tsx";
 import type { OverlayKind } from "./overlays.tsx";
@@ -82,6 +83,8 @@ export interface LateParts {
   launcherWorld: LauncherWorld;
   launcherHost: LauncherHost;
   askAgents: Ask;
+  /** How many updates wait (software/waiting.ts): the daily look sets it, the Store's key in the Dock says it (DK-3). */
+  updatesWaiting: UpdatesWaiting;
   /** Ends the shell: every service stopped, the last started first. */
   quit: () => void;
 }

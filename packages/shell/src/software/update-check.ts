@@ -7,7 +7,9 @@
  * updates and a system update are ready". The same set is told once, not
  * every day. A click, or its Show button, opens Software on Updates. When it last looked, and
  * what it told, are kept in `software-check.json` in the state folder, so a
- * restarted shell doesn't look again before the day is up.
+ * restarted shell doesn't look again before the day is up. How many wait is
+ * the Store's count in the Dock (waiting.ts); when the Store's last window
+ * closes it looks again and tells nothing (`recount`), so the count stays true.
  */
 
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
@@ -17,6 +19,7 @@ import { int, list, maybe, nullable, num, obj, orElse, str } from "@dashi/shape"
 import { type NotificationStore, type NotifyInput, SHELL_SENDER } from "../notifications/index.ts";
 import { iconPath } from "../shared/apps/index.ts";
 import type { FlatpakUpdate, Software } from "../shared/software/index.ts";
+import { SOFTWARE_ID, type UpdatesWaiting } from "./waiting.ts";
 
 export const DAY_MS = 24 * 3_600_000;
 /** After the session starts: late enough not to slow it. */
@@ -79,8 +82,6 @@ export function updatesWords(apps: number, system: number): string | null {
   if (system === 0) return appWords;
   return appWords ? `${appWords} and a system update` : "A system update";
 }
-
-export const SOFTWARE_ID = "dev.dashi.software";
 
 /** A click on the notice. */
 export const CLICK = "default";
@@ -149,6 +150,8 @@ export interface UpdateCheckOptions {
   statePath?: string | null;
   now?: () => number;
   setTimer?: (run: () => void, ms: number) => () => void;
+  /** Told how many wait after every look, and at start what was last found: the Store's count in the Dock (waiting.ts). */
+  waiting?: Pick<UpdatesWaiting, "set">;
 }
 
 const timeout = (run: () => void, ms: number): (() => void) => {
@@ -175,6 +178,9 @@ export class UpdateCheck {
     this.stopEvents = this.options.notifications.onEvent((event) => {
       if (event.type === "action" && event.id === this.noticeId && (event.key === CLICK || event.key === SHOW)) this.options.open();
     });
+    // What was last found stands on the Store's key until the next look.
+    const last = toldParts(this.state.told);
+    this.options.waiting?.set(last.apps.length, last.system);
     this.schedule(Math.max(FIRST_LOOK_MS, dueIn(this.state.checkedAt, this.now())));
     return () => this.stop();
   }
@@ -186,8 +192,21 @@ export class UpdateCheck {
 
   /** Looks now (when it may), tells what is new, and writes it down. */
   async look(): Promise<void> {
-    const { software } = this.options;
     if (this.options.canLook && !this.options.canLook()) return this.schedule(RETRY_MS);
+    await this.lookAndKeep(true);
+  }
+
+  /**
+   * Looks again now, telling nothing: the Store's last window closed, and what waits may have changed there. Whatever
+   * it finds counts as told (the person just saw the Store), so the next daily look announces only what is new after.
+   */
+  async recount(): Promise<void> {
+    await this.lookAndKeep(false);
+  }
+
+  /** Asks both sources, keeps what they say, says how many wait, and tells it when `tell` and it is new. */
+  private async lookAndKeep(tell: boolean): Promise<void> {
+    const { software } = this.options;
     const [apps, system] = await Promise.allSettled([
       software.hasFlatpak ? software.flatpakUpdates() : Promise.resolve([]),
       software.hasPackageKit ? software.systemUpdates(false) : Promise.resolve({ updates: [], restartCauses: [] }),
@@ -201,7 +220,8 @@ export class UpdateCheck {
     const systemCount = system.status === "fulfilled" ? system.value.updates.length : last.system;
     const key = keyOf(appKeys, systemCount);
     const notice = updatesNotice(appKeys.length, systemCount);
-    if (notice && key !== this.state.told) this.noticeId = this.options.notifications.notify(notice, 0, SHELL_SENDER);
+    if (tell && notice && key !== this.state.told) this.noticeId = this.options.notifications.notify(notice, 0, SHELL_SENDER);
+    this.options.waiting?.set(appKeys.length, systemCount);
     this.state = { checkedAt: this.now(), told: notice ? key : null };
     this.write();
     // The half that failed is asked again in a while, not in a day.

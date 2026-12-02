@@ -26,3 +26,32 @@ export type DockMenuAction =
   | { kind: "trash-empty" }
   /** Another maker's icon on Dashi's milk or as it is: the person's choice for that app (IC-8). */
   | { kind: "app-icon"; icon: string; treatment: "glass" | "as-is" };
+
+/** A window as the taskbar's pictures show it: the compositor's number for it, its title, whether it shows now. */
+export interface PictureWindow {
+  id: number;
+  title: string;
+  /** On the Space that shows and not minimized: only such a window can be peeked at. */
+  shown: boolean;
+}
+
+/** A picture's place on the taskbar's surface, in its pixels from the surface's top left. */
+export interface PicturePlace {
+  window: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** What the taskbar's hover pictures ask of the compositor (design.html AN-5, D1033); the shell's boot answers. */
+export interface PictureHost {
+  /** The windows of the app whose Dock key is `key`, as the compositor numbers them, oldest first. */
+  windows(key: string): Promise<PictureWindow[]>;
+  /** Each window's live picture at its place on the surface `surfaceHeight` tall, on `output`; none clears them. */
+  show(places: readonly PicturePlace[], surfaceHeight: number, output: string | undefined): void;
+  /** That window alone, the others glass; null: every window as it is. */
+  peek(window: number | null): void;
+  focus(window: number): void;
+  close(window: number): void;
+}

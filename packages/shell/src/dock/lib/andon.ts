@@ -125,34 +125,61 @@ export function drawnLamp(lamp: Lamp, mode: IconMode, solid: boolean): { colour:
 /** How far a lamp's picture reaches past its shape, for its blur (3σ). */
 const reach = (lamp: Lamp): number => Math.ceil(lamp.blur * 3);
 
-/** Where a lamp's picture lies on a key of `side` (its box from the key's top left), and the SVG drawn there. */
-export function lampPicture(lamp: Lamp, side: number, mode: IconMode, solid: boolean): { x: number; y: number; width: number; height: number; svg: string } {
-  const fill = drawnLamp(lamp, mode, solid);
-  const pad = reach(lamp);
-  const f = (v: number): number => +v.toFixed(2);
-  if (lamp.shape === "plate") {
-    const w = side * lamp.k;
-    const box = w + 2 * pad;
-    const shape = `<rect x="${pad}" y="${pad}" width="${f(w)}" height="${f(w)}" rx="${f(w * (lamp.k > 1 ? 0.4 / 1.24 : 0.3))}" fill="${fill.colour}" fill-opacity="${f(fill.alpha)}" filter="url(#b)"/>`;
-    return { x: (side - w) / 2 - pad, y: (side - w) / 2 - pad, width: box, height: box, svg: lampSvg(box, box, lamp.blur, shape) };
-  }
-  const foot = lamp.foot ?? { wide: 1.3, tall: 1.7, hold: 0.85, mid: 0.45, below: 0 };
-  const w = side * foot.wide;
-  const h = side * foot.tall;
-  const stops = `<stop offset="0" stop-color="${fill.colour}" stop-opacity="${f(fill.alpha)}"/>${foot.hold > 0 ? `<stop offset="${foot.mid}" stop-color="${fill.colour}" stop-opacity="${f(fill.alpha * foot.hold)}"/>` : ""}<stop offset="1" stop-color="${fill.colour}" stop-opacity="0"/>`;
-  const shape = `<radialGradient id="g">${stops}</radialGradient><ellipse cx="${f(pad + w / 2)}" cy="${f(pad + h / 2)}" rx="${f(w / 2)}" ry="${f(h / 2)}" fill="url(#g)" filter="url(#b)"/>`;
-  return {
-    x: (side - w) / 2 - pad,
-    y: side + foot.below * side - h / 2 - pad,
-    width: w + 2 * pad,
-    height: h + 2 * pad,
-    svg: lampSvg(w + 2 * pad, h + 2 * pad, lamp.blur, shape),
-  };
+/** The panel a key's lamps lie in, from the key's top left: its rect and its corners' radius (the Dock's 20). */
+export interface LampClip {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  radius: number;
 }
 
-const lampSvg = (width: number, height: number, blur: number, body: string): string =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${+width.toFixed(2)} ${+height.toFixed(2)}" width="${+width.toFixed(2)}" height="${+height.toFixed(2)}">` +
-  `<defs><filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${blur}"/></filter></defs>${body}</svg>`;
+type Box = { x: number; y: number; width: number; height: number };
+
+/** Whether a picture reaches into one of the panel's rounded corners, which the panel's own rectangle doesn't cut (D1034). */
+export function inCorner(box: Box, clip: LampClip): boolean {
+  const r = clip.radius;
+  const side = box.x < clip.x + r || box.x + box.width > clip.x + clip.width - r;
+  const end = box.y < clip.y + r || box.y + box.height > clip.y + clip.height - r;
+  return side && end;
+}
+
+const f = (v: number): number => +v.toFixed(2);
+
+/**
+ * Where a lamp's picture lies on a key of `side` (its box from the key's top left), and the SVG drawn there. Metal cuts
+ * the lamps' row to the panel's rectangle only: a lamp that reaches into a rounded corner is cut to the panel's shape in
+ * its own picture (`clip`), so no light shows past the glass.
+ */
+export function lampPicture(lamp: Lamp, side: number, mode: IconMode, solid: boolean, clip?: LampClip): Box & { svg: string } {
+  const fill = drawnLamp(lamp, mode, solid);
+  const pad = reach(lamp);
+  let box: Box;
+  let defs = "";
+  let shape: string;
+  if (lamp.shape === "plate") {
+    const w = side * lamp.k;
+    box = { x: (side - w) / 2 - pad, y: (side - w) / 2 - pad, width: w + 2 * pad, height: w + 2 * pad };
+    shape = `<rect x="${pad}" y="${pad}" width="${f(w)}" height="${f(w)}" rx="${f(w * (lamp.k > 1 ? 0.4 / 1.24 : 0.3))}" fill="${fill.colour}" fill-opacity="${f(fill.alpha)}" filter="url(#b)"/>`;
+  } else {
+    const foot = lamp.foot ?? { wide: 1.3, tall: 1.7, hold: 0.85, mid: 0.45, below: 0 };
+    const w = side * foot.wide;
+    const h = side * foot.tall;
+    box = { x: (side - w) / 2 - pad, y: side + foot.below * side - h / 2 - pad, width: w + 2 * pad, height: h + 2 * pad };
+    const stops = `<stop offset="0" stop-color="${fill.colour}" stop-opacity="${f(fill.alpha)}"/>${foot.hold > 0 ? `<stop offset="${foot.mid}" stop-color="${fill.colour}" stop-opacity="${f(fill.alpha * foot.hold)}"/>` : ""}<stop offset="1" stop-color="${fill.colour}" stop-opacity="0"/>`;
+    defs = `<radialGradient id="g">${stops}</radialGradient>`;
+    shape = `<ellipse cx="${f(pad + w / 2)}" cy="${f(pad + h / 2)}" rx="${f(w / 2)}" ry="${f(h / 2)}" fill="url(#g)" filter="url(#b)"/>`;
+  }
+  if (clip && inCorner(box, clip)) {
+    defs += `<clipPath id="p"><rect x="${f(clip.x - box.x)}" y="${f(clip.y - box.y)}" width="${f(clip.width)}" height="${f(clip.height)}" rx="${f(clip.radius)}"/></clipPath>`;
+    shape = `<g clip-path="url(#p)">${shape}</g>`;
+  }
+  return { ...box, svg: lampSvg(box.width, box.height, lamp.blur, defs, shape) };
+}
+
+const lampSvg = (width: number, height: number, blur: number, defs: string, body: string): string =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f(width)} ${f(height)}" width="${f(width)}" height="${f(height)}">` +
+  `<defs><filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${blur}"/></filter>${defs}</defs>${body}</svg>`;
 
 /** The mark under a key: the Dock's dot (4, the app in front 10) or the taskbar's dash (6, the window in front 16). */
 export function keyMark(state: KeyState, place: AndonPlace): { width: number; pink: boolean; strong: boolean } {
