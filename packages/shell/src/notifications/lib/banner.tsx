@@ -82,6 +82,7 @@ export function Banner({ store, id }: { store: NotificationStore; id: number }) 
         <NoteCard
           testID="banner-card"
           icon={notificationIcon(notification)}
+          quiet={notification.quiet === true}
           title={ellipsize(notification.summary || notification.appName, BANNER.summaryChars)}
           body={ellipsize(notification.body, BANNER.bodyChars)}
           bodyLines={BANNER.bodyLines}

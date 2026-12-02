@@ -119,6 +119,7 @@ export function BarDropdown<A>({
         {...(entry.keys ? { keys: entry.keys } : {})}
         ticks={ticks}
         {...(entry.checked !== undefined ? { checked: entry.checked } : {})}
+        {...(entry.destructive ? { destructive: true } : {})}
         disabled={entry.action === null}
         lit={highlight === index}
         onHoverChange={(hovered) => setHighlight((current) => (hovered ? index : current === index ? null : current))}

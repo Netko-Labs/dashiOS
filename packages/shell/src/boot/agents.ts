@@ -199,6 +199,8 @@ interface ServerNeeds {
 export function startAgentServer(needs: ServerNeeds): Agents | null {
   const { compositor, basics, handoff, stores, desktops, arranging, system, guards, notifications, switches, settings, screenshots, late } = needs;
   const { settingsStore } = stores;
+  // While an agent's "Your turn" pill shows at the top centre, the banners' lane starts under it (NO-6, D1007).
+  basics.agentUi.onTurnFoot((foot) => notifications.liftLane(foot));
   const agents = compositor
     ? startAgents({
         compositor,

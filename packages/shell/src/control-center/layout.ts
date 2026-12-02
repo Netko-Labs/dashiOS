@@ -1,6 +1,6 @@
 /**
  * Control Center's grid, as data (docs/design.html, "Control Center"): four
- * columns of 56-point rows, and the controls in the order the person put
+ * columns of 62-point rows (the Mochi frames' tiles, D1000), and the controls in the order the person put
  * them, each in one of the sizes it offers. Pure: the panel and Settings ›
  * Control Center draw what `pack` places, and edit mode changes the layout
  * only through the functions here.
@@ -30,8 +30,8 @@ export const SPAN: Readonly<Record<TileSize, { cols: number; rows: number }>> = 
   flat: { cols: 4, rows: 1 },
 };
 
-/** The panel's measures (docs/design.html): 344 wide, 12 in, 8 apart, rows 56. */
-export const GRID = { columns: 4, width: 344, padding: SPACE.inset, gap: SPACE.m, row: 56, radius: RADIUS.panel } as const;
+/** The panel's measures (docs/design.html): 344 wide, 12 in, 8 apart, rows 62 (the frames' tiles, D1000). */
+export const GRID = { columns: 4, width: 344, padding: SPACE.inset, gap: SPACE.m, row: 62, radius: RADIUS.panel } as const;
 
 /** One column's width: (344 − 2 × 12 − 3 × 8) / 4 = 74. */
 export const COLUMN = (GRID.width - 2 * GRID.padding - (GRID.columns - 1) * GRID.gap) / GRID.columns;

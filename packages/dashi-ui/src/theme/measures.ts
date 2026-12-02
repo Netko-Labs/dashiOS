@@ -109,8 +109,8 @@ export const RADIUS = {
   row: 5,
   /** 7: a button, a field, a pop-up, a pick row, a sidebar row. */
   control: 7,
-  /** 10: menus and pop-up menus (RA-1). */
-  menu: 10,
+  /** 12: menus and pop-up menus, as the Mochi frames draw them (RA-1, D1005). */
+  menu: 12,
   /** 10: a group or card, the alert tile. */
   card: 10,
   /** 12: a window (the person's choice), a sheet, the launcher, every panel that asks or lists (RA-2). */

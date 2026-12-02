@@ -6,6 +6,7 @@ export { chooseFocus, type FocusChoice, focusChoices, focusChosen, focusDetail, 
 export { BLUETOOTH, CHEVRON_LEFT, CHEVRON_RIGHT, CONTRAST, LOCK, MOON, PADLOCK, PUZZLE } from "./glyphs.ts";
 export { GRID, type Layout, type Placed, pack, shown } from "./layout.ts";
 export { LayoutStore, useLayout } from "./layout-store.ts";
+export { GroupCaption, GroupCard, GroupFoot, GroupHead, GroupLine, GroupRow, GroupStatus, GroupSwitchRow, PAGE_GROUP } from "./page-groups.tsx";
 export { PageBody, PageHeader, PageNote, PageRow, PageSection } from "./page-parts.tsx";
 export { type PageKeyRow, type PageKeys, PageKeysContext, usePageKey, usePageKeys } from "./page-stops.ts";
 export { ControlCenterPanel, type ControlCenterProps } from "./panel.tsx";

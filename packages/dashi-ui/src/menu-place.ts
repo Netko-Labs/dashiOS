@@ -6,27 +6,36 @@
  * place first; its width is measured once it is.
  */
 
+import { RADIUS } from "./theme/measures.ts";
+
 /**
  * Every menu's measures, in a window or from the menu bar (docs/design.html,
- * "Menu"): its padding, a row, and a separator (a hairline with 4 above and
+ * "Menu"): its padding, a row, and a separator (a hairline with 5 above and
  * below); a row's side inset, the tick's column and the gap after it, the
  * least room between a label and its shortcut, the shortcut's key column
  * (`Shortcut`'s `keyColumn`); the card's and a row's corners.
  */
 export const MENU = {
   padding: 5,
-  row: 24,
-  separator: 9,
+  /** The Mochi frames' row (desktop-menu-*, desktop-right-click-*: 26 at 1.75, D1005). */
+  row: 26,
+  /** A hairline with 5 above and below. */
+  separator: 11,
   edge: 1,
   minWidth: 160,
   margin: 6,
-  inset: 8,
+  /** The label's and the shortcut's room from the row's edge (the frames' 9). */
+  inset: 9,
   tick: 12,
   tickGap: 6,
   keysGap: 24,
   keyColumn: 14,
-  radius: 10,
-  rowRadius: 5,
+  /** A row's leading glyph (a right-click menu's, the frames'): its 16 column and the 15 glyph in it. */
+  glyph: 16,
+  glyphSize: 15,
+  /** The card's corners and a row's: the Mochi frames' 12 and 7 (D1005). */
+  radius: RADIUS.menu,
+  rowRadius: RADIUS.control,
 } as const;
 
 /** How far right of the menu's outer edge its labels start: past the edge, the padding, a row's inset, and the ticks' column when it has one. */

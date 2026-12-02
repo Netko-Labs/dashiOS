@@ -124,3 +124,33 @@ describe("GlassSync", () => {
     ]);
   });
 });
+
+describe("glass-style: the floors the surfaces name (GL-5, D1003)", () => {
+  test("a surface that names more than the sub gets its own floor, by night; by day a fill only helps", () => {
+    const named = new Map([["dashi.popover", [{ colour: "sub" as const, as: "words" as const, onFill: true }]]]);
+    const night = glassStyle({ ...LIGHT, dark: true }, named);
+    expect(night.floors).toHaveLength(1);
+    expect(night.floors?.[0]).toMatchObject({ namespace: "dashi.popover", ratio: 4.65 });
+    // Its ink asks darker glass than the plain floor's.
+    expect((night.floors?.[0]?.ink ?? "#ffffff") < night.floor.ink).toBe(true);
+    expect(glassStyle(LIGHT, named).floors).toBeUndefined();
+    expect(glassStyle({ ...LIGHT, dark: true }).floors).toBeUndefined();
+  });
+
+  test("GlassSync sends a surface's floor when it names one, and the plain floor back when it names nothing", async () => {
+    const styles: { floors?: unknown[] }[] = [];
+    const sync = new GlassSync({
+      glassStyle: async (params) => {
+        styles.push(params);
+        return { frosted: true };
+      },
+      glassClients: async () => ({}),
+    });
+    sync.set({ dark: true });
+    sync.name("dashi.popover", [{ colour: "red", as: "words" }]);
+    sync.name("dashi.popover", [{ colour: "red", as: "words" }]);
+    sync.name("dashi.popover", []);
+    await settle();
+    expect(styles.map((style) => style.floors?.length ?? 0)).toEqual([0, 1, 0]);
+  });
+});

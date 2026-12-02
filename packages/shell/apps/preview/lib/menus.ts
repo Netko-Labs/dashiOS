@@ -126,7 +126,7 @@ function menuSpecs(context: PreviewMenuContext, recentRows: MenuItemSpec[]): Men
         { type: "separator" },
         { id: "info", label: "Get Info", shortcut: KEYS.info, enabled: seeing },
         { type: "separator" },
-        { id: "trash", label: "Move to Trash", shortcut: KEYS.trash, enabled: open },
+        { id: "trash", label: "Move to Trash", shortcut: KEYS.trash, enabled: open, destructive: true },
       ],
     },
     {

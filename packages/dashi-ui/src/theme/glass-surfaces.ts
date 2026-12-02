@@ -30,8 +30,11 @@ const DOCK = {
  */
 const BANNER = { width: 356, radius: 18, gap: 8 } as const;
 
-/** Control Center's Now Playing tile (CC-7, D765): a pill `height` tall on a fill, the sleeve a `sleeve` disc. */
-const NOW_PLAYING = { height: 56, sleeve: 44 } as const;
+/**
+ * Control Center's Now Playing tile (CC-7, D765): a tile `height` tall (a grid row) on a fill, the sleeve a `sleeve`
+ * square at a card's corners, as the Mochi frames draw it (D1000).
+ */
+const NOW_PLAYING = { height: 62, sleeve: 40 } as const;
 
 /**
  * Where a dragged window would tile (WI-10, D767): a pane of `level` glass, radius `radius`, `inset` in

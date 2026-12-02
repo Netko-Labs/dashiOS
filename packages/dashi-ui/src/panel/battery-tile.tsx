@@ -6,10 +6,10 @@
  */
 
 import { Svg, Text, View } from "@mirinjs/metal";
-import { pill, RADIUS, SPACE, TYPE, WEIGHT } from "../theme/index.ts";
+import { pill, SPACE, TYPE, WEIGHT } from "../theme/index.ts";
 import { useControlColors } from "./colors.ts";
 import { LimitBar } from "./parts.tsx";
-import { TILE } from "./tiles.tsx";
+import { TILE, tileGround } from "./tiles.tsx";
 
 export interface BatteryLook {
   percent: number;
@@ -35,10 +35,10 @@ export function BatteryTile({ look, onOpen }: { look: BatteryLook; onOpen: () =>
         flexDirection: "row",
         alignItems: "center",
         gap: SPACE.gap,
-        paddingLeft: SPACE.s,
+        paddingLeft: SPACE.gap,
         paddingRight: SPACE.page,
-        borderRadius: RADIUS.panel,
-        backgroundColor: colors.off,
+        borderRadius: TILE.radius,
+        ...tileGround(colors),
       }}
     >
       <View
@@ -48,7 +48,7 @@ export function BatteryTile({ look, onOpen }: { look: BatteryLook; onOpen: () =>
           borderRadius: pill(TILE.knob),
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: colors.knobOff,
+          backgroundColor: colors.well,
         }}
       >
         <Svg markup={look.glyph} size={TILE.glyph} color={colors.offInk} />

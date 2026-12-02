@@ -213,7 +213,7 @@ fn push_glass<R>(
     };
     let panes = state
         .glass
-        .surface_elements(surface, (at, size), scale, None, clip);
+        .surface_elements(surface, (at, size), scale, (None, clip), None);
     elements.extend(panes.into_iter().map(DashiElement::Glass));
 }
 

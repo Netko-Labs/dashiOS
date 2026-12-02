@@ -57,7 +57,13 @@ pub(super) fn locked_elements<R>(
         elements.extend(
             state
                 .glass
-                .surface_elements(lock.wl_surface(), (at, output_geo.size), scale, None, None)
+                .surface_elements(
+                    lock.wl_surface(),
+                    (at, output_geo.size),
+                    scale,
+                    (None, None),
+                    None,
+                )
                 .into_iter()
                 .map(DashiElement::Glass),
         );

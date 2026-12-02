@@ -60,8 +60,8 @@ pub(super) fn layer_elements<R>(
                 surface.wl_surface(),
                 own,
                 scale,
-                motion,
-                None,
+                (motion, None),
+                Some(surface.namespace()),
             ));
             panes
         });

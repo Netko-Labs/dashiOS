@@ -13,7 +13,7 @@
  * knob the glass edge; embedded in Settings it is the window's card.
  */
 
-import { Frosted, SHADOW, TILE, useControlColors } from "@dashi/ui";
+import { Frosted, SHADOW, useControlColors } from "@dashi/ui";
 import { type KeyDownInfo, View, type ViewProps, type ViewStyle } from "@mirinjs/metal";
 import { useEffect, useState } from "react";
 import type { BluetoothStore } from "../bluetooth/store.ts";
@@ -160,7 +160,6 @@ export function ControlCenterPanel(props: ControlCenterProps) {
             placed={placed}
             focused={focus}
             editing={editHandlers}
-            radiusOf={(id) => (controls.isOn(id) ? TILE.radius.on : TILE.radius.off)}
             renderTile={(tile, frame) => controls.render(tile, frame, editing, (next) => openPage(tile.id, next))}
           />
           {draft && <PanelEditor draft={draft} layout={props.layout} controls={controls} embedded={embedded} setDraft={setDraft} onClose={onClose} />}

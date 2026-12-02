@@ -12,9 +12,11 @@
  *   as the frames draw it, its deep glyph tone by night (3:1);
  * - `wash` under the text's words (a chosen row, a highlight): by day its Light tone at 20 % under the text, by
  *   night its deep tone under white (`onWash`).
+ * - `glyph`: an app's symbolic glyph in its own colour on a card or a list (IC-7, D1006): by day its Light tone,
+ *   walked only as deep as 3:1 on white where it can't hold that, by night its Dark tone.
  */
 
-import { contrast } from "./lib/oklch.ts";
+import { contrast, deepen } from "./lib/oklch.ts";
 import { RISTRETTO, RISTRETTO_NAMES, RISTRETTO_NEUTRALS, type RistrettoName } from "./ristretto.ts";
 
 /** Words and glyphs on a colour's fill, tile or night wash, in both modes (CO-14). */
@@ -28,12 +30,24 @@ export interface Tone {
   tile: string;
   wash: string;
   onWash: string;
+  glyph: string;
 }
 
 /** The wash's alpha byte by day: 20 %, the chosen row's (CO-9). */
 const WASH = "33";
 /** White words on a fill hold this (CO-6). */
 const WORDS = 4.5;
+/** A glyph that carries meaning holds this on white (CO-6, IC-7). */
+const GLYPH = 3;
+/** How far a step walks a glyph's tone deeper (OKLCH lightness). */
+const STEP = 0.01;
+
+/** `hex` walked deeper until it holds a glyph's 3:1 on white (IC-7: the pale ones turn a little deeper). */
+function glyphOnWhite(hex: string): string {
+  let tone = hex;
+  for (let step = 0; step < 100 && contrast(tone, ON_COLOUR) < GLYPH; step++) tone = deepen(tone, STEP);
+  return tone;
+}
 
 const tones = new Map<string, Tone>();
 
@@ -44,7 +58,15 @@ export function toneOf(name: RistrettoName, dark: boolean): Tone {
   if (known) return known;
   const colour = RISTRETTO[name];
   const tone: Tone = dark
-    ? { mark: colour.dark, ink: colour.ink.dark, fill: colour.deep.words, tile: colour.deep.glyphs, wash: colour.deep.words, onWash: ON_COLOUR }
+    ? {
+        mark: colour.dark,
+        ink: colour.ink.dark,
+        fill: colour.deep.words,
+        tile: colour.deep.glyphs,
+        wash: colour.deep.words,
+        onWash: ON_COLOUR,
+        glyph: colour.dark,
+      }
     : {
         mark: colour.light,
         ink: colour.ink.light,
@@ -52,6 +74,7 @@ export function toneOf(name: RistrettoName, dark: boolean): Tone {
         tile: colour.light,
         wash: `${colour.light}${WASH}`,
         onWash: RISTRETTO_NEUTRALS.light.text,
+        glyph: glyphOnWhite(colour.light),
       };
   tones.set(key, tone);
   return tone;

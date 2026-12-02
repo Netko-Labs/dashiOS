@@ -79,9 +79,10 @@ impl Glass {
                     .rect
                     .unwrap_or_else(|| Rectangle::from_size(size.to_f64()));
                 let (look, twin) = match (pane.level, &self.style) {
-                    (Some(level), Some(style)) => {
-                        (style.look(level, pane.look.radius)?, style.twin(level))
-                    }
+                    (Some(level), Some(style)) => (
+                        style.floored(style.look(level, pane.look.radius)?, Some(namespace)),
+                        style.twin(level),
+                    ),
                     (Some(_), None) => return None,
                     (None, _) => (pane.look.in_mode(mode)?, None),
                 };
@@ -119,14 +120,15 @@ impl Glass {
     }
 
     /// A client surface's panes, when its client has glass: the surface drawn at `at`, `size`
-    /// big, at `scale`, in `motion`, cut to `clip` (its window's frame).
+    /// big, at `scale`, in `motion`, cut to `clip` (its window's frame). A layer surface of the
+    /// shell's (`namespace`) takes the floor it named for itself, if it named one (GL-5).
     pub(crate) fn surface_elements(
         &self,
         surface: &WlSurface,
         (at, size): (Point<i32, Physical>, Size<i32, Logical>),
         scale: Scale<f64>,
-        motion: Motion,
-        clip: Option<Clip>,
+        (motion, clip): (Motion, Option<Clip>),
+        namespace: Option<&str>,
     ) -> Vec<GlassElement> {
         let Some(style) = self.style.as_ref().filter(|_| self.can()) else {
             return Vec::new();
@@ -158,6 +160,11 @@ impl Glass {
                         index,
                     };
                     let twin = level.and_then(|level| style.twin(level));
+                    let look = if level.is_some() {
+                        style.floored(look, namespace)
+                    } else {
+                        look
+                    };
                     GlassElement::new(key, geometry, at_scale(look, scale, by), alpha)
                         .clipped(clip, twin)
                         .cut_to(cut)

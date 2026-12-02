@@ -21,6 +21,7 @@ mod backdrop;
 mod cache;
 pub(crate) mod clients;
 mod element;
+mod floors;
 mod frost;
 mod gl;
 #[cfg(test)]

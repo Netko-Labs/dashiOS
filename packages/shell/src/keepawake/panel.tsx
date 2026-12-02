@@ -82,7 +82,7 @@ function Header({ snapshot, now, apps, onSwitch }: { snapshot: KeepAwakeSnapshot
           borderRadius: pill(KEEP_AWAKE_PANEL.disc),
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: on ? green : panel.knobOff,
+          backgroundColor: on ? green : panel.well,
         }}
       >
         <Svg markup={beanGlyph(on)} size={KEEP_AWAKE_PANEL.bean} color={on ? ON_COLOUR : panel.offInk} />

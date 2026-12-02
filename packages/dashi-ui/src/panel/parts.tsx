@@ -7,7 +7,7 @@
  */
 
 import { Svg, Text, View } from "@mirinjs/metal";
-import { CLEAR, ON_COLOUR, pill, RADIUS, type RistrettoName, SPACE, TYPE, toneOf, useDark } from "../theme/index.ts";
+import { CLEAR, ON_COLOUR, pill, RADIUS, type RistrettoName, SHADOW, SPACE, TYPE, toneOf, useDark } from "../theme/index.ts";
 import { useControlColors } from "./colors.ts";
 
 /** How much tighter a filled knob's corner is: a share of its size (a tile that is on, a thing with a colour). */
@@ -87,10 +87,25 @@ export function GlyphDisc({ glyph, onFill = false }: { glyph: string; onFill?: b
 /**
  * The ink fill of a slider `length` along a track `total` long: rounded at
  * the end it grows from (the track's corners, `radius`), square at its
- * moving edge until it nears the far end.
+ * moving edge until it nears the far end. `lifted` (Control Center's sliders,
+ * as the frames draw them) gives it a small shadow by day; by night, on true
+ * black, a shadow has nothing to darken.
  */
-export function InkFill({ length, total, standing, radius }: { length: number; total: number; standing: boolean; radius: number }) {
+export function InkFill({
+  length,
+  total,
+  standing,
+  radius,
+  lifted = false,
+}: {
+  length: number;
+  total: number;
+  standing: boolean;
+  radius: number;
+  lifted?: boolean;
+}) {
   const colors = useControlColors();
+  const dark = useDark();
   if (length <= 0) return null;
   const r = radius;
   const rounded = Math.min(length, total);
@@ -98,7 +113,15 @@ export function InkFill({ length, total, standing, radius }: { length: number; t
   const along = (size: number) => (standing ? { left: 0, right: 0, bottom: 0, height: size } : { top: 0, bottom: 0, left: 0, width: size });
   return (
     <>
-      <View style={{ position: "absolute", ...along(rounded), borderRadius: Math.min(r, rounded / 2), backgroundColor: colors.fill }} />
+      <View
+        style={{
+          position: "absolute",
+          ...along(rounded),
+          borderRadius: Math.min(r, rounded / 2),
+          backgroundColor: colors.fill,
+          ...(lifted && !dark ? { shadow: SHADOW.sm } : {}),
+        }}
+      />
       {square > 0 && (
         <View
           style={{

@@ -16,7 +16,7 @@
  * shell's own processes always do (`glass-clients`).
  */
 
-import { GLASS, glassWords, oklchToHex } from "@dashi/ui";
+import { type FloorNeed, floorFor, GLASS, glassWords, oklchToHex } from "@dashi/ui";
 import type { Compositor } from "./compositor/index.ts";
 
 export type GlassMode = "frosted" | "xray" | "solid";
@@ -47,9 +47,14 @@ export interface GlassStyle {
   rim: { width: number; top: string; middle: string; bottom: string };
   hairline: { width: number; color: string };
   floor: { ink: string; ratio: number };
+  /** The shell's surfaces that named their own floor (GL-5, D1003), by layer namespace. */
+  floors?: { namespace: string; ink: string; ratio: number }[];
   depth: number;
   apps: GlassLevel;
 }
+
+/** What each of the shell's surfaces names to the floor (GL-5), by its layer namespace (`dashi.popover`). */
+export type NamedNeeds = ReadonlyMap<string, readonly FloorNeed[]>;
 
 const WHITE = oklchToHex({ L: 1, C: 0, H: 0 });
 const BLACK = oklchToHex({ L: 0, C: 0, H: 0 });
@@ -71,8 +76,16 @@ export function glassMode({ reduceTransparency, batterySaver, lighterOnSaver }: 
 /** No saturation lift: the wallpaper's colour no longer comes through (GL-4). */
 const UNTINTED = 1;
 
-/** Frost's numbers for `inputs`' mode, as the compositor takes them. */
-export function glassStyle(inputs: GlassInputs): GlassStyle {
+/** The floors the surfaces' needs ask for in `dark`: only those that ask more than the plain floor. */
+export function namedFloors(named: NamedNeeds, dark: boolean): NonNullable<GlassStyle["floors"]> {
+  return [...named].flatMap(([namespace, needs]) => {
+    const floor = floorFor(needs, dark);
+    return floor ? [{ namespace, ...floor }] : [];
+  });
+}
+
+/** Frost's numbers for `inputs`' mode, as the compositor takes them, with the floors the surfaces named. */
+export function glassStyle(inputs: GlassInputs, named: NamedNeeds = new Map()): GlassStyle {
   const tone = inputs.dark ? "dark" : "light";
   const level = (name: GlassLevel): Level => {
     const material = inputs.locked === true && name !== "thick" ? GLASS.locked[name] : GLASS.levels[name];
@@ -85,6 +98,7 @@ export function glassStyle(inputs: GlassInputs): GlassStyle {
   // The floor's ink: the weakest words on glass, Ristretto's sub (GL-1, D838). A surface that shows a colour's words
   // names that colour to its own floor (GL-5, D799); Ristretto's inks hold 4.5:1 only on near-paper grounds.
   const ink = glassWords(inputs.dark).secondary;
+  const floors = namedFloors(named, inputs.dark);
   return {
     mode: glassMode(inputs),
     levels: {
@@ -104,6 +118,7 @@ export function glassStyle(inputs: GlassInputs): GlassStyle {
     rim: { width: GLASS.rim.width, top: withAlpha(WHITE, rim.top), middle: withAlpha(WHITE, rim.middle), bottom: withAlpha(WHITE, rim.bottom) },
     hairline: { width: GLASS.hairline.width, color: withAlpha(BLACK, GLASS.hairline[tone]) },
     floor: { ink, ratio: GLASS.floor.ratio + GLASS.floor.margin },
+    ...(floors.length > 0 ? { floors } : {}),
     depth: GLASS.depth.layers,
     apps: APPS_LEVEL,
   };
@@ -116,6 +131,8 @@ export class GlassSync {
   private inputs: Omit<GlassInputs, "dark"> = { reduceTransparency: false, batterySaver: false, lighterOnSaver: true, tintGlass: true, locked: false };
   private sentStyle = "";
   private sentClients = "";
+  /** What each surface names to the floor (GL-5): it says so as what it shows changes. */
+  private named = new Map<string, readonly FloorNeed[]>();
   /** Whether the compositor frosts (null until it answered): false, the shell's own glass paints its fill. */
   frosted: boolean | null = null;
 
@@ -126,7 +143,7 @@ export class GlassSync {
     this.inputs = { ...this.inputs, ...inputs };
     if (dark !== undefined) this.dark = dark;
     if (this.dark === null) return;
-    const style = glassStyle({ ...this.inputs, dark: this.dark });
+    const style = glassStyle({ ...this.inputs, dark: this.dark }, this.named);
     const key = JSON.stringify(style);
     if (key === this.sentStyle) return;
     this.sentStyle = key;
@@ -137,6 +154,16 @@ export class GlassSync {
         this.frosted = frosted;
       })
       .catch((error) => console.error("dashi-shell: glass keeps its last look:", error instanceof Error ? error.message : error));
+  }
+
+  /**
+   * The surface `namespace` shows these colours on its glass now (GL-5, D1003): its floor holds them; nothing, or
+   * an empty list, gives it the plain floor back. Sent again only when the floor changes.
+   */
+  name(namespace: string, needs: readonly FloorNeed[]): void {
+    if (needs.length === 0) this.named.delete(namespace);
+    else this.named.set(namespace, needs);
+    this.set({});
   }
 
   /** Whether other apps get glass (the shell's own processes always do). */

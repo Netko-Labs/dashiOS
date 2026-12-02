@@ -13,7 +13,7 @@ import type { Compositor } from "../compositor/index.ts";
 import type { DockPrefs } from "../dock/index.ts";
 import { type FileManagerService, filesLaunch, serveFileManager } from "../file-manager.ts";
 import { startNightShift } from "../night-shift.ts";
-import { type Notifications, startNotifications } from "../notifications/index.ts";
+import { BANNER_NAMESPACE, bannerNeeds, type Notifications, startNotifications } from "../notifications/index.ts";
 import type { SettingsStore } from "../settings-app/index.ts";
 import type { RegistryStores } from "../settings-app/registry/index.ts";
 import { controlFlags, type FlagsStore } from "../shared/control-center/index.ts";
@@ -119,5 +119,8 @@ export function startSwitches(
   };
   tellChrome();
   services.add("chrome", flags.subscribe(tellChrome));
+  // The banners name their glyphs' colours to the glass floor as they come and go (GL-5, D1003).
+  const nameBanners = () => look.glass?.name(BANNER_NAMESPACE, bannerNeeds(notifications.store.getSnapshot().banners));
+  services.add("the banners' floor", notifications.store.subscribe(nameBanners));
   return { flags, registryStores };
 }

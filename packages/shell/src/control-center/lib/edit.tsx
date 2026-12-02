@@ -41,13 +41,13 @@ function AddTile({ entry, onAdd }: { entry: AddEntry; onAdd: (id: string) => voi
         gap: SPACE.s,
         paddingLeft: SPACE.s,
         paddingRight: SPACE.m,
-        borderRadius: TILE.radius.off,
+        borderRadius: TILE.radius,
         borderWidth: BUTTON.panel.edge,
         // On glass an Add row is a fill (frost-objects board 07); off it, an outline.
         ...(colors.edge !== undefined ? { borderColor: CLEAR, backgroundColor: colors.off } : { borderColor: colors.line }),
       }}
     >
-      <Knob glyph={entry.glyph} size={ADD.knob} glyphSize={ADD.glyph} ground={colors.knobOff} />
+      <Knob glyph={entry.glyph} size={ADD.knob} glyphSize={ADD.glyph} ground={colors.well} />
       <View style={{ flex: 1, flexDirection: "column", minWidth: 0, overflow: "hidden" }}>
         <Text numberOfLines={1} style={{ fontSize: TYPE.panel.body.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
           {entry.title}

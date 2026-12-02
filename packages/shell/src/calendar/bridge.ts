@@ -5,11 +5,14 @@
  * test, a development run that starts nothing) the month is plain.
  */
 
+import type { RistrettoName } from "@dashi/ui";
 import { useMemo, useSyncExternalStore } from "react";
 import type { Day, Occurrence } from "../shared/calendar/index.ts";
 
 export interface CalendarBridge {
   busyDays(from: Day, to: Day): Set<Day>;
+  /** A calendar's colour by its id, snapped to Ristretto's (CO-16): its events' dots in the Calendar widget (NO-3). */
+  colourOf?(calendarId: string): RistrettoName | null;
   /** The occurrences in [from, to), hidden calendars left out, in time order. */
   occurrences(from: Day, to: Day): Occurrence[];
   subscribe(listener: () => void): () => void;

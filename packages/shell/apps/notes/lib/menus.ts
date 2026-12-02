@@ -99,13 +99,13 @@ function fileMenu(context: MenuContext): MenuSpec {
       { id: "note:new", label: "New Note", shortcut: NOTE_KEYS.newNote, enabled: !inTrash },
       { id: "folder:new", label: "New Folder…", shortcut: NOTE_KEYS.newFolder },
       { type: "separator" },
-      { id: "note:delete", label: "Delete Note", shortcut: NOTE_KEYS.deleteNote, enabled: hasNote },
+      { id: "note:delete", label: "Delete Note", shortcut: NOTE_KEYS.deleteNote, enabled: hasNote, destructive: true },
       { id: "note:restore", label: "Restore Note", enabled: hasDeleted },
-      { id: "note:purge", label: "Delete Note Forever…", enabled: hasDeleted },
-      { id: "trash:empty", label: "Delete All Recently Deleted…", enabled: context.anyDeleted },
+      { id: "note:purge", label: "Delete Note Forever…", enabled: hasDeleted, destructive: true },
+      { id: "trash:empty", label: "Delete All Recently Deleted…", enabled: context.anyDeleted, destructive: true },
       { type: "separator" },
       { id: "folder:rename", label: "Rename Folder…", enabled: openFolder !== null },
-      { id: "folder:delete", label: "Delete Folder…", enabled: openFolder !== null },
+      { id: "folder:delete", label: "Delete Folder…", enabled: openFolder !== null, destructive: true },
     ],
   };
 }

@@ -57,9 +57,15 @@ function askQuestion(
     .then((answer) => (answer === "elsewhere" ? sheet(null) : resolve(answer)));
 }
 
-export function createAgentUi(options: AgentUiOptions): AgentUi & PersonSheets & { close(): void } {
+/** Who hears how far the "Your turn" pills reach under the work area's top (the banners' lane, NO-6). */
+export interface TurnFoot {
+  onTurnFoot(listener: (foot: number) => void): void;
+}
+
+export function createAgentUi(options: AgentUiOptions): AgentUi & PersonSheets & TurnFoot & { close(): void } {
   let clearWaiters: Array<() => void> = [];
-  const turns = createTurns(options.inputOrigin);
+  let turnFoot: (foot: number) => void = () => {};
+  const turns = createTurns(options.inputOrigin, (foot) => turnFoot(foot));
   const notes = createStoppedNotes();
 
   const sheets = new SheetQueue<Sheet>({
@@ -118,6 +124,7 @@ export function createAgentUi(options: AgentUiOptions): AgentUi & PersonSheets &
     question: (ask, signal) =>
       new Promise((resolve) => askQuestion(ask, signal, (voice) => queue(questionSheet(ask, voice, resolve), signal), resolve, options)),
     turn: (turn, signal) => turns.start(turn, signal),
+    onTurnFoot: (listener) => void (turnFoot = listener),
     dismiss(agent) {
       sheets.dismiss(agent);
       turns.end(agent, false);

@@ -22,5 +22,6 @@ export {
 } from "./others.ts";
 export { canvasRatio, type Drawing, drawingOf, frameOf, iconSvg, SMALL_BELOW } from "./pictures.ts";
 export { dashicon, GENERIC, ICONS_DIR, iconKeys, keyOfThemeName, loadDashicon, themeNameOf } from "./set.ts";
+export { type Symbolic, symbolicOf } from "./symbolic.ts";
 export { symbolicPath, THEME_SIZES, type ThemeJob, themeJobs, themeSvg } from "./theme.ts";
 export type { Dashicon, IconLook } from "./types.ts";

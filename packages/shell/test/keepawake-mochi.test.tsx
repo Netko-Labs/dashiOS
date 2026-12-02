@@ -81,7 +81,8 @@ test("the menu's disc: on, Battery & power's green under a white bean, by day an
     const off = await drawn(menu(false, dark));
     const quiet = off.find("keep-awake-disc");
     const controls = dark ? DARK_CONTROLS : LIGHT_CONTROLS;
-    expect([dark, quiet?.props?.background, beanInk(quiet)]).toEqual([dark, controls.knobOff, controls.offInk]);
+    // The caffeine frames' quiet disc: a well, the text at 8 % by day and white at 12 % by night (D1000).
+    expect([dark, quiet?.props?.background, beanInk(quiet)]).toEqual([dark, controls.well, controls.offInk]);
     off.unmount();
   }
 });

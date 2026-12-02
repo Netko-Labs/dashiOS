@@ -219,6 +219,7 @@ function appRows(published: PublishedMenus, menuId: string): MenuEntry[] {
             label: row.label,
             ...(row.shortcut === undefined ? {} : { keys: row.shortcut }),
             ...(row.checked === undefined ? {} : { checked: row.checked }),
+            ...(row.destructive ? { destructive: true as const } : {}),
             action: row.enabled ? { kind: "app-item", pid: published.pid, id: row.id, ...(row.agents === false ? { personOnly: true as const } : {}) } : null,
           },
   );

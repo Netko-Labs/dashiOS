@@ -50,6 +50,13 @@ export interface ControlPalette {
   knobRest: string;
   /** The soft wash of the text on the row a link or the search lands on (lavender stays the keyboard's). */
   lit: string;
+  /**
+   * A well in a tile's ground (the Mochi frames' Control Center): an off knob's disc and a slider's track, the text at
+   * 8 % by day and white at 12 % by night, so a white fill and a white tile still show on it.
+   */
+  well: string;
+  /** A tile's hairline in the frames: the text at 6 % by day, white at 6 % by night. */
+  tileEdge: string;
   /** On glass only: the glass control edge (CO-6, CC-1), a knob's, an outline pill's and an off switch's outline. */
   edge?: string;
 }
@@ -78,6 +85,8 @@ export const LIGHT_CONTROLS: ControlPalette = {
   sidebar: GLASS.levels.thick.light.solid,
   knobRest: `${DAY.text}1A`,
   lit: `${DAY.text}17`,
+  well: `${DAY.text}14`,
+  tileEdge: `${DAY.text}0F`,
 };
 
 /**
@@ -105,6 +114,8 @@ export const DARK_CONTROLS: ControlPalette = {
   sidebar: TRUE_BLACK.lift,
   knobRest: `${ON_COLOUR}1A`,
   lit: `${TRUE_BLACK.ink}1F`,
+  well: `${ON_COLOUR}1F`,
+  tileEdge: `${ON_COLOUR}0F`,
 };
 
 const accented = new Map<string, ControlPalette>();
