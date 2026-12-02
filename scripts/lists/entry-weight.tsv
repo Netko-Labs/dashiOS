@@ -247,6 +247,7 @@ packages/shell/bin/dashi-mcp.ts	packages/shell/src/arrange
 packages/shell/bin/dashi-mcp.ts	packages/shell/src/display-config
 packages/shell/bin/dashi-mcp.ts	packages/shell/src/dock
 packages/shell/bin/dashi-mcp.ts	packages/shell/src/input-method.ts
+packages/shell/bin/dashi-mcp.ts	packages/shell/src/keepawake
 packages/shell/bin/dashi-mcp.ts	packages/shell/src/layout.ts
 packages/shell/bin/dashi-mcp.ts	packages/shell/src/overlay.tsx
 packages/shell/bin/dashi-mcp.ts	packages/shell/src/region
@@ -297,6 +298,7 @@ packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/gpu
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/graphics
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/hardware
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/input-method.ts
+packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/keepawake
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/laptop
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/launcher
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/lock
@@ -407,6 +409,7 @@ packages/shell/src/main.tsx	packages/shell/src/hardware
 packages/shell/src/main.tsx	packages/shell/src/idle.ts
 packages/shell/src/main.tsx	packages/shell/src/inhibit
 packages/shell/src/main.tsx	packages/shell/src/input-method.ts
+packages/shell/src/main.tsx	packages/shell/src/keepawake
 packages/shell/src/main.tsx	packages/shell/src/keymap
 packages/shell/src/main.tsx	packages/shell/src/laptop
 packages/shell/src/main.tsx	packages/shell/src/launcher

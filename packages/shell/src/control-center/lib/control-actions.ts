@@ -58,6 +58,10 @@ function toggle(scope: ControlScope, id: string): void {
     }
     case "lock":
       return scope.actions.onLock();
+    case "keepawake":
+      if (snapshot.keepAwake?.on) scope.actions.keepAwake?.actions.turnOff();
+      else scope.actions.keepAwake?.actions.turnOn(null);
+      return;
   }
 }
 
@@ -125,7 +129,16 @@ export function lookOf(scope: ControlScope, id: string): ControlLook | null {
   const tile = scope.applet(id);
   if (tile) return { testID: `cc-${id}`, title: tile.title, detail: tile.detail, glyph: tile.glyph, on: tile.on, dim: !tile.running, colour: null };
   const state = tileState(id, scope.snapshot);
-  return state ? { testID: `cc-${id}`, title: state.title, detail: state.detail, glyph: state.glyph, on: state.on, colour: controlColour(id) } : null;
+  if (!state) return null;
+  return {
+    testID: `cc-${id}`,
+    title: state.title,
+    detail: state.detail,
+    glyph: state.glyph,
+    on: state.on,
+    colour: controlColour(id),
+    ...(state.detailGlyph ? { detailGlyph: state.detailGlyph } : {}),
+  };
 }
 
 /** A wide tile's knob and label, a round tile's press. */

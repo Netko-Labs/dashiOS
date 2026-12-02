@@ -34,7 +34,10 @@ export interface Desktops {
   displays: DisplayManager | null;
   /** The scale chosen for each monitor, by its identity (display-config/scale.ts). */
   scales: ScreenScales;
-  /** The laptop's lid, where there is one: opening it reaches to sign in on the lock (LK-4). */
+  /**
+   * The laptop's lid as logind (or `DASHI_LID`) says; null without one to watch (display-config/lid.ts). Opening it
+   * reaches to sign in on the lock (LK-4); Keep Awake follows it with its lid option (keepawake/).
+   */
   lid: LidSource | null;
 }
 

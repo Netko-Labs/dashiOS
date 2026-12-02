@@ -67,6 +67,9 @@
  * person's launcher aliases and keys (launcher/person-keys.ts), read the same way.
  * `applets.catalogs` is the applet catalogs the person added in Software,
  * `[{name, url, key}]` (shared/applet-store/catalogs.ts reads it, entry by entry).
+ * `keepAwake` (`length` "hour", "two-hours" or "until-off"; `lid`, the lid option; `limit` "1h", "2h", "4h"
+ * or "none", how long it stays shut on battery; `bar` "always" or "while-on") is Keep Awake's (keepawake/settings.ts),
+ * read through settings-app/store.ts.
  * `agents` (`answerer`: "claude-code", "codex", "opencode", "local", "claude", "gpt", or
  * "none", unset until the person picks; `localModel`; `gptModel`) is who answers the launcher's Ask (agents/ask/answerer.ts), read the same way.
  * Keys left out keep the compositor's own (DASHI_XKB_LAYOUT and the like),
@@ -123,8 +126,8 @@ export function parseSettings(value: unknown): Loaded {
   }
   // displays, nightShift, and spaces are read by displays.ts, night-shift.ts, and spaces/; clock and region by clock.ts
   // and the Setup Assistant; launcher by the launcher (settings-app/store.ts holds their keys). power, graphics, agents,
-  // clipboard, screenSharing, voice, dictation, persona and lockScreen are read by their own modules: known here, never a
-  // problem.
+  // clipboard, screenSharing, voice, dictation, persona, lockScreen and keepAwake are read by their own modules: known
+  // here, never a problem.
   const sections = [
     "input",
     "keyboard",
@@ -149,6 +152,7 @@ export function parseSettings(value: unknown): Loaded {
     "dictation",
     "persona",
     "lockScreen",
+    "keepAwake",
   ];
   for (const key of Object.keys(value)) if (!sections.includes(key)) problems.push(`unknown section ${key}`);
 

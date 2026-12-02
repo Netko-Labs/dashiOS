@@ -11,6 +11,8 @@
  * battery's health and cycles and whether the menu bar shows its
  * percentage, a full charge for a trip, the processor (battery-laptop.tsx),
  * the usage (battery-usage.tsx), and what the lid and power button do.
+ * Keep Awake's group sits under the timers it overrides while on
+ * (battery-keep-awake.tsx); while it holds the lid, the lid's row says so.
  * Parts that do not apply are left out: a desktop has no battery (nor a
  * charge limit or battery health), and a machine without the daemon has no
  * power modes. The lid is logind's configuration (/etc/systemd/logind.conf),
@@ -34,6 +36,7 @@ import { Choices, Hero, Page } from "../../ui.tsx";
 import { BLANK_CHOICES, BLANK_COMMON, blankChoice, DEFAULT_BLANK_AFTER, SLEEP_CHOICES, SLEEP_COMMON, sleepChoice, timePills } from "../controls.ts";
 import { Setting } from "../setting.tsx";
 import { BatteryHeroView } from "./battery-hero.tsx";
+import { DASHI_HOLDS_LID, KeepAwakeGroup, useDashiHoldsLid } from "./battery-keep-awake.tsx";
 import { ChargeLimitRow, FullChargeGroup, PowerModeRow, ProcessorGroup } from "./battery-laptop.tsx";
 import { BatteryUsage } from "./battery-usage.tsx";
 import { OnBatteryRow, type ShowPane, useOnBattery } from "./on-battery.tsx";
@@ -120,15 +123,15 @@ function BatteryStatus({ battery }: { battery: NonNullable<EnergyState["battery"
   );
 }
 
-/** What the lid and the power button do: read from the system, not set here; each said once (SE-7). */
-function LidAndPower({ lid }: { lid: EnergyState["lid"] }) {
+/** What the lid and the power button do: read from the system, not set here; each said once (SE-7). While Keep Awake holds the lid, Dashi handles it. */
+function LidAndPower({ lid, dashi }: { lid: EnergyState["lid"]; dashi: boolean }) {
   return (
     <>
       <Caption above>{lid ? "Lid and power button" : "Power button"}</Caption>
       <Group testID="power-lid">
         {lid && (
           <>
-            <Setting id="battery/lid">
+            <Setting id="battery/lid" {...(dashi ? { detail: DASHI_HOLDS_LID } : {})}>
               <Value testID="power-lid-battery">{describeAction(lid.lid)}</Value>
             </Setting>
             <Setting id="battery/lid-on-power">
@@ -154,6 +157,7 @@ export function BatteryPane({ services, settings, show }: { services: PaneServic
   const monitor = useMonitorState(services.battery);
   const limit = useChargeLimit(services.laptop, settings);
   const lowers = useOnBattery(services.laptop, services.refresh);
+  const dashiLid = useDashiHoldsLid(services.keepAwake);
   useEffect(() => {
     energy.open();
     return () => energy.close();
@@ -192,6 +196,7 @@ export function BatteryPane({ services, settings, show }: { services: PaneServic
         {battery && lowers && <OnBatteryRow laptop={services.laptop} refresh={services.refresh} show={show} />}
         <IdleTimers settings={settings} />
       </Group>
+      {services.keepAwake && <KeepAwakeGroup source={services.keepAwake} />}
       {battery && <BatteryStatus battery={battery} />}
       {services.laptop && (
         <>
@@ -200,7 +205,7 @@ export function BatteryPane({ services, settings, show }: { services: PaneServic
         </>
       )}
       {battery && services.battery && <BatteryUsage monitor={services.battery} />}
-      <LidAndPower lid={lid} />
+      <LidAndPower lid={lid} dashi={dashiLid} />
     </Page>
   );
 }

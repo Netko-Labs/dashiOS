@@ -7,9 +7,13 @@
  * threshold whose action is the shell's (`onSleep`, power/).
  *
  * While an app holds the screen awake (inhibit/: a video through the portal
- * or org.freedesktop.ScreenSaver), the thresholds pass without blanking or
- * sleeping. When the holds go, each threshold that passed is counted again
- * from then: a film that ends leaves the screen on for the full wait.
+ * or org.freedesktop.ScreenSaver, and Keep Awake), the thresholds pass without
+ * blanking or sleeping. When the holds go, each threshold that passed is
+ * counted again from then: a film that ends leaves the screen on for the full
+ * wait.
+ *
+ * Keep Awake with the lid shut and no monitor holds the screens dark
+ * (`holdDark`): input doesn't light them until it lets go (the lid opens).
  *
  * Tolerant of an older compositor: if `power` or `idle` is unknown, say so
  * once and carry on.
@@ -36,6 +40,8 @@ export class IdlePolicy {
   private seconds = 0;
   private sleepSeconds = 0;
   private blanked = false;
+  /** Keep Awake holds the screens dark: the lid is shut with nobody to see them. */
+  private heldDark = false;
   private readonly stopListening: () => void;
   private readonly warned = new Set<string>();
   /** Told when the screens go off and come back, for what should not run behind a blank screen (a video wallpaper). */
@@ -60,7 +66,7 @@ export class IdlePolicy {
     if (seconds === this.seconds) return;
     this.seconds = seconds;
     // Thresholds are replaced, and a blank screen shouldn't wait on a new one.
-    if (this.blanked) await this.power(true);
+    if (this.blanked && !this.heldDark) await this.power(true);
     await this.register();
   }
 
@@ -93,6 +99,14 @@ export class IdlePolicy {
     this.forgetPassed();
   }
 
+  /** Every screen dark and kept so (input doesn't light them), or let go and lit again. */
+  async holdDark(dark: boolean): Promise<void> {
+    if (dark === this.heldDark) return;
+    this.heldDark = dark;
+    if (dark && this.blanked) return;
+    await this.power(!dark);
+  }
+
   /** What apps hold; asked each time a threshold passes. */
   holdWith(holds: IdleHolds): void {
     this.holds = holds;
@@ -123,7 +137,8 @@ export class IdlePolicy {
       this.reached(event.seconds);
     } else if (event.event === "active") {
       this.forgetPassed();
-      if (this.blanked) void this.power(true);
+      // Keep Awake's dark screens stay dark (the lid is shut); the lock still hears that someone is there.
+      if (this.blanked && !this.heldDark) void this.power(true);
       this.onActive?.();
     }
   }
@@ -132,6 +147,8 @@ export class IdlePolicy {
     const blank = seconds === this.seconds && seconds > 0;
     const sleep = seconds === this.sleepSeconds && seconds > 0;
     if ((blank && this.holds.screen()) || (sleep && (this.holds.screen() || this.holds.sleep()))) {
+      // Said once a stretch: why the screens stayed on (Keep Awake, or an app such as a video).
+      if (!this.passed.has(seconds)) console.error(`dashi-shell: idle: ${seconds} s away, but something keeps the computer awake`);
       this.passed.add(seconds);
       return;
     }

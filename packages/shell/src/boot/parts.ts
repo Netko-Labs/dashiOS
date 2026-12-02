@@ -16,6 +16,7 @@ import type { DictationParts } from "../dictation/index.ts";
 import type { AutoRefresh } from "../display-config/index.ts";
 import type { Extensions } from "../extensions/index.ts";
 import type { FullscreenBars } from "../fullscreen.ts";
+import type { KeepAwake, KeepAwakeSource } from "../keepawake/index.ts";
 import type { Laptop } from "../laptop/index.ts";
 import type { LauncherHost, LauncherScope, LauncherWorld } from "../launcher/index.ts";
 import type { MenuBars } from "../menubar/index.ts";
@@ -62,6 +63,8 @@ export interface LateParts {
   appShortcut: (window: number, shortcut: string) => Promise<boolean>;
   batteryMonitor: BatteryMonitor;
   laptop: Laptop;
+  /** Keep Awake (boot/keep-awake.ts): what the surfaces read, and the controller the agents' tool asks. */
+  keepAwake: { source: KeepAwakeSource; controller: KeepAwake };
   autoRefresh: AutoRefresh | null;
   controlCenterEditor: ControlCenterEditor;
   overlays: OverlaySlots<OverlayKind>;

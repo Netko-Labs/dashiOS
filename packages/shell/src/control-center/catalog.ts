@@ -9,6 +9,7 @@
 
 import type { RistrettoName } from "@dashi/ui";
 import { ETHERNET, SUN, speakerGlyph, wifiGlyph } from "../glyphs.ts";
+import { beanGlyph, LAPTOP } from "../keepawake/glyphs.ts";
 import { graphicsGlyph, keyboardLightGlyph, modeGlyph } from "../laptop/glyphs.ts";
 import { MODE_LABEL, MODE_SHORT, type Mode, type ModeChoice } from "../power/modes/types.ts";
 import { type PaneId, paneColour } from "../shared/settings/index.ts";
@@ -27,7 +28,7 @@ export type ControlKind = "toggle" | "button" | "page" | "slider" | "battery" | 
 export type LaptopPage = "laptop-mode" | "laptop-light" | "graphics";
 
 /** The pages a tile opens (panel.tsx draws them). */
-export type ControlPageId = "wifi" | "bluetooth" | "sound" | "display" | "focus" | LaptopPage;
+export type ControlPageId = "wifi" | "bluetooth" | "sound" | "display" | "focus" | "keepawake" | LaptopPage;
 
 /** What the panel shows: the grid, or a tile's page (an applet's choice control's page is its tile's key). */
 export type ControlPage = "main" | ControlPageId | `applet:${string}`;
@@ -44,8 +45,8 @@ export interface ControlInfo {
 /**
  * The Settings pane each control's tile stands for (CC-1, D841): a tile that is on wears that pane's colour on its
  * knob (SE-18): Wi-Fi, Ethernet and the hotspot Network's sapphire, Bluetooth blue, Display, Night Shift and
- * Mirroring Displays' blue, Sound pink, Focus Notifications' red, Dark Appearance's lavender, Power and the
- * battery green, Graphics green, the keyboard's light and Lock the overlay grey.
+ * Mirroring Displays' blue, Sound pink, Focus Notifications' red, Dark Appearance's lavender, Power, Keep Awake and
+ * the battery green (Battery & power), Graphics green, the keyboard's light and Lock the overlay grey.
  */
 const CONTROL_PANES: Readonly<Record<string, PaneId>> = {
   wifi: "network",
@@ -60,6 +61,7 @@ const CONTROL_PANES: Readonly<Record<string, PaneId>> = {
   focus: "notifications",
   dark: "appearance",
   power: "battery",
+  keepawake: "battery",
   battery: "battery",
   graphics: "graphics",
   keyboard: "keyboard",
@@ -81,6 +83,7 @@ export const SYSTEM_CONTROLS: readonly ControlInfo[] = [
   { id: "focus", title: "Focus", kind: "toggle", sizes: ["round", "wide"], page: "focus" },
   { id: "dark", title: "Dark", kind: "toggle", sizes: ["round", "wide"] },
   { id: "power", title: "Power", kind: "toggle", sizes: ["wide", "round"], page: "laptop-mode" },
+  { id: "keepawake", title: "Keep Awake", kind: "toggle", sizes: ["wide", "round"], page: "keepawake" },
   { id: "keyboard", title: "Keyboard", kind: "toggle", sizes: ["wide", "round"], page: "laptop-light" },
   { id: "battery", title: "Battery", kind: "battery", sizes: ["flat"] },
   { id: "lock", title: "Lock", kind: "button", sizes: ["round", "wide"] },
@@ -92,21 +95,24 @@ export const SYSTEM_CONTROLS: readonly ControlInfo[] = [
 ];
 
 /**
- * What a new machine shows (the approved design): Wi-Fi (Ethernet on a
- * machine without it), the two sliders, Bluetooth, Focus, Dark, Power,
- * Keyboard light, the battery, and Now Playing while a player plays (CC-7).
+ * What a new machine shows (the approved Mochi grid, vision-v1/caffeine's
+ * control-center.png): Wi-Fi (Ethernet on a machine without it) with Focus
+ * and Dark; Power with Keep Awake beside it; Bluetooth with the keyboard's
+ * light; the two sliders lying flat; the battery; Now Playing while a player
+ * plays (CC-7). Every row is whole on a laptop and on a desktop alike (D910).
  * The rest waits in Add.
  */
 export const DEFAULT_LAYOUT: Layout = [
   { id: "wifi", size: "wide" },
   { id: "ethernet", size: "wide" },
-  { id: "brightness", size: "tall" },
-  { id: "volume", size: "tall" },
-  { id: "bluetooth", size: "wide" },
   { id: "focus", size: "round" },
   { id: "dark", size: "round" },
   { id: "power", size: "wide" },
+  { id: "keepawake", size: "wide" },
+  { id: "bluetooth", size: "wide" },
   { id: "keyboard", size: "wide" },
+  { id: "brightness", size: "flat" },
+  { id: "volume", size: "flat" },
   { id: "battery", size: "flat" },
   { id: "nowplaying", size: "flat" },
 ];
@@ -138,6 +144,8 @@ export interface ControlSnapshot {
   mirroring: boolean | null;
   /** What a player plays (CC-7); null with no player, when the Now Playing tile isn't shown. */
   playing: { title: string; detail: string; playing: boolean; cover: string | null } | null;
+  /** Keep Awake: on or off, its tile's line, whether the laptop leads it (the lid option); null without it. */
+  keepAwake: { on: boolean; detail: string; lid: boolean } | null;
 }
 
 /** What a tile shows. */
@@ -147,6 +155,8 @@ export interface TileState {
   detail: string | null;
   glyph: string;
   on: boolean;
+  /** A small glyph leading the second line (Keep Awake's laptop). */
+  detailGlyph?: string;
 }
 
 /** Whether the control is on this machine now. */
@@ -181,6 +191,8 @@ export function isThere(id: string, snap: ControlSnapshot): boolean {
       return snap.mirroring !== null;
     case "nowplaying":
       return snap.playing !== null;
+    case "keepawake":
+      return snap.keepAwake !== null;
     default:
       return false;
   }
@@ -257,6 +269,11 @@ export function tileState(id: string, snap: ControlSnapshot): TileState | null {
       return { title, detail: onOff(snap.mirroring === true), glyph: MIRROR, on: snap.mirroring === true };
     case "nowplaying":
       return snap.playing ? { title: snap.playing.title, detail: snap.playing.detail, glyph: NOTE, on: false } : null;
+    case "keepawake": {
+      const awake = snap.keepAwake;
+      if (!awake) return null;
+      return { title, detail: awake.detail, glyph: beanGlyph(awake.on), on: awake.on, ...(awake.lid ? { detailGlyph: LAPTOP } : {}) };
+    }
     default:
       return null;
   }

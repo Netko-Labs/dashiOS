@@ -10,7 +10,7 @@
  * seconds powers a laptop off in firmware, without logind.
  */
 
-import type { HeldLock } from "./inhibit.ts";
+import type { HeldLock } from "../../shared/logind/index.ts";
 import { sayOnce } from "./log.ts";
 
 export const POWER_KEY_LOCK = {

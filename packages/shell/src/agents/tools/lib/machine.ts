@@ -11,7 +11,7 @@
 import { bool, num, optional } from "@dashi/shape";
 import { isProfileId, PROFILE_IDS } from "../../../system/profiles.ts";
 import { fail, type ToolDef } from "../define.ts";
-import { arg, custom, tool } from "./args.ts";
+import { arg, custom, tool, wholeArg } from "./args.ts";
 
 const name = (value: unknown): string | null => (typeof value === "string" && value.trim() !== "" && value.length <= 160 ? value.trim() : null);
 
@@ -205,6 +205,23 @@ export const machineTools: readonly ToolDef[] = [
       ),
     },
     build: ({ profile }) => ({ name: "set_power_profile", profile }),
+  }),
+  tool({
+    name: "keep_awake",
+    title: "Keep the computer awake",
+    description:
+      "Keep Awake, for your own work: on, the computer doesn't sleep by itself and the screen doesn't dim, blank or lock while nobody touches it; the menu bar's bean shows it, and says an agent turned it on. Give `minutes` for a while, or leave it out to keep it on until your connection to Dashi ends. on: false turns off what you turned on, never what the person did. If the person turned it on already, it stays as they set it. The battery at 10 %, heat with the lid closed, or a time limit on battery still let the computer sleep. Turn it off when your work is done.",
+    scope: "settings",
+    readOnly: false,
+    destructive: false,
+    idempotent: true,
+    args: {
+      on: arg(bool(), "`on` must be true or false.", "true keeps the computer awake for your work; false lets it sleep as set."),
+      minutes: optional(
+        wholeArg(1, 1440, "`minutes` must be a whole number from 1 to 1440.", "How long, in minutes; leave it out for until your connection ends."),
+      ),
+    },
+    build: ({ on, minutes }) => ({ name: "keep_awake", on, ...(minutes === undefined ? {} : { minutes }) }),
   }),
   tool({
     name: "get_account",

@@ -4,8 +4,9 @@
  * text menu. The charge and what it is doing, a gauge with the charge limit
  * on its tick, the last 24 hours as a named and scaled line with the limit
  * dashed, where the watts go in rows that add up (panel-numbers.ts), then
- * what the laptop adds (a one-time full charge, the graphics card's holders,
- * what keeps the computer awake) and Battery Settings…. No power modes: they
+ * what the laptop adds (a one-time full charge, the graphics card's holders)
+ * and Battery Settings…; what keeps the computer awake is Keep Awake's menu
+ * (keepawake/). No power modes: they
  * are Control Center's. An app's row opens it in Activity Monitor. It is
  * regular glass, radius 28, its rows on fills, the charge an ink reading
  * (frost-objects board 03, D781).
@@ -33,7 +34,7 @@ export interface BatteryPanelProps {
   use: BatteryMonitorState | null;
   /** The charge limit in percent; null without one. */
   limit: number | null;
-  /** What the laptop adds below the watts (laptop/menu.ts, inhibit/menu.ts), as menu rows. */
+  /** What the laptop adds below the watts (laptop/menu.ts), as menu rows. */
   extras: readonly MenuEntry<StatusMenuAction>[];
   /** Seconds since the epoch: the line's right end. */
   now: number;

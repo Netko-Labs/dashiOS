@@ -46,6 +46,7 @@ import {
   startGuards,
   startHandoff,
   startInks,
+  startKeepAwakePiece,
   startKeepingAwake,
   startKeys,
   startLauncher,
@@ -160,6 +161,22 @@ const settingsWindows = startSettingsWindows({
 // The apps: the catalog and the Dock's controller, keeping awake, apps' menus and applets, the picker and the tray.
 const catalog = startCatalog({ compositor, apps, stores, desktops, settingsWindows, overview, services, late });
 const awake = startKeepingAwake({ compositor, look, arranging, guards, catalog, toplevels: stores.toplevels, services });
+// Keep Awake: the bean in the bar, its menu, its tile, the lid with nobody to see, the guards (keepawake/).
+const keepAwake = startKeepAwakePiece({
+  compositor,
+  look,
+  desktops,
+  guards,
+  system,
+  stores,
+  notifications,
+  basics,
+  handoff,
+  catalog,
+  settingsWindows,
+  services,
+  late,
+});
 const programs = startPrograms({ compositor, apps, catalog, toplevels: stores.toplevels, screens, services, late });
 startPickerAndTray({ compositor, screens, spaces: desktops.spaces, notifications, extras: programs.extras, services, late });
 
@@ -169,6 +186,7 @@ const machine = startMachine(machineNeeds);
 const { menus, mixer } = startBarMenus({
   ...machineNeeds,
   machine,
+  keepAwake,
   arranging,
   switches,
   settingsApps,
@@ -186,6 +204,7 @@ startBars({
   look,
   catalog,
   awake,
+  keepAwake,
   programs,
   menus,
   mixer,

@@ -14,5 +14,5 @@ export {
 export { type ModeSnapshot, ModeStore, useModes } from "./modes/store.ts";
 export { MODE_LABEL, MODE_SHORT, type Mode, type ModeChoice } from "./modes/types.ts";
 export { idleOffReason, powerOffReason } from "./nested.ts";
-export { describeAction, fakeLid, type LidPolicy, type LidSource, logindLid } from "./policy.ts";
+export { describeAction, fakeLid, hasLidSwitch, type LidPolicy, type LidSource, logindLid } from "./policy.ts";
 export { type Power, startPower } from "./start.ts";

@@ -17,6 +17,7 @@ import { Frosted, SHADOW, TILE, useControlColors } from "@dashi/ui";
 import { type KeyDownInfo, View, type ViewProps, type ViewStyle } from "@mirinjs/metal";
 import { useEffect, useState } from "react";
 import type { BluetoothStore } from "../bluetooth/store.ts";
+import type { KeepAwakeSource } from "../keepawake/types.ts";
 import type { Laptop } from "../laptop/start.ts";
 import type { FlagsStore } from "../shared/control-center/index.ts";
 import { useGlassPanelEdge } from "../shared/glass/index.ts";
@@ -57,6 +58,8 @@ export interface ControlCenterProps {
   applets?: AppletTileSource;
   /** What a player plays (the widgets' MPRIS source); without it there is no Now Playing tile (CC-7). */
   media?: NowPlayingSource;
+  /** Keep Awake (keepawake/): its tile and page; without it there is neither. */
+  keepAwake?: KeepAwakeSource;
   /** The charge limit in percent now; null without one (the battery row's tick). */
   chargeLimit?: () => number | null;
   page: ControlPage;

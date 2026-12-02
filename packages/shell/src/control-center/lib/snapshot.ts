@@ -13,6 +13,10 @@ import type { BluetoothStore } from "../../bluetooth/store.ts";
 import { type MirrorStore, useMirror } from "../../display-config/mirror.ts";
 import { cardState, type GraphicsController, shownMode } from "../../graphics/controller.ts";
 import { GRAPHICS_LABEL } from "../../graphics/policy.ts";
+import { lidShown } from "../../keepawake/bar-item.tsx";
+import { useCountdownNow } from "../../keepawake/countdown.ts";
+import type { KeepAwakeSnapshot, KeepAwakeSource } from "../../keepawake/types.ts";
+import { tileLine } from "../../keepawake/words.ts";
 import type { Laptop } from "../../laptop/start.ts";
 import { keyboardLight, type LaptopSnapshot, lightLabel } from "../../laptop/store.ts";
 import type { ModeSnapshot } from "../../power/modes/store.ts";
@@ -40,6 +44,8 @@ export interface SnapshotSources {
   mirror?: MirrorStore;
   /** What a player plays (widgets/lib/sources/media.ts); without it there is no Now Playing tile. */
   media?: NowPlayingSource;
+  /** Keep Awake (keepawake/); without it there is no Keep Awake tile. */
+  keepAwake?: KeepAwakeSource;
 }
 
 /** The player Control Center reads and drives (CC-7): the widgets' `Media`. */
@@ -74,6 +80,11 @@ function graphicsTile(graphics: GraphicsController | undefined, snapshot: Return
   };
 }
 
+/** The Keep Awake tile's state: on or off, its line ("Off", "Awake: Firefox", "1 h 24 min"), the laptop leading it. */
+export function keepAwakeTile(snapshot: KeepAwakeSnapshot | null, apps: readonly string[], now: number): ControlSnapshot["keepAwake"] {
+  return snapshot ? { on: snapshot.on, detail: tileLine(snapshot, now, apps), lid: lidShown(snapshot) } : null;
+}
+
 export function useControlSnapshot(sources: SnapshotSources): ControlSnapshot {
   const devices = useDevices(sources.devices);
   const flags = useFlags(sources.flags);
@@ -86,6 +97,8 @@ export function useControlSnapshot(sources: SnapshotSources): ControlSnapshot {
   const limit = sources.chargeLimit?.() ?? null;
   const mirror = useMirror(sources.mirror);
   const playing = useStore(sources.media ?? null);
+  const awake = useStore<KeepAwakeSnapshot>(sources.keepAwake ?? null);
+  const now = useCountdownNow(awake?.until ?? null);
   return {
     wifi: devices.wifi,
     network: network ? (network.kind === "wifi" ? { kind: "wifi", ssid: network.ssid, bars: network.bars } : network) : null,
@@ -103,5 +116,10 @@ export function useControlSnapshot(sources: SnapshotSources): ControlSnapshot {
     hotspot: devices.hotspot,
     mirroring: sources.mirror && mirror.screens >= 2 ? mirror.on : null,
     playing: nowPlaying(playing),
+    keepAwake: keepAwakeTile(
+      awake,
+      (sources.keepAwake?.apps() ?? []).map((app) => app.name),
+      now,
+    ),
   };
 }

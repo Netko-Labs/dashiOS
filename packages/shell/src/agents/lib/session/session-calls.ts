@@ -92,6 +92,7 @@ export class SessionCalls {
             mask: ctx.mask,
             secrets: host.secrets.run(host.id, () => host.who(), signal),
             agent: host.agent,
+            agentId: host.id,
             status: (text) => host.setStatus(text),
             tile: ctx.tile,
             arrangement: ctx.arrangement,

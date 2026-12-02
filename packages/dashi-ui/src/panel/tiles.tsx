@@ -13,8 +13,8 @@
  *   wearing its colour as a wide tile's knob does; a press toggles.
  * - a **slider** fills with ink, its level at the top at rest, its glyph on a
  *   chip at the bottom (a flat one: the label on a chip, the level at the right).
- * - the **battery** tile: the glyph, the charge, its bar in ink with a tick at
- *   the limit (a reading, never on: CC-1, CO-13), and the time.
+ *
+ * The battery's tile, a reading, is battery-tile.tsx.
  *
  * A dimmed tile is an applet's that isn't running (CC-3).
  */
@@ -26,7 +26,7 @@ import { fillLength, levelAt } from "../slider-math.ts";
 import { type ControlPalette, ON_COLOUR, OPACITY, pill, RADIUS, type RistrettoName, SPACE, TYPE, toneOf, useDark, WEIGHT } from "../theme/index.ts";
 import { knobEdge, useControlColors } from "./colors.ts";
 import { useSpring } from "./motion.ts";
-import { GlyphDisc, InkFill, LimitBar } from "./parts.tsx";
+import { GlyphDisc, InkFill } from "./parts.tsx";
 
 /** A tile's measures: its corners off and on, its knob and glyph, a flat slider's label chip, the battery's bar. */
 export const TILE = {
@@ -37,6 +37,8 @@ export const TILE = {
   /** How much tighter an on knob's corner is than its tile's. */
   knobTuck: SPACE.xs,
   glyph: 18,
+  /** The glyph leading a wide tile's second line (`detailGlyph`). */
+  detailGlyph: 12,
   chipRadius: 10,
   bar: 8,
   /** Where a standing slider's level and glyph sit from its ends. */
@@ -56,6 +58,8 @@ export interface TileLook {
   dim?: boolean;
   /** The colour its knob wears when on (CC-1: its Settings pane's); none or null: the accent. */
   colour?: RistrettoName | null;
+  /** A small glyph leading a wide tile's second line (Keep Awake's laptop: the lid option is on). */
+  detailGlyph?: string;
 }
 
 /** A press anywhere on a round tile, or on a wide tile's knob. */
@@ -127,9 +131,16 @@ export function WideTile({ look, onToggle, onOpen }: { look: TileLook } & TilePr
           {look.title}
         </Text>
         {look.detail !== null && (
-          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: ink, opacity: OPACITY.soft }}>
-            {look.detail}
-          </Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.xxs, opacity: OPACITY.soft }}>
+            {look.detailGlyph !== undefined && (
+              <View testID={`${look.testID}-detail-glyph`}>
+                <Svg markup={look.detailGlyph} size={TILE.detailGlyph} color={ink} />
+              </View>
+            )}
+            <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: ink }}>
+              {look.detail}
+            </Text>
+          </View>
         )}
       </View>
     </View>
@@ -241,55 +252,6 @@ export function SliderTile({ look, standing, onLevel, lead }: { look: SliderLook
           </View>
         </View>
       )}
-    </View>
-  );
-}
-
-export interface BatteryLook {
-  percent: number;
-  charging: boolean;
-  /** The charge limit (a tick on the bar), null without one. */
-  limit: number | null;
-  /** "5 h 10 min", "16 min to 80%"; null when the battery can't say. */
-  time: string | null;
-  glyph: string;
-}
-
-/** The battery's tile: a press opens the battery panel. */
-export function BatteryTile({ look, onOpen }: { look: BatteryLook; onOpen: () => void }) {
-  const colors = useControlColors();
-  return (
-    <View
-      testID="cc-battery"
-      onPress={onOpen}
-      accessibilityRole="button"
-      accessibilityLabel={look.time ? `Battery ${look.percent}%, ${look.time}` : `Battery ${look.percent}%`}
-      style={{
-        flex: 1,
-        flexDirection: "row",
-        alignItems: "center",
-        gap: SPACE.gap,
-        paddingLeft: SPACE.s,
-        paddingRight: SPACE.page,
-        borderRadius: RADIUS.panel,
-        backgroundColor: colors.off,
-      }}
-    >
-      <View
-        style={{
-          width: TILE.knob,
-          height: TILE.knob,
-          borderRadius: pill(TILE.knob),
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: colors.knobOff,
-        }}
-      >
-        <Svg markup={look.glyph} size={TILE.glyph} color={colors.offInk} />
-      </View>
-      <Text style={{ fontSize: TYPE.panel.body.size, fontWeight: WEIGHT.semibold, color: colors.offInk }}>{`${look.percent}%`}</Text>
-      <LimitBar percent={look.percent} limit={look.limit} height={TILE.bar} />
-      {look.time && <Text style={{ fontSize: TYPE.panel.body.size, color: colors.muted }}>{look.time}</Text>}
     </View>
   );
 }

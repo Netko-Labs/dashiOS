@@ -9,6 +9,7 @@ import type { CompositorWindow } from "../../compositor/index.ts";
 import type { DisplayManager } from "../../display-config/index.ts";
 import type { DockPrefs } from "../../dock/prefs.ts";
 import type { ForceQuit } from "../../force-quit/index.ts";
+import type { AgentAnswer, KeepAwakeSnapshot } from "../../keepawake/types.ts";
 import type { MenuAction, WindowMenu } from "../../menus/index.ts";
 import type { NotificationStore } from "../../notifications/store.ts";
 import type { ScreenRecorder } from "../../recorder/recorder.ts";
@@ -62,6 +63,12 @@ export interface Desktop {
   tell?: Pick<Teller, "tell">;
   /** Show the lock screen. */
   lock(): void;
+  /** Keep Awake (keepawake/), for keep_awake: an agent's own, never the person's. Absent before it starts. */
+  keepAwake?: {
+    forAgent(agent: { id: number; name: string }, minutes: number | null): AgentAnswer;
+    agentOff(agentId: number): AgentAnswer;
+    snapshot(): KeepAwakeSnapshot;
+  };
   /** The shell's screen recorder, for record_screen (recorder/). Absent without a compositor. */
   recorder?: ScreenRecorder;
   /** The clipboard history, newest first (clipboard/); absent where it isn't kept. */

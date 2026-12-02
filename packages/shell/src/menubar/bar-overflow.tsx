@@ -3,7 +3,8 @@
  * the bar, in a row of tiles under it, in the bar's order. Each works as it
  * does in the bar: an app's or applet's icon activates or opens its menu
  * (the menu takes the popover's place, under the tile), Wi-Fi opens Control
- * Center on its Wi-Fi page, Sound and the moon open Control Center. It is
+ * Center on its Wi-Fi page, Sound and the moon open Control Center, Keep
+ * Awake's bean opens its menu (in the row's place). It is
  * regular glass, radius 14 (RA-2), its tiles fills (frost-objects board 02).
  */
 
@@ -12,6 +13,7 @@ import { Svg, useWindowGlass, View } from "@mirinjs/metal";
 import { MOON } from "../control-center/index.ts";
 import { ExtraItem, type ExtrasStore, type MenuBarExtra, TILE, useExtras } from "../extras/index.ts";
 import { networkGlyph, speakerGlyph } from "../glyphs.ts";
+import { beanGlyph } from "../keepawake/index.ts";
 import { KeyCatcher } from "../overlay.tsx";
 import { type SystemStore, useSystem } from "../system/store.ts";
 
@@ -23,6 +25,8 @@ export interface OverflowActions {
   activate(extra: MenuBarExtra, x: number, y: number): void;
   /** Control Center, on its Wi-Fi page or its main one. */
   controlCenter(page: "wifi" | "main"): void;
+  /** Keep Awake's menu, its right edge at `right` (it replaces the row). */
+  keepAwake?(right: number): void;
 }
 
 function GlyphTile({ testID, markup, onPress }: { testID: string; markup: string; onPress: () => void }) {
@@ -46,13 +50,15 @@ interface OverflowRowProps {
   system: SystemStore;
   /** The extra whose menu is open. */
   openKey: string | null;
+  /** Keep Awake is on: its bean solid. */
+  keepAwakeOn?: boolean;
   actions: OverflowActions;
   onClose: () => void;
   /** Esc: closed, or back to the menu bar when the keyboard came from it (menus/bar-keys.ts). */
   onEscape?: () => void;
 }
 
-export function OverflowRow({ keys, right, extras, system, openKey, actions, onClose, onEscape = onClose }: OverflowRowProps) {
+export function OverflowRow({ keys, right, extras, system, openKey, keepAwakeOn = false, actions, onClose, onEscape = onClose }: OverflowRowProps) {
   const colors = useColors();
   const glass = useWindowGlass().available;
   const all = useExtras(extras);
@@ -88,6 +94,8 @@ export function OverflowRow({ keys, right, extras, system, openKey, actions, onC
     if (key === "sound" && volume)
       return [<GlyphTile key={key} testID="overflow-volume" markup={speakerGlyph(volume.level, volume.muted)} onPress={() => actions.controlCenter("main")} />];
     if (key === "dnd") return [<GlyphTile key={key} testID="overflow-dnd" markup={MOON} onPress={() => actions.controlCenter("main")} />];
+    if (key === "keep-awake" && actions.keepAwake)
+      return [<GlyphTile key={key} testID="overflow-keep-awake" markup={beanGlyph(keepAwakeOn)} onPress={() => actions.keepAwake?.(right)} />];
     return [];
   });
   const width = tiles.length * TILE + Math.max(0, tiles.length - 1) * OVERFLOW.gap + OVERFLOW.padding * 2 + 2;

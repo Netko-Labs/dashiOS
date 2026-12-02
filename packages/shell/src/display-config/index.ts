@@ -1,7 +1,7 @@
 export { AutoRefresh, builtInScreen, type RefreshScreen, rateOnPower } from "./auto-refresh.ts";
 export { keepSheet } from "./keep.tsx";
 export { type Box, beginDrag, type Drag, dropSpot, fitView, moveDrag, type Spot, type View } from "./layout.ts";
-export { type LidSource, watchLid } from "./lid.ts";
+export { devLid, type LidSource, ManualLid, watchLid } from "./lid.ts";
 export { type ApplyResult, DisplayManager } from "./manager.ts";
 export { MirrorStore, mirrorRequests, mirrorSource, useMirror } from "./mirror.ts";
 export {

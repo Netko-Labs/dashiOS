@@ -4,9 +4,10 @@
 import { expect, test } from "bun:test";
 import { View } from "@mirinjs/metal";
 import { SEARCH } from "../src/glyphs.ts";
+import { BatteryTile } from "../src/panel/battery-tile.tsx";
 import { KNOB_BUTTON, KnobButton } from "../src/panel/knob-button.tsx";
 import { LimitBar } from "../src/panel/parts.tsx";
-import { BatteryTile, RoundTile, SliderTile, TILE, WideTile } from "../src/panel/tiles.tsx";
+import { RoundTile, SliderTile, TILE, WideTile } from "../src/panel/tiles.tsx";
 import { Switch } from "../src/switch.tsx";
 import { LIGHT_CONTROLS } from "../src/theme/controls.ts";
 import { ON_COLOUR, toneOf } from "../src/theme/tones.ts";

@@ -91,6 +91,7 @@ export function controlCenterProps(options: MenusOptions, stores: MenuStores, cl
     ...(options.appletControls ? { applets: options.appletControls } : {}),
     chargeLimit,
     ...(options.mirror ? { mirror: options.mirror } : {}),
+    ...(options.keepAwake ? { keepAwake: options.keepAwake } : {}),
     onSettings: (pane) => {
       closeMenus();
       options.openSettingsPane?.(pane);
@@ -133,6 +134,7 @@ export function popoverElement({ options, controller, appMenus, controlCenter, c
       onStatusChoose={(action) => (action.kind === "activity-monitor" ? void showEnergy(action.app) : options.runStatus(action))}
       onStatusClosed={(key) => options.statusClosed?.(key)}
       {...(options.agentsPanel ? { agentsPanel: options.agentsPanel } : {})}
+      {...(options.keepAwakeMenu ? { keepAwakeMenu: options.keepAwakeMenu } : {})}
       {...(options.overflowRow ? { overflowRow: options.overflowRow } : {})}
       {...(options.accessible ? { accessible: options.accessible } : {})}
       {...(options.battery

@@ -9,6 +9,7 @@ import { isAnswererChoice, isHarnessId } from "../agents/ask/answerer.ts";
 import { isModelName } from "../agents/ask/local.ts";
 import { isModelChoices } from "../agents/assistant/models.ts";
 import { isVrrMode } from "../display-config/monitors.ts";
+import { KEEP_AWAKE_FIELDS } from "../keepawake/settings.ts";
 import { isAliasMap, isKeyMap } from "../launcher/person-keys.ts";
 import { isFallbackList, isQuicklinkList } from "../launcher/quicklink-list.ts";
 import { isLockWidgetList } from "../lock/settings.ts";
@@ -69,6 +70,7 @@ export const SECTIONS = {
     },
   },
   power: { path: ["power"], fields: POWER_FIELDS },
+  keepAwake: { path: ["keepAwake"], fields: KEEP_AWAKE_FIELDS },
   graphics: { path: ["graphics"], fields: GRAPHICS_FIELDS },
   launcher: {
     path: ["launcher"],
@@ -175,6 +177,7 @@ export function readSettings(raw: unknown): SettingsData {
     spaces: section(SECTIONS.spaces),
     lockScreen: section(SECTIONS.lockScreen),
     power: section(SECTIONS.power),
+    keepAwake: section(SECTIONS.keepAwake),
     graphics: section(SECTIONS.graphics),
     launcher: section(SECTIONS.launcher),
     agents: section(SECTIONS.agents),
