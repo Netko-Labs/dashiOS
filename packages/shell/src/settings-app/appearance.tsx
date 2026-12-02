@@ -236,6 +236,7 @@ export function AppearancePane({ flags, settings }: { flags: FlagsStore; setting
       </Group>
       <Group testID="appearance-glass">
         <Setting id="appearance/reduce-transparency" control="appearance-reduce-transparency" />
+        <Setting id="appearance/increase-contrast" control="appearance-increase-contrast" />
         <Setting id="appearance/glass-for-apps" control="appearance-glass-for-apps" />
         <Setting id="appearance/other-icons" control="appearance-other-icons" />
       </Group>

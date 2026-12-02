@@ -53,6 +53,8 @@ export interface AppearanceSettings {
   reduceMotion?: boolean;
   /** Every glass material is its solid twin (glass-style.ts, GL-3); off when not set. */
   reduceTransparency?: boolean;
+  /** Glass, cards and Control Center's tiles keep a 3:1 edge (D1162); off when not set. */
+  increaseContrast?: boolean;
   /** The wallpaper's colour comes through glass (GL-4); on when not set. */
   tintGlass?: boolean;
   /** Apps that aren't Dashi's get glass where they ask (D731); on when not set. */

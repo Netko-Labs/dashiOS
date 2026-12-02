@@ -7,7 +7,7 @@
  */
 
 import { Svg, Text, View } from "@mirinjs/metal";
-import { CLEAR, ON_COLOUR, pill, RADIUS, type RistrettoName, SHADOW, SPACE, TYPE, toneOf, useDark } from "../theme/index.ts";
+import { CLEAR, ON_COLOUR, pill, RADIUS, type RistrettoName, SHADOW, SPACE, TYPE, toneOf, useColors, useDark } from "../theme/index.ts";
 import { useControlColors } from "./colors.ts";
 
 /** How much tighter a filled knob's corner is: a share of its size (a tile that is on, a thing with a colour). */
@@ -132,6 +132,35 @@ export function InkFill({
         />
       )}
     </>
+  );
+}
+
+/** The outline round a slider's track (D1161): a hairline that holds 3:1. */
+export const TRACK_EDGE = 1;
+
+/**
+ * A slider's edge (D1161, CO-6): an outline round its whole track, over the fill, in the glass control edge on glass
+ * (3:1 on the floored ground) and the control edge on a card or a window (3:1 there), so the track's length shows
+ * whatever the fill is and whatever is behind it. It lies over its holder (absolutely, its `radius`).
+ */
+export function TrackEdge({ radius }: { radius: number }) {
+  const panel = useControlColors();
+  const window = useColors();
+  const edge = panel.edge ?? window.controlEdge;
+  return (
+    <View
+      style={{
+        position: "absolute",
+        left: 0,
+        top: 0,
+        right: 0,
+        bottom: 0,
+        borderRadius: radius,
+        borderWidth: TRACK_EDGE,
+        borderColor: edge,
+        backgroundColor: CLEAR,
+      }}
+    />
   );
 }
 

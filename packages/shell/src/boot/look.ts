@@ -171,8 +171,10 @@ function applySettings(look: Applied, settings: Settings, desktops: Desktops, do
   chromeStyle?.setReduceMotion(settings.appearance.reduceMotion);
   hostAbilities.setReduceMotion(settings.appearance.reduceMotion);
   windowStyle?.set({ highlight: settings.appearance.highlightActiveWindow, reduceMotion: settings.appearance.reduceMotion });
-  const { reduceTransparency, lighterGlassOnSaver, tintGlass } = settings.appearance;
-  look.glass?.set({ reduceTransparency, lighterOnSaver: lighterGlassOnSaver, tintGlass });
+  const { reduceTransparency, lighterGlassOnSaver, tintGlass, increaseContrast } = settings.appearance;
+  look.glass?.set({ reduceTransparency, lighterOnSaver: lighterGlassOnSaver, tintGlass, increaseContrast });
+  // Every process paints its cards and tiles from the flags (shared/control-center/flags.ts `contrast`, D1162).
+  controlFlags().set({ contrast: increaseContrast ? true : undefined });
   look.glass?.setApps(settings.appearance.glassForApps);
   setOtherIconsChoice(settings.appearance.otherIcons, settings.appearance.otherIconsApps);
   state.wallpaperChoice = settings.appearance.wallpaper;

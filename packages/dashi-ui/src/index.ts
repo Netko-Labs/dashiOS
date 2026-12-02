@@ -114,6 +114,8 @@ export {
   TILE,
   type TileLook,
   type TilePress,
+  TRACK_EDGE,
+  TrackEdge,
   tileGround,
   useControlColors,
   useGrow,

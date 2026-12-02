@@ -156,6 +156,15 @@ export const APPEARANCE_ROWS = [
     agent: "reduce_transparency",
   },
   {
+    id: "appearance/increase-contrast",
+    glyph: CONTRAST,
+    title: "Increase contrast",
+    detail: "Glass, cards and tiles keep an edge you can see.",
+    keywords: ["contrast", "high contrast", "edges", "borders", "outlines", "low vision", "accessibility"],
+    kind: "switch",
+    value: storedSwitch("appearance", "increaseContrast", false),
+  },
+  {
     id: "appearance/tint-glass",
     glyph: IMAGE,
     title: "Tint glass with the wallpaper",

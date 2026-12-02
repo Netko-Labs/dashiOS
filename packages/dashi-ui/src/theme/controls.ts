@@ -2,8 +2,9 @@
  * The panel look's colours (TK-2; docs/design.html "Control Center" and
  * "Settings"), on Ristretto (CO-1): the window's ground for the panel, off
  * tiles a card on it, on tiles in the one "on" (the accent's `selection`
- * under `onAccent`, the same in every kit), sliders filled with white by day
- * and milk by night under the text (D841), and the keyboard's ring,
+ * under `onAccent`, the same in every kit), sliders filled with the text's
+ * ink under white by day (D1161: a white fill on lilac glass held 1.32:1)
+ * and milk under the text by night (D841), and the keyboard's ring,
  * `focusRing`. Control Center, the battery panel, its pages and Settings draw
  * with them; Settings adds its window, its cards (by night Ristretto's card,
  * #0E0E13, not the off tile's raised step), its sidebar and a knob's resting
@@ -69,7 +70,7 @@ const KNOB_ON = `${ON_COLOUR}2E`;
 
 const DAY = RISTRETTO_NEUTRALS.light;
 
-/** By day: the window's ground, white cards and off tiles, Ristretto's text and sub; a slider fills with white. */
+/** By day: the window's ground, white cards and off tiles, Ristretto's text and sub; a slider fills with the text's ink (D1161). */
 export const LIGHT_CONTROLS: ControlPalette = {
   surface: DAY.window,
   off: DAY.card,
@@ -77,8 +78,8 @@ export const LIGHT_CONTROLS: ControlPalette = {
   ...onOf(lightColors),
   knobOn: KNOB_ON,
   knobOff: `${DAY.text}0F`,
-  fill: ON_COLOUR,
-  fillInk: DAY.text,
+  fill: DAY.text,
+  fillInk: ON_COLOUR,
   text: DAY.text,
   muted: DAY.sub,
   line: DAY.line,
@@ -122,6 +123,20 @@ export const DARK_CONTROLS: ControlPalette = {
   well: `${ON_COLOUR}1F`,
   tileEdge: `${ON_COLOUR}0F`,
 };
+
+const contrasted = new WeakMap<ControlPalette, ControlPalette>();
+
+/**
+ * Increase contrast (D1162): a tile's and a card's hairline is an edge that holds 3:1, the glass control edge on glass
+ * (CO-6) and the control edge on a window or a card, where the frames' 6 % hairline held about 1.1:1.
+ */
+export function contrastControls(base: ControlPalette, dark: boolean): ControlPalette {
+  const known = contrasted.get(base);
+  if (known) return known;
+  const palette = { ...base, tileEdge: base.edge ?? paletteFor(dark, null).controlEdge };
+  contrasted.set(base, palette);
+  return palette;
+}
 
 const accented = new Map<string, ControlPalette>();
 

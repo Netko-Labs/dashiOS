@@ -11,7 +11,8 @@
  * Mode, CO-8); it is for showing both.
  *
  * The same source says the person's accent (one of Ristretto's ten, CO-10);
- * a source without one, or null, is mauve, the default.
+ * a source without one, or null, is mauve, the default. It says whether
+ * Increase contrast is on too (D1162): cards and tiles keep a 3:1 edge.
  */
 
 import { createContext, createElement, type ReactNode, useContext, useSyncExternalStore } from "react";
@@ -25,6 +26,8 @@ export interface AppearanceSource {
   isDark(): boolean;
   /** The accent, or null for the default (mauve). */
   accent?(): AccentName | null;
+  /** Increase contrast (Settings › Appearance, D1162); none: off. */
+  increaseContrast?(): boolean;
 }
 
 const LIGHT: AppearanceSource = { subscribe: () => () => {}, isDark: () => false };
@@ -57,6 +60,12 @@ export function useSessionDark(): boolean {
 }
 
 const noAccent = (): null => null;
+const noContrast = (): boolean => false;
+
+/** Whether Increase contrast is on (D1162): cards and tiles keep a 3:1 edge; repaints the caller when it changes. */
+export function useIncreaseContrast(): boolean {
+  return useSyncExternalStore(source.subscribe, source.increaseContrast ?? noContrast);
+}
 
 /** The accent right now (null: the default, mauve); repaints the caller when it changes. */
 export function useAccent(): AccentName | null {

@@ -1,9 +1,10 @@
 /**
  * Control Center's sliders (docs/design.html, "Control Center"), in the Mochi
  * frames' dress (D1001): the track is a well in the glass (the text at 8 % by
- * day, white at 12 % by night), the fill is paper (white by day under a small
- * shadow, milk by night), and the glyph and the level on it take the fill's
- * ink (D841, D923).
+ * day, white at 12 % by night) inside an outline that holds 3:1 (D1161), the
+ * fill is the text's ink by day (D1161; it was white, 1.32:1 on lilac glass)
+ * and milk by night, and the glyph and the level on it take the fill's ink
+ * (D841, D923).
  *
  * - **standing** (a tall tile): the level at the top at rest, the glyph on a
  *   chip at the bottom, the tile's 18 corners.
@@ -21,7 +22,7 @@ import type { ReactNode } from "react";
 import { fillLength, levelAt } from "../slider-math.ts";
 import { pill, SHADOW, SPACE, TYPE, useDark, WEIGHT } from "../theme/index.ts";
 import { useControlColors } from "./colors.ts";
-import { GLYPH_DISC, GlyphDisc, InkFill } from "./parts.tsx";
+import { GLYPH_DISC, GlyphDisc, InkFill, TrackEdge } from "./parts.tsx";
 import { TILE } from "./tiles.tsx";
 
 export interface SliderLook {
@@ -90,6 +91,7 @@ function FlatSlider({ look, onLevel }: { look: SliderLook; onLevel: (level: numb
             }}
           />
         )}
+        <TrackEdge radius={radius} />
         <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: SPACE.m, paddingHorizontal: SPACE.inset }}>
           <View testID={`${look.testID}-glyph`}>
             <Svg markup={look.glyph} size={TILE.flatGlyph} color={onFill(SPACE.inset + TILE.flatGlyph / 2) ? colors.fillInk : colors.text} />
@@ -128,6 +130,7 @@ export function SliderTile({ look, standing, onLevel, lead }: { look: SliderLook
       style={{ flex: 1, position: "relative", borderRadius: radius, backgroundColor: colors.well, overflow: "hidden" }}
     >
       <InkFill length={fill} total={length} standing={standing} radius={radius} lifted />
+      <TrackEdge radius={radius} />
       {standing ? (
         <>
           <View style={{ position: "absolute", top: TILE.levelTop, left: 0, right: 0, alignItems: "center" }}>

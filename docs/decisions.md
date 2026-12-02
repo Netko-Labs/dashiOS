@@ -11312,3 +11312,40 @@ short words, as the rulebook is written.
   disc. The launcher's chosen row (r-type's T4) and attention's pink count (r-agents' A1) are other items.
 - **Undo:** revert the commit: `knob` back to `tile` in `knobLook`, no `KnobTick`, the round tile's single word and
   32 disc, and `tileLine`'s "Awake:" and bare time.
+
+### D1161. [X1] Controls keep a 3:1 edge on every ground: an ink fill and an outline for sliders, switches hollow when off
+
+- **Date:** 2026-12-02. `v10/r-access` (the roast's X1, `mock-controls`; reversible; the kit's `switch.tsx`,
+  `segmented.tsx`, `search-field.tsx`, `search-rest.tsx`, `panel/parts.tsx` `TrackEdge`, `panel/slider-tile.tsx`,
+  `panel/ink-slider.tsx`, `theme/controls.ts`).
+- **Question:** the controls a person presses or drags were drawn in tints at 1.0 to 1.7:1: Control Center's Sound
+  slider white on lilac glass (1.32:1, no edge, no knob), an off switch a track barely apart from its card by night
+  (1.68:1), segmented tracks 1.5:1 and the search field 1.15:1. CO-6 asks 3:1 of a control's edge.
+- **Choice:** always, for everyone: a panel slider's track wears a 1 pt outline (the glass control edge on glass, the
+  control edge on a card or a window) and fills with the text's ink by day under white words and glyph (by night milk
+  under the day's text, as before); every switch is hollow when off (an outline and a knob in the sub: 5.9:1 on white,
+  9:1 on Dark's card), in every look; a segmented track and a search field (and its resting box) keep a 1 pt control
+  edge. The Mochi frames drew a white fill and a filled off track (D841, D1076): those were the frames' choice, and
+  the item asks for edges a person can see.
+- **Why:** a slider whose length can't be seen, or a switch whose off can't be told from its card, fails low vision,
+  a washed-out panel and glare; the change is a hairline and a colour, no new shape.
+- **Undo:** revert the commit (the fill back to `ON_COLOUR` under the text by day, `offEdge` only on glass, no
+  `TrackEdge`, no track or field border).
+
+### D1162. [X1] Increase contrast: every pane of glass, card and tile keeps a 3:1 edge, and nothing changes for others
+
+- **Date:** 2026-12-02. `v10/r-access` (the roast's X1; reversible; settings.json `appearance.increaseContrast`,
+  Control Center's flags `contrast`, `glass-style.ts` `hairlineOf`, the kit's `useIncreaseContrast`,
+  `contrastControls`, Settings' `Group`).
+- **Question:** glass and cards are told apart by tints at 1.0 to 1.5:1 (the Dock over a white window 1.01:1, the snap
+  preview 1.05:1, the lock's cards 1.03:1, Settings' cards on the window 1.06:1). Edges everywhere would end frosted
+  glass for everyone; none fails people who need them.
+- **Choice:** a switch, Settings › Appearance › Increase contrast (off by default). On, the shell sends glass-style a
+  1 pt hairline of the glass control edge (the text at 62 % by day, white at 44 % by night) instead of the keel's
+  black at 10 %, so every pane the compositor draws (the bar, the Dock, menus, Control Center, the launcher, banners,
+  widgets, the lock's cards, the snap preview, peek's outlines) keeps a 3:1 edge with no compositor change; Control
+  Center's tiles and Settings' cards take the control edge (the glass control edge on glass). It reaches every app's
+  process through Control Center's flags file, as the accent does. "A solid Dock" (the mock's line) is left out: the
+  edge already holds it apart, and solid is Reduce Transparency's.
+- **Why:** the person who needs edges asks once; everyone else keeps the glass the owner chose.
+- **Undo:** revert the commit: the row, the setting, the flag, `hairlineOf` and the kit's contrast palette go.

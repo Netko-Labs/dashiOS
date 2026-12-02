@@ -49,6 +49,9 @@ export function RestBox({
         paddingLeft: SPACE.xs,
         paddingRight: SPACE.m,
         borderRadius: radius,
+        // A field at rest keeps the field's 3:1 edge (D1161, CO-6).
+        borderWidth: 1,
+        borderColor: colors.controlEdge,
         backgroundColor: ground,
         focusRingColor: colors.focusRing,
       }}

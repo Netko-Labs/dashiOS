@@ -169,7 +169,7 @@ describe("Frosted", () => {
     expect(JSON.stringify(node("probe"))).toContain(`${lightColors.text}|none|true`);
   });
 
-  test("an off switch on glass is the glass edge only (CO-6)", async () => {
+  test("an off switch on glass is hollow: an outline in the glass twin's sub, which the floor holds (CO-6, D1161)", async () => {
     const { node, host } = await sent(
       tree(
         <Frosted level="regular">
@@ -180,7 +180,7 @@ describe("Frosted", () => {
     host.emit(SAYS_GLASS);
     await settle();
     const props = node("switch")?.props ?? {};
-    expect(props.borderColor).toBe(glassEdge(false));
+    expect(props.borderColor).toBe(glassWords(false).secondary);
     expect(props.background ?? "transparent").not.toBe(lightColors.track);
   });
 });
