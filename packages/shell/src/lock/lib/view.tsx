@@ -109,6 +109,7 @@ export function LockView(props: LockViewProps) {
             opacity={frame.glass}
             solid={props.solid}
             onWidth={setClockWidth}
+            figures={clockWidth}
           />
         ) : null}
         {frame.ink > 0 ? (

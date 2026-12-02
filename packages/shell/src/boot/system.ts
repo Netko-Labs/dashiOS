@@ -107,6 +107,7 @@ export function startGuards({ compositor, look, settingsStore, systemStore, deve
   void lockScreen?.resume();
   // Only a checkout's session can ask for it: the installed dashi-session clears the variable.
   lockScreen?.devCapture();
+  lockScreen?.sharePreview();
 
   // Sleep, the lid, and the power key, through logind (power/): the screen locks
   // before the machine sleeps, `loginctl lock-session` locks it, and the power

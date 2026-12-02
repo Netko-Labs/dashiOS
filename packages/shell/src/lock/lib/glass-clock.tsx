@@ -5,7 +5,8 @@
  * the glass is the same time drawn in `rows` bands, each clipped to its piece and filled with that piece's
  * colour (clock-colour.ts); under it a white rim one point higher catches
  * the light along the top edges, and by day a hairline of the text holds the edge. Under Reduce Transparency
- * it is solid (LK-12). The figures' width is measured, for the weather beside them.
+ * it is solid (LK-12). The figures' width is measured, for the weather beside them. Over a photo too busy for the
+ * glass's floor, a feathered plate gathers behind the figures (plate.tsx, D1163); never under the solid clock.
  */
 
 import { figureSize, LOCK_CLOCK, LOCK_SCREEN, WEIGHT } from "@dashi/ui";
@@ -13,6 +14,10 @@ import { Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import type { ClockGlass } from "./clock-colour.ts";
 import { type ClockPlace, clockLineTop } from "./layout.ts";
+import { ClockPlate } from "./plate.tsx";
+
+/** Until the figures are measured, they are about this share of the box's 2.5 ems (Inter's "00:00"). */
+const FIGURES_GUESS = 0.75;
 
 const { rows, columns } = LOCK_SCREEN.clockColour;
 
@@ -38,6 +43,10 @@ export interface GlassClockProps {
   solid?: string | null;
   /** The figures' width, measured. */
   onWidth?: (width: number) => void;
+  /** The figures' width as measured (0: not yet), for the plate behind them. */
+  figures?: number;
+  /** Drawn smaller than the screen it was read for (Settings' picture of the lock): the plate's measures shrink with it. */
+  scale?: number;
 }
 
 /** The time at `size`, centred on a line as wide as the screen, `top` down, in `color`. */
@@ -70,7 +79,7 @@ function Line({
   );
 }
 
-export function GlassClock({ time, place, width, glass, mode, display, opacity, solid = null, onWidth }: GlassClockProps): ReactNode {
+export function GlassClock({ time, place, width, glass, mode, display, opacity, solid = null, onWidth, figures = 0, scale = 1 }: GlassClockProps): ReactNode {
   const size = figureSize(place.height);
   const lineTop = clockLineTop(place);
   const across = size * CLOCK_EMS;
@@ -92,6 +101,15 @@ export function GlassClock({ time, place, width, glass, mode, display, opacity, 
     }
   return (
     <View testID="lock-clock" style={{ position: "absolute", left: 0, top: 0, width, height: lineTop + size, opacity }}>
+      <ClockPlate
+        strength={solid ? 0 : glass.plate}
+        figures={figures || across * FIGURES_GUESS}
+        height={place.height}
+        top={place.top}
+        width={width}
+        mode={mode}
+        scale={scale}
+      />
       {mode === "light"
         ? HAIRLINE.map(([x, y]) => (
             <Line key={`${x}:${y}`} time={time} size={size} color={LOCK_CLOCK.hairline} display={display} width={width} top={lineTop + y} left={x} />

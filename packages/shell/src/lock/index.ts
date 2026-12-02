@@ -1,4 +1,5 @@
 export { type LockCompositor, LockController, type LockNeeds } from "./controller.tsx";
+export { connectClockPreview, LockClockPreview } from "./preview.tsx";
 export {
   DEFAULT_LOCK_WIDGETS,
   isLockWidgetList,

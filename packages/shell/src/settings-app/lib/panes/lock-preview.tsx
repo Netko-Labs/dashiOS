@@ -3,19 +3,22 @@
  * the lock shows (the person's, or Dashi's default with Show on the lock screen off, WP-3), in the mode's look,
  * with the lock laid out on it as the lock lays it out, the date, the clock, the weather beside it,
  * the cards above you and you, at the size of a card's picture (PREVIEW). Words are the lock's (the text colour
- * by day, white by night); the clock is mauve's tone here, the lock gathers the wallpaper's own colour.
+ * by day, white by night); the clock is the lock's own, shrunk (D1163): its glass in the colour the lock reads from
+ * the wallpaper, and the plate behind it where the lock shows one (lock/preview.tsx).
  */
 
-import { LOCK_SCREEN, loginColors, RADIUS, RISTRETTO, TYPE, useDark } from "@dashi/ui";
+import { LOCK_SCREEN, loginColors, RADIUS, TYPE, useDark } from "@dashi/ui";
 import { Image, Text, View } from "@mirinjs/metal";
+import { LockClockPreview } from "../../../lock/preview.tsx";
 import { LOCK_WIDGET_NAMES, type LockWidget } from "../../../lock/settings.ts";
 import { lockChoice, type WallpaperChoice, wallpaperSource } from "../../../wallpaper/index.ts";
 
 /** The picture's size, in points: the laptop's 1097 × 686 at a quarter. */
 export const PREVIEW = { width: 274, height: 172 } as const;
 
-/** The laptop's screen height, in points: the lock's frames are drawn on it. */
-const LAPTOP = 686;
+/** The laptop's screen, in points: the lock's frames are drawn on it, and the clock's colour is read for it. */
+const SCREEN = { width: 1097, height: 686 } as const;
+const LAPTOP = SCREEN.height;
 const scale = PREVIEW.height / LAPTOP;
 const { rest } = LOCK_SCREEN;
 
@@ -34,7 +37,6 @@ export function LockPreview({
   const mode = dark ? "dark" : "light";
   const still = wallpaperSource(lockChoice(wallpaper), dark);
   const colors = loginColors(mode);
-  const clock = Math.round(rest.clockShare * LAPTOP) * scale;
   const card = { width: rest.card.width * scale, height: rest.card.height * scale };
   // The cards' row as the lock puts it: above you (the face, the name, the line) and the foot.
   const you = rest.face + rest.nameGap + TYPE.heading.line + rest.lineGap + TYPE.body.line;
@@ -47,9 +49,9 @@ export function LockPreview({
       style={{ width: PREVIEW.width, height: PREVIEW.height, borderRadius: RADIUS.card, overflow: "hidden" }}
     >
       {"image" in still ? <Image source={still.image} resizeMode="cover" style={{ width: PREVIEW.width, height: PREVIEW.height }} /> : null}
+      <LockClockPreview screen={SCREEN} scale={scale} time={time} />
       <View style={{ position: "absolute", left: 0, right: 0, top: rest.clockTop * PREVIEW.height - TYPE.caption.line, alignItems: "center" }}>
         <Text style={{ fontSize: TYPE.caption.size, color: colors.ink }}>{day}</Text>
-        <Text style={{ fontSize: clock / rest.figure, lineHeight: clock / rest.figure, color: RISTRETTO.mauve[mode], fontFamily: "display" }}>{time}</Text>
       </View>
       {widgets.cards.map((kind, index) => (
         <View

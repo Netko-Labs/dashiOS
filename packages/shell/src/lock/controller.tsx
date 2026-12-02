@@ -25,6 +25,7 @@ import { LockScene } from "./lib/scene.ts";
 import { LockScreen } from "./lib/screen.tsx";
 import { planLock } from "./lib/screens.ts";
 import { readStill } from "./lib/still.ts";
+import { connectClockPreview } from "./preview.tsx";
 
 /** A lock screen that died comes back after this. */
 const RESPAWN_MS = 1000;
@@ -75,6 +76,11 @@ export class LockController {
     void displayName(this.user).then((name) => {
       this.name = name;
     });
+  }
+
+  /** Settings' picture of the lock reads the clock's colours this lock reads (lock/preview.tsx, D1163). */
+  sharePreview(): void {
+    connectClockPreview(this.colours);
   }
 
   /** Startup: a session left locked (the shell restarted) gets its lock screen back. */

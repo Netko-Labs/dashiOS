@@ -11349,3 +11349,24 @@ short words, as the rulebook is written.
   edge already holds it apart, and solid is Reduce Transparency's.
 - **Why:** the person who needs edges asks once; everyone else keeps the glass the owner chose.
 - **Undo:** revert the commit: the row, the setting, the flag, `hairlineOf` and the kit's contrast palette go.
+
+### D1163. [X3] A clock you can read over any photo: a feathered plate behind it only where the photo fails, and a preview that tells the truth
+
+- **Date:** 2026-12-02. `v10/r-access` (the roast's X3, `mock-photo`; reversible; `lock/lib/clock-colour.ts`
+  `plateFor`, `lock/lib/plate.tsx`, `lock/preview.tsx`, Settings' `lock-preview.tsx`, `widgets/lib/sources/track-title.ts`).
+- **Question:** over a person's photo the clock's glass, floored within its reach of 0.3 in lightness, still failed:
+  the lake by day 1.48:1 at its worst edge (navy over the forest), by night 2.38:1 (pale over snow and sky). Settings'
+  picture of the lock drew a mauve clock the lock never shows (1.19:1 on the trees), and the lock's music card was
+  titled "127.0.0.1:8765/Slow Tide.w…".
+- **Choice:** where the bands can't hold the floor on the photo, a plate gathers behind the figures, the lock's milk
+  by day and black by night, at the weakest of 35 to 90 % that lets every band hold 4.5:1 on the photo seen through it
+  (more than the bare 3.3: the 96-wide still softens the photo's extremes); the figures keep the photo's colour,
+  floored on it (LK-2 keeps the clock the wallpaper's colour: the mock's ink clock is not built). Metal fills no
+  feathered shape, so the plate is an SVG pill blurred σ 22, drawn as a mask in the plate's colour (resvg's filters,
+  which sumi always builds). Calm photos, Dashi's wallpapers and Reduce Transparency's solid clock get none. Settings
+  draws the lock's own clock: the lock controller shares its colour reader (`connectClockPreview`), and the picture
+  reads it for the laptop's screen, plate and all. A track a player titles only by where it is shows its file's name,
+  fixed in the MPRIS reader, so the lock, Control Center and the widgets all say "Slow Tide.wav".
+- **Why:** the time is the first thing a person with low vision reads on the lock; the plate shows only where it is
+  needed, so the photo stays the photo everywhere else.
+- **Undo:** revert the commit (`plateFor` back to `floorShift`, no `ClockPlate`, the preview's mauve text, the raw title).

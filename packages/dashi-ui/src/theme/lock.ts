@@ -122,6 +122,12 @@ const MOTION = {
  * `ratio` against the wallpaper under it, moved at most `reach` in lightness (a busy photo keeps a deep colour
  * rather than turning black). The glass is drawn in `rows` bands of `columns` cells: one colour a band, taken at
  * the clock's middle, so no seam runs down a figure (D987).
+ *
+ * Where a photo is too busy for that floor even so (a forest by day, snow by night), a feathered plate gathers
+ * behind the clock (D1163): the lock's milk by day and black by night, at the weakest of `plate.steps` that lets
+ * every band hold `plate.ratio` on the photo seen through it (more than the bare floor's: the 96-wide still softens
+ * a busy photo's extremes, which the screen shows whole); its core reaches `plate.room` past the figures' box, and
+ * its edge fades over a blur of σ `plate.feather` points. Calm photos, and Dashi's own wallpapers, get none.
  */
 const CLOCK_COLOUR = {
   still: { width: 96, height: 60 },
@@ -134,6 +140,7 @@ const CLOCK_COLOUR = {
   reach: 0.3,
   rows: 12,
   columns: 1,
+  plate: { steps: [0.35, 0.5, 0.65, 0.8, 0.9], ratio: 4.5, room: { x: 16, y: 10 }, feather: 22 },
   light: { L: 0.55, top: 0.045, foot: -0.035, chroma: { min: 0.13, max: 0.2, full: 0.05 } },
   dark: { L: 0.86, top: 0.05, foot: -0.055, chroma: { min: 0.055, max: 0.14, full: 0.05 } },
 } as const;
