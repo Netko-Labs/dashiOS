@@ -1,0 +1,33 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.generic",
+  "name": "An app",
+  "idea": "A window with nothing of its own: its title bar crisp, Dashi's three shapes cut into it, its content a pale, empty pane. For an app that brings no icon.",
+  "system": "nyuhaku",
+  "tile": "overlay",
+  "layers": [
+    { "name": "Content", "glyph": [{ "rect": [232, 404, 792, 752], "corner": [0, 0, 64, 64], "opacity": 0.42 }] },
+    {
+      "name": "Title bar",
+      "glyph": [{ "rect": [232, 272, 792, 380], "corner": [64, 64, 0, 0] }],
+      "marks": [{ "circle": [304, 326, 26] }, { "rect": [348, 314, 404, 338], "corner": "pill" }, { "rect": [422, 302, 470, 350], "corner": 10 }]
+    }
+  ],
+  "sizes": {
+    "16": {
+      "layers": [
+        {
+          "name": "Window",
+          "glyph": [{ "rect": [3, 4, 13, 6], "corner": [1, 1, 0, 0] }, { "rect": [3, 7, 13, 12], "corner": [0, 0, 1, 1], "opacity": 0.42 }]
+        }
+      ]
+    },
+    "32": {
+      "layers": [
+        { "name": "Content", "glyph": [{ "rect": [7, 13, 25, 23.5], "corner": [0, 0, 2, 2], "opacity": 0.42 }] },
+        { "name": "Title bar", "glyph": [{ "rect": [7, 8.5, 25, 12], "corner": [2, 2, 0, 0] }] }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

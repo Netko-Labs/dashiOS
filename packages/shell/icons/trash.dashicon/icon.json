@@ -1,0 +1,55 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.trash",
+  "name": "Trash",
+  "idea": "An open bin, seen a little from above: you see into its mouth; a lip, three ribs. Empty.",
+  "system": "nyuhaku",
+  "tile": "overlay",
+  "layers": [
+    {
+      "name": "Bin",
+      "glyph": [{ "path": "M262 322A250 64 0 0 0 762 322L710 736Q706 780 662 780L362 780Q318 780 314 736Z" }, { "ellipse": [512, 322, 250, 64] }],
+      "marks": [
+        { "line": [[404, 482], [419.12, 700]], "weight": 40 },
+        { "line": [[512, 482], [512, 700]], "weight": 40 },
+        { "line": [[620, 482], [604.88, 700]], "weight": 40 },
+        { "line": "M232 342A280 82 0 0 0 792 342", "weight": 22 },
+        { "ellipse": [512, 328, 216, 42], "opacity": 0.62 }
+      ]
+    }
+  ],
+  "sizes": {
+    "16": {
+      "layers": [
+        {
+          "name": "Bin",
+          "glyph": [
+            { "path": "M3.75 5A4.25 1.3 0 0 0 12.25 5L11.25 11.55Q11.15 12.75 9.95 12.75H6.05Q4.85 12.75 4.75 11.55Z" },
+            { "ellipse": [8, 5, 4.25, 1.3] }
+          ],
+          "marks": [
+            { "line": [[6.6, 7.75], [6.75, 11]], "weight": 0.85 },
+            { "line": [[9.4, 7.75], [9.25, 11]], "weight": 0.85 },
+            { "ellipse": [8, 5.13, 3, 0.55], "opacity": 0.62 }
+          ]
+        }
+      ]
+    },
+    "32": {
+      "layers": [
+        {
+          "name": "Bin",
+          "glyph": [{ "path": "M8 9.5A8 2.25 0 0 0 24 9.5L22.25 22.8Q22.15 24 20.95 24H11.05Q9.85 24 9.75 22.8Z" }, { "ellipse": [16, 9.5, 8, 2.25] }],
+          "marks": [
+            { "line": [[13, 14.5], [13.3, 20.75]], "weight": 1.25 },
+            { "line": [[16, 14.5], [16, 20.75]], "weight": 1.25 },
+            { "line": [[19, 14.5], [18.7, 20.75]], "weight": 1.25 },
+            { "line": "M7 10.287A9 2.85 0 0 0 25 10.287", "weight": 0.9 },
+            { "ellipse": [16, 9.725, 6, 1.1], "opacity": 0.62 }
+          ]
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

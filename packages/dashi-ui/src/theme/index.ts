@@ -31,7 +31,7 @@ export { contrastRatio, parseHex } from "./contrast.ts";
 export { type ControlPalette, controlPalette, DARK_CONTROLS, LIGHT_CONTROLS } from "./controls.ts";
 export { GLASS, type GlassLevel, type GlassMaterial, type GlassTone } from "./glass.ts";
 export { GNOME_ACCENT, GTK_DARK, GTK_LIGHT, type GtkNamedColors, type GtkStatusColors, WINDOW_LIGHTS, type WindowLights } from "./gtk.ts";
-export { deepen, deltaE, hexToOklch, type Oklch, oklchToHex } from "./lib/oklch.ts";
+export { deepen, deltaE, hexToOklch, maxChroma, type Oklch, oklchToHex } from "./lib/oklch.ts";
 export {
   CURVE,
   DELAY,
@@ -92,5 +92,6 @@ export {
 } from "./sets.ts";
 export { DARK_SURFACE, LIGHT_SURFACE, type Surface, useSurface } from "./surface.ts";
 export { DEFAULT_TEXT_SIZE, isTextSize, scaled, setTextSizeSource, TEXT_SIZES, type TextSizeSource, useTextSize } from "./text-size.ts";
+export { TILE_GLASS, type TileGlassTone, type TileLayer } from "./tile.ts";
 export { isRistrettoName, ON_COLOUR, TONE_ORDER, type Tone, toneFor, toneOf } from "./tones.ts";
 export { scaleType, typeAt, useType } from "./type.ts";

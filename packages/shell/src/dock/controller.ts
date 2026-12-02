@@ -12,7 +12,7 @@ import type { Entry } from "../shared/app-entries/index.ts";
 import type { App } from "../shared/apps/index.ts";
 import type { ToplevelStore } from "../toplevels.ts";
 import { appKey, type DockEntry } from "./layout.ts";
-import { type TaskbarButton, taskbarClick } from "./lib/taskbar-model.ts";
+import { taskbarClick } from "./lib/taskbar-model.ts";
 import type { PinStore } from "./pins.ts";
 import type { DockPrefs } from "./prefs.ts";
 import type { DockTrash } from "./trash.ts";
@@ -33,6 +33,8 @@ export interface DockControllerDeps {
   prefs?: Pick<DockPrefs, "set">;
   /** Opens System Settings on the Desktop & Dock pane. */
   openDockSettings?(): void;
+  /** Keeps the person's choice for another maker's icon (IC-8: Settings' `appearance.otherIconsApps`). */
+  setAppIcon?(icon: string, treatment: "glass" | "as-is"): void;
   /** A click on an icon is about to bring something forward (Mission Control leaves). */
   onPress?(): void;
   /** An app was opened or brought forward from the Dock: the launcher's ranking counts it (launcher/ranking/). */
@@ -79,16 +81,16 @@ export class DockController {
     if (action.kind === "launch") this.open(entry.app);
   }
 
-  /** A click on a taskbar button (taskbar-model.ts: Windows' rule). */
-  pressButton(button: TaskbarButton): void {
+  /** A click on an app's taskbar key (taskbar-model.ts: Windows' rule). */
+  pressKey(entry: DockEntry): void {
     this.deps.onPress?.();
-    const action = taskbarClick(button);
+    const action = taskbarClick(entry);
     if (action.kind === "activate") {
       this.deps.toplevels.act(action.window, "activate");
-      this.deps.opened?.(button.entry.app.id);
+      this.deps.opened?.(entry.app.id);
     }
     if (action.kind === "minimize") this.deps.toplevels.act(action.window, "minimize");
-    if (action.kind === "launch") this.open(button.entry.app);
+    if (action.kind === "launch") this.open(entry.app);
   }
 
   open(app: App): void {
@@ -128,6 +130,8 @@ export class DockController {
       case "trash-empty":
         await this.trash?.empty();
         return;
+      case "app-icon":
+        return deps.setAppIcon?.(action.icon, action.treatment);
       case "hide": {
         // Hiding is the compositor's: one window of the app hides them all.
         const windows = await (deps.compositor?.windows() ?? Promise.resolve([]));

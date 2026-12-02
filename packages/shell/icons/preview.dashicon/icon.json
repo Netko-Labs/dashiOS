@@ -1,0 +1,55 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.preview",
+  "name": "Preview",
+  "idea": "A picture with its corner folded; inside its border the hills and the sun cut through to the glass.",
+  "system": "nyuhaku",
+  "tile": "pink",
+  "layers": [
+    {
+      "name": "Picture",
+      "glyph": [{ "poly": [[252, 316], [660, 316], [772, 428], [772, 708], [252, 708]], "corner": [52, 18, 18, 52, 52] }],
+      "marks": [
+        {
+          "poly": [[300, 662], [300, 604], [430, 498], [532, 584], [592, 540], [724, 640], [724, 662]],
+          "corner": [22, 0, 24, 16, 20, 0, 22]
+        },
+        { "circle": [392, 436, 48] },
+        { "poly": [[660, 300], [790, 300], [790, 430]] }
+      ]
+    },
+    { "name": "Fold", "glyph": [{ "poly": [[660, 316], [660, 400], [772, 428]], "corner": [6, 22, 6], "opacity": 0.55 }] }
+  ],
+  "sizes": {
+    "16": {
+      "layers": [
+        {
+          "name": "Picture",
+          "glyph": [{ "rect": [3.75, 5, 12.25, 11.25], "corner": 0.9 }],
+          "marks": [{ "poly": [[4.75, 10.25], [4.75, 9.75], [7.75, 7], [11.25, 10.25]], "corner": [0.2, 0, 0.5, 0.2] }, { "circle": [10, 7, 0.95] }]
+        }
+      ]
+    },
+    "32": {
+      "layers": [
+        {
+          "name": "Picture",
+          "glyph": [{ "poly": [[8, 10], [21, 10], [24, 13], [24, 22], [8, 22]], "corner": [1.5, 0.5, 0.5, 1.5, 1.5] }],
+          "marks": [
+            {
+              "poly": [[9.5, 20.5], [9.5, 18.5], [13.1, 15.4], [16, 17.8], [17.8, 16.4], [22.5, 19.6], [22.5, 20.5]],
+              "corner": [0.6, 0, 0.7, 0.4, 0.5, 0, 0.6]
+            },
+            { "circle": [12.4, 13.5, 1.6] },
+            { "path": "M21 9.5H24.5V13Z" }
+          ]
+        },
+        {
+          "name": "Fold",
+          "glyph": [{ "poly": [[21, 10], [21, 13], [24, 13]], "corner": [0.2, 0.6, 0.2], "opacity": 0.55 }]
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

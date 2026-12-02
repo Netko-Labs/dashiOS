@@ -23,4 +23,6 @@ export type DockMenuAction =
   /** Open the Trash in Files (DK-4). */
   | { kind: "trash-open" }
   /** Empty the Trash, once the person said yes (DK-4, UI-5). */
-  | { kind: "trash-empty" };
+  | { kind: "trash-empty" }
+  /** Another maker's icon on Dashi's milk or as it is: the person's choice for that app (IC-8). */
+  | { kind: "app-icon"; icon: string; treatment: "glass" | "as-is" };

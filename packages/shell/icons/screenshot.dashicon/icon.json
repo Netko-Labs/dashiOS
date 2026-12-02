@@ -1,0 +1,63 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.screenshot",
+  "name": "Screenshot",
+  "idea": "Four corners closing on a part of the screen, and the shutter in the middle: take this.",
+  "system": "nyuhaku",
+  "tile": "pink",
+  "layers": [
+    {
+      "name": "Corners",
+      "glyph": [
+        {
+          "poly": [[208, 464], [208, 256], [416, 256], [416, 320], [272, 320], [272, 464]],
+          "corner": [32, 56, 32, 32, 12, 32]
+        },
+        {
+          "poly": [[816, 464], [816, 256], [608, 256], [608, 320], [752, 320], [752, 464]],
+          "corner": [32, 56, 32, 32, 12, 32]
+        },
+        {
+          "poly": [[816, 560], [816, 768], [608, 768], [608, 704], [752, 704], [752, 560]],
+          "corner": [32, 56, 32, 32, 12, 32]
+        },
+        {
+          "poly": [[208, 560], [208, 768], [416, 768], [416, 704], [272, 704], [272, 560]],
+          "corner": [32, 56, 32, 32, 12, 32]
+        }
+      ]
+    },
+    { "name": "Shutter", "glyph": [{ "circle": [512, 512, 124] }], "marks": [{ "circle": [512, 512, 64], "weight": 40 }] }
+  ],
+  "sizes": {
+    "16": {
+      "layers": [
+        {
+          "name": "Corners",
+          "glyph": [
+            { "line": [[3.5, 7], [3.5, 4.5], [6, 4.5]], "weight": 1 },
+            { "line": [[10, 4.5], [12.5, 4.5], [12.5, 7]], "weight": 1 },
+            { "line": [[12.5, 9], [12.5, 11.5], [10, 11.5]], "weight": 1 },
+            { "line": [[6, 11.5], [3.5, 11.5], [3.5, 9]], "weight": 1 }
+          ]
+        },
+        { "name": "Shutter", "glyph": [{ "circle": [8, 8, 1.85] }] }
+      ]
+    },
+    "32": {
+      "layers": [
+        {
+          "name": "Corners",
+          "glyph": [
+            { "line": [[8, 14.5], [8, 10], [12.5, 10]], "weight": 2 },
+            { "line": [[19.5, 10], [24, 10], [24, 14.5]], "weight": 2 },
+            { "line": [[24, 17.5], [24, 22], [19.5, 22]], "weight": 2 },
+            { "line": [[12.5, 22], [8, 22], [8, 17.5]], "weight": 2 }
+          ]
+        },
+        { "name": "Shutter", "glyph": [{ "circle": [16, 16, 3.6] }] }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

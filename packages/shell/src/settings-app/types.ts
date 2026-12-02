@@ -55,6 +55,10 @@ export interface AppearanceSettings {
   tintGlass?: boolean;
   /** Apps that aren't Dashi's get glass where they ask (D731); on when not set. */
   glassForApps?: boolean;
+  /** Other apps' icons on Dashi's milk ("glass", the default) or as they are (IC-8). */
+  otherIcons?: "glass" | "as-is";
+  /** The person's choice for one app, by its icon's name (`firefox`); the Dock's menu sets it (IC-8). */
+  otherIconsApps?: Record<string, "glass" | "as-is">;
   /** Battery saver shows the wallpaper only behind glass (GL-3, D729); on when not set. */
   lighterGlassOnSaver?: boolean;
   /** A ring in the accent color around the window with the keyboard (appearance/window-style.ts); off when not set. */

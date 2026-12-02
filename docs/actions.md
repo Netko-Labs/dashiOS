@@ -1249,9 +1249,10 @@ restarts"), `test/agents-mcp-relay.test.ts` (the bridge connecting again).
   a starburst for Claude Code, a knot of three links for Codex, a block in
   brackets for OpenCode, Dashi's drawings in one color (shiso), never the
   companies' artwork; any other harness gets the agents' sparkle. The done
-  notification's icon is the same mark on a shiso tile
-  (`shell/icons/claude-code.svg`, `codex.svg`, `opencode.svg`, and
-  `agents.svg` for the rest).
+  notification's icon is the harness's own `.dashicon` (Mochi: a pen nib in
+  maroon, an open book in lavender, two brackets in teal on the squircle;
+  `shell/icons/claude-code.dashicon`, `codex.dashicon`, `opencode.dashicon`,
+  and `agents.dashicon` for the rest).
 - **Dashi's mark and the jobs** (0.9: the pill's second version, the `b-`
   frames; `agent-mark.tsx`, `menubar/lib/bar-jobs.ts`,
   `menubar/lib/job-capsule.tsx`, `agents/mark.ts`). The mark is always in

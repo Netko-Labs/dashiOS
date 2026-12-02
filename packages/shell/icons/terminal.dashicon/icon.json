@@ -1,0 +1,40 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.terminal",
+  "name": "Terminal",
+  "idea": "A screen, the prompt cut through it, and the cursor, taller than the prompt, in the spark: the screen's own green, stepped until it stands out.",
+  "system": "nyuhaku",
+  "tile": "green",
+  "spark": "own",
+  "layers": [
+    {
+      "name": "Screen",
+      "glyph": [{ "rect": [236, 300, 788, 724], "corner": 72 }],
+      "marks": [{ "line": [[330, 428], [430, 512], [330, 596]], "weight": 58 }]
+    },
+    { "name": "Cursor", "glyph": [{ "rect": [482, 404, 562, 620], "corner": 16, "fill": "spark" }] }
+  ],
+  "sizes": {
+    "16": {
+      "layers": [
+        {
+          "name": "Screen",
+          "glyph": [{ "rect": [3, 4, 13, 12], "corner": 1.25 }],
+          "marks": [{ "line": [[5, 6.25], [6.75, 8], [5, 9.75]], "weight": 1 }]
+        },
+        { "name": "Cursor", "glyph": [{ "rect": [8.25, 5.75, 9.75, 10.25], "corner": 0.3, "fill": "spark" }] }
+      ]
+    },
+    "32": {
+      "layers": [
+        {
+          "name": "Screen",
+          "glyph": [{ "rect": [7.5, 9.5, 24.5, 22.5], "corner": 2.5 }],
+          "marks": [{ "line": [[10.75, 13], [13.75, 16], [10.75, 19]], "weight": 1.75 }]
+        },
+        { "name": "Cursor", "glyph": [{ "rect": [15.5, 12, 18, 20], "corner": 0.6, "fill": "spark" }] }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

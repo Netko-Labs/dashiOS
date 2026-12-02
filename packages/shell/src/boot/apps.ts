@@ -26,6 +26,7 @@ import { startSharePicker } from "../share-picker/index.ts";
 import type { Entry } from "../shared/app-entries/index.ts";
 import { type App, dockDefaults } from "../shared/apps/index.ts";
 import { ExtensionAccounts, PreferenceStore } from "../shared/extension-settings/index.ts";
+import { iconChoiceKey } from "../shared/icons/index.ts";
 import { mayServeTray } from "../system/index.ts";
 import type { ToplevelStore } from "../toplevels.ts";
 import { startTray } from "../tray/index.ts";
@@ -103,6 +104,11 @@ export function startCatalog({ compositor, apps, stores, desktops, settingsWindo
     opened: (appId) => rankingMemory.opened(appId),
     // Quit in an icon's menu asks as ❖Q does: "Quit Terminal?" (kit/close.ts).
     appQuitting: (pid) => appQuitting(late.get("appMenus"), pid),
+    // Another maker's icon on glass or as it is, for that app (IC-8), kept with the person's settings.
+    setAppIcon: (icon, treatment) => {
+      const apps = stores.settingsStore.getSnapshot().data.appearance.otherIconsApps ?? {};
+      stores.settingsStore.patch("appearance", { otherIconsApps: { ...apps, [iconChoiceKey(icon)]: treatment } });
+    },
   });
   services.add("dock controller", () => dock.close());
   return { catalog, appCatalog, installedApp, nameApp, pins, rankingMemory, dock };

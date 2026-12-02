@@ -1,17 +1,53 @@
 /**
- * An app's icon as a picture: the file its entry names, or the generic icon
- * when the host cannot draw that file (an XPM, a TIFF, a path that is gone).
- * The host says so itself (`Picture`, @dashi/ui), so nothing reads the file
- * first (decisions.md D133).
+ * An app's icon as a picture (design.html IC-1, IC-5, IC-8). Dashi's own (a `.dashicon`, `iconPath`) is drawn by the
+ * icon engine in the mode in use, lit while its app runs; another app's is the file its entry names, or the generic
+ * icon when the host cannot draw that file (an XPM, a TIFF, a path that is gone). The host says so itself (`Picture`,
+ * @dashi/ui), so nothing reads the file first (decisions.md D133). `style.width` is the tile's side.
  */
 
-import { Picture, type PictureProps } from "@dashi/ui";
-import { Image } from "@mirinjs/metal";
+import { Picture, type PictureProps, useDark } from "@dashi/ui";
+import { View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
-import { iconPath } from "./list.ts";
+import { DashiIcon, dashiconKey, frameOf, GENERIC, type IconLook, otherIconFile, useOtherLook } from "../icons/index.ts";
 
-export function AppIcon({ source, resizeMode, style }: Pick<PictureProps, "source" | "resizeMode" | "style">): ReactNode {
-  const generic = iconPath("generic");
-  const look = { ...(resizeMode ? { resizeMode } : {}), ...(style ? { style } : {}) };
-  return <Picture source={source} {...look} fallback={source === generic ? null : <Image source={generic} {...look} />} />;
+export interface AppIconProps extends Pick<PictureProps, "source" | "resizeMode" | "style"> {
+  /** Its app runs: Hotaru's reflection on Dashi's own icons (IC-5); another app's catches nothing. */
+  lit?: boolean;
+  /** Over its own ground (the default), on the Dock's glass, or the glyph alone (the taskbar). */
+  host?: IconLook["host"];
+}
+
+/** The side an icon is drawn at when its style doesn't say. */
+const DEFAULT_SIDE = 48;
+
+const sideOf = (style: PictureProps["style"]): number => (typeof style?.width === "number" ? style.width : DEFAULT_SIDE);
+const opacityOf = (style: PictureProps["style"]): number => (typeof style?.opacity === "number" ? style.opacity : 1);
+
+export function AppIcon({ source, resizeMode, style, lit = false, host = "solid" }: AppIconProps): ReactNode {
+  const key = dashiconKey(source);
+  if (key !== null) return <DashiIcon name={key} size={sideOf(style)} lit={lit} host={host} opacity={opacityOf(style)} />;
+  return <OtherIcon source={source} resizeMode={resizeMode} style={style} host={host} />;
+}
+
+/**
+ * Another maker's icon (IC-8): on Dashi's milk or as it is, as its look says (others.ts), laid as Dashi's own are; as
+ * the file is until its measure is in (a moment, the first time); the generic icon when the host can't draw it.
+ */
+function OtherIcon({ source, resizeMode, style, host }: Pick<AppIconProps, "source" | "resizeMode" | "style"> & { host: IconLook["host"] }) {
+  const mode = useDark() ? "dark" : "light";
+  const other = useOtherLook(source);
+  const size = sideOf(style);
+  const generic = <DashiIcon name={GENERIC} size={size} host={host} opacity={opacityOf(style)} />;
+  if (!other) {
+    const look = { ...(resizeMode ? { resizeMode } : {}), ...(style ? { style } : {}) };
+    return <Picture source={source} {...look} fallback={generic} />;
+  }
+  const { side, offset } = frameOf(host === "bare" ? "bare" : "tile", size);
+  return (
+    <View style={{ width: size, height: size, opacity: opacityOf(style) }}>
+      <View style={{ position: "absolute", left: offset, top: offset, width: side, height: side }}>
+        <Picture source={otherIconFile(source, other, { mode, host, size })} style={{ width: side, height: side }} fallback={generic} />
+      </View>
+    </View>
+  );
 }

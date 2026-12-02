@@ -4,6 +4,7 @@ export { DockBadges } from "./badges.ts";
 export { DockController } from "./controller.ts";
 export { type DockExtras, startDockExtras } from "./extras.ts";
 export { matchEntry } from "./layout.ts";
+export { setAndonMotion } from "./lib/lamp.tsx";
 export { PinStore } from "./pins.ts";
 export { DockPrefs } from "./prefs.ts";
 export { bottomInset } from "./presenter.ts";

@@ -10144,3 +10144,136 @@ short words, as the rulebook is written.
   the keys are); a run's tile is the agents' mauve under a white glyph.
 - **Undo:** `backgroundColor: focused ? colors.selectionWash : surface.card` in `agents-panel.tsx` and
   `lib/task-cards.tsx`, with every word on it `onSelection`.
+
+### D930. Dashi's icons are SVG pictures the Metal host draws, made by the shell from the `.dashicon` files
+
+- **Date:** 2026-12-02. `v10/mochi-icons` (z3, reversible).
+- **Question:** IC-5 asks for "two baked pictures per icon, off and on, for each mode". Bake PNGs into the package at
+  every size and scale, or draw SVG the host rasterizes?
+- **Choice:** the shell's icon engine (`shell/src/shared/icons/`, a port of the Mochi set's `desk/src/` engine: the
+  reader, Nyūhaku's shapes, Ristretto's gradient, the tile, Hotaru, the 32 and 16) writes each look's SVG once to the
+  cache (`dashi/icons/<look>-<hash>.svg`, as file icons are) and the Metal host rasterizes it once at twice its size
+  (resvg 0.46). Measured: resvg draws the set's SVG as Chrome drew the frames, pixel for pixel to the eye
+  (`40-mochi-icons/resvg-vs-chrome.png`); 500 pictures take 0.1 s to write. Nothing is live; nothing generated is
+  committed; the dev checkout and the installed shell draw the same way.
+- **Undo:** bake PNGs instead and point `iconFile` at them.
+
+### D931. The installed icon theme is hicolor's PNGs, baked by resvg in `build-rpms`
+
+- **Date:** 2026-12-02. z3 (reversible).
+- **Question:** GTK and Qt apps (an Open With list, KDE's launcher) need Dashi's icons by name. Ship the SVG, or PNG?
+  Which rasterizer?
+- **Choice:** PNG at 16, 22, 24, 32, 48, 64, 96, 128, 256 and 512 (`hicolor/<n>x<n>/apps/<id>.png`, the 16 from its
+  own drawing, 22 to 32 from the 32), and the symbolic as `hicolor/symbolic/apps/<id>-symbolic.svg`. Not the SVG:
+  QtSvg draws no masks or filters. Drawn by `crates/dashi-icons` (`dashi-icons-raster`, resvg, MPL-2.0 unmodified as a
+  library), the renderer the shell's host uses; librsvg (ImageMagick) dropped every masked glyph in the test. The
+  shell's desktop entries name `dev.dashi.<app>` (`Icon=`), and `resolveIcon` maps those names back to the engine's own
+  drawing. `spin/build-rpms` bakes into `vendor/icons` (41 s); the `dashi` spec installs it.
+- **Undo:** drop the crate, the bake and the `%files` line; entries name the cache's SVG again.
+
+### D932. The 32 and 16 drawings are picked by points
+
+- **Date:** 2026-12-02. z3 (reversible).
+- **Choice:** mirin doesn't tell React the screen's scale, so a tile under 20 pt draws its 32 px drawing and one under
+  12 pt its 16 (`SMALL_BELOW`); at 1.75 that is 35 and 21 px. A big tile is drawn from the smallest of 24, 32, 48, 64,
+  96, 128, 192 or 256 pt that holds it and scaled down by the GPU, so magnification asks for one picture, not one a frame.
+- **Undo:** `SMALL_BELOW` and `SIZES` in `pictures.ts`.
+
+### D933. The engine keeps the Mochi set's numbers where design.html's text differed
+
+- **Date:** 2026-12-02. z3 (reversible).
+- **Choice:** the tile by night (deep `#212125` at 0.86, veil `#4C4C55` 0.22 → `#0E0E11` 0.24, shadow 50 % and 40 %)
+  and Hotaru by night (σ 110, gain 2, 22 off the glyph, α 1, L 0.76, chroma × 1.25) are the set's `palette.js` and
+  `lit.js`, which drew the approved frames; the guide's table had an earlier round's. design.html now says the set's
+  numbers, bound to `TILE_GLASS` where they are colours.
+- **Undo:** change `TILE_GLASS` and `REFLECTION`.
+
+### D934. The Dock's tile is its Dock twin; everywhere else the solid twin; the taskbar the glyph alone
+
+- **Date:** 2026-12-02. z3 (reversible).
+- **Choice:** NY-4's three ways: in the Dock the tile's deep milk is graded so the Dock's thin glass (at its least α)
+  and the tile's milk together are the tile's (`dockLayers`); where glass is off, the solid twin. The launcher, Files,
+  banners, Settings and menus draw the solid twin. The taskbar draws the glyph with no tile (the frames; the owner
+  didn't object to "no tiles: the bar is the tile").
+- **Undo:** `host` in `AppIcon`'s callers.
+
+### D935. The Dock's tile is 44, 8 apart
+
+- **Date:** 2026-12-02. z3 (reversible).
+- **Choice:** `DOCK.icon` was a 48 slot round a 44 drawn tile; the squircle is drawn to the box, so the box is the
+  frames' 44, 8 apart. The Dock is 4 pt shorter, and the capsule's seat above it comes down 4 (`capsule-place`'s numbers).
+- **Undo:** `DOCK.icon` 48.
+
+### D936. Hotaru's cross-fade lays each picture at its share
+
+- **Date:** 2026-12-02. z3 (reversible).
+- **Choice:** the off picture at 1 − t under the on at t (240 ms ease-out in, 180 ms ease-in out; at once under Reduce
+  Motion); at rest only one is drawn. Laying the on picture over a whole off one doubled the tile's shadow and the
+  Dock twin's milk until the fade ended.
+- **Undo:** `icon.tsx`.
+
+### D937. Andon's lamps are drawn on the milk, mixed towards it, in a row of their own
+
+- **Date:** 2026-12-02. z3 (reversible).
+- **Question:** the compositor draws the bar's blur and milk under all the shell draws; AN-1 puts the lamp between them.
+- **Choice:** the lamp's colour is mixed towards the milk's tint by the milk's α: tint over (lamp over blur) equals
+  lamp′ over (tint over blur) exactly. The lamps are pictures (a blurred plate, a foot's radial ellipse) in a row laid
+  out as the icons are, under them, clipped to the panel (a rectangle: Metal clips no rounded corner), so no lamp
+  lies over a neighbour's tile. Under Reduce Transparency they lie on the solid twin at 0.55 (Dark 0.42).
+- **Undo:** `lamp.tsx`, `andon.ts`.
+
+### D938. The taskbar is one key per app, Windows' click rule per app
+
+- **Date:** 2026-12-02. z3 (reversible). AN-5; the owner: "not text, only icons".
+- **Choice:** Start (the mark) and search open the launcher; then one key per app, its marks a dash per window (three
+  at most). A click starts it, restores it, minimizes its only window in front, or brings its next window forward when
+  it has more. Hover pictures and peek are z6's.
+- **Undo:** the per-window buttons are in git.
+
+### D939. Other apps' icons are measured by ImageMagick, once, off the frame
+
+- **Date:** 2026-12-02. z3 (reversible).
+- **Choice:** the designers' test (`others/src/measure.py`) on 64 × 64 RGBA from `magick` (the dashi package requires
+  it; Preview's limits, the file on standard input under the coder its name says: PNG, SVG, XPM). Until the measure is
+  in, the icon is drawn as it is. Only PNG and SVG go on the squircle (the host draws them inside a picture); an XPM
+  stays as it is. The choice for all is Settings › Appearance › Other apps' icons; the choice for one app is its Dock
+  menu's Icon on Glass and Icon as It Is, kept by its icon's file name (`appearance.otherIconsApps`: every surface
+  knows an icon's path, not always its app's id). A known app's Dark icon and the maker's word are left (IC-8's note).
+- **Undo:** `others.ts` returns null.
+
+### D940. File icons follow the Files frames' marks
+
+- **Date:** 2026-12-02. z3 (reversible). D853's rest.
+- **Choice:** the folder holds Files' tucked sheet; text is three lavender lines, code two green chevrons, a spreadsheet
+  green blocks (by its MIME type), a PDF a pink label with white words: pink's fill where white holds 4.5:1, else its
+  deep tone (by day `#CE1FC1`, deeper than the frame's).
+- **Undo:** `file-icons.ts`.
+
+### D941. A key whose windows are all minimized draws its glyph at 55 %
+
+- **Date:** 2026-12-02. z3 (reversible). AN-2.
+- **Choice:** on the Dock and the taskbar, with its dot alone and no lamp, unlit; the Dock's group of minimized windows
+  keeps its 0.82.
+- **Undo:** `MINIMIZED` in `dock/lib/icon.tsx`.
+
+### D942. The tile's glass is a theme material, `TILE_GLASS`
+
+- **Date:** 2026-12-02. z3 (reversible).
+- **Choice:** the milk's and the smoke's colours live in `@dashi/ui`'s `theme/tile.ts`, and H23 counts them as one of
+  Frost's materials (`allowedColours`). The engine computes the glyph's gradient from Ristretto's tones at run time
+  (`maxChroma`, added to `theme/lib/oklch.ts`).
+- **Undo:** move the values back into the engine.
+
+### D943. A `.dashicon` naming any colour but Ristretto's is refused with one reason
+
+- **Date:** 2026-12-02. z3 (reversible). IC-4.
+- **Choice:** the reader names the file, the key and Ristretto's fifteen; an old palette's names are refused by the
+  same reason, so the code never lists a retired colour (H23).
+- **Undo:** `format.ts`.
+
+### D944. Another maker's lamp takes the known list's hue, else its measured edge's
+
+- **Date:** 2026-12-02. z3 (reversible). AN-2, IC-8.
+- **Choice:** `glow` from `known-icons.json`; else the mean colour of the icon's opaque edge when it is a colour
+  (OKLCH chroma ≥ 0.05); else a white lamp by night and a slate one by day.
+- **Undo:** `otherGlow` in `others.ts`.

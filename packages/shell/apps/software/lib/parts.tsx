@@ -5,6 +5,7 @@ import { ON_COLOUR, RADIUS, toneFor, toneOf, useDark, WEIGHT } from "@dashi/ui";
 import { Image, Text, View } from "@mirinjs/metal";
 import { createContext, useContext } from "react";
 import type { StoreApplet } from "../../../src/shared/applet-store/index.ts";
+import { AppIcon as SquircleIcon } from "../../../src/shared/apps/index.ts";
 import type { CatalogEntry, Installation, InstalledApp, Offer } from "../../../src/shared/software/index.ts";
 import { useImage } from "./hooks.ts";
 
@@ -56,7 +57,7 @@ export function useActions(): Actions {
   return actions;
 }
 
-/** RADIUS.icon is an app icon's corner on its 44 tile; an icon of another size keeps its shape. */
+/** RADIUS.icon was an app icon's corner on its 44 tile: an applet's picture and a letter tile while an icon downloads keep it. */
 const ICON_TILE = 44;
 export const iconRadius = (size: number): number => (RADIUS.icon * size) / ICON_TILE;
 /** A letter tile's initial, as a share of the tile. */
@@ -79,11 +80,16 @@ export function AppIcon({
   const downloaded = useImage(file ? null : (url ?? null), source);
   const dark = useDark();
   const path = file ?? downloaded;
-  // An icon keeps its size in a row short of room: the words beside it give way.
+  // An icon keeps its size in a row short of room: the words beside it give way. An app's sits on the squircle as
+  // everywhere else (IC-8: on Dashi's milk, or its picture cut to the squircle); an applet's is its own picture.
   if (path)
     return (
       <View style={{ width: size, height: size, flexShrink: 0 }}>
-        <Image source={path} style={{ width: size, height: size, borderRadius: iconRadius(size) }} />
+        {source === "flathub" ? (
+          <SquircleIcon source={path} style={{ width: size, height: size }} />
+        ) : (
+          <Image source={path} style={{ width: size, height: size, borderRadius: iconRadius(size) }} />
+        )}
       </View>
     );
   return (

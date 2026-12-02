@@ -1,0 +1,51 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.installer",
+  "name": "Install Dashi",
+  "idea": "An arrow going down into a drive: put Dashi on this computer. Rosewater, Setup Assistant's: Dashi's own setup.",
+  "system": "nyuhaku",
+  "tile": "rosewater",
+  "layers": [
+    {
+      "name": "Arrow",
+      "glyph": [{ "rect": [458, 224, 566, 440], "corner": [30, 30, 0, 0] }, { "poly": [[340, 418], [684, 418], [512, 596]], "corner": [26, 26, 22] }]
+    },
+    {
+      "name": "Drive",
+      "glyph": [{ "rect": [232, 628, 792, 800], "corner": 52 }],
+      "marks": [{ "line": [[308, 714], [556, 714]], "weight": 40 }, { "circle": [700, 714, 28] }]
+    }
+  ],
+  "sizes": {
+    "16": {
+      "layers": [
+        {
+          "name": "Arrow",
+          "glyph": [{ "rect": [7, 2.75, 9, 6.5], "corner": [0.4, 0.4, 0, 0] }, { "poly": [[4.75, 6], [11.25, 6], [8, 9.25]], "corner": [0.3, 0.3, 0.25] }]
+        },
+        {
+          "name": "Drive",
+          "glyph": [{ "rect": [3.5, 10.25, 12.5, 13.25], "corner": 0.9 }],
+          "marks": [{ "circle": [10.5, 11.75, 0.6] }]
+        }
+      ]
+    },
+    "32": {
+      "layers": [
+        {
+          "name": "Arrow",
+          "glyph": [
+            { "rect": [14.5, 7, 17.5, 13.5], "corner": [0.75, 0.75, 0, 0] },
+            { "poly": [[10.75, 12.75], [21.25, 12.75], [16, 18.25]], "corner": [0.6, 0.6, 0.5] }
+          ]
+        },
+        {
+          "name": "Drive",
+          "glyph": [{ "rect": [8, 19.5, 24, 25], "corner": 1.75 }],
+          "marks": [{ "line": [[10.5, 22.5], [17, 22.5]], "weight": 1 }, { "circle": [21, 22.25, 1] }]
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

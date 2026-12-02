@@ -54,6 +54,8 @@ export interface StartDockOptions {
   badges?: DockBadges | null;
   /** The Trash (DK-4); none without it. */
   trash?: DockTrash | null;
+  /** The taskbar's Start and search (AN-5): the launcher. */
+  openLauncher?: () => void;
 }
 
 export interface DockRuntime {
@@ -184,7 +186,7 @@ export function startDock(options: StartDockOptions): DockRuntime {
       // The taskbar takes clicks across the screen; the Dock only on its panel.
       if (taskbar) clickable(null);
       const element = taskbar ? (
-        <Taskbar {...shared} autohide={autohide} />
+        <Taskbar {...shared} autohide={autohide} {...(options.openLauncher ? { openLauncher: options.openLauncher } : {})} />
       ) : (
         <Dock
           {...shared}

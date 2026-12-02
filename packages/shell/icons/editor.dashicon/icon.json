@@ -1,0 +1,43 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.editor",
+  "name": "Text Editor",
+  "idea": "The pilcrow, plain text's own mark: a solid bowl on two stems, in lavender.",
+  "system": "nyuhaku",
+  "tile": "lavender",
+  "layers": [
+    {
+      "name": "Pilcrow",
+      "glyph": [
+        { "rect": [292, 232, 612, 548], "corner": [158, 0, 0, 158], "note": "the bowl" },
+        { "rect": [548, 232, 612, 792], "corner": [0, 0, 22, 22], "note": "the inner stem" },
+        { "rect": [548, 232, 732, 296], "corner": [0, 22, 0, 0], "note": "the bar that joins them" },
+        { "rect": [668, 232, 732, 792], "corner": [0, 22, 22, 22], "note": "the outer stem" }
+      ]
+    }
+  ],
+  "sizes": {
+    "16": {
+      "layers": [
+        {
+          "name": "Pilcrow",
+          "glyph": [{ "rect": [4, 3, 9, 8], "corner": [2.5, 0, 0, 2.5] }, { "rect": [8, 3, 9, 13] }, { "rect": [8, 3, 12, 4] }, { "rect": [11, 3, 12, 13] }]
+        }
+      ]
+    },
+    "32": {
+      "layers": [
+        {
+          "name": "Pilcrow",
+          "glyph": [
+            { "rect": [9, 7, 17, 16], "corner": [4.5, 0, 0, 4.5] },
+            { "rect": [15, 7, 17, 25], "corner": [0, 0, 0.6, 0.6] },
+            { "rect": [15, 7, 23, 9], "corner": [0, 0.6, 0, 0] },
+            { "rect": [21, 7, 23, 25], "corner": [0, 0.6, 0.6, 0.6] }
+          ]
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

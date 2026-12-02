@@ -2,7 +2,7 @@
  * Dashi's own apps that run as their own process (shell/apps/<dir>/main.tsx,
  * built on shell/apps/kit): they are in the launcher, can be kept in the
  * Dock, and their windows are named and drawn properly in the Dock and the
- * menu bar. Adding one is one entry here, its icon in shell/icons/, and its
+ * menu bar. Adding one is one entry here, its `.dashicon` in shell/icons/, and its
  * folder in shell/apps/ (README "First-party apps").
  */
 
@@ -14,7 +14,7 @@ export interface FirstPartySpec {
   /** `dev.dashi.<name>`: the app id its window reports (`runApp`'s `id`). */
   id: string;
   name: string;
-  /** shell/icons/<icon>.svg */
+  /** shell/icons/<icon>.dashicon (design.html IC-4) */
   icon: string;
   /** shell/apps/<dir>/main.tsx */
   dir: string;
@@ -111,7 +111,7 @@ export const FIRST_PARTY: readonly FirstPartySpec[] = [
     id: "dev.dashi.software",
     // The Store (D324): called Software until 0.9, so the old name still finds it.
     name: "Store",
-    icon: "software",
+    icon: "store",
     dir: "software",
     // Add-ons (menu bar applets, launcher extensions) are shelves of the Store, so their words find it too.
     keywords: [

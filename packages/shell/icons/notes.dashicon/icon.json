@@ -1,0 +1,90 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.notes",
+  "name": "Notes",
+  "idea": "A page, three lines cut through it, and a ribbon in the spark marking it, its end hanging above.",
+  "system": "nyuhaku",
+  "tile": "yellow",
+  "spark": "red",
+  "layers": [
+    {
+      "name": "Page",
+      "glyph": [{ "rect": [288, 224, 736, 792], "corner": 64 }],
+      "marks": [
+        { "line": [[352, 474], [672, 474]], "weight": 54 },
+        { "line": [[352, 574], [672, 574]], "weight": 54 },
+        { "line": [[352, 674], [560, 674]], "weight": 54 },
+        {
+          "poly": [[596, 176], [676, 176], [676, 420], [636, 386], [596, 420]],
+          "corner": [10, 10, 10, 14, 10],
+          "weight": 28
+        }
+      ]
+    },
+    {
+      "name": "Ribbon",
+      "glyph": [
+        {
+          "poly": [[596, 176], [676, 176], [676, 420], [636, 386], [596, 420]],
+          "corner": [10, 10, 10, 14, 10],
+          "fill": "spark"
+        }
+      ]
+    }
+  ],
+  "sizes": {
+    "16": {
+      "layers": [
+        {
+          "name": "Page",
+          "glyph": [{ "rect": [4, 3, 12, 13], "corner": 1.25 }],
+          "marks": [
+            { "line": [[5.5, 7.5], [10.5, 7.5]], "weight": 1 },
+            { "line": [[5.5, 9.5], [10.5, 9.5]], "weight": 1 },
+            { "line": [[5.5, 11.5], [9, 11.5]], "weight": 1 },
+            { "rect": [9.25, 2, 11.75, 6.5], "corner": 0.4 }
+          ]
+        },
+        {
+          "name": "Ribbon",
+          "glyph": [
+            {
+              "poly": [[9.75, 2], [11.25, 2], [11.25, 6], [10.5, 5.4], [9.75, 6]],
+              "corner": [0.1, 0.1, 0.1, 0.2, 0.1],
+              "fill": "spark"
+            }
+          ]
+        }
+      ]
+    },
+    "32": {
+      "layers": [
+        {
+          "name": "Page",
+          "glyph": [{ "rect": [8.5, 7, 23.5, 25], "corner": 2 }],
+          "marks": [
+            { "line": [[11, 15], [21, 15]], "weight": 2 },
+            { "line": [[11, 18.5], [21, 18.5]], "weight": 2 },
+            { "line": [[11, 22], [18, 22]], "weight": 2 },
+            {
+              "poly": [[18.5, 5], [21, 5], [21, 12.5], [19.75, 11.5], [18.5, 12.5]],
+              "corner": [0.3, 0.3, 0.3, 0.4, 0.3],
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "name": "Ribbon",
+          "glyph": [
+            {
+              "poly": [[18.5, 5], [21, 5], [21, 12.5], [19.75, 11.5], [18.5, 12.5]],
+              "corner": [0.3, 0.3, 0.3, 0.4, 0.3],
+              "fill": "spark"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

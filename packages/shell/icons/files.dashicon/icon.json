@@ -1,0 +1,54 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.files",
+  "name": "Files",
+  "idea": "A solid blue folder; its back and tab, and a sheet tucked in it, lie behind the frost.",
+  "system": "nyuhaku",
+  "tile": "blue",
+  "layers": [
+    {
+      "name": "Back and tab",
+      "back": [
+        {
+          "poly": [[252, 700], [252, 300], [448, 300], [500, 352], [772, 352], [772, 700]],
+          "corner": [60, 44, 30, 30, 44, 60]
+        },
+        { "rect": [300, 376, 724, 560], "corner": 26, "fill": "paper" }
+      ]
+    },
+    { "name": "Folder", "glyph": [{ "rect": [252, 420, 772, 728], "corner": [40, 40, 60, 60] }] }
+  ],
+  "sizes": {
+    "16": {
+      "layers": [
+        {
+          "name": "Folder",
+          "glyph": [
+            {
+              "poly": [[4, 12], [4, 4.5], [7, 4.5], [8, 5.5], [12, 5.5], [12, 12]],
+              "corner": [1, 0.5, 0.3, 0.3, 0.5, 1],
+              "opacity": 0.45
+            },
+            { "rect": [4, 7, 12, 12], "corner": [0.6, 0.6, 1, 1] }
+          ]
+        }
+      ]
+    },
+    "32": {
+      "layers": [
+        {
+          "name": "Back and tab",
+          "back": [
+            {
+              "poly": [[8, 22], [8, 9], [13.5, 9], [15, 10.5], [24, 10.5], [24, 22]],
+              "corner": [1.6, 1, 0.5, 0.5, 1, 1.6]
+            },
+            { "rect": [9.5, 11.5, 22.5, 16], "corner": 0.8, "fill": "paper" }
+          ]
+        },
+        { "name": "Folder", "glyph": [{ "rect": [8, 13, 24, 23], "corner": [1.2, 1.2, 1.6, 1.6] }] }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

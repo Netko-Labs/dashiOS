@@ -131,6 +131,8 @@ the same change.
   model database is `data/models/`, a captured laptop `data/fixtures/`.
 - `crates/dashi-secretd` - the vault (`docs/secrets.md`): secrets agents can use but never read, its PAM helper, and the Secret Service bridge.
 - `crates/dashi-voice` - Dashi's voice (`docs/voice.md`): speech to text and text to speech on this machine, a user service on a socket; its models are fetched, never packaged.
+- `crates/dashi-icons` - the build tool that bakes Dashi's icons (`packages/shell/icons/*.dashicon`) into the installed
+  icon theme, hicolor's PNGs, with resvg as the Metal host draws them; `spin/build-rpms` runs it, nothing ships it.
 - `crates/dashi-term` - the terminal engine on libghostty-vt; a Cargo workspace of its own
   (its own `Cargo.lock`), checked like the others.
 - `packages/shell` - `@dashi/shell`: session supervisor (`src/session.ts`), shell

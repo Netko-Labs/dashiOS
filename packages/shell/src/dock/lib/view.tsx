@@ -152,6 +152,7 @@ export function Dock(props: DockProps) {
         badges={useBadges(badges)}
         trash={trash ? { full: trashFull } : null}
         magnifyAt={magnifying && hovered ? hovered.index : null}
+        hoverKey={still && hovered ? hovered.key : null}
         tiles={tiles}
         onPanel={(bounds) => {
           panelBounds.current = bounds;

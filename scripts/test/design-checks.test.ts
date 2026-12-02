@@ -86,6 +86,7 @@ describe("H23 Mochi's colour rules", () => {
       RISTRETTO: { mauve: { dark: "#C273FF", deep: { words: "#AD33F8", glyphs: "#C16EFF" } } },
       RISTRETTO_NEUTRALS: { dark: { line: "#FFFFFF1A" } },
       GLASS: { levels: { thin: { light: { tint: "#F6F6F8", solid: "#ECECEF" }, dark: { tint: "#161618", solid: "#161618" } } } },
+      TILE_GLASS: { light: { deep: { colour: "#FCFCFE", alpha: 0.6 } } },
     };
     expect(darkPairs(theme).map((p) => p.what)).toEqual([
       "darkColors.selection",
@@ -94,7 +95,7 @@ describe("H23 Mochi's colour rules", () => {
       "RISTRETTO.mauve.deep.glyphs",
     ]);
     expect(blackOnColour(theme).map((hit) => hit.code)).toEqual(["darkColors.selection: #111113 on #9BD12E"]);
-    expect([...allowedColours(theme)].sort()).toEqual(["#000000", "#161618", "#AD33F8", "#C16EFF", "#C273FF", "#ECECEF", "#F6F6F8", "#FFFFFF"]);
+    expect([...allowedColours(theme)].sort()).toEqual(["#000000", "#161618", "#AD33F8", "#C16EFF", "#C273FF", "#ECECEF", "#F6F6F8", "#FCFCFE", "#FFFFFF"]);
   });
   test("colours as the theme writes them", () => {
     expect(rgba("#fff")).toEqual([255, 255, 255, 1]);

@@ -36,6 +36,11 @@ const ACCENT: Binding = {
     stores.settings.patch("appearance", { accent: isAccentName(value) && value !== DEFAULT_ACCENT ? value : undefined });
   },
 };
+/** Other apps' icons (IC-8): on glass (the default) or as they are. */
+const OTHER_ICON_OPTIONS: readonly ChoiceOption[] = [
+  { value: "glass", label: "On glass" },
+  { value: "as-is", label: "As they are" },
+];
 const FRAME_RATE_OPTIONS: readonly ChoiceOption[] = FRAME_RATES.map((rate) => ({ value: rate, label: `${rate} fps` }));
 export const APPEARANCE_ROWS = [
   {
@@ -144,6 +149,16 @@ export const APPEARANCE_ROWS = [
     kind: "switch",
     value: storedSwitch("appearance", "tintGlass", true),
     agent: "tint_glass",
+  },
+  {
+    id: "appearance/other-icons",
+    glyph: DISPLAY,
+    title: "Other apps' icons",
+    detail: "On Dashi's milk glass, at one size with Dashi's own; or as their makers drew them.",
+    keywords: ["icons", "app icons", "other apps", "third-party", "squircle", "glass", "as they are"],
+    kind: "choice",
+    options: OTHER_ICON_OPTIONS,
+    value: storedChoice("appearance", "otherIcons", "glass", OTHER_ICON_OPTIONS),
   },
   {
     id: "appearance/glass-for-apps",

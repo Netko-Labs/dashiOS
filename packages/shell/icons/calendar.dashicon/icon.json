@@ -1,0 +1,77 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.calendar",
+  "name": "Calendar",
+  "idea": "A page on two rings; the days cut through it, today the largest.",
+  "system": "nyuhaku",
+  "tile": "red",
+  "layers": [
+    {
+      "name": "Page",
+      "glyph": [{ "rect": [300, 330, 724, 744], "corner": 76 }],
+      "marks": [
+        { "line": [[412, 268], [412, 392]], "weight": 96 },
+        { "line": [[612, 268], [612, 392]], "weight": 96 },
+        { "circle": [394, 482, 23] },
+        { "circle": [470, 482, 23] },
+        { "circle": [554, 482, 23] },
+        { "circle": [630, 482, 23] },
+        { "circle": [394, 566, 23] },
+        { "circle": [470, 566, 23] },
+        { "circle": [554, 566, 48] },
+        { "circle": [630, 566, 23] },
+        { "circle": [394, 650, 23] },
+        { "circle": [470, 650, 23] },
+        { "circle": [554, 650, 23] },
+        { "circle": [630, 650, 23] }
+      ]
+    },
+    {
+      "name": "Rings",
+      "glyph": [{ "line": [[412, 268], [412, 392]], "weight": "glyph" }, { "line": [[612, 268], [612, 392]], "weight": "glyph" }]
+    }
+  ],
+  "sizes": {
+    "16": {
+      "layers": [
+        {
+          "name": "Page",
+          "glyph": [{ "rect": [4.5, 5.5, 11.5, 12], "corner": 1.4 }],
+          "marks": [
+            { "line": [[6.5, 4], [6.5, 6]], "weight": 2.4 },
+            { "line": [[9.5, 4], [9.5, 6]], "weight": 2.4 },
+            { "circle": [9, 9.25, 1.2] },
+            { "circle": [6.75, 9.25, 0.6] }
+          ]
+        },
+        {
+          "name": "Rings",
+          "glyph": [{ "line": [[6.5, 4], [6.5, 6]], "weight": 1 }, { "line": [[9.5, 4], [9.5, 6]], "weight": 1 }]
+        }
+      ]
+    },
+    "32": {
+      "layers": [
+        {
+          "name": "Page",
+          "glyph": [{ "rect": [9.25, 10.25, 22.75, 23.75], "corner": 2.6 }],
+          "marks": [
+            { "line": [[12.75, 8.25], [12.75, 11.75]], "weight": 3.6 },
+            { "line": [[19.25, 8.25], [19.25, 11.75]], "weight": 3.6 },
+            { "circle": [12.5, 16.5, 1] },
+            { "circle": [16, 16.5, 1] },
+            { "circle": [12.5, 20, 1] },
+            { "circle": [16, 20, 1] },
+            { "circle": [19.5, 20, 1] },
+            { "circle": [19.5, 16.5, 1.9] }
+          ]
+        },
+        {
+          "name": "Rings",
+          "glyph": [{ "line": [[12.75, 8.25], [12.75, 11.75]], "weight": 1.5 }, { "line": [[19.25, 8.25], [19.25, 11.75]], "weight": 1.5 }]
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

@@ -8,7 +8,7 @@ import { expect, test } from "bun:test";
 import { Avatar, Picture } from "@dashi/ui";
 import { type NativeEvent, type NativeTransport, render, Text } from "@mirinjs/metal";
 import type { ReactElement } from "react";
-import { AppIcon, iconPath, resolveIcon } from "../src/shared/apps/index.ts";
+import { AppIcon, resolveIcon } from "../src/shared/apps/index.ts";
 import { FORMATS } from "../src/shared/files/index.ts";
 import { settle } from "./support/time.ts";
 
@@ -54,7 +54,8 @@ test("an icon by path is handed over as it is, and the generic icon stands in wh
   const drawn = await mount(<AppIcon source="/opt/app/icon.xpm" style={{ width: 22, height: 22 }} />);
   expect(drawn.images()[0]?.props).toMatchObject({ src: "/opt/app/icon.xpm", onError: true });
   await drawn.fails();
-  expect(drawn.images().map((image) => image.props?.src)).toEqual([iconPath("generic")]);
+  // The generic icon (IC-1): Dashi's tile for an app with no icon of its own, its picture from the icon engine.
+  expect(drawn.images().map((image) => String(image.props?.src))).toEqual([expect.stringContaining("/dashi/icons/generic-light-solid-off-")]);
   drawn.root.unmount();
 });
 
