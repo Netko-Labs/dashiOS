@@ -105,10 +105,27 @@ test("the chosen pane is the chosen row: the accent's wash under the text by day
     expect(chosen?.props.background).toBe(colors.selectionWash);
     const words = JSON.stringify(chosen);
     expect(words).toContain(`"color":"${colors.onSelection}"`);
-    // Its tile stays as it is, its pane's colour (SE-18), not the "on" fill (SE-2).
-    const knob = (chosen?.children ?? []).find(isNode);
+    // Its tile stays as it is, its pane's colour (SE-18), not the "on" fill (SE-2); the chosen row's bar comes first.
+    const bar = view.id(`sidebar:${FIRST_PANE}:bar`);
+    const knob = (chosen?.children ?? []).filter(isNode).find((child) => child.props.id !== bar);
     expect(knob?.props.background).toBe(toneOf(paneColour(FIRST_PANE), dark).tile);
     view.root.unmount();
   }
   expect(darkColors.onSelection).toBe("#FFFFFF");
+});
+
+test("the chosen pane says so with a shape: a bar by day in the accent's ink, a tick by day and by night (CO-9, D1105)", async () => {
+  for (const [dark, colors] of [
+    [false, lightColors],
+    [true, darkColors],
+  ] as const) {
+    const view = await mount(dark);
+    const bar = find(view.tree(), view.id(`sidebar:${FIRST_PANE}:bar`));
+    // By night the deep tone says it alone: no bar.
+    if (dark) expect(bar).toBeUndefined();
+    else expect(bar?.props.background).toBe(colors.accentInk);
+    const tick = find(view.tree(), view.id(`sidebar:${FIRST_PANE}:tick`));
+    expect(JSON.stringify(tick)).toContain(`"color":"${dark ? colors.onSelection : colors.accentInk}"`);
+    view.root.unmount();
+  }
 });

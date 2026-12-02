@@ -6,7 +6,8 @@
  * person's text size (measures.ts). One line each (VS-2), except a question
  * asked in place (an add-on's "Get …?", which says what it can reach): it
  * wraps, and the row grows to hold it. The selected row is the chosen row's
- * look (CO-9): a wash of the accent by day, its deep tone under white by night.
+ * look (CO-9): a wash of the accent and a bar by day, its deep tone under white
+ * by night, a tick before its end (decisions.md D1105).
  *
  * At the right end a row shows one thing: a setting's control (its switch,
  * which Space flips, or its value), else the key that does it (a menu
@@ -14,7 +15,7 @@
  * else its kind. Keys are drawn as glyphs (@dashi/ui Shortcut).
  */
 
-import { CHEVRON_RIGHT, type Palette, RADIUS, Shortcut, SPACE, Switch, useColors, WEIGHT } from "@dashi/ui";
+import { CHEVRON_RIGHT, ChosenBar, ChosenTick, type Palette, RADIUS, Shortcut, SPACE, Switch, useColors, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { AppIcon } from "../../shared/apps/index.ts";
 import type { Row, RowIcon, Tone } from "../row-model.ts";
@@ -188,6 +189,7 @@ export function ResultRow({ row, selected, onPress, onHover, onContextMenu, digi
       {...(onContextMenu ? { onContextMenu } : {})}
       {...(access ?? {})}
       style={{
+        position: "relative",
         flexDirection: "row",
         alignItems: "center",
         gap: SPACE.gap,
@@ -200,6 +202,7 @@ export function ResultRow({ row, selected, onPress, onHover, onContextMenu, digi
         ...(selected ? { backgroundColor: colors.selectionWash } : {}),
       }}
     >
+      {selected && <ChosenBar testID={`launcher:row:${row.id}:bar`} />}
       <Icon icon={row.icon} m={m} {...(row.agent ? { agent: row.agent } : {})} />
       <View style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: SPACE.m }}>
         <Title row={row} ink={ink} m={m} />
@@ -228,6 +231,7 @@ export function ResultRow({ row, selected, onPress, onHover, onContextMenu, digi
           </View>
         )}
       </View>
+      {selected && <ChosenTick testID={`launcher:row:${row.id}:tick`} />}
       <RowEnd row={row} digit={digit} quiet={quiet} selected={selected} m={m} />
       {row.stop && onStop && <StopSquare id={row.id} onStop={onStop} />}
       {row.more && <Svg markup={CHEVRON_RIGHT} size={m.detail} color={quiet} />}

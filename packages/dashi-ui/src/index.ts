@@ -132,7 +132,7 @@ export { RADIO_MARK, RadioMark } from "./radio-mark.tsx";
 export { defaultScale, isBuiltIn, SCALES, type ScreenSize } from "./scale.ts";
 export { placeholderAt, SEARCH_FIELD, SearchField, type SearchFieldProps } from "./search-field.tsx";
 export { type MorePill, type PillsLaid, PillsWrapped, pillsWrapped, SEGMENTED, SEGMENTED_WINDOW, Segmented, type SegmentedProps } from "./segmented.tsx";
-export { type RowLook, rowLook, TextSelectionLook } from "./selection.tsx";
+export { CHOSEN_BAR, CHOSEN_TICK, ChosenBar, ChosenTick, type RowLook, rowLook, TextSelectionLook } from "./selection.tsx";
 export { SHEET_MARGIN, SHEET_RADIUS, Sheet, SheetCard, type SheetPlace, type SheetProps, sheetBodyRoom, sheetWidth } from "./sheet.tsx";
 export { KEY_GLYPHS, Shortcut, shortcutParts } from "./shortcut.tsx";
 export { railTip, SIDEBAR, SIDEBAR_ROW_HEIGHT, SidebarItem, type SidebarItemProps } from "./sidebar.tsx";

@@ -4,7 +4,22 @@
  * arrows choose as they go: KB-1), not a button.
  */
 
-import { Knob, ON_COLOUR, pill, type RistrettoName, rowLook, SPACE, TYPE, toneOf, useColors, useControlColors, useDark, WEIGHT } from "@dashi/ui";
+import {
+  ChosenBar,
+  ChosenTick,
+  Knob,
+  ON_COLOUR,
+  pill,
+  type RistrettoName,
+  rowLook,
+  SPACE,
+  TYPE,
+  toneOf,
+  useColors,
+  useControlColors,
+  useDark,
+  WEIGHT,
+} from "@dashi/ui";
 import { type Bounds, Text, View } from "@mirinjs/metal";
 import { SIDEBAR } from "./sidebar-measures.ts";
 
@@ -57,6 +72,7 @@ export function PaneRow({
       style={{
         height: SIDEBAR.row,
         flexShrink: 0,
+        position: "relative",
         flexDirection: "row",
         alignItems: "center",
         gap: PANE_ROW.afterKnob,
@@ -68,6 +84,7 @@ export function PaneRow({
         focusRingColor: colors.focus,
       }}
     >
+      {selected && <ChosenBar testID={`${testID}:bar`} />}
       <Knob glyph={glyph} size={SIDEBAR.knob} glyphSize={PANE_ROW.glyph} colour={colour} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text
@@ -85,6 +102,7 @@ export function PaneRow({
         </View>
       )}
       {badge !== undefined && badge > 0 && <Waiting testID={`${testID}:badge`} count={badge} />}
+      {selected && <ChosenTick testID={`${testID}:tick`} />}
     </View>
   );
 }

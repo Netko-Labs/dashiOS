@@ -11332,3 +11332,21 @@ short words, as the rulebook is written.
 - **Cost:** "s" in the launcher is Settings now (the shell's own app wins the tie with Software), and "ss" no longer
   finds it by its initials. A person who learned the old names finds them by search only.
 - **Undo:** revert the T5 commit; the strings are all in it.
+
+### D1105. The chosen row says it with a shape: a bar by day, a tick on a choice of one
+
+- **Date:** 2026-12-02. `v10/r-type` (T4, the roast's accessibility critic, `mock-state`; challenges CO-9; reversible).
+- **Question:** CO-9 made the chosen row a 20 % wash of the accent by day, "no bar" (D834). The critic measured the
+  launcher's chosen row at 1.45:1 against the rows round it, with nothing else to tell it: the person arrowing down
+  the list, who most needs "where am I", got the weakest cue, and only in Light. By night the deep tone is strong.
+- **Choice:** the wash stays; by day a bar 4 wide at the row's left edge (2 in, 8 from its top and foot, radius 2) in
+  the accent's ink, 6:1 on the wash; by night no bar (the deep tone says it). On a row that is a choice of one (the
+  kit's `SidebarItem` and `PickRow`, Settings' sidebar, the launcher, Force Quit) a 12 tick at its end, the accent's
+  ink by day and white on the deep tone by night. Notes' list takes the bar alone: a tick on a note reads as "done".
+  Tables keep the wash alone: their first column starts 5 in, where the bar would sit on its words. Without focus the
+  bar and the tick are the sub, so chosen-but-unfocused never reads as on. One piece each in the kit (`ChosenBar`,
+  `ChosenTick`, `selection.tsx`), so every surface draws them alike.
+- **Cost:** a chosen row is busier: three marks (wash, bar, tick) where Mochi drew one; the tick takes 12 + a gap at
+  the row's end, so a long name gives way a little sooner. The Installer's rows and Calculator's tape keep the wash
+  alone for now.
+- **Undo:** drop `ChosenBar` and `ChosenTick` from their rows and CO-9's two sentences.

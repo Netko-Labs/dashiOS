@@ -1,17 +1,66 @@
 /**
- * One selection look (docs/design.html, CO-9; decisions.md D834): a chosen row
- * in a list, a table or a sidebar sits by day on a 20 % wash of the accent
- * under the text, and by night on the accent's deep tone under white, never a
- * dim wash (CO-14). There is no bar. Selected text in a field is the same
- * accent, washed deeper by day under the field's own words, and by night the
- * deep tone under white (`textSelection`, `TextSelectionLook`). In a window
- * without focus the selection is neutral (theme/on-glass.ts).
+ * One selection look (docs/design.html, CO-9; decisions.md D834, D1105): a
+ * chosen row in a list, a table or a sidebar sits by day on a 20 % wash of the
+ * accent under the text, and by night on the accent's deep tone under white,
+ * never a dim wash (CO-14). A shape says it too, never the wash alone: by day a
+ * bar at the row's left edge (`ChosenBar`), and on a row that is a choice of
+ * one (a sidebar, a pick row, the launcher) a tick at its end (`ChosenTick`),
+ * by day and by night. Selected text in a field is the same accent, washed
+ * deeper by day under the field's own words, and by night the deep tone under
+ * white (`textSelection`, `TextSelectionLook`). In a window without focus the
+ * selection is neutral (theme/on-glass.ts), and so are its bar and tick.
  */
 
-import { TextInputDefaults, useHostProtocol } from "@mirinjs/metal";
-import type { ReactNode } from "react";
-import { CLEAR, useColors, useDark } from "./theme/index.ts";
+import { Svg, TextInputDefaults, useHostProtocol, View } from "@mirinjs/metal";
+import { type ReactNode, useContext } from "react";
+import { CHECK } from "./glyphs.ts";
+import { CLEAR, RADIUS, SPACE, useColors, useDark, WindowFocusContext } from "./theme/index.ts";
 import type { Palette } from "./theme/palette.ts";
+
+/** The chosen row's bar (CO-9, D1105): 4 wide, 2 in from the row's left edge, 8 in from its top and foot. */
+export const CHOSEN_BAR = { width: 4, left: SPACE.xxs, inset: SPACE.m } as const;
+/** The chosen row's tick at its end (CO-9, D1105). */
+export const CHOSEN_TICK = 12;
+
+/**
+ * By day, the bar at a chosen row's left edge, in the accent's ink (6:1 on the wash, where the wash is 1.45:1 on
+ * the rows round it); by night none, the deep tone says it. Without focus it is the sub: a shape, never "on". The
+ * row that draws it is its first child's box (`position: "relative"`); a short row passes a smaller `inset`. A
+ * table's row keeps the wash alone: its first column starts 5 in, where the bar would sit on its words.
+ */
+export function ChosenBar({ testID, inset = CHOSEN_BAR.inset }: { testID?: string; inset?: number }) {
+  const colors = useColors();
+  const dark = useDark();
+  const focused = useContext(WindowFocusContext);
+  if (dark) return null;
+  return (
+    <View
+      {...(testID !== undefined ? { testID } : {})}
+      style={{
+        position: "absolute",
+        left: CHOSEN_BAR.left,
+        top: inset,
+        bottom: inset,
+        width: CHOSEN_BAR.width,
+        borderRadius: RADIUS.thumb,
+        backgroundColor: focused ? colors.accentInk : colors.textMuted,
+      }}
+    />
+  );
+}
+
+/** A chosen row's tick at its end: the accent's ink by day, white on the deep tone by night, the sub without focus. */
+export function ChosenTick({ testID }: { testID?: string }) {
+  const colors = useColors();
+  const dark = useDark();
+  const focused = useContext(WindowFocusContext);
+  const ink = !focused ? colors.textMuted : dark ? colors.onSelection : colors.accentInk;
+  return (
+    <View {...(testID !== undefined ? { testID } : {})} style={{ flexShrink: 0 }}>
+      <Svg markup={CHECK} size={CHOSEN_TICK} color={ink} />
+    </View>
+  );
+}
 
 /** A row's colors, selected or not: its ground and hover, its words, its quiet words, its glyphs. */
 export interface RowLook {
