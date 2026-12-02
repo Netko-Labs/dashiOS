@@ -9,7 +9,7 @@ import type { Compositor } from "../compositor/index.ts";
 import { AutoRefresh, MirrorStore, rateOnPower } from "../display-config/index.ts";
 import { bottomInset, dockSign } from "../dock/index.ts";
 import { startLostCardWatch } from "../graphics/index.ts";
-import { keepAwake, keepAwakeEntries } from "../inhibit/index.ts";
+import { KeepAwakePopover, type KeepAwakeSource } from "../keepawake/index.ts";
 import { type Laptop, laptopEntries, startLaptop } from "../laptop/index.ts";
 import { OverflowRow } from "../menubar/index.ts";
 import { extraEntries, type Menus, type StatusMenuAction, startMenus, useMenus } from "../menus/index.ts";
@@ -142,23 +142,25 @@ function startAutoRefresh({ compositor, stores, desktops, look, system, guards, 
 
 interface MenusNeeds extends MachineNeeds {
   machine: Machine;
+  /** Keep Awake (boot/keep-awake.ts): its tile and page in Control Center, and its menu under the bean. */
+  keepAwake: KeepAwakeSource;
   arranging: Arranging;
   switches: Switches;
   settingsApps: SettingsApps;
   handoffPanel: Parameters<typeof startMenus>[0]["agentsPanel"];
 }
 
-/** The battery panel's stores, and the rows the laptop and what keeps it awake add to it. */
-function batteryPanel({ stores, system, catalog, programs, machine }: MenusNeeds): Parameters<typeof startMenus>[0]["battery"] {
+/** The battery panel's stores, and the rows the laptop adds to it (what keeps it awake is Keep Awake's menu: keepawake/). */
+function batteryPanel({ stores, system, programs, machine }: MenusNeeds): Parameters<typeof startMenus>[0]["battery"] {
   const { laptop } = machine;
   return {
     system: system.system.store,
     monitor: programs.batteryMonitor,
     // The graphics card's holders are read again as the panel opens.
     refresh: () => void laptop.graphics.refresh(),
-    // What the laptop adds (the charge, the card's holders: laptop/menu.ts) and what keeps it awake (inhibit/menu.ts).
-    extras: () => [
-      ...laptopEntries<StatusMenuAction>(
+    // What the laptop adds (the charge, the card's holders: laptop/menu.ts).
+    extras: () =>
+      laptopEntries<StatusMenuAction>(
         {
           laptop: laptop.store.getSnapshot(),
           modes: laptop.modes.getSnapshot(),
@@ -168,8 +170,6 @@ function batteryPanel({ stores, system, catalog, programs, machine }: MenusNeeds
         },
         (action) => ({ kind: "laptop", action }),
       ),
-      ...keepAwakeEntries(keepAwake().awake(), (id) => catalog.installedApp(id)?.name ?? id, { kind: "allow-sleep" as const }),
-    ],
   };
 }
 
@@ -235,12 +235,12 @@ export function startBarMenus(needs: MenusNeeds): BarMenus {
         ? programs.extras.choose(action.key, action.id)
         : action.kind === "laptop"
           ? laptop.run(action.action)
-          : action.kind === "allow-sleep"
-            ? keepAwake().ignoreAll()
-            : needs.settingsWindows.settingsApp.open("battery"),
+          : needs.settingsWindows.settingsApp.open("battery"),
     laptop,
     statusClosed: (key) => programs.extras.menuClosed(key),
     agentsPanel: agentsPanelWithTasks(needs.handoffPanel, late),
+    keepAwake: needs.keepAwake,
+    keepAwakeMenu: ({ right, close, escape }) => <KeepAwakePopover source={needs.keepAwake} right={right} close={close} escape={escape} />,
     // "…": the status items the bar had no room for, each working as it does there (bar-overflow.tsx).
     overflowRow: ({ right, keys, close, escape }) => (
       <OverflowRowFor menus={late.get("menus")} programs={programs} system={system} right={right} keys={keys} close={close} escape={escape} />

@@ -63,6 +63,7 @@ export function startSettingsApps(compositor: Compositor | null, system: SystemS
       battery: late.get("batteryMonitor"),
       laptop: late.get("laptop"),
       refresh: late.get("autoRefresh"),
+      keepAwake: late.peek("keepAwake")?.source ?? null,
       settingsPlace: windowPlaceOf(compositor, SETTINGS_APP_ID),
     }));
   return { forceQuit, paneServicesOf };

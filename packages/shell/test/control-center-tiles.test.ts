@@ -32,6 +32,7 @@ const laptop: ControlSnapshot = {
   hotspot: false,
   mirroring: null,
   playing: null,
+  keepAwake: null,
 };
 
 const desktop: ControlSnapshot = {

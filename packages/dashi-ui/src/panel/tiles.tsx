@@ -31,6 +31,8 @@ export const TILE = {
   /** How much tighter an on knob's corner is than its tile's. */
   knobTuck: SPACE.xs,
   glyph: 18,
+  /** The glyph leading a wide tile's second line (`detailGlyph`). */
+  detailGlyph: 12,
   chipRadius: 10,
   bar: 8,
   /** Where a standing slider's level and glyph sit from its ends. */
@@ -48,6 +50,8 @@ export interface TileLook {
   on: boolean;
   /** An applet's control while the applet isn't running: its last state, dimmed. */
   dim?: boolean;
+  /** A small glyph leading a wide tile's second line (Keep Awake's laptop: the lid option is on). */
+  detailGlyph?: string;
 }
 
 /** A press anywhere on a round tile, or on a wide tile's knob. */
@@ -111,9 +115,16 @@ export function WideTile({ look, onToggle, onOpen }: { look: TileLook } & TilePr
           {look.title}
         </Text>
         {look.detail !== null && (
-          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: ink, opacity: OPACITY.soft }}>
-            {look.detail}
-          </Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.xxs, opacity: OPACITY.soft }}>
+            {look.detailGlyph !== undefined && (
+              <View testID={`${look.testID}-detail-glyph`}>
+                <Svg markup={look.detailGlyph} size={TILE.detailGlyph} color={ink} />
+              </View>
+            )}
+            <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: ink }}>
+              {look.detail}
+            </Text>
+          </View>
         )}
       </View>
     </View>

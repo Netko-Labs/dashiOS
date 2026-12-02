@@ -69,8 +69,8 @@ export function statusRoom(barWidth: number, menusWidth: number, padding: number
   return Math.max(0, barWidth - padding - menusWidth - MENU_GAP);
 }
 
-/** When Sound, Wi-Fi and the moon go: after every extra. */
-export const GOES = { sound: 10_000, network: 10_001, dnd: 10_002 } as const;
+/** When Sound, Wi-Fi and the moon go: after every extra; Keep Awake's quiet bean before them, its bean on after them. */
+export const GOES = { keepAwakeOff: 9_999, sound: 10_000, network: 10_001, dnd: 10_002, keepAwakeOn: 10_003 } as const;
 
 /** An extra's turn: the store keeps the newest first, so the newest goes first. */
 export const extraGoes = (index: number): number => index;

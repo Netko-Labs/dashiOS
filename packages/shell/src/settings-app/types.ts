@@ -11,6 +11,7 @@ import type { AnswererChoice, HarnessId } from "../agents/index.ts";
 import type { RefreshChoice, VrrMode } from "../display-config/index.ts";
 import type { DockSettings } from "../dock/settings.ts";
 import type { InputMethodName } from "../input-method.ts";
+import type { KeepAwakeSection } from "../keepawake/types.ts";
 import type { PersonaSection } from "../persona/index.ts";
 import type { GraphicsSettings, PowerSection } from "../power/index.ts";
 import type { KeyboardSettings, MouseSettings, TouchpadSettings } from "../settings/index.ts";
@@ -187,6 +188,8 @@ export interface SettingsData {
   spaces: SpacesSettings;
   /** Power modes, the charge limit, the processor (power/modes/settings.ts). */
   power: PowerSection;
+  /** Keep Awake's remembered choices (keepawake/settings.ts). */
+  keepAwake: KeepAwakeSection;
   /** The graphics card's mode (graphics/). */
   graphics: GraphicsSettings;
   /** The launcher's aliases and keys. */

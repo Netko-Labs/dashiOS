@@ -12,6 +12,7 @@ import type { BatteryMonitor } from "../battery/index.ts";
 import type { BluetoothStore } from "../bluetooth/index.ts";
 import type { DeviceStore } from "../control-center/index.ts";
 import type { AutoRefresh } from "../display-config/index.ts";
+import type { KeepAwakeSource } from "../keepawake/types.ts";
 import type { Laptop } from "../laptop/index.ts";
 import { holdingBar } from "../menubar/bar-hold.ts";
 import { fakeNetInfo, NetInfoStore, nmcliNetInfo } from "../network/index.ts";
@@ -71,6 +72,8 @@ export interface PaneServices extends SharedStores {
   laptop: Laptop | null;
   /** Automatic refresh rate for the built-in screen (display-config/auto-refresh.ts); null without the display manager. */
   refresh: AutoRefresh | null;
+  /** Keep Awake (keepawake/): its group in Battery & power; null in tests and before it starts. */
+  keepAwake: KeepAwakeSource | null;
   account: AccountStore;
   /** Opens the password sheet; `needsCurrent` asks for the current password first. */
   changePassword(needsCurrent: boolean): void;
@@ -90,6 +93,8 @@ export interface ServicesOptions {
   laptop?: Laptop | null;
   /** The shell's Automatic refresh rate. */
   refresh?: AutoRefresh | null;
+  /** The shell's Keep Awake. */
+  keepAwake?: KeepAwakeSource | null;
   /** Where Settings' window is, for the password sheet to hang from (accounts/prompt.tsx). */
   settingsPlace?: () => Promise<WindowPlace | null>;
 }
@@ -111,6 +116,7 @@ export function createPaneServices(options: ServicesOptions): PaneServices {
     battery: options.battery ?? null,
     laptop: options.laptop ?? null,
     refresh: options.refresh ?? null,
+    keepAwake: options.keepAwake ?? null,
     netinfo: new NetInfoStore(fake ? fakeNetInfo() : nmcliNetInfo(run)),
     inputs: new SoundStore(inputsOf(shared.audio)),
     levels: new LevelsStore(fake ? shadowLevels(real) : real, (volume) => system.publish("volume", volume)),

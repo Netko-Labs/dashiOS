@@ -9,6 +9,7 @@ import type { Compositor, CompositorWindow } from "../compositor/index.ts";
 import type { AppletTileSource, ControlCenterProps, LayoutStore } from "../control-center/index.ts";
 import type { MirrorStore } from "../display-config/index.ts";
 import type { DockMenuAction } from "../dock/types.ts";
+import type { KeepAwakeSource } from "../keepawake/types.ts";
 import type { Laptop } from "../laptop/index.ts";
 import type { NotificationStore } from "../notifications/index.ts";
 import type { SharedStores } from "../settings-app/services.ts";
@@ -68,6 +69,10 @@ export interface MenusOptions {
   statusClosed?(key: string): void;
   /** The agents' panel under their mark (agents-panel/agents-panel.tsx). */
   agentsPanel?: (props: { right: number; focus: string | null; close: () => void }) => ReactElement;
+  /** Keep Awake (keepawake/): its Control Center tile and page. */
+  keepAwake?: KeepAwakeSource;
+  /** Keep Awake's menu under its bean (keepawake/panel.tsx), drawn by its owner; `escape` is its Esc. */
+  keepAwakeMenu?: (props: { right: number; close: () => void; escape: () => void }) => ReactElement;
   /** "…"'s row of the status items that didn't fit (bar-overflow.tsx). */
   overflowRow?: (props: { right: number; keys: readonly string[]; close: () => void; escape: () => void }) => ReactElement;
   /** The Metal host takes accessibility props (launcher/access.ts): the bar's ring is spoken. */

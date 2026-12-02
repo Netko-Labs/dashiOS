@@ -224,6 +224,12 @@ export function startAgentServer(needs: ServerNeeds): Agents | null {
           // The registry's rows agents may change go through settings.json, as the panes' do (settings-app/registry/).
           settings: settingsStore,
           lock: () => guards.lockScreen?.lock(),
+          // Late-bound: Keep Awake starts after the agents (boot/keep-awake.ts); keep_awake reaches it once it has.
+          keepAwake: {
+            forAgent: (agent, minutes) => late.get("keepAwake").controller.forAgent(agent, minutes),
+            agentOff: (agentId) => late.get("keepAwake").controller.agentOff(agentId),
+            snapshot: () => late.get("keepAwake").controller.getSnapshot(),
+          },
           region: regionDesktop(stores.region.store, settingsStore),
           machine: machineDesktop(settings.paneServicesOf, settingsStore),
           // Late-bound: the Setup Assistant is made after the agents, and an agent can only call it once connected.

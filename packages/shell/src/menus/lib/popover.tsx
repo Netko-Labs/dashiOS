@@ -109,6 +109,8 @@ interface PopoverRootProps {
   onStatusClosed?: (key: string) => void;
   /** The agents' panel under their mark (agents-panel/agents-panel.tsx), drawn by its owner. */
   agentsPanel?: (props: { right: number; focus: string | null; close: () => void }) => ReactElement;
+  /** Keep Awake's menu under its bean (keepawake/panel.tsx), drawn by its owner. */
+  keepAwakeMenu?: (props: { right: number; close: () => void; escape: () => void }) => ReactElement;
   /** The battery panel's stores and what its rows do (battery/popover.tsx). */
   battery?: BatteryPopoverSources;
   /** "…"'s row of the status items that didn't fit (bar-overflow.tsx), drawn by its owner; `escape` is its Esc. */
@@ -180,6 +182,24 @@ function TitleDropdown({ popover, entries, room, fromKeys: fromBar, controller, 
   );
 }
 
+/** The panels their owners draw: the agents' (it closes for Esc only: its rows close the menus themselves, handoff-shell.tsx), Keep Awake's menu, "…"'s row. */
+function OwnedPanel({
+  popover,
+  owned,
+  close,
+  back,
+}: {
+  popover: ReturnType<typeof useMenus>["popover"];
+  owned: Pick<PopoverRootProps, "agentsPanel" | "keepAwakeMenu" | "overflowRow">;
+  close: () => void;
+  back: () => void;
+}): ReactElement | null {
+  if (popover?.kind === "agents") return owned.agentsPanel?.({ right: popover.right, focus: popover.focus, close: back }) ?? null;
+  if (popover?.kind === "keep-awake") return owned.keepAwakeMenu?.({ right: popover.right, close, escape: back }) ?? null;
+  if (popover?.kind === "overflow") return owned.overflowRow?.({ right: popover.right, keys: popover.keys, close, escape: back }) ?? null;
+  return null;
+}
+
 /** What a player plays, for the Now Playing tile (CC-7): the widgets' source, unless Control Center was given one. */
 const withMedia = (props: PopoverRootProps["controlCenter"], hub: ReturnType<typeof widgetHub>): { media?: NonNullable<ControlCenterProps["media"]> } =>
   props.media === undefined && hub ? { media: hub.media } : {};
@@ -194,10 +214,9 @@ export function PopoverRoot({
   onDockChoose,
   onStatusChoose,
   onStatusClosed,
-  agentsPanel,
   battery,
-  overflowRow,
   accessible = () => false,
+  ...owned
 }: PopoverRootProps) {
   // The surface's size (the screen under the bar): the battery panel and the menus stay inside it.
   const [room, setRoom] = useState<{ width: number; height: number }>({ width: 0, height: 0 });
@@ -257,9 +276,7 @@ export function PopoverRoot({
         />
       )}
       {popover?.kind === "battery" && battery && <BatteryPopover sources={battery} right={popover.right} screenWidth={width} close={close} onEscape={back} />}
-      {/* The agents' panel closes for Esc only: its rows close the menus themselves (handoff-shell.tsx). */}
-      {popover?.kind === "agents" && agentsPanel?.({ right: popover.right, focus: popover.focus, close: back })}
-      {popover?.kind === "overflow" && overflowRow?.({ right: popover.right, keys: popover.keys, close, escape: back })}
+      <OwnedPanel popover={popover} owned={owned} close={close} back={back} />
       {popover?.kind === "notification-center" && <NotificationArea {...area} />}
     </View>
   );

@@ -199,6 +199,15 @@ export class MenuController extends PopoverHost {
     return this.show({ kind: "battery", right }, appName, output);
   }
 
+  /** A click on Keep Awake's bean: its menu under it (keepawake/panel.tsx), or closed if it is open. */
+  toggleKeepAwake(right: number, appName: string, output?: string): Promise<void> {
+    if (this.state.popover?.kind === "keep-awake" && this.isOn(output)) {
+      this.close();
+      return Promise.resolve();
+    }
+    return this.show({ kind: "keep-awake", right }, appName, output);
+  }
+
   /** Control Center's battery row: the battery panel takes Control Center's place. */
   showBatteryFromControlCenter(): void {
     if (this.state.popover?.kind === "control-center") this.set({ ...this.state, popover: { kind: "battery", right: null } });

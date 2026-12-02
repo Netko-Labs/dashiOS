@@ -9615,3 +9615,160 @@ short words, as the rulebook is written.
 - **Choice:** "gst-launch-1.0" was read as reverse-DNS and named by its last part, "0", in the bar. An id
   whose last part starts with a digit is no name: the bar shows the id.
 - **Undo:** drop the digit test.
+
+### D900. Keep Awake is a module of its own: a hold idle reads, and a logind block
+
+- **Date:** 2026-12-02. `v10/keep-awake` (reversible; `keepawake/`, vision23's design, the owner's "caffeine applet").
+- **Choice:** Keep Awake is the shell's own item, not a socket applet: `keepawake/` holds its controller, timers,
+  locks, guards, words and surfaces. While on it adds one hold to the desktop's store (`inhibit/store.ts`, `via:
+  "dashi"`, idle and suspend), so `IdlePolicy` neither blanks, dims nor sleeps exactly as for a video, and takes a
+  logind block on `idle:sleep` ("Dashi", "Keep Awake"); with the lid option, a block on `handle-lid-switch` too, so
+  logind leaves the lid to Dashi. A lock logind refuses stays refused until it is let go of and wanted again (the lid
+  row then says "This computer doesn't allow it"). Locks are taken only where power is on (`powerOffReason`): a
+  shell in a development window holds nothing on the developer's machine. Its own hold is never one of "the apps
+  keeping it awake". Whether it is on is not remembered: a new session starts with it off.
+- **Why:** the design asks for nothing new in the compositor for idle; one more hold is what a video already does.
+- **Undo:** remove `startKeepAwakePiece` from main.tsx; nothing else holds.
+
+### D901. The lid shut with nobody to see: lock at once, every screen held dark, the session running
+
+- **Date:** 2026-12-02. `v10/keep-awake` (reversible; `controller.ts` `followLid`, `idle.ts` `holdDark`).
+- **Choice:** with Keep Awake on, the lid lock held, the lid shut and no monitor (an enabled output that isn't built
+  in), the shell locks and asks the idle policy to hold every screen dark (`power {on: false}`); input doesn't light
+  them while held. Opened, or a monitor plugged in, the hold goes and the screens light to the lock. With a monitor
+  it is today's docked rule (display-config/). Turning the lid option off while shut alone (here, in Control Center
+  or in Settings) ends Keep Awake and sleeps, as if the lid had just closed without it.
+- **Undo:** `followLid` returns at once; logind's own lid handling comes back by not taking `LID_LOCK`.
+
+### D902. Ending shut alone sleeps: the locks go first, then logind is asked
+
+- **Date:** 2026-12-02. `v10/keep-awake` (reversible; `controller.ts` `end`, `lib/timers.ts` `SLEEP_AFTER_RELEASE_MS`).
+- **Choice:** whatever ends Keep Awake (a time, a run, the person, a guard) while the lid is shut with no monitor
+  lets go of the hold, both locks and the dark screens, then 500 ms later, if it is still off and still shut alone,
+  asks power/ to suspend (which locks first and goes through logind). Dashi asks rather than count on logind noticing
+  a lid that was already shut; logind would refuse a sleep Keep Awake's own block still held.
+- **Undo:** call `deps.sleep()` at once in `end`.
+
+### D903. The three guards: 10 %, heat for two minutes, the limit shut on battery; each turns Keep Awake off
+
+- **Date:** 2026-12-02. `v10/keep-awake` (reversible; `lib/guards.ts`, `lib/thermal.ts`, `words.ts` `guardLine`).
+- **Choice:** low battery fires at 10 % or less while discharging, the lid open or shut, also when Keep Awake is
+  turned on there (the guard waits for the charge, not for a crossing). Heat fires when the lid is shut, no monitor,
+  and the hottest processor sensor (k10temp, zenpower, coretemp, the zones named for the processor) stays at or past
+  its hot mark for two minutes: the lowest `passive` or `hot` trip point of those zones between 60 and 110 °C, else a
+  sensor's critical mark less 5 °C, else 95 °C; it is read every 15 s while shut alone. The limit fires after the
+  set hours shut alone and discharging without a break; on a charger it doesn't count, and unplugging starts it
+  again. Each guard turns Keep Awake off and says its one line once as a notification (it waits in the list when the
+  lid was shut); shut alone it then sleeps (D902). None asks.
+- **Why:** the design's guards, with the details it left open settled on the safe side.
+- **Undo:** change `LOW_BATTERY_PERCENT`, `HOT_FOR_MS`, `DEFAULT_HOT_C`.
+
+### D904. A time Keep Awake waits for is the wall clock's
+
+- **Date:** 2026-12-02. `v10/keep-awake` (reversible; `lib/timers.ts` `lookAt`).
+- **Choice:** "For 1 hour" ends at a wall-clock time, looked at when it comes or every minute, whichever is sooner:
+  a timer counts awake time only, so a time that passed while the computer slept would otherwise run late.
+- **Undo:** one `setTimeout` for the whole length.
+
+### D905. "Until … finishes" waits for the agents in sight and the launcher's runs at work
+
+- **Date:** 2026-12-02. `v10/keep-awake` (reversible; `boot/keep-awake.ts` `runSource`).
+- **Choice:** the row is offered while an agent is in sight in the agents' panel (connected, not quiet) or a run
+  started from the launcher works; it names the agent ("Until Claude Code finishes", its folder at the right) or "the
+  agents" for more than one. An agent's run is done when its connection ends, a launcher run when it stops working.
+  An agent that only goes quiet still runs: ending early with the lid shut would put its work to sleep.
+- **Cost:** an interactive harness left open keeps Keep Awake on until it is closed; the guards still apply.
+- **Undo:** count `quiet` as done in `runSource().running`.
+
+### D906. "Until the download finishes" asks Helium as the menu opens, and every 10 s while it waits
+
+- **Date:** 2026-12-02. `v10/keep-awake` (reversible; `lib/downloads.ts`, `agents/server.ts` `downloads`).
+- **Choice:** the menu and the page ask Dashi's extension for its downloads (`downloads`, the 20 newest) as they
+  open; the row is there while one is in progress, with what is left ("2.1 GB left"). While Keep Awake waits for
+  downloads it asks again every 10 s and ends once none of them is in progress. Without the extension there is no
+  row.
+- **Undo:** drop the row from `choices.ts`.
+
+### D907. Agents keep the computer awake through keep_awake, for their own work only
+
+- **Date:** 2026-12-02. `v10/keep-awake` (reversible; `agents/desktop/keep-awake.ts`, tools/lib/machine.ts).
+- **Choice:** `keep_awake {on, minutes?}` in the settings scope (its words name Keep Awake now), with no sheet:
+  keeping a computer awake spends, shares and loses nothing. On, for 1 to 1440 minutes, or until the agent's
+  connection ends; off, only what that agent turned on. A Keep Awake the person (or another agent) turned on is left
+  as it is and the answer says so. The menu's line names the agent ("On for Claude Code · 30 min left"); the bean
+  stays the bean. The run context carries the connection's id (`agentId`) for it.
+- **Undo:** remove the tool from `machineTools`; the fixture's entry goes with it.
+
+### D908. Keep Awake's menu is a panel on the popover surface, from the kit's rows
+
+- **Date:** 2026-12-02. `v10/keep-awake` (reversible; `keepawake/panel.tsx`, `menus` `keep-awake` popover).
+- **Choice:** a status menu of plain rows can't hold a header with a switch, a lid row with its line, app icons and
+  details, so the menu is its own popover kind, drawn by its owner as the agents' panel is, in a bar menu's dress
+  (regular glass, `MENU`'s padding and radius, the kit's `MenuRow`s and `MenuLine`s, the window look's switches,
+  304 wide and the design's sizes: the state and the lid's lines 11.5, the section heads and the battery's line 11, so
+  "On battery it sleeps after 2 h shut, or at 10 %" fits on its line). The kit's `MenuRow` gained `detail`, words in
+  the shortcut's place ("until 11:05 AM"). ↑ ↓ light rows, Return or Space choose, Esc closes; a chosen row closes
+  the menu, a switch leaves it open.
+- **Undo:** none needed; a status menu could carry its rows if it ever learns switches.
+
+### D909. The bean leads Dashi's own items; off it is the first of them into "…", on the last
+
+- **Date:** 2026-12-02. `v10/keep-awake` (reversible; `menubar/lib/menubar-keep-awake.tsx`, `GOES`).
+- **Choice:** the item sits right before the battery (the first of Dashi's own in today's order; left of Wi-Fi once
+  the Mochi order lands). When the bar is short the quiet bean goes into "…" before Sound, and the bean while on
+  after the moon; "…" opens its menu. The time beside it is 13, the bar's words.
+- **Cost:** the richest state is about 120 wide; the time doesn't drop on its own before the item goes.
+- **Undo:** change `GOES.keepAwakeOff` and `GOES.keepAwakeOn`.
+
+### D910. Control Center's default is the Mochi grid, Keep Awake beside Power
+
+- **Date:** 2026-12-02. `v10/keep-awake` (reversible; `control-center/catalog.ts` `DEFAULT_LAYOUT`).
+- **Choice:** a wide Keep Awake beside Power in 0.9's grid (the sliders standing) always leaves two empty cells
+  beside the keyboard's light: 18 cells beside two standing sliders can't fill whole rows. The default is now the
+  grid the approved mockups draw: Wi-Fi with Focus and Dark, Power with Keep Awake, Bluetooth with the keyboard's
+  light, the two sliders flat, then the battery and Now Playing; every row is whole on a laptop and a desktop. A
+  saved layout keeps its own order and gains the tile once, after Power (D826). The tile's line may lead with a 12
+  glyph (`TileLook.detailGlyph`): the laptop, while the lid option is on. Its on colour, the menu's disc and the
+  Settings row stay the kit's one "on" until z6 dresses tiles in their pane's colour (Battery & power's green). Its
+  page is drawn with Control Center's page parts, as Wi-Fi's and Bluetooth's are (`page-parts.tsx`): the mockup's
+  grouped round choices and its "1 h 24 min left" block are Control Center's Mochi page dress, which comes to every
+  page at once with z6's work, not to this one alone.
+- **Cost:** the laptop's default panel is 400 tall, not 336.
+- **Undo:** put 0.9's order back in `DEFAULT_LAYOUT` and accept the gap.
+
+### D911. Settings › Battery & power: Keep Awake's group under the timers, five rows in the registry
+
+- **Date:** 2026-12-02. `v10/keep-awake` (reversible; `settings-app/lib/panes/battery-keep-awake.tsx`).
+- **Choice:** `battery/keep-awake` (its switch is Keep Awake itself), `battery/keep-awake-length`, `-lid` and
+  `-limit` (laptops only) and `-bar`, kept in settings.json `keepAwake` (`length`, `lid`, `limit`, `bar`; defaults
+  until-off, off, 2 h, always). None has an agent's name: agents have keep_awake. While Keep Awake holds the lid,
+  "Closing the lid" says "While Keep Awake keeps it working, Dashi handles the lid". The battery panel no longer
+  lists the apps keeping the computer awake, nor Allow Sleep: they are Keep Awake's (its menu, its page). Its
+  address ("Keep Awake Settings…", a search) scrolls to the whole group and lights it: one Spot holds the group,
+  and the switch's row has none of its own (`Setting`'s `spot={false}`), since a row at the window's foot counts as
+  in view and the rest of the group would stay below.
+- **Undo:** take the group out of `BatteryPane`; the rows' ids must then leave the registry.
+
+### D912. The launcher finds Keep Awake by its name and by "caffeine"
+
+- **Date:** 2026-12-02. `v10/keep-awake` (reversible; `keepawake/actions.ts`).
+- **Choice:** three commands for the person: Keep Awake (`dashi://keep-awake/on`, for the chosen length), Keep Awake
+  for an Hour (`…/hour`) and Turn Off Keep Awake (`…/off`), found by "caffeine", "coffee", "awake", "sleep" and "lid".
+  The settings rows are found the same way.
+- **Undo:** drop the source in `boot/actions.ts`.
+
+### D913. logind's inhibitor locks live in shared/logind
+
+- **Date:** 2026-12-02. `v10/keep-awake` (reversible; `git mv power/lib/inhibit.ts shared/logind/inhibit.ts`).
+- **Choice:** power/ and keepawake/ both take descriptor locks, so the file is a shared concern beside `logind.ts`
+  (H20), exported by `shared/logind/index.ts`.
+- **Undo:** none wanted.
+
+### D914. Development stand-ins: DASHI_LID, DASHI_LID_PANEL, DASHI_THERMAL
+
+- **Date:** 2026-12-02. `v10/keep-awake` (reversible; `display-config/lid.ts`, `keepawake/lib/monitors.ts`, `thermal.ts`).
+- **Choice:** a VM has no lid, no laptop panel and no sensors. `DASHI_LID` is "open", "closed" or a file whose word
+  says which (looked at every 500 ms), and it is the lid the displays and Keep Awake both follow; `DASHI_LID_PANEL`
+  names outputs that stand for the laptop's own screen (comma-separated); `DASHI_THERMAL` points the heat guard at a
+  folder laid out as /sys/class. With `DASHI_POWER_SUPPLY` (a battery) they let every path be tried in the VM.
+- **Undo:** unset them; nothing reads them otherwise.

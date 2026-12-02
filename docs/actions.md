@@ -85,6 +85,7 @@ Added later by the shell (`boot/actions.ts`, `registry.add`):
 | Source | Addresses | What choosing does |
 | --- | --- | --- |
 | `clipboard` | `dashi://clipboard/history` (⌥❖V), `dashi://clipboard/snippets`, `dashi://clipboard/clear`, `dashi://settings/keyboard/clipboard-history` | opens the launcher in the Clipboard or Snippets scope (chosen in the launcher, the scope is entered in place); Clear Clipboard History asks on the person's sheet every time; the history's switch (off deletes what was kept). The person's alone (`clipboard/lib/actions.ts`) |
+| `keep-awake` | `dashi://keep-awake/on`, `dashi://keep-awake/hour`, `dashi://keep-awake/off` | Keep Awake on for the length Settings chose, for an hour, or off (keepawake/, decisions.md D912); found by "caffeine", "coffee", "awake", "sleep" and "lid". The person's alone: agents have `keep_awake` (below) |
 
 Menu rows read "Notes › File › New Note" with the item's shortcut. Items an
 app keeps from agents (`agents: false`) are offered here, because the
@@ -227,6 +228,15 @@ before the registry; `actions-tools.test.ts` holds `tools/list` to it byte
 for byte and checks every tool is still called the same way (`parseCall`
 and an action's `check` share `checkToolArgs`). Changing a tool changes the
 fixture in the same commit.
+
+### Keep Awake
+
+One tool, in the `settings` scope, with no sheet of its own: keeping the
+computer awake spends, shares and loses nothing (decisions.md D907).
+
+| Tool | What it does |
+| --- | --- |
+| `keep_awake {on, minutes?}` | Keep Awake for the agent's own work: on, the computer doesn't sleep by itself and the screen doesn't dim, blank or lock (the menu bar's bean shows it, and its menu names the agent). `minutes` (1 to 1440), or left out: until the agent's connection to Dashi ends. `on: false` turns off only what that agent turned on. A Keep Awake the person (or another agent) turned on is left as it is, and the answer says so. At 10 % battery or less, not charging, it can't stay on, and says so. The guards still let the computer sleep (low battery, heat with the lid closed, the limit shut on battery). |
 
 ### Sound
 

@@ -85,6 +85,8 @@ export interface RunContext {
   trees?: TreesRun;
   /** What the agent's cursor is called on screen: its process name. */
   agent: string;
+  /** Its connection's id (the agents' store's); absent for the person's own run. Keep Awake waits for it to end. */
+  agentId?: number;
   /** What the menu bar says the agent is doing. Nothing the agent could not read itself goes in it. */
   status(text: string): void;
   /** Tile, fill, center, or give a window its own frame back (arrange.ts). */

@@ -9,6 +9,7 @@ import { joinShellMenus } from "../applets/index.ts";
 import { appFor } from "../apps.ts";
 import type { Compositor } from "../compositor/index.ts";
 import { AnimationTargets, type DockRuntime, dockScreen, startDock, startDockExtras, TileStore } from "../dock/index.ts";
+import type { KeepAwakeSource } from "../keepawake/index.ts";
 import { screenAt } from "../layout.ts";
 import { type BarPill, barHold, MenuBar, MenuBars, startBarTips } from "../menubar/index.ts";
 import type { Menus } from "../menus/index.ts";
@@ -112,6 +113,8 @@ export interface BarsNeeds {
   look: Look;
   catalog: Catalog;
   awake: KeepingAwake;
+  /** Keep Awake: its bean in every bar (keepawake/). */
+  keepAwake: KeepAwakeSource;
   programs: Programs;
   menus: Menus;
   mixer: BarMenus["mixer"];

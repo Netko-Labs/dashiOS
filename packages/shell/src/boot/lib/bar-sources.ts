@@ -93,6 +93,7 @@ export function barSources(needs: BarsNeeds, output: string | undefined, pill: B
     ...(output === undefined ? {} : { output }),
     runs: needs.handoff.handoffShell.service.runs,
     mixer: needs.mixer,
+    keepAwake: needs.keepAwake,
     pill,
     onTip: (tip) => needs.barTips.show(tip),
     reduceMotion: () => needs.look.state.reduceMotion,

@@ -27,7 +27,7 @@ test("without a compositor the desktop's pieces start empty, in order, and say h
   const services = new Services();
   const late = new Late<LateParts>();
   const { desktops, arranging, overview } = await desktopWithoutCompositor(services, late);
-  expect(desktops).toEqual({ spaces: null, fullscreenDesktops: null, displays: null, scales: expect.any(ScreenScales) });
+  expect(desktops).toEqual({ spaces: null, fullscreenDesktops: null, displays: null, scales: expect.any(ScreenScales), lid: null });
   expect(arranging.arranger).toBeNull();
   expect(overview).toBeNull();
   // What later pieces reach through callbacks is there as soon as it is made.

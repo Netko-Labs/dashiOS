@@ -16,6 +16,7 @@ import { launchEntry } from "../entries.ts";
 import { type Extensions, openTarget, startExtensions } from "../extensions/index.ts";
 import { openFile } from "../file-manager.ts";
 import { windowToFront } from "../front-window.ts";
+import { keepAwakeSource } from "../keepawake/index.ts";
 import { currentKeymap } from "../keymap/keymap-state.ts";
 import { QuicklinkSource } from "../launcher/quicklinks.ts";
 import { shellLauncherHost } from "../launcher/shell-host.ts";
@@ -101,6 +102,8 @@ export function startRegistry(needs: RegistryNeeds): Registry {
   );
   services.add("actions", () => actions.close());
   addRadios(needs, actions);
+  // Keep Awake's commands: on, for an hour, off (keepawake/actions.ts).
+  services.add("keep awake actions", actions.registry.add(keepAwakeSource(late.get("keepAwake").source)));
   const clipboard = startClipboardHistory(needs, actions);
   startLauncherStore(needs, actions);
   // What other programs add: applets' commands, your scripts, GNOME's search providers; the registry on D-Bus (extensions/).

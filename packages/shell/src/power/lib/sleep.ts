@@ -11,7 +11,7 @@
  * and the lock is released whatever happened while locking.
  */
 
-import type { HeldLock } from "./inhibit.ts";
+import type { HeldLock } from "../../shared/logind/index.ts";
 import { sayOnce } from "./log.ts";
 import type { ScreenLock } from "./screenlock.ts";
 

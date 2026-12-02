@@ -55,6 +55,8 @@ export interface Agents {
   runAsPerson(call: Call, confirm: (question: Question) => Promise<boolean>): Promise<ToolResult>;
   /** The page in front in Helium, through Dashi's extension (the launcher's context chip); null without one. */
   frontPage(): Promise<{ url: string; title: string } | null>;
+  /** Helium's download records, newest first, through Dashi's extension (Keep Awake's "Until the download finishes"); null without one. */
+  downloads(): Promise<unknown>;
   /**
    * A session of the shell's own, for Dashi's assistant when the shell drives the model (agents/assistant/): the same
    * server, tools and consent as a connection on the socket, with `policy` as a launcher run has one.
@@ -69,6 +71,18 @@ export interface Agents {
 function stopTask(sessions: ReadonlyMap<number, Session>, hands: Hands, task: string): void {
   for (const session of [...sessions.values()]) if (session.info().task === task) session.stop("stopped");
   void hands.release();
+}
+
+/** How many of Helium's newest downloads Keep Awake looks at, and how long it waits for them. */
+const DOWNLOADS_ASKED = 20;
+const DOWNLOADS_WAIT_MS = 3000;
+
+/** Helium's download records through Dashi's extension; null without it, or when it doesn't answer. */
+async function heliumDownloads(browser: BrowserBridge): Promise<unknown> {
+  const link = browser.current();
+  if (!link) return null;
+  const answer = await link.ask("downloads", { limit: DOWNLOADS_ASKED }, DOWNLOADS_WAIT_MS).catch(() => null);
+  return answer?.downloads ?? null;
 }
 
 export function socketPath(): string | null {
@@ -152,6 +166,7 @@ export function startAgents({
     spaceFor: (window) => places.spaceFor(window),
     runAsPerson,
     frontPage: () => frontPage(browser.current()),
+    downloads: () => heliumDownloads(browser),
     connect: (task, policy) => localSession({ sessions, context, publish, nextId }, { id: task, policy }, "Dashi’s assistant"),
     stopTask: (task) => stopTask(sessions, hands, task),
     stop(id) {

@@ -123,6 +123,7 @@ test("Control Center's Mirroring tile is there only with two screens or more", (
     hotspot: null,
     mirroring: null,
     playing: null,
+    keepAwake: null,
   };
   expect(isThere("mirror", snap)).toBe(false);
   expect(tileState("mirror", snap)).toBeNull();

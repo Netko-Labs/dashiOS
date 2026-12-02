@@ -7,7 +7,8 @@
  * column and 6 after it, so all labels share one edge; the shortcut keeps
  * at least 24 from its label and sits on the row's right edge, muted, its
  * key in a 14 column so the modifiers above and below end on one edge; a
- * separator is a hairline 8 in, with 4 above and below.
+ * row may say a detail there instead, in the same muted ink ("until 11:05
+ * AM", Keep Awake's); a separator is a hairline 8 in, with 4 above and below.
  */
 
 import { Svg, Text, View } from "@mirinjs/metal";
@@ -43,6 +44,8 @@ export interface MenuRowProps {
   testID: string;
   /** The shortcut, only shown ("⇧❖Z"), drawn by `Shortcut` (fonts lack ❖). */
   keys?: string;
+  /** Words at the row's right, in the shortcut's place and ink ("until 11:05 AM"); a row has one or the other. */
+  detail?: string;
   /** The menu keeps a tick column: some row in it can be ticked. */
   ticks: boolean;
   checked?: boolean;
@@ -55,7 +58,7 @@ export interface MenuRowProps {
   onPress?: () => void;
 }
 
-export function MenuRow({ label, testID, keys, ticks, checked, disabled = false, lit, focusable = false, onHoverChange, onPress }: MenuRowProps) {
+export function MenuRow({ label, testID, keys, detail, ticks, checked, disabled = false, lit, focusable = false, onHoverChange, onPress }: MenuRowProps) {
   const colors = useColors();
   const look = menuHighlight(useContext(MenuHighlightContext), colors.selection, colors.onAccent);
   const shown = lit && !disabled;
@@ -99,6 +102,13 @@ export function MenuRow({ label, testID, keys, ticks, checked, disabled = false,
       {keys !== undefined && (
         <View style={{ flexShrink: 0 }}>
           <Shortcut keys={keys} size={12} color={keysInk} keyColumn={MENU.keyColumn} />
+        </View>
+      )}
+      {keys === undefined && detail !== undefined && (
+        <View testID={`${testID}:detail`} style={{ flexShrink: 0 }}>
+          <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: keysInk }}>
+            {detail}
+          </Text>
         </View>
       )}
     </View>

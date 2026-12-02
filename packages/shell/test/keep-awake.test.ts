@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import type { CompositorEvent } from "../src/compositor/events.ts";
 import { IdlePolicy } from "../src/idle.ts";
-import { awakeLines, keepAwakeEntries } from "../src/inhibit/menu.ts";
+import { awakeApps, awakeLines } from "../src/inhibit/menu.ts";
 import { screenSaverInterface } from "../src/inhibit/screensaver.ts";
 import { InhibitFlag, InhibitStore } from "../src/inhibit/store.ts";
 import { portalHostInterface } from "../src/portal-host/service.ts";
@@ -49,24 +49,25 @@ test("Allow Sleep ignores the holds there are now, not ones taken later", () => 
   expect(store.blocks(InhibitFlag.idle)).toBe(true);
 });
 
-test("the battery menu lists each app once, with its reason, then Allow Sleep", () => {
+test("Keep Awake's menu lists each app once, with its first reason, and never Keep Awake's own hold", () => {
   const store = new InhibitStore();
   store.add({ owner: ":1.5", appId: "firefox", reason: "Playing video", flags: InhibitFlag.idle, via: "screensaver" });
   store.add({ owner: ":1.5", appId: "firefox", reason: "Audio", flags: InhibitFlag.idle, via: "screensaver" });
   store.add({ owner: ":1.7", appId: "", reason: "", flags: InhibitFlag.suspend, via: "portal" });
   store.add({ owner: ":1.8", appId: "logout-only", reason: "", flags: InhibitFlag.logout, via: "portal" });
+  store.add({ owner: "dashi:keep-awake", appId: "keep-awake", reason: "Keep Awake", flags: InhibitFlag.idle | InhibitFlag.suspend, via: "dashi" });
   const name = (id: string) => (id === "firefox" ? "Firefox" : "");
   expect(awakeLines(store.awake(), name)).toEqual(["Firefox · Playing video", "An app"]);
-  const entries = keepAwakeEntries(store.awake(), name, "allow");
-  expect(entries.map((entry) => (entry.kind === "item" ? entry.label : "—"))).toEqual([
-    "—",
-    "Keeping the Screen Awake",
-    "    Firefox · Playing video",
-    "    An app",
-    "Allow Sleep",
+  expect(awakeApps(store.awake(), name)).toEqual([
+    { appId: "firefox", name: "Firefox", reason: "Playing video" },
+    { appId: "", name: "An app", reason: "" },
   ]);
-  expect(entries.at(-1)).toMatchObject({ action: "allow" });
-  expect(keepAwakeEntries([], name, "allow")).toEqual([]);
+  // Keep Awake's own hold still keeps idle from blanking or sleeping.
+  store.releaseOwner(":1.5");
+  store.releaseOwner(":1.7");
+  expect(store.awake()).toEqual([]);
+  expect(store.blocks(InhibitFlag.idle)).toBe(true);
+  expect(store.blocks(InhibitFlag.suspend)).toBe(true);
 });
 
 function fakeCompositor() {
@@ -131,6 +132,25 @@ test("idle: coming back cancels a wait counted after a release", async () => {
   fake.emit({ event: "active" });
   await clock.advance(40);
   expect(fake.sent.filter(([method]) => method === "power")).toEqual([]);
+  idle.stop();
+});
+
+test("idle: Keep Awake's lid holds the screens dark; input doesn't light them until it lets go", async () => {
+  clock = fakeClock();
+  const fake = fakeCompositor();
+  const idle = new IdlePolicy(fake.host);
+  const blanked: boolean[] = [];
+  idle.onBlanked = (dark) => blanked.push(dark);
+  await idle.holdDark(true);
+  fake.emit({ event: "active" });
+  await clock.advance(5);
+  expect(fake.sent.filter(([method]) => method === "power")).toEqual([["power", { on: false }]]);
+  await idle.holdDark(false);
+  expect(fake.sent.filter(([method]) => method === "power")).toEqual([
+    ["power", { on: false }],
+    ["power", { on: true }],
+  ]);
+  expect(blanked).toEqual([true, false]);
   idle.stop();
 });
 

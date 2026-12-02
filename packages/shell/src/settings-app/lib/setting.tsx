@@ -79,27 +79,28 @@ export interface SettingProps {
   glyph?: string;
   /** A second part under the words while the control stays at the end (row.tsx). */
   below?: ReactNode;
+  /** False: no Spot of its own, where a Spot around its group stands for it (the group is what its address shows). */
+  spot?: boolean;
   children?: ReactNode;
 }
 
 /** A row from the registry, in its pane. */
-export function Setting({ id, title, detail, stack, testID, control, glyph, below, children }: SettingProps) {
+export function Setting({ id, title, detail, stack, testID, control, glyph, below, spot = true, children }: SettingProps) {
   const row = settingRow(id);
   const shown = detail === null ? undefined : (detail ?? row.detail);
   const knob = glyph ?? row.glyph;
   const content = children ?? (control !== undefined && row.value ? <RegistryControl row={row} testID={control} /> : null);
-  return (
-    <Spot id={id}>
-      <Row
-        label={title ?? row.title}
-        {...(knob !== undefined ? { glyph: knob } : {})}
-        {...(shown !== undefined ? { detail: shown } : {})}
-        {...((stack ?? row.stack === true) ? { stack: true } : {})}
-        {...(testID !== undefined ? { testID } : {})}
-        {...(below !== undefined ? { below } : {})}
-      >
-        {content}
-      </Row>
-    </Spot>
+  const drawn = (
+    <Row
+      label={title ?? row.title}
+      {...(knob !== undefined ? { glyph: knob } : {})}
+      {...(shown !== undefined ? { detail: shown } : {})}
+      {...((stack ?? row.stack === true) ? { stack: true } : {})}
+      {...(testID !== undefined ? { testID } : {})}
+      {...(below !== undefined ? { below } : {})}
+    >
+      {content}
+    </Row>
   );
+  return spot ? <Spot id={id}>{drawn}</Spot> : drawn;
 }

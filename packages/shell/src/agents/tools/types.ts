@@ -54,6 +54,8 @@ export type Call =
   | { name: "set_app_input"; app: string; level?: number; muted?: boolean; input?: string }
   | { name: "get_power" }
   | { name: "set_power_profile"; profile: ProfileId }
+  /** Keep Awake for the agent's own work: on for `minutes`, or until its connection ends; off only what it turned on. */
+  | { name: "keep_awake"; on: boolean; minutes?: number }
   | { name: "get_account" }
   | { name: "get_region_settings" }
   | { name: "set_time_zone"; timeZone: string }

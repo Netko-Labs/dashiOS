@@ -1,11 +1,12 @@
 /**
- * The page a tile opens (panel.tsx): Wi-Fi, Bluetooth, Sound, Display, Focus, the laptop's
+ * The page a tile opens (panel.tsx): Wi-Fi, Bluetooth, Sound, Display, Focus, Keep Awake, the laptop's
  * power mode, keyboard light and graphics, and an applet's choice control
  * (its choices, the one chosen green). Each grows out of its tile
  * (page-parts.tsx).
  */
 
 import { BluetoothPage } from "../../bluetooth/page.tsx";
+import { KeepAwakePage } from "../../keepawake/page.tsx";
 import { SoundPage } from "../../sound/page.tsx";
 import { WifiPage } from "../../wifi/page.tsx";
 import type { ControlPage } from "../catalog.ts";
@@ -71,6 +72,8 @@ export function PageView({ page, props, controls, onBack }: { page: ControlPage;
       return <FocusPage props={props} onBack={onBack} />;
     case "bluetooth":
       return <BluetoothPage bluetooth={props.bluetooth} radio={snapshot.bluetooth} onRadio={(on) => void devices.setBluetooth(on)} onBack={onBack} />;
+    case "keepawake":
+      return props.keepAwake ? <KeepAwakePage source={props.keepAwake} onBack={onBack} /> : null;
     case "laptop-mode":
     case "laptop-light":
     case "graphics":

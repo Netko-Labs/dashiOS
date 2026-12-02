@@ -183,8 +183,12 @@ gnome-keyring. xdg-desktop-portal-gtk is not installed.
   (`src/portal-host/sheets.ts`, decisions.md D125).
 - **What is the shell's stays the shell's.** Holds (Inhibit) go to the
   shell's `InhibitStore` (`src/inhibit/`), which idle reads: while an app
-  holds, the screens don't blank and the computer doesn't sleep; the
-  battery panel lists the holds with Allow Sleep. The shell also serves
+  holds, the screens don't blank and the computer doesn't sleep; Keep
+  Awake's menu lists the holds with Allow Sleep. Keep Awake itself
+  (`src/keepawake/`) is one more hold, with logind blocks on `idle:sleep`
+  and, for its lid option, `handle-lid-switch`: Dashi then handles the
+  lid (shut with no monitor, it locks and holds the screens dark while the
+  session runs; decisions.md D900–D914). The shell also serves
   `org.freedesktop.ScreenSaver` for apps that skip the portal. A caller
   that leaves the bus (an app that dies, or dashi-portal) lets go of its
   holds; xdg-desktop-portal closes a dead app's Request, and its hold goes

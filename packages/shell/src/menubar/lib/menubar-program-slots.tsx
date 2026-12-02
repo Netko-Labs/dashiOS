@@ -37,6 +37,7 @@ import { type AppMixer, MicPill, useMicWords } from "../../sound/index.ts";
 import { type SystemStore, useSystem } from "../../system/store.ts";
 import type { BarPill } from "../pill.ts";
 import { extraGoes } from "./menubar-fit.ts";
+import { type KeepAwakeBar, keepAwakeSlot, useKeepAwake } from "./menubar-keep-awake.tsx";
 import { agentMarkSlot, type PillNow, usePill } from "./menubar-pill-slots.tsx";
 import { systemSlots } from "./menubar-slots.tsx";
 import type { StatusSlot } from "./menubar-status.tsx";
@@ -65,6 +66,8 @@ export interface StatusSources {
   alone?: Pick<WorkAlone, "subscribe" | "getSnapshot" | "stop">;
   /** The apps' sound: the microphone indicator while one records (sound/apps/). */
   mixer?: AppMixer;
+  /** Keep Awake: the bean, first of Dashi's own items (keepawake/). */
+  keepAwake?: KeepAwakeBar;
   /** Dashi's persona for the one indicator, and which of its own connections are in front of the person (pill.ts). */
   pill?: BarPill;
   /** Show or take down the bar's tooltip (the agent mark's words). */
@@ -255,6 +258,7 @@ export function useStatusSlots(sources: StatusSources, popover: Popover | null, 
     // Never hidden either: an app using the microphone.
     ...micSlot(context),
     ...onAir.slots,
+    ...keepAwakeSlot(useKeepAwake(sources.keepAwake), popover, now.getTime(), (right) => void menus.toggleKeepAwake(right, appName, output), accessible()),
     ...systemSlots({
       ...{ battery, network, volume },
       batteryPercent: menuBar.batteryPercent === true,
