@@ -7,6 +7,7 @@
 
 import { canLaunch } from "../../apps.ts";
 import type { MenuEntry } from "../../menus/index.ts";
+import { dashiconKey, otherLook } from "../../shared/icons/index.ts";
 import type { DockEntry } from "../layout.ts";
 import type { DockSettings } from "../settings.ts";
 import type { DockMenuAction } from "../types.ts";
@@ -37,6 +38,7 @@ export function buildDockMenu(entry: DockEntry): MenuEntry<DockMenuAction>[] {
       : []),
     entry.pinned ? item("Remove from Dock", { kind: "unpin", appId: app.id }) : item("Keep in Dock", startable ? { kind: "pin", appId: app.id } : null),
     SEPARATOR,
+    ...iconRows(app.icon, app.id),
     ...(running
       ? [
           // Only windows on screen can be hidden, and a window without an app id cannot be found again.
@@ -44,6 +46,18 @@ export function buildDockMenu(entry: DockEntry): MenuEntry<DockMenuAction>[] {
           item("Quit", { kind: "quit", key: entry.key, windows: windows.map((window) => window.id) }),
         ]
       : [item("Open", startable ? { kind: "open", appId: app.id } : null)]),
+  ];
+}
+
+/** Another maker's app: its icon on Dashi's milk or as it is, the person's choice for it (IC-8); none for Dashi's own. */
+function iconRows(icon: string, appId: string): MenuEntry<DockMenuAction>[] {
+  // An app with no picture of its own (an empty path) has nothing to choose.
+  const look = icon && dashiconKey(icon) === null ? otherLook(icon, appId) : null;
+  if (!look) return [];
+  return [
+    item("Icon on Glass", { kind: "app-icon", icon, treatment: "glass" }, look.treatment === "glass"),
+    item("Icon as It Is", { kind: "app-icon", icon, treatment: "as-is" }, look.treatment === "as-is"),
+    SEPARATOR,
   ];
 }
 

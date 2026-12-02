@@ -12,9 +12,10 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { AlertWindow, Picture, RADIUS, SPACE, TextField, TYPE, useColors } from "@dashi/ui";
+import { AlertWindow, SPACE, TextField, TYPE, useColors } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
+import { AppIcon, iconPath } from "../../../src/shared/apps/index.ts";
 import { type InterfaceSpec, Variant } from "../../../src/shared/dbus/index.ts";
 import { appInfo } from "./apps.ts";
 import { parseIcon } from "./notification.ts";
@@ -131,9 +132,8 @@ function AddToDock({ request, answer }: { request: InstallRequest; answer: (name
   const [name, setName] = useState(request.name);
   const browser = appInfo(request.appId).name;
   const host = hostOf(request.target);
-  const picture = iconPicture(request.icon);
-  // With no icon, a themed one, or bytes the host cannot draw.
-  const tile = <View style={{ width: ADD.icon, height: ADD.icon, borderRadius: RADIUS.icon, backgroundColor: colors.button }} />;
+  // As the Dock will show it: on the squircle (IC-8); with no icon, a themed one, or bytes the host cannot draw, the generic one.
+  const picture = iconPicture(request.icon) ?? iconPath("generic");
   const chosen = launcherName(name);
   const add = () => chosen && answer(chosen);
   return (
@@ -151,7 +151,7 @@ function AddToDock({ request, answer }: { request: InstallRequest; answer: (name
       ]}
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.inset }}>
-        {picture ? <Picture source={picture} style={{ width: ADD.icon, height: ADD.icon, borderRadius: RADIUS.icon }} fallback={tile} /> : tile}
+        <AppIcon source={picture} style={{ width: ADD.icon, height: ADD.icon }} />
         {request.editableName && (
           <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: SPACE.m, minWidth: 0 }}>
             <View style={{ width: ADD.label }}>

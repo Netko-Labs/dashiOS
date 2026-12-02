@@ -7,13 +7,14 @@
 
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { dashiconPath } from "../icons/files.ts";
 
 /** An app as the Dock, the launcher and the apps that open others see it. */
 export interface App {
   /** The app id its windows report (xdg-toplevel app_id). */
   id: string;
   name: string;
-  /** Full-color SVG or PNG path. */
+  /** Its picture: a PNG or SVG file, or one of Dashi's icons (`iconPath`, a `.dashicon` folder). */
   icon: string;
   /** Command line; absent for running apps the Dock cannot relaunch. */
   exec?: readonly string[];
@@ -24,11 +25,11 @@ export interface App {
   gpu?: "discrete";
 }
 
-const icons = fileURLToPath(new URL("../../../icons/", import.meta.url));
 const mirin = fileURLToPath(new URL("../../../../../../mirin/", import.meta.url));
 
+/** Dashi's icon `name` (shell/icons/<name>.dashicon) as an app's icon path: `AppIcon` draws it in the mode in use (IC-4). */
 export function iconPath(name: string): string {
-  return `${icons}${name}.svg`;
+  return dashiconPath(name);
 }
 
 /** The Metal host binary every Metal app (and the shell) runs on. */

@@ -1,0 +1,58 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.calculator",
+  "name": "Calculator",
+  "idea": "The thing itself, solid; its display, its keys and the tall = key cut through.",
+  "system": "nyuhaku",
+  "tile": "peach",
+  "layers": [
+    {
+      "name": "Body",
+      "glyph": [{ "rect": [316, 240, 708, 784], "corner": 76 }],
+      "marks": [
+        { "rect": [384, 313, 640, 421], "corner": 28 },
+        { "circle": [414, 497, 30] },
+        { "circle": [512, 497, 30] },
+        { "circle": [610, 497, 30] },
+        { "circle": [414, 589, 30] },
+        { "circle": [512, 589, 30] },
+        { "circle": [414, 681, 30] },
+        { "circle": [512, 681, 30] },
+        { "rect": [579, 559, 641, 711], "corner": 31 }
+      ]
+    }
+  ],
+  "sizes": {
+    "16": {
+      "layers": [
+        {
+          "name": "Body",
+          "glyph": [{ "rect": [5, 3.5, 11, 12.5], "corner": 1.4 }],
+          "marks": [
+            { "rect": [6.5, 5, 9.5, 6.75], "corner": 0.4 },
+            { "circle": [7, 9, 0.65] },
+            { "circle": [7, 11, 0.65] },
+            { "rect": [8.5, 8.25, 9.75, 11.6], "corner": 0.6 }
+          ]
+        }
+      ]
+    },
+    "32": {
+      "layers": [
+        {
+          "name": "Body",
+          "glyph": [{ "rect": [10.25, 7.75, 21.75, 24.25], "corner": 2.4 }],
+          "marks": [
+            { "rect": [12.25, 10, 19.75, 13], "corner": 0.8 },
+            { "circle": [13, 16.5, 1.05] },
+            { "circle": [16, 16.5, 1.05] },
+            { "circle": [13, 19.75, 1.05] },
+            { "circle": [16, 19.75, 1.05] },
+            { "rect": [18, 15.45, 20, 21.5], "corner": 1 }
+          ]
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

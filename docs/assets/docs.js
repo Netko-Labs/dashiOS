@@ -14,12 +14,28 @@ const PAGES = [
   ["betterments.html", "Launcher"],
 ];
 
-/** The mark: the bowl and its three wisps of steam (packages/shell/icons/setup.svg). */
+/** The squircle on a 48 grid, a = 21 (IC-1: |x/a|⁴ + |y/a|⁴ = 1). */
+function squirclePath(cx = 24, cy = 24, a = 21) {
+  const pts = [];
+  for (let i = 0; i < 120; i++) {
+    const t = (i / 120) * 2 * Math.PI;
+    const c = Math.cos(t);
+    const s = Math.sin(t);
+    pts.push(`${(cx + a * Math.sign(c) * Math.abs(c) ** 0.5).toFixed(2)} ${(cy + a * Math.sign(s) * Math.abs(s) ** 0.5).toFixed(2)}`);
+  }
+  return `M${pts.join("L")}Z`;
+}
+
+/**
+ * The mark: the bowl and its three wisps of steam (packages/shell/icons/setup.dashicon). On its tile it is the Setup
+ * Assistant's icon, Mochi's (IC-1): the bowl in rosewater on the milk squircle; alone it is one colour (`ink`).
+ */
 function dashiMark({ tile = true, ink = "#f4f4f6" } = {}) {
-  const glyph = `<g transform="translate(9 9) scale(1.875)"><path d="M1.5 8.25h13a6.5 6 0 0 1-13 0z" fill="${ink}"/><path d="M5 1.75c-.9 1 .9 1.9 0 2.9M8 1.25c-.9 1 .9 1.9 0 2.9M11 1.75c-.9 1 .9 1.9 0 2.9" stroke="${ink}" stroke-width="1.3" fill="none" stroke-linecap="round"/></g>`;
+  const colour = tile ? "#F7A284" : ink;
+  const glyph = `<g transform="translate(9 9) scale(1.875)"><path d="M1.5 8.25h13a6.5 6 0 0 1-13 0z" fill="${colour}"/><path d="M5 1.75c-.9 1 .9 1.9 0 2.9M8 1.25c-.9 1 .9 1.9 0 2.9M11 1.75c-.9 1 .9 1.9 0 2.9" stroke="${colour}" stroke-width="1.3" fill="none" stroke-linecap="round"/></g>`;
   if (!tile) return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="9 9 30 30" aria-label="Dashi">${glyph}</svg>`;
-  const id = `t${Math.random().toString(36).slice(2, 8)}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-label="Dashi"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fae95"/><stop offset="1" stop-color="#2f6f5a"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="10.5" fill="url(#${id})"/><rect x="2.75" y="2.75" width="42.5" height="42.5" rx="9.8" fill="none" stroke="#fff" stroke-opacity="0.18" stroke-width="1.5"/>${glyph}</svg>`;
+  const d = squirclePath();
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-label="Dashi"><path d="${d}" fill="#F4F5F8"/><path d="${d}" fill="none" stroke="#1D1D1F" stroke-opacity="0.12" stroke-width="0.5"/>${glyph}</svg>`;
 }
 
 /**

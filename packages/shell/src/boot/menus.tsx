@@ -7,7 +7,7 @@
 import { setControlMotion } from "@dashi/ui";
 import type { Compositor } from "../compositor/index.ts";
 import { AutoRefresh, MirrorStore, rateOnPower } from "../display-config/index.ts";
-import { bottomInset, dockSign } from "../dock/index.ts";
+import { bottomInset, dockSign, setAndonMotion } from "../dock/index.ts";
 import { startLostCardWatch } from "../graphics/index.ts";
 import { keepAwake, keepAwakeEntries } from "../inhibit/index.ts";
 import { type Laptop, laptopEntries, startLaptop } from "../laptop/index.ts";
@@ -16,6 +16,7 @@ import { extraEntries, type Menus, type StatusMenuAction, startMenus, useMenus }
 import type { Notifications } from "../notifications/index.ts";
 import { chargeTarget, powerOffReason } from "../power/index.ts";
 import type { App } from "../shared/apps/index.ts";
+import { setIconMotion } from "../shared/icons/index.ts";
 import { isPaneId } from "../shared/settings/index.ts";
 import { startAppMixer } from "../sound/index.ts";
 import { MENU_BAR_HEIGHT } from "../theme.ts";
@@ -89,8 +90,11 @@ export function startMachine(needs: MachineNeeds): Machine {
   // An applet's pick of the power mode is the same as one in Control Center.
   needs.programs.appletPower.connect(laptop.modes);
   const autoRefresh = late.set("autoRefresh", startAutoRefresh(needs));
-  // Control Center's tiles step their corners and pages only while Reduce Motion is off (@dashi/ui panel/motion.ts).
+  // Control Center's tiles step their corners and pages only while Reduce Motion is off (@dashi/ui panel/motion.ts);
+  // so do the icons' running fade (Hotaru, IC-5) and Andon's lamps (AN-4).
   setControlMotion(() => needs.look.state.reduceMotion);
+  setIconMotion(() => needs.look.state.reduceMotion);
+  setAndonMotion(() => needs.look.state.reduceMotion);
   const chargeLimit = (): number | null => {
     if (!laptop.store.getSnapshot().knobs.has("charge-limit")) return null;
     const target = chargeTarget(settingsStore.getSnapshot().data.power, new Date()).percent;

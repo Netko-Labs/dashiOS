@@ -1,0 +1,45 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.activity-monitor",
+  "name": "Activity Monitor",
+  "idea": "A gauge: a solid dome on a stand, its needle and its pivot cut through, three marks on its face: how hard the computer is working. Terminal's green: the machine's own tools.",
+  "system": "nyuhaku",
+  "tile": "green",
+  "layers": [
+    {
+      "name": "Dial",
+      "glyph": [{ "path": "M240 600Q216 600 216.97 576A296 296 0 0 1 807.03 576Q808 600 784 600Z" }],
+      "marks": [
+        { "line": [[512, 600], [654, 418]], "weight": 52, "note": "the needle" },
+        { "circle": [512, 600, 64], "note": "its pivot" },
+        { "line": [[350.9, 507], [311.1, 484]], "weight": 40 },
+        { "line": [[512, 414], [512, 368]], "weight": 40 },
+        { "line": [[673.1, 507], [712.9, 484]], "weight": 40 }
+      ]
+    },
+    { "name": "Stand", "glyph": [{ "rect": [280, 656, 744, 712], "corner": "pill" }] }
+  ],
+  "sizes": {
+    "16": {
+      "layers": [
+        {
+          "name": "Dial",
+          "glyph": [{ "path": "M3 9.5A5 5 0 0 1 13 9.5Z" }],
+          "marks": [{ "line": [[8, 9.5], [10.4, 6.5]], "weight": 1 }, { "circle": [8, 9.5, 1.3] }]
+        },
+        { "name": "Stand", "glyph": [{ "rect": [4, 11, 12, 12], "corner": 0.5 }] }
+      ]
+    },
+    "32": {
+      "layers": [
+        {
+          "name": "Dial",
+          "glyph": [{ "path": "M6.5 19A9.5 9.5 0 0 1 25.5 19Z" }],
+          "marks": [{ "line": [[16, 19], [20.5, 13.25]], "weight": 1.75 }, { "circle": [16, 19, 2.25] }]
+        },
+        { "name": "Stand", "glyph": [{ "rect": [8, 21, 24, 23], "corner": 1 }] }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

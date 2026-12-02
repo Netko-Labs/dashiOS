@@ -1,0 +1,39 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.timer",
+  "name": "Timer",
+  "idea": "A stopwatch: a round body with its button on top, its hand and the pin it turns on cut through. In sky.",
+  "system": "nyuhaku",
+  "tile": "sky",
+  "layers": [
+    { "name": "Button", "glyph": [{ "rect": [456, 252, 568, 340], "corner": 26 }] },
+    {
+      "name": "Body",
+      "glyph": [{ "circle": [512, 556, 228] }],
+      "marks": [{ "line": [[512, 556], [618, 450]], "weight": 52, "note": "the hand" }, { "circle": [512, 556, 50], "note": "the pin" }]
+    }
+  ],
+  "sizes": {
+    "16": {
+      "layers": [
+        { "name": "Button", "glyph": [{ "rect": [7, 3, 9, 5], "corner": 0.4 }] },
+        {
+          "name": "Body",
+          "glyph": [{ "circle": [8, 9, 4] }],
+          "marks": [{ "line": [[8, 9], [9.75, 7.25]], "weight": 1 }, { "circle": [8, 9, 0.9] }]
+        }
+      ]
+    },
+    "32": {
+      "layers": [
+        { "name": "Button", "glyph": [{ "rect": [14, 6.75, 18, 10], "corner": 0.9 }] },
+        {
+          "name": "Body",
+          "glyph": [{ "circle": [16, 17.5, 7.5] }],
+          "marks": [{ "line": [[16, 17.5], [19.25, 14.25]], "weight": 1.75 }, { "circle": [16, 17.5, 1.6] }]
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

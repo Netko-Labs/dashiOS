@@ -205,6 +205,7 @@ export function AppearancePane({ flags, settings }: { flags: FlagsStore; setting
         <Setting id="appearance/reduce-transparency" control="appearance-reduce-transparency" />
         <Setting id="appearance/tint-glass" control="appearance-tint-glass" />
         <Setting id="appearance/glass-for-apps" control="appearance-glass-for-apps" />
+        <Setting id="appearance/other-icons" control="appearance-other-icons" />
       </Group>
       <Caption>
         Light and Dark are the same choice as Control Center's Dark Mode. The accent never colours a widget, the agents' mauve, the microphone, an error or

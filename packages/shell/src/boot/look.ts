@@ -15,6 +15,7 @@ import { idleOffReason } from "../power/index.ts";
 import { type Settings, startSettings } from "../settings/index.ts";
 import { DEFAULT_POINTER_SIZE } from "../shared/appearance/index.ts";
 import { controlFlags } from "../shared/control-center/index.ts";
+import { setOtherIconsChoice } from "../shared/icons/index.ts";
 import { hostAbilities } from "../shared/metal/index.ts";
 import type { System } from "../system/index.ts";
 import { TextSize } from "../text-size.ts";
@@ -142,6 +143,7 @@ function applySettings(look: Applied, settings: Settings, desktops: Desktops, do
   const { reduceTransparency, lighterGlassOnSaver, tintGlass } = settings.appearance;
   look.glass?.set({ reduceTransparency, lighterOnSaver: lighterGlassOnSaver, tintGlass });
   look.glass?.setApps(settings.appearance.glassForApps);
+  setOtherIconsChoice(settings.appearance.otherIcons, settings.appearance.otherIconsApps);
   state.wallpaperChoice = settings.appearance.wallpaper;
   if (state.liveWallpaper) state.liveWallpaper.apply(state.wallpaperChoice);
   else wallpaper?.apply(state.wallpaperChoice);

@@ -2,22 +2,27 @@
  * The Dock's panel (DK-1): thin glass, radius `GLASS.dock.radius`, the rim
  * and hairline the compositor draws round it; the kept apps, then the ones
  * running that aren't, then minimized windows, then the Trash (DK-4), a
- * 1 pt divider between each group. A card that asks rings it amber and dims
- * the icons (sign.ts). Each icon reports the pointer coming onto it, for the
- * label and magnification (view.tsx keeps which one).
+ * 1 pt divider between each group. Andon's lamps (AN-1) lie in a row of
+ * their own under the icons, laid out as the icons are, so no lamp lies over
+ * a neighbour's tile. A card that asks rings it pink and dims the icons
+ * (sign.ts). Each icon reports the pointer coming onto it, for the label and
+ * magnification (view.tsx keeps which one).
  */
 
-import { Frosted, GLASS, useColors } from "@dashi/ui";
-import type { Bounds, PointerInfo } from "@mirinjs/metal";
-import { type ReactNode, useSyncExternalStore } from "react";
+import { Frosted, GLASS, useColors, useDark } from "@dashi/ui";
+import { type Bounds, type PointerInfo, View } from "@mirinjs/metal";
+import { type ReactNode, useState, useSyncExternalStore } from "react";
 import { iconPath } from "../../shared/apps/index.ts";
 import { DOCK } from "../../theme.ts";
 import { type Badge, badgeFor } from "../badges.ts";
 import type { DockEntry, MinimizedEntry } from "../layout.ts";
 import { ASK_RIM, dockSign } from "../sign.ts";
 import type { TileStore } from "../tiles.ts";
+import { AT_REST, type KeyState } from "./andon.ts";
+import { appColour, isLit, keyState } from "./app-colour.ts";
 import { Divider, DockIcon } from "./icon.tsx";
-import { magnified } from "./magnify.ts";
+import { KeyLamps } from "./lamp.tsx";
+import { magnified, magnifiedSize } from "./magnify.ts";
 import { iconRise, panelOpacity, type SlideState } from "./slide.tsx";
 
 /** The Trash's key among the Dock's icons. */
@@ -44,6 +49,8 @@ export interface DockPanelProps {
   trash: { full: boolean } | null;
   /** The icon magnification grows round (magnify.ts); null: none. */
   magnifyAt: number | null;
+  /** The key of the icon under the pointer (its lamp lights white, AN-2), or null. */
+  hoverKey?: string | null;
   opacityOf(key: string): number;
   tiles: Pick<TileStore, "set"> | null;
   onPanel?: (bounds: Bounds) => void;
@@ -61,72 +68,156 @@ export interface DockPanelProps {
 /** The ids a Dock entry's badge may be filed under: its key, and the app id it was started from. */
 const badgeIds = (entry: DockEntry): string[] => [entry.key, entry.app.id].filter((id): id is string => typeof id === "string" && id !== "");
 
+/** One key in the Dock, for its icon and its lamps alike: a kept or running app, a minimized window, the Trash. */
+interface Key {
+  key: string;
+  index: number;
+  icon: string;
+  appId: string;
+  running: boolean;
+  state: KeyState;
+  entry: DockEntry | null;
+  minimized: MinimizedEntry | null;
+}
+
+/** Every key in the row's order, by group: the kept, the running, the minimized windows, the Trash. */
+function keysOf(props: DockPanelProps, dragOver: boolean): Key[][] {
+  const { pinned, running, minimized } = props;
+  const app = (entry: DockEntry, index: number, kept: boolean): Key => {
+    const state = keyState(entry, { hover: props.hoverKey === entry.key, attention: props.wanting.has(entry.key) });
+    const runs = !kept || entry.windows.length > 0 || props.starting.has(entry.key);
+    return { key: entry.key, index, icon: entry.app.icon, appId: entry.app.id, running: runs, state, entry, minimized: null };
+  };
+  const groups = [
+    pinned.map((entry, index) => app(entry, index, true)),
+    running.map((entry, index) => app(entry, pinned.length + index, false)),
+    minimized.map((each, at): Key => {
+      const key = `minimized:${each.window.id}`;
+      const state = { ...AT_REST, hover: props.hoverKey === key };
+      return { key, index: pinned.length + running.length + at, icon: each.app.icon, appId: each.app.id, running: false, state, entry: null, minimized: each };
+    }),
+  ];
+  if (!props.trash) return groups;
+  const index = pinned.length + running.length + minimized.length;
+  const state = { ...AT_REST, hover: props.hoverKey === TRASH_KEY, drag: dragOver };
+  const icon = iconPath(props.trash.full ? "trash-full" : "trash");
+  return [...groups, [{ key: TRASH_KEY, index, icon, appId: "", running: false, state, entry: null, minimized: null }]];
+}
+
 export function DockPanel(props: DockPanelProps) {
   // A card asks (sign.ts): the icons dim under a pink rim, a sign no window can draw.
   const asking = useSyncExternalStore(dockSign.asking.subscribe, dockSign.asking.getSnapshot);
   const dim = asking ? ASK_RIM.dim : 1;
-  const { pinned, running, minimized, slid, tiles } = props;
+  const [dragOver, setDragOver] = useState(false);
+  const { slid, tiles } = props;
+  const groups = keysOf(props, dragOver);
   const hover = (key: string, index: number, name: string) => (hovered: boolean, bounds?: Bounds) =>
     props.onHover(hovered ? { key, index, name, bounds: bounds ?? null } : null, key);
   const look = (index: number) => ({ magnified: magnified(index, props.magnifyAt), rise: iconRise(slid.rise, index) });
-  const entryIcon = (entry: DockEntry, index: number, place: number | null, opacity: number) => (
+  const appIcon = (key: Key, entry: DockEntry) => {
+    const kept = key.index < props.pinned.length;
+    return (
+      <DockIcon
+        key={key.key}
+        label={entry.app.name}
+        icon={entry.app.icon}
+        running={key.running}
+        state={key.state}
+        lit={isLit(key.running, key.state)}
+        badge={badgeFor(props.badges, ...badgeIds(entry))}
+        opacity={(kept ? props.opacityOf(entry.key) : 1) * dim}
+        onPress={() => props.onPress(entry)}
+        onPointer={(event, centerX) => props.onPointer(entry, kept ? key.index : null, centerX, event)}
+        onMenu={(centerX) => props.onMenu(entry.key, centerX)}
+        onTile={(bounds) => tiles?.set(entry.key, bounds)}
+        onHover={hover(entry.key, key.index, entry.app.name)}
+        {...look(key.index)}
+        testID={`dock-${entry.app.name}`}
+      />
+    );
+  };
+  const windowIcon = (key: Key, { window, app }: MinimizedEntry) => {
+    const label = window.title ? `${app.name}: ${window.title}` : app.name;
+    return (
+      <DockIcon
+        key={key.key}
+        label={label}
+        icon={app.icon}
+        running={false}
+        state={key.state}
+        opacity={0.82 * dim}
+        onPress={() => props.onRestore(window.id)}
+        onHover={hover(key.key, key.index, label)}
+        {...look(key.index)}
+        testID={`dock-minimized-${window.id}`}
+      />
+    );
+  };
+  const trashIcon = (key: Key) => (
     <DockIcon
-      key={entry.key}
-      label={entry.app.name}
-      icon={entry.app.icon}
-      running={place === null || entry.windows.length > 0 || props.starting.has(entry.key)}
-      attention={props.wanting.has(entry.key)}
-      badge={badgeFor(props.badges, ...badgeIds(entry))}
-      opacity={opacity}
-      onPress={() => props.onPress(entry)}
-      onPointer={(event, centerX) => props.onPointer(entry, place, centerX, event)}
-      onMenu={(centerX) => props.onMenu(entry.key, centerX)}
-      onTile={(bounds) => tiles?.set(entry.key, bounds)}
-      onHover={hover(entry.key, index, entry.app.name)}
-      {...look(index)}
-      testID={`dock-${entry.app.name}`}
+      key={key.key}
+      label="Trash"
+      icon={key.icon}
+      running={false}
+      state={key.state}
+      lit={props.trash?.full === true}
+      opacity={dim}
+      onPress={props.onTrash}
+      onMenu={props.onTrashMenu}
+      onDrop={props.onTrashDrop}
+      onDragOver={setDragOver}
+      onHover={hover(TRASH_KEY, key.index, "Trash")}
+      {...look(key.index)}
+      testID="dock-trash"
     />
   );
-  const trashAt = pinned.length + running.length + minimized.length;
+  const iconOf = (key: Key) => (key.entry ? appIcon(key, key.entry) : key.minimized ? windowIcon(key, key.minimized) : trashIcon(key));
+  const rows = groups.filter((group) => group.length > 0);
   return (
     <PanelGlass asking={asking} slid={slid} onPanel={props.onPanel} onOptions={props.onOptions}>
-      {pinned.map((entry, index) => entryIcon(entry, index, index, props.opacityOf(entry.key) * dim))}
-      {running.length > 0 && <Divider />}
-      {running.map((entry, index) => entryIcon(entry, pinned.length + index, null, dim))}
-      {minimized.length > 0 && <Divider />}
-      {minimized.map(({ window, app }, at) => {
-        const index = pinned.length + running.length + at;
-        const label = window.title ? `${app.name}: ${window.title}` : app.name;
-        return (
-          <DockIcon
-            key={`minimized:${window.id}`}
-            label={label}
-            icon={app.icon}
-            running={false}
-            opacity={0.82 * dim}
-            onPress={() => props.onRestore(window.id)}
-            onHover={hover(`minimized:${window.id}`, index, label)}
-            {...look(index)}
-            testID={`dock-minimized-${window.id}`}
-          />
-        );
-      })}
-      {props.trash && <Divider />}
-      {props.trash && (
-        <DockIcon
-          label="Trash"
-          icon={iconPath(props.trash.full ? "trash-full" : "trash")}
-          running={false}
-          opacity={dim}
-          onPress={props.onTrash}
-          onMenu={props.onTrashMenu}
-          onDrop={props.onTrashDrop}
-          onHover={hover(TRASH_KEY, trashAt, "Trash")}
-          {...look(trashAt)}
-          testID="dock-trash"
-        />
-      )}
+      <DockLamps groups={rows} magnifyAt={props.magnifyAt} />
+      {rows.flatMap((group, at) => [...(at > 0 ? [<Divider key={`divider-${at}`} />] : []), ...group.map(iconOf)])}
     </PanelGlass>
+  );
+}
+
+/**
+ * Andon's lamps (AN-1), a row laid out as the icons are (the same slots, the same dividers' room) under them, so each
+ * lamp lies behind its own key and never over a neighbour's tile; clipped to the panel. A lamp stays put while its icon
+ * magnifies and lifts: it grows with the tile, from the Dock's foot.
+ */
+function DockLamps({ groups, magnifyAt }: { groups: readonly (readonly Key[])[]; magnifyAt: number | null }) {
+  const mode = useDark() ? "dark" : "light";
+  const slot = (key: Key) => {
+    const size = magnifiedSize(DOCK.icon, magnified(key.index, magnifyAt));
+    return (
+      <View key={key.key} style={{ width: size, height: DOCK.icon, position: "relative" }}>
+        <View style={{ position: "absolute", left: 0, top: DOCK.icon - size, width: size, height: size }}>
+          <KeyLamps state={key.state} place="dock" side={size} colour={appColour(key.icon, mode, key.appId)} />
+        </View>
+      </View>
+    );
+  };
+  return (
+    <View
+      style={{
+        position: "absolute",
+        left: 0,
+        top: 0,
+        right: 0,
+        bottom: 0,
+        overflow: "hidden",
+        borderRadius: GLASS.dock.radius,
+        flexDirection: "row",
+        alignItems: "flex-start",
+        gap: DOCK.gap,
+        paddingLeft: DOCK.paddingX,
+        paddingRight: DOCK.paddingX,
+        paddingTop: DOCK.paddingTop,
+      }}
+    >
+      {groups.flatMap((group, at) => [...(at > 0 ? [<Divider key={`divider-${at}`} hidden />] : []), ...group.map(slot)])}
+    </View>
   );
 }
 

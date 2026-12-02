@@ -6,7 +6,7 @@
  * whoever reads (the shell's in settings.ts `defaults`).
  */
 
-import { accept, bool, int, isRecord, literal, num, reject, type Shape, shape, str } from "@dashi/shape";
+import { accept, bool, int, isRecord, literal, num, record, reject, type Shape, shape, str } from "@dashi/shape";
 import { ACCENT_CHOICES, type AccentName, accentFromSetting, TEXT_SIZES } from "@dashi/ui";
 import { DOCK_STYLES } from "../dock/settings.ts";
 import { INPUT_METHODS } from "../input-method.ts";
@@ -86,6 +86,10 @@ export const APPEARANCE = {
   reduceMotion: REDUCE_MOTION,
   reduceTransparency: bool(),
   glassForApps: bool(),
+  /** Other apps' icons on Dashi's milk, or as they are (IC-8). */
+  otherIcons: literal("glass", "as-is"),
+  /** The person's choice for one app, by its icon's name (`firefox`), over the choice for all (IC-8). */
+  otherIconsApps: record(literal("glass", "as-is"), { max: 512 }),
   tintGlass: bool(),
   lighterGlassOnSaver: bool(),
   highlightActiveWindow: bool(),

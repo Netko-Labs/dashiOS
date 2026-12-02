@@ -13,10 +13,10 @@ const centred = { x: 200, y: 100, width: 880, height: 500, focused: true };
 const filling = { x: 0, y: 28, width: 1280, height: 701, focused: true };
 
 test("home is the bottom centre, just above the Dock", () => {
-  expect(dockTop(dock)).toBe(71);
+  expect(dockTop(dock)).toBe(67);
   expect(placeOf({ dock, screen, usable, windows: [centred] })).toEqual({
     seat: "home",
-    bottom: 80,
+    bottom: 76,
     at: { centre: true },
     maxWidth: CAPSULE.maxWidth,
     tail: CAPSULE.tail,
@@ -35,7 +35,7 @@ test("a notice is read whole: it takes the step up, never the narrow seat beside
 });
 
 test("a window that floats above the capsule's place leaves it at home; one it would lie on moves it", () => {
-  // The capsule is 80 to 111 from the bottom edge: 689 to 720 on this screen.
+  // The capsule is 76 to 107 from the bottom edge: 693 to 724 on this screen.
   expect(placeOf({ dock, screen, usable, windows: [{ ...centred, height: 592 }] }).seat).toBe("home");
   expect(placeOf({ dock, screen, usable, windows: [{ ...centred, height: 600 }] }).seat).toBe("right");
   // Off to the side of the middle: nothing under it.
@@ -61,7 +61,7 @@ test("tiled windows, with their gaps: it sits on the side of the one that has th
 
 test("with no room beside the Dock it goes one step up", () => {
   const wide: DockPlace = { ...dock, panel: { x: 100, width: 1080 } };
-  expect(placeOf({ dock: wide, screen, usable, windows: [filling] })).toMatchObject({ seat: "up", bottom: 80 + SEAT.step, at: { centre: true } });
+  expect(placeOf({ dock: wide, screen, usable, windows: [filling] })).toMatchObject({ seat: "up", bottom: 76 + SEAT.step, at: { centre: true } });
   expect(placeOf({ dock: { ...dock, style: "taskbar", panel: null }, screen, usable, windows: [filling] }).seat).toBe("up");
 });
 
@@ -69,7 +69,7 @@ test("it has one place whether or not the Dock is on screen: above the Dock's ba
   const hidden: DockPlace = { ...dock, shown: false, panel: null };
   const whole = { x: 0, y: 28, width: 1280, height: 772 };
   const shown = placeOf({ dock, screen, usable, windows: [] });
-  expect(shown).toMatchObject({ seat: "home", bottom: 80, at: { centre: true } });
+  expect(shown).toMatchObject({ seat: "home", bottom: 76, at: { centre: true } });
   // The Dock hiding itself, a session whose Dock is not laid out yet, a display with none: the same place.
   expect(placeOf({ dock: hidden, screen, usable: whole, windows: [] })).toEqual(shown);
   expect(placeOf({ dock: null, screen, usable: whole, windows: [] })).toEqual(shown);
@@ -82,7 +82,7 @@ test("it has one place whether or not the Dock is on screen: above the Dock's ba
 });
 
 test("a card stands on the Dock, a little over its top; against the edge with none", () => {
-  expect(cardBottom(dock, true)).toBe(63);
+  expect(cardBottom(dock, true)).toBe(59);
   expect(cardBottom(dock, false)).toBe(SEAT.edge);
   expect(cardBottom(null, true)).toBe(SEAT.edge);
 });
@@ -97,7 +97,7 @@ test("it goes on the display of the window that has the keyboard, else the point
   expect(found?.output).toBe("DP-2");
   // No Dock on that display, and a window down to its edge.
   expect(found?.input.dock).toBeNull();
-  expect(found && placeOf(found.input)).toMatchObject({ seat: "home", bottom: 80 });
+  expect(found && placeOf(found.input)).toMatchObject({ seat: "home", bottom: 76 });
   expect(locate(outputs, [{ ...onSecond, focused: false }], { x: 1300, y: 10 }, dock)?.output).toBe("DP-2");
   expect(locate(outputs, [{ ...onSecond, state: "minimized" }], null, dock)?.output).toBe("eDP-1");
   expect(locate([], [], null, dock)).toBeNull();

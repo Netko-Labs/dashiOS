@@ -68,9 +68,9 @@ function coloursIn(value: unknown, out: string[] = []): string[] {
 const get = (root: unknown, path: string): unknown =>
   path.split(".").reduce<unknown>((here, part) => (here !== null && typeof here === "object" ? Reflect.get(here, part) : undefined), root);
 
-/** Ristretto's colours and Frost's materials, as #RRGGBB, from the theme. */
+/** Ristretto's colours and Frost's materials (the levels, the veil, the icon tile's milk and smoke: TILE_GLASS), as #RRGGBB, from the theme. */
 export function allowedColours(theme: unknown): Set<string> {
-  const sets = ["RISTRETTO", "RISTRETTO_MODES", "RISTRETTO_NEUTRALS", "RISTRETTO_GLASS", "RISTRETTO_TERMINAL"].map((name) => get(theme, name));
+  const sets = ["RISTRETTO", "RISTRETTO_MODES", "RISTRETTO_NEUTRALS", "RISTRETTO_GLASS", "RISTRETTO_TERMINAL", "TILE_GLASS"].map((name) => get(theme, name));
   const levels = get(theme, "GLASS.levels");
   const materials = levels !== null && typeof levels === "object" ? Object.values(levels).flatMap((level) => [get(level, "light"), get(level, "dark")]) : [];
   const glass = [

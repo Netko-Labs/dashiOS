@@ -1,0 +1,47 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.claude-code",
+  "name": "Claude Code",
+  "idea": "A pen nib, point down, its slit and breather hole cut through: an agent that writes code with you, line by line. Dashi's own sign, in maroon: a raspberry pen.",
+  "system": "nyuhaku",
+  "tile": "maroon",
+  "category": "agent",
+  "layers": [
+    {
+      "name": "Nib",
+      "glyph": [{ "poly": [[400, 224], [624, 224], [728, 424], [512, 808], [296, 424]], "corner": [40, 40, 120, 12, 120] }],
+      "marks": [{ "circle": [512, 500, 46], "note": "the breather hole" }, { "line": [[512, 552], [512, 820]], "weight": 36, "note": "the slit" }]
+    }
+  ],
+  "sizes": {
+    "16": {
+      "layers": [
+        {
+          "name": "Nib",
+          "glyph": [
+            {
+              "poly": [[6.5, 2.75], [9.5, 2.75], [11.5, 6.5], [8, 13.25], [4.5, 6.5]],
+              "corner": [0.6, 0.6, 1.8, 0.2, 1.8]
+            }
+          ],
+          "marks": [{ "circle": [8, 8, 0.95] }, { "line": [[8, 9], [8, 13.5]], "weight": 0.8 }]
+        }
+      ]
+    },
+    "32": {
+      "layers": [
+        {
+          "name": "Nib",
+          "glyph": [
+            {
+              "poly": [[13, 7], [19, 7], [22.5, 13.25], [16, 25.5], [9.5, 13.25]],
+              "corner": [1.25, 1.25, 3.75, 0.4, 3.75]
+            }
+          ],
+          "marks": [{ "circle": [16, 15.5, 1.6] }, { "line": [[16, 17], [16, 26]], "weight": 1.2 }]
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

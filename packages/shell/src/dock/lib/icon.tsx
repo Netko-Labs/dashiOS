@@ -1,24 +1,28 @@
 /**
- * One icon in the Dock and the thin divider between its groups: the picture,
- * the attention badge (critical, the one coloured mark: DK-1), an app's count
- * and its download (ink, never red or the accent: DK-3, badges.ts), the dot
- * under a running app, and the pointer, hover and right-click it reports
- * (view.tsx decides what those do). Magnified (DK-6) it is drawn bigger and
- * lifted; its box grows with it, so the row widens and a press lands on the
- * icon drawn under the pointer.
+ * One icon in the Dock and the thin divider between its groups: the tile (IC-1) on the Dock's glass, lit while its app
+ * runs (Hotaru, IC-5), an app's count and its download (DK-3, badges.ts), the mark under it (Andon, AN-2: a dot while
+ * it runs, long for the app in front, pink when a window asks), and the pointer, hover and right-click it reports
+ * (view.tsx decides what those do). Its lamps lie in a row of their own under the icons (panel.tsx). Magnified (DK-6)
+ * it is drawn bigger and lifted; its box grows with it, so the row widens and a press lands on the icon drawn under the
+ * pointer.
  */
 
-import { CLEAR, GLASS, pill, RADIUS, SPACE, TYPE, useColors, useSolidTwin, WEIGHT } from "@dashi/ui";
-import { type Bounds, type DropInfo, type PointerInfo, Text, View } from "@mirinjs/metal";
+import { CLEAR, GLASS, pill, SPACE, TYPE, useColors, useSolidTwin, WEIGHT } from "@dashi/ui";
+import { type Bounds, type DropInfo, type PointerInfo, Text, useWindowGlass, View } from "@mirinjs/metal";
 import { useRef } from "react";
 import { AppIcon } from "../../shared/apps/index.ts";
 import { DOCK } from "../../theme.ts";
 import type { Badge } from "../badges.ts";
+import { AT_REST as KEY_AT_REST, type KeyState, keyMark } from "./andon.ts";
 import { AT_REST, type Magnified, magnifiedSize } from "./magnify.ts";
 
 const SETTLED = { offset: 0, opacity: 1 } as const;
 
-export function Divider() {
+/** A key whose every window is minimized: the glyph at 55 %, its dot alone (AN-2). */
+export const MINIMIZED = 0.55;
+
+/** The divider between the Dock's groups; `hidden`, the same room in the lamps' row. */
+export function Divider({ hidden = false }: { hidden?: boolean }) {
   const colors = useColors();
   return (
     <View
@@ -28,10 +32,16 @@ export function Divider() {
         marginTop: SPACE.xxs,
         marginLeft: SPACE.xxs,
         marginRight: SPACE.xxs,
-        backgroundColor: colors.separator,
+        backgroundColor: hidden ? CLEAR : colors.separator,
       }}
     />
   );
+}
+
+/** A drop's phases: the files arriving over the icon, leaving it, or let go on it. */
+function dropped(event: DropInfo, onDrop: (paths: readonly string[]) => void, onDragOver?: (over: boolean) => void): void {
+  onDragOver?.(event.phase === "enter" || event.phase === "over");
+  if (event.phase === "drop") onDrop(event.paths);
 }
 
 /** A Dock icon is a button named by its app (a minimized window's title after it), for screen readers and agents. */
@@ -41,8 +51,10 @@ export interface DockIconProps {
   label: string;
   icon: string;
   running: boolean;
-  /** A window of this app wants attention. */
-  attention?: boolean;
+  /** Andon's reading of it (AN-2): the window in front, a window that asks, every window minimized. */
+  state?: KeyState;
+  /** Its app runs and shows (Hotaru, IC-5); the Trash: it holds something. */
+  lit?: boolean;
   opacity?: number;
   onPress: () => void;
   /** The pointer's phases on the icon, with the icon's center. */
@@ -61,6 +73,8 @@ export interface DockIconProps {
   onHover?: (hovered: boolean, bounds?: Bounds) => void;
   /** Files dropped on it (the Trash). */
   onDrop?: (paths: readonly string[]) => void;
+  /** Files are dragged over it, or no longer (its lamp lights white, AN-2). */
+  onDragOver?: (over: boolean) => void;
   testID: string;
 }
 
@@ -68,7 +82,8 @@ export function DockIcon({
   label,
   icon,
   running,
-  attention = false,
+  state = KEY_AT_REST,
+  lit = false,
   opacity = 1,
   onPress,
   onPointer,
@@ -79,9 +94,13 @@ export function DockIcon({
   badge,
   onHover,
   onDrop,
+  onDragOver,
   testID,
 }: DockIconProps) {
   const colors = useColors();
+  // On the Dock's glass the tile is its Dock twin, its milk over the Dock's; where glass is off, its solid twin.
+  const host = useWindowGlass().available ? "dock" : "solid";
+  const mark = keyMark(state, "dock");
   const size = magnifiedSize(DOCK.icon, magnified);
   // Events carry the icon's bounds when they can; the last layout stands in for the rest.
   const laid = useRef<Bounds | null>(null);
@@ -100,22 +119,22 @@ export function DockIcon({
       onPointer={onPointer && ((event) => onPointer(event, centerOf(event.bounds)))}
       onContextMenu={onMenu && (() => onMenu(centerOf()))}
       {...(onHover ? { onHoverChange: onHover } : {})}
-      {...(onDrop ? { onDrop: (event: DropInfo) => event.phase === "drop" && onDrop(event.paths) } : {})}
+      {...(onDrop ? { onDrop: (event: DropInfo) => dropped(event, onDrop, onDragOver) } : {})}
       testID={testID}
     >
       {/* The entrance moves the picture, not the icon's box: the minimize animation aims at the box. */}
       <View style={{ width: size, height: size, marginTop: DOCK.icon - size, position: "relative", top: rise.offset - magnified.lift, opacity: rise.opacity }}>
-        <AppIcon source={icon} style={{ width: size, height: size, opacity }} />
+        <AppIcon source={icon} lit={lit} host={host} style={{ width: size, height: size, opacity: state.minimized ? MINIMIZED * opacity : opacity }} />
         {badge?.progress !== undefined ? <DownloadBar progress={badge.progress} testID={`${testID}-download`} /> : null}
         {badge?.count ? <CountMark count={badge.count} testID={`${testID}-count`} /> : null}
-        {attention && <AttentionMark testID={`${testID}-attention`} />}
       </View>
       <View
+        {...(mark.pink ? { testID: `${testID}-attention` } : {})}
         style={{
-          width: DOCK.dot,
+          width: running || mark.pink ? mark.width : DOCK.dot,
           height: DOCK.dot,
           borderRadius: DOCK.dot / 2,
-          backgroundColor: running ? colors.dot : CLEAR,
+          backgroundColor: mark.pink ? colors.attentionMark : running ? colors.dot : CLEAR,
         }}
       />
     </View>
@@ -179,27 +198,5 @@ function DownloadBar({ progress, testID }: { progress: number; testID: string })
     >
       <View style={{ width: `${Math.round(progress * 100)}%`, height: inner, borderRadius: pill(inner), backgroundColor: colors.accentInk }} />
     </View>
-  );
-}
-
-/** A window that asks for attention (DK-1, CO-15): a pink mark, ringed in the Dock's twin (z6 turns it into Andon's pink lamp and dot, AN-3). */
-function AttentionMark({ testID }: { testID: string }) {
-  const colors = useColors();
-  const ring = useSolidTwin("thin");
-  return (
-    <View
-      testID={testID}
-      style={{
-        position: "absolute",
-        top: -3,
-        right: -3,
-        width: 14,
-        height: 14,
-        borderRadius: RADIUS.control,
-        borderWidth: 2,
-        borderColor: ring,
-        backgroundColor: colors.attentionMark,
-      }}
-    />
   );
 }

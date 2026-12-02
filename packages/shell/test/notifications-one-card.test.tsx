@@ -15,7 +15,7 @@ interface Node {
 
 const all = (node: Node): Node[] => [node, ...(node.children ?? []).flatMap(all)];
 
-test("a banner is the one card on regular glass: 356 wide, radius 18, shadow xl, a 28 icon at radius 7, its actions small kit Buttons (NO-5, NO-6)", async () => {
+test("a banner is the one card on regular glass: 356 wide, radius 18, shadow xl, a 28 icon on its squircle tile (IC-1), its actions small kit Buttons (NO-5, NO-6)", async () => {
   const store = new NotificationStore({ schedule: () => () => {} });
   const id = store.notify({
     appName: "Mail",
@@ -42,7 +42,8 @@ test("a banner is the one card on regular glass: 356 wide, radius 18, shadow xl,
   const byTest = (testID: string) => nodes.find((node) => node.props?.id === root.nodeId(testID));
   expect(byTest("banner")?.props).toMatchObject({ width: 356, cornerRadius: 18, shadow: "xl", background: GLASS.levels.regular.light.solid });
   expect(NOTE_CARD).toMatchObject({ radius: 12, padding: 12, icon: 28, iconRadius: 7 });
-  expect(nodes.some((node) => node.props?.width === 28 && node.props?.cornerRadius === 7)).toBe(true);
+  // Dashi's own icon (here the generic one) is its tile, the squircle: no corner radius cuts it.
+  expect(nodes.some((node) => node.props?.width === 28 && node.props?.height === 28)).toBe(true);
   expect(byTest("banner-action:reply")?.props).toMatchObject({ height: 24, focusable: true, access: { role: "button", label: "Reply" } });
   root.unmount();
 });

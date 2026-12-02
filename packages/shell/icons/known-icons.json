@@ -1,0 +1,1038 @@
+{
+  "format": 1,
+  "about": "Dashi's list of known apps' icons: how Dashi draws other apps' icons (on its milk glass or as they are), at what optical size, and the colour of their glow. Data only, MIT; no logos. Each entry is keyed by the app's id and matched by its Flatpak id, desktop ids, window class (or Wayland app id) and Snap name. A field left out is measured from the app's own icon. The person's own choice always wins (README.md, 'Who decides').",
+  "updated": "2026-11-30",
+  "precedence": [
+    "the person's choice for the app (Settings › Appearance › Other apps, or a right-click: appearance.otherIcons.apps)",
+    "the person's choice for all: As they are",
+    "the app maker's word, later: <custom><value key=\"Dashi::icon\">glass|as-is</value></custom> in its AppStream metainfo",
+    "this list, with /usr/share/dashi/known-icons.d/*.json and ~/.local/share/dashi/known-icons.d/*.json merged by id, the later winning",
+    "the measure: art to the edges as it is (cut to the squircle), anything else on glass at the globe's mass"
+  ],
+  "fields": {
+    "match": "how a running app or an icon is found: flatpak (its Flatpak id), desktop (.desktop file ids; a Snap's are <snap>_<file>.desktop), wmClass (X11 class or Wayland app id; when it is left out the desktop id stands in, as GTK, Qt, KDE and Electron apps usually use it as their app id), snap (its Snap name); or wmClassPattern, iconPattern, execPattern (shell globs) for families like Steam's games",
+    "treatment": "glass (on Dashi's milk tile) · as-is (its own picture, no tile) · measure (let the measure decide: a full picture as it is, anything else on glass)",
+    "shape": "free · disc · square (a rounded plate) · squircle (Dashi's own shape already) · picture (art to the edges: cut to the squircle)",
+    "scale": "the opaque box's long side as a share of the tile's side, on glass (the measure gives the globe's mass: 0.56 to 0.74)",
+    "offset": "[x, y] nudge of the logo's centre, as shares of the tile's side (+ right, + down); replaces the measure's optical nudge",
+    "dark": "the icon name the app installs for dark grounds, used in Dark; null when it ships none",
+    "glow": "#RRGGBB, the hue of the app's lamp (its tone is the system's) · neutral (a white lamp: black, grey or many-coloured logos)",
+    "edge": "light (a white plate: a breath of shade round it in Light) · dark (a black plate: a breath of light round it in Dark)",
+    "checked": "where the ids were seen: flathub (the Flatpak id, its exported .desktop file and StartupWMClass, on Flathub), packages (distribution or upstream packages' file lists), installed (a real system's .desktop file); an example entry has none"
+  },
+  "apps": [
+    {
+      "id": "org.mozilla.firefox",
+      "name": "Firefox",
+      "group": "browsers",
+      "match": {
+        "flatpak": "org.mozilla.firefox",
+        "desktop": ["org.mozilla.firefox.desktop", "firefox.desktop", "firefox-esr.desktop"],
+        "wmClass": ["firefox", "org.mozilla.firefox"],
+        "snap": "firefox"
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "scale": 0.74,
+      "glow": "#FF7139",
+      "why": "The measure picks the fox's red; Firefox's own orange is warmer, so the list names it.",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.chromium.Chromium",
+      "name": "Chromium",
+      "group": "browsers",
+      "match": {
+        "flatpak": "org.chromium.Chromium",
+        "desktop": ["org.chromium.Chromium.desktop", "chromium-browser.desktop", "chromium.desktop"],
+        "wmClass": ["chromium-browser", "Chromium-browser", "chromium"],
+        "snap": "chromium"
+      },
+      "treatment": "glass",
+      "shape": "disc",
+      "scale": 0.68,
+      "checked": ["flathub"]
+    },
+    {
+      "id": "com.google.Chrome",
+      "name": "Google Chrome",
+      "group": "browsers",
+      "match": {
+        "flatpak": "com.google.Chrome",
+        "desktop": ["com.google.Chrome.desktop", "google-chrome.desktop"],
+        "wmClass": ["google-chrome"]
+      },
+      "treatment": "glass",
+      "shape": "disc",
+      "glow": "neutral",
+      "why": "Four colours, none of them its own: a white lamp.",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "com.brave.Browser",
+      "name": "Brave",
+      "group": "browsers",
+      "match": {
+        "flatpak": "com.brave.Browser",
+        "desktop": ["com.brave.Browser.desktop", "brave-browser.desktop"],
+        "wmClass": ["brave-browser"],
+        "snap": "brave"
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "com.microsoft.Edge",
+      "name": "Microsoft Edge",
+      "group": "browsers",
+      "match": {
+        "flatpak": "com.microsoft.Edge",
+        "desktop": ["com.microsoft.Edge.desktop", "microsoft-edge.desktop"],
+        "wmClass": ["microsoft-edge"]
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "com.vivaldi.Vivaldi",
+      "name": "Vivaldi",
+      "group": "browsers",
+      "match": {
+        "flatpak": "com.vivaldi.Vivaldi",
+        "desktop": ["com.vivaldi.Vivaldi.desktop", "vivaldi-stable.desktop"],
+        "wmClass": ["vivaldi", "Vivaldi-flatpak"],
+        "snap": "vivaldi"
+      },
+      "treatment": "glass",
+      "shape": "square",
+      "why": "A red tile with large corners, near the squircle but not it: on glass, so it brings no colour tile into the Dock. Measure it before keeping it as it is, as Zoom is.",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.gnome.Epiphany",
+      "name": "Web",
+      "group": "browsers",
+      "match": {
+        "flatpak": "org.gnome.Epiphany",
+        "desktop": ["org.gnome.Epiphany.desktop"],
+        "wmClass": ["org.gnome.Epiphany"]
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.mozilla.thunderbird",
+      "name": "Thunderbird",
+      "group": "mail and chat",
+      "match": {
+        "flatpak": "org.mozilla.thunderbird",
+        "desktop": [
+          "org.mozilla.thunderbird.desktop",
+          "org.mozilla.thunderbird_esr.desktop",
+          "org.mozilla.Thunderbird.desktop",
+          "net.thunderbird.Thunderbird.desktop",
+          "thunderbird.desktop"
+        ],
+        "wmClass": ["thunderbird", "thunderbird-esr", "net.thunderbird.Thunderbird"],
+        "snap": "thunderbird"
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "scale": 0.714,
+      "why": "Flathub's org.mozilla.Thunderbird is end of life: the list keeps the old id as a desktop id so old installs still match.",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "com.discordapp.Discord",
+      "name": "Discord",
+      "group": "mail and chat",
+      "match": {
+        "flatpak": "com.discordapp.Discord",
+        "desktop": ["com.discordapp.Discord.desktop", "discord.desktop"],
+        "wmClass": ["discord"],
+        "snap": "discord"
+      },
+      "treatment": "glass",
+      "shape": "disc",
+      "scale": 0.68,
+      "checked": ["flathub", "installed"]
+    },
+    {
+      "id": "org.telegram.desktop",
+      "name": "Telegram",
+      "group": "mail and chat",
+      "match": {
+        "flatpak": "org.telegram.desktop",
+        "desktop": ["org.telegram.desktop.desktop"],
+        "wmClass": ["TelegramDesktop", "org.telegram.desktop"],
+        "snap": "telegram-desktop",
+        "wmClassPattern": ["org.telegram.desktop._*"]
+      },
+      "treatment": "glass",
+      "shape": "disc",
+      "scale": 0.68,
+      "why": "Telegram's own download adds a hash to its app id: the pattern catches it.",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.signal.Signal",
+      "name": "Signal",
+      "group": "mail and chat",
+      "match": {
+        "flatpak": "org.signal.Signal",
+        "desktop": ["org.signal.Signal.desktop", "signal-desktop.desktop", "signal.desktop"],
+        "wmClass": ["signal"],
+        "snap": "signal-desktop"
+      },
+      "treatment": "glass",
+      "shape": "disc",
+      "scale": 0.68,
+      "checked": ["flathub"]
+    },
+    {
+      "id": "com.slack.Slack",
+      "name": "Slack",
+      "group": "mail and chat",
+      "match": {
+        "flatpak": "com.slack.Slack",
+        "desktop": ["com.slack.Slack.desktop", "slack.desktop"],
+        "wmClass": ["Slack"],
+        "snap": "slack"
+      },
+      "treatment": "glass",
+      "shape": "disc",
+      "scale": 0.68,
+      "glow": "neutral",
+      "edge": "light",
+      "why": "A white plate on milk keeps a breath of shade; four colours, so a white lamp (the measure says pink).",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "us.zoom.Zoom",
+      "name": "Zoom",
+      "group": "mail and chat",
+      "match": {
+        "flatpak": "us.zoom.Zoom",
+        "desktop": ["us.zoom.Zoom.desktop", "Zoom.desktop"],
+        "wmClass": ["zoom"],
+        "snap": "zoom-client"
+      },
+      "treatment": "as-is",
+      "shape": "squircle",
+      "why": "Its plate is nearly Dashi's squircle already: on glass it is a tile inside a tile, so it stands as it is.",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "im.riot.Riot",
+      "name": "Element",
+      "group": "mail and chat",
+      "match": {
+        "flatpak": "im.riot.Riot",
+        "desktop": ["im.riot.Riot.desktop", "element-desktop.desktop", "io.element.Element.desktop"],
+        "wmClass": ["element", "Element"],
+        "snap": "element-desktop"
+      },
+      "treatment": "glass",
+      "shape": "disc",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.gnome.Evolution",
+      "name": "Evolution",
+      "group": "mail and chat",
+      "match": {
+        "flatpak": "org.gnome.Evolution",
+        "desktop": ["org.gnome.Evolution.desktop"],
+        "wmClass": ["evolution.bin"]
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "com.spotify.Client",
+      "name": "Spotify",
+      "group": "music and video",
+      "match": {
+        "flatpak": "com.spotify.Client",
+        "desktop": ["com.spotify.Client.desktop", "spotify.desktop", "spotify-launcher.desktop"],
+        "wmClass": ["spotify", "Spotify"],
+        "snap": "spotify"
+      },
+      "treatment": "glass",
+      "shape": "disc",
+      "scale": 0.68,
+      "why": "Its green is its own, never Dashi's 'on': the lamp is light, not a switch.",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.videolan.VLC",
+      "name": "VLC",
+      "group": "music and video",
+      "match": {
+        "flatpak": "org.videolan.VLC",
+        "desktop": ["org.videolan.VLC.desktop", "vlc.desktop"],
+        "wmClass": ["vlc", "VLC"],
+        "snap": "vlc"
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "scale": 0.78,
+      "offset": [0, 0.01],
+      "why": "The cone fills half its box: the list lets it a little past the wide keyline, and keeps it on its base.",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "io.mpv.Mpv",
+      "name": "mpv",
+      "group": "music and video",
+      "match": {
+        "flatpak": "io.mpv.Mpv",
+        "desktop": ["io.mpv.Mpv.desktop", "mpv.desktop"],
+        "wmClass": ["mpv"]
+      },
+      "treatment": "glass",
+      "shape": "disc",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "com.obsproject.Studio",
+      "name": "OBS Studio",
+      "group": "music and video",
+      "match": {
+        "flatpak": "com.obsproject.Studio",
+        "desktop": ["com.obsproject.Studio.desktop"],
+        "wmClass": ["obs", "com.obsproject.Studio"],
+        "snap": "obs-studio"
+      },
+      "treatment": "glass",
+      "shape": "disc",
+      "scale": 0.68,
+      "glow": "neutral",
+      "edge": "light",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.audacityteam.Audacity",
+      "name": "Audacity",
+      "group": "music and video",
+      "match": {
+        "flatpak": "org.audacityteam.Audacity",
+        "desktop": ["org.audacityteam.Audacity.desktop", "audacity.desktop"],
+        "wmClass": ["Audacity"],
+        "snap": "audacity"
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.kde.kdenlive",
+      "name": "Kdenlive",
+      "group": "music and video",
+      "match": {
+        "flatpak": "org.kde.kdenlive",
+        "desktop": ["org.kde.kdenlive.desktop"],
+        "wmClass": ["kdenlive", "org.kde.kdenlive"],
+        "snap": "kdenlive"
+      },
+      "treatment": "glass",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "fr.handbrake.ghb",
+      "name": "HandBrake",
+      "group": "music and video",
+      "match": {
+        "flatpak": "fr.handbrake.ghb",
+        "desktop": ["fr.handbrake.ghb.desktop"],
+        "wmClass": ["fr.handbrake.ghb"]
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "io.github.celluloid_player.Celluloid",
+      "name": "Celluloid",
+      "group": "music and video",
+      "match": {
+        "flatpak": "io.github.celluloid_player.Celluloid",
+        "desktop": ["io.github.celluloid_player.Celluloid.desktop"],
+        "wmClass": ["io.github.celluloid_player.Celluloid"]
+      },
+      "treatment": "glass",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "com.valvesoftware.Steam",
+      "name": "Steam",
+      "group": "games",
+      "match": {
+        "flatpak": "com.valvesoftware.Steam",
+        "desktop": ["com.valvesoftware.Steam.desktop", "steam.desktop"],
+        "wmClass": ["steam", "Steam"],
+        "snap": "steam"
+      },
+      "treatment": "glass",
+      "shape": "disc",
+      "scale": 0.68,
+      "edge": "dark",
+      "why": "A navy disc: in Dark a breath of light keeps it off the smoke.",
+      "checked": ["flathub", "installed"]
+    },
+    {
+      "id": "steam:game",
+      "name": "A Steam game",
+      "group": "games",
+      "match": {
+        "wmClassPattern": ["steam_app_*", "steam_proton"],
+        "iconPattern": "steam_icon_*",
+        "execPattern": "steam steam://rungameid/*"
+      },
+      "treatment": "measure",
+      "why": "Proton classes a game's window steam_app_<id>; Steam's shortcuts run steam://rungameid/<id> with the icon steam_icon_<id>. Art to the edges stands as it is, cut to the squircle; a logo goes on glass.",
+      "checked": ["packages"]
+    },
+    {
+      "id": "net.lutris.Lutris",
+      "name": "Lutris",
+      "group": "games",
+      "match": {
+        "flatpak": "net.lutris.Lutris",
+        "desktop": ["net.lutris.Lutris.desktop"],
+        "wmClass": ["net.lutris.Lutris"]
+      },
+      "treatment": "glass",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "com.heroicgameslauncher.hgl",
+      "name": "Heroic Games Launcher",
+      "group": "games",
+      "match": {
+        "flatpak": "com.heroicgameslauncher.hgl",
+        "desktop": ["com.heroicgameslauncher.hgl.desktop", "heroic.desktop"],
+        "wmClass": ["heroic"]
+      },
+      "treatment": "glass",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.prismlauncher.PrismLauncher",
+      "name": "Prism Launcher",
+      "group": "games",
+      "match": {
+        "flatpak": "org.prismlauncher.PrismLauncher",
+        "desktop": ["org.prismlauncher.PrismLauncher.desktop"],
+        "wmClass": ["PrismLauncher", "org.prismlauncher.PrismLauncher"]
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "scale": 0.729,
+      "checked": ["flathub", "installed"]
+    },
+    {
+      "id": "com.usebottles.bottles",
+      "name": "Bottles",
+      "group": "games",
+      "match": {
+        "flatpak": "com.usebottles.bottles",
+        "desktop": ["com.usebottles.bottles.desktop"],
+        "wmClass": ["bottles", "com.usebottles.bottles"]
+      },
+      "treatment": "glass",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.libretro.RetroArch",
+      "name": "RetroArch",
+      "group": "games",
+      "match": {
+        "flatpak": "org.libretro.RetroArch",
+        "desktop": ["org.libretro.RetroArch.desktop", "com.libretro.RetroArch.desktop"],
+        "wmClass": ["retroarch", "com.libretro.RetroArch"],
+        "snap": "retroarch"
+      },
+      "treatment": "glass",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.libreoffice.LibreOffice.writer",
+      "name": "LibreOffice Writer",
+      "group": "office",
+      "match": {
+        "flatpak": "org.libreoffice.LibreOffice",
+        "desktop": ["org.libreoffice.LibreOffice.writer.desktop", "libreoffice-writer.desktop"],
+        "wmClass": ["libreoffice-writer"],
+        "snap": "libreoffice"
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "scale": 0.686,
+      "why": "A page with a fold, 0.81 of its box: the measure sizes it as a free shape.",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.libreoffice.LibreOffice.calc",
+      "name": "LibreOffice Calc",
+      "group": "office",
+      "match": {
+        "flatpak": "org.libreoffice.LibreOffice",
+        "desktop": ["org.libreoffice.LibreOffice.calc.desktop", "libreoffice-calc.desktop"],
+        "wmClass": ["libreoffice-calc"],
+        "snap": "libreoffice"
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "scale": 0.686,
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.libreoffice.LibreOffice.impress",
+      "name": "LibreOffice Impress",
+      "group": "office",
+      "match": {
+        "flatpak": "org.libreoffice.LibreOffice",
+        "desktop": ["org.libreoffice.LibreOffice.impress.desktop", "libreoffice-impress.desktop"],
+        "wmClass": ["libreoffice-impress"],
+        "snap": "libreoffice"
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.onlyoffice.desktopeditors",
+      "name": "ONLYOFFICE",
+      "group": "office",
+      "match": {
+        "flatpak": "org.onlyoffice.desktopeditors",
+        "desktop": ["org.onlyoffice.desktopeditors.desktop", "onlyoffice-desktopeditors.desktop"],
+        "wmClass": ["ONLYOFFICE"],
+        "snap": "onlyoffice-desktopeditors"
+      },
+      "treatment": "glass",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "md.obsidian.Obsidian",
+      "name": "Obsidian",
+      "group": "office",
+      "match": {
+        "flatpak": "md.obsidian.Obsidian",
+        "desktop": ["md.obsidian.Obsidian.desktop", "obsidian.desktop"],
+        "wmClass": ["md.obsidian.Obsidian"],
+        "snap": "obsidian"
+      },
+      "treatment": "glass",
+      "shape": "square",
+      "scale": 0.618,
+      "edge": "dark",
+      "why": "A dark plate: on glass at the square's size; its purple is its own, not the agents'.",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.zotero.Zotero",
+      "name": "Zotero",
+      "group": "office",
+      "match": {
+        "flatpak": "org.zotero.Zotero",
+        "desktop": ["org.zotero.Zotero.desktop", "zotero.desktop"]
+      },
+      "treatment": "glass",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "com.calibre_ebook.calibre",
+      "name": "calibre",
+      "group": "office",
+      "match": {
+        "flatpak": "com.calibre_ebook.calibre",
+        "desktop": ["com.calibre_ebook.calibre.desktop", "calibre-gui.desktop"],
+        "wmClass": ["calibre-gui"],
+        "snap": "calibre"
+      },
+      "treatment": "glass",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "net.ankiweb.Anki",
+      "name": "Anki",
+      "group": "office",
+      "match": {
+        "flatpak": "net.ankiweb.Anki",
+        "desktop": ["net.ankiweb.Anki.desktop", "anki.desktop"],
+        "wmClass": ["anki"]
+      },
+      "treatment": "glass",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.gimp.GIMP",
+      "name": "GIMP",
+      "group": "creative",
+      "match": {
+        "flatpak": "org.gimp.GIMP",
+        "desktop": ["org.gimp.GIMP.desktop", "gimp.desktop"],
+        "wmClass": ["gimp"],
+        "snap": "gimp"
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "scale": 0.74,
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.inkscape.Inkscape",
+      "name": "Inkscape",
+      "group": "creative",
+      "match": {
+        "flatpak": "org.inkscape.Inkscape",
+        "desktop": ["org.inkscape.Inkscape.desktop"],
+        "snap": "inkscape"
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "scale": 0.74,
+      "glow": "neutral",
+      "edge": "dark",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.kde.krita",
+      "name": "Krita",
+      "group": "creative",
+      "match": {
+        "flatpak": "org.kde.krita",
+        "desktop": ["org.kde.krita.desktop"],
+        "wmClass": ["krita", "org.kde.krita"],
+        "snap": "krita"
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "scale": 0.726,
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.blender.Blender",
+      "name": "Blender",
+      "group": "creative",
+      "match": {
+        "flatpak": "org.blender.Blender",
+        "desktop": ["org.blender.Blender.desktop", "blender.desktop"],
+        "wmClass": ["Blender"],
+        "snap": "blender"
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "scale": 0.74,
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.darktable.Darktable",
+      "name": "darktable",
+      "group": "creative",
+      "match": {
+        "flatpak": "org.darktable.Darktable",
+        "desktop": ["org.darktable.Darktable.desktop", "org.darktable.darktable.desktop"],
+        "wmClass": ["darktable"]
+      },
+      "treatment": "glass",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "net.scribus.Scribus",
+      "name": "Scribus",
+      "group": "creative",
+      "match": {
+        "flatpak": "net.scribus.Scribus",
+        "desktop": ["net.scribus.Scribus.desktop", "scribus.desktop"],
+        "wmClass": ["scribus"]
+      },
+      "treatment": "glass",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "com.github.PintaProject.Pinta",
+      "name": "Pinta",
+      "group": "creative",
+      "match": {
+        "flatpak": "com.github.PintaProject.Pinta",
+        "desktop": ["com.github.PintaProject.Pinta.desktop", "pinta.desktop"],
+        "wmClass": ["Pinta"],
+        "snap": "pinta"
+      },
+      "treatment": "glass",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "com.visualstudio.code",
+      "name": "Visual Studio Code",
+      "group": "dev tools",
+      "match": {
+        "flatpak": "com.visualstudio.code",
+        "desktop": ["com.visualstudio.code.desktop", "com.microsoft.VSCode.desktop", "code.desktop"],
+        "wmClass": ["Code", "com.microsoft.VSCode", "code_code"],
+        "snap": "code"
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "scale": 0.74,
+      "why": "Microsoft's own packages now install com.microsoft.VSCode.desktop (code.desktop before 1.139): the list knows both.",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "com.vscodium.codium",
+      "name": "VSCodium",
+      "group": "dev tools",
+      "match": {
+        "flatpak": "com.vscodium.codium",
+        "desktop": ["com.vscodium.codium.desktop", "com.visualstudio.CodeOSS.desktop", "codium.desktop"],
+        "wmClass": ["VSCodium"],
+        "snap": "codium"
+      },
+      "treatment": "glass",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "dev.zed.Zed",
+      "name": "Zed",
+      "group": "dev tools",
+      "match": {
+        "flatpak": "dev.zed.Zed",
+        "desktop": ["dev.zed.Zed.desktop"],
+        "wmClass": ["dev.zed.Zed"]
+      },
+      "treatment": "glass",
+      "shape": "square",
+      "scale": 0.625,
+      "glow": "neutral",
+      "edge": "dark",
+      "why": "A black plate: on glass, the square's size, a breath of light in Dark; no colour of its own.",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "com.sublimehq.SublimeText",
+      "name": "Sublime Text",
+      "group": "dev tools",
+      "match": {
+        "flatpak": "com.sublimehq.SublimeText",
+        "desktop": ["com.sublimehq.SublimeText.desktop", "sublime_text.desktop", "com.sublimetext.three.desktop"],
+        "wmClass": ["sublime_text"],
+        "snap": "sublime-text"
+      },
+      "treatment": "glass",
+      "why": "Flathub's com.sublimetext.three is end of life; the new id is com.sublimehq.SublimeText.",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "com.jetbrains.IntelliJ-IDEA-Community",
+      "name": "IntelliJ IDEA (Community, now OSS)",
+      "group": "dev tools",
+      "match": {
+        "flatpak": "com.jetbrains.IntelliJ-IDEA-Community",
+        "desktop": ["com.jetbrains.IntelliJ-IDEA-Community.desktop", "idea.desktop", "jetbrains-idea-ce.desktop"],
+        "wmClass": ["jetbrains-idea-ce", "jetbrains-idea", "com.jetbrains.IntelliJ-IDEA-Community"],
+        "snap": "intellij-idea-community"
+      },
+      "treatment": "glass",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.godotengine.Godot",
+      "name": "Godot",
+      "group": "dev tools",
+      "match": {
+        "flatpak": "org.godotengine.Godot",
+        "desktop": ["org.godotengine.Godot.desktop"],
+        "wmClass": ["Godot", "org.godotengine.Editor", "org.godotengine.ProjectManager"],
+        "snap": "godot"
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "why": "Its editor's app id isn't its desktop id (org.godotengine.Editor): the list maps both.",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "com.getpostman.Postman",
+      "name": "Postman",
+      "group": "dev tools",
+      "match": {
+        "flatpak": "com.getpostman.Postman",
+        "desktop": ["com.getpostman.Postman.desktop"],
+        "wmClass": ["postman"],
+        "snap": "postman"
+      },
+      "treatment": "glass",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "com.mitchellh.ghostty",
+      "name": "Ghostty",
+      "group": "dev tools",
+      "match": {
+        "desktop": ["com.mitchellh.ghostty.desktop"],
+        "wmClass": ["com.mitchellh.ghostty"],
+        "snap": "ghostty"
+      },
+      "treatment": "glass",
+      "shape": "square",
+      "why": "On Linux its icon is a screen with small corners and a bezel, not the macOS squircle: on glass.",
+      "checked": ["packages"]
+    },
+    {
+      "id": "com.onepassword.OnePassword",
+      "name": "1Password",
+      "group": "passwords and tools",
+      "match": {
+        "flatpak": "com.onepassword.OnePassword",
+        "desktop": ["com.onepassword.OnePassword.desktop", "1password.desktop"],
+        "wmClass": ["com.onepassword.OnePassword", "1Password"],
+        "snap": "1password"
+      },
+      "treatment": "glass",
+      "shape": "disc",
+      "scale": 0.68,
+      "edge": "light",
+      "why": "A white rim on milk keeps a breath of shade.",
+      "checked": ["flathub", "installed"]
+    },
+    {
+      "id": "com.bitwarden.desktop",
+      "name": "Bitwarden",
+      "group": "passwords and tools",
+      "match": {
+        "flatpak": "com.bitwarden.desktop",
+        "desktop": ["com.bitwarden.desktop.desktop", "bitwarden.desktop"],
+        "wmClass": ["com.bitwarden.desktop", "Bitwarden"],
+        "snap": "bitwarden"
+      },
+      "treatment": "as-is",
+      "shape": "squircle",
+      "why": "Its icon is a tile already, macOS-style corners, its own margin and shadow: on glass it would be a tile in a tile.",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.keepassxc.KeePassXC",
+      "name": "KeePassXC",
+      "group": "passwords and tools",
+      "match": {
+        "flatpak": "org.keepassxc.KeePassXC",
+        "desktop": ["org.keepassxc.KeePassXC.desktop"],
+        "wmClass": ["keepassxc", "org.keepassxc.KeePassXC"],
+        "snap": "keepassxc"
+      },
+      "treatment": "glass",
+      "shape": "disc",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.qbittorrent.qBittorrent",
+      "name": "qBittorrent",
+      "group": "passwords and tools",
+      "match": {
+        "flatpak": "org.qbittorrent.qBittorrent",
+        "desktop": ["org.qbittorrent.qBittorrent.desktop"],
+        "wmClass": ["qbittorrent", "org.qbittorrent.qBittorrent"]
+      },
+      "treatment": "glass",
+      "shape": "disc",
+      "scale": 0.68,
+      "edge": "light",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.kde.dolphin",
+      "name": "Dolphin",
+      "group": "KDE",
+      "match": {
+        "flatpak": "org.kde.dolphin",
+        "desktop": ["org.kde.dolphin.desktop"],
+        "wmClass": ["dolphin", "org.kde.dolphin"]
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "scale": 0.654,
+      "why": "A folder that fills its box with its corners: measured free, at the square's mass.",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.kde.konsole",
+      "name": "Konsole",
+      "group": "KDE",
+      "match": {
+        "flatpak": "org.kde.konsole",
+        "desktop": ["org.kde.konsole.desktop"],
+        "wmClass": ["konsole", "org.kde.konsole"],
+        "snap": "konsole"
+      },
+      "treatment": "glass",
+      "edge": "dark",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.kde.kate",
+      "name": "Kate",
+      "group": "KDE",
+      "match": {
+        "flatpak": "org.kde.kate",
+        "desktop": ["org.kde.kate.desktop"],
+        "wmClass": ["kate", "org.kde.kate"],
+        "snap": "kate"
+      },
+      "treatment": "glass",
+      "shape": "disc",
+      "scale": 0.68,
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.kde.okular",
+      "name": "Okular",
+      "group": "KDE",
+      "match": {
+        "flatpak": "org.kde.okular",
+        "desktop": ["org.kde.okular.desktop"],
+        "wmClass": ["okular", "org.kde.okular"],
+        "snap": "okular"
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "scale": 0.74,
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.kde.gwenview",
+      "name": "Gwenview",
+      "group": "KDE",
+      "match": {
+        "flatpak": "org.kde.gwenview",
+        "desktop": ["org.kde.gwenview.desktop"],
+        "wmClass": ["org.kde.gwenview", "gwenview"],
+        "snap": "gwenview"
+      },
+      "treatment": "glass",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.kde.spectacle",
+      "name": "Spectacle",
+      "group": "KDE",
+      "match": {
+        "desktop": ["org.kde.spectacle.desktop"],
+        "wmClass": ["org.kde.spectacle"],
+        "snap": "spectacle"
+      },
+      "treatment": "glass",
+      "checked": ["packages"]
+    },
+    {
+      "id": "org.gnome.Nautilus",
+      "name": "Files (GNOME)",
+      "group": "GNOME",
+      "match": {
+        "desktop": ["org.gnome.Nautilus.desktop"],
+        "wmClass": ["org.gnome.Nautilus"]
+      },
+      "treatment": "glass",
+      "checked": ["packages"]
+    },
+    {
+      "id": "org.gnome.Ptyxis",
+      "name": "Ptyxis",
+      "group": "GNOME",
+      "match": {
+        "flatpak": "app.devsuite.Ptyxis",
+        "desktop": ["app.devsuite.Ptyxis.desktop", "org.gnome.Ptyxis.desktop"],
+        "wmClass": ["app.devsuite.Ptyxis", "org.gnome.Ptyxis"]
+      },
+      "treatment": "glass",
+      "why": "On Flathub it is app.devsuite.Ptyxis; GNOME's own is org.gnome.Ptyxis.",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.gnome.TextEditor",
+      "name": "Text Editor",
+      "group": "GNOME",
+      "match": {
+        "flatpak": "org.gnome.TextEditor",
+        "desktop": ["org.gnome.TextEditor.desktop"],
+        "wmClass": ["org.gnome.TextEditor"],
+        "snap": "gnome-text-editor"
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "scale": 0.678,
+      "glow": "neutral",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.gnome.Loupe",
+      "name": "Image Viewer",
+      "group": "GNOME",
+      "match": {
+        "flatpak": "org.gnome.Loupe",
+        "desktop": ["org.gnome.Loupe.desktop"],
+        "wmClass": ["org.gnome.Loupe"],
+        "snap": "loupe"
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "scale": 0.682,
+      "glow": "neutral",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.gnome.Papers",
+      "name": "Document Viewer",
+      "group": "GNOME",
+      "match": {
+        "flatpak": "org.gnome.Papers",
+        "desktop": ["org.gnome.Papers.desktop"],
+        "wmClass": ["org.gnome.Papers"]
+      },
+      "treatment": "glass",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.gnome.Calculator",
+      "name": "Calculator (GNOME)",
+      "group": "GNOME",
+      "match": {
+        "flatpak": "org.gnome.Calculator",
+        "desktop": ["org.gnome.Calculator.desktop"],
+        "wmClass": ["org.gnome.Calculator"],
+        "snap": "gnome-calculator"
+      },
+      "treatment": "glass",
+      "checked": ["flathub"]
+    },
+    {
+      "id": "org.gnome.Settings",
+      "name": "Settings (GNOME)",
+      "group": "GNOME",
+      "match": {
+        "desktop": ["org.gnome.Settings.desktop"],
+        "wmClass": ["org.gnome.Settings"]
+      },
+      "treatment": "glass",
+      "checked": ["packages"]
+    },
+    {
+      "id": "dev.example.weather",
+      "name": "Weather (an example)",
+      "group": "examples",
+      "match": {
+        "desktop": ["dev.example.weather.desktop"],
+        "wmClass": ["dev.example.weather"]
+      },
+      "treatment": "glass",
+      "shape": "free",
+      "dark": "dev.example.weather-dark",
+      "why": "Made with dashi-icon, it installs its own Dark icon; Dashi draws that one in Dark."
+    }
+  ]
+}

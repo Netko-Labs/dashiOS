@@ -27,6 +27,10 @@ export interface Settings {
     reduceTransparency: boolean;
     /** Apps that aren't Dashi's get glass where they ask (glass-style.ts, D731). */
     glassForApps: boolean;
+    /** Other apps' icons on Dashi's milk ("glass", following Dashi's list and the measure) or as they are (IC-8). */
+    otherIcons: "glass" | "as-is";
+    /** The person's choice for one app, by its icon's name, over the choice for all (IC-8). */
+    otherIconsApps: Record<string, "glass" | "as-is">;
     /** The wallpaper's colour comes through glass by its saturation; off, saturation 1 (GL-4). */
     tintGlass: boolean;
     /** Battery saver keeps glass, the wallpaper only behind it (GL-3, D729); off, glass stays as it is. */
@@ -66,6 +70,8 @@ export function defaults(): Settings {
       reduceMotion: false,
       reduceTransparency: false,
       glassForApps: true,
+      otherIcons: "glass",
+      otherIconsApps: {},
       tintGlass: true,
       lighterGlassOnSaver: true,
       highlightActiveWindow: false,

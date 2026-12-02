@@ -216,6 +216,10 @@ function openDock(needs: BarsNeeds, dockTiles: TileStore, onLost: (output: strin
     compositor,
     onLost,
     reduceMotion: () => needs.look.state.reduceMotion,
+    // The taskbar's Start and search open the launcher (AN-5), as the capsule's does.
+    openLauncher: () => {
+      if (!needs.late.peek("overlays")?.has("launcher")) needs.late.peek("launcher")?.open();
+    },
     // The Dock follows the person to the screen whose bottom edge the pointer rests on (D555).
     ...(compositor ? { pointerScreen: () => pointerScreen(compositor) } : {}),
   });

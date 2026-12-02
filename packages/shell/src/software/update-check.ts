@@ -98,7 +98,7 @@ export function updatesNotice(apps: number, system: number): NotifyInput | null 
   const one = apps + (system > 0 ? 1 : 0) === 1;
   return {
     appName: "Store",
-    appIcon: iconPath("software"),
+    appIcon: iconPath("store"),
     summary: one ? "An update is ready" : "Updates are ready",
     body: `${words} ${one ? "waits" : "wait"} in the Store. Nothing installs on its own.`,
     actions: [

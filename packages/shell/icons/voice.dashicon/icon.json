@@ -1,0 +1,52 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.voice",
+  "name": "Voice",
+  "idea": "The capsule's five dots grown into bars, as while Dashi listens; the two quiet ones in the glass.",
+  "system": "nyuhaku",
+  "tile": "flamingo",
+  "category": "agent",
+  "layers": [
+    {
+      "name": "Quiet bars",
+      "back": [{ "rect": [257, 432.2, 327, 591.8], "corner": 35 }, { "rect": [697, 438.5, 767, 585.5], "corner": 35 }]
+    },
+    {
+      "name": "Bars",
+      "glyph": [
+        { "rect": [367, 358.7, 437, 665.3], "corner": 35 },
+        { "rect": [477, 302, 547, 722], "corner": 35 },
+        { "rect": [587, 375.5, 657, 648.5], "corner": 35 }
+      ]
+    }
+  ],
+  "sizes": {
+    "16": {
+      "layers": [
+        {
+          "name": "Bars",
+          "glyph": [
+            { "rect": [3, 7, 4, 9], "corner": 0.5, "opacity": 0.5 },
+            { "rect": [5, 6, 6, 10], "corner": 0.5 },
+            { "rect": [7, 5, 8, 11], "corner": 0.5 },
+            { "rect": [9, 6, 10, 10], "corner": 0.5 },
+            { "rect": [11, 7, 12, 9], "corner": 0.5, "opacity": 0.5 }
+          ]
+        }
+      ]
+    },
+    "32": {
+      "layers": [
+        {
+          "name": "Quiet bars",
+          "back": [{ "rect": [9, 13, 11, 19], "corner": 1 }, { "rect": [21, 13, 23, 19], "corner": 1 }]
+        },
+        {
+          "name": "Bars",
+          "glyph": [{ "rect": [12, 11, 14, 21], "corner": 1 }, { "rect": [15, 9, 17, 23], "corner": 1 }, { "rect": [18, 12, 20, 20], "corner": 1 }]
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

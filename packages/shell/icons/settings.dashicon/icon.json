@@ -1,0 +1,46 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.settings",
+  "name": "System Settings",
+  "idea": "A switch, on (its knob cut through to the glass), over a slider, full to its knob and faint after it.",
+  "system": "nyuhaku",
+  "tile": "overlay",
+  "layers": [
+    { "name": "Switch", "glyph": [{ "rect": [256, 296, 640, 476], "corner": 90 }], "marks": [{ "circle": [550, 386, 62] }] },
+    {
+      "name": "Rail",
+      "glyph": [{ "line": [[256, 660], [446, 660]], "weight": 56 }, { "line": [[446, 660], [768, 660]], "weight": 56, "opacity": 0.32 }],
+      "marks": [{ "circle": [446, 660, 102] }]
+    },
+    { "name": "Knob", "glyph": [{ "circle": [446, 660, 80] }] }
+  ],
+  "sizes": {
+    "16": {
+      "layers": [
+        { "name": "Switch", "glyph": [{ "rect": [3.5, 3, 11.5, 7], "corner": 2 }], "marks": [{ "circle": [9.5, 5, 1.25] }] },
+        {
+          "name": "Rail",
+          "glyph": [{ "line": [[4, 11.5], [6.5, 11.5]], "weight": 1 }, { "line": [[6.5, 11.5], [12, 11.5]], "weight": 1, "opacity": 0.32 }],
+          "marks": [{ "circle": [6.5, 11.5, 2.5] }]
+        },
+        { "name": "Knob", "glyph": [{ "circle": [6.5, 11.5, 1.75] }] }
+      ]
+    },
+    "32": {
+      "layers": [
+        {
+          "name": "Switch",
+          "glyph": [{ "rect": [7, 7.5, 21, 15.5], "corner": 4 }],
+          "marks": [{ "circle": [17, 11.5, 2.5] }]
+        },
+        {
+          "name": "Rail",
+          "glyph": [{ "line": [[8, 21], [13, 21]], "weight": 2 }, { "line": [[13, 21], [24, 21]], "weight": 2, "opacity": 0.32 }],
+          "marks": [{ "circle": [13, 21, 4] }]
+        },
+        { "name": "Knob", "glyph": [{ "circle": [13, 21, 3] }] }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

@@ -11,7 +11,7 @@ import type { Measures } from "./measures.ts";
 import { buildSections } from "./rows.ts";
 import type { LauncherState } from "./state.ts";
 
-const ICONS = { calculator: iconPath("calculator"), files: iconPath("files"), software: iconPath("software"), command: iconPath("settings") };
+const ICONS = { calculator: iconPath("calculator"), files: iconPath("files"), software: iconPath("store"), command: iconPath("settings") };
 
 /** What a row's verbs read: the windows, the actions, the person's aliases and keys, and what is kept in the Dock. */
 export function verbContext(s: LauncherState, host: LauncherProps["host"]): VerbContext {

@@ -103,6 +103,12 @@ elif [[ " ${packages[*]} " == *" dashi-helium "* ]]; then
   echo "build-rpms: dashi-helium needs the extension's key at $extension_key (or set DASHI_EXTENSION_KEY)" >&2
   exit 1
 fi
+# Dashi's icons in the installed icon theme (hicolor's PNGs and symbolics), for GTK and Qt apps: drawn from the
+# .dashicon files by resvg, as the Metal host draws them (design.html IC-4; crates/dashi-icons), from this clean tree
+# (its node_modules), into the source's vendor/icons, which the dashi package installs.
+icons_target=${CARGO_TARGET_DIR:-$top/cargo-target}
+CARGO_TARGET_DIR="$icons_target" cargo build --release --locked -p dashi-icons --manifest-path "$repo/Cargo.toml" >/dev/null
+bun "$repo/packages/shell/bin/dashi-icons.ts" bake --out "$src/vendor/icons" --raster "$icons_target/release/dashi-icons-raster"
 tar -C "$stage" -czf "$top/SOURCES/$name.tar.gz" "$name"
 
 # mirin's source, for mirin-metal-host: its HEAD, as Dashi's tree pins it by commit.

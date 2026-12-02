@@ -1,0 +1,135 @@
+/**
+ * Andon's lamps under one key (design.html AN-1 to AN-4; andon.ts chooses them): each a picture behind the key, faded
+ * in and out on its own as the design's motion table says: the pointer's white lights in 120 ms (ease out) and goes
+ * out in 180 ms (ease in); the window in front's colour rises in 220 ms, 40 ms after the old one starts going (180 ms);
+ * attention breathes three times (0.6 s up, 1.0 s down) and then holds until the window is seen, never a loop. Under
+ * Reduce Motion every change is at once and attention is steady from the start.
+ */
+
+import { CURVE, useDark } from "@dashi/ui";
+import { Image, useWindowGlass, View } from "@mirinjs/metal";
+import { useEffect, useRef, useState } from "react";
+import { pictureFile } from "../../shared/icons/index.ts";
+import { type AndonPlace, type KeyState, keyLamps, type Lamp, lampPicture } from "./andon.ts";
+
+/** The motion table (design.html "Andon's glow"), in ms. */
+export const ANDON_MOTION = {
+  pointerIn: 120,
+  pointerOut: 180,
+  frontIn: 220,
+  frontOut: 180,
+  frontDelay: 40,
+  breathUp: 600,
+  breathDown: 1000,
+  breaths: 3,
+  /** How low a breath goes. */
+  breathLow: 0.3,
+} as const;
+
+const FRAME_MS = 16;
+
+/** Reduce Motion, as the shell knows it (boot connects it). */
+let reduceMotion: () => boolean = () => false;
+
+export function setAndonMotion(reduce: () => boolean): void {
+  reduceMotion = reduce;
+}
+
+type Step = readonly [to: number, ms: number, curve: (t: number) => number];
+
+/** Where `steps` have got `elapsed` ms after starting at `begin`, and whether they are done. */
+export function stepsAt(begin: number, steps: readonly Step[], elapsed: number): { value: number; done: boolean } {
+  let left = elapsed;
+  let at = begin;
+  for (const [to, ms, curve] of steps) {
+    if (left < ms) return { value: at + (to - at) * curve(left / ms), done: false };
+    left -= ms;
+    at = to;
+  }
+  return { value: at, done: true };
+}
+
+/** A value walked over the frames along `steps` whenever `key` changes; at once under Reduce Motion and when first drawn. */
+function useSteps(key: string, steps: readonly Step[]): number {
+  const final = steps.at(-1)?.[0] ?? 0;
+  const [value, setValue] = useState(final);
+  const current = useRef(final);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` names the motion; its steps are read when it starts.
+  useEffect(() => {
+    if (reduceMotion() || current.current === final) {
+      current.current = final;
+      setValue(final);
+      return;
+    }
+    const start = Date.now();
+    const begin = current.current;
+    const timer = setInterval(() => {
+      const now = stepsAt(begin, steps, Date.now() - start);
+      current.current = now.value;
+      setValue(now.value);
+      if (now.done) clearInterval(timer);
+    }, FRAME_MS);
+    return () => clearInterval(timer);
+  }, [key]);
+  return value;
+}
+
+/** How lit one role's lamp is: its fade in or out, or attention's breaths. */
+function useLampLevel(role: Lamp["role"], on: boolean): number {
+  const m = ANDON_MOTION;
+  const hold = (t: number): number => (t >= 1 ? 1 : 0);
+  let steps: Step[];
+  if (!on) steps = [[0, role === "front" ? m.frontOut : m.pointerOut, CURVE.in]];
+  else if (role === "pointer") steps = [[1, m.pointerIn, CURVE.out]];
+  else if (role === "front")
+    steps = [
+      [0, m.frontDelay, hold],
+      [1, m.frontIn, CURVE.out],
+    ];
+  else {
+    steps = [];
+    for (let breath = 0; breath < m.breaths; breath++) steps.push([1, m.breathUp, CURVE.inOut], [m.breathLow, m.breathDown, CURVE.inOut]);
+    steps.push([1, m.breathUp, CURVE.inOut]);
+  }
+  return useSteps(`${role}:${on}`, steps);
+}
+
+/** One role's lamp under a key of `side`, kept while it fades out. */
+function RoleLamp({ kind, lamps, side, place }: { kind: Lamp["role"]; lamps: readonly Lamp[]; side: number; place: AndonPlace }) {
+  const mode = useDark() ? "dark" : "light";
+  const solid = !useWindowGlass().available;
+  const now = lamps.find((lamp) => lamp.role === kind);
+  const last = useRef<Lamp | null>(null);
+  if (now) last.current = now;
+  const level = useLampLevel(kind, now !== undefined);
+  const lamp = now ?? last.current;
+  if (!lamp || level <= 0.001) return null;
+  const picture = lampPicture(lamp, side, mode, solid);
+  const source = pictureFile(`lamp-${place}-${kind}-${mode}${solid ? "-solid" : ""}`, picture.svg);
+  return (
+    <View style={{ position: "absolute", left: picture.x, top: picture.y, width: picture.width, height: picture.height }}>
+      <Image source={source} style={{ width: picture.width, height: picture.height, opacity: level }} />
+    </View>
+  );
+}
+
+export interface KeyLampsProps {
+  state: KeyState;
+  place: AndonPlace;
+  /** The key's side (the Dock's tile, the taskbar's plate), in points; the lamps are laid from its top left. */
+  side: number;
+  /** The app's own colour (its tile's; another maker's glow), or null. */
+  colour: string | null;
+}
+
+/** Every lamp of one key, each fading on its own; drawn behind the key (the caller places it under the icons). */
+export function KeyLamps({ state, place, side, colour }: KeyLampsProps) {
+  const lamps = keyLamps(state, place, useDark() ? "dark" : "light", colour);
+  return (
+    <View style={{ position: "absolute", left: 0, top: 0, width: side, height: side }}>
+      <RoleLamp kind="front" lamps={lamps} side={side} place={place} />
+      <RoleLamp kind="attention" lamps={lamps} side={side} place={place} />
+      <RoleLamp kind="pointer" lamps={lamps} side={side} place={place} />
+    </View>
+  );
+}

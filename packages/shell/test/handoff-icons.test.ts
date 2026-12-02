@@ -1,11 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { CLAUDE_CODE_GLYPH, CODEX_GLYPH, harnessGlyph, harnessIconName, OPENCODE_GLYPH } from "../src/agents/handoff/harness-icons.ts";
 import { endedNotice } from "../src/agents/handoff/notices.ts";
 import { AgentRuns } from "../src/agents/handoff/store.ts";
 import { markState, mergeAgents } from "../src/agents/mark.ts";
 import { SPARKLE } from "../src/settings-app/glyphs.ts";
 import { iconPath } from "../src/shared/apps/index.ts";
+import { dashicon } from "../src/shared/icons/index.ts";
 
 describe("each harness's own mark", () => {
   test("Claude Code, Codex and OpenCode each have theirs; anything else is the agents' sparkle", () => {
@@ -24,14 +26,14 @@ describe("each harness's own mark", () => {
     }
   });
 
-  test("the notification's icon: the mark on a shiso tile in shell/icons/, else the agents' tile", () => {
+  test("the notification's icon: the harness's .dashicon in shell/icons/ (an agent's, IC-4), else the agents' tile", () => {
     expect(harnessIconName("claude-code")).toBe("claude-code");
     expect(harnessIconName("codex")).toBe("codex");
     expect(harnessIconName("opencode")).toBe("opencode");
     expect(harnessIconName("gemini")).toBe("agents");
     for (const name of ["claude-code", "codex", "opencode", "agents"]) {
-      expect(existsSync(iconPath(name))).toBe(true);
-      expect(readFileSync(iconPath(name), "utf8")).toContain('rx="10.5"');
+      expect(existsSync(join(iconPath(name), "icon.json"))).toBe(true);
+      expect(dashicon(name)?.category).toBe("agent");
     }
   });
 

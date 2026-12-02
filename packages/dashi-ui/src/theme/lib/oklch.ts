@@ -58,6 +58,22 @@ const channel = (v: number): string =>
     .toString(16)
     .padStart(2, "0");
 
+/**
+ * The most chroma the screen can show at lightness `L` and hue `H` (up to `most`), found by halving: the icon engine
+ * walks a glyph's gradient at the most chroma its lightness holds (shared/icons, the Mochi set's `fit`).
+ */
+export function maxChroma(L: number, H: number, most = 0.4): number {
+  if (!outOfGamut(linearRgb(L, most, H))) return most;
+  let low = 0;
+  let high = most;
+  for (let step = 0; step < 30; step++) {
+    const middle = (low + high) / 2;
+    if (outOfGamut(linearRgb(L, middle, H))) high = middle;
+    else low = middle;
+  }
+  return low;
+}
+
 /** An OKLCH colour as `#RRGGBB`, its chroma lowered until the screen can show it. */
 export function oklchToHex({ L, C, H }: Oklch): string {
   let c = C;
