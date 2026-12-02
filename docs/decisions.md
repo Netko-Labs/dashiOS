@@ -10302,6 +10302,101 @@ short words, as the rulebook is written.
   folder laid out as /sys/class. With `DASHI_POWER_SUPPLY` (a battery) they let every path be tried in the VM.
 - **Undo:** unset them; nothing reads them otherwise.
 
+### D915. Keep Awake wears Battery & power's green on its discs; what is on or chosen is the accent
+
+- **Date:** 2026-12-02. `v10/mochi-merge` (z7b, reversible; `keepawake/panel.tsx`, `control-center/catalog.ts`).
+- **Question:** Keep Awake was built beside z2 with the kit's one "on" (D910: "until z6 dresses tiles in their pane's
+  colour"). Merged into Ristretto, which colour is its on: the accent, or Battery & power's green?
+- **Choice:** both, each in its place, as the approved design's colour section says ("green, Battery & power's
+  colour, and only on its discs"). The menu's disc while on is green's tile tone under a white bean (its Light tone
+  by day, its deep glyph tone by night), as Control Center's knob (CC-1, D869); off it is the quiet knob
+  (`knobOff`, the text's outline, no edge, as menu-bar.png draws it). The Control Center tile's knob is green through
+  `CONTROL_PANES` (`keepawake: "battery"`): Power and Keep Awake side by side are both green (the design's weak spot
+  5, accepted there). The switches, a ticked or lit row, a chosen pill and its page's header are the accent under
+  white (CO-2, CO-9), as the kit draws them. The bar item never wears a colour: the bean is the bar's ink while on and
+  Ristretto's sub while off. D910's last sentence about colour gives way to this.
+- **Why:** CC-1 and CO-14 already say how a pane's colour sits under a glyph in both modes; the accent keeps its job.
+- **Undo:** `panel.on` for the disc in `KeepAwakePanel`'s header; drop `keepawake` from `CONTROL_PANES`.
+
+### D916. Settings' Keep Awake row is green, on or off: the first row knob with a colour of its own
+
+- **Date:** 2026-12-02. `v10/mochi-merge` (reversible; `@dashi/ui` `Knob`'s `colour`, `settings-app/lib/row.tsx`).
+- **Question:** SE-18 keeps a row's knob neutral unless the row is a thing with a colour of its own, and that is "Not
+  yet in code" (z6). settings.png draws Keep Awake's row on a green tile with the solid bean while its switch is off.
+  Neutral like its neighbours until z6, or green now?
+- **Choice:** green now. The kit's `Knob` takes `colour`: that colour's tile (radius 12 on 40, the filled corner)
+  under a white glyph, by night the deep glyph tone, on or off; `Row` and `Setting` pass it. Keep Awake's row passes
+  the pane's colour (`paneColour("battery")`) and the solid bean. Its search result keeps the registry's quiet
+  outline on a neutral knob.
+- **Why:** the approved design draws it; SE-18 allows it; the kit now carries it for the rows z6 colours next (Wi-Fi,
+  a VPN, Ethernet, the firewall).
+- **Cost:** one row in Settings wears a colour before the others do.
+- **Undo:** drop `glyph` and `colour` from the row in `battery-keep-awake.tsx`; `Knob`'s prop can stay.
+
+### D917. Keep Awake's Control Center page keeps Control Center's page dress: its header is the accent
+
+- **Date:** 2026-12-02. `v10/mochi-merge` (reversible; `keepawake/page.tsx`).
+- **Choice:** the page's header, grown from the tile, is the accent under white while on, as Wi-Fi's and Bluetooth's
+  are (`page-parts.tsx` `PageHeader`); the green is the tile's knob only. The mockup's page (its disc and "1 h 24 min
+  left" block, the round choices) is the Mochi page dress z6 brings to every page at once (D910).
+- **Undo:** give `PageHeader` a colour for this page.
+
+### D918. The bar takes Mochi's order: the bean, Wi-Fi, the battery, Sound, the moon, Control Center, the clock
+
+- **Date:** 2026-12-02. `v10/mochi-merge` (reversible; `menubar/lib/menubar-slots.tsx` `systemSlots`).
+- **Question:** D909 put the bean right before the battery, "left of Wi-Fi once the Mochi order lands". The Mochi and
+  caffeine frames draw Wi-Fi before the battery; the code drew the battery first. Put the bean between the battery
+  and Wi-Fi, or bring Mochi's order?
+- **Choice:** Mochi's order: the network, the battery, Sound, the moon, Control Center and the clock, the bean just
+  before them: the first of Dashi's own items, after the extras and the agents' mark, left of Wi-Fi, as every frame
+  draws it. What goes into "…" and when (`GOES`, MB-3) is unchanged; the keyboard walks the new order (MB-5).
+- **Cost:** the battery moves one place right.
+- **Undo:** the battery's slot first again in `systemSlots`.
+
+### D919. Keep Awake has a `.dashicon` of its own: the bean in green, the icon its guards' lines wear
+
+- **Date:** 2026-12-02. `v10/mochi-merge` (reversible; `packages/shell/icons/keep-awake.dashicon`).
+- **Question:** Keep Awake's notifications named `keep-awake.svg`, a 0.9-style picture (a grey gradient tile in hex)
+  that z3's engine never reads: merged, a guard's line wore the generic window. The approved set is twenty-five.
+  Borrow System Settings' icon, as the graphics notices do, or draw one more?
+- **Choice:** one more `.dashicon`, drawn by the set's rules: a coffee bean leaning right (the caffeine glyph's
+  ellipse, turned −50°), its S crease cut 48 wide, on the squircle, its tile green (Battery & power's); its own 32
+  and 16 drawings, and a symbolic (the outline bean, its body soft at 22 %). It passes NY-C1 to NY-C6. It is no app:
+  nothing in the Dock or the launcher; it is what Keep Awake's lines wear, and the colour and symbolic CO-17 gives a
+  notification once z6 builds that. `keep-awake.svg` is deleted.
+- **Why:** squircle always (IC-1); CO-17; a guard's line should say whose it is at a glance.
+- **Cost:** the set is twenty-six; `dev.dashi.keep-awake` ships in hicolor with the others.
+- **Undo:** delete the folder and name `iconPath("settings")` in `boot/keep-awake.ts`.
+
+### D920. One lid for the lock and Keep Awake
+
+- **Date:** 2026-12-02. `v10/mochi-merge` (the merge; reversible).
+- **Choice:** z5 and Keep Awake each added `Desktops.lid`; the merge keeps one `LidSource`, display-config's (logind's
+  `LidClosed`, or `DASHI_LID` in development). Opening the lid reaches to sign in on the lock (LK-4, `main.tsx`), and
+  Keep Awake's lid option follows the same source; its listeners are a set, so both hear every change.
+- **Undo:** none wanted.
+
+### D921. Keep Awake's dark screens stay dark under input; the lock still hears someone is there
+
+- **Date:** 2026-12-02. `v10/mochi-merge` (the merge; reversible; `idle.ts`).
+- **Choice:** on input the idle policy lights blanked screens unless Keep Awake holds them dark (D901), and always
+  tells `onActive` (z5: the lock reaches to sign in, LK-4). A key on a keyboard while the lid is shut with nobody to
+  see reaches on a lock nobody sees; opening the lid shows it, which the lid's own reach (D920) does anyway.
+- **Undo:** tell `onActive` only when the screens are not held dark.
+
+### D922. The lock reads the wallpaper as the compositor shows it
+
+- **Date:** 2026-12-02. `v10/mochi-merge` (the `fix(merge)` commit; reversible; `lock/lib/look.ts`, `wallpaper/catalog.ts`).
+- **Question:** z4 drew Dashi's wallpapers in a Light and a Dark look and added Show on the lock screen; z5's clock
+  read one still for every mode, through a `wallpaperStill` z4 had changed. Which picture does the clock's colour come
+  from?
+- **Choice:** what the lock shows: `wallpaperSource(lockChoice(choice), dark)`, Dashi's own in the mode's look, a
+  photo itself (read a fifth darker by night only while it follows Light and Dark, as `wallpaperRequest` dims it), a
+  video's first frame; with the row off, Mochi. Settings › Lock screen's preview draws the same picture. The lock keeps
+  z5's gathering from the still (D987); z4's own clock colours (`wallpaper/clock.ts` and the manifest's) are not
+  read by anything yet.
+- **Undo:** one still for both modes, as z5 had it.
+
 ### D930. Dashi's icons are SVG pictures the Metal host draws, made by the shell from the `.dashicon` files
 
 - **Date:** 2026-12-02. `v10/mochi-icons` (z3, reversible).

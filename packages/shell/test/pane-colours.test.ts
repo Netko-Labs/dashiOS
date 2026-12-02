@@ -52,6 +52,8 @@ test("a tile's knob wears its pane's colour: Wi-Fi sapphire, Bluetooth blue, Pow
     "pink",
   ]);
   for (const control of SYSTEM_CONTROLS) expect([control.id, controlColour(control.id) !== null]).toEqual([control.id, true]);
+  // Keep Awake beside Power: both Battery & power's (CC-8, D915).
+  expect(controlColour("keepawake")).toBe("green");
   // An applet's control has no pane: it wears the accent.
   expect(controlColour("applet:weather/rain")).toBeNull();
 });

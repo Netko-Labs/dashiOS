@@ -7,7 +7,7 @@
  * (`below`: the charge limit's switch, and its slider while it is on).
  */
 
-import { ControlName, KeyedText, Knob, type PillsLaid, PillsWrapped, RADIUS, SPACE, TYPE, useControlColors, WEIGHT } from "@dashi/ui";
+import { ControlName, KeyedText, Knob, type PillsLaid, PillsWrapped, RADIUS, type RistrettoName, SPACE, TYPE, useControlColors, WEIGHT } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { type ReactNode, useContext, useLayoutEffect, useRef, useState } from "react";
 import { CARD_RADIUS, CardRowsContext } from "../../shared/cards/index.ts";
@@ -48,6 +48,8 @@ export interface RowProps {
   detail?: string;
   /** The glyph on the row's knob; a row without one starts with its words. */
   glyph?: string;
+  /** The row is a thing with a colour of its own (SE-18: Keep Awake's green): its knob is that colour's tile under a white glyph. */
+  colour?: RistrettoName;
   children?: ReactNode;
   /** The control under the words, not beside them. */
   stack?: boolean;
@@ -107,7 +109,7 @@ export function wordsOnly(stack: boolean, knob: boolean): boolean {
 }
 
 /** A row: its knob, its name and a quieter line under it, then the control at the end (or under, `stack`). */
-export function Row({ label, detail, glyph, children, stack: asked, below, testID }: RowProps) {
+export function Row({ label, detail, glyph, colour, children, stack: asked, below, testID }: RowProps) {
   const colors = useControlColors();
   useCardRow(glyph !== undefined);
   const fit = useWrapFit(glyph !== undefined);
@@ -120,7 +122,7 @@ export function Row({ label, detail, glyph, children, stack: asked, below, testI
       {detail !== undefined && detail !== "" && <KeyedText style={{ fontSize: TYPE.panel.detail.size, color: colors.muted }}>{detail}</KeyedText>}
     </View>
   );
-  const knob = glyph !== undefined ? <Knob glyph={glyph} size={PAGE.knob} /> : null;
+  const knob = glyph !== undefined ? <Knob glyph={glyph} size={PAGE.knob} {...(colour ? { colour } : {})} /> : null;
   const top = (
     <View
       style={{

@@ -1,9 +1,9 @@
 /**
  * Keep Awake's item in the status side (keepawake/bar-item.tsx draws it):
  * first among Dashi's own items, after the agents' mark and the programs'
- * items. A click opens its menu under it (keepawake/panel.tsx). While off it
- * is the first of Dashi's own to go into "…" when the bar is short; while
- * on, the last.
+ * items, left of Wi-Fi (Mochi's order, menubar-slots.tsx). A click opens its
+ * menu under it (keepawake/panel.tsx). While off it is the first of Dashi's
+ * own to go into "…" when the bar is short; while on, the last.
  */
 
 import type { Bounds } from "@mirinjs/metal";

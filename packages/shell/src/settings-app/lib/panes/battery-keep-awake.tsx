@@ -4,13 +4,18 @@
  * its switch, what turning it on chooses, on a laptop the lid option and how
  * long it may stay shut on battery, whether the bar shows it while off; then
  * the guards and its menu in one line. The values are the registry's
- * (settings.json `keepAwake`); the switch is Keep Awake itself.
+ * (settings.json `keepAwake`); the switch is Keep Awake itself. Keep Awake is
+ * a thing with a colour of its own, the pane's green (SE-18): its row's knob
+ * is the solid bean, white on green, as its menu's disc and its tile's knob
+ * are while it is on; the switches and the chosen pills are the accent.
  */
 
 import { Switch } from "@dashi/ui";
 import { useSyncExternalStore } from "react";
+import { BEAN_ON } from "../../../keepawake/glyphs.ts";
 import type { KeepAwakeSource } from "../../../keepawake/index.ts";
 import { Caption, Group } from "../../../shared/cards/index.ts";
+import { paneColour } from "../../../shared/settings/index.ts";
 import { Spot } from "../../spot.tsx";
 import { Setting } from "../setting.tsx";
 
@@ -25,7 +30,7 @@ export function KeepAwakeGroup({ source }: { source: KeepAwakeSource }) {
   return (
     <Spot id="battery/keep-awake" cards>
       <Group testID="keep-awake-group">
-        <Setting id="battery/keep-awake" testID="keep-awake-row" spot={false}>
+        <Setting id="battery/keep-awake" testID="keep-awake-row" spot={false} glyph={BEAN_ON} colour={paneColour("battery")}>
           <Switch
             look="panel"
             testID="keep-awake-settings-switch"

@@ -9,11 +9,11 @@ import { canvasRatio, drawingOf, frameOf, iconSvg } from "../src/shared/icons/pi
 import { dashicon, iconKeys } from "../src/shared/icons/set.ts";
 import type { Dashicon } from "../src/shared/icons/types.ts";
 
-/** The twenty-five (design.html "The twenty-five"). */
+/** The twenty-five, and Keep Awake's bean, the icon its guards' lines wear (design.html "The twenty-five, and Keep Awake's"; D919). */
 const SET = [
   ...["activity-monitor", "agents", "browser", "calculator", "calendar", "claude-code", "codex", "components", "editor", "files", "generic"],
   ...["help", "installer", "notes", "opencode", "preview", "screenshot", "settings", "setup", "store", "terminal", "timer", "trash"],
-  ...["trash-full", "voice"],
+  ...["trash-full", "voice", "keep-awake"],
 ];
 
 const must = (key: string): Dashicon => {
@@ -40,7 +40,7 @@ const reason = (doc: unknown): string => {
 };
 
 describe("the .dashicon files (IC-4)", () => {
-  test("the folder holds the twenty-five, each read whole", () => {
+  test("the folder holds the twenty-five and Keep Awake's, each read whole", () => {
     expect(iconKeys()).toEqual([...SET].sort());
     for (const key of SET) expect(must(key).key).toBe(key);
   });
@@ -56,6 +56,8 @@ describe("the .dashicon files (IC-4)", () => {
 
   test("the files name Ristretto's colours: Files is blue, Notes yellow with a red spark, Terminal's cursor its own", () => {
     expect([must("files").tile, must("notes").tile, must("notes").spark, must("terminal").spark]).toEqual(["blue", "yellow", "red", "own"]);
+    // Keep Awake wears Battery & power's green, as its tile's knob and its menu's disc do (D915).
+    expect(must("keep-awake").tile).toBe("green");
     expect(must("store").id).toBe("dev.dashi.software");
   });
 

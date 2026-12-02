@@ -7,41 +7,52 @@
  */
 
 import { Svg, Text, View } from "@mirinjs/metal";
-import { pill, RADIUS, SPACE, TYPE, toneOf, useDark } from "../theme/index.ts";
+import { ON_COLOUR, pill, RADIUS, type RistrettoName, SPACE, TYPE, toneOf, useDark } from "../theme/index.ts";
 import { useControlColors } from "./colors.ts";
+
+/** How much tighter a filled knob's corner is: a share of its size (a tile that is on, a thing with a colour). */
+const FILLED_CORNER = 0.31;
 
 /**
  * A glyph on a round knob: a Settings row's (40, its circle at rest), a
- * sidebar pill's (26), a wide tile's (44). `on` fills it Dashi green with
- * the tighter corner, as a tile that is on.
+ * sidebar pill's (26), a wide tile's (44). `on` fills it with the accent
+ * with the tighter corner, as a tile that is on; `colour` is a thing with a
+ * colour of its own (SE-18: Keep Awake's green): that colour's tile under a
+ * white glyph, its Light tone by day and its deep glyph tone by night
+ * (CO-14), with the same corner, on or off.
  */
 export function Knob({
   glyph,
   size = 40,
   glyphSize = 18,
   on = false,
+  colour,
   ground,
 }: {
   glyph: string;
   size?: number;
   glyphSize?: number;
   on?: boolean;
+  colour?: RistrettoName;
   ground?: string;
 }) {
   const colors = useControlColors();
+  const dark = useDark();
+  const tile = colour ? toneOf(colour, dark).tile : null;
+  const filled = on || tile !== null;
   return (
     <View
       style={{
         width: size,
         height: size,
         flexShrink: 0,
-        borderRadius: on ? Math.round(size * 0.31) : size / 2,
+        borderRadius: filled ? Math.round(size * FILLED_CORNER) : size / 2,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: on ? colors.on : (ground ?? colors.knobRest),
+        backgroundColor: tile ?? (on ? colors.on : (ground ?? colors.knobRest)),
       }}
     >
-      <Svg markup={glyph} size={glyphSize} color={on ? colors.onInk : colors.offInk} />
+      <Svg markup={glyph} size={glyphSize} color={tile ? ON_COLOUR : on ? colors.onInk : colors.offInk} />
     </View>
   );
 }

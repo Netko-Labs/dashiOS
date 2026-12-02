@@ -7,7 +7,7 @@
  * registry's would not do (a slider, a picker, a live reading).
  */
 
-import { FoldedChoices, Switch } from "@dashi/ui";
+import { FoldedChoices, type RistrettoName, Switch } from "@dashi/ui";
 import { createContext, type ReactNode, useCallback, useContext, useSyncExternalStore } from "react";
 import type { FlagsStore } from "../../shared/control-center/index.ts";
 import { type RowDef, type SettingId, type SettingValue, settingRow, valueOf } from "../registry/index.ts";
@@ -77,6 +77,8 @@ export interface SettingProps {
   control?: string;
   /** The glyph on the row's knob, in place of the registry's (a card's main rows have one; the rest start with their words). */
   glyph?: string;
+  /** A thing with a colour of its own (SE-18): its knob wears that colour under a white glyph (row.tsx). */
+  colour?: RistrettoName;
   /** A second part under the words while the control stays at the end (row.tsx). */
   below?: ReactNode;
   /** False: no Spot of its own, where a Spot around its group stands for it (the group is what its address shows). */
@@ -85,7 +87,7 @@ export interface SettingProps {
 }
 
 /** A row from the registry, in its pane. */
-export function Setting({ id, title, detail, stack, testID, control, glyph, below, spot = true, children }: SettingProps) {
+export function Setting({ id, title, detail, stack, testID, control, glyph, colour, below, spot = true, children }: SettingProps) {
   const row = settingRow(id);
   const shown = detail === null ? undefined : (detail ?? row.detail);
   const knob = glyph ?? row.glyph;
@@ -94,6 +96,7 @@ export function Setting({ id, title, detail, stack, testID, control, glyph, belo
     <Row
       label={title ?? row.title}
       {...(knob !== undefined ? { glyph: knob } : {})}
+      {...(colour ? { colour } : {})}
       {...(shown !== undefined ? { detail: shown } : {})}
       {...((stack ?? row.stack === true) ? { stack: true } : {})}
       {...(testID !== undefined ? { testID } : {})}

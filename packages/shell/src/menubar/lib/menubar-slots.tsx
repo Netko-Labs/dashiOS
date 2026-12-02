@@ -1,10 +1,11 @@
 /**
  * The menu bar's own status items as slots of its status side
- * (menubar-status.tsx): the battery, the network, Sound, Do Not Disturb's
- * moon, Control Center (the area's pill is pressed while it is open) and
- * the clock. Sound, then the network, then the moon may go into "…" after
- * the extras (menubar-fit.ts); the battery, Control Center and the clock
- * never do.
+ * (menubar-status.tsx), in Mochi's order (the frames' bar): the network,
+ * the battery, Sound, Do Not Disturb's moon, Control Center (the area's pill
+ * is pressed while it is open) and the clock; Keep Awake's bean sits just
+ * before them, left of Wi-Fi (menubar-keep-awake.tsx). Sound, then the
+ * network, then the moon may go into "…" after the extras (menubar-fit.ts);
+ * the battery, Control Center and the clock never do.
  */
 
 import type { Palette } from "@dashi/ui";
@@ -190,5 +191,5 @@ export function systemSlots(input: SystemSlotsInput): StatusSlot[] {
     named: (label) => (accessible ? { label } : {}),
     toCenter: { kind: "panel" as const, run: () => on.controlCenter() },
   };
-  return [...batterySlot(context), ...networkSlot(context), ...soundSlot(context), ...moonSlot(context), controlCenterSlot(context), clockSlot(context)];
+  return [...networkSlot(context), ...batterySlot(context), ...soundSlot(context), ...moonSlot(context), controlCenterSlot(context), clockSlot(context)];
 }

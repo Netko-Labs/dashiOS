@@ -8,13 +8,36 @@
  * Sleep, only while one holds; Keep Awake Settings…. ↑ ↓ light a row, Return
  * or Space choose it, Esc closes; choosing a row closes the menu, a switch
  * leaves it open.
+ *
+ * Its colours (D915): the disc is Battery & power's green under a white bean
+ * while on (the tile tone by day, the deep glyph tone by night, as Control
+ * Center's knob, CC-1) and the quiet knob while off; the switches, a ticked
+ * row and a lit row are the accent (CO-2); words are the text and the sub.
  */
 
-import { CLEAR, Frosted, MENU, MenuLine, MenuRow, pill, SHADOW, SPACE, Switch, TYPE, useColors, useControlColors, WEIGHT } from "@dashi/ui";
+import {
+  CLEAR,
+  Frosted,
+  MENU,
+  MenuLine,
+  MenuRow,
+  ON_COLOUR,
+  pill,
+  SHADOW,
+  SPACE,
+  Switch,
+  TYPE,
+  toneOf,
+  useColors,
+  useControlColors,
+  useDark,
+  WEIGHT,
+} from "@dashi/ui";
 import { Svg, Text, useWindowGlass, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import { batteryGlyph } from "../glyphs.ts";
 import { AppIcon, iconPath } from "../shared/apps/index.ts";
+import { paneColour } from "../shared/settings/index.ts";
 import { formatTime, useClockPrefs } from "../shared/time/index.ts";
 import { type LengthChoice, lengthChoices } from "./choices.ts";
 import { useCountdownNow } from "./countdown.ts";
@@ -44,6 +67,7 @@ interface Pickable {
 function Header({ snapshot, now, apps, onSwitch }: { snapshot: KeepAwakeSnapshot; now: number; apps: readonly HoldingApp[]; onSwitch: (on: boolean) => void }) {
   const colors = useColors();
   const panel = useControlColors();
+  const green = toneOf(paneColour("battery"), useDark()).tile;
   const { on } = snapshot;
   return (
     <View
@@ -58,10 +82,10 @@ function Header({ snapshot, now, apps, onSwitch }: { snapshot: KeepAwakeSnapshot
           borderRadius: pill(KEEP_AWAKE_PANEL.disc),
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: on ? panel.on : panel.off,
+          backgroundColor: on ? green : panel.knobOff,
         }}
       >
-        <Svg markup={beanGlyph(on)} size={KEEP_AWAKE_PANEL.bean} color={on ? panel.onInk : panel.offInk} />
+        <Svg markup={beanGlyph(on)} size={KEEP_AWAKE_PANEL.bean} color={on ? ON_COLOUR : panel.offInk} />
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
