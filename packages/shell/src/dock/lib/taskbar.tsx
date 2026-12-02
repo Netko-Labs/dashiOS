@@ -267,7 +267,7 @@ function TaskbarItem({
           </View>
         )}
         {attention && (
-          <View testID={`taskbar-${name}-attention`} style={{ width: 8, height: 8, borderRadius: RADIUS.check, backgroundColor: colors.critical }} />
+          <View testID={`taskbar-${name}-attention`} style={{ width: 8, height: 8, borderRadius: RADIUS.check, backgroundColor: colors.attentionMark }} />
         )}
       </View>
       <RunningMark running={running} lit={lit} />

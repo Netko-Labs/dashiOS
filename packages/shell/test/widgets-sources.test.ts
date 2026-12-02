@@ -34,7 +34,7 @@ describe("timers", () => {
     const rang: string[] = [];
     const timers = new Timers((timer) => rang.push(timer.label), t.c);
     const tea = timers.start("Tea", 3);
-    expect(timers.onAir()[0]).toMatchObject({ key: `timer:${tea.id}`, reason: "running", countdown: t.now() + 180_000, ink: "wakame" });
+    expect(timers.onAir()[0]).toMatchObject({ key: `timer:${tea.id}`, reason: "running", countdown: t.now() + 180_000, colour: "sky" });
     t.advance(180_000);
     expect(rang).toEqual(["Tea"]);
     expect(timers.onAir()[0]).toMatchObject({ reason: "due", deadline: t.now() });
@@ -157,7 +157,7 @@ describe("an outside extension's widget", () => {
     expect(parseWidgetTree({ ...tree, c: [{ t: "Item", i: "x", p: { title: "x" } }] })).toMatchObject({ error: expect.any(String) });
   });
 
-  test("it prints in plain ink whatever it says, and only when allowed and not disabled", () => {
+  test("it wears no colour whatever it says, and only when allowed and not disabled", () => {
     const manifest = {
       id: "dev.example.lights",
       name: "Lights",
@@ -171,7 +171,7 @@ describe("an outside extension's widget", () => {
       dir: "/nonexistent",
     });
     const [widget] = extensionWidgets([applet([])], "/nonexistent");
-    expect(widget?.info).toMatchObject({ kind: "ext:dev.example.lights/lights", ink: null, holdsPrivate: false });
+    expect(widget?.info).toMatchObject({ kind: "ext:dev.example.lights/lights", colour: null, holdsPrivate: false });
     expect(widget?.tree).toEqual({ error: "no tree yet" });
     expect(extensionWidgets([applet([], { reason: "off" })], "/nonexistent")).toEqual([]);
   });

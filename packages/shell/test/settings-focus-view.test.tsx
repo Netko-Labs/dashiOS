@@ -2,13 +2,13 @@ import { afterAll, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Appearance, DARK_CONTROLS, GLASS, LIGHT_CONTROLS } from "@dashi/ui";
+import { Appearance, DARK_CONTROLS, darkColors, GLASS, LIGHT_CONTROLS, lightColors } from "@dashi/ui";
 import { type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
 import type { PaneContext } from "../src/settings-app/context.ts";
 import { SettingsStore } from "../src/settings-app/store.ts";
 import { SettingsWindow } from "../src/settings-app/view.tsx";
 import { FlagsStore } from "../src/shared/control-center/flags.ts";
-import { Nav, PANES, SIDEBAR_PANES } from "../src/shared/settings/panes.ts";
+import { FIRST_PANE, Nav, PANES, SIDEBAR_PANES } from "../src/shared/settings/panes.ts";
 import { settle } from "./support/time.ts";
 
 // The Settings window and the keyboard (KB-1, KB-2): its ring is Control
@@ -93,4 +93,22 @@ test("the sidebar is one focus group that selects as the arrows move, holding ev
     (inside && node.props.focusGroup === true) || (node.children ?? []).some((child) => isNode(child) && nested(child, true));
   expect((group?.children ?? []).some((child) => isNode(child) && nested(child, true))).toBe(false);
   view.root.unmount();
+});
+
+test("the chosen pane is the chosen row: the accent's wash under the text by day, its deep tone under white by night (CO-9, SE-2)", async () => {
+  for (const [dark, colors] of [
+    [false, lightColors],
+    [true, darkColors],
+  ] as const) {
+    const view = await mount(dark);
+    const chosen = find(view.tree(), view.id(`sidebar:${FIRST_PANE}`));
+    expect(chosen?.props.background).toBe(colors.selectionWash);
+    const words = JSON.stringify(chosen);
+    expect(words).toContain(`"color":"${colors.onSelection}"`);
+    // Its knob stays as it is, the resting circle, not the "on" fill (SE-2).
+    const knob = (chosen?.children ?? []).find(isNode);
+    expect(knob?.props.background).toBe((dark ? DARK_CONTROLS : LIGHT_CONTROLS).knobRest);
+    view.root.unmount();
+  }
+  expect(darkColors.onSelection).toBe("#FFFFFF");
 });

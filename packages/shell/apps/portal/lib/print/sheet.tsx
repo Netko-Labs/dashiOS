@@ -130,7 +130,7 @@ function PrintSheet({ request, answer }: { request: SheetRequest; answer: (value
           />
         </Row>
       </Group>
-      {/* The printer's problem, under the card that holds it, in ume ink (PA-6). */}
+      {/* The printer's problem, under the card that holds it, in red's ink (PA-6, CO-7). */}
       {printer && !printer.accepting && <PrinterNote problem text="This printer isn’t taking jobs right now." />}
       {twoSided && <Checkbox testID="print:two-sided" label="Two-sided" checked={choice.twoSided} onChange={(on) => update({ twoSided: on })} />}
       <MoreButton testID="print:more" open={more} more="More options" less="Fewer options" onPress={() => setMore(!more)} />
@@ -140,12 +140,12 @@ function PrintSheet({ request, answer }: { request: SheetRequest; answer: (value
   );
 }
 
-/** A line about the printers: none set up (muted), or the chosen one's problem (ume, 12, under its card). */
+/** A line about the printers: none set up (muted), or the chosen one's problem (red's ink, 12, under its card). */
 function PrinterNote({ text, problem = false }: { text: string; problem?: boolean }) {
   const colors = useColors();
   return (
     <View testID={problem ? "print:not-accepting" : "print:no-printers"}>
-      <Text style={{ fontSize: problem ? TYPE.secondary.size : TYPE.body.size, color: problem ? colors.critical : colors.textMuted }}>{text}</Text>
+      <Text style={{ fontSize: problem ? TYPE.secondary.size : TYPE.body.size, color: problem ? colors.error : colors.textMuted }}>{text}</Text>
     </View>
   );
 }

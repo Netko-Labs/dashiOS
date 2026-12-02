@@ -102,8 +102,8 @@ describe("summary", () => {
   test("the one line keeps the figures the graph showed, without swatches", () => {
     const figures = [
       { label: "Idle", value: "97.3%" },
-      { label: "System", value: "1.1%", color: "#123456" },
-      { label: "User", value: "1.7%", color: "#654321" },
+      { label: "System", value: "1.1%", color: "blue" as const },
+      { label: "User", value: "1.7%", color: "green" as const },
       { label: "Cores", value: "8" },
     ];
     expect(briefFigures("cpu", figures)).toEqual([

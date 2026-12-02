@@ -17,8 +17,8 @@ export interface WidgetFacts {
   id: string;
   name: string;
   size: string;
-  /** Its category's ink, or "plain". */
-  ink: string;
+  /** The Ristretto colour it wears (CO-11), or "none". */
+  colour: string;
   says: string;
 }
 
@@ -77,7 +77,7 @@ export function widgetFacts(
     standby: view.standby.map((item) => item.label),
     widgets: hub.store.getSnapshot().map((placement) => {
       const info = widgetInfo(placement.kind, extensions);
-      return { id: placement.id, name: info?.name ?? placement.kind, size: placement.size, ink: info?.ink ?? "plain", says: says(hub, placement, now) };
+      return { id: placement.id, name: info?.name ?? placement.kind, size: placement.size, colour: info?.colour ?? "none", says: says(hub, placement, now) };
     }),
   };
 }

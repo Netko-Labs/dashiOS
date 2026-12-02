@@ -14,7 +14,7 @@
  * shell's own processes always do (`glass-clients`).
  */
 
-import { GLASS, oklchToHex } from "@dashi/ui";
+import { GLASS, glassWords, oklchToHex } from "@dashi/ui";
 import type { Compositor } from "./compositor/index.ts";
 
 export type GlassMode = "frosted" | "xray" | "solid";
@@ -78,8 +78,9 @@ export function glassStyle(inputs: GlassInputs): GlassStyle {
   };
   const veil = GLASS.veil;
   const rim = GLASS.rim[tone];
-  // The floor's ink: the weakest words on glass, the vibrant secondary, neutral (its hue barely moves its luminance).
-  const ink = oklchToHex({ ...GLASS.ink[tone].secondary, C: 0, H: 0 });
+  // The floor's ink: the weakest words on glass, Ristretto's sub (GL-1, D838). A surface that shows a colour's words
+  // names that colour to its own floor (GL-5, D799); Ristretto's inks hold 4.5:1 only on near-paper grounds.
+  const ink = glassWords(inputs.dark).secondary;
   return {
     mode: glassMode(inputs),
     levels: {

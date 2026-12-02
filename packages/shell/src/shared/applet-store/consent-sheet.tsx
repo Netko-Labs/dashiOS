@@ -18,12 +18,14 @@ import {
   AlertSheet,
   type AlertSheetProps,
   MoreButton,
-  ON_TINT,
+  ON_COLOUR,
   RADIUS,
   SPACE,
   TYPE,
-  tintFor,
+  toneFor,
+  toneOf,
   useColors,
+  useDark,
   WEIGHT,
 } from "@dashi/ui";
 import { Image, Text, View } from "@mirinjs/metal";
@@ -95,13 +97,14 @@ const MESSAGE: Record<ConsentKind, string> = {
   allow: "It was added to this computer and asks before it runs for the first time.",
 };
 
-/** Its icon on the tile's 40 square, or its first letter on its tint until there is one. */
+/** Its icon on the tile's 40 square, or its first letter in white on a colour by its name (CO-16, its fill) until there is one. */
 function Icon({ file, name }: { file: string | null | undefined; name: string }) {
+  const dark = useDark();
   const square = { width: ALERT_TILE.size, height: ALERT_TILE.size, borderRadius: RADIUS.card } as const;
   if (file) return <Image source={file} style={square} />;
   return (
-    <View style={{ ...square, alignItems: "center", justifyContent: "center", backgroundColor: tintFor(name) }}>
-      <Text style={{ fontSize: TYPE.title.size, fontWeight: WEIGHT.bold, color: ON_TINT }}>{([...name.trim()][0] ?? "?").toUpperCase()}</Text>
+    <View style={{ ...square, alignItems: "center", justifyContent: "center", backgroundColor: toneOf(toneFor(name), dark).fill }}>
+      <Text style={{ fontSize: TYPE.title.size, fontWeight: WEIGHT.bold, color: ON_COLOUR }}>{([...name.trim()][0] ?? "?").toUpperCase()}</Text>
     </View>
   );
 }

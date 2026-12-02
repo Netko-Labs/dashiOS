@@ -1,6 +1,6 @@
 /** Software's glyphs, on a 16-unit grid and tinted by the Svg `color` (outlines only: the Svg tints every fill one color). */
 
-import { TINTS } from "@dashi/ui";
+import { type RistrettoName, TONE_ORDER } from "@dashi/ui";
 
 const svg = (body: string): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">${body}</svg>`;
 const stroke = (d: string, width = 1.4): string =>
@@ -72,20 +72,14 @@ export const CATEGORY_GLYPHS: Readonly<Record<string, string>> = {
   ),
 };
 
+/** The categories, in the order their tiles take Ristretto's colours. */
+const CATEGORIES = ["AudioVideo", "Development", "Education", "Game", "Graphics", "Network", "Office", "Science", "System", "Utility"] as const;
+
 /**
- * A tile color for each category, from Dashi's tints: never a job color, so
- * no category wears shiso (agents) or ume (destroy). The applets' categories
- * take these too, through the nearest of Flathub's (applets/words.ts).
+ * A tile colour for each category: colour that only tells things apart, so Ristretto's in CO-16's order (blue,
+ * red, green, peach…), one each; drawn as the colour's tile under a white glyph (`toneOf(…).tile`). The applets'
+ * categories take these too, through the nearest of Flathub's (applets/words.ts).
  */
-export const CATEGORY_TINTS: Readonly<Record<string, string>> = {
-  AudioVideo: TINTS.kabocha,
-  Development: TINTS.nori,
-  Education: TINTS.miso,
-  Game: TINTS.wakame,
-  Graphics: TINTS.shiitake,
-  Network: TINTS.mizu,
-  Office: TINTS.matcha,
-  Science: TINTS.wakame,
-  System: TINTS.goma,
-  Utility: TINTS.goma,
-};
+export const CATEGORY_COLOURS: Readonly<Record<string, RistrettoName>> = Object.fromEntries(
+  CATEGORIES.map((category, index) => [category, TONE_ORDER[index % TONE_ORDER.length] ?? "overlay"]),
+);

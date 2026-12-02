@@ -1,7 +1,7 @@
 /** Small pieces the pages share: what a click asks the window for, and an app's or applet's icon. */
 
 import type { InstalledApplet, UnreadableApplet } from "@dashi/applet";
-import { ON_TINT, RADIUS, tintFor, WEIGHT } from "@dashi/ui";
+import { ON_COLOUR, RADIUS, toneFor, toneOf, useDark, WEIGHT } from "@dashi/ui";
 import { Image, Text, View } from "@mirinjs/metal";
 import { createContext, useContext } from "react";
 import type { StoreApplet } from "../../../src/shared/applet-store/index.ts";
@@ -62,7 +62,7 @@ export const iconRadius = (size: number): number => (RADIUS.icon * size) / ICON_
 /** A letter tile's initial, as a share of the tile. */
 const INITIAL_SHARE = 0.46;
 
-/** An app's (or applet's) icon from a file or a URL in its image cache; until it is here, its first letter on a tinted tile. */
+/** An app's (or applet's) icon from a file or a URL in its image cache; until it is here, its first letter in white on a tile of its colour (CO-16's order, by its name). */
 export function AppIcon({
   url,
   file,
@@ -77,6 +77,7 @@ export function AppIcon({
   source?: "flathub" | "applets";
 }) {
   const downloaded = useImage(file ? null : (url ?? null), source);
+  const dark = useDark();
   const path = file ?? downloaded;
   // An icon keeps its size in a row short of room: the words beside it give way.
   if (path)
@@ -94,10 +95,10 @@ export function AppIcon({
         borderRadius: iconRadius(size),
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: tintFor(name),
+        backgroundColor: toneOf(toneFor(name), dark).fill,
       }}
     >
-      <Text style={{ fontSize: Math.round(size * INITIAL_SHARE), fontWeight: WEIGHT.semibold, color: ON_TINT }}>
+      <Text style={{ fontSize: Math.round(size * INITIAL_SHARE), fontWeight: WEIGHT.semibold, color: ON_COLOUR }}>
         {([...name.trim()][0] ?? "?").toUpperCase()}
       </Text>
     </View>

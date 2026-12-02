@@ -65,7 +65,7 @@ function Line({
         {children}
         {under !== undefined && (
           <View testID={`${testID}:under`}>
-            <Text style={{ fontSize: m.small, color: wrong ? colors.critical : colors.textMuted }}>{under}</Text>
+            <Text style={{ fontSize: m.small, color: wrong ? colors.error : colors.textMuted }}>{under}</Text>
           </View>
         )}
       </View>

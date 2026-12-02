@@ -1,6 +1,6 @@
 /** The rows of Appearance and Wallpaper. */
 
-import { ACCENT_PRESETS, type AccentChoice, DEFAULT_TEXT_SIZE, isAccentChoice, TEXT_SIZES } from "@dashi/ui";
+import { ACCENT_CHOICES, accentLabel, DEFAULT_ACCENT, DEFAULT_TEXT_SIZE, isAccentName, TEXT_SIZES } from "@dashi/ui";
 import { CORNER_NAMES, type CornerName, DEFAULT_CORNERS, DEFAULT_POINTER_SIZE, POINTER_SIZES } from "../../shared/appearance/index.ts";
 import { BATTERY, CONTRAST, CORNER, DISPLAY, DROP, IMAGE, MOON, MOTION, POINTER, RING, TEXT, VIDEO } from "../../shared/settings/index.ts";
 import { DEFAULT_WALLPAPER_MODE } from "../../wallpaper/catalog.ts";
@@ -20,25 +20,20 @@ const WALLPAPER_MODE_OPTIONS: readonly ChoiceOption[] = [
   { value: "fit", label: "Fit" },
   { value: "center", label: "Center" },
 ];
-/** The accent's named picks, as agents and links give them: a preset, or the wallpaper's (a colour of their own is the person's, in the pane). */
-export const ACCENT_OPTIONS: readonly ChoiceOption[] = [
-  ...ACCENT_PRESETS.map((preset) => ({ value: preset.id, label: preset.name })),
-  { value: "wallpaper", label: "Wallpaper" },
-];
+/** The accent's ten, as agents and links name them (CO-10): Ristretto's names, mauve first. */
+export const ACCENT_OPTIONS: readonly ChoiceOption[] = ACCENT_CHOICES.map((name) => ({ value: name, label: accentLabel(name) }));
 
-/** `appearance.accent`: Kombu is no setting; a colour reads as its hex. */
+/** `appearance.accent`: mauve, the default, is no setting. */
 const ACCENT: Binding = {
   schema: choiceSchema(ACCENT_OPTIONS),
   key: "appearance.accent",
-  fallback: "kombu",
+  fallback: DEFAULT_ACCENT,
   get: (stores) => {
     const accent: unknown = stores.settings.getSnapshot().data.appearance.accent;
-    if (!isAccentChoice(accent)) return "kombu";
-    return "preset" in accent ? accent.preset : "custom" in accent ? accent.custom : "wallpaper";
+    return isAccentName(accent) ? accent : DEFAULT_ACCENT;
   },
   set: (stores, value) => {
-    const accent: AccentChoice | undefined = value === "kombu" ? undefined : value === "wallpaper" ? { wallpaper: true } : { preset: String(value) };
-    stores.settings.patch("appearance", { accent });
+    stores.settings.patch("appearance", { accent: isAccentName(value) && value !== DEFAULT_ACCENT ? value : undefined });
   },
 };
 const FRAME_RATE_OPTIONS: readonly ChoiceOption[] = FRAME_RATES.map((rate) => ({ value: rate, label: `${rate} fps` }));
@@ -56,9 +51,9 @@ export const APPEARANCE_ROWS = [
   {
     id: "appearance/accent",
     glyph: DROP,
-    title: "Accent color",
-    detail: "Switches, chosen pills, selection and the active window's ring.",
-    keywords: ["accent", "accent color", "color", "colour", "highlight color", "selection color", "theme color"],
+    title: "Accent colour",
+    detail: "Switches, the selection, chosen pills and counts.",
+    keywords: ["accent", "accent color", "accent colour", "color", "colour", "highlight color", "selection color", "theme color", ...ACCENT_CHOICES],
     kind: "choice",
     stack: true,
     options: ACCENT_OPTIONS,

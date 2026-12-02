@@ -1,4 +1,4 @@
-/** Weather (mizu): the temperature large; rain's hour; stale and down say so, the value then in plain ink. */
+/** Weather (sapphire, CO-11): the temperature large; rain's hour; stale and down say so, the value then in the text. */
 
 import { View } from "@mirinjs/metal";
 import { useWidgetEnv } from "../../env.tsx";
@@ -13,7 +13,7 @@ export function WeatherWidget({ size }: { size: WidgetSize }) {
   if (state.status === "loading" || state.status === "down")
     return (
       <>
-        <Head left={<Lab>Weather</Lab>} right={<Glyph name="cloud" size={14} tone="tertiary" />} />
+        <Head left={<Lab>Weather</Lab>} right={<Glyph name="cloud" size={14} tone="secondary" />} />
         <Grow />
         <Words>{state.status === "loading" ? "Looking…" : "Weather isn't answering"}</Words>
       </>
@@ -26,7 +26,7 @@ export function WeatherWidget({ size }: { size: WidgetSize }) {
   if (size === "compact")
     return (
       <>
-        <Head left={<Lab>{w.place}</Lab>} right={<Glyph name={look.glyph} size={14} tone="value" />} />
+        <Head left={<Lab>{w.place}</Lab>} right={<Glyph name={look.glyph} size={14} tone="mark" />} />
         <Grow />
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end" }}>
           <Num value={String(w.temperature)} unit="°" size={40} plain={stale} />
@@ -38,7 +38,7 @@ export function WeatherWidget({ size }: { size: WidgetSize }) {
     <>
       <Head
         left={<Lab>{size === "wide" ? `${w.place} · ${look.words.toLowerCase()}` : w.place}</Lab>}
-        right={size === "wide" ? <Meta>{range}</Meta> : <Glyph name={stale ? "cloud" : look.glyph} size={15} tone={stale ? "tertiary" : "value"} />}
+        right={size === "wide" ? <Meta>{range}</Meta> : <Glyph name={stale ? "cloud" : look.glyph} size={15} tone={stale ? "secondary" : "mark"} />}
       />
       <Grow />
       <Num value={String(w.temperature)} unit="°" size={76} plain={stale} />

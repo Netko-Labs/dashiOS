@@ -170,7 +170,7 @@ export function CornerChoices({ settings }: { settings: SettingsStore }) {
 /** Automatic's hours, as its row says them: "Dark from 7 PM to 7 AM". */
 export const automaticHours = (): string => `Dark from ${clockLabel(AUTO_DARK_FROM)} to ${clockLabel(AUTO_DARK_TO)}`;
 
-export function AppearancePane({ flags, settings, pick }: { flags: FlagsStore; settings: SettingsStore; pick?: () => Promise<string | null> }) {
+export function AppearancePane({ flags, settings }: { flags: FlagsStore; settings: SettingsStore }) {
   const auto = useSettings(settings).data.appearance.auto === true;
   const hero = (
     <Hero testID="appearance-hero">
@@ -181,7 +181,7 @@ export function AppearancePane({ flags, settings, pick }: { flags: FlagsStore; s
     <Page title="Appearance">
       {/* The themes are Dark Mode's only control, and Automatic's: a link or the launcher's rows land here (on the hours while Automatic is chosen). */}
       <Spot id="appearance/dark-mode">{auto ? hero : <Spot id="appearance/automatic">{hero}</Spot>}</Spot>
-      <AccentCard flags={flags} settings={settings} {...(pick ? { pick } : {})} />
+      <AccentCard flags={flags} settings={settings} />
       <Group testID="appearance-look">
         {auto && (
           <Setting
@@ -207,8 +207,8 @@ export function AppearancePane({ flags, settings, pick }: { flags: FlagsStore; s
         <Setting id="appearance/glass-for-apps" control="appearance-glass-for-apps" />
       </Group>
       <Caption>
-        Light and Dark are the same choice as Control Center's Dark Mode. The accent never colors the tally, a widget's number, the agents' purple, the
-        microphone or an error: those keep their meaning whatever you pick. Other apps follow it where they can.
+        Light and Dark are the same choice as Control Center's Dark Mode. The accent never colours a widget, the agents' mauve, the microphone, an error or
+        something that asks: those keep their meaning whatever you pick. Other apps follow it where they can.
       </Caption>
     </Page>
   );

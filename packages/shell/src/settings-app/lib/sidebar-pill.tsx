@@ -4,7 +4,7 @@
  * arrows choose as they go: KB-1), not a button.
  */
 
-import { CLEAR, Knob, ON_AGENT, pill, SPACE, TYPE, useColors, useControlColors, WEIGHT } from "@dashi/ui";
+import { Knob, ON_COLOUR, pill, rowLook, SPACE, TYPE, toneOf, useColors, useControlColors, useDark, WEIGHT } from "@dashi/ui";
 import { type Bounds, Text, View } from "@mirinjs/metal";
 import { SIDEBAR } from "./sidebar-measures.ts";
 
@@ -12,10 +12,11 @@ import { SIDEBAR } from "./sidebar-measures.ts";
 const PANE_ROW = { afterKnob: 9, end: SPACE.gap, where: 84, badge: 18, glyph: 15 } as const;
 
 /**
- * A pane: its knob, its name, a count at the end; chosen, the knob is the
- * on colour and tighter. A search result says its pane at the end (`where`).
- * The count of agents waiting is shiso under its own ink: purple is the
- * agents' (CO-3).
+ * A pane: its knob, its name, a count at the end. Chosen, it is the chosen
+ * row (CO-9, SE-2: by day a wash of the accent under the text, by night its
+ * deep tone under white; a neutral wash while the window has no focus), and
+ * its knob stays as it is. A search result says its pane at the end
+ * (`where`), and Agents its count of agents waiting for you (`badge`).
  */
 export function PaneRow({
   testID,
@@ -37,7 +38,7 @@ export function PaneRow({
   onLayout?: (bounds: Bounds) => void;
 }) {
   const colors = useControlColors();
-  const palette = useColors();
+  const look = rowLook(useColors(), selected);
   return (
     <View
       testID={testID}
@@ -56,41 +57,50 @@ export function PaneRow({
         paddingLeft: PILL_INSET,
         paddingRight: PANE_ROW.end,
         borderRadius: pill(SIDEBAR.row),
-        backgroundColor: selected ? colors.off : CLEAR,
-        hoverBackgroundColor: selected ? colors.off : colors.knobOff,
+        backgroundColor: look.ground,
+        hoverBackgroundColor: selected ? look.hover : colors.knobOff,
         focusRingColor: colors.focus,
       }}
     >
-      <Knob glyph={glyph} size={SIDEBAR.knob} glyphSize={PANE_ROW.glyph} on={selected} />
+      <Knob glyph={glyph} size={SIDEBAR.knob} glyphSize={PANE_ROW.glyph} />
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: selected ? WEIGHT.semibold : WEIGHT.regular, color: colors.text }}>
+        <Text
+          numberOfLines={1}
+          style={{ fontSize: TYPE.body.size, fontWeight: selected ? WEIGHT.semibold : WEIGHT.regular, color: selected ? look.ink : colors.text }}
+        >
           {label}
         </Text>
       </View>
       {where !== undefined && (
         <View testID={`${testID}:where`} style={{ flexShrink: 0, maxWidth: PANE_ROW.where }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: colors.muted }}>
+          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: selected ? look.quiet : colors.muted }}>
             {where}
           </Text>
         </View>
       )}
-      {badge !== undefined && badge > 0 && (
-        <View
-          testID={`${testID}:badge`}
-          style={{
-            height: PANE_ROW.badge,
-            minWidth: PANE_ROW.badge,
-            paddingLeft: SPACE.s,
-            paddingRight: SPACE.s,
-            borderRadius: pill(PANE_ROW.badge),
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: palette.agent,
-          }}
-        >
-          <Text style={{ fontSize: TYPE.panel.micro.size, fontWeight: WEIGHT.semibold, color: ON_AGENT }}>{String(badge)}</Text>
-        </View>
-      )}
+      {badge !== undefined && badge > 0 && <Waiting testID={`${testID}:badge`} count={badge} />}
+    </View>
+  );
+}
+
+/** How many agents wait for you: attention's pink under white (CO-15, CO-14), since an agent that asks is pink. */
+function Waiting({ testID, count }: { testID: string; count: number }) {
+  const asking = toneOf("pink", useDark()).fill;
+  return (
+    <View
+      testID={testID}
+      style={{
+        height: PANE_ROW.badge,
+        minWidth: PANE_ROW.badge,
+        paddingLeft: SPACE.s,
+        paddingRight: SPACE.s,
+        borderRadius: pill(PANE_ROW.badge),
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: asking,
+      }}
+    >
+      <Text style={{ fontSize: TYPE.panel.micro.size, fontWeight: WEIGHT.semibold, color: ON_COLOUR }}>{String(count)}</Text>
     </View>
   );
 }

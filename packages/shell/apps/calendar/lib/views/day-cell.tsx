@@ -7,7 +7,7 @@ import { CLEAR, pill, SPACE, TRUE_BLACK, TYPE, useColors, useDark, useSurface, W
 import { Text, View } from "@mirinjs/metal";
 import { addMinutes, type Day, dayPart, monthOf, type Occurrence } from "../../../../src/shared/calendar/index.ts";
 import type { ClockPrefs } from "../../../../src/shared/time/index.ts";
-import { tint } from "../colors.ts";
+import { markOf, tint } from "../colors.ts";
 import { dayNumber, monthDay } from "../format.ts";
 import { occurrenceKey } from "../grid/event-block.tsx";
 import type { GridHandlers, GridState } from "../grid/grid-props.ts";
@@ -123,7 +123,7 @@ export function DayCell({ day, row, column, shared }: { day: Day; row: number; c
   const { shown, more } = fitChips(here, Math.max(0, capacity - (naming ? 1 : 0)));
   const isToday = day === today;
   const inMonth = monthOf(day).month === month;
-  const target = preview && drag?.occurrence && covers(preview, day) ? tint(colorOf(drag.occurrence.calendarId), LANDING_WASH) : null;
+  const target = preview && drag?.occurrence && covers(preview, day) ? tint(markOf(colorOf(drag.occurrence.calendarId), dark), LANDING_WASH) : null;
   return (
     <View
       key={day}

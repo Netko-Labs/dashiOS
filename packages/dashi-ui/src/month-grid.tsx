@@ -12,7 +12,7 @@ import { Svg, Text, View } from "@mirinjs/metal";
 import { useControlState } from "./control-state.tsx";
 import { CHEVRON_LEFT, CHEVRON_RIGHT } from "./glyphs.ts";
 import { type Day, dayKey, type GridDay, monthWeeks, sameDay, weekdayLetters } from "./month-math.ts";
-import { CLEAR, pill, SPACE, TYPE, useColors, WEIGHT } from "./theme/index.ts";
+import { CLEAR, ON_COLOUR, pill, SPACE, TYPE, toneOf, useColors, useDark, WEIGHT } from "./theme/index.ts";
 
 /** Its measures: a day's cell, the ‹ › targets and chevrons, a day's dot, the gaps. */
 export const MONTH_GRID = { cell: 24, target: 24, chevron: 12, dot: 4, gap: SPACE.xxs, headGap: SPACE.s } as const;
@@ -125,8 +125,10 @@ function DayCell({
   onPress?: () => void;
 }) {
   const colors = useColors();
-  const ground = today ? colors.primary : chosen ? colors.selectionWash : CLEAR;
-  const ink = today ? colors.onPrimary : day.inMonth ? colors.text : colors.textDisabled;
+  // Today is Calendar's red under white (NO-3, CO-17; by night its deep tone), the chosen day the chosen row's look (CO-9).
+  const red = toneOf("red", useDark());
+  const ground = today ? red.fill : chosen ? colors.selectionWash : CLEAR;
+  const ink = today ? ON_COLOUR : chosen ? colors.onSelection : day.inMonth ? colors.text : colors.textDisabled;
   return (
     <View
       testID={testID}
@@ -156,7 +158,7 @@ function DayCell({
             width: MONTH_GRID.dot,
             height: MONTH_GRID.dot,
             borderRadius: pill(MONTH_GRID.dot),
-            backgroundColor: today ? colors.onPrimary : colors.text,
+            backgroundColor: today || chosen ? ink : colors.text,
           }}
         />
       )}

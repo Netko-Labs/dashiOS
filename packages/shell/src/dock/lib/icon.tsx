@@ -122,7 +122,7 @@ export function DockIcon({
   );
 }
 
-/** A count (DK-3): an ink pill with onPrimary words, past the icon's top right corner; "99+" past 99. */
+/** A count (DK-3): the accent under white (by night its deep tone), past the icon's top right corner; "99+" past 99. */
 function CountMark({ count, testID }: { count: number; testID: string }) {
   const colors = useColors();
   const ring = useSolidTwin("thin");
@@ -153,7 +153,7 @@ function CountMark({ count, testID }: { count: number; testID: string }) {
 /** A count as the badge says it: the number, "99+" past 99. */
 export const countWords = (count: number): string => (count > 99 ? "99+" : String(Math.floor(count)));
 
-/** A download's progress (DK-3): an ink bar on a paper plate across the icon's foot, never the accent. */
+/** A download's progress (DK-3): a bar of the accent (its ink by day, its Dark tone by night) on a paper plate across the icon's foot. */
 function DownloadBar({ progress, testID }: { progress: number; testID: string }) {
   const colors = useColors();
   const plate = useSolidTwin("paper");
@@ -177,12 +177,12 @@ function DownloadBar({ progress, testID }: { progress: number; testID: string })
         borderColor: colors.separator,
       }}
     >
-      <View style={{ width: `${Math.round(progress * 100)}%`, height: inner, borderRadius: pill(inner), backgroundColor: colors.primary }} />
+      <View style={{ width: `${Math.round(progress * 100)}%`, height: inner, borderRadius: pill(inner), backgroundColor: colors.accentInk }} />
     </View>
   );
 }
 
-/** A window that asks for attention (DK-1): the critical badge, the one coloured mark on the Dock, ringed in the Dock's twin. */
+/** A window that asks for attention (DK-1, CO-15): a pink mark, ringed in the Dock's twin (z6 turns it into Andon's pink lamp and dot, AN-3). */
 function AttentionMark({ testID }: { testID: string }) {
   const colors = useColors();
   const ring = useSolidTwin("thin");
@@ -198,7 +198,7 @@ function AttentionMark({ testID }: { testID: string }) {
         borderRadius: RADIUS.control,
         borderWidth: 2,
         borderColor: ring,
-        backgroundColor: colors.critical,
+        backgroundColor: colors.attentionMark,
       }}
     />
   );

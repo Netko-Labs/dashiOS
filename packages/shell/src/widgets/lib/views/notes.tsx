@@ -1,4 +1,4 @@
-/** Notes (plain ink: the person's words): the pinned note, else the newest; blanks on the lock screen. */
+/** Notes (yellow, CO-11: its glyph in yellow, the person's words in the text): the pinned note, else the newest; blanks on the lock screen. */
 
 import { SPACE } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
@@ -16,7 +16,7 @@ export function NotesWidget({ size }: { size: WidgetSize }) {
   if (!note)
     return (
       <>
-        <Head left={<Lab>Notes</Lab>} right={<Glyph name="note" size={13} tone="secondary" />} />
+        <Head left={<Lab>Notes</Lab>} right={<Glyph name="note" size={13} tone="mark" />} />
         <Grow />
         <Words>No notes yet</Words>
       </>

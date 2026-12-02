@@ -28,7 +28,7 @@ export const STEPS: Step[] = [
   { name: "H21a design values on the scales", command: ["bun", "scripts/check-design-values.ts"], fast: true },
   { name: "H21b design measures are tokens", command: ["bun", "scripts/check-design-measures.ts"], fast: true },
   { name: "H22 controls from the kit", command: ["bun", "scripts/check-design-kit.ts"], fast: true },
-  { name: "H23 colours keep their job", command: ["bun", "scripts/check-design-colours.ts"], fast: true },
+  { name: "H23 Mochi's colour rules", command: ["bun", "scripts/check-design-colours.ts"], fast: true },
   { name: "H24 design.html agrees with the tokens", command: ["bun", "scripts/check-design-sync.ts"], fast: true },
   { name: "H13 shell scripts", command: ["bun", "scripts/check-shell.ts"], fast: true },
   { name: "H16 boot weight", command: ["bun", "scripts/boot-weight.ts"], fast: true },

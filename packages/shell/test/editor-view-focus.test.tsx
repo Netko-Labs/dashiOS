@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { lightColors } from "@dashi/ui";
 import { render } from "@mirinjs/metal";
 import { EditorModel } from "../apps/editor/lib/model.ts";
 import { DEFAULT_PREFS } from "../apps/editor/lib/prefs.ts";
@@ -92,7 +93,7 @@ function inputProps(tree: string | undefined, id: string | undefined): InputProp
   return find(JSON.parse(tree ?? "{}") as Node);
 }
 
-test("Find washes every match and selects the one it is on; the caret is held; line numbers are on", async () => {
+test("Find washes every match in yellow and selects the one it is on; the caret is held; line numbers are on (CO-16)", async () => {
   const model = new EditorModel({ loadPrefs: () => DEFAULT_PREFS, savePrefs: () => {} });
   model.edit("one two\none three\none");
   const host = fakeHost();
@@ -103,22 +104,24 @@ test("Find washes every match and selects the one it is on; the caret is held; l
   host.emit({ type: "chrome", nodeId: "root", titleBar: "unified", controls: { x: 8, y: 8, width: 60, height: 28 } });
   await settle();
   const text = (): InputProps | null => inputProps(host.trees.at(-1), root.nodeId("text"));
-  expect(text()?.lineNumbers).toMatchObject({ color: "#1d1d1fa6" });
+  expect(text()?.lineNumbers).toMatchObject({ color: lightColors.textMuted });
   expect(text()?.highlights).toBeUndefined();
 
   const field = root.nodeId("find") as string;
   host.emit({ type: "change", nodeId: field, value: "one" });
   await settle();
+  // By day a 40 % wash of yellow's Light tone, the current match its full Light tone (D855).
   expect(text()?.highlights).toEqual([
-    { start: 0, end: 3, color: "#E5B13F40" },
-    { start: 8, end: 11, color: "#E5B13F40" },
-    { start: 18, end: 21, color: "#E5B13F40" },
+    { start: 0, end: 3, color: lightColors.findWash },
+    { start: 8, end: 11, color: lightColors.findWash },
+    { start: 18, end: 21, color: lightColors.findWash },
   ]);
+  expect(lightColors.findWash).toBe("#F6C40066");
   host.emit({ type: "submit", nodeId: field, value: "one" });
   await settle();
   host.emit({ type: "submit", nodeId: field, value: "one" });
   await settle();
-  expect(text()?.highlights?.[1]).toEqual({ start: 8, end: 11, color: "#E5B13F99" });
+  expect(text()?.highlights?.[1]).toEqual({ start: 8, end: 11, color: lightColors.findCurrent });
   expect(text()?.selection).toEqual({ start: 8, end: 11 });
   // Find's place is in its field, short enough for it.
   expect(root.nodeId("find:status")).toBeDefined();

@@ -72,12 +72,12 @@ function Profile({ name, colours, send }: { name: string; colours: CapsuleColour
   );
 }
 
-/** The amber dot's size. */
-const AMBER_DOT = 7;
+/** The waiting dot's size. */
+const WAIT_DOT = 7;
 
-/** An amber dot (something was not done), or the check. */
-const Amber = ({ colours }: { colours: CapsuleColours }) => (
-  <View style={{ flexShrink: 0, width: AMBER_DOT, height: AMBER_DOT, borderRadius: pill(AMBER_DOT), backgroundColor: colours.amber }} />
+/** A pink dot (something was not done: CO-15), or the check. */
+const Waits = ({ colours }: { colours: CapsuleColours }) => (
+  <View style={{ flexShrink: 0, width: WAIT_DOT, height: WAIT_DOT, borderRadius: pill(WAIT_DOT), backgroundColor: colours.waits }} />
 );
 
 type After = Extract<DictationState, { phase: "landed" | "told" | "offer" }>;
@@ -98,7 +98,7 @@ function AfterLine({ state, send, colours, chars }: { state: After; send(command
     case "told":
       return (
         <>
-          {state.tone === "ok" ? <Svg markup={CHECK} size={13} color={colours.ok} /> : <Amber colours={colours} />}
+          {state.tone === "ok" ? <Svg markup={CHECK} size={13} color={colours.ok} /> : <Waits colours={colours} />}
           <Told line={state.line} colours={colours} chars={Math.max(12, chars - (state.undo ? 8 : 0))} />
           {state.undo && <Button label="Undo" colours={colours} onPress={() => send({ do: "undo" })} />}
         </>
@@ -162,7 +162,7 @@ export function DictationLine({
     case "waiting":
       return (
         <>
-          <Amber colours={colours} />
+          <Waits colours={colours} />
           <Told line={state.line} colours={colours} chars={chars} />
           <Button label="Copy" primary colours={colours} onPress={() => send({ do: "copy" })} />
           <Close colours={colours} onPress={() => send({ do: "dismiss" })} />
@@ -171,7 +171,7 @@ export function DictationLine({
     case "notice":
       return (
         <>
-          <Amber colours={colours} />
+          <Waits colours={colours} />
           <Line bold color={colours.text}>
             {head(state.line, chars)}
           </Line>

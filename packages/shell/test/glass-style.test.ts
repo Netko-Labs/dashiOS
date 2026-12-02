@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { GLASS } from "@dashi/ui";
+import { GLASS, RISTRETTO_NEUTRALS } from "@dashi/ui";
 import { GlassSync, glassMode, glassStyle, withAlpha } from "../src/glass-style.ts";
 import { settle } from "./support/time.ts";
 
@@ -20,8 +20,8 @@ describe("glass-style: Frost's numbers, as the compositor takes them", () => {
     expect(dark.hairline.color).toBe(withAlpha("#000000", 0.5));
     expect(light.rim.top).toBe(withAlpha("#FFFFFF", 0.85));
     expect(light.floor.ratio).toBeCloseTo(4.65);
-    // The floor's ink is the secondary vibrant ink: dark words in Light, light ones in Dark.
-    expect(light.floor.ink < dark.floor.ink).toBe(true);
+    // The floor's ink is Ristretto's sub, the weakest words on glass (GL-1, D838): dark in Light, light in Dark.
+    expect([light.floor.ink, dark.floor.ink]).toEqual([RISTRETTO_NEUTRALS.light.sub, RISTRETTO_NEUTRALS.dark.sub]);
     expect(light.depth).toBe(2);
     expect(light.apps).toBe("regular");
   });

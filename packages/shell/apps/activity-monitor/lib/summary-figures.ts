@@ -4,28 +4,29 @@
  * keeps. summary.tsx lays them out.
  */
 
-import { TINTS } from "@dashi/ui";
+import type { RistrettoName } from "@dashi/ui";
 import { formatBytes, formatCount, formatPercent, formatRate } from "./format.ts";
 import { niceMax, stacked } from "./graph.ts";
 import type { Line } from "./lines.ts";
 import type { MonitorState, Tab } from "./monitor.ts";
 
 /**
- * Two colors for two series, from Dashi's tints (CO-4): never a job color, so
- * the CPU's system share isn't an error and a busy disk isn't "selected".
+ * Two colours for two series (CO-16, D855): the app's own green first, then the first of CO-16's order after it,
+ * blue; never the accent, so a busy disk isn't "chosen" (CO-13). The view draws each as its mark (its Light tone by
+ * day, its Dark tone by night).
  */
-const SERIES = { first: TINTS.mizu, second: TINTS.kabocha } as const;
+const SERIES = { first: "green", second: "blue" } as const satisfies Record<string, RistrettoName>;
 
 export interface Figure {
   label: string;
   value: string;
-  /** A swatch of the series it describes. */
-  color?: string;
+  /** A swatch of the series it describes: its Ristretto colour. */
+  color?: RistrettoName;
 }
 
 export interface Series {
   values: readonly number[];
-  color: string;
+  color: RistrettoName;
 }
 
 export interface GraphSpec {

@@ -1,10 +1,10 @@
-/** One placed widget: its card (glows when it holds the tally), and its kind's view inside. */
+/** One placed widget: its card (glows when it holds the tally, ringed pink when its agent asks), and its kind's view inside. */
 
 import { SPACE } from "@dashi/ui";
 import { Card } from "../../card.tsx";
 import { widgetInfo } from "../../catalog.ts";
 import { useWidgetEnv } from "../../env.tsx";
-import type { WidgetInfo, WidgetKind, WidgetSize } from "../../types.ts";
+import type { HubRun, WidgetInfo, WidgetKind, WidgetSize } from "../../types.ts";
 import { useSource } from "../data.ts";
 import { AgentsWidget } from "./agents.tsx";
 import { CalendarWidget } from "./calendar.tsx";
@@ -15,6 +15,11 @@ import { RundownWidget } from "./rundown.tsx";
 import { BatteryWidget, ClockWidget, SystemWidget, WorldWidget } from "./simple.tsx";
 import { TimerWidget } from "./timer.tsx";
 import { WeatherWidget } from "./weather.tsx";
+
+const NO_RUNS: readonly HubRun[] = [];
+
+/** Whether an agent the Agents widget shows asks the person (CO-11: its card is ringed pink). */
+export const agentAsks = (runs: readonly HubRun[]): boolean => runs.some((run) => run.ended === null && run.question !== null);
 
 /** A one-row card (Mini, Compact, a strip): tighter, its corner 14 (CO-11). */
 export const oneRow = (size: WidgetSize): boolean => size === "mini" || size === "compact" || size === "strip";
@@ -76,6 +81,7 @@ export interface WidgetTileProps {
 export function WidgetTile({ kind, size, width, height, showPrivate, air, solid, testID, onPress, onContext, onHoverChange }: WidgetTileProps) {
   const env = useWidgetEnv();
   const extensions = useSource(env.hub?.extensions, []);
+  const runs = useSource(env.hub?.runs, NO_RUNS);
   const info: WidgetInfo | null = widgetInfo(
     kind,
     extensions.map((each) => each.info),
@@ -84,11 +90,12 @@ export function WidgetTile({ kind, size, width, height, showPrivate, air, solid,
   return (
     <Card
       look={{
-        inks: env.inks,
-        ink: info?.ink ?? null,
+        colours: env.colours,
+        colour: info?.colour ?? null,
         air,
         houseDown: env.tally.houseDown && !air,
         redact: env.locked && !showPrivate && info?.holdsPrivate === true,
+        asks: kind === "agents" && agentAsks(runs),
       }}
       width={width}
       height={height}

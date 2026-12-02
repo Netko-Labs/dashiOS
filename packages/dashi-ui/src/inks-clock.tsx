@@ -70,7 +70,7 @@ export function ClockHead({ day, time, ink, display, after, children, testID }: 
   return (
     <View {...(testID ? { testID } : {})} style={{ marginTop: SPACE.xl, flexDirection: "column", alignItems: "center", gap: SPACE.inset }}>
       <View testID="clock-day" style={{ flexDirection: "row", alignItems: "center", gap: CLOCK_DAY.gap, height: CLOCK_DAY.height }}>
-        <Text style={{ fontSize: TYPE.inks.body.size, fontWeight: WEIGHT.semibold, color: ink }}>{day.toLocaleUpperCase()}</Text>
+        <Text style={{ fontSize: TYPE.widget.body.size, fontWeight: WEIGHT.semibold, color: ink }}>{day.toLocaleUpperCase()}</Text>
         {after}
       </View>
       <InksClock time={time} color={ink} display={display} testID="clock" />

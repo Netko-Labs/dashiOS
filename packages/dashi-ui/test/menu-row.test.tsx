@@ -3,6 +3,7 @@ import { render } from "@mirinjs/metal";
 import { HUNG_ROWS, hungHeight, MENU, menuFits, menuLabelLeft, menuMaxWidth } from "../src/menu-place.ts";
 import { MenuHighlightContext, MenuRow } from "../src/menu-row.tsx";
 import { Shortcut } from "../src/shortcut.tsx";
+import { lightColors } from "../src/theme/palette.ts";
 import { fakeHost } from "./host.ts";
 import { settle } from "./support/time.ts";
 
@@ -29,6 +30,14 @@ async function drawn(element: React.ReactElement): Promise<Drawn> {
 }
 
 describe("MenuRow", () => {
+  test("a destructive row's words are red's ink at rest and white on the accent when lit (the Mochi frames)", async () => {
+    const rest = JSON.stringify(await drawn(<MenuRow testID="r" label="Move to Trash" ticks={false} lit={false} destructive />));
+    expect(rest).toContain(`"color":"${lightColors.error}"`);
+    const lit = JSON.stringify(await drawn(<MenuRow testID="r" label="Move to Trash" ticks={false} lit destructive />));
+    expect(lit).toContain(`"color":"${lightColors.onAccent}"`);
+    expect(lit).toContain(`"background":"${lightColors.selection}"`);
+  });
+
   test("a row is 24 tall at radius 5, 8 in, 24 between its label and its keys", async () => {
     const row = await drawn(<MenuRow testID="r" label="Undo" keys="❖Z" ticks={false} lit={false} />);
     expect(row.props).toMatchObject({ height: MENU.row, paddingX: MENU.inset, cornerRadius: MENU.rowRadius, gap: MENU.keysGap, shrink: false });

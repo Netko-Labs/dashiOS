@@ -1,12 +1,11 @@
 /**
- * The env every widget reads, made once per surface (the area, the lock screen, Glance). The area's cards
- * are paper glass, so their inks are the glass ones (GL-5, CO-11: Light matcha and wakame one step darker,
- * `glassInkTokens`), and so are the lock's (D807).
+ * The env every widget reads, made once per surface (the area, the lock screen, Glance). The cards are paper
+ * glass and print in Ristretto (CO-11): no colour takes a step on glass, the floor counts their inks (GL-5),
+ * on the lock too (D807).
  */
 
-import { glassInkTokens } from "@dashi/ui";
 import { useMemo } from "react";
-import { useInks } from "../shared/inks/index.ts";
+import { useWidgetColours } from "../shared/inks/index.ts";
 import { useClockPrefs, useMinuteClock, usesHour24 } from "../shared/time/index.ts";
 import { useTally } from "../tally/index.ts";
 import type { WidgetEnv } from "./env.tsx";
@@ -21,12 +20,20 @@ export function useWidgetEnvFor(
   const now = useMinuteClock().getTime();
   const prefs = useClockPrefs();
   const tally = useTally();
-  const base = useInks(options.dark === undefined ? {} : { dark: options.dark });
-  const inks = useMemo(() => glassInkTokens(base), [base]);
+  const colours = useWidgetColours(options.dark === undefined ? {} : { dark: options.dark });
   const kinds = options.placements.map((each) => each.kind).join(",");
   return useMemo(
-    () => ({ hub, now, hour24: usesHour24(prefs), tally, inks, locked: options.locked, placedKinds: kinds === "" ? [] : kinds.split(","), open: options.open }),
-    [hub, now, prefs, tally, inks, options.locked, kinds, options.open],
+    () => ({
+      hub,
+      now,
+      hour24: usesHour24(prefs),
+      tally,
+      colours,
+      locked: options.locked,
+      placedKinds: kinds === "" ? [] : kinds.split(","),
+      open: options.open,
+    }),
+    [hub, now, prefs, tally, colours, options.locked, kinds, options.open],
   );
 }
 

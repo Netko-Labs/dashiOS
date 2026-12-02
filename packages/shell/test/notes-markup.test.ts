@@ -97,8 +97,9 @@ describe("look: the spans as a field's runs", () => {
       [true, "link"],
     ]);
     const box = [...look.pressable.entries()].find(([, span]) => span.kind === "box")?.[0] ?? -1;
-    expect(look.runs[box]?.color).toBe(lightColors.moss);
-    expect(look.runs.at(-1)).toEqual({ start: 2, end: 7, backgroundColor: lightColors.brothWash });
+    expect(look.runs[box]?.color).toBe(lightColors.success);
+    // Find's matches are Find's yellow, their words the wash's (the text by day, white by night: CO-16).
+    expect(look.runs.at(-1)).toEqual({ start: 2, end: 7, backgroundColor: lightColors.findWash, color: lightColors.onWash });
   });
 });
 

@@ -68,7 +68,7 @@ export const PERSONA_ROWS = [
     title: "Color",
     name: "Dashi's color",
     detail: "Of its capsule, its questions and its jobs in the bar.",
-    keywords: ["color", "colour", "violet", "blue", "teal", "moss", "berry", "cocoa", "capsule", "tint"],
+    keywords: ["color", "colour", "mauve", "blue", "teal", "green", "maroon", "peach", "capsule", "tint"],
     kind: "choice",
   },
   {

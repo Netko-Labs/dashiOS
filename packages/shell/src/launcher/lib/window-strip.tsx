@@ -42,7 +42,7 @@ export function WindowStrip({ windows, picked, indent, onLayout, onPick, access 
             height: STRIP.height,
             borderRadius: RADIUS.row,
             borderWidth: 2,
-            borderColor: index === picked ? colors.selectionBar : colors.separator,
+            borderColor: index === picked ? colors.accentInk : colors.separator,
             backgroundColor: colors.button,
           }}
         />

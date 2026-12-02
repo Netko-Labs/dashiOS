@@ -23,7 +23,7 @@ import { SettingsStore } from "../src/settings-app/index.ts";
 import { DEFAULT_PERSONA, type Persona } from "../src/shared/pill/index.ts";
 
 const view = (persona: PersonaSection) => resolvePersona({ persona, voice: {} }, []);
-const YUZU: PersonaSection = { name: "Yuzu", character: "yuzu", colour: "#9f2a5f", mark: "drop", dots: "hop", talk: "more", you: "Alex" };
+const YUZU: PersonaSection = { name: "Yuzu", character: "yuzu", colour: "maroon", mark: "drop", dots: "hop", talk: "more", you: "Alex" };
 
 test("the one rule: shared, recorded, a call, full screen, or the first answer after a failure", () => {
   expect(dropsAct(AT_EASE)).toBeNull();
@@ -41,7 +41,14 @@ test("plain is Dashi's own words, brief, with still dots; the name and the look 
   expect(worn.character.prompt).toEqual(DASHI.prompt);
   expect(worn.talk).toBe("less");
   expect(worn.motion).toBe("still");
-  expect([worn.name, worn.hex, worn.mark, worn.dots, worn.you, worn.language]).toEqual([yuzu.name, yuzu.hex, yuzu.mark, yuzu.dots, yuzu.you, yuzu.language]);
+  expect([worn.name, worn.colour, worn.mark, worn.dots, worn.you, worn.language]).toEqual([
+    yuzu.name,
+    yuzu.colour,
+    yuzu.mark,
+    yuzu.dots,
+    yuzu.you,
+    yuzu.language,
+  ]);
   // Its voice by language stays the character's.
   expect(worn.character.voice).toEqual(presetCharacter("yuzu")?.voice ?? DASHI.voice);
 });
@@ -86,7 +93,7 @@ test("the capsule and the prompt follow the circumstances; the pane still shows 
   const closing = told.style.full.slice(-40);
   const sharing: Circumstances = { ...AT_EASE, shared: true };
   source.circumstances(sharing);
-  expect(told.persona).toMatchObject({ name: "Yuzu", colour: "#9f2a5f", mark: "drop", dots: "hop", motion: "still", talk: "less" });
+  expect(told.persona).toMatchObject({ name: "Yuzu", colour: "maroon", mark: "drop", dots: "hop", motion: "still", talk: "less" });
   expect(told.style.full).not.toContain("playful");
   expect(told.style.full).toContain(DASHI.prompt.en);
   expect(told.style.full).toContain("Say as little as you can");

@@ -59,12 +59,12 @@ export function useNoteActions({
       items: target.deleted
         ? [
             { label: "Restore", onPress: () => model.restoreSelected() },
-            { label: "Delete Forever…", onPress: () => setSheet({ kind: "purge", title: target.title }) },
+            { label: "Delete Forever…", onPress: () => setSheet({ kind: "purge", title: target.title }), destructive: true },
           ]
         : [
             { label: target.pinned ? "Unpin Note" : "Pin Note", onPress: () => model.togglePin(target.id) },
             ...moveItems(target.id, target.folder),
-            { label: "Delete", keys: NOTE_KEYS.deleteNote, onPress: () => model.trashSelected() },
+            { label: "Delete", keys: NOTE_KEYS.deleteNote, onPress: () => model.trashSelected(), destructive: true },
           ],
     });
   };
@@ -75,7 +75,11 @@ export function useNoteActions({
       y,
       items: [
         { label: "Rename Folder…", onPress: () => setSheet({ kind: "rename-folder", name }) },
-        { label: "Delete Folder…", onPress: () => setSheet({ kind: "delete-folder", name, count: state.notes.filter((note) => note.folder === name).length }) },
+        {
+          label: "Delete Folder…",
+          onPress: () => setSheet({ kind: "delete-folder", name, count: state.notes.filter((note) => note.folder === name).length }),
+          destructive: true,
+        },
       ],
     });
   };

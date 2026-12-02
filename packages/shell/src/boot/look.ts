@@ -4,7 +4,7 @@
  * input method and X11 scaling, all applied from settings.json.
  */
 
-import { AccentSync, type AppearanceDeps, ChromeStyle, CornerFeed, readPixels, sessionDeps, WindowStyleSync } from "../appearance/index.ts";
+import { AccentSync, type AppearanceDeps, ChromeStyle, CornerFeed, sessionDeps, WindowStyleSync } from "../appearance/index.ts";
 import type { Compositor } from "../compositor/index.ts";
 import type { DockPrefs } from "../dock/index.ts";
 import { GlassSync } from "../glass-style.ts";
@@ -113,8 +113,8 @@ function makeLook(compositor: Compositor | null, services: Services): Applied {
         })
       : null;
   services.add("input method", () => inputMethod?.stop());
-  // The accent's seed, the wallpaper's included, for every process to paint from (appearance/accent.ts).
-  const accent = new AccentSync({ flags: controlFlags(), pixels: readPixels });
+  // The accent (one of Ristretto's ten, CO-10), for every process to paint from (appearance/accent.ts).
+  const accent = new AccentSync({ flags: controlFlags() });
   return { state, idle, chromeStyle, windowStyle, glass, gtkCorners, wallpaper, appearanceDeps, pointer, textSize, inputMethod, accent };
 }
 
@@ -125,7 +125,7 @@ function applySettings(look: Applied, settings: Settings, desktops: Desktops, do
   state.reduceMotion = settings.appearance.reduceMotion;
   void look.pointer?.apply(settings.appearance.pointerSize);
   void look.textSize.apply(settings.appearance.textSize);
-  void look.accent.apply(settings.appearance.accent, settings.appearance.wallpaper);
+  look.accent.apply(settings.appearance.accent);
   look.inputMethod?.apply(settings.inputMethod.engine);
   const choice = { scaling: settings.appearance.x11Apps, pointerSize: settings.appearance.pointerSize };
   if (choice.scaling !== state.xwaylandChoice.scaling || choice.pointerSize !== state.xwaylandChoice.pointerSize) {

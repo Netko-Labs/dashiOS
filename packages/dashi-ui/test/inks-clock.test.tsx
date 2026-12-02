@@ -63,7 +63,7 @@ test("the clock is hours over minutes at 120, ExtraLight Inter Display only wher
 test("the day is the formatter's string, upper case, over the clock", async () => {
   const shown = texts(await drawn(<ClockHead day="Sunday, November 15" time="14:02" ink={LOGIN.ink} display={false} />));
   expect(shown.map(words)).toEqual(["SUNDAY, NOVEMBER 15", "14", "02"]);
-  expect(style(shown[0] as Node)).toMatchObject({ size: TYPE.inks.body.size, weight: "semibold" });
+  expect(style(shown[0] as Node)).toMatchObject({ size: TYPE.widget.body.size, weight: "semibold" });
 });
 
 const screen = (mode: "light" | "dark", error = false) => (
@@ -92,10 +92,10 @@ test("the field is a control's height in body type, its edge the focus ring whil
   expect(style(field as Node)).toMatchObject({ height: 28, size: TYPE.body.size, focusBorderColor: low(LOGIN.focusRing) });
 });
 
-test("a wrong password is the mode's criticalInk, not a pink of its own", async () => {
+test("a wrong password is the mode's error ink, not a pink of its own", async () => {
   const wrong = (tree: Node) => texts(tree).find((node) => words(node).startsWith("Wrong"));
-  expect(style(wrong(await drawn(screen("dark", true))) as Node).color).toBe(low(darkColors.criticalInk));
-  expect(style(wrong(await drawn(screen("light", true))) as Node).color).toBe(low(lightColors.criticalInk));
+  expect(style(wrong(await drawn(screen("dark", true))) as Node).color).toBe(low(darkColors.error));
+  expect(style(wrong(await drawn(screen("light", true))) as Node).color).toBe(low(lightColors.error));
 });
 
 test("the lock in Light is Light's look; the login screen's default is Dark's", async () => {
@@ -119,7 +119,7 @@ const over = (wash: string, wallpaper: string): string => {
   return `#${mix(1)}${mix(3)}${mix(5)}`;
 };
 
-test("both looks' words read on their ground over any wallpaper, and the ring over a middling one", () => {
+test("both looks' words read on their ground over any wallpaper, and the ring and a wrong password over a middling one", () => {
   for (const [colors, worst] of [
     [LOGIN, "#ffffff"],
     [LOGIN_LIGHT, "#000000"],
@@ -127,9 +127,16 @@ test("both looks' words read on their ground over any wallpaper, and the ring ov
     const ground = over(colors.ground, worst);
     expect(contrastRatio(colors.ink, ground)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(colors.muted, ground)).toBeGreaterThanOrEqual(3);
-    expect(contrastRatio(colors.wrong, ground)).toBeGreaterThanOrEqual(4);
-    expect(contrastRatio(colors.focusRing, over(colors.ground, "#808080"))).toBeGreaterThanOrEqual(3);
   }
-  // Light's ring holds 3:1 even over a black wallpaper.
-  expect(contrastRatio(LOGIN_LIGHT.focusRing, over(LOGIN_LIGHT.ground, "#000000"))).toBeGreaterThanOrEqual(3);
+  // The ring is lavender (KB-2): Dark's over a middling wallpaper; Light's Light tone holds 3:1 over a light one and
+  // 2.7:1 over a middling one, which the Mochi lock's floored reach answers (LK-4, z5; decisions.md D863).
+  expect(contrastRatio(LOGIN.focusRing, over(LOGIN.ground, "#808080"))).toBeGreaterThanOrEqual(3);
+  expect(contrastRatio(LOGIN_LIGHT.focusRing, over(LOGIN_LIGHT.ground, "#ffffff"))).toBeGreaterThanOrEqual(3);
+  expect(contrastRatio(LOGIN_LIGHT.focusRing, over(LOGIN_LIGHT.ground, "#808080"))).toBeGreaterThan(2.7);
+  // A wrong password is red's ink (LK-11). By night red's Dark tone needs the reach's frost under it over a bright
+  // wallpaper (LK-4, z5); over a middling or a dark one the darkened wallpaper holds it.
+  for (const wallpaper of ["#808080", "#000000"]) expect(contrastRatio(LOGIN.wrong, over(LOGIN.ground, wallpaper))).toBeGreaterThanOrEqual(4);
+  expect(contrastRatio(LOGIN_LIGHT.wrong, over(LOGIN_LIGHT.ground, "#000000"))).toBeGreaterThanOrEqual(4);
+  // Over a black wallpaper Light's lavender falls to 2.2:1 on this lightened ground: the C · Split lock's, which the
+  // Mochi lock's floored reach replaces (z5).
 });

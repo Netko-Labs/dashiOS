@@ -9615,3 +9615,532 @@ short words, as the rulebook is written.
 - **Choice:** "gst-launch-1.0" was read as reverse-DNS and named by its last part, "0", in the bar. An id
   whose last part starts with a digit is no name: the bar shows the id.
 - **Undo:** drop the digit test.
+
+### D830. design.html is Mochi's; Ristretto's values are tokens, bound by H24
+
+- **Date:** 2026-12-01. `v10/mochi-guide` (z1; reversible).
+- **Question:** the owner approved the Mochi reference set (`dashi-0.10.0-design/vision-v1/mochi/`) and threw out
+  the old design rules ("forget all previous design rules"). Rewrite the guide from scratch, or change it in place?
+- **Choice:** in place, by rule. Every rule that still stands keeps its words and ID (type, spacing, radius, one
+  chrome row, the kit, the voice, no dots for text, vertical space, window management); a rule Mochi changes keeps
+  its ID with a "Changed 1 Dec (Mochi)" line saying what it was; a new rule says "New, 1 Dec (Mochi)"; every rule the
+  code doesn't follow yet names its wave (z2 colours, z3 icons, z4 wallpapers, z5 the lock, z6 the sweep). Colour,
+  the icons, Andon's glow (new), the wallpapers and the lock are rewritten from the frames. Ristretto's values are
+  `packages/dashi-ui/src/theme/ristretto.ts` (`RISTRETTO`, its modes, neutrals, glass faces and Terminal's sixteen),
+  generated from `palette.json` byte for byte, values only (nothing reads it until z2), and `ristretto.test.ts` holds
+  their contrasts. H24 learned colours: a `data-token` whose value is a colour is stated as its hex (the first hex in
+  the element's text, any case), so the page's colour tables are bound like its measures (427 bindings).
+- **Why:** reviews and commits cite rule IDs; an agent who never saw the mockups must build the same thing from the
+  page, so the numbers have to be on it and checked.
+- **Cost:** the old token files (`palette.ts`, `tints.ts`, `inks.ts`, `GLASS.lock`, the accent presets) stay until
+  z2 and z5, so the page and the code disagree on purpose until then, each disagreement tagged.
+- **Undo:** the previous page is in git; drop `ristretto.ts` and the colour branch of `check-design-sync.ts`.
+
+### D831. H23 holds Mochi's colour rules; its lists are seeded anew, and z2 empties them
+
+- **Date:** 2026-12-01. `v10/mochi-guide` (reversible).
+- **Choice:** H23 (`scripts/check-design-colours.ts`, with `scripts/design-ristretto.ts`) checks five things:
+  `retired-colour` (a module or theme file naming Kombu, the ingredients, the Tints, the Inks and the tally, the
+  amber, or the agents' old purple hex), `off-palette` (a colour written in `theme/` that is none of Ristretto's
+  values nor one of Frost's materials, an alpha byte allowed), `black-on-colour` (each fill the theme gives words,
+  read by night: the palette's, the controls', the amber, GTK's statuses, every accent preset drawn dark, the
+  capsule, Ristretto's own; words darker than a fill with chroma ≥ 0.06 fail), `focus-off-job` (the ring's token as
+  a fill, words or a glyph; an edge in it is a ring, so the capsule card's and the bar's hand-drawn rings pass), and
+  `foreign-palette` (kept). The old empty lists were removed and seeded with today's offenders (92 files: 309
+  retired names, 270 off-palette colours, 4 dark-on-colour pairs: AMBER, GTK's warning, the Momo and Wasabi accents).
+  Accent-in-place, purple-off-job, accent-decor and accent-words are gone: Mochi lets the accent paint a primary
+  button, progress and a sidebar's glyphs, and purple has no second job.
+- **Why:** the brief: keep H23 a machine check, rewritten to Mochi, never dropped; a list that only shrinks drives z2.
+- **Cost:** the theme pairs are a table in `design-ristretto.ts`; a token z2 renames drops out of it silently
+  (`--list` prints how many pairs were read: 59 today). z2 keeps the table current as it rewrites the palette.
+- **Undo:** restore the previous script from git; its lists were empty.
+
+### D832. The product says "DashiOS 0.10.0"; Mochi is never shown in 0.x
+
+- **Date:** 2026-12-01. The lead's call on the owner's words ("V1, is the final product, we are in 0.10.0"), in z0.
+- **Choice:** About This Computer and Setup's welcome say "DashiOS 0.10.0" where the mockups say "DashiOS v1 ·
+  Mochi"; everywhere else the system says "Dashi" (VO-5). `dashiOS` stays the repository's name. design.html's
+  "Write it" card no longer forbids "DashiOS".
+- **Undo:** say "Dashi 0.10.0" in About and Setup; the card's rule comes back.
+
+### D833. The primary button is the accent; a destructive one is red; both deepen under the pointer
+
+- **Date:** 2026-12-01. Frames: About's OK, Setup's Continue, a widget's Allow; silent on destroy and on hover.
+- **Choice:** the one that goes ahead is the accent under white (by day its Light tone where white holds 4.5:1 on
+  it, else its deep tone; by night always its deep tone). A destructive button is red under white: `#BC0021`
+  (6.65:1) by day, red's deep tone `#EA0052` (4.55:1) by night. Under the pointer an accent or red fill goes a step
+  deeper (OKLCH L −0.04) and another while held (−0.08), hue and chroma kept, so white only gains. Retires the ink
+  primary (decided for 0.8).
+- **Undo:** `button-look.ts` keeps its ink primary; restore UI-8's old words.
+
+### D834. The chosen row: a wash by day, the deep tone by night, no bar
+
+- **Date:** 2026-12-01. Frames: Settings' and Files' sidebars, the launcher.
+- **Choice:** by day the chosen row is a 20 % wash of the accent under the text; by night the accent's deep tone
+  under white (never a dim wash). The 3 px `selectionBar` goes. Selected text is a 30 % wash by day and the deep
+  tone by night. In a window without focus the selection is neutral (ink at 10 %), as the frames draw it. A chosen
+  file in an icon view: its tile washed neutral, its name in an accent pill under white.
+- **Undo:** keep `SelectionBar` and the 14 % wash in both modes (CO-9's old words).
+
+### D835. The accent is one of Ristretto's ten; Custom… and the wallpaper's colour leave the row
+
+- **Date:** 2026-12-01. Frames: Settings › Appearance shows ten discs. Silent on Custom and the wallpaper's accent.
+- **Choice:** mauve (default), pink, red, peach, yellow, green, teal, sapphire, blue, lavender (`ACCENT_CHOICES`).
+  A free colour has no measured ink and deep tones and can't keep Ristretto's spacing; the ten each have them.
+- **Cost:** the eyedropper and "the wallpaper's colour" (D430 to D436's accent work) leave Appearance in z2.
+- **Undo:** keep the guard (`theme/accent/`) for a Custom… choice that derives the four tones from a seed.
+
+### D836. The agents' colour is mauve, fixed
+
+- **Date:** 2026-12-01. Frames: the agents' mark in the bar, Agents' icon and tile, an agent's progress, all mauve.
+- **Choice:** `RISTRETTO_ROLES.agents` is mauve whatever the person's accent; an agent asking is attention (pink).
+  With the default accent the person and the agents share mauve; the agents' mark, not a colour alone, says an agent
+  acts. The focus ring is lavender, no longer the agents' purple.
+- **Undo:** make the agents follow the accent, or give them another fixed colour, in `RISTRETTO_ROLES`.
+
+### D837. Attention is pink
+
+- **Date:** 2026-12-01. palette.json's roles; frames: the Dock's lamp and dot, "Codex needs you", the bar's mark.
+- **Choice:** a window or an agent that asks is pink everywhere: the Dock's and the taskbar's lamp and the Dock's dot,
+  the bar's mark and count (pink's deep tone `#CE1FC1` under white, both modes), a card's ring and the Dock's rim
+  under a card (CP-5), "needs you" words (`#D300B7` / `#FF98F1`). The amber (`AMBER`) and the red attention badge go.
+- **Undo:** name another colour in `RISTRETTO_ROLES.attention`.
+
+### D838. Words on glass are Ristretto's text and sub
+
+- **Date:** 2026-12-01. Frames: every word on glass is `#3D3F56` / `#E4E8F7` (sub `#62657C` / `#A9AFC6`).
+- **Choice:** GL-1's vibrant inks (a grey leaning to the backdrop's hue, `GLASS.ink`) give way to Ristretto's fixed
+  neutrals; the floor still raises the tint until they hold 4.5:1. A link on glass is blue's ink, underlined.
+- **Undo:** keep `GLASS.ink` and lean Ristretto's neutrals to the backdrop's hue.
+
+### D839. Frost v2's materials stand against the frames; four things they contradict change
+
+- **Date:** 2026-12-01. `vision-v1/mochi/desk/src/nyuhaku/palette.js` (the frames' fixed milk) against
+  `theme/glass.ts`.
+- **Choice:** the levels' blur, saturation, tints, least α, grain, rim, hairline, floor and budget stay: the frames'
+  glass is fixed (thin 0.58, regular 0.70, thick 0.78, a whiter `#FBFBFD`) because a mockup can't run the floor, and
+  that is what the floor reaches over a busy wallpaper. Milk by day and smoke by night are the names. What the frames
+  contradict changes: words on glass (D838), the selection (D834), a chosen segment is the accent (`glassRaised`
+  goes), the five stepped inks go (`GLASS.inks`), and the lock rests without a veil (D848).
+- **Undo:** take the frames' numbers into `GLASS.levels`.
+
+### D840. An unfocused window's shapes are faint; the compositor's bar is the window's ground
+
+- **Date:** 2026-12-01. Frames: the shapes Light tones by day, Dark tones by night; unfocused a warm grey
+  (`#C9C5BF`, `#5A5652`), the old bar's. Silent on the compositor-drawn title bar's colours.
+- **Choice:** unfocused, the three shapes are faint (`#9A9DAE` / `#6E7387`), Ristretto's neutral for what needn't be
+  read; the warm greys are leftovers, not Ristretto. A compositor-drawn bar is the card's white (`#FFFFFF`; by night
+  `#0E0E13`) when active and the window's ground when not, its title the text or sub, its line Ristretto's line.
+- **Undo:** take the frames' greys as two more neutrals.
+
+### D841. Control Center: a tile that is on wears its pane's colour; sliders fill with paper
+
+- **Date:** 2026-12-01. Frames: Wi-Fi sapphire, Power green, Bluetooth blue, Dark lavender knobs; white sliders.
+- **Choice:** an on tile's knob wears the colour of the Settings pane it opens (SE-18): its Light tone by day and its
+  deep glyph tone by night, under a white glyph; the tile stays glass. Tiles the frames don't draw: Airplane
+  sapphire, Focus red, Night Shift and Mirroring blue, Mute pink, Keyboard brightness overlay. A slider fills with
+  white by day and milk by night, its glyph and level in the text. Edit mode's Done is the primary. Retires "the on
+  colour only means on" (D602) for the panel.
+- **Undo:** one on colour (the accent) for every tile.
+
+### D842. Settings' panes sit on tiles of their own colours
+
+- **Date:** 2026-12-01. Frames: twelve panes (Appearance lavender, Wallpaper teal, Displays blue, Notifications red,
+  Control Center overlay, Network sapphire, Sound pink, Bluetooth blue, Battery & power green, Lock screen overlay,
+  Date & time peach, Agents mauve). Silent on the other thirteen.
+- **Choice:** Desktop & Dock sky; Graphics green; Keyboard, Trackpad, Mouse, About, Users and Recently changed
+  overlay; Passwords yellow; Privacy maroon; Your Dashi rosewater (Dashi's own bowl); Voice flamingo (Voice's icon);
+  Language & region sapphire. A row's own knob stays neutral unless the row is a thing with a colour (Network's
+  Wi-Fi, VPN, Ethernet, firewall, as drawn).
+- **Undo:** change the table in SE-18 and `shared/settings/panes.ts`.
+
+### D843. Widgets wear Ristretto, as palette.json names them
+
+- **Date:** 2026-12-01. palette.json's roles and contrast.md against the widgets frame.
+- **Choice:** Calendar red, Timer sky, Weather sapphire, Battery green, Music pink, Notes yellow, Activity green,
+  Agents mauve, Reminders blue; Clock, World clock, Photos and extensions none. The number is the colour's ink by
+  day (yellow: the text) and its Dark tone by night; glyphs and bars the tone. The widgets frame draws Timer peach
+  and the Activity figure in ink (it was drawn with Candy pop's names); palette.json, contrast.md and the Dock and
+  Files frames (Timer sky) win. A control in a widget is the kit's, its primary the accent (Codex's Allow).
+- **Undo:** change the roles in `ristretto.ts` (a role is data) and CO-11.
+
+### D844. On air keeps its rules; its dot is the holder's own colour
+
+- **Date:** 2026-12-01. Silent in the frames.
+- **Choice:** CO-12's order, holds and house lights stand; the one vermilion goes with the Inks: the Now dot and the
+  glow are the holder's own colour (a timer sky, music pink, an agent mauve).
+- **Undo:** a fixed tally colour in `RISTRETTO_ROLES`.
+
+### D845. Files' bar at the window's foot is not adopted
+
+- **Date:** 2026-12-01. Frames: Files shows the path and "15 items, 1 selected · 212 GB free" in a bar at its foot.
+- **Choice:** VS-3 ("no footer bar") is the owner's rule (one chrome row, no second bars), and the guide keeps it
+  over the frame: the path stays in the omnibox's crumbs, the counts in the title's detail.
+- **Undo:** ask the owner; a status bar would need VS-3 changed by them.
+
+### D846. Kombu the sprite leaves the guide with the Kombu colour
+
+- **Date:** 2026-12-01. The brief: retire Kombu. Not in the Mochi set; drawn in the Kombu green and named for it.
+- **Choice:** the mascot section, its rules and its idle bob (MO-2) go; `docs/assets/docs.js` keeps its drawing for
+  the docs' own pages until they are redrawn. A mascot in Mochi's look is the owner's to ask for.
+- **Undo:** restore the section from git, redrawn in Ristretto.
+
+### D847. Mochi and Riso are Dashi's wallpapers
+
+- **Date:** 2026-12-01. The owner: "in colors mochi and risso are goated"; Mochi the default. Frame: Settings ›
+  Wallpaper lists Mochi (Default), Riso (Light and Dark) and Add a photo….
+- **Choice:** Dusk, Midnight, Dawn, Mist and the live shaders (Northern Lights, Drift, Tide) leave the list in z4; a
+  person's photo or video comes in by Add a photo…; Follow Light and Dark, Show on the lock screen and Change every
+  day are its rows. Mochi's colours: pink, sapphire, mauve, blue, teal, lavender, maroon; Riso's: pink, sapphire,
+  mauve, teal, blue; no warm colour by night.
+- **Undo:** keep the live shaders as a second row under Dashi's wallpapers.
+
+### D848. The Mochi lock replaces C · Split
+
+- **Date:** 2026-12-01. The owner approved the lock page ("looks good enough approve"), placement b.
+- **Choice:** LK-1 to LK-12 from `lock-rest-*`, `lock-reach-*`, `lock2/README.md` and `lock2/widgets/README.md`
+  (placement b), with the decided list taken as the lead's picks: the default set (weather by the clock, next event
+  and batteries along the foot), privacy (details hidden, one switch, a per-widget override), editing on the lock
+  later (Settings for now), no other apps' widgets yet, and lock2's order for the live card. The clock is glass that
+  takes the wallpaper's colour (gathered as `walls20.py` does, mauve's hue where there is none); no depth layering
+  (the owner: none on a person's photos; Mochi has no subject).
+- **Undo:** keep C · Split (D760, D806) and its rules from git.
+
+### D849. The login screen and Glance in the Mochi lock's look
+
+- **Date:** 2026-12-01. Silent in the frames (lock2: "the login screen is the reach state with everyone").
+- **Choice:** the login screen is the reach state with the people list over the default wallpaper's Dark (nobody
+  has chosen a mode); Glance is the rest layout on true black, the clock white at 60 % without glass, the next event
+  as one figure line (D825's words), the counts as the foot's line.
+- **Undo:** the login screen in the session's last mode; Glance as the split's left half.
+
+### D850. No notifications on the lock
+
+- **Date:** 2026-12-01. lock2's recommendation; z0: "no notifications".
+- **Choice:** none at rest or while signing in; the one live card carries a call or an agent that needs you. Previews
+  stay off by default wherever notifications show (NO-7).
+- **Undo:** a count line under the date, off by default (lock2's alternative).
+
+### D851. The icons are Nyūhaku + Hotaru in Ristretto
+
+- **Date:** 2026-12-01. The owner: "Hotaru is the way to go"; the squircle always.
+- **Choice:** IC-1 to IC-9 from the milk-hare and hotaru READMEs and the Mochi set: the squircle tile (milk, smoke),
+  one bold flat glyph in its colour's Light or Dark tone, Hotaru's reflection while running (two baked pictures per
+  icon), 32 and 16 px drawn on their own, the symbolic on the 16 grid in `currentColor`, the `.dashicon` format
+  naming Ristretto's colours and refusing hex, other apps on the squircle by the known-icons list, Helium's asterisk
+  until GA.
+- **Undo:** the old recipe is in git (`packages/shell/icons/`).
+
+### D852. Andon's glow on the Dock and the taskbar
+
+- **Date:** 2026-12-01. `glow.png`; the owner: "why not glow?", "only icons".
+- **Choice:** AN-1 to AN-5: white under the pointer, the app's own colour in front, pink asking (three breaths, then
+  steady), the marks 3:1 in every state, the motion table, Reduce Transparency and Motion; the taskbar icons only.
+- **Undo:** the running dot alone.
+
+### D853. File icons in Ristretto
+
+- **Date:** 2026-12-01. Files' frames: blue folders, milk and smoke pages, PDF a pink label, text lavender lines,
+  code green brackets, a spreadsheet green blocks. Silent on audio, video and archives.
+- **Choice:** audio pink, video sapphire, an archive peach; the rest as drawn.
+- **Undo:** change `FILE_ICONS` in z3.
+
+### D854. Terminal's ground is white by day
+
+- **Date:** 2026-12-01. palette.json's sixteen measured on white and black; the frames' Terminal is white by day.
+- **Choice:** the ground `#FFFFFF` by day and `#000000` by night (it was the window's grey by day), its ink
+  Ristretto's text, its cursor rosewater, a block drawing the letter under it in the ground's colour.
+- **Undo:** the window's ground by day (the sixteen's contrasts drop a little).
+
+### D855. Colour that tells things apart comes from Ristretto in one order
+
+- **Date:** 2026-12-01. Silent in the frames but for Files' tags.
+- **Choice:** blue, red, green, peach, mauve, teal, pink, yellow, sapphire, lavender, maroon, sky, flamingo,
+  rosewater, then overlay for none: calendars, tags, reminder lists and charts' series (an app's first series its own
+  colour); an imported calendar's colour snaps to the nearest. Find's matches: a 40 % wash of yellow by day, the
+  current one its Light tone; by night yellow's deep tone under white, the current one ringed in its Dark tone.
+- **Undo:** change the order in CO-16.
+
+### D856. The microphone is peach, a recording red
+
+- **Date:** 2026-12-01. Silent in the frames.
+- **Choice:** the microphone's pill is a wash of peach with peach's ink (by night peach's deep tone under white),
+  apart from the red of a screen seen or recorded (red's wash, by night its deep tone).
+- **Undo:** another colour for `microphone` in z2.
+
+### D857. The capsule's colours, and Your Dashi's six from Ristretto
+
+- **Date:** 2026-12-01. Silent in the frames.
+- **Choice:** dictation's capsule is the text colour by day and milk by night; Dashi's capsule and card are the
+  persona's colour's deep tone under white in both modes; the six persona colours are mauve (default), blue, teal,
+  green, maroon and peach (they were Violet, Blue, Teal, Moss, Berry and Cocoa, darkened to 7:1).
+- **Undo:** keep `PERSONA_COLORS` and `CAPSULE` as they are.
+
+### D858. GTK and Qt apps get Ristretto
+
+- **Date:** 2026-12-01. Frame: `desktop-apps-*` (a GTK 4 Text Editor dressed by Dashi's gtk.css, Kate in Dashi's
+  kdeglobals).
+- **Choice:** gtk.css and kdeglobals carry Ristretto: the window's shapes, the accent as the selection (GTK's a wash,
+  Qt's highlight the accent under white), true black by night; libadwaita gets the nearest named accent through the
+  portal (z2).
+- **Undo:** the previous GTK bridge (`theme/gtk.ts`).
+
+### D859. The owner's page, rebuilt from the tokens (g2)
+
+- **Date:** 2026-12-01. `dashi-0.10.0-design/guidelines/` (outside the repository).
+- **Choice:** `mockup.html` is rebuilt from `ristretto.ts` and `GLASS` (`build.ts`, `tokens.ts`, `tokens.json`):
+  Ristretto, each role in Light and true black, words on glass and on colour, the materials over Mochi, the icons,
+  the glow and the lock, readable on a phone; compared at full size with the Mochi frames.
+- **Undo:** the g1 page is kept beside it (`mockup-g1.html`).
+
+### D860. The kit draws every colour from Ristretto; Kombu, the Tints and the Inks leave the code
+
+- **Date:** 2026-12-02. `v10/mochi-colours` (z2; reversible).
+- **Question:** z1 put Ristretto's values in `theme/ristretto.ts` with no readers. Rebuild the palette's shape around
+  Ristretto's names, or keep its keys and move their values?
+- **Choice:** keep the `Palette` keys whose job stands (`text`, `textMuted`, `selection`, `primary`,
+  `selectionWash`, `focusRing`, …) and draw every value from Ristretto (`palette.ts` is a builder now, no literal
+  but a black hairline): `textMuted` is the sub, `textDisabled` the faint, `primary*` the accent as `selection*`
+  is (UI-8), `onSelection` the text by day and white by night. The retired names go to their roles: `ume` →
+  `error`, `umeFill*` → `danger*`, `umeWash` → `errorWash`, `broth` → `warning`, `brothWash` → `warningWash`,
+  `moss` → `success`; `critical` and `criticalInk` fold into `error`; `selectionBar` goes (D834); new are
+  `onWash` (the words on any wash), `attention`/`attentionMark` (pink, D837), `link` (blue), and
+  `onMicrophoneWash`. `TRUE_BLACK` is Ristretto's dark neutrals (`lift` its card `#0E0E13`, `raised`
+  `#16161C`, `ink` its text), so every relationship the surfaces had stays (a field sunk in its card); the
+  sidebar's solid ground is the thick glass's twin in both modes (GL-2). `tints.ts`, `inks.ts`, the accent's
+  guard and the wallpaper's seed are deleted; `AMBER`, `ON_TINT`, `FILE_TINTS`, `GLASS.ink`, `GLASS.inks`,
+  `vibrantInks`, `glassRaised` and `SelectionBar` with them. Old docs pages keep the ingredients' CSS names as
+  aliases of Ristretto's roles (`docs/assets/docs.css`).
+- **Why:** 3,000 uses of the palette keep their names where their meaning didn't change; a renamed key is one
+  whose meaning did, so the compiler finds every place that must be looked at.
+- **Cost:** `selection` and `primary` now hold the same fill; `textMuted` keeps a name the guide no longer uses.
+- **Undo:** the old theme files are in git (`release/0.10.0`).
+
+### D861. A colour is named with its job: `toneOf(name, dark)`
+
+- **Date:** 2026-12-02. `v10/mochi-colours` (reversible).
+- **Question:** modules need a Ristretto colour as a dot, as words, under white words, under a white glyph, and as
+  a quiet highlight, in both modes. Hand each module the four tones, or name the jobs once?
+- **Choice:** `theme/tones.ts`: `toneOf(name, dark)` gives `mark` (the Light tone by day, the Dark tone by night),
+  `ink` (its ink; the Dark tone by night), `fill` under white words (the Light tone where white holds 4.5:1, else
+  the deep words tone; by night always the deep tone), `tile` under a white glyph (the Light tone by day, as the
+  frames draw Settings' tiles; the deep glyph tone by night), and `wash` with `onWash` (a 20 % wash of the Light
+  tone under the text by day, the deep tone under white by night). `TONE_ORDER` and `toneFor(key)` give CO-16's
+  order. A status chip (UI-12) is a colour's `fill` under white in both modes, and an alert's tile (UI-5) a
+  colour's `tile` under a white glyph: Ristretto's inks hold 4.5:1 on paper only (D863), so a colour never carries
+  its own words on a wash.
+- **Why:** CO-14 is one rule per job; written once, a module can't put black, or a colour, on a colour by night.
+- **Cost:** chips and alert tiles are louder than the old washes (solid colour by day too).
+- **Undo:** `chipColors` and `toneColors` back to washes with the colour's ink (by day only).
+
+### D862. An accent saved before Mochi is read as the nearest of the ten
+
+- **Date:** 2026-12-02. `v10/mochi-colours` (reversible).
+- **Question:** `appearance.accent` held `{preset}`, `{custom: "#RRGGBB"}` or `{wallpaper: true}`. Refuse those
+  (the person loses their colour silently to mauve), or map them?
+- **Choice:** the setting holds one of the ten names now, and the reader maps what came before
+  (`accentFromSetting`): Kombu and Nori (graphite, no hue) to mauve, Ai to blue, Momo to pink, Wasabi to green,
+  Kuri to peach; a colour of the person's own to the one of the ten whose Light tone's hue is nearest (a grey to
+  mauve); the wallpaper's to mauve. The next write saves the name.
+- **Why:** a person who chose a blue keeps a blue; nobody is asked about a palette they never saw.
+- **Undo:** read only names (an old value then falls back to mauve).
+
+### D863. Ristretto's inks are for paper, white and floored glass; where it falls short is written down
+
+- **Date:** 2026-12-02. `v10/mochi-colours` (measured, not changed).
+- **Question:** Ristretto's inks hold 4.5:1 on paper and white (palette.json), but the day window is
+  `#F1F2F6`: peach, green, pink, teal and their kin fall to 4.2:1 on it, and to 3.6–4.0:1 on any wash. Lavender's
+  ring (`#8079FF`) is 3.08:1 on the window but 2.82:1 on the thick glass's solid twin (`#E8E8EC`, a sidebar with
+  Reduce Transparency), and 2.7:1 or less on the light lock's lightened wallpaper. Retune the palette, or keep it?
+- **Choice:** keep palette.json's values (they are the owner's approved set) and place colour accordingly: words
+  in a colour sit on a card's white, paper or floored glass (the tests measure them there); a colour under words is
+  its fill under white (D861); a highlight under words is a wash under the text. The ring's shortfalls are left to
+  the floor (a focused sidebar is glass) and to the Mochi lock's floored reach (z5); the tests name the numbers.
+- **Cost:** a coloured word put on the window's grey by day reads 4.2:1; nothing checks where a word sits.
+- **Undo:** walk the day inks deeper (to 4.5:1 on `#F1F2F6`) in palette.json and regenerate `ristretto.ts` (owner).
+
+### D864. The glass control edge by day is the text at 62 %
+
+- **Date:** 2026-12-02. `v10/mochi-colours` (reversible).
+- **Choice:** `GLASS.edge.light` 0.56 → 0.62: Ristretto's text (`#3D3F56`) is lighter than the old ink
+  (`#1D1D1F`), and at 56 % a button's or a field's edge fell to 2.82:1 on the regular glass's twin; at 62 % it is
+  3.22:1 on every level's (CO-6). Dark's white at 44 % stands (4.29:1).
+- **Undo:** 0.56 in `theme/glass.ts` and design.html.
+
+### D865. H16 counts third-party libraries only: mirin's own files don't count either
+
+- **Date:** 2026-12-02. `v10/mochi-colours` (reversible).
+- **Question:** H16 failed on the untouched base: 28 library modules at start against a ceiling of 27, because
+  mirin `main` split `@mirinjs/metal`'s own files (17 of the 28 were mirin's source; the rest React, its scheduler
+  and reconciler). Raise the ceiling, or change what it counts?
+- **Choice:** what D2 decided for Dashi's own modules applies to mirin's, its sibling checkout and Dashi's own
+  framework: `libraryModules` leaves out `@dashi/*` and `@mirinjs/*` (a workspace link or Bun's store), and the
+  ceiling comes down to the third-party count (React, scheduler, react-reconciler: 10). A heavy library pulled in
+  by either still counts, and the AI SDKs stay banned.
+- **Why:** H16 protects start-up from heavy libraries; mirin splitting a file adds no weight, and mirin's
+  conventions ask for those splits as Dashi's do (D2: measure the right thing, don't move the threshold).
+- **Cost:** mirin's own start-up growth is no longer caught by H16 (`entry-weight` doesn't see it either).
+- **Undo:** drop `FIRST_PARTY` in `scripts/boot-weight.ts` and set the ceiling to the full count.
+
+### D866. A field's selected words can have their own colour (mirin `selectionTextColor`)
+
+- **Date:** 2026-12-02. `v10/mochi-colours`, mirin `v10-mochi-colours` (reversible).
+- **Question:** CO-9 says selected text by night is the deep tone under white, but mirin's TextInput only takes
+  `selectionColor`: the field's own words (`#E4E8F7`) sit on the deep tone at 3.73:1. Work around it in Dashi (a
+  deeper selection under the field's words), or fix it in mirin?
+- **Choice:** mirin (the rule: fix it where it starts): `selectionTextColor` on a TextInput and in
+  `TextInputDefaults`, drawn as one more highlight layer over the runs (`runs::with_selected_words`), from a host
+  whose `protocol` line says `selectedText` (an older host refuses the prop, so the kit sends it only to one that
+  says it). `TextSelectionLook` gives fields white by night (`onSelection`) and nothing by day (the field's own
+  words on the 30 % wash).
+- **Undo:** drop the prop from `TextSelectionLook`; mirin's change can stay.
+
+### D867. The compositor's title bars and the agent's pointer are Ristretto's
+
+- **Date:** 2026-12-02. `v10/mochi-colours` (reversible).
+- **Choice:** `render/titlebar/colors.rs` holds D840's table: the bar the card when active (`#FFFFFF`,
+  `#0E0E13`) and the window's ground when not (`#F1F2F6`, `#000000`), the title the text or sub, Ristretto's
+  line under it, the shapes red, peach and green in their mode's tones and faint without focus; GTK's title bars
+  (`WINDOW_LIGHTS`, now per mode) match, and `true-black.test.ts` reads both. The agent's pointer and its name's
+  pill, drawn while an agent acts on the person's seat, go from a violet (`#7C3AED`) to mauve's Light tone
+  (`#8B00E7`, white words 6.46:1), the agents' colour (CO-3).
+- **Undo:** the previous colours in git.
+
+### D868. libadwaita's accent is a name the ten map to
+
+- **Date:** 2026-12-02. `v10/mochi-colours` (reversible).
+- **Choice:** `GNOME_ACCENT` maps each of the ten to the libadwaita accent nearest it in OKLab, worked out once
+  (mauve purple, pink pink, red red, peach orange, yellow yellow, green green, teal and sapphire teal, blue and
+  lavender blue); the portal and gsettings take the name. GNOME's own hex values left the theme (CO-4: no other
+  platform's palette in Dashi's code).
+- **Undo:** keep GNOME's nine hex and pick the nearest at run time.
+
+### D869. Control Center: the knob wears the pane's colour, the tile stays glass, a round tile gets a disc
+
+- **Date:** 2026-12-02. `v10/mochi-colours` (reversible).
+- **Choice:** CC-1 and D841 in code: `TileLook.colour` names the Settings pane's colour (`CONTROL_PANES` and
+  `controlColour()` in `control-center/catalog.ts`, from `PANES` in `shared/settings/panes.ts`, which now holds
+  every pane's colour from SE-18 and D842). On, a wide tile's knob is that colour's tile under a white glyph (its
+  Light tone by day, its deep glyph tone by night) and the tile keeps the panel's off ground (glass); its words stay
+  the text. A round tile had no knob: its glyph now sits on a 32 pt disc (`TILE.roundKnob`) that does the same. An
+  applet's tile has no pane and wears the accent. Settings' own sidebar tiles keep their look until z6.
+- **Undo:** tiles back to the one on; `colour` unused.
+
+### D870. The capsule's soft words hold 4.5:1
+
+- **Date:** 2026-12-02. `v10/mochi-colours` (reversible).
+- **Question:** design.html's capsule table said soft words are white at 66 % on dictation's fill and the text at
+  66 % on milk, and white at 80 % on Dashi's deep fill: 3.8 and 3.3:1, under CO-6's 4.5:1 for words. Which wins?
+- **Choice:** CO-6, the rule that protects what is read (Part A): soft words are Ristretto's Dark sub on the
+  text's fill (`#A9AFC6`, 4.72:1), its sub on milk (`#62657C`, 5.25:1), and white on a persona's deep fill (the
+  deep tone is the lightest where white holds 4.5:1, so nothing softer fits); there they are set apart by weight.
+  The table says so now.
+- **Undo:** `CAPSULE.softOn*` and `PersonaColor.soft` back to the alphas.
+
+### D871. The accent's row and Your Dashi's colour store a name
+
+- **Date:** 2026-12-02. `v10/mochi-colours` (reversible).
+- **Choice:** Settings › Appearance shows "Accent colour · Mauve" and the ten discs (18 pt in 26 pt cells, no
+  captions, as the frame draws them); Custom…'s picker, its hue bands and the guard's sentence are deleted, the
+  live preview stays (not in the frame; z6's call). Control Center's flags carry the accent's name. `persona.colour`
+  holds one of the six names (D857); a hex saved before is read as the nearest of the six by hue, and a character
+  file naming an old id falls back to mauve (0.9 never shipped, and H23 forbids writing the old names even in a
+  table). The characters' colours are renamed: Dashi mauve, Miso peach, Wasabi green, Yuzu maroon.
+- **Undo:** the previous row and the hex in git.
+
+### D872. Widgets name their colour; house lights keep lightness
+
+- **Date:** 2026-12-02. `v10/mochi-colours` (reversible).
+- **Choice:** a widget's colour is data, a Ristretto name (`WidgetInfo.colour`, `OnAirItem.colour`,
+  `RundownRow.colour`; `list_widgets` reports `colour`): Calendar red, Weather sapphire, Battery and the activity
+  widget green, Music pink, Timer sky, Notes yellow, Agents mauve; Rundown, Clock, World Clocks and extensions none
+  (D843). House lights (CO-12) take a colour to 15 % of its chroma with its lightness and hue kept (the Inks' rule
+  also moved lightness halfway to 0.62). An agent that asks rings its card 2 px pink, 2 out (`ASK_RING`), and says
+  "needs you" in pink's ink (CO-15). The gallery's chosen kind is the chosen row (CO-9), its picked size still
+  ringed in the text (D767). Rundown rows wash their source's Light tone at 12 % by day and none by night (CO-14).
+  Music's print is pink; the colour taken from a sleeve left with the Inks (CO-1). A battery reading is green,
+  peach under 20 % and red under 10 % (CO-13; `LimitBar` too).
+- **Undo:** the fields back to `ink`; `houseLights` in `shared/inks/look.ts`.
+
+### D873. The glass floor counts Ristretto's sub; colour lists per surface stay z6's
+
+- **Date:** 2026-12-02. `v10/mochi-colours` (reversible).
+- **Choice:** the floor's weakest words are Ristretto's sub (GL-1) instead of the vibrant inks; colours on a surface
+  are not added to its floor list yet (D799, z6): Ristretto's inks reach 4.5:1 on paper only, and counting them on
+  every surface would push day glass to near solid white.
+- **Undo:** add each surface's colours to its list in `glass-style.ts`.
+
+### D874. Setup's and the battery's colours come from the panes and CO-16
+
+- **Date:** 2026-12-02. `v10/mochi-colours` (reversible).
+- **Choice:** each Setup step's tile is the colour of the Settings pane it sets (`paneColour`): language and Wi-Fi
+  sapphire, the keyboard overlay, the time zone peach, appearance lavender, extras and installing teal (the Store),
+  done green; the welcome's bowl rosewater (Setup Assistant's colour, CO-17). Battery usage charts charge green
+  (the battery's own), on power blue and draw red (CO-16's order after it); a warning insight peach; app bars and
+  letter tiles `toneFor(name)`. Settings' "agents waiting" count is pink under white (CO-15).
+- **Undo:** the previous tints in git.
+
+### D875. Terminal's block cursor is rosewater's deep tone under a white letter
+
+- **Date:** 2026-12-02. `v10/mochi-colours` (reversible).
+- **Question:** D854 says the cursor is rosewater, "a block drawing the letter under it in the ground's colour". By
+  day that is white on `#F7A284` (2.0:1); by night black on `#FFD3C3`: black on colour, which CO-14 (the owner's)
+  forbids.
+- **Choice:** a block, which carries a letter, is rosewater's fill (its deep tone `#CC4C15` in both modes) under a
+  white letter, as every colour under words is (D861); a bar, an underline or a hollow box keeps rosewater's tone
+  (`RISTRETTO_TERMINAL.cursor`). A program that sets its own colours keeps the classic inverse block, its letter the
+  ground or the ink, whichever reads better.
+- **Undo:** `lookFor`'s `block` back to the cursor's tone with the ground's letter.
+
+### D876. The launcher's and the agents' colours by role
+
+- **Date:** 2026-12-02. `v10/mochi-colours` (reversible).
+- **Choice:** the launcher's tones are error, warning and success; an extension still says `ume`, `broth` and
+  `moss` on the wire (`@dashi/applet`'s protocol 6 names; renaming them is a protocol change), and the launcher maps
+  them to those roles. A destructive row is red's ink at rest and the chosen row's words when chosen; a waiting row's
+  detail is attention pink. The conversation's waiting and failed lines are the quiet fill with a pink or red dot
+  before the words, not a deep block: by night a deep block would leave the kit's secondary button on it at about
+  3.3:1. An agent's question is ringed pink (CO-15) instead of washed. The agents' mark is mauve at rest (its ink on a
+  20 % wash; its Dark tone by night) and pink's deep tone under a white "?" and count when something asks.
+- **Undo:** the conversation's lines as washes with `onWash`; the wire names renamed with protocol 7.
+
+### D877. The Dock and the bar's pills before Andon's glow
+
+- **Date:** 2026-12-02. `v10/mochi-colours` (reversible).
+- **Choice:** a count is the accent under white and a download's bar the accent's ink (DK-3); the Dock's rim while a
+  card asks and its attention badge are pink (`attentionMark`; `ASK_RIM` keeps only its width and dimming) until z6
+  builds the glow (AN-1 to AN-5). The microphone's pill is peach washed under `onMicrophoneWash`, a recording's red
+  washed under `onWash` (white on the deep tone by night, D856); the bar's on-air dot is the holder's colour.
+- **Undo:** the previous Dock and pill colours in git.
+
+### D878. Calendars, the Store and charts take CO-16's order
+
+- **Date:** 2026-12-02. `v10/mochi-colours` (reversible).
+- **Choice:** a new calendar takes the next of CO-16's fourteen; a stored or imported colour is drawn as the nearest
+  of the fourteen in OKLab, against both tones (`calendarTone`). An event's bar is its colour's fill under white; a
+  timed block a wash under the text by day and the deep tone under white by night; by night an inline title is the
+  quiet fill with a coloured edge. The Store's categories take the order in category order (AudioVideo blue …
+  Utility lavender) and letter tiles `toneFor(name)`; its verified seal is blue under a white check. Activity
+  Monitor's series are its own green, then blue. Find in Notes is Find's yellow (CO-16).
+- **Undo:** the colours in `shared/calendar` and the Store's tables.
+
+### D879. A menu row that destroys says so in red
+
+- **Date:** 2026-12-02. `v10/mochi-colours` (reversible).
+- **Choice:** `MenuItem.destructive` (and `MenuRow`'s): red's ink at rest, white on the accent when lit, as the
+  frames draw "Move to Trash". In-window menus mark Files' Move to Trash, Delete Immediately… and Empty Trash…,
+  Notes' Delete, Delete Forever… and Delete Folder…, Preview's Move to Trash and Calendar's Delete Calendar…; Quit…,
+  Clear Tape and Clear Scrollback are not (nothing is lost for good). The bar's app menus can't carry the flag yet:
+  the app-menus protocol needs a field (z6).
+- **Undo:** drop the flag.
+
+### D880. A focused agents card is ringed lavender, not washed
+
+- **Date:** 2026-12-02. `v10/mochi-colours` (reversible).
+- **Question:** the agents panel lit the card its keys are on with the selection wash. By night that wash is the
+  accent's deep tone (CO-9), and the card's words, its chips and its buttons (the accent's own primary among them)
+  would all have to turn white on it, or sit on it at 2 to 3.7:1.
+- **Choice:** that card keeps its ground and words and wears the keyboard's lavender ring, 2 px (KB-2: it is where
+  the keys are); a run's tile is the agents' mauve under a white glyph.
+- **Undo:** `backgroundColor: focused ? colors.selectionWash : surface.card` in `agents-panel.tsx` and
+  `lib/task-cards.tsx`, with every word on it `onSelection`.

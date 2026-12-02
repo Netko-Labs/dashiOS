@@ -20,7 +20,7 @@ import { LoginPage } from "./exhibits/login.tsx";
 import { MeasuresPage } from "./exhibits/measures.tsx";
 import { ListsPage, RowsPage, ShortcutsPage } from "./exhibits/structure.tsx";
 import { TintedPage } from "./exhibits/tinted.tsx";
-import { ColorsPage, GroundsPage, TintsPage, TypePage } from "./exhibits/tokens.tsx";
+import { ColorsPage, GroundsPage, RistrettoPage, TypePage } from "./exhibits/tokens.tsx";
 import { galleryMenus } from "./menus.ts";
 import { MODES, type Mode, PAGES, type PageId, pageLabel, stepPage } from "./pages.ts";
 import { ModeContext, OverlayContext } from "./specimen.tsx";
@@ -49,7 +49,7 @@ const PAGE_VIEWS: Readonly<Record<PageId, () => ReactNode>> = {
   glass: () => <GlassPage />,
   colors: () => <ColorsPage />,
   grounds: () => <GroundsPage />,
-  tints: () => <TintsPage />,
+  ristretto: () => <RistrettoPage />,
   type: () => <TypePage />,
   measures: () => <MeasuresPage />,
 };

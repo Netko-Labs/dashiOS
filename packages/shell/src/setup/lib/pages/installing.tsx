@@ -12,13 +12,13 @@ function StatusRow({ testID, label, line, mark, fraction }: { testID: string; la
   return (
     <View testID={testID} style={{ flexDirection: "row", alignItems: "center", gap: SPACE.gap, padding: SPACE.inset }}>
       <View style={{ width: 16, alignItems: "center" }}>
-        {mark === "done" && <Svg markup={CHECK} size={13} color={colors.moss} />}
-        {mark === "failed" && <Svg markup={WARNING} size={13} color={colors.critical} />}
+        {mark === "done" && <Svg markup={CHECK} size={13} color={colors.success} />}
+        {mark === "failed" && <Svg markup={WARNING} size={13} color={colors.error} />}
         {mark === "running" && <View style={{ width: 7, height: 7, borderRadius: RADIUS.check, backgroundColor: colors.textMuted }} />}
       </View>
       <View style={{ flex: 1, flexDirection: "column", gap: SPACE.xxs, minWidth: 0 }}>
         <Text style={{ fontSize: TYPE.body.size, color: colors.text }}>{label}</Text>
-        <Text style={{ fontSize: TYPE.caption.size, color: mark === "failed" ? colors.critical : colors.textMuted }}>{line}</Text>
+        <Text style={{ fontSize: TYPE.caption.size, color: mark === "failed" ? colors.error : colors.textMuted }}>{line}</Text>
       </View>
       {mark === "running" && fraction !== null && <ProgressBar value={fraction} width={120} />}
     </View>

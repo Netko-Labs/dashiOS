@@ -1,18 +1,18 @@
-/** Agents (shiso): what Dashi and your agents do, the step it is on of about how many, and Stop. A critical question floods it. */
+/** Agents (mauve, CO-3): what Dashi and your agents do, the step it is on of about how many. One that asks says "needs you" in pink, its card ringed pink (CO-11). */
 
 import { SPACE } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
 import { DotRow } from "../../../shared/inks/index.ts";
 import { useWidgetEnv } from "../../env.tsx";
 import { useCard } from "../../look.tsx";
-import { Grow, Head, Lab, Meta, NowTag, Num, Private, Title, Words } from "../../parts.tsx";
+import { Grow, Head, Lab, Meta, NeedsYou, NowTag, Num, Private, Title, Words } from "../../parts.tsx";
 import type { HubRun, WidgetSize } from "../../types.ts";
 import { useSource } from "../data.ts";
 
 const NO_RUNS: readonly HubRun[] = [];
 
 export function AgentsWidget({ size }: { size: WidgetSize }) {
-  const { hub, tally, inks, now } = useWidgetEnv();
+  const { hub, tally, now } = useWidgetEnv();
   const c = useCard();
   const runs = useSource(hub?.runs, NO_RUNS);
   const working = runs.filter((run) => run.ended === null);
@@ -32,7 +32,7 @@ export function AgentsWidget({ size }: { size: WidgetSize }) {
   const minutes = Math.max(0, Math.round((now - run.started) / 60_000));
   return (
     <>
-      <Head left={<Lab>{run.harnessName}</Lab>} right={air ? <NowTag tally={inks.tally} /> : <Meta>{`running · ${minutes} min`}</Meta>} />
+      <Head left={<Lab>{run.harnessName}</Lab>} right={air ? <NowTag /> : run.question ? <NeedsYou /> : <Meta>{`running · ${minutes} min`}</Meta>} />
       <View style={{ flexDirection: size === "wide" ? "row" : "column", gap: size === "wide" ? SPACE.button : SPACE.xs, marginTop: SPACE.inset }}>
         <Num value={run.question ? "1" : String(step)} unit={run.question ? "ask" : `/${about}`} size={64} />
         <View style={{ flex: 1, flexDirection: "column", marginTop: SPACE.xs }}>
@@ -47,7 +47,7 @@ export function AgentsWidget({ size }: { size: WidgetSize }) {
         </View>
       </View>
       <Grow />
-      <DotRow count={Math.min(12, about)} value={step / about} pitch={12} radius={0.3} lit={c.value} unlit={c.off} />
+      <DotRow count={Math.min(12, about)} value={step / about} pitch={12} radius={0.3} lit={c.mark} unlit={c.off} />
       {working.length > 1 ? <Meta>{`and ${working.length - 1} more`}</Meta> : null}
     </>
   );

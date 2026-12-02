@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { type OnAirItem, type TallyClock, TallyStore } from "../src/tally/index.ts";
+import { RISTRETTO, RISTRETTO_NEUTRALS } from "@dashi/ui";
+import { type OnAirItem, onAirDot, type TallyClock, TallyStore } from "../src/tally/index.ts";
 
 const MIN = 60_000;
 
@@ -37,7 +38,7 @@ const item = (key: string, reason: OnAirItem["reason"], since: number, extra: Pa
   since,
   label: key,
   glyph: "timer",
-  ink: null,
+  colour: null,
   ...extra,
 });
 
@@ -196,5 +197,14 @@ describe("the tally's cut rules", () => {
     store.set("music", music);
     store.set("music", music);
     expect(heard).toBe(1);
+  });
+});
+
+describe("the dot before what is on air (CO-12, D844)", () => {
+  test("is the holder's own colour, its Light tone by day and its Dark tone by night; the text for none; no vermilion", () => {
+    const tea = item("timer:tea", "due", 0, { colour: "sky" });
+    expect([onAirDot(tea, false), onAirDot(tea, true)]).toEqual([RISTRETTO.sky.light, RISTRETTO.sky.dark]);
+    expect(onAirDot(item("ext:x", "running", 0), true)).toBe(RISTRETTO_NEUTRALS.dark.text);
+    expect(onAirDot(null, false)).toBe(RISTRETTO_NEUTRALS.light.text);
   });
 });

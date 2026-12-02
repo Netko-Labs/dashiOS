@@ -56,7 +56,7 @@ export function AppsPage() {
       </Exhibit>
       <Exhibit
         title="Keypad keys"
-        note="Calculator's keys: a digit on the card, a function on the quiet wash, = in ink; held or typed, they deepen. Labels are 400."
+        note="Calculator's keys: a digit on the card, a function on the quiet wash, = the accent under white; held or typed, they deepen. Labels are 400."
       >
         <View style={{ flexDirection: "row", gap: SPACE.gap }}>
           {(

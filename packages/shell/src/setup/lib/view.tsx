@@ -5,12 +5,12 @@
  * undoes anything.
  */
 
-import { CHECK, ConfirmSheet, lightColors, TINTS } from "@dashi/ui";
+import { CHECK, ConfirmSheet, type RistrettoName, toneOf, useDark } from "@dashi/ui";
 import { useState, useSyncExternalStore } from "react";
 import { CONTRAST } from "../../control-center/glyphs.ts";
 import { wifiGlyph } from "../../glyphs.ts";
 import { CLOCK, GLOBE, KEYBOARD, SPARKLE } from "../../settings-app/glyphs.ts";
-import { paneTitle } from "../../shared/settings/index.ts";
+import { paneColour, paneTitle } from "../../shared/settings/index.ts";
 import { useWifi } from "../../wifi/index.ts";
 import { PAGE_INFO, type PageId } from "../flow.ts";
 import type { SetupContext } from "./context.ts";
@@ -31,17 +31,20 @@ import { WifiPage } from "./pages/wifi.tsx";
 /** The window's size. */
 export const SETUP_WINDOW = { width: 700, height: 640 } as const;
 
-/** Each page's tile: the same tint as its pane in System Settings (panes.ts), shiso only for Agents. */
-const GLYPHS: Partial<Record<PageId, { glyph: string; tint: string }>> = {
-  language: { glyph: GLOBE, tint: TINTS.mizu },
-  keyboard: { glyph: KEYBOARD, tint: TINTS.goma },
-  wifi: { glyph: wifiGlyph(3), tint: TINTS.mizu },
-  timezone: { glyph: CLOCK, tint: TINTS.miso },
-  appearance: { glyph: CONTRAST, tint: TINTS.nori },
-  agents: { glyph: SPARKLE, tint: lightColors.agent },
-  extras: { glyph: PACKAGE, tint: TINTS.kabocha },
-  installing: { glyph: DOWNLOAD, tint: TINTS.kabocha },
-  done: { glyph: CHECK, tint: TINTS.matcha },
+/**
+ * Each page's tile (a white glyph on the colour's tile, CO-14): the colour of the Settings pane it sets
+ * (panes.ts, SE-18), the Store's teal for what it installs, success's green when it is done.
+ */
+const GLYPHS: Partial<Record<PageId, { glyph: string; colour: RistrettoName }>> = {
+  language: { glyph: GLOBE, colour: paneColour("language-region") },
+  keyboard: { glyph: KEYBOARD, colour: paneColour("keyboard") },
+  wifi: { glyph: wifiGlyph(3), colour: paneColour("network") },
+  timezone: { glyph: CLOCK, colour: paneColour("date-time") },
+  appearance: { glyph: CONTRAST, colour: paneColour("appearance") },
+  agents: { glyph: SPARKLE, colour: paneColour("agents") },
+  extras: { glyph: PACKAGE, colour: "teal" },
+  installing: { glyph: DOWNLOAD, colour: "teal" },
+  done: { glyph: CHECK, colour: "green" },
 };
 
 function Page({ id, ctx }: { id: PageId; ctx: SetupContext }) {
@@ -74,6 +77,7 @@ export function SetupWindow({ ctx }: { ctx: SetupContext }) {
   const wifi = useWifi(ctx.wifi);
   const extras = useSyncExternalStore(ctx.extras.subscribe, ctx.extras.getSnapshot);
   const style = GLYPHS[view.page];
+  const dark = useDark();
   const connected = wifi.current !== null;
   const installs = ctx.extras.hasWork();
   // Skip Setup asks first, on a sheet over the page.
@@ -108,7 +112,7 @@ export function SetupWindow({ ctx }: { ctx: SetupContext }) {
       info={PAGE_INFO[view.page]}
       view={view}
       bare={view.page === "welcome"}
-      {...(style ? { glyph: style.glyph, tint: style.tint } : {})}
+      {...(style ? { glyph: style.glyph, tint: toneOf(style.colour, dark).tile } : {})}
       continueLabel={continueLabel}
       hideBack={view.page === "installing" && extras.run.phase === "running"}
       onContinue={onContinue}

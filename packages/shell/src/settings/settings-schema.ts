@@ -7,7 +7,7 @@
  */
 
 import { accept, bool, int, isRecord, literal, num, reject, type Shape, shape, str } from "@dashi/shape";
-import { isAccentChoice, TEXT_SIZES } from "@dashi/ui";
+import { ACCENT_CHOICES, type AccentName, accentFromSetting, TEXT_SIZES } from "@dashi/ui";
 import { DOCK_STYLES } from "../dock/settings.ts";
 import { INPUT_METHODS } from "../input-method.ts";
 import { SCROLL_SPEED_MAX, SCROLL_SPEED_MIN } from "../scroll-speed.ts";
@@ -18,6 +18,19 @@ import type { SpaceNames } from "../spaces/types.ts";
 import { isWallpaperRef, WALLPAPER_MODES } from "../wallpaper/catalog.ts";
 import { FRAME_RATES, isVideoList, isVideoPath, LIVE_SHADERS, WALLPAPER_KINDS } from "../wallpaper/live/choice.ts";
 import { X11_SCALINGS } from "../xwayland-scale.ts";
+
+/**
+ * The accent (CO-10): one of Ristretto's ten by name. A choice saved before Mochi (`{"preset": …}`,
+ * `{"custom": "#RRGGBB"}`, `{"wallpaper": true}`) is read as the nearest of the ten (@dashi/ui
+ * `accentFromSetting`, D862); anything else is refused.
+ */
+const accentSetting: Shape<AccentName> = shape(
+  (value, where) => {
+    const name = accentFromSetting(value);
+    return name === null ? reject(`${where} must be one of ${ACCENT_CHOICES.join(", ")}`) : accept(name);
+  },
+  () => ({ enum: [...ACCENT_CHOICES] }),
+);
 
 /** A value a type guard accepts; refused saying `wanted`. */
 export const guarded = <T>(guard: (value: unknown) => value is T, wanted: string, schema: Record<string, unknown> = {}): Shape<T> =>
@@ -80,11 +93,8 @@ export const APPEARANCE = {
   pointerSize: POINTER_SIZE,
   textSize: literal(...TEXT_SIZES),
   x11Apps: literal(...X11_SCALINGS),
-  /** The accent (@dashi/ui theme/accent): `{preset}`, `{custom: "#RRGGBB"}` or `{wallpaper: true}`; none is Kombu. */
-  accent: guarded(isAccentChoice, 'a preset ({"preset": "momo"}), a colour ({"custom": "#RRGGBB"}) or {"wallpaper": true}', {
-    type: "object",
-    maxProperties: 1,
-  }),
+  /** The accent (@dashi/ui theme/accent): one of Ristretto's ten by name; none is mauve. */
+  accent: accentSetting,
 };
 
 const isPhotoList = (value: unknown): value is string[] => Array.isArray(value) && value.length <= MAX_PHOTOS && value.every(isPhotoPath);

@@ -25,7 +25,7 @@ export type PageId =
   | "grounds"
   | "tinted"
   | "glass"
-  | "tints"
+  | "ristretto"
   | "type"
   | "measures";
 
@@ -57,7 +57,7 @@ export const PAGES: readonly Page[] = [
   { id: "login", label: "Login and lock", section: "Controls" },
   { id: "colors", label: "Colors", section: "Tokens" },
   { id: "grounds", label: "Grounds", section: "Tokens" },
-  { id: "tints", label: "Tints", section: "Tokens" },
+  { id: "ristretto", label: "Ristretto", section: "Tokens" },
   { id: "measures", label: "Measures", section: "Tokens" },
   { id: "type", label: "Type", section: "Tokens" },
 ];

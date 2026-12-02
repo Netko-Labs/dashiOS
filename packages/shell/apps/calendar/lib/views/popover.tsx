@@ -5,11 +5,12 @@
  * opens the sheet, ⌫ deletes, Esc closes; pressing elsewhere closes it too.
  */
 
-import { Button, MENU, pill, RADIUS, SHADOW, SPACE, TYPE, useColors, useSurface, WEIGHT } from "@dashi/ui";
+import { Button, MENU, pill, RADIUS, SHADOW, SPACE, TYPE, useColors, useDark, useSurface, WEIGHT } from "@dashi/ui";
 import { type Bounds, Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { type Calendar, fromHere, hereZone, isZone, type Occurrence, zoneCity } from "../../../../src/shared/calendar/index.ts";
 import type { ClockPrefs } from "../../../../src/shared/time/index.ts";
+import { markOf } from "../colors.ts";
 import { alertLabel, repeatSummary, timeSpan, titleOf } from "../format.ts";
 
 export const POPOVER_WIDTH = 270;
@@ -66,6 +67,7 @@ function PopoverKeys({ onEdit, onDelete, onClose }: Pick<EventPopoverProps, "onE
 export function EventPopover({ occurrence, calendar, anchor, area, prefs, onEdit, onDelete, onClose }: EventPopoverProps) {
   const colors = useColors();
   const surface = useSurface();
+  const dark = useDark();
   const { event } = occurrence;
   const repeats = repeatSummary(event, prefs);
   const zone = zoneNote(occurrence, prefs);
@@ -115,7 +117,7 @@ export function EventPopover({ occurrence, calendar, anchor, area, prefs, onEdit
       {lines.map((each, index) => line(each, String(index)))}
       {calendar && (
         <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.s, marginTop: SPACE.xxs }}>
-          <View style={{ width: DOT, height: DOT, borderRadius: pill(DOT), backgroundColor: calendar.color }} />
+          <View style={{ width: DOT, height: DOT, borderRadius: pill(DOT), backgroundColor: markOf(calendar.color, dark) }} />
           <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: colors.textMuted }}>
             {calendar.name}
           </Text>

@@ -6,12 +6,12 @@
  * elsewhere on the grid saves it as it is.
  */
 
-import { InlineField, RADIUS, SPACE, TYPE, useColors } from "@dashi/ui";
+import { InlineField, RADIUS, SPACE, TYPE, useColors, useDark } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
-import { tint } from "../colors.ts";
+import { markOf, tint } from "../colors.ts";
 import { EVENT_EDGE } from "./event-block.tsx";
 
-/** The field's line in a chip and in a block, and its colour's wash under it. */
+/** The field's line in a chip and in a block, and its colour's wash under it by day (by night the quiet fill, its colour on its edge: CO-14). */
 const LINE = { chip: 15, block: 18 } as const;
 const WASH = { chip: 0.32, block: 0.4 } as const;
 
@@ -44,6 +44,8 @@ export function InlineTitle({
   chip?: boolean;
 }) {
   const colors = useColors();
+  const dark = useDark();
+  const mark = markOf(color, dark);
   return (
     <View
       testID="pending"
@@ -60,8 +62,8 @@ export function InlineTitle({
         paddingVertical: chip ? 0 : SPACE.xxs,
         borderRadius: chip ? RADIUS.check : RADIUS.row,
         borderLeftWidth: chip ? 0 : EVENT_EDGE,
-        borderColor: color,
-        backgroundColor: tint(color, chip ? WASH.chip : WASH.block),
+        borderColor: mark,
+        backgroundColor: dark ? colors.button : tint(mark, chip ? WASH.chip : WASH.block),
         justifyContent: chip ? "center" : "flex-start",
       }}
     >

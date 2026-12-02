@@ -49,8 +49,8 @@ export function extensionWidgets(applets: readonly InstalledApplet[], dataRoot: 
       info: {
         kind: extensionKind(applet.manifest.id, widget.id),
         name: widget.title,
-        // An extension cannot ask for an ink (round five, #30).
-        ink: null,
+        // An extension cannot ask for a colour (round five, #30).
+        colour: null,
         glyph: "puzzle" as const,
         sizes: widget.sizes as WidgetSize[],
         holdsPrivate: widget.privacy !== "none",

@@ -7,7 +7,7 @@
  * label and magnification (view.tsx keeps which one).
  */
 
-import { Frosted, GLASS } from "@dashi/ui";
+import { Frosted, GLASS, useColors } from "@dashi/ui";
 import type { Bounds, PointerInfo } from "@mirinjs/metal";
 import { type ReactNode, useSyncExternalStore } from "react";
 import { iconPath } from "../../shared/apps/index.ts";
@@ -62,7 +62,7 @@ export interface DockPanelProps {
 const badgeIds = (entry: DockEntry): string[] => [entry.key, entry.app.id].filter((id): id is string => typeof id === "string" && id !== "");
 
 export function DockPanel(props: DockPanelProps) {
-  // A card asks (sign.ts): the icons dim under an amber rim, a sign no window can draw.
+  // A card asks (sign.ts): the icons dim under a pink rim, a sign no window can draw.
   const asking = useSyncExternalStore(dockSign.asking.subscribe, dockSign.asking.getSnapshot);
   const dim = asking ? ASK_RIM.dim : 1;
   const { pinned, running, minimized, slid, tiles } = props;
@@ -130,7 +130,7 @@ export function DockPanel(props: DockPanelProps) {
   );
 }
 
-/** The panel itself: thin glass round the row, amber while a card asks. */
+/** The panel itself: thin glass round the row, ringed pink while a card asks (CP-5). */
 function PanelGlass({
   asking,
   slid,
@@ -144,6 +144,7 @@ function PanelGlass({
   onOptions(x: number): void;
   children: ReactNode;
 }) {
+  const { attentionMark } = useColors();
   return (
     <Frosted
       level="thin"
@@ -162,7 +163,7 @@ function PanelGlass({
         paddingBottom: DOCK.paddingBottom,
         borderRadius: GLASS.dock.radius,
         // The rim and hairline are the glass's own; only a card asking draws an edge (CP-7).
-        ...(asking ? { borderWidth: ASK_RIM.width, borderColor: ASK_RIM.color } : {}),
+        ...(asking ? { borderWidth: ASK_RIM.width, borderColor: attentionMark } : {}),
       }}
     >
       {children}

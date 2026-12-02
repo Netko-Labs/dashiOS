@@ -19,7 +19,7 @@ import type { ButtonKind } from "./button-look.ts";
 import { KeySink } from "./key-sink.tsx";
 import type { KeyInput } from "./keys.ts";
 import { Sheet, type SheetPlace } from "./sheet.tsx";
-import { RADIUS, SPACE, TYPE, useColors, useSurface, WEIGHT } from "./theme/index.ts";
+import { ON_COLOUR, RADIUS, SPACE, TYPE, toneOf, useColors, useDark, useSurface, WEIGHT } from "./theme/index.ts";
 
 /** The glyph's tile: 40 at radius 10, its glyph 22. */
 export const ALERT_TILE = { size: 40, glyph: 22 } as const;
@@ -71,17 +71,16 @@ export function pressForKey(key: KeyInput, buttons: readonly AlertButton[]): boo
   return target !== null;
 }
 
-export function toneColors(tone: AlertTone, colors: Palette): { wash: string; ink: string } {
-  switch (tone) {
-    case "agent":
-      return { wash: colors.agentWash, ink: colors.agent };
-    case "danger":
-      return { wash: colors.umeWash, ink: colors.ume };
-    case "warning":
-      return { wash: colors.brothWash, ink: colors.broth };
-    case "neutral":
-      return { wash: colors.button, ink: colors.textMuted };
-  }
+/** The colour each tone's tile wears: the agents' mauve, red that destroys, peach that warns (CO-3, CO-7). */
+const TONE_COLOUR = { agent: "mauve", danger: "red", warning: "peach" } as const;
+
+/**
+ * A tone's tile and its glyph: a colour's tile under a white glyph (its Light tone by day, its deep glyph tone by
+ * night: CO-14, never a dim wash), or the quiet fill under a muted glyph for a neutral one.
+ */
+export function toneColors(tone: AlertTone, colors: Palette, dark: boolean): { wash: string; ink: string } {
+  if (tone === "neutral") return { wash: colors.button, ink: colors.textMuted };
+  return { wash: toneOf(TONE_COLOUR[tone], dark).tile, ink: ON_COLOUR };
 }
 
 export interface AlertProps {
@@ -106,7 +105,7 @@ export interface AlertProps {
 /** The tile, the words, and anything the answer needs, side by side. */
 function AlertBody({ question, message, glyph, icon, tone = "neutral", children, scroll }: Omit<AlertProps, "buttons"> & { scroll?: boolean }) {
   const colors = useColors();
-  const { wash, ink } = toneColors(tone, colors);
+  const { wash, ink } = toneColors(tone, colors, useDark());
   const words = (
     <>
       {question !== "" && <Text style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.bold, color: colors.text, lineHeight: TYPE.body.line }}>{question}</Text>}

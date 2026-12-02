@@ -13,10 +13,9 @@ import { Appearance, useColors } from "../src/theme/appearance.ts";
 import { contrastRatio } from "../src/theme/contrast.ts";
 import { controlPalette } from "../src/theme/controls.ts";
 import { GLASS } from "../src/theme/glass.ts";
-import { inkTokens } from "../src/theme/inks.ts";
-import { hexToOklch } from "../src/theme/lib/oklch.ts";
-import { glassControls, glassEdge, glassInkTokens, paintedPalette, vibrantInks, WindowFocusContext } from "../src/theme/on-glass.ts";
+import { glassControls, glassEdge, glassWords, paintedPalette, WindowFocusContext } from "../src/theme/on-glass.ts";
 import { darkColors, lightColors } from "../src/theme/palette.ts";
+import { RISTRETTO_NEUTRALS } from "../src/theme/ristretto.ts";
 import { settle } from "./support/time.ts";
 import { sent } from "./support/tree.ts";
 
@@ -24,23 +23,17 @@ import { sent } from "./support/tree.ts";
 const SAYS_GLASS = { type: "protocol", nodeId: "root", patches: 0, glass: true, focusGap: true } as const;
 const REGULAR = { level: "regular", tone: null } as const;
 
-describe("the vibrant inks (GL-1)", () => {
-  test("neutral until the compositor says a tone, then leaning to its hue, no more than the token's chroma", () => {
-    const neutral = vibrantInks(false, null);
-    expect(hexToOklch(neutral.primary).C).toBeLessThan(0.002);
-    expect(hexToOklch(neutral.primary).L).toBeCloseTo(GLASS.ink.light.primary.L, 2);
-    const blue = vibrantInks(false, "#2050c0");
-    const leaned = hexToOklch(blue.secondary);
-    expect(leaned.C).toBeGreaterThan(0.02);
-    expect(leaned.C).toBeLessThanOrEqual(GLASS.ink.light.secondary.C + 0.002);
-    expect(Math.abs(leaned.H - hexToOklch("#2050c0").H)).toBeLessThan(3);
-    // A grey backdrop gives grey words.
-    expect(hexToOklch(vibrantInks(true, "#808080").primary).C).toBeLessThan(0.002);
+describe("words on glass (GL-1, D838)", () => {
+  test("are Ristretto's text and sub, whatever the backdrop", () => {
+    for (const dark of [false, true]) {
+      const words = RISTRETTO_NEUTRALS[dark ? "dark" : "light"];
+      expect(glassWords(dark)).toEqual({ primary: words.text, secondary: words.sub });
+    }
   });
 
-  test("words keep 4.5:1 on each level's solid twin, the floor's own target where glass gives way", () => {
+  test("keep 4.5:1 on each level's solid twin, the floor's own target where glass gives way", () => {
     for (const dark of [false, true]) {
-      const { primary, secondary } = vibrantInks(dark, "#c04020");
+      const { primary, secondary } = glassWords(dark);
       for (const level of ["thin", "regular", "thick", "paper"] as const) {
         const twin = GLASS.levels[level][dark ? "dark" : "light"].solid;
         expect(contrastRatio(primary, twin)).toBeGreaterThanOrEqual(4.5);
@@ -51,19 +44,19 @@ describe("the vibrant inks (GL-1)", () => {
 });
 
 describe("the palettes on glass", () => {
-  test("the window look: vibrant words, the glass edge, white fills, the stepped inks, links in ink", () => {
+  test("the window look: Ristretto's words, the glass edge, white fills; colours keep their inks (GL-5), links blue", () => {
     const light = paintedPalette(lightColors, false, REGULAR, true);
-    expect(light.text).toBe(vibrantInks(false, null).primary);
-    expect(light.textMuted).toBe(vibrantInks(false, null).secondary);
+    expect(light.text).toBe(glassWords(false).primary);
+    expect(light.textMuted).toBe(glassWords(false).secondary);
     expect(light.controlEdge).toBe(glassEdge(false));
-    expect(light.accentInk).toBe(light.text);
-    expect(light.ume).toBe(GLASS.inks.light.ume);
-    expect(light.microphone).toBe(GLASS.inks.light.microphone);
-    expect(light.microphoneWash.endsWith("1f")).toBe(true);
-    expect(light.onSelection).toBe(light.text);
-    expect(light.selectionWash).toBe(`${lightColors.selection.slice(0, 7)}38`);
+    expect(light.error).toBe(lightColors.error);
+    expect(light.microphone).toBe(lightColors.microphone);
+    expect(light.link).toBe(lightColors.link);
+    expect(light.selectionWash).toBe(lightColors.selectionWash);
+    expect(light.onSelection).toBe(lightColors.text);
     const dark = paintedPalette(darkColors, true, REGULAR, true);
-    expect(dark.ume).toBe(GLASS.inks.dark.umeOnFill);
+    expect(dark.selectionWash).toBe(darkColors.selectionWash);
+    expect(dark.onSelection).toBe("#FFFFFF");
     // The same call gives the same palette back (no repaint for nothing).
     expect(paintedPalette(lightColors, false, REGULAR, true)).toBe(light);
     expect(paintedPalette(lightColors, false, null, true)).toBe(lightColors);
@@ -77,27 +70,20 @@ describe("the palettes on glass", () => {
     }
   });
 
-  test("a window without focus turns its selection neutral, on glass or not (CO-9)", () => {
+  test("a window without focus turns its selection neutral, on glass or not, its words unchanged (CO-9)", () => {
     const off = paintedPalette(lightColors, false, null, false);
     expect(off.selectionWash).toBe(`${lightColors.text}1a`);
-    expect(off.selectionBar).toBe(`${lightColors.text}8c`);
-    const glassOff = paintedPalette(lightColors, false, REGULAR, false);
-    expect(glassOff.selectionWash.startsWith(vibrantInks(false, null).primary)).toBe(true);
+    expect(off.onSelection).toBe(lightColors.text);
+    const darkOff = paintedPalette(darkColors, true, REGULAR, false);
+    expect(darkOff.selectionWash).toBe("#FFFFFF1a");
+    expect(darkOff.onSelection).toBe(darkColors.text);
   });
 
   test("the panel look: fills for off tiles, the glass edge as its outline", () => {
-    const panel = glassControls(controlPalette(false), false, REGULAR);
+    const panel = glassControls(controlPalette(false), false);
     expect(panel.edge).toBe(glassEdge(false));
-    expect(panel.text).toBe(vibrantInks(false, null).primary);
+    expect(panel.text).toBe(glassWords(false).primary);
     expect(controlPalette(false).edge).toBeUndefined();
-  });
-
-  test("the Inks on glass: Light matcha and wakame take their step (GL-5)", () => {
-    const light = glassInkTokens(inkTokens("light"));
-    expect(light.ink.matcha).toBe(GLASS.inks.light.matcha);
-    expect(light.ink.wakame).toBe(GLASS.inks.light.wakame);
-    const dark = inkTokens("dark");
-    expect(glassInkTokens(dark)).toBe(dark);
   });
 });
 
@@ -133,10 +119,10 @@ describe("Frosted", () => {
     await settle();
     const words = JSON.stringify(node("probe"));
     expect(words).toContain("#336699");
-    expect(words).toContain(vibrantInks(false, "#336699").primary);
+    expect(words).toContain(glassWords(false).primary);
   });
 
-  test("a third layer and glass turned off are the twin, with neutral inks (GL-2, GL-3)", async () => {
+  test("a third layer and glass turned off are the twin, with Ristretto's words (GL-2, GL-3)", async () => {
     const { node, host } = await sent(
       tree(
         <Frosted level="regular" testID="one">
@@ -155,7 +141,7 @@ describe("Frosted", () => {
     expect(node("two")?.props.material).toBe("paper");
     expect(node("three")?.props.material).toBeUndefined();
     expect(node("off")?.props.material).toBeUndefined();
-    expect(JSON.stringify(node("probe"))).toContain(`${vibrantInks(false, null).primary}|none`);
+    expect(JSON.stringify(node("probe"))).toContain(`${glassWords(false).primary}|none`);
   });
 
   test("a subtree painted in the other mode than the session's is its twin: the compositor draws the session's", async () => {

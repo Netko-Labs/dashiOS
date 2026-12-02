@@ -57,8 +57,8 @@ export function ForHere() {
   const colors = useColors();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.xxs }}>
-      <Svg markup={CHECK_MARK} size={10} color={colors.moss} />
-      <Text style={{ fontSize: TYPE.caption.size, color: colors.moss }}>Made for this computer</Text>
+      <Svg markup={CHECK_MARK} size={10} color={colors.success} />
+      <Text style={{ fontSize: TYPE.caption.size, color: colors.success }}>Made for this computer</Text>
     </View>
   );
 }

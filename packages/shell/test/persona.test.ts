@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { dashiColours } from "../src/capsule/lib/measures.ts";
 import {
   CHARACTERS,
   COLOURS,
@@ -65,16 +66,22 @@ test("the six characters: both languages, a known colour, a voice for each langu
   }
 });
 
-test("what the hub is told: the name, the colour's #rrggbb, the mark, how much it talks, the style", () => {
-  const miso = view({ name: "Miso", character: "miso", colour: "#6f4d3c", mark: "dots", talk: "more", you: "Alex" }, "af_bella");
+test("what the hub is told: the name, the colour's name, the mark, how much it talks, the style", () => {
+  const miso = view({ name: "Miso", character: "miso", colour: "peach", mark: "dots", talk: "more", you: "Alex" }, "af_bella");
   const hub = hubPersona(miso, "en");
-  expect(hub).toMatchObject({ name: "Miso", colour: "#6f4d3c", mark: "dots", talk: "more", voice: "af_bella" });
+  expect(hub).toMatchObject({ name: "Miso", colour: "peach", mark: "dots", talk: "more", voice: "af_bella" });
   expect(hub.prompt).toContain("Your name is Miso. You are the assistant of Dashi, the system of this computer.");
   expect(hub.prompt).toContain(presetCharacter("miso")?.prompt.en ?? "?");
   expect(hub.prompt).toContain("The person likes to be called Alex.");
   expect(hubPersona(miso, "es").prompt).toContain(presetCharacter("miso")?.prompt.es ?? "?");
-  // A colour that is not one of the six is not worn: it could be ink, amber, green or red.
-  expect(hubPersona(view({ name: "Miso", colour: "#f0b93c" }), "en").colour).toBe(DEFAULT_PERSONA.colour);
+  // Only the six are worn (D857): a colour saved before Mochi as #rrggbb is read as the six's nearest by hue, a name
+  // that is none of them is not worn.
+  expect(hubPersona(view({ name: "Miso", colour: "#6f4d3c" }), "en").colour).toBe("peach");
+  expect(hubPersona(view({ name: "Miso", colour: "#136770" }), "en").colour).toBe("teal");
+  expect(hubPersona(view({ name: "Miso", colour: "#4d6326" }), "en").colour).toBe("green");
+  expect(hubPersona(view({ name: "Miso", colour: "#9f2a5f" }), "en").colour).toBe("maroon");
+  expect(hubPersona(view({ name: "Miso", colour: "#5b41c4" }), "en").colour).toBe("mauve");
+  expect(hubPersona(view({ name: "Miso", colour: "pink" }), "en").colour).toBe(DEFAULT_PERSONA.colour);
   // The model on this computer gets no character text and no note.
   const small = personaStyle(view({ character: "miso", note: "Short answers." }), "en").small;
   expect(small).not.toContain("kitchen");
@@ -101,7 +108,7 @@ test("choosing a character sets its look and talk at once; a name of the person'
   const kombu = presetCharacter("kombu") ?? DASHI;
   const fromMiso = chooseCharacter(view({ character: "miso", name: "Miso" }), kombu, "en", [], ["bm_george", "af_heart"]);
   expect(fromMiso).toEqual({
-    persona: { character: "kombu", talk: "less", colour: "#136770", mark: "dot", dots: "pearls", name: "Kombu" },
+    persona: { character: "kombu", talk: "less", colour: "teal", mark: "dot", dots: "pearls", name: "Kombu" },
     voice: "bm_george",
     voices: undefined,
   });
@@ -122,18 +129,18 @@ test("a character file: good, another version, an unknown colour, a long prompt,
     id: "abuela",
     name: "Abuela",
     prompt: { es: "Hablas como una abuela cariñosa." },
-    colour: "berry",
+    colour: "maroon",
     talk: "chatty",
     extra: 1,
   };
   const read = checkCharacterFile(JSON.stringify(good));
   if (!read.ok) throw new Error(read.why);
-  expect(read.character).toMatchObject({ id: "abuela", name: "Abuela", colour: "berry", talk: "more", mark: "spark", own: true });
+  expect(read.character).toMatchObject({ id: "abuela", name: "Abuela", colour: "maroon", talk: "more", mark: "spark", own: true });
   // The language it lacks falls back to the one it has.
   expect(read.character.prompt.en).toBe("Hablas como una abuela cariñosa.");
   expect(checkCharacterFile(JSON.stringify({ ...good, dashiCharacter: 2 }))).toEqual({ ok: false, why: "it is for another version" });
   const odd = checkCharacterFile(JSON.stringify({ ...good, colour: "#ff0000", mark: "<svg/>" }));
-  expect(odd.ok && odd.character.colour).toBe("violet");
+  expect(odd.ok && odd.character.colour).toBe("mauve");
   expect(odd.ok && odd.character.mark).toBe("spark");
   const long = checkCharacterFile(JSON.stringify({ ...good, prompt: { en: "a".repeat(700) } }));
   expect(long.ok && long.character.prompt.en.length).toBe(600);
@@ -183,18 +190,25 @@ function luminance(hex: string): number {
 }
 const ratio = (a: string, b: string): number => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
 
-test("each colour keeps the design's contrast: white and quiet words 4.5, the amber disc 3, an edge on the lightest wallpaper 3", () => {
-  const [white, amber, unsure, lightest, darkest] = ["#ffffff", "#f0b93c", "#ffd978", "#f2a044", "#1f1638"] as const;
-  expect(COLOURS.map((each) => each.id)).toEqual(["violet", "blue", "teal", "moss", "berry", "cocoa"]);
+test("the six are Ristretto's (D857): white words on each fill 4.5, its soft words too (D870), the asking disc under white 4.5", () => {
+  const white = "#ffffff";
+  expect(COLOURS.map((each) => each.id)).toEqual(["mauve", "blue", "teal", "green", "maroon", "peach"]);
   for (const colour of COLOURS) {
-    for (const end of [colour.from, colour.to]) {
-      expect(ratio(white, end)).toBeGreaterThanOrEqual(4.5);
-      expect(ratio(colour.soft, end)).toBeGreaterThanOrEqual(4.5);
-      expect(ratio(amber, end)).toBeGreaterThanOrEqual(3);
-      expect(ratio(unsure, end)).toBeGreaterThanOrEqual(3);
-    }
-    expect(ratio(colour.deep, white)).toBeGreaterThanOrEqual(4.5);
-    expect(Math.max(ratio(colour.to, lightest), ratio(white, lightest))).toBeGreaterThanOrEqual(3);
-    expect(ratio(white, darkest)).toBeGreaterThanOrEqual(3);
+    expect(ratio(white, colour.fill)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(white, colour.deep)).toBeGreaterThanOrEqual(4.5);
+    // Soft words hold 4.5:1 (CO-6, D870): on a deep tone only white does, so they are set apart by weight.
+    expect(ratio(over(colour.soft, colour.fill), colour.fill)).toBeGreaterThanOrEqual(4.5);
   }
+  expect(ratio(white, dashiColours("mauve").asks)).toBeGreaterThanOrEqual(4.5);
 });
+
+/** A `#rrggbbaa` laid on an opaque `#rrggbb`, as it is drawn. */
+function over(top: string, under: string): string {
+  const channel = (hex: string, at: number): number => Number.parseInt(hex.slice(at, at + 2), 16);
+  const alpha = top.length === 9 ? channel(top, 7) / 255 : 1;
+  const mix = (at: number): string =>
+    Math.round(channel(top, at) * alpha + channel(under, at) * (1 - alpha))
+      .toString(16)
+      .padStart(2, "0");
+  return `#${mix(1)}${mix(3)}${mix(5)}`;
+}

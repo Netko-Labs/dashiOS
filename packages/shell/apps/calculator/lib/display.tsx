@@ -70,7 +70,7 @@ function Words({ words, room }: { words: ResultWords; room: number }) {
       accessibilityLabel={words.text}
       style={{ height: WORDS_LINE, flexDirection: "row", justifyContent: "flex-end" }}
     >
-      <Text numberOfLines={1} style={{ fontSize, lineHeight: WORDS_LINE, color: words.tone === "error" ? colors.ume : colors.textMuted, textAlign: "right" }}>
+      <Text numberOfLines={1} style={{ fontSize, lineHeight: WORDS_LINE, color: words.tone === "error" ? colors.error : colors.textMuted, textAlign: "right" }}>
         {words.text}
       </Text>
     </View>

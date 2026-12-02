@@ -6,7 +6,7 @@
  * others.
  */
 
-import { Group, INK_TILE, ON_TINT, RADIUS, SPACE, TYPE, useColors, useSurface, WEIGHT } from "@dashi/ui";
+import { Group, INK_TILE, ON_COLOUR, RADIUS, SPACE, TYPE, useColors, useSurface, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import type { CatalogEntry, Source } from "../../../src/shared/software/index.ts";
@@ -42,7 +42,7 @@ function useEntryChip(entry: CatalogEntry): { chip: Chip | null; press: () => vo
   return { chip: { kind: "get", asks: true }, press: () => actions.getPackage(entry, offer) };
 }
 
-/** A card's icon; a tool's graphite tile and its glyph (the terminal tools' tile, INK_TILE). */
+/** A card's icon; a tool's smoke tile and its white glyph (the terminal tools' tile, INK_TILE). */
 const ENTRY_ICON = 48;
 const TOOL_TILE = 36;
 const TOOL_GLYPH = 18;
@@ -150,7 +150,7 @@ function ToolRow({ entry, sources }: { entry: CatalogEntry; sources: readonly So
             flexShrink: 0,
           }}
         >
-          <Svg markup={TERMINAL} size={TOOL_GLYPH} color={ON_TINT} />
+          <Svg markup={TERMINAL} size={TOOL_GLYPH} color={ON_COLOUR} />
         </View>
         <View style={{ flex: 1, minWidth: 0, flexDirection: "column", gap: SPACE.px }}>
           <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: colors.text }}>

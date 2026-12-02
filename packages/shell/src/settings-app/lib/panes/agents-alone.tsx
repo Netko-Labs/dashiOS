@@ -118,7 +118,7 @@ function Picks({ picks, alone }: { picks: ReturnType<typeof usePicks>; alone: Al
                   onChangeText={(text) => mine(() => setCustom(text))}
                   onSubmit={start}
                 />
-                <Text style={{ fontSize: TYPE.panel.detail.size, color: minutes === null ? colors.critical : colors.textMuted }}>
+                <Text style={{ fontSize: TYPE.panel.detail.size, color: minutes === null ? colors.error : colors.textMuted }}>
                   {minutes === null ? `minutes, from 1 to ${ALONE_MAX_MINUTES}` : "minutes"}
                 </Text>
               </View>

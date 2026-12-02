@@ -8,7 +8,7 @@
  * Three looks share them (TK-2): the app look (windows and sheets), the panel
  * look (Settings, Control Center, the battery panel, the menu bar, the
  * capsule, the launcher's conversation, the Installer: TYPE.panel and the
- * named radii), and the inks (the widget area, the lock, Glance: TYPE.inks).
+ * named radii), and the widgets' (the widget area, the lock, Glance: TYPE.widget).
  * Text size multiplies every TYPE role through `useType()` (type.ts).
  */
 
@@ -51,8 +51,8 @@ export const TYPE = {
     /** 18: Settings' pane title (600). */
     title: role(18, 24),
   },
-  /** The Inks' words (the widget area, the lock, Glance). */
-  inks: {
+  /** A widget's words (the widget area, the lock, Glance); `inks` until z2. */
+  widget: {
     /** 9.5: a widget's label (600). */
     label: role(9.5, 12),
     /** 10.5: small words. */

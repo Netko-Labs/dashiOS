@@ -1,8 +1,9 @@
 /** The capsule's pure parts (src/capsule/lib): what shows, the words that fit, a card's limit, the colours, the spoken yes. */
 
 import { expect, test } from "bun:test";
+import { contrastRatio, PERSONA_COLOUR_IDS, RISTRETTO } from "@dashi/ui";
 import { footOf } from "../src/capsule/lib/card.tsx";
-import { contrastWithWhite, dashiColours, dashiFill, inkColours } from "../src/capsule/lib/measures.ts";
+import { dashiColours, dashiFill, inkColours } from "../src/capsule/lib/measures.ts";
 import { cardContent, head, shownOf, tail } from "../src/capsule/lib/model.ts";
 import { dotHeights } from "../src/capsule/lib/parts.tsx";
 import { spokenLine } from "../src/capsule/lib/voice-line.tsx";
@@ -125,14 +126,28 @@ test("a question with more choices than the card holds shows none of them as but
   expect(cardContent({ ask: question(["a", "b", "c", "d", "e"]) }, "Dashi")).toMatchObject({ whole: false, choices: [] });
 });
 
-test("Dashi's fill is the design's for the agents' purple, and dark enough for white words for any other", () => {
-  expect(dashiFill("#6E56CF")).toBe("#4a33b0");
-  for (const colour of ["#1f8a5b", "#ffd400", "#ff7ab8", "#ffffff", "#101010"]) expect(contrastWithWhite(dashiFill(colour))).toBeGreaterThanOrEqual(7);
-  expect(dashiFill("#101010")).toBe("#101010");
-  expect(dashiColours("#6e56cf").onPrimary).toBe("#2f2080");
-  expect(inkColours(false).fill).toBe("#1d1d1f");
-  expect(inkColours(true)).toMatchObject({ fill: "#f4f4f6", text: "#1d1d1f" });
+test("Dashi's fill is the persona's colour's deep tone under white, both modes (D857); dictation's the text by day and milk by night", () => {
+  expect(dashiFill("mauve")).toBe(RISTRETTO.mauve.deep.words);
+  for (const colour of PERSONA_COLOUR_IDS) {
+    const capsule = dashiColours(colour);
+    expect(contrastRatio(capsule.text, capsule.fill)).toBeGreaterThanOrEqual(4.5);
+    expect(capsule.onPrimary).toBe(capsule.fill);
+    // White on a colour (CO-14): the asking disc is pink's deep tone under white, the waiting dot white.
+    expect([capsule.asks, capsule.waits]).toEqual([RISTRETTO.pink.deep.words, "#FFFFFF"]);
+  }
+  expect(inkColours(false)).toMatchObject({ fill: RISTRETTO_TEXT, text: "#FFFFFF" });
+  expect(inkColours(true)).toMatchObject({ fill: "#F4F5F8", text: RISTRETTO_TEXT });
+  for (const dark of [false, true]) {
+    const capsule = inkColours(dark);
+    expect(contrastRatio(capsule.text, capsule.fill)).toBeGreaterThanOrEqual(7);
+    // Soft words are words: 4.5:1 (CO-6, D870); the check and the waiting dot are marks: 3:1 on the capsule.
+    expect(contrastRatio(capsule.soft, capsule.fill)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(capsule.ok, capsule.fill)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(capsule.waits, capsule.fill)).toBeGreaterThanOrEqual(3);
+  }
 });
+
+const RISTRETTO_TEXT = "#3D3F56";
 
 test("the dots are dots at rest and bars with the voice, the middle one tallest", () => {
   expect(dotHeights(0)).toEqual([4, 4, 4, 4, 4]);

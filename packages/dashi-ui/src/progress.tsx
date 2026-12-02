@@ -1,7 +1,8 @@
 /**
  * The one progress control (docs/design.html, PA-5), as a bar or a spinner.
- * A bar with a `value` fills to it, in ink on its track (Q3: never the
- * accent); without one (`null`) an ink segment
+ * A bar with a `value` fills to it on its track in the accent, a line (CO-2,
+ * CO-10: its ink by day, its Dark tone by night), or in the agents' mauve for
+ * an agent's run (`tone="agent"`, CO-3); without one (`null`) a segment
  * slides across and back, so a wait that can't say how long still shows it
  * is working. The spinner is for a wait with nothing to measure, in a row or
  * beside a word. `Loading` stands in for content that is on its way, and
@@ -54,10 +55,13 @@ export interface ProgressBarProps {
   testID?: string;
   /** What is going on, for screen readers ("Downloading Notes"); the share done is said after it. */
   label?: string;
+  /** Whose progress: the person's (the accent) or an agent's run (mauve, whatever the accent). */
+  tone?: "accent" | "agent";
 }
 
-export function ProgressBar({ value, width, size = "small", testID = "progress", label }: ProgressBarProps) {
+export function ProgressBar({ value, width, size = "small", testID = "progress", label, tone = "accent" }: ProgressBarProps) {
   const colors = useColors();
+  const fill = tone === "agent" ? colors.agentInk : colors.accentInk;
   const tick = useTick(value === null, SWEEP_TICKS);
   const height = size === "small" ? PROGRESS_BAR.small : PROGRESS_BAR.regular;
   // In shares of the track, so the bar needs no measuring: a spacer, then the lit part.
@@ -79,7 +83,7 @@ export function ProgressBar({ value, width, size = "small", testID = "progress",
       }}
     >
       <View style={{ width: `${before}%`, flexShrink: 0 }} />
-      {lit > 0 && <View style={{ width: `${lit}%`, minWidth: height, flexShrink: 0, borderRadius: pill(height), backgroundColor: colors.text }} />}
+      {lit > 0 && <View style={{ width: `${lit}%`, minWidth: height, flexShrink: 0, borderRadius: pill(height), backgroundColor: fill }} />}
     </View>
   );
 }

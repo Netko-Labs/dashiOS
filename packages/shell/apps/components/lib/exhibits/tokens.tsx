@@ -1,21 +1,23 @@
 /**
- * The gallery's token pages: every color of the palette, the grounds, the
- * tints, and the type, each drawn from @dashi/ui's own values in the mode of
- * its column, with its name and its value.
+ * The gallery's token pages: every color of the palette, the grounds,
+ * Ristretto's fifteen by the job each does, and the type, each drawn from
+ * @dashi/ui's own values in the mode of its column, with its name and its
+ * value.
  */
 
 import {
   contrastRatio,
-  ON_TINT,
+  ON_COLOUR,
   type Palette,
   RADIUS,
+  RISTRETTO_NAMES,
   SPACE,
   type Surface,
   TEXT_SIZES,
-  TINT_ORDER,
-  TINTS,
   TYPE,
+  toneOf,
   useColors,
+  useDark,
   useSurface,
   WEIGHT,
 } from "@dashi/ui";
@@ -52,8 +54,19 @@ function Swatch({ name, color, ratio }: { name: string; color: string; ratio?: n
   );
 }
 
-/** The inks text is drawn in: their contrast on the window is worth showing beside them. */
-const INKS: ReadonlySet<keyof Palette> = new Set(["text", "textMuted", "textDisabled", "ume", "broth", "moss", "criticalInk", "agentInk", "onSelection"]);
+/** The words text is drawn in: their contrast on the window is worth showing beside them. */
+const WORDS: ReadonlySet<keyof Palette> = new Set([
+  "text",
+  "textMuted",
+  "textDisabled",
+  "error",
+  "warning",
+  "success",
+  "attention",
+  "link",
+  "agentInk",
+  "accentInk",
+]);
 
 function PaletteSwatches() {
   const colors = useColors();
@@ -61,7 +74,7 @@ function PaletteSwatches() {
   return (
     <View style={{ flexDirection: "column", gap: SPACE.xxs }}>
       {(Object.keys(colors) as Array<keyof Palette>).map((name) => (
-        <Swatch key={name} name={name} color={colors[name]} {...(INKS.has(name) ? { ratio: contrastRatio(colors[name], surface.window) } : {})} />
+        <Swatch key={name} name={name} color={colors[name]} {...(WORDS.has(name) ? { ratio: contrastRatio(colors[name], surface.window) } : {})} />
       ))}
     </View>
   );
@@ -98,27 +111,33 @@ export function GroundsPage() {
   );
 }
 
-export function TintsPage() {
+/** One of Ristretto's fifteen in the column's mode: its fill under a white letter, its name, its mark and its ink. */
+function Tone({ name }: { name: (typeof RISTRETTO_NAMES)[number] }) {
+  const colors = useColors();
+  const tone = toneOf(name, useDark());
+  return (
+    <View style={{ width: 72, flexDirection: "column", alignItems: "center", gap: SPACE.xs }}>
+      <View style={{ width: 44, height: 44, borderRadius: RADIUS.card, alignItems: "center", justifyContent: "center", backgroundColor: tone.fill }}>
+        <Text style={{ fontSize: TYPE.heading.size, fontWeight: WEIGHT.bold, color: ON_COLOUR }}>{name.slice(0, 1).toUpperCase()}</Text>
+      </View>
+      <Text style={{ fontSize: TYPE.caption.size, color: colors.text }}>{name}</Text>
+      <Text style={{ fontSize: TYPE.caption.size, color: tone.ink, fontFamily: "monospace" }}>{tone.mark}</Text>
+    </View>
+  );
+}
+
+export function RistrettoPage() {
   return (
     <PageBody>
-      <Exhibit title="Tints" note="Color that only tells things apart, never a job color, in the order a list takes them. White reads on every one.">
-        <Inked>
-          {(colors) => (
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACE.gap }}>
-              {TINT_ORDER.map((name) => (
-                <View key={name} style={{ width: 72, flexDirection: "column", alignItems: "center", gap: SPACE.xs }}>
-                  <View
-                    style={{ width: 44, height: 44, borderRadius: RADIUS.card, alignItems: "center", justifyContent: "center", backgroundColor: TINTS[name] }}
-                  >
-                    <Text style={{ fontSize: TYPE.heading.size, fontWeight: WEIGHT.bold, color: ON_TINT }}>{name.slice(0, 1).toUpperCase()}</Text>
-                  </View>
-                  <Text style={{ fontSize: TYPE.caption.size, color: colors.text }}>{name}</Text>
-                  <Text style={{ fontSize: TYPE.caption.size, color: colors.textMuted, fontFamily: "monospace" }}>{TINTS[name]}</Text>
-                </View>
-              ))}
-            </View>
-          )}
-        </Inked>
+      <Exhibit
+        title="Ristretto"
+        note="The fifteen (theme/ristretto.ts), each by its job in this mode: its fill under white words, its mark's value in its ink. Colour that only tells things apart takes them in CO-16's order."
+      >
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACE.gap }}>
+          {RISTRETTO_NAMES.map((name) => (
+            <Tone key={name} name={name} />
+          ))}
+        </View>
       </Exhibit>
     </PageBody>
   );

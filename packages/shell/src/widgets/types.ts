@@ -1,6 +1,6 @@
 /** The widgets' data: what a placed widget is, its size, and where it goes. */
 
-import type { InkName } from "@dashi/ui";
+import type { RistrettoName } from "@dashi/ui";
 import type { GlyphName } from "../shared/inks/index.ts";
 
 /** Sizes in words (round five, #26), on a grid of 80-point cells 12 apart in the area's 356 column. */
@@ -37,8 +37,8 @@ export interface Placement {
 export interface WidgetInfo {
   kind: WidgetKind;
   name: string;
-  /** Its category's ink; null prints in plain ink (Clock, Notes, System, every extension). */
-  ink: InkName | null;
+  /** The Ristretto colour it wears (CO-11, D843); null for none (Rundown, Clock, World Clocks, every extension). */
+  colour: RistrettoName | null;
   glyph: GlyphName;
   /** The sizes it offers; the first is the one it is added in. */
   sizes: readonly WidgetSize[];

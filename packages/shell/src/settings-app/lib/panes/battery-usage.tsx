@@ -5,7 +5,7 @@
  * the apps using the most processor time over the last minutes.
  */
 
-import { INFO, pill, RADIUS, SPACE, TINTS, TYPE, WARNING } from "@dashi/ui";
+import { INFO, pill, RADIUS, SPACE, TYPE, toneOf, useDark, WARNING } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { chargingBand, drawChart, drawMax, levelChart } from "../../../battery/chart.ts";
@@ -22,12 +22,13 @@ import { ListRow, Value } from "./parts.tsx";
 const TIP = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M8 1.5l1.6 4.9 4.9 1.6-4.9 1.6L8 14.5l-1.6-4.9L1.5 8l4.9-1.6z" fill="#000"/></svg>`;
 
 /**
- * The charts' colours (CO-13: readings are ink or a Tint, never the on
- * colour or the accent, never another platform's): the charge in ink, the
- * stretches on power in matcha (Battery & Power's tint), the draw in mizu,
- * the chart order's first.
+ * The charts' colours (CO-13, CO-16: a reading wears its app's colour, never
+ * the accent; the series after it take Ristretto's order): the charge in the
+ * battery's green, the stretches on power in blue, the draw in red; an app's
+ * processor time the processor's green. Marks: each colour's Light tone by
+ * day, its Dark tone by night.
  */
-const SERIES = { power: TINTS.matcha, draw: TINTS.mizu } as const;
+const SERIES = { charge: "green", power: "blue", draw: "red", apps: "green" } as const;
 
 /**
  * The charts' measures: the width before the card is laid out (then the
@@ -43,12 +44,12 @@ function powerLine(watts: number | null, state: string): string {
   return "On power";
 }
 
-/** The insights, as list rows: a glyph in a knob's slot (its job's colour: a warning ume, a tip or a fact muted), the finding and what it means. */
+/** The insights, as list rows: a glyph in a knob's slot (its job's colour: a warning peach, a tip or a fact muted), the finding and what it means. */
 function Insights({ items }: { items: readonly Insight[] }) {
   const colors = useColors();
   if (items.length === 0) return null;
   const glyph = { warning: WARNING, tip: TIP, info: INFO } as const;
-  const tint = { warning: colors.batteryLow, tip: colors.textMuted, info: colors.textMuted } as const;
+  const tint = { warning: colors.warning, tip: colors.textMuted, info: colors.textMuted } as const;
   return (
     <>
       <Caption above>Insights</Caption>
@@ -74,6 +75,8 @@ function Insights({ items }: { items: readonly Insight[] }) {
 
 function Charts({ state }: { state: ReturnType<typeof useBatteryMonitor> }) {
   const colors = useColors();
+  const dark = useDark();
+  const mark = (series: keyof typeof SERIES): string => toneOf(SERIES[series], dark).mark;
   const [width, setWidth] = useState<number>(CHART.width);
   // To the minute: within it a re-render draws the same SVG, and Metal keeps every drawing it is given.
   const now = Math.floor(Date.now() / 60000) * 60;
@@ -94,13 +97,13 @@ function Charts({ state }: { state: ReturnType<typeof useBatteryMonitor> }) {
       style={{ flexDirection: "column", gap: SPACE.s, paddingHorizontal: PAGE.inset, paddingVertical: SPACE.inset }}
     >
       <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: SPACE.button, rowGap: SPACE.xs, marginBottom: SPACE.xxs }}>
-        {legend(colors.text, "Charge")}
-        {legend(SERIES.power, "On power")}
-        {legend(SERIES.draw, `Draw on battery (0–${max} W)`)}
+        {legend(mark("charge"), "Charge")}
+        {legend(mark("power"), "On power")}
+        {legend(mark("draw"), `Draw on battery (0–${max} W)`)}
       </View>
-      <Svg markup={levelChart(state.samples, box(CHART.level))} width={width} height={CHART.level} color={colors.text} />
-      <Svg markup={chargingBand(state.samples, box(CHART.band), CHART.band)} width={width} height={CHART.band} color={SERIES.power} />
-      <Svg markup={drawChart(state.samples, box(CHART.draw), max)} width={width} height={CHART.draw} color={SERIES.draw} />
+      <Svg markup={levelChart(state.samples, box(CHART.level))} width={width} height={CHART.level} color={mark("charge")} />
+      <Svg markup={chargingBand(state.samples, box(CHART.band), CHART.band)} width={width} height={CHART.band} color={mark("power")} />
+      <Svg markup={drawChart(state.samples, box(CHART.draw), max)} width={width} height={CHART.draw} color={mark("draw")} />
       <View style={{ width, flexDirection: "row", justifyContent: "space-between" }}>
         {axis("24 h ago")}
         {axis("12 h ago")}
@@ -110,12 +113,13 @@ function Charts({ state }: { state: ReturnType<typeof useBatteryMonitor> }) {
   );
 }
 
-/** An app's share of the processor, as a bar in ink on the line's colour (a reading, as Sound's meters: CO-13). */
+/** An app's share of the processor, as a bar in the processor's green on the line's colour (a reading, as Sound's meters: CO-13). */
 function ShareBar({ share }: { share: number }) {
   const colors = useColors();
+  const fill = toneOf(SERIES.apps, useDark()).mark;
   return (
     <View style={{ width: CHART.barWidth, height: CHART.bar, borderRadius: pill(CHART.bar), backgroundColor: colors.separator }}>
-      <View style={{ width: `${Math.max(2, share * 100)}%`, height: CHART.bar, borderRadius: pill(CHART.bar), backgroundColor: colors.text }} />
+      <View style={{ width: `${Math.max(2, share * 100)}%`, height: CHART.bar, borderRadius: pill(CHART.bar), backgroundColor: fill }} />
     </View>
   );
 }

@@ -1,4 +1,4 @@
-import { Button, KOMBU_SEED, LOGO, SPACE, TYPE, useColors, useTitleFace } from "@dashi/ui";
+import { Button, LOGO, SPACE, TYPE, toneOf, useColors, useDark, useTitleFace } from "@dashi/ui";
 import { Svg, Text, useWindowChrome, View } from "@mirinjs/metal";
 import { useMemo } from "react";
 import { PAGE_INFO } from "../../flow.ts";
@@ -10,6 +10,7 @@ export function WelcomePage() {
   const colors = useColors();
   const info = PAGE_INFO.welcome;
   const titleFace = useTitleFace();
+  const dark = useDark();
   const { controls } = useWindowChrome();
   // Booted from the live ISO: the installer is one click away.
   const installer = useMemo(systemLiveInstaller, []);
@@ -24,8 +25,8 @@ export function WelcomePage() {
         paddingTop: controls ? 0 : SETUP_PAGE.welcomeTop,
       }}
     >
-      {/* The mark is Kombu's own constant, never the person's accent (CO-2). */}
-      <Svg markup={LOGO} size={96} color={KOMBU_SEED} />
+      {/* The bowl in Setup Assistant's own colour, rosewater, as its icon wears it (CO-17), never the person's accent (CO-2). */}
+      <Svg markup={LOGO} size={96} color={toneOf("rosewater", dark).mark} />
       <View testID="setup-title">
         <Text style={{ fontSize: TYPE.title.size, ...titleFace, color: colors.text, textAlign: "center" }}>{info.title}</Text>
       </View>

@@ -1,14 +1,19 @@
 /**
  * The grounds Dashi's windows paint on: System Settings and the first-party
  * apps. A window is opaque (it has nothing to see through), so these are solid
- * colors chosen from the palette in use; the shell's own glass (menus, the
- * Dock) paints from the palette directly.
+ * colours from Ristretto's neutrals (CO-1): the window, a card's white, and
+ * the text washed over them where a step between is needed; the sidebar
+ * without focus is the thick glass's solid twin (GL-2). The shell's own glass
+ * (menus, the Dock) paints from the palette directly.
  */
 
 import { useContext } from "react";
 import { useDark } from "./appearance.ts";
+import { GLASS } from "./glass.ts";
+import { over } from "./lib/oklch.ts";
 import { glassSurface, OnGlassContext } from "./on-glass.ts";
 import { TRUE_BLACK } from "./palette.ts";
+import { RISTRETTO_NEUTRALS } from "./ristretto.ts";
 
 export interface Surface {
   window: string;
@@ -23,16 +28,26 @@ export interface Surface {
   canvas: string;
 }
 
-export const LIGHT_SURFACE: Surface = { window: "#f5f5f7", sidebar: "#e8e8ec", card: "#ffffff", field: "#f0f0f3", stripe: "#f4f4f6", canvas: "#e4e4e8" };
+const DAY = RISTRETTO_NEUTRALS.light;
+
+/** By day: the window's cool grey, white cards, a field the window's grey sunk in its card, a stripe and the canvas the text washed in. */
+export const LIGHT_SURFACE: Surface = {
+  window: DAY.window,
+  sidebar: GLASS.levels.thick.light.solid,
+  card: DAY.card,
+  field: DAY.window,
+  stripe: over(DAY.text, 0.03, DAY.card),
+  canvas: over(DAY.text, 0.06, DAY.window),
+};
 /**
- * True black: the window is #000000, and the sidebar, a field and a stripe
- * are the first lift (#0b0b0d), a card the second (#141417), so a field in a
- * card is sunk below it. Media sits on the black itself: there is nothing
- * darker for `canvas` to be.
+ * True black: the window is #000000, a field and a stripe are Ristretto's
+ * card (#0E0E13), a card its raised step (#16161C), so a field in a card is
+ * sunk below it; the sidebar is the thick glass's solid twin. Media sits on
+ * the black itself: there is nothing darker for `canvas` to be.
  */
 export const DARK_SURFACE: Surface = {
   window: TRUE_BLACK.ground,
-  sidebar: TRUE_BLACK.lift,
+  sidebar: GLASS.levels.thick.dark.solid,
   card: TRUE_BLACK.raised,
   field: TRUE_BLACK.lift,
   stripe: TRUE_BLACK.lift,

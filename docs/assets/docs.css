@@ -1,37 +1,53 @@
 /* Dashi's developer docs: one stylesheet for every page under docs/.
    No build step and nothing fetched: the pages open from disk. The tokens
-   below mirror packages/dashi-ui/src/theme/palette.ts; when the palette
-   changes, change them here too. */
+   below mirror packages/dashi-ui/src/theme/palette.ts, which is Ristretto
+   (ristretto.ts; design.html "Colour"); when the palette changes, change
+   them here too. By night words on a colour are white on its deep tone,
+   never a dim wash (CO-14). */
 
 :root {
   color-scheme: light;
   --font: "Inter", "InterVariable", system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif;
   --mono: "JetBrains Mono", "Noto Sans Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
-  /* Ingredients */
-  --kombu: #3e8a72;
-  --kombu-light: #4a9a7e;
-  --kombu-tile-top: #5fae95;
-  --kombu-tile-bottom: #2f6f5a;
-  --ume: #d0596f;
-  --broth: #e5b13f;
-  --shiso: #6e56cf;
-  --shiso-ink: #3b2a8a;
-  --moss: #4f9a3e;
+  /* Ristretto's roles: the accent (mauve, the default) as lines and words,
+     its fill under white, its wash under the text; error, warning, success,
+     attention, links, focus and the agents. */
+  --accent: #8b00e7;
+  --accent-fill: #8b00e7;
+  --accent-fill-hover: #7c02cf;
+  --accent-wash: #8b00e733;
+  --on-wash: #3d3f56;
+  --error: #bc0021;
+  --warning: #bb5600;
+  --warning-mark: #d56400;
+  --warning-wash: #d5640024;
+  --success: #2d8400;
+  --success-wash: #3fae0424;
+  --attention: #d300b7;
+  --link: #004af0;
+  --focus: #8079ff;
+  --agents: #8b00e7;
 
-  /* Page */
-  --bg: #f5f5f7;
+  /* The names older pages use (the 0.4 and 0.5 notes, the plan, the
+     proposals, the distro spec), retired on 1 Dec: Ristretto's roles. */
+  --kombu: var(--accent);
+  --ume: var(--error);
+  --broth: var(--warning-mark);
+  --shiso: var(--agents);
+  --moss: var(--success);
+
+  /* Page: Ristretto's neutrals. */
+  --bg: #f1f2f6;
   --bg-raised: #ffffff;
-  --ink: #1d1d1f;
-  --ink-muted: #1d1d1f99;
-  --ink-faint: #1d1d1f55;
-  --line: #1d1d1f1a;
-  --line-strong: #1d1d1f2b;
-  --wash: #1d1d1f0a;
-  --glass: #f5f5f7c7;
-  --code-bg: #1d1d1f0d;
-  --accent: var(--kombu);
-  --accent-wash: #3e8a7224;
+  --ink: #3d3f56;
+  --ink-muted: #62657c;
+  --ink-faint: #9a9dae;
+  --line: #3d3f561f;
+  --line-strong: #3d3f562b;
+  --wash: #3d3f560a;
+  --glass: #f1f2f6c7;
+  --code-bg: #3d3f560d;
   --shadow-sm: 0 1px 3px #0000001a, 0 1px 2px -1px #0000001a;
   --shadow-xl: 0 20px 25px -5px #0000001a, 0 8px 10px -6px #0000001a;
 
@@ -44,20 +60,34 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #161617;
-  --bg-raised: #1f1f21;
-  --ink: #f5f5f7;
-  --ink-muted: #f5f5f799;
-  --ink-faint: #f5f5f755;
+  /* True black: the window is #000, a card Ristretto's first lift. */
+  --bg: #000000;
+  --bg-raised: #0e0e13;
+  --ink: #e4e8f7;
+  --ink-muted: #a9afc6;
+  --ink-faint: #6e7387;
   --line: #ffffff1a;
   --line-strong: #ffffff2b;
   --wash: #ffffff0d;
-  --glass: #1e1e1ecc;
+  --glass: #000000cc;
   --code-bg: #ffffff12;
-  --accent: #5fae95;
-  --accent-wash: #5fae9530;
-  --shiso: #8b76e8;
-  --shiso-ink: #cfc6f7;
+  /* Lines and words in a colour keep its bright Dark tone; whatever carries
+     words is its deep tone under white. */
+  --accent: #c273ff;
+  --accent-fill: #ad33f8;
+  --accent-fill-hover: #a01eea;
+  --accent-wash: #ad33f8;
+  --on-wash: #ffffff;
+  --error: #ff3163;
+  --warning: #ff9132;
+  --warning-mark: #ff9132;
+  --warning-wash: #b65e00;
+  --success: #7ef962;
+  --success-wash: #278900;
+  --attention: #ff98f1;
+  --link: #5e8aff;
+  --focus: #b2bdff;
+  --agents: #c273ff;
   --shadow-sm: 0 1px 3px #00000066;
   --shadow-xl: 0 20px 40px -8px #00000099;
 }
@@ -362,10 +392,12 @@ hr {
   margin: 0;
 }
 .callout.warn {
-  background: #e5b13f26;
+  background: var(--warning-wash);
+  color: var(--on-wash);
 }
 .callout.open {
-  background: #6e56cf1f;
+  background: var(--accent-wash);
+  color: var(--on-wash);
 }
 
 .do-dont {
@@ -388,18 +420,18 @@ hr {
   margin-bottom: 6px;
 }
 .do-dont .do {
-  border-top: 3px solid var(--kombu);
+  border-top: 3px solid var(--success);
 }
 .do-dont .do::before {
   content: "Do";
-  color: var(--kombu);
+  color: var(--success);
 }
 .do-dont .dont {
-  border-top: 3px solid var(--ume);
+  border-top: 3px solid var(--error);
 }
 .do-dont .dont::before {
   content: "Don't";
-  color: var(--ume);
+  color: var(--error);
 }
 .do-dont ul {
   margin: 0;
@@ -440,19 +472,16 @@ tr:hover td {
   white-space: nowrap;
 }
 .pill.done {
-  background: #3e8a7224;
-  color: var(--accent);
+  background: var(--success-wash);
+  color: var(--on-wash);
 }
 .pill.wip {
-  background: #e5b13f2e;
-  color: #a77a14;
+  background: var(--warning-wash);
+  color: var(--on-wash);
 }
 .pill.open {
-  background: #6e56cf24;
-  color: var(--shiso);
-}
-:root[data-theme="dark"] .pill.wip {
-  color: var(--broth);
+  background: var(--accent-wash);
+  color: var(--on-wash);
 }
 
 /* Segmented control and buttons, in @dashi/ui's measures. */
@@ -497,11 +526,11 @@ tr:hover td {
   text-decoration: none;
 }
 .button.primary {
-  background: var(--kombu);
+  background: var(--accent-fill);
   color: #fff;
 }
 .button.primary:hover {
-  background: #357a64;
+  background: var(--accent-fill-hover);
 }
 
 .controls-row {
@@ -515,7 +544,7 @@ tr:hover td {
 }
 
 input[type="range"] {
-  accent-color: var(--kombu);
+  accent-color: var(--accent-fill);
   width: 180px;
 }
 

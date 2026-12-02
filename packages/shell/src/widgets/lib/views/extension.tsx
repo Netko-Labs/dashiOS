@@ -1,4 +1,4 @@
-/** An outside extension's widget, drawn from its tree in Dashi's type and plain ink (it cannot ask for an ink, #30); private nodes blank on the lock screen. */
+/** An outside extension's widget, drawn from its tree in Dashi's type and the text, no colour of its own (it cannot ask for one, #30); private nodes blank on the lock screen. */
 
 import type { ViewNode } from "@dashi/applet";
 import { SPACE, TYPE } from "@dashi/ui";

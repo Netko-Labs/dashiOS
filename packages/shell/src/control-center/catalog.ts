@@ -7,9 +7,11 @@
  * (applet-controls.ts) under ids `applet:<applet id>/<control id>`.
  */
 
+import type { RistrettoName } from "@dashi/ui";
 import { ETHERNET, SUN, speakerGlyph, wifiGlyph } from "../glyphs.ts";
 import { graphicsGlyph, keyboardLightGlyph, modeGlyph } from "../laptop/glyphs.ts";
 import { MODE_LABEL, MODE_SHORT, type Mode, type ModeChoice } from "../power/modes/types.ts";
+import { type PaneId, paneColour } from "../shared/settings/index.ts";
 import type { Bars } from "../system/network.ts";
 import { BATTERY, BLUETOOTH, BOLT, CONTRAST, HOTSPOT, MIRROR, MOON, NOTE, PADLOCK, SUNSET } from "./glyphs.ts";
 import type { Layout, TileSize } from "./layout.ts";
@@ -37,6 +39,37 @@ export interface ControlInfo {
   /** The sizes it comes in, the first being the one it is added in. */
   sizes: readonly TileSize[];
   page?: ControlPageId;
+}
+
+/**
+ * The Settings pane each control's tile stands for (CC-1, D841): a tile that is on wears that pane's colour on its
+ * knob (SE-18): Wi-Fi, Ethernet and the hotspot Network's sapphire, Bluetooth blue, Display, Night Shift and
+ * Mirroring Displays' blue, Sound pink, Focus Notifications' red, Dark Appearance's lavender, Power and the
+ * battery green, Graphics green, the keyboard's light and Lock the overlay grey.
+ */
+const CONTROL_PANES: Readonly<Record<string, PaneId>> = {
+  wifi: "network",
+  ethernet: "network",
+  hotspot: "network",
+  bluetooth: "bluetooth",
+  brightness: "displays",
+  night: "displays",
+  mirror: "displays",
+  volume: "sound",
+  nowplaying: "sound",
+  focus: "notifications",
+  dark: "appearance",
+  power: "battery",
+  battery: "battery",
+  graphics: "graphics",
+  keyboard: "keyboard",
+  lock: "lock-screen",
+};
+
+/** The colour an on tile's knob wears (CC-1): its pane's; null for an applet's control, which has none and wears the accent. */
+export function controlColour(id: string): RistrettoName | null {
+  const pane = CONTROL_PANES[id];
+  return pane === undefined ? null : paneColour(pane);
 }
 
 export const SYSTEM_CONTROLS: readonly ControlInfo[] = [

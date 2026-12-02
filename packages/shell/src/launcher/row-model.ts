@@ -24,8 +24,12 @@ export interface FileRow extends FileHit {
 /** An image file, a one-color glyph drawn on a neutral tile (in a tone's ink: an extension's), an emoji, or none (a verb of the action list). */
 export type RowIcon = { image: string } | { glyph: string; tone?: Tone } | { text: string } | { none: true };
 
-/** The ink an extension's tag or glyph is drawn in (@dashi/applet's tones: Dashi's tokens for the mode drawn). */
-export type Tone = "primary" | "secondary" | "tertiary" | "accent" | "ume" | "broth" | "moss";
+/**
+ * The ink an extension's tag or glyph is drawn in: the text at three strengths, the accent, and the error, warning
+ * and success jobs (red, peach, green: CO-1), Dashi's tokens for the mode drawn. The wire's names are @dashi/applet's
+ * (tree-rows.ts maps them).
+ */
+export type Tone = "primary" | "secondary" | "tertiary" | "accent" | "error" | "warning" | "success";
 
 /** What Enter does on a row (verbs.ts adds what the action list and the other keys do). */
 export type RowAction =
@@ -91,19 +95,19 @@ export interface Row {
   badge?: string;
   /** The title in SemiBold (the answer). */
   strong?: true;
-  /** It closes or destroys something: the title is drawn in the critical color. */
+  /** It closes or destroys something: the title is drawn in red's ink (CO-7), and as any row's once chosen. */
   danger?: true;
   /** A → at the right end: Enter goes somewhere in the launcher (All apps). */
   more?: true;
   /**
-   * Shiso, agents' own color, on an agents' row only (CO-3): "ask" draws the
-   * glyph and the title in it, "dot" a dot on the icon. A selected row is
-   * still kombu: selecting is the person's.
+   * The agents' mauve, on an agents' row only (CO-3): "ask" draws the glyph
+   * and the title in it, "dot" a dot on the icon. A selected row is still the
+   * chosen row's (CO-9): selecting is the person's.
    */
   agent?: "ask" | "dot";
   /** A stop square at the right end (a running agent or task). */
   stop?: true;
-  /** It waits on the person (an agent's question): its detail is broth, the warning's ink. */
+  /** It waits on the person (an agent's question): its detail is attention's pink ink (CO-15). */
   attention?: true;
   /** Its name may be long (an extension's item): it gives way to the right end instead of running under it. */
   long?: true;

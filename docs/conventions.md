@@ -36,7 +36,9 @@ H21a to H24 are the design rules (`docs/design.html`, decisions.md D570 to
 D590): they came with the 0.10 design plan, and each runs in `bun run check`
 from the commit that adds its script (W1's `scripts/check-design-*.ts`). Their
 lists are split by workstream (`scripts/lists/<check>/W1.txt` … `W7.txt`), so
-no two branches edit the same list.
+no two branches edit the same list. Mochi (1 Dec, D830 to D859) rewrote H23 to
+its colour rules and taught H24 colours; H23's lists were seeded anew then, and
+z2 emptied them (D860): any hit fails.
 
 | # | Rule | Checked by | Run alone |
 | --- | --- | --- | --- |
@@ -55,7 +57,7 @@ no two branches edit the same list.
 | H13 | Every shell script passes `bash -n` and shellcheck (every severity). | `scripts/check-shell.ts` (`shell-parse`, `shellcheck`) | `bun scripts/check-shell.ts` |
 | H14 | Nothing generated is committed (bytecode, build output), and no file holds a merge's conflict markers; `CLAUDE.md` and `AGENTS.md` match; every version matches. | `tools/check-repo` | `tools/check-repo` |
 | H15 | Every dependency's licence is on the allowed list ("Licenses"), or listed with its reason; each package's `LICENSE.dependencies` and its spec's `License:` tag are current. | `scripts/check-licenses.ts` (`license-exceptions`); `spin/license-dependencies --check` | `bun scripts/check-licenses.ts`, `bun spin/license-dependencies --check` |
-| H16 | Heavy libraries never load at shell start (the AI SDKs are banned there); the count of library modules at start has a ceiling (Dashi's own modules don't count: splitting files adds them). | `scripts/boot-weight.ts` (`boot-weight`) | `bun scripts/boot-weight.ts` |
+| H16 | Heavy libraries never load at shell start (the AI SDKs are banned there); the count of third-party library modules at start has a ceiling (Dashi's and mirin's own modules don't count: splitting files adds them; decisions.md D2, D865). | `scripts/boot-weight.ts` (`boot-weight`) | `bun scripts/boot-weight.ts` |
 | H17 | A system service Dashi ships scores 5.0 or better on `systemd-analyze security`. | `scripts/check-units.ts` (`unit-exposure`) | `bun scripts/check-units.ts` |
 | H18 | Only a module's own files import its `lib/` (a test may, to test a private helper). `lib/` is never in a package's `exports` or `bin`, and holds no `main.ts`. | `scripts/check-modules.ts` (`lib-imports`) | `bun scripts/check-modules.ts` |
 | H19 | From outside a module, import its `index.ts`, or a file its `index.ts` re-exports; never another file inside it. A test may also import the module's `lib/`, and a nested module's public files. Only an `index.ts` (or a file a package's `exports` names) re-exports: no file keeps an old import path alive. | `scripts/check-modules.ts` (`deep-imports`, `re-exports`) | `bun scripts/check-modules.ts` |
@@ -63,8 +65,8 @@ no two branches edit the same list.
 | H21a | Colours and scales: no hex outside `packages/dashi-ui/src/theme/`; no font size off TY-1's rows, radius off RA-1, weight off TY-2, shadow off DE-1 (design.html CO-5, TK-1). | `scripts/check-design-values.ts`, per workstream (`scripts/lists/h21/W1.txt` … `W7.txt`) | `bun scripts/check-design-values.ts` |
 | H21b | Every measure is a token: no literal for a font size, line height, spacing, radius, opacity, weight or shadow in a style; a component's own measure is a named constant beside it in `@dashi/ui` (a SCREAMING_CASE `const` at its file's top level). 0, `"auto"`, a percentage, a 1 px hairline's offset and a negated token (`-SPACE.xs`) are no literal; timers (`…Ms`, a delay) are their module's named constants, not style measures (design.html TK-1, TY-3; decisions.md D680). | `scripts/check-design-measures.ts`, per workstream (`scripts/lists/h21b/W1.txt` … `W7.txt`, all empty) | `bun scripts/check-design-measures.ts` |
 | H22 | Controls come from the kit: no role-drawn control, bare `TextInput` or control-named component outside `@dashi/ui`; a component that renders a kit `Sheet`, `Button`, `Chip`, `BarItem`, `Checkbox` or `PopUpButton` is not one (design.html UI-1, UI-8 to UI-15, UI-18; decisions.md D609, D634, D638). | `scripts/check-design-kit.ts`, per workstream (`scripts/lists/h22/W1.txt` … `W7.txt`) | `bun scripts/check-design-kit.ts` |
-| H23 | Colours keep their one job: the accent never paints widgets, the lock, Glance, a logo, a chart, an avatar or progress; purple only in agents' modules, Metal's ring or a field's own focus edge; no palette from another platform (design.html CO-1, CO-2, CO-10, CO-13, KB-2). Its lists hold the ten hits the plan found and only shrink, to empty; then any hit fails. | `scripts/check-design-colours.ts`, per workstream (`scripts/lists/h23/W1.txt` … `W7.txt`) | `bun scripts/check-design-colours.ts` |
-| H24 | design.html and the code agree: each measure the page binds with `data-token` holds the value of that token or constant (decisions.md D589). | `scripts/check-design-sync.ts` | `bun scripts/check-design-sync.ts` |
+| H23 | Mochi's colour rules: every colour is Ristretto's (no retired colour named: Kombu, the ingredients, the Tints, the Inks and the tally, the amber, the agents' old purple; every colour in the theme one of `ristretto.ts`'s or Frost's materials), never black on colour by night (each fill the theme gives words, read in Dark), the focus ring's colour only for the ring, no palette from another platform (design.html CO-1, CO-4, CO-14, KB-2; decisions.md D831). z2 emptied its lists (D860): any hit fails. | `scripts/check-design-colours.ts`, `scripts/design-ristretto.ts`, per workstream (`scripts/lists/h23/W1.txt` … `W7.txt`) | `bun scripts/check-design-colours.ts` |
+| H24 | design.html and the code agree: each measure or colour the page binds with `data-token` holds the value of that token or constant (a colour as its hex: `RISTRETTO.mauve.light` is `#8B00E7`; decisions.md D589, D830). | `scripts/check-design-sync.ts` | `bun scripts/check-design-sync.ts` |
 
 ### The lists
 

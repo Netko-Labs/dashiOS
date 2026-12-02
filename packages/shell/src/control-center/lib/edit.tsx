@@ -1,9 +1,9 @@
 /**
  * Edit mode's own parts under the grid (docs/design.html, "Control Center"):
  * Add, listing every control that is on this machine and not in the panel,
- * an applet's under its name, each with an ink "+" (the on colour only ever
- * means "on"); and the footer, Reset set apart from Cancel and Done, the
- * kit's panel buttons: Done ink, as the button that goes ahead, the others
+ * an applet's under its name, each with a "+" in the text's colour; and the
+ * footer, Reset set apart from Cancel and Done, the kit's panel buttons: Done
+ * the accent under white, as the button that goes ahead (SE-2), the others
  * outlined.
  */
 

@@ -36,7 +36,7 @@ export function ButtonsPage() {
     <PageBody>
       <Exhibit
         title="Button"
-        note="Ink goes ahead, ume destroys, the rest are secondary with a 3:1 edge. Each changes under the pointer (point at one) and more while held: ink steps toward the page, ume deepens. Disabled is the whole button at 40%. Tab to one for its focus ring. The Focused row only marks the state."
+        note="The accent under white goes ahead, red under white destroys, the rest are secondary with a 3:1 edge. Each changes under the pointer (point at one) and more while held: the accent and red go a step deeper, so white only gains. Disabled is the whole button at 40%. Tab to one for its focus ring. The Focused row only marks the state."
       >
         <States>
           {({ state, disabled }) => (
@@ -61,7 +61,10 @@ export function ButtonsPage() {
           )}
         </States>
       </Exhibit>
-      <Exhibit title="Button, inks" note="The widget area's (Edit widgets): a pill on the Inks' paper, ink words; the one that goes ahead is ink.">
+      <Exhibit
+        title="Button, inks"
+        note="The widget area's (Edit widgets): a pill on paper, the text's words; the one that goes ahead is the accent under white (CO-11)."
+      >
         <States>
           {({ state, disabled }) => (
             <>
@@ -81,7 +84,7 @@ export function ButtonsPage() {
           )}
         </States>
       </Exhibit>
-      <Exhibit title="Default button" note="A secondary button Enter presses wears a 2 px ink edge: a destructive sheet's Cancel.">
+      <Exhibit title="Default button" note="A secondary button Enter presses wears a 2 px edge in the accent: a destructive sheet's Cancel.">
         <States states={["enabled", "pressed", "disabled"]}>
           {({ state, disabled }) => <Button testID={`button:${state}:default`} label="Cancel" isDefault disabled={disabled} onPress={noop} />}
         </States>
@@ -170,7 +173,7 @@ export function PickersPage() {
           )}
         </States>
       </Exhibit>
-      <Exhibit title="Choice pills" note="Two to six options in a settings row; the chosen one is kombu.">
+      <Exhibit title="Choice pills" note="Two to six options in a settings row; the chosen one is the accent under white.">
         <States states={["enabled", "pressed", "focused", "disabled"]}>
           {({ state, disabled }) => <Choices testID={`choices:${state}`} options={SIZES} value={pill} onChange={setPill} disabled={disabled} />}
         </States>
@@ -199,7 +202,7 @@ export function SwitchesPage() {
   const [volume, setVolume] = useState(0.6);
   return (
     <PageBody>
-      <Exhibit title="Switch" note="On is kombu with the knob at the end.">
+      <Exhibit title="Switch" note="On is the accent with the knob at the end (by night its deep tone).">
         <States states={["enabled", "focused", "disabled"]}>
           {({ state, disabled }) => (
             <>
@@ -209,7 +212,7 @@ export function SwitchesPage() {
           )}
         </States>
       </Exhibit>
-      <Exhibit title="Switch, inks" note="The widget area's (the gallery's May go on air): ink and paper, never the accent.">
+      <Exhibit title="Switch, inks" note="The widget area's (the gallery's May go on air): on in the accent, as every kit control in a widget (CO-11).">
         <States states={["enabled", "focused", "disabled"]}>
           {({ state, disabled }) => <Switch testID={`switch-inks:${state}`} look="inks" on={on} onChange={setOn} disabled={disabled} />}
         </States>
@@ -239,7 +242,7 @@ export function FieldsPage() {
     <PageBody>
       <Exhibit
         title="Text field"
-        note="Its edge is the focus ring's purple while it has the keyboard, ume while what it holds is wrong; a glyph over its start; a line under it."
+        note="Its edge is the focus ring's lavender while it has the keyboard, red while what it holds is wrong; a glyph over its start; a line under it."
       >
         <TextField testID="field:text" value={text} onChangeText={setText} width={220} />
         <TextField testID="field:empty" value="" placeholder="Name" onChangeText={noop} width={220} />

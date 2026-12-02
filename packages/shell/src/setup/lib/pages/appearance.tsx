@@ -20,7 +20,7 @@ export function AppearancePage({ ctx }: { ctx: SetupContext }) {
       </Group>
       <View style={{ flexShrink: 0 }}>
         <Text style={{ fontSize: TYPE.caption.size, color: colors.textMuted }}>
-          Auto turns Dark Mode on at 7 PM and off at 7 AM. Accent color is Kombu, a green from Japanese cooking.
+          Auto turns Dark Mode on at 7 PM and off at 7 AM. The accent colour is mauve; Settings › Appearance offers nine more.
         </Text>
       </View>
     </>

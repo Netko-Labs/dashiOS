@@ -10,21 +10,7 @@
  * so in one muted line (EmptyState's panel form, PA-7).
  */
 
-import {
-  EmptyState,
-  glyphs,
-  MENU_SEPARATOR,
-  type MenuEntry,
-  RADIUS,
-  rowLook,
-  SelectionBar,
-  SPACE,
-  ToolbarButton,
-  TYPE,
-  useColors,
-  useSurface,
-  WEIGHT,
-} from "@dashi/ui";
+import { EmptyState, glyphs, MENU_SEPARATOR, type MenuEntry, RADIUS, rowLook, SPACE, ToolbarButton, TYPE, useColors, useSurface, WEIGHT } from "@dashi/ui";
 import { ScrollView, Text, View } from "@mirinjs/metal";
 import { formatResult } from "./format.ts";
 import { TAPE_WIDTH } from "./layout.ts";
@@ -101,7 +87,6 @@ function TapeRow({
         hoverBackgroundColor: look.hover,
       }}
     >
-      {chosen && <SelectionBar />}
       <Text style={{ fontSize: TYPE.secondary.size, color: look.quiet, textAlign: "right" }}>{sum}</Text>
       {/* No line limit: the host measures a one-line clamp in a stretched, right-aligned column too narrow and draws only "…" (review 21). */}
       <Text style={{ fontSize: TYPE.heading.size, color: look.ink, textAlign: "right" }}>{result}</Text>

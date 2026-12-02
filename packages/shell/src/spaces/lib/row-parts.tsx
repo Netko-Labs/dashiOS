@@ -109,7 +109,12 @@ export function RowName(props: {
     >
       <Text
         numberOfLines={1}
-        style={{ fontSize: TYPE.body.size, fontWeight: isCurrent ? WEIGHT.semibold : WEIGHT.regular, color: colors.text, textAlign: "center" }}
+        style={{
+          fontSize: TYPE.body.size,
+          fontWeight: isCurrent ? WEIGHT.semibold : WEIGHT.regular,
+          color: isCurrent ? colors.onSelection : colors.text,
+          textAlign: "center",
+        }}
       >
         {props.label}
       </Text>

@@ -1,13 +1,13 @@
 /**
  * Glance on any screen (LK-3, lock-v3 C and #narrow, decisions.md D803, D806): the split lock's left half on
- * black, in Dark's inks whatever the mode (the clock `#A3A3A1`, the words their secondary): the day and
+ * black, in Ristretto's Dark neutrals whatever the mode (the clock and the figure faint, the words sub): the day and
  * the clock where the lock draws them, and Today folded into words where Today is: the next event as a
  * figure line (else what is on air), then the facts with their glyphs: the event within the hour and a
  * half, the notifications' count, the song (glance-words.ts). Everything moves a few points each
  * minute so no pixel burns in (`glanceNudge`); any key or press wakes the lock as it was.
  */
 
-import { inkTokens, LockClock, type LockLayout, SPACE, TYPE } from "@dashi/ui";
+import { LockClock, type LockLayout, RISTRETTO_NEUTRALS, SPACE, TYPE } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { glyph } from "../../shared/inks/index.ts";
 import { onAirWords, useSecondTick } from "../../tally/index.ts";
@@ -29,7 +29,7 @@ export interface SplitGlanceProps {
 
 export function SplitGlance({ day, layout, nudge, eventsShown }: SplitGlanceProps) {
   const { now, hour24, tally, hub } = useWidgetEnv();
-  const inks = inkTokens("dark");
+  const night = RISTRETTO_NEUTRALS.dark;
   const item = tally.item;
   const tick = useSecondTick(item?.countdown !== undefined);
   const display = useClockDisplay();
@@ -37,24 +37,24 @@ export function SplitGlance({ day, layout, nudge, eventsShown }: SplitGlanceProp
   const count = notes.reduce((sum, note) => sum + note.count, 0);
   const playing = useSource(hub?.media, null);
   const next = glanceNext(hub?.occurrences() ?? [], now, hour24, eventsShown);
-  const words = { fontSize: TYPE.heading.size, color: inks.text.secondary } as const;
+  const words = { fontSize: TYPE.heading.size, color: night.sub } as const;
   // Where Today is: the pane's middle at the right, or under the left half where the sheet would be.
   const place = layout.glance.top === null ? ({ top: nudge.y, bottom: 0, justifyContent: "center" } as const) : { top: layout.glance.top + nudge.y };
   return (
     <>
       <View style={{ position: "absolute", left: layout.inset + nudge.x, top: layout.top + nudge.y }}>
-        <LockClock day={day} time={lockTime(now, hour24)} ink={inks.text.tertiary} display={display} clock={layout.clock} testID="glance-clock" />
+        <LockClock day={day} time={lockTime(now, hour24)} ink={night.faint} display={display} clock={layout.clock} testID="glance-clock" />
       </View>
       <View testID="glance-today" style={{ position: "absolute", left: layout.glance.left + nudge.x, ...place, gap: SPACE.inset }}>
         {next ? (
           <View testID="glance-next" style={{ flexDirection: "row", alignItems: "center", gap: SPACE.inset }}>
-            <Text style={{ fontSize: TYPE.figure.size, color: inks.text.tertiary }}>{next.figure}</Text>
+            <Text style={{ fontSize: TYPE.figure.size, color: night.faint }}>{next.figure}</Text>
             <Text numberOfLines={1} style={words}>
               {next.words}
             </Text>
           </View>
         ) : item ? (
-          <Text style={{ fontSize: TYPE.title.size, color: inks.text.tertiary }}>{onAirWords(item, tick)}</Text>
+          <Text style={{ fontSize: TYPE.title.size, color: night.faint }}>{onAirWords(item, tick)}</Text>
         ) : null}
         <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.page }}>
           {next?.soon ? <Fact glyphName="cal" words={next.soon} style={words} /> : null}

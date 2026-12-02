@@ -45,8 +45,8 @@ for (const [language, question] of [
     expect(title?.children).toEqual([question]);
     // Every word is drawn: not cut to one line.
     expect(title?.props.truncate).toBeUndefined();
-    // The words give way to the key; the key never gives way.
-    const [, words, end] = row.children as Node[];
+    // The words give way to the key; the key never gives way (no bar leads a chosen row: CO-9).
+    const [words, end] = row.children as Node[];
     expect((words?.children[0] as Node).props.shrink).toBe(true);
     expect(end?.props.shrink).toBe(false);
     expect(JSON.stringify(end)).toContain("svg");

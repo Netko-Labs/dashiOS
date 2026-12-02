@@ -8,7 +8,7 @@
  * names a change in Title Case, as menus do ("Undo Text Size").
  */
 
-import { colourOfHex, presetCharacter } from "../../../persona/index.ts";
+import { colourOf, presetCharacter } from "../../../persona/index.ts";
 import { toBcp47 } from "../../../shared/locale/index.ts";
 import { dotShape, GLYPH_NAMES, isPersonaDots, isPersonaGlyph } from "../../../shared/pill/index.ts";
 import { layoutWords, variantWords } from "../../layouts.ts";
@@ -118,7 +118,7 @@ const OWN: Readonly<Record<string, Named>> = {
   "voice.byLanguage": { name: "Speak each language in its own voice", row: "voice/each-language", unset: "on" },
   "persona.character": { name: "Character", row: "persona/character", unset: "Dashi", say: sayCharacter },
   "persona.name": { name: "Dashi's name", row: "persona/name", unset: "Dashi", say: (value) => String(value) },
-  "persona.colour": { name: "Dashi's colour", row: "persona/colour", unset: "Violet", say: (value) => colourOfHex(value)?.name ?? String(value) },
+  "persona.colour": { name: "Dashi's colour", row: "persona/colour", unset: "Mauve", say: (value) => colourOf(value)?.name ?? String(value) },
   "persona.mark": { name: "Dashi's mark", row: "persona/mark", unset: "Spark", say: (value) => (isPersonaGlyph(value) ? GLYPH_NAMES[value] : plain(value)) },
   "persona.dots": {
     name: "Dashi's dots",

@@ -134,7 +134,7 @@ export function EventSheet({ draft: initial, calendars, prefs, firstDay = 1, edi
       </ScrollView>
       {problem !== null && (
         <View testID="event-problem" style={{ flexShrink: 0 }}>
-          <Text style={{ fontSize: TYPE.secondary.size, color: colors.ume }}>{problem}</Text>
+          <Text style={{ fontSize: TYPE.secondary.size, color: colors.error }}>{problem}</Text>
         </View>
       )}
       <SheetButtons editing={editing !== null} problem={problem !== null} onDelete={onDelete} onCancel={onCancel} onSave={save} />

@@ -1,10 +1,11 @@
 /**
  * An item's icon as every browser draws it (IC-2): Dashi's page or folder in
  * the window's appearance, and on a page of no known category, big enough to
- * read, its extension as a label ("ERR", "DONE").
+ * read, its extension as a label ("ERR", "DONE") in white on overlay's fill,
+ * Ristretto's grey for "none" (CO-16, CO-14).
  */
 
-import { ON_TINT, RADIUS, SPACE, TINTS, useDark, WEIGHT } from "@dashi/ui";
+import { ON_COLOUR, RADIUS, SPACE, toneOf, useDark, WEIGHT } from "@dashi/ui";
 import { Image, Text, View } from "@mirinjs/metal";
 import { type FileItem, splitName } from "../files/index.ts";
 import { iconKind } from "./lib/file-icons.ts";
@@ -37,10 +38,10 @@ export function FileIcon({ item, size, emblems }: { item: Pick<FileItem, "kind" 
             bottom: Math.round(size * 0.2),
             paddingHorizontal: Math.max(ICON_LABEL.padding, Math.round(size * ICON_LABEL.paddingShare)),
             borderRadius: RADIUS.thumb,
-            backgroundColor: TINTS.goma,
+            backgroundColor: toneOf("overlay", dark).fill,
           }}
         >
-          <Text style={{ fontSize: Math.max(ICON_LABEL.least, Math.round(size * ICON_LABEL.share)), fontWeight: WEIGHT.bold, color: ON_TINT }}>{label}</Text>
+          <Text style={{ fontSize: Math.max(ICON_LABEL.least, Math.round(size * ICON_LABEL.share)), fontWeight: WEIGHT.bold, color: ON_COLOUR }}>{label}</Text>
         </View>
       )}
     </View>

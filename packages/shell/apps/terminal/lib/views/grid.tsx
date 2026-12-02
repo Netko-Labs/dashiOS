@@ -1,9 +1,10 @@
 /**
  * The tab in front: its grid of rows (line.tsx), drawn on the terminal's
  * ground, and what sits over it. The margin on the left holds each
- * command's mark from the shell integration: ume for a command that failed,
- * and for any of them a press selects its output. The cursor is drawn in
- * the grid's ink, the letter under a block cursor in the ground's color (R5).
+ * command's mark from the shell integration: red for a command that failed
+ * (its Light tone by day, its Dark tone by night), and for any of them a
+ * press selects its output. The cursor is rosewater (D854), the letter under
+ * a block cursor in the ground's colour.
  * A thin bar on the right edge shows where the view is while it is scrolled
  * back; the grid's size shows for a moment while the window is resized; the
  * bell flashes the grid's edge in its ink. A tab whose engine went away
@@ -13,10 +14,10 @@
  * and the rows that changed, nothing else.
  */
 
-import { OPACITY, pill, SPACE, useColors, WEIGHT } from "@dashi/ui";
+import { OPACITY, pill, SPACE, useColors, useDark, WEIGHT } from "@dashi/ui";
 import { type Bounds, type KeyDownInfo, type PointerInfo, Text, View } from "@mirinjs/metal";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { TerminalPalette } from "../palette.ts";
+import { contrast, type TerminalPalette } from "../palette.ts";
 import { cellAt, cellText, type Screen, scrolledBack } from "../screen.ts";
 import { type ScreenStore, useScreen } from "../store.ts";
 import { SizeNote } from "./grid-notes.tsx";
@@ -70,8 +71,13 @@ export interface GridProps {
 export function Grid({ store, id, cell, palette, bells, lost, onKeyDown, onSelect, onWheel, onMark, onContextMenu, onLayout }: GridProps) {
   const colors = useColors();
   const screen = useScreen(store, id);
+  // Selected letters are white on the accent's deep tone by night (CO-9).
+  const selectionInk = useDark() ? colors.onSelection : null;
   // One object while nothing it is made of changes, so the rows' memo holds.
-  const look = useMemo(() => lookFor(palette, colors.textSelection, screen.ink, screen.ground), [palette, colors.textSelection, screen.ink, screen.ground]);
+  const look = useMemo(
+    () => lookFor(palette, colors.textSelection, screen.ink, screen.ground, selectionInk),
+    [palette, colors.textSelection, screen.ink, screen.ground, selectionInk],
+  );
   const grid = useRef<Bounds | null>(null);
   const lastPress = useRef({ at: 0, x: -1, y: -1, clicks: 0 });
   const size = useShownSize(screen.cols, screen.rows);
@@ -105,7 +111,7 @@ export function Grid({ store, id, cell, palette, bells, lost, onKeyDown, onSelec
       }}
       onContextMenu={(event) => onContextMenu(event.x, event.y)}
     >
-      <Marks screen={screen} cell={cell} failed={colors.ume} hover={colors.separator} onMark={onMark} />
+      <Marks screen={screen} cell={cell} failed={colors.error} hover={colors.separator} onMark={onMark} />
       <View
         testID="terminal-grid"
         style={{ flex: 1, position: "relative", overflow: "hidden" }}
@@ -166,14 +172,19 @@ function Marks({ screen, cell, failed, hover, onMark }: { screen: Screen; cell: 
 }
 
 /**
- * The cursor on its cell, in the grid's ink: a block draws the letter under it
- * in the ground's color, so it is never hidden; a bar, an underline, a hollow box.
+ * The cursor on its cell, rosewater (D854): a bar, an underline or a hollow box in its tone; a block in its fill
+ * under the letter in white (D875), or under a program's own colours the inverse block, its letter the ground or
+ * the ink, whichever reads better, so it is never hidden.
  */
 function TerminalCursor({ screen, cell, look }: { screen: Screen; cell: Cell; look: Look }) {
   const { cursor } = screen;
   if (!cursor.visible) return null;
   const under = cursor.style === "block" ? cellText(screen.lines[cursor.y] ?? [], cursor.x) : null;
   const wide = under !== null && under.span.w === 2 && Array.from(under.span.s).length === 1;
+  const behind = under ? color(under.span.bg === undefined ? "bg" : under.span.bg, look, look.ground) : look.ground;
+  const block = cursor.style === "block";
+  const fill = block ? look.block.fill : look.cursor;
+  const letter = look.block.letter ?? (contrast(behind, fill) >= contrast(look.ink, fill) ? behind : look.ink);
   const width = cursor.style === "bar" ? CURSOR_LINE : cell.width * (wide ? 2 : 1);
   return (
     <View
@@ -186,7 +197,7 @@ function TerminalCursor({ screen, cell, look }: { screen: Screen; cell: Cell; lo
         height: cursor.style === "underline" ? CURSOR_LINE : cell.height,
         alignItems: "center",
         overflow: "hidden",
-        ...(cursor.style === "hollow" ? { borderWidth: SPACE.px, borderColor: look.cursor } : { backgroundColor: look.cursor }),
+        ...(cursor.style === "hollow" ? { borderWidth: SPACE.px, borderColor: look.cursor } : { backgroundColor: fill }),
       }}
     >
       {under && (
@@ -196,7 +207,7 @@ function TerminalCursor({ screen, cell, look }: { screen: Screen; cell: Cell; lo
               fontFamily: "monospace",
               fontSize: cell.fontSize,
               lineHeight: cell.height,
-              color: color(under.span.bg === undefined ? "bg" : under.span.bg, look, look.ground),
+              color: letter,
               fontWeight: under.span.b ? WEIGHT.bold : WEIGHT.regular,
               fontStyle: under.span.i ? "italic" : "normal",
             }}

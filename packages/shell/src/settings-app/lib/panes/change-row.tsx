@@ -2,7 +2,7 @@
  * One entry of Settings' change log (changes/), as Recently changed and
  * Settings › Agents list it: what it is now ("Dark Mode on", "Text size:
  * Larger"), then one plain line, who and what it was and when ("by you ·
- * was on, 10 min ago"; an agent by its name in shiso, as agents are marked
+ * was on, 10 min ago"; an agent by its name in the agents' mauve, as agents are marked
  * everywhere); Undo while it can be.
  * Pressing the words opens the setting's pane at its row.
  */
@@ -27,7 +27,7 @@ export function changeDetail(entry: Pick<ChangeEntry, "words" | "at">, now: numb
   return `was ${entry.words.from}, ${ago(Math.floor(entry.at / 1000), Math.floor(now / 1000))}`;
 }
 
-/** "by you · was on, 10 min ago", the agent's name in shiso. */
+/** "by you · was on, 10 min ago", the agent's name in the agents' mauve (CO-3). */
 function ChangeLine({ entry }: { entry: ChangeEntry }) {
   const colors = useColors();
   const words = { fontSize: TYPE.panel.detail.size, color: colors.textMuted } as const;

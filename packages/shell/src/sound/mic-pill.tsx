@@ -1,7 +1,8 @@
 /**
  * The menu bar's microphone indicator: while any app records from a
- * microphone, an orange pill with the microphone in it (docs/design.html,
- * "The menu bar"). It is a privacy item, as the agent mark is (MB-2): it
+ * microphone, a peach pill with the microphone in it (docs/design.html,
+ * "The menu bar"; D856: peach's wash under its ink by day, its deep tone under
+ * white by night, apart from the red of a screen seen or recorded). It is a privacy item, as the agent mark is (MB-2): it
  * never goes into "…". Pointing at it names the apps in the bar's tooltip;
  * a click opens Control Center's Sound page, which lists them under "Using
  * the microphone". Recording this computer's own sound is not the
@@ -40,7 +41,7 @@ export function MicIndicator({ words, onPress, onTip }: MicPillProps) {
       width={MIC_PILL.glyph + 2 * MIC_PILL.inset}
       glyphSize={MIC_PILL.glyph}
       ground={colors.microphoneWash}
-      ink={colors.microphone}
+      ink={colors.onMicrophoneWash}
       focusable={false}
       onLayout={(bounds) => {
         laid.current = bounds;

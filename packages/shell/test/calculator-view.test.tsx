@@ -2,6 +2,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { lightColors } from "@dashi/ui";
 import { type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
 import { fitFontSize, textEms } from "../apps/calculator/lib/format.ts";
 import { MIN_SIZE, PAD } from "../apps/calculator/lib/layout.ts";
@@ -141,9 +142,9 @@ test("the window's size comes from its layout: square keys, centred, and one rig
   const line = findView(tree, (node) => node.props?.id === calc.node("line"));
   expect(line?.props?.align).toBe("right");
   expect(line?.props?.widthPercent).toBe(1);
-  // = is ink, not kombu: kombu means on.
+  // = goes ahead: the primary, the accent under white (UI-8, D833).
   const equals = findView(tree, (node) => node.props?.id === calc.node("key:equals"));
-  expect(equals?.props?.background).toBe("#1d1d1f");
+  expect(equals?.props?.background).toBe(lightColors.primary);
   // The size is not the Calculator's to remember (the shell keeps the frame): nothing is written for it.
   await settle(450);
   expect(calc.kept.at(-1)).not.toHaveProperty("size");

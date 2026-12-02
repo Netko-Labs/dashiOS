@@ -1,29 +1,36 @@
-// Control Center's tiles in the kit (UI-1, CC-1): each named for screen readers with its state; on wears
-// the one on; the battery's bar is ink, a reading, never on; a dimmed tile is an applet's not running.
+// Control Center's tiles in the kit (UI-1, CC-1): each named for screen readers with its state; on, its knob
+// wears its pane's colour under a white glyph and the tile stays glass (D841); the battery's bar is a reading,
+// never on; a dimmed tile is an applet's not running.
 import { expect, test } from "bun:test";
 import { View } from "@mirinjs/metal";
 import { SEARCH } from "../src/glyphs.ts";
 import { KNOB_BUTTON, KnobButton } from "../src/panel/knob-button.tsx";
+import { LimitBar } from "../src/panel/parts.tsx";
 import { BatteryTile, RoundTile, SliderTile, TILE, WideTile } from "../src/panel/tiles.tsx";
 import { Switch } from "../src/switch.tsx";
 import { LIGHT_CONTROLS } from "../src/theme/controls.ts";
+import { ON_COLOUR, toneOf } from "../src/theme/tones.ts";
 import { noop } from "./support/controls-view.ts";
 import { fakeClockEachTest } from "./support/time.ts";
 import { sent, words } from "./support/tree.ts";
 
 fakeClockEachTest();
 
-const look = (testID: string, on: boolean, dim = false) => ({ testID, title: "Wi-Fi", detail: "Home", glyph: SEARCH, on, dim });
+const look = (testID: string, on: boolean, dim = false) => ({ testID, title: "Wi-Fi", detail: "Home", glyph: SEARCH, on, dim, colour: "sapphire" as const });
 
-test("a wide tile: a switch when its knob toggles, on in the one on, its knob a switch of its own", async () => {
+test("a wide tile: a switch when its knob toggles, its knob on in its pane's colour, the tile glass", async () => {
   const { node, root } = await sent(
     <View>
       <WideTile look={look("wide-on", true)} onToggle={noop} onOpen={noop} />
       <WideTile look={look("wide-off", false)} onToggle={noop} />
+      <WideTile look={{ ...look("applet", true), colour: null }} onToggle={noop} />
     </View>,
   );
-  expect(node("wide-on")?.props).toMatchObject({ background: LIGHT_CONTROLS.on, access: { role: "button", label: "Wi-Fi" } });
-  expect(node("wide-on-knob")?.props).toMatchObject({ access: { role: "switch", label: "Wi-Fi", checked: true } });
+  expect(node("wide-on")?.props).toMatchObject({ background: LIGHT_CONTROLS.off, access: { role: "button", label: "Wi-Fi" } });
+  expect(node("wide-on-knob")?.props).toMatchObject({ background: toneOf("sapphire", false).tile, access: { role: "switch", label: "Wi-Fi", checked: true } });
+  expect(JSON.stringify(node("wide-on-knob"))).toContain(`"color":"${ON_COLOUR}"`);
+  // An applet's tile has no pane: its knob wears the accent.
+  expect(node("applet-knob")?.props.background).toBe(LIGHT_CONTROLS.on);
   expect(node("wide-off")?.props).toMatchObject({ background: LIGHT_CONTROLS.off, access: { role: "switch", checked: false } });
   expect(node("wide-off-knob")?.props).toMatchObject({ width: TILE.knob, cornerRadius: TILE.knob / 2 });
   expect(words(node("wide-on"))).toEqual(["Wi-Fi", "Home"]);
@@ -38,7 +45,8 @@ test("a round tile is a switch; a dimmed one is half there", async () => {
     </View>,
   );
   expect(node("round")?.props).toMatchObject({ cornerRadius: TILE.radius.off, access: { role: "switch", label: "Wi-Fi", checked: false } });
-  expect(node("dim")?.props).toMatchObject({ opacity: 0.5, background: LIGHT_CONTROLS.on });
+  expect(node("dim")?.props).toMatchObject({ opacity: 0.5, background: LIGHT_CONTROLS.off });
+  expect(node("dim-knob")?.props).toMatchObject({ width: TILE.roundKnob, background: toneOf("sapphire", false).tile });
   root.unmount();
 });
 
@@ -52,6 +60,19 @@ test("a slider tile names its level; the battery tile is a button that says its 
   expect(node("volume")?.props).toMatchObject({ access: { role: "group", label: "Sound, 50%" } });
   expect(node("cc-battery")?.props).toMatchObject({ access: { role: "button", label: "Battery 64%, 5 h" } });
   expect(words(node("cc-battery"))).toContain("64%");
+  root.unmount();
+});
+
+test("a reading's bar is the battery's green, peach under 20 % and red under 10 % (CO-13), never the accent", async () => {
+  const { json, root } = await sent(
+    <View>
+      <LimitBar percent={64} limit={null} height={8} />
+      <LimitBar percent={15} limit={null} height={8} />
+      <LimitBar percent={5} limit={null} height={8} />
+    </View>,
+  );
+  for (const name of ["green", "peach", "red"] as const) expect(json()).toContain(`"background":"${toneOf(name, false).mark}"`);
+  expect(json()).not.toContain(`"background":"${LIGHT_CONTROLS.on}"`);
   root.unmount();
 });
 

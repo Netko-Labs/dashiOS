@@ -3,10 +3,14 @@
  * (docs/design.html, "Control Center"), drawn by the panel, Settings ›
  * Control Center's editor and Sound's page alike (UI-1):
  *
- * - a **wide** tile is a pill with a round knob and its label; on, it wears
- *   the one on and its corners tighten from 28 to 18 (motion.ts). The knob
- *   toggles; the label opens the tile's page (or toggles, without one).
- * - a **round** tile is the glyph with a word under it; a press toggles.
+ * - a **wide** tile is a pill with a round knob and its label; on, its knob
+ *   wears the colour of the Settings pane it opens (CC-1, D841: the colour's
+ *   tile under a white glyph, its Light tone by day and its deep glyph tone by
+ *   night; the accent for one with no pane), the tile itself stays glass, and
+ *   its corners tighten from 28 to 18 (motion.ts). The knob toggles; the
+ *   label opens the tile's page (or toggles, without one).
+ * - a **round** tile is its glyph on a disc with a word under it, the disc
+ *   wearing its colour as a wide tile's knob does; a press toggles.
  * - a **slider** fills with ink, its level at the top at rest, its glyph on a
  *   chip at the bottom (a flat one: the label on a chip, the level at the right).
  * - the **battery** tile: the glyph, the charge, its bar in ink with a tick at
@@ -19,7 +23,7 @@ import { Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { useFocusGap } from "../frosted.tsx";
 import { fillLength, levelAt } from "../slider-math.ts";
-import { OPACITY, pill, RADIUS, SPACE, TYPE, WEIGHT } from "../theme/index.ts";
+import { type ControlPalette, ON_COLOUR, OPACITY, pill, RADIUS, type RistrettoName, SPACE, TYPE, toneOf, useDark, WEIGHT } from "../theme/index.ts";
 import { knobEdge, useControlColors } from "./colors.ts";
 import { useSpring } from "./motion.ts";
 import { GlyphDisc, InkFill, LimitBar } from "./parts.tsx";
@@ -28,6 +32,8 @@ import { GlyphDisc, InkFill, LimitBar } from "./parts.tsx";
 export const TILE = {
   radius: { off: RADIUS.panel, on: 18 },
   knob: 44,
+  /** A round tile's disc behind its glyph. */
+  roundKnob: 32,
   /** How much tighter an on knob's corner is than its tile's. */
   knobTuck: SPACE.xs,
   glyph: 18,
@@ -48,6 +54,8 @@ export interface TileLook {
   on: boolean;
   /** An applet's control while the applet isn't running: its last state, dimmed. */
   dim?: boolean;
+  /** The colour its knob wears when on (CC-1: its Settings pane's); none or null: the accent. */
+  colour?: RistrettoName | null;
 }
 
 /** A press anywhere on a round tile, or on a wide tile's knob. */
@@ -63,11 +71,19 @@ function useTileRadius(on: boolean): number {
 
 const dimmed = (dim: boolean | undefined) => (dim ? { opacity: OPACITY.half } : {});
 
+/** A knob's fill and its glyph: the pane's colour's tile under white when on (the accent without one), quiet when off. */
+function knobLook(look: TileLook, colors: ControlPalette, dark: boolean): { fill: string; glyph: string } {
+  if (!look.on) return { fill: colors.knobOff, glyph: colors.offInk };
+  if (look.colour) return { fill: toneOf(look.colour, dark).tile, glyph: ON_COLOUR };
+  return { fill: colors.on, glyph: colors.onInk };
+}
+
 export function WideTile({ look, onToggle, onOpen }: { look: TileLook } & TilePress) {
   const colors = useControlColors();
   const radius = useTileRadius(look.on);
-  const ink = look.on ? colors.onInk : colors.offInk;
-  const gap = useFocusGap(look.on, colors.onInk);
+  const knob = knobLook(look, colors, useDark());
+  const ink = colors.offInk;
+  const gap = useFocusGap(false, colors.onInk);
   return (
     <View
       testID={look.testID}
@@ -83,7 +99,7 @@ export function WideTile({ look, onToggle, onOpen }: { look: TileLook } & TilePr
         paddingLeft: SPACE.s,
         paddingRight: SPACE.button,
         borderRadius: radius,
-        backgroundColor: look.on ? colors.on : colors.off,
+        backgroundColor: colors.off,
         ...gap,
         ...dimmed(look.dim),
       }}
@@ -100,11 +116,11 @@ export function WideTile({ look, onToggle, onOpen }: { look: TileLook } & TilePr
           borderRadius: look.on ? radius - TILE.knobTuck : pill(TILE.knob),
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: look.on ? colors.knobOn : colors.knobOff,
+          backgroundColor: knob.fill,
           ...knobEdge(colors, look.on),
         }}
       >
-        <Svg markup={look.glyph} size={TILE.glyph} color={ink} />
+        <Svg markup={look.glyph} size={TILE.glyph} color={knob.glyph} />
       </View>
       <View style={{ flex: 1, flexDirection: "column", minWidth: 0, overflow: "hidden" }}>
         <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: ink }}>
@@ -123,8 +139,9 @@ export function WideTile({ look, onToggle, onOpen }: { look: TileLook } & TilePr
 export function RoundTile({ look, onToggle, onOpen }: { look: TileLook } & TilePress) {
   const colors = useControlColors();
   const radius = useTileRadius(look.on);
-  const ink = look.on ? colors.onInk : colors.offInk;
-  const gap = useFocusGap(look.on, colors.onInk);
+  const knob = knobLook(look, colors, useDark());
+  const ink = colors.offInk;
+  const gap = useFocusGap(false, colors.onInk);
   return (
     <View
       testID={look.testID}
@@ -139,12 +156,25 @@ export function RoundTile({ look, onToggle, onOpen }: { look: TileLook } & TileP
         justifyContent: "center",
         gap: SPACE.xxs,
         borderRadius: radius,
-        backgroundColor: look.on ? colors.on : colors.off,
+        backgroundColor: colors.off,
         ...gap,
         ...dimmed(look.dim),
       }}
     >
-      <Svg markup={look.glyph} size={TILE.glyph} color={ink} />
+      <View
+        testID={`${look.testID}-knob`}
+        style={{
+          width: TILE.roundKnob,
+          height: TILE.roundKnob,
+          borderRadius: pill(TILE.roundKnob),
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: knob.fill,
+          ...knobEdge(colors, look.on),
+        }}
+      >
+        <Svg markup={look.glyph} size={TILE.glyph} color={knob.glyph} />
+      </View>
       <Text
         numberOfLines={1}
         style={{ fontSize: TYPE.panel.micro.size, fontWeight: WEIGHT.semibold, color: ink, opacity: OPACITY.strong, textAlign: "center" }}

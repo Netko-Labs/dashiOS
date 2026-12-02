@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, test } from "bun:test";
-import { barItemColors, darkColors, GLASS, lightColors, paintedPalette, panelEdge, TRUE_BLACK, withAlpha } from "@dashi/ui";
+import { barItemColors, contrastRatio, darkColors, GLASS, lightColors, paintedPalette, panelEdge, TRUE_BLACK, withAlpha } from "@dashi/ui";
 import { type NativeEvent, type NativeTransport, render, View } from "@mirinjs/metal";
 import type { ReactElement } from "react";
 import { DisplayPage, FocusPage } from "../src/control-center/lib/more-pages.tsx";
@@ -80,12 +80,17 @@ describe("the bar's washes and chips (D780)", () => {
     expect(barWashes("#202020")).toEqual({ hover: "#20202014", open: "#20202024", chip: "#2020201a", chipHover: "#20202029" });
   });
 
-  test("a chip on glass: primary words whatever the tone; neutral ink 10 %, a capture's ume 20 %", () => {
-    expect(barItemColors("agent", REGULAR, true)).toEqual({ wash: REGULAR.agentWash, hover: withAlpha(REGULAR.agent, 0.3), ink: REGULAR.text });
-    expect(barItemColors("capture", REGULAR, true)).toMatchObject({ wash: withAlpha(REGULAR.ume, 0.2), ink: REGULAR.text });
+  test("a chip on glass: a colour's wash under the text by day, its deep tone under white by night (CO-14); neutral the text at 10 %", () => {
+    expect(barItemColors("agent", REGULAR, true)).toEqual({ wash: REGULAR.agentWash, hover: withAlpha(REGULAR.agent, 0.3), ink: REGULAR.onWash });
+    expect(barItemColors("capture", REGULAR, true)).toMatchObject({ wash: REGULAR.captureWash, ink: REGULAR.onWash });
     expect(barItemColors("neutral", REGULAR, true).wash).toBe(withAlpha(REGULAR.text, 0.1));
-    // Off glass, as before: the agents' own ink.
-    expect(barItemColors("agent", lightColors).ink).toBe(lightColors.agentInk);
+    expect(REGULAR.onWash).toBe(REGULAR.text);
+    // By night: white on the colour's deep tone, a step deeper under the pointer; never the colour on its own wash.
+    const night = barItemColors("capture", darkColors, true, true);
+    expect(night).toMatchObject({ wash: darkColors.captureWash, ink: "#FFFFFF" });
+    expect(contrastRatio(night.ink, night.wash)).toBeGreaterThanOrEqual(4.5);
+    expect(night.hover).not.toBe(night.wash);
+    expect(barItemColors("agent", darkColors, false, true).ink).toBe("#FFFFFF");
   });
 });
 
@@ -167,6 +172,9 @@ describe("Control Center's new pages (CC-5, CC-6)", () => {
   });
 });
 
-test("Dark's glass palette is the twin's in Dark too", () => {
-  expect(paintedPalette(darkColors, true, { level: "thin", tone: null }, true).text).not.toBe(darkColors.text);
+test("Dark's glass palette: Ristretto's words as on a window (GL-1, D838), the glass's edge and fills", () => {
+  const glass = paintedPalette(darkColors, true, { level: "thin", tone: null }, true);
+  expect([glass.text, glass.textMuted]).toEqual([darkColors.text, darkColors.textMuted]);
+  expect(glass.controlEdge).not.toBe(darkColors.controlEdge);
+  expect(glass.button).not.toBe(darkColors.button);
 });

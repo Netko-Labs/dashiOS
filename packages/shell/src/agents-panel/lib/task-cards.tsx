@@ -7,7 +7,7 @@
  * the launcher).
  */
 
-import { CHECK, CLOSE, OPACITY, RADIUS, SPACE, TYPE, useColors, useSurface, WEIGHT } from "@dashi/ui";
+import { CHECK, CLOSE, ON_COLOUR, OPACITY, RADIUS, SPACE, TYPE, toneOf, useColors, useDark, useSurface, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { cut, type TaskView } from "../../agents/index.ts";
 import { SPARK } from "../../shared/settings/index.ts";
@@ -54,9 +54,9 @@ function TaskStep({ step }: { step: TaskView["steps"][number] }) {
     <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.s, height: 18 }}>
       <View style={{ width: 12, alignItems: "center" }}>
         {mark === "" ? (
-          <View style={{ width: 7, height: 7, borderRadius: RADIUS.check, backgroundColor: kind === "running" ? colors.agent : colors.separator }} />
+          <View style={{ width: 7, height: 7, borderRadius: RADIUS.check, backgroundColor: kind === "running" ? colors.agentInk : colors.separator }} />
         ) : (
-          <Svg markup={mark} size={STEP_MARK} color={kind === "done" || kind === "skipped" ? colors.textMuted : colors.criticalInk} />
+          <Svg markup={mark} size={STEP_MARK} color={kind === "done" || kind === "skipped" ? colors.textMuted : colors.error} />
         )}
       </View>
       <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: kind === "running" || kind === "ready" ? colors.text : colors.textMuted }}>
@@ -69,6 +69,8 @@ function TaskStep({ step }: { step: TaskView["steps"][number] }) {
 export function TaskCard({ task, first, focused, tasks }: { task: TaskView; first: boolean; focused: boolean; tasks: PanelTasks }) {
   const colors = useColors();
   const surface = useSurface();
+  // An agent's tile (UI-5, CO-3): the agents' mauve under a white glyph, its deep glyph tone by night (CO-14).
+  const tile = toneOf("mauve", useDark()).tile;
   const works = taskWorks(task);
   const undos = task.steps.flatMap((step, index) => (step.undo && !step.undone ? [{ index, undo: step.undo }] : []));
   return (
@@ -79,20 +81,22 @@ export function TaskCard({ task, first, focused, tasks }: { task: TaskView; firs
         gap: SPACE.gap,
         padding: SPACE.gap,
         borderRadius: RADIUS.card,
-        // A card is a fill on the panel's glass (frost-objects board 03), a step apart from the one above.
+        // A card is a fill on the panel's glass (frost-objects board 03), a step apart from the one above; the one
+        // the panel's keys are on wears the keyboard's lavender ring (KB-2), its ground and words unchanged (D880).
         ...(first ? {} : { marginTop: SPACE.s }),
-        backgroundColor: focused ? colors.selectionWash : surface.card,
+        backgroundColor: surface.card,
+        ...(focused ? { borderWidth: SPACE.xxs, borderColor: colors.focusRing } : {}),
         ...(works ? {} : { opacity: OPACITY.soft }),
       }}
     >
-      <View style={{ width: 28, height: 28, borderRadius: RADIUS.control, alignItems: "center", justifyContent: "center", backgroundColor: colors.agentWash }}>
-        <Svg markup={SPARK} size={15} color={colors.agent} />
+      <View style={{ width: 28, height: 28, borderRadius: RADIUS.control, alignItems: "center", justifyContent: "center", backgroundColor: tile }}>
+        <Svg markup={SPARK} size={15} color={ON_COLOUR} />
       </View>
       <View style={{ flex: 1, minWidth: 0, flexDirection: "column", gap: SPACE.xxs }}>
         <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
           {cut(task.request, 60)}
         </Text>
-        <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: task.phase === "planned" ? colors.broth : colors.textMuted }}>
+        <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: task.phase === "planned" ? colors.attention : colors.textMuted }}>
           {taskLine(task)}
         </Text>
         {task.steps.map((step) => (

@@ -30,6 +30,7 @@ export function useCalendarFiles({ model, chooser, overlays }: { model: Calendar
         {
           label: "Delete Calendar…",
           onPress: () => setSheet({ kind: "delete-calendar", id: calendar.id, name: calendar.name, events: calendar.events.length }),
+          destructive: true,
         },
       ],
     });

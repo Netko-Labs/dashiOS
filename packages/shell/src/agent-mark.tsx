@@ -3,17 +3,19 @@
  * b-01, b-12, b-14): the spark on a small disc, in the bar only while
  * something acts that the person is not already watching (decisions.md
  * D261): an agent from outside, a run, Dashi kept working on its own. A
- * click opens the agents' panel. While
- * something waits on the person it turns amber with an ink line and counts
- * them; the red dot shows while an agent sees or records the screen or uses
- * its own pointer. It is the one sign of the agents connected from outside,
+ * click opens the agents' panel. At rest it is the agents' mauve (CO-3): the
+ * glyph in mauve's ink on a 20 % wash of it (by night its Dark tone on the
+ * wash over black). While something waits on the person it turns pink
+ * (CO-15, D837): pink's deep tone under a white "?" disc and a white count,
+ * in both modes; the red dot shows while an agent sees or records the screen
+ * or uses its own pointer. It is the one sign of the agents connected from outside,
  * whatever their number (decisions.md D138): while one acts, its glyph
  * stands beside the spark, with how many sessions from two, and a click
  * there opens the agents' panel. Pointing at it shows who and what in a
  * tooltip under the bar.
  */
 
-import { AMBER, CAPSULE, ON_AGENT, QUESTION, SPACE, TYPE, useBarItemColors, useColors, WEIGHT } from "@dashi/ui";
+import { CAPSULE, ON_AGENT, ON_COLOUR, QUESTION, RISTRETTO, SPACE, TYPE, useBarItemColors, useColors, useDark, WEIGHT, withAlpha } from "@dashi/ui";
 import { type Bounds, Svg, Text, View } from "@mirinjs/metal";
 import { useEffect, useRef } from "react";
 import { discGlyph } from "./agents/index.ts";
@@ -23,8 +25,11 @@ import { SPARK } from "./shared/settings/index.ts";
 /** The mark's measures (docs/design.html, "The mark"). */
 export const MARK = { height: 22, padding: SPACE.xs, disc: 18, glyph: 12, dot: 12, askDisc: 16, askGlyph: 11 } as const;
 
-/** Amber, the colour of "needs you" (SH-7: one signal, the theme's AMBER), and the ink on it. */
-const NEED = { fill: AMBER.fill, ink: AMBER.ink, glyph: AMBER.deep } as const;
+/** Pink, the colour of "needs you" (CO-15): its deep tone under white in both modes (CO-14), the "?" in it on a white disc. */
+const NEED = { fill: RISTRETTO.pink.deep.words, ink: ON_COLOUR, glyph: RISTRETTO.pink.deep.words } as const;
+
+/** The mark's wash at rest (CO-3): mauve at 20 %, its Light tone by day and its Dark tone by night. */
+const MARK_WASH = 0.2;
 
 /** The red dot: an agent sees or records the screen, or uses its pointer. Ringed in the bar's color, so it reads on the mark. */
 function RedDot() {
@@ -41,7 +46,7 @@ function RedDot() {
         borderRadius: MARK.dot / 2,
         borderWidth: 2,
         borderColor: opaque(colors.launcher),
-        backgroundColor: colors.critical,
+        backgroundColor: colors.error,
       }}
     />
   );
@@ -61,7 +66,7 @@ function Asking({ need }: { need: number }) {
           justifyContent: "center",
         }}
       >
-        <Svg markup={QUESTION} size={MARK.askGlyph} color={NEED.ink} />
+        <Svg markup={QUESTION} size={MARK.askGlyph} color={NEED.glyph} />
       </View>
       <View testID="agent-mark-count">
         <Text style={{ fontSize: TYPE.panel.detail.size, fontWeight: WEIGHT.bold, color: NEED.ink }}>{String(need)}</Text>
@@ -120,7 +125,7 @@ function Working({ ink, glyph, working }: { ink: string; glyph: string; working:
 }
 
 export interface AgentMarkProps {
-  /** How many things wait on the person: the mark turns amber and counts them. */
+  /** How many things wait on the person: the mark turns pink and counts them. */
   need: number;
   /** An agent sees or records the screen, or uses its own pointer: the red dot. */
   watching: boolean;
@@ -128,7 +133,7 @@ export interface AgentMarkProps {
   open: boolean;
   /** Something works on its own (a run, Dashi kept working): "Working" beside the mark, with its ring. */
   working?: boolean;
-  /** Dashi's colour (the persona's); the agents' purple unless set. */
+  /** Dashi's colour (the persona's), its glyph's; the agents' mauve unless set. */
   colour?: string;
   /** Dashi's glyph (the persona's mark, as SVG); the spark unless set. */
   glyph?: string;
@@ -169,7 +174,8 @@ export function AgentMark(props: AgentMarkProps) {
   }, [tip]);
   const box = (bounds?: Bounds) => bounds ?? laid.current ?? { x: 0, y: 0, width: 0, height: 0 };
   const asking = need > 0;
-  const [ink, words] = [colour ?? colors.agent, useBarItemColors("agent").ink];
+  const [ink, words] = [colour ?? colors.agentInk, useBarItemColors("agent").ink];
+  const wash = withAlpha(useDark() ? RISTRETTO.mauve.dark : RISTRETTO.mauve.light, MARK_WASH);
   // The agents' part is a press of its own; the spark keeps the field.
   const outside = !asking && agents !== undefined && agents.sessions > 0 ? agents : null;
   const press = (to: (right: number) => void) => (event: { bounds?: Bounds }) => {
@@ -202,8 +208,7 @@ export function AgentMark(props: AgentMarkProps) {
         paddingRight: asking || working || (outside && outside.sessions > 1) ? SPACE.m : MARK.padding,
         borderRadius: MARK.height / 2,
         position: "relative",
-        backgroundColor: asking ? NEED.fill : open ? ink : colors.agentWash,
-        ...(asking ? { borderWidth: 1.5, borderColor: NEED.ink } : {}),
+        backgroundColor: asking ? NEED.fill : open ? colors.agent : wash,
       }}
     >
       {asking ? (

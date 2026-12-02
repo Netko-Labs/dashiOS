@@ -48,7 +48,7 @@ function blackBody(kelvin: number): Tint {
 }
 
 /** Channel multipliers for `kelvin`, with daylight (6500 K) as no change; each at least 0.1. */
-export function tintFor(kelvin: number): Tint {
+export function gammaFor(kelvin: number): Tint {
   const k = Math.min(NEUTRAL_KELVIN, Math.max(MIN_KELVIN, kelvin));
   const white = blackBody(NEUTRAL_KELVIN);
   const color = blackBody(k);
@@ -115,7 +115,7 @@ export function startNightShift(
   /** Whether the screens took it. */
   const send = async (kelvin: number): Promise<boolean> => {
     try {
-      await compositor.gamma(tintFor(kelvin));
+      await compositor.gamma(gammaFor(kelvin));
       quiet = false;
       return true;
     } catch (error) {

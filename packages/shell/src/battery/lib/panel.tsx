@@ -11,7 +11,7 @@
  * (frost-objects board 03, D781).
  */
 
-import { Button, Frosted, LimitBar, RADIUS, SHADOW, SPACE, TYPE, tintFor, useControlColors, WEIGHT } from "@dashi/ui";
+import { Button, Frosted, LimitBar, RADIUS, SHADOW, SPACE, TYPE, toneFor, toneOf, useControlColors, useDark, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import type { MenuEntry, StatusMenuAction } from "../../menus/index.ts";
@@ -57,6 +57,7 @@ function Rows({ children, testID }: { children: ReactNode; testID: string }) {
 /** A row of the watts; an app's opens it in Activity Monitor, a Tab stop named for it. */
 function Line({ row, last, onApp }: { row: PowerRow; last: boolean; onApp: (app: { key: string; name: string }) => void }) {
   const colors = useControlColors();
+  const dark = useDark();
   const app = row.app;
   return (
     <View
@@ -74,14 +75,14 @@ function Line({ row, last, onApp }: { row: PowerRow; last: boolean; onApp: (app:
         focusRingColor: colors.focus,
       }}
     >
-      {/* A swatch for an app and for the rest of what the machine draws; the charging rows have none. */}
+      {/* A swatch for an app (a colour by its name in CO-16's order) and for the rest of what the machine draws; the charging rows have none. */}
       {(app || row.key === "other") && (
         <View
           style={{
             width: BATTERY_PANEL.swatch,
             height: BATTERY_PANEL.swatch,
             borderRadius: RADIUS.row,
-            backgroundColor: app ? tintFor(app.name) : colors.line,
+            backgroundColor: app ? toneOf(toneFor(app.name), dark).mark : colors.line,
           }}
         />
       )}

@@ -10,7 +10,7 @@
  * The page scrolls by the row's distance from its top, measured once both
  * are laid out (the scroll is relative, so a pane already scrolled works
  * too). The light is a soft wash of the page's ink (the palette's `lit`;
- * purple stays the keyboard ring's and the agents'), gone after `LIT_MS`.
+ * lavender stays the keyboard ring's), gone after `LIT_MS`.
  */
 
 import { CLEAR, SPACE, useControlColors } from "@dashi/ui";

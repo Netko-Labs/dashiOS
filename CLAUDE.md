@@ -91,7 +91,7 @@ only shrink, so fix offenders, never add them, and trim the list
 - H13: every shell script passes `bash -n` and shellcheck.
 - H14: nothing generated is committed; no conflict markers; `CLAUDE.md` and `AGENTS.md` match; versions match.
 - H15: every dependency's licence is on the allowed list, or listed with its reason.
-- H16: heavy libraries (the AI SDKs) never load at shell start; the count of library modules at start has a ceiling (Dashi's own modules don't count: splitting files adds them).
+- H16: heavy libraries (the AI SDKs) never load at shell start; the count of library modules at start has a ceiling (Dashi's and mirin's own modules don't count: splitting files adds them).
 - H17: a system service scores 5.0 or better on `systemd-analyze security`.
 - H18: only a module's own files import its `lib/`; `lib/` is never in a package's `exports` and holds no entry point.
 - H19: from outside a module, import its `index.ts` (or a file its `index.ts` re-exports), never a file inside it; only an `index.ts` re-exports.
@@ -99,8 +99,8 @@ only shrink, so fix offenders, never add them, and trim the list
 - H21a: no hex outside `@dashi/ui`'s `theme/`; no font size, radius, weight or shadow off design.html's scales (TY-1, TY-2, RA-1, DE-1).
 - H21b: every measure in a style is a token (`TYPE`, `SPACE`, `RADIUS`, `OPACITY`, `MOTION`, …) or a named constant beside its component in `@dashi/ui`.
 - H22: controls come from `@dashi/ui`: no hand-drawn control, bare `TextInput` or control-named component outside it.
-- H23: colours keep their one job: the accent never paints widgets, the lock, Glance, a logo, a chart, an avatar or progress; purple only for agents and the focus ring.
-- H24: design.html and the code agree: every measure it binds with `data-token` holds that token's value.
+- H23: Mochi's colour rules: every colour is Ristretto's (no retired colour: Kombu, the ingredients, Tints, Inks, the amber, the old purple), never black on colour by night, the focus colour only for the focus ring, no other platform's palette.
+- H24: design.html and the code agree: every measure or colour it binds with `data-token` holds that token's value.
 
 H21a to H24 are the design rules (`docs/design.html`); each runs from the commit that adds
 its `scripts/check-design-*.ts`, with one list per workstream (`scripts/lists/<check>/W1.txt` …).

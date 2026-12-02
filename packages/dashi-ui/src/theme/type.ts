@@ -25,8 +25,8 @@ export function typeAt(factor: number): TypeSet {
   if (factor === DEFAULT_TEXT_SIZE) return TYPE;
   const hit = cache.get(factor);
   if (hit) return hit;
-  const { panel, inks, ...app } = TYPE;
-  const scaled: TypeSet = { ...scaleMap(app, factor), panel: scaleMap(panel, factor), inks: scaleMap(inks, factor) };
+  const { panel, widget, ...app } = TYPE;
+  const scaled: TypeSet = { ...scaleMap(app, factor), panel: scaleMap(panel, factor), widget: scaleMap(widget, factor) };
   cache.set(factor, scaled);
   return scaled;
 }

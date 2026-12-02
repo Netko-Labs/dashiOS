@@ -61,9 +61,7 @@ export function NoteCard({ testID, icon, title, body, critical, aside, actions, 
         <AppIcon source={icon} resizeMode="contain" style={{ width: NOTE_CARD.icon, height: NOTE_CARD.icon, borderRadius: NOTE_CARD.iconRadius }} />
         <View style={{ flex: 1, flexDirection: "column", gap: NOTE_CARD.textGap, minWidth: 0 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.s, height: NOTE_CARD.summaryLine }}>
-            {critical && (
-              <View style={{ width: NOTE_CARD.critical, height: NOTE_CARD.critical, borderRadius: RADIUS.check, backgroundColor: colors.critical }} />
-            )}
+            {critical && <View style={{ width: NOTE_CARD.critical, height: NOTE_CARD.critical, borderRadius: RADIUS.check, backgroundColor: colors.error }} />}
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.bold, color: colors.text }}>
                 {title}

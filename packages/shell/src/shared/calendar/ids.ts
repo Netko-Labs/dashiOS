@@ -4,7 +4,7 @@
  * path, whoever sent it) and the color it takes.
  */
 
-import { TINT_VALUES } from "@dashi/ui";
+import { deltaE, RISTRETTO, type RistrettoName, TONE_ORDER } from "@dashi/ui";
 import { cleanName } from "./lib/ics-write.ts";
 
 export const EXTENSION = ".ics";
@@ -28,10 +28,24 @@ export function idFor(name: string): string {
 
 /**
  * The colors new calendars take in turn, and the ones the calendar sheet
- * offers: Dashi's tints (@dashi/ui), lowercase as the files keep them. No
- * red among them, since red is for deleting; a color a file brings stays.
+ * offers: Ristretto's fourteen in CO-16's order (blue, red, green, peach…),
+ * each written as its Light tone, lowercase as the files keep them. A color a
+ * file brings stays in the file and is drawn as the nearest of the fourteen
+ * (`calendarTone`).
  */
-export const PALETTE: readonly string[] = TINT_VALUES.map((value) => value.toLowerCase());
+export const PALETTE: readonly string[] = TONE_ORDER.map((name) => RISTRETTO[name].light.toLowerCase());
+
+/** The one of Ristretto's fourteen a calendar's `#rrggbb` is nearest in OKLab (CO-16, D855): what it is drawn in. */
+export function calendarTone(color: string): RistrettoName {
+  if (!/^#[0-9a-f]{6}/i.test(color)) return TONE_ORDER[0];
+  let best: RistrettoName = TONE_ORDER[0];
+  let far = Number.POSITIVE_INFINITY;
+  for (const name of TONE_ORDER) {
+    const each = Math.min(deltaE(color, RISTRETTO[name].light), deltaE(color, RISTRETTO[name].dark));
+    if (each < far) [best, far] = [name, each];
+  }
+  return best;
+}
 
 /** The color the `count`-th new calendar takes. */
 export const paletteColor = (count: number): string => PALETTE[count % PALETTE.length] ?? (PALETTE[0] as string);

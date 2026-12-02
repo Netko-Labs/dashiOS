@@ -2,7 +2,7 @@
  * Editing the widgets (round five, frame 3): the header says the keyboard's
  * path; each widget shows a minus to take it away, a grab cue on hover (drag
  * the card to move it), and a handle at its right edge that steps its size;
- * sizes are words, and the chosen widget's tag says "Weather · mizu · Small
+ * sizes are words, and the chosen widget's tag says "Weather · sapphire · Small
  * → Wide". One bar at the bottom: Add · Done. The gallery opens beside the
  * column (gallery.tsx).
  */
@@ -25,7 +25,7 @@ import type { Placed, Placement, WidgetInfo, WidgetSize } from "./types.ts";
 
 export const EDIT_HINT = "Tab · ⌥ arrows move · ⌥⇧ arrows resize";
 
-/** The chosen widget's tag: "Weather · mizu · Small", or "Weather · mizu · Small → Wide" right after a resize. */
+/** The chosen widget's tag: "Weather · sapphire · Small", or "Weather · sapphire · Small → Wide" right after a resize. */
 export function tagOf(info: WidgetInfo | null, from: WidgetSize | null, size: WidgetSize): string {
   return tagChoices(info, from, size)[0] ?? "";
 }
@@ -46,11 +46,11 @@ const EDIT_HEAD = { height: 26 } as const;
 function tagChoices(info: WidgetInfo | null, from: WidgetSize | null, size: WidgetSize): string[] {
   if (!info) return [];
   const sizes = from && from !== size ? `${sizeWord(from)} → ${sizeWord(size)}` : sizeWord(size);
-  const full = from && from !== size ? resizeTag(info, from, size) : [info.name, ...(info.ink ? [info.ink] : []), sizes].join(" · ");
+  const full = from && from !== size ? resizeTag(info, from, size) : [info.name, ...(info.colour ? [info.colour] : []), sizes].join(" · ");
   return [...new Set([full, `${info.name} · ${sizes}`, sizes, sizeWord(size)])];
 }
 
-/** The fullest tag that fits a card `width` wide whole: never cut ("Weather · mizu · Small →…", pass 54). */
+/** The fullest tag that fits a card `width` wide whole: never cut ("Weather · sapphire · Small →…", pass 54). */
 export function fittedTag(info: WidgetInfo | null, from: WidgetSize | null, size: WidgetSize, width: number): string {
   const choices = tagChoices(info, from, size);
   const room = width - TAG.left - TAG.right - 2 * TAG.padding;
@@ -80,7 +80,7 @@ const chosenRing = (row: boolean) =>
   }) as const;
 
 function Decoration({ placed, tag, resizable, chosen, onChoose, onRemove, onResize, onDrag }: DecorationProps) {
-  const { inks } = useWidgetEnv();
+  const { colours } = useWidgetEnv();
   const [hover, setHover] = useState(false);
   const { width, height } = placed;
   return (
@@ -93,12 +93,12 @@ function Decoration({ placed, tag, resizable, chosen, onChoose, onRemove, onResi
       {chosen ? (
         <View
           testID={`edit-ring:${placed.placement.id}`}
-          style={{ position: "absolute", ...chosenRing(oneRow(placed.placement.size)), borderColor: inks.text.ink }}
+          style={{ position: "absolute", ...chosenRing(oneRow(placed.placement.size)), borderColor: colours.text.ink }}
         />
       ) : null}
       {hover || chosen ? (
         <View
-          style={{ position: "absolute", top: 8, left: width / 2 - 14, width: 28, height: 4, borderRadius: RADIUS.thumb, backgroundColor: inks.text.tertiary }}
+          style={{ position: "absolute", top: 8, left: width / 2 - 14, width: 28, height: 4, borderRadius: RADIUS.thumb, backgroundColor: colours.text.faint }}
         />
       ) : null}
       <View
@@ -111,18 +111,18 @@ function Decoration({ placed, tag, resizable, chosen, onChoose, onRemove, onResi
           width: 20,
           height: 20,
           borderRadius: RADIUS.card,
-          backgroundColor: inks.text.ink,
+          backgroundColor: colours.text.ink,
           alignItems: "center",
           justifyContent: "center",
         }}
       >
-        <View style={{ width: 8, height: 1.6, borderRadius: RADIUS.thumb, backgroundColor: inks.paper }} />
+        <View style={{ width: 8, height: 1.6, borderRadius: RADIUS.thumb, backgroundColor: colours.paper }} />
       </View>
       {resizable ? (
         <View
           testID={`resize:${placed.placement.id}`}
           onPress={onResize}
-          style={{ position: "absolute", right: -3, top: height / 2 - 15, width: 5, height: 30, borderRadius: RADIUS.thumb, backgroundColor: inks.text.ink }}
+          style={{ position: "absolute", right: -3, top: height / 2 - 15, width: 5, height: 30, borderRadius: RADIUS.thumb, backgroundColor: colours.text.ink }}
         />
       ) : null}
       {chosen && tag ? (
@@ -135,11 +135,11 @@ function Decoration({ placed, tag, resizable, chosen, onChoose, onRemove, onResi
             paddingLeft: TAG.padding,
             paddingRight: TAG.padding,
             borderRadius: TAG.height / 2,
-            backgroundColor: inks.text.ink,
+            backgroundColor: colours.text.ink,
             justifyContent: "center",
           }}
         >
-          <Text numberOfLines={1} style={{ fontSize: TAG.fontSize, fontWeight: WEIGHT.semibold, color: inks.paper }}>
+          <Text numberOfLines={1} style={{ fontSize: TAG.fontSize, fontWeight: WEIGHT.semibold, color: colours.paper }}>
             {tag}
           </Text>
         </View>
@@ -170,7 +170,7 @@ function useDragToMove(placements: readonly Placement[], move: (id: string, to: 
 
 /** The column while editing; `session` (edit-session.tsx) holds what is chosen and hears the keys. Add opens or closes the gallery. */
 export function EditWidgets({ placements, session: edit, onDone }: { placements: readonly Placement[]; session: EditSession; onDone: () => void }) {
-  const { inks } = useWidgetEnv();
+  const { colours } = useWidgetEnv();
   const { onDrag, offset } = useDragToMove(placements, (id, to) => edit.move(id, to));
   const decorate = (placed: Placed, tile: ReactNode) => {
     const { placement } = placed;
@@ -207,11 +207,11 @@ export function EditWidgets({ placements, session: edit, onDone }: { placements:
           borderRadius: pill(EDIT_HEAD.height),
         }}
       >
-        <Text numberOfLines={1} style={{ fontSize: TYPE.inks.small.size, fontWeight: WEIGHT.semibold, color: inks.text.ink }}>
+        <Text numberOfLines={1} style={{ fontSize: TYPE.widget.small.size, fontWeight: WEIGHT.semibold, color: colours.text.ink }}>
           EDIT WIDGETS
         </Text>
         <View style={{ marginLeft: "auto" }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.panel.detail.size, color: inks.text.secondary }}>
+          <Text numberOfLines={1} style={{ fontSize: TYPE.panel.detail.size, color: colours.text.secondary }}>
             {EDIT_HINT}
           </Text>
         </View>

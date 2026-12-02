@@ -126,7 +126,7 @@ function TitleRow({ title, detail }: { title: string; detail?: string | undefine
  * change couldn't be saved, the page says so first, in plain words (PA-6).
  */
 export function Page({ title, detail, children }: { title: string; detail?: string; children: ReactNode }) {
-  const { critical } = useColors();
+  const { error } = useColors();
   const unsaved = useContext(SaveError);
   const testID = `pane:${title}`;
   // Where the page is, so a row asked for by its address can be scrolled to (spot.tsx).
@@ -151,7 +151,7 @@ export function Page({ title, detail, children }: { title: string; detail?: stri
           >
             {unsaved && (
               <View testID="settings-error" style={{ paddingLeft: PAGE.inset, paddingRight: PAGE.inset }}>
-                <Text style={{ fontSize: TYPE.panel.detail.size, color: critical }}>
+                <Text style={{ fontSize: TYPE.panel.detail.size, color: error }}>
                   Your last change couldn't be saved. Check that your home folder has free space, then try again.
                 </Text>
               </View>

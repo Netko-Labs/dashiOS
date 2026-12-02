@@ -78,7 +78,7 @@ export function ChecksPage() {
           <CheckMark testID="mark:round-off" checked={false} round />
         </View>
       </Exhibit>
-      <Exhibit title="Status chip" note="A state in a few words, never a control (UI-12): 18 tall on its tone's wash; a toolbar's is 24.">
+      <Exhibit title="Status chip" note="A state in a few words, never a control (UI-12): 18 tall, a colour's fill under white (CO-14); a toolbar's is 24.">
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACE.m, alignItems: "center" }}>
           <Chip testID="chip:neutral" label="Not connected" />
           <Chip testID="chip:agent" label="Connected" tone="agent" />
@@ -97,7 +97,7 @@ function TilesExhibit({ on, setOn, level, setLevel }: { on: boolean; setOn: (on:
   return (
     <Exhibit
       title="Control Center's tiles"
-      note="A wide tile's knob toggles and its label opens; a round one toggles; on is the one on. The battery is a reading, its bar ink (CC-1)."
+      note="A wide tile's knob toggles and its label opens; a round one toggles; on is the one on. The battery is a reading, its bar the panel's fill (CC-1, CO-13)."
     >
       <View style={{ flexDirection: "row", gap: SPACE.m, height: 56, width: 344 }}>
         <WideTile look={{ testID: "tile:wide", title: "Wi-Fi", detail: "Home", glyph: glyphs.SEARCH, on }} onToggle={() => setOn(!on)} onOpen={noop} />
@@ -133,7 +133,7 @@ export function PanelPage() {
     <PageBody>
       <Exhibit
         title="Button, the panel look"
-        note="Settings' and Control Center's pills: ink goes ahead, an outline otherwise, ume words for what can't be undone; 36, or 28 small."
+        note="Settings' and Control Center's pills: the accent goes ahead, an outline otherwise, red words for what can't be undone; 36, or 28 small."
       >
         <States>
           {({ state, disabled }) => (
@@ -161,7 +161,10 @@ export function PanelPage() {
         </States>
         <FoldedChoices testID="pills:folded" options={TIMERS} value={timer} onChange={setTimer} />
       </Exhibit>
-      <Exhibit title="Ink slider, knobs and a reading" note="The flat slider fills with ink; a reading's bar is ink too, ume under 10% (CO-13).">
+      <Exhibit
+        title="Ink slider, knobs and a reading"
+        note="The flat slider fills with white, milk by night (D841); a reading's bar too, red under 10% (CO-13)."
+      >
         <InkSlider testID="ink-slider" value={level} glyph={glyphs.SEARCH} format={(value) => `${Math.round(value * 100)}%`} onChange={setLevel} />
         <View style={{ flexDirection: "row", gap: SPACE.gap, alignItems: "center" }}>
           <Knob glyph={glyphs.LOCK} />
@@ -253,7 +256,7 @@ export function PicksPage() {
       </Exhibit>
       <Exhibit
         title="Picture choice"
-        note="A picture to pick (CO-9): the chosen one ringed 2.5 in the on colour, concentric with it; ink where the choices are colours."
+        note="A picture to pick (CO-9): the chosen one ringed 2.5 in the accent, concentric with it; the text colour where the choices are colours."
       >
         <View testID="pictures" focusGroup accessibilityRole="listbox" style={{ flexDirection: "row", gap: SPACE.inset, alignItems: "flex-start" }}>
           {["dawn", "dusk"].map((name) => (
@@ -274,7 +277,7 @@ export function PicksPage() {
           </PictureChoice>
         </View>
       </Exhibit>
-      <Exhibit title="Month grid" note="The one month (UI-14): today an ink disc, the chosen day the selection wash, a day with something on it an ink dot.">
+      <Exhibit title="Month grid" note="The one month (UI-14): today a disc of the accent, the chosen day the chosen row's wash, a busy day a dot.">
         <MonthGrid
           testID="month"
           year={month.year}

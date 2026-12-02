@@ -39,7 +39,10 @@ export function ProgressPage() {
   const filling = useFilling();
   return (
     <PageBody>
-      <Exhibit title="Progress bar" note="Fills in ink to how much is done (Q3: never the accent); small in a row, regular on its own.">
+      <Exhibit
+        title="Progress bar"
+        note="Fills in the accent to how much is done (CO-2: its ink by day, its Dark tone by night; an agent's in mauve); small in a row, regular on its own."
+      >
         <Caption>Small, 40%</Caption>
         <ProgressBar testID="progress:small" value={0.4} width={240} />
         <Caption>Regular, filling</Caption>
@@ -73,7 +76,7 @@ const MENU_ITEMS: readonly MenuEntry[] = [
   { label: "View as List", checked: false, onPress: noop },
   MENU_SEPARATOR,
   { label: "Paste", keys: "❖V", disabled: true, onPress: noop },
-  { label: "Move to Trash", keys: "❖⌫", onPress: noop },
+  { label: "Move to Trash", keys: "❖⌫", onPress: noop, destructive: true },
 ];
 
 /** A button that opens the menu under itself, as a right-click or a toolbar's menu would. */
@@ -203,7 +206,7 @@ export function AlertsPage() {
       </Exhibit>
       <Exhibit
         title="Tiles say the job"
-        note="Ume destroys or failed, broth cautions, shiso is an agent's question, neutral is everything else; the accent never washes a tile (R4)."
+        note="Red destroys or failed, peach cautions, mauve is an agent's question, each a tile of its colour under a white glyph (CO-14); neutral is everything else; the accent never paints a tile."
       >
         <Alert
           question="Let Claude use this computer?"

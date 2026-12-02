@@ -42,8 +42,8 @@ Settings shows the same credit where the models are offered.
 curl (curl licence), and ONNX Runtime (MIT), which is loaded as Fedora's
 shared library.
 
-**Code adapted from other projects** keeps its authors' notice below, with the
-files it is in.
+**Code and data adapted from other projects** keep their authors' notice below,
+with the files they are in.
 
 ## smithay (MIT)
 
@@ -113,6 +113,37 @@ inputs (`engine/whisper/mod.rs`) are those of sherpa-onnx's export
 (<https://github.com/k2-fsa/sherpa-onnx>, Apache-2.0); its spectrogram
 (`engine/whisper/mel.rs`) is computed as OpenAI's Whisper computes it
 (<https://github.com/openai/whisper>, MIT).
+
+## Catppuccin (MIT)
+
+Ristretto, Dashi's palette (`packages/dashi-ui/src/theme/ristretto.ts`; `docs/design.html`, "Colour"), is derived
+from Catppuccin's palette (<https://catppuccin.com>, <https://github.com/catppuccin/palette>, v1.8.0): its fourteen
+colours and its grey (overlay), by name and hue, made louder and given tones of Dashi's own (a Light and a Dark tone,
+an ink and two deep tones each). The notice travels with the palette, and Dashi never calls its palette Catppuccin.
+
+```
+MIT License
+
+Copyright (c) 2021 Catppuccin
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## Unicode emoji names (Unicode License v3)
 

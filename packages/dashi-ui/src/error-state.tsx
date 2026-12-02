@@ -43,7 +43,7 @@ export function ErrorState({
       accessibilityRole="alert"
       style={{ flex: 1, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: ERROR_STATE.gap, padding: ERROR_STATE.padding }}
     >
-      <Svg markup={glyph ?? (offline ? OFFLINE : PROBLEM)} size={ERROR_STATE.glyph} color={offline ? colors.broth : colors.ume} />
+      <Svg markup={glyph ?? (offline ? OFFLINE : PROBLEM)} size={ERROR_STATE.glyph} color={offline ? colors.warning : colors.error} />
       <View style={{ maxWidth: ERROR_STATE.words, flexDirection: "column", alignItems: "center", gap: SPACE.xxs }}>
         <Text style={{ fontSize: TYPE.body.size, lineHeight: TYPE.body.line, fontWeight: WEIGHT.semibold, color: colors.text, textAlign: "center" }}>
           {title}

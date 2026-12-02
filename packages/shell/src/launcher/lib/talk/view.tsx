@@ -93,8 +93,8 @@ function Greeting({
               ...(index === selected ? { backgroundColor: colors.selectionWash } : {}),
             }}
           >
-            <Svg markup={SPARKLE} size={14} color={colors.agent} />
-            <Text numberOfLines={1} style={{ fontSize: m.title, color: colors.text }}>
+            <Svg markup={SPARKLE} size={14} color={index === selected ? colors.onSelection : colors.agentInk} />
+            <Text numberOfLines={1} style={{ fontSize: m.title, color: index === selected ? colors.onSelection : colors.text }}>
               {text}
             </Text>
           </View>

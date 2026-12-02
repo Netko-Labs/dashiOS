@@ -60,7 +60,7 @@ describe("the area's ceiling", () => {
     expect(foldGroups(groups.slice(0, 3)).more).toBeNull();
   });
 
-  const item = (key: string): OnAirItem => ({ key, reason: "running", since: 0, label: key, glyph: "timer", ink: null });
+  const item = (key: string): OnAirItem => ({ key, reason: "running", since: 0, label: key, glyph: "timer", colour: null });
   const view = (keys: string[]): TallyView => ({
     holder: keys[0] ?? null,
     item: keys[0] ? item(keys[0]) : null,
@@ -90,7 +90,7 @@ describe("the Rundown", () => {
     title,
     detail: "",
     source,
-    ink: source === "calendar" ? "miso" : source === "weather" ? "mizu" : source === "timer" ? "wakame" : "shiso",
+    colour: source === "calendar" ? "red" : source === "weather" ? "sapphire" : source === "timer" ? "sky" : "mauve",
     glyph: "cal",
     private: source === "calendar",
   });
@@ -103,9 +103,9 @@ describe("the Rundown", () => {
   ];
   const clock = (at: number) => new Date(at).toTimeString().slice(0, 5);
 
-  test("the hero is the next event and how long until it, in its ink", () => {
+  test("the hero is the next event and how long until it, in its colour (CO-11: Calendar red)", () => {
     const hero = rundownHero(rows, now, clock);
-    expect([hero.value, hero.unit, hero.title, hero.ink]).toEqual(["58", "min", "to Design review", "miso"]);
+    expect([hero.value, hero.unit, hero.title, hero.colour]).toEqual(["58", "min", "to Design review", "red"]);
   });
 
   test("the list leaves out the hero and what a placed widget shows (#24)", () => {

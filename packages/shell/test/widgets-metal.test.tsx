@@ -1,13 +1,13 @@
 /**
- * The Inks on mirin PR #55's host: Inter Display at the value's weight, rows
+ * The widgets on mirin PR #55's host: Inter Display at the value's weight, rows
  * and the album print through `<Dots>`, the breathing "Now" tag, Reduce
  * Motion to every host; and today's look on a host that does not say so.
  */
 
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { INK_TEXT, inkTokens, WEIGHT } from "@dashi/ui";
+import { lightColors, RISTRETTO, RISTRETTO_NEUTRALS, WEIGHT } from "@dashi/ui";
 import { type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
-import { DotRow } from "../src/shared/inks/index.ts";
+import { DotRow, widgetColours } from "../src/shared/inks/index.ts";
 import { HostRegistry, hostAbilities, NO_ABILITIES } from "../src/shared/metal/index.ts";
 import { Card, NowTag, Num, previewSizes, SIZE_ORDER, widgetInfo } from "../src/widgets/index.ts";
 import { numberFace, numberWeight } from "../src/widgets/lib/numerals.ts";
@@ -15,6 +15,9 @@ import { ART_GRID, halftoneLayers, stockPrint } from "../src/widgets/lib/sources
 import { settle } from "./support/time.ts";
 
 type Said = Partial<Record<"fontWeights" | "displayFont" | "dots" | "pulse", boolean>>;
+
+/** The widgets' colours by day (CO-11). */
+const LIGHT = widgetColours(false, lightColors.primary, lightColors.onPrimary);
 
 /** A host that says `said` on its protocol line, and hears Reduce Motion. */
 function fakeHost(said: Said) {
@@ -116,7 +119,7 @@ describe("numbers", () => {
     expect(numberFace(NO_ABILITIES, 76, 1)).toEqual({ fontWeight: WEIGHT.display.medium });
     expect(numberFace(NO_ABILITIES, 76, 0)).toEqual({});
     const card = (node: React.ReactNode) => (
-      <Card look={{ inks: inkTokens("light"), ink: "matcha", air: false, houseDown: false, redact: false }} width={172} height={172}>
+      <Card look={{ colours: LIGHT, colour: "green", air: false, houseDown: false, redact: false }} width={172} height={172}>
         {node}
       </Card>
     );
@@ -157,9 +160,9 @@ describe("dots", () => {
 });
 
 describe("the Now tag", () => {
-  const tag = () => (
-    <Card look={{ inks: inkTokens("light"), ink: null, air: true, houseDown: false, redact: false }} width={172}>
-      <NowTag tally="#E5322D" />
+  const tag = (colour: "sky" | null = "sky") => (
+    <Card look={{ colours: LIGHT, colour, air: true, houseDown: false, redact: false }} width={172}>
+      <NowTag />
     </Card>
   );
   test("breathes only where the host takes pulse", async () => {
@@ -170,11 +173,13 @@ describe("the Now tag", () => {
     expect(tree).toContain('"periodMs":2000');
   });
 
-  test("is the tally's 7-point dot beside “Now” in the card's ink, 11 SemiBold: no vermilion pill (CO-12)", async () => {
+  test("is a 7-point dot in the holder's own colour beside “Now” in the text, 11 SemiBold: no vermilion (CO-12, D844)", async () => {
     const tree = await print(tag());
-    expect(tree).toContain('"width":7,"height":7,"background":"#E5322D"');
-    expect(tree).toContain(`{"type":"text","props":{"color":"${INK_TEXT.light.ink}","size":11,"weight":"semibold"},"children":["Now"]}`);
+    expect(tree).toContain(`"width":7,"height":7,"background":"${RISTRETTO.sky.light}"`);
+    expect(tree).toContain(`{"type":"text","props":{"color":"${RISTRETTO_NEUTRALS.light.text}","size":11,"weight":"semibold"},"children":["Now"]}`);
     expect(tree).not.toContain('"NOW"');
+    // A holder with no colour of its own carries a dot of the text.
+    expect(await print(tag(null))).toContain(`"width":7,"height":7,"background":"${RISTRETTO_NEUTRALS.light.text}"`);
   });
 });
 
@@ -182,7 +187,7 @@ describe("pass 52", () => {
   test("the gallery's previews read as the list does: Music is Small first", () => {
     const music = widgetInfo("media");
     expect(music).toBeDefined();
-    const sizes = previewSizes(music ?? { kind: "media", name: "", ink: null, glyph: "spark", sizes: [], holdsPrivate: false, blurb: "" });
+    const sizes = previewSizes(music ?? { kind: "media", name: "", colour: null, glyph: "spark", sizes: [], holdsPrivate: false, blurb: "" });
     expect(sizes[0]).toBe("small");
     expect([...sizes].sort((a, b) => SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b))).toEqual(sizes);
   });

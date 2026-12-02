@@ -25,7 +25,7 @@ export function itemMenu({ store, ops, actions }: Deps, items: readonly FileItem
       { label: "Open", keys: KEYS.open, onPress: () => store.openSelection(), disabled: only === null || !mayOpen(only).ok },
       { label: "Get Info", keys: KEYS.info, onPress: () => only && actions.info(only.path), disabled: only === null },
       MENU_SEPARATOR,
-      ...(state.location.kind === "trash" ? [{ label: "Delete Immediately…", onPress: () => actions.confirmDelete(paths) }] : []),
+      ...(state.location.kind === "trash" ? [{ label: "Delete Immediately…", onPress: () => actions.confirmDelete(paths), destructive: true }] : []),
     ];
   }
   const writable = ops.writable;
@@ -45,7 +45,7 @@ export function itemMenu({ store, ops, actions }: Deps, items: readonly FileItem
     { label: "Copy", keys: KEYS.copy, onPress: () => ops.copy(items) },
     { label: "Paste", keys: KEYS.paste, onPress: () => void ops.paste(), disabled: !writable },
     MENU_SEPARATOR,
-    { label: "Move to Trash", keys: KEYS.trash, onPress: () => void ops.trash(items) },
+    { label: "Move to Trash", keys: KEYS.trash, onPress: () => void ops.trash(items), destructive: true },
   ];
 }
 
@@ -54,7 +54,7 @@ export function backgroundMenu({ store, ops, actions }: Deps): MenuEntry[] {
   const state = store.getSnapshot();
   if (state.location.kind === "trash") {
     return [
-      { label: "Empty Trash…", onPress: () => actions.confirmEmptyTrash(), disabled: state.items.length === 0 },
+      { label: "Empty Trash…", onPress: () => actions.confirmEmptyTrash(), disabled: state.items.length === 0, destructive: true },
       MENU_SEPARATOR,
       { label: "Select All", keys: KEYS.selectAll, onPress: () => store.selectAll() },
     ];
@@ -100,7 +100,7 @@ export function actionMenu({ store, ops, actions }: Deps): MenuEntry[] {
     })),
     { label: "Reverse Order", checked: !(store.effectiveSort() ?? state.sort).ascending, onPress: () => store.reverseSort() },
     ...(state.location.kind === "trash"
-      ? [MENU_SEPARATOR, { label: "Empty Trash…", onPress: () => actions.confirmEmptyTrash(), disabled: state.items.length === 0 }]
+      ? [MENU_SEPARATOR, { label: "Empty Trash…", onPress: () => actions.confirmEmptyTrash(), disabled: state.items.length === 0, destructive: true }]
       : []),
   ];
 }

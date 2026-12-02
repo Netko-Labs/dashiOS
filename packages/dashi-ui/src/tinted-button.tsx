@@ -4,8 +4,9 @@
  * palette.
  *
  * - The inks look (the widget area, CO-11): a pill on the card's paper under
- *   its hairline, ink words; the one that goes ahead is the card's fill under
- *   its own words. Without `inks` it takes the Inks' paper and ink by the mode.
+ *   its hairline, the text's words; the one that goes ahead is the accent under
+ *   white, as the kit's primary is (Codex's "Allow"). Without `inks` it takes
+ *   Ristretto's paper, text and line by the mode.
  * - The capsule look (the capsule and its card, pill-v2): a pill outlined in
  *   the persona's words, the one that goes ahead filled; the keys that do the
  *   same follow the words, soft.
@@ -18,13 +19,19 @@ import { Svg, Text, View } from "@mirinjs/metal";
 import { BUTTON, type ButtonInks, type ButtonProps } from "./button-measures.ts";
 import { useControlState } from "./control-state.tsx";
 import { Shortcut } from "./shortcut.tsx";
-import { CLEAR, INK_PAPER, INK_TEXT, pill, SPACE, TYPE, useColors, useDark, WEIGHT } from "./theme/index.ts";
+import { CLEAR, lightColors, pill, RISTRETTO_GLASS, SPACE, TYPE, useColors, useDark, WEIGHT } from "./theme/index.ts";
+import type { Palette } from "./theme/palette.ts";
 
-/** The Inks' own colours for a button, by the mode: paper and ink. */
-export function inksButtonColors(dark: boolean): ButtonInks {
-  const text = INK_TEXT[dark ? "dark" : "light"];
-  const paper = INK_PAPER[dark ? "dark" : "light"];
-  return { ink: text.ink, ground: paper, edge: text.hairline, fill: text.ink, onFill: paper, soft: text.secondary };
+/** A widget's button colours, by the mode (CO-11): paper, the text and its line, the primary the accent under white. */
+export function inksButtonColors(colors: Palette, dark: boolean): ButtonInks {
+  return {
+    ink: colors.text,
+    ground: RISTRETTO_GLASS.paper[dark ? "dark" : "light"],
+    edge: colors.separator,
+    fill: colors.primary,
+    onFill: colors.onPrimary,
+    soft: colors.textMuted,
+  };
 }
 
 interface Drawn {
@@ -95,10 +102,11 @@ function Tinted({
   );
 }
 
-/** The inks look (the widget area): paper under a hairline, ink words; the one that goes ahead the card's fill. */
+/** The inks look (the widget area): paper under a hairline, the text's words; the one that goes ahead the accent. */
 export function InksButton(props: ButtonProps) {
+  const colors = useColors();
   const dark = useDark();
-  const c = props.inks ?? inksButtonColors(dark);
+  const c = props.inks ?? inksButtonColors(colors, dark);
   const small = props.size === "small";
   const m = BUTTON.inks;
   const look = (pressed: boolean): Drawn => ({
@@ -118,7 +126,7 @@ export function InksButton(props: ButtonProps) {
 
 /** The capsule look (pill-v2): outlined in the persona's words, the yes filled; the line's buttons small. */
 export function CapsuleButton(props: ButtonProps) {
-  const c = props.inks ?? inksButtonColors(false);
+  const c = props.inks ?? inksButtonColors(lightColors, false);
   const small = props.size === "small";
   const m = BUTTON.capsule;
   const look = (): Drawn => ({

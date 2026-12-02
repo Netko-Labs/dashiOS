@@ -104,7 +104,7 @@ export function useToolbar({
     { label: "Export…", keys: KEYS.export, onPress: () => actions.exportFile(), disabled: commands.formats.length === 0 || !hasPicture },
     { label: "Print…", keys: KEYS.print, onPress: actions.print, disabled: !commands.canPrint || !hasPicture },
     MENU_SEPARATOR,
-    { label: "Move to Trash", keys: KEYS.trash, onPress: actions.trash, disabled: !snap.path },
+    { label: "Move to Trash", keys: KEYS.trash, onPress: actions.trash, disabled: !snap.path, destructive: true },
   ];
   return { title, titled: inset.unified, props, plan, shown: toolsFor(plan.shown, toolsNow), busy, moreItems, setRoom };
 }

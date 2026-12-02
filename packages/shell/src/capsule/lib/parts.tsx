@@ -1,6 +1,6 @@
 /** The capsule's small parts: the five dots, a one-line text, a button, Dashi's disc. */
 
-import { AMBER, type ButtonInks, CAPSULE as CAPSULE_INKS, KeyedText, Button as KitButton, MOTION, OPACITY, QUESTION, SPACE, SQUARE, WEIGHT } from "@dashi/ui";
+import { type ButtonInks, CAPSULE as CAPSULE_INKS, KeyedText, Button as KitButton, MOTION, OPACITY, QUESTION, SPACE, SQUARE, WEIGHT } from "@dashi/ui";
 import { Svg, View } from "@mirinjs/metal";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Cell } from "../../shared/pill/index.ts";
@@ -157,11 +157,11 @@ export function Disc({
         borderRadius: size / 2,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: asks ? colours.amber : filled ? colours.fill : CAPSULE_INKS.white,
+        backgroundColor: asks ? colours.asks : filled ? colours.fill : CAPSULE_INKS.white,
       }}
     >
       {asks ? (
-        <Svg markup={QUESTION} size={Math.round(size * 0.62)} color={AMBER.ink} />
+        <Svg markup={QUESTION} size={Math.round(size * 0.62)} color={CAPSULE_INKS.white} />
       ) : (
         <Svg markup={mark} size={Math.round(size * 0.58)} color={filled ? CAPSULE_INKS.white : colours.fill} />
       )}

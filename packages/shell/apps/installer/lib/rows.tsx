@@ -6,7 +6,7 @@
  * the running one the kit's Spinner, never the accent: CO-2).
  */
 
-import { CHECK, ControlName, OPACITY, rowLook, SelectionBar, SPACE, Spinner, TYPE, useColors, useControlColors, WARNING, WEIGHT } from "@dashi/ui";
+import { CHECK, ControlName, OPACITY, rowLook, SPACE, Spinner, TYPE, useColors, useControlColors, WARNING, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import type { Disk } from "./probe.ts";
@@ -41,9 +41,8 @@ function DiskRow({ disk, chosen, onChoose }: { disk: Disk; chosen: boolean; onCh
         ...(disk.unavailable ? { opacity: OPACITY.disabled } : {}),
       }}
     >
-      {chosen && <SelectionBar />}
       <Text style={{ fontSize: TYPE.panel.name.size, lineHeight: TYPE.panel.name.line, fontWeight: WEIGHT.semibold, color: look.ink }}>{disk.name}</Text>
-      <Text style={{ fontSize: TYPE.panel.detail.size, lineHeight: TYPE.panel.detail.line, color: disk.unavailable ? colors.critical : look.quiet }}>
+      <Text style={{ fontSize: TYPE.panel.detail.size, lineHeight: TYPE.panel.detail.line, color: disk.unavailable ? colors.error : look.quiet }}>
         {detail}
       </Text>
     </View>
@@ -113,8 +112,8 @@ export function StepRow({ label, mark, testID }: { label: string; mark: StepMark
       style={{ flexDirection: "row", alignItems: "center", gap: SPACE.gap, paddingVertical: SPACE.m, paddingHorizontal: INSTALLER_ROW.inset }}
     >
       <View style={{ width: INSTALLER_ROW.mark, height: INSTALLER_ROW.mark, alignItems: "center", justifyContent: "center" }}>
-        {mark === "done" && <Svg markup={CHECK} size={INSTALLER_ROW.mark} color={colors.moss} />}
-        {mark === "failed" && <Svg markup={WARNING} size={INSTALLER_ROW.mark} color={colors.critical} />}
+        {mark === "done" && <Svg markup={CHECK} size={INSTALLER_ROW.mark} color={colors.success} />}
+        {mark === "failed" && <Svg markup={WARNING} size={INSTALLER_ROW.mark} color={colors.error} />}
         {mark === "running" && <Spinner size={INSTALLER_ROW.mark} testID={`${testID}:running`} />}
       </View>
       <Text style={{ fontSize: TYPE.panel.body.size, lineHeight: TYPE.panel.body.line, color: mark === "waiting" ? panel.muted : panel.text }}>{label}</Text>

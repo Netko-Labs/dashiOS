@@ -1,25 +1,37 @@
 /**
- * The six colours Dashi's capsule, questions and jobs may wear (docs/decisions.md D59). Fixed and
- * measured (test/persona-palette.test.ts keeps the design's contrast.md): white words on both ends
- * at least 4.5 to 1, the soft words at least 4.5, the amber disc at least 3 against the fill. No
- * free colour: ink is dictation's, amber needs you, green is on, red records. Copied from the
- * design's data by a script. settings.json `persona.colour` holds `to`, the `#rrggbb` the
- * capsule and the bar read (shared/pill/persona.ts).
+ * The six colours Dashi's capsule, questions and jobs may wear (docs/decisions.md D59, D857):
+ * Ristretto's mauve (Dashi's own, and the agents'), blue, teal, green, maroon and peach, each worn as
+ * its deep words tone under white (@dashi/ui PERSONA_COLORS; CO-14). No free colour: the text is
+ * dictation's, pink needs you, red records. settings.json `persona.colour` holds the colour's name;
+ * a `#rrggbb` saved before Mochi is read as the six's nearest by hue (`colourOf`, D857).
  */
 
-import { PERSONA_COLORS, type PersonaColor } from "@dashi/ui";
+import { hexToOklch, PERSONA_COLORS, PERSONA_COLOUR_IDS, type PersonaColor, type PersonaColourId, RISTRETTO } from "@dashi/ui";
 
 export type Colour = PersonaColor;
 
-export const COLOUR_IDS = ["violet", "blue", "teal", "moss", "berry", "cocoa"] as const;
-export type ColourId = (typeof COLOUR_IDS)[number];
+export const COLOUR_IDS = PERSONA_COLOUR_IDS;
+export type ColourId = PersonaColourId;
 
 export const COLOURS: readonly Colour[] = PERSONA_COLORS;
 
-/** Violet: Dashi's own, and what the capsule wears while nothing is chosen. */
-export const VIOLET: Colour = COLOURS[0] as Colour;
+/** Mauve: Dashi's own, and what the capsule wears while nothing is chosen. */
+export const MAUVE: Colour = COLOURS[0] as Colour;
 
 export const colourById = (id: unknown): Colour | undefined => COLOURS.find((each) => each.id === id);
 
-/** The colour a `#rrggbb` of settings.json names; undefined for any other colour, which is not worn. */
-export const colourOfHex = (hex: unknown): Colour | undefined => (typeof hex === "string" ? COLOURS.find((each) => each.to === hex.toLowerCase()) : undefined);
+const HEX = /^#[0-9a-fA-F]{6}$/;
+
+const hueGap = (a: number, b: number): number => {
+  const gap = Math.abs(a - b) % 360;
+  return gap > 180 ? 360 - gap : gap;
+};
+
+/** The colour a stored value names: one of the six by name, or a `#rrggbb` (before Mochi) as the nearest by hue; undefined otherwise. */
+export function colourOf(value: unknown): Colour | undefined {
+  const named = colourById(value);
+  if (named || typeof value !== "string" || !HEX.test(value)) return named;
+  const { H } = hexToOklch(value);
+  const gap = (colour: Colour): number => hueGap(H, hexToOklch(RISTRETTO[colour.id].light).H);
+  return COLOURS.reduce((best, each) => (gap(each) < gap(best) ? each : best), MAUVE);
+}

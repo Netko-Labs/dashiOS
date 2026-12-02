@@ -1,9 +1,10 @@
 /**
  * The segmented control (UI-2): one of a few, side by side, in one Tab stop
  * where the arrows move and Space or Return picks. Two looks (TK-2). The
- * window look is a sunk track 26 at radius 8, the chosen segment raised one
- * step in at radius 6 with shadow sm; a segment may be a glyph, named for
- * screen readers by its label. The panel look is Settings' pills: a hairline
+ * window look is a sunk track 26 at radius 8, the chosen segment the accent
+ * under white (CO-2: by night its deep tone, CO-14) at radius 6 with shadow
+ * sm, on glass too (Files' view switch, D839); a segment may be a glyph,
+ * named for screen readers by its label. The panel look is Settings' pills: a hairline
  * track, pills 32 tall whose chosen one wears the "on" with the tighter
  * corner (on the spring), and, folded past five (folded.tsx), a "More" pill
  * in the same track.
@@ -14,10 +15,9 @@ import { createContext, useContext } from "react";
 import type { Look } from "./button-measures.ts";
 import type { Choice } from "./choices.tsx";
 import { useControlState } from "./control-state.tsx";
-import { useOnGlass } from "./frosted.tsx";
 import { CHEVRON_DOWN } from "./glyphs.ts";
 import { useControlColors, useSpring } from "./panel/index.ts";
-import { CLEAR, glassRaised, SHADOW, SPACE, TYPE, useColors, useDark, useSurface, WEIGHT } from "./theme/index.ts";
+import { CLEAR, SHADOW, SPACE, TYPE, useColors, WEIGHT } from "./theme/index.ts";
 
 /** The window look's measures: a track 26 tall at radius 8, 2 in; a segment one step in at 6; a glyph 16. */
 export const SEGMENTED_WINDOW = { height: 26, inset: 2, trackRadius: 8, segmentRadius: 6, padding: SPACE.inset, glyph: 16 } as const;
@@ -97,7 +97,7 @@ function WindowTrack<T extends string | number>({ options, value, onChange, test
   );
 }
 
-/** One segment: raised when chosen, a wash under the pointer, deeper while held. */
+/** One segment: the accent under white when chosen, a wash under the pointer, deeper while held. */
 function WindowSegment<T>({
   option,
   chosen,
@@ -112,12 +112,9 @@ function WindowSegment<T>({
   onPress?: () => void;
 }) {
   const colors = useColors();
-  const surface = useSurface();
   const state = useControlState({ disabled: onPress === undefined });
-  const glass = useOnGlass() !== null;
-  const dark = useDark();
-  // On glass the chosen segment is raised on paper, never the accent (frost-objects board 30).
-  const rest = chosen ? (glass ? glassRaised(dark) : surface.card) : CLEAR;
+  // The chosen segment is the accent under white, on a window's ground and on glass alike (D839).
+  const rest = chosen ? (state.pressed ? colors.selectionPressed : colors.selection) : CLEAR;
   return (
     <View
       testID={testID}
@@ -139,11 +136,16 @@ function WindowSegment<T>({
       }}
     >
       {option.glyph !== undefined ? (
-        <Svg markup={option.glyph} size={SEGMENTED_WINDOW.glyph} color={chosen ? colors.text : colors.textMuted} />
+        <Svg markup={option.glyph} size={SEGMENTED_WINDOW.glyph} color={chosen ? colors.onAccent : colors.textMuted} />
       ) : (
         <Text
           numberOfLines={1}
-          style={{ fontSize: TYPE.secondary.size, fontWeight: chosen ? WEIGHT.semibold : WEIGHT.regular, color: colors.text, textAlign: "center" }}
+          style={{
+            fontSize: TYPE.secondary.size,
+            fontWeight: chosen ? WEIGHT.semibold : WEIGHT.regular,
+            color: chosen ? colors.onAccent : colors.text,
+            textAlign: "center",
+          }}
         >
           {option.label}
         </Text>

@@ -5,10 +5,7 @@ use smithay::{
     utils::Transform,
 };
 
-use super::{
-    CLOSE, CONTROLS, Decor, FIRST_LIGHT_X, HOVER_SCALE, LIGHT_STEP, Look, MINIMIZE, Part, ZOOM,
-    palette,
-};
+use super::{CONTROLS, Decor, FIRST_LIGHT_X, HOVER_SCALE, LIGHT_STEP, Look, Part, colors::palette};
 use crate::render::{canvas::Canvas, text::Text};
 
 /// A control's shape: width, height, corner radius (logical px).
@@ -33,9 +30,9 @@ pub(crate) fn draw(look: &Look, text: &mut Text) -> MemoryRenderBuffer {
     }
     let lit = look.active || look.hover.is_some();
     let controls = [
-        (Part::Close, CLOSE),
-        (Part::Minimize, MINIMIZE),
-        (Part::Zoom, ZOOM),
+        (Part::Close, colors.close),
+        (Part::Minimize, colors.minimize),
+        (Part::Zoom, colors.zoom),
     ];
     for (index, (part, color)) in controls.into_iter().enumerate() {
         let color = if lit { color } else { colors.idle_light };

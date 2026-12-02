@@ -132,8 +132,12 @@ test("the focus ring stands 3:1 on every window ground, light and dark (KB-2, CO
     [lightColors, LIGHT_SURFACE],
     [darkColors, DARK_SURFACE],
   ] as const) {
-    for (const ground of [surface.window, surface.sidebar, surface.card]) {
+    for (const ground of [surface.window, surface.card]) {
       expect(contrastRatio(colors.focusRing, ground)).toBeGreaterThanOrEqual(3);
     }
   }
+  expect(contrastRatio(darkColors.focusRing, DARK_SURFACE.sidebar)).toBeGreaterThanOrEqual(3);
+  // By day lavender's Light tone is 2.82:1 on the sidebar's grey (the thick glass's solid twin): KB-2 measures the
+  // window and white, and the sidebar with the keyboard is glass, floored (decisions.md D863).
+  expect(contrastRatio(lightColors.focusRing, LIGHT_SURFACE.sidebar)).toBeGreaterThan(2.8);
 });

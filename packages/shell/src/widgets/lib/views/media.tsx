@@ -1,6 +1,6 @@
-/** Music (the sleeve's colour): the album print, title and artist, where it is, and play, pause, next, previous. */
+/** Music (pink, CO-11): the album print, its disc in pink, title and artist, where it is, and play, pause, next, previous. */
 
-import { RADIUS, SPACE, useDark } from "@dashi/ui";
+import { RADIUS, SPACE } from "@dashi/ui";
 import { Dots, Svg, View } from "@mirinjs/metal";
 import { useEffect, useMemo, useState } from "react";
 import { DotRow, dotsInset } from "../../../shared/inks/index.ts";
@@ -79,12 +79,11 @@ function MaskPrint({ print, size, sleeve }: { print: Print; size: number; sleeve
 }
 
 export function MediaWidget({ size, air }: { size: WidgetSize; air: boolean }) {
-  const { hub, inks } = useWidgetEnv();
+  const { hub } = useWidgetEnv();
   const c = useCard();
   const playing = useSource(hub?.media, null);
   const now = useSecondTick(playing?.playing === true);
   const print = usePrint(playing?.art ?? "", playing?.title ?? "");
-  const dark = useDark();
   if (!playing)
     return (
       <>
@@ -93,7 +92,8 @@ export function MediaWidget({ size, air }: { size: WidgetSize; air: boolean }) {
         <Words>Nothing is playing</Words>
       </>
     );
-  const sleeve = air ? c.ink : print.sleeve ? (dark ? print.sleeve.dark : print.sleeve.light) : c.value;
+  // The print's disc wears Music's pink, on air too (CO-11, D844): its Light tone by day, its Dark tone by night.
+  const sleeve = c.mark;
   const at = positionAt(playing, now);
   const share = playing.length > 0 ? at / playing.length : 0;
   const command = (member: "PlayPause" | "Next" | "Previous") => () => void hub?.media.command(member).catch(() => {});
@@ -109,7 +109,7 @@ export function MediaWidget({ size, air }: { size: WidgetSize; air: boolean }) {
       <>
         {air ? (
           <>
-            <Head left={<Lab max={SMALL_NAME_MAX}>{playing.name || "Music"}</Lab>} right={<NowTag tally={inks.tally} />} />
+            <Head left={<Lab max={SMALL_NAME_MAX}>{playing.name || "Music"}</Lab>} right={<NowTag />} />
             <View style={{ height: 8 }} />
           </>
         ) : null}
@@ -121,7 +121,7 @@ export function MediaWidget({ size, air }: { size: WidgetSize; air: boolean }) {
           </View>
         </View>
         <Grow />
-        <DotRow count={20} value={share} pitch={7.2} radius={0.32} lit={c.value} unlit={c.off} />
+        <DotRow count={20} value={share} pitch={7.2} radius={0.32} lit={c.mark} unlit={c.off} />
         {controls}
       </>
     );
@@ -130,7 +130,7 @@ export function MediaWidget({ size, air }: { size: WidgetSize; air: boolean }) {
       <Halftone print={print} size={144} sleeve={sleeve} />
       <View style={{ flex: 1, flexDirection: "column" }}>
         {air ? (
-          <Head left={<Lab max={WIDE_ON_AIR_MAX}>{playing.name ? `Music · ${playing.name}` : "Music"}</Lab>} right={<NowTag tally={inks.tally} />} />
+          <Head left={<Lab max={WIDE_ON_AIR_MAX}>{playing.name ? `Music · ${playing.name}` : "Music"}</Lab>} right={<NowTag />} />
         ) : (
           <Head left={<Lab>Music</Lab>} right={<Meta max={16}>{playing.name}</Meta>} />
         )}
@@ -138,7 +138,7 @@ export function MediaWidget({ size, air }: { size: WidgetSize; air: boolean }) {
         <Title size={15}>{playing.title}</Title>
         <Words>{playing.artist}</Words>
         <Grow />
-        <DotRow count={23} value={share} pitch={7.3} radius={0.32} lit={c.value} unlit={c.off} />
+        <DotRow count={23} value={share} pitch={7.3} radius={0.32} lit={c.mark} unlit={c.off} />
         <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: SPACE.xs }}>
           <Meta>{mmss(at)}</Meta>
           <Meta>{playing.length > 0 ? `−${mmss(playing.length - at)}` : ""}</Meta>

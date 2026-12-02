@@ -24,13 +24,13 @@ export function gatherRundown({ occurrences, timers, weather, runs, battery, now
     const at = instantOf(occurrence.start).getTime();
     if (!ofDay(at, now)) continue;
     const place = occurrence.event.location.trim();
-    rows.push({ at, title: occurrence.event.title || "Event", detail: place, source: "calendar", ink: "miso", glyph: "cal", private: true });
+    rows.push({ at, title: occurrence.event.title || "Event", detail: place, source: "calendar", colour: "red", glyph: "cal", private: true });
   }
   for (const timer of timers)
     if (timer.endsAt !== null && timer.endsAt > now)
-      rows.push({ at: timer.endsAt, title: timer.label, detail: "timer ends", source: "timer", ink: "wakame", glyph: "timer", private: false });
+      rows.push({ at: timer.endsAt, title: timer.label, detail: "timer ends", source: "timer", colour: "sky", glyph: "timer", private: false });
   if ((weather.status === "ok" || weather.status === "stale") && weather.now.rainFrom !== null && weather.now.rainFrom > now)
-    rows.push({ at: weather.now.rainFrom, title: "Rain", detail: "Take a coat", source: "weather", ink: "mizu", glyph: "rain", private: false });
+    rows.push({ at: weather.now.rainFrom, title: "Rain", detail: "Take a coat", source: "weather", colour: "sapphire", glyph: "rain", private: false });
   for (const run of runs)
     if (run.ended === null)
       rows.push({
@@ -38,7 +38,7 @@ export function gatherRundown({ occurrences, timers, weather, runs, battery, now
         title: run.request.split("\n")[0]?.slice(0, 60) || "A task",
         detail: `${run.harnessName} runs it`,
         source: "agents",
-        ink: "shiso",
+        colour: "mauve",
         glyph: "spark",
         private: true,
       });
@@ -48,7 +48,7 @@ export function gatherRundown({ occurrences, timers, weather, runs, battery, now
       title: "Charged",
       detail: `${battery.percent} % now`,
       source: "battery",
-      ink: "matcha",
+      colour: "green",
       glyph: "bolt",
       private: false,
     });

@@ -26,7 +26,7 @@ export function eventsOnAir(occurrences: readonly Occurrence[], now: number): On
         deadline: start,
         label: occurrence.event.title || "Event",
         glyph: "cal",
-        ink: "miso",
+        colour: "red",
       },
     ];
   });
@@ -40,7 +40,7 @@ export function mediaOnAir(playing: Playing | null): OnAirItem[] {
   if (!playing?.playing) return [];
   const title = playing.title.trim() || playing.name || "Music";
   const label = title.length <= MEDIA_LABEL_MAX ? title : `${title.slice(0, MEDIA_LABEL_MAX - 1).trimEnd()}…`;
-  return [{ key: `media:${playing.player}`, reason: "running", since: playing.since, label, glyph: "music", ink: "album" }];
+  return [{ key: `media:${playing.player}`, reason: "running", since: playing.since, label, glyph: "music", colour: "pink" }];
 }
 
 /** What an agent's run puts on air: running while it works; asking only for a sign-in (a secret). */
@@ -50,7 +50,7 @@ export function runsOnAir(
 ): OnAirItem[] {
   return runs.flatMap((run): OnAirItem[] => {
     if (run.ended !== null) return [];
-    const base = { key: `run:${run.id}`, glyph: "spark", ink: "shiso" as const };
+    const base = { key: `run:${run.id}`, glyph: "spark", colour: "mauve" as const };
     if (run.question?.kind === "sign-in") return [{ ...base, reason: "asks", critical: true, since: now, label: `${run.harnessName} asks` }];
     return [{ ...base, reason: "running", since: run.started, label: run.harnessName }];
   });
@@ -65,7 +65,7 @@ export function asksOnAir(asks: readonly PillAsk[]): OnAirItem[] {
     since: ask.since,
     label: "Dashi asks",
     glyph: "spark",
-    ink: "shiso",
+    colour: "mauve",
   }));
 }
 
@@ -74,5 +74,5 @@ export function weatherOnAir(weather: WeatherState, allowed: boolean, now: numbe
   if (!allowed || weather.status !== "ok" || weather.now.rainFrom === null) return [];
   const at = weather.now.rainFrom;
   if (now < at - 15 * 60_000 || now > at) return [];
-  return [{ key: "weather:rain", reason: "due", since: at - 15 * 60_000, deadline: at, label: "Rain", glyph: "rain", ink: "mizu" }];
+  return [{ key: "weather:rain", reason: "due", since: at - 15 * 60_000, deadline: at, label: "Rain", glyph: "rain", colour: "sapphire" }];
 }

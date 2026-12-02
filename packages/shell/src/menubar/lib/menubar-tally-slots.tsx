@@ -1,6 +1,7 @@
 /**
  * The tally in the bar (round five, #25): only the holder's capsule keeps
- * its words, a vermilion dot before them ("● Tea 3:12"); what is live on
+ * its words, a dot of its own colour before them ("● Tea 3:12"; CO-12, D844:
+ * its mark, the Light tone by day and the Dark tone by night); what is live on
  * standby shrinks to its glyph, two at most, then folds into "+n". Music
  * on air has its capsule too ("● Slow Tide"), never a bare dot by the clock
  * (D500). A click opens the notification area, where the item's card is.
@@ -8,7 +9,7 @@
 
 import { SPACE, TYPE, useBarItemColors, useColors, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
-import { glyph, isGlyphName, useInks } from "../../shared/inks/index.ts";
+import { colourOf, glyph, isGlyphName, useWidgetColours } from "../../shared/inks/index.ts";
 import { type OnAirItem, onAirWords, type TallyView, useSecondTick, useTally } from "../../tally/index.ts";
 import type { StatusSlot } from "./menubar-status.tsx";
 
@@ -78,7 +79,7 @@ function StandbyCapsule({ items, onPress }: { items: readonly OnAirItem[]; onPre
   );
 }
 
-/** The bar's tally slots, left of the system's own items. */
+/** The bar's tally slots, left of the system's own items; `tally` is the holder's dot (its own colour's mark). */
 export function tallySlots(view: TallyView, tally: string, openArea: () => void): StatusSlot[] {
   const slots: StatusSlot[] = [];
   if (view.standby.length > 0)
@@ -106,6 +107,8 @@ export function tallySlots(view: TallyView, tally: string, openArea: () => void)
 /** The one thing on air and what waits on standby, as the bar's slots. */
 export function useTallySlots(openArea: () => void): { slots: StatusSlot[]; openArea: () => void } {
   const view = useTally();
-  const inks = useInks();
-  return { openArea, slots: tallySlots(view, inks.tally, openArea) };
+  const colours = useWidgetColours();
+  // The holder's own colour (D844), as a mark; never dimmed: the holder is what is on air.
+  const tally = colourOf(colours, view.item?.colour ?? null, { down: false, onAir: true }, "mark");
+  return { openArea, slots: tallySlots(view, tally, openArea) };
 }

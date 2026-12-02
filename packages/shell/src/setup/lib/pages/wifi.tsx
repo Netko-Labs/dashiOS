@@ -73,7 +73,7 @@ export function WifiPage({ ctx }: { ctx: SetupContext }) {
       </Group>
       {failure && (
         <View testID="setup-wifi-failure" style={{ flexShrink: 0 }}>
-          <Text style={{ fontSize: TYPE.caption.size, color: colors.critical }}>{failure}</Text>
+          <Text style={{ fontSize: TYPE.caption.size, color: colors.error }}>{failure}</Text>
         </View>
       )}
     </>

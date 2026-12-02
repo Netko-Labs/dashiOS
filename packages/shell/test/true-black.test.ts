@@ -1,16 +1,31 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { contrastRatio, DARK_CONTROLS, darkColors, LIGHT_CONTROLS, LOGIN_GROUND, LOGIN_INK, LOGIN_MUTED, lightColors, panelEdge, TRUE_BLACK } from "@dashi/ui";
+import {
+  contrastRatio,
+  DARK_CONTROLS,
+  darkColors,
+  GLASS,
+  LIGHT_CONTROLS,
+  LOGIN_GROUND,
+  LOGIN_INK,
+  LOGIN_MUTED,
+  lightColors,
+  panelEdge,
+  RISTRETTO_NEUTRALS,
+  TRUE_BLACK,
+  WINDOW_LIGHTS,
+} from "@dashi/ui";
 import { DARK_TERMINAL } from "../apps/terminal/lib/palette.ts";
 import { BATTERY_PANEL } from "../src/battery/lib/panel.tsx";
 import { GRID } from "../src/control-center/layout.ts";
 import { gtkColors } from "../src/shared/appearance/gtk-colors.ts";
 
-// Dark is true black everywhere Dashi draws (docs/design.html, "Tokens"):
-// Control Center, Settings, GTK's colors, Terminal, the login screen and the
-// compositor's title bars take their grounds from TRUE_BLACK, and their inks
-// and controls still meet CO-6 on every one.
+// Dark is true black everywhere Dashi draws (docs/design.html, "Neutrals, and
+// Dark is true black"): Control Center, Settings, GTK's colours, Terminal, the
+// login screen and the compositor's title bars take their grounds from
+// TRUE_BLACK (Ristretto's neutrals), and their inks and controls still meet
+// CO-6 on every one.
 
 const repo = join(import.meta.dir, "../../..");
 
@@ -29,13 +44,13 @@ describe("Control Center's and Settings' controls on true black", () => {
       const inks = ["text", "muted", "offInk"] as const;
       expect(inks.filter((ink) => contrastRatio(DARK_CONTROLS[ink], ground) < 4.5)).toEqual([]);
     });
-    test(`green, the ink fill and the purple ring stand 3:1 on the ${name}`, () => {
+    test(`the accent, the slider's milk and the lavender ring stand 3:1 on the ${name}`, () => {
       const edges = ["on", "fill", "focus"] as const;
       expect(edges.filter((edge) => contrastRatio(DARK_CONTROLS[edge], ground) < 3)).toEqual([]);
     });
   }
 
-  test("on is the one on (R2): the guard's selection under onAccent, a fill even on an off tile", () => {
+  test("on is the one on (CO-2): the accent's selection under onAccent, a fill even on an off tile", () => {
     expect(DARK_CONTROLS.on).toBe(darkColors.selection);
     expect(DARK_CONTROLS.onInk).toBe(darkColors.onAccent);
     expect(LIGHT_CONTROLS.on).toBe(lightColors.selection);
@@ -58,29 +73,70 @@ describe("Control Center's and Settings' controls on true black", () => {
     }
   });
 
-  test("Light is as it was", () => {
-    expect([LIGHT_CONTROLS.surface, LIGHT_CONTROLS.off, LIGHT_CONTROLS.window, LIGHT_CONTROLS.sidebar]).toEqual(["#f3eff8", "#e4ddee", "#f7f4fa", "#efeaf5"]);
+  test("Light is Ristretto's: the window's grey, white cards and tiles, the thick glass's twin for the sidebar", () => {
+    const day = RISTRETTO_NEUTRALS.light;
+    expect([LIGHT_CONTROLS.surface, LIGHT_CONTROLS.off, LIGHT_CONTROLS.window, LIGHT_CONTROLS.sidebar]).toEqual([
+      day.window,
+      day.card,
+      day.window,
+      GLASS.levels.thick.light.solid,
+    ]);
   });
 });
 
-test("GTK apps' window and view are the black ground, their headerbar the compositor's title bar", () => {
+test("GTK apps' window and view are the black ground, their headerbar the compositor's title bar (D840)", () => {
   const dark = gtkColors(true);
   expect(dark.window_bg_color).toBe(TRUE_BLACK.ground);
   expect(dark.view_bg_color).toBe(TRUE_BLACK.ground);
-  expect(dark.headerbar_bg_color).toBe(TRUE_BLACK.raised);
-  expect(dark.headerbar_backdrop_color).toBe(TRUE_BLACK.lift);
+  expect(dark.headerbar_bg_color).toBe(TRUE_BLACK.lift);
+  expect(dark.headerbar_backdrop_color).toBe(TRUE_BLACK.ground);
   expect(dark.window_fg_color).toBe(TRUE_BLACK.ink);
-  expect(gtkColors(false).window_bg_color).toBe("#FAF9F6");
+  const light = gtkColors(false);
+  expect([light.window_bg_color, light.headerbar_bg_color, light.headerbar_backdrop_color]).toEqual([
+    RISTRETTO_NEUTRALS.light.window,
+    RISTRETTO_NEUTRALS.light.card,
+    RISTRETTO_NEUTRALS.light.window,
+  ]);
 });
 
-test("the compositor's Dark title bars are TRUE_BLACK's raised step when focused and its first lift when not", () => {
-  const source = readFileSync(join(repo, "crates/dashi-comp/src/render/titlebar.rs"), "utf8");
-  const bar = (active: boolean): string | undefined => {
-    const arm = new RegExp(`\\(true, ${active}\\) => Palette \\{\\s*bar: Rgba::hex\\(0x([0-9a-f]{6})\\)`).exec(source);
-    return arm?.[1] === undefined ? undefined : `#${arm[1]}`;
+describe("the compositor's title bars are the theme's (design.html \"Title bars\", D840)", () => {
+  const source = readFileSync(join(repo, "crates/dashi-comp/src/render/titlebar/colors.rs"), "utf8").toLowerCase();
+  const arm = (dark: boolean, active: boolean): [string, string] | undefined => {
+    const found = new RegExp(`\\(${dark}, ${active}\\) => \\(rgba::hex\\(0x([0-9a-f]{6})\\), rgba::hex\\(0x([0-9a-f]{6})\\)\\)`).exec(source);
+    return found?.[1] === undefined || found[2] === undefined ? undefined : [`#${found[1]}`, `#${found[2]}`];
   };
-  expect(bar(true)).toBe(TRUE_BLACK.raised);
-  expect(bar(false)).toBe(TRUE_BLACK.lift);
+  const named = (name: string): string | undefined => {
+    const found = new RegExp(`const ${name}: rgba = rgba::hex\\(0x([0-9a-f]{6})\\);`).exec(source);
+    return found?.[1] === undefined ? undefined : `#${found[1]}`;
+  };
+  const low = (hex: string): string => hex.toLowerCase();
+
+  test("the bar is the card when focused and the window's ground when not, its title the text or sub", () => {
+    for (const [dark, words] of [
+      [false, RISTRETTO_NEUTRALS.light],
+      [true, RISTRETTO_NEUTRALS.dark],
+    ] as const) {
+      expect(arm(dark, true)).toEqual([low(words.card), low(words.text)]);
+      expect(arm(dark, false)).toEqual([low(words.window), low(words.sub)]);
+    }
+    expect(arm(true, true)?.[0]).toBe(low(TRUE_BLACK.lift));
+    expect(arm(true, false)?.[0]).toBe(low(TRUE_BLACK.ground));
+  });
+
+  test("the three shapes are red, peach and green in their mode's tones, faint without focus, as GTK's are", () => {
+    for (const [mode, prefix] of [
+      ["light", "LIGHT"],
+      ["dark", "DARK"],
+    ] as const) {
+      const lights = WINDOW_LIGHTS[mode];
+      expect([named(`${prefix}_CLOSE`.toLowerCase()), named(`${prefix}_MINIMIZE`.toLowerCase()), named(`${prefix}_ZOOM`.toLowerCase())]).toEqual([
+        low(lights.close),
+        low(lights.minimize),
+        low(lights.zoom),
+      ]);
+      expect(named(`${prefix}_FAINT`.toLowerCase())).toBe(low(lights.inactive));
+    }
+  });
 });
 
 test("Terminal's Dark ground is the black ground, under Dashi's ink", () => {

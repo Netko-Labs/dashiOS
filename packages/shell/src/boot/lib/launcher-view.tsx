@@ -4,7 +4,7 @@
  * agents, the run to talk to).
  */
 
-import { CAPSULE } from "@dashi/ui";
+import { isRistrettoName, RISTRETTO } from "@dashi/ui";
 import { placedOutputs } from "../../arrange/index.ts";
 import type { Compositor } from "../../compositor/index.ts";
 import { openFile } from "../../file-manager.ts";
@@ -23,6 +23,7 @@ import type { OpenOverlay } from "../../overlay.tsx";
 import type { RecentApps } from "../../recents.ts";
 import { recentEntries } from "../../recents.ts";
 import type { Entry } from "../../shared/app-entries/index.ts";
+import { DEFAULT_PERSONA } from "../../shared/pill/index.ts";
 import type { Handoff } from "../agents.ts";
 import type { LauncherKeyboard } from "../keys.ts";
 import type { LateParts } from "../parts.ts";
@@ -97,6 +98,12 @@ export interface Opening {
 }
 
 /** The launcher's view for one opening, with what the session has now (the registry, the clipboard, agents). */
+/**
+ * The persona's fill for its mark over Dashi's turns: the colour's deep tone, under white in both modes (D857), when
+ * the persona names one of Ristretto's colours; a colour given as `#rrggbb` as it is.
+ */
+const personaFill = (colour: string): string => (isRistrettoName(colour) ? RISTRETTO[colour].deep.words : colour);
+
 export function launcherElement(view: LauncherView, { presented, scope, entries, conversation, close, height }: Opening) {
   const { late, keyboard, launchFromLauncher, openWith } = view;
   const world = late.peek("launcherWorld");
@@ -142,7 +149,7 @@ export function launcherElement(view: LauncherView, { presented, scope, entries,
       {...(ask ? { agents: ask.launcher } : {})}
       {...(assistant ? { dashi: launcherDashi(assistant, late) } : {})}
       conversation={conversation}
-      {...(persona && persona.colour.toLowerCase() !== CAPSULE.defaultPurple ? { colour: persona.colour } : {})}
+      {...(persona && persona.colour !== DEFAULT_PERSONA.colour ? { colour: personaFill(persona.colour) } : {})}
       extensions={late.get("extensions").session}
       {...(heightMs ? { heightTransitionMs: heightMs } : {})}
       {...(height !== undefined ? { height } : {})}

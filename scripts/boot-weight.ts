@@ -2,9 +2,13 @@
 // H16 (docs/conventions.md, "Hard rules"): heavy libraries never load at shell
 // start, and the libraries' module count at start has a ceiling.
 //
-// Only modules from node_modules count. Dashi's own modules don't: H2 splits
-// long files, which adds modules without adding code, so a ceiling on them
-// fought the rule beside it (the count is printed, for the curious).
+// Only third-party libraries count: modules from node_modules that are neither
+// Dashi's own packages (@dashi/*) nor mirin's (@mirinjs/*, the sibling
+// checkout Dashi draws with). Both split long files (H2 here, mirin's own
+// 300-line rule there), which adds modules without adding code, so a ceiling
+// on them fought the rule beside it, and mirin's splits moved Dashi's ceiling
+// (decisions.md D2, D865). A heavy library pulled in by either still counts.
+// The whole graph's count is printed, for the curious.
 //
 // Bun bundles the shell's entry (packages/shell/src/main.tsx) with code
 // splitting; the start-up graph is the entry chunk and every chunk it imports
@@ -29,8 +33,11 @@ const CEILING_KEY = "library-modules";
 /** How far under the ceiling the count may fall before the ceiling must come down. */
 export const SLACK = 10;
 
-/** The start-up modules that come from a library, not from Dashi's own source. */
-export const libraryModules = (modules: string[]): string[] => modules.filter((module) => module.includes("node_modules/"));
+/** Dashi's and mirin's own packages, as Bun resolves them (a workspace link or `.bun`'s store): not libraries. */
+const FIRST_PARTY = /node_modules\/(?:\.bun\/[^/]+\/node_modules\/)?@(?:dashi|mirinjs)\//;
+
+/** The start-up modules that come from a third-party library, not from Dashi's or mirin's own source. */
+export const libraryModules = (modules: string[]): string[] => modules.filter((module) => module.includes("node_modules/") && !FIRST_PARTY.test(module));
 
 interface Output {
   entryPoint?: string;

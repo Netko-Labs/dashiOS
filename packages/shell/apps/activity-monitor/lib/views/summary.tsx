@@ -11,7 +11,7 @@
  * using the most.
  */
 
-import { CLEAR, RADIUS, SPACE, TYPE, useColors, useSurface, WEIGHT } from "@dashi/ui";
+import { CLEAR, RADIUS, SPACE, TYPE, toneOf, useColors, useDark, useSurface, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { sparkline } from "../graph.ts";
 import type { Line } from "../lines.ts";
@@ -40,6 +40,7 @@ export function graphWidth(width: number): number {
 
 function Figures({ figures, testID }: { figures: readonly Figure[]; testID: string }) {
   const colors = useColors();
+  const dark = useDark();
   const swatches = figures.some((figure) => figure.color !== undefined);
   return (
     // Centred on the graph's box, whatever the tab: the labels in one column, the values in another.
@@ -50,7 +51,17 @@ function Figures({ figures, testID }: { figures: readonly Figure[]; testID: stri
       <View style={{ flexShrink: 0, flexDirection: "column" }}>
         {figures.map((figure) => (
           <View key={figure.label} style={{ height: FIGURE_ROW, flexDirection: "row", alignItems: "center", gap: SPACE.s }}>
-            {swatches && <View style={{ width: 8, height: 8, flexShrink: 0, borderRadius: RADIUS.thumb, backgroundColor: figure.color ?? CLEAR }} />}
+            {swatches && (
+              <View
+                style={{
+                  width: 8,
+                  height: 8,
+                  flexShrink: 0,
+                  borderRadius: RADIUS.thumb,
+                  backgroundColor: figure.color ? toneOf(figure.color, dark).mark : CLEAR,
+                }}
+              />
+            )}
             <View style={{ flexShrink: 0 }}>
               <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: colors.textMuted }}>
                 {figure.label}
@@ -98,6 +109,7 @@ function Brief({ figures }: { figures: readonly Figure[] }) {
 function Graph({ title, series, max, scale, width }: GraphSpec & { width: number }) {
   const colors = useColors();
   const surface = useSurface();
+  const dark = useDark();
   return (
     <View testID="summary-graph" style={{ width: width + 2, flexShrink: 0, flexDirection: "column", gap: SPACE.xs }}>
       <View style={{ height: HEAD_ROW, flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
@@ -124,7 +136,7 @@ function Graph({ title, series, max, scale, width }: GraphSpec & { width: number
         ))}
         {series.map((each, index) => (
           <View key={index} style={{ position: "absolute", left: 0, top: 0 }}>
-            <Svg markup={sparkline(each.values, max, width, GRAPH.height)} width={width} height={GRAPH.height} color={each.color} />
+            <Svg markup={sparkline(each.values, max, width, GRAPH.height)} width={width} height={GRAPH.height} color={toneOf(each.color, dark).mark} />
           </View>
         ))}
       </View>

@@ -3,14 +3,14 @@
  * suggestion list or an empty state (Open With, versions, recent files). 30
  * tall at radius 7, 8 in from its card; an icon 20 or a glyph 16, its words
  * 13, a muted 11 detail at its right (a tag: "Default"). Under the pointer
- * the button's wash; chosen, the one selection look with its bar (CO-9).
+ * the button's wash; chosen, the one selection look (CO-9: a wash by day, the deep tone by night).
  * `PickList` makes its rows one Tab stop where ↑ and ↓ choose and Return
  * presses (KB-1).
  */
 
 import { Image, Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
-import { rowLook, SelectionBar } from "./selection.tsx";
+import { rowLook } from "./selection.tsx";
 import { OPACITY, RADIUS, SPACE, TYPE, useColors, WEIGHT } from "./theme/index.ts";
 
 /** Its measures (design.html "Pick row"). */
@@ -58,7 +58,6 @@ export function PickRow({ label, chosen, onPress, testID, icon, glyph, picture, 
         focusRingColor: colors.focusRing,
       }}
     >
-      {chosen && <SelectionBar rowHeight={PICK_ROW.height} />}
       {picture !== undefined && <View style={{ width: PICK_ROW.icon, height: PICK_ROW.icon, flexShrink: 0 }}>{picture}</View>}
       {picture === undefined && icon !== undefined && <Image source={icon} style={{ width: PICK_ROW.icon, height: PICK_ROW.icon }} />}
       {picture === undefined && icon === undefined && glyph !== undefined && <Svg markup={glyph} size={PICK_ROW.glyph} color={look.glyph} />}

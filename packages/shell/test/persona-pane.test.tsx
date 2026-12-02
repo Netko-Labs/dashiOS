@@ -105,7 +105,7 @@ async function pane(person: { is: boolean }, first: Record<string, unknown> = {}
 
 test("with nothing chosen it is Dashi as before: violet, the spark, and no word added to the prompt", async () => {
   const { view, hub, data } = await pane({ is: true });
-  expect(view.tree()).toContain("Dashi's capsule, Violet: Hi. I'm Dashi. Hold the Dashi key and tell me what you need.");
+  expect(view.tree()).toContain("Dashi's capsule, Mauve: Hi. I'm Dashi. Hold the Dashi key and tell me what you need.");
   expect(view.tree()).toContain(PERSONA_PROMISE);
   expect(view.tree()).toContain("Calm and plain. Says what it did and stops.");
   expect(hub.persona.getSnapshot()).toBe(DEFAULT_PERSONA);
@@ -119,7 +119,7 @@ test("with nothing chosen it is Dashi as before: violet, the spark, and no word 
 test("choosing a character shows at once, is one change, and is one Undo", async () => {
   const { view, settings, hub, data } = await pane({ is: true }, { voice: { on: true } });
   await view.press("persona-character-choice:miso");
-  expect(data().persona).toEqual({ character: "miso", talk: "normal", colour: "#6f4d3c", mark: "bowl", dots: "smile", name: "Miso" });
+  expect(data().persona).toEqual({ character: "miso", talk: "normal", colour: "peach", mark: "bowl", dots: "smile", name: "Miso" });
   // The preview wears them at once, the bowl in its disc and a smile for its dots, and says its line: the dots move to the words.
   expect(view.has("persona-capsule-mark:bowl")).toBe(true);
   expect(view.has("persona-capsule-dots:smile:saying")).toBe(true);
@@ -127,7 +127,7 @@ test("choosing a character shows at once, is one change, and is one Undo", async
   // The capsule and the bar read the hub; the answerers read the prompt.
   expect(hub.persona.getSnapshot()).toMatchObject({
     name: "Miso",
-    colour: "#6f4d3c",
+    colour: "peach",
     mark: "bowl",
     dots: "smile",
     motion: "warm",
@@ -136,7 +136,7 @@ test("choosing a character shows at once, is one change, and is one Undo", async
   });
   expect(systemPrompt()).toContain("Your name is Miso.");
   expect(systemPrompt().endsWith(STYLE_CLOSE)).toBe(true);
-  expect(view.tree()).toContain("Dashi's capsule, Cocoa: Hi. I'm Miso. Good to see you. What are we making today?");
+  expect(view.tree()).toContain("Dashi's capsule, Peach: Hi. I'm Miso. Good to see you. What are we making today?");
   expect(settings.changes.getSnapshot()[0]?.words).toMatchObject({ name: "Character", to: "Miso" });
   expect(settings.undo.state.undoName).toBe("Character");
   await settings.undo.undo();
@@ -155,7 +155,7 @@ test("a name of the person's own stays when the character changes; another assis
   expect(data().persona.name).toBe("Pixel");
   expect(hub.persona.getSnapshot().name).toBe("Pixel");
   await view.press("persona-character-choice:kombu");
-  expect(data().persona).toMatchObject({ character: "kombu", name: "Pixel", talk: "less", colour: "#136770", mark: "dot", dots: "pearls" });
+  expect(data().persona).toMatchObject({ character: "kombu", name: "Pixel", talk: "less", colour: "teal", mark: "dot", dots: "pearls" });
   expect(view.tree()).toContain("Dashi's capsule, Teal: Pixel. Ready.");
   // An empty field is Dashi again.
   await view.submit("persona-name-field", "");
@@ -164,7 +164,7 @@ test("a name of the person's own stays when the character changes; another assis
 
 test("the rows write what the others read: colour, mark, how much it talks, the language, what it calls you, the note", async () => {
   const { view, data, hub } = await pane({ is: true });
-  await view.press("persona-colour:berry");
+  await view.press("persona-colour:maroon");
   await view.press("persona-mark:moon");
   await view.press("persona-dots:wave");
   await view.press("persona-talk-choice:more");
@@ -172,7 +172,7 @@ test("the rows write what the others read: colour, mark, how much it talks, the 
   await view.submit("persona-you-field", "Alex");
   await view.submit("persona-note-field", "Short answers in the morning.");
   expect(data().persona).toEqual({
-    colour: "#9f2a5f",
+    colour: "maroon",
     mark: "moon",
     dots: "wave",
     talk: "more",
@@ -180,7 +180,7 @@ test("the rows write what the others read: colour, mark, how much it talks, the 
     you: "Alex",
     note: "Short answers in the morning.",
   });
-  expect(hub.persona.getSnapshot()).toMatchObject({ colour: "#9f2a5f", mark: "moon", dots: "wave", motion: "calm", talk: "more", name: "Dashi" });
+  expect(hub.persona.getSnapshot()).toMatchObject({ colour: "maroon", mark: "moon", dots: "wave", motion: "calm", talk: "more", name: "Dashi" });
   expect(systemPrompt()).toContain("Hablas con calma, claro y en pocas palabras.");
   expect(systemPrompt()).toContain("Answer in Spanish.");
   expect(view.tree()).toContain("Hola, Alex. Soy Dashi.");
@@ -208,7 +208,7 @@ test("an agent's press changes nothing, on any row, and the row says so", async 
   const { view, data, home, opened } = await pane({ is: false }, { voice: { on: true } });
   await view.press("persona-character-choice:miso");
   expect(view.tree()).toContain(ONLY_YOU);
-  await view.press("persona-colour:berry");
+  await view.press("persona-colour:maroon");
   await view.press("persona-mark:moon");
   await view.press("persona-dots:wave");
   await view.press("persona-talk-choice:more");

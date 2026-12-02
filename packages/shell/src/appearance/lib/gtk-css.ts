@@ -2,16 +2,16 @@
  * How GTK apps that draw their own title bar look (libadwaita and GTK 4
  * apps: Files, Text Editor, Calculator; GTK 3 headerbars; Chromium-based
  * browsers where they follow the GTK theme): Dashi's colors (shared/appearance/gtk-colors.ts)
- * and Dashi's window buttons. Dashi's title bars paint ume, broth, and kombu
- * controls in the Shapes style (comp/src/theme.rs: circle, bar, rounded
- * square); this ships the same look as the user's own GTK CSS, in a block
+ * and Dashi's window buttons. Dashi's title bars paint the window's three
+ * shapes in error's red, warning's peach and success's green, each mode's
+ * tone, faint while unfocused (D840; comp's render/titlebar.rs: circle, bar,
+ * rounded square); this ships the same look as the user's own GTK CSS, in a block
  * Dashi owns inside `~/.config/gtk-4.0/gtk.css` and
  * `~/.config/gtk-3.0/gtk.css`. Everything the person wrote outside the block
  * is left alone.
  *
- * The colors answer Dark Mode themselves in GTK 4 (the file has both modes);
- * GTK 3 gets the mode in force. The buttons follow Dark Mode through the
- * unfocused gray (comp's `control_inactive`). So the files are rewritten when
+ * The colors and the shapes answer Dark Mode themselves in GTK 4 (the file has
+ * both modes); GTK 3 gets the mode in force. So the files are rewritten when
  * the mode or the corner radius changes and not otherwise, and nothing is
  * touched when the text is already what it should be. The markers keep their
  * first wording ("window buttons") so a block written by an earlier Dashi is
@@ -20,7 +20,7 @@
 
 import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { WINDOW_LIGHTS } from "@dashi/ui";
+import { WINDOW_LIGHTS, type WindowLights } from "@dashi/ui";
 import { DEFAULT_STYLE, type GtkStyle, gtk3Colors, gtk4Colors } from "../../shared/appearance/index.ts";
 
 export const BEGIN = "/* >>> dashi window buttons (managed by Dashi; edit outside this block) */";
@@ -42,17 +42,28 @@ const REACH = 3;
 /** comp's CONTROL_HOVER_SCALE. */
 const HOVER_SCALE = 1.18;
 
-/** The traffic lights' colors, as comp/src/theme.rs paints them, from the theme (an unfocused one's too: WINDOW_LIGHTS). */
-const COLORS = { close: WINDOW_LIGHTS.close, minimize: WINDOW_LIGHTS.minimize, maximize: WINDOW_LIGHTS.zoom } as const;
 type Control = keyof typeof SHAPES;
 const CONTROLS: readonly Control[] = ["close", "minimize", "maximize"];
+
+/** A control's colour in a mode, as comp's titlebar.rs paints it, from the theme (WINDOW_LIGHTS: GTK names zoom "maximize"). */
+const colorOf = (lights: WindowLights, control: Control): string => (control === "maximize" ? lights.zoom : lights[control]);
+
+/** GTK 4's colour rules for one mode's shapes: each in its colour, all faint in a window without focus, lit again on hover. */
+function gtk4ShapeColors(lights: WindowLights): string {
+  return [
+    ...CONTROLS.map((control) => `windowcontrols > button.${control} > image { background-color: ${colorOf(lights, control)}; }`),
+    `window:backdrop windowcontrols > button > image { background-color: ${lights.inactive}; }`,
+    ...CONTROLS.map((control) => `window:backdrop windowcontrols:hover > button.${control} > image { background-color: ${colorOf(lights, control)}; }`),
+  ].join("\n");
+}
 
 /**
  * The block's rules for libadwaita and GTK 4. The button's image is the
  * shape: sized and rounded per control, its icon hidden (Dashi's controls
- * carry no glyph; the shape is the meaning).
+ * carry no glyph; the shape is the meaning); its colours Light's, and Dark's
+ * under the dark media query, as the named colours are.
  */
-function gtk4Rules(inactive: string): string {
+function gtk4Rules(): string {
   const shape = (control: Control) => {
     const { width, height, radius } = SHAPES[control];
     return `windowcontrols > button.${control} > image {
@@ -60,7 +71,6 @@ function gtk4Rules(inactive: string): string {
   min-height: ${height}px;
   -gtk-icon-size: ${Math.min(width, height)}px;
   border-radius: ${radius}px;
-  background-color: ${COLORS[control]};
 }`;
   };
   return `windowcontrols { border-spacing: 0; }
@@ -84,8 +94,10 @@ windowcontrols > button > image {
 ${CONTROLS.map(shape).join("\n")}
 windowcontrols > button:hover > image { transform: scale(${HOVER_SCALE}); }
 windowcontrols > button:active > image { filter: brightness(0.9); }
-window:backdrop windowcontrols > button > image { background-color: ${inactive}; }
-${CONTROLS.map((control) => `window:backdrop windowcontrols:hover > button.${control} > image { background-color: ${COLORS[control]}; }`).join("\n")}`;
+${gtk4ShapeColors(WINDOW_LIGHTS.light)}
+@media (prefers-color-scheme: dark) {
+${gtk4ShapeColors(WINDOW_LIGHTS.dark).replaceAll(/^/gm, "  ")}
+}`;
 }
 
 /** The icon GTK 3 and Chromium size a title button around; the image's margin takes all of it out. */
@@ -114,19 +126,19 @@ const HOVER_BORDER = 1;
  * apart from 20 px in, as comp spaces its own. GTK 3 marks every widget of
  * an unfocused window (and Chromium its buttons) `:backdrop`.
  */
-function gtk3Rules(inactive: string): string {
+function gtk3Rules(lights: WindowLights): string {
   const lead = CONTROL_FIRST_CENTER - SHAPES.close.width / 2 - HEADERBAR_PADDING - HOVER_BORDER;
   // The visible gap is border + margin-right + spacing + border.
   const trailing = CONTROL_GAP - BUTTON_SPACING - 2 * HOVER_BORDER;
   const shape = (control: Control) => {
     const { width, height, radius } = SHAPES[control];
     const selector = `headerbar button.titlebutton.${control}`;
-    const color = COLORS[control];
+    const color = colorOf(lights, control);
     // Each state names its image and color: themes style titlebuttons per state.
     return `${selector} { min-width: ${width}px; min-height: ${height}px; border-radius: ${radius + HOVER_BORDER}px; background-image: none; background-color: ${color}; }
 ${selector}:hover { background-image: none; background-color: ${color}; border-color: ${color}; }
 ${selector}:active { background-image: none; background-color: ${color}; border-color: ${color}; }
-${selector}:backdrop { background-image: none; background-color: ${inactive}; border-color: transparent; }
+${selector}:backdrop { background-image: none; background-color: ${lights.inactive}; border-color: transparent; }
 ${selector}:backdrop:hover { background-image: none; background-color: ${color}; border-color: ${color}; }`;
   };
   return `headerbar button.titlebutton {
@@ -151,9 +163,10 @@ export type GtkVersion = 3 | 4;
 
 /** Dashi's block for one GTK major version, markers included, without a trailing newline. */
 export function dashiBlock(version: GtkVersion, style: GtkStyle = DEFAULT_STYLE): string {
-  const inactive = style.dark ? WINDOW_LIGHTS.inactiveDark : WINDOW_LIGHTS.inactiveLight;
   const body =
-    version === 4 ? `${gtk4Colors(style.radius, style.accent)}\n${gtk4Rules(inactive)}` : `${gtk3Colors(style.dark, style.accent)}\n${gtk3Rules(inactive)}`;
+    version === 4
+      ? `${gtk4Colors(style.radius, style.accent)}\n${gtk4Rules()}`
+      : `${gtk3Colors(style.dark, style.accent)}\n${gtk3Rules(WINDOW_LIGHTS[style.dark ? "dark" : "light"])}`;
   return `${BEGIN}\n${body}\n${END}`;
 }
 

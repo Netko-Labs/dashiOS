@@ -26,7 +26,7 @@ export { makeEvent, makeOverride } from "./event.ts";
 export { eventIcs } from "./export.ts";
 export { isColor, MAX_ICS_BYTES, newUid, parseIcs } from "./ics.ts";
 export { formatDuration } from "./ics-lines.ts";
-export { PALETTE, paletteColor } from "./ids.ts";
+export { calendarTone, PALETTE, paletteColor } from "./ids.ts";
 export { dayFromArgs, listenForOpen, openInRunning, socketPath } from "./instance.ts";
 export { busyDays, countBefore, occurrencesIn, occurrencesOf } from "./recurrence.ts";
 export { isSimpleRepeat } from "./rules.ts";

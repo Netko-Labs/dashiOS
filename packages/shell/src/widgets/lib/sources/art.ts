@@ -1,22 +1,20 @@
 /**
  * The album print (round five, #28): the real cover, read once per track
  * as 22 × 22 pixels through FFmpeg (a separate program Dashi runs, under its
- * own licence: LGPL/GPL), turned into a two-ink halftone and kept, so Metal
- * is handed dots (or two masks, on an older host) and never the cover itself. The sleeve's colour is the
- * cover's dominant hue clamped to H300–335 and chroma ≤ 0.12, else plain
- * ink; its bright shape stays under 40 % of the square.
+ * own licence: LGPL/GPL), turned into a two-colour halftone and kept, so
+ * Metal is handed dots (or two masks, on an older host) and never the cover
+ * itself. Its disc prints in Music's pink and the rest in the text (CO-11,
+ * D843: a colour from the cover would be off Ristretto, CO-1); the disc stays
+ * under 40 % of the square.
  */
 
 import { fileURLToPath } from "node:url";
-import { hexToOklch, oklchToHex } from "@dashi/ui";
 
 export const ART_GRID = 22;
 
 export interface Print {
   /** Brightness 0–1 per cell, row by row. */
   cells: readonly number[];
-  /** The sleeve's colour (Light and Dark), or null: plain ink. */
-  sleeve: { light: string; dark: string } | null;
 }
 
 const prints = new Map<string, Promise<Print | null>>();
@@ -42,27 +40,14 @@ async function readPixels(url: string): Promise<Uint8Array | null> {
   }
 }
 
-/** Brightness per cell, and the sleeve's colour from the pixels. */
+/** Brightness per cell, from the pixels. */
 export function printOf(rgb: Uint8Array): Print {
   const cells: number[] = [];
-  const hues = new Map<number, number>();
   for (let i = 0; i < rgb.length; i += 3) {
     const [r, g, b] = [rgb[i] ?? 0, rgb[i + 1] ?? 0, rgb[i + 2] ?? 0];
     cells.push((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255);
-    const hex = `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
-    const lch = hexToOklch(hex);
-    if (lch.C > 0.04) hues.set(Math.round(lch.H / 10) * 10, (hues.get(Math.round(lch.H / 10) * 10) ?? 0) + lch.C);
   }
-  const [hue] = [...hues].sort((a, b) => b[1] - a[1])[0] ?? [null];
-  // The band is H300–335: a cover outside it prints in plain ink.
-  const sleeve =
-    hue !== null && hue >= 290 && hue <= 345
-      ? {
-          light: oklchToHex({ L: 0.5, C: 0.12, H: Math.min(335, Math.max(300, hue)) }),
-          dark: oklchToHex({ L: 0.72, C: 0.11, H: Math.min(335, Math.max(300, hue)) }),
-        }
-      : null;
-  return { cells, sleeve };
+  return { cells };
 }
 
 /** A track's print, made once per cover address and kept. */
@@ -83,20 +68,20 @@ export function stockPrint(seed: string): Print {
   const cells: number[] = [];
   for (let y = 0; y < ART_GRID; y++)
     for (let x = 0; x < ART_GRID; x++) cells.push(Math.min(1, Math.max(0, 0.15 + (y / ART_GRID) * 0.55 + Math.sin(x * 0.7 + n) * 0.05)));
-  return { cells, sleeve: null };
+  return { cells };
 }
 
 /** How many sizes of dot a print in `<Dots>` has: one radius per node, so the halftone's sizes are rounded to these. */
 export const HALFTONE_SIZES = 5;
 
-/** One node of the print in `<Dots>`: the cells (`1` drawn) with one radius, as a share of the pitch, in ink or the sleeve's colour. */
+/** One node of the print in `<Dots>`: the cells (`1` drawn) with one radius, as a share of the pitch, in the text or the disc's pink. */
 export interface HalftoneLayer {
   radius: number;
   colour: "ink" | "sleeve";
   cells: string;
 }
 
-/** A cell's dot: its radius as a share of the pitch, and whether it is in the disc (the sleeve's colour). */
+/** A cell's dot: its radius as a share of the pitch, and whether it is in the disc (Music's pink). */
 function halftoneDot(print: Print, x: number, y: number): { r: number; disc: boolean } {
   const v = print.cells[y * ART_GRID + x] ?? 0;
   const d = Math.hypot(x - ART_GRID * 0.62, y - ART_GRID * 0.7) / ART_GRID;
@@ -128,7 +113,7 @@ export function halftoneLayers(print: Print): HalftoneLayer[] {
 
 /**
  * The halftone as two masks (a host from before `<Dots>`): the disc (radius 0.3 of the square, about 28 %,
- * under the 40 % the design allows) in the sleeve's colour, the rest in ink.
+ * under the 40 % the design allows) in Music's pink, the rest in the text.
  */
 export function halftone(print: Print): { ink: string; sleeve: string } {
   const p = 10;

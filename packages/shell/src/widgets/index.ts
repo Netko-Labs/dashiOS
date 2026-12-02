@@ -1,6 +1,6 @@
 export { usePlacements, useWidgetEnvFor } from "./area-env.tsx";
 export { Card, type CardProps } from "./card.tsx";
-export { DASHI_WIDGETS, inkWhat, printsIn, resizeTag, widgetInfo } from "./catalog.ts";
+export { DASHI_WIDGETS, resizeTag, wearsWords, widgetInfo } from "./catalog.ts";
 export { WidgetColumn, type WidgetColumnProps } from "./column.tsx";
 export { EDIT_HINT, EditWidgets, GalleryPanel } from "./edit.tsx";
 export { EditKeys, type EditSession, useEditSession } from "./edit-session.tsx";

@@ -45,7 +45,7 @@ export function PaperNote({
     () => notificationIcon({ imagePath: "", appIcon: entry.appIcon, desktopEntry: entry.desktopEntry }),
     [entry.appIcon, entry.desktopEntry],
   );
-  const look = { inks: env.inks, ink: null, air: false, houseDown: env.tally.houseDown, redact: false };
+  const look = { colours: env.colours, colour: null, air: false, houseDown: env.tally.houseDown, redact: false };
   const paper = cardColours(look);
   const actions = entry.closed ? [] : entry.actions.filter((action) => action.key !== "default").slice(0, 3);
   return (

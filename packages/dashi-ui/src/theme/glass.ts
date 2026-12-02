@@ -4,12 +4,13 @@
  * the contrast floor raises (never lowers) until the surface's weakest words keep 4.5:1, a static grain,
  * a light rim and a dark hairline. Every number here is the shell's (D713): the compositor only draws
  * them (y3), mirin's `material` names the level (y2), and the kit's surfaces wear it (y4: `Frosted`, and
- * on-glass.ts for what is painted on it). Values only, all in `GLASS` (at the end).
+ * on-glass.ts for what is painted on it). Mochi kept the levels and changed what the frames contradict
+ * (D839): words on glass are Ristretto's text and sub (GL-1), the selection is a wash by day and the
+ * deep tone by night (CO-9), the stepped inks are gone (GL-5). Values only, all in `GLASS` (at the end).
  */
 
 import { GLASS_SURFACES } from "./glass-surfaces.ts";
-import { INK_PAPER } from "./inks.ts";
-import type { Oklch } from "./lib/oklch.ts";
+import { RISTRETTO_GLASS } from "./ristretto.ts";
 
 /** Frost's four materials, thinnest first. */
 export type GlassLevel = "thin" | "regular" | "thick" | "paper";
@@ -61,8 +62,8 @@ const LEVELS: Readonly<Record<GlassLevel, GlassMaterial>> = {
   paper: {
     blur: 30,
     saturation: 1.4,
-    light: { tint: INK_PAPER.light, least: 0.64, solid: INK_PAPER.light },
-    dark: { tint: INK_PAPER.dark, least: 0.6, solid: INK_PAPER.dark },
+    light: { tint: RISTRETTO_GLASS.paper.light, least: 0.64, solid: RISTRETTO_GLASS.paper.light },
+    dark: { tint: RISTRETTO_GLASS.paper.dark, least: 0.6, solid: RISTRETTO_GLASS.paper.dark },
   },
 };
 
@@ -114,29 +115,21 @@ const FLOOR = { ratio: 4.5, glyphs: 3, margin: 0.15, fallAfterMs: 300, toneEvery
 const FILL = { light: 0.55, dark: 0.1 } as const;
 
 /**
- * The glass control edge (CO-6, D766): a button's, a field's or an off switch's edge on glass, ink at
- * `light` in Light and white at `dark` in Dark, 3:1 on the floored ground.
+ * The glass control edge (CO-6, D766): a button's, a field's or an off switch's edge on glass, Ristretto's text
+ * at `light` in Light and white at `dark` in Dark, 3:1 on the floored ground. Ristretto's text is lighter than the
+ * old ink, so Light's edge rose from 0.56 to 0.62 to keep 3:1 on every level's twin (D864).
  */
-const EDGE = { light: 0.56, dark: 0.44 } as const;
+const EDGE = { light: 0.62, dark: 0.44 } as const;
 
 /**
- * A selection on glass (CO-9): the accent's wash at `wash` over the floored ground, its words primary. In a
- * window without focus it is neutral: ink at `unfocusedWash`, its bar ink at `unfocusedBar`.
+ * A selection on glass (CO-9): as on a window's ground, the chosen row's wash by day under the text and the
+ * accent's deep tone by night under white, no bar. In a window without focus it is neutral: the text at
+ * `unfocusedWash` (white by night), its words unchanged.
  */
-const SELECTION = { wash: 0.22, unfocusedWash: 0.1, unfocusedBar: 0.55 } as const;
+const SELECTION = { unfocusedWash: 0.1 } as const;
 
 /** The gap of the focus ring where it crosses something lit in the accent (KB-2, D763): onAccent, in points. */
 const FOCUS_GAP = 1.5;
-
-/**
- * Words and glyphs on glass (GL-1): a grey that leans a breath to the backdrop's hue (H, from the
- * compositor's tone), at this lightness and at most this chroma. Light stays light (D725): the glass
- * whitens over a dark wallpaper and its words never flip.
- */
-const INK: Readonly<Record<"light" | "dark", { primary: Omit<Oklch, "H">; secondary: Omit<Oklch, "H"> }>> = {
-  light: { primary: { L: 0.2, C: 0.02 }, secondary: { L: 0.43, C: 0.035 } },
-  dark: { primary: { L: 0.955, C: 0.012 }, secondary: { L: 0.8, C: 0.03 } },
-};
 
 /** How deep glass goes (GL-2): a surface sees at most this many glass layers under it; one more is its solid twin. */
 const DEPTH = { layers: 2 } as const;
@@ -151,22 +144,11 @@ const BUDGET = { budgetMs: 1.5, misses: 2 } as const;
 const FROST = { wordsAfterMs: 40 } as const;
 
 /**
- * A card on air (CO-12, D724 as corrected by D768): its paper glass stays as off air; it glows faintly in
- * its own ink (a shadow 0 0 `blur` `spread`, the ink at `light` / `dark`), and the "Now" tag carries the
- * tally's dot. No stain, no lift, no ring, no flood.
+ * A card on air (CO-12, D724 as corrected by D768, D844): its paper glass stays as off air; it glows faintly
+ * in its own colour (a shadow 0 0 `blur` `spread`, its Light tone at `light`, its Dark tone at `dark`), and
+ * the "Now" tag carries a dot of that colour. No stain, no lift, no ring, no flood.
  */
 const ON_AIR = { blur: 30, spread: 3, light: 0.6, dark: 0.55 } as const;
-
-/**
- * Inks one step darker (Light) or lighter (Dark) on glass (GL-5, D762), so the floor need not go solid for
- * them: Light matcha (D726), Light ume words, Light wakame, Light microphone (its pill's wash at
- * `microphoneWash`), and Dark ume on a fill.
- */
-const INKS_ON_GLASS = {
-  light: { matcha: "#5F6305", ume: "#A0324A", wakame: "#00737E", microphone: "#9F4800" },
-  dark: { umeOnFill: "#F6859B" },
-  microphoneWash: 0.12,
-} as const;
 
 /**
  * Frost, every number in one token (design.html "Glass" binds each): `levels` (`GLASS.levels.thin.blur`),
@@ -179,12 +161,10 @@ export const GLASS = {
   rim: RIM,
   hairline: HAIRLINE,
   floor: FLOOR,
-  ink: INK,
   depth: DEPTH,
   budget: BUDGET,
   frost: FROST,
   onAir: ON_AIR,
-  inks: INKS_ON_GLASS,
   fill: FILL,
   edge: EDGE,
   selection: SELECTION,

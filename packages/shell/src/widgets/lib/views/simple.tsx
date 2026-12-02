@@ -1,10 +1,10 @@
-/** Clock and World Clocks (plain ink), Battery (matcha) and System (plain ink). */
+/** Clock and World Clocks (no colour), Battery (green) and System (green: the machine's activity, CO-11). */
 
 import { SPACE } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
 import { useEffect } from "react";
 import { hereZone, zoneCity } from "../../../shared/calendar/index.ts";
-import { DotRow } from "../../../shared/inks/index.ts";
+import { colourOf, DotRow } from "../../../shared/inks/index.ts";
 import { useWidgetEnv } from "../../env.tsx";
 import { useCard } from "../../look.tsx";
 import { Glyph, Grow, Head, Lab, Meta, Num, Rule, VRule, Words } from "../../parts.tsx";
@@ -102,34 +102,48 @@ const batteryWords = (state: string, percent: number, minutes: number | undefine
   if (state === "charging") return minutes ? `Full in ${Math.round(minutes)} min` : "Charging";
   if (state === "plugged") return "On the charger";
   if (minutes) return minutes >= 60 ? `About ${Math.round(minutes / 60)} h left` : `About ${Math.round(minutes)} min left`;
-  return percent < 20 ? "Low" : "On battery";
+  return percent < CHARGE.low ? "Low" : "On battery";
 };
 
+/** A charge under these is a reading in warning's peach, then error's red (CO-13). */
+const CHARGE = { low: 20, critical: 10 } as const;
+
+/** The colour a charge is read in (CO-13): the card's own green, peach when low, red when critical. */
+const chargeColour = (percent: number): "red" | "peach" | null => (percent < CHARGE.critical ? "red" : percent < CHARGE.low ? "peach" : null);
+
 export function BatteryWidget({ size }: { size: WidgetSize }) {
-  const { hub } = useWidgetEnv();
+  const { hub, colours, tally } = useWidgetEnv();
   const c = useCard();
   const battery = useSource(hub?.system, { battery: null }).battery;
   if (!battery)
     return (
       <>
-        <Head left={<Lab>This computer</Lab>} right={<Glyph name="bolt" size={13} tone="value" />} />
+        <Head left={<Lab>This computer</Lab>} right={<Glyph name="bolt" size={13} tone="mark" />} />
         <Grow />
         {/* Its one line whole: two lines where the card has the room, the short form in one row of cells. */}
         {size === "compact" ? <Words>No battery</Words> : <Words lines={2}>No battery: it runs on the wall.</Words>}
       </>
     );
   const words = batteryWords(battery.state, battery.percent, battery.minutesLeft);
+  const low = chargeColour(battery.percent);
+  const house = { down: tally.houseDown, onAir: false };
   return (
     <>
-      <Head left={<Lab>{battery.state === "charging" ? "Charging" : "This laptop"}</Lab>} right={<Glyph name="bolt" size={13} tone="value" />} />
+      <Head left={<Lab>{battery.state === "charging" ? "Charging" : "This laptop"}</Lab>} right={<Glyph name="bolt" size={13} tone="mark" />} />
       <Grow />
-      <Num value={String(battery.percent)} unit="%" size={size === "compact" ? 40 : 76} weight={battery.percent / 100} />
+      <Num
+        value={String(battery.percent)}
+        unit="%"
+        size={size === "compact" ? 40 : 76}
+        weight={battery.percent / 100}
+        {...(low ? { ink: colourOf(colours, low, house) } : {})}
+      />
       {size === "small" ? (
         <>
           <Grow />
           <Words>{words}</Words>
           <View style={{ height: 7 }} />
-          <DotRow count={20} value={battery.percent / 100} pitch={7.2} radius={0.3} lit={c.value} unlit={c.off} />
+          <DotRow count={20} value={battery.percent / 100} pitch={7.2} radius={0.3} lit={low ? colourOf(colours, low, house, "mark") : c.mark} unlit={c.off} />
         </>
       ) : (
         <Meta>{words}</Meta>
@@ -160,8 +174,8 @@ export function SystemWidget({ size }: { size: WidgetSize }) {
     <>
       <Head left={<Lab>{size === "wide" ? "System" : "Processor"}</Lab>} right={<Meta>{`${load.cores} cores`}</Meta>} />
       <Grow />
-      <Num value={String(load.processor)} unit="%" size={size === "wide" ? 46 : 76} plain />
-      {size === "wide" ? <DotRow count={30} value={load.processor / 100} radius={0.3} lit={c.ink} unlit={c.off} /> : null}
+      <Num value={String(load.processor)} unit="%" size={size === "wide" ? 46 : 76} />
+      {size === "wide" ? <DotRow count={30} value={load.processor / 100} radius={0.3} lit={c.mark} unlit={c.off} /> : null}
       <Grow />
       {rows.map(([name, value], i) => (
         <View key={name} style={{ flexDirection: "column" }}>

@@ -6,10 +6,10 @@
  * slider's drag do, so the pointer and the keyboard agree.
  */
 
-import type { TileLook, TilePress } from "@dashi/ui";
+import type { RistrettoName, TileLook, TilePress } from "@dashi/ui";
 import type { AppletTile, AppletTileSource } from "../applet-tiles.ts";
 import { levelOf, nextChoice, valueAt } from "../applet-tiles.ts";
-import { type ControlPage, type ControlSnapshot, controlInfo, lightToggle, powerToggle, tileState } from "../catalog.ts";
+import { type ControlPage, type ControlSnapshot, controlColour, controlInfo, lightToggle, powerToggle, tileState } from "../catalog.ts";
 import type { SnapshotSources } from "./snapshot.ts";
 
 /** The keyboard light's level before the knob turned it off, so on brings it back. */
@@ -118,11 +118,14 @@ export function setControlLevel(scope: ControlScope, id: string, level: number):
 }
 
 /** How a tile is drawn now (its name, what it is set to, its glyph, on or off); null for one that isn't there. */
-export function lookOf(scope: ControlScope, id: string): TileLook | null {
+/** A tile's look with the colour its knob wears while on (CC-1): its Settings pane's, or null (an applet's: the accent). */
+export type ControlLook = TileLook & { colour: RistrettoName | null };
+
+export function lookOf(scope: ControlScope, id: string): ControlLook | null {
   const tile = scope.applet(id);
-  if (tile) return { testID: `cc-${id}`, title: tile.title, detail: tile.detail, glyph: tile.glyph, on: tile.on, dim: !tile.running };
+  if (tile) return { testID: `cc-${id}`, title: tile.title, detail: tile.detail, glyph: tile.glyph, on: tile.on, dim: !tile.running, colour: null };
   const state = tileState(id, scope.snapshot);
-  return state ? { testID: `cc-${id}`, title: state.title, detail: state.detail, glyph: state.glyph, on: state.on } : null;
+  return state ? { testID: `cc-${id}`, title: state.title, detail: state.detail, glyph: state.glyph, on: state.on, colour: controlColour(id) } : null;
 }
 
 /** A wide tile's knob and label, a round tile's press. */

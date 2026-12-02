@@ -32,7 +32,7 @@ const DASHI: ButtonInks = {
 
 /** A card's paper under the inks buttons, in the column's mode. */
 function InksRow() {
-  const card = inksButtonColors(useDark());
+  const card = inksButtonColors(useColors(), useDark());
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.m, padding: SPACE.inset, backgroundColor: card.ground }}>
       <Button testID="tinted:inks:stop" label="Stop" look="inks" size="small" onPress={noop} />
@@ -47,8 +47,10 @@ function InksRow() {
 /** The menu bar's ground under two bar items, in the column's mode. */
 function BarRow() {
   const colors = useColors();
-  // The agents' tone, as the bar item gives it (its mark and words take its ink).
-  const agentTone = barItemColors("agent", colors);
+  const dark = useDark();
+  // Each tone as the bar item gives it: its mark and words take the wash's words (white by night, CO-14).
+  const agentTone = barItemColors("agent", colors, false, dark);
+  const capture = barItemColors("capture", colors, false, dark);
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.m, padding: SPACE.inset, backgroundColor: colors.menuBar }}>
       <BarItem testID="tinted:bar:alone" label="Agents work alone, 59:12 left. Stop" tone="agent" onPress={noop}>
@@ -56,8 +58,8 @@ function BarRow() {
         <Text style={{ fontSize: TYPE.secondary.size, fontWeight: WEIGHT.semibold, color: agentTone.ink }}>59:12</Text>
       </BarItem>
       <BarItem testID="tinted:bar:recording" label="Recording, 0:42. Stop" tone="capture" onPress={noop}>
-        <Svg markup={SQUARE} size={SPACE.m} color={colors.critical} />
-        <Text style={{ fontSize: TYPE.secondary.size, fontWeight: WEIGHT.semibold, color: colors.text }}>0:42</Text>
+        <Svg markup={SQUARE} size={SPACE.m} color={dark ? capture.ink : colors.error} />
+        <Text style={{ fontSize: TYPE.secondary.size, fontWeight: WEIGHT.semibold, color: capture.ink }}>0:42</Text>
       </BarItem>
     </View>
   );
@@ -68,7 +70,7 @@ export function TintedPage() {
     <PageBody>
       <Exhibit
         title="The inks look"
-        note="A widget's buttons in its card's colours: a hairline pill, the one that goes ahead in the card's fill; round ones 30, a player's ▶ 60 wide. Never the accent."
+        note="A widget's buttons: a hairline pill on paper, the one that goes ahead the accent under white (CO-11); round ones 30, a player's ▶ 60 wide."
       >
         <InksRow />
       </Exhibit>

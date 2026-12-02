@@ -4,7 +4,7 @@
  * its 41 px being 28 points.
  */
 
-import { AMBER as AMBER_SET, CAPSULE as CAPSULE_INKS, SPACE, TYPE } from "@dashi/ui";
+import { CAPSULE as CAPSULE_INKS, type PersonaColourId, RISTRETTO, SPACE, TYPE } from "@dashi/ui";
 
 /** The one line. */
 export const CAPSULE = {
@@ -26,7 +26,7 @@ export const CAPSULE = {
   dot: 4,
   dotGap: 4,
   dotsHeight: 19,
-  /** The amber ring of something that needs the person. */
+  /** The pink ring of something that needs the person (CO-15). */
   ring: 3,
 } as const;
 
@@ -37,7 +37,7 @@ export const CARD = {
   maxWidth: 520,
   maxHeight: 240,
   radius: 17.5,
-  /** Its rim in the persona's colour, and the purple focus rim that replaces it while it has the keyboard (CP-11). */
+  /** Its rim in the persona's colour, and the lavender focus rim that replaces it while it has the keyboard (CP-11, KB-2). */
   rim: 1.5,
   focusRim: 3,
   paddingX: 12,
@@ -83,15 +83,10 @@ export const SEAT = {
 export const SURFACE_HEIGHT = 340;
 
 export const INK = CAPSULE_INKS.ink;
-export const AMBER = AMBER_SET.fill;
-/** The amber on a light capsule (dictation's in Dark). */
-export const AMBER_DEEP = AMBER_SET.deep;
 const PAPER = CAPSULE_INKS.paper;
-const DASHI_FILL = CAPSULE_INKS.dashiFill;
-const DASHI_SOFT = CAPSULE_INKS.dashiSoft;
-const DASHI_INK = CAPSULE_INKS.dashiInk;
-const DEFAULT_PURPLE = CAPSULE_INKS.defaultPurple;
 const WHITE = CAPSULE_INKS.white;
+/** Something that needs the person (CO-15): the asking disc is pink's deep tone under a white "?" in both modes (D837). */
+const ASKS = RISTRETTO.pink.deep.words;
 
 export interface CapsuleColours {
   fill: string;
@@ -103,57 +98,57 @@ export interface CapsuleColours {
   primary: string;
   onPrimary: string;
   ok: string;
-  amber: string;
+  /** The disc of something that asks: pink's deep tone, under a white "?". */
+  asks: string;
+  /** The dot before words that wait: pink on dictation's capsule, white on Dashi's colour (CO-14: no colour on a colour). */
+  waits: string;
 }
 
-const channels = (colour: string): [number, number, number] => [1, 3, 5].map((at) => Number.parseInt(colour.slice(at, at + 2), 16)) as [number, number, number];
-const hex = (parts: readonly number[]): string => `#${parts.map((part) => Math.round(part).toString(16).padStart(2, "0")).join("")}`;
+/** Dashi's capsule's fill for a persona's colour: its deep words tone, white words 4.5:1 on it in both modes (D857, CO-14). */
+export const dashiFill = (colour: PersonaColourId): string => RISTRETTO[colour].deep.words;
 
-/** WCAG's contrast of `colour` against white. */
-export function contrastWithWhite(colour: string): number {
-  const [r, g, b] = channels(colour).map((value) => {
-    const part = value / 255;
-    return part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
-  });
-  return 1.05 / (0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0) + 0.05);
-}
-
-/** Dashi's capsule's fill for a persona's colour: the colour, darkened until white words read on it (7 to 1). The agents' purple gives the design's fill. */
-export function dashiFill(colour: string): string {
-  if (colour.toLowerCase() === DEFAULT_PURPLE) return DASHI_FILL;
-  let parts = channels(colour);
-  for (let step = 0; step < 20 && contrastWithWhite(hex(parts)) < 7; step++) parts = parts.map((part) => part * 0.9) as [number, number, number];
-  return hex(parts);
-}
-
-/** Dictation's capsule: ink in Light, paper in Dark. It types your words. */
+/**
+ * Dictation's capsule (D857): the text's colour by day and milk by night, its words white on the one and the
+ * text on the other. It types your words. The primary button is the words' colour with the fill's on it.
+ */
 export function inkColours(dark: boolean): CapsuleColours {
   return dark
-    ? { fill: PAPER, text: INK, soft: CAPSULE_INKS.softOnPaper, rim: INK, primary: INK, onPrimary: WHITE, ok: CAPSULE_INKS.okOnPaper, amber: AMBER_DEEP }
+    ? {
+        fill: PAPER,
+        text: INK,
+        soft: CAPSULE_INKS.softOnPaper,
+        rim: INK,
+        primary: INK,
+        onPrimary: PAPER,
+        ok: CAPSULE_INKS.okOnPaper,
+        asks: ASKS,
+        waits: RISTRETTO.pink.ink.light,
+      }
     : {
         fill: INK,
         text: WHITE,
         soft: CAPSULE_INKS.softOnInk,
-        rim: CAPSULE_INKS.rimOnInk,
+        rim: CAPSULE_INKS.rimOnFill,
         primary: WHITE,
         onPrimary: INK,
         ok: CAPSULE_INKS.okOnInk,
-        amber: AMBER,
+        asks: ASKS,
+        waits: RISTRETTO.pink.dark,
       };
 }
 
-/** Dashi's capsule: its colour in both modes. It does things. */
-export function dashiColours(colour: string): CapsuleColours {
+/** Dashi's capsule: the persona's colour's deep tone under white, the same in both modes (D857). It does things. */
+export function dashiColours(colour: PersonaColourId): CapsuleColours {
   const fill = dashiFill(colour);
-  const own = fill === DASHI_FILL;
   return {
     fill,
     text: WHITE,
-    soft: own ? DASHI_SOFT : CAPSULE_INKS.softOnFill,
-    rim: WHITE,
+    soft: CAPSULE_INKS.softOnFill,
+    rim: CAPSULE_INKS.rimOnFill,
     primary: WHITE,
-    onPrimary: own ? DASHI_INK : fill,
+    onPrimary: fill,
     ok: WHITE,
-    amber: AMBER,
+    asks: ASKS,
+    waits: WHITE,
   };
 }
