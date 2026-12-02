@@ -20,6 +20,7 @@ import { setIconMotion } from "../shared/icons/index.ts";
 import { isPaneId } from "../shared/settings/index.ts";
 import { startAppMixer } from "../sound/index.ts";
 import { MENU_BAR_HEIGHT } from "../theme.ts";
+import { DEFAULT_WALLPAPER_MODE, inUse } from "../wallpaper/index.ts";
 import type { Catalog, Programs } from "./apps.ts";
 import type { Arranging, Desktops } from "./desktop.ts";
 import { agentsPanelWithTasks } from "./lib/bar-sources.ts";
@@ -209,6 +210,7 @@ export function startBarMenus(needs: MenusNeeds): BarMenus {
     ...(machine.mirror ? { mirror: machine.mirror } : {}),
     battery: batteryPanel(needs),
     openSettingsPane: (pane) => isPaneId(pane) && needs.settingsWindows.settingsApp.open(pane),
+    wallpaperPicture: (dark) => inUse(needs.look.state.wallpaperChoice ?? { mode: DEFAULT_WALLPAPER_MODE }, dark).image,
     appMenus: programs.appMenus.store,
     apps,
     catalog: catalog.catalog,

@@ -331,6 +331,7 @@ packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/inks
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/io
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/locale
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/logind
+packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/machine
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/metal
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/pill
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/portal
@@ -466,6 +467,7 @@ packages/shell/src/main.tsx	packages/shell/src/shared/io
 packages/shell/src/main.tsx	packages/shell/src/shared/links
 packages/shell/src/main.tsx	packages/shell/src/shared/locale
 packages/shell/src/main.tsx	packages/shell/src/shared/logind
+packages/shell/src/main.tsx	packages/shell/src/shared/machine
 packages/shell/src/main.tsx	packages/shell/src/shared/markdown
 packages/shell/src/main.tsx	packages/shell/src/shared/metal
 packages/shell/src/main.tsx	packages/shell/src/shared/notes

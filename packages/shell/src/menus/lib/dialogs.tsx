@@ -1,6 +1,6 @@
 /**
  * The sheets the menus open, one at a time: asking before a restart, shut
- * down, or log out, and About. Each is a centered overlay that holds the
+ * down, or log out, About an app, and About This Computer. Each is a centered overlay that holds the
  * keyboard (so Esc answers it) until it is answered. Once a restart, shut
  * down, or log out is confirmed, the apps are asked to close first
  * (closing-apps.ts); while one holds its window to ask, a notice at the foot
@@ -14,6 +14,7 @@ import { type AppWindow, ClosingChoice, closeApps } from "../../closing-apps.ts"
 import type { OpenOverlay, OverlayHandle } from "../../overlay.tsx";
 import { sheetSurfaceWidth } from "../sheets.tsx";
 import type { PowerKind } from "../types.ts";
+import { COMPUTER_SHEET, type ComputerInfo, ComputerSheet } from "./computer-sheet.tsx";
 import { HOLDING_SURFACE, type HoldingPlace } from "./holding-place.ts";
 import { type AboutInfo, AboutWindow, ConfirmSheet, HoldingNotice } from "./power-sheets.tsx";
 
@@ -119,6 +120,15 @@ export class Dialogs {
 
   about(info: AboutInfo): void {
     this.show("About", 310, <AboutWindow info={info} onClose={() => this.close()} />);
+  }
+
+  /** About This Computer; More in Settings… closes it and opens Settings › About. */
+  computer(info: ComputerInfo, more: () => void): void {
+    const onMore = (): void => {
+      this.close();
+      more();
+    };
+    this.show("About This Computer", COMPUTER_SHEET.height, <ComputerSheet info={info} onMore={onMore} onClose={() => this.close()} />);
   }
 
   close(): void {

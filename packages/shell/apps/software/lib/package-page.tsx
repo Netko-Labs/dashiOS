@@ -13,7 +13,7 @@ import { useCatalog, useOfferState } from "./catalog-hooks.ts";
 import { StateChip } from "./chip.tsx";
 import { TERMINAL } from "./glyphs.ts";
 import { HeaderLine, ITEM_PAGE, PAGE_ICON, PageHeader } from "./page-header.tsx";
-import { AppIcon, iconRadius, useActions } from "./parts.tsx";
+import { AppIcon, SquircleTile, useActions } from "./parts.tsx";
 import { getAllowed, SourcePicker } from "./source-picker.tsx";
 import { packageMaker, packageRuns } from "./source-words.ts";
 
@@ -62,18 +62,9 @@ export function PackagePage({ entry, offer }: { entry: CatalogEntry; offer: Offe
       <PageHeader
         icon={
           tool ? (
-            <View
-              style={{
-                width: PAGE_ICON,
-                height: PAGE_ICON,
-                borderRadius: iconRadius(PAGE_ICON),
-                backgroundColor: INK_TILE,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
+            <SquircleTile size={PAGE_ICON} fill={INK_TILE}>
               <Svg markup={TERMINAL} size={TOOL_GLYPH} color={ON_COLOUR} />
-            </View>
+            </SquircleTile>
           ) : (
             <AppIcon {...icon} name={entry.name} size={PAGE_ICON} />
           )

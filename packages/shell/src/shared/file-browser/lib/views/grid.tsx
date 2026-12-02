@@ -6,9 +6,9 @@
  * measures, and what of a cell is the item, are grid-places.ts.
  */
 
-import { CLEAR, OPACITY, pill, RADIUS, SPACE, TYPE, useColors, useDark } from "@dashi/ui";
+import { CLEAR, OPACITY, pill, RADIUS, SPACE, TYPE, useColors, useDark, WindowFocusContext } from "@dashi/ui";
 import { Image, ScrollView, Svg, Text, View } from "@mirinjs/metal";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useContext, useMemo, useState, useSyncExternalStore } from "react";
 import type { FileItem } from "../../../files/index.ts";
 import { useFiles, useFilesState } from "../../context.ts";
 import { dropLook, useDropTarget } from "../../drop.ts";
@@ -99,7 +99,6 @@ function Tile({
   // biome-ignore lint/correctness/useExhaustiveDependencies: `made` says when to look in the cache again
   const picture = useMemo(() => previewFor(item, 128, store.env.cache), [item, store.env.cache, made]);
   const drop = useDropTarget(item.kind === "folder" ? item.path : null);
-  const lit = selected;
   // The icon and the name are the item (D111): a press on either is the item's (it drags it, and the listing around
   // hears none of it, so no marquee starts there); a press on the rest of the cell is one on empty space.
   const grip: Grip = {
@@ -114,7 +113,9 @@ function Tile({
       actions.menu(point, "item");
     },
   };
-  const hover = lit ? CLEAR : colors.button;
+  // Under the pointer, and chosen, the icon's tile is washed neutral; a chosen name is the accent's pill (CO-9).
+  const hover = colors.button;
+  const tile = { width: PICTURE, height: PICTURE, borderRadius: RADIUS.row, backgroundColor: selected ? hover : CLEAR, hoverBackgroundColor: hover };
   return (
     <View
       testID={`cell:${item.path}`}
@@ -130,15 +131,10 @@ function Tile({
         borderRadius: RADIUS.control,
         // Cut, waiting for Paste: half there; a hidden file a little less there.
         opacity: dimmed ? OPACITY.half : item.hidden ? OPACITY.faint : 1,
-        backgroundColor: lit ? colors.selectionWash : CLEAR,
         ...dropLook(colors, drop.over, RADIUS.control),
       }}
     >
-      <View
-        testID={`item:${item.path}`}
-        {...grip}
-        style={{ width: PICTURE, height: PICTURE, alignItems: "center", justifyContent: "center", borderRadius: RADIUS.row, hoverBackgroundColor: hover }}
-      >
+      <View testID={`item:${item.path}`} {...grip} style={{ ...tile, alignItems: "center", justifyContent: "center" }}>
         {picture ? (
           <Image source={picture} resizeMode="contain" style={{ width: PICTURE, height: PICTURE, borderRadius: RADIUS.thumb }} />
         ) : (
@@ -154,6 +150,10 @@ function Tile({
 /** A tile's name under its picture (the field it is renamed in), and under it where a search result is. */
 function TileName({ item, selected, renaming, grip, hover }: { item: FileItem; selected: boolean; renaming: boolean; grip: Grip; hover: string }) {
   const colors = useColors();
+  // The chosen name's pill: the accent under white while the window has focus, the neutral wash under the text without.
+  const focused = useContext(WindowFocusContext);
+  const pillGround = !selected ? CLEAR : focused ? colors.selection : colors.selectionWash;
+  const words = !selected ? colors.text : focused ? colors.onAccent : colors.onSelection;
   return (
     <View style={{ width: NAME_BOX, alignItems: "center" }}>
       {renaming ? (
@@ -166,18 +166,17 @@ function TileName({ item, selected, renaming, grip, hover }: { item: FileItem; s
             maxWidth: NAME_BOX,
             paddingHorizontal: NAME_PAD_X,
             paddingVertical: NAME_PAD_Y,
-            borderRadius: RADIUS.check,
-            hoverBackgroundColor: hover,
+            borderRadius: RADIUS.row,
+            backgroundColor: pillGround,
+            hoverBackgroundColor: selected ? pillGround : hover,
             ...(item.where !== undefined ? { height: NAME_HEIGHT } : {}),
           }}
         >
-          <Text style={{ fontSize: TYPE.secondary.size, lineHeight: NAME_LINE, color: selected ? colors.onSelection : colors.text, textAlign: "center" }}>
-            {tileName(item.name, NAME_ROOM)}
-          </Text>
+          <Text style={{ fontSize: TYPE.secondary.size, lineHeight: NAME_LINE, color: words, textAlign: "center" }}>{tileName(item.name, NAME_ROOM)}</Text>
         </View>
       )}
       {item.where !== undefined && (
-        <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: selected ? colors.onSelection : colors.textMuted, textAlign: "center" }}>
+        <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: colors.textMuted, textAlign: "center" }}>
           {whereLine(item.where)}
         </Text>
       )}

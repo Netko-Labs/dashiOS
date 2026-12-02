@@ -16,7 +16,7 @@ import { StateChip } from "./chip.tsx";
 import { TERMINAL } from "./glyphs.ts";
 import { VerifiedMark } from "./marks.tsx";
 import { appChip, type Chip } from "./model.ts";
-import { AppIcon, iconRadius, ROW, useActions } from "./parts.tsx";
+import { AppIcon, ROW, SquircleTile, useActions } from "./parts.tsx";
 import { sourceLine } from "./source-words.ts";
 
 /** The chip for a row's default source, and what pressing it does. */
@@ -139,19 +139,9 @@ function ToolRow({ entry, sources }: { entry: CatalogEntry; sources: readonly So
         onPress={() => actions.openEntry(entry.key)}
         style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: SPACE.inset }}
       >
-        <View
-          style={{
-            width: TOOL_TILE,
-            height: TOOL_TILE,
-            borderRadius: iconRadius(TOOL_TILE),
-            backgroundColor: INK_TILE,
-            alignItems: "center",
-            justifyContent: "center",
-            flexShrink: 0,
-          }}
-        >
+        <SquircleTile size={TOOL_TILE} fill={INK_TILE}>
           <Svg markup={TERMINAL} size={TOOL_GLYPH} color={ON_COLOUR} />
-        </View>
+        </SquircleTile>
         <View style={{ flex: 1, minWidth: 0, flexDirection: "column", gap: SPACE.px }}>
           <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
             {entry.name}

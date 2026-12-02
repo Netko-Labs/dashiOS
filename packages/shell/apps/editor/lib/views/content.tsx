@@ -7,7 +7,7 @@
 
 import { statSync } from "node:fs";
 import { pill, SPACE, TYPE, useColors, useSurface } from "@dashi/ui";
-import { Text, View } from "@mirinjs/metal";
+import { Text, useHostProtocol, View } from "@mirinjs/metal";
 import { useEffect, useMemo, useState } from "react";
 import { lineCount } from "../find.ts";
 import type { EditorModel } from "../model.ts";
@@ -68,7 +68,9 @@ export function EditorContent({
   const { find } = state;
   const counted = useSettled(state.text, COUNT_DELAY_MS);
   const stats = useMemo(() => formatStats(textStats(counted)), [counted]);
-  const highlights = useMemo(() => findHighlights(find, colors.findWash, colors.findCurrent), [find, colors.findWash, colors.findCurrent]);
+  // The matches' words on the wash, by night white on yellow's deep tone (CO-16), from a host that draws them.
+  const words = useHostProtocol()?.highlightText === true ? colors.onWash : null;
+  const highlights = useMemo(() => findHighlights(find, colors.findWash, colors.findCurrent, words), [find, colors.findWash, colors.findCurrent, words]);
   return (
     <View
       style={{ flex: 1, flexDirection: "column", position: "relative" }}

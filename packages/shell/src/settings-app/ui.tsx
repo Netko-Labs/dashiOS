@@ -31,7 +31,7 @@ export function Hero({ children, testID, padding = SPACE.button }: { children: R
         gap: SPACE.inset,
         padding,
         borderRadius: PAGE.heroRadius,
-        backgroundColor: colors.off,
+        backgroundColor: colors.card,
       }}
     >
       {children}

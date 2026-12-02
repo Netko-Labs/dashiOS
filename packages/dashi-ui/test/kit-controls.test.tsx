@@ -15,7 +15,6 @@ import { INKS_SWITCH, PANEL_SWITCH, Switch } from "../src/switch.tsx";
 import { TextArea } from "../src/text-area.tsx";
 import { TextField } from "../src/text-field.tsx";
 import { TextLink } from "../src/text-link.tsx";
-import { LIGHT_CONTROLS } from "../src/theme/controls.ts";
 import { lightColors } from "../src/theme/palette.ts";
 import { RISTRETTO, RISTRETTO_GLASS } from "../src/theme/ristretto.ts";
 import { noop } from "./support/controls-view.ts";
@@ -63,7 +62,7 @@ test("Button: the inks look is a 28 pill on the Inks' paper with ink words; neve
   root.unmount();
 });
 
-test("Switch: the panel look is 46 × 28, its off track an outline; on is the one on in both looks", async () => {
+test("Switch: the panel look is 46 × 28, off a filled track as the frames draw it (D1076); on is the one on in both looks", async () => {
   const { node, root } = await sent(
     <View>
       <Switch testID="window" on label="Wi-Fi" onChange={noop} />
@@ -73,7 +72,8 @@ test("Switch: the panel look is 46 × 28, its off track an outline; on is the on
   );
   expect(node("window")?.props).toMatchObject({ background: lightColors.selection, access: { role: "switch", label: "Wi-Fi", checked: true } });
   expect(node("panel-on")?.props).toMatchObject({ width: PANEL_SWITCH.width, height: PANEL_SWITCH.height, background: lightColors.selection });
-  expect(node("panel-off")?.props).toMatchObject({ borderWidth: PANEL_SWITCH.edge, borderColor: LIGHT_CONTROLS.muted });
+  expect(node("panel-off")?.props.background).toBe(lightColors.track);
+  expect(node("panel-off")?.props.borderWidth).toBeUndefined();
   root.unmount();
 });
 

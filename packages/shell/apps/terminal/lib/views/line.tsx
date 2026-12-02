@@ -11,7 +11,7 @@
 import { ON_COLOUR, OPACITY, toneOf, WEIGHT } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { memo } from "react";
-import type { TerminalPalette } from "../palette.ts";
+import { legibleOn, type TerminalPalette } from "../palette.ts";
 import type { Span } from "../screen.ts";
 
 export const FONT_SIZE = 13;
@@ -88,6 +88,8 @@ export const Line = memo(function Line({ spans, look, cell }: { spans: Span[]; l
     <View style={{ height: cell.height, flexShrink: 0, position: "relative" }}>
       {spans.map((span) => {
         const background = span.sel ? look.selection : span.bg ? color(span.bg, look, look.ground) : undefined;
+        const ink = span.sel && look.selectionInk !== null ? look.selectionInk : color(span.fg, look, look.ink);
+        // A program's words on a background of its own hold 4.5:1 (legibleOn); the selection's are the theme's.
         // A lone character (wide, or from another face) sits centered in its cells; a run starts at its first.
         const lone = Array.from(span.s).length === 1;
         return (
@@ -112,7 +114,7 @@ export const Line = memo(function Line({ spans, look, cell }: { spans: Span[]; l
                   fontFamily: "monospace",
                   fontSize: cell.fontSize,
                   lineHeight: cell.height,
-                  color: span.sel && look.selectionInk !== null ? look.selectionInk : color(span.fg, look, look.ink),
+                  color: background !== undefined && !span.sel ? legibleOn(ink, background) : ink,
                   fontWeight: span.b ? WEIGHT.bold : WEIGHT.regular,
                   fontStyle: span.i ? "italic" : "normal",
                   textDecorationLine: span.u ? "underline" : span.st ? "line-through" : "none",

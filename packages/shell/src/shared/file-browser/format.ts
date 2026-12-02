@@ -78,14 +78,13 @@ export function octal(mode: number): string {
   return (mode & 0o7777).toString(8).padStart(4, "0");
 }
 
-/** "12 items, 41.3 GB available", or "3 of 12 selected, 4.2 MB". */
-export function statusLine(total: number, selected: readonly { size: number; kind: string }[], free: number | null): string {
-  if (selected.length > 0) {
-    const bytes = selected.filter((item) => item.kind === "file").reduce((sum, item) => sum + item.size, 0);
-    const size = selected.some((item) => item.kind === "file") ? `, ${formatSize(bytes)}` : "";
-    return `${selected.length} of ${formatCount(total)} selected${size}`;
-  }
-  return free === null ? formatCount(total) : `${formatCount(total)}, ${formatSize(free)} available`;
+/**
+ * The folder's status line, in the Files frames' words (decisions.md D1072): "15 items, 1 selected · 212 GB free";
+ * "15 items · 212 GB free" with nothing selected, and no free space where it isn't known (Recents, a search).
+ */
+export function statusLine(total: number, selected: readonly unknown[], free: number | null): string {
+  const count = selected.length > 0 ? `${formatCount(total)}, ${selected.length} selected` : formatCount(total);
+  return free === null ? count : `${count} · ${formatSize(free)} free`;
 }
 
 /**

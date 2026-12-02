@@ -12,7 +12,8 @@ import { FlagsStore } from "../src/shared/control-center/flags.ts";
 import { settle } from "./support/time.ts";
 
 // Settings › Appearance › Accent colour on a stand-in for the Metal host (CO-10): Ristretto's ten discs, a disc
-// writes the choice by name, mauve is no setting, and the row names the pick. No Custom…, no wallpaper (D835).
+// writes the choice by name, mauve is no setting, and the row names the pick. No Custom…, no wallpaper (D835), and
+// no preview: Tint glass with the wallpaper follows the discs, as the frames draw the card (D1061).
 
 const dir = mkdtempSync(join(tmpdir(), "dashi-accent-view-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -57,7 +58,8 @@ test("ten discs, mauve first; a disc writes the accent by name; mauve is no sett
   const { at, tree } = pane();
   const view = await mount(tree);
   expect(view.has("accent-swatches")).toBe(true);
-  expect(view.has("accent-preview")).toBe(true);
+  expect(view.has("accent-preview")).toBe(false);
+  expect(view.has("appearance-tint-glass")).toBe(true);
   for (const name of ACCENT_CHOICES) expect(view.has(`accent-${name}`)).toBe(true);
   expect(view.has("accent-custom")).toBe(false);
   expect(view.has("accent-wallpaper")).toBe(false);

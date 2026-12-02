@@ -6,7 +6,7 @@
  * the right. The page's sections follow it.
  */
 
-import { SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { SPACE, TYPE, useColors, useTitleFace } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 
@@ -38,11 +38,13 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   const colors = useColors();
+  // A page's title is Inter Display SemiBold (TY-2).
+  const titleFace = useTitleFace();
   return (
     <View testID="page-header" style={{ flexShrink: 0, flexDirection: "row", alignItems: "flex-start", gap: ICON_GAP }}>
       {icon}
       <View style={{ flex: 1, minWidth: 0, flexDirection: "column", gap: SPACE.xs }}>
-        <Text style={{ fontSize: TYPE.title.size, lineHeight: TYPE.title.line, fontWeight: WEIGHT.bold, color: colors.text }}>{title}</Text>
+        <Text style={{ fontSize: TYPE.title.size, lineHeight: TYPE.title.line, ...titleFace, color: colors.text }}>{title}</Text>
         {(byline !== "" || mark !== undefined) && (
           <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.s }}>
             {byline !== "" && (

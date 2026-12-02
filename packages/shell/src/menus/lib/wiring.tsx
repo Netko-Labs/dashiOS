@@ -11,6 +11,7 @@ import { monitorLabel } from "../../display-config/monitors.ts";
 import { launchEntry } from "../../entries.ts";
 import { iconPath } from "../../shared/apps/index.ts";
 import { controlFlags } from "../../shared/control-center/index.ts";
+import { type AboutInfo, readAbout } from "../../shared/machine/index.ts";
 import { chooseNetwork } from "../../wifi/index.ts";
 import type { MenuController } from "../controller.ts";
 import { helpCommand, openHelp } from "../launch.ts";
@@ -19,9 +20,11 @@ import type { ControlCenterStores, EntryFor, MenusOptions } from "../options.ts"
 import type { MenuAction, MenuContext, PowerKind, WindowMenu } from "../types.ts";
 import type { AboutTarget, ActionDeps } from "./actions.ts";
 import type { EnergyApp } from "./activity-monitor.ts";
+import { computerLines, productName } from "./computer.ts";
+import type { ComputerInfo } from "./computer-sheet.tsx";
 import type { Dialogs } from "./dialogs.tsx";
 import { PopoverRoot } from "./popover.tsx";
-import type { AboutInfo } from "./power-sheets.tsx";
+import type { AboutInfo as AppAbout } from "./power-sheets.tsx";
 import type { MenuStores } from "./stores.ts";
 
 export const SETTLE_MS = 150;
@@ -46,7 +49,10 @@ export function actionDeps({ options, appMenus, entryFor, dialogs, lastAppName }
       const entry = entryFor(appId);
       return entry ? launchEntry(entry) !== null : false;
     },
-    showAbout: (target) => dialogs.about(aboutInfo(target, target.kind === "app" ? entryFor(target.appId)?.icon : undefined)),
+    showAbout: (target) =>
+      target.kind === "dashi"
+        ? dialogs.computer(computerInfo(options), () => options.openSettingsPane?.("about"))
+        : dialogs.about(aboutInfo(target, entryFor(target.appId)?.icon)),
     confirmPower,
     suspend: () => void setTimeout(options.sleep, SETTLE_MS),
     openHelp,
@@ -60,13 +66,13 @@ export function actionDeps({ options, appMenus, entryFor, dialogs, lastAppName }
   };
 }
 
-export function aboutInfo(target: AboutTarget, icon: string | undefined): AboutInfo {
-  if (target.kind === "dashi") {
-    return {
-      title: "Dashi",
-      lines: [`Version ${pkg.version}`, "A Linux desktop on mirin metal:", "a Rust compositor and a TypeScript shell."],
-    };
-  }
+/** About This Computer: "DashiOS 0.10.0", the machine as Settings › About reads it, and the wallpaper in use. */
+export function computerInfo(options: Pick<MenusOptions, "wallpaperPicture">, about: AboutInfo | null = null): ComputerInfo {
+  const machine = about ?? readAbout();
+  return { title: productName(pkg.version), lines: computerLines(machine), picture: (dark) => options.wallpaperPicture?.(dark) ?? null };
+}
+
+export function aboutInfo(target: Extract<AboutTarget, { kind: "app" }>, icon: string | undefined): AppAbout {
   return {
     title: target.name,
     icon: icon ?? iconPath("generic"),

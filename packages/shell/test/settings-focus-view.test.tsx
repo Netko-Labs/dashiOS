@@ -2,13 +2,13 @@ import { afterAll, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Appearance, DARK_CONTROLS, darkColors, GLASS, LIGHT_CONTROLS, lightColors } from "@dashi/ui";
+import { Appearance, DARK_CONTROLS, darkColors, GLASS, LIGHT_CONTROLS, lightColors, toneOf } from "@dashi/ui";
 import { type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
 import type { PaneContext } from "../src/settings-app/context.ts";
 import { SettingsStore } from "../src/settings-app/store.ts";
 import { SettingsWindow } from "../src/settings-app/view.tsx";
 import { FlagsStore } from "../src/shared/control-center/flags.ts";
-import { FIRST_PANE, Nav, PANES, SIDEBAR_PANES } from "../src/shared/settings/panes.ts";
+import { FIRST_PANE, Nav, PANES, paneColour, SIDEBAR_PANES } from "../src/shared/settings/panes.ts";
 import { settle } from "./support/time.ts";
 
 // The Settings window and the keyboard (KB-1, KB-2): its ring is Control
@@ -105,9 +105,9 @@ test("the chosen pane is the chosen row: the accent's wash under the text by day
     expect(chosen?.props.background).toBe(colors.selectionWash);
     const words = JSON.stringify(chosen);
     expect(words).toContain(`"color":"${colors.onSelection}"`);
-    // Its knob stays as it is, the resting circle, not the "on" fill (SE-2).
+    // Its tile stays as it is, its pane's colour (SE-18), not the "on" fill (SE-2).
     const knob = (chosen?.children ?? []).find(isNode);
-    expect(knob?.props.background).toBe((dark ? DARK_CONTROLS : LIGHT_CONTROLS).knobRest);
+    expect(knob?.props.background).toBe(toneOf(paneColour(FIRST_PANE), dark).tile);
     view.root.unmount();
   }
   expect(darkColors.onSelection).toBe("#FFFFFF");

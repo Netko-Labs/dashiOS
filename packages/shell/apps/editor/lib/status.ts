@@ -36,9 +36,17 @@ export function countsLine({ counts, encoding, lineEnding }: CountsParts): strin
   return [counts, unusual].filter((part) => part !== null && part !== "").join(" · ");
 }
 
-/** Every match washed in `wash`, the one Find is on in `current`. */
-export function findHighlights(find: FindState, wash: string, current: string): TextHighlight[] {
+/**
+ * Every match washed in `wash`, the one Find is on in `current`; their words in `words` where given (CO-16: by night
+ * white on yellow's deep tone, a host that says `highlightText`; else the text's own colour, 3.9:1 there).
+ */
+export function findHighlights(find: FindState, wash: string, current: string, words: string | null = null): TextHighlight[] {
   const length = find.query.length;
   if (length === 0) return [];
-  return find.matches.map((start, index) => ({ start, end: start + length, color: index === find.current ? current : wash }));
+  return find.matches.map((start, index) => ({
+    start,
+    end: start + length,
+    color: index === find.current ? current : wash,
+    ...(words !== null ? { textColor: words } : {}),
+  }));
 }

@@ -21,7 +21,7 @@ export interface PageInfo {
 export const PAGE_INFO: Readonly<Record<PageId, PageInfo>> = {
   welcome: {
     id: "welcome",
-    title: "Welcome to Dashi",
+    title: "Welcome to DashiOS",
     subtitle: "A few quick choices to make this computer yours. You can skip any of them and change them later in System Settings.",
   },
   language: { id: "language", title: "Language & Region", subtitle: "Pick a language for your apps, and the region whose dates and numbers you are used to." },

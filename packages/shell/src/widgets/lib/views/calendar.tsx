@@ -1,13 +1,12 @@
 /** Calendar (red, CO-11): today's date large and what is next; on the lock screen, the events are blanks and the month has no busy marks (#27). */
 
-import { pill, SPACE, TYPE, toneOf, useDark, WEIGHT, weekdayLetters } from "@dashi/ui";
+import { pill, type RistrettoName, SPACE, TYPE, WEIGHT, weekdayLetters } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
-// The bridge alone: the calendar's index would load its service, which reaches the widgets again (a cycle, H5).
 import { calendarBridge } from "../../../calendar/bridge.ts";
 import { instantOf, type Occurrence } from "../../../shared/calendar/index.ts";
 import { firstDayIndex, useClockPrefs } from "../../../shared/time/index.ts";
 import { useWidgetEnv } from "../../env.tsx";
-import { useCard } from "../../look.tsx";
+import { useCard, useRedacted } from "../../look.tsx";
 import { Grow, Head, Lab, Meta, Num, Private, Rule, Title, VRule, Words } from "../../parts.tsx";
 import type { WidgetSize } from "../../types.ts";
 import { clockText } from "../data.ts";
@@ -144,17 +143,26 @@ export function CalendarWidget({ size }: { size: WidgetSize }) {
   );
 }
 
-/** An event's dot: its calendar's colour as a mark (NO-3, CO-16; D1009), an indicator, never a letter. */
-const EVENT_DOT = 6;
+/** An event's dot: 7 across, before its title (a dot is an indicator, never a letter). */
+const EVENT_DOT = 7;
 
-function CalendarDot({ calendarId }: { calendarId: string }) {
-  const dark = useDark();
-  const colour = calendarBridge()?.colourOf?.(calendarId) ?? null;
-  if (!colour) return null;
-  return <View testID="event-dot" style={{ width: EVENT_DOT, height: EVENT_DOT, borderRadius: pill(EVENT_DOT), backgroundColor: toneOf(colour, dark).mark }} />;
+/**
+ * Each event's calendar colour as a mark (NO-3, CO-16: its Light tone by day, its Dark tone by night), dimmed with
+ * the card while the house lights are down (CO-12: the card's own red is dimmed then too); none while redacted.
+ */
+function useEventDots(): (event: Occurrence) => string | null {
+  const card = useCard();
+  const { colours } = useWidgetEnv();
+  const redacted = useRedacted();
+  const dim = card.mark === colours.dimMark.red && colours.dimMark.red !== colours.mark.red;
+  return (event) => {
+    const name: RistrettoName | null = redacted ? null : (calendarBridge()?.colourOf(event.calendarId) ?? null);
+    return name === null ? null : (dim ? colours.dimMark : colours.mark)[name];
+  };
 }
 
 function EventRows({ events, hour24 }: { events: readonly Occurrence[]; hour24: boolean }) {
+  const dotOf = useEventDots();
   if (events.length === 0) return <Words>Nothing else today</Words>;
   return (
     <View style={{ flexDirection: "column" }}>
@@ -163,7 +171,7 @@ function EventRows({ events, hour24 }: { events: readonly Occurrence[]; hour24: 
           {i ? <Rule /> : null}
           <View style={{ flexDirection: "column", paddingTop: SPACE.s, paddingBottom: SPACE.s }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.s }}>
-              <CalendarDot calendarId={event.calendarId} />
+              <EventDot testID={`event-dot:${i}`} colour={dotOf(event)} />
               <Private what="Event" width={120}>
                 <Title weight={i ? "500" : "semibold"}>{event.event.title || "Event"}</Title>
               </Private>
@@ -174,6 +182,11 @@ function EventRows({ events, hour24 }: { events: readonly Occurrence[]; hour24: 
       ))}
     </View>
   );
+}
+
+function EventDot({ testID, colour }: { testID: string; colour: string | null }) {
+  if (colour === null) return null;
+  return <View testID={testID} style={{ width: EVENT_DOT, height: EVENT_DOT, borderRadius: pill(EVENT_DOT), flexShrink: 0, backgroundColor: colour }} />;
 }
 
 /** The lock's row, and a compact anywhere: the next event's time, its title a blank while locked. */

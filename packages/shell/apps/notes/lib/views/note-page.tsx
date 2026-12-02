@@ -3,7 +3,7 @@
  * and its title.
  */
 
-import { EditableText, type Palette, SPACE, TYPE } from "@dashi/ui";
+import { EditableText, type Palette, SPACE, TYPE, WEIGHT } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { TITLE_SIZE } from "../sizes.ts";
@@ -22,7 +22,11 @@ export function MetaLine({ text, colors }: { text: string; colors: Palette }) {
   );
 }
 
-/** The title: it wraps as the body does (a hidden copy measures it), and Return hands the keyboard to the body. */
+/**
+ * The title: it wraps as the body does (a hidden copy measures it), and Return hands the keyboard to the body. Its
+ * words are SemiBold, as every title at 20 is (TY-2): a field has no weight of its own, so one run covers them (a
+ * field's runs take no Inter Display yet, so the title is Inter SemiBold, as on a host without the display face).
+ */
 export function Title({
   value,
   fieldKey,
@@ -51,7 +55,7 @@ export function Title({
         onLayout={(bounds) => setMeasured(bounds.height)}
         style={{ position: "absolute", left: 0, top: 0, right: 0, opacity: 0, flexDirection: "column" }}
       >
-        <Text style={{ fontSize: TITLE_SIZE }}>{value === "" ? " " : value}</Text>
+        <Text style={{ fontSize: TITLE_SIZE, fontWeight: WEIGHT.semibold }}>{value === "" ? " " : value}</Text>
       </View>
       <EditableText
         key={fieldKey}
@@ -62,6 +66,7 @@ export function Title({
         submitBehavior="submit"
         focusNextOnSubmit
         value={value}
+        runs={value === "" ? [] : [{ start: 0, end: value.length, fontWeight: WEIGHT.semibold }]}
         valueRevision={refused}
         placeholder={readOnly ? "" : "Title"}
         autoFocus={autoFocus}

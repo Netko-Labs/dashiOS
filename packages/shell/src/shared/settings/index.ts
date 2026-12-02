@@ -17,6 +17,7 @@ export {
   DISPLAY,
   DOCK,
   DROP,
+  ETHERNET,
   GAUGE,
   GLOBE,
   GPU,

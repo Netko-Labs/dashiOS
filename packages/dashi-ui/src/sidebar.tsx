@@ -10,9 +10,9 @@
  */
 
 import { Svg, Text, View } from "@mirinjs/metal";
-import type { ReactNode } from "react";
+import { type ReactNode, useContext } from "react";
 import { rowLook } from "./selection.tsx";
-import { RADIUS, SPACE, TYPE, useColors, WEIGHT } from "./theme/index.ts";
+import { RADIUS, SPACE, TYPE, useColors, WEIGHT, WindowFocusContext } from "./theme/index.ts";
 import { TILE_SIZE, Tile } from "./tile.tsx";
 import { useTooltip } from "./tooltip.tsx";
 
@@ -23,7 +23,7 @@ export interface SidebarItemProps {
   testID: string;
   /** A glyph on a tile of this color (Settings' panes). */
   tile?: { glyph: string; tint: string };
-  /** A bare glyph in muted ink, ink when selected (a Files-style list). */
+  /** A bare glyph: the accent's ink while the window has focus, sub without it; on the chosen row its words' colour (a Files-style list, CO-2). */
   glyph?: string;
   /**
    * The bare glyph centred in a tile's width (22), for a list that mixes
@@ -53,6 +53,9 @@ export const railTip = (label: string, badge?: string): string => (badge ? `${la
 export function SidebarItem({ label, selected, onPress, testID, tile, glyph, tileColumn, badge, compact, rail, accessory }: SidebarItemProps) {
   const colors = useColors();
   const look = rowLook(colors, selected);
+  // The accent paints a focused window's sidebar glyphs (CO-2, the Files frames); without focus they are the sub.
+  const focused = useContext(WindowFocusContext);
+  const glyphInk = selected ? look.glyph : focused ? colors.accentInk : colors.textMuted;
   const height = compact === true ? COMPACT_ROW_HEIGHT : SIDEBAR_ROW_HEIGHT;
   const tip = useTooltip(rail ? railTip(label, badge) : undefined);
   const mark = tile ? (
@@ -60,10 +63,10 @@ export function SidebarItem({ label, selected, onPress, testID, tile, glyph, til
   ) : glyph !== undefined ? (
     tileColumn === true && !rail ? (
       <View style={{ width: TILE_SIZE, flexShrink: 0, alignItems: "center" }}>
-        <Svg markup={glyph} size={SIDEBAR.glyph} color={look.glyph} />
+        <Svg markup={glyph} size={SIDEBAR.glyph} color={glyphInk} />
       </View>
     ) : (
-      <Svg markup={glyph} size={SIDEBAR.glyph} color={look.glyph} />
+      <Svg markup={glyph} size={SIDEBAR.glyph} color={glyphInk} />
     )
   ) : null;
   return (
@@ -92,7 +95,7 @@ export function SidebarItem({ label, selected, onPress, testID, tile, glyph, til
         focusRingColor: colors.focusRing,
       }}
     >
-      {/* The accent marks the selected row only (CO-9); a glyph is onSelection on it and muted at rest (CO-2). */}
+      {/* The chosen row is the selection look (CO-9); a glyph is onSelection on it, the accent's ink at rest (CO-2). */}
       {mark}
       {!rail && (
         // The count is smaller than the name: the two share a baseline (centered boxes left the count high).

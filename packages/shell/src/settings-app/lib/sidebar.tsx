@@ -3,8 +3,9 @@
  * one chrome row on this side, the compositor's window lights and the
  * search field beside them; under it the panes as pills, each with its
  * glyph on a round knob, in the look group and then three plain labels
- * (Connect, This laptop, You). The chosen pane is a soft pill with its knob
- * in the green "on" shape; Agents shows how many agents wait for you.
+ * (Connect, This laptop, You). Each pane's glyph sits on a tile of its own
+ * colour (SE-18); the chosen pane is the chosen row (CO-9), its tile as it
+ * is; Agents shows how many agents wait for you.
  * While the search holds text, the sidebar lists what was found instead
  * (find.ts): each setting once, with its own glyph and its pane's name at
  * the end, the one ↑ and ↓ are on chosen.
@@ -17,7 +18,7 @@
 import { Frosted, noResultsMessage, SPACE, TYPE, useControlColors, WindowFocusContext } from "@dashi/ui";
 import { type Bounds, ScrollView, Text, useWindowActive, useWindowChrome, View } from "@mirinjs/metal";
 import { useContext, useEffect, useRef } from "react";
-import { type PaneId, paneGroups, SIDEBAR_PANES } from "../../shared/settings/index.ts";
+import { type PaneId, paneColour, paneGroups, SIDEBAR_PANES } from "../../shared/settings/index.ts";
 import { SpotContext, scrollFor } from "../spot.tsx";
 import type { Found } from "./find.ts";
 import { SIDEBAR, topBand } from "./sidebar-measures.ts";
@@ -54,6 +55,7 @@ function Results({ results }: { results: SidebarResults }) {
           testID={`found:${found.id}`}
           label={found.label}
           glyph={found.glyph}
+          colour={paneColour(found.pane)}
           {...(found.where !== undefined ? { where: found.where } : {})}
           selected={index === results.chosen}
           onPress={() => results.onChoose(index)}
@@ -165,6 +167,7 @@ function SidebarRows({ current, onSelect, shown, results, search, waiting = 0 }:
                   testID={`sidebar:${pane.id}`}
                   label={pane.title}
                   glyph={pane.glyph}
+                  colour={pane.colour}
                   selected={pane.id === current}
                   {...(pane.id === "agents" ? { badge: waiting } : {})}
                   onPress={() => onSelect(pane.id)}

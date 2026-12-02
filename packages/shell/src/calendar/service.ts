@@ -8,7 +8,7 @@
 import { launch } from "../apps.ts";
 import type { NotificationStore } from "../notifications/index.ts";
 import { type App, FIRST_PARTY, firstPartyApp } from "../shared/apps/index.ts";
-import { calendarTone, type Day, defaultRoot, openInRunning, socketPath } from "../shared/calendar/index.ts";
+import { type Day, defaultRoot, openInRunning, socketPath } from "../shared/calendar/index.ts";
 import type { ToplevelStore } from "../toplevels.ts";
 import { setCalendarBridge } from "./bridge.ts";
 import { CalendarFeed } from "./lib/feed.ts";
@@ -58,11 +58,8 @@ export function startCalendar(options: CalendarOptions): CalendarService {
   const stopReminders = reminders.start();
   setCalendarBridge({
     busyDays: (from, to) => feed.busyDays(from, to),
-    colourOf: (id) => {
-      const calendar = feed.all().find((each) => each.id === id);
-      return calendar ? calendarTone(calendar.color) : null;
-    },
     occurrences: (from, to) => feed.occurrences(from, to),
+    colourOf: (id) => feed.colourOf(id),
     subscribe: feed.subscribe,
     getVersion: feed.getVersion,
     openDay: (day) => void openDay(day),

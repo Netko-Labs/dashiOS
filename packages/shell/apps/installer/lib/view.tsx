@@ -9,7 +9,7 @@
  * (TK-2): Settings' cards (src/shared/cards) and the kit's panel controls.
  */
 
-import { LOGO, ProgressBar, SPACE, Switch, TextField, TYPE, useColors, useControlColors, WEIGHT, WIZARD_PAGE } from "@dashi/ui";
+import { LOGO, ProgressBar, SPACE, Switch, TextField, TYPE, useColors, useControlColors, useTitleFace, WIZARD_PAGE } from "@dashi/ui";
 import { ScrollView, Svg, Text, useWindowChrome, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { Button, Caption, Group, Note, useSurface } from "../../../src/shared/cards/index.ts";
@@ -39,6 +39,8 @@ interface PageProps {
 
 function Frame({ page, children, footer }: { page: Page; children: ReactNode; footer: ReactNode }) {
   const colors = useColors();
+  // A page's title is Inter Display SemiBold (TY-2).
+  const titleFace = useTitleFace();
   const panel = useControlColors();
   const surface = useSurface();
   const { controls } = useWindowChrome();
@@ -59,9 +61,7 @@ function Frame({ page, children, footer }: { page: Page; children: ReactNode; fo
         {/* The mark in ink: a logo never wears the accent (CO-2). */}
         <Svg markup={LOGO} size={page === "welcome" ? FRAME.mark : FRAME.smallMark} color={colors.text} />
         <View testID="installer-title">
-          <Text style={{ fontSize: TYPE.title.size, lineHeight: TYPE.title.line, fontWeight: WEIGHT.bold, color: colors.text, textAlign: "center" }}>
-            {heading.title}
-          </Text>
+          <Text style={{ fontSize: TYPE.title.size, lineHeight: TYPE.title.line, ...titleFace, color: colors.text, textAlign: "center" }}>{heading.title}</Text>
         </View>
         <Text style={{ fontSize: TYPE.panel.body.size, lineHeight: TYPE.panel.body.line, color: panel.muted, textAlign: "center" }}>{heading.subtitle}</Text>
       </View>

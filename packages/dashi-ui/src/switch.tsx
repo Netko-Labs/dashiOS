@@ -2,8 +2,8 @@
  * An on/off switch for a setting that acts the moment it changes (UI-10: a
  * yes or no that goes with an answer is a Checkbox). On is the one "on"
  * (CO-1). The window look is the Mac's pill, 38 × 22, its white knob at the
- * end; the panel look is Settings' and Control Center's, 46 × 28, whose
- * track shows as an outline while off. Held, it deepens; disabled, the
+ * end; the panel look is Settings' and Control Center's, 46 × 28. Off, both
+ * fill their track under a white knob (on glass, an outline: CO-6). Held, it deepens; disabled, the
  * whole switch is dimmed (UI-4). The inks look is the widget area's (CO-11:
  * a control in a widget is the kit's): 36 × 20, on in the accent under a
  * white knob, off on the line.
@@ -54,15 +54,17 @@ export function Switch({ on, testID, onChange, disabled, focused, focusable = tr
   const onFill = state.pressed ? colors.selectionPressed : shade.on;
   const m = look === "panel" ? PANEL_SWITCH : look === "inks" ? INKS_SWITCH : SWITCH;
   const glass = useOnGlass() !== null;
-  // On glass an off switch is the glass edge only (CO-6); the panel look's outline takes that edge too.
-  const offEdge = (look === "panel" || (look === "window" && glass)) && !on;
+  // Off on a card or a window, both looks fill the track under a white knob, as the Mochi frames draw Settings'
+  // (D1076); on glass an off switch is the glass edge only (CO-6), the panel look's outline 2 under its muted knob.
+  const offEdge = look !== "inks" && glass && !on;
   const edgeWidth = look === "panel" ? PANEL_SWITCH.edge : 1;
   const gap = useFocusGap(on, shade.onInk);
   const onLit = lit && on;
-  const panelTrack = state.pressed ? panel.knobOff : CLEAR;
-  const windowTrack = state.pressed ? colors.pressed : glass ? CLEAR : colors.track;
-  const track = look === "inks" ? (on ? onFill : colors.separator) : onLit ? shade.onInk : on ? onFill : look === "panel" ? panelTrack : windowTrack;
-  const knob = look === "inks" ? KNOB : onLit ? shade.on : look === "panel" ? (on ? shade.onInk : panel.muted) : KNOB;
+  const glassTrack = look === "panel" ? (state.pressed ? panel.knobOff : CLEAR) : state.pressed ? colors.pressed : CLEAR;
+  const offTrack = glass ? glassTrack : state.pressed ? colors.pressed : colors.track;
+  const track = look === "inks" ? (on ? onFill : colors.separator) : onLit ? shade.onInk : on ? onFill : offTrack;
+  const knob = look === "inks" ? KNOB : onLit ? shade.on : look === "panel" ? (on ? shade.onInk : glass ? panel.muted : KNOB) : KNOB;
+  const raised = look === "window" || (look === "panel" && !on && !glass);
   return (
     <View
       testID={testID}
@@ -96,7 +98,7 @@ export function Switch({ on, testID, onChange, disabled, focused, focusable = tr
           height: m.knob,
           borderRadius: pill(m.knob),
           backgroundColor: knob,
-          ...(look === "window" ? { shadow: SHADOW.sm } : {}),
+          ...(raised ? { shadow: SHADOW.sm } : {}),
         }}
       />
     </View>

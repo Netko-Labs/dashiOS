@@ -5,7 +5,8 @@
  * under `onAccent`, the same in every kit), sliders filled with white by day
  * and milk by night under the text (D841), and the keyboard's ring,
  * `focusRing`. Control Center, the battery panel, its pages and Settings draw
- * with them; Settings adds its window, its sidebar and a knob's resting
+ * with them; Settings adds its window, its cards (by night Ristretto's card,
+ * #0E0E13, not the off tile's raised step), its sidebar and a knob's resting
  * circle. A tile that is on wears its pane's colour on its knob (CC-1:
  * `toneOf(…).tile` under a white glyph), not this "on".
  */
@@ -44,9 +45,11 @@ export interface ControlPalette {
   focus: string;
   /** Settings' window, behind its cards. */
   window: string;
+  /** A card of Settings' rows (and the Installer's): the card's white by day, Ristretto's card by night (SE tokens). */
+  card: string;
   /** Settings' sidebar. */
   sidebar: string;
-  /** A knob's circle at rest: a Settings row's glyph, a sidebar pill's. */
+  /** A knob's circle at rest, a Settings row's glyph (#F2F2F4 on the card by day, #202025 by night, as the frames draw it). */
   knobRest: string;
   /** The soft wash of the text on the row a link or the search lands on (lavender stays the keyboard's). */
   lit: string;
@@ -82,8 +85,9 @@ export const LIGHT_CONTROLS: ControlPalette = {
   chip: DAY.window,
   focus: lightColors.focusRing,
   window: DAY.window,
+  card: DAY.card,
   sidebar: GLASS.levels.thick.light.solid,
-  knobRest: `${DAY.text}1A`,
+  knobRest: `${DAY.text}11`,
   lit: `${DAY.text}17`,
   well: `${DAY.text}14`,
   tileEdge: `${DAY.text}0F`,
@@ -111,8 +115,9 @@ export const DARK_CONTROLS: ControlPalette = {
   chip: TRUE_BLACK.ground,
   focus: darkColors.focusRing,
   window: TRUE_BLACK.ground,
+  card: TRUE_BLACK.lift,
   sidebar: TRUE_BLACK.lift,
-  knobRest: `${ON_COLOUR}1A`,
+  knobRest: `${ON_COLOUR}13`,
   lit: `${TRUE_BLACK.ink}1F`,
   well: `${ON_COLOUR}1F`,
   tileEdge: `${ON_COLOUR}0F`,

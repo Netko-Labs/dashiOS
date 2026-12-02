@@ -1,11 +1,12 @@
 /** Small pieces the pages share: what a click asks the window for, and an app's or applet's icon. */
 
 import type { InstalledApplet, UnreadableApplet } from "@dashi/applet";
-import { ON_COLOUR, RADIUS, toneFor, toneOf, useDark, WEIGHT } from "@dashi/ui";
-import { Image, Text, View } from "@mirinjs/metal";
-import { createContext, useContext } from "react";
+import { ON_COLOUR, toneFor, toneOf, useDark, WEIGHT } from "@dashi/ui";
+import { Svg, Text, View } from "@mirinjs/metal";
+import { createContext, type ReactNode, useContext } from "react";
 import type { StoreApplet } from "../../../src/shared/applet-store/index.ts";
 import { AppIcon as SquircleIcon } from "../../../src/shared/apps/index.ts";
+import { SQUIRCLE_SVG } from "../../../src/shared/icons/index.ts";
 import type { CatalogEntry, Installation, InstalledApp, Offer } from "../../../src/shared/software/index.ts";
 import { useImage } from "./hooks.ts";
 
@@ -57,13 +58,29 @@ export function useActions(): Actions {
   return actions;
 }
 
-/** RADIUS.icon was an app icon's corner on its 44 tile: an applet's picture and a letter tile while an icon downloads keep it. */
-const ICON_TILE = 44;
-export const iconRadius = (size: number): number => (RADIUS.icon * size) / ICON_TILE;
 /** A letter tile's initial, as a share of the tile. */
 const INITIAL_SHARE = 0.46;
 
-/** An app's (or applet's) icon from a file or a URL in its image cache; until it is here, its first letter in white on a tile of its colour (CO-16's order, by its name). */
+/**
+ * A tile that stands where an icon goes, on the icons' squircle (IC-1, RA-1: an app icon has no radius): a letter
+ * while an icon downloads, a terminal tool's glyph. `fill` is its colour; what it holds sits in its middle.
+ */
+export function SquircleTile({ size, fill, children }: { size: number; fill: string; children: ReactNode }) {
+  return (
+    <View style={{ width: size, height: size, flexShrink: 0, alignItems: "center", justifyContent: "center", position: "relative" }}>
+      <View style={{ position: "absolute", left: 0, top: 0 }}>
+        <Svg markup={SQUIRCLE_SVG} size={size} color={fill} />
+      </View>
+      {children}
+    </View>
+  );
+}
+
+/**
+ * An app's (or applet's) icon from a file or a URL in its image cache, on the squircle as everywhere else (IC-8: on
+ * Dashi's milk, or its picture cut to the squircle); until it is here, its first letter in white on a squircle of
+ * its colour (CO-16's order, by its name).
+ */
 export function AppIcon({
   url,
   file,
@@ -80,33 +97,18 @@ export function AppIcon({
   const downloaded = useImage(file ? null : (url ?? null), source);
   const dark = useDark();
   const path = file ?? downloaded;
-  // An icon keeps its size in a row short of room: the words beside it give way. An app's sits on the squircle as
-  // everywhere else (IC-8: on Dashi's milk, or its picture cut to the squircle); an applet's is its own picture.
+  // An icon keeps its size in a row short of room: the words beside it give way.
   if (path)
     return (
       <View style={{ width: size, height: size, flexShrink: 0 }}>
-        {source === "flathub" ? (
-          <SquircleIcon source={path} style={{ width: size, height: size }} />
-        ) : (
-          <Image source={path} style={{ width: size, height: size, borderRadius: iconRadius(size) }} />
-        )}
+        <SquircleIcon source={path} style={{ width: size, height: size }} />
       </View>
     );
   return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        flexShrink: 0,
-        borderRadius: iconRadius(size),
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: toneOf(toneFor(name), dark).fill,
-      }}
-    >
+    <SquircleTile size={size} fill={toneOf(toneFor(name), dark).fill}>
       <Text style={{ fontSize: Math.round(size * INITIAL_SHARE), fontWeight: WEIGHT.semibold, color: ON_COLOUR }}>
         {([...name.trim()][0] ?? "?").toUpperCase()}
       </Text>
-    </View>
+    </SquircleTile>
   );
 }
