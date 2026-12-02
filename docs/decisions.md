@@ -11328,3 +11328,20 @@ short words, as the rulebook is written.
 - **Cost:** Keep Awake's colour is its own, not its pane's (CC-1 names it); the menu bar's mark (`LOGO`) is still
   the older drawing.
 - **Undo:** revert the M6 commit.
+
+### D1192. The window's shapes sleep in ink inside one pebble and light one at a time, when reached
+
+- **Date:** 2026-12-02. `v10/r-motion` (M4; the owner asked to see it built; the brand roast's `mock-shapes`).
+  **Changes design.html's Title bars table and Window chrome.**
+- **Question:** the three shapes were red, peach and green whenever the window was in front, in the Mac's order and
+  the Mac's colours: the Mac's code in new shapes, the first thing every window shows.
+- **Choice:** at rest the shapes are the sub's ink inside one pebble (64 × 22, a pill round the middle one, centred
+  in the strip: milk, white at 85 %, by day; smoke `#1F1F23` at 90 % by night; its edge the line; half there
+  behind a window not in front, where the shapes are faint as before, D840). The one under the pointer lights in
+  its job's colour and grows 1.18 under a white glyph: × on close, an arrow out on zoom; the bar is its own. By
+  night zoom lights in success's deep tone (`#33AB00`, was its Dark tone `#7EF962`), so the white arrow reads (CO-14).
+  The compositor draws it (`titlebar/paint.rs`, the canvas's new ring and line); GTK 4 gets the same, the pebble on
+  `windowcontrols`; GTK 3 the shapes asleep and lit, with no pebble (its headerbar has no container to dress). The
+  theme names it (`windowShapes.rest`, `pebble`, `edge`, `glyph`; `WINDOW_LIGHTS`).
+- **Cost:** colour is earned, so a glance no longer finds close by its red; the shapes still say what they do.
+- **Undo:** revert the M4 commit (design.html's table goes back with it).

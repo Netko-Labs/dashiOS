@@ -20,7 +20,8 @@ pub(crate) use paint::draw;
 pub(crate) const BAR_HEIGHT: i32 = 28;
 /// Dashi's window controls ("Shapes", as 0.1.0 drew them, and as
 /// packages/shell/src/appearance/gtk-css.ts gives GTK apps): a circle closes,
-/// a bar minimizes, a rounded square zooms; centers 20 px apart from 20 px in.
+/// a bar minimizes, a rounded square zooms; centers 20 px apart from 20 px in,
+/// asleep in ink inside one pebble until one is reached (M4, D1192).
 const FIRST_LIGHT_X: f32 = 20.0;
 const LIGHT_STEP: f32 = 20.0;
 /// How far from a control's center a press still lands on it.
@@ -140,8 +141,8 @@ pub(crate) struct Look {
     pub dark: bool,
     pub radius: i32,
     pub scale: i32,
-    /// The control under the pointer: the controls take their colors (even on
-    /// an unfocused window) and that one grows.
+    /// The control under the pointer: it alone lights, in its colour under
+    /// its glyph, and grows; the others sleep in ink (M4, D1192).
     pub hover: Option<Part>,
 }
 

@@ -81,21 +81,23 @@
     .win.unified .tb .title { left: 90px; text-align: left; font-size: 13px; font-weight: 700; }
     .win .body { height: 150px; background: var(--win-bg); display: grid; place-items: center; color: var(--tb-ink); opacity: .55; font-size: 13px; }
     .shapes { position: absolute; left: 0; top: 0; bottom: 0; width: 76px; }
+    /* M4 (D1192): one pebble the shapes sleep in, 64 × 22 round the middle one. */
+    .shapes::before { content: ""; position: absolute; left: 8px; top: 50%; width: 64px; height: 22px; transform: translateY(-50%); border-radius: 11px; background: var(--pebble); box-shadow: inset 0 0 0 1px var(--tb-line); }
     .shapes span {
       position: absolute; top: 50%; transform: translate(-50%, -50%) scale(1); transition: transform 120ms ease-out, background 120ms;
-      cursor: pointer; display: block;
+      cursor: pointer; display: block; background: var(--c-rest);
     }
-    .shapes:hover span, .shapes span.hover { transform: translate(-50%, -50%) scale(1.18); }
-    .shapes .close { left: 20px; width: 12px; height: 12px; border-radius: 6px; background: var(--c-close); }
-    .shapes .min { left: 40px; width: 14px; height: 5px; border-radius: 2.5px; background: var(--c-min); }
-    .shapes .zoom { left: 60px; width: 11px; height: 11px; border-radius: 3px; background: var(--c-zoom); }
-    .win.light { --win-bg: #fff; --tb-bg: #FFFFFF; --tb-line: #3D3F561F; --tb-ink: #3D3F56; --c-close: #BC0021; --c-min: #D56400; --c-zoom: #3FAE04; }
-    .win.light.inactive { --tb-bg: #F1F2F6; --tb-ink: #62657C; --c-close: #9A9DAE; --c-min: #9A9DAE; --c-zoom: #9A9DAE; }
-    .win.dark { --win-bg: #000000; --tb-bg: #0E0E13; --tb-line: #FFFFFF1A; --tb-ink: #E4E8F7; --c-close: #FF3163; --c-min: #FF9132; --c-zoom: #7EF962; }
-    .win.dark.inactive { --tb-bg: #000000; --tb-ink: #A9AFC6; --c-close: #6E7387; --c-min: #6E7387; --c-zoom: #6E7387; }
-    .win.light.inactive .shapes:hover .close { background: #BC0021; } .win.dark.inactive .shapes:hover .close { background: #FF3163; }
-    .win.light.inactive .shapes:hover .min { background: #D56400; } .win.dark.inactive .shapes:hover .min { background: #FF9132; }
-    .win.light.inactive .shapes:hover .zoom { background: #3FAE04; } .win.dark.inactive .shapes:hover .zoom { background: #7EF962; }
+    .shapes span:hover, .shapes span.hover { transform: translate(-50%, -50%) scale(1.18); }
+    .shapes .close { left: 20px; width: 12px; height: 12px; border-radius: 6px; }
+    .shapes .min { left: 40px; width: 14px; height: 5px; border-radius: 2.5px; }
+    .shapes .zoom { left: 60px; width: 11px; height: 11px; border-radius: 3px; }
+    .shapes .close:hover, .shapes .close.hover { background: var(--c-close) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.8 3.8l4.4 4.4M8.2 3.8l-4.4 4.4' stroke='white' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+    .shapes .min:hover, .shapes .min.hover { background: var(--c-min); }
+    .shapes .zoom:hover, .shapes .zoom.hover { background: var(--c-zoom) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11'%3E%3Cpath d='M3.3 7.7l4.4-4.4M7.7 3.3H5.5M7.7 3.3v2.2' stroke='white' stroke-width='1.3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") center / contain no-repeat; }
+    .win.light { --win-bg: #fff; --tb-bg: #FFFFFF; --tb-line: #3D3F561F; --tb-ink: #3D3F56; --c-close: #BC0021; --c-min: #D56400; --c-zoom: #3FAE04; --c-rest: #62657C; --pebble: #FFFFFFD9; }
+    .win.light.inactive { --tb-bg: #F1F2F6; --tb-ink: #62657C; --c-rest: #9A9DAE; --pebble: #FFFFFF6C; }
+    .win.dark { --win-bg: #000000; --tb-bg: #0E0E13; --tb-line: #FFFFFF1A; --tb-ink: #E4E8F7; --c-close: #FF3163; --c-min: #FF9132; --c-zoom: #33AB00; --c-rest: #A9AFC6; --pebble: #1F1F23E6; }
+    .win.dark.inactive { --tb-bg: #000000; --tb-ink: #A9AFC6; --c-rest: #6E7387; --pebble: #1F1F2373; }
 
     /* Glass over the wallpaper */
     .desk { position: relative; height: 340px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); }
@@ -460,7 +462,7 @@
       <tr><td>A chosen picture (a theme, a wallpaper)</td><td>ringed 2.5 in the accent, <code>#8B00E7</code></td><td>ringed in its Dark tone, <code>#C273FF</code></td><td>z2</td></tr>
       <tr><td>The accent's ten choices</td><td colspan="2">ten discs in their tones; the chosen one ringed in the text colour, 2 out</td><td>z2 (CO-10)</td></tr>
       <tr><td>A control's progress (music in Control Center, an agent's run)</td><td>the accent, <code>#8B00E7</code> (an agent's: mauve)</td><td>the accent's Dark tone, <code>#C273FF</code></td><td>z2</td></tr>
-      <tr><td>The window's three shapes</td><td>close <code>#BC0021</code>, minimize <code>#D56400</code>, zoom <code>#3FAE04</code></td><td>close <code>#FF3163</code>, minimize <code>#FF9132</code>, zoom <code>#7EF962</code></td><td>z2 (Window chrome)</td></tr>
+      <tr><td>The window's three shapes</td><td>asleep in ink <code>#62657C</code> in a milk pebble; the one reached lit: close <code>#BC0021</code>, minimize <code>#D56400</code>, zoom <code>#3FAE04</code></td><td>asleep <code>#A9AFC6</code> in a smoke pebble; the one reached lit: close <code>#FF3163</code>, minimize <code>#FF9132</code>, zoom <code>#33AB00</code></td><td>z2 (Window chrome); M4, D1192</td></tr>
       <tr><td>An unfocused window's shapes <span class="pill open">decided</span></td><td>faint, <code>#9A9DAE</code> (the frames' warm <code>#C9C5BF</code> is the old bar's grey)</td><td>faint, <code>#6E7387</code> (the frames' <code>#5A5652</code>)</td><td>z2 (D840)</td></tr>
       <tr><td>Settings' panes</td><td>a tile in the pane's colour, its Light tone under a white glyph</td><td>its deep glyph tone under white</td><td>z6 (SE-18, D1060)</td></tr>
       <tr><td>A Control Center tile that is on</td><td>its knob in its pane's colour (Wi-Fi <code>#009ABE</code>, Power <code>#3FAE04</code>, Bluetooth <code>#014BEE</code>), the tile itself glass</td><td>its deep glyph tone (<code>#00A1CD</code>, <code>#33AB00</code>, <code>#5E8AFF</code>, Dark <code>#808BF9</code>)</td><td>z2, z6 (CC-1, D1000: the knob a circle)</td></tr>
@@ -495,9 +497,11 @@
       <tr><td>Bar</td><td><code>#FFFFFF</code> (card)</td><td><code>#F1F2F6</code> (window)</td><td><code>#0E0E13</code> (card)</td><td><code>#000000</code> (window)</td></tr>
       <tr><td>Title</td><td><code>#3D3F56</code> (text)</td><td><code>#62657C</code> (sub)</td><td><code>#E4E8F7</code></td><td><code>#A9AFC6</code></td></tr>
       <tr><td>Bottom line</td><td colspan="2">the line, <code>#3D3F561F</code></td><td colspan="2">the line, <code>#FFFFFF1A</code></td></tr>
-      <tr><td>The three shapes</td><td>close <code>#BC0021</code>, minimize <code>#D56400</code>, zoom <code>#3FAE04</code></td><td>faint <code>#9A9DAE</code>, lit again on hover</td><td>close <code>#FF3163</code>, minimize <code>#FF9132</code>, zoom <code>#7EF962</code></td><td>faint <code>#6E7387</code></td></tr>
+      <tr><td>The three shapes</td><td>asleep in the sub's ink <code>#62657C</code>; the one reached lit: close <code>#BC0021</code>, minimize <code>#D56400</code>, zoom <code>#3FAE04</code></td><td>faint <code>#9A9DAE</code>; the one reached lit</td><td>asleep <code>#A9AFC6</code>; the one reached lit: close <code>#FF3163</code>, minimize <code>#FF9132</code>, zoom <code>#33AB00</code> (success's deep tone, so white reads on it)</td><td>faint <code>#6E7387</code>; the one reached lit</td></tr>
+      <tr><td>The pebble</td><td colspan="2">milk, white at 85 % (half that behind a window not in front), its edge the line</td><td colspan="2">smoke <code>#1F1F23</code> at 90 % (half that behind), its edge the line</td></tr>
+      <tr><td>A lit shape's glyph</td><td colspan="4">white: × on close, an arrow out (↗) on zoom; the bar is its own</td></tr>
     </table></div>
-    <p class="small muted">The compositor draws these (<code>render/titlebar/colors.rs</code>) and GTK's title bars take the same (<code>WINDOW_LIGHTS</code>, <code>gtk-css.ts</code>); <code>packages/shell/test/true-black.test.ts</code> holds the compositor's to the theme (D867).</p>
+    <p class="small muted">The compositor draws these (<code>render/titlebar/colors.rs</code>, <code>paint.rs</code>) and GTK's title bars take the same (<code>WINDOW_LIGHTS</code>, <code>gtk-css.ts</code>; GTK 4 the pebble too, GTK 3 the shapes alone); <code>packages/shell/test/true-black.test.ts</code> holds the compositor's to the theme (D867). <b>Changed 2 Dec (M4, D1192; the brand roast's <code>mock-shapes</code>):</b> the three shapes were lit red, peach and green whenever the window was in front, and the group lit on hover; they sleep in ink inside one pebble now and light one at a time, when reached, so no window wears the Mac's code at rest.</p>
 
     <h3 id="terminal-shell">Terminal and the shell</h3>
     <p>Terminal ships shell integration for zsh, bash and fish (<code>apps/terminal/integration/</code>), loaded without editing anyone's rc files: zsh through <code>ZDOTDIR</code>, bash through POSIX mode's <code>ENV</code>, fish through <code>XDG_DATA_DIRS</code>; each puts back what it borrowed before reading the person's own files (<code>crates/dashi-term/src/integration.rs</code>). The shell says its folder (OSC 7) and where each prompt, command and output starts and how it ended (OSC 133). <code>DASHI_TERMINAL_INTEGRATION=0</code> starts shells without it.</p>
@@ -806,7 +810,7 @@
     </ol>
 
     <h2>Window chrome</h2>
-    <p>Dashi's window controls are <strong>the Shapes</strong>: a circle closes, a bar minimizes, a rounded square makes the window bigger. Each shape says what it does even without colour, and the colours are error, warning and success: red, peach, green (Ristretto's Light tones by day, Dark tones by night). Hover over them, and switch the window's state.</p>
+    <p>Dashi's window controls are <strong>the Shapes</strong>: a circle closes, a bar minimizes, a rounded square makes the window bigger. Each shape says what it does even without colour: at rest they sleep in ink inside one milk pebble (smoke by night), and the one the pointer reaches lights in its job's colour, error, warning or success (red, peach, green: Ristretto's Light tones by day, Dark tones by night, zoom success's deep tone), under its glyph (M4, D1192). Hover over them, and switch the window's state.</p>
     <div class="controls-row">
       <div class="segmented" id="chrome-mode"><button data-value="light" aria-pressed="true">Light</button><button data-value="dark" aria-pressed="false">Dark</button></div>
       <div class="segmented" id="chrome-focus"><button data-value="active" aria-pressed="true">Focused</button><button data-value="inactive" aria-pressed="false">Unfocused</button></div>
@@ -817,11 +821,12 @@
       <tr><th>Control</th><th>Shape</th><th>By day · by night</th><th>Center x</th></tr>
       <tr><td>Close</td><td>circle 12, radius 6</td><td>red: <span class="sw"></span><span data-token="RISTRETTO_MODES.light.windowShapes.close">#BC0021</span> · <span class="sw"></span><span data-token="RISTRETTO_MODES.dark.windowShapes.close">#FF3163</span></td><td>20</td></tr>
       <tr><td>Minimize</td><td>bar 14 × 5, radius 2.5</td><td>peach: <span class="sw"></span><span data-token="RISTRETTO_MODES.light.windowShapes.minimize">#D56400</span> · <span class="sw"></span><span data-token="RISTRETTO_MODES.dark.windowShapes.minimize">#FF9132</span></td><td>40</td></tr>
-      <tr><td>Zoom</td><td>square 11, radius 3</td><td>green: <span class="sw"></span><span data-token="RISTRETTO_MODES.light.windowShapes.zoom">#3FAE04</span> · <span class="sw"></span><span data-token="RISTRETTO_MODES.dark.windowShapes.zoom">#7EF962</span></td><td>60</td></tr>
+      <tr><td>Zoom</td><td>square 11, radius 3</td><td>green: <span class="sw"></span><span data-token="RISTRETTO_MODES.light.windowShapes.zoom">#3FAE04</span> · <span class="sw"></span><span data-token="RISTRETTO_MODES.dark.windowShapes.zoom">#33AB00</span></td><td>60</td></tr>
+      <tr><td>Asleep</td><td>all three, inside the pebble (64 × 22, a pill round the middle one)</td><td>the sub: <span class="sw"></span><span data-token="RISTRETTO_MODES.light.windowShapes.rest">#62657C</span> · <span class="sw"></span><span data-token="RISTRETTO_MODES.dark.windowShapes.rest">#A9AFC6</span></td><td>8 to 72</td></tr>
     </table>
     <ul>
-      <li>Controls are vertically centered in the bar; a press within 8 px of one counts; under the pointer the group lights and the hovered control grows 1.18×.</li>
-      <li>Unfocused windows show the three shapes in faint (<code>#9A9DAE</code> by day, <code>#6E7387</code> by night; D840), lit again on hover (the compositor's <code>render/titlebar/colors.rs</code>, GTK's <code>WINDOW_LIGHTS</code>).</li>
+      <li>Controls are vertically centered in the bar; a press within 8 px of one counts; the one under the pointer lights in its colour with its glyph (× on close, ↗ on zoom) and grows 1.18×, and the others stay asleep in ink.</li>
+      <li>Unfocused windows show the three shapes in faint (<code>#9A9DAE</code> by day, <code>#6E7387</code> by night; D840) in a pebble half there; the one reached lights as on a window in front (the compositor's <code>render/titlebar/colors.rs</code>, GTK's <code>WINDOW_LIGHTS</code>).</li>
       <li>Standard bar 28 with a centered SemiBold 13 title, clear of 84 px each side. A unified window gives the app a 38 px toolbar strip and keeps a 76 × 38 corner for the controls.</li>
       <li>A unified window keeps its controls in full screen, in the same corner and working the same; its toolbar never shows an empty gap where they were. A standard title bar leaves in full screen, and a window without Dashi's chrome (a game, a video player, an app with its own title bar) stays edge to edge.</li>
       <li>Wherever a window is drawn small or moving (Overview, minimizing to the Dock, a Desktop sliding in, window and Desktop pictures), its controls or title bar shrink with it, at the same spot (<code>render/windows.rs</code>, <code>render/thumbnails/draw.rs</code>).</li>

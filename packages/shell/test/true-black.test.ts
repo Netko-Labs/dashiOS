@@ -121,7 +121,7 @@ describe("the compositor's title bars are the theme's (design.html \"Title bars\
     expect(arm(true, false)?.[0]).toBe(low(TRUE_BLACK.ground));
   });
 
-  test("the three shapes are red, peach and green in their mode's tones, faint without focus, as GTK's are", () => {
+  test("the three shapes sleep in the sub's ink, light red, peach and green in their mode's tones, faint without focus, as GTK's do", () => {
     for (const [mode, prefix] of [
       ["light", "LIGHT"],
       ["dark", "DARK"],
@@ -133,6 +133,9 @@ describe("the compositor's title bars are the theme's (design.html \"Title bars\
         low(lights.zoom),
       ]);
       expect(named(`${prefix}_FAINT`.toLowerCase())).toBe(low(lights.inactive));
+      // Asleep (M4, D1192): the sub's ink, as the theme's rest.
+      expect(named(`${prefix}_REST`.toLowerCase())).toBe(low(lights.rest));
+      expect(lights.rest).toBe(RISTRETTO_NEUTRALS[mode].sub);
     }
   });
 });
