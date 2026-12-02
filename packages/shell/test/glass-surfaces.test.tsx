@@ -57,7 +57,7 @@ describe("a menu (D782)", () => {
     const { root, byTest } = await drawn(
       <BarDropdown entries={entries} x={200} fromKeys room={{ width: 1280, height: 772 }} onChoose={() => {}} onClose={() => {}} />,
     );
-    expect(byTest("menu-panel")?.props).toMatchObject({ material: "regular", cornerRadius: 10, background: GLASS.levels.regular.light.solid });
+    expect(byTest("menu-panel")?.props).toMatchObject({ material: "regular", cornerRadius: 12, background: GLASS.levels.regular.light.solid });
     expect(String(byTest("menu-panel")?.props.borderColor ?? "#00000000")).toBe("#00000000");
     // From the keyboard the first row is lit: the accent itself, never a wash.
     expect(byTest("menu-row:Undo")?.props.background).toBe(lightColors.selection);

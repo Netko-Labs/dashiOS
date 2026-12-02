@@ -1,50 +1,52 @@
 /**
- * Control Center's tiles, the panel look's toggles and readings
- * (docs/design.html, "Control Center"), drawn by the panel, Settings ›
- * Control Center's editor and Sound's page alike (UI-1):
+ * Control Center's tiles, the panel look's toggles (docs/design.html, "Control
+ * Center"), drawn by the panel, Settings › Control Center's editor and Sound's
+ * page alike (UI-1), in the Mochi frames' dress (desktop-control-center-*,
+ * caffeine/control-center.png; D1000):
  *
- * - a **wide** tile is a pill with a round knob and its label; on, its knob
- *   wears the colour of the Settings pane it opens (CC-1, D841: the colour's
- *   tile under a white glyph, its Light tone by day and its deep glyph tone by
- *   night; the accent for one with no pane), the tile itself stays glass, and
- *   its corners tighten from 28 to 18 (motion.ts). The knob toggles; the
- *   label opens the tile's page (or toggles, without one).
- * - a **round** tile is its glyph on a disc with a word under it, the disc
+ * - a **wide** tile is a card of the glass's fill, 18 round on or off, with a
+ *   round 36 knob and its label; on, its knob wears the colour of the Settings
+ *   pane it opens (CC-1, D841: the colour's tile under a white glyph, its Light
+ *   tone by day and its deep glyph tone by night; the accent for one with no
+ *   pane), the tile itself stays glass; off, the knob is a well in the tile
+ *   under the text's glyph. The knob toggles; the label opens the tile's page
+ *   (or toggles, without one).
+ * - a **round** tile is its glyph on a 32 disc with a word under it, the disc
  *   wearing its colour as a wide tile's knob does; a press toggles.
- * - a **slider** fills with ink, its level at the top at rest, its glyph on a
- *   chip at the bottom (a flat one: the label on a chip, the level at the right).
  *
- * The battery's tile, a reading, is battery-tile.tsx.
- *
- * A dimmed tile is an applet's that isn't running (CC-3).
+ * Words are Ristretto's text and sub, never the text at a lower opacity (GL-1):
+ * the floor counts them (CC-9). The sliders are slider-tile.tsx, the battery's
+ * tile battery-tile.tsx. A dimmed tile is an applet's that isn't running (CC-3).
  */
 
 import { Svg, Text, View } from "@mirinjs/metal";
-import type { ReactNode } from "react";
 import { useFocusGap } from "../frosted.tsx";
-import { fillLength, levelAt } from "../slider-math.ts";
-import { type ControlPalette, ON_COLOUR, OPACITY, pill, RADIUS, type RistrettoName, SPACE, TYPE, toneOf, useDark, WEIGHT } from "../theme/index.ts";
-import { knobEdge, useControlColors } from "./colors.ts";
-import { useSpring } from "./motion.ts";
-import { GLYPH_DISC, GlyphDisc, InkFill } from "./parts.tsx";
+import { type ControlPalette, ON_COLOUR, OPACITY, pill, type RistrettoName, SPACE, TYPE, toneOf, useDark, WEIGHT } from "../theme/index.ts";
+import { useControlColors } from "./colors.ts";
 
-/** A tile's measures: its corners off and on, its knob and glyph, a flat slider's label chip, the battery's bar. */
+/** A tile's measures (the frames' Control Center): its corners, its knob and glyph, a slider's bar and its chip, the battery's bar. */
 export const TILE = {
-  radius: { off: RADIUS.panel, on: 18 },
-  knob: 44,
+  /** Every tile's corners, on or off. */
+  radius: 18,
+  /** The hairline round a tile. */
+  edge: 1,
+  /** A wide tile's knob, a circle. */
+  knob: 36,
   /** A round tile's disc behind its glyph. */
   roundKnob: 32,
-  /** How much tighter an on knob's corner is than its tile's. */
-  knobTuck: SPACE.xs,
   glyph: 18,
   /** The glyph leading a wide tile's second line (`detailGlyph`). */
   detailGlyph: 12,
   chipRadius: 10,
   bar: 8,
+  /** A flat slider's bar under its name, a pill. */
+  flatBar: 36,
+  /** A flat slider's glyph. */
+  flatGlyph: 16,
   /** Where a standing slider's level and glyph sit from its ends. */
   levelTop: SPACE.inset,
   glyphBottom: SPACE.gap,
-  /** How near the ink must come to a value's words before they take the ink's colour. */
+  /** How near the fill must come to a value's words before they take the fill's ink. */
   valueRoom: { standing: 24, lying: 48 },
 } as const;
 
@@ -69,24 +71,21 @@ export interface TilePress {
   onOpen?: () => void;
 }
 
-function useTileRadius(on: boolean): number {
-  return useSpring(on ? TILE.radius.on : TILE.radius.off);
-}
-
 const dimmed = (dim: boolean | undefined) => (dim ? { opacity: OPACITY.half } : {});
 
-/** A knob's fill and its glyph: the pane's colour's tile under white when on (the accent without one), quiet when off. */
-function knobLook(look: TileLook, colors: ControlPalette, dark: boolean): { fill: string; glyph: string } {
-  if (!look.on) return { fill: colors.knobOff, glyph: colors.offInk };
+/** A tile's ground: the glass's fill under the frames' hairline. */
+export const tileGround = (colors: ControlPalette) => ({ backgroundColor: colors.off, borderWidth: TILE.edge, borderColor: colors.tileEdge });
+
+/** A knob's fill and its glyph: the pane's colour's tile under white when on (the accent without one), a well when off. */
+export function knobLook(look: Pick<TileLook, "on" | "colour">, colors: ControlPalette, dark: boolean): { fill: string; glyph: string } {
+  if (!look.on) return { fill: colors.well, glyph: colors.offInk };
   if (look.colour) return { fill: toneOf(look.colour, dark).tile, glyph: ON_COLOUR };
   return { fill: colors.on, glyph: colors.onInk };
 }
 
 export function WideTile({ look, onToggle, onOpen }: { look: TileLook } & TilePress) {
   const colors = useControlColors();
-  const radius = useTileRadius(look.on);
   const knob = knobLook(look, colors, useDark());
-  const ink = colors.offInk;
   const gap = useFocusGap(false, colors.onInk);
   return (
     <View
@@ -100,10 +99,9 @@ export function WideTile({ look, onToggle, onOpen }: { look: TileLook } & TilePr
         flexDirection: "row",
         alignItems: "center",
         gap: SPACE.gap,
-        paddingLeft: SPACE.s,
-        paddingRight: SPACE.button,
-        borderRadius: radius,
-        backgroundColor: colors.off,
+        paddingHorizontal: SPACE.gap,
+        borderRadius: TILE.radius,
+        ...tileGround(colors),
         ...gap,
         ...dimmed(look.dim),
       }}
@@ -117,27 +115,26 @@ export function WideTile({ look, onToggle, onOpen }: { look: TileLook } & TilePr
         style={{
           width: TILE.knob,
           height: TILE.knob,
-          borderRadius: look.on ? radius - TILE.knobTuck : pill(TILE.knob),
+          borderRadius: pill(TILE.knob),
           alignItems: "center",
           justifyContent: "center",
           backgroundColor: knob.fill,
-          ...knobEdge(colors, look.on),
         }}
       >
         <Svg markup={look.glyph} size={TILE.glyph} color={knob.glyph} />
       </View>
       <View style={{ flex: 1, flexDirection: "column", minWidth: 0, overflow: "hidden" }}>
-        <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: ink }}>
+        <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, lineHeight: TYPE.body.line, fontWeight: WEIGHT.semibold, color: colors.text }}>
           {look.title}
         </Text>
         {look.detail !== null && (
-          <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.xxs, opacity: OPACITY.soft }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.xs }}>
             {look.detailGlyph !== undefined && (
               <View testID={`${look.testID}-detail-glyph`}>
-                <Svg markup={look.detailGlyph} size={TILE.detailGlyph} color={ink} />
+                <Svg markup={look.detailGlyph} size={TILE.detailGlyph} color={colors.text} />
               </View>
             )}
-            <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: ink }}>
+            <Text numberOfLines={1} style={{ fontSize: TYPE.panel.detail.size, lineHeight: TYPE.panel.detail.line, color: colors.muted }}>
               {look.detail}
             </Text>
           </View>
@@ -149,9 +146,7 @@ export function WideTile({ look, onToggle, onOpen }: { look: TileLook } & TilePr
 
 export function RoundTile({ look, onToggle, onOpen }: { look: TileLook } & TilePress) {
   const colors = useControlColors();
-  const radius = useTileRadius(look.on);
   const knob = knobLook(look, colors, useDark());
-  const ink = colors.offInk;
   const gap = useFocusGap(false, colors.onInk);
   return (
     <View
@@ -165,9 +160,9 @@ export function RoundTile({ look, onToggle, onOpen }: { look: TileLook } & TileP
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        gap: SPACE.xxs,
-        borderRadius: radius,
-        backgroundColor: colors.off,
+        gap: SPACE.xs,
+        borderRadius: TILE.radius,
+        ...tileGround(colors),
         ...gap,
         ...dimmed(look.dim),
       }}
@@ -181,77 +176,13 @@ export function RoundTile({ look, onToggle, onOpen }: { look: TileLook } & TileP
           alignItems: "center",
           justifyContent: "center",
           backgroundColor: knob.fill,
-          ...knobEdge(colors, look.on),
         }}
       >
         <Svg markup={look.glyph} size={TILE.glyph} color={knob.glyph} />
       </View>
-      <Text
-        numberOfLines={1}
-        style={{ fontSize: TYPE.panel.micro.size, fontWeight: WEIGHT.semibold, color: ink, opacity: OPACITY.strong, textAlign: "center" }}
-      >
+      <Text numberOfLines={1} style={{ fontSize: TYPE.panel.micro.size, fontWeight: WEIGHT.semibold, color: colors.text, textAlign: "center" }}>
         {look.title}
       </Text>
-    </View>
-  );
-}
-
-export interface SliderLook {
-  testID: string;
-  title: string;
-  glyph: string;
-  level: number;
-  /** What the level reads ("68%", "Muted"). */
-  value: string;
-  width: number;
-  height: number;
-}
-
-/**
- * A slider tile. `lead` takes the glyph's place on a lying one (an app's
- * icon on its chip: Sound's apps). Its corners are the panel's, or a pill on
- * a tile less tall than that.
- */
-export function SliderTile({ look, standing, onLevel, lead }: { look: SliderLook; standing: boolean; onLevel: (level: number) => void; lead?: ReactNode }) {
-  const colors = useControlColors();
-  const radius = Math.min(RADIUS.panel, pill(Math.min(look.width, look.height)));
-  const length = standing ? look.height : look.width;
-  const fill = fillLength(look.level, length);
-  const drag = (x: number, y: number, bounds?: { x: number; y: number; width: number; height: number }) => {
-    if (bounds) onLevel(levelAt(bounds, x, y, standing));
-  };
-  // Words on the ink take its ink; on the track, the muted text.
-  const valueOnInk = standing ? fill > look.height - TILE.valueRoom.standing : fill > look.width - TILE.valueRoom.lying;
-  const value = { fontSize: TYPE.caption.size, fontWeight: WEIGHT.semibold, color: valueOnInk ? colors.fillInk : colors.muted } as const;
-  return (
-    <View
-      testID={look.testID}
-      onPointer={(event) => drag(event.x, event.y, event.bounds)}
-      accessibilityRole="group"
-      accessibilityLabel={`${look.title}, ${look.value}`}
-      style={{ flex: 1, position: "relative", borderRadius: radius, backgroundColor: colors.off, overflow: "hidden" }}
-    >
-      <InkFill length={fill} total={length} standing={standing} radius={radius} />
-      {standing ? (
-        <>
-          <View style={{ position: "absolute", top: TILE.levelTop, left: 0, right: 0, alignItems: "center" }}>
-            <Text style={value}>{look.value}</Text>
-          </View>
-          <View style={{ position: "absolute", bottom: TILE.glyphBottom, left: 0, right: 0, alignItems: "center" }}>
-            <GlyphDisc glyph={look.glyph} onFill={fill >= TILE.glyphBottom + GLYPH_DISC / 2} />
-          </View>
-        </>
-      ) : (
-        <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: SPACE.gap, paddingLeft: SPACE.inset, paddingRight: SPACE.button }}>
-          {lead ?? <GlyphDisc glyph={look.glyph} onFill={fill >= SPACE.inset + GLYPH_DISC / 2} />}
-          <View style={{ paddingHorizontal: SPACE.m, paddingVertical: SPACE.xxs, borderRadius: TILE.chipRadius, backgroundColor: colors.chip }}>
-            <Text style={{ fontSize: TYPE.secondary.size, fontWeight: WEIGHT.semibold, color: colors.text }}>{look.title}</Text>
-          </View>
-          <View style={{ marginLeft: "auto" }}>
-            <Text style={value}>{look.value}</Text>
-          </View>
-        </View>
-      )}
     </View>
   );
 }

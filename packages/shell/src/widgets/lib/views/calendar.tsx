@@ -1,7 +1,9 @@
 /** Calendar (red, CO-11): today's date large and what is next; on the lock screen, the events are blanks and the month has no busy marks (#27). */
 
-import { SPACE, TYPE, WEIGHT, weekdayLetters } from "@dashi/ui";
+import { pill, SPACE, TYPE, toneOf, useDark, WEIGHT, weekdayLetters } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
+// The bridge alone: the calendar's index would load its service, which reaches the widgets again (a cycle, H5).
+import { calendarBridge } from "../../../calendar/bridge.ts";
 import { instantOf, type Occurrence } from "../../../shared/calendar/index.ts";
 import { firstDayIndex, useClockPrefs } from "../../../shared/time/index.ts";
 import { useWidgetEnv } from "../../env.tsx";
@@ -142,6 +144,16 @@ export function CalendarWidget({ size }: { size: WidgetSize }) {
   );
 }
 
+/** An event's dot: its calendar's colour as a mark (NO-3, CO-16; D1009), an indicator, never a letter. */
+const EVENT_DOT = 6;
+
+function CalendarDot({ calendarId }: { calendarId: string }) {
+  const dark = useDark();
+  const colour = calendarBridge()?.colourOf?.(calendarId) ?? null;
+  if (!colour) return null;
+  return <View testID="event-dot" style={{ width: EVENT_DOT, height: EVENT_DOT, borderRadius: pill(EVENT_DOT), backgroundColor: toneOf(colour, dark).mark }} />;
+}
+
 function EventRows({ events, hour24 }: { events: readonly Occurrence[]; hour24: boolean }) {
   if (events.length === 0) return <Words>Nothing else today</Words>;
   return (
@@ -150,9 +162,12 @@ function EventRows({ events, hour24 }: { events: readonly Occurrence[]; hour24: 
         <View key={`${event.event.uid}${event.start}`} style={{ flexDirection: "column" }}>
           {i ? <Rule /> : null}
           <View style={{ flexDirection: "column", paddingTop: SPACE.s, paddingBottom: SPACE.s }}>
-            <Private what="Event" width={120}>
-              <Title weight={i ? "500" : "semibold"}>{event.event.title || "Event"}</Title>
-            </Private>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.s }}>
+              <CalendarDot calendarId={event.calendarId} />
+              <Private what="Event" width={120}>
+                <Title weight={i ? "500" : "semibold"}>{event.event.title || "Event"}</Title>
+              </Private>
+            </View>
             <Meta>{[clockText(startOf(event), hour24), event.event.location].filter(Boolean).join(" · ")}</Meta>
           </View>
         </View>

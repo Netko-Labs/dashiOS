@@ -1,10 +1,15 @@
-/** The context menus' contents, decided from the selection and where the window is looking, in groups (PA-9); each row shows its menu-bar key from the one table (UI-17). */
+/**
+ * The context menus' contents, decided from the selection and where the window is looking, in groups (PA-9); each row
+ * shows its menu-bar key from the one table (UI-17). A file's right-click menu leads its rows with glyphs, as the
+ * frames draw it (desktop-right-click-*, D1005).
+ */
 
 import { MENU_SEPARATOR, type MenuEntry } from "@dashi/ui";
 import type { WindowActions } from "../../../src/shared/file-browser/context.ts";
 import type { Operations } from "../../../src/shared/file-browser/operations.ts";
 import type { FilesStore } from "../../../src/shared/file-browser/store.ts";
 import { type FileItem, mayOpen } from "../../../src/shared/files/index.ts";
+import { MENU_GLYPHS as G } from "./menu-glyphs.ts";
 import { KEYS } from "./shortcuts.ts";
 
 interface Deps {
@@ -21,31 +26,38 @@ export function itemMenu({ store, ops, actions }: Deps, items: readonly FileItem
   const paths = items.map((item) => item.path);
   if (inTrash) {
     return [
-      ...(state.location.kind === "trash" ? [{ label: "Put Back", onPress: () => void ops.putBack(items) }] : []),
-      { label: "Open", keys: KEYS.open, onPress: () => store.openSelection(), disabled: only === null || !mayOpen(only).ok },
-      { label: "Get Info", keys: KEYS.info, onPress: () => only && actions.info(only.path), disabled: only === null },
+      ...(state.location.kind === "trash" ? [{ label: "Put Back", glyph: G.putBack, onPress: () => void ops.putBack(items) }] : []),
+      { label: "Open", glyph: G.open, keys: KEYS.open, onPress: () => store.openSelection(), disabled: only === null || !mayOpen(only).ok },
+      { label: "Get Info", glyph: G.info, keys: KEYS.info, onPress: () => only && actions.info(only.path), disabled: only === null },
       MENU_SEPARATOR,
-      ...(state.location.kind === "trash" ? [{ label: "Delete Immediately…", onPress: () => actions.confirmDelete(paths), destructive: true }] : []),
+      ...(state.location.kind === "trash"
+        ? [{ label: "Delete Immediately…", glyph: G.trash, onPress: () => actions.confirmDelete(paths), destructive: true }]
+        : []),
     ];
   }
   const writable = ops.writable;
   const fromList = state.found !== null || state.location.kind === "recents";
   return [
-    { label: "Open", keys: KEYS.open, onPress: () => store.openSelection(), disabled: items.some((item) => !mayOpen(item).ok) },
-    { label: "Open With…", onPress: () => only && actions.openWith(only.path), disabled: only === null || only.kind !== "file" || !mayOpen(only).ok },
-    ...(fromList ? [{ label: "Show in Folder", onPress: () => only && store.reveal(only), disabled: only === null }] : []),
+    { label: "Open", glyph: G.open, keys: KEYS.open, onPress: () => store.openSelection(), disabled: items.some((item) => !mayOpen(item).ok) },
+    {
+      label: "Open With…",
+      glyph: G.openWith,
+      onPress: () => only && actions.openWith(only.path),
+      disabled: only === null || only.kind !== "file" || !mayOpen(only).ok,
+    },
+    ...(fromList ? [{ label: "Show in Folder", glyph: G.folder, onPress: () => only && store.reveal(only), disabled: only === null }] : []),
     MENU_SEPARATOR,
-    { label: "Get Info", keys: KEYS.info, onPress: () => only && actions.info(only.path), disabled: only === null },
-    { label: "Rename", onPress: () => only && actions.rename(only.path), disabled: only === null || (!writable && !fromList) },
-    { label: "Duplicate", keys: KEYS.duplicate, onPress: () => void ops.duplicateSelection(), disabled: !writable && !fromList },
+    { label: "Get Info", glyph: G.info, keys: KEYS.info, onPress: () => only && actions.info(only.path), disabled: only === null },
+    { label: "Rename", glyph: G.rename, onPress: () => only && actions.rename(only.path), disabled: only === null || (!writable && !fromList) },
+    { label: "Duplicate", glyph: G.duplicate, keys: KEYS.duplicate, onPress: () => void ops.duplicateSelection(), disabled: !writable && !fromList },
     // Without zip or bsdtar there is no Compress, rather than a row that names a package.
-    ...(ops.canCompress ? [{ label: "Compress", onPress: () => void ops.compress(items) }] : []),
+    ...(ops.canCompress ? [{ label: "Compress", glyph: G.compress, onPress: () => void ops.compress(items) }] : []),
     MENU_SEPARATOR,
-    { label: "Cut", keys: KEYS.cut, onPress: () => ops.cut(items) },
-    { label: "Copy", keys: KEYS.copy, onPress: () => ops.copy(items) },
-    { label: "Paste", keys: KEYS.paste, onPress: () => void ops.paste(), disabled: !writable },
+    { label: "Cut", glyph: G.cut, keys: KEYS.cut, onPress: () => ops.cut(items) },
+    { label: "Copy", glyph: G.duplicate, keys: KEYS.copy, onPress: () => ops.copy(items) },
+    { label: "Paste", glyph: G.paste, keys: KEYS.paste, onPress: () => void ops.paste(), disabled: !writable },
     MENU_SEPARATOR,
-    { label: "Move to Trash", keys: KEYS.trash, onPress: () => void ops.trash(items), destructive: true },
+    { label: "Move to Trash", glyph: G.trash, keys: KEYS.trash, onPress: () => void ops.trash(items), destructive: true },
   ];
 }
 

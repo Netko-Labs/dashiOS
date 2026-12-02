@@ -2,6 +2,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { MENU } from "@dashi/ui";
 import { type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
 import { Viewer } from "../apps/preview/lib/viewer.ts";
 import { EmptyView, RECENTS, shortFolder } from "../apps/preview/lib/views/states.tsx";
@@ -119,7 +120,7 @@ test("the name gives way before a tool folds, and “…” lists what folded in
   const text = JSON.stringify(menu);
   expect(text.indexOf("Actual Size")).toBeLessThan(text.indexOf("Open With"));
   // The separators: after the folded tools, before Export, before Trash.
-  const rows = JSON.stringify(menu).match(/"height":9/g) ?? [];
+  const rows = JSON.stringify(menu).match(new RegExp(`"height":${MENU.separator}[,}]`, "g")) ?? [];
   expect(rows.length).toBe(3);
   root.unmount();
 });

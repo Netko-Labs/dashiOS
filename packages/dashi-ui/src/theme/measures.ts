@@ -109,8 +109,8 @@ export const RADIUS = {
   row: 5,
   /** 7: a button, a field, a pop-up, a pick row, a sidebar row. */
   control: 7,
-  /** 10: menus and pop-up menus (RA-1). */
-  menu: 10,
+  /** 12: menus and pop-up menus, as the Mochi frames draw them (RA-1, D1005). */
+  menu: 12,
   /** 10: a group or card, the alert tile. */
   card: 10,
   /** 12: a window (the person's choice), a sheet, the launcher, every panel that asks or lists (RA-2). */
@@ -146,6 +146,14 @@ export const SHADOW = {
 } as const;
 
 export type ShadowToken = (typeof SHADOW)[keyof typeof SHADOW];
+
+/**
+ * How far xl's shadow reaches past its box before it fades under a level, as Metal draws the preset (its far layer
+ * 20 down, spread −5, blurred with σ 25; sumi draws 3σ): two σ past the shadow's own shape. A surface that floats a
+ * card with it keeps this much transparent room round the card, or the surface's edge cuts the shadow in a line (a
+ * banner, the agents' "Your turn" pill; 40 under one still left a step of 4 levels by day).
+ */
+export const SHADOW_REACH = { xl: { above: 25, side: 45, below: 65 } } as const;
 
 /** Opacity has five jobs. Text never uses it for mutedness: `textMuted` is a colour. */
 export const OPACITY = {

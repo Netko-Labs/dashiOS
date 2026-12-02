@@ -38,7 +38,8 @@ describe("MenuRow", () => {
     expect(lit).toContain(`"background":"${lightColors.selection}"`);
   });
 
-  test("a row is 24 tall at radius 5, 8 in, 24 between its label and its keys", async () => {
+  test("a row is the frames' 26 tall at radius 7, 9 in, 24 between its label and its keys (D1005)", async () => {
+    expect([MENU.row, MENU.rowRadius, MENU.inset, MENU.separator, MENU.radius]).toEqual([26, 7, 9, 11, 12]);
     const row = await drawn(<MenuRow testID="r" label="Undo" keys="❖Z" ticks={false} lit={false} />);
     expect(row.props).toMatchObject({ height: MENU.row, paddingX: MENU.inset, cornerRadius: MENU.rowRadius, gap: MENU.keysGap, shrink: false });
   });
@@ -50,6 +51,19 @@ describe("MenuRow", () => {
     expect(kids(lead)[0]?.props).toMatchObject({ width: MENU.tick, shrink: false });
     expect(menuLabelLeft(true)).toBe(MENU.edge + MENU.padding + MENU.inset + MENU.tick + MENU.tickGap);
     expect(menuLabelLeft(false)).toBe(MENU.edge + MENU.padding + MENU.inset);
+  });
+
+  test("a right-click row leads with its glyph in the sub, white when lit; a row without one keeps the column (D1005)", async () => {
+    const Glyph = '<svg viewBox="0 0 16 16"><path d="M2 2h12v12H2z"/></svg>';
+    const rest = await drawn(<MenuRow testID="r" label="Rename" glyph={Glyph} ticks={false} lit={false} />);
+    const column = kids(kids(rest)[0])[0];
+    expect(column?.props).toMatchObject({ width: MENU.glyph, shrink: false });
+    expect(JSON.stringify(column)).toContain(`"color":"${lightColors.textMuted}"`);
+    const lit = await drawn(<MenuRow testID="r" label="Rename" glyph={Glyph} ticks={false} lit />);
+    expect(JSON.stringify(kids(kids(lit)[0])[0])).toContain(`"color":"${lightColors.onAccent}"`);
+    const none = await drawn(<MenuRow testID="r" label="Paste" glyph={null} ticks={false} lit={false} />);
+    expect(kids(kids(none)[0])[0]?.props).toMatchObject({ width: MENU.glyph });
+    expect(JSON.stringify(kids(kids(none)[0])[0])).not.toContain("markup");
   });
 
   test("a lit row is kombu with white ink; a disabled one never lights", async () => {

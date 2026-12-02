@@ -25,6 +25,8 @@ const SHEET_GONE_MS = 150;
 export interface AgentUiOptions {
   /** The compositor's `input-origin`: it says whose press answered a sheet. */
   inputOrigin(params: { namespace: string }): Promise<{ person: number | null; agent: number | null }>;
+  /** The compositor's `input-region`: the "Your turn" pill's surface takes the pointer on the pill only (D1012). */
+  inputRegion?(params: { namespace: string; rects: { x: number; y: number; width: number; height: number }[] | null }): Promise<unknown>;
   /** Voice, for a question said out loud and answered by the talk key; null where there is none. */
   voice?(): QuestionVoice | null;
 }
@@ -57,9 +59,15 @@ function askQuestion(
     .then((answer) => (answer === "elsewhere" ? sheet(null) : resolve(answer)));
 }
 
-export function createAgentUi(options: AgentUiOptions): AgentUi & PersonSheets & { close(): void } {
+/** Who hears how far the "Your turn" pills reach under the work area's top (the banners' lane, NO-6). */
+export interface TurnFoot {
+  onTurnFoot(listener: (foot: number) => void): void;
+}
+
+export function createAgentUi(options: AgentUiOptions): AgentUi & PersonSheets & TurnFoot & { close(): void } {
   let clearWaiters: Array<() => void> = [];
-  const turns = createTurns(options.inputOrigin);
+  let turnFoot: (foot: number) => void = () => {};
+  const turns = createTurns(options.inputOrigin, (foot) => turnFoot(foot), options.inputRegion);
   const notes = createStoppedNotes();
 
   const sheets = new SheetQueue<Sheet>({
@@ -118,6 +126,7 @@ export function createAgentUi(options: AgentUiOptions): AgentUi & PersonSheets &
     question: (ask, signal) =>
       new Promise((resolve) => askQuestion(ask, signal, (voice) => queue(questionSheet(ask, voice, resolve), signal), resolve, options)),
     turn: (turn, signal) => turns.start(turn, signal),
+    onTurnFoot: (listener) => void (turnFoot = listener),
     dismiss(agent) {
       sheets.dismiss(agent);
       turns.end(agent, false);

@@ -31,8 +31,10 @@
  * menu (under About); `file`, `edit`, and `view` take the place of Dashi's
  * own and may leave out their title; any other menu needs one. `dashi`,
  * `window`, and `help` stay the shell's. Rows are items (`id`, `label`,
- * optional `shortcut` written the Dashi way like "❖N", `enabled`, `checked`)
- * or `{"type":"separator"}`; item ids are unique across all the menus, since
+ * optional `shortcut` written the Dashi way like "❖N", `enabled`, `checked`,
+ * and `destructive`: the row destroys, its words in red's ink, as Move to
+ * Trash is drawn: design.html "What the frames paint", D879, D1004) or
+ * `{"type":"separator"}`; item ids are unique across all the menus, since
  * a selection names only the id.
  *
  * What arrives is untrusted: unknown fields, wrong types, and anything over
@@ -81,6 +83,8 @@ export type AppMenuItem = {
   checked?: boolean;
   /** False: the person's alone; an agent's choose_menu_item is refused (the app has a tool that asks first, such as Software's install). */
   agents?: false;
+  /** It destroys (Move to Trash, Delete Forever…): its words in red's ink, white on the accent when lit (D1004). */
+  destructive?: true;
 };
 
 export type AppMenuRow = AppMenuItem | { kind: "separator" };
@@ -94,7 +98,7 @@ export interface AppMenu {
 
 /** What an app sends: rows as the kit writes them. */
 export type MenuItemSpec =
-  | { type?: "item"; id: string; label: string; shortcut?: string; enabled?: boolean; checked?: boolean; agents?: boolean }
+  | { type?: "item"; id: string; label: string; shortcut?: string; enabled?: boolean; checked?: boolean; agents?: boolean; destructive?: boolean }
   | { type: "separator" };
 
 export interface MenuSpec {
@@ -140,7 +144,7 @@ export function parseRow(value: unknown, where: string): AppMenuRow | Refusal {
     const separator = record(value, where, ["type"]);
     return isRefusal(separator) ? separator : { kind: "separator" };
   }
-  const fields = record(value, where, ["type", "id", "label", "shortcut", "enabled", "checked", "agents"]);
+  const fields = record(value, where, ["type", "id", "label", "shortcut", "enabled", "checked", "agents", "destructive"]);
   if (isRefusal(fields)) return fields;
   if (fields.type !== undefined && fields.type !== "item") return refuse(`${where}: type must be "item" or "separator"`);
   const itemId = id(fields.id, `${where}: id`);
@@ -155,6 +159,8 @@ export function parseRow(value: unknown, where: string): AppMenuRow | Refusal {
   if (isRefusal(checked)) return checked;
   const agents = optionalBoolean(fields.agents, `${where}: agents`);
   if (isRefusal(agents)) return agents;
+  const destructive = optionalBoolean(fields.destructive, `${where}: destructive`);
+  if (isRefusal(destructive)) return destructive;
   return {
     kind: "item",
     id: itemId,
@@ -163,6 +169,7 @@ export function parseRow(value: unknown, where: string): AppMenuRow | Refusal {
     enabled: enabled ?? true,
     ...(checked === undefined ? {} : { checked }),
     ...(agents === false ? { agents: false as const } : {}),
+    ...(destructive === true ? { destructive: true as const } : {}),
   };
 }
 

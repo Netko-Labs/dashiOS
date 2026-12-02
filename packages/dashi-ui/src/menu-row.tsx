@@ -2,13 +2,15 @@
  * One menu row and one menu separator, drawn the same in every menu: a
  * window's (`MenuList`, `PopupMenu`, a pop-up button's) and the menu bar's,
  * the Dock's and a status item's (the shell's dropdown). The measures are
- * `MENU`'s (menu-place.ts, docs/design.html "Menu"): a 24 row at radius 5,
- * 8 in at each side; in a menu with a tick, every row keeps the tick's 12
+ * `MENU`'s (menu-place.ts, docs/design.html "Menu"): a 26 row at radius 7,
+ * 9 in at each side (the Mochi frames', D1005); a right-click menu's rows
+ * lead with a 15 glyph in a 16 column in the sub (white on the accent when
+ * lit), and a row without one keeps the column, so all labels share one edge; in a menu with a tick, every row keeps the tick's 12
  * column and 6 after it, so all labels share one edge; the shortcut keeps
  * at least 24 from its label and sits on the row's right edge, muted, its
  * key in a 14 column so the modifiers above and below end on one edge; a
  * row may say a detail there instead, in the same muted ink ("until 11:05
- * AM", Keep Awake's); a separator is a hairline 8 in, with 4 above and below.
+ * AM", Keep Awake's); a separator is a hairline 9 in, with 5 above and below.
  */
 
 import { Svg, Text, View } from "@mirinjs/metal";
@@ -47,6 +49,8 @@ export interface MenuRowProps {
   detail?: string;
   /** The menu keeps a tick column: some row in it can be ticked. */
   ticks: boolean;
+  /** A glyph before the label (a right-click menu's, D1005), in the sub; `null` keeps the column for a row without one. */
+  glyph?: string | null;
   checked?: boolean;
   disabled?: boolean;
   /** Under the pointer or the arrow keys: the accent under white (or the surface's `MenuHighlightContext`). */
@@ -65,6 +69,7 @@ export function MenuRow({
   keys,
   detail,
   ticks,
+  glyph,
   checked,
   disabled = false,
   lit,
@@ -107,6 +112,11 @@ export function MenuRow({
             {checked === true && <Svg markup={CHECK} size={MENU.tick} color={ink} />}
           </View>
         )}
+        {glyph !== undefined && (
+          <View testID={`${testID}:glyph`} style={{ width: MENU.glyph, flexShrink: 0, alignItems: "center" }}>
+            {glyph !== null && <Svg markup={glyph} size={MENU.glyphSize} color={disabled ? colors.textDisabled : shown ? look.ink : colors.textMuted} />}
+          </View>
+        )}
         <View style={{ flexShrink: 1, minWidth: 0 }}>
           <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: ink }}>
             {label}
@@ -129,7 +139,7 @@ export function MenuRow({
   );
 }
 
-/** The line between two groups of rows: a hairline 8 in, 4 above and below (9 in all). */
+/** The line between two groups of rows: a hairline 9 in, 5 above and below (11 in all). */
 export function MenuLine() {
   const colors = useColors();
   return (

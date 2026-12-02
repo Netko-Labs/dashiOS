@@ -89,7 +89,7 @@ export function PageHeader({ testID, title, detail, on, onBack, toggle }: PageHe
         gap: SPACE.gap,
         paddingLeft: SPACE.s,
         paddingRight: SPACE.button,
-        borderRadius: on ? TILE.radius.on : TILE.radius.off,
+        borderRadius: TILE.radius,
         backgroundColor: on ? colors.on : colors.off,
       }}
     >
@@ -143,7 +143,7 @@ export function PageRow({ testID, label, glyph, icon, detail, subtitle, control,
   const colors = useControlColors();
   const ink = checked ? colors.onInk : colors.offInk;
   const key = usePageKey(testID, onPress);
-  const radius = checked ? TILE.radius.on : RADIUS.panelCard;
+  const radius = checked ? TILE.radius : RADIUS.panelCard;
   return (
     <View
       testID={testID}

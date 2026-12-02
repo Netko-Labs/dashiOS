@@ -10865,3 +10865,177 @@ short words, as the rulebook is written.
 - **Choice:** the wait restarts whenever the scene changes; a press on Glance wakes the lock to rest as it was; a key
   still reaches and types (LK-5).
 - **Undo:** `useResting(touched)` and `onWake={() => reach()}` in `lock/lib/screen.tsx`.
+
+### D1000. Control Center wears the frames' tiles: 62 tall, 18 round on or off, a round 36 knob
+
+- **Date:** 2026-12-02. `v10/sweep-chrome` (z6a; reversible). Frames: `desktop-control-center-*` and
+  `caffeine/control-center.png`, whose CSS says it exactly (`.cc .tile`: 62 tall, radius 18, `.cc .disc` 36, a circle).
+- **Question:** the build drew pills (radius 28 off, 18 on, springing between) in 56-point rows, a 44 knob that turned
+  into a rounded square when on, its line the text at 75 %, its round word the text at 85 %; the frames draw one shape
+  on or off.
+- **Choice:** the grid's rows are 62 (`GRID.row`; the Mochi layout is 344 × 436); every tile is 18 round on or off
+  (no spring), on the glass's fill under the frames' hairline (`tileEdge`: the text or white at 6 %); the knob is a 36
+  circle on or off, off a well (`well`: the text at 8 % by day, white at 12 % by night, the frames' disc), on its pane's
+  colour (CC-1); a wide tile's line is 11.5 in the sub at full strength and a round tile's word 10.5 SemiBold in the
+  text (words are the text and the sub, GL-1: the floor counts the sub, never a dimmed text). The battery row, Now
+  Playing (62, its sleeve a 40 square at a card's corners) and Keep Awake's menu's quiet disc take the same dress.
+  The panel keeps its 28 corners and 12 of padding (the frames' 26 and 11 are within a point). The off knob and the
+  tile no longer wear the glass control edge (CO-6's 3:1 outline): the frames draw the tile's fill under a 6 %
+  hairline and the knob's well, nothing more, and the frames win where a rule isn't the owner's.
+- **Cost:** Control Center is 36 points taller in the default layout; a saved layout with a tall slider pair grows by
+  18.
+- **Undo:** `GRID.row` back to 56, `TILE` back to `{ radius: { off: 28, on: 18 }, knob: 44 }` and the knob's corner.
+
+### D1001. A flat slider is the frames': its name over a 36 pill; a lying slider's name chip follows the fill
+
+- **Date:** 2026-12-02. `v10/sweep-chrome` (reversible; D923 left it: "the frames have no such chip").
+- **Choice:** the grid's flat slider draws its name as a heading (11.5 SemiBold, the sub, 4 in) over a 36 pill 8 under
+  it, the glyph 16 at its left and the level 12 SemiBold at its right, both in the fill's ink on the fill and the text
+  on the track; the track is the well, the fill paper with `SHADOW.sm` by day (the frames' 0 1 3). Sound's app rows,
+  48 tall with the app's icon leading, keep the name on its chip, but once the fill reaches the chip it turns to the
+  fill's paper under the fill's ink, so its words never sit light on milk by night (the brief's "invisible in Dark").
+  A standing slider is 18 round like the tiles.
+- **Undo:** `FlatSlider` out of `panel/slider-tile.tsx`; `nameOnFill` back to the glass chip.
+
+### D1002. Keep Awake's page is the caffeine frame's, the other pages keep the tile dress
+
+- **Date:** 2026-12-02. `v10/sweep-chrome` (reversible; was D917's accent header).
+- **Choice:** Keep Awake's page in Control Center is drawn as `caffeine/control-center.png` draws it, from
+  `control-center/page-groups.tsx`: a head 32 tall (a quiet chevron, the name 15 SemiBold, the switch), its status
+  beside a 44 disc (green under a white bean when on, the well off; "1 h 24 min left", "Until 11:05 AM · the screen
+  stays on", `statusWords`), captions, cards of the tiles' ground whose rows are 34 under hairlines: the lengths as
+  radios (`@dashi/ui`'s `RadioMark`, the accent under a white dot when chosen, its words SemiBold), the lid row with its
+  switch and the guards' line, the apps with their reasons and Allow Sleep in the accent's ink, and one small panel
+  Button in the middle of the foot. The page's keys reach every row as before. Wi-Fi's, Bluetooth's, Sound's and the
+  other pages keep the tile dress (page-parts.tsx): no frame draws them, and moving them is a change of its own.
+- **Undo:** `keepawake/page.tsx` back to `PageHeader` and `PageRow`.
+
+### D1003. Each surface names its colours to the glass floor, which holds them on its fills too
+
+- **Date:** 2026-12-02. `v10/sweep-chrome` (reversible; closes D799, D873's "colour lists per surface stay z6's").
+- **Question:** the floor held one ink for every surface, Ristretto's sub on the glass. A tile's words sit on the
+  glass's fill (white at 10 % by night), which lightens their ground: over Mochi's glow Control Center's "Off" fell to
+  4.36:1 (WP-2). A menu's red row by night asks darker glass than the sub; naming every colour on every surface would
+  push day glass to solid white for nothing.
+- **Choice:** `glass-style` takes `floors`: the shell's layer surfaces that name their own floor, by namespace, each an
+  ink and a ratio in place of the plain floor (dashi-comp applies it to that surface's panes, `render/glass/floors.rs`;
+  the IPC doc, the shape and the fixture say so). `@dashi/ui`'s `floorFor` turns what a surface shows (a colour, as
+  words at 4.5:1 or a mark at 3:1, on the glass or on its fill, modelled as the host composites it in sRGB) into the
+  one ink whose plain floor asks every ground they ask; a need no ground can meet (a pale Light tone by day) is left
+  out rather than turning the glass solid. The popover names Control Center's words on its tiles' fill (and the
+  accent's ink there while Keep Awake's page shows Allow Sleep), a menu's red row while one shows, and the widget
+  area its widgets' colours as marks (`menus/floor.ts`); the banners name their glyphs' colours
+  (`notifications/floor.ts`). `GlassSync.name` re-sends the
+  style only when a floor changes.
+- **Cost:** by night Control Center's glass goes darker over a bright glow than the plain floor would make it.
+- **Undo:** stop naming (`GlassSync.name` unused); `floors` is optional on the wire.
+
+### D1004. An app's bar menu can mark a row that destroys
+
+- **Date:** 2026-12-02. `v10/sweep-chrome` (reversible; D879 left the bar's app menus out).
+- **Choice:** the app-menus channel's rows take `destructive` (a boolean; absent or false is a plain row), the bar's
+  entry carries it and the dropdown draws it as every menu does (red's ink, white on the accent when lit). Files'
+  Move to Trash, Delete Immediately… and Empty Trash…, Preview's Move to Trash, Notes' Delete Note, Delete Note
+  Forever…, Delete All Recently Deleted… and Delete Folder…, and Calendar's Delete Calendar… say so, as their windows'
+  menus already do (D879's list). The Store's Remove… does not: the app can be put back.
+- **Undo:** drop the field from `parseRow`; the rows lose their red.
+
+### D1005. Menus at the frames' measures; a right-click menu leads its rows with glyphs
+
+- **Date:** 2026-12-02. `v10/sweep-chrome` (reversible). Frames: `desktop-menu-*` and `desktop-right-click-*`, whose CSS
+  says `.menu` radius 12, `.mrow` 26 tall at radius 7 with 9 of padding, `.msep` 1 with 5 above and below, `.mg` a
+  16 column with a 15 glyph in the sub.
+- **Choice:** `MENU` is the frames': rows 26 at radius 7, 9 in, separators 11, the card 12 round (`RADIUS.menu` 12,
+  RA-1 and RA-2 say so); every menu takes it, the bar's, a window's, the Dock's and the sign-in's power menu. A menu
+  row may lead with a glyph (`MenuRow`'s and `MenuItem`'s `glyph`): in the sub, white on the accent when lit, and a row
+  without one keeps the column so the labels share one edge. Files' item menu wears the frames' glyphs (Open, Open
+  With, Get Info, Rename, Duplicate, Move to Trash, drawn again from the frame; Show in Folder, Compress, Cut, Copy,
+  Paste and Put Back drawn the same way, `apps/files/lib/menu-glyphs.ts`). Not done here: the frame's "Open With ›"
+  submenu (Open With is a sheet, PA-18), its tag dots and "Ask Dashi about it", which are features, not dress.
+- **Cost:** a menu is a little taller (2 a row, 2 a separator).
+- **Undo:** `MENU` and `RADIUS.menu` back to 24, 8, 9, 10 and 5; drop the glyphs.
+
+### D1006. A notification's lead is its app's symbolic glyph in the app's colour; Keep Awake's guards are quiet
+
+- **Date:** 2026-12-02. `v10/sweep-chrome` (reversible; IC-7, CO-17; `caffeine/guards.png`).
+- **Choice:** the card (banner and area alike) leads with a 34 disc, the well, holding the app's symbolic glyph 18
+  in the app's own colour (`toneOf`'s new `glyph` job: by day its Light tone, walked deeper in OKLCH until it holds 3:1
+  on white, the symbolic sheet's rule; by night its Dark tone), found from the notification's icon for Dashi's own
+  apps (`shared/icons/symbolic.ts`); another maker's app shows its picture, 34. A line the shell says about something
+  that stopped carries `quiet` (never from D-Bus): Keep Awake's guards draw the bean in the text on the quiet disc, as
+  `guards.png` does (Keep Awake is off by then, and it is not an app, D919). The body is 12.5 in the text, as the
+  frame's notice prints it.
+- **Undo:** `NoteGlyph` back to `AppIcon` at 28; the body back to 12 in the sub.
+
+### D1007. "Your turn" is the boards' pill, ringed in attention's pink; the banners move under it
+
+- **Date:** 2026-12-02. `v10/sweep-chrome` (reversible; frost-objects board 18, NO-6; D814 kept the card's shape).
+- **Choice:** the agents' "Your turn" is a 560 × 96 pill of regular glass at the top centre, radius 48, as the board
+  draws it; an agent waiting on the person asks, so it is ringed 2 in attention's pink with a pink dot (CO-15), never
+  the agents' mauve (the mark says an agent acts); "Your turn: …" 15 SemiBold, the line in the sub keeps that the
+  agent "is paused and can't see this window until Done" (the promise the blank makes; one line, as the board's
+  sub is), Done the primary.
+  While one shows, the banners' lane starts a banner gap under its foot (`Notifications.liftLane`,
+  `BannerStack.lift`), and comes back up when the last one goes.
+- **Undo:** `TurnBanner` back to the radius-12 card with its mauve edge; `onTurnFoot` unset.
+
+### D1009. The Calendar widget's events wear their calendars' colours
+
+- **Date:** 2026-12-02. `v10/sweep-chrome` (reversible; NO-3, CO-16).
+- **Choice:** each event in the Calendar widget's list leads with a 6 dot, its calendar's colour (snapped to
+  Ristretto's by `calendarTone`) as a mark: its Light tone by day, its Dark tone by night; an indicator, never a
+  letter. The widget asks the calendar service through the bridge (`colourOf`); without the service there is no dot.
+- **Undo:** drop `CalendarDot` from `widgets/lib/views/calendar.tsx`.
+
+### D1010. The floor leaves room for the grain
+
+- **Date:** 2026-12-02. `v10/sweep-chrome` (reversible; GL-5, WP-2; D1003).
+- **Question:** on the VM's pixels by night, Control Center's tile words met 4.43:1 ("Awake: Firefox", "3 h 33 min")
+  with D1003's floor in place. The compositor lays the grain (grey ± 0.0175) after the floor, so a bright grain under
+  a word lifts its ground past what the floor held; the fill lifts it again.
+- **Choice:** `floorFor` asks each need's ground half the grain further (darker by night, lighter by day), so the
+  words keep their ratio on the grain's worst half. A need only the grain puts out of reach still asks the glass as far
+  as it goes. Measured again on the VM by night: the lowest tile word 4.69:1, "Off" 4.92:1.
+- **Cost:** a named floor's glass is a little darker by night (lighter by day) than the words alone ask.
+- **Undo:** drop `GRAIN_HALF` from `bound` in `theme/floor.ts`.
+
+### D1011. On glass by night a page's cards take half the fill
+
+- **Date:** 2026-12-02. `v10/sweep-chrome` (reversible; D1002, D1003, CO-2).
+- **Question:** Keep Awake's page puts Allow Sleep, the accent's words, on a card of the glass's fill. By night the
+  fill (white at 10 %) lifts the ground under it, and the floor can't darken the glass past black: mauve's Dark tone
+  met 4.07:1 on the VM and 4.26:1 at best on any glass.
+- **Choice:** a page card on glass by night is half the fill (the stripe's, white at 5 %), so the accent's words hold
+  4.5:1 (4.83:1 measured); by day, and off glass (the page in Settings), it keeps a tile's ground. The tiles keep
+  theirs: their words are the text and the sub, which the floor holds.
+- **Cost:** by night the page's cards stand a little less from the glass than the grid's tiles.
+- **Undo:** drop `night` from `GroupCard` in `control-center/page-groups.tsx`.
+
+### D1012. The "Your turn" pill keeps the whole of its shadow and takes the pointer on itself only
+
+- **Date:** 2026-12-02. `v10/sweep-chrome` (reversible; DE-1, NO-6; D1007).
+- **Question:** the pill floats on its own layer surface with Metal's xl shadow, whose far layer falls 20 down with
+  σ 25. Its surface kept 20 round it, so the shadow ended in a straight line 12 levels deep by day, and that room took
+  the pointer from the windows under it.
+- **Choice:** `SHADOW_REACH.xl` (`theme/measures.ts`) says how far xl reaches past its box, two σ past its shape: 25
+  above, 45 to the sides, 65 below. The pill's surface keeps it (`TURN`), the pill hangs 20 under the surface's top so
+  the banners' lane still starts a gap under its foot, and the surface takes the pointer on the pill only (the IPC's
+  `input-region` for `dashi.agent-turn`, `TURN_HIT`): clicks beside it reach the windows. The banners keep their room
+  (16, 12 above, 24 below): they share one namespace at different heights, so no input region can follow each, and a
+  deeper room would take the clicks meant for the banner under it. Their shadow's last few levels stay cut.
+- **Cost:** the pill's surface is larger (640 × 181), transparent round the pill.
+- **Undo:** `TURN` 600 × 136 with the pill centred; drop `inputRegion` from `AgentUiOptions`.
+
+### D1013. The widgets stay in the area; the frame's desktop of widgets waits
+
+- **Date:** 2026-12-02. `v10/sweep-chrome` (reversible; CO-11, NO-6; desktop-widgets-*).
+- **Question:** the widgets frame lays twelve widgets on the desktop itself, anywhere, at sizes off the area's grid
+  (168 × 150, 250 × 150, 318 × 96), with live cards among them, and draws three kinds otherwise than Dashi does:
+  Battery as a bar for each device (the laptop, a keyboard, earbuds), Notes with a lemon bar beside the note's lines,
+  Activity as "34 % CPU" over a graph. Dashi keeps its widgets in the notification area's column, on its grid.
+- **Choice:** the sweep dresses the area and the widgets as they are (paper glass, the frames' words and colours, the
+  floor named, the Calendar widget's dots, D1009) and leaves the desktop of widgets, a feature with its own placing
+  and editing, and the three kinds' new faces (a device's battery needs a source the shell doesn't read yet) to a
+  workstream of their own. CO-11's note says so.
+- **Cost:** the widgets frame doesn't match: its layout and those three kinds.
+- **Undo:** nothing to undo; the frame stays the target.

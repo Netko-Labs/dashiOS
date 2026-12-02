@@ -284,6 +284,13 @@
         "ink": "#5d5d63",
         "ratio": 4.65
       },
+      "floors": [
+        {
+          "ink": "#4a4a4a",
+          "namespace": "dashi.popover",
+          "ratio": 4.65
+        }
+      ],
       "grain": 0.035,
       "hairline": {
         "color": "#0000001a",

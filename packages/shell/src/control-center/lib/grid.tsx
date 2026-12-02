@@ -8,7 +8,7 @@
  * shown. The tiles' own presses are off meanwhile.
  */
 
-import { KnobButton } from "@dashi/ui";
+import { KnobButton, TILE } from "@dashi/ui";
 import { type Bounds, View } from "@mirinjs/metal";
 import { type ReactNode, useRef } from "react";
 import { MINUS } from "../glyphs.ts";
@@ -90,7 +90,6 @@ export function ControlGrid({
   placed,
   focused,
   editing,
-  radiusOf,
   renderTile,
 }: {
   placed: readonly Placed[];
@@ -98,8 +97,6 @@ export function ControlGrid({
   focused: string | null;
   /** Edit mode's handlers; null outside it. */
   editing: EditHandlers | null;
-  /** A tile's corner radius now (for its ring). */
-  radiusOf: (id: string) => number;
   renderTile: (tile: Placed, frame: { width: number; height: number }) => ReactNode;
 }) {
   const bounds = useRef<Bounds | null>(null);
@@ -114,7 +111,7 @@ export function ControlGrid({
       {placed.map((tile) => {
         const frame = frameOf(tile);
         return (
-          <TileFrame key={tile.id} frame={frame} focused={focused === tile.id} radius={radiusOf(tile.id)}>
+          <TileFrame key={tile.id} frame={frame} focused={focused === tile.id} radius={TILE.radius}>
             {renderTile(tile, frame)}
             {editing && <EditCover id={tile.id} placed={placed} origin={() => bounds.current} edit={editing} />}
           </TileFrame>

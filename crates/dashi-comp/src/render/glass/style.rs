@@ -4,8 +4,11 @@
 //! and again when the mode, Reduce Transparency or battery saver change: every
 //! number is the shell's (TypeScript decides); this only range-checks them.
 
+use std::collections::HashMap;
+
 use serde::{Deserialize, Serialize};
 
+use super::floors::{NamedFloor, named_floors};
 use crate::{ipc::protocol::Real, render::depth::style::hex};
 
 /// The material levels (dashi-chrome-v1's `level`, in its order).
@@ -57,6 +60,9 @@ pub(crate) struct GlassStyleParams {
     pub hairline: HairlineParams,
     /// The tint rises until words of `ink` keep `ratio` over the backdrop, the grain included.
     pub floor: Option<super::params::FloorParams>,
+    /// The shell's surfaces that name their own floor (GL-5, floors.rs); the others take `floor`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub floors: Option<Vec<NamedFloor>>,
     /// How many glass layers a pane sees under it; a deeper one is its solid twin (GL-2).
     pub depth: Real<1_000, 8_000>,
     /// The level an app's blur region borrows its blur and saturation from (no tint, no rim).
@@ -174,13 +180,14 @@ impl Look {
     }
 }
 
-/// The style as kept: each level's look (radius 0), the mode, the depth, and the apps' level.
+/// The style as kept: each level's look (radius 0), the mode, the depth, the apps' level, the surfaces' own floors.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Style {
     pub mode: Mode,
     looks: [Look; 5],
     pub depth: usize,
     pub apps: Level,
+    floors: HashMap<String, [f32; 2]>,
 }
 
 impl Style {
@@ -216,6 +223,14 @@ impl Style {
     /// Each level's solid colour, whatever the mode.
     pub(crate) fn twin(&self, level: Level) -> Option<[f32; 3]> {
         self.looks[level as usize].solid
+    }
+
+    /// `look` with the floor the surface `namespace` named for itself, if it named one (GL-5).
+    pub(crate) fn floored(&self, look: Look, namespace: Option<&str>) -> Look {
+        match namespace.and_then(|namespace| self.floors.get(namespace)) {
+            Some(&floor) => Look { floor, ..look },
+            None => look,
+        }
     }
 }
 
@@ -275,6 +290,7 @@ pub(crate) fn parse(params: &GlassStyleParams) -> Result<Style, String> {
         ],
         depth: params.depth.get().round() as usize,
         apps: params.apps,
+        floors: named_floors(params)?,
     })
 }
 

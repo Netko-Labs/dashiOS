@@ -79,10 +79,10 @@ export function startAgentBasics(compositor: Compositor | null, services: Servic
   // The vault's questions to the person (a passkey, a payment): fingerprint or password.
   const approvalUi = createApprovalUi();
   watchApprovals(approvalUi);
-  // A sheet's yes counts only if the person pressed it (agents/person.ts).
-  // An agent's question (`ask_person`) is said in Dashi's voice and answered by the talk key, or typed.
+  // A sheet's yes counts only if the person pressed it (agents/person.ts); an agent's question is said aloud, or typed.
   const agentUi = createAgentUi({
     inputOrigin: (params) => (compositor ? compositor.inputOrigin(params) : Promise.reject(new Error("no compositor"))),
+    inputRegion: (params) => compositor?.inputRegion(params) ?? Promise.resolve(),
     voice: () => voice,
   });
   services.add("agent sheets", () => agentUi.close());
@@ -199,6 +199,8 @@ interface ServerNeeds {
 export function startAgentServer(needs: ServerNeeds): Agents | null {
   const { compositor, basics, handoff, stores, desktops, arranging, system, guards, notifications, switches, settings, screenshots, late } = needs;
   const { settingsStore } = stores;
+  // While an agent's "Your turn" pill shows at the top centre, the banners' lane starts under it (NO-6, D1007).
+  basics.agentUi.onTurnFoot((foot) => notifications.liftLane(foot));
   const agents = compositor
     ? startAgents({
         compositor,

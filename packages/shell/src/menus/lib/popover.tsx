@@ -15,6 +15,7 @@ import { NotificationArea, type NotificationStore } from "../../notifications/in
 import { DOCK, DOCK_HEIGHT, MENU_BAR_HEIGHT } from "../../theme.ts";
 import { openerOf, widgetHub } from "../../widgets/index.ts";
 import { type MenuController, useMenus } from "../controller.ts";
+import { POPOVER_NAMESPACE } from "../floor.ts";
 import { buildMenu } from "../model.ts";
 import type { StatusMenuAction } from "../status-menu.ts";
 import type { MenuAction, MenuEntry } from "../types.ts";
@@ -80,7 +81,7 @@ export const POPOVER_SURFACE: LayerSurface = {
   margin: { top: MENU_BAR_HEIGHT },
   // Exclusive, so Esc and the arrows reach it as soon as it opens.
   keyboard: "exclusive",
-  namespace: "dashi.popover",
+  namespace: POPOVER_NAMESPACE,
 };
 
 /** The popover surface on the screen with this name (the compositor's choice without one). */

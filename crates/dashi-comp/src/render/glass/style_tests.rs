@@ -20,6 +20,7 @@ pub(crate) fn example(mode: &str) -> Value {
         "rim": { "width": 1, "top": "#ffffffd9", "middle": "#ffffff59", "bottom": "#ffffff26" },
         "hairline": { "width": 0.5, "color": "#0000001a" },
         "floor": { "ink": "#5d5d63", "ratio": 4.65 },
+        "floors": [{ "namespace": "dashi.popover", "ink": "#4a4a4a", "ratio": 4.65 }],
         "depth": 2,
         "apps": "regular",
     })
@@ -107,4 +108,29 @@ fn bad_styles_change_nothing() {
     let mut bad = example("frosted");
     bad["depth"] = json!(0);
     assert!(read::<GlassStyleParams>(bad).is_err());
+}
+
+#[test]
+fn a_surface_that_named_its_floor_gets_it_and_the_others_keep_the_plain_one() {
+    let style = style("frosted");
+    let look = style.look(Level::Regular, 12.0).unwrap();
+    let named = style.floored(look, Some("dashi.popover"));
+    // #4a4a4a's luminance, kept at the ratio the shell named (GL-5).
+    assert!((named.floor[0] - 0.0685).abs() < 1e-3, "{:?}", named.floor);
+    assert!((named.floor[1] - 4.65).abs() < 1e-6);
+    assert_eq!(style.floored(look, Some("dashi.menubar")).floor, look.floor);
+    assert_eq!(style.floored(look, None).floor, look.floor);
+}
+
+#[test]
+fn a_floor_named_for_anything_but_the_shells_surfaces_is_refused() {
+    let mut bad = example("frosted");
+    bad["floors"] = json!([{ "namespace": "firefox", "ink": "#4a4a4a", "ratio": 4.65 }]);
+    assert!(parse(&read::<GlassStyleParams>(bad).unwrap()).is_err());
+    let mut bad = example("frosted");
+    bad["floors"] = json!([{ "namespace": "dashi.popover", "ink": "grey", "ratio": 4.65 }]);
+    assert!(parse(&read::<GlassStyleParams>(bad).unwrap()).is_err());
+    let mut none = example("frosted");
+    none.as_object_mut().unwrap().remove("floors");
+    assert!(parse(&read::<GlassStyleParams>(none).unwrap()).is_ok());
 }

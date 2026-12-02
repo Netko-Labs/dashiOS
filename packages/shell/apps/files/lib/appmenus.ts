@@ -45,15 +45,15 @@ export function menuSpecs(state: FilesState, store: FilesStore, ops: Operations,
         ...(trash
           ? [
               { id: "put-back", label: "Put Back", enabled: any },
-              { id: "delete-now", label: "Delete Immediately…", enabled: any },
-              { id: "empty-trash", label: "Empty Trash…", enabled: state.items.length > 0 },
+              { id: "delete-now", label: "Delete Immediately…", enabled: any, destructive: true },
+              { id: "empty-trash", label: "Empty Trash…", enabled: state.items.length > 0, destructive: true },
             ]
           : [
               { id: "rename", label: "Rename", enabled: one && (writable || state.found !== null || state.location.kind === "recents") },
               { id: "duplicate", shortcut: KEYS.duplicate, label: "Duplicate", enabled: any && writable },
               ...(ops.canCompress ? [{ id: "compress", label: "Compress", enabled: any }] : []),
               SEPARATOR,
-              { id: "trash", shortcut: KEYS.trash, label: "Move to Trash", enabled: any },
+              { id: "trash", shortcut: KEYS.trash, label: "Move to Trash", enabled: any, destructive: true },
             ]),
       ],
     },

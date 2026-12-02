@@ -13,6 +13,8 @@ import { NotificationStore } from "./store.ts";
 
 export interface Notifications {
   store: NotificationStore;
+  /** Something at the top centre reaches `foot` points under the work area's top (0: nothing): banners start under it (NO-6). */
+  liftLane(foot: number): void;
   close(): void;
 }
 
@@ -45,6 +47,7 @@ export function startNotifications(store = new NotificationStore(), options: Not
   }
   return {
     store,
+    liftLane: (foot) => stack.lift(foot),
     close() {
       closed = true;
       service?.close();

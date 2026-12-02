@@ -1,6 +1,6 @@
 /**
  * A notification in the area, printed as paper (round five, frame 1): the
- * app's icon, its name in small capitals, the time (or "+2" when its group
+ * app's symbolic glyph in its colour (IC-7, D1006), its name in small capitals, the time (or "+2" when its group
  * holds more), the title, the body, and its actions as the kit's Buttons in
  * the inks look. The measures are the one card's (NO-1, card.tsx); its
  * paper and corner are a widget's (CO-11).
@@ -12,11 +12,10 @@
 import { Button, RADIUS, SPACE, useSolidTwin } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
 import { useMemo } from "react";
-import { AppIcon } from "../../shared/apps/index.ts";
 import { Card, cardColours, Lab, Meta, Title, type WidgetEnv, Words } from "../../widgets/index.ts";
 import { ellipsize } from "../text.ts";
 import type { HistoryEntry } from "../types.ts";
-import { NOTE_CARD } from "./card.tsx";
+import { NOTE_CARD, NoteGlyph } from "./card.tsx";
 import { relativeTime } from "./group.ts";
 import { notificationIcon } from "./icon.ts";
 
@@ -53,7 +52,7 @@ export function PaperNote({
       {more > 0 ? <GroupEdge id={entry.id} hairline={paper.hairline} /> : null}
       <Card look={look} width={PAPER_NOTE.width} padding={NOTE_CARD.padding} testID={`nc-card:${entry.id}`} {...(onOpen ? { onPress: onOpen } : {})}>
         <View style={{ flexDirection: "row", gap: NOTE_CARD.gap }}>
-          <AppIcon source={icon} resizeMode="contain" style={{ width: NOTE_CARD.icon, height: NOTE_CARD.icon, borderRadius: NOTE_CARD.iconRadius }} />
+          <NoteGlyph source={icon} quiet={entry.quiet === true} />
           <View style={{ flex: 1, flexDirection: "column" }}>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: SPACE.xxs }}>
               <Lab>{entry.appName || "Notification"}</Lab>

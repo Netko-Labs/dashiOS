@@ -122,7 +122,7 @@ export function calendarMenus(context: MenuContext): { menus: MenuSpec[]; run: (
       { type: "separator" },
       { id: "calendar:edit", label: "Edit Calendar…", enabled: lit },
       { id: "calendar:toggle", label: calendar?.visible === false ? "Show Calendar" : "Hide Calendar", enabled: lit },
-      { id: "calendar:delete", label: "Delete Calendar…", enabled: lit },
+      { id: "calendar:delete", label: "Delete Calendar…", enabled: lit, destructive: true },
       { type: "separator" },
       { id: "import", label: "Import…", enabled: free },
       { id: "export", label: "Export…", enabled: free },

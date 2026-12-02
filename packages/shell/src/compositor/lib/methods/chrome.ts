@@ -70,6 +70,8 @@ const GlassStyle = obj({
   rim: obj({ width: num({ min: 0, max: 4 }), top: str(), middle: str(), bottom: str() }),
   hairline: obj({ width: num({ min: 0, max: 4 }), color: str() }),
   floor: optional(GlassFloor),
+  /** The shell's surfaces that name their own floor (GL-5): a layer surface by its namespace. */
+  floors: optional(list(obj({ namespace: str(), ink: str(), ratio: num({ min: 1, max: 21 }) }), { max: 16 })),
   depth: num({ min: 1, max: 8 }),
   apps: GlassLevel,
 });

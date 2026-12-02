@@ -12,7 +12,7 @@ import { startLostCardWatch } from "../graphics/index.ts";
 import { KeepAwakePopover, type KeepAwakeSource } from "../keepawake/index.ts";
 import { type Laptop, laptopEntries, startLaptop } from "../laptop/index.ts";
 import { OverflowRow } from "../menubar/index.ts";
-import { extraEntries, type Menus, type StatusMenuAction, startMenus, useMenus } from "../menus/index.ts";
+import { extraEntries, type Menus, namePopoverFloor, type StatusMenuAction, startMenus, useMenus } from "../menus/index.ts";
 import type { Notifications } from "../notifications/index.ts";
 import { chargeTarget, powerOffReason } from "../power/index.ts";
 import type { App } from "../shared/apps/index.ts";
@@ -255,6 +255,8 @@ export function startBarMenus(needs: MenusNeeds): BarMenus {
   });
   late.set("menus", menus);
   services.add("menus", () => menus.close());
+  // The popover names its colours to the glass floor as what it shows changes (GL-5, D1003).
+  services.add("the popover's floor", namePopoverFloor(menus.controller, needs.look.glass));
   return { mixer, menus };
 }
 

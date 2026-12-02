@@ -69,6 +69,8 @@ export type MenuEntry<A = MenuAction> =
       /** Written the Mac way ("⇧❖Z"); only shown, never bound here. */
       keys?: string;
       checked?: boolean;
+      /** It destroys (an app's Move to Trash): red's ink at rest, white on the accent when lit (D1004). */
+      destructive?: true;
       action: A | null;
     };
 

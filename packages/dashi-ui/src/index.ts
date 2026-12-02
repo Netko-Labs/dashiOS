@@ -92,6 +92,7 @@ export {
   Knob,
   KnobButton,
   type KnobButtonProps,
+  knobLook,
   LimitBar,
   LOW_CHARGE,
   LOW_WARNING,
@@ -113,6 +114,7 @@ export {
   TILE,
   type TileLook,
   type TilePress,
+  tileGround,
   useControlColors,
   useGrow,
   usePanelEdge,
@@ -126,6 +128,7 @@ export { PopUpButton, type PopUpButtonProps, type PopUpOption, popUpMenuWidth, p
 export { isSeparator, MENU_SEPARATOR, type MenuEntry, type MenuItem, MenuList, type MenuSeparator, PopupMenu, tidyEntries } from "./popup-menu.tsx";
 export { LOADING_DELAY_MS, Loading, PROGRESS_BAR, ProgressBar, type ProgressBarProps, Spinner, useShownAfter } from "./progress.tsx";
 export { clampFraction, spinnerMarkup, spokeOpacities, sweepOffset } from "./progress-math.ts";
+export { RADIO_MARK, RadioMark } from "./radio-mark.tsx";
 export { defaultScale, isBuiltIn, SCALES, type ScreenSize } from "./scale.ts";
 export { placeholderAt, SEARCH_FIELD, SearchField, type SearchFieldProps } from "./search-field.tsx";
 export { type MorePill, type PillsLaid, PillsWrapped, pillsWrapped, SEGMENTED, SEGMENTED_WINDOW, Segmented, type SegmentedProps } from "./segmented.tsx";

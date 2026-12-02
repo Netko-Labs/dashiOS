@@ -35,7 +35,6 @@ test("every '−' comes after every tile and ring, so a tile laid flat under it 
       placed={placed}
       focused="volume"
       editing={{ onRemove() {}, onResize() {}, onMove() {} }}
-      radiusOf={() => 28}
       renderTile={(tile) => <View testID={`tile:${tile.id}`} style={{ flex: 1, backgroundColor: "#1d1830" }} />}
     />,
     transport,

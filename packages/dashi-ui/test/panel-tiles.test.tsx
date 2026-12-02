@@ -7,7 +7,8 @@ import { SEARCH } from "../src/glyphs.ts";
 import { BatteryTile } from "../src/panel/battery-tile.tsx";
 import { KNOB_BUTTON, KnobButton } from "../src/panel/knob-button.tsx";
 import { LimitBar } from "../src/panel/parts.tsx";
-import { RoundTile, SliderTile, TILE, WideTile } from "../src/panel/tiles.tsx";
+import { SliderTile } from "../src/panel/slider-tile.tsx";
+import { RoundTile, TILE, WideTile } from "../src/panel/tiles.tsx";
 import { Switch } from "../src/switch.tsx";
 import { Appearance } from "../src/theme/appearance.ts";
 import { DARK_CONTROLS, LIGHT_CONTROLS } from "../src/theme/controls.ts";
@@ -34,7 +35,9 @@ test("a wide tile: a switch when its knob toggles, its knob on in its pane's col
   // An applet's tile has no pane: its knob wears the accent.
   expect(node("applet-knob")?.props.background).toBe(LIGHT_CONTROLS.on);
   expect(node("wide-off")?.props).toMatchObject({ background: LIGHT_CONTROLS.off, access: { role: "switch", checked: false } });
-  expect(node("wide-off-knob")?.props).toMatchObject({ width: TILE.knob, cornerRadius: TILE.knob / 2 });
+  // The frames' knob: a 36 circle on or off (D1000); off, a well in the tile.
+  expect(node("wide-off-knob")?.props).toMatchObject({ width: 36, cornerRadius: 18, background: LIGHT_CONTROLS.well });
+  expect(node("wide-on-knob")?.props).toMatchObject({ width: 36, cornerRadius: 18 });
   expect(words(node("wide-on"))).toEqual(["Wi-Fi", "Home"]);
   root.unmount();
 });
@@ -46,7 +49,7 @@ test("a round tile is a switch; a dimmed one is half there", async () => {
       <RoundTile look={look("dim", true, true)} onToggle={noop} />
     </View>,
   );
-  expect(node("round")?.props).toMatchObject({ cornerRadius: TILE.radius.off, access: { role: "switch", label: "Wi-Fi", checked: false } });
+  expect(node("round")?.props).toMatchObject({ cornerRadius: TILE.radius, access: { role: "switch", label: "Wi-Fi", checked: false } });
   expect(node("dim")?.props).toMatchObject({ opacity: 0.5, background: LIGHT_CONTROLS.off });
   expect(node("dim-knob")?.props).toMatchObject({ width: TILE.roundKnob, background: toneOf("sapphire", false).tile });
   root.unmount();
@@ -153,5 +156,83 @@ test("a lying slider tile less tall than the panel's corner is a pill, and takes
   );
   expect(node("app")?.props.cornerRadius).toBe(24);
   expect(node("lead")).not.toBeNull();
+  root.unmount();
+});
+
+/** Every node under `node`, itself first. */
+const allOf = (node: SentNode | null): SentNode[] =>
+  node ? [node, ...(node.children ?? []).flatMap((child) => (typeof child === "string" ? [] : allOf(child)))] : [];
+
+test("the frames' tiles (D1000): one corner on or off, a hairline, the detail in the sub at full strength", async () => {
+  for (const dark of [false, true]) {
+    const { node, root } = await sent(
+      <Appearance dark={dark}>
+        <View>
+          <WideTile look={look("on", true)} onToggle={noop} onOpen={noop} />
+          <WideTile look={look("off", false)} onToggle={noop} />
+          <RoundTile look={look("round", true)} onToggle={noop} />
+        </View>
+      </Appearance>,
+    );
+    const colors = dark ? DARK_CONTROLS : LIGHT_CONTROLS;
+    for (const id of ["on", "off", "round"]) expect(node(id)?.props).toMatchObject({ cornerRadius: 18, borderWidth: 1, borderColor: colors.tileEdge });
+    const detail = allOf(node("off")).find((each) => each.children?.includes("Home"));
+    expect(detail?.props).toMatchObject({ color: colors.muted });
+    expect(detail?.props.opacity).toBeUndefined();
+    // A round tile's word is the text, never the text at 85 %.
+    const word = allOf(node("round")).find((each) => each.children?.includes("Wi-Fi"));
+    expect(word?.props).toMatchObject({ color: colors.text });
+    expect(word?.props.opacity).toBeUndefined();
+    root.unmount();
+  }
+});
+
+test("a flat slider is the frames' (D1001): its name a heading over a 36 pill, the glyph and level on the fill in its ink", async () => {
+  for (const dark of [false, true]) {
+    const flat = (testID: string, level: number) => (
+      <SliderTile look={{ testID, title: "Display", glyph: SEARCH, level, value: "68%", width: 320, height: 62 }} standing={false} onLevel={noop} />
+    );
+    const { node, root } = await sent(
+      <Appearance dark={dark}>
+        <View>
+          {flat("full", 0.68)}
+          {flat("empty", 0)}
+        </View>
+      </Appearance>,
+    );
+    const colors = dark ? DARK_CONTROLS : LIGHT_CONTROLS;
+    expect(words(node("full"))).toEqual(["Display", "68%"]);
+    expect(node("full-bar")?.props).toMatchObject({ height: 36, cornerRadius: 18, background: colors.well });
+    const heading = allOf(node("full")).find((each) => each.children?.includes("Display"));
+    expect(heading?.props).toMatchObject({ color: colors.muted });
+    expect([dark, glyphInk(node("full")), glyphInk(node("empty"))]).toEqual([dark, colors.fillInk, colors.text]);
+    root.unmount();
+  }
+});
+
+test("a lying slider's name chip turns to the fill's paper once the fill reaches it, so its words show by night (D1001)", async () => {
+  const { node, root } = await sent(
+    <Appearance dark>
+      <View>
+        <SliderTile
+          look={{ testID: "loud", title: "Helium", glyph: SEARCH, level: 0.9, value: "90%", width: 266, height: 48 }}
+          standing={false}
+          onLevel={noop}
+          lead={<View />}
+        />
+        <SliderTile
+          look={{ testID: "quiet", title: "Helium", glyph: SEARCH, level: 0, value: "0%", width: 266, height: 48 }}
+          standing={false}
+          onLevel={noop}
+          lead={<View />}
+        />
+      </View>
+    </Appearance>,
+  );
+  const name = (id: string) => allOf(node(`${id}-name`)).find((each) => each.children?.includes("Helium"));
+  expect(node("loud-name")?.props.background).toBe(DARK_CONTROLS.fill);
+  expect(name("loud")?.props.color).toBe(DARK_CONTROLS.fillInk);
+  expect(node("quiet-name")?.props.background).toBe(DARK_CONTROLS.chip);
+  expect(name("quiet")?.props.color).toBe(DARK_CONTROLS.text);
   root.unmount();
 });

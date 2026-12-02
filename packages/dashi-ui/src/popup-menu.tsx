@@ -22,6 +22,8 @@ export interface MenuItem {
   checked?: boolean;
   /** It destroys (Move to Trash): red's ink at rest, white on the accent when lit (design.html "What the frames paint"). */
   destructive?: boolean;
+  /** A glyph before the label, as a right-click menu's rows have in the frames (D1005); the menu keeps its column. */
+  glyph?: string;
 }
 
 /** The line between two groups of a menu's items (PA-9). */
@@ -74,6 +76,7 @@ export function MenuList({
 }) {
   const rows = tidyEntries(items);
   const ticks = rows.some((row) => !isSeparator(row) && row.checked !== undefined);
+  const glyphs = rows.some((row) => !isSeparator(row) && row.glyph !== undefined);
   const [ownLit, setOwnLit] = useState<number | null>(null);
   const hovered = lit === undefined ? ownLit : lit;
   const setHovered = (next: (now: number | null) => number | null): void => {
@@ -93,6 +96,7 @@ export function MenuList({
         label={item.label}
         {...(item.keys !== undefined ? { keys: item.keys } : {})}
         ticks={ticks}
+        {...(glyphs ? { glyph: item.glyph ?? null } : {})}
         {...(item.checked !== undefined ? { checked: item.checked } : {})}
         {...(item.disabled ? { disabled: true } : {})}
         {...(item.destructive ? { destructive: true } : {})}

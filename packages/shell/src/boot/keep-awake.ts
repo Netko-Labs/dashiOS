@@ -135,6 +135,8 @@ function wire(needs: KeepAwakeNeeds): KeepAwakeRuntime {
           category: "dashi.keep-awake",
           transient: false,
           resident: false,
+          // It stopped: the bean is quiet, as its guards' lines are drawn (caffeine/guards.png, D1006).
+          quiet: true,
         },
         0,
         SHELL_SENDER,

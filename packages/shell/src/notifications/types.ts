@@ -33,6 +33,11 @@ export interface NotifyInput {
   transient: boolean;
   /** Stays after an action is invoked. */
   resident: boolean;
+  /**
+   * The shell's own line about something that stopped, not an app's (Keep Awake's guards): its glyph is drawn quiet,
+   * in the text on the quiet disc, as caffeine/guards.png draws it (D1006). Never from D-Bus.
+   */
+  quiet?: true;
 }
 
 export interface Notification extends NotifyInput {
