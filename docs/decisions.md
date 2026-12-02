@@ -11293,3 +11293,18 @@ short words, as the rulebook is written.
   day, white at 18 % by night) under a white knob with the small shadow; on glass (Control Center) it keeps the glass
   edge round its muted knob (CO-6).
 - **Undo:** `offEdge` for the panel look whatever the ground, and its muted knob, in `switch.tsx`.
+
+### D1190. Keep Awake's page is its menu, and Control Center's rows end whole
+
+- **Date:** 2026-12-02. `v10/r-motion` (M5; reversible; the typographer's `mock-control-center`).
+- **Question:** the caffeine frame's page (D1002) drew Keep Awake's menu a second time, as cards three times the menu's
+  height; and a tile alone on its row (the keyboard's light where there's no Bluetooth) left half a row empty.
+- **Choice:** the page is the menu's list (`keepawake/lib/list.tsx`, shared with `panel.tsx`): the head with back in
+  the disc's place, the lengths as the menu's rows with a hanging tick at the page's pitch (34, `MenuRow`'s new
+  `height`), lines between the groups, no cards, no slab of the accent; Control Center's keys walk it as any page.
+  The caffeine dress (`page-groups.tsx`) and its status words went with it. `pack` gives a hole no tile could take to
+  the one-row tile beside it, which widens over it, in the panel and in Settings › Control Center alike (what the
+  person arranges is what the panel shows). A tall slider keeps its width.
+- **Cost:** a round tile can be drawn two or four columns wide (its disc and word centred in it); the page no longer
+  matches the caffeine frame.
+- **Undo:** revert the M5 commit (the page, `page-groups.tsx`, `wholeRows` in `layout.ts`).

@@ -102,32 +102,3 @@ export function guardLine(kind: GuardKind, shut: boolean, limit: LidLimit): stri
       return `Slept after ${limitWords(limit)} shut, on battery.`;
   }
 }
-
-/**
- * Its page's status beside the disc (caffeine/control-center.png's "1 h 24 min left · Until 11:05 AM · the screen
- * stays on"): what it does in a few words, and until when. `timeOf` writes a time in the person's clock.
- */
-export function statusWords(
-  snapshot: Pick<KeepAwakeSnapshot, "on" | "until" | "by">,
-  now: number,
-  apps: readonly string[],
-  timeOf: (at: number) => string,
-): { title: string; line: string } {
-  if (!snapshot.on || !snapshot.until) {
-    const holding = appsWords(apps);
-    return { title: "Off", line: holding ? `${holding} ${apps.length > 1 ? "keep" : "keeps"} it awake` : "Your computer sleeps as you set" };
-  }
-  const until = snapshot.until;
-  const agent = snapshot.by?.kind === "agent" ? `For ${snapshot.by.name} · ` : "";
-  const stays = "the screen stays on";
-  switch (until.kind) {
-    case "time":
-      return { title: `${leftWords(until.at - now)} left`, line: `${agent}Until ${timeOf(until.at)} · ${stays}` };
-    case "off":
-      return { title: "On", line: agent ? `${agent}${stays}` : `Until you turn it off · ${stays}` };
-    case "runs":
-      return { title: "On", line: `${agent}Until ${runsFinish(until.runs)} · ${stays}` };
-    case "downloads":
-      return { title: "On", line: `${agent}Until the ${until.ids.length > 1 ? "downloads finish" : "download finishes"} · ${stays}` };
-  }
-}

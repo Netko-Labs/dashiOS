@@ -67,6 +67,35 @@ test("the default layout on a laptop packs as the Mochi grid draws it: every row
   expect(frameOf({ col: 2, row: 0, cols: 1, rows: 3 })).toEqual({ left: 164, top: 0, width: 74, height: 202 });
 });
 
+test("no row ends in a hole (M5): a tile left alone on its row, or last before one that didn't fit, widens over the cells", () => {
+  // The VM: Ethernet, no Bluetooth, so the keyboard's light is alone on its row and spans it.
+  const vm = (id: string) => !["wifi", "bluetooth", "nowplaying"].includes(id);
+  expect(at(DEFAULT_LAYOUT, vm)).toEqual([
+    "ethernet 0,0 2x1",
+    "focus 2,0 1x1",
+    "dark 3,0 1x1",
+    "power 0,1 2x1",
+    "keepawake 2,1 2x1",
+    "keyboard 0,2 4x1",
+    "brightness 0,3 4x1",
+    "volume 0,4 4x1",
+    "battery 0,5 4x1",
+  ]);
+  // A round tile followed by a wide one that doesn't fit beside it: the round one takes the rest of its row.
+  const roundThenWide: Layout = [
+    { id: "power", size: "wide" },
+    { id: "focus", size: "round" },
+    { id: "keyboard", size: "wide" },
+  ];
+  expect(at(roundThenWide, () => true)).toEqual(["power 0,0 2x1", "focus 2,0 2x1", "keyboard 0,1 4x1"]);
+  // A tall slider keeps its width; the cells under a lone round tile beside it go to the round one.
+  const tallBeside: Layout = [
+    { id: "volume", size: "tall" },
+    { id: "focus", size: "round" },
+  ];
+  expect(at(tallBeside, () => true)).toEqual(["volume 0,0 1x3", "focus 1,0 3x1"]);
+});
+
 test("a machine without Wi-Fi shows Ethernet in its place; one without a battery or a keyboard light just closes up", () => {
   const desktop = (id: string) => !["wifi", "power", "keyboard", "battery", "nowplaying"].includes(id);
   expect(at(DEFAULT_LAYOUT, desktop)).toEqual([
@@ -95,8 +124,8 @@ test("adding goes to the end in the control's first size; adding twice does noth
   const layout = addItem(STANDING, "lock", "round");
   expect(layout.at(-1)).toEqual({ id: "lock", size: "round" });
   expect(addItem(layout, "lock", "wide")).toBe(layout);
-  // The battery fills row 4; a round tile goes on the next row.
-  expect(at(layout).at(-1)).toBe("lock 0,5 1x1");
+  // The battery fills row 4; a round tile goes on the next row, alone there, so it spans it (M5).
+  expect(at(layout).at(-1)).toBe("lock 0,5 4x1");
 });
 
 test("a click switches round and wide, tall and flat; a control with one size keeps it", () => {
