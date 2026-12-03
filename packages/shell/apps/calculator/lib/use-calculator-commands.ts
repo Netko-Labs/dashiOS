@@ -4,6 +4,7 @@
  * (`Clipboard`); copying shows "Copied" under the line for a moment.
  */
 
+import { useTextSize } from "@dashi/ui";
 import { type Clipboard, type Size, useAppMenus } from "../../kit/index.ts";
 import { copyNumber } from "./format.ts";
 import { leastSize, sizeWithTape } from "./layout.ts";
@@ -35,6 +36,7 @@ export interface CalculatorCommandsInput {
 
 export function useCalculatorCommands(input: CalculatorCommandsInput): CalculatorCommands {
   const { clipboard, state, dispatch, locale, showsTape, setShowsTape, size, resizeWindow, resultValue, chosenEntry } = input;
+  const textSize = useTextSize();
   const entry = chosenEntry === null ? undefined : state.tape[chosenEntry];
   const { line } = state;
   const copy = (text: string): void => {
@@ -49,7 +51,7 @@ export function useCalculatorCommands(input: CalculatorCommandsInput): Calculato
   const toggleTape = (): void => {
     const next = !showsTape;
     setShowsTape(next);
-    resizeWindow?.(sizeWithTape(size, next), leastSize(next));
+    resizeWindow?.(sizeWithTape(size, next, textSize), leastSize(next, textSize));
   };
   const clearTape = (): void => dispatch({ type: "clear-tape" });
   const { menus, run } = calculatorMenus({

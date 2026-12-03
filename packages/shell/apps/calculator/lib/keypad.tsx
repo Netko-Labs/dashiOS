@@ -9,7 +9,7 @@
  * into the expression line as the keyboard does.
  */
 
-import { KeypadKey } from "@dashi/ui";
+import { KeypadKey, useTextSize } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
 import type { KeyId } from "./keys.ts";
 import { COLUMNS, GAP, type KeypadLayout, keyFontSize, ROWS } from "./layout.ts";
@@ -67,10 +67,10 @@ export function keySpecs(locale: NumberLocale): KeySpec[] {
 const OP_STEP = 2;
 const FN_STEP = 4;
 
-/** Each key's words: one size per kind, fitted to the key (all 400, TY-2). */
-function labelSize(spec: KeySpec, side: number): number {
-  const font = keyFontSize(side);
-  return spec.kind === "op" ? font + OP_STEP : spec.kind === "fn" ? font - FN_STEP : font;
+/** Each key's words: one size per kind, fitted to the key (all 400, TY-2), at text size `size` (TY-3, D1253). */
+function labelSize(spec: KeySpec, side: number, size: number): number {
+  const font = keyFontSize(side, size);
+  return spec.kind === "op" ? font + OP_STEP * size : spec.kind === "fn" ? font - FN_STEP * size : font;
 }
 
 export interface KeypadProps {
@@ -84,6 +84,7 @@ export interface KeypadProps {
 
 export function Keypad({ locale, layout, lit, onKey }: KeypadProps) {
   const { side, inset, height } = layout;
+  const textSize = useTextSize();
   return (
     <View
       testID="keypad"
@@ -107,7 +108,7 @@ export function Keypad({ locale, layout, lit, onKey }: KeypadProps) {
           label={spec.label}
           accessibilityLabel={LABELS[spec.id] ?? spec.label}
           tone={spec.id === "equals" ? "strong" : spec.kind === "digit" ? "digit" : "quiet"}
-          fontSize={labelSize(spec, side)}
+          fontSize={labelSize(spec, side, textSize)}
           lit={lit === spec.id}
           {...(spec.span ? { span: spec.span } : {})}
           onPress={() => onKey(spec.id)}
