@@ -11349,6 +11349,8 @@ short words, as the rulebook is written.
 - **Cost:** a chosen row is busier: three marks (wash, bar, tick) where Mochi drew one; the tick takes 12 + a gap at
   the row's end, so a long name gives way a little sooner. The Installer's rows and Calculator's tape keep the wash
   alone for now.
+- **Seen in the VM:** Settings' pill keeps its knob 3 in from its edge, so the bar at 2 in hid under the knob; there
+  the bar stands 6 outside the pill, in the list's padding (`ChosenBar`'s `left`).
 - **Undo:** drop `ChosenBar` and `ChosenTick` from their rows and CO-9's two sentences.
 
 ### D1106. Numbers in ink, the colour on the glyph; facts read down one edge; one format
