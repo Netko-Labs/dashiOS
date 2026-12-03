@@ -11880,7 +11880,9 @@ short words, as the rulebook is written.
   day and 25 % black by night (the wash needs 50 and 65), the flowers 8 and 45 (25 and 65), the coast and the Greek
   town by night 65 (80). The frost lies at the widest the figures may be, so it stays put as the minutes turn, and
   the file is written once per frost. Over a video, a photo fitted or centred, a frost that holds at no tint, or when
-  the file can't be written, it is the wash, softer than before (25 to 90 %, the σ 36 edge). The clean track name and
+  the file can't be written, it is the wash, softer than before (25 to 90 %, the σ 36 edge). The lock draws the
+  plate first, under the date, the clock and the weather: the frost is nearly opaque where it is whole and reaches
+  the date, so drawn over it (where the wash had been) it hid the date by night in the VM. The clean track name and
   the truthful preview stay; Settings' picture draws the frost too.
 - **Why:** the owner's words: blurred glass, not a glow; and frost lets the photo show through, so the plate
   disappears into it.

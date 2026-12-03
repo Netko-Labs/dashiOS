@@ -11,6 +11,7 @@ import { connectClockPreview, LockClockPreview } from "../src/lock/index.ts";
 import { clockGlass, type Still } from "../src/lock/lib/clock-colour.ts";
 import { ClockColours } from "../src/lock/lib/colours.ts";
 import { frostedStill, frostMarkup, plateBox } from "../src/lock/lib/frost.ts";
+import { renderLock } from "./support/lock.tsx";
 import { settle, until } from "./support/time.ts";
 
 const BOX = { left: 0.35, top: 0.09, width: 0.3, height: 0.23 };
@@ -102,6 +103,28 @@ describe("the lock writes its frost once, and the preview draws it", () => {
       root.unmount();
     } finally {
       connectClockPreview(null);
+    }
+  });
+
+  test("the lock lays its frost under the date and the clock, so it never covers their words", async () => {
+    const colours = new ClockColours(
+      () => ({ still: { image: "/photo.jpg" }, photo: true, fills: true }),
+      async (_source, width, height) => busy(width, height).rgb,
+      async () => "/run/frost.svg",
+    );
+    const run = await renderLock({ look: { photo: true }, colours });
+    try {
+      await until(async () => {
+        await settle();
+        return run.root.nodeId("lock-clock-frost") !== undefined;
+      }, "the frost");
+      // The host is sent the whole tree, children in the order they are drawn: the frost first.
+      const tree = run.last();
+      const at = (testID: string): number => tree.indexOf(`"id":"${run.root.nodeId(testID) ?? "none"}"`);
+      expect(at("lock-clock-frost")).toBeGreaterThan(-1);
+      expect([at("lock-clock-frost") < at("lock-breath-date"), at("lock-clock-frost") < at("lock-clock")]).toEqual([true, true]);
+    } finally {
+      run.unmount();
     }
   });
 

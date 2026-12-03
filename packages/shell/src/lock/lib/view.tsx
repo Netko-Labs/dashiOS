@@ -32,7 +32,7 @@ import type { CardWords, WeatherWords } from "./cards.ts";
 import type { ClockGlass } from "./clock-colour.ts";
 import type { LiveAct, LiveWords } from "./content.ts";
 import { CardView, LiveView, WeatherView } from "./foot.tsx";
-import { CLOCK_EMS, GlassClock } from "./glass-clock.tsx";
+import { CLOCK_EMS, ClockUnderlay, GlassClock } from "./glass-clock.tsx";
 import { type ClockPlace, clockBetween, footRow, lerp, liveTop, reachPlaces, restPlaces } from "./layout.ts";
 import type { ReachFrame } from "./motion.ts";
 import { type LockStatus, LowBattery, StatusRow } from "./status.tsx";
@@ -104,6 +104,18 @@ export function LockView(props: LockViewProps) {
       style={{ position: "absolute", left: 0, top: 0, width, height, backgroundColor: props.dim && !frame.frosted ? LOCK_CLOCK.dim : LOCK_CLOCK.clear }}
     >
       <SignInSheet mode={mode} colors={colors} frosted={frame.frosted} solid={props.solid !== null}>
+        {frame.glass > 0 ? (
+          <ClockUnderlay
+            place={clock}
+            width={width}
+            glass={props.glass}
+            mode={mode}
+            solid={props.solid}
+            frost={props.frost ?? null}
+            figures={clockWidth}
+            opacity={frame.glass}
+          />
+        ) : null}
         {frame.rest > 0 ? <RestDate {...props} /> : null}
         {frame.glass > 0 ? (
           <GlassClock
@@ -115,9 +127,8 @@ export function LockView(props: LockViewProps) {
             display={props.display}
             opacity={frame.glass}
             solid={props.solid}
-            frost={props.frost ?? null}
             onWidth={setClockWidth}
-            figures={clockWidth}
+            plate={false}
           />
         ) : null}
         {frame.ink > 0 ? (
