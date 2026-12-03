@@ -11815,7 +11815,8 @@ short words, as the rulebook is written.
 - **Choice:** a control's key hangs under it, centred, its top 4 under the control's foot, up to 12 past its sides
   (`KEY_OVER`), drawn through a portal into the window's top layer, the one tooltips and pop-up menus use
   (`useWindowLayer`, which `AppWindow` mounts after everything), at the control's bounds as laid out (a ruler as big
-  as the control, `keyPlace`). Outside a window's layer it hangs from the control itself. The Dock's slots wear theirs
+  as the control, `keyPlace`); a segment's hangs by its track's inset (3) more, so a toolbar's keys sit on one line.
+  Outside a window's layer it hangs from the control itself. The Dock's slots wear theirs
   above the tile, the side that faces the screen's middle (the Dock is at the screen's foot), the key's foot 4 over
   the tile's top, in the room the Dock's surface keeps above its panel for a magnified icon and its label. Nothing at
   rest, as before.

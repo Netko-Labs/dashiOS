@@ -6,7 +6,7 @@
  */
 
 import { expect, test } from "bun:test";
-import { KEY_OVER, KEYCAP, KeyLayer, type KeyLayerSource, keyPlace, Segmented, ToolbarButton, TooltipLayer } from "@dashi/ui";
+import { KEY_OVER, KEYCAP, KeyLayer, type KeyLayerSource, keyPlace, SEGMENTED_WINDOW, Segmented, ToolbarButton, TooltipLayer } from "@dashi/ui";
 import { type NativeEvent, type NativeTransport, render, View } from "@mirinjs/metal";
 import type { ReactElement } from "react";
 import { type MenuSocketHandlers, MenusClient } from "../apps/kit/menus.ts";
@@ -183,5 +183,35 @@ test("outside a window's layer the key still hangs under its control, never over
   const key = views(JSON.parse(trees.at(-1) ?? "{}") as Node).find((node) => node.props.id === id);
   expect(key?.props.bottom).toBe(-(KEYCAP.height + KEY_OVER.gap));
   expect(key?.props.top).toBeUndefined();
+  root.unmount();
+});
+
+test("a segment's key hangs by its track's inset more, on one line with the buttons' keys (D1222)", async () => {
+  const source = held();
+  const trees: string[] = [];
+  const listeners: ((event: NativeEvent) => void)[] = [];
+  const root = render(
+    <View>
+      <TooltipLayer>
+        <KeyLayer source={source}>
+          <Segmented testID="view" options={[{ value: "icons", label: "Icons", glyph: "<svg/>", keys: "❖1" }]} value="icons" onChange={() => {}} />
+        </KeyLayer>
+      </TooltipLayer>
+    </View>,
+    { ...fake(), send: (tree) => void trees.push(tree), onEvent: (listener) => listeners.push(listener) },
+  );
+  source.set(true);
+  await settle();
+  const place = root.nodeId("view:icons:key:place");
+  if (place === undefined) throw new Error("no ruler");
+  // The segment: 3 inside its track's foot (the track's inset and edge).
+  const segment = { x: 600, y: 13, width: 40, height: 20 };
+  for (const listener of listeners) listener({ type: "resize", nodeId: place, bounds: segment });
+  await settle();
+  const id = root.nodeId("view:icons:key");
+  const key = views(JSON.parse(trees.at(-1) ?? "{}") as Node).find((node) => node.props.id === id);
+  const drop = SEGMENTED_WINDOW.inset + SEGMENTED_WINDOW.edge;
+  expect(key?.props.top).toBe(keyPlace(segment, drop).top);
+  expect(key?.props.top).toBe(segment.y + segment.height + KEY_OVER.gap + drop);
   root.unmount();
 });

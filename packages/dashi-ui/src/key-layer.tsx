@@ -35,9 +35,17 @@ export function useKeyLayer(): boolean {
 /** How far past a control's sides its key may reach (a "⇧❖N" is wider than a 32 button), and how far under it it hangs. */
 export const KEY_OVER = { reach: 12, gap: SPACE.xs } as const;
 
-/** Where a control's key hangs in its window: centred under `control`, `KEY_OVER.gap` below it, as wide as it may reach. */
-export function keyPlace(control: Bounds): { left: number; top: number; width: number } {
-  return { left: control.x - KEY_OVER.reach, top: control.y + control.height + KEY_OVER.gap, width: control.width + 2 * KEY_OVER.reach };
+/**
+ * Where a control's key hangs in its window: centred under `control`, `KEY_OVER.gap` below it (and `drop` more: a
+ * segment sits inside its track, so it hangs by the track's inset to line up with the buttons' keys), as wide as it
+ * may reach.
+ */
+export function keyPlace(control: Bounds, drop = 0): { left: number; top: number; width: number } {
+  return {
+    left: control.x - KEY_OVER.reach,
+    top: control.y + control.height + KEY_OVER.gap + drop,
+    width: control.width + 2 * KEY_OVER.reach,
+  };
 }
 
 /**
@@ -46,7 +54,7 @@ export function keyPlace(control: Bounds): { left: number; top: number; width: n
  * paints over it: a `place` ruler the control's size says where the control is. Outside a window's layer (no
  * `AppWindow`) it hangs from the control itself.
  */
-export function KeyOver({ keys, testID }: { keys: string | undefined; testID?: string }) {
+export function KeyOver({ keys, testID, drop = 0 }: { keys: string | undefined; testID?: string; drop?: number }) {
   const shown = useKeyLayer();
   const layer = useWindowLayer();
   const [control, setControl] = useState<Bounds | null>(null);
@@ -54,14 +62,14 @@ export function KeyOver({ keys, testID }: { keys: string | undefined; testID?: s
   const cap = <Keycap keys={keys} tone="raised" />;
   const id = testID ? { testID } : {};
   if (layer === null) {
-    const hang = KEYCAP.height + KEY_OVER.gap;
+    const hang = KEYCAP.height + KEY_OVER.gap + drop;
     return (
       <View {...id} style={{ position: "absolute", left: -KEY_OVER.reach, right: -KEY_OVER.reach, bottom: -hang, alignItems: "center" }}>
         {cap}
       </View>
     );
   }
-  const place = control ? keyPlace(control) : null;
+  const place = control ? keyPlace(control, drop) : null;
   return (
     <>
       <View
