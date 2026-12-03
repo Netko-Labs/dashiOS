@@ -33,7 +33,8 @@ test("magnification: the icon under the pointer at the peak, its two neighbours 
 
 test("the surface keeps room above the panel for the tallest icon and its label; clicks reach the lifted icon only while lifted", () => {
   expect(magnifyHeadroom(DOCK.icon)).toBe(Math.round(DOCK.icon * peak) - DOCK.icon + lift);
-  expect(DOCK_HEADROOM).toBe(magnifyHeadroom(DOCK.icon) + GLASS.dock.label.gap + GLASS.dock.label.height);
+  // The label at the largest text size (TY-3, D1253): 26 × 1.5.
+  expect(DOCK_HEADROOM).toBe(magnifyHeadroom(DOCK.icon) + GLASS.dock.label.gap + Math.round(GLASS.dock.label.height * 1.5));
   const panel = { x: 400, y: 100, width: 500, height: DOCK_HEIGHT };
   expect(clickBounds(panel, false)).toEqual(panel);
   const grown = clickBounds(panel, true);

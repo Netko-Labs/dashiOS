@@ -10,7 +10,7 @@
  * a card asking is under way.
  */
 
-import { GLASS } from "@dashi/ui";
+import { GLASS, scaled, TEXT_SIZES } from "@dashi/ui";
 import { type Bounds, type PointerInfo, View } from "@mirinjs/metal";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { appFor } from "../../apps.ts";
@@ -74,8 +74,11 @@ interface DockProps {
   magnify?: () => boolean;
 }
 
-/** The room the Dock's surface keeps above its panel: a magnified icon, and the label over it (DK-2, DK-6). */
-export const DOCK_HEADROOM = magnifyHeadroom(DOCK.icon) + GLASS.dock.label.gap + GLASS.dock.label.height;
+/**
+ * The room the Dock's surface keeps above its panel: a magnified icon, and the label over it (DK-2, DK-6) at the
+ * largest text size, so a label grown with Text size is never cut (TY-3, D1253; the room is clear and takes no clicks).
+ */
+export const DOCK_HEADROOM = magnifyHeadroom(DOCK.icon) + GLASS.dock.label.gap + scaled(GLASS.dock.label.height, Math.max(...TEXT_SIZES));
 
 /** The panel's bounds as clicks go: grown upward while an icon is magnified, so a press on its lifted part lands. */
 export function clickBounds(panel: Bounds, magnifying: boolean): Bounds {
