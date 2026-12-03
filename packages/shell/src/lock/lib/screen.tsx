@@ -106,6 +106,7 @@ export function LockScreen(props: LockScreenProps) {
           day={day}
           time={time}
           glass={screen.glass}
+          frost={screen.frost}
           solid={look.reduceTransparency ? LOCK_CLOCK.solid[screen.light ? "black" : "milk"] : null}
           dim={look.photo && mode === "dark"}
           breath={look.photo}

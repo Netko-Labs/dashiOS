@@ -33,6 +33,7 @@ export function LockClockPreview({ screen, scale, time }: { screen: { width: num
       place={{ top: place.top * scale, height: place.height * scale }}
       width={screen.width * scale}
       glass={glass?.glass ?? clockGlass(null, mode, clockBox(place, screen.width, screen.height))}
+      frost={glass?.frost ?? null}
       mode={mode}
       display
       opacity={1}

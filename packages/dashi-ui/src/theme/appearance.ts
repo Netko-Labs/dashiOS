@@ -28,7 +28,7 @@ export interface AppearanceSource {
   accent?(): AccentName | null;
   /** Increase contrast (Settings › Accessibility, D1162); none: off. */
   increaseContrast?(): boolean;
-  /** Add words and shapes (Settings › Accessibility, D1164): every switch shows its mark; none: off. */
+  /** Add words and shapes (Settings › Accessibility, D1164, D1251): every switch shows its mark, a knob that is on its tick; none: off. */
   wordsAndShapes?(): boolean;
 }
 
@@ -69,7 +69,7 @@ export function useIncreaseContrast(): boolean {
   return useSyncExternalStore(source.subscribe, source.increaseContrast ?? noContrast);
 }
 
-/** Whether Add words and shapes is on (D1164): every switch shows its mark; repaints the caller when it changes. */
+/** Whether Add words and shapes is on (D1164, D1251): switches show their marks, knobs their ticks; repaints the caller when it changes. */
 export function useWordsAndShapes(): boolean {
   return useSyncExternalStore(source.subscribe, source.wordsAndShapes ?? noContrast);
 }

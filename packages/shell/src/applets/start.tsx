@@ -18,7 +18,7 @@ import type { ExtrasStore } from "../extras/index.ts";
 import type { OpenOverlay } from "../overlay.tsx";
 import { APPLET_CONSENT, AppletConsentCard } from "../shared/applet-store/index.ts";
 import { METAL_HOST } from "../shared/apps/index.ts";
-import { MENU_BAR_HEIGHT } from "../theme.ts";
+import { barHeightNow } from "../theme.ts";
 import type { AppletCommands } from "./commands.ts";
 import type { AppletControls } from "./controls.ts";
 import { installAllFirstParty } from "./first-party.ts";
@@ -51,13 +51,14 @@ export interface StartAppletsOptions {
 
 /** The screen a popover goes on, in points, from the compositor's `outputs`. */
 export async function popoverScreen(compositor: Compositor | null, output: string | null, primary: string | null): Promise<PopoverScreen | null> {
-  if (!compositor) return { name: null, width: 1280, height: 800, barHeight: MENU_BAR_HEIGHT };
+  if (!compositor) return { name: null, width: 1280, height: 800, barHeight: barHeightNow() };
   const screens = screensOf(await compositor.outputs());
   const screen = screens.find((each) => each.name === output) ?? screens.find((each) => each.name === primary) ?? screens[0];
   if (!screen) return null;
   const width = screen.frame?.width ?? Math.round(screen.width / screen.scale);
   const height = screen.frame?.height ?? Math.round(screen.height / screen.scale);
-  return { name: screen.name, width, height, barHeight: MENU_BAR_HEIGHT };
+  // The bar's row now: it follows the text size (D1252).
+  return { name: screen.name, width, height, barHeight: barHeightNow() };
 }
 
 /**
@@ -68,6 +69,8 @@ export async function popoverScreen(compositor: Compositor | null, output: strin
  */
 function popoverCatcher(openOverlay: OpenOverlay): AppletContext["catcher"] {
   return (placement: Placement, onOutside: () => void) => {
+    // Under the bar's row now (D1252); the frame is placed from the same.
+    const barHeight = barHeightNow();
     const handle = openOverlay(
       {
         title: "Applet popover",
@@ -77,14 +80,14 @@ function popoverCatcher(openOverlay: OpenOverlay): AppletContext["catcher"] {
           layer: "top",
           anchor: ["top", "bottom", "left", "right"],
           exclusiveZone: -1,
-          margin: { top: MENU_BAR_HEIGHT },
+          margin: { top: barHeight },
           keyboard: "none",
           namespace: "dashi.applet-catcher",
           ...(placement.output === null ? {} : { output: placement.output }),
         },
       },
       <View accessibilityRole="group" accessibilityLabel="Close" testID="applet-catcher" style={{ flex: 1, backgroundColor: CLEAR }} onPress={onOutside}>
-        <PopoverFrame placement={placement} />
+        <PopoverFrame placement={placement} barHeight={barHeight} />
       </View>,
     );
     return () => handle.close();
@@ -92,7 +95,7 @@ function popoverCatcher(openOverlay: OpenOverlay): AppletContext["catcher"] {
 }
 
 /** The frame round an applet's popover, on the catcher (whose top is the bar's bottom edge). */
-function PopoverFrame({ placement }: { placement: Placement }) {
+function PopoverFrame({ placement, barHeight }: { placement: Placement; barHeight: number }) {
   const frame = popoverFrame(placement);
   return (
     <Frosted
@@ -103,7 +106,7 @@ function PopoverFrame({ placement }: { placement: Placement }) {
       style={{
         position: "absolute",
         left: frame.x,
-        top: frame.y - MENU_BAR_HEIGHT,
+        top: frame.y - barHeight,
         width: frame.width,
         height: frame.height,
         borderRadius: POPOVER_FRAME.radius,

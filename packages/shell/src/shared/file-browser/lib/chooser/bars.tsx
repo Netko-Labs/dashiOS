@@ -5,7 +5,7 @@
  * a save that would replace a file asks.
  */
 
-import { AlertSheet, Button, glyphs, PopUpButton, SPACE, Switch, TextField, ToolbarButton, TYPE, useColors } from "@dashi/ui";
+import { AlertSheet, Button, glyphs, PopUpButton, SPACE, Switch, TextField, ToolbarButton, useColors, useTextScale } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { filterExtension, withExtension } from "../../../files/index.ts";
 import { type ChooserModel, folderName } from "../../chooser-model.ts";
@@ -66,11 +66,12 @@ export function ChooserOmnibox({ omnibox, refocus }: { omnibox: OmniboxState; re
 /** A save's name field, over the listing. */
 export function NameRow({ model, input }: { model: ChooserModel; input: ChooserInput }) {
   const colors = useColors();
+  const { type } = useTextScale();
   const folder = model.folder();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.m, flexShrink: 0 }}>
       <View style={{ flexShrink: 0 }}>
-        <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: colors.text }}>
+        <Text numberOfLines={1} style={{ fontSize: type.body.size, color: colors.text }}>
           Save as
         </Text>
       </View>
@@ -87,7 +88,7 @@ export function NameRow({ model, input }: { model: ChooserModel; input: ChooserI
       </View>
       <Text
         numberOfLines={1}
-        style={{ fontSize: TYPE.secondary.size, color: colors.textMuted }}
+        style={{ fontSize: type.secondary.size, color: colors.textMuted }}
       >{`in ${folderName(folder ?? model.store.env.home, model.home)}`}</Text>
     </View>
   );
@@ -96,9 +97,10 @@ export function NameRow({ model, input }: { model: ChooserModel; input: ChooserI
 /** What is wrong with what was typed or chosen: a line in red's ink over the listing (PA-6, CO-7). */
 export function ProblemNote({ problem }: { problem: string }) {
   const colors = useColors();
+  const { type } = useTextScale();
   return (
     <View testID="chooser:problem" accessibilityRole="alert">
-      <Text style={{ fontSize: TYPE.secondary.size, color: colors.error }}>{problem}</Text>
+      <Text style={{ fontSize: type.secondary.size, color: colors.error }}>{problem}</Text>
     </View>
   );
 }
@@ -110,6 +112,7 @@ export function ChooserFooter({ model, input, cancel }: { model: ChooserModel; i
   const saving = request.mode === "save";
   const acceptLabel = request.acceptLabel ?? (request.mode === "open" ? (request.directory ? "Choose" : "Open") : "Save");
   const filterOptions = request.filters.map((filter, index) => ({ value: index, label: filter.name }));
+  const { type } = useTextScale();
   const filterIndex = state.filter ? Math.max(0, request.filters.indexOf(state.filter)) : 0;
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.inset, flexShrink: 0, minWidth: 0 }}>
@@ -134,7 +137,7 @@ export function ChooserFooter({ model, input, cancel }: { model: ChooserModel; i
               on={state.choices[choice.id] === "true"}
               onChange={(on) => model.setChoice(choice.id, on ? "true" : "false")}
             />
-            <Text style={{ fontSize: TYPE.secondary.size, color: colors.text }}>{choice.label}</Text>
+            <Text style={{ fontSize: type.secondary.size, color: colors.text }}>{choice.label}</Text>
           </View>
         ) : (
           <PopUpButton

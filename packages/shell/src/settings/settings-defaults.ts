@@ -27,7 +27,7 @@ export interface Settings {
     reduceTransparency: boolean;
     /** Glass, cards and Control Center's tiles keep a 3:1 edge (glass-style.ts, appearance/contrast.ts, D1162). */
     increaseContrast: boolean;
-    /** Every switch shows a mark: a bar when on, a ring when off (Settings › Accessibility, D1164). */
+    /** Every switch shows a mark (a bar when on, a ring when off) and a tile's knob that is on a tick (Settings › Accessibility, D1164, D1251). */
     wordsAndShapes: boolean;
     /** Apps that aren't Dashi's get glass where they ask (glass-style.ts, D731). */
     glassForApps: boolean;

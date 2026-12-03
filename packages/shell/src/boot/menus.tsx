@@ -19,7 +19,7 @@ import type { App } from "../shared/apps/index.ts";
 import { setIconMotion } from "../shared/icons/index.ts";
 import { isPaneId } from "../shared/settings/index.ts";
 import { startAppMixer } from "../sound/index.ts";
-import { MENU_BAR_HEIGHT } from "../theme.ts";
+import { barHeightNow } from "../theme.ts";
 import { DEFAULT_WALLPAPER_MODE, inUse } from "../wallpaper/index.ts";
 import type { Catalog, Programs } from "./apps.ts";
 import type { Arranging, Desktops } from "./desktop.ts";
@@ -292,7 +292,7 @@ function OverflowRowFor({ menus, programs, system, right, keys, close, escape }:
             if (rows.length > 0) void menus.controller.toggleStatusMenu(extra.key, at, extraEntries(extra.key, rows), name, output);
           }),
         // The row's surface starts under the bar; the item is told where it is on the screen.
-        activate: (extra, x, y) => extras.activate(extra.key, x, y + MENU_BAR_HEIGHT, output),
+        activate: (extra, x, y) => extras.activate(extra.key, x, y + barHeightNow(), output),
         controlCenter: (page) => void menus.controller.toggleControlCenter(name, page, output),
       }}
     />

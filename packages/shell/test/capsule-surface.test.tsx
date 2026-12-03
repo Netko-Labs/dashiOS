@@ -27,6 +27,7 @@ function hosts() {
       setTitle() {},
       setSize() {},
       setMinSize() {},
+      setExclusiveZone() {},
       setReduceMotion() {},
       open: (window) => {
         const surface: { output?: string; keyboard?: string } = window.surface ?? {};

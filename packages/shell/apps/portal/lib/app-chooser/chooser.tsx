@@ -12,7 +12,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { Checkbox, glyphs, MoreButton, PickList, PickRow, SPACE, TYPE, useColors } from "@dashi/ui";
+import { Checkbox, glyphs, MoreButton, PickList, PickRow, SPACE, useColors, useTextScale } from "@dashi/ui";
 import { ScrollView, Text, View } from "@mirinjs/metal";
 import { useState, useSyncExternalStore } from "react";
 import type { InterfaceSpec } from "../../../../src/shared/dbus/index.ts";
@@ -136,6 +136,7 @@ function OpenWith({
   answer: (value: AppChoice | null) => void;
 }) {
   const colors = useColors();
+  const { type } = useTextScale();
   const ids = useSyncExternalStore(list.subscribe, list.getSnapshot);
   const [all, setAll] = useState(false);
   const [chosen, setChosen] = useState<string | null>(ids[0] ?? null);
@@ -169,7 +170,7 @@ function OpenWith({
             />
           ))}
         </PickList>
-        {ids.length === 0 && <Text style={{ fontSize: TYPE.body.size, color: colors.textMuted }}>No app here opens this. The Store may have one.</Text>}
+        {ids.length === 0 && <Text style={{ fontSize: type.body.size, color: colors.textMuted }}>No app here opens this. The Store may have one.</Text>}
         {ids.length > SHORT_LIST && (
           <View style={{ flexShrink: 0, alignItems: "flex-start" }}>
             <MoreButton testID="chooser:other" open={all} more="More apps" less="Fewer apps" onPress={() => setAll(!all)} />

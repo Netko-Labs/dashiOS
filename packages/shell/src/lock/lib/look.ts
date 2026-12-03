@@ -42,7 +42,8 @@ const choiceOf = (data: LockSettingsData): WallpaperChoice => lockChoice({ ...da
 export function lockWallpaper(data: LockSettingsData, dark: boolean): LockWallpaper {
   const choice = choiceOf(data);
   const photo = isPhotoPath(choice.path);
-  return { still: wallpaperSource(choice, dark), photo, dim: photo && dark && choice.follow !== false };
+  // A photo that fills the screen can be frosted where it lies (D1254); fitted or centred, the clock's plate is a wash.
+  return { still: wallpaperSource(choice, dark), photo, dim: photo && dark && choice.follow !== false, fills: photo && choice.mode === "fill" };
 }
 
 /** The snapshot for settings `data` and the `network`. */

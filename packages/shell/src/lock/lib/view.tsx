@@ -32,7 +32,7 @@ import type { CardWords, WeatherWords } from "./cards.ts";
 import type { ClockGlass } from "./clock-colour.ts";
 import type { LiveAct, LiveWords } from "./content.ts";
 import { CardView, LiveView, WeatherView } from "./foot.tsx";
-import { CLOCK_EMS, GlassClock } from "./glass-clock.tsx";
+import { CLOCK_EMS, ClockUnderlay, GlassClock } from "./glass-clock.tsx";
 import { type ClockPlace, clockBetween, footRow, lerp, liveTop, reachPlaces, restPlaces } from "./layout.ts";
 import type { ReachFrame } from "./motion.ts";
 import { type LockStatus, LowBattery, StatusRow } from "./status.tsx";
@@ -70,6 +70,8 @@ export interface LockViewProps {
   day: string;
   time: string;
   glass: ClockGlass;
+  /** The frost's SVG behind the clock, when its plate is the photo's frost (D1254). */
+  frost?: string | null;
   /** Reduce Transparency's solid clock, or none. */
   solid: string | null;
   /** A person's photo by night: dimmed a fifth (LK-1). */
@@ -102,6 +104,18 @@ export function LockView(props: LockViewProps) {
       style={{ position: "absolute", left: 0, top: 0, width, height, backgroundColor: props.dim && !frame.frosted ? LOCK_CLOCK.dim : LOCK_CLOCK.clear }}
     >
       <SignInSheet mode={mode} colors={colors} frosted={frame.frosted} solid={props.solid !== null}>
+        {frame.glass > 0 ? (
+          <ClockUnderlay
+            place={clock}
+            width={width}
+            glass={props.glass}
+            mode={mode}
+            solid={props.solid}
+            frost={props.frost ?? null}
+            figures={clockWidth}
+            opacity={frame.glass}
+          />
+        ) : null}
         {frame.rest > 0 ? <RestDate {...props} /> : null}
         {frame.glass > 0 ? (
           <GlassClock
@@ -114,7 +128,7 @@ export function LockView(props: LockViewProps) {
             opacity={frame.glass}
             solid={props.solid}
             onWidth={setClockWidth}
-            figures={clockWidth}
+            plate={false}
           />
         ) : null}
         {frame.ink > 0 ? (

@@ -11861,3 +11861,124 @@ short words, as the rulebook is written.
   map stay as they were: they say where it lands; the wash only says "the accent's".
 - **Cost:** none.
 - **Undo:** `VEIL` in `arrange/ghost.ts` back to `38` and `66`, and WI-10's numbers.
+
+### D1250. [X1 r2] The frames' controls are the default; the ink slider, the hollow off switch and the 3:1 edges live under Increase contrast
+
+- **Date:** 2026-12-02. `v10/r2-access` (r2's X1; reversible; the kit's `switch.tsx` `offDress`, `panel/parts.tsx`
+  `TrackEdge`, `theme/controls.ts` `contrastControls`, `segmented.tsx`, `search-field.tsx`, `search-rest.tsx`; Settings'
+  Increase contrast row).
+- **Question:** the owner rejected X1 (D1161) as the default look; the lead wanted to keep the slider and fix the
+  switch. The agreed call (r2-plan): by default controls look as they did before X1, and the ink slider, the hollow
+  off switch and the 3:1 control edges appear only while Accessibility's Increase contrast is on, with the panes'
+  hairlines X1 already put there (D1162).
+- **Choice:** gated in the components, not reverted in history. By default the kit draws as on `9986b09e`: a slider
+  filled white by day under no outline, an off switch a filled track under a white knob (on glass the glass edge round
+  it, the panel look's knob muted), the inks look off on the line, no edge on a segmented track or a search field (at
+  rest too). Under Increase contrast the same components wear X1's dress: `contrastControls` fills a slider with the
+  text's ink by day under white words (milk by night, as always), `TrackEdge` outlines its track, `offDress` makes every
+  off switch hollow (an outline and a knob in the sub), segmented tracks and search fields take the 1 pt control edge.
+  The panes' hairlines, Settings' cards and Control Center's tiles keep D1162's edges. Add words and shapes' marks sit
+  inside whatever edge a switch wears. Settings' row says "Glass, cards and controls keep an edge you can see."
+- **Why:** the owner judges the default by eye and chose the frames' controls; a person who needs edges turns them
+  on once, in Accessibility, and gets every 3:1 edge X1 measured together.
+- **Cost:** by default the controls hold less than CO-6's 3:1 for a control's edge (a Light slider's white fill
+  1.32:1 on lilac glass, an off switch 1.68:1 by night, segmented tracks 1.5:1, search fields 1.15:1); CO-6 now says
+  so, as the owner's call.
+- **Undo:** have those components read `true` for Increase contrast (or revert this commit, which brings X1's dress
+  back as the default).
+
+### D1251. [X2 r2] The words stay and the tick moves under Add words and shapes; a round tile is a 32 disc again
+
+- **Date:** 2026-12-02. `v10/r2-access` (r2's X2; reversible; the kit's `panel/tiles.tsx` `KnobTick`, `TILE.roundKnob`,
+  `TILE.round`; Settings' Add words and shapes row).
+- **Question:** the owner asked to iterate on X2 (D1160); the agreed call keeps the On/Off words under round tiles and
+  the On/Off-first lines, moves the tick on a knob that is on under a new Accessibility setting, "Add words and shapes"
+  (off by default; the owner's words), and gives round tiles back their 32 disc with an 18 glyph, their two lines
+  still fitting the grid without crowding.
+- **Choice:** the setting is the one X4 made (D1164), which already marks every switch; it now also gives a knob that
+  is on its tick, so the shapes a person asks for come from one place, and its row says so ("Switches show a bar or a
+  ring; tiles that are on, a tick."). A round tile is the 18 glyph on a 32 disc again, its name (10.5 SemiBold) and its
+  state (10.5 in the sub) on two 12-point lines (the type's own line is 13) with the disc 2 lower than the middle: in
+  the 62 row less its hairlines that leaves about 4 points between the tile's edge and the disc, about 2 between the
+  disc's lowest point and the name's capitals, 4.4 between the lines and 4 under the state; a button with no state
+  (Lock) sits in the middle with 10 above and below. The 62 row stays: every tile size and M5's grid share it.
+- **Why:** the words carry the state for everyone at no cost; the tick is extra weight most people needn't see, and a
+  person who needs shapes asks once. The 32 disc is the frames' and the owner's.
+- **Cost:** a round tile is fuller than with one line: its rhythm is tighter than a wide tile's (4 against about 13).
+- **Undo:** `KnobTick` without `useWordsAndShapes`; `TILE.roundKnob` 28 with a 16 glyph and the type's own lines.
+
+### D1252. [X5 r2] The menu bar's row follows a changed text size at once: mirin moves a layer surface's zone
+
+- **Date:** 2026-12-02. `v10/r2-access` (r2's X5; reversible; mirin `v10-r2-access` `11f891f` (the `exclusiveZone` line,
+  `setExclusiveZone`), the shell's `boot/lib/bar-rows.ts`, `theme.ts` `barHeightNow`, the surfaces hung under the bar).
+- **Question:** the bar's height followed Text size only at the next login (D1165): mirin could not move a layer
+  surface's exclusive zone once it was open, and reopening the primary bar ends the session.
+- **Choice:** fixed at the source, in mirin: sumi already had `Window::set_exclusive_zone`; the host takes a
+  `{"exclusiveZone":N}` line (the transport's `setExclusiveZone`), applies a turn's size before its zone so both reach
+  the compositor in one commit, and says `exclusiveZone` in its protocol line. The shell notes every bar's host with
+  its screen (`BarRows`); when the size changes, a bar whose host said it can is resized to the new row across its
+  screen's width (the width the compositor gives the screen, so it is never laid out narrower meanwhile) and its zone
+  moved with it; dashi-comp already lays the layers out again on that commit and reports the new zone, so windows
+  step out of the way. Menus, the bar's tips, applet popovers, a tray item's menu and the full-screen reveal open
+  under the row the bar is now (`barHeightNow`), not under 28. A host from before the line keeps the row it opened
+  with until the next login, as before.
+- **Why:** a setting that needs a new login to finish its work reads as half broken; the fix belongs in mirin, where
+  the missing command was.
+- **Cost:** a new transport method in mirin's public surface (`setExclusiveZone`), which Dashi's test hosts implement.
+- **Undo:** revert the Dashi commit (bars open at the size of their login again); mirin's line can stay.
+
+### D1253. [X5 r2] Text size reaches the apps' own words: each reads one scale, and grows the rows that hold them
+
+- **Date:** 2026-12-02. `v10/r2-access` (r2's X5; reversible; the kit's `Table`, Files' `grid-places.ts` `gridMeasures`,
+  the apps' views that drew with `TYPE`).
+- **Question:** X5 (D1165) grew the kit's window parts, Settings and the bar; words an app draws with `TYPE` itself
+  stayed at the default size (Files' item names and location field, Notes, Calculator, table rows, the Dock's labels,
+  widgets), so a window at Largest looked half grown.
+- **Choice:** the same rule as the kit's: a view reads `useTextScale()` (`type` and `at`) where it read `TYPE`, its
+  words take the person's size and the rows that hold them grow by the same factor in whole points; pictures, icons
+  and glyphs that are not words keep their size. Where a layout is measured in code it is measured at the same size:
+  Files' icon view takes its measures from `gridMeasures(size)` (the name's type and lines, and the tile's width, so
+  a name keeps its room in ems and its two lines; fewer tiles fit a row), its list's rows and a marquee's rows at the
+  row the Table draws, its columns fitted to the list's width in default points, and its crumbs fitted at their type.
+  The kit's `Table` grows its header, rows, words and fixed columns, so Files' list and Activity Monitor's tables
+  follow together. Notes lays its page out at the kit's type at that size (field and page alike), Calculator grows
+  its least key, display and tape with their words and moves the window's least size when the size changes (never
+  on open), the Dock keeps room for its label at Largest, widgets' words grow in cards that keep their size, and
+  the portal's process follows the size too (it had followed Dark Mode only); a sheet on one of Dashi's windows hangs
+  under the toolbar's real row (`toolbarHeight` at the size, which the shell tells dashi-comp), not a guessed 38.
+  Activity Monitor's summary grows its rows, its graph and the strip with its figures (at Largest they had been cut
+  in rows kept at the default's 19 points, seen in the VM). Left: the taskbar's hover pictures, whose layout the
+  compositor shares.
+- **Why:** the person who picks Largest needs it most in the windows they read all day.
+- **Cost:** at Largest fewer things fit a window: icon rows hold fewer tiles, a table's fixed columns are wider.
+- **Undo:** revert the X5 r2 app commits; the views read `TYPE` again.
+
+### D1254. [X3 r2] The plate behind the lock's clock is the photo's own frost: lighter, wider, blurred glass
+
+- **Date:** 2026-12-02. `v10/r2-access` (r2's X3; reversible; `lock/lib/frost.ts`, `frost-file.ts`, `colours.ts`
+  `plated`, `clock-colour.ts` `plateFor`, `plate.tsx`, the lock's `CLOCK_COLOUR.plate` tokens).
+- **Question:** the owner asked for X3's plate (D1163) softer and closer to frost: less tint, a wider feather, a look
+  of blurred glass rather than a milk glow, by night weaker than it was; frost made by Metal where it can, else as
+  near as a wash gets, saying why.
+- **Choice:** where the clock fails on a photo that fills the screen, the plate is the photo itself frosted, built
+  by the Metal host: the shell writes a small SVG (the photo's own file, placed as the screen shows it, covering and
+  centred, dimmed a fifth by night as the lock dims it; blurred σ 20 at saturation 1.6, as the lock's paper glass;
+  a tint of milk or black; masked by a pill feathered σ 36, was 22) and the lock draws it as an `Image`, which resvg
+  renders: Metal blurs what is behind the clock, the shell only writes the recipe. The compositor's own glass can't
+  be it: a pane has a hard edge (a radius and a material, `dashi_glass_v1`), and a feather would need the protocol,
+  the shader and mirin to change. The tint is the weakest of 0 to 80 % that lets every band hold the clock's bare
+  3:1 + 0.3 on the still blurred as the frost blurs it (the 4.5:1 of D1163 was a margin for the sharp photo's
+  extremes, which the frost does not show). Measured on the roast's photos at the VM's screen: the lake 35 % milk by
+  day and 25 % black by night (the wash needs 50 and 65), the flowers 8 and 45 (25 and 65), the coast and the Greek
+  town by night 65 (80). The frost lies at the widest the figures may be, so it stays put as the minutes turn, and
+  the file is written once per frost. Over a video, a photo fitted or centred, a frost that holds at no tint, or when
+  the file can't be written, it is the wash, softer than before (25 to 90 %, the σ 36 edge). The lock draws the
+  plate first, under the date, the clock and the weather: the frost is nearly opaque where it is whole and reaches
+  the date, so drawn over it (where the wash had been) it hid the date by night in the VM. The clean track name and
+  the truthful preview stay; Settings' picture draws the frost too.
+- **Why:** the owner's words: blurred glass, not a glow; and frost lets the photo show through, so the plate
+  disappears into it.
+- **Cost:** the host decodes the photo and blurs a few hundred points of it once per frost (resvg, off the frame);
+  a small SVG file per frost in the session's runtime folder.
+- **Undo:** give `ClockColours` no writer (controller.tsx): every plate is the wash again; the tokens back to steps
+  35 to 90 % and σ 22 for D1163's look.

@@ -10,7 +10,7 @@ import { LimitBar } from "../src/panel/parts.tsx";
 import { SliderTile } from "../src/panel/slider-tile.tsx";
 import { RoundTile, TILE, WideTile } from "../src/panel/tiles.tsx";
 import { Switch } from "../src/switch.tsx";
-import { Appearance } from "../src/theme/appearance.ts";
+import { Appearance, setAppearanceSource } from "../src/theme/appearance.ts";
 import { DARK_CONTROLS, LIGHT_CONTROLS } from "../src/theme/controls.ts";
 import { ON_COLOUR, toneOf } from "../src/theme/tones.ts";
 import { noop } from "./support/controls-view.ts";
@@ -55,20 +55,31 @@ test("a round tile is a switch; a dimmed one is half there", async () => {
   root.unmount();
 });
 
-test("state is said in words and a shape, never colour alone (D1160): a tick on a knob that is on, On or Off under a round tile's name", async () => {
-  const { node, root } = await sent(
-    <View>
-      <WideTile look={look("wide-on", true)} onToggle={noop} />
-      <WideTile look={look("wide-off", false)} onToggle={noop} />
-      <RoundTile look={{ ...look("focus", false), title: "Focus" }} onToggle={noop} />
-      <RoundTile look={{ ...look("dark", true), title: "Dark" }} onToggle={noop} />
-      <RoundTile look={{ ...look("ethernet", true), title: "Ethernet", state: "Connected" }} />
-      <RoundTile look={{ ...look("lock", false), title: "Lock", state: null }} onToggle={noop} />
-    </View>,
-  );
-  expect([node("wide-on-knob-tick") !== null, node("wide-off-knob-tick") !== null, node("dark-knob-tick") !== null]).toEqual([true, false, true]);
-  // The tick: the text's disc under a white tick by day, ringed in white so it reads apart from the knob's colour.
-  expect(node("wide-on-knob-tick")?.props).toMatchObject({ width: TILE.tick.size, background: LIGHT_CONTROLS.text, borderColor: ON_COLOUR });
+test("a round tile is the 18 glyph on a 32 disc, its name and its state on two 12-point lines that fit the 62 row (D1251)", async () => {
+  const { node, json, root } = await sent(<RoundTile look={{ ...look("focus", false), title: "Focus" }} onToggle={noop} />);
+  expect(node("focus-knob")?.props).toMatchObject({ width: 32, height: 32 });
+  expect(json()).toContain(`"size":${TILE.glyph}`);
+  expect(TILE.glyph).toBe(18);
+  // The disc, the room above it and two lines, inside the row less its hairlines.
+  expect(TILE.round.top + TILE.roundKnob + 2 * TILE.round.line).toBeLessThanOrEqual(TILE.row - 2 * TILE.edge);
+  expect(node("focus")?.props.paddingTop).toBe(TILE.round.top);
+  root.unmount();
+});
+
+const states = (
+  <View>
+    <WideTile look={look("wide-on", true)} onToggle={noop} />
+    <WideTile look={look("wide-off", false)} onToggle={noop} />
+    <RoundTile look={{ ...look("focus", false), title: "Focus" }} onToggle={noop} />
+    <RoundTile look={{ ...look("dark", true), title: "Dark" }} onToggle={noop} />
+    <RoundTile look={{ ...look("ethernet", true), title: "Ethernet", state: "Connected" }} />
+    <RoundTile look={{ ...look("lock", false), title: "Lock", state: null }} onToggle={noop} />
+  </View>
+);
+
+test("state is said in words, never colour alone (D1160): On or Off under a round tile's name; no tick by default (D1251)", async () => {
+  const { node, root } = await sent(states);
+  expect([node("wide-on-knob-tick"), node("wide-off-knob-tick"), node("dark-knob-tick")]).toEqual([null, null, null]);
   expect([words(node("focus")), words(node("dark")), words(node("ethernet")), words(node("lock"))]).toEqual([
     ["Focus", "Off"],
     ["Dark", "On"],
@@ -76,6 +87,19 @@ test("state is said in words and a shape, never colour alone (D1160): a tick on 
     ["Lock"],
   ]);
   root.unmount();
+});
+
+test("with Add words and shapes a knob that is on wears a tick at its foot (D1160, D1251)", async () => {
+  setAppearanceSource({ subscribe: () => () => {}, isDark: () => false, wordsAndShapes: () => true });
+  try {
+    const { node, root } = await sent(states);
+    expect([node("wide-on-knob-tick") !== null, node("wide-off-knob-tick") !== null, node("dark-knob-tick") !== null]).toEqual([true, false, true]);
+    // The tick: the text's disc under a white tick by day, ringed in white so it reads apart from the knob's colour.
+    expect(node("wide-on-knob-tick")?.props).toMatchObject({ width: TILE.tick.size, background: LIGHT_CONTROLS.text, borderColor: ON_COLOUR });
+    root.unmount();
+  } finally {
+    setAppearanceSource({ subscribe: () => () => {}, isDark: () => false });
+  }
 });
 
 test("a knob holds its white glyph at 3:1 (CO-6): green's Light tone can't, so it takes its deep glyph tone by day; by night every knob is its deep glyph tone", () => {

@@ -12,7 +12,7 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { AlertWindow, SPACE, TextField, TYPE, useColors } from "@dashi/ui";
+import { AlertWindow, SPACE, TextField, useColors, useTextScale } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { AppIcon, iconPath } from "../../../src/shared/apps/index.ts";
@@ -129,6 +129,7 @@ const ADD = { icon: 48, label: 44, width: 440, height: 210 } as const;
 /** "Add to Dock?": the one alert frame (UI-5), the launcher's icon and, when the site lets it be renamed, its name under the words. */
 function AddToDock({ request, answer }: { request: InstallRequest; answer: (name: string | null) => void }) {
   const colors = useColors();
+  const { type } = useTextScale();
   const [name, setName] = useState(request.name);
   const browser = appInfo(request.appId).name;
   const host = hostOf(request.target);
@@ -155,7 +156,7 @@ function AddToDock({ request, answer }: { request: InstallRequest; answer: (name
         {request.editableName && (
           <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: SPACE.m, minWidth: 0 }}>
             <View style={{ width: ADD.label }}>
-              <Text style={{ fontSize: TYPE.body.size, color: colors.text }}>Name</Text>
+              <Text style={{ fontSize: type.body.size, color: colors.text }}>Name</Text>
             </View>
             <TextField
               testID="launcher:name"

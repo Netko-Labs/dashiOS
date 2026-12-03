@@ -7,7 +7,7 @@
  * long press, D403).
  */
 
-import { SPACE, TYPE } from "@dashi/ui";
+import { SPACE, useTextScale } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { colourOf, glyph, isGlyphName } from "../shared/inks/index.ts";
 import { type OnAirItem, onAirWords, systemTally, useSecondTick } from "../tally/index.ts";
@@ -115,6 +115,7 @@ function FoldRow({ items }: { items: readonly OnAirItem[] }) {
 }
 
 function FoldInside({ items }: { items: readonly OnAirItem[] }) {
+  const { type } = useTextScale();
   const c = useCard();
   const { colours, tally } = useWidgetEnv();
   return (
@@ -128,7 +129,7 @@ function FoldInside({ items }: { items: readonly OnAirItem[] }) {
             size={12}
             color={item.colour ? colourOf(colours, item.colour, { down: tally.houseDown, onAir: false }, "mark") : c.ink}
           />
-          <Text numberOfLines={1} style={{ fontSize: TYPE.widget.body.size, color: c.ink }}>
+          <Text numberOfLines={1} style={{ fontSize: type.widget.body.size, color: c.ink }}>
             {item.label}
           </Text>
         </View>

@@ -11,7 +11,7 @@
  * switch). Escape gives the crumbs back.
  */
 
-import { CLEAR, MENU, MenuHighlightContext, menuHighlight, SEARCH_FIELD, SHADOW, SPACE, TYPE, useColors } from "@dashi/ui";
+import { CLEAR, MENU, MenuHighlightContext, menuHighlight, SEARCH_FIELD, SHADOW, SPACE, useColors, useTextScale } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { useContext } from "react";
 import { useFilesState } from "./context.ts";
@@ -50,6 +50,8 @@ export function Omnibox(props: OmniboxProps) {
 /** The folders a typed path could go on to, under the field: a menu (LA-4), the picked row lit as a menu's (the accent under white, CO-9). */
 export function SuggestionList({ suggestions, home }: { suggestions: Suggestions; home: string }) {
   const colors = useColors();
+  // Text size reaches the suggestions and their rows (TY-3, D1253).
+  const { type, at } = useTextScale();
   const lit = menuHighlight(useContext(MenuHighlightContext), colors.selection, colors.onAccent);
   const { bounds, items, highlighted, pick } = suggestions;
   return (
@@ -78,7 +80,7 @@ export function SuggestionList({ suggestions, home }: { suggestions: Suggestions
             testID={`omnibox:suggestion:${index}`}
             onPress={() => pick(index)}
             style={{
-              height: MENU.row,
+              height: at(MENU.row),
               paddingHorizontal: MENU.inset,
               borderRadius: MENU.rowRadius,
               flexDirection: "row",
@@ -88,8 +90,8 @@ export function SuggestionList({ suggestions, home }: { suggestions: Suggestions
               hoverBackgroundColor: look.hover,
             }}
           >
-            <Svg markup={sidebarGlyph("folder")} size={TYPE.body.size} color={picked ? lit.ink : colors.textMuted} />
-            <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: look.ink }}>
+            <Svg markup={sidebarGlyph("folder")} size={type.body.size} color={picked ? lit.ink : colors.textMuted} />
+            <Text numberOfLines={1} style={{ fontSize: type.body.size, color: look.ink }}>
               {item.replace(/\/$/, "").replace(home, "~")}
             </Text>
           </View>

@@ -1,6 +1,6 @@
 /** The pieces every widget is printed from (round five's chrome.js): labels, words, the one number, buttons, rules and blanks. */
 
-import { BREATH, Button, type ButtonInks, CLEAR, GlyphButton, pill, RADIUS, SPACE, TYPE, useFigures, WEIGHT } from "@dashi/ui";
+import { BREATH, Button, type ButtonInks, CLEAR, GlyphButton, pill, RADIUS, SPACE, scaleType, useFigures, useTextScale, useTextSize, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { type GlyphName, glyph } from "../shared/inks/index.ts";
@@ -23,9 +23,10 @@ export function cut(text: string, max: number): string {
 
 /** A label: small capitals in the secondary ink ("LISBON"). Metal has no letter-spacing, so it is upper-cased only. */
 export function Lab({ children, strong, max = 30 }: { children: string; strong?: boolean; max?: number }) {
+  const { type } = useTextScale();
   const c = useCard();
   return (
-    <Text style={{ fontSize: TYPE.widget.small.size, fontWeight: WEIGHT.semibold, color: strong ? c.ink : c.secondary }}>
+    <Text style={{ fontSize: type.widget.small.size, fontWeight: WEIGHT.semibold, color: strong ? c.ink : c.secondary }}>
       {cut(children.toUpperCase(), max)}
     </Text>
   );
@@ -33,9 +34,10 @@ export function Lab({ children, strong, max = 30 }: { children: string; strong?:
 
 /** A small line in the sub colour (words are the text and sub, CO-11): one line, cut with an ellipsis at `max`. */
 export function Meta({ children, max = 32 }: { children: string; max?: number }) {
+  const { type } = useTextScale();
   const c = useCard();
   return (
-    <Text numberOfLines={1} style={{ fontSize: TYPE.panel.detail.size, color: c.secondary }}>
+    <Text numberOfLines={1} style={{ fontSize: type.panel.detail.size, color: c.secondary }}>
       {cut(children, max)}
     </Text>
   );
@@ -43,9 +45,10 @@ export function Meta({ children, max = 32 }: { children: string; max?: number })
 
 /** "needs you" in attention's pink (CO-11, CO-15): an agent in this card asks. */
 export function NeedsYou() {
+  const { type } = useTextScale();
   const c = useCard();
   return (
-    <Text numberOfLines={1} style={{ fontSize: TYPE.panel.detail.size, fontWeight: WEIGHT.semibold, color: c.attention }}>
+    <Text numberOfLines={1} style={{ fontSize: type.panel.detail.size, fontWeight: WEIGHT.semibold, color: c.attention }}>
       needs you
     </Text>
   );
@@ -64,8 +67,10 @@ export function Title({
   max?: number;
 }) {
   const c = useCard();
+  // At the person's text size, as every widget's words are (TY-3, D1253).
+  const fontSize = scaleType(size, useTextSize());
   return (
-    <Text numberOfLines={1} style={{ fontSize: size, fontWeight: weight, color: c.ink }}>
+    <Text numberOfLines={1} style={{ fontSize, fontWeight: weight, color: c.ink }}>
       {cut(children, max)}
     </Text>
   );
@@ -73,11 +78,12 @@ export function Title({
 
 /** Body words: 12.5 in the secondary ink. */
 export function Words({ children, lines = 1, ink, max = 40 }: { children: string; lines?: number; ink?: boolean; max?: number }) {
+  const { type } = useTextScale();
   const c = useCard();
   return (
     <Text
       {...(lines === 1 ? { numberOfLines: 1 as const } : {})}
-      style={{ fontSize: TYPE.widget.body.size, lineHeight: TYPE.body.line, color: ink ? c.ink : c.secondary }}
+      style={{ fontSize: type.widget.body.size, lineHeight: type.body.line, color: ink ? c.ink : c.secondary }}
     >
       {lines === 1 ? cut(children, max) : children}
     </Text>
@@ -217,6 +223,7 @@ export const BLANK_LOCK_ROOM = REDACT_LOCK.inset + REDACT_LOCK.size + 4 - 14;
  * more, for a row whose room depends on the number beside it (D500).
  */
 export function Blank({ what, width }: { what?: string; width: number | "fill" }) {
+  const { type } = useTextScale();
   const c = useCard();
   const fill = width === "fill";
   return (
@@ -229,7 +236,7 @@ export function Blank({ what, width }: { what?: string; width: number | "fill" }
         ...(fill ? { flex: 1, minWidth: 0, marginRight: BLANK_LOCK_ROOM } : {}),
       }}
     >
-      {what ? <Text style={{ fontSize: TYPE.widget.label.size, fontWeight: WEIGHT.semibold, color: c.secondary }}>{what.toUpperCase()}</Text> : null}
+      {what ? <Text style={{ fontSize: type.widget.label.size, fontWeight: WEIGHT.semibold, color: c.secondary }}>{what.toUpperCase()}</Text> : null}
       <View style={{ height: 1, marginBottom: SPACE.xxs, backgroundColor: c.faint, ...(fill ? { flex: 1, minWidth: BLANK_LEAST } : { width }) }} />
     </View>
   );
@@ -252,6 +259,7 @@ export const NOW_BREATH = BREATH;
  * capsule carries it; it breathes on a host that takes `pulse`.
  */
 export function NowTag() {
+  const { type } = useTextScale();
   const { pulse } = useHostAbilities();
   const c = useCard();
   return (
@@ -261,7 +269,7 @@ export function NowTag() {
       style={{ flexDirection: "row", alignItems: "center", gap: SPACE.s, height: NOW_TAG.height }}
     >
       <View testID="now-dot" style={{ width: NOW_TAG.dot, height: NOW_TAG.dot, borderRadius: pill(NOW_TAG.dot), backgroundColor: c.mark }} />
-      <Text style={{ fontSize: TYPE.caption.size, fontWeight: WEIGHT.semibold, color: c.ink }}>Now</Text>
+      <Text style={{ fontSize: type.caption.size, fontWeight: WEIGHT.semibold, color: c.ink }}>Now</Text>
     </View>
   );
 }

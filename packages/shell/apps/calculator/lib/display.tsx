@@ -5,21 +5,17 @@
  * under the window controls (`titleInset`).
  */
 
-import { EditableText, type EditableTextStyle, SPACE, TYPE, useColors } from "@dashi/ui";
+import { EditableText, type EditableTextStyle, SPACE, useColors, useTextScale, useTextSize } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import type { Dispatch } from "react";
 import { type copyNumber, fitFontSize } from "./format.ts";
-import { DISPLAY, GAP, LINE_LARGEST, LINE_SMALLEST } from "./layout.ts";
+import { displayAt, GAP, lineRange } from "./layout.ts";
 import type { Line } from "./line.ts";
 import type { NumberLocale } from "./locale.ts";
 import type { CalcAction } from "./state.ts";
 import type { MenuAt } from "./tape.tsx";
 import type { ResultWords } from "./words.ts";
 
-/** The words under the line: 17 px, down to 11 when they need the room, on their one 22 row. */
-const WORDS_LARGEST = TYPE.field.size;
-const WORDS_SMALLEST = TYPE.caption.size;
-const WORDS_LINE = TYPE.field.line;
 /** The line's height for its type: a quarter over its size. */
 const LINE_LEADING = 1.25;
 
@@ -62,15 +58,18 @@ function lineStyle(fontSize: number, colors: ReturnType<typeof useColors>): Edit
 /** The words under the line, on their one row: smaller when they are long, never cut. */
 function Words({ words, room }: { words: ResultWords; room: number }) {
   const colors = useColors();
-  const fontSize = fitFontSize(words.text, room, WORDS_LARGEST, WORDS_SMALLEST);
+  // The words under the line: 17 px, down to 11 when they need the room, on their one 22 row, at the text size (D1253).
+  const { type } = useTextScale();
+  const line = type.field.line;
+  const fontSize = fitFontSize(words.text, room, type.field.size, type.caption.size);
   return (
     <View
       testID="result"
       accessibilityLiveRegion="polite"
       accessibilityLabel={words.text}
-      style={{ height: WORDS_LINE, flexDirection: "row", justifyContent: "flex-end" }}
+      style={{ height: line, flexDirection: "row", justifyContent: "flex-end" }}
     >
-      <Text numberOfLines={1} style={{ fontSize, lineHeight: WORDS_LINE, color: words.tone === "error" ? colors.error : colors.textMuted, textAlign: "right" }}>
+      <Text numberOfLines={1} style={{ fontSize, lineHeight: line, color: words.tone === "error" ? colors.error : colors.textMuted, textAlign: "right" }}>
         {words.text}
       </Text>
     </View>
@@ -94,7 +93,10 @@ export function CalculatorDisplay({
   onMenu,
 }: CalculatorDisplayProps) {
   const colors = useColors();
-  const fontSize = fitFontSize(line.text || "0", room, LINE_LARGEST, LINE_SMALLEST);
+  // The line's range and the display's band grow with the text size (TY-3, D1253).
+  const textSize = useTextSize();
+  const range = lineRange(textSize);
+  const fontSize = fitFontSize(line.text || "0", room, range.largest, range.smallest);
   return (
     <View
       testID="display"
@@ -111,7 +113,7 @@ export function CalculatorDisplay({
       }
       style={{
         flex: 1,
-        minHeight: DISPLAY,
+        minHeight: displayAt(textSize),
         flexDirection: "column",
         justifyContent: "flex-end",
         alignItems: "flex-end",

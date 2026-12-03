@@ -36,6 +36,8 @@ export async function renderLock(
     look?: Partial<LockLookState>;
     submit?: (password: string) => Promise<"right" | "wrong">;
     access?: (change: Partial<LockLookState["access"]>) => void;
+    /** The clock's colours; by default a wallpaper that can't be read (mauve's glass, no plate). */
+    colours?: ClockColours;
   } = {},
 ): Promise<LockRun> {
   const areas = { count: 0 };
@@ -53,10 +55,12 @@ export async function renderLock(
   const scene = new LockScene();
   const state = { ...LOOK, ...options.look };
   const look = { subscribe: () => () => {}, getSnapshot: () => state };
-  const colours = new ClockColours(
-    () => ({ still: { image: "/nowhere.png" }, photo: false }),
-    async () => null,
-  );
+  const colours =
+    options.colours ??
+    new ClockColours(
+      () => ({ still: { image: "/nowhere.png" }, photo: false }),
+      async () => null,
+    );
   const root = render(
     <Appearance dark={options.dark ?? false}>
       <LockScreen

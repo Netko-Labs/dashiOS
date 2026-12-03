@@ -4,7 +4,7 @@
  * indented; a process no app started on its own, by its name.
  */
 
-import { CHEVRON_DOWN, CHEVRON_RIGHT, type Column, SPACE, TYPE, useColors } from "@dashi/ui";
+import { CHEVRON_DOWN, CHEVRON_RIGHT, type Column, SPACE, useColors, useTextScale } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { AppIcon } from "../../../../src/shared/apps/index.ts";
 import type { Line } from "../lines.ts";
@@ -21,6 +21,7 @@ export function namedColumn(column: Column<Line>, onToggle: (line: Line) => void
 
 export function NameCell({ line, selected, onToggle }: { line: Line; selected: boolean; onToggle: (line: Line) => void }) {
   const colors = useColors();
+  const { type } = useTextScale();
   const ink = selected ? colors.onSelection : line.own ? colors.text : colors.textMuted;
   const quiet = selected ? colors.onSelection : colors.textMuted;
   return (
@@ -42,13 +43,13 @@ export function NameCell({ line, selected, onToggle }: { line: Line; selected: b
       )}
       <View style={{ width: ICON, height: ICON, flexShrink: 0 }}>{line.icon && <AppIcon source={line.icon} style={{ width: ICON, height: ICON }} />}</View>
       <View style={{ flexShrink: 1, minWidth: 0 }}>
-        <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: ink }}>
+        <Text numberOfLines={1} style={{ fontSize: type.secondary.size, color: ink }}>
           {line.name}
         </Text>
       </View>
       {line.kind === "app" && line.members.length > 1 && (
         <View style={{ flexShrink: 0 }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: quiet }}>
+          <Text numberOfLines={1} style={{ fontSize: type.caption.size, color: quiet }}>
             {String(line.members.length)}
           </Text>
         </View>

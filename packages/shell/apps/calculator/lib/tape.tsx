@@ -10,10 +10,24 @@
  * so in one muted line (EmptyState's panel form, PA-7).
  */
 
-import { EmptyState, glyphs, MENU_SEPARATOR, type MenuEntry, RADIUS, rowLook, SPACE, ToolbarButton, TYPE, useColors, useSurface, WEIGHT } from "@dashi/ui";
+import {
+  EmptyState,
+  glyphs,
+  MENU_SEPARATOR,
+  type MenuEntry,
+  RADIUS,
+  rowLook,
+  SPACE,
+  ToolbarButton,
+  useColors,
+  useSurface,
+  useTextScale,
+  useTextSize,
+  WEIGHT,
+} from "@dashi/ui";
 import { ScrollView, Text, View } from "@mirinjs/metal";
 import { formatResult } from "./format.ts";
-import { TAPE_WIDTH } from "./layout.ts";
+import { tapeWidthAt } from "./layout.ts";
 import { shownExpression, type TapeEntry } from "./line.ts";
 import type { NumberLocale } from "./locale.ts";
 import { TAPE_COMMANDS } from "./menus.ts";
@@ -64,6 +78,7 @@ function TapeRow({
   onMenu: (x: number, y: number) => void;
 }) {
   const colors = useColors();
+  const { type } = useTextScale();
   const look = rowLook(colors, chosen);
   const sum = shownExpression(entry.expression, locale);
   const result = `= ${formatResult(entry.value, locale)}`;
@@ -87,9 +102,9 @@ function TapeRow({
         hoverBackgroundColor: look.hover,
       }}
     >
-      <Text style={{ fontSize: TYPE.secondary.size, color: look.quiet, textAlign: "right" }}>{sum}</Text>
+      <Text style={{ fontSize: type.secondary.size, color: look.quiet, textAlign: "right" }}>{sum}</Text>
       {/* No line limit: the host measures a one-line clamp in a stretched, right-aligned column too narrow and draws only "…" (review 21). */}
-      <Text style={{ fontSize: TYPE.heading.size, color: look.ink, textAlign: "right" }}>{result}</Text>
+      <Text style={{ fontSize: type.heading.size, color: look.ink, textAlign: "right" }}>{result}</Text>
     </View>
   );
 }
@@ -97,10 +112,11 @@ function TapeRow({
 /** The column's head, in the controls' row: "Tape" and Clear Tape at its end. */
 function TapeHead({ height, canClear, onClear }: { height: number; canClear: boolean; onClear: () => void }) {
   const colors = useColors();
+  const { type } = useTextScale();
   return (
     <View dragRegion style={{ height, flexShrink: 0, flexDirection: "row", alignItems: "center", paddingLeft: HEAD_INSET, paddingRight: HEAD_INSET - SPACE.m }}>
       <View style={{ flex: 1 }}>
-        <Text style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.bold, color: colors.text }}>Tape</Text>
+        <Text style={{ fontSize: type.body.size, fontWeight: WEIGHT.bold, color: colors.text }}>Tape</Text>
       </View>
       {canClear && <ToolbarButton testID="tape-clear" glyph={glyphs.CLEAR} tooltip="Clear Tape" onPress={onClear} />}
     </View>
@@ -110,6 +126,9 @@ function TapeHead({ height, canClear, onClear }: { height: number; canClear: boo
 export function Tape({ tape, locale, headHeight, canCopy, chosen, onChoose, onUse, onEdit, onCopy, onCopyResult, onClear, onMenu }: TapeProps) {
   const colors = useColors();
   const surface = useSurface();
+  // The tape's sums and its head grow with the text size, and the tape with them (TY-3, D1253).
+  const { at } = useTextScale();
+  const textSize = useTextSize();
   const menuFor = (entry: TapeEntry, index: number): MenuEntry[] => [
     { label: TAPE_COMMANDS.use.label, onPress: () => onUse(entry) },
     { label: TAPE_COMMANDS.edit.label, onPress: () => onEdit(index) },
@@ -123,7 +142,7 @@ export function Tape({ tape, locale, headHeight, canCopy, chosen, onChoose, onUs
     <View
       testID="tape"
       style={{
-        width: TAPE_WIDTH,
+        width: tapeWidthAt(textSize),
         flexShrink: 0,
         flexDirection: "column",
         backgroundColor: surface.sidebar,
@@ -131,7 +150,7 @@ export function Tape({ tape, locale, headHeight, canCopy, chosen, onChoose, onUs
         borderColor: colors.separator,
       }}
     >
-      <TapeHead height={Math.max(headHeight, HEAD_HEIGHT)} canClear={tape.length > 0} onClear={onClear} />
+      <TapeHead height={Math.max(headHeight, at(HEAD_HEIGHT))} canClear={tape.length > 0} onClear={onClear} />
       {tape.length === 0 ? (
         <View style={{ flex: 1, justifyContent: "center" }}>
           <EmptyState testID="tape-empty" variant="panel" title="Your sums show up here." />

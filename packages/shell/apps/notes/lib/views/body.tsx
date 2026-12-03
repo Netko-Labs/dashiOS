@@ -10,7 +10,7 @@
  * When the body is not being edited, every block is drawn.
  */
 
-import { EditableText, SPACE, useColors } from "@dashi/ui";
+import { EditableText, SPACE, useColors, useTextSize } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Lines, revealedLines } from "../blocks.ts";
@@ -20,7 +20,7 @@ import { formatted } from "../formats.ts";
 import { lookOf, type Pressable } from "../look.ts";
 import { displaySelection, sourceEdit, sourceSelection, sourceStart } from "../offsets.ts";
 import { project } from "../project.ts";
-import { BODY_SIZE } from "../sizes.ts";
+import { bodySize } from "../sizes.ts";
 import { PageUnder } from "./page-under.tsx";
 
 export interface PageProps {
@@ -110,18 +110,20 @@ export function Page(props: PageProps) {
   const [refused, setRefused] = useState(0);
   const { lineFactor, tableHeights, setLineFactor, setTableHeight } = useMeasures();
   const revealed = useRevealed(body, selection, props.editing && !readOnly);
-  const projection = useMemo(() => project(body, revealed), [body, revealed]);
+  // Text size reaches the note's words, its headings and what the page draws under them (TY-3, D1253).
+  const textSize = useTextSize();
+  const projection = useMemo(() => project(body, revealed, textSize), [body, revealed, textSize]);
   const shown = displaySelection(projection.pieces, selection);
   const look = useMemo(() => {
     const matches = findMatches(body, query)
       .map((match) => displaySelection(projection.pieces, match))
       .filter((match) => match.end > match.start);
     const rowSize = (table: number, rows: number): number => {
-      const height = tableHeights.get(table) ?? rows * (BODY_SIZE * lineFactor + 11);
+      const height = tableHeights.get(table) ?? rows * (bodySize(textSize) * lineFactor + 11);
       return height / rows / lineFactor;
     };
-    return lookOf(projection.spans, colors, matches, rowSize);
-  }, [body, query, projection, colors, tableHeights, lineFactor]);
+    return lookOf(projection.spans, colors, matches, rowSize, textSize);
+  }, [body, query, projection, colors, tableHeights, lineFactor, textSize]);
   // The text the field holds as far as we know: a caret it reports on another text is not this projection's.
   const fieldText = useRef(projection.display);
   fieldText.current = projection.display;
@@ -172,7 +174,7 @@ export function Page(props: PageProps) {
         style={{
           width: "100%",
           height: Math.max(props.minHeight, Math.ceil(measured) + SPACE.xs),
-          fontSize: BODY_SIZE,
+          fontSize: bodySize(textSize),
           padding: 0,
         }}
       />

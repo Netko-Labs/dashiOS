@@ -8,7 +8,7 @@
  *     → (u response, a{sv} results{id s, name s, image s})
  */
 
-import { AlertWindow, Avatar, alertWindowHeight, RADIUS, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { AlertWindow, Avatar, alertWindowHeight, RADIUS, SPACE, useColors, useTextScale, WEIGHT } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import type { Account } from "../../../src/shared/accounts/index.ts";
 import type { InterfaceSpec } from "../../../src/shared/dbus/index.ts";
@@ -79,6 +79,7 @@ const SHARE_WIDTH = 420;
 
 function AccountSheet({ request, account, answer }: { request: AccountRequest; account: Account; answer: (shared: boolean) => void }) {
   const colors = useColors();
+  const { type } = useTextScale();
   const name = account.realName || account.userName;
   const reason = shareReason(request);
   return (
@@ -100,10 +101,10 @@ function AccountSheet({ request, account, answer }: { request: AccountRequest; a
       >
         <Avatar name={name} {...(account.iconFile ? { picture: account.iconFile } : {})} size={44} />
         <View style={{ flexDirection: "column", gap: SPACE.xxs, minWidth: 0 }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
+          <Text numberOfLines={1} style={{ fontSize: type.body.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
             {name}
           </Text>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: colors.textMuted }}>
+          <Text numberOfLines={1} style={{ fontSize: type.secondary.size, color: colors.textMuted }}>
             {account.userName}
           </Text>
         </View>

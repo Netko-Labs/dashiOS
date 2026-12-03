@@ -5,7 +5,7 @@
  * state (PA-7, one at a time).
  */
 
-import { ChosenBar, RADIUS, rowLook, SPACE, TYPE, useColors, useSurface, WEIGHT } from "@dashi/ui";
+import { ChosenBar, RADIUS, rowLook, SPACE, useColors, useSurface, useTextScale, WEIGHT } from "@dashi/ui";
 import { ScrollView, Svg, Text, View } from "@mirinjs/metal";
 import { daysLeft, KEEP_DAYS, listDate, preview, untitled } from "../../../../src/shared/notes/index.ts";
 import { FOLDER, PIN_FILLED } from "../glyphs.ts";
@@ -13,8 +13,6 @@ import type { Row } from "../list.ts";
 
 /** A caption's inset: a row's words' edge (its margin and padding). */
 const CAPTION_INSET = SPACE.m + SPACE.gap;
-/** The pin and folder marks: the caption's size. */
-const MARK = TYPE.caption.size;
 
 export interface NoteListProps {
   rows: readonly Row[];
@@ -32,9 +30,10 @@ export interface NoteListProps {
 
 function Caption({ children }: { children: string }) {
   const colors = useColors();
+  const { type } = useTextScale();
   return (
     <View style={{ paddingHorizontal: CAPTION_INSET, paddingTop: SPACE.gap, paddingBottom: SPACE.xs, flexShrink: 0 }}>
-      <Text style={{ fontSize: TYPE.caption.size, fontWeight: WEIGHT.semibold, color: colors.textMuted }}>{children}</Text>
+      <Text style={{ fontSize: type.caption.size, fontWeight: WEIGHT.semibold, color: colors.textMuted }}>{children}</Text>
     </View>
   );
 }
@@ -55,6 +54,7 @@ function NoteRow({
   now: number;
 }) {
   const colors = useColors();
+  const { type } = useTextScale();
   const look = rowLook(colors, chosen);
   const { ink, quiet } = look;
   const when = row.deleted ? `${daysLeft(row.deletedAt, now, KEEP_DAYS)} days left` : listDate(row.modified, now);
@@ -80,29 +80,29 @@ function NoteRow({
       {chosen && <ChosenBar testID={`note:${row.id}:bar`} />}
       <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.s }}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: ink }}>
+          <Text numberOfLines={1} style={{ fontSize: type.body.size, fontWeight: WEIGHT.semibold, color: ink }}>
             {untitled(row.title)}
           </Text>
         </View>
-        {row.pinned && <Svg markup={PIN_FILLED} size={MARK} color={quiet} />}
+        {row.pinned && <Svg markup={PIN_FILLED} size={type.caption.size} color={quiet} />}
       </View>
       <View style={{ flexDirection: "row", gap: SPACE.m }}>
         <View style={{ flexShrink: 0 }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: ink }}>
+          <Text numberOfLines={1} style={{ fontSize: type.secondary.size, color: ink }}>
             {when}
           </Text>
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: quiet }}>
+          <Text numberOfLines={1} style={{ fontSize: type.secondary.size, color: quiet }}>
             {preview(row.body) || "No additional text"}
           </Text>
         </View>
       </View>
       {folder !== null && (
         <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.xs }}>
-          <Svg markup={FOLDER} size={MARK} color={quiet} />
+          <Svg markup={FOLDER} size={type.caption.size} color={quiet} />
           <View style={{ flexShrink: 1, minWidth: 0 }}>
-            <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: quiet }}>
+            <Text numberOfLines={1} style={{ fontSize: type.caption.size, color: quiet }}>
               {folder}
             </Text>
           </View>

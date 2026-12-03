@@ -42,6 +42,7 @@ function fakeHosts() {
       setTitle() {},
       setSize() {},
       setMinSize() {},
+      setExclusiveZone() {},
       setReduceMotion() {},
       open: (window: NativeWindowOptions) => lines.push(`open ${window.title}`),
     };

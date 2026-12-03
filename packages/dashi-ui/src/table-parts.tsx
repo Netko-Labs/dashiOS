@@ -5,7 +5,7 @@ import { type ReactNode, useState } from "react";
 import { useFigures } from "./figures.tsx";
 import { CHEVRON_DOWN, CHEVRON_UP } from "./glyphs.ts";
 import { nextSort, type SortableColumn, type SortState } from "./table-sort.ts";
-import { CLEAR, RADIUS, TYPE, useColors, useSurface, WEIGHT } from "./theme/index.ts";
+import { CLEAR, RADIUS, useColors, useSurface, useTextScale, WEIGHT } from "./theme/index.ts";
 
 export interface Column<T> extends SortableColumn<T> {
   title: string;
@@ -17,12 +17,15 @@ export interface Column<T> extends SortableColumn<T> {
 }
 
 export const TABLE_PAD = 10;
+/** The header's row at the default text size; it grows with the titles it holds (TY-3, D1253). */
+export const TABLE_HEAD = 26;
 /** Between a column's title and its sort arrow. */
 const SORT_GAP = 3;
 
-function cellBox(width: number | undefined, align: "left" | "right" | undefined) {
+/** A cell's box: a column's width grows with the text size (`at`), so its values keep their room (TY-3, D1253). */
+function cellBox(width: number | undefined, align: "left" | "right" | undefined, at: (px: number) => number) {
   return {
-    ...(width !== undefined ? { width, flexShrink: 0 as const } : { flex: 1, minWidth: 0 }),
+    ...(width !== undefined ? { width: at(width), flexShrink: 0 as const } : { flex: 1, minWidth: 0 }),
     flexDirection: "row" as const,
     alignItems: "center" as const,
     justifyContent: align === "right" ? ("flex-end" as const) : ("flex-start" as const),
@@ -43,13 +46,24 @@ export function TableHeader<T>({
   testID: string;
 }) {
   const colors = useColors();
+  // Text size reaches the titles and their row (TY-3, D1253).
+  const { type, at } = useTextScale();
   return (
-    <View style={{ height: 26, flexShrink: 0, flexDirection: "row", paddingHorizontal: TABLE_PAD / 2, borderBottomWidth: 1, borderColor: colors.separator }}>
+    <View
+      style={{
+        height: at(TABLE_HEAD),
+        flexShrink: 0,
+        flexDirection: "row",
+        paddingHorizontal: TABLE_PAD / 2,
+        borderBottomWidth: 1,
+        borderColor: colors.separator,
+      }}
+    >
       {columns.map((column, index) => {
         const sorted = sort?.key === column.key;
         const arrow = sorted && <Svg markup={sort.ascending ? CHEVRON_UP : CHEVRON_DOWN} size={10} color={colors.textMuted} />;
         const ink = {
-          fontSize: TYPE.caption.size,
+          fontSize: type.caption.size,
           fontWeight: sorted ? WEIGHT.bold : WEIGHT.semibold,
           color: sorted ? colors.text : colors.textMuted,
         } as const;
@@ -59,7 +73,7 @@ export function TableHeader<T>({
             testID={`${testID}:sort:${column.key}`}
             onPress={() => onSort(nextSort(sort, column))}
             style={{
-              ...cellBox(column.width, column.align),
+              ...cellBox(column.width, column.align, at),
               gap: SORT_GAP,
               // The divider takes its 1 from the padding, so a title starts on its values' edge.
               borderLeftWidth: index > 0 ? 1 : 0,
@@ -110,6 +124,8 @@ export function TableRow<T>({ row, columns, testID, striped, chosen, muted, heig
   const ink = chosen ? colors.onSelection : muted ? colors.textMuted : colors.text;
   // A table's numbers line up down their column (TY-4, D1101).
   const figures = useFigures();
+  // Text size reaches the cells (TY-3, D1253); the row's height comes grown (table.tsx).
+  const { type, at } = useTextScale();
   return (
     <View
       testID={testID}
@@ -145,11 +161,11 @@ export function TableRow<T>({ row, columns, testID, striped, chosen, muted, heig
       }}
     >
       {columns.map((column) => (
-        <View key={column.key} style={cellBox(column.width, column.align)}>
+        <View key={column.key} style={cellBox(column.width, column.align, at)}>
           {column.cell ? (
             column.cell(row, chosen)
           ) : (
-            <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: ink, textAlign: column.align ?? "left", ...figures }}>
+            <Text numberOfLines={1} style={{ fontSize: type.secondary.size, color: ink, textAlign: column.align ?? "left", ...figures }}>
               {column.text(row)}
             </Text>
           )}

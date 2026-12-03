@@ -18,14 +18,17 @@ import { useControlState } from "./control-state.tsx";
 import { CHEVRON_DOWN } from "./glyphs.ts";
 import { KeyOver } from "./key-layer.tsx";
 import { useControlColors, useSpring } from "./panel/index.ts";
-import { CLEAR, SHADOW, SPACE, useColors, useTextScale, WEIGHT } from "./theme/index.ts";
+import { CLEAR, SHADOW, SPACE, useColors, useIncreaseContrast, useTextScale, WEIGHT } from "./theme/index.ts";
 
 /**
- * The window look's measures: a track 26 tall at radius 8, 2 in (its 1 outline taken from that, D1161); a segment one
- * step in at 6; a glyph 16.
+ * The window look's measures: a track 26 tall at radius 8, 2 in (under Increase contrast its 1 outline taken from that,
+ * D1161, D1250); a segment one step in at 6; a glyph 16.
  */
 export const SEGMENTED_WINDOW = { height: 26, inset: 2, edge: 1, trackRadius: 8, segmentRadius: 6, padding: SPACE.inset, glyph: 16 } as const;
-/** The panel look's: 4 in (its 1 outline taken from that, D1161), 4 apart; a pill 32 tall, 12 in (9 with six or more), radius 16, 11 when chosen. */
+/**
+ * The panel look's: 4 in (under Increase contrast its 1 outline taken from that, D1161, D1250), 4 apart; a pill 32
+ * tall, 12 in (9 with six or more), radius 16, 11 when chosen.
+ */
 export const SEGMENTED = { padding: 4, edge: 1, gap: 4, height: 32, radius: 16, chosenRadius: 11, inset: 12, tightInset: 9, tightFrom: 6 } as const;
 
 /** A folded row's last pill (folded.tsx): "More" and a chevron; never chosen, washed while its menu is open. */
@@ -72,6 +75,9 @@ function WindowTrack<T extends string | number>({ options, value, onChange, test
   const m = SEGMENTED_WINDOW;
   // Text size reaches the track (TY-3): its segments' words and its height grow together.
   const { at } = useTextScale();
+  // Under Increase contrast the track keeps a 3:1 edge (D1161, D1250, CO-6), taken from its inset so the segments keep
+  // their size.
+  const edge = useIncreaseContrast() ? m.edge : 0;
   return (
     <View
       testID={testID}
@@ -82,12 +88,10 @@ function WindowTrack<T extends string | number>({ options, value, onChange, test
         flexDirection: "row",
         flexShrink: 0,
         height: at(m.height),
-        // The track keeps a 3:1 edge (D1161, CO-6), taken from its inset so the segments keep their size.
-        padding: m.inset - m.edge,
+        padding: m.inset - edge,
         gap: m.inset,
         borderRadius: m.trackRadius,
-        borderWidth: m.edge,
-        borderColor: colors.controlEdge,
+        ...(edge > 0 ? { borderWidth: edge, borderColor: colors.controlEdge } : {}),
         backgroundColor: colors.button,
         opacity: state.opacity,
       }}
@@ -170,6 +174,9 @@ function PanelTrack<T extends string | number>({ options, value, onChange, testI
   const window = useColors();
   const report = useContext(PillsWrapped);
   const state = useControlState({ disabled, focused });
+  // Under Increase contrast the track keeps a 3:1 edge (D1161, D1250, CO-6): the glass control edge on glass, else the
+  // control edge.
+  const edge = useIncreaseContrast() ? SEGMENTED.edge : 0;
   return (
     <View
       testID={testID}
@@ -182,11 +189,9 @@ function PanelTrack<T extends string | number>({ options, value, onChange, testI
         flexWrap: "wrap",
         flexShrink: 1,
         gap: SEGMENTED.gap,
-        // The track keeps a 3:1 edge (D1161, CO-6): the glass control edge on glass, else the control edge.
-        padding: SEGMENTED.padding - SEGMENTED.edge,
+        padding: SEGMENTED.padding - edge,
         borderRadius: SEGMENTED.radius + SEGMENTED.padding,
-        borderWidth: SEGMENTED.edge,
-        borderColor: colors.edge ?? window.controlEdge,
+        ...(edge > 0 ? { borderWidth: edge, borderColor: colors.edge ?? window.controlEdge } : {}),
         backgroundColor: colors.line,
         opacity: state.opacity,
         focusRingColor: colors.focus,

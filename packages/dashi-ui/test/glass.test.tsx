@@ -9,7 +9,7 @@ import { Text, View } from "@mirinjs/metal";
 import { type ReactNode, useContext } from "react";
 import { Frosted, OffGlass, useFocusGap, useGlassTone } from "../src/frosted.tsx";
 import { Switch } from "../src/switch.tsx";
-import { Appearance, useColors } from "../src/theme/appearance.ts";
+import { Appearance, setAppearanceSource, useColors } from "../src/theme/appearance.ts";
 import { contrastRatio } from "../src/theme/contrast.ts";
 import { controlPalette } from "../src/theme/controls.ts";
 import { GLASS } from "../src/theme/glass.ts";
@@ -169,19 +169,31 @@ describe("Frosted", () => {
     expect(JSON.stringify(node("probe"))).toContain(`${lightColors.text}|none|true`);
   });
 
-  test("an off switch on glass is hollow: an outline in the glass twin's sub, which the floor holds (CO-6, D1161)", async () => {
-    const { node, host } = await sent(
-      tree(
-        <Frosted level="regular">
-          <Switch testID="switch" on={false} onChange={() => {}} />
-        </Frosted>,
-      ),
-    );
-    host.emit(SAYS_GLASS);
-    await settle();
-    const props = node("switch")?.props ?? {};
-    expect(props.borderColor).toBe(glassWords(false).secondary);
-    expect(props.background ?? "transparent").not.toBe(lightColors.track);
+  test("an off switch on glass is the glass edge only (CO-6); hollow in the glass twin's sub under Increase contrast (D1161, D1250)", async () => {
+    const offSwitch = async (): Promise<Record<string, unknown>> => {
+      const { node, host, root } = await sent(
+        tree(
+          <Frosted level="regular">
+            <Switch testID="switch" on={false} onChange={() => {}} />
+          </Frosted>,
+        ),
+      );
+      host.emit(SAYS_GLASS);
+      await settle();
+      const props = node("switch")?.props ?? {};
+      root.unmount();
+      return props;
+    };
+    const plain = await offSwitch();
+    expect(plain.borderColor).toBe(glassEdge(false));
+    expect(plain.background ?? "transparent").not.toBe(lightColors.track);
+    setAppearanceSource({ subscribe: () => () => {}, isDark: () => false, increaseContrast: () => true });
+    try {
+      const contrast = await offSwitch();
+      expect(contrast.borderColor).toBe(glassWords(false).secondary);
+    } finally {
+      setAppearanceSource({ subscribe: () => () => {}, isDark: () => false });
+    }
   });
 });
 

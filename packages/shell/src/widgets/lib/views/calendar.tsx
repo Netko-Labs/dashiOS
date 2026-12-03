@@ -1,6 +1,6 @@
 /** Calendar (red, CO-11): today's date large and what is next; on the lock screen, the events are blanks and the month has no busy marks (#27). */
 
-import { pill, type RistrettoName, SPACE, TYPE, WEIGHT, weekdayLetters } from "@dashi/ui";
+import { pill, type RistrettoName, SPACE, useTextScale, WEIGHT, weekdayLetters } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { calendarBridge } from "../../../calendar/bridge.ts";
 import { instantOf, type Occurrence } from "../../../shared/calendar/index.ts";
@@ -26,6 +26,7 @@ export function inWords(at: number, now: number): string {
  * widget's own list, and the lock screen must not, #27).
  */
 function MonthGrid({ now, cell }: { now: number; cell: number }) {
+  const { type } = useTextScale();
   const c = useCard();
   const prefs = useClockPrefs();
   const firstDay = firstDayIndex(prefs.locale, prefs.firstWeekday);
@@ -42,7 +43,7 @@ function MonthGrid({ now, cell }: { now: number; cell: number }) {
       <View style={{ flexDirection: "row" }}>
         {weekdayLetters(firstDay, prefs.locale).map((d, i) => (
           <View key={`${d}${i}`} style={{ width: cell, alignItems: "center" }}>
-            <Text style={{ fontSize: TYPE.widget.label.size, fontWeight: WEIGHT.semibold, color: c.secondary }}>{d}</Text>
+            <Text style={{ fontSize: type.widget.label.size, fontWeight: WEIGHT.semibold, color: c.secondary }}>{d}</Text>
           </View>
         ))}
       </View>
@@ -61,10 +62,10 @@ function MonthGrid({ now, cell }: { now: number; cell: number }) {
                     justifyContent: "center",
                   }}
                 >
-                  <Text style={{ fontSize: TYPE.widget.small.size, fontWeight: WEIGHT.bold, color: c.onDisc }}>{String(day)}</Text>
+                  <Text style={{ fontSize: type.widget.small.size, fontWeight: WEIGHT.bold, color: c.onDisc }}>{String(day)}</Text>
                 </View>
               ) : (
-                <Text style={{ fontSize: TYPE.widget.small.size, color: day < today ? c.secondary : c.ink }}>{String(day)}</Text>
+                <Text style={{ fontSize: type.widget.small.size, color: day < today ? c.secondary : c.ink }}>{String(day)}</Text>
               )}
             </View>
           ))}

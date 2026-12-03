@@ -5,7 +5,7 @@
  * this folder or everywhere (a two-way switch). Escape gives the crumbs back.
  */
 
-import { SEARCH, SEARCH_FIELD, SearchField, Segmented, TYPE, useColors } from "@dashi/ui";
+import { SEARCH, SEARCH_FIELD, SearchField, Segmented, useColors, useTextScale } from "@dashi/ui";
 import { type Bounds, Text } from "@mirinjs/metal";
 import { useEffect, useMemo, useState } from "react";
 import { useFiles, useFilesState } from "../../context.ts";
@@ -36,13 +36,14 @@ function useSuggestions(
 /** Where a search looks: this folder or everywhere, and that it is still looking. */
 function SearchScope() {
   const colors = useColors();
+  const { type } = useTextScale();
   const { store } = useFiles();
   const state = useFilesState();
   const here =
     state.location.kind === "folder" ? (state.location.path === store.env.home ? "Home" : (state.location.path.split("/").at(-1) ?? "")) : "This list";
   return (
     <>
-      {state.searching && <Text style={{ fontSize: TYPE.caption.size, color: colors.textMuted }}>Searching…</Text>}
+      {state.searching && <Text style={{ fontSize: type.caption.size, color: colors.textMuted }}>Searching…</Text>}
       <Segmented
         testID="omnibox:scope"
         options={[

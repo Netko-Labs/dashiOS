@@ -9,12 +9,12 @@
  * height.
  */
 
-import { CLEAR, type Palette, RADIUS, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { CLEAR, type Palette, RADIUS, SPACE, TYPE, useColors, useTextSize, WEIGHT } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { type ReactElement, useMemo } from "react";
 import { TASK_BOX, type Table, TableView } from "../../../../src/shared/markdown/index.ts";
 import { type Para, type Projection, project } from "../project.ts";
-import { BODY_SIZE } from "../sizes.ts";
+import { BODY_SIZE, bodySize } from "../sizes.ts";
 
 /** About the width of a letter of the body, for a column's least width. */
 const LETTER = 7.6;
@@ -32,9 +32,11 @@ function Line({ para, text }: { para: Para; text: string }) {
 /** A cell's words as drawn: its Markdown's markers gone, a box as a box. */
 const cellText = (cell: string): string => project(cell, null).display.replace(TASK_BOX.open, "☐").replace(TASK_BOX.done, "☑");
 
-/** A table, as the shared view draws it (shared/markdown), at the body's size. */
+/** A table, as the shared view draws it (shared/markdown), at the body's size at the text size in use (TY-3, D1253). */
 function NoteTable({ table, onHeight }: { table: Table; onHeight: (height: number) => void }) {
-  return <TableView testID="note-table" table={table} cellText={cellText} size={BODY_SIZE} letter={LETTER} onLayout={(bounds) => onHeight(bounds.height)} />;
+  const size = bodySize(useTextSize());
+  const letter = (LETTER * size) / BODY_SIZE;
+  return <TableView testID="note-table" table={table} cellText={cellText} size={size} letter={letter} onLayout={(bounds) => onHeight(bounds.height)} />;
 }
 
 /** The paragraphs of one code block on their panel, or one quote's line beside its bar. */
@@ -105,7 +107,8 @@ export function PageUnder({
   onTableHeight: (table: number, height: number) => void;
 }) {
   const colors = useColors();
-  const children = useMemo(() => pieces(projection, colors, BODY_SIZE * lineFactor, onTableHeight), [projection, colors, lineFactor, onTableHeight]);
+  const body = bodySize(useTextSize());
+  const children = useMemo(() => pieces(projection, colors, body * lineFactor, onTableHeight), [projection, colors, body, lineFactor, onTableHeight]);
   return (
     <View
       testID="body-measure"

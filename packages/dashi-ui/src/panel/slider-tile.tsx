@@ -1,10 +1,11 @@
 /**
  * Control Center's sliders (docs/design.html, "Control Center"), in the Mochi
  * frames' dress (D1001): the track is a well in the glass (the text at 8 % by
- * day, white at 12 % by night) inside an outline that holds 3:1 (D1161), the
- * fill is the text's ink by day (D1161; it was white, 1.32:1 on lilac glass)
- * and milk by night, and the glyph and the level on it take the fill's ink
- * (D841, D923).
+ * day, white at 12 % by night), the fill is paper (white by day under a small
+ * shadow, milk by night), and the glyph and the level on it take the fill's
+ * ink (D841, D923). Under Increase contrast (D1161, D1250) the track wears an
+ * outline that holds 3:1 and by day the fill is the text's ink (white holds
+ * 1.32:1 on lilac glass).
  *
  * - **standing** (a tall tile): the level at the top at rest, the glyph on a
  *   chip at the bottom, the tile's 18 corners.

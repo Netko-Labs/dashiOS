@@ -2,7 +2,7 @@
 
 import { type Bounds, View, type ViewStyle } from "@mirinjs/metal";
 import type { ReactNode } from "react";
-import { SPACE, useColors } from "./theme/index.ts";
+import { SPACE, useColors, useIncreaseContrast } from "./theme/index.ts";
 
 /** The field's box: its row's room ("fill"), or its width, shrinking toward `minWidth` when one is given. */
 export function boxOf(width: number | "fill", minWidth: number | undefined, height: number): ViewStyle {
@@ -33,6 +33,7 @@ export function RestBox({
   children: ReactNode;
 }) {
   const colors = useColors();
+  const contrast = useIncreaseContrast();
   return (
     <View
       testID={testID}
@@ -49,9 +50,8 @@ export function RestBox({
         paddingLeft: SPACE.xs,
         paddingRight: SPACE.m,
         borderRadius: radius,
-        // A field at rest keeps the field's 3:1 edge (D1161, CO-6).
-        borderWidth: 1,
-        borderColor: colors.controlEdge,
+        // Under Increase contrast a field at rest keeps the field's 3:1 edge (D1161, D1250, CO-6).
+        ...(contrast ? { borderWidth: 1, borderColor: colors.controlEdge } : {}),
         backgroundColor: ground,
         focusRingColor: colors.focusRing,
       }}
