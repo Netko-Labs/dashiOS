@@ -32,9 +32,9 @@ function sent(): { drags: DragTiling; layouts: unknown[]; compositor: { layout: 
   };
 }
 
-test("the veil is the accent's fill at 22 % by day and its deep tone at 40 % by night; the rim is the accent's ink", () => {
-  expect(ghostColours(false)).toEqual({ veil: `${paletteFor(false).selection}38`, rim: paletteFor(false).accentInk });
-  expect(ghostColours(true)).toEqual({ veil: `${paletteFor(true).selection}66`, rim: paletteFor(true).accentInk });
+test("the veil is the accent's fill at 10 % by day and its deep tone at 20 % by night; the rim is the accent's ink (D1224)", () => {
+  expect(ghostColours(false)).toEqual({ veil: `${paletteFor(false).selection}1A`, rim: paletteFor(false).accentInk });
+  expect(ghostColours(true)).toEqual({ veil: `${paletteFor(true).selection}33`, rim: paletteFor(true).accentInk });
   expect(ghostColours(false, "teal").rim).toBe(paletteFor(false, "teal").accentInk);
 });
 

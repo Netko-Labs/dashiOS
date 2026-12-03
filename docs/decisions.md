@@ -11771,3 +11771,93 @@ short words, as the rulebook is written.
   close stays instant (the window's picture is gone when it closes).
 - **Cost:** a window opening is drawn as a picture, scaled, for its first 300 ms.
 - **Undo:** revert the M2 commit; without `rise` the compositor maps windows as before.
+
+### D1220. [T4 r2] The tick is a picker's: it leaves the sidebars, and the bar stays
+
+- **Date:** 2026-12-02. `v10/r2-chrome` (r2's T4, the owner's and the lead's agreed call; reversible; amends D1105).
+- **Question:** D1105 put a 12 tick at the end of every chosen row that is a choice of one, sidebars included. Live,
+  on Settings' pills and Files', the Store's, Notes' and Calendar's sidebars, the tick made the chosen row busier
+  than Mochi's single wash (three marks where one did), while in the launcher it read best. Where does it stay?
+- **Choice:** the bar stays wherever D1105 put it (by day, at the chosen row's left edge). The tick stays only on a row
+  picked from a list in a picker or the launcher: `PickRow`, the launcher's rows, Force Quit's list. It leaves the
+  kit's `SidebarItem` (Files, the Store, Notes, Calendar, the Components app) and Settings' pane rows. A sidebar's row
+  is a place you are in, not an answer you pick: its wash, its bar and its SemiBold name already say which. CO-9 says
+  so.
+- **Cost:** none in code beyond the two rows; a sidebar's chosen row by night is the deep tone alone again (no bar by
+  night, as D1105 had it), which is strong there.
+- **Undo:** put `ChosenTick` back at the end of `SidebarItem`'s and `PaneRow`'s chosen row, and CO-9's sentence.
+
+### D1221. [A1 r2] "Your turn" says less before it pushes anything into "…"
+
+- **Date:** 2026-12-02. `v10/r2-chrome` (r2's A1, the owner's and the lead's agreed call; reversible; amends D1130).
+- **Question:** the chip as built (the paused glyph, "Your turn", what is asked, Done) is about 420 points wide. On
+  the VM's bar, with Files in front and its extras in the row (keyboard, fan, weather), it sent those three into "…"
+  whenever a turn waited. The chip may never do that. What does it give up, and when?
+- **Choice:** the chip has three forms, widest first: as built; short, the paused glyph, "Your turn" and Done (no
+  task words, no window's name); and the paused glyph and Done alone. The bar measures each form as it draws it, as it
+  measures every item (`onLayout`), keeps each form's width apart, and wears the widest form that lets every item keep
+  its place (`fitStatus`: an item's `narrower` widths are worn a step at a time before anything goes into "…"). Only
+  past the narrowest form do the extras go, in their old order. A turn with other words is measured anew (`content`).
+  The paused glyph stays in every form: it is the mark's pause, and with Done it says which chip this is beside the
+  pink mark; the words' press (bring the window forward) and the full sentence for a screen reader stay too.
+- **Cost:** the short forms drop what is asked from the bar; the agents' panel and the launcher's Now row still say
+  it whole. A form never drawn is taken as 30 wide until it is, so a crowded bar can draw the chip a frame or two
+  in a wider form while it measures, as every new item is.
+- **Undo:** drop `forms` and `content` from `turnSlots`' slot; `fitStatus` without `narrower` is what it was.
+
+### D1222. [A6 r2] Keys hang below their controls, in the window's top layer; the Dock's above its tiles
+
+- **Date:** 2026-12-02. `v10/r2-chrome` (r2's A6, the owner's and the lead's agreed call; reversible; amends D1134).
+- **Question:** D1134 laid each keycap over its control, centred, because a key drawn inside a toolbar button and
+  hung below it would be painted over by the content under the toolbar (later in the tree). So while ❖ was held the
+  key hid the button's glyph, and the Dock's keys covered the top of their tiles. How do they hang below, as
+  power-user's `mock-keys` draws them, and stay on top?
+- **Choice:** a control's key hangs under it, centred, its top 4 under the control's foot, up to 12 past its sides
+  (`KEY_OVER`), drawn through a portal into the window's top layer, the one tooltips and pop-up menus use
+  (`useWindowLayer`, which `AppWindow` mounts after everything), at the control's bounds as laid out (a ruler as big
+  as the control, `keyPlace`); a segment's hangs by its track's inset (3) more, so a toolbar's keys sit on one line.
+  Outside a window's layer it hangs from the control itself. The Dock's slots wear theirs
+  above the tile, the side that faces the screen's middle (the Dock is at the screen's foot), the key's foot 4 over
+  the tile's top, in the room the Dock's surface keeps above its panel for a magnified icon and its label. Nothing at
+  rest, as before.
+- **Cost:** a ruler view per keyed control while ❖ is held, and the key shows a frame after the hold, once the
+  ruler is measured. A key hangs over the first rows of the content under the toolbar (as the mock draws it).
+- **Undo:** `KeyOver` back to an absolute overlay inset 0 in its control, `SLOT_KEY.up` back to half a keycap.
+
+### D1223. [A5 r2] The cut "All apps" was an agent's picture of its own sign mid-way: a picture of the screen waits for it
+
+- **Date:** 2026-12-03. `v10/r2-chrome` (r2's A5; reversible).
+- **Question:** the launcher's list foot sometimes cut its last row in half ("All apps"), in the roast's stills and in
+  the base too, and looked like the list's height transition settling short. What is it, and where is it fixed?
+- **Found in the VM:** nothing settles short. The person's own screenshot (⇧❖3) of the open launcher showed the list
+  whole. An agent's screenshot of it, as its first call, showed a new "Open now" row (the agent itself, "Taking a
+  screenshot") and the list cut at its old height; three tries in Dark cut it at three different heights; and the
+  same agent's next picture 1.5 s later, nothing new on screen, showed the list whole. The call itself puts the
+  agent's sign on screen as it starts (its row, its words, the mark's red dot), the list eases to its new height over
+  120 ms (mirin's `heightTransitionMs`, as asked), and the capture was taken a few milliseconds in, while the person
+  sees a short ease. The same is why "a run's very first screenshot may not have the mark yet".
+- **Choice:** fixed where the picture is taken. A session notes when its sign last changed (`SessionSign`: in sight or
+  not, its words, a sheet waiting, what it watches, from every publish), and a picture of the screen or of an area
+  waits until that sign has stood `SIGN_SETTLES_MS` (`MOTION.quick` + 80 ms for the hosts to draw it), through
+  `RunContext.signDrawn`. A picture taken when the sign hasn't changed lately is taken at once; a window's own
+  picture holds no sign and never waits. mirin's transition is right and stays as it is.
+- **Cost:** a picture of the screen right after the agent's sign changed (its first call, or another kind of call
+  before it) comes about 200 ms later.
+- **Undo:** drop the `signDrawn` wait in `run-screen.ts`; `SessionSign` can stay unused.
+
+### D1224. [M1 r2] A lighter veil on the snap ghost: 10 % by day, 20 % by night
+
+- **Date:** 2026-12-03. `v10/r2-chrome` (r2's M1, the owner's and the lead's agreed call; reversible; amends D1194).
+- **Question:** the snap ghost wears the dragged window's own picture under a wash of the accent, 22 % of its fill by
+  day and 40 % of its deep tone by night. Live, the wash dyed the whole window the accent's colour, so the window's own
+  picture, the point of M1, read as a purple block. How light?
+- **Tried live:** three strengths side by side in the VM, Settings dragged to the left edge over Mochi
+  (`items/M1-strengths-{light,dark}.png`): by day 14, 10 and 6 %, by night 28, 20 and 12 %.
+- **Choice:** 10 % by day, 20 % by night. At 10 % by day (22 % before) the dragged window's own picture reads through,
+  its white cards, coloured icons and words, while the slot still reads at a glance as the accent's preview; at 6 % its
+  cards are within a few percent of the real window's, so beside other windows it reads as a second copy of the window
+  and the ring alone has to carry it. By night 20 % (40 % before) keeps the slot distinct over Dark's true black without
+  dyeing the window purple; 12 % reads as a darker window. The ring (2.5 in the accent's ink) and the chip with the zone
+  map stay as they were: they say where it lands; the wash only says "the accent's".
+- **Cost:** none.
+- **Undo:** `VEIL` in `arrange/ghost.ts` back to `38` and `66`, and WI-10's numbers.

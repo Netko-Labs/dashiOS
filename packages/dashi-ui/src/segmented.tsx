@@ -160,7 +160,7 @@ function WindowSegment<T>({
           {option.label}
         </Text>
       )}
-      <KeyOver keys={option.keys} testID={`${testID}:key`} />
+      <KeyOver keys={option.keys} testID={`${testID}:key`} drop={SEGMENTED_WINDOW.inset + SEGMENTED_WINDOW.edge} />
     </View>
   );
 }

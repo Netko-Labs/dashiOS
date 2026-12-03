@@ -2,7 +2,8 @@
  * A sidebar row as System Settings draws it: an optional glyph tile, the
  * label, an optional count at the end, and an optional accessory (a row's
  * own action: an eject, a check, a More button); the chosen row takes the
- * one selection look (selection.tsx): a wash and a bar by day, the deep tone by night, a tick at its end.
+ * one selection look (selection.tsx): a wash and a bar by day, the deep tone by night. A sidebar's row is a place,
+ * not a pick from a list: it wears no tick (CO-9, decisions.md D1220).
  *
  * In the rail (LA-5), a sidebar folded to 56 when the content would get less
  * than its least, the row is its glyph centred in a 32 row, named by a
@@ -11,7 +12,7 @@
 
 import { Svg, Text, View } from "@mirinjs/metal";
 import { type ReactNode, useContext } from "react";
-import { ChosenBar, ChosenTick, rowLook } from "./selection.tsx";
+import { ChosenBar, rowLook } from "./selection.tsx";
 import { RADIUS, SPACE, useColors, useTextScale, WEIGHT, WindowFocusContext } from "./theme/index.ts";
 import { TILE_SIZE, Tile } from "./tile.tsx";
 import { useTooltip } from "./tooltip.tsx";
@@ -113,7 +114,6 @@ export function SidebarItem({ label, selected, onPress, testID, tile, glyph, til
           {badge !== undefined && <Text style={{ fontSize: type.secondary.size, color: look.quiet }}>{badge}</Text>}
         </View>
       )}
-      {selected && !rail && <ChosenTick testID={`${testID}:tick`} />}
       {!rail && accessory !== undefined && (
         <View testID={`${testID}:accessory`} style={{ flexShrink: 0, flexDirection: "row", alignItems: "center" }}>
           {accessory}

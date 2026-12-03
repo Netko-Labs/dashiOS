@@ -17,10 +17,10 @@ import { settle } from "./support/time.ts";
 
 interface Node {
   props?: Record<string, unknown>;
-  children?: Node[];
+  children?: (Node | string)[];
 }
 
-const all = (node: Node): Node[] => [node, ...(node.children ?? []).flatMap(all)];
+const all = (node: Node | string): Node[] => (typeof node === "string" ? [] : [node, ...(node.children ?? []).flatMap(all)]);
 const fake = (): NativeTransport & { trees: string[] } => {
   const trees: string[] = [];
   return { trees, send: (tree) => void trees.push(tree), onEvent() {}, onClose() {}, simulate() {}, close() {} };
@@ -110,4 +110,23 @@ test("window-rings is the compositor's, documented, and nothing lays a pill over
   expect(doc).toContain("| `window-rings` |");
   const sheets = readFileSync(join(repo, "packages/shell/src/agent-sheets/agent-sheets.tsx"), "utf8");
   expect(sheets).not.toContain('spawnShellHost({\n          title: "Your turn"');
+});
+
+test("each form keeps Done and the press that brings the window forward; only the words go (D1221)", async () => {
+  const words = (node: Node): string[] => all(node).flatMap((each) => (each.children ?? []).filter((child): child is string => typeof child === "string"));
+  for (const [form, said] of [
+    ["full", ["Your turn", "choose where the tram map goes", "Done"]],
+    ["short", ["Your turn", "Done"]],
+    ["done", ["Done"]],
+  ] as const) {
+    const host = fake();
+    const root = render(<TurnChip turn={turn(1)} form={form} onDone={() => {}} onShow={() => {}} />, host);
+    await settle();
+    const tree = JSON.parse(host.trees.at(-1) ?? "{}") as Node;
+    expect(words(tree)).toEqual([...said]);
+    const ids = all(tree).map((node) => node.props?.id);
+    expect(ids).toContain(root.nodeId("turn-chip-done"));
+    expect(ids).toContain(root.nodeId("turn-chip-words"));
+    root.unmount();
+  }
 });

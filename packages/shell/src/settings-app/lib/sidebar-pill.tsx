@@ -6,7 +6,6 @@
 
 import {
   ChosenBar,
-  ChosenTick,
   Knob,
   ON_COLOUR,
   pill,
@@ -31,9 +30,10 @@ const PANE_ROW = { afterKnob: 9, end: SPACE.gap, where: 84, badge: 18, glyph: 15
  * A pane: its glyph on a tile of the pane's colour (SE-18: white on the
  * colour's Light tone by day, on its deep glyph tone by night, rounded like a
  * knob, 8 on 26), its name, a count at the end. Chosen, it is the chosen row
- * (CO-9, SE-2: by day a wash of the accent under the text, by night its deep
- * tone under white; a neutral wash while the window has no focus), and its
- * tile stays as it is. A search result sits on its pane's tile and says its
+ * (CO-9, SE-2: by day a wash of the accent under the text and a bar beside
+ * the pill, by night its deep tone under white; a neutral wash while the
+ * window has no focus; no tick, a pane is a place: D1220), and its tile
+ * stays as it is. A search result sits on its pane's tile and says its
  * pane at the end (`where`), and Agents its count of agents waiting for you
  * (`badge`).
  */
@@ -107,7 +107,6 @@ export function PaneRow({
         </View>
       )}
       {badge !== undefined && badge > 0 && <Waiting testID={`${testID}:badge`} count={badge} />}
-      {selected && <ChosenTick testID={`${testID}:tick`} />}
     </View>
   );
 }
