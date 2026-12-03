@@ -46,6 +46,8 @@ test("the pebble is two pictures that meet in its straight band: a long body and
   // The cap is the right half of a pill 22 wide: its left half lies outside the picture.
   expect(cap).toContain('<rect x="-11" width="22" height="22" rx="11"');
   expect(cap).toContain('<rect x="-10.5" y="0.5" width="21" height="21" rx="10.5" fill="none" stroke="#3D3F56" stroke-opacity="0.12" stroke-width="1"/>');
+  // A cap a pixel wider keeps a pixel of the band before its round end.
+  expect(pebbleParts(WINDOW_LIGHTS.light.pebble, WINDOW_LIGHTS.light.edge, false, 12).cap).toContain('viewBox="0 0 12 22"><rect x="-10" width="22"');
   // Behind a window not in front, the fill is half there; the edge stays.
   const behind = pebbleParts(WINDOW_LIGHTS.dark.pebble, WINDOW_LIGHTS.dark.edge, true);
   expect(behind.body).toContain('fill="#1F1F23" fill-opacity="0.45"');

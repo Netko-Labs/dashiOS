@@ -77,17 +77,18 @@ export const PEBBLE = { width: 64, height: 22, left: 8, body: 128 } as const;
 /**
  * The pebble in two pictures, so it spans however many buttons a window has
  * (a dialog may have close alone): its body, a long pill whose right end is
- * cut off where the buttons end, and its right end, the cap, half its height
- * wide, drawn after them. Each is the fill (half there behind a window not in
- * front, as paint.rs's palette halves it) and the edge, a hairline inside it
- * (comp's `rounded_ring`); where they meet, both are the straight band.
+ * cut off where the buttons end, and its right end, the cap, `cap` wide (half
+ * its height, or a pixel or two of its band more), drawn after them. Each is
+ * the fill (half there behind a window not in front, as paint.rs's palette
+ * halves it) and the edge, a hairline inside it (comp's `rounded_ring`);
+ * where they meet, both are the straight band.
  */
-export function pebbleParts(fill: string, edge: string, behind: boolean): { body: string; cap: string } {
+export function pebbleParts(fill: string, edge: string, behind: boolean, cap: number = PEBBLE.height / 2): { body: string; cap: string } {
   const { height } = PEBBLE;
   const round = height / 2;
   const alpha = (fill.length === 9 ? Number.parseInt(fill.slice(7, 9), 16) : 255) / (behind ? 2 : 1);
   const pill = (x: number, width: number): string =>
     `<rect x="${x}" width="${width}" height="${height}" rx="${round}" fill="${fill.slice(0, 7)}" fill-opacity="${num(alpha / 255)}"/>` +
     `<rect x="${x + 0.5}" y="0.5" width="${width - 1}" height="${height - 1}" rx="${round - 0.5}" fill="none" ${paint(edge, "stroke")} stroke-width="1"/>`;
-  return { body: svg(PEBBLE.body, height, pill(0, PEBBLE.body)), cap: svg(round, height, pill(-round, height)) };
+  return { body: svg(PEBBLE.body, height, pill(0, PEBBLE.body)), cap: svg(cap, height, pill(cap - height, height)) };
 }

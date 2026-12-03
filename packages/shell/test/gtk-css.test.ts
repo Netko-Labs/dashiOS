@@ -32,7 +32,7 @@ test("GTK 4's block paints each mode's shapes, Dark's under the dark media query
       ["windowcontrols { background-image:", false],
       ["windowcontrols:backdrop { background-image:", true],
     ] as const) {
-      const { body, cap } = pebbleParts(lights.pebble, lights.edge, behind);
+      const { body, cap } = pebbleParts(lights.pebble, lights.edge, behind, 12);
       expect(picturesIn(line(selector))).toEqual([body, cap]);
     }
     expect(part).toContain(`windowcontrols > button > image { background-color: ${lights.rest}; }`);
@@ -55,7 +55,7 @@ test("GTK 4's pebble is comp's, 64 x 22 from 8 px in whatever the header bar's h
   const px = (text: string, property: string) => (new RegExp(`\\b${property}: ([-0-9 px.]+);`).exec(text)?.[1] ?? "").split(" ").map(Number.parseFloat);
   const controls = rule("windowcontrols");
   expect(controls).toContain("background-position: left center, right center;");
-  expect(controls).toContain("background-size: 128px 22px, 11px 22px;");
+  expect(controls).toContain("background-size: 128px 22px, 12px 22px;");
   expect(controls).toContain("background-clip: content-box, padding-box;");
   const [, cap = 0] = px(controls, "padding");
   const button = rule("windowcontrols > button");
@@ -71,6 +71,8 @@ test("GTK 4's pebble is comp's, 64 x 22 from 8 px in whatever the header bar's h
   expect(first + wide / 2).toBe(12);
   expect(pebble(3) - (first + 2 * wide + wide / 2)).toBe(12);
   expect(block).toContain("windowcontrols.start { margin-left: 2px; }");
+  // Where the cap meets the body: 20, 40 or 60 from the window's edge (the controls start 8 in), whole pixels at 1.25 to 2.
+  expect([1, 2, 3].map((n) => 8 + pebble(n) - cap)).toEqual([20, 40, 60]);
 });
 
 test("GTK 3's block paints the mode in force: the pebble two pictures in the buttons' box, each lit shape its glyph", () => {

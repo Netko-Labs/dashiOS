@@ -22,8 +22,13 @@ import { CONTROLS, type Control, colorOf, glyphSvg, HOVER_SCALE, PEBBLE, pebbleP
 /** A button's box around its shape: 14 wide, so centres fall 20 apart with the padding. */
 const SLOT = 14;
 const REACH = 3;
-/** The pebble's cap: its right end, half its height wide, in the controls' right padding. */
-const CAP = PEBBLE.height / 2;
+/**
+ * The pebble's cap, in the controls' right padding: its right end and a pixel
+ * of its band, 12 wide, so where it meets the body falls 20 px apart from the
+ * window's edge (20, 40, 60), a whole pixel at every quarter scale, and GTK 4,
+ * which draws at the screen's own scale, shows no seam there.
+ */
+const CAP = 12;
 /** The room between the pebble's ends and the first and last buttons: their shapes' centres 12 from its ends, as comp's. */
 const END = 2;
 /** Where the controls start: libadwaita's and adw-gtk3's header bars (and GTK's own) start their content 6 px in; comp's pebble starts at 8. */
@@ -34,7 +39,7 @@ const dataUrl = (picture: string): string => `url("data:image/svg+xml;base64,${B
 
 /** The pebble's two pictures, for `background-image`: whole, or half there behind a window not in front. */
 function pebble(lights: WindowLights, behind: boolean): string {
-  const { body, cap } = pebbleParts(lights.pebble, lights.edge, behind);
+  const { body, cap } = pebbleParts(lights.pebble, lights.edge, behind, CAP);
   return `${dataUrl(body)}, ${dataUrl(cap)}`;
 }
 
