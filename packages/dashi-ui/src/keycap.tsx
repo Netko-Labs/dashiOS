@@ -8,9 +8,10 @@
  * - `quiet`: at a list row's end or in a panel's head, the sub's words on no
  *   fill, the separator's hairline (the agents' panel, the launcher's rows);
  * - `lit`: on the chosen row's fill, its words and a hairline of them (CO-9);
- * - `raised`: laid over something else (❖ held: over a window's controls and
- *   the Dock's keys), so it reads over any picture: regular glass's solid twin
- *   under it, the text's words, the hairline and the `sm` shadow (DE-1).
+ * - `raised`: laid over something else (❖ held: hung under a window's
+ *   controls, over the content there, and above the Dock's tiles: D1222), so
+ *   it reads over any picture: regular glass's solid twin under it, the
+ *   text's words, the hairline and the `sm` shadow (DE-1).
  */
 
 import { View } from "@mirinjs/metal";
