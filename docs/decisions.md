@@ -11771,3 +11771,28 @@ short words, as the rulebook is written.
   close stays instant (the window's picture is gone when it closes).
 - **Cost:** a window opening is drawn as a picture, scaled, for its first 300 ms.
 - **Undo:** revert the M2 commit; without `rise` the compositor maps windows as before.
+
+### D1250. [X1 r2] The frames' controls are the default; the ink slider, the hollow off switch and the 3:1 edges live under Increase contrast
+
+- **Date:** 2026-12-02. `v10/r2-access` (r2's X1; reversible; the kit's `switch.tsx` `offDress`, `panel/parts.tsx`
+  `TrackEdge`, `theme/controls.ts` `contrastControls`, `segmented.tsx`, `search-field.tsx`, `search-rest.tsx`; Settings'
+  Increase contrast row).
+- **Question:** the owner rejected X1 (D1161) as the default look; the lead wanted to keep the slider and fix the
+  switch. The agreed call (r2-plan): by default controls look as they did before X1, and the ink slider, the hollow
+  off switch and the 3:1 control edges appear only while Accessibility's Increase contrast is on, with the panes'
+  hairlines X1 already put there (D1162).
+- **Choice:** gated in the components, not reverted in history. By default the kit draws as on `9986b09e`: a slider
+  filled white by day under no outline, an off switch a filled track under a white knob (on glass the glass edge round
+  it, the panel look's knob muted), the inks look off on the line, no edge on a segmented track or a search field (at
+  rest too). Under Increase contrast the same components wear X1's dress: `contrastControls` fills a slider with the
+  text's ink by day under white words (milk by night, as always), `TrackEdge` outlines its track, `offDress` makes every
+  off switch hollow (an outline and a knob in the sub), segmented tracks and search fields take the 1 pt control edge.
+  The panes' hairlines, Settings' cards and Control Center's tiles keep D1162's edges. Add words and shapes' marks sit
+  inside whatever edge a switch wears. Settings' row says "Glass, cards and controls keep an edge you can see."
+- **Why:** the owner judges the default by eye and chose the frames' controls; a person who needs edges turns them
+  on once, in Accessibility, and gets every 3:1 edge X1 measured together.
+- **Cost:** by default the controls hold less than CO-6's 3:1 for a control's edge (a Light slider's white fill
+  1.32:1 on lilac glass, an off switch 1.68:1 by night, segmented tracks 1.5:1, search fields 1.15:1); CO-6 now says
+  so, as the owner's call.
+- **Undo:** have those components read `true` for Increase contrast (or revert this commit, which brings X1's dress
+  back as the default).

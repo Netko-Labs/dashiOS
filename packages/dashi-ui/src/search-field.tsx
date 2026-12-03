@@ -20,7 +20,7 @@ import type { Look } from "./button-measures.ts";
 import { CLEAR as CLEAR_GLYPH, SEARCH } from "./glyphs.ts";
 import { OnPanelCard, panelFieldGround, useControlColors } from "./panel/index.ts";
 import { boxOf, RestBox } from "./search-rest.tsx";
-import { pill, RADIUS, SPACE, useColors, useTextScale } from "./theme/index.ts";
+import { CLEAR, pill, RADIUS, SPACE, useColors, useIncreaseContrast, useTextScale } from "./theme/index.ts";
 
 /** The field's measures (VS-7, UI-11): 210 wide, shrinking to 96; the placeholder turns short under 140. */
 export const SEARCH_FIELD = { width: 210, least: 96, shortBelow: 140, height: 28, glyph: 15, inset: SPACE.m, gap: SPACE.s, clear: 18 } as const;
@@ -154,6 +154,7 @@ function Input({
   selected: { start: number; end: number } | null;
 }) {
   const colors = useColors();
+  const contrast = useIncreaseContrast();
   const { testID, value, onChangeText, placeholder, autoFocus, variant, onKeyPress, onSubmit } = props;
   return (
     <TextInput
@@ -179,8 +180,9 @@ function Input({
         borderRadius: look.radius,
         color: colors.text,
         backgroundColor: look.ground,
-        // A field keeps its 3:1 edge (D1161, CO-6), the ring's lavender while it has the keyboard.
-        borderColor: colors.controlEdge,
+        // Under Increase contrast a field keeps a 3:1 edge (D1161, D1250, CO-6); the ring's lavender while it has the
+        // keyboard, always.
+        borderColor: contrast ? colors.controlEdge : CLEAR,
         focusBorderColor: colors.focusRing,
       }}
     />

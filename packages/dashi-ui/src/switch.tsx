@@ -2,14 +2,15 @@
  * An on/off switch for a setting that acts the moment it changes (UI-10: a
  * yes or no that goes with an answer is a Checkbox). On is the one "on"
  * (CO-1). The window look is the Mac's pill, 38 × 22, its white knob at the
- * end; the panel look is Settings' and Control Center's, 46 × 28. Off, every
- * look is hollow (D1161, CO-6): an outline in the sub, which holds 3:1 and
- * more on every ground, round a knob of the same colour, so off is an edge
- * and a shape, never a track barely apart from its card (it was a filled
- * track under a white knob, D1076). Held, it deepens; disabled, the whole
- * switch is dimmed (UI-4). The inks look is the widget area's (CO-11: a
- * control in a widget is the kit's): 36 × 20, on in the accent under a white
- * knob. With Add words and shapes (Settings › Accessibility, D1164) every
+ * end; the panel look is Settings' and Control Center's, 46 × 28. Off, both
+ * fill their track under a white knob, as the Mochi frames draw it (D1076);
+ * on glass an outline instead (CO-6). Under Increase contrast (Settings ›
+ * Accessibility, D1250) every look is hollow when off, on every ground
+ * (D1161): an outline in the sub, which holds 3:1 and more, round a knob of
+ * the same colour. Held, it deepens; disabled, the whole switch is dimmed
+ * (UI-4). The inks look is the widget area's (CO-11: a control in a widget
+ * is the kit's): 36 × 20, on in the accent under a white knob, off on the
+ * line. With Add words and shapes (Settings › Accessibility, D1164) every
  * switch shows a mark beside its knob: a bar when on, a ring when off.
  */
 
@@ -18,15 +19,15 @@ import { useContext } from "react";
 import type { Look } from "./button-measures.ts";
 import { ControlName } from "./control-name.ts";
 import { useControlState } from "./control-state.tsx";
-import { useFocusGap } from "./frosted.tsx";
+import { useFocusGap, useOnGlass } from "./frosted.tsx";
 import { useControlColors } from "./panel/index.ts";
-import { CLEAR, KNOB, onOf, pill, SHADOW, useColors, useWordsAndShapes } from "./theme/index.ts";
+import { CLEAR, type ControlPalette, KNOB, onOf, type Palette, pill, SHADOW, useColors, useIncreaseContrast, useWordsAndShapes } from "./theme/index.ts";
 
-/** The window look: 38 × 22, an 18 knob 2 in, off an outline 1.5. */
-export const SWITCH = { width: 38, height: 22, knob: 18, inset: 2, edge: 1.5 } as const;
-/** The panel look: 46 × 28, a 20 knob 4 in, off an outline 2. */
-export const PANEL_SWITCH = { width: 46, height: 28, knob: 20, inset: 4, edge: 2 } as const;
-/** The inks look (the widget area): 36 × 20, a 16 knob 2 in, off an outline 1.5. */
+/** The window look: 38 × 22, an 18 knob 2 in; off on glass an outline 1, hollow under Increase contrast 1.5. */
+export const SWITCH = { width: 38, height: 22, knob: 18, inset: 2, glassEdge: 1, edge: 1.5 } as const;
+/** The panel look: 46 × 28, a 20 knob 4 in; off on glass, or hollow under Increase contrast, an outline 2. */
+export const PANEL_SWITCH = { width: 46, height: 28, knob: 20, inset: 4, glassEdge: 2, edge: 2 } as const;
+/** The inks look (the widget area): 36 × 20, a 16 knob 2 in; hollow under Increase contrast, an outline 1.5. */
 export const INKS_SWITCH = { width: 36, height: 20, knob: 16, inset: 2, edge: 1.5 } as const;
 /**
  * Add words and shapes' marks (D1164), in the room the knob leaves: on, a bar `bar` wide and `tall` of the track's
@@ -34,20 +35,29 @@ export const INKS_SWITCH = { width: 36, height: 20, knob: 16, inset: 2, edge: 1.
  */
 export const SWITCH_MARK = { bar: 1.5, tall: 0.4, ring: 0.36, line: 1.5 } as const;
 
-/** Where a mark sits: centred in the room beside the knob, `size` across, in a switch of measures `m`, on or off. */
-function markPlace(m: { width: number; height: number; knob: number; inset: number; edge: number }, on: boolean, size: number): { left: number; top: number } {
-  const room = m.width - 2 * m.inset - m.knob;
-  // Off, the outline takes its width from the inset, and what is inside is placed inside it.
-  const inside = on ? 0 : m.edge;
-  const left = (on ? m.inset : m.inset + m.knob) + (room - size) / 2 - inside;
-  return { left, top: (m.height - size) / 2 - inside };
+/** A switch's measures, whichever its look. */
+interface SwitchMeasures {
+  width: number;
+  height: number;
+  knob: number;
+  inset: number;
 }
 
-/** The mark itself: a bar on, a ring off. */
-function SwitchMark({ m, on, ink }: { m: { width: number; height: number; knob: number; inset: number; edge: number }; on: boolean; ink: string }) {
+/**
+ * Where a mark sits: centred in the room beside the knob, `size` across, in a switch of measures `m`, on or off. An
+ * outline (`edge` wide, off) takes its width from the inset, and what is inside is placed inside it.
+ */
+function markPlace(m: SwitchMeasures, on: boolean, size: number, edge: number): { left: number; top: number } {
+  const room = m.width - 2 * m.inset - m.knob;
+  const left = (on ? m.inset : m.inset + m.knob) + (room - size) / 2 - edge;
+  return { left, top: (m.height - size) / 2 - edge };
+}
+
+/** The mark itself: a bar on, a ring off (inside the outline `edge` wide the switch wears, if any). */
+function SwitchMark({ m, on, ink, edge }: { m: SwitchMeasures; on: boolean; ink: string; edge: number }) {
   if (on) {
     const tall = m.height * SWITCH_MARK.tall;
-    const at = markPlace(m, true, SWITCH_MARK.bar);
+    const at = markPlace(m, true, SWITCH_MARK.bar, 0);
     return (
       <View
         testID="switch-mark-on"
@@ -64,7 +74,7 @@ function SwitchMark({ m, on, ink }: { m: { width: number; height: number; knob: 
     );
   }
   const ring = m.height * SWITCH_MARK.ring;
-  const at = markPlace(m, false, ring);
+  const at = markPlace(m, false, ring, edge);
   return (
     <View
       testID="switch-mark-off"
@@ -100,6 +110,38 @@ export interface SwitchProps {
   lit?: boolean;
 }
 
+/** How a switch looks off: its track, its knob, the outline it wears (none: 0) and whether its knob is raised. */
+interface OffDress {
+  track: string;
+  knob: string;
+  edge: number;
+  edgeColour: string;
+  raised: boolean;
+}
+
+/**
+ * The off look (UI-10). By default the Mochi frames' (D1076): the track filled under a white knob, the panel look's
+ * raised, the inks look's on the line; on glass an outline round the track instead (CO-6), the panel look's knob muted.
+ * Under Increase contrast every look is hollow on every ground (D1161, D1250): an outline and a knob in the sub (on
+ * glass, the glass twin's sub, which the floor holds), the track clear; held, a soft fill.
+ */
+function offDress(look: Look | "inks", pressed: boolean, where: { glass: boolean; contrast: boolean }, colors: Palette, panel: ControlPalette): OffDress {
+  const ink = look === "panel" ? panel.muted : colors.textMuted;
+  if (where.contrast) {
+    const m = look === "panel" ? PANEL_SWITCH : look === "inks" ? INKS_SWITCH : SWITCH;
+    const track = pressed ? (look === "panel" ? panel.knobOff : colors.pressed) : CLEAR;
+    return { track, knob: ink, edge: m.edge, edgeColour: ink, raised: false };
+  }
+  if (look === "inks") return { track: colors.separator, knob: KNOB, edge: 0, edgeColour: CLEAR, raised: false };
+  if (where.glass) {
+    const track = look === "panel" ? (pressed ? panel.knobOff : CLEAR) : pressed ? colors.pressed : CLEAR;
+    const panelLook = look === "panel";
+    const edgeColour = panelLook ? (panel.edge ?? panel.muted) : colors.controlEdge;
+    return { track, knob: panelLook ? panel.muted : KNOB, edge: panelLook ? PANEL_SWITCH.glassEdge : SWITCH.glassEdge, edgeColour, raised: !panelLook };
+  }
+  return { track: pressed ? colors.pressed : colors.track, knob: KNOB, edge: 0, edgeColour: CLEAR, raised: true };
+}
+
 export function Switch({ on, testID, onChange, disabled, focused, focusable = true, label, look = "window", lit = false }: SwitchProps) {
   const colors = useColors();
   const panel = useControlColors();
@@ -110,16 +152,14 @@ export function Switch({ on, testID, onChange, disabled, focused, focusable = tr
   const shade = onOf(colors);
   const onFill = state.pressed ? colors.selectionPressed : shade.on;
   const m = look === "panel" ? PANEL_SWITCH : look === "inks" ? INKS_SWITCH : SWITCH;
-  // Off is hollow in every look and on every ground (D1161): the outline and the knob in the sub (on glass, the glass
-  // twin's sub, which the floor holds), the track clear; held, a soft fill.
-  const offEdge = !on;
-  const offInk = look === "panel" ? panel.muted : colors.textMuted;
+  const off = offDress(look, state.pressed, { glass: useOnGlass() !== null, contrast: useIncreaseContrast() }, colors, panel);
   const gap = useFocusGap(on, shade.onInk);
   const onLit = lit && on;
-  const offTrack = state.pressed ? (look === "panel" ? panel.knobOff : colors.pressed) : CLEAR;
-  const track = onLit ? shade.onInk : on ? onFill : offTrack;
-  const knob = !on ? offInk : look === "inks" ? KNOB : onLit ? shade.on : look === "panel" ? shade.onInk : KNOB;
-  const raised = on && look === "window";
+  const track = on ? (onLit ? shade.onInk : onFill) : off.track;
+  const knob = on ? (look === "inks" ? KNOB : onLit ? shade.on : look === "panel" ? shade.onInk : KNOB) : off.knob;
+  const raised = on ? look === "window" : off.raised;
+  const edge = on ? 0 : off.edge;
+  const offInk = look === "panel" ? panel.muted : colors.textMuted;
   const marked = useWordsAndShapes();
   return (
     <View
@@ -137,12 +177,12 @@ export function Switch({ on, testID, onChange, disabled, focused, focusable = tr
         flexShrink: 0,
         borderRadius: pill(m.height),
         // The outline takes its width from the inset, so the knob sits where it does when on.
-        padding: offEdge ? m.inset - m.edge : m.inset,
+        padding: m.inset - edge,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: on ? "flex-end" : "flex-start",
         backgroundColor: track,
-        ...(offEdge ? { borderWidth: m.edge, borderColor: offInk } : {}),
+        ...(edge > 0 ? { borderWidth: edge, borderColor: off.edgeColour } : {}),
         ...gap,
         opacity: state.opacity,
         focusRingColor: colors.focusRing,
@@ -157,7 +197,7 @@ export function Switch({ on, testID, onChange, disabled, focused, focusable = tr
           ...(raised ? { shadow: SHADOW.sm } : {}),
         }}
       />
-      {marked ? <SwitchMark m={m} on={on} ink={on ? (onLit ? shade.on : shade.onInk) : offInk} /> : null}
+      {marked ? <SwitchMark m={m} on={on} ink={on ? (onLit ? shade.on : shade.onInk) : offInk} edge={edge} /> : null}
     </View>
   );
 }

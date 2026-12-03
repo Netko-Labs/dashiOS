@@ -178,7 +178,7 @@ export const APPEARANCE_ROWS = [
     id: "accessibility/increase-contrast",
     glyph: CONTRAST,
     title: "Increase contrast",
-    detail: "Glass, cards and tiles keep an edge you can see.",
+    detail: "Glass, cards and controls keep an edge you can see.",
     keywords: ["contrast", "high contrast", "edges", "borders", "outlines", "low vision", "accessibility"],
     kind: "switch",
     value: storedSwitch("appearance", "increaseContrast", false),
