@@ -11779,13 +11779,16 @@ short words, as the rulebook is written.
 - **Question:** M4 (D1192) dressed GTK 4's `windowcontrols` as the pebble, but GTK gives that node the whole height of
   the header bar's row (34 of libadwaita's 47), so the pebble could not be comp's 64 × 22 pill; and a reached shape
   lit without its glyph: the icon was hidden and nothing drew the × or the arrow.
-- **Choice:** the pebble is the buttons. GTK centres each button in the row whatever its height, so each is a slice
-  of one 64 × 22 pill: 14 wide around its shape, 22 tall with the pebble's 1 px edge as its border, the first and the
-  last 2 px longer and rounded, starting 8 px in (the header bar's content starts 6 in), the shapes centred at 20, 40
-  and 60 as comp's. The image is the shape; reached, it lights in its colour, grows 1.18 and wears comp's glyph,
-  drawn by `gtk-shapes.ts` as an SVG of paint.rs's strokes and given inline (GTK 4 reads `data:` URLs). Behind a
-  window not in front, faint shapes in a half pebble, as paint.rs's palette. The same rules dress libadwaita apps and
-  plain GTK 4 apps with a `GtkHeaderBar`: both draw `GtkWindowControls`.
+- **Choice:** the pebble is two pictures centred in the controls, so it is 22 tall whatever the row's height: its
+  body, a long pill cut off where the buttons end (clipped to the controls' content box), and its right end, the
+  cap, in the controls' 11 px right padding; the first and last buttons sit 2 and -9 px in, so a window with three
+  buttons has comp's 64 × 22 pebble from 8 px in, its shapes at 20, 40 and 60 (the header bar's content starts 6
+  in), and a dialog with close alone a pebble 24 wide around it. The image is the shape; reached, it lights in its
+  colour, grows 1.18 and wears comp's glyph. Pictures and glyph are SVGs `gtk-shapes.ts` draws (paint.rs's pebble,
+  edge and strokes), given inline (GTK 4 reads `data:` URLs). Behind a window not in front, faint shapes in a half
+  pebble, as paint.rs's palette. The same rules dress libadwaita apps and plain GTK 4 apps with a `GtkHeaderBar`:
+  both draw `GtkWindowControls`. First built as the buttons' own backgrounds, which the VM showed 33 tall: GTK
+  centres the image, not the button, which fills the row.
 - **Cost:** CSS in the block Dashi already writes; MIT, no package. The header bar stays the app's (47 in
   libadwaita), so the pebble sits in a taller row than comp's 28 or 38. A Flatpak sees it only through the override
   Dashi already sets (apps.ts). An app that hides GTK's controls and draws its own keeps its own.

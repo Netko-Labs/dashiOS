@@ -5,40 +5,37 @@
  * query from the portal.
  *
  * GTK 4 draws each control as a `button` holding an `image`
- * (GtkWindowControls, in GtkHeaderBar and AdwHeaderBar alike). The controls
- * are as tall as the header bar (47 in libadwaita, where comp's bar is 28 and
- * a unified toolbar 38), but each button is centred in it, so the pebble is
- * the buttons themselves: three slices of one 64 × 22 pill (paint.rs
- * `PEBBLE`), its ends rounded on the first and the last, its edge their
- * border, starting 8 px in as comp's does. The image is the shape, sized and
- * rounded per control, its icon hidden; reached, it lights in its colour,
- * grows 1.18 and wears its glyph, an SVG inline (GTK 4 reads `data:` URLs).
+ * (GtkWindowControls, in GtkHeaderBar and AdwHeaderBar alike), and gives the
+ * controls and their buttons the header bar's whole height (47 in libadwaita,
+ * where comp's bar is 28 and a unified toolbar 38); only the image is centred.
+ * So the pebble is two pictures centred in the controls, 22 tall whatever the
+ * height: its body, cut off where the buttons end, and its cap after them
+ * (gtk-shapes.ts `pebbleParts`), from 8 px in as comp's, as wide as the
+ * buttons there are. The image is the shape, sized and rounded per control,
+ * its icon hidden; reached, it lights in its colour, grows 1.18 and wears its
+ * glyph, an SVG inline (GTK 4 reads `data:` URLs).
  */
 
 import { WINDOW_LIGHTS, type WindowLights } from "@dashi/ui";
-import { CONTROLS, type Control, colorOf, glyphSvg, HOVER_SCALE, SHAPES } from "./gtk-shapes.ts";
+import { CONTROLS, type Control, colorOf, glyphSvg, HOVER_SCALE, PEBBLE, pebbleParts, SHAPES } from "./gtk-shapes.ts";
 
 /** A button's box around its shape: 14 wide, so centres fall 20 apart with the padding. */
 const SLOT = 14;
 const REACH = 3;
-/** The pebble (paint.rs `PEBBLE`): 22 tall, its ends 2 px further out than a middle slice's, 64 wide in all. */
-const PEBBLE_HEIGHT = 22;
-const PEBBLE_END = 2;
-/** Its edge, a hairline inside it (comp's `rounded_ring`). */
-const EDGE = 1;
+/** The pebble's cap: its right end, half its height wide, in the controls' right padding. */
+const CAP = PEBBLE.height / 2;
+/** The room between the pebble's ends and the first and last buttons: their shapes' centres 12 from its ends, as comp's. */
+const END = 2;
 /** Where the controls start: libadwaita's and adw-gtk3's header bars (and GTK's own) start their content 6 px in; comp's pebble starts at 8. */
-const LEAD = 2;
+const LEAD = PEBBLE.left - 6;
 
 /** A picture as a CSS url GTK 4 reads inline. */
 const dataUrl = (picture: string): string => `url("data:image/svg+xml;base64,${Buffer.from(picture).toString("base64")}")`;
 
-/** A colour with its alpha halved: the pebble behind a window not in front (paint.rs `palette`). */
-export function halfThere(hex: string): string {
-  const alpha = hex.length === 9 ? Number.parseInt(hex.slice(7, 9), 16) : 255;
-  return `${hex.slice(0, 7)}${Math.floor(alpha / 2)
-    .toString(16)
-    .padStart(2, "0")
-    .toUpperCase()}`;
+/** The pebble's two pictures, for `background-image`: whole, or half there behind a window not in front. */
+function pebble(lights: WindowLights, behind: boolean): string {
+  const { body, cap } = pebbleParts(lights.pebble, lights.edge, behind);
+  return `${dataUrl(body)}, ${dataUrl(cap)}`;
 }
 
 /** The shape reached: lit in its colour, under its glyph (none on the bar). */
@@ -48,11 +45,11 @@ function lit(control: Control, lights: WindowLights): string {
   return `windowcontrols > button.${control}:hover > image { background-color: ${colorOf(lights, control)};${picture} }`;
 }
 
-/** One mode's colours: the pebble and its edge, the shapes asleep in ink, faint behind a window not in front, the one reached lit. */
+/** One mode's colours: the pebble, the shapes asleep in ink, faint in a half pebble behind a window not in front, the one reached lit. */
 function gtk4ShapeColors(lights: WindowLights): string {
   return [
-    `windowcontrols > button { background-color: ${lights.pebble}; border-color: ${lights.edge}; }`,
-    `windowcontrols > button:backdrop { background-color: ${halfThere(lights.pebble)}; }`,
+    `windowcontrols { background-image: ${pebble(lights, false)}; }`,
+    `windowcontrols:backdrop { background-image: ${pebble(lights, true)}; }`,
     `windowcontrols > button > image { background-color: ${lights.rest}; }`,
     `windowcontrols > button:backdrop > image { background-color: ${lights.inactive}; }`,
     ...CONTROLS.map((control) => lit(control, lights)),
@@ -67,24 +64,30 @@ function shapeRules(control: Control): string {
 
 /** The block's rules for libadwaita and GTK 4, Light's colours and Dark's under the dark media query. */
 export function gtk4Rules(): string {
-  const inner = PEBBLE_HEIGHT - 2 * EDGE;
-  const vertical = (inner - (SLOT + 2)) / 2;
-  return `windowcontrols { border-spacing: 0; padding: 0; background: none; box-shadow: none; }
+  return `windowcontrols {
+  border-spacing: 0;
+  padding: 0 ${CAP}px 0 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: left center, right center;
+  background-size: ${PEBBLE.body}px ${PEBBLE.height}px, ${CAP}px ${PEBBLE.height}px;
+  background-origin: padding-box;
+  background-clip: content-box, padding-box;
+  box-shadow: none;
+}
 windowcontrols.start { margin-left: ${LEAD}px; }
 windowcontrols.end { margin-right: ${LEAD}px; }
 windowcontrols > button {
   min-width: ${SLOT}px;
-  min-height: ${SLOT + 2}px;
-  padding: ${vertical}px ${REACH}px;
+  min-height: ${SLOT}px;
+  padding: ${REACH}px;
   margin: 0;
-  border-style: solid;
-  border-width: ${EDGE}px 0;
-  border-radius: 0;
-  background-image: none;
+  border: none;
+  background: none;
   box-shadow: none;
 }
-windowcontrols > button:first-child { border-left-width: ${EDGE}px; padding-left: ${REACH + PEBBLE_END - EDGE}px; border-top-left-radius: ${PEBBLE_HEIGHT / 2}px; border-bottom-left-radius: ${PEBBLE_HEIGHT / 2}px; }
-windowcontrols > button:last-child { border-right-width: ${EDGE}px; padding-right: ${REACH + PEBBLE_END - EDGE}px; border-top-right-radius: ${PEBBLE_HEIGHT / 2}px; border-bottom-right-radius: ${PEBBLE_HEIGHT / 2}px; }
+windowcontrols > button:first-child { margin-left: ${END}px; }
+windowcontrols > button:last-child { margin-right: ${END - CAP}px; }
 windowcontrols > button > image {
   padding: 0;
   margin: 0;
