@@ -66,6 +66,22 @@ describe("fitStatus", () => {
     expect(fitStatus(items, 23, 4, 0).hidden).toEqual(["a"]);
   });
 
+  test("an item with narrower forms wears them before anything goes into “…” (the “Your turn” chip, D1221)", () => {
+    // The chip as built is 300 wide, short 120, the paused glyph and Done 70; the rest as `bar()`.
+    const chip: FitItem = { key: "turn:1", width: 300, goes: null, narrower: [120, 70] };
+    const items = [chip, ...bar()];
+    // Room for it as built: as built.
+    expect(fitStatus(items, total + 300, 0)).toEqual({ shown: items.map((item) => item.key), hidden: [] });
+    // Not for that, but for the short form: short, and every extra keeps its place.
+    expect(fitStatus(items, total + 200, 0)).toEqual({ shown: items.map((item) => item.key), hidden: [], forms: { "turn:1": 1 } });
+    // Not even for that: the paused glyph and Done, and still nothing in "…".
+    expect(fitStatus(items, total + 70, 0)).toEqual({ shown: items.map((item) => item.key), hidden: [], forms: { "turn:1": 2 } });
+    // Short of room for even that: at its narrowest, the extras go as they always did, the newest first.
+    const fit = fitStatus(items, total + 69, 0, MORE_WIDTH);
+    expect(fit.forms).toEqual({ "turn:1": 2 });
+    expect(fit.hidden).toEqual(["extra:new"]);
+  });
+
   test("the room the menus leave keeps 24 px between them and the status side", () => {
     expect(statusRoom(1280, 400, 12)).toBe(1280 - 12 - 400 - MENU_GAP);
     expect(statusRoom(300, 400, 12)).toBe(0);

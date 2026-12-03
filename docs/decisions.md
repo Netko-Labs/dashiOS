@@ -11786,3 +11786,21 @@ short words, as the rulebook is written.
 - **Cost:** none in code beyond the two rows; a sidebar's chosen row by night is the deep tone alone again (no bar by
   night, as D1105 had it), which is strong there.
 - **Undo:** put `ChosenTick` back at the end of `SidebarItem`'s and `PaneRow`'s chosen row, and CO-9's sentence.
+
+### D1221. [A1 r2] "Your turn" says less before it pushes anything into "…"
+
+- **Date:** 2026-12-02. `v10/r2-chrome` (r2's A1, the owner's and the lead's agreed call; reversible; amends D1130).
+- **Question:** the chip as built (the paused glyph, "Your turn", what is asked, Done) is about 420 points wide. On
+  the VM's bar, with Files in front and its extras in the row (keyboard, fan, weather), it sent those three into "…"
+  whenever a turn waited. The chip may never do that. What does it give up, and when?
+- **Choice:** the chip has three forms, widest first: as built; short, the paused glyph, "Your turn" and Done (no
+  task words, no window's name); and the paused glyph and Done alone. The bar measures each form as it draws it, as it
+  measures every item (`onLayout`), keeps each form's width apart, and wears the widest form that lets every item keep
+  its place (`fitStatus`: an item's `narrower` widths are worn a step at a time before anything goes into "…"). Only
+  past the narrowest form do the extras go, in their old order. A turn with other words is measured anew (`content`).
+  The paused glyph stays in every form: it is the mark's pause, and with Done it says which chip this is beside the
+  pink mark; the words' press (bring the window forward) and the full sentence for a screen reader stay too.
+- **Cost:** the short forms drop what is asked from the bar; the agents' panel and the launcher's Now row still say
+  it whole. A form never drawn is taken as 30 wide until it is, so a crowded bar can draw the chip a frame or two
+  in a wider form while it measures, as every new item is.
+- **Undo:** drop `forms` and `content` from `turnSlots`' slot; `fitStatus` without `narrower` is what it was.

@@ -1,10 +1,12 @@
 /**
  * The menu bar's status side: the items right of the app's menus, in one
  * row that never wraps or grows (VS: one chrome row). Each item is measured
- * as it draws; when they don't all fit in the room the menus leave
- * (`fitStatus`, menubar-fit.ts), those whose turn it is go into "…", whose
- * popover (bar-overflow.tsx) shows them in a row. "…" is there only while
- * something went, with a dot when one of those wants attention.
+ * as it draws, and so is each narrower form of one that has them (a "Your
+ * turn" chip, D1221); when they don't all fit in the room the menus leave
+ * (`fitStatus`, menubar-fit.ts), those forms are worn first, then those
+ * whose turn it is go into "…", whose popover (bar-overflow.tsx) shows them
+ * in a row. "…" is there only while something went, with a dot when one of
+ * those wants attention.
  */
 
 import { CLEAR, RADIUS, useColors } from "@dashi/ui";
@@ -12,7 +14,7 @@ import { type Bounds, View } from "@mirinjs/metal";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type BarStop, MORE_STOP, type StopKind } from "../../menus/index.ts";
 import { barWashes } from "../../shared/glass/index.ts";
-import { fitStatus, MORE_WIDTH, STATUS_GAP, statusRow, UNMEASURED } from "./menubar-fit.ts";
+import { type Fit, fitStatus, MORE_WIDTH, STATUS_GAP, statusRow, UNMEASURED } from "./menubar-fit.ts";
 import { BarRing, MORE_LABEL, More } from "./menubar-items.tsx";
 
 export interface StatusSlot {
@@ -32,7 +34,14 @@ export interface StatusSlot {
   /** Its pill's corner radius, for the ring (5 when not said). */
   radius?: number;
   node: ReactNode;
+  /** Narrower forms of it, widest first, worn before anything goes into "…" for want of room (D1221). */
+  forms?: readonly ReactNode[];
+  /** What its forms' widths follow beyond its key (a turn's words): when it changes, they are measured anew. */
+  content?: string;
 }
+
+/** The key a form's width is kept under: the item's own for its widest, else the item's and the form's. */
+const formKey = (key: string, form: number): string => (form === 0 ? key : `${key}\u0000${form}`);
 
 export interface StatusSideProps {
   slots: readonly StatusSlot[];
@@ -57,24 +66,31 @@ export interface StatusSideProps {
   onFull?: (width: number) => void;
 }
 
-/** Each item's width and place as drawn, and what fits: the items that go into "…" while the room is short. */
+/** Each item's width and place as drawn, and what fits: the forms worn, the items that go into "…" while the room is short. */
 function useStatusFit(slots: readonly StatusSlot[], room: number | null, onHidden: StatusSideProps["onHidden"], onFull: StatusSideProps["onFull"]) {
-  // Each item's width as last drawn: a hidden one keeps the width it had, so it comes back when that much room does.
+  // Each item's width as last drawn, each form's apart: a hidden one keeps the width it had, so it comes back when
+  // that much room does, and a form not worn now keeps its own, so the widest that fits is worn.
   const widths = useRef(new Map<string, number>());
+  const contents = useRef(new Map<string, string>());
   // Where each item is drawn, for opening one from the keyboard.
   const placed = useRef(new Map<string, Bounds>());
   const [, remeasured] = useState(0);
-  const measure = (key: string, bounds: Bounds) => {
+  const measure = (key: string, form: number, bounds: Bounds) => {
     placed.current.set(key, bounds);
     const width = bounds.width;
-    const was = widths.current.get(key);
+    const was = widths.current.get(formKey(key, form));
     if (was !== undefined && Math.abs(was - width) < 0.5) return;
-    widths.current.set(key, width);
+    widths.current.set(formKey(key, form), width);
     remeasured((n) => n + 1);
   };
+  forgetChanged(slots, widths.current, contents.current);
   // The row's gap counts with each top-level item; the area's items touch.
-  const items = slots.map((slot) => ({ key: slot.key, goes: slot.goes, width: (widths.current.get(slot.key) ?? UNMEASURED) + (slot.inArea ? 0 : STATUS_GAP) }));
-  const fit = room === null ? { shown: slots.map((slot) => slot.key), hidden: [] } : fitStatus(items, room, 0, MORE_WIDTH + STATUS_GAP);
+  const items = slots.map((slot) => {
+    const gap = slot.inArea ? 0 : STATUS_GAP;
+    const width = (form: number) => (widths.current.get(formKey(slot.key, form)) ?? UNMEASURED) + gap;
+    return { key: slot.key, goes: slot.goes, width: width(0), ...(slot.forms ? { narrower: slot.forms.map((_, index) => width(index + 1)) } : {}) };
+  });
+  const fit: Fit = room === null ? { shown: slots.map((slot) => slot.key), hidden: [] } : fitStatus(items, room, 0, MORE_WIDTH + STATUS_GAP);
   const hiddenKey = fit.hidden.join("\n");
   useEffect(() => {
     onHidden?.(hiddenKey === "" ? [] : hiddenKey.split("\n"));
@@ -84,6 +100,15 @@ function useStatusFit(slots: readonly StatusSlot[], room: number | null, onHidde
     onFull?.(full);
   }, [full, onFull]);
   return { fit, placed, measure };
+}
+
+/** A slot whose words changed (`content`) has its forms measured anew: the widths it had were for other words. */
+function forgetChanged(slots: readonly StatusSlot[], widths: Map<string, number>, contents: Map<string, string>): void {
+  for (const slot of slots) {
+    if (slot.content === undefined || contents.get(slot.key) === slot.content) continue;
+    if (contents.has(slot.key)) for (let form = 0; form <= (slot.forms?.length ?? 0); form++) widths.delete(formKey(slot.key, form));
+    contents.set(slot.key, slot.content);
+  }
 }
 
 /** The keyboard's stops, in the row's order: items that open or act, and "…". */
@@ -178,12 +203,21 @@ export function StatusSide({
   const { fit, placed, measure } = useStatusFit(slots, room, onHidden, onFull);
   const shown = new Set(fit.shown);
   const attention = slots.some((slot) => slot.attention && !shown.has(slot.key));
-  const wrap = (slot: StatusSlot) => (
-    <View key={slot.key} testID={`status-slot:${slot.key}`} style={{ flexShrink: 0, position: "relative" }} onLayout={(bounds) => measure(slot.key, bounds)}>
-      {slot.node}
-      {focused === slot.key && <BarRing radius={slot.radius ?? 5} />}
-    </View>
-  );
+  const wrap = (slot: StatusSlot) => {
+    // The form the room leaves it (D1221): 0 its widest, as drawn by `node`.
+    const form = fit.forms?.[slot.key] ?? 0;
+    return (
+      <View
+        key={slot.key}
+        testID={`status-slot:${slot.key}`}
+        style={{ flexShrink: 0, position: "relative" }}
+        onLayout={(bounds) => measure(slot.key, form, bounds)}
+      >
+        {form === 0 ? slot.node : (slot.forms?.[form - 1] ?? slot.node)}
+        {focused === slot.key && <BarRing radius={slot.radius ?? 5} />}
+      </View>
+    );
+  };
   // "…" stands right of the extras still shown, where the ones that went were: the newest are leftmost.
   const row = statusRow(slots, fit.hidden, MORE_STOP);
   const stops = statusStops(row.order, slots, placed.current, fit.hidden, onMore);
