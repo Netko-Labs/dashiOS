@@ -11789,3 +11789,27 @@ short words, as the rulebook is written.
 - **Cost:** an override in the root `package.json` until mirin names its own package another way (the gap is in
   `dashi-0.10.0-review/56-ui-v2/README.md`); the RPMs carry metal-ui's 0.8 MB of sources.
 - **Undo:** revert the ui-v2 commits; `@dashi/ui` keeps its own copies again.
+
+### D1301. A menu takes the keyboard on metal-ui's layer and roving focus; its lit row is where the keyboard is
+
+- **Date:** 2026-12-03. `feat/metal-ui-v2` (ui-v2), reversible.
+- **Question:** `PopupMenu` (every right-click menu, Files' and Notes' too, and the pop-up button's) lit rows from a
+  key sink of its own (`litAfter`), apart from Metal's focus: Tab into the menu put a ring on one row while another
+  was lit, Return picked the lit row while Space pressed the ringed one, and the keyboard never came back to the
+  control that opened it. metal-ui's `useLayer` and `useRoving` (its `Menu`'s and `ContextMenu`'s content) do this
+  right; its parts can't be used whole (the call sites pass `x`, `y` and `items`, not parts; the gaps are in the
+  56-ui-v2 README).
+- **Choice:** the menu is a metal-ui layer (Esc closes the topmost menu only, Tab stays inside, the keyboard goes back
+  to the control that opened it) with roving focus over its rows (one focus group; the arrows, Home and End move
+  the keyboard between the rows that can be picked; typing a row's first letters lights it). The lit row is where the
+  keyboard is: the pointer lights a row and takes the keyboard there, leaving it puts the light out and gives the
+  keyboard back to the window, a row the keyboard reaches is lit. So the rows draw no ring of their own (their ring
+  is `CLEAR`): the lit row, the accent under white, is the ring, as in the Mac's menus. Dashi keeps what metal-ui
+  leaves out: the menu opens with nothing lit (its ticked row lit, a pop-up's choice, the keyboard on it), ↓ and ↑
+  from there light the first and the last row (`litAfter`), and Return picks the lit row. Its look, place, size,
+  scrolling and testIDs (`‹id›:away`, `‹id›:keys`, `‹id›:‹label›`) are as they were.
+- **Why:** one keyboard model for menus, metal-ui's, fixed at the source; the light and the keyboard can no longer
+  disagree.
+- **Cost:** Tab into a menu no longer draws the lavender ring round a row (the lit row shows where the keyboard is);
+  typing letters in an open menu now moves the light (it did nothing).
+- **Undo:** revert the menu's commit; `PopupMenu` keeps its own keys again.

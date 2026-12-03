@@ -16,6 +16,7 @@
 import { Svg, Text, View } from "@mirinjs/metal";
 import { createContext, useContext } from "react";
 import { CHECK } from "./glyphs.ts";
+import type { RowKeys } from "./menu-keys.ts";
 import { MENU } from "./menu-place.ts";
 import { Shortcut } from "./shortcut.tsx";
 import { CLEAR, lightColors, useColors, useTextScale } from "./theme/index.ts";
@@ -65,7 +66,22 @@ export interface MenuRowProps {
   onPress?: () => void;
 }
 
-export function MenuRow({
+export function MenuRow(props: MenuRowProps) {
+  return <MenuRowView {...props} />;
+}
+
+/** A row's Tab stop, and the pointer and the keyboard over it: its menu's `RowKeys` when the menu takes the keyboard. */
+function rowFocus(rowKeys: RowKeys | undefined, focusable: boolean, onHoverChange: ((over: boolean) => void) | undefined) {
+  if (!rowKeys) return { focusable, ...(onHoverChange ? { onHoverChange } : {}) };
+  const { handle, onHoverChange: hover, ...keys } = rowKeys;
+  return { ...keys, focusable: focusable && keys.focusable, ref: handle, ...(focusable ? { onHoverChange: hover } : {}) };
+}
+
+/**
+ * A row as `MenuRow` draws it, and, in a menu that takes the keyboard, with its `RowKeys` (menu-keys.ts): the lit
+ * row is where the keyboard is, so such a row draws no ring of its own.
+ */
+export function MenuRowView({
   label,
   testID,
   keys,
@@ -80,7 +96,8 @@ export function MenuRow({
   height = MENU.row,
   onHoverChange,
   onPress,
-}: MenuRowProps) {
+  rowKeys,
+}: MenuRowProps & { rowKeys?: RowKeys }) {
   const colors = useColors();
   const look = menuHighlight(useContext(MenuHighlightContext), colors.selection, colors.onAccent);
   const shown = lit && !disabled;
@@ -91,10 +108,9 @@ export function MenuRow({
   return (
     <View
       testID={testID}
-      focusable={focusable && !disabled}
+      {...rowFocus(rowKeys, focusable && !disabled, disabled ? undefined : onHoverChange)}
       accessibilityRole="menuitem"
       accessibilityState={{ disabled, selected: shown, ...(checked === undefined ? {} : { checked }) }}
-      {...(onHoverChange && !disabled ? { onHoverChange } : {})}
       {...(onPress ? { onPress } : {})}
       style={{
         height: at(height),
@@ -107,7 +123,7 @@ export function MenuRow({
         paddingHorizontal: MENU.inset,
         borderRadius: MENU.rowRadius,
         backgroundColor: shown ? look.fill : CLEAR,
-        focusRingColor: colors.focusRing,
+        focusRingColor: rowKeys ? CLEAR : colors.focusRing,
       }}
     >
       {/* The label gives way (an ellipsis) at the menu's widest; the shortcut never leaves the row. */}
