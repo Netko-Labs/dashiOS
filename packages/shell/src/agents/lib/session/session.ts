@@ -25,6 +25,7 @@ import { SessionBrowser } from "./session-browser.ts";
 import { type CallHost, SessionCalls } from "./session-calls.ts";
 import { type QuietClock, SessionQuiet } from "./session-quiet.ts";
 import { type ScopeHost, Scopes } from "./session-scopes.ts";
+import { SessionSign, signOf } from "./session-sign.ts";
 import { SessionStatus } from "./session-status.ts";
 import type { Connection, SessionContext, SessionTask } from "./session-types.ts";
 import { SessionWatch } from "./session-watch.ts";
@@ -54,6 +55,8 @@ export class Session {
   private readonly quiet: SessionQuiet;
   /** It called a tool at least once: only then is it in the activity log. */
   private called = false;
+  /** When its sign on screen last changed: a picture of the screen waits for it to settle (session-sign.ts). */
+  private readonly sign: SessionSign;
 
   constructor(
     readonly id: number,
@@ -67,9 +70,10 @@ export class Session {
     private readonly task: SessionTask | null = null,
     clock: QuietClock = {},
   ) {
-    this.quiet = new SessionQuiet(() => !this.closed && ctx.publish(), clock);
+    this.sign = new SessionSign(clock);
+    this.quiet = new SessionQuiet(() => !this.closed && this.published(), clock);
     this.state = new SessionStatus(
-      () => ctx.publish(),
+      () => this.published(),
       () => this.closed || this.scopes.asking,
     );
     const granted: Set<Scope> = peer.remote ? new Set() : task ? new Set(task.policy.granted) : ctx.grants.get(peer.key);
@@ -92,7 +96,7 @@ export class Session {
     );
     this.browser = new SessionBrowser(ctx.browser, this.sites);
     this.watch = new SessionWatch(
-      () => ctx.publish(),
+      () => this.published(),
       () => this.closed,
     );
     this.elsewhere = new Elsewhere(ctx.places);
@@ -122,6 +126,12 @@ export class Session {
   }
 
   /** What keeps it in sight however long ago it called: a sheet up, a call running, the screen seen or recorded, a Desktop of its own, Work alone. */
+  /** What it shows changed: its sign is noted (a picture of the screen waits for it to settle), then the lists are made again. */
+  private published(): void {
+    this.sign.saw(signOf(this.info()));
+    this.ctx.publish();
+  }
+
   private holds(watching: AgentInfo["watching"]): boolean {
     if (this.scopes.busy || this.calls.running || watching !== null || this.elsewhere.space !== null) return true;
     // Work alone: an agent that has called is acting without asking for as long as it lasts.
@@ -180,7 +190,7 @@ export class Session {
         // Any call counts as doing something, a read too: it looks at the person's computer (D136).
         this.called = true;
         this.quiet.act();
-        this.ctx.publish();
+        this.published();
         const call = parseCall(params);
         if ("unknown" in call) return this.send(mcp.error(id, mcp.INVALID_PARAMS, `Unknown tool: ${call.unknown}`));
         if ("arguments" in call) return this.reply(id, String(params.name), toolError(call.arguments));
@@ -228,6 +238,7 @@ export class Session {
       trees: this.trees,
       watch: this.watch,
       setStatus: (text) => this.state.set(text),
+      signDrawn: () => this.sign.drawn(signOf(this.info())),
       ended: (tool, outcome) => {
         this.log(tool, outcome);
         this.state.settle();

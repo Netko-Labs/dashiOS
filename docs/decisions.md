@@ -11822,3 +11822,24 @@ short words, as the rulebook is written.
 - **Cost:** a ruler view per keyed control while ❖ is held, and the key shows a frame after the hold, once the
   ruler is measured. A key hangs over the first rows of the content under the toolbar (as the mock draws it).
 - **Undo:** `KeyOver` back to an absolute overlay inset 0 in its control, `SLOT_KEY.up` back to half a keycap.
+
+### D1223. [A5 r2] The cut "All apps" was an agent's picture of its own sign mid-way: a picture of the screen waits for it
+
+- **Date:** 2026-12-03. `v10/r2-chrome` (r2's A5; reversible).
+- **Question:** the launcher's list foot sometimes cut its last row in half ("All apps"), in the roast's stills and in
+  the base too, and looked like the list's height transition settling short. What is it, and where is it fixed?
+- **Found in the VM:** nothing settles short. The person's own screenshot (⇧❖3) of the open launcher showed the list
+  whole. An agent's screenshot of it, as its first call, showed a new "Open now" row (the agent itself, "Taking a
+  screenshot") and the list cut at its old height; three tries in Dark cut it at three different heights; and the
+  same agent's next picture 1.5 s later, nothing new on screen, showed the list whole. The call itself puts the
+  agent's sign on screen as it starts (its row, its words, the mark's red dot), the list eases to its new height over
+  120 ms (mirin's `heightTransitionMs`, as asked), and the capture was taken a few milliseconds in, while the person
+  sees a short ease. The same is why "a run's very first screenshot may not have the mark yet".
+- **Choice:** fixed where the picture is taken. A session notes when its sign last changed (`SessionSign`: in sight or
+  not, its words, a sheet waiting, what it watches, from every publish), and a picture of the screen or of an area
+  waits until that sign has stood `SIGN_SETTLES_MS` (`MOTION.quick` + 80 ms for the hosts to draw it), through
+  `RunContext.signDrawn`. A picture taken when the sign hasn't changed lately is taken at once; a window's own
+  picture holds no sign and never waits. mirin's transition is right and stays as it is.
+- **Cost:** a picture of the screen right after the agent's sign changed (its first call, or another kind of call
+  before it) comes about 200 ms later.
+- **Undo:** drop the `signDrawn` wait in `run-screen.ts`; `SessionSign` can stay unused.
