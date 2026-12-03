@@ -11810,6 +11810,12 @@ short words, as the rulebook is written.
 - **Cost:** one more global and a flag per surface (`handlers/decoration.rs`). What changes for people: GTK apps
   without a header bar (Geany, GIMP, Emacs, wxWidgets apps like Audacity, GTK 3 dialogs with buttons at their foot)
   lose GTK's default title bar for dashi-comp's, 28 instead of 37 to 47: one chrome row, as Qt's windows have.
+  **A licence point for the owner:** the protocol's XML (KDE's `server-decoration.xml`) is LGPL-2.1-or-later, and
+  `wayland-protocols-misc` (MIT; already in the tree for the input method) generates Rust from it, which this
+  route links into dashi-comp. Dashi's own code stays MIT and H15 passes (it reads the crate's licence), and MIT
+  compositors do the same (wlroots and sway, smithay itself), but it is LGPL-derived text in the binary, not a
+  system library. Without this commit those windows keep GTK's default title bar, which the GTK CSS routes dress
+  near M4 (D1280, D1282).
 - **Undo:** revert the commit: GTK draws its own default title bar again.
 
 ### D1282. [M4-gtk3] GTK 3's shapes sleep in a pebble too: a picture in the box that holds its buttons
