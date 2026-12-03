@@ -10,9 +10,10 @@
  */
 
 import { type Bounds, Text, View } from "@mirinjs/metal";
+import { fractionOf, nearestIndex, type SliderRange, valueAt } from "@mirinjs/metal-ui/behaviors";
 import { useEffect, useRef, useState } from "react";
 import { DISABLED_OPACITY } from "../control-state.tsx";
-import { fillLength, fractionOf, keyValues, levelAt, nearestIndex, notchLabel, type SliderRange, UNIT_RANGE, valueAt } from "../slider-math.ts";
+import { fillLength, keyValues, levelAt, notchLabel, UNIT_RANGE } from "../slider-math.ts";
 import { StepKeys } from "../step-keys.tsx";
 import { SPACE, TYPE, WEIGHT } from "../theme/index.ts";
 import { useControlColors } from "./colors.ts";

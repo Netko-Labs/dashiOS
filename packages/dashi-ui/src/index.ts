@@ -1,9 +1,14 @@
 // @dashi/ui: Dashi's own components, for what @mirinjs/metal-ui (shadcn) does not cover.
 
-// Undo and Redo (design.html PA-2, KB-4) are metal-ui's, taken from Dashi's own: the same stack, under the kit's names.
+// Behaviors that are metal-ui's, taken from Dashi's own, under the kit's names: Undo and Redo (design.html PA-2,
+// KB-4) and a slider's arithmetic (slider-math.ts keeps the arrows' notches).
 export {
+  fractionAt,
+  fractionOf,
   JOIN_MS as UNDO_JOIN_MS,
+  nearestIndex,
   redoLabel,
+  type SliderRange,
   UNDO_LIMIT,
   type UndoAction,
   UndoStack,
@@ -11,6 +16,7 @@ export {
   undoLabel,
   undoMenuItems,
   useUndo,
+  valueAt,
 } from "@mirinjs/metal-ui/behaviors";
 export {
   ALERT_TILE,
@@ -203,21 +209,7 @@ export {
   TEXT_SIZE_WORDS,
 } from "./sign-in/index.ts";
 export { Slider, type SliderProps } from "./slider.tsx";
-export {
-  type Direction,
-  fillLength,
-  fractionAt,
-  fractionOf,
-  keyValues,
-  knobLeft,
-  levelAt,
-  nearestIndex,
-  type SliderBox,
-  type SliderRange,
-  stepLevel,
-  UNIT_RANGE,
-  valueAt,
-} from "./slider-math.ts";
+export { type Direction, fillLength, keyValues, knobLeft, levelAt, type SliderBox, stepLevel, UNIT_RANGE } from "./slider-math.ts";
 export { StepKeys, type StepKeysProps } from "./step-keys.tsx";
 export { INKS_SWITCH, PANEL_SWITCH, SWITCH, Switch, type SwitchProps } from "./switch.tsx";
 export { Table, type TableProps } from "./table.tsx";

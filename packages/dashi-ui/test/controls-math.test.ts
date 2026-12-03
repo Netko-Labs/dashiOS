@@ -1,11 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { buttonLook } from "../src/button-look.ts";
 import { DISABLED_OPACITY, isHeld } from "../src/control-state.tsx";
+import { fractionAt, fractionOf, nearestIndex, valueAt } from "../src/index.ts";
 import { litAfter, MENU, menuFits, menuHeight, placeMenu, rowTop } from "../src/menu-place.ts";
 import { popUpMenuAt, popUpMenuWidth, popUpOrigin } from "../src/popup-button.tsx";
 import { isSeparator, MENU_SEPARATOR, type MenuEntry, tidyEntries } from "../src/popup-menu.tsx";
 import { clampFraction, SPOKES, SWEEP_TICKS, spinnerMarkup, spokeOpacities, sweepOffset } from "../src/progress-math.ts";
-import { fractionAt, fractionOf, keyValues, knobLeft, nearestIndex, notchLabel, UNIT_RANGE, valueAt } from "../src/slider-math.ts";
+import { keyValues, knobLeft, notchLabel, UNIT_RANGE } from "../src/slider-math.ts";
 import { contrastRatio } from "../src/theme/contrast.ts";
 import { darkColors, lightColors } from "../src/theme/palette.ts";
 import { DARK_SURFACE, LIGHT_SURFACE } from "../src/theme/surface.ts";
