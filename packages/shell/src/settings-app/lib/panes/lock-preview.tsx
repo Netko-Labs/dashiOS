@@ -7,7 +7,7 @@
  * the wallpaper, and the plate behind it where the lock shows one (lock/preview.tsx).
  */
 
-import { LOCK_SCREEN, loginColors, RADIUS, TYPE, useDark } from "@dashi/ui";
+import { LOCK_SCREEN, loginColors, RADIUS, SPACE, TYPE, useDark } from "@dashi/ui";
 import { Image, Text, View } from "@mirinjs/metal";
 import { LockClockPreview } from "../../../lock/preview.tsx";
 import { LOCK_WIDGET_NAMES, type LockWidget } from "../../../lock/settings.ts";
@@ -50,8 +50,17 @@ export function LockPreview({
     >
       {"image" in still ? <Image source={still.image} resizeMode="cover" style={{ width: PREVIEW.width, height: PREVIEW.height }} /> : null}
       <LockClockPreview screen={SCREEN} scale={scale} time={time} />
-      <View style={{ position: "absolute", left: 0, right: 0, top: rest.clockTop * PREVIEW.height - TYPE.caption.line, alignItems: "center" }}>
-        <Text style={{ fontSize: TYPE.caption.size, color: colors.ink }}>{day}</Text>
+      {/* The date over the figures, clear of them: at a quarter's scale the caption is taller than the gap it had (D1163). */}
+      <View
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: Math.max(0, rest.clockTop * PREVIEW.height - TYPE.caption.line - SPACE.xs),
+          alignItems: "center",
+        }}
+      >
+        <Text style={{ fontSize: TYPE.caption.size, lineHeight: TYPE.caption.line, color: colors.ink }}>{day}</Text>
       </View>
       {widgets.cards.map((kind, index) => (
         <View
