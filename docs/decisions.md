@@ -11340,3 +11340,22 @@ short words, as the rulebook is written.
   by one `windows` request when it starts. A2 uses A1's turn store (`turnDone`): rejecting A1's look should keep
   `agent-sheets/lib/turns.ts`.
 - **Undo:** revert the commit; ⌥❖A goes back to the reserved ⌥❖ chords.
+
+### D1132. The launcher answers: a sentence asks Dashi first, the web is ❖↩, and no model is said plainly
+
+- **Date:** 2026-12-02. `v10/r-agents` (reversible; roast item A4; power-user `mock-launcher`; changes D261's "Ask is
+  last, never selected for you").
+- **Question:** typing "what is on my calendar tomorrow" said "Nothing called …" and selected Search the Web, a
+  Quicklink: in an OS that ships agents, the one box a sentence goes into sent it to a search engine. (The roast also
+  saw the rows lag the field by a letter; in the VM, two seconds after typing, rows and field agree: that still caught
+  the rows between keystrokes.) Where does Ask go, and what does the launcher say with no model?
+- **Choice:** Ask leads and is selected for three words or more, a question, or a request that found nothing here,
+  so Return asks; two words with a verb first that did match something ("mute it", "open notes") keep their matches
+  first and Ask last, since a name typed after a verb is usually the thing. Under a leading Ask, "Nothing called …"
+  goes; the web's first search wears ❖↩ and Search files ⌥↩, and both work from the Ask row itself (its verbs), so
+  nothing is lost. ⇥ always makes Ask lead. With no model chosen yet, the Ask row says "Dashi has no model yet · choose
+  one in Settings" and Return opens Settings › Agents: leading only where nothing here answered (a setting that matched
+  still comes first), and after ⇥; "None" chosen still hides Ask.
+- **Cost:** a two-word request with a match no longer asks without ⇥; a long name typed whole (four words, an app's
+  full title) puts Ask over its match until it is chosen with ↓.
+- **Undo:** `firstChoice` skips `ASK_ROW` again and `withAgents` places Ask last.
