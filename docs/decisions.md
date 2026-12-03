@@ -11359,3 +11359,24 @@ short words, as the rulebook is written.
 - **Cost:** a two-word request with a match no longer asks without ⇥; a long name typed whole (four words, an app's
   full title) puts Ask over its match until it is chosen with ↓.
 - **Undo:** `firstChoice` skips `ASK_ROW` again and `withAgents` places Ask last.
+
+### D1133. The launcher's rows: every row its key, the pointer a wash, no "App", one column, what is open now
+
+- **Date:** 2026-12-02. `v10/r-agents` (reversible; roast item A5; typographer `mock-say-it-once`, power-user
+  `mock-launcher`; changes LA-1's "a row has no hover tint of its own: the pointer moves the selection").
+- **Question:** the pointer and the keyboard shared one mark (resting the pointer on a row selected it), so ↩'s target
+  was in doubt; six rows ended in "App"; the details trailed names of different widths; the keys that pick rows showed
+  only while ❖ was held; the open windows were never listed unless searched for. What does a row show, and which keys?
+- **Choice:** the chosen row is the chosen fill; the row under the pointer only a neutral wash (`button`), and the
+  pointer moves nothing (a click still opens the clicked row). Every row ends in its key on the kit's keycap: ↩ (lit)
+  on the chosen row, its own key where it has one (a menu item's, the web's ❖↩, Ask's ↩), else ❖1–❖9, the picks the
+  launcher already had (`launcher-pick-N`), now shown at rest; the frame's ⌥1–⌥9 were not taken, so the launcher keeps
+  one set of picks. The kind is written only past the ninth row, and never "App". Details start on one column, the
+  widest name's, estimated from its letters at the name's size (Metal measures a text only once drawn), capped at 220
+  at the standard size. With nothing typed, "Open now" leads: the agents' rows (as Now had them), then up to three open
+  windows by app name, their title and place after it; Recent leaves out the apps listed there. The panel's corner is
+  now the guide's token (`RADIUS.panelList`, 14) instead of a literal 14; its rows were already 9 inside 4.
+- **Not done:** the frame's footer of keys ("↩ open · ⇥ actions · ⌥1–9 jump · > commands · ? ask"): the field's right
+  end already says the chosen row's keys, and `>` and `?` don't start commands or asking yet.
+- **Cost:** a pointer resting on a row no longer moves ↑ ↓ from there; ❖-held digits are always shown.
+- **Undo:** give `ResultRow` back its `onHover` and the selection's move, and `digitOf` its `s.digits` gate.

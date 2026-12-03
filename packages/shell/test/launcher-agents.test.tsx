@@ -103,12 +103,12 @@ test("the selection with nothing held is the first row: a leading Ask is given",
 const turn: NowItem = { kind: "turn", agent: 2, name: "claude", reason: "enter the code from your bank", window: 7 };
 const running: NowItem = { kind: "task", id: "ask-1", name: "Claude", status: "dark mode · 1 of 2", phase: "running" };
 
-test("Now sits on top of an empty launcher, at most three, each with a shiso dot and Stop", () => {
+test("Open now sits on top of an empty launcher, at most three agents, each with a dot and Stop, over the windows (D1133)", () => {
   const now = withAgents(
     LOCAL,
     input("", snap({ now: [turn, running, { kind: "agent", id: 3, name: "codex", status: "Idle" }, { kind: "agent", id: 4, name: "x", status: "Idle" }] })),
   );
-  expect(now[0]?.title).toBe("Now");
+  expect(now[0]?.title).toBe("Open now");
   expect(now[0]?.rows.map((row) => [row.id, row.detail, row.agent, row.stop])).toEqual([
     ["now:turn:2", "Your turn: enter the code from your bank", "dot", true],
     ["now:task:ask-1", "dark mode · 1 of 2", "dot", true],
@@ -216,4 +216,15 @@ test("view: a sentence's Ask leads and is the row chosen, so ↩ asks Dashi, not
   await launcher.enter();
   expect(typed).toEqual(["what is on my calendar tomorrow"]);
   expect(launcher.opened).toEqual([]);
+});
+
+test("the agents lead the windows' Open now, in one section (D1133)", () => {
+  const windows: Section = {
+    id: "now",
+    title: "Open now",
+    rows: [{ id: "open:4", title: "Terminal", detail: "~", kind: "Window", icon: { image: "/t.svg" }, action: { kind: "type", query: "" } }],
+  };
+  const sections = withAgents([windows, ...LOCAL], input("", snap({ now: [turn] })));
+  expect(sections.map((section) => section.id)).toEqual(["now", "results"]);
+  expect(sections[0]?.rows.map((row) => row.id)).toEqual(["now:turn:2", "open:4"]);
 });

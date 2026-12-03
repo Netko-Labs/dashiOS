@@ -15,8 +15,9 @@
  * - With nothing picked yet, the Ask row says so, honestly: "Dashi has no
  *   model yet", and ↩ opens Settings › Agents to choose one (first only
  *   when nothing here matched). "None" chosen hides Ask altogether.
- * - An empty launcher shows "Now" on top: a "Your turn" first, then the
- *   launcher's tasks, then connected agents, each with a shiso dot and Stop.
+ * - An empty launcher shows "Open now" on top: a "Your turn" first, then the
+ *   launcher's tasks, then connected agents, each with a dot and Stop, then
+ *   the open windows (rows.ts; D1133).
  * - "history" lists what agents did, grouped by task.
  */
 
@@ -171,7 +172,11 @@ export function withAgents(sections: readonly Section[], input: AgentRowsInput):
   if (!snapshot) return [...sections];
   if (!query) {
     if (input.allApps || snapshot.now.length === 0) return [...sections];
-    return [{ id: "now", title: "Now", rows: snapshot.now.slice(0, NOW_ROWS).map(nowRow) }, ...sections];
+    // The agents lead "Open now", over the windows the empty launcher lists there (D1133).
+    const agents = snapshot.now.slice(0, NOW_ROWS).map(nowRow);
+    const open = sections.find((section) => section.id === "now");
+    if (!open) return [{ id: "now", title: "Open now", rows: agents }, ...sections];
+    return sections.map((section) => (section === open ? { ...section, rows: [...agents, ...section.rows] } : section));
   }
   let out = [...sections];
   if (isHistoryQuery(query) && input.history) {

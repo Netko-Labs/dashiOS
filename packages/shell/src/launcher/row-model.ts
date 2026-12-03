@@ -200,6 +200,25 @@ export function windowRow(window: LauncherWindow): Row {
   };
 }
 
+/**
+ * A window as the empty launcher's "Open now" lists it (D1133): its app's name, then its title and where it is
+ * ("~ · Desktop 2", "minimized"), the title left out when it only says the app again. ↩ brings it forward.
+ */
+export function openRow(window: LauncherWindow): Row {
+  const title = window.title.trim();
+  const said = title !== "" && title.toLocaleLowerCase() !== window.appName.trim().toLocaleLowerCase() ? title : null;
+  const detail = [said, whereIs(window)].filter((part): part is string => part !== null).join(" · ");
+  return {
+    id: `open:${window.id}`,
+    title: window.appName,
+    ...(detail ? { detail } : {}),
+    kind: "Window",
+    icon: { image: window.icon },
+    action: { kind: "focus", window },
+    group: "window",
+  };
+}
+
 /** A toggle's or a pick's state as the row draws it; null when it has none here (no Dock, no Wi-Fi). */
 export function controlFor(state: ActionState | undefined): RowControl | null {
   if (typeof state === "boolean") return { kind: "switch", on: state };

@@ -12,14 +12,14 @@
  * panel row's (13.5, 12.5, 10.5) and its greeting a heading (15).
  */
 
-import { SPACE, scaled, typeAt, useTextSize } from "@dashi/ui";
+import { RADIUS, SPACE, scaled, typeAt, useTextSize } from "@dashi/ui";
 import { createContext, useContext } from "react";
 
 /** The launcher's surface: the panel's width, and as tall as its most rows at any text size. */
 export const SURFACE = { width: 620, height: 600 } as const;
 
-/** The panel's frame: a 1 px line over the list, 4 px padding inside it, 14 px corners (RA-2: regular glass needs the room, D720). */
-export const PANEL = { border: 1, padding: SPACE.xs, radius: 14 } as const;
+/** The panel's frame: a 1 px line over the list, 4 px padding inside it, the guide's 14 corners for a panel that lists (RA-2, D720), rows 9 inside. */
+export const PANEL = { border: 1, padding: SPACE.xs, radius: RADIUS.panelList } as const;
 
 /** At text size 1 (LA-1): the rows, icons and glyphs, which grow with the type. */
 const BASE = { field: 48, row: 40, head: 22, icon: 28, glyph: 16, chip: 26, searchGlyph: 18, emoji: 18 } as const;

@@ -21,7 +21,7 @@ const SPANISH =
 
 async function drawn(verb: Verb, asking: boolean): Promise<Node> {
   const transport: NativeTransport = { send() {}, onEvent() {}, onClose() {}, simulate() {}, close() {} };
-  const root = render(<ResultRow row={verbRow(verb, asking)} selected onPress={() => {}} onHover={() => {}} />, transport);
+  const root = render(<ResultRow row={verbRow(verb, asking)} selected onPress={() => {}} />, transport);
   await settle();
   const tree = JSON.parse(root.lastTree() ?? "null") as Node;
   root.unmount();
