@@ -11842,3 +11842,27 @@ short words, as the rulebook is written.
   does (kept inside the window, `MENU.margin` from its edges), so `place` is kept, and a test says so.
 - **Cost:** a menu opened within 6 points of the window's right or bottom edge sits up to 5 points further in.
 - **Undo:** put `axis` back in `menu-place.ts` (its last version is in 44e86ece).
+
+### D1304. What stays Dashi's where metal-ui can't yet do it exactly
+
+- **Date:** 2026-12-03. `feat/metal-ui-v2` (ui-v2), reversible.
+- **Question:** the brief moves `@dashi/ui` onto metal-ui's parts and behaviors, and keeps Dashi's own wherever a
+  part can't reproduce it exactly. Which pieces stay, and why?
+- **Choice:** these stay Dashi's, each written up in `dashi-0.10.0-review/56-ui-v2/README.md` with a proposed fix in
+  metal-ui:
+  - `KeySink` (a window's keys when nothing takes them): metal-ui has no such behavior.
+  - The window's layer (`TooltipLayer`, `useWindowLayer`): metal-ui's `LayerHost` wraps the app in a column view of
+    its own (Settings lays its sidebar and pane in a row inside it), and its context can't be given another view; so
+    Dashi's popups portal into Dashi's layer, and `useLayer`'s stack is the process's one.
+  - `Slider`: metal-ui's slider draws its key stops' ring square (no radius or colour), commits only on release
+    (Dashi's also when the pointer rests), and names free notches with a float's noise; it is built on metal-ui's
+    step keys and slider arithmetic instead, and `keyValues` stays (without the noise).
+  - `Sheet`: metal-ui's `Dialog` centres its content in a `LayerHost`; a sheet hangs from the window's top, and its
+    Esc and Return are one key view the shell's tests and agents use.
+  - The table's and the sidebar's selection: the app owns it (`selected`, `onSelect(key, held)`), and a `Listbox`
+    would make the rows focusable and take the arrows the apps handle; nothing inside the kit chooses, so
+    `pressSelect` has nothing to replace here.
+  - `litAfter`: ↓ and ↑ from a menu nothing is lit in (D1301).
+- **Why:** the owner's rule for this move: keep every pixel and behavior, or say why not.
+- **Cost:** those pieces keep their own code until metal-ui grows them.
+- **Undo:** move each onto metal-ui once its gap is closed there.

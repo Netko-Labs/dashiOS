@@ -15,14 +15,20 @@ the same change.
   accounts) is the shell's, sent over IPC.
 - **TypeScript defines the UI; mirin Metal draws it.** Surfaces are React
   through `@mirinjs/metal`, drawn by `mirin-metal-host` (sumi, mirin's engine).
-- **Components:** one kit, `@dashi/ui`, in two looks (window and panel) for
-  every control; `@mirinjs/metal-ui` only inside `@dashi/ui`; app-local only
-  for what is not a control. Every measure and colour is a token from its
-  theme. See `docs/conventions.md`, "UI Components", and `docs/design.html`.
+- **Components:** metal-ui's parts for behavior, `@dashi/ui` for Dashi's
+  look. One kit, `@dashi/ui`, in two looks (window and panel) for every
+  control, built on `@mirinjs/metal-ui`'s parts and behaviors (behaviors
+  without a look: focus, keys, layers, placement, selection), which only
+  `@dashi/ui` imports; app-local only for what is not a control. Every
+  measure and colour is a token from its theme. See `docs/conventions.md`,
+  "UI Components", and `docs/design.html`.
 - Runtime and package manager: Bun. Compositor: smithay on calloop.
-- mirin is a sibling checkout at `../mirin`, on the branch that goes with
-  Dashi's (for a release branch, the one `.mirin-branch` names: mirin's
-  `main` since 0.9, decisions.md D51).
+- mirin is beside the checkout at `../mirin` (its own checkout, or a link to
+  one: the root `package.json` names `file:../mirin/…`, the packages
+  `file:../../../mirin/…`), on the branch that goes with Dashi's: the one
+  named like Dashi's (`/` as `-`) when mirin has it, else the one
+  `.mirin-branch` names (mirin's `main` since 0.9, decisions.md D51).
+  `@mirinjs/metal`, `@mirinjs/metal-ui` and the Metal host come from it.
 
 ## Source Of Truth
 
