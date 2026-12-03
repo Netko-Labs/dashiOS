@@ -157,7 +157,14 @@ pub(super) fn flying_ghosts<R>(
         })
         .collect();
     for (window, flight) in ghosts {
-        overview_window(state, renderer, &window, flight.now().0, spot, elements);
+        overview_window(
+            state,
+            renderer,
+            &window,
+            (flight.now().0, None),
+            spot,
+            elements,
+        );
     }
 }
 

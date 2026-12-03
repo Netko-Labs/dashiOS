@@ -25,7 +25,7 @@ export const WINDOWS = {
     obj({ window: WindowId, x: num(), y: num(), width: num(), height: num(), maximized: optional(bool()), tiled: optional(bool()) }),
     Done,
   ),
-  place: method("shell", obj({ window: WindowId, x: num(), y: num(), space: optional(num({ min: 0 })) }), Done),
+  place: method("shell", obj({ window: WindowId, x: num(), y: num(), space: optional(num({ min: 0 })), rise: optional(FrameShape) }), Done),
   fullscreen: method("granted", Switch, Done),
   "send-keys": method("shell", obj({ window: WindowId, chord: str() }), Done),
   "type-text": method("shell", obj({ window: WindowId, text: str(), erase: optional(num({ min: 0 })), breaks: optional(str()) }), Done),

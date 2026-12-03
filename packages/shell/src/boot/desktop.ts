@@ -105,6 +105,8 @@ export async function startArranging(compositor: Compositor | null, desktops: De
   const { spaces, fullscreenDesktops } = desktops;
   const arranger = compositor ? new Arranger(compositor, "on") : null;
   services.add("arranging", arranger ? await arranger.start() : () => {});
+  // A new window rises out of its app's Dock tile (M2): the Dock knows where the tiles are.
+  if (arranger) arranger.riseFrom = (window) => late.peek("dockTileFor")?.(window) ?? null;
   // The snap ghost wears the window under the accent's veil, in the mode in force (M1).
   if (arranger) {
     const ghostLook = () => {

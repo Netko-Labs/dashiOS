@@ -705,6 +705,12 @@
   },
   "place": {
     "params": {
+      "rise": {
+        "height": 48,
+        "width": 48,
+        "x": 640,
+        "y": 860
+      },
       "space": 1,
       "window": 7,
       "x": 100,

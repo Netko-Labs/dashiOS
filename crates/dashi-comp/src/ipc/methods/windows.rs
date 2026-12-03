@@ -59,6 +59,8 @@ pub(crate) struct Place {
     pub x: Coord,
     pub y: Coord,
     pub space: Option<Count>,
+    /// Where it rises from as it first shows (its app's Dock tile, M2), global logical.
+    pub rise: Option<Rect>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
@@ -169,7 +171,14 @@ pub(crate) fn suspend(state: &mut Dashi, _: &Ask, params: Switch) -> Result<Done
 pub(crate) fn place(state: &mut Dashi, _: &Ask, params: Place) -> Result<Done, String> {
     let at = Point::from((params.x.i32(), params.y.i32()));
     let space = params.space.map(Count::to::<usize>);
-    done(state.place_window(params.window.0, at, space))
+    let placed = state.place_window(params.window.0, at, space);
+    if placed.is_ok()
+        && space.is_none_or(|space| space == state.spaces.current)
+        && let Some(tile) = params.rise.and_then(|rect| rect.positive())
+    {
+        state.rise(params.window.0, tile);
+    }
+    done(placed)
 }
 
 pub(crate) fn frame(state: &mut Dashi, _: &Ask, params: FrameParams) -> Result<Done, String> {

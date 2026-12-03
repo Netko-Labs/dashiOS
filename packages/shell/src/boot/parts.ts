@@ -11,7 +11,7 @@ import type { Agents, Assistant } from "../agents/index.ts";
 import type { AppMenus } from "../app-menus/index.ts";
 import type { BatteryMonitor } from "../battery/index.ts";
 import type { Clipboard } from "../clipboard/index.ts";
-import type { CompositorWindow } from "../compositor/index.ts";
+import type { CompositorWindow, Frame } from "../compositor/index.ts";
 import type { DictationParts } from "../dictation/index.ts";
 import type { AutoRefresh } from "../display-config/index.ts";
 import type { Extensions } from "../extensions/index.ts";
@@ -44,6 +44,8 @@ export interface LateParts {
   dictation: DictationParts;
   overview: OverviewController | null;
   fullscreenBars: FullscreenBars | null;
+  /** The Dock tile a new window of an app rises from (M2, dock/animation-targets.ts); null without one. */
+  dockTileFor: (window: Pick<CompositorWindow, "id" | "appId">) => Frame | null;
   menuBars: MenuBars;
   menus: Menus;
   agents: Agents | null;

@@ -109,7 +109,7 @@ fn windows_and_screens(into: &mut BTreeMap<&'static str, Value>) {
     example!(into, "hide", OneWindow, one.clone(), Done, none.clone());
     example!(into, "suspend", Switch, switch.clone(), Done, none.clone());
     example!(into, "frame", FrameParams, json!({ "window": 7, "x": 0, "y": 30, "width": 731, "height": 884, "tiled": true }), Done, none.clone());
-    example!(into, "place", Place, json!({ "window": 7, "x": 100, "y": 80, "space": 1 }), Done, none.clone());
+    example!(into, "place", Place, json!({ "window": 7, "x": 100, "y": 80, "space": 1, "rise": { "x": 640, "y": 860, "width": 48, "height": 48 } }), Done, none.clone());
     example!(into, "fullscreen", Switch, switch, Done, none.clone());
     example!(into, "send-keys", SendKeys, json!({ "window": 7, "chord": "ctrl+shift+z" }), Done, none.clone());
     example!(into, "animation-target", AnimationTargets, json!({ "targets": [{ "window": 7, "rect": { "x": 600, "y": 860, "width": 48, "height": 48 } }, { "window": 8, "rect": null }] }), Done, none.clone());

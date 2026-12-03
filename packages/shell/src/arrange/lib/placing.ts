@@ -125,7 +125,9 @@ export async function placeWindow(context: ArrangeContext, window: Placing, memo
   // An agent at work on another Desktop: its window opens there, and the screen stays where it is.
   const away = (await context.elsewhere?.(window).catch(() => null)) ?? null;
   const space = away ?? (await context.desktops?.spaceFor(window).catch(() => null)) ?? null;
-  await context.compositor.place({ window: window.id, x: frame.x, y: frame.y, ...(space === null ? {} : { space }) });
+  // On the Desktop that shows, it rises out of its app's Dock tile (M2, D1195).
+  const rise = space === null ? (context.riseFrom?.(window) ?? null) : null;
+  await context.compositor.place({ window: window.id, x: frame.x, y: frame.y, ...(space === null ? {} : { space }), ...(rise ? { rise } : {}) });
   if (tile || frame.width !== window.width || frame.height !== window.height) await context.frame(window.id, frame, tile);
   if (space !== null && away === null) await context.desktops?.opened(space);
   return placed;

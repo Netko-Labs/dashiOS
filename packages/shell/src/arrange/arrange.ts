@@ -43,7 +43,6 @@ export class Arranger {
   private opened = 0;
   private readonly arranged = new Map<number, Arranged>();
   /** The drag-to-tile zones and where each dragged window was as its drag began. */
-  /** Drag-to-tile: its zones, and the snap ghost's colours (`setGhost`, M1). */
   readonly drags = new DragTiling({
     arranged: this.arranged,
     forget: (id) => this.forget(id),
@@ -68,6 +67,8 @@ export class Arranger {
   desktops: FullscreenDesktopsHook | null = null;
   /** The Space an agent's window opens on, when it works on another Desktop (agents/desktop/elsewhere.ts); null for the usual one. */
   elsewhere: ((window: Placing) => Promise<number | null>) | null = null;
+  /** The Dock tile a new window rises out of (M2; boot connects the Dock's). */
+  riseFrom: ((window: Placing) => Rect | null) | null = null;
   /** A new window someone else places (a portal dialog that is a sheet: portal-host/sheets.ts); true takes it. */
   claim: ((window: Placing) => boolean) | null = null;
 
@@ -149,6 +150,7 @@ export class Arranger {
       compositor: this.compositor,
       desktops: this.desktops,
       elsewhere: this.elsewhere,
+      riseFrom: this.riseFrom,
       outputs: this.outputs,
       arranged: this.arranged,
       beforeFullscreen: this.beforeFullscreen,

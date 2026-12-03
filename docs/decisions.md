@@ -11386,3 +11386,20 @@ short words, as the rulebook is written.
   keys show, the map shows them all without keys).
 - **Cost:** the ghost draws the window twice while it shows (its picture and the window under the pointer).
 - **Undo:** revert the M1 commit; the shell then sends no ghost and the compositor draws the plain pane.
+
+### D1195. A window rises out of its app's Dock tile
+
+- **Date:** 2026-12-02. `v10/r-motion` (M2; the delight roast's `mock-rise`). **Changes design.html's MO-2** (one more
+  exception: the rise's settle) and answers "windows open without animation" for opening.
+- **Question:** a window appeared from nowhere; on a desktop with many windows and Spaces, the person hunted for it.
+- **Choice:** the shell, which places every new window (`window-placing`), sends its app's Dock tile with `place`
+  (`rise`; the Dock's `AnimationTargets.tileFor`, from where the Dock was last seen) when it opens on the Desktop
+  that shows. The compositor flies it from the tile to its frame as drawn (following a resize the shell asks for
+  meanwhile) in 300 ms (MO-1's ceiling) on a back-out curve that lands about 1.5 % past and settles, its corners
+  starting as the tile's squircle (22.5 % of the side) and relaxing into the window's. Minimize already folds it
+  back into the tile (300 ms, ease-out). Nothing moves under Reduce Motion, on another Desktop, or without a tile.
+- **Not done:** the tile's own lift and squash as the window leaves (the Dock's press, M3, is there), the glyph
+  melting into the title and the content's 12-point blur (the compositor draws the window's own picture, sharp);
+  close stays instant (the window's picture is gone when it closes).
+- **Cost:** a window opening is drawn as a picture, scaled, for its first 300 ms.
+- **Undo:** revert the M2 commit; without `rise` the compositor maps windows as before.

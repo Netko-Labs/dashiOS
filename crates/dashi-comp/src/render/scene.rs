@@ -118,7 +118,7 @@ where
             ))
         });
     if let Some((_, window, rect)) = &dragged {
-        overview_window(state, renderer, window, *rect, &spot, &mut elements);
+        overview_window(state, renderer, window, (*rect, None), &spot, &mut elements);
     }
     let layers = layer_map_for_output(output);
     if view.only.is_none() {
@@ -241,8 +241,18 @@ fn window_elements<R>(
             frame_at += offset;
         }
         let id = state.windows.by_window(window).map(|e| e.id);
-        if let Some(flight) = id.and_then(|id| state.motion.flights.get(&id).copied()) {
-            overview_window(state, renderer, window, flight.now().0, spot, elements);
+        if let Some((id, flight)) =
+            id.and_then(|id| Some((id, state.motion.flights.get(&id).copied()?)))
+        {
+            let corner = flight.corner(f64::from(state.chrome_style.radius));
+            overview_window(
+                state,
+                renderer,
+                window,
+                (state.flight_rect(id, &flight), corner),
+                spot,
+                elements,
+            );
             continue;
         }
         if state.overview.is_some() {
@@ -250,7 +260,7 @@ fn window_elements<R>(
                 && dragged != Some(id)
                 && let Some(rect) = state.overview_rect(id)
             {
-                overview_window(state, renderer, window, rect, spot, elements);
+                overview_window(state, renderer, window, (rect, None), spot, elements);
             }
             continue;
         }
