@@ -1,13 +1,13 @@
 /**
  * Dashi's bowl, drawn once (M6, D1191): the bowl and its steam are two glyphs on one 16 grid, so each takes its
  * own colour; the steam is rosewater's glyph tone unless told, faint at half, and an empty bowl draws no steam.
- * `EmptyState`'s `bowl` draws the empty bowl in rosewater's Light tone in the glyph's place.
+ * `EmptyState`'s `bowl` draws the empty bowl seen from a little above in the glyph's place, its hollow showing.
  */
 
 import { describe, expect, test } from "bun:test";
 import { render } from "@mirinjs/metal";
 import type { ReactElement } from "react";
-import { BOWL, BOWL_STEAM, Bowl, STEAM } from "../src/bowl.tsx";
+import { BOWL, BOWL_STEAM, Bowl, EMPTY_BOWL, emptyBowlColours, HOLLOW, STEAM } from "../src/bowl.tsx";
 import { EMPTY_STATE, EmptyState } from "../src/empty-state.tsx";
 import { Appearance } from "../src/theme/appearance.ts";
 import { toneOf } from "../src/theme/tones.ts";
@@ -52,10 +52,27 @@ describe("Bowl", () => {
 });
 
 describe("EmptyState's bowl", () => {
-  test("an empty bowl in rosewater's Light tone, 48, in the glyph's place", async () => {
+  test("an empty bowl seen from above, 48, in the glyph's place: no steam, its hollow showing", async () => {
     const tree = await drawn(<EmptyState testID="empty" bowl title="This folder is empty" />);
-    expect(tree).toContain(`"color":"${toneOf("rosewater", false).mark}"`);
     expect(tree).toContain(`"size":${EMPTY_STATE.bowl}`);
+    expect(tree).toContain(EMPTY_BOWL.replaceAll('"', '\\"'));
+    expect(tree).toContain(HOLLOW.replaceAll('"', '\\"'));
     expect(tree).not.toContain(STEAM.replaceAll('"', '\\"'));
+  });
+
+  test("its body is rosewater's tone for the mode; its hollow lighter by day and deeper by night", async () => {
+    for (const dark of [false, true]) {
+      const { body, hollow } = emptyBowlColours(dark);
+      expect(body).toBe(toneOf("rosewater", dark).mark);
+      const tree = await drawn(
+        <Appearance dark={dark}>
+          <EmptyState testID="empty" bowl title="This folder is empty" />
+        </Appearance>,
+      );
+      expect(tree).toContain(`"color":"${body}"`);
+      expect(tree).toContain(`"color":"${hollow}"`);
+    }
+    expect(emptyBowlColours(false).hollow).toBe(toneOf("rosewater", true).mark);
+    expect(emptyBowlColours(true).hollow).toBe(toneOf("rosewater", false).ink);
   });
 });

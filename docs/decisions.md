@@ -11321,7 +11321,9 @@ short words, as the rulebook is written.
   bowl in the second ink off), its menu's disc and its Control Center knob (rosewater's deep tone under white, by
   day too: its Light tone holds only 2:1 under white, so `TileLook.deep`), Settings' rows, the overflow, and its
   own icon (`keep-awake.dashicon`, the Setup drawing on rosewater). `EmptyState` takes `bowl`: an empty folder and
-  Notes' empty list show an empty bowl in rosewater. Setup's welcome puts Mochi's still across the page with the
+  Notes' empty list show an empty bowl in rosewater, seen from a little above so its hollow shows (`EmptyBowl`: its
+  body rosewater's tone for the mode, its hollow lighter by day and deeper by night, as the mock-empty draws it; the
+  flat half-disc alone read as a half-moon at 48 in the VM). Setup's welcome puts Mochi's still across the page with the
   Setup tile on its lower edge; About This Computer the tile on the wallpaper's picture (the sheet 32 taller).
 - **Not done:** the login screen. The greeter can't reach the shell's icons and runs from the installed packages in
   the VM; the bowl on its pillows there is left for the lead to place with r-access's bead (X4).
