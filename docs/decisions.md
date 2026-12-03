@@ -11404,3 +11404,20 @@ short words, as the rulebook is written.
   in its window while ❖ is held (the Dock's still show).
 - **Undo:** `showSheet` opens the sheet again (boot/keys.ts) and `showKeys` goes; the kit's `keys` props then show
   nothing.
+
+### D1135. The agents' sign is the pointer and its trail, wherever the sparkle was
+
+- **Date:** 2026-12-02. `v10/r-agents` (reversible; roast item A3; brand `mock-signs`).
+- **Question:** the agents wore the four-point sparkle, the industry's "AI" mark, in the menu bar's mark, the launcher's
+  agent rows, the agents' panel, their sheets and the Store's Discover, while Dashi's own Agents icon is a pointer
+  that moves by itself, with a trail. Which sign, drawn where, and what of the persona whose default mark was the spark?
+- **Choice:** one sign, the Agents icon's symbolic: the pointer, its tail cut, and two dots fading behind it, drawn on
+  the 16 grid (the launcher's rows, an unknown harness, Setup's Agents page, the conversation) and on the 24 grid
+  (Dashi's default persona mark in the bar and the panel's task tile, the agents' sheet's tile, Settings' Agents rows).
+  The constants keep their names (`SPARKLE`, `SPARK`, `AGENT_GLYPH`) so each roast item still reverts on its own; their
+  comments say what they draw, and a rename follows once the owner keeps this. The persona's first mark keeps its id
+  in settings.json (`spark`) and is called Pointer. The Store's Discover, which is no agent, becomes a compass.
+- **Cost:** a person who picked "Spark" as Dashi's mark now sees the pointer (the id stayed); the other seven marks are
+  as they were.
+- **Undo:** the five drawings back (`settings-app/glyphs.ts`, `shared/settings/knob-glyphs.ts`, `consent.tsx`,
+  `apps/software/lib/glyphs.ts`) and "Spark" in `shared/pill/look.ts`.

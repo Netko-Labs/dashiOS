@@ -7,8 +7,10 @@ const stroke = (d: string, width = 1.4): string =>
   `<path d="${d}" stroke="#000" stroke-width="${width}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
 
 export const BACK = svg(stroke("M10 3.2L5.2 8l4.8 4.8", 1.7));
-/** Discover: a four-point star. */
-export const DISCOVER = svg(stroke("M8 1.8l1.6 4.6 4.6 1.6-4.6 1.6L8 14.2 6.4 9.6 1.8 8l4.6-1.6z", 1.3));
+/** Discover: a compass, its needle a diamond; never the four-point sparkle, the industry's "AI" mark (D1135). */
+export const DISCOVER = svg(
+  `${stroke("M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 1 0 8 1.8z", 1.3)}<path d="M10.6 5.4L9.1 9.1 5.4 10.6 6.9 6.9z" fill="#000" stroke="#000" stroke-width=".8" stroke-linejoin="round"/>`,
+);
 /** Installed: a tray with a check. */
 export const INSTALLED = svg(`${stroke("M2.4 9.4V12a1 1 0 0 0 1 1h9.2a1 1 0 0 0 1-1V9.4", 1.4)}${stroke("M5.4 5.6L7.4 7.6 11 3.6", 1.6)}`);
 /** Updates: an arrow down into a line. */
