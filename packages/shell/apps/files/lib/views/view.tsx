@@ -21,11 +21,15 @@ import { Sidebar } from "../../../../src/shared/file-browser/sidebar.tsx";
 import type { FilesStore } from "../../../../src/shared/file-browser/store.ts";
 import { Controls, Leading } from "../../../../src/shared/file-browser/toolbar.tsx";
 import { chromeFor } from "../chrome.ts";
+import { KEYS } from "../shortcuts.ts";
 import { useOverlays } from "../use-overlays.ts";
 import { useWindowActions } from "../use-window-actions.ts";
 import { runBrowserKey } from "../window-keys.ts";
 import { Footer } from "./footer.tsx";
 import { filesOverlay } from "./overlay.tsx";
+
+/** Its toolbar's keys, from the one table its menus show (UI-17): worn over the controls while ❖ is held (D1134). */
+const TOOLBAR_KEYS = { back: KEYS.back, forward: KEYS.forward, icons: KEYS.viewIcons, list: KEYS.viewList, newFolder: KEYS.newFolder } as const;
 
 export const FILES_SIZE = { width: 1000, height: 660 } as const;
 /**
@@ -66,7 +70,7 @@ export function FilesWindow({ store, ops, info }: { store: FilesStore; ops: Oper
         >
           <AppWindow
             title={title}
-            leading={<Leading />}
+            leading={<Leading keys={TOOLBAR_KEYS} />}
             titleSlot={
               <Omnibox
                 editing={editing}
@@ -81,6 +85,7 @@ export function FilesWindow({ store, ops, info }: { store: FilesStore; ops: Oper
             }
             toolbar={
               <Controls
+                keys={TOOLBAR_KEYS}
                 compact={chrome.compact}
                 onNewFolder={actions.newFolder}
                 onMenu={(point) => setMenu({ ...point, kind: "actions" })}

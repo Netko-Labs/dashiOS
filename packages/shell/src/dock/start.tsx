@@ -18,6 +18,7 @@ import type { ToplevelStore } from "../toplevels.ts";
 import type { AttentionStore } from "./attention.ts";
 import type { DockBadges } from "./badges.ts";
 import type { DockController } from "./controller.ts";
+import { dockKeys } from "./keys.ts";
 import { Autohide } from "./lib/autohide.ts";
 import { compositorEdges } from "./lib/edges.ts";
 import { PICTURES_HEADROOM } from "./lib/pictures-model.ts";
@@ -142,6 +143,19 @@ function signed(style: "dock" | "taskbar", output: string | undefined, openView:
 }
 
 /**
+ * What keeps an autohidden Dock out besides the pointer: a card that asks stands on it, for as long as it does; ❖ held,
+ * so its slots can show their keys (D1134).
+ */
+function holdsOut(autohide: Pick<Autohide, "hold">): () => void {
+  const stopAsking = dockSign.asking.subscribe(() => autohide.hold("ask", dockSign.asking.getSnapshot()));
+  const stopKeys = dockKeys.shown.subscribe(() => autohide.hold("keys", dockKeys.shown.getSnapshot()));
+  return () => {
+    stopAsking();
+    stopKeys();
+  };
+}
+
+/**
  * The Dock's surface spans the screen's width with the panel in its middle: the compositor lets
  * clicks beside the panel through to the windows there (IPC `input-region`). Sent when it changes;
  * null is the whole surface.
@@ -224,8 +238,7 @@ export function startDock(options: StartDockOptions): DockRuntime {
   // An icon's menu opens on a surface of its own, so the pointer leaves the Dock: it stays out while the menu is up.
   const stopMenus = options.menus.subscribe(() => autohide.hold("menu", options.menus.getSnapshot().popover?.kind === "dock-menu"));
 
-  // A card that asks stands on the Dock: an autohidden Dock comes out for as long as it does.
-  const stopAsking = dockSign.asking.subscribe(() => autohide.hold("ask", dockSign.asking.getSnapshot()));
+  const stopHolds = holdsOut(autohide);
 
   return {
     place: (output, screens) => presenter.place(output, screens),
@@ -233,7 +246,7 @@ export function startDock(options: StartDockOptions): DockRuntime {
       return presenter.screen;
     },
     close() {
-      stopAsking();
+      stopHolds();
       stopMenus();
       stopEdges?.();
       presenter.close();

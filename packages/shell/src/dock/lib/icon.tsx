@@ -7,7 +7,7 @@
  * pointer.
  */
 
-import { CLEAR, GLASS, pill, SPACE, TYPE, useColors, useSolidTwin, WEIGHT } from "@dashi/ui";
+import { CLEAR, GLASS, KEYCAP, Keycap, pill, SPACE, TYPE, useColors, useSolidTwin, WEIGHT } from "@dashi/ui";
 import { type Bounds, type DropInfo, type PointerInfo, Text, useWindowGlass, View } from "@mirinjs/metal";
 import { useRef } from "react";
 import { AppIcon } from "../../shared/apps/index.ts";
@@ -75,8 +75,13 @@ export interface DockIconProps {
   onDrop?: (paths: readonly string[]) => void;
   /** Files are dragged over it, or no longer (its lamp lights white, AN-2). */
   onDragOver?: (over: boolean) => void;
+  /** ❖ is held: the key that presses it from anywhere ("⌥❖1"), on a raised keycap over its tile (D1134). */
+  keys?: string;
   testID: string;
 }
+
+/** A slot's key while ❖ is held: a raised keycap a little over the tile's top, as far past its sides as it needs. */
+const SLOT_KEY = { up: KEYCAP.height / 2, reach: SPACE.m } as const;
 
 export function DockIcon({
   label,
@@ -95,6 +100,7 @@ export function DockIcon({
   onHover,
   onDrop,
   onDragOver,
+  keys,
   testID,
 }: DockIconProps) {
   const colors = useColors();
@@ -127,6 +133,14 @@ export function DockIcon({
         <AppIcon source={icon} lit={lit} host={host} style={{ width: size, height: size, opacity: state.minimized ? MINIMIZED * opacity : opacity }} />
         {badge?.progress !== undefined ? <DownloadBar progress={badge.progress} testID={`${testID}-download`} /> : null}
         {badge?.count ? <CountMark count={badge.count} testID={`${testID}-count`} /> : null}
+        {keys !== undefined && (
+          <View
+            testID={`${testID}-key`}
+            style={{ position: "absolute", left: -SLOT_KEY.reach, right: -SLOT_KEY.reach, top: -SLOT_KEY.up, alignItems: "center" }}
+          >
+            <Keycap keys={keys} tone="raised" />
+          </View>
+        )}
       </View>
       <View
         {...(mark.pink ? { testID: `${testID}-attention` } : {})}

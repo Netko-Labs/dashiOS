@@ -15,6 +15,7 @@ import { type ReactNode, useState, useSyncExternalStore } from "react";
 import { iconPath } from "../../shared/apps/index.ts";
 import { DOCK } from "../../theme.ts";
 import { type Badge, entryBadge } from "../badges.ts";
+import { slotKey } from "../keys.ts";
 import type { DockEntry, MinimizedEntry } from "../layout.ts";
 import { ASK_RIM, dockSign } from "../sign.ts";
 import type { TileStore } from "../tiles.ts";
@@ -63,6 +64,8 @@ export interface DockPanelProps {
   onTrash(): void;
   onTrashMenu(centerX: number): void;
   onTrashDrop(paths: readonly string[]): void;
+  /** ❖ is held: the first nine apps wear their keys (D1134). */
+  keysShown?: boolean;
 }
 
 /** One key in the Dock, for its icon and its lamps alike: a kept or running app, a minimized window, the Trash. */
@@ -129,6 +132,7 @@ export function DockPanel(props: DockPanelProps) {
         onTile={(bounds) => tiles?.set(entry.key, bounds)}
         onHover={hover(entry.key, key.index, entry.app.name)}
         {...look(key.index)}
+        {...(props.keysShown && slotKey(key.index) ? { keys: slotKey(key.index) ?? "" } : {})}
         testID={`dock-${entry.app.name}`}
       />
     );

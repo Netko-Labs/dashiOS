@@ -63,6 +63,7 @@ export {
   WIFI,
 } from "./glyphs.ts";
 export { InlineField, type InlineFieldProps } from "./inline-field.tsx";
+export { KEY_OVER, KeyLayer, type KeyLayerSource, KeyOver, useKeyLayer } from "./key-layer.tsx";
 export { KeySink, type KeySinkProps } from "./key-sink.tsx";
 export { KEYCAP, Keycap, type KeycapProps, type KeycapTone } from "./keycap.tsx";
 export { KeyedText, type KeyedTextStyle, keyGlyphSize, namesKeys } from "./keyed-text.tsx";

@@ -163,6 +163,8 @@ export const KEYMAP: Keymap = {
     { when: "super+alt+v", bind: "dashi://clipboard/history" },
     // ⌥❖A: the agents' panel, its list with keys (agents-panel/, D1131). Before the reserved ⌥❖ rule below.
     { when: "super+alt+a", bind: "dashi://dashi/agents" },
+    // ⌥❖1…⌥❖9: the Dock's first nine apps, as a click on them; their keys show while ❖ is held (dock/keys.ts, D1134).
+    ...Array.from({ length: 9 }, (_, index) => ({ when: `super+alt+${index + 1}`, bind: `dock-${index + 1}` })),
     // Reserved for the lock screen, emoji, and Hide Others.
     { when: "super+ctrl+*", swallow: true },
     { when: "super+alt+*", swallow: true },

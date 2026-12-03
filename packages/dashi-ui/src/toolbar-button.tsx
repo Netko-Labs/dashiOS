@@ -4,6 +4,7 @@
  */
 
 import { type PressInfo, Svg, Text, View } from "@mirinjs/metal";
+import { KeyOver } from "./key-layer.tsx";
 import { CLEAR, RADIUS, SPACE, TYPE, useColors } from "./theme/index.ts";
 import { useTooltip } from "./tooltip.tsx";
 
@@ -30,6 +31,7 @@ export function ToolbarButton({
   label,
   tooltip,
   active = false,
+  keys,
 }: {
   glyph: string;
   /** With the press: the button's bounds, for a menu that opens under it (PA-9). */
@@ -38,6 +40,8 @@ export function ToolbarButton({
   disabled?: boolean;
   /** Held lit, as under the pointer: the menu it opened is open ("…"'s). */
   active?: boolean;
+  /** The key that does the same ("❖["), worn over the button while ❖ is held (UI-20). */
+  keys?: string;
 } & ToolbarButtonName) {
   const colors = useColors();
   const tip = useTooltip(tooltip);
@@ -80,6 +84,7 @@ export function ToolbarButton({
         </Text>
       )}
       {tip.node}
+      <KeyOver keys={keys} testID={`${testID}:key`} />
     </View>
   );
 }

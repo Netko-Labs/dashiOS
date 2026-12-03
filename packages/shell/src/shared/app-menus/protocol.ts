@@ -9,6 +9,11 @@
  *                {"type":"stay"}                    (that quit is called off, a log out cancelled: take down what it asked)
  *                {"type":"error","message":"…"}     (the menus sent were refused; the last good ones stay)
  *                {"type":"open","args":["--tab","energy"]}  (opened again while it runs: what the new start would have been told)
+ *                {"type":"keys","shown":true}       (❖ is held over its window: its controls wear their keys; false when let go)
+ *
+ * `keys` is the key layer (design.html UI-20, D1134): while the person holds
+ * ❖ over the app's focused window the shell says `shown: true`, and `false`
+ * when ❖ is let go; the app kit lays each control's key over it meanwhile.
  *
  * `open` hands a running app the arguments a second start would have had
  * (the battery menu opening Activity Monitor at an app's energy): at most
@@ -113,7 +118,8 @@ export type ShellMessage =
   | { type: "quit" }
   | { type: "stay" }
   | { type: "error"; message: string }
-  | { type: "open"; args: string[] };
+  | { type: "open"; args: string[] }
+  | { type: "keys"; shown: boolean };
 
 /** Whether `value` is arguments an `open` may carry. */
 export function isOpenArgs(value: unknown): value is string[] {
@@ -276,6 +282,7 @@ export function parseShellMessage(line: string): ShellMessage | null {
   if (fields.type === "stay") return { type: "stay" };
   if (fields.type === "error" && typeof fields.message === "string") return { type: "error", message: fields.message };
   if (fields.type === "open" && isOpenArgs(fields.args)) return { type: "open", args: [...fields.args] };
+  if (fields.type === "keys" && typeof fields.shown === "boolean") return { type: "keys", shown: fields.shown };
   return null;
 }
 

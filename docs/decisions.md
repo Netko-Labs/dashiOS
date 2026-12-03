@@ -11380,3 +11380,27 @@ short words, as the rulebook is written.
   end already says the chosen row's keys, and `>` and `?` don't start commands or asking yet.
 - **Cost:** a pointer resting on a row no longer moves ↑ ↓ from there; ❖-held digits are always shown.
 - **Undo:** give `ResultRow` back its `onHover` and the selection's move, and `digitOf` its `s.digits` gate.
+
+### D1134. Hold ❖ for the key layer: controls and the Dock's slots wear their keys; the sheet goes to Help
+
+- **Date:** 2026-12-02. `v10/r-agents` (reversible; roast item A6; power-user `mock-keys`; changes what holding ❖ did).
+- **Question:** the only place a key was ever shown outside a menu was the shortcut sheet, which holding ❖ laid over
+  the window: five columns to read, nothing pointing at the control a key works. How does holding ❖ show each
+  control's key, with nothing at rest, when the controls are drawn by apps in their own processes?
+- **Choice:** the hold (the keymap's `holdMs`, 800) is the key layer. The shell tells the focused window's app over
+  the menus channel (a new shell → app message, `{"type":"keys","shown"}`, sent again `false` on release, and as a
+  shell that goes); the app kit feeds `@dashi/ui`'s `KeyLayer`, and a control that names its key (`ToolbarButton`'s and
+  a segment's `keys`) wears it as a raised keycap laid over itself, so nothing moves and no other layer is needed.
+  Files names its real keys from its one table (Back ❖[, Forward ❖], Icons ❖1, List ❖2, New Folder ⇧❖N); a control
+  without a working key shows nothing, so the sidebar's places (no keys in Files) stay bare rather than wear the
+  frame's invented ⇧❖H. The Dock's first nine apps wear ⌥❖1 to ⌥❖9 over their tiles, new bindings (before the
+  reserved ⌥❖ chords) that press that app from anywhere; an autohidden Dock comes out while ❖ is held. The frame's ⌥1–⌥9
+  for the Dock were not taken: a bare ⌥ digit belongs to apps (KB-5 keeps ⌥❖ for Dashi). The shortcut sheet stays,
+  as Help › Keyboard Shortcuts.
+- **Not done:** the other apps' controls (only Files names its keys; each app's toolbar adds `keys` from its menus
+  table the same way), the taskbar's keys, and the frame's hint pill ("❖ held · ⇧❖/ commands"): ⇧❖/ would be taken
+  from GTK apps, whose Ctrl+? is their own shortcuts window.
+- **Cost:** a person who held ❖ to read the whole sheet now opens it from Help; an app not on Dashi's kit shows no keys
+  in its window while ❖ is held (the Dock's still show).
+- **Undo:** `showSheet` opens the sheet again (boot/keys.ts) and `showKeys` goes; the kit's `keys` props then show
+  nothing.
