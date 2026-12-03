@@ -103,8 +103,10 @@ test("GTK 3's pebble spans comp's 8 to 72 for three buttons: its pictures, the b
   expect(box).toContain("background-size: 128px 22px, 11px 22px;");
   expect(box).toContain("background-position: 2px center, right center;");
   expect(box).toContain("background-clip: content-box, padding-box;");
-  expect(block).toContain("headerbar > box.left > separator.titlebutton { min-width: 0; margin: 0 0 0 -6px;");
-  expect(block).toContain("headerbar > box.left > button.titlebutton:last-child, headerbar > box.left > button.titlebutton.maximize { margin-right: -5px; }");
+  expect(block).toContain("headerbar > box.left > separator.titlebutton { min-width: 0; margin: 0; padding: 0;");
+  expect(block).toContain("headerbar > box.left > button.titlebutton:last-child { margin-right: -5px; }");
+  // A separator shown after the buttons (gedit's bar) adds the box's spacing; zoom, before it, takes it back.
+  expect(block).toContain("headerbar > box.left > button.titlebutton.maximize:not(:last-child) { margin-right: -11px; }");
   // In the box (it starts 6 in, at the header bar's padding): close from 7, each button's border 1, 6 apart, -1 after
   // each but the last, which reaches -5, then the cap's 11. Close's centre 20 in, zoom's 59.5, the pebble 8 to 72.
   const [headerbar, lead, border, spacing, trailing, last, cap] = [6, 7, 1, 6, -1, -5, 11];

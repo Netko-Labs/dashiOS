@@ -62,7 +62,10 @@ export function gtk3Pictures(): Readonly<Record<string, string>> {
  * box's right padding; the last button reaches into that end so its shape's
  * centre is 12 from the pebble's end. Three buttons make comp's pebble, 8 to
  * 72; a dialog's lone close one around it. Half there behind a window not in
- * front. The separator GTK packs after the buttons takes no room in it.
+ * front. GTK packs a separator after the buttons, shown when the bar has more
+ * at its start (gedit's Open): it is drawn as nothing, but the box still puts
+ * its spacing before it and GTK 3 never sizes a widget below zero, so zoom,
+ * the button before it, takes that spacing back.
  */
 function pebbleRules(mode: Mode, trailing: number): string {
   const box = "headerbar > box.left";
@@ -77,8 +80,9 @@ function pebbleRules(mode: Mode, trailing: number): string {
   background-clip: content-box, padding-box;
 }
 ${box}:backdrop { background-image: ${pictures(true)}; }
-${box} > separator.titlebutton { min-width: 0; margin: 0 0 0 -${BUTTON_SPACING}px; padding: 0; border: none; background: none; }
-${box} > button.titlebutton:last-child, ${box} > button.titlebutton.maximize { margin-right: ${trailing - LAST_REACH}px; }`;
+${box} > separator.titlebutton { min-width: 0; margin: 0; padding: 0; border: none; background: none; }
+${box} > button.titlebutton:last-child { margin-right: ${trailing - LAST_REACH}px; }
+${box} > button.titlebutton.maximize:not(:last-child) { margin-right: ${trailing - LAST_REACH - BUTTON_SPACING}px; }`;
 }
 
 /** A shape asleep in ink, faint behind a window not in front, and reached: lit in its colour under its glyph. */
