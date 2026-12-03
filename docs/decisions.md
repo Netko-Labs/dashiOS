@@ -11982,3 +11982,88 @@ short words, as the rulebook is written.
   a small SVG file per frost in the session's runtime folder.
 - **Undo:** give `ClockColours` no writer (controller.tsx): every plate is the wash again; the tokens back to steps
   35 to 90 % and σ 22 for D1163's look.
+
+### D1280. [M4-gtk4-adw, M4-gtk4] GTK 4's shapes sleep in a pebble made of their buttons, and wear their glyph when reached
+
+- **Date:** 2026-12-02. `v10/r2-toolkits` (the toolkits spike: the owner asked "how can we get this behaviour in Qt
+  and GTK 3/4, to see if it's worth it"; review 54).
+- **Question:** M4 (D1192) dressed GTK 4's `windowcontrols` as the pebble, but GTK gives that node the whole height of
+  the header bar's row (34 of libadwaita's 47), so the pebble could not be comp's 64 × 22 pill; and a reached shape
+  lit without its glyph: the icon was hidden and nothing drew the × or the arrow.
+- **Choice:** the pebble is two pictures centred in the controls, so it is 22 tall whatever the row's height: its
+  body, a long pill cut off where the buttons end (clipped to the controls' content box), and its right end, the
+  cap, in the controls' 12 px right padding (its round end and a pixel of its band, so the two meet 20, 40 or 60 px
+  from the window's edge, a whole pixel at every quarter scale); the first and last buttons sit 2 and -10 px in, so
+  a window with three buttons has comp's 64 × 22 pebble from 8 px in, its shapes at 20, 40 and 60 (the header bar's
+  content starts 6 in), and a dialog with close alone a pebble 24 wide around it. The image is the shape; reached, it lights in its
+  colour, grows 1.18 and wears comp's glyph. Pictures and glyph are SVGs `gtk-shapes.ts` draws (paint.rs's pebble,
+  edge and strokes), given inline (GTK 4 reads `data:` URLs). Behind a window not in front, faint shapes in a half
+  pebble, as paint.rs's palette. The same rules dress libadwaita apps and plain GTK 4 apps with a `GtkHeaderBar`:
+  both draw `GtkWindowControls`. First built as the buttons' own backgrounds, which the VM showed 33 tall: GTK
+  centres the image, not the button, which fills the row.
+- **Cost:** CSS in the block Dashi already writes; MIT, no package. The header bar stays the app's (47 in
+  libadwaita), so the pebble sits in a taller row than comp's 28 or 38. A Flatpak sees it only through the override
+  Dashi already sets (apps.ts). An app that hides GTK's controls and draws its own keeps its own.
+- **Undo:** revert the commit: the pebble goes back on `windowcontrols`, and no glyph.
+
+### D1281. [M4-gtk3, M4-gtk4] GTK windows without a header bar wear dashi-comp's frame: it speaks KDE's server-decoration
+
+- **Date:** 2026-12-02. `v10/r2-toolkits` (the toolkits spike; review 54).
+- **Question:** dashi-comp frames a window that asks by xdg-decoration (Qt does, for every framed window), but GTK 3
+  and GTK 4 never speak xdg-decoration: they ask only by KDE's older server-decoration protocol, and only for a window
+  without a header bar of its own (gtkwindow.c `gtk_window_should_use_csd`, `gdk_wayland_display_prefers_ssd`).
+  dashi-comp didn't offer it, so every GTK window drew its own title bar, the ones without a header bar GTK's
+  default one, 37 to 47 tall, dressed by the CSS as best it could.
+- **Choice:** dashi-comp offers `org_kde_kwin_server_decoration_manager` with the frame as its default
+  (smithay's `KdeDecorationState`, as KWin and sway do). A GTK window without a header bar asks for the frame and
+  gets dashi-comp's own title bar, 28, its shapes exactly M4's; one with a header bar says it draws its own (GTK 3
+  asks for client mode, GTK 4 never asks) and keeps its own. xdg-decoration still wins where a window made one
+  (`wm/decor.rs`). A headless test opens one window of each kind.
+- **Cost:** one more global and a flag per surface (`handlers/decoration.rs`). What changes for people: GTK apps
+  without a header bar (Geany, GIMP, Emacs, wxWidgets apps like Audacity, GTK 3 dialogs with buttons at their foot)
+  lose GTK's default title bar for dashi-comp's, 28 instead of 37 to 47: one chrome row, as Qt's windows have.
+  **A licence point for the owner:** the protocol's XML (KDE's `server-decoration.xml`) is LGPL-2.1-or-later, and
+  `wayland-protocols-misc` (MIT; already in the tree for the input method) generates Rust from it, which this
+  route links into dashi-comp. Dashi's own code stays MIT and H15 passes (it reads the crate's licence), and MIT
+  compositors do the same (wlroots and sway, smithay itself), but it is LGPL-derived text in the binary, not a
+  system library. Without this commit those windows keep GTK's default title bar, which the GTK CSS routes dress
+  near M4 (D1280, D1282).
+- **Undo:** revert the commit: GTK draws its own default title bar again.
+
+### D1282. [M4-gtk3] GTK 3's shapes sleep in a pebble too: a picture in the box that holds its buttons
+
+- **Date:** 2026-12-02. `v10/r2-toolkits` (the toolkits spike; review 54).
+- **Question:** M4 gave GTK 3 the shapes asleep and lit but no pebble ("its headerbar has no container to dress"),
+  and no glyph on a reached shape. GTK 3 can't transform a node, size a gradient or read an inline picture.
+- **Choice:** GTK 3's header bar does keep its title buttons in a box of their own, `box.left` (gtkheaderbar.c), as
+  tall as the bar. The pebble is two pictures centred in it, 22 tall whatever the bar's height (`pebbleParts`, as
+  GTK 4's): its body from 8 px in, cut where the buttons end, and its cap in the box's 11 px right padding; the last
+  button reaches 5 px into it, so three buttons make comp's pebble exactly, 8 to 72, and a dialog's lone close one
+  around it. GTK packs a separator after the buttons, shown when the bar has more at its start (gedit's Open): it is
+  drawn as nothing, and since GTK 3 never sizes a widget below zero and the box still puts its spacing before it,
+  zoom, the button before it, takes that spacing back (the VM showed gedit's pebble 6 pt long until it did). Half
+  there behind a window not in front. A
+  reached shape wears its glyph as a picture over its border box, so it grows with the shape's pixel. The pictures
+  are `gtk-shapes.ts`'s SVGs (comp's pebble and strokes), written by the shell beside the person's `gtk.css` in
+  `~/.config/gtk-3.0/dashi/` (twelve files, both modes, rewritten only when they differ), since GTK 3 resolves a
+  relative URL against the file that names it and a Flatpak reads that folder through the override Dashi already
+  sets. Chromium's frame (Helium) draws its buttons from the same rules without a box: it gets the glyphs and no
+  pebble.
+- **Cost:** twelve small files in the person's config folder, beside the block Dashi already writes there; CSS only,
+  MIT. The shape still grows a pixel each way when reached rather than 1.18; the header bar stays the app's (46).
+- **Undo:** revert the commit; the files left in `~/.config/gtk-3.0/dashi/` are named by nothing then.
+
+### D1283. [M4-qt6, M4-qt5] Qt needs nothing: it asks for dashi-comp's frame, and wears M4 exactly
+
+- **Date:** 2026-12-02. `v10/r2-toolkits` (the toolkits spike; review 54).
+- **Question:** what would it take for Qt apps to wear M4: a platform theme, a client-side decoration plugin, or a
+  frame from dashi-comp?
+- **Choice:** nothing new. QtWayland (Qt 5.15's qtwayland, Qt 6.11's in qtbase) makes an xdg-decoration object for
+  every window that isn't frameless and draws its own decorations (the "bradient" plugin) only if the compositor
+  answers client side; dashi-comp answers server side, so a Qt window's title bar is dashi-comp's, M4 exactly, and
+  so is an X11 window's that leaves its frame to the window manager (`xwayland/wm.rs`). A headless test now opens a
+  window that asks as Qt does, and the globals test pins `zxdg_decoration_manager_v1`, so a change that broke it
+  would fail. A Qt decoration plugin would be used only where a compositor refuses the frame, and a platform theme
+  dresses colours and dialogs, not window buttons: neither is needed.
+- **Cost:** none in code. A Qt app that hides its frame and draws its own title bar (frameless windows) keeps its own.
+- **Undo:** nothing to undo; the test can go with the commit that adds it.

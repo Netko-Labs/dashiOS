@@ -13,6 +13,7 @@ use smithay::{
     input::{Seat, SeatState, pointer::CursorImageStatus},
     reexports::{
         calloop::{Interest, LoopHandle, LoopSignal, Mode, PostAction, generic::Generic},
+        wayland_protocols_misc::server_decoration::server::org_kde_kwin_server_decoration_manager::Mode as KdeDefault,
         wayland_server::{Display, DisplayHandle},
     },
     wayland::{
@@ -27,6 +28,7 @@ use smithay::{
             wlr_data_control::DataControlState as WlrDataControlState,
         },
         shell::{
+            kde::decoration::KdeDecorationState,
             wlr_layer::WlrLayerShellState,
             xdg::{XdgShellState, decoration::XdgDecorationState},
         },
@@ -59,6 +61,7 @@ impl Dashi {
         let xdg_shell_state = XdgShellState::new::<Self>(&dh);
         let layer_shell_state = WlrLayerShellState::new::<Self>(&dh);
         let xdg_decoration_state = XdgDecorationState::new::<Self>(&dh);
+        let kde_decoration_state = KdeDecorationState::new::<Self>(&dh, KdeDefault::Server);
         dashi_chrome::create_global(&dh);
         let shell_pid = Arc::new(AtomicI32::new(0));
         let activation_state =
@@ -147,6 +150,7 @@ impl Dashi {
             cursors: Cursors::default(),
             text: Text::default(),
             xdg_decoration_state,
+            kde_decoration_state,
             compositor_state,
             xdg_shell_state,
             layer_shell_state,

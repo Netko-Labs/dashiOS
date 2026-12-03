@@ -26,7 +26,11 @@ shell's client:
 - **Protocols (`handlers/`):** compositor, xdg-shell, layer-shell,
   xdg-activation, xdg-dialog, dmabuf, gestures, screencopy (`serve`,
   `geometry`, `ipc`: per-client grants), a Dashi chrome protocol
-  (`chrome_protocol.rs`).
+  (`chrome_protocol.rs`), and who draws a window's title bar
+  (`decoration.rs`): xdg-decoration (Qt, Chromium and SDL ask by it) and KDE's
+  older server-decoration, the only one GTK 3 and GTK 4 speak; both default
+  to dashi-comp's frame, and a client that says it draws its own (a header
+  bar) keeps its own (decisions.md D1281).
 - **Xwayland (`xwayland/`):** started at login (not in greeter or headless
   mode) on a display known at once, so the session gets `DISPLAY` from the
   start; restarted with backoff if it fails, on the same display. dashi-comp
@@ -330,9 +334,11 @@ Each milestone ends with the shell running on it in the VM.
   only the bands around the frame. Full screen windows and clients that draw
   their own shadow get none.
 - **Window controls:** 0.1.0's "Shapes": a circle closes, a bar minimizes, a
-  rounded square zooms (ume #D0596F, broth #E5B13F, kombu #4A9A7E), gray on an
-  unfocused window, lit and the hovered one grown 1.18× under the pointer;
-  the same as the shell gives GTK apps (appearance/lib/gtk-css.ts). A unified
+  rounded square zooms, asleep in ink inside one pebble, faint on an unfocused
+  window, the hovered one lit in red, peach or green, grown 1.18× under its
+  white glyph (M4, decisions.md D1192); the same as the shell gives GTK apps
+  that draw their own header bar (appearance/lib/gtk-css.ts), and the very
+  frame Qt apps and GTK windows without a header bar wear (D1281). A unified
   window (dashi-chrome-v1) keeps them in full screen, where they are when
   windowed and working the same (the square, with or without ⌥, leaves full
   screen: the shell's call), since its app keeps their place (`controls`)
