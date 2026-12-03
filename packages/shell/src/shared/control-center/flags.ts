@@ -39,7 +39,7 @@ export interface Flags {
    * keep a 3:1 edge. Here for the same reason as the accent: every app's process paints from it. Absent: off.
    */
   contrast?: true | undefined;
-  /** Add words and shapes (settings.json `appearance.wordsAndShapes`, D1164): every switch shows its mark. Absent: off. */
+  /** Add words and shapes (settings.json `appearance.wordsAndShapes`, D1164, D1251): switches show their marks, knobs their ticks. Absent: off. */
   shapes?: true | undefined;
   /** Text size (settings.json `appearance.textSize`, D1165): every app's process sizes its words by it. Absent: the default. */
   textSize?: number | undefined;

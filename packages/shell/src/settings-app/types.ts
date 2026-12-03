@@ -55,7 +55,7 @@ export interface AppearanceSettings {
   reduceTransparency?: boolean;
   /** Glass, cards and Control Center's tiles keep a 3:1 edge (D1162); off when not set. */
   increaseContrast?: boolean;
-  /** Every switch shows a mark, a bar when on and a ring when off (D1164); off when not set. */
+  /** Every switch shows a mark, a bar when on and a ring when off, and a tile's knob that is on a tick (D1164, D1251); off when not set. */
   wordsAndShapes?: boolean;
   /** The wallpaper's colour comes through glass (GL-4); on when not set. */
   tintGlass?: boolean;
