@@ -14,6 +14,7 @@
  */
 
 import { View } from "@mirinjs/metal";
+import { useSwitch } from "@mirinjs/metal-ui";
 import { useContext } from "react";
 import type { Look } from "./button-measures.ts";
 import { ControlName } from "./control-name.ts";
@@ -107,6 +108,9 @@ export function Switch({ on, testID, onChange, disabled, focused, focusable = tr
   const name = label ?? fromRow;
   const state = useControlState({ disabled, focused });
   const enabled = onChange !== undefined && disabled !== true;
+  // The behavior is metal-ui's switch: a press flips it (never while it can't be flipped), its role and its state.
+  const behavior = useSwitch({ checked: on, disabled: !enabled, onCheckedChange: (next) => onChange?.(next) });
+  const root = behavior.part("root");
   const shade = onOf(colors);
   const onFill = state.pressed ? colors.selectionPressed : shade.on;
   const m = look === "panel" ? PANEL_SWITCH : look === "inks" ? INKS_SWITCH : SWITCH;
@@ -125,11 +129,12 @@ export function Switch({ on, testID, onChange, disabled, focused, focusable = tr
     <View
       testID={testID}
       data-focused={state.focused}
+      {...root.props}
+      // Tab reaches it only when asked (a pointer-only switch); one that only shows its state is not disabled.
       focusable={focusable && enabled}
-      accessibilityRole="switch"
       {...(name ? { accessibilityLabel: name } : {})}
-      accessibilityState={{ checked: on, disabled: disabled === true }}
-      {...(enabled ? { onPress: () => onChange?.(!on) } : {})}
+      accessibilityState={{ checked: behavior.state.checked, disabled: disabled === true }}
+      {...(enabled ? { onPress: () => behavior.api.toggle() } : { onPress: undefined })}
       onPointer={state.onPointer}
       style={{
         width: m.width,
