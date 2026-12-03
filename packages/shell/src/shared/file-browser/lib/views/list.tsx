@@ -1,6 +1,6 @@
 /** The list view: the kit's Table with Name, Date Modified, Size, and Kind (Where while searching), sortable. */
 
-import { type Column, OPACITY, SPACE, Table, TYPE, useColors, useDark } from "@dashi/ui";
+import { type Column, OPACITY, SPACE, Table, useColors, useDark, useTextScale, useTextSize } from "@dashi/ui";
 import { type DragFiles, type PointerInfo, Text, View } from "@mirinjs/metal";
 import { useMemo, useState } from "react";
 import type { FileItem } from "../../../files/index.ts";
@@ -14,6 +14,7 @@ import { marqueeOf } from "../marquee/of.ts";
 import { columnMode, fileColumns, fitColumns } from "../sort.ts";
 import { RenameInPlace } from "./rename-field.tsx";
 
+/** A row at the default text size; it grows with the name it holds (the kit's Table grows it alike, TY-3, D1253). */
 const ROW = 26;
 /** The table's rows start this far in from its sides, and it keeps this much under the last (`@dashi/ui`'s `Table`). */
 const ROW_INSET = 5;
@@ -22,13 +23,13 @@ const LIST_END = 8;
 const ICON = 16;
 const ICON_GAP = SPACE.s;
 
-/** Where each of `count` rows is, in the pixels of what scrolls, in a list `width` wide. */
-export function rowRects(count: number, width: number): Rect[] {
-  return Array.from({ length: count }, (_, at) => ({ x: ROW_INSET, y: at * ROW, width: Math.max(0, width - 2 * ROW_INSET), height: ROW }));
+/** Where each of `count` rows `row` tall (26 at the default text size) is, in the pixels of what scrolls, in a list `width` wide. */
+export function rowRects(count: number, width: number, row = ROW): Rect[] {
+  return Array.from({ length: count }, (_, at) => ({ x: ROW_INSET, y: at * row, width: Math.max(0, width - 2 * ROW_INSET), height: row }));
 }
 
-/** How wide a name is drawn in the list, at its 12 px type: estimated (tile-name.ts), a little over. */
-export const nameWidth = (name: string): number => Math.ceil(textWidth(name) * 12) + 6;
+/** How wide a name is drawn in the list, at its type (12 px at the default text size): estimated (tile-name.ts), a little over. */
+export const nameWidth = (name: string, size = 12): number => Math.ceil(textWidth(name) * size) + 6;
 
 interface NameCellProps {
   item: FileItem;
@@ -52,6 +53,8 @@ interface NameCellProps {
  */
 function NameCell({ item, selected, faded, renaming, emblems, drag, onGrip }: NameCellProps) {
   const colors = useColors();
+  // Text size reaches the name, and the row it is as tall as (TY-3, D1253).
+  const { type, at } = useTextScale();
   const look = {
     flexDirection: "row",
     alignItems: "center",
@@ -75,11 +78,11 @@ function NameCell({ item, selected, faded, renaming, emblems, drag, onGrip }: Na
         // The press is the item's: the listing around it hears none of it, so no marquee starts here.
         onPointer={onGrip}
         // As tall as the row (D112): rows have no gap between them, so no press between two names falls on empty space.
-        style={{ ...look, flexShrink: 1, height: ROW }}
+        style={{ ...look, flexShrink: 1, height: at(ROW) }}
       >
         <FileIcon item={item} size={ICON} emblems={emblems} />
-        <View style={{ width: nameWidth(item.name), flexShrink: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: selected ? colors.onSelection : colors.text }}>
+        <View style={{ width: nameWidth(item.name, type.secondary.size), flexShrink: 1, minWidth: 0 }}>
+          <Text numberOfLines={1} style={{ fontSize: type.secondary.size, color: selected ? colors.onSelection : colors.text }}>
             {item.name}
           </Text>
         </View>
@@ -96,10 +99,12 @@ function useFileColumns(width: number): Column<FileItem>[] {
   const dark = useDark();
   const mode = columnMode(state);
   const cut = new Set(state.clipboard?.cut ? state.clipboard.paths : []);
+  // The columns' widths grow with the text size (the kit's Table): they are fitted to the list's width in default points.
+  const room = Math.floor(width / useTextSize());
   // biome-ignore lint/correctness/useExhaustiveDependencies: `cut` is made from the clipboard each render; the clipboard says when it changed
   const columns = useMemo<Column<FileItem>[]>(
     () =>
-      fitColumns(fileColumns(mode), width).map((column) =>
+      fitColumns(fileColumns(mode), room).map((column) =>
         column.key === "name"
           ? {
               ...column,
@@ -119,7 +124,7 @@ function useFileColumns(width: number): Column<FileItem>[] {
       ),
     // The cut set is read at draw time through the closure; a new clipboard is a new state and a new render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mode, width, colors, dark, state.clipboard, state.renaming, state.selection],
+    [mode, room, colors, dark, state.clipboard, state.renaming, state.selection],
   );
   return columns;
 }
@@ -132,13 +137,15 @@ export function ListView({ items, empty }: { items: readonly FileItem[]; empty: 
   // The list's width: a narrow one shows fewer columns, Name last to go (sort.ts).
   const [width, setWidth] = useState(0);
   const columns = useFileColumns(width);
+  // The rows' height at the text size, as the kit's Table draws them (TY-3, D1253).
+  const row = useTextScale().at(ROW);
   // Where the rows are, for a marquee (lib/marquee/).
-  const rects = useMemo(() => rowRects(items.length, width), [items.length, width]);
+  const rects = useMemo(() => rowRects(items.length, width, row), [items.length, width, row]);
   marquee.model =
     items.length === 0
       ? null
       : {
-          contentHeight: items.length * ROW + LIST_END,
+          contentHeight: items.length * row + LIST_END,
           paths: items.map((item) => item.path),
           rects,
         };
@@ -148,7 +155,7 @@ export function ListView({ items, empty }: { items: readonly FileItem[]; empty: 
       style={{ flex: 1, minHeight: 0 }}
       onLayout={(bounds) => {
         if (Math.round(bounds.width) !== width) setWidth(Math.round(bounds.width));
-        store.setLayout({ columns: 1, page: Math.max(1, Math.floor(bounds.height / ROW) - 2) });
+        store.setLayout({ columns: 1, page: Math.max(1, Math.floor(bounds.height / row) - 2) });
       }}
     >
       <Table

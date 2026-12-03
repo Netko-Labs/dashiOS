@@ -5,7 +5,7 @@
  * way when the field is narrow.
  */
 
-import { RADIUS, SEARCH, SEARCH_FIELD, SearchField, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { RADIUS, SEARCH, SEARCH_FIELD, SearchField, SPACE, TYPE, useColors, useTextScale, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { useFiles, useFilesState } from "../../context.ts";
@@ -30,9 +30,12 @@ export function foldCrumbs<T>(segments: readonly T[], shown: number = CRUMBS_SHO
   return [{ segment: segments[0] as T, folded: false }, { segment: hidden, folded: true }, ...tail.map((segment) => ({ segment, folded: false }))];
 }
 
-/** A crumb's estimated width: its name at 13 px (the current one semibold), 6 either side, and the chevron before all but the first. */
-const crumbWidth = (name: string, first: boolean, last: boolean): number =>
-  textWidth(name) * TYPE.body.size * (last ? 1.06 : 1) + 2 * SPACE.s + (first ? 0 : SPACE.gap);
+/**
+ * A crumb's estimated width: its name at its type (13 px at the default text size; the current one semibold), 6 either
+ * side, and the chevron before all but the first.
+ */
+const crumbWidth = (name: string, first: boolean, last: boolean, size: number): number =>
+  textWidth(name) * size * (last ? 1.06 : 1) + 2 * SPACE.s + (first ? 0 : SPACE.gap);
 
 /**
  * The crumbs that fit `room` pixels, folded from the left: the whole path
@@ -41,7 +44,11 @@ const crumbWidth = (name: string, first: boolean, last: boolean): number =>
  * the current folder alone, which ends in an ellipsis when even it is too
  * wide. Never a parent cut mid-word. `room` 0 (not laid out yet): the whole path.
  */
-export function fitCrumbs<T extends { name: string }>(segments: readonly T[], room: number): Array<{ segment: T; folded: boolean }> {
+export function fitCrumbs<T extends { name: string }>(
+  segments: readonly T[],
+  room: number,
+  size: number = TYPE.body.size,
+): Array<{ segment: T; folded: boolean }> {
   const last = segments.at(-1);
   if (last === undefined) return [];
   const options: Array<Array<{ segment: T; folded: boolean }>> = [];
@@ -54,7 +61,7 @@ export function fitCrumbs<T extends { name: string }>(segments: readonly T[], ro
     ]);
   options.push([{ segment: last, folded: false }]);
   const width = (crumbs: ReadonlyArray<{ segment: T; folded: boolean }>): number =>
-    crumbs.reduce((sum, crumb, at) => sum + crumbWidth(crumb.folded ? "…" : crumb.segment.name, at === 0, at === crumbs.length - 1), 0);
+    crumbs.reduce((sum, crumb, at) => sum + crumbWidth(crumb.folded ? "…" : crumb.segment.name, at === 0, at === crumbs.length - 1, size), 0);
   if (room <= 0) return options[0] ?? [];
   return options.find((crumbs) => width(crumbs) <= room) ?? options.at(-1) ?? [];
 }
@@ -64,6 +71,8 @@ const CRUMB = { height: 22, lead: 22, glyph: 13, chevron: 10 } as const;
 
 export function Crumbs({ onEdit }: { onEdit: (text: string) => void }) {
   const colors = useColors();
+  // Text size reaches the path and the status line, and what they take (TY-3, D1253).
+  const { type, at } = useTextScale();
   const { store } = useFiles();
   const state = useFilesState();
   const segments = pathSegments(state.location, store.env.home, store.env.trash.files);
@@ -74,12 +83,13 @@ export function Crumbs({ onEdit }: { onEdit: (text: string) => void }) {
   // A click on the field is a search, empty and ready to type (a path, typed, goes there).
   const search = (): void => onEdit("");
   const status = statusLine(visible.length, picked, state.free?.free ?? null);
-  const showsStatus = width === 0 || width >= STATUS_FROM;
+  const showsStatus = width === 0 || width >= at(STATUS_FROM);
   // The crumbs fold from the left to fit what the field has left beside the status line.
-  const room = width === 0 ? 0 : Math.max(1, width - FIELD_CHROME - (showsStatus ? textWidth(status) * TYPE.caption.size : 0));
+  const room = width === 0 ? 0 : Math.max(1, width - at(FIELD_CHROME) - (showsStatus ? textWidth(status) * type.caption.size : 0));
   const folded = fitCrumbs(
     segments.map((segment, index) => ({ ...segment, index })),
     room,
+    type.body.size,
   );
   const crumbs = (
     <>
@@ -108,7 +118,7 @@ export function Crumbs({ onEdit }: { onEdit: (text: string) => void }) {
       />
       {showsStatus && (
         <View testID="status" style={{ flexShrink: 0 }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: colors.textMuted }}>
+          <Text numberOfLines={1} style={{ fontSize: type.caption.size, color: colors.textMuted }}>
             {status}
           </Text>
         </View>
@@ -133,6 +143,7 @@ export function Crumbs({ onEdit }: { onEdit: (text: string) => void }) {
 
 function Crumb({ index, name, location, first, last }: { index: number; name: string; location: Location; first: boolean; last: boolean }) {
   const colors = useColors();
+  const { type, at } = useTextScale();
   const { store } = useFiles();
   const drop = useDropTarget(location.kind === "folder" ? location.path : location.kind === "trash" ? "trash" : null);
   return (
@@ -143,7 +154,7 @@ function Crumb({ index, name, location, first, last }: { index: number; name: st
         onPress={() => store.go(location)}
         {...drop.props}
         style={{
-          height: CRUMB.height,
+          height: at(CRUMB.height),
           paddingHorizontal: SPACE.s,
           justifyContent: "center",
           borderRadius: RADIUS.row,
@@ -156,7 +167,7 @@ function Crumb({ index, name, location, first, last }: { index: number; name: st
       >
         <Text
           numberOfLines={1}
-          style={{ fontSize: TYPE.body.size, fontWeight: last ? WEIGHT.semibold : WEIGHT.regular, color: last ? colors.text : colors.textMuted }}
+          style={{ fontSize: type.body.size, fontWeight: last ? WEIGHT.semibold : WEIGHT.regular, color: last ? colors.text : colors.textMuted }}
         >
           {name}
         </Text>

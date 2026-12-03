@@ -7,7 +7,7 @@
  * answers them all the same way.
  */
 
-import { AlertSheet, SPACE, Switch, TYPE, useColors } from "@dashi/ui";
+import { AlertSheet, SPACE, Switch, useColors, useTextScale } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import type { Answer, Conflict, Side } from "../../../../src/shared/file-browser/conflicts.ts";
@@ -39,15 +39,16 @@ export function sideLines(title: string, side: Pick<Side, "folder" | "size" | "m
 
 function SideCard({ title, side, testID }: { title: string; side: Side; testID: string }) {
   const colors = useColors();
+  const { type } = useTextScale();
   const { caption, date } = sideLines(title, side);
   return (
     <View testID={testID} style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: SPACE.m }}>
       <FileIcon item={{ kind: side.folder ? "folder" : "file", mime: side.mime, path: side.path, name: baseName(side.path) }} size={32} />
       <View style={{ flex: 1, minWidth: 0, flexDirection: "column", gap: SPACE.px }}>
-        <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: colors.textMuted }}>
+        <Text numberOfLines={1} style={{ fontSize: type.caption.size, color: colors.textMuted }}>
           {caption}
         </Text>
-        <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: colors.text }}>
+        <Text numberOfLines={1} style={{ fontSize: type.secondary.size, color: colors.text }}>
           {date}
         </Text>
       </View>
@@ -57,6 +58,7 @@ function SideCard({ title, side, testID }: { title: string; side: Side; testID: 
 
 export function ConflictSheet({ conflict, folderName, onAnswer }: { conflict: Conflict; folderName: string; onAnswer: (answer: Answer) => void }) {
   const colors = useColors();
+  const { type } = useTextScale();
   const [all, setAll] = useState(false);
   const answer = (resolution: Answer["resolution"]) => () => onAnswer({ resolution, all });
   return (
@@ -81,7 +83,7 @@ export function ConflictSheet({ conflict, folderName, onAnswer }: { conflict: Co
         <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.m }}>
           <Switch testID="conflict:all" on={all} onChange={setAll} />
           <Text
-            style={{ fontSize: TYPE.secondary.size, color: colors.text }}
+            style={{ fontSize: type.secondary.size, color: colors.text }}
           >{`Do the same for the other ${conflict.remaining === 1 ? "one" : conflict.remaining}`}</Text>
         </View>
       )}

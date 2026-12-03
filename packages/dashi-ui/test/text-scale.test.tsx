@@ -9,6 +9,8 @@ import { MENU } from "../src/menu-place.ts";
 import { MenuRow } from "../src/menu-row.tsx";
 import { SEARCH_FIELD, SearchField } from "../src/search-field.tsx";
 import { SIDEBAR_ROW_HEIGHT, SidebarItem } from "../src/sidebar.tsx";
+import { Table } from "../src/table.tsx";
+import { TABLE_HEAD } from "../src/table-parts.tsx";
 import { TEXT_FIELD, TextField } from "../src/text-field.tsx";
 import { TYPE } from "../src/theme/measures.ts";
 import { currentTextSize, setTextSizeSource } from "../src/theme/text-size.ts";
@@ -45,6 +47,26 @@ test("at Largest a control's words are 1.5 times and its row grows with them; at
     expect(json()).toContain(`"height":${Math.round(TEXT_FIELD.height * size)}`);
     expect(json()).toContain(`"height":${Math.round(SEARCH_FIELD.height * size)}`);
     expect(json()).toContain(`"size":${Math.round(TYPE.body.size * size * 2) / 2},`);
+    root.unmount();
+  }
+});
+
+test("a table's rows, its header and their words grow with the text size, and so do its columns (D1253)", async () => {
+  const columns = [
+    { key: "name", title: "Name", text: (row: { name: string }) => row.name, compare: () => 0 },
+    { key: "size", title: "Size", width: 80, align: "right" as const, text: () => "4 KB", compare: () => 0 },
+  ];
+  for (const size of [1, 1.5]) {
+    at(size);
+    const { node, json, root } = await sent(
+      <View style={{ width: 400, height: 300 }}>
+        <Table testID="table" columns={columns} rows={[{ name: "Notes.txt" }]} rowKey={(row) => row.name} selected={null} onSelect={noop} sort={null} onSort={noop} />
+      </View>,
+    );
+    expect(node("table:row:Notes.txt")?.props.height).toBe(Math.round(24 * size));
+    expect(json()).toContain(`"height":${Math.round(TABLE_HEAD * size)}`);
+    expect(json()).toContain(`"width":${Math.round(80 * size)}`);
+    expect(json()).toContain(`"size":${Math.round(TYPE.secondary.size * size * 2) / 2},`);
     root.unmount();
   }
 });

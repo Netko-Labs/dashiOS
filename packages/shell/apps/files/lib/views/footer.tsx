@@ -1,6 +1,6 @@
 /** The notice over the content's foot, only while it has something: running jobs with Cancel, and the last message. The path and the status line are the omnibox's. */
 
-import { Button, GlyphButton, Notice, ProgressBar, SPACE, TYPE, useColors, useUndo } from "@dashi/ui";
+import { Button, GlyphButton, Notice, ProgressBar, SPACE, useColors, useTextScale, useUndo } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useFiles, useFilesOps, useFilesState, useJobs } from "../../../../src/shared/file-browser/context.ts";
 import { formatSize } from "../../../../src/shared/file-browser/format.ts";
@@ -12,6 +12,7 @@ const JOB_ROW = { height: 30, bar: 160 } as const;
 
 function JobRow({ job }: { job: Job }) {
   const colors = useColors();
+  const { type } = useTextScale();
   const ops = useFilesOps();
   const ratio = job.total && job.total > 0 ? Math.min(1, job.done / job.total) : null;
   return (
@@ -20,12 +21,12 @@ function JobRow({ job }: { job: Job }) {
       style={{ height: JOB_ROW.height, flexDirection: "row", alignItems: "center", gap: SPACE.gap, paddingHorizontal: SPACE.button }}
     >
       <View style={{ flexShrink: 1, minWidth: 0 }}>
-        <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: colors.text }}>{`${job.label}…`}</Text>
+        <Text numberOfLines={1} style={{ fontSize: type.secondary.size, color: colors.text }}>{`${job.label}…`}</Text>
       </View>
       {/* While the total isn't known yet (measuring, a move, the Trash) the bar sweeps rather than standing still. */}
       <ProgressBar testID={`job:${job.id}:bar`} value={ratio} width={JOB_ROW.bar} />
       {ratio !== null && job.total !== null && job.total > 1000 && (
-        <Text style={{ fontSize: TYPE.caption.size, color: colors.textMuted }}>{`${formatSize(job.done)} of ${formatSize(job.total)}`}</Text>
+        <Text style={{ fontSize: type.caption.size, color: colors.textMuted }}>{`${formatSize(job.done)} of ${formatSize(job.total)}`}</Text>
       )}
       <GlyphButton testID={`job:${job.id}:cancel`} glyph={CLOSE} label="Cancel" quiet onPress={() => ops.jobs.cancel(job.id)} />
     </View>

@@ -11836,3 +11836,22 @@ short words, as the rulebook is written.
   the missing command was.
 - **Cost:** a new transport method in mirin's public surface (`setExclusiveZone`), which Dashi's test hosts implement.
 - **Undo:** revert the Dashi commit (bars open at the size of their login again); mirin's line can stay.
+
+### D1253. [X5 r2] Text size reaches the apps' own words: each reads one scale, and grows the rows that hold them
+
+- **Date:** 2026-12-02. `v10/r2-access` (r2's X5; reversible; the kit's `Table`, Files' `grid-places.ts` `gridMeasures`,
+  the apps' views that drew with `TYPE`).
+- **Question:** X5 (D1165) grew the kit's window parts, Settings and the bar; words an app draws with `TYPE` itself
+  stayed at the default size (Files' item names and location field, Notes, Calculator, table rows, the Dock's labels,
+  widgets), so a window at Largest looked half grown.
+- **Choice:** the same rule as the kit's: a view reads `useTextScale()` (`type` and `at`) where it read `TYPE`, its
+  words take the person's size and the rows that hold them grow by the same factor in whole points; pictures, icons
+  and glyphs that are not words keep their size. Where a layout is measured in code it is measured at the same size:
+  Files' icon view takes its measures from `gridMeasures(size)` (the name's type and lines, and the tile's width, so
+  a name keeps its room in ems and its two lines; fewer tiles fit a row), its list's rows and a marquee's rows at the
+  row the Table draws, its columns fitted to the list's width in default points, and its crumbs fitted at their type.
+  The kit's `Table` grows its header, rows, words and fixed columns, so Files' list and Activity Monitor's tables
+  follow together.
+- **Why:** the person who picks Largest needs it most in the windows they read all day.
+- **Cost:** at Largest fewer things fit a window: icon rows hold fewer tiles, a table's fixed columns are wider.
+- **Undo:** revert the X5 r2 app commits; the views read `TYPE` again.
