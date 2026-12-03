@@ -11856,7 +11856,9 @@ short words, as the rulebook is written.
   on open), the Dock keeps room for its label at Largest, widgets' words grow in cards that keep their size, and
   the portal's process follows the size too (it had followed Dark Mode only); a sheet on one of Dashi's windows hangs
   under the toolbar's real row (`toolbarHeight` at the size, which the shell tells dashi-comp), not a guessed 38.
-  Left: the taskbar's hover pictures, whose layout the compositor shares.
+  Activity Monitor's summary grows its rows, its graph and the strip with its figures (at Largest they had been cut
+  in rows kept at the default's 19 points, seen in the VM). Left: the taskbar's hover pictures, whose layout the
+  compositor shares.
 - **Why:** the person who picks Largest needs it most in the windows they read all day.
 - **Cost:** at Largest fewer things fit a window: icon rows hold fewer tiles, a table's fixed columns are wider.
 - **Undo:** revert the X5 r2 app commits; the views read `TYPE` again.
