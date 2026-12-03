@@ -11,6 +11,7 @@ mod support {
 
 mod agent;
 mod agent_direct;
+mod decorations;
 mod fixtures;
 mod fresh;
 mod glass;

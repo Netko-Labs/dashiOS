@@ -1,9 +1,10 @@
 //! How each window is framed, and the title bar images that go with it. A
 //! window gets dashi-comp's title bar when its decorations are server side
-//! (xdg-decoration), the traffic lights alone when it also asked for the
-//! unified style (dashi-chrome-v1), and nothing when it draws its own. A
-//! unified window keeps its lights in full screen: its app keeps their place
-//! (`controls`) clear in its toolbar, so without them there would be a gap.
+//! (xdg-decoration, or KDE's server-decoration as GTK asks), the traffic
+//! lights alone when it also asked for the unified style (dashi-chrome-v1),
+//! and nothing when it draws its own. A unified window keeps its lights in
+//! full screen: its app keeps their place (`controls`) clear in its toolbar,
+//! so without them there would be a gap.
 
 use smithay::{
     reexports::{
@@ -14,6 +15,7 @@ use smithay::{
 };
 
 use crate::{
+    handlers::decoration::kde_framed,
     protocols::dashi_chrome,
     render::titlebar::{self, Decor, Look, UNIFIED_HEIGHT},
     state::Dashi,
@@ -40,8 +42,13 @@ impl Default for ChromeStyle {
     }
 }
 
+/// The frame a toplevel asked for: by xdg-decoration if it made one (Qt, Chromium), else by KDE's
+/// server-decoration (GTK 3 and 4, for a window without a header bar of its own; D1281).
 fn decor_for(toplevel: &ToplevelSurface, unified: bool) -> Decor {
-    let server_side = toplevel.current_state().decoration_mode == Some(DecorationMode::ServerSide);
+    let server_side = match toplevel.current_state().decoration_mode {
+        Some(mode) => mode == DecorationMode::ServerSide,
+        None => kde_framed(toplevel.wl_surface()),
+    };
     match (server_side, unified) {
         (false, _) => Decor::None,
         (true, false) => Decor::Standard,

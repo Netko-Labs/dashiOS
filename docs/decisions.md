@@ -11790,3 +11790,21 @@ short words, as the rulebook is written.
   libadwaita), so the pebble sits in a taller row than comp's 28 or 38. A Flatpak sees it only through the override
   Dashi already sets (apps.ts). An app that hides GTK's controls and draws its own keeps its own.
 - **Undo:** revert the commit: the pebble goes back on `windowcontrols`, and no glyph.
+
+### D1281. [M4-gtk3, M4-gtk4] GTK windows without a header bar wear dashi-comp's frame: it speaks KDE's server-decoration
+
+- **Date:** 2026-12-02. `v10/r2-toolkits` (the toolkits spike; review 54).
+- **Question:** dashi-comp frames a window that asks by xdg-decoration (Qt does, for every framed window), but GTK 3
+  and GTK 4 never speak xdg-decoration: they ask only by KDE's older server-decoration protocol, and only for a window
+  without a header bar of its own (gtkwindow.c `gtk_window_should_use_csd`, `gdk_wayland_display_prefers_ssd`).
+  dashi-comp didn't offer it, so every GTK window drew its own title bar, the ones without a header bar GTK's
+  default one, 37 to 47 tall, dressed by the CSS as best it could.
+- **Choice:** dashi-comp offers `org_kde_kwin_server_decoration_manager` with the frame as its default
+  (smithay's `KdeDecorationState`, as KWin and sway do). A GTK window without a header bar asks for the frame and
+  gets dashi-comp's own title bar, 28, its shapes exactly M4's; one with a header bar says it draws its own (GTK 3
+  asks for client mode, GTK 4 never asks) and keeps its own. xdg-decoration still wins where a window made one
+  (`wm/decor.rs`). A headless test opens one window of each kind.
+- **Cost:** one more global and a flag per surface (`handlers/decoration.rs`). What changes for people: GTK apps
+  without a header bar (Geany, GIMP, Emacs, wxWidgets apps like Audacity, GTK 3 dialogs with buttons at their foot)
+  lose GTK's default title bar for dashi-comp's, 28 instead of 37 to 47: one chrome row, as Qt's windows have.
+- **Undo:** revert the commit: GTK draws its own default title bar again.
