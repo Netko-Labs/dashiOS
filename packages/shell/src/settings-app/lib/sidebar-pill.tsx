@@ -84,7 +84,8 @@ export function PaneRow({
         focusRingColor: colors.focus,
       }}
     >
-      {selected && <ChosenBar testID={`${testID}:bar`} />}
+      {/* The knob sits 3 in, over where the bar would be: the bar stands just outside the pill (CO-9, D1105). */}
+      {selected && <ChosenBar testID={`${testID}:bar`} left={-SPACE.s} />}
       <Knob glyph={glyph} size={SIDEBAR.knob} glyphSize={PANE_ROW.glyph} colour={colour} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text

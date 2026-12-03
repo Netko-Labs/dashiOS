@@ -25,10 +25,11 @@ export const CHOSEN_TICK = 12;
 /**
  * By day, the bar at a chosen row's left edge, in the accent's ink (6:1 on the wash, where the wash is 1.45:1 on
  * the rows round it); by night none, the deep tone says it. Without focus it is the sub: a shape, never "on". The
- * row that draws it is its first child's box (`position: "relative"`); a short row passes a smaller `inset`. A
+ * row that draws it is its first child's box (`position: "relative"`); a short row passes a smaller `inset`, and a
+ * row whose first mark sits at its very edge (Settings' pills) a `left` outside it. A
  * table's row keeps the wash alone: its first column starts 5 in, where the bar would sit on its words.
  */
-export function ChosenBar({ testID, inset = CHOSEN_BAR.inset }: { testID?: string; inset?: number }) {
+export function ChosenBar({ testID, inset = CHOSEN_BAR.inset, left = CHOSEN_BAR.left }: { testID?: string; inset?: number; left?: number }) {
   const colors = useColors();
   const dark = useDark();
   const focused = useContext(WindowFocusContext);
@@ -38,7 +39,7 @@ export function ChosenBar({ testID, inset = CHOSEN_BAR.inset }: { testID?: strin
       {...(testID !== undefined ? { testID } : {})}
       style={{
         position: "absolute",
-        left: CHOSEN_BAR.left,
+        left,
         top: inset,
         bottom: inset,
         width: CHOSEN_BAR.width,
