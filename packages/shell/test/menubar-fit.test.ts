@@ -82,6 +82,13 @@ describe("fitStatus", () => {
     expect(fit.hidden).toEqual(["extra:new"]);
   });
 
+  test("two agents waiting: both chips say less together, a step at a time, before anything goes into “…”", () => {
+    const chip = (key: string): FitItem => ({ key, width: 300, goes: null, narrower: [120, 70] });
+    const items = [chip("turn:1"), chip("turn:2"), ...bar()];
+    expect(fitStatus(items, total + 240, 0).forms).toEqual({ "turn:1": 1, "turn:2": 1 });
+    expect(fitStatus(items, total + 239, 0)).toEqual({ shown: items.map((item) => item.key), hidden: [], forms: { "turn:1": 2, "turn:2": 2 } });
+  });
+
   test("the room the menus leave keeps 24 px between them and the status side", () => {
     expect(statusRoom(1280, 400, 12)).toBe(1280 - 12 - 400 - MENU_GAP);
     expect(statusRoom(300, 400, 12)).toBe(0);
