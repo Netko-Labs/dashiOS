@@ -15,16 +15,18 @@ use smithay::{
 
 use crate::{
     protocols::dashi_chrome,
-    render::titlebar::{self, CONTROLS, Decor, Look},
+    render::titlebar::{self, Decor, Look, UNIFIED_HEIGHT},
     state::Dashi,
 };
 
-/// What the shell sets with `chrome`: Dark Mode for the title bars, the corner radius, Reduce Motion.
+/// What the shell sets with `chrome`: Dark Mode for the title bars, the corner radius, Reduce Motion,
+/// and how high a unified window's toolbar strip is (its lights centered in it; Text size grows it).
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct ChromeStyle {
     pub dark: bool,
     pub radius: i32,
     pub reduce_motion: bool,
+    pub row: i32,
 }
 
 impl Default for ChromeStyle {
@@ -33,6 +35,7 @@ impl Default for ChromeStyle {
             dark: false,
             radius: 10,
             reduce_motion: false,
+            row: UNIFIED_HEIGHT,
         }
     }
 }
@@ -82,12 +85,32 @@ impl Dashi {
     }
 
     fn send_controls(&self, surface: &WlSurface) {
+        for (_, chrome) in self.chrome_objects.iter().filter(|(s, _)| s == surface) {
+            dashi_chrome::send_controls(chrome, self.controls_of(surface));
+        }
+    }
+
+    /// Where a window's controls are, for its app to keep clear: none unless it is unified.
+    fn controls_of(&self, surface: &WlSurface) -> Option<(i32, i32, i32, i32)> {
         let unified = self
             .windows
             .by_surface(surface)
             .is_some_and(|entry| entry.decor == Decor::Unified);
-        for (_, chrome) in self.chrome_objects.iter().filter(|(s, _)| s == surface) {
-            dashi_chrome::send_controls(chrome, unified.then_some(CONTROLS));
+        unified.then_some(titlebar::controls(self.chrome_style.row))
+    }
+
+    /// `chrome {row}`: a unified window's toolbar strip is `row` high now (the
+    /// shell's Text size). Each unified window's app hears where its lights
+    /// are, and they are drawn again there (`refresh_decorations`).
+    pub(crate) fn set_chrome_row(&mut self, row: i32) {
+        if row == self.chrome_style.row {
+            return;
+        }
+        self.chrome_style.row = row;
+        for (surface, chrome) in &self.chrome_objects {
+            if let Some(controls) = self.controls_of(surface) {
+                dashi_chrome::send_controls(chrome, Some(controls));
+            }
         }
     }
 
@@ -118,6 +141,7 @@ impl Dashi {
                 radius: style.radius,
                 scale,
                 hover: entry.hover,
+                row: style.row,
             };
             if entry
                 .title_images

@@ -336,7 +336,10 @@ Each milestone ends with the shell running on it in the VM.
   window (dashi-chrome-v1) keeps them in full screen, where they are when
   windowed and working the same (the square, with or without ⌥, leaves full
   screen: the shell's call), since its app keeps their place (`controls`)
-  clear in its toolbar; the hidden menu bar is not in their way. A title bar
+  clear in its toolbar; the hidden menu bar is not in their way. They sit on
+  the middle of that toolbar's row, as high as the shell says (`chrome {row}`,
+  38 at the default text size: Text size grows it, decisions.md D1165), and
+  `controls` reports their strip that high. A title bar
   goes in full screen, and windows without Dashi's chrome stay edge to edge.
   Wherever a window is drawn small or moving (the overview, a flight to the
   Dock, a Desktop sliding in, the shell's window and Desktop pictures), its

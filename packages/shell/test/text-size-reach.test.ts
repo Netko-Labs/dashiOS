@@ -1,7 +1,8 @@
 /** Text size reaches every window (TY-3, D1165): the bar's one row grows with it, and apps follow the shell's size. */
 
 import { afterEach, expect, test } from "bun:test";
-import { currentTextSize, setTextSizeSource } from "@dashi/ui";
+import { currentTextSize, setTextSizeSource, TOOLBAR_HEIGHT, toolbarHeight } from "@dashi/ui";
+import { ChromeStyle } from "../src/appearance/index.ts";
 import { connectTextSize, controlFlags, FlagsStore, parseFlags } from "../src/shared/control-center/index.ts";
 import { MENU_BAR_HEIGHT, menuBarHeight } from "../src/theme.ts";
 
@@ -31,4 +32,20 @@ test("an app connected to the flags reads the shell's size", () => {
   expect(currentTextSize()).toBe(1.5);
   controlFlags().set({ textSize: undefined });
   expect(currentTextSize()).toBe(1);
+});
+
+test("a window's toolbar grows by the same factor, and the compositor hears it once per change to centre the lights in it", async () => {
+  expect([1, 1.15, 1.3, 1.5].map(toolbarHeight)).toEqual([TOOLBAR_HEIGHT, 44, 49, 57]);
+  const asked: unknown[] = [];
+  const chrome = new ChromeStyle({
+    chrome: async (params) => {
+      asked.push(params);
+      return {};
+    },
+  });
+  chrome.setRow(toolbarHeight(1.5));
+  chrome.setRow(toolbarHeight(1.5));
+  chrome.setRow(toolbarHeight(1));
+  await Promise.resolve();
+  expect(asked).toEqual([{ row: 57 }, { row: TOOLBAR_HEIGHT }]);
 });

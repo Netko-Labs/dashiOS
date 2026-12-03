@@ -222,6 +222,8 @@ export {
   SIDEBAR_WIDTH,
   SidebarSection,
   type TitleBarInset,
+  TOOLBAR_HEIGHT,
+  toolbarHeight,
   useTitleBarInset,
   WIZARD_PAGE,
 } from "./window.tsx";

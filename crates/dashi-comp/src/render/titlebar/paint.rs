@@ -5,7 +5,9 @@ use smithay::{
     utils::Transform,
 };
 
-use super::{CONTROLS, Decor, FIRST_LIGHT_X, HOVER_SCALE, LIGHT_STEP, Look, Part, colors::palette};
+use super::{
+    CONTROLS_WIDTH, Decor, FIRST_LIGHT_X, HOVER_SCALE, LIGHT_STEP, Look, Part, colors::palette,
+};
 use crate::render::{canvas::Canvas, text::Text};
 
 /// A control's shape: width, height, corner radius (logical px).
@@ -21,7 +23,7 @@ pub(super) fn shape(part: Part) -> (f32, f32, f32) {
 pub(crate) fn draw(look: &Look, text: &mut Text) -> MemoryRenderBuffer {
     let s = look.scale.max(1);
     let colors = palette(look.dark, look.active);
-    let size = look.decor.image_size(look.width);
+    let size = look.decor.image_size(look.width, look.row);
     let (width, height) = (size.w, size.h);
     let mut canvas = Canvas::new(width * s, height * s);
     if look.decor == Decor::Standard {
@@ -53,7 +55,7 @@ pub(crate) fn draw(look: &Look, text: &mut Text) -> MemoryRenderBuffer {
         );
     }
     if look.decor == Decor::Standard && !look.title.is_empty() {
-        let margin = (CONTROLS.2 + 8) * s;
+        let margin = (CONTROLS_WIDTH + 8) * s;
         let right = canvas.width - margin;
         text.draw_centered(
             &mut canvas,

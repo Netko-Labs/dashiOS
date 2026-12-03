@@ -18,12 +18,20 @@ import { Text, useWindowActive, useWindowChrome, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { Frosted } from "./frosted.tsx";
 import { SIDEBAR } from "./sidebar.tsx";
-import { CLEAR, SPACE, useColors, useSurface, useTextScale, WEIGHT, WindowFocusContext } from "./theme/index.ts";
+import { CLEAR, SPACE, scaled, useColors, useSurface, useTextScale, WEIGHT, WindowFocusContext } from "./theme/index.ts";
 import { TooltipLayer } from "./tooltip.tsx";
 import { WindowTitle } from "./window-title.tsx";
 
-/** The toolbar's height when the compositor reports no window controls to line up with. */
-const TOOLBAR_HEIGHT = 38;
+/** The toolbar's height at the standard text size, and when the compositor reports no window controls to line up with. */
+export const TOOLBAR_HEIGHT = 38;
+
+/**
+ * The toolbar's height at text size `size` (VS-1: the one row grows with its words, D1165). The shell tells
+ * the compositor (`chrome {row}`), which centres the window's lights in it and reports their strip that high.
+ */
+export function toolbarHeight(size: number): number {
+  return scaled(TOOLBAR_HEIGHT, size);
+}
 export const SIDEBAR_WIDTH = 200;
 /** A wizard's page (VS-3: Setup, the Installer): its words this far in from the window's sides. */
 export const WIZARD_PAGE = { inset: 56 } as const;
@@ -116,6 +124,7 @@ export function AppWindow({
   const inset = useTitleBarInset();
   // Text size reaches the window's one row (TY-3, VS-1): it grows with the words it holds, still one row.
   const { at } = useTextScale();
+  // The compositor's strip is the same height once the shell has told it (`toolbarHeight`); never shorter than it.
   const height = Math.max(inset.top, at(TOOLBAR_HEIGHT));
   const sidebarWidth = rail ? SIDEBAR.rail : wide;
   const titleGone = hideTitle === true || titleSlot !== undefined;

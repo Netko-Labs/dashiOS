@@ -11407,9 +11407,13 @@ short words, as the rulebook is written.
   Mode. The menu bar is 28 at Default and 32, 36, 42 above it, one row (VS-1 changed: 28 is the default, not a
   ceiling); it takes its height when it opens, because mirin has no command yet to move a layer surface's exclusive
   zone, and reopening the primary bar ends the session: a change reaches the bar's height at the next login, its
-  words at once. Not converted: words an app draws with `TYPE` itself (Files' item names, Notes, Calculator), table
+  words at once. A window's toolbar is 38, 44, 49 and 57 (`toolbarHeight`), and the shell tells dashi-comp
+  (`chrome {row}`, 38 to 76): it centres the window's lights in that row and reports their strip that high through
+  dashi-chrome-v1, so the lights stay on the toolbar's middle (they sat on a 38 row's, 9.5 points high at Largest,
+  until the VM showed it). Not converted: words an app draws with `TYPE` itself (Files' item names, Notes, Calculator), table
   rows, the Dock's labels and widgets; the mock's whole-window zoom (icons too) needs mirin to scale a window, which
   is a larger change than this pass.
 - **Why:** a setting that changes nothing where the person stands reads as broken; rows that grow with their words
   keep everything legible at Largest.
-- **Undo:** revert the commit: the controls read `TYPE` again, the bar is 28, apps don't follow the size.
+- **Undo:** revert the commits: the controls read `TYPE` again, the bar is 28, apps don't follow the size, and the
+  lights go back to a fixed 38 row (`chrome` without `row`).

@@ -106,7 +106,7 @@ const Keyboard = obj({
 });
 
 export const CHROME = {
-  chrome: method("shell", obj({ dark: optional(bool()), radius: optional(num()), reduceMotion: optional(bool()) }), Done),
+  chrome: method("shell", obj({ dark: optional(bool()), radius: optional(num()), reduceMotion: optional(bool()), row: optional(num()) }), Done),
   "window-style": method("shell", WindowStyle, Done),
   glass: method("shell", obj({ namespace: str(), panes: list(GlassPane, { max: 8 }) }), obj({ frosted: bool() })),
   "glass-style": method("shell", GlassStyle, obj({ frosted: bool() })),

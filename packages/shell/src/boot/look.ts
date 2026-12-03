@@ -4,7 +4,7 @@
  * input method and X11 scaling, all applied from settings.json.
  */
 
-import { DEFAULT_TEXT_SIZE } from "@dashi/ui";
+import { DEFAULT_TEXT_SIZE, toolbarHeight } from "@dashi/ui";
 import { AccentSync, type AppearanceDeps, ChromeStyle, CornerFeed, sessionDeps, WindowStyleSync } from "../appearance/index.ts";
 import type { Compositor } from "../compositor/index.ts";
 import type { DockPrefs } from "../dock/index.ts";
@@ -170,6 +170,8 @@ function applySettings(look: Applied, settings: Settings, desktops: Desktops, do
   chromeStyle?.setCorners(settings.appearance.cornerRadius);
   gtkCorners.set(settings.appearance.cornerRadius);
   chromeStyle?.setReduceMotion(settings.appearance.reduceMotion);
+  // Text size grows Dashi's windows' toolbars; the compositor keeps their lights on its middle (D1165).
+  chromeStyle?.setRow(toolbarHeight(settings.appearance.textSize));
   hostAbilities.setReduceMotion(settings.appearance.reduceMotion);
   windowStyle?.set({ highlight: settings.appearance.highlightActiveWindow, reduceMotion: settings.appearance.reduceMotion });
   const { reduceTransparency, lighterGlassOnSaver, tintGlass, increaseContrast, wordsAndShapes, textSize } = settings.appearance;
