@@ -38,6 +38,9 @@ function setup() {
     },
     scrollToEnd: () => {},
     scrollIntoView: () => {},
+    // A handle takes the keyboard too (mirin's metal-ui v2: `focus()`, `blur()`); the list's never does here.
+    focus: () => {},
+    blur: () => {},
   };
   place.attach(handle);
   place.layout(frame);

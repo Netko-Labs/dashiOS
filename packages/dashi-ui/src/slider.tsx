@@ -16,9 +16,10 @@
  */
 
 import { type Bounds, Svg, View } from "@mirinjs/metal";
+import { fractionAt, fractionOf, nearestIndex, type SliderRange, valueAt } from "@mirinjs/metal-ui/behaviors";
 import { useEffect, useRef, useState } from "react";
 import { useControlState } from "./control-state.tsx";
-import { fractionAt, fractionOf, keyValues, knobLeft, nearestIndex, notchLabel, type SliderRange, UNIT_RANGE, valueAt } from "./slider-math.ts";
+import { keyValues, knobLeft, notchLabel, UNIT_RANGE } from "./slider-math.ts";
 import { StepKeys } from "./step-keys.tsx";
 import { KNOB as KNOB_INK, lightColors, SHADOW, useColors } from "./theme/index.ts";
 

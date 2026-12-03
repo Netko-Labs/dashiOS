@@ -1,48 +1,25 @@
 /**
- * A slider's arithmetic: where a pointer is on the bar, the value it stands
+ * A slider's arithmetic. Where a pointer is on the bar, the value it stands
  * for (snapped to the step, so a setting is never saved as
- * 0.30000000000000004), and how much of the bar is filled. The knob has a
+ * 0.30000000000000004), and the notch nearest a value are metal-ui's
+ * (`fractionOf`, `fractionAt`, `valueAt`, `nearestIndex`: Dashi's, moved
+ * there). Dashi's own: the values the arrows step through, without a
+ * float's noise (`keyValues`; metal-ui's keeps it, 56-ui-v2), what a screen
+ * reader says for each, and how much of the bar is filled. The knob has a
  * width of its own, so at the minimum the fill is half a knob (or a whole
  * one, when the fill is the knob) and the pointer holds the knob's center.
  */
 
-export interface SliderRange {
-  min: number;
-  max: number;
-  /** 0 for a value that isn't snapped (a level from 0 to 1). */
-  step: number;
-}
+import { type SliderRange, valueAt } from "@mirinjs/metal-ui/behaviors";
 
 /** A level from 0 to 1, unsnapped: volume, brightness. */
 export const UNIT_RANGE: SliderRange = { min: 0, max: 1, step: 0 };
-
-/** Where `value` sits on the bar, 0 to 1. */
-export function fractionOf(value: number, { min, max }: SliderRange): number {
-  if (max <= min) return 0;
-  return Math.min(Math.max((value - min) / (max - min), 0), 1);
-}
 
 /** Decimal places a step needs (0.05 → 2). */
 function places(step: number): number {
   const text = String(step);
   const dot = text.indexOf(".");
   return dot < 0 ? 0 : text.length - dot - 1;
-}
-
-/** The value for a position on the bar (0 to 1): snapped to the step, inside the range. */
-export function valueAt(fraction: number, range: SliderRange): number {
-  const { min, max, step } = range;
-  const raw = min + Math.min(Math.max(fraction, 0), 1) * (max - min);
-  if (step <= 0) return raw;
-  const snapped = min + Math.round((raw - min) / step) * step;
-  return Number(Math.min(Math.max(snapped, min), max).toFixed(places(step)));
-}
-
-/** A pointer at window pixel `x` over a bar with these bounds, as 0 to 1 with the knob's center under it. */
-export function fractionAt(x: number, bar: { x: number; width: number }, knob: number): number {
-  const travel = bar.width - knob;
-  if (travel <= 0) return 0;
-  return Math.min(Math.max((x - bar.x - knob / 2) / travel, 0), 1);
 }
 
 /** The knob's left edge for a fraction, on a bar `width` wide. */
@@ -81,15 +58,6 @@ const clean = (value: number): number => Number(value.toPrecision(12));
 export function notchLabel(value: number, range: SliderRange): string {
   if (range.min === 0 && range.max === 1 && range.step <= 0) return `${Math.round(value * 100)}%`;
   return String(range.step > 0 ? Number(value.toFixed(places(range.step))) : clean(value));
-}
-
-/** Where in `values` the one nearest `value` is: the arrows step on from there. */
-export function nearestIndex(values: readonly number[], value: number): number {
-  let best = 0;
-  for (const [index, candidate] of values.entries()) {
-    if (Math.abs(candidate - value) < Math.abs((values[best] ?? candidate) - value)) best = index;
-  }
-  return best;
 }
 
 /* Control Center's sliders (the panel look's InkSlider): where the pointer is on a standing or lying slider is its level, the ink fill that share of it, and ⇧ with an arrow steps it by a tenth. */

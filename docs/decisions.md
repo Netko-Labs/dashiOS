@@ -12067,3 +12067,98 @@ short words, as the rulebook is written.
   dresses colours and dialogs, not window buttons: neither is needed.
 - **Cost:** none in code. A Qt app that hides its frame and draws its own title bar (frameless windows) keeps its own.
 - **Undo:** nothing to undo; the test can go with the commit that adds it.
+
+### D1300. `@dashi/ui` builds on `@mirinjs/metal-ui`'s behaviors; mirin's package is installed and shipped beside `@mirinjs/metal`
+
+- **Date:** 2026-12-03. `feat/metal-ui-v2` (ui-v2: the owner's brief `v10/briefs/ui-v2-metal-ui.md`), reversible.
+- **Question:** metal-ui was rebuilt as behaviors without a look (mirin `metal-ui-v2`), several of them taken from
+  `@dashi/ui`. Keep two copies, or let the kit build on mirin's?
+- **Choice:** `@dashi/ui` depends on `@mirinjs/metal-ui` (`file:` to mirin, as `@mirinjs/metal` is) and imports only
+  `@mirinjs/metal-ui/behaviors` (and `/kernel`), never its icons (lucide stays unloaded at shell start, H16). Its
+  surface stays Dashi's: apps and shell modules never import metal-ui (D573). metal-ui names `@mirinjs/metal` as
+  `workspace:*`, which no repository but mirin's can resolve, so the root `package.json` overrides it to the same
+  `file:../mirin/packages/mirin-metal`: one `@mirinjs/metal`, one React. `spin/build-rpms` ships metal-ui's sources
+  from mirin's HEAD beside `@mirinjs/metal` in `/usr/share/dashi/node_modules`, its `workspace:*` pointed at the
+  installed `@mirinjs/metal`, and points the libraries' `file:` names at both (the packaging test knows it).
+- **Why:** one copy of each behavior, fixed at the source (fix-mirin-at-the-source); the installed shell must find
+  every package it imports.
+- **Cost:** an override in the root `package.json` until mirin names its own package another way (the gap is in
+  `dashi-0.10.0-review/56-ui-v2/README.md`); the RPMs carry metal-ui's 0.8 MB of sources.
+- **Undo:** revert the ui-v2 commits; `@dashi/ui` keeps its own copies again.
+
+### D1301. A menu takes the keyboard on metal-ui's layer and roving focus; its lit row is where the keyboard is
+
+- **Date:** 2026-12-03. `feat/metal-ui-v2` (ui-v2), reversible.
+- **Question:** `PopupMenu` (every right-click menu, Files' and Notes' too, and the pop-up button's) lit rows from a
+  key sink of its own (`litAfter`), apart from Metal's focus: Tab into the menu put a ring on one row while another
+  was lit, Return picked the lit row while Space pressed the ringed one, and the keyboard never came back to the
+  control that opened it. metal-ui's `useLayer` and `useRoving` (its `Menu`'s and `ContextMenu`'s content) do this
+  right; its parts can't be used whole (the call sites pass `x`, `y` and `items`, not parts; the gaps are in the
+  56-ui-v2 README).
+- **Choice:** the menu is a metal-ui layer (Esc closes the topmost menu only, Tab stays inside, the keyboard goes back
+  to the control that opened it) with roving focus over its rows (one focus group; the arrows, Home and End move
+  the keyboard between the rows that can be picked; typing a row's first letters lights it). The lit row is where the
+  keyboard is: the pointer lights a row and takes the keyboard there, leaving it puts the light out and gives the
+  keyboard back to the window, a row the keyboard reaches is lit. So the rows draw no ring of their own (their ring
+  is `CLEAR`): the lit row, the accent under white, is the ring, as in the Mac's menus. Dashi keeps what metal-ui
+  leaves out: the menu opens with nothing lit (its ticked row lit, a pop-up's choice, the keyboard on it), ↓ and ↑
+  from there light the first and the last row (`litAfter`), and Return picks the lit row. Its look, place, size,
+  scrolling and testIDs (`‹id›:away`, `‹id›:keys`, `‹id›:‹label›`) are as they were.
+- **Why:** one keyboard model for menus, metal-ui's, fixed at the source; the light and the keyboard can no longer
+  disagree.
+- **Cost:** Tab into a menu no longer draws the lavender ring round a row (the lit row shows where the keyboard is);
+  typing letters in an open menu now moves the light (it did nothing).
+- **Undo:** revert the menu's commit; `PopupMenu` keeps its own keys again.
+
+### D1302. The pop-up button is built on metal-ui's step keys and menu behaviors, not on its `Select` part
+
+- **Date:** 2026-12-03. `feat/metal-ui-v2` (ui-v2), reversible.
+- **Question:** the brief asked for `PopUpButton` on metal-ui's `Select` (with `items`, so the closed button's arrows
+  step it) or `Menu`. Can `Select` reproduce Dashi's pop-up exactly?
+- **Choice:** not yet, so the button composes the behaviors `Select` is made of: metal-ui's `StepKeys` (Tab, the
+  arrows, Home and End on the closed button, Space or Return to open), and the menu's layer and roving focus (D1301).
+  When the menu closes, chosen or not, the keyboard is back on the button (it was left with the window before). What
+  `Select` can't do yet: its step keys take no radius or ring colour (the ring's corners would be 4, not the button's
+  7 + 4); its content can't be moved sideways or kept from flipping (the Mac's pop-up opens with the chosen row over
+  the button and only slides in); and it doesn't fit a long list to the window with its rows scrolling. Each is in
+  the 56-ui-v2 README, with a proposed fix in metal-ui (`Select.Content`'s `position="item-aligned"`, as Radix has).
+- **Why:** the brief's rule: keep Dashi's look exactly, and where a part can't reproduce it, keep Dashi's and say why.
+- **Cost:** the pop-up wires four behaviors itself where `Select` would be one part.
+- **Undo:** when metal-ui's `Select` has the three, move the pop-up onto it; its look and props stay.
+
+### D1303. A menu is placed by metal-ui's `place`; one flipped from the window's last margin keeps the margin
+
+- **Date:** 2026-12-03. `feat/metal-ui-v2` (ui-v2), reversible.
+- **Question:** `placeMenu` (PA-9: at the point, flipped where it would run off, slid in when it fits on neither
+  side) and metal-ui's `place` are the same rule from the same code. Do they place every menu alike?
+- **Choice:** `placeMenu` is `place`, once a way (to the right and below the point, no gap, `MENU.margin` from the
+  edges). Over 154,000 points inside two windows, three menu sizes and both `flip`s, the two differ only where the
+  point is in the window's last 6 points and the menu flips: Dashi's ended at the point, up to 5 points nearer the
+  edge than the margin it keeps everywhere else; metal-ui's keeps the margin. That is what `menu-place.ts` says a menu
+  does (kept inside the window, `MENU.margin` from its edges), so `place` is kept, and a test says so.
+- **Cost:** a menu opened within 6 points of the window's right or bottom edge sits up to 5 points further in.
+- **Undo:** put `axis` back in `menu-place.ts` (its last version is in 44e86ece).
+
+### D1304. What stays Dashi's where metal-ui can't yet do it exactly
+
+- **Date:** 2026-12-03. `feat/metal-ui-v2` (ui-v2), reversible.
+- **Question:** the brief moves `@dashi/ui` onto metal-ui's parts and behaviors, and keeps Dashi's own wherever a
+  part can't reproduce it exactly. Which pieces stay, and why?
+- **Choice:** these stay Dashi's, each written up in `dashi-0.10.0-review/56-ui-v2/README.md` with a proposed fix in
+  metal-ui:
+  - `KeySink` (a window's keys when nothing takes them): metal-ui has no such behavior.
+  - The window's layer (`TooltipLayer`, `useWindowLayer`): metal-ui's `LayerHost` wraps the app in a column view of
+    its own (Settings lays its sidebar and pane in a row inside it), and its context can't be given another view; so
+    Dashi's popups portal into Dashi's layer, and `useLayer`'s stack is the process's one.
+  - `Slider`: metal-ui's slider draws its key stops' ring square (no radius or colour), commits only on release
+    (Dashi's also when the pointer rests), and names free notches with a float's noise; it is built on metal-ui's
+    step keys and slider arithmetic instead, and `keyValues` stays (without the noise).
+  - `Sheet`: metal-ui's `Dialog` centres its content in a `LayerHost`; a sheet hangs from the window's top, and its
+    Esc and Return are one key view the shell's tests and agents use.
+  - The table's and the sidebar's selection: the app owns it (`selected`, `onSelect(key, held)`), and a `Listbox`
+    would make the rows focusable and take the arrows the apps handle; nothing inside the kit chooses, so
+    `pressSelect` has nothing to replace here.
+  - `litAfter`: ↓ and ↑ from a menu nothing is lit in (D1301).
+- **Why:** the owner's rule for this move: keep every pixel and behavior, or say why not.
+- **Cost:** those pieces keep their own code until metal-ui grows them.
+- **Undo:** move each onto metal-ui once its gap is closed there.

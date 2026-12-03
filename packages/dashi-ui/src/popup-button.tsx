@@ -6,16 +6,24 @@
  * apps, languages (2–4 short options are a `Segmented`, 2–6 in a settings row
  * are `Choices`). The menu is drawn in the window's top layer, so a group's
  * clipping or a sheet never cuts it, and it stays inside the window.
+ *
+ * Its keyboard is metal-ui's (KB-1): Tab reaches it, the arrows step the
+ * closed button through the options (`StepKeys`), Space or Return opens the
+ * menu with the keyboard on the chosen row (the menu's layer and roving
+ * focus, menu-keys.ts), and when the menu closes the keyboard is back on the
+ * button.
  */
 
 import { type Bounds, createPortal, Svg, Text, View, type ViewStyle } from "@mirinjs/metal";
+import type { FocusTarget } from "@mirinjs/metal-ui/behaviors";
 import { useRef, useState } from "react";
 import { buttonLook } from "./button-look.ts";
 import type { Choice } from "./choices.tsx";
 import { useControlState } from "./control-state.tsx";
 import { CHEVRON_UP_DOWN } from "./glyphs.ts";
+import { focusTargetOf } from "./menu-keys.ts";
 import { MENU, type MenuRowKind, menuLabelLeft, rowTop } from "./menu-place.ts";
-import { isSeparator, type MenuEntry, type MenuSeparator, PopupMenu, tidyEntries } from "./popup-menu.tsx";
+import { isSeparator, type MenuEntry, type MenuSeparator, OpenMenu, tidyEntries } from "./popup-menu.tsx";
 import { StepKeys } from "./step-keys.tsx";
 import { RADIUS, SPACE, TYPE, useColors } from "./theme/index.ts";
 import { useWindowLayer } from "./tooltip.tsx";
@@ -89,12 +97,24 @@ function faceStyle(width: number | undefined, look: ReturnType<typeof buttonLook
   };
 }
 
-/** The open menu, its chosen row on the button, in the window's layer when there is one. */
-function OpenMenu({ testID, button, entries, onClose }: { testID: string; button: Bounds; entries: MenuEntry[]; onClose: () => void }) {
+/** The open menu, its chosen row on the button, in the window's layer when there is one; it gives the keyboard back to `trigger`. */
+function ButtonMenu({
+  testID,
+  button,
+  entries,
+  onClose,
+  trigger,
+}: {
+  testID: string;
+  button: Bounds;
+  entries: MenuEntry[];
+  onClose: () => void;
+  trigger: { current: FocusTarget | null };
+}) {
   const layer = useWindowLayer();
   const at = popUpMenuAt(button, entries);
   const node = (
-    <PopupMenu
+    <OpenMenu
       testID={testID}
       x={at.x}
       y={at.y}
@@ -103,6 +123,7 @@ function OpenMenu({ testID, button, entries, onClose }: { testID: string; button
       // Its right edge on the button's (wider only by the ticks' column it opens to the left), unless its rows need more.
       minWidth={popUpMenuWidth(button)}
       onClose={onClose}
+      returnFocusTo={trigger}
     />
   );
   return layer === null ? node : createPortal(node, layer);
@@ -125,6 +146,8 @@ export function PopUpButton<T extends string | number>({
   const [open, setOpen] = useState<Bounds | null>(null);
   // Pointer presses carry the button's bounds; the last layout stands in for a key's.
   const laid = useRef<Bounds | null>(null);
+  // The step keys' stop that covers the button: the keyboard goes back there when the menu closes.
+  const trigger = useRef<FocusTarget | null>(null);
   const openAt = (bounds: Bounds | undefined): void => {
     if (opensInPlace) opensInPlace();
     else setOpen(bounds ?? laid.current ?? { x: 0, y: 0, width: width ?? 0, height: 28 });
@@ -167,9 +190,12 @@ export function PopUpButton<T extends string | number>({
           onActivate={openAt}
           radius={7}
           ringColor={colors.focusRing}
+          coverRef={(handle) => {
+            trigger.current = focusTargetOf(handle);
+          }}
         />
       )}
-      {open !== null && <OpenMenu testID={`${testID}:menu`} button={open} entries={entries} onClose={() => setOpen(null)} />}
+      {open !== null && <ButtonMenu testID={`${testID}:menu`} button={open} entries={entries} onClose={() => setOpen(null)} trigger={trigger} />}
     </View>
   );
 }

@@ -122,7 +122,7 @@ pair: `bun scripts/list-rename.ts OLD NEW`. It never adds an entry.
 | app kit | `packages/shell/apps/kit`: the runtime a first-party app runs on (window, menus, clipboard, control socket). Not components. |
 | greeter | `packages/greeter` (`@dashi/greeter`): the login screen, greetd's greeter. |
 | Dashi UI | `packages/dashi-ui` (`@dashi/ui`): Dashi's own components and palettes. |
-| metal-ui | `@mirinjs/metal-ui` (mirin): shadcn/ui ported to Metal. |
+| metal-ui | `@mirinjs/metal-ui` (mirin): behaviors without a look (focus, keys, layers, placement, selection, forms, accessibility), as unstyled parts and hooks; `@dashi/ui` paints them. |
 | Metal host | `mirin-metal-host`: mirin's native process that draws a React tree with sumi. |
 | session | `session/`: the login entry point (`dashi-session`), the systemd user target, session files. |
 | spin | `spin/`: packaging and image files, by package. |
@@ -219,7 +219,9 @@ packages/applet/src/  a library package: its `exports` are its public surface
     lib/
 ```
 
-`../mirin` is a sibling checkout: `@mirinjs/metal`, `@mirinjs/metal-ui`, and
+`../mirin` is mirin beside the checkout (its own checkout, or a link to one:
+the root `package.json` names `file:../mirin/…`, the packages
+`file:../../../mirin/…`): `@mirinjs/metal`, `@mirinjs/metal-ui`, and
 `mirin-metal-host` come from it. Use the mirin branch that goes with Dashi's
 (for a release, the one `.mirin-branch` names: mirin's `main` since 0.9,
 decisions.md D51; CI picks it the same way, see "Verification").
@@ -242,11 +244,17 @@ TK-2, UI-1):
    bar, the capsule, the launcher's conversation, the Installer). The shell's
    `shared/controls` is not a second kit: it is the panel look, and moves into
    `@dashi/ui`.
-2. **`@mirinjs/metal-ui`** only inside `@dashi/ui`, where it already has the
-   part, behind `@dashi/ui`'s names. Apps and shell modules never import it.
-   Follow metal-ui's conventions in `@dashi/ui` (props, `data-*` state,
-   composition). If metal-ui lacks or breaks something, fix it in mirin, not
-   here.
+2. **metal-ui's parts for behavior, `@dashi/ui` for Dashi's look.**
+   `@mirinjs/metal-ui` is behaviors without a look: focus, keys, layers,
+   placement, selection, forms and accessibility, as unstyled parts, the
+   hooks they are made of (`/behaviors`) and the kernel to make more
+   (`/kernel`). `@dashi/ui` builds each control on its part, or on the
+   behaviors when no part fits, and paints it with Dashi's palettes
+   (`useColors()`, `buttonLook`, the selection wash; decisions.md D1300 to
+   D1304). Only `@dashi/ui` imports it, behind `@dashi/ui`'s names; apps and
+   shell modules never do. Where a part can't reproduce Dashi's behavior or
+   look, `@dashi/ui` keeps its own and the gap goes to mirin, which fixes it
+   at the source; never a copy of a behavior metal-ui has.
 3. **The app or shell module** for a component only one place uses that is not
    a control. Promote it to `@dashi/ui` when a second app or shell module needs
    it, not before. A control is never drawn in a module (H22).
