@@ -1,6 +1,6 @@
 /** The pieces every widget is printed from (round five's chrome.js): labels, words, the one number, buttons, rules and blanks. */
 
-import { Button, type ButtonInks, CLEAR, GlyphButton, pill, RADIUS, SPACE, TYPE, useFigures, WEIGHT } from "@dashi/ui";
+import { BREATH, Button, type ButtonInks, CLEAR, GlyphButton, pill, RADIUS, SPACE, TYPE, useFigures, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { type GlyphName, glyph } from "../shared/inks/index.ts";
@@ -243,8 +243,8 @@ export function Private({ what, width, children }: { what: string; width: number
 /** The "Now" tag: 18 tall, its dot 7 (CO-12). */
 const NOW_TAG = { height: 18, dot: 7 } as const;
 
-/** How the "Now" tag breathes, where the host can (round five: one opacity loop, still under Reduce Motion). */
-export const NOW_BREATH = { from: 0.4, to: 1, periodMs: 2000, fps: 4 } as const;
+/** How the "Now" tag breathes, where the host can: the one heartbeat (BREATH, M3, D1193), still under Reduce Motion. */
+export const NOW_BREATH = BREATH;
 
 /**
  * The "Now" tag on the card on air (CO-12, frost-objects board 22, D844): a 7-point dot in the holder's own

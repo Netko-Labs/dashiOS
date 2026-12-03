@@ -19,7 +19,7 @@ impl Dashi {
         let width = f64::from(window.geometry().size.w.max(1));
         let small = |rect: Rectangle<f64, Logical>| (rect, rect.size.w / width);
         if let Some(flight) = self.motion.flights.get(&id) {
-            return Some(small(flight.now().0));
+            return Some(small(self.flight_rect(id, flight)));
         }
         if self.overview.is_some() {
             return self.overview_rect(id).map(small);

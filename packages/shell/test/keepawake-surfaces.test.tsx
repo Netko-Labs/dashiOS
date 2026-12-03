@@ -46,7 +46,7 @@ describe("the bar", () => {
   test("off: the quiet bean alone; on for a time with the lid option: the solid bean, the laptop, the time left", async () => {
     const off = mount(<KeepAwakeGlyphs snapshot={snapshot({})} />);
     await settle();
-    expect(["keep-awake-bean", "keep-awake-bean-on", "keep-awake-laptop", "keep-awake-time"].map((id) => off.root.nodeId(id) !== undefined)).toEqual([
+    expect(["keep-awake-bowl", "keep-awake-bowl-on", "keep-awake-laptop", "keep-awake-time"].map((id) => off.root.nodeId(id) !== undefined)).toEqual([
       true,
       false,
       false,
@@ -58,7 +58,7 @@ describe("the bar", () => {
       />,
     );
     await settle();
-    expect(["keep-awake-bean", "keep-awake-bean-on", "keep-awake-laptop", "keep-awake-time"].map((id) => on.root.nodeId(id) !== undefined)).toEqual([
+    expect(["keep-awake-bowl", "keep-awake-bowl-on", "keep-awake-laptop", "keep-awake-time"].map((id) => on.root.nodeId(id) !== undefined)).toEqual([
       false,
       true,
       true,

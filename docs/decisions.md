@@ -11659,3 +11659,115 @@ short words, as the rulebook is written.
   keep everything legible at Largest.
 - **Undo:** revert the commits: the controls read `TYPE` again, the bar is 28, apps don't follow the size, and the
   lights go back to a fixed 38 row (`chrome` without `row`).
+
+### D1190. Keep Awake's page is its menu, and Control Center's rows end whole
+
+- **Date:** 2026-12-02. `v10/r-motion` (M5; reversible; the typographer's `mock-control-center`).
+- **Question:** the caffeine frame's page (D1002) drew Keep Awake's menu a second time, as cards three times the menu's
+  height; and a tile alone on its row (the keyboard's light where there's no Bluetooth) left half a row empty.
+- **Choice:** the page is the menu's list (`keepawake/lib/list.tsx`, shared with `panel.tsx`): the head with back in
+  the disc's place, the lengths as the menu's rows with a hanging tick at the page's pitch (34, `MenuRow`'s new
+  `height`), lines between the groups, no cards, no slab of the accent; Control Center's keys walk it as any page.
+  The caffeine dress (`page-groups.tsx`) and its status words went with it. `pack` gives a hole no tile could take to
+  the one-row tile beside it, which widens over it, in the panel and in Settings › Control Center alike (what the
+  person arranges is what the panel shows). A tall slider keeps its width.
+- **Cost:** a round tile can be drawn two or four columns wide (its disc and word centred in it); the page no longer
+  matches the caffeine frame.
+- **Undo:** revert the M5 commit (the page, `page-groups.tsx`, `wholeRows` in `layout.ts`).
+
+### D1191. Dashi's bowl is drawn once in the kit, and is Keep Awake's sign, the empty places' and the welcome's
+
+- **Date:** 2026-12-02. `v10/r-motion` (M6; reversible; the brand's `mock-signs` and `mock-welcome`, the delight
+  roast's `mock-empty`).
+- **Question:** the bowl lived only in Setup's icon and the bar's mark; Keep Awake wore another app's coffee bean in
+  Battery & power's green, and empty places said nothing.
+- **Choice:** `@dashi/ui`'s `bowl.tsx` is the Setup icon's symbolic as two glyphs (the bowl, its steam), drawn once:
+  `Bowl` puts the steam over the bowl in rosewater's glyph tone; `BOWL_STEAM` is the two in one colour. Keep Awake
+  takes it everywhere it showed the bean: the bar (the bowl in the bar's ink under rosewater's steam on, an empty
+  bowl in the second ink off), its menu's disc and its Control Center knob (rosewater's deep tone under white, by
+  day too: its Light tone holds only 2:1 under white, so `TileLook.deep`), Settings' rows, the overflow, and its
+  own icon (`keep-awake.dashicon`, the Setup drawing on rosewater). `EmptyState` takes `bowl`: an empty folder and
+  Notes' empty list show an empty bowl in rosewater, seen from a little above so its hollow shows (`EmptyBowl`: its
+  body rosewater's tone for the mode, its hollow lighter by day and deeper by night, as the mock-empty draws it; the
+  flat half-disc alone read as a half-moon at 48 in the VM). Setup's welcome puts Mochi's still across the page with the
+  Setup tile on its lower edge; About This Computer the tile on the wallpaper's picture (the sheet 32 taller).
+- **Not done:** the login screen. The greeter can't reach the shell's icons and runs from the installed packages in
+  the VM; the bowl on its pillows there is left for the lead to place with r-access's bead (X4).
+- **Cost:** Keep Awake's colour is its own, not its pane's (CC-1 names it); the menu bar's mark (`LOGO`) is still
+  the older drawing.
+- **Undo:** revert the M6 commit.
+
+### D1192. The window's shapes sleep in ink inside one pebble and light one at a time, when reached
+
+- **Date:** 2026-12-02. `v10/r-motion` (M4; the owner asked to see it built; the brand roast's `mock-shapes`).
+  **Changes design.html's Title bars table and Window chrome.**
+- **Question:** the three shapes were red, peach and green whenever the window was in front, in the Mac's order and
+  the Mac's colours: the Mac's code in new shapes, the first thing every window shows.
+- **Choice:** at rest the shapes are the sub's ink inside one pebble (64 × 22, a pill round the middle one, centred
+  in the strip: milk, white at 85 %, by day; smoke `#1F1F23` at 90 % by night; its edge the line; half there
+  behind a window not in front, where the shapes are faint as before, D840). The one under the pointer lights in
+  its job's colour and grows 1.18 under a white glyph: × on close, an arrow out on zoom; the bar is its own. By
+  night zoom lights in success's deep tone (`#33AB00`, was its Dark tone `#7EF962`), so the white arrow reads (CO-14).
+  The compositor draws it (`titlebar/paint.rs`, the canvas's new ring and line); GTK 4 gets the same, the pebble on
+  `windowcontrols`; GTK 3 the shapes asleep and lit, with no pebble (its headerbar has no container to dress). The
+  theme names it (`windowShapes.rest`, `pebble`, `edge`, `glyph`; `WINDOW_LIGHTS`).
+- **Cost:** colour is earned, so a glance no longer finds close by its red; the shapes still say what they do.
+- **Undo:** revert the M4 commit (design.html's table goes back with it).
+
+### D1193. One heartbeat, one press, one jelly "no"
+
+- **Date:** 2026-12-02. `v10/r-motion` (M3; reversible; the delight roast's `mock-beat`). **Changes design.html's
+  MO-2** (three more exceptions) and **adds MO-5**; AN-3's breaths and the lock's wrong-password row change with it.
+- **Question:** what is alive looked switched off (each pulse on its own clock, most none), a press changed only a
+  colour, and a wrong password only turned the field red.
+- **Choice:** *one heartbeat:* `BREATH` (4 s, opacity 1 → 0.55 → 1, 4 steps a second) on mirin's `pulse`, which now
+  keeps time from the wall clock's day (mirin `pulse.rs`, `Clock`), so every host (bar, Dock, widgets) breathes in
+  step; the Now tag, Keep Awake's steam while it is on, and a lamp that asks (three breaths, then it holds: AN-3)
+  breathe it. The agents' mark is r-agents' (A1, A3) to put on it. *One press:* `PRESS.held` (0.94): a Control
+  Center tile and a Dock tile held give up that much on each side (Metal has no transforms: margins on the tile,
+  the Dock's picture drawn smaller in its box) and let go on the documented spring; none under Reduce Motion.
+  *The jelly "no":* the field's ring turns red at once, it holds still 100 ms, then shakes in half sines of 9, 6
+  and 3 points over 200 ms, the face nodding a third of it (no rotation in Metal, so a nod, not a tilt); nothing
+  moves under Reduce Motion. The words stay "Wrong password. Try again." (the naming is T5's).
+- **Not done:** the press on the kit's `Button` (its size is its content's; a press would move its row) and the
+  Battery Saver's pause; Glance's clock.
+- **Cost:** a loop runs for as long as Keep Awake is on (4 steps a second in the bar's host; mirin draws nothing
+  between steps); the attention lamp's breaths take 12 s, not 4.8.
+- **Undo:** revert the M3 commits (Dashi's and mirin's).
+
+### D1194. The snap ghost wears the window, with the zone's name and keys at its foot
+
+- **Date:** 2026-12-02. `v10/r-motion` (M1; the delight roast's `mock-snap`, the power-user's `mock-tiling`).
+  **Changes design.html's WI-10** ("never the accent", D767).
+- **Question:** the snap preview was an empty pane: it said where, never what or by which keys.
+- **Choice:** the compositor draws the dragged window's own live picture in the slot (the taskbar pictures' crop
+  and scale, `thumbnails/picture.rs`): covering it from its top left so the controls stay in sight, grown at most
+  1.25 so it never blurs, cut to the slot less a 4-point gutter; under the accent's wash (22 % by day, its deep
+  tone at 40 % by night: CO-2's "what goes ahead"), ringed 2.5 in the accent's ink (the windows' ring shader), on
+  the pane of thin glass; it grows out of the window's own frame in 120 ms, ease-out, at once under Reduce Motion.
+  A chip at its foot, drawn by the compositor like a title bar (the shell's words, the compositor's pixels): a
+  small map of the screen's zones with this one filled, the tile's name and its keys from `TILE_WORDS` (the Window
+  menu's). The shell sends the colours with the zones and again when the mode or accent changes; `layout` gains
+  `zones[].label`, `zones[].keys` and `preview.ghost {veil, rim}`.
+- **Not done:** the 1.5 % landing overshoot on release (the window is the app's to redraw at its new size; the
+  compositor would have to hold its old picture meanwhile), and the full map with every layout's keys (one zone's
+  keys show, the map shows them all without keys).
+- **Cost:** the ghost draws the window twice while it shows (its picture and the window under the pointer).
+- **Undo:** revert the M1 commit; the shell then sends no ghost and the compositor draws the plain pane.
+
+### D1195. A window rises out of its app's Dock tile
+
+- **Date:** 2026-12-02. `v10/r-motion` (M2; the delight roast's `mock-rise`). **Changes design.html's MO-2** (one more
+  exception: the rise's settle) and answers "windows open without animation" for opening.
+- **Question:** a window appeared from nowhere; on a desktop with many windows and Spaces, the person hunted for it.
+- **Choice:** the shell, which places every new window (`window-placing`), sends its app's Dock tile with `place`
+  (`rise`; the Dock's `AnimationTargets.tileFor`, from where the Dock was last seen) when it opens on the Desktop
+  that shows. The compositor flies it from the tile to its frame as drawn (following a resize the shell asks for
+  meanwhile) in 300 ms (MO-1's ceiling) on a back-out curve that lands about 1.5 % past and settles, its corners
+  starting as the tile's squircle (22.5 % of the side) and relaxing into the window's. Minimize already folds it
+  back into the tile (300 ms, ease-out). Nothing moves under Reduce Motion, on another Desktop, or without a tile.
+- **Not done:** the tile's own lift and squash as the window leaves (the Dock's press, M3, is there), the glyph
+  melting into the title and the content's 12-point blur (the compositor draws the window's own picture, sharp);
+  close stays instant (the window's picture is gone when it closes).
+- **Cost:** a window opening is drawn as a picture, scaled, for its first 300 ms.
+- **Undo:** revert the M2 commit; without `rise` the compositor maps windows as before.

@@ -54,7 +54,7 @@ export interface Placed extends LayoutItem {
 /**
  * Places the items in order, each at the first cell from the top left where
  * it fits (CSS grid's dense auto-placement), so a removed tile leaves no hole
- * a later one could take.
+ * a later one could take; a hole none could take goes to the tile beside it.
  */
 export function pack(items: readonly LayoutItem[], columns: number = GRID.columns): Placed[] {
   const taken: boolean[][] = [];
@@ -75,6 +75,33 @@ export function pack(items: readonly LayoutItem[], columns: number = GRID.column
       }
       placed.push({ ...item, col, row, cols, rows });
       break;
+    }
+  }
+  return wholeRows(placed, columns);
+}
+
+/**
+ * No row ends in a hole (M5, decisions.md D1190): cells nothing took (a tile alone on the last row, the
+ * last on a row whose next one didn't fit) go to the one-row tile beside them, which widens over them. A
+ * tall tile keeps its width, and a hole with no one-row tile beside it stays.
+ */
+function wholeRows(placed: Placed[], columns: number): Placed[] {
+  const rows = rowCount(placed);
+  const isFree = (row: number, col: number): boolean =>
+    !placed.some((tile) => tile.row <= row && row < tile.row + tile.rows && tile.col <= col && col < tile.col + tile.cols);
+  for (let row = 0; row < rows; row++) {
+    for (let start = 0; start < columns; start++) {
+      if (!isFree(row, start)) continue;
+      let end = start;
+      while (end < columns && isFree(row, end)) end++;
+      const before = placed.find((tile) => tile.rows === 1 && tile.row === row && tile.col + tile.cols === start);
+      const after = placed.find((tile) => tile.rows === 1 && tile.row === row && tile.col === end);
+      const grows = before ?? after;
+      if (grows) {
+        if (grows === after) grows.col = start;
+        grows.cols += end - start;
+      }
+      start = end;
     }
   }
   return placed;

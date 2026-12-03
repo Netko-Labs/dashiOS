@@ -138,7 +138,7 @@ impl PointerGrab<Dashi> for MoveSurfaceGrab {
         let new_location = self.initial_window_location.to_f64() + delta;
         data.space
             .map_element(self.window.clone(), new_location.to_i32_round(), true);
-        data.drag_moved(event.location);
+        data.drag_moved(&self.window, event.location);
         data.edge_watch(event.location);
     }
 

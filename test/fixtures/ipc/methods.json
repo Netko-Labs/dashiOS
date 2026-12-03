@@ -537,6 +537,10 @@
     "params": {
       "dwellMs": 150,
       "preview": {
+        "ghost": {
+          "rim": "#8B00E7",
+          "veil": "#8B00E733"
+        },
         "inset": 6.0,
         "level": "thin",
         "radius": 10.0
@@ -554,7 +558,9 @@
             "width": 731,
             "x": 0,
             "y": 30
-          }
+          },
+          "keys": "⌃❖←",
+          "label": "Left half"
         }
       ]
     },
@@ -700,6 +706,12 @@
   },
   "place": {
     "params": {
+      "rise": {
+        "height": 48,
+        "width": 48,
+        "x": 640,
+        "y": 860
+      },
       "space": 1,
       "window": 7,
       "x": 100,

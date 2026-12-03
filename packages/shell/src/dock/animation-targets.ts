@@ -10,7 +10,8 @@
  * Windows are matched to tiles the way the Dock matches them to apps
  * (layout.ts `appKey`), so every window of an app aims at the app's tile.
  * Targets are resent only when one changed, and a window whose tile
- * disappeared is told to forget it.
+ * disappeared is told to forget it. A new window rises out of its app's tile
+ * (M2): the arranger asks `tileFor` as it places it.
  */
 
 import type { Bounds } from "@mirinjs/metal";
@@ -108,6 +109,8 @@ const defer = (fn: () => void, ms: number): (() => void) => {
 
 export class AnimationTargets {
   private readonly sent = new Map<number, Frame | null>();
+  /** Where the Dock was at the last pass: a new window's app tile is found from it at once (M2). */
+  private placement: Placement | null = null;
   private cancel: (() => void) | null = null;
   private stops: Array<() => void> = [];
   private busy = false;
@@ -134,6 +137,12 @@ export class AnimationTargets {
     this.stops = [];
   }
 
+  /** The tile a new window of this app rises from (M2, D1195): its app's, where the Dock was last seen; null without one. */
+  tileFor(window: Pick<CompositorWindow, "id" | "appId">): Frame | null {
+    const bounds = this.placement ? this.deps.tiles.get(appKey(this.deps.catalog, window)) : undefined;
+    return bounds && this.placement ? tileRect(bounds, this.placement) : null;
+  }
+
   /** Ask for a pass soon; asking again before it runs costs nothing. */
   schedule(): void {
     if (this.cancel) return;
@@ -154,6 +163,7 @@ export class AnimationTargets {
     try {
       const { compositor, catalog, tiles } = this.deps;
       const [windows, placement] = await Promise.all([compositor.windows(), this.deps.placement()]);
+      this.placement = placement;
       const changes = changedTargets(windows, catalog, tiles, placement, this.sent);
       if (changes.length > 0) await compositor.animationTarget({ targets: changes });
     } catch (error) {

@@ -15,6 +15,6 @@ pub(crate) mod rings;
 pub(crate) mod style;
 
 pub(crate) use cast::{Cache, Placement, Sides, window_depth};
-pub(crate) use element::DepthElement;
+pub(crate) use element::{DepthElement, Shape, Side, program};
 pub(crate) use rings::WindowRings;
 pub(crate) use style::{Style, WindowStyle};

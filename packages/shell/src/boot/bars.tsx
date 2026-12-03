@@ -147,7 +147,7 @@ export function startBars(needs: BarsNeeds): MenuBars {
   const dockRuntime = openDock(needs, dockTiles, (output) => void primaryHostLost(output));
   dockRuntime.place(needs.primaryScreen);
   // Windows minimize toward their Dock tiles: the compositor draws it, the Dock knows where the tiles are (dock/animation-targets.ts).
-  const stopAnimationTargets = compositor
+  const animationTargets = compositor
     ? new AnimationTargets({
         compositor,
         catalog: catalog.catalog,
@@ -156,8 +156,11 @@ export function startBars(needs: BarsNeeds): MenuBars {
           const screen = dockScreen(await compositor.outputs(), dockRuntime.screen ?? menuBars.primaryName ?? needs.primaryScreen);
           return screen ? { screen, style: stores.dockPrefs.snapshot.style } : null;
         },
-      }).start()
-    : () => {};
+      })
+    : null;
+  // A new window rises out of its app's tile (M2): the arranger asks as it places it.
+  late.set("dockTileFor", (window) => animationTargets?.tileFor(window) ?? null);
+  const stopAnimationTargets = animationTargets?.start() ?? (() => {});
   services.add("dock animation targets", stopAnimationTargets);
 
   // The Dock's host died: if its screen is still there the shell ends (the

@@ -7,9 +7,9 @@
  * (applet-controls.ts) under ids `applet:<applet id>/<control id>`.
  */
 
-import type { RistrettoName } from "@dashi/ui";
+import { type RistrettoName, STEAM_COLOUR } from "@dashi/ui";
 import { ETHERNET, SUN, speakerGlyph, wifiGlyph } from "../glyphs.ts";
-import { beanGlyph, LAPTOP } from "../keepawake/glyphs.ts";
+import { bowlGlyph, LAPTOP } from "../keepawake/glyphs.ts";
 import { graphicsGlyph, keyboardLightGlyph, modeGlyph } from "../laptop/glyphs.ts";
 import { MODE_LABEL, MODE_SHORT, type Mode, type ModeChoice } from "../power/modes/types.ts";
 import { type PaneId, paneColour } from "../shared/settings/index.ts";
@@ -45,7 +45,7 @@ export interface ControlInfo {
 /**
  * The Settings pane each control's tile stands for (CC-1, D841): a tile that is on wears that pane's colour on its
  * knob (SE-18): Wi-Fi, Ethernet and the hotspot Network's sapphire, Bluetooth blue, Display, Night Shift and
- * Mirroring Displays' blue, Sound pink, Focus Notifications' red, Dark Appearance's lavender, Power, Keep Awake and
+ * Mirroring Displays' blue, Sound pink, Focus Notifications' red, Dark Appearance's lavender, Power and
  * the battery green (Battery & power), Graphics green, the keyboard's light and Lock the overlay grey.
  */
 const CONTROL_PANES: Readonly<Record<string, PaneId>> = {
@@ -61,18 +61,20 @@ const CONTROL_PANES: Readonly<Record<string, PaneId>> = {
   focus: "notifications",
   dark: "appearance",
   power: "battery",
-  keepawake: "battery",
   battery: "battery",
   graphics: "graphics",
   keyboard: "keyboard",
   lock: "lock-screen",
 };
 
-/** The colour an on tile's knob wears (CC-1): its pane's; null for an applet's control, which has none and wears the accent. */
-export function controlColour(id: string): RistrettoName | null {
-  const pane = CONTROL_PANES[id];
-  return pane === undefined ? null : paneColour(pane);
-}
+/** Tiles with a colour of their own, not their pane's: Keep Awake the bowl's rosewater, at its deep tone (M6, D1191). */
+const OWN_COLOURS: Readonly<Record<string, RistrettoName>> = { keepawake: STEAM_COLOUR };
+
+/** The colour an on tile's knob wears (CC-1): its own, else its pane's; null for an applet's (it wears the accent). */
+export const controlColour = (id: string): RistrettoName | null => OWN_COLOURS[id] ?? (id in CONTROL_PANES ? paneColour(CONTROL_PANES[id] as PaneId) : null);
+
+/** Whether an on tile's knob wears its colour's deep tone by day too (a colour of its own, light by day). */
+export const knobDeep = (id: string): boolean => OWN_COLOURS[id] !== undefined;
 
 export const SYSTEM_CONTROLS: readonly ControlInfo[] = [
   { id: "wifi", title: "Wi-Fi", kind: "toggle", sizes: ["wide", "round"], page: "wifi" },
@@ -272,7 +274,7 @@ export function tileState(id: string, snap: ControlSnapshot): TileState | null {
     case "keepawake": {
       const awake = snap.keepAwake;
       if (!awake) return null;
-      return { title, detail: awake.detail, glyph: beanGlyph(awake.on), on: awake.on, ...(awake.lid ? { detailGlyph: LAPTOP } : {}) };
+      return { title, detail: awake.detail, glyph: bowlGlyph(awake.on), on: awake.on, ...(awake.lid ? { detailGlyph: LAPTOP } : {}) };
     }
     default:
       return null;

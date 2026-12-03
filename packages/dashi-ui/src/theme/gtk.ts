@@ -21,11 +21,19 @@ type GtkColorName =
 export type GtkNamedColors = Readonly<Record<GtkColorName, string>>;
 export type GtkStatusColors = Pick<GtkNamedColors, `${GtkStatus}_${"bg" | "fg"}_color`>;
 
-/** The window's three shapes in one mode (error, warning, success: red, peach, green), and faint for a window without focus (D840). */
+/**
+ * The window's three shapes in one mode (M4, D1192): asleep in `rest` inside a `pebble` with an `edge`; the one
+ * reached lit in its colour (error, warning, success: red, peach, green) under its `glyph`; and faint for a window
+ * without focus (D840).
+ */
 export interface WindowLights {
   close: string;
   minimize: string;
   zoom: string;
+  rest: string;
+  pebble: string;
+  edge: string;
+  glyph: string;
   inactive: string;
 }
 

@@ -4,7 +4,7 @@
  * the menu bar over full screen, Mission Control and the touchpad's gestures.
  */
 
-import { Arranger } from "../arrange/index.ts";
+import { Arranger, ghostColours } from "../arrange/index.ts";
 import type { Compositor, CompositorWindow } from "../compositor/index.ts";
 import { DisplayManager, DisplayStore, keepSheet, type LidSource, ScreenScales, scaleForMonitor, watchLid } from "../display-config/index.ts";
 import { startDisplays } from "../displays.ts";
@@ -14,6 +14,7 @@ import type { Arrange } from "../layout.ts";
 import { openOverlay } from "../overlay.tsx";
 import { OverviewController } from "../overview/index.ts";
 import type { SettingsStore } from "../settings-app/index.ts";
+import { controlFlags } from "../shared/control-center/index.ts";
 import { FullscreenDesktops, type SpacesRuntime, startSpaces } from "../spaces/index.ts";
 import { MENU_BAR_HEIGHT } from "../theme.ts";
 import type { LateParts } from "./parts.ts";
@@ -104,6 +105,17 @@ export async function startArranging(compositor: Compositor | null, desktops: De
   const { spaces, fullscreenDesktops } = desktops;
   const arranger = compositor ? new Arranger(compositor, "on") : null;
   services.add("arranging", arranger ? await arranger.start() : () => {});
+  // A new window rises out of its app's Dock tile (M2): the Dock knows where the tiles are.
+  if (arranger) arranger.riseFrom = (window) => late.peek("dockTileFor")?.(window) ?? null;
+  // The snap ghost wears the window under the accent's veil, in the mode in force (M1).
+  if (arranger) {
+    const ghostLook = () => {
+      const { dark, accent } = controlFlags().getSnapshot();
+      void arranger.drags.setGhost(ghostColours(dark, accent ?? null));
+    };
+    ghostLook();
+    services.add("the snap ghost's look", controlFlags().subscribe(ghostLook));
+  }
   const tile = (window: number, to: Arrange): Promise<void> => arranger?.arrange(window, to) ?? Promise.resolve();
   const arrangement = (window: number): ReturnType<Arranger["arrangement"]> | null => arranger?.arrangement(window) ?? null;
   // The menu bar comes down over a full-screen window at the top edge (fullscreen.ts).

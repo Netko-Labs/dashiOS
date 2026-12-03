@@ -199,6 +199,17 @@ export const MOTION = {
   nightShift: 1500,
 } as const;
 
+/**
+ * One heartbeat (M3, decisions.md D1193; the delight roast's mock-beat): everything that breathes shares one slow
+ * breath, opacity `to` → `from` → `to` over `periodMs`, at `fps` steps a second (mirin's `pulse`, which keeps time
+ * from the wall clock's day, so every surface breathes as one): the Now tag, Keep Awake's steam while it is on, a
+ * lamp that asks. Still under Reduce Motion.
+ */
+export const BREATH = { periodMs: 4000, from: 0.55, to: 1, fps: 4 } as const;
+
+/** One press (M3, D1193): a tile held is 94 % of itself, and lets go on the documented spring, a little past 100 %. */
+export const PRESS = { held: 0.94 } as const;
+
 /** How long before something shows, in ms. */
 export const DELAY = {
   /** 150: the switcher appears. */

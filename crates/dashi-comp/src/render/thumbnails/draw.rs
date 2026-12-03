@@ -23,28 +23,28 @@ use crate::{
 };
 
 /// Window pictures are numbered after the Desktop pictures, which are never this many.
-const WINDOW_SLOTS: usize = 1 << 12;
+pub(super) const WINDOW_SLOTS: usize = 1 << 12;
 
 /// One window to draw small: where its outer frame goes, and its title bar
 /// or (a unified window's) lights, which shrink with it at the same spot.
-struct Small {
-    slot: usize,
-    window: Window,
-    outer: Rectangle<f64, Logical>,
-    bar: f64,
-    title: Option<Title>,
-    crop: Rectangle<i32, Logical>,
+pub(super) struct Small {
+    pub(super) slot: usize,
+    pub(super) window: Window,
+    pub(super) outer: Rectangle<f64, Logical>,
+    pub(super) bar: f64,
+    pub(super) title: Option<Title>,
+    pub(super) crop: Rectangle<i32, Logical>,
 }
 
 /// A window's title bar or lights image, its size at full size, and whether it is lights.
-struct Title {
+pub(super) struct Title {
     buffer: MemoryRenderBuffer,
     size: Size<i32, Logical>,
     lights: bool,
 }
 
 /// The title image `window` shows now, with a bar `bar` high.
-fn title_of(state: &Dashi, window: &Window, bar: i32) -> Option<Title> {
+pub(super) fn title_of(state: &Dashi, window: &Window, bar: i32) -> Option<Title> {
     let image = state
         .windows
         .by_window(window)?
@@ -195,7 +195,7 @@ fn physical(
 }
 
 /// A window drawn small at `job.outer` (its outer frame), cut to its picture.
-fn small_window<R>(
+pub(super) fn small_window<R>(
     state: &mut Dashi,
     renderer: &mut R,
     job: &Small,

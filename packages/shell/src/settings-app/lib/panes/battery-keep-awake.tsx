@@ -12,7 +12,7 @@
 
 import { Switch } from "@dashi/ui";
 import { useSyncExternalStore } from "react";
-import { BEAN_ON } from "../../../keepawake/glyphs.ts";
+import { bowlGlyph } from "../../../keepawake/glyphs.ts";
 import type { KeepAwakeSource } from "../../../keepawake/index.ts";
 import { Caption, Group } from "../../../shared/cards/index.ts";
 import { paneColour } from "../../../shared/settings/index.ts";
@@ -30,7 +30,7 @@ export function KeepAwakeGroup({ source }: { source: KeepAwakeSource }) {
   return (
     <Spot id="battery/keep-awake" cards>
       <Group testID="keep-awake-group">
-        <Setting id="battery/keep-awake" testID="keep-awake-row" spot={false} glyph={BEAN_ON} colour={paneColour("battery")}>
+        <Setting id="battery/keep-awake" testID="keep-awake-row" spot={false} glyph={bowlGlyph(true)} colour={paneColour("battery")}>
           <Switch
             look="panel"
             testID="keep-awake-settings-switch"

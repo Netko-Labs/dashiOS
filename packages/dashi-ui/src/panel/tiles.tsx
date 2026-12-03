@@ -26,16 +26,20 @@
  * tile battery-tile.tsx. A dimmed tile is an applet's that isn't running (CC-3).
  */
 
-import { Svg, Text, View } from "@mirinjs/metal";
+import { type PointerInfo, Svg, Text, View } from "@mirinjs/metal";
+import { useControlState } from "../control-state.tsx";
 import { useFocusGap } from "../frosted.tsx";
 import { CHECK } from "../glyphs.ts";
 import { type ControlPalette, ON_COLOUR, OPACITY, pill, type RistrettoName, SPACE, TYPE, toneOf, useDark, WEIGHT } from "../theme/index.ts";
 import { useControlColors } from "./colors.ts";
+import { pressInset, usePressWeight } from "./motion.ts";
 
 /** A tile's measures (the frames' Control Center): its corners, its knob and glyph, a slider's bar and its chip, the battery's bar. */
 export const TILE = {
   /** Every tile's corners, on or off. */
   radius: 18,
+  /** A tile's height (the grid's row, 62): what a press weighs on. */
+  row: 62,
   /** The hairline round a tile. */
   edge: 1,
   /** A wide tile's knob, a circle. */
@@ -72,6 +76,8 @@ export interface TileLook {
   dim?: boolean;
   /** The colour its knob wears when on (CC-1: its Settings pane's); none or null: the accent. */
   colour?: RistrettoName | null;
+  /** Its knob wears the colour's deep tone by day too, where white needs it: Keep Awake's rosewater bowl (M6, D1191). */
+  deep?: boolean;
   /** A small glyph leading a wide tile's second line (Keep Awake's laptop: the lid option is on). */
   detailGlyph?: string;
   /**
@@ -94,9 +100,9 @@ const dimmed = (dim: boolean | undefined) => (dim ? { opacity: OPACITY.half } : 
 export const tileGround = (colors: ControlPalette) => ({ backgroundColor: colors.off, borderWidth: TILE.edge, borderColor: colors.tileEdge });
 
 /** A knob's fill and its glyph: the pane's colour's knob tone under white when on (the accent without one), a well when off. */
-export function knobLook(look: Pick<TileLook, "on" | "colour">, colors: ControlPalette, dark: boolean): { fill: string; glyph: string } {
+export function knobLook(look: Pick<TileLook, "on" | "colour" | "deep">, colors: ControlPalette, dark: boolean): { fill: string; glyph: string } {
   if (!look.on) return { fill: colors.well, glyph: colors.offInk };
-  if (look.colour) return { fill: toneOf(look.colour, dark).knob, glyph: ON_COLOUR };
+  if (look.colour) return { fill: look.deep ? toneOf(look.colour, dark).fill : toneOf(look.colour, dark).knob, glyph: ON_COLOUR };
   return { fill: colors.on, glyph: colors.onInk };
 }
 
@@ -133,20 +139,33 @@ function KnobTick({ testID, on, colors, dark }: { testID: string; on: boolean; c
   );
 }
 
+/** One press (M3, D1193): the tile held gives up `pressInset` on each side, as if 94 % of itself, and springs back. */
+function usePressed(): { onPointer?: (event: PointerInfo) => void; margin: number } {
+  const press = useControlState();
+  const weight = usePressWeight(press.pressed);
+  return { ...(press.onPointer ? { onPointer: press.onPointer } : {}), margin: pressInset(weight, TILE.row) };
+}
+
 export function WideTile({ look, onToggle, onOpen }: { look: TileLook } & TilePress) {
   const colors = useControlColors();
   const dark = useDark();
   const knob = knobLook(look, colors, dark);
   const gap = useFocusGap(false, colors.onInk);
+  const { margin, ...press } = usePressed();
   return (
     <View
       testID={look.testID}
+      {...press}
       onPress={onOpen ?? onToggle}
       accessibilityRole={onOpen ? "button" : "switch"}
       accessibilityLabel={look.title}
       accessibilityState={{ checked: look.on }}
       style={{
         flex: 1,
+        marginTop: margin,
+        marginBottom: margin,
+        marginLeft: margin,
+        marginRight: margin,
         flexDirection: "row",
         alignItems: "center",
         gap: SPACE.gap,
@@ -202,15 +221,21 @@ export function RoundTile({ look, onToggle, onOpen }: { look: TileLook } & TileP
   const knob = knobLook(look, colors, dark);
   const gap = useFocusGap(false, colors.onInk);
   const word = stateWord(look);
+  const { margin, ...press } = usePressed();
   return (
     <View
       testID={look.testID}
+      {...press}
       onPress={onToggle ?? onOpen}
       accessibilityRole="switch"
       accessibilityLabel={look.title}
       accessibilityState={{ checked: look.on }}
       style={{
         flex: 1,
+        marginTop: margin,
+        marginBottom: margin,
+        marginLeft: margin,
+        marginRight: margin,
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",

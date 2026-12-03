@@ -9,7 +9,17 @@
 import type { RistrettoName, TileLook, TilePress } from "@dashi/ui";
 import type { AppletTile, AppletTileSource } from "../applet-tiles.ts";
 import { levelOf, nextChoice, valueAt } from "../applet-tiles.ts";
-import { type ControlKind, type ControlPage, type ControlSnapshot, controlColour, controlInfo, lightToggle, powerToggle, tileState } from "../catalog.ts";
+import {
+  type ControlKind,
+  type ControlPage,
+  type ControlSnapshot,
+  controlColour,
+  controlInfo,
+  knobDeep,
+  lightToggle,
+  powerToggle,
+  tileState,
+} from "../catalog.ts";
 import type { SnapshotSources } from "./snapshot.ts";
 
 /** The keyboard light's level before the knob turned it off, so on brings it back. */
@@ -159,6 +169,7 @@ export function lookOf(scope: ControlScope, id: string): ControlLook | null {
     on: state.on,
     colour: controlColour(id),
     ...roundWord(controlInfo(id)?.kind, state.detail),
+    ...(knobDeep(id) ? { deep: true } : {}),
     ...(state.detailGlyph ? { detailGlyph: state.detailGlyph } : {}),
   };
 }

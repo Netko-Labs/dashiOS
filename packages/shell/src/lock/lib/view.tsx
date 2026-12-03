@@ -55,8 +55,9 @@ export interface YouProps {
   field: SignInMiddleProps["field"];
   hint: string;
   error: boolean;
-  /** The field's offset after a wrong password. */
+  /** The field's offset after a wrong password, and the face's nod with it. */
   shake: number;
+  nod: number;
 }
 
 export interface LockViewProps {
@@ -236,6 +237,7 @@ function You({ width, height, frame, colors, display, you, signIn, breath }: Loc
           fieldOpacity={signIn ? frame.field : 0}
           fieldWidth={reach.field.width * frame.fieldGrow}
           shake={you.shake}
+          nod={you.nod}
           lineOpacity={frame.arrive}
           nameBreath={plate}
           nameLine={plate && frame.rest > 0 ? line : undefined}

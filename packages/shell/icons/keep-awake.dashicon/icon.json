@@ -2,32 +2,88 @@
   "format": "dashicon/1",
   "id": "dev.dashi.keep-awake",
   "name": "Keep Awake",
-  "idea": "A coffee bean leaning right, its S-shaped crease cut through to the glass, in Battery & power's green. Not an app: the icon Keep Awake's lines wear.",
+  "idea": "Dashi's own bowl with its steam rising, the Setup icon's drawing, in rosewater: kept warm, kept awake (M6, D1191; it was a coffee bean). Not an app: the icon Keep Awake's lines wear.",
   "system": "nyuhaku",
-  "tile": "green",
+  "tile": "rosewater",
   "layers": [
     {
-      "name": "Bean",
-      "glyph": [{ "ellipse": [512, 512, 294, 224], "rotate": [-50, 512, 512] }],
-      "marks": [{ "line": "M376.4 673.6C564.8 648.4 459.2 375.6 647.6 350.4", "weight": 48, "note": "the crease" }]
+      "name": "Steam",
+      "glyph": [
+        {
+          "line": "M384 474C344 434 424 394 384 346",
+          "weight": "glyph"
+        },
+        {
+          "line": "M512 474C472 424 552 374 512 306",
+          "weight": "glyph"
+        },
+        {
+          "line": "M640 474C600 434 680 394 640 346",
+          "weight": "glyph"
+        }
+      ]
+    },
+    {
+      "name": "Bowl",
+      "glyph": [
+        {
+          "path": "M224 536H800A288 248 0 0 1 224 536Z"
+        }
+      ]
     }
   ],
   "sizes": {
     "16": {
       "layers": [
         {
-          "name": "Bean",
-          "glyph": [{ "ellipse": [8, 8, 4.6, 3.5], "rotate": [-50, 8, 8] }],
-          "marks": [{ "line": "M5.88 10.53C8.83 10.13 7.18 5.87 10.12 5.47", "weight": 1 }]
+          "name": "Steam",
+          "glyph": [
+            {
+              "line": "M6.5 7.5C5.4 6.75 7.6 5.9 6.5 4.75",
+              "weight": 1
+            },
+            {
+              "line": "M9.5 7.5C8.4 6.75 10.6 5.9 9.5 4.75",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "name": "Bowl",
+          "glyph": [
+            {
+              "path": "M3.25 8.5H12.75A4.75 4 0 0 1 3.25 8.5Z"
+            }
+          ]
         }
       ]
     },
     "32": {
       "layers": [
         {
-          "name": "Bean",
-          "glyph": [{ "ellipse": [16, 16, 9.19, 7], "rotate": [-50, 16, 16] }],
-          "marks": [{ "line": "M11.76 21.05C17.65 20.26 14.35 11.74 20.24 10.95", "weight": 1.5 }]
+          "name": "Steam",
+          "glyph": [
+            {
+              "line": "M12 15.25C9.6 13.9 14.4 12.3 12 10.75",
+              "weight": 1.5
+            },
+            {
+              "line": "M16 15.25C13.6 13.7 18.4 11.8 16 9.75",
+              "weight": 1.5
+            },
+            {
+              "line": "M20 15.25C17.6 13.9 22.4 12.3 20 10.75",
+              "weight": 1.5
+            }
+          ]
+        },
+        {
+          "name": "Bowl",
+          "glyph": [
+            {
+              "path": "M7 17H25A9 7.75 0 0 1 7 17Z"
+            }
+          ]
         }
       ]
     }

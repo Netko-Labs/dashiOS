@@ -3,8 +3,9 @@
  * apps: Files, Text Editor, Calculator; GTK 3 headerbars; Chromium-based
  * browsers where they follow the GTK theme): Dashi's colors (shared/appearance/gtk-colors.ts)
  * and Dashi's window buttons. Dashi's title bars paint the window's three
- * shapes in error's red, warning's peach and success's green, each mode's
- * tone, faint while unfocused (D840; comp's render/titlebar.rs: circle, bar,
+ * shapes asleep in ink (GTK 4: inside one pebble), the one reached lit in
+ * error's red, warning's peach or success's green, each mode's tone, faint
+ * while unfocused (M4, D1192, D840; comp's render/titlebar.rs: circle, bar,
  * rounded square); this ships the same look as the user's own GTK CSS, in a block
  * Dashi owns inside `~/.config/gtk-4.0/gtk.css` and
  * `~/.config/gtk-3.0/gtk.css`. Everything the person wrote outside the block
@@ -41,6 +42,9 @@ const SLOT = 14;
 const REACH = 3;
 /** comp's CONTROL_HOVER_SCALE. */
 const HOVER_SCALE = 1.18;
+/** The pebble the shapes sleep in (comp's paint.rs `PEBBLE`, 22 tall): a pill, a little room at its ends. */
+const PEBBLE_RADIUS = 11;
+const PEBBLE_PADDING = 4;
 
 type Control = keyof typeof SHAPES;
 const CONTROLS: readonly Control[] = ["close", "minimize", "maximize"];
@@ -48,12 +52,13 @@ const CONTROLS: readonly Control[] = ["close", "minimize", "maximize"];
 /** A control's colour in a mode, as comp's titlebar.rs paints it, from the theme (WINDOW_LIGHTS: GTK names zoom "maximize"). */
 const colorOf = (lights: WindowLights, control: Control): string => (control === "maximize" ? lights.zoom : lights[control]);
 
-/** GTK 4's colour rules for one mode's shapes: each in its colour, all faint in a window without focus, lit again on hover. */
+/** GTK 4's colour rules for one mode's shapes: asleep in ink inside the pebble, faint in a window without focus, the one reached lit in its colour. */
 function gtk4ShapeColors(lights: WindowLights): string {
   return [
-    ...CONTROLS.map((control) => `windowcontrols > button.${control} > image { background-color: ${colorOf(lights, control)}; }`),
+    `windowcontrols { background-color: ${lights.pebble}; box-shadow: inset 0 0 0 1px ${lights.edge}; }`,
+    `windowcontrols > button > image { background-color: ${lights.rest}; }`,
     `window:backdrop windowcontrols > button > image { background-color: ${lights.inactive}; }`,
-    ...CONTROLS.map((control) => `window:backdrop windowcontrols:hover > button.${control} > image { background-color: ${colorOf(lights, control)}; }`),
+    ...CONTROLS.map((control) => `windowcontrols > button.${control}:hover > image { background-color: ${colorOf(lights, control)}; }`),
   ].join("\n");
 }
 
@@ -73,7 +78,7 @@ function gtk4Rules(): string {
   border-radius: ${radius}px;
 }`;
   };
-  return `windowcontrols { border-spacing: 0; }
+  return `windowcontrols { border-spacing: 0; border-radius: ${PEBBLE_RADIUS}px; padding: 0 ${PEBBLE_PADDING}px; }
 windowcontrols.start { margin-left: 3px; }
 windowcontrols.end { margin-right: 3px; }
 windowcontrols > button {
@@ -134,8 +139,8 @@ function gtk3Rules(lights: WindowLights): string {
     const { width, height, radius } = SHAPES[control];
     const selector = `headerbar button.titlebutton.${control}`;
     const color = colorOf(lights, control);
-    // Each state names its image and color: themes style titlebuttons per state.
-    return `${selector} { min-width: ${width}px; min-height: ${height}px; border-radius: ${radius + HOVER_BORDER}px; background-image: none; background-color: ${color}; }
+    // Each state names its image and color: themes style titlebuttons per state. Asleep in ink, lit when reached.
+    return `${selector} { min-width: ${width}px; min-height: ${height}px; border-radius: ${radius + HOVER_BORDER}px; background-image: none; background-color: ${lights.rest}; }
 ${selector}:hover { background-image: none; background-color: ${color}; border-color: ${color}; }
 ${selector}:active { background-image: none; background-color: ${color}; border-color: ${color}; }
 ${selector}:backdrop { background-image: none; background-color: ${lights.inactive}; border-color: transparent; }

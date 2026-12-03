@@ -5,7 +5,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { lightColors, RISTRETTO, RISTRETTO_NEUTRALS, WEIGHT } from "@dashi/ui";
+import { BREATH, lightColors, RISTRETTO, RISTRETTO_NEUTRALS, WEIGHT } from "@dashi/ui";
 import { type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
 import { DotRow, widgetColours } from "../src/shared/inks/index.ts";
 import { HostRegistry, hostAbilities, NO_ABILITIES } from "../src/shared/metal/index.ts";
@@ -165,12 +165,12 @@ describe("the Now tag", () => {
       <NowTag />
     </Card>
   );
-  test("breathes only where the host takes pulse", async () => {
+  test("breathes only where the host takes pulse, on the one heartbeat (BREATH, M3)", async () => {
     expect(await print(tag())).not.toContain("pulse");
     sessionSays(NEW);
     const tree = await print(tag());
     expect(tree).toContain('"pulse"');
-    expect(tree).toContain('"periodMs":2000');
+    expect(tree).toContain(`"periodMs":${BREATH.periodMs}`);
   });
 
   test("is a 7-point dot in the holder's own colour beside “Now” in the text, 11 SemiBold: no vermilion (CO-12, D844)", async () => {

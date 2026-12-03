@@ -7,9 +7,10 @@
  * pointer.
  */
 
-import { CLEAR, GLASS, KEYCAP, Keycap, pill, SPACE, TYPE, useColors, useSolidTwin, WEIGHT } from "@dashi/ui";
+import { CLEAR, GLASS, KEYCAP, Keycap, pill, pressInset, SPACE, TYPE, useColors, usePressWeight, useSolidTwin, WEIGHT } from "@dashi/ui";
+
 import { type Bounds, type DropInfo, type PointerInfo, Text, useWindowGlass, View } from "@mirinjs/metal";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { AppIcon } from "../../shared/apps/index.ts";
 import { DOCK } from "../../theme.ts";
 import type { Badge } from "../badges.ts";
@@ -108,6 +109,9 @@ export function DockIcon({
   const host = useWindowGlass().available ? "dock" : "solid";
   const mark = keyMark(state, "dock");
   const size = magnifiedSize(DOCK.icon, magnified);
+  // One press (M3, D1193): held, the picture is 94 % of itself, and springs back as it lets go.
+  const [held, setHeld] = useState(false);
+  const inset = pressInset(usePressWeight(held), size);
   // Events carry the icon's bounds when they can; the last layout stands in for the rest.
   const laid = useRef<Bounds | null>(null);
   const centerOf = (bounds?: Bounds) => {
@@ -122,7 +126,10 @@ export function DockIcon({
         onTile?.(bounds);
       }}
       {...asButton(label, onPress)}
-      onPointer={onPointer && ((event) => onPointer(event, centerOf(event.bounds)))}
+      onPointer={(event) => {
+        setHeld(event.phase !== "up");
+        onPointer?.(event, centerOf(event.bounds));
+      }}
       onContextMenu={onMenu && (() => onMenu(centerOf()))}
       {...(onHover ? { onHoverChange: onHover } : {})}
       {...(onDrop ? { onDrop: (event: DropInfo) => dropped(event, onDrop, onDragOver) } : {})}
@@ -130,7 +137,14 @@ export function DockIcon({
     >
       {/* The entrance moves the picture, not the icon's box: the minimize animation aims at the box. */}
       <View style={{ width: size, height: size, marginTop: DOCK.icon - size, position: "relative", top: rise.offset - magnified.lift, opacity: rise.opacity }}>
-        <AppIcon source={icon} lit={lit} host={host} style={{ width: size, height: size, opacity: state.minimized ? MINIMIZED * opacity : opacity }} />
+        <View style={{ marginLeft: inset, marginTop: inset }}>
+          <AppIcon
+            source={icon}
+            lit={lit}
+            host={host}
+            style={{ width: size - 2 * inset, height: size - 2 * inset, opacity: state.minimized ? MINIMIZED * opacity : opacity }}
+          />
+        </View>
         {badge?.progress !== undefined ? <DownloadBar progress={badge.progress} testID={`${testID}-download`} /> : null}
         {badge?.count ? <CountMark count={badge.count} testID={`${testID}-count`} /> : null}
         {keys !== undefined && (

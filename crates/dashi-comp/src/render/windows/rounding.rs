@@ -82,14 +82,15 @@ impl Rounding {
 /// rounded as Dashi's are); none full screen, or with square corners chosen. Under Dashi's
 /// title bar only the bottom corners (the bar rounds the top), otherwise all four.
 /// `at`: the window's geometry where its surfaces' elements are made, at `scale`; `small`: how
-/// much they are shrunk after (the overview), 1 otherwise.
+/// much they are shrunk after (the overview), 1 otherwise; `corner`: a radius of its own, in
+/// points at the size it is drawn at (a window rising out of its tile, M2).
 pub(super) fn rounding<R>(
     state: &Dashi,
     renderer: &mut R,
     window: &Window,
     at: Point<i32, Physical>,
     scale: Scale<f64>,
-    small: f64,
+    (small, corner): (f64, Option<f64>),
 ) -> Option<Rounding>
 where
     R: Renderer + GlesAccess,
@@ -103,10 +104,13 @@ where
     }
     let top = entry.decor != Decor::Standard;
     let program = crate::render::rounded::program(renderer.gles())?;
-    let reach = f64::from(state.chrome_style.radius) * scale.x;
+    let own = f64::from(state.chrome_style.radius) * scale.x;
+    // A corner of its own is drawn that big, so it reaches that far into the window at full size.
+    let drawn = corner.map_or(own * small, |corner| corner * scale.x);
+    let reach = own.max(drawn / small.max(f64::EPSILON));
     Some(Rounding {
         program,
-        radius: (reach * small) as f32,
+        radius: drawn as f32,
         top,
         window: Rectangle::new(at, window.geometry().size.to_physical_precise_round(scale)),
         scale,

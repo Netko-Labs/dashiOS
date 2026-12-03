@@ -140,10 +140,19 @@ export const CHROME = {
   layout: method(
     "shell",
     obj({
-      zones: list(obj({ area: FrameShape, frame: FrameShape })),
+      // Each zone's name and keys are its chip's words under the snap ghost (M1).
+      zones: list(obj({ area: FrameShape, frame: FrameShape, label: optional(str()), keys: optional(str()) })),
       dwellMs: optional(num({ min: 0 })),
-      // How the tile's preview is drawn (WI-10): a pane of `level`, `radius` round, `inset` in from its frame.
-      preview: optional(obj({ level: GlassLevel, radius: num({ min: 0, max: 64 }), inset: num({ min: 0, max: 64 }) })),
+      // How the tile's preview is drawn (WI-10): a pane of `level`, `radius` round, `inset` in from its frame; with
+      // `ghost`, the dragged window's own picture in it under the veil, ringed in the rim (M1).
+      preview: optional(
+        obj({
+          level: GlassLevel,
+          radius: num({ min: 0, max: 64 }),
+          inset: num({ min: 0, max: 64 }),
+          ghost: optional(obj({ veil: str(), rim: str() })),
+        }),
+      ),
     }),
     Done,
   ),

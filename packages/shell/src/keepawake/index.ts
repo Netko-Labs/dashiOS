@@ -3,7 +3,7 @@ export { barShown, KeepAwakeGlyphs, lidShown } from "./bar-item.tsx";
 export { bytesLeft, type ChoiceKey, type LengthChoice, lengthChoices } from "./choices.ts";
 export { KEEP_AWAKE_OWNER, KeepAwake } from "./controller.ts";
 export { useCountdownNow } from "./countdown.ts";
-export { BEAN, BEAN_ON, beanGlyph, HEAT, HOURGLASS, LAPTOP, MONITOR, TIMER } from "./glyphs.ts";
+export { bowlGlyph, HEAT, HOURGLASS, LAPTOP, MONITOR, TIMER } from "./glyphs.ts";
 export { KeepAwakePage } from "./page.tsx";
 export { KEEP_AWAKE_PANEL, KeepAwakePanel, type KeepAwakePanelProps } from "./panel.tsx";
 export { KeepAwakePopover } from "./popover.tsx";

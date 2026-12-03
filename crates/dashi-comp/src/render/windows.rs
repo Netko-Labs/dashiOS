@@ -158,7 +158,7 @@ pub(crate) fn framed_window<R>(
     }
     // Dashi's frame rounds the corners: the bottom ones under its bar, all four on a unified window
     // (and on a maximized one that draws its own), on every surface that reaches them.
-    let rounding = rounding(state, renderer, window, on_view(at), scale, 1.0);
+    let rounding = rounding(state, renderer, window, on_view(at), scale, (1.0, None));
     elements.extend(tree.into_iter().map(|element| match &rounding {
         Some(rounding) if rounding.reaches(&element) => {
             DashiElement::Rounded(rounding.element(element))
@@ -217,12 +217,13 @@ fn push_glass<R>(
     elements.extend(panes.into_iter().map(DashiElement::Glass));
 }
 
-/// A window drawn small where the overview puts it (`rect`: its outer frame there).
+/// A window drawn small where the overview puts it (`rect`: its outer frame there), its
+/// corners its own scaled with it, or `corner` (points, at that size: a rising window's).
 pub(crate) fn overview_window<R>(
     state: &mut Dashi,
     renderer: &mut R,
     window: &Window,
-    rect: Rectangle<f64, Logical>,
+    (rect, corner): (Rectangle<f64, Logical>, Option<f64>),
     spot: &Spot,
     elements: &mut Vec<DashiElement<R>>,
 ) where
@@ -252,7 +253,7 @@ pub(crate) fn overview_window<R>(
         .windows
         .by_window(window)
         .is_some_and(|entry| entry.decor == Decor::Unified);
-    let rounding = rounding(state, renderer, window, about, scale, s);
+    let rounding = rounding(state, renderer, window, about, scale, (s, corner));
     // Its title bar or lights, the whole image shrunk with it at the same spot.
     let title = state
         .windows

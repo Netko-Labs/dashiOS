@@ -59,6 +59,8 @@ export interface MenuRowProps {
   destructive?: boolean;
   /** Tab can reach it (a window's menu; the menu bar's take the keys themselves). */
   focusable?: boolean;
+  /** The row's height: a menu's 26 (`MENU.row`), or a page that is a menu's list at its own pitch (Keep Awake's in Control Center, 34). */
+  height?: number;
   onHoverChange?: (over: boolean) => void;
   onPress?: () => void;
 }
@@ -75,6 +77,7 @@ export function MenuRow({
   lit,
   destructive = false,
   focusable = false,
+  height = MENU.row,
   onHoverChange,
   onPress,
 }: MenuRowProps) {
@@ -94,7 +97,7 @@ export function MenuRow({
       {...(onHoverChange && !disabled ? { onHoverChange } : {})}
       {...(onPress ? { onPress } : {})}
       style={{
-        height: at(MENU.row),
+        height: at(height),
         // In a menu too tall for the window the rows scroll, never squeeze.
         flexShrink: 0,
         flexDirection: "row",

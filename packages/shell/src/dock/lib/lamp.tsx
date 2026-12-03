@@ -2,14 +2,16 @@
  * Andon's lamps under one key (design.html AN-1 to AN-4; andon.ts chooses them): each a picture behind the key, faded
  * in and out on its own as the design's motion table says: the pointer's white lights in 120 ms (ease out) and goes
  * out in 180 ms (ease in); the window in front's colour rises in 220 ms, 40 ms after the old one starts going (180 ms);
- * attention breathes three times (0.6 s up, 1.0 s down) and then holds until the window is seen, never a loop. Under
- * Reduce Motion every change is at once and attention is steady from the start.
+ * attention lights in 220 ms, breathes three times on the one heartbeat every breathing thing shares (BREATH, mirin's
+ * `pulse` on the wall clock's time: M3, D1193) and then holds until the window is seen, never a loop. Under Reduce
+ * Motion every change is at once and attention is steady from the start.
  */
 
-import { CURVE, useDark } from "@dashi/ui";
+import { BREATH, CURVE, useDark } from "@dashi/ui";
 import { Image, useWindowGlass, View } from "@mirinjs/metal";
 import { useEffect, useRef, useState } from "react";
 import { pictureFile } from "../../shared/icons/index.ts";
+import { useHostAbilities } from "../../shared/metal/index.ts";
 import { type AndonPlace, type KeyState, keyLamps, type Lamp, type LampClip, lampPicture } from "./andon.ts";
 
 /** The motion table (design.html "Andon's glow"), in ms. */
@@ -19,11 +21,9 @@ export const ANDON_MOTION = {
   frontIn: 220,
   frontOut: 180,
   frontDelay: 40,
-  breathUp: 600,
-  breathDown: 1000,
+  /** Attention lights, then breathes this many of the heartbeat's breaths (BREATH) before it holds. */
+  attentionIn: 220,
   breaths: 3,
-  /** How low a breath goes. */
-  breathLow: 0.3,
 } as const;
 
 const FRAME_MS = 16;
@@ -86,12 +86,20 @@ function useLampLevel(role: Lamp["role"], on: boolean): number {
       [0, m.frontDelay, hold],
       [1, m.frontIn, CURVE.out],
     ];
-  else {
-    steps = [];
-    for (let breath = 0; breath < m.breaths; breath++) steps.push([1, m.breathUp, CURVE.inOut], [m.breathLow, m.breathDown, CURVE.inOut]);
-    steps.push([1, m.breathUp, CURVE.inOut]);
-  }
+  else steps = [[1, m.attentionIn, CURVE.out]];
   return useSteps(`${role}:${on}`, steps);
+}
+
+/** Whether a lamp that asks is breathing now: for its first `breaths` breaths after it lights, never under Reduce Motion. */
+function useBreathing(asks: boolean): boolean {
+  const [breathing, setBreathing] = useState(false);
+  useEffect(() => {
+    if (!asks || reduceMotion()) return setBreathing(false);
+    setBreathing(true);
+    const timer = setTimeout(() => setBreathing(false), ANDON_MOTION.breaths * BREATH.periodMs);
+    return () => clearTimeout(timer);
+  }, [asks]);
+  return breathing;
 }
 
 /** One role's lamp under a key of `side`, kept while it fades out. */
@@ -114,12 +122,18 @@ function RoleLamp({
   const last = useRef<Lamp | null>(null);
   if (now) last.current = now;
   const level = useLampLevel(kind, now !== undefined);
+  const asking = useBreathing(kind === "attention" && now !== undefined);
+  const { pulse } = useHostAbilities();
+  const breathing = asking && pulse;
   const lamp = now ?? last.current;
   if (!lamp || level <= 0.001) return null;
   const picture = lampPicture(lamp, side, mode, solid, clip);
   const source = pictureFile(`lamp-${place}-${kind}-${mode}${solid ? "-solid" : ""}`, picture.svg);
   return (
-    <View style={{ position: "absolute", left: picture.x, top: picture.y, width: picture.width, height: picture.height }}>
+    <View
+      {...(breathing ? { pulse: BREATH } : {})}
+      style={{ position: "absolute", left: picture.x, top: picture.y, width: picture.width, height: picture.height }}
+    >
       <Image source={source} style={{ width: picture.width, height: picture.height, opacity: level }} />
     </View>
   );
