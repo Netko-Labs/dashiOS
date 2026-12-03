@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { TOOLBAR_HEIGHT, toolbarHeight } from "@dashi/ui";
 import type { Placing } from "../src/compositor/events.ts";
 import { newLauncher } from "../src/portal-host/launchers.ts";
 import { ownWindowOf, PortalSheets, SHEET_TOPS, sheetTop } from "../src/portal-host/sheets.ts";
@@ -50,7 +51,9 @@ test("a sheet hangs below an app's own title bar and toolbar, guessed by the kin
   expect(sheetTop({ appId: "org.gnome.TextEditor", titleBar: 28 })).toBeUndefined();
   expect(sheetTop({ appId: "net.imput.helium", titleBar: 0 })).toBe(SHEET_TOPS.browser);
   expect(sheetTop({ appId: "org.mozilla.firefox", titleBar: 0 })).toBe(SHEET_TOPS.browser);
-  expect(sheetTop({ appId: "dev.dashi.files", titleBar: 0 })).toBe(SHEET_TOPS.dashi);
+  // Dashi's own: the unified toolbar's row at the text size, as the shell tells dashi-comp (38, 57 at Largest; D1253).
+  expect(sheetTop({ appId: "dev.dashi.files", titleBar: 0 })).toBe(TOOLBAR_HEIGHT);
+  expect(sheetTop({ appId: "dev.dashi.files", titleBar: 0 }, toolbarHeight(1.5))).toBe(57);
   expect(sheetTop({ appId: "org.gnome.Nautilus", titleBar: 0 })).toBe(SHEET_TOPS.other);
 
   const sent: Array<[string, unknown]> = [];
@@ -130,7 +133,7 @@ test("a Dashi app names its window by its process, and its dialog is a sheet of 
   expect(sheets.claim(placing(10, sheetTitle("a")))).toBe(true);
   expect(sheets.claim(placing(11, sheetTitle("b")))).toBe(true);
   await flush();
-  expect(sent).toContainEqual(["attach", { window: 10, parent: 1, top: SHEET_TOPS.dashi }]);
+  expect(sent).toContainEqual(["attach", { window: 10, parent: 1, top: TOOLBAR_HEIGHT }]);
   expect(sent.some(([method]) => method === "window-for-handle")).toBe(false);
   expect(placed).toEqual([11]);
 });

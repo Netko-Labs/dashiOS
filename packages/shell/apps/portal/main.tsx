@@ -12,7 +12,7 @@
  */
 
 import { AccountsServiceBackend } from "../../src/shared/accounts/index.ts";
-import { connectDarkMode } from "../../src/shared/control-center/index.ts";
+import { connectDarkMode, connectTextSize } from "../../src/shared/control-center/index.ts";
 import { DBusConnection, FdService, type InterfaceSpec, type Variant } from "../../src/shared/dbus/index.ts";
 import { PORTAL_BACKEND } from "../../src/shared/portal-host/index.ts";
 import { setProcessName } from "../kit/name.ts";
@@ -38,6 +38,8 @@ export const PORTAL_PATH = "/org/freedesktop/portal/desktop";
 
 setProcessName("dashi-portal");
 connectDarkMode();
+// The dialogs' words at the person's text size, as every app's (TY-3, D1253): the file chooser, the sheets.
+connectTextSize();
 process.on("unhandledRejection", (reason) => console.error("dashi-portal: unhandled rejection:", reason));
 process.on("uncaughtException", (error) => console.error("dashi-portal: uncaught exception:", error));
 

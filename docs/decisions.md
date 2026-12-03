@@ -11851,7 +11851,12 @@ short words, as the rulebook is written.
   a name keeps its room in ems and its two lines; fewer tiles fit a row), its list's rows and a marquee's rows at the
   row the Table draws, its columns fitted to the list's width in default points, and its crumbs fitted at their type.
   The kit's `Table` grows its header, rows, words and fixed columns, so Files' list and Activity Monitor's tables
-  follow together.
+  follow together. Notes lays its page out at the kit's type at that size (field and page alike), Calculator grows
+  its least key, display and tape with their words and moves the window's least size when the size changes (never
+  on open), the Dock keeps room for its label at Largest, widgets' words grow in cards that keep their size, and
+  the portal's process follows the size too (it had followed Dark Mode only); a sheet on one of Dashi's windows hangs
+  under the toolbar's real row (`toolbarHeight` at the size, which the shell tells dashi-comp), not a guessed 38.
+  Left: the taskbar's hover pictures, whose layout the compositor shares.
 - **Why:** the person who picks Largest needs it most in the windows they read all day.
 - **Cost:** at Largest fewer things fit a window: icon rows hold fewer tiles, a table's fixed columns are wider.
 - **Undo:** revert the X5 r2 app commits; the views read `TYPE` again.

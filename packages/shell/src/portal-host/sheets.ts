@@ -10,12 +10,15 @@
  * process draws, the focused one first, and only a window of Dashi's own.
  *
  * A sheet hangs under the parent's title bar. dashi-comp knows the height of
- * the bars it draws; for a window that draws its own (a browser's tabs and
- * toolbar, a GTK header bar, Dashi's unified toolbars) the shell guesses it
- * (`sheetTop`) and says so (`attach {top}`), so the sheet doesn't cover the
- * app's toolbar.
+ * the bars it draws; Dashi's unified toolbars are the row the shell gives them
+ * (`toolbarHeight` at the text size, the one it tells dashi-comp: `chrome
+ * {row}`); for another window that draws its own (a browser's tabs and
+ * toolbar, a GTK header bar) the shell guesses it. `sheetTop` says which, and
+ * the shell says so (`attach {top}`), so the sheet doesn't cover the app's
+ * toolbar.
  */
 
+import { currentTextSize, toolbarHeight } from "@dashi/ui";
 import type { Compositor, CompositorWindow, Placing } from "../compositor/index.ts";
 import { ownWindowPid, PORTAL_APP_ID, parseParentWindow } from "../shared/portal-host/index.ts";
 
@@ -29,12 +32,10 @@ export interface SheetHost {
   attach: Compositor["attach"];
 }
 
-/** Where a sheet hangs below the top of a window that draws its own bar, by kind of app (points). */
+/** Where a sheet hangs below the top of another app's window that draws its own bar, by kind of app (points). */
 export const SHEET_TOPS = {
   /** Tabs and a toolbar: Chromium's and Firefox's, about 80 points together. */
   browser: 80,
-  /** Dashi's own apps: the unified toolbar (@dashi/ui's AppWindow, TOOLBAR_HEIGHT). */
-  dashi: 38,
   /** Anything else that draws its own: a GTK 4 / libadwaita header bar. */
   other: 46,
 } as const;
@@ -43,12 +44,14 @@ const BROWSERS = /(helium|chrom|brave|vivaldi|opera|edge|firefox|librewolf|zen|f
 
 /**
  * How far below the top of `parent`'s frame a sheet hangs (`attach {top}`):
- * nothing for a window with dashi-comp's title bar (it knows), else a guess
- * by the kind of app, since a client-side title bar's height isn't told.
+ * nothing for a window with dashi-comp's title bar (it knows); for one of
+ * Dashi's own, the unified toolbar's row now (`row`: 38 at the default text
+ * size, 57 at Largest; D1253); else a guess by the kind of app, since a
+ * client-side title bar's height isn't told.
  */
-export function sheetTop(parent: Pick<CompositorWindow, "appId" | "titleBar">): number | undefined {
+export function sheetTop(parent: Pick<CompositorWindow, "appId" | "titleBar">, row: number = toolbarHeight(currentTextSize())): number | undefined {
   if (parent.titleBar > 0) return undefined;
-  if (/^dev\.(dashi|mirin)\./.test(parent.appId)) return SHEET_TOPS.dashi;
+  if (/^dev\.(dashi|mirin)\./.test(parent.appId)) return row;
   if (BROWSERS.test(parent.appId)) return SHEET_TOPS.browser;
   return SHEET_TOPS.other;
 }
