@@ -67,8 +67,12 @@ export function glyphSvg(control: Control, colour: string): string | null {
   return svg(width, height, `<path d="${path}" ${pen}/>`);
 }
 
-/** The pebble the shapes sleep in (paint.rs `PEBBLE`): 64 × 22, a pill, 8 px in. */
-export const PEBBLE = { width: 64, height: 22, left: 8 } as const;
+/**
+ * The pebble the shapes sleep in (paint.rs `PEBBLE`): 64 × 22, a pill, 8 px
+ * in; `body` is how long its body picture is drawn (`pebbleParts`), more than
+ * three shapes need, so its right end is never seen.
+ */
+export const PEBBLE = { width: 64, height: 22, left: 8, body: 128 } as const;
 
 /**
  * The pebble as an SVG, for GTK 3, whose header bar has no node of its size
@@ -82,9 +86,6 @@ export function pebbleSvg(fill: string, edge: string, behind: boolean): string {
   const ring = `<rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="${(height - 1) / 2}" fill="none" ${paint(edge, "stroke")} stroke-width="1"/>`;
   return svg(width, height, `${body}${ring}`);
 }
-
-/** How long the pebble's body is drawn: more than three shapes need (64); its right end is never seen. */
-const PEBBLE_BODY = 128;
 
 /**
  * The pebble in two pictures, so it spans however many buttons a window has
@@ -101,5 +102,5 @@ export function pebbleParts(fill: string, edge: string, behind: boolean): { body
   const pill = (x: number, width: number): string =>
     `<rect x="${x}" width="${width}" height="${height}" rx="${round}" fill="${fill.slice(0, 7)}" fill-opacity="${num(alpha / 255)}"/>` +
     `<rect x="${x + 0.5}" y="0.5" width="${width - 1}" height="${height - 1}" rx="${round - 0.5}" fill="none" ${paint(edge, "stroke")} stroke-width="1"/>`;
-  return { body: svg(PEBBLE_BODY, height, pill(0, PEBBLE_BODY)), cap: svg(round, height, pill(-round, height)) };
+  return { body: svg(PEBBLE.body, height, pill(0, PEBBLE.body)), cap: svg(round, height, pill(-round, height)) };
 }
