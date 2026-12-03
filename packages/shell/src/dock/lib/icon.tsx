@@ -147,14 +147,7 @@ export function DockIcon({
         </View>
         {badge?.progress !== undefined ? <DownloadBar progress={badge.progress} testID={`${testID}-download`} /> : null}
         {badge?.count ? <CountMark count={badge.count} testID={`${testID}-count`} /> : null}
-        {keys !== undefined && (
-          <View
-            testID={`${testID}-key`}
-            style={{ position: "absolute", left: -SLOT_KEY.reach, right: -SLOT_KEY.reach, top: -SLOT_KEY.up, alignItems: "center" }}
-          >
-            <Keycap keys={keys} tone="raised" />
-          </View>
-        )}
+        {keys !== undefined && <SlotKey keys={keys} testID={testID} />}
       </View>
       <View
         {...(mark.pink ? { testID: `${testID}-attention` } : {})}
@@ -165,6 +158,15 @@ export function DockIcon({
           backgroundColor: mark.pink ? colors.attentionMark : running ? colors.dot : CLEAR,
         }}
       />
+    </View>
+  );
+}
+
+/** A slot's key while ❖ is held (UI-20): a raised keycap over the tile's top. */
+function SlotKey({ keys, testID }: { keys: string; testID: string }) {
+  return (
+    <View testID={`${testID}-key`} style={{ position: "absolute", left: -SLOT_KEY.reach, right: -SLOT_KEY.reach, top: -SLOT_KEY.up, alignItems: "center" }}>
+      <Keycap keys={keys} tone="raised" />
     </View>
   );
 }

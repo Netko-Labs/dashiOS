@@ -85,23 +85,14 @@ function sizeFrom(env: string | undefined, fallback: Size): Size {
   return match ? { width: Number(match[1]), height: Number(match[2]) } : fallback;
 }
 
-export function runApp(options: AppOptions, element: ReactElement): RunningApp {
-  const binary = options.host ?? hostBinary();
-  if (!existsSync(binary)) {
-    console.error(`${options.id}: no Metal host at ${binary}; build mirin's crates/mirin-metal (cargo build --release) or set DASHI_METAL_HOST`);
-    process.exit(1);
-  }
-  setProcessName(options.title);
-  connectDarkMode();
-  // Text size reaches Dashi's own windows (TY-3, D1165): the size the shell resolved, followed as Dark Mode is.
-  connectTextSize();
-  const stopFollowing = followDarkMode();
+/** The app's Metal host: its window at the size asked (or the environment's), its least size, its title bar. */
+function spawnAppHost(binary: string, options: AppOptions): ReturnType<typeof spawnNativeHost> {
   const size = sizeFrom(process.env.MIRIN_METAL_SIZE, options.size);
   const titleBar: TitleBarStyle = process.env.MIRIN_METAL_TITLEBAR === "standard" ? "standard" : (options.titleBar ?? "unified");
   // The app's name for screen readers, whatever the window is titled later.
   const env = appNameEnv(options.title);
   const least = { minWidth: options.minSize.width, minHeight: options.minSize.height };
-  const host = spawnNativeHost(binary, {
+  return spawnNativeHost(binary, {
     title: options.title,
     appId: options.id,
     width: size.width,
@@ -113,6 +104,20 @@ export function runApp(options: AppOptions, element: ReactElement): RunningApp {
     env,
     askToClose: true,
   });
+}
+
+export function runApp(options: AppOptions, element: ReactElement): RunningApp {
+  const binary = options.host ?? hostBinary();
+  if (!existsSync(binary)) {
+    console.error(`${options.id}: no Metal host at ${binary}; build mirin's crates/mirin-metal (cargo build --release) or set DASHI_METAL_HOST`);
+    process.exit(1);
+  }
+  setProcessName(options.title);
+  connectDarkMode();
+  // Text size reaches Dashi's own windows (TY-3, D1165): the size the shell resolved, followed as Dark Mode is.
+  connectTextSize();
+  const stopFollowing = followDarkMode();
+  const host = spawnAppHost(binary, options);
   // What a view may know of its window: whether its host says where a scroll view stands (src/shared/metal/surface.ts).
   const surface = windowSurface(host);
   const root = render(
