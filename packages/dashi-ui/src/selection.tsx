@@ -1,11 +1,12 @@
 /**
- * One selection look (docs/design.html, CO-9; decisions.md D834, D1105): a
- * chosen row in a list, a table or a sidebar sits by day on a 20 % wash of the
- * accent under the text, and by night on the accent's deep tone under white,
- * never a dim wash (CO-14). A shape says it too, never the wash alone: by day a
- * bar at the row's left edge (`ChosenBar`), and on a row that is a choice of
- * one (a sidebar, a pick row, the launcher) a tick at its end (`ChosenTick`),
- * by day and by night. Selected text in a field is the same accent, washed
+ * One selection look (docs/design.html, CO-9; decisions.md D834, D1105, D1220):
+ * a chosen row in a list, a table or a sidebar sits by day on a 20 % wash of
+ * the accent under the text, and by night on the accent's deep tone under
+ * white, never a dim wash (CO-14). A shape says it too, never the wash alone:
+ * by day a bar at the row's left edge (`ChosenBar`), and on a row that is a
+ * choice of one in a picker or the launcher (a pick row, the launcher's rows,
+ * Force Quit's list) a tick at its end (`ChosenTick`), by day and by night. A
+ * sidebar's row is a place, not a pick: the bar alone. Selected text in a field is the same accent, washed
  * deeper by day under the field's own words, and by night the deep tone under
  * white (`textSelection`, `TextSelectionLook`). In a window without focus the
  * selection is neutral (theme/on-glass.ts), and so are its bar and tick.

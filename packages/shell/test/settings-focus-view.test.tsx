@@ -114,7 +114,7 @@ test("the chosen pane is the chosen row: the accent's wash under the text by day
   expect(darkColors.onSelection).toBe("#FFFFFF");
 });
 
-test("the chosen pane says so with a shape: a bar by day in the accent's ink, a tick by day and by night (CO-9, D1105)", async () => {
+test("the chosen pane says so with a shape: a bar by day in the accent's ink, and no tick, a pane is a place (CO-9, D1105, D1220)", async () => {
   for (const [dark, colors] of [
     [false, lightColors],
     [true, darkColors],
@@ -124,8 +124,7 @@ test("the chosen pane says so with a shape: a bar by day in the accent's ink, a 
     // By night the deep tone says it alone: no bar.
     if (dark) expect(bar).toBeUndefined();
     else expect(bar?.props.background).toBe(colors.accentInk);
-    const tick = find(view.tree(), view.id(`sidebar:${FIRST_PANE}:tick`));
-    expect(JSON.stringify(tick)).toContain(`"color":"${dark ? colors.onSelection : colors.accentInk}"`);
+    expect(find(view.tree(), view.id(`sidebar:${FIRST_PANE}:tick`))).toBeUndefined();
     view.root.unmount();
   }
 });

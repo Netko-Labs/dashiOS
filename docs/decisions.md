@@ -11771,3 +11771,18 @@ short words, as the rulebook is written.
   close stays instant (the window's picture is gone when it closes).
 - **Cost:** a window opening is drawn as a picture, scaled, for its first 300 ms.
 - **Undo:** revert the M2 commit; without `rise` the compositor maps windows as before.
+
+### D1220. [T4 r2] The tick is a picker's: it leaves the sidebars, and the bar stays
+
+- **Date:** 2026-12-02. `v10/r2-chrome` (r2's T4, the owner's and the lead's agreed call; reversible; amends D1105).
+- **Question:** D1105 put a 12 tick at the end of every chosen row that is a choice of one, sidebars included. Live,
+  on Settings' pills and Files', the Store's, Notes' and Calendar's sidebars, the tick made the chosen row busier
+  than Mochi's single wash (three marks where one did), while in the launcher it read best. Where does it stay?
+- **Choice:** the bar stays wherever D1105 put it (by day, at the chosen row's left edge). The tick stays only on a row
+  picked from a list in a picker or the launcher: `PickRow`, the launcher's rows, Force Quit's list. It leaves the
+  kit's `SidebarItem` (Files, the Store, Notes, Calendar, the Components app) and Settings' pane rows. A sidebar's row
+  is a place you are in, not an answer you pick: its wash, its bar and its SemiBold name already say which. CO-9 says
+  so.
+- **Cost:** none in code beyond the two rows; a sidebar's chosen row by night is the deep tone alone again (no bar by
+  night, as D1105 had it), which is strong there.
+- **Undo:** put `ChosenTick` back at the end of `SidebarItem`'s and `PaneRow`'s chosen row, and CO-9's sentence.
