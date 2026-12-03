@@ -11771,3 +11771,22 @@ short words, as the rulebook is written.
   close stays instant (the window's picture is gone when it closes).
 - **Cost:** a window opening is drawn as a picture, scaled, for its first 300 ms.
 - **Undo:** revert the M2 commit; without `rise` the compositor maps windows as before.
+
+### D1280. [M4-gtk4-adw, M4-gtk4] GTK 4's shapes sleep in a pebble made of their buttons, and wear their glyph when reached
+
+- **Date:** 2026-12-02. `v10/r2-toolkits` (the toolkits spike: the owner asked "how can we get this behaviour in Qt
+  and GTK 3/4, to see if it's worth it"; review 54).
+- **Question:** M4 (D1192) dressed GTK 4's `windowcontrols` as the pebble, but GTK gives that node the whole height of
+  the header bar's row (34 of libadwaita's 47), so the pebble could not be comp's 64 × 22 pill; and a reached shape
+  lit without its glyph: the icon was hidden and nothing drew the × or the arrow.
+- **Choice:** the pebble is the buttons. GTK centres each button in the row whatever its height, so each is a slice
+  of one 64 × 22 pill: 14 wide around its shape, 22 tall with the pebble's 1 px edge as its border, the first and the
+  last 2 px longer and rounded, starting 8 px in (the header bar's content starts 6 in), the shapes centred at 20, 40
+  and 60 as comp's. The image is the shape; reached, it lights in its colour, grows 1.18 and wears comp's glyph,
+  drawn by `gtk-shapes.ts` as an SVG of paint.rs's strokes and given inline (GTK 4 reads `data:` URLs). Behind a
+  window not in front, faint shapes in a half pebble, as paint.rs's palette. The same rules dress libadwaita apps and
+  plain GTK 4 apps with a `GtkHeaderBar`: both draw `GtkWindowControls`.
+- **Cost:** CSS in the block Dashi already writes; MIT, no package. The header bar stays the app's (47 in
+  libadwaita), so the pebble sits in a taller row than comp's 28 or 38. A Flatpak sees it only through the override
+  Dashi already sets (apps.ts). An app that hides GTK's controls and draws its own keeps its own.
+- **Undo:** revert the commit: the pebble goes back on `windowcontrols`, and no glyph.
