@@ -78,6 +78,8 @@ function stopAll(actions: PanelActions, tasks: PanelTasks | null, working: reado
 /** Which row the keys are on (the one the panel opened at, kept in the list as rows come and go), and what a key does. */
 function usePanelKeys(rows: readonly PanelRow[], focus: string | null, actions: PanelActions, tasks: PanelTasks | null, onClose: () => void) {
   const [at, setAt] = useState(() => firstFocus(rows, focus));
+  // The ring shows once the keys are used, or when the panel opened at a row (KB-2): never just for opening it.
+  const [keyed, setKeyed] = useState(focus !== null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new opening moves it, not each change of the rows
   useEffect(() => setAt(firstFocus(rows, focus)), [focus]);
   const lit = Math.min(at, Math.max(0, rows.length - 1));
@@ -86,6 +88,7 @@ function usePanelKeys(rows: readonly PanelRow[], focus: string | null, actions: 
     if (key === null) return;
     if (key.kind === "close") return onClose();
     if (rows.length === 0) return;
+    setKeyed(true);
     if (key.kind === "move") return setAt((lit + key.by + rows.length) % rows.length);
     const index = key.kind === "act" && key.index !== null ? key.index : lit;
     const row = rows[index];
@@ -94,7 +97,7 @@ function usePanelKeys(rows: readonly PanelRow[], focus: string | null, actions: 
     if (key.kind === "stop") stopRow(row, actions, tasks);
     else actOn(row, actions, tasks);
   };
-  return { at: lit, onKey };
+  return { at: keyed ? lit : -1, onKey };
 }
 
 interface RowProps {
