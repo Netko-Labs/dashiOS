@@ -14,13 +14,13 @@ export interface GhostColours {
 
 /**
  * The ghost's colours in a mode, from the person's accent: a wash of its fill (the lit row's: its Light tone by day,
- * its deep tone by night) at 22 % by day and 40 % by night, so the window's picture shows through; the rim the
- * accent's ink (its Dark tone by night).
+ * its deep tone by night) at 10 % by day and 20 % by night, light enough that the window's own picture reads
+ * through it (D1224); the rim the accent's ink (its Dark tone by night).
  */
 export function ghostColours(dark: boolean, accent: AccentName | null = null): GhostColours {
   const palette = paletteFor(dark, accent);
   return { veil: `${palette.selection.slice(0, 7)}${dark ? VEIL.night : VEIL.day}`, rim: palette.accentInk };
 }
 
-/** How opaque the veil is (hex alpha): 22 % by day, 40 % by night. */
-const VEIL = { day: "38", night: "66" } as const;
+/** How opaque the veil is (hex alpha): 10 % by day, 20 % by night (D1224; it was 22 % and 40 %). */
+const VEIL = { day: "1A", night: "33" } as const;

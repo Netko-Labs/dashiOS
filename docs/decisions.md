@@ -11843,3 +11843,20 @@ short words, as the rulebook is written.
 - **Cost:** a picture of the screen right after the agent's sign changed (its first call, or another kind of call
   before it) comes about 200 ms later.
 - **Undo:** drop the `signDrawn` wait in `run-screen.ts`; `SessionSign` can stay unused.
+
+### D1224. [M1 r2] A lighter veil on the snap ghost: 10 % by day, 20 % by night
+
+- **Date:** 2026-12-03. `v10/r2-chrome` (r2's M1, the owner's and the lead's agreed call; reversible; amends D1194).
+- **Question:** the snap ghost wears the dragged window's own picture under a wash of the accent, 22 % of its fill by
+  day and 40 % of its deep tone by night. Live, the wash dyed the whole window the accent's colour, so the window's own
+  picture, the point of M1, read as a purple block. How light?
+- **Tried live:** three strengths side by side in the VM, Settings dragged to the left edge over Mochi
+  (`items/M1-strengths-{light,dark}.png`): by day 14, 10 and 6 %, by night 28, 20 and 12 %.
+- **Choice:** 10 % by day, 20 % by night. At 10 % by day (22 % before) the dragged window's own picture reads through,
+  its white cards, coloured icons and words, while the slot still reads at a glance as the accent's preview; at 6 % its
+  cards are within a few percent of the real window's, so beside other windows it reads as a second copy of the window
+  and the ring alone has to carry it. By night 20 % (40 % before) keeps the slot distinct over Dark's true black without
+  dyeing the window purple; 12 % reads as a darker window. The ring (2.5 in the accent's ink) and the chip with the zone
+  map stay as they were: they say where it lands; the wash only says "the accent's".
+- **Cost:** none.
+- **Undo:** `VEIL` in `arrange/ghost.ts` back to `38` and `66`, and WI-10's numbers.
