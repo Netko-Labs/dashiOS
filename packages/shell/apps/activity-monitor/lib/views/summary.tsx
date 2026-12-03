@@ -11,7 +11,7 @@
  * using the most.
  */
 
-import { CLEAR, RADIUS, SPACE, TYPE, toneOf, useColors, useDark, useSurface, WEIGHT } from "@dashi/ui";
+import { CLEAR, RADIUS, SPACE, toneOf, useColors, useDark, useSurface, useTextScale, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { sparkline } from "../graph.ts";
 import type { Line } from "../lines.ts";
@@ -40,6 +40,7 @@ export function graphWidth(width: number): number {
 
 function Figures({ figures, testID }: { figures: readonly Figure[]; testID: string }) {
   const colors = useColors();
+  const { type } = useTextScale();
   const dark = useDark();
   const swatches = figures.some((figure) => figure.color !== undefined);
   return (
@@ -63,7 +64,7 @@ function Figures({ figures, testID }: { figures: readonly Figure[]; testID: stri
               />
             )}
             <View style={{ flexShrink: 0 }}>
-              <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: colors.textMuted }}>
+              <Text numberOfLines={1} style={{ fontSize: type.secondary.size, color: colors.textMuted }}>
                 {figure.label}
               </Text>
             </View>
@@ -73,7 +74,7 @@ function Figures({ figures, testID }: { figures: readonly Figure[]; testID: stri
       <View style={{ flexShrink: 1, minWidth: 0, flexDirection: "column" }}>
         {figures.map((figure) => (
           <View key={figure.label} style={{ height: FIGURE_ROW, justifyContent: "center", minWidth: 0 }}>
-            <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
+            <Text numberOfLines={1} style={{ fontSize: type.secondary.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
               {figure.value}
             </Text>
           </View>
@@ -86,17 +87,18 @@ function Figures({ figures, testID }: { figures: readonly Figure[]; testID: stri
 /** The short window's strip: a few figures on one line, each label before its value. */
 function Brief({ figures }: { figures: readonly Figure[] }) {
   const colors = useColors();
+  const { type } = useTextScale();
   return (
     <View testID="summary-brief" style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: SPACE.sheet }}>
       {figures.map((figure) => (
         <View key={figure.label} style={{ flexShrink: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: SPACE.s }}>
           <View style={{ flexShrink: 0 }}>
-            <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: colors.textMuted }}>
+            <Text numberOfLines={1} style={{ fontSize: type.secondary.size, color: colors.textMuted }}>
               {figure.label}
             </Text>
           </View>
           <View style={{ flexShrink: 1, minWidth: 0 }}>
-            <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
+            <Text numberOfLines={1} style={{ fontSize: type.secondary.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
               {figure.value}
             </Text>
           </View>
@@ -108,13 +110,14 @@ function Brief({ figures }: { figures: readonly Figure[] }) {
 
 function Graph({ title, series, max, scale, width }: GraphSpec & { width: number }) {
   const colors = useColors();
+  const { type } = useTextScale();
   const surface = useSurface();
   const dark = useDark();
   return (
     <View testID="summary-graph" style={{ width: width + 2, flexShrink: 0, flexDirection: "column", gap: SPACE.xs }}>
       <View style={{ height: HEAD_ROW, flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-        <Text style={{ fontSize: TYPE.caption.size, fontWeight: WEIGHT.semibold, color: colors.textMuted }}>{title}</Text>
-        <Text style={{ fontSize: TYPE.caption.size, color: colors.textMuted }}>{scale}</Text>
+        <Text style={{ fontSize: type.caption.size, fontWeight: WEIGHT.semibold, color: colors.textMuted }}>{title}</Text>
+        <Text style={{ fontSize: type.caption.size, color: colors.textMuted }}>{scale}</Text>
       </View>
       <View
         style={{

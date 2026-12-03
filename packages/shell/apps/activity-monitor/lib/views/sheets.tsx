@@ -8,7 +8,7 @@
  * too short for them, its Done always in reach.
  */
 
-import { ALERT_WINDOW, AlertSheet, alertWordsWidth, glyphs, SPACE, TYPE, useColors } from "@dashi/ui";
+import { ALERT_WINDOW, AlertSheet, alertWordsWidth, glyphs, SPACE, useColors, useTextScale } from "@dashi/ui";
 import { ScrollView, Text, View } from "@mirinjs/metal";
 import { formatBytes, formatCpuTime, formatPercent, formatState, middleCut } from "../format.ts";
 import type { Line } from "../lines.ts";
@@ -83,13 +83,15 @@ export function RefusedSheet({ name, reason, onClose }: { name: string; reason: 
 
 function Fact({ label, value }: { label: string; value: string }) {
   const colors = useColors();
+  // The label's column grows with its words (TY-3, D1253).
+  const { type, at } = useTextScale();
   return (
     <View style={{ flexDirection: "row", gap: SPACE.gap, alignItems: "flex-start" }}>
-      <View style={{ width: 92, flexShrink: 0 }}>
-        <Text style={{ fontSize: TYPE.secondary.size, color: colors.textMuted }}>{label}</Text>
+      <View style={{ width: at(92), flexShrink: 0 }}>
+        <Text style={{ fontSize: type.secondary.size, color: colors.textMuted }}>{label}</Text>
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ fontSize: TYPE.secondary.size, color: colors.text }}>{value}</Text>
+        <Text style={{ fontSize: type.secondary.size, color: colors.text }}>{value}</Text>
       </View>
     </View>
   );
