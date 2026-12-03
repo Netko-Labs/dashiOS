@@ -20,6 +20,7 @@ import { Attempts, type Verdict } from "./lib/attempts.ts";
 import { accountPicture, checkPassword, displayName, lockedUser } from "./lib/auth.ts";
 import { ClockColours } from "./lib/colours.ts";
 import { startDevCapture } from "./lib/dev-capture.ts";
+import { frostWriter } from "./lib/frost-file.ts";
 import { type LookSources, LookStore } from "./lib/look.ts";
 import { LockScene } from "./lib/scene.ts";
 import { LockScreen } from "./lib/screen.tsx";
@@ -74,7 +75,7 @@ export class LockController {
     private readonly spawn: typeof spawnShellHost = spawnShellHost,
   ) {
     this.look = new LookStore(needs);
-    this.colours = new ClockColours((dark) => this.look.wallpaper(dark), readStill);
+    this.colours = new ClockColours((dark) => this.look.wallpaper(dark), readStill, frostWriter());
     void displayName(this.user).then((name) => {
       this.name = name;
     });

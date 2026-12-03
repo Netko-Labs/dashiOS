@@ -10,7 +10,8 @@ import { type NativeTransport, render } from "@mirinjs/metal";
 import { connectClockPreview, LockClockPreview } from "../src/lock/index.ts";
 import { clockGlass, plateFor, type Still, washed, worstRatio } from "../src/lock/lib/clock-colour.ts";
 import { ClockColours } from "../src/lock/lib/colours.ts";
-import { plateBox, plateMarkup } from "../src/lock/lib/plate.tsx";
+import { plateBox } from "../src/lock/lib/frost.ts";
+import { plateMarkup } from "../src/lock/lib/plate.tsx";
 import { trackTitle } from "../src/widgets/lib/sources/track-title.ts";
 import { settle, until } from "./support/time.ts";
 

@@ -8,8 +8,9 @@
  * mauve's hue. The glass is drawn in bands, one colour each from the clock's middle, and floored together for
  * 3:1 + 0.3 against the wallpaper under each, by one shift, so the light from above never breaks (D987). Where a
  * photo is too busy for that shift (it moves at most `reach`), a feathered plate gathers behind the clock, only as
- * strong as the floor needs, and the bands are floored on the photo seen through it (D1163). Pure: the still comes
- * in as bytes.
+ * strong as the floor needs, and the bands are floored on the photo seen through it (D1163): over a photo that fills
+ * the screen the photo's own frost (frost.ts, D1254), floored at the bare floor on the still blurred as the frost
+ * blurs it; elsewhere a wash. Pure: the still comes in as bytes.
  */
 
 import { LOCK_CLOCK, LOCK_SCREEN, oklchToHex } from "@dashi/ui";
@@ -37,6 +38,8 @@ export interface ClockGlass {
   middle: string;
   /** How strong the plate behind the clock is, 0 to 1 (D1163): 0 where the photo lets the clock hold its floor. */
   plate: number;
+  /** The plate is the photo's frost, `plate` its tint (0: the blur alone holds), not a wash (D1254). */
+  frost: boolean;
 }
 
 const linear = (byte: number): number => {
@@ -193,25 +196,45 @@ export function washed([low, high]: readonly [number, number], alpha: number, pl
 }
 
 /**
- * The plate behind the clock (D1163): none where the bands hold their floor on the photo, else the weakest of the
- * steps that makes them hold on the photo seen through it (the strongest if none does), and the shift that takes.
+ * The weakest of `steps` that lets the bands hold `target` on `grounds` seen through it (the strongest if none does),
+ * its shift, and whether it holds.
+ */
+function weakestPlate(
+  bands: readonly { L: number; C: number; H: number }[],
+  grounds: readonly [number, number][],
+  mode: "light" | "dark",
+  steps: readonly number[],
+  target: number,
+): { plate: number; shift: number; holds: boolean } {
+  const plate = hexLuminance(mode === "light" ? LOCK_CLOCK.solid.milk : LOCK_CLOCK.solid.black);
+  let last = { plate: 0, shift: 0, holds: false };
+  for (const alpha of steps) {
+    const through = grounds.map((ground) => washed(ground, alpha, plate));
+    const shift = floorShift(bands, through, mode, target);
+    last = { plate: alpha, shift, holds: worstRatio(bands, through, shift) >= target };
+    if (last.holds) return last;
+  }
+  return last;
+}
+
+/**
+ * The plate behind the clock (D1163, D1254): none where the bands hold their floor on the photo; else, with the
+ * grounds of the photo as its frost shows it (`frosted`), the frost at the weakest tint that holds the bare floor on
+ * them; else (or where no tint of the frost holds) a wash at the weakest step that holds `plate.ratio` on the photo
+ * seen through it. And the shift it takes.
  */
 export function plateFor(
   bands: readonly { L: number; C: number; H: number }[],
   grounds: readonly [number, number][],
   mode: "light" | "dark",
-): { plate: number; shift: number } {
+  frosted: readonly [number, number][] | null = null,
+): { plate: number; shift: number; frost: boolean } {
   const bare = floorShift(bands, grounds, mode);
-  if (worstRatio(bands, grounds, bare) >= CC.ratio) return { plate: 0, shift: bare };
-  const plate = hexLuminance(mode === "light" ? LOCK_CLOCK.solid.milk : LOCK_CLOCK.solid.black);
-  let last = { plate: 0, shift: bare };
-  for (const alpha of CC.plate.steps) {
-    const through = grounds.map((ground) => washed(ground, alpha, plate));
-    const shift = floorShift(bands, through, mode, CC.plate.ratio);
-    last = { plate: alpha, shift };
-    if (worstRatio(bands, through, shift) >= CC.plate.ratio) return last;
-  }
-  return last;
+  if (worstRatio(bands, grounds, bare) >= CC.ratio) return { plate: 0, shift: bare, frost: false };
+  const frost = frosted ? weakestPlate(bands, frosted, mode, CC.plate.frost.steps, CC.ratio) : null;
+  if (frost?.holds) return { plate: frost.plate, shift: frost.shift, frost: true };
+  const wash = weakestPlate(bands, grounds, mode, CC.plate.steps, CC.plate.ratio);
+  return { plate: wash.plate, shift: wash.shift, frost: false };
 }
 
 /** One band's colour walked until it holds on its grounds (as `floorShift` does for the whole clock). */
@@ -219,11 +242,15 @@ export function floored(colour: { L: number; C: number; H: number }, grounds: [n
   return oklchToHex({ ...colour, L: colour.L + floorShift([colour], [grounds], mode) });
 }
 
-/** The clock's glass over `still` (null: no colour to read, mauve's hue) in `mode`, for a clock at `box`: a band a row. */
-export function clockGlass(still: Still | null, mode: "light" | "dark", box: ClockBox): ClockGlass {
+/**
+ * The clock's glass over `still` (null: no colour to read, mauve's hue) in `mode`, for a clock at `box`: a band a row.
+ * `frosted`: the still as the frost would show it (frost.ts), where the plate may be the photo's frost.
+ */
+export function clockGlass(still: Still | null, mode: "light" | "dark", box: ClockBox, frosted: Still | null = null): ClockGlass {
   const field = still ? colourField(still) : null;
   const bands: { L: number; C: number; H: number }[] = [];
   const grounds: [number, number][] = [];
+  const frostGrounds: [number, number][] = [];
   for (let row = 0; row < CC.rows; row++) {
     const t = (row + 0.5) / CC.rows;
     if (!still || !field) {
@@ -236,11 +263,12 @@ export function clockGlass(still: Still | null, mode: "light" | "dark", box: Clo
     bands.push(glassColour(a, b, w, t, mode));
     const half = { w: (box.width / 2) * still.width, h: (box.height / CC.rows / 2) * still.height };
     grounds.push(groundsUnder(still, sx - half.w, sy - half.h, sx + half.w, sy + half.h));
+    if (frosted) frostGrounds.push(groundsUnder(frosted, sx - half.w, sy - half.h, sx + half.w, sy + half.h));
   }
-  const { plate, shift } = still ? plateFor(bands, grounds, mode) : { plate: 0, shift: 0 };
+  const { plate, shift, frost } = still ? plateFor(bands, grounds, mode, frosted ? frostGrounds : null) : { plate: 0, shift: 0, frost: false };
   const cells = bands.map((band) => [oklchToHex({ ...band, L: band.L + shift })]);
   const middle = cells[Math.floor(CC.rows / 2)]?.[0] ?? oklchToHex(glassColour(0, 0, 0, 0.5, mode));
-  return { cells, middle, plate };
+  return { cells, middle, plate, frost };
 }
 
 /** A still dimmed by a fifth: a person's photo by night (LK-1); Dashi's own wallpapers draw their own Dark. */

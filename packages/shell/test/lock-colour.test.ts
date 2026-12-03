@@ -114,7 +114,10 @@ describe("the still", () => {
       still: { image: "/home/alexk/Pictures/sea.jpg" },
       photo: true,
       dim: true,
+      // It fills the screen (the default), so its frost can lie where it is (D1254); fitted, it can't.
+      fills: true,
     });
+    expect(lockWallpaper({ wallpaper: { path: "/home/alexk/Pictures/sea.jpg", mode: "fit" } }, true).fills).toBe(false);
     expect(lockWallpaper({ wallpaper: { path: "/home/alexk/Pictures/sea.jpg" } }, false).dim).toBe(false);
     expect(lockWallpaper({ wallpaper: { path: "/home/alexk/Pictures/sea.jpg", follow: false } }, true).dim).toBe(false);
     expect(lockWallpaper({ wallpaper: { kind: "video", video: "/home/alexk/Videos/rain.mp4" } }, true).still).toEqual({ video: "/home/alexk/Videos/rain.mp4" });

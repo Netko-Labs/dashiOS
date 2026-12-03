@@ -11860,3 +11860,31 @@ short words, as the rulebook is written.
 - **Why:** the person who picks Largest needs it most in the windows they read all day.
 - **Cost:** at Largest fewer things fit a window: icon rows hold fewer tiles, a table's fixed columns are wider.
 - **Undo:** revert the X5 r2 app commits; the views read `TYPE` again.
+
+### D1254. [X3 r2] The plate behind the lock's clock is the photo's own frost: lighter, wider, blurred glass
+
+- **Date:** 2026-12-02. `v10/r2-access` (r2's X3; reversible; `lock/lib/frost.ts`, `frost-file.ts`, `colours.ts`
+  `plated`, `clock-colour.ts` `plateFor`, `plate.tsx`, the lock's `CLOCK_COLOUR.plate` tokens).
+- **Question:** the owner asked for X3's plate (D1163) softer and closer to frost: less tint, a wider feather, a look
+  of blurred glass rather than a milk glow, by night weaker than it was; frost made by Metal where it can, else as
+  near as a wash gets, saying why.
+- **Choice:** where the clock fails on a photo that fills the screen, the plate is the photo itself frosted, built
+  by the Metal host: the shell writes a small SVG (the photo's own file, placed as the screen shows it, covering and
+  centred, dimmed a fifth by night as the lock dims it; blurred σ 20 at saturation 1.6, as the lock's paper glass;
+  a tint of milk or black; masked by a pill feathered σ 36, was 22) and the lock draws it as an `Image`, which resvg
+  renders: Metal blurs what is behind the clock, the shell only writes the recipe. The compositor's own glass can't
+  be it: a pane has a hard edge (a radius and a material, `dashi_glass_v1`), and a feather would need the protocol,
+  the shader and mirin to change. The tint is the weakest of 0 to 80 % that lets every band hold the clock's bare
+  3:1 + 0.3 on the still blurred as the frost blurs it (the 4.5:1 of D1163 was a margin for the sharp photo's
+  extremes, which the frost does not show). Measured on the roast's photos at the VM's screen: the lake 35 % milk by
+  day and 25 % black by night (the wash needs 50 and 65), the flowers 8 and 45 (25 and 65), the coast and the Greek
+  town by night 65 (80). The frost lies at the widest the figures may be, so it stays put as the minutes turn, and
+  the file is written once per frost. Over a video, a photo fitted or centred, a frost that holds at no tint, or when
+  the file can't be written, it is the wash, softer than before (25 to 90 %, the σ 36 edge). The clean track name and
+  the truthful preview stay; Settings' picture draws the frost too.
+- **Why:** the owner's words: blurred glass, not a glow; and frost lets the photo show through, so the plate
+  disappears into it.
+- **Cost:** the host decodes the photo and blurs a few hundred points of it once per frost (resvg, off the frame);
+  a small SVG file per frost in the session's runtime folder.
+- **Undo:** give `ClockColours` no writer (controller.tsx): every plate is the wash again; the tokens back to steps
+  35 to 90 % and σ 22 for D1163's look.

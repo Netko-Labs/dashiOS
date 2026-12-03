@@ -70,6 +70,8 @@ export interface LockViewProps {
   day: string;
   time: string;
   glass: ClockGlass;
+  /** The frost's SVG behind the clock, when its plate is the photo's frost (D1254). */
+  frost?: string | null;
   /** Reduce Transparency's solid clock, or none. */
   solid: string | null;
   /** A person's photo by night: dimmed a fifth (LK-1). */
@@ -113,6 +115,7 @@ export function LockView(props: LockViewProps) {
             display={props.display}
             opacity={frame.glass}
             solid={props.solid}
+            frost={props.frost ?? null}
             onWidth={setClockWidth}
             figures={clockWidth}
           />

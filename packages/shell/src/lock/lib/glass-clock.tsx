@@ -41,6 +41,8 @@ export interface GlassClockProps {
   opacity: number;
   /** Reduce Transparency: one solid face instead of glass. */
   solid?: string | null;
+  /** The frost's SVG behind the clock, when its plate is the photo's frost (D1254); none: a wash, or no plate. */
+  frost?: string | null;
   /** The figures' width, measured. */
   onWidth?: (width: number) => void;
   /** The figures' width as measured (0: not yet), for the plate behind them. */
@@ -79,7 +81,20 @@ function Line({
   );
 }
 
-export function GlassClock({ time, place, width, glass, mode, display, opacity, solid = null, onWidth, figures = 0, scale = 1 }: GlassClockProps): ReactNode {
+export function GlassClock({
+  time,
+  place,
+  width,
+  glass,
+  mode,
+  display,
+  opacity,
+  solid = null,
+  frost = null,
+  onWidth,
+  figures = 0,
+  scale = 1,
+}: GlassClockProps): ReactNode {
   const size = figureSize(place.height);
   const lineTop = clockLineTop(place);
   const across = size * CLOCK_EMS;
@@ -103,6 +118,8 @@ export function GlassClock({ time, place, width, glass, mode, display, opacity, 
     <View testID="lock-clock" style={{ position: "absolute", left: 0, top: 0, width, height: lineTop + size, opacity }}>
       <ClockPlate
         strength={solid ? 0 : glass.plate}
+        frost={solid ? null : frost}
+        widest={across}
         figures={figures || across * FIGURES_GUESS}
         height={place.height}
         top={place.top}
