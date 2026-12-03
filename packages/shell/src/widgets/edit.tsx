@@ -7,7 +7,7 @@
  * column (gallery.tsx).
  */
 
-import { Frosted, OPACITY, pill, RADIUS, SPACE, TYPE, WEIGHT } from "@dashi/ui";
+import { Frosted, OPACITY, pill, RADIUS, SPACE, TYPE, useTextScale, WEIGHT } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { type ReactNode, useRef, useState } from "react";
 import { textWidth } from "../shared/file-browser/tile-name.ts";
@@ -170,6 +170,7 @@ function useDragToMove(placements: readonly Placement[], move: (id: string, to: 
 
 /** The column while editing; `session` (edit-session.tsx) holds what is chosen and hears the keys. Add opens or closes the gallery. */
 export function EditWidgets({ placements, session: edit, onDone }: { placements: readonly Placement[]; session: EditSession; onDone: () => void }) {
+  const { type } = useTextScale();
   const { colours } = useWidgetEnv();
   const { onDrag, offset } = useDragToMove(placements, (id, to) => edit.move(id, to));
   const decorate = (placed: Placed, tile: ReactNode) => {
@@ -207,11 +208,11 @@ export function EditWidgets({ placements, session: edit, onDone }: { placements:
           borderRadius: pill(EDIT_HEAD.height),
         }}
       >
-        <Text numberOfLines={1} style={{ fontSize: TYPE.widget.small.size, fontWeight: WEIGHT.semibold, color: colours.text.ink }}>
+        <Text numberOfLines={1} style={{ fontSize: type.widget.small.size, fontWeight: WEIGHT.semibold, color: colours.text.ink }}>
           EDIT WIDGETS
         </Text>
         <View style={{ marginLeft: "auto" }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.panel.detail.size, color: colours.text.secondary }}>
+          <Text numberOfLines={1} style={{ fontSize: type.panel.detail.size, color: colours.text.secondary }}>
             {EDIT_HINT}
           </Text>
         </View>

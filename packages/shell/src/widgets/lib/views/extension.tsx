@@ -1,7 +1,7 @@
 /** An outside extension's widget, drawn from its tree in Dashi's type and the text, no colour of its own (it cannot ask for one, #30); private nodes blank on the lock screen. */
 
 import type { ViewNode } from "@dashi/applet";
-import { SPACE, TYPE } from "@dashi/ui";
+import { SPACE, useTextScale } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { DotRow } from "../../../shared/inks/index.ts";
 import { useCard, useRedacted } from "../../look.tsx";
@@ -18,6 +18,7 @@ const count = (node: ViewNode, name: string, fallback: number): number => {
 };
 
 function Node({ node }: { node: ViewNode }) {
+  const { type } = useTextScale();
   const c = useCard();
   const redacted = useRedacted();
   switch (node.t) {
@@ -55,7 +56,7 @@ function Node({ node }: { node: ViewNode }) {
       );
     case "Image": {
       const svg = prop(node, "svg");
-      return svg ? <Svg markup={svg} size={14} color={c.secondary} /> : <Text style={{ fontSize: TYPE.body.size }}>{prop(node, "emoji")}</Text>;
+      return svg ? <Svg markup={svg} size={14} color={c.secondary} /> : <Text style={{ fontSize: type.body.size }}>{prop(node, "emoji")}</Text>;
     }
     default:
       return null;
