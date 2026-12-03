@@ -1,7 +1,7 @@
 {
   "format": "dashicon/1",
   "id": "dev.dashi.setup",
-  "name": "Setup Assistant",
+  "name": "Welcome",
   "idea": "Dashi's own bowl of broth, steam rising from it: the first thing you see. Rosewater, the broth's blush.",
   "system": "nyuhaku",
   "tile": "rosewater",

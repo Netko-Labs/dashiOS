@@ -13,7 +13,7 @@ import { Setting } from "../setting.tsx";
 
 export function DesktopDockPane() {
   return (
-    <Page title="Desktop & Dock">
+    <Page title="Dock & Taskbar">
       <Group testID="dock-settings">
         <Setting id="desktop-dock/show-dock" control="dock-visible" />
         <Setting id="desktop-dock/style" stack={false} control="dock-style" />

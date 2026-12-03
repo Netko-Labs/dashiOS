@@ -67,8 +67,7 @@ export async function handsCall(call: InputCall, ctx: RunContext): Promise<ToolR
   const window = await named(ctx.compositor, call.window);
   if (!window) return noWindow(call.window);
   // The Setup Assistant is the person's: its pages change the whole computer's settings, one of them behind a password sheet.
-  if (window.appId === SETUP_APP_ID)
-    return toolError(`w${window.id} is the Setup Assistant, which is for the person to use; open_setup_assistant only shows it.`);
+  if (window.appId === SETUP_APP_ID) return toolError(`w${window.id} is Welcome, which is for the person to use; open_setup_assistant only shows it.`);
   const size = content(window);
   if (isResult(size)) return size;
   const where = subject(window, ctx);

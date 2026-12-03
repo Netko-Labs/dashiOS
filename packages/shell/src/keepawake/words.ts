@@ -6,14 +6,13 @@
  * Pure.
  */
 
+import { spanWords } from "../shared/time/index.ts";
 import { limitWords } from "./settings.ts";
 import type { GuardKind, KeepAwakeSnapshot, KeepAwakeUntil, LidLimit, RunRef } from "./types.ts";
 
-/** "1 h 24 min", "36 min", "1 min": what is left, counted up to the next minute so it reaches "1 min", never "0 min". */
+/** "1 h 24 min", "2 h", "36 min", "1 min": what is left, counted up to the next minute so it reaches "1 min", never "0 min" (one format: `spanWords`). */
 export function leftWords(ms: number): string {
-  const minutes = Math.max(1, Math.ceil(ms / 60_000));
-  if (minutes < 60) return `${minutes} min`;
-  return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")} min`;
+  return spanWords(Math.max(1, Math.ceil(ms / 60_000)));
 }
 
 /** The agents a run row names: one by its name, more as "the agents". */
@@ -85,17 +84,17 @@ export function lidLine(on: boolean, refused: boolean): string {
   return on ? "The screen locks; apps keep running" : "Closing the lid puts it to sleep";
 }
 
-/** The line under the lid row on battery while the switch is on: "On battery it sleeps after 2 h shut, or at 10 %". */
+/** The line under the lid row on battery while the switch is on: "On battery it sleeps after 2 h shut, or at 10%". */
 export function batteryLine(limit: LidLimit): string {
-  if (limit === "none") return "On battery it sleeps at 10 %";
-  return `On battery it sleeps after ${Number.parseInt(limit, 10)} h shut, or at 10 %`;
+  if (limit === "none") return "On battery it sleeps at 10%";
+  return `On battery it sleeps after ${Number.parseInt(limit, 10)} h shut, or at 10%`;
 }
 
 /** The one line each guard says, once. `shut`: the lid was shut with no monitor when it fired. */
 export function guardLine(kind: GuardKind, shut: boolean, limit: LidLimit): string {
   switch (kind) {
     case "battery":
-      return shut ? "Slept at 10 % battery, with the lid closed." : "Stopped at 10 % battery.";
+      return shut ? "Slept at 10% battery, with the lid closed." : "Stopped at 10% battery.";
     case "heat":
       return "Slept to cool down: it got hot with the lid closed.";
     case "limit":

@@ -30,7 +30,7 @@ const actions = [
 
 test("every command of Dashi's own the launcher lists draws its own glyph, never the gear", () => {
   // System Settings from the Dashi menu is the app's own row.
-  const settings = { id: "dev.dashi.settings", name: "System Settings", icon: "/settings.svg", keywords: [], shell: true as const };
+  const settings = { id: "dev.dashi.settings", name: "Settings", icon: "/settings.svg", keywords: [], shell: true as const };
   const rows = launcherItems({ entries: [settings], actions })
     .filter((item) => item.kind === "command" && item.action)
     .map((item) => actionRow(item, ICONS));

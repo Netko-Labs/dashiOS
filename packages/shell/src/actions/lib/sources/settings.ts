@@ -144,7 +144,7 @@ export function paneActions(open: SettingsDeps["open"]): ActionDef[] {
     (pane): ActionDef => ({
       address: formatAddress(["settings", pane.id]),
       title: pane.title,
-      description: "System Settings",
+      description: "Settings",
       keywords: { en: [...pane.id.split("-"), ...(PANE_KEYWORDS[pane.id] ?? []), "settings"] },
       kind: "open",
       properties: {},

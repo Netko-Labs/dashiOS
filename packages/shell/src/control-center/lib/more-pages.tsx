@@ -83,7 +83,7 @@ export function FocusPage({ props, onBack, now = new Date() }: { props: ControlC
     <>
       <PageHeader
         testID="focus-header"
-        title="Focus"
+        title="Quiet"
         detail={focusDetail(state, prefs)}
         on={state.dnd}
         onBack={onBack}

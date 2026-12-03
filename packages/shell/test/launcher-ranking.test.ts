@@ -54,28 +54,28 @@ test("every pane is in the index with its own glyph and what it holds", () => {
 
 test('"settings", "preferences" and "control panel" find System Settings first, and no pane', () => {
   for (const query of ["settings", "preferences", "control panel", "Settings "]) {
-    expect(names(query)).toEqual(["System Settings"]);
+    expect(names(query)).toEqual(["Settings"]);
   }
 });
 
 test('"set" puts System Settings above the Setup Assistant', () => {
   const found = names("set");
-  expect(found[0]).toBe("System Settings");
-  expect(found.at(-1)).toBe("Setup Assistant");
+  expect(found[0]).toBe("Settings");
+  expect(found.at(-1)).toBe("Welcome");
 });
 
 test('the Setup Assistant answers to "setup", "welcome" and "first run", and not to language or region', () => {
-  for (const query of ["setup", "welcome", "first run"]) expect(names(query)[0]).toBe("Setup Assistant");
-  expect(names("language")).not.toContain("Setup Assistant");
-  expect(names("region")).not.toContain("Setup Assistant");
-  expect(names("preferences")).not.toContain("Setup Assistant");
+  for (const query of ["setup", "welcome", "first run"]) expect(names(query)[0]).toBe("Welcome");
+  expect(names("language")).not.toContain("Welcome");
+  expect(names("region")).not.toContain("Welcome");
+  expect(names("preferences")).not.toContain("Welcome");
 });
 
 test('a pane answers to "settings" only when nothing else does', () => {
   const withoutSettings = entries.filter((entry) => entry.id !== SETTINGS_APP_ID);
   const found = search(withoutSettings, "settings", 30).map((entry) => entry.name);
   expect(found).toContain("Appearance");
-  expect(found).not.toContain("Setup Assistant");
+  expect(found).not.toContain("Welcome");
 });
 
 test('no bare in-word match under four letters: "ter" is Terminal, not Battery & power or Characters', () => {
@@ -97,7 +97,7 @@ test("exact name, then keyword, then prefix, word start and keyword prefix", () 
 
 test("ties go to the shell, then A to Z", () => {
   const ties = names("d");
-  expect(ties.indexOf("Date & Time")).toBeLessThan(ties.indexOf("Desktop & Dock"));
+  expect(ties.indexOf("Date & Time")).toBeLessThan(ties.indexOf("Dock & Taskbar"));
 });
 
 test("an installed app's generic name is what it is, after its name", () => {

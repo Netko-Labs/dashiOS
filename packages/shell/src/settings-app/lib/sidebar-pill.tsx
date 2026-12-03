@@ -4,7 +4,22 @@
  * arrows choose as they go: KB-1), not a button.
  */
 
-import { Knob, ON_COLOUR, pill, type RistrettoName, rowLook, SPACE, TYPE, toneOf, useColors, useControlColors, useDark, WEIGHT } from "@dashi/ui";
+import {
+  ChosenBar,
+  ChosenTick,
+  Knob,
+  ON_COLOUR,
+  pill,
+  type RistrettoName,
+  rowLook,
+  SPACE,
+  TYPE,
+  toneOf,
+  useColors,
+  useControlColors,
+  useDark,
+  WEIGHT,
+} from "@dashi/ui";
 import { type Bounds, Text, View } from "@mirinjs/metal";
 import { SIDEBAR } from "./sidebar-measures.ts";
 
@@ -57,6 +72,7 @@ export function PaneRow({
       style={{
         height: SIDEBAR.row,
         flexShrink: 0,
+        position: "relative",
         flexDirection: "row",
         alignItems: "center",
         gap: PANE_ROW.afterKnob,
@@ -68,6 +84,8 @@ export function PaneRow({
         focusRingColor: colors.focus,
       }}
     >
+      {/* The knob sits 3 in, over where the bar would be: the bar stands just outside the pill (CO-9, D1105). */}
+      {selected && <ChosenBar testID={`${testID}:bar`} left={-SPACE.s} />}
       <Knob glyph={glyph} size={SIDEBAR.knob} glyphSize={PANE_ROW.glyph} colour={colour} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text
@@ -85,6 +103,7 @@ export function PaneRow({
         </View>
       )}
       {badge !== undefined && badge > 0 && <Waiting testID={`${testID}:badge`} count={badge} />}
+      {selected && <ChosenTick testID={`${testID}:tick`} />}
     </View>
   );
 }
@@ -113,15 +132,16 @@ function Waiting({ testID, count }: { testID: string; count: number }) {
 
 /** A pill's inset before its knob: a group's label starts there too, on the knobs' left edge. */
 export const PILL_INSET = SIDEBAR.pillInset;
-/** A group's label: 10.5 SemiBold, 2 over its first pane. */
-const GROUP_LABEL = { below: SPACE.xxs } as const;
-
-/** A group's plain label, on the knobs' left edge. */
+/**
+ * A group's plain label, on the knobs' left edge, in the one sidebar's voice (D1101): 11 SemiBold, the sub, as
+ * written (Title case, never capitals), its line at the foot of its 28, so it sits 2 over its first pane (the list's
+ * gap) and 16 under the rows above.
+ */
 export function GroupLabel({ children }: { children: string }) {
   const colors = useControlColors();
   return (
-    <View style={{ height: SIDEBAR.label, flexShrink: 0, justifyContent: "flex-end", paddingLeft: PILL_INSET, paddingBottom: GROUP_LABEL.below }}>
-      <Text style={{ fontSize: TYPE.panel.micro.size, fontWeight: WEIGHT.semibold, color: colors.muted }}>{children.toUpperCase()}</Text>
+    <View style={{ height: SIDEBAR.label, flexShrink: 0, justifyContent: "flex-end", paddingLeft: PILL_INSET }}>
+      <Text style={{ fontSize: TYPE.caption.size, lineHeight: TYPE.caption.line, fontWeight: WEIGHT.semibold, color: colors.muted }}>{children}</Text>
     </View>
   );
 }

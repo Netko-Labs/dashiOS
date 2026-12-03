@@ -2,6 +2,7 @@
 // the panel. It wraps now, and the row grows with it; the key keeps its place at the right end.
 
 import { expect, test } from "bun:test";
+import { CHECK } from "@dashi/ui";
 import { type NativeTransport, render } from "@mirinjs/metal";
 import { ResultRow } from "../src/launcher/lib/row-view.tsx";
 import { KEYS, type Verb, verbRow } from "../src/launcher/verbs.ts";
@@ -45,8 +46,9 @@ for (const [language, question] of [
     expect(title?.children).toEqual([question]);
     // Every word is drawn: not cut to one line.
     expect(title?.props.truncate).toBeUndefined();
-    // The words give way to the key; the key never gives way (no bar leads a chosen row: CO-9).
-    const [words, end] = row.children as Node[];
+    // The words give way to the key; the key never gives way. The chosen row's bar and tick (CO-9, D1105) aside.
+    const marks = (child: Node): boolean => child.props.absolute === true || JSON.stringify(child).includes(JSON.stringify(CHECK).slice(1, -1));
+    const [words, end] = (row.children as Node[]).filter((child) => !marks(child));
     expect((words?.children[0] as Node).props.shrink).toBe(true);
     expect(end?.props.shrink).toBe(false);
     expect(JSON.stringify(end)).toContain("svg");

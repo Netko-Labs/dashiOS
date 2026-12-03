@@ -5,7 +5,7 @@
  * state (PA-7, one at a time).
  */
 
-import { RADIUS, rowLook, SPACE, TYPE, useColors, useSurface, WEIGHT } from "@dashi/ui";
+import { ChosenBar, RADIUS, rowLook, SPACE, TYPE, useColors, useSurface, WEIGHT } from "@dashi/ui";
 import { ScrollView, Svg, Text, View } from "@mirinjs/metal";
 import { daysLeft, KEEP_DAYS, listDate, preview, untitled } from "../../../../src/shared/notes/index.ts";
 import { FOLDER, PIN_FILLED } from "../glyphs.ts";
@@ -70,11 +70,14 @@ function NoteRow({
         paddingHorizontal: SPACE.gap,
         paddingVertical: SPACE.s,
         gap: SPACE.xxs,
+        position: "relative",
         borderRadius: RADIUS.control,
         backgroundColor: look.ground,
         hoverBackgroundColor: look.hover,
       }}
     >
+      {/* The chosen note: the bar by day (CO-9); no tick, which would read as done. */}
+      {chosen && <ChosenBar testID={`note:${row.id}:bar`} />}
       <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.s }}>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: ink }}>

@@ -89,7 +89,7 @@ Recommends:     gst-thumbnailers
 %description
 Dashi is a desktop on Fedora. The compositor (dashi-comp) puts pixels on the
 screen; this package is everything that decides: the session supervisor, the
-menu bar, the Dock, System Settings, the system services, and the first-party
+menu bar, the Dock, Settings, the system services, and the first-party
 apps, written in TypeScript on Bun and drawn natively by mirin Metal.
 
 %prep

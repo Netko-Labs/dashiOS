@@ -9,6 +9,7 @@
 import { statSync } from "node:fs";
 import { METAL_HOST } from "../../src/shared/apps/index.ts";
 import { systemEnv } from "../../src/shared/file-browser/env.ts";
+import { locationTitle } from "../../src/shared/file-browser/location.ts";
 import { Operations } from "../../src/shared/file-browser/operations.ts";
 import { readPrefs, writePrefs } from "../../src/shared/file-browser/prefs.ts";
 import { FilesStore } from "../../src/shared/file-browser/store.ts";
@@ -37,8 +38,20 @@ if (import.meta.main) {
   // The launcher's "Search files for …": open on a search for those words.
   const searchFor = process.env.DASHI_FILES_SEARCH?.trim();
   if (searchFor) store.setQuery(searchFor);
-  runApp(
+  const app = runApp(
     { id: "dev.dashi.files", title: "Files", size: FILES_SIZE, minSize: FILES_LEAST, host: args.host ?? process.env.DASHI_METAL_HOST ?? METAL_HOST },
     <FilesWindow store={store} ops={ops} {...(args.info && start.select[0] ? { info: start.select[0] } : {})} />,
   );
+  // The window is named by its place (decisions.md D1101): the taskbar's pictures, the Dock's menu and the switcher
+  // tell two Files windows apart ("Files · Documents"), where both said "Files".
+  let named = "";
+  const retitle = (): void => {
+    const state = store.getSnapshot();
+    const title = state.found !== null ? "Search results" : locationTitle(state.location, env.home);
+    if (title === named) return;
+    named = title;
+    app.host.setTitle(title);
+  };
+  store.subscribe(retitle);
+  retitle();
 }

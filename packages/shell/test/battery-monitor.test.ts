@@ -79,7 +79,7 @@ test("prune keeps a week; series buckets the day; stored lines are checked", () 
   expect(parseSample('{"t":1,"percent":120,"state":"discharging","watts":1}')).toBeNull();
   expect(parseSample('{"t":1,"percent":20,"state":"exploding","watts":1}')).toBeNull();
   expect(parseSample("not json")).toBeNull();
-  expect(formatSpan(125 * 60)).toBe("2 h 05 min");
+  expect(formatSpan(125 * 60)).toBe("2 h 5 min");
   expect(formatSpan(45 * 60)).toBe("45 min");
 });
 

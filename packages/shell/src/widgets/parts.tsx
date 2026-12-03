@@ -1,6 +1,6 @@
 /** The pieces every widget is printed from (round five's chrome.js): labels, words, the one number, buttons, rules and blanks. */
 
-import { Button, type ButtonInks, CLEAR, GlyphButton, pill, RADIUS, SPACE, TYPE, WEIGHT } from "@dashi/ui";
+import { Button, type ButtonInks, CLEAR, GlyphButton, pill, RADIUS, SPACE, TYPE, useFigures, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { type GlyphName, glyph } from "../shared/inks/index.ts";
@@ -88,9 +88,10 @@ export function Words({ children, lines = 1, ink, max = 40 }: { children: string
 const NUM = { unitLeast: 14, unitScale: 0.3 } as const;
 
 /**
- * The one number (role "value"): printed in the card's colour (its ink by
- * day, its Dark tone by night, CO-11), its unit beside it at max(14, 0.3 em)
- * in the same colour, weight 400 (#12). Inter Display,
+ * The one number (role "value"): printed in ink, the text colour (CO-11,
+ * D1106: the card's colour is on its glyph and its bars, not on the digits;
+ * a reading that is low passes its own `ink`, CO-13), its unit beside it at
+ * max(14, 0.3 em) in the same ink, weight 400 (#12). Inter Display,
  * its weight following the value (#14: `weight` 0–1 → 300 to 500) where the
  * host draws it, Regular or Medium on an older one (lib/numerals.ts).
  */
@@ -112,9 +113,11 @@ export function Num({
   const c = useCard();
   const colour = ink ?? (plain ? c.ink : c.value);
   const abilities = useHostAbilities();
+  // Figures of one width (TY-4, D1101): a number that ticks keeps its place.
+  const figures = useFigures();
   return (
     <View style={{ flexDirection: "row", alignItems: "flex-start" }}>
-      <Text style={{ fontSize: size, lineHeight: Math.round(size * 0.95), color: colour, ...numberFace(abilities, size, weight) }}>{value}</Text>
+      <Text style={{ fontSize: size, lineHeight: Math.round(size * 0.95), color: colour, ...numberFace(abilities, size, weight), ...figures }}>{value}</Text>
       {unit ? (
         <View style={{ marginLeft: SPACE.xxs, marginTop: Math.round(size * 0.06) }}>
           <Text style={{ fontSize: Math.max(NUM.unitLeast, size * NUM.unitScale), color: colour, ...unitFace(abilities) }}>{unit}</Text>
@@ -124,10 +127,10 @@ export function Num({
   );
 }
 
-/** A glyph in the text, the sub, or the card's colour (`mark`: its Light tone by day, its Dark tone by night). */
-export function Glyph({ name, size = 14, tone = "ink" }: { name: GlyphName; size?: number; tone?: "ink" | "mark" | "secondary" }) {
+/** A glyph in the text, the sub, or the card's colour (`mark`: its Light tone by day, its Dark tone by night), or a reading's own (`color`: a low charge's). */
+export function Glyph({ name, size = 14, tone = "ink", color }: { name: GlyphName; size?: number; tone?: "ink" | "mark" | "secondary"; color?: string }) {
   const c = useCard();
-  return <Svg markup={glyph(name)} size={size} color={c[tone]} />;
+  return <Svg markup={glyph(name)} size={size} color={color ?? c[tone]} />;
 }
 
 /** The header row: a label at the left, something at the right. */

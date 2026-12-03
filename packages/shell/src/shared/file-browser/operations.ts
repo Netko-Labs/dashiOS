@@ -239,11 +239,11 @@ export class Operations implements JobHost {
       return;
     }
     const created: string[] = [];
-    const job = await this.jobs.run(`Compressing ${what(this.paths(items))}`, null, async (ctx) => {
+    const job = await this.jobs.run(`Making an archive of ${what(this.paths(items))}`, null, async (ctx) => {
       created.push(await compress(this.paths(items), archiver, ctx, this.store.env.run));
       return `Made ${quote(baseName(created[0] as string))}.`;
     });
-    if (created.length > 0) this.undo.push(copyAction("Compress", created, this.undoEnv));
+    if (created.length > 0) this.undo.push(copyAction("Make archive", created, this.undoEnv));
     this.finished(job.state, job.message, created, created.length > 0);
   }
 

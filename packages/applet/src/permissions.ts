@@ -191,7 +191,7 @@ export function describePermission(permission: Permission): string {
     case "power-mode":
       return "See and choose the power mode, Automatic included";
     case "controls":
-      return "Add controls to Control Center";
+      return "Add controls to Quick controls";
     case "dbus":
       return `Talk to ${KNOWN_SERVICES[permission.name] ?? permission.name}${permission.bus === "system" ? " on the system" : ""}`;
     case "files":

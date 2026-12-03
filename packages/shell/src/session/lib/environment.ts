@@ -22,8 +22,10 @@ export const SESSION_VARIABLES: readonly string[] = [
   // GTK apps started on demand ask the portal for their dialogs too (dashi-session).
   "GTK_USE_PORTAL",
   "GDK_DEBUG",
-  // dashi-portal, activated by xdg-desktop-portal, draws its dialogs with the session's Metal host.
+  // dashi-portal, activated by xdg-desktop-portal, draws its dialogs with the session's Metal host,
+  // in the session's face (dashi-session names Inter, decisions.md D1100).
   "DASHI_METAL_HOST",
+  "MIRIN_METAL_FONT",
 ];
 
 type Environment = Readonly<Record<string, string | undefined>>;

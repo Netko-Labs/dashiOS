@@ -10,7 +10,7 @@ export function NotificationsPane() {
       <Group>
         <Setting id="notifications/do-not-disturb" control="notifications-dnd" />
       </Group>
-      <Caption>Do Not Disturb is the same switch as in Control Center.</Caption>
+      <Caption>Quiet is the same switch as in Quick controls.</Caption>
     </Page>
   );
 }

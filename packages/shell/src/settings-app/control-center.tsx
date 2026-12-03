@@ -116,7 +116,7 @@ function Miniature({ editor, controls }: { editor: ControlCenterEditor; controls
     <View
       testID="cc-miniature"
       accessibilityRole="group"
-      accessibilityLabel="Control Center as it is now"
+      accessibilityLabel="Quick controls as it is now"
       style={{
         width: MINIATURE.width,
         height: miniatureHeight(placed),
@@ -208,11 +208,11 @@ function EditorPane({ editor }: { editor: ControlCenterEditor }) {
           </Group>
         </Spot>
       )}
-      <Caption>Right-click Control Center to edit it in place too. Tiles for what this computer lacks are left out, and come back where they were.</Caption>
+      <Caption>Right-click Quick controls to edit it in place too. Tiles for what this computer lacks are left out, and come back where they were.</Caption>
     </>
   );
 }
 
 export function ControlCenterPane({ editor }: { editor: ControlCenterEditor | null }) {
-  return <Page title="Control Center">{editor ? <EditorPane editor={editor} /> : <Caption>Control Center starts with the menu bar.</Caption>}</Page>;
+  return <Page title="Quick controls">{editor ? <EditorPane editor={editor} /> : <Caption>Quick controls starts with the menu bar.</Caption>}</Page>;
 }

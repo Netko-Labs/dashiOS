@@ -53,9 +53,10 @@ describe("a widget's print", () => {
     expect(locked).toContain('"15"');
   });
 
-  test("at rest the number is printed in its colour's ink on paper (CO-11)", async () => {
+  test("at rest the number is printed in ink on paper; the colour is on the glyph, not the digits (CO-11, D1106)", async () => {
     const tree = (await print(event(false))).toLowerCase();
-    expect(tree).toContain(`"color":"${RED}"`);
+    expect(tree).toContain(`"color":"${colours.text.ink.toLowerCase()}"`);
+    expect(tree).not.toContain(`"color":"${RED}"`);
     expect(tree).toContain(colours.paper.toLowerCase());
   });
 
@@ -99,7 +100,7 @@ describe("a widget's print", () => {
     expect(tree).not.toContain(`"background":"${RED}"`);
     expect(tree).not.toContain(`"borderColor":"${RISTRETTO.pink.light.toLowerCase()}"`);
     // Its number keeps its ink on air.
-    expect(tree).toContain(`"color":"${RED}"`);
+    expect(tree).toContain(`"color":"${colours.text.ink.toLowerCase()}"`);
   });
 
   test("in Dark the glow is its colour's Dark tone at 55 %; a card with no colour glows in the text", async () => {
@@ -146,7 +147,8 @@ describe("a widget's print", () => {
         </Card>,
       )
     ).toLowerCase();
-    expect(tree).toContain(colours.dimValue.red.toLowerCase());
+    // The number is ink, lit or not (D1106); the house lights dim the colours, which are on its glyph and bars.
+    expect(tree).toContain(`"color":"${colours.text.ink.toLowerCase()}"`);
     expect(tree).not.toContain(`"color":"${RED}"`);
     const [lit, dim] = [hexToOklch(colours.value.red), hexToOklch(houseLights(colours.value.red))];
     expect(dim.C).toBeCloseTo(lit.C * 0.15, 2);

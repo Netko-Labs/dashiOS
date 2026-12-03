@@ -28,8 +28,8 @@ export const NESTED_APP_ID = "dev.dashi.nested";
  * and drawn properly in the Dock and menu bar.
  */
 const SHELL_APPS: readonly App[] = [
-  { id: SETTINGS_APP_ID, name: "System Settings", icon: iconPath("settings") },
-  { id: SETUP_APP_ID, name: "Setup Assistant", icon: iconPath("setup") },
+  { id: SETTINGS_APP_ID, name: "Settings", icon: iconPath("settings") },
+  { id: SETUP_APP_ID, name: "Welcome", icon: iconPath("setup") },
   { id: SCREENSHOT_APP_ID, name: "Screenshot", icon: iconPath("screenshot") },
   // Never registered, so never in the launcher; named and drawn with the bowl in the Dock and menu bar.
   { id: NESTED_APP_ID, name: "Dashi (nested)", icon: iconPath("setup") },

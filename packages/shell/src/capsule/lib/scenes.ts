@@ -137,7 +137,7 @@ export const SCENES: Readonly<Record<string, Scene>> = {
       id,
       [
         "Turn Dark Mode on",
-        "Turn Do Not Disturb on",
+        "Turn on Quiet",
         "Set the volume to 40%",
         "Open “Notes”",
         "Open “Terminal”",

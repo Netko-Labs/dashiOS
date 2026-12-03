@@ -123,7 +123,7 @@ export function SetupWindow({ ctx }: { ctx: SetupContext }) {
           <ConfirmSheet
             testID="setup-skip-sheet"
             title="Skip setup?"
-            message={`What you chose so far stays. You can run Setup Assistant again from System Settings › ${paneTitle("about")}.`}
+            message={`What you chose so far stays. You can open Welcome again from Settings › ${paneTitle("about")}.`}
             confirmLabel="Skip Setup"
             onCancel={() => setAsking(false)}
             onConfirm={() => ctx.finish("skipped")}

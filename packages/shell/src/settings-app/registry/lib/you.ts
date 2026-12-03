@@ -109,9 +109,9 @@ export const YOU_ROWS = [
   {
     id: "notifications/do-not-disturb",
     glyph: MOON,
-    title: "Do Not Disturb",
+    title: "Quiet",
     detail: "Banners are held back until you turn it off; they wait in the notification center.",
-    keywords: ["dnd", "focus", "quiet", "banners"],
+    keywords: ["dnd", "do not disturb", "focus", "quiet", "banners"],
     kind: "switch",
     value: flag("dnd"),
     agent: "do_not_disturb",
@@ -240,7 +240,7 @@ export const YOU_ROWS = [
   {
     id: "about/setup-assistant",
     glyph: SPARK,
-    title: "Setup Assistant",
+    title: "Welcome",
     detail: "Language, keyboard, Wi-Fi, time zone, appearance, and agents, one page at a time.",
     keywords: ["setup", "first run"],
     kind: "action",

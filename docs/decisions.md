@@ -11293,3 +11293,117 @@ short words, as the rulebook is written.
   day, white at 18 % by night) under a white knob with the small shadow; on glass (Control Center) it keeps the glass
   edge round its muted knob (CO-6).
 - **Undo:** `offEdge` for the panel look whatever the ground, and its muted knob, in `switch.tsx`.
+
+### D1100. Dashi's session names Inter; mirin sets numbers in the words' own display cut
+
+- **Date:** 2026-12-02. `v10/r-type` (T1, the roast's typographer; reversible). mirin `v10-r-type`.
+- **Question:** every surface was drawn in Noto Sans, though the guide says "Inter everywhere": mirin's Metal host
+  takes `MIRIN_METAL_FONT`, else `fc-match sans-serif`, and nothing named Inter. On Fedora 44 fontconfig's
+  sans-serif is Noto Sans: `57-google-noto-sans.conf` prefers it before `63-rsms-inter.conf` prefers Inter. The guide
+  said fontconfig gave Inter. Meanwhile mirin's display text (the lock's clock, a widget's number, a title at 20 and
+  up) asked for Inter Display whenever it was installed, so Inter Display numbers sat beside Noto Sans words.
+- **Choice:** the session names Dashi's face: `dashi-session` and `dashi-greeter` export
+  `MIRIN_METAL_FONT="${MIRIN_METAL_FONT:-Inter}"` (a family set in environment.d wins), and the supervisor passes it to
+  systemd --user and D-Bus activation with the display, so the portal's dialogs have it too. In mirin (the fault at
+  the source, with tests in `fonts.rs`): a named family is used only when fontconfig has it, else `sans-serif` (a
+  family it lacks would be drawn in the text system's weightless fallback); and the display cut follows the words'
+  family, "<family> Display" when fontconfig has it (Inter Display for Inter), else the words' family. No fontconfig
+  rule in the package: changing the system's sans-serif or system-ui would change every program's text (web pages
+  among them) for what is Dashi's own choice; GTK apps already get "Inter 11" through their settings (`look.ts`).
+- **Cost:** a person who uninstalls Inter gets Noto Sans and a line on the host's stderr, as before; a mirin app
+  elsewhere with Inter installed but Noto Sans words now draws its numbers in Noto Sans too.
+- **Undo:** drop the two exports and `MIRIN_METAL_FONT` from `SESSION_VARIABLES`; mirin's `pick_display` back to
+  Inter Display whenever installed.
+
+### D1104. Dashi's own words: Settings, Quick controls, Dock & Taskbar, Details, Make archive, Quiet, Welcome
+
+- **Date:** 2026-12-02. `v10/r-type` (T5, the roast's brand critic, `mock-words`; reversible: strings).
+- **Question:** the names people see were macOS's, nearly word for word: System Settings, Control Center, Desktop &
+  Dock, Get Info, Compress, Focus, Setup Assistant (and "Spaces" in the shortcuts sheet). The guide's own open question
+  ("Borrowed names") waited for a naming pass.
+- **Choice:** what people see says Settings ("Settings…" in the Dashi menu), Quick controls, Dock & Taskbar, Details,
+  Make archive, Quiet, Welcome and Desktops; the guide keeps the list (VO-12) and its vocabulary. "Quiet" is the whole
+  feature, not only the tile: the menu bar's item, Settings › Notifications' row and the agents' words say it too, so
+  one switch has one name. The code keeps its names (`settings-app`, `control-center`, `focus`, `dnd`, `setup`,
+  `open_setup_assistant`): a rename there is churn for no one's eyes. The old words stay findable: the launcher's
+  intents keep "system settings" and "setup assistant", and Settings' search keeps "focus" and "do not disturb". The
+  agents' tools say the new names (their listing's golden file moves with them), so an agent tells the person what the
+  screen says. Logs keep the code's names. "Night Shift" is still borrowed: the brand critic named no word for it.
+- **Cost:** "s" in the launcher is Settings now (the shell's own app wins the tie with Software), and "ss" no longer
+  finds it by its initials. A person who learned the old names finds them by search only.
+- **Undo:** revert the T5 commit; the strings are all in it.
+
+### D1105. The chosen row says it with a shape: a bar by day, a tick on a choice of one
+
+- **Date:** 2026-12-02. `v10/r-type` (T4, the roast's accessibility critic, `mock-state`; challenges CO-9; reversible).
+- **Question:** CO-9 made the chosen row a 20 % wash of the accent by day, "no bar" (D834). The critic measured the
+  launcher's chosen row at 1.45:1 against the rows round it, with nothing else to tell it: the person arrowing down
+  the list, who most needs "where am I", got the weakest cue, and only in Light. By night the deep tone is strong.
+- **Choice:** the wash stays; by day a bar 4 wide at the row's left edge (2 in, 8 from its top and foot, radius 2) in
+  the accent's ink, 6:1 on the wash; by night no bar (the deep tone says it). On a row that is a choice of one (the
+  kit's `SidebarItem` and `PickRow`, Settings' sidebar, the launcher, Force Quit) a 12 tick at its end, the accent's
+  ink by day and white on the deep tone by night. Notes' list takes the bar alone: a tick on a note reads as "done".
+  Tables keep the wash alone: their first column starts 5 in, where the bar would sit on its words. Without focus the
+  bar and the tick are the sub, so chosen-but-unfocused never reads as on. One piece each in the kit (`ChosenBar`,
+  `ChosenTick`, `selection.tsx`), so every surface draws them alike.
+- **Cost:** a chosen row is busier: three marks (wash, bar, tick) where Mochi drew one; the tick takes 12 + a gap at
+  the row's end, so a long name gives way a little sooner. The Installer's rows and Calculator's tape keep the wash
+  alone for now.
+- **Seen in the VM:** Settings' pill keeps its knob 3 in from its edge, so the bar at 2 in hid under the knob; there
+  the bar stands 6 outside the pill, in the list's padding (`ChosenBar`'s `left`).
+- **Undo:** drop `ChosenBar` and `ChosenTick` from their rows and CO-9's two sentences.
+
+### D1106. Numbers in ink, the colour on the glyph; facts read down one edge; one format
+
+- **Date:** 2026-12-02. `v10/r-type` (T3, the roast's typographer, `mock-numbers`; challenges CO-11; reversible).
+- **Question:** CO-11 printed a widget's one number in its colour's ink: four widgets side by side were four numerals
+  in four colours (a red "18 h" for an event that is no error), so colour carried the hierarchy and the type did
+  nothing. Settings' facts (Network's Ethernet, About) set the name loud and SemiBold and the value grey at the far
+  right, in proportional figures with no common edge. Formats disagreed: "10 %" beside "42%", "2 h 00 min" beside
+  "1 h 59 min", "H 23° L 13°" beside "H 24° · L 13°". The Notes widget printed raw backticks.
+- **Choice:** a widget's number is ink, the text colour, in both modes; the colour stays on its glyph, its bars and its
+  graphs, and a low charge turns the glyph and the bar, not the number (CO-13). The battery's row of dots is a bar,
+  as the frame draws a device's (`LimitBar`). A card of facts is `Fact` rows: the name quiet at the left in a 120
+  column, the value in ink beside it, left-aligned, rows 36 tall. One format: no space before %, a span in
+  `spanWords` ("2 h", "1 h 59 min", "45 min"), a range "H 23° · L 13°". A note's preview takes its inline marks off.
+- **Cost:** the widgets lose a loud splash of colour; their colour is now a glyph and a bar. The Keep Awake countdown
+  reads "2 h" then "1 h 59 min", so its width changes once at the hour.
+- **Undo:** `cardColours.value` back to `colourOf(…, "value")`; `Fact` back to `Setting` and `Value`; the formats in
+  the T3 commit.
+
+### D1101. The type pass: figures of one width, one sidebar, windows named by place, Network said once
+
+- **Date:** 2026-12-02. `v10/r-type` (T2, the roast's typographer; reversible). mirin `v10-r-type` (tabular figures).
+- **Question:** the typographer found numbers that jitter and no common edge in a column (Metal could not ask for
+  `tnum` at all), three sidebars in two grammars (Settings' capital "CONNECT" equidistant between its groups, rows
+  31 apart; Files' Title case, rows 34 apart), two Files windows both called "Files" in the taskbar's pictures, and
+  Network saying "Ethernet" twice with its "No VPNs yet" sentence hung under the Ethernet card.
+- **Choice:** mirin draws a text's `fontVariant: ["tabular-nums"]` (`tnum`, host ability `tabularFigures`), and the
+  kit asks for it through `useFigures`/`FigureText` where numbers change or line up: the bar's clock, battery and
+  Keep Awake's countdown, Settings' values and facts, a widget's number, a table's cells, a slider's level (TY-4).
+  One sidebar: rows touch, 32 apart, and a section's head (11 SemiBold, the sub, as written) sits 16 under the rows
+  above and 2 over its own, in the kit's `SidebarSection` and Settings' own; Settings' labels lose their capitals.
+  Files titles its window by its folder, and the taskbar's pictures say "Files · Documents". Network's facts are under
+  "Details" and the VPN sentence under its own "VPN" heading, after them.
+- **Not done, and why:** the scroll fade at a sidebar's edge needs mirin to draw a gradient or a mask (it draws
+  neither); one title-bar grammar at 13 SemiBold would change TY-2 (titles are Bold) and Settings' 18 page title
+  (SE), rules outside this item, so titles keep their rules; the 4 pt rhythm reaches the sidebars and the facts (32,
+  36), not yet every row (the unified toolbar is VS-1's 38). The lock's clock keeps proportional figures: its glass
+  is measured over "00:00" as drawn, and the lock is another part's this round.
+- **Undo:** drop `fontVariant` from the kit's readers (or the host's `tabularFigures`); `SidebarSection` back to a 2
+  gap and 10 under; Settings' `SIDEBAR.rowGap` 1, `label` 22 in capitals; Files' `setTitle`; the two captions.
+
+### D1107. Density (Comfortable and Compact) waits for its mockup
+
+- **Date:** 2026-12-02. `v10/r-type` (T6, the roast's power-user critic; reversible: nothing built).
+- **Question:** the power-user critic asked for Appearance › Density: Compact rows of 32, a 260 sidebar sized to its
+  longest label, two-column Settings pages, one-row widgets with 20 pt numbers, and Keep Awake's page as one row of
+  chips. Build it this round, after T1 to T5?
+- **Choice:** not yet. The critic drew no mockup for it ("the three above carry the argument"), and the owner reviews a
+  design before a visible change is built: a second size of every Settings row, the sidebar, the widgets and a page
+  is a design of its own, not a measure to guess. Keep Awake's page is being rebuilt as its menu this round (M5), so a
+  Compact page now would be drawn twice. T2 and T3 already take the cheap part of it: sidebars 32 apart and facts in
+  36 rows.
+- **Cost:** a person who wants more on screen waits for the next round.
+- **Undo:** none needed; to build it, draw Compact beside Comfortable for Settings, the widgets and Keep Awake's page
+  (after M5) and bring it to the owner first.

@@ -76,7 +76,7 @@ test("its status: the disc green under a white bean when on, a well when off; th
       toneOf("green", dark).tile,
       ON_COLOUR,
     ]);
-    expect(texts(on.find("keep-awake-page-status"))[0]).toBe("2 h 00 min left");
+    expect(texts(on.find("keep-awake-page-status"))[0]).toBe("2 h left");
     on.unmount();
     const off = await drawn(page(false, dark));
     expect(off.find("keep-awake-page-status-disc")?.props?.background).toBe((dark ? DARK_CONTROLS : LIGHT_CONTROLS).well);
@@ -98,7 +98,7 @@ test("the lengths are radios in a card: the chosen one filled with the accent, i
 test("the lid row says the guards' line on battery; Allow Sleep is the accent's ink; the foot is Keep Awake Settings…", async () => {
   for (const dark of [false, true]) {
     const shown = await drawn(page(true, dark));
-    expect(texts(shown.find("keep-awake-page-lid-note"))).toEqual(["On battery it sleeps after 2 h shut, or at 10 %"]);
+    expect(texts(shown.find("keep-awake-page-lid-note"))).toEqual(["On battery it sleeps after 2 h shut, or at 10%"]);
     const allow = nodes(shown.find("keep-awake-page-allow-sleep")).find((each) => each.children?.includes("Allow Sleep"));
     expect([dark, allow?.props?.color]).toEqual([dark, (dark ? darkColors : lightColors).accentInk]);
     expect(texts(shown.find("keep-awake-page-app:Firefox"))).toEqual(["Firefox", " · Playing video"]);

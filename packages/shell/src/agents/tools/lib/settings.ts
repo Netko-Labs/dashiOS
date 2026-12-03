@@ -37,7 +37,7 @@ export const settingsTools: readonly ToolDef[] = [
   tool({
     name: "get_settings",
     title: "Read settings",
-    description: `What these rows of System Settings are now, by name: ${NAMES.join(", ")}. The Dock's are left out where there is no Dock. set_setting changes them.`,
+    description: `What these rows of Settings are now, by name: ${NAMES.join(", ")}. The Dock's are left out where there is no Dock. set_setting changes them.`,
     scope: "settings",
     readOnly: true,
     destructive: false,
@@ -47,7 +47,7 @@ export const settingsTools: readonly ToolDef[] = [
   tool({
     name: "set_setting",
     title: "Change a setting",
-    description: `Change one row of System Settings by its name, to a value it takes. ${LINES.join(". ")}.`,
+    description: `Change one row of Settings by its name, to a value it takes. ${LINES.join(". ")}.`,
     scope: "settings",
     readOnly: false,
     destructive: false,

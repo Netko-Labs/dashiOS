@@ -99,7 +99,7 @@ interface Session {
   stop: () => void;
 }
 
-export const SETTINGS_TITLE = "System Settings";
+export const SETTINGS_TITLE = "Settings";
 
 /** The Ask's reads for the panes, when the shell has them by now. */
 function answersOf(options: SettingsAppOptions): { answers?: AnswerStatus } {

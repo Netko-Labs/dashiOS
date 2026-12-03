@@ -18,6 +18,7 @@
 
 import { Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
+import { useFigures } from "../figures.tsx";
 import { fillLength, levelAt } from "../slider-math.ts";
 import { pill, SHADOW, SPACE, TYPE, useDark, WEIGHT } from "../theme/index.ts";
 import { useControlColors } from "./colors.ts";
@@ -45,7 +46,9 @@ const dragTo = (onLevel: (level: number) => void, standing: boolean) => (x: numb
 /** The level's words: on the fill its ink, on the track the text. */
 function Level({ value, onFill }: { value: string; onFill: boolean }) {
   const colors = useControlColors();
-  return <Text style={{ fontSize: TYPE.secondary.size, fontWeight: WEIGHT.semibold, color: onFill ? colors.fillInk : colors.text }}>{value}</Text>;
+  // A level that moves with the drag keeps its place (TY-4, D1101).
+  const figures = useFigures();
+  return <Text style={{ fontSize: TYPE.secondary.size, fontWeight: WEIGHT.semibold, color: onFill ? colors.fillInk : colors.text, ...figures }}>{value}</Text>;
 }
 
 /** The frames' flat slider: its name over a 36 pill, its fill a pill too, the glyph at the left, the level at the right. */

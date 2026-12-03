@@ -38,7 +38,7 @@ const withControls = (controls: unknown, permissions: string[] = [...ASUS.permis
 test("controls is a permission that grants nothing else, said as such on the consent sheet", () => {
   expect(parsePermission("controls")).toEqual({ kind: "controls" });
   expect(permissionName({ kind: "controls" })).toBe("controls");
-  expect(consentLines([{ kind: "controls" }])).toEqual(["Add controls to Control Center"]);
+  expect(consentLines([{ kind: "controls" }])).toEqual(["Add controls to Quick controls"]);
 });
 
 test("the manifest's controls: their kinds, sizes by kind, choices and ranges; they need the permission", () => {
