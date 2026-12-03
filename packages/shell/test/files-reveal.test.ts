@@ -29,8 +29,6 @@ function setup() {
   const model: ListingModel = { contentHeight: height, paths, rects: rowRects(20, 400) };
   const place = new ScrollPlace(() => 0);
   const handle: ViewHandle = {
-    focus: () => {},
-    blur: () => {},
     scrollTo: ({ y }) => {
       if (y === undefined) return;
       world.scrolls.push(y);

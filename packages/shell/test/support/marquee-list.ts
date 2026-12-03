@@ -36,8 +36,6 @@ export function marqueeList(selection: string[] = [], scrolls = true) {
   const clock = { now: 0 };
   const place = new ScrollPlace(() => clock.now);
   const handle: ViewHandle = {
-    focus: () => {},
-    blur: () => {},
     scrollTo: ({ y }) => {
       if (y === undefined) return;
       world.scrolls.push(y);
