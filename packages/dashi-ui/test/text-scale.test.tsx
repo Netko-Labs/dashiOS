@@ -60,7 +60,16 @@ test("a table's rows, its header and their words grow with the text size, and so
     at(size);
     const { node, json, root } = await sent(
       <View style={{ width: 400, height: 300 }}>
-        <Table testID="table" columns={columns} rows={[{ name: "Notes.txt" }]} rowKey={(row) => row.name} selected={null} onSelect={noop} sort={null} onSort={noop} />
+        <Table
+          testID="table"
+          columns={columns}
+          rows={[{ name: "Notes.txt" }]}
+          rowKey={(row) => row.name}
+          selected={null}
+          onSelect={noop}
+          sort={null}
+          onSort={noop}
+        />
       </View>,
     );
     expect(node("table:row:Notes.txt")?.props.height).toBe(Math.round(24 * size));
