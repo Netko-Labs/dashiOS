@@ -17,6 +17,12 @@ mod paint;
 
 pub(crate) use paint::draw;
 
+/// A bar's ground, words, quieter words and line in a mode, for the compositor's own chips (the snap ghost's, M1).
+pub(crate) fn bar_colours(dark: bool) -> [crate::render::canvas::Rgba; 4] {
+    let colours = colors::palette(dark, true);
+    [colours.bar, colours.text, colours.rest, colours.line]
+}
+
 pub(crate) const BAR_HEIGHT: i32 = 28;
 /// Dashi's window controls ("Shapes", as 0.1.0 drew them, and as
 /// packages/shell/src/appearance/gtk-css.ts gives GTK apps): a circle closes,

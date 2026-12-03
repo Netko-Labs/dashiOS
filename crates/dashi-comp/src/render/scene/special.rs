@@ -79,25 +79,31 @@ pub(super) fn locked_elements<R>(
 /// The wash an older shell's preview gets, which names no look: white at a quarter, premultiplied.
 const PLAIN_PREVIEW: [f32; 4] = [0.25, 0.25, 0.25, 0.25];
 
-/// Where a dragged window would tile, over the windows: a pane of glass as the shell says
-/// (WI-10: thin, radius 10, inset 6), or a plain wash where glass can't be drawn.
+/// Where a dragged window would tile, over the windows: the window's own ghost (M1, ghost.rs),
+/// else a pane of glass as the shell says (WI-10: thin, radius 10, inset 6), or a plain wash
+/// where glass can't be drawn.
 pub(super) fn tile_preview<R>(
-    state: &Dashi,
+    state: &mut Dashi,
+    renderer: &mut R,
     origin: Point<i32, Logical>,
     scale: Scale<f64>,
     elements: &mut Vec<DashiElement<R>>,
 ) where
     R: Renderer + ImportAll + ImportMem + GlesAccess,
+    R::TextureId: Clone + Send + 'static,
 {
     let Some(preview) = state.zones.preview else {
         return;
     };
+    if super::ghost::ghost_elements(state, renderer, (origin, scale), elements) {
+        return;
+    }
     let mut area = smithay::utils::Rectangle::new(
         (preview.loc - origin).to_physical_precise_round(scale),
         preview.size.to_physical_precise_round(scale),
     );
     if let Some(look) = state.zones.look {
-        let inset = (look.inset.get() * scale.x).round() as i32;
+        let inset = (look.inset * scale.x).round() as i32;
         area = smithay::utils::Rectangle::new(
             area.loc + Point::from((inset, inset)),
             (
@@ -108,7 +114,7 @@ pub(super) fn tile_preview<R>(
         );
         if let Some(pane) = state
             .glass
-            .preview_element(area, look.level, look.radius.get(), scale)
+            .preview_element(area, look.level, look.radius, scale)
         {
             elements.push(DashiElement::Glass(pane));
             return;

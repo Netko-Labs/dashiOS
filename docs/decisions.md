@@ -11366,3 +11366,23 @@ short words, as the rulebook is written.
 - **Cost:** a loop runs for as long as Keep Awake is on (4 steps a second in the bar's host; mirin draws nothing
   between steps); the attention lamp's breaths take 12 s, not 4.8.
 - **Undo:** revert the M3 commits (Dashi's and mirin's).
+
+### D1194. The snap ghost wears the window, with the zone's name and keys at its foot
+
+- **Date:** 2026-12-02. `v10/r-motion` (M1; the delight roast's `mock-snap`, the power-user's `mock-tiling`).
+  **Changes design.html's WI-10** ("never the accent", D767).
+- **Question:** the snap preview was an empty pane: it said where, never what or by which keys.
+- **Choice:** the compositor draws the dragged window's own live picture in the slot (the taskbar pictures' crop
+  and scale, `thumbnails/picture.rs`): covering it from its top left so the controls stay in sight, grown at most
+  1.25 so it never blurs, cut to the slot less a 4-point gutter; under the accent's wash (22 % by day, its deep
+  tone at 40 % by night: CO-2's "what goes ahead"), ringed 2.5 in the accent's ink (the windows' ring shader), on
+  the pane of thin glass; it grows out of the window's own frame in 120 ms, ease-out, at once under Reduce Motion.
+  A chip at its foot, drawn by the compositor like a title bar (the shell's words, the compositor's pixels): a
+  small map of the screen's zones with this one filled, the tile's name and its keys from `TILE_WORDS` (the Window
+  menu's). The shell sends the colours with the zones and again when the mode or accent changes; `layout` gains
+  `zones[].label`, `zones[].keys` and `preview.ghost {veil, rim}`.
+- **Not done:** the 1.5 % landing overshoot on release (the window is the app's to redraw at its new size; the
+  compositor would have to hold its old picture meanwhile), and the full map with every layout's keys (one zone's
+  keys show, the map shows them all without keys).
+- **Cost:** the ghost draws the window twice while it shows (its picture and the window under the pointer).
+- **Undo:** revert the M1 commit; the shell then sends no ghost and the compositor draws the plain pane.

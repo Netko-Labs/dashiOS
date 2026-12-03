@@ -157,6 +157,28 @@ export function dragZones(output: Output): Array<Zone & { tile: Tile }> {
   return zones.filter(([area]) => area.width > 0 && area.height > 0).map(([area, tile]) => ({ area, frame: tileFrame(tile, usable), tile }));
 }
 
+/**
+ * Each tile's name and its keys, as the Window menu says them (menus/model.ts), for the snap ghost's chip (M1,
+ * D1194): what the window lands as, and the keys that put it there without a drag (WI-3).
+ */
+export const TILE_WORDS: Readonly<Record<Tile, { name: string; keys: string }>> = {
+  left: { name: "Left Half", keys: "⌃❖←" },
+  right: { name: "Right Half", keys: "⌃❖→" },
+  top: { name: "Top Half", keys: "⌃❖↑" },
+  bottom: { name: "Bottom Half", keys: "⌃❖↓" },
+  "top-left": { name: "Top Left Quarter", keys: "⌃❖← ↑" },
+  "top-right": { name: "Top Right Quarter", keys: "⌃❖→ ↑" },
+  "bottom-left": { name: "Bottom Left Quarter", keys: "⌃❖← ↓" },
+  "bottom-right": { name: "Bottom Right Quarter", keys: "⌃❖→ ↓" },
+  fill: { name: "Fill", keys: "⌃❖↩" },
+  // The thirds have no keys of their own (the launcher and agents reach them).
+  "left-third": { name: "Left Third", keys: "" },
+  "center-third": { name: "Center Third", keys: "" },
+  "right-third": { name: "Right Third", keys: "" },
+  "left-two-thirds": { name: "Left Two Thirds", keys: "" },
+  "right-two-thirds": { name: "Right Two Thirds", keys: "" },
+};
+
 /** Where the `count`th new window's frame goes: centered across, a third of
  * the way down (as on the Mac), each one stepping a little from the last. */
 export function placeNew(size: { width: number; height: number }, usable: Rect, count: number): { x: number; y: number } {

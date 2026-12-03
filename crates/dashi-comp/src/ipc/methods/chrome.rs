@@ -59,20 +59,35 @@ pub(crate) struct Layout {
 }
 
 /// How a tile's preview is drawn (design.html WI-10): a pane of the material `level`,
-/// `radius` round, `inset` in from the frame it shows, in logical pixels.
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+/// `radius` round, `inset` in from the frame it shows, in logical pixels; with `ghost`,
+/// the dragged window's own picture in it (M1).
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct TilePreview {
     pub level: Level,
     pub radius: Real<0, 64_000>,
     pub inset: Real<0, 64_000>,
+    pub ghost: Option<Ghost>,
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+/// The snap ghost (M1): the window's picture in the slot under a `veil`, ringed in
+/// `rim` (`#rrggbb` or `#rrggbbaa`), with the zone's chip at its foot.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Ghost {
+    pub veil: String,
+    pub rim: String,
+}
+
+/// A zone: resting in `area` shows `frame`; its `label` and `keys` are its chip's
+/// words ("Left half", "⌃❖←"), the shell's, at most 64 characters each.
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Zone {
     pub area: Rect,
     pub frame: Rect,
+    pub label: Option<String>,
+    pub keys: Option<String>,
 }
 
 /// The finger counts the shell claims.

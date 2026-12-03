@@ -14,7 +14,7 @@ mod overview;
 mod zones;
 pub(crate) use layer_motion::{LayerMotion, LayerMotionParams};
 pub(crate) use motion::Motion;
-pub(crate) use zones::Zones;
+pub(crate) use zones::{ChipKey, GhostCache, GhostLook, Zones};
 mod space_list;
 mod spaces;
 pub(crate) use decor::ChromeStyle;

@@ -536,6 +536,10 @@
     "params": {
       "dwellMs": 150,
       "preview": {
+        "ghost": {
+          "rim": "#8B00E7",
+          "veil": "#8B00E733"
+        },
         "inset": 6.0,
         "level": "thin",
         "radius": 10.0
@@ -553,7 +557,9 @@
             "width": 731,
             "x": 0,
             "y": 30
-          }
+          },
+          "keys": "⌃❖←",
+          "label": "Left half"
         }
       ]
     },

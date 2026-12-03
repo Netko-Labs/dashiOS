@@ -2,6 +2,7 @@
 //! layers, the windows from the top down (each with its title bar, edge, and
 //! shadow: windows.rs), then the bottom and background layers.
 
+mod ghost;
 mod layers;
 mod peek;
 mod pointer;
@@ -140,7 +141,7 @@ where
                 Some(&mut *state),
             );
         }
-        special::tile_preview(state, origin, scale, &mut elements);
+        special::tile_preview(state, renderer, origin, scale, &mut elements);
         special::flying_ghosts(state, renderer, &spot, &mut elements);
     }
     let held = dragged.as_ref().map(|(id, _, _)| *id);

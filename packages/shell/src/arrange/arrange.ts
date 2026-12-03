@@ -43,7 +43,8 @@ export class Arranger {
   private opened = 0;
   private readonly arranged = new Map<number, Arranged>();
   /** The drag-to-tile zones and where each dragged window was as its drag began. */
-  private readonly drags = new DragTiling({
+  /** Drag-to-tile: its zones, and the snap ghost's colours (`setGhost`, M1). */
+  readonly drags = new DragTiling({
     arranged: this.arranged,
     forget: (id) => this.forget(id),
     frame: (id, frame) => this.frame(id, frame),
