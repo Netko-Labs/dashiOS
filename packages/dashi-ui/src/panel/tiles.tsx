@@ -11,15 +11,15 @@
  *   pane), the tile itself stays glass; off, the knob is a well in the tile
  *   under the text's glyph. The knob toggles; the label opens the tile's page
  *   (or toggles, without one).
- * - a **round** tile is its glyph on a 28 disc with its name and its state
- *   under it ("Focus", "Off"), the disc wearing its colour as a wide tile's
- *   knob does; a press toggles.
+ * - a **round** tile is its 18 glyph on a 32 disc with its name and its state
+ *   under it ("Focus", "Off") on two 12-point lines, the disc wearing its
+ *   colour as a wide tile's knob does; a press toggles.
  *
- * State is said in words and a shape, never colour alone (D1160): a knob that
- * is on wears a tick at its foot, a round tile says On or Off under its name,
- * and a wide tile's line says it (the catalog's words). A knob's colour holds
- * its white glyph at 3:1 (`toneOf(…).knob`: green walks to its deep glyph
- * tone by day, CO-6).
+ * State is said in words, never colour alone (D1160): a round tile says On or
+ * Off under its name, and a wide tile's line says it (the catalog's words).
+ * With Add words and shapes (Settings › Accessibility, D1251) a knob that is
+ * on also wears a tick at its foot. A knob's colour holds its white glyph at
+ * 3:1 (`toneOf(…).knob`: green walks to its deep glyph tone by day, CO-6).
  *
  * Words are Ristretto's text and sub, never the text at a lower opacity (GL-1):
  * the floor counts them (CC-9). The sliders are slider-tile.tsx, the battery's
@@ -30,7 +30,7 @@ import { type PointerInfo, Svg, Text, View } from "@mirinjs/metal";
 import { useControlState } from "../control-state.tsx";
 import { useFocusGap } from "../frosted.tsx";
 import { CHECK } from "../glyphs.ts";
-import { type ControlPalette, ON_COLOUR, OPACITY, pill, type RistrettoName, SPACE, TYPE, toneOf, useDark, WEIGHT } from "../theme/index.ts";
+import { type ControlPalette, ON_COLOUR, OPACITY, pill, type RistrettoName, SPACE, TYPE, toneOf, useDark, useWordsAndShapes, WEIGHT } from "../theme/index.ts";
 import { useControlColors } from "./colors.ts";
 import { pressInset, usePressWeight } from "./motion.ts";
 
@@ -44,12 +44,15 @@ export const TILE = {
   edge: 1,
   /** A wide tile's knob, a circle. */
   knob: 36,
-  /** A round tile's disc behind its glyph: 28, so its name and its state fit under it (D1160). */
-  roundKnob: 28,
+  /** A round tile's disc behind its glyph (the 18 every knob's glyph is). */
+  roundKnob: 32,
   glyph: 18,
-  /** A round tile's glyph on its 28 disc. */
-  roundGlyph: 16,
-  /** The tick at the foot of a knob that is on (D1160): a disc ringed in the tile's ground, its glyph, how far it hangs out. */
+  /**
+   * A round tile's two lines (its name, its state: D1160) on 12-point lines, 2 more room above its disc than below
+   * them, so the disc, the words' caps and the tile's edges keep about 4 points apart in the 62 row (D1251).
+   */
+  round: { line: 12, top: 2 },
+  /** The tick at the foot of a knob that is on, with Add words and shapes (D1160, D1251): a disc ringed in the tile's ground, its glyph, how far it hangs out. */
   tick: { size: 14, ring: 2, glyph: 8, out: SPACE.xxs },
   /** The glyph leading a wide tile's second line (`detailGlyph`). */
   detailGlyph: 12,
@@ -110,11 +113,13 @@ export function knobLook(look: Pick<TileLook, "on" | "colour" | "deep">, colors:
 export const stateWord = (look: Pick<TileLook, "on" | "state">): string | null => (look.state !== undefined ? look.state : look.on ? "On" : "Off");
 
 /**
- * The tick at the foot of a knob that is on (D1160): a disc of the text's colour under a tick of the ground's (white
- * by day, black by night), ringed in that ground so it reads apart from the knob's colour; nothing while off.
+ * The tick at the foot of a knob that is on, with Add words and shapes (D1160, D1251): a disc of the text's colour
+ * under a tick of the ground's (white by day, black by night), ringed in that ground so it reads apart from the knob's
+ * colour; nothing while off, nor by default (the words say it).
  */
 function KnobTick({ testID, on, colors, dark }: { testID: string; on: boolean; colors: ControlPalette; dark: boolean }) {
-  if (!on) return null;
+  const shown = useWordsAndShapes();
+  if (!on || !shown) return null;
   const { size, ring, glyph, out } = TILE.tick;
   const ground = dark ? colors.surface : ON_COLOUR;
   return (
@@ -239,7 +244,7 @@ export function RoundTile({ look, onToggle, onOpen }: { look: TileLook } & TileP
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        gap: SPACE.xxs,
+        paddingTop: TILE.round.top,
         borderRadius: TILE.radius,
         ...tileGround(colors),
         ...gap,
@@ -257,18 +262,18 @@ export function RoundTile({ look, onToggle, onOpen }: { look: TileLook } & TileP
           backgroundColor: knob.fill,
         }}
       >
-        <Svg markup={look.glyph} size={TILE.roundGlyph} color={knob.glyph} />
+        <Svg markup={look.glyph} size={TILE.glyph} color={knob.glyph} />
         <KnobTick testID={`${look.testID}-knob`} on={look.on} colors={colors} dark={dark} />
       </View>
       <View style={{ alignSelf: "stretch", flexDirection: "column", alignItems: "center" }}>
         <Text
           numberOfLines={1}
-          style={{ fontSize: TYPE.panel.micro.size, lineHeight: TYPE.panel.micro.line, fontWeight: WEIGHT.semibold, color: colors.text, textAlign: "center" }}
+          style={{ fontSize: TYPE.panel.micro.size, lineHeight: TILE.round.line, fontWeight: WEIGHT.semibold, color: colors.text, textAlign: "center" }}
         >
           {look.title}
         </Text>
         {word !== null && (
-          <Text numberOfLines={1} style={{ fontSize: TYPE.panel.micro.size, lineHeight: TYPE.panel.micro.line, color: colors.muted, textAlign: "center" }}>
+          <Text numberOfLines={1} style={{ fontSize: TYPE.panel.micro.size, lineHeight: TILE.round.line, color: colors.muted, textAlign: "center" }}>
             {word}
           </Text>
         )}

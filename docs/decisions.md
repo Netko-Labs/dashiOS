@@ -11796,3 +11796,23 @@ short words, as the rulebook is written.
   so, as the owner's call.
 - **Undo:** have those components read `true` for Increase contrast (or revert this commit, which brings X1's dress
   back as the default).
+
+### D1251. [X2 r2] The words stay and the tick moves under Add words and shapes; a round tile is a 32 disc again
+
+- **Date:** 2026-12-02. `v10/r2-access` (r2's X2; reversible; the kit's `panel/tiles.tsx` `KnobTick`, `TILE.roundKnob`,
+  `TILE.round`; Settings' Add words and shapes row).
+- **Question:** the owner asked to iterate on X2 (D1160); the agreed call keeps the On/Off words under round tiles and
+  the On/Off-first lines, moves the tick on a knob that is on under a new Accessibility setting, "Add words and shapes"
+  (off by default; the owner's words), and gives round tiles back their 32 disc with an 18 glyph, their two lines
+  still fitting the grid without crowding.
+- **Choice:** the setting is the one X4 made (D1164), which already marks every switch; it now also gives a knob that
+  is on its tick, so the shapes a person asks for come from one place, and its row says so ("Switches show a bar or a
+  ring; tiles that are on, a tick."). A round tile is the 18 glyph on a 32 disc again, its name (10.5 SemiBold) and its
+  state (10.5 in the sub) on two 12-point lines (the type's own line is 13) with the disc 2 lower than the middle: in
+  the 62 row less its hairlines that leaves about 4 points between the tile's edge and the disc, about 2 between the
+  disc's lowest point and the name's capitals, 4.4 between the lines and 4 under the state; a button with no state
+  (Lock) sits in the middle with 10 above and below. The 62 row stays: every tile size and M5's grid share it.
+- **Why:** the words carry the state for everyone at no cost; the tick is extra weight most people needn't see, and a
+  person who needs shapes asks once. The 32 disc is the frames' and the owner's.
+- **Cost:** a round tile is fuller than with one line: its rhythm is tighter than a wide tile's (4 against about 13).
+- **Undo:** `KnobTick` without `useWordsAndShapes`; `TILE.roundKnob` 28 with a 16 glyph and the type's own lines.
