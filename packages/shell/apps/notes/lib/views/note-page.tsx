@@ -3,19 +3,20 @@
  * and its title.
  */
 
-import { EditableText, type Palette, SPACE, TYPE, WEIGHT } from "@dashi/ui";
+import { EditableText, type Palette, SPACE, useTextScale, useTextSize, WEIGHT } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
-import { TITLE_SIZE } from "../sizes.ts";
+import { titleSize } from "../sizes.ts";
 
 /** The page's inset: the note's words, its title and the line over it share one left edge. */
 export const GUTTER = 28;
 
 /** The line over the note: one line, centred, muted. */
 export function MetaLine({ text, colors }: { text: string; colors: Palette }) {
+  const { type } = useTextScale();
   return (
     <View testID="meta" style={{ flexShrink: 0 }}>
-      <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: colors.textMuted, textAlign: "center" }}>
+      <Text numberOfLines={1} style={{ fontSize: type.caption.size, color: colors.textMuted, textAlign: "center" }}>
         {text}
       </Text>
     </View>
@@ -47,7 +48,9 @@ export function Title({
 }) {
   const [measured, setMeasured] = useState(0);
   const [refused, setRefused] = useState(0);
-  const height = Math.max(TITLE_SIZE + SPACE.inset, Math.ceil(measured) + SPACE.xs);
+  // Text size reaches the title (TY-3, D1253).
+  const size = titleSize(useTextSize());
+  const height = Math.max(size + SPACE.inset, Math.ceil(measured) + SPACE.xs);
   return (
     <View style={{ position: "relative", flexShrink: 0, width: "100%", height }}>
       <View
@@ -55,7 +58,7 @@ export function Title({
         onLayout={(bounds) => setMeasured(bounds.height)}
         style={{ position: "absolute", left: 0, top: 0, right: 0, opacity: 0, flexDirection: "column" }}
       >
-        <Text style={{ fontSize: TITLE_SIZE, fontWeight: WEIGHT.semibold }}>{value === "" ? " " : value}</Text>
+        <Text style={{ fontSize: size, fontWeight: WEIGHT.semibold }}>{value === "" ? " " : value}</Text>
       </View>
       <EditableText
         key={fieldKey}
@@ -76,7 +79,7 @@ export function Title({
         style={{
           width: "100%",
           height,
-          fontSize: TITLE_SIZE,
+          fontSize: size,
           padding: 0,
         }}
       />

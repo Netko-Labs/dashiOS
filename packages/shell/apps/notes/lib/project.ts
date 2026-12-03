@@ -13,7 +13,7 @@ import { parseTable, TASK_BOX, type Table } from "../../../src/shared/markdown/i
 import { type Block, blocksOf, type Lines } from "./blocks.ts";
 import { BULLET, CHECK, FENCE, HEADING, lineSpans, markup, NUMBER, QUOTE, RULE, type Span } from "./markup.ts";
 import { type Piece, toDisplay } from "./offsets.ts";
-import { BODY_SIZE, headingSize } from "./sizes.ts";
+import { bodySize, captionSize, headingSize } from "./sizes.ts";
 
 /** What is drawn differently in the shown text: the source's spans, and the drawn page's own. */
 export type Shown =
@@ -41,6 +41,9 @@ export interface Projection {
 }
 
 class Out {
+  /** The text size its paragraphs are laid out at (TY-3, D1253). */
+  constructor(readonly size: number) {}
+
   readonly parts: string[] = [];
   readonly pieces: Piece[] = [];
   /** Spans in source offsets, carried over at the end, and spans already in shown offsets. */
@@ -79,7 +82,7 @@ class Out {
 function sourceLine(out: Out, line: string, start: number, fenced: boolean): void {
   out.keep(start, start + line.length, line);
   const heading = fenced ? null : HEADING.exec(line);
-  out.para(heading ? headingSize(heading[1]?.length ?? 1) : BODY_SIZE, heading !== null);
+  out.para(heading ? headingSize(heading[1]?.length ?? 1, out.size) : bodySize(out.size), heading !== null);
 }
 
 /** Where a drawn line's marker goes and what takes its place. */
@@ -96,12 +99,12 @@ function drawnLine(out: Out, line: string, start: number, index: number): void {
   if (RULE.test(line) && line.trim() !== "") {
     const at = out.replace(start, end, " ");
     out.shownSpans.push({ kind: "rule", start: at, end: at + 1 });
-    return out.para(BODY_SIZE, false, "rule");
+    return out.para(bodySize(out.size), false, "rule");
   }
   const spans = lineSpans(line, start, index);
   const hides: Hide[] = [];
   let prefix = start;
-  let size = BODY_SIZE;
+  let size = bodySize(out.size);
   let deco: Deco = "none";
   const heading = HEADING.exec(line);
   const check = CHECK.exec(line);
@@ -109,7 +112,7 @@ function drawnLine(out: Out, line: string, start: number, index: number): void {
   const quote = QUOTE.exec(line);
   if (heading) {
     prefix = start + heading[0].length;
-    size = headingSize(heading[1]?.length ?? 1);
+    size = headingSize(heading[1]?.length ?? 1, out.size);
     hides.push({ start, end: prefix, text: "" });
   } else if (check) {
     const indent = start + (check[1]?.length ?? 0);
@@ -155,12 +158,12 @@ function drawnFence(out: Out, lines: readonly string[], starts: readonly number[
       // A fenced line is drawn monospace, on the panel the page draws under it.
       if (line !== "") out.shownSpans.push({ kind: "fenced", start: out.disp, end: out.disp + line.length });
       out.keep(start, start + line.length, line);
-      out.para(BODY_SIZE, false, "code", group);
+      out.para(bodySize(out.size), false, "code", group);
     } else {
       const label = index === block.from ? line.replace(FENCE, "").trim() : "";
       const at = out.replace(start, start + line.length, label);
       if (label !== "") out.shownSpans.push({ kind: "label", start: at, end: at + label.length });
-      out.para(label === "" ? BODY_SIZE : 11, false, "code", group);
+      out.para(label === "" ? bodySize(out.size) : captionSize(out.size), false, "code", group);
     }
     newline(index);
   }
@@ -175,13 +178,13 @@ function drawnTable(out: Out, lines: readonly string[], starts: readonly number[
     const start = starts[index] ?? 0;
     const at = out.replace(start, start + (lines[index] ?? "").length, " ");
     out.shownSpans.push({ kind: "row", start: at, end: at + 1, table, rows });
-    out.para(BODY_SIZE, false, "table", table);
+    out.para(bodySize(out.size), false, "table", table);
     newline(index);
   }
 }
 
-/** The shown text of `body` with `revealed` (or nothing) as source. */
-export function project(body: string, revealed: Lines | null): Projection {
+/** The shown text of `body` with `revealed` (or nothing) as source, its paragraphs at text size `size`. */
+export function project(body: string, revealed: Lines | null, size = 1): Projection {
   const lines = body.split("\n");
   const starts: number[] = [];
   let offset = 0;
@@ -189,7 +192,7 @@ export function project(body: string, revealed: Lines | null): Projection {
     starts.push(offset);
     offset += line.length + 1;
   }
-  const out = new Out();
+  const out = new Out(size);
   const newline = (index: number): void => {
     const end = (starts[index] ?? 0) + (lines[index] ?? "").length;
     if (index < lines.length - 1) out.keep(end, end + 1, "\n");
