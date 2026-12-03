@@ -11808,3 +11808,20 @@ short words, as the rulebook is written.
   without a header bar (Geany, GIMP, Emacs, wxWidgets apps like Audacity, GTK 3 dialogs with buttons at their foot)
   lose GTK's default title bar for dashi-comp's, 28 instead of 37 to 47: one chrome row, as Qt's windows have.
 - **Undo:** revert the commit: GTK draws its own default title bar again.
+
+### D1282. [M4-gtk3] GTK 3's shapes sleep in a pebble too: a picture in the box that holds its buttons
+
+- **Date:** 2026-12-02. `v10/r2-toolkits` (the toolkits spike; review 54).
+- **Question:** M4 gave GTK 3 the shapes asleep and lit but no pebble ("its headerbar has no container to dress"),
+  and no glyph on a reached shape. GTK 3 can't transform a node, size a gradient or read an inline picture.
+- **Choice:** GTK 3's header bar does keep its title buttons in a box of their own, `box.left` (gtkheaderbar.c), as
+  tall as the bar. The pebble is a picture centred in it (`background-size: 64px 22px`, from 8 px in), whatever the
+  bar's height, half there behind a window not in front; a reached shape wears its glyph as a picture over its
+  border box, so it grows with the shape's pixel. The pictures are `gtk-shapes.ts`'s SVGs (comp's pebble and
+  strokes), written by the shell beside the person's `gtk.css` in `~/.config/gtk-3.0/dashi/` (eight files, both
+  modes, rewritten only when they differ), since GTK 3 resolves a relative URL against the file that names it and a
+  Flatpak reads that folder through the override Dashi already sets. Chromium's frame (Helium) draws its buttons from
+  the same rules without a box: it gets the glyphs and no pebble.
+- **Cost:** eight small files in the person's config folder, beside the block Dashi already writes there; CSS only,
+  MIT. The shape still grows a pixel each way when reached rather than 1.18; the header bar stays the app's (46).
+- **Undo:** revert the commit; the files left in `~/.config/gtk-3.0/dashi/` are named by nothing then.

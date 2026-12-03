@@ -66,3 +66,19 @@ export function glyphSvg(control: Control, colour: string): string | null {
   const pen = `fill="none" ${paint(colour, "stroke")} stroke-width="${GLYPH_STROKE}" stroke-linecap="round" stroke-linejoin="round"`;
   return svg(width, height, `<path d="${path}" ${pen}/>`);
 }
+
+/** The pebble the shapes sleep in (paint.rs `PEBBLE`): 64 × 22, a pill, 8 px in. */
+export const PEBBLE = { width: 64, height: 22, left: 8 } as const;
+
+/**
+ * The pebble as an SVG, for GTK 3, whose header bar has no node of its size
+ * to dress: its fill (half there behind a window not in front, as paint.rs's
+ * palette halves it) and its edge, a hairline inside it (comp's `rounded_ring`).
+ */
+export function pebbleSvg(fill: string, edge: string, behind: boolean): string {
+  const { width, height } = PEBBLE;
+  const alpha = (fill.length === 9 ? Number.parseInt(fill.slice(7, 9), 16) : 255) / (behind ? 2 : 1);
+  const body = `<rect width="${width}" height="${height}" rx="${height / 2}" fill="${fill.slice(0, 7)}" fill-opacity="${num(alpha / 255)}"/>`;
+  const ring = `<rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="${(height - 1) / 2}" fill="none" ${paint(edge, "stroke")} stroke-width="1"/>`;
+  return svg(width, height, `${body}${ring}`);
+}

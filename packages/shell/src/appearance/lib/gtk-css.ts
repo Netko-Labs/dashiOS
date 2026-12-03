@@ -22,9 +22,8 @@
 
 import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { WINDOW_LIGHTS } from "@dashi/ui";
 import { DEFAULT_STYLE, type GtkStyle, gtk3Colors, gtk4Colors } from "../../shared/appearance/index.ts";
-import { gtk3Rules } from "./gtk3-rules.ts";
+import { gtk3Pictures, gtk3Rules, PICTURES } from "./gtk3-rules.ts";
 import { gtk4Rules } from "./gtk4-rules.ts";
 
 export const BEGIN = "/* >>> dashi window buttons (managed by Dashi; edit outside this block) */";
@@ -37,7 +36,7 @@ export function dashiBlock(version: GtkVersion, style: GtkStyle = DEFAULT_STYLE)
   const body =
     version === 4
       ? `${gtk4Colors(style.radius, style.accent)}\n${gtk4Rules()}`
-      : `${gtk3Colors(style.dark, style.accent)}\n${gtk3Rules(WINDOW_LIGHTS[style.dark ? "dark" : "light"])}`;
+      : `${gtk3Colors(style.dark, style.accent)}\n${gtk3Rules(style.dark ? "dark" : "light")}`;
   return `${BEGIN}\n${body}\n${END}`;
 }
 
@@ -107,24 +106,33 @@ export function gtkCssPath(version: GtkVersion, env: Readonly<Record<string, str
   return join(config, `gtk-${version}.0`, "gtk.css");
 }
 
+/** Writes `text` to `path` unless it is there already; whether it wrote. A file that can't be written is reported and skipped. */
+function put(path: string, text: string, files: FileOps): boolean {
+  if (files.read(path) === text) return false;
+  try {
+    files.write(path, text);
+    return true;
+  } catch (error) {
+    console.error(`dashi-shell: could not write ${path}:`, error);
+    return false;
+  }
+}
+
 /**
  * Writes the block into both files when it is not already there as it should
- * be for `style`. Returns the paths it changed. A file that cannot be written is
- * reported and skipped; GTK apps then keep their own buttons.
+ * be for `style`, and GTK 3's pictures beside its file (gtk3-rules.ts).
+ * Returns the paths it changed. A file that cannot be written is reported and
+ * skipped; GTK apps then keep their own buttons.
  */
 export function syncGtkCss(style: GtkStyle, paths: Readonly<Record<GtkVersion, string>>, files: FileOps = realFiles): string[] {
   const changed: string[] = [];
   for (const version of [4, 3] as const) {
     const path = paths[version];
-    const before = files.read(path) ?? "";
-    const after = withBlock(before, dashiBlock(version, style));
-    if (after === before) continue;
-    try {
-      files.write(path, after);
-      changed.push(path);
-    } catch (error) {
-      console.error(`dashi-shell: could not write ${path}:`, error);
-    }
+    if (put(path, withBlock(files.read(path) ?? "", dashiBlock(version, style)), files)) changed.push(path);
+  }
+  for (const [name, picture] of Object.entries(gtk3Pictures())) {
+    const path = join(dirname(paths[3]), PICTURES, name);
+    if (put(path, picture, files)) changed.push(path);
   }
   return changed;
 }

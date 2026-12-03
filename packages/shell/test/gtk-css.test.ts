@@ -1,8 +1,9 @@
 import { expect, test } from "bun:test";
 
 import { WINDOW_LIGHTS } from "@dashi/ui";
-import { BEGIN, dashiBlock, END, withBlock } from "../src/appearance/lib/gtk-css.ts";
-import { glyphSvg } from "../src/appearance/lib/gtk-shapes.ts";
+import { BEGIN, dashiBlock, END, syncGtkCss, withBlock } from "../src/appearance/lib/gtk-css.ts";
+import { glyphSvg, pebbleSvg } from "../src/appearance/lib/gtk-shapes.ts";
+import { gtk3Pictures } from "../src/appearance/lib/gtk3-rules.ts";
 import { halfThere } from "../src/appearance/lib/gtk4-rules.ts";
 
 test("a file a crash zero-filled gets its NUL bytes dropped, not kept forever", () => {
@@ -71,16 +72,47 @@ test("a pebble behind a window not in front is half there", () => {
   expect(halfThere("#62657C")).toBe("#62657C7F");
 });
 
-test("GTK 3's block paints the mode in force", () => {
+test("GTK 3's block paints the mode in force: the pebble a picture in the buttons' box, each lit shape its glyph", () => {
   for (const dark of [false, true]) {
-    const lights = WINDOW_LIGHTS[dark ? "dark" : "light"];
+    const mode = dark ? "dark" : "light";
+    const lights = WINDOW_LIGHTS[mode];
     const block = dashiBlock(3, { dark, radius: 12, accent: null });
+    expect(block).toContain(
+      `headerbar > box.left { background-image: url("dashi/pebble-${mode}.svg"); background-size: 64px 22px; background-position: 2px center; background-repeat: no-repeat; }`,
+    );
+    expect(block).toContain(`headerbar > box.left:backdrop { background-image: url("dashi/pebble-${mode}-behind.svg"); }`);
     expect(block).toContain(
       `headerbar button.titlebutton.close { min-width: 12px; min-height: 12px; border-radius: 7px; background-image: none; background-color: ${lights.rest}; }`,
     );
     expect(block).toContain(
-      `headerbar button.titlebutton.close:hover { background-image: none; background-color: ${lights.close}; border-color: ${lights.close}; }`,
+      `headerbar button.titlebutton.close:hover { background-image: url("dashi/close-${mode}.svg"); background-color: ${lights.close}; border-color: ${lights.close}; }`,
     );
+    expect(block).toContain(
+      `headerbar button.titlebutton.maximize:hover { background-image: url("dashi/maximize-${mode}.svg"); background-color: ${lights.zoom}; border-color: ${lights.zoom}; }`,
+    );
+    expect(block).toContain(`headerbar button.titlebutton.minimize:hover { background-image: none; background-color: ${lights.minimize};`);
     expect(block).toContain(`background-color: ${lights.inactive}; border-color: transparent; }`);
   }
+});
+
+test("GTK 3's pictures are comp's pebble and glyphs, written once beside its gtk.css", () => {
+  const pictures = gtk3Pictures();
+  expect(Object.keys(pictures).sort()).toEqual(
+    ["light", "dark"].flatMap((mode) => [`close-${mode}.svg`, `maximize-${mode}.svg`, `pebble-${mode}-behind.svg`, `pebble-${mode}.svg`]).sort(),
+  );
+  expect(pictures["pebble-light.svg"]).toBe(pebbleSvg(WINDOW_LIGHTS.light.pebble, WINDOW_LIGHTS.light.edge, false));
+  expect(pictures["pebble-light.svg"]).toContain('width="256" height="88" viewBox="0 0 64 22"');
+  expect(pictures["pebble-light.svg"]).toContain('rx="11" fill="#FFFFFF" fill-opacity="0.85"');
+  expect(pictures["pebble-light-behind.svg"]).toContain('fill="#FFFFFF" fill-opacity="0.43"');
+  expect(pictures["pebble-dark.svg"]).toContain('stroke="#FFFFFF" stroke-opacity="0.1"');
+  expect(pictures["close-dark.svg"]).toBe(glyphSvg("close", WINDOW_LIGHTS.dark.glyph) ?? "");
+
+  const written = new Map<string, string>();
+  const files = { read: (path: string) => written.get(path) ?? null, write: (path: string, text: string) => void written.set(path, text) };
+  const paths = { 4: "/home/alexk/.config/gtk-4.0/gtk.css", 3: "/home/alexk/.config/gtk-3.0/gtk.css" } as const;
+  const first = syncGtkCss({ dark: false, radius: 12, accent: null }, paths, files);
+  expect(first).toContain("/home/alexk/.config/gtk-3.0/dashi/pebble-light.svg");
+  expect(first).toContain("/home/alexk/.config/gtk-3.0/dashi/close-dark.svg");
+  expect(first.filter((path) => path.includes("gtk-4.0/dashi"))).toEqual([]);
+  expect(syncGtkCss({ dark: false, radius: 12, accent: null }, paths, files)).toEqual([]);
 });
