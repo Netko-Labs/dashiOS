@@ -1,8 +1,27 @@
-/** The rows of Appearance and Wallpaper. */
+/**
+ * The rows of Appearance, Accessibility and Wallpaper. Accessibility's (D1164) keep their place in this list, so the
+ * agents' settings keep their order; a row's pane is its id's first part.
+ */
 
 import { ACCENT_CHOICES, accentLabel, DEFAULT_ACCENT, DEFAULT_TEXT_SIZE, isAccentName, TEXT_SIZES } from "@dashi/ui";
 import { CORNER_NAMES, type CornerName, DEFAULT_CORNERS, DEFAULT_POINTER_SIZE, POINTER_SIZES } from "../../shared/appearance/index.ts";
-import { BATTERY, CLOCK, CONTRAST, CORNER, DISPLAY, IMAGE, LOCK, MOON, MOTION, POINTER, RING, SLIDERS, SUN, TEXT } from "../../shared/settings/index.ts";
+import {
+  BATTERY,
+  CLOCK,
+  CONTRAST,
+  CORNER,
+  DISPLAY,
+  IMAGE,
+  LOCK,
+  MOON,
+  MOTION,
+  POINTER,
+  RING,
+  SLIDERS,
+  SUN,
+  TEXT,
+  TOGGLE,
+} from "../../shared/settings/index.ts";
 import { DEFAULT_WALLPAPER_MODE } from "../../wallpaper/catalog.ts";
 import type { Binding, ChoiceOption, RowDef } from "./types.ts";
 import { choiceSchema, flag, storedChoice, storedSwitch } from "./values.ts";
@@ -124,7 +143,7 @@ export const APPEARANCE_ROWS = [
     agent: "pointer_size",
   },
   {
-    id: "appearance/text-size",
+    id: "accessibility/text-size",
     glyph: TEXT,
     title: "Text size",
     detail: "The launcher grows with it, and so do apps that follow GNOME's text size.",
@@ -136,7 +155,7 @@ export const APPEARANCE_ROWS = [
     agent: "text_size",
   },
   {
-    id: "appearance/reduce-motion",
+    id: "accessibility/reduce-motion",
     glyph: MOTION,
     title: "Reduce motion",
     detail: "Windows open, close, minimize, and move without animation.",
@@ -146,7 +165,7 @@ export const APPEARANCE_ROWS = [
     agent: "reduce_motion",
   },
   {
-    id: "appearance/reduce-transparency",
+    id: "accessibility/reduce-transparency",
     glyph: SLIDERS,
     title: "Reduce transparency",
     detail: "Menus, the bar and the Dock turn solid.",
@@ -156,13 +175,22 @@ export const APPEARANCE_ROWS = [
     agent: "reduce_transparency",
   },
   {
-    id: "appearance/increase-contrast",
+    id: "accessibility/increase-contrast",
     glyph: CONTRAST,
     title: "Increase contrast",
     detail: "Glass, cards and tiles keep an edge you can see.",
     keywords: ["contrast", "high contrast", "edges", "borders", "outlines", "low vision", "accessibility"],
     kind: "switch",
     value: storedSwitch("appearance", "increaseContrast", false),
+  },
+  {
+    id: "accessibility/words-and-shapes",
+    glyph: TOGGLE,
+    title: "Add words and shapes",
+    detail: "Every switch shows a mark: a bar when on, a ring when off.",
+    keywords: ["on off labels", "switch labels", "shapes", "colour blind", "color blind", "accessibility"],
+    kind: "switch",
+    value: storedSwitch("appearance", "wordsAndShapes", false),
   },
   {
     id: "appearance/tint-glass",

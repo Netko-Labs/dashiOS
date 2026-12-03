@@ -59,3 +59,12 @@ export const RESTART = svg(stroke("M12.6 8.6A4.7 4.7 0 1 1 11.2 4.7", 1.6) + str
 export const SHUT_DOWN = svg(stroke("M8 2.2v5.4", 1.6) + stroke("M4.9 4.4a4.8 4.8 0 1 0 6.2 0", 1.6));
 /** Wi-Fi: three arcs, one over the other (the lock's status, LK-4). */
 export const WIFI = svg(stroke("M2.2 6.2a8.2 8.2 0 0 1 11.6 0", 1.5) + stroke("M4.4 8.6a5 5 0 0 1 7.2 0", 1.5) + stroke("M6.6 11a1.9 1.9 0 0 1 2.8 0", 1.5));
+
+/** An eye: a password shown (the sign-in field's reveal, D1164). */
+export const EYE = svg(`${stroke("M1.5 8s2.4-4.6 6.5-4.6S14.5 8 14.5 8s-2.4 4.6-6.5 4.6S1.5 8 1.5 8z", 1.4)}<circle cx="8" cy="8" r="2.1" fill="#000"/>`);
+/** An eye struck through: a password hidden again. */
+export const EYE_OFF = svg(
+  `${stroke("M1.5 8s2.4-4.6 6.5-4.6S14.5 8 14.5 8s-2.4 4.6-6.5 4.6S1.5 8 1.5 8z", 1.4)}<circle cx="8" cy="8" r="2.1" fill="#000"/>${stroke("M2.6 2.6l10.8 10.8", 1.5)}`,
+);
+/** A person with open arms: Accessibility (the lock's and the login's bead, D1164; Settings' pane). */
+export const ACCESS = svg(`<circle cx="8" cy="2.9" r="1.45" fill="#000"/>${stroke("M2.8 5.9l5.2 1 5.2-1M8 6.9v3.2M8 10.1l-2.4 4.1M8 10.1l2.4 4.1", 1.5)}`);

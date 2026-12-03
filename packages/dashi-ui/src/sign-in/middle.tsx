@@ -7,7 +7,7 @@
 
 import { Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
-import { LOCK_SCREEN, type LoginColors, TYPE } from "../theme/index.ts";
+import { LOCK_SCREEN, type LoginColors, useType } from "../theme/index.ts";
 import { Breath } from "./breath.tsx";
 import { FaceBead, FaceName } from "./face.tsx";
 import { SignInField, type SignInFieldProps } from "./field.tsx";
@@ -43,6 +43,8 @@ const { reach, rest } = LOCK_SCREEN;
 
 export function SignInMiddle(props: SignInMiddleProps): ReactNode {
   const { colors, fieldOpacity = 1, lineOpacity = 1, shake = 0 } = props;
+  // Text size reaches the sign-in (D1164): the line under the field grows with it.
+  const type = useType();
   return (
     <View testID="lock-who" style={{ flexDirection: "column", alignItems: "center" }}>
       <FaceBead name={props.name} picture={props.picture} size={props.face ?? reach.face} colors={colors} display={props.display} />
@@ -65,7 +67,7 @@ export function SignInMiddle(props: SignInMiddleProps): ReactNode {
           accessibilityLiveRegion={props.error ? "assertive" : "polite"}
           style={{ marginTop: reach.lineGap, alignItems: "center", opacity: lineOpacity }}
         >
-          <Text style={{ fontSize: TYPE.body.size, lineHeight: TYPE.body.line, color: props.error ? colors.wrong : colors.muted }}>{props.hint}</Text>
+          <Text style={{ fontSize: type.body.size, lineHeight: type.body.line, color: props.error ? colors.wrong : colors.muted }}>{props.hint}</Text>
           {props.below}
         </View>
       ) : null}

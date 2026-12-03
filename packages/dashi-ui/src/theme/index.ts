@@ -18,6 +18,7 @@ export {
   useDark,
   useIncreaseContrast,
   useSessionDark,
+  useWordsAndShapes,
 } from "./appearance.ts";
 export {
   CAPTURE_AREA,

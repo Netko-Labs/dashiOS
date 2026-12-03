@@ -9,7 +9,7 @@
  * one takes over, and a restarted shell does the same at startup.
  */
 
-import { TextSelectionLook } from "@dashi/ui";
+import { type AccessChoices, TextSelectionLook } from "@dashi/ui";
 import { type NativeHostTransport, type NativeRoot, render } from "@mirinjs/metal";
 import { activeScreen } from "../active-screen.ts";
 import type { Compositor } from "../compositor/index.ts";
@@ -50,6 +50,8 @@ export type LockCompositor = Pick<Compositor, "session" | "outputs" | "windows" 
 export interface LockNeeds extends LookSources {
   /** The lock is up (true) or about to go (false): its own glass then (glass-style.ts), the idle clock's short pause. */
   locked?: (locked: boolean) => void;
+  /** The Accessibility bead changed the person's settings (D1164): Text size, Increase contrast, Reduce transparency or motion. */
+  setAccess?: (change: Partial<AccessChoices>) => void;
 }
 
 export class LockController {
@@ -168,6 +170,7 @@ export class LockController {
           waitMs={() => this.attempts.waitMs()}
           // The Dashi menu's own path: logind on a real session, refused anywhere else.
           onPower={(what) => runPower(what)}
+          {...(this.needs.setAccess ? { onAccess: this.needs.setAccess } : {})}
         />
       </TextSelectionLook>,
       host,

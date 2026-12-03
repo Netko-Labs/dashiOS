@@ -5,6 +5,7 @@
  * and the wallpaper the clock takes its colour from.
  */
 
+import { DEFAULT_TEXT_SIZE } from "@dashi/ui";
 import { isPhotoPath } from "../../shared/settings/index.ts";
 import type { Network } from "../../system/index.ts";
 import { DEFAULT_WALLPAPER_MODE, lockChoice, type WallpaperChoice, wallpaperSource } from "../../wallpaper/index.ts";
@@ -16,7 +17,7 @@ import { layoutLabel } from "./status.tsx";
 /** The parts of settings.json the lock reads. */
 export interface LockSettingsData {
   lockScreen?: LockScreenSettings;
-  appearance?: { reduceMotion?: boolean; reduceTransparency?: boolean };
+  appearance?: { reduceMotion?: boolean; reduceTransparency?: boolean; increaseContrast?: boolean; textSize?: number };
   keyboard?: { layout?: string };
   wallpaper?: Omit<WallpaperChoice, "mode"> & { mode?: WallpaperChoice["mode"] };
 }
@@ -52,6 +53,12 @@ export function lookOf(data: LockSettingsData, network: Network | null): LockLoo
     reduceTransparency: data.appearance?.reduceTransparency === true,
     photo: isPhotoPath(choiceOf(data).path),
     status: { layout: layoutLabel(data.keyboard?.layout), network },
+    access: {
+      textSize: data.appearance?.textSize ?? DEFAULT_TEXT_SIZE,
+      increaseContrast: data.appearance?.increaseContrast === true,
+      reduceTransparency: data.appearance?.reduceTransparency === true,
+      reduceMotion: data.appearance?.reduceMotion === true,
+    },
   };
 }
 

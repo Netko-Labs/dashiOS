@@ -10,7 +10,7 @@ import { Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { Frosted } from "../frosted.tsx";
 import { Picture } from "../picture.tsx";
-import { type LoginColors, pill, TYPE, WEIGHT } from "../theme/index.ts";
+import { type LoginColors, pill, useType, WEIGHT } from "../theme/index.ts";
 
 /** The initials' size, a share of the face's (15 on 40, LK-1's table). */
 export const INITIALS = 0.375;
@@ -57,10 +57,11 @@ export function FaceBead({ name, picture, size, colors, display, testID = "lock-
 
 /** The name under the face (Inter SemiBold 15). */
 export function FaceName({ name, colors }: { name: string; colors: LoginColors }): ReactNode {
+  const type = useType();
   return (
     <Text
       numberOfLines={1}
-      style={{ fontSize: TYPE.heading.size, lineHeight: TYPE.heading.line, fontWeight: WEIGHT.semibold, color: colors.ink, textAlign: "center" }}
+      style={{ fontSize: type.heading.size, lineHeight: type.heading.line, fontWeight: WEIGHT.semibold, color: colors.ink, textAlign: "center" }}
     >
       {name}
     </Text>

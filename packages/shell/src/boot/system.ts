@@ -4,6 +4,7 @@
  * screen sharing, the portal's grants, and polkit's password sheet.
  */
 
+import type { AccessChoices } from "@dashi/ui";
 import { LockWatch } from "../agents/index.ts";
 import { type BluetoothSetup, chooseBluetooth } from "../bluetooth/index.ts";
 import type { Compositor } from "../compositor/index.ts";
@@ -102,7 +103,13 @@ export function startGuards({ compositor, look, settingsStore, systemStore, deve
     // The pointer moving after a short pause reaches to sign in (LK-4): the idle clock says the person is back.
     void look.idle?.watchReturn(on ? LOCK_RETURN_SECONDS : 0);
   };
-  const lockNeeds = { settings: settingsStore, ...(systemStore ? { system: systemStore } : {}), locked };
+  const lockNeeds = {
+    settings: settingsStore,
+    ...(systemStore ? { system: systemStore } : {}),
+    locked,
+    // The lock's Accessibility bead writes the person's own settings (D1164): everything follows them at once.
+    setAccess: (change: Partial<AccessChoices>) => settingsStore.patch("appearance", change),
+  };
   const lockScreen = compositor ? new LockController(compositor, lockNeeds) : null;
   void lockScreen?.resume();
   // Only a checkout's session can ask for it: the installed dashi-session clears the variable.

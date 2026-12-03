@@ -139,6 +139,12 @@ export { SHEET_MARGIN, SHEET_RADIUS, Sheet, SheetCard, type SheetPlace, type She
 export { KEY_GLYPHS, Shortcut, shortcutParts } from "./shortcut.tsx";
 export { railTip, SIDEBAR, SIDEBAR_ROW_HEIGHT, SidebarItem, type SidebarItemProps } from "./sidebar.tsx";
 export {
+  ACCESS_MENU,
+  ACCESS_SWITCHES,
+  AccessBead,
+  type AccessBeadProps,
+  type AccessChoices,
+  type AccessSwitch,
   Breath,
   FaceBead,
   type FaceBeadProps,
@@ -160,6 +166,7 @@ export {
   LoginBackdrop,
   LoginScreen,
   type LoginScreenProps,
+  nextTextSize,
   PeopleList,
   type PeopleListProps,
   type Person,
@@ -167,12 +174,14 @@ export {
   type PowerAction,
   PowerBead,
   type PowerBeadProps,
+  REVEAL,
   SignInField,
   type SignInFieldProps,
   SignInMiddle,
   type SignInMiddleProps,
   SignInSheet,
   type SignInSheetProps,
+  TEXT_SIZE_WORDS,
 } from "./sign-in/index.ts";
 export { Slider, type SliderProps } from "./slider.tsx";
 export {

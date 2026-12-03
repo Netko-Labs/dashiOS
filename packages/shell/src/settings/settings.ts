@@ -181,6 +181,7 @@ export function parseSettings(value: unknown): Loaded {
   settings.appearance.reduceMotion = appearance.reduceMotion ?? false;
   settings.appearance.reduceTransparency = appearance.reduceTransparency ?? false;
   settings.appearance.increaseContrast = appearance.increaseContrast ?? false;
+  settings.appearance.wordsAndShapes = appearance.wordsAndShapes ?? false;
   settings.appearance.glassForApps = appearance.glassForApps ?? true;
   settings.appearance.otherIcons = appearance.otherIcons ?? "glass";
   settings.appearance.otherIconsApps = appearance.otherIconsApps ?? {};

@@ -9,8 +9,9 @@
  * text-size.ts), how round windows are (`appearance.cornerRadius`; the
  * shell follows the file, so a pick shows on the open windows at once), the
  * pointer's size (`appearance.pointerSize`, pointer.ts); and on a card of
- * their own, reducing motion and the ring round the focused window
- * (`appearance.highlightActiveWindow`, appearance/window-style.ts).
+ * their own, the ring round the focused window (`appearance.highlightActiveWindow`,
+ * appearance/window-style.ts) and the glass. Text size, Reduce motion, Reduce
+ * transparency and Increase contrast are Accessibility's (D1164).
  */
 
 import { CLEAR, DARK_CONTROLS, DEFAULT_ACCENT, LIGHT_CONTROLS, PictureChoice, RADIUS, SHADOW, SPACE, toneOf, useAccent, useDark } from "@dashi/ui";
@@ -20,6 +21,7 @@ import { AUTO_DARK_FROM, AUTO_DARK_TO } from "../appearance/auto.ts";
 import { DEFAULT_CORNERS, isCornerName } from "../shared/appearance/index.ts";
 import { Caption, Group } from "../shared/cards/index.ts";
 import { type FlagsStore, useFlags } from "../shared/control-center/index.ts";
+import { paneTitle } from "../shared/settings/index.ts";
 import { useSettings } from "./hooks.ts";
 import { AccentCard } from "./lib/accent/card.tsx";
 import { clockLabel } from "./lib/night.ts";
@@ -224,19 +226,13 @@ export function AppearancePane({ flags, settings }: { flags: FlagsStore; setting
             detail="Automatic's hours. Light the rest of the day."
           />
         )}
-        <Setting id="appearance/text-size" detail={null} stack={false} control="appearance-text-size" />
         <Setting id="appearance/window-corners" detail={null} stack={false}>
           <CornerChoices settings={settings} />
         </Setting>
         <Setting id="appearance/pointer-size" detail={null} stack={false} control="appearance-pointer-size" />
       </Group>
-      <Group testID="appearance-motion">
-        <Setting id="appearance/reduce-motion" detail="Fades instead of springs." control="appearance-reduce-motion" />
-        <Setting id="appearance/highlight-active-window" control="appearance-highlight-window" />
-      </Group>
       <Group testID="appearance-glass">
-        <Setting id="appearance/reduce-transparency" control="appearance-reduce-transparency" />
-        <Setting id="appearance/increase-contrast" control="appearance-increase-contrast" />
+        <Setting id="appearance/highlight-active-window" control="appearance-highlight-window" />
         <Setting id="appearance/glass-for-apps" control="appearance-glass-for-apps" />
         <Setting id="appearance/other-icons" control="appearance-other-icons" />
       </Group>
@@ -246,4 +242,31 @@ export function AppearancePane({ flags, settings }: { flags: FlagsStore; setting
       </Caption>
     </Page>
   );
+}
+
+/**
+ * Accessibility (decisions.md D1164; the roast's `mock-pane`): second in the sidebar, one click from the top, every
+ * switch a person may need to see the screen, in plain words: Text size, Increase contrast, Reduce transparency,
+ * Add words and shapes, Reduce motion. They were Appearance's, Reduce motion under its fold, and a person had to know
+ * the word to find them. The lock and the login screen offer the same switches on their Accessibility bead.
+ */
+export function AccessibilityPane() {
+  return (
+    <Page title={paneTitle("accessibility")}>
+      <Caption above>Seeing</Caption>
+      <Group testID="accessibility-seeing">
+        <Setting id="accessibility/text-size" detail={null} stack={false} control="accessibility-text-size" />
+        <Setting id="accessibility/increase-contrast" control="accessibility-increase-contrast" />
+        <Setting id="accessibility/reduce-transparency" control="accessibility-reduce-transparency" />
+        <Setting id="accessibility/words-and-shapes" control="accessibility-words-and-shapes" />
+        <Setting id="accessibility/reduce-motion" control="accessibility-reduce-motion" />
+      </Group>
+      <Caption>The lock and the login screen have these too, on the Accessibility bead beside power.</Caption>
+    </Page>
+  );
+}
+
+/** Appearance, or Accessibility beside it (D1164): the two panes of how the desktop looks and reads. */
+export function LookPane({ id, flags, settings }: { id: "appearance" | "accessibility"; flags: FlagsStore; settings: SettingsStore }) {
+  return id === "accessibility" ? <AccessibilityPane /> : <AppearancePane flags={flags} settings={settings} />;
 }

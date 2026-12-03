@@ -13,20 +13,20 @@ import { PANES, type PaneId, type PaneInfo } from "../shared/settings/index.ts";
 /** Other words for each pane, lowercase; panes not listed answer to their title only. */
 export const PANE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   recent: ["undo", "history", "changes", "changed", "who changed"],
-  appearance: [
-    "dark mode",
-    "light mode",
-    "theme",
-    "accent",
-    "corners",
-    "reduce motion",
-    "highlight",
-    "active window",
-    "focus ring",
+  appearance: ["dark mode", "light mode", "theme", "accent", "corners", "highlight", "active window", "focus ring"],
+  accessibility: [
+    "a11y",
+    "low vision",
     "text size",
     "font size",
     "bigger text",
     "larger text",
+    "contrast",
+    "reduce motion",
+    "reduce transparency",
+    "colour blind",
+    "color blind",
+    "on off labels",
   ],
   wallpaper: ["background", "desktop picture", "live wallpaper"],
   displays: ["display", "monitor", "screen", "resolution", "scale", "refresh rate", "rotation", "arrangement"],
@@ -55,7 +55,8 @@ export const PANE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
 /** What each pane holds, in a few words after its name on the launcher's row (VS-2: the same line). */
 export const PANE_DETAILS: Readonly<Record<PaneId, string>> = {
   recent: "what changed and who changed it",
-  appearance: "Dark Mode, corners, text size",
+  appearance: "Dark Mode, accent, corners",
+  accessibility: "text size, contrast, motion",
   wallpaper: "desktop picture",
   displays: "resolution, scale, arrangement",
   "desktop-dock": "Dock, Desktops, full screen",

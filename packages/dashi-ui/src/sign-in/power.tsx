@@ -11,7 +11,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { Frosted } from "../frosted.tsx";
 import { RESTART, SHUT_DOWN, SLEEP } from "../glyphs.ts";
 import { MENU } from "../menu-place.ts";
-import { CLEAR, LOCK_SCREEN, type LoginColors, pill, SPACE, TYPE } from "../theme/index.ts";
+import { CLEAR, LOCK_SCREEN, type LoginColors, pill, SPACE, scaled, useTextSize, useType } from "../theme/index.ts";
 
 export type PowerAction = "sleep" | "restart" | "shutdown";
 
@@ -87,6 +87,8 @@ export function PowerBead({ onPower, colors, opacity = 1 }: PowerBeadProps): Rea
 
 function PowerRow({ label, glyph, colors, onPress, testID }: { label: string; glyph: string; colors: LoginColors; onPress: () => void; testID: string }) {
   const [over, setOver] = useState(false);
+  const type = useType();
+  const size = useTextSize();
   return (
     <View
       testID={testID}
@@ -96,7 +98,7 @@ function PowerRow({ label, glyph, colors, onPress, testID }: { label: string; gl
       onPress={onPress}
       onHoverChange={setOver}
       style={{
-        height: MENU.row,
+        height: scaled(MENU.row, size),
         paddingHorizontal: MENU.inset,
         borderRadius: MENU.rowRadius,
         flexDirection: "row",
@@ -105,8 +107,8 @@ function PowerRow({ label, glyph, colors, onPress, testID }: { label: string; gl
         backgroundColor: over ? colors.button : CLEAR,
       }}
     >
-      <Svg markup={glyph} size={TYPE.body.size} color={colors.ink} />
-      <Text style={{ fontSize: TYPE.body.size, color: colors.ink }}>{label}</Text>
+      <Svg markup={glyph} size={type.body.size} color={colors.ink} />
+      <Text style={{ fontSize: type.body.size, color: colors.ink }}>{label}</Text>
     </View>
   );
 }

@@ -8,7 +8,7 @@ import { SliderTile } from "../src/panel/slider-tile.tsx";
 import { WideTile } from "../src/panel/tiles.tsx";
 import { SearchField } from "../src/search-field.tsx";
 import { Segmented } from "../src/segmented.tsx";
-import { INKS_SWITCH, PANEL_SWITCH, SWITCH, Switch } from "../src/switch.tsx";
+import { INKS_SWITCH, PANEL_SWITCH, SWITCH, SWITCH_MARK, Switch } from "../src/switch.tsx";
 import { Appearance, setAppearanceSource } from "../src/theme/appearance.ts";
 import { CLEAR } from "../src/theme/colors.ts";
 import { contrastRatio } from "../src/theme/contrast.ts";
@@ -122,5 +122,30 @@ test("Increase contrast gives a tile a 3:1 edge: the control edge for its hairli
   }
   const { node, root } = await sent(<WideTile look={look("plain", true)} onToggle={noop} />);
   expect(node("plain")?.props.borderColor).toBe(LIGHT_CONTROLS.tileEdge);
+  root.unmount();
+});
+
+test("Add words and shapes: every switch shows its mark, a bar when on and a ring when off (D1164)", async () => {
+  setAppearanceSource({ subscribe: () => () => {}, isDark: () => false, wordsAndShapes: () => true });
+  try {
+    const { node, root } = await sent(
+      <View>
+        <Switch testID="on" on label="Wi-Fi" onChange={noop} />
+        <Switch testID="off" look="panel" on={false} label="Wi-Fi" onChange={noop} />
+      </View>,
+    );
+    // On, a bar 1.5 wide in the room left of the knob, in the on ink; off, a ring in the outline's colour.
+    const on = (node("on")?.children ?? []).filter((child) => typeof child !== "string" && child.props.absolute === true);
+    expect(on.map((child) => (typeof child === "string" ? null : child.props))).toMatchObject([{ width: SWITCH_MARK.bar, background: "#FFFFFF" }]);
+    const off = (node("off")?.children ?? []).filter((child) => typeof child !== "string" && child.props.absolute === true);
+    expect(off.map((child) => (typeof child === "string" ? null : child.props))).toMatchObject([
+      { borderWidth: SWITCH_MARK.line, borderColor: LIGHT_CONTROLS.muted },
+    ]);
+    root.unmount();
+  } finally {
+    setAppearanceSource({ subscribe: () => () => {}, isDark: () => false });
+  }
+  const { node, root } = await sent(<Switch testID="plain" on label="Wi-Fi" onChange={noop} />);
+  expect((node("plain")?.children ?? []).length).toBe(1);
   root.unmount();
 });

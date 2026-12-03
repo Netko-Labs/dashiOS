@@ -48,7 +48,7 @@ function screen(onPower: (what: PowerAction) => void, chosen: string[] = []) {
   return { host, root };
 }
 
-test("Tab goes from the field to power, then the people; power opens Sleep, Restart… and Shut Down…, the last two asking first", async () => {
+test("Tab goes from the field to its reveal, power, then the people; power opens Sleep, Restart… and Shut Down…, the last two asking first", async () => {
   const asked: PowerAction[] = [];
   const { host, root } = screen((what) => asked.push(what));
   await settle();
@@ -56,7 +56,8 @@ test("Tab goes from the field to power, then the people; power opens Sleep, Rest
   await settle();
   const order = stops(JSON.parse(host.last()) as Node);
   expect(order[0]?.type).toBe("input");
-  expect(order[1]?.props.id).toBe(root.nodeId("login-power"));
+  expect(order[1]?.props.id).toBe(root.nodeId("login-reveal"));
+  expect(order[2]?.props.id).toBe(root.nodeId("login-power"));
   expect(order.at(-1)?.props.id).toBe(root.nodeId("login-person-sam"));
   host.emit({ type: "press", nodeId: root.nodeId("login-power") ?? "" });
   await settle();

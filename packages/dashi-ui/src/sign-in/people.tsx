@@ -6,7 +6,7 @@
 
 import { Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
-import { CLEAR, LOCK_SCREEN, type LoginColors, RADIUS, SPACE, TYPE, WEIGHT } from "../theme/index.ts";
+import { CLEAR, LOCK_SCREEN, type LoginColors, RADIUS, SPACE, useType, WEIGHT } from "../theme/index.ts";
 import { FaceBead } from "./face.tsx";
 
 export interface Person {
@@ -28,6 +28,7 @@ export interface PeopleListProps {
 }
 
 export function PeopleList({ people, chosen, chosenNote, onChoose, colors, display }: PeopleListProps): ReactNode {
+  const type = useType();
   if (people.length < 2) return null;
   const { person } = LOCK_SCREEN.reach;
   return (
@@ -52,8 +53,8 @@ export function PeopleList({ people, chosen, chosenNote, onChoose, colors, displ
         >
           <FaceBead name={each.name} picture={each.picture} size={person} colors={colors} display={display} testID={`login-person-face-${each.key}`} />
           <View style={{ flexDirection: "column" }}>
-            <Text style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: colors.ink }}>{each.name}</Text>
-            {each.key === chosen && chosenNote ? <Text style={{ fontSize: TYPE.secondary.size, color: colors.muted }}>{chosenNote}</Text> : null}
+            <Text style={{ fontSize: type.body.size, fontWeight: WEIGHT.semibold, color: colors.ink }}>{each.name}</Text>
+            {each.key === chosen && chosenNote ? <Text style={{ fontSize: type.secondary.size, color: colors.muted }}>{chosenNote}</Text> : null}
           </View>
         </View>
       ))}

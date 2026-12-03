@@ -12,16 +12,16 @@ test("the sidebar's groups: the look first with no label, then Connect, This lap
   expect(GROUP_LABELS.look).toBeNull();
 });
 
-test("the panes the design drew come first in their groups, in its order", () => {
+test("the panes the design drew come first in their groups, in its order; Accessibility second, one click from the top (D1164)", () => {
   const [look, connect, laptop, you] = paneGroups().map((group) => ids(group.panes));
-  expect(look?.slice(0, 5)).toEqual(["appearance", "wallpaper", "displays", "desktop-dock", "control-center"]);
+  expect(look?.slice(0, 6)).toEqual(["appearance", "accessibility", "wallpaper", "displays", "desktop-dock", "control-center"]);
   expect(connect).toEqual(["network", "bluetooth", "sound"]);
   expect(laptop?.slice(0, 4)).toEqual(["battery", "graphics", "keyboard", "trackpad"]);
   expect(you?.slice(0, 4)).toEqual(["users", "passwords", "agents", "privacy"]);
 });
 
 test("every pane is in the sidebar once, Recently changed included, and named as drawn", () => {
-  expect(SIDEBAR_PANES.length).toBe(25);
+  expect(SIDEBAR_PANES.length).toBe(26);
   expect(new Set(ids(SIDEBAR_PANES)).size).toBe(SIDEBAR_PANES.length);
   expect(paneGroups().flatMap((group) => ids(group.panes))).toEqual(ids(PANES));
   const title = (id: string) => PANES.find((pane) => pane.id === id)?.title;

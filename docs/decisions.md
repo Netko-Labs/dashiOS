@@ -11370,3 +11370,24 @@ short words, as the rulebook is written.
 - **Why:** the time is the first thing a person with low vision reads on the lock; the plate shows only where it is
   needed, so the photo stays the photo everywhere else.
 - **Undo:** revert the commit (`plateFor` back to `floorShift`, no `ClockPlate`, the preview's mauve text, the raw title).
+
+### D1164. [X4] Accessibility is a pane, second in Settings; the lock and the login have its bead; the password can be shown
+
+- **Date:** 2026-12-02. `v10/r-access` (the roast's X4, `mock-pane`; reversible; `shared/settings/panes.ts`,
+  `settings-app/appearance.tsx` `AccessibilityPane`, the rows' ids, `@dashi/ui` `sign-in/access.tsx` and `field.tsx`,
+  the switch's marks, the lock's `onAccess`, the greeter's `access.ts`).
+- **Question:** Text size, Reduce motion and Reduce transparency lived inside Appearance, Reduce motion under its fold;
+  there was no place to ask for help, and the lock and the login screen had no way to turn anything on before the
+  password (LK-4 named an Accessibility bead, D985, never built); the password field showed one dot and no reveal.
+- **Choice:** a pane, Accessibility, second in the sidebar (sapphire, a person with open arms), Seeing: Text size,
+  Increase contrast, Reduce transparency, Add words and shapes, Reduce motion; the rows keep their place in the
+  registry (only their ids say `accessibility/`), so agents' settings keep their order and names. Add words and
+  shapes is new: every switch shows a mark beside its knob, a bar when on and a ring when off (iOS's on/off labels
+  are the idea; X2 already says On and Off on Control Center's tiles). The bead sits before power: on the lock it
+  writes the person's own settings (everything follows at once); on the login screen, where nobody has settings, it
+  holds the login screen's own Text size, Increase contrast and Reduce transparency (no Reduce motion: nothing moves
+  there), for as long as it shows. The field's eye shows the password and hides it again; it hides whenever the field
+  goes. The Keyboard section (the ring always shown, Sticky keys) is not built: the ring needs mirin's focus to keep
+  showing after a click and Sticky keys the compositor's latch, and a dead switch is worse than none (CC-2's rule).
+- **Why:** the person who most needs these must find them without knowing their names, and before signing in.
+- **Undo:** revert the commit: the rows' ids back to `appearance/…` in Appearance's cards, no pane, no bead, no eye.

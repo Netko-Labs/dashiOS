@@ -6,7 +6,7 @@
  * asks for the password and then opens it; the live card's buttons work without it.
  */
 
-import { LOCK_CLOCK, loginColors, type PowerAction, useDark } from "@dashi/ui";
+import { type AccessChoices, LOCK_CLOCK, loginColors, type PowerAction, useDark } from "@dashi/ui";
 import { View, type WindowKeyInfo } from "@mirinjs/metal";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { formatLongDay, useClockPrefs, useMinuteClock, usesHour24 } from "../../shared/time/index.ts";
@@ -33,6 +33,8 @@ export interface LockLookState {
   /** A person's photo behind the lock (dimmed a fifth by night). */
   photo: boolean;
   status: Omit<LockStatus, "battery">;
+  /** What the Accessibility bead holds: the person's own settings (D1164). */
+  access: AccessChoices;
 }
 
 export interface LockLook {
@@ -53,6 +55,8 @@ export interface LockScreenProps {
   onSubmit: (password: string) => Promise<Verdict>;
   waitMs: () => number;
   onPower?: (what: PowerAction) => void;
+  /** The Accessibility bead changed one of the person's settings (D1164). */
+  onAccess?: (change: Partial<AccessChoices>) => void;
 }
 
 /** A key that types: one character, not a control. */
@@ -111,6 +115,7 @@ export function LockScreen(props: LockScreenProps) {
           status={{ ...look.status, battery: sources.battery }}
           you={youOf(props, signIn)}
           {...(props.onPower ? { onPower: props.onPower } : {})}
+          {...(props.onAccess ? { access: { choices: look.access, onChange: props.onAccess } } : {})}
           onCard={(kind) => press(widgetInfo(kind)?.name ?? "it", openerFor(kind))}
           onLive={() => content.live && press(content.live.title, liveOpener(content.live.thing.key))}
           onAct={act}
