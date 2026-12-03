@@ -11392,3 +11392,18 @@ short words, as the rulebook is written.
   is measured over "00:00" as drawn, and the lock is another part's this round.
 - **Undo:** drop `fontVariant` from the kit's readers (or the host's `tabularFigures`); `SidebarSection` back to a 2
   gap and 10 under; Settings' `SIDEBAR.rowGap` 1, `label` 22 in capitals; Files' `setTitle`; the two captions.
+
+### D1107. Density (Comfortable and Compact) waits for its mockup
+
+- **Date:** 2026-12-02. `v10/r-type` (T6, the roast's power-user critic; reversible: nothing built).
+- **Question:** the power-user critic asked for Appearance › Density: Compact rows of 32, a 260 sidebar sized to its
+  longest label, two-column Settings pages, one-row widgets with 20 pt numbers, and Keep Awake's page as one row of
+  chips. Build it this round, after T1 to T5?
+- **Choice:** not yet. The critic drew no mockup for it ("the three above carry the argument"), and the owner reviews a
+  design before a visible change is built: a second size of every Settings row, the sidebar, the widgets and a page
+  is a design of its own, not a measure to guess. Keep Awake's page is being rebuilt as its menu this round (M5), so a
+  Compact page now would be drawn twice. T2 and T3 already take the cheap part of it: sidebars 32 apart and facts in
+  36 rows.
+- **Cost:** a person who wants more on screen waits for the next round.
+- **Undo:** none needed; to build it, draw Compact beside Comfortable for Settings, the widgets and Keep Awake's page
+  (after M5) and bring it to the owner first.
