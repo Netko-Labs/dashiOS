@@ -50,12 +50,13 @@ export interface Look {
   gtkCorners: CornerFeed;
   wallpaper: WallpaperSync | null;
   appearanceDeps: AppearanceDeps;
+  /** Text size: what the shell's surfaces draw at (text-size.ts); the menu bars follow it (D1252). */
+  textSize: TextSize;
 }
 
 /** The pieces settings.json drives. */
 interface Applied extends Look {
   pointer: PointerSync | null;
-  textSize: TextSize;
   inputMethod: InputMethodRunner | null;
   accent: AccentSync;
 }

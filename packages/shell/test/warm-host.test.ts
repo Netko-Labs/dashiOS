@@ -32,6 +32,7 @@ function fakeHosts() {
       setTitle() {},
       setSize() {},
       setMinSize() {},
+      setExclusiveZone() {},
       setReduceMotion() {},
       open: (window) => record.opened.push(window),
     };

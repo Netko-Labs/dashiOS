@@ -4,7 +4,6 @@
  * keeps the bar's menus up, and what Restart and Shut Down say while they wait.
  */
 
-import { currentTextSize } from "@dashi/ui";
 import { placedScreens } from "../active-screen.ts";
 import { joinShellMenus } from "../applets/index.ts";
 import { appFor } from "../apps.ts";
@@ -20,12 +19,12 @@ import { CORNER_RADIUS, DEFAULT_CORNERS } from "../shared/appearance/index.ts";
 import type { App } from "../shared/apps/index.ts";
 import { configureMachineEnd } from "../shutdown.ts";
 import { SOFTWARE_ID } from "../software/index.ts";
-import { menuBarHeight } from "../theme.ts";
 import type { VoiceParts } from "../voice/index.ts";
 import { startXwaylandScaling } from "../xwayland-scale.ts";
 import type { AgentBasics, Handoff } from "./agents.ts";
 import type { Catalog, KeepingAwake, Programs } from "./apps.ts";
 import type { Arranging } from "./desktop.ts";
+import { BarRows } from "./lib/bar-rows.ts";
 import { BAR_NAMESPACE, barPill, barSources, chipSource } from "./lib/bar-sources.ts";
 import { taskbarPictureHost } from "./lib/taskbar-pictures.ts";
 import type { Look } from "./look.ts";
@@ -178,13 +177,17 @@ export function startBars(needs: BarsNeeds): MenuBars {
     if (primary !== null) dockRuntime.place(primary, names);
   }
 
+  // The bars' row follows the text size at once (D1252): each bar is told its new height and zone.
+  const rows = new BarRows({ textSize: needs.look.textSize.textSize, outputs: async () => (compositor ? compositor.outputs() : []) });
+  const stopRows = needs.look.textSize.subscribe(() => void rows.follow());
+  services.add("bar rows", stopRows);
   // One bar per screen, all of the same MenuBar. The primary's host dying with
   // its screen still there ends the shell (below); a bar of a screen that was
   // unplugged just goes, and if it was the primary the primary moves.
   const menuBars = late.set(
     "menuBars",
     new MenuBars({
-      open: (output, onClosed, primary) => openMenuBar(needs, pill, output, onClosed, primary),
+      open: (output, onClosed, primary) => openMenuBar(needs, { pill, rows }, output, onClosed, primary),
       onPrimaryLost: () => late.get("quit")(),
       onPrimaryChanged: (name) => dockRuntime.place(name),
       screens: () => screens.names(),
@@ -259,10 +262,11 @@ async function pointerScreen(compositor: Pick<Compositor, "outputs" | "session">
 }
 
 /** One screen's menu bar; the primary's host also reports the windows. */
-function openMenuBar(needs: BarsNeeds, pill: BarPill, output: string | undefined, onClosed: () => void, primary: boolean) {
+function openMenuBar(needs: BarsNeeds, bar: { pill: BarPill; rows: BarRows }, output: string | undefined, onClosed: () => void, primary: boolean) {
   const { stores, programs, late } = needs;
-  // The one chrome row grows with the text size it holds (D1165, VS-1).
-  const height = menuBarHeight(currentTextSize());
+  const { pill, rows } = bar;
+  // The one chrome row grows with the text size it holds (D1165, VS-1), and follows it while open (D1252).
+  const height = rows.height();
   return openOverlay(
     {
       title: "Menu bar",
@@ -287,6 +291,9 @@ function openMenuBar(needs: BarsNeeds, pill: BarPill, output: string | undefined
       voice={chipSource(needs.talking, late.get("pill"))}
     />,
     onClosed,
-    primary ? (host) => stores.toplevels.attach(host) : undefined,
+    (host) => {
+      rows.note(host, output);
+      if (primary) stores.toplevels.attach(host);
+    },
   );
 }

@@ -12,7 +12,7 @@ import { BatteryPopover, type BatteryPopoverSources } from "../../battery/index.
 import { ControlCenterPanel, type ControlCenterProps } from "../../control-center/index.ts";
 import type { DockMenuAction } from "../../dock/types.ts";
 import { NotificationArea, type NotificationStore } from "../../notifications/index.ts";
-import { DOCK, DOCK_HEIGHT, MENU_BAR_HEIGHT } from "../../theme.ts";
+import { barHeightNow, DOCK, DOCK_HEIGHT, MENU_BAR_HEIGHT } from "../../theme.ts";
 import { openerOf, widgetHub } from "../../widgets/index.ts";
 import { type MenuController, useMenus } from "../controller.ts";
 import { POPOVER_NAMESPACE } from "../floor.ts";
@@ -84,9 +84,10 @@ export const POPOVER_SURFACE: LayerSurface = {
   namespace: POPOVER_NAMESPACE,
 };
 
-/** The popover surface on the screen with this name (the compositor's choice without one). */
+/** The popover surface on the screen with this name (the compositor's choice without one), under the bar's row now (D1252). */
 export function popoverSurface(output?: string): LayerSurface {
-  return output === undefined ? POPOVER_SURFACE : { ...POPOVER_SURFACE, output };
+  const under = { ...POPOVER_SURFACE, margin: { top: barHeightNow() } };
+  return output === undefined ? under : { ...under, output };
 }
 
 /** How far above the screen's bottom edge a Dock menu ends: the Dock's panel, then a little air. */

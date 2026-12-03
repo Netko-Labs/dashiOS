@@ -9,7 +9,7 @@
 import { RADIUS, SHADOW, SPACE, TOOLTIP_DELAY_MS, TYPE, useColors, useSolidTwin } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import type { OpenOverlay, OverlayHandle } from "../overlay.tsx";
-import { MENU_BAR_HEIGHT } from "../theme.ts";
+import { barHeightNow } from "../theme.ts";
 import type { BarTip } from "./lib/menubar-program-slots.tsx";
 
 /** The surface's height: the tip (22) and room for its shadow. */
@@ -93,7 +93,7 @@ export function startBarTips(open: OpenOverlay, delayMs = TOOLTIP_DELAY_MS): Bar
               anchor: ["top", "left"],
               // Not pushed down by the bar's own zone: just under it.
               exclusiveZone: -1,
-              margin: { top: MENU_BAR_HEIGHT, left },
+              margin: { top: barHeightNow(), left },
               keyboard: "none",
               namespace: "dashi.bar-tip",
               ...(tip.output === undefined ? {} : { output: tip.output }),

@@ -16,7 +16,7 @@ import { OverviewController } from "../overview/index.ts";
 import type { SettingsStore } from "../settings-app/index.ts";
 import { controlFlags } from "../shared/control-center/index.ts";
 import { FullscreenDesktops, type SpacesRuntime, startSpaces } from "../spaces/index.ts";
-import { MENU_BAR_HEIGHT } from "../theme.ts";
+import { barHeightNow } from "../theme.ts";
 import type { LateParts } from "./parts.ts";
 import type { Late, Services } from "./services.ts";
 import type { Screens } from "./session.ts";
@@ -119,7 +119,7 @@ export async function startArranging(compositor: Compositor | null, desktops: De
   const tile = (window: number, to: Arrange): Promise<void> => arranger?.arrange(window, to) ?? Promise.resolve();
   const arrangement = (window: number): ReturnType<Arranger["arrangement"]> | null => arranger?.arrangement(window) ?? null;
   // The menu bar comes down over a full-screen window at the top edge (fullscreen.ts).
-  const fullscreenBars = late.set("fullscreenBars", compositor ? new FullscreenBars(compositor, MENU_BAR_HEIGHT) : null);
+  const fullscreenBars = late.set("fullscreenBars", compositor ? new FullscreenBars(compositor, barHeightNow) : null);
   if (arranger) arranger.afterFullscreen = () => void fullscreenBars?.sync();
   if (arranger && fullscreenDesktops) arranger.desktops = fullscreenDesktops;
   // The × on a full-screen Desktop in Mission Control takes its window out of full screen.

@@ -11816,3 +11816,23 @@ short words, as the rulebook is written.
   person who needs shapes asks once. The 32 disc is the frames' and the owner's.
 - **Cost:** a round tile is fuller than with one line: its rhythm is tighter than a wide tile's (4 against about 13).
 - **Undo:** `KnobTick` without `useWordsAndShapes`; `TILE.roundKnob` 28 with a 16 glyph and the type's own lines.
+
+### D1252. [X5 r2] The menu bar's row follows a changed text size at once: mirin moves a layer surface's zone
+
+- **Date:** 2026-12-02. `v10/r2-access` (r2's X5; reversible; mirin `v10-r2-access` `11f891f` (the `exclusiveZone` line,
+  `setExclusiveZone`), the shell's `boot/lib/bar-rows.ts`, `theme.ts` `barHeightNow`, the surfaces hung under the bar).
+- **Question:** the bar's height followed Text size only at the next login (D1165): mirin could not move a layer
+  surface's exclusive zone once it was open, and reopening the primary bar ends the session.
+- **Choice:** fixed at the source, in mirin: sumi already had `Window::set_exclusive_zone`; the host takes a
+  `{"exclusiveZone":N}` line (the transport's `setExclusiveZone`), applies a turn's size before its zone so both reach
+  the compositor in one commit, and says `exclusiveZone` in its protocol line. The shell notes every bar's host with
+  its screen (`BarRows`); when the size changes, a bar whose host said it can is resized to the new row across its
+  screen's width (the width the compositor gives the screen, so it is never laid out narrower meanwhile) and its zone
+  moved with it; dashi-comp already lays the layers out again on that commit and reports the new zone, so windows
+  step out of the way. Menus, the bar's tips, applet popovers, a tray item's menu and the full-screen reveal open
+  under the row the bar is now (`barHeightNow`), not under 28. A host from before the line keeps the row it opened
+  with until the next login, as before.
+- **Why:** a setting that needs a new login to finish its work reads as half broken; the fix belongs in mirin, where
+  the missing command was.
+- **Cost:** a new transport method in mirin's public surface (`setExclusiveZone`), which Dashi's test hosts implement.
+- **Undo:** revert the Dashi commit (bars open at the size of their login again); mirin's line can stay.
