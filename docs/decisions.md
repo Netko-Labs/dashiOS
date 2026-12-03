@@ -11829,3 +11829,16 @@ short words, as the rulebook is written.
 - **Why:** the brief's rule: keep Dashi's look exactly, and where a part can't reproduce it, keep Dashi's and say why.
 - **Cost:** the pop-up wires four behaviors itself where `Select` would be one part.
 - **Undo:** when metal-ui's `Select` has the three, move the pop-up onto it; its look and props stay.
+
+### D1303. A menu is placed by metal-ui's `place`; one flipped from the window's last margin keeps the margin
+
+- **Date:** 2026-12-03. `feat/metal-ui-v2` (ui-v2), reversible.
+- **Question:** `placeMenu` (PA-9: at the point, flipped where it would run off, slid in when it fits on neither
+  side) and metal-ui's `place` are the same rule from the same code. Do they place every menu alike?
+- **Choice:** `placeMenu` is `place`, once a way (to the right and below the point, no gap, `MENU.margin` from the
+  edges). Over 154,000 points inside two windows, three menu sizes and both `flip`s, the two differ only where the
+  point is in the window's last 6 points and the menu flips: Dashi's ended at the point, up to 5 points nearer the
+  edge than the margin it keeps everywhere else; metal-ui's keeps the margin. That is what `menu-place.ts` says a menu
+  does (kept inside the window, `MENU.margin` from its edges), so `place` is kept, and a test says so.
+- **Cost:** a menu opened within 6 points of the window's right or bottom edge sits up to 5 points further in.
+- **Undo:** put `axis` back in `menu-place.ts` (its last version is in 44e86ece).

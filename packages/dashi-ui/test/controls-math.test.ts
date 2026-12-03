@@ -150,6 +150,11 @@ describe("menus", () => {
     expect({ x: loose.x, y: loose.y }).toEqual({ x: tidy.x, y: tidy.y });
     expect(loose.y + rowTop(["item", "separator", "item"], 2) + MENU.row / 2).toBe(button.y + button.height / 2);
   });
+  test("a menu flipped from a point in the window's last margin keeps the margin too (metal-ui's place, D1303)", () => {
+    const room = { width: 800, height: 600 };
+    expect(placeMenu({ x: 799, y: 7 }, { width: 160, height: 150 }, room)).toEqual({ x: 800 - MENU.margin - 160, y: 7 });
+    expect(placeMenu({ x: 700, y: 598 }, { width: 160, height: 150 }, room)).toEqual({ x: 700 - 160, y: 600 - MENU.margin - 150 });
+  });
   test("a menu hung by its right edge ends where it was hung, slid in when it would run off the left", () => {
     const room = { width: 800, height: 600 };
     expect(placeMenu({ x: 780 - 158, y: 40 }, { width: 158, height: 200 }, room).x + 158).toBe(780);
