@@ -18,7 +18,7 @@ import { Text, useWindowActive, useWindowChrome, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { Frosted } from "./frosted.tsx";
 import { SIDEBAR } from "./sidebar.tsx";
-import { CLEAR, SPACE, TYPE, useColors, useSurface, WEIGHT, WindowFocusContext } from "./theme/index.ts";
+import { CLEAR, SPACE, useColors, useSurface, useTextScale, WEIGHT, WindowFocusContext } from "./theme/index.ts";
 import { TooltipLayer } from "./tooltip.tsx";
 import { WindowTitle } from "./window-title.tsx";
 
@@ -114,7 +114,9 @@ export function AppWindow({
   const colors = useColors();
   const surface = useSurface();
   const inset = useTitleBarInset();
-  const height = Math.max(inset.top, TOOLBAR_HEIGHT);
+  // Text size reaches the window's one row (TY-3, VS-1): it grows with the words it holds, still one row.
+  const { at } = useTextScale();
+  const height = Math.max(inset.top, at(TOOLBAR_HEIGHT));
   const sidebarWidth = rail ? SIDEBAR.rail : wide;
   const titleGone = hideTitle === true || titleSlot !== undefined;
   // Without focus every selection in it turns neutral (CO-9).
@@ -220,11 +222,12 @@ function WindowToolbar({
  */
 export function SidebarSection({ title, children }: { title?: string; children: ReactNode }) {
   const colors = useColors();
+  const { type } = useTextScale();
   return (
     <View focusGroup selectsOnFocus style={{ flexDirection: "column", gap: SPACE.xxs, flexShrink: 0, marginBottom: SPACE.gap }}>
       {title !== undefined && (
         <View style={{ paddingHorizontal: SPACE.m, paddingBottom: SPACE.xxs }}>
-          <Text style={{ fontSize: TYPE.caption.size, fontWeight: WEIGHT.semibold, color: colors.textMuted }}>{title}</Text>
+          <Text style={{ fontSize: type.caption.size, fontWeight: WEIGHT.semibold, color: colors.textMuted }}>{title}</Text>
         </View>
       )}
       {children}

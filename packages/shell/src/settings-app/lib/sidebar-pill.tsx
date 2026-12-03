@@ -4,7 +4,7 @@
  * arrows choose as they go: KB-1), not a button.
  */
 
-import { Knob, ON_COLOUR, pill, type RistrettoName, rowLook, SPACE, TYPE, toneOf, useColors, useControlColors, useDark, WEIGHT } from "@dashi/ui";
+import { Knob, ON_COLOUR, pill, type RistrettoName, rowLook, SPACE, TYPE, toneOf, useColors, useControlColors, useDark, useTextScale, WEIGHT } from "@dashi/ui";
 import { type Bounds, Text, View } from "@mirinjs/metal";
 import { SIDEBAR } from "./sidebar-measures.ts";
 
@@ -45,6 +45,9 @@ export function PaneRow({
 }) {
   const colors = useControlColors();
   const look = rowLook(useColors(), selected);
+  // Text size reaches Settings' sidebar (TY-3): a pane's row, its knob and its name grow together.
+  const { type, at } = useTextScale();
+  const height = at(SIDEBAR.row);
   return (
     <View
       testID={testID}
@@ -55,31 +58,31 @@ export function PaneRow({
       onPress={onPress}
       {...(onLayout ? { onLayout } : {})}
       style={{
-        height: SIDEBAR.row,
+        height,
         flexShrink: 0,
         flexDirection: "row",
         alignItems: "center",
         gap: PANE_ROW.afterKnob,
         paddingLeft: PILL_INSET,
         paddingRight: PANE_ROW.end,
-        borderRadius: pill(SIDEBAR.row),
+        borderRadius: pill(height),
         backgroundColor: look.ground,
         hoverBackgroundColor: selected ? look.hover : colors.knobOff,
         focusRingColor: colors.focus,
       }}
     >
-      <Knob glyph={glyph} size={SIDEBAR.knob} glyphSize={PANE_ROW.glyph} colour={colour} />
+      <Knob glyph={glyph} size={at(SIDEBAR.knob)} glyphSize={at(PANE_ROW.glyph)} colour={colour} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text
           numberOfLines={1}
-          style={{ fontSize: TYPE.body.size, fontWeight: selected ? WEIGHT.semibold : WEIGHT.regular, color: selected ? look.ink : colors.text }}
+          style={{ fontSize: type.body.size, fontWeight: selected ? WEIGHT.semibold : WEIGHT.regular, color: selected ? look.ink : colors.text }}
         >
           {label}
         </Text>
       </View>
       {where !== undefined && (
         <View testID={`${testID}:where`} style={{ flexShrink: 0, maxWidth: PANE_ROW.where }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: selected ? look.quiet : colors.muted }}>
+          <Text numberOfLines={1} style={{ fontSize: type.caption.size, color: selected ? look.quiet : colors.muted }}>
             {where}
           </Text>
         </View>

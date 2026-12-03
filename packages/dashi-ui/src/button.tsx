@@ -18,7 +18,7 @@ import { BUTTON, type ButtonProps } from "./button-measures.ts";
 import { useControlState } from "./control-state.tsx";
 import { useControlColors } from "./panel/index.ts";
 import { Shortcut } from "./shortcut.tsx";
-import { CLEAR, pill, RADIUS, SPACE, TYPE, useColors, WEIGHT } from "./theme/index.ts";
+import { CLEAR, pill, RADIUS, SPACE, useColors, useTextScale, WEIGHT } from "./theme/index.ts";
 import { CapsuleButton, InksButton } from "./tinted-button.tsx";
 
 export function Button(props: ButtonProps) {
@@ -47,6 +47,8 @@ function WindowButton({
   const look = buttonLook(colors, danger ? "danger" : primary ? "primary" : "secondary", { pressed: state.pressed, isDefault });
   const small = size === "small";
   const m = BUTTON.window;
+  // Text size reaches the button (TY-3): its words and its height grow together.
+  const { type, at } = useTextScale();
   return (
     <View
       testID={testID}
@@ -60,7 +62,7 @@ function WindowButton({
       style={{
         // Never narrower than its words: a short row (a toolbar at 1024 pt) gives way elsewhere, never "To…".
         ...(fill ? { flex: 1 } : { minWidth: small ? 0 : m.least, flexShrink: 0 }),
-        height: small ? m.smallHeight : m.height,
+        height: at(small ? m.smallHeight : m.height),
         paddingHorizontal: small ? m.smallInset : m.inset,
         borderRadius: RADIUS.control,
         flexDirection: "row",
@@ -78,7 +80,7 @@ function WindowButton({
       <Text
         numberOfLines={1}
         style={{
-          fontSize: small ? TYPE.secondary.size : TYPE.body.size,
+          fontSize: small ? type.secondary.size : type.body.size,
           fontWeight: small ? WEIGHT.semibold : look.weight,
           color: look.ink,
           textAlign: "center",
@@ -86,7 +88,7 @@ function WindowButton({
       >
         {label}
       </Text>
-      {keys && <Shortcut keys={keys} color={look.ink} size={TYPE.caption.size} />}
+      {keys && <Shortcut keys={keys} color={look.ink} size={type.caption.size} />}
     </View>
   );
 }
@@ -110,7 +112,8 @@ function PanelButton({
   const state = useControlState({ disabled, focused });
   const small = size === "small";
   const m = BUTTON.panel;
-  const height = small ? m.smallHeight : m.height;
+  const { type, at } = useTextScale();
+  const height = at(small ? m.smallHeight : m.height);
   const ink = primary ? onPrimary : danger ? error : colors.text;
   const rest = primary ? accent : state.pressed ? colors.lit : CLEAR;
   return (
@@ -142,7 +145,7 @@ function PanelButton({
     >
       <Text
         numberOfLines={1}
-        style={{ fontSize: small ? TYPE.secondary.size : TYPE.panel.body.size, fontWeight: WEIGHT.semibold, color: ink, textAlign: "center" }}
+        style={{ fontSize: small ? type.secondary.size : type.panel.body.size, fontWeight: WEIGHT.semibold, color: ink, textAlign: "center" }}
       >
         {label}
       </Text>

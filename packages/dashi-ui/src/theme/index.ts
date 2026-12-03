@@ -105,7 +105,16 @@ export {
   type TerminalColors,
 } from "./sets.ts";
 export { DARK_SURFACE, LIGHT_SURFACE, type Surface, useSurface } from "./surface.ts";
-export { DEFAULT_TEXT_SIZE, isTextSize, scaled, setTextSizeSource, TEXT_SIZES, type TextSizeSource, useTextSize } from "./text-size.ts";
+export {
+  currentTextSize,
+  DEFAULT_TEXT_SIZE,
+  isTextSize,
+  scaled,
+  setTextSizeSource,
+  TEXT_SIZES,
+  type TextSizeSource,
+  useTextSize,
+} from "./text-size.ts";
 export { TILE_GLASS, type TileGlassTone, type TileLayer } from "./tile.ts";
 export { isRistrettoName, ON_COLOUR, TONE_ORDER, type Tone, toneFor, toneOf } from "./tones.ts";
-export { scaleType, typeAt, useType } from "./type.ts";
+export { scaleType, type TextScale, textScaleAt, typeAt, useTextScale, useType } from "./type.ts";

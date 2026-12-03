@@ -17,7 +17,7 @@ import type { Choice } from "./choices.tsx";
 import { useControlState } from "./control-state.tsx";
 import { CHEVRON_DOWN } from "./glyphs.ts";
 import { useControlColors, useSpring } from "./panel/index.ts";
-import { CLEAR, SHADOW, SPACE, TYPE, useColors, WEIGHT } from "./theme/index.ts";
+import { CLEAR, SHADOW, SPACE, useColors, useTextScale, WEIGHT } from "./theme/index.ts";
 
 /**
  * The window look's measures: a track 26 tall at radius 8, 2 in (its 1 outline taken from that, D1161); a segment one
@@ -69,6 +69,8 @@ function WindowTrack<T extends string | number>({ options, value, onChange, test
   const colors = useColors();
   const state = useControlState({ disabled, focused });
   const m = SEGMENTED_WINDOW;
+  // Text size reaches the track (TY-3): its segments' words and its height grow together.
+  const { at } = useTextScale();
   return (
     <View
       testID={testID}
@@ -78,7 +80,7 @@ function WindowTrack<T extends string | number>({ options, value, onChange, test
       style={{
         flexDirection: "row",
         flexShrink: 0,
-        height: m.height,
+        height: at(m.height),
         // The track keeps a 3:1 edge (D1161, CO-6), taken from its inset so the segments keep their size.
         padding: m.inset - m.edge,
         gap: m.inset,
@@ -119,6 +121,7 @@ function WindowSegment<T>({
 }) {
   const colors = useColors();
   const state = useControlState({ disabled: onPress === undefined });
+  const { type } = useTextScale();
   // The chosen segment is the accent under white, on a window's ground and on glass alike (D839).
   const rest = chosen ? (state.pressed ? colors.selectionPressed : colors.selection) : CLEAR;
   return (
@@ -147,7 +150,7 @@ function WindowSegment<T>({
         <Text
           numberOfLines={1}
           style={{
-            fontSize: TYPE.secondary.size,
+            fontSize: type.secondary.size,
             fontWeight: chosen ? WEIGHT.semibold : WEIGHT.regular,
             color: chosen ? colors.onAccent : colors.text,
             textAlign: "center",
@@ -221,6 +224,8 @@ function PanelPill<T>({
   const radius = useSpring(chosen ? SEGMENTED.chosenRadius : SEGMENTED.radius);
   const fill = chosen ? (state.pressed ? selectionPressed : colors.on) : state.pressed ? colors.lit : CLEAR;
   const ink = chosen ? colors.onInk : colors.offInk;
+  // Text size reaches the pills (TY-3): their words and their height grow together.
+  const { type, at } = useTextScale();
   return (
     <View
       testID={testID}
@@ -231,7 +236,7 @@ function PanelPill<T>({
       onPointer={state.onPointer}
       {...(onPress ? { onPress } : {})}
       style={{
-        height: SEGMENTED.height,
+        height: at(SEGMENTED.height),
         paddingHorizontal: tight ? SEGMENTED.tightInset : SEGMENTED.inset,
         borderRadius: radius,
         alignItems: "center",
@@ -243,7 +248,7 @@ function PanelPill<T>({
       {option.glyph !== undefined ? (
         <Svg markup={option.glyph} size={SEGMENTED_WINDOW.glyph} color={ink} />
       ) : (
-        <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, fontWeight: WEIGHT.semibold, color: ink }}>
+        <Text numberOfLines={1} style={{ fontSize: type.secondary.size, fontWeight: WEIGHT.semibold, color: ink }}>
           {option.label}
         </Text>
       )}
@@ -253,6 +258,7 @@ function PanelPill<T>({
 
 function MoreSegment({ testID, more, disabled }: { testID: string; more: MorePill; disabled: boolean }) {
   const colors = useControlColors();
+  const { type, at } = useTextScale();
   return (
     <View
       testID={testID}
@@ -263,7 +269,7 @@ function MoreSegment({ testID, more, disabled }: { testID: string; more: MorePil
       {...(disabled ? {} : { onPress: (event: { bounds?: Bounds }) => more.onPress(event.bounds) })}
       onLayout={more.onLayout}
       style={{
-        height: SEGMENTED.height,
+        height: at(SEGMENTED.height),
         paddingLeft: SEGMENTED.inset,
         // The chevron's own drawing keeps room at its side: one step less, so the pill looks even.
         paddingRight: SEGMENTED.inset - SPACE.xxs,
@@ -276,7 +282,7 @@ function MoreSegment({ testID, more, disabled }: { testID: string; more: MorePil
         hoverBackgroundColor: disabled ? CLEAR : colors.knobOff,
       }}
     >
-      <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, fontWeight: WEIGHT.semibold, color: colors.offInk }}>
+      <Text numberOfLines={1} style={{ fontSize: type.secondary.size, fontWeight: WEIGHT.semibold, color: colors.offInk }}>
         More
       </Text>
       <Svg markup={CHEVRON_DOWN} size={SPACE.inset} color={colors.muted} />

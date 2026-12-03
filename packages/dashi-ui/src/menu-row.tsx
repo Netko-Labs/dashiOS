@@ -18,7 +18,7 @@ import { createContext, useContext } from "react";
 import { CHECK } from "./glyphs.ts";
 import { MENU } from "./menu-place.ts";
 import { Shortcut } from "./shortcut.tsx";
-import { CLEAR, lightColors, TYPE, useColors } from "./theme/index.ts";
+import { CLEAR, lightColors, useColors, useTextScale } from "./theme/index.ts";
 
 /** How a lit row is drawn: its fill, the words on it, and its shortcut's ink. */
 export interface MenuHighlight {
@@ -83,6 +83,8 @@ export function MenuRow({
   const shown = lit && !disabled;
   const ink = disabled ? colors.textDisabled : shown ? look.ink : destructive ? colors.error : colors.text;
   const keysInk = disabled ? colors.textDisabled : shown ? look.keysInk : colors.textMuted;
+  // Text size reaches menus (TY-3): a row's words and its height grow together.
+  const { type, at } = useTextScale();
   return (
     <View
       testID={testID}
@@ -92,7 +94,7 @@ export function MenuRow({
       {...(onHoverChange && !disabled ? { onHoverChange } : {})}
       {...(onPress ? { onPress } : {})}
       style={{
-        height: MENU.row,
+        height: at(MENU.row),
         // In a menu too tall for the window the rows scroll, never squeeze.
         flexShrink: 0,
         flexDirection: "row",
@@ -118,7 +120,7 @@ export function MenuRow({
           </View>
         )}
         <View style={{ flexShrink: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: ink }}>
+          <Text numberOfLines={1} style={{ fontSize: type.body.size, color: ink }}>
             {label}
           </Text>
         </View>
@@ -130,7 +132,7 @@ export function MenuRow({
       )}
       {keys === undefined && detail !== undefined && (
         <View testID={`${testID}:detail`} style={{ flexShrink: 0 }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: keysInk }}>
+          <Text numberOfLines={1} style={{ fontSize: type.body.size, color: keysInk }}>
             {detail}
           </Text>
         </View>

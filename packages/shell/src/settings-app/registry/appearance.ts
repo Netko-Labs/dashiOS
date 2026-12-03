@@ -146,7 +146,7 @@ export const APPEARANCE_ROWS = [
     id: "accessibility/text-size",
     glyph: TEXT,
     title: "Text size",
-    detail: "The launcher grows with it, and so do apps that follow GNOME's text size.",
+    detail: "The menu bar, windows, Settings and the launcher, and apps that follow GNOME's text size.",
     keywords: ["font size", "bigger text", "larger text", "smaller text"],
     kind: "choice",
     stack: true,

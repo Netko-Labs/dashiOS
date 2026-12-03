@@ -18,6 +18,7 @@ import {
   TYPE,
   useControlColors,
   useIncreaseContrast,
+  useTextScale,
   WEIGHT,
 } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
@@ -126,7 +127,9 @@ export function RowList({ children, testID, role }: { children: ReactNode; testI
  */
 export function Caption({ children, above, keys }: { children: string; above?: boolean; keys?: string }) {
   const colors = useControlColors();
-  const text = { fontSize: TYPE.panel.detail.size, fontWeight: above ? WEIGHT.semibold : WEIGHT.regular, color: colors.muted } as const;
+  // Text size reaches Settings' captions (TY-3).
+  const { type } = useTextScale();
+  const text = { fontSize: type.panel.detail.size, fontWeight: above ? WEIGHT.semibold : WEIGHT.regular, color: colors.muted } as const;
   const place = { ...(above ? ({ flexShrink: 0, marginTop: CAPTION.above } as const) : TUCK), paddingLeft: CARD_INSET, paddingRight: CARD_INSET };
   if (!keys) {
     return (
@@ -151,7 +154,7 @@ export function Caption({ children, above, keys }: { children: string; above?: b
       ))}
       <View testID="caption-keys" style={{ flexDirection: "row", alignItems: "center", gap: SPACE.xs, flexShrink: 0 }}>
         <Text style={text}>{last}</Text>
-        <Shortcut keys={keys} color={colors.muted} size={TYPE.caption.size} />
+        <Shortcut keys={keys} color={colors.muted} size={type.caption.size} />
       </View>
     </View>
   );

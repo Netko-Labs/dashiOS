@@ -12,7 +12,7 @@
 import { Svg, Text, View } from "@mirinjs/metal";
 import { type ReactNode, useContext } from "react";
 import { rowLook } from "./selection.tsx";
-import { RADIUS, SPACE, TYPE, useColors, WEIGHT, WindowFocusContext } from "./theme/index.ts";
+import { RADIUS, SPACE, useColors, useTextScale, WEIGHT, WindowFocusContext } from "./theme/index.ts";
 import { TILE_SIZE, Tile } from "./tile.tsx";
 import { useTooltip } from "./tooltip.tsx";
 
@@ -56,17 +56,20 @@ export function SidebarItem({ label, selected, onPress, testID, tile, glyph, til
   // The accent paints a focused window's sidebar glyphs (CO-2, the Files frames); without focus they are the sub.
   const focused = useContext(WindowFocusContext);
   const glyphInk = selected ? look.glyph : focused ? colors.accentInk : colors.textMuted;
-  const height = compact === true ? COMPACT_ROW_HEIGHT : SIDEBAR_ROW_HEIGHT;
+  // Text size reaches the sidebar (TY-3): its words, its glyphs and its rows grow together.
+  const { type, at } = useTextScale();
+  const height = at(compact === true ? COMPACT_ROW_HEIGHT : SIDEBAR_ROW_HEIGHT);
+  const glyphSize = at(SIDEBAR.glyph);
   const tip = useTooltip(rail ? railTip(label, badge) : undefined);
   const mark = tile ? (
     <Tile glyph={tile.glyph} tint={tile.tint} />
   ) : glyph !== undefined ? (
     tileColumn === true && !rail ? (
       <View style={{ width: TILE_SIZE, flexShrink: 0, alignItems: "center" }}>
-        <Svg markup={glyph} size={SIDEBAR.glyph} color={glyphInk} />
+        <Svg markup={glyph} size={glyphSize} color={glyphInk} />
       </View>
     ) : (
-      <Svg markup={glyph} size={SIDEBAR.glyph} color={glyphInk} />
+      <Svg markup={glyph} size={glyphSize} color={glyphInk} />
     )
   ) : null;
   return (
@@ -101,11 +104,11 @@ export function SidebarItem({ label, selected, onPress, testID, tile, glyph, til
         // The count is smaller than the name: the two share a baseline (centered boxes left the count high).
         <View testID={`${testID}:words`} style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "baseline", gap: SIDEBAR.gap }}>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: selected ? WEIGHT.semibold : WEIGHT.regular, color: look.ink }}>
+            <Text numberOfLines={1} style={{ fontSize: type.body.size, fontWeight: selected ? WEIGHT.semibold : WEIGHT.regular, color: look.ink }}>
               {label}
             </Text>
           </View>
-          {badge !== undefined && <Text style={{ fontSize: TYPE.secondary.size, color: look.quiet }}>{badge}</Text>}
+          {badge !== undefined && <Text style={{ fontSize: type.secondary.size, color: look.quiet }}>{badge}</Text>}
         </View>
       )}
       {!rail && accessory !== undefined && (

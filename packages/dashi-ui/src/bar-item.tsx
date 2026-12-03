@@ -16,7 +16,7 @@
 import { type Bounds, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { useOnGlass } from "./frosted.tsx";
-import { ACCENT_STEP, deepen, pill, SPACE, useColors, useDark, withAlpha } from "./theme/index.ts";
+import { ACCENT_STEP, deepen, pill, SPACE, useColors, useDark, useTextScale, withAlpha } from "./theme/index.ts";
 
 /** Its measures: the bar's item height, and how far its words sit in. */
 export const BAR_ITEM = { height: 22, inset: SPACE.s + SPACE.px } as const;
@@ -70,6 +70,8 @@ export interface BarItemProps {
 
 export function BarItem({ testID, label, onPress, tone, children, onHoverChange, onLayout, shrink, endInset = 0 }: BarItemProps) {
   const { wash, hover } = useBarItemColors(tone);
+  // Text size grows the bar (D1165): its items with it.
+  const height = useTextScale().at(BAR_ITEM.height);
   return (
     <View
       testID={testID}
@@ -84,10 +86,10 @@ export function BarItem({ testID, label, onPress, tone, children, onHoverChange,
         flexDirection: "row",
         alignItems: "center",
         gap: SPACE.xs,
-        height: BAR_ITEM.height,
+        height,
         paddingLeft: BAR_ITEM.inset,
         paddingRight: BAR_ITEM.inset + endInset,
-        borderRadius: pill(BAR_ITEM.height),
+        borderRadius: pill(height),
         backgroundColor: wash,
         hoverBackgroundColor: hover,
       }}

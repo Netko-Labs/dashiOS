@@ -11391,3 +11391,25 @@ short words, as the rulebook is written.
   showing after a click and Sticky keys the compositor's latch, and a dead switch is worse than none (CC-2's rule).
 - **Why:** the person who most needs these must find them without knowing their names, and before signing in.
 - **Undo:** revert the commit: the rows' ids back to `appearance/…` in Appearance's cards, no pane, no bead, no eye.
+
+### D1165. [X5] Text size reaches Dashi's own windows, and the one chrome row grows with it (VS-1's 28 is the default)
+
+- **Date:** 2026-12-02. `v10/r-access` (the roast's X5, `mock-text`; reversible; `@dashi/ui` `useTextScale`,
+  `textScaleAt`, `currentTextSize`, the kit's window parts, Settings' rows, `theme.ts` `menuBarHeight`, Control Center's
+  flags `textSize` and `connectTextSize`).
+- **Question:** Settings › Text size (Default, Large, Larger, Largest) reached the launcher and GTK apps only; a person
+  who chose Largest saw nothing change in the window they stood in (TY-3, "not yet in code"). Growing the words alone
+  would clip them in rows of fixed height, and VS-1 named 28 as the bar's height.
+- **Choice:** one reader, `useTextScale`, gives a control its words at the person's size and grows the rows that hold
+  them by the same factor (whole points): the window's title and toolbar row, sidebar rows and glyphs, buttons, text
+  and search fields, segmented tracks and pills, menu rows, bar items, and in Settings its rows, captions, pane titles
+  and sidebar. Every app's process takes the size the shell resolved from Control Center's file, as it does Dark
+  Mode. The menu bar is 28 at Default and 32, 36, 42 above it, one row (VS-1 changed: 28 is the default, not a
+  ceiling); it takes its height when it opens, because mirin has no command yet to move a layer surface's exclusive
+  zone, and reopening the primary bar ends the session: a change reaches the bar's height at the next login, its
+  words at once. Not converted: words an app draws with `TYPE` itself (Files' item names, Notes, Calculator), table
+  rows, the Dock's labels and widgets; the mock's whole-window zoom (icons too) needs mirin to scale a window, which
+  is a larger change than this pass.
+- **Why:** a setting that changes nothing where the person stands reads as broken; rows that grow with their words
+  keep everything legible at Largest.
+- **Undo:** revert the commit: the controls read `TYPE` again, the bar is 28, apps don't follow the size.

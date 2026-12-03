@@ -9,7 +9,7 @@
  * only ever means "on". Everything paints with the live Dark Mode.
  */
 
-import { FoldedChoices, InkSlider, Switch as KitSwitch, type Look, SPACE, TYPE, useColors, useControlColors, WEIGHT } from "@dashi/ui";
+import { FoldedChoices, InkSlider, Switch as KitSwitch, type Look, SPACE, TYPE, useColors, useControlColors, useTextScale, WEIGHT } from "@dashi/ui";
 import { type Bounds, ScrollView, Text, useWindowChrome, View } from "@mirinjs/metal";
 import { type ComponentType, createContext, type ReactNode, useContext, useMemo, useRef } from "react";
 import { PAGE } from "./lib/row.tsx";
@@ -91,12 +91,15 @@ function TitleRow({ title, detail }: { title: string; detail?: string | undefine
   const colors = useControlColors();
   const { controls } = useWindowChrome();
   const line = titleLine(controls);
+  // Text size reaches the pane's title (TY-3): its row grows with it.
+  const { type, at } = useTextScale();
+  const height = at(PAGE.title);
   return (
     <View
       testID="settings-title"
       dragRegion
       style={{
-        height: PAGE.title,
+        height,
         flexShrink: 0,
         flexDirection: "row",
         alignItems: "center",
@@ -104,15 +107,15 @@ function TitleRow({ title, detail }: { title: string; detail?: string | undefine
         paddingLeft: PAGE.sides,
         paddingRight: PAGE.sides,
         // Centred on `line`: the row's middle moved up by what is left below it.
-        paddingBottom: PAGE.title - 2 * line,
+        paddingBottom: height - 2 * line,
       }}
     >
       <View style={{ flexShrink: 0 }}>
-        <Text style={{ fontSize: TYPE.panel.title.size, fontWeight: WEIGHT.semibold, color: colors.text }}>{title}</Text>
+        <Text style={{ fontSize: type.panel.title.size, fontWeight: WEIGHT.semibold, color: colors.text }}>{title}</Text>
       </View>
       {detail !== undefined && detail !== "" && (
         <View testID="settings-title-detail" style={{ flexShrink: 0 }}>
-          <Text style={{ fontSize: TYPE.panel.body.size, color: colors.muted }}>{`· ${detail}`}</Text>
+          <Text style={{ fontSize: type.panel.body.size, color: colors.muted }}>{`· ${detail}`}</Text>
         </View>
       )}
       <View style={{ flex: 1 }} />

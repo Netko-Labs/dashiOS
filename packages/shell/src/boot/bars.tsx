@@ -4,6 +4,7 @@
  * keeps the bar's menus up, and what Restart and Shut Down say while they wait.
  */
 
+import { currentTextSize } from "@dashi/ui";
 import { placedScreens } from "../active-screen.ts";
 import { joinShellMenus } from "../applets/index.ts";
 import { appFor } from "../apps.ts";
@@ -19,7 +20,7 @@ import { CORNER_RADIUS, DEFAULT_CORNERS } from "../shared/appearance/index.ts";
 import type { App } from "../shared/apps/index.ts";
 import { configureMachineEnd } from "../shutdown.ts";
 import { SOFTWARE_ID } from "../software/index.ts";
-import { MENU_BAR_HEIGHT } from "../theme.ts";
+import { menuBarHeight } from "../theme.ts";
 import type { VoiceParts } from "../voice/index.ts";
 import { startXwaylandScaling } from "../xwayland-scale.ts";
 import type { AgentBasics, Handoff } from "./agents.ts";
@@ -257,17 +258,19 @@ async function pointerScreen(compositor: Pick<Compositor, "outputs" | "session">
 /** One screen's menu bar; the primary's host also reports the windows. */
 function openMenuBar(needs: BarsNeeds, pill: BarPill, output: string | undefined, onClosed: () => void, primary: boolean) {
   const { stores, programs, late } = needs;
+  // The one chrome row grows with the text size it holds (D1165, VS-1).
+  const height = menuBarHeight(currentTextSize());
   return openOverlay(
     {
       title: "Menu bar",
       width: 1,
-      height: MENU_BAR_HEIGHT,
+      height,
       // The anchor bar is the one surface that is always up, so its host reports the windows.
       ...(primary ? { capabilities: ["shell.toplevels"] } : {}),
       surface: {
         layer: "top",
         anchor: ["top", "left", "right"],
-        exclusiveZone: MENU_BAR_HEIGHT,
+        exclusiveZone: height,
         namespace: "dashi.menubar",
         ...(output === undefined ? {} : { output }),
       },

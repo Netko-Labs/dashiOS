@@ -15,7 +15,7 @@ import { hostTextAntialiasing, TextSelectionLook } from "@dashi/ui";
 import { type NativeHostTransport, type NativeRoot, render, spawnNativeHost, type TitleBarStyle } from "@mirinjs/metal";
 import type { ReactElement } from "react";
 import { METAL_HOST } from "../../src/shared/apps/index.ts";
-import { connectDarkMode } from "../../src/shared/control-center/index.ts";
+import { connectDarkMode, connectTextSize } from "../../src/shared/control-center/index.ts";
 import { appNameEnv, onWindowTyping, Surface, windowSurface } from "../../src/shared/metal/index.ts";
 import { followDarkMode } from "./appearance.ts";
 import { closeRequests } from "./close.ts";
@@ -93,6 +93,8 @@ export function runApp(options: AppOptions, element: ReactElement): RunningApp {
   }
   setProcessName(options.title);
   connectDarkMode();
+  // Text size reaches Dashi's own windows (TY-3, D1165): the size the shell resolved, followed as Dark Mode is.
+  connectTextSize();
   const stopFollowing = followDarkMode();
   const size = sizeFrom(process.env.MIRIN_METAL_SIZE, options.size);
   const titleBar: TitleBarStyle = process.env.MIRIN_METAL_TITLEBAR === "standard" ? "standard" : (options.titleBar ?? "unified");

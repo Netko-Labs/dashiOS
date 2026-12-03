@@ -8,8 +8,8 @@
  * the battery, Control Center and the clock never do.
  */
 
-import type { Palette } from "@dashi/ui";
-import { CLEAR, RADIUS, SPACE, TYPE } from "@dashi/ui";
+import type { Palette, TextScale } from "@dashi/ui";
+import { BAR_ITEM, CLEAR, currentTextSize, RADIUS, SPACE, textScaleAt } from "@dashi/ui";
 import { type Bounds, Svg, Text, View } from "@mirinjs/metal";
 import { MOON } from "../../control-center/index.ts";
 import { batteryGlyph, CONTROL_CENTER, networkGlyph, speakerGlyph } from "../../glyphs.ts";
@@ -30,6 +30,11 @@ export interface SystemSlotsInput extends Pick<SystemSnapshot, "battery" | "netw
   popover: Popover | null;
   clock: string;
   colors: Palette;
+  /**
+   * Text size's type and measures (TY-3, D1165): the bar's words and items grow with it. None: the size now (the bar's
+   * row repaints on a change, so its slots are built again).
+   */
+  scale?: TextScale;
   on: { battery: (bounds?: Bounds) => void; controlCenter: () => void; wifi: () => void; sound: () => void; clock: () => void };
   /** The Metal host takes accessibility props: each item is named. */
   accessible?: boolean;
@@ -43,13 +48,14 @@ export function networkLabel(network: NonNullable<SystemSnapshot["network"]>): s
 type Named = (label: string) => { label?: string };
 
 /** What the slot builders share: the input, and the label an accessible host takes. */
-interface SlotContext extends SystemSlotsInput {
+interface SlotContext extends Omit<SystemSlotsInput, "scale"> {
+  scale: TextScale;
   named: Named;
   /** Opens Control Center, as a keyboard-reached panel. */
   toCenter: NonNullable<StatusSlot["open"]>;
 }
 
-function batterySlot({ battery, batteryPercent, popover, colors, on, named }: SlotContext): StatusSlot[] {
+function batterySlot({ battery, batteryPercent, popover, colors, on, named, scale }: SlotContext): StatusSlot[] {
   if (!battery) return [];
   const batteryLow = battery.state === "discharging" && battery.percent <= 10;
   const label = `Battery ${battery.percent}%${battery.state === "charging" ? ", charging" : ""}`;
@@ -64,7 +70,7 @@ function batterySlot({ battery, batteryPercent, popover, colors, on, named }: Sl
         <StatusItem testID="status-battery" onPress={on.battery} open={popover?.kind === "battery" && popover.right !== null} {...named(label)}>
           {batteryPercent && (
             <View testID="status-battery-percent" style={{ marginRight: SPACE.xs }}>
-              <Text style={{ fontSize: TYPE.secondary.size, color: batteryLow ? colors.batteryLow : colors.text }}>{`${battery.percent}%`}</Text>
+              <Text style={{ fontSize: scale.type.secondary.size, color: batteryLow ? colors.batteryLow : colors.text }}>{`${battery.percent}%`}</Text>
             </View>
           )}
           <Svg
@@ -151,7 +157,7 @@ function controlCenterSlot({ colors, on, named, toCenter }: SlotContext): Status
   };
 }
 
-function clockSlot({ clock, popover, colors, on, accessible = false }: SlotContext): StatusSlot {
+function clockSlot({ clock, popover, colors, on, accessible = false, scale }: SlotContext): StatusSlot {
   const label = `Notification Center, ${clock}`;
   return {
     key: "clock",
@@ -168,7 +174,7 @@ function clockSlot({ clock, popover, colors, on, accessible = false }: SlotConte
           alignItems: "center",
           gap: SPACE.s,
           justifyContent: "center",
-          height: 22,
+          height: scale.at(BAR_ITEM.height),
           paddingLeft: SPACE.m,
           paddingRight: SPACE.m,
           borderRadius: RADIUS.row,
@@ -176,7 +182,7 @@ function clockSlot({ clock, popover, colors, on, accessible = false }: SlotConte
           hoverBackgroundColor: barWashes(colors.text)[popover?.kind === "notification-center" ? "open" : "hover"],
         }}
       >
-        <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: colors.text }}>
+        <Text numberOfLines={1} style={{ fontSize: scale.type.body.size, color: colors.text }}>
           {clock}
         </Text>
       </View>
@@ -188,6 +194,7 @@ export function systemSlots(input: SystemSlotsInput): StatusSlot[] {
   const { accessible = false, on } = input;
   const context: SlotContext = {
     ...input,
+    scale: input.scale ?? textScaleAt(currentTextSize()),
     named: (label) => (accessible ? { label } : {}),
     toCenter: { kind: "panel" as const, run: () => on.controlCenter() },
   };
