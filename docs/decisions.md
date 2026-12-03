@@ -11813,3 +11813,19 @@ short words, as the rulebook is written.
 - **Cost:** Tab into a menu no longer draws the lavender ring round a row (the lit row shows where the keyboard is);
   typing letters in an open menu now moves the light (it did nothing).
 - **Undo:** revert the menu's commit; `PopupMenu` keeps its own keys again.
+
+### D1302. The pop-up button is built on metal-ui's step keys and menu behaviors, not on its `Select` part
+
+- **Date:** 2026-12-03. `feat/metal-ui-v2` (ui-v2), reversible.
+- **Question:** the brief asked for `PopUpButton` on metal-ui's `Select` (with `items`, so the closed button's arrows
+  step it) or `Menu`. Can `Select` reproduce Dashi's pop-up exactly?
+- **Choice:** not yet, so the button composes the behaviors `Select` is made of: metal-ui's `StepKeys` (Tab, the
+  arrows, Home and End on the closed button, Space or Return to open), and the menu's layer and roving focus (D1301).
+  When the menu closes, chosen or not, the keyboard is back on the button (it was left with the window before). What
+  `Select` can't do yet: its step keys take no radius or ring colour (the ring's corners would be 4, not the button's
+  7 + 4); its content can't be moved sideways or kept from flipping (the Mac's pop-up opens with the chosen row over
+  the button and only slides in); and it doesn't fit a long list to the window with its rows scrolling. Each is in
+  the 56-ui-v2 README, with a proposed fix in metal-ui (`Select.Content`'s `position="item-aligned"`, as Radix has).
+- **Why:** the brief's rule: keep Dashi's look exactly, and where a part can't reproduce it, keep Dashi's and say why.
+- **Cost:** the pop-up wires four behaviors itself where `Select` would be one part.
+- **Undo:** when metal-ui's `Select` has the three, move the pop-up onto it; its look and props stay.
