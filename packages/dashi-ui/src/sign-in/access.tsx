@@ -36,7 +36,7 @@ export const TEXT_SIZE_WORDS = ["Default", "Large", "Larger", "Largest"] as cons
 
 /** The text size after `size`: Default, Large, Larger, Largest, and round again. */
 export function nextTextSize(size: number): number {
-  const at = TEXT_SIZES.findIndex((each) => each === size);
+  const at = (TEXT_SIZES as readonly number[]).indexOf(size);
   return TEXT_SIZES[(at + 1) % TEXT_SIZES.length] ?? TEXT_SIZES[0];
 }
 
@@ -60,7 +60,7 @@ export function AccessBead({ choices, onChange, colors, switches, opacity = 1 }:
   const [open, setOpen] = useState(false);
   const shown = ACCESS_SWITCHES.filter((row) => switches?.includes(row.key) ?? true);
   const type = useType();
-  const words = TEXT_SIZE_WORDS[TEXT_SIZES.findIndex((each) => each === choices.textSize)] ?? TEXT_SIZE_WORDS[0];
+  const words = TEXT_SIZE_WORDS[(TEXT_SIZES as readonly number[]).indexOf(choices.textSize)] ?? TEXT_SIZE_WORDS[0];
   return (
     <View style={{ flexDirection: "column", alignItems: "flex-end", gap: beadGap, opacity }}>
       {open ? (
