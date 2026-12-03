@@ -135,6 +135,7 @@ impl Dashi {
             foreign: Default::default(),
             chrome_style: ChromeStyle::default(),
             window_style: Default::default(),
+            window_rings: Vec::new(),
             chrome_objects: Vec::new(),
             glass: Default::default(),
             layer_regions: Default::default(),

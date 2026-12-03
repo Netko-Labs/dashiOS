@@ -100,7 +100,11 @@ export function startMenus(options: MenusOptions): Menus {
   const syncCenter = () => options.notifications.setCenterOpen(controller.getSnapshot().popover?.kind === "notification-center");
   const stopSyncingCenter = controller.subscribe(syncCenter);
 
-  const deps = actionDeps({ options, appMenus, entryFor, dialogs, lastAppName: () => lastAppName });
+  // ⌥❖A opens the agents' panel at the screen's right edge, as a notification's Show does (D1131).
+  const deps = {
+    ...actionDeps({ options, appMenus, entryFor, dialogs, lastAppName: () => lastAppName }),
+    showAgents: () => void controller.toggleAgents(lastAppName, 0),
+  };
 
   // The battery menu's apps: Activity Monitor's Energy tab, with the app chosen selected.
   const showEnergy = energyOpener(compositor, appMenus, entryFor);

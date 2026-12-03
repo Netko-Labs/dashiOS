@@ -23,8 +23,8 @@ export function opaque(color: string): string {
   return /^#[0-9a-f]{8}$/i.test(color) ? color.slice(0, 7) : color;
 }
 
-/** The agents' mark, the glyph on an agent's sheet's shiso tile (UI-5: `tone="agent"`). */
-export const AGENT_GLYPH = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z" fill="#000"/></svg>`;
+/** The agents' sign, the glyph on an agent's sheet's tile (UI-5: `tone="agent"`): the pointer and its fading trail (D1135). */
+export const AGENT_GLYPH = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10.5 3.2v12.6l3.2-2.6 2.2 4.8 2.1-.95-2.1-4.6h4.1z" fill="#000" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/><circle cx="5.3" cy="19.4" r="1.4" fill="#000" fill-opacity=".45"/><circle cx="7.3" cy="15.7" r="1.75" fill="#000" fill-opacity=".7"/></svg>`;
 
 /** The kind of a sheet's go-ahead button: ume only for what loses work or can't be undone, else the ink primary. */
 export function goAheadKind(danger: boolean | undefined): "danger" | "primary" {

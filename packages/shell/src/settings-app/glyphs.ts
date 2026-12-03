@@ -35,9 +35,13 @@ export const HAND = svg(
   ),
 );
 
-/** Agents: a four-point sparkle and a small one. */
+/**
+ * The agents' sign (D1135): a pointer that moves by itself, its trail of two dots fading behind it, as the Agents
+ * icon's symbolic draws it, never the industry's four-point sparkle. Its name is the sparkle's it replaced, kept so
+ * each change of the roast reverts on its own; a rename follows once the owner keeps it.
+ */
 export const SPARKLE = svg(
-  `<path d="M7 1.8l1.3 3.9 3.9 1.3-3.9 1.3L7 12.2 5.7 8.3 1.8 7l3.9-1.3z" fill="#000"/><path d="M12.4 9.6l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z" fill="#000"/>`,
+  `<circle cx="3.4" cy="13.1" r="1" fill="#000" fill-opacity=".45"/><circle cx="4.75" cy="10.6" r="1.25" fill="#000" fill-opacity=".7"/><path d="M7 1.75V10.95L9.3 9.05L10.85 12.45L12.4 11.76L10.91 8.48H13.9Z" fill="#000" stroke="#000" stroke-width=".6" stroke-linejoin="round"/>`,
 );
 
 /** Desktop & Dock: a screen with the Dock along its bottom. */

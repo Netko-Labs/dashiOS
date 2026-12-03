@@ -76,6 +76,17 @@ export class MenusClient {
   private quitHandler: () => void = () => {};
   private stayHandler: () => void = () => {};
   private openHandler: (args: string[]) => void = () => {};
+  /** ❖ is held over the app's window (protocol.ts `keys`): its controls wear their keys. */
+  private keysShown = false;
+  private readonly keyListeners = new Set<() => void>();
+  /** The key layer's source for the kit (`KeyLayer`, run.tsx). */
+  readonly keyLayer = {
+    subscribe: (listener: () => void): (() => void) => {
+      this.keyListeners.add(listener);
+      return () => this.keyListeners.delete(listener);
+    },
+    shown: (): boolean => this.keysShown,
+  };
   /** The menus last published (null: none), sent again when `typing` changes. */
   private menus: readonly MenuSpec[] | null = null;
   /** A text field has the keyboard (protocol.ts `typing`). */
@@ -187,6 +198,7 @@ export class MenusClient {
             else if (message?.type === "quit") this.quitHandler();
             else if (message?.type === "stay") this.stayHandler();
             else if (message?.type === "open") this.openHandler(message.args);
+            else if (message?.type === "keys") this.showKeys(message.shown);
             else if (message?.type === "error") console.error(`dashi menus: the shell refused the menus: ${message.message}`);
           }
         },
@@ -195,6 +207,8 @@ export class MenusClient {
           done = true;
           this.connecting = false;
           this.socket = null;
+          // A shell that went can't say ❖ was let go.
+          this.showKeys(false);
           this.unsent = new Uint8Array();
           // Only a shell that was there and went is looked for again.
           if (opened || this.retries > 0) this.retry();
@@ -203,6 +217,12 @@ export class MenusClient {
     } catch {
       this.connecting = false;
     }
+  }
+
+  private showKeys(shown: boolean): void {
+    if (shown === this.keysShown) return;
+    this.keysShown = shown;
+    for (const listener of this.keyListeners) listener();
   }
 
   private retry(): void {

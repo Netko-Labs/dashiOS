@@ -11407,3 +11407,131 @@ short words, as the rulebook is written.
 - **Cost:** a person who wants more on screen waits for the next round.
 - **Undo:** none needed; to build it, draw Compact beside Comfortable for Settings, the widgets and Keep Awake's page
   (after M5) and bring it to the owner first.
+
+### D1130. "Your turn" lives in the bar: a chip against the mark, a ring on the window, no pill over the work
+
+- **Date:** 2026-12-02. `v10/r-agents` (reversible; roast item A1; delight `mock-turn`, power-user `mock-agents`;
+  supersedes D1007's pill and D1012's room for its shadow).
+- **Question:** an agent that hands the person a window (`hand_over`) put a 560 × 96 pill at the top centre, over the
+  window it waited on: it hid Files' toolbar and first row until Done, said the same thing twice, and named no window.
+  Where does "your turn" go, and how does the person tell which window it means?
+- **Choice:** the menu bar says it, in its one row: a chip against the agents' mark (the paused glyph, "Your turn", what
+  is asked, cut at 220, and Done), on the card's ground ringed in attention's pink, Done pink's deep tone under white in
+  both modes; one chip per agent that waits, never into "…". The mark turns pink and counts each turn with the sheets
+  that wait (CO-15). The window it waits on wears a ring of pink's deep tone (#CE1FC1, which holds 4.5:1 on a white
+  window and a black one alike, so one colour serves both modes), 2.5 wide, drawn by the compositor outside its frame
+  whatever has the keyboard: a new shell-only IPC request, `window-rings` (the whole list each time, at most 16), in
+  place of the focus ring and beside the edge. A press on the chip's words brings the window forward; Done, a press or
+  Return under the bar's keyboard ring, counts only from the person's own hands (`input-origin` on `dashi.menubar`).
+  The banners' lane no longer moves (NO-6): `BannerStack.lift` and `liftLane` went with the pill.
+- **Not done:** the delight frame's motion (the mark's pulse, the chip unfurling from it, the rim drawn clockwise,
+  folding back to the mark after 20 s): motion is r-motion's beat (M3), and a chip that folds away would leave the
+  person without Done whenever the agents' panel doesn't offer it (A2 does). The ring doesn't breathe.
+- **Cost:** a compositor request and per-window state; a long reason shows only its first 220 points in the bar (the
+  agents' panel and the launcher's Now row say it whole).
+- **Undo:** revert the commit: `createTurns` spawns the pill again, the bar loses `turnSlots`, and the compositor's
+  `window-rings` can stay unused.
+
+### D1131. Agents get a seat: the panel is a list with keys, a turn first with Done ↩, ⌥❖A from anywhere
+
+- **Date:** 2026-12-02. `v10/r-agents` (reversible; roast item A2; power-user `mock-agents`).
+- **Question:** the mark's panel listed agents as cards with buttons and nothing else: no count, no key to reach it,
+  no keys inside it, and an agent waiting on the person's turn showed only "Waiting for you" on a chip, with Done far
+  away in a pill over the window. How much of the frame's run list (rows with keys, ↩ jump, ⇧↩ take over, ⌫ stop,
+  "later") does the panel take on?
+- **Choice:** the panel keeps every card and row it had (steps, questions, Show, Stop, Undo: what a pointer needs) and
+  becomes a list with keys around them. Its head says "Agents", how many run and how many need the person, and ⌥❖A,
+  a new binding to `dashi://dashi/agents` (the registry's "Agents" command, so the launcher finds it too) placed before
+  the reserved ⌥❖ chords. A turn waiting on the person is the first row, its agent's connection folded into it: the
+  window it waits on, named by its title, and Done ↩ in pink's deep tone under white, the row ringed in attention's
+  pink. Every row has its key, ⌥1 to ⌥9 (the kit's new `Keycap`, UI-19); ↑ ↓ move the keyboard's lavender ring, ↩ or
+  a row's ⌥ key does its way on (Done, Answer, Show), ⌫ stops it, Esc closes; the foot names the keys beside Stop all.
+  Done here counts only from the person's own press or key on the popover's layer (`input-origin`), as A1's chip does.
+- **Not done:** ⇧↩ "take over" (no agent can be paused and handed back yet: only stopped) and "later" (a turn has no
+  snooze); app icons in place of the agents' tiles (a run doesn't say which app it works in); the frame's quieter rows
+  without buttons (the buttons stay for the pointer).
+- **Cost:** the panel's run card moved to `lib/run-card.tsx` to keep the files under 300 lines; a turn's window is named
+  by one `windows` request when it starts. A2 uses A1's turn store (`turnDone`): rejecting A1's look should keep
+  `agent-sheets/lib/turns.ts`.
+- **Undo:** revert the commit; ⌥❖A goes back to the reserved ⌥❖ chords.
+
+### D1132. The launcher answers: a sentence asks Dashi first, the web is ❖↩, and no model is said plainly
+
+- **Date:** 2026-12-02. `v10/r-agents` (reversible; roast item A4; power-user `mock-launcher`; changes D261's "Ask is
+  last, never selected for you").
+- **Question:** typing "what is on my calendar tomorrow" said "Nothing called …" and selected Search the Web, a
+  Quicklink: in an OS that ships agents, the one box a sentence goes into sent it to a search engine. (The roast also
+  saw the rows lag the field by a letter; in the VM, two seconds after typing, rows and field agree: that still caught
+  the rows between keystrokes.) Where does Ask go, and what does the launcher say with no model?
+- **Choice:** Ask leads and is selected for three words or more, a question, or a request that found nothing here,
+  so Return asks; two words with a verb first that did match something ("mute it", "open notes") keep their matches
+  first and Ask last, since a name typed after a verb is usually the thing. Under a leading Ask, "Nothing called …"
+  goes; the web's first search wears ❖↩ and Search files ⌥↩, and both work from the Ask row itself (its verbs), so
+  nothing is lost. ⇥ always makes Ask lead. With no model chosen yet, the Ask row says "Dashi has no model yet · choose
+  one in Settings" and Return opens Settings › Agents: leading only where nothing here answered (a setting that matched
+  still comes first), and after ⇥; "None" chosen still hides Ask.
+- **Cost:** a two-word request with a match no longer asks without ⇥; a long name typed whole (four words, an app's
+  full title) puts Ask over its match until it is chosen with ↓.
+- **Undo:** `firstChoice` skips `ASK_ROW` again and `withAgents` places Ask last.
+
+### D1133. The launcher's rows: every row its key, the pointer a wash, no "App", one column, what is open now
+
+- **Date:** 2026-12-02. `v10/r-agents` (reversible; roast item A5; typographer `mock-say-it-once`, power-user
+  `mock-launcher`; changes LA-1's "a row has no hover tint of its own: the pointer moves the selection").
+- **Question:** the pointer and the keyboard shared one mark (resting the pointer on a row selected it), so ↩'s target
+  was in doubt; six rows ended in "App"; the details trailed names of different widths; the keys that pick rows showed
+  only while ❖ was held; the open windows were never listed unless searched for. What does a row show, and which keys?
+- **Choice:** the chosen row is the chosen fill; the row under the pointer only a neutral wash (`button`), and the
+  pointer moves nothing (a click still opens the clicked row). Every row ends in its key on the kit's keycap: ↩ (lit)
+  on the chosen row, its own key where it has one (a menu item's, the web's ❖↩, Ask's ↩), else ❖1–❖9, the picks the
+  launcher already had (`launcher-pick-N`), now shown at rest; the frame's ⌥1–⌥9 were not taken, so the launcher keeps
+  one set of picks. The kind is written only past the ninth row, and never "App". Details start on one column, the
+  widest name's, estimated from its letters at the name's size (Metal measures a text only once drawn), capped at 220
+  at the standard size. With nothing typed, "Open now" leads: the agents' rows (as Now had them), then up to three open
+  windows by app name, their title and place after it; Recent leaves out the apps listed there. The panel's corner is
+  now the guide's token (`RADIUS.panelList`, 14) instead of a literal 14; its rows were already 9 inside 4.
+- **Not done:** the frame's footer of keys ("↩ open · ⇥ actions · ⌥1–9 jump · > commands · ? ask"): the field's right
+  end already says the chosen row's keys, and `>` and `?` don't start commands or asking yet.
+- **Cost:** a pointer resting on a row no longer moves ↑ ↓ from there; ❖-held digits are always shown.
+- **Undo:** give `ResultRow` back its `onHover` and the selection's move, and `digitOf` its `s.digits` gate.
+
+### D1134. Hold ❖ for the key layer: controls and the Dock's slots wear their keys; the sheet goes to Help
+
+- **Date:** 2026-12-02. `v10/r-agents` (reversible; roast item A6; power-user `mock-keys`; changes what holding ❖ did).
+- **Question:** the only place a key was ever shown outside a menu was the shortcut sheet, which holding ❖ laid over
+  the window: five columns to read, nothing pointing at the control a key works. How does holding ❖ show each
+  control's key, with nothing at rest, when the controls are drawn by apps in their own processes?
+- **Choice:** the hold (the keymap's `holdMs`, 800) is the key layer. The shell tells the focused window's app over
+  the menus channel (a new shell → app message, `{"type":"keys","shown"}`, sent again `false` on release, and as a
+  shell that goes); the app kit feeds `@dashi/ui`'s `KeyLayer`, and a control that names its key (`ToolbarButton`'s and
+  a segment's `keys`) wears it as a raised keycap laid over itself, so nothing moves and no other layer is needed.
+  Files names its real keys from its one table (Back ❖[, Forward ❖], Icons ❖1, List ❖2, New Folder ⇧❖N); a control
+  without a working key shows nothing, so the sidebar's places (no keys in Files) stay bare rather than wear the
+  frame's invented ⇧❖H. The Dock's first nine apps wear ⌥❖1 to ⌥❖9 over their tiles, new bindings (before the
+  reserved ⌥❖ chords) that press that app from anywhere; an autohidden Dock comes out while ❖ is held. The frame's ⌥1–⌥9
+  for the Dock were not taken: a bare ⌥ digit belongs to apps (KB-5 keeps ⌥❖ for Dashi). The shortcut sheet stays,
+  as Help › Keyboard Shortcuts.
+- **Not done:** the other apps' controls (only Files names its keys; each app's toolbar adds `keys` from its menus
+  table the same way), the taskbar's keys, and the frame's hint pill ("❖ held · ⇧❖/ commands"): ⇧❖/ would be taken
+  from GTK apps, whose Ctrl+? is their own shortcuts window.
+- **Cost:** a person who held ❖ to read the whole sheet now opens it from Help; an app not on Dashi's kit shows no keys
+  in its window while ❖ is held (the Dock's still show).
+- **Undo:** `showSheet` opens the sheet again (boot/keys.ts) and `showKeys` goes; the kit's `keys` props then show
+  nothing.
+
+### D1135. The agents' sign is the pointer and its trail, wherever the sparkle was
+
+- **Date:** 2026-12-02. `v10/r-agents` (reversible; roast item A3; brand `mock-signs`).
+- **Question:** the agents wore the four-point sparkle, the industry's "AI" mark, in the menu bar's mark, the launcher's
+  agent rows, the agents' panel, their sheets and the Store's Discover, while Dashi's own Agents icon is a pointer
+  that moves by itself, with a trail. Which sign, drawn where, and what of the persona whose default mark was the spark?
+- **Choice:** one sign, the Agents icon's symbolic: the pointer, its tail cut, and two dots fading behind it, drawn on
+  the 16 grid (the launcher's rows, an unknown harness, Setup's Agents page, the conversation) and on the 24 grid
+  (Dashi's default persona mark in the bar and the panel's task tile, the agents' sheet's tile, Settings' Agents rows).
+  The constants keep their names (`SPARKLE`, `SPARK`, `AGENT_GLYPH`) so each roast item still reverts on its own; their
+  comments say what they draw, and a rename follows once the owner keeps this. The persona's first mark keeps its id
+  in settings.json (`spark`) and is called Pointer. The Store's Discover, which is no agent, becomes a compass.
+- **Cost:** a person who picked "Spark" as Dashi's mark now sees the pointer (the id stayed); the other seven marks are
+  as they were.
+- **Undo:** the five drawings back (`settings-app/glyphs.ts`, `shared/settings/knob-glyphs.ts`, `consent.tsx`,
+  `apps/software/lib/glyphs.ts`) and "Spark" in `shared/pill/look.ts`.

@@ -7,15 +7,19 @@
  * asked in place (an add-on's "Get …?", which says what it can reach): it
  * wraps, and the row grows to hold it. The selected row is the chosen row's
  * look (CO-9): a wash of the accent and a bar by day, its deep tone under white
- * by night, a tick before its end (decisions.md D1105).
+ * by night, a tick before its end (decisions.md D1105); the row under the
+ * pointer only a neutral wash, so the two never look alike and ↩ is never in
+ * doubt (D1133). What follows a name starts on one column across the list,
+ * when the list gives one.
  *
  * At the right end a row shows one thing: a setting's control (its switch,
  * which Space flips, or its value), else the key that does it (a menu
- * item's shortcut, a verb's key, the digit ❖ picks it with while ❖ is held),
- * else its kind. Keys are drawn as glyphs (@dashi/ui Shortcut).
+ * item's shortcut, a verb's key; the selected row's ↩; ❖1–❖9 for the first
+ * nine), each on the kit's keycap, else its kind, but never "App": the icon
+ * says that (D1133).
  */
 
-import { CHEVRON_RIGHT, ChosenBar, ChosenTick, type Palette, RADIUS, Shortcut, SPACE, Switch, useColors, WEIGHT } from "@dashi/ui";
+import { CHEVRON_RIGHT, ChosenBar, ChosenTick, Keycap, type Palette, RADIUS, Shortcut, SPACE, Switch, useColors, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { AppIcon } from "../../shared/apps/index.ts";
 import type { Row, RowIcon, Tone } from "../row-model.ts";
@@ -118,11 +122,11 @@ function Tags({ tags, selected, m }: { tags: NonNullable<Row["tags"]>; selected:
 }
 
 /** The right end: an extension's tags, then the one thing a row shows there; it never gives way. */
-function RowEnd({ row, digit, quiet, selected, m }: { row: Row; digit: number | undefined; quiet: string; selected: boolean; m: Measures }) {
+function RowEnd({ row, keys, quiet, selected, m }: { row: Row; keys: string | undefined; quiet: string; selected: boolean; m: Measures }) {
   return (
     <View style={{ flexShrink: 0, flexDirection: "row", alignItems: "center", gap: SPACE.gap }}>
       {row.tags && <Tags tags={row.tags} selected={selected} m={m} />}
-      <RightEnd row={row} digit={digit} quiet={quiet} m={m} />
+      <RightEnd row={row} keys={keys} quiet={quiet} selected={selected} m={m} />
     </View>
   );
 }
@@ -131,31 +135,39 @@ export interface ResultRowProps {
   row: Row;
   selected: boolean;
   onPress: () => void;
-  onHover: () => void;
   /** Right-click: the row's action list. */
   onContextMenu?: () => void;
-  /** ❖ is held: the digit that picks this row (1–9). */
-  digit?: number;
+  /** The key that picks this row from anywhere in the list (❖1–❖9), shown at its end (D1133). */
+  keys?: string;
+  /** Where what follows the name starts, so the list's details share one column; none: right after the name. */
+  column?: number;
   /** The stop square of a row that has one (`row.stop`). */
   onStop?: () => void;
   /** Props for the accessibility tree (access.ts); none on a host without one. */
   access?: Record<string, unknown>;
 }
 
+/** A kind the row's icon already says, so it is never written at its end (D1133). */
+const SAID_BY_ICON = new Set(["", "App"]);
+
 /** What the right end shows (see the module comment). */
-function RightEnd({ row, digit, quiet, m }: { row: Row; digit: number | undefined; quiet: string; m: Measures }) {
-  if (digit !== undefined) return <Shortcut keys={`❖${digit}`} color={quiet} size={m.small} />;
+function RightEnd({ row, keys, quiet, selected, m }: { row: Row; keys: string | undefined; quiet: string; selected: boolean; m: Measures }) {
+  const tone = selected ? "lit" : "quiet";
   if (row.control?.kind === "switch") return <Switch testID={`launcher:switch:${row.id}`} on={row.control.on} />;
   if (row.control?.kind === "value") return <Text style={{ fontSize: m.detail, color: quiet }}>{row.control.text}</Text>;
-  if (row.shortcut) return <Shortcut keys={row.shortcut} color={quiet} size={m.small} />;
-  if (row.kind !== "") return <Text style={{ fontSize: m.small, color: quiet }}>{row.kind}</Text>;
+  if (row.shortcut) return <Keycap testID={`launcher:key:${row.id}`} keys={row.shortcut} tone={tone} size={m.small} />;
+  if (selected) return <Keycap testID={`launcher:key:${row.id}`} keys="↩" tone="lit" size={m.small} />;
+  if (keys !== undefined) return <Keycap testID={`launcher:key:${row.id}`} keys={keys} size={m.small} />;
+  if (!SAID_BY_ICON.has(row.kind)) return <Text style={{ fontSize: m.small, color: quiet }}>{row.kind}</Text>;
   return null;
 }
 
 /** A row's name: one line, or a question's words wrapped. An extension's name may be long (a pull request's title): it gives way too, with its words after it. */
-function Title({ row, ink, m }: { row: Row; ink: string; m: Measures }) {
+function Title({ row, ink, m, column }: { row: Row; ink: string; m: Measures; column: number | undefined }) {
+  // The list's column for what follows the names: a shorter name keeps its room, a longer one pushes its words on.
+  const room = column !== undefined && row.detail !== undefined && !row.long && !row.question ? { minWidth: column } : {};
   return (
-    <View style={row.long || row.question ? { flexShrink: 1, minWidth: 0 } : { flexShrink: 0 }}>
+    <View style={row.long || row.question ? { flexShrink: 1, minWidth: 0 } : { flexShrink: 0, ...room }}>
       <Text
         {...(row.question ? {} : { numberOfLines: 1 as const })}
         style={{
@@ -172,7 +184,7 @@ function Title({ row, ink, m }: { row: Row; ink: string; m: Measures }) {
   );
 }
 
-export function ResultRow({ row, selected, onPress, onHover, onContextMenu, digit, onStop, access }: ResultRowProps) {
+export function ResultRow({ row, selected, onPress, onContextMenu, keys, column, onStop, access }: ResultRowProps) {
   const colors = useColors();
   const m = useMeasures();
   // On the chosen row every word is its words (CO-9: the text by day, white by night). A destructive row is red's ink at
@@ -183,9 +195,6 @@ export function ResultRow({ row, selected, onPress, onHover, onContextMenu, digi
     <View
       testID={`launcher:row:${row.id}`}
       onPress={onPress}
-      onHoverChange={(hovered) => {
-        if (hovered) onHover();
-      }}
       {...(onContextMenu ? { onContextMenu } : {})}
       {...(access ?? {})}
       style={{
@@ -198,14 +207,14 @@ export function ResultRow({ row, selected, onPress, onHover, onContextMenu, digi
         paddingLeft: SPACE.gap,
         paddingRight: SPACE.gap,
         borderRadius: RADIUS.panelRow,
-        // One mark only: the pointer moves the selection, so a row has no hover tint of its own.
-        ...(selected ? { backgroundColor: colors.selectionWash } : {}),
+        // The selection is the chosen row's fill; the row under the pointer only a neutral wash, so ↩ is never in doubt.
+        ...(selected ? { backgroundColor: colors.selectionWash } : { hoverBackgroundColor: colors.button }),
       }}
     >
       {selected && <ChosenBar testID={`launcher:row:${row.id}:bar`} />}
       <Icon icon={row.icon} m={m} {...(row.agent ? { agent: row.agent } : {})} />
       <View style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: SPACE.m }}>
-        <Title row={row} ink={ink} m={m} />
+        <Title row={row} ink={ink} m={m} column={column} />
         {row.chord !== undefined && <Shortcut keys={row.chord} color={ink} size={m.detail} />}
         {row.badge !== undefined && (
           <View
@@ -232,7 +241,7 @@ export function ResultRow({ row, selected, onPress, onHover, onContextMenu, digi
         )}
       </View>
       {selected && <ChosenTick testID={`launcher:row:${row.id}:tick`} />}
-      <RowEnd row={row} digit={digit} quiet={quiet} selected={selected} m={m} />
+      <RowEnd row={row} keys={keys} quiet={quiet} selected={selected} m={m} />
       {row.stop && onStop && <StopSquare id={row.id} onStop={onStop} />}
       {row.more && <Svg markup={CHEVRON_RIGHT} size={m.detail} color={quiet} />}
     </View>

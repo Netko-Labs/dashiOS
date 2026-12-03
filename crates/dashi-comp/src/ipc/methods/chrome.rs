@@ -10,7 +10,7 @@ use crate::{
     keys::{HeldKeysParams, KeyboardParams, Keymap, KeymapParams},
     render::{
         self,
-        depth::WindowStyle,
+        depth::{WindowRings, WindowStyle},
         glass::{GlassClients, GlassParams, GlassReply, GlassStyleParams, Level},
     },
     state::Dashi,
@@ -140,6 +140,16 @@ pub(crate) fn window_style(
     params: WindowStyle,
 ) -> Result<Done, String> {
     state.window_style = render::depth::style::parse(&params)?;
+    Ok(Done {})
+}
+
+/// The windows ringed whatever has the keyboard (render/depth/rings.rs): the whole list each time.
+pub(crate) fn window_rings(
+    state: &mut Dashi,
+    _: &Ask,
+    params: WindowRings,
+) -> Result<Done, String> {
+    state.window_rings = render::depth::rings::parse(&params)?;
     Ok(Done {})
 }
 

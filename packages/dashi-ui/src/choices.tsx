@@ -11,6 +11,8 @@ export interface Choice<T> {
   label: string;
   /** A glyph in place of the words (a segmented control's view switch). */
   glyph?: string;
+  /** The key that picks it ("❖1"), worn over its segment while ❖ is held (UI-20). */
+  keys?: string;
 }
 
 /** Choices as pills in a row that wraps; the chosen one takes the accent. */

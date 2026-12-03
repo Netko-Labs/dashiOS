@@ -35,6 +35,8 @@ export interface ActionDeps {
   suspend(): void;
   openHelp(): void;
   showShortcuts(): void;
+  /** Opens or closes the agents' panel (⌥❖A); a run without it does nothing. */
+  showAgents?(): void;
   /** Opens Force Quit Applications (force-quit/). */
   openForceQuit(): void;
   /** Opens System Settings (settings-app/); a run without it does nothing. */
@@ -86,6 +88,8 @@ export async function runMenuAction(action: MenuAction, deps: ActionDeps): Promi
       return deps.openHelp();
     case "shortcuts":
       return deps.showShortcuts();
+    case "agents":
+      return deps.showAgents?.();
     case "app-item":
       return deps.selectAppItem?.(action.pid, action.id);
     case "new-window":

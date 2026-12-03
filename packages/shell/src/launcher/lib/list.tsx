@@ -20,6 +20,7 @@ import { FormBody } from "./form-view.tsx";
 import { type Measures, PANEL } from "./measures.ts";
 import type { ModeLists } from "./mode.ts";
 import { PreviewColumn } from "./preview-view.tsx";
+import { COLUMN_MOST, detailColumn } from "./row-column.ts";
 import { nameIndent, ReservedRows, ResultRow, SectionHead } from "./row-view.tsx";
 import { keepInView, wheelSteps } from "./selection.ts";
 import type { LauncherState, Search } from "./state.ts";
@@ -120,7 +121,6 @@ export function listFor(input: ListInput): ReactNode {
             row={row}
             selected={row.id === lists.selectedVerbId}
             onPress={() => acts.doVerb(lists.verbs[lists.verbRows.indexOf(row)], mode.kind === "actions" ? mode.row : undefined)}
-            onHover={() => s.setHeldVerb(row.id)}
             {...spoken(row, lists.verbRows, row.id === lists.selectedVerbId)}
           />
         ))}
@@ -130,7 +130,7 @@ export function listFor(input: ListInput): ReactNode {
     list = listBox(
       <View testID={`launcher:section:${mode.kind}`} style={{ flexDirection: "column" }}>
         {lists.editRows.map((row) => (
-          <ResultRow key={row.id} row={row} selected={row.shortcut !== undefined} onPress={() => keys.submit()} onHover={() => {}} />
+          <ResultRow key={row.id} row={row} selected={row.shortcut !== undefined} onPress={() => keys.submit()} />
         ))}
       </View>,
     );
@@ -157,13 +157,10 @@ function withPreview({ search, m, onScreen }: ListInput, rows: ReactNode): React
 function searchList({ s, search, acts, keys, m, onScreen, drawnRows }: ListInput, spoken: Spoken, access: boolean): ReactNode {
   const { pictures, selected, rows, verbsOf } = search;
   const firstVerb = (section: Section) => (section.rows[0] ? verbsOf(section.rows[0])[0] : undefined);
-  const digitOf = new Map(
-    s.digits && s.mode.kind === "search"
-      ? drawnRows()
-          .slice(0, 9)
-          .map((row, at) => [row.id, at + 1] as const)
-      : [],
-  );
+  // Every row drawn shows the key that picks it, ❖1 to ❖9, at rest (D1133); its details start on one column.
+  const drawn = drawnRows();
+  const keyOf = new Map(s.mode.kind === "search" ? drawn.slice(0, 9).map((row, at) => [row.id, `❖${at + 1}`] as const) : []);
+  const column = detailColumn(drawn, m.title, Math.round(COLUMN_MOST * m.textSize));
   return onScreen.map((section) => (
     <View key={section.id} testID={`launcher:section:${section.id}`} style={{ flexDirection: "column" }}>
       {section.title !== undefined && <SectionHead title={section.title} {...(section.aside ? { aside: section.aside } : {})} />}
@@ -184,19 +181,19 @@ function searchList({ s, search, acts, keys, m, onScreen, drawnRows }: ListInput
       {(section.detail || section.form || section.grid !== undefined ? [] : section.rows).flatMap((row) => {
         const showing = row.id === pictures.rowId;
         const shownRow = showing && pictures.picked ? { ...row, detail: pictures.picked.title.trim() || pictures.picked.appName } : row;
-        const digit = digitOf.get(row.id);
+        const key = keyOf.get(row.id);
         return [
           <ResultRow
             key={row.id}
             row={shownRow}
             selected={row.id === selected}
             onPress={() => acts.doVerb(verbsOf(row)[0], row)}
-            onHover={() => s.setHeld(row.id)}
             onContextMenu={() => {
               s.setHeld(row.id);
               acts.openActions(row);
             }}
-            {...(digit !== undefined ? { digit } : {})}
+            {...(key !== undefined ? { keys: key } : {})}
+            {...(column !== undefined ? { column } : {})}
             {...spoken(row, rows, row.id === selected, showing ? true : undefined)}
             {...withStop(row, acts.agentKeys.act)}
           />,

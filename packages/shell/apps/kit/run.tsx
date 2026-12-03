@@ -11,7 +11,7 @@
  */
 
 import { existsSync } from "node:fs";
-import { hostTextAntialiasing, TextSelectionLook } from "@dashi/ui";
+import { hostTextAntialiasing, KeyLayer, TextSelectionLook } from "@dashi/ui";
 import { type NativeHostTransport, type NativeRoot, render, spawnNativeHost, type TitleBarStyle } from "@mirinjs/metal";
 import type { ReactElement } from "react";
 import { METAL_HOST } from "../../src/shared/apps/index.ts";
@@ -115,7 +115,10 @@ export function runApp(options: AppOptions, element: ReactElement): RunningApp {
   const surface = windowSurface(host);
   const root = render(
     <TextSelectionLook>
-      <Surface.Provider value={surface}>{element}</Surface.Provider>
+      {/* While ❖ is held over the window, its controls wear their keys (the shell says so over the menus channel; UI-20). */}
+      <KeyLayer source={menusClient().keyLayer}>
+        <Surface.Provider value={surface}>{element}</Surface.Provider>
+      </KeyLayer>
     </TextSelectionLook>,
     host,
   );

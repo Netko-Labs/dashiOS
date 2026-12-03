@@ -27,8 +27,9 @@ import {
   SHOW,
   startHandoff,
   type TaskContext,
+  type Turn,
 } from "./agents/index.ts";
-import { AgentsPanel, type PanelActions } from "./agents-panel/index.ts";
+import { AgentsPanel, type PanelActions, type PanelTurns } from "./agents-panel/index.ts";
 import type { HandoffSnapshot, LauncherHandoff, Store } from "./launcher/index.ts";
 import type { MenuController } from "./menus/index.ts";
 import { type NotificationStore, SHELL_SENDER } from "./notifications/index.ts";
@@ -56,6 +57,8 @@ export interface HandoffShellDeps extends Omit<HandoffOptions, "ended"> {
   openTerminal(harness: HarnessId): void;
   /** The launcher, talking to a run (Follow up). */
   talkTo(run: string): void;
+  /** The turns waiting on the person, Done on one (the person's own press on `PANEL_LAYER`), and its window brought forward. */
+  turns?: PanelTurns & { done(agent: number): void; show(turn: Turn): void };
 }
 
 export interface HandoffShell {
@@ -127,6 +130,12 @@ function panelActions(service: Handoff, deps: HandoffShellDeps): PanelActions {
     stopAgent: (id) => deps.stopAgent(id),
     showSpace(space) {
       deps.showSpace?.(space);
+      deps.menus()?.close();
+    },
+    ...(deps.turns ? { turns: deps.turns } : {}),
+    turnDone: (agent) => deps.turns?.done(agent),
+    showTurn(turn) {
+      deps.turns?.show(turn);
       deps.menus()?.close();
     },
     stopAll() {

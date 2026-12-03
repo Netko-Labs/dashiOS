@@ -22,7 +22,7 @@ use crate::{
     keys::{HeldKeysParams, KeyboardParams, KeymapParams, TypeText},
     outputs::{MirrorParams, OutputsConfig},
     render::{
-        depth::WindowStyle,
+        depth::{WindowRings, WindowStyle},
         glass::{GlassClients, GlassParams, GlassReply, GlassStyleParams},
         mask::CaptureMask,
     },
@@ -137,6 +137,7 @@ fn chrome_and_spaces(into: &mut BTreeMap<&'static str, Value>) {
     let spaces = json!({ "count": 3, "current": 1 });
     example!(into, "chrome", Chrome, json!({ "dark": true, "radius": 12, "reduceMotion": false }), Done, none.clone());
     example!(into, "window-style", WindowStyle, json!({ "shadow": { "focused": [{ "y": 18, "blur": 40, "spread": -8, "alpha": 0.38 }] }, "edge": { "color": "#0000002b", "width": 1, "filled": false }, "ring": { "on": false }, "fade": 150 }), Done, none.clone());
+    example!(into, "window-rings", WindowRings, json!({ "rings": [{ "window": 7, "color": "#CE1FC1", "width": 2.5 }] }), Done, none.clone());
     example!(into, "glass", GlassParams, json!({ "namespace": "dashi.launcher", "panes": [{ "rect": { "x": 0, "y": 0, "width": 680, "height": 412 }, "radius": 16, "blur": 30, "saturation": 1.6, "tint": "#f5f5f7b3", "noise": 0.02, "xray": false, "brightness": 1.05, "floor": { "ink": "#6e6e73", "ratio": 4.5 } }] }), GlassReply, json!({ "frosted": true }));
     example!(into, "glass-style", GlassStyleParams, crate::render::glass::style::tests::example("frosted"), GlassReply, json!({ "frosted": true }));
     example!(into, "glass-clients", GlassClients, json!({ "others": true, "deny": ["/usr/bin/foot"] }), Done, none.clone());

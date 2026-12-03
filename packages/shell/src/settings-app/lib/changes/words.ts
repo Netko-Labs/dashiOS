@@ -119,7 +119,7 @@ const OWN: Readonly<Record<string, Named>> = {
   "persona.character": { name: "Character", row: "persona/character", unset: "Dashi", say: sayCharacter },
   "persona.name": { name: "Dashi's name", row: "persona/name", unset: "Dashi", say: (value) => String(value) },
   "persona.colour": { name: "Dashi's colour", row: "persona/colour", unset: "Mauve", say: (value) => colourOf(value)?.name ?? String(value) },
-  "persona.mark": { name: "Dashi's mark", row: "persona/mark", unset: "Spark", say: (value) => (isPersonaGlyph(value) ? GLYPH_NAMES[value] : plain(value)) },
+  "persona.mark": { name: "Dashi's mark", row: "persona/mark", unset: "Pointer", say: (value) => (isPersonaGlyph(value) ? GLYPH_NAMES[value] : plain(value)) },
   "persona.dots": {
     name: "Dashi's dots",
     row: "persona/dots",

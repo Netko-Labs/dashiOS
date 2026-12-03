@@ -20,6 +20,7 @@ import {
   outsideAgents,
   type Recording,
   recordingPill,
+  type Turn,
   useAgents,
   type WorkAlone,
 } from "../../agents/index.ts";
@@ -38,7 +39,7 @@ import { type SystemStore, useSystem } from "../../system/store.ts";
 import type { BarPill } from "../pill.ts";
 import { extraGoes } from "./menubar-fit.ts";
 import { type KeepAwakeBar, keepAwakeSlot, useKeepAwake } from "./menubar-keep-awake.tsx";
-import { agentMarkSlot, type PillNow, usePill } from "./menubar-pill-slots.tsx";
+import { agentMarkSlot, type BarTurns, type PillNow, turnSlots, usePill } from "./menubar-pill-slots.tsx";
 import { systemSlots } from "./menubar-slots.tsx";
 import type { StatusSlot } from "./menubar-status.tsx";
 import { useTallySlots } from "./menubar-tally-slots.tsx";
@@ -76,12 +77,15 @@ export interface StatusSources {
   reduceMotion?: () => boolean;
   /** The Metal host takes accessibility props (launcher/access.ts). */
   accessible?: () => boolean;
+  /** The agents' "Your turn": a chip each, against the mark (turn-chip.tsx). */
+  turns?: BarTurns;
 }
 
 const IDLE: Recording = { kind: "idle" };
 const NEVER = () => () => {};
 const NO_RUNS = { subscribe: NEVER, getSnapshot: () => [] } as const;
 const NOT_ALONE: AloneState = { on: false };
+const NO_TURNS: readonly Turn[] = [];
 
 /** The recorder's state, or idle without one. */
 function useRecording(recorder: ScreenRecorder | undefined): Recording {
@@ -105,6 +109,8 @@ export interface ProgramContext {
   openSound: () => void;
   /** The jobs, who speaks, the asks and the persona, as read now. */
   pill: PillNow | null;
+  /** The agents waiting on the person in a window they handed over. */
+  turns: readonly Turn[];
 }
 
 function extraSlots({ sources, popover, appName, extras, accessible }: ProgramContext & { accessible: boolean }): StatusSlot[] {
@@ -198,6 +204,21 @@ function withOwnWork(mark: MarkState, working: boolean): MarkState {
   return mark.kind === "mark" ? { ...mark, working: true, tip: `${tip}\n${mark.tip}` } : mark;
 }
 
+/** The bar's tooltip under an item, on this bar (as wide as `barWidth`, on `output`), or none. */
+function tipUnder(onTip: StatusSources["onTip"], barWidth: number | null, output: string | undefined): ProgramContext["tip"] {
+  return (shown) =>
+    onTip?.(
+      shown
+        ? {
+            text: shown.text,
+            x: shown.bounds.x + shown.bounds.width / 2,
+            ...(barWidth === null ? {} : { barWidth }),
+            ...(output === undefined ? {} : { output }),
+          }
+        : null,
+    );
+}
+
 /** The status side's slots, left to right, as the bar draws them. */
 export function useStatusSlots(sources: StatusSources, popover: Popover | null, appName: string, barWidth: number | null): StatusSlot[] {
   const { agents, capture, recorder, system, menus, settings, output, runs, mixer, onTip, accessible = () => false } = sources;
@@ -226,19 +247,10 @@ export function useStatusSlots(sources: StatusSources, popover: Popover | null, 
     // Someone shares the screen, and it isn't Dashi's own recorder (the pill decides that itself).
     capturing: useScreenCapture(capture) && recording.kind === "idle",
     extras: useExtras(sources.extras),
-    tip: (shown) =>
-      onTip?.(
-        shown
-          ? {
-              text: shown.text,
-              x: shown.bounds.x + shown.bounds.width / 2,
-              ...(barWidth === null ? {} : { barWidth }),
-              ...(output === undefined ? {} : { output }),
-            }
-          : null,
-      ),
+    tip: tipUnder(onTip, barWidth, output),
     openSound: () => void menus.toggleControlCenter(appName, "sound", output),
     pill: usePill(sources.pill, colors.agentInk),
+    turns: useSyncExternalStore(sources.turns?.subscribe ?? NEVER, sources.turns ? sources.turns.getSnapshot : () => NO_TURNS),
   };
   const { battery, network, volume } = useSystem(system);
   const { menuBar } = useSettings(settings).data;
@@ -248,7 +260,9 @@ export function useStatusSlots(sources: StatusSources, popover: Popover | null, 
   const clock = useClockPrefs();
   const onAir = useTallySlots(() => void menus.toggleNotificationCenter(appName, output));
   return [
-    // The one indicator leads the status items while something acts (never hidden); "work alone" says so beside it.
+    // The one indicator leads the status items while something acts (never hidden); "Your turn" stands against it,
+    // and "work alone" says so beside it.
+    ...turnSlots(context),
     ...agentMarkSlot(context, accessible()),
     ...aloneSlot(context),
     ...extraSlots({ ...context, accessible: accessible() }),

@@ -1,7 +1,7 @@
 /** The shell's chrome, its input claims, and its settings (docs/compositor-ipc.md, "Shell chrome and input claims"). */
 
 import { bool, int, list, literal, map, num, obj, optional, record, str } from "@dashi/shape";
-import { FrameShape, PointersShape } from "../../wire.ts";
+import { FrameShape, PointersShape, WindowId } from "../../wire.ts";
 import { Done, method } from "./spec.ts";
 
 /** One keymap rule (the shell's src/keymap/keymap.ts `Rule`). */
@@ -108,6 +108,8 @@ const Keyboard = obj({
 export const CHROME = {
   chrome: method("shell", obj({ dark: optional(bool()), radius: optional(num()), reduceMotion: optional(bool()) }), Done),
   "window-style": method("shell", WindowStyle, Done),
+  /** The windows ringed whatever has the keyboard (an agent waits on them): the whole list each time. */
+  "window-rings": method("shell", obj({ rings: list(obj({ window: WindowId, color: str(), width: num({ min: 0.5, max: 8 }) }), { max: 16 }) }), Done),
   glass: method("shell", obj({ namespace: str(), panes: list(GlassPane, { max: 8 }) }), obj({ frosted: bool() })),
   "glass-style": method("shell", GlassStyle, obj({ frosted: bool() })),
   "glass-clients": method("shell", obj({ others: bool(), deny: list(str()) }), Done),

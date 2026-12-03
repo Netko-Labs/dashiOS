@@ -917,8 +917,8 @@ card; Now, the history and who answers are as they say). Code:
 Tests: `test/launcher-talk.test.tsx`, `test/assistant-talk.test.ts`,
 `test/bar-at-rest.test.tsx`.
 
-- **One path.** Typed words get one **Ask Dashi** row, last, never
-  selected for you (⇥, or the row); ⇥ in an empty field opens the
+- **One path.** Typed words get one **Ask Dashi** row (⇥, or the row): a
+  sentence's leads and is selected, so Return asks (D1132); ⇥ in an empty field opens the
   conversation's empty view (the person's recent asks, else five tries).
   The words go to `assistant.type()`: the same loop, server, policy and
   conversation as a spoken ask (D147 to D149). Nothing plans; the launcher
@@ -996,14 +996,21 @@ the keys). Tests: `test/agents-ask-*.test.ts`, `test/launcher-agents.test.tsx`.
   model, no credit left, busy, offline). Its key is the vault's token item
   `openai` for `api.openai.com`, else `OPENAI_API_KEY`, handled as Claude's
   is. No other network path, but a harness's own (plan mode).
-- **Asking.** An Ask row is added last, never selected for you, when an
-  answerer is chosen and the words read like a request (three or more
-  words, a verb first, or a "?"; not a sum the launcher answers), or after
-  ⇥ (a launcher-only rule, `Tab|ISO_Left_Tab` → `launcher-tab`). It says
+- **Asking.** An Ask row is added when an answerer is chosen and the words
+  read like a request (three or more words, a verb first, or a "?"; not a
+  sum the launcher answers), or after ⇥ (a launcher-only rule,
+  `Tab|ISO_Left_Tab` → `launcher-tab`). It leads and is selected, so Return
+  asks, for three words or more, a question, or a request that found nothing
+  here; two words with a verb first that did find something ("mute it") keep
+  their matches first and Ask last (D1132). Under a leading Ask the launcher
+  doesn't say "Nothing called …": the web's search is ❖↩ and the files' ⌥↩,
+  from the Ask row and on their own rows under it. It says
   where the words go ("Claude Code · your Claude subscription", "Codex ·
   your ChatGPT plan", "OpenCode · its own provider", "Local · stays on this
-  computer", "Claude · Anthropic, your key", "GPT · OpenAI, your key"). With nothing picked yet, ⇥ offers "Set up an agent…"; "None"
-  hides Ask. Only the typed words are sent, with the context chips the
+  computer", "Claude · Anthropic, your key", "GPT · OpenAI, your key"). With nothing picked yet, the Ask row says
+  so ("Dashi has no model yet · choose one in Settings"), and Return opens
+  Settings › Agents; it leads only where nothing here answered, or after ⇥.
+  "None" hides Ask. Only the typed words are sent, with the context chips the
   person left on (below, "Agents from the launcher"): after the words, the
   window in front ("The window in front is Notes (window w2)") and the
   selection; never the window's contents.

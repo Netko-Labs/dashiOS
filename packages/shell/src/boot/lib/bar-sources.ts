@@ -78,10 +78,27 @@ export function barPill(late: BarsNeeds["late"]): BarPill {
   };
 }
 
+/** The menu bar's layer: Done in its "Your turn" chip counts only if the person pressed there (input-origin). */
+export const BAR_NAMESPACE = "dashi.menubar";
+
+/** The agents' "Your turn" for the bar's chip (menubar/lib/turn-chip.tsx): the turns waiting, Done, and their window. */
+function barTurns(needs: BarsNeeds): NonNullable<StatusSources["turns"]> {
+  const { turnWatch, agentUi } = needs.agents;
+  return {
+    subscribe: turnWatch.subscribe,
+    getSnapshot: turnWatch.getSnapshot,
+    done: (agent) => agentUi.turnDone(agent, BAR_NAMESPACE),
+    show: (turn) => {
+      if (turn.window !== undefined) needs.compositor?.focus({ window: turn.window }).catch(() => {});
+    },
+  };
+}
+
 /** What a bar's status side is built from, on that screen. */
 export function barSources(needs: BarsNeeds, output: string | undefined, pill: BarPill): StatusSources {
   const { stores, programs, late } = needs;
   return {
+    turns: barTurns(needs),
     agents: needs.agents.agentStore,
     alone: needs.agents.alone,
     capture: needs.guards.screenCapture,

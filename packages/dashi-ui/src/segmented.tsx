@@ -16,6 +16,7 @@ import type { Look } from "./button-measures.ts";
 import type { Choice } from "./choices.tsx";
 import { useControlState } from "./control-state.tsx";
 import { CHEVRON_DOWN } from "./glyphs.ts";
+import { KeyOver } from "./key-layer.tsx";
 import { useControlColors, useSpring } from "./panel/index.ts";
 import { CLEAR, SHADOW, SPACE, TYPE, useColors, WEIGHT } from "./theme/index.ts";
 
@@ -150,6 +151,7 @@ function WindowSegment<T>({
           {option.label}
         </Text>
       )}
+      <KeyOver keys={option.keys} testID={`${testID}:key`} />
     </View>
   );
 }

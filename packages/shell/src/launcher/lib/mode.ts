@@ -150,6 +150,6 @@ function searchHints({ pictures, selectedRow, text, ctx, inOutside, agents }: Hi
   return text
     ? pictures.count > 0
       ? [{ keys: "→", label: "windows" }, ...hintFor(selectedRow, ctx).slice(0, 2)]
-      : [...hintFor(selectedRow, ctx), ...(inOutside ? [] : askHint(text, agents))]
+      : [...hintFor(selectedRow, ctx), ...(inOutside ? [] : askHint(text, agents, selectedRow?.id))]
     : [];
 }

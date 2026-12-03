@@ -22,6 +22,7 @@ import { type ToplevelStore, useToplevels } from "../../toplevels.ts";
 import { type AttentionStore, useAttention } from "../attention.ts";
 import { type DockBadges, useBadges } from "../badges.ts";
 import { type DockController, useStarting } from "../controller.ts";
+import { dockKeys } from "../keys.ts";
 import { type DockEntry, dockLayout, matchEntry } from "../layout.ts";
 import { type PinStore, usePins } from "../pins.ts";
 import type { DockPrefs } from "../prefs.ts";
@@ -113,6 +114,7 @@ export function Dock(props: DockProps) {
   latest.current = { layout, appName };
 
   const { openMenu, openOptions, openTrashMenu } = dockMenus(menus, latest, { output, prefs, trash });
+  const keysShown = useSlotKeys(controller, latest);
 
   const pointer = (entry: DockEntry, place: number | null, centerX: number, event: PointerInfo) =>
     press(entry, place, event, {
@@ -167,10 +169,24 @@ export function Dock(props: DockProps) {
         onTrash={() => trash?.open()}
         onTrashMenu={openTrashMenu}
         onTrashDrop={(paths) => void trash?.drop(paths)}
+        keysShown={keysShown}
       />
       <DockLabel aim={still && hovered ? labelAim(hovered, magnifying) : null} />
     </View>
   );
+}
+
+/** ❖ held: whether the slots wear their keys; ⌥❖N presses slot N's app, as a click does (keys.ts, D1134). */
+function useSlotKeys(controller: DockController, latest: { current: { layout: ReturnType<typeof dockLayout> } }): boolean {
+  useEffect(
+    () =>
+      dockKeys.onPress((slot) => {
+        const entry = [...latest.current.layout.pinned, ...latest.current.layout.running][slot - 1];
+        if (entry) controller.press(entry);
+      }),
+    [controller, latest],
+  );
+  return useSyncExternalStore(dockKeys.shown.subscribe, dockKeys.shown.getSnapshot);
 }
 
 /** Whether the Dock is still: no drag, none of its menus open, no card asking, not moving. Only then is an icon named or magnified. */

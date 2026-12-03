@@ -3,6 +3,7 @@ export { AttentionStore } from "./attention.ts";
 export { DockBadges } from "./badges.ts";
 export { DockController } from "./controller.ts";
 export { type DockExtras, startDockExtras } from "./extras.ts";
+export { type DockKeys, dockKeys, SLOT_KEYS, slotKey } from "./keys.ts";
 export { matchEntry } from "./layout.ts";
 export { setAndonMotion } from "./lib/lamp.tsx";
 export { PinStore } from "./pins.ts";
