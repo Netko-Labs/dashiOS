@@ -28,7 +28,7 @@ test("GTK 4's block paints each mode's shapes, Dark's under the dark media query
   const block = dashiBlock(4, { dark: false, radius: 12, accent: null });
   const [day, night] = block.split("@media (prefers-color-scheme: dark)").slice(-2);
   for (const lights of [WINDOW_LIGHTS.light, WINDOW_LIGHTS.dark]) {
-    const part = lights === WINDOW_LIGHTS.light ? day : night;
+    const part = (lights === WINDOW_LIGHTS.light ? day : night) ?? "";
     expect(part).toContain(`windowcontrols > button { background-color: ${lights.pebble}; border-color: ${lights.edge}; }`);
     expect(part).toContain(`windowcontrols > button:backdrop { background-color: ${halfThere(lights.pebble)}; }`);
     expect(part).toContain(`windowcontrols > button > image { background-color: ${lights.rest}; }`);
