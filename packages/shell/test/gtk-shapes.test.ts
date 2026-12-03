@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { WINDOW_LIGHTS } from "@dashi/ui";
-import { glyphSvg, HOVER_SCALE, paint, SHAPES } from "../src/appearance/lib/gtk-shapes.ts";
+import { glyphSvg, HOVER_SCALE, PEBBLE, paint, pebbleParts, SHAPES } from "../src/appearance/lib/gtk-shapes.ts";
 
 // M4, D1192: GTK's shapes are the compositor's. The glyph a reached shape wears is drawn as comp draws it
 // (render/titlebar/paint.rs): round strokes 1.3 wide reaching 2.2 from the shape's centre, × on close, an arrow out
@@ -35,4 +35,19 @@ test("close wears a ×, zoom an arrow out, the bar nothing: white, round, drawn 
 test("a colour with alpha is a colour and an opacity in SVG", () => {
   expect(paint(WINDOW_LIGHTS.light.pebble, "fill")).toBe('fill="#FFFFFF" fill-opacity="0.85"');
   expect(paint(WINDOW_LIGHTS.light.glyph, "stroke")).toBe('stroke="#FFFFFF"');
+});
+
+test("the pebble is two pictures that meet in its straight band: a long body and its right end", () => {
+  const { body, cap } = pebbleParts(WINDOW_LIGHTS.light.pebble, WINDOW_LIGHTS.light.edge, false);
+  expect(paintRs).toContain(`PEBBLE: (f32, f32) = (64.0, ${PEBBLE.height}.0)`);
+  expect(body).toContain('width="512" height="88" viewBox="0 0 128 22"');
+  expect(body).toContain('<rect x="0" width="128" height="22" rx="11" fill="#FFFFFF" fill-opacity="0.85"/>');
+  expect(cap).toContain('width="44" height="88" viewBox="0 0 11 22"');
+  // The cap is the right half of a pill 22 wide: its left half lies outside the picture.
+  expect(cap).toContain('<rect x="-11" width="22" height="22" rx="11"');
+  expect(cap).toContain('<rect x="-10.5" y="0.5" width="21" height="21" rx="10.5" fill="none" stroke="#3D3F56" stroke-opacity="0.12" stroke-width="1"/>');
+  // Behind a window not in front, the fill is half there; the edge stays.
+  const behind = pebbleParts(WINDOW_LIGHTS.dark.pebble, WINDOW_LIGHTS.dark.edge, true);
+  expect(behind.body).toContain('fill="#1F1F23" fill-opacity="0.45"');
+  expect(behind.cap).toContain('stroke="#FFFFFF" stroke-opacity="0.1"');
 });
