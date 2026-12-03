@@ -65,12 +65,12 @@ test("the menu's state line says what it does, and who turned it on", () => {
   expect(on({ kind: "time", at: NOW + 30 * MIN, length: "minutes" }, { kind: "agent", id: 3, name: "Claude Code" })).toBe("On for Claude Code · 30 min left");
 });
 
-test("the tile's line, the bar's time and the bar's spoken label", () => {
+test("the tile's line says On or Off first, never Awake while off (D1160); the bar's time and its spoken label", () => {
   const timed = snapshot({ on: true, until: { kind: "time", at: NOW + 84 * MIN, length: "two-hours" } });
   expect(tileLine(snapshot({}), NOW, [])).toBe("Off");
-  expect(tileLine(snapshot({}), NOW, ["Firefox"])).toBe("Awake: Firefox");
+  expect(tileLine(snapshot({}), NOW, ["Firefox"])).toBe("Off · Firefox");
   expect(tileLine(snapshot({ on: true, until: { kind: "off" } }), NOW, [])).toBe("On");
-  expect(tileLine(timed, NOW, [])).toBe("1 h 24 min");
+  expect(tileLine(timed, NOW, [])).toBe("On · 1 h 24 min");
   expect(barTime(timed, NOW)).toBe("1 h 24 min");
   expect(barTime(snapshot({ on: true, until: { kind: "off" } }), NOW)).toBeNull();
   expect(barLabel(snapshot({}), NOW)).toBe("Keep Awake, off");

@@ -106,7 +106,7 @@ const Keyboard = obj({
 });
 
 export const CHROME = {
-  chrome: method("shell", obj({ dark: optional(bool()), radius: optional(num()), reduceMotion: optional(bool()) }), Done),
+  chrome: method("shell", obj({ dark: optional(bool()), radius: optional(num()), reduceMotion: optional(bool()), row: optional(num()) }), Done),
   "window-style": method("shell", WindowStyle, Done),
   /** The windows ringed whatever has the keyboard (an agent waits on them): the whole list each time. */
   "window-rings": method("shell", obj({ rings: list(obj({ window: WindowId, color: str(), width: num({ min: 0.5, max: 8 }) }), { max: 16 }) }), Done),

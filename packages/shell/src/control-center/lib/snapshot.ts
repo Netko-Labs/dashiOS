@@ -80,7 +80,7 @@ function graphicsTile(graphics: GraphicsController | undefined, snapshot: Return
   };
 }
 
-/** The Keep Awake tile's state: on or off, its line ("Off", "Awake: Firefox", "1 h 24 min"), the laptop leading it. */
+/** The Keep Awake tile's state: on or off, its line ("Off", "Off · Firefox", "On · 1 h 24 min"), the laptop leading it. */
 export function keepAwakeTile(snapshot: KeepAwakeSnapshot | null, apps: readonly string[], now: number): ControlSnapshot["keepAwake"] {
   return snapshot ? { on: snapshot.on, detail: tileLine(snapshot, now, apps), lid: lidShown(snapshot) } : null;
 }

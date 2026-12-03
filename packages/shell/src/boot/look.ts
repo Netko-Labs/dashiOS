@@ -4,6 +4,7 @@
  * input method and X11 scaling, all applied from settings.json.
  */
 
+import { DEFAULT_TEXT_SIZE, toolbarHeight } from "@dashi/ui";
 import { AccentSync, type AppearanceDeps, ChromeStyle, CornerFeed, sessionDeps, WindowStyleSync } from "../appearance/index.ts";
 import type { Compositor } from "../compositor/index.ts";
 import type { DockPrefs } from "../dock/index.ts";
@@ -169,10 +170,19 @@ function applySettings(look: Applied, settings: Settings, desktops: Desktops, do
   chromeStyle?.setCorners(settings.appearance.cornerRadius);
   gtkCorners.set(settings.appearance.cornerRadius);
   chromeStyle?.setReduceMotion(settings.appearance.reduceMotion);
+  // Text size grows Dashi's windows' toolbars; the compositor keeps their lights on its middle (D1165).
+  chromeStyle?.setRow(toolbarHeight(settings.appearance.textSize));
   hostAbilities.setReduceMotion(settings.appearance.reduceMotion);
   windowStyle?.set({ highlight: settings.appearance.highlightActiveWindow, reduceMotion: settings.appearance.reduceMotion });
-  const { reduceTransparency, lighterGlassOnSaver, tintGlass } = settings.appearance;
-  look.glass?.set({ reduceTransparency, lighterOnSaver: lighterGlassOnSaver, tintGlass });
+  const { reduceTransparency, lighterGlassOnSaver, tintGlass, increaseContrast, wordsAndShapes, textSize } = settings.appearance;
+  look.glass?.set({ reduceTransparency, lighterOnSaver: lighterGlassOnSaver, tintGlass, increaseContrast });
+  // Every process paints its cards, tiles and switches, and sizes its words, from the flags (shared/control-center/flags.ts,
+  // D1162, D1164, D1165).
+  controlFlags().set({
+    contrast: increaseContrast ? true : undefined,
+    shapes: wordsAndShapes ? true : undefined,
+    textSize: textSize !== DEFAULT_TEXT_SIZE ? textSize : undefined,
+  });
   look.glass?.setApps(settings.appearance.glassForApps);
   setOtherIconsChoice(settings.appearance.otherIcons, settings.appearance.otherIconsApps);
   state.wallpaperChoice = settings.appearance.wallpaper;

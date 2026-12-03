@@ -6,7 +6,7 @@ import { type NativeEvent, type NativeRoot, type NativeTransport, render } from 
 import type { ReactNode } from "react";
 import { type GrantEntry, Grants } from "../src/agents/consent.ts";
 import type { AppGrants } from "../src/privacy/store.ts";
-import { AppearancePane } from "../src/settings-app/appearance.tsx";
+import { AccessibilityPane, AppearancePane } from "../src/settings-app/appearance.tsx";
 import { describeChanges } from "../src/settings-app/lib/changes/words.ts";
 import { DesktopDockPane } from "../src/settings-app/lib/panes/desktop-dock.tsx";
 import { MousePane } from "../src/settings-app/lib/panes/mouse.tsx";
@@ -95,7 +95,7 @@ test("on a computer dashi-comp says has no trackpad, the switches that turn one 
   expect(ignoredDetail(undefined, { touchpad: true, mouse: true })).toBeUndefined();
 });
 
-test("Appearance, Mouse, and Desktop & Dock draw all their rows; a choice from the registry writes its value", async () => {
+test("Appearance, Accessibility, Mouse, and Desktop & Dock draw all their rows; a choice from the registry writes its value", async () => {
   const at = stores();
   const inStores = (pane: ReactNode) => <PaneStoresContext.Provider value={at}>{pane}</PaneStoresContext.Provider>;
   const mouse = await mount(inStores(<MousePane settings={at.settings} />));
@@ -108,8 +108,14 @@ test("Appearance, Mouse, and Desktop & Dock draw all their rows; a choice from t
   expect(at.settings.getSnapshot().data.appearance.pointerSize).toBe(40);
   await dock.press("dock-style:taskbar");
   expect(at.settings.getSnapshot().data.dock.style).toBe("taskbar");
-  await view.press("appearance-reduce-motion");
+  // Accessibility's rows are its own now (D1164), drawn there and nowhere else.
+  const access = await mount(inStores(<AccessibilityPane />));
+  expect(rowsOf("accessibility").filter((spot) => !access.has(spot))).toEqual([]);
+  expect(rowsOf("accessibility").filter((spot) => view.has(spot))).toEqual([]);
+  await access.press("accessibility-reduce-motion");
   expect(at.settings.getSnapshot().data.appearance.reduceMotion).toBe(true);
+  await access.press("accessibility-words-and-shapes");
+  expect(at.settings.getSnapshot().data.appearance.wordsAndShapes).toBe(true);
 });
 
 test("Privacy & Security lists each app's permissions, takes back only the one revoked, and sends agents to Agents", async () => {

@@ -32,12 +32,12 @@ test("each change says what, from what, to what, and who: you, or the agent acti
   await actingAs({ agent: "claude", key: "/usr/bin/claude" }, async () => {
     // The agent is still the actor after an await, as a tool call's work is.
     await tick();
-    settingRow("appearance/reduce-motion").value?.set(stores(), true);
+    settingRow("accessibility/reduce-motion").value?.set(stores(), true);
   });
   expect(actor()).toBeNull();
   const [motion, text] = store.changes.getSnapshot();
   expect(text?.by).toBeNull();
-  expect(text?.words).toMatchObject({ name: "Text size", menu: "Text Size", from: "Default", to: "Larger", row: "appearance/text-size" });
+  expect(text?.words).toMatchObject({ name: "Text size", menu: "Text Size", from: "Default", to: "Larger", row: "accessibility/text-size" });
   expect(changeLine(text?.words ?? { name: "", to: "" })).toBe("Text size: Larger");
   expect(motion?.by).toEqual({ agent: "claude", key: "/usr/bin/claude" });
   expect(changeLine(motion?.words ?? { name: "", to: "" })).toBe("Reduce motion on");

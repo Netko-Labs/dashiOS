@@ -6,7 +6,7 @@
  */
 
 import { expect, test } from "bun:test";
-import { Appearance, DARK_CONTROLS, LIGHT_CONTROLS, lightColors, ON_COLOUR, toneOf } from "@dashi/ui";
+import { Appearance, DARK_CONTROLS, LIGHT_CONTROLS, lightColors, ON_COLOUR, TYPE, toneOf } from "@dashi/ui";
 import { type NativeTransport, render } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { BEAN_ON } from "../src/keepawake/glyphs.ts";
@@ -122,6 +122,7 @@ test("the bar in Mochi's order: the bean just left of Wi-Fi, then the battery, S
     popover: null,
     clock: "9:41 AM",
     colors: lightColors,
+    scale: { type: TYPE, at: (px) => px },
     on,
   });
   const bean = keepAwakeSlot(snapshot(false), null, Date.now(), () => {}, false);

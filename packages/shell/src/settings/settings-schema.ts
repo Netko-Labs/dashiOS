@@ -85,6 +85,10 @@ export const APPEARANCE = {
   cornerRadius: literal(...CORNER_NAMES),
   reduceMotion: REDUCE_MOTION,
   reduceTransparency: bool(),
+  /** Every glass and every card keeps a 3:1 edge (D1162). */
+  increaseContrast: bool(),
+  /** Every switch shows a mark: a bar when on, a ring when off (D1164). */
+  wordsAndShapes: bool(),
   glassForApps: bool(),
   /** Other apps' icons on Dashi's milk, or as they are (IC-8). */
   otherIcons: literal("glass", "as-is"),

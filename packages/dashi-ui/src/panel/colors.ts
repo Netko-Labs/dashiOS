@@ -6,14 +6,25 @@
 
 import { createContext, useContext } from "react";
 import type { MenuHighlight } from "../menu-row.tsx";
-import { type ControlPalette, controlPalette, DARK_CONTROLS, glassControls, OnGlassContext, useAccent, useDark } from "../theme/index.ts";
+import {
+  type ControlPalette,
+  contrastControls,
+  controlPalette,
+  DARK_CONTROLS,
+  glassControls,
+  OnGlassContext,
+  useAccent,
+  useDark,
+  useIncreaseContrast,
+} from "../theme/index.ts";
 
-/** The panel look's colours right now; on glass, their glass twins (theme/on-glass.ts). */
+/** The panel look's colours right now; on glass, their glass twins (theme/on-glass.ts); under Increase contrast, 3:1 edges (D1162). */
 export function useControlColors(): ControlPalette {
   const dark = useDark();
   const base = controlPalette(dark, useAccent());
   const glass = useContext(OnGlassContext);
-  return glass ? glassControls(base, dark) : base;
+  const painted = glass ? glassControls(base, dark) : base;
+  return useIncreaseContrast() ? contrastControls(painted, dark) : painted;
 }
 
 /** On glass an off knob wears the glass control edge (CC-1); a lit one sits on the accent and needs none. */

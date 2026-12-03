@@ -16,7 +16,7 @@ import { waitingCount } from "../agents/presence.ts";
 import { Group, Note } from "../shared/cards/index.ts";
 import type { Nav, PaneId } from "../shared/settings/index.ts";
 import { type AppMixer, useAppNames } from "../sound/index.ts";
-import { AppearancePane } from "./appearance.tsx";
+import { LookPane } from "./appearance.tsx";
 import type { PaneContext } from "./context.ts";
 import { ControlCenterPane } from "./control-center.tsx";
 import { useSettings } from "./hooks.ts";
@@ -116,7 +116,8 @@ function Privacy({ ctx }: { ctx: PaneContext }) {
 function Pane({ id, ctx }: { id: PaneId; ctx: PaneContext }) {
   switch (id) {
     case "appearance":
-      return <AppearancePane flags={ctx.flags} settings={ctx.settings} />;
+    case "accessibility":
+      return <LookPane id={id} flags={ctx.flags} settings={ctx.settings} />;
     case "wallpaper":
       return <WallpaperPane settings={ctx.settings} chooser={ctx.chooser} showInFiles={ctx.showInFiles} />;
     case "displays":

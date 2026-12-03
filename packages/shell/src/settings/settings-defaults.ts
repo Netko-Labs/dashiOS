@@ -25,6 +25,10 @@ export interface Settings {
     reduceMotion: boolean;
     /** Every glass material is its solid twin (glass-style.ts, GL-3). */
     reduceTransparency: boolean;
+    /** Glass, cards and Control Center's tiles keep a 3:1 edge (glass-style.ts, appearance/contrast.ts, D1162). */
+    increaseContrast: boolean;
+    /** Every switch shows a mark: a bar when on, a ring when off (Settings › Accessibility, D1164). */
+    wordsAndShapes: boolean;
     /** Apps that aren't Dashi's get glass where they ask (glass-style.ts, D731). */
     glassForApps: boolean;
     /** Other apps' icons on Dashi's milk ("glass", following Dashi's list and the measure) or as they are (IC-8). */
@@ -69,6 +73,8 @@ export function defaults(): Settings {
       cornerRadius: DEFAULT_CORNERS,
       reduceMotion: false,
       reduceTransparency: false,
+      increaseContrast: false,
+      wordsAndShapes: false,
       glassForApps: true,
       otherIcons: "glass",
       otherIconsApps: {},

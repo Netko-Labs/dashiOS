@@ -106,10 +106,10 @@ test("typing in the header strip lists what it finds in the sidebar; Return open
 
   await view.type("settings-search", "text size");
   expect(view.has("settings-sidebar-panes")).toBe(false);
-  expect(view.has("found:appearance/text-size")).toBe(true);
+  expect(view.has("found:accessibility/text-size")).toBe(true);
   await view.submit("settings-search");
-  expect(nav.getSnapshot()).toBe("appearance");
-  expect(focus.getSnapshot()).toMatchObject({ pane: "appearance", row: "text-size" });
+  expect(nav.getSnapshot()).toBe("accessibility");
+  expect(focus.getSnapshot()).toMatchObject({ pane: "accessibility", row: "text-size" });
 
   await view.type("settings-search", "qqqzz");
   expect(view.has("settings-search-none")).toBe(true);

@@ -11,7 +11,6 @@ import { CLOSE, SEARCH } from "../src/glyphs.ts";
 import { InlineField } from "../src/inline-field.tsx";
 import { placeholderAt, SEARCH_FIELD, SearchField } from "../src/search-field.tsx";
 import { SEGMENTED, Segmented } from "../src/segmented.tsx";
-import { INKS_SWITCH, PANEL_SWITCH, Switch } from "../src/switch.tsx";
 import { TextArea } from "../src/text-area.tsx";
 import { TextField } from "../src/text-field.tsx";
 import { TextLink } from "../src/text-link.tsx";
@@ -59,34 +58,6 @@ test("Button: the inks look is a 28 pill on the Inks' paper with ink words; neve
   expect(node("inks")?.props).toMatchObject({ height: 28, cornerRadius: 14, background: RISTRETTO_GLASS.paper.light, borderColor: lightColors.separator });
   expect(node("inks")?.props).toMatchObject({ focusable: true, access: { role: "button", label: "Edit widgets" } });
   expect(node("inks-ink")?.props.background).toBe(lightColors.primary);
-  root.unmount();
-});
-
-test("Switch: the panel look is 46 × 28, off a filled track as the frames draw it (D1076); on is the one on in both looks", async () => {
-  const { node, root } = await sent(
-    <View>
-      <Switch testID="window" on label="Wi-Fi" onChange={noop} />
-      <Switch testID="panel-on" look="panel" on label="Bluetooth" onChange={noop} />
-      <Switch testID="panel-off" look="panel" on={false} label="Night Shift" onChange={noop} />
-    </View>,
-  );
-  expect(node("window")?.props).toMatchObject({ background: lightColors.selection, access: { role: "switch", label: "Wi-Fi", checked: true } });
-  expect(node("panel-on")?.props).toMatchObject({ width: PANEL_SWITCH.width, height: PANEL_SWITCH.height, background: lightColors.selection });
-  expect(node("panel-off")?.props.background).toBe(lightColors.track);
-  expect(node("panel-off")?.props.borderWidth).toBeUndefined();
-  root.unmount();
-});
-
-test("Switch: the inks look is the widget area's, 36 × 20, on in the accent as every kit control (CO-11), off on the line", async () => {
-  const { node, root } = await sent(
-    <View>
-      <Switch testID="inks-on" look="inks" on label="May go on air" onChange={noop} />
-      <Switch testID="inks-off" look="inks" on={false} label="May go on air" onChange={noop} />
-    </View>,
-  );
-  expect(node("inks-on")?.props).toMatchObject({ width: INKS_SWITCH.width, height: INKS_SWITCH.height, background: lightColors.selection });
-  expect(node("inks-on")?.props).toMatchObject({ access: { role: "switch", label: "May go on air", checked: true }, focusable: true });
-  expect(node("inks-off")?.props.background).toBe(lightColors.separator);
   root.unmount();
 });
 

@@ -8,6 +8,7 @@
 import type { RistrettoName } from "@dashi/ui";
 
 import {
+  ACCESS,
   BATTERY,
   BELL,
   BLUETOOTH,
@@ -38,6 +39,7 @@ import {
 export type PaneId =
   | "recent"
   | "appearance"
+  | "accessibility"
   | "wallpaper"
   | "displays"
   | "desktop-dock"
@@ -87,8 +89,8 @@ export interface PaneInfo {
 
 /**
  * As the approved design lists them, in sentence case (VO-1; SE-16: the
- * network pane is Network, Wi-Fi a search word): Appearance to Control
- * Center, then Connect (Network, Bluetooth, Sound), This laptop (Battery &
+ * network pane is Network, Wi-Fi a search word): Appearance, then
+ * Accessibility, one click from the top (D1164), to Control Center, then Connect (Network, Bluetooth, Sound), This laptop (Battery &
  * power, Graphics,
  * Keyboard, Trackpad), You (Users, Passwords, Agents, Privacy). The panes it
  * didn't draw join the group they belong to, after the drawn ones:
@@ -97,6 +99,7 @@ export interface PaneInfo {
  */
 export const PANES: readonly PaneInfo[] = [
   { id: "appearance", title: "Appearance", glyph: CONTRAST, colour: "lavender", group: "look" },
+  { id: "accessibility", title: "Accessibility", glyph: ACCESS, colour: "sapphire", group: "look" },
   { id: "wallpaper", title: "Wallpaper", glyph: IMAGE, colour: "teal", group: "look" },
   { id: "displays", title: "Displays", glyph: DISPLAY, colour: "blue", group: "look" },
   { id: "desktop-dock", title: "Dock & Taskbar", glyph: DOCK, colour: "sky", group: "look" },

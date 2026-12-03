@@ -11,7 +11,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { isRecord } from "@dashi/shape";
-import { type AccentName, isAccentName, setAppearanceSource } from "@dashi/ui";
+import { type AccentName, DEFAULT_TEXT_SIZE, isAccentName, isTextSize, setAppearanceSource, setTextSizeSource } from "@dashi/ui";
 import { useSyncExternalStore } from "react";
 
 export interface Flags {
@@ -34,6 +34,15 @@ export interface Flags {
    * person's choice; this is only what it came to.
    */
   accent?: AccentName | undefined;
+  /**
+   * Increase contrast (settings.json `appearance.increaseContrast`, D1162): glass, cards and Control Center's tiles
+   * keep a 3:1 edge. Here for the same reason as the accent: every app's process paints from it. Absent: off.
+   */
+  contrast?: true | undefined;
+  /** Add words and shapes (settings.json `appearance.wordsAndShapes`, D1164): every switch shows its mark. Absent: off. */
+  shapes?: true | undefined;
+  /** Text size (settings.json `appearance.textSize`, D1165): every app's process sizes its words by it. Absent: the default. */
+  textSize?: number | undefined;
 }
 
 /** How long Focus was turned on for (design.html CC-6): an hour, until this evening, until tomorrow morning. */
@@ -53,13 +62,30 @@ export function parseFlags(text: string): Flags {
     return DEFAULTS;
   }
   if (!isRecord(value)) return DEFAULTS;
-  const { dnd, dark, night, accent, dndUntil, dndFor } = value;
+  const { dnd, dark, night, accent, dndUntil, dndFor, contrast, shapes, textSize } = value;
   const until = dnd === true && typeof dndUntil === "number" && Number.isFinite(dndUntil) && isFocusFor(dndFor) ? { dndUntil, dndFor } : {};
-  return { dnd: dnd === true, ...until, dark: dark === true, night: night === true, ...(isAccentName(accent) ? { accent } : {}) };
+  return {
+    dnd: dnd === true,
+    ...until,
+    dark: dark === true,
+    night: night === true,
+    ...(isAccentName(accent) ? { accent } : {}),
+    ...(contrast === true ? { contrast: true as const } : {}),
+    ...(shapes === true ? { shapes: true as const } : {}),
+    ...(isTextSize(textSize) && textSize !== DEFAULT_TEXT_SIZE ? { textSize } : {}),
+  };
 }
 
 const same = (a: Flags, b: Flags): boolean =>
-  a.dnd === b.dnd && a.dark === b.dark && a.night === b.night && a.accent === b.accent && a.dndUntil === b.dndUntil && a.dndFor === b.dndFor;
+  a.dnd === b.dnd &&
+  a.dark === b.dark &&
+  a.night === b.night &&
+  a.accent === b.accent &&
+  a.dndUntil === b.dndUntil &&
+  a.dndFor === b.dndFor &&
+  a.contrast === b.contrast &&
+  a.shapes === b.shapes &&
+  a.textSize === b.textSize;
 
 export function flagsPath(env: Record<string, string | undefined> = process.env): string {
   const state = env.XDG_STATE_HOME || join(env.HOME || homedir(), ".local", "state");
@@ -93,6 +119,9 @@ export class FlagsStore {
   set(patch: Partial<Flags>): void {
     const next = { ...this.snapshot, ...patch };
     if (next.accent === undefined) delete next.accent;
+    if (next.contrast === undefined) delete next.contrast;
+    if (next.shapes === undefined) delete next.shapes;
+    if (next.textSize === undefined) delete next.textSize;
     // Focus off, or on with no end, forgets the end it had.
     if (!next.dnd || next.dndUntil === undefined || next.dndFor === undefined) {
       delete next.dndUntil;
@@ -149,5 +178,20 @@ export function useFlags(store: FlagsStore): Flags {
  */
 export function connectDarkMode(): void {
   const flags = controlFlags();
-  setAppearanceSource({ subscribe: flags.subscribe, isDark: () => flags.getSnapshot().dark, accent: () => flags.getSnapshot().accent ?? null });
+  setAppearanceSource({
+    subscribe: flags.subscribe,
+    isDark: () => flags.getSnapshot().dark,
+    accent: () => flags.getSnapshot().accent ?? null,
+    increaseContrast: () => flags.getSnapshot().contrast === true,
+    wordsAndShapes: () => flags.getSnapshot().shapes === true,
+  });
+}
+
+/**
+ * Text size in an app's own process (TY-3, D1165): the size the shell resolved, from Control Center's file, which the
+ * app follows; the shell's own surfaces read its TextSize (text-size.ts) instead.
+ */
+export function connectTextSize(): void {
+  const flags = controlFlags();
+  setTextSizeSource({ subscribe: flags.subscribe, textSize: () => flags.getSnapshot().textSize ?? DEFAULT_TEXT_SIZE });
 }

@@ -15,7 +15,7 @@
  * (voice/chip.tsx).
  */
 
-import { CLEAR, Frosted, LOGO, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { CLEAR, Frosted, LOGO, SPACE, useColors, useTextScale, WEIGHT } from "@dashi/ui";
 import { Svg, Text, useWindowGlass, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import { type AppMenuStore, useAppMenus } from "../app-menus/index.ts";
@@ -93,7 +93,9 @@ export function MenuBar(props: MenuBarProps) {
 function BarRow(props: MenuBarProps) {
   const { apps, toplevels, menus, appMenus, output, installed, accessible = () => false } = props;
   const colors = useColors();
-  const label = { fontSize: TYPE.body.size, color: colors.text } as const;
+  // Text size reaches the bar (TY-3, VS-1): its words grow, and the bar with them (boot/bars.tsx menuBarHeight).
+  const { type } = useTextScale();
+  const label = { fontSize: type.body.size, color: colors.text } as const;
   const { popover, focused, frozenName } = useOwnPopover(menus, output);
   const { barWidth, menusWidth, statusWidth, setBarWidth, setMenusWidth, setStatusWidth, setFullWidth } = useBarWidths();
   const appName = useBarName(apps, toplevels, installed, frozenName);

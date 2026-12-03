@@ -11,12 +11,15 @@
  * - a GPU that can't frost (`{frosted: false}`): the compositor draws no glass, and clients paint their
  *   own fills (dashi_glass_v1 `drawing(none)`); `frosted` says so to the shell's own surfaces;
  * - the lock up (`locked`): thin, regular and paper are the lock's own (`GLASS.locked`: its beads, its live
- *   card, its plates), since nothing else shows then; the session's come back before it unlocks (D982).
+ *   card, its plates), since nothing else shows then; the session's come back before it unlocks (D982);
+ * - Increase contrast (`appearance.increaseContrast`, D1162): every pane's hairline is the glass control edge, 1 pt
+ *   wide, which holds 3:1 on the pane and on what is behind it (the Dock over a white window, the snap preview over
+ *   one, a widget or a lock card over a photo), where the keel's black at 10 % held 1.0 to 1.5:1.
  * Other apps get glass too unless the person turns it off (`appearance.glassForApps`, D731); the
  * shell's own processes always do (`glass-clients`).
  */
 
-import { type FloorNeed, floorFor, GLASS, glassWords, oklchToHex } from "@dashi/ui";
+import { type FloorNeed, floorFor, GLASS, glassEdge, glassWords, oklchToHex } from "@dashi/ui";
 import type { Compositor } from "./compositor/index.ts";
 
 export type GlassMode = "frosted" | "xray" | "solid";
@@ -35,6 +38,8 @@ export interface GlassInputs {
   tintGlass: boolean;
   /** The lock is up: it wears its own materials (lock/, D982). */
   locked?: boolean;
+  /** Increase contrast: every pane's hairline holds 3:1 (D1162). */
+  increaseContrast?: boolean;
 }
 
 type Level = { blur: number; saturation: number; tint: string; solid?: string; reach?: number };
@@ -76,6 +81,15 @@ export function glassMode({ reduceTransparency, batterySaver, lighterOnSaver }: 
 /** No saturation lift: the wallpaper's colour no longer comes through (GL-4). */
 const UNTINTED = 1;
 
+/** Increase contrast's hairline (D1162): 1 pt of the glass control edge, the text at 62 % by day and white at 44 % by night. */
+export const CONTRAST_HAIRLINE = { width: 1 } as const;
+
+/** The keel: Frost's black hairline; under Increase contrast the glass control edge, which holds 3:1 (D1162). */
+export function hairlineOf(dark: boolean, increaseContrast: boolean): GlassStyle["hairline"] {
+  if (increaseContrast) return { width: CONTRAST_HAIRLINE.width, color: glassEdge(dark).toUpperCase() };
+  return { width: GLASS.hairline.width, color: withAlpha(BLACK, GLASS.hairline[dark ? "dark" : "light"]) };
+}
+
 /** The floors the surfaces' needs ask for in `dark`: only those that ask more than the plain floor. */
 export function namedFloors(named: NamedNeeds, dark: boolean): NonNullable<GlassStyle["floors"]> {
   return [...named].flatMap(([namespace, needs]) => {
@@ -116,7 +130,7 @@ export function glassStyle(inputs: GlassInputs, named: NamedNeeds = new Map()): 
     },
     grain: GLASS.grain.amount,
     rim: { width: GLASS.rim.width, top: withAlpha(WHITE, rim.top), middle: withAlpha(WHITE, rim.middle), bottom: withAlpha(WHITE, rim.bottom) },
-    hairline: { width: GLASS.hairline.width, color: withAlpha(BLACK, GLASS.hairline[tone]) },
+    hairline: hairlineOf(inputs.dark, inputs.increaseContrast === true),
     floor: { ink, ratio: GLASS.floor.ratio + GLASS.floor.margin },
     ...(floors.length > 0 ? { floors } : {}),
     depth: GLASS.depth.layers,
@@ -128,7 +142,14 @@ export function glassStyle(inputs: GlassInputs, named: NamedNeeds = new Map()): 
 export class GlassSync {
   /** Nothing is sent before Dark Mode is known (a first style in the wrong mode would flash). */
   private dark: boolean | null = null;
-  private inputs: Omit<GlassInputs, "dark"> = { reduceTransparency: false, batterySaver: false, lighterOnSaver: true, tintGlass: true, locked: false };
+  private inputs: Omit<GlassInputs, "dark"> = {
+    reduceTransparency: false,
+    batterySaver: false,
+    lighterOnSaver: true,
+    tintGlass: true,
+    locked: false,
+    increaseContrast: false,
+  };
   private sentStyle = "";
   private sentClients = "";
   /** What each surface names to the floor (GL-5): it says so as what it shows changes. */

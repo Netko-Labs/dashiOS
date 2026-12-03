@@ -57,13 +57,16 @@ export function stateLine(snapshot: Pick<KeepAwakeSnapshot, "on" | "until" | "by
   }
 }
 
-/** The tile's line (its detail): "Off", "Awake: Firefox", "On", "1 h 24 min". */
+/**
+ * The tile's line (its detail), which says On or Off first (D1160: never "Awake" while it is off): "Off",
+ * "Off · Firefox" (an app keeps the computer awake, Keep Awake itself off), "On", "On · 1 h 24 min".
+ */
 export function tileLine(snapshot: Pick<KeepAwakeSnapshot, "on" | "until">, now: number, apps: readonly string[]): string {
   if (!snapshot.on) {
     const holding = appsWords(apps);
-    return holding ? `Awake: ${holding}` : "Off";
+    return holding ? `Off · ${holding}` : "Off";
   }
-  return snapshot.until?.kind === "time" ? leftWords(snapshot.until.at - now) : "On";
+  return snapshot.until?.kind === "time" ? `On · ${leftWords(snapshot.until.at - now)}` : "On";
 }
 
 /** The bar's time beside the bean: only while it waits for a time. */

@@ -3,9 +3,17 @@
  * taskbar. The palettes are @dashi/ui's (`useColors`).
  */
 
-import { RADIUS, SPACE } from "@dashi/ui";
+import { RADIUS, SPACE, scaled } from "@dashi/ui";
 
+/** The menu bar's one row at the default text size (VS-1). */
 export const MENU_BAR_HEIGHT = 28;
+
+/**
+ * The bar at a text size (D1165, VS-1): 28 at Default, growing with the words it holds (32, 36, 42 at Largest),
+ * always one row. Read when a bar opens: mirin has no way yet to move a layer surface's exclusive zone later, so a
+ * change takes the bar's new height at the next login.
+ */
+export const menuBarHeight = (textSize: number): number => scaled(MENU_BAR_HEIGHT, textSize);
 
 export const DOCK = {
   /** The tile's side (IC-1): the squircle 44, as the Mochi frames draw it; its shadow reaches past it. */

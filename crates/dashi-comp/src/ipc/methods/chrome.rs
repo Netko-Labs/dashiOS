@@ -12,6 +12,7 @@ use crate::{
         self,
         depth::{WindowRings, WindowStyle},
         glass::{GlassClients, GlassParams, GlassReply, GlassStyleParams, Level},
+        titlebar::{UNIFIED_HEIGHT, UNIFIED_MAX},
     },
     state::Dashi,
 };
@@ -24,6 +25,8 @@ pub(crate) struct Chrome {
     /// Corner radius, 0 to 32 (kept within).
     pub radius: Option<Coord>,
     pub reduce_motion: Option<bool>,
+    /// How high a unified window's toolbar strip is, its lights centered in it: 38 to 76 (kept within).
+    pub row: Option<Coord>,
 }
 
 /// The top-edge band for full-screen menu bars, and whether they show (on `output`).
@@ -98,6 +101,9 @@ pub(crate) fn chrome(state: &mut Dashi, _: &Ask, params: Chrome) -> Result<Done,
     }
     if let Some(reduce) = params.reduce_motion {
         state.chrome_style.reduce_motion = reduce;
+    }
+    if let Some(row) = params.row {
+        state.set_chrome_row(row.i32().clamp(UNIFIED_HEIGHT, UNIFIED_MAX));
     }
     Ok(Done {})
 }

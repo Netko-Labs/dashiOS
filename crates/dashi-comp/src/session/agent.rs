@@ -240,7 +240,7 @@ fn light_click(action: PointerAction, light: Option<Part>) -> Option<Part> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::render::titlebar::{Decor, part_at};
+    use crate::render::titlebar::{Decor, UNIFIED_HEIGHT, part_at};
 
     #[test]
     fn a_click_on_a_light_is_the_lights() {
@@ -252,6 +252,9 @@ mod tests {
         assert_eq!(light_click(PointerAction::Move, Some(Part::Close)), None);
         assert_eq!(light_click(PointerAction::Press, Some(Part::Zoom)), None);
         // Over a unified window's surface, the first light is Close (render/titlebar.rs).
-        assert_eq!(part_at(20.0, 19.0, 600, Decor::Unified), Some(Part::Close));
+        assert_eq!(
+            part_at(20.0, 19.0, 600, Decor::Unified, UNIFIED_HEIGHT),
+            Some(Part::Close)
+        );
     }
 }

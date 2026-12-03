@@ -61,7 +61,7 @@ impl Dashi {
             // Full screen, a title bar is gone: its strip is the window's own.
             let decor = entry.decor.pressed(entry.fullscreen.is_some());
             let at = pos - frame.loc.to_f64();
-            return part_at(at.x, at.y, frame.size.w, decor)
+            return part_at(at.x, at.y, frame.size.w, decor, self.chrome_style.row)
                 .map(|part| (entry.id, window.clone(), part));
         }
         None
@@ -146,7 +146,8 @@ impl Dashi {
         let decor = entry.decor.pressed(entry.fullscreen.is_some());
         let frame = frame_of(self, window)?;
         let at = pos - frame.loc.to_f64();
-        part_at(at.x, at.y, frame.size.w, decor).filter(|part| *part != Part::Bar)
+        part_at(at.x, at.y, frame.size.w, decor, self.chrome_style.row)
+            .filter(|part| *part != Part::Bar)
     }
 
     /// A press away from any decoration: the keyboard goes to what was pressed.

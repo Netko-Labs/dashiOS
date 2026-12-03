@@ -13,6 +13,7 @@ import { fillLength, levelAt, stepLevel } from "@dashi/ui";
 import { levelOf, nextChoice, valueAt } from "../src/control-center/applet-tiles.ts";
 import { type ControlSnapshot, DEFAULT_LAYOUT, isThere, lightToggle, powerToggle, SYSTEM_CONTROLS, tileState } from "../src/control-center/catalog.ts";
 import { LayoutStore, machineId, parseLayouts } from "../src/control-center/layout-store.ts";
+import { lookOf } from "../src/control-center/lib/control-actions.ts";
 import { wifiGlyph } from "../src/glyphs.ts";
 
 const laptop: ControlSnapshot = {
@@ -151,4 +152,13 @@ test("the layout is kept per machine: another machine's stays as it was", () => 
     }),
   ).toBe("this");
   expect(parseLayouts("{not json").size).toBe(0);
+});
+
+test("a round tile says its state under its name (D1160): a toggle On or Off, a status what it is, a button nothing", () => {
+  const scope = { actions: {} as never, snapshot: desktop, applet: () => undefined };
+  const word = (id: string) => lookOf(scope, id)?.state;
+  // A toggle leaves it to the kit, which says On or Off by `on`.
+  expect([word("focus"), word("dark")]).toEqual([undefined, undefined]);
+  expect(word("ethernet")).toBe("Connected");
+  expect(word("lock")).toBeNull();
 });

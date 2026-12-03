@@ -1,3 +1,13 @@
+export {
+  ACCESS_MENU,
+  ACCESS_SWITCHES,
+  AccessBead,
+  type AccessBeadProps,
+  type AccessChoices,
+  type AccessSwitch,
+  nextTextSize,
+  TEXT_SIZE_WORDS,
+} from "./access.tsx";
 export { Breath } from "./breath.tsx";
 export {
   GlassRoundButton,
@@ -10,7 +20,7 @@ export {
 } from "./cards.tsx";
 export { figureInset, figureSize, InkClock, type InkClockProps, inkClockTop } from "./clock.tsx";
 export { FaceBead, type FaceBeadProps, FaceName, INITIALS, initialsOf } from "./face.tsx";
-export { SignInField, type SignInFieldProps } from "./field.tsx";
+export { REVEAL, SignInField, type SignInFieldProps } from "./field.tsx";
 export { LoginBackdrop, LoginScreen, type LoginScreenProps } from "./login.tsx";
 export { SignInMiddle, type SignInMiddleProps } from "./middle.tsx";
 export { PeopleList, type PeopleListProps, type Person } from "./people.tsx";

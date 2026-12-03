@@ -8,6 +8,8 @@
  */
 
 import {
+  AccessBead,
+  type AccessChoices,
   Breath,
   figureSize,
   InkClock,
@@ -81,6 +83,8 @@ export interface LockViewProps {
   status: LockStatus;
   you: YouProps;
   onPower?: (what: PowerAction) => void;
+  /** Accessibility's bead (D1164): what it holds, and a change. */
+  access?: { choices: AccessChoices; onChange: (change: Partial<AccessChoices>) => void };
   onCard: (kind: LockWidget) => void;
   onLive: () => void;
   onAct: (act: LiveAct) => void;
@@ -109,6 +113,7 @@ export function LockView(props: LockViewProps) {
             opacity={frame.glass}
             solid={props.solid}
             onWidth={setClockWidth}
+            figures={clockWidth}
           />
         ) : null}
         {frame.ink > 0 ? (
@@ -243,16 +248,19 @@ function You({ width, height, frame, colors, display, you, signIn, breath }: Loc
   );
 }
 
-/** Reaching: the status at the top right and power at the bottom right, arriving. */
-function Corners({ frame, colors, status, onPower }: LockViewProps) {
+/** Reaching: the status at the top right, and Accessibility and power at the bottom right, arriving (LK-4, D1164). */
+function Corners({ frame, colors, status, onPower, access }: LockViewProps) {
   return (
     <>
       <View style={{ position: "absolute", right: reach.statusInset, top: reach.statusInset }}>
         <StatusRow status={status} colors={colors} opacity={frame.arrive} />
       </View>
-      {onPower ? (
-        <View style={{ position: "absolute", right: reach.beadInset, bottom: reach.beadInset }}>
-          <PowerBead onPower={onPower} colors={colors} opacity={frame.arrive} />
+      {onPower || access ? (
+        <View
+          style={{ position: "absolute", right: reach.beadInset, bottom: reach.beadInset, flexDirection: "row", alignItems: "flex-end", gap: reach.beadGap }}
+        >
+          {access ? <AccessBead choices={access.choices} onChange={access.onChange} colors={colors} opacity={frame.arrive} /> : null}
+          {onPower ? <PowerBead onPower={onPower} colors={colors} opacity={frame.arrive} /> : null}
         </View>
       ) : null}
     </>

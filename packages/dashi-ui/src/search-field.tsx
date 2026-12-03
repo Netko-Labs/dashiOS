@@ -20,7 +20,7 @@ import type { Look } from "./button-measures.ts";
 import { CLEAR as CLEAR_GLYPH, SEARCH } from "./glyphs.ts";
 import { OnPanelCard, panelFieldGround, useControlColors } from "./panel/index.ts";
 import { boxOf, RestBox } from "./search-rest.tsx";
-import { CLEAR, pill, RADIUS, SPACE, TYPE, useColors } from "./theme/index.ts";
+import { pill, RADIUS, SPACE, useColors, useTextScale } from "./theme/index.ts";
 
 /** The field's measures (VS-7, UI-11): 210 wide, shrinking to 96; the placeholder turns short under 140. */
 export const SEARCH_FIELD = { width: 210, least: 96, shortBelow: 140, height: 28, glyph: 15, inset: SPACE.m, gap: SPACE.s, clear: 18 } as const;
@@ -101,10 +101,13 @@ export function SearchField({
   const lead = m.inset + m.glyph + m.gap;
   // The panel look: the off colour, or the window's on a card of that colour (OnPanelCard).
   const ground = look === "panel" ? panelFieldGround(panel, onCard) : colors.button;
-  const size = look === "panel" ? TYPE.panel.body.size : TYPE.body.size;
+  // Text size reaches the field (TY-3): its words and its height grow together.
+  const { type, at } = useTextScale();
+  const size = look === "panel" ? type.panel.body.size : type.body.size;
+  const height = at(m.height);
   const words = placeholderAt(placeholder, laid);
-  const radius = look === "panel" ? pill(m.height) : RADIUS.control;
-  const box = boxOf(width, minWidth, m.height);
+  const radius = look === "panel" ? pill(height) : RADIUS.control;
+  const box = boxOf(width, minWidth, height);
   const laidOut = (bounds: Bounds): void => {
     setLaid((was) => (Math.abs(was - bounds.width) < 0.5 ? was : bounds.width));
     onLayout?.(bounds);
@@ -121,7 +124,7 @@ export function SearchField({
       <Input
         props={{ testID, value, onChangeText, placeholder, autoFocus, variant, onKeyPress, onSubmit }}
         selected={selected}
-        look={{ lead, trailing, size, radius, ground }}
+        look={{ lead, trailing, size, radius, ground, height }}
       />
       <Lead testID={testID} glyph={glyph} words={value === "" ? words : null} size={size} right={SPACE.xs + trailing} />
       <Trailing
@@ -146,7 +149,7 @@ function Input({
   selected,
 }: {
   props: Pick<SearchFieldProps, "testID" | "value" | "onChangeText" | "placeholder" | "autoFocus" | "variant" | "onKeyPress" | "onSubmit">;
-  look: { lead: number; trailing: number; size: number; radius: number; ground: string };
+  look: { lead: number; trailing: number; size: number; radius: number; ground: string; height: number };
   /** What it holds selected when it is made (`selectAll`). */
   selected: { start: number; end: number } | null;
 }) {
@@ -168,7 +171,7 @@ function Input({
       }}
       style={{
         flex: 1,
-        height: SEARCH_FIELD.height,
+        height: look.height,
         padding: SPACE.xs,
         paddingLeft: look.lead,
         paddingRight: SPACE.xs + look.trailing,
@@ -176,7 +179,8 @@ function Input({
         borderRadius: look.radius,
         color: colors.text,
         backgroundColor: look.ground,
-        borderColor: CLEAR,
+        // A field keeps its 3:1 edge (D1161, CO-6), the ring's lavender while it has the keyboard.
+        borderColor: colors.controlEdge,
         focusBorderColor: colors.focusRing,
       }}
     />
@@ -201,6 +205,7 @@ function Trailing({
 }) {
   const colors = useColors();
   const m = SEARCH_FIELD;
+  const { type } = useTextScale();
   return (
     <View
       onLayout={(bounds) => onWidth(bounds.width)}
@@ -209,7 +214,7 @@ function Trailing({
       {accessory}
       {status ? (
         <View testID={`${testID}:status`} style={{ flexShrink: 0 }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: colors.textMuted }}>
+          <Text numberOfLines={1} style={{ fontSize: type.secondary.size, color: colors.textMuted }}>
             {status}
           </Text>
         </View>
@@ -230,7 +235,7 @@ function Trailing({
             focusRingColor: colors.focusRing,
           }}
         >
-          <Svg markup={CLEAR_GLYPH} size={TYPE.body.size} color={colors.textMuted} />
+          <Svg markup={CLEAR_GLYPH} size={type.body.size} color={colors.textMuted} />
         </View>
       )}
     </View>

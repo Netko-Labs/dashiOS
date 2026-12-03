@@ -6,7 +6,21 @@
  * draw with them.
  */
 
-import { CLEAR, KeyedText, Button as KitButton, OnPanelCard, RADIUS, Shortcut, SPACE, type Surface, TYPE, useControlColors, WEIGHT } from "@dashi/ui";
+import {
+  CLEAR,
+  KeyedText,
+  Button as KitButton,
+  OnPanelCard,
+  RADIUS,
+  Shortcut,
+  SPACE,
+  type Surface,
+  TYPE,
+  useControlColors,
+  useIncreaseContrast,
+  useTextScale,
+  WEIGHT,
+} from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { Children, createContext, Fragment, isValidElement, type ReactNode, useContext, useMemo } from "react";
 import { CardRowsContext, cardRows } from "./edge.ts";
@@ -71,12 +85,14 @@ export function Group({ children, testID, list }: { children: ReactNode; testID?
   const colors = useControlColors();
   const lit = useContext(CardLit);
   const edge = useMemo(() => cardRows(testID ?? "card"), [testID]);
+  // Increase contrast (D1162): the card keeps a 3:1 edge on the window, where its white sat at 1.06:1 by day.
+  const contrast = useIncreaseContrast() ? { borderWidth: 1, borderColor: colors.tileEdge } : {};
   return (
     <CardRowsContext.Provider value={edge}>
       <View
         {...(testID !== undefined ? { testID } : {})}
         {...focusGroupOf(list)}
-        style={{ flexShrink: 0, flexDirection: "column", borderRadius: CARD_RADIUS, backgroundColor: colors.card, overflow: "hidden" }}
+        style={{ flexShrink: 0, flexDirection: "column", borderRadius: CARD_RADIUS, backgroundColor: colors.card, overflow: "hidden", ...contrast }}
       >
         {/* Always there, so lighting the card never remounts its rows. */}
         <View style={{ flexDirection: "column", backgroundColor: lit ? colors.lit : CLEAR }}>
@@ -111,7 +127,9 @@ export function RowList({ children, testID, role }: { children: ReactNode; testI
  */
 export function Caption({ children, above, keys }: { children: string; above?: boolean; keys?: string }) {
   const colors = useControlColors();
-  const text = { fontSize: TYPE.panel.detail.size, fontWeight: above ? WEIGHT.semibold : WEIGHT.regular, color: colors.muted } as const;
+  // Text size reaches Settings' captions (TY-3).
+  const { type } = useTextScale();
+  const text = { fontSize: type.panel.detail.size, fontWeight: above ? WEIGHT.semibold : WEIGHT.regular, color: colors.muted } as const;
   const place = { ...(above ? ({ flexShrink: 0, marginTop: CAPTION.above } as const) : TUCK), paddingLeft: CARD_INSET, paddingRight: CARD_INSET };
   if (!keys) {
     return (
@@ -136,7 +154,7 @@ export function Caption({ children, above, keys }: { children: string; above?: b
       ))}
       <View testID="caption-keys" style={{ flexDirection: "row", alignItems: "center", gap: SPACE.xs, flexShrink: 0 }}>
         <Text style={text}>{last}</Text>
-        <Shortcut keys={keys} color={colors.muted} size={TYPE.caption.size} />
+        <Shortcut keys={keys} color={colors.muted} size={type.caption.size} />
       </View>
     </View>
   );

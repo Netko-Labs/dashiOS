@@ -146,3 +146,11 @@ export const WAVE = svg(`<path d="M3 12h3l2.5-5.5 4 11 4-11L19 12h2"/>`);
 export const ROTATE = svg(`<rect x="9" y="9" width="10" height="11" rx="2"/><path d="M4.5 12V9a4.5 4.5 0 0 1 4.5-4.5h3M10 2.5l2 2-2 2"/>`);
 /** The main display: a screen with its menu bar. */
 export const MENUBAR = svg(`<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 8.5h18"/>`);
+/** A person with open arms: Accessibility (D1164). */
+export const ACCESS = svg(
+  `<circle cx="12" cy="4.6" r="1.9" fill="#000" stroke="none"/><path d="M4.5 8.8l7.5 1.5 7.5-1.5M12 10.3v4.8M12 15.1l-3.5 5.9M12 15.1l3.5 5.9"/>`,
+);
+/** A switch with its marks: Add words and shapes (D1164). */
+export const TOGGLE = svg(
+  `<rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><circle cx="16" cy="12" r="3" fill="#000" stroke="none"/><path d="M7 9.8v4.4"/>`,
+);

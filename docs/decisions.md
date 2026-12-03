@@ -11535,3 +11535,127 @@ short words, as the rulebook is written.
   as they were.
 - **Undo:** the five drawings back (`settings-app/glyphs.ts`, `shared/settings/knob-glyphs.ts`, `consent.tsx`,
   `apps/software/lib/glyphs.ts`) and "Spark" in `shared/pill/look.ts`.
+
+### D1160. [X2] A Control Center tile says its state in words and a shape: On or Off, and a tick on a knob that is on
+
+- **Date:** 2026-12-02. `v10/r-access` (the roast's X2, `mock-state`; reversible; the kit's `panel/tiles.tsx`,
+  `theme/tones.ts`, Control Center's `lookOf`, Keep Awake's `tileLine`).
+- **Question:** a tile's state was its knob's colour alone: Focus and Dark said only their names, on and off
+  differing by a disc going from a well to lavender; Keep Awake, off while an app held the computer awake, said
+  "Awake: Firefox", which reads as on; green's knob held its white glyph at 2.89:1, under CO-6's 3:1 for a glyph.
+- **Choice:** a knob that is on wears a tick at its foot (a 14 disc of the text under a white tick, ringed in white;
+  by night the text's disc under a black tick, ringed in black); a round tile says its state under its name, 10.5 in
+  the sub (On or Off; a status what it is, "Connected"; a page its line; a button nothing), its disc 28 (was 32) and
+  glyph 16 so both lines fit the 62 tile; Keep Awake's line says On or Off first ("Off · Firefox", "On · 2 h 00 min").
+  The knob keeps CC-1's tones: the mock's deeper discs (4.5:1, the deep words tone) would change CC-1's colours, which
+  the brief keeps, so only a Light tone under CO-6's 3:1 walks to its deep glyph tone by day (green, `#33AB00`, a new
+  `knob` job in `toneOf`).
+- **Why:** colour alone fails colour-blind people, low vision and glare; the words and the tick cost one line and one
+  disc. The launcher's chosen row (r-type's T4) and attention's pink count (r-agents' A1) are other items.
+- **Undo:** revert the commit: `knob` back to `tile` in `knobLook`, no `KnobTick`, the round tile's single word and
+  32 disc, and `tileLine`'s "Awake:" and bare time.
+
+### D1161. [X1] Controls keep a 3:1 edge on every ground: an ink fill and an outline for sliders, switches hollow when off
+
+- **Date:** 2026-12-02. `v10/r-access` (the roast's X1, `mock-controls`; reversible; the kit's `switch.tsx`,
+  `segmented.tsx`, `search-field.tsx`, `search-rest.tsx`, `panel/parts.tsx` `TrackEdge`, `panel/slider-tile.tsx`,
+  `panel/ink-slider.tsx`, `theme/controls.ts`).
+- **Question:** the controls a person presses or drags were drawn in tints at 1.0 to 1.7:1: Control Center's Sound
+  slider white on lilac glass (1.32:1, no edge, no knob), an off switch a track barely apart from its card by night
+  (1.68:1), segmented tracks 1.5:1 and the search field 1.15:1. CO-6 asks 3:1 of a control's edge.
+- **Choice:** always, for everyone: a panel slider's track wears a 1 pt outline (the glass control edge on glass, the
+  control edge on a card or a window) and fills with the text's ink by day under white words and glyph (by night milk
+  under the day's text, as before); every switch is hollow when off (an outline and a knob in the sub: 5.9:1 on white,
+  9:1 on Dark's card), in every look; a segmented track and a search field (and its resting box) keep a 1 pt control
+  edge. The Mochi frames drew a white fill and a filled off track (D841, D1076): those were the frames' choice, and
+  the item asks for edges a person can see.
+- **Why:** a slider whose length can't be seen, or a switch whose off can't be told from its card, fails low vision,
+  a washed-out panel and glare; the change is a hairline and a colour, no new shape.
+- **Undo:** revert the commit (the fill back to `ON_COLOUR` under the text by day, `offEdge` only on glass, no
+  `TrackEdge`, no track or field border).
+
+### D1162. [X1] Increase contrast: every pane of glass, card and tile keeps a 3:1 edge, and nothing changes for others
+
+- **Date:** 2026-12-02. `v10/r-access` (the roast's X1; reversible; settings.json `appearance.increaseContrast`,
+  Control Center's flags `contrast`, `glass-style.ts` `hairlineOf`, the kit's `useIncreaseContrast`,
+  `contrastControls`, Settings' `Group`).
+- **Question:** glass and cards are told apart by tints at 1.0 to 1.5:1 (the Dock over a white window 1.01:1, the snap
+  preview 1.05:1, the lock's cards 1.03:1, Settings' cards on the window 1.06:1). Edges everywhere would end frosted
+  glass for everyone; none fails people who need them.
+- **Choice:** a switch, Settings › Appearance › Increase contrast (off by default). On, the shell sends glass-style a
+  1 pt hairline of the glass control edge (the text at 62 % by day, white at 44 % by night) instead of the keel's
+  black at 10 %, so every pane the compositor draws (the bar, the Dock, menus, Control Center, the launcher, banners,
+  widgets, the lock's cards, the snap preview, peek's outlines) keeps a 3:1 edge with no compositor change; Control
+  Center's tiles and Settings' cards take the control edge (the glass control edge on glass). It reaches every app's
+  process through Control Center's flags file, as the accent does. "A solid Dock" (the mock's line) is left out: the
+  edge already holds it apart, and solid is Reduce Transparency's.
+- **Why:** the person who needs edges asks once; everyone else keeps the glass the owner chose.
+- **Undo:** revert the commit: the row, the setting, the flag, `hairlineOf` and the kit's contrast palette go.
+
+### D1163. [X3] A clock you can read over any photo: a feathered plate behind it only where the photo fails, and a preview that tells the truth
+
+- **Date:** 2026-12-02. `v10/r-access` (the roast's X3, `mock-photo`; reversible; `lock/lib/clock-colour.ts`
+  `plateFor`, `lock/lib/plate.tsx`, `lock/preview.tsx`, Settings' `lock-preview.tsx`, `widgets/lib/sources/track-title.ts`).
+- **Question:** over a person's photo the clock's glass, floored within its reach of 0.3 in lightness, still failed:
+  the lake by day 1.48:1 at its worst edge (navy over the forest), by night 2.38:1 (pale over snow and sky). Settings'
+  picture of the lock drew a mauve clock the lock never shows (1.19:1 on the trees), and the lock's music card was
+  titled "127.0.0.1:8765/Slow Tide.w…".
+- **Choice:** where the bands can't hold the floor on the photo, a plate gathers behind the figures, the lock's milk
+  by day and black by night, at the weakest of 35 to 90 % that lets every band hold 4.5:1 on the photo seen through it
+  (more than the bare 3.3: the 96-wide still softens the photo's extremes); the figures keep the photo's colour,
+  floored on it (LK-2 keeps the clock the wallpaper's colour: the mock's ink clock is not built). Metal fills no
+  feathered shape, so the plate is an SVG pill blurred σ 22, drawn as a mask in the plate's colour (resvg's filters,
+  which sumi always builds). Calm photos, Dashi's wallpapers and Reduce Transparency's solid clock get none. Settings
+  draws the lock's own clock: the lock controller shares its colour reader (`connectClockPreview`), and the picture
+  reads it for the laptop's screen, plate and all. A track a player titles only by where it is shows its file's name,
+  fixed in the MPRIS reader, so the lock, Control Center and the widgets all say "Slow Tide.wav".
+- **Why:** the time is the first thing a person with low vision reads on the lock; the plate shows only where it is
+  needed, so the photo stays the photo everywhere else.
+- **Undo:** revert the commit (`plateFor` back to `floorShift`, no `ClockPlate`, the preview's mauve text, the raw title).
+
+### D1164. [X4] Accessibility is a pane, second in Settings; the lock and the login have its bead; the password can be shown
+
+- **Date:** 2026-12-02. `v10/r-access` (the roast's X4, `mock-pane`; reversible; `shared/settings/panes.ts`,
+  `settings-app/appearance.tsx` `AccessibilityPane`, the rows' ids, `@dashi/ui` `sign-in/access.tsx` and `field.tsx`,
+  the switch's marks, the lock's `onAccess`, the greeter's `access.ts`).
+- **Question:** Text size, Reduce motion and Reduce transparency lived inside Appearance, Reduce motion under its fold;
+  there was no place to ask for help, and the lock and the login screen had no way to turn anything on before the
+  password (LK-4 named an Accessibility bead, D985, never built); the password field showed one dot and no reveal.
+- **Choice:** a pane, Accessibility, second in the sidebar (sapphire, a person with open arms), Seeing: Text size,
+  Increase contrast, Reduce transparency, Add words and shapes, Reduce motion; the rows keep their place in the
+  registry (only their ids say `accessibility/`), so agents' settings keep their order and names. Add words and
+  shapes is new: every switch shows a mark beside its knob, a bar when on and a ring when off (iOS's on/off labels
+  are the idea; X2 already says On and Off on Control Center's tiles). The bead sits before power: on the lock it
+  writes the person's own settings (everything follows at once); on the login screen, where nobody has settings, it
+  holds the login screen's own Text size, Increase contrast and Reduce transparency (no Reduce motion: nothing moves
+  there), for as long as it shows. The field's eye shows the password and hides it again; it hides whenever the field
+  goes. The Keyboard section (the ring always shown, Sticky keys) is not built: the ring needs mirin's focus to keep
+  showing after a click and Sticky keys the compositor's latch, and a dead switch is worse than none (CC-2's rule).
+- **Why:** the person who most needs these must find them without knowing their names, and before signing in.
+- **Undo:** revert the commit: the rows' ids back to `appearance/…` in Appearance's cards, no pane, no bead, no eye.
+
+### D1165. [X5] Text size reaches Dashi's own windows, and the one chrome row grows with it (VS-1's 28 is the default)
+
+- **Date:** 2026-12-02. `v10/r-access` (the roast's X5, `mock-text`; reversible; `@dashi/ui` `useTextScale`,
+  `textScaleAt`, `currentTextSize`, the kit's window parts, Settings' rows, `theme.ts` `menuBarHeight`, Control Center's
+  flags `textSize` and `connectTextSize`).
+- **Question:** Settings › Text size (Default, Large, Larger, Largest) reached the launcher and GTK apps only; a person
+  who chose Largest saw nothing change in the window they stood in (TY-3, "not yet in code"). Growing the words alone
+  would clip them in rows of fixed height, and VS-1 named 28 as the bar's height.
+- **Choice:** one reader, `useTextScale`, gives a control its words at the person's size and grows the rows that hold
+  them by the same factor (whole points): the window's title and toolbar row, sidebar rows and glyphs, buttons, text
+  and search fields, segmented tracks and pills, menu rows, bar items, and in Settings its rows, captions, pane titles
+  and sidebar. Every app's process takes the size the shell resolved from Control Center's file, as it does Dark
+  Mode. The menu bar is 28 at Default and 32, 36, 42 above it, one row (VS-1 changed: 28 is the default, not a
+  ceiling); it takes its height when it opens, because mirin has no command yet to move a layer surface's exclusive
+  zone, and reopening the primary bar ends the session: a change reaches the bar's height at the next login, its
+  words at once. A window's toolbar is 38, 44, 49 and 57 (`toolbarHeight`), and the shell tells dashi-comp
+  (`chrome {row}`, 38 to 76): it centres the window's lights in that row and reports their strip that high through
+  dashi-chrome-v1, so the lights stay on the toolbar's middle (they sat on a 38 row's, 9.5 points high at Largest,
+  until the VM showed it). Not converted: words an app draws with `TYPE` itself (Files' item names, Notes, Calculator), table
+  rows, the Dock's labels and widgets; the mock's whole-window zoom (icons too) needs mirin to scale a window, which
+  is a larger change than this pass.
+- **Why:** a setting that changes nothing where the person stands reads as broken; rows that grow with their words
+  keep everything legible at Largest.
+- **Undo:** revert the commits: the controls read `TYPE` again, the bar is 28, apps don't follow the size, and the
+  lights go back to a fixed 38 row (`chrome` without `row`).

@@ -8,12 +8,14 @@
  * - `ink`: words in the colour, on a card's white, paper or floored glass (4.5:1 there by day);
  * - `fill` under white words (a chip, a badge, a lit row, a pill, a button): by day its Light tone where white
  *   holds 4.5:1 on it, else its deep tone; by night its deep tone;
- * - `tile` under a white glyph (a Settings pane, a Control Center knob, a sheet's mark): its Light tone by day,
+ * - `tile` under a white glyph (a Settings pane, a sheet's mark): its Light tone by day,
  *   as the frames draw it, its deep glyph tone by night (3:1);
  * - `wash` under the text's words (a chosen row, a highlight): by day its Light tone at 20 % under the text, by
  *   night its deep tone under white (`onWash`).
  * - `glyph`: an app's symbolic glyph in its own colour on a card or a list (IC-7, D1006): by day its Light tone,
  *   walked only as deep as 3:1 on white where it can't hold that, by night its Dark tone.
+ * - `knob` under a white glyph that says a state (a Control Center knob that is on, CC-1): the `tile`, except by
+ *   day where white can't hold a glyph's 3:1 on the Light tone (green, CO-6): there its deep glyph tone (D1160).
  */
 
 import { contrast, deepen } from "./lib/oklch.ts";
@@ -28,6 +30,7 @@ export interface Tone {
   ink: string;
   fill: string;
   tile: string;
+  knob: string;
   wash: string;
   onWash: string;
   glyph: string;
@@ -63,6 +66,7 @@ export function toneOf(name: RistrettoName, dark: boolean): Tone {
         ink: colour.ink.dark,
         fill: colour.deep.words,
         tile: colour.deep.glyphs,
+        knob: colour.deep.glyphs,
         wash: colour.deep.words,
         onWash: ON_COLOUR,
         glyph: colour.dark,
@@ -72,6 +76,7 @@ export function toneOf(name: RistrettoName, dark: boolean): Tone {
         ink: colour.ink.light,
         fill: contrast(ON_COLOUR, colour.light) >= WORDS ? colour.light : colour.deep.words,
         tile: colour.light,
+        knob: contrast(ON_COLOUR, colour.light) >= GLYPH ? colour.light : colour.deep.glyphs,
         wash: `${colour.light}${WASH}`,
         onWash: RISTRETTO_NEUTRALS.light.text,
         glyph: glyphOnWhite(colour.light),
