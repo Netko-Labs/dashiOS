@@ -1,4 +1,17 @@
 // @dashi/ui: Dashi's own components, for what @mirinjs/metal-ui (shadcn) does not cover.
+
+// Undo and Redo (design.html PA-2, KB-4) are metal-ui's, taken from Dashi's own: the same stack, under the kit's names.
+export {
+  JOIN_MS as UNDO_JOIN_MS,
+  redoLabel,
+  UNDO_LIMIT,
+  type UndoAction,
+  UndoStack,
+  type UndoState,
+  undoLabel,
+  undoMenuItems,
+  useUndo,
+} from "@mirinjs/metal-ui/behaviors";
 export {
   ALERT_TILE,
   Alert,
@@ -221,7 +234,6 @@ export { titleFace, useTitleFace } from "./title-face.ts";
 export { TITLE_TAB, TitleTab, TitleTabMore, type TitleTabProps } from "./title-tab.tsx";
 export { ToolbarButton } from "./toolbar-button.tsx";
 export { TOOLTIP_DELAY_MS, type Tooltip, TooltipLayer, tooltipOrigin, useTooltip, useWindowLayer } from "./tooltip.tsx";
-export { JOIN_MS as UNDO_JOIN_MS, redoLabel, UNDO_LIMIT, type UndoAction, UndoStack, type UndoState, undoLabel, undoMenuItems, useUndo } from "./undo.ts";
 export {
   AppWindow,
   type AppWindowProps,
