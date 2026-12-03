@@ -11771,3 +11771,21 @@ short words, as the rulebook is written.
   close stays instant (the window's picture is gone when it closes).
 - **Cost:** a window opening is drawn as a picture, scaled, for its first 300 ms.
 - **Undo:** revert the M2 commit; without `rise` the compositor maps windows as before.
+
+### D1300. `@dashi/ui` builds on `@mirinjs/metal-ui`'s behaviors; mirin's package is installed and shipped beside `@mirinjs/metal`
+
+- **Date:** 2026-12-03. `feat/metal-ui-v2` (ui-v2: the owner's brief `v10/briefs/ui-v2-metal-ui.md`), reversible.
+- **Question:** metal-ui was rebuilt as behaviors without a look (mirin `metal-ui-v2`), several of them taken from
+  `@dashi/ui`. Keep two copies, or let the kit build on mirin's?
+- **Choice:** `@dashi/ui` depends on `@mirinjs/metal-ui` (`file:` to mirin, as `@mirinjs/metal` is) and imports only
+  `@mirinjs/metal-ui/behaviors` (and `/kernel`), never its icons (lucide stays unloaded at shell start, H16). Its
+  surface stays Dashi's: apps and shell modules never import metal-ui (D573). metal-ui names `@mirinjs/metal` as
+  `workspace:*`, which no repository but mirin's can resolve, so the root `package.json` overrides it to the same
+  `file:../mirin/packages/mirin-metal`: one `@mirinjs/metal`, one React. `spin/build-rpms` ships metal-ui's sources
+  from mirin's HEAD beside `@mirinjs/metal` in `/usr/share/dashi/node_modules`, its `workspace:*` pointed at the
+  installed `@mirinjs/metal`, and points the libraries' `file:` names at both (the packaging test knows it).
+- **Why:** one copy of each behavior, fixed at the source (fix-mirin-at-the-source); the installed shell must find
+  every package it imports.
+- **Cost:** an override in the root `package.json` until mirin names its own package another way (the gap is in
+  `dashi-0.10.0-review/56-ui-v2/README.md`); the RPMs carry metal-ui's 0.8 MB of sources.
+- **Undo:** revert the ui-v2 commits; `@dashi/ui` keeps its own copies again.
