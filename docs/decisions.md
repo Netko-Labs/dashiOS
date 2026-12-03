@@ -11804,3 +11804,21 @@ short words, as the rulebook is written.
   it whole. A form never drawn is taken as 30 wide until it is, so a crowded bar can draw the chip a frame or two
   in a wider form while it measures, as every new item is.
 - **Undo:** drop `forms` and `content` from `turnSlots`' slot; `fitStatus` without `narrower` is what it was.
+
+### D1222. [A6 r2] Keys hang below their controls, in the window's top layer; the Dock's above its tiles
+
+- **Date:** 2026-12-02. `v10/r2-chrome` (r2's A6, the owner's and the lead's agreed call; reversible; amends D1134).
+- **Question:** D1134 laid each keycap over its control, centred, because a key drawn inside a toolbar button and
+  hung below it would be painted over by the content under the toolbar (later in the tree). So while ❖ was held the
+  key hid the button's glyph, and the Dock's keys covered the top of their tiles. How do they hang below, as
+  power-user's `mock-keys` draws them, and stay on top?
+- **Choice:** a control's key hangs under it, centred, its top 4 under the control's foot, up to 12 past its sides
+  (`KEY_OVER`), drawn through a portal into the window's top layer, the one tooltips and pop-up menus use
+  (`useWindowLayer`, which `AppWindow` mounts after everything), at the control's bounds as laid out (a ruler as big
+  as the control, `keyPlace`). Outside a window's layer it hangs from the control itself. The Dock's slots wear theirs
+  above the tile, the side that faces the screen's middle (the Dock is at the screen's foot), the key's foot 4 over
+  the tile's top, in the room the Dock's surface keeps above its panel for a magnified icon and its label. Nothing at
+  rest, as before.
+- **Cost:** a ruler view per keyed control while ❖ is held, and the key shows a frame after the hold, once the
+  ruler is measured. A key hangs over the first rows of the content under the toolbar (as the mock draws it).
+- **Undo:** `KeyOver` back to an absolute overlay inset 0 in its control, `SLOT_KEY.up` back to half a keycap.

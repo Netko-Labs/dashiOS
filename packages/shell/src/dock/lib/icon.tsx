@@ -76,13 +76,17 @@ export interface DockIconProps {
   onDrop?: (paths: readonly string[]) => void;
   /** Files are dragged over it, or no longer (its lamp lights white, AN-2). */
   onDragOver?: (over: boolean) => void;
-  /** ❖ is held: the key that presses it from anywhere ("⌥❖1"), on a raised keycap over its tile (D1134). */
+  /** ❖ is held: the key that presses it from anywhere ("⌥❖1"), on a raised keycap above its tile (D1134, D1222). */
   keys?: string;
   testID: string;
 }
 
-/** A slot's key while ❖ is held: a raised keycap a little over the tile's top, as far past its sides as it needs. */
-const SLOT_KEY = { up: KEYCAP.height / 2, reach: SPACE.m } as const;
+/**
+ * A slot's key while ❖ is held (D1222): a raised keycap hung above the tile, the side that faces the screen's middle
+ * (the Dock sits at its foot), its foot 4 over the tile's top, so the icon stays in sight; as far past its sides as it
+ * needs. The Dock's surface keeps room above its panel for a magnified icon and its label (view.tsx DOCK_HEADROOM).
+ */
+const SLOT_KEY = { up: KEYCAP.height + SPACE.xs, reach: SPACE.m } as const;
 
 export function DockIcon({
   label,
@@ -162,7 +166,7 @@ export function DockIcon({
   );
 }
 
-/** A slot's key while ❖ is held (UI-20): a raised keycap over the tile's top. */
+/** A slot's key while ❖ is held (UI-20): a raised keycap above the tile. */
 function SlotKey({ keys, testID }: { keys: string; testID: string }) {
   return (
     <View testID={`${testID}-key`} style={{ position: "absolute", left: -SLOT_KEY.reach, right: -SLOT_KEY.reach, top: -SLOT_KEY.up, alignItems: "center" }}>
