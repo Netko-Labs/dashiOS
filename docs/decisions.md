@@ -11781,9 +11781,10 @@ short words, as the rulebook is written.
   lit without its glyph: the icon was hidden and nothing drew the × or the arrow.
 - **Choice:** the pebble is two pictures centred in the controls, so it is 22 tall whatever the row's height: its
   body, a long pill cut off where the buttons end (clipped to the controls' content box), and its right end, the
-  cap, in the controls' 11 px right padding; the first and last buttons sit 2 and -9 px in, so a window with three
-  buttons has comp's 64 × 22 pebble from 8 px in, its shapes at 20, 40 and 60 (the header bar's content starts 6
-  in), and a dialog with close alone a pebble 24 wide around it. The image is the shape; reached, it lights in its
+  cap, in the controls' 12 px right padding (its round end and a pixel of its band, so the two meet 20, 40 or 60 px
+  from the window's edge, a whole pixel at every quarter scale); the first and last buttons sit 2 and -10 px in, so
+  a window with three buttons has comp's 64 × 22 pebble from 8 px in, its shapes at 20, 40 and 60 (the header bar's
+  content starts 6 in), and a dialog with close alone a pebble 24 wide around it. The image is the shape; reached, it lights in its
   colour, grows 1.18 and wears comp's glyph. Pictures and glyph are SVGs `gtk-shapes.ts` draws (paint.rs's pebble,
   edge and strokes), given inline (GTK 4 reads `data:` URLs). Behind a window not in front, faint shapes in a half
   pebble, as paint.rs's palette. The same rules dress libadwaita apps and plain GTK 4 apps with a `GtkHeaderBar`:
@@ -11827,7 +11828,10 @@ short words, as the rulebook is written.
   tall as the bar. The pebble is two pictures centred in it, 22 tall whatever the bar's height (`pebbleParts`, as
   GTK 4's): its body from 8 px in, cut where the buttons end, and its cap in the box's 11 px right padding; the last
   button reaches 5 px into it, so three buttons make comp's pebble exactly, 8 to 72, and a dialog's lone close one
-  around it; the separator GTK packs after the buttons takes no room. Half there behind a window not in front. A
+  around it. GTK packs a separator after the buttons, shown when the bar has more at its start (gedit's Open): it is
+  drawn as nothing, and since GTK 3 never sizes a widget below zero and the box still puts its spacing before it,
+  zoom, the button before it, takes that spacing back (the VM showed gedit's pebble 6 pt long until it did). Half
+  there behind a window not in front. A
   reached shape wears its glyph as a picture over its border box, so it grows with the shape's pixel. The pictures
   are `gtk-shapes.ts`'s SVGs (comp's pebble and strokes), written by the shell beside the person's `gtk.css` in
   `~/.config/gtk-3.0/dashi/` (twelve files, both modes, rewritten only when they differ), since GTK 3 resolves a
