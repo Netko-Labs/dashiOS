@@ -11825,3 +11825,18 @@ short words, as the rulebook is written.
 - **Cost:** eight small files in the person's config folder, beside the block Dashi already writes there; CSS only,
   MIT. The shape still grows a pixel each way when reached rather than 1.18; the header bar stays the app's (46).
 - **Undo:** revert the commit; the files left in `~/.config/gtk-3.0/dashi/` are named by nothing then.
+
+### D1283. [M4-qt6, M4-qt5] Qt needs nothing: it asks for dashi-comp's frame, and wears M4 exactly
+
+- **Date:** 2026-12-02. `v10/r2-toolkits` (the toolkits spike; review 54).
+- **Question:** what would it take for Qt apps to wear M4: a platform theme, a client-side decoration plugin, or a
+  frame from dashi-comp?
+- **Choice:** nothing new. QtWayland (Qt 5.15's qtwayland, Qt 6.11's in qtbase) makes an xdg-decoration object for
+  every window that isn't frameless and draws its own decorations (the "bradient" plugin) only if the compositor
+  answers client side; dashi-comp answers server side, so a Qt window's title bar is dashi-comp's, M4 exactly, and
+  so is an X11 window's that leaves its frame to the window manager (`xwayland/wm.rs`). A headless test now opens a
+  window that asks as Qt does, and the globals test pins `zxdg_decoration_manager_v1`, so a change that broke it
+  would fail. A Qt decoration plugin would be used only where a compositor refuses the frame, and a platform theme
+  dresses colours and dialogs, not window buttons: neither is needed.
+- **Cost:** none in code. A Qt app that hides its frame and draws its own title bar (frameless windows) keeps its own.
+- **Undo:** nothing to undo; the test can go with the commit that adds it.
