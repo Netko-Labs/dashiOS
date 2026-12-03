@@ -30,6 +30,7 @@ export { Caption, Group, Note, ROW_INSET, Row } from "./controls.tsx";
 export { EDITABLE_TEXT, EditableText, type EditableTextProps, type EditableTextStyle } from "./editable-text.tsx";
 export { EMPTY_STATE, EmptyState, NoResults, noResultsMessage } from "./empty-state.tsx";
 export { ERROR_STATE, ErrorState } from "./error-state.tsx";
+export { FigureText, figuresFor, useFigures } from "./figures.tsx";
 export { FoldedChoices, type FoldedChoicesProps } from "./folded.tsx";
 export { FormSheet, type FormSheetProps } from "./form-sheet.tsx";
 export { Frosted, type FrostedProps, GlassLayer, OffGlass, useFocusGap, useGlassTone, useOnGlass, useSolidTwin } from "./frosted.tsx";

@@ -2,6 +2,7 @@
 
 import { type DragFiles, type DropInfo, type Modifiers, type PointerInfo, Svg, Text, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
+import { useFigures } from "./figures.tsx";
 import { CHEVRON_DOWN, CHEVRON_UP } from "./glyphs.ts";
 import { nextSort, type SortableColumn, type SortState } from "./table-sort.ts";
 import { CLEAR, RADIUS, TYPE, useColors, useSurface, WEIGHT } from "./theme/index.ts";
@@ -107,6 +108,8 @@ export function TableRow<T>({ row, columns, testID, striped, chosen, muted, heig
   const surface = useSurface();
   const [dropOver, setDropOver] = useState(false);
   const ink = chosen ? colors.onSelection : muted ? colors.textMuted : colors.text;
+  // A table's numbers line up down their column (TY-4, D1101).
+  const figures = useFigures();
   return (
     <View
       testID={testID}
@@ -146,7 +149,7 @@ export function TableRow<T>({ row, columns, testID, striped, chosen, muted, heig
           {column.cell ? (
             column.cell(row, chosen)
           ) : (
-            <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: ink, textAlign: column.align ?? "left" }}>
+            <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: ink, textAlign: column.align ?? "left", ...figures }}>
               {column.text(row)}
             </Text>
           )}

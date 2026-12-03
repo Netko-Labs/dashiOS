@@ -36,8 +36,10 @@ test("without a graphics card, This laptop has no Graphics and the order holds",
 test("the list's height: rows 30, 1 apart, a 22 label over each group but the first", () => {
   expect(sidebarListHeight([])).toBe(0);
   expect(sidebarListHeight([1])).toBe(30);
-  expect(sidebarListHeight([2])).toBe(61);
-  expect(sidebarListHeight([1, 1])).toBe(30 * 2 + 1 + SIDEBAR.label + 1);
+  expect(sidebarListHeight([2])).toBe(62);
+  // One sidebar (D1101): rows 32 apart.
+  expect(SIDEBAR.row + SIDEBAR.rowGap).toBe(32);
+  expect(sidebarListHeight([1, 1])).toBe(30 * 2 + 2 + SIDEBAR.label + 2);
 });
 
 test("the window is the design's height, so the sidebar scrolls; the chosen pane is kept in view instead", () => {

@@ -4,7 +4,7 @@
  * destructive action that confirms in place, and a failure's sentence.
  */
 
-import { Button, CLEAR, Knob, SPACE, TYPE, WEIGHT } from "@dashi/ui";
+import { Button, CLEAR, Knob, SPACE, TYPE, useFigures, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import { useColors } from "../../colors.ts";
@@ -34,6 +34,8 @@ export function Fact({
   children: string | readonly string[];
 }) {
   const colors = useColors();
+  // Figures of one width (TY-4, D1101): an address and a MAC line up down the card.
+  const figures = useFigures();
   useCardRow(false);
   const lines = typeof children === "string" ? [children] : children;
   return (
@@ -58,7 +60,7 @@ export function Fact({
         <View {...(testID !== undefined ? { testID } : {})} style={{ flex: 1, minWidth: 0, flexDirection: "column" }}>
           {lines.map((line, index) => (
             // Lines of a value never reorder.
-            <Text key={index} numberOfLines={1} style={{ fontSize: TYPE.panel.body.size, color: colors.text }}>
+            <Text key={index} numberOfLines={1} style={{ fontSize: TYPE.panel.body.size, color: colors.text, ...figures }}>
               {line}
             </Text>
           ))}
@@ -72,12 +74,14 @@ export function Fact({
 /** A value at the end of a row, muted and right-aligned (several lines stack). */
 export function Value({ children, testID }: { children: string | readonly string[]; testID?: string }) {
   const colors = useColors();
+  // Figures of one width (TY-4, D1101): a value's digits keep one edge.
+  const figures = useFigures();
   const lines = typeof children === "string" ? [children] : children;
   return (
     <View testID={testID} style={{ flexShrink: 1, flexDirection: "column", alignItems: "flex-end", minWidth: 0 }}>
       {lines.map((line, index) => (
         // Lines of a value never reorder.
-        <Text key={index} numberOfLines={1} style={{ fontSize: TYPE.panel.body.size, color: colors.textMuted, textAlign: "right" }}>
+        <Text key={index} numberOfLines={1} style={{ fontSize: TYPE.panel.body.size, color: colors.textMuted, textAlign: "right", ...figures }}>
           {line}
         </Text>
       ))}

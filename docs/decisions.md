@@ -11368,3 +11368,25 @@ short words, as the rulebook is written.
   reads "2 h" then "1 h 59 min", so its width changes once at the hour.
 - **Undo:** `cardColours.value` back to `colourOf(…, "value")`; `Fact` back to `Setting` and `Value`; the formats in
   the T3 commit.
+
+### D1101. The type pass: figures of one width, one sidebar, windows named by place, Network said once
+
+- **Date:** 2026-12-02. `v10/r-type` (T2, the roast's typographer; reversible). mirin `v10-r-type` (tabular figures).
+- **Question:** the typographer found numbers that jitter and no common edge in a column (Metal could not ask for
+  `tnum` at all), three sidebars in two grammars (Settings' capital "CONNECT" equidistant between its groups, rows
+  31 apart; Files' Title case, rows 34 apart), two Files windows both called "Files" in the taskbar's pictures, and
+  Network saying "Ethernet" twice with its "No VPNs yet" sentence hung under the Ethernet card.
+- **Choice:** mirin draws a text's `fontVariant: ["tabular-nums"]` (`tnum`, host ability `tabularFigures`), and the
+  kit asks for it through `useFigures`/`FigureText` where numbers change or line up: the bar's clock, battery and
+  Keep Awake's countdown, Settings' values and facts, a widget's number, a table's cells, a slider's level (TY-4).
+  One sidebar: rows touch, 32 apart, and a section's head (11 SemiBold, the sub, as written) sits 16 under the rows
+  above and 2 over its own, in the kit's `SidebarSection` and Settings' own; Settings' labels lose their capitals.
+  Files titles its window by its folder, and the taskbar's pictures say "Files · Documents". Network's facts are under
+  "Details" and the VPN sentence under its own "VPN" heading, after them.
+- **Not done, and why:** the scroll fade at a sidebar's edge needs mirin to draw a gradient or a mask (it draws
+  neither); one title-bar grammar at 13 SemiBold would change TY-2 (titles are Bold) and Settings' 18 page title
+  (SE), rules outside this item, so titles keep their rules; the 4 pt rhythm reaches the sidebars and the facts (32,
+  36), not yet every row (the unified toolbar is VS-1's 38). The lock's clock keeps proportional figures: its glass
+  is measured over "00:00" as drawn, and the lock is another part's this round.
+- **Undo:** drop `fontVariant` from the kit's readers (or the host's `tabularFigures`); `SidebarSection` back to a 2
+  gap and 10 under; Settings' `SIDEBAR.rowGap` 1, `label` 22 in capitals; Files' `setTitle`; the two captions.

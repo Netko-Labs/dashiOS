@@ -215,15 +215,22 @@ function WindowToolbar({
 }
 
 /**
+ * One sidebar (LA-1, decisions.md D1101): its rows 32 apart, touching, and a section's head in one voice (11
+ * SemiBold, the sub, as written: Title case) that belongs to its own rows: 16 under the rows above (14 here and the
+ * list's 2), 2 over its own.
+ */
+export const SIDEBAR_SECTION = { after: 14, under: SPACE.xxs } as const;
+
+/**
  * A heading over a run of sidebar rows: one Tab stop, where ↑ and ↓ move the
  * selection, as on the Mac (KB-1).
  */
 export function SidebarSection({ title, children }: { title?: string; children: ReactNode }) {
   const colors = useColors();
   return (
-    <View focusGroup selectsOnFocus style={{ flexDirection: "column", gap: SPACE.xxs, flexShrink: 0, marginBottom: SPACE.gap }}>
+    <View focusGroup selectsOnFocus style={{ flexDirection: "column", flexShrink: 0, marginBottom: SIDEBAR_SECTION.after }}>
       {title !== undefined && (
-        <View style={{ paddingHorizontal: SPACE.m, paddingBottom: SPACE.xxs }}>
+        <View style={{ paddingHorizontal: SPACE.m, paddingBottom: SIDEBAR_SECTION.under }}>
           <Text style={{ fontSize: TYPE.caption.size, fontWeight: WEIGHT.semibold, color: colors.textMuted }}>{title}</Text>
         </View>
       )}

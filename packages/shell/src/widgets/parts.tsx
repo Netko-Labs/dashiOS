@@ -1,6 +1,6 @@
 /** The pieces every widget is printed from (round five's chrome.js): labels, words, the one number, buttons, rules and blanks. */
 
-import { Button, type ButtonInks, CLEAR, GlyphButton, pill, RADIUS, SPACE, TYPE, WEIGHT } from "@dashi/ui";
+import { Button, type ButtonInks, CLEAR, GlyphButton, pill, RADIUS, SPACE, TYPE, useFigures, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { type GlyphName, glyph } from "../shared/inks/index.ts";
@@ -113,9 +113,11 @@ export function Num({
   const c = useCard();
   const colour = ink ?? (plain ? c.ink : c.value);
   const abilities = useHostAbilities();
+  // Figures of one width (TY-4, D1101): a number that ticks keeps its place.
+  const figures = useFigures();
   return (
     <View style={{ flexDirection: "row", alignItems: "flex-start" }}>
-      <Text style={{ fontSize: size, lineHeight: Math.round(size * 0.95), color: colour, ...numberFace(abilities, size, weight) }}>{value}</Text>
+      <Text style={{ fontSize: size, lineHeight: Math.round(size * 0.95), color: colour, ...numberFace(abilities, size, weight), ...figures }}>{value}</Text>
       {unit ? (
         <View style={{ marginLeft: SPACE.xxs, marginTop: Math.round(size * 0.06) }}>
           <Text style={{ fontSize: Math.max(NUM.unitLeast, size * NUM.unitScale), color: colour, ...unitFace(abilities) }}>{unit}</Text>

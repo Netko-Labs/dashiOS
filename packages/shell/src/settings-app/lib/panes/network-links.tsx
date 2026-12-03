@@ -65,12 +65,15 @@ function EthernetRow({ device, named }: { device: EthernetInfo; named: boolean }
   );
 }
 
-/** A port's facts, once it has any: a card of plain facts under its name. */
+/**
+ * A port's facts, once it has any: a card of plain facts under "Details" (say it once, D1101: the card above already
+ * says "Ethernet"), or under the port's own name where there are two.
+ */
 function EthernetFacts({ device, named }: { device: EthernetInfo; named: boolean }) {
   if (!device.connected && device.mac === null) return null;
   return (
     <>
-      <Caption above>{named ? `Ethernet · ${device.name}` : "Ethernet"}</Caption>
+      <Caption above>{named ? `Ethernet · ${device.name}` : "Details"}</Caption>
       <Group testID={`net-ethernet:${device.name}`}>
         {device.connected && (
           <>
@@ -122,13 +125,19 @@ export function Links({ ethernet, vpns, vpnsKnown, busy, failed, onSet }: LinksP
           ))}
         </Group>
       )}
-      {vpnsKnown && vpns.length === 0 && <Caption>No VPNs yet. One you set up with your VPN provider’s app appears here.</Caption>}
       {failed !== null && (
         <Failure testID="net-vpn-failure">{`“${failed}” could not be changed. A VPN that needs a password or a code is connected from NetworkManager's own tools.`}</Failure>
       )}
       {ethernet.map((device) => (
         <EthernetFacts key={device.name} device={device} named={named} />
       ))}
+      {/* No VPN yet: said under its own heading, after the ports' facts, not hung under the Ethernet card (D1101). */}
+      {vpnsKnown && vpns.length === 0 && (
+        <>
+          <Caption above>VPN</Caption>
+          <Caption>No VPNs yet. One you set up with your VPN provider’s app appears here.</Caption>
+        </>
+      )}
     </>
   );
 }

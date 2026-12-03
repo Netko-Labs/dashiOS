@@ -7,8 +7,8 @@
  * while off when Settings says "While on" (`barShown`).
  */
 
-import { SPACE, TYPE, useColors } from "@dashi/ui";
-import { Svg, Text, View } from "@mirinjs/metal";
+import { FigureText, SPACE, TYPE, useColors } from "@dashi/ui";
+import { Svg, View } from "@mirinjs/metal";
 import { useCountdownNow } from "./countdown.ts";
 import { beanGlyph, LAPTOP } from "./glyphs.ts";
 import type { KeepAwakeSnapshot } from "./types.ts";
@@ -42,9 +42,9 @@ export function KeepAwakeGlyphs({ snapshot }: { snapshot: KeepAwakeSnapshot }) {
       )}
       {time !== null && (
         <View testID="keep-awake-time">
-          <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: ink }}>
+          <FigureText numberOfLines={1} style={{ fontSize: TYPE.body.size, color: ink }}>
             {time}
-          </Text>
+          </FigureText>
         </View>
       )}
     </View>

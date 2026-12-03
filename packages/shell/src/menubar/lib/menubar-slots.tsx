@@ -9,8 +9,8 @@
  */
 
 import type { Palette } from "@dashi/ui";
-import { CLEAR, RADIUS, SPACE, TYPE } from "@dashi/ui";
-import { type Bounds, Svg, Text, View } from "@mirinjs/metal";
+import { CLEAR, FigureText, RADIUS, SPACE, TYPE } from "@dashi/ui";
+import { type Bounds, Svg, View } from "@mirinjs/metal";
 import { MOON } from "../../control-center/index.ts";
 import { batteryGlyph, CONTROL_CENTER, networkGlyph, speakerGlyph } from "../../glyphs.ts";
 import type { Popover } from "../../menus/index.ts";
@@ -64,7 +64,7 @@ function batterySlot({ battery, batteryPercent, popover, colors, on, named }: Sl
         <StatusItem testID="status-battery" onPress={on.battery} open={popover?.kind === "battery" && popover.right !== null} {...named(label)}>
           {batteryPercent && (
             <View testID="status-battery-percent" style={{ marginRight: SPACE.xs }}>
-              <Text style={{ fontSize: TYPE.secondary.size, color: batteryLow ? colors.batteryLow : colors.text }}>{`${battery.percent}%`}</Text>
+              <FigureText style={{ fontSize: TYPE.secondary.size, color: batteryLow ? colors.batteryLow : colors.text }}>{`${battery.percent}%`}</FigureText>
             </View>
           )}
           <Svg
@@ -176,9 +176,9 @@ function clockSlot({ clock, popover, colors, on, accessible = false }: SlotConte
           hoverBackgroundColor: barWashes(colors.text)[popover?.kind === "notification-center" ? "open" : "hover"],
         }}
       >
-        <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: colors.text }}>
+        <FigureText numberOfLines={1} style={{ fontSize: TYPE.body.size, color: colors.text }}>
           {clock}
-        </Text>
+        </FigureText>
       </View>
     ),
   };

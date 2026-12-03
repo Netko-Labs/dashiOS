@@ -131,15 +131,16 @@ function Waiting({ testID, count }: { testID: string; count: number }) {
 
 /** A pill's inset before its knob: a group's label starts there too, on the knobs' left edge. */
 export const PILL_INSET = SIDEBAR.pillInset;
-/** A group's label: 10.5 SemiBold, 2 over its first pane. */
-const GROUP_LABEL = { below: SPACE.xxs } as const;
-
-/** A group's plain label, on the knobs' left edge. */
+/**
+ * A group's plain label, on the knobs' left edge, in the one sidebar's voice (D1101): 11 SemiBold, the sub, as
+ * written (Title case, never capitals), its line at the foot of its 28, so it sits 2 over its first pane (the list's
+ * gap) and 16 under the rows above.
+ */
 export function GroupLabel({ children }: { children: string }) {
   const colors = useControlColors();
   return (
-    <View style={{ height: SIDEBAR.label, flexShrink: 0, justifyContent: "flex-end", paddingLeft: PILL_INSET, paddingBottom: GROUP_LABEL.below }}>
-      <Text style={{ fontSize: TYPE.panel.micro.size, fontWeight: WEIGHT.semibold, color: colors.muted }}>{children.toUpperCase()}</Text>
+    <View style={{ height: SIDEBAR.label, flexShrink: 0, justifyContent: "flex-end", paddingLeft: PILL_INSET }}>
+      <Text style={{ fontSize: TYPE.caption.size, lineHeight: TYPE.caption.line, fontWeight: WEIGHT.semibold, color: colors.muted }}>{children}</Text>
     </View>
   );
 }
