@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 
 import { WINDOW_LIGHTS } from "@dashi/ui";
 import { BEGIN, dashiBlock, END, syncGtkCss, withBlock } from "../src/appearance/lib/gtk-css.ts";
-import { glyphSvg, pebbleParts, pebbleSvg } from "../src/appearance/lib/gtk-shapes.ts";
+import { glyphSvg, pebbleParts, SHAPES } from "../src/appearance/lib/gtk-shapes.ts";
 import { gtk3Pictures } from "../src/appearance/lib/gtk3-rules.ts";
 
 test("a file a crash zero-filled gets its NUL bytes dropped, not kept forever", () => {
@@ -73,15 +73,15 @@ test("GTK 4's pebble is comp's, 64 x 22 from 8 px in whatever the header bar's h
   expect(block).toContain("windowcontrols.start { margin-left: 2px; }");
 });
 
-test("GTK 3's block paints the mode in force: the pebble a picture in the buttons' box, each lit shape its glyph", () => {
+test("GTK 3's block paints the mode in force: the pebble two pictures in the buttons' box, each lit shape its glyph", () => {
   for (const dark of [false, true]) {
     const mode = dark ? "dark" : "light";
     const lights = WINDOW_LIGHTS[mode];
     const block = dashiBlock(3, { dark, radius: 12, accent: null });
+    expect(block).toContain(`  background-image: url("dashi/pebble-${mode}-body.svg"), url("dashi/pebble-${mode}-cap.svg");`);
     expect(block).toContain(
-      `headerbar > box.left { background-image: url("dashi/pebble-${mode}.svg"); background-size: 64px 22px; background-position: 2px center; background-repeat: no-repeat; }`,
+      `headerbar > box.left:backdrop { background-image: url("dashi/pebble-${mode}-body-behind.svg"), url("dashi/pebble-${mode}-cap-behind.svg"); }`,
     );
-    expect(block).toContain(`headerbar > box.left:backdrop { background-image: url("dashi/pebble-${mode}-behind.svg"); }`);
     expect(block).toContain(
       `headerbar button.titlebutton.close { min-width: 12px; min-height: 12px; border-radius: 7px; background-image: none; background-color: ${lights.rest}; }`,
     );
@@ -96,23 +96,43 @@ test("GTK 3's block paints the mode in force: the pebble a picture in the button
   }
 });
 
+test("GTK 3's pebble spans comp's 8 to 72 for three buttons: its pictures, the box's padding and the buttons' margins", () => {
+  const block = dashiBlock(3, { dark: false, radius: 12, accent: null });
+  const box = block.slice(block.indexOf("headerbar > box.left {")).split("}")[0] ?? "";
+  expect(box).toContain("padding-right: 11px;");
+  expect(box).toContain("background-size: 128px 22px, 11px 22px;");
+  expect(box).toContain("background-position: 2px center, right center;");
+  expect(box).toContain("background-clip: content-box, padding-box;");
+  expect(block).toContain("headerbar > box.left > separator.titlebutton { min-width: 0; margin: 0 0 0 -6px;");
+  expect(block).toContain("headerbar > box.left > button.titlebutton:last-child, headerbar > box.left > button.titlebutton.maximize { margin-right: -5px; }");
+  // In the box (it starts 6 in, at the header bar's padding): close from 7, each button's border 1, 6 apart, -1 after
+  // each but the last, which reaches -5, then the cap's 11. Close's centre 20 in, zoom's 59.5, the pebble 8 to 72.
+  const [headerbar, lead, border, spacing, trailing, last, cap] = [6, 7, 1, 6, -1, -5, 11];
+  const widths = [SHAPES.close.width, SHAPES.minimize.width, SHAPES.maximize.width].map((width) => width + 2 * border);
+  const [close = 0, minimize = 0, zoom = 0] = widths;
+  const zoomStart = lead + close + trailing + spacing + minimize + trailing + spacing;
+  expect(headerbar + lead + close / 2).toBe(20);
+  expect(headerbar + zoomStart + zoom / 2).toBe(59.5);
+  expect(headerbar + zoomStart + zoom + last + cap).toBe(72);
+});
+
 test("GTK 3's pictures are comp's pebble and glyphs, written once beside its gtk.css", () => {
   const pictures = gtk3Pictures();
+  const pebbles = ["body", "cap"].flatMap((part) => [`${part}.svg`, `${part}-behind.svg`]);
   expect(Object.keys(pictures).sort()).toEqual(
-    ["light", "dark"].flatMap((mode) => [`close-${mode}.svg`, `maximize-${mode}.svg`, `pebble-${mode}-behind.svg`, `pebble-${mode}.svg`]).sort(),
+    ["light", "dark"].flatMap((mode) => [`close-${mode}.svg`, `maximize-${mode}.svg`, ...pebbles.map((name) => `pebble-${mode}-${name}`)]).sort(),
   );
-  expect(pictures["pebble-light.svg"]).toBe(pebbleSvg(WINDOW_LIGHTS.light.pebble, WINDOW_LIGHTS.light.edge, false));
-  expect(pictures["pebble-light.svg"]).toContain('width="256" height="88" viewBox="0 0 64 22"');
-  expect(pictures["pebble-light.svg"]).toContain('rx="11" fill="#FFFFFF" fill-opacity="0.85"');
-  expect(pictures["pebble-light-behind.svg"]).toContain('fill="#FFFFFF" fill-opacity="0.43"');
-  expect(pictures["pebble-dark.svg"]).toContain('stroke="#FFFFFF" stroke-opacity="0.1"');
+  const light = pebbleParts(WINDOW_LIGHTS.light.pebble, WINDOW_LIGHTS.light.edge, false);
+  expect(pictures["pebble-light-body.svg"]).toBe(light.body);
+  expect(pictures["pebble-light-cap.svg"]).toBe(light.cap);
+  expect(pictures["pebble-dark-cap-behind.svg"]).toBe(pebbleParts(WINDOW_LIGHTS.dark.pebble, WINDOW_LIGHTS.dark.edge, true).cap);
   expect(pictures["close-dark.svg"]).toBe(glyphSvg("close", WINDOW_LIGHTS.dark.glyph) ?? "");
 
   const written = new Map<string, string>();
   const files = { read: (path: string) => written.get(path) ?? null, write: (path: string, text: string) => void written.set(path, text) };
   const paths = { 4: "/home/alexk/.config/gtk-4.0/gtk.css", 3: "/home/alexk/.config/gtk-3.0/gtk.css" } as const;
   const first = syncGtkCss({ dark: false, radius: 12, accent: null }, paths, files);
-  expect(first).toContain("/home/alexk/.config/gtk-3.0/dashi/pebble-light.svg");
+  expect(first).toContain("/home/alexk/.config/gtk-3.0/dashi/pebble-light-body.svg");
   expect(first).toContain("/home/alexk/.config/gtk-3.0/dashi/close-dark.svg");
   expect(first.filter((path) => path.includes("gtk-4.0/dashi"))).toEqual([]);
   expect(syncGtkCss({ dark: false, radius: 12, accent: null }, paths, files)).toEqual([]);

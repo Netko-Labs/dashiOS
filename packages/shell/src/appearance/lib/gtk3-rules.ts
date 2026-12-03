@@ -8,7 +8,7 @@
  */
 
 import { WINDOW_LIGHTS } from "@dashi/ui";
-import { CONTROLS, type Control, colorOf, glyphSvg, PEBBLE, pebbleSvg, SHAPES } from "./gtk-shapes.ts";
+import { CONTROLS, type Control, colorOf, glyphSvg, PEBBLE, pebbleParts, SHAPES } from "./gtk-shapes.ts";
 
 type Mode = "light" | "dark";
 
@@ -27,7 +27,13 @@ const BUTTON_SPACING = 6;
 /** The clear border each button carries; hovered, it takes the color, so the shape grows a pixel each way. */
 const HOVER_BORDER = 1;
 
-const pebbleFile = (mode: Mode, behind: boolean): string => `pebble-${mode}${behind ? "-behind" : ""}.svg`;
+/** The pebble's cap: its right end, half its height wide, in the box's right padding. */
+const CAP = PEBBLE.height / 2;
+/** How far the last button reaches into the box's end, so its shape's centre sits 12 from the pebble's end (comp's 72 for zoom at 60). */
+const LAST_REACH = 4;
+
+type Part = "body" | "cap";
+const pebbleFile = (mode: Mode, part: Part, behind: boolean): string => `pebble-${mode}-${part}${behind ? "-behind" : ""}.svg`;
 const glyphFile = (control: Control, mode: Mode): string => `${control}-${mode}.svg`;
 const picture = (file: string): string => `url("${PICTURES}/${file}")`;
 
@@ -36,7 +42,10 @@ export function gtk3Pictures(): Readonly<Record<string, string>> {
   const pictures: Record<string, string> = {};
   for (const mode of ["light", "dark"] as const) {
     const lights = WINDOW_LIGHTS[mode];
-    for (const behind of [false, true]) pictures[pebbleFile(mode, behind)] = pebbleSvg(lights.pebble, lights.edge, behind);
+    for (const behind of [false, true]) {
+      const parts = pebbleParts(lights.pebble, lights.edge, behind);
+      for (const part of ["body", "cap"] as const) pictures[pebbleFile(mode, part, behind)] = parts[part];
+    }
     for (const control of CONTROLS) {
       const glyph = glyphSvg(control, lights.glyph);
       if (glyph !== null) pictures[glyphFile(control, mode)] = glyph;
@@ -47,14 +56,29 @@ export function gtk3Pictures(): Readonly<Record<string, string>> {
 
 /**
  * The pebble. GTK 3's header bar holds its title buttons in a box of their
- * own, `box.left` (gtkheaderbar.c), as tall as the bar; the pebble is a
- * picture centred in it, 64 × 22 from 8 px in whatever the bar's height,
- * half there behind a window not in front.
+ * own, `box.left` (gtkheaderbar.c), as tall as the bar. The pebble is two
+ * pictures centred in it, 22 tall whatever the bar's height: its body from
+ * 8 px in, cut where the buttons end (the box's content), and its cap in the
+ * box's right padding; the last button reaches into that end so its shape's
+ * centre is 12 from the pebble's end. Three buttons make comp's pebble, 8 to
+ * 72; a dialog's lone close one around it. Half there behind a window not in
+ * front. The separator GTK packs after the buttons takes no room in it.
  */
-function pebbleRules(mode: Mode): string {
+function pebbleRules(mode: Mode, trailing: number): string {
   const box = "headerbar > box.left";
-  return `${box} { background-image: ${picture(pebbleFile(mode, false))}; background-size: ${PEBBLE.width}px ${PEBBLE.height}px; background-position: ${PEBBLE.left - HEADERBAR_PADDING}px center; background-repeat: no-repeat; }
-${box}:backdrop { background-image: ${picture(pebbleFile(mode, true))}; }`;
+  const pictures = (behind: boolean) => `${picture(pebbleFile(mode, "body", behind))}, ${picture(pebbleFile(mode, "cap", behind))}`;
+  return `${box} {
+  padding-right: ${CAP}px;
+  background-image: ${pictures(false)};
+  background-size: ${PEBBLE.body}px ${PEBBLE.height}px, ${CAP}px ${PEBBLE.height}px;
+  background-position: ${PEBBLE.left - HEADERBAR_PADDING}px center, right center;
+  background-repeat: no-repeat;
+  background-origin: padding-box;
+  background-clip: content-box, padding-box;
+}
+${box}:backdrop { background-image: ${pictures(true)}; }
+${box} > separator.titlebutton { min-width: 0; margin: 0 0 0 -${BUTTON_SPACING}px; padding: 0; border: none; background: none; }
+${box} > button.titlebutton:last-child, ${box} > button.titlebutton.maximize { margin-right: ${trailing - LAST_REACH}px; }`;
 }
 
 /** A shape asleep in ink, faint behind a window not in front, and reached: lit in its colour under its glyph. */
@@ -92,7 +116,7 @@ export function gtk3Rules(mode: Mode): string {
   const lead = CONTROL_FIRST_CENTER - SHAPES.close.width / 2 - HEADERBAR_PADDING - HOVER_BORDER;
   // The visible gap is border + margin-right + spacing + border.
   const trailing = CONTROL_GAP - BUTTON_SPACING - 2 * HOVER_BORDER;
-  return `${pebbleRules(mode)}
+  return `${pebbleRules(mode, trailing)}
 headerbar button.titlebutton {
   min-width: 0;
   min-height: 0;
