@@ -12211,7 +12211,8 @@ short words, as the rulebook is written.
   `mediump` to 16-bit floats (its `nofp16` debug flag turns that off), which end at 65,504 and keep 11 bits. The
   grain's hash, `dot(floor(p), vec2(12.9898, 78.233))`, passes 65,504 below the line 12.99 x + 78.23 y = 65,504 of a
   pane (837 px down at its left edge): there it overflowed, `sin` gave NaN, and the pixel drew black. The owner's
-  picture goes black at y 884, 854 and 830 for x 20, 200 and 340, where that line falls (the window's top at 50).
+  picture goes black at y 884, 854 and 830 for x 20, 200 and 340: that sum done in 16-bit floats, with the pane's
+  top at y 49, overflows on the very row in 335 of the sidebar's 337 columns, and one row off in the other two.
   Above the line the hash kept too few bits, so the grain was the same everywhere: flat glass (the bar, the Dock).
   virgl and llvmpipe run `mediump` at 32 bits, so neither the VM nor a test there could show it. The shaders have
   said `mediump` since glass came in (25–26 Nov); it shows on any pane taller than 478 pt, such as a maximized
