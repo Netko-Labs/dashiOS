@@ -81,7 +81,7 @@ fn a_plain_client_sees_no_privileged_protocols() {
             "xdg_system_bell_v1",
             "zxdg_exporter_v2",
             "zxdg_importer_v2",
-            // GTK asks for dashi-comp's frame by KDE's server-decoration (decoration.rs), Qt by xdg-decoration.
+            // GTK asks for dashi-comp's frame by KDE's server-decoration (server_decoration.rs), Qt by xdg-decoration.
             "org_kde_kwin_server_decoration_manager",
             "zxdg_decoration_manager_v1",
         ] {

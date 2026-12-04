@@ -26,11 +26,13 @@ shell's client:
 - **Protocols (`handlers/`):** compositor, xdg-shell, layer-shell,
   xdg-activation, xdg-dialog, dmabuf, gestures, screencopy (`serve`,
   `geometry`, `ipc`: per-client grants), a Dashi chrome protocol
-  (`chrome_protocol.rs`), and who draws a window's title bar
-  (`decoration.rs`): xdg-decoration (Qt, Chromium and SDL ask by it) and KDE's
-  older server-decoration, the only one GTK 3 and GTK 4 speak; both default
-  to dashi-comp's frame, and a client that says it draws its own (a header
-  bar) keeps its own (decisions.md D1281).
+  (`chrome_protocol.rs`), and who draws a window's title bar: xdg-decoration
+  (`decoration.rs`; Qt, Chromium and SDL ask by it) and KDE's older
+  server-decoration, the only one GTK 3 and GTK 4 speak, served from Dashi's
+  own clean-room definition of it (`protocols/server_decoration.rs`, from
+  `protocols/server-decoration.xml`: no LGPL, D1284); both default to
+  dashi-comp's frame, and a client that says it draws its own (a header bar)
+  keeps its own (decisions.md D1281).
 - **Xwayland (`xwayland/`):** started at login (not in greeter or headless
   mode) on a display known at once, so the session gets `DISPLAY` from the
   start; restarted with backoff if it fails, on the same display. dashi-comp
@@ -106,7 +108,9 @@ crates/dashi-comp/src/
                     refresh, at most 60 fps), ext-image-copy-capture
                     (image_capture.rs), ext-foreign-toplevel-list,
                     xdg-foreign (ported from smithay, with handles the IPC can look up:
-                    `window-for-handle`)
+                    `window-for-handle`), KDE's server-decoration (smithay's is
+                    generated from LGPL text; this is Dashi's own clean-room
+                    definition, protocols/server-decoration.xml: D1284)
   render/           scene, one window's elements (windows.rs), title bars, cursor,
                     capture, presentation (present.rs), rounded corners (rounded.rs),
                     depth between windows (depth/: `window-style`), live pictures the shell places

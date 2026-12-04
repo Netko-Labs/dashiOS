@@ -15,8 +15,7 @@ use smithay::{
 };
 
 use crate::{
-    handlers::decoration::kde_framed,
-    protocols::dashi_chrome,
+    protocols::{dashi_chrome, server_decoration::kde_framed},
     render::titlebar::{self, Decor, Look, UNIFIED_HEIGHT},
     state::Dashi,
 };
@@ -43,7 +42,7 @@ impl Default for ChromeStyle {
 }
 
 /// The frame a toplevel asked for: by xdg-decoration if it made one (Qt, Chromium), else by KDE's
-/// server-decoration (GTK 3 and 4, for a window without a header bar of its own; D1281).
+/// server-decoration (GTK 3 and 4, for a window without a header bar of its own; D1281, D1284).
 fn decor_for(toplevel: &ToplevelSurface, unified: bool) -> Decor {
     let server_side = match toplevel.current_state().decoration_mode {
         Some(mode) => mode == DecorationMode::ServerSide,

@@ -12008,6 +12008,8 @@ short words, as the rulebook is written.
 
 ### D1281. [M4-gtk3, M4-gtk4] GTK windows without a header bar wear dashi-comp's frame: it speaks KDE's server-decoration
 
+- **Corrected by D1284** (2026-12-03): no LGPL code is linked any more. dashi-comp speaks the protocol from Dashi's
+  own definition, written clean room, not through smithay's `KdeDecorationState`; the behaviour below is unchanged.
 - **Date:** 2026-12-02. `v10/r2-toolkits` (the toolkits spike; review 54).
 - **Question:** dashi-comp frames a window that asks by xdg-decoration (Qt does, for every framed window), but GTK 3
   and GTK 4 never speak xdg-decoration: they ask only by KDE's older server-decoration protocol, and only for a window
@@ -12015,19 +12017,21 @@ short words, as the rulebook is written.
   dashi-comp didn't offer it, so every GTK window drew its own title bar, the ones without a header bar GTK's
   default one, 37 to 47 tall, dressed by the CSS as best it could.
 - **Choice:** dashi-comp offers `org_kde_kwin_server_decoration_manager` with the frame as its default
-  (smithay's `KdeDecorationState`, as KWin and sway do). A GTK window without a header bar asks for the frame and
-  gets dashi-comp's own title bar, 28, its shapes exactly M4's; one with a header bar says it draws its own (GTK 3
-  asks for client mode, GTK 4 never asks) and keeps its own. xdg-decoration still wins where a window made one
-  (`wm/decor.rs`). A headless test opens one window of each kind.
-- **Cost:** one more global and a flag per surface (`handlers/decoration.rs`). What changes for people: GTK apps
-  without a header bar (Geany, GIMP, Emacs, wxWidgets apps like Audacity, GTK 3 dialogs with buttons at their foot)
-  lose GTK's default title bar for dashi-comp's, 28 instead of 37 to 47: one chrome row, as Qt's windows have.
+  (first smithay's `KdeDecorationState`, as KWin and sway do; Dashi's own since D1284). A GTK window without a
+  header bar asks for the frame and gets dashi-comp's own title bar, 28, its shapes exactly M4's; one with a header
+  bar says it draws its own (GTK 3 asks for client mode, GTK 4 never asks) and keeps its own. xdg-decoration still
+  wins where a window made one (`wm/decor.rs`). A headless test opens one window of each kind.
+- **Cost:** one more global and a flag per surface (`protocols/server_decoration.rs` since D1284). What changes for
+  people: GTK apps without a header bar (Geany, GIMP, Emacs, wxWidgets apps like Audacity, GTK 3 dialogs with
+  buttons at their foot) lose GTK's default title bar for dashi-comp's, 28 instead of 37 to 47: one chrome row, as
+  Qt's windows have.
   **A licence point for the owner:** the protocol's XML (KDE's `server-decoration.xml`) is LGPL-2.1-or-later, and
   `wayland-protocols-misc` (MIT; already in the tree for the input method) generates Rust from it, which this
-  route links into dashi-comp. Dashi's own code stays MIT and H15 passes (it reads the crate's licence), and MIT
-  compositors do the same (wlroots and sway, smithay itself), but it is LGPL-derived text in the binary, not a
-  system library. Without this commit those windows keep GTK's default title bar, which the GTK CSS routes dress
-  near M4 (D1280, D1282).
+  route first linked into dashi-comp: LGPL-derived text in the binary, not a system library, though H15 passed (it
+  reads the crate's licence) and MIT compositors do the same (wlroots and sway, smithay itself). The owner said no
+  LGPL (3 Dec): since D1284 none of it is linked, and dashi-comp speaks the protocol from Dashi's own definition,
+  written clean room. Without this commit those windows keep GTK's default title bar, which the GTK CSS routes
+  dress near M4 (D1280, D1282).
 - **Undo:** revert the commit: GTK draws its own default title bar again.
 
 ### D1282. [M4-gtk3] GTK 3's shapes sleep in a pebble too: a picture in the box that holds its buttons
@@ -12067,6 +12071,38 @@ short words, as the rulebook is written.
   dresses colours and dialogs, not window buttons: neither is needed.
 - **Cost:** none in code. A Qt app that hides its frame and draws its own title bar (frameless windows) keeps its own.
 - **Undo:** nothing to undo; the test can go with the commit that adds it.
+
+### D1284. [M4-gtk3, M4-gtk4] No LGPL in GTK's frame: dashi-comp speaks KDE's server-decoration from Dashi's own definition, written clean room
+
+- **Date:** 2026-12-03. `v10/clean-decoration`; the owner's call ("no LGPL; implement it clean room").
+- **Question:** D1281 gave GTK windows without a header bar dashi-comp's frame through smithay's `KdeDecorationState`,
+  on Rust that `wayland-protocols-misc` generates from KDE's `server-decoration.xml`, which is LGPL-2.1-or-later:
+  code derived from LGPL text, linked into dashi-comp. Dashi builds in no LGPL code (conventions.md, "Licenses").
+  Drop the frame, or keep it without that code?
+- **Choice:** keep it, written clean room as the rulebook says for copyleft sources. The lead read KDE's file and
+  wrote down only the wire facts (`docs/specs/kde-server-decoration.md`: the interfaces and their versions, each
+  message by opcode with its arguments, the modes' values, what GTK expects). An agent that read none of KDE's file,
+  the crate's generated code or smithay's `shell::kde` wrote Dashi's own definition from that page alone,
+  `crates/dashi-comp/protocols/server-decoration.xml`: MIT, Dashi's words, the same wire, so GTK is understood. The
+  MIT `wayland-scanner`, already a dependency for dashi-chrome-v1, generates the server's bindings from it
+  (`src/protocols/server_decoration.rs`) and the tests' client side. The behaviour is D1281's: as a client binds the
+  manager it hears the frame (Server) as the default, which is when GTK asks for it; a new decoration is framed and
+  hears Server; `request_mode` is final and heard back; released, the surface is as if it had never asked (its own
+  title bar, unless xdg-decoration asks for the frame). A unit test pins the wire to the spec; a headless test that
+  a client asking as GTK does hears the default and its mode back joins D1281's (title bar 28, and 0 for one that
+  draws its own) and the globals test.
+- **What is left:** smithay's `wayland_frontend` still needs `wayland-protocols-misc` (feature `server`: the input
+  method, the virtual keyboard), whose features can't leave one protocol out, so its generated KDE module and
+  smithay's `shell::kde` are still compiled into those two libraries. dashi-comp names neither, and the linker leaves
+  both out: `nm` finds no symbol of either in the `dashi-comp` binary or any test binary, while it finds the crate's
+  virtual keyboard and Dashi's own module. The tests' own `wayland-protocols-misc` (feature `client`) stays for the
+  lock tests' input method and virtual keyboard, which are MIT. Not compiling it at all would take a smithay feature
+  for `shell::kde` (upstream) or a fork of smithay.
+- **Cost:** about 300 lines of Dashi's own (the definition, the server and its test) where smithay had them; the
+  wire must stay the spec's, which the unit test holds, and `protocols/PROTOCOL.md` says never to put KDE's file in
+  its place. Nothing changes for people.
+- **Undo:** reverting the commit brings back smithay's `KdeDecorationState` and the LGPL-derived code the owner
+  refused; dropping the global instead gives GTK's windows their own default title bar again (D1281's undo).
 
 ### D1300. `@dashi/ui` builds on `@mirinjs/metal-ui`'s behaviors; mirin's package is installed and shipped beside `@mirinjs/metal`
 

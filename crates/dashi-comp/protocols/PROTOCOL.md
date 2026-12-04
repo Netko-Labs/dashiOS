@@ -60,3 +60,14 @@ Rules the server keeps:
 
 A client on a compositor without `dashi_chrome_manager_v1` v2 sends only the blur region (or
 nothing) and paints its own fill, as today.
+
+## server-decoration.xml: KDE's protocol, in Dashi's words
+
+`server-decoration.xml` is Dashi's own definition (MIT) of the wire of KDE's server-decoration
+protocol, the only one by which GTK 3 and GTK 4 ask for a compositor's title bar. It was written
+clean room from `docs/specs/kde-server-decoration.md`, a page of facts about KDE's file, by someone
+who never read that file (decisions.md D1284). KDE's file is LGPL-2.1-or-later: **never copy it
+here or put it in this one's place**, and take no text from it or from code generated from it. A
+change to the wire starts in the spec; the unit test in `src/protocols/server_decoration.rs` pins
+the names, versions, messages and values to it. dashi-comp serves it, and the tests speak it
+(`tests/support/client/decorations.rs`).

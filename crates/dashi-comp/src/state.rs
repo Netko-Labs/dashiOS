@@ -22,7 +22,6 @@ use smithay::{
         output::OutputManagerState,
         selection::data_device::DataDeviceState,
         shell::{
-            kde::decoration::KdeDecorationState,
             wlr_layer::WlrLayerShellState,
             xdg::{XdgShellState, decoration::XdgDecorationState},
         },
@@ -147,8 +146,6 @@ pub(crate) struct Dashi {
     pub text: Text,
     #[expect(dead_code, reason = "kept alive: it owns the xdg-decoration global")]
     pub xdg_decoration_state: XdgDecorationState,
-    /// KDE's server-decoration global, GTK's way of asking for the frame (handlers/decoration.rs).
-    pub kde_decoration_state: KdeDecorationState,
 
     pub compositor_state: CompositorState,
     pub xdg_shell_state: XdgShellState,
