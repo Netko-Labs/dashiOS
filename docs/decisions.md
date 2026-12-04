@@ -12227,3 +12227,16 @@ short words, as the rulebook is written.
   takes the tile's size from the shell: left for a design pass.
 - **Cost:** `highp` costs some arithmetic on GPUs that run `mediump` faster; the glass is a few panes a frame.
 - **Undo:** revert the commit: tall panes go black below the line again on radeonsi.
+
+### D1331. [frost-black] The blur's passes set attribute 0's divisor themselves
+
+- **Date:** 2026-12-04. `v10/frost-fix`, reversible.
+- **Question:** the blur's passes (`glass/gl.rs`) draw a strip of four corners on attribute 0 between smithay's
+  instanced draws, and those leave a divisor on each attribute they use. With a divisor of 1 on attribute 0 every
+  corner is the first, and nothing is drawn: a probe in the VM drew 0 of 256 pixels on virgl and on llvmpipe (it
+  draws all 256 at 0). Mesa puts smithay's per-vertex input (`vert`, divisor 0) at location 0, so it never happened
+  there, and it is not what broke the laptop; another GL may number them the other way. Rely on that, or set it?
+- **Choice:** the passes set attribute 0's divisor to 0 when the renderer draws instanced. smithay sets its own
+  divisors before each of its draws, so nothing of smithay's changes.
+- **Cost:** one GL call a blur.
+- **Undo:** drop the call; the passes then depend again on how the GL numbers smithay's inputs.

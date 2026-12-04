@@ -8,7 +8,7 @@
 //! (`with_context`), leaving the state smithay sets again on each frame:
 //! its framebuffer, program, viewport, blending and vertex arrays.
 
-use smithay::backend::renderer::gles::{GlesError, GlesRenderer, GlesTexture, ffi};
+use smithay::backend::renderer::gles::{Capability, GlesError, GlesRenderer, GlesTexture, ffi};
 
 /// The quad's corners, as texture coordinates and, doubled less one, clip space.
 const QUAD: [f32; 8] = [0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0];
@@ -218,6 +218,7 @@ pub(super) fn average(pixels: &[u8]) -> [f32; 3] {
 impl Passes {
     /// Run `steps` in order.
     pub(super) fn run(&self, gles: &mut GlesRenderer, steps: &[Step]) -> Result<(), GlesError> {
+        let instanced = gles.capabilities().contains(&Capability::Instancing);
         gles.with_context(|gl| {
             // SAFETY: the context is current; every name used is ours (programs, quad,
             // framebuffers) or a live texture of ours; the state touched is put back below.
@@ -228,6 +229,12 @@ impl Passes {
                 gl.BindBuffer(ffi::ARRAY_BUFFER, self.quad);
                 gl.EnableVertexAttribArray(0);
                 gl.VertexAttribPointer(0, 2, ffi::FLOAT, ffi::FALSE, 0, std::ptr::null());
+                // A corner per vertex: smithay's instanced draws leave a divisor on the attributes
+                // they use, and one of 1 on attribute 0 would give all four corners the first one
+                // (nothing drawn). Mesa puts smithay's per-vertex input there; a GPU may not (D1331).
+                if instanced {
+                    gl.VertexAttribDivisor(0, 0);
+                }
                 for step in steps {
                     let program = if step.down { self.down } else { self.up };
                     let (w, h) = step.into_size;
