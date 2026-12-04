@@ -107,3 +107,11 @@ pub(crate) fn program(renderer: &mut GlesRenderer) -> Option<GlesPixelProgram> {
         .insert_if_missing(|| Program(compiled.clone()));
     compiled
 }
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_depth_is_drawn_at_full_precision() {
+        assert!(crate::render::precision::at_full_precision(super::SHADER));
+    }
+}

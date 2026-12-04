@@ -14,14 +14,19 @@ use smithay::backend::renderer::gles::{
 
 use super::gl::Passes;
 
-/// What each of the glass's shaders starts with: smithay's texture shader inputs.
+/// What each of the glass's shaders starts with: smithay's texture shader inputs, its floats `highp`
+/// wherever the GPU has it, since the pane works in the frame's pixels (render/precision.rs).
 const HEAD: &str = r#"
 #version 100
 //_DEFINES_
 #if defined(EXTERNAL)
 #extension GL_OES_EGL_image_external : require
 #endif
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 #if defined(EXTERNAL)
 uniform samplerExternalOES tex;
 #else
@@ -191,4 +196,13 @@ fn compile(
         .compile_custom_texture_shader(format!("{HEAD}{body}"), uniforms)
         .inspect_err(|error| tracing::warn!(?error, "no glass: a shader did not compile"))
         .ok()
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_pane_computes_its_pixels_at_full_precision() {
+        // At mediump the laptop's Radeon drew a tall pane black below a diagonal (render/precision.rs).
+        assert!(crate::render::precision::at_full_precision(super::HEAD));
+    }
 }

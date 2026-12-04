@@ -22,8 +22,13 @@ void main() {
 }
 ";
 
+/// The passes' head: `highp` wherever the GPU has it, as every shader here (render/precision.rs).
 const HEAD: &str = "#version 100
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 uniform sampler2D tex;
 uniform vec2 half_px;
 varying vec2 v_coords;
@@ -247,5 +252,14 @@ impl Passes {
                 gl.BindFramebuffer(ffi::FRAMEBUFFER, 0);
             }
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_blur_takes_its_taps_at_full_precision() {
+        // Its taps are under a texel apart: 16 bits can't place them on a backdrop 1,440 texels wide.
+        assert!(crate::render::precision::at_full_precision(super::HEAD));
     }
 }

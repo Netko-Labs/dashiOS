@@ -118,7 +118,10 @@ crates/dashi-comp/src/
                     another's picture (mirror.rs: `mirror`), frosted glass behind panes
                     (glass/: the shell's `glass` panes and every granted client's
                     ext-background-effect-v1 region and dashi_glass_v1 panes, drawn at the
-                    levels `glass-style` sets; decisions.md D710 to D715, D730 to D738)
+                    levels `glass-style` sets; decisions.md D710 to D715, D730 to D738); every
+                    shader here works in the frame's pixels, so each declares `highp` floats
+                    wherever the GPU has them: radeonsi runs `mediump` as 16-bit floats
+                    (precision.rs, its tests in each shader's file; D1330)
   wakes.rs          what woke the event loop: whether idle screens may sleep
   wm/               windows, placement mechanics, frames, fullscreen, spaces, overview,
                     grabs (a move grab survives a Space change), edge holds (edge_hold.rs),

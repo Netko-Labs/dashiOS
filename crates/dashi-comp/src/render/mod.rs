@@ -13,6 +13,8 @@ pub(crate) mod mask;
 mod mask_cover;
 mod mask_params;
 mod mirror;
+#[cfg(test)]
+mod precision;
 pub(crate) mod present;
 pub(crate) mod rounded;
 mod scene;

@@ -12198,3 +12198,32 @@ short words, as the rulebook is written.
 - **Why:** the owner's rule for this move: keep every pixel and behavior, or say why not.
 - **Cost:** those pieces keep their own code until metal-ui grows them.
 - **Undo:** move each onto metal-ui once its gap is closed there.
+
+### D1330. [frost-black] dashi-comp's shaders compute at `highp`: radeonsi ran the glass at 16 bits, and a tall pane drew black
+
+- **Date:** 2026-12-04. `v10/frost-fix`, from the owner's report on the installed 334cfba2 (review folder
+  `57-frost-black`).
+- **Question:** on the laptop (Radeon 890M, radeonsi, Mesa 26.2.6) glass looked dead flat, and a tall pane (Files'
+  sidebar, maximized) drew pure black below a diagonal. The VM, virgl on the same Radeon, showed none of it, with the
+  laptop's own `dashi-comp` and Metal host, in Dark, over Mochi light. What drew black, and where is it fixed?
+- **Cause:** the glass's shaders (the pane's, `glass/shaders.rs` and `pane.glsl`; the blur's, `glass/gl.rs`) and the
+  rounded corners' (`rounded.rs`) said `precision mediump float`, and they work in the frame's pixels. radeonsi lowers
+  `mediump` to 16-bit floats (its `nofp16` debug flag turns that off), which end at 65,504 and keep 11 bits. The
+  grain's hash, `dot(floor(p), vec2(12.9898, 78.233))`, passes 65,504 below the line 12.99 x + 78.23 y = 65,504 of a
+  pane (837 px down at its left edge): there it overflowed, `sin` gave NaN, and the pixel drew black. The owner's
+  picture goes black at y 884, 854 and 830 for x 20, 200 and 340, where that line falls (the window's top at 50).
+  Above the line the hash kept too few bits, so the grain was the same everywhere: flat glass (the bar, the Dock).
+  virgl and llvmpipe run `mediump` at 32 bits, so neither the VM nor a test there could show it. The shaders have
+  said `mediump` since glass came in (25–26 Nov); it shows on any pane taller than 478 pt, such as a maximized
+  window's sidebar, on a GPU that lowers `mediump`.
+- **Choice:** every fragment shader dashi-comp compiles declares `highp` floats where the GPU has them
+  (`GL_FRAGMENT_PRECISION_HIGH`: every desktop GPU) and `mediump` only where nothing else exists, as the depth
+  shader already did. A test in each shader's file holds it to that (`render/precision.rs`, `at_full_precision`).
+- **Not changed:** the floor. In Dark over a light wallpaper it raises the bar's and the Dock's tint until their
+  white words keep 4.5:1, so they are nearly solid grey by design (design.html, "Glass": "on a white wall in Dark …
+  it goes almost solid"); the fix gives them their grain back, not more see-through. And the grain's hash still runs
+  over the pane's pixels, where design.html says the grain comes "from one 160 pt tile": the tile never reached the
+  compositor (`glass-style` has no tile). Bounding the hash to the tile would keep it inside `mediump` too, but
+  takes the tile's size from the shell: left for a design pass.
+- **Cost:** `highp` costs some arithmetic on GPUs that run `mediump` faster; the glass is a few panes a frame.
+- **Undo:** revert the commit: tall panes go black below the line again on radeonsi.

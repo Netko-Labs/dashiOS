@@ -29,14 +29,19 @@ use smithay::{
     utils::{Buffer, Physical, Point, Rectangle, Scale, Transform},
 };
 
-/// The fragment shader: smithay's texture shader, with the corners cut.
+/// The fragment shader: smithay's texture shader, with the corners cut, in the frame's pixels at
+/// `highp` wherever the GPU has it (render/precision.rs).
 const SHADER: &str = r#"
 #version 100
 //_DEFINES_
 #if defined(EXTERNAL)
 #extension GL_OES_EGL_image_external : require
 #endif
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 #if defined(EXTERNAL)
 uniform samplerExternalOES tex;
 #else
@@ -269,5 +274,14 @@ where
     // Shaded, so never handed to a plane as it is.
     fn underlying_storage(&self, _renderer: &mut R) -> Option<UnderlyingStorage<'_>> {
         None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_corners_are_cut_at_full_precision() {
+        // In the frame's pixels: at 16 bits a big window's far corners move 2 px at a time.
+        assert!(crate::render::precision::at_full_precision(super::SHADER));
     }
 }
