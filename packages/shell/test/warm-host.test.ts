@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
 import type { NativeHostOptions, NativeHostTransport, NativeWindowOptions } from "@mirinjs/metal";
 
 import { WarmHost, windowFor } from "../src/shared/metal/host.ts";
@@ -87,4 +87,15 @@ test("a warm host's window takes the least size only when the host's open takes 
   expect(windowFor(settings, false)).not.toHaveProperty("minHeight");
   // Only both, never one.
   expect(windowFor({ ...settings, minHeight: undefined }, true)).not.toHaveProperty("minWidth");
+});
+
+test("loading the overlays starts no host: only the shell keeps one warm (D1340)", async () => {
+  const spawn = spyOn(Bun, "spawn");
+  try {
+    // A fresh copy of the file, as dashi-mcp loads it through the agents' tools: no host, not even the grep for one.
+    await import(`../src/overlay.tsx?fresh=${Date.now()}`);
+    expect(spawn).not.toHaveBeenCalled();
+  } finally {
+    spawn.mockRestore();
+  }
 });

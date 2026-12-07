@@ -11,15 +11,30 @@ import type { ReactElement } from "react";
 import { METAL_HOST } from "./shared/apps/index.ts";
 import { hostTakesLeast, spawnShellHost, WarmHost, windowFor } from "./shared/metal/index.ts";
 
-/** The spare host overlays open on (shared/metal/host.ts). */
-const warmHost = new WarmHost(METAL_HOST);
+/** The spare host overlays open on (shared/metal/host.ts), while the shell keeps one (`keepOverlayHostWarm`). */
+let warmHost: WarmHost | null = null;
 /** Whether its `open` takes a least size; until that is known, it isn't sent. */
 let takesLeast = false;
-void hostTakesLeast(METAL_HOST)
-  .then((ok) => {
-    takesLeast = ok;
-  })
-  .catch(() => {});
+
+/**
+ * Keep a spare host for overlays, so the next menu or sheet shows at once; returns how to stop. The shell
+ * calls it as it starts. Loading this file starts nothing: dashi-mcp loads it through the agents' tools,
+ * and every agent chat's bridge kept a Metal host of its own, its GPU probed, for nothing (decisions.md D1340).
+ */
+export function keepOverlayHostWarm(binary: string = METAL_HOST): () => void {
+  if (warmHost) return () => {};
+  const warm = new WarmHost(binary);
+  warmHost = warm;
+  void hostTakesLeast(binary)
+    .then((ok) => {
+      takesLeast = ok;
+    })
+    .catch(() => {});
+  return () => {
+    warm.stop();
+    if (warmHost === warm) warmHost = null;
+  };
+}
 
 export interface OverlayHandle {
   /** Idempotent; also runs `onClosed`. */
@@ -50,7 +65,7 @@ export const openOverlay: OpenOverlay = (options, element, onClosed, onHost) => 
   // Plain overlays take the warm host; one that needs more of a host gets its own.
   const plain = options.capabilities === undefined && options.env === undefined && options.onStderr === undefined;
   const window = { appId: "dev.dashi.shell", ...windowFor(options, takesLeast) };
-  const host = (plain ? warmHost.take(window) : null) ?? spawnShellHost({ appId: "dev.dashi.shell", ...options });
+  const host = (plain ? warmHost?.take(window) : null) ?? spawnShellHost({ appId: "dev.dashi.shell", ...options });
   onHost?.(host);
   const root = render(<TextSelectionLook>{element}</TextSelectionLook>, host);
   let open = true;

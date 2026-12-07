@@ -12241,3 +12241,20 @@ short words, as the rulebook is written.
   divisors before each of its draws, so nothing of smithay's changes.
 - **Cost:** one GL call a blur.
 - **Undo:** drop the call; the passes then depend again on how the GL numbers smithay's inputs.
+
+### D1340. [battery-idle] Only the shell keeps a warm overlay host; loading `overlay.tsx` starts nothing
+
+- **Date:** 2026-12-07. `v10/battery-idle`, from the owner's battery report on the installed 1c1f60c5 (the GA403WR
+  idling at 3–4.4 W of SoC power, Metal hosts started "several times a minute", each probing the blocked NVIDIA card).
+- **Question:** the hosts the owner saw start and end had `MIRIN_METAL_DEFERRED=1` and the shell's app id. Which
+  program starts them?
+- **Cause:** `overlay.tsx` made its spare host (`WarmHost`) and grepped the host binary when it was loaded, and
+  dashi-mcp loads it (agents' tools → `spaces` → its rows). dashi-mcp is the bridge every agent chat starts (Claude
+  Code starts it for every chat and subagent where the `dashi` server is configured) and answers `initialize` and
+  `tools/list` without the shell (D140); each one still started a Metal host of its own, with a GPU context and the
+  driver's probe, and kept it until the chat ended. On the laptop, five chats held five such hosts (about 55 MB each).
+- **Choice:** the spare host starts when the shell's `main.tsx` asks (`keepOverlayHostWarm`, stopped with the other
+  services); an overlay opened before or without it spawns its own host, as one that isn't plain always did. A test
+  loads a fresh copy of the file and sees no `Bun.spawn`.
+- **Cost:** none for the shell (it started the spare as it loaded, and still does at the same point).
+- **Undo:** call `keepOverlayHostWarm()` at the top level of `overlay.tsx` again.
