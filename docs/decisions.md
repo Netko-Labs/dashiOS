@@ -12314,3 +12314,13 @@ short words, as the rulebook is written.
   machine with a card, never on a timer.
 - **Cost:** a list beside the method table; a new method that only answers pokes until it joins it.
 - **Undo:** poke on every IPC line again; the 15 s `setInterval` in `laptop/start.ts`.
+
+### D1345. [battery-idle] On battery the menu bar reads the network once a minute
+
+- **Date:** 2026-12-07. `v10/battery-idle`.
+- **Question:** the bar read the network every 10 s, on battery too: `nmcli dev status`, and `nmcli dev wifi list`
+  on Wi-Fi, about 20 ms of CPU each, though `nmcli monitor` already says when NetworkManager changes anything.
+- **Choice:** every 60 s while the battery discharges (`NETWORK_ON_BATTERY_MS`), every 10 s otherwise; the pace
+  follows the battery's state as it is read. A change `nmcli monitor` reports is still read at once.
+- **Cost:** on battery a Wi-Fi signal's bars can be a minute old.
+- **Undo:** set `NETWORK_ON_BATTERY_MS` to `INTERVALS.network`.
