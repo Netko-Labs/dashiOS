@@ -12628,7 +12628,7 @@ short words, as the rulebook is written.
 - **Question:** D1404 held the option back until measured. On the owner's GA403WR the driver reads "Runtime D3
   status: Disabled by default" with "Video Memory Off: Supported", so the card can never suspend and Integrated costs
   15 to 17 W at idle.
-- **Call:** ship the option in `dashi-nvidia`'s modprobe file (nvidia loads from the root file system, D… dracut
+- **Call:** ship the option in `dashi-nvidia`'s modprobe file (nvidia loads from the root file system, and RPM Fusion's dracut
   omits it, so no initramfs change). One reboot after installing applies it; switching is rebootless after that.
   Supersedes D1404's hold; the lead measures on the laptop (the steps in review 62) and records the result here.
 - **Cost:** a machine whose card falls off the bus in D3cold would show it now; the fallback is `d3cold_allowed` 0 on
