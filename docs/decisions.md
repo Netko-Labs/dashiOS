@@ -12581,7 +12581,7 @@ short words, as the rulebook is written.
 - **Cost:** after a hand write the shell's switches fail ("failed") until then.
 - **Undo:** dashi-hardware restarts `cardwired` when a GPU is added (its own udev watch).
 
-### D1404. [dgpu-runtime] NVIDIA's runtime D3 stays the driver's default until the G14 shows what it does
+### D1404. [dgpu-runtime] NVIDIA's runtime D3 stays the driver's default until the G14 shows what it does (superseded by D1407)
 
 - **Date:** 2026-12-07. `v10/dgpu-runtime`, reversible.
 - **Question:** the G14's card says "Runtime D3 status: Disabled by default" (620.70.06,

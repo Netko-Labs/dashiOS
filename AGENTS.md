@@ -67,7 +67,7 @@ the same change.
   mascot, tokens, type, spacing, chrome, window management, motion, icons,
   components, and the numbered rules apps follow). A change to a color, a
   measure, or a motion updates them in the same commit.
-- `tasks/todo.md` - the current plan and its checkpoints.
+- `tasks/todo.md` - historical (the 0.2–0.5 plan). The live roadmap and backlog are in Washi (DashiOS workspace); decisions are in `docs/decisions.md`.
 
 The shared code-style and structure rules live in `docs/conventions.md`. Read
 it before changing code (an agent that expands includes gets it here):
@@ -109,7 +109,7 @@ only shrink, so fix offenders, never add them, and trim the list
 - H24: design.html and the code agree: every measure or colour it binds with `data-token` holds that token's value.
 
 H21a to H24 are the design rules (`docs/design.html`); each runs from the commit that adds
-its `scripts/check-design-*.ts`, with one list per workstream (`scripts/lists/<check>/W1.txt` …).
+its `scripts/check-design-*.ts`, with one list per workstream (`scripts/lists/h21`, `h21b`, `h22`, `h23`, each `W1.txt` … `W7.txt`); `scripts/check.ts` runs all five checks.
 
 A module is a folder under `packages/shell/src/`, a concern under `src/shared/`, an app,
 or a folder under a package's `src/`: `index.ts` (re-exports only), `types.ts`, its public

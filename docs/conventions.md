@@ -35,7 +35,7 @@ below, the same command CI runs (`.github/workflows/check.yml`);
 H21a to H24 are the design rules (`docs/design.html`, decisions.md D570 to
 D590): they came with the 0.10 design plan, and each runs in `bun run check`
 from the commit that adds its script (W1's `scripts/check-design-*.ts`). Their
-lists are split by workstream (`scripts/lists/<check>/W1.txt` … `W7.txt`), so
+lists are split by workstream (`scripts/lists/h21`, `h21b`, `h22`, `h23`, each `W1.txt` … `W7.txt`), so
 no two branches edit the same list. Mochi (1 Dec, D830 to D859) rewrote H23 to
 its colour rules and taught H24 colours; H23's lists were seeded anew then, and
 z2 emptied them (D860): any hit fails.

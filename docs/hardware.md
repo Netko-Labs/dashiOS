@@ -355,10 +355,14 @@ logout. It removes nothing and powers nothing off: the card sleeps only if
 NVIDIA's driver runtime-suspends it, which takes its runtime D3 on
 (`/proc/driver/nvidia/gpus/<pci>/power`, "Runtime D3 status": `Enabled
 (fine-grained)`) and no process at work on it. On the G14 (GA403WR,
-620.70.06) that line reads `Disabled by default`, so in Integrated the card
-stays in D0 (15 to 17 W at idle, against 8 W with it switched off in the
+620.70.06) that line read `Disabled by default`, so in Integrated the card
+stayed in D0 (15 to 17 W at idle, against 8 W with it switched off in the
 firmware); dashi-comp also held NVIDIA's fds for nothing (compositor.md,
-"The graphics card sleeps"; decisions.md D1400, D1404). A block applies to
+"The graphics card sleeps"; decisions.md D1400, D1404). dashi-nvidia now ships
+`options nvidia NVreg_DynamicPowerManagement=0x02`
+(`spin/dashi-nvidia/usr/lib/modprobe.d/dashi-nvidia.conf`, D1407, superseding
+D1404), so after one reboot the line reads `Enabled (fine-grained)` and the
+card can reach D3cold in Integrated with no restart (laptop proof pending). A block applies to
 opens after it: an app already holding the card keeps it. It needs `bpf` among the active LSMs (`/sys/kernel/security/lsm`);
 the daemon refuses to start without it.
 
