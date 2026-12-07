@@ -1,10 +1,10 @@
 /**
  * One icon in the Dock and the thin divider between its groups: the tile (IC-1) on the Dock's glass, lit while its app
- * runs (Hotaru, IC-5), an app's count and its download (DK-3, badges.ts), the mark under it (Andon, AN-2: a dot while
- * it runs, long for the app in front, pink when a window asks), and the pointer, hover and right-click it reports
- * (view.tsx decides what those do). Its lamps lie in a row of their own under the icons (panel.tsx). Magnified (DK-6)
- * it is drawn bigger and lifted; its box grows with it, so the row widens and a press lands on the icon drawn under the
- * pointer.
+ * runs (Hotaru, IC-5), an app's count and its download (DK-3, badges.ts), the mark under it (AN-2: a dot while it
+ * runs, long for the app in front, pink when a window asks), and the pointer, hover and right-click it reports
+ * (view.tsx decides what those do). No light lies behind it (D1390): held, or with files dragged over it, it is the
+ * kit's one press. Magnified (DK-6) it is drawn bigger and lifted; its box grows with it, so the row widens and a press
+ * lands on the icon drawn under the pointer.
  */
 
 import { CLEAR, GLASS, KEYCAP, Keycap, pill, pressInset, SPACE, TYPE, useColors, usePressWeight, useSolidTwin, WEIGHT } from "@dashi/ui";
@@ -14,7 +14,7 @@ import { useRef, useState } from "react";
 import { AppIcon } from "../../shared/apps/index.ts";
 import { DOCK } from "../../theme.ts";
 import type { Badge } from "../badges.ts";
-import { AT_REST as KEY_AT_REST, type KeyState, keyMark } from "./andon.ts";
+import { AT_REST as KEY_AT_REST, type KeyState, keyMark } from "./key-state.ts";
 import { AT_REST, type Magnified, magnifiedSize } from "./magnify.ts";
 
 const SETTLED = { offset: 0, opacity: 1 } as const;
@@ -22,8 +22,8 @@ const SETTLED = { offset: 0, opacity: 1 } as const;
 /** A key whose every window is minimized: the glyph at 55 %, its dot alone (AN-2). */
 export const MINIMIZED = 0.55;
 
-/** The divider between the Dock's groups; `hidden`, the same room in the lamps' row. */
-export function Divider({ hidden = false }: { hidden?: boolean }) {
+/** The divider between the Dock's groups. */
+export function Divider() {
   const colors = useColors();
   return (
     <View
@@ -33,15 +33,15 @@ export function Divider({ hidden = false }: { hidden?: boolean }) {
         marginTop: SPACE.xxs,
         marginLeft: SPACE.xxs,
         marginRight: SPACE.xxs,
-        backgroundColor: hidden ? CLEAR : colors.separator,
+        backgroundColor: colors.separator,
       }}
     />
   );
 }
 
-/** A drop's phases: the files arriving over the icon, leaving it, or let go on it. */
-function dropped(event: DropInfo, onDrop: (paths: readonly string[]) => void, onDragOver?: (over: boolean) => void): void {
-  onDragOver?.(event.phase === "enter" || event.phase === "over");
+/** A drop's phases: the files arriving over the icon (it looks pressed while they are), leaving it, or let go on it. */
+function dropped(event: DropInfo, onDrop: (paths: readonly string[]) => void, setOver: (over: boolean) => void): void {
+  setOver(event.phase === "enter" || event.phase === "over");
   if (event.phase === "drop") onDrop(event.paths);
 }
 
@@ -52,7 +52,7 @@ export interface DockIconProps {
   label: string;
   icon: string;
   running: boolean;
-  /** Andon's reading of it (AN-2): the window in front, a window that asks, every window minimized. */
+  /** What its mark says (AN-2): the window in front, a window that asks, every window minimized. */
   state?: KeyState;
   /** Its app runs and shows (Hotaru, IC-5); the Trash: it holds something. */
   lit?: boolean;
@@ -72,10 +72,8 @@ export interface DockIconProps {
   badge?: Badge | undefined;
   /** The pointer came onto it (with its bounds) or left it. */
   onHover?: (hovered: boolean, bounds?: Bounds) => void;
-  /** Files dropped on it (the Trash). */
+  /** Files dropped on it (the Trash); while they are dragged over it, it looks pressed. */
   onDrop?: (paths: readonly string[]) => void;
-  /** Files are dragged over it, or no longer (its lamp lights white, AN-2). */
-  onDragOver?: (over: boolean) => void;
   /** ❖ is held: the key that presses it from anywhere ("⌥❖1"), on a raised keycap above its tile (D1134, D1222). */
   keys?: string;
   testID: string;
@@ -104,7 +102,6 @@ export function DockIcon({
   badge,
   onHover,
   onDrop,
-  onDragOver,
   keys,
   testID,
 }: DockIconProps) {
@@ -113,9 +110,10 @@ export function DockIcon({
   const host = useWindowGlass().available ? "dock" : "solid";
   const mark = keyMark(state, "dock");
   const size = magnifiedSize(DOCK.icon, magnified);
-  // One press (M3, D1193): held, the picture is 94 % of itself, and springs back as it lets go.
+  // One press (M3, D1193): held, or with files dragged over it, the picture is 94 % of itself, and springs back.
   const [held, setHeld] = useState(false);
-  const inset = pressInset(usePressWeight(held), size);
+  const [over, setOver] = useState(false);
+  const inset = pressInset(usePressWeight(held || over), size);
   // Events carry the icon's bounds when they can; the last layout stands in for the rest.
   const laid = useRef<Bounds | null>(null);
   const centerOf = (bounds?: Bounds) => {
@@ -136,7 +134,7 @@ export function DockIcon({
       }}
       onContextMenu={onMenu && (() => onMenu(centerOf()))}
       {...(onHover ? { onHoverChange: onHover } : {})}
-      {...(onDrop ? { onDrop: (event: DropInfo) => dropped(event, onDrop, onDragOver) } : {})}
+      {...(onDrop ? { onDrop: (event: DropInfo) => dropped(event, onDrop, setOver) } : {})}
       testID={testID}
     >
       {/* The entrance moves the picture, not the icon's box: the minimize animation aims at the box. */}

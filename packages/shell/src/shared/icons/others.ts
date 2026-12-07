@@ -4,7 +4,8 @@
  * runs to its edges). Who decides, in order: the person's choice for all (Settings › Appearance › Other apps' icons:
  * "As they are"), Dashi's list of known apps (known.ts), then the measure (measure.ts: art to the edges as it is,
  * anything else on glass). The maker's own word in AppStream comes later. They catch no reflection of their own:
- * Andon's mark says they run. The pictures are SVG holding the logo by its path, drawn by the Metal host (resvg).
+ * the mark under their key says they run. The pictures are SVG holding the logo by its path, drawn by the Metal host
+ * (resvg).
  */
 
 import { statSync } from "node:fs";
@@ -138,11 +139,4 @@ export function otherIconFile(path: string, other: OtherLook, look: Pick<IconLoo
   }
   const face = logo(path, other, 896 * other.scale, 512, 512);
   return pictureFile(name, tileWith(name, mode, look.host === "dock" ? "dock" : "solid", side, MARGIN, { defs: "", inside: "", light: "", face }));
-}
-
-/** The hue of another app's lamp (AN-2): the known list's, else its measured edge's; null for a neutral one (white). */
-export function otherGlow(path: string, appId = ""): string | null {
-  const known = knownApp(appId, path)?.glow;
-  if (known) return known === "neutral" ? null : known;
-  return measured.get(path)?.shape?.glow ?? null;
 }

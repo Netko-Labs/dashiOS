@@ -2,7 +2,7 @@ export { type CheckId, type CheckResult, checkDashicon } from "./checks.ts";
 export { dashiconKey, dashiconPath, iconFile, pictureFile } from "./files.ts";
 export { parseDashicon } from "./format.ts";
 export { DashiIcon, type DashiIconProps } from "./icon.tsx";
-export { globMatches, KNOWN_ICONS, type KnownApp, knownApp, knownApps, knownGlow } from "./known.ts";
+export { globMatches, KNOWN_ICONS, type KnownApp, knownApp, knownApps } from "./known.ts";
 export { HOTARU_FADE, setIconMotion } from "./lib/fade.ts";
 export type { DashiconSource, IconLayer, IconShape } from "./lib/schema.ts";
 export type { IconMode } from "./lib/tones.ts";
@@ -13,7 +13,6 @@ export {
   iconChoiceKey,
   type OtherIconsChoice,
   type OtherLook,
-  otherGlow,
   otherIconFile,
   otherLook,
   rememberShape,

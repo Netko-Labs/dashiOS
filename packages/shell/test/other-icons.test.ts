@@ -9,7 +9,6 @@ import {
   knownApps,
   measureArgs,
   measureIcon,
-  otherGlow,
   otherLook,
   rememberShape,
   setOtherIconsChoice,
@@ -49,11 +48,9 @@ describe("the measure (IC-8)", () => {
     expect(shapeOf(new Uint8Array(N * N * 4))).toBeNull();
   });
 
-  test("its box and the colour of its edge, for its lamp; a grey edge is none", () => {
+  test("its box, as shares of the canvas", () => {
     const disc = shapeOf(pixels((x, y) => (x - 32) ** 2 + (y - 32) ** 2 <= 20 ** 2));
     expect(disc?.box[0]).toBeCloseTo(12 / N, 2);
-    expect(disc?.glow).toBe("#ff7139");
-    expect(shapeOf(pixels((x, y) => (x - 32) ** 2 + (y - 32) ** 2 <= 20 ** 2, [128, 128, 128]))?.glow).toBeNull();
   });
 
   test("ImageMagick reads only PNG, SVG and XPM, from standard input under their coder, with limits", async () => {
@@ -85,8 +82,8 @@ describe("Dashi's list of known apps (IC-8)", () => {
 });
 
 describe("who decides how another app's icon is drawn (IC-8)", () => {
-  const disc = { box: [0.1, 0.1, 0.9, 0.9] as const, cls: "disc" as const, scale: 0.68, glow: "#1db954" };
-  const picture = { box: [0, 0, 1, 1] as const, cls: "picture" as const, scale: 0.74, glow: null };
+  const disc = { box: [0.1, 0.1, 0.9, 0.9] as const, cls: "disc" as const, scale: 0.68 };
+  const picture = { box: [0, 0, 1, 1] as const, cls: "picture" as const, scale: 0.74 };
 
   test("the measure: a picture as it is, cut to the squircle; anything else on glass at its mass", () => {
     setOtherIconsChoice("glass");
@@ -95,7 +92,6 @@ describe("who decides how another app's icon is drawn (IC-8)", () => {
     expect(otherLook("/icons/mystery.png")).toMatchObject({ treatment: "glass", scale: 0.68, cut: false });
     expect(otherLook("/icons/poster.png")).toMatchObject({ treatment: "as-is", cut: true });
     expect(otherLook("/icons/mystery.xpm")).toBeNull();
-    expect(otherGlow("/icons/mystery.png")).toBe("#1db954");
   });
 
   test("the list over the measure; the person's choice for all, then for the one app, over both", () => {

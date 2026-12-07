@@ -6,10 +6,7 @@
  *   box      the opaque box, as shares of the canvas
  *   cls      picture (art to the edges) · square (a plate) · disc · free (anything else), by the designers' test
  *   scale    the box's long side as a share of the tile's, so the opaque area is the globe's (0.56 to 0.74; a disc 0.68)
- *   glow     its edge's colour (#RRGGBB) when that is a colour, for its lamp (AN-2); null for a neutral one
  */
-
-import { hexToOklch } from "@dashi/ui";
 
 /** The pixels are read at this side. */
 export const MEASURE_SIDE = 64;
@@ -18,7 +15,6 @@ export interface IconShapeMeasure {
   box: readonly [number, number, number, number];
   cls: "picture" | "square" | "disc" | "free";
   scale: number;
-  glow: string | null;
 }
 
 /** The globe's mass: a disc 0.68 of the tile's side (Nyūhaku's Browser). */
@@ -61,28 +57,6 @@ function discMatch(alpha: (x: number, y: number) => number, [x0, y0, x1, y1]: re
   return union ? inter / union : 0;
 }
 
-/** The mean colour of the opaque pixels on the shape's outline (its plate's edge), as #RRGGBB. */
-function edgeColour(rgba: Uint8Array, N: number, alpha: (x: number, y: number) => number, [x0, y0, x1, y1]: readonly number[]): string {
-  const sum = [0, 0, 0];
-  let count = 0;
-  for (let y = y0 ?? 0; y < (y1 ?? 0); y++) {
-    for (let x = x0 ?? 0; x < (x1 ?? 0); x++) {
-      if (alpha(x, y) < 0.9) continue;
-      const near = [-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => alpha(Math.min(N - 1, Math.max(0, x + dx)), Math.min(N - 1, Math.max(0, y + dy))) < 0.5));
-      if (!near) continue;
-      for (let c = 0; c < 3; c++) sum[c] = (sum[c] ?? 0) + (rgba[(y * N + x) * 4 + c] ?? 0);
-      count++;
-    }
-  }
-  return `#${sum
-    .map((v) =>
-      Math.round(count ? v / count : 128)
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("")}`;
-}
-
 /** An icon's shape from its RGBA pixels (N × N, row by row), or null when nothing in it is opaque. */
 export function shapeOf(rgba: Uint8Array, N: number = MEASURE_SIDE): IconShapeMeasure | null {
   const alpha = (x: number, y: number): number => (rgba[(y * N + x) * 4 + 3] ?? 0) / 255;
@@ -120,6 +94,5 @@ export function shapeOf(rgba: Uint8Array, N: number = MEASURE_SIDE): IconShapeMe
   else if (aspect >= TEST.squareAspect && fill >= TEST.squareFill && boxCorners < TEST.squareCorner && solid >= TEST.solid) cls = "square";
   else if (aspect >= TEST.discAspect && discMatch(alpha, box) >= TEST.discIou) cls = "disc";
   const scale = cls === "disc" ? SCALE.disc : Math.max(SCALE.min, Math.min(SCALE.max, (GLOBE / (fill * aspect)) ** 0.5));
-  const edge = edgeColour(rgba, N, alpha, box);
-  return { box: [x0 / N, y0 / N, x1 / N, y1 / N], cls, scale: +scale.toFixed(3), glow: hexToOklch(edge).C >= 0.05 ? edge : null };
+  return { box: [x0 / N, y0 / N, x1 / N, y1 / N], cls, scale: +scale.toFixed(3) };
 }

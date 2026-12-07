@@ -28,7 +28,7 @@ const written = new Map<string, string>();
 
 /**
  * An SVG picture written once to the cache's `dashi/icons` (named `name` and its markup's hash, so a new drawing is a
- * new file), and its path: an icon's, or a lamp's (Andon). An unwritable cache leaves it missing, never the surface.
+ * new file), and its path. An unwritable cache leaves it missing, never the surface.
  */
 export function pictureFile(name: string, markup: string, cacheDir: string = cacheHome()): string {
   const dir = join(cacheDir, "dashi", "icons");
