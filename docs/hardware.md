@@ -26,7 +26,7 @@ This file is the contract. The service and its callers change with it.
 | Object | `/dev/dashi/Hardware1` |
 | Interface | `dev.dashi.Hardware1` |
 | Binary | `/usr/libexec/dashi/dashi-hardware` (`serve` for the service, other subcommands for the CLI) |
-| Unit | `dashi-hardware.service` (system), `Type=dbus`, D-Bus activated |
+| Unit | `dashi-hardware.service` (system), `Type=dbus`, D-Bus activated; at boot and shutdown `dashi-hardware-boot.service`, `-clean.service` (the boot guard) and `-graphics.service` (the graphics card switch) |
 | State | `/var/lib/dashi-hardware/` (saved tuning, the boot guard, the Slash bar's settings) |
 | Model database | `/usr/share/dashi/models/*.json` (source: `data/models/`) |
 
@@ -48,6 +48,7 @@ reported as zero.
 | `ppt-spl`, `ppt-sppt`, `ppt-fppt` | `u` watts | firmware attributes `ppt_pl1_spl`, `ppt_pl2_sppt`, `ppt_pl3_fppt` (`min_value`, `max_value`) | `dev.dashi.hardware.tune` |
 | `nv-tgp`, `nv-dynamic-boost`, `nv-temp-target` | `u` | firmware attributes `nv_tgp`, `nv_dynamic_boost`, `nv_temp_target` | tune |
 | `gpu-mux` | `u` (0 dGPU only, 1 hybrid) | firmware attribute `gpu_mux_mode`; applies at the next boot | tune |
+| `dgpu-disable` | `b` (true: the graphics card off) | firmware attribute `dgpu_disable`; written only at shutdown, once nothing holds the card ("The graphics card switch") | everyday |
 
 Fan curves and the Curve Optimizer have their own methods (below), under the
 `tune` action; the Slash bar has its own, under `everyday`. `everyday` is `allow_active=yes`; `tune` is
@@ -97,7 +98,8 @@ battery never asks for the password. Any other value of a `tune` knob does.
     "platform-profile": {"value": "balanced", "choices": ["low-power", "balanced", "performance"]},
     "charge-limit": {"value": 100, "min": 20, "max": 100, "unit": "%"},
     "ppt-spl": {"value": 80, "min": 15, "max": 80, "unit": "W"},
-    "gpu-mux": {"value": 1, "min": 0, "max": 1, "pendingReboot": false}
+    "gpu-mux": {"value": 1, "min": 0, "max": 1, "pendingReboot": false},
+    "dgpu-disable": {"value": true, "pendingReboot": true}
   },
   "fans": [{"id": "cpu", "label": "CPU fan", "rpm": 2300, "curve": true}],
   "lighting": {"keyboard": {"levels": 3, "rgb": false}, "slash": true, "aura": false, "anime": false},
@@ -109,8 +111,11 @@ battery never asks for the password. Any other value of a `tune` knob does.
 
 `modelName` is the database entry's display name (`null` with no match).
 Each knob carries `value` plus its range (`min`/`max`, and `unit` when it has
-one) or `choices`; `gpu-mux` adds `pendingReboot` (it applies at the next
-boot). `lighting.keyboard` is the number of brightness steps (`levels`, from
+one) or `choices`; `gpu-mux` and `dgpu-disable` add `pendingReboot` (they
+apply at the next boot). `dgpu-disable`'s `value` is what it will be after
+the next restart, and `heldBy` (the names of the processes, present only
+while a change waits) says what held the card at the last shutdown, which
+kept the change waiting. `lighting.keyboard` is the number of brightness steps (`levels`, from
 the model, else the kernel's `max_brightness`) and whether it's RGB;
 `slash` is true when the model names a Slash bar and its device is found;
 `aura` and `anime` say whether the model names those USB lights.
@@ -225,7 +230,58 @@ never reaches `dashi-hardware-clean.service` (ordered at shutdown) counts as
 failed. Saved tuning is applied only after a clean boot; two failed boots in
 a row clear it (`reset: true`, which the shell shows once). Values that can
 freeze the machine are applied with a countdown (`confirmWithin`) first, and
-saved only once confirmed.
+saved only once confirmed. A graphics card switch the last shutdown began and
+never finished is dropped at boot, not tried again (below).
+
+## The graphics card switch
+
+`dgpu-disable` turns the graphics card off in the firmware: off the bus and
+unpowered, from the next start until it is turned on again (the firmware
+keeps it across boots). A `Set` writes nothing: it keeps the value in the
+state file, and `Describe` says `pendingReboot`. A `Set` to what the firmware
+has already drops the change. `true` is refused while `gpu-mux` is 0 (the
+screen runs on the card; the firmware refuses it too).
+
+Why never at once: `asus-armoury` (kernel 7.3.4, read 2026-12-07) writes
+`dgpu_disable` to the firmware as it is written; it raises `pending_reboot`
+for the MUX, `panel_hd_mode`, the eGPU and the APU's memory, never for it,
+so there is no "next start" to ask for. The G14's firmware (DSDT `WMNB`, device `0x00090020`, BIOS 312), on
+1, records it for the next start, asks the kernel to eject the card (`Notify`
+3 on `PEGP`) and waits up to 15 s for the eject's `_EJ0`, which cuts the
+card's power (`GPP9.PG00._OFF`); the kernel removes the card's functions
+first. NVIDIA's driver (620.70.06, `nv_pci_remove`) waits, holding the
+device, until no process has the card open. On 2026-12-07 at 00:21 the owner
+wrote 1 by hand while the card was held (`cardwired` keeps `/dev/nvidia*`
+open for its whole life): the removal waited ("non-zero usage count"), the
+firmware gave up 15 s later ("Failed to set current_value"), and the next
+reboot hung after "Journal stopped". On 0 the firmware asks the kernel to
+look for the card again (`Notify` 0, twice) and waits up to about 30 s for
+it to answer.
+
+So `dashi-hardware-graphics.service` makes the change at shutdown
+(`dashi-hardware apply-card-switch`, its `ExecStop`). It starts before the
+display manager, the user sessions, `cardwired`, NVIDIA's daemons and
+`basic.target`, so it stops after all of them. Then, turning the card off:
+
+1. `gpu-mux` 0, or two graphics cards on the bus: the change is dropped.
+2. Any process holding the card (an open file or a mapping of one of
+   NVIDIA's nodes, `/dev/nvidia*`, or of the card's own DRM and sound nodes,
+   read from `/proc`): nothing is done, the change waits for the next
+   shutdown, and `heldBy` names them.
+3. The change is marked begun; the card's functions are removed (its audio,
+   then the GPU: `/sys/bus/pci/devices/<pci>/remove`), each within 15 s.
+4. `dgpu_disable` is written, within 45 s, and read back: the firmware keeps
+   the value even when its eject times out and the write fails, so what it
+   reads is what counts. The change is cleared.
+
+Turning it on removes nothing (the card is off the bus) and writes 0 the
+same way. A change marked begun that a boot finds (the shutdown hung, or the
+power went) is dropped by `dashi-hardware-boot.service`, so a change that
+hangs a shutdown never hangs a second one. The journal says each outcome.
+
+The graphics card is a display function (PCI class `0x03`) made by NVIDIA
+(`0x10de`) or whose `boot_vga` is 0, and what shares its slot. The G14's
+Radeon is class `0x038000` with no `boot_vga`, so it is never taken for it.
 
 ## The service's sandbox
 
@@ -259,11 +315,15 @@ Dropping both takes the score to 1.0.
 
 `dashi-hardware-boot.service` and `-clean.service` read sysfs and write the
 state file, so they have no capabilities, no devices, and a read-only `/sys`
-(0.9 each).
+(0.9 each). `dashi-hardware-graphics.service` (1.4) also writes under
+`/sys/devices` (the card's `remove` files and `dgpu_disable`) and reads every
+process's open files and mappings, so `/proc` is not hidden (`ProcSubset=pid`
+still is) and it keeps one capability, `CAP_SYS_PTRACE`, which reading
+another user's takes. No network, no devices, no other capability.
 
 ## The CLI
 
-`dashi-hardware describe | get KNOB | set KNOB VALUE | co [--per-core a,b,…] VALUE | fan-curve FAN [POINTS] | slash [set KEY=VALUE… | restore] | boot-guard`,
+`dashi-hardware describe | get KNOB | set KNOB VALUE | co [--per-core a,b,…] VALUE | fan-curve FAN [POINTS] | slash [set KEY=VALUE… | restore] | boot-guard | apply-card-switch`,
 for testing on real hardware as root (`slash set mode=flow brightness=200
 showOnSleep=off`; `slash restore` sends the saved settings again). `--sysfs-root DIR` reads and writes a
 fake tree instead of `/sys` (tests, the VM: `data/fixtures/ga403wr/` holds the
@@ -286,7 +346,11 @@ defensively and treat a missing name as "no cardwire".
 How it works: an eBPF LSM program returns `ENOENT` for opens of a blocked
 card's nodes (`/dev/dri/cardN`, `/dev/dri/renderDN`, `/dev/nvidiaN`, its PCI
 `config`), so the card stays bound and can reach D3cold, and nothing needs a
-logout. A block applies to opens after it: an app already holding the card
+logout. On the G14 (GA403WR) it doesn't reach it: in Integrated the card's
+power stays on (15 to 17 W at idle, against 8 W with it switched off), so the
+model is marked `d3cold-drops` and Integrated there is the firmware's switch
+("The graphics card switch"; Settings' part waits for the owner's review,
+decisions.md D1363). A block applies to opens after it: an app already holding the card
 keeps it. It needs `bpf` among the active LSMs (`/sys/kernel/security/lsm`);
 the daemon refuses to start without it.
 

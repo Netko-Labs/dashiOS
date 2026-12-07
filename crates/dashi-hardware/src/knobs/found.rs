@@ -7,7 +7,7 @@ use serde_json::{Map, json};
 
 use super::knob::Knob;
 use super::value::Value;
-use super::{attrs, cpu, power, profile};
+use super::{attrs, cpu, next_boot, power, profile};
 use crate::sysfs::Sysfs;
 
 /// What values a knob takes on this machine.
@@ -30,6 +30,8 @@ pub(crate) enum Spec {
 pub(crate) enum Backend {
     Profile(profile::Profile),
     Attr(attrs::Attr),
+    /// A firmware attribute written only at shutdown (next_boot.rs).
+    NextBoot(attrs::Attr),
     Cpu(cpu::Cpu),
     Power(power::Power),
 }
@@ -47,6 +49,7 @@ impl Found {
         match &self.backend {
             Backend::Profile(p) => p.read(sysfs),
             Backend::Attr(a) => a.read(sysfs, self.knob.kind()),
+            Backend::NextBoot(a) => next_boot::read(a, sysfs),
             Backend::Cpu(c) => c.read(sysfs),
             Backend::Power(p) => p.read(sysfs),
         }
@@ -56,7 +59,7 @@ impl Found {
     pub(crate) fn watched(&self) -> Vec<String> {
         match &self.backend {
             Backend::Profile(p) => p.watched(),
-            Backend::Attr(a) => vec![a.watched()],
+            Backend::Attr(a) | Backend::NextBoot(a) => vec![a.watched()],
             Backend::Cpu(c) => c.watched().into_iter().collect(),
             Backend::Power(p) => p.watched(),
         }
@@ -106,6 +109,7 @@ impl Found {
     pub(crate) fn set(&self, sysfs: &Sysfs, value: Value) -> Result<Value, SetError> {
         let value = self.clamp(value).map_err(SetError::Invalid)?;
         let result = match &self.backend {
+            Backend::NextBoot(a) => return next_boot::plan(a, sysfs, &value).map(|()| value),
             Backend::Profile(p) => p.write(sysfs, &value),
             Backend::Attr(a) => a.write(sysfs, &value),
             Backend::Cpu(c) => c.write(sysfs, &value),
@@ -136,12 +140,30 @@ impl Found {
             }
             Spec::Bool => {}
         }
-        if let Backend::Attr(attr) = &self.backend
-            && self.knob == Knob::GpuMux
-        {
-            out.insert("pendingReboot".into(), json!(attr.pending_reboot(sysfs)));
+        match &self.backend {
+            Backend::Attr(attr) if self.knob == Knob::GpuMux => {
+                out.insert("pendingReboot".into(), json!(attr.pending_reboot(sysfs)));
+            }
+            Backend::NextBoot(attr) => next_boot::describe(attr, sysfs, &mut out),
+            _ => {}
         }
         serde_json::Value::Object(out)
+    }
+
+    /// The firmware's own value of a knob written only at shutdown.
+    pub(crate) fn firmware(&self, sysfs: &Sysfs) -> Option<bool> {
+        match &self.backend {
+            Backend::NextBoot(attr) => next_boot::firmware(attr, sysfs),
+            _ => None,
+        }
+    }
+
+    /// Write such a knob's firmware value now: only the shutdown step does.
+    pub(crate) fn write_firmware(&self, sysfs: &Sysfs, on: bool) -> io::Result<()> {
+        match &self.backend {
+            Backend::NextBoot(attr) => attr.write(sysfs, &Value::Bool(on)),
+            _ => Err(io::Error::other("not a knob written at shutdown")),
+        }
     }
 }
 

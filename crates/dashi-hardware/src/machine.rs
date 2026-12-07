@@ -2,6 +2,10 @@
 //! state, with the operations the service and the CLI share. It enforces
 //! ranges (every value is clamped) and knows nothing about policy or D-Bus.
 
+mod card;
+mod card_switch;
+#[cfg(test)]
+mod card_tests;
 mod error;
 mod slash;
 #[cfg(test)]

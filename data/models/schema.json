@@ -76,7 +76,7 @@
       }
     },
     "quirks": {
-      "description": "Known problems the shell works around. d3cold-drops: the graphics card can fail to wake from D3cold.",
+      "description": "Known problems the shell works around. d3cold-drops: the graphics card can't be left to reach D3cold: blocked by cardwire it stays powered (GA403WR: 15 to 17 W at idle, 8 W switched off), and it has fallen off the bus. Where the firmware has dgpu_disable, Integrated on such a model is the firmware's switch (dgpu-disable, docs/hardware.md, \"The graphics card switch\").",
       "type": "array",
       "items": { "type": "string", "enum": ["d3cold-drops"] },
       "uniqueItems": true

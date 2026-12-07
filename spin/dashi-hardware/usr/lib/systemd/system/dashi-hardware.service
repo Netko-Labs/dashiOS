@@ -1,6 +1,8 @@
 [Unit]
 Description=Dashi's hardware helper (dev.dashi.Hardware1)
 Documentation=https://github.com/Netko-Labs/dashiOS/blob/main/docs/hardware.md
+# A Set of dgpu-disable waits for shutdown, which that unit's stop carries out.
+Wants=dashi-hardware-graphics.service
 
 [Service]
 Type=dbus

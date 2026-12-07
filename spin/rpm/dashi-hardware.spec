@@ -56,7 +56,7 @@ install -m0644 data/models/*.json %{buildroot}%{_datadir}/dashi/models/
 install -Dm0644 spin/dashi-hardware/usr/share/dbus-1/system.d/dev.dashi.Hardware1.conf %{buildroot}%{_datadir}/dbus-1/system.d/dev.dashi.Hardware1.conf
 install -Dm0644 spin/dashi-hardware/usr/share/dbus-1/system-services/dev.dashi.Hardware1.service %{buildroot}%{_datadir}/dbus-1/system-services/dev.dashi.Hardware1.service
 install -Dm0644 spin/dashi-hardware/usr/share/polkit-1/actions/dev.dashi.hardware.policy %{buildroot}%{_datadir}/polkit-1/actions/dev.dashi.hardware.policy
-for unit in dashi-hardware dashi-hardware-boot dashi-hardware-clean; do
+for unit in dashi-hardware dashi-hardware-boot dashi-hardware-clean dashi-hardware-graphics; do
   install -Dm0644 spin/dashi-hardware/usr/lib/systemd/system/$unit.service %{buildroot}%{_unitdir}/$unit.service
 done
 
@@ -72,6 +72,7 @@ install -Dm0644 spin/dashi-hardware/etc/tuned/ppd.conf %{buildroot}%{_datadir}/d
 install -d %{buildroot}%{_presetdir}
 echo "enable dashi-hardware-boot.service" > %{buildroot}%{_presetdir}/80-dashi-hardware.preset
 echo "enable dashi-hardware-clean.service" >> %{buildroot}%{_presetdir}/80-dashi-hardware.preset
+echo "enable dashi-hardware-graphics.service" >> %{buildroot}%{_presetdir}/80-dashi-hardware.preset
 
 # Put Dashi's tuned-ppd mapping in place, once: the stock file is kept beside
 # it (as ppd.conf.dashi-orig, restored on removal). %%triggerin covers
@@ -85,17 +86,31 @@ if [ -f "$conf" ] && ! grep -q dashi-balanced "$conf"; then \
 fi
 
 %post
-%systemd_post dashi-hardware-boot.service dashi-hardware-clean.service
+%systemd_post dashi-hardware-boot.service dashi-hardware-clean.service dashi-hardware-graphics.service
 %{dashi_ppd_apply}
+
+%posttrans
+# The graphics card switch's unit does nothing at start; its stop at shutdown
+# is the work. Started now, so the next shutdown already makes a change that
+# waits (after an upgrade too, which presets nothing; dashi-hardware.service
+# wants it besides).
+if [ -d /run/systemd/system ]; then
+  systemctl daemon-reload >/dev/null 2>&1 || :
+  systemctl start dashi-hardware-graphics.service >/dev/null 2>&1 || :
+fi
 
 %triggerin -- tuned-ppd
 %{dashi_ppd_apply}
 
 %preun
 %systemd_preun dashi-hardware-boot.service dashi-hardware-clean.service
+# Disabled, not stopped: its stop writes the firmware, which waits for a shutdown.
+if [ $1 -eq 0 ]; then
+  systemctl --no-reload disable dashi-hardware-graphics.service >/dev/null 2>&1 || :
+fi
 
 %postun
-%systemd_postun dashi-hardware-boot.service dashi-hardware-clean.service
+%systemd_postun dashi-hardware-boot.service dashi-hardware-clean.service dashi-hardware-graphics.service
 # Removed: tuned-ppd's own mapping comes back.
 if [ $1 -eq 0 ] && [ -f %{_sysconfdir}/tuned/ppd.conf.dashi-orig ]; then
   mv -f %{_sysconfdir}/tuned/ppd.conf.dashi-orig %{_sysconfdir}/tuned/ppd.conf
@@ -114,6 +129,7 @@ fi
 %{_unitdir}/dashi-hardware.service
 %{_unitdir}/dashi-hardware-boot.service
 %{_unitdir}/dashi-hardware-clean.service
+%{_unitdir}/dashi-hardware-graphics.service
 %dir %{_prefix}/lib/tuned/profiles/dashi-powersave
 %dir %{_prefix}/lib/tuned/profiles/dashi-balanced
 %dir %{_prefix}/lib/tuned/profiles/dashi-performance
