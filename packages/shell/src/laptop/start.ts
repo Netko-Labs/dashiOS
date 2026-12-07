@@ -58,26 +58,27 @@ export interface Laptop {
   close(): void;
 }
 
-/** Timers, in ms (not design measures): how often the windows holding the graphics card are looked at again. */
-const TIMERS = { holders: 15_000 } as const;
-
 const powerSourceOf = (battery: Battery | null): PowerSource =>
   battery ? { plugged: battery.state !== "discharging", percent: battery.percent } : { plugged: true, percent: null };
 
 /**
  * Which apps hold the graphics card, by process: a window's app, or the
- * app a helper process belongs to (its parent's window). Refreshed on a
- * timer and before the card is read.
+ * app a helper process belongs to (its parent's window). Read at start, and
+ * again as a window opens or closes (`follow`).
  */
 function cardHolders(
   compositor: Compositor | null,
   nameOf: (window: CompositorWindow) => string,
-): { refresh(): Promise<void>; appOf(pid: number): string | null } {
+): { refresh(): Promise<void>; follow(): () => void; appOf(pid: number): string | null } {
   let windowApps = new Map<number, string>();
   const refresh = async () => {
     const windows = compositor ? await compositor.windows().catch(() => []) : [];
     windowApps = new Map(windows.flatMap((window) => (window.pid === null ? [] : [[window.pid, nameOf(window)] as const])));
   };
+  const follow = () =>
+    compositor?.on((event) => {
+      if (event.event === "window-opened" || event.event === "window-closed") void refresh();
+    }) ?? (() => {});
   const appOf = (pid: number): string | null => {
     let at = pid;
     for (let depth = 0; depth < 8 && at > 1; depth++) {
@@ -95,7 +96,7 @@ function cardHolders(
     }
     return null;
   };
-  return { refresh, appOf };
+  return { refresh, follow, appOf };
 }
 
 /**
@@ -262,7 +263,8 @@ export function startLaptop(options: LaptopOptions): Laptop {
   const stopWake = followWake(options, { hardware, notifications, modes, graphics });
 
   void holders.refresh().then(() => graphics.start());
-  const windowsTimer = setInterval(() => void holders.refresh(), TIMERS.holders);
+  // Who holds the card is named from the windows: read again as one opens or closes, never on a timer (D1344).
+  const stopHolders = options.lostCard.card ? holders.follow() : () => {};
 
   return {
     store,
@@ -273,7 +275,7 @@ export function startLaptop(options: LaptopOptions): Laptop {
       carryOut(action, { modes, settings, graphics, confirmRestart: () => options.confirmRestart() });
     },
     close() {
-      clearInterval(windowsTimer);
+      stopHolders();
       noticePlace.close();
       stopLost();
       stopGpus();

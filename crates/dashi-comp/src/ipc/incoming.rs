@@ -18,6 +18,20 @@ use serde_json::Value;
 
 use crate::state::Dashi;
 
+/// The methods that only answer: nothing they do shows, so asking one doesn't
+/// wake the screens (wakes.rs). The shell asks for the windows every 15 s on a
+/// laptop with a graphics card, and each ask woke the screens for 30 looks at
+/// their refresh (decisions.md D1344).
+const ONLY_ANSWER: &[&str] = &[
+    "session",
+    "windows",
+    "window-for-handle",
+    "outputs",
+    "gpus",
+    "frame-stats",
+    "pointers",
+];
+
 impl Dashi {
     pub(super) fn ipc_accept(&mut self, stream: UnixStream) {
         let writer = match stream
@@ -72,7 +86,6 @@ impl Dashi {
         if !self.ipc.is_open(id) {
             return;
         }
-        self.wakes.poke();
         match frame::parse_request(line) {
             Ok(request) => {
                 let ask = Ask {
@@ -85,13 +98,19 @@ impl Dashi {
                     Some(method) if !self.ipc.may(id, method.name, method.who) => {
                         Err(table::refusal(method.name, method.who))
                     }
-                    Some(method) => match method.run {
-                        Run::Now(run) => run(self, &ask, params),
-                        Run::Later(run) => match run(self, &ask, params) {
-                            Ok(()) => return,
-                            Err(error) => Err(error),
-                        },
-                    },
+                    Some(method) => {
+                        // What it changes may show: the screens look again for a while.
+                        if !ONLY_ANSWER.contains(&method.name) {
+                            self.wakes.poke();
+                        }
+                        match method.run {
+                            Run::Now(run) => run(self, &ask, params),
+                            Run::Later(run) => match run(self, &ask, params) {
+                                Ok(()) => return,
+                                Err(error) => Err(error),
+                            },
+                        }
+                    }
                 };
                 self.ipc.reply(id, ask.id, outcome);
             }
@@ -102,6 +121,22 @@ impl Dashi {
             Err(frame::Malformed { id: None, error }) => {
                 tracing::debug!(%error, "IPC: dropped a line that is not a request")
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_methods_that_only_answer_are_methods() {
+        for name in ONLY_ANSWER {
+            assert!(table::find(name).is_some(), "{name} is not a method");
+        }
+        // What changes what shows still wakes the screens.
+        for name in ["focus", "chrome", "glass", "wallpaper", "capture", "spaces"] {
+            assert!(!ONLY_ANSWER.contains(&name), "{name}");
         }
     }
 }

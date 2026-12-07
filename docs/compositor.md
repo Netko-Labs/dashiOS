@@ -297,23 +297,26 @@ Each milestone ends with the shell running on it in the VM.
   nothing new to draw used to look again every refresh, rebuilding its scene
   to learn that nothing changed (every window's title bar walked, the
   elements diffed), forever. Now a screen sleeps after 30 turns with nothing
-  new since it was poked (input, IPC, the compositor's own motion: what
-  starts a fade), and 3 after a client's request or a frame it drew, looking
-  once a second (and pacing its clients' frame callbacks so) until something
-  wakes the event loop (`wakes.rs`, `udev/frame.rs`). A client's changes come
-  in its own requests, each of which wakes the screen at once, so one that
-  draws a few times a second (a tag that breathes) is drawn as it commits and
-  its screen sleeps in between: 30 turns after each frame kept it at the
-  refresh for as long as the client ran (decisions.md D1342). A poke wakes it
-  at once and keeps it looking for another 30 turns; any other wakeup (a
-  timer or a channel: a slide's or the overview's frame timer, a video frame,
-  the idle watch's tick every half second) makes it look once, and it sleeps
-  again at once if nothing changed. A look whose picture is the one on screen
-  (its elements as the damage tracker sees them, the planes, the mode) draws
-  nothing, not even smithay's repaint of an older buffer from its age, which
-  flipped a copy of each change (`udev/picture.rs`, D1341). What moves by
-  itself draws something new each frame, so its screen stays awake while it
-  runs. The nested (winit) backend is unchanged.
+  new since it was poked (input, an IPC request that changes something, the
+  compositor's own motion: what starts a fade), and 3 after a client's
+  request or a frame it drew, looking once a second (and pacing its clients'
+  frame callbacks so) until something wakes the event loop (`wakes.rs`,
+  `udev/frame.rs`). A client's changes come in its own requests, each of
+  which wakes the screen at once, so one that draws a few times a second (a
+  tag that breathes) is drawn as it commits and its screen sleeps in
+  between: 30 turns after each frame kept it at the refresh for as long as
+  the client ran (decisions.md D1342). A request that only answers
+  (`windows`, `outputs`, `session`, …) wakes nothing (`ipc/incoming.rs`,
+  D1344). A poke wakes it at once and keeps it looking for another 30 turns;
+  any other wakeup (a timer or a channel: a slide's or the overview's frame
+  timer, a video frame, the idle watch's tick every half second) makes it
+  look once, and it sleeps again at once if nothing changed. A look whose
+  picture is the one on screen (its elements as the damage tracker sees
+  them, the planes, the mode) draws nothing, not even smithay's repaint of
+  an older buffer from its age, which flipped a copy of each change
+  (`udev/picture.rs`, D1341). What moves by itself draws something new each
+  frame, so its screen stays awake while it runs. The nested (winit) backend
+  is unchanged.
 - **Screens on another GPU (0.10.0):** a screen connected to a card that
   does not draw (the G14's HDMI-A-1 on its NVIDIA card) is composed on the
   drawing GPU into a LINEAR buffer the other card imports, and that card

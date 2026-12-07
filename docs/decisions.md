@@ -12302,3 +12302,15 @@ short words, as the rulebook is written.
   it moves once on a change, never in a loop.
 - **Cost:** in battery saver nothing breathes; the steam still shows, still, as under Reduce Motion.
 - **Undo:** drop `hostAbilities.setBatterySaver` from `followBatterySaver` (`boot/look.ts`).
+
+### D1344. [battery-idle] A question asked of the compositor wakes no screen; the card's holders follow the windows
+
+- **Date:** 2026-12-07. `v10/battery-idle`.
+- **Question:** on a laptop with a graphics card the shell asked the compositor for its windows every 15 s (to name
+  who holds the card), and every IPC line poked the screens: 30 looks at the refresh each time, for nothing.
+- **Choice:** the methods that only answer (`session`, `windows`, `window-for-handle`, `outputs`, `gpus`,
+  `frame-stats`, `pointers`) wake no screen (`ipc/incoming.rs`; a test checks each is a method). The shell reads
+  the windows again when one opens or closes (the compositor's `window-opened` and `window-closed`), only on a
+  machine with a card, never on a timer.
+- **Cost:** a list beside the method table; a new method that only answers pokes until it joins it.
+- **Undo:** poke on every IPC line again; the 15 s `setInterval` in `laptop/start.ts`.

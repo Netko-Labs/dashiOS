@@ -2,7 +2,8 @@
 //! wakes it. An idle desktop is not redrawn at the refresh rate, forever.
 //!
 //! A screen keeps looking at its refresh while it draws, and after a poke:
-//! `QUIET_TURNS` turns after input, IPC or the compositor's own motion (what
+//! `QUIET_TURNS` turns after input, an IPC request (one that only answers
+//! changes nothing: ipc/incoming.rs) or the compositor's own motion (what
 //! starts a fade, which may draw nothing new on its first frame), and at least
 //! `CLIENT_TURNS` after a client's request or a frame drawn. A client's
 //! changes come in its own requests, each of which wakes the screen at once,
