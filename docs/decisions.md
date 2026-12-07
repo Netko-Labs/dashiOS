@@ -9831,7 +9831,7 @@ short words, as the rulebook is written.
   until GA.
 - **Undo:** the old recipe is in git (`packages/shell/icons/`).
 
-### D852. Andon's glow on the Dock and the taskbar
+### D852. Andon's glow on the Dock and the taskbar (superseded by D1390: no light behind the keys)
 
 - **Date:** 2026-12-01. `glow.png`; the owner: "why not glow?", "only icons".
 - **Choice:** AN-1 to AN-5: white under the pointer, the app's own colour in front, pink asking (three breaths, then
@@ -10478,7 +10478,7 @@ short words, as the rulebook is written.
   Dock twin's milk until the fade ended.
 - **Undo:** `icon.tsx`.
 
-### D937. Andon's lamps are drawn on the milk, mixed towards it, in a row of their own
+### D937. Andon's lamps are drawn on the milk, mixed towards it, in a row of their own (superseded by D1390: the lamps are gone)
 
 - **Date:** 2026-12-02. z3 (reversible).
 - **Question:** the compositor draws the bar's blur and milk under all the shell draws; AN-1 puts the lamp between them.
@@ -11103,7 +11103,7 @@ short words, as the rulebook is written.
   others are left out.
 - **Undo:** drop the request; the pictures still work without it.
 
-### D1035. A lamp reaching into the Dock's rounded corners is cut to the panel's shape
+### D1035. A lamp reaching into the Dock's rounded corners is cut to the panel's shape (superseded by D1390: the lamps are gone)
 
 - **Date:** 2026-12-02. z6b (reversible). AN-1; seen in the VM: Files in front lit the Dock's square corner.
 - **Choice:** Metal cuts the lamps' row to the panel's rectangle only (D937), so a lamp whose picture reaches into one of
@@ -12241,3 +12241,50 @@ short words, as the rulebook is written.
   divisors before each of its draws, so nothing of smithay's changes.
 - **Cost:** one GL call a blur.
 - **Undo:** drop the call; the passes then depend again on how the GL numbers smithay's inputs.
+
+### D1390. [dock-no-andon] The Dock and the taskbar lose Andon's lamps: the owner's call
+
+- **Date:** 2026-12-07. `v10/dock-no-andon`, reversible. The owner, on the laptop with `v10/night-merge` (1c1f60c5)
+  installed: "dock animations and icons look weird, let's drop the light." Review 59
+  (`dashi-0.10.0-review/59-dock-no-light/`) has the before and the after.
+- **Choice:** no light behind any Dock or taskbar key, in any state (under the pointer, pressed, a file dragged over,
+  the app in front, a window that asks), and none of its motion (the rise from the mark, the tightening under a press,
+  the hand-off as focus moves, the three pink breaths). A key's state is said by what was already there: the Dock's
+  dot and the taskbar's dashes in the text colour, the first long for the window in front, pink for one that asks;
+  the dot alone and the glyph at 55 % when minimized; Hotaru's reflection while a Dashi app runs and shows (IC-5); the
+  Dock's label and magnification under the pointer, the taskbar's pictures. `dock/lib/andon.ts`, `lamp.tsx`, their
+  tests and `setAndonMotion` are deleted, not put behind a flag; what the marks needed of `andon.ts` (a key's state
+  and its mark) is `key-state.ts` (was `app-colour.ts`, the lamp's colour). design.html: AN-1 retired, AN-2 to AN-5
+  say what the keys do now.
+- **Supersedes:** D852 (the glow), D937 (the lamps drawn on the milk) and D1035 (a lamp cut to the Dock's corners).
+  D877's pink rim and pink dot stay (D1392).
+- **Cost:** the app in front is told by its long mark alone, another maker's app as much as Dashi's; less to catch
+  the eye at a glance.
+- **Undo:** revert the commit.
+
+### D1391. [dock-no-andon] A key pressed, or with a file dragged over it, takes the kit's one press; nothing under the pointer
+
+- **Date:** 2026-12-07. `v10/dock-no-andon`, reversible.
+- **Question:** the lamps were the taskbar's press (a tighter white lamp, the glyph sunk to 0.92), the white lamp
+  under a file dragged over a key, and Start's and search's wash under the pointer. Without them, what shows a press,
+  a drop target and the pointer?
+- **Choice:** the kit's one press (`usePressWeight`, `pressInset`; MO-2, D1193: held at `PRESS.held`, 0.94, let go on
+  the spring) on every Dock tile (as before), every taskbar key, and Start and search; a Dock tile or a taskbar key
+  with a file dragged over it is held the same until the file leaves or is dropped (its window still comes forward
+  after 600 ms). Under the pointer nothing changes on a key: the Dock's label (DK-2) and magnification (DK-6) and the
+  taskbar's pictures (AN-5) say enough; Start's and search's wash goes with the lamps. Nothing new: no glow, no dim.
+- **Cost:** under Reduce Motion the press is always 1 (D1193), so a pressed key shows nothing; the click still acts
+  at once. Start and search show nothing under the pointer.
+- **Undo:** revert the commit.
+
+### D1392. [dock-no-andon] A window that asks keeps its pink mark, and the Dock its pink rim: neither is a lamp
+
+- **Date:** 2026-12-07. `v10/dock-no-andon`, reversible.
+- **Question:** attention had three signs on the Dock: the key's pink lamp (lit in 220 ms, three breaths, then
+  steady), its pink dot, and, while a card asks from over the Dock, `dock/sign.ts`'s rim (`ASK_RIM`: the panel's
+  border 3 wide in `attentionMark`, the icons dimmed to 0.38). Which go with the light?
+- **Choice:** the lamp alone. The rim is the panel's own border, on the glass's edge, not light behind a key; the dot
+  (the taskbar's first dash, long) is a mark. Both stay, steady, until the window is seen or the card is answered.
+- **Cost:** a window that asks is told by a 4 pt pink dot on the Dock (a 16 wide pink dash on the taskbar) and by the
+  menu bar's pink mark (MB-1); nothing breathes.
+- **Undo:** revert the commit.

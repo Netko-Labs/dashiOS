@@ -36,8 +36,8 @@ export const DOCK_HEIGHT = DOCK.paddingTop + DOCK.icon + 3 + DOCK.dot + DOCK.pad
 
 /**
  * The taskbar style of the Dock (dock/lib/taskbar.tsx; design.html AN-5, the Mochi set's `bar.js` SIZES.regular): a
- * bar across the screen's bottom edge, icons only. Each key is a column `pitch` wide; its plate (where its lamps lie)
- * `plate` square, centred; its glyph `glyph` in the plate, a little above its centre; its marks under it.
+ * bar across the screen's bottom edge, icons only. Each key is a column `pitch` wide; its plate `plate` square,
+ * centred, where nothing is drawn (D1390): its glyph `glyph` in it, a little above its centre, and its marks under it.
  */
 export const TASKBAR = {
   height: 48,
@@ -48,8 +48,6 @@ export const TASKBAR = {
   glyphLift: 1.5,
   /** The bar's own room at each end. */
   inset: 4,
-  /** Start's and search's wash under the pointer. */
-  radius: 8,
   /** Between the bar and a menu opened from it. */
   menuGap: 6,
   /** The marks (AN-2): a dash per window, the first long in front; 3 tall, 3 apart, their top this far over the plate's foot. */

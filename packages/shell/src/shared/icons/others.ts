@@ -4,7 +4,8 @@
  * runs to its edges). Who decides, in order: the person's choice for all (Settings › Appearance › Other apps' icons:
  * "As they are"), Dashi's list of known apps (known.ts), then the measure (measure.ts: art to the edges as it is,
  * anything else on glass). The maker's own word in AppStream comes later. They catch no reflection of their own:
- * Andon's mark says they run. The pictures are SVG holding the logo by its path, drawn by the Metal host (resvg).
+ * the mark under their key says they run. The pictures are SVG holding the logo by its path, drawn by the Metal host
+ * (resvg).
  */
 
 import { statSync } from "node:fs";

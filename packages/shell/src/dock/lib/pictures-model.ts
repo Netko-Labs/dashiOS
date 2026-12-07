@@ -4,7 +4,6 @@
  * pictures over it; while they are open, the pointer reaching another key opens that key's at once, so it can run
  * along the bar; leaving the key and the pictures for `LEAVE_MS` closes them; resting `PEEK_MS` on a picture peeks at
  * its window (the compositor's `peek`), until the pointer leaves it. A press on a key, a menu or a drag closes them.
- * The key stays lit while the pointer is in its pictures.
  */
 
 import { TASKBAR } from "../../theme.ts";

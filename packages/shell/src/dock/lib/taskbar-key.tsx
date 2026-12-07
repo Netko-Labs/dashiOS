@@ -1,28 +1,24 @@
 /**
  * One app's key on the taskbar (design.html AN-2, AN-5; the Mochi set's `desk/src/bar.js` `appHTML`): a column the
- * bar's height, its plate round the glyph, Andon's lamps behind it, the glyph alone (lit while the app runs, at 55 %
- * when every window is minimized, a little smaller while pressed) and its marks: a dash per window, three at most, the
- * first long for the window in front or one that asks (pink). A file dragged over it lights it white and brings the
- * app's window forward after 600 ms (the motion table).
+ * bar's height, the glyph alone on the bar's glass, no light behind it (D1390): lit while the app runs (Hotaru), at
+ * 55 % when every window is minimized, the kit's one press while held or while a file is dragged over it; and its
+ * marks: a dash per window, three at most, the first long for the window in front or one that asks (pink). A file
+ * resting over it brings the app's window forward after 600 ms.
  */
 
-import { ProgressBar, useColors, useDark } from "@dashi/ui";
+import { ProgressBar, pressInset, useColors, usePressWeight } from "@dashi/ui";
 import { type Bounds, type DropInfo, type PointerInfo, View } from "@mirinjs/metal";
 import { useEffect, useRef, useState } from "react";
 import { AppIcon } from "../../shared/apps/index.ts";
 import { TASKBAR } from "../../theme.ts";
 import type { Badge } from "../badges.ts";
-import { keyMark } from "./andon.ts";
-import { appColour, isLit, keyState } from "./app-colour.ts";
 import { MINIMIZED } from "./icon.tsx";
-import { KeyLamps } from "./lamp.tsx";
+import { isLit, keyMark, keyState } from "./key-state.ts";
 import { TaskbarCount } from "./taskbar-badge.tsx";
 import { MAX_MARKS, type TaskbarKey } from "./taskbar-model.ts";
 
-/** How long a file rests over a key before its window comes forward (the motion table: "the time it takes"). */
+/** How long a file rests over a key before its window comes forward. */
 export const DRAG_FORWARD_MS = 600;
-/** A pressed glyph sinks to this (AN-2's table; nothing moves under Reduce Motion: it is the lamp that says it). */
-const PRESSED = 0.92;
 
 export interface TaskbarKeyProps {
   taskbarKey: TaskbarKey;
@@ -33,8 +29,6 @@ export interface TaskbarKeyProps {
   dim: number;
   /** What its app says on it (DK-3): a count on the glyph, a progress in the marks' place. */
   badge?: Badge | undefined;
-  /** The pointer is in its hover pictures: it stays lit (AN-5). */
-  held?: boolean;
   /** The pointer came onto it, or left it (its hover pictures, taskbar-hover.tsx). */
   onHover?: (inside: boolean) => void;
   onPress: () => void;
@@ -46,7 +40,7 @@ export interface TaskbarKeyProps {
   onMenu: (x: number) => void;
 }
 
-/** A file over the key: true from its arrival until it leaves or is let go, and its window brought forward once it rests. */
+/** A file over the key: true from its arrival until it leaves or is let go (it looks pressed), and its window brought forward once it rests. */
 function useDragOver(onBringForward: () => void): [boolean, (event: DropInfo) => void] {
   const [over, setOver] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -104,16 +98,15 @@ function KeyFoot({ name, count, mark, top, progress }: FootProps) {
 }
 
 export function TaskbarKeyView(props: TaskbarKeyProps) {
-  const { taskbarKey, rise, starting, attention, dim, badge, held = false, onPress, onBringForward, onPointer, onLayout, onMenu } = props;
-  const mode = useDark() ? "dark" : "light";
-  const [hover, setHover] = useState(false);
+  const { taskbarKey, rise, starting, attention, dim, badge, onPress, onBringForward, onPointer, onLayout, onMenu } = props;
   const [pressed, setPressed] = useState(false);
   const [drag, onDrop] = useDragOver(onBringForward);
   const { entry } = taskbarKey;
-  const state = keyState(entry, { hover: hover || held, attention, pressed, drag });
+  const state = keyState(entry, attention);
   const running = entry.windows.length > 0 || starting;
   const mark = keyMark(state, "bar");
-  const glyph = TASKBAR.glyph * (pressed ? PRESSED : 1);
+  // One press (M3, D1193), as a Dock tile's: held, or with a file over it, the glyph is 94 % of itself, and springs back.
+  const glyph = TASKBAR.glyph - 2 * pressInset(usePressWeight(pressed || drag), TASKBAR.glyph);
   const plateTop = (TASKBAR.height - TASKBAR.plate) / 2;
   const glyphTop = plateTop + (TASKBAR.plate - TASKBAR.glyph) / 2 - TASKBAR.glyphLift;
   const marksTop = plateTop + TASKBAR.plate - TASKBAR.mark.inset;
@@ -131,7 +124,6 @@ export function TaskbarKeyView(props: TaskbarKeyProps) {
       }}
       onLayout={onLayout}
       onHoverChange={(inside) => {
-        setHover(inside);
         // Past the key Metal reports no release: a press that leaves it is over.
         if (!inside) setPressed(false);
         props.onHover?.(inside);
@@ -140,9 +132,6 @@ export function TaskbarKeyView(props: TaskbarKeyProps) {
       onDrop={onDrop}
       style={{ width: TASKBAR.pitch, height: TASKBAR.height, position: "relative", opacity: dim }}
     >
-      <View style={{ position: "absolute", left: (TASKBAR.pitch - TASKBAR.plate) / 2, top: plateTop, width: TASKBAR.plate, height: TASKBAR.plate }}>
-        <KeyLamps state={state} place="bar" side={TASKBAR.plate} colour={appColour(entry.app.icon, mode, entry.app.id)} />
-      </View>
       {/* The entrance moves the glyph, not the key's box: the minimize animation aims at the box. */}
       <View
         style={{

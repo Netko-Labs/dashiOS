@@ -175,7 +175,7 @@ export const OPACITY = {
 export const MOTION = {
   /** 80: a stepped indeterminate bar, a spinner's step. */
   step: 80,
-  /** 120: a list's height, a job ring's step, a key's light. */
+  /** 120: a list's height, a job ring's step. */
   quick: 120,
   /** 160: the launcher opening. */
   open: 160,
@@ -202,8 +202,8 @@ export const MOTION = {
 /**
  * One heartbeat (M3, decisions.md D1193; the delight roast's mock-beat): everything that breathes shares one slow
  * breath, opacity `to` → `from` → `to` over `periodMs`, at `fps` steps a second (mirin's `pulse`, which keeps time
- * from the wall clock's day, so every surface breathes as one): the Now tag, Keep Awake's steam while it is on, a
- * lamp that asks. Still under Reduce Motion.
+ * from the wall clock's day, so every surface breathes as one): the Now tag, Keep Awake's steam while it is on.
+ * Still under Reduce Motion.
  */
 export const BREATH = { periodMs: 4000, from: 0.55, to: 1, fps: 4 } as const;
 
