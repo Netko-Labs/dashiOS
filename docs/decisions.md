@@ -10537,7 +10537,7 @@ short words, as the rulebook is written.
   same reason, so the code never lists a retired colour (H23).
 - **Undo:** `format.ts`.
 
-### D944. Another maker's lamp takes the known list's hue, else its measured edge's
+### D944. Another maker's lamp takes the known list's hue, else its measured edge's (superseded by D1393: no lamp, no hue)
 
 - **Date:** 2026-12-02. z3 (reversible). AN-2, IC-8.
 - **Choice:** `glow` from `known-icons.json`; else the mean colour of the icon's opaque edge when it is a colour
@@ -12287,4 +12287,15 @@ short words, as the rulebook is written.
   (the taskbar's first dash, long) is a mark. Both stay, steady, until the window is seen or the card is answered.
 - **Cost:** a window that asks is told by a 4 pt pink dot on the Dock (a 16 wide pink dash on the taskbar) and by the
   menu bar's pink mark (MB-1); nothing breathes.
+- **Undo:** revert the commit.
+
+### D1393. [dock-no-andon] Other makers' apps lose their lamp's hue: the list's `glow` and the measured edge go
+
+- **Date:** 2026-12-07. `v10/dock-no-andon`, reversible. Follows D1390.
+- **Question:** another maker's lamp took its hue from `known-icons.json`'s `glow`, else from the colour the measure
+  read on its icon's edge (D944). With no lamp, nothing reads either. Keep them for a later use, or remove them?
+- **Choice:** remove them: `otherGlow`, `knownGlow`, the measure's `edgeColour` and its `glow`, the list's `glow`
+  field and the notes that only explained it. The list's parser was never strict, so a list that still says `glow`
+  (one of the person's in `known-icons.d`) reads as before, the field unread.
+- **Cost:** a colour for another maker's app, should a surface want one again, is measured or listed anew.
 - **Undo:** revert the commit.

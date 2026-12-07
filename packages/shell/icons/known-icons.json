@@ -1,7 +1,7 @@
 {
   "format": 1,
-  "about": "Dashi's list of known apps' icons: how Dashi draws other apps' icons (on its milk glass or as they are), at what optical size, and the colour of their glow. Data only, MIT; no logos. Each entry is keyed by the app's id and matched by its Flatpak id, desktop ids, window class (or Wayland app id) and Snap name. A field left out is measured from the app's own icon. The person's own choice always wins (README.md, 'Who decides').",
-  "updated": "2026-11-30",
+  "about": "Dashi's list of known apps' icons: how Dashi draws other apps' icons (on its milk glass or as they are) and at what optical size. Data only, MIT; no logos. Each entry is keyed by the app's id and matched by its Flatpak id, desktop ids, window class (or Wayland app id) and Snap name. A field left out is measured from the app's own icon. The person's own choice always wins (README.md, 'Who decides').",
+  "updated": "2026-12-07",
   "precedence": [
     "the person's choice for the app (Settings › Appearance › Other apps, or a right-click: appearance.otherIcons.apps)",
     "the person's choice for all: As they are",
@@ -16,7 +16,6 @@
     "scale": "the opaque box's long side as a share of the tile's side, on glass (the measure gives the globe's mass: 0.56 to 0.74)",
     "offset": "[x, y] nudge of the logo's centre, as shares of the tile's side (+ right, + down); replaces the measure's optical nudge",
     "dark": "the icon name the app installs for dark grounds, used in Dark; null when it ships none",
-    "glow": "#RRGGBB, the hue of the app's lamp (its tone is the system's) · neutral (a white lamp: black, grey or many-coloured logos)",
     "edge": "light (a white plate: a breath of shade round it in Light) · dark (a black plate: a breath of light round it in Dark)",
     "checked": "where the ids were seen: flathub (the Flatpak id, its exported .desktop file and StartupWMClass, on Flathub), packages (distribution or upstream packages' file lists), installed (a real system's .desktop file); an example entry has none"
   },
@@ -34,8 +33,6 @@
       "treatment": "glass",
       "shape": "free",
       "scale": 0.74,
-      "glow": "#FF7139",
-      "why": "The measure picks the fox's red; Firefox's own orange is warmer, so the list names it.",
       "checked": ["flathub"]
     },
     {
@@ -64,8 +61,6 @@
       },
       "treatment": "glass",
       "shape": "disc",
-      "glow": "neutral",
-      "why": "Four colours, none of them its own: a white lamp.",
       "checked": ["flathub"]
     },
     {
@@ -205,9 +200,8 @@
       "treatment": "glass",
       "shape": "disc",
       "scale": 0.68,
-      "glow": "neutral",
       "edge": "light",
-      "why": "A white plate on milk keeps a breath of shade; four colours, so a white lamp (the measure says pink).",
+      "why": "A white plate on milk keeps a breath of shade.",
       "checked": ["flathub"]
     },
     {
@@ -265,7 +259,6 @@
       "treatment": "glass",
       "shape": "disc",
       "scale": 0.68,
-      "why": "Its green is its own, never Dashi's 'on': the lamp is light, not a switch.",
       "checked": ["flathub"]
     },
     {
@@ -311,7 +304,6 @@
       "treatment": "glass",
       "shape": "disc",
       "scale": 0.68,
-      "glow": "neutral",
       "edge": "light",
       "checked": ["flathub"]
     },
@@ -598,7 +590,6 @@
       "treatment": "glass",
       "shape": "free",
       "scale": 0.74,
-      "glow": "neutral",
       "edge": "dark",
       "checked": ["flathub"]
     },
@@ -710,9 +701,8 @@
       "treatment": "glass",
       "shape": "square",
       "scale": 0.625,
-      "glow": "neutral",
       "edge": "dark",
-      "why": "A black plate: on glass, the square's size, a breath of light in Dark; no colour of its own.",
+      "why": "A black plate: on glass, the square's size, a breath of light in Dark.",
       "checked": ["flathub"]
     },
     {
@@ -966,7 +956,6 @@
       "treatment": "glass",
       "shape": "free",
       "scale": 0.678,
-      "glow": "neutral",
       "checked": ["flathub"]
     },
     {
@@ -982,7 +971,6 @@
       "treatment": "glass",
       "shape": "free",
       "scale": 0.682,
-      "glow": "neutral",
       "checked": ["flathub"]
     },
     {

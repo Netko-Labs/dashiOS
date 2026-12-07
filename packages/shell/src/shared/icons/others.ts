@@ -140,10 +140,3 @@ export function otherIconFile(path: string, other: OtherLook, look: Pick<IconLoo
   const face = logo(path, other, 896 * other.scale, 512, 512);
   return pictureFile(name, tileWith(name, mode, look.host === "dock" ? "dock" : "solid", side, MARGIN, { defs: "", inside: "", light: "", face }));
 }
-
-/** The hue of another app's lamp (AN-2): the known list's, else its measured edge's; null for a neutral one (white). */
-export function otherGlow(path: string, appId = ""): string | null {
-  const known = knownApp(appId, path)?.glow;
-  if (known) return known === "neutral" ? null : known;
-  return measured.get(path)?.shape?.glow ?? null;
-}
