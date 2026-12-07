@@ -6,6 +6,7 @@ mod cpu;
 mod discover;
 mod found;
 mod knob;
+mod next_boot;
 mod power;
 mod profile;
 #[cfg(test)]

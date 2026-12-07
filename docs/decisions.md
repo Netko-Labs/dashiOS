@@ -12432,3 +12432,82 @@ short words, as the rulebook is written.
   (one of the person's in `known-icons.d`) reads as before, the field unread.
 - **Cost:** a colour for another maker's app, should a surface want one again, is measured or listed anew.
 - **Undo:** revert the commit.
+### D1360. [battery-dgpu] Where the card stays powered when blocked, Integrated switches it off in the firmware, at the next start
+
+- **Date:** 2026-12-07. `v10/battery-dgpu`, reversible.
+- **Question:** on the G14 (GA403WR) cardwire's Integrated takes the NVIDIA card off the bus, but its power stays
+  on: 15 to 17 W at idle with the SoC at 3 W, the fans at 2,200 rpm. With the firmware's `dgpu_disable` at 1 and a
+  restart it is 8 W. Keep cardwire's way, or use the firmware's switch, which takes a restart?
+- **Choice:** on a model the database marks `d3cold-drops` whose firmware has `dgpu_disable`, Integrated also
+  switches the card off in the firmware (dashi-hardware's `dgpu-disable`), and Hybrid or Smart switch it back on;
+  either takes effect at the next restart, and Settings says so. cardwire still blocks or allows at once, as today.
+  Automatic stays cardwire's alone: a restart each time the cable moves is not automatic. Other models are
+  unchanged. Settings' part waits for the owner's review (D1363).
+- **Cost:** a restart to switch. While the card is off it is gone for every app, and "Graphics card only" (the MUX)
+  can't be turned on.
+- **Undo:** the shell stops setting `dgpu-disable`; the knob does nothing on its own.
+
+### D1361. [battery-dgpu] `dgpu-disable` is written only at shutdown, once nothing holds the card
+
+- **Date:** 2026-12-07. `v10/battery-dgpu`, reversible.
+- **Question:** asus-armoury (kernel 7.3.4) writes `dgpu_disable` to the firmware at once; it raises
+  `pending_reboot` for the MUX, the panel's mode, the eGPU and the APU's memory, never for it, so there is no "at
+  the next start" to ask for. The
+  firmware then ejects the card and waits 15 s for the eject, and NVIDIA's driver (`nv_pci_remove`) waits, holding
+  the device, until no process has the card open; cardwired keeps `/dev/nvidia0` open for its whole life. The
+  owner's write by hand on 2026-12-07 at 00:21 left the next reboot hung after "Journal stopped". When to write it, then:
+  in the session with the driver unbound first, early at boot, or at shutdown?
+- **Choice:** at shutdown. A `Set` only keeps the change in the state file, and `Describe` says `pendingReboot`.
+  `dashi-hardware-graphics.service` starts before the display manager, the sessions, cardwired, NVIDIA's daemons
+  and `basic.target`, so it stops after all of them; its stop writes the change. Nothing is done while any process
+  holds the card (an open file or a mapping of `/dev/nvidia*`, or of the card's DRM and sound nodes): the change
+  waits for the next shutdown and `Describe` names them (`heldBy`). Otherwise the card's functions are removed
+  first (its audio, then the GPU, 15 s each), then the switch is written (45 s) and read back. A change a shutdown
+  began and never finished is dropped at the next boot, so it can't hang a second one. Turning the card on removes
+  nothing and also waits for the shutdown: no card is added into a running session, on a bus this card has fallen
+  off before.
+- **Why not in the session:** cardwired holds the card for good, so an unbind there waits just as the firmware's
+  eject does, and stopping cardwired is a system change behind the person's back. **Why not at boot:** udev,
+  the driver's probe and cardwired race it there; at shutdown they have all stopped.
+- **Cost:** a unit that reads every process's open files (`CAP_SYS_PTRACE`; it scores 1.4). A shutdown can take up
+  to two minutes when the firmware doesn't answer. The unit must be started for the stop to run: the package starts
+  it, and `dashi-hardware.service` wants it.
+- **Undo:** write the firmware in `Set` again (`Backend::Attr`) and drop the unit.
+
+### D1362. [battery-dgpu] `dgpu-disable` needs only `everyday`
+
+- **Date:** 2026-12-07. `v10/battery-dgpu`, reversible.
+- **Question:** the MUX is `tune` (it asks for the password). The card's switch?
+- **Choice:** `everyday` (`allow_active`): it is the graphics mode the person picks, which cardwire changes with no
+  password, and dashi-hardware makes it safe. It can't blank the screen: the built-in GPU drives it, and `true` is
+  refused while the MUX is at 0.
+- **Cost:** anyone at the active session can switch the card off for the next start without a password.
+- **Undo:** add `Knob::DgpuDisable` to `action()`'s `tune` list.
+
+### D1363. [battery-dgpu] Settings' part of the card switch waits for the owner's review of its mockup
+
+- **Date:** 2026-12-07. `v10/battery-dgpu`.
+- **Question:** a visible change of more than a line of text gets a mockup first. Settings needs more: the pane
+  has to stay when the card is off in the firmware (today it says "This computer has one graphics processor"), a
+  Restart row while a change waits, the card shown as off, the MUX's row dimmed. Build it, or build the rest and
+  stop?
+- **Choice:** dashi-hardware, its unit, the docs and the model database are built; the shell is not wired. Wired
+  without the pane, a person who picks Integrated would find no way back in Settings after the restart. The
+  mockup is in the review folder (`60-battery-dgpu/mockup.html`), with what the owner is asked.
+- **Cost:** until then Integrated on the G14 still leaves the card powered; `dashi-hardware set dgpu-disable true`
+  (as root) does it by hand, at the next restart.
+- **Undo:** none needed: the shell is wired once the mockup is approved.
+
+### D1364. [battery-dgpu] `d3cold-drops` says what was measured
+
+- **Date:** 2026-12-07. `v10/battery-dgpu`, reversible.
+- **Question:** the quirk said "the graphics card can fail to wake from D3cold". But cardwired logs the card's power
+  state when it starts and each time it changes (it looks every 500 ms): 19 lines for the NVIDIA card since
+  2026-11-07, each one D0. The card never reached D3hot or D3cold, in Hybrid or in Integrated, and when it fell
+  off the bus on 2026-12-04 it was in D0, by that log. What does the quirk mean?
+- **Choice:** the card can't be left to reach D3cold: blocked, it stays powered, and it has fallen off the bus.
+  `schema.json` says so, and Integrated on such a model switches it off in the firmware (D1360). Why it never
+  reaches D3cold stays open (the review folder: cardwired keeps a client open on it, and the card's HDMI audio
+  has no runtime power rule).
+- **Cost:** none in code.
+- **Undo:** the old sentence.

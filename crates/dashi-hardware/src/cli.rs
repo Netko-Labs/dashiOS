@@ -1,5 +1,6 @@
 //! The command line (docs/hardware.md, "The CLI"): `describe`, `get`, `set`,
-//! `co`, `fan-curve`, `boot-guard`, and the `serve`/boot/clean subcommands.
+//! `co`, `fan-curve`, `boot-guard`, and the `serve`/boot/clean/
+//! `apply-card-switch` subcommands.
 //! `--sysfs-root DIR` points every read and write at a fake tree.
 
 use std::path::{Path, PathBuf};
@@ -50,7 +51,8 @@ pub(crate) fn parse(mut raw: impl Iterator<Item = String>) -> Result<Args, Strin
 fn usage() -> String {
     "dashi-hardware [--sysfs-root DIR] [--models DIR] \
      <describe | get KNOB | set KNOB VALUE | co [--per-core a,b,…] VALUE | \
-     fan-curve FAN [POINTS] | slash [set KEY=VALUE… | restore] | boot-guard | serve | boot | clean>"
+     fan-curve FAN [POINTS] | slash [set KEY=VALUE… | restore] | boot-guard | serve | boot | clean | \
+     apply-card-switch>"
         .to_owned()
 }
 
@@ -129,6 +131,7 @@ pub(crate) fn run(args: &Args) -> ExitCode {
         ["apply-saved"] => print_json(&machine.apply_saved_tuning()),
         ["boot"] => boot_guard_step(&machine, true),
         ["clean"] => boot_guard_step(&machine, false),
+        ["apply-card-switch"] => print_json(&machine.apply_card_switch().report()),
         _ => {
             eprintln!("dashi-hardware: {}", usage());
             ExitCode::from(2)

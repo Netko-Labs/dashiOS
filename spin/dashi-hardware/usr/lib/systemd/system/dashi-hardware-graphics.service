@@ -1,0 +1,55 @@
+[Unit]
+Description=Dashi hardware: switch the graphics card off or on at shutdown
+Documentation=https://github.com/Netko-Labs/dashiOS/blob/main/docs/hardware.md
+DefaultDependencies=no
+After=local-fs.target
+# Started before these, so stopped after them: by then nothing holds the
+# card (the display manager and the sessions, cardwired, NVIDIA's daemons,
+# and every service after basic.target are gone).
+Before=basic.target shutdown.target display-manager.service systemd-user-sessions.service
+Before=cardwired.service nvidia-powerd.service nvidia-persistenced.service
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Nothing at start-up. At stop, the change a Set of dgpu-disable left
+# waiting: written only when no process holds the card, after its functions
+# are removed (docs/hardware.md, "The graphics card switch").
+ExecStop=/usr/libexec/dashi/dashi-hardware apply-card-switch
+# Each removal may take 15 s and the firmware 45 s; usually it is a second.
+TimeoutStopSec=2min
+StateDirectory=dashi-hardware
+StateDirectoryMode=0700
+NoNewPrivileges=yes
+ProtectSystem=strict
+# The card's `remove` files and the firmware attribute, both under /sys/devices.
+ReadWritePaths=/sys/devices
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectControlGroups=yes
+# Every process's open files and mappings are read (who holds the card), so
+# /proc is not hidden; CAP_SYS_PTRACE is what reading another user's takes.
+ProcSubset=pid
+UMask=0077
+LimitCORE=0
+RestrictAddressFamilies=none
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+CapabilityBoundingSet=CAP_SYS_PTRACE
+
+[Install]
+WantedBy=basic.target

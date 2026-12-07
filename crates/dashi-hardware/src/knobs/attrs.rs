@@ -1,6 +1,7 @@
 //! Knobs from firmware attributes
 //! (`/sys/class/firmware-attributes/*/attributes/*`, asus-armoury first):
-//! the power limits, the graphics card's limits, panel overdrive, the MUX.
+//! the power limits, the graphics card's limits, panel overdrive, the MUX,
+//! and the switch that turns the graphics card off (next_boot.rs).
 
 use std::io;
 
@@ -27,6 +28,7 @@ fn attribute(knob: Knob) -> Option<(&'static str, Option<&'static str>)> {
         Knob::NvTempTarget => ("nv_temp_target", Some("°C")),
         Knob::PanelOverdrive => ("panel_overdrive", None),
         Knob::GpuMux => ("gpu_mux_mode", None),
+        Knob::DgpuDisable => ("dgpu_disable", None),
         _ => return None,
     })
 }
@@ -85,13 +87,20 @@ pub(super) fn discover(sysfs: &Sysfs, knob: Knob) -> Option<Found> {
         }
         Kind::Str => return None,
     };
+    let attr = Attr {
+        dir,
+        device: format!("{CLASS}/{device}/attributes"),
+    };
+    // The card's switch is never written while the system runs.
+    let backend = if knob == Knob::DgpuDisable {
+        Backend::NextBoot(attr)
+    } else {
+        Backend::Attr(attr)
+    };
     Some(Found {
         knob,
         spec,
-        backend: Backend::Attr(Attr {
-            dir,
-            device: format!("{CLASS}/{device}/attributes"),
-        }),
+        backend,
     })
 }
 
@@ -123,6 +132,12 @@ impl Attr {
             let _ = sysfs.write(&format!("{}/pending_reboot", self.device), "1");
         }
         Ok(())
+    }
+
+    /// Another attribute's value on the same device (`gpu_mux_mode` beside
+    /// `dgpu_disable`).
+    pub(super) fn beside(&self, sysfs: &Sysfs, name: &str) -> Option<String> {
+        sysfs.read(&format!("{}/{name}/current_value", self.device))
     }
 
     pub(super) fn pending_reboot(&self, sysfs: &Sysfs) -> bool {

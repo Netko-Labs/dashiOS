@@ -1,5 +1,6 @@
-//! Saved tuning, the boot guard and the Slash bar's settings
-//! (`/var/lib/dashi-hardware/`, docs/hardware.md). Tuning that can freeze
+//! Saved tuning, the boot guard, the Slash bar's settings and the graphics
+//! card switch waiting for shutdown (`/var/lib/dashi-hardware/`,
+//! docs/hardware.md). Tuning that can freeze
 //! the machine is applied only after a clean boot and kept only once
 //! confirmed; two failed boots in a row clear it.
 
@@ -44,6 +45,19 @@ pub(crate) struct BootGuard {
     pub(crate) reset: bool,
 }
 
+/// A change to the firmware's graphics card switch (`dgpu-disable`) that
+/// waits for shutdown, when nothing holds the card (card_switch.rs).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub(crate) struct CardSwitch {
+    /// What `dgpu_disable` is to be after the next restart; `None`: no change.
+    pub(crate) target: Option<bool>,
+    /// A shutdown began writing it and never said how that ended.
+    pub(crate) applying: bool,
+    /// What held the card at the last shutdown, which kept the change waiting.
+    pub(crate) held_by: Vec<String>,
+}
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(default)]
 struct StateFile {
@@ -54,6 +68,7 @@ struct StateFile {
     /// What the helper last set the Slash bar to (it can't be read back and
     /// forgets at boot). Not tuning: the boot guard leaves it alone.
     slash: Option<SlashSettings>,
+    card_switch: CardSwitch,
 }
 
 /// The helper's state on disk.
@@ -124,6 +139,16 @@ impl State {
         self.write(&state)
     }
 
+    pub(crate) fn card_switch(&self) -> CardSwitch {
+        self.read().card_switch
+    }
+
+    pub(crate) fn save_card_switch(&self, switch: &CardSwitch) -> std::io::Result<()> {
+        let mut state = self.read();
+        state.card_switch = switch.clone();
+        self.write(&state)
+    }
+
     pub(crate) fn last_boot(&self) -> BootGuard {
         self.read().last_boot
     }
@@ -146,6 +171,14 @@ impl State {
             reset,
         };
         state.last_boot = guard;
+        // A card switch the last shutdown began and never finished (it hung,
+        // or the power went) is not tried again: the next one could hang too.
+        if state.card_switch.applying {
+            eprintln!(
+                "dashi-hardware: the graphics card switch didn't finish at the last shutdown; it is dropped"
+            );
+            state.card_switch = CardSwitch::default();
+        }
         self.write(&state)?;
         Ok(guard)
     }
@@ -216,6 +249,26 @@ mod tests {
         assert!(second.reset);
         assert!(state.saved_tuning().is_empty());
         assert_eq!(state.last_boot(), second);
+    }
+
+    #[test]
+    fn a_card_switch_that_never_finished_is_dropped_at_boot() {
+        let (_t, state) = state();
+        let waiting = CardSwitch {
+            target: Some(true),
+            ..CardSwitch::default()
+        };
+        state.save_card_switch(&waiting).unwrap();
+        state.on_boot().unwrap();
+        assert_eq!(state.card_switch(), waiting, "a waiting change stays");
+
+        let begun = CardSwitch {
+            applying: true,
+            ..waiting
+        };
+        state.save_card_switch(&begun).unwrap();
+        state.on_boot().unwrap();
+        assert_eq!(state.card_switch(), CardSwitch::default());
     }
 
     #[test]
