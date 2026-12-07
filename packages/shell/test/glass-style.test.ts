@@ -20,12 +20,21 @@ describe("glass-style: Frost's numbers, as the compositor takes them", () => {
     expect(light.levels.veil.reach).toBe(GLASS.veil.floorReach);
     expect(light.levels.regular.reach).toBeUndefined();
     expect(dark.hairline.color).toBe(withAlpha("#000000", 0.5));
-    expect(light.rim.top).toBe(withAlpha("#FFFFFF", 0.85));
     expect(light.floor.ratio).toBeCloseTo(4.65);
     // The floor's ink is Ristretto's sub, the weakest words on glass (GL-1, D838): dark in Light, light in Dark.
     expect([light.floor.ink, dark.floor.ink]).toEqual([RISTRETTO_NEUTRALS.light.sub, RISTRETTO_NEUTRALS.dark.sub]);
     expect(light.depth).toBe(2);
     expect(light.apps).toBe("regular");
+  });
+
+  test("no pane has a rim, in any mode: it goes 0 wide and clear, and the keel stays black (D1380, D1381)", () => {
+    const none = { width: 0, top: "#FFFFFF00", middle: "#FFFFFF00", bottom: "#FFFFFF00" };
+    for (const dark of [false, true]) {
+      for (const also of [{}, { increaseContrast: true }, { locked: true }, { reduceTransparency: true }, { batterySaver: true }]) {
+        expect(glassStyle({ ...LIGHT, dark, ...also }).rim).toEqual(none);
+      }
+      expect(glassStyle({ ...LIGHT, dark }).hairline.color.slice(0, 7)).toBe("#000000");
+    }
   });
 
   test("Reduce Transparency is solid, battery saver the wallpaper only; Reduce Transparency wins", () => {

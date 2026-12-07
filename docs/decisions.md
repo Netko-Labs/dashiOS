@@ -12241,3 +12241,55 @@ short words, as the rulebook is written.
   divisors before each of its draws, so nothing of smithay's changes.
 - **Cost:** one GL call a blur.
 - **Undo:** drop the call; the passes then depend again on how the GL numbers smithay's inputs.
+
+### D1380. [glass-no-rim] Glass wears no rim: the owner's "weird white line" was the rim, light from above
+
+- **Date:** 2026-12-07. `v10/glass-no-rim`, from the owner's report on the installed `v10/night-merge` 1c1f60c5 (Dark
+  Mode, the laptop's OLED at scale 1.75; review folder `58-glass-no-rim`). Reversible.
+- **Question:** the owner: "why do we have a weird white line on frosted glass elements, it looks bad, let's drop it."
+  Which line is it, and what goes?
+- **Finding:** two lines edge every pane, both the shell's numbers drawn by the compositor (`pane.glsl`): the rim
+  (`GLASS.rim`), a band 1 pt inside the edge, white from 0.85 at the top to 0.15 at the foot by day and 0.28 to 0.06 by
+  night; and the hairline, Frost's keel (`GLASS.hairline`), 0.5 pt just outside it, black at 10 % by day and 50 % by
+  night. Only the rim is light. In the VM over Mochi by night (virgl, the laptop's own `dashi-comp` and Metal host):
+  the Dock's top edge is a 2 px band of `#4C4C4D` between the black wallpaper and the Dock's `#0D0E0E` (2.2:1 to the
+  Dock, 2.4:1 to the black); Control Center's `#665D6A` over its `#2F2336` (2.4:1); a menu's `#58585A` over its
+  `#19191C` (2.5:1), round a menu hung over Files' black window; a sidebar's top `#636364` and its edge on the content
+  `#3C3C3D`. Outside, the keel's black is `#000000` on black: nothing shows. By day the rim is white on milk (the
+  Dock's `#FDFDFD` over `#F4F2F1`), which is why the owner saw it by night.
+- **Choice:** the rim goes on every pane, in both modes and every state (Increase contrast, Reduce Transparency's
+  twins, battery saver, the lock's beads and cards): `GLASS.rim` is `{width: 0}`, and `glass-style` sends it 0 wide and
+  clear. After, the Dock's top reads `#070808` into `#0D0E0E`, Control Center's `#2A1F31`, the menu's `#16171A`. The
+  compositor's rim stays (`glass-style`'s `rim`, `pane.glsl`'s band): it is mechanism with no policy, a rim 0 wide draws
+  exactly the pane, and taking it out changes the IPC in both languages and its fixtures for no pixel; a theme may want
+  one later.
+- **Not changed:** the faint lines left on a window's sidebar by night are the window's: its 1 px hairline just inside
+  the frame (DE-2, `menuBarEdge`, white at 12 %; `#262627` along the sidebar's top) and the sidebar's divider from the
+  content (`window.tsx`, `separator`, Ristretto's line). Neither is glass's; DE-2 asks for the first.
+- **Why:** the owner's call, by eye. Light from above was one cue among the blur, the shadow, the tint's step over
+  what is behind and the content; by night on OLED it read as an outline drawn round every pane.
+- **Cost:** a pane's top no longer catches light. By night over true black a pane's edge is its tint's step alone
+  (D1381).
+- **Undo:** give `GLASS.rim` its width and α back (1; 0.85, 0.35, 0.15 by day; 0.28, 0.10, 0.06 by night) and have
+  `glass-style.ts` send white at them; design.html's Rim row and DE-2 say what it was.
+
+### D1381. [glass-no-rim] A pane's edge is the keel alone, black; Increase contrast keeps its 3:1 edge (GL-3)
+
+- **Date:** 2026-12-07. `v10/glass-no-rim`, reversible.
+- **Question:** with the rim gone, what keeps a pane apart from what is behind it where it would otherwise vanish? And
+  Increase contrast's edge (D1162) is light by night too: does it stay?
+- **Choice:** the keel stays as it was, black at 10 % by day and 50 % by night, 0.5 pt outside: it is not light, and it
+  is what holds a light pane apart from a light window by day (the Dock's keel `#DFDCDB` against `#F4F2F0` around it,
+  Control Center's `#CDCCCB` against the window) and a dark pane apart from a light or grey backdrop by night. Over
+  Dashi's own true-black windows and Mochi's night ground, a pane is held apart by its tint's step above black and by
+  what it holds: a menu over Files 1.2:1, Control Center 1.4:1, the Dock's plate 1.1:1 under its icons, the tints
+  D1162 measured at 1.0 to 1.5:1 and kept as the default. No grey line was added for that: against true black any line
+  that shows is lighter than black, the line the owner asked to drop. Under Increase contrast every pane keeps D1162's
+  1 pt hairline of the glass control edge (the text at 62 % by day, white at 44 % by night) in place of the keel,
+  because GL-3 requires a 3:1 edge there and the person turned it on to get edges; the rim does not come back under it.
+- **Why:** the separation that matters most is a pane against a light window and a light backdrop, and the keel keeps
+  it; by night the owner chose true black panes and no light outline.
+- **Cost:** by night a dark pane over a black window shows its extent only by its tint (1.1 to 1.4:1); a person who
+  needs edges turns on Increase contrast (Settings › Accessibility).
+- **Undo:** for a pane that vanishes, give `GLASS.hairline.dark` a colour lighter than black (a grey, not white), or
+  revert with D1380.

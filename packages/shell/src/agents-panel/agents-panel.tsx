@@ -180,7 +180,7 @@ export function AgentsPanel({
         flexDirection: "column",
         padding: AGENTS_PANEL.padding,
         borderRadius: AGENTS_PANEL.radius,
-        // Regular glass, floored, so a window's words never read through it (DE-4, D781); the compositor draws its rim and hairline.
+        // Regular glass, floored, so a window's words never read through it (DE-4, D781); the compositor draws its hairline.
         shadow: SHADOW.xl,
       }}
     >

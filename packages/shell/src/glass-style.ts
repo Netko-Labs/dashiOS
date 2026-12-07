@@ -4,7 +4,7 @@
  * the mode the person is in, and go to dashi-comp as `glass-style` whenever the mode or a fallback
  * changes:
  * - Reduce Transparency (Settings › Appearance, `appearance.reduceTransparency`): every level is its
- *   solid twin, rims and hairlines kept (GL-3);
+ *   solid twin, hairlines kept (GL-3; glass has no rim, D1380);
  * - battery saver (the low-power mode): the wallpaper only, blurred once and kept (x-ray; D723), while
  *   Settings › Battery › Lighter glass on battery saver is on (`appearance.lighterGlassOnSaver`, D729);
  * - Tint glass with the wallpaper (`appearance.tintGlass`, GL-4) off: every level's saturation is 1;
@@ -63,6 +63,8 @@ export type NamedNeeds = ReadonlyMap<string, readonly FloorNeed[]>;
 
 const WHITE = oklchToHex({ L: 1, C: 0, H: 0 });
 const BLACK = oklchToHex({ L: 0, C: 0, H: 0 });
+/** The rim's colour: clear, as it is 0 wide (glass has no rim, D1380; glass-style still takes one). */
+const CLEAR = withAlpha(WHITE, 0);
 /** The level an app's own blur region borrows its blur from (no tint: the app tints itself; D732). */
 const APPS_LEVEL: GlassLevel = "regular";
 
@@ -108,7 +110,6 @@ export function glassStyle(inputs: GlassInputs, named: NamedNeeds = new Map()): 
     return { blur: material.blur, saturation, tint: withAlpha(look.tint, look.least), solid: look.solid };
   };
   const veil = GLASS.veil;
-  const rim = GLASS.rim[tone];
   // The floor's ink: the weakest words on glass, Ristretto's sub (GL-1, D838). A surface that shows a colour's words
   // names that colour to its own floor (GL-5, D799); Ristretto's inks hold 4.5:1 only on near-paper grounds.
   const ink = glassWords(inputs.dark).secondary;
@@ -129,7 +130,7 @@ export function glassStyle(inputs: GlassInputs, named: NamedNeeds = new Map()): 
       },
     },
     grain: GLASS.grain.amount,
-    rim: { width: GLASS.rim.width, top: withAlpha(WHITE, rim.top), middle: withAlpha(WHITE, rim.middle), bottom: withAlpha(WHITE, rim.bottom) },
+    rim: { width: GLASS.rim.width, top: CLEAR, middle: CLEAR, bottom: CLEAR },
     hairline: hairlineOf(inputs.dark, inputs.increaseContrast === true),
     floor: { ink, ratio: GLASS.floor.ratio + GLASS.floor.margin },
     ...(floors.length > 0 ? { floors } : {}),

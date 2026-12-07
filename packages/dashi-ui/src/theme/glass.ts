@@ -2,7 +2,7 @@
  * Frosted glass. The direction is Frost (decisions.md D720 to D729; design.html "Glass", DE-4, GL-1 to
  * GL-4): four neutral materials, each a blur of what is behind, a saturation lift, a tint per mode that
  * the contrast floor raises (never lowers) until the surface's weakest words keep 4.5:1, a static grain,
- * a light rim and a dark hairline. Every number here is the shell's (D713): the compositor only draws
+ * and a dark hairline (no rim since D1380). Every number here is the shell's (D713): the compositor only draws
  * them (y3), mirin's `material` names the level (y2), and the kit's surfaces wear it (y4: `Frosted`, and
  * on-glass.ts for what is painted on it). Mochi kept the levels and changed what the frames contradict
  * (D839): words on glass are Ristretto's text and sub (GL-1), the selection is a wash by day and the
@@ -122,14 +122,18 @@ const GRAIN = {
   tile: 160,
 } as const;
 
-/** The rim: a line inside the edge, white from the top down at these α (light from above). */
-const RIM = {
-  width: 1,
-  light: { top: 0.85, middle: 0.35, bottom: 0.15 },
-  dark: { top: 0.28, middle: 0.1, bottom: 0.06 },
-} as const;
+/**
+ * The rim: none (D1380). It was a white line 1 pt inside every pane's edge, light from above (0.85 to 0.15 by day,
+ * 0.28 to 0.06 by night); the owner: "why do we have a weird white line on frosted glass elements, it looks bad, let's
+ * drop it". glass-style still carries a rim (the compositor's mechanism), so the shell sends it 0 wide and clear.
+ */
+const RIM = { width: 0 } as const;
 
-/** The hairline (Frost's "keel"): a black line just outside the edge, at this α, so the edge holds on any backdrop. */
+/**
+ * The hairline (Frost's "keel"): a black line just outside the edge, at this α, so the edge holds on any backdrop. It
+ * is a pane's only edge now (D1381): never light, so it keeps a dark pane apart from a light backdrop and a grey
+ * window without drawing the line the rim was.
+ */
 const HAIRLINE = { width: 0.5, light: 0.1, dark: 0.5 } as const;
 
 /**

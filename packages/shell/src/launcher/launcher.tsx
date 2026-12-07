@@ -70,7 +70,7 @@ function LauncherPanel(props: LauncherProps) {
         style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
         onPress={props.onClose}
       />
-      {/* Regular glass, the conversation too (DE-4, D721): the compositor draws its blur, tint, rim and hairline; no fill of its own. */}
+      {/* Regular glass, the conversation too (DE-4, D721): the compositor draws its blur, tint and hairline; no fill of its own. */}
       <Frosted
         level="regular"
         occlude

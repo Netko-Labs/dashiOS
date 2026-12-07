@@ -1,6 +1,6 @@
 /**
- * The Dock's panel (DK-1): thin glass, radius `GLASS.dock.radius`, the rim
- * and hairline the compositor draws round it; the kept apps, then the ones
+ * The Dock's panel (DK-1): thin glass, radius `GLASS.dock.radius`, the
+ * hairline the compositor draws round it; the kept apps, then the ones
  * running that aren't, then minimized windows, then the Trash (DK-4), a
  * 1 pt divider between each group. Andon's lamps (AN-1) lie in a row of
  * their own under the icons, laid out as the icons are, so no lamp lies over
@@ -280,7 +280,7 @@ function PanelGlass({
         paddingTop: DOCK.paddingTop,
         paddingBottom: DOCK.paddingBottom,
         borderRadius: GLASS.dock.radius,
-        // The rim and hairline are the glass's own; only a card asking draws an edge (CP-7).
+        // The hairline is the glass's own; only a card asking draws an edge (CP-7).
         ...(asking ? { borderWidth: ASK_RIM.width, borderColor: attentionMark } : {}),
       }}
     >
