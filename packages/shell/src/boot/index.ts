@@ -15,7 +15,7 @@ export { startLauncher } from "./launcher.tsx";
 export { startLook } from "./look.ts";
 export { startBarMenus, startMachine } from "./menus.tsx";
 export { startNotices, startSpoken, startSwitches } from "./notices.ts";
-export { closeOnLock, type OverlayKind, Screenshots, sheetOpener, startSwitcher } from "./overlays.tsx";
+export { closeOnLock, type OverlayKind, Screenshots, sheetOpener, startOverlays, startSwitcher } from "./overlays.tsx";
 export type { LateParts } from "./parts.ts";
 export { followCircumstances, startPersonaPiece } from "./persona.ts";
 export { Late, Services } from "./services.ts";
