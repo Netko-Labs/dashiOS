@@ -22,6 +22,7 @@ mod input_devices;
 mod lifecycle;
 mod pace;
 mod pacing;
+mod picture;
 mod planes;
 mod probe;
 mod queue;

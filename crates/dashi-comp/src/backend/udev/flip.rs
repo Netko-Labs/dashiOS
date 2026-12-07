@@ -4,6 +4,8 @@
 
 use std::time::Duration;
 
+use super::picture::Picture;
+
 /// How long a queued frame may wait for its vblank before the screen gives up
 /// on it and draws again.
 pub(super) const FLIP_TIMEOUT: Duration = Duration::from_secs(1);
@@ -18,6 +20,9 @@ pub(super) struct Flip {
     stalled: bool,
     /// The watchdog's timer is set.
     watched: bool,
+    /// What the last frame queued shows, once queued (picture.rs); none
+    /// after a reset or a frame given up on, so the next look draws.
+    shown: Option<Picture>,
 }
 
 /// What a vblank meant.
@@ -61,10 +66,21 @@ impl Flip {
     }
 
     /// The screen was reset (powered, a new mode, the session back): no frame
-    /// is waiting any more.
+    /// is waiting any more, and what it shows is not known.
     pub(super) fn clear(&mut self) {
         self.queued_at = None;
         self.stalled = false;
+        self.shown = None;
+    }
+
+    /// The frame just queued shows `picture`.
+    pub(super) fn showing(&mut self, picture: Picture) {
+        self.shown = Some(picture);
+    }
+
+    /// Whether the screen shows `picture` already: nothing new to draw.
+    pub(super) fn shows(&self, picture: &Picture) -> bool {
+        self.shown.as_ref() == Some(picture)
     }
 
     /// A vblank stamped `at` came.
@@ -94,6 +110,7 @@ impl Flip {
             return Watch::Wait(FLIP_TIMEOUT - waited);
         }
         self.queued_at = None;
+        self.shown = None;
         Watch::Overdue {
             first: !std::mem::replace(&mut self.stalled, true),
         }

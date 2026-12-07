@@ -89,7 +89,8 @@ crates/dashi-comp/src/
                     imports.rs, a card gone while open gone.rs), each card's
                     GLES renderer, with no fence per texture drawn (renderer.rs),
                     each screen's frames counted and paced (stats.rs, pacing.rs,
-                    report.rs, copy_path.rs) and committed (queue.rs)
+                    report.rs, copy_path.rs) and committed (queue.rs), what
+                    the last one shows (picture.rs)
     winit.rs        nested in another compositor's window (a second, virtual
                     screen beside it with DASHI_NESTED_SCREEN=WxH; a window
                     of another size with DASHI_NESTED_SIZE=WxH)
@@ -292,17 +293,21 @@ Each milestone ends with the shell running on it in the VM.
   planes) and one summary when it ends ("planes back on", with the count, the
   seconds, and what drew meanwhile). EBUSY, a flip still pending, is not a
   refusal: the watchdog above handles it as before.
-- **Idle screens sleep (done, 0.7.0):** a lit screen that has nothing new to
-  draw used to look again every refresh, rebuilding its scene to learn that
-  nothing changed (every window's title bar walked, the elements diffed),
-  forever. Now a screen sleeps after 30 turns with nothing new since it last
-  drew or was poked (a client's request, input, IPC: what starts a fade),
-  looking once a second (and pacing its clients' frame callbacks so) until
-  something wakes the event loop (`wakes.rs`, `udev/frame.rs`). A poke wakes
-  it at once and keeps it looking for another 30 turns; any other wakeup (a
-  timer or a channel: a slide's or the overview's frame timer, a video frame,
-  the idle watch's tick every half second) makes it look once, and it sleeps
-  again at once if nothing changed. What moves by itself draws something new
+- **Idle screens sleep (done, 0.7.0; 0.10.0):** a lit screen that has
+  nothing new to draw used to look again every refresh, rebuilding its scene
+  to learn that nothing changed (every window's title bar walked, the
+  elements diffed), forever. Now a screen sleeps after 30 turns with nothing
+  new since it last drew or was poked (a client's request, input, IPC: what
+  starts a fade), looking once a second (and pacing its clients' frame
+  callbacks so) until something wakes the event loop (`wakes.rs`,
+  `udev/frame.rs`). A poke wakes it at once and keeps it looking for another
+  30 turns; any other wakeup (a timer or a channel: a slide's or the
+  overview's frame timer, a video frame, the idle watch's tick every half
+  second) makes it look once, and it sleeps again at once if nothing changed.
+  A look whose picture is the one on screen (its elements as the damage
+  tracker sees them, the planes, the mode) draws nothing, not even smithay's
+  repaint of an older buffer from its age, which flipped a copy of each
+  change (`udev/picture.rs`, D1341). What moves by itself draws something new
   each frame, so its screen stays awake while it runs. The nested (winit)
   backend is unchanged.
 - **Screens on another GPU (0.10.0):** a screen connected to a card that

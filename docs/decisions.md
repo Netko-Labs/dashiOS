@@ -12258,3 +12258,19 @@ short words, as the rulebook is written.
   loads a fresh copy of the file and sees no `Bun.spawn`.
 - **Cost:** none for the shell (it started the spare as it loaded, and still does at the same point).
 - **Undo:** call `keepOverlayHostWarm()` at the top level of `overlay.tsx` again.
+
+### D1341. [battery-idle] A look whose picture is on screen draws nothing, not even smithay's repaint
+
+- **Date:** 2026-12-07. `v10/battery-idle`, from the owner's battery report (D1340).
+- **Question:** every change on screen cost two frames. In the VM, Keep Awake's steam (4 steps a second) took 80
+  frames every 10 s, not 40.
+- **Cause:** smithay's `DrmCompositor` draws into the free buffer and repaints it from its age (every change since
+  that buffer last showed). After a change, the next look finds that damage in the older buffer and draws and flips
+  a copy of the frame already on screen.
+- **Choice:** the udev backend keeps what the last frame it queued shows (`picture.rs`: each element as the damage
+  tracker compares it, its id, commit, place, source, opacity, turn and kind, in order; the planes allowed; the
+  screen's mode, turn and scale). A look with the same picture draws nothing and is counted idle. A screen reset
+  (powered, a new mode, the session back) or a frame whose vblank never came draws again.
+- **Cost:** each look builds the picture (a few dozen elements compared). The older buffer is repainted at the next
+  change instead (its age still counts every change since it showed).
+- **Undo:** drop the `flip.shows(&picture)` check in `udev/frame.rs`.

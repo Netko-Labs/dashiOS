@@ -11,6 +11,7 @@ use super::watchdog::watch;
 use super::*;
 use crate::wakes::Woke;
 use flip::Vblank;
+use picture::Picture;
 
 pub(super) fn render_device(state: &mut Dashi, node: DrmNode) {
     let crtcs = with_udev(state, |_, data| {
@@ -128,14 +129,28 @@ fn draw(
     screen.stats.drawing(now, frame_time(&output));
     render::glass::frost_screen(state, &mut renderer, &output, &output.name(), &mut elements);
     let flags = screen.planes.flags(now, || planes::scene(&elements));
+    // The picture on screen already: nothing to draw, not even smithay's repaint of an older buffer (picture.rs).
+    let picture = Picture::of(&output, &elements, flags);
+    if screen.flip.shows(&picture) {
+        screen.stats.idle();
+        return Some((output, Turn::Idle));
+    }
     let rendered = screen
         .scanout
         .render_frame(&mut renderer, &elements, BACKGROUND, flags);
     let took = monotonic_now().saturating_sub(now);
     screen.stats.drawn(took, copy_path::take_seen());
     let turn = match rendered {
-        Ok(result) if !result.is_empty => queue(state, screen, &output, &elements, result, measure),
+        Ok(result) if !result.is_empty => {
+            let turn = queue(state, screen, &output, &elements, result, measure);
+            if matches!(turn, Turn::Queued { .. }) {
+                screen.flip.showing(picture);
+            }
+            turn
+        }
+        // Nothing new to smithay either: the screen shows this picture.
         Ok(_) => {
+            screen.flip.showing(picture);
             screen.stats.idle();
             Turn::Idle
         }
