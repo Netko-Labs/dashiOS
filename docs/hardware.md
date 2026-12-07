@@ -48,7 +48,7 @@ reported as zero.
 | `ppt-spl`, `ppt-sppt`, `ppt-fppt` | `u` watts | firmware attributes `ppt_pl1_spl`, `ppt_pl2_sppt`, `ppt_pl3_fppt` (`min_value`, `max_value`) | `dev.dashi.hardware.tune` |
 | `nv-tgp`, `nv-dynamic-boost`, `nv-temp-target` | `u` | firmware attributes `nv_tgp`, `nv_dynamic_boost`, `nv_temp_target` | tune |
 | `gpu-mux` | `u` (0 dGPU only, 1 hybrid) | firmware attribute `gpu_mux_mode`; applies at the next boot | tune |
-| `dgpu-disable` | `b` (true: the graphics card off) | firmware attribute `dgpu_disable`; written only at shutdown, once nothing holds the card ("The graphics card switch") | everyday |
+| `dgpu-disable` | `b` (true: the graphics card off) | firmware attribute `dgpu_disable`; written only at shutdown, once nothing holds the card; a last resort by hand, never set by the shell ("The graphics card switch") | everyday |
 
 Fan curves and the Curve Optimizer have their own methods (below), under the
 `tune` action; the Slash bar has its own, under `everyday`. `everyday` is `allow_active=yes`; `tune` is
@@ -237,7 +237,12 @@ never finished is dropped at boot, not tried again (below).
 
 `dgpu-disable` turns the graphics card off in the firmware: off the bus and
 unpowered, from the next start until it is turned on again (the firmware
-keeps it across boots). A `Set` writes nothing: it keeps the value in the
+keeps it across boots). It is a last resort, by hand (`dashi-hardware set
+dgpu-disable true` as root), for a model whose card can't sleep any other
+way: nothing in the shell sets it, and Settings' Integrated is cardwire's,
+at once, with no restart (decisions.md D1402). A card switched off and on
+again within one boot also leaves cardwire unable to block it until
+`cardwired` restarts ("Laptops, and a card that comes back", below). A `Set` writes nothing: it keeps the value in the
 state file, and `Describe` says `pendingReboot`. A `Set` to what the firmware
 has already drops the change. `true` is refused while `gpu-mux` is 0 (the
 screen runs on the card; the firmware refuses it too).
@@ -346,12 +351,15 @@ defensively and treat a missing name as "no cardwire".
 How it works: an eBPF LSM program returns `ENOENT` for opens of a blocked
 card's nodes (`/dev/dri/cardN`, `/dev/dri/renderDN`, `/dev/nvidiaN`, its PCI
 `config`), so the card stays bound and can reach D3cold, and nothing needs a
-logout. On the G14 (GA403WR) it doesn't reach it: in Integrated the card's
-power stays on (15 to 17 W at idle, against 8 W with it switched off), so the
-model is marked `d3cold-drops` and Integrated there is the firmware's switch
-("The graphics card switch"; Settings' part waits for the owner's review,
-decisions.md D1363). A block applies to opens after it: an app already holding the card
-keeps it. It needs `bpf` among the active LSMs (`/sys/kernel/security/lsm`);
+logout. It removes nothing and powers nothing off: the card sleeps only if
+NVIDIA's driver runtime-suspends it, which takes its runtime D3 on
+(`/proc/driver/nvidia/gpus/<pci>/power`, "Runtime D3 status": `Enabled
+(fine-grained)`) and no process at work on it. On the G14 (GA403WR,
+620.70.06) that line reads `Disabled by default`, so in Integrated the card
+stays in D0 (15 to 17 W at idle, against 8 W with it switched off in the
+firmware); dashi-comp also held NVIDIA's fds for nothing (compositor.md,
+"The graphics card sleeps"; decisions.md D1400, D1404). A block applies to
+opens after it: an app already holding the card keeps it. It needs `bpf` among the active LSMs (`/sys/kernel/security/lsm`);
 the daemon refuses to start without it.
 
 | | |
@@ -380,7 +388,24 @@ the daemon refuses to start without it.
 
 Laptops (an offload discrete card) get Integrated, Hybrid and Smart;
 `AvailableModes` says which. Setting Integrated or Smart elsewhere fails with
-`org.freedesktop.DBus.Error.NotSupported`. On Hybrid and Manual it starts
+`org.freedesktop.DBus.Error.NotSupported`.
+
+*Laptops, and a card that comes back* (0.12.3, read 2026-12-07): a card is
+discrete to cardwire only if its Vulkan instance says `DiscreteGpu` or its
+EGL device query says so, both in `cardwired`'s own process; the default GPU
+is the one driving the connected panel (`check_default_drm_class`, from the
+connectors' sysfs status; `boot_vga`, 0 on the G14's NVIDIA card and absent
+on its AMD GPU `0000:65:00.0`, plays no part). A laptop is a discrete card
+beside a default one. When `cardwired` starts with the NVIDIA card off the
+bus (switched off in the firmware at boot), NVIDIA's userspace in that
+process starts without it, and a card that comes back later is seen only
+through Mesa's EGL ("EGL driver found the device but doesn't support querying
+GPU type"): not discrete, so not a laptop, and Integrated and Smart fail with
+`NotSupported`, at its own startup (it reapplies the saved mode) and at each
+`Mode` set. `RefreshGpu` re-enumerates in the same process and changes
+nothing (G14, 2026-12-07 02:21). Restarting `cardwired` does. Dashi doesn't
+restart it: it never switches the card off within a boot, so cardwired always
+starts with the card as it stays (decisions.md D1403). On Hybrid and Manual it starts
 `nvidia-powerd`; on Integrated and Smart it stops it.
 
 ### Root object interfaces

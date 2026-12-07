@@ -76,7 +76,7 @@
       }
     },
     "quirks": {
-      "description": "Known problems the shell works around. d3cold-drops: the graphics card can't be left to reach D3cold: blocked by cardwire it stays powered (GA403WR: 15 to 17 W at idle, 8 W switched off), and it has fallen off the bus. Where the firmware has dgpu_disable, Integrated on such a model is the firmware's switch (dgpu-disable, docs/hardware.md, \"The graphics card switch\").",
+      "description": "Known problems, recorded as seen. d3cold-drops: the graphics card has fallen off the bus (GA403WR: three times, each in D0); whether D3cold is safe on it is unmeasured, since NVIDIA's runtime D3 has never been on there (docs/decisions.md D1404, D1405). Nothing changes for it: Integrated is cardwire's on every model, and dashi-comp probes every opening of a card off its loop.",
       "type": "array",
       "items": { "type": "string", "enum": ["d3cold-drops"] },
       "uniqueItems": true

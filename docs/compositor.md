@@ -85,8 +85,10 @@ crates/dashi-comp/src/
     udev/           DRM/KMS, GBM, libinput, libseat, hotplug, multi-GPU, gamma,
                     EDID, keyboard lights (keyboards.rs), VRR (vrr.rs), the
                     graphics card let go while nothing needs it (sleep.rs; its
-                    state machine lifecycle.rs, probes probe.rs, buffers
-                    imports.rs, a card gone while open gone.rs), each card's
+                    state machine lifecycle.rs, probes probe.rs, a look at its
+                    connectors through DRM alone look.rs, what is still open
+                    on it fds.rs, buffers imports.rs, a card gone while open
+                    gone.rs), each card's
                     GLES renderer, with no fence per texture drawn (renderer.rs),
                     each screen's frames counted and paced (stats.rs, pacing.rs,
                     report.rs, copy_path.rs) and committed (queue.rs), what
@@ -203,11 +205,17 @@ Each milestone ends with the shell running on it in the VM.
   held open only while it is needed: a screen connected to it, client
   buffers only it can read, or the shell's `gpu-keep`. 10 s after the last
   of those, dashi-comp drops its renderer and EGL display, its GBM device and
-  its DRM fd (handed back to the seat), and with them the driver's
-  `/dev/nvidia*`, so the card can runtime-suspend. Asleep, it is only a path:
-  udev's hotplug uevent comes without the device open, and the connectors'
-  sysfs `status` (the kernel's last probe, read without waking it) says
-  whether to open it, which happens on its own when a screen is plugged in.
+  its DRM fd (handed back to the seat), so the card can runtime-suspend, and
+  the log names any fd still open on it (`udev/fds.rs`, from
+  `/proc/self/fd`: its card and render nodes, and `/dev/nvidia*` when its
+  driver is NVIDIA's). Asleep, it is only a path: udev's hotplug uevent comes
+  without the device open, and the connectors' sysfs `status` (the kernel's
+  last probe, read without waking it) says whether to open it, which happens
+  on its own when a screen is plugged in. When sysfs can't say (a connector
+  never probed, or a change event while sysfs says nothing is connected), a
+  probe's thread looks: it opens the card's node, probes each connector
+  through DRM ioctls and closes it (`udev/look.rs`), and the card is opened
+  (GBM, EGL) only if a screen is there (D1400).
   Clients are told the drawing GPU (dmabuf feedback, Xwayland's glamor), so
   a game offloaded to the card (PRIME render offload, Steam's
   `__NV_PRIME_RENDER_OFFLOAD`) renders there and hands buffers the drawing
@@ -228,14 +236,35 @@ Each milestone ends with the shell running on it in the VM.
   opens `/dev/nvidiactl` and `/dev/nvidia0` for it) and, through the
   `GpuManager`, a `GlesRenderer` with its EGL context on the card's render
   node. The `DrmScanner` holds no fd of its own. Any one of those keeps the
-  card in D0; all of them go now when it sleeps.
+  card in D0 (with NVIDIA's runtime D3 in its coarse mode, or off); all of
+  them go now when it sleeps.
+
+  *What still held it in 0.10.0 (found 2026-12-07, D1400):* NVIDIA's userspace
+  driver (libEGL_nvidia, its GBM backend, libnvidia-allocator) keeps the
+  `/dev/nvidia0`, `/dev/nvidiactl`, `/dev/nvidia-modeset` and render-node fds
+  it opened for the life of the process: eglTerminate, gbm_device_destroy and
+  the seat's close of the DRM fd leave them (smithay logged "Dropping device"
+  for card0; `fuser` still found dashi-comp on `/dev/nvidia0` ×12,
+  `/dev/nvidiactl` ×4, `/dev/nvidia-modeset` ×2 and `renderD129` ×2; niri
+  issue 3993 reports the same). On the G14 the card was opened only to look:
+  a change event 5 ms after it appeared (it had been off at boot) met a card
+  never opened (`since: None`), so dashi-comp opened all of it, saw no screen
+  and let it go 10 s later, with NVIDIA's fds staying. Now a look never loads
+  the card's libraries, and udev's hotplug events for render nodes (smithay
+  passes them on as GPUs: "a GPU with no screen … renderD129") are skipped.
+  Once a real need opened the card (a screen on its port, a game's buffer),
+  NVIDIA's fds still stay after it is let go, and the log says so. With
+  NVIDIA's runtime D3 in its fine-grained mode an idle open fd doesn't keep
+  the card awake (the first open's coarse reference is dropped again; only
+  work on the card holds it), so they matter where that mode is off or coarse.
 
   *A card that falls off the bus* (the G14's: pciehp "Link Down", then
   nvidia-modeset "Error while waiting for GPU progress" forever, and every
   call on the card hangs in the driver) must not take the session with it.
   So every opening is probed first (`udev/probe.rs`): a thread opens the
-  card's node and closes it, and only when that answers does the event loop
-  open it through the seat and set up DRM, GBM and EGL. A probe that does not
+  card's node, reads its connectors and closes it, and only when that answers
+  does the event loop open it through the seat and set up DRM, GBM and EGL
+  (for a look, only if a screen is there). A probe that does not
   answer in 3 s marks the card stuck (`gpus`: `answering: false`): nothing
   wakes it or looks at it until that thread comes back (or udev removes the
   card); the thread may stay in the kernel for good, the loop never waits.

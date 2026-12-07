@@ -6,12 +6,14 @@
 //! The GPU is `DASHI_DRM_DEVICE` when set (dashi-session picks the one that
 //! drives a screen, packages/shell/bin/dashi-gpu.ts), else the seat's primary.
 //! Every other GPU is open only while something needs it (sleep.rs), and
-//! probed off the event loop before each opening (probe.rs).
+//! probed off the event loop before each opening (probe.rs), which reads its
+//! connectors through DRM alone (look.rs).
 
 mod controls;
 mod copy_path;
 mod devices;
 mod edid;
+mod fds;
 mod feedback;
 mod flip;
 mod frame;
@@ -20,6 +22,7 @@ mod holds;
 mod imports;
 mod input_devices;
 mod lifecycle;
+mod look;
 mod pace;
 mod pacing;
 mod picture;

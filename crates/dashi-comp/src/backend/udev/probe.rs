@@ -2,18 +2,18 @@
 //! the seat (logind's TakeDevice), then DRM, GBM and EGL on it, happens on
 //! the event loop; on a card that fell off the bus the first of those hangs
 //! in the driver and the whole session with it. So a thread opens the card's
-//! node first (and closes it): if that answers, so will the seat's open; if
-//! it does not answer in `PROBE_DEADLINE`, the card is stuck and nothing
-//! touches it until the thread comes back. A refusal (cardwire blocks the
-//! card in Integrated mode, or it is gone) leaves it asleep; with a screen
-//! connected it is tried again, less and less often, so the screen lights up
-//! once the shell switches to Hybrid.
+//! node first, reads its connectors through DRM alone and closes it
+//! (look.rs): if that answers, so will the seat's open; if it does not answer
+//! in `PROBE_DEADLINE`, the card is stuck and nothing touches it until the
+//! thread comes back. A wake that only looks opens the card only if a screen
+//! is there, so its driver's libraries never load for nothing. A refusal
+//! (cardwire blocks the card in Integrated mode, or it is gone) leaves it
+//! asleep; with a screen connected it is tried again, less and less often,
+//! so the screen lights up once the shell switches to Hybrid.
 
 use crate::ipc::protocol::Event;
 use std::{
-    fs::OpenOptions,
     io,
-    os::unix::fs::OpenOptionsExt,
     path::Path,
     time::{Duration, Instant},
 };
@@ -21,15 +21,17 @@ use std::{
 use smithay::reexports::calloop::channel::{self, Sender};
 
 use super::holds::{DRM_SYSFS, Sysfs, sysfs_screens};
-use super::lifecycle::{Answer, PROBE_DEADLINE, Phase, Probe, Want};
+use super::lifecycle::{Answer, PROBE_DEADLINE, Phase, Probe, Want, Why};
+use super::look::look;
 use super::sleep::settle;
 use super::*;
 
-/// A probe's answer, from its thread.
+/// A probe's answer, from its thread: whether a screen is connected, or why
+/// the node would not open.
 pub(super) struct ProbeAnswer {
     node: DrmNode,
     id: u64,
-    result: io::Result<()>,
+    result: io::Result<bool>,
 }
 
 /// The channel probes answer on, heard on the event loop.
@@ -47,10 +49,11 @@ pub(super) fn probes(
     Ok(sender)
 }
 
-/// Something needs a sleeping GPU open: probe it (once, however many ask),
-/// and open it when the probe answers. Not while the session is on another
-/// VT (the seat would refuse it; `session_active` looks again).
-pub(super) fn wake(state: &mut Dashi, node: DrmNode, why: &str) {
+/// Something wants a sleeping GPU: probe it (once, however many ask), and
+/// open it when the probe answers, if it is needed or a screen is there. Not
+/// while the session is on another VT (the seat would refuse it;
+/// `session_active` looks again).
+pub(super) fn wake(state: &mut Dashi, node: DrmNode, why: Why, reason: &str) {
     let now = Instant::now();
     let step = with_udev(state, |_, data| {
         if !data.session.is_active() {
@@ -58,7 +61,7 @@ pub(super) fn wake(state: &mut Dashi, node: DrmNode, why: &str) {
         }
         let sender = data.probes.clone();
         let card = data.cards.get_mut(&node)?;
-        let want = card.life.want(now);
+        let want = card.life.want(why, now);
         Some((want, card.path.clone(), card.name.clone(), sender))
     })
     .flatten();
@@ -67,15 +70,22 @@ pub(super) fn wake(state: &mut Dashi, node: DrmNode, why: &str) {
     };
     let Want::Probe { id, deadline } = want else {
         if want == Want::Stuck {
-            tracing::debug!(card = name, why, "not waking a GPU that does not answer");
+            tracing::debug!(card = name, reason, "not waking a GPU that does not answer");
         }
         return;
     };
-    tracing::info!(card = name, why, "waking a GPU: probing it first");
+    match why {
+        Why::Need => tracing::info!(card = name, reason, "waking a GPU: probing it first"),
+        Why::Look => tracing::info!(
+            card = name,
+            reason,
+            "looking at a sleeping GPU's connectors"
+        ),
+    }
     let spawned = std::thread::Builder::new()
         .name("dashi-gpu-probe".into())
         .spawn(move || {
-            let result = open_and_close(&path);
+            let result = look(&path);
             // The loop may be gone (dashi-comp exiting): nothing to tell.
             let _ = sender.send(ProbeAnswer { node, id, result });
         });
@@ -98,26 +108,13 @@ pub(super) fn wake(state: &mut Dashi, node: DrmNode, why: &str) {
         });
 }
 
-/// Open a card's node as the seat would (read-write, no controlling
-/// terminal, non-blocking) and close it again. This is the call that hangs
-/// on a card that fell off the bus; it runs on a probe's thread only.
-fn open_and_close(path: &Path) -> io::Result<()> {
-    OpenOptions::new()
-        .read(true)
-        .write(true)
-        .custom_flags(libc::O_NOCTTY | libc::O_NONBLOCK)
-        .open(path)
-        .map(drop)
-}
-
 /// A probe came back.
 fn answered(state: &mut Dashi, answer: ProbeAnswer) {
     let ProbeAnswer { node, id, result } = answer;
     let now = Instant::now();
-    let refusal = result.err().map(|error| error.to_string());
-    let probe = match refusal {
-        None => Probe::Opened,
-        Some(_) => Probe::Refused,
+    let (probe, refusal) = match result {
+        Ok(screen) => (Probe::Looked { screen }, None),
+        Err(error) => (Probe::Refused, Some(error.to_string())),
     };
     let step = with_udev(state, |_, data| {
         let card = data.cards.get_mut(&node)?;
@@ -152,6 +149,13 @@ fn answered(state: &mut Dashi, answer: ProbeAnswer) {
                     retry_if_screen(state, node);
                 }
             },
+            Answer::NoScreen => {
+                tracing::info!(
+                    card = name,
+                    "no screen on a sleeping GPU: left asleep, never opened"
+                );
+                super::fds::report(state, vec![name], "a look found no screen");
+            }
             Answer::Refused => {
                 let error = refusal.as_deref().unwrap_or_default();
                 tracing::info!(
@@ -223,6 +227,6 @@ fn retry(state: &mut Dashi, node: DrmNode, waited: Duration) {
     .flatten();
     if again == Some(true) {
         tracing::debug!(after = ?waited, "trying a GPU with a screen again");
-        wake(state, node, "a screen is connected to it");
+        wake(state, node, Why::Need, "a screen is connected to it");
     }
 }

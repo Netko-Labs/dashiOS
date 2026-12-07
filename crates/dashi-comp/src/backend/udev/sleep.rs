@@ -8,7 +8,11 @@
 //! Asleep, it is only a path: udev still says when its connectors change (a
 //! uevent, no device opened), and the connectors' sysfs `status` (the
 //! kernel's last probe, read without waking the card) says whether a screen
-//! is there. Clients never hear of it: dmabuf feedback names the drawing GPU.
+//! is there. When sysfs can't say, a probe's thread looks through DRM alone
+//! (look.rs) and the card is opened only for a screen it finds: GBM and EGL
+//! on a card load its driver's libraries, and NVIDIA's keep /dev/nvidia*
+//! open for the life of the process (D1400). Clients never hear of it:
+//! dmabuf feedback names the drawing GPU.
 //!
 //! Every opening is probed first, off the event loop (probe.rs); a card udev
 //! says is gone while open is let go off the event loop (gone.rs): this
@@ -23,7 +27,7 @@ use std::{
 
 use super::gone::abandon;
 use super::holds::{DRM_SYSFS, Sysfs, card_name, sysfs_screens};
-use super::lifecycle::{Grace, Life, Phase};
+use super::lifecycle::{Grace, Life, Phase, Why};
 use super::probe::wake;
 use super::*;
 
@@ -39,13 +43,17 @@ pub(super) struct Card {
 
 /// A GPU udev lists (at start, or plugged in later). The one that draws is
 /// opened at once; any other starts asleep and is woken (probed, then opened)
-/// if the shell keeps it or sysfs says a screen is connected (or never
-/// probed one: opening it probes, and it sleeps after if nothing is there).
+/// if the shell keeps it or sysfs says a screen is connected, or looked at
+/// (through DRM alone) if sysfs never probed its connectors.
 pub(super) fn gpu_found(
     state: &mut Dashi,
     node: DrmNode,
     path: &Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
+    if node.ty() != NodeType::Primary {
+        // udev's hotplug events name the render node too: a GPU is its card node.
+        return Ok(());
+    }
     let name = card_name(path).unwrap_or_else(|| node.to_string());
     let (known, draws) = with_udev(state, |_, data| {
         (
@@ -62,9 +70,14 @@ pub(super) fn gpu_found(
         state.ipc.emit(Event::GpusChanged);
         return Ok(());
     }
-    let wanted = with_udev(state, |_, data| {
-        let wanted = data.kept.contains(&name)
-            || sysfs_screens(Path::new(DRM_SYSFS), &name) != Sysfs::Disconnected;
+    let why = with_udev(state, |_, data| {
+        let why = match sysfs_screens(Path::new(DRM_SYSFS), &name) {
+            _ if data.kept.contains(&name) => Some(Why::Need),
+            Sysfs::Connected => Some(Why::Need),
+            // Never probed: a look through DRM says, without GBM or EGL.
+            Sysfs::Unprobed => Some(Why::Look),
+            Sysfs::Disconnected => None,
+        };
         data.cards.insert(
             node,
             Card {
@@ -74,32 +87,41 @@ pub(super) fn gpu_found(
                 retrying: false,
             },
         );
-        wanted
+        why
     })
-    .unwrap_or(false);
-    if wanted {
-        wake(state, node, "found with a screen, or kept");
-    } else {
-        tracing::info!(
+    .flatten();
+    match why {
+        Some(why) => wake(
+            state,
+            node,
+            why,
+            "found with a screen, kept, or never probed",
+        ),
+        None => tracing::info!(
             card = name,
             "a GPU with no screen: left asleep until one is connected"
-        );
+        ),
     }
     state.ipc.emit(Event::GpusChanged);
     Ok(())
 }
 
 /// udev says a GPU changed (a connector, usually): an open one is scanned
-/// and may go to sleep after; a sleeping one is woken if a screen may be there.
+/// and may go to sleep after; a sleeping one is woken if sysfs says a screen
+/// is there, else looked at (through DRM alone) unless it just slept.
 pub(super) fn gpu_changed(state: &mut Dashi, node: DrmNode) {
     let now = Instant::now();
+    // Some(None): open, scan it; Some(Some(why)): asleep, wake it; None: neither.
     let look = with_udev(state, |_, data| {
         if data.devices.contains_key(&node) {
             return Some(None);
         }
         let card = data.cards.get(&node)?;
         let connected = sysfs_screens(Path::new(DRM_SYSFS), &card.name) == Sysfs::Connected;
-        Some(Some(card.life.look_on_change(connected, now)))
+        let why = if connected { Why::Need } else { Why::Look };
+        card.life
+            .look_on_change(connected, now)
+            .then_some(Some(why))
     })
     .flatten();
     match look {
@@ -107,8 +129,8 @@ pub(super) fn gpu_changed(state: &mut Dashi, node: DrmNode) {
             scan_connectors(state, node);
             settle(state, node);
         }
-        Some(Some(true)) => wake(state, node, "its connectors changed"),
-        Some(Some(false)) | None => {}
+        Some(Some(why)) => wake(state, node, why, "its connectors changed"),
+        None => {}
     }
 }
 
@@ -150,6 +172,7 @@ pub(super) fn session_active(state: &mut Dashi) {
         wake(
             state,
             node,
+            Why::Need,
             "a screen was connected while away, or it is kept",
         );
     }
@@ -189,8 +212,9 @@ pub(super) fn settle(state: &mut Dashi, node: DrmNode) {
 }
 
 /// Let a GPU go: its renderer and EGL display, its GBM device, its DRM fd
-/// (handed back to the seat), so its driver can suspend it. A card whose
-/// sysfs entry is gone fell off the bus before udev said so: abandoned.
+/// (handed back to the seat), so its driver can suspend it; then the log
+/// names any fd still open on it (fds.rs). A card whose sysfs entry is gone
+/// fell off the bus before udev said so: abandoned.
 fn release(state: &mut Dashi, node: DrmNode) {
     let Some(name) = with_udev(state, |_, data| {
         data.cards.get(&node).map(|card| card.name.clone())
@@ -230,6 +254,7 @@ fn release(state: &mut Dashi, node: DrmNode) {
             Err(_) => tracing::warn!("a GPU's fd is still held; it closes when that lets go"),
         }
     });
+    super::fds::report(state, vec![name], "let go");
     state.ipc.emit(Event::GpusChanged);
 }
 
@@ -248,7 +273,7 @@ pub(crate) fn keep_gpu(state: &mut Dashi, card: &str, on: bool) -> Result<(), St
     .flatten()
     .ok_or_else(|| format!("no GPU named {card}"))?;
     if on {
-        wake(state, node, "the shell keeps it");
+        wake(state, node, Why::Need, "the shell keeps it");
     } else {
         settle(state, node);
     }

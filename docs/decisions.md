@@ -12432,7 +12432,7 @@ short words, as the rulebook is written.
   (one of the person's in `known-icons.d`) reads as before, the field unread.
 - **Cost:** a colour for another maker's app, should a surface want one again, is measured or listed anew.
 - **Undo:** revert the commit.
-### D1360. [battery-dgpu] Where the card stays powered when blocked, Integrated switches it off in the firmware, at the next start
+### D1360. [battery-dgpu] Where the card stays powered when blocked, Integrated switches it off in the firmware, at the next start (superseded by D1402: Integrated is cardwire's, at once)
 
 - **Date:** 2026-12-07. `v10/battery-dgpu`, reversible.
 - **Question:** on the G14 (GA403WR) cardwire's Integrated takes the NVIDIA card off the bus, but its power stays
@@ -12473,6 +12473,7 @@ short words, as the rulebook is written.
   to two minutes when the firmware doesn't answer. The unit must be started for the stop to run: the package starts
   it, and `dashi-hardware.service` wants it.
 - **Undo:** write the firmware in `Set` again (`Backend::Attr`) and drop the unit.
+- **Since D1402** (2026-12-07): a last resort by hand; nothing in the shell sets `dgpu-disable`.
 
 ### D1362. [battery-dgpu] `dgpu-disable` needs only `everyday`
 
@@ -12484,7 +12485,7 @@ short words, as the rulebook is written.
 - **Cost:** anyone at the active session can switch the card off for the next start without a password.
 - **Undo:** add `Knob::DgpuDisable` to `action()`'s `tune` list.
 
-### D1363. [battery-dgpu] Settings' part of the card switch waits for the owner's review of its mockup
+### D1363. [battery-dgpu] Settings' part of the card switch waits for the owner's review of its mockup (superseded by D1402: no Settings part, the mockup is withdrawn)
 
 - **Date:** 2026-12-07. `v10/battery-dgpu`.
 - **Question:** a visible change of more than a line of text gets a mockup first. Settings needs more: the pane
@@ -12498,7 +12499,7 @@ short words, as the rulebook is written.
   (as root) does it by hand, at the next restart.
 - **Undo:** none needed: the shell is wired once the mockup is approved.
 
-### D1364. [battery-dgpu] `d3cold-drops` says what was measured
+### D1364. [battery-dgpu] `d3cold-drops` says what was measured (superseded by D1405)
 
 - **Date:** 2026-12-07. `v10/battery-dgpu`, reversible.
 - **Question:** the quirk said "the graphics card can fail to wake from D3cold". But cardwired logs the card's power
@@ -12511,3 +12512,111 @@ short words, as the rulebook is written.
   has no runtime power rule).
 - **Cost:** none in code.
 - **Undo:** the old sentence.
+
+### D1400. [dgpu-runtime] dashi-comp looks at a sleeping card through DRM alone; GBM and EGL only for a need
+
+- **Date:** 2026-12-07. `v10/dgpu-runtime`, reversible.
+- **Question:** dashi-comp held the G14's NVIDIA card all session: `/dev/nvidia0` ×12, `/dev/nvidiactl` ×4,
+  `/dev/nvidia-modeset` ×2 and `renderD129` ×2, though smithay had dropped the device ("Dropping device:
+  Some(/dev/dri/card0)", 10 s after opening it). A change event 5 ms after the card appeared (it had been off at boot)
+  met a card never opened, so dashi-comp opened all of it (seat, DRM, GBM, EGL, a GLES context) only to
+  look for a screen; NVIDIA's userspace keeps its fds after eglTerminate and gbm_device_destroy (niri issue 3993
+  says the same). Tear EGL down harder, or never load it to look?
+- **Choice:** never load it to look. The probe's thread opens the card's node, probes each connector with DRM ioctls
+  (`GETRESOURCES`, then `GETCONNECTOR` forced, which the kernel honours for the first opener, the DRM master) and
+  closes it (`udev/look.rs`). The card is opened (seat, DRM, GBM, EGL) only when something needs it: a screen sysfs
+  or the look found, a client's buffer only it reads, `gpu-keep`. The lifecycle carries why a card is woken
+  (`Why::Look`, `Why::Need`; a need while a look is out wins). udev's hotplug events for render nodes, which smithay
+  passes on as GPUs ("a GPU with no screen … renderD129"), are skipped.
+- **Why not tear down harder:** smithay already drops everything it made (eglTerminate with the last display, the GBM
+  device, the seat's close of the DRM fd). What stays is NVIDIA's own and no API closes it; closing those fds behind
+  its back leaves the library holding numbers the process reuses.
+- **Cost:** a look is a thread and a forced probe of each connector, which wakes the card for a moment, as the open
+  did. After a real need (a screen on its port, a game's buffer) NVIDIA's fds still stay; D1401 names them, and with
+  the driver's fine-grained runtime D3 an idle fd doesn't keep the card awake (D1404).
+- **Undo:** `Probe::Looked` answers `Open` whatever it found.
+
+### D1401. [dgpu-runtime] The log names every fd still open on a card dashi-comp doesn't draw with
+
+- **Date:** 2026-12-07. `v10/dgpu-runtime`, reversible.
+- **Question:** "a GPU nothing needs: let go, so it can sleep" said nothing of what stayed open; it took `fuser` on
+  the laptop to see it. How does the next one see it?
+- **Choice:** after a card is let go, after a look that left it asleep, and at start for the cards nothing probed, a
+  thread reads `/proc/self/fd` and logs each node still open on the card (its card and render nodes, and
+  `/dev/nvidia*` when its driver is NVIDIA's and the drawing GPU's isn't), counted: "fds still open on a GPU we
+  don't draw with … open=/dev/nvidia0 ×12, …", else "no fd left open". Tests count the fds a look leaves (none) and
+  check the count itself (an open file counted until it closes, NVIDIA's nodes only for NVIDIA's card).
+- **Cost:** a short thread and a log line per sleep or look.
+- **Undo:** drop the `fds::report` calls.
+
+### D1402. [dgpu-runtime] Integrated is cardwire's, at once, on every model; the firmware switch is a last resort by hand
+
+- **Date:** 2026-12-07. `v10/dgpu-runtime`, reversible.
+- **Question:** D1360 made Integrated on a `d3cold-drops` model the firmware's switch at the next restart. The owner
+  wants it at once, as G-Helper's Eco and cardwire switch, with no restart or logout. Keep any restart?
+- **Choice:** none in Settings. Integrated, and Automatic on battery, stay cardwire's Integrated, at once, on every
+  model; the shell never set `dgpu-disable` (D1363 left it unwired), so nothing changes there. The card sleeps once
+  nothing holds it and NVIDIA's driver runtime-suspends it: dashi-comp no longer holds it (D1400), and the driver's
+  runtime D3 is D1404's. dashi-hardware keeps `dgpu-disable` and its shutdown-time writer (D1361, D1362) for a model
+  where nothing else works, set by hand (`dashi-hardware set dgpu-disable true`, as root), never by Settings. The
+  mockup of D1363 is withdrawn.
+- **Cost:** until the G14's runtime D3 is on, its Integrated still leaves the card in D0 (15 to 17 W at idle, against
+  8 W switched off).
+- **Undo:** wire the shell to `dgpu-disable` as D1360 had it, with D1363's pane.
+
+### D1403. [dgpu-runtime] Dashi doesn't restart cardwired: it never switches the card off within a boot
+
+- **Date:** 2026-12-07. `v10/dgpu-runtime`, reversible.
+- **Question:** cardwire refused Integrated all of 2026-12-07 after the card came back at 02:20 ("require a offload
+  discrete GPU"). cardwire 0.12.3 calls a card discrete only if its own Vulkan instance or EGL device query says so,
+  in `cardwired`'s process; started with the card off the bus, NVIDIA's userspace there never sees it, and after
+  `RefreshGpu` (02:21, same process) only Mesa's EGL answers for it ("doesn't support querying GPU type"). So the
+  G14 isn't a laptop to it and Integrated and Smart fail. `boot_vga` (0 on the NVIDIA card, absent on AMD's
+  `0000:65:00.0`) plays no part: the default GPU comes from the connected panel. Refresh it, restart it, or work
+  round it?
+- **Choice:** work round it. Dashi never takes the card off the bus while running (D1402), so cardwired starts at
+  boot with the card as it stays. A refresh can't help; a restart is a system service restarted behind the person's
+  back for a state only a hand write makes. After one, `systemctl restart cardwired` (or a reboot) clears it; the
+  review folder says so.
+- **Cost:** after a hand write the shell's switches fail ("failed") until then.
+- **Undo:** dashi-hardware restarts `cardwired` when a GPU is added (its own udev watch).
+
+### D1404. [dgpu-runtime] NVIDIA's runtime D3 stays the driver's default until the G14 shows what it does
+
+- **Date:** 2026-12-07. `v10/dgpu-runtime`, reversible.
+- **Question:** the G14's card says "Runtime D3 status: Disabled by default" (620.70.06,
+  `/proc/driver/nvidia/gpus/0000:64:00.0/power`, a boot where it was hot-added): the driver never runtime-suspends
+  it, held or not, so no mode saves its power. With the default regkey the driver picks fine-grained on GA102 and
+  later notebooks unless the platform check fails (`_PR3` on the upstream port, its PCI `config` file) and says this
+  same line either way. Ship `options nvidia NVreg_DynamicPowerManagement=0x02` in `dashi-nvidia`?
+- **Choice:** not yet. The lead first reads the line on a boot with the card present from the start, then with
+  `0x02` set by hand (the review folder's steps): `Enabled (fine-grained)` makes it a one-line `dashi-nvidia`
+  change (and the measure of whether D3cold is safe on the G14); `Not supported` means the platform check fails and
+  the option can't help. In fine-grained mode an idle open fd doesn't keep the card awake: the first open's coarse
+  reference is cancelled by a fine one, and only work on the card holds it (`nv_start_device`,
+  `os_ref_dynamic_power`), so cardwired's and NVIDIA's leftover fds matter only where the mode is off or coarse.
+- **Cost:** the G14's card stays awake in Integrated until the lead has read it.
+- **Undo:** nothing shipped.
+
+### D1405. [dgpu-runtime] `d3cold-drops` keeps its name and says what is known
+
+- **Date:** 2026-12-07. `v10/dgpu-runtime`, reversible.
+- **Question:** D1364 read the quirk as "the card can't be left to reach D3cold". It has never reached D3cold on
+  Linux (D1404), and its three drops (2026-11-03, 11-04, 12-04) were in D0. What does it say now?
+- **Choice:** what was seen: the card has fallen off the bus, each time in D0; whether D3cold is safe on it is
+  unmeasured until its runtime D3 is on. No code changes for it: dashi-comp probes every opening off its loop on
+  every model. Renaming it would churn the database and the shell's parser for no behaviour.
+- **Cost:** a name that says more than is known.
+- **Undo:** D1364's sentence.
+
+### D1406. [dgpu-runtime] A live Eco (G-Helper's) is not built
+
+- **Date:** 2026-12-07. `v10/dgpu-runtime`, reversible.
+- **Question:** G-Helper's Eco writes `dgpu_disable` at once on Windows. What would it take on Linux?
+- **Choice:** not built. It would take every holder closed (apps, cardwired's own NVIDIA instance, `nvidia-powerd`,
+  dashi-comp's NVIDIA fds after a need), the card's functions unbound (`nv_pci_remove` waits on any holder: a hand
+  write on 2026-12-07 hung the next reboot), then `dgpu_disable` (the firmware ejects the card and waits 15 s), and
+  on the way back a cardwired restart (D1403) on a bus this card has fallen off before. Fine-grained runtime D3 gives
+  the same power with none of it, if the G14 allows it (D1404). The review folder has the steps and risks.
+- **Cost:** none in code.
+- **Undo:** none needed.
