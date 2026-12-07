@@ -12274,3 +12274,18 @@ short words, as the rulebook is written.
 - **Cost:** each look builds the picture (a few dozen elements compared). The older buffer is repainted at the next
   change instead (its age still counts every change since it showed).
 - **Undo:** drop the `flip.shows(&picture)` check in `udev/frame.rs`.
+
+### D1342. [battery-idle] A client's request keeps its screen looking 3 turns, not 30; so does a frame drawn
+
+- **Date:** 2026-12-07. `v10/battery-idle`.
+- **Question:** in the VM, dashi-comp took 3.2 % of a core with Keep Awake on and 0.4 % with it off: its screen
+  looked about 57 times a second for a tag that steps 4 times a second.
+- **Cause:** every client request poked the screens for 30 turns (compositor.md, "Idle screens sleep"), and every frame drawn stirred
+  them for 30 more. A client that draws more than twice a second (15 turns apart at 60 Hz) never let its screen
+  sleep.
+- **Choice:** a client's request wakes the screens for at least `CLIENT_TURNS` (3) turns (`Woke::Client`), and a
+  frame drawn nudges them as much; input, an IPC request that changes something and the compositor's own motion
+  still keep them looking 30. A client's changes come in its own requests, each of which wakes the screen at once.
+- **Cost:** a client that commits and only shows the change more than 3 frames later waits for its next request or
+  the once-a-second look; none does today (a commit is what draws).
+- **Undo:** `state.wakes.poke()` in `startup.rs`'s display source, and `screen.quiet.stir()` for a frame drawn.
