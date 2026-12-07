@@ -194,6 +194,12 @@ function applySettings(look: Applied, settings: Settings, desktops: Desktops, do
   void spaces?.controller.apply(settings.spaces);
 }
 
+/** Battery saver on or off: glass sees the wallpaper only (glass-style.ts, D723), and every breath holds still (D1343). */
+export function followBatterySaver(look: Look, saver: boolean): void {
+  look.glass?.set({ batterySaver: saver });
+  hostAbilities.setBatterySaver(saver);
+}
+
 /** A video wallpaper's pausing, once the system store it pauses by is up. */
 export function startLiveWallpaper(look: Look, compositor: Compositor | null, system: System): void {
   const { wallpaper, idle, state } = look;

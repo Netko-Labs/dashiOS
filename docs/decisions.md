@@ -12242,6 +12242,88 @@ short words, as the rulebook is written.
 - **Cost:** one GL call a blur.
 - **Undo:** drop the call; the passes then depend again on how the GL numbers smithay's inputs.
 
+### D1340. [battery-idle] Only the shell keeps a warm overlay host; loading `overlay.tsx` starts nothing
+
+- **Date:** 2026-12-07. `v10/battery-idle`, from the owner's battery report on the installed 1c1f60c5 (the GA403WR
+  idling at 3–4.4 W of SoC power, Metal hosts started "several times a minute", each probing the blocked NVIDIA card).
+- **Question:** the hosts the owner saw start and end had `MIRIN_METAL_DEFERRED=1` and the shell's app id. Which
+  program starts them?
+- **Cause:** `overlay.tsx` made its spare host (`WarmHost`) and grepped the host binary when it was loaded, and
+  dashi-mcp loads it (agents' tools → `spaces` → its rows). dashi-mcp is the bridge every agent chat starts (Claude
+  Code starts it for every chat and subagent where the `dashi` server is configured) and answers `initialize` and
+  `tools/list` without the shell (D140); each one still started a Metal host of its own, with a GPU context and the
+  driver's probe, and kept it until the chat ended. On the laptop, five chats held five such hosts (about 55 MB each).
+- **Choice:** the spare host starts when the shell's `main.tsx` asks (`keepOverlayHostWarm`, stopped with the other
+  services); an overlay opened before or without it spawns its own host, as one that isn't plain always did. A test
+  loads a fresh copy of the file and sees no `Bun.spawn`.
+- **Cost:** none for the shell (it started the spare as it loaded, and still does at the same point).
+- **Undo:** call `keepOverlayHostWarm()` at the top level of `overlay.tsx` again.
+
+### D1341. [battery-idle] A look whose picture is on screen draws nothing, not even smithay's repaint
+
+- **Date:** 2026-12-07. `v10/battery-idle`, from the owner's battery report (D1340).
+- **Question:** every change on screen cost two frames. In the VM, Keep Awake's steam (4 steps a second) took 80
+  frames every 10 s, not 40.
+- **Cause:** smithay's `DrmCompositor` draws into the free buffer and repaints it from its age (every change since
+  that buffer last showed). After a change, the next look finds that damage in the older buffer and draws and flips
+  a copy of the frame already on screen.
+- **Choice:** the udev backend keeps what the last frame it queued shows (`picture.rs`: each element as the damage
+  tracker compares it, its id, commit, place, source, opacity, turn and kind, in order; the planes allowed; the
+  screen's mode, turn and scale). A look with the same picture draws nothing and is counted idle. A screen reset
+  (powered, a new mode, the session back) or a frame whose vblank never came draws again.
+- **Cost:** each look builds the picture (a few dozen elements compared). The older buffer is repainted at the next
+  change instead (its age still counts every change since it showed).
+- **Undo:** drop the `flip.shows(&picture)` check in `udev/frame.rs`.
+
+### D1342. [battery-idle] A client's request keeps its screen looking 3 turns, not 30; so does a frame drawn
+
+- **Date:** 2026-12-07. `v10/battery-idle`.
+- **Question:** in the VM, dashi-comp took 3.2 % of a core with Keep Awake on and 0.4 % with it off: its screen
+  looked about 57 times a second for a tag that steps 4 times a second.
+- **Cause:** every client request poked the screens for 30 turns (compositor.md, "Idle screens sleep"), and every frame drawn stirred
+  them for 30 more. A client that draws more than twice a second (15 turns apart at 60 Hz) never let its screen
+  sleep.
+- **Choice:** a client's request wakes the screens for at least `CLIENT_TURNS` (3) turns (`Woke::Client`), and a
+  frame drawn nudges them as much; input, an IPC request that changes something and the compositor's own motion
+  still keep them looking 30. A client's changes come in its own requests, each of which wakes the screen at once.
+- **Cost:** a client that commits and only shows the change more than 3 frames later waits for its next request or
+  the once-a-second look; none does today (a commit is what draws).
+- **Undo:** `state.wakes.poke()` in `startup.rs`'s display source, and `screen.quiet.stir()` for a frame drawn.
+
+### D1343. [battery-idle] Battery saver stills every breath (D1193's pause)
+
+- **Date:** 2026-12-07. `v10/battery-idle`. **Changes design.html's MO-5.**
+- **Question:** Keep Awake's steam breathed in battery saver too: 4 frames a second drawn by the bar's host (1.4 %
+  of a core in the VM) and 4 by the compositor, as long as Keep Awake is on. The owner keeps Keep Awake on, and
+  runs low-power on battery. D1193 left "the Battery Saver's pause" for later.
+- **Choice:** every host hears Reduce Motion while Settings says so or battery saver is on
+  (`HostRegistry.setBatterySaver`, followed with the glass in `boot/menus.tsx`); mirin's `pulse` holds still under
+  it. The shell's own motion (Control Center's tiles, the icons' fade, Andon's lamps) still follows Settings only:
+  it moves once on a change, never in a loop.
+- **Cost:** in battery saver nothing breathes; the steam still shows, still, as under Reduce Motion.
+- **Undo:** drop `hostAbilities.setBatterySaver` from `followBatterySaver` (`boot/look.ts`).
+
+### D1344. [battery-idle] A question asked of the compositor wakes no screen; the card's holders follow the windows
+
+- **Date:** 2026-12-07. `v10/battery-idle`.
+- **Question:** on a laptop with a graphics card the shell asked the compositor for its windows every 15 s (to name
+  who holds the card), and every IPC line poked the screens: 30 looks at the refresh each time, for nothing.
+- **Choice:** the methods that only answer (`session`, `windows`, `window-for-handle`, `outputs`, `gpus`,
+  `frame-stats`, `pointers`) wake no screen (`ipc/incoming.rs`; a test checks each is a method). The shell reads
+  the windows again when one opens or closes (the compositor's `window-opened` and `window-closed`), only on a
+  machine with a card, never on a timer.
+- **Cost:** a list beside the method table; a new method that only answers pokes until it joins it.
+- **Undo:** poke on every IPC line again; the 15 s `setInterval` in `laptop/start.ts`.
+
+### D1345. [battery-idle] On battery the menu bar reads the network once a minute
+
+- **Date:** 2026-12-07. `v10/battery-idle`.
+- **Question:** the bar read the network every 10 s, on battery too: `nmcli dev status`, and `nmcli dev wifi list`
+  on Wi-Fi, about 20 ms of CPU each, though `nmcli monitor` already says when NetworkManager changes anything.
+- **Choice:** every 60 s while the battery discharges (`NETWORK_ON_BATTERY_MS`), every 10 s otherwise; the pace
+  follows the battery's state as it is read. A change `nmcli monitor` reports is still read at once.
+- **Cost:** on battery a Wi-Fi signal's bars can be a minute old.
+- **Undo:** set `NETWORK_ON_BATTERY_MS` to `INTERVALS.network`.
 ### D1380. [glass-no-rim] Glass wears no rim: the owner's "weird white line" was the rim, light from above
 
 - **Date:** 2026-12-07. `v10/glass-no-rim`, from the owner's report on the installed `v10/night-merge` 1c1f60c5 (Dark

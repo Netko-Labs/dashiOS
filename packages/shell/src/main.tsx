@@ -26,7 +26,6 @@ import {
   hostAssistant,
   Late,
   type LateParts,
-  type OverlayKind,
   Screens,
   Screenshots,
   Services,
@@ -54,6 +53,7 @@ import {
   startLook,
   startMachine,
   startNotices,
+  startOverlays,
   startOverview,
   startPersonaPiece,
   startPickerAndTray,
@@ -69,7 +69,6 @@ import {
   startTalking,
 } from "./boot/index.ts";
 import { pickPrimary } from "./menubar/index.ts";
-import { OverlaySlots } from "./overlay-slots.ts";
 import { resolvePinned } from "./shared/apps/index.ts";
 import { createPillHub } from "./shared/pill/index.ts";
 
@@ -79,6 +78,8 @@ const late = new Late<LateParts>();
 late.set("pill", createPillHub());
 
 guardProcess();
+// The overlays' slots, and a spare Metal host so the first menu or sheet shows at once (boot/overlays.tsx).
+const overlays = startOverlays(services, late);
 const apps = resolvePinned();
 const compositor = await connectCompositor();
 // A menu bar goes on every screen, the Dock on the primary one (menubars.ts).
@@ -220,8 +221,6 @@ startBars({
 });
 
 // The overlays on demand: the launcher, the shortcut sheet, the switcher; the app menus' shortcuts.
-const overlays = late.set("overlays", new OverlaySlots<OverlayKind>());
-services.add("overlays", () => overlays.closeAll());
 const launcher = startLauncher({
   compositor,
   apps,

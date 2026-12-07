@@ -1,17 +1,27 @@
 //! When a screen with nothing new to draw stops looking (sleeps), and what
 //! wakes it. An idle desktop is not redrawn at the refresh rate, forever.
 //!
-//! A screen keeps looking at its refresh while it draws, and for
-//! `QUIET_TURNS` turns after its last frame or after the last poke (a
-//! client's request, input, IPC: what starts a fade, which may draw nothing
-//! new on its first frame). Then it sleeps, looking only once a second
-//! (backend/udev/frame.rs). Anything else that wakes the event loop (a timer,
-//! a channel: a slide's or the overview's frame timer, a video frame, the idle
-//! watch's tick) makes a sleeping screen look once: it draws if anything
-//! changed, and sleeps again at once if not.
+//! A screen keeps looking at its refresh while it draws, and after a poke:
+//! `QUIET_TURNS` turns after input, an IPC request (one that only answers
+//! changes nothing: ipc/incoming.rs) or the compositor's own motion (what
+//! starts a fade, which may draw nothing new on its first frame), and at least
+//! `CLIENT_TURNS` after a client's request or a frame drawn. A client's
+//! changes come in its own requests, each of which wakes the screen at once,
+//! so a client that draws a few times a second (a tag that breathes, a caret
+//! that blinks) is drawn as it commits and its screen sleeps in between: a
+//! frame stirring the full 30 turns kept a screen looking at its refresh for
+//! as long as such a client ran (decisions.md D1342). Then it sleeps, looking
+//! only once a second (backend/udev/frame.rs). Anything else that wakes the
+//! event loop (a timer, a channel: a slide's or the overview's frame timer, a
+//! video frame, the idle watch's tick) makes a sleeping screen look once: it
+//! draws if anything changed, and sleeps again at once if not.
 
-/// Turns with nothing new (frames at the refresh) before a screen sleeps.
+/// Turns with nothing new (frames at the refresh) before a screen sleeps,
+/// after input, IPC, or the compositor's own motion.
 pub(crate) const QUIET_TURNS: u32 = 30;
+/// The least turns a screen still looks after a client's request or a frame:
+/// a change a client's request makes shows in a frame or two.
+pub(crate) const CLIENT_TURNS: u32 = 3;
 
 /// What woke the event loop in one turn of it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -20,7 +30,9 @@ pub(crate) enum Woke {
     Frames,
     /// Something else (a timer, a channel): sleeping screens look once.
     Other,
-    /// A client's request, input, or IPC: screens look again for a while.
+    /// A client's request: screens look again for a few turns.
+    Client,
+    /// Input, IPC, the compositor's own motion: screens look again for a while.
     Poked,
 }
 
@@ -28,6 +40,8 @@ pub(crate) enum Woke {
 pub(crate) struct Wakes {
     /// A frame timer or vblank ran in this turn of the loop.
     frame_turn: bool,
+    /// A client's request came in this turn.
+    client: bool,
     /// Something said it may have changed what shows, in this turn (it may
     /// share the turn with a frame timer, which would hide it otherwise).
     poked: bool,
@@ -39,42 +53,64 @@ impl Wakes {
         self.frame_turn = true;
     }
 
-    /// Clients' requests, input, IPC: what shows may have changed.
+    /// Input, IPC, the compositor's own motion: what shows may have changed,
+    /// or start changing a frame or more from now.
     pub(crate) fn poke(&mut self) {
         self.poked = true;
+    }
+
+    /// A client's request: what it changes, it commits.
+    pub(crate) fn client(&mut self) {
+        self.client = true;
     }
 
     /// The end of a turn of the loop: what woke it.
     pub(crate) fn turn_ended(&mut self) -> Woke {
         let woke = if self.poked {
             Woke::Poked
+        } else if self.client {
+            Woke::Client
         } else if self.frame_turn {
             Woke::Frames
         } else {
             Woke::Other
         };
         self.poked = false;
+        self.client = false;
         self.frame_turn = false;
         woke
     }
 }
 
-/// One screen's count of turns with nothing new.
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+/// One screen's turns with nothing new it still looks for before it sleeps.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Quiet {
-    turns: u32,
+    left: u32,
+}
+
+impl Default for Quiet {
+    /// A new screen looks for a while, as after a poke.
+    fn default() -> Self {
+        Quiet { left: QUIET_TURNS }
+    }
 }
 
 impl Quiet {
-    /// It drew a frame, or was poked: look again for a while.
+    /// Input, IPC, the compositor's own motion: look again for a while.
     pub(crate) fn stir(&mut self) {
-        self.turns = 0;
+        self.left = QUIET_TURNS;
+    }
+
+    /// A client's request, or a frame drawn: look again for a few turns at
+    /// least (a while still, when a poke said so).
+    pub(crate) fn nudge(&mut self) {
+        self.left = self.left.max(CLIENT_TURNS);
     }
 
     /// A turn with nothing new: whether it may sleep now.
     pub(crate) fn idle_turn(&mut self) -> bool {
-        self.turns = self.turns.saturating_add(1);
-        self.turns >= QUIET_TURNS
+        self.left = self.left.saturating_sub(1);
+        self.left == 0
     }
 }
 
@@ -94,6 +130,13 @@ mod tests {
         assert_eq!(wakes.turn_ended(), Woke::Poked);
         wakes.frame_turn();
         assert_eq!(wakes.turn_ended(), Woke::Frames);
+        // A client's request is less than a poke, more than a frame.
+        wakes.frame_turn();
+        wakes.client();
+        assert_eq!(wakes.turn_ended(), Woke::Client);
+        wakes.client();
+        wakes.poke();
+        assert_eq!(wakes.turn_ended(), Woke::Poked);
     }
 
     #[test]
@@ -105,8 +148,43 @@ mod tests {
         assert!(quiet.idle_turn());
         // Woken by a timer and still nothing new: asleep again at once.
         assert!(quiet.idle_turn());
-        // A frame drawn (or a poke): it looks again for a while.
+        // A poke: it looks again for a while.
         quiet.stir();
-        assert!(!quiet.idle_turn());
+        for _ in 1..QUIET_TURNS {
+            assert!(!quiet.idle_turn());
+        }
+        assert!(quiet.idle_turn());
+    }
+
+    /// A tag that breathes four times a second on a 60 Hz screen (Keep Awake's steam):
+    /// each step is a client's commit and a frame. It used to stir the screen for 30
+    /// turns, longer than the 15 between steps, so the screen looked at 60 Hz for as
+    /// long as the tag breathed. Now it looks a few turns after each and sleeps.
+    #[test]
+    fn a_client_drawing_a_few_times_a_second_lets_its_screen_sleep_between() {
+        let mut quiet = Quiet::default();
+        while !quiet.idle_turn() {}
+        let mut looks = 0;
+        for _step in 0..4 {
+            // The commit wakes it; the look draws the frame.
+            quiet.nudge();
+            quiet.nudge();
+            looks += 1;
+            // The turns until it sleeps, out of the 14 before the next step.
+            let mut idle = 0;
+            while !quiet.idle_turn() {
+                idle += 1;
+                assert!(idle < 14, "still looking at the next step");
+            }
+            looks += idle + 1;
+        }
+        assert_eq!(looks, 4 * (1 + CLIENT_TURNS));
+        // After a poke, a frame doesn't cut the while short.
+        quiet.stir();
+        quiet.nudge();
+        for _ in 1..QUIET_TURNS {
+            assert!(!quiet.idle_turn());
+        }
+        assert!(quiet.idle_turn());
     }
 }

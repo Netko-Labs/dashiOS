@@ -14,8 +14,8 @@ import { currentKeymap, idleKeymap } from "../keymap/keymap-state.ts";
 import type { RankingMemory } from "../launcher/ranking/index.ts";
 import type { Menus } from "../menus/index.ts";
 import type { Notifications } from "../notifications/index.ts";
-import { openOverlay } from "../overlay.tsx";
-import type { OverlaySlots } from "../overlay-slots.ts";
+import { keepOverlayHostWarm, openOverlay } from "../overlay.tsx";
+import { OverlaySlots } from "../overlay-slots.ts";
 import { type Capture, startCapture } from "../recorder/index.ts";
 import type { ScreenCapture } from "../screen-capture/index.ts";
 import { type AreaCapture, areaCapture, captureScreenNear, takeScreenshot } from "../screenshots/index.ts";
@@ -30,6 +30,17 @@ import type { Late, Services } from "./services.ts";
 import { onScreen, type Screens } from "./session.ts";
 
 export type OverlayKind = "launcher" | "sheet" | "switcher";
+
+/**
+ * The overlays' slots (one launcher, sheet and switcher at a time), and a spare Metal host so the first menu or
+ * sheet shows at once: only the shell keeps one (overlay.tsx, decisions.md D1340).
+ */
+export function startOverlays(services: Services, late: Late<LateParts>): OverlaySlots<OverlayKind> {
+  services.add("overlays' warm host", keepOverlayHostWarm());
+  const overlays = late.set("overlays", new OverlaySlots<OverlayKind>());
+  services.add("overlays", () => overlays.closeAll());
+  return overlays;
+}
 
 /** How long a screenshot from the launcher waits once its window is hidden: the host takes it down, then the compositor draws without it. */
 const LAUNCHER_GONE_MS = 150;

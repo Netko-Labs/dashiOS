@@ -284,7 +284,8 @@ fn listen(
             unsafe {
                 display.get_mut().dispatch_clients(state)?;
             }
-            state.wakes.poke();
+            // What a client changes, it commits: its screens look a few turns (wakes.rs).
+            state.wakes.client();
             Ok(PostAction::Continue)
         },
     )?;

@@ -24,7 +24,7 @@ import { DEFAULT_WALLPAPER_MODE, inUse } from "../wallpaper/index.ts";
 import type { Catalog, Programs } from "./apps.ts";
 import type { Arranging, Desktops } from "./desktop.ts";
 import { agentsPanelWithTasks } from "./lib/bar-sources.ts";
-import type { Look } from "./look.ts";
+import { followBatterySaver, type Look } from "./look.ts";
 import type { Switches } from "./notices.ts";
 import type { LateParts } from "./parts.ts";
 import type { Late, Services } from "./services.ts";
@@ -84,10 +84,10 @@ export function startMachine(needs: MachineNeeds): Machine {
   });
   late.set("laptop", laptop);
   services.add("laptop", () => laptop.close());
-  // Battery saver keeps glass, the wallpaper only behind it (glass-style.ts, D723).
-  const followSaver = () => needs.look.glass?.set({ batterySaver: laptop.modes.getSnapshot().effective?.mode === "low-power" });
+  // Battery saver keeps glass, the wallpaper only behind it, and every breath still (look.ts).
+  const followSaver = () => followBatterySaver(needs.look, laptop.modes.getSnapshot().effective?.mode === "low-power");
   followSaver();
-  services.add("glass on battery saver", laptop.modes.subscribe(followSaver));
+  services.add("glass and breaths on battery saver", laptop.modes.subscribe(followSaver));
   // An applet's pick of the power mode is the same as one in Control Center.
   needs.programs.appletPower.connect(laptop.modes);
   const autoRefresh = late.set("autoRefresh", startAutoRefresh(needs));

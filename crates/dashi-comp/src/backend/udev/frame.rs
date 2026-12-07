@@ -11,6 +11,7 @@ use super::watchdog::watch;
 use super::*;
 use crate::wakes::Woke;
 use flip::Vblank;
+use picture::Picture;
 
 pub(super) fn render_device(state: &mut Dashi, node: DrmNode) {
     let crtcs = with_udev(state, |_, data| {
@@ -60,7 +61,7 @@ pub(super) fn render_screen(state: &mut Dashi, node: DrmNode, crtc: crtc::Handle
             if let Some((frame, fence)) = fence {
                 watch_fence(state, node, crtc, frame, fence);
             }
-            stir(state, node, crtc);
+            drew(state, node, crtc);
             state.send_frames(&output);
         }
         Turn::Idle => {
@@ -128,14 +129,28 @@ fn draw(
     screen.stats.drawing(now, frame_time(&output));
     render::glass::frost_screen(state, &mut renderer, &output, &output.name(), &mut elements);
     let flags = screen.planes.flags(now, || planes::scene(&elements));
+    // The picture on screen already: nothing to draw, not even smithay's repaint of an older buffer (picture.rs).
+    let picture = Picture::of(&output, &elements, flags);
+    if screen.flip.shows(&picture) {
+        screen.stats.idle();
+        return Some((output, Turn::Idle));
+    }
     let rendered = screen
         .scanout
         .render_frame(&mut renderer, &elements, BACKGROUND, flags);
     let took = monotonic_now().saturating_sub(now);
     screen.stats.drawn(took, copy_path::take_seen());
     let turn = match rendered {
-        Ok(result) if !result.is_empty => queue(state, screen, &output, &elements, result, measure),
+        Ok(result) if !result.is_empty => {
+            let turn = queue(state, screen, &output, &elements, result, measure);
+            if matches!(turn, Turn::Queued { .. }) {
+                screen.flip.showing(picture);
+            }
+            turn
+        }
+        // Nothing new to smithay either: the screen shows this picture.
         Ok(_) => {
+            screen.flip.showing(picture);
             screen.stats.idle();
             Turn::Idle
         }
@@ -219,8 +234,9 @@ fn set_asleep(state: &mut Dashi, node: DrmNode, crtc: crtc::Handle, asleep: bool
     with_screen(state, node, crtc, |screen| screen.asleep = asleep);
 }
 
-fn stir(state: &mut Dashi, node: DrmNode, crtc: crtc::Handle) {
-    with_screen(state, node, crtc, |screen| screen.quiet.stir());
+/// It drew a frame: it looks again for a few turns at least (wakes.rs).
+fn drew(state: &mut Dashi, node: DrmNode, crtc: crtc::Handle) {
+    with_screen(state, node, crtc, |screen| screen.quiet.nudge());
 }
 
 /// A turn with nothing new: whether the screen may sleep (wakes.rs).
@@ -229,14 +245,17 @@ fn quiet_turn(state: &mut Dashi, node: DrmNode, crtc: crtc::Handle) -> bool {
 }
 
 /// Something but a frame woke the event loop (wakes.rs): sleeping screens
-/// look at once; a poke also keeps every screen looking for a while.
+/// look at once; a poke also keeps every screen looking for a while, a
+/// client's request for a few turns.
 pub(crate) fn wake_screens(state: &mut Dashi, woke: Woke) {
     let asleep = with_udev(state, |_, data| {
         let mut asleep = Vec::new();
         for (node, device) in &mut data.devices {
             for (crtc, screen) in &mut device.screens {
-                if woke == Woke::Poked {
-                    screen.quiet.stir();
+                match woke {
+                    Woke::Poked => screen.quiet.stir(),
+                    Woke::Client => screen.quiet.nudge(),
+                    Woke::Frames | Woke::Other => {}
                 }
                 if screen.asleep {
                     asleep.push((*node, *crtc));
