@@ -88,7 +88,7 @@ function KeyFoot({ name, count, mark, top, progress }: FootProps) {
             height: TASKBAR.mark.height,
             borderRadius: TASKBAR.mark.height / 2,
             backgroundColor: mark.pink ? colors.attentionMark : colors.dot,
-            // A pink mark is whole (it holds 3:1 as it is); the text's marks are softened, the front one less.
+            // A pink mark is whole (2.7:1 on the milk by day, 10.2:1 by night: review 59); the text's marks are softened, the front one less.
             ...(mark.pink ? {} : { opacity: mark.strong ? TASKBAR.mark.strong : TASKBAR.mark.run }),
           }}
         />
