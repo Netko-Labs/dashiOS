@@ -101,6 +101,20 @@ describe("what the hosts can draw", () => {
     expect(later.motion).toEqual([true]);
     expect(registry.reducesMotion()).toBe(true);
   });
+
+  test("Battery Saver stills every breath; lifted, Reduce Motion still has its say (D1343)", () => {
+    const registry = new HostRegistry();
+    const host = fakeHost(NEW);
+    registry.note(host.host);
+    host.speak();
+    registry.setBatterySaver(true);
+    registry.setReduceMotion(true);
+    registry.setBatterySaver(false);
+    expect(host.motion).toEqual([false, true]);
+    registry.setReduceMotion(false);
+    expect(host.motion).toEqual([false, true, false]);
+    expect(registry.reducesMotion()).toBe(false);
+  });
 });
 
 describe("numbers", () => {

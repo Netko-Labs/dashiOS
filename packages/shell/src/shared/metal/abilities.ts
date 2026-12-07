@@ -11,6 +11,11 @@
  * `spawnShellHost`, the warm hosts and the launcher's resident host). They
  * are one binary in a session, so the answer is the session's: what every
  * host that has spoken and is still alive says.
+ *
+ * The hosts hear Reduce Motion while Settings says so, and while battery
+ * saver is on: what breathes (BREATH: Keep Awake's steam, the Now tag, a lamp
+ * that asks) holds still then, as under Reduce Motion (D1193's pause; D1343).
+ * In mirin the line stills only pulses.
  */
 
 import type { NativeEvent, NativeHostTransport } from "@mirinjs/metal";
@@ -43,6 +48,7 @@ export class HostRegistry {
   private readonly listeners = new Set<() => void>();
   private abilities: HostAbilities = NO_ABILITIES;
   private reduceMotion = false;
+  private batterySaver = false;
 
   /** Hear `host`'s protocol line and its end; it gets Reduce Motion now and on every change. */
   note<T extends Host>(host: T): T {
@@ -51,7 +57,7 @@ export class HostRegistry {
       const says = abilitiesOf(event);
       this.said.set(host, says);
       // Its spawn's value may be from before the last change: tell it the one in force.
-      if (says.pulse) host.setReduceMotion(this.reduceMotion);
+      if (says.pulse) host.setReduceMotion(this.reducesMotion());
       this.recount();
     });
     host.onClose(() => {
@@ -62,14 +68,30 @@ export class HostRegistry {
 
   /** Reduce Motion, as Settings says: every host that takes the line hears a change. */
   setReduceMotion(on: boolean): void {
-    if (on === this.reduceMotion) return;
-    this.reduceMotion = on;
-    for (const [host, says] of this.said) if (says.pulse) host.setReduceMotion(on);
+    this.tell(() => {
+      this.reduceMotion = on;
+    });
   }
 
-  /** Reduce Motion as last set, for a host's spawn options. */
+  /** Battery saver on or off: on, every breath holds still, as under Reduce Motion. */
+  setBatterySaver(on: boolean): void {
+    this.tell(() => {
+      this.batterySaver = on;
+    });
+  }
+
+  /** Reduce Motion as the hosts hear it (Settings', or battery saver's), for a host's spawn options. */
   reducesMotion(): boolean {
-    return this.reduceMotion;
+    return this.reduceMotion || this.batterySaver;
+  }
+
+  /** Make a change; every host that takes the line hears what it hears now, if that changed. */
+  private tell(change: () => void): void {
+    const was = this.reducesMotion();
+    change();
+    const now = this.reducesMotion();
+    if (now === was) return;
+    for (const [host, says] of this.said) if (says.pulse) host.setReduceMotion(now);
   }
 
   /** Forget every host heard so far (tests: one test's hosts never reach the next). */

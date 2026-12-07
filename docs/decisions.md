@@ -12289,3 +12289,16 @@ short words, as the rulebook is written.
 - **Cost:** a client that commits and only shows the change more than 3 frames later waits for its next request or
   the once-a-second look; none does today (a commit is what draws).
 - **Undo:** `state.wakes.poke()` in `startup.rs`'s display source, and `screen.quiet.stir()` for a frame drawn.
+
+### D1343. [battery-idle] Battery saver stills every breath (D1193's pause)
+
+- **Date:** 2026-12-07. `v10/battery-idle`. **Changes design.html's MO-5.**
+- **Question:** Keep Awake's steam breathed in battery saver too: 4 frames a second drawn by the bar's host (1.4 %
+  of a core in the VM) and 4 by the compositor, as long as Keep Awake is on. The owner keeps Keep Awake on, and
+  runs low-power on battery. D1193 left "the Battery Saver's pause" for later.
+- **Choice:** every host hears Reduce Motion while Settings says so or battery saver is on
+  (`HostRegistry.setBatterySaver`, followed with the glass in `boot/menus.tsx`); mirin's `pulse` holds still under
+  it. The shell's own motion (Control Center's tiles, the icons' fade, Andon's lamps) still follows Settings only:
+  it moves once on a change, never in a loop.
+- **Cost:** in battery saver nothing breathes; the steam still shows, still, as under Reduce Motion.
+- **Undo:** drop `hostAbilities.setBatterySaver` from `followBatterySaver` (`boot/look.ts`).
