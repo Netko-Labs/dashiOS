@@ -138,5 +138,5 @@ export function otherIconFile(path: string, other: OtherLook, look: Pick<IconLoo
     );
   }
   const face = logo(path, other, 896 * other.scale, 512, 512);
-  return pictureFile(name, tileWith(name, mode, look.host === "dock" ? "dock" : "solid", side, MARGIN, { defs: "", inside: "", light: "", face }));
+  return pictureFile(name, tileWith(name, mode, look.host === "dock" ? "dock" : "solid", side, MARGIN, { defs: "", inside: "", face }));
 }

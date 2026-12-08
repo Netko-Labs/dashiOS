@@ -4,8 +4,9 @@
  * running that aren't, then minimized windows, then the Trash (DK-4), a
  * 1 pt divider between each group. No light lies behind the icons (D1390):
  * each says what it is doing by the mark under it. A card that asks rings
- * the panel pink and dims the icons (sign.ts). Each icon reports the pointer
- * coming onto it, for the label and magnification (view.tsx keeps which one).
+ * the panel pink and dims the icons (sign.ts). Each icon, and the panel's
+ * glass, reports the pointer coming onto it, for the label and magnification
+ * (hover.ts keeps which one).
  */
 
 import { Frosted, GLASS, useColors } from "@dashi/ui";
@@ -18,21 +19,14 @@ import { slotKey } from "../keys.ts";
 import type { DockEntry, MinimizedEntry } from "../layout.ts";
 import { ASK_RIM, dockSign } from "../sign.ts";
 import type { TileStore } from "../tiles.ts";
+import type { Hovered } from "./hover.ts";
 import { Divider, DockIcon } from "./icon.tsx";
-import { AT_REST, isLit, type KeyState, keyState } from "./key-state.ts";
-import { magnified } from "./magnify.ts";
+import { AT_REST, type KeyState, keyState } from "./key-state.ts";
+import type { Magnified } from "./magnify.ts";
 import { iconRise, panelOpacity, type SlideState } from "./slide.tsx";
 
 /** The Trash's key among the Dock's icons. */
 export const TRASH_KEY = "dock:trash";
-
-/** The icon under the pointer: its key, its place in the row (dividers left out), its name and its bounds. */
-export interface Hovered {
-  key: string;
-  index: number;
-  name: string;
-  bounds: Bounds | null;
-}
 
 export interface DockPanelProps {
   /** The kept apps, in the order they show now (a dragged one moved). */
@@ -45,12 +39,14 @@ export interface DockPanelProps {
   badges: ReadonlyMap<string, Badge>;
   /** The Trash: whether it is full; null leaves it out (the taskbar has none). */
   trash: { full: boolean } | null;
-  /** The icon magnification grows round (magnify.ts); null: none. */
-  magnifyAt: number | null;
+  /** Each icon's magnification as it is drawn now (magnify-motion.ts), by its place in the row. */
+  magnifiedOf(index: number): Magnified;
   opacityOf(key: string): number;
   tiles: Pick<TileStore, "set"> | null;
   onPanel?: (bounds: Bounds) => void;
   onHover(hovered: Hovered | null, key: string): void;
+  /** The pointer came onto the panel's glass, or left it. */
+  onPanelHover?(inside: boolean): void;
   onPress(entry: DockEntry): void;
   onPointer(entry: DockEntry, place: number | null, centerX: number, event: PointerInfo): void;
   onMenu(key: string, centerX: number): void;
@@ -111,7 +107,7 @@ export function DockPanel(props: DockPanelProps) {
   const groups = keysOf(props);
   const hover = (key: string, index: number, name: string) => (hovered: boolean, bounds?: Bounds) =>
     props.onHover(hovered ? { key, index, name, bounds: bounds ?? null } : null, key);
-  const look = (index: number) => ({ magnified: magnified(index, props.magnifyAt), rise: iconRise(slid.rise, index) });
+  const look = (index: number) => ({ magnified: props.magnifiedOf(index), rise: iconRise(slid.rise, index) });
   const appIcon = (key: Key, entry: DockEntry) => {
     const kept = key.index < props.pinned.length;
     return (
@@ -121,7 +117,6 @@ export function DockPanel(props: DockPanelProps) {
         icon={entry.app.icon}
         running={key.running}
         state={key.state}
-        lit={isLit(key.running, key.state)}
         badge={entryBadge(props.badges, entry)}
         opacity={(kept ? props.opacityOf(entry.key) : 1) * dim}
         onPress={() => props.onPress(entry)}
@@ -159,7 +154,6 @@ export function DockPanel(props: DockPanelProps) {
       icon={key.icon}
       running={false}
       state={key.state}
-      lit={props.trash?.full === true}
       opacity={dim}
       onPress={props.onTrash}
       onMenu={props.onTrashMenu}
@@ -172,7 +166,7 @@ export function DockPanel(props: DockPanelProps) {
   const iconOf = (key: Key) => (key.entry ? appIcon(key, key.entry) : key.minimized ? windowIcon(key, key.minimized) : trashIcon(key));
   const rows = groups.filter((group) => group.length > 0);
   return (
-    <PanelGlass asking={asking} slid={slid} onPanel={props.onPanel} onOptions={props.onOptions}>
+    <PanelGlass asking={asking} slid={slid} onPanel={props.onPanel} onOptions={props.onOptions} onHover={props.onPanelHover}>
       {rows.flatMap((group, at) => [...(at > 0 ? [<Divider key={`divider-${at}`} />] : []), ...group.map(iconOf)])}
     </PanelGlass>
   );
@@ -184,12 +178,14 @@ function PanelGlass({
   slid,
   onPanel,
   onOptions,
+  onHover,
   children,
 }: {
   asking: boolean;
   slid: SlideState;
   onPanel?: ((bounds: Bounds) => void) | undefined;
   onOptions(x: number): void;
+  onHover?: ((inside: boolean) => void) | undefined;
   children: ReactNode;
 }) {
   const { attentionMark } = useColors();
@@ -199,6 +195,7 @@ function PanelGlass({
       testID="dock-panel"
       onContextMenu={(event) => onOptions(event.x)}
       {...(onPanel ? { onLayout: onPanel } : {})}
+      {...(onHover ? { onHoverChange: onHover } : {})}
       // Past the Dock's edge Metal reports nothing more, not even the release.
       style={{
         opacity: panelOpacity(slid),

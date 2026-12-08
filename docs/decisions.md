@@ -12634,3 +12634,96 @@ short words, as the rulebook is written.
 - **Cost:** a machine whose card falls off the bus in D3cold would show it now; the fallback is `d3cold_allowed` 0 on
   the card (D3hot), per review 62's step 7.
 - **Undo:** remove the `options` line.
+
+### D1410. [dock-hover] Icons lose Hotaru's light: the owner's call
+
+- **Date:** 2026-12-08. `v10/dock-hover`, reversible. The owner, on the laptop with `v10/night-merge` (31f2090)
+  installed: "let's work on fixing the dock, icon hover animations are buggy", then "why are icons still with light?
+  we dropped it since it diverges from the aesthetic, we should [use] other kinds of indicators." Review 63
+  (`dashi-0.10.0-review/63-dock-hover/`) has the before and the after.
+- **Choice:** no icon has a light, anywhere it shows (the Dock, the taskbar, the launcher, the apps grid, menus,
+  Alt-Tab, notifications, Settings): the colour the milk caught round a running glyph, its fade in and out, the lit
+  pictures and the code that drew them (`shared/icons/lib/hotaru.ts`, `lib/fade.ts`, `lightTone`, `setIconMotion`,
+  `HOTARU_FADE`, `IconLook.lit`, `isLit`, `TILE_GLASS.greyLight`) are deleted, not put behind a flag. Every icon is
+  one still picture per mode for each place and size. Nyūhaku stays as approved: the squircle, the milk, the glyph,
+  its contact shadow. design.html: IC-5 retired; GL-4, MO-2, AN-2, AN-4 and the icon pages say so.
+- **Supersedes:** D933 (the reflection's numbers) and D936 (two baked pictures per icon, cross-faded).
+- **Cost:** a running Dashi app is told by its mark alone, as another maker's always was. Other indicators are a
+  mockup for the owner (D1417).
+- **Undo:** revert the commit.
+
+### D1411. [dock-hover] The glyph's contact shadow stays: it is the tile's, not the light's
+
+- **Date:** 2026-12-08. `v10/dock-hover`, reversible.
+- **Question:** `hotaru.ts` held the contact shadow too. Is it part of the light?
+- **Choice:** no: every icon drew it, running or not, in the approved Nyūhaku frames. It moves to
+  `shared/icons/lib/contact.ts`, unchanged. The taskbar's bare glyph reached 256 units past its square for the light;
+  it reaches 32 now, enough for the shadow (σ 6, 6 down), so its picture is smaller and the glyph the same size.
+- **Cost:** none seen.
+- **Undo:** revert the commit.
+
+### D1412. [dock-hover] A full Trash is told by its own picture
+
+- **Date:** 2026-12-08. `v10/dock-hover`, reversible.
+- **Choice:** the Trash was lit while it held something, as well as drawn full (`trash-full`). Only the full picture
+  stays.
+- **Cost:** none.
+- **Undo:** revert the commit.
+
+### D1413. [dock-hover] mirin: an image keeps its picture while its new file loads
+
+- **Date:** 2026-12-08. mirin `v10-dock-hover`, by pull request, reversible.
+- **Question:** a Dock icon vanished for one to 25 frames whenever its file changed (a magnified size, the lit
+  picture, a mode switch). Review 63's frame trace of the Dock's host shows those frames drawn with the icon missing.
+- **Choice:** fixed in mirin, for any `Image` with an id (every node of a patching tree has one): sumi's `img` keeps
+  the picture it last drew and draws it in the image's box until the new source is read and decoded, as a browser's
+  `<img>` does; a failure still shows as one. And a retained subtree a view inside it was notified for while it drew
+  nothing (the picture was still loading) is built again, so the picture shows the frame it is in, not at the next
+  patch. Tests in sumi (`elements::img`) and mirin-metal (`media::image_tests`).
+- **Cost:** for a frame or more an image may show its old picture in its new box.
+- **Undo:** revert the mirin commit.
+
+### D1414. [dock-hover] A Dock icon's picture is drawn once, at the peak's size, and scaled by the GPU
+
+- **Date:** 2026-12-08. `v10/dock-hover`, reversible.
+- **Question:** the Dock asked for a picture of each icon at the size it was drawn: crossing a size step (48, 64)
+  as it grew was a new file to read, rasterize and upload, mid-motion.
+- **Choice:** `AppIcon`'s and `DashiIcon`'s `pictureSize` names the largest side an icon is drawn at; the Dock gives
+  the magnified peak's (62 for a 44 icon), so one file serves rest, the neighbours, the peak, the press and every size
+  in between, and the host scales it (a 64 pt picture drawn at 44: 0.69, well inside what bilinear filtering does
+  cleanly). The taskbar's glyph gives its rest size, so a press never changes its file either. Another maker's icon
+  goes the same way.
+- **Cost:** a slightly larger raster per Dock icon (182 px instead of 137 at rest, at scale 1.75).
+- **Undo:** revert the commit.
+
+### D1415. [dock-hover] The icon last under the pointer stays the one while the pointer is on the Dock
+
+- **Date:** 2026-12-08. `v10/dock-hover`, reversible.
+- **Question:** the frame trace shows the whole row back at rest for a frame between any two icons: the pointer left
+  one before it came onto the next (the gap between them), so nothing was hovered, every icon shrank, and the row
+  jumped back and forth. The label lost its place and waited its delay again.
+- **Choice:** `dock/lib/hover.ts`: the icon the pointer came onto last stays the one while the pointer is on the
+  panel's glass or on an icon (a magnified icon reaches above the glass); only off both is there none. Tested in
+  `test/dock-hover.test.tsx`.
+- **Cost:** in the gap beside the last icon, it stays magnified, as on macOS.
+- **Undo:** revert the commit.
+
+### D1416. [dock-hover] Magnification eases to its look over 120 ms, from where the row is drawn
+
+- **Date:** 2026-12-08. `v10/dock-hover`, reversible.
+- **Question:** each icon jumped to its new size in one frame. Metal tells a view only that the pointer is on it, not
+  where (D800), so magnification still goes by icon.
+- **Choice:** each icon's scale eases to its target over `MOTION.quick` (120 ms, ease-out cubic, never past it),
+  stepped at 60 Hz only while it moves, the first step at once; a new target starts from where every icon is drawn
+  (`magnify-motion.ts`). Its amounts are as they were (1.42, 1.18, a lift of 12). The label follows the icon as drawn.
+  Reduce Motion still turns magnification off (MO-3).
+- **Cost:** the Dock renders at 60 Hz for 120 ms after each move onto an icon.
+- **Undo:** revert the commit.
+
+### D1417. [dock-hover] Other indicators: a mockup for the owner, nothing built
+
+- **Date:** 2026-12-08. `v10/dock-hover`.
+- **Choice:** review 63's `indicators.html` shows four directions for running, in front, asking, minimized and
+  several windows (today's marks as the baseline), by day and by night over Mochi, in the Dock and the taskbar, with
+  "asking" measured. The owner picks; a later brief builds the pick.
+- **Undo:** none needed.

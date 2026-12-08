@@ -1,18 +1,18 @@
 /**
- * The tile on its 1024 canvas (design.html IC-1, IC-5; the Mochi set's `desk/src/lit.js` `litTileSVG` and
- * `nyuhaku/engine.js`), back to front: its shadow, outside it only · the solid ground and the deep milk (the solid
- * twin), or only the deep milk graded to sit on the Dock's own glass (the Dock twin, NY-4) · Hotaru's reflection
- * while the app runs · the soft part, blurred · the veil · the inner shade, the lit rim and the hairline · the glyph,
- * set 12 % larger, its contact shadow under it. The canvas reaches past the 1024 square so the shadow is never cut.
+ * The tile on its 1024 canvas (design.html IC-1; the Mochi set's `nyuhaku/engine.js`), back to front: its shadow,
+ * outside it only · the solid ground and the deep milk (the solid twin), or only the deep milk graded to sit on the
+ * Dock's own glass (the Dock twin, NY-4) · the soft part, blurred · the veil · the inner shade, the lit rim and the
+ * hairline · the glyph, set 12 % larger, its contact shadow under it. One still picture: a running app's icon is the
+ * same (IC-5, D1410). The canvas reaches past the 1024 square so the shadow is never cut.
  */
 
 import { GLASS, TILE_GLASS } from "@dashi/ui";
 import type { Dashicon } from "../types.ts";
+import { contactFilter } from "./contact.ts";
 import { layersSvg } from "./draw.ts";
-import { closeOf, contactFilter, haloFilter, REFLECTION } from "./hotaru.ts";
 import { squircle } from "./shapes.ts";
 import { spanOf } from "./span.ts";
-import { glyphTones, type IconMode, lightTone, sparkTones } from "./tones.ts";
+import { glyphTones, type IconMode, sparkTones } from "./tones.ts";
 
 /** The squircle on the 1024 canvas: a = 448 (IC-1). */
 export const TILE_PATH = squircle(512, 512, 448);
@@ -34,16 +34,15 @@ export const gradient = (id: string, stops: readonly (readonly [number, string, 
 /** Where a tile is drawn: opaque over its own ground, or over the Dock's glass. */
 export type TileHost = "solid" | "dock";
 
-/** A glyph ready to lay on glass: its defs, its soft part (behind the frost), its light (behind the veil) and its face. */
+/** A glyph ready to lay on glass: its defs, its soft part (behind the frost) and its face. */
 export interface GlyphParts {
   defs: string;
   inside: string;
-  light: string;
   face: string;
 }
 
-/** The glyph's paints, layers and lights for one tile; `level` is the reflection's share (0 off, RUNNING on). */
-export function glyphParts(icon: Dashicon, mode: IconMode, level: number, uid: string, sigma?: { sigma: number; gain: number }): GlyphParts {
+/** The glyph's paints and layers for one tile. */
+export function glyphParts(icon: Dashicon, mode: IconMode, uid: string): GlyphParts {
   const I = (name: string): string => `${uid}-${name}`;
   const glyph = glyphTones(icon.tile, mode);
   const spark = icon.spark ? sparkTones(icon.spark, icon.tile, mode) : null;
@@ -53,7 +52,7 @@ export function glyphParts(icon: Dashicon, mode: IconMode, level: number, uid: s
   const [top, foot] = spanOf(icon.layers);
   const span: [number, number] = [512 + (top - 512) * GLYPH_SCALE, 512 + (foot - 512) * GLYPH_SCALE];
   const M = TILE_GLASS[mode];
-  let defs =
+  const defs =
     gradient(
       I("face"),
       [
@@ -75,16 +74,8 @@ export function glyphParts(icon: Dashicon, mode: IconMode, level: number, uid: s
       : "") +
     `<filter id="${I("soft")}" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${TILE_GLASS.softBlur}"/></filter>` +
     contactFilter(I("contact"), icon.key, mode, mode === "light" ? glyph.shade : "black", M.contact);
-  let light = "";
-  if (level > 0) {
-    const p = REFLECTION[mode];
-    const tone = lightTone(icon.tile, icon.spark, mode);
-    const alpha = Math.min(1, p.alpha * level * (tone.neutral && mode === "dark" ? 0.7 : 1));
-    defs += haloFilter(I("glow"), tone.colour, alpha, sigma?.sigma ?? p.sigma, closeOf(icon.key, p.close), sigma?.gain ?? p.gain, p.keepOff);
-    light = `<g filter="url(#${I("glow")})">${grow(drawn.face)}</g>`;
-  }
   const face = drawn.face ? `<g filter="url(#${I("contact")})">${grow(drawn.face)}</g>` : "";
-  return { defs, inside: grow(drawn.inside), light, face };
+  return { defs, inside: grow(drawn.inside), face };
 }
 
 /** The tile's shadow, key then ambient, outside it only. */
@@ -123,24 +114,24 @@ export function dockLayers(mode: IconMode): { top: number; bottom: number } {
   return { top: deepFor(M.veil.top.alpha), bottom: deepFor(M.veil.foot.alpha) };
 }
 
-/** The glass under the glyph: the ground and deep milk (or the Dock's graded milk), the light, the soft part, the veil, the edge. */
-function glass(I: (name: string) => string, mode: IconMode, host: TileHost, parts: { inside: string; light: string }): string {
+/** The glass under the glyph: the ground and deep milk (or the Dock's graded milk), the soft part, the veil, the edge. */
+function glass(I: (name: string) => string, mode: IconMode, host: TileHost, parts: { inside: string }): string {
   const M = TILE_GLASS[mode];
   const ground =
     host === "solid"
       ? `<rect width="1024" height="1024" fill="${M.solid}"/><rect width="1024" height="1024" fill="${M.deep.colour}" fill-opacity="${M.deep.alpha}"/>`
       : `<rect width="1024" height="1024" fill="url(#${I("deep")})"/>`;
   const soft = parts.inside ? `<g filter="url(#${I("soft")})">${parts.inside}</g>` : "";
-  return `<g clip-path="url(#${I("tc")})">${ground}${parts.light}${soft}<rect width="1024" height="1024" fill="url(#${I("veil")})"/>${glassEdge(I, mode)}</g>`;
+  return `<g clip-path="url(#${I("tc")})">${ground}${soft}<rect width="1024" height="1024" fill="url(#${I("veil")})"/>${glassEdge(I, mode)}</g>`;
 }
 
 /**
  * The whole tile as one SVG, `size` px wide (its canvas, `margin` round the 1024 square for the shadow: the icon theme's
  * pictures keep to the square, as other apps' icons do).
  */
-export function tileSvg(icon: Dashicon, mode: IconMode, level: number, host: TileHost, size: number, margin = MARGIN): string {
-  const uid = `${icon.key}-${mode}-${host}-${level > 0 ? "on" : "off"}`;
-  return tileWith(uid, mode, host, size, margin, glyphParts(icon, mode, level, uid));
+export function tileSvg(icon: Dashicon, mode: IconMode, host: TileHost, size: number, margin = MARGIN): string {
+  const uid = `${icon.key}-${mode}-${host}`;
+  return tileWith(uid, mode, host, size, margin, glyphParts(icon, mode, uid));
 }
 
 /** The tile with what lies on it: a Dashi glyph's parts, or another maker's logo (others.ts) as its face. */

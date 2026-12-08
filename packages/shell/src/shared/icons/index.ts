@@ -3,10 +3,9 @@ export { dashiconKey, dashiconPath, iconFile, pictureFile } from "./files.ts";
 export { parseDashicon } from "./format.ts";
 export { DashiIcon, type DashiIconProps } from "./icon.tsx";
 export { globMatches, KNOWN_ICONS, type KnownApp, knownApp, knownApps } from "./known.ts";
-export { HOTARU_FADE, setIconMotion } from "./lib/fade.ts";
 export type { DashiconSource, IconLayer, IconShape } from "./lib/schema.ts";
 export type { IconMode } from "./lib/tones.ts";
-export { glyphTones, lightTone } from "./lib/tones.ts";
+export { glyphTones } from "./lib/tones.ts";
 export { type IconShapeMeasure, MEASURE_SIDE, shapeOf } from "./measure.ts";
 export { coderOf, measureArgs, measureIcon } from "./measure-run.ts";
 export {

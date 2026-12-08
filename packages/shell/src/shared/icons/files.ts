@@ -1,8 +1,7 @@
 /**
- * Icons as files the Metal host draws (design.html IC-5: "two baked pictures per icon, off and on, for each mode"):
- * each look's SVG is written once to the cache (`dashi/icons`, named by what it shows and its markup's hash, so a new
- * drawing is a new file) and its path kept, as file-icons.ts does for files. The host rasterizes each once and keeps
- * it; cross-fading two of them (off and on) costs nothing per frame.
+ * Icons as files the Metal host draws (design.html IC-5: one still picture per icon for each mode, D1410): each look's
+ * SVG is written once to the cache (`dashi/icons`, named by what it shows and its markup's hash, so a new drawing is a
+ * new file) and its path kept, as file-icons.ts does for files. The host rasterizes each once and keeps it.
  */
 
 import { existsSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
@@ -54,12 +53,12 @@ const looks = new Map<string, string>();
 /** Where the picture of icon `key` in `look` is on disk, written the first time it is asked for. */
 export function iconFile(key: string, look: IconLook, cacheDir: string = cacheHome()): string {
   const { drawing, side } = drawingOf(look);
-  const memo = `${cacheDir}\n${key}-${look.mode}-${look.host}-${look.lit}-${drawing}-${side}`;
+  const memo = `${cacheDir}\n${key}-${look.mode}-${look.host}-${drawing}-${side}`;
   const known = looks.get(memo);
   if (known) return known;
   const icon = dashicon(key) ?? dashicon(GENERIC);
   if (!icon) return "";
-  const path = pictureFile(`${icon.key}-${look.mode}-${look.host}-${look.lit ? "on" : "off"}-${drawing}-${side}`, iconSvg(icon, look), cacheDir);
+  const path = pictureFile(`${icon.key}-${look.mode}-${look.host}-${drawing}-${side}`, iconSvg(icon, look), cacheDir);
   looks.set(memo, path);
   return path;
 }
