@@ -44,11 +44,11 @@ test("the surface keeps room above the panel for the tallest icon and its label;
 
 test("the label sits over the icon as drawn: higher when it is magnified", () => {
   const hovered = { key: "notes", index: 2, name: "Notes", bounds: { x: 100, y: 0, width: 48, height: 60 } };
-  const rest = labelAim(hovered, false);
-  const grown = labelAim(hovered, true);
+  const rest = labelAim(hovered, AT_REST);
+  const grown = labelAim(hovered, magnified(2, 2));
   expect(rest).toEqual({ name: "Notes", centerX: 124, iconTop: DOCK_HEIGHT - DOCK.paddingTop });
   expect(grown?.iconTop).toBe(DOCK_HEIGHT - DOCK.paddingTop + magnifyHeadroom(DOCK.icon));
-  expect(labelAim({ ...hovered, bounds: null }, true)).toBeNull();
+  expect(labelAim({ ...hovered, bounds: null }, magnified(2, 2))).toBeNull();
 });
 
 const update = (body: unknown[], sender = ":1.42") => ({ body, sender });

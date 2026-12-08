@@ -24,9 +24,9 @@ export interface ThemeJob {
 
 /** The SVG an icon is drawn from at `px` in the theme. */
 export function themeSvg(icon: Dashicon, px: number): string {
-  if (px <= 16) return smallSvg(icon, 16, "light", 0, px);
-  if (px <= 32) return smallSvg(icon, 32, "light", 0, px);
-  return tileSvg(icon, "light", 0, "solid", px, 0);
+  if (px <= 16) return smallSvg(icon, 16, "light", px);
+  if (px <= 32) return smallSvg(icon, 32, "light", px);
+  return tileSvg(icon, "light", "solid", px, 0);
 }
 
 /** Every PNG one icon has in the theme. */

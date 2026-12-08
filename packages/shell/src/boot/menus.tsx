@@ -16,7 +16,6 @@ import { extraEntries, type Menus, namePopoverFloor, type StatusMenuAction, star
 import type { Notifications } from "../notifications/index.ts";
 import { chargeTarget, powerOffReason } from "../power/index.ts";
 import type { App } from "../shared/apps/index.ts";
-import { setIconMotion } from "../shared/icons/index.ts";
 import { isPaneId } from "../shared/settings/index.ts";
 import { startAppMixer } from "../sound/index.ts";
 import { barHeightNow } from "../theme.ts";
@@ -91,10 +90,8 @@ export function startMachine(needs: MachineNeeds): Machine {
   // An applet's pick of the power mode is the same as one in Control Center.
   needs.programs.appletPower.connect(laptop.modes);
   const autoRefresh = late.set("autoRefresh", startAutoRefresh(needs));
-  // Control Center's tiles step their corners and pages only while Reduce Motion is off (@dashi/ui panel/motion.ts);
-  // so does the icons' running fade (Hotaru, IC-5).
+  // Control Center's tiles step their corners and pages only while Reduce Motion is off (@dashi/ui panel/motion.ts).
   setControlMotion(() => needs.look.state.reduceMotion);
-  setIconMotion(() => needs.look.state.reduceMotion);
   const chargeLimit = (): number | null => {
     if (!laptop.store.getSnapshot().knobs.has("charge-limit")) return null;
     const target = chargeTarget(settingsStore.getSnapshot().data.power, new Date()).percent;

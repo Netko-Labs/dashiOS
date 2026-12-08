@@ -85,27 +85,25 @@ describe("the .dashicon files (IC-4)", () => {
   });
 });
 
-describe("the pictures (IC-1, IC-5, IC-6)", () => {
+describe("the pictures (IC-1, IC-6)", () => {
   const files = must("files");
 
-  test("a tile is the squircle with its glyph; running adds Hotaru's light, never a lamp", () => {
-    const off = iconSvg(files, { mode: "light", lit: false, host: "solid", size: 48 });
-    const on = iconSvg(files, { mode: "light", lit: true, host: "solid", size: 48 });
-    expect(off).toStartWith("<svg");
-    expect(off).not.toContain("-glow");
-    expect(on).toContain("-glow");
-    expect(
-      on
-        .replace(/-on-/g, "-off-")
-        .replace(/<filter id="[^"]+-glow"[\s\S]*?<\/filter>/, "")
-        .replace(/<g filter="url\(#[^)]+-glow\)">[\s\S]*?<\/g><\/g>/, ""),
-    ).not.toContain("glow");
+  test("a tile is the squircle with its glyph and no light: one still picture, running or not (D1410)", () => {
+    for (const mode of ["light", "dark"] as const) {
+      for (const host of ["solid", "dock", "bare"] as const) {
+        for (const size of [10, 16, 44, 62]) {
+          const svg = iconSvg(files, { mode, host, size });
+          expect(svg).toStartWith("<svg");
+          expect(svg).not.toMatch(/glow|-on-|-on"|-off/);
+        }
+      }
+    }
   });
 
   test("by day milk, by night smoke over black; the Dock's twin lets the Dock's glass through", () => {
-    const day = iconSvg(files, { mode: "light", lit: false, host: "solid", size: 48 });
-    const night = iconSvg(files, { mode: "dark", lit: false, host: "solid", size: 48 });
-    const dock = iconSvg(files, { mode: "light", lit: false, host: "dock", size: 48 });
+    const day = iconSvg(files, { mode: "light", host: "solid", size: 48 });
+    const night = iconSvg(files, { mode: "dark", host: "solid", size: 48 });
+    const dock = iconSvg(files, { mode: "light", host: "dock", size: 48 });
     expect(day).toContain('fill="#FCFCFE" fill-opacity="0.6"');
     expect(night).toContain('fill="#212125" fill-opacity="0.86"');
     expect(dock).not.toContain('fill="#E8E9ED"');
@@ -117,9 +115,7 @@ describe("the pictures (IC-1, IC-5, IC-6)", () => {
     expect(drawingOf({ host: "solid", size: 16 }).drawing).toBe("small32");
     expect(drawingOf({ host: "solid", size: 10 }).drawing).toBe("small16");
     expect(drawingOf({ host: "bare", size: 24 }).drawing).toBe("bare");
-    expect(iconSvg(files, { mode: "light", lit: false, host: "solid", size: 16 })).toContain('viewBox="0 0 32 32"');
-    // The 16 never lights (IC-5): no light at 16 px.
-    expect(iconSvg(files, { mode: "light", lit: true, host: "solid", size: 10 })).not.toContain('-g"');
+    expect(iconSvg(files, { mode: "light", host: "solid", size: 16 })).toContain('viewBox="0 0 32 32"');
   });
 
   test("a picture's canvas is laid over the tile's box: the tile fills the box, the shadow round it", () => {
@@ -127,7 +123,7 @@ describe("the pictures (IC-1, IC-5, IC-6)", () => {
     const frame = frameOf("tile", 44);
     expect(frame.side).toBeCloseTo(62.857, 3);
     expect(frame.offset).toBeCloseTo(-9.429, 3);
-    expect(frameOf("bare", 24).side).toBeCloseTo(60, 6);
+    expect(frameOf("bare", 24).side).toBeCloseTo((24 * 1088) / 1024 / 0.6, 6);
   });
 });
 
@@ -141,12 +137,12 @@ describe("the files the host draws", () => {
   test("each look is written once to the cache, and asked again gives the same file", () => {
     const cache = mkdtempSync(join(tmpdir(), "dashi-icons-"));
     try {
-      const look = { mode: "dark", lit: true, host: "dock", size: 44 } as const;
+      const look = { mode: "dark", host: "dock", size: 44 } as const;
       const first = iconFile("calendar", look, cache);
-      expect(first).toStartWith(join(cache, "dashi", "icons", "calendar-dark-dock-on-tile-"));
+      expect(first).toStartWith(join(cache, "dashi", "icons", "calendar-dark-dock-tile-"));
       expect(iconFile("calendar", look, cache)).toBe(first);
       expect(readFileSync(first, "utf8")).toContain("<svg");
-      expect(iconFile("no-such-icon", look, cache)).toContain("generic-dark-dock-on");
+      expect(iconFile("no-such-icon", look, cache)).toContain("generic-dark-dock-tile-");
       expect(readdirSync(join(cache, "dashi", "icons")).filter((name) => name.endsWith(".tmp"))).toEqual([]);
     } finally {
       rmSync(cache, { recursive: true, force: true });

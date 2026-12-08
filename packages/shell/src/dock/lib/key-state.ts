@@ -1,8 +1,8 @@
 /**
  * What a Dock or taskbar key says, with no light behind it (design.html AN-2, AN-3; decisions.md D1390): its state
  * from its windows and what the Dock knows (in front, asking, every window minimized), the mark under it (the Dock's
- * dot, the taskbar's dashes: long for the window in front, pink for one that asks), and whether its icon is lit
- * (Hotaru, IC-5). Pure.
+ * dot, the taskbar's dashes: long for the window in front, pink for one that asks). The icon itself never changes with
+ * its state but for the minimized glyph's 55 % (no light, D1410). Pure.
  */
 
 import type { DockItem } from "../../apps.ts";
@@ -27,9 +27,6 @@ export function keyState(item: Pick<DockItem, "windows">, attention: boolean): K
   const shown = item.windows.filter((window) => !window.minimized);
   return { front: shown.some((window) => window.activated), attention, minimized: item.windows.length > 0 && shown.length === 0 };
 }
-
-/** Hotaru: a Dashi app's icon is lit while the app runs and shows (minimized, it isn't). */
-export const isLit = (running: boolean, state: KeyState): boolean => running && !state.minimized;
 
 /** The mark under a key: the Dock's dot (4, the app in front 10) or the taskbar's dash (6, the window in front 16). */
 export function keyMark(state: KeyState, place: KeyPlace): { width: number; pink: boolean; strong: boolean } {

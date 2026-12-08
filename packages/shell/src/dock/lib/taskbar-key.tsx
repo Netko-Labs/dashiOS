@@ -1,7 +1,7 @@
 /**
  * One app's key on the taskbar (design.html AN-2, AN-5; the Mochi set's `desk/src/bar.js` `appHTML`): a column the
- * bar's height, the glyph alone on the bar's glass, no light behind it (D1390): lit while the app runs (Hotaru), at
- * 55 % when every window is minimized, the kit's one press while held or while a file is dragged over it; and its
+ * bar's height, the glyph alone on the bar's glass, no light behind it or on it (D1390, D1410): at 55 % when every
+ * window is minimized, the kit's one press while held or while a file is dragged over it; and its
  * marks: a dash per window, three at most, the first long for the window in front or one that asks (pink). A file
  * resting over it brings the app's window forward after 600 ms.
  */
@@ -13,7 +13,7 @@ import { AppIcon } from "../../shared/apps/index.ts";
 import { TASKBAR } from "../../theme.ts";
 import type { Badge } from "../badges.ts";
 import { MINIMIZED } from "./icon.tsx";
-import { isLit, keyMark, keyState } from "./key-state.ts";
+import { keyMark, keyState } from "./key-state.ts";
 import { TaskbarCount } from "./taskbar-badge.tsx";
 import { MAX_MARKS, type TaskbarKey } from "./taskbar-model.ts";
 
@@ -141,7 +141,7 @@ export function TaskbarKeyView(props: TaskbarKeyProps) {
           opacity: rise.opacity * (state.minimized ? MINIMIZED : 1),
         }}
       >
-        <AppIcon source={entry.app.icon} host="bare" lit={isLit(running, state)} style={{ width: glyph, height: glyph }} />
+        <AppIcon source={entry.app.icon} host="bare" pictureSize={TASKBAR.glyph} style={{ width: glyph, height: glyph }} />
       </View>
       <KeyFoot name={entry.app.name} count={marks} mark={mark} top={marksTop} progress={badge?.progress} />
       {badge?.count ? (

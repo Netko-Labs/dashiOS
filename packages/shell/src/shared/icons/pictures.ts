@@ -1,12 +1,12 @@
 /**
- * An icon's picture for one look (design.html IC-1, IC-5, IC-6): the tile on its 1024 drawing, the 32 or 16 px
- * drawing below a size, or the glyph alone for the taskbar; Light or Dark, off or running (Hotaru). Each is an SVG the
- * Metal host rasterizes once at twice its size and caches (resvg, as Chrome draws the Mochi set's frames), so nothing is
- * live. Its canvas reaches past the tile (the shadow, the light), so `frame` says how to lay it over a tile's box.
+ * An icon's picture for one look (design.html IC-1, IC-6): the tile on its 1024 drawing, the 32 or 16 px drawing below
+ * a size, or the glyph alone for the taskbar; Light or Dark. One still picture per mode, running or not (IC-5, D1410).
+ * Each is an SVG the Metal host rasterizes once at twice its size and caches (resvg, as Chrome draws the Mochi set's
+ * frames), so nothing is live. Its canvas reaches past the tile (the shadow), so `frame` says how to lay it over a
+ * tile's box.
  */
 
 import { BARE_MARGIN, BARE_SHARE, bareSvg } from "./lib/bare.ts";
-import { RUNNING } from "./lib/hotaru.ts";
 import { smallSvg } from "./lib/small.ts";
 import { MARGIN, tileSvg } from "./lib/tile.ts";
 import type { Dashicon, IconLook } from "./types.ts";
@@ -48,15 +48,14 @@ export function frameOf(drawing: Drawing, size: number): { side: number; offset:
 /** The SVG for `icon` in `look`. */
 export function iconSvg(icon: Dashicon, look: IconLook): string {
   const { drawing, side } = drawingOf(look);
-  const level = look.lit ? RUNNING : 0;
   switch (drawing) {
     case "bare":
-      return bareSvg(icon, look.mode, look.lit, side);
+      return bareSvg(icon, look.mode, side);
     case "small32":
-      return smallSvg(icon, 32, look.mode, level, side);
+      return smallSvg(icon, 32, look.mode, side);
     case "small16":
-      return smallSvg(icon, 16, look.mode, 0, side);
+      return smallSvg(icon, 16, look.mode, side);
     default:
-      return tileSvg(icon, look.mode, level, look.host === "dock" ? "dock" : "solid", side);
+      return tileSvg(icon, look.mode, look.host === "dock" ? "dock" : "solid", side);
   }
 }

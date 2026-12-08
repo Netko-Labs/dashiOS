@@ -7,7 +7,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { lightColors } from "@dashi/ui";
 import { type NativeRoot, render, type Toplevel } from "@mirinjs/metal";
-import { AT_REST, isLit, keyMark, keyState } from "../src/dock/lib/key-state.ts";
+import { AT_REST, keyMark, keyState } from "../src/dock/lib/key-state.ts";
 import { TaskbarKeyView } from "../src/dock/lib/taskbar-key.tsx";
 import { taskbarCenters, taskbarClick, taskbarKeys } from "../src/dock/lib/taskbar-model.ts";
 import { iconPath } from "../src/shared/apps/index.ts";
@@ -25,13 +25,11 @@ afterEach(() => {
 });
 
 describe("a key's state and its mark (AN-2, AN-3)", () => {
-  test("in front, minimized, lit while the app runs and shows (Hotaru)", () => {
+  test("in front, minimized", () => {
     const front = keyState({ windows: [window(1, { activated: true })] }, false);
     expect(front).toEqual({ front: true, attention: false, minimized: false });
     const hidden = keyState({ windows: [window(1, { minimized: true })] }, false);
     expect(hidden.minimized).toBe(true);
-    expect(isLit(true, front)).toBe(true);
-    expect(isLit(true, hidden)).toBe(false);
   });
 
   test("the Dock's dot is long in front and pink when a window asks; the taskbar's dash the same, long while it asks", () => {
@@ -64,7 +62,7 @@ describe("a key's state and its mark (AN-2, AN-3)", () => {
     const tree = host.trees.at(-1) ?? "";
     expect(root.nodeId("taskbar-Files-attention")).toBeDefined();
     expect(tree).toContain(lightColors.attentionMark);
-    // One picture: the glyph (its own reflection, Hotaru, is inside it); no light lies under it.
+    // One picture: the glyph, as still as at rest (D1410); no light lies under it.
     expect(tree.match(/"type":"image"/g) ?? []).toHaveLength(1);
   });
 });

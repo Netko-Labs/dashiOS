@@ -1,5 +1,5 @@
 /**
- * The app icon's tile (design.html "Icons": IC-1, IC-5, IC-6): Nyūhaku's milk glass by day and its smoke over true
+ * The app icon's tile (design.html "Icons": IC-1, IC-6): Nyūhaku's milk glass by day and its smoke over true
  * black by night, the layers behind and round every glyph, back to front: the tile's shadow, outside it only; the solid
  * ground (`solid`, where the tile isn't laid over a blur); the deep milk; the soft part, blurred; the veil; the inner
  * shade; the lit rim and the hairline; then the glyph's contact shadow. Values only, from the Mochi set's engine
@@ -36,8 +36,6 @@ export interface TileGlassTone {
   shadow: readonly (readonly [number, number, number])[];
   /** The glyph's contact shadow's α (by day in its deepest tone, by night black). */
   contact: number;
-  /** What the milk round a running glyph with no hue of its own catches (Hotaru, IC-5): a cool grey. */
-  greyLight: string;
 }
 
 export const TILE_GLASS = {
@@ -54,7 +52,6 @@ export const TILE_GLASS = {
       [45, 32, 0.1],
     ],
     contact: 0.26,
-    greyLight: "#9DADBE",
   },
   dark: {
     deep: { colour: "#212125", alpha: 0.86 },
@@ -69,7 +66,6 @@ export const TILE_GLASS = {
       [45, 32, 0.4],
     ],
     contact: 0.5,
-    greyLight: "#D8DAE0",
   },
   /** The soft part's blur (σ on the 1024 canvas). */
   softBlur: 9,

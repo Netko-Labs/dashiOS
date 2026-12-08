@@ -1,11 +1,11 @@
 /**
  * An icon's colours, walked from Ristretto's two tones of the colour its file names (the Mochi set's
- * `desk/src/nyuhaku/palette.js` and `lit.js`, Ristretto's "gentle" gradient): the glyph's top, middle and foot, its
- * soft part and the shade its contact shadow takes by day; a spark's (a named colour, or the tile's own hue stepped
- * until it holds 3.3:1 on the glyph: Terminal's cursor); and Hotaru's light (IC-5), the glyph's hue.
+ * `desk/src/nyuhaku/palette.js`, Ristretto's "gentle" gradient): the glyph's top, middle and foot, its soft part and
+ * the shade its contact shadow takes by day; and a spark's (a named colour, or the tile's own hue stepped until it
+ * holds 3.3:1 on the glyph: Terminal's cursor).
  */
 
-import { contrastRatio, hexToOklch, maxChroma, oklchToHex, RISTRETTO, type RistrettoName, TILE_GLASS } from "@dashi/ui";
+import { contrastRatio, hexToOklch, maxChroma, oklchToHex, RISTRETTO, type RistrettoName } from "@dashi/ui";
 
 export type IconMode = "light" | "dark";
 
@@ -79,22 +79,4 @@ export function sparkTones(spark: RistrettoName | "own", tile: RistrettoName, mo
   const c = Math.min(o.C * 0.5, 0.08);
   const at = hex(L, c, o.H);
   return { top: hex(L + 0.01 * -direction, c, o.H), mid: at, bottom: at, soft: at, shade: at };
-}
-
-/** Hotaru's light in one mode (IC-5): the reflection's tone, [L, ×C, the most chroma]. */
-const LIGHT_TONE: Readonly<Record<IconMode, readonly [number, number, number]>> = {
-  light: [0.62, 1.35, 0.26],
-  dark: [0.76, 1.25, 0.3],
-};
-
-/**
- * The colour the milk round a running glyph catches: the glyph's own hue (a grey glyph with a spark, its spark's),
- * lighter and fuller by night; a glyph with no hue of its own, a cool grey.
- */
-export function lightTone(tile: RistrettoName, spark: RistrettoName | "own" | undefined, mode: IconMode): { colour: string; neutral: boolean } {
-  let o = hexToOklch(glyphTones(tile, mode).mid);
-  if (o.C < 0.03 && spark !== undefined && spark !== "own") o = hexToOklch(sparkTones(spark, tile, mode).mid);
-  if (o.C < 0.03) return { colour: TILE_GLASS[mode].greyLight, neutral: true };
-  const [l, k, most] = LIGHT_TONE[mode];
-  return { colour: hex(l, Math.min(o.C * k, most), o.H), neutral: false };
 }

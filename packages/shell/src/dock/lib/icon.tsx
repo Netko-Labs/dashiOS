@@ -1,10 +1,11 @@
 /**
- * One icon in the Dock and the thin divider between its groups: the tile (IC-1) on the Dock's glass, lit while its app
- * runs (Hotaru, IC-5), an app's count and its download (DK-3, badges.ts), the mark under it (AN-2: a dot while it
+ * One icon in the Dock and the thin divider between its groups: the tile (IC-1) on the Dock's glass, one still
+ * picture whether its app runs or not (D1410), an app's count and its download (DK-3, badges.ts), the mark under it (AN-2: a dot while it
  * runs, long for the app in front, pink when a window asks), and the pointer, hover and right-click it reports
  * (view.tsx decides what those do). No light lies behind it (D1390): held, or with files dragged over it, it is the
  * kit's one press. Magnified (DK-6) it is drawn bigger and lifted; its box grows with it, so the row widens and a press
- * lands on the icon drawn under the pointer.
+ * lands on the icon drawn under the pointer. Its picture is drawn once at the magnified peak's size and scaled by the
+ * GPU at every size in between, so growing never asks for another file (D1414).
  */
 
 import { CLEAR, GLASS, KEYCAP, Keycap, pill, pressInset, SPACE, TYPE, useColors, usePressWeight, useSolidTwin, WEIGHT } from "@dashi/ui";
@@ -15,12 +16,15 @@ import { AppIcon } from "../../shared/apps/index.ts";
 import { DOCK } from "../../theme.ts";
 import type { Badge } from "../badges.ts";
 import { AT_REST as KEY_AT_REST, type KeyState, keyMark } from "./key-state.ts";
-import { AT_REST, type Magnified, magnifiedSize } from "./magnify.ts";
+import { AT_REST, type Magnified, magnifiedSize, pictureSide } from "./magnify.ts";
 
 const SETTLED = { offset: 0, opacity: 1 } as const;
 
 /** A key whose every window is minimized: the glyph at 55 %, its dot alone (AN-2). */
 export const MINIMIZED = 0.55;
+
+/** The one size every Dock icon's picture is drawn at: the magnified peak's (D1414). */
+const PICTURE_SIDE = pictureSide(DOCK.icon);
 
 /** The divider between the Dock's groups. */
 export function Divider() {
@@ -54,8 +58,6 @@ export interface DockIconProps {
   running: boolean;
   /** What its mark says (AN-2): the window in front, a window that asks, every window minimized. */
   state?: KeyState;
-  /** Its app runs and shows (Hotaru, IC-5); the Trash: it holds something. */
-  lit?: boolean;
   opacity?: number;
   onPress: () => void;
   /** The pointer's phases on the icon, with the icon's center. */
@@ -91,7 +93,6 @@ export function DockIcon({
   icon,
   running,
   state = KEY_AT_REST,
-  lit = false,
   opacity = 1,
   onPress,
   onPointer,
@@ -142,7 +143,7 @@ export function DockIcon({
         <View style={{ marginLeft: inset, marginTop: inset }}>
           <AppIcon
             source={icon}
-            lit={lit}
+            pictureSize={PICTURE_SIDE}
             host={host}
             style={{ width: size - 2 * inset, height: size - 2 * inset, opacity: state.minimized ? MINIMIZED * opacity : opacity }}
           />

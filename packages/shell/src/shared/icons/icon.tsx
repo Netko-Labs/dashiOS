@@ -1,13 +1,13 @@
 /**
- * One of Dashi's icons, drawn (design.html IC-1, IC-5, IC-6): its picture for the mode in use, laid so the tile fills
- * the box it is given (its shadow and its light reach past the box), and while its app runs the running picture
- * cross-faded over it (240 ms in, 180 ms out). Each picture is a file the host rasterizes once (files.ts).
+ * One of Dashi's icons, drawn (design.html IC-1, IC-6): its picture for the mode in use, laid so the tile fills the box
+ * it is given (its shadow reaches past the box). One still picture per mode, running or not (IC-5, D1410). Each picture
+ * is a file the host rasterizes once (files.ts); a box that changes size (the Dock's magnification) names the largest
+ * it is drawn at, `pictureSize`, so one file serves every size and the GPU scales it (D1414).
  */
 
 import { useDark } from "@dashi/ui";
 import { Image, View } from "@mirinjs/metal";
 import { iconFile } from "./files.ts";
-import { useLitFade } from "./lib/fade.ts";
 import { drawingOf, frameOf } from "./pictures.ts";
 import type { IconLook } from "./types.ts";
 
@@ -16,28 +16,21 @@ export interface DashiIconProps {
   name: string;
   /** The tile's side (a bare glyph's box), in points. */
   size: number;
-  /** Its app runs (the Trash: it holds something): Hotaru's reflection. */
-  lit?: boolean;
+  /** The largest side it is drawn at, when it changes size: its picture is drawn for that and scaled. `size` when left out. */
+  pictureSize?: number;
   /** Over its own ground (the default), on the Dock's glass, or the glyph alone (the taskbar). */
   host?: IconLook["host"];
   opacity?: number;
 }
 
-export function DashiIcon({ name, size, lit = false, host = "solid", opacity = 1 }: DashiIconProps) {
+export function DashiIcon({ name, size, pictureSize = size, host = "solid", opacity = 1 }: DashiIconProps) {
   const mode = useDark() ? "dark" : "light";
-  const shown = useLitFade(lit);
-  const { side, offset } = frameOf(drawingOf({ host, size }).drawing, size);
-  const place = { position: "absolute", left: offset, top: offset, width: side, height: side } as const;
-  const picture = (on: boolean, share: number) => (
-    <View style={place}>
-      <Image source={iconFile(name, { mode, lit: on, host, size })} style={{ width: side, height: side, opacity: share }} />
-    </View>
-  );
-  // At rest one picture; between, each at its share, so neither the shadow nor the milk doubles.
+  const { side, offset } = frameOf(drawingOf({ host, size: pictureSize }).drawing, size);
   return (
     <View style={{ width: size, height: size, opacity }}>
-      {shown < 1 ? picture(false, 1 - shown) : null}
-      {shown > 0 ? picture(true, shown) : null}
+      <View style={{ position: "absolute", left: offset, top: offset, width: side, height: side }}>
+        <Image source={iconFile(name, { mode, host, size: pictureSize })} style={{ width: side, height: side }} />
+      </View>
     </View>
   );
 }
