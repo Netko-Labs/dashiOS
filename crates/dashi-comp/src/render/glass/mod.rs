@@ -51,6 +51,7 @@ pub(crate) use element::{Clip, GlassElement};
 pub(crate) use frost::frost;
 use params::Pane;
 pub(crate) use params::{GlassParams, GlassReply};
+pub(crate) use place::Motion;
 pub(crate) use screen::{frost_capture, frost_screen};
 pub(crate) use stats::Stats;
 pub(crate) use style::{GlassStyleParams, Level, Style};
