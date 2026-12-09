@@ -23,12 +23,12 @@ async function sent(element: React.ReactNode): Promise<Node> {
 
 test("a caption's shortcut stays after its last word when the sentence wraps", async () => {
   // Desktop & Dock at a small width: the sentence wrapped as one block and the keys sat at its right, half way up.
-  const caption = await sent(<Caption keys="⌃↑">Swipe sideways with three fingers to change desktops. Overview shows them all, on</Caption>);
+  const caption = await sent(<Caption keys="⌃↑">Swipe sideways with three fingers or more to change desktops. Overview shows them all, on</Caption>);
   expect(caption.props).toMatchObject({ direction: "row", wrap: true });
   const pieces = (caption.children ?? []).filter(isNode);
   // A piece a word, so the row breaks between any two; the last word and the keys are one piece that never breaks.
   expect(pieces.slice(0, 3).map(textOf)).toEqual(["Swipe", "sideways", "with"]);
-  expect(pieces).toHaveLength(13);
+  expect(pieces).toHaveLength(15);
   const last = pieces.at(-1);
   expect(last?.props).toMatchObject({ direction: "row", shrink: false });
   const inLast = (last?.children ?? []).filter(isNode);

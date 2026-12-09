@@ -27,7 +27,8 @@ pub(crate) const BAR_HEIGHT: i32 = 28;
 /// Dashi's window controls ("Shapes", as 0.1.0 drew them, and as
 /// packages/shell/src/appearance/gtk-css.ts gives GTK apps): a circle closes,
 /// a bar minimizes, a rounded square zooms; centers 20 px apart from 20 px in,
-/// asleep in ink inside one pebble until one is reached (M4, D1192).
+/// asleep in ink straight on the bar until one is reached (M4, D1192;
+/// no pebble since D1450).
 const FIRST_LIGHT_X: f32 = 20.0;
 const LIGHT_STEP: f32 = 20.0;
 /// How far from a control's center a press still lands on it.

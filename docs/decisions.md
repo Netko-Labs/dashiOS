@@ -8756,7 +8756,7 @@ short words, as the rulebook is written.
   none looks broken.
 - **Undo:** `glass-clients {others: false}` from the shell by default.
 
-### D732. An app's bare blur region: a blur, no tint
+### D732. An app's bare blur region: a blur, no tint (its last clause superseded by D1452)
 
 - **Date:** 2026-11-25. `v10/glass-comp`.
 - **Choice:** a surface with a blur region and no dashi_glass panes (foot, kitty) is blurred in each
@@ -11697,7 +11697,7 @@ short words, as the rulebook is written.
   the older drawing.
 - **Undo:** revert the M6 commit.
 
-### D1192. The window's shapes sleep in ink inside one pebble and light one at a time, when reached
+### D1192. The window's shapes sleep in ink inside one pebble and light one at a time, when reached (superseded by D1450)
 
 - **Date:** 2026-12-02. `v10/r-motion` (M4; the owner asked to see it built; the brand roast's `mock-shapes`).
   **Changes design.html's Title bars table and Window chrome.**
@@ -11983,7 +11983,7 @@ short words, as the rulebook is written.
 - **Undo:** give `ClockColours` no writer (controller.tsx): every plate is the wash again; the tokens back to steps
   35 to 90 % and σ 22 for D1163's look.
 
-### D1280. [M4-gtk4-adw, M4-gtk4] GTK 4's shapes sleep in a pebble made of their buttons, and wear their glyph when reached
+### D1280. [M4-gtk4-adw, M4-gtk4] GTK 4's shapes sleep in a pebble made of their buttons, and wear their glyph when reached (pebble superseded by D1450)
 
 - **Date:** 2026-12-02. `v10/r2-toolkits` (the toolkits spike: the owner asked "how can we get this behaviour in Qt
   and GTK 3/4, to see if it's worth it"; review 54).
@@ -12034,7 +12034,7 @@ short words, as the rulebook is written.
   dress near M4 (D1280, D1282).
 - **Undo:** revert the commit: GTK draws its own default title bar again.
 
-### D1282. [M4-gtk3] GTK 3's shapes sleep in a pebble too: a picture in the box that holds its buttons
+### D1282. [M4-gtk3] GTK 3's shapes sleep in a pebble too: a picture in the box that holds its buttons (superseded by D1450)
 
 - **Date:** 2026-12-02. `v10/r2-toolkits` (the toolkits spike; review 54).
 - **Question:** M4 gave GTK 3 the shapes asleep and lit but no pebble ("its headerbar has no container to dress"),
@@ -12978,4 +12978,81 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   the floor, GL-1, GL-5); only an app that tints itself asks for untinted glass. Night's mirin
   needs the mirin change only when a Dashi surface wants it, or to run Toasti's new build against
   night's host; Toasti builds against `../mirin-browser`, which follows mirin's `main`.
+- **Undo:** n/a.
+
+### D1450. [win-fixes] No pebble behind the window's shapes, anywhere
+
+- **Date:** 2026-12-09. `v10/win-fixes` (0.11.0's first fixes; the owner: "the pill around them looks
+  ugly, so lets remove it"; mockup section 1 approved). **Changes design.html's Title bars table and
+  Window chrome.**
+- **Choice:** the three shapes sit straight on the bar or the toolbar: asleep in the sub's ink, faint
+  behind a window not in front (D840), and the one reached lights in its job's colour, grows 1.18 and
+  wears its glyph, as D1192 said. The pebble goes from every drawer at once: the compositor
+  (`titlebar/paint.rs`, `colors.rs`), GTK 4 and libadwaita (`gtk4-rules.ts`: `windowcontrols` has no
+  background, border or shadow), GTK 3 (`gtk3-rules.ts`: D1282 gave it one after all, a picture in the
+  box; gone with its files), and `@dashi/ui`'s theme (`windowShapes.pebble`, `edge`). Hit areas are
+  unchanged: 20 px per shape, centres 20, 40, 60.
+- **Why:** the owner's call; and a pill round a row of dots is one more shape the eye reads before the
+  dots.
+- **Cost:** the shapes, asleep, are three ink dots on the bar with nothing to hold them; on a busy
+  toolbar they are found by place, top left, as before. GTK 3 apps keep the old pebble SVGs in
+  `~/.config/gtk-3.0/dashi/` until the folder is cleared; nothing reads them.
+- **Undo:** revert this branch's `paint.rs`, `colors.rs`, `gtk4-rules.ts`, `gtk3-rules.ts` and the
+  theme's two fields; D1192's numbers are still in its entry.
+
+### D1451. [win-fixes] The glyphs sit on whole pixels, and the arrow half a unit down and left
+
+- **Date:** 2026-12-09. `v10/win-fixes` (the owner: "hover icons are misaligned"; mockup section 1).
+- **Question:** why do × and the arrow look off centre?
+- **Cause (measured in the VM at 1, 1.75 and offline at 2):** by their boxes every glyph was centred.
+  The arrow's ink is not: its weight is in its head, so its centroid sat up and right (+0.67, −0.73
+  device px in a unified window at 1.75; about +0.3 at 1). In GTK 4 the 1.18 grow is a CSS transform
+  that resamples the lit shape on fractional pixels (a 25 × 26 circle at 1.75), so × drifted too.
+- **Choice:** the compositor centres each glyph on a whole pixel of the bar (`middle` is whole) and
+  draws the arrow `ARROW_NUDGE` (0.5 of a unit, the shape's 1/12) down and left (`glyph_center`); GTK's
+  glyph SVG carries the same nudge (`gtk-shapes.ts`, the same constant, tested equal). GTK 4's grow is
+  per shape, to the nearest whole pixel each side (`growth`: close 14/12, zoom 13/11, minimize 16/14,
+  about 1.18), so the lit circle lands on the grid. After: the arrow's centroid is within 0.15 px of
+  the shape's centre at 1.75, 0.1 at 1 and 2.
+- **Cost:** GTK 4's three shapes grow by slightly different factors (1.167 to 1.182); no one sees 2 %.
+- **Undo:** `ARROW_NUDGE = 0` in both files; `growth` back to `HOVER_SCALE`.
+
+### D1452. [win-fixes] A window drawn small keeps its glass: the overview and the flight to the Dock
+
+- **Date:** 2026-12-09. `v10/win-fixes` (the owner: "apps lose the frosted glass when the three-finger
+  all apps gesture is being used"; mockup section 3). **Supersedes D732's last clause.**
+- **Cause:** `overview_window` draws a window scaled about a point, and never pushed its glass panes:
+  D732 left glass out of small windows. So the moment the overview's animation starts, every glass
+  pane (a sidebar, a toolbar) drops to what is under the app's translucent paint: in Dark, the bare
+  wallpaper, and the sidebar seems to vanish.
+- **Choice:** `render/windows/glass.rs`'s `push_small` pushes the window's panes with the same motion
+  the window has (alpha 1, about the same point, by the same scale) and cuts them to its frame and
+  rounded corners there, as at full size. It serves every caller of `overview_window`: the overview,
+  its animation, and a window's flight to and from the Dock.
+- **Cost (VM, debug build, overview opened and closed about five times in 10 s, one window):** compose
+  mean 2.2–2.8 ms before, 3.8–4.0 ms after; GPU mean 10.5–10.7 ms before, 11.3–11.8 ms after; late frames
+  13–15 per 10 s both, missed vblanks 17–19 both. More panes are blurred while the overview shows (about
+  1.5 times as many: 951 → 1359 per 10 s). The VM does not hold 60 Hz in this test with or without the
+  fix; the fix adds no late frames there. The laptop's GPU has the margin; check it there.
+- **Undo:** drop the `push_small` call in `overview_window`.
+
+### D1453. [win-fixes] Three fingers or more: 3, 4 and 5 all swipe the same
+
+- **Date:** 2026-12-09. `v10/win-fixes` (the owner: "three fingers up gesture should be 3+"; mockup
+  section 4).
+- **Choice:** the shell claims swipes of 3, 4 and 5 fingers (`gestures.ts`, `SWIPE_FINGERS`); four or
+  five fingers do exactly what three do, in every direction: up opens the overview, down closes it,
+  sideways changes desktops. The compositor already took 2 to 5 (`claim_swipes`); the tracker ignores
+  the count. Two fingers stay the app's (scrolling).
+- **Cost:** apps no longer get four- or five-finger swipes (a GTK app's own four-finger gesture, a
+  game's); the desktop takes them, as it takes three.
+- **Undo:** `SWIPE_FINGERS = [3]`.
+
+### D1454. [win-fixes] The gesture's proof drives the same animation with ⌃↑
+
+- **Date:** 2026-12-09. `v10/win-fixes`.
+- **Choice:** the VM has no touchpad, so the before and after clips open the overview with ⌃↑, which
+  runs the animation a swipe up ends in (the shell opens the overview when the swipe ends; nothing follows the fingers), and the frame times come from the debug
+  compositor's `DASHI_FRAME_STATS` and `DASHI_GLASS_STATS` lines. The finger counts are proved by
+  `gestures.test.ts` instead. On the laptop: a swipe with three, four and five fingers.
 - **Undo:** n/a.

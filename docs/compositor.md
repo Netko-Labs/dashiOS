@@ -384,7 +384,7 @@ Each milestone ends with the shell running on it in the VM.
   only the bands around the frame. Full screen windows and clients that draw
   their own shadow get none.
 - **Window controls:** 0.1.0's "Shapes": a circle closes, a bar minimizes, a
-  rounded square zooms, asleep in ink inside one pebble, faint on an unfocused
+  rounded square zooms, asleep in ink straight on the bar (no pebble, D1450), faint on an unfocused
   window, the hovered one lit in red, peach or green, grown 1.18× under its
   white glyph (M4, decisions.md D1192); the same as the shell gives GTK apps
   that draw their own header bar (appearance/lib/gtk-css.ts), and the very

@@ -4,7 +4,6 @@
 //! flight to the Dock), or sliding in with its Space.
 
 use smithay::{
-    backend::renderer::utils::with_renderer_surface_state,
     backend::renderer::{
         ImportAll, ImportMem, Renderer,
         element::{
@@ -18,8 +17,11 @@ use smithay::{
     utils::{Logical, Physical, Point, Rectangle, Scale, Size},
 };
 
+mod glass;
 mod memory;
 mod rounding;
+
+use glass::push_glass;
 
 pub(crate) use memory::push_memory;
 use rounding::rounding;
@@ -144,7 +146,7 @@ pub(crate) fn framed_window<R>(
     // Each popup, its glass behind it (render/glass/).
     for (surface, popup_at, drawn) in popups {
         elements.extend(drawn.into_iter().map(DashiElement::Surface));
-        push_glass(state, &surface, popup_at, scale, None, elements);
+        push_glass(state, &surface, popup_at, scale, (None, None), elements);
     }
     elements.extend(sides.front.map(DashiElement::Depth));
     // A unified window's lights, unless its app hid them (fading as they go and come back).
@@ -183,7 +185,7 @@ pub(crate) fn framed_window<R>(
             toplevel.wl_surface(),
             surface_at,
             scale,
-            Some(clip),
+            (Some(clip), None),
             elements,
         );
     }
@@ -198,27 +200,6 @@ pub(crate) fn framed_window<R>(
         );
     }
     elements.extend(sides.back.map(DashiElement::Depth));
-}
-
-/// The glass of `surface`, drawn at `at`, behind what is already in `elements`.
-fn push_glass<R>(
-    state: &Dashi,
-    surface: &WlSurface,
-    at: Point<i32, Physical>,
-    scale: Scale<f64>,
-    clip: Option<crate::render::glass::Clip>,
-    elements: &mut Vec<DashiElement<R>>,
-) where
-    R: Renderer + ImportAll + ImportMem + GlesAccess,
-    R::TextureId: Clone + Send + 'static,
-{
-    let Some(size) = with_renderer_surface_state(surface, |s| s.surface_size()).flatten() else {
-        return;
-    };
-    let panes = state
-        .glass
-        .surface_elements(surface, (at, size), scale, (None, clip), None);
-    elements.extend(panes.into_iter().map(DashiElement::Glass));
 }
 
 /// A window drawn small where the overview puts it (`rect`: its outer frame there), its
@@ -290,6 +271,17 @@ pub(crate) fn overview_window<R>(
                 ),
                 _ => DashiElement::Scaled(RescaleRenderElement::from_element(element, about, s)),
             }),
+    );
+    // Its glass, shrunk with it about the same spot and cut to its frame there, as at full size (D1452).
+    let radii = rounding
+        .as_ref()
+        .map(|rounding| rounding.glass_clip().radii);
+    glass::push_small(
+        state,
+        window,
+        (surface_at, about, s),
+        (scale, radii),
+        elements,
     );
     if let Some((buffer, own, size)) = title.as_ref().filter(|_| !unified) {
         push_memory(renderer, at, buffer, Some((*own, *size)), None, elements);
