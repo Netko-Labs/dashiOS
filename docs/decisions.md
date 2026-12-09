@@ -12857,3 +12857,15 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   press, on this branch's compositor and the mirin PR's host: it proves both ends at once. A press
   where the lights were, while hidden, lands on the tree's own view there.
 - **Undo:** n/a.
+
+### D1436. [toasti-controls] Toasti is wired by the lead, after its mirin has the hook
+
+- **Date:** 2026-12-09. `v10/toasti-controls`.
+- **Question:** the brief said to wire Toasti if its slide PR had merged (it had: #13). But Toasti
+  takes `@mirinjs/metal` as a copy of `../mirin-browser`, the other agent's checkout, which this
+  agent may not touch, and that copy has no `useHideWindowControls`: a Toasti PR that imports it
+  would not typecheck, and a shim that finds it at run time is a cast to hide a missing dependency.
+- **Choice:** stop after mirin. Toasti needs: `../mirin-browser` on mirin `main` with PR #85, then
+  `bun install` in dashi-browser, then one line in `Shell` (`packages/browser/src/shell/Shell.tsx`):
+  `useHideWindowControls(state.sidebar === "hidden")` (pinned and peek show them).
+- **Undo:** n/a.
