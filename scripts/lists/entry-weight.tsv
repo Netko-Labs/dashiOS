@@ -278,6 +278,8 @@ packages/shell/bin/dashi-mcp.ts	packages/shell/src/xwayland-scale.ts
 packages/shell/bin/dashi-net-bridge.ts	packages/shell/bin/dashi-net-bridge.ts
 packages/shell/bin/dashi-open.ts	packages/shell/bin/dashi-open.ts
 packages/shell/bin/dashi-open.ts	packages/shell/src/shared/links
+packages/shell/bin/dashi-reload-shell.ts	packages/shell/bin/dashi-reload-shell.ts
+packages/shell/bin/dashi-reload-shell.ts	packages/shell/src/session
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/bin/dashi-settings-preview.tsx
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/accounts
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/acting.ts

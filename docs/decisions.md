@@ -12731,3 +12731,59 @@ short words, as the rulebook is written.
 ### D1418. [dock-hover] The Dock and the taskbar keep their dots
 
 The owner, 8 Dec, shown four indicator directions without light (review 63, `indicators.html`: A dots, B ticks, C rail, D stack): **"keep dots"**. The marks stay as they are: a dot under a running key, a long mark for the app in front, pink for one that asks, the glyph at 55 % when minimized, a dash per window on the taskbar. The pink dot measures 2.76:1 on the day glass (under 3:1); that stays the owner's colour call (AN-3). Undo: build direction B, C or D from the mockup.
+
+### D1420. [shell-reload] A new shell loads without logging out: the owner's call
+
+The owner, 8 Dec, asking for fixes that smooth development: after the lead installs new packages, the session on screen keeps running the old code until the owner logs out or reboots, and every install so far ended with **"you'll see it after a reboot"**. The ask: a way to reload the shell in place, not counted as a crash, with apps, windows and the compositor kept, and a word when the compositor is stale.
+
+- **Choice:** `dashi-session reload-shell` (`src/session/reload.ts`, run by `bin/dashi-reload-shell.ts`). From any terminal of the person's, an ssh login included. Exits 0 once the new shell has started.
+- **Undo:** revert the commits; a reload is then a new login again.
+
+### D1421. [shell-reload] The supervisor hears SIGUSR1, found through a pid file
+
+- **Date:** 2026-12-08. `v10/shell-reload`, reversible.
+- **Question:** the supervisor has no IPC of its own; its interface is signals (SIGTERM and SIGINT end the session). The compositor's IPC is the shell's, and goes away with it.
+- **Choice:** SIGUSR1 means "reload". The supervisor writes its pid to `$XDG_RUNTIME_DIR/dashi-session.pid` (a file, not a socket), only when it owns the display, so a nested session never takes the real one's place, and removes it at the end if it still holds its pid. The command checks the pid's command line is `…/src/session.ts` before it signals, so a stale file never signals a stranger.
+- **Cost:** one small file in the runtime directory. A session started before this change has no handler: the first install of it still needs a new login.
+- **Undo:** revert; drop the file.
+
+### D1422. [shell-reload] A reload is not a crash
+
+- **Date:** 2026-12-08. `v10/shell-reload`, reversible.
+- **Choice:** `Service.reload()` stops the service and starts it again as soon as the old one has ended: no backoff, no crash counted, so any number of reloads never reaches "given up", and the log says "reloading", never "crash". A reload asked during a crash's pause starts the shell at once; the crashes already counted stay counted. A second ask while one is under way does nothing.
+- **Undo:** revert `session/lib/service.ts`.
+
+### D1423. [shell-reload] Old shell out first, then the new one in
+
+- **Date:** 2026-12-08. `v10/shell-reload`, reversible.
+- **Question:** starting the new shell before the old one ends would shorten the gap, but two shells stack two Docks and two menu bars and both answer the compositor's IPC.
+- **Choice:** the old shell is stopped as at logout (SIGTERM, its group killed after 3 s; it closes its surfaces at once), then the installed `src/main.tsx` starts. The bar and the Dock are missing for the old shell's stop plus the new one's start to its first frame (measured in D1426).
+- **Cost:** in the VM (review 64) about 1.3 s from the ask to the bar and the Dock drawn again: the old shell quits in about 280 ms, its leftover helpers (fcitx) get the 300 ms reap before the new shell starts, so a single-instance helper never meets its old self, and the new shell's bar and Dock draw 700 to 780 ms after it starts.
+- **Undo:** overlap them, once the compositor can hand the shell's role from one client to another.
+
+### D1424. [shell-reload] A stale compositor is one whose file was replaced
+
+- **Date:** 2026-12-08. `v10/shell-reload`, reversible.
+- **Question:** the brief offered two tests: `/proc/<pid>/exe` pointing at a deleted file, or versions that differ. The compositor says no version to anyone but the shell.
+- **Choice:** the replaced file. An rpm update (and a cargo build in a checkout) unlinks the file the running compositor was started from, so its `exe` link ends in " (deleted)". The compositor is found as `DASHI_COMP_PID` in the supervisor's environment (its parent otherwise). The command prints **"The new compositor loads at the next login."**, before it reloads.
+- **Cost:** reinstalling the same build also counts as new.
+- **Undo:** revert `session/reload.ts`'s check.
+
+### D1425. [shell-reload] The Metal host: the shell's come back new, apps' keep theirs
+
+- **Date:** 2026-12-08. `v10/shell-reload`, reversible.
+- **Choice:** the shell's own Metal hosts are in its process group, so they go with it and the new shell starts them from the installed binary. An app's host (its own group: apps start detached) keeps running the old binary until the app is reopened; when any such host's file was replaced, the command prints **"Open apps keep the old Metal host until they are reopened."** The supervisor's own code is not checked: it keeps what it started with until the next login, as the architecture doc says.
+- **Undo:** revert the check.
+
+### D1426. [shell-reload] The log says which build started, and when the bar and the Dock first drew
+
+- **Date:** 2026-12-08. `v10/shell-reload`, reversible.
+- **Choice:** dashi.spec writes `/usr/share/dashi/VERSION` (version-release); the shell logs `dashi-shell: starting (pid …, Dashi <version>)` ("from a checkout" without the file). The first `frame` event of the menu bar's and the Dock's hosts logs `the menu bar drew its first frame N ms after the shell started` (`shared/metal/first-frame.ts`), once each per shell. In the VM: menu bar 697 to 801 ms, Dock 696 to 778 ms after the shell started (the Dock says nothing while autohidden: it draws only when shown).
+- **Cost:** three log lines per start.
+- **Undo:** revert.
+
+### D1427. [shell-reload] A command for the lead, not a menu item
+
+- **Date:** 2026-12-08. `v10/shell-reload`, reversible.
+- **Choice:** the reload is a command only: it is a development step after installing packages, and a person never needs it (Software Update's restart is a login). It waits up to 10 s for the new shell and names its pid, or exits 1 pointing at the log.
+- **Undo:** an action in the registry could call the same signal later.
