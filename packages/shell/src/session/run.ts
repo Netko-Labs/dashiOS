@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { captureWithTimeout, importSessionEnvironment, runWithTimeout } from "./lib/environment.ts";
 import { startKeyring } from "./lib/keyring.ts";
 import { watchCompositor } from "./lib/parent.ts";
+import { clearPidFile, pidFilePath, writePidFile } from "./lib/pid-file.ts";
 import { Service, type ServiceDeps, type ServiceSpec } from "./lib/service.ts";
 import { log, systemDeps } from "./lib/system.ts";
 import { startSessionTarget, stopSessionTarget, stopSessionTargetNow } from "./lib/target.ts";
@@ -69,6 +70,13 @@ export async function runSession(specs: readonly ServiceSpec[] = sessionServices
 
   process.on("SIGTERM", () => end("SIGTERM"));
   process.on("SIGINT", () => end("SIGINT"));
+  // `dashi-session reload-shell`: the shell starts again from its installed files; not a crash.
+  process.on("SIGUSR1", () => {
+    log("reload asked (SIGUSR1)");
+    for (const service of services) service.reload();
+  });
+  const pidFile = ownsDisplay ? pidFilePath(process.env) : null;
+  if (pidFile) writePidFile(pidFile, process.pid, log);
   const stopWatching = watchCompositor(() => end("dashi-comp exited"));
 
   let code = 0;
@@ -82,6 +90,7 @@ export async function runSession(specs: readonly ServiceSpec[] = sessionServices
     }),
   );
   stopWatching();
+  if (pidFile) clearPidFile(pidFile, process.pid);
   if (ownsDisplay) await stopSessionTarget({ which: Bun.which, run: runWithTimeout });
   log(`session over (exit ${code})`);
   return code;

@@ -9,6 +9,7 @@
 import type { NativeHostTransport } from "@mirinjs/metal";
 import { placedScreens } from "../../active-screen.ts";
 import type { Output } from "../../compositor/index.ts";
+import { sayFirstFrame } from "../../shared/metal/index.ts";
 import { menuBarHeight } from "../../theme.ts";
 
 export type BarHost = Pick<NativeHostTransport, "onEvent" | "onClose" | "setSize" | "setExclusiveZone">;
@@ -42,6 +43,8 @@ export class BarRows {
   note(host: BarHost, output: string | undefined): void {
     const bar: Bar = { output, moves: false, height: this.height() };
     this.bars.set(host, bar);
+    // How long the bar was missing after the shell (re)started: the log says when it first drew.
+    sayFirstFrame(host, "menu bar");
     host.onEvent((event) => {
       if (event.type !== "protocol") return;
       bar.moves = event.exclusiveZone === true;

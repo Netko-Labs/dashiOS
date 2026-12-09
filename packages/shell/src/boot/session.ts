@@ -4,7 +4,7 @@
  * Setup Assistant at a first login, XDG autostart, the desktop entries).
  */
 
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { linksEntry } from "../actions/index.ts";
 import { activeScreen } from "../active-screen.ts";
 import { startAutostart } from "../autostart.ts";
@@ -30,12 +30,23 @@ export function guardProcess(): void {
   // and keep going. The session restarts the shell only when it really dies.
   // @dashi/ui paints by Control Center's Dark Mode; connected before anything renders.
   connectDarkMode();
+  // Which build starts, so the log shows what a reload (`dashi-session reload-shell`) loaded.
+  console.error(`dashi-shell: starting (pid ${process.pid}, Dashi ${installedVersion()})`);
   process.on("unhandledRejection", (reason) => console.error("dashi-shell: unhandled rejection:", reason));
   process.on("uncaughtException", (error) => console.error("dashi-shell: uncaught exception:", error));
 
   if (!existsSync(METAL_HOST)) {
     console.error(`dashi-shell: no Metal host at ${METAL_HOST}; build it (cargo build --release in mirin/crates/mirin-metal) or set DASHI_METAL_HOST`);
     process.exit(1);
+  }
+}
+
+/** The installed package's version (dashi.spec writes it beside the shell), or "from a checkout". */
+function installedVersion(): string {
+  try {
+    return readFileSync(`${shellDir}/../VERSION`, "utf8").trim() || "from a checkout";
+  } catch {
+    return "from a checkout";
   }
 }
 

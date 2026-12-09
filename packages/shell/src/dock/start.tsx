@@ -12,7 +12,7 @@ import type { Compositor } from "../compositor/index.ts";
 import type { MenuController } from "../menus/index.ts";
 import type { Entry } from "../shared/app-entries/index.ts";
 import type { App } from "../shared/apps/index.ts";
-import { spawnShellHost } from "../shared/metal/index.ts";
+import { sayFirstFrame, spawnShellHost } from "../shared/metal/index.ts";
 import { DOCK, DOCK_HEIGHT, TASKBAR } from "../theme.ts";
 import type { ToplevelStore } from "../toplevels.ts";
 import type { AttentionStore } from "./attention.ts";
@@ -105,6 +105,7 @@ export function viewSurface(variant: string, output: string | undefined): { heig
 /** Opens `element` on a new host; `onClosed` runs once, however it ended. */
 function open(hostOptions: NativeHostOptions, element: ReactElement, onClosed: () => void): DockHandle {
   const host = spawnShellHost({ appId: "dev.dashi.shell", ...hostOptions });
+  sayFirstFrame(host, "Dock");
   const root = render(element, host);
   let up = true;
   host.onClose(() => {

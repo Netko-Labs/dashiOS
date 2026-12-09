@@ -6,8 +6,11 @@
 # (shell/src/session.ts) as its client; the supervisor starts the shell and
 # restarts it when it crashes.
 #
-#   dashi-session            start the session
-#   dashi-session --print    show what would run, without running it
+#   dashi-session               start the session
+#   dashi-session --print       show what would run, without running it
+#   dashi-session reload-shell  load the installed shell into the running
+#                               session: apps, windows and the compositor stay
+#                               (packages/shell/src/session/reload.ts)
 #
 # Paths come from where this script lives: an install prefix
 # (<prefix>/bin/dashi-session, <prefix>/share/dashi/shell,
@@ -17,10 +20,12 @@
 set -eu
 
 print_only=0
+reload=0
 case "${1:-}" in
   --print) print_only=1 ;;
+  reload-shell) reload=1 ;;
   "") ;;
-  *) echo "usage: dashi-session [--print]" >&2; exit 2 ;;
+  *) echo "usage: dashi-session [--print | reload-shell]" >&2; exit 2 ;;
 esac
 
 die() { echo "dashi-session: $*" >&2; exit 1; }
@@ -56,7 +61,7 @@ fi
 # The VM's picture of the real lock screen (packages/shell/src/lock/lib/dev-capture.ts) is
 # for a checkout's session only: an installed session never has it, whatever its environment.
 [ "$layout" = installed ] && unset DASHI_DEV_LOCK_CAPTURE
-[ -x "${comp:-}" ] || die "no dashi-comp to run (looked for ${comp:-a build in $base/target}); build it or set DASHI_COMP"
+[ "$reload" = 1 ] || [ -x "${comp:-}" ] || die "no dashi-comp to run (looked for ${comp:-a build in $base/target}); build it or set DASHI_COMP"
 [ -f "$shell_dir/src/session.ts" ] || die "no shell at $shell_dir"
 
 # Bun is not packaged by Fedora. Installed from Dashi's packages, the session
@@ -76,6 +81,7 @@ if [ -z "$bun" ]; then
   done
 fi
 [ -x "${bun:-}" ] || die "bun not found; install it (https://bun.sh) or set DASHI_BUN"
+[ "$reload" = 0 ] || exec "$bun" "$shell_dir/bin/dashi-reload-shell.ts"
 
 # --- The session's environment ----------------------------------------------
 # Nested inside another desktop (the way comp picks its winit backend), this
