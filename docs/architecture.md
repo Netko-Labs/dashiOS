@@ -49,6 +49,23 @@ systemd --user
   logout ends the login's scope and kills what is left of the session before
   the shell has stopped, and a target left up kept Voice and the portal
   backend running at the login screen.
+- **Reloading the shell** (`dashi-session reload-shell`, `src/session/reload.ts`)
+  loads a newly installed shell without logging out (decisions.md D1420 to
+  D1427). The supervisor writes its pid to `$XDG_RUNTIME_DIR/dashi-session.pid`
+  (only the session that owns the display) and takes SIGUSR1 as "reload": it
+  stops the shell as at logout (SIGTERM, its process group killed after 3 s)
+  and starts the installed `src/main.tsx` at once. That is not a crash: no
+  pause, no count, no giving up. Apps (their own process groups), their
+  windows and the compositor stay; the shell's own Metal hosts go with it and
+  come back from the installed binary. The command says, one line each, what
+  a reload cannot load, judged by `/proc/<pid>/exe` pointing at a replaced
+  file: "The new compositor loads at the next login." and "Open apps keep the
+  old Metal host until they are reopened."; then it waits up to 10 s for the
+  new shell and names its pid. The supervisor itself (`src/session.ts`,
+  `src/session/`) keeps the code it started with until the next login. The
+  shell logs the build it starts (`dashi-shell: starting (pid …, Dashi
+  <version>)`, from `/usr/share/dashi/VERSION`) and when the menu bar and
+  the Dock first draw, so `dashi.log` shows how long they were missing.
 - **The shell** (`src/main.tsx`) is the desktop's logic: window placement,
   shortcuts, Spaces, the overview's plan, displays, power, network, Bluetooth,
   sound, notifications, accounts, polkit, Flathub, agents. Its UI is React,
