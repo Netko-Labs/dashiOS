@@ -147,12 +147,15 @@ pub(crate) fn framed_window<R>(
         push_glass(state, &surface, popup_at, scale, None, elements);
     }
     elements.extend(sides.front.map(DashiElement::Depth));
-    if let (Decor::Unified, Some(image)) = (decor, image) {
+    // A unified window's lights, unless its app hid them (fading as they go and come back).
+    let lights = state.lights_alpha(window);
+    if let (Decor::Unified, Some(image), Some(alpha)) = (decor, image, lights) {
         push_memory(
             renderer,
             on_view(at).to_f64(),
             &image.buffer,
             None,
+            (alpha < 1.0).then_some(alpha),
             elements,
         );
     }
@@ -189,6 +192,7 @@ pub(crate) fn framed_window<R>(
             renderer,
             on_view(outer.loc).to_f64(),
             &image.buffer,
+            None,
             None,
             elements,
         );
@@ -253,6 +257,9 @@ pub(crate) fn overview_window<R>(
         .windows
         .by_window(window)
         .is_some_and(|entry| entry.decor == Decor::Unified);
+    // Its lights as they show now (none while its app hides them).
+    let lights = state.lights_alpha(window);
+    let alpha = lights.filter(|alpha| *alpha < 1.0);
     let rounding = rounding(state, renderer, window, about, scale, (s, corner));
     // Its title bar or lights, the whole image shrunk with it at the same spot.
     let title = state
@@ -260,6 +267,7 @@ pub(crate) fn overview_window<R>(
         .by_window(window)
         .and_then(|entry| entry.title_images.get(state.decor_scale))
         .filter(|image| image.shows(bar))
+        .filter(|_| !unified || lights.is_some())
         .map(|image| {
             let own = image.size().to_f64();
             let size = Size::from((
@@ -270,7 +278,7 @@ pub(crate) fn overview_window<R>(
         });
     let at = (rect.loc - origin).to_physical(scale);
     if let Some((buffer, own, size)) = title.as_ref().filter(|_| unified) {
-        push_memory(renderer, at, buffer, Some((*own, *size)), elements);
+        push_memory(renderer, at, buffer, Some((*own, *size)), alpha, elements);
     }
     elements.extend(
         window
@@ -284,7 +292,7 @@ pub(crate) fn overview_window<R>(
             }),
     );
     if let Some((buffer, own, size)) = title.as_ref().filter(|_| !unified) {
-        push_memory(renderer, at, buffer, Some((*own, *size)), elements);
+        push_memory(renderer, at, buffer, Some((*own, *size)), None, elements);
     }
     elements.extend(sides.back.map(DashiElement::Depth));
 }

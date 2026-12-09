@@ -1,7 +1,8 @@
 //! dashi-chrome-v1 (protocols/dashi-chrome-v1.xml): an app asks for the
 //! "unified" style, its content running to the top edge with only the traffic
-//! lights over it (mirin's Metal host does, for `titleBar: "unified"`); and,
-//! from version 2, any surface's panes of glass (dashi_glass.rs).
+//! lights over it (mirin's Metal host does, for `titleBar: "unified"`), and
+//! from version 4 hides those lights for a while; and, from version 2, any
+//! surface's panes of glass (dashi_glass.rs).
 
 #![allow(
     non_upper_case_globals,
@@ -39,7 +40,7 @@ pub(crate) struct ChromeData {
 }
 
 pub(crate) fn create_global(dh: &DisplayHandle) {
-    dh.create_global::<Dashi, dashi_chrome_manager_v1::DashiChromeManagerV1, ()>(3, ());
+    dh.create_global::<Dashi, dashi_chrome_manager_v1::DashiChromeManagerV1, ()>(4, ());
 }
 
 impl GlobalDispatch<dashi_chrome_manager_v1::DashiChromeManagerV1, ()> for Dashi {
@@ -131,6 +132,11 @@ impl Dispatch<dashi_chrome_v1::DashiChromeV1, ChromeData> for Dashi {
                 };
                 if let Some(surface) = &data.surface {
                     state.set_unified(surface, unified);
+                }
+            }
+            dashi_chrome_v1::Request::SetControlsVisible { visible } => {
+                if let Some(surface) = &data.surface {
+                    state.set_controls_visible(surface, visible != 0);
                 }
             }
             dashi_chrome_v1::Request::Destroy => {

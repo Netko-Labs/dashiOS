@@ -30,6 +30,11 @@ pub(crate) struct Entry {
     pub decor: Decor,
     /// The app asked for the unified style (dashi-chrome-v1).
     pub unified: bool,
+    /// The app hid its traffic lights (`set_controls_visible`): while it is
+    /// unified, none are drawn and presses there are its own.
+    pub controls_hidden: bool,
+    /// How far its lights have come in (1 shown, 0 gone), eased like a focus change.
+    pub controls_fade: crate::render::depth::Focus,
     /// The title bar (or a unified window's lights) as last drawn, at each
     /// scale a screen draws it at (`Dashi::decor_scale` is the one drawing).
     pub title_images: crate::wm::by_scale::ByScale<titlebar::Image>,
@@ -62,4 +67,12 @@ pub(crate) struct Entry {
     pub used: u64,
     /// Its shadow and edge as last drawn (render/depth/).
     pub depth: crate::render::depth::Cache,
+}
+
+impl Entry {
+    /// What there is of its chrome to press now: nothing where nothing is
+    /// drawn (a title bar in full screen, lights its app hid).
+    pub(crate) fn pressed_decor(&self) -> Decor {
+        crate::wm::decor::pressed(self.decor, self.fullscreen.is_some(), self.controls_hidden)
+    }
 }

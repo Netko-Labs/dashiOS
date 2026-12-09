@@ -397,7 +397,12 @@ Each milestone ends with the shell running on it in the VM.
   goes in full screen, and windows without Dashi's chrome stay edge to edge.
   Wherever a window is drawn small or moving (the overview, a flight to the
   Dock, a Desktop sliding in, the shell's window and Desktop pictures), its
-  title bar or lights shrink with it, whole, at the same spot.
+  title bar or lights shrink with it, whole, at the same spot. Its app may
+  hide a unified window's lights for a while (dashi-chrome-v1 version 4,
+  `set_controls_visible`: a sidebar that holds them, hidden; D1430): they
+  fade out in 140 ms (at once with Reduce Motion), are drawn nowhere, and a
+  press or a hover where they were is the surface's, until it shows them
+  again or goes standard.
 - **Modern protocols (done):** fractional scale (each surface hears the
   scale of the screen it is mostly on) and viewporter, single-pixel buffers,
   alpha modifier, content type, cursor-shape, pointer constraints and

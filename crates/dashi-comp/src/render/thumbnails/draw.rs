@@ -45,9 +45,12 @@ pub(super) struct Title {
 
 /// The title image `window` shows now, with a bar `bar` high.
 pub(super) fn title_of(state: &Dashi, window: &Window, bar: i32) -> Option<Title> {
-    let image = state
-        .windows
-        .by_window(window)?
+    let entry = state.windows.by_window(window)?;
+    // Lights the app hid are not pictured either.
+    if entry.decor == Decor::Unified && entry.controls_hidden {
+        return None;
+    }
+    let image = entry
         .title_images
         .get(state.decor_scale)
         .filter(|image| image.shows(f64::from(bar)))?;
