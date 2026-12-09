@@ -137,6 +137,7 @@ where
             (at - origin.to_f64()).to_physical(scale),
             &buffer,
             None,
+            None,
             elements,
         );
     }

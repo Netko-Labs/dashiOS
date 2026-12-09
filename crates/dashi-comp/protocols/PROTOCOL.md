@@ -56,6 +56,29 @@ Rules the server keeps:
   other apps unless the person turned it off. Not granted: `ext_background_effect_manager_v1`
   sends `capabilities(0)` and `dashi_glass_v1` sends `drawing(none)`, and nothing is drawn.
 
+## Version 3: a pane cut to what shows of it
+
+`dashi_glass_v1.cut_pane(x, y, width, height)` after an `add_pane`: the pane shows only inside the
+rectangle, its shape kept.
+
+## Version 4: hiding the traffic lights (Dashi 0.10, decisions.md D1430–D1436)
+
+`dashi_chrome_v1.set_controls_visible(0)`: a unified window's traffic lights go, in a 140 ms fade
+(at once with Reduce Motion). While they are hidden the compositor draws none, in the window, in
+the overview and in the shell's pictures, and takes no press there: the press, and the hover, go
+to the surface. `set_controls_visible(1)` brings them back the same way. An app whose sidebar
+holds the lights in its top row hides them while the sidebar is hidden (Toasti).
+
+- They show until asked. `set_style(standard)` and destroying the object show them again, so a
+  window that goes unified again starts with them shown.
+- `controls` keeps reporting the rectangle they take while they are hidden, so the app can lay
+  out for when they come back. Asked of a window that is not unified, it changes nothing until
+  it is.
+- Version 4 adds nothing to glass: every interface here takes the manager's version (a
+  `dashi_chrome_v1` made from a version 3 manager is version 3), so a request new to one
+  interface bumps them all. A client sends `set_controls_visible` only when its object is
+  version 4 or later; an older Dashi keeps showing the lights.
+
 ## Without the protocol
 
 A client on a compositor without `dashi_chrome_manager_v1` v2 sends only the blur region (or

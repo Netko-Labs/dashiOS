@@ -12787,3 +12787,85 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Date:** 2026-12-08. `v10/shell-reload`, reversible.
 - **Choice:** the reload is a command only: it is a development step after installing packages, and a person never needs it (Software Update's restart is a login). It waits up to 10 s for the new shell and names its pid, or exits 1 pointing at the log.
 - **Undo:** an action in the registry could call the same signal later.
+
+### D1430. [toasti-controls] An app may hide a unified window's lights
+
+- **Date:** 2026-12-09. `v10/toasti-controls`, reversible.
+- **Question:** Toasti's sidebar holds the traffic lights in its top row. With the sidebar hidden,
+  the page fills the window and the lights sat over the page's corner ("looks awful", the owner).
+  dashi-chrome-v1 could only choose a style.
+- **Choice:** `dashi_chrome_v1.set_controls_visible(uint visible)`: with 0 the compositor draws no
+  lights and takes no presses there (the press and the hover go to the surface); with 1 they come
+  back. `controls` keeps saying where they go. They show until asked, and again on
+  `set_style(standard)` or when the object goes. The app decides when; the compositor only does it
+  (no policy in the compositor).
+- **Why:** the approved mockup shows no controls while the sidebar is hidden; they come back with
+  it, pinned or peeked.
+- **Undo:** drop the request; the lights show always, as before.
+
+### D1431. [toasti-controls] The request is version 4, and every interface moves to 4
+
+- **Date:** 2026-12-09. `v10/toasti-controls`, reversible until a release ships it.
+- **Question:** the brief said `since="2"` on dashi_chrome_v1 (its own version was 1). But a new
+  object takes its manager's version, and the manager is already 3: a client's chrome object from
+  a version 3 manager is version 3, so `since="2"` would let a new client send the request to a
+  0.9 compositor that has no such request, a protocol error that kills the client.
+- **Choice:** `since="4"`; the manager, dashi_chrome_v1 and dashi_glass_v1 all say version 4
+  (glass gains nothing); dashi-comp advertises 4, mirin binds up to 4 and sends the request only
+  when its object is 4 or later.
+- **Why:** the version a client checks is the one it has; this is how Wayland's own protocols
+  version a family of interfaces.
+- **Undo:** none needed; a later request takes 5.
+
+### D1432. [toasti-controls] The lights fade in 140 ms, eased as focus is
+
+- **Date:** 2026-12-09. `v10/toasti-controls`, reversible.
+- **Choice:** the compositor had the pieces: the focus cross-fade (`depth::Focus`, ease-out cubic,
+  starting from where it is when turned mid-way) and a memory image drawn at an alpha. The lights
+  fade over 140 ms both ways, at once under Reduce Motion; asking starts the compositor's own
+  motion (`wakes.poke`), so the screen draws the fade through. A press is taken from the moment
+  they are hidden, not when the fade ends.
+- **Cost:** none measured; the lights' image is not drawn again, only at another alpha.
+- **Undo:** `CONTROLS_FADE` to zero in `wm/decor.rs`.
+
+### D1433. [toasti-controls] Hidden lights are hidden everywhere the window is drawn
+
+- **Date:** 2026-12-09. `v10/toasti-controls`, reversible.
+- **Choice:** in the overview and a flight to the Dock they fade as in the window; the shell's
+  window and Desktop pictures leave them out while hidden. A picture of a window should look
+  like the window.
+- **Undo:** drop the filter in `render/thumbnails/draw.rs` and `overview_window`.
+
+### D1434. [toasti-controls] mirin: a hook, `useHideWindowControls(hidden)`
+
+- **Date:** 2026-12-09. `v10/toasti-controls`, reversible (mirin PR).
+- **Question:** a root prop, a transport method, or a hook.
+- **Choice:** a hook in `@mirinjs/metal`: while any mounted component passes `true`, the window's
+  controls are hidden. The root tells its host `{"windowControls": false}` (then `true`), only a
+  host whose `protocol` line says `windowControls`; the host calls sumi's
+  `Window::set_window_controls_visible`, which on Wayland sends the request when the chrome object
+  is 4 or later and on macOS hides the native title bar's lights (sumi already could). A resident
+  host keeps the word across hide and open.
+- **Why:** the component that knows the sidebar is hidden is the one that says so, with no
+  wiring through the app's host; two components can both hide them without fighting.
+- **Undo:** revert the mirin PR.
+
+### D1435. [toasti-controls] The proof window is mirin's own
+
+- **Date:** 2026-12-09. `v10/toasti-controls`.
+- **Choice:** the VM proof runs a small unified mirin tree that hides and shows the lights with a
+  press, on this branch's compositor and the mirin PR's host: it proves both ends at once. A press
+  where the lights were, while hidden, lands on the tree's own view there.
+- **Undo:** n/a.
+
+### D1436. [toasti-controls] Toasti is wired by the lead, after its mirin has the hook
+
+- **Date:** 2026-12-09. `v10/toasti-controls`.
+- **Question:** the brief said to wire Toasti if its slide PR had merged (it had: #13). But Toasti
+  takes `@mirinjs/metal` as a copy of `../mirin-browser`, the other agent's checkout, which this
+  agent may not touch, and that copy has no `useHideWindowControls`: a Toasti PR that imports it
+  would not typecheck, and a shim that finds it at run time is a cast to hide a missing dependency.
+- **Choice:** stop after mirin. Toasti needs: `../mirin-browser` on mirin `main` with PR #85, then
+  `bun install` in dashi-browser, then one line in `Shell` (`packages/browser/src/shell/Shell.tsx`):
+  `useHideWindowControls(state.sidebar === "hidden")` (pinned and peek show them).
+- **Undo:** n/a.
