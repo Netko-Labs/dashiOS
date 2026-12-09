@@ -23,14 +23,14 @@ pub(super) fn shape(part: Part) -> (f32, f32, f32) {
     }
 }
 
-/// The pebble the shapes sleep in (M4, D1192): 64 × 22, a pill, round the
-/// middle shape, so from 8 to 72 (inside a unified window's 76 corner).
-pub(super) const PEBBLE: (f32, f32) = (64.0, 22.0);
-const PEBBLE_X: f32 = FIRST_LIGHT_X + LIGHT_STEP;
 /// The glyph on a lit shape: its strokes, and how far its × or arrow
 /// reaches from the shape's center (logical px, before the hover's growth).
 const GLYPH_STROKE: f32 = 1.3;
 const GLYPH_REACH: f32 = 2.2;
+/// How far the arrow sits down and to the left of the shape's center (logical
+/// px): its weight is in its head, up and right, so centred by its box it
+/// reads high and right (D1451).
+pub(super) const ARROW_NUDGE: f32 = 0.5;
 
 /// How a shape is drawn: asleep in ink (faint behind a window not in
 /// front), or reached: lit in its own colour, grown, with its glyph.
@@ -44,9 +44,27 @@ pub(super) fn shown(part: Part, look: &Look, colors: &Palette, lit: Rgba) -> (Rg
     }
 }
 
+/// Where a lit shape's glyph is centred, in device pixels: the shape's center
+/// (on whole pixels, `draw`), and the arrow half a point down and left of it
+/// (`unit`: one logical px; D1451).
+pub(super) fn glyph_center(part: Part, (cx, cy): (f32, f32), unit: f32) -> (f32, f32) {
+    if part == Part::Zoom {
+        (cx - ARROW_NUDGE * unit, cy + ARROW_NUDGE * unit)
+    } else {
+        (cx, cy)
+    }
+}
+
 /// A lit shape's glyph: × on close, an arrow out on zoom; the bar is its own.
-fn glyph(canvas: &mut Canvas, part: Part, center: (f32, f32), px: f32, color: Rgba) {
-    let (cx, cy) = center;
+fn glyph(
+    canvas: &mut Canvas,
+    part: Part,
+    center: (f32, f32),
+    (unit, grow): (f32, f32),
+    color: Rgba,
+) {
+    let (cx, cy) = glyph_center(part, center, unit);
+    let px = unit * grow;
     let (d, stroke) = (GLYPH_REACH * px, GLYPH_STROKE * px);
     match part {
         Part::Close => {
@@ -64,6 +82,19 @@ fn glyph(canvas: &mut Canvas, part: Part, center: (f32, f32), px: f32, color: Rg
 
 /// Draw `look` (a bar, or a unified window's lights).
 pub(crate) fn draw(look: &Look, text: &mut Text) -> MemoryRenderBuffer {
+    let canvas = paint(look, text);
+    MemoryRenderBuffer::from_slice(
+        &canvas.pixels,
+        Fourcc::Abgr8888,
+        (canvas.width, canvas.height),
+        look.scale.max(1),
+        Transform::Normal,
+        None,
+    )
+}
+
+/// `look` on a canvas at its scale.
+fn paint(look: &Look, text: &mut Text) -> Canvas {
     let s = look.scale.max(1);
     let colors = palette(look.dark, look.active);
     let size = look.decor.image_size(look.width, look.row);
@@ -74,11 +105,8 @@ pub(crate) fn draw(look: &Look, text: &mut Text) -> MemoryRenderBuffer {
         canvas.bottom_line(colors.line);
     }
     let unit = s as f32;
-    let middle = (height * s) as f32 / 2.0;
-    // The pebble: milk by day, smoke by night, its edge the line; half there behind a window not in front.
-    let (pw, ph) = (PEBBLE.0 * unit, PEBBLE.1 * unit);
-    canvas.rounded_rect(PEBBLE_X * unit, middle, pw, ph, ph / 2.0, colors.pebble);
-    canvas.rounded_ring(PEBBLE_X * unit, middle, pw, ph, ph / 2.0, unit, colors.edge);
+    // On whole pixels: a toolbar strip of an odd height is a pixel short of half above (D1451).
+    let middle = ((height * s) / 2) as f32;
     let controls = [
         (Part::Close, colors.close),
         (Part::Minimize, colors.minimize),
@@ -91,7 +119,7 @@ pub(crate) fn draw(look: &Look, text: &mut Text) -> MemoryRenderBuffer {
         let cx = (FIRST_LIGHT_X + LIGHT_STEP * index as f32) * unit;
         canvas.rounded_rect(cx, middle, w * px, h * px, r * px, color);
         if has_glyph {
-            glyph(&mut canvas, part, (cx, middle), px, colors.glyph);
+            glyph(&mut canvas, part, (cx, middle), (unit, grow), colors.glyph);
         }
     }
     if look.decor == Decor::Standard && !look.title.is_empty() {
@@ -106,20 +134,13 @@ pub(crate) fn draw(look: &Look, text: &mut Text) -> MemoryRenderBuffer {
             right,
         );
     }
-    MemoryRenderBuffer::from_slice(
-        &canvas.pixels,
-        Fourcc::Abgr8888,
-        (canvas.width, canvas.height),
-        s,
-        Transform::Normal,
-        None,
-    )
+    canvas
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::render::titlebar::{BAR_HEIGHT, UNIFIED_HEIGHT};
+    use crate::render::titlebar::UNIFIED_HEIGHT;
 
     #[test]
     fn the_shapes_sleep_in_ink_and_only_the_one_reached_lights() {
@@ -157,7 +178,6 @@ mod tests {
             (behind.idle_light, 1.0, false),
             "a window not in front: faint"
         );
-        assert!(behind.pebble.3 < rest.pebble.3, "its pebble half there");
         // By night zoom is success's deep tone, so its white arrow reads.
         assert_eq!(
             palette(true, true).zoom,
@@ -166,21 +186,62 @@ mod tests {
     }
 
     #[test]
-    fn the_pebble_holds_the_three_shapes_inside_the_lights_image() {
-        let (w, h) = PEBBLE;
-        let (left, right) = (
-            FIRST_LIGHT_X + LIGHT_STEP - w / 2.0,
-            FIRST_LIGHT_X + LIGHT_STEP + w / 2.0,
-        );
-        assert!(left >= 0.0 && right <= CONTROLS_WIDTH as f32);
-        assert!(h <= BAR_HEIGHT as f32);
-        for (index, part) in [Part::Close, Part::Minimize, Part::Zoom]
-            .into_iter()
-            .enumerate()
-        {
-            let (sw, _, _) = shape(part);
+    fn the_shapes_sit_straight_on_the_bar_without_a_pebble() {
+        // Asleep, nothing is drawn between the shapes: the bar's own white shows there.
+        let look = Look {
+            decor: Decor::Standard,
+            width: 200,
+            title: String::new(),
+            active: true,
+            dark: false,
+            radius: 10,
+            scale: 1,
+            hover: None,
+            row: UNIFIED_HEIGHT,
+        };
+        let canvas = paint(&look, &mut Text::default());
+        let at = |x: i32, y: i32| {
+            let i = ((y * canvas.width + x) * 4) as usize;
+            canvas.pixels[i..i + 4].to_vec()
+        };
+        for x in [10, 30, 50, 70] {
+            assert_eq!(
+                at(x, 14),
+                vec![0xff, 0xff, 0xff, 0xff],
+                "bar, not pebble, at {x}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_glyph_sits_on_whole_pixels_and_the_arrow_a_little_down_and_left() {
+        // The × on the shape's center; the shapes' centers on whole pixels, even in a strip of an odd height.
+        assert_eq!(glyph_center(Part::Close, (40.0, 28.0), 2.0), (40.0, 28.0));
+        let odd = Look {
+            decor: Decor::Unified,
+            width: 600,
+            title: String::new(),
+            active: true,
+            dark: false,
+            radius: 10,
+            scale: 1,
+            hover: Some(Part::Close),
+            row: 57,
+        };
+        let canvas = paint(&odd, &mut Text::default());
+        // The lit circle is as tall above row 28 as below it: rows 21 and 34 (its edge) hold the same red.
+        let red = |y: i32| canvas.pixels[((y * canvas.width + 20) * 4 + 3) as usize];
+        assert_eq!(red(21), red(34), "centred on the pixel line at 28");
+        // The arrow's weight is in its head: half a point down and left, a whole pixel at 2×.
+        assert_eq!(glyph_center(Part::Zoom, (60.0, 14.0), 1.0), (59.5, 14.5));
+        assert_eq!(glyph_center(Part::Zoom, (120.0, 28.0), 2.0), (119.0, 29.0));
+        for index in 0..3 {
             let cx = FIRST_LIGHT_X + LIGHT_STEP * index as f32;
-            assert!(cx - sw * HOVER_SCALE / 2.0 > left && cx + sw * HOVER_SCALE / 2.0 < right);
+            let (sw, _, _) = shape([Part::Close, Part::Minimize, Part::Zoom][index]);
+            assert!(
+                cx - sw * HOVER_SCALE / 2.0 > 0.0
+                    && cx + sw * HOVER_SCALE / 2.0 < CONTROLS_WIDTH as f32
+            );
         }
     }
 }

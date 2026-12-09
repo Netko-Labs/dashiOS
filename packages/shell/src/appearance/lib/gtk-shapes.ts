@@ -1,9 +1,10 @@
 /**
- * The window's three shapes as GTK draws them for Dashi (M4, D1192): the
- * compositor's measures (crates/dashi-comp/src/render/titlebar/paint.rs) and
- * what GTK 3's and GTK 4's rules share: each control's shape and colour, and
- * the white glyph a reached shape wears, which CSS can't draw (× on close, an
- * arrow out on zoom; the bar is its own), drawn here as a small SVG.
+ * The window's three shapes as GTK draws them for Dashi (M4, D1192; straight
+ * on the header bar, no pebble, since D1450): the compositor's measures
+ * (crates/dashi-comp/src/render/titlebar/paint.rs) and what GTK 3's and GTK
+ * 4's rules share: each control's shape and colour, and the white glyph a
+ * reached shape wears, which CSS can't draw (× on close, an arrow out on
+ * zoom; the bar is its own), drawn here as a small SVG.
  */
 
 import type { WindowLights } from "@dashi/ui";
@@ -30,6 +31,21 @@ export const colorOf = (lights: WindowLights, control: Control): string => (cont
 /** paint.rs `GLYPH_STROKE` and `GLYPH_REACH`: the glyph's stroke, and how far it reaches from the shape's centre (px). */
 const GLYPH_STROKE = 1.3;
 const GLYPH_REACH = 2.2;
+/**
+ * paint.rs `ARROW_NUDGE`: the arrow sits this far down and left of the shape's centre once grown (px), since its
+ * weight is in its head (D1451). The glyph grows with its shape, so its picture holds it before the growth.
+ */
+export const ARROW_NUDGE = 0.5;
+
+/**
+ * How much a reached shape grows: to whole pixels on each side, the nearest to HOVER_SCALE (a pixel each way for
+ * the circle and the square: 14 and 13), so its edges and its glyph's centre land on the pixel grid (D1451).
+ */
+export function growth(control: Control): number {
+  const { width } = SHAPES[control];
+  const side = Math.round((width * (HOVER_SCALE - 1)) / 2);
+  return (width + 2 * side) / width;
+}
 /** How many times its size in px an SVG says it is: GTK draws a picture at that size and scales it down, so it stays sharp at 2×. */
 const SHARP = 4;
 
@@ -56,7 +72,8 @@ export function svg(width: number, height: number, body: string): string {
  */
 export function glyphSvg(control: Control, colour: string): string | null {
   const { width, height } = SHAPES[control];
-  const [x, y, d] = [width / 2, height / 2, GLYPH_REACH];
+  const nudge = control === "maximize" ? ARROW_NUDGE / HOVER_SCALE : 0;
+  const [x, y, d] = [width / 2 - nudge, height / 2 + nudge, GLYPH_REACH];
   const strokes: Partial<Record<Control, string>> = {
     close: `M${num(x - d)} ${num(y - d)}L${num(x + d)} ${num(y + d)}M${num(x - d)} ${num(y + d)}L${num(x + d)} ${num(y - d)}`,
     maximize: `M${num(x - d)} ${num(y + d)}L${num(x + d)} ${num(y - d)}M${num(x)} ${num(y - d)}H${num(x + d)}V${num(y)}`,
@@ -65,30 +82,4 @@ export function glyphSvg(control: Control, colour: string): string | null {
   if (path === undefined) return null;
   const pen = `fill="none" ${paint(colour, "stroke")} stroke-width="${GLYPH_STROKE}" stroke-linecap="round" stroke-linejoin="round"`;
   return svg(width, height, `<path d="${path}" ${pen}/>`);
-}
-
-/**
- * The pebble the shapes sleep in (paint.rs `PEBBLE`): 64 × 22, a pill, 8 px
- * in; `body` is how long its body picture is drawn (`pebbleParts`), more than
- * three shapes need, so its right end is never seen.
- */
-export const PEBBLE = { width: 64, height: 22, left: 8, body: 128 } as const;
-
-/**
- * The pebble in two pictures, so it spans however many buttons a window has
- * (a dialog may have close alone): its body, a long pill whose right end is
- * cut off where the buttons end, and its right end, the cap, `cap` wide (half
- * its height, or a pixel or two of its band more), drawn after them. Each is
- * the fill (half there behind a window not in front, as paint.rs's palette
- * halves it) and the edge, a hairline inside it (comp's `rounded_ring`);
- * where they meet, both are the straight band.
- */
-export function pebbleParts(fill: string, edge: string, behind: boolean, cap: number = PEBBLE.height / 2): { body: string; cap: string } {
-  const { height } = PEBBLE;
-  const round = height / 2;
-  const alpha = (fill.length === 9 ? Number.parseInt(fill.slice(7, 9), 16) : 255) / (behind ? 2 : 1);
-  const pill = (x: number, width: number): string =>
-    `<rect x="${x}" width="${width}" height="${height}" rx="${round}" fill="${fill.slice(0, 7)}" fill-opacity="${num(alpha / 255)}"/>` +
-    `<rect x="${x + 0.5}" y="0.5" width="${width - 1}" height="${height - 1}" rx="${round - 0.5}" fill="none" ${paint(edge, "stroke")} stroke-width="1"/>`;
-  return { body: svg(PEBBLE.body, height, pill(0, PEBBLE.body)), cap: svg(cap, height, pill(cap - height, height)) };
 }

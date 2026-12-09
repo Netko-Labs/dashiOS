@@ -3,7 +3,7 @@
  * apps: Files, Text Editor, Calculator; GTK 3 headerbars; Chromium-based
  * browsers where they follow the GTK theme): Dashi's colors (shared/appearance/gtk-colors.ts)
  * and Dashi's window buttons. Dashi's title bars paint the window's three
- * shapes asleep in ink (GTK 4: inside one pebble), the one reached lit in
+ * shapes asleep in ink (straight on the bar since D1450), the one reached lit in
  * error's red, warning's peach or success's green, each mode's tone, faint
  * while unfocused (M4, D1192, D840; comp's render/titlebar.rs: circle, bar,
  * rounded square); this ships the same look as the user's own GTK CSS, in a block

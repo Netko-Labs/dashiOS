@@ -116,11 +116,11 @@ export interface RistrettoMode {
   link: RoleTone;
   badge: { fill: string; words: string };
   /**
-   * The window's three shapes (M4, D1192): asleep in `rest` (the sub) inside one `pebble` with an `edge`, the one
-   * reached lit in its job's colour (close error, minimize warning, zoom success) under a `glyph` (× on close, ↗ on
+   * The window's three shapes (M4, D1192): asleep in `rest` (the sub), straight on the bar (no pebble since D1450),
+   * the one reached lit in its job's colour (close error, minimize warning, zoom success) under a `glyph` (× on close, ↗ on
    * zoom); zoom's by night is success's deep tone, so white reads on it.
    */
-  windowShapes: { close: string; minimize: string; zoom: string; rest: string; pebble: string; edge: string; glyph: string };
+  windowShapes: { close: string; minimize: string; zoom: string; rest: string; glyph: string };
 }
 
 export const RISTRETTO_MODES: Readonly<Record<"light" | "dark", RistrettoMode>> = {
@@ -137,7 +137,7 @@ export const RISTRETTO_MODES: Readonly<Record<"light" | "dark", RistrettoMode>> 
     attention: { fill: "#F351D6", ink: "#D300B7" },
     link: { fill: "#014BEE", ink: "#004AF0" },
     badge: { fill: "#8B00E7", words: "#FFFFFF" },
-    windowShapes: { close: "#BC0021", minimize: "#D56400", zoom: "#3FAE04", rest: "#62657C", pebble: "#FFFFFFD9", edge: "#3D3F561F", glyph: "#FFFFFF" },
+    windowShapes: { close: "#BC0021", minimize: "#D56400", zoom: "#3FAE04", rest: "#62657C", glyph: "#FFFFFF" },
   },
   dark: {
     accent: { fill: "#C273FF", ink: "#C273FF" },
@@ -152,7 +152,7 @@ export const RISTRETTO_MODES: Readonly<Record<"light" | "dark", RistrettoMode>> 
     attention: { fill: "#FF98F1", ink: "#FF98F1" },
     link: { fill: "#5E8AFF", ink: "#5E8AFF" },
     badge: { fill: "#AD33F8", words: "#FFFFFF" },
-    windowShapes: { close: "#FF3163", minimize: "#FF9132", zoom: "#33AB00", rest: "#A9AFC6", pebble: "#1F1F23E6", edge: "#FFFFFF1A", glyph: "#FFFFFF" },
+    windowShapes: { close: "#FF3163", minimize: "#FF9132", zoom: "#33AB00", rest: "#A9AFC6", glyph: "#FFFFFF" },
   },
 };
 
