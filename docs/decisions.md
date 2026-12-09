@@ -12727,3 +12727,7 @@ short words, as the rulebook is written.
   several windows (today's marks as the baseline), by day and by night over Mochi, in the Dock and the taskbar, with
   "asking" measured. The owner picks; a later brief builds the pick.
 - **Undo:** none needed.
+
+### D1418. [dock-hover] The Dock and the taskbar keep their dots
+
+The owner, 8 Dec, shown four indicator directions without light (review 63, `indicators.html`: A dots, B ticks, C rail, D stack): **"keep dots"**. The marks stay as they are: a dot under a running key, a long mark for the app in front, pink for one that asks, the glyph at 55 % when minimized, a dash per window on the taskbar. The pink dot measures 2.76:1 on the day glass (under 3:1); that stays the owner's colour call (AN-3). Undo: build direction B, C or D from the mockup.
