@@ -12758,7 +12758,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Date:** 2026-12-08. `v10/shell-reload`, reversible.
 - **Question:** starting the new shell before the old one ends would shorten the gap, but two shells stack two Docks and two menu bars and both answer the compositor's IPC.
 - **Choice:** the old shell is stopped as at logout (SIGTERM, its group killed after 3 s; it closes its surfaces at once), then the installed `src/main.tsx` starts. The bar and the Dock are missing for the old shell's stop plus the new one's start to its first frame (measured in D1426).
-- **Cost:** a gap of about TBD.
+- **Cost:** in the VM (review 64) about 1.3 s from the ask to the bar and the Dock drawn again: the old shell quits in about 280 ms, its leftover helpers (fcitx) get the 300 ms reap before the new shell starts, so a single-instance helper never meets its old self, and the new shell's bar and Dock draw 700 to 780 ms after it starts.
 - **Undo:** overlap them, once the compositor can hand the shell's role from one client to another.
 
 ### D1424. [shell-reload] A stale compositor is one whose file was replaced
@@ -12778,7 +12778,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 ### D1426. [shell-reload] The log says which build started, and when the bar and the Dock first drew
 
 - **Date:** 2026-12-08. `v10/shell-reload`, reversible.
-- **Choice:** dashi.spec writes `/usr/share/dashi/VERSION` (version-release); the shell logs `dashi-shell: starting (pid …, Dashi <version>)` ("from a checkout" without the file). The first `frame` event of the menu bar's and the Dock's hosts logs `the menu bar drew its first frame N ms after the shell started` (`shared/metal/first-frame.ts`), once each per shell. In the VM, TBD.
+- **Choice:** dashi.spec writes `/usr/share/dashi/VERSION` (version-release); the shell logs `dashi-shell: starting (pid …, Dashi <version>)` ("from a checkout" without the file). The first `frame` event of the menu bar's and the Dock's hosts logs `the menu bar drew its first frame N ms after the shell started` (`shared/metal/first-frame.ts`), once each per shell. In the VM: menu bar 697 to 801 ms, Dock 696 to 778 ms after the shell started (the Dock says nothing while autohidden: it draws only when shown).
 - **Cost:** three log lines per start.
 - **Undo:** revert.
 
