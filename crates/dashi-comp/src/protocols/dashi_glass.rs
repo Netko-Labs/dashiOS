@@ -1,6 +1,7 @@
 //! dashi_glass_v1 (dashi-chrome-v1 version 2, protocols/PROTOCOL.md): a
 //! surface's panes of glass, each a rounded rectangle and a material level
-//! (from version 3 cut to what clips it, `cut_pane`),
+//! (from version 3 cut to what clips it, `cut_pane`; from version 5 drawn
+//! without the level's tint, `untint_pane`),
 //! double-buffered with the surface (render/glass/surfaces.rs). It hears
 //! whether the compositor draws them (`drawing`) and the backdrop's tone.
 
@@ -60,6 +61,18 @@ pub(crate) fn drawing(material: bool) -> dashi_glass_v1::Drawing {
     }
 }
 
+/// Change the pane added last since the last commit; false when there is none.
+fn last_pane(surface: &WlSurface, change: impl FnOnce(&mut ClientPane)) -> bool {
+    let mut changed = false;
+    surfaces::pending(surface, |glass| {
+        if let Some(last) = glass.panes.as_mut().and_then(|panes| panes.last_mut()) {
+            change(last);
+            changed = true;
+        }
+    });
+    changed
+}
+
 impl Dispatch<DashiGlassV1, GlassData> for Dashi {
     fn request(
         _state: &mut Self,
@@ -102,6 +115,7 @@ impl Dispatch<DashiGlassV1, GlassData> for Dashi {
                     radius,
                     level,
                     cut: None,
+                    tinted: true,
                 };
                 let mut many = false;
                 surfaces::pending(&surface, |glass| {
@@ -125,17 +139,18 @@ impl Dispatch<DashiGlassV1, GlassData> for Dashi {
                 height,
             } => {
                 let cut = Rectangle::new((x, y).into(), (width.max(0), height.max(0)).into());
-                let mut cut_one = false;
-                surfaces::pending(&surface, |glass| {
-                    if let Some(last) = glass.panes.as_mut().and_then(|panes| panes.last_mut()) {
-                        last.cut = Some(cut);
-                        cut_one = true;
-                    }
-                });
-                if !cut_one {
+                if !last_pane(&surface, |last| last.cut = Some(cut)) {
                     object.post_error(
                         dashi_glass_v1::Error::NoPane,
                         "cut_pane with no pane added since the last commit",
+                    );
+                }
+            }
+            dashi_glass_v1::Request::UntintPane => {
+                if !last_pane(&surface, |last| last.tinted = false) {
+                    object.post_error(
+                        dashi_glass_v1::Error::NoPane,
+                        "untint_pane with no pane added since the last commit",
                     );
                 }
             }
