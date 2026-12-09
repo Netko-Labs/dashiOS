@@ -2,7 +2,7 @@
 //! "unified" style, its content running to the top edge with only the traffic
 //! lights over it (mirin's Metal host does, for `titleBar: "unified"`), and
 //! from version 4 hides those lights for a while; and, from version 2, any
-//! surface's panes of glass (dashi_glass.rs).
+//! surface's panes of glass (dashi_glass.rs; version 5 untints a pane).
 
 #![allow(
     non_upper_case_globals,
@@ -40,7 +40,7 @@ pub(crate) struct ChromeData {
 }
 
 pub(crate) fn create_global(dh: &DisplayHandle) {
-    dh.create_global::<Dashi, dashi_chrome_manager_v1::DashiChromeManagerV1, ()>(4, ());
+    dh.create_global::<Dashi, dashi_chrome_manager_v1::DashiChromeManagerV1, ()>(5, ());
 }
 
 impl GlobalDispatch<dashi_chrome_manager_v1::DashiChromeManagerV1, ()> for Dashi {

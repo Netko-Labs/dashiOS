@@ -12869,3 +12869,113 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   `bun install` in dashi-browser, then one line in `Shell` (`packages/browser/src/shell/Shell.tsx`):
   `useHideWindowControls(state.sidebar === "hidden")` (pinned and peek show them).
 - **Undo:** n/a.
+
+### D1440. [glass-untinted] A pane can go untinted: a request on the pane added last
+
+- **Date:** 2026-12-09. `v10/glass-untinted`, reversible until a release ships it.
+- **Question:** Toasti lays its own tint (white or graphite frost, or a colour, at the person's
+  opacity) over a `material` view. Under it the compositor drew the level's own tint (42–72 %,
+  raised by the floor for Dashi's ink), so a low opacity could not get clearer than Dashi's tint, a
+  colour washed toward white or graphite, and Graphite in Light got white raised under it. Mark a
+  pane untinted with a request, or a second set of levels?
+- **Choice:** `dashi_glass_v1.untint_pane()`, after an `add_pane`, as `cut_pane` is: that pane keeps
+  its level (blur, colour lift, grain, rim, keel) and has no tint and no contrast floor. Without a
+  pane since the last commit it is `no_pane`. The levels stay five, and the app still picks the
+  blur (thin, regular, thick) by level.
+- **Why:** a second set of levels would double the enum, the shell's `glass-style` and every table
+  that names a level, for one bit; the bit belongs to the pane, like its cut.
+- **Undo:** drop the request; panes are tinted, as before.
+
+### D1441. [glass-untinted] The request is version 5, and every interface moves to 5
+
+- **Date:** 2026-12-09. `v10/glass-untinted`.
+- **Choice:** D1431's rule: a glass object takes its manager's version, so `untint_pane` is
+  `since="5"` and the manager, dashi_chrome_v1 and dashi_glass_v1 all say 5 (chrome gains nothing).
+  dashi-comp advertises 5; mirin binds up to 5 and sends the request only when its glass object is
+  5 or later. On an older Dashi the pane is tinted and the app's tint lies over it, as today.
+- **Undo:** none needed; a later request takes 6.
+
+### D1442. [glass-untinted] Untinted keeps the level's frost and edges, not only its blur
+
+- **Date:** 2026-12-09. `v10/glass-untinted`, reversible.
+- **Question:** a blur region with no panes (foot, kitty) is drawn with the apps' level's blur and
+  saturation and no tint, no rim, no keel. Should an untinted pane look the same?
+- **Choice:** no: it is its own level's look with the tint and the floor at zero (`untinted`):
+  the level's blur, saturation lift, grain, rim and keel stay, so Toasti's sidebar has the same
+  edge as every pane of Dashi's and its Blur control picks thin, regular or thick. A surface's own
+  floor (`glass-style`'s `floors`, the shell's layer surfaces) is not laid on an untinted pane.
+- **Why:** the brief: no tint and no floor, everything else kept; the app owns its words' contrast.
+- **Undo:** `untinted` in `render/glass/surfaces.rs`.
+
+### D1443. [glass-untinted] Solid and wallpaper-only glass stay the compositor's
+
+- **Date:** 2026-12-09. `v10/glass-untinted`, reversible.
+- **Choice:** where glass is drawn solid (Reduce Transparency, a GPU that can't, too deep under
+  glass, GL-2, GL-3), an untinted pane is its level's solid twin, as a tinted one is; the app's tint
+  lies over that. Under battery saver it shows the wallpaper, blurred once, untinted.
+- **Why:** Reduce Transparency is the person's word for every pane; the twin under the app's tint
+  keeps it legible, and the app hears `drawing(material)` either way, so it never needs to know
+  which mode the compositor is in.
+- **Undo:** in `untinted` (`render/glass/surfaces.rs`), drop the twin.
+
+### D1444. [glass-untinted] `tone` stays the backdrop before any tint
+
+- **Date:** 2026-12-09. `v10/glass-untinted`.
+- **Choice:** unchanged: the mean colour behind the surface's first pane, blurred and lifted, before
+  the tint. With the pane untinted it is exactly what the app's tint lies over, so the app can work
+  out its ink from its tint over the tone (Toasti does, D1447).
+- **Undo:** n/a.
+
+### D1445. [glass-untinted] mirin: `materialTint: false`, and the glass event says `untinted`
+
+- **Date:** 2026-12-09. Netko-Labs/mirin PR, reversible.
+- **Question:** the brief named `materialTint: false` on a view and the host's protocol line. But
+  the protocol line says what the host takes, not what the compositor does: a new host on an older
+  Dashi takes the prop and the pane is still tinted.
+- **Choice:** both. `ViewProps.materialTint` (only `false` is sent, and only with a `material`);
+  sumi's `GlassPane.tinted` and `Window::paint_glass(…, tinted)`; the Wayland window sends
+  `untint_pane` when its glass object is 5 or later. The host says `"materialTint":true` in its
+  `protocol` line (an older one refuses a tree with it), and its `glass` event says `untinted`
+  (`Window::glass_untints`: the manager is 5 or later), which `useWindowGlass().untinted` gives the
+  app: with it the app's tint is the whole tint.
+- **Why:** the app needs to know whether its tint is the whole tint to pick its look and its ink.
+- **Undo:** revert the mirin PR.
+
+### D1446. [glass-untinted] Toasti asks for untinted glass where the host says it is
+
+- **Date:** 2026-12-09. Netko-Labs/dashi-browser PR, reversible.
+- **Choice:** the window's background, the floating sidebar, the command bar and the Sidebar glass
+  panel send `materialTint: false` when `useWindowGlass().untinted`; then the person's tint is the
+  whole tint. On an older Dashi, or a host without it, nothing changes.
+- **Undo:** revert the Toasti PR.
+
+### D1447. [glass-untinted] Toasti keeps its default opacities, and reads its ink over the tone
+
+- **Date:** 2026-12-09. Netko-Labs/dashi-browser PR, reversible.
+- **Question:** the brief: with Dashi's tint gone, should 58 % (white, Light), 62 % (graphite, Dark)
+  and 40 % (a colour) rise?
+- **Choice:** they stay: the approved mockup draws exactly the tint at those opacities over a blur
+  and a saturation lift, with nothing between, which untinted glass now is. What Dashi's floor did
+  for the words, Toasti now does itself: while untinted, its ink is chosen and deepened against its
+  tint over the compositor's `tone` (the real backdrop's mean) instead of a fixed stand-in, so body
+  text keeps 4.5:1 and secondary 3:1 over a black or a white backdrop at every opacity.
+- **Why:** raising them to hold the soft inks over the worst backdrop meant about 66 % and 76 %,
+  Dashi's old density again, which the owner did not like.
+- **Undo:** `defaultOpacity` and `backdrop` in Toasti's `glass.ts`.
+
+### D1448. [glass-untinted] The proof window is mirin's own, over the Mochi wallpaper
+
+- **Date:** 2026-12-09. `v10/glass-untinted`.
+- **Choice:** the VM proof (review 66) runs a mirin tree on this branch's compositor and the mirin
+  PR's host: each level tinted beside untinted, and untinted panes under an app's white 58 %,
+  graphite 62 % and kombu 40 % layers, beside the same layers over tinted panes, in Light and Dark.
+- **Undo:** n/a.
+
+### D1449. [glass-untinted] Dashi itself sends no untinted pane; night's mirin needs nothing yet
+
+- **Date:** 2026-12-09. `v10/glass-untinted`.
+- **Choice:** the shell and Dashi's apps keep the levels' tints (their words are Ristretto's, held by
+  the floor, GL-1, GL-5); only an app that tints itself asks for untinted glass. Night's mirin
+  needs the mirin change only when a Dashi surface wants it, or to run Toasti's new build against
+  night's host; Toasti builds against `../mirin-browser`, which follows mirin's `main`.
+- **Undo:** n/a.

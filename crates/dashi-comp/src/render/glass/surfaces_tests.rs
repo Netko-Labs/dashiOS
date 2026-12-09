@@ -23,6 +23,7 @@ fn pane(rect: Rectangle<i32, Logical>, radius: u32, level: Level) -> ClientPane 
         radius,
         level,
         cut: None,
+        tinted: true,
     }
 }
 
@@ -151,4 +152,39 @@ fn a_region_alone_is_the_apps_glass_and_panes_win_over_it() {
         ..both
     };
     assert_eq!(looks_of(&cleared, "frosted").len(), 2);
+}
+
+#[test]
+fn an_untinted_pane_keeps_its_levels_frost_without_the_tint_or_the_floor() {
+    // Toasti's sidebar, untinted (it lays its own tint), beside a tinted pane of the same level.
+    let mine = ClientPane {
+        tinted: false,
+        ..pane(rect(0, 0, 240, 600), 12, Level::Regular)
+    };
+    let theirs = pane(rect(240, 0, 240, 600), 12, Level::Regular);
+    let glass = SurfaceGlass {
+        region: None,
+        panes: Some(vec![mine, theirs]),
+    };
+    let frosted = looks(&glass, (480, 600).into(), &style("frosted"));
+    let (bare, tinted) = (frosted[0], frosted[1]);
+    assert!(!bare.tinted && tinted.tinted);
+    assert_eq!(bare.level, Some(Level::Regular));
+    assert_eq!(bare.look.tint, [0.0; 4]);
+    assert_eq!(bare.look.floor, [0.0; 2]);
+    assert!(tinted.look.tint[3] > 0.0);
+    // Everything else is the level's: the blur, the lift, the grain, the rim, the keel.
+    assert_eq!(
+        bare.look,
+        Look {
+            tint: [0.0; 4],
+            floor: [0.0; 2],
+            reach: 0.0,
+            ..tinted.look
+        }
+    );
+    // Drawn solid, it is the level's solid twin, as a tinted pane is.
+    let solid = looks(&glass, (480, 600).into(), &style("solid"));
+    assert_eq!(solid[0].look.solid, solid[1].look.solid);
+    assert!(solid[0].look.solid.is_some());
 }

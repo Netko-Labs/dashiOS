@@ -79,6 +79,24 @@ holds the lights in its top row hides them while the sidebar is hidden (Toasti).
   interface bumps them all. A client sends `set_controls_visible` only when its object is
   version 4 or later; an older Dashi keeps showing the lights.
 
+## Version 5: a pane without the level's tint (Dashi 0.10, decisions.md D1440–D1449)
+
+`dashi_glass_v1.untint_pane()` after an `add_pane`: that pane keeps its level's blur, the colour
+lift, the grain, the rim and the keel, but has **no tint and no contrast floor**. It is for an app
+that lays its own tint over its glass (Toasti's sidebar: white or graphite frost, or a colour, at
+the opacity the person picks), so the level's tint is not under it, muddying a colour or holding
+it from going clearer. The app keeps its own words' contrast over what it tints.
+
+- A pane not untinted keeps its tint; panes of both kinds may share a surface.
+- Where glass is drawn solid (Reduce Transparency, a GPU that can't, too deep under glass), an
+  untinted pane is its level's solid twin, as a tinted one is; battery saver shows the
+  wallpaper behind it, untinted.
+- `tone` is the backdrop before any tint, so it means the same for both.
+- With no pane added since the last commit, `no_pane`, as for `cut_pane`.
+- Every interface moves to version 5 (D1431's rule). A client sends `untint_pane` only when its
+  `dashi_glass_v1` is version 5 or later; on an older Dashi its panes keep the level's tint, and an
+  app that tints itself lays its tint over that.
+
 ## Without the protocol
 
 A client on a compositor without `dashi_chrome_manager_v1` v2 sends only the blur region (or

@@ -23,23 +23,27 @@ const MOST_RECTS: usize = 16;
 pub(crate) const MOST_RADIUS: u32 = 512;
 
 /// One pane a client named: surface-local logical, its radius and level, and what of it shows
-/// (`cut_pane`, version 3: what clips it on the surface; none, all of it).
+/// (`cut_pane`, version 3: what clips it on the surface; none, all of it), and whether it wears
+/// its level's tint (`untint_pane`, version 5: no, the surface tints itself).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct ClientPane {
     pub rect: Rectangle<i32, Logical>,
     pub radius: u32,
     pub level: Level,
     pub cut: Option<Rectangle<i32, Logical>>,
+    pub tinted: bool,
 }
 
 /// A pane to draw: its whole shape (its corners are its own), what of it shows on the surface
-/// (none: all of it), its look (the radius held to half the shape's shorter side) and level.
+/// (none: all of it), its look (the radius held to half the shape's shorter side), its level,
+/// and whether it wears a tint and a floor (a surface's own floor is laid only on one that does).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct Shown {
     pub shape: Rectangle<i32, Logical>,
     pub cut: Option<Rectangle<i32, Logical>>,
     pub look: Look,
     pub level: Option<Level>,
+    pub tinted: bool,
 }
 
 /// A surface's glass state. Pending: `None` is "unchanged since the last commit".
@@ -92,6 +96,17 @@ pub(crate) fn region_rects(region: Option<&RegionAttributes>) -> Vec<Rectangle<i
     bounds.into_iter().collect()
 }
 
+/// `look` without a tint or a floor: the blur, the lift, the grain, the rim, the keel and the
+/// solid twin stay (`untint_pane`: the surface lays its own tint over it; decisions.md D1442).
+fn untinted(look: Look) -> Look {
+    Look {
+        tint: [0.0; 4],
+        floor: [0.0; 2],
+        reach: 0.0,
+        ..look
+    }
+}
+
 /// Change the pending state of `surface`'s glass.
 pub(crate) fn pending(surface: &WlSurface, change: impl FnOnce(&mut SurfaceGlass)) {
     with_states(surface, |states| {
@@ -132,11 +147,13 @@ pub(crate) fn looks(
                 let shows = clip(within)?;
                 let most = f64::from(pane.rect.size.w.min(pane.rect.size.h)) / 2.0;
                 let radius = f64::from(pane.radius).min(most);
+                let look = style.look(pane.level, radius)?;
                 Some(Shown {
                     shape: pane.rect,
                     cut: (shows != pane.rect).then_some(shows),
-                    look: style.look(pane.level, radius)?,
+                    look: if pane.tinted { look } else { untinted(look) },
                     level: Some(pane.level),
+                    tinted: pane.tinted,
                 })
             })
             .collect(),
@@ -154,6 +171,7 @@ pub(crate) fn looks(
                         cut: None,
                         look,
                         level: None,
+                        tinted: false,
                     })
                 })
                 .collect()
