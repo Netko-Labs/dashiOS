@@ -37,7 +37,7 @@ export const spaceTools: readonly ToolDef[] = [
   tool({
     name: "switch_space",
     title: "Switch to a Space",
-    description: "Show another Space, as ⌃→ or a three-finger swipe does: its windows slide in and the front one gets the keyboard.",
+    description: "Show another Space, as ⌃→ or a swipe of three fingers or more does: its windows slide in and the front one gets the keyboard.",
     scope: "act",
     readOnly: false,
     destructive: false,

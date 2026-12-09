@@ -1,11 +1,11 @@
 /**
- * The desktop's touchpad gestures, macOS-style: three fingers up opens
- * Mission Control, three fingers down closes it, and three fingers sideways
- * move to the next Space, the windows following the fingers
- * (spaces/swipe.ts). The shell claims three-finger swipes from dashi-comp
- * (IPC `gestures {swipe: [3]}`), so apps never see them; every other gesture
- * (two-finger scrolling, pinching, four-finger swipes) still goes to the app
- * under the pointer.
+ * The desktop's touchpad gestures, macOS-style: three fingers or more up
+ * opens Mission Control, down closes it, and sideways moves to the next
+ * Space, the windows following the fingers (spaces/swipe.ts). Four and five
+ * fingers do exactly what three do (D1453). The shell claims those swipes
+ * from dashi-comp (IPC `gestures {swipe: [3, 4, 5]}`), so apps never see
+ * them; every other gesture (two-finger scrolling, pinching) still goes to
+ * the app under the pointer.
  */
 
 import type { Compositor, CompositorEvent } from "./compositor/index.ts";
@@ -22,9 +22,12 @@ export interface GestureActions {
   };
 }
 
-/** Claims three-finger swipes and carries them out; returns a stop function. */
+/** The finger counts whose swipes are the desktop's: three, four and five (D1453). */
+export const SWIPE_FINGERS: readonly number[] = [3, 4, 5];
+
+/** Claims swipes of three fingers or more and carries them out; returns a stop function. */
 export function startGestures(compositor: Pick<Compositor, "gestures" | "on">, actions: GestureActions): () => void {
-  compositor.gestures({ swipe: [3] }).catch((error) => console.error("dashi-shell: touchpad gestures are off:", error));
+  compositor.gestures({ swipe: [...SWIPE_FINGERS] }).catch((error) => console.error("dashi-shell: touchpad gestures are off:", error));
   const tracker = new SwipeTracker();
   const stop = compositor.on((event: CompositorEvent) => {
     if (event.event !== "gesture") return;

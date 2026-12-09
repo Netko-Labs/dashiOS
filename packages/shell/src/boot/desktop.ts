@@ -137,7 +137,7 @@ export function startOverview(
 ): OverviewController | null {
   const overview = late.set("overview", compositor ? new OverviewController(compositor, spaces?.overviewExtras) : null);
   services.add("overview", overview?.start() ?? (() => {}));
-  // Three fingers up or down on a touchpad: Mission Control; sideways: Spaces (gestures.ts).
+  // Three fingers or more up or down on a touchpad: Mission Control; sideways: Spaces (gestures.ts).
   const stopGestures =
     compositor && overview
       ? startGestures(compositor, {

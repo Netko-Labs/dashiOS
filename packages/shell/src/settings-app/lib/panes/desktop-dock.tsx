@@ -25,7 +25,7 @@ export function DesktopDockPane() {
         <Setting id="desktop-dock/go-to-app-desktop" control="spaces-switch-on-activate" />
         <Setting id="desktop-dock/full-screen-desktop" control="spaces-fullscreen-desktop" />
       </Group>
-      <Caption keys="⌃↑">Swipe sideways with three fingers to change desktops. Overview shows them all, on</Caption>
+      <Caption keys="⌃↑">Swipe sideways with three fingers or more to change desktops. Overview shows them all, on</Caption>
     </Page>
   );
 }
