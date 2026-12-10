@@ -18,11 +18,13 @@ use smithay::{
 };
 
 mod glass;
+mod maximized;
 mod memory;
 mod rounding;
 
 use glass::push_glass;
 
+pub(crate) use maximized::hugged;
 pub(crate) use memory::push_memory;
 use rounding::rounding;
 
@@ -162,8 +164,12 @@ pub(crate) fn framed_window<R>(
         );
     }
     // Dashi's frame rounds the corners: the bottom ones under its bar, all four on a unified window
-    // (and on a maximized one that draws its own), on every surface that reaches them.
-    let rounding = rounding(state, renderer, window, on_view(at), scale, (1.0, None));
+    // (and on a maximized one that draws its own), on every surface that reaches them. Maximized
+    // at rest down to the screen's bottom edge, its bottom corners are black instead (D1460).
+    let black = maximized::at_rest(state, window, at, spot)
+        .is_some_and(|outer| maximized::black_bottom(outer, spot.area));
+    let rounding = rounding(state, renderer, window, on_view(at), scale, (1.0, None))
+        .map(|rounding| rounding.black_bottom(black));
     elements.extend(tree.into_iter().map(|element| match &rounding {
         Some(rounding) if rounding.reaches(&element) => {
             DashiElement::Rounded(rounding.element(element))

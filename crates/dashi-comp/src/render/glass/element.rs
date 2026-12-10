@@ -17,7 +17,12 @@ use smithay::{
     utils::{Buffer, Physical, Point, Rectangle, Scale, Size},
 };
 
-use super::{kawase::ORIENT, style::Look};
+use super::{
+    hug::Bend,
+    kawase::ORIENT,
+    shape::{opaque, outer},
+    style::Look,
+};
 use crate::render::GlesAccess;
 
 /// Whose pane: one of the shell's surfaces (IPC `glass`, by namespace), or a client's surface.
@@ -69,6 +74,8 @@ pub(crate) struct GlassElement {
     /// Its level's solid twin, for when it is too deep under other glass (GL-2).
     pub(super) twin: Option<[f32; 3]>,
     pub(super) frosted: Option<Frosted>,
+    /// A window's corner it hugs, and where its bottom hairline runs (hug.rs).
+    pub(super) bend: Bend,
     /// Shown where no frost is: an id of its own, never damaged.
     idle: Id,
 }
@@ -89,6 +96,7 @@ impl GlassElement {
             clip: None,
             twin: None,
             frosted: None,
+            bend: Bend::default(),
             idle: Id::new(),
         }
     }
@@ -111,7 +119,8 @@ impl GlassElement {
 
     /// How far it reaches past the pane: its hairline, in whole pixels.
     pub(super) fn keel(&self) -> i32 {
-        if self.look.keel.1[3] <= 0.0 {
+        // A pane hugging a corner draws its hairline inside itself, along the window's arc.
+        if self.look.keel.1[3] <= 0.0 || self.bend.hug.is_some() {
             return 0;
         }
         self.look.keel.0.ceil().clamp(0.0, 8.0) as i32
@@ -158,7 +167,8 @@ impl Element for GlassElement {
 
     // Opaque but for its rounded corners and hairline (and while it fades in), within its clip.
     fn opaque_regions(&self, _scale: Scale<f64>) -> OpaqueRegions<i32, Physical> {
-        if self.frosted.is_none() || self.alpha < 1.0 {
+        // A pane hugging a corner shows the window through it, inside the arc.
+        if self.frosted.is_none() || self.alpha < 1.0 || self.bend.hug.is_some() {
             return OpaqueRegions::default();
         }
         OpaqueRegions::from_slice(&opaque(
@@ -176,76 +186,6 @@ impl Element for GlassElement {
     fn kind(&self) -> Kind {
         Kind::Unspecified
     }
-}
-
-/// What a pane at `pane` draws, its hairline `keel` pixels wide, shown inside `cut`: the pane and
-/// its hairline, the hairline only along the edges the cut keeps (an edge it crosses is cut
-/// straight). Empty when the cut keeps nothing.
-pub(super) fn outer(
-    pane: Rectangle<i32, Physical>,
-    cut: Option<Rectangle<i32, Physical>>,
-    keel: i32,
-) -> Rectangle<i32, Physical> {
-    let (left, top) = (pane.loc.x, pane.loc.y);
-    let (right, bottom) = (left + pane.size.w, top + pane.size.h);
-    let Some(cut) = cut else {
-        return Rectangle::new(
-            pane.loc - Point::from((keel, keel)),
-            pane.size + Size::from((2 * keel, 2 * keel)),
-        );
-    };
-    let (cut_right, cut_bottom) = (cut.loc.x + cut.size.w, cut.loc.y + cut.size.h);
-    let from = |kept: bool, edge: i32, at: i32| if kept { edge } else { at };
-    let x0 = from(cut.loc.x <= left, left - keel, cut.loc.x.max(left));
-    let y0 = from(cut.loc.y <= top, top - keel, cut.loc.y.max(top));
-    let x1 = from(cut_right >= right, right + keel, cut_right.min(right));
-    let y1 = from(cut_bottom >= bottom, bottom + keel, cut_bottom.min(bottom));
-    Rectangle::new((x0, y0).into(), ((x1 - x0).max(0), (y1 - y0).max(0)).into())
-}
-
-/// The opaque part of a pane at `pane` drawn in `outer` (relative to `outer`): its solid bands,
-/// within what is drawn, cut to what its clip keeps whole. Never an empty rectangle.
-pub(super) fn opaque(
-    outer: Rectangle<i32, Physical>,
-    pane: Rectangle<i32, Physical>,
-    radius: f64,
-    clip: Option<Clip>,
-) -> Vec<Rectangle<i32, Physical>> {
-    let drawn = Rectangle::from_size(outer.size);
-    let bands = solid(pane.size, radius)
-        .into_iter()
-        .map(move |band| Rectangle::new(band.loc + (pane.loc - outer.loc), band.size))
-        .filter_map(move |band| band.intersection(drawn))
-        .filter(|band| !band.is_empty());
-    let Some(clip) = clip else {
-        return bands.collect();
-    };
-    // What the clip keeps whole, relative to `outer`: its rect less its corners' reach.
-    let reach = clip.radii.0.max(clip.radii.1).ceil() as i32;
-    let kept = Rectangle::new(
-        clip.rect.loc - outer.loc + Point::from((0, reach)),
-        clip.rect.size - Size::from((0, 2 * reach)),
-    );
-    bands
-        .filter_map(|band| band.intersection(kept))
-        .filter(|band| !band.is_empty())
-        .collect()
-}
-
-/// A pane's solid part: all but its rounded corners, as up to three bands. Never an empty
-/// one (a radius of 0): an empty rectangle reaches the display as an empty damage clip, and it
-/// refuses the frame (EINVAL), again and again.
-fn solid(size: Size<i32, Physical>, radius: f64) -> Vec<Rectangle<i32, Physical>> {
-    let r = (radius.ceil() as i32).clamp(0, size.w.min(size.h) / 2);
-    let band = |x: i32, y: i32, w: i32, h: i32| Rectangle::new((x, y).into(), (w, h).into());
-    [
-        band(0, r, size.w, size.h - 2 * r),
-        band(r, 0, size.w - 2 * r, r),
-        band(r, size.h - r, size.w - 2 * r, r),
-    ]
-    .into_iter()
-    .filter(|band| !band.is_empty())
-    .collect()
 }
 
 impl<R: Renderer + GlesAccess> RenderElement<R> for GlassElement {
@@ -288,7 +228,3 @@ impl<R: Renderer + GlesAccess> RenderElement<R> for GlassElement {
         None
     }
 }
-
-#[cfg(test)]
-#[path = "element_tests.rs"]
-mod tests;

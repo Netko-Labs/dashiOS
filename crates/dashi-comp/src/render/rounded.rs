@@ -63,6 +63,9 @@ uniform vec4 crop;
 uniform float radius;
 // 1.0: the top corners are cut too (a unified window has no bar above it).
 uniform float top;
+// 1.0: the bottom corners are the screen's, opaque black outside the arc (a maximized window
+// at rest down to the screen's bottom edge, D1460).
+uniform float black;
 
 void main() {
     vec4 color = texture2D(tex, v_coords);
@@ -77,7 +80,9 @@ void main() {
     bool upper = top > 0.5 && p.y < radius;
     if ((bottom || upper) && (p.x < radius || p.x > s.x - radius)) {
         vec2 center = vec2(p.x < radius ? radius : s.x - radius, bottom ? s.y - radius : radius);
-        color *= clamp(radius - distance(p, center) + 0.5, 0.0, 1.0);
+        float cov = clamp(radius - distance(p, center) + 0.5, 0.0, 1.0);
+        color = bottom && black > 0.5 ? color * cov + vec4(0.0, 0.0, 0.0, alpha) * (1.0 - cov)
+                                      : color * cov;
     }
 #if defined(DEBUG_FLAGS)
     if (tint == 1.0)
@@ -130,6 +135,7 @@ pub(crate) fn program(renderer: &mut GlesRenderer) -> Option<GlesTexProgram> {
                 UniformName::new("crop", UniformType::_4f),
                 UniformName::new("radius", UniformType::_1f),
                 UniformName::new("top", UniformType::_1f),
+                UniformName::new("black", UniformType::_1f),
             ],
         )
         .inspect_err(|error| {
@@ -151,6 +157,8 @@ pub(crate) struct RoundedElement<R: Renderer> {
     radius: f32,
     /// The top corners too (no Dashi title bar above it).
     top: bool,
+    /// The bottom corners filled black, not cut (D1460).
+    black: bool,
     /// The window's box from this surface's top-left, as fractions of the surface's size
     /// (x, y, width, height): the same wherever the surface is drawn, shrunk or not.
     window: [f32; 4],
@@ -163,7 +171,7 @@ impl<R: Renderer> RoundedElement<R> {
         inner: WaylandSurfaceRenderElement<R>,
         program: GlesTexProgram,
         radius: f32,
-        top: bool,
+        (top, black): (bool, bool),
         window: [f32; 4],
         reach: i32,
     ) -> Self {
@@ -172,6 +180,7 @@ impl<R: Renderer> RoundedElement<R> {
             program,
             radius,
             top,
+            black,
             window,
             reach,
         }
@@ -211,13 +220,14 @@ impl<R: Renderer + ImportAll> Element for RoundedElement<R> {
         self.inner.damage_since(scale, commit)
     }
 
-    // The surface's own, less the cut corners: what shows through them must still be drawn.
+    // The surface's own, less the cut corners: what shows through them must still be drawn. Black
+    // corners are not cut: they hide what is behind them.
     fn opaque_regions(&self, scale: Scale<f64>) -> OpaqueRegions<i32, Physical> {
         let cut = corners::cut(
             self.inner.geometry(scale).size,
             self.window,
             self.reach,
-            self.top,
+            (self.top, !self.black),
         );
         OpaqueRegions::from_slice(&corners::opaque_but(self.inner.opaque_regions(scale), cut))
     }
@@ -264,6 +274,7 @@ where
             Uniform::new("crop", crop),
             Uniform::new("radius", self.radius),
             Uniform::new("top", if self.top { 1.0f32 } else { 0.0 }),
+            Uniform::new("black", if self.black { 1.0f32 } else { 0.0 }),
         ];
         R::gles_frame(frame).override_default_tex_program(self.program.clone(), uniforms);
         let drawn = self.inner.draw(frame, src, dst, damage, opaque_regions);

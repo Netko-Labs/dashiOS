@@ -62,6 +62,15 @@ export function toolbarInset(leading: number, sidebarWidth: number): number {
   return Math.max(18, leading + 14 - sidebarWidth);
 }
 
+/**
+ * The rail's width (LA-5): 76, or wider for wider window controls, with the room they have on their left on their
+ * right too, so all three shapes sit on the rail's glass and none straddles its edge (D1463).
+ */
+export function railWidth(controls: { x: number; width: number } | null | undefined): number {
+  if (!controls) return SIDEBAR.rail;
+  return Math.max(SIDEBAR.rail, Math.ceil(2 * controls.x + controls.width));
+}
+
 export interface AppWindowProps {
   /** The window's name, on one line. */
   title: string;
@@ -89,7 +98,7 @@ export interface AppWindowProps {
   /** The sidebar's rows (`SidebarSection`s and `SidebarItem`s). */
   sidebar?: ReactNode;
   sidebarWidth?: number;
-  /** The sidebar folded to its 56 rail (LA-5): its rows draw `rail` too. */
+  /** The sidebar folded to its rail (LA-5), as wide as the window controls: its rows draw `rail` too. */
   rail?: boolean;
   /**
    * Something happening, floating over the foot of the content (a `Notice`):
@@ -122,11 +131,12 @@ export function AppWindow({
   const colors = useColors();
   const surface = useSurface();
   const inset = useTitleBarInset();
+  const { controls } = useWindowChrome();
   // Text size reaches the window's one row (TY-3, VS-1): it grows with the words it holds, still one row.
   const { at } = useTextScale();
   // The compositor's strip is the same height once the shell has told it (`toolbarHeight`); never shorter than it.
   const height = Math.max(inset.top, at(TOOLBAR_HEIGHT));
-  const sidebarWidth = rail ? SIDEBAR.rail : wide;
+  const sidebarWidth = rail ? railWidth(controls) : wide;
   const titleGone = hideTitle === true || titleSlot !== undefined;
   // Without focus every selection in it turns neutral (CO-9).
   const focused = useWindowActive();

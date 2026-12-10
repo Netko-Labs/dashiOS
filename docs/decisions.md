@@ -13056,3 +13056,99 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   compositor's `DASHI_FRAME_STATS` and `DASHI_GLASS_STATS` lines. The finger counts are proved by
   `gestures.test.ts` instead. On the laptop: a swipe with three, four and five fingers.
 - **Undo:** n/a.
+
+### D1460. [corners-glass] A maximized window at rest: its bottom corners black, down to the screen's bottom
+
+- **Date:** 2026-12-09. `v10/corners-glass` (0.11.0; the owner: "when app is maximazided bottom, circle cutout
+  should be fill with black and top with frosted cornesr", then variant (a), "glass", of the high-fidelity
+  mockups, `dashi-0.11.0-review/03-max-corners/`). **Changes design.html's Window management and Window chrome.**
+- **Choice:** the corner shader (`render/rounded.rs`) paints a maximized window's bottom corners opaque black
+  outside the arc (`black`: `color · cov + black · (1 − cov)`, at the window's alpha) while the window is at rest
+  and reaches the screen's bottom edge (`render/windows/maximized.rs`). Those corners are no longer cut from the
+  window's opaque region (`rounded/corners.rs`'s `cut` takes the bottom flag), so nothing behind them is drawn.
+  Every kind with rounded corners gets it: Dashi's title bar, unified, GTK 4 and libadwaita, mirin.
+- **Why:** they read as the screen's own corners; the wallpaper in them was a speck of desktop in a window that
+  fills the screen. In Dark over Mochi it changes little (the wallpaper is black at the edges); in Light it does.
+- **Cost:** none measured; two squares fewer to draw behind the window.
+- **Undo:** `black_bottom(false)` in `framed_window`.
+
+### D1461. [corners-glass] With the Dock pinned, the bottom corners stay as they were
+
+- **Date:** 2026-12-09. `v10/corners-glass` (the lead's call in the brief).
+- **Choice:** black only while the window's bottom is the screen's bottom (the Dock hides, the default). With the
+  Dock pinned, Fill stops the window above the Dock and its bottom corners sit over a strip of wallpaper beside
+  it: they stay cut, showing it, as before.
+- **Why:** black there is not the screen's corner; it reads as a notch.
+- **Undo:** drop the bottom-edge test in `maximized::black_bottom`.
+
+### D1462. [corners-glass] The top corners: two panes of the bar's own, in front of the window, in the bar's blur
+
+- **Date:** 2026-12-09. `v10/corners-glass`. **Changes design.html's Window chrome and the menu bar.**
+- **Question:** extend the bar's pane down at its two ends, or add two small panes in the bar's style?
+- **Choice:** two small panes, R × R, of the bar's surface (`render/glass/hug.rs`), put just behind the bar's own
+  pane among the screen's elements: in front of the window, touching the bar's pane, so the frosting takes the
+  three as one run (group.rs): one backdrop, one blur, the bar's texture cache. Each draws the glass only outside
+  the window's arc (`1 − ` the window's coverage there; the window's corner is cut as before, so what is behind
+  shows into the blur as it does into the bar's) and the bar's hairline along the arc (`hug` in `pane.glsl`). The
+  bar's own hairline stops where they take over (`keel_span`). Their tint, floor, grain and night glass are the
+  bar's own look; their tone is never read (only a surface's first pane's is).
+- **Why not the bar's pane, extended:** a pane is a rounded rectangle; a T-shaped one is a new shape in every part
+  of the frosting (opaque bands, damage, cuts) for the same pixels. **Why not panes behind the window:** they would
+  need a blur of their own, and the window's opaque edge would hide a hairline drawn behind it; Dashi's title bar
+  draws its own top, so only a pane in front reaches every kind the same way.
+- **Cost:** what is behind the bar was blurred already, its reach (3σ) running well into the window's top rows;
+  the corners add 21 px to the run's height and two 21 × 21 quads. The run is blurred again only when what is
+  behind it changes, as the bar's was (the brief asked for a cache of the wallpaper alone; the bar's blur already
+  reads the window under it, and reading the same keeps the corners the bar's colour).
+- **Undo:** drop the `hug_corners` call in `scene.rs`.
+
+### D1463. [corners-glass] The sidebar's rail is as wide as the window controls: 76
+
+- **Date:** 2026-12-09. `v10/corners-glass` (the owner's review of 0.11's window fixes: with the pebble gone, Files'
+  narrow rail, 56, left the zoom shape straddling its edge,
+  `dashi-0.11.0-review/02-window-fixes/controls/light175-files-4x.png`). **Changes design.html LA-5 and LA-3.**
+- **Choice:** `SIDEBAR.rail` is 76, the compositor's `CONTROLS_WIDTH`; `AppWindow` widens it further for wider
+  controls (`railWidth`: the controls with their left margin on their right too). Every app that folds its sidebar
+  (Files, Notes, Calendar) gets it from the kit. Notes' least width goes 520 → 540, so its note keeps 244.
+- **Cost:** 20 pt more rail; the content gets 20 less in a folded window.
+- **Undo:** `rail: 56`, Notes' 520.
+
+### D1464. [corners-glass] The hairline bends on the window's edge pixels, not outside them
+
+- **Date:** 2026-12-09. `v10/corners-glass`.
+- **Question:** the brief and the mockup draw the arc's hairline at R + 0.5, outside the window. The bar's straight
+  hairline is on the window's first row (row 49 at 1.75), inside it.
+- **Choice:** the arc's hairline runs where the straight one would: the window's outermost ring of pixels, `t` 0 to
+  the hairline's width in from its edge, with the same weight. At x = R the two meet on the same row.
+- **Why:** at R + 0.5 the arc meets the bar's hairline a row higher (row 48), a one-pixel step at each corner that
+  the 8× crops show in the mockup.
+- **Undo:** `t + 1.0` in `pane.glsl`'s hug block (the line one pixel out).
+
+### D1465. [corners-glass] "At rest": maximized, filled across the screen, and nothing moving it
+
+- **Date:** 2026-12-09. `v10/corners-glass`.
+- **Choice:** a window's corners meet the screen only while it is maximized (the shell's Fill), not full screen,
+  drawn in its frame (not in Overview or flying to or from the Dock), not held in a move grab, its Desktop not
+  sliding, and its frame spans its screen from side to side; never in a picture of the window alone. Only the
+  topmost maximized window of a screen takes the bar's glass (one under it is hidden by it). Un-maximizing ends it
+  on the frame the shell sets, at once: the window draws plain cut corners from that frame on.
+- **Undo:** `maximized::at_rest`.
+
+### D1466. [corners-glass] The compositor finds the bar's pane by where it is, not by its name
+
+- **Date:** 2026-12-09. `v10/corners-glass`.
+- **Choice:** the pane that bends is a surface's whole pane whose bottom edge is the window's top edge across its
+  whole width: the menu bar's, on the screen the window fills. No namespace is read, so the compositor holds no
+  idea of what the menu bar is (the shell's), and a screen without a bar (full screen, the lock) bends nothing.
+  The corners take the bar's list places 16 and 17, past any pane a surface may name.
+- **Undo:** n/a.
+
+### D1467. [corners-glass] The proof: the VM's frame stats over one workload, before and after
+
+- **Date:** 2026-12-09. `v10/corners-glass` (`dashi-0.11.0-review/04-corners-glass/`).
+- **Choice:** each window kind filled in Light and Dark and cropped at 8× as the mockups were, beside them; the
+  frame times from the debug compositor's `DASHI_FRAME_STATS` and `DASHI_GLASS_STATS`, three runs each on the base
+  (165054f3) and on this branch, of 60 keys typed into a maximized Calculator and the overview opened and closed
+  four times. Result: no change beyond the VM's noise (compose 1.8–3.1 ms before, 1.9–2.7 after; GPU 7–11 ms both).
+  The VM came up with one screen, so two screens are proved by the per-screen pass only; check them on the laptop.
+- **Undo:** n/a.
