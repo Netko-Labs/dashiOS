@@ -3,13 +3,16 @@
  * the desktop's holds, the lid, the screens, the battery, the processor's
  * heat, the settings, the agents' runs and Helium's downloads. Each source
  * that changes makes the controller look again; the downloads are asked for
- * while something waits for one (lib/downloads.ts).
+ * while something waits for one (lib/downloads.ts). Its on-state is kept for
+ * the login session (kept.ts) and comes back at once when the shell restarts,
+ * before idle can act on anything (decisions.md D1490).
  */
 
 import type { LidSource } from "../display-config/index.ts";
 import type { InhibitStore } from "../inhibit/index.ts";
 import type { TakeLock } from "../shared/logind/index.ts";
 import { KeepAwake } from "./controller.ts";
+import { type KeptStore, restoredUntil } from "./kept.ts";
 import { DownloadWatch } from "./lib/downloads.ts";
 import { devPanels, hasMonitor } from "./lib/monitors.ts";
 import { type Heat, readHeat } from "./lib/thermal.ts";
@@ -48,6 +51,10 @@ export interface KeepAwakeWiring {
   /** Dashi's Helium extension's download records; null without it. */
   downloads(): Promise<unknown>;
   heat?: () => Heat | null;
+  /** Where its on-state is kept for a restart (kept.ts); null keeps nothing. */
+  kept?: KeptStore | null;
+  /** One line in the session's log. */
+  log?: (line: string) => void;
 }
 
 export interface KeepAwakeRuntime {
@@ -61,8 +68,24 @@ const noLocks: TakeLock = async () => {
   throw new Error("power stays off in this session, so nothing is held");
 };
 
+/** On again as it was before the shell restarted, if it still should be. */
+function restore(keepAwake: KeepAwake, kept: KeptStore | null, log: (line: string) => void): void {
+  const before = kept?.read();
+  if (!before) return;
+  const until = restoredUntil(before.until, Date.now());
+  if (!until) {
+    log("its time ran out while the shell restarted: it stays off");
+    kept?.write(null);
+    return;
+  }
+  keepAwake.turnOn(until, before.by);
+  const fallback = until.kind !== before.until.kind ? `, for an hour (the ${before.until.kind} it waited for can't be followed now)` : "";
+  log(`on again after the shell restarted${fallback}`);
+}
+
 export function startKeepAwake(wiring: KeepAwakeWiring): KeepAwakeRuntime {
-  let monitor = false;
+  // Until the screens are known, someone may see one: the lid never darkens or locks on a guess.
+  let monitor = wiring.outputs !== null;
   let controller: KeepAwake | null = null;
   const changed = (): void => controller?.changed();
   const downloads = new DownloadWatch(wiring.downloads, changed);
@@ -87,6 +110,14 @@ export function startKeepAwake(wiring: KeepAwakeWiring): KeepAwakeRuntime {
     downloads: () => downloads.now,
   });
   controller = keepAwake;
+  const kept = wiring.kept ?? null;
+  restore(keepAwake, kept, wiring.log ?? (() => {}));
+  const keep = (): void => {
+    const { on, until, by } = keepAwake.getSnapshot();
+    kept?.write(on && until && by ? { until, by } : null);
+  };
+  // What came back may differ from what was kept (an hour for a run): kept as it is now.
+  keep();
   const panels = devPanels();
   let looking = 0;
   const followOutputs = async (): Promise<void> => {
@@ -104,6 +135,7 @@ export function startKeepAwake(wiring: KeepAwakeWiring): KeepAwakeRuntime {
     wiring.runs.subscribe(changed),
     wiring.outputs?.onChange(() => void followOutputs()) ?? (() => {}),
     keepAwake.subscribe(() => downloads.follow(keepAwake.getSnapshot().until?.kind === "downloads")),
+    keepAwake.subscribe(keep),
   ];
   return {
     keepAwake,

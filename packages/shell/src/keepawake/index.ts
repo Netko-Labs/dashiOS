@@ -4,6 +4,7 @@ export { bytesLeft, type ChoiceKey, type LengthChoice, lengthChoices } from "./c
 export { KEEP_AWAKE_OWNER, KeepAwake } from "./controller.ts";
 export { useCountdownNow } from "./countdown.ts";
 export { bowlGlyph, HEAT, HOURGLASS, LAPTOP, MONITOR, TIMER } from "./glyphs.ts";
+export { type Kept, KeptStore, keptFile, parseKept, RESTORED_FALLBACK_MS, restoredUntil } from "./kept.ts";
 export { KeepAwakePage } from "./page.tsx";
 export { KEEP_AWAKE_PANEL, KeepAwakePanel, type KeepAwakePanelProps } from "./panel.tsx";
 export { KeepAwakePopover } from "./popover.tsx";

@@ -12,6 +12,12 @@
  * counted again from then: a film that ends leaves the screen on for the full
  * wait.
  *
+ * A shell that starts (a reload, a crash, the session restarting it) acts on
+ * no threshold before its holds are wired (`holdWith`), and never on idle time
+ * counted before it started: the compositor's clock outlives the shell, and
+ * a threshold it reports sooner than its own length after the start is
+ * counted again from the start (decisions.md D1491).
+ *
  * Keep Awake with the lid shut and no monitor holds the screens dark
  * (`holdDark`): input doesn't light them until it lets go (the lid opens).
  *
@@ -53,9 +59,16 @@ export class IdlePolicy {
   /** While set, a pause this long (seconds) is one too, so the next input says the person is back (the lock's). */
   private returnSeconds = 0;
   private holds: IdleHolds = { screen: () => false, sleep: () => false };
+  /** Whether `holdWith` has said what holds; until then a threshold waits in `early`. */
+  private wired = false;
+  private readonly early = new Set<number>();
+  /** When this shell started: idle time from before it is not its to act on. */
+  private readonly startedAt = Date.now();
   /** Thresholds that passed while held, and the timers that count them again after the holds went. */
   private readonly passed = new Set<number>();
   private readonly again = new Set<ReturnType<typeof setTimeout>>();
+  /** Thresholds reported sooner than this shell could have seen them, counted again from its start. */
+  private readonly owed = new Set<ReturnType<typeof setTimeout>>();
 
   constructor(private readonly host: IdleHost) {
     this.stopListening = host.on((event) => this.hear(event));
@@ -107,9 +120,14 @@ export class IdlePolicy {
     await this.power(!dark);
   }
 
-  /** What apps hold; asked each time a threshold passes. */
+  /** What apps hold; asked each time a threshold passes. Thresholds reported before this are looked at now. */
   holdWith(holds: IdleHolds): void {
     this.holds = holds;
+    if (this.wired) return;
+    this.wired = true;
+    const early = [...this.early];
+    this.early.clear();
+    for (const seconds of early) this.reached(seconds);
   }
 
   /** The holds changed: thresholds that passed while held are counted again from now, once nothing holds them. */
@@ -127,9 +145,21 @@ export class IdlePolicy {
   }
 
   private forgetPassed(): void {
-    for (const timer of this.again) clearTimeout(timer);
+    for (const timer of [...this.again, ...this.owed]) clearTimeout(timer);
     this.again.clear();
+    this.owed.clear();
     this.passed.clear();
+    this.early.clear();
+  }
+
+  /** A threshold reported before this shell had been up that long: counted again from the start, as if just started. */
+  private owe(seconds: number, ms: number): void {
+    console.error(`dashi-shell: idle: ${seconds} s away, counted from before this shell started; waiting from its start`);
+    const timer = setTimeout(() => {
+      this.owed.delete(timer);
+      this.reached(seconds);
+    }, ms);
+    this.owed.add(timer);
   }
 
   private hear(event: CompositorEvent): void {
@@ -144,14 +174,21 @@ export class IdlePolicy {
   }
 
   private reached(seconds: number): void {
+    if (!this.wired) {
+      this.early.add(seconds);
+      return;
+    }
     const blank = seconds === this.seconds && seconds > 0;
     const sleep = seconds === this.sleepSeconds && seconds > 0;
+    if (!blank && !sleep) return;
     if ((blank && this.holds.screen()) || (sleep && (this.holds.screen() || this.holds.sleep()))) {
       // Said once a stretch: why the screens stayed on (Keep Awake, or an app such as a video).
       if (!this.passed.has(seconds)) console.error(`dashi-shell: idle: ${seconds} s away, but something keeps the computer awake`);
       this.passed.add(seconds);
       return;
     }
+    const owed = seconds * 1000 - (Date.now() - this.startedAt);
+    if (owed > 0) return this.owe(seconds, owed);
     if (blank && !this.blanked) void this.power(false);
     if (sleep) this.onSleep?.();
   }

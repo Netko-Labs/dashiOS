@@ -13355,3 +13355,57 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   through `dashi-icons-raster` (resvg); the Dock in the VM in Light and Dark with Browser and the Trash, empty and
   full.
 - **Undo:** n/a.
+
+### D1490. [keep-awake-lock] Keep Awake's on-state is kept for the login session, not in settings.json
+
+- **Date:** 2026-12-10. `v10/keep-awake-lock` (the owner: "computer is locking even if a left the setting on of keep
+  awake"; review 0.11/07).
+- **Question:** Keep Awake's on-state lived only in the shell's memory, so any shell restart (`dashi-session
+  reload-shell` during an install, a crash, the session restarting the shell) turned it off without a word. Where
+  should it be kept?
+- **Choice:** in a session file, `$XDG_RUNTIME_DIR/dashi-keep-awake-<XDG_SESSION_ID>.json`
+  (`shared/session-state`, `keepawake/kept.ts`): what ends it (`until`) and who turned it on (`by`), written as it
+  changes and removed when it goes off. The next shell reads it before anything else in Keep Awake and turns it on
+  again: "until off" as it was, a time with its deadline (one that passed meanwhile leaves it off). A run or a
+  download it waited for can't be followed across the restart (an agent's run is a connection that ended with the
+  old shell; Helium's downloads aren't known until the extension answers), so it comes back as an hour from the
+  restart, and the log says so. settings.json keeps only the choices (length, lid, limit, bar). The runtime directory
+  is wiped at logout and at every boot and the name carries the session's id, so a reboot or a new login starts with
+  Keep Awake off, as designed. Until the screens are known after a start, Keep Awake counts a monitor as there, so a
+  restored lid option never locks and darkens a docked laptop on a guess.
+- **Why:** the owner left it on and came back to a locked screen after two installs (host log, 10 Dec 08:11 and
+  17:32). Per-session state is the smallest thing that keeps a promise the person made in this session.
+- **Cost:** a 100-byte file in the runtime directory. An agent's Keep Awake keeps its name but not its run: after a
+  restart it is an hour, and the agent's new connection can't turn it off (the person can).
+- **Undo:** drop `kept` from `boot/keep-awake.ts`'s wiring.
+
+### D1491. [keep-awake-lock] A fresh shell's idle acts on nothing before its holds are wired, nor on time from before it
+
+- **Date:** 2026-12-10. `v10/keep-awake-lock`.
+- **Question:** the compositor's idle clock outlives the shell. A new shell sends its thresholds in two steps (blank,
+  then sleep); the first set drops the sleep threshold from the compositor's "already said" list, so the second makes
+  it say "idle 1800" within half a second when the person has been away that long. The shell heard it before
+  `holdWith` (boot/apps.ts) was called, read "nothing holds", and slept, locking first (host log, 17:32:54).
+- **Choice:** `IdlePolicy` keeps thresholds that arrive before `holdWith` and looks at them only then; and a
+  threshold reported sooner than its own length after the shell started is counted again from the start ("idle: N s
+  away, counted from before this shell started; waiting from its start"). The person's input cancels it as usual. In
+  `main.tsx` Keep Awake starts (and restores its hold) before the holds are wired, so the first look already sees it.
+- **Why:** a fresh shell must never sleep or lock because of idle time counted before it started; with Keep Awake
+  off, a reload now waits the full threshold from the reload, as if the person had just left.
+- **Cost:** after a reload with nobody there, the screens blank and the computer sleeps one threshold later.
+- **Undo:** `owe` and `early` in `idle.ts`.
+
+### D1492. [keep-awake-lock] The apps' holds survive a shell restart, for callers still on the bus
+
+- **Date:** 2026-12-10. `v10/keep-awake-lock`.
+- **Question:** a video that asks over org.freedesktop.ScreenSaver (Helium) or the portal asks once. Its hold lived
+  only in the old shell's `InhibitStore`, so after a reload the computer would sleep mid-film one threshold later.
+- **Choice:** the apps' holds (never Keep Awake's own) are written to `$XDG_RUNTIME_DIR/dashi-holds-<session>.json`
+  as they change (`inhibit/kept.ts`). The portal host, once it follows NameOwnerChanged, asks the bus whether each
+  caller is still there (`NameHasOwner`) and takes back their holds with their ids (`InhibitStore.restore`), so the
+  app's UnInhibit still finds its own; a new hold never takes a kept id. A caller that left meanwhile loses them, as
+  if it had left with the old shell up.
+- **Why:** the same promise as D1490, made by an app instead of the person.
+- **Cost:** an app that asks again when the ScreenSaver name comes back would hold twice until it quits (none we
+  know of does).
+- **Undo:** drop `kept` from `startKeepingAwake`'s portal host and `keepHolds`.
