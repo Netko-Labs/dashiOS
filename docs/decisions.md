@@ -13190,7 +13190,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Date:** 2026-12-10. `v10/icons-v2` (lead's call; reversible).
 - **Choice:** `ICON_NEUTRALS` in `theme/icon-palette.ts`: milk, milk shade, espresso, espresso deep, crema, grounds,
   steam, black coffee (the lead's list), plus foam, latte, oat, sand, mocha, white and black, which the canvas's
-  drawings use (Terminal's and Activity Monitor's screens, paper, the pencil's wood). They paint icon tiles and
+  drawings use (paper and its lines, keys, the pencil's wood, faint shading at an alpha). They paint icon tiles and
   objects only; Dark's UI stays true black. H23 allows `RISTRETTO_RAMPS` and `ICON_NEUTRALS`.
 - **Undo:** n/a.
 
@@ -13227,7 +13227,8 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 
 - **Date:** 2026-12-10. `v10/icons-v2`.
 - **Choice:** Terminal's tile is espresso → espresso deep by day, espresso deep → black coffee by night (the canvas's
-  dark screen; the object is the prompt); Notes' and Calendar's pages are the milk tile itself.
+  dark screen; the object is the prompt); Notes' and Calendar's pages are the milk tile itself;
+  Files' tile by day is blue day → mid, as the canvas draws it; Welcome's by night is black coffee.
 - **Undo:** their `tile`.
 
 ### D1477. [icons-v2] Small drawings are redrawn on their pixel grids
