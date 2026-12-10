@@ -45,19 +45,24 @@ describe("the .dashicon files (IC-4)", () => {
     for (const key of SET) expect(must(key).key).toBe(key);
   });
 
-  test("every file passes NY-C1 to NY-C6; the one warning is the Calculator's small drawings, as the set reports", () => {
+  test("every file passes its checks (NY-C1 to NY-C6, or V2-C1 to V2-C6), with no warning", () => {
     const flagged = SET.flatMap((key) =>
       checkDashicon(must(key))
         .filter((each) => each.level !== "pass")
         .map((each) => `${key} ${each.id} ${each.level}`),
     );
-    expect(flagged).toEqual(["calculator NY-C2 warn"]);
+    expect(flagged).toEqual([]);
   });
 
-  test("the files name Ristretto's colours: Files is blue, Notes yellow with a red spark, Terminal's cursor its own", () => {
-    expect([must("files").tile, must("notes").tile, must("notes").spark, must("terminal").spark]).toEqual(["blue", "yellow", "red", "own"]);
+  test("the files name Ristretto's colours: Trash (full) is overlay with a yellow spark, Keep Awake the bowl's rosewater", () => {
+    const nyuhaku = (key: string) => {
+      const icon = must(key);
+      if (icon.system !== "nyuhaku") throw new Error(`${key} is v2`);
+      return icon;
+    };
+    expect([nyuhaku("trash-full").tile, nyuhaku("trash-full").spark, nyuhaku("browser").tile]).toEqual(["overlay", "yellow", "sapphire"]);
     // Keep Awake wears the bowl's rosewater, as its tile's knob and its menu's disc do (M6, D1191; was green, D915).
-    expect(must("keep-awake").tile).toBe("rosewater");
+    expect(nyuhaku("keep-awake").tile).toBe("rosewater");
     expect(must("store").id).toBe("dev.dashi.software");
   });
 
@@ -86,7 +91,8 @@ describe("the .dashicon files (IC-4)", () => {
 });
 
 describe("the pictures (IC-1, IC-6)", () => {
-  const files = must("files");
+  // Browser is still Nyūhaku (no v2 design yet, D1473): its milk glass is what these read.
+  const files = must("browser");
 
   test("a tile is the squircle with its glyph and no light: one still picture, running or not (D1410)", () => {
     for (const mode of ["light", "dark"] as const) {

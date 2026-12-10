@@ -5,7 +5,7 @@
  */
 
 import { TILE_GLASS } from "@dashi/ui";
-import type { Dashicon } from "../types.ts";
+import type { NyuhakuIcon } from "../types.ts";
 import { type Grid, layersSvg } from "./draw.ts";
 import { squircle } from "./shapes.ts";
 import { gradient } from "./tile.ts";
@@ -60,7 +60,7 @@ function smallPaints(I: (name: string) => string, grid: number, mode: IconMode, 
 }
 
 /** One icon at 32 or 16 px, `px` wide. */
-export function smallSvg(icon: Dashicon, grid: Exclude<Grid, 1024>, mode: IconMode, px: number): string {
+export function smallSvg(icon: NyuhakuIcon, grid: Exclude<Grid, 1024>, mode: IconMode, px: number): string {
   const a = grid === 32 ? 14 : 7;
   const tile = squircle(grid / 2, grid / 2, a, 360);
   const uid = `${icon.key}-${grid}-${mode}`;

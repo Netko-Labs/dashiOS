@@ -7,14 +7,16 @@
  *   NY-C4 the tile  the drawing, set 12 % larger, stays clear of the tile's edge by 110
  *   NY-C5 a spark   one second colour, in at most two shapes
  *   NY-C6 symbolic  symbolic.svg in `currentColor` only
+ * An icons v2 file passes V2-C1 to V2-C6 instead (lib/checks-v2.ts, design.html IC2-8), and NY-C6.
  */
 
+import { checkV2, type V2CheckId } from "./lib/checks-v2.ts";
 import type { IconLayer, IconShape } from "./lib/schema.ts";
 import { spanOf } from "./lib/span.ts";
 import { GLYPH_SCALE } from "./lib/tile.ts";
-import type { Dashicon } from "./types.ts";
+import type { Dashicon, NyuhakuIcon } from "./types.ts";
 
-export type CheckId = "NY-C1" | "NY-C2" | "NY-C3" | "NY-C4" | "NY-C5" | "NY-C6";
+export type CheckId = "NY-C1" | "NY-C2" | "NY-C3" | "NY-C4" | "NY-C5" | "NY-C6" | V2CheckId;
 
 export interface CheckResult {
   id: CheckId;
@@ -34,7 +36,7 @@ const xsOf = (shape: IconShape): number[] => {
 };
 
 /** NY-C2: the small drawings' straight edges (rectangles not turned) on quarter pixels. */
-function quarterPixels(icon: Dashicon): CheckResult {
+function quarterPixels(icon: NyuhakuIcon): CheckResult {
   const off: string[] = [];
   for (const grid of ["32", "16"] as const) {
     for (const layer of icon.sizes[grid].layers) {
@@ -50,7 +52,7 @@ function quarterPixels(icon: Dashicon): CheckResult {
 }
 
 /** NY-C3: no cut thinner than 36 on 1024 (a faded cut, a clearance stroked round a shape and the Trash's lip are kept). */
-function cutWidths(icon: Dashicon): CheckResult {
+function cutWidths(icon: NyuhakuIcon): CheckResult {
   const kept = (layer: IconLayer, mark: IconShape): boolean =>
     (mark.weight !== undefined && (mark.poly !== undefined || mark.rect !== undefined)) || (layer.name === "Bin" && typeof mark.line === "string");
   const thin: string[] = [];
@@ -67,7 +69,7 @@ function cutWidths(icon: Dashicon): CheckResult {
 }
 
 /** NY-C4: the drawing, set 12 % larger, clear of the tile's edge by 110 of 1024. */
-function clearOfEdge(icon: Dashicon): CheckResult {
+function clearOfEdge(icon: NyuhakuIcon): CheckResult {
   const [top, foot] = spanOf(icon.layers);
   const xs = icon.layers.flatMap((layer) => shapesOf(layer).flatMap(xsOf));
   const grown = (v: number): number => 512 + (v - 512) * GLYPH_SCALE;
@@ -76,7 +78,7 @@ function clearOfEdge(icon: Dashicon): CheckResult {
 }
 
 /** NY-C5: one spark, in at most two shapes (counted over the three drawings). */
-function oneSpark(icon: Dashicon): CheckResult {
+function oneSpark(icon: NyuhakuIcon): CheckResult {
   const all = [...icon.layers, ...icon.sizes["32"].layers, ...icon.sizes["16"].layers];
   const sparks = all.flatMap((layer) => layer.glyph ?? []).filter((shape) => shape.fill === "spark").length / 3;
   const message = icon.spark ? `one spark, ${icon.spark}, in ${sparks} shape${sparks === 1 ? "" : "s"}` : "no spark";
@@ -95,6 +97,7 @@ function symbolic(icon: Dashicon): CheckResult {
 
 /** Every check on one icon, in order. */
 export function checkDashicon(icon: Dashicon): CheckResult[] {
+  if (icon.system === "v2") return [...checkV2(icon), symbolic(icon)];
   const palette: CheckResult = { id: "NY-C1", level: "pass", message: `${icon.tile}${icon.spark ? ` + spark ${icon.spark}` : ""}: Ristretto's names, no hex` };
   return [palette, quarterPixels(icon), cutWidths(icon), clearOfEdge(icon), oneSpark(icon), symbolic(icon)];
 }

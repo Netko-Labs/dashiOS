@@ -7,7 +7,7 @@
 import { existsSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cacheHome } from "../files/xdg.ts";
-import { drawingOf, iconSvg } from "./pictures.ts";
+import { drawingOf, iconSvg, showsDate } from "./pictures.ts";
 import { dashicon, GENERIC, ICONS_DIR } from "./set.ts";
 import type { IconLook } from "./types.ts";
 
@@ -53,12 +53,15 @@ const looks = new Map<string, string>();
 /** Where the picture of icon `key` in `look` is on disk, written the first time it is asked for. */
 export function iconFile(key: string, look: IconLook, cacheDir: string = cacheHome()): string {
   const { drawing, side } = drawingOf(look);
-  const memo = `${cacheDir}\n${key}-${look.mode}-${look.host}-${drawing}-${side}`;
-  const known = looks.get(memo);
-  if (known) return known;
   const icon = dashicon(key) ?? dashicon(GENERIC);
   if (!icon) return "";
-  const path = pictureFile(`${icon.key}-${look.mode}-${look.host}-${drawing}-${side}`, iconSvg(icon, look), cacheDir);
+  // Calendar's picture is the day's (IC2-7): a new day is a new file.
+  const dated = showsDate(icon) ? { ...look, day: look.day ?? new Date().getDate() } : look;
+  const name = `${icon.key}-${look.mode}-${look.host}-${drawing}-${side}${dated.day === undefined ? "" : `-d${dated.day}`}`;
+  const memo = `${cacheDir}\n${key}-${name}`;
+  const known = looks.get(memo);
+  if (known) return known;
+  const path = pictureFile(name, iconSvg(icon, dated), cacheDir);
   looks.set(memo, path);
   return path;
 }

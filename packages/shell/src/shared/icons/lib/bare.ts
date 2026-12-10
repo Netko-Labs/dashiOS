@@ -4,7 +4,7 @@
  * size / 0.6; the canvas reaches a little past the square for the contact shadow.
  */
 
-import type { Dashicon } from "../types.ts";
+import type { NyuhakuIcon } from "../types.ts";
 import { glyphParts } from "./tile.ts";
 import type { IconMode } from "./tones.ts";
 
@@ -16,7 +16,7 @@ export const BARE_MARGIN = 32;
 const SOFT = 0.45;
 
 /** The bare glyph as one SVG, `size` px wide (its whole canvas). */
-export function bareSvg(icon: Dashicon, mode: IconMode, size: number): string {
+export function bareSvg(icon: NyuhakuIcon, mode: IconMode, size: number): string {
   const uid = `${icon.key}-${mode}-bare`;
   const parts = glyphParts(icon, mode, uid);
   const box = 1024 + 2 * BARE_MARGIN;

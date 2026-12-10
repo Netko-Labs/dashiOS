@@ -9,7 +9,9 @@
 import { BARE_MARGIN, BARE_SHARE, bareSvg } from "./lib/bare.ts";
 import { smallSvg } from "./lib/small.ts";
 import { MARGIN, tileSvg } from "./lib/tile.ts";
-import type { Dashicon, IconLook } from "./types.ts";
+import { shapesIn } from "./lib/v2-palette.ts";
+import { today, v2BareSvg, v2SmallSvg, v2TileSvg } from "./lib/v2-tile.ts";
+import type { Dashicon, IconLook, V2Icon } from "./types.ts";
 
 /** Below these tile sizes (points) the 32 and 16 px drawings are drawn instead of the 1024 one (IC-6). */
 export const SMALL_BELOW = { 32: 20, 16: 12 } as const;
@@ -45,8 +47,22 @@ export function frameOf(drawing: Drawing, size: number): { side: number; offset:
   return { side, offset: (size - side) / 2 };
 }
 
+/** Whether `icon` shows today's date (Calendar, IC2-7), so its picture changes at midnight. */
+export const showsDate = (icon: Dashicon): boolean =>
+  icon.system === "v2" && [icon.shapes, icon.sizes["32"].shapes, icon.sizes["16"].shapes].some((items) => shapesIn(items).some((shape) => shape.date));
+
+/** An icons v2 picture in `look`: one opaque tile, the same over its own ground and on the Dock (IC2-5). */
+function v2Svg(icon: V2Icon, look: IconLook): string {
+  const { drawing, side } = drawingOf(look);
+  const day = look.day ?? today();
+  if (drawing === "bare") return v2BareSvg(icon, look.mode, side, day);
+  if (drawing === "small32" || drawing === "small16") return v2SmallSvg(icon, drawing === "small32" ? 32 : 16, look.mode, side, day);
+  return v2TileSvg(icon, look.mode, side, MARGIN, day);
+}
+
 /** The SVG for `icon` in `look`. */
 export function iconSvg(icon: Dashicon, look: IconLook): string {
+  if (icon.system === "v2") return v2Svg(icon, look);
   const { drawing, side } = drawingOf(look);
   switch (drawing) {
     case "bare":
