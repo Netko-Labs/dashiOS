@@ -36,9 +36,16 @@ pub(super) fn at_rest(
     across(outer, spot.area).then_some(outer)
 }
 
+/// Whether two edges are the same, in whole points: a screen 1920 px wide at 1.75 is 1097.14 points, which
+/// its frame rounds up to 1098 and a filled window's down to 1097.
+fn meet(a: i32, b: i32) -> bool {
+    (a - b).abs() <= 1
+}
+
 /// Whether `outer` spans `screen` from side to side (not slid away with its Space).
 fn across(outer: Rectangle<i32, Logical>, screen: Rectangle<i32, Logical>) -> bool {
-    outer.loc.x == screen.loc.x && outer.size.w == screen.size.w
+    meet(outer.loc.x, screen.loc.x)
+        && meet(outer.loc.x + outer.size.w, screen.loc.x + screen.size.w)
 }
 
 /// Whether a window at rest at `outer` reaches `screen`'s bottom edge: its bottom corners are
@@ -47,7 +54,7 @@ pub(super) fn black_bottom(
     outer: Rectangle<i32, Logical>,
     screen: Rectangle<i32, Logical>,
 ) -> bool {
-    across(outer, screen) && outer.loc.y + outer.size.h == screen.loc.y + screen.size.h
+    across(outer, screen) && meet(outer.loc.y + outer.size.h, screen.loc.y + screen.size.h)
 }
 
 /// The frame, in the screen's pixels, and the corner radius there, of the window the menu bar's
@@ -99,6 +106,8 @@ mod tests {
             rect(1097, 28, 1097, 658),
             rect(1097, 0, 1097, 686)
         ));
+        // The VM's screen: 1920 × 1200 px at 1.75 is 1098 × 686 points whole, the filled window 1097 wide.
+        assert!(black_bottom(rect(0, 28, 1097, 658), rect(0, 0, 1098, 686)));
         // Sliding in with its Space, beside the screen.
         assert!(!black_bottom(rect(400, 28, 1097, 658), screen));
     }

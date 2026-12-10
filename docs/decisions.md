@@ -13142,3 +13142,13 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   idea of what the menu bar is (the shell's), and a screen without a bar (full screen, the lock) bends nothing.
   The corners take the bar's list places 16 and 17, past any pane a surface may name.
 - **Undo:** n/a.
+
+### D1467. [corners-glass] The proof: the VM's frame stats over one workload, before and after
+
+- **Date:** 2026-12-09. `v10/corners-glass` (`dashi-0.11.0-review/04-corners-glass/`).
+- **Choice:** each window kind filled in Light and Dark and cropped at 8× as the mockups were, beside them; the
+  frame times from the debug compositor's `DASHI_FRAME_STATS` and `DASHI_GLASS_STATS`, three runs each on the base
+  (165054f3) and on this branch, of 60 keys typed into a maximized Calculator and the overview opened and closed
+  four times. Result: no change beyond the VM's noise (compose 1.8–3.1 ms before, 1.9–2.7 after; GPU 7–11 ms both).
+  The VM came up with one screen, so two screens are proved by the per-screen pass only; check them on the laptop.
+- **Undo:** n/a.
