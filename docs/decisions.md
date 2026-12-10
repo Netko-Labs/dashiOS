@@ -13152,3 +13152,102 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   four times. Result: no change beyond the VM's noise (compose 1.8–3.1 ms before, 1.9–2.7 after; GPU 7–11 ms both).
   The VM came up with one screen, so two screens are proved by the per-screen pass only; check them on the laptop.
 - **Undo:** n/a.
+
+### D1470. [icons-v2] Icons v2 is a second system in the `.dashicon` format, beside Nyūhaku
+
+- **Date:** 2026-12-10. `v10/icons-v2` (reversible; design.html IC-1, IC-4, IC-6, "Icons").
+- **Choice:** the owner's v2 canvas (review 05) is ported as `"system": "v2"` in `dashicon/1`: `colour`, an optional
+  `spark`, `tile` (`"milk"`, `"colour"` or a gradient per mode), `shapes` back to front (rect, circle, ellipse, poly,
+  line, path, Calendar's `date`; a `group` under a clip or a turn, one level), `sizes` 32 and 16, `symbolic`. Paint is a
+  token resolved by `@dashi/ui`'s `paintColour` (`blue.day`, `blue.night@0.6`, `blue.day/mid`, a neutral, a two-token
+  gradient, or `{light, dark}`); the reader refuses hex and unknown names. New checks V2-C1 to V2-C6 (one colour,
+  spark ≤2 shapes, one gradient per surface, no stroke under 22 on 1024 in the small drawings, the 768 safe area
+  unless a surface bleeds to the edge, quarter pixels). The engine keeps the 1024 canvas with its 128 margin, so v2
+  pictures sit where Nyūhaku's did in every host; the bare picture (no tile: the taskbar) shows v2's whole tile,
+  since a v2 icon is its tile. The 13 icons the canvas drew are ported with their file names kept; the rest stay
+  Nyūhaku (D1473).
+- **Cost:** two drawing engines until the other 13 are drawn.
+- **Undo:** set the 13 bundles back from git; the v2 reader and engine are separate files (`lib/schema-v2.ts`,
+  `lib/v2-*.ts`, `lib/checks-v2.ts`).
+
+### D1471. [icons-v2] Ristretto refined: four night tones and a five-step ramp for every colour
+
+- **Date:** 2026-12-10. `v10/icons-v2` (lead's call; reversible). design.html "Ristretto", "The ramps".
+- **Choice:** the night tones pink `#F5A1E9`, mauve `#BC7DEF`, red `#EB556D` and green `#9EF08C` (the canvas's
+  Palette) replace `#FF98F1`, `#C273FF`, `#FF3163` and `#7EF962` everywhere they were the night tone: `RISTRETTO`,
+  the Dark mode's accent, error, success and attention, the close shape, the terminal's normal red, green and magenta,
+  the compositor's `DARK_CLOSE`, docs.css. The deep tones are derived and unchanged (red's deep glyph stays
+  `#FF3163`). Every colour gets `RISTRETTO_RAMPS` (tint, night, day, mid, shadow; night and day are the Dark and
+  Light tones). Contrast by night, measured: mauve on smoke 5.62 → 5.72, on black 6.74 → 6.86; red 4.59 → 4.73 and
+  5.50 → 5.67 (both better as words and controls); white on the red fill 3.58 → 3.47 and on mauve 2.92 → 2.87 (the
+  deep tones carry white words, unchanged); green 12.21 → 11.96, pink 8.61 → 8.73. Red and maroon are now 0.077
+  apart in OKLab by night (was 0.108 for the nearest pair): `ristretto.test.ts` holds night to 0.077.
+- **Cost:** red and maroon sit closer by night; they are never side by side as roles.
+- **Undo:** the four hexes in `ristretto.ts` and their copies (this commit's diff).
+
+### D1472. [icons-v2] Espresso is for icon tiles only; the icon neutrals are tokens of their own
+
+- **Date:** 2026-12-10. `v10/icons-v2` (lead's call; reversible).
+- **Choice:** `ICON_NEUTRALS` in `theme/icon-palette.ts`: milk, milk shade, espresso, espresso deep, crema, grounds,
+  steam, black coffee (the lead's list), plus foam, latte, oat, sand, mocha, white and black, which the canvas's
+  drawings use (Terminal's and Activity Monitor's screens, paper, the pencil's wood). They paint icon tiles and
+  objects only; Dark's UI stays true black. H23 allows `RISTRETTO_RAMPS` and `ICON_NEUTRALS`.
+- **Undo:** n/a.
+
+### D1473. [icons-v2] Thirteen icons stay Nyūhaku until they are drawn in v2
+
+- **Date:** 2026-12-10. `v10/icons-v2` (lead's call).
+- **Choice:** browser, trash, trash-full, agents, voice, timer, keep-awake, help, installer, generic, claude-code,
+  codex and opencode keep their Nyūhaku drawings; design.html lists them as waiting. Their colours may collide with
+  a v2 owner's (Install Dashi and Keep Awake rosewater, Help and Browser sapphire) until they are redrawn.
+- **Undo:** n/a.
+
+### D1474. [icons-v2] What the canvas draws that the rules forbid is left out
+
+- **Date:** 2026-12-10. `v10/icons-v2`.
+- **Choice:** the canvas's drop shadows (Files' sheet by day, Calendar's header) are dropped (rule 5). Borrowed
+  colours are repainted from the owner's ramp: Preview's hills and loupe teal and sapphire → sky's steps; the
+  pencil's wood → oat (a neutral). Strokes under 22 are raised to 22 (Files' paper lines, Calculator's signs). Shapes
+  that crossed the 768 safe area without reaching the edge are pulled in (Files' lip, Calculator's keys up 8,
+  Preview's frame, Components' cards, Screenshot's crosshair, Activity Monitor's pulse): `dashi-icons check` passes
+  26 icons with no warnings.
+- **Undo:** the bundles' shapes.
+
+### D1475. [icons-v2] Calendar draws today's date from Dashi's own digit strokes, redrawn at midnight
+
+- **Date:** 2026-12-10. `v10/icons-v2` (reversible).
+- **Choice:** the `date` shape is stroked from `lib/numerals.ts` (centre-line digits on a 64 × 100 box; no font, so
+  resvg and the baked theme draw it the same, and no dot font); each day is its own cached picture (`-d<day>`), and
+  `DashiIcon` re-renders a second past midnight. The baked icon theme holds the bake day's date (the installed PNGs
+  can't change). The canvas's numeral is the system font in `#3D3F56`; Dashi's is espresso by day and foam by night.
+- **Cost:** the digits are Dashi's, not the canvas's typeface: the owner checks them by eye.
+- **Undo:** a `date` shape becomes static text.
+
+### D1476. [icons-v2] Tiles behind the object: Terminal's screen and Notes' page
+
+- **Date:** 2026-12-10. `v10/icons-v2`.
+- **Choice:** Terminal's tile is espresso → espresso deep by day, espresso deep → black coffee by night (the canvas's
+  dark screen; the object is the prompt); Notes' and Calendar's pages are the milk tile itself.
+- **Undo:** their `tile`.
+
+### D1477. [icons-v2] Small drawings are redrawn on their pixel grids
+
+- **Date:** 2026-12-10. `v10/icons-v2`.
+- **Choice:** each v2 icon's 32 and 16 are drawn by hand from the 1024 (1 px strokes on half pixels, details under 22
+  dropped), with no rim or hairline; `symbolic.svg` is redrawn on the 16 grid in `currentColor` from the new object.
+- **Undo:** the bundles' `sizes`.
+
+### D1478. [icons-v2] Components' dark marks stay dark on pink, as drawn
+
+- **Date:** 2026-12-10. `v10/icons-v2` (for the owner's eye).
+- **Choice:** by night the canvas draws Components' tick and toggle knob in espresso deep on pink cards; kept as
+  drawn: they are marks, not words, so "no black on colour" (words) is not broken, but the owner checks it.
+- **Undo:** paint them `white`.
+
+### D1479. [icons-v2] The proof: Dashi's renderer beside the canvas at five sizes, and the Dock in the VM
+
+- **Date:** 2026-12-10. `v10/icons-v2` (`dashi-0.11.0-review/05-icons-v2/`).
+- **Choice:** a contact sheet per mode of Dashi's pictures (1024, 128, 64, 32, 16) beside the canvas's, both through
+  resvg (the canvas's Calendar numeral through ImageMagick, since resvg loads no fonts), the Dock and launcher in the
+  VM in Light and Dark, and the Dark surfaces that wear mauve and red before and after.
+- **Undo:** n/a.
