@@ -143,9 +143,12 @@ for package in "${packages[@]}"; do
     echo "%global mirin_source $mirin_name"
     cat "$spec"
   } > "$staged"
+  # make and ninja (dashi-llama's C++) take as many jobs as Cargo: unbounded, they ran
+  # one compiler per core and filled the laptop's memory (9 Dec 2026, the host froze).
   rpmbuild -ba "$staged" \
     --define "_topdir $top" \
-    --define "cargo_target ${CARGO_TARGET_DIR:-$top/cargo-target}"
+    --define "cargo_target ${CARGO_TARGET_DIR:-$top/cargo-target}" \
+    --define "_smp_ncpus_max ${BUILD_JOBS:-${CARGO_BUILD_JOBS:-4}}"
 done
 # What this run built, as one set: spin/copr-publish sends exactly these source
 # RPMs, never whatever else the shared SRPMS folder holds.
