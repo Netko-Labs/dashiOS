@@ -8,7 +8,8 @@
 //!
 //! - style.rs: the levels' looks and the mode; params.rs: the shell's panes.
 //! - clients.rs: who is granted; surfaces.rs: a client surface's committed panes.
-//! - place.rs: panes as elements, behind their surfaces; element.rs: one pane.
+//! - place.rs: panes as elements, behind their surfaces; element.rs: one pane,
+//!   shape.rs: what it draws; hug.rs: the bar's glass in a maximized window's top corners.
 //! - frost.rs, cache.rs: what is behind each pane, drawn small and blurred,
 //!   again only when it changed, once for a run of panes side by side
 //!   (group.rs); kawase.rs, gl.rs, shaders.rs: the blur and look.
@@ -29,11 +30,13 @@ mod gpu_material_tests;
 #[cfg(test)]
 mod gpu_tests;
 mod group;
+mod hug;
 mod kawase;
 mod params;
 mod place;
 mod screen;
 mod shaders;
+mod shape;
 mod stats;
 pub(crate) mod style;
 pub(crate) mod surfaces;
@@ -49,6 +52,7 @@ use smithay::reexports::{
 pub(crate) use clients::GlassClients;
 pub(crate) use element::{Clip, GlassElement};
 pub(crate) use frost::frost;
+pub(crate) use hug::hug_corners;
 use params::Pane;
 pub(crate) use params::{GlassParams, GlassReply};
 pub(crate) use place::Motion;

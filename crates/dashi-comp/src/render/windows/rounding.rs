@@ -20,6 +20,9 @@ pub(super) struct Rounding {
     /// In the pixels it is drawn at (shrunk with it in the overview).
     radius: f32,
     top: bool,
+    /// The bottom corners black, not cut (a maximized window at rest down to the screen's
+    /// bottom edge: maximized.rs).
+    black: bool,
     /// The window's geometry, in the physical pixels its surfaces' elements are made at.
     window: Rectangle<i32, Physical>,
     /// The scale they are made at, and the radius there.
@@ -28,6 +31,11 @@ pub(super) struct Rounding {
 }
 
 impl Rounding {
+    /// With its bottom corners black when `black` (D1460).
+    pub(super) fn black_bottom(self, black: bool) -> Self {
+        Self { black, ..self }
+    }
+
     /// Whether `element` reaches one of the cut corners (a surface away from them is drawn as it is).
     pub(super) fn reaches<R: Renderer + ImportAll>(
         &self,
@@ -70,7 +78,7 @@ impl Rounding {
             element,
             self.program.clone(),
             self.radius,
-            self.top,
+            (self.top, self.black),
             window,
             self.reach,
         )
@@ -112,6 +120,7 @@ where
         program,
         radius: drawn as f32,
         top,
+        black: false,
         window: Rectangle::new(at, window.geometry().size.to_physical_precise_round(scale)),
         scale,
         reach: reach.ceil() as i32,

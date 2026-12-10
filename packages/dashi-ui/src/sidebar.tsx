@@ -45,8 +45,11 @@ export interface SidebarItemProps {
 /** A sidebar row's height (LA-1); a compact one is 28. Apps that draw their own rows (Files' places, Notes' New folder) take it too. */
 export const SIDEBAR_ROW_HEIGHT = 32;
 const COMPACT_ROW_HEIGHT = 28;
-/** The rail's width (LA-5), and a row's gap and inset. */
-export const SIDEBAR = { rail: 56, gap: 9, inset: SPACE.m, glyph: 16 } as const;
+/**
+ * The rail's width (LA-5): the window controls' (the compositor's 76, D1463), so all three sit on the rail's glass
+ * and none straddles its edge; and a row's gap and inset.
+ */
+export const SIDEBAR = { rail: 76, gap: 9, inset: SPACE.m, glyph: 16 } as const;
 
 /** A rail row's tooltip: its name, and its count after " — ". */
 export const railTip = (label: string, badge?: string): string => (badge ? `${label} — ${badge}` : label);

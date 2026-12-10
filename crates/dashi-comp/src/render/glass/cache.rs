@@ -22,6 +22,7 @@ use smithay::{
 use super::{
     element::{Frosted, GlassElement, PaneKey},
     frost::Place,
+    hug::Bend,
     kawase::Pyramid,
     shaders::Programs,
     style::Look,
@@ -40,11 +41,12 @@ pub(super) struct Cache {
     pub tone: Tone,
 }
 
-/// A solid pane's id, commit, the look it was drawn with, and when it was last seen.
-pub(super) type Solid = (Id, CommitCounter, Option<Look>, u64);
+/// A solid pane's id, commit, the look (and bend) it was drawn with, and when it was last seen.
+pub(super) type Solid = (Id, CommitCounter, Option<(Look, Bend)>, u64);
 
-/// What a frosted pane was drawn with: its look, where its shape was in what is drawn, its size.
-type Drawn = (Look, Point<i32, Physical>, Size<i32, Physical>);
+/// What a frosted pane was drawn with: its look and bend, where its shape was in what is drawn,
+/// its size.
+type Drawn = (Look, Bend, Point<i32, Physical>, Size<i32, Physical>);
 
 /// A frosted pane's id and commit, what it was drawn with (its look, and where its shape was
 /// in what is drawn: a cut pane scrolled), and when it was last seen.
@@ -141,6 +143,7 @@ pub(super) fn member(
     let outer = glass.outer();
     let drawn = Some((
         glass.look,
+        glass.bend,
         glass.geometry.loc - outer.loc,
         glass.geometry.size,
     ));
@@ -166,9 +169,9 @@ pub(super) fn solid(
         .solid
         .entry(key)
         .or_insert_with(|| (Id::new(), CommitCounter::default(), None, place.turn));
-    if entry.2 != Some(glass.look) {
+    if entry.2 != Some((glass.look, glass.bend)) {
         entry.1.increment();
-        entry.2 = Some(glass.look);
+        entry.2 = Some((glass.look, glass.bend));
     }
     entry.3 = place.turn;
     Ok(Frosted {

@@ -10,12 +10,13 @@ use smithay::utils::{Physical, Point, Rectangle, Size};
 /// The parts of a surface of `size` its shader may fade: from each cut corner of the window's
 /// box (`window`: x, y, width, height as fractions of the surface) out to the surface's edges,
 /// `reach` pixels (the radius) into the box. The shader fades by distance from the corner's
-/// centre wherever a pixel is past the box's last `radius` both ways, beyond the box too.
+/// centre wherever a pixel is past the box's last `radius` both ways, beyond the box too. The
+/// top corners only with `top`, the bottom ones only with `bottom` (not when they are black).
 pub(super) fn cut(
     size: Size<i32, Physical>,
     window: [f32; 4],
     reach: i32,
-    top: bool,
+    (top, bottom): (bool, bool),
 ) -> Vec<Rectangle<i32, Physical>> {
     let (w, h) = (size.w.max(1), size.h.max(1));
     let [x, y, bw, bh] = window;
@@ -30,10 +31,11 @@ pub(super) fn cut(
     };
     let (far_x, far_y) = (w.max(right), h.max(lower));
     let (near_x, near_y) = (left.min(0), upper.min(0));
-    let mut cut = vec![
-        span((near_x, lower - deep), (left + deep, far_y)),
-        span((right - deep, lower - deep), (far_x, far_y)),
-    ];
+    let mut cut = Vec::new();
+    if bottom {
+        cut.push(span((near_x, lower - deep), (left + deep, far_y)));
+        cut.push(span((right - deep, lower - deep), (far_x, far_y)));
+    }
     if top {
         cut.push(span((near_x, near_y), (left + deep, upper + deep)));
         cut.push(span((right - deep, near_y), (far_x, upper + deep)));
@@ -66,7 +68,7 @@ mod tests {
         // A unified window's surface, 1000 by 600, the window's box all of it, radius 20.
         let whole = [0.0, 0.0, 1.0, 1.0];
         let size = Size::from((1000, 600));
-        let opaque = opaque_but([rect(0, 0, 1000, 600)], cut(size, whole, 20, true));
+        let opaque = opaque_but([rect(0, 0, 1000, 600)], cut(size, whole, 20, (true, true)));
         // What a scroll damages (the middle) is opaque: nothing behind it is drawn again.
         assert!(covers(&opaque, 500, 300));
         assert!(covers(&opaque, 500, 0) && covers(&opaque, 0, 300));
@@ -86,7 +88,7 @@ mod tests {
         let whole = [0.0, 0.0, 1.0, 1.0];
         let opaque = opaque_but(
             [rect(0, 0, 400, 300)],
-            cut(Size::from((400, 300)), whole, 10, false),
+            cut(Size::from((400, 300)), whole, 10, (false, true)),
         );
         assert!(covers(&opaque, 0, 0) && covers(&opaque, 399, 0));
         assert!(!covers(&opaque, 0, 299) && !covers(&opaque, 399, 299));
@@ -96,7 +98,7 @@ mod tests {
     fn a_surface_wider_than_its_window_is_cut_beyond_the_box_too() {
         // The surface carries 50 px of the client's own shadow around a 300 by 200 window.
         let window = [50.0 / 400.0, 50.0 / 300.0, 300.0 / 400.0, 200.0 / 300.0];
-        let cut = cut(Size::from((400, 300)), window, 10, true);
+        let cut = cut(Size::from((400, 300)), window, 10, (true, true));
         let opaque = opaque_but([rect(0, 0, 400, 300)], cut);
         // The shader fades everything past each corner, out to the surface's edge.
         assert!(!covers(&opaque, 0, 0) && !covers(&opaque, 55, 55));
@@ -107,6 +109,22 @@ mod tests {
     #[test]
     fn a_surface_that_claims_nothing_stays_see_through() {
         let whole = [0.0, 0.0, 1.0, 1.0];
-        assert!(opaque_but([], cut(Size::from((400, 300)), whole, 10, true)).is_empty());
+        assert!(opaque_but([], cut(Size::from((400, 300)), whole, 10, (true, true))).is_empty());
+    }
+
+    #[test]
+    fn black_bottom_corners_stay_opaque() {
+        // A maximized window down to the screen's bottom: its bottom corners are painted black.
+        let whole = [0.0, 0.0, 1.0, 1.0];
+        let opaque = opaque_but(
+            [rect(0, 0, 1920, 1151)],
+            cut(Size::from((1920, 1151)), whole, 21, (true, false)),
+        );
+        // Nothing behind them is drawn: they are the screen's corners now.
+        assert!(covers(&opaque, 0, 1150) && covers(&opaque, 1919, 1150));
+        // The top ones still show the bar's glass through them.
+        assert!(!covers(&opaque, 0, 0) && !covers(&opaque, 1919, 0));
+        let area: i32 = opaque.iter().map(|r| r.size.w * r.size.h).sum();
+        assert_eq!(area, 1920 * 1151 - 2 * 22 * 22);
     }
 }

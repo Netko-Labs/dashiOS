@@ -20,7 +20,7 @@ use self::{layers::layer_elements, pointer::cursor_elements};
 use super::{
     DashiElement,
     rounded::GlesAccess,
-    windows::{Spot, framed_window, overview_window},
+    windows::{Spot, framed_window, hugged, overview_window},
 };
 use crate::state::Dashi;
 
@@ -162,6 +162,10 @@ where
     }
     if view.only.is_some() {
         return elements;
+    }
+    // The menu bar's glass down into a maximized window's top corners (render/glass/hug.rs).
+    if let Some((frame, radius)) = hugged(state, &spot) {
+        super::glass::hug_corners(&mut elements, frame, radius);
     }
     for layer in [Layer::Bottom, Layer::Background] {
         layer_elements(

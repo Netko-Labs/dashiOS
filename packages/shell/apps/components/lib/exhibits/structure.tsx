@@ -105,7 +105,7 @@ export function ListsPage() {
       </Exhibit>
       <Exhibit
         title="Sidebar rail and accessory"
-        note="Folded to a 56 rail, a row is its glyph, named “Name — count” in a tooltip; its own action shows only in the full sidebar (LA-5)."
+        note="Folded to a 76 rail (the window controls' width), a row is its glyph, named “Name — count” in a tooltip; its own action shows only in the full sidebar (LA-5)."
       >
         <View style={{ flexDirection: "row", gap: SPACE.page, alignItems: "flex-start" }}>
           <View style={{ width: 56, flexDirection: "column", gap: SPACE.xxs }}>

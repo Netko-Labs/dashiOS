@@ -107,6 +107,22 @@ pub(super) fn uniforms(
     let [r, g, b] = look.solid.unwrap_or([0.0; 3]);
     let on = if look.solid.is_some() { 1.0 } else { 0.0 };
     let [top, middle, bottom] = look.rim.1;
+    let at_pane = |x: f64, y: f64| {
+        (
+            (x - f64::from(glass.geometry.loc.x)) as f32 * s,
+            (y - f64::from(glass.geometry.loc.y)) as f32 * s,
+        )
+    };
+    let hug = glass.bend.hug.map_or((0.0, 0.0, 0.0), |(centre, radius)| {
+        let (x, y) = at_pane(centre.x, centre.y);
+        (x, y, radius as f32 * s)
+    });
+    let keel_span = glass.bend.keel_span.map_or((-1.0e6, 1.0e6), |(from, to)| {
+        (
+            at_pane(f64::from(from), 0.0).0,
+            at_pane(f64::from(to), 0.0).0,
+        )
+    });
     vec![
         Uniform::new("crop", crop),
         Uniform::new("pane", (x, y, w, h)),
@@ -138,6 +154,8 @@ pub(super) fn uniforms(
         Uniform::new("keel", look.keel.1),
         Uniform::new("clip", clip),
         Uniform::new("clip_radii", radii),
+        Uniform::new("hug", hug),
+        Uniform::new("keel_span", keel_span),
     ]
 }
 
@@ -176,6 +194,8 @@ pub(super) fn programs(renderer: &mut GlesRenderer) -> Option<Programs> {
                     UniformName::new("keel", UniformType::_4f),
                     UniformName::new("clip", UniformType::_4f),
                     UniformName::new("clip_radii", UniformType::_2f),
+                    UniformName::new("hug", UniformType::_3f),
+                    UniformName::new("keel_span", UniformType::_2f),
                 ],
             )?,
         })
