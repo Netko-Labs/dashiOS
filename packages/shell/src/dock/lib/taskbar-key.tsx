@@ -141,7 +141,7 @@ export function TaskbarKeyView(props: TaskbarKeyProps) {
           opacity: rise.opacity * (state.minimized ? MINIMIZED : 1),
         }}
       >
-        <AppIcon source={entry.app.icon} host="bare" pictureSize={TASKBAR.glyph} style={{ width: glyph, height: glyph }} />
+        <AppIcon source={entry.app.icon} host="bare" pictureSize={TASKBAR.glyph} restSize={TASKBAR.glyph} style={{ width: glyph, height: glyph }} />
       </View>
       <KeyFoot name={entry.app.name} count={marks} mark={mark} top={marksTop} progress={badge?.progress} />
       {badge?.count ? (

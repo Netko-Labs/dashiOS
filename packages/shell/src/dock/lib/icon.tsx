@@ -144,6 +144,7 @@ export function DockIcon({
           <AppIcon
             source={icon}
             pictureSize={PICTURE_SIDE}
+            restSize={DOCK.icon}
             host={host}
             style={{ width: size - 2 * inset, height: size - 2 * inset, opacity: state.minimized ? MINIMIZED * opacity : opacity }}
           />

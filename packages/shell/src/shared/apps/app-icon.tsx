@@ -13,6 +13,8 @@ import { DashiIcon, dashiconKey, frameOf, GENERIC, type IconLook, otherIconFile,
 export interface AppIconProps extends Pick<PictureProps, "source" | "resizeMode" | "style"> {
   /** The largest side it is drawn at, when it changes size (the Dock's magnification): one picture for every size, scaled (D1414). */
   pictureSize?: number;
+  /** The side it rests at, when it changes size: its edge by night is one device pixel there (IC2-8). */
+  restSize?: number;
   /** Over its own ground (the default), on the Dock's glass, or the glyph alone (the taskbar). */
   host?: IconLook["host"];
 }
@@ -23,11 +25,12 @@ const DEFAULT_SIDE = 48;
 const sideOf = (style: PictureProps["style"]): number => (typeof style?.width === "number" ? style.width : DEFAULT_SIDE);
 const opacityOf = (style: PictureProps["style"]): number => (typeof style?.opacity === "number" ? style.opacity : 1);
 
-export function AppIcon({ source, resizeMode, style, pictureSize, host = "solid" }: AppIconProps): ReactNode {
+export function AppIcon({ source, resizeMode, style, pictureSize, restSize, host = "solid" }: AppIconProps): ReactNode {
   const key = dashiconKey(source);
   const size = sideOf(style);
   const drawn = pictureSize ?? size;
-  if (key !== null) return <DashiIcon name={key} size={size} pictureSize={drawn} host={host} opacity={opacityOf(style)} />;
+  const rest = restSize ?? size;
+  if (key !== null) return <DashiIcon name={key} size={size} pictureSize={drawn} restSize={rest} host={host} opacity={opacityOf(style)} />;
   return <OtherIcon source={source} resizeMode={resizeMode} style={style} host={host} pictureSize={drawn} />;
 }
 

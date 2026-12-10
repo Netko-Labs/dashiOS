@@ -13355,3 +13355,109 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   through `dashi-icons-raster` (resvg); the Dock in the VM in Light and Dark with Browser and the Trash, empty and
   full.
 - **Undo:** n/a.
+
+### D1500. [dark-edge] The icon's edge by night: the soft hairline, drawn by the renderer
+
+- **Date:** 2026-12-10. `v10/dark-edge` (`dashi-0.11.0-review/08-dark-edge/`).
+- **Question:** in Dark the espresso tile is close to the Dock's dark glass and to true black, and the black tiles
+  (Terminal, Welcome, Install Dashi, OpenCode) lose their shape. The owner saw six ways out and chose "hairline soft"
+  (option b).
+- **Choice:** every v2 tile by night wears one even line, white at 12 % (`ICON_EDGE`), just inside the squircle and
+  cut to it, drawn over the object by the renderer (`lib/v2-tile.ts`), never by a `.dashicon`: the 1024 tile, the 32
+  and 16 drawings and the taskbar's picture alike. Light has none. A seam, not light: no gradient, glow or shine.
+- **Why:** it belongs to the tile in Dark, not to any one icon; one token keeps it the same everywhere icons show.
+- **Cost:** one more path per dark picture.
+- **Undo:** `ICON_EDGE.dark.alpha` to 0, or drop `edgeSvg` from `drawn`.
+
+### D1501. [dark-edge] One device pixel at every scale: the window's scale from mirin
+
+- **Date:** 2026-12-10. `v10/dark-edge`; mirin PR #87 (`useWindowScale`).
+- **Question:** an icon is an SVG the Metal host rasterizes once at twice its stated size and the GPU scales, so a
+  line baked in at 1 pt is 1.75 or 2 device pixels, and nothing in React knew the scale.
+- **Choice:** mirin's host now says each window's scale factor (a `scale` event, `useWindowScale()`), fixed at the
+  source. `DashiIcon` draws the line `896 / (side × scale)` units wide on the 1024 grid (28 and 14 over the same on
+  the 32 and 16), where `side` is the tile's side at rest: one device pixel at 1×, 1.75× and 2×. A window on another
+  screen gets its own, as the host says it. Until a host says (an older one never does), scale 2.
+- **Why:** the scale is the host's to know; reading the compositor's outputs would miss which screen a window is on.
+- **Cost:** a dark picture per side and scale (sides are rounded to half a device pixel); a small mirin change.
+- **Undo:** drop `deviceSide` from the look; the edge goes with it.
+
+### D1502. [dark-edge] The Dock's edge is drawn for its rest size
+
+- **Date:** 2026-12-10. `v10/dark-edge`.
+- **Question:** a Dock icon's picture is drawn once at the magnified peak and scaled (D1414); an edge for each size
+  on the way would be a new file every frame.
+- **Choice:** the Dock and the taskbar name the size their icon rests at (`restSize`): the edge is one device pixel
+  there, and a magnified icon's grows with it, to 1.42 px at the peak, for as long as it is magnified.
+- **Why:** at rest is how the Dock is seen; growing a seam with its icon reads as the icon growing.
+- **Cost:** a magnified icon's edge is up to 0.42 px wider than elsewhere.
+- **Undo:** pass the magnified size as `restSize` (a file per frame).
+
+### D1503. [dark-edge] Other apps' icons and the icon theme keep what they have
+
+- **Date:** 2026-12-10. `v10/dark-edge`.
+- **Question:** the brief asks for the edge wherever the icon renderer draws; other apps' tiles and the exported icon
+  theme are drawn by it too.
+- **Choice:** other apps' icons on Dashi's milk or cut to the squircle are Nyūhaku tiles that already carry their
+  own hairline (IC-8); they keep it, not a second one. The installed hicolor theme (`theme.ts`, baked by
+  `dashi-icons`) is drawn in Light only and has no Dark variant, so it is left as it is.
+- **Why:** two hairlines on one tile would be a rim; GTK's icon theme can't say Dark.
+- **Undo:** n/a.
+
+### D1504. [dark-edge] The edge is the last thing in the tile's clip
+
+- **Date:** 2026-12-10. `v10/dark-edge`.
+- **Choice:** the line is stroked at twice its width on the squircle inside the tile's clip, after the object, so
+  its outer half is cut and nothing reaches past the mask, and it runs evenly over an object that touches the edge
+  (Files' folder, Store's green).
+- **Undo:** move `edgeSvg` before `object` in `drawn`.
+
+### D1505. [dark-edge] The Dock lifts over near black: a white veil and a faint rim inside its glass
+
+- **Date:** 2026-12-10. `v10/dark-edge`.
+- **Question:** the owner: "lift a little bit the dock over black, but dont make it too white"; the mockup's option e
+  was #35323A, today's is about #1F1F23 over black; start near #2A282D with a rim of white at about 6 %.
+- **Choice:** by night the Dock lays, inside its thin glass and under its icons, a white veil at 5 % and a 1 device
+  pixel rim of white at 6 % (`GLASS.dock.lift`), at the opacity the lift says. Over black the glass reads about
+  #2A2A2E: halfway, still dark glass. Not the menu bar, menus or the launcher; nothing by day.
+- **Why:** white over the glass lifts it without a new colour (H23); the compositor's tint is per level for every
+  pane, and a Dock-only tint there would be a new IPC for one surface.
+- **Cost:** one absolutely placed view in the Dock.
+- **Undo:** drop `<DockLift>` from `panel.tsx`.
+
+### D1506. [dark-edge] The threshold: the tone the compositor already reads, luminance 0.007 to 0.017
+
+- **Date:** 2026-12-10. `v10/dark-edge`.
+- **Question:** when is what is behind the Dock "near black", and how is it measured at little cost?
+- **Choice:** the backdrop's tone each glass window already hears (`useWindowGlass().tone`: the mean colour behind
+  the pane, read from the blur's smallest picture where the Dock samples its blur; no extra pass). All of the lift
+  at a relative luminance of 0.007 or less (about #141414), none from 0.017 (about #232323), smoothstep between.
+- **Why:** a maximized black or near-black window and a black wallpaper fall under the first; the Mochi wallpapers
+  and any lit window sit well above the second, so the Dock over the wallpaper is as today.
+- **Cost:** the tone comes every 120 ms at most (once a second while the backdrop moves), so the lift follows a
+  moment late.
+- **Undo:** `GLASS.dock.lift.full` and `.clear`.
+
+### D1507. [dark-edge] The lift eases in, never snaps: the host's own motion
+
+- **Date:** 2026-12-10. `v10/dark-edge`.
+- **Choice:** the veil's opacity carries `transitionMs` (420 ms in, 250 ms out; mirin's motion, drawn by the host at
+  the display's rate while it moves, one tree, not a frame each). A host without `motion` snaps.
+- **Why:** no JavaScript frame loop for a fade; out quicker than in, as Dashi's motion does.
+- **Undo:** drop `transitionMs`.
+
+### D1508. [dark-edge] The rim is 1 device pixel too, and the lift only where the compositor draws glass
+
+- **Date:** 2026-12-10. `v10/dark-edge`.
+- **Choice:** the rim is `1 / scale` pt wide (the window's scale, D1501). Where the compositor draws no glass
+  (Reduce Transparency, a GPU that can't frost) the Dock is its solid twin and does not lift: there is no blur to
+  sink into.
+- **Undo:** n/a.
+
+### D1509. [dark-edge] The proof
+
+- **Date:** 2026-12-10. `v10/dark-edge` (`dashi-0.11.0-review/08-dark-edge/`).
+- **Choice:** the VM in Dark at its own scale: the Dock over a maximized black window and over the wallpaper (before
+  and after), the launcher, the app switcher, a menu with app icons, 2× and 8× crops of Terminal, Welcome, Install
+  Dashi and OpenCode, frames of the lift easing in, and one still of Light unchanged.
+- **Undo:** n/a.

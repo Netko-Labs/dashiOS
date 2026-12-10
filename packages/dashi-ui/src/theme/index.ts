@@ -127,6 +127,6 @@ export {
   type TextSizeSource,
   useTextSize,
 } from "./text-size.ts";
-export { TILE_GLASS, type TileGlassTone, type TileLayer } from "./tile.ts";
+export { ICON_EDGE, TILE_GLASS, type TileGlassTone, type TileLayer } from "./tile.ts";
 export { isRistrettoName, ON_COLOUR, TONE_ORDER, type Tone, toneFor, toneOf } from "./tones.ts";
 export { scaleType, type TextScale, textScaleAt, typeAt, useTextScale, useType } from "./type.ts";

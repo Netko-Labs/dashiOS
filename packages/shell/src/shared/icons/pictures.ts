@@ -6,6 +6,7 @@
  * tile's box.
  */
 
+import { ICON_EDGE } from "@dashi/ui";
 import { BARE_MARGIN, BARE_SHARE, bareSvg } from "./lib/bare.ts";
 import { smallSvg } from "./lib/small.ts";
 import { MARGIN, tileSvg } from "./lib/tile.ts";
@@ -51,13 +52,26 @@ export function frameOf(drawing: Drawing, size: number): { side: number; offset:
 export const showsDate = (icon: Dashicon): boolean =>
   icon.system === "v2" && [icon.shapes, icon.sizes["32"].shapes, icon.sizes["16"].shapes].some((items) => shapesIn(items).some((shape) => shape.date));
 
-/** An icons v2 picture in `look`: one opaque tile, the same over its own ground and on the Dock (IC2-5). */
+/** How many units of its grid a drawing's squircle spans: the 1024 tile's (the bare picture's too) 896, the 32's 28, the 16's 14. */
+const TILE_UNITS: Record<Drawing, number> = { tile: 896, bare: 896, small32: 28, small16: 14 };
+
+/**
+ * How wide a drawing's edge is (IC2-8), in its grid's units: `ICON_EDGE.devicePx` device pixels where the tile is shown
+ * `look.deviceSide` device pixels wide. None by day, or when the side isn't known.
+ */
+export function edgeUnits(drawing: Drawing, look: Pick<IconLook, "mode" | "deviceSide">): number {
+  if (look.mode !== "dark" || !look.deviceSide || look.deviceSide <= 0) return 0;
+  return +((TILE_UNITS[drawing] * ICON_EDGE.devicePx) / look.deviceSide).toFixed(4);
+}
+
+/** An icons v2 picture in `look`: one opaque tile, the same over its own ground and on the Dock (IC2-5), edged by night. */
 function v2Svg(icon: V2Icon, look: IconLook): string {
   const { drawing, side } = drawingOf(look);
   const day = look.day ?? today();
-  if (drawing === "bare") return v2BareSvg(icon, look.mode, side, day);
-  if (drawing === "small32" || drawing === "small16") return v2SmallSvg(icon, drawing === "small32" ? 32 : 16, look.mode, side, day);
-  return v2TileSvg(icon, look.mode, side, MARGIN, day);
+  const edge = edgeUnits(drawing, look);
+  if (drawing === "bare") return v2BareSvg(icon, look.mode, side, day, edge);
+  if (drawing === "small32" || drawing === "small16") return v2SmallSvg(icon, drawing === "small32" ? 32 : 16, look.mode, side, day, edge);
+  return v2TileSvg(icon, look.mode, side, MARGIN, day, edge);
 }
 
 /** The SVG for `icon` in `look`. */
