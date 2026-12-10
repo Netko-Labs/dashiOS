@@ -13264,7 +13264,8 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   Help sky (a lifebuoy; was a speech bubble), Install Dashi rosewater on black and white (an arrow into a drive),
   An app overlay (an empty window), Claude Code peach (Claude's spark), Codex lavender (its cloud and prompt),
   OpenCode black and white (its frame). No Dashi icon is Nyūhaku now; Nyūhaku's reader and its milk glass stay, the
-  glass for other apps' logos (IC-8). `dashi-icons check`: 26 icons, 0 fail, no warnings.
+  glass for other apps' logos (IC-8). Agents keeps its `symbolic.svg`: it is the agents' sign everywhere (D1135),
+  and the board's pointer is the same one. `dashi-icons check`: 26 icons, 0 fail, no warnings.
 - **Cost:** two engines remain while other apps sit on Nyūhaku's glass.
 - **Undo:** the thirteen bundles from git (0bbbacaa).
 
