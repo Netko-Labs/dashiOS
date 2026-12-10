@@ -54,15 +54,15 @@ describe("the .dashicon files (IC-4)", () => {
     expect(flagged).toEqual([]);
   });
 
-  test("the files name Ristretto's colours: Trash (full) is overlay with a yellow spark, Keep Awake the bowl's rosewater", () => {
-    const nyuhaku = (key: string) => {
+  test("the files name Ristretto's colours: Trash (full) is overlay with a yellow spark, Keep Awake rosewater", () => {
+    const v2 = (key: string) => {
       const icon = must(key);
-      if (icon.system !== "nyuhaku") throw new Error(`${key} is v2`);
+      if (icon.system !== "v2") throw new Error(`${key} is Nyūhaku`);
       return icon;
     };
-    expect([nyuhaku("trash-full").tile, nyuhaku("trash-full").spark, nyuhaku("browser").tile]).toEqual(["overlay", "yellow", "sapphire"]);
-    // Keep Awake wears the bowl's rosewater, as its tile's knob and its menu's disc do (M6, D1191; was green, D915).
-    expect(nyuhaku("keep-awake").tile).toBe("rosewater");
+    expect([v2("trash-full").colour, v2("trash-full").spark, v2("browser").colour]).toEqual(["overlay", "yellow", "blue"]);
+    // Keep Awake wears rosewater, as its tile's knob and its menu's disc do (M6, D1191; a cup since v2, D1480).
+    expect(v2("keep-awake").colour).toBe("rosewater");
     expect(must("store").id).toBe("dev.dashi.software");
   });
 
@@ -91,8 +91,10 @@ describe("the .dashicon files (IC-4)", () => {
 });
 
 describe("the pictures (IC-1, IC-6)", () => {
-  // Browser is still Nyūhaku (no v2 design yet, D1473): its milk glass is what these read.
-  const files = must("browser");
+  // Every Dashi icon is v2 since D1480: the Nyūhaku engine (other apps' glass, IC-8) is read on a file of its own.
+  const parsed = parseDashicon(JSON.stringify(valid()));
+  if (!parsed.ok) throw new Error(parsed.error);
+  const files: Dashicon = { ...parsed.value, key: "test", symbolicSvg: '<svg><path fill="currentColor"/></svg>' };
 
   test("a tile is the squircle with its glyph and no light: one still picture, running or not (D1410)", () => {
     for (const mode of ["light", "dark"] as const) {

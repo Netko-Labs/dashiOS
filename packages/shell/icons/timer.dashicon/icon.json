@@ -2,35 +2,214 @@
   "format": "dashicon/1",
   "id": "dev.dashi.timer",
   "name": "Timer",
-  "idea": "A stopwatch: a round body with its button on top, its hand and the pin it turns on cut through. In sky.",
-  "system": "nyuhaku",
-  "tile": "sky",
-  "layers": [
-    { "name": "Button", "glyph": [{ "rect": [456, 252, 568, 340], "corner": 26 }] },
+  "idea": "A stopwatch in red: its crown and side button, a round case, a white face (crema by night) with twelve ticks, the elapsed slice shaded, the hand on its pin.",
+  "system": "v2",
+  "colour": "red",
+  "tile": "milk",
+  "shapes": [
     {
-      "name": "Body",
-      "glyph": [{ "circle": [512, 556, 228] }],
-      "marks": [{ "line": [[512, 556], [618, 450]], "weight": 52, "note": "the hand" }, { "circle": [512, 556, 50], "note": "the pin" }]
+      "rect": [462, 150, 562, 222],
+      "corner": 24,
+      "fill": {
+        "light": "red.day",
+        "dark": "red.night/day"
+      },
+      "note": "the crown"
+    },
+    {
+      "rect": [490, 200, 534, 280],
+      "fill": {
+        "light": "red.day",
+        "dark": "red.night/day"
+      },
+      "note": "its stem"
+    },
+    {
+      "rect": [742, 250, 832, 312],
+      "corner": 22,
+      "fill": {
+        "light": "red.day",
+        "dark": "red.night/day"
+      },
+      "rotate": [45, 787, 281],
+      "note": "the side button"
+    },
+    {
+      "circle": [512, 566, 292],
+      "fill": {
+        "light": ["red.night", "red.day"],
+        "dark": ["red.night", "red.night/day"]
+      },
+      "note": "the case"
+    },
+    {
+      "circle": [512, 566, 226],
+      "fill": {
+        "light": "white",
+        "dark": "crema"
+      },
+      "note": "the face"
+    },
+    {
+      "path": "M512 566L512 390A176 176 0 0 1 647 453Z",
+      "fill": {
+        "light": "red.tint",
+        "dark": "red.shadow"
+      },
+      "note": "the elapsed slice"
+    },
+    {
+      "line": "M512 380L512 360M605 405L615 388M673 473L690 463M698 566L718 566M673 659L690 669M605 727L615 744M512 752L512 772M419 727L409 744M351 659L334 669M326 566L306 566M351 473L334 463M419 405L409 388",
+      "stroke": {
+        "light": "red.tint",
+        "dark": "steam"
+      },
+      "weight": 22,
+      "note": "twelve ticks"
+    },
+    {
+      "line": "M512 566L642 457",
+      "stroke": {
+        "light": "red.day",
+        "dark": "red.night"
+      },
+      "weight": 44,
+      "note": "the hand"
+    },
+    {
+      "circle": [512, 566, 40],
+      "fill": {
+        "light": "red.day",
+        "dark": "red.night"
+      },
+      "note": "its pin"
     }
   ],
   "sizes": {
-    "16": {
-      "layers": [
-        { "name": "Button", "glyph": [{ "rect": [7, 3, 9, 5], "corner": 0.4 }] },
+    "32": {
+      "shapes": [
         {
-          "name": "Body",
-          "glyph": [{ "circle": [8, 9, 4] }],
-          "marks": [{ "line": [[8, 9], [9.75, 7.25]], "weight": 1 }, { "circle": [8, 9, 0.9] }]
+          "rect": [14.5, 4.75, 17.5, 7],
+          "corner": 0.75,
+          "fill": {
+            "light": "red.day",
+            "dark": "red.night/day"
+          }
+        },
+        {
+          "rect": [15.25, 6.25, 16.75, 9],
+          "fill": {
+            "light": "red.day",
+            "dark": "red.night/day"
+          }
+        },
+        {
+          "rect": [23.19, 7.81, 26, 9.75],
+          "corner": 0.69,
+          "fill": {
+            "light": "red.day",
+            "dark": "red.night/day"
+          },
+          "rotate": [45, 24.59, 8.78]
+        },
+        {
+          "circle": [16, 17.69, 9.12],
+          "fill": {
+            "light": ["red.night", "red.day"],
+            "dark": ["red.night", "red.night/day"]
+          }
+        },
+        {
+          "circle": [16, 17.69, 7.06],
+          "fill": {
+            "light": "white",
+            "dark": "crema"
+          }
+        },
+        {
+          "path": "M16 17.69L16 12.19A5.5 5.5 0 0 1 20.22 14.16Z",
+          "fill": {
+            "light": "red.tint",
+            "dark": "red.shadow"
+          }
+        },
+        {
+          "line": "M16 11.25V12M22.25 17.69H21.5M16 24.13V23.38M9.75 17.69H10.5",
+          "stroke": {
+            "light": "red.tint",
+            "dark": "steam"
+          },
+          "weight": 1
+        },
+        {
+          "line": "M16 17.69L20.06 14.28",
+          "stroke": {
+            "light": "red.day",
+            "dark": "red.night"
+          },
+          "weight": 1.5
+        },
+        {
+          "circle": [16, 17.69, 1.25],
+          "fill": {
+            "light": "red.day",
+            "dark": "red.night"
+          }
         }
       ]
     },
-    "32": {
-      "layers": [
-        { "name": "Button", "glyph": [{ "rect": [14, 6.75, 18, 10], "corner": 0.9 }] },
+    "16": {
+      "shapes": [
         {
-          "name": "Body",
-          "glyph": [{ "circle": [16, 17.5, 7.5] }],
-          "marks": [{ "line": [[16, 17.5], [19.25, 14.25]], "weight": 1.75 }, { "circle": [16, 17.5, 1.6] }]
+          "rect": [7, 2.25, 9, 3.75],
+          "corner": 0.5,
+          "fill": {
+            "light": "red.day",
+            "dark": "red.night/day"
+          }
+        },
+        {
+          "rect": [7.5, 3.25, 8.5, 4.75],
+          "fill": {
+            "light": "red.day",
+            "dark": "red.night/day"
+          }
+        },
+        {
+          "circle": [8, 8.875, 4.75],
+          "fill": {
+            "light": ["red.night", "red.day"],
+            "dark": ["red.night", "red.night/day"]
+          }
+        },
+        {
+          "circle": [8, 8.875, 3.5],
+          "fill": {
+            "light": "white",
+            "dark": "crema"
+          }
+        },
+        {
+          "path": "M8 8.88L8 5.75A3.13 3.13 0 0 1 10.4 6.88Z",
+          "fill": {
+            "light": "red.tint",
+            "dark": "red.shadow"
+          }
+        },
+        {
+          "line": "M8 8.88L10.25 7",
+          "stroke": {
+            "light": "red.day",
+            "dark": "red.night"
+          },
+          "weight": 0.75
+        },
+        {
+          "circle": [8, 8.875, 0.75],
+          "fill": {
+            "light": "red.day",
+            "dark": "red.night"
+          }
         }
       ]
     }

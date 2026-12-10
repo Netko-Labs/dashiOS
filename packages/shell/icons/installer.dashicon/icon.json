@@ -2,47 +2,93 @@
   "format": "dashicon/1",
   "id": "dev.dashi.installer",
   "name": "Install Dashi",
-  "idea": "An arrow going down into a drive: put Dashi on this computer. Rosewater, Welcome's: Dashi's own setup.",
-  "system": "nyuhaku",
-  "tile": "rosewater",
-  "layers": [
+  "idea": "An arrow going down into a drive, on Welcome's black-and-white tile: the drive ink by day and foam by night, the arrow rosewater. Put Dashi on this computer.",
+  "system": "v2",
+  "colour": "rosewater",
+  "tile": {
+    "light": "milk",
+    "dark": "blackCoffee"
+  },
+  "shapes": [
     {
-      "name": "Arrow",
-      "glyph": [{ "rect": [458, 224, 566, 440], "corner": [30, 30, 0, 0] }, { "poly": [[340, 418], [684, 418], [512, 596]], "corner": [26, 26, 22] }]
+      "rect": [190, 604, 834, 834],
+      "corner": 60,
+      "fill": {
+        "light": "blackCoffee",
+        "dark": "foam"
+      },
+      "note": "the drive"
     },
     {
-      "name": "Drive",
-      "glyph": [{ "rect": [232, 628, 792, 800], "corner": 52 }],
-      "marks": [{ "line": [[308, 714], [556, 714]], "weight": 40 }, { "circle": [700, 714, 28] }]
+      "rect": [290, 700, 590, 738],
+      "corner": "pill",
+      "fill": {
+        "light": "mocha",
+        "dark": "oat"
+      },
+      "note": "its slot"
+    },
+    {
+      "path": "M462 160H562V390H664Q690 390 672 410L530 566Q512 586 494 566L352 410Q334 390 360 390H462Z",
+      "fill": {
+        "light": ["rosewater.day", "rosewater.mid"],
+        "dark": "rosewater.night"
+      },
+      "note": "the arrow, going in"
     }
   ],
   "sizes": {
-    "16": {
-      "layers": [
+    "32": {
+      "shapes": [
         {
-          "name": "Arrow",
-          "glyph": [{ "rect": [7, 2.75, 9, 6.5], "corner": [0.4, 0.4, 0, 0] }, { "poly": [[4.75, 6], [11.25, 6], [8, 9.25]], "corner": [0.3, 0.3, 0.25] }]
+          "rect": [6, 19, 26, 26],
+          "corner": 1.88,
+          "fill": {
+            "light": "blackCoffee",
+            "dark": "foam"
+          }
         },
         {
-          "name": "Drive",
-          "glyph": [{ "rect": [3.5, 10.25, 12.5, 13.25], "corner": 0.9 }],
-          "marks": [{ "circle": [10.5, 11.75, 0.6] }]
+          "rect": [9, 21.75, 18.5, 23],
+          "corner": "pill",
+          "fill": {
+            "light": "mocha",
+            "dark": "oat"
+          }
+        },
+        {
+          "path": "M14.44 5L17.56 5L17.56 12.19L20.75 12.19Q21.56 12.19 21 12.81L16.56 17.69Q16 18.31 15.44 17.69L11 12.81Q10.44 12.19 11.25 12.19L14.44 12.19Z",
+          "fill": {
+            "light": ["rosewater.day", "rosewater.mid"],
+            "dark": "rosewater.night"
+          }
         }
       ]
     },
-    "32": {
-      "layers": [
+    "16": {
+      "shapes": [
         {
-          "name": "Arrow",
-          "glyph": [
-            { "rect": [14.5, 7, 17.5, 13.5], "corner": [0.75, 0.75, 0, 0] },
-            { "poly": [[10.75, 12.75], [21.25, 12.75], [16, 18.25]], "corner": [0.6, 0.6, 0.5] }
-          ]
+          "rect": [3, 9.5, 13, 13],
+          "corner": 1,
+          "fill": {
+            "light": "blackCoffee",
+            "dark": "foam"
+          }
         },
         {
-          "name": "Drive",
-          "glyph": [{ "rect": [8, 19.5, 24, 25], "corner": 1.75 }],
-          "marks": [{ "line": [[10.5, 22.5], [17, 22.5]], "weight": 1 }, { "circle": [21, 22.25, 1] }]
+          "rect": [4.5, 11, 9.25, 11.75],
+          "corner": "pill",
+          "fill": {
+            "light": "mocha",
+            "dark": "oat"
+          }
+        },
+        {
+          "path": "M7.22 2.5L8.78 2.5L8.78 6.09L10.38 6.09Q10.78 6.09 10.5 6.41L8.28 8.84Q8 9.16 7.72 8.84L5.5 6.41Q5.22 6.09 5.62 6.09L7.22 6.09Z",
+          "fill": {
+            "light": ["rosewater.day", "rosewater.mid"],
+            "dark": "rosewater.night"
+          }
         }
       ]
     }

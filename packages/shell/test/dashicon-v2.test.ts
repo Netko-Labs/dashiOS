@@ -13,36 +13,11 @@ import { symbolicOf } from "../src/shared/icons/symbolic.ts";
 import { themeSvg } from "../src/shared/icons/theme.ts";
 import type { Dashicon, V2Icon } from "../src/shared/icons/types.ts";
 
-/** The thirteen first-party apps drawn in icons v2 (D1470); the other thirteen wait for designs (D1473). */
+/** Every Dashi icon is drawn in icons v2: the thirteen apps (D1470), then the system and helper icons (D1480). */
 const V2 = [
-  "files",
-  "terminal",
-  "editor",
-  "notes",
-  "calendar",
-  "calculator",
-  "preview",
-  "store",
-  "activity-monitor",
-  "settings",
-  "setup",
-  "screenshot",
-  "components",
-];
-const WAITING = [
-  "browser",
-  "trash",
-  "trash-full",
-  "agents",
-  "voice",
-  "timer",
-  "keep-awake",
-  "help",
-  "installer",
-  "generic",
-  "claude-code",
-  "codex",
-  "opencode",
+  ...["files", "terminal", "editor", "notes", "calendar", "calculator", "preview", "store", "activity-monitor"],
+  ...["settings", "setup", "screenshot", "components", "browser", "trash", "trash-full", "agents", "voice", "timer"],
+  ...["keep-awake", "help", "installer", "generic", "claude-code", "codex", "opencode"],
 ];
 
 const must = (key: string): Dashicon => {
@@ -80,9 +55,8 @@ const levels = (icon: V2Icon): string[] =>
     .map((each) => `${each.id} ${each.level}`);
 
 describe("icons v2: the files (IC2-8)", () => {
-  test("the thirteen apps are v2; the thirteen others stay Nyūhaku, side by side", () => {
+  test("all twenty-six are v2; none waits in Nyūhaku", () => {
     for (const key of V2) expect(must(key).system).toBe("v2");
-    for (const key of WAITING) expect(must(key).system).toBe("nyuhaku");
   });
 
   test("each app owns its colour (the canvas's table)", () => {
@@ -101,8 +75,23 @@ describe("icons v2: the files (IC2-8)", () => {
       setup: "rosewater",
       screenshot: "sapphire",
       components: "pink",
+      browser: "blue",
+      trash: "overlay",
+      "trash-full": "overlay",
+      agents: "mauve",
+      voice: "yellow",
+      timer: "red",
+      "keep-awake": "rosewater",
+      help: "sky",
+      installer: "rosewater",
+      generic: "overlay",
+      "claude-code": "peach",
+      codex: "lavender",
+      opencode: "overlay",
     });
-    expect([(must("preview") as V2Icon).spark, (must("editor") as V2Icon).spark, (must("setup") as V2Icon).brand]).toEqual(["yellow", "flamingo", true]);
+    const spark = (key: string): string | undefined => (must(key) as V2Icon).spark;
+    expect([spark("preview"), spark("editor"), spark("trash-full"), (must("setup") as V2Icon).brand]).toEqual(["yellow", "flamingo", "yellow", true]);
+    for (const key of ["agents", "voice", "claude-code", "codex", "opencode"]) expect(must(key).category).toBe("agent");
   });
 
   test("the reader takes a valid file and refuses what the engine can't draw, naming where", () => {
@@ -233,6 +222,7 @@ describe("icons v2: the pictures (IC2-1, IC2-5, IC2-7)", () => {
 
   test("a v2 icon's symbolic wears its own colour", () => {
     expect(symbolicOf("dev.dashi.files")?.colour).toBe("blue");
-    expect(symbolicOf("dev.dashi.browser")?.colour).toBe("sapphire");
+    expect(symbolicOf("dev.dashi.browser")?.colour).toBe("blue");
+    expect(symbolicOf("dev.dashi.claude-code")?.colour).toBe("peach");
   });
 });

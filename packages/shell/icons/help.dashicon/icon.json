@@ -2,38 +2,77 @@
   "format": "dashicon/1",
   "id": "dev.dashi.help",
   "name": "Help",
-  "idea": "A question, asked: a speech bubble with a question mark cut through it. The Browser's sapphire: where you read to learn.",
-  "system": "nyuhaku",
-  "tile": "sapphire",
-  "layers": [
+  "idea": "A lifebuoy in sky: a ring of four bands on its pale tint (crema by night), with no question mark. Help, thrown to you.",
+  "system": "v2",
+  "colour": "sky",
+  "tile": "milk",
+  "shapes": [
     {
-      "name": "Bubble",
-      "glyph": [{ "rect": [232, 248, 792, 680], "corner": 172 }, { "poly": [[332, 590], [484, 656], [296, 786]], "corner": [0, 26, 22] }],
-      "marks": [{ "line": "M430 400C430 342 466 314 514 314C566 314 600 346 600 392C600 446 514 452 514 504", "weight": 60 }, { "circle": [514, 580, 38] }]
+      "circle": [512, 512, 222],
+      "stroke": {
+        "light": "sky.tint",
+        "dark": "crema"
+      },
+      "weight": 168,
+      "note": "the buoy"
+    },
+    {
+      "circle": [512, 512, 222],
+      "stroke": {
+        "light": "sky.day",
+        "dark": "sky.night"
+      },
+      "weight": 168,
+      "dash": [174.4, 174.4],
+      "cap": "butt",
+      "rotate": [22.5, 512, 512],
+      "note": "its four bands, at the top, the sides and the foot"
     }
   ],
   "sizes": {
-    "16": {
-      "layers": [
+    "32": {
+      "shapes": [
         {
-          "name": "Bubble",
-          "glyph": [{ "rect": [3.25, 3.75, 12.75, 10.75], "corner": 2.75 }, { "poly": [[5, 9.25], [7.75, 10.25], [4.5, 13]], "corner": [0, 0.3, 0.3] }],
-          "marks": [{ "line": "M6.75 6.25C6.75 5.45 7.3 5 8 5C8.75 5 9.25 5.45 9.25 6.1C9.25 6.95 8 7 8 7.9", "weight": 1 }, { "circle": [8, 9.2, 0.6] }]
+          "circle": [16, 16, 6.94],
+          "stroke": {
+            "light": "sky.tint",
+            "dark": "crema"
+          },
+          "weight": 5.25
+        },
+        {
+          "circle": [16, 16, 6.94],
+          "stroke": {
+            "light": "sky.day",
+            "dark": "sky.night"
+          },
+          "weight": 5.25,
+          "dash": [5.45, 5.45],
+          "cap": "butt",
+          "rotate": [22.5, 16, 16]
         }
       ]
     },
-    "32": {
-      "layers": [
+    "16": {
+      "shapes": [
         {
-          "name": "Bubble",
-          "glyph": [{ "rect": [7.5, 8, 24.5, 21.5], "corner": 5.5 }, { "poly": [[10.5, 18.5], [15.25, 20.25], [9.5, 25]], "corner": [0, 0.6, 0.6] }],
-          "marks": [
-            {
-              "line": "M13.6 12.9C13.6 11.2 14.6 10.3 16 10.3C17.5 10.3 18.5 11.2 18.5 12.5C18.5 14.1 16 14.3 16 15.9",
-              "weight": 1.75
-            },
-            { "circle": [16, 18.4, 1.1] }
-          ]
+          "circle": [8, 8, 3.47],
+          "stroke": {
+            "light": "sky.tint",
+            "dark": "crema"
+          },
+          "weight": 2.62
+        },
+        {
+          "circle": [8, 8, 3.47],
+          "stroke": {
+            "light": "sky.day",
+            "dark": "sky.night"
+          },
+          "weight": 2.62,
+          "dash": [2.73, 2.73],
+          "cap": "butt",
+          "rotate": [22.5, 8, 8]
         }
       ]
     }
