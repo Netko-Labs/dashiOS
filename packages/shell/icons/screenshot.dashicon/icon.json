@@ -2,60 +2,100 @@
   "format": "dashicon/1",
   "id": "dev.dashi.screenshot",
   "name": "Screenshot",
-  "idea": "Four corners closing on a part of the screen, and the shutter in the middle: take this.",
-  "system": "nyuhaku",
-  "tile": "pink",
-  "layers": [
+  "idea": "A selection being drawn: its corners, a dashed outline round the area, the crosshair below.",
+  "system": "v2",
+  "colour": "sapphire",
+  "tile": "colour",
+  "shapes": [
     {
-      "name": "Corners",
-      "glyph": [
+      "rect": [230, 260, 794, 700],
+      "fill": {
+        "light": "white@0.14",
+        "dark": "sapphire.night@0.14"
+      }
+    },
+    {
+      "rect": [230, 260, 794, 700],
+      "stroke": {
+        "light": "white",
+        "dark": "sapphire.night"
+      },
+      "weight": 12,
+      "dash": [34, 22],
+      "cap": "butt",
+      "note": "the selection"
+    },
+    {
+      "line": "M150 330V180H300M724 180H874V330M874 630V780H724M300 780H150V630",
+      "stroke": {
+        "light": "white",
+        "dark": "sapphire.night"
+      },
+      "weight": 44
+    },
+    {
+      "line": "M512 772V884M456 828H568",
+      "stroke": {
+        "light": "white",
+        "dark": "sapphire.night"
+      },
+      "weight": 22,
+      "note": "the crosshair"
+    }
+  ],
+  "sizes": {
+    "32": {
+      "shapes": [
         {
-          "poly": [[208, 464], [208, 256], [416, 256], [416, 320], [272, 320], [272, 464]],
-          "corner": [32, 56, 32, 32, 12, 32]
+          "rect": [7.25, 8.25, 24.75, 21.75],
+          "fill": {
+            "light": "white@0.14",
+            "dark": "sapphire.night@0.14"
+          }
         },
         {
-          "poly": [[816, 464], [816, 256], [608, 256], [608, 320], [752, 320], [752, 464]],
-          "corner": [32, 56, 32, 32, 12, 32]
+          "line": "M5 10.5V6H9.5M22.5 6H27V10.5M27 19.5V24H22.5M9.5 24H5V19.5",
+          "stroke": {
+            "light": "white",
+            "dark": "sapphire.night"
+          },
+          "weight": 2
         },
         {
-          "poly": [[816, 560], [816, 768], [608, 768], [608, 704], [752, 704], [752, 560]],
-          "corner": [32, 56, 32, 32, 12, 32]
-        },
-        {
-          "poly": [[208, 560], [208, 768], [416, 768], [416, 704], [272, 704], [272, 560]],
-          "corner": [32, 56, 32, 32, 12, 32]
+          "line": "M16 24.5V28M14.5 26.25H17.5",
+          "stroke": {
+            "light": "white",
+            "dark": "sapphire.night"
+          },
+          "weight": 1
         }
       ]
     },
-    { "name": "Shutter", "glyph": [{ "circle": [512, 512, 124] }], "marks": [{ "circle": [512, 512, 64], "weight": 40 }] }
-  ],
-  "sizes": {
     "16": {
-      "layers": [
+      "shapes": [
         {
-          "name": "Corners",
-          "glyph": [
-            { "line": [[3.5, 7], [3.5, 4.5], [6, 4.5]], "weight": 1 },
-            { "line": [[10, 4.5], [12.5, 4.5], [12.5, 7]], "weight": 1 },
-            { "line": [[12.5, 9], [12.5, 11.5], [10, 11.5]], "weight": 1 },
-            { "line": [[6, 11.5], [3.5, 11.5], [3.5, 9]], "weight": 1 }
-          ]
+          "rect": [4, 5, 12, 11],
+          "fill": {
+            "light": "white@0.2",
+            "dark": "sapphire.night@0.2"
+          }
         },
-        { "name": "Shutter", "glyph": [{ "circle": [8, 8, 1.85] }] }
-      ]
-    },
-    "32": {
-      "layers": [
         {
-          "name": "Corners",
-          "glyph": [
-            { "line": [[8, 14.5], [8, 10], [12.5, 10]], "weight": 2 },
-            { "line": [[19.5, 10], [24, 10], [24, 14.5]], "weight": 2 },
-            { "line": [[24, 17.5], [24, 22], [19.5, 22]], "weight": 2 },
-            { "line": [[12.5, 22], [8, 22], [8, 17.5]], "weight": 2 }
-          ]
+          "line": "M2.5 5.5V3.5H4.5M11.5 3.5H13.5V5.5M13.5 10.5V12.5H11.5M4.5 12.5H2.5V10.5",
+          "stroke": {
+            "light": "white",
+            "dark": "sapphire.night"
+          },
+          "weight": 1
         },
-        { "name": "Shutter", "glyph": [{ "circle": [16, 16, 3.6] }] }
+        {
+          "line": "M8 12.5V14.5M7 13.5H9",
+          "stroke": {
+            "light": "white",
+            "dark": "sapphire.night"
+          },
+          "weight": 1
+        }
       ]
     }
   },

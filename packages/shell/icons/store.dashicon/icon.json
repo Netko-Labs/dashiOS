@@ -2,54 +2,119 @@
   "format": "dashicon/1",
   "id": "dev.dashi.software",
   "name": "Store",
-  "idea": "A shop front: a striped awning with a scalloped edge over the wall, its arched door cut through.",
-  "system": "nyuhaku",
-  "tile": "teal",
-  "layers": [
+  "idea": "A box on the store's green, seen at three-quarters (the one tilted object), taped shut.",
+  "system": "v2",
+  "colour": "green",
+  "tile": "colour",
+  "shapes": [
     {
-      "name": "Awning",
-      "glyph": [
-        { "path": "M236 392L236 312Q236 268 280 268L374 268L374 392A69 69 0 0 1 236 392Z" },
-        { "path": "M374 392L374 268L512 268L512 392A69 69 0 0 1 374 392Z", "opacity": 0.5 },
-        { "path": "M512 392L512 268L650 268L650 392A69 69 0 0 1 512 392Z" },
-        { "path": "M650 392L650 268L744 268Q788 268 788 312L788 392A69 69 0 0 1 650 392Z", "opacity": 0.5 }
-      ]
+      "poly": [[512, 200], [860, 360], [512, 520], [164, 360]],
+      "fill": {
+        "light": "white",
+        "dark": "green.night"
+      },
+      "note": "the lid"
     },
     {
-      "name": "Wall",
-      "glyph": [{ "rect": [292, 500, 732, 756], "corner": [18, 18, 52, 52] }],
-      "marks": [{ "rect": [456, 592, 568, 780], "corner": [56, 56, 0, 0] }]
+      "poly": [[164, 360], [512, 520], [512, 880], [164, 720]],
+      "fill": {
+        "light": "green.tint",
+        "dark": "green.night@0.72"
+      }
+    },
+    {
+      "poly": [[860, 360], [512, 520], [512, 880], [860, 720]],
+      "fill": {
+        "light": "milk",
+        "dark": "green.night@0.85"
+      }
+    },
+    {
+      "line": [[338, 280], [686, 440], [686, 560]],
+      "stroke": {
+        "light": "green.mid@0.35",
+        "dark": "espressoDeep@0.35"
+      },
+      "weight": 30,
+      "cap": "butt",
+      "note": "the tape"
+    },
+    {
+      "line": [[512, 560], [512, 800]],
+      "stroke": {
+        "light": "green.mid@0.15",
+        "dark": "espressoDeep@0.15"
+      },
+      "weight": 8,
+      "cap": "butt"
     }
   ],
   "sizes": {
-    "16": {
-      "layers": [
+    "32": {
+      "shapes": [
         {
-          "name": "Awning",
-          "glyph": [{ "path": "M4 6.75V5Q4 4.25 4.75 4.25H11.25Q12 4.25 12 5V6.75A2 2 0 0 1 8 6.75A2 2 0 0 1 4 6.75Z" }]
+          "poly": [[16, 6.25], [27, 11.25], [16, 16.25], [5, 11.25]],
+          "fill": {
+            "light": "white",
+            "dark": "green.night"
+          }
         },
         {
-          "name": "Wall",
-          "glyph": [{ "rect": [4.75, 8.5, 11.25, 12.25], "corner": [0.4, 0.4, 0.8, 0.8] }],
-          "marks": [{ "rect": [7, 9.75, 9, 12.75], "corner": [1, 1, 0, 0] }]
+          "poly": [[5, 11.25], [16, 16.25], [16, 27.5], [5, 22.5]],
+          "fill": {
+            "light": "green.tint",
+            "dark": "green.night@0.72"
+          }
+        },
+        {
+          "poly": [[27, 11.25], [16, 16.25], [16, 27.5], [27, 22.5]],
+          "fill": {
+            "light": "milk",
+            "dark": "green.night@0.85"
+          }
+        },
+        {
+          "line": [[10.5, 8.75], [21.5, 13.75], [21.5, 17.5]],
+          "stroke": {
+            "light": "green.mid@0.35",
+            "dark": "espressoDeep@0.35"
+          },
+          "weight": 1,
+          "cap": "butt"
         }
       ]
     },
-    "32": {
-      "layers": [
+    "16": {
+      "shapes": [
         {
-          "name": "Awning",
-          "glyph": [
-            { "path": "M8 11V8.5Q8 7.5 9 7.5H12V11A2 2 0 0 1 8 11Z" },
-            { "path": "M12 11V7.5H16V11A2 2 0 0 1 12 11Z", "opacity": 0.5 },
-            { "path": "M16 11V7.5H20V11A2 2 0 0 1 16 11Z" },
-            { "path": "M20 11V7.5H23Q24 7.5 24 8.5V11A2 2 0 0 1 20 11Z", "opacity": 0.5 }
-          ]
+          "poly": [[8, 3], [13.5, 5.5], [8, 8], [2.5, 5.5]],
+          "fill": {
+            "light": "white",
+            "dark": "green.night"
+          }
         },
         {
-          "name": "Wall",
-          "glyph": [{ "rect": [9.5, 14.5, 22.5, 24], "corner": [0.6, 0.6, 1.5, 1.5] }],
-          "marks": [{ "rect": [14.25, 18, 17.75, 24.5], "corner": [1.75, 1.75, 0, 0] }]
+          "poly": [[2.5, 5.5], [8, 8], [8, 13.75], [2.5, 11.25]],
+          "fill": {
+            "light": "green.tint",
+            "dark": "green.night@0.72"
+          }
+        },
+        {
+          "poly": [[13.5, 5.5], [8, 8], [8, 13.75], [13.5, 11.25]],
+          "fill": {
+            "light": "milk",
+            "dark": "green.night@0.85"
+          }
+        },
+        {
+          "line": [[5.25, 4.25], [10.75, 6.75], [10.75, 8.75]],
+          "stroke": {
+            "light": "green.mid@0.35",
+            "dark": "espressoDeep@0.35"
+          },
+          "weight": 0.75,
+          "cap": "butt"
         }
       ]
     }

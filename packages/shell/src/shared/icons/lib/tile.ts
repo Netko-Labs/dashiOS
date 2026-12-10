@@ -7,7 +7,7 @@
  */
 
 import { GLASS, TILE_GLASS } from "@dashi/ui";
-import type { Dashicon } from "../types.ts";
+import type { NyuhakuIcon } from "../types.ts";
 import { contactFilter } from "./contact.ts";
 import { layersSvg } from "./draw.ts";
 import { squircle } from "./shapes.ts";
@@ -42,7 +42,7 @@ export interface GlyphParts {
 }
 
 /** The glyph's paints and layers for one tile. */
-export function glyphParts(icon: Dashicon, mode: IconMode, uid: string): GlyphParts {
+export function glyphParts(icon: NyuhakuIcon, mode: IconMode, uid: string): GlyphParts {
   const I = (name: string): string => `${uid}-${name}`;
   const glyph = glyphTones(icon.tile, mode);
   const spark = icon.spark ? sparkTones(icon.spark, icon.tile, mode) : null;
@@ -129,7 +129,7 @@ function glass(I: (name: string) => string, mode: IconMode, host: TileHost, part
  * The whole tile as one SVG, `size` px wide (its canvas, `margin` round the 1024 square for the shadow: the icon theme's
  * pictures keep to the square, as other apps' icons do).
  */
-export function tileSvg(icon: Dashicon, mode: IconMode, host: TileHost, size: number, margin = MARGIN): string {
+export function tileSvg(icon: NyuhakuIcon, mode: IconMode, host: TileHost, size: number, margin = MARGIN): string {
   const uid = `${icon.key}-${mode}-${host}`;
   return tileWith(uid, mode, host, size, margin, glyphParts(icon, mode, uid));
 }

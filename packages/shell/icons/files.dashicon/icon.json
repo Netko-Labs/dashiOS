@@ -2,51 +2,156 @@
   "format": "dashicon/1",
   "id": "dev.dashi.files",
   "name": "Files",
-  "idea": "A solid blue folder; its back and tab, and a sheet tucked in it, lie behind the frost.",
-  "system": "nyuhaku",
-  "tile": "blue",
-  "layers": [
+  "idea": "A blue folder full to the brim: two sheets stand in it, its front pocket fills the squircle's foot.",
+  "system": "v2",
+  "colour": "blue",
+  "tile": {
+    "light": ["blue.day", "blue.mid"],
+    "dark": ["espresso", "espressoDeep"]
+  },
+  "shapes": [
     {
-      "name": "Back and tab",
-      "back": [
-        {
-          "poly": [[252, 700], [252, 300], [448, 300], [500, 352], [772, 352], [772, 700]],
-          "corner": [60, 44, 30, 30, 44, 60]
-        },
-        { "rect": [300, 376, 724, 560], "corner": 26, "fill": "paper" }
-      ]
+      "path": "M64 300V200Q64 150 114 150H380Q410 150 430 172L470 220H910Q960 220 960 270V300Z",
+      "fill": {
+        "light": "black@0.12",
+        "dark": "none"
+      },
+      "note": "the back and its tab, by day only"
     },
-    { "name": "Folder", "glyph": [{ "rect": [252, 420, 772, 728], "corner": [40, 40, 60, 60] }] }
+    {
+      "rect": [170, 230, 810, 650],
+      "corner": 26,
+      "fill": {
+        "light": "white",
+        "dark": "latte"
+      },
+      "rotate": [-4, 490, 440]
+    },
+    {
+      "rect": [230, 260, 830, 660],
+      "corner": 26,
+      "fill": {
+        "light": "milk",
+        "dark": "oat"
+      },
+      "rotate": [3, 530, 460]
+    },
+    {
+      "line": "M300 330H640M300 384H560",
+      "stroke": {
+        "light": "blue.tint",
+        "dark": "steam"
+      },
+      "weight": 22,
+      "rotate": [3, 530, 460]
+    },
+    {
+      "path": "M64 420Q64 380 104 380H920Q960 380 960 420V1024H64Z",
+      "fill": {
+        "light": ["blue.night", "blue.day"],
+        "dark": ["blue.night", "blue.night/day"]
+      },
+      "note": "the front pocket"
+    },
+    {
+      "line": "M136 430H888",
+      "stroke": {
+        "light": "white@0.45",
+        "dark": "white@0.4"
+      },
+      "weight": 10,
+      "note": "the pocket's lip"
+    },
+    {
+      "rect": [402, 560, 622, 600],
+      "corner": "pill",
+      "fill": {
+        "light": "black@0.14",
+        "dark": "black@0.16"
+      },
+      "note": "the handle"
+    }
   ],
   "sizes": {
-    "16": {
-      "layers": [
+    "32": {
+      "shapes": [
         {
-          "name": "Folder",
-          "glyph": [
-            {
-              "poly": [[4, 12], [4, 4.5], [7, 4.5], [8, 5.5], [12, 5.5], [12, 12]],
-              "corner": [1, 0.5, 0.3, 0.3, 0.5, 1],
-              "opacity": 0.45
-            },
-            { "rect": [4, 7, 12, 12], "corner": [0.6, 0.6, 1, 1] }
-          ]
+          "path": "M2 9.5V6.25Q2 4.75 3.5 4.75H12Q13 4.75 13.5 5.25L14.75 7H28.5Q30 7 30 8.5V9.5Z",
+          "fill": {
+            "light": "black@0.12",
+            "dark": "none"
+          }
+        },
+        {
+          "rect": [6, 7.5, 25.5, 20.5],
+          "corner": 1,
+          "fill": {
+            "light": "white",
+            "dark": "latte"
+          },
+          "rotate": [-4, 15.75, 14]
+        },
+        {
+          "rect": [7.5, 8.5, 26, 20.5],
+          "corner": 1,
+          "fill": {
+            "light": "milk",
+            "dark": "oat"
+          },
+          "rotate": [3, 16.5, 14.5]
+        },
+        {
+          "line": "M9.5 10.5H20",
+          "stroke": {
+            "light": "blue.tint",
+            "dark": "steam"
+          },
+          "weight": 1,
+          "rotate": [3, 16.5, 14.5]
+        },
+        {
+          "path": "M2 13.25Q2 12 3.25 12H28.75Q30 12 30 13.25V32H2Z",
+          "fill": {
+            "light": ["blue.night", "blue.day"],
+            "dark": ["blue.night", "blue.night/day"]
+          }
+        },
+        {
+          "rect": [12.5, 17.5, 19.5, 18.75],
+          "corner": "pill",
+          "fill": {
+            "light": "black@0.14",
+            "dark": "black@0.16"
+          }
         }
       ]
     },
-    "32": {
-      "layers": [
+    "16": {
+      "shapes": [
         {
-          "name": "Back and tab",
-          "back": [
-            {
-              "poly": [[8, 22], [8, 9], [13.5, 9], [15, 10.5], [24, 10.5], [24, 22]],
-              "corner": [1.6, 1, 0.5, 0.5, 1, 1.6]
-            },
-            { "rect": [9.5, 11.5, 22.5, 16], "corner": 0.8, "fill": "paper" }
-          ]
+          "rect": [3, 3.5, 13, 8],
+          "corner": 0.5,
+          "fill": {
+            "light": "white",
+            "dark": "latte"
+          },
+          "rotate": [-4, 8, 5.75]
         },
-        { "name": "Folder", "glyph": [{ "rect": [8, 13, 24, 23], "corner": [1.2, 1.2, 1.6, 1.6] }] }
+        {
+          "path": "M1 6.75Q1 6 1.75 6H14.25Q15 6 15 6.75V16H1Z",
+          "fill": {
+            "light": ["blue.night", "blue.day"],
+            "dark": ["blue.night", "blue.night/day"]
+          }
+        },
+        {
+          "rect": [6, 8.75, 10, 9.75],
+          "corner": "pill",
+          "fill": {
+            "light": "black@0.16",
+            "dark": "black@0.18"
+          }
+        }
       ]
     }
   },

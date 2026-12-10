@@ -2,41 +2,122 @@
   "format": "dashicon/1",
   "id": "dev.dashi.setup",
   "name": "Welcome",
-  "idea": "Dashi's own bowl of broth, steam rising from it: the first thing you see. Rosewater, the broth's blush.",
-  "system": "nyuhaku",
-  "tile": "rosewater",
-  "layers": [
+  "idea": "The noir bowl: Dashi's mark, a black bowl of rosewater broth, steaming.",
+  "system": "v2",
+  "colour": "rosewater",
+  "brand": true,
+  "tile": {
+    "light": "milk",
+    "dark": "blackCoffee"
+  },
+  "shapes": [
     {
-      "name": "Steam",
-      "glyph": [
-        { "line": "M384 474C344 434 424 394 384 346", "weight": "glyph" },
-        { "line": "M512 474C472 424 552 374 512 306", "weight": "glyph" },
-        { "line": "M640 474C600 434 680 394 640 346", "weight": "glyph" }
-      ]
+      "line": "M412 470c-36 -42 36 -78 0 -120s36 -78 0 -120",
+      "stroke": {
+        "light": "blackCoffee",
+        "dark": "foam"
+      },
+      "weight": 34
     },
-    { "name": "Bowl", "glyph": [{ "path": "M224 536H800A288 248 0 0 1 224 536Z" }] }
+    {
+      "line": "M512 470c-36 -42 36 -78 0 -120s36 -78 0 -120",
+      "stroke": {
+        "light": "blackCoffee",
+        "dark": "foam"
+      },
+      "weight": 34
+    },
+    {
+      "line": "M612 470c-36 -42 36 -78 0 -120s36 -78 0 -120",
+      "stroke": {
+        "light": "blackCoffee",
+        "dark": "foam"
+      },
+      "weight": 34
+    },
+    {
+      "path": "M212 590C220 739 386 830 512 830C638 830 804 739 812 590Z",
+      "fill": {
+        "light": "blackCoffee",
+        "dark": "foam"
+      },
+      "note": "the bowl"
+    },
+    {
+      "ellipse": [512, 590, 274, 44],
+      "fill": "rosewater",
+      "note": "the broth"
+    }
   ],
   "sizes": {
-    "16": {
-      "layers": [
+    "32": {
+      "shapes": [
         {
-          "name": "Steam",
-          "glyph": [{ "line": "M6.5 7.5C5.4 6.75 7.6 5.9 6.5 4.75", "weight": 1 }, { "line": "M9.5 7.5C8.4 6.75 10.6 5.9 9.5 4.75", "weight": 1 }]
+          "line": "M13 14.75c-1.125 -1.3125 1.125 -2.4375 0 -3.75s1.125 -2.4375 0 -3.75",
+          "stroke": {
+            "light": "blackCoffee",
+            "dark": "foam"
+          },
+          "weight": 1.25
         },
-        { "name": "Bowl", "glyph": [{ "path": "M3.25 8.5H12.75A4.75 4 0 0 1 3.25 8.5Z" }] }
+        {
+          "line": "M16 14.75c-1.125 -1.3125 1.125 -2.4375 0 -3.75s1.125 -2.4375 0 -3.75",
+          "stroke": {
+            "light": "blackCoffee",
+            "dark": "foam"
+          },
+          "weight": 1.25
+        },
+        {
+          "line": "M19 14.75c-1.125 -1.3125 1.125 -2.4375 0 -3.75s1.125 -2.4375 0 -3.75",
+          "stroke": {
+            "light": "blackCoffee",
+            "dark": "foam"
+          },
+          "weight": 1.25
+        },
+        {
+          "path": "M6.75 18.5C7 23.25 12 26 16 26C20 26 25 23.25 25.25 18.5Z",
+          "fill": {
+            "light": "blackCoffee",
+            "dark": "foam"
+          }
+        },
+        {
+          "ellipse": [16, 18.5, 8.5, 1.5],
+          "fill": "rosewater"
+        }
       ]
     },
-    "32": {
-      "layers": [
+    "16": {
+      "shapes": [
         {
-          "name": "Steam",
-          "glyph": [
-            { "line": "M12 15.25C9.6 13.9 14.4 12.3 12 10.75", "weight": 1.5 },
-            { "line": "M16 15.25C13.6 13.7 18.4 11.8 16 9.75", "weight": 1.5 },
-            { "line": "M20 15.25C17.6 13.9 22.4 12.3 20 10.75", "weight": 1.5 }
-          ]
+          "line": "M6.5 7.5c-.5 -.6 .5 -1.2 0 -1.75s.5 -1.2 0 -1.75",
+          "stroke": {
+            "light": "blackCoffee",
+            "dark": "foam"
+          },
+          "weight": 1
         },
-        { "name": "Bowl", "glyph": [{ "path": "M7 17H25A9 7.75 0 0 1 7 17Z" }] }
+        {
+          "line": "M9.5 7.5c-.5 -.6 .5 -1.2 0 -1.75s.5 -1.2 0 -1.75",
+          "stroke": {
+            "light": "blackCoffee",
+            "dark": "foam"
+          },
+          "weight": 1
+        },
+        {
+          "path": "M3.25 9.25C3.5 11.5 6 13 8 13C10 13 12.5 11.5 12.75 9.25Z",
+          "fill": {
+            "light": "blackCoffee",
+            "dark": "foam"
+          }
+        },
+        {
+          "ellipse": [8, 9.25, 4.75, 0.75],
+          "fill": "rosewater"
+        }
       ]
     }
   },

@@ -2,43 +2,100 @@
   "format": "dashicon/1",
   "id": "dev.dashi.settings",
   "name": "Settings",
-  "idea": "A switch, on (its knob cut through to the glass), over a slider, full to its knob and faint after it.",
-  "system": "nyuhaku",
-  "tile": "overlay",
-  "layers": [
-    { "name": "Switch", "glyph": [{ "rect": [256, 296, 640, 476], "corner": 90 }], "marks": [{ "circle": [550, 386, 62] }] },
+  "idea": "Two switches: one on, in mauve, one off.",
+  "system": "v2",
+  "colour": "mauve",
+  "tile": "milk",
+  "shapes": [
     {
-      "name": "Rail",
-      "glyph": [{ "line": [[256, 660], [446, 660]], "weight": 56 }, { "line": [[446, 660], [768, 660]], "weight": 56, "opacity": 0.32 }],
-      "marks": [{ "circle": [446, 660, 102] }]
+      "rect": [190, 230, 834, 480],
+      "corner": "pill",
+      "fill": "mauve"
     },
-    { "name": "Knob", "glyph": [{ "circle": [446, 660, 80] }] }
+    {
+      "circle": [709, 355, 98],
+      "fill": {
+        "light": "white",
+        "dark": "foam"
+      }
+    },
+    {
+      "rect": [190, 544, 834, 794],
+      "corner": "pill",
+      "fill": {
+        "light": "latte",
+        "dark": "crema"
+      }
+    },
+    {
+      "circle": [315, 669, 98],
+      "fill": {
+        "light": "white",
+        "dark": "foam"
+      }
+    }
   ],
   "sizes": {
-    "16": {
-      "layers": [
-        { "name": "Switch", "glyph": [{ "rect": [3.5, 3, 11.5, 7], "corner": 2 }], "marks": [{ "circle": [9.5, 5, 1.25] }] },
+    "32": {
+      "shapes": [
         {
-          "name": "Rail",
-          "glyph": [{ "line": [[4, 11.5], [6.5, 11.5]], "weight": 1 }, { "line": [[6.5, 11.5], [12, 11.5]], "weight": 1, "opacity": 0.32 }],
-          "marks": [{ "circle": [6.5, 11.5, 2.5] }]
+          "rect": [6, 7, 26, 15],
+          "corner": "pill",
+          "fill": "mauve"
         },
-        { "name": "Knob", "glyph": [{ "circle": [6.5, 11.5, 1.75] }] }
+        {
+          "circle": [22, 11, 3],
+          "fill": {
+            "light": "white",
+            "dark": "foam"
+          }
+        },
+        {
+          "rect": [6, 17, 26, 25],
+          "corner": "pill",
+          "fill": {
+            "light": "latte",
+            "dark": "crema"
+          }
+        },
+        {
+          "circle": [10, 21, 3],
+          "fill": {
+            "light": "white",
+            "dark": "foam"
+          }
+        }
       ]
     },
-    "32": {
-      "layers": [
+    "16": {
+      "shapes": [
         {
-          "name": "Switch",
-          "glyph": [{ "rect": [7, 7.5, 21, 15.5], "corner": 4 }],
-          "marks": [{ "circle": [17, 11.5, 2.5] }]
+          "rect": [3, 3.5, 13, 7.5],
+          "corner": "pill",
+          "fill": "mauve"
         },
         {
-          "name": "Rail",
-          "glyph": [{ "line": [[8, 21], [13, 21]], "weight": 2 }, { "line": [[13, 21], [24, 21]], "weight": 2, "opacity": 0.32 }],
-          "marks": [{ "circle": [13, 21, 4] }]
+          "circle": [11, 5.5, 1.5],
+          "fill": {
+            "light": "white",
+            "dark": "foam"
+          }
         },
-        { "name": "Knob", "glyph": [{ "circle": [13, 21, 3] }] }
+        {
+          "rect": [3, 8.5, 13, 12.5],
+          "corner": "pill",
+          "fill": {
+            "light": "latte",
+            "dark": "crema"
+          }
+        },
+        {
+          "circle": [5, 10.5, 1.5],
+          "fill": {
+            "light": "white",
+            "dark": "foam"
+          }
+        }
       ]
     }
   },

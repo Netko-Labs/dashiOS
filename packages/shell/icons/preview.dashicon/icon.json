@@ -2,51 +2,198 @@
   "format": "dashicon/1",
   "id": "dev.dashi.preview",
   "name": "Preview",
-  "idea": "A picture with its corner folded; inside its border the hills and the sun cut through to the glass.",
-  "system": "nyuhaku",
-  "tile": "pink",
-  "layers": [
+  "idea": "A photo, a little tilted: sky, a yellow sun and the hills; a lens over its corner looks closer.",
+  "system": "v2",
+  "colour": "sky",
+  "spark": "yellow",
+  "tile": "milk",
+  "shapes": [
     {
-      "name": "Picture",
-      "glyph": [{ "poly": [[252, 316], [660, 316], [772, 428], [772, 708], [252, 708]], "corner": [52, 18, 18, 52, 52] }],
-      "marks": [
+      "group": [
         {
-          "poly": [[300, 662], [300, 604], [430, 498], [532, 584], [592, 540], [724, 640], [724, 662]],
-          "corner": [22, 0, 24, 16, 20, 0, 22]
-        },
-        { "circle": [392, 436, 48] },
-        { "poly": [[660, 300], [790, 300], [790, 430]] }
-      ]
+          "rect": [154, 194, 870, 746],
+          "corner": 52,
+          "fill": {
+            "light": "white",
+            "dark": "crema"
+          }
+        }
+      ],
+      "rotate": [-5, 512, 470]
     },
-    { "name": "Fold", "glyph": [{ "poly": [[660, 316], [660, 400], [772, 428]], "corner": [6, 22, 6], "opacity": 0.55 }] }
+    {
+      "group": [
+        {
+          "rect": [178, 218, 846, 722],
+          "fill": {
+            "light": ["sky.tint", "sky.night"],
+            "dark": ["sky.night@0.7", "sky.mid/shadow"]
+          }
+        },
+        {
+          "circle": [700, 330, 62],
+          "fill": "yellow.night",
+          "note": "the sun: the spark"
+        },
+        {
+          "poly": [[178, 722], [370, 470], [500, 610], [620, 500], [846, 722]],
+          "fill": {
+            "light": "sky.mid/shadow",
+            "dark": "sky.night"
+          }
+        },
+        {
+          "poly": [[178, 722], [370, 470], [446, 560], [316, 722]],
+          "fill": "white@0.18"
+        }
+      ],
+      "clip": {
+        "rect": [178, 218, 846, 722],
+        "corner": 36,
+        "fill": "white"
+      },
+      "rotate": [-5, 512, 470]
+    },
+    {
+      "circle": [690, 700, 150],
+      "fill": "white@0.25",
+      "stroke": {
+        "light": "sky.mid",
+        "dark": "sky.day"
+      },
+      "weight": 40
+    },
+    {
+      "line": [[790, 800], [852, 862]],
+      "stroke": {
+        "light": "sky.mid",
+        "dark": "sky.day"
+      },
+      "weight": 64
+    }
   ],
   "sizes": {
-    "16": {
-      "layers": [
+    "32": {
+      "shapes": [
         {
-          "name": "Picture",
-          "glyph": [{ "rect": [3.75, 5, 12.25, 11.25], "corner": 0.9 }],
-          "marks": [{ "poly": [[4.75, 10.25], [4.75, 9.75], [7.75, 7], [11.25, 10.25]], "corner": [0.2, 0, 0.5, 0.2] }, { "circle": [10, 7, 0.95] }]
+          "group": [
+            {
+              "rect": [4, 5.25, 28, 24.25],
+              "corner": 1.75,
+              "fill": {
+                "light": "white",
+                "dark": "crema"
+              }
+            }
+          ],
+          "rotate": [-5, 16, 14.75]
+        },
+        {
+          "group": [
+            {
+              "rect": [4.75, 6, 27.25, 23.5],
+              "fill": {
+                "light": ["sky.tint", "sky.night"],
+                "dark": ["sky.night@0.7", "sky.mid/shadow"]
+              }
+            },
+            {
+              "circle": [21.75, 10.25, 2],
+              "fill": "yellow.night"
+            },
+            {
+              "poly": [[4.75, 23.5], [11.25, 14.75], [15.75, 19.5], [19.25, 15.75], [27.25, 23.5]],
+              "fill": {
+                "light": "sky.mid/shadow",
+                "dark": "sky.night"
+              }
+            }
+          ],
+          "clip": {
+            "rect": [4.75, 6, 27.25, 23.5],
+            "corner": 1.25,
+            "fill": "white"
+          },
+          "rotate": [-5, 16, 14.75]
+        },
+        {
+          "circle": [21.5, 22, 4.75],
+          "fill": "white@0.25",
+          "stroke": {
+            "light": "sky.mid",
+            "dark": "sky.day"
+          },
+          "weight": 1.25
+        },
+        {
+          "line": [[25, 25.25], [27, 27.25]],
+          "stroke": {
+            "light": "sky.mid",
+            "dark": "sky.day"
+          },
+          "weight": 2
         }
       ]
     },
-    "32": {
-      "layers": [
+    "16": {
+      "shapes": [
         {
-          "name": "Picture",
-          "glyph": [{ "poly": [[8, 10], [21, 10], [24, 13], [24, 22], [8, 22]], "corner": [1.5, 0.5, 0.5, 1.5, 1.5] }],
-          "marks": [
+          "group": [
             {
-              "poly": [[9.5, 20.5], [9.5, 18.5], [13.1, 15.4], [16, 17.8], [17.8, 16.4], [22.5, 19.6], [22.5, 20.5]],
-              "corner": [0.6, 0, 0.7, 0.4, 0.5, 0, 0.6]
-            },
-            { "circle": [12.4, 13.5, 1.6] },
-            { "path": "M21 9.5H24.5V13Z" }
-          ]
+              "rect": [2, 2.75, 14, 12],
+              "corner": 0.9,
+              "fill": {
+                "light": "white",
+                "dark": "crema"
+              }
+            }
+          ],
+          "rotate": [-5, 8, 7.5]
         },
         {
-          "name": "Fold",
-          "glyph": [{ "poly": [[21, 10], [21, 13], [24, 13]], "corner": [0.2, 0.6, 0.2], "opacity": 0.55 }]
+          "group": [
+            {
+              "rect": [2.5, 3.25, 13.5, 11.5],
+              "fill": {
+                "light": ["sky.tint", "sky.night"],
+                "dark": ["sky.night@0.7", "sky.mid/shadow"]
+              }
+            },
+            {
+              "circle": [10.75, 5.25, 1.1],
+              "fill": "yellow.night"
+            },
+            {
+              "poly": [[2.5, 11.5], [5.5, 7.5], [8, 10], [9.75, 8], [13.5, 11.5]],
+              "fill": {
+                "light": "sky.mid/shadow",
+                "dark": "sky.night"
+              }
+            }
+          ],
+          "clip": {
+            "rect": [2.5, 3.25, 13.5, 11.5],
+            "corner": 0.6,
+            "fill": "white"
+          },
+          "rotate": [-5, 8, 7.5]
+        },
+        {
+          "circle": [10.5, 10.75, 2.25],
+          "fill": "white@0.25",
+          "stroke": {
+            "light": "sky.mid",
+            "dark": "sky.day"
+          },
+          "weight": 1
+        },
+        {
+          "line": [[12.25, 12.5], [13.25, 13.5]],
+          "stroke": {
+            "light": "sky.mid",
+            "dark": "sky.day"
+          },
+          "weight": 1.5
         }
       ]
     }
