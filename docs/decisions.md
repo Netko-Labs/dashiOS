@@ -13194,7 +13194,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   objects only; Dark's UI stays true black. H23 allows `RISTRETTO_RAMPS` and `ICON_NEUTRALS`.
 - **Undo:** n/a.
 
-### D1473. [icons-v2] Thirteen icons stay Nyūhaku until they are drawn in v2
+### D1473. [icons-v2] Thirteen icons stay Nyūhaku until they are drawn in v2 (superseded by D1480: drawn)
 
 - **Date:** 2026-12-10. `v10/icons-v2` (lead's call).
 - **Choice:** browser, trash, trash-full, agents, voice, timer, keep-awake, help, installer, generic, claude-code,
@@ -13251,4 +13251,106 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Choice:** a contact sheet per mode of Dashi's pictures (1024, 128, 64, 32, 16) beside the canvas's, both through
   resvg (the canvas's Calendar numeral through ImageMagick, since resvg loads no fonts), the Dock and launcher in the
   VM in Light and Dark, and the Dark surfaces that wear mauve and red before and after.
+- **Undo:** n/a.
+
+### D1480. [icons-v2-others] The system and helper icons are drawn in v2: every Dashi icon is v2
+
+- **Date:** 2026-12-10. `v10/icons-v2-others` (the owner approved the board; review 06). design.html "Icons", IC-1.
+- **Choice:** the thirteen D1473 kept Nyūhaku are ported from the owner's board "System and helper icons"
+  (`dashi-0.11.0-review/06-icons-v2-others/design/SystemIcons.dc.html`) into v2 bundles, file names kept, at 1024 as
+  drawn in both modes, 32 and 16 drawn by hand, `symbolic.svg` and `idea` redrawn: Browser blue (Helium's asterisk),
+  Trash and Trash (full) overlay (an open bin; full, papers with a yellow spark), Agents mauve (the pointer and its
+  trail), Voice yellow (five bars), Timer red (a stopwatch), Keep Awake rosewater (a coffee cup; was the bowl),
+  Help sky (a lifebuoy; was a speech bubble), Install Dashi rosewater on black and white (an arrow into a drive),
+  An app overlay (an empty window), Claude Code peach (Claude's spark), Codex lavender (its cloud and prompt),
+  OpenCode black and white (its frame). No Dashi icon is Nyūhaku now; Nyūhaku's reader and its milk glass stay, the
+  glass for other apps' logos (IC-8). `dashi-icons check`: 26 icons, 0 fail, no warnings.
+- **Cost:** two engines remain while other apps sit on Nyūhaku's glass.
+- **Undo:** the thirteen bundles from git (0bbbacaa).
+
+### D1481. [icons-v2-others] A third-party product keeps its mark, in the ramp nearest its brand
+
+- **Date:** 2026-12-10. The owner: "for harness or tm products keep their logo or adapt them to the icon style".
+  design.html "Brand marks", IC-9.
+- **Choice:** Helium (Browser), Claude Code, Codex and OpenCode wear their makers' marks drawn in v2's style, in the
+  Ristretto ramp nearest the brand: blue, peach, lavender, black and white. The brand outranks "one app, one colour":
+  Browser shares blue with Files and is told apart by its shape. Dashi's own icons keep drawing their own objects.
+  Helium's leave is D851's (IC-9: until GA, then removed or agreed with its makers); the same holds for the other three.
+- **Cost:** Dashi shows trademarks it does not own; each is used only to name the product the icon opens.
+- **Undo:** the four bundles' shapes.
+
+### D1482. [icons-v2-others] Claude's spark from simple-icons, with fewer and thicker rays at 32 and 16
+
+- **Date:** 2026-12-10. `v10/icons-v2-others`.
+- **Choice:** Claude Code's 1024 drawing is simple-icons' `claude` path (CC0 path data; Claude and its spark are
+  Anthropic's trademarks, shown to name the product), scaled 24 → 624 at (200, 200) as the board draws it, filled
+  peach night → day by day and peach night by night. At 32 it is eight stroked rays 2.25 wide, at 16 six rays 1.5
+  wide, at the spark's own ray angles (read from the path), so it stays a spark and not a blot. The source and the
+  trademark note are in the bundle's `idea` and notes, and in design.html (IC-9).
+- **Undo:** the bundle's `sizes`.
+
+### D1483. [icons-v2-others] Codex's prompt is espresso on lavender by night, as drawn
+
+- **Date:** 2026-12-10. `v10/icons-v2-others` (for the owner's eye).
+- **Choice:** by night the board draws Codex's `>_` in espresso deep on the lavender cloud; kept: like Components'
+  marks on pink (D1478) they are marks, not words, so "no black text on colour in Dark" holds. White by day.
+- **Undo:** paint the prompt `white` by night.
+
+### D1484. [icons-v2-others] Codex's mark: no published logo, so the board's cloud and prompt stay
+
+- **Date:** 2026-12-10. `v10/icons-v2-others`.
+- **Choice:** looked once, as the brief asked: the `@openai/codex` npm package (0.175.0) holds only `bin/codex.js`,
+  `package.json` and `README.md`, no logo; the `openai/codex` repository has no logo file (its `.github` holds only
+  the CLI's splash, whose only mark is the `>_` before "OpenAI Codex"). The board's drawing (a cloud with the prompt
+  in it, in lavender) is kept as drawn; the `>_` is Codex's own sign.
+- **Cost:** the cloud was drawn from memory of Codex's app icon; the owner checks it against the real one.
+- **Undo:** the bundle's shapes.
+
+### D1485. [icons-v2-others] Helium's arms each carry the gradient; the board's stroke is grown into the outline
+
+- **Date:** 2026-12-10. `v10/icons-v2-others`.
+- **Choice:** the board fills and strokes each arm with one gradient that turns with the arm (light at its point,
+  deeper at the hub). V2-C3 forbids a gradient on both a fill and a stroke, so each arm is one filled outline grown
+  by the stroke's half (9, mitred) and turned by its own `rotate`, painted blue night → night/day by day, the hub
+  night/day; by night all blue night (the board's #4A7BFA foot is off the ramp, and barely differs). The 32 and 16
+  arms are 10 % and 35 % wider, so the asterisk holds.
+- **Undo:** the bundle's shapes.
+
+### D1486. [icons-v2-others] The board's colours off the palette are read as the nearest token
+
+- **Date:** 2026-12-10. `v10/icons-v2-others`.
+- **Choice:** bundles name tokens, never hex (D1470): Timer's crown and the case's foot by night (#D2394F) → red
+  night/day; the Trash's foot by night (#7E8399) → overlay night/day; An app's pane by day (#E3E5EC) → overlay tint at
+  0.6 over milk; the drive and OpenCode's frame (#141010) → black coffee, the slot (#4A403C) → mocha, by night
+  (#F7F3F1, #CFC7C3) → foam and oat; OpenCode's block by night (#5A5858) → mocha; the black tile (#0B0908) → black
+  coffee, as Welcome's; the Trash's sheets (#F3F1F4, #E4DEDB) → foam and latte. The rest of the board is the palette
+  already.
+- **Undo:** the bundles' paints.
+
+### D1487. [icons-v2-others] What the small drawings leave out
+
+- **Date:** 2026-12-10. `v10/icons-v2-others` (D1477's rule).
+- **Choice:** at 16 the Trash keeps two ribs and Trash (full) drops the grey sheet (the white and the yellow say it);
+  Agents keeps two dots of its trail; Timer keeps four ticks at 32 and none at 16, and drops the side button at 16; An
+  app drops its three buttons at 16; the Trash's lip is 0.75 at 32 and 0.5 at 16; Codex's prompt is redrawn on the 16
+  grid. Every small stroke is at least 22 on 1024 (V2-C4), straight edges on quarter pixels (V2-C6).
+- **Undo:** the bundles' `sizes`.
+
+### D1488. [icons-v2-others] Install Dashi and OpenCode wear Welcome's black-and-white tile; shared colours
+
+- **Date:** 2026-12-10. `v10/icons-v2-others`.
+- **Choice:** Install Dashi and OpenCode take Welcome's tile (milk by day, black coffee by night), their objects
+  ink by day and foam by night. OpenCode draws no Ristretto colour; its `colour` (the schema wants one, CO-17 reads
+  it) is overlay, the neutral ramp. Shared colours, told apart by shape: rosewater (Terminal, Welcome, Install
+  Dashi, Keep Awake), overlay (the Trash, An app, OpenCode), blue (Files, Browser), yellow (Voice; Preview's and the
+  Trash's spark), peach (Calculator, Claude Code), lavender (Notes, Codex), red (Calendar, Timer), mauve (Settings,
+  Agents), sky (Preview, Help). Maroon is the one colour left free.
+- **Undo:** the bundles' `tile` and `colour`.
+
+### D1489. [icons-v2-others] The proof: the board beside Dashi's renderer, and the Dock in the VM
+
+- **Date:** 2026-12-10. `v10/icons-v2-others` (`dashi-0.11.0-review/06-icons-v2-others/`).
+- **Choice:** a contact sheet per mode, the board's SVG beside Dashi's pictures at 1024, 128, 64, 32 and 16, both
+  through `dashi-icons-raster` (resvg); the Dock in the VM in Light and Dark with Browser and the Trash, empty and
+  full.
 - **Undo:** n/a.
