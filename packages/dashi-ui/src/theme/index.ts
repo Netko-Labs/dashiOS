@@ -43,6 +43,16 @@ export { type ControlPalette, contrastControls, controlPalette, DARK_CONTROLS, L
 export { FLOOR_RATIO, type Floor, type FloorNeed, floorFor, PLAIN_NEED } from "./floor.ts";
 export { GLASS, type GlassLevel, type GlassMaterial, type GlassTone } from "./glass.ts";
 export { GNOME_ACCENT, GTK_DARK, GTK_LIGHT, type GtkNamedColors, type GtkStatusColors, WINDOW_LIGHTS, type WindowLights } from "./gtk.ts";
+export {
+  ICON_NEUTRALS,
+  type IconNeutral,
+  type PaintColour,
+  paintColour,
+  RAMP_STEPS,
+  type Ramp,
+  type RampStep,
+  RISTRETTO_RAMPS,
+} from "./icon-palette.ts";
 export { deepen, deltaE, hexToOklch, maxChroma, type Oklch, oklchToHex } from "./lib/oklch.ts";
 export { LOCK_SCREEN } from "./lock.ts";
 export {

@@ -1,5 +1,6 @@
 // Ristretto's values hold what design.html says of them (CO-1, CO-6, CO-14): each ink 4.5:1 on paper, each deep
-// tone white-ready (words 4.5:1, a glyph 3:1), no two colours closer than 0.108 in OKLab, and by night nothing dark
+// tone white-ready (words 4.5:1, a glyph 3:1), no two colours closer than 0.108 in OKLab by day (0.077 by night, since
+// Ristretto refined calmed red towards maroon, D1471), and by night nothing dark
 // on a colour. The kit's palettes are drawn from them (z2); contrast.test.ts and accent.test.ts hold those.
 import { describe, expect, test } from "bun:test";
 import {
@@ -16,6 +17,8 @@ import {
 } from "../src/index.ts";
 
 const WHITE = "#FFFFFF";
+/** How close two colours may come (OKLab): by night red and maroon are 0.077 apart since the calmer red (D1471). */
+const NEAREST = { light: 0.108, dark: 0.077 } as const;
 const BLACK = "#000000";
 
 describe("Ristretto, colour by colour", () => {
@@ -38,11 +41,11 @@ describe("Ristretto, colour by colour", () => {
       expect(contrastRatio(RISTRETTO[name].deep.glyphs, WHITE)).toBeGreaterThanOrEqual(3);
     }
   });
-  test("a glyph's Dark tone reads on smoke; no two colours are closer than 0.108 (OKLab), by night or by day", () => {
+  test("a glyph's Dark tone reads on smoke; no two colours are closer than 0.108 (OKLab) by day, 0.077 by night", () => {
     for (const name of RISTRETTO_NAMES) expect(contrastRatio(RISTRETTO[name].dark, RISTRETTO_GLASS.smoke)).toBeGreaterThanOrEqual(4.5);
     for (const tone of ["dark", "light"] as const)
       for (const [i, a] of RISTRETTO_NAMES.entries())
-        for (const b of RISTRETTO_NAMES.slice(i + 1)) expect(deltaE(RISTRETTO[a][tone], RISTRETTO[b][tone])).toBeGreaterThanOrEqual(0.108);
+        for (const b of RISTRETTO_NAMES.slice(i + 1)) expect(deltaE(RISTRETTO[a][tone], RISTRETTO[b][tone])).toBeGreaterThanOrEqual(NEAREST[tone]);
   });
 });
 
