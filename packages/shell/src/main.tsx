@@ -161,7 +161,6 @@ const settingsWindows = startSettingsWindows({
 
 // The apps: the catalog and the Dock's controller, keeping awake, apps' menus and applets, the picker and the tray.
 const catalog = startCatalog({ compositor, apps, stores, desktops, settingsWindows, overview, services, late });
-const awake = startKeepingAwake({ compositor, look, arranging, guards, catalog, toplevels: stores.toplevels, services });
 // Keep Awake: the bean in the bar, its menu, its tile, the lid with nobody to see, the guards (keepawake/).
 const keepAwake = startKeepAwakePiece({
   compositor,
@@ -178,6 +177,8 @@ const keepAwake = startKeepAwakePiece({
   services,
   late,
 });
+// Keep Awake's hold comes back (a restarted shell) before idle hears what holds (D1491).
+const awake = startKeepingAwake({ compositor, look, arranging, guards, catalog, toplevels: stores.toplevels, services });
 const programs = startPrograms({ compositor, apps, catalog, toplevels: stores.toplevels, screens, services, late });
 startPickerAndTray({ compositor, screens, spaces: desktops.spaces, notifications, extras: programs.extras, services, late });
 

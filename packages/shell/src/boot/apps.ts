@@ -17,7 +17,7 @@ import { AttentionStore, DockController, matchEntry, PinStore } from "../dock/in
 import { openTarget } from "../extensions/index.ts";
 import { ExtrasStore } from "../extras/index.ts";
 import { openFile } from "../file-manager.ts";
-import { InhibitFlag, keepAwake } from "../inhibit/index.ts";
+import { InhibitFlag, keepAwake, keepHolds, keptHolds } from "../inhibit/index.ts";
 import { LAUNCHER, RankingMemory } from "../launcher/index.ts";
 import type { Notifications } from "../notifications/index.ts";
 import { openOverlay } from "../overlay.tsx";
@@ -27,6 +27,7 @@ import type { Entry } from "../shared/app-entries/index.ts";
 import { type App, dockDefaults } from "../shared/apps/index.ts";
 import { ExtensionAccounts, PreferenceStore } from "../shared/extension-settings/index.ts";
 import { iconChoiceKey } from "../shared/icons/index.ts";
+import { SessionFile, sessionFile } from "../shared/session-state/index.ts";
 import { mayServeTray } from "../system/index.ts";
 import type { ToplevelStore } from "../toplevels.ts";
 import { startTray } from "../tray/index.ts";
@@ -140,6 +141,11 @@ export function startKeepingAwake({ compositor, look, arranging, guards, catalog
   const { arranger } = arranging;
   const { polkitLock, lockScreen } = guards;
   const holds = keepAwake();
+  // The apps' holds outlive a restart of the shell (inhibit/kept.ts, D1492).
+  const heldFile = sessionFile(process.env, "dashi-holds");
+  const kept = heldFile ? new SessionFile(heldFile, "the apps' holds") : null;
+  const before = keptHolds(kept);
+  services.add("keep holds", keepHolds(holds, kept));
   idle?.holdWith({ screen: () => holds.blocks(InhibitFlag.idle), sleep: () => holds.blocks(InhibitFlag.suspend) });
   const stopFollowingHolds = holds.subscribe(() => idle?.holdsChanged());
   const portalSheets = compositor && arranger ? new PortalSheets(compositor, (window) => arranger.place(window), Date.now, ownerPids) : null;
@@ -148,6 +154,7 @@ export function startKeepingAwake({ compositor, look, arranging, guards, catalog
     store: holds,
     screenSaver: { locked: () => polkitLock?.isLocked ?? false, lock: () => void lockScreen?.lock(), idleSeconds: () => 0 },
     expectSheet: (title, parent) => portalSheets?.expect(title, parent) ?? false,
+    kept: before,
     addToDock: (appId) =>
       void pinNextLauncher(appId, (id) => {
         catalog.appCatalog.notice(id);

@@ -479,6 +479,7 @@ packages/shell/src/main.tsx	packages/shell/src/shared/portal
 packages/shell/src/main.tsx	packages/shell/src/shared/portal-host
 packages/shell/src/main.tsx	packages/shell/src/shared/processes
 packages/shell/src/main.tsx	packages/shell/src/shared/session-power
+packages/shell/src/main.tsx	packages/shell/src/shared/session-state
 packages/shell/src/main.tsx	packages/shell/src/shared/settings
 packages/shell/src/main.tsx	packages/shell/src/shared/software
 packages/shell/src/main.tsx	packages/shell/src/shared/time
