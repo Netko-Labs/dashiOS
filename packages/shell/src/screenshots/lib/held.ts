@@ -45,6 +45,9 @@ export async function holdScreen(
   try {
     const held = await compositor.freeze({ without: [...without], timeoutMs: HOLD_MS });
     current = { id: held.id, screens: held.screens, windows: held.windows, bytes: held.bytes };
+    const megabytes = (held.bytes / 1_000_000).toFixed(1);
+    const count = (n: number, one: string): string => `${n} ${one}${n === 1 ? "" : "s"}`;
+    console.log(`dashi-shell: screen held: ${count(held.screens.length, "screen")}, ${count(held.windows.length, "window")}, ${megabytes} MB`);
     return current;
   } catch (error) {
     console.error("dashi-shell: the screen could not be held; capturing it live:", error);

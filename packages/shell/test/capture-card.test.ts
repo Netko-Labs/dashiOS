@@ -130,4 +130,6 @@ test("the loupe's colour is its middle pixel's, and it stays on the screen", () 
   const corner = loupePlace({ x: 990, y: 790 }, 1000, 800);
   expect(corner.x).toBeLessThan(990);
   expect(corner.y).toBeLessThan(790);
+  // Below the pointer, it clears the selection's chips (they hang 6 + 22 under its edge).
+  expect(near.y).toBeGreaterThanOrEqual(10 + 6 + 22);
 });

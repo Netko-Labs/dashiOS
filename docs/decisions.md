@@ -13568,7 +13568,9 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Date:** 2026-12-11. `v10/screenshots` (board 1).
 - **Choice:** the loupe follows the corner being made (before the first press, while dragging, and while a handle
   is dragged): 13 × 13 of the held screen's own pixels (`frozen-pixels`) at 8 pt each, a crosshair, and the point
-  and its colour (`#RRGGBB`) on a solid chip. Let go, the area keeps 8 handles to resize it (dragged past the far
+  and its colour (`#RRGGBB`) on a solid chip; square with small corners (a clip is a rectangle, so a round loupe
+  would spill its pixels), a light ring in a dark hairline drawn over them, and far enough from the pointer to
+  clear the selection's own chips. Let go, the area keeps 8 handles to resize it (dragged past the far
   edge it flips) and its inside to move it, kept on the screen. Return or a double-click inside (400 ms) takes it,
   Esc cancels, a click with no area cancels as before. "Screen held · what you see is what you take" shows on a
   solid chip for 1.6 s at the start of every hold (not once ever: it says the state the screen is in now). The
@@ -13628,7 +13630,8 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 
 - **Date:** 2026-12-11. `v10/screenshots`.
 - **Choice:** it tucks away after 6 s with a 2 pt bar running down along its foot; the time stops while the pointer
-  is on it or its menu is open, and runs on from there. A swipe to the right (60 pt, mostly sideways) or Esc
+  is on it or its menu is open, and runs on from there; a capture that lands while the pointer is on the card
+  starts held too, and a drag out of it lets the time run (the drag takes the pointer away unseen). A swipe to the right (60 pt, mostly sideways) or Esc
   dismisses it; Esc needs the card to have the keyboard (a click on it), as a layer surface that took the keyboard
   unasked would take it from the window in front. Captures stack: the newest in front, two peeking out behind (a
   press brings one forward), a count on a disc, "Save all N". The file is saved whatever happens to the card.

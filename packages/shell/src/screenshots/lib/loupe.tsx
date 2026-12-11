@@ -14,10 +14,10 @@ import type { Point } from "./geometry.ts";
 export const LOUPE_PIXELS = 13;
 export const LOUPE_CELL = 8;
 export const LOUPE_SIZE = LOUPE_PIXELS * LOUPE_CELL;
-/** How far from the pointer the loupe sits. */
-const LOUPE_GAP = 18;
-/** The chip under it. */
+/** The chip under it, and under the selection (its keys and size). */
 const LABEL_HEIGHT = 22;
+/** How far from the pointer the loupe sits: past the selection's own chips, which hang under its edge. */
+const LOUPE_GAP = SPACE.s + LABEL_HEIGHT + SPACE.s;
 
 export interface Pixels {
   width: number;
@@ -78,10 +78,8 @@ export function Loupe({ at, place, pixels }: { at: Point; place: Point; pixels: 
         style={{
           width: LOUPE_SIZE,
           height: LOUPE_SIZE,
-          borderRadius: LOUPE_SIZE / 2,
+          borderRadius: RADIUS.check,
           overflow: "hidden",
-          borderWidth: 2,
-          borderColor: CAPTURE_AREA.labelInk,
           backgroundColor: CAPTURE_AREA.labelGround,
           flexDirection: "row",
           flexWrap: "wrap",
@@ -99,6 +97,31 @@ export function Loupe({ at, place, pixels }: { at: Point; place: Point; pixels: 
             top: middle - 1,
             width: LOUPE_CELL + 2,
             height: LOUPE_CELL + 2,
+            borderWidth: 1,
+            borderColor: CAPTURE_AREA.labelGround,
+          }}
+        />
+        {/* The ring last, over the pixels (a rim drawn under them would be lost): light, its outer edge a dark hairline, seen on any screen. */}
+        <View
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            width: LOUPE_SIZE,
+            height: LOUPE_SIZE,
+            borderRadius: RADIUS.check,
+            borderWidth: 2,
+            borderColor: CAPTURE_AREA.labelInk,
+          }}
+        />
+        <View
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            width: LOUPE_SIZE,
+            height: LOUPE_SIZE,
+            borderRadius: RADIUS.check,
             borderWidth: 1,
             borderColor: CAPTURE_AREA.labelGround,
           }}

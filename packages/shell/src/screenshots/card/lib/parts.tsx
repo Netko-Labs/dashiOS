@@ -94,13 +94,15 @@ export function FrontCard({
 function ActionRow({ state, actions, front }: { state: CardState; actions: CardActions; front: Shot }) {
   const count = state.shots.length;
   return (
-    <View style={{ height: ROW_HEIGHT, flexDirection: "row", alignItems: "center", gap: SPACE.m }}>
-      <Button testID="capture-card:copy" label="Copy" primary size="small" onPress={() => actions.copy(front)} />
-      <Button testID="capture-card:save-to" label="Save to ▾" size="small" onPress={() => actions.menu(state.menu === "one" ? null : "one")} />
-      {count > 1 ? (
-        <Button testID="capture-card:save-all" label={`Save all ${count}`} size="small" onPress={() => actions.menu(state.menu === "all" ? null : "all")} />
-      ) : null}
-      {/* Room for the next round's actions (Pin, Mark up). */}
+    <View style={{ height: ROW_HEIGHT, flexDirection: "row", alignItems: "center" }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.s }}>
+        <Button testID="capture-card:copy" label="Copy" primary size="small" onPress={() => actions.copy(front)} />
+        <Button testID="capture-card:save-to" label="Save to ▾" size="small" onPress={() => actions.menu(state.menu === "one" ? null : "one")} />
+        {count > 1 ? (
+          <Button testID="capture-card:save-all" label={`Save all ${count}`} size="small" onPress={() => actions.menu(state.menu === "all" ? null : "all")} />
+        ) : null}
+      </View>
+      {/* Room for the next round's actions (Pin, Mark up); Delete keeps to the right edge. */}
       <View style={{ flex: 1 }} />
       <GlyphButton testID="capture-card:delete" label="Delete" glyph={TRASH} size="large" danger onPress={() => actions.trash(front)} />
     </View>

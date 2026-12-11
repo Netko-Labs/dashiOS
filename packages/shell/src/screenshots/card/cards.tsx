@@ -58,6 +58,8 @@ export class CaptureCards {
   private readonly listeners = new Set<Listener>();
   private countdown: Countdown | null = null;
   private tick: ReturnType<typeof setInterval> | null = null;
+  /** The pointer is on the card: a new capture under it starts held too. */
+  private hovering = false;
   private overlay: OverlayHandle | null = null;
   private opening: Promise<void> | null = null;
   private nextId = 1;
@@ -114,12 +116,19 @@ export class CaptureCards {
       this.set({ menu: which });
       this.sendRegion();
       // An open menu holds the card.
-      if (which) this.pause();
+      if (which || this.hovering) this.pause();
       else this.resume();
     },
     dismiss: () => this.tuck(),
-    hovered: (on) => (on ? this.pause() : this.state.menu ? undefined : this.resume()),
+    hovered: (on) => {
+      this.hovering = on;
+      if (on) this.pause();
+      else if (!this.state.menu) this.resume();
+    },
     dragEnded: (shot, dropped) => {
+      // A drag takes the pointer off the card without a hover's end: the time runs on from here.
+      this.hovering = false;
+      if (!this.state.menu) this.resume();
       if (dropped) this.remove(shot.id);
     },
     forward: (shot) => this.set({ shots: bringForward(this.state.shots, shot.id) }),
@@ -179,6 +188,7 @@ export class CaptureCards {
   /** Slide out, then close. */
   private tuck(): void {
     this.stopTicking();
+    this.hovering = false;
     this.set({ shown: false, menu: null });
     setTimeout(() => {
       if (this.state.shown) return;
@@ -190,6 +200,7 @@ export class CaptureCards {
 
   private restart(): void {
     this.countdown = startCountdown(Date.now());
+    if (this.hovering || this.state.menu) this.pause();
     this.startTicking();
   }
 
