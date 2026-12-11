@@ -10,7 +10,7 @@
  */
 
 import type { InstalledApplet } from "@dashi/applet";
-import { RADIUS, rowLook, SPACE, TextLink, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { RADIUS, rowLook, SPACE, TextLink, TYPE, useColors, useDark, WEIGHT } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { kindOf, type ManagedExtensions, placesOf } from "../../../applets/manage.ts";
@@ -40,6 +40,9 @@ export const underFilter = (applet: InstalledApplet, filter: ExtensionFilter): b
 
 function ListRow({ applet, chosen, onChoose, onSwitch }: { applet: InstalledApplet; chosen: boolean; onChoose: () => void; onSwitch: (on: boolean) => void }) {
   const look = rowLook(useColors(), chosen);
+  // By night the chosen row is a solid fill (CO-9): its switch goes lit, so an on switch doesn't vanish into it.
+  const dark = useDark();
+  const lit = chosen && dark;
   const { manifest } = applet;
   const pulled = applet.record.disabled?.reason === "pulled";
   return (
@@ -71,7 +74,7 @@ function ListRow({ applet, chosen, onChoose, onSwitch }: { applet: InstalledAppl
           {listLine(applet, kindOf(manifest))}
         </Text>
       </View>
-      <Switch testID={`extension:${manifest.id}:on`} on={applet.record.disabled === undefined} disabled={pulled} onChange={onSwitch} />
+      <Switch testID={`extension:${manifest.id}:on`} on={applet.record.disabled === undefined} disabled={pulled} lit={lit} onChange={onSwitch} />
     </View>
   );
 }
