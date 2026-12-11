@@ -91,7 +91,7 @@ function InstalledAppletRow({ applet, entry }: { applet: InstalledApplet; entry:
   const origin = applets.originOf(applet);
   const dashis = applet.record.firstParty === true;
   const from = dashis
-    ? "Dashi’s own · part of Dashi"
+    ? "Part of Dashi"
     : origin.kind === "local"
       ? "added by hand"
       : origin.kind === "removed"
@@ -110,9 +110,7 @@ function InstalledAppletRow({ applet, entry }: { applet: InstalledApplet; entry:
     inMenuBar(applet) && !pulled && !off ? (
       <StateChip chip={{ kind: "open" }} testID={`open:${applet.manifest.id}`} onPress={() => actions.openAppletItem(applet.manifest.id)} />
     ) : hasSettings(applet) ? (
-      <View style={{ width: ROW.action, flexDirection: "row" }}>
-        <Button label="Settings…" testID={`settings:${applet.manifest.id}`} fill onPress={() => settingsSheet.open(applet.manifest.id)} />
-      </View>
+      <Button label="Settings…" testID={`settings:${applet.manifest.id}`} onPress={() => settingsSheet.open(applet.manifest.id)} />
     ) : null;
   return (
     <ItemRow

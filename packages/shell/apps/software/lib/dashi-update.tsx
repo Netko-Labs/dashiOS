@@ -7,7 +7,6 @@
  */
 
 import { Button, Group } from "@dashi/ui";
-import { View } from "@mirinjs/metal";
 import { useState, useSyncExternalStore } from "react";
 import { isDashiRepo } from "../../../src/shared/software/index.ts";
 import { StateChip } from "./chip.tsx";
@@ -64,9 +63,7 @@ export function DashiUpdate({ onLogOut }: { onLogOut: () => void }) {
             operation ? (
               <StateChip chip={{ kind: "busy", operation }} testID="busy:dashi" onCancel={() => actions.cancel(operation.key)} />
             ) : finished && parts.length === 0 ? (
-              <View style={{ width: ROW.action, flexDirection: "row" }}>
-                <Button label="Log out…" testID="dashi-log-out" fill onPress={onLogOut} />
-              </View>
+              <Button label="Log out…" testID="dashi-log-out" onPress={onLogOut} />
             ) : (
               <StateChip chip={{ kind: "update", asks: false }} testID="update-dashi" onPress={update} />
             )

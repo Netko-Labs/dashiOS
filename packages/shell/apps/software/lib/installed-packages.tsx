@@ -29,8 +29,8 @@ function PackageRow({ entry, offer, label, dashi }: { entry: CatalogEntry; offer
       onOpen={() => actions.openEntry(entry.key, offer.source)}
       icon={<AppIcon {...icon} name={entry.name} size={ROW.icon} />}
       name={entry.name}
-      summary={[offer.version, label].filter(Boolean).join(" · ")}
-      line={dashi ? "Part of Dashi · updates with Dashi" : "Installed"}
+      summary={entry.summary || label}
+      line={[dashi ? "Part of Dashi" : "Installed", offer.version, dashi ? "updates with Dashi" : entry.summary ? label : null].filter(Boolean).join(" · ")}
       lineTone="success"
       action={entry.desktopId !== null && <StateChip chip={{ kind: "open" }} testID={`open-package:${offer.ref}`} onPress={() => actions.openPackage(entry)} />}
     />

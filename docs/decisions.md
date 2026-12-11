@@ -13836,3 +13836,15 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   own update row too.
 - **Why:** the brief; a letter on a coloured tile reads as an icon the app never had.
 - **Undo:** `AppIcon`'s fallback back to the letter.
+
+### D1547. [packages] The action column is 84 at least, not exactly
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** the row's action column is `ROW.action` (84, a button's least width) as its least width: Get, Open
+  and Update fill it, so they line up as on the board; a longer label (an extension's Settings…, Dashi's Log
+  out…) widens it for that row and keeps its words whole. An installed package's lines follow the other rows:
+  its summary, then "Installed · version · source" in success's ink. A first-party extension's line says "Part of
+  Dashi" once (was "Dashi's own · part of Dashi").
+- **Why:** the audit (D1542) found "Settings…" clipped to "Setting…" at 84 on Installed; the owner's brief is
+  that nothing looks clipped or wrapped. A wider column for every row would move every Get off the board.
+- **Undo:** `ItemRow`'s column back to `width: ROW.action`, and give Settings… a shorter label.
