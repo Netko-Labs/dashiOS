@@ -7,7 +7,7 @@
 import { existsSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cacheHome } from "../files/xdg.ts";
-import { drawingOf, iconSvg, showsDate } from "./pictures.ts";
+import { drawingOf, edgeUnits, iconSvg, showsDate } from "./pictures.ts";
 import { dashicon, GENERIC, ICONS_DIR } from "./set.ts";
 import type { IconLook } from "./types.ts";
 
@@ -57,7 +57,9 @@ export function iconFile(key: string, look: IconLook, cacheDir: string = cacheHo
   if (!icon) return "";
   // Calendar's picture is the day's (IC2-7): a new day is a new file.
   const dated = showsDate(icon) ? { ...look, day: look.day ?? new Date().getDate() } : look;
-  const name = `${icon.key}-${look.mode}-${look.host}-${drawing}-${side}${dated.day === undefined ? "" : `-d${dated.day}`}`;
+  // By night a v2 tile's edge is drawn for the side it is shown at (IC2-8): each side its own file.
+  const edged = icon.system === "v2" && edgeUnits(drawing, look) > 0 ? `-e${look.deviceSide}` : "";
+  const name = `${icon.key}-${look.mode}-${look.host}-${drawing}-${side}${edged}${dated.day === undefined ? "" : `-d${dated.day}`}`;
   const memo = `${cacheDir}\n${key}-${name}`;
   const known = looks.get(memo);
   if (known) return known;

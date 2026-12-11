@@ -2,14 +2,14 @@
  * The Dock's panel (DK-1): thin glass, radius `GLASS.dock.radius`, the
  * hairline the compositor draws round it; the kept apps, then the ones
  * running that aren't, then minimized windows, then the Trash (DK-4), a
- * 1 pt divider between each group. No light lies behind the icons (D1390):
+ * 1 pt divider between each group; by night over near black its glass lifts a little (lift.tsx, DK-7). No light lies behind the icons (D1390):
  * each says what it is doing by the mark under it. A card that asks rings
  * the panel pink and dims the icons (sign.ts). Each icon, and the panel's
  * glass, reports the pointer coming onto it, for the label and magnification
  * (hover.ts keeps which one).
  */
 
-import { Frosted, GLASS, useColors } from "@dashi/ui";
+import { Frosted, GLASS, useColors, useDark } from "@dashi/ui";
 import type { Bounds, PointerInfo } from "@mirinjs/metal";
 import { type ReactNode, useSyncExternalStore } from "react";
 import { iconPath } from "../../shared/apps/index.ts";
@@ -22,6 +22,7 @@ import type { TileStore } from "../tiles.ts";
 import type { Hovered } from "./hover.ts";
 import { Divider, DockIcon } from "./icon.tsx";
 import { AT_REST, type KeyState, keyState } from "./key-state.ts";
+import { DockLift } from "./lift.tsx";
 import type { Magnified } from "./magnify.ts";
 import { iconRise, panelOpacity, type SlideState } from "./slide.tsx";
 
@@ -189,6 +190,7 @@ function PanelGlass({
   children: ReactNode;
 }) {
   const { attentionMark } = useColors();
+  const dark = useDark();
   return (
     <Frosted
       level="thin"
@@ -211,6 +213,7 @@ function PanelGlass({
         ...(asking ? { borderWidth: ASK_RIM.width, borderColor: attentionMark } : {}),
       }}
     >
+      <DockLift dark={dark} radius={GLASS.dock.radius} />
       {children}
     </Frosted>
   );

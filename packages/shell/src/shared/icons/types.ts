@@ -32,4 +32,9 @@ export interface IconLook {
   size: number;
   /** Today's day of the month, for an icon that shows it (Calendar, IC2-7): today when left out. */
   day?: number;
+  /**
+   * By night, the tile's side in device pixels where it is shown at rest (its side in points × the window's scale):
+   * its edge (IC2-8) is drawn one device pixel wide there. Left out, or by day, no edge.
+   */
+  deviceSide?: number;
 }

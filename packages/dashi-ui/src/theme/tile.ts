@@ -70,3 +70,14 @@ export const TILE_GLASS = {
   /** The soft part's blur (σ on the 1024 canvas). */
   softBlur: 9,
 } as const satisfies { light: TileGlassTone; dark: TileGlassTone; softBlur: number };
+
+/**
+ * The icons v2 tile's edge by night (design.html IC2-8; decisions.md D1500 to D1503): one even line, exactly
+ * `devicePx` device pixels wide at every scale, just inside the squircle and cut to it, white at `alpha`. A seam, not
+ * light: no gradient along it, no glow. Light has none; the black and espresso tiles (Terminal, Welcome, Install
+ * Dashi, OpenCode) keep their shape on true black and on the Dock's dark glass by it.
+ */
+export const ICON_EDGE = {
+  dark: { colour: "#FFFFFF", alpha: 0.12 },
+  devicePx: 1,
+} as const;
