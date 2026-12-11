@@ -9,6 +9,7 @@ mod edge_hold;
 mod fullscreen;
 mod geometry;
 mod layer_motion;
+pub(crate) mod lights;
 mod motion;
 mod overview;
 mod zones;

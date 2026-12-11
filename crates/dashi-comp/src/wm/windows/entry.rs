@@ -33,6 +33,10 @@ pub(crate) struct Entry {
     /// The app hid its traffic lights (`set_controls_visible`): while it is
     /// unified, none are drawn and presses there are its own.
     pub controls_hidden: bool,
+    /// Where its app put its lights' area (`set_controls_origin`), from its
+    /// surface's top-left; (0, 0) until asked. Kept inside the window where
+    /// it is used (`lights_origin`).
+    pub controls_origin: Point<i32, Logical>,
     /// How far its lights have come in (1 shown, 0 gone), eased like a focus change.
     pub controls_fade: crate::render::depth::Focus,
     /// The title bar (or a unified window's lights) as last drawn, at each
@@ -74,5 +78,16 @@ impl Entry {
     /// drawn (a title bar in full screen, lights its app hid).
     pub(crate) fn pressed_decor(&self) -> Decor {
         crate::wm::decor::pressed(self.decor, self.fullscreen.is_some(), self.controls_hidden)
+    }
+
+    /// Where its lights' area is drawn and pressed now, from its surface's
+    /// top-left, in a toolbar strip `row` high: where its app put it, kept
+    /// inside the window. (0, 0) for a window that isn't unified.
+    pub(crate) fn lights_origin(&self, row: i32) -> Point<i32, Logical> {
+        if self.decor != Decor::Unified {
+            return Point::from((0, 0));
+        }
+        let size = self.window.geometry().size;
+        crate::wm::lights::fit_controls(self.controls_origin, size, row)
     }
 }

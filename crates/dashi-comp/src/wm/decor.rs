@@ -122,6 +122,7 @@ impl Dashi {
             entry.unified = unified;
             if !unified {
                 entry.controls_hidden = false;
+                entry.controls_origin = smithay::utils::Point::from((0, 0));
                 entry.controls_fade = Focus::settled(true, Instant::now());
             }
         }
@@ -159,7 +160,7 @@ impl Dashi {
         })
     }
 
-    fn send_controls(&self, surface: &WlSurface) {
+    pub(super) fn send_controls(&self, surface: &WlSurface) {
         for (_, chrome) in self.chrome_objects.iter().filter(|(s, _)| s == surface) {
             dashi_chrome::send_controls(chrome, self.controls_of(surface));
         }
@@ -167,11 +168,14 @@ impl Dashi {
 
     /// Where a window's controls are, for its app to keep clear: none unless it is unified.
     fn controls_of(&self, surface: &WlSurface) -> Option<(i32, i32, i32, i32)> {
-        let unified = self
+        let row = self.chrome_style.row;
+        let entry = self
             .windows
             .by_surface(surface)
-            .is_some_and(|entry| entry.decor == Decor::Unified);
-        unified.then_some(titlebar::controls(self.chrome_style.row))
+            .filter(|entry| entry.decor == Decor::Unified)?;
+        let (_, _, width, height) = titlebar::controls(row);
+        let at = entry.lights_origin(row);
+        Some((at.x, at.y, width, height))
     }
 
     /// `chrome {row}`: a unified window's toolbar strip is `row` high now (the
