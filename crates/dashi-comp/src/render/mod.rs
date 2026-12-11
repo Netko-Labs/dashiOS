@@ -14,6 +14,7 @@ pub(crate) mod mask;
 mod mask_cover;
 mod mask_params;
 mod mirror;
+pub(crate) mod offscreen;
 #[cfg(test)]
 mod precision;
 pub(crate) mod present;

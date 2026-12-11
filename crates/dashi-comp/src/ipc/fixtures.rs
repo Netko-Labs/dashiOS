@@ -1,10 +1,8 @@
-//! The IPC's golden fixtures (H9): one request and one reply per method, and
-//! one of each event, each read into its Rust type and written back out of
-//! it, so what lands in test/fixtures/ipc/ is what the compositor's types
-//! accept and send (params with the fields left out absent, as the shell
-//! sends them). The shell's tests parse every one with its shapes
-//! (packages/shell/test/compositor-contract.test.ts). `cargo test` rewrites
-//! the files when they differ, and fails until the new ones are committed.
+//! The IPC's golden fixtures (H9): a request and a reply per method and one of each event, each
+//! read into its Rust type and written back out, so test/fixtures/ipc/ holds what the compositor's
+//! types accept and send (params' left-out fields absent, as the shell sends them). The shell's
+//! tests parse them with its shapes (packages/shell/test/compositor-contract.test.ts). `cargo test`
+//! rewrites the files when they differ, and fails until the new ones are committed.
 
 use std::collections::BTreeMap;
 

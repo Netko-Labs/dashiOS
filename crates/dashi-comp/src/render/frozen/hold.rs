@@ -12,7 +12,7 @@ use smithay::{
 
 use super::{HeldScreen, HeldWindow};
 use crate::{
-    render::{GlesAccess, View, capture, depth, scene::view_elements},
+    render::{GlesAccess, View, capture, depth, offscreen, scene::view_elements},
     state::Dashi,
 };
 
@@ -133,5 +133,5 @@ where
         .to_physical(view.scale)
         .to_i32_round();
     let mut elements = view_elements(state, renderer, view);
-    capture::render_texture(renderer, size, view.scale, &mut elements, clear)
+    offscreen::render_texture(renderer, size, view.scale, &mut elements, clear)
 }

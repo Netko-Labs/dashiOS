@@ -9,8 +9,9 @@ use smithay::backend::renderer::gles::GlesTexture;
 use crate::{
     render::{
         View,
-        capture::{Picture, read_texture, render_mirror, render_view},
+        capture::{Picture, render_mirror, render_view},
         frozen::{HeldScreen, HeldWindow, Region, hold_screens, hold_windows},
+        offscreen::read_texture,
     },
     state::Dashi,
 };
