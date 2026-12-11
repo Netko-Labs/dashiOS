@@ -13516,3 +13516,12 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   and 2×, and the 32 and 16 drawings. The VM's stills, the lift's frames and the frame times are not taken: the VM's
   lock was held all day by no agent of this round and the VM was down; the steps are in the review's README.
 - **Undo:** n/a.
+
+### D1510. [hairline-clear] The icons' edge by night is the clear hairline: white at 22 %
+
+- **Date:** 2026-12-11. `v10/hairline-clear`.
+- **Choice:** `ICON_EDGE.dark.alpha` 0.12 → 0.22, the board's option c ("Icon hairline, clear"). Everything else of
+  D1500 to D1504 stands: one even line, 1 device pixel at every scale, cut to the squircle, Dark only, no gradient or glow.
+- **Why:** the owner saw the soft line (option b) on the laptop and asked for the clear one: it reads at a glance on
+  true black and on the Dock's dark glass.
+- **Undo:** set the alpha back to 0.12 (and design.html IC-10).
