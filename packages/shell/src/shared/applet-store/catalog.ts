@@ -1,5 +1,5 @@
 /**
- * One applet catalog (Software's Menu bar applets): its index.json and the
+ * One applet catalog (Packages' Menu bar applets): its index.json and the
  * catalog's signature on it, checked before anything in it is believed
  * (@dashi/applet's catalog.ts). Dashi's is the catalog repository's `index`
  * branch on raw.githubusercontent.com (no API, no token), checked with

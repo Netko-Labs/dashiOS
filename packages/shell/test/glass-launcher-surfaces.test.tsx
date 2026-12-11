@@ -133,7 +133,7 @@ describe("banners (NO-5, NO-6)", () => {
   });
 
   test("newest on top, 8 apart", () => {
-    const banners = [1, 2, 3].map((id) => ({ id, body: "", actions: [] }));
+    const banners = [1, 2, 3].map((id) => ({ id, body: "", actions: [], imagePath: "" }));
     const placed = new Map(place(banners).map((each) => [each.id, each]));
     expect(placed.get(3)?.top).toBe(0);
     const newest = placed.get(3);

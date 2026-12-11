@@ -49,7 +49,7 @@ export function listNotifications(limit: number, ctx: RunContext): ToolResult {
 export function dismissNotification(id: number, ctx: RunContext): ToolResult {
   ctx.status("Dismissing a notification");
   return ctx.desktop.notifications.remove([id]) === 0
-    ? toolError(`There is no notification ${id} in the notification center; list_notifications shows current ids.`)
+    ? toolError(`There is no notification ${id} in the notification list; list_notifications shows current ids.`)
     : text(`Notification ${id} was dismissed.`);
 }
 

@@ -78,6 +78,8 @@ export interface Guards {
   polkitLock: LockWatch | null;
   /** Whether the screen is locked: as the compositor says (lock events), or a lock screen is up or on its way. */
   screenLocked: () => boolean;
+  /** Hear the lock screen come and go (the notifications hide their words while locked, D1572). */
+  onLocked: (listener: (locked: boolean) => void) => () => void;
   polkit: Polkit;
 }
 
@@ -98,7 +100,13 @@ const LOCK_RETURN_SECONDS = 2;
 /** The lock screen, sleep and the power key, screen sharing, the portal's grants, and polkit. */
 export function startGuards({ compositor, look, settingsStore, systemStore, developmentRun, services, late }: GuardsNeeds): Guards {
   // The lock screen; a session left locked by an earlier shell gets it back. While it's up it wears its own glass.
+  const lockListeners = new Set<(locked: boolean) => void>();
+  const onLocked = (listener: (locked: boolean) => void): (() => void) => {
+    lockListeners.add(listener);
+    return () => lockListeners.delete(listener);
+  };
   const locked = (on: boolean): void => {
+    for (const listener of lockListeners) listener(on);
     look.glass?.set({ locked: on });
     // The pointer moving after a short pause reaches to sign in (LK-4): the idle clock says the person is back.
     void look.idle?.watchReturn(on ? LOCK_RETURN_SECONDS : 0);
@@ -144,7 +152,7 @@ export function startGuards({ compositor, look, settingsStore, systemStore, deve
     open: holdingBar(openOverlay),
   });
   services.add("polkit", () => polkit.close());
-  return { lockScreen, power, screenCapture, capture, privacy, polkitLock, screenLocked, polkit };
+  return { lockScreen, power, screenCapture, capture, privacy, polkitLock, screenLocked, onLocked, polkit };
 }
 
 /** Screen sharing for the programs on the list, and what apps were allowed through the portal. */

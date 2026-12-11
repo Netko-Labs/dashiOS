@@ -42,7 +42,7 @@ const yes = (permissions: readonly string[]): boolean => permissions[0] === "yes
 
 /** The tables xdg-desktop-portal writes, and what an entry in each means. */
 export const PORTAL_TABLES: readonly TableSpec[] = [
-  // The words are the one line set applets and Software's trust card use too (@dashi/applet's REACH).
+  // The words are the one line set applets and Packages' trust card use too (@dashi/applet's REACH).
   { table: "devices", entries: { camera: REACH.camera, microphone: REACH.microphone, speakers: REACH.sound }, allowed: yes },
   // [accuracy, last used]: NONE is a no.
   { table: "location", entries: { location: REACH.location }, allowed: (permissions) => permissions[0] !== undefined && permissions[0] !== "NONE" },

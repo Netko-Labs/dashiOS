@@ -170,7 +170,7 @@ function OpenWith({
             />
           ))}
         </PickList>
-        {ids.length === 0 && <Text style={{ fontSize: type.body.size, color: colors.textMuted }}>No app here opens this. The Store may have one.</Text>}
+        {ids.length === 0 && <Text style={{ fontSize: type.body.size, color: colors.textMuted }}>No app here opens this. Packages may have one.</Text>}
         {ids.length > SHORT_LIST && (
           <View style={{ flexShrink: 0, alignItems: "flex-start" }}>
             <MoreButton testID="chooser:other" open={all} more="More apps" less="Fewer apps" onPress={() => setAll(!all)} />

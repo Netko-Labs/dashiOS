@@ -63,11 +63,11 @@ test("a click on the update banner starts Software on Updates", async () => {
   expect(notice.summary).toBe("Updates are ready");
   await banner(store, notice.id).press("banner");
   expect(launched).toEqual([{ appId: "dev.dashi.software", env: { DASHI_SOFTWARE_PAGE: "updates" } }]);
-  expect(logged).toEqual(["dashi-shell: the update notice opens Software on Updates"]);
+  expect(logged).toEqual(["dashi-shell: the update notice opens Packages on Updates"]);
   expect(store.getSnapshot().banners).toEqual([]);
 });
 
-test("the banner draws the notice's Show button, and it opens Software too", async () => {
+test("the banner draws the notice's Show button, and it opens Packages too", async () => {
   const { store, notice, launched } = await posted();
   expect(buttonsFor(notice).map((action) => action.label)).toEqual(["Show"]);
   // Room for the button row under the two lines of body.

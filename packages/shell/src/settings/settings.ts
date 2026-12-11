@@ -67,7 +67,7 @@
  * laptop's (power/modes/settings.ts), read through settings-app/store.ts.
  * `launcher` (`aliases`, `keys`: each names a `dashi://` address) is the
  * person's launcher aliases and keys (launcher/person-keys.ts), read the same way.
- * `applets.catalogs` is the applet catalogs the person added in Software,
+ * `applets.catalogs` is the applet catalogs the person added in Packages,
  * `[{name, url, key}]` (shared/applet-store/catalogs.ts reads it, entry by entry).
  * `keepAwake` (`length` "hour", "two-hours" or "until-off"; `lid`, the lid option; `limit` "1h", "2h", "4h"
  * or "none", how long it stays shut on battery; `bar` "always" or "while-on") is Keep Awake's (keepawake/settings.ts),
@@ -118,6 +118,36 @@ function wallpaperOf(value: unknown, problems: string[]): WallpaperChoice {
   return { ...read, mode: read.mode ?? DEFAULT_WALLPAPER_MODE, ...(retired ? { kind: "picture" as const } : {}) };
 }
 
+/** Every section settings.json may hold: those parseSettings does not read are read by their own modules. */
+const KNOWN_SECTIONS: readonly string[] = [
+  "input",
+  "keyboard",
+  "idle",
+  "menuBar",
+  "inputMethod",
+  "appearance",
+  "dock",
+  "displays",
+  "nightShift",
+  "clock",
+  "region",
+  "spaces",
+  "launcher",
+  "applets",
+  "power",
+  "graphics",
+  "agents",
+  "clipboard",
+  "screenshots",
+  "screenSharing",
+  "voice",
+  "dictation",
+  "persona",
+  "lockScreen",
+  "keepAwake",
+  "notifications",
+];
+
 /** Parse settings from JSON already decoded: strict, defaulting per key. */
 export function parseSettings(value: unknown): Loaded {
   const problems: string[] = [];
@@ -130,34 +160,7 @@ export function parseSettings(value: unknown): Loaded {
   // and the Setup Assistant; launcher by the launcher (settings-app/store.ts holds their keys). power, graphics, agents,
   // clipboard, screenshots, screenSharing, voice, dictation, persona, lockScreen and keepAwake are read by their own modules: known
   // here, never a problem.
-  const sections = [
-    "input",
-    "keyboard",
-    "idle",
-    "menuBar",
-    "inputMethod",
-    "appearance",
-    "dock",
-    "displays",
-    "nightShift",
-    "clock",
-    "region",
-    "spaces",
-    "launcher",
-    "applets",
-    "power",
-    "graphics",
-    "agents",
-    "clipboard",
-    "screenshots",
-    "screenSharing",
-    "voice",
-    "dictation",
-    "persona",
-    "lockScreen",
-    "keepAwake",
-  ];
-  for (const key of Object.keys(value)) if (!sections.includes(key)) problems.push(`unknown section ${key}`);
+  for (const key of Object.keys(value)) if (!KNOWN_SECTIONS.includes(key)) problems.push(`unknown section ${key}`);
 
   readSection("input", value.input, {}, problems, ["touchpad", "mouse"]);
   const inputs = isRecord(value.input) ? value.input : {};

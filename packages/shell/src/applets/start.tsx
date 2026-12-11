@@ -190,7 +190,7 @@ export function startApplets({ compositor, extras, openOverlay, primary, command
   void installAllFirstParty(appletsRoot()).finally(() => launcher?.start());
   // Pulled versions are turned off even when Software isn't opened.
   const stopKillSwitch = watchKillSwitch();
-  // Add-on updates that ask for nothing new install by themselves (D327); one that asks waits in the Store.
+  // Add-on updates that ask for nothing new install by themselves (D327); one that asks waits in Packages.
   const stopQuietUpdates = watchQuietUpdates(addOnsFor());
   return () => {
     stopKillSwitch();

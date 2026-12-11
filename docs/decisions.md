@@ -13858,3 +13858,191 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   it. A backdrop with strong detail under the shapes can still fall short; the nearest ink is used.
 - **Undo:** drop `wm/lights_ink.rs`, `titlebar/ink.rs` and `Look::ink`; the shapes go back to the
   mode's sub.
+
+### D1580. [packages] Store is Packages, wherever a person or an agent reads it
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** the app's name, window title and Packages menu, the icon's `name`, the launcher's chip and phrases
+  ("Find “x” in Packages", "Open Packages", "Show in Packages"), the update notice and the Dock's word, the consent
+  sheet, Settings' Keyboard pane, Terminal's hint, the agents' tool descriptions, errors and the MCP server's
+  instructions, setup's words, docs/store.md and design.html say Packages. The leftover "Software" strings (the agents'
+  errors, setup's "from Software") say Packages too. "store", "software" and "app store" stay its keywords, so the
+  old names still find it. Ids and code names stay: `dev.dashi.software`, `apps/software`, `DASHI_SOFTWARE_*`,
+  `icons/store.dashicon`, `STORE_*`, class names; old decisions and old release pages stay as written history. In
+  prose an app named in the plural takes a bare apostrophe ("Packages' window").
+- **Why:** the owner: "rename store app to packages app". Ids are what installs and settings hold.
+- **Undo:** the strings back; nothing stored changes.
+
+### D1581. [packages] The launcher's add-ons scope wears "Packages"
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** the scope's chip says Packages; its command stays "Get Add-ons" (the launcher lists no command named as
+  an app is), found by "store" and now "packages" too; the scope's id and address (`dashi://store/add-ons`) stay.
+- **Why:** the scope is Packages' add-ons, got without leaving; its id is an address links and keys may hold.
+- **Undo:** the chip's word back.
+
+### D1582. [packages] The audit of Packages' pages: what changed
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** every list takes the one row (D1584); the applet row's "Made for this computer" no longer wraps beside
+  the state (it is a pill now and the state is the third line); app cards lose their 52 px icon and 48 px catalog
+  icon for the row's 44; tool rows lose their short 36 px tile; Installed's three buttons (Update, Open, Remove…)
+  become one, as do the packages' two and the applets' two; the unreadable applet's 56/36 row is the row; the literal
+  sizes (`size={10}`, `size={12}`, the check's 11) are `ROW.mark` and `CHIP.glyph`.
+- **Why:** the owner's screenshot: the green words wrapped to two lines beside "Installed".
+- **Undo:** revert the commit.
+
+### D1583. [packages] Open on an installed applet presses its item in the menu bar
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** Packages sends `dashi://store/open-applet?id=<applet id>` over the links socket (`shared/links`);
+  the shell finds the applet's item (`MenuBarExtra.program`, the manifest's id) and opens it as the keyboard ring
+  does (`MenuController.openItem`), so its popover, or the window it opens, comes up under its item. An applet with
+  no item in the bar now (one in "…", a launcher extension) answers why and nothing opens; Packages shows Open only
+  for one that puts an item in the menu bar and is on. A person's link only: no agent scope, no launcher row.
+- **Why:** the brief: "installed applets get Open too: it opens their popover or window". The item's place is the
+  bar's to know.
+- **Undo:** drop `openAppletSource` from boot/actions.ts and the Open from the rows.
+
+### D1584. [packages] One row for every list in Packages
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** `ItemRow` (`apps/software/lib/item-row.tsx`): icon 44, a gap of 13, three one-line words (name with its
+  badges; summary; maker or state, the state in success's ink), and a fixed 84 px action column, a button's least
+  width (`BUTTON.window.least`). The column holds one action: Get and Update primary, Open secondary, or the progress
+  and its × sharing the column; "Installed" and "Needs a newer Dashi" go to the third line, never the column.
+  Remove… is on each item's page and in the File menu; an extension with settings keeps Settings… in its column
+  until Settings › Extensions takes it. Discover's sections and order stay as they are; its cards hold the row.
+- **Why:** the approved Packages board; one column means every button ends at one edge and nothing wraps.
+- **Undo:** revert the commit; the old per-list rows come back.
+
+### D1585. [packages] "For this computer" is a washed chip
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** the kit's `Chip` takes `washed`: the tone's wash under the wash's words (CO-14: by day its Light tone at
+  20 % under the text, by night its deep tone under white), the check glyph before the words. The board draws green
+  words on a faint green by night; the wash keeps CO-14's rule (words on a wash are the text, or white), so the pill
+  is the system's wash, not a new colour.
+- **Why:** good news beside a name, quieter than a filled chip; one rule for every wash.
+- **Undo:** drop `washed`; the pill takes the filled success chip.
+
+### D1586. [packages] No letter tiles: the generic package
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** an item with no icon, or whose icon is still on its way, wears the v2 box (Packages' own, outlined:
+  `PACKAGE_BOX`) on the icons' neutral tile, milk by day and espresso by night, the glyph steam or foam. Dashi's
+  own update row too.
+- **Why:** the brief; a letter on a coloured tile reads as an icon the app never had.
+- **Undo:** `AppIcon`'s fallback back to the letter.
+
+### D1587. [packages] The action column is 84 at least, not exactly
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** the row's action column is `ROW.action` (84, a button's least width) as its least width: Get, Open
+  and Update fill it, so they line up as on the board; a longer label (an extension's Settings…, Dashi's Log
+  out…) widens it for that row and keeps its words whole. An installed package's lines follow the other rows:
+  its summary, then "Installed · version · source" in success's ink. A first-party extension's line says "Part of
+  Dashi" once (was "Dashi's own · part of Dashi").
+- **Why:** the audit (D1582) found "Settings…" clipped to "Setting…" at 84 on Installed; the owner's brief is
+  that nothing looks clipped or wrapped. A wider column for every row would move every Get off the board.
+- **Undo:** `ItemRow`'s column back to `width: ROW.action`, and give Settings… a shorter label.
+
+### D1570. [notifications] One name, Focus; agents keep `do_not_disturb`
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Question:** the same switch was "Focus" on Quick controls' board, "Quiet" in Settings and the menu bar (D1104),
+  and `do_not_disturb` for agents.
+- **Choice:** Focus wherever a person reads it: Quick controls' tile, the menu bar's item, Settings › Notifications,
+  the list's chip, the capsule and the agents' words (`do_not_disturb` keeps its id and says Focus in its
+  description; the tools' golden listing moves with it). This takes back D1104's "Quiet" for this one feature, as the
+  owner's approved Notifications board names it; "Quick controls" stays the panel's name. The stale "notification
+  center" in the agents' words is "notification list".
+- **Cost:** a borrowed word comes back (VO-12 now lists it as kept).
+- **Undo:** the strings are in this commit; D1104's "Quiet" is one search away.
+
+### D1571. [notifications] Focus on a schedule turns on at the window's start and ends at its end
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** Settings › Notifications › Focus › On a schedule (every day, from–to, 22:00–07:00 by default) turns
+  Focus on when the window starts, with `dndFor: "schedule"` and `dndUntil` at its end, so Quick controls' "until"
+  machinery turns it off; a session that starts inside the window starts in Focus. Turning Focus off inside the
+  window keeps it off until the next start: the schedule acts only at its edges, never fights the person. Equal
+  times mean no window.
+- **Undo:** `focus-schedule.ts` is the whole of it; drop its start in `boot/notices.ts`.
+
+### D1572. [notifications] Show what a notification says: Always, Unlocked, Never
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** a stored choice (`notifications.preview`, Always by default). Hidden means the app's name only:
+  "Notification" in the words' place, no body, picture or reply field, on banners and in the list. Unlocked hides
+  them while the screen is locked; the lock screen draws no notifications today (LK-8), so Unlocked is Always on
+  screen until it does, and the store already knows the lock.
+- **Undo:** drop the row and `hidesPreview`; banners show everything again.
+
+### D1573. [notifications] The list: a Focus chip, Clear all, ✕ on hover, a foot
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** the list's header is "Notifications" (TYPE.heading) with a Focus chip (kit `Button`, small, ink;
+  primary while Focus is on; it toggles Focus) and "Clear all" when anything is listed. A note's time turns into a
+  ✕ (`GlyphButton`, small) while the pointer is on it; a collapsed group's ✕ clears the group, and an open group has
+  a head with its app, "Show less" and ✕. The foot says "Older notifications are kept for 7 days". The note keeps
+  its card (icon, app, time, words) rather than the board's header-row restyle: the board's change was the controls.
+- **Undo:** `area-notes.tsx` holds the header, foot and groups.
+
+### D1574. [notifications] The list is kept for 7 days across restarts
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** the history and the apps seen go to `$XDG_STATE_HOME/dashi/notifications.json` (mode 0600, written
+  2 s after a change and on close, through a temporary file), parsed with a shape, at most 200 notes, pruned to
+  7 days on load and save. Actions are dropped (the app that offered them may be gone) and notes are renumbered on
+  restore; a dev run that does not own the bus keeps nothing.
+- **Cost:** notification words sit on disk for a week, in the person's own state folder.
+- **Undo:** `keep: null` in `startNotifications` keeps nothing.
+
+### D1575. [notifications] Inline reply, KDE's way
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** the server says `inline-reply`; an `inline-reply` action draws a text field (placeholder from
+  `x-kde-reply-placeholder-text`, else "Reply") and an arrow-up Send button (`ARROW_UP`, new in `@dashi/ui`) on the
+  banner and on a live note in the list; Return or Send emits `NotificationReplied(id, text)` and closes it. A banner
+  with a reply takes the keyboard on demand. Send is the primary fill, as the board draws it. The reply row takes the
+  press itself (a no-op `onPress`): mirin's field does not claim a press, so the card's own press (the default action)
+  fired under it and closed the notification (seen in the VM). The fix at the source is mirin's field claiming the
+  press (`input.rs`, `claims.claim_press`); then the row's no-op can go.
+- **Undo:** take `inline-reply` out of the capabilities; apps fall back to their own windows.
+
+### D1576. [notifications] Pictures as a 72×46 thumbnail
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** `image-data` (and its old names) is read (8-bit, 3 or 4 channels, at most 4096² px), shrunk to 256 px
+  on its long side and saved as a small PNG in `$XDG_CACHE_HOME/dashi/notification-pictures` (hash-named, pruned after
+  7 days); an `image-path` that is a file is shown the same way. The thumbnail sits before the words, as the board's
+  Screenshot card has it, 72×46, RADIUS.row, cover-cropped, centred on the words, with a hairline edge (a light picture
+  on a light card has none of its own). A file path is no longer used as the app's icon (it was a screenshot, not an icon).
+- **Undo:** drop `pictureOf` in the cards; the pictures folder then only grows until pruned.
+
+### D1577. [notifications] Each app's choices, keyed by its desktop entry
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** `notifications.apps` in settings.json, keyed by the desktop entry (else the app's name), stores only
+  what differs from the defaults: allowed, Banner, sound on, count on the Dock. Off drops a notification (it gets an
+  id, as the spec asks, but nothing is listed or kept); List only goes to the list without a banner; Stays keeps the
+  banner until dismissed. Settings lists every app that has sent one (kept with the list, at most 128), with its icon
+  and a one-line summary, and opens to the four choices. Focus lets through the apps chosen there, and anything
+  critical.
+- **Undo:** remove the section; every app is back to the defaults.
+
+### D1578. [notifications] Count on the Dock is per app
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** an app whose "Count on its Dock icon" is off loses its LauncherEntry count; its progress bar stays.
+- **Undo:** `hideCounts([])`.
+
+### D1579. [notifications] Sound through the session's player
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** the server says `sound`; a new notification plays its `sound-file`, else its `sound-name`, else
+  freedesktop's `message-new-instant` (or `message`), with `pw-play` in the person's session (`shared/sounds`,
+  which dictation's chime uses too), unless it says `suppress-sound`, Focus holds it or the app's sound is off. An
+  update to a notification plays nothing. On by default, as the board shows it.
+- **Undo:** drop `sound` from the capabilities and the store's sound event.

@@ -13,6 +13,7 @@ import { KEEP_AWAKE_FIELDS } from "../keepawake/settings.ts";
 import { isAliasMap, isKeyMap } from "../launcher/person-keys.ts";
 import { isFallbackList, isQuicklinkList } from "../launcher/quicklink-list.ts";
 import { isLockWidgetList } from "../lock/settings.ts";
+import { isAppChoices, isAppKey, isPreview, MOST_APPS } from "../notifications/settings.ts";
 import { isPersonaLanguage, isPersonaNote, isPersonaYou } from "../persona/index.ts";
 import { GRAPHICS_FIELDS, POWER_FIELDS } from "../power/modes/settings.ts";
 import { isCorrectionChoice } from "../rewrite/index.ts";
@@ -67,6 +68,17 @@ export const SECTIONS = {
       widgets: guarded(isLockWidgetList, "the weather and at most two cards, each once"),
       showDetails: bool(),
       live: bool(),
+    },
+  },
+  notifications: {
+    path: ["notifications"],
+    fields: {
+      preview: guarded(isPreview, "always, unlocked or never"),
+      scheduled: bool(),
+      from: clock,
+      to: clock,
+      letThrough: list(guarded(isAppKey, "an app's id or name"), { max: MOST_APPS }),
+      apps: guarded(isAppChoices, "each app's choices: allow, show, sound and count"),
     },
   },
   power: { path: ["power"], fields: POWER_FIELDS },
@@ -180,6 +192,7 @@ export function readSettings(raw: unknown): SettingsData {
     displays,
     spaces: section(SECTIONS.spaces),
     lockScreen: section(SECTIONS.lockScreen),
+    notifications: section(SECTIONS.notifications),
     power: section(SECTIONS.power),
     keepAwake: section(SECTIONS.keepAwake),
     graphics: section(SECTIONS.graphics),

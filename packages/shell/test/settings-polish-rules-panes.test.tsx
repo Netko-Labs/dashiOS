@@ -131,7 +131,7 @@ test("every pane drawn here keeps one left edge in each of its cards", async () 
     ["trackpad", <TrackpadPane key="c" settings={at.settings} />, at],
     ["mouse", <MousePane key="d" settings={at.settings} />, at],
     ["desktop & dock", <DesktopDockPane key="e" />, at],
-    ["notifications", <NotificationsPane key="f" />, at],
+    ["notifications", <NotificationsPane key="f" settings={at.settings} />, at],
     ["lock screen", <LockScreenPane key="g" settings={at.settings} lock={() => {}} show={() => {}} />, at],
     ["keyboard", <KeyboardPane key="h" settings={at.settings} layouts={{ layouts: [{ id: "us", name: "English (US)" }], variants: [] }} />, at],
     ["about", <AboutPane key="i" about={() => info as never} openSetup={() => {}} />, at],

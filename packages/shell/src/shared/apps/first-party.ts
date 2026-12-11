@@ -109,11 +109,11 @@ export const FIRST_PARTY: readonly FirstPartySpec[] = [
   },
   {
     id: "dev.dashi.software",
-    // The Store (D324): called Software until 0.9, so the old name still finds it.
-    name: "Store",
+    // Packages (D1580): called Software until 0.9 and Store until 0.11, so the old names still find it.
+    name: "Packages",
     icon: "store",
     dir: "software",
-    // Add-ons (menu bar applets, launcher extensions) are shelves of the Store, so their words find it too.
+    // Add-ons (menu bar applets, launcher extensions) are shelves of Packages, so their words find it too.
     keywords: [
       "software",
       "app store",

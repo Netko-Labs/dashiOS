@@ -53,6 +53,8 @@ export interface MenuBarExtra {
   hasMenu: boolean;
   /** An applet run by `dashi-applet dev`: the bar marks it "dev". */
   dev?: boolean;
+  /** An applet's: its manifest's id, so Packages' Open finds its item (applet-store/open-applet.ts). */
+  program?: string;
 }
 
 /** What the menu bar can ask of an extra; the source that made it carries it out. */

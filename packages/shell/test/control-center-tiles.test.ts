@@ -56,7 +56,7 @@ test("the tiles say what the design shows: the network, the device, Auto and the
   };
   expect(say("wifi")).toBe("Wi-Fi · Casa Alex 5G · on");
   expect(say("bluetooth")).toBe("Bluetooth · AirPods Pro · on");
-  expect(say("focus")).toBe("Quiet · Off · off");
+  expect(say("focus")).toBe("Focus · Off · off");
   expect(say("dark")).toBe("Dark · On · on");
   expect(say("power")).toBe("Power · Auto · Balanced · on");
   expect(say("keyboard")).toBe("Keyboard · Low · on");

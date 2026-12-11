@@ -35,7 +35,7 @@ export function iconPath(name: string): string {
 /** The Metal host binary every Metal app (and the shell) runs on. */
 export const METAL_HOST = process.env.DASHI_METAL_HOST ?? `${mirin}crates/mirin-metal/target/release/mirin-metal-host`;
 
-/** Runs a command detached from the shell's input and output (the menus' New Window and Help, logging out, Software's links). */
+/** Runs a command detached from the shell's input and output (the menus' New Window and Help, logging out, Packages' links). */
 export function spawnDetached(command: readonly string[]): void {
   try {
     Bun.spawn([...command], { stdin: "ignore", stdout: "ignore", stderr: "ignore" }).unref();
