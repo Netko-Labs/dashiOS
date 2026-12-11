@@ -6,7 +6,7 @@ const svg = (body: string): string => `<svg xmlns="http://www.w3.org/2000/svg" v
 const stroke = (d: string, width = 1.4): string =>
   `<path d="${d}" stroke="#000" stroke-width="${width}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
 
-/** The generic package (D1546): Packages' v2 box (icons/store.dashicon) as an outline, its lid, its edge and its tape. */
+/** The generic package (D1586): Packages' v2 box (icons/store.dashicon) as an outline, its lid, its edge and its tape. */
 export const PACKAGE_BOX = svg(stroke("M8 3.1l5.4 2.5v5.6L8 13.7l-5.4-2.5V5.6zM2.6 5.6L8 8.1l5.4-2.5M8 8.1v5.6M5.3 4.4l5.4 2.5v1.9", 1.2));
 export const BACK = svg(stroke("M10 3.2L5.2 8l4.8 4.8", 1.7));
 /** Discover: a compass, its needle a diamond; never the four-point sparkle, the industry's "AI" mark (D1135). */

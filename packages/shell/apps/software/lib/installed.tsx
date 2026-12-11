@@ -28,7 +28,7 @@ export function InstalledRow({ app }: { app: InstalledApp }) {
   const status = useAppState(app.id);
   const icon = useInstalledIcon(app);
   const detail = [app.size === null ? null : formatBytes(app.size), whereInstalled(app)].filter((part): part is string => !!part).join(" · ");
-  // One action (D1544): Update when one waits, else Open; Remove… is on its page and in the File menu.
+  // One action (D1584): Update when one waits, else Open; Remove… is on its page and in the File menu.
   const chip: Chip =
     status.kind === "busy" ? { kind: "busy", operation: status.operation } : status.kind === "update" ? { kind: "update", asks: false } : { kind: "open" };
   return (

@@ -104,7 +104,7 @@ function InstalledAppletRow({ applet, entry }: { applet: InstalledApplet; entry:
   const state = pulled
     ? `Turned off: ${applet.record.disabled?.detail ?? "pulled from the catalog"}`
     : [off ? "Turned off" : "Installed", applet.manifest.version, from].filter((part): part is string => !!part).join(" · ");
-  // One action (D1544): Open for one in the menu bar (its popover or window), Settings… for one that keeps some
+  // One action (D1584): Open for one in the menu bar (its popover or window), Settings… for one that keeps some
   // (its accounts and preferences, S5); Remove… is on its page.
   const action =
     inMenuBar(applet) && !pulled && !off ? (

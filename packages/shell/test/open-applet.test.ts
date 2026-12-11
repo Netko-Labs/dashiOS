@@ -1,4 +1,4 @@
-/** Packages' Open on an installed applet (D1543): the link names the applet, and the shell presses its item in the bar. */
+/** Packages' Open on an installed applet (D1583): the link names the applet, and the shell presses its item in the bar. */
 
 import { expect, test } from "bun:test";
 import { openAppletSource } from "../src/applet-store/index.ts";

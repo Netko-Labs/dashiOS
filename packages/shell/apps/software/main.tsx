@@ -1,5 +1,5 @@
 /**
- * Packages (dev.dashi.software; called Software until 0.9 and Store until 0.11, D324, D1540): `bun
+ * Packages (dev.dashi.software; called Software until 0.9 and Store until 0.11, D324, D1580): `bun
  * apps/software/main.tsx [host]`. Apps from Flathub (flatpak), Fedora, Terra
  * and the COPRs enabled on the machine (PackageKit), Dashi's add-ons, and
  * the system's updates.

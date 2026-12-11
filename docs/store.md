@@ -1,7 +1,7 @@
 # Packages
 
 Packages (`packages/shell/apps/software`, id `dev.dashi.software`; called
-Software until 0.9 and Store until 0.11, decisions.md D324, D1540) installs apps from four kinds of source
+Software until 0.9 and Store until 0.11, decisions.md D324, D1580) installs apps from four kinds of source
 and Dashi's own add-ons. Decisions D320 to D329.
 
 ## Sources

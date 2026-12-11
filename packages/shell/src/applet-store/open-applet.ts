@@ -1,5 +1,5 @@
 /**
- * Packages' Open on an installed applet (D1543): `dashi://store/open-applet?id=<applet id>` opens the applet's item
+ * Packages' Open on an installed applet (D1583): `dashi://store/open-applet?id=<applet id>` opens the applet's item
  * in the menu bar as a press would, so its popover (or the window it opens) comes up where the person would look for
  * it. The app sends it over the links socket (shared/links); the launcher lists no row for it, since a row can't name
  * the applet. An applet with no item in the bar now (a launcher extension, one in "…") answers why, and nothing opens.

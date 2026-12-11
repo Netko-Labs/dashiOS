@@ -1,6 +1,6 @@
 /**
  * The state on every row and page, apps and applets alike: Get (the ink primary button: it is the thing to do
- * here), Open (secondary), Update (primary), each as wide as the row's action column (`ROW.action`, D1544);
+ * here), Open (secondary), Update (primary), each as wide as the row's action column (`ROW.action`, D1584);
  * "Installed" or "Needs a newer Dashi" as plain words on a page, and on a row in its third line instead (the
  * column stays empty), since something that does nothing shouldn't look like a button; and while a change runs or
  * waits, its progress with a × that stops it (the queue can take back any change, from anywhere).

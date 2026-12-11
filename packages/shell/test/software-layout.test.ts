@@ -37,7 +37,7 @@ test("at its least size the compact row holds both chips, a glyph button and the
 });
 
 test("every list row shares one geometry, and headings share its inset", () => {
-  // The Packages board's row (D1544): icon 44, a gap of 13, the words, an 84 px action column.
+  // The Packages board's row (D1584): icon 44, a gap of 13, the words, an 84 px action column.
   expect(ROW).toEqual({ icon: 44, minHeight: 60, inset: 13, gap: 13, action: 84, mark: 13 });
   expect(ROW.action).toBe(BUTTON.window.least);
 });

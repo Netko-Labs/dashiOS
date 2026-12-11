@@ -160,7 +160,7 @@ function startLauncherStore({ launcher, services, late, programs, menus }: Regis
   late.set("storeScope", scope);
   const stop = actions.registry.add(storeSource((ctx) => launcher.opener.openIn("store", ctx.window)));
   services.add("launcher-store", stop);
-  // Packages' Open on an applet: its item in the bar, pressed (D1543).
+  // Packages' Open on an applet: its item in the bar, pressed (D1583).
   const openApplet = (id: string): boolean => {
     const extra = programs.extras.getSnapshot().find((each) => each.program === id);
     return extra !== undefined && menus.controller.openItem(`extra:${extra.key}`);

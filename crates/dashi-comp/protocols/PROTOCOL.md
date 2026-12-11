@@ -97,6 +97,27 @@ it from going clearer. The app keeps its own words' contrast over what it tints.
   `dashi_glass_v1` is version 5 or later; on an older Dashi its panes keep the level's tint, and an
   app that tints itself lays its tint over that.
 
+## Version 6: placing the traffic lights (Dashi 0.10, decisions.md D1540–D1545)
+
+`dashi_chrome_v1.set_controls_origin(x, y)`: a unified window's lights' area (the rectangle
+`controls` reports, 76 by the toolbar strip's height) goes to `x, y` in surface-local logical
+coordinates. The compositor draws the lights there, in the window, the overview and the shell's
+pictures, takes their presses and hovers there, and sends `controls` with the new rectangle. An
+app whose sidebar holds the lights in its first row moves them with the sidebar: on the right, or
+floating in from the edge (Toasti).
+
+- It takes effect when it is heard, not on the next commit: an app that moves its sidebar in an
+  animation the compositor doesn't see (a host-side transition) hides the lights while it moves
+  and places them where it settles, then shows them.
+- Negative values count as 0, and the area is kept inside the window: an origin past the right
+  or bottom edge is drawn at that edge (`wm/lights.rs`, `fit_controls`).
+- They start at 0, 0. `set_style(standard)` and destroying the object put them back there, as
+  `set_controls_visible` shows them; asked of a window that is not unified yet, it is kept for
+  when it is. Hidden lights move too.
+- Every interface moves to version 6 (D1431's rule). A client sends `set_controls_origin` only
+  when its `dashi_chrome_v1` is version 6 or later; on an older Dashi the lights stay at the
+  top-left, and the app keeps its layout for them there (mirin reports `movable` only from 6).
+
 ## Without the protocol
 
 A client on a compositor without `dashi_chrome_manager_v1` v2 sends only the blur region (or

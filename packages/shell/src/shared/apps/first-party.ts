@@ -109,7 +109,7 @@ export const FIRST_PARTY: readonly FirstPartySpec[] = [
   },
   {
     id: "dev.dashi.software",
-    // Packages (D1540): called Software until 0.9 and Store until 0.11, so the old names still find it.
+    // Packages (D1580): called Software until 0.9 and Store until 0.11, so the old names still find it.
     name: "Packages",
     icon: "store",
     dir: "software",

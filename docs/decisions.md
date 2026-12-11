@@ -13761,7 +13761,76 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Why:** the caret is drawn at the source; Dashi only says whether it blinks.
 - **Undo:** revert the PR; Dashi's hosts then never say `caretBlink` and nothing is sent.
 
-### D1540. [packages] Store is Packages, wherever a person or an agent reads it
+### D1540. [lights-follow] An app may place a unified window's lights
+
+- **Date:** 2026-12-11. `v10/lights-follow`, reversible.
+- **Question:** the owner: "stoplight should move with the sidebar, for example if its move to the
+  right side or if the sidebar is being peek should align with the other icons". Toasti's sidebar
+  holds the lights in its first row, but dashi-chrome-v1 put them at the window's top-left only,
+  so Toasti moved its sidebar to them; a sidebar on the right, or one floating in from an inset,
+  left them behind.
+- **Choice:** `dashi_chrome_v1.set_controls_origin(int x, int y)`: the lights' area (76 by the
+  toolbar strip) goes to that point of the surface. The compositor draws them there, in every
+  place the window is drawn, takes their presses and hovers there, and reports `controls` at the
+  new place. The app decides where; the compositor keeps them inside the window and nothing else.
+- **Why:** the app is the one that knows where its sidebar's first row is; the compositor still
+  draws and owns the lights (an app never draws them).
+- **Undo:** drop the request; the lights stay at the top-left, as before.
+
+### D1541. [lights-follow] Placed at once, not on the next commit
+
+- **Date:** 2026-12-11. `v10/lights-follow`, reversible.
+- **Question:** double-buffered (applied with the surface's next commit, in step with the frame
+  that moves the sidebar) or at once, like `set_controls_visible`.
+- **Choice:** at once. A host that sends the request after its frame's commit would otherwise
+  wait for a later frame that a still window never makes, and the lights would hang at the old
+  spot. Toasti doesn't follow a slide frame by frame (its slide is the host's transition, which
+  it doesn't see), so it hides the lights while the sidebar moves and shows them where it
+  settles: nothing to keep in step.
+- **Undo:** keep a pending origin and apply it in `update_decor` after a commit.
+
+### D1542. [lights-follow] Kept inside the window; reset with the style
+
+- **Date:** 2026-12-11. `v10/lights-follow`, reversible.
+- **Choice:** negative values are 0; an origin past the right or bottom edge is drawn at that
+  edge, worked out where the lights are drawn and pressed (`fit_controls`), so a window that
+  shrinks under a right-hand sidebar doesn't put them outside it. A window with no size yet keeps
+  the origin as asked. `set_style(standard)` and destroying the object put them back at 0, 0, as
+  they show hidden lights again (D1430).
+- **Undo:** draw them where asked.
+
+### D1543. [lights-follow] Version 6, and every interface moves to 6
+
+- **Date:** 2026-12-11. `v10/lights-follow`, reversible until a release ships it.
+- **Choice:** `since="6"`, by D1431's rule: the manager, dashi_chrome_v1 and dashi_glass_v1 say 6;
+  dashi-comp advertises 6. mirin binds up to 6 and sends the request only when its chrome object
+  is 6 or later, and tells the app the lights are `movable` only then, so an app on an older
+  Dashi keeps its layout around the top-left lights.
+- **Undo:** none needed.
+
+### D1544. [lights-follow] mirin: `useWindowControlsOrigin({ x, y })` and `chrome.movable`
+
+- **Date:** 2026-12-11. `v10/lights-follow`, reversible (mirin PR).
+- **Choice:** next to `useHideWindowControls`, a hook in `@mirinjs/metal`: while mounted, the
+  controls go to `origin` (`null` puts them back); the last component with a word wins. The root
+  tells its host `{"windowControlsOrigin": {"x": …, "y": …}}` (or `null`), only a host whose
+  `protocol` line says `windowControlsOrigin`; the host calls sumi's
+  `Window::set_window_controls_origin`, which on Wayland sends the request from version 6. The
+  `chrome` event says `movable: true` where it is placed, and `useWindowChrome().movable` reads
+  it. macOS is a documented no-op: it reports no controls' area for an app to place them by (sumi
+  has `set_traffic_light_position` for when it does); other platforms have no such lights.
+- **Undo:** drop the hook; nothing else depends on it.
+
+### D1545. [lights-follow] Tested with a stub client in the VM, not a headless test
+
+- **Date:** 2026-12-11. `v10/lights-follow`.
+- **Choice:** the placing and keeping-inside are unit-tested (`fit_controls`); drawing and
+  pressing at the new spot are checked in the VM with Toasti's stub shell (pinned left, pinned
+  right, floating), whose screenshots are the proof. A headless test would need a unified-chrome
+  client in the test support, which doesn't exist yet.
+- **Undo:** n/a.
+
+### D1580. [packages] Store is Packages, wherever a person or an agent reads it
 
 - **Date:** 2026-12-11. `v10/packages-rename`.
 - **Choice:** the app's name, window title and Packages menu, the icon's `name`, the launcher's chip and phrases
@@ -13775,7 +13844,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Why:** the owner: "rename store app to packages app". Ids are what installs and settings hold.
 - **Undo:** the strings back; nothing stored changes.
 
-### D1541. [packages] The launcher's add-ons scope wears "Packages"
+### D1581. [packages] The launcher's add-ons scope wears "Packages"
 
 - **Date:** 2026-12-11. `v10/packages-rename`.
 - **Choice:** the scope's chip says Packages; its command stays "Get Add-ons" (the launcher lists no command named as
@@ -13783,10 +13852,10 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Why:** the scope is Packages' add-ons, got without leaving; its id is an address links and keys may hold.
 - **Undo:** the chip's word back.
 
-### D1542. [packages] The audit of Packages' pages: what changed
+### D1582. [packages] The audit of Packages' pages: what changed
 
 - **Date:** 2026-12-11. `v10/packages-rename`.
-- **Choice:** every list takes the one row (D1544); the applet row's "Made for this computer" no longer wraps beside
+- **Choice:** every list takes the one row (D1584); the applet row's "Made for this computer" no longer wraps beside
   the state (it is a pill now and the state is the third line); app cards lose their 52 px icon and 48 px catalog
   icon for the row's 44; tool rows lose their short 36 px tile; Installed's three buttons (Update, Open, Remove…)
   become one, as do the packages' two and the applets' two; the unreadable applet's 56/36 row is the row; the literal
@@ -13794,7 +13863,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Why:** the owner's screenshot: the green words wrapped to two lines beside "Installed".
 - **Undo:** revert the commit.
 
-### D1543. [packages] Open on an installed applet presses its item in the menu bar
+### D1583. [packages] Open on an installed applet presses its item in the menu bar
 
 - **Date:** 2026-12-11. `v10/packages-rename`.
 - **Choice:** Packages sends `dashi://store/open-applet?id=<applet id>` over the links socket (`shared/links`);
@@ -13806,7 +13875,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   bar's to know.
 - **Undo:** drop `openAppletSource` from boot/actions.ts and the Open from the rows.
 
-### D1544. [packages] One row for every list in Packages
+### D1584. [packages] One row for every list in Packages
 
 - **Date:** 2026-12-11. `v10/packages-rename`.
 - **Choice:** `ItemRow` (`apps/software/lib/item-row.tsx`): icon 44, a gap of 13, three one-line words (name with its
@@ -13818,7 +13887,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Why:** the approved Packages board; one column means every button ends at one edge and nothing wraps.
 - **Undo:** revert the commit; the old per-list rows come back.
 
-### D1545. [packages] "For this computer" is a washed chip
+### D1585. [packages] "For this computer" is a washed chip
 
 - **Date:** 2026-12-11. `v10/packages-rename`.
 - **Choice:** the kit's `Chip` takes `washed`: the tone's wash under the wash's words (CO-14: by day its Light tone at
@@ -13828,7 +13897,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Why:** good news beside a name, quieter than a filled chip; one rule for every wash.
 - **Undo:** drop `washed`; the pill takes the filled success chip.
 
-### D1546. [packages] No letter tiles: the generic package
+### D1586. [packages] No letter tiles: the generic package
 
 - **Date:** 2026-12-11. `v10/packages-rename`.
 - **Choice:** an item with no icon, or whose icon is still on its way, wears the v2 box (Packages' own, outlined:
@@ -13837,7 +13906,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Why:** the brief; a letter on a coloured tile reads as an icon the app never had.
 - **Undo:** `AppIcon`'s fallback back to the letter.
 
-### D1547. [packages] The action column is 84 at least, not exactly
+### D1587. [packages] The action column is 84 at least, not exactly
 
 - **Date:** 2026-12-11. `v10/packages-rename`.
 - **Choice:** the row's action column is `ROW.action` (84, a button's least width) as its least width: Get, Open
@@ -13845,6 +13914,6 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   out…) widens it for that row and keeps its words whole. An installed package's lines follow the other rows:
   its summary, then "Installed · version · source" in success's ink. A first-party extension's line says "Part of
   Dashi" once (was "Dashi's own · part of Dashi").
-- **Why:** the audit (D1542) found "Settings…" clipped to "Setting…" at 84 on Installed; the owner's brief is
+- **Why:** the audit (D1582) found "Settings…" clipped to "Setting…" at 84 on Installed; the owner's brief is
   that nothing looks clipped or wrapped. A wider column for every row would move every Get off the board.
 - **Undo:** `ItemRow`'s column back to `width: ROW.action`, and give Settings… a shorter label.

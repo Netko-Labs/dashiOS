@@ -71,7 +71,7 @@ export function SquircleTile({ size, fill, children }: { size: number; fill: str
 }
 
 /**
- * The generic package (D1546): the v2 box, outlined, on the icons' neutral tile (milk by day, espresso by night),
+ * The generic package (D1586): the v2 box, outlined, on the icons' neutral tile (milk by day, espresso by night),
  * for an item with no icon, or until its icon is here. Never its first letter.
  */
 export function PackageTile({ size }: { size: number }) {

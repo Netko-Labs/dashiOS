@@ -37,7 +37,7 @@ export function Chip({
 }: {
   label: string;
   tone?: ChipTone;
-  /** Good news beside a name (Packages' "For this computer"): the tone's wash, not its fill (D1545). */
+  /** Good news beside a name (Packages' "For this computer"): the tone's wash, not its fill (D1585). */
   washed?: boolean;
   /** "toolbar": VS-5's 24-tall chip in a window's controls row. */
   size?: "status" | "toolbar";

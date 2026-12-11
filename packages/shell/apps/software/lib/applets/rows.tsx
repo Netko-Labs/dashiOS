@@ -35,7 +35,7 @@ export function useAppletOperation(id: string): Operation | undefined {
   );
 }
 
-/** The state (Get, Open, Update, its progress) for `entry`, with what pressing it does. On a row, an installed applet with an item in the menu bar gets Open: its popover or window (D1543). */
+/** The state (Get, Open, Update, its progress) for `entry`, with what pressing it does. On a row, an installed applet with an item in the menu bar gets Open: its popover or window (D1583). */
 export function AppletAction({ entry, testID, wide }: { entry: StoreApplet; testID: string; wide?: boolean }) {
   const { applets } = useServices();
   const actions = useActions();
@@ -54,7 +54,7 @@ export function AppletAction({ entry, testID, wide }: { entry: StoreApplet; test
   );
 }
 
-/** "For this computer", a pill on the success wash beside the name: good news, not a selection (D1545). */
+/** "For this computer", a pill on the success wash beside the name: good news, not a selection (D1585). */
 export function ForHere() {
   return (
     <Whole>
