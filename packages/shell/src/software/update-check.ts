@@ -5,10 +5,10 @@
  * PackageKit's lists (that can ask for a password) and without installing
  * anything, then posts one quiet notification for what it found: "3 app
  * updates and a system update are ready". The same set is told once, not
- * every day. A click, or its Show button, opens Software on Updates. When it last looked, and
+ * every day. A click, or its Show button, opens Packages on Updates. When it last looked, and
  * what it told, are kept in `software-check.json` in the state folder, so a
  * restarted shell doesn't look again before the day is up. How many wait is
- * the Store's count in the Dock (waiting.ts); when the Store's last window
+ * Packages' count in the Dock (waiting.ts); when Packages' last window
  * closes it looks again and tells nothing (`recount`), so the count stays true.
  */
 
@@ -98,10 +98,10 @@ export function updatesNotice(apps: number, system: number): NotifyInput | null 
   if (words === null) return null;
   const one = apps + (system > 0 ? 1 : 0) === 1;
   return {
-    appName: "Store",
+    appName: "Packages",
     appIcon: iconPath("store"),
     summary: one ? "An update is ready" : "Updates are ready",
-    body: `${words} ${one ? "waits" : "wait"} in the Store. Nothing installs on its own.`,
+    body: `${words} ${one ? "waits" : "wait"} in Packages. Nothing installs on its own.`,
     actions: [
       { key: CLICK, label: "Show" },
       { key: SHOW, label: "Show" },
@@ -126,17 +126,17 @@ export interface SoftwareOpener {
   log?: (line: string) => void;
 }
 
-/** Show: Software's window forward when it is open, else Software started on Updates. What it did is logged. */
+/** Show: Packages' window forward when it is open, else Packages started on Updates. What it did is logged. */
 export function openSoftwareUpdates(opener: SoftwareOpener): void {
   const log = opener.log ?? ((line: string) => console.error(line));
   const window = opener.windows().find((each) => each.appId === SOFTWARE_ID);
   if (window) {
-    log(`dashi-shell: the update notice brings Software forward (window ${window.id})`);
+    log(`dashi-shell: the update notice brings Packages forward (window ${window.id})`);
     opener.activate(window.id);
     return;
   }
   const started = opener.openWith(SOFTWARE_ID, { DASHI_SOFTWARE_PAGE: "updates" });
-  log(started ? "dashi-shell: the update notice opens Software on Updates" : "dashi-shell: the update notice couldn't start Software");
+  log(started ? "dashi-shell: the update notice opens Packages on Updates" : "dashi-shell: the update notice couldn't start Packages");
 }
 
 export interface UpdateCheckOptions {
@@ -150,7 +150,7 @@ export interface UpdateCheckOptions {
   statePath?: string | null;
   now?: () => number;
   setTimer?: (run: () => void, ms: number) => () => void;
-  /** Told how many wait after every look, and at start what was last found: the Store's count in the Dock (waiting.ts). */
+  /** Told how many wait after every look, and at start what was last found: Packages' count in the Dock (waiting.ts). */
   waiting?: Pick<UpdatesWaiting, "set">;
 }
 
@@ -178,7 +178,7 @@ export class UpdateCheck {
     this.stopEvents = this.options.notifications.onEvent((event) => {
       if (event.type === "action" && event.id === this.noticeId && (event.key === CLICK || event.key === SHOW)) this.options.open();
     });
-    // What was last found stands on the Store's key until the next look.
+    // What was last found stands on Packages' key until the next look.
     const last = toldParts(this.state.told);
     this.options.waiting?.set(last.apps.length, last.system);
     this.schedule(Math.max(FIRST_LOOK_MS, dueIn(this.state.checkedAt, this.now())));
@@ -197,8 +197,8 @@ export class UpdateCheck {
   }
 
   /**
-   * Looks again now, telling nothing: the Store's last window closed, and what waits may have changed there. Whatever
-   * it finds counts as told (the person just saw the Store), so the next daily look announces only what is new after.
+   * Looks again now, telling nothing: Packages' last window closed, and what waits may have changed there. Whatever
+   * it finds counts as told (the person just saw Packages), so the next daily look announces only what is new after.
    */
   async recount(): Promise<void> {
     await this.lookAndKeep(false);

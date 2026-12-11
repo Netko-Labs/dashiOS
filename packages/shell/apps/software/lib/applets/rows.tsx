@@ -1,23 +1,24 @@
 /**
- * An applet in a list: its icon, name, what it does and who made it (with
- * Dashi's reviewed seal), and the state chip. Grouped rows in an app's row
- * geometry (`ROW`), as Installed and Updates draw apps.
+ * An applet in a list, on the one row (item-row.tsx): its icon, its name with
+ * Dashi's reviewed seal and "For this computer", what it does, who made it or
+ * its state, and its action (Get, Open, Update).
  */
 
-import { Group, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
-import { Svg, Text, View } from "@mirinjs/metal";
+import { Chip, Group, SPACE } from "@dashi/ui";
+import { View } from "@mirinjs/metal";
 import { useSyncExternalStore } from "react";
 import type { StoreApplet } from "../../../../src/shared/applet-store/index.ts";
-import { StateChip } from "../chip.tsx";
+import { chipLine, StateChip } from "../chip.tsx";
 import { CHECK_MARK } from "../glyphs.ts";
 import { SectionHeader } from "../heading.tsx";
 import { useSelected } from "../hooks.ts";
+import { ItemRow, ROW, Whole } from "../item-row.tsx";
 import { ReviewedSeal } from "../marks.tsx";
 import { appletOperation, type Operation } from "../model.ts";
-import { AppIcon, ROW, useActions } from "../parts.tsx";
+import { AppIcon, useActions } from "../parts.tsx";
 import { useServices } from "../services.ts";
 import type { AppletState } from "./store.ts";
-import { appletChip } from "./words.ts";
+import { appletChip, inMenuBar } from "./words.ts";
 
 export function useAppletState(): AppletState {
   const { applets } = useServices();
@@ -34,79 +35,68 @@ export function useAppletOperation(id: string): Operation | undefined {
   );
 }
 
-/** The state (Get, Open, Update, its progress) for `entry`, with what pressing it does. */
+/** The state (Get, Open, Update, its progress) for `entry`, with what pressing it does. On a row, an installed applet with an item in the menu bar gets Open: its popover or window (D1543). */
 export function AppletAction({ entry, testID, wide }: { entry: StoreApplet; testID: string; wide?: boolean }) {
   const { applets } = useServices();
   const actions = useActions();
   useAppletState();
   const operation = useAppletOperation(entry.manifest.id);
   const chip = appletChip(applets.status(entry), operation, applets.needsConsent(entry));
+  const opens = !wide && chip.kind === "installed" && inMenuBar(entry);
   return (
     <StateChip
-      chip={chip}
+      chip={opens ? { kind: "open" } : chip}
       testID={testID}
       wide={wide}
-      onPress={() => actions.getApplet(entry)}
+      onPress={() => (opens ? actions.openAppletItem(entry.manifest.id) : actions.getApplet(entry))}
       {...(operation ? { onCancel: () => actions.cancel(operation.key) } : {})}
     />
   );
 }
 
-/** "Made for this computer", with the check, in moss: it is good news, not a selection. */
+/** "For this computer", a pill on the success wash beside the name: good news, not a selection (D1545). */
 export function ForHere() {
-  const colors = useColors();
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.xxs }}>
-      <Svg markup={CHECK_MARK} size={10} color={colors.success} />
-      <Text style={{ fontSize: TYPE.caption.size, color: colors.success }}>Made for this computer</Text>
-    </View>
+    <Whole>
+      <Chip label="For this computer" tone="success" washed glyph={CHECK_MARK} testID="for-here" />
+    </Whole>
   );
 }
 
 export function AppletRow({ entry }: { entry: StoreApplet }) {
-  const colors = useColors();
   const actions = useActions();
   const { applets } = useServices();
   useAppletState();
   const { manifest } = entry;
+  const status = applets.status(entry);
   const here = manifest.when !== undefined && applets.fitsHere(entry) === true;
+  const chip = appletChip(status, undefined, false);
+  // An added catalog's applet says whose list it is on first, where a long summary can't cut it off (never Dashi's review mark).
+  const maker = `${entry.from.builtIn ? "" : `From ${entry.from.name} · `}${manifest.author.name}`;
+  const installed = "installed" in status ? status.installed.manifest.version : null;
+  const state = chip.kind === "installed" ? ["Installed", installed].filter(Boolean).join(" · ") : chipLine(chip);
   return (
-    <View
+    <ItemRow
       testID={`applet:${manifest.id}`}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: SPACE.inset,
-        minHeight: ROW.minHeight,
-        paddingHorizontal: SPACE.inset,
-        paddingVertical: SPACE.m,
-      }}
-    >
-      <View
-        testID={`applet:${manifest.id}:open`}
-        focusable
-        accessibilityRole="button"
-        accessibilityLabel={manifest.name}
-        onPress={() => actions.openApplet(manifest.id)}
-        style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: SPACE.inset }}
-      >
-        <AppIcon url={entry.icon ?? null} name={manifest.name} size={ROW.icon} source="applets" />
-        <View style={{ flex: 1, minWidth: 0, flexDirection: "column", gap: SPACE.px }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.s }}>
-            <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
-              {manifest.name}
-            </Text>
-            {entry.reviewed && <ReviewedSeal size={12} />}
-            {here && <ForHere />}
-          </View>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: colors.textMuted }}>
-            {/* An added catalog's applet says whose list it is on first, where a long summary can't cut it off (never Dashi's review mark). */}
-            {`${entry.from.builtIn ? "" : `From ${entry.from.name} · `}${manifest.summary} · ${manifest.author.name}`}
-          </Text>
-        </View>
-      </View>
-      <AppletAction entry={entry} testID={`get:${manifest.id}`} />
-    </View>
+      openTestID={`applet:${manifest.id}:open`}
+      onOpen={() => actions.openApplet(manifest.id)}
+      icon={<AppIcon url={entry.icon ?? null} name={manifest.name} size={ROW.icon} source="applets" />}
+      name={manifest.name}
+      badges={
+        <>
+          {entry.reviewed && (
+            <Whole>
+              <ReviewedSeal size={ROW.mark} />
+            </Whole>
+          )}
+          {here && <ForHere />}
+        </>
+      }
+      summary={state === null ? manifest.summary : `${manifest.summary} · ${maker}`}
+      line={state ?? maker}
+      lineTone={chip.kind === "installed" ? "success" : "muted"}
+      action={<AppletAction entry={entry} testID={`get:${manifest.id}`} />}
+    />
   );
 }
 

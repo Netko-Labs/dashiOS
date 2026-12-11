@@ -72,7 +72,7 @@ Recommends:     dashi-greeter = %{version}-%{release}
 # videos, and songs.
 Requires:       gvfs
 Requires:       bubblewrap
-# Applets from the Applet Store run in bubblewrap too; their D-Bus permissions go through the proxy (docs/applets.md).
+# Applets from Packages run in bubblewrap too; their D-Bus permissions go through the proxy (docs/applets.md).
 Requires:       xdg-dbus-proxy
 # secret-tool (LGPL, a separate program): launcher extensions' secret preferences in the Secret Service (decisions.md D345).
 Requires:       libsecret

@@ -1,5 +1,5 @@
 /**
- * The Store's sidebar (store-v2 S1): the shelves (Discover, Apps, Menu bar
+ * Packages' sidebar (store-v2 S1): the shelves (Discover, Apps, Menu bar
  * applets, Widgets, Launcher extensions; Themes waits for the themes
  * release), then Yours: Installed and Updates (one badge for Dashi, the
  * system, the apps and the add-ons). Flathub's categories are chips on the

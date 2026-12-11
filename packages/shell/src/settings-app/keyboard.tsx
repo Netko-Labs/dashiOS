@@ -144,7 +144,7 @@ function InputMethodRow({ installed }: { installed: boolean }) {
   if (!installed)
     return (
       <Spot id="keyboard/input-method">
-        <Note testID="keyboard-no-input-method">To type Chinese, Japanese, Korean and other scripts, install Fcitx 5 from the Store.</Note>
+        <Note testID="keyboard-no-input-method">To type Chinese, Japanese, Korean and other scripts, install Fcitx 5 from Packages.</Note>
       </Spot>
     );
   return <Setting id="keyboard/input-method" control="keyboard-input-method" />;

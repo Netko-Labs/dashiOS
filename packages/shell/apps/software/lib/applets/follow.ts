@@ -1,6 +1,6 @@
 /**
- * The open Store follows the applets folder: an add-on the launcher got, or
- * one removed by `dashi-applet` or another Store window, shows (or leaves)
+ * The open Packages window follows the applets folder: an add-on the launcher got, or
+ * one removed by `dashi-applet` or another Packages window, shows (or leaves)
  * Installed without reopening (pass 37). The folder is watched with its
  * subfolders, as the shell's applet runner watches it (src/applets/launcher.ts),
  * and a burst of writes (an install unpacks, then renames) is one look.

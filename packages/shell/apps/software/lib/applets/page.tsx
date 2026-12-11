@@ -7,7 +7,7 @@
  */
 
 import { describeWhen, type InstalledApplet, permissionName, type UnreadableApplet } from "@dashi/applet";
-import { Button, EmptyState, Group, glyphs, SPACE, Switch, TextLink, TYPE, useColors } from "@dashi/ui";
+import { Button, CHIP, EmptyState, Group, glyphs, SPACE, Switch, TextLink, TYPE, useColors } from "@dashi/ui";
 import { ScrollView, Svg, Text, View } from "@mirinjs/metal";
 import { abilityLines, type StoreApplet } from "../../../../src/shared/applet-store/index.ts";
 import { formatBytes } from "../../../../src/shared/software/index.ts";
@@ -15,8 +15,9 @@ import { FACT_ROW } from "../app-page.tsx";
 import { Gallery } from "../gallery.tsx";
 import { CHECK_MARK } from "../glyphs.ts";
 import { SectionHeader } from "../heading.tsx";
+import { ROW } from "../item-row.tsx";
 import { HeaderLine, ITEM_PAGE, PAGE_ICON, PageHeader } from "../page-header.tsx";
-import { AppIcon, ROW, useActions } from "../parts.tsx";
+import { AppIcon, useActions } from "../parts.tsx";
 import { useServices } from "../services.ts";
 import { ReachLines, TrustCard } from "../trust.tsx";
 import { appletTrust } from "../trust-words.ts";
@@ -171,7 +172,7 @@ function AppletPageBody({ entry }: { entry: StoreApplet }) {
                 {describeWhen(manifest.when)}
               </Text>
             </View>
-            {here === true && <Svg markup={CHECK_MARK} size={11} color={colors.success} />}
+            {here === true && <Svg markup={CHECK_MARK} size={CHIP.glyph} color={colors.success} />}
             {here !== null && (
               <View style={{ flexShrink: 0 }}>
                 <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: here ? colors.success : colors.textMuted }}>

@@ -1,11 +1,11 @@
 /**
  * Dashi's add-ons, from the shell (store-v2 slice 1): every applet catalog
- * merged as the Store merges them, what is installed, and two things the
- * Store window doesn't do while it is closed. Updates that ask for nothing
+ * merged as Packages merges them, what is installed, and two things the
+ * Packages window doesn't do while it is closed. Updates that ask for nothing
  * new install by themselves (D327: the new version is from the same catalog,
  * signed by the same author key, which the installer checks, and asks for no
  * permission the person hasn't already allowed); one that asks for more
- * waits in the Store's Updates. And the launcher's Store installs an add-on
+ * waits in Packages' Updates. And the launcher's Packages scope installs an add-on
  * without leaving the launcher (launcher-store.ts).
  */
 
@@ -102,14 +102,14 @@ export class AddOns {
   }
 }
 
-/** The shell's add-ons over the person's catalogs (Dashi's, and the ones they added in the Store). */
+/** The shell's add-ons over the person's catalogs (Dashi's, and the ones they added in Packages). */
 export function addOnsFor(env: Readonly<Record<string, string | undefined>> = process.env): AddOns {
   const dashi = dashiCatalog(env, keyFrom(env.DASHI_APPLETS_KEY) ?? DASHI_INDEX_KEY);
   const path = settingsPath(env);
   const set = new CatalogSet({
     dashi,
     cacheDir: storeCacheDir(env),
-    saved: { read: () => readSavedCatalogs(path, dashi.url).catalogs, write: () => "the launcher's Store saves no catalogs" },
+    saved: { read: () => readSavedCatalogs(path, dashi.url).catalogs, write: () => "the launcher's Packages scope saves no catalogs" },
   });
   const installer = new AppletInstaller({
     root: appletsRoot(),

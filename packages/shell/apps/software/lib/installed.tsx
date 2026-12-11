@@ -1,12 +1,13 @@
 /**
  * Installed: every Flatpak app on the machine (the person's own and the
- * system's) with Open, Update and Remove…, and the add-ons below them under
+ * system's) on the one row, with Update when one waits, else Open (Remove…
+ * is on its page), and the add-ons below them under
  * what they are (launcher extensions, then menu bar applets), from the catalog or added by hand. A change in progress is the
  * state chip, with its ×.
  */
 
-import { Button, EmptyState, ErrorState, Group, Loading, NoResults, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
-import { ScrollView, Text, View } from "@mirinjs/metal";
+import { EmptyState, ErrorState, Group, Loading, NoResults, SPACE } from "@dashi/ui";
+import { ScrollView, View } from "@mirinjs/metal";
 import { useSyncExternalStore } from "react";
 import { formatBytes, type InstalledApp } from "../../../src/shared/software/index.ts";
 import { ADD_ON_HEADINGS, ADD_ON_KINDS, type AddOnKind, InstalledApplets, kindOfInstalled } from "./applets/pages.tsx";
@@ -17,60 +18,38 @@ import { INSTALLED } from "./glyphs.ts";
 import { SectionHeader } from "./heading.tsx";
 import { useAppState, useInstalledIcon } from "./hooks.ts";
 import { InstalledPackages } from "./installed-packages.tsx";
-import { whereInstalled } from "./model.ts";
-import { AppIcon, ROW, useActions } from "./parts.tsx";
+import { ItemRow, ROW } from "./item-row.tsx";
+import { type Chip, whereInstalled } from "./model.ts";
+import { AppIcon, useActions } from "./parts.tsx";
 import { useServices } from "./services.ts";
 
 export function InstalledRow({ app }: { app: InstalledApp }) {
-  const colors = useColors();
   const actions = useActions();
   const status = useAppState(app.id);
   const icon = useInstalledIcon(app);
-  const detail = [app.version, app.size === null ? null : formatBytes(app.size), whereInstalled(app)].filter((part): part is string => !!part).join(" · ");
+  const detail = [app.size === null ? null : formatBytes(app.size), whereInstalled(app)].filter((part): part is string => !!part).join(" · ");
+  // One action (D1544): Update when one waits, else Open; Remove… is on its page and in the File menu.
+  const chip: Chip =
+    status.kind === "busy" ? { kind: "busy", operation: status.operation } : status.kind === "update" ? { kind: "update", asks: false } : { kind: "open" };
   return (
-    <View
+    <ItemRow
       testID={`installed:${app.id}`}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: SPACE.inset,
-        minHeight: ROW.minHeight,
-        paddingHorizontal: SPACE.inset,
-        paddingVertical: SPACE.m,
-      }}
-    >
-      <View
-        testID={`installed:${app.id}:open-page`}
-        focusable
-        accessibilityRole="button"
-        accessibilityLabel={app.name}
-        onPress={() => actions.openApp(app.id)}
-        style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: SPACE.inset }}
-      >
-        <AppIcon file={icon.file} url={icon.url} name={app.name} size={ROW.icon} />
-        <View style={{ flex: 1, minWidth: 0, flexDirection: "column", gap: SPACE.px }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
-            {app.name}
-          </Text>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: colors.textMuted }}>
-            {detail}
-          </Text>
-        </View>
-      </View>
-      {status.kind === "busy" ? (
+      openTestID={`installed:${app.id}:open-page`}
+      onOpen={() => actions.openApp(app.id)}
+      icon={<AppIcon file={icon.file} url={icon.url} name={app.name} size={ROW.icon} />}
+      name={app.name}
+      summary={detail}
+      line={app.version ? `Installed · ${app.version}` : "Installed"}
+      lineTone="success"
+      action={
         <StateChip
-          chip={{ kind: "busy", operation: status.operation }}
-          testID={`installed:${app.id}:chip`}
-          onCancel={() => actions.cancel(status.operation.key)}
+          chip={chip}
+          testID={status.kind === "busy" ? `installed:${app.id}:chip` : chip.kind === "update" ? `update:${app.id}` : `open:${app.id}`}
+          onPress={() => (status.kind === "update" ? actions.update(app, app.name) : actions.launch(app.id))}
+          {...(status.kind === "busy" ? { onCancel: () => actions.cancel(status.operation.key) } : {})}
         />
-      ) : (
-        <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.m, flexShrink: 0 }}>
-          {status.kind === "update" && <Button label="Update" testID={`update:${app.id}`} primary onPress={() => actions.update(app, app.name)} />}
-          <Button label="Open" testID={`open:${app.id}`} onPress={() => actions.launch(app.id)} />
-          <Button label="Remove…" testID={`remove:${app.id}`} onPress={() => actions.remove(app)} />
-        </View>
-      )}
-    </View>
+      }
+    />
   );
 }
 
@@ -109,7 +88,7 @@ export function Installed({ query }: { query: string }) {
         <ErrorState
           testID="installed-empty"
           title={state.hasFlatpak ? "Your apps couldn’t be listed" : "Flatpak isn’t installed"}
-          message={state.installedError ?? "The Store installs Flathub’s apps with Flatpak. Install the flatpak package, then open the Store again."}
+          message={state.installedError ?? "Packages installs Flathub’s apps with Flatpak. Install the flatpak package, then open Packages again."}
         />
       );
     }

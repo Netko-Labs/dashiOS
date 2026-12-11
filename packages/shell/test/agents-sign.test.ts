@@ -1,7 +1,7 @@
 /**
  * The agents' sign is the pointer and its trail (D1135; brand `mock-signs`), as the Agents icon's symbolic draws it,
  * wherever the four-point sparkle was: the menu bar's mark (Dashi's default persona mark), the launcher's agent rows,
- * the agents' panel, an agent's sheet, an unknown harness, the Store's Discover (a compass now, not an agent).
+ * the agents' panel, an agent's sheet, an unknown harness, Packages' Discover (a compass now, not an agent).
  */
 
 import { expect, test } from "bun:test";

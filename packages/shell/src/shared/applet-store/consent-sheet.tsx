@@ -4,10 +4,10 @@
  * another way and is about to run for the first time (the shell asks then).
  * Its real icon, who made it and who vouches for it ("Reviewed by Dashi",
  * "Signed by its author"), and what it will be able to do in the plain lines
- * Software's trust card and Settings use (@dashi/applet's permissions.ts).
+ * Packages' trust card and Settings use (@dashi/applet's permissions.ts).
  * For an update, what is new comes first and what was already allowed folds
  * away. The alert frame (UI-5) with the applet's icon as its tile:
- * `AlertSheet` hung in Software's window, centred on the shell's own surface.
+ * `AlertSheet` hung in Packages' window, centred on the shell's own surface.
  * A grant: Enter never says yes, only a click does (UI-6).
  */
 
@@ -92,7 +92,7 @@ const QUESTION: Record<ConsentKind, (name: string) => string> = {
 };
 
 const MESSAGE: Record<ConsentKind, string> = {
-  get: "It goes in the menu bar. You can turn it off or remove it in the Store.",
+  get: "It goes in the menu bar. You can turn it off or remove it in Packages.",
   update: "The new version asks for more than you allowed before.",
   allow: "It was added to this computer and asks before it runs for the first time.",
 };

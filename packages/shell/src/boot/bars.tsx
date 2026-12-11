@@ -214,7 +214,7 @@ function openDock(needs: BarsNeeds, dockTiles: TileStore, onLost: (output: strin
   const extras = startDockExtras((question) => needs.agents.agentUi.confirmPerson(question));
   catalog.dock.trash = extras.trash;
   services.add("dock badges and trash", () => extras.close());
-  // The Store's key says how many updates wait (DK-3): the shell's own word for it, which the Store's own would cover.
+  // Packages' key says how many updates wait (DK-3): the shell's own word for it, which Packages' own would cover.
   const waiting = needs.late.peek("updatesWaiting");
   if (waiting) {
     const tell = (): void => extras.badges.own(SOFTWARE_ID, { count: waiting.getSnapshot() });

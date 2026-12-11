@@ -13760,3 +13760,91 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   moved to `settings-app/registry/lib/wallpaper.ts` to keep the Appearance file under 300 lines (H2).
 - **Why:** the caret is drawn at the source; Dashi only says whether it blinks.
 - **Undo:** revert the PR; Dashi's hosts then never say `caretBlink` and nothing is sent.
+
+### D1540. [packages] Store is Packages, wherever a person or an agent reads it
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** the app's name, window title and Packages menu, the icon's `name`, the launcher's chip and phrases
+  ("Find “x” in Packages", "Open Packages", "Show in Packages"), the update notice and the Dock's word, the consent
+  sheet, Settings' Keyboard pane, Terminal's hint, the agents' tool descriptions, errors and the MCP server's
+  instructions, setup's words, docs/store.md and design.html say Packages. The leftover "Software" strings (the agents'
+  errors, setup's "from Software") say Packages too. "store", "software" and "app store" stay its keywords, so the
+  old names still find it. Ids and code names stay: `dev.dashi.software`, `apps/software`, `DASHI_SOFTWARE_*`,
+  `icons/store.dashicon`, `STORE_*`, class names; old decisions and old release pages stay as written history. In
+  prose an app named in the plural takes a bare apostrophe ("Packages' window").
+- **Why:** the owner: "rename store app to packages app". Ids are what installs and settings hold.
+- **Undo:** the strings back; nothing stored changes.
+
+### D1541. [packages] The launcher's add-ons scope wears "Packages"
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** the scope's chip says Packages; its command stays "Get Add-ons" (the launcher lists no command named as
+  an app is), found by "store" and now "packages" too; the scope's id and address (`dashi://store/add-ons`) stay.
+- **Why:** the scope is Packages' add-ons, got without leaving; its id is an address links and keys may hold.
+- **Undo:** the chip's word back.
+
+### D1542. [packages] The audit of Packages' pages: what changed
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** every list takes the one row (D1544); the applet row's "Made for this computer" no longer wraps beside
+  the state (it is a pill now and the state is the third line); app cards lose their 52 px icon and 48 px catalog
+  icon for the row's 44; tool rows lose their short 36 px tile; Installed's three buttons (Update, Open, Remove…)
+  become one, as do the packages' two and the applets' two; the unreadable applet's 56/36 row is the row; the literal
+  sizes (`size={10}`, `size={12}`, the check's 11) are `ROW.mark` and `CHIP.glyph`.
+- **Why:** the owner's screenshot: the green words wrapped to two lines beside "Installed".
+- **Undo:** revert the commit.
+
+### D1543. [packages] Open on an installed applet presses its item in the menu bar
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** Packages sends `dashi://store/open-applet?id=<applet id>` over the links socket (`shared/links`);
+  the shell finds the applet's item (`MenuBarExtra.program`, the manifest's id) and opens it as the keyboard ring
+  does (`MenuController.openItem`), so its popover, or the window it opens, comes up under its item. An applet with
+  no item in the bar now (one in "…", a launcher extension) answers why and nothing opens; Packages shows Open only
+  for one that puts an item in the menu bar and is on. A person's link only: no agent scope, no launcher row.
+- **Why:** the brief: "installed applets get Open too: it opens their popover or window". The item's place is the
+  bar's to know.
+- **Undo:** drop `openAppletSource` from boot/actions.ts and the Open from the rows.
+
+### D1544. [packages] One row for every list in Packages
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** `ItemRow` (`apps/software/lib/item-row.tsx`): icon 44, a gap of 13, three one-line words (name with its
+  badges; summary; maker or state, the state in success's ink), and a fixed 84 px action column, a button's least
+  width (`BUTTON.window.least`). The column holds one action: Get and Update primary, Open secondary, or the progress
+  and its × sharing the column; "Installed" and "Needs a newer Dashi" go to the third line, never the column.
+  Remove… is on each item's page and in the File menu; an extension with settings keeps Settings… in its column
+  until Settings › Extensions takes it. Discover's sections and order stay as they are; its cards hold the row.
+- **Why:** the approved Packages board; one column means every button ends at one edge and nothing wraps.
+- **Undo:** revert the commit; the old per-list rows come back.
+
+### D1545. [packages] "For this computer" is a washed chip
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** the kit's `Chip` takes `washed`: the tone's wash under the wash's words (CO-14: by day its Light tone at
+  20 % under the text, by night its deep tone under white), the check glyph before the words. The board draws green
+  words on a faint green by night; the wash keeps CO-14's rule (words on a wash are the text, or white), so the pill
+  is the system's wash, not a new colour.
+- **Why:** good news beside a name, quieter than a filled chip; one rule for every wash.
+- **Undo:** drop `washed`; the pill takes the filled success chip.
+
+### D1546. [packages] No letter tiles: the generic package
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** an item with no icon, or whose icon is still on its way, wears the v2 box (Packages' own, outlined:
+  `PACKAGE_BOX`) on the icons' neutral tile, milk by day and espresso by night, the glyph steam or foam. Dashi's
+  own update row too.
+- **Why:** the brief; a letter on a coloured tile reads as an icon the app never had.
+- **Undo:** `AppIcon`'s fallback back to the letter.
+
+### D1547. [packages] The action column is 84 at least, not exactly
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** the row's action column is `ROW.action` (84, a button's least width) as its least width: Get, Open
+  and Update fill it, so they line up as on the board; a longer label (an extension's Settings…, Dashi's Log
+  out…) widens it for that row and keeps its words whole. An installed package's lines follow the other rows:
+  its summary, then "Installed · version · source" in success's ink. A first-party extension's line says "Part of
+  Dashi" once (was "Dashi's own · part of Dashi").
+- **Why:** the audit (D1542) found "Settings…" clipped to "Setting…" at 84 on Installed; the owner's brief is
+  that nothing looks clipped or wrapped. A wider column for every row would move every Get off the board.
+- **Undo:** `ItemRow`'s column back to `width: ROW.action`, and give Settings… a shorter label.

@@ -71,7 +71,7 @@ export function startSpoken({ notifications, toplevels, system, developmentRun, 
   const calendar = startCalendar({ notifications: notifications.store, toplevels, ...(developmentRun ? { statePath: null } : {}) });
   services.add("calendar", () => calendar.close());
   // The daily look for app and system updates, told in one quiet notification; it installs nothing (software/update-check.ts).
-  // How many wait is the Store's count in the Dock (DK-3); the Store's last window closing looks again, quietly.
+  // How many wait is Packages' count in the Dock (DK-3); Packages' last window closing looks again, quietly.
   const waiting = late.set("updatesWaiting", new UpdatesWaiting());
   const check = new UpdateCheck({
     software: new Software(standIn() ?? {}),

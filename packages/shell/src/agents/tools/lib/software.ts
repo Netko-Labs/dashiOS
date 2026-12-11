@@ -35,7 +35,7 @@ export const softwareTools: readonly ToolDef[] = [
   tool({
     name: "search_software",
     title: "Search for apps",
-    description: `Search every source the Store installs from, offline: Flathub, Fedora, Terra, and each COPR the person enabled. Each result says its source, whether it is sandboxed (a Flatpak, for the person) or a system-wide package, whether it is installed, and the other sources that have it; a COPR is a community build, not reviewed by Fedora. Command-line tools come up when the words name their package. Pass a result's id to the other tools. ${WARNING}`,
+    description: `Search every source Packages installs from, offline: Flathub, Fedora, Terra, and each COPR the person enabled. Each result says its source, whether it is sandboxed (a Flatpak, for the person) or a system-wide package, whether it is installed, and the other sources that have it; a COPR is a community build, not reviewed by Fedora. Command-line tools come up when the words name their package. Pass a result's id to the other tools. ${WARNING}`,
     scope: "see",
     readOnly: true,
     destructive: false,

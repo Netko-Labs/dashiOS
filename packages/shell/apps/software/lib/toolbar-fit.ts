@@ -1,5 +1,5 @@
 /**
- * How the Store's one toolbar row fits a narrow window (VS-1: one chrome row,
+ * How Packages' one toolbar row fits a narrow window (VS-1: one chrome row,
  * nothing spills out of it). Under `COMPACT_BELOW` points for the page (the
  * window less its sidebar), the row gives way in a set order: the window's
  * name goes (`hideTitle`: the sidebar says where you are), Check for updates

@@ -1,6 +1,6 @@
 /**
  * The Flathub apps Dashi recommends: offered in the Setup Assistant (Extras)
- * and on Software's Discover page ("Recommended for Dashi"), from this one
+ * and on Packages' Discover page ("Recommended for Dashi"), from this one
  * list. The browser is not here: Dashi ships Helium.
  */
 

@@ -37,7 +37,7 @@ export const PAGE_INFO: Readonly<Record<PageId, PageInfo>> = {
   extras: {
     id: "extras",
     title: "Extras",
-    subtitle: "Software Fedora can't ship by default. Choose what you want; you can add any of it later from Software.",
+    subtitle: "Software Fedora can't ship by default. Choose what you want; you can add any of it later from Packages.",
   },
   installing: { id: "installing", title: "Installing", subtitle: "This can take a few minutes. You can continue while it works." },
   done: { id: "done", title: "You're all set", subtitle: "Enjoy Dashi. Settings has everything you chose here, and more." },

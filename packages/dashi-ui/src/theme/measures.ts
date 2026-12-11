@@ -32,7 +32,7 @@ export const TYPE = {
   heading: role(15, 20),
   /** 17: the launcher's field. */
   field: role(17, 22),
-  /** 20: a page's title (Setup, the Installer, About, a Store item). */
+  /** 20: a page's title (Setup, the Installer, About, an item in Packages). */
   title: role(20, 26),
   /** 28: a hero's one figure (the battery's charge). */
   figure: role(28, 34),

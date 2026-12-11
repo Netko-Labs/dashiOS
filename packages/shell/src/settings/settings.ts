@@ -67,7 +67,7 @@
  * laptop's (power/modes/settings.ts), read through settings-app/store.ts.
  * `launcher` (`aliases`, `keys`: each names a `dashi://` address) is the
  * person's launcher aliases and keys (launcher/person-keys.ts), read the same way.
- * `applets.catalogs` is the applet catalogs the person added in Software,
+ * `applets.catalogs` is the applet catalogs the person added in Packages,
  * `[{name, url, key}]` (shared/applet-store/catalogs.ts reads it, entry by entry).
  * `keepAwake` (`length` "hour", "two-hours" or "until-off"; `lid`, the lid option; `limit` "1h", "2h", "4h"
  * or "none", how long it stays shut on battery; `bar` "always" or "while-on") is Keep Awake's (keepawake/settings.ts),
