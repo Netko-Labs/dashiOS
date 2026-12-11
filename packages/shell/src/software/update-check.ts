@@ -139,6 +139,19 @@ export function openSoftwareUpdates(opener: SoftwareOpener): void {
   log(started ? "dashi-shell: the update notice opens Packages on Updates" : "dashi-shell: the update notice couldn't start Packages");
 }
 
+/** Packages on one of its sidebar's pages (its `DASHI_SOFTWARE_PAGE`), or brought forward as it is when it is open. */
+export function openSoftwareOn(opener: SoftwareOpener, page: "updates" | "installed" | "applets" | "apps" | "extensions"): void {
+  const log = opener.log ?? ((line: string) => console.error(line));
+  const window = opener.windows().find((each) => each.appId === SOFTWARE_ID);
+  if (window) {
+    log(`dashi-shell: Packages comes forward (window ${window.id})`);
+    opener.activate(window.id);
+    return;
+  }
+  const started = opener.openWith(SOFTWARE_ID, { DASHI_SOFTWARE_PAGE: page });
+  log(started ? `dashi-shell: Packages opens on ${page}` : "dashi-shell: Packages couldn't start");
+}
+
 export interface UpdateCheckOptions {
   software: Pick<Software, "hasFlatpak" | "hasPackageKit" | "flatpakUpdates" | "systemUpdates">;
   notifications: Pick<NotificationStore, "notify" | "onEvent">;

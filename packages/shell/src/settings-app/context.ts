@@ -12,6 +12,7 @@ import type { PointerDevices } from "../system/index.ts";
 import type { PhotoChooser } from "../wallpaper/chooser.ts";
 import type { ControlCenterEditor } from "./control-center.tsx";
 import type { XkbLayouts } from "./layouts.ts";
+import type { ExtensionsPaneSource } from "./lib/panes/extensions.tsx";
 import type { VoicePaneSource } from "./lib/panes/voice.tsx";
 import type { ByPerson } from "./lib/person-only.ts";
 import type { ScreensStore } from "./lib/screens.ts";
@@ -79,6 +80,8 @@ export interface PaneContext {
   showInFiles(path: string): void;
   /** Control Center's stores and layout, for its editor (Settings › Control Center); null before the menus start. */
   controlCenter?: () => ControlCenterEditor | null;
+  /** What was added to Dashi and the person's choices about each (Settings › Extensions); absent where applets don't run. */
+  extensions?: ExtensionsPaneSource;
   /** Wi-Fi, Bluetooth, sound, power, and accounts: the machine panes (services.ts). */
   services: PaneServices;
   about(): AboutInfo;

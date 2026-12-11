@@ -9,6 +9,7 @@ import type { InstalledApplet, UnreadableApplet } from "@dashi/applet";
 import { Button, EmptyState, ErrorState, Group, Loading, SPACE, TYPE, useColors } from "@dashi/ui";
 import { ScrollView, Text, View } from "@mirinjs/metal";
 import type { StoreApplet } from "../../../../src/shared/applet-store/index.ts";
+import { hasSettings } from "../../../../src/shared/extension-settings/settings-sheet.tsx";
 import { StateChip } from "../chip.tsx";
 import { APPLETS } from "../glyphs.ts";
 import { useReportStale } from "../hooks.ts";
@@ -17,7 +18,6 @@ import { AppIcon, useActions } from "../parts.tsx";
 import { useServices } from "../services.ts";
 import { AppletGroup, useAppletState } from "./rows.tsx";
 import { settingsSheet } from "./settings-open.ts";
-import { hasSettings } from "./settings-sheet.tsx";
 import { CATEGORY_LABELS, inMenuBar, isExtension, skippedWords } from "./words.ts";
 
 const byName = (a: StoreApplet, b: StoreApplet): number => a.manifest.name.localeCompare(b.manifest.name);

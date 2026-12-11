@@ -188,11 +188,12 @@ test("the applet consent sheet: what is new up front, what was allowed apart, an
     commands: [{ id: "a", title: "A", mode: "instant", keywords: [], args: [] }] as never[],
     author: { name: "Netko Labs" },
   };
-  expect(splitAsks(manifest)).toEqual({ fresh: [REACH.network, REACH.notifications, "Adds 1 command to the launcher"], kept: [] });
-  expect(splitAsks(manifest, ["notifications", "launcher.commands"])).toEqual({
-    fresh: [REACH.network],
-    kept: [REACH.notifications, "Adds 1 command to the launcher"],
-  });
+  // Each ask as Settings › Extensions lists it: its name over its line.
+  const network = { title: "The network", detail: REACH.network };
+  const notifications = { title: "Notifications", detail: REACH.notifications };
+  const commands = { title: "Launcher commands", detail: "Adds 1 command to the launcher" };
+  expect(splitAsks(manifest)).toEqual({ fresh: [network, notifications, commands], kept: [] });
+  expect(splitAsks(manifest, ["notifications", "launcher.commands"])).toEqual({ fresh: [network], kept: [notifications, commands] });
   expect(trustLine(manifest, true, true)).toBe("By Netko Labs · Reviewed by Dashi · Signed by its author");
   expect(trustLine(manifest, undefined, false)).toBe("By Netko Labs · Added by hand, not signed");
 });

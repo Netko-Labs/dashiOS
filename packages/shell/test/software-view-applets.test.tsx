@@ -25,7 +25,7 @@ test("applets are a section of Packages: one search, the trust card, and the con
   expect(view.nodeId("trust-card")).toBeDefined();
   expect(page).toContain("Reviewed by Dashi");
   expect(page).toContain("Signed by its author");
-  expect(page).toContain("Change the power mode, battery charge limit and processor boost");
+  expect(page).toContain("Power mode · Switch the power mode, the charge limit and processor boost");
   expect(page).toContain("Lights follow the power mode.");
   expect(view.nodeId("mark:verified")).toBeUndefined();
   expect(view.nodeId("mark:reviewed")).toBeDefined();
@@ -39,12 +39,11 @@ test("applets are a section of Packages: one search, the trust card, and the con
   await settle(150);
   expect(view.nodeId("applet-consent")).toBeUndefined();
   expect(readInstalled(root)[0]?.record.consent).toEqual(["hardware.power", "notifications"]);
-  // Installed, it can be managed: turned off, and on again.
+  // Installed, it is managed in Settings › Extensions: one row that opens the pane on it.
   expect(view.nodeId("manage")).toBeDefined();
-  await press("manage:on");
-  expect(readInstalled(root)[0]?.record.disabled).toEqual({ reason: "off" });
-  await press("manage:on");
-  expect(readInstalled(root)[0]?.record.disabled).toBeUndefined();
+  expect(view.nodeId("manage:settings")).toBeDefined();
+  expect(view.lastTree()).toContain("Manage in Settings › Extensions");
+  expect(view.nodeId("manage:on")).toBeUndefined();
   view.unmount();
 });
 

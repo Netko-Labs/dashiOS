@@ -9,6 +9,7 @@
 import { Group, INK_TILE, ON_COLOUR, RADIUS, SPACE, useColors, useSurface } from "@dashi/ui";
 import { Svg, View } from "@mirinjs/metal";
 import { useState } from "react";
+import { SquircleTile } from "../../../src/shared/icons/index.ts";
 import type { CatalogEntry, Source } from "../../../src/shared/software/index.ts";
 import { columnsFor } from "./cards.tsx";
 import { useOfferState } from "./catalog-hooks.ts";
@@ -17,7 +18,7 @@ import { TERMINAL } from "./glyphs.ts";
 import { ItemRow, ROW, Whole } from "./item-row.tsx";
 import { VerifiedMark } from "./marks.tsx";
 import { appChip, type Chip } from "./model.ts";
-import { AppIcon, SquircleTile, useActions } from "./parts.tsx";
+import { AppIcon, useActions } from "./parts.tsx";
 import { sourceLine } from "./source-words.ts";
 
 /** The chip for a row's default source, and what pressing it does. */

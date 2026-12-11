@@ -13,8 +13,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type Manifest, parseManifest } from "@dashi/applet";
-import { userFolders } from "../src/applets/launcher.ts";
 import { type SandboxPaths, sandboxPlan } from "../src/applets/lib/sandbox.ts";
+import { userFolders } from "../src/applets/lib/user-folders.ts";
 
 const bwrap = Bun.which("bwrap");
 const works =

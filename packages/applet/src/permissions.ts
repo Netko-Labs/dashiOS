@@ -167,12 +167,21 @@ const KNOWN_SERVICES: Readonly<Record<string, string>> = {
   "org.mpris.MediaPlayer2": "media players",
 };
 
+/** What each hardware scope lets it do, in the owner-approved board's words (Extensions.dc.html; decisions.md D1600). */
 const HARDWARE_WORDS: Record<HardwareScope, string> = {
   sensors: "Read temperatures, fan speeds and power draw",
-  power: "Change the power mode, battery charge limit and processor boost",
-  lighting: "Change the keyboard and lid lights",
-  fans: "Change fan curves",
-  tuning: "Change power limits and undervolt the processor",
+  power: "Switch the power mode, the charge limit and processor boost",
+  lighting: "The keyboard’s and the lid’s",
+  fans: "Set fan curves · asks for your password each time",
+  tuning: "Power limits and the Curve Optimizer · asks for your password",
+};
+
+const HARDWARE_TITLES: Record<HardwareScope, string> = {
+  sensors: "Sensors",
+  power: "Power mode",
+  lighting: "Lights",
+  fans: "Fans",
+  tuning: "Tuning",
 };
 
 /** One line on the consent sheet. */
@@ -191,11 +200,35 @@ export function describePermission(permission: Permission): string {
     case "power-mode":
       return "See and choose the power mode, Automatic included";
     case "controls":
-      return "Add controls to Quick controls";
+      return "Adds its tiles";
     case "dbus":
       return `Talk to ${KNOWN_SERVICES[permission.name] ?? permission.name}${permission.bus === "system" ? " on the system" : ""}`;
     case "files":
       return folderLine(FOLDER_NAMES[permission.folder], permission.write);
+  }
+}
+
+/** A permission's name, as Settings › Extensions and the consent sheet head its line: the thing it reaches. */
+export function permissionTitle(permission: Permission): string {
+  switch (permission.kind) {
+    case "network":
+      return "The network";
+    case "host":
+      return permission.host;
+    case "account":
+      return `Your ${permission.provider} account`;
+    case "notifications":
+      return "Notifications";
+    case "hardware":
+      return HARDWARE_TITLES[permission.scope];
+    case "power-mode":
+      return "Dashi's power mode";
+    case "controls":
+      return "Quick controls";
+    case "dbus":
+      return permission.name;
+    case "files":
+      return `${permission.folder[0]?.toUpperCase() ?? ""}${permission.folder.slice(1)}`;
   }
 }
 

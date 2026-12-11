@@ -10,6 +10,7 @@ import {
   parseManifest,
   parsePermission,
   permissionName,
+  permissionTitle,
   widens,
 } from "../src/index.ts";
 import { ASUS } from "./fixtures.ts";
@@ -62,10 +63,15 @@ test("permissions in plain words, and what an applet can't do", () => {
   const names = ["hardware.power", "hardware.lighting", "notifications"];
   const permissions = names.map(parsePermission).filter((each): each is Exclude<typeof each, { error: string }> => !("error" in each));
   expect(consentLines(permissions)).toEqual([
-    "Change the power mode, battery charge limit and processor boost",
-    "Change the keyboard and lid lights",
+    "Switch the power mode, the charge limit and processor boost",
+    "The keyboard’s and the lid’s",
     "Show notifications",
   ]);
+  // Each under its name, as Settings › Extensions and the consent sheet list them (D1600).
+  expect(permissions.map(permissionTitle)).toEqual(["Power mode", "Lights", "Notifications"]);
+  const fans = parsePermission("hardware.fans");
+  if ("error" in fans) throw new Error("valid");
+  expect(consentLines([fans])).toEqual(["Set fan curves · asks for your password each time"]);
   expect(cannotDo(permissions)).toBe("It can't read your files or use the network.");
   const net = parsePermission("network");
   const read = parsePermission("files.pictures:read");

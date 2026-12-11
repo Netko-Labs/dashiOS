@@ -11,25 +11,11 @@
  * A grant: Enter never says yes, only a click does (UI-6).
  */
 
-import { asksForPassword, COMMANDS_CONSENT, cannotDo, describePermission, type Manifest, permissionName } from "@dashi/applet";
-import {
-  ALERT_TILE,
-  type AlertButton,
-  AlertSheet,
-  type AlertSheetProps,
-  MoreButton,
-  ON_COLOUR,
-  RADIUS,
-  SPACE,
-  TYPE,
-  toneFor,
-  toneOf,
-  useColors,
-  useDark,
-  WEIGHT,
-} from "@dashi/ui";
+import { COMMANDS_CONSENT, cannotDo, describePermission, type Manifest, permissionName, permissionTitle } from "@dashi/applet";
+import { ALERT_TILE, type AlertButton, AlertSheet, type AlertSheetProps, MoreButton, RADIUS, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
 import { Image, Text, View } from "@mirinjs/metal";
 import { useState } from "react";
+import { PackageTile } from "../icons/index.ts";
 
 /** The sheet's surface on the shell, with room for its shadow and a long list. */
 export const APPLET_CONSENT = { width: 460, height: 560 } as const;
@@ -41,23 +27,29 @@ export function commandsLine(manifest: Pick<Manifest, "commands">): string | nul
   return count === 0 ? null : `Adds ${count === 1 ? "1 command" : `${count} commands`} to the launcher`;
 }
 
-/** One line per permission, each once, in the manifest's order. */
-export function abilityLines(manifest: Pick<Manifest, "permissions">): string[] {
-  const lines = manifest.permissions.map((permission) => `${describePermission(permission)}${asksForPassword(permission) ? " (asks for your password)" : ""}`);
-  return [...new Set(lines)];
+/** One ask as Settings › Extensions lists it: its name, then what it lets it do (the password note included). */
+export interface Ask {
+  title: string;
+  detail: string;
 }
 
-/** What it asks for, split into what is new and what `granted` already allows (none granted: all new). */
-export function splitAsks(manifest: Pick<Manifest, "permissions" | "commands">, granted: readonly string[] = []): { fresh: string[]; kept: string[] } {
+const askOf = (permission: Manifest["permissions"][number]): Ask => ({ title: permissionTitle(permission), detail: describePermission(permission) });
+
+/** One line per permission, each once, in the manifest's order: "Fans · Set fan curves · asks for your password each time". */
+export function abilityLines(manifest: Pick<Manifest, "permissions">): string[] {
+  return [...new Set(manifest.permissions.map((permission) => `${permissionTitle(permission)} · ${describePermission(permission)}`))];
+}
+
+/** What it asks for, split into what is new and what `granted` already allows (none granted: all new); each once. */
+export function splitAsks(manifest: Pick<Manifest, "permissions" | "commands">, granted: readonly string[] = []): { fresh: Ask[]; kept: Ask[] } {
   const had = new Set(granted);
-  const line = (permission: Manifest["permissions"][number]): string =>
-    `${describePermission(permission)}${asksForPassword(permission) ? " (asks for your password)" : ""}`;
-  const fresh = new Set<string>();
-  const kept = new Set<string>();
-  for (const permission of manifest.permissions) (had.has(permissionName(permission)) ? kept : fresh).add(line(permission));
+  const fresh = new Map<string, Ask>();
+  const kept = new Map<string, Ask>();
+  const add = (into: Map<string, Ask>, ask: Ask): void => void into.set(`${ask.title}\n${ask.detail}`, ask);
+  for (const permission of manifest.permissions) add(had.has(permissionName(permission)) ? kept : fresh, askOf(permission));
   const commands = commandsLine(manifest);
-  if (commands) (had.has(COMMANDS_CONSENT) ? kept : fresh).add(commands);
-  return { fresh: [...fresh], kept: [...kept] };
+  if (commands) add(had.has(COMMANDS_CONSENT) ? kept : fresh, { title: "Launcher commands", detail: commands });
+  return { fresh: [...fresh.values()], kept: [...kept.values()] };
 }
 
 /** "By Netko Labs · Reviewed by Dashi · Signed by its author": who made it and who vouches for it (`reviewed` undefined: not known here). */
@@ -68,11 +60,14 @@ export function trustLine(manifest: Pick<Manifest, "author">, reviewed: boolean 
     .join(" · ");
 }
 
-export type ConsentKind = "get" | "update" | "allow";
+export type ConsentKind = "get" | "update" | "allow" | "again";
 
 export interface AppletConsentProps {
   manifest: Manifest;
-  /** "get" from the store, "update" when a new version asks for more, "allow" before one added another way first runs. */
+  /**
+   * "get" from Packages, "update" when a new version asks for more, "allow" before one added another way first
+   * runs, "again" when a permission taken back is given back (Settings › Extensions).
+   */
   kind: ConsentKind;
   /** Dashi's maintainers checked it (the catalog says so); undefined where that isn't known (the shell). */
   reviewed?: boolean;
@@ -80,7 +75,7 @@ export interface AppletConsentProps {
   signed?: boolean;
   /** Permission names already allowed: an update lists only what is new up front. */
   granted?: readonly string[];
-  /** Its icon's file; its first letter on a tile until there is one. */
+  /** Its icon's file; the generic package until there is one. */
   icon?: string | null;
   onAnswer(yes: boolean): void;
 }
@@ -89,36 +84,31 @@ const QUESTION: Record<ConsentKind, (name: string) => string> = {
   get: (name) => `Get “${name}”?`,
   update: (name) => `Update “${name}”?`,
   allow: (name) => `Allow “${name}”?`,
+  again: (name) => `Allow “${name}” again?`,
 };
 
 const MESSAGE: Record<ConsentKind, string> = {
-  get: "It goes in the menu bar. You can turn it off or remove it in Packages.",
+  get: "It goes in the menu bar. You can turn it off, take back what it can reach, or remove it in Settings › Extensions.",
   update: "The new version asks for more than you allowed before.",
   allow: "It was added to this computer and asks before it runs for the first time.",
+  again: "You took this back. It asks again, as when you added it.",
 };
 
-/** Its icon on the tile's 40 square, or its first letter in white on a colour by its name (CO-16, its fill) until there is one. */
-function Icon({ file, name }: { file: string | null | undefined; name: string }) {
-  const dark = useDark();
-  const square = { width: ALERT_TILE.size, height: ALERT_TILE.size, borderRadius: RADIUS.card } as const;
-  if (file) return <Image source={file} style={square} />;
-  return (
-    <View style={{ ...square, alignItems: "center", justifyContent: "center", backgroundColor: toneOf(toneFor(name), dark).fill }}>
-      <Text style={{ fontSize: TYPE.title.size, fontWeight: WEIGHT.bold, color: ON_COLOUR }}>{([...name.trim()][0] ?? "?").toUpperCase()}</Text>
-    </View>
-  );
+/** Its icon on the tile's 40 square; with none, the generic package (D1586, D1601), never its first letter. */
+function Icon({ file }: { file: string | null | undefined }) {
+  if (!file) return <PackageTile size={ALERT_TILE.size} />;
+  return <Image source={file} style={{ width: ALERT_TILE.size, height: ALERT_TILE.size, borderRadius: RADIUS.card }} />;
 }
 
-function Lines({ lines, testID }: { lines: readonly string[]; testID: string }) {
+/** Each ask as Settings › Extensions' row has it: the name, and its line under it, muted. */
+function Lines({ lines, testID }: { lines: readonly Ask[]; testID: string }) {
   const colors = useColors();
   return (
-    <View testID={testID} style={{ flexDirection: "column", gap: SPACE.xs }}>
+    <View testID={testID} style={{ flexDirection: "column", gap: SPACE.s }}>
       {lines.map((line) => (
-        <View key={line} style={{ flexDirection: "row", gap: SPACE.m, alignItems: "flex-start" }}>
-          <Text style={{ fontSize: TYPE.body.size, color: colors.textMuted }}>•</Text>
-          <View style={{ flexShrink: 1 }}>
-            <Text style={{ fontSize: TYPE.body.size, lineHeight: TYPE.body.line, color: colors.text }}>{line}</Text>
-          </View>
+        <View key={`${line.title}\n${line.detail}`} style={{ flexDirection: "column", gap: SPACE.px }}>
+          <Text style={{ fontSize: TYPE.body.size, lineHeight: TYPE.body.line, fontWeight: WEIGHT.semibold, color: colors.text }}>{line.title}</Text>
+          <Text style={{ fontSize: TYPE.secondary.size, lineHeight: TYPE.secondary.line, color: colors.textMuted }}>{line.detail}</Text>
         </View>
       ))}
     </View>
@@ -130,6 +120,7 @@ function consentButtons(kind: ConsentKind, onAnswer: (yes: boolean) => void): Al
     { label: kind === "update" ? "Not now" : "Cancel", testID: "consent-cancel", onPress: () => onAnswer(false), cancel: true },
     {
       label: kind === "get" ? "Get" : kind === "update" ? "Update" : "Allow",
+      // "again" allows, as "allow" does.
       testID: "consent-add",
       onPress: () => onAnswer(true),
       kind: "primary",
@@ -142,7 +133,7 @@ function consentButtons(kind: ConsentKind, onAnswer: (yes: boolean) => void): Al
 function useAppletConsent({ manifest, kind, reviewed, signed = false, granted, icon, onAnswer }: AppletConsentProps): AlertSheetProps {
   const colors = useColors();
   const [showKept, setShowKept] = useState(false);
-  const { fresh, kept } = splitAsks(manifest, kind === "update" ? granted : []);
+  const { fresh, kept } = splitAsks(manifest, kind === "update" || kind === "again" ? granted : []);
   const cannot = cannotDo(manifest.permissions);
   const caption = { fontSize: TYPE.caption.size, lineHeight: TYPE.caption.line, fontWeight: WEIGHT.semibold, color: colors.textMuted } as const;
   return {
@@ -151,14 +142,20 @@ function useAppletConsent({ manifest, kind, reviewed, signed = false, granted, i
     question: QUESTION[kind](manifest.name),
     message: MESSAGE[kind],
     glyph: "",
-    icon: <Icon file={icon} name={manifest.name} />,
+    icon: <Icon file={icon} />,
     buttons: consentButtons(kind, onAnswer),
     children: (
       <>
         <Text style={{ fontSize: TYPE.secondary.size, lineHeight: TYPE.secondary.line, color: colors.textMuted }}>{trustLine(manifest, reviewed, signed)}</Text>
         <View style={{ flexDirection: "column", gap: SPACE.s }}>
           <Text style={caption}>
-            {fresh.length === 0 ? "It asks for nothing more than showing itself in the menu bar" : kind === "update" ? "New" : "It will be able to"}
+            {fresh.length === 0
+              ? "It asks for nothing more than showing itself in the menu bar"
+              : kind === "update"
+                ? "New"
+                : kind === "again"
+                  ? "It will be able to again"
+                  : "It will be able to"}
           </Text>
           <Lines lines={fresh} testID="applet-consent:new" />
           {kept.length > 0 && (

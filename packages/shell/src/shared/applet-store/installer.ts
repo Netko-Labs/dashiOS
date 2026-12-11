@@ -13,6 +13,7 @@
 
 import {
   type CatalogIndex,
+  carriedChoices,
   compareVersions,
   consentNames,
   type IndexApplet,
@@ -97,6 +98,8 @@ export class AppletInstaller {
       catalog: applet.from.url,
       // Only what it asks for now, of what was allowed.
       consent: consent.filter((name) => asked.has(name)),
+      // What the person took back, updating by itself, and off stay as they chose (Settings › Extensions).
+      ...carriedChoices(current, [...asked]),
     });
     return version.version;
   }

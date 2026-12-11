@@ -13761,6 +13761,117 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Why:** the caret is drawn at the source; Dashi only says whether it blinks.
 - **Undo:** revert the PR; Dashi's hosts then never say `caretBlink` and nothing is sent.
 
+### D1560. [extensions] Settings › Extensions: after Quick controls, teal, a puzzle piece
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** a new pane, Extensions, in the sidebar's first group right after Control Center (Quick controls) and
+  before Privacy's group, as the board draws it: teal (Wallpaper's colour; no other pane in that group wears it
+  twice in view), the `PUZZLE` glyph on the 16 grid. A list (264 wide, 28 px icons, 48 rows) beside the detail, a
+  top line ending in "Get more in Packages" (opens Packages' Menu bar applets page), and the segmented filter All ·
+  Menu bar · Launcher · Widgets. Every installed applet, launcher extension and widget is listed with its icon,
+  "kind · maker" and an on/off switch; others' first, then Dashi's own (GitHub, Emoji), which have no Remove.
+  `dashi://settings/extensions?item=<id>` opens it on one item. Search words: applets, add-ons, launcher extensions,
+  widgets, plugins, applet controls, permissions.
+- **Why:** the brief and the board; teal keeps the look group's tiles apart (Control Center is overlay).
+- **Undo:** drop the `extensions` entry in `shared/settings/panes.ts` and its case in `settings-app/view.tsx`.
+
+### D1561. [extensions] Taken back and updating by itself live in install.json
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** `InstallRecord` gains `withheld` (names taken back, a subset of `consent`) and `autoUpdate: false`.
+  `consent` keeps what was allowed, so `isAllowed` and the store's "asks for more" are unchanged; what runs is
+  `grantedManifest` (the permissions less `withheld`; no commands when `launcher.commands` is). An update, by
+  Packages or by Dashi's own rebuild, keeps `withheld` (of what is still asked), `autoUpdate: false` and turned off
+  (`carriedChoices`). A version that asks for a name taken back counts as asking for more, so it never installs by
+  itself; `autoUpdate: false` stops the quiet update entirely.
+- **Why:** one file per applet already holds the person's answer; a second store would drift from it.
+- **Undo:** remove the two fields; records that carry them still parse (unknown fields are ignored).
+
+### D1562. [extensions] A permission taken back is refused at once: proxies again, or the applet again
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** the launcher computes the new plan and compares it with the running one (`changeOf`): the same
+  bubblewrap arguments and other proxy rules → it writes the plan (`.new`, then a rename) and the runner, which
+  follows it, starts `xdg-dbus-proxy` and the network proxy again on the same sockets. The sockets moved into a
+  per-applet folder bound whole at `/run/applet/bus` (a socket bound alone would keep the dead inode). A name still
+  asked for but taken back stays `--see`, so a call is `AccessDenied` (checked against a private dbus-daemon:
+  `--see` alone refuses a call with "Access denied", no rule at all says ServiceUnknown). Bubblewrap's own shape
+  (a folder, the whole network, the last hardware scope) restarts the applet at once. What the shell answers
+  (power mode, controls, commands, accounts) is refused per message through `WithheldStore`, and the open
+  connection lets go of what it held. Giving one back asks on the consent sheet ("again").
+- **Why:** the brief asks "from that moment, not after a restart"; restarting the proxy keeps the applet and its
+  state, and AccessDenied is what applets already handle (ASUS Control: "Not allowed.").
+- **Undo:** restart the unit on every change (`changeOf` returning "restart"), and bind the sockets one by one.
+
+### D1563. [extensions] Applets' Control Center tiles are chosen in Extensions
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** the "Applets' controls" list leaves Settings › Quick controls; its place is one row, "Applets' tiles",
+  naming the applets and a link to Settings › Extensions, where each applet's page has Where it shows › Control
+  Center tiles: one switch per tile ("2 of 3"), adding or removing it from the layout. The row keeps its address,
+  `control-center/applets` (SE-4).
+- **Why:** an applet's places belong together on its page; the brief let me pick one and record it.
+- **Undo:** bring back the list in `settings-app/control-center.tsx` and drop `Tiles` in `extensions-detail.tsx`.
+
+### D1564. [extensions] The limit: a permission is taken back whole, by method
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** the proxy filters by D-Bus method, so taking back a permission removes the methods only it gave.
+  `hardware.power` and `hardware.tuning` share `Set` and `SetMany`: with power kept and tuning taken back, those
+  stay (polkit's `tune` still asks for the password on a tuning knob); `SetCurveOptimizer`, `ConfirmTuning` and
+  `ClearSavedTuning` go. The sensors' sysfs binds stay until the last hardware scope goes (then a restart).
+  Written in docs/applets.md, "Taking one back".
+- **Why:** per-knob refusal needs dashi-hardware to know the caller's permissions, a change there, not here.
+- **Undo:** n/a; when dashi-hardware learns callers' permissions the proxy can keep per-method rules.
+
+### D1565. [extensions] Packages' applet page manages in Settings
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** the applet page's Manage section is one row: its state (On, Turned off, Pulled) and a link "Manage in
+  Settings › Extensions" opening `dashi://settings/extensions?item=<id>`. The installed list's Settings… and
+  Remove… stay in Packages, unchanged. The settings sheet moved to `src/shared/extension-settings/`, so both use it.
+- **Why:** one place manages an extension; Packages is where you get one.
+- **Undo:** restore the Manage section in `apps/software/lib/applets/page.tsx`.
+
+### D1566. [extensions] Remove… in Settings confirms in place and keeps what it saved
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** Remove… at the foot of an applet's page is `ConfirmDelete` (SE-12: "Remove ASUS Control" in red,
+  with "What it saved stays." while it asks); it removes the applet's folder and leaves its data folder. Dashi's
+  own have no Remove; they turn off. Packages' Remove… still offers to delete the data too.
+- **Why:** the board draws Remove… behind the existing confirm; losing saved data is for the sheet that says so.
+- **Undo:** pass the data folder to `removeInstalled` in `manage.ts`.
+
+### D1567. [extensions] Updates: by itself, unless it asks to reach more
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** an applet's page has Updates › "Update automatically" (on by default, D327) with "Unless a new version
+  asks to reach more" under it; Dashi's own say "Updates with Dashi" and have no switch. The consent sheet's Get
+  line now says where to change things: "You can turn it off, take back what it can reach, or remove it in
+  Settings › Extensions." (was "… in the Store.").
+- **Why:** the board's words; the sheet's old line named the Store's old place for it.
+- **Undo:** drop `setAutoUpdate` and the Updates group; restore the sheet's line.
+
+### D1568. [extensions] GitHub and Emoji wear icons of their own
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** two v2 dashicons: `github` (GitHub's own mark from simple-icons, CC0 path data, a trademark of GitHub
+  shown to name the product, on Welcome's black-and-white tile as OpenCode's is, D1481) and `emoji` (a yellow face
+  on milk, its eyes and smile espresso by day and cut to the tile's black by night, so nothing black sits on the
+  colour). Another maker's extension wears its manifest's icon, else the generic one: never a letter tile.
+- **Why:** the brief: icons, no letter tiles; third-party marks keep their logo.
+- **Undo:** delete the two `.dashicon` folders; `OWN_ICONS` falls back to the generic icon.
+
+### D1569. [extensions] Where an extension shows, as its manifest says
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** an extension's kind and filter come from its manifest's `shows` (else as before there was one) and
+  any widgets (`placesOf`): ASUS Control is a Menu bar applet, GitHub and Emoji Launcher extensions. Where it shows
+  lists each place it has: the menu bar (the on/off switch: an applet that is off doesn't run anywhere), the
+  launcher and widgets as facts, and Control Center tiles when it has `controls` and still holds it.
+- **Why:** an applet runs as one process; a per-place switch would be a promise the runtime can't keep yet.
+- **Undo:** n/a; a per-place switch needs the runtime to run an applet without its menu bar item.
+
 ### D1540. [lights-follow] An app may place a unified window's lights
 
 - **Date:** 2026-12-11. `v10/lights-follow`, reversible.
@@ -14017,3 +14128,37 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   which dictation's chime uses too), unless it says `suppress-sound`, Focus holds it or the app's sound is off. An
   update to a notification plays nothing. On by default, as the board shows it.
 - **Undo:** drop `sound` from the capabilities and the store's sound event.
+
+### D1600. [extensions] A permission's words are the board's, the same in Settings and on the consent sheet
+
+- **Date:** 2026-12-11. `v10/extensions-settings`; the lead's call after review (the board the owner approved wins).
+- **Choice:** `@dashi/applet` holds both halves: `permissionTitle` (Power mode, Lights, Fans, Tuning, Quick controls,
+  Notifications, …) and `describePermission`, now the board's lines: Lights "The keyboard’s and the lid’s", Fans
+  "Set fan curves · asks for your password each time", Tuning "Power limits and the Curve Optimizer · asks for your
+  password", controls "Adds its tiles". The password note is part of the words, so nothing appends its own. Settings ›
+  Extensions' rows and the consent sheet both show the name over its line; Packages' trust card and the launcher's
+  question read "Fans · Set fan curves · …". Two of my own calls inside it: `hardware.power` says "Switch the power
+  mode, the charge limit and processor boost", not the board's "Quiet, Balanced and Turbo" (ASUS's names; the
+  permission is any applet's, and Dashi's modes are named otherwise); the board's "Control Center" row is titled
+  "Quick controls", the pane's one name since 0.10 (SE-16).
+- **Why:** one wording, read in two places, can't drift; the board is the approved one.
+- **Undo:** the old sentences in `HARDWARE_WORDS`, and the consent sheet's flat lines.
+
+### D1601. [extensions] The generic package is shared: Packages, the consent sheet, Settings › Extensions
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** `PackageTile`, `SquircleTile` and `PACKAGE_BOX` move from Packages' `parts.tsx` and `glyphs.ts` to
+  `src/shared/icons/package-tile.tsx`. The consent sheet's letter tile ("A" on a colour) is gone: an applet with no
+  icon wears the generic package there (D1586), and in Settings › Extensions' list and header too (it wore the
+  generic app icon).
+- **Why:** the no-letter-tiles rule, and one picture for "this has no icon" everywhere; shell code can't import an app
+  (H4), so the tile is promoted to `shared/` now that three places use it (H20).
+- **Undo:** move the tile back into Packages and restore the sheet's letter fallback.
+
+### D1602. [extensions] The list says the kind; the detail says who, which version, and who signed
+
+- **Date:** 2026-12-11. `v10/extensions-settings`; the lead's call after review.
+- **Choice:** a list row is the icon, the name and its kind ("Menu bar applet") only; the maker, version and signer are
+  the detail's line under the title, which wraps to a second line instead of ending in "…".
+- **Why:** at the window's usual 920 the list's 264 cut "Menu bar applet · Netko…" mid-word.
+- **Undo:** `listLine` back in `extensions-words.ts` and `numberOfLines={1}` on the byline.

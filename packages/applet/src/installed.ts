@@ -36,6 +36,14 @@ export interface InstallRecord {
   catalog?: string;
   /** Permission names the person allowed. */
   consent: string[];
+  /**
+   * Of those, the ones the person took back since (Settings › Extensions): it runs without them, and
+   * the shell refuses them from that moment (docs/applets.md, "Taking one back"). Giving one back asks
+   * again, as the first install did.
+   */
+  withheld?: string[];
+  /** False when the person turned off updating it by itself; absent means on (D327). */
+  autoUpdate?: false;
   disabled?: { reason: "pulled" | "off"; detail?: string };
   /** Part of Dashi (its first-party extensions, built from the shell's own source at start): the store shows it as Dashi's. */
   firstParty?: true;
@@ -85,6 +93,8 @@ export function parseRecord(text: string): InstallRecord | null {
     source: fields.source,
     ...(typeof fields.catalog === "string" ? { catalog: fields.catalog } : {}),
     consent: fields.consent,
+    ...(strings(fields.withheld) && fields.withheld.length > 0 ? { withheld: fields.withheld } : {}),
+    ...(fields.autoUpdate === false ? { autoUpdate: false as const } : {}),
     ...(fields.firstParty === true ? { firstParty: true as const } : {}),
     ...(reason === "pulled" || reason === "off" ? { disabled: { reason, ...(typeof disabled?.detail === "string" ? { detail: disabled.detail } : {}) } } : {}),
   };
@@ -182,6 +192,39 @@ export function consentNames(manifest: Pick<Manifest, "permissions" | "commands"
 /** Whether the person allowed everything it asks for. */
 export const isAllowed = (applet: Pick<InstalledApplet, "manifest" | "record">): boolean =>
   consentNames(applet.manifest).every((name) => applet.record.consent.includes(name));
+
+/** The permission names it was allowed and still has: what was allowed, less what was taken back. */
+export function grantedNames(applet: Pick<InstalledApplet, "manifest" | "record">): string[] {
+  const withheld = new Set(applet.record.withheld ?? []);
+  return consentNames(applet.manifest).filter((name) => applet.record.consent.includes(name) && !withheld.has(name));
+}
+
+/**
+ * Its manifest as it runs: the permissions taken back left out, and no commands when `launcher.commands`
+ * was. The sandbox, the launcher and Control Center read this one; its hello is checked against the whole.
+ */
+export function grantedManifest(applet: Pick<InstalledApplet, "manifest" | "record">): Manifest {
+  const withheld = new Set(applet.record.withheld ?? []);
+  const { manifest } = applet;
+  return {
+    ...manifest,
+    permissions: manifest.permissions.filter((permission) => !withheld.has(permissionName(permission))),
+    commands: withheld.has(COMMANDS_CONSENT) ? [] : manifest.commands,
+  };
+}
+
+/**
+ * What the person chose that an update keeps: the permissions they took back (those the new version
+ * still asks for), updating by itself, and turned off. A pulled version's mark doesn't carry over.
+ */
+export function carriedChoices(old: InstallRecord | null, asked: readonly string[]): Pick<InstallRecord, "withheld" | "autoUpdate" | "disabled"> {
+  const withheld = (old?.withheld ?? []).filter((name) => asked.includes(name));
+  return {
+    ...(withheld.length > 0 ? { withheld } : {}),
+    ...(old?.autoUpdate === false ? { autoUpdate: false as const } : {}),
+    ...(old?.disabled?.reason === "off" ? { disabled: { reason: "off" as const } } : {}),
+  };
+}
 
 /** Whether the launcher should run it now. */
 export const shouldRun = (applet: InstalledApplet): boolean => isAllowed(applet) && applet.record.disabled === undefined;

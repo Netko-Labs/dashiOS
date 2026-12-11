@@ -3,13 +3,15 @@
  * trust card (who made it, Dashi's review, the author's signature, what it
  * can do, what changed), its screenshots, what it is, whether it fits this
  * machine, and the facts with a source you can open. Once installed, Manage:
- * on or off in the menu bar, what it was allowed, and Remove….
+ * one row to Settings › Extensions, opened on it, where it is turned on or
+ * off and what it can reach is taken back (D1565).
  */
 
-import { describeWhen, type InstalledApplet, permissionName, type UnreadableApplet } from "@dashi/applet";
-import { Button, CHIP, EmptyState, Group, glyphs, SPACE, Switch, TextLink, TYPE, useColors } from "@dashi/ui";
+import { describeWhen, type InstalledApplet, type UnreadableApplet } from "@dashi/applet";
+import { Button, CHIP, EmptyState, Group, glyphs, SPACE, TextLink, TYPE, useColors } from "@dashi/ui";
 import { ScrollView, Svg, Text, View } from "@mirinjs/metal";
-import { abilityLines, type StoreApplet } from "../../../../src/shared/applet-store/index.ts";
+import type { StoreApplet } from "../../../../src/shared/applet-store/index.ts";
+import { openLink } from "../../../../src/shared/links/index.ts";
 import { formatBytes } from "../../../../src/shared/software/index.ts";
 import { FACT_ROW } from "../app-page.tsx";
 import { Gallery } from "../gallery.tsx";
@@ -19,7 +21,7 @@ import { ROW } from "../item-row.tsx";
 import { HeaderLine, ITEM_PAGE, PAGE_ICON, PageHeader } from "../page-header.tsx";
 import { AppIcon, useActions } from "../parts.tsx";
 import { useServices } from "../services.ts";
-import { ReachLines, TrustCard } from "../trust.tsx";
+import { TrustCard } from "../trust.tsx";
 import { appletTrust } from "../trust-words.ts";
 import { AppletAction, useAppletState } from "./rows.tsx";
 import type { AppletOrigin } from "./store.ts";
@@ -52,45 +54,29 @@ function Fact({ label, value, onPress, testID }: { label: string; value: string;
   );
 }
 
-/** The Manage group's rows: one padding for all, so no row sits deeper than another. */
+/** The Manage group's row. */
 const MANAGE_ROW = { minHeight: 44, paddingHorizontal: SPACE.inset, paddingVertical: SPACE.m } as const;
 
-/** On or off, what it was allowed (the trust card's list), Remove…. */
+/** Where one installed is managed: Settings › Extensions, opened on it (on or off, where it shows, what it can reach, Remove…). */
+export const MANAGE_LINK = (id: string): string => `dashi://settings/extensions?item=${encodeURIComponent(id)}`;
+
+/** One row: the way to Settings › Extensions, on this one (D1565). Installed's Settings… and Remove… stay. */
 function Manage({ applet }: { applet: InstalledApplet }) {
   const colors = useColors();
-  const actions = useActions();
-  const { applets } = useServices();
   const pulled = applet.record.disabled?.reason === "pulled";
-  const allowed = applet.manifest.permissions.filter((permission) => applet.record.consent.includes(permissionName(permission)));
-  const lines = abilityLines({ permissions: allowed });
+  const off = applet.record.disabled !== undefined;
   return (
     <View testID="manage" style={{ flexShrink: 0, flexDirection: "column", gap: SPACE.m }}>
       <SectionHeader title="Manage" />
       <Group>
         <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.inset, ...MANAGE_ROW }}>
           <View style={{ flex: 1, minWidth: 0, flexDirection: "column", gap: SPACE.px }}>
-            <Text style={{ fontSize: TYPE.body.size, color: colors.text }}>In the menu bar</Text>
+            <Text style={{ fontSize: TYPE.body.size, color: colors.text }}>On or off, where it shows, what it can reach</Text>
             <Text style={{ fontSize: TYPE.caption.size, color: colors.textMuted }}>
-              {pulled ? "Turned off: it was pulled from the catalog" : "Off, it doesn’t run at all; it stays installed"}
+              {pulled ? "Turned off: it was pulled from the catalog" : off ? "Turned off" : "On"}
             </Text>
           </View>
-          <Switch testID="manage:on" on={applet.record.disabled === undefined} disabled={pulled} onChange={(on) => applets.setOn(applet, on)} />
-        </View>
-        <View style={{ flexDirection: "column", justifyContent: "center", gap: SPACE.s, ...MANAGE_ROW }}>
-          <Text style={{ fontSize: TYPE.body.size, color: colors.text }}>Allowed</Text>
-          {lines.length === 0 ? (
-            <Text style={{ fontSize: TYPE.secondary.size, color: colors.textMuted }}>Nothing beyond showing itself in the menu bar</Text>
-          ) : (
-            <ReachLines lines={lines} />
-          )}
-        </View>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.inset, ...MANAGE_ROW }}>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ fontSize: TYPE.secondary.size, color: colors.textMuted }}>
-              {applet.record.firstParty === true ? "Part of Dashi: it comes and goes with Dashi." : "Removing it can also delete what it saved."}
-            </Text>
-          </View>
-          {applet.record.firstParty !== true && <Button label="Remove…" testID="remove" onPress={() => actions.removeApplet(applet)} />}
+          <TextLink testID="manage:settings" label="Manage in Settings › Extensions" onPress={() => void openLink(MANAGE_LINK(applet.manifest.id))} />
         </View>
       </Group>
     </View>

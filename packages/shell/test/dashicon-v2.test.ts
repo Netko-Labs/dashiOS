@@ -17,7 +17,7 @@ import type { Dashicon, V2Icon } from "../src/shared/icons/types.ts";
 const V2 = [
   ...["files", "terminal", "editor", "notes", "calendar", "calculator", "preview", "store", "activity-monitor"],
   ...["settings", "setup", "screenshot", "components", "browser", "trash", "trash-full", "agents", "voice", "timer"],
-  ...["keep-awake", "help", "installer", "generic", "claude-code", "codex", "opencode"],
+  ...["keep-awake", "help", "installer", "generic", "claude-code", "codex", "opencode", "github", "emoji"],
 ];
 
 const must = (key: string): Dashicon => {
@@ -88,6 +88,8 @@ describe("icons v2: the files (IC2-8)", () => {
       "claude-code": "peach",
       codex: "lavender",
       opencode: "overlay",
+      github: "overlay",
+      emoji: "yellow",
     });
     const spark = (key: string): string | undefined => (must(key) as V2Icon).spark;
     expect([spark("preview"), spark("editor"), spark("trash-full"), (must("setup") as V2Icon).brand]).toEqual(["yellow", "flamingo", "yellow", true]);

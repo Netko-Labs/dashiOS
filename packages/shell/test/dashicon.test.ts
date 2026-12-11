@@ -13,7 +13,7 @@ import type { Dashicon } from "../src/shared/icons/types.ts";
 const SET = [
   ...["activity-monitor", "agents", "browser", "calculator", "calendar", "claude-code", "codex", "components", "editor", "files", "generic"],
   ...["help", "installer", "notes", "opencode", "preview", "screenshot", "settings", "setup", "store", "terminal", "timer", "trash"],
-  ...["trash-full", "voice", "keep-awake"],
+  ...["trash-full", "voice", "keep-awake", "github", "emoji"],
 ];
 
 const must = (key: string): Dashicon => {

@@ -48,6 +48,8 @@ export interface SettingsApp {
 export interface SettingsAppOptions {
   /** Control Center's stores and layout, for its editor (Settings › Control Center). */
   controlCenter?: () => ControlCenterEditor | null;
+  /** What was added to Dashi (Settings › Extensions). */
+  extensions?: PaneContext["extensions"];
   /** Null without dashi-comp: the window opens, but has no screens to list and cannot be found to raise. */
   compositor: Compositor | null;
   /** The arrangement service (display-config/); null without a compositor. */
@@ -163,6 +165,7 @@ function paneContext(
     showInFiles: (path) => openFile(pathToFileURL(dirname(path)).href),
     services: options.services(),
     ...(options.controlCenter ? { controlCenter: options.controlCenter } : {}),
+    ...(options.extensions ? { extensions: options.extensions } : {}),
     about: readAbout,
     ...(options.agents ? { agents: options.agents } : {}),
     ...(options.voice ? { voice: options.voice } : {}),

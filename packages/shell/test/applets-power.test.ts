@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { type Manifest, parseManifest } from "@dashi/applet";
 import { AppletConnection } from "../src/applets/lib/connection.ts";
 import type { AppletContext } from "../src/applets/lib/connection-context.ts";
+import { TAKEN_BACK, WithheldStore } from "../src/applets/lib/withheld.ts";
 import { AppletPower, mayChoosePower, powerState } from "../src/applets/power.ts";
 import { ExtrasStore } from "../src/extras/index.ts";
 import type { PowerSection } from "../src/power/modes/settings.ts";
@@ -198,4 +199,32 @@ test("a closed connection stops hearing the mode", () => {
   conn.closedBySocket();
   store.choose("balanced");
   expect(powers()).toHaveLength(1);
+});
+
+test("the power mode taken back in Settings › Extensions: refused on the open connection, and silent", async () => {
+  const { store, saved } = modes();
+  const power = new AppletPower();
+  power.connect(store);
+  const withheld = new WithheldStore();
+  const { send, written, powers } = harness({ power, withheld });
+  send({ type: "hello", protocol: 4, manifest: MANIFEST });
+  expect(powers()).toHaveLength(1);
+
+  withheld.set(MANIFEST.id, ["power.mode"]);
+  send({ type: "power", choice: "low-power" });
+  expect(written.at(-1)).toEqual({ type: "error", message: `power: ${TAKEN_BACK}` });
+  store.setPowerSource({ plugged: false, percent: 70 });
+  await flush();
+  // It hears nothing more, and the connection stays open: an applet sees a refusal, not a crash.
+  expect(powers()).toHaveLength(1);
+  expect(saved).toEqual([]);
+  // Another applet's list changing leaves this one alone; the same list again tells no one.
+  let heard = 0;
+  withheld.subscribe(() => heard++);
+  withheld.set(MANIFEST.id, ["power.mode"]);
+  withheld.set("dev.example.other", ["controls"]);
+  expect(heard).toBe(1);
+  expect(withheld.has(MANIFEST.id, "power.mode")).toBe(true);
+  withheld.set(MANIFEST.id, []);
+  expect(withheld.has(MANIFEST.id, "power.mode")).toBe(false);
 });

@@ -42,6 +42,7 @@ export {
   PLUG,
   POINTER,
   POWER,
+  PUZZLE,
   REFRESH,
   REPEAT,
   RESOLUTION,

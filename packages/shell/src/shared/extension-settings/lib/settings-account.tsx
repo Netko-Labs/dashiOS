@@ -9,7 +9,8 @@ import type { Manifest } from "@dashi/applet";
 import { Button, SPACE, TextField, TYPE, useColors, WEIGHT } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
-import { type AccountRow, canSignIn, type ExtensionAccounts } from "../../../../src/shared/extension-settings/index.ts";
+import type { AccountRow, ExtensionAccounts } from "../accounts.ts";
+import { canSignIn } from "../providers.ts";
 
 /** What the row says: who is connected, the one question, the wait, or why not. */
 function wordsOf(row: AccountRow, step: Step, extension: string): { title: string; detail: string } {
