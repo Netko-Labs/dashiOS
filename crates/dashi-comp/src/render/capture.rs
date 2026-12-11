@@ -134,6 +134,27 @@ where
         + Bind<GlesTexture>,
     R::TextureId: Clone + Send + 'static,
 {
+    let mut texture = render_texture(renderer, size, scale, elements, clear)?;
+    read_texture(
+        renderer,
+        &mut texture,
+        Rectangle::from_size((size.w, size.h).into()),
+    )
+}
+
+/// Draw `elements` into a new texture `size` pixels across, kept on the GPU (a held screen or
+/// window, render/frozen/); its glass frosted as on screen.
+pub(crate) fn render_texture<R>(
+    renderer: &mut R,
+    size: smithay::utils::Size<i32, smithay::utils::Physical>,
+    scale: smithay::utils::Scale<f64>,
+    elements: &mut [super::DashiElement<R>],
+    clear: [f32; 4],
+) -> Result<GlesTexture, String>
+where
+    R: Renderer + ImportAll + ImportMem + GlesAccess + Offscreen<GlesTexture> + Bind<GlesTexture>,
+    R::TextureId: Clone + Send + 'static,
+{
     if size.w <= 0 || size.h <= 0 || size.w > 16384 || size.h > 16384 {
         return Err("nothing to capture there".into());
     }
@@ -149,13 +170,29 @@ where
     damage
         .render_output(renderer, &mut framebuffer, 0, &*elements, clear)
         .map_err(|error| format!("rendering the capture: {error:?}"))?;
+    drop(framebuffer);
+    Ok(texture)
+}
+
+/// Read `region` (the texture's pixels, from its top-left) of a texture this renderer drew.
+pub(crate) fn read_texture<R>(
+    renderer: &mut R,
+    texture: &mut GlesTexture,
+    region: Rectangle<i32, smithay::utils::Buffer>,
+) -> Result<Picture, String>
+where
+    R: Renderer + ExportMem + Bind<GlesTexture>,
+{
+    if region.size.w <= 0 || region.size.h <= 0 {
+        return Err("nothing to capture there".into());
+    }
+    let framebuffer = renderer
+        .bind(texture)
+        .map_err(|error| format!("{error:?}"))?;
     let mapping = renderer
-        .copy_framebuffer(
-            &framebuffer,
-            Rectangle::from_size(buffer_size),
-            Fourcc::Abgr8888,
-        )
+        .copy_framebuffer(&framebuffer, region, Fourcc::Abgr8888)
         .map_err(|error| format!("reading the capture back: {error:?}"))?;
+    drop(framebuffer);
     // GL stores an offscreen texture bottom-up; the mapping says when it is not.
     let flipped = !mapping.flipped();
     let bytes = renderer
@@ -163,9 +200,9 @@ where
         .map_err(|error| format!("{error:?}"))?
         .to_vec();
     Ok(Picture {
-        width: size.w,
-        height: size.h,
-        rgba: straighten(&bytes, size.w as usize, flipped),
+        width: region.size.w,
+        height: region.size.h,
+        rgba: straighten(&bytes, region.size.w as usize, flipped),
     })
 }
 

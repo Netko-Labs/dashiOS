@@ -177,6 +177,12 @@ pub(crate) enum Event {
     Lock {
         locked: bool,
     },
+    /// A held screen (`freeze`) let go by itself: its time ran out, the screen locked, the screens
+    /// changed, or another hold took its place.
+    Thawed {
+        id: u64,
+        reason: crate::render::frozen::Ending,
+    },
     ScreenCapture {
         active: bool,
     },

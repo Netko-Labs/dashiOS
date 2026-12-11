@@ -100,6 +100,8 @@ pub(crate) struct Dashi {
     pub spaces: crate::wm::Spaces,
     /// Live pictures the shell placed (`space-previews`, `window-thumbnails`).
     pub thumbnails: crate::render::thumbnails::Thumbnails,
+    /// The held screens and windows (`freeze`), while the shell selects over them.
+    pub frozen: crate::render::frozen::Holds,
     /// The window held in a move grab, which goes along when the Space changes.
     pub held: Option<crate::wm::WindowId>,
     /// A window the shell asked to carry across the next switch

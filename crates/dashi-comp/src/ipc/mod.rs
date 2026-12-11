@@ -11,4 +11,4 @@ pub(crate) mod protocol;
 mod server;
 mod table;
 
-pub(crate) use server::Ipc;
+pub(crate) use server::{ConnectionId, Ipc};

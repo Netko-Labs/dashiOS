@@ -73,6 +73,7 @@ impl Dashi {
                     }
                 }
                 state.ipc.remove(id);
+                state.hold_owner_gone(id);
                 Ok(PostAction::Remove)
             },
         );

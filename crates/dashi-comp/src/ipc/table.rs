@@ -5,7 +5,7 @@
 use serde_json::Value;
 
 use super::{
-    methods::{agents, capture, chrome, screens, spaces, windows},
+    methods::{agents, capture, chrome, freeze, screens, spaces, windows},
     protocol::{Done, read, write},
     server::ConnectionId,
 };
@@ -173,6 +173,9 @@ pub(crate) const METHODS: &[Method] = &[
     shell("peek", typed!(spaces::peek)),
     // Capture and agents
     Method { name: "capture", who: Who::Shell, run: later!(capture::capture) },
+    shell("freeze", typed!(freeze::freeze)),
+    shell("thaw", typed!(freeze::thaw)),
+    shell("frozen-pixels", typed!(freeze::frozen_pixels)),
     shell("screencopy-clients", typed!(agents::screencopy_clients)),
     shell("applet-clients", typed!(agents::applet_clients)),
     shell("ipc-clients", typed!(agents::ipc_clients)),
@@ -284,6 +287,9 @@ mod tests {
             "type-text",
             "agent-input",
             "capture",
+            "freeze",
+            "thaw",
+            "frozen-pixels",
             "capture-mask",
             "input-origin",
             "screencopy-clients",

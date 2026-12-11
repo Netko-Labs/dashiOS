@@ -3,6 +3,7 @@
 pub(crate) mod agents;
 pub(crate) mod capture;
 pub(crate) mod chrome;
+pub(crate) mod freeze;
 pub(crate) mod screens;
 pub(crate) mod spaces;
 pub(crate) mod windows;

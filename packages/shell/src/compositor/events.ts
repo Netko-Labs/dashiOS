@@ -88,6 +88,7 @@ const EVENTS = {
   pointers: loose({ touchpad: bool(), mouse: bool() }),
   "session-changed": loose({}),
   lock: loose({ locked: bool() }),
+  thawed: loose({ id: num(), reason: literal("timeout", "lock", "screens", "replaced") }),
   "screen-capture": loose({ active: bool() }),
   "glass-tone": loose({ namespace: str(), tone: str() }),
   "person-input": loose({ window: maybeWindow }),

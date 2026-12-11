@@ -16,6 +16,6 @@ pub(crate) mod style;
 
 pub(crate) use cast::{Cache, Placement, Sides, window_depth};
 pub(crate) use element::{DepthElement, Shape, Side, program};
-pub(crate) use geometry::Focus;
+pub(crate) use geometry::{Focus, reach};
 pub(crate) use rings::WindowRings;
 pub(crate) use style::{Style, WindowStyle};

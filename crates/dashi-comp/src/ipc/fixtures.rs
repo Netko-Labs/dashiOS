@@ -12,7 +12,7 @@ use serde::{Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 
 use super::{
-    methods::{agents::*, capture::*, chrome::*, screens::*, spaces::*, windows::*},
+    methods::{agents::*, capture::*, chrome::*, freeze::*, screens::*, spaces::*, windows::*},
     protocol::*,
     table::METHODS,
 };
@@ -171,6 +171,9 @@ fn agents(into: &mut BTreeMap<&'static str, Value>) {
     example!(into, "applet-clients", AppletClientsParams, json!({ "applets": [{ "pid": 4300, "layerShell": true }] }), Done, none.clone());
     example!(into, "ipc-clients", super::grants::IpcClients, json!({ "clients": [{ "pid": 4400, "methods": ["windows", "focus"] }] }), Done, none.clone());
     example!(into, "agent-input", AgentInput, json!({ "window": 7, "label": "Claude", "pointer": { "x": 120, "y": 40 }, "action": "click", "button": "left", "keys": [{ "text": "hi" }, { "name": "Return" }], "borrow": { "idleMs": 3000 } }), Done, none.clone());
+    example!(into, "freeze", FreezeParams, json!({ "without": ["dashi.capture-card"], "timeoutMs": 60000 }), Held, json!({ "id": 3, "screens": [{ "name": "eDP-1", "frame": { "x": 0, "y": 0, "width": 1097, "height": 686 }, "scale": 1.75 }], "windows": [{ "id": 7, "frame": { "x": 100, "y": 80, "width": 800, "height": 600 }, "shadow": { "x": 52, "y": 32, "width": 896, "height": 696 } }], "bytes": 16467200 }));
+    example!(into, "thaw", ThawParams, json!({ "id": 3 }), Done, none.clone());
+    example!(into, "frozen-pixels", FrozenPixelsParams, json!({ "frozen": 3, "x": 410.5, "y": 220.25, "size": 3 }), Pixels, json!({ "width": 3, "height": 3, "rgb": [16777215, 16777215, 15263976, 16777215, 16777215, 15263976, 0, 0, 0] }));
     example!(into, "capture-mask", CaptureMask, json!({ "client": "agent", "windows": [9], "rects": [{ "window": 7, "x": 10, "y": 20, "width": 200, "height": 30 }], "layers": ["dashi.agent-consent"], "pids": [4500], "popups": [7] }), Done, none.clone());
     example!(into, "input-origin", OriginParams, json!({ "namespace": "dashi.agent-consent" }), Origin, json!({ "person": 250, "agent": null }));
     example!(into, "snippets", Snippets, json!({ "keywords": [";sig", ";addr"] }), Done, none.clone());
@@ -214,6 +217,7 @@ fn events() -> Vec<Event> {
         Event::Pointers { pointers: Pointers { touchpad: true, mouse: true } },
         Event::SessionChanged,
         Event::Lock { locked: true },
+        Event::Thawed { id: 3, reason: crate::render::frozen::Ending::Timeout },
         Event::ScreenCapture { active: true },
         Event::GlassTone { namespace: "dashi.launcher".into(), tone: "#7a8c9e".into() },
         Event::PersonInput { window: None },

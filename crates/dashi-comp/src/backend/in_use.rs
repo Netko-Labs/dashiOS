@@ -4,10 +4,13 @@
 use smithay::{backend::allocator::dmabuf::Dmabuf, wayland::dmabuf::ImportNotifier};
 
 use super::{udev, winit};
+use smithay::backend::renderer::gles::GlesTexture;
+
 use crate::{
     render::{
         View,
-        capture::{Picture, render_mirror, render_view},
+        capture::{Picture, read_texture, render_mirror, render_view},
+        frozen::{HeldScreen, HeldWindow, Region, hold_screens, hold_windows},
     },
     state::Dashi,
 };
@@ -120,6 +123,45 @@ pub(crate) fn capture_mirror(
     };
     state.backend = backend;
     result
+}
+
+/// Hold every screen (less the layers in `without`) and every shown window, as textures
+/// (`freeze`, render/frozen/).
+pub(crate) fn hold(
+    state: &mut Dashi,
+    without: &[String],
+) -> Result<(Vec<HeldScreen>, Vec<HeldWindow>), String> {
+    let mut backend = std::mem::take(&mut state.backend);
+    let result = match &mut backend {
+        Backend::Winit(data) => {
+            let renderer = data.renderer();
+            hold_screens(state, renderer, without)
+                .map(|screens| (screens, hold_windows(state, renderer)))
+        }
+        Backend::Udev(data) => data.with_renderer(|renderer| {
+            let screens = hold_screens(state, renderer, without)?;
+            Ok((screens, hold_windows(state, renderer)))
+        }),
+        Backend::Headless | Backend::None => Err("nothing renders here (headless)".into()),
+    };
+    state.backend = backend;
+    result
+}
+
+/// Read `region` of a held picture back (`capture {frozen}`).
+pub(crate) fn read_held(
+    state: &mut Dashi,
+    texture: &GlesTexture,
+    region: Region,
+) -> Result<Picture, String> {
+    let mut texture = texture.clone();
+    match &mut state.backend {
+        Backend::Winit(data) => read_texture(data.renderer(), &mut texture, region),
+        Backend::Udev(data) => {
+            data.with_renderer(|renderer| read_texture(renderer, &mut texture, region))
+        }
+        Backend::Headless | Backend::None => Err("nothing renders here (headless)".into()),
+    }
 }
 
 /// Render `view` offscreen with the backend's renderer (`capture`).

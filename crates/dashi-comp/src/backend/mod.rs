@@ -11,4 +11,6 @@ pub(crate) mod winit;
 
 mod in_use;
 
-pub(crate) use in_use::{BACKGROUND, Backend, capture, capture_mirror, import_dmabuf};
+pub(crate) use in_use::{
+    BACKGROUND, Backend, capture, capture_mirror, hold, import_dmabuf, read_held,
+};
