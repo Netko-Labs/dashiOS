@@ -96,7 +96,11 @@ pub(crate) fn draw(look: &Look, text: &mut Text) -> MemoryRenderBuffer {
 /// `look` on a canvas at its scale.
 fn paint(look: &Look, text: &mut Text) -> Canvas {
     let s = look.scale.max(1);
-    let colors = palette(look.dark, look.active);
+    let mut colors = palette(look.dark, look.active);
+    if let Some(ink) = look.ink {
+        colors.rest = ink.rest;
+        colors.idle_light = ink.faint;
+    }
     let size = look.decor.image_size(look.width, look.row);
     let (width, height) = (size.w, size.h);
     let mut canvas = Canvas::new(width * s, height * s);
@@ -154,6 +158,7 @@ mod tests {
             scale: 1,
             hover,
             row: UNIFIED_HEIGHT,
+            ink: None,
         };
         let red = palette(false, true).close;
         let rest = palette(false, true);
@@ -198,6 +203,7 @@ mod tests {
             scale: 1,
             hover: None,
             row: UNIFIED_HEIGHT,
+            ink: None,
         };
         let canvas = paint(&look, &mut Text::default());
         let at = |x: i32, y: i32| {
@@ -227,6 +233,7 @@ mod tests {
             scale: 1,
             hover: Some(Part::Close),
             row: 57,
+            ink: None,
         };
         let canvas = paint(&odd, &mut Text::default());
         // The lit circle is as tall above row 28 as below it: rows 21 and 34 (its edge) hold the same red.
@@ -243,5 +250,32 @@ mod tests {
                     && cx + sw * HOVER_SCALE / 2.0 < CONTROLS_WIDTH as f32
             );
         }
+    }
+
+    #[test]
+    fn a_read_ink_is_what_the_shapes_sleep_in() {
+        // Toasti's Dark glass on a Light desktop (D1546): milk, not the day's sub.
+        let pale = super::super::ink::pick(
+            false,
+            super::super::ink::Backdrop {
+                dark_end: 0.15,
+                light_end: 0.15,
+            },
+        );
+        let look = Look {
+            decor: Decor::Unified,
+            width: 600,
+            title: String::new(),
+            active: true,
+            dark: false,
+            radius: 10,
+            scale: 1,
+            hover: None,
+            row: UNIFIED_HEIGHT,
+            ink: Some(pale),
+        };
+        let canvas = paint(&look, &mut Text::default());
+        let i = ((19 * canvas.width + 20) * 4) as usize;
+        assert_eq!(canvas.pixels[i..i + 4], [0xf4, 0xf5, 0xf8, 0xff]);
     }
 }

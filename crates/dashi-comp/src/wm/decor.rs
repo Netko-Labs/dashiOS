@@ -221,6 +221,7 @@ impl Dashi {
                 scale,
                 hover: entry.hover,
                 row: style.row,
+                ink: entry.lights_ink.filter(|_| entry.decor == Decor::Unified),
             };
             if entry
                 .title_images

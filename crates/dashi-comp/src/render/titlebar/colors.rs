@@ -71,6 +71,11 @@ const DARK_FAINT: Rgba = Rgba::hex(0x6e7387);
 /// Asleep: the shapes in the sub's ink, straight on the bar or toolbar.
 const LIGHT_REST: Rgba = Rgba::hex(0x62657c);
 const DARK_REST: Rgba = Rgba::hex(0xa9afc6);
+/// The shapes asleep over an app's own ground that neither mode's sub reads
+/// on (ink.rs, D1546): milk on a dark or mid one, smoke on a light one
+/// (Ristretto's tile faces, `RISTRETTO_GLASS`).
+pub(super) const PALE: Rgba = Rgba::hex(0xf4f5f8);
+pub(super) const DEEP: Rgba = Rgba::hex(0x1f1f23);
 /// The glyph on a lit shape: white (× on close, ↗ on zoom).
 const GLYPH: Rgba = Rgba::hex(0xffffff);
 /// Ristretto's line: the text at 12 % by day, white at 10 % by night.

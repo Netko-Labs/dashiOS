@@ -10,6 +10,7 @@ import {
   LOGIN,
   lightColors,
   panelEdge,
+  RISTRETTO_GLASS,
   RISTRETTO_NEUTRALS,
   TRUE_BLACK,
   WINDOW_LIGHTS,
@@ -137,6 +138,8 @@ describe("the compositor's title bars are the theme's (design.html \"Title bars\
       expect(named(`${prefix}_REST`.toLowerCase())).toBe(low(lights.rest));
       expect(lights.rest).toBe(RISTRETTO_NEUTRALS[mode].sub);
     }
+    // Over an app's own ground neither sub reads on (D1546): Ristretto's tile faces.
+    expect([named("pale"), named("deep")]).toEqual([low(RISTRETTO_GLASS.milk), low(RISTRETTO_GLASS.smoke)]);
   });
 });
 

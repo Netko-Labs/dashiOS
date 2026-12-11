@@ -10,6 +10,8 @@ mod fullscreen;
 mod geometry;
 mod layer_motion;
 pub(crate) mod lights;
+mod lights_ink;
+pub(crate) use lights_ink::Watch as LightsWatch;
 mod motion;
 mod overview;
 mod zones;

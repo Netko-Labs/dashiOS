@@ -44,6 +44,7 @@ impl Dashi {
         entry.controls_origin = origin;
         entry.hover = None;
         self.send_controls(surface);
+        self.lights_backdrop_changed(surface);
         self.wakes.poke();
     }
 
