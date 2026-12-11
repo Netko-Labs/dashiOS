@@ -13457,7 +13457,8 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 ### D1509. [dark-edge] The proof
 
 - **Date:** 2026-12-10. `v10/dark-edge` (`dashi-0.11.0-review/08-dark-edge/`).
-- **Choice:** the VM in Dark at its own scale: the Dock over a maximized black window and over the wallpaper (before
-  and after), the launcher, the app switcher, a menu with app icons, 2× and 8× crops of Terminal, Welcome, Install
-  Dashi and OpenCode, frames of the lift easing in, and one still of Light unchanged.
+- **Choice:** offline, the four darkest icons (Terminal, Welcome, Install Dashi, OpenCode) through the host's own
+  rasterizer (`dashi-icons-raster`, resvg) at the device pixels shown, before and after, at 2× and 8×, at 1×, 1.75×
+  and 2×, and the 32 and 16 drawings. The VM's stills, the lift's frames and the frame times are not taken: the VM's
+  lock was held all day by no agent of this round and the VM was down; the steps are in the review's README.
 - **Undo:** n/a.
