@@ -9,12 +9,12 @@ import { basename } from "node:path";
 import type { Compositor } from "../compositor/index.ts";
 import { type NotificationStore, SHELL_SENDER } from "../notifications/index.ts";
 import type { OpenOverlay } from "../overlay.tsx";
-import { type AreaCapture, areaCapture, type CaptureScreen, takeScreenshot } from "../screenshots/index.ts";
+import { type AreaCapture, areaCapture, type CaptureScreen, takeScreens, takeScreenshot } from "../screenshots/index.ts";
 import { type CaptureToolbar, captureToolbar } from "./lib/toolbar.tsx";
 import { type RecorderState, ScreenRecorder } from "./recorder.ts";
 
 export interface CaptureDeps {
-  compositor: Pick<Compositor, "capture" | "windows">;
+  compositor: Pick<Compositor, "capture" | "windows" | "freeze" | "thaw">;
   open: OpenOverlay;
   /** Let a program capture the screen for a while (screen-capture.ts). */
   allow(path: string): () => void;
@@ -99,7 +99,8 @@ export function startCapture(deps: CaptureDeps): Capture {
     act: async (choice, output) => {
       switch (choice.mode) {
         case "screen":
-          await takeScreenshot(deps.compositor);
+          // From a hold, so the capture card is never in it (D1521).
+          await takeScreens(deps.compositor, [output]);
           return;
         case "window":
           if (front !== null) await takeScreenshot(deps.compositor, { window: front });

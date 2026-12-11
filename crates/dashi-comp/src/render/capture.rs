@@ -3,19 +3,13 @@
 //! look at the screen). Only the session's own client may ask
 //! (ipc/table.rs); the file must be new, absolute, and end in `.png`.
 
-use smithay::{
-    backend::{
-        allocator::Fourcc,
-        renderer::{
-            Bind, ExportMem, ImportAll, ImportMem, Offscreen, Renderer, TextureMapping,
-            damage::OutputDamageTracker, gles::GlesTexture,
-        },
-    },
-    utils::{Rectangle, Transform},
+use smithay::backend::renderer::{
+    Bind, ExportMem, ImportAll, ImportMem, Offscreen, Renderer, gles::GlesTexture,
 };
 
 use super::{
     GlesAccess,
+    offscreen::render_offscreen,
     scene::{View, view_elements},
 };
 use crate::state::Dashi;
@@ -115,86 +109,6 @@ where
     )
 }
 
-/// Draw `elements` into a new texture `size` pixels across and read it back; its glass frosted
-/// as on screen (decisions.md D714), with textures of its own.
-fn render_offscreen<R>(
-    renderer: &mut R,
-    size: smithay::utils::Size<i32, smithay::utils::Physical>,
-    scale: smithay::utils::Scale<f64>,
-    elements: &mut [super::DashiElement<R>],
-    clear: [f32; 4],
-) -> Result<Picture, String>
-where
-    R: Renderer
-        + ImportAll
-        + ImportMem
-        + GlesAccess
-        + ExportMem
-        + Offscreen<GlesTexture>
-        + Bind<GlesTexture>,
-    R::TextureId: Clone + Send + 'static,
-{
-    if size.w <= 0 || size.h <= 0 || size.w > 16384 || size.h > 16384 {
-        return Err("nothing to capture there".into());
-    }
-    super::glass::frost_capture(renderer, size, scale.x, elements);
-    let buffer_size = size.to_logical(1).to_buffer(1, Transform::Normal);
-    let mut texture: GlesTexture = renderer
-        .create_buffer(Fourcc::Abgr8888, buffer_size)
-        .map_err(|error| format!("no offscreen buffer: {error:?}"))?;
-    let mut framebuffer = renderer
-        .bind(&mut texture)
-        .map_err(|error| format!("{error:?}"))?;
-    let mut damage = OutputDamageTracker::new(size, scale, Transform::Normal);
-    damage
-        .render_output(renderer, &mut framebuffer, 0, &*elements, clear)
-        .map_err(|error| format!("rendering the capture: {error:?}"))?;
-    let mapping = renderer
-        .copy_framebuffer(
-            &framebuffer,
-            Rectangle::from_size(buffer_size),
-            Fourcc::Abgr8888,
-        )
-        .map_err(|error| format!("reading the capture back: {error:?}"))?;
-    // GL stores an offscreen texture bottom-up; the mapping says when it is not.
-    let flipped = !mapping.flipped();
-    let bytes = renderer
-        .map_texture(&mapping)
-        .map_err(|error| format!("{error:?}"))?
-        .to_vec();
-    Ok(Picture {
-        width: size.w,
-        height: size.h,
-        rgba: straighten(&bytes, size.w as usize, flipped),
-    })
-}
-
-/// Premultiplied, maybe bottom-up rows to straight alpha, top-down.
-fn straighten(bytes: &[u8], width: usize, flipped: bool) -> Vec<u8> {
-    let stride = width * 4;
-    let rows: Vec<&[u8]> = bytes.chunks_exact(stride).collect();
-    let ordered: Box<dyn Iterator<Item = &&[u8]>> = if flipped {
-        Box::new(rows.iter().rev())
-    } else {
-        Box::new(rows.iter())
-    };
-    let mut out = Vec::with_capacity(bytes.len());
-    for row in ordered {
-        for px in row.as_chunks::<4>().0 {
-            let alpha = px[3];
-            if alpha == 0 || alpha == 255 {
-                out.extend_from_slice(px);
-            } else {
-                let un = |c: u8| {
-                    ((u16::from(c) * 255 + u16::from(alpha) / 2) / u16::from(alpha)).min(255) as u8
-                };
-                out.extend_from_slice(&[un(px[0]), un(px[1]), un(px[2]), alpha]);
-            }
-        }
-    }
-    out
-}
-
 /// Copy `picture` into a client's shm buffer (Xrgb8888 or Argb8888, which is
 /// B, G, R, A in memory); false when the buffer does not fit it.
 pub(crate) fn copy_to_shm(
@@ -262,34 +176,5 @@ pub(crate) fn window_area(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn rows_come_out_top_down_and_straight() {
-        // Two rows of one pixel: top red (opaque), bottom half-transparent white (premultiplied).
-        let bottom_up = [128, 128, 128, 128, 255, 0, 0, 255];
-        assert_eq!(
-            straighten(&bottom_up, 1, true),
-            vec![255, 0, 0, 255, 255, 255, 255, 128]
-        );
-        assert_eq!(straighten(&bottom_up, 1, false)[..4], [255, 255, 255, 128]);
-    }
-
-    #[test]
-    fn a_screen_is_cropped_to_its_own_pixels() {
-        // 3 × 2 pixels numbered 0..6; the screen is 2 × 1.
-        let rgba = (0u8..6).flat_map(|n| [n, n, n, 255]).collect();
-        let picture = Picture {
-            width: 3,
-            height: 2,
-            rgba,
-        }
-        .cropped(2, 1);
-        assert_eq!((picture.width, picture.height), (2, 1));
-        assert_eq!(picture.rgba, vec![0, 0, 0, 255, 1, 1, 1, 255]);
-        // Never grown.
-        let same = picture.cropped(9, 9);
-        assert_eq!((same.width, same.height), (2, 1));
-    }
-}
+#[path = "capture_tests.rs"]
+mod tests;

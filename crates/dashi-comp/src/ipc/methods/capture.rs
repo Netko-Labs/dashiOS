@@ -30,6 +30,11 @@ pub(crate) struct CaptureParams {
     pub cursor: bool,
     /// A mask named but never set blanks nothing; one that is set, what it covers.
     pub mask: Option<String>,
+    /// Taken from hold `frozen` (`freeze`, ipc/methods/freeze.rs) instead of the live screen.
+    pub frozen: Option<u64>,
+    /// A held window with its shadow (only with `frozen`).
+    #[serde(default)]
+    pub shadow: bool,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
@@ -51,6 +56,12 @@ pub(crate) struct Captured {
 }
 
 pub(crate) fn capture(state: &mut Dashi, ask: &Ask, params: CaptureParams) -> Result<(), String> {
+    if params.frozen.is_some() {
+        return super::freeze::capture_held(state, ask, params);
+    }
+    if params.shadow {
+        return Err("`shadow` is for a held window (`frozen`)".into());
+    }
     // A window the agent has just acted in is pictured once it has drawn that, or 250 ms after
     // (session/agent_fresh.rs). One that is not there is refused now, as ever.
     if let Some(id) = params.window.map(|id| id.0)
@@ -144,6 +155,8 @@ pub(crate) fn capture_now(
         cursor,
         only,
         decor_scale: None,
+        without: &[],
+        shadow: false,
     };
     let mut picture = backend::capture(state, &view)?;
     if let Some(name) = &mask {
@@ -157,7 +170,7 @@ pub(crate) fn capture_now(
 }
 
 /// Save `picture` at `path` on a thread, then answer `ask` with its size.
-fn save_later(
+pub(super) fn save_later(
     state: &mut Dashi,
     ask: &Ask,
     path: PathBuf,

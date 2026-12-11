@@ -7,12 +7,14 @@ pub(crate) mod capture_file;
 pub(crate) mod cursor;
 pub(crate) mod depth;
 mod drawn;
+pub(crate) mod frozen;
 pub(crate) mod glass;
 // Agents (0.4.0, secrets): what their pictures blank.
 pub(crate) mod mask;
 mod mask_cover;
 mod mask_params;
 mod mirror;
+pub(crate) mod offscreen;
 #[cfg(test)]
 mod precision;
 pub(crate) mod present;
@@ -55,4 +57,6 @@ smithay::backend::renderer::element::render_elements! {
     ThumbSurface=thumbnails::Thumb<WaylandSurfaceRenderElement<R>>,
     /// or a title bar or wallpaper in it.
     ThumbMemory=thumbnails::Thumb<MemoryRenderBufferRenderElement<R>>,
+    /// A held screen's picture (`freeze`, frozen/).
+    Held=frozen::HeldElement,
 }

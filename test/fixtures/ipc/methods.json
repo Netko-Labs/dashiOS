@@ -79,6 +79,7 @@
       "cursor": false,
       "mask": "agent",
       "path": "/run/user/1000/dashi-agent/shot.png",
+      "shadow": false,
       "window": 7
     },
     "reply": {
@@ -210,6 +211,72 @@
       ]
     },
     "who": "anyone"
+  },
+  "freeze": {
+    "params": {
+      "timeoutMs": 60000,
+      "without": [
+        "dashi.capture-card"
+      ]
+    },
+    "reply": {
+      "bytes": 16467200,
+      "id": 3,
+      "screens": [
+        {
+          "frame": {
+            "height": 686,
+            "width": 1097,
+            "x": 0,
+            "y": 0
+          },
+          "name": "eDP-1",
+          "scale": 1.75
+        }
+      ],
+      "windows": [
+        {
+          "frame": {
+            "height": 600,
+            "width": 800,
+            "x": 100,
+            "y": 80
+          },
+          "id": 7,
+          "shadow": {
+            "height": 696,
+            "width": 896,
+            "x": 52,
+            "y": 32
+          }
+        }
+      ]
+    },
+    "who": "shell"
+  },
+  "frozen-pixels": {
+    "params": {
+      "frozen": 3,
+      "size": 3,
+      "x": 410.5,
+      "y": 220.25
+    },
+    "reply": {
+      "height": 3,
+      "rgb": [
+        16777215,
+        16777215,
+        15263976,
+        16777215,
+        16777215,
+        15263976,
+        0,
+        0,
+        0
+      ],
+      "width": 3
+    },
+    "who": "shell"
   },
   "fullscreen": {
     "params": {
@@ -866,6 +933,13 @@
     "params": {
       "on": true,
       "window": 7
+    },
+    "reply": {},
+    "who": "shell"
+  },
+  "thaw": {
+    "params": {
+      "id": 3
     },
     "reply": {},
     "who": "shell"

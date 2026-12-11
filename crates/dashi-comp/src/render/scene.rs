@@ -3,6 +3,7 @@
 //! shadow: windows.rs), then the bottom and background layers.
 
 mod ghost;
+mod held;
 mod layers;
 mod peek;
 mod pointer;
@@ -35,6 +36,10 @@ pub(crate) struct View<'a> {
     /// The scale title bars are drawn at, when not the view's (a mirror's
     /// picture keeps its source's, so they aren't drawn again each frame).
     pub decor_scale: Option<i32>,
+    /// Layer surfaces left out, by namespace (a held screen without the shell's capture card).
+    pub without: &'a [String],
+    /// A window's picture with its shadow and edge, as it is on screen (a held window).
+    pub shadow: bool,
 }
 
 /// A whole screen, as it is shown.
@@ -55,6 +60,10 @@ where
     let Some(area) = state.space.output_geometry(output) else {
         return Vec::new();
     };
+    // Held (`freeze`): the still, under the pointer and the shell's selection.
+    if let Some(elements) = held::held_elements(state, renderer, output, area, with_cursor) {
+        return elements;
+    }
     let scale = Scale::from(output.current_scale().fractional_scale());
     view_elements(
         state,
@@ -66,6 +75,8 @@ where
             cursor: with_cursor,
             only: None,
             decor_scale: None,
+            without: &[],
+            shadow: false,
         },
     )
 }
@@ -102,7 +113,7 @@ where
         origin,
         scale,
         area: view.area,
-        depth: view.only.is_none(),
+        depth: view.only.is_none() || view.shadow,
     };
     // A window dragged in Mission Control: over the shell's Desktops row and
     // its pictures, so the person sees what they carry onto one; drawn here
@@ -133,7 +144,7 @@ where
         {
             layer_elements(
                 &layers,
-                layer,
+                (layer, view.without),
                 renderer,
                 layer_offset,
                 scale,
@@ -170,7 +181,7 @@ where
     for layer in [Layer::Bottom, Layer::Background] {
         layer_elements(
             &layers,
-            layer,
+            (layer, view.without),
             renderer,
             layer_offset,
             scale,

@@ -126,6 +126,7 @@ impl Dashi {
             overview: None,
             spaces: Default::default(),
             thumbnails: Default::default(),
+            frozen: Default::default(),
             held: None,
             carried: None,
             held_reframed: false,

@@ -22,7 +22,7 @@ use crate::{
 /// faded and scaled about its top middle, as far as its entrance has got.
 pub(super) fn layer_elements<R>(
     layers: &smithay::desktop::LayerMap,
-    layer: Layer,
+    (layer, without): (Layer, &[String]),
     renderer: &mut R,
     offset: Point<i32, Logical>,
     scale: Scale<f64>,
@@ -34,6 +34,9 @@ pub(super) fn layer_elements<R>(
 {
     let now = std::time::Instant::now();
     for surface in layers.layers_on(layer).rev() {
+        if without.iter().any(|name| name == surface.namespace()) {
+            continue;
+        }
         let Some(geometry) = layers.layer_geometry(surface) else {
             continue;
         };

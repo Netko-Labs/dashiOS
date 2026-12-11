@@ -327,6 +327,23 @@ separate MIT programs, with structured arguments only; it links nothing.
   screen listens to it; rows on one node share one; 16 run at most. A
   development run's meters move by themselves.
 
+## Screenshots
+
+A person's capture is the shell's (`src/screenshots/`); the compositor holds
+the screen and writes the file. ⇧❖4 (and Area or Window in ⇧❖5) asks dashi-comp
+to `freeze`: every screen and every window, whole, is kept as it is, and the
+compositor draws that still, with the live overlays and the pointer over it,
+until the shell lets go (`thaw`) or the hold ends by itself (its time, the
+lock, a change of screens, the shell gone: the `thawed` event). The shell's
+selection runs over the still and takes what it chose from it (`capture
+{frozen}`), so an open menu or a hover stays in the picture. ⇧❖3 takes every
+screen from one hold too. Each capture is copied to the clipboard as it is
+saved, and the capture card (`src/screenshots/card/`) shows it in the corner;
+the card's own surface (`dashi.capture-card`) is left out of every hold, so it
+is never in a capture. An agent's capture (`dashi-mcp`) does not hold the
+screen and brings no card. docs/compositor-ipc.md has the requests;
+decisions.md D1520 to D1529.
+
 ## Channels
 
 | Between | Channel | Doc |
