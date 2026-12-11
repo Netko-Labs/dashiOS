@@ -39,12 +39,11 @@ test("applets are a section of Software: one search, the trust card, and the con
   await settle(150);
   expect(view.nodeId("applet-consent")).toBeUndefined();
   expect(readInstalled(root)[0]?.record.consent).toEqual(["hardware.power", "notifications"]);
-  // Installed, it can be managed: turned off, and on again.
+  // Installed, it is managed in Settings › Extensions: one row that opens the pane on it.
   expect(view.nodeId("manage")).toBeDefined();
-  await press("manage:on");
-  expect(readInstalled(root)[0]?.record.disabled).toEqual({ reason: "off" });
-  await press("manage:on");
-  expect(readInstalled(root)[0]?.record.disabled).toBeUndefined();
+  expect(view.nodeId("manage:settings")).toBeDefined();
+  expect(view.lastTree()).toContain("Manage in Settings › Extensions");
+  expect(view.nodeId("manage:on")).toBeUndefined();
   view.unmount();
 });
 

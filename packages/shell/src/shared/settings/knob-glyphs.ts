@@ -15,6 +15,9 @@
 const grid16 = (body: string): string =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 
+/** A puzzle piece: what you added to Dashi (Settings › Extensions; Control Center's applet tiles draw the same). */
+export const PUZZLE = grid16(`<path d="M3 5.5h2.6a1.6 1.6 0 1 1 3 0H11v2.4a1.6 1.6 0 1 1 0 3V13H8.4a1.6 1.6 0 1 0-3 0H3v-2.4a1.6 1.6 0 1 0 0-3z"/>`);
+
 export const DOCK = grid16(
   `<rect x="1.8" y="2.2" width="12.4" height="11.6" rx="2"/><rect x="4.1" y="9.6" width="2.1" height="2.1" rx=".6" fill="#000" stroke="none"/><rect x="6.95" y="9.6" width="2.1" height="2.1" rx=".6" fill="#000" stroke="none"/><rect x="9.8" y="9.6" width="2.1" height="2.1" rx=".6" fill="#000" stroke="none"/>`,
 );

@@ -68,11 +68,14 @@ export function trustLine(manifest: Pick<Manifest, "author">, reviewed: boolean 
     .join(" · ");
 }
 
-export type ConsentKind = "get" | "update" | "allow";
+export type ConsentKind = "get" | "update" | "allow" | "again";
 
 export interface AppletConsentProps {
   manifest: Manifest;
-  /** "get" from the store, "update" when a new version asks for more, "allow" before one added another way first runs. */
+  /**
+   * "get" from Packages, "update" when a new version asks for more, "allow" before one added another way first
+   * runs, "again" when a permission taken back is given back (Settings › Extensions).
+   */
   kind: ConsentKind;
   /** Dashi's maintainers checked it (the catalog says so); undefined where that isn't known (the shell). */
   reviewed?: boolean;
@@ -89,12 +92,14 @@ const QUESTION: Record<ConsentKind, (name: string) => string> = {
   get: (name) => `Get “${name}”?`,
   update: (name) => `Update “${name}”?`,
   allow: (name) => `Allow “${name}”?`,
+  again: (name) => `Allow “${name}” again?`,
 };
 
 const MESSAGE: Record<ConsentKind, string> = {
-  get: "It goes in the menu bar. You can turn it off or remove it in the Store.",
+  get: "It goes in the menu bar. You can turn it off, take back what it can reach, or remove it in Settings › Extensions.",
   update: "The new version asks for more than you allowed before.",
   allow: "It was added to this computer and asks before it runs for the first time.",
+  again: "You took this back. It asks again, as when you added it.",
 };
 
 /** Its icon on the tile's 40 square, or its first letter in white on a colour by its name (CO-16, its fill) until there is one. */
@@ -130,6 +135,7 @@ function consentButtons(kind: ConsentKind, onAnswer: (yes: boolean) => void): Al
     { label: kind === "update" ? "Not now" : "Cancel", testID: "consent-cancel", onPress: () => onAnswer(false), cancel: true },
     {
       label: kind === "get" ? "Get" : kind === "update" ? "Update" : "Allow",
+      // "again" allows, as "allow" does.
       testID: "consent-add",
       onPress: () => onAnswer(true),
       kind: "primary",
@@ -142,7 +148,7 @@ function consentButtons(kind: ConsentKind, onAnswer: (yes: boolean) => void): Al
 function useAppletConsent({ manifest, kind, reviewed, signed = false, granted, icon, onAnswer }: AppletConsentProps): AlertSheetProps {
   const colors = useColors();
   const [showKept, setShowKept] = useState(false);
-  const { fresh, kept } = splitAsks(manifest, kind === "update" ? granted : []);
+  const { fresh, kept } = splitAsks(manifest, kind === "update" || kind === "again" ? granted : []);
   const cannot = cannotDo(manifest.permissions);
   const caption = { fontSize: TYPE.caption.size, lineHeight: TYPE.caption.line, fontWeight: WEIGHT.semibold, color: colors.textMuted } as const;
   return {
@@ -158,7 +164,13 @@ function useAppletConsent({ manifest, kind, reviewed, signed = false, granted, i
         <Text style={{ fontSize: TYPE.secondary.size, lineHeight: TYPE.secondary.line, color: colors.textMuted }}>{trustLine(manifest, reviewed, signed)}</Text>
         <View style={{ flexDirection: "column", gap: SPACE.s }}>
           <Text style={caption}>
-            {fresh.length === 0 ? "It asks for nothing more than showing itself in the menu bar" : kind === "update" ? "New" : "It will be able to"}
+            {fresh.length === 0
+              ? "It asks for nothing more than showing itself in the menu bar"
+              : kind === "update"
+                ? "New"
+                : kind === "again"
+                  ? "It will be able to again"
+                  : "It will be able to"}
           </Text>
           <Lines lines={fresh} testID="applet-consent:new" />
           {kept.length > 0 && (

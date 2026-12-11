@@ -13,7 +13,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { consentNames, type InstallRecord, isRefusal, type Manifest, parseRecord, readManifest, writeRecord } from "@dashi/applet";
+import { carriedChoices, consentNames, type InstallRecord, isRefusal, type Manifest, parseRecord, readManifest, writeRecord } from "@dashi/applet";
 
 /** Where Dashi's own extensions' source is, beside the shell's. */
 export const FIRST_PARTY_SOURCE = fileURLToPath(new URL("../../extensions/", import.meta.url));
@@ -59,7 +59,9 @@ export async function installFirstParty(dir: string, root: string): Promise<"ins
   }
   writeFileSync(join(staging, "applet.json"), manifestText);
   if (manifest.icon) writeFileSync(join(staging, manifest.icon), readFileSync(join(dir, manifest.icon)));
-  writeRecord(staging, firstPartyRecord(manifest, sha256));
+  // What the person chose of it (on or off, a permission taken back) stays through Dashi's rebuild.
+  const fresh = firstPartyRecord(manifest, sha256);
+  writeRecord(staging, { ...fresh, ...carriedChoices(installed, fresh.consent) });
   rmSync(target, { recursive: true, force: true });
   renameSync(staging, target);
   return "installed";

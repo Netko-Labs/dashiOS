@@ -12,14 +12,13 @@
  * processes never reaches an applet (docs/applets.md, "The sandbox").
  */
 
-import { existsSync, mkdirSync, readFileSync, watch, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, watch, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import {
   consentNames,
   dashiSatisfies,
-  FOLDERS,
-  type Folder,
+  grantedManifest,
   type InstalledApplet,
   isAllowed,
   launcherOnly,
@@ -28,27 +27,11 @@ import {
   writeRecord,
 } from "@dashi/applet";
 import type { AppletContext } from "./lib/connection-context.ts";
-import { type SandboxPaths, sandboxPlan, unitName } from "./lib/sandbox.ts";
+import { type SandboxPaths, type SandboxPlan, sandboxPlan, unitName } from "./lib/sandbox.ts";
 import { appletSocketDir, ensureSocketDir, serveApplets } from "./lib/server.ts";
+import { userFolders } from "./lib/user-folders.ts";
+import { WithheldStore } from "./lib/withheld.ts";
 import { systemdUnits, type Units } from "./units.ts";
-
-/** The person's folders from `~/.config/user-dirs.dirs`, else the usual names. */
-export function userFolders(home: string, text: string | null): Record<Folder, string> {
-  const keys: Record<Folder, [string, string]> = {
-    downloads: ["XDG_DOWNLOAD_DIR", "Downloads"],
-    documents: ["XDG_DOCUMENTS_DIR", "Documents"],
-    pictures: ["XDG_PICTURES_DIR", "Pictures"],
-    music: ["XDG_MUSIC_DIR", "Music"],
-    videos: ["XDG_VIDEOS_DIR", "Videos"],
-    desktop: ["XDG_DESKTOP_DIR", "Desktop"],
-  };
-  const given = new Map<string, string>();
-  for (const line of (text ?? "").split("\n")) {
-    const match = /^(XDG_[A-Z]+_DIR)="(.*)"$/.exec(line.trim());
-    if (match?.[1] && match[2] !== undefined) given.set(match[1], match[2].replace(/^\$HOME/, home));
-  }
-  return Object.fromEntries(FOLDERS.map((folder) => [folder, given.get(keys[folder][0]) ?? join(home, keys[folder][1])])) as Record<Folder, string>;
-}
 
 export interface LauncherOptions {
   root: string;
@@ -64,8 +47,10 @@ export interface LauncherOptions {
   home?: string;
   /** The consent sheet; resolves with the person's answer. */
   askConsent?(applet: InstalledApplet, update: boolean): Promise<boolean>;
-  /** The applets that run, after each look: their commands are indexed. */
+  /** The applets that run, after each look, as they run (less what was taken back): their commands are indexed. */
   onInstalled?(applets: readonly InstalledApplet[]): void;
+  /** What each had taken back, kept current at each look; the applets channel refuses it (connection.ts). */
+  withheld?: WithheldStore;
   units?: Units;
 }
 
@@ -74,6 +59,21 @@ interface Running {
   /** The package it runs from: the same version installed again from new bytes (a rebuild) is another. */
   sha256: string;
   stopSocket: () => void;
+  /** Its sandbox's arguments: another set (a folder or the network taken back) is a restart. */
+  bwrap: string;
+  /** Its plan as written; the runner follows a new one's proxies (bin/dashi-applet-run.ts). */
+  plan: string;
+  planPath: string;
+}
+
+/**
+ * What taking a permission back (or giving one back) does to a running applet: nothing when its
+ * plan is the same; its proxies told when only they change (a D-Bus scope, a host: the runner starts
+ * them again with less, the sandbox untouched); else a restart, at once (a folder, the whole network).
+ */
+export function changeOf(running: Pick<Running, "bwrap" | "plan">, next: SandboxPlan): "same" | "proxies" | "restart" {
+  if (JSON.stringify(next.bwrap) !== running.bwrap) return "restart";
+  return JSON.stringify(next) === running.plan ? "same" : "proxies";
 }
 
 export class AppletLauncher {
@@ -81,6 +81,7 @@ export class AppletLauncher {
   /** `id@version`s already asked about this session: a "no" isn't asked again until it changes. */
   private readonly asked = new Set<string>();
   private readonly units: Units;
+  private readonly withheld: WithheldStore;
   private watcher: ReturnType<typeof watch> | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private busy: Promise<void> = Promise.resolve();
@@ -88,6 +89,7 @@ export class AppletLauncher {
 
   constructor(private readonly options: LauncherOptions) {
     this.units = options.units ?? systemdUnits;
+    this.withheld = options.withheld ?? new WithheldStore();
   }
 
   start(): void {
@@ -126,20 +128,28 @@ export class AppletLauncher {
           writeRecord(applet.dir, applet.record);
         }
       }
+      this.withheld.set(id, applet.record.withheld ?? []);
       const current = this.running.get(id);
       if (!shouldRun(applet)) {
         if (current) await this.halt(id);
         continue;
       }
       // Installed again (an update, or the same version rebuilt): the new files run, not the old process.
-      if (current?.version === version && current.sha256 === applet.record.sha256) continue;
+      if (current?.version === version && current.sha256 === applet.record.sha256) {
+        const change = changeOf(current, this.planOf(applet));
+        if (change === "same") continue;
+        if (change === "proxies") {
+          this.writePlan(current, this.planOf(applet));
+          continue;
+        }
+      }
       if (current) await this.halt(id);
       // One that shows only in the launcher starts when one of its commands opens (views.ts), not at login.
       if (launcherOnly(applet.manifest)) continue;
       await this.launch(applet);
     }
-    // Their commands are in the launcher from now on, running or not (applets/commands.ts).
-    this.options.onInstalled?.(installed.filter(shouldRun));
+    // Their commands are in the launcher from now on, running or not (applets/commands.ts); none of what was taken back.
+    this.options.onInstalled?.(installed.filter(shouldRun).map((applet) => ({ ...applet, manifest: grantedManifest(applet) })));
   }
 
   private paths(applet: InstalledApplet): SandboxPaths {
@@ -172,17 +182,39 @@ export class AppletLauncher {
     };
   }
 
+  /** Its sandbox now: the whole manifest, with only what it still has. */
+  private planOf(applet: InstalledApplet): SandboxPlan {
+    const paths = this.paths(applet);
+    mkdirSync(join(paths.proxyDir, `${applet.manifest.id}.bus`), { recursive: true, mode: 0o700 });
+    return sandboxPlan(applet.manifest, paths, grantedManifest(applet).permissions);
+  }
+
+  /** Writes the plan whole (beside it, then renamed), so the runner never reads half of one. */
+  private writePlan(running: Running, plan: SandboxPlan): void {
+    running.plan = JSON.stringify(plan);
+    writeFileSync(`${running.planPath}.new`, running.plan, { mode: 0o600 });
+    renameSync(`${running.planPath}.new`, running.planPath);
+  }
+
   private async launch(applet: InstalledApplet): Promise<void> {
     const { id, version } = applet.manifest;
     const paths = this.paths(applet);
     ensureSocketDir(this.options.runtimeDir);
     mkdirSync(paths.socketDir, { recursive: true, mode: 0o700 });
-    const stopSocket = serveApplets({ ...this.options.context, path: join(paths.socketDir, "applets.sock"), installed: applet.manifest, maxConnections: 1 });
-    this.running.set(id, { version, sha256: applet.record.sha256, stopSocket });
+    const stopSocket = serveApplets({
+      ...this.options.context,
+      path: join(paths.socketDir, "applets.sock"),
+      installed: applet.manifest,
+      withheld: this.withheld,
+      maxConnections: 1,
+    });
     const plans = join(appletSocketDir(this.options.runtimeDir), "plans");
     mkdirSync(plans, { recursive: true, mode: 0o700 });
     const planPath = join(plans, `${id}.json`);
-    writeFileSync(planPath, JSON.stringify(sandboxPlan(applet.manifest, paths)), { mode: 0o600 });
+    const plan = this.planOf(applet);
+    const running: Running = { version, sha256: applet.record.sha256, stopSocket, bwrap: JSON.stringify(plan.bwrap), plan: "", planPath };
+    this.running.set(id, running);
+    this.writePlan(running, plan);
     // One left from a shell that didn't stop it (a crash) goes first.
     await this.units.stop(unitName(id));
     // The shell went meanwhile: what it stopped stays stopped.

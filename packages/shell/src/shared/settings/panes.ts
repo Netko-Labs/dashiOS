@@ -28,6 +28,7 @@ import {
   MIC,
   MOUSE,
   PERSONA,
+  PUZZLE,
   SHIELD,
   SPARK,
   TRACKPAD,
@@ -44,6 +45,7 @@ export type PaneId =
   | "displays"
   | "desktop-dock"
   | "control-center"
+  | "extensions"
   | "keyboard"
   | "trackpad"
   | "mouse"
@@ -90,7 +92,7 @@ export interface PaneInfo {
 /**
  * As the approved design lists them, in sentence case (VO-1; SE-16: the
  * network pane is Network, Wi-Fi a search word): Appearance, then
- * Accessibility, one click from the top (D1164), to Control Center, then Connect (Network, Bluetooth, Sound), This laptop (Battery &
+ * Accessibility, one click from the top (D1164), to Control Center and Extensions (D1560), then Connect (Network, Bluetooth, Sound), This laptop (Battery &
  * power, Graphics,
  * Keyboard, Trackpad), You (Users, Passwords, Agents, Privacy). The panes it
  * didn't draw join the group they belong to, after the drawn ones:
@@ -104,6 +106,8 @@ export const PANES: readonly PaneInfo[] = [
   { id: "displays", title: "Displays", glyph: DISPLAY, colour: "blue", group: "look" },
   { id: "desktop-dock", title: "Dock & Taskbar", glyph: DOCK, colour: "sky", group: "look" },
   { id: "control-center", title: "Quick controls", glyph: GRID, colour: "overlay", group: "look" },
+  // What you added to Dashi, after Quick controls as the approved board draws it (Extensions.dc.html; D1560).
+  { id: "extensions", title: "Extensions", glyph: PUZZLE, colour: "teal", group: "look" },
   { id: "notifications", title: "Notifications", glyph: BELL, colour: "red", group: "look" },
   { id: "network", title: "Network", glyph: WIFI, colour: "sapphire", group: "connect" },
   { id: "bluetooth", title: "Bluetooth", glyph: BLUETOOTH, colour: "blue", group: "connect" },

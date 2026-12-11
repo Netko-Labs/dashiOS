@@ -68,15 +68,25 @@ export class AddOns {
     return statusOf(entry, this.state.installed, this.dashiVersion, this.catalogs.dashiUrl);
   }
 
-  /** Whether `entry` asks for a permission its installed version wasn't given (or isn't installed: everything is new). */
+  /**
+   * Whether `entry` asks for a permission its installed version wasn't given (or isn't installed:
+   * everything is new). One the person took back was given, and stays taken back after the update.
+   */
   asksForMore(entry: StoreApplet): boolean {
-    const had = new Set(this.state.installed.find((each) => each.manifest.id === entry.manifest.id)?.record.consent ?? []);
+    const record = this.installedOf(entry)?.record;
+    const had = new Set([...(record?.consent ?? []), ...(record?.withheld ?? [])]);
     return consentNames(entry.manifest).some((name) => !had.has(name));
   }
 
-  /** The updates that install by themselves: newer, and asking for nothing new. */
+  private installedOf(entry: StoreApplet): InstalledApplet | undefined {
+    return this.state.installed.find((each) => each.manifest.id === entry.manifest.id);
+  }
+
+  /** The updates that install by themselves: newer, asking for nothing new, and not one the person keeps from updating itself. */
   quietUpdates(): StoreApplet[] {
-    return (this.state.entries ?? []).filter((entry) => this.status(entry).kind === "update" && !this.asksForMore(entry));
+    return (this.state.entries ?? []).filter(
+      (entry) => this.status(entry).kind === "update" && !this.asksForMore(entry) && this.installedOf(entry)?.record.autoUpdate !== false,
+    );
   }
 
   /** Installs (or updates) one; the person allowed exactly what its manifest asks. */

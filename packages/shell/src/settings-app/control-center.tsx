@@ -7,13 +7,14 @@
  * embedded): remove a tile with its "−", click it to switch its size, drag
  * to move it, add from the list under it (applets' controls under their
  * applet's name); Done keeps it, Cancel or Esc throws the edits away, Reset
- * puts the default back. The sliders' shape is one choice here, and the
- * applets that offer controls are listed with what they offer. The layout
+ * puts the default back. The sliders' shape is one choice here; which of
+ * each applet's tiles are in it is chosen in Settings › Extensions (D1563),
+ * one row here leads there. The layout
  * is this machine's (control-center/layout-store.ts), so the panel follows
  * at once.
  */
 
-import { Button, InkFill, OPACITY, RADIUS, SPACE, TYPE, useControlColors, WEIGHT } from "@dashi/ui";
+import { Button, InkFill, OPACITY, RADIUS, SPACE, TextLink, TYPE, useControlColors, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { useState, useSyncExternalStore } from "react";
 import { type AppletTile, isAppletTile } from "../control-center/applet-tiles.ts";
@@ -23,10 +24,9 @@ import { PUZZLE } from "../control-center/glyphs.ts";
 import { ControlCenterPanel, type ControlCenterProps, useLayout } from "../control-center/index.ts";
 import { type Layout, type Placed, pack, shown } from "../control-center/layout.ts";
 import { Caption, Group } from "../shared/cards/index.ts";
+import { type PaneId, paneTitle } from "../shared/settings/index.ts";
 import { appletOffers, MINIATURE, miniatureFrame, miniatureHeight } from "./lib/heroes.ts";
-import { Row as Item } from "./lib/row.tsx";
 import { Setting } from "./lib/setting.tsx";
-import { Spot } from "./spot.tsx";
 import { Choices, Hero, Page } from "./ui.tsx";
 
 export type ControlCenterEditor = Omit<ControlCenterProps, "page" | "onPage" | "onClose" | "embedded">;
@@ -148,8 +148,7 @@ export function withSliders(layout: Layout, isSlider: (id: string) => boolean, s
 const NO_TILE_LIST: readonly AppletTile[] = [];
 const NO_TILES = { subscribe: () => () => {}, getSnapshot: () => NO_TILE_LIST };
 
-function EditorPane({ editor }: { editor: ControlCenterEditor }) {
-  const colors = useControlColors();
+function EditorPane({ editor, show }: { editor: ControlCenterEditor; show: (pane: PaneId) => void }) {
   const controls = useControls(editor);
   const layout = useLayout(editor.layout);
   const [editing, setEditing] = useState(false);
@@ -190,29 +189,27 @@ function EditorPane({ editor }: { editor: ControlCenterEditor }) {
         )}
       </Group>
       {applets.length > 0 && (
-        <Spot id="control-center/applets" cards>
-          <Group testID="cc-applets">
-            {appletOffers(applets).map((offer) => (
-              <Item
-                key={offer.applet}
-                testID={`cc-applet:${offer.applet}`}
-                label={offer.applet}
-                detail={offer.titles.join(" · ")}
-                glyph={applets.find((tile) => tile.appletName === offer.applet)?.glyph ?? PUZZLE}
-              >
-                <Text style={{ fontSize: TYPE.panel.body.size, color: colors.muted }}>
-                  {offer.titles.length === 1 ? "1 control" : `${offer.titles.length} controls`}
-                </Text>
-              </Item>
-            ))}
-          </Group>
-        </Spot>
+        <Group testID="cc-applets">
+          {/* Which of each applet's tiles are here moved to Settings › Extensions (D1563): one place per applet. */}
+          <Setting
+            id="control-center/applets"
+            testID="cc-applets:extensions"
+            glyph={PUZZLE}
+            detail={appletOffers(applets)
+              .map((offer) => offer.applet)
+              .join(" · ")}
+          >
+            <TextLink look="panel" testID="cc-applets:open" label={paneTitle("extensions")} onPress={() => show("extensions")} />
+          </Setting>
+        </Group>
       )}
       <Caption>Right-click Quick controls to edit it in place too. Tiles for what this computer lacks are left out, and come back where they were.</Caption>
     </>
   );
 }
 
-export function ControlCenterPane({ editor }: { editor: ControlCenterEditor | null }) {
-  return <Page title="Quick controls">{editor ? <EditorPane editor={editor} /> : <Caption>Quick controls starts with the menu bar.</Caption>}</Page>;
+export function ControlCenterPane({ editor, show = () => {} }: { editor: ControlCenterEditor | null; show?: (pane: PaneId) => void }) {
+  return (
+    <Page title="Quick controls">{editor ? <EditorPane editor={editor} show={show} /> : <Caption>Quick controls starts with the menu bar.</Caption>}</Page>
+  );
 }

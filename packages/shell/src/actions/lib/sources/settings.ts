@@ -138,7 +138,11 @@ async function direct(row: RowDef, value: SettingValue, deps: SettingsDeps): Pro
   return ok(changedWords(row, value, true));
 }
 
-/** Every pane, opening System Settings there. */
+/** Extensions' pane opens on one of them: `dashi://settings/extensions?item=<applet id>` (Packages' Manage row). */
+const ITEM_PANES: ReadonlySet<string> = new Set(["extensions"]);
+const ITEM = { type: "string", description: "The applet's id: the pane opens on it." } as const;
+
+/** Every pane, opening System Settings there; Extensions on one of them when `item` says which. */
 export function paneActions(open: SettingsDeps["open"]): ActionDef[] {
   return PANES.map(
     (pane): ActionDef => ({
@@ -147,16 +151,17 @@ export function paneActions(open: SettingsDeps["open"]): ActionDef[] {
       description: "Settings",
       keywords: { en: [...pane.id.split("-"), ...(PANE_KEYWORDS[pane.id] ?? []), "settings"] },
       kind: "open",
-      properties: {},
+      properties: ITEM_PANES.has(pane.id) ? { item: ITEM } : {},
       scope: null,
       readOnly: true,
       destructive: false,
       who: "person",
       source: "settings",
       place: { pane: pane.id },
-      check: () =>
+      check: (args) =>
         ready(async () => {
-          open(pane.id);
+          const item = ITEM_PANES.has(pane.id) && typeof args.item === "string" && args.item !== "" ? args.item : undefined;
+          open(pane.id, item);
           return ok(`${pane.title} is open.`);
         }),
     }),

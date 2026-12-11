@@ -1,5 +1,6 @@
 /**
- * An extension's Settings… (store-v2 frame S5), from its Installed row: its
+ * An extension's Settings… (store-v2 frame S5), from its row in Packages'
+ * Installed and from Settings › Extensions (on its own surface there): its
  * accounts (settings-account.tsx), its preferences as Dashi keeps them (words,
  * switches, a choice; a secret only as "kept in your keyring", with Change…
  * and Forget), its commands, and what it can reach, in the consent sheet's
@@ -8,11 +9,12 @@
  */
 
 import { appletDataRoot, describePermission, type InstalledApplet, type Manifest, type Preference, type PreferenceValue } from "@dashi/applet";
-import { Button, Choices, FormSheet, Group, Row, SPACE, Switch, TextField, TYPE, useColors } from "@dashi/ui";
+import { Button, Choices, FormSheet, Group, Row, type SheetPlace, SPACE, Switch, TextField, TYPE, useColors } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useEffect, useMemo, useState } from "react";
-import { ExtensionAccounts, PreferenceStore } from "../../../../src/shared/extension-settings/index.ts";
-import { AccountSetting } from "./settings-account.tsx";
+import { ExtensionAccounts } from "./accounts.ts";
+import { AccountSetting } from "./lib/settings-account.tsx";
+import { PreferenceStore } from "./preferences.ts";
 
 const SHEET_WIDTH = 520;
 /** A preference's field at the row's end. */
@@ -68,7 +70,18 @@ function PreferenceSetting({
 }
 
 /** The sheet for one installed extension; `onClose` when it is done. */
-export function ExtensionSettingsSheet({ applet, openUrl, onClose }: { applet: InstalledApplet; openUrl: (url: string) => void; onClose: () => void }) {
+export function ExtensionSettingsSheet({
+  applet,
+  openUrl,
+  onClose,
+  place,
+}: {
+  applet: InstalledApplet;
+  openUrl: (url: string) => void;
+  onClose: () => void;
+  /** "screen" on a surface of its own (Settings, a shell window). */
+  place?: SheetPlace;
+}) {
   const colors = useColors();
   const { manifest } = applet;
   const [round, setRound] = useState(0);
@@ -89,6 +102,7 @@ export function ExtensionSettingsSheet({ applet, openUrl, onClose }: { applet: I
       width={SHEET_WIDTH}
       title={`${manifest.name} settings`}
       buttons={[{ label: "Done", testID: "extension-settings:done", kind: "primary", cancel: true, onPress: onClose }]}
+      {...(place ? { place } : {})}
     >
       <Text style={{ fontSize: TYPE.secondary.size, color: colors.textMuted }}>{`Version ${manifest.version}`}</Text>
       <Group testID="extension-settings:rows">

@@ -28,8 +28,10 @@ import { registerPaneEntries } from "../settings-app/search.ts";
 import { createPaneServices, type PaneServices } from "../settings-app/services.ts";
 import { type SetupAssistant, startSetupAssistant } from "../setup/index.ts";
 import { systemClipboard } from "../shared/clipboard/index.ts";
+import type { SoftwareOpener } from "../software/index.ts";
 import type { VoiceParts } from "../voice/index.ts";
 import type { Desktops } from "./desktop.ts";
+import { extensionsPane } from "./lib/extensions-pane.tsx";
 import type { Switches } from "./notices.ts";
 import type { LateParts } from "./parts.ts";
 import type { Late, Services } from "./services.ts";
@@ -112,6 +114,15 @@ export interface SettingsWindows {
   setupAssistant: SetupAssistant;
 }
 
+/** Packages, for Settings › Extensions' "Get more in Packages": brought forward, or started on a page. */
+function packagesOpener({ stores, late }: SettingsWindowNeeds): SoftwareOpener {
+  return {
+    windows: () => stores.toplevels.getSnapshot(),
+    activate: (id) => stores.toplevels.act(id, "activate"),
+    openWith: (appId, env) => late.get("openWith")(appId, env),
+  };
+}
+
 /**
  * System Settings: from the Dashi menu, ❖, and the launcher (settings-app/). It registers itself as a
  * shell app, so it comes before the catalogs. Then the Setup Assistant, and Dark Mode by the time of day.
@@ -129,9 +140,10 @@ export function startSettingsWindows(needs: SettingsWindowNeeds): SettingsWindow
     },
     set: (off) => settingsStore.patch("touchpad", { off: off ? true : undefined }),
   });
-  // Control Center's stores for Settings › Control Center, once the menus have made them.
+  // Control Center's stores for Settings › Control Center, once the menus have made them; Settings › Extensions' source.
   const settingsApp = startSettingsApp({
     controlCenter: () => late.peek("controlCenterEditor") ?? null,
+    extensions: extensionsPane(packagesOpener(needs)),
     compositor,
     displays: desktops.displays,
     settings: settingsStore,
@@ -168,7 +180,6 @@ export function startSettingsWindows(needs: SettingsWindowNeeds): SettingsWindow
   });
   late.set("settingsApp", settingsApp);
   services.add("settings app", () => settingsApp.close());
-
   // The Setup Assistant: at a person's first login, and from Settings > About and the launcher (setup/).
   // The launcher finds each Settings pane ("display" opens Displays).
   registerPaneEntries((pane) => settingsApp.open(pane));

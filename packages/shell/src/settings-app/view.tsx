@@ -29,6 +29,7 @@ import { BluetoothPane } from "./lib/panes/bluetooth.tsx";
 import { DateTimePane } from "./lib/panes/date-time.tsx";
 import { DesktopDockPane } from "./lib/panes/desktop-dock.tsx";
 import { DisplaysPane } from "./lib/panes/displays.tsx";
+import { ExtensionsPane } from "./lib/panes/extensions.tsx";
 import { GraphicsPane } from "./lib/panes/graphics.tsx";
 import { LanguageRegionPane } from "./lib/panes/language-region.tsx";
 import { LockScreenPane } from "./lib/panes/lock-screen.tsx";
@@ -88,6 +89,11 @@ function NoService({ title, testID, note }: { title: string; testID: string; not
 }
 const AGAIN = "Log out and in again to start it.";
 
+function Displays({ ctx }: { ctx: PaneContext }) {
+  const { screens, settings, services } = ctx;
+  return <DisplaysPane screens={screens} settings={settings} laptop={services.laptop} refresh={services.refresh} devices={services.devices} />;
+}
+
 function Keyboard({ ctx }: { ctx: PaneContext }) {
   return (
     <KeyboardPane
@@ -121,17 +127,11 @@ function Pane({ id, ctx }: { id: PaneId; ctx: PaneContext }) {
     case "wallpaper":
       return <WallpaperPane settings={ctx.settings} chooser={ctx.chooser} showInFiles={ctx.showInFiles} />;
     case "displays":
-      return (
-        <DisplaysPane
-          screens={ctx.screens}
-          settings={ctx.settings}
-          laptop={ctx.services.laptop}
-          refresh={ctx.services.refresh}
-          devices={ctx.services.devices}
-        />
-      );
+      return <Displays ctx={ctx} />;
     case "control-center":
-      return <ControlCenterPane editor={ctx.controlCenter?.() ?? null} />;
+      return <ControlCenterPane editor={ctx.controlCenter?.() ?? null} show={ctx.show} />;
+    case "extensions":
+      return <ExtensionsPane source={ctx.extensions ?? null} controls={ctx.controlCenter?.() ?? null} />;
     case "desktop-dock":
       return <DesktopDockPane />;
     case "keyboard":

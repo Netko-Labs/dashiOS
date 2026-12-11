@@ -317,6 +317,10 @@ shell → applet  {"type":"control-action","id":"lid","action":"toggle","on":fal
   consent sheet) grants nothing else: a control can only do what the
   applet's other permissions allow. A manifest that declares controls
   without it doesn't parse.
+- **Which are added** is chosen in Control Center's edit mode or in Settings ›
+  Extensions, on the applet's page (Where it shows › Control Center tiles,
+  one switch per tile; decisions.md D1563). Settings › Quick controls only
+  names them and links there.
 
 From `defineApplet`, `applet.controls`:
 
@@ -461,9 +465,57 @@ permissions need one, then bubblewrap with the arguments
 - with any `hardware.*` permission, `/sys/class/hwmon` and
   `/sys/class/power_supply` read-only (the sensors);
 - the proxy's sockets and the folders, as its permissions say; nothing else.
+  The proxy's sockets are in a folder of their own
+  (`$XDG_RUNTIME_DIR/dashi-applets/proxy/<id>.bus/`, `session` and `system`),
+  bound whole at `/run/applet/bus`, with the usual addresses linked to it, so a
+  proxy started again on the same paths is the one the applet reaches at once.
 
 The launcher watches the folder: what the store installs, updates, disables,
 or removes is started, restarted, or stopped.
+
+### Taking one back
+
+Settings › Extensions lists every installed applet, launcher extension and
+widget, and each one's permissions as switches (`src/applets/manage.ts`,
+`settings-app/lib/panes/extensions*.tsx`; decisions.md D1560 to D1569). A
+switch turned off writes the name to `install.json`'s `withheld` (a subset of
+`consent`), and it is refused from that moment, not after a restart:
+
+- **What the shell answers** (`power.mode`, `controls`, `launcher.commands`,
+  an account's key): the applets channel asks the launcher's `WithheldStore`
+  on every message (`src/applets/lib/withheld.ts`). The open connection lets go
+  of what it had (no more power messages, its tiles leave Control Center, its
+  commands leave the launcher) and refuses each later ask with an `error`
+  ("… the person took this permission back in Settings › Extensions"); the
+  connection stays open.
+- **What goes through the proxies** (`notifications`, `hardware.*`,
+  `dbus.*:NAME`, `network:HOST`): the launcher writes the new plan beside the
+  running one, and `bin/dashi-applet-run.ts`, which follows its plan file,
+  starts `xdg-dbus-proxy` (or the network proxy) again on the same sockets with
+  the smaller rules. A name the applet still asks for but may no longer call
+  stays seen (`--see=NAME`), so a call to it is refused with
+  `org.freedesktop.DBus.Error.AccessDenied`, the error any permission denied
+  gives, not as a service that vanished. An applet that already handles a
+  denial (ASUS Control says "Not allowed.") keeps running.
+- **What shapes the sandbox** (a folder, `network`, the last `hardware.*`
+  scope, which takes `/sys/class/hwmon` and `power_supply` with it): bubblewrap
+  can't change a running sandbox, so the launcher stops the applet and starts
+  it again without it, at once (`changeOf` in `launcher.ts`).
+
+Turning a switch on again asks first, on the consent sheet as on the first
+install ("Allow “ASUS Control” again?"); only a yes clears it from `withheld`.
+An update keeps what was taken back (of what the new version still asks for),
+turned off, and `autoUpdate: false` (`carriedChoices`); a new version that asks
+for a name the person took back counts as asking for more, so it is never
+installed by itself.
+
+The limit (decisions.md D1564): the proxy filters by method, so a permission
+is taken back whole, never a knob of it. `hardware.power` and
+`hardware.tuning` share `Set` and `SetMany`: taking back tuning while power
+stays leaves those two callable (dashi-hardware's polkit `tune` action still
+asks for the password before any tuning knob changes), and only
+`SetCurveOptimizer`, `ConfirmTuning` and `ClearSavedTuning` go. Telling knobs
+apart needs dashi-hardware to know the caller's permissions, as above.
 
 ## From TypeScript (Bun): @dashi/applet
 

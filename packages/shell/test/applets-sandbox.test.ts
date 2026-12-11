@@ -3,8 +3,9 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type Manifest, parseManifest, permissionName, readInstalled } from "@dashi/applet";
-import { AppletLauncher, userFolders } from "../src/applets/launcher.ts";
+import { AppletLauncher } from "../src/applets/launcher.ts";
 import { busRules, HARDWARE_BUS_NAME, INSIDE, type SandboxPaths, sandboxPlan, unitName } from "../src/applets/lib/sandbox.ts";
+import { userFolders } from "../src/applets/lib/user-folders.ts";
 import { SESSION_TARGET, startCommand, stopNowCommand, type Units } from "../src/applets/units.ts";
 import { ExtrasStore } from "../src/extras/index.ts";
 
@@ -85,12 +86,13 @@ test("notifications: the session bus through the proxy, talking to Notifications
   const { bwrap, proxy } = sandboxPlan(manifest(["notifications"]), PATHS);
   expect(proxy?.args).toEqual([
     "unix:path=/run/user/1000/bus",
-    "/run/user/1000/dashi-applets/proxy/dev.example.weather.session",
+    "/run/user/1000/dashi-applets/proxy/dev.example.weather.bus/session",
     "--filter",
     "--talk=org.freedesktop.Notifications",
   ]);
-  expect(binds(bwrap, "--ro-bind")).toContainEqual(["/run/user/1000/dashi-applets/proxy/dev.example.weather.session", "/run/user/1000/bus"]);
-  expect(envOf(bwrap).get("DBUS_SESSION_BUS_ADDRESS")).toBe("unix:path=/run/user/1000/bus");
+  // The folder, not the socket: a proxy started again with less shows inside at once.
+  expect(binds(bwrap, "--ro-bind")).toContainEqual(["/run/user/1000/dashi-applets/proxy/dev.example.weather.bus", INSIDE.busDir]);
+  expect(envOf(bwrap).get("DBUS_SESSION_BUS_ADDRESS")).toBe(`unix:path=${INSIDE.busDir}/session`);
   expect(envOf(bwrap).has("DBUS_SYSTEM_BUS_ADDRESS")).toBe(false);
 });
 
@@ -120,22 +122,22 @@ test("hardware: the system bus through the proxy, dashi-hardware's methods for t
   // Never --talk to dashi-hardware: only the calls listed.
   expect([...sensors, ...power, ...fans, ...tuning].some((rule) => rule.startsWith(`--talk=${HARDWARE_BUS_NAME}`))).toBe(false);
   const { bwrap } = sandboxPlan(manifest(["hardware.power"]), PATHS);
-  expect(binds(bwrap, "--ro-bind")).toContainEqual(["/run/user/1000/dashi-applets/proxy/dev.example.weather.system", INSIDE.systemBus]);
+  expect(binds(bwrap, "--ro-bind")).toContainEqual(["/run/user/1000/dashi-applets/proxy/dev.example.weather.bus", INSIDE.busDir]);
   // The sensors, read-only, with any hardware scope; not without one.
   expect(binds(bwrap, "--ro-bind-try")).toContainEqual(["/sys/class/hwmon", "/sys/class/hwmon"]);
   expect(binds(sandboxPlan(manifest([]), PATHS).bwrap, "--ro-bind-try")).not.toContainEqual(["/sys/class/hwmon", "/sys/class/hwmon"]);
-  expect(envOf(bwrap).get("DBUS_SYSTEM_BUS_ADDRESS")).toBe(`unix:path=${INSIDE.systemBus}`);
+  expect(envOf(bwrap).get("DBUS_SYSTEM_BUS_ADDRESS")).toBe(`unix:path=${INSIDE.busDir}/system`);
 });
 
 test("a named service: that bus, that name", () => {
   const { proxy } = sandboxPlan(manifest(["dbus.system:xyz.ljones.Asusd", "dbus.session:org.example.Sync"]), PATHS);
   expect(proxy?.args).toEqual([
     "unix:path=/run/user/1000/bus",
-    "/run/user/1000/dashi-applets/proxy/dev.example.weather.session",
+    "/run/user/1000/dashi-applets/proxy/dev.example.weather.bus/session",
     "--filter",
     "--talk=org.example.Sync",
     "unix:path=/run/dbus/system_bus_socket",
-    "/run/user/1000/dashi-applets/proxy/dev.example.weather.system",
+    "/run/user/1000/dashi-applets/proxy/dev.example.weather.bus/system",
     "--filter",
     "--talk=xyz.ljones.Asusd",
   ]);

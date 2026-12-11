@@ -18,13 +18,13 @@ import { APPLET_LIMITS, type Applet, type AppletShellMessage, type Manifest, PRO
 import { nameApplet } from "../../apps.ts";
 import type { ExtraActions, ExtraMenuRow, ExtrasStore } from "../../extras/index.ts";
 import { LineBuffer } from "../../shared/io/index.ts";
-import type { AppletCommands, CommandMessage } from "../commands.ts";
-import type { AppletControls } from "../controls.ts";
+import type { CommandMessage } from "../commands.ts";
 import { type AppletPower, attachPower, mayChoosePower } from "../power.ts";
-import type { ExtensionViews } from "../views.ts";
+import { Attached } from "./attached.ts";
 import type { AppletContext, Wire } from "./connection-context.ts";
 import { appletExtra, appletRows, chosen, sameManifest } from "./extra.ts";
 import { PopoverSlot } from "./popover-slot.ts";
+import { followWithheld, TAKEN_BACK } from "./withheld.ts";
 
 /** Messages a connection may send in one second before it is cut off (a clock ticking once a second is far fewer). */
 export const MAX_RATE = 30;
@@ -49,14 +49,7 @@ export class AppletConnection implements ExtraActions {
   private dev = false;
   private manifest: Manifest | null = null;
   private readonly popover: PopoverSlot;
-  /** Its side of the launcher's commands, from a version 3 hello on. */
-  private commands: ReturnType<AppletCommands["attach"]> | null = null;
-  /** Stops telling it the power mode; set from a version 4 hello with `power.mode` on. */
-  private stopPower: (() => void) | null = null;
-  /** Its commands' views, from a version 6 hello on (views.ts). */
-  private views: ReturnType<ExtensionViews["attach"]> | null = null;
-  /** Its controls in Control Center, from a version 5 hello with `controls` on. */
-  private controls: ReturnType<AppletControls["attach"]> | null = null;
+  private readonly attached = new Attached();
   private readonly extras: ExtrasStore;
   private readonly now: () => number;
   private readonly parse: typeof parseAppletMessage;
@@ -117,14 +110,7 @@ export class AppletConnection implements ExtraActions {
     if (this.closed) return;
     this.closed = true;
     this.popover.close();
-    this.commands?.detach();
-    this.commands = null;
-    this.views?.detach();
-    this.views = null;
-    this.stopPower?.();
-    this.stopPower = null;
-    this.controls?.detach();
-    this.controls = null;
+    this.attached.detachAll();
     if (this.version >= 2) void this.context.grants?.forget(this.pid).catch(() => {});
     this.extras.dropWhere((extra) => extra.key.startsWith(this.prefix));
     this.applets.clear();
@@ -194,14 +180,15 @@ export class AppletConnection implements ExtraActions {
       case "pop":
       case "toast":
       case "close": {
-        if (!this.views) return this.refuse(`${message.type}: this applet has no views`);
-        const refused = this.views.receive(message);
+        if (!this.attached.views) return this.refuse(`${message.type}: this applet has no views`);
+        const refused = this.attached.views.receive(message);
         return refused === null ? undefined : this.refuse(refused);
       }
       case "control": {
-        if (!this.controls) return this.refuse("control: declare it in applet.json’s controls, with the “controls” permission");
+        if (this.taken("controls")) return this.refuse(`control: ${TAKEN_BACK}`);
+        if (!this.attached.controls) return this.refuse("control: declare it in applet.json’s controls, with the “controls” permission");
         const { type: _type, ...update } = message;
-        const refused = this.controls.receive(update);
+        const refused = this.attached.controls.receive(update);
         return refused === null ? undefined : this.refuse(refused);
       }
       case "remove":
@@ -226,13 +213,15 @@ export class AppletConnection implements ExtraActions {
   }
 
   private command(message: CommandMessage): void {
-    if (!this.commands) return this.refuse(`${message.type === "dismiss-view" ? "dismiss" : message.type}: this applet has no commands`);
-    this.commands.receive(message);
+    if (this.taken("launcher.commands")) return this.refuse(`${message.type}: ${TAKEN_BACK}`);
+    if (!this.attached.commands) return this.refuse(`${message.type === "dismiss-view" ? "dismiss" : message.type}: this applet has no commands`);
+    this.attached.commands.receive(message);
   }
 
   /** An ask for Automatic or a mode: a pick, as in Control Center, when its manifest says `power.mode`. */
   private askPower(choice: Parameters<AppletPower["choose"]>[0]): void {
     if (!mayChoosePower(this.context.installed ?? this.manifest)) return this.refuse("power: add “power.mode” to applet.json’s permissions");
+    if (this.taken("power.mode")) return this.refuse(`power: ${TAKEN_BACK}`);
     const power = this.context.power;
     if (!power) return this.refuse("power: this machine has no power modes");
     const refused = power.choose(choice);
@@ -259,7 +248,7 @@ export class AppletConnection implements ExtraActions {
     this.send({ type: "welcome", protocol: this.version });
     // Its commands are carried out on this connection (commands.ts); an installed one's are as installed.
     if (this.version >= 3 && manifest.commands.length > 0 && this.context.commands) {
-      this.commands = this.context.commands.attach({
+      this.attached.commands = this.context.commands.attach({
         manifest: installed ?? manifest,
         dev: this.dev,
         send: (message) => this.send(message),
@@ -268,16 +257,24 @@ export class AppletConnection implements ExtraActions {
     }
     // Its commands' views (an installed one's as installed), drawn by the launcher from their trees.
     if (this.version >= 6 && manifest.commands.length > 0 && this.context.views)
-      this.views = this.context.views.attach({ manifest: installed ?? manifest, send: (message) => this.send(message) });
+      this.attached.views = this.context.views.attach({ manifest: installed ?? manifest, send: (message) => this.send(message) });
     // The power mode now, and on every change, for an applet that asked for it (an installed one as installed).
     if (this.version >= 4 && this.context.power && mayChoosePower(installed ?? manifest)) {
-      this.stopPower = attachPower(this.context.power, (state) => this.send({ type: "power", ...state }));
+      this.attached.stopPower = attachPower(this.context.power, (state) => this.send({ type: "power", ...state }));
     }
     // Its controls (an installed one's as installed): their state comes in, presses go out.
     const declared = installed ?? manifest;
     if (this.version >= 5 && this.context.controls && declared.controls.length > 0 && declared.permissions.some((each) => each.kind === "controls")) {
-      this.controls = this.context.controls.attach({ manifest: declared, send: (message) => this.send(message) });
+      this.attached.controls = this.context.controls.attach({ manifest: declared, send: (message) => this.send(message) });
     }
+    // What the person takes back from now on is let go of at once; what was taken back already, now.
+    const drop = (name: string): void => this.attached.drop(name);
+    this.attached.stopWithheld = this.context.withheld ? followWithheld(this.context.withheld, declared.id, drop) : null;
+  }
+
+  /** Whether the person took `name` back (an installed applet's, in Settings › Extensions). */
+  private taken(name: string): boolean {
+    return this.manifest !== null && (this.context.withheld?.has(this.manifest.id, name) ?? false);
   }
 
   private refuse(error: string): void {

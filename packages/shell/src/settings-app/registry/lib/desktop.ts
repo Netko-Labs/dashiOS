@@ -34,9 +34,9 @@ export const DESKTOP_ROWS = [
   },
   {
     id: "control-center/applets",
-    title: "Applets' controls",
-    detail: "Controls that programs in the menu bar offer, drawn by Dashi.",
-    keywords: ["applet controls", "applets"],
+    title: "Applets’ tiles",
+    detail: "Which of each applet’s tiles are here: chosen in Settings › Extensions.",
+    keywords: ["applet controls", "applets", "applet tiles"],
     kind: "value",
   },
 
