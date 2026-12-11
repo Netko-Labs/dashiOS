@@ -13829,3 +13829,32 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   right, floating), whose screenshots are the proof. A headless test would need a unified-chrome
   client in the test support, which doesn't exist yet.
 - **Undo:** n/a.
+
+### D1546. [dark-lights] A unified window's shapes sleep in an ink read off what is under them
+
+- **Date:** 2026-12-11. `v10/dark-lights` (Toasti's design review, item `dark-lights`, picked Do; its
+  "after" mockup: light shapes on Toasti's Dark glass, 4.8:1). **Changes design.html's Title bars
+  table.**
+- **Question:** the shapes sleep in the desktop mode's sub. An app keeps its own appearance (Toasti in
+  Dark on a Light desktop) and its own tint on its glass, so they can vanish: `#62657C` on Toasti's
+  Dark glass `#6D6C6C` is 1.10:1 (`dashi-0.10.0-review/67-lights-follow/11-dark-lights-crops.png`).
+  Even the night's sub `#A9AFC6` is 2.35:1 there.
+- **Choice:** the compositor looks. Once a unified window's drawing rests 150 ms after a frame (or its
+  lights move), and at most once a second while it keeps drawing, it renders the lights' 76 × row
+  area as the screen shows it (the capture path, a picture a few thousand pixels big, read back off
+  the GPU) and leaves out the band the shapes cover, grown. From the darker and the lighter tenth of
+  what is left it keeps the first ink that holds 3:1 against both: the mode's sub (so a window in its
+  mode doesn't change), the other mode's sub, milk `#F4F5F8`, smoke `#1F1F23` (Ristretto's tile
+  faces); none does (half black, half white): the nearest. Faint behind a window not in front: the
+  mode's faint, or milk or smoke at 55 %. Lit shapes, geometry, hit areas and the protocol are
+  unchanged; no pebble (D1450 stands: the owner found it ugly). Title bars the compositor draws keep
+  their mode's colours: it draws their ground.
+- **Why:** the brief asked for a pick against what is actually behind the lights; only the compositor
+  sees that (the app's tint over its glass over whatever is behind the window), and asking the app
+  would change the protocol. Milk and smoke cross at about 3.9:1, so any one colour gets 3:1.
+- **Cost:** a small offscreen render and readback per window when its drawing rests (none while it
+  is still); a window moved by the person over a new backdrop is read when its app draws again (Toasti
+  does when its glass's tone changes). The ink follows a frame or two after the change that calls for
+  it. A backdrop with strong detail under the shapes can still fall short; the nearest ink is used.
+- **Undo:** drop `wm/lights_ink.rs`, `titlebar/ink.rs` and `Look::ink`; the shapes go back to the
+  mode's sub.

@@ -93,6 +93,8 @@ impl Windows {
             sheet_top: None,
             used: 0,
             depth: Default::default(),
+            lights_ink: None,
+            lights_watch: Default::default(),
         });
         id
     }

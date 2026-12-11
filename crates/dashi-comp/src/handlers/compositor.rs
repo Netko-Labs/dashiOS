@@ -84,6 +84,9 @@ impl CompositorHandler for Dashi {
                 self.window_drew(id);
             }
             self.update_decor(&root);
+            if drew {
+                self.lights_backdrop_changed(&root);
+            }
             self.update_icon(&root);
             self.place_when_drawn(&root);
         }

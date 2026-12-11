@@ -90,6 +90,7 @@ impl Dashi {
             start_time: Instant::now(),
             wakes: crate::wakes::Wakes::default(),
             decor_scale: 1,
+            lights_reading: false,
             socket_name,
             display_handle: dh,
             loop_handle,

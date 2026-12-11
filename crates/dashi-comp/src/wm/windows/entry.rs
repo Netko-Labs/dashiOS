@@ -71,6 +71,11 @@ pub(crate) struct Entry {
     pub used: u64,
     /// Its shadow and edge as last drawn (render/depth/).
     pub depth: crate::render::depth::Cache,
+    /// A unified window's lights at rest, in an ink read off what is under
+    /// them (wm/lights_ink.rs); None until read.
+    pub lights_ink: Option<titlebar::ink::Ink>,
+    /// When what is under its lights is read again.
+    pub lights_watch: crate::wm::LightsWatch,
 }
 
 impl Entry {

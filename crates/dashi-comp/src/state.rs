@@ -46,6 +46,8 @@ pub(crate) struct Dashi {
     pub wakes: crate::wakes::Wakes,
     /// The scale title bars are drawn at for the view being built (wm/decor.rs).
     pub decor_scale: i32,
+    /// A timer reads what is under unified windows' lights (wm/lights_ink.rs).
+    pub lights_reading: bool,
     pub socket_name: OsString,
     pub display_handle: DisplayHandle,
     pub loop_handle: LoopHandle<'static, Dashi>,
