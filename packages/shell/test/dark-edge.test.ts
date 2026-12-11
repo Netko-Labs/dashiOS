@@ -17,7 +17,7 @@ const must = (key: string): Dashicon => {
 
 /** The edge's stroke in a picture: its width, or null when there is none. */
 const edgeOf = (svg: string): number | null => {
-  const match = /stroke="#FFFFFF" stroke-opacity="0\.12" stroke-width="([\d.]+)"/.exec(svg);
+  const match = new RegExp(`stroke="#FFFFFF" stroke-opacity="${ICON_EDGE.dark.alpha}" stroke-width="([\\d.]+)"`).exec(svg);
   return match ? Number(match[1]) : null;
 };
 
@@ -30,7 +30,7 @@ describe("the icon's edge by night (IC-10)", () => {
         // The squircle spans 896 units over `size × scale` device pixels: one pixel is 896 / (size × scale) units.
         expect(edgeOf(svg)).toBeCloseTo((2 * 896 * ICON_EDGE.devicePx) / (size * scale), 2);
         // Inside the tile's clip, over the object: the line is the last thing the clip holds.
-        expect(svg).toMatch(/<g clip-path="url\(#terminal-dark-v2-tc\)">.*stroke-opacity="0\.12"[^>]*\/><\/g>/);
+        expect(svg).toMatch(/<g clip-path="url\(#terminal-dark-v2-tc\)">.*stroke-opacity="0\.22"[^>]*\/><\/g>/);
       }
     }
   });
