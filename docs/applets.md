@@ -313,7 +313,7 @@ shell → applet  {"type":"control-action","id":"lid","action":"toggle","on":fal
   dimmed, and a press starts the applet again (its unit, if it may run here)
   rather than reaching it. An applet in development has its tiles in Add
   only while it is connected.
-- **The permission** `controls` ("Add controls to Control Center" on the
+- **The permission** `controls` ("Quick controls · Adds its tiles" on the
   consent sheet) grants nothing else: a control can only do what the
   applet's other permissions allow. A manifest that declares controls
   without it doesn't parse.
@@ -401,12 +401,12 @@ the authority; `packages/applet/manifest.schema.json` is the same for editors.
 | `network:HOST` | Talk to HOST, and no other address | no network of its own: a proxy outside the sandbox lets through HTTPS to HOST only (docs/launcher-extensions.md, "Permissions"; decisions.md D463) |
 | `notifications` | Show notifications | the session bus through `xdg-dbus-proxy`, talking only to `org.freedesktop.Notifications` |
 | `hardware.sensors` | Read temperatures, fan speeds and power draw | the system bus through the proxy, calling only dashi-hardware's `Describe`, `Get`, `GetFanCurve`, `CurveOptimizer`, `BootGuard`, `Slash`, and hearing `Changed` |
-| `hardware.power` | Change the power mode, battery charge limit and processor boost | the above, and `Set`, `SetMany` |
-| `hardware.lighting` | Change the keyboard and lid lights | the above, and `Set`, `SetSlash` |
-| `hardware.fans` | Change fan curves (asks for your password) | the above, and `SetFanCurve`, `ResetFanCurves` |
-| `hardware.tuning` | Change power limits and undervolt the processor (asks for your password) | the above, and `Set`, `SetMany`, `SetCurveOptimizer`, `ConfirmTuning`, `ClearSavedTuning` |
+| `hardware.power` | Power mode · Switch the power mode, the charge limit and processor boost | the above, and `Set`, `SetMany` |
+| `hardware.lighting` | Lights · The keyboard’s and the lid’s | the above, and `Set`, `SetSlash` |
+| `hardware.fans` | Fans · Set fan curves · asks for your password each time | the above, and `SetFanCurve`, `ResetFanCurves` |
+| `hardware.tuning` | Tuning · Power limits and the Curve Optimizer · asks for your password | the above, and `Set`, `SetMany`, `SetCurveOptimizer`, `ConfirmTuning`, `ClearSavedTuning` |
 | `power.mode` | See and choose the power mode, Automatic included | nothing more: the shell answers it on the applets socket ([Version 4](#version-4-the-power-mode)) |
-| `controls` | Add controls to Control Center | nothing more: Dashi draws the tiles the manifest declares ([Version 5](#version-5-control-center)) |
+| `controls` | Quick controls · Adds its tiles | nothing more: Dashi draws the tiles the manifest declares ([Version 5](#version-5-control-center)) |
 | `dbus.system:NAME`, `dbus.session:NAME` | Talk to NAME (known services by their names) | that bus through the proxy, talking only to NAME; `org.freedesktop.DBus`, systemd, logind, polkit, portals, secrets, and `dev.dashi.*` can't be named |
 | `files.downloads`, `files.documents`, `files.pictures`, `files.music`, `files.videos`, `files.desktop` (`:read` for read-only) | Read and change files in Downloads (Read files in …) | that folder, at its place in the applet's home |
 
@@ -420,7 +420,8 @@ caller's permissions (a later change there).
 ### The consent sheet
 
 Before an applet runs for the first time, and after an update that asks for
-more, Dashi lists its permissions in those words, what it adds to the
+more, Dashi lists its permissions in those words, each under its name (`permissionTitle`: Fans,
+Lights, Quick controls), as Settings › Extensions lists them, what it adds to the
 launcher ("Adds 3 commands to the launcher"), and what it can't do ("It
 can't read your files or use the network."), once
 (`src/shared/applet-store/consent-sheet.tsx`, on `@dashi/ui`'s sheet with the applet's icon, who vouches for it, and for an update only what is new up front). Software asks as it gets one; the

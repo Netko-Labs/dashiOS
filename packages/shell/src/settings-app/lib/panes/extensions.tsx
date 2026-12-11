@@ -17,7 +17,7 @@ import { kindOf, type ManagedExtensions, placesOf } from "../../../applets/manag
 import { Caption, Group } from "../../../shared/cards/index.ts";
 import { SpotContext } from "../../spot.tsx";
 import { Choices, Page, Switch } from "../../ui.tsx";
-import { type ExtensionFilter, FILTERS, listLine } from "../extensions-words.ts";
+import { type ExtensionFilter, FILTERS, kindWords } from "../extensions-words.ts";
 import { type ExtensionControls, ExtensionDetail, ExtensionIcon } from "./extensions-detail.tsx";
 
 /** What the pane reads and changes (boot/settings.ts gives it). */
@@ -71,7 +71,7 @@ function ListRow({ applet, chosen, onChoose, onSwitch }: { applet: InstalledAppl
           {manifest.name}
         </Text>
         <Text numberOfLines={1} style={{ fontSize: TYPE.panel.detail.size, color: look.quiet }}>
-          {listLine(applet, kindOf(manifest))}
+          {kindWords(kindOf(manifest))}
         </Text>
       </View>
       <Switch testID={`extension:${manifest.id}:on`} on={applet.record.disabled === undefined} disabled={pulled} lit={lit} onChange={onSwitch} />

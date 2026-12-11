@@ -18,6 +18,7 @@ export {
   setOtherIconsChoice,
   useOtherLook,
 } from "./others.ts";
+export { PACKAGE_BOX, PackageTile, SquircleTile } from "./package-tile.tsx";
 export { canvasRatio, type Drawing, drawingOf, frameOf, iconSvg, SMALL_BELOW } from "./pictures.ts";
 export { dashicon, GENERIC, ICONS_DIR, iconKeys, keyOfThemeName, loadDashicon, themeNameOf } from "./set.ts";
 export { SQUIRCLE_SVG } from "./squircle.ts";

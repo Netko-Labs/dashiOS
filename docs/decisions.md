@@ -14128,3 +14128,37 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   which dictation's chime uses too), unless it says `suppress-sound`, Focus holds it or the app's sound is off. An
   update to a notification plays nothing. On by default, as the board shows it.
 - **Undo:** drop `sound` from the capabilities and the store's sound event.
+
+### D1600. [extensions] A permission's words are the board's, the same in Settings and on the consent sheet
+
+- **Date:** 2026-12-11. `v10/extensions-settings`; the lead's call after review (the board the owner approved wins).
+- **Choice:** `@dashi/applet` holds both halves: `permissionTitle` (Power mode, Lights, Fans, Tuning, Quick controls,
+  Notifications, …) and `describePermission`, now the board's lines: Lights "The keyboard’s and the lid’s", Fans
+  "Set fan curves · asks for your password each time", Tuning "Power limits and the Curve Optimizer · asks for your
+  password", controls "Adds its tiles". The password note is part of the words, so nothing appends its own. Settings ›
+  Extensions' rows and the consent sheet both show the name over its line; Packages' trust card and the launcher's
+  question read "Fans · Set fan curves · …". Two of my own calls inside it: `hardware.power` says "Switch the power
+  mode, the charge limit and processor boost", not the board's "Quiet, Balanced and Turbo" (ASUS's names; the
+  permission is any applet's, and Dashi's modes are named otherwise); the board's "Control Center" row is titled
+  "Quick controls", the pane's one name since 0.10 (SE-16).
+- **Why:** one wording, read in two places, can't drift; the board is the approved one.
+- **Undo:** the old sentences in `HARDWARE_WORDS`, and the consent sheet's flat lines.
+
+### D1601. [extensions] The generic package is shared: Packages, the consent sheet, Settings › Extensions
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** `PackageTile`, `SquircleTile` and `PACKAGE_BOX` move from Packages' `parts.tsx` and `glyphs.ts` to
+  `src/shared/icons/package-tile.tsx`. The consent sheet's letter tile ("A" on a colour) is gone: an applet with no
+  icon wears the generic package there (D1586), and in Settings › Extensions' list and header too (it wore the
+  generic app icon).
+- **Why:** the no-letter-tiles rule, and one picture for "this has no icon" everywhere; shell code can't import an app
+  (H4), so the tile is promoted to `shared/` now that three places use it (H20).
+- **Undo:** move the tile back into Packages and restore the sheet's letter fallback.
+
+### D1602. [extensions] The list says the kind; the detail says who, which version, and who signed
+
+- **Date:** 2026-12-11. `v10/extensions-settings`; the lead's call after review.
+- **Choice:** a list row is the icon, the name and its kind ("Menu bar applet") only; the maker, version and signer are
+  the detail's line under the title, which wraps to a second line instead of ending in "…".
+- **Why:** at the window's usual 920 the list's 264 cut "Menu bar applet · Netko…" mid-word.
+- **Undo:** `listLine` back in `extensions-words.ts` and `numberOfLines={1}` on the byline.

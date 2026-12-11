@@ -25,7 +25,7 @@ test("applets are a section of Packages: one search, the trust card, and the con
   expect(view.nodeId("trust-card")).toBeDefined();
   expect(page).toContain("Reviewed by Dashi");
   expect(page).toContain("Signed by its author");
-  expect(page).toContain("Change the power mode, battery charge limit and processor boost");
+  expect(page).toContain("Power mode · Switch the power mode, the charge limit and processor boost");
   expect(page).toContain("Lights follow the power mode.");
   expect(view.nodeId("mark:verified")).toBeUndefined();
   expect(view.nodeId("mark:reviewed")).toBeDefined();

@@ -120,6 +120,7 @@ export {
   POWER_MODE_PERMISSION,
   parsePermission,
   permissionName,
+  permissionTitle,
   proxiedHosts,
   REACH,
   refusedProvider,

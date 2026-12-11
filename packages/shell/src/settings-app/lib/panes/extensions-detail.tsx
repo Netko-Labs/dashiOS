@@ -19,6 +19,7 @@ import { type AppletTile, appletTileKey, type ControlCenterProps, useLayout } fr
 import { AppIcon, iconPath } from "../../../shared/apps/index.ts";
 import { Button, Caption, Group } from "../../../shared/cards/index.ts";
 import { hasSettings } from "../../../shared/extension-settings/index.ts";
+import { PackageTile } from "../../../shared/icons/index.ts";
 import { Switch } from "../../ui.tsx";
 import { bylineOf, DETAIL_WORDS, reachRows, tilesWords } from "../extensions-words.ts";
 import { Row as Item } from "../row.tsx";
@@ -28,13 +29,13 @@ import { ConfirmDelete } from "./parts.tsx";
 /** The header's icon, and its name's line under the 20 title. */
 export const EXTENSION_HEADER = { icon: 56 } as const;
 
-/** Dashi's own extensions wear Dashi's icons for them (shell/icons); another's is its manifest's, else the generic one (no letter tiles). */
+/** Dashi's own extensions wear Dashi's icons for them (shell/icons); another's is its manifest's, else the generic package (D1601). */
 const OWN_ICONS: Readonly<Record<string, string>> = { "dev.dashi.github": "github", "dev.dashi.emoji": "emoji" };
 
 export function ExtensionIcon({ applet, size }: { applet: InstalledApplet; size: number }) {
   const own = OWN_ICONS[applet.manifest.id];
-  const source = own ? iconPath(own) : applet.manifest.icon ? join(applet.dir, applet.manifest.icon) : iconPath("generic");
-  return <AppIcon source={source} style={{ width: size, height: size }} />;
+  const source = own ? iconPath(own) : applet.manifest.icon ? join(applet.dir, applet.manifest.icon) : null;
+  return source === null ? <PackageTile size={size} /> : <AppIcon source={source} style={{ width: size, height: size }} />;
 }
 
 /** Quick controls' layout and its applet tiles (Settings' own, as Quick controls' pane has them); null before the menus start. */
@@ -54,7 +55,7 @@ function Header({ applet, source }: { applet: InstalledApplet; source: Extension
         <Text numberOfLines={1} style={{ fontSize: TYPE.title.size, lineHeight: TYPE.title.line, fontWeight: WEIGHT.semibold, color: colors.text }}>
           {manifest.name}
         </Text>
-        <Text numberOfLines={1} style={{ fontSize: TYPE.panel.detail.size, color: colors.textMuted }}>
+        <Text style={{ fontSize: TYPE.panel.detail.size, lineHeight: TYPE.panel.detail.line, color: colors.textMuted }}>
           {bylineOf(applet, kindOf(manifest))}
         </Text>
       </View>
