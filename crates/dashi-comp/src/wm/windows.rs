@@ -78,6 +78,7 @@ impl Windows {
             decor: Decor::None,
             unified: false,
             controls_hidden: false,
+            controls_origin: smithay::utils::Point::from((0, 0)),
             controls_fade: Focus::settled(true, Instant::now()),
             title_images: Default::default(),
             fullscreen: None,

@@ -13760,3 +13760,72 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   moved to `settings-app/registry/lib/wallpaper.ts` to keep the Appearance file under 300 lines (H2).
 - **Why:** the caret is drawn at the source; Dashi only says whether it blinks.
 - **Undo:** revert the PR; Dashi's hosts then never say `caretBlink` and nothing is sent.
+
+### D1540. [lights-follow] An app may place a unified window's lights
+
+- **Date:** 2026-12-11. `v10/lights-follow`, reversible.
+- **Question:** the owner: "stoplight should move with the sidebar, for example if its move to the
+  right side or if the sidebar is being peek should align with the other icons". Toasti's sidebar
+  holds the lights in its first row, but dashi-chrome-v1 put them at the window's top-left only,
+  so Toasti moved its sidebar to them; a sidebar on the right, or one floating in from an inset,
+  left them behind.
+- **Choice:** `dashi_chrome_v1.set_controls_origin(int x, int y)`: the lights' area (76 by the
+  toolbar strip) goes to that point of the surface. The compositor draws them there, in every
+  place the window is drawn, takes their presses and hovers there, and reports `controls` at the
+  new place. The app decides where; the compositor keeps them inside the window and nothing else.
+- **Why:** the app is the one that knows where its sidebar's first row is; the compositor still
+  draws and owns the lights (an app never draws them).
+- **Undo:** drop the request; the lights stay at the top-left, as before.
+
+### D1541. [lights-follow] Placed at once, not on the next commit
+
+- **Date:** 2026-12-11. `v10/lights-follow`, reversible.
+- **Question:** double-buffered (applied with the surface's next commit, in step with the frame
+  that moves the sidebar) or at once, like `set_controls_visible`.
+- **Choice:** at once. A host that sends the request after its frame's commit would otherwise
+  wait for a later frame that a still window never makes, and the lights would hang at the old
+  spot. Toasti doesn't follow a slide frame by frame (its slide is the host's transition, which
+  it doesn't see), so it hides the lights while the sidebar moves and shows them where it
+  settles: nothing to keep in step.
+- **Undo:** keep a pending origin and apply it in `update_decor` after a commit.
+
+### D1542. [lights-follow] Kept inside the window; reset with the style
+
+- **Date:** 2026-12-11. `v10/lights-follow`, reversible.
+- **Choice:** negative values are 0; an origin past the right or bottom edge is drawn at that
+  edge, worked out where the lights are drawn and pressed (`fit_controls`), so a window that
+  shrinks under a right-hand sidebar doesn't put them outside it. A window with no size yet keeps
+  the origin as asked. `set_style(standard)` and destroying the object put them back at 0, 0, as
+  they show hidden lights again (D1430).
+- **Undo:** draw them where asked.
+
+### D1543. [lights-follow] Version 6, and every interface moves to 6
+
+- **Date:** 2026-12-11. `v10/lights-follow`, reversible until a release ships it.
+- **Choice:** `since="6"`, by D1431's rule: the manager, dashi_chrome_v1 and dashi_glass_v1 say 6;
+  dashi-comp advertises 6. mirin binds up to 6 and sends the request only when its chrome object
+  is 6 or later, and tells the app the lights are `movable` only then, so an app on an older
+  Dashi keeps its layout around the top-left lights.
+- **Undo:** none needed.
+
+### D1544. [lights-follow] mirin: `useWindowControlsOrigin({ x, y })` and `chrome.movable`
+
+- **Date:** 2026-12-11. `v10/lights-follow`, reversible (mirin PR).
+- **Choice:** next to `useHideWindowControls`, a hook in `@mirinjs/metal`: while mounted, the
+  controls go to `origin` (`null` puts them back); the last component with a word wins. The root
+  tells its host `{"windowControlsOrigin": {"x": …, "y": …}}` (or `null`), only a host whose
+  `protocol` line says `windowControlsOrigin`; the host calls sumi's
+  `Window::set_window_controls_origin`, which on Wayland sends the request from version 6. The
+  `chrome` event says `movable: true` where it is placed, and `useWindowChrome().movable` reads
+  it. macOS is a documented no-op: it reports no controls' area for an app to place them by (sumi
+  has `set_traffic_light_position` for when it does); other platforms have no such lights.
+- **Undo:** drop the hook; nothing else depends on it.
+
+### D1545. [lights-follow] Tested with a stub client in the VM, not a headless test
+
+- **Date:** 2026-12-11. `v10/lights-follow`.
+- **Choice:** the placing and keeping-inside are unit-tested (`fit_controls`); drawing and
+  pressing at the new spot are checked in the VM with Toasti's stub shell (pinned left, pinned
+  right, floating), whose screenshots are the proof. A headless test would need a unified-chrome
+  client in the test support, which doesn't exist yet.
+- **Undo:** n/a.

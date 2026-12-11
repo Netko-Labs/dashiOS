@@ -153,10 +153,11 @@ pub(crate) fn framed_window<R>(
     elements.extend(sides.front.map(DashiElement::Depth));
     // A unified window's lights, unless its app hid them (fading as they go and come back).
     let lights = state.lights_alpha(window);
+    let lights_at = at + state.lights_origin_of(window);
     if let (Decor::Unified, Some(image), Some(alpha)) = (decor, image, lights) {
         push_memory(
             renderer,
-            on_view(at).to_f64(),
+            on_view(lights_at).to_f64(),
             &image.buffer,
             None,
             (alpha < 1.0).then_some(alpha),
@@ -265,6 +266,9 @@ pub(crate) fn overview_window<R>(
         });
     let at = (rect.loc - origin).to_physical(scale);
     if let Some((buffer, own, size)) = title.as_ref().filter(|_| unified) {
+        // Where its app placed them (set_controls_origin), shrunk with it.
+        let placed = state.lights_origin_of(window).to_f64().upscale(s);
+        let at = (rect.loc + placed - origin).to_physical(scale);
         push_memory(renderer, at, buffer, Some((*own, *size)), alpha, elements);
     }
     elements.extend(

@@ -410,7 +410,10 @@ Each milestone ends with the shell running on it in the VM.
   `set_controls_visible`: a sidebar that holds them, hidden; D1430): they
   fade out in 140 ms (at once with Reduce Motion), are drawn nowhere, and a
   press or a hover where they were is the surface's, until it shows them
-  again or goes standard.
+  again or goes standard. It may also place them (version 6,
+  `set_controls_origin`: a sidebar on the right, or floating in; D1540):
+  they are drawn and pressed at that spot of the window, kept inside it,
+  until it places them again or goes standard.
 - **Modern protocols (done):** fractional scale (each surface hears the
   scale of the screen it is mostly on) and viewporter, single-pixel buffers,
   alpha modifier, content type, cursor-shape, pointer constraints and
