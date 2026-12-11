@@ -7,6 +7,8 @@
 import { homedir } from "node:os";
 import { launch, ownApp } from "../apps.ts";
 import { filesLaunch } from "../file-manager.ts";
+import { countsOff } from "../notifications/index.ts";
+import type { SettingsStore } from "../settings-app/index.ts";
 import { DBusConnection } from "../shared/dbus/index.ts";
 import { emptyTrash, protectedReason, quietContext, trashFilesDir, trashInfoDir, trashPaths, userDirs } from "../shared/files/index.ts";
 import { DockBadges } from "./badges.ts";
@@ -18,9 +20,15 @@ export interface DockExtras {
   close(): void;
 }
 
-/** Starts the badges' listener (it logs and goes on without a session bus) and the Trash's watch. */
-export function startDockExtras(confirm: TrashDeps["confirm"]): DockExtras {
+/**
+ * Starts the badges' listener (it logs and goes on without a session bus) and the Trash's watch. The counts follow
+ * the person's choice per app (settings.json `notifications.apps`, "Count on its Dock icon").
+ */
+export function startDockExtras(confirm: TrashDeps["confirm"], settings?: Pick<SettingsStore, "subscribe" | "getSnapshot">): DockExtras {
   const badges = new DockBadges();
+  const followCounts = () => settings && badges.hideCounts(countsOff(settings.getSnapshot().data.notifications));
+  followCounts();
+  const stopCounts = settings?.subscribe(followCounts) ?? (() => {});
   let bus: DBusConnection | null = null;
   let closed = false;
   void DBusConnection.connect()
@@ -52,6 +60,7 @@ export function startDockExtras(confirm: TrashDeps["confirm"]): DockExtras {
     trash,
     close() {
       closed = true;
+      stopCounts();
       badges.close();
       trash.close();
       bus?.close();

@@ -82,7 +82,7 @@ export const SYSTEM_CONTROLS: readonly ControlInfo[] = [
   { id: "bluetooth", title: "Bluetooth", kind: "toggle", sizes: ["wide", "round"], page: "bluetooth" },
   { id: "brightness", title: "Display", kind: "slider", sizes: ["tall", "flat"], page: "display" },
   { id: "volume", title: "Sound", kind: "slider", sizes: ["tall", "flat"], page: "sound" },
-  { id: "focus", title: "Quiet", kind: "toggle", sizes: ["round", "wide"], page: "focus" },
+  { id: "focus", title: "Focus", kind: "toggle", sizes: ["round", "wide"], page: "focus" },
   { id: "dark", title: "Dark", kind: "toggle", sizes: ["round", "wide"] },
   { id: "power", title: "Power", kind: "toggle", sizes: ["wide", "round"], page: "laptop-mode" },
   { id: "keepawake", title: "Keep Awake", kind: "toggle", sizes: ["wide", "round"], page: "keepawake" },

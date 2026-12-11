@@ -211,7 +211,7 @@ export function startBars(needs: BarsNeeds): MenuBars {
 /** The Dock, with apps' counts and downloads and the Trash, which asks the person before it empties (DK-3, DK-4). */
 function openDock(needs: BarsNeeds, dockTiles: TileStore, onLost: (output: string | undefined) => void): DockRuntime {
   const { compositor, stores, catalog, services } = needs;
-  const extras = startDockExtras((question) => needs.agents.agentUi.confirmPerson(question));
+  const extras = startDockExtras((question) => needs.agents.agentUi.confirmPerson(question), stores.settingsStore);
   catalog.dock.trash = extras.trash;
   services.add("dock badges and trash", () => extras.close());
   // The Store's key says how many updates wait (DK-3): the shell's own word for it, which the Store's own would cover.

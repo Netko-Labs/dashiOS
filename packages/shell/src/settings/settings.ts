@@ -118,6 +118,36 @@ function wallpaperOf(value: unknown, problems: string[]): WallpaperChoice {
   return { ...read, mode: read.mode ?? DEFAULT_WALLPAPER_MODE, ...(retired ? { kind: "picture" as const } : {}) };
 }
 
+/** Every section settings.json may hold: those parseSettings does not read are read by their own modules. */
+const KNOWN_SECTIONS: readonly string[] = [
+  "input",
+  "keyboard",
+  "idle",
+  "menuBar",
+  "inputMethod",
+  "appearance",
+  "dock",
+  "displays",
+  "nightShift",
+  "clock",
+  "region",
+  "spaces",
+  "launcher",
+  "applets",
+  "power",
+  "graphics",
+  "agents",
+  "clipboard",
+  "screenshots",
+  "screenSharing",
+  "voice",
+  "dictation",
+  "persona",
+  "lockScreen",
+  "keepAwake",
+  "notifications",
+];
+
 /** Parse settings from JSON already decoded: strict, defaulting per key. */
 export function parseSettings(value: unknown): Loaded {
   const problems: string[] = [];
@@ -130,34 +160,7 @@ export function parseSettings(value: unknown): Loaded {
   // and the Setup Assistant; launcher by the launcher (settings-app/store.ts holds their keys). power, graphics, agents,
   // clipboard, screenshots, screenSharing, voice, dictation, persona, lockScreen and keepAwake are read by their own modules: known
   // here, never a problem.
-  const sections = [
-    "input",
-    "keyboard",
-    "idle",
-    "menuBar",
-    "inputMethod",
-    "appearance",
-    "dock",
-    "displays",
-    "nightShift",
-    "clock",
-    "region",
-    "spaces",
-    "launcher",
-    "applets",
-    "power",
-    "graphics",
-    "agents",
-    "clipboard",
-    "screenshots",
-    "screenSharing",
-    "voice",
-    "dictation",
-    "persona",
-    "lockScreen",
-    "keepAwake",
-  ];
-  for (const key of Object.keys(value)) if (!sections.includes(key)) problems.push(`unknown section ${key}`);
+  for (const key of Object.keys(value)) if (!KNOWN_SECTIONS.includes(key)) problems.push(`unknown section ${key}`);
 
   readSection("input", value.input, {}, problems, ["touchpad", "mouse"]);
   const inputs = isRecord(value.input) ? value.input : {};

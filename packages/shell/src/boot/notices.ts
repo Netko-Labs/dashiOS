@@ -1,8 +1,8 @@
 /**
  * What speaks to the person through notifications (main.tsx): the banners
  * themselves, "Show in folder", low-battery warnings, Calendar's alerts, the
- * daily look for updates; and Control Center's switches that follow them (Do
- * Not Disturb, Night Shift, Dark Mode).
+ * daily look for updates; and Control Center's switches that follow them
+ * (Focus and its schedule, Night Shift, Dark Mode).
  */
 
 import { activeScreen } from "../active-screen.ts";
@@ -13,7 +13,7 @@ import type { Compositor } from "../compositor/index.ts";
 import type { DockPrefs } from "../dock/index.ts";
 import { type FileManagerService, filesLaunch, serveFileManager } from "../file-manager.ts";
 import { startNightShift } from "../night-shift.ts";
-import { BANNER_NAMESPACE, bannerNeeds, type Notifications, startNotifications } from "../notifications/index.ts";
+import { BANNER_NAMESPACE, bannerNeeds, keepFocusSchedule, type NotificationStore, type Notifications, startNotifications } from "../notifications/index.ts";
 import type { SettingsStore } from "../settings-app/index.ts";
 import type { RegistryStores } from "../settings-app/registry/index.ts";
 import { controlFlags, type FlagsStore } from "../shared/control-center/index.ts";
@@ -24,6 +24,7 @@ import type { ToplevelStore } from "../toplevels.ts";
 import type { Look } from "./look.ts";
 import type { LateParts } from "./parts.ts";
 import type { Late, Services } from "./services.ts";
+import type { Guards } from "./system.ts";
 
 export interface Notices {
   fileManager: Promise<FileManagerService | null>;
@@ -95,8 +96,10 @@ export function startSpoken({ notifications, toplevels, system, developmentRun, 
 }
 
 export interface Switches {
-  /** Do Not Disturb, Dark Mode, Night Shift: Control Center's switches. */
+  /** Focus, Dark Mode, Night Shift: Control Center's switches. */
   flags: FlagsStore;
+  /** The notifications, for Settings › Notifications: the apps that have sent some. */
+  notifications: NotificationStore;
   /** The settings registry's rows read and change through these (settings-app/registry/): the launcher's, links', and agents'. */
   registryStores: RegistryStores;
 }
@@ -104,15 +107,27 @@ export interface Switches {
 /** Control Center's switches, and what follows them: the banners, Night Shift, Dark Mode for apps and the window chrome. */
 export function startSwitches(
   compositor: Compositor | null,
-  { settingsStore, dockPrefs, notifications, look }: { settingsStore: SettingsStore; dockPrefs: DockPrefs; notifications: Notifications; look: Look },
+  { settingsStore, dockPrefs, notifications, look, guards }: SwitchNeeds,
   services: Services,
 ): Switches {
-  // Do Not Disturb is Control Center's switch; the store holds banners while it's on.
+  // Focus is Control Center's switch; the store holds banners while it's on, and follows the person's choices.
   const flags = controlFlags();
   const registryStores: RegistryStores = { settings: settingsStore, flags, dock: dockPrefs };
-  const followFlags = () => notifications.store.setDoNotDisturb(flags.getSnapshot().dnd);
+  const { store } = notifications;
+  const followFlags = () => store.setDoNotDisturb(flags.getSnapshot().dnd);
   followFlags();
   services.add("flags", flags.subscribe(followFlags));
+  const choices = () => settingsStore.getSnapshot().data.notifications;
+  const followChoices = () => store.setSettings(choices());
+  followChoices();
+  services.add("notification choices", settingsStore.subscribe(followChoices));
+  // Focus on a schedule (D1571), and previews hidden while locked (D1572).
+  services.add("focus schedule", keepFocusSchedule(flags, choices));
+  store.setLocked(guards.screenLocked());
+  services.add(
+    "notifications locked",
+    guards.onLocked((locked) => store.setLocked(locked)),
+  );
   // Night Shift warms the screens when its switch is on (night-shift.ts).
   services.add("night shift", compositor ? startNightShift(compositor, flags) : () => {});
   // Dark Mode repaints the shell by itself (theme.ts); apps are told here (appearance/).
@@ -129,5 +144,13 @@ export function startSwitches(
   // The banners name their glyphs' colours to the glass floor as they come and go (GL-5, D1003).
   const nameBanners = () => look.glass?.name(BANNER_NAMESPACE, bannerNeeds(notifications.store.getSnapshot().banners));
   services.add("the banners' floor", notifications.store.subscribe(nameBanners));
-  return { flags, registryStores };
+  return { flags, notifications: store, registryStores };
+}
+
+interface SwitchNeeds {
+  settingsStore: SettingsStore;
+  dockPrefs: DockPrefs;
+  notifications: Notifications;
+  look: Look;
+  guards: Pick<Guards, "screenLocked" | "onLocked">;
 }

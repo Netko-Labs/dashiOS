@@ -16,7 +16,7 @@ export const notificationTools: readonly ToolDef[] = [
   tool({
     name: "list_notifications",
     title: "List notifications",
-    description: `Recent notifications from the notification center, newest first: id, app, summary, body (cut short), when it arrived, and whether it is still showing. ${WARNING}`,
+    description: `Recent notifications from the notification list, newest first: id, app, summary, body (cut short), when it arrived, and whether it is still showing. ${WARNING}`,
     scope: "notifications",
     readOnly: true,
     destructive: false,
@@ -29,7 +29,7 @@ export const notificationTools: readonly ToolDef[] = [
     name: "dismiss_notification",
     title: "Dismiss a notification",
     description:
-      "Take one notification out of the notification center, as its ✕ does. If it is still showing it is closed first, and its app is told the person dismissed it.",
+      "Take one notification out of the notification list, as its ✕ does. If it is still showing it is closed first, and its app is told the person dismissed it.",
     scope: "notifications",
     readOnly: false,
     destructive: true,
@@ -46,7 +46,7 @@ export const notificationTools: readonly ToolDef[] = [
   tool({
     name: "clear_notifications",
     title: "Clear notifications",
-    description: "Take every notification out of the notification center, as Clear All does. Those still showing are closed first.",
+    description: "Take every notification out of the notification list, as Clear all does. Those still showing are closed first.",
     scope: "notifications",
     readOnly: false,
     destructive: true,

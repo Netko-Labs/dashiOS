@@ -13,6 +13,7 @@ import type { DockSettings } from "../dock/settings.ts";
 import type { InputMethodName } from "../input-method.ts";
 import type { KeepAwakeSection } from "../keepawake/types.ts";
 import type { LockScreenSettings } from "../lock/settings.ts";
+import type { NotificationSettings } from "../notifications/settings.ts";
 import type { PersonaSection } from "../persona/index.ts";
 import type { GraphicsSettings, PowerSection } from "../power/index.ts";
 import type { KeyboardSettings, MouseSettings, TouchpadSettings } from "../settings/index.ts";
@@ -214,6 +215,8 @@ export interface SettingsData {
   spaces: SpacesSettings;
   /** The lock's widgets, its details and its live thing (lock/settings.ts; Settings › Lock screen). */
   lockScreen: LockScreenSettings;
+  /** Focus's schedule and the apps it lets through, previews, and each app's choices (notifications/settings.ts; Settings › Notifications). */
+  notifications: NotificationSettings;
   /** Power modes, the charge limit, the processor (power/modes/settings.ts). */
   power: PowerSection;
   /** Keep Awake's remembered choices (keepawake/settings.ts). */

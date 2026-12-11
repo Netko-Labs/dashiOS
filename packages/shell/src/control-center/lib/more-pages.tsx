@@ -71,8 +71,8 @@ export function DisplayPage({ props, snapshot, onBack }: { props: ControlCenterP
   );
 }
 
-/** Each choice's glyph: a timer, the sun going down, the moon, Focus's own moon. */
-const FOCUS_GLYPH: Record<FocusChoice["id"], string> = { hour: glyph("timer"), evening: glyph("sun"), tomorrow: glyph("moon"), off: MOON };
+/** Each choice's glyph: a timer, the sun going down, the moon, Focus's own moon (the schedule's too; never a row). */
+const FOCUS_GLYPH: Record<FocusChoice["id"], string> = { hour: glyph("timer"), evening: glyph("sun"), tomorrow: glyph("moon"), off: MOON, schedule: MOON };
 
 export function FocusPage({ props, onBack, now = new Date() }: { props: ControlCenterProps; onBack: () => void; now?: Date }) {
   const { flags } = props;
@@ -83,7 +83,7 @@ export function FocusPage({ props, onBack, now = new Date() }: { props: ControlC
     <>
       <PageHeader
         testID="focus-header"
-        title="Quiet"
+        title="Focus"
         detail={focusDetail(state, prefs)}
         on={state.dnd}
         onBack={onBack}

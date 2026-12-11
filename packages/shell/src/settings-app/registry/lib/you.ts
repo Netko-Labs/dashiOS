@@ -3,9 +3,9 @@
  * Accounts, Notifications, Passwords, Agents, Privacy & Security, and About.
  */
 
-import { AT, CALENDAR, CHIP, CLOCK, DISK, GLOBE, GPU, IMAGE, KEY, LANGUAGE, LOCK, MEMORY, MOON, REFRESH, SPARK, USER } from "../../../shared/settings/index.ts";
+import { AT, CALENDAR, CHIP, CLOCK, DISK, GLOBE, GPU, IMAGE, KEY, LANGUAGE, LOCK, MEMORY, REFRESH, SPARK, USER } from "../../../shared/settings/index.ts";
 import type { ChoiceOption, RowDef } from "../types.ts";
-import { flag, storedChoice, storedSwitch } from "../values.ts";
+import { storedChoice, storedSwitch } from "../values.ts";
 
 const WEEK_OPTIONS: readonly ChoiceOption[] = [
   { value: "auto", label: "Region default" },
@@ -104,17 +104,6 @@ export const YOU_ROWS = [
     detail: "Skips the password at the login screen. Needs an administrator's password to change.",
     keywords: ["automatic login", "autologin"],
     kind: "switch",
-  },
-
-  {
-    id: "notifications/do-not-disturb",
-    glyph: MOON,
-    title: "Quiet",
-    detail: "Banners are held back until you turn it off; they wait in the notification center.",
-    keywords: ["dnd", "do not disturb", "focus", "quiet", "banners"],
-    kind: "switch",
-    value: flag("dnd"),
-    agent: "do_not_disturb",
   },
 
   {

@@ -8,7 +8,7 @@
  * floats on regular glass, the area's notes are paper.
  */
 
-import { pill, RADIUS, SPACE, TYPE, toneOf, useColors, useControlColors, useDark, WEIGHT } from "@dashi/ui";
+import { Picture, pill, RADIUS, SPACE, TYPE, toneOf, useColors, useControlColors, useDark, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { type ReactNode, useMemo } from "react";
 import { AppIcon } from "../../shared/apps/index.ts";
@@ -34,6 +34,29 @@ export const NOTE_CARD = {
   side: 54,
   critical: 7,
 } as const;
+
+/** A notification's picture beside its words, as the board's Screenshot card draws it (D1576): 72 × 46, a small control's corner. */
+export const NOTE_PICTURE = { width: 72, height: 46, radius: RADIUS.row, gap: SPACE.gap } as const;
+
+/** The picture a notification sent, small, beside its words. */
+export function NoteThumb({ source }: { source: string }) {
+  const { well } = useControlColors();
+  return (
+    <View
+      testID="note-picture"
+      style={{
+        width: NOTE_PICTURE.width,
+        height: NOTE_PICTURE.height,
+        borderRadius: NOTE_PICTURE.radius,
+        overflow: "hidden",
+        flexShrink: 0,
+        backgroundColor: well,
+      }}
+    >
+      <Picture source={source} resizeMode="cover" style={{ width: NOTE_PICTURE.width, height: NOTE_PICTURE.height }} />
+    </View>
+  );
+}
 
 /**
  * A notification's lead (IC-7, CO-17; D1006): Dashi's app as its symbolic glyph in the app's own colour (by day its
@@ -76,6 +99,10 @@ export interface NoteCardProps {
   aside: ReactNode;
   /** The kit's small Buttons, one per action beyond `default`. */
   actions?: ReactNode;
+  /** The picture it sent (a path), beside the words. */
+  picture?: string | null;
+  /** Its reply field, under the words. */
+  reply?: ReactNode;
   /** The body keeps this many lines' room whatever it holds (the banner's height is set before it paints). */
   bodyLines?: number;
   /** A press on the card's words: the default action. */
@@ -84,8 +111,25 @@ export interface NoteCardProps {
 }
 
 /** The card's words and icon; its ground is the caller's (banner or centre). */
-export function NoteCard({ testID, icon, quiet = false, title, body, critical, aside, actions, bodyLines, onOpen, openTestID }: NoteCardProps) {
+export function NoteCard({ testID, icon, quiet = false, title, body, critical, aside, actions, picture, reply, bodyLines, onOpen, openTestID }: NoteCardProps) {
   const colors = useColors();
+  const words = (
+    <View style={{ flex: 1, flexDirection: "column", gap: NOTE_CARD.textGap, minWidth: 0 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.s, height: NOTE_CARD.summaryLine }}>
+        {critical && <View style={{ width: NOTE_CARD.critical, height: NOTE_CARD.critical, borderRadius: RADIUS.check, backgroundColor: colors.error }} />}
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.bold, color: colors.text }}>
+            {title}
+          </Text>
+        </View>
+      </View>
+      {body !== "" && (
+        <View style={bodyLines ? { height: bodyLines * NOTE_CARD.bodyLine, overflow: "hidden" } : {}}>
+          <Text style={{ fontSize: TYPE.panel.body.size, lineHeight: NOTE_CARD.bodyLine, color: colors.text }}>{body}</Text>
+        </View>
+      )}
+    </View>
+  );
   return (
     <View testID={testID} style={{ flexDirection: "row", alignItems: "flex-start" }}>
       <View
@@ -95,20 +139,16 @@ export function NoteCard({ testID, icon, quiet = false, title, body, critical, a
       >
         <NoteGlyph source={icon} quiet={quiet} />
         <View style={{ flex: 1, flexDirection: "column", gap: NOTE_CARD.textGap, minWidth: 0 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.s, height: NOTE_CARD.summaryLine }}>
-            {critical && <View style={{ width: NOTE_CARD.critical, height: NOTE_CARD.critical, borderRadius: RADIUS.check, backgroundColor: colors.error }} />}
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.bold, color: colors.text }}>
-                {title}
-              </Text>
+          {picture ? (
+            <View style={{ flexDirection: "row", gap: NOTE_PICTURE.gap, alignItems: "flex-start" }}>
+              <NoteThumb source={picture} />
+              {words}
             </View>
-          </View>
-          {body !== "" && (
-            <View style={bodyLines ? { height: bodyLines * NOTE_CARD.bodyLine, overflow: "hidden" } : {}}>
-              <Text style={{ fontSize: TYPE.panel.body.size, lineHeight: NOTE_CARD.bodyLine, color: colors.text }}>{body}</Text>
-            </View>
+          ) : (
+            words
           )}
           {actions && <View style={{ flexDirection: "row", gap: SPACE.s, paddingTop: NOTE_CARD.actionsGap - NOTE_CARD.textGap }}>{actions}</View>}
+          {reply && <View style={{ paddingTop: NOTE_CARD.actionsGap - NOTE_CARD.textGap }}>{reply}</View>}
         </View>
       </View>
       <View
