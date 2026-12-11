@@ -1,11 +1,11 @@
 /**
- * Where apps come from: the four kinds of source the Store installs from
+ * Where apps come from: the four kinds of source Packages installs from
  * (decisions D320, D321). Flathub (Flatpak), Fedora (its `fedora` and
  * `updates` repositories), Terra (on by default, shipped by dashi-release),
  * and any COPR the person already enabled by hand (`dnf copr enable`), which
  * is labelled with its `owner/project` and "Community build, not reviewed by
  * Fedora". Any other dnf repository that is on (RPM Fusion) counts like a
- * COPR. The Store never searches COPR at large and never adds one.
+ * COPR. Packages never searches COPR at large and never adds one.
  *
  * Pure: the repository list comes from `dnf5 repo list --all --json`
  * (catalog-load.ts reads it); this file only names and orders.
@@ -51,7 +51,7 @@ export function coprName(repoId: string): string | null {
   return `${owner}/${match[2]}`;
 }
 
-/** The source a dnf repository belongs to, or null for one the Store leaves out (debug, source, testing). */
+/** The source a dnf repository belongs to, or null for one Packages leaves out (debug, source, testing). */
 export function sourceOfRepo(repo: Pick<Repo, "id" | "name">): Omit<Source, "repoIds" | "enabled"> | null {
   const { id } = repo;
   if (SIDE_REPO.test(id)) return null;

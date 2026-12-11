@@ -1,5 +1,5 @@
 /**
- * AppStream catalog files read into the Store's own small record: Flathub's
+ * AppStream catalog files read into Packages' own small record: Flathub's
  * `appstream.xml.gz`, Fedora's `appstream-data` and RPM Fusion's in
  * `/usr/share/swcatalog/xml`. One pass over the text, one component at a
  * time; only the untranslated name, summary, developer, keywords and

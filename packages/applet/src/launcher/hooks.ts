@@ -46,7 +46,7 @@ export type Account = { connected: true; login: string; token: string } | { conn
 
 /**
  * The person's account at `provider` (applet.json `accounts`), re-rendered when they connect or disconnect it
- * (in the launcher with `Action.ConnectAccount`, or in the Store's Settings…). The token is the shell's to keep:
+ * (in the launcher with `Action.ConnectAccount`, or in Packages' Settings…). The token is the shell's to keep:
  * use it, never write it down.
  */
 export function useAccount(provider: string): Account {

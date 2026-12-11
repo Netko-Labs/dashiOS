@@ -173,7 +173,7 @@ export interface ClipboardSettings {
   snippetsInTerminals?: boolean;
 }
 
-/** `applets`: the applet catalogs the person added beside Dashi's (shared/applet-store/catalogs.ts; Software › Menu bar applets › Catalogs…). */
+/** `applets`: the applet catalogs the person added beside Dashi's (shared/applet-store/catalogs.ts; Packages › Menu bar applets › Catalogs…). */
 export interface AppletsSettings {
   catalogs?: readonly CatalogSetting[];
 }
@@ -230,7 +230,7 @@ export interface SettingsData {
   screenshots: ScreenshotsSettings;
   /** Programs that capture the screen without the portal. */
   screenSharing: ScreenSharingSettings;
-  /** The applet catalogs added in Software. */
+  /** The applet catalogs added in Packages. */
   applets: AppletsSettings;
   /** Talking to Dashi: whether it is on, its key and its voice (voice/; Settings › Voice). */
   voice: VoiceSettings;

@@ -18,7 +18,7 @@
  *   place: the chip names it, typing filters, Esc goes back.
  * - Space on a setting with a switch flips it; Enter opens Settings there.
  * - A sum is the first row: Enter copies it, and it says so in place.
- * - Nothing found offers Did you mean, Search files, and Find in Software.
+ * - Nothing found offers Did you mean, Search files, and Find in Packages.
  * - With nothing typed: Recent, else a few things to try, then All apps.
  * - → on a row with windows shows them live under it; ← → pick, ↩ switches (launcher/pictures.ts).
  * - Type and rows grow with the text size (launcher/lib/measures.ts); a screen reader hears the field,

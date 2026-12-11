@@ -107,7 +107,7 @@ test("an update that asks for nothing new installs by itself; one that asks for 
   expect(installs).not.toContain(asus.id);
 });
 
-test("the launcher's Store lists extensions, applets and what is installed, and asks in place before it gets one", async () => {
+test("the launcher's Packages scope lists extensions, applets and what is installed, and asks in place before it gets one", async () => {
   const opened: string[] = [];
   const { store, installs } = addOns([installed(manifest("dev.dashi.weather", "Weather"), "1.1.0", [])]);
   await store.refresh();
@@ -127,7 +127,7 @@ test("the launcher's Store lists extensions, applets and what is installed, and 
   // The key in words: a ↩ inside the sentence is drawn as a colour emoji (pass 38's still); the row's end has the glyph.
   expect(get?.confirm).toEndWith("Return again gets it.");
   expect(get?.confirm).not.toContain("↩");
-  // Choosing the row itself never installs: it shows the add-on in the Store.
+  // Choosing the row itself never installs: it shows the add-on in Packages.
   expect(row.action).toEqual({ kind: "scope", verb: "show" });
   expect(await scope.run("get", row, "")).toEqual({ notice: { text: "Linear is in", ok: true } });
   expect(installs).toEqual(["dev.linear.app"]);

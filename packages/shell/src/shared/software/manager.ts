@@ -1,5 +1,5 @@
 /**
- * Software's hands: what is installed, what has updates, and installing,
+ * Packages' hands: what is installed, what has updates, and installing,
  * removing, and updating through `flatpak` and PackageKit's `pkcon`. Used by
  * the Software app and by the agents' tools alike, so both do the same thing
  * the same way. Every command is an argument list (flatpak-cmd.ts) run through
@@ -174,7 +174,7 @@ export class Software {
     return this.outcome(pkconError(result.output) !== null && result.code === 0 ? { ...result, code: 1 } : result, signal, systemFailure(result.output));
   }
 
-  /** Starts an installed app, detached from Software. */
+  /** Starts an installed app, detached from Packages. */
   open(id: string): void {
     this.launch(cmd.runApp(id));
   }

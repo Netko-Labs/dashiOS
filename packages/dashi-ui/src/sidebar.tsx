@@ -28,7 +28,7 @@ export interface SidebarItemProps {
   glyph?: string;
   /**
    * The bare glyph centred in a tile's width (22), for a list that mixes
-   * glyph rows with tile rows (Software's places over its categories), so
+   * glyph rows with tile rows (Packages' places over its categories), so
    * every label starts at one edge.
    */
   tileColumn?: boolean;

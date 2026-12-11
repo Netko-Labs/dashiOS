@@ -53,7 +53,7 @@ export interface ListInput {
   copied?: { query: string; ok: boolean } | null;
   /** An app that could not be started just now. */
   failed?: Entry | null;
-  /** Icons for the rows that aren't an app's: the calculator's, Files', Software's, and Dashi's own commands'. */
+  /** Icons for the rows that aren't an app's: the calculator's, Files', Packages', and Dashi's own commands'. */
   icons: { calculator: string; files: string; software: string; command?: string };
   /** The Region, the clock and the zone answers are worked out in (answers/). */
   answers?: AnswerContext;
@@ -231,8 +231,8 @@ function nothingFound(input: ListInput, query: string, suggestion: LauncherItem 
       ? [
           {
             id: "find-software",
-            title: `Find “${query}” in the Store`,
-            kind: "Store",
+            title: `Find “${query}” in Packages`,
+            kind: "Packages",
             icon: { image: software.icon },
             action: { kind: "find-software", query },
           } satisfies Row,

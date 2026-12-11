@@ -7,7 +7,7 @@
 
 import { type Actions, RadioSource, startActions } from "../actions/index.ts";
 import { type Agents, isVaultWindow } from "../agents/index.ts";
-import { addOnsFor, storeScope, storeSource } from "../applet-store/index.ts";
+import { addOnsFor, openAppletSource, storeScope, storeSource } from "../applet-store/index.ts";
 import { appFor } from "../apps.ts";
 import { type Clipboard, startClipboard } from "../clipboard/index.ts";
 import type { Compositor } from "../compositor/index.ts";
@@ -151,8 +151,8 @@ function addRadios({ menus, system, services }: RegistryNeeds, actions: Actions)
   });
 }
 
-/** The launcher's Store (store-v2 L15, L16): "Store" opens Dashi's add-ons in the launcher, in place. */
-function startLauncherStore({ launcher, services, late }: RegistryNeeds, actions: Actions): void {
+/** The launcher's Packages scope (store-v2 L15, L16): "Get Add-ons" opens Dashi's add-ons in the launcher, in place. */
+function startLauncherStore({ launcher, services, late, programs, menus }: RegistryNeeds, actions: Actions): void {
   const scope = storeScope({
     addOns: addOnsFor(),
     openStore: (query) => void late.peek("openWith")?.("dev.dashi.software", query ? { DASHI_SOFTWARE_SEARCH: query } : {}),
@@ -160,6 +160,12 @@ function startLauncherStore({ launcher, services, late }: RegistryNeeds, actions
   late.set("storeScope", scope);
   const stop = actions.registry.add(storeSource((ctx) => launcher.opener.openIn("store", ctx.window)));
   services.add("launcher-store", stop);
+  // Packages' Open on an applet: its item in the bar, pressed (D1543).
+  const openApplet = (id: string): boolean => {
+    const extra = programs.extras.getSnapshot().find((each) => each.program === id);
+    return extra !== undefined && menus.controller.openItem(`extra:${extra.key}`);
+  };
+  services.add("open-applet", actions.registry.add(openAppletSource(openApplet)));
 }
 
 /**

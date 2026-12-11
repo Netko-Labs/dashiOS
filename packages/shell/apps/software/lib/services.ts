@@ -23,6 +23,7 @@ import {
   writeSavedCatalogs,
 } from "../../../src/shared/applet-store/index.ts";
 import { spawnDetached } from "../../../src/shared/apps/index.ts";
+import { openAppletLink, openLink } from "../../../src/shared/links/index.ts";
 import { settingsPath } from "../../../src/shared/settings/index.ts";
 import { Catalog, cacheRoot, displayUrl, Flathub, ImageCache, Images, JsonCache, Packages, Software, standIn } from "../../../src/shared/software/index.ts";
 import { followFolder } from "./applets/follow.ts";
@@ -46,6 +47,8 @@ export interface Services {
   logOut(): void;
   /** Opens an https address in the browser (an app's website, an applet's source). */
   openUrl(url: string): void;
+  /** Opens an installed applet's item in the menu bar, its popover or window (the shell's link, D1543). */
+  openAppletItem(id: string): void;
   /** Calls `onChange` when the applets folder changes from anywhere (the launcher's Get, `dashi-applet`); returns what stops it. */
   followApplets(onChange: () => void): () => void;
 }
@@ -98,6 +101,7 @@ export function createServices(restart: () => void, logOut: () => void, env: Rea
     restart,
     logOut,
     openUrl: (url) => openInBrowser(url),
+    openAppletItem: (id) => void openLink(openAppletLink(id)),
     followApplets: (onChange) => followFolder(appletsRoot(), onChange),
   };
 }
@@ -106,6 +110,6 @@ export const ServicesContext = createContext<Services | null>(null);
 
 export function useServices(): Services {
   const services = useContext(ServicesContext);
-  if (!services) throw new Error("Software's services are not provided");
+  if (!services) throw new Error("Packages' services are not provided");
   return services;
 }

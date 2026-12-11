@@ -1,6 +1,7 @@
 /**
  * Installed, the apps that came as packages (flows/store row 10): from
- * Fedora, Terra, a COPR or Dashi, each with its source, Open and Remove….
+ * Fedora, Terra, a COPR or Dashi, each with its source and Open on the one
+ * row; Remove… is on its page.
  * Dashi's own parts are listed apart and can't be removed here. Command-line
  * tools aren't listed: dnf can't tell the ones the person added from the
  * thousands the system came with. What the system's first transaction
@@ -9,50 +10,30 @@
  * another package needed it ("Fcitx5 qt Qt6gui" with Fcitx; D365).
  */
 
-import { Button, Group, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
-import { Text, View } from "@mirinjs/metal";
+import { Group } from "@dashi/ui";
 import type { CatalogEntry, Offer } from "../../../src/shared/software/index.ts";
 import { useCatalog } from "./catalog-hooks.ts";
+import { StateChip } from "./chip.tsx";
 import { SectionHeader } from "./heading.tsx";
-import { AppIcon, ROW, useActions } from "./parts.tsx";
+import { ItemRow, ROW } from "./item-row.tsx";
+import { AppIcon, useActions } from "./parts.tsx";
 import { offerLabel } from "./source-words.ts";
 
 function PackageRow({ entry, offer, label, dashi }: { entry: CatalogEntry; offer: Offer; label: string; dashi: boolean }) {
-  const colors = useColors();
   const actions = useActions();
   const icon = entry.icon?.startsWith("/") ? { file: entry.icon } : { url: entry.icon };
   return (
-    <View
+    <ItemRow
       testID={`installed-package:${offer.ref}`}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: SPACE.inset,
-        minHeight: ROW.minHeight,
-        paddingHorizontal: SPACE.inset,
-        paddingVertical: SPACE.m,
-      }}
-    >
-      <View
-        focusable
-        accessibilityRole="button"
-        accessibilityLabel={entry.name}
-        onPress={() => actions.openEntry(entry.key, offer.source)}
-        style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: SPACE.inset }}
-      >
-        <AppIcon {...icon} name={entry.name} size={ROW.icon} />
-        <View style={{ flex: 1, minWidth: 0, flexDirection: "column", gap: SPACE.px }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
-            {entry.name}
-          </Text>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: colors.textMuted }}>
-            {[offer.version, label, dashi ? "part of Dashi · updates with Dashi" : null].filter(Boolean).join(" · ")}
-          </Text>
-        </View>
-      </View>
-      {entry.desktopId !== null && <Button label="Open" testID={`open-package:${offer.ref}`} onPress={() => actions.openPackage(entry)} />}
-      {!dashi && <Button label="Remove…" testID={`remove-package:${offer.ref}`} onPress={() => actions.removePackage(entry, offer)} />}
-    </View>
+      openTestID={`installed-package:${offer.ref}:open`}
+      onOpen={() => actions.openEntry(entry.key, offer.source)}
+      icon={<AppIcon {...icon} name={entry.name} size={ROW.icon} />}
+      name={entry.name}
+      summary={[offer.version, label].filter(Boolean).join(" · ")}
+      line={dashi ? "Part of Dashi · updates with Dashi" : "Installed"}
+      lineTone="success"
+      action={entry.desktopId !== null && <StateChip chip={{ kind: "open" }} testID={`open-package:${offer.ref}`} onPress={() => actions.openPackage(entry)} />}
+    />
   );
 }
 

@@ -79,13 +79,13 @@ export interface LateParts {
   openWith: (appId: string, env: Record<string, string>) => boolean;
   openSheet: (pinned?: boolean, appName?: string) => void;
   clipboard: Clipboard;
-  /** The launcher's Store: Dashi's add-ons, got without leaving (applet-store/launcher-store.ts). */
+  /** The launcher's Packages scope: Dashi's add-ons, got without leaving (applet-store/launcher-store.ts). */
   storeScope: LauncherScope;
   extensions: Extensions;
   launcherWorld: LauncherWorld;
   launcherHost: LauncherHost;
   askAgents: Ask;
-  /** How many updates wait (software/waiting.ts): the daily look sets it, the Store's key in the Dock says it (DK-3). */
+  /** How many updates wait (software/waiting.ts): the daily look sets it, Packages' key in the Dock says it (DK-3). */
   updatesWaiting: UpdatesWaiting;
   /** Ends the shell: every service stopped, the last started first. */
   quit: () => void;

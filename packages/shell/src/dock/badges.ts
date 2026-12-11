@@ -68,7 +68,7 @@ export class DockBadges {
   private badges: BadgeMap = new Map();
   /** What apps said over the bus. */
   private said: BadgeMap = new Map();
-  /** The shell's own words for apps (the Store's updates waiting, software/waiting.ts). */
+  /** The shell's own words for apps (Packages' updates waiting, software/waiting.ts). */
   private ownWords: BadgeMap = new Map();
   /** Which bus name last spoke for each app, so its leaving clears it. */
   private readonly senders = new Map<string, string>();
@@ -103,7 +103,7 @@ export class DockBadges {
     this.set(app, showsBadge(next) ? next : null);
   }
 
-  /** The shell's own word for an app (the Store's count of updates waiting); null takes it back. An app's own word wins. */
+  /** The shell's own word for an app (Packages' count of updates waiting); null takes it back. An app's own word wins. */
   own(app: string, badge: Badge | null): void {
     const shown = badge && showsBadge(badge) ? badge : null;
     if (!shown && !this.ownWords.has(app)) return;

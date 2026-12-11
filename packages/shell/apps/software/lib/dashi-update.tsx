@@ -6,12 +6,13 @@
  * No password: Dashi's source is already on (PackageKit's rule for updates).
  */
 
-import { Button, Group, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
-import { Text, View } from "@mirinjs/metal";
+import { Button, Group } from "@dashi/ui";
+import { View } from "@mirinjs/metal";
 import { useState, useSyncExternalStore } from "react";
 import { isDashiRepo } from "../../../src/shared/software/index.ts";
 import { StateChip } from "./chip.tsx";
 import { SectionHeader } from "./heading.tsx";
+import { ItemRow, ROW } from "./item-row.tsx";
 import { updateDashiJob } from "./package-actions.ts";
 import { AppIcon, useActions } from "./parts.tsx";
 import { useServices } from "./services.ts";
@@ -20,7 +21,6 @@ import { useServices } from "./services.ts";
 export const dashiVersion = (version: string): string => version.replace(/[~^-].*$/, "");
 
 export function DashiUpdate({ onLogOut }: { onLogOut: () => void }) {
-  const colors = useColors();
   const services = useServices();
   const actions = useActions();
   const { store } = services;
@@ -48,29 +48,30 @@ export function DashiUpdate({ onLogOut }: { onLogOut: () => void }) {
     <>
       <SectionHeader title="Dashi" detail="Dashi itself, apart from Fedora’s packages" />
       <Group testID="dashi-update">
-        <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.inset, minHeight: 60, paddingHorizontal: SPACE.inset, paddingVertical: SPACE.m }}>
-          <AppIcon name="Dashi" size={44} />
-          <View style={{ flex: 1, minWidth: 0, flexDirection: "column", gap: SPACE.px }}>
-            <Text style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
-              {finished && parts.length === 0 ? "Dashi is updated" : title}
-            </Text>
-            <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: colors.textMuted }}>
-              {finished && parts.length === 0
-                ? "Log out to finish: the apps on disk are new, and the session you are in is the old one."
-                : `${parts.length} ${parts.length === 1 ? "part" : "parts"} · ${parts
-                    .map((each) => each.name)
-                    .slice(0, 4)
-                    .join(", ")}${parts.length > 4 ? "…" : ""}`}
-            </Text>
-          </View>
-          {operation ? (
-            <StateChip chip={{ kind: "busy", operation }} testID="busy:dashi" onCancel={() => actions.cancel(operation.key)} />
-          ) : finished && parts.length === 0 ? (
-            <Button label="Log out…" testID="dashi-log-out" onPress={onLogOut} />
-          ) : (
-            <Button label="Update" testID="update-dashi" primary onPress={update} />
-          )}
-        </View>
+        <ItemRow
+          testID="dashi-update-row"
+          icon={<AppIcon name="Dashi" size={ROW.icon} />}
+          name={finished && parts.length === 0 ? "Dashi is updated" : title}
+          summary={
+            finished && parts.length === 0
+              ? "Log out to finish: the apps on disk are new, and the session you are in is the old one."
+              : `${parts.length} ${parts.length === 1 ? "part" : "parts"} · ${parts
+                  .map((each) => each.name)
+                  .slice(0, 4)
+                  .join(", ")}${parts.length > 4 ? "…" : ""}`
+          }
+          action={
+            operation ? (
+              <StateChip chip={{ kind: "busy", operation }} testID="busy:dashi" onCancel={() => actions.cancel(operation.key)} />
+            ) : finished && parts.length === 0 ? (
+              <View style={{ width: ROW.action, flexDirection: "row" }}>
+                <Button label="Log out…" testID="dashi-log-out" fill onPress={onLogOut} />
+              </View>
+            ) : (
+              <StateChip chip={{ kind: "update", asks: false }} testID="update-dashi" onPress={update} />
+            )
+          }
+        />
       </Group>
     </>
   );

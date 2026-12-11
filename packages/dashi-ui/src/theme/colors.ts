@@ -120,8 +120,8 @@ export const LOCK_CLOCK = {
 /** The set for a mode: the login screen asks for "dark" always, the lock for the person's mode. */
 export const loginColors = (mode: "light" | "dark"): LoginColors => (mode === "light" ? LOGIN_LIGHT : LOGIN);
 
-/** Behind a picture shown full size (the Store's lightbox). */
+/** Behind a picture shown full size (Packages' lightbox). */
 export const MEDIA_SCRIM = "#000000cc";
 
-/** The tile behind a terminal tool's icon (the Store): smoke, an icon's tile by night, in both modes (IC-1). */
+/** The tile behind a terminal tool's icon (Packages): smoke, an icon's tile by night, in both modes (IC-1). */
 export const INK_TILE = RISTRETTO_GLASS.smoke;
