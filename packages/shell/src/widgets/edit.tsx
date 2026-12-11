@@ -87,7 +87,7 @@ function Decoration({ placed, tag, resizable, chosen, onChoose, onRemove, onResi
     <View
       style={{ position: "absolute", left: 0, top: 0, width, height }}
       onHoverChange={setHover}
-      onPointer={(event) => onDrag(event.phase, event.y)}
+      onPointer={(event) => event.phase !== "hover" && onDrag(event.phase, event.y)}
       onPress={onChoose}
     >
       {chosen ? (

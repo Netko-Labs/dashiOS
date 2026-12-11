@@ -94,6 +94,10 @@ export const SECTIONS = {
     },
   },
   clipboard: { path: ["clipboard"], fields: { history: bool(), leftOut: list(appName, { max: 64 }), snippetsInTerminals: bool() } },
+  screenshots: {
+    path: ["screenshots"],
+    fields: { thumbnail: bool(), folder: str({ min: 1, max: 4096 }), recent: list(str({ min: 1, max: 4096 }), { max: 8 }) },
+  },
   screenSharing: { path: ["screenSharing"], fields: { clients: list(guarded(isProgramPath, "an absolute path"), { max: 64 }) } },
   applets: { path: ["applets"], fields: { catalogs: guarded(isCatalogList, "a list of catalogs") } },
   voice: {
@@ -182,6 +186,7 @@ export function readSettings(raw: unknown): SettingsData {
     launcher: section(SECTIONS.launcher),
     agents: section(SECTIONS.agents),
     clipboard: section(SECTIONS.clipboard),
+    screenshots: section(SECTIONS.screenshots),
     screenSharing: section(SECTIONS.screenSharing),
     applets: section(SECTIONS.applets),
     voice: section(SECTIONS.voice),

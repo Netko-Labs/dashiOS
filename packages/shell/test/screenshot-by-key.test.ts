@@ -41,14 +41,16 @@ function shots(outputs: unknown[] = []) {
       mkdirSync(join(path, ".."), { recursive: true });
       writeFileSync(path, "");
       captured.push(output === undefined ? path : `${path} ${output}`);
+      return { width: 1920, height: 1080, scale: 1 };
     },
+    on: () => () => {},
     windows: async () => [],
     outputs: async () => outputsOf({ outputs }),
   } as unknown as Compositor;
   const late = new Late<LateParts>();
   late.set("overlays", { has: (kind: string) => kind === "launcher", closeAndWait: async (kind: string) => void closed.push(kind) } as never);
   const services = new Services();
-  const screenshots = new Screenshots(compositor, { capture: null, notifications: { store: new NotificationStore() } as never }, services, late);
+  const screenshots = new Screenshots(compositor, { capture: null, notifications: { store: new NotificationStore() } as never, cards: null }, services, late);
   return { screenshots, captured, closed, services };
 }
 

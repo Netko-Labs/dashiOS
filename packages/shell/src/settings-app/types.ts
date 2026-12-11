@@ -152,6 +152,15 @@ export interface AgentsSettings {
   readTyped?: boolean;
 }
 
+/** `screenshots`: the card after a capture, where captures go, and the Save to menu's recent folders (screenshots/; Settings › Keyboard). */
+export interface ScreenshotsSettings {
+  /** The capture card; on unless set to false. */
+  thumbnail?: boolean;
+  /** Where captures go ("Make Screenshots Go Here"); ~/Pictures/Screenshots unless set. */
+  folder?: string;
+  recent?: readonly string[];
+}
+
 /** `clipboard`: clipboard history and snippets (clipboard/; Settings › Keyboard). */
 export interface ClipboardSettings {
   /** Copies kept for ⌥❖V; on unless set to false. */
@@ -215,6 +224,8 @@ export interface SettingsData {
   agents: AgentsSettings;
   /** Clipboard history and snippets. */
   clipboard: ClipboardSettings;
+  /** The capture card and where captures go. */
+  screenshots: ScreenshotsSettings;
   /** Programs that capture the screen without the portal. */
   screenSharing: ScreenSharingSettings;
   /** The applet catalogs added in Software. */

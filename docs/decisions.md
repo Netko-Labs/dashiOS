@@ -13525,3 +13525,126 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Why:** the owner saw the soft line (option b) on the laptop and asked for the clear one: it reads at a glance on
   true black and on the Dock's dark glass.
 - **Undo:** set the alpha back to 0.12 (and design.html IC-10).
+
+### D1520. [screenshots] ⇧❖4 holds the screen still, and takes from the still
+
+- **Date:** 2026-12-11. `v10/screenshots` (board 1).
+- **Choice:** before ⇧❖4's selection opens (and Area or Window in ⇧❖5), the shell asks dashi-comp to `freeze`:
+  each screen's picture as it shows now and each shown window's own picture, whole, kept as GPU textures. Until
+  it is let go the compositor draws each held screen's still, with the live overlay layers (the selection) and the
+  pointer over it, so a menu stays open, a hover stays and a video stops. What the selection chooses is taken from
+  the still (`capture {frozen}`), then `thaw`. The mechanism is the compositor's (render/frozen/, session/hold.rs);
+  when to hold, for how long and what to take are the shell's (`src/screenshots/`). If the hold is refused the
+  selection runs over the live screen as before; a recording's area never holds.
+- **Why:** what was on screen when the keys went down is what the person meant to take; a still also lets the
+  loupe read real pixels.
+- **Undo:** drop `hold` from the selection's deps (boot/overlays.tsx, `heldArea`).
+
+### D1521. [screenshots] ⇧❖3 and the toolbar's Capture take every screen from one hold
+
+- **Date:** 2026-12-11. `v10/screenshots`.
+- **Choice:** ⇧❖3 holds, takes each screen from the still (`capture {frozen, output}`, the main display's first),
+  and lets go; ⇧❖5's Capture does the same for its screen. Every hold leaves out the capture card's and the capture
+  toolbar's layers (`without`), so the card is never in a capture, even taken while it shows. ⇧❖3 during ⇧❖4's
+  selection takes from the selection's hold instead of asking for a new one (which would end it, and the
+  selection's capture with it).
+- **Why:** the pictures of two screens are of one moment, and the card a capture brings is never in the next one.
+- **Undo:** `takeScreens` back to one live `takeScreenshot` per screen.
+
+### D1522. [screenshots] A hold cannot stick
+
+- **Date:** 2026-12-11. `v10/screenshots`.
+- **Choice:** one hold at a time (a new `freeze` ends the last, `replaced`). It ends on `thaw`, its time (the shell
+  asks 120 s; the compositor's default 60 s, at most 300 s), the lock, a screen coming, going, moving or rescaling
+  (`screens`), and its shell's connection dropping, checked every 250 ms and at once on the lock and the drop; each
+  but `thaw` and the drop is said in `thawed`, and the shell then ends the selection over it. `freeze` while locked
+  is an error. A screen that changed shows live at once. An agent's `capture` meanwhile is of the live screen, and
+  an agent never holds the screen.
+- **Why:** a held screen is a frozen computer; nothing may leave it so.
+- **Undo:** n/a.
+
+### D1523. [screenshots] The selection's loupe, handles and keys
+
+- **Date:** 2026-12-11. `v10/screenshots` (board 1).
+- **Choice:** the loupe follows the corner being made (before the first press, while dragging, and while a handle
+  is dragged): 13 × 13 of the held screen's own pixels (`frozen-pixels`) at 8 pt each, a crosshair, and the point
+  and its colour (`#RRGGBB`) on a solid chip. Let go, the area keeps 8 handles to resize it (dragged past the far
+  edge it flips) and its inside to move it, kept on the screen. Return or a double-click inside (400 ms) takes it,
+  Esc cancels, a click with no area cancels as before. "Screen held · what you see is what you take" shows on a
+  solid chip for 1.6 s at the start of every hold (not once ever: it says the state the screen is in now). The
+  selection is on the screen under the pointer; every screen is held. Its rules are pure and tested
+  (`select-state.ts`, `geometry.ts`).
+- **Why:** board 1; the area can be fixed after it is drawn instead of drawn again.
+- **Undo:** n/a.
+
+### D1524. [screenshots] Window mode takes the window whole, with its shadow unless ⌥
+
+- **Date:** 2026-12-11. `v10/screenshots` (board 3e).
+- **Choice:** Space turns to window mode and back: the window under the pointer (the topmost held one) is clear in
+  the wash and ringed; a click or Return takes it from its own held picture, whole even where another covers it,
+  with its shadow (the room `depth::reach` gives round its frame); ⌥ held leaves the shadow out. With nothing held,
+  Space takes the window in front, live, as before.
+- **Why:** board 3e; a covered window is still the one the person pointed at.
+- **Undo:** n/a.
+
+### D1525. [screenshots] The capture card
+
+- **Date:** 2026-12-11. `v10/screenshots` (board 2).
+- **Choice:** after a person's capture (⇧❖3, ⇧❖4, ⇧❖5, the window shortcut; never an agent's, whose captures do not go
+  through `takeScreenshot`), a card slides up in the bottom right corner of the pointer's screen: regular glass,
+  radius 14 (`RADIUS.panelList`), 280 wide, the picture, the line ("Saved in Screenshots and copied") and one row:
+  Copy (primary, words; it copies again and the card goes), Save to ▾ (words), room for round 2's buttons (not
+  drawn), and Delete (`GlyphButton` with its new `danger`: the trash glyph in red's ink) which puts the file in the
+  Trash (`gio trash`) and closes the card. A press on the picture opens it in Preview; a drag carries the file out
+  (`dragFiles`: `text/uri-list` and, for one PNG, `image/png`), and the card goes once the drop lands (mirin's
+  `onDragEnd`). The actions are always in sight, never on hover. Its surface (`dashi.capture-card`, overlay layer,
+  keyboard on demand) takes the pointer only on the card and its open menu (`input-region`).
+- **Why:** board 2.
+- **Undo:** Settings › Keyboard › "Show the thumbnail after a capture" off (D1528).
+
+### D1526. [screenshots] Every capture is copied as it is saved
+
+- **Date:** 2026-12-11. `v10/screenshots`.
+- **Choice:** every capture a person takes goes to the clipboard as `image/png` (wl-copy) as soon as it is
+  written, card or not; the line says "and copied" only when the copy worked.
+- **Why:** the brief; pasting a capture is the most common next step.
+- **Undo:** n/a.
+
+### D1527. [screenshots] Save to moves the file; the default folder is a setting
+
+- **Date:** 2026-12-11. `v10/screenshots`.
+- **Choice:** Save to ▾ lists Screenshots, Desktop, Documents and Downloads (the person's own xdg folders; the one
+  the file is in ticked), up to three recent folders (`settings.json` `screenshots.recent`), Choose Folder… (Dashi's
+  dialog, `apps/dialog` with `--file-selection --directory`) and Make Screenshots Go Here (`screenshots.folder`,
+  the folder the file is in). Choosing a folder moves the file (`moveInto`: a name already there takes the next
+  free one, another drive is copied then removed) and the line follows. "Save all N" moves every capture in the
+  stack and tucks it away. Settings › Keyboard shows "Captures go to" (the folder) with Use Screenshots to put the
+  default back; the folder is only chosen from a capture's menu. A folder that can't be made (a drive gone) falls
+  back to ~/Pictures/Screenshots.
+- **Why:** the brief; Keyboard is where the screenshot shortcuts live, so it is the fitting place.
+- **Undo:** n/a.
+
+### D1528. [screenshots] The card's time, its stack, and its setting
+
+- **Date:** 2026-12-11. `v10/screenshots`.
+- **Choice:** it tucks away after 6 s with a 2 pt bar running down along its foot; the time stops while the pointer
+  is on it or its menu is open, and runs on from there. A swipe to the right (60 pt, mostly sideways) or Esc
+  dismisses it; Esc needs the card to have the keyboard (a click on it), as a layer surface that took the keyboard
+  unasked would take it from the window in front. Captures stack: the newest in front, two peeking out behind (a
+  press brings one forward), a count on a disc, "Save all N". The file is saved whatever happens to the card.
+  ⇧❖4 while a card shows works as ever (the card is live over the still and left out of it). Settings › Keyboard ›
+  "Show the thumbnail after a capture" (`screenshots.thumbnail`, on): off, a capture is saved and copied and nothing
+  shows.
+- **Why:** board 2; the brief.
+- **Undo:** n/a.
+
+### D1529. [screenshots] mirin: a hover for one view, and a drag's end
+
+- **Date:** 2026-12-11. `v10/screenshots`; mirin `v10-screenshots`.
+- **Choice:** `@mirinjs/metal` gains `pointerHover` (with `onPointer`, the first such view hears the pointer's moves
+  with no button held as `hover` phases, with the modifiers: the selection's loupe and ⌥), and `onDragEnd({dropped})`
+  for a `dragFiles` view (sumi's Wayland drag reports finished or cancelled). A drag of one PNG offers `image/png`
+  besides `text/uri-list`. All MIT, no new dependency. Dashi's two `onPointer` users that never ask for hovers
+  ignore the new phase.
+- **Why:** the loupe needs the pointer before the first press, and the card must know when a drop landed.
+- **Undo:** n/a.

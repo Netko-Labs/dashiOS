@@ -126,7 +126,11 @@ crates/dashi-comp/src/
                     itself; D1440); decisions.md D710 to D715, D730 to D738); every
                     shader here works in the frame's pixels, so each declares `highp` floats
                     wherever the GPU has them: radeonsi runs `mediump` as 16-bit floats
-                    (precision.rs, its tests in each shader's file; D1330)
+                    (precision.rs, its tests in each shader's file; D1330); the screen
+                    held still for a capture (frozen/: `freeze`, `thaw`, `frozen-pixels`,
+                    `capture {frozen}`: each screen's picture and each window's, its shadow
+                    with it, kept as GPU textures and drawn under the live overlays and the
+                    cursor (scene/held.rs) until let go; decisions.md D1520 to D1522)
   wakes.rs          what woke the event loop: whether idle screens may sleep
   wm/               windows, placement mechanics, frames, fullscreen, spaces, overview,
                     grabs (a move grab survives a Space change), edge holds (edge_hold.rs),
@@ -139,7 +143,9 @@ crates/dashi-comp/src/
   ipc/              socket, framing, who connected, the method table (who may ask what), methods/
   background.rs     blocking work (PNG encoding, file IO) on a thread, back as a calloop event
   outputs/          `outputs`, `output`, `outputs-config`, VRR modes, `mirror` (mirror.rs)
-  session/          the session client, trust, a socket's peer held by a pidfd (process.rs), lock, idle, agent input
+  session/          the session client, trust, a socket's peer held by a pidfd (process.rs), lock, idle, agent input,
+                    the screen hold's watch (hold.rs: it ends on its time, the lock, a change of screens,
+                    or its shell going; the `thawed` event)
   wallpaper/        pictures (a photo dimmed by night as it decodes), video (GStreamer); true black until named
 ```
 

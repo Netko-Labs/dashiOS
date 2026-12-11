@@ -38,6 +38,8 @@ export interface GlyphButtonProps {
   filled?: boolean;
   /** The glyph muted: a secondary tool. */
   quiet?: boolean;
+  /** It destroys (a capture's Delete): the glyph in red's ink (CO-7), the window look only. */
+  danger?: boolean;
   /** It turns something on, and it is on: the one "on" under its ink (a toggle; screen readers hear it checked). */
   on?: boolean;
   disabled?: boolean;
@@ -64,6 +66,7 @@ function WindowGlyphButton({
   size = "regular",
   filled,
   quiet,
+  danger,
   on,
   tone,
   disabled,
@@ -76,7 +79,7 @@ function WindowGlyphButton({
   const lit = onOf(colors);
   const toned = tone === "primary" ? { fill: colors.primary, ink: colors.onPrimary } : tone === "agent" ? { fill: colors.agent, ink: ON_AGENT } : null;
   const rest = toned ? toned.fill : on ? lit.on : filled ? colors.track : CLEAR;
-  const ink = toned ? toned.ink : on ? lit.onInk : quiet ? colors.textMuted : colors.text;
+  const ink = toned ? toned.ink : on ? lit.onInk : danger ? colors.error : quiet ? colors.textMuted : colors.text;
   return (
     <View
       testID={testID}

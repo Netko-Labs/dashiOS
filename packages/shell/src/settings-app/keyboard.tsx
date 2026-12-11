@@ -6,10 +6,14 @@
  * Choices go to settings.json `keyboard`, which the shell sends to dashi-comp.
  * The input method (settings.json `inputMethod.engine`) is what the session
  * runs to type other scripts (input-method.ts).
- * Clipboard history and snippets are here too (clipboard-parts.tsx).
+ * Clipboard history and snippets are here too (clipboard-parts.tsx), and
+ * the capture card and where captures go (screenshots/, settings.json
+ * `screenshots`; the folder is chosen from a capture's Save to menu).
  */
 
-import { PickList, PickRow, RADIUS, SEARCH_FIELD, SearchField, SPACE } from "@dashi/ui";
+import { homedir } from "node:os";
+import { join, relative } from "node:path";
+import { Button, PickList, PickRow, RADIUS, SEARCH_FIELD, SearchField, SPACE } from "@dashi/ui";
 import { ScrollView, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import type { Laptop } from "../laptop/start.ts";
@@ -47,6 +51,32 @@ function LayoutSearch({ query, onQuery }: { query: string; onQuery: (query: stri
     <View style={{ alignSelf: "stretch" }} onLayout={(laid) => setWidth((was) => (Math.abs(was - laid.width) < 0.5 ? was : laid.width))}>
       <SearchField look="panel" testID="keyboard-search" value={query} placeholder="Search layouts" width={width} onChangeText={onQuery} />
     </View>
+  );
+}
+
+/** Where captures go, as the row says it: under home as "~/…". */
+function folderWords(folder: string | undefined): string {
+  const home = homedir();
+  const path = folder ?? join(home, "Pictures", "Screenshots");
+  const inside = relative(home, path);
+  return inside.startsWith("..") ? path : `~/${inside}`;
+}
+
+/** The card after a capture, and the folder captures go to (chosen from the card's Save to menu, put back here). */
+function CaptureSection({ settings }: { settings: SettingsStore }) {
+  const { screenshots } = useSettings(settings).data;
+  return (
+    <>
+      <Group testID="capture-settings">
+        <Setting id="keyboard/capture-thumbnail" control="capture-thumbnail" />
+        <Setting id="keyboard/capture-folder" detail={folderWords(screenshots.folder)}>
+          {screenshots.folder ? (
+            <Button testID="capture-folder-reset" label="Use Screenshots" onPress={() => settings.patch("screenshots", { folder: undefined })} />
+          ) : null}
+        </Setting>
+      </Group>
+      <Caption>A capture's Save to menu moves it, and makes another folder where captures go.</Caption>
+    </>
   );
 }
 
@@ -173,6 +203,7 @@ export function KeyboardPane({
         <InputMethodRow installed={HAS_FCITX} />
       </Group>
       <KeyboardLightSection laptop={laptop ?? null} />
+      <CaptureSection settings={settings} />
       <ClipboardSection settings={settings} history={clipboard ?? null} {...(installed ? { installed } : {})} />
     </Page>
   );

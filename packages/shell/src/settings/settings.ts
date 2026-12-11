@@ -128,7 +128,7 @@ export function parseSettings(value: unknown): Loaded {
   }
   // displays, nightShift, and spaces are read by displays.ts, night-shift.ts, and spaces/; clock and region by clock.ts
   // and the Setup Assistant; launcher by the launcher (settings-app/store.ts holds their keys). power, graphics, agents,
-  // clipboard, screenSharing, voice, dictation, persona, lockScreen and keepAwake are read by their own modules: known
+  // clipboard, screenshots, screenSharing, voice, dictation, persona, lockScreen and keepAwake are read by their own modules: known
   // here, never a problem.
   const sections = [
     "input",
@@ -149,6 +149,7 @@ export function parseSettings(value: unknown): Loaded {
     "graphics",
     "agents",
     "clipboard",
+    "screenshots",
     "screenSharing",
     "voice",
     "dictation",
