@@ -84,6 +84,8 @@ export const INPUT_METHOD = { engine: literal(...INPUT_METHODS) };
 export const APPEARANCE = {
   cornerRadius: literal(...CORNER_NAMES),
   reduceMotion: REDUCE_MOTION,
+  /** Every caret blinks (D1530, D1532); off, steady. */
+  blinkCaret: bool(),
   reduceTransparency: bool(),
   /** Every glass and every card keeps a 3:1 edge (D1162). */
   increaseContrast: bool(),

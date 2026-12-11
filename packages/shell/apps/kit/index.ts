@@ -8,6 +8,7 @@ export { onWindowTyping, typingOf } from "../../src/shared/metal/index.ts";
 export { followDarkMode } from "./appearance.ts";
 export { appletsClient } from "./applet.ts";
 export { type CloseAnswer, type CloseReason, CloseRequests, closeRequests, useCloseRequest, useCloseWithdrawn } from "./close.ts";
+export { followHostLook } from "./host-look.ts";
 export { enabledIds, MenusClient, menusClient, useAppMenus } from "./menus.ts";
 export { setProcessName } from "./name.ts";
 export { type AppOptions, hostBinary, type RunningApp, runApp, type Size } from "./run.tsx";

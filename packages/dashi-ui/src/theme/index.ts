@@ -57,6 +57,7 @@ export { deepen, deltaE, hexToOklch, maxChroma, type Oklch, oklchToHex } from ".
 export { LOCK_SCREEN } from "./lock.ts";
 export {
   BREATH,
+  CARET,
   CURVE,
   DELAY,
   MOTION,

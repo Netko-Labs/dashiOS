@@ -207,6 +207,25 @@ export const MOTION = {
  */
 export const BREATH = { periodMs: 4000, from: 0.55, to: 1, fps: 4 } as const;
 
+/**
+ * The caret (KB-9, decisions.md D1530): a bar `width` wide that blinks Phase, its opacity on a `periodMs` cycle,
+ * shown to `holdPercent`, eased out by `gonePercent` (cubic-bezier `ease`), hidden to `backPercent`, eased in by
+ * the cycle's end; steady for `steadyMs` after a key or a move, at rest (shown, still) after `restMs`; under
+ * Reduce Motion `reducedBlinks` hard blinks. mirin draws it (`crates/mirin-metal/src/caret/blink.rs`, `caret.rs`
+ * `CARET_WIDTH`); these are its values, for design.html and for GTK's (`cursor-blink-time`).
+ */
+export const CARET = {
+  width: 1.5,
+  periodMs: 1250,
+  holdPercent: 40,
+  gonePercent: 60,
+  backPercent: 80,
+  ease: [0.6, 0, 0.4, 1],
+  steadyMs: 500,
+  restMs: 10_000,
+  reducedBlinks: 2,
+} as const;
+
 /** One press (M3, D1193): a tile held is 94 % of itself, and lets go on the documented spring, a little past 100 %. */
 export const PRESS = { held: 0.94 } as const;
 

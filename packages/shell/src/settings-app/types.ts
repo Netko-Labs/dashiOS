@@ -51,6 +51,8 @@ export interface AppearanceSettings {
   cornerRadius?: CornerName;
   /** Window animations off (the compositor's; motion/). */
   reduceMotion?: boolean;
+  /** Every caret blinks (D1532); on when not set. */
+  blinkCaret?: boolean;
   /** Every glass material is its solid twin (glass-style.ts, GL-3); off when not set. */
   reduceTransparency?: boolean;
   /** Glass, cards and Control Center's tiles keep a 3:1 edge (D1162); off when not set. */

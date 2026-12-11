@@ -35,7 +35,8 @@ export function followLook(onChange: () => void): LookSource {
   return {
     current: () => {
       const { dark, accent = null } = flags.getSnapshot();
-      return { dark, accent, reduceMotion: appearance.reduceMotion, pointerSize: appearance.pointerSize, look };
+      const { reduceMotion, blinkCaret, pointerSize } = appearance;
+      return { dark, accent, reduceMotion, blinkCaret, pointerSize, look };
     },
     stop() {
       unsubscribe();

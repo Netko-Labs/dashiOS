@@ -15,7 +15,10 @@
  * The hosts hear Reduce Motion while Settings says so, and while battery
  * saver is on: what breathes (BREATH: Keep Awake's steam, the Now tag, a lamp
  * that asks) holds still then, as under Reduce Motion (D1193's pause; D1343).
- * In mirin the line stills only pulses.
+ * In mirin the line stills pulses, and a caret blinks twice, hard, then stays (D1533).
+ *
+ * The caret's blink (Settings › Accessibility › Blink the caret, D1532) reaches
+ * every host that says `caretBlink`, the same way: as it speaks, and on every change.
  */
 
 import type { NativeEvent, NativeHostTransport } from "@mirinjs/metal";
@@ -30,16 +33,24 @@ export interface HostAbilities {
   dots: boolean;
   /** A view's `pulse`, and the `reduceMotion` line. */
   pulse: boolean;
+  /** The `caretBlink` line: a field's caret blinks (D1530). */
+  caretBlink: boolean;
 }
 
-export const NO_ABILITIES: HostAbilities = Object.freeze({ fontWeights: false, displayFont: false, dots: false, pulse: false });
+export const NO_ABILITIES: HostAbilities = Object.freeze({ fontWeights: false, displayFont: false, dots: false, pulse: false, caretBlink: false });
 
-type Host = Pick<NativeHostTransport, "onEvent" | "onClose" | "setReduceMotion">;
+type Host = Pick<NativeHostTransport, "onEvent" | "onClose" | "setReduceMotion" | "setCaretBlink">;
 type Protocol = Extract<NativeEvent, { type: "protocol" }>;
 
-/** What one host's `protocol` line says of the four. */
+/** What one host's `protocol` line says of the five. */
 export function abilitiesOf(event: Protocol): HostAbilities {
-  return { fontWeights: event.fontWeights === true, displayFont: event.displayFont === true, dots: event.dots === true, pulse: event.pulse === true };
+  return {
+    fontWeights: event.fontWeights === true,
+    displayFont: event.displayFont === true,
+    dots: event.dots === true,
+    pulse: event.pulse === true,
+    caretBlink: event.caretBlink === true,
+  };
 }
 
 /** The hosts' abilities and their Reduce Motion: one per shell, `hostAbilities` below. */
@@ -49,6 +60,7 @@ export class HostRegistry {
   private abilities: HostAbilities = NO_ABILITIES;
   private reduceMotion = false;
   private batterySaver = false;
+  private caretBlink = true;
 
   /** Hear `host`'s protocol line and its end; it gets Reduce Motion now and on every change. */
   note<T extends Host>(host: T): T {
@@ -58,6 +70,7 @@ export class HostRegistry {
       this.said.set(host, says);
       // Its spawn's value may be from before the last change: tell it the one in force.
       if (says.pulse) host.setReduceMotion(this.reducesMotion());
+      if (says.caretBlink && !this.caretBlink) host.setCaretBlink(false);
       this.recount();
     });
     host.onClose(() => {
@@ -78,6 +91,18 @@ export class HostRegistry {
     this.tell(() => {
       this.batterySaver = on;
     });
+  }
+
+  /** Settings › Accessibility › Blink the caret: every host that takes the line hears a change. */
+  setCaretBlink(on: boolean): void {
+    if (on === this.caretBlink) return;
+    this.caretBlink = on;
+    for (const [host, says] of this.said) if (says.caretBlink) host.setCaretBlink(on);
+  }
+
+  /** Whether carets blink, for a host's spawn options. */
+  blinksCaret(): boolean {
+    return this.caretBlink;
   }
 
   /** Reduce Motion as the hosts hear it (Settings', or battery saver's), for a host's spawn options. */
@@ -110,7 +135,13 @@ export class HostRegistry {
   private recount(): void {
     const all = [...this.said.values()];
     const every = (key: keyof HostAbilities) => all.length > 0 && all.every((says) => says[key]);
-    const next = { fontWeights: every("fontWeights"), displayFont: every("displayFont"), dots: every("dots"), pulse: every("pulse") };
+    const next = {
+      fontWeights: every("fontWeights"),
+      displayFont: every("displayFont"),
+      dots: every("dots"),
+      pulse: every("pulse"),
+      caretBlink: every("caretBlink"),
+    };
     const same = (Object.keys(next) as (keyof HostAbilities)[]).every((key) => next[key] === this.abilities[key]);
     if (same) return;
     this.abilities = next;

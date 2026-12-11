@@ -29,6 +29,7 @@ function hosts() {
       setMinSize() {},
       setExclusiveZone() {},
       setReduceMotion() {},
+      setCaretBlink() {},
       open: (window) => {
         const surface: { output?: string; keyboard?: string } = window.surface ?? {};
         log.push(`open ${surface.output ?? "any"} ${surface.keyboard}`);

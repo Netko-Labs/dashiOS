@@ -16,9 +16,10 @@ import { type NativeHostTransport, type NativeRoot, render, spawnNativeHost, typ
 import type { ReactElement } from "react";
 import { METAL_HOST } from "../../src/shared/apps/index.ts";
 import { connectDarkMode, connectTextSize } from "../../src/shared/control-center/index.ts";
-import { appNameEnv, onWindowTyping, Surface, windowSurface } from "../../src/shared/metal/index.ts";
+import { appNameEnv, hostAbilities, noteHost, onWindowTyping, Surface, windowSurface } from "../../src/shared/metal/index.ts";
 import { followDarkMode } from "./appearance.ts";
 import { closeRequests } from "./close.ts";
+import { followHostLook } from "./host-look.ts";
 import { serveControl } from "./lib/control.ts";
 import { menusClient } from "./menus.ts";
 import { setProcessName } from "./name.ts";
@@ -92,18 +93,25 @@ function spawnAppHost(binary: string, options: AppOptions): ReturnType<typeof sp
   // The app's name for screen readers, whatever the window is titled later.
   const env = appNameEnv(options.title);
   const least = { minWidth: options.minSize.width, minHeight: options.minSize.height };
-  return spawnNativeHost(binary, {
-    title: options.title,
-    appId: options.id,
-    width: size.width,
-    height: size.height,
-    ...least,
-    titleBar,
-    // Grays, or what the environment opted in to (D142).
-    textAntialiasing: hostTextAntialiasing(),
-    env,
-    askToClose: true,
-  });
+  // Reduce Motion and the caret's blink as the shell said them (shared/metal/look.ts, D1534); changes follow.
+  const motion = hostAbilities.reducesMotion() ? { reduceMotion: true } : {};
+  const caret = hostAbilities.blinksCaret() ? {} : { caretBlink: false };
+  return noteHost(
+    spawnNativeHost(binary, {
+      title: options.title,
+      appId: options.id,
+      width: size.width,
+      height: size.height,
+      ...least,
+      titleBar,
+      // Grays, or what the environment opted in to (D142).
+      textAntialiasing: hostTextAntialiasing(),
+      env,
+      askToClose: true,
+      ...motion,
+      ...caret,
+    }),
+  );
 }
 
 export function runApp(options: AppOptions, element: ReactElement): RunningApp {
@@ -117,6 +125,7 @@ export function runApp(options: AppOptions, element: ReactElement): RunningApp {
   // Text size reaches Dashi's own windows (TY-3, D1165): the size the shell resolved, followed as Dark Mode is.
   connectTextSize();
   const stopFollowing = followDarkMode();
+  const stopHostLook = followHostLook();
   const host = spawnAppHost(binary, options);
   // What a view may know of its window: whether its host says where a scroll view stands (src/shared/metal/surface.ts).
   const surface = windowSurface(host);
@@ -137,6 +146,7 @@ export function runApp(options: AppOptions, element: ReactElement): RunningApp {
     open = false;
     root.unmount();
     stopFollowing();
+    stopHostLook();
     stopControl();
     process.exit(code);
   };

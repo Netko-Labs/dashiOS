@@ -43,6 +43,13 @@ export interface Flags {
   shapes?: true | undefined;
   /** Text size (settings.json `appearance.textSize`, D1165): every app's process sizes its words by it. Absent: the default. */
   textSize?: number | undefined;
+  /**
+   * Reduce Motion as the hosts hear it (Settings', or battery saver's, D1343): every app's Metal host hears it, so its
+   * pulses stand still and its caret blinks twice, hard, then stays (D1533). Absent: off.
+   */
+  reduceMotion?: true | undefined;
+  /** Settings › Accessibility › Blink the caret, off (settings.json `appearance.blinkCaret`, D1532): every caret is steady. Absent: it blinks. */
+  steadyCaret?: true | undefined;
 }
 
 /** How long Focus was turned on for (design.html CC-6): an hour, until this evening, until tomorrow morning. */
@@ -62,7 +69,7 @@ export function parseFlags(text: string): Flags {
     return DEFAULTS;
   }
   if (!isRecord(value)) return DEFAULTS;
-  const { dnd, dark, night, accent, dndUntil, dndFor, contrast, shapes, textSize } = value;
+  const { dnd, dark, night, accent, dndUntil, dndFor, contrast, shapes, textSize, reduceMotion, steadyCaret } = value;
   const until = dnd === true && typeof dndUntil === "number" && Number.isFinite(dndUntil) && isFocusFor(dndFor) ? { dndUntil, dndFor } : {};
   return {
     dnd: dnd === true,
@@ -73,6 +80,8 @@ export function parseFlags(text: string): Flags {
     ...(contrast === true ? { contrast: true as const } : {}),
     ...(shapes === true ? { shapes: true as const } : {}),
     ...(isTextSize(textSize) && textSize !== DEFAULT_TEXT_SIZE ? { textSize } : {}),
+    ...(reduceMotion === true ? { reduceMotion: true as const } : {}),
+    ...(steadyCaret === true ? { steadyCaret: true as const } : {}),
   };
 }
 
@@ -85,7 +94,9 @@ const same = (a: Flags, b: Flags): boolean =>
   a.dndFor === b.dndFor &&
   a.contrast === b.contrast &&
   a.shapes === b.shapes &&
-  a.textSize === b.textSize;
+  a.textSize === b.textSize &&
+  a.reduceMotion === b.reduceMotion &&
+  a.steadyCaret === b.steadyCaret;
 
 export function flagsPath(env: Record<string, string | undefined> = process.env): string {
   const state = env.XDG_STATE_HOME || join(env.HOME || homedir(), ".local", "state");
@@ -122,6 +133,8 @@ export class FlagsStore {
     if (next.contrast === undefined) delete next.contrast;
     if (next.shapes === undefined) delete next.shapes;
     if (next.textSize === undefined) delete next.textSize;
+    if (next.reduceMotion === undefined) delete next.reduceMotion;
+    if (next.steadyCaret === undefined) delete next.steadyCaret;
     // Focus off, or on with no end, forgets the end it had.
     if (!next.dnd || next.dndUntil === undefined || next.dndFor === undefined) {
       delete next.dndUntil;

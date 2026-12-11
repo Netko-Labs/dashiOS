@@ -23,6 +23,8 @@ export interface Settings {
   appearance: {
     cornerRadius: CornerName;
     reduceMotion: boolean;
+    /** Settings › Accessibility › Blink the caret: every Metal field's caret blinks (Phase, D1530); off, steady. */
+    blinkCaret: boolean;
     /** Every glass material is its solid twin (glass-style.ts, GL-3). */
     reduceTransparency: boolean;
     /** Glass, cards and Control Center's tiles keep a 3:1 edge (glass-style.ts, appearance/contrast.ts, D1162). */
@@ -72,6 +74,7 @@ export function defaults(): Settings {
     appearance: {
       cornerRadius: DEFAULT_CORNERS,
       reduceMotion: false,
+      blinkCaret: true,
       reduceTransparency: false,
       increaseContrast: false,
       wordsAndShapes: false,
