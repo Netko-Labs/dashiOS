@@ -39,6 +39,7 @@ function fakeHosts() {
       setMinSize() {},
       setExclusiveZone() {},
       setReduceMotion() {},
+      setCaretBlink() {},
       open: (window) => record.opened.push(window),
     };
   };

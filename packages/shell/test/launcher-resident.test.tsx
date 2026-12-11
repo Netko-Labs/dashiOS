@@ -44,6 +44,7 @@ function fakeHosts() {
       setMinSize() {},
       setExclusiveZone() {},
       setReduceMotion() {},
+      setCaretBlink() {},
       open: (window: NativeWindowOptions) => lines.push(`open ${window.title}`),
     };
     return host as NativeHostTransport;

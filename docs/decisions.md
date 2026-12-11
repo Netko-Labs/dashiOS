@@ -13651,3 +13651,112 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   ignore the new phase.
 - **Why:** the loupe needs the pointer before the first press, and the card must know when a drop landed.
 - **Undo:** n/a.
+
+### D1530. [caret] The caret blinks Phase, in mirin, and only fades
+
+- **Date:** 2026-12-11. `v10/caret` (review 0.11/10; the owner picked "Phase + Typing: sticks to the letter").
+- **Choice:** every Metal field's caret fades on a 1,250 ms cycle: shown to 40 %, eased out to nothing by 60 %
+  (`cubic-bezier(.6, 0, .4, 1)`), hidden to 80 %, eased back in by 100 %. Width, height and colour never change.
+  Its place is never animated (no glide): it moves with each letter in the frame the letter appears, and jumps
+  are instant. It stays solid while keys come in and while the caret or text changes, and blinks again 500 ms
+  after the last, from the shown start; a field taking the keyboard, or its window becoming active, restarts it.
+  The blink is mirin's (`crates/mirin-metal/src/caret/blink.rs`, a pure state machine on the executor's clock):
+  the fades ask for the display's frames, the shown and hidden stretches one timer each; no JavaScript timer, no
+  React render per frame. Its values are `CARET` in `@dashi/ui` (design.html KB-9, the motion table).
+- **Why:** the owner asked for a caret that blinks smoothly; a fade is calmer than on/off, and a caret that
+  sticks to the letter never lags the typing.
+- **Undo:** `blink::mode` returning `Mode::Steady` always (mirin), or Settings › Accessibility › Blink the caret off.
+
+### D1531. [caret] The caret rests after about 10 s (my call; the owner may drop it)
+
+- **Date:** 2026-12-11. `v10/caret`.
+- **Choice:** with no key or caret move for 10 s, the blink stops at the end of the cycle it is in (10.5 s after
+  the last event), shown, and the host asks for no frame or timer until the next key, press or change.
+- **Why:** a blinking caret wakes the GPU about twice a second for as long as a field has the keyboard (battery),
+  and WCAG 2.2.2 asks that nothing blinks past 5 s without a way to stop it (the setting, D1532, is the way; the
+  rest keeps it short anyway). Ending on a whole cycle means it never pops from hidden to shown.
+- **Undo:** raise `REST_AFTER` in mirin's `caret/blink.rs` (and `CARET.restMs`) to `Duration::MAX`, or remove the
+  `cycles` bound in `opacity`; GTK's `cursor-blink-timeout` follows `CARET.restMs`.
+
+### D1532. [caret] Settings › Accessibility › Blink the caret, on by default, reaching every host
+
+- **Date:** 2026-12-11. `v10/caret`.
+- **Choice:** `appearance.blinkCaret` in settings.json (default true), a switch in Accessibility under Reduce
+  motion. Off, every caret is steady. The shell's hosts hear it through the host registry
+  (`src/shared/metal/abilities.ts`: `MIRIN_METAL_CARET_BLINK=0` at spawn, the `{"caretBlink":…}` line to a live host
+  that says `caretBlink` in its protocol line), as Reduce Motion already went; every app's host the same way
+  through Control Center's file (D1534). A host from before ignores the variable and never gets the line.
+- **Why:** the brief; some people find any blink distracting, and it is the "way to stop it" WCAG 2.2.2 asks for.
+- **Undo:** remove the row (`settings-app/registry/appearance.ts`) and the key; hosts blink by default.
+
+### D1533. [caret] Under Reduce Motion: two hard blinks, then steady
+
+- **Date:** 2026-12-11. `v10/caret`.
+- **Choice:** no fade: the caret goes off at each fade's middle (50 % of the cycle) and on again at the fade in's
+  middle (90 %), on the same rhythm, twice, then stays shown. No display frames at all, one timer per edge. It
+  rides mirin's existing `reduceMotion` line, so battery saver (which the shell sends as Reduce Motion, D1343)
+  also cuts the caret to two blinks. Under a check (`MIRIN_METAL_CHECK=1`) the caret is steady.
+- **Why:** the brief; a caret that never blinks is hard to find after a jump, so it blinks twice to show where it
+  is, then holds.
+- **Undo:** `REDUCED_BLINKS` 0 (steady at once), or `Mode::Fade` under Reduce Motion in `blink::mode`.
+
+### D1534. [caret] Apps' hosts hear Reduce Motion and the caret through Control Center's file
+
+- **Date:** 2026-12-11. `v10/caret`.
+- **Choice:** the shell writes what its hosts hear (`reduceMotion`: Settings' or battery saver's; `steadyCaret`)
+  into `control-center.json` beside Dark Mode (boot/look.ts `sayHostLook`). Every first-party app's process and
+  the portal already follow that file; `followHostLook` (src/shared/metal/look.ts) points the process's own host
+  registry at it, and `runApp` notes its host there and spawns it with both. Before this, first-party apps' hosts
+  never heard Reduce Motion at all (their pulses breathed under it).
+- **Why:** one channel apps already watch, no new socket or IPC; Dark Mode, the accent and text size go this way.
+- **Undo:** drop `followHostLook` from `apps/kit/run.tsx` and the two flags; apps' carets then always blink.
+
+### D1535. [caret] GTK apps blink on Dashi's rhythm, and follow the setting
+
+- **Date:** 2026-12-11. `v10/caret`.
+- **Choice:** Dashi already sets `org.gnome.desktop.interface` (gsettings, where the shell may) and serves it from
+  its portal; both now carry `cursor-blink` (the setting), `cursor-blink-time` 1250 and `cursor-blink-timeout` 10
+  (`CARET`), through `src/appearance/caret.ts` `CaretSync` and the portal's `settingsTable`. GTK blinks on and off,
+  with no fade; that is GTK's to draw. Qt and Electron apps keep their own.
+- **Why:** the brief: one rhythm across the desktop where Dashi already speaks to the toolkit.
+- **Undo:** drop `CaretSync` from boot/look.ts and the three keys from the portal's table.
+
+### D1536. [caret] The terminal's cursor is its own, steady
+
+- **Date:** 2026-12-11. `v10/caret`.
+- **Choice:** out of scope. dashi-term's cursor is drawn by the Terminal app (`apps/terminal/lib/views/grid.tsx`
+  `TerminalCursor`): rosewater (D854), in the shape the program asks for (block, bar, underline, hollow), and it
+  never blinks today, whatever the program asks (libghostty-vt reports `blinking`; the app ignores it). It does not
+  follow Blink the caret.
+- **Why:** the brief keeps it out; a terminal's cursor blink is the program's to ask for (DECSCUSR), a later change.
+- **Undo:** n/a.
+
+### D1537. [caret] No caret over a selection, nor in a window that is not active
+
+- **Date:** 2026-12-11. `v10/caret`.
+- **Choice:** with text selected, the field draws the selection's wash and no caret; in a window that is not the
+  active one, or a field without the keyboard, no caret. It comes back at its place, from the cycle's start.
+  Checking the brief's "as today": mirin drew the caret at the selection's moving end over the wash, and in an
+  inactive window too; both are fixed in mirin, with tests.
+- **Why:** the wash already says where you are, and a caret in a window you are not typing in is a false promise.
+- **Undo:** `caret_opacity` in mirin's `input.rs` without its `has_selection` and `is_window_active` checks.
+
+### D1538. [caret] The fades redraw the window, not only the caret's rect
+
+- **Date:** 2026-12-11. `v10/caret`.
+- **Choice:** a fade frame renders mirin's root view and reuses every retained subtree (`retain.rs`); sumi
+  presents the whole surface, with no damage region for the caret's rect. Frames are asked for only during the
+  two 250 ms fades of each cycle (40 % of it), none at rest. The brief's "only the caret's rect" is left as a gap
+  for sumi (partial present), not worked around in Dashi.
+- **Why:** sumi has no partial-damage present yet; making one is an engine change well beyond the caret.
+- **Undo:** n/a; when sumi learns damage regions the caret's canvas is the place to name its rect.
+
+### D1539. [caret] mirin #94: the caret's blink and the `caretBlink` line
+
+- **Date:** 2026-12-11. `v10/caret`.
+- **Choice:** mirin's `main` takes the blink (`caret/blink.rs`, the drawn test through `RootView`), the host line
+  `{"caretBlink":bool}`, `MIRIN_METAL_CARET_BLINK=0`, `caretBlink` in `spawnNativeHost`'s options,
+  `setCaretBlink()` on `NativeHostTransport`, and `"caretBlink":true` in the protocol line. Settings' Wallpaper rows
+  moved to `settings-app/registry/lib/wallpaper.ts` to keep the Appearance file under 300 lines (H2).
+- **Why:** the caret is drawn at the source; Dashi only says whether it blinks.
+- **Undo:** revert the PR; Dashi's hosts then never say `caretBlink` and nothing is sent.

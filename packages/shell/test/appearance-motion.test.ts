@@ -17,13 +17,18 @@ test("the portal reads Reduce Motion and the pointer's size as the shell does, w
     JSON.stringify({ appearance: { reduceMotion: true, pointerSize: 40 } }),
     JSON.stringify({ appearance: { reduceMotion: "yes", pointerSize: 33, cornerRadius: "huge" } }),
     JSON.stringify({ appearance: { pointerSize: 48, wallpaper: { path: "aurora" } }, dock: { style: "nope" } }),
+    JSON.stringify({ appearance: { blinkCaret: false } }),
+    JSON.stringify({ appearance: { blinkCaret: "no" } }),
   ];
   for (const [index, text] of files.entries()) {
     const file = join(dir, `${index}.json`);
     if (text !== null) writeFileSync(file, text);
     const shell = loadSettings(file).settings.appearance;
-    expect([text, readMotionSettings(file)]).toEqual([text, { reduceMotion: shell.reduceMotion, pointerSize: shell.pointerSize }]);
+    expect([text, readMotionSettings(file)]).toEqual([
+      text,
+      { reduceMotion: shell.reduceMotion, blinkCaret: shell.blinkCaret, pointerSize: shell.pointerSize },
+    ]);
   }
-  writeFileSync(path, JSON.stringify({ appearance: { reduceMotion: true, pointerSize: 32 } }));
-  expect(readMotionSettings(path)).toEqual({ reduceMotion: true, pointerSize: 32 });
+  writeFileSync(path, JSON.stringify({ appearance: { reduceMotion: true, blinkCaret: false, pointerSize: 32 } }));
+  expect(readMotionSettings(path)).toEqual({ reduceMotion: true, blinkCaret: false, pointerSize: 32 });
 });

@@ -262,6 +262,10 @@ export function AccessibilityPane() {
         <Setting id="accessibility/reduce-motion" control="accessibility-reduce-motion" />
       </Group>
       <Caption>The lock and the login screen have these too, on the Accessibility bead beside power.</Caption>
+      <Caption above>Typing</Caption>
+      <Group testID="accessibility-typing">
+        <Setting id="accessibility/blink-caret" control="accessibility-blink-caret" />
+      </Group>
     </Page>
   );
 }
