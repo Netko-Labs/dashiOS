@@ -62,7 +62,7 @@ export function NotificationsPane({ settings, notifications: store, installedApp
         <LetThroughRow choices={notifications} apps={apps} choosing={choosing} onChoose={() => setChoosing(!choosing)} />
       </Group>
       {choosing ? <LetThroughApps settings={settings} choices={notifications} apps={apps} /> : null}
-      <Caption>Focus is the same switch as in Control Center. Banners it holds back still land in the list.</Caption>
+      <Caption>Focus is the same switch as in Quick controls. Banners it holds back still land in the list.</Caption>
       <Group testID="notifications-preview">
         <Setting id="notifications/preview" control="notifications-preview-choice" />
       </Group>

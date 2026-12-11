@@ -13,6 +13,9 @@ import type { Notification } from "../types.ts";
 export const REPLY = { height: TEXT_FIELD.height, gap: SPACE.s } as const;
 
 /** Whether a notification offers a reply field. */
+/** A press that does nothing: the reply row's own, so the card under it hears none. */
+const keep = (): void => undefined;
+
 export const offersReply = (notification: Pick<Notification, "actions">): boolean => notification.actions.some((action) => action.key === "inline-reply");
 
 export function Reply({ id, placeholder, onReply }: { id: number; placeholder?: string | undefined; onReply: (text: string) => void }) {
@@ -23,7 +26,8 @@ export function Reply({ id, placeholder, onReply }: { id: number; placeholder?: 
     setText("");
   };
   return (
-    <View testID={`reply:${id}`} style={{ flexDirection: "row", alignItems: "center", gap: REPLY.gap, height: REPLY.height }}>
+    // The row takes the press: mirin's field doesn't claim it, so the card's own press (open, dismiss) would fire under it.
+    <View testID={`reply:${id}`} onPress={keep} style={{ flexDirection: "row", alignItems: "center", gap: REPLY.gap, height: REPLY.height }}>
       <View style={{ flex: 1, minWidth: 0 }}>
         <TextField testID={`reply-field:${id}`} value={text} onChangeText={setText} placeholder={placeholder || "Reply"} onSubmit={send} />
       </View>

@@ -8,7 +8,7 @@
  * floats on regular glass, the area's notes are paper.
  */
 
-import { Picture, pill, RADIUS, SPACE, TYPE, toneOf, useColors, useControlColors, useDark, WEIGHT } from "@dashi/ui";
+import { GLASS, Picture, pill, RADIUS, SPACE, TYPE, toneOf, useColors, useControlColors, useDark, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { type ReactNode, useMemo } from "react";
 import { AppIcon } from "../../shared/apps/index.ts";
@@ -41,6 +41,7 @@ export const NOTE_PICTURE = { width: 72, height: 46, radius: RADIUS.row, gap: SP
 /** The picture a notification sent, small, beside its words. */
 export function NoteThumb({ source }: { source: string }) {
   const { well } = useControlColors();
+  const { separator } = useColors();
   return (
     <View
       testID="note-picture"
@@ -53,7 +54,19 @@ export function NoteThumb({ source }: { source: string }) {
         backgroundColor: well,
       }}
     >
-      <Picture source={source} resizeMode="cover" style={{ width: NOTE_PICTURE.width, height: NOTE_PICTURE.height }} />
+      <Picture source={source} resizeMode="cover" style={{ width: NOTE_PICTURE.width, height: NOTE_PICTURE.height, borderRadius: NOTE_PICTURE.radius }} />
+      <View
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          right: 0,
+          bottom: 0,
+          borderRadius: NOTE_PICTURE.radius,
+          borderWidth: GLASS.hairline.width,
+          borderColor: separator,
+        }}
+      />
     </View>
   );
 }
@@ -140,7 +153,7 @@ export function NoteCard({ testID, icon, quiet = false, title, body, critical, a
         <NoteGlyph source={icon} quiet={quiet} />
         <View style={{ flex: 1, flexDirection: "column", gap: NOTE_CARD.textGap, minWidth: 0 }}>
           {picture ? (
-            <View style={{ flexDirection: "row", gap: NOTE_PICTURE.gap, alignItems: "flex-start" }}>
+            <View style={{ flexDirection: "row", gap: NOTE_PICTURE.gap, alignItems: "center" }}>
               <NoteThumb source={picture} />
               {words}
             </View>

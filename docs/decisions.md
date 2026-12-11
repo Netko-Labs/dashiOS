@@ -13819,7 +13819,10 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Choice:** the server says `inline-reply`; an `inline-reply` action draws a text field (placeholder from
   `x-kde-reply-placeholder-text`, else "Reply") and an arrow-up Send button (`ARROW_UP`, new in `@dashi/ui`) on the
   banner and on a live note in the list; Return or Send emits `NotificationReplied(id, text)` and closes it. A banner
-  with a reply takes the keyboard on demand. Send is ink (primary), not the agents' purple.
+  with a reply takes the keyboard on demand. Send is the primary fill, as the board draws it. The reply row takes the
+  press itself (a no-op `onPress`): mirin's field does not claim a press, so the card's own press (the default action)
+  fired under it and closed the notification (seen in the VM). The fix at the source is mirin's field claiming the
+  press (`input.rs`, `claims.claim_press`); then the row's no-op can go.
 - **Undo:** take `inline-reply` out of the capabilities; apps fall back to their own windows.
 
 ### D1576. [notifications] Pictures as a 72×46 thumbnail
@@ -13827,8 +13830,9 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Date:** 2026-12-11. `v10/notifications`.
 - **Choice:** `image-data` (and its old names) is read (8-bit, 3 or 4 channels, at most 4096² px), shrunk to 256 px
   on its long side and saved as a small PNG in `$XDG_CACHE_HOME/dashi/notification-pictures` (hash-named, pruned after
-  7 days); an `image-path` that is a file is shown the same way. The thumbnail sits at the card's right, 72×46,
-  RADIUS.row, cover-cropped. A file path is no longer used as the app's icon (it was a screenshot, not an icon).
+  7 days); an `image-path` that is a file is shown the same way. The thumbnail sits before the words, as the board's
+  Screenshot card has it, 72×46, RADIUS.row, cover-cropped, centred on the words, with a hairline edge (a light picture
+  on a light card has none of its own). A file path is no longer used as the app's icon (it was a screenshot, not an icon).
 - **Undo:** drop `pictureOf` in the cards; the pictures folder then only grows until pruned.
 
 ### D1577. [notifications] Each app's choices, keyed by its desktop entry
