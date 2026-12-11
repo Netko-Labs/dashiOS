@@ -201,7 +201,7 @@ export class AppletConnection implements ExtraActions {
           return this.refuse(`more than ${APPLET_LIMITS.perConnection} applets on one connection`);
         }
         this.applets.set(applet.id, applet);
-        this.extras.put(appletExtra(this.prefix + applet.id, applet, this.dev), this);
+        this.extras.put(appletExtra(this.prefix + applet.id, applet, this.dev, this.manifest?.id), this);
         return;
       }
       case "popover":

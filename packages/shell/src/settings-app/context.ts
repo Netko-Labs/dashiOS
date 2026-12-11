@@ -1,6 +1,7 @@
 import type { AgentStore, AloneRecord, AnswerStatus, Grants, Passwords, SiteGrants, WorkAlone } from "../agents/index.ts";
 import type { ClipboardHistory } from "../clipboard/history.ts";
 import type { DictationHistory, Lexicon } from "../dictation/index.ts";
+import type { NotificationStore } from "../notifications/store.ts";
 import type { PersonaSource } from "../persona/index.ts";
 import type { PrivacyStore } from "../privacy/store.ts";
 import type { RegionStore } from "../region/store.ts";
@@ -52,6 +53,8 @@ export interface PaneContext {
   answers?: AnswerStatus;
   /** The clipboard history, for Settings › Keyboard's Clear History. */
   clipboard?: Pick<ClipboardHistory, "subscribe" | "getSnapshot" | "clear">;
+  /** The notifications: the apps that have sent some (Settings › Notifications). */
+  notifications?: Pick<NotificationStore, "subscribe" | "getSnapshot">;
   /** The installed app an app id or program stands for, as the Dock matches it: its name and icon. */
   installedApp?: (id: string) => { name: string; icon: string } | undefined;
   /** Talking to Dashi: its models and voices (Settings › Voice); absent where the shell runs no voice. */

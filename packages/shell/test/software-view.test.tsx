@@ -1,4 +1,4 @@
-// Software's window on a stand-in for the Metal host: Flathub from fixtures, flatpak and pkcon faked
+// Packages' window on a stand-in for the Metal host: Flathub from fixtures, flatpak and pkcon faked
 // (nothing is installed anywhere), and the applets from a test catalog signed with throwaway keys.
 
 import { expect, test } from "bun:test";
@@ -44,7 +44,7 @@ test("an app's page leads with the trust card, and an app that reaches far asks 
   view.unmount();
 });
 
-test("the update notice's Show opens Software on Updates", async () => {
+test("the update notice's Show opens Packages on Updates", async () => {
   const { view } = harness({ initialPage: "updates" });
   await settle(200);
   expect(view.nodeId("updates")).toBeDefined();

@@ -84,6 +84,7 @@ export interface SettingsAppOptions {
   clipboard?: () => Pick<ClipboardHistory, "subscribe" | "getSnapshot" | "clear"> | null;
   /** The installed app an app id or program stands for (the clipboard's left-out list names and draws it); the catalog is read after Settings starts. */
   installedApp?: (id: string) => { name: string; icon: string } | undefined;
+  notifications?: PaneContext["notifications"];
   lock(): void;
   /** Opens the Setup Assistant (About has a button for it). */
   openSetup(): void;
@@ -157,6 +158,7 @@ function paneContext(
     ...answersOf(options),
     ...(clipboard ? { clipboard } : {}),
     ...(options.installedApp ? { installedApp: options.installedApp } : {}),
+    ...(options.notifications ? { notifications: options.notifications } : {}),
     ...(options.pointers ? { pointers: options.pointers } : {}),
     layouts: loadLayouts(),
     chooser: portalChooser(),

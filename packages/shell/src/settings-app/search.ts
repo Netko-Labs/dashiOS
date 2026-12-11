@@ -69,7 +69,7 @@ export const PANE_DETAILS: Readonly<Record<PaneId, string>> = {
   "date-time": "clock, time zone",
   "language-region": "language, formats",
   "lock-screen": "screen saver, sleep",
-  notifications: "Quiet, banners",
+  notifications: "Focus, banners, apps",
   passwords: "saved passwords and codes",
   agents: "who answers, what agents did",
   persona: "its name, character, colour and voice",

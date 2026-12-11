@@ -130,7 +130,7 @@ export function permissionName(permission: Permission): string {
 
 /**
  * The one set of lines for what a program may reach, in plain words: an
- * applet's permissions (here), a Flatpak app's sandbox (Software's trust
+ * applet's permissions (here), a Flatpak app's sandbox (Packages' trust
  * card), and what apps were allowed through the portal (Settings › Privacy &
  * Security). One thing, one sentence, wherever it is shown.
  */

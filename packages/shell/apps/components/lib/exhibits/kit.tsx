@@ -198,7 +198,7 @@ export function StatesPage() {
           />
         </View>
         <View style={{ height: 150, flexDirection: "column" }}>
-          <ErrorState testID="error:offline" kind="offline" title="You’re offline." message="The Store comes back when you’re connected." />
+          <ErrorState testID="error:offline" kind="offline" title="You’re offline." message="Packages comes back when you’re connected." />
         </View>
       </Exhibit>
       <Exhibit title="Empty state" note="A pane's (PA-7): a glyph, a 15 title, how to add, the one action. A panel's is one 12 line.">

@@ -1,5 +1,5 @@
 /**
- * The Store's window, its layout only: one store for apps and menu bar
+ * Packages' window, its layout only: one store for apps and menu bar
  * applets, composed into the app window (AppWindow) from the sidebar
  * (sidebar.tsx), one toolbar row (toolbar.tsx), the sheets over the page
  * (window-overlay.tsx), and the page for where you are (page-view.tsx). The
@@ -38,7 +38,7 @@ import { windowOverlay } from "./window-overlay.tsx";
 /** 640 tall, so it opens whole on a screen as short as 686 points under the menu bar (a 1366 × 768 laptop at 1.1×, the VM). */
 export const SOFTWARE_SIZE = { width: 1020, height: 640 } as const;
 
-/** `initialQuery`: open on a search for these words (the launcher's "Find … in Software"); `initialPage`: on a sidebar place (the update notice's Show). */
+/** `initialQuery`: open on a search for these words (the launcher's "Find … in Packages"); `initialPage`: on a sidebar place (the update notice's Show). */
 type Services = ReturnType<typeof useServices>;
 
 /** Looks for updates when the window opens (and follows the applets folder while it is open), and gives the toolbar's "check now". */
@@ -62,13 +62,13 @@ function useStaleCount(): [number, (delta: 1 | -1) => void] {
 }
 
 export function SoftwareWindow({ initialQuery = "", initialPage }: { initialQuery?: string; initialPage?: string } = {}) {
-  const { store, applets, catalog, index, packages, appletImages, restart, logOut, openUrl, followApplets } = useServices();
+  const { store, applets, catalog, index, packages, appletImages, restart, logOut, openUrl, openAppletItem, followApplets } = useServices();
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot);
   const appletState = useAppletState();
   const { nav, setNav, query, setQuery, filtering, go, goBack } = useNavigation(initialQuery, initialPage);
   const settings = useSettingsOpen();
   const sheets = useWindowSheets({ store, applets, restart, logOut, appletState, index, packages });
-  const actions = useWindowActions({ store, applets, catalog, index, openUrl, setNav, enqueue: sheets.enqueue, setPicture: sheets.setPicture });
+  const actions = useWindowActions({ store, applets, catalog, index, openUrl, openAppletItem, setNav, enqueue: sheets.enqueue, setPicture: sheets.setPicture });
   const [stale, reportStale] = useStaleCount();
   // The page's width (the window less its sidebar): under 600 the toolbar is compact.
   const [pageWidth, setPageWidth] = useState(820);
@@ -96,7 +96,7 @@ export function SoftwareWindow({ initialQuery = "", initialPage }: { initialQuer
     <ActionsContext.Provider value={actions}>
       <StaleContext.Provider value={reportStale}>
         <AppWindow
-          title="Store"
+          title="Packages"
           leading={leading}
           // Compact: the window's name gives way to the controls (the sidebar says where you are).
           hideTitle={compact}

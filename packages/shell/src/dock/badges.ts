@@ -68,8 +68,10 @@ export class DockBadges {
   private badges: BadgeMap = new Map();
   /** What apps said over the bus. */
   private said: BadgeMap = new Map();
-  /** The shell's own words for apps (the Store's updates waiting, software/waiting.ts). */
+  /** The shell's own words for apps (Packages' updates waiting, software/waiting.ts). */
   private ownWords: BadgeMap = new Map();
+  /** The apps whose count the person hid (Settings › Notifications › Count on its Dock icon, D1578): their progress still shows. */
+  private countsOff: ReadonlySet<string> = new Set();
   /** Which bus name last spoke for each app, so its leaving clears it. */
   private readonly senders = new Map<string, string>();
   private readonly listeners = new Set<() => void>();
@@ -103,7 +105,7 @@ export class DockBadges {
     this.set(app, showsBadge(next) ? next : null);
   }
 
-  /** The shell's own word for an app (the Store's count of updates waiting); null takes it back. An app's own word wins. */
+  /** The shell's own word for an app (Packages' count of updates waiting); null takes it back. An app's own word wins. */
   own(app: string, badge: Badge | null): void {
     const shown = badge && showsBadge(badge) ? badge : null;
     if (!shown && !this.ownWords.has(app)) return;
@@ -111,6 +113,14 @@ export class DockBadges {
     if (shown) next.set(app, shown);
     else next.delete(app);
     this.ownWords = next;
+    this.merge();
+  }
+
+  /** The apps, by id, whose count is not drawn. */
+  hideCounts(apps: ReadonlySet<string>): void {
+    const before = [...this.countsOff].sort().join("\n");
+    if ([...apps].sort().join("\n") === before) return;
+    this.countsOff = new Set(apps);
     this.merge();
   }
 
@@ -139,7 +149,12 @@ export class DockBadges {
   }
 
   private merge(): void {
-    this.badges = new Map([...this.ownWords, ...this.said]);
+    const off = new Set([...this.countsOff].map((app) => app.toLowerCase()));
+    const merged = [...new Map([...this.ownWords, ...this.said])].flatMap(([app, badge]): Array<[string, Badge]> => {
+      if (!off.has(app.toLowerCase()) || badge.count === undefined) return [[app, badge]];
+      return badge.progress === undefined ? [] : [[app, { progress: badge.progress }]];
+    });
+    this.badges = new Map(merged);
     for (const listener of this.listeners) listener();
   }
 }

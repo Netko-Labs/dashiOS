@@ -116,7 +116,7 @@ const notices = startNotices(compositor, services);
 const { notifications } = notices;
 const screenshots = new Screenshots(compositor, { capture: guards.capture, notifications }, services, late);
 startSpoken({ notifications, toplevels: stores.toplevels, system: system.system, developmentRun: radios.developmentRun, services, late });
-const switches = startSwitches(compositor, { settingsStore, dockPrefs: stores.dockPrefs, notifications, look }, services);
+const switches = startSwitches(compositor, { settingsStore, dockPrefs: stores.dockPrefs, notifications, look, guards }, services);
 const { registryStores } = switches;
 hostAssistant(late, basics.agentUi, basics.passwords.vault.tokens, (name) => settingNow(name, registryStores), notifications.store);
 

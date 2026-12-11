@@ -12,7 +12,8 @@
 
 import { type NativeHostOptions, type NativeRoot, type NativeTransport, render } from "@mirinjs/metal";
 import { COLUMN_RIGHT } from "./lib/area.ts";
-import { BANNER, Banner, bannerHeight, bannerSurface } from "./lib/banner.tsx";
+import { BANNER, Banner, bannerHeight, bannerSurface, shownOf } from "./lib/banner.tsx";
+import { offersReply } from "./lib/reply.tsx";
 import type { NotificationStore } from "./store.ts";
 import type { Notification } from "./types.ts";
 
@@ -37,7 +38,7 @@ export interface Placement {
 }
 
 /** Where each banner goes (`banners` oldest first, as the store keeps them): the newest on top, the panels 8 apart. */
-export function place(banners: readonly Pick<Notification, "id" | "body" | "actions">[]): Placement[] {
+export function place(banners: readonly Pick<Notification, "id" | "body" | "actions" | "imagePath">[]): Placement[] {
   let top = 0;
   const placed = [...banners].reverse().map((banner) => {
     const height = bannerHeight(banner);
@@ -90,7 +91,8 @@ export class BannerStack {
   }
 
   private sync(): void {
-    const banners = this.store.getSnapshot().banners;
+    const { banners: live, hidePreviews } = this.store.getSnapshot();
+    const banners = live.map((banner) => shownOf(banner, hidePreviews));
     const wanted = new Map(place(banners).map((placement) => [placement.id, placement]));
     for (const [id, shown] of [...this.shown]) {
       if (wanted.has(id)) continue;
@@ -142,6 +144,8 @@ export class BannerStack {
         surface: {
           layer: "overlay",
           anchor: ["top", "right"],
+          // A reply field takes the keyboard when it is pressed (D1575).
+          ...(offersReply(banner) ? { keyboard: "on-demand" as const } : {}),
           margin: { top: placement.top, right: this.lane() - BANNER.shadow },
           namespace: BANNER_NAMESPACE,
           ...(this.output === undefined ? {} : { output: this.output }),

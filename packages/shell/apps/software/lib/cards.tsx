@@ -1,19 +1,21 @@
 /**
- * An app in a list: its icon, name, a line about it, who made it, and the
- * state chip; a click (or Return) opens its page. A card is an item of the
- * grid's list (content, not a control: CO-9's rows), not a button. Cards sit in a grid that
+ * An app in a list, as a card holding the one row (item-row.tsx): its icon,
+ * name, a line about it, who made it, and its action; a click (or Return) on
+ * its words opens its page. A card is an item of the grid's list (content,
+ * not a control: CO-9's rows), not a button. Cards sit in a grid that
  * fits its width (1 column below 600 px, so a narrow window keeps every
  * card's words; 2 below 900, 3 below 1300, then 4), one Tab
  * stop whose arrows move from card to card. Each card follows its own app's
  * state, so a progress tick redraws one card, not the grid.
  */
 
-import { RADIUS, SPACE, TYPE, useColors, useSurface, WEIGHT } from "@dashi/ui";
-import { Text, View } from "@mirinjs/metal";
+import { RADIUS, SPACE, useColors, useSurface } from "@dashi/ui";
+import { View } from "@mirinjs/metal";
 import { useState } from "react";
 import type { AppSummary } from "../../../src/shared/software/index.ts";
 import { StateChip } from "./chip.tsx";
 import { useAppState } from "./hooks.ts";
+import { ItemRow, ROW, Whole } from "./item-row.tsx";
 import { VerifiedMark } from "./marks.tsx";
 import { appChip } from "./model.ts";
 import { AppIcon, useActions } from "./parts.tsx";
@@ -28,9 +30,6 @@ export function columnsFor(width: number): number {
   return 4;
 }
 
-/** A card's icon. */
-const CARD_ICON = 52;
-
 export function AppCard({ app }: { app: AppSummary }) {
   const colors = useColors();
   const surface = useSurface();
@@ -42,16 +41,9 @@ export function AppCard({ app }: { app: AppSummary }) {
   const asks = isProprietary(app.license) || (read !== null && askReasons(read).length > 0);
   return (
     <View
-      testID={`card:${app.id}`}
-      focusable
+      testID={`card-frame:${app.id}`}
       accessibilityRole="listitem"
-      accessibilityLabel={app.name}
-      onPress={() => actions.openApp(app.id)}
       style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: SPACE.inset,
-        padding: SPACE.inset,
         minWidth: 0,
         borderRadius: RADIUS.card,
         backgroundColor: surface.card,
@@ -60,39 +52,37 @@ export function AppCard({ app }: { app: AppSummary }) {
         hoverBackgroundColor: colors.tileHover,
       }}
     >
-      <AppIcon url={app.icon} name={app.name} size={CARD_ICON} />
-      {/* Each line ends in an ellipsis where it runs out of room (numberOfLines 1). */}
-      <View style={{ flex: 1, flexDirection: "column", gap: SPACE.xxs, minWidth: 0 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.xs, minWidth: 0 }}>
-          <View style={{ flexShrink: 1, minWidth: 0 }}>
-            <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
-              {app.name}
-            </Text>
-          </View>
-          {app.verified && <VerifiedMark size={TYPE.secondary.size} />}
-        </View>
-        <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: colors.textMuted }}>
-          {app.summary || app.developer || ""}
-        </Text>
-        {app.developer !== null && app.summary !== "" && (
-          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: colors.textMuted }}>
-            {app.developer}
-          </Text>
-        )}
-      </View>
-      <StateChip
-        chip={appChip(state, asks)}
-        testID={`pill:${app.id}`}
-        onPress={() =>
-          state.kind === "get"
-            ? actions.install(app.id, app.name)
-            : state.kind === "open"
-              ? actions.launch(app.id)
-              : state.kind === "update"
-                ? actions.update(state.installed, app.name)
-                : undefined
+      <ItemRow
+        testID={`card-row:${app.id}`}
+        openTestID={`card:${app.id}`}
+        onOpen={() => actions.openApp(app.id)}
+        icon={<AppIcon url={app.icon} name={app.name} size={ROW.icon} />}
+        name={app.name}
+        badges={
+          app.verified ? (
+            <Whole>
+              <VerifiedMark size={ROW.mark} />
+            </Whole>
+          ) : null
         }
-        onCancel={state.kind === "busy" ? () => actions.cancel(state.operation.key) : undefined}
+        summary={app.summary || null}
+        line={app.developer}
+        action={
+          <StateChip
+            chip={appChip(state, asks)}
+            testID={`pill:${app.id}`}
+            onPress={() =>
+              state.kind === "get"
+                ? actions.install(app.id, app.name)
+                : state.kind === "open"
+                  ? actions.launch(app.id)
+                  : state.kind === "update"
+                    ? actions.update(state.installed, app.name)
+                    : undefined
+            }
+            onCancel={state.kind === "busy" ? () => actions.cancel(state.operation.key) : undefined}
+          />
+        }
       />
     </View>
   );

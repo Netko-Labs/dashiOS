@@ -1,5 +1,5 @@
 /**
- * The Store's shelves (store-v2 §1.1, slice 1): Apps, with Flathub's
+ * Packages' shelves (store-v2 §1.1, slice 1): Apps, with Flathub's
  * categories as chips on the page instead of rows in the sidebar; Launcher
  * extensions, the add-ons in Dashi's catalog whose point is their commands
  * (today's v3 `commands`); and Widgets, an empty shelf until the widgets
@@ -56,7 +56,7 @@ export function ExtensionsPage() {
         testID="no-extensions"
         glyph={EXTENSIONS}
         title="No launcher extensions yet"
-        message="Extensions add commands to the launcher. Dashi’s catalog has none yet; the ones it reviews will be here, and in the launcher’s Store."
+        message="Extensions add commands to the launcher. Dashi’s catalog has none yet; the ones it reviews will be here, and in the launcher’s Packages."
       />
     );
   }

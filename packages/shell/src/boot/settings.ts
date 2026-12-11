@@ -151,8 +151,8 @@ export function startSettingsWindows(needs: SettingsWindowNeeds): SettingsWindow
     region: stores.region.store,
     passwords: needs.passwords,
     clipboard: () => late.peek("clipboard")?.history ?? null,
-    // Read when the window opens, after the catalog is.
-    installedApp: (id) => late.get("installedApp")(id),
+    installedApp: (id) => late.get("installedApp")(id), // read when the window opens, after the catalog is
+    notifications: switches.notifications,
     openSetup: () => late.get("setupAssistant")?.open(),
     flags: switches.flags,
     // The kept agent answers the sessions use; a fresh read of the file with no agents.

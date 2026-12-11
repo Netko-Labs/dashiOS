@@ -1,5 +1,5 @@
 /**
- * What a click in Software does (parts.tsx's Actions): opening a page, getting,
+ * What a click in Packages does (parts.tsx's Actions): opening a page, getting,
  * launching, updating and removing apps and applets. Each change either runs
  * at once or first asks a question as a sheet (sheets, the trust card, the
  * consent sheet), so the ask goes through `enqueue`.
@@ -17,13 +17,13 @@ import { packageAsk, sourceOf } from "./source-words.ts";
 import { appTrust, askReasons } from "./trust-words.ts";
 import type { WindowAsk } from "./use-window-sheets.ts";
 
-export interface WindowActionInput extends Pick<Services, "store" | "applets" | "catalog" | "openUrl" | "index"> {
+export interface WindowActionInput extends Pick<Services, "store" | "applets" | "catalog" | "openUrl" | "openAppletItem" | "index"> {
   setNav(update: (now: Nav) => Nav): void;
   enqueue(ask: WindowAsk): void;
   setPicture(file: string | null): void;
 }
 
-export function useWindowActions({ store, applets, catalog, index, openUrl, setNav, enqueue, setPicture }: WindowActionInput): Actions {
+export function useWindowActions({ store, applets, catalog, index, openUrl, openAppletItem, setNav, enqueue, setPicture }: WindowActionInput): Actions {
   return useMemo(
     () => ({
       openApp: (id) => setNav((now) => push(now, { kind: "app", id })),
@@ -56,6 +56,7 @@ export function useWindowActions({ store, applets, catalog, index, openUrl, setN
             : { kind: "remove-applet", id: applet.id, name: applet.name ?? applet.id },
         ),
       openUrl,
+      openAppletItem,
       showPicture: setPicture,
       openEntry: (key, source) => setNav((now) => push(now, { kind: "entry", key, ...(source ? { source } : {}) })),
       getPackage: (entry, offer) => enqueue({ kind: "get-package", entry, offer, message: packageAsk(index.sources(), offer, entry.kind === "tool") }),
@@ -64,6 +65,6 @@ export function useWindowActions({ store, applets, catalog, index, openUrl, setN
         if (entry.desktopId !== null) openDesktop(entry.desktopId);
       },
     }),
-    [store, applets, catalog, index, openUrl, setNav, enqueue, setPicture],
+    [store, applets, catalog, index, openUrl, openAppletItem, setNav, enqueue, setPicture],
   );
 }

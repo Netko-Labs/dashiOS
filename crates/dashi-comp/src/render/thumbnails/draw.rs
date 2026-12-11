@@ -41,6 +41,8 @@ pub(super) struct Title {
     buffer: MemoryRenderBuffer,
     size: Size<i32, Logical>,
     lights: bool,
+    /// Where it sits on the window at full size (lights its app placed), from the top-left.
+    offset: Point<i32, Logical>,
 }
 
 /// The title image `window` shows now, with a bar `bar` high.
@@ -58,6 +60,7 @@ pub(super) fn title_of(state: &Dashi, window: &Window, bar: i32) -> Option<Title
         buffer: image.buffer.clone(),
         size: image.size(),
         lights: image.look.decor == Decor::Unified,
+        offset: entry.lights_origin(state.chrome_style.row),
     })
 }
 
@@ -254,7 +257,8 @@ fn small_title<R>(
         return;
     };
     let by = job.outer.size.w / f64::from(job.window.geometry().size.w.max(1));
-    let at = (job.outer.loc - origin.to_f64()).to_physical(scale);
+    let at =
+        (job.outer.loc + title.offset.to_f64().upscale(by) - origin.to_f64()).to_physical(scale);
     let own = title.size.to_f64();
     let size = Size::from((
         (own.w * by).round().max(1.0) as i32,

@@ -1,5 +1,5 @@
 /**
- * Software's menu bar menus for this window (menus.ts): what the menus show
+ * Packages' menu bar menus for this window (menus.ts): what the menus show
  * and what their rows do, from the open page's place, its app or applet
  * (open-thing.ts), and the update checks. Registered with the kit's
  * `useAppMenus`, so the shell's shortcuts reach them.

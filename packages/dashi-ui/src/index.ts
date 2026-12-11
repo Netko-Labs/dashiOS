@@ -59,6 +59,7 @@ export * as glyphs from "./glyphs.ts";
 export {
   ADD,
   ARROW_RIGHT,
+  ARROW_UP,
   CHECK,
   CHEVRON_DOWN,
   CHEVRON_LEFT,

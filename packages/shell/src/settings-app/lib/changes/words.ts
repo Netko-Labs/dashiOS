@@ -50,7 +50,7 @@ const MENU: Readonly<Record<string, string>> = {
   "keyboard.repeatRate": "Key Repeat",
   "keyboard.repeatDelay": "Delay Until Repeat",
   "flags.dark": "Dark Mode",
-  "flags.dnd": "Quiet",
+  "flags.dnd": "Focus",
   "flags.night": "Night Shift",
 };
 

@@ -1,4 +1,4 @@
-// Software's window on a stand-in for the Metal host: Flathub from fixtures, flatpak and pkcon faked
+// Packages' window on a stand-in for the Metal host: Flathub from fixtures, flatpak and pkcon faked
 // (nothing is installed anywhere), and the applets from a test catalog signed with throwaway keys.
 
 import { expect, test } from "bun:test";
@@ -12,13 +12,13 @@ import { settle } from "./support/time.ts";
 
 isolateRuntime();
 
-test("applets are a section of Software: one search, the trust card, and the consent sheet on a Sheet", async () => {
+test("applets are a section of Packages: one search, the trust card, and the consent sheet on a Sheet", async () => {
   const { view, press, root } = harness();
   await settle(150);
   expect(view.nodeId("nav:applets")).toBeDefined();
   // Discover shows a few, this computer's first.
   expect(view.nodeId("section:applets")).toBeDefined();
-  expect(view.lastTree()).toContain("Made for this computer");
+  expect(view.lastTree()).toContain("For this computer");
 
   await press("applet:dev.netko.asus-control:open");
   const page = view.lastTree() ?? "";
@@ -104,7 +104,7 @@ test("an applet this Dashi can't read is left out and counted under the list; on
   view.unmount();
 });
 
-test("the open Store follows the applets folder: one got or removed elsewhere shows on Installed without reopening (pass 37)", async () => {
+test("the open Packages window follows the applets folder: one got or removed elsewhere shows on Installed without reopening (pass 37)", async () => {
   const { view, press, root, appletsChanged } = harness();
   await settle(150);
   await press("nav:installed");

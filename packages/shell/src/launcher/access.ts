@@ -44,8 +44,7 @@ const SPOKEN_KIND: Readonly<Record<string, string>> = {
   File: "file",
   Folder: "folder",
   Files: "Files",
-  Software: "Software",
-  Store: "Store",
+  Packages: "Packages",
 };
 
 /** The words a screen reader says for `row`, the `position`th (from 1) of `count`. */

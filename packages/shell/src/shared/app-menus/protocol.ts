@@ -86,7 +86,7 @@ export type AppMenuItem = {
   enabled: boolean;
   /** Present (true or false) puts a check gutter in the menu, as a set of choices has. */
   checked?: boolean;
-  /** False: the person's alone; an agent's choose_menu_item is refused (the app has a tool that asks first, such as Software's install). */
+  /** False: the person's alone; an agent's choose_menu_item is refused (the app has a tool that asks first, such as Packages' install). */
   agents?: false;
   /** It destroys (Move to Trash, Delete Forever…): its words in red's ink, white on the accent when lit (D1004). */
   destructive?: true;

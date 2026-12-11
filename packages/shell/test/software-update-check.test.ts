@@ -15,9 +15,9 @@ test("the daily look's words: a short title, the counts in the body, and a Show 
   expect(updatesWords(3, 0)).toBe("3 app updates");
   expect(updatesWords(0, 40)).toBe("A system update");
   expect(updatesWords(12, 40)).toBe("12 app updates and a system update");
-  expect(updatesNotice(1, 0)).toMatchObject({ summary: "An update is ready", body: "An app update waits in the Store. Nothing installs on its own." });
+  expect(updatesNotice(1, 0)).toMatchObject({ summary: "An update is ready", body: "An app update waits in Packages. Nothing installs on its own." });
   const notice = updatesNotice(2, 4);
-  expect(notice).toMatchObject({ summary: "Updates are ready", body: "2 app updates and a system update wait in the Store. Nothing installs on its own." });
+  expect(notice).toMatchObject({ summary: "Updates are ready", body: "2 app updates and a system update wait in Packages. Nothing installs on its own." });
   expect(notice?.actions.map((action) => action.key)).toEqual(["default", "show"]);
 });
 
@@ -72,7 +72,7 @@ function rig(apps: FlatpakUpdate[], options: { canLook?: () => boolean; statePat
   return { check, posted, senders, timers, listeners, opened, advance: (ms: number) => (now += ms) };
 }
 
-test("the daily look tells once what it found, opens Software on Show, and looks again a day later", async () => {
+test("the daily look tells once what it found, opens Packages on Show, and looks again a day later", async () => {
   const dir = mkdtempSync(join(tmpdir(), "dashi-update-check-"));
   const path = join(dir, "software-check.json");
   const { check, posted, timers, listeners, opened, advance } = rig([update("org.videolan.VLC")], { statePath: path });
@@ -87,7 +87,7 @@ test("the daily look tells once what it found, opens Software on Show, and looks
   advance(DAY_MS);
   await check.look();
   expect(posted.length).toBe(1);
-  // Show opens Software on Updates.
+  // Show opens Packages on Updates.
   for (const listener of listeners) listener({ type: "action", id: 1, key: "default" });
   expect(opened).toEqual(["updates"]);
   check.stop();

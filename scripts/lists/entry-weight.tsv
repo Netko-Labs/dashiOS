@@ -311,6 +311,7 @@ packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/menubar
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/menus
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/network
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/night-shift.ts
+packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/notifications
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/overlay.tsx
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/persona
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/power
@@ -485,6 +486,7 @@ packages/shell/src/main.tsx	packages/shell/src/shared/session-power
 packages/shell/src/main.tsx	packages/shell/src/shared/session-state
 packages/shell/src/main.tsx	packages/shell/src/shared/settings
 packages/shell/src/main.tsx	packages/shell/src/shared/software
+packages/shell/src/main.tsx	packages/shell/src/shared/sounds
 packages/shell/src/main.tsx	packages/shell/src/shared/time
 packages/shell/src/main.tsx	packages/shell/src/sheet.tsx
 packages/shell/src/main.tsx	packages/shell/src/shortcuts.ts

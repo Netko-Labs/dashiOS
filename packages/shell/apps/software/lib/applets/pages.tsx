@@ -1,18 +1,20 @@
 /**
- * The menu bar applets' place in Software: the ones made for this computer
+ * The menu bar applets' place in Packages: the ones made for this computer
  * first, then the rest by category (there are few); and the applets on
  * Installed, from the catalog or added by hand, each opening its page. The
  * sidebar shows this place only while there is a catalog to show.
  */
 
 import type { InstalledApplet, UnreadableApplet } from "@dashi/applet";
-import { Button, EmptyState, ErrorState, Group, Loading, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { Button, EmptyState, ErrorState, Group, Loading, SPACE, TYPE, useColors } from "@dashi/ui";
 import { ScrollView, Text, View } from "@mirinjs/metal";
 import type { StoreApplet } from "../../../../src/shared/applet-store/index.ts";
 import { hasSettings } from "../../../../src/shared/extension-settings/settings-sheet.tsx";
+import { StateChip } from "../chip.tsx";
 import { APPLETS } from "../glyphs.ts";
 import { useReportStale } from "../hooks.ts";
-import { AppIcon, ROW, useActions } from "../parts.tsx";
+import { ItemRow, ROW } from "../item-row.tsx";
+import { AppIcon, useActions } from "../parts.tsx";
 import { useServices } from "../services.ts";
 import { AppletGroup, useAppletState } from "./rows.tsx";
 import { settingsSheet } from "./settings-open.ts";
@@ -82,15 +84,14 @@ export function AppletsPage() {
   );
 }
 
-/** One installed applet on Installed: its icon, version and maker (or why it is off), its page, Remove…; an app's row geometry (`ROW`), so the two lists line up. */
+/** One installed applet on Installed, on the one row: its state, version and maker (or why it is off), and Open or Settings…; Remove… is on its page. */
 function InstalledAppletRow({ applet, entry }: { applet: InstalledApplet; entry: StoreApplet | undefined }) {
-  const colors = useColors();
   const actions = useActions();
   const { applets } = useServices();
   const origin = applets.originOf(applet);
   const dashis = applet.record.firstParty === true;
   const from = dashis
-    ? "Dashi’s own · part of Dashi"
+    ? "Part of Dashi"
     : origin.kind === "local"
       ? "added by hand"
       : origin.kind === "removed"
@@ -100,76 +101,47 @@ function InstalledAppletRow({ applet, entry }: { applet: InstalledApplet; entry:
           : `${applet.manifest.author.name} · From ${origin.source.name}`;
   const pulled = applet.record.disabled?.reason === "pulled";
   const off = applet.record.disabled?.reason === "off";
-  const detail = pulled
+  const state = pulled
     ? `Turned off: ${applet.record.disabled?.detail ?? "pulled from the catalog"}`
-    : [applet.manifest.version, from, off ? "turned off" : null].filter((part): part is string => part !== null).join(" · ");
+    : [off ? "Turned off" : "Installed", applet.manifest.version, from].filter((part): part is string => !!part).join(" · ");
+  // One action (D1584): Open for one in the menu bar (its popover or window), Settings… for one that keeps some
+  // (its accounts and preferences, S5); Remove… is on its page.
+  const action =
+    inMenuBar(applet) && !pulled && !off ? (
+      <StateChip chip={{ kind: "open" }} testID={`open:${applet.manifest.id}`} onPress={() => actions.openAppletItem(applet.manifest.id)} />
+    ) : hasSettings(applet) ? (
+      <Button label="Settings…" testID={`settings:${applet.manifest.id}`} onPress={() => settingsSheet.open(applet.manifest.id)} />
+    ) : null;
   return (
-    <View
+    <ItemRow
       testID={`installed:${applet.manifest.id}`}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: SPACE.inset,
-        minHeight: ROW.minHeight,
-        paddingHorizontal: SPACE.inset,
-        paddingVertical: SPACE.m,
-      }}
-    >
-      <View
-        focusable
-        accessibilityRole="button"
-        accessibilityLabel={applet.manifest.name}
-        onPress={() => actions.openApplet(applet.manifest.id)}
-        style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: SPACE.inset }}
-      >
-        <AppIcon url={entry?.icon ?? null} name={applet.manifest.name} size={ROW.icon} source="applets" />
-        <View style={{ flex: 1, minWidth: 0, flexDirection: "column", gap: SPACE.px }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
-            {applet.manifest.name}
-          </Text>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: pulled ? colors.error : colors.textMuted }}>
-            {detail}
-          </Text>
-        </View>
-      </View>
-      {/* Its accounts and preferences (S5): what Dashi keeps for it. */}
-      {hasSettings(applet) && <Button label="Settings…" testID={`settings:${applet.manifest.id}`} onPress={() => settingsSheet.open(applet.manifest.id)} />}
-      {/* Dashi's own extensions (GitHub, Emoji) come with Dashi and go with it (D347): no Remove. */}
-      {!dashis && <Button label="Remove…" testID={`remove:${applet.manifest.id}`} onPress={() => actions.removeApplet(applet)} />}
-    </View>
+      openTestID={`installed:${applet.manifest.id}:open`}
+      onOpen={() => actions.openApplet(applet.manifest.id)}
+      icon={<AppIcon url={entry?.icon ?? null} name={applet.manifest.name} size={ROW.icon} source="applets" />}
+      name={applet.manifest.name}
+      summary={applet.manifest.summary}
+      line={state}
+      lineTone={pulled ? "error" : off ? "muted" : "success"}
+      action={action}
+    />
   );
 }
 
-/** One installed applet whose files no longer read: it doesn't run, and needs an update (from its page, when its catalog has one) or Remove…. */
+/** One installed applet whose files no longer read: it doesn't run, and needs an update or Remove…, both on its page (its catalog's, when it has one). */
 function UnreadableAppletRow({ applet, entry }: { applet: UnreadableApplet; entry: StoreApplet | undefined }) {
-  const colors = useColors();
   const actions = useActions();
   const name = entry?.manifest.name ?? applet.name ?? applet.id;
   return (
-    <View
+    <ItemRow
       testID={`installed:${applet.id}`}
-      style={{ flexDirection: "row", alignItems: "center", gap: SPACE.inset, minHeight: 56, paddingHorizontal: SPACE.inset, paddingVertical: SPACE.m }}
-    >
-      <View
-        testID={`installed:${applet.id}:open`}
-        focusable
-        accessibilityRole="button"
-        accessibilityLabel={name}
-        onPress={() => actions.openApplet(applet.id)}
-        style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: SPACE.inset }}
-      >
-        <AppIcon url={entry?.icon ?? null} name={name} size={36} source="applets" />
-        <View style={{ flex: 1, minWidth: 0, flexDirection: "column", gap: SPACE.px }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
-            {name}
-          </Text>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: colors.textMuted }}>
-            {[applet.record?.version, "Needs an update"].filter((part): part is string => part !== undefined).join(" · ")}
-          </Text>
-        </View>
-      </View>
-      <Button label="Remove…" testID={`remove:${applet.id}`} onPress={() => actions.removeApplet(applet)} />
-    </View>
+      openTestID={`installed:${applet.id}:open`}
+      onOpen={() => actions.openApplet(applet.id)}
+      icon={<AppIcon url={entry?.icon ?? null} name={name} size={ROW.icon} source="applets" />}
+      name={name}
+      summary={entry?.manifest.summary ?? null}
+      line={[applet.record?.version, "Needs an update"].filter((part): part is string => part !== undefined).join(" · ")}
+      lineTone="error"
+    />
   );
 }
 

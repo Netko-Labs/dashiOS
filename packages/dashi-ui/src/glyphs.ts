@@ -29,6 +29,8 @@ export const CHEVRON_LEFT = svg(stroke("M10 4.5L6.5 8l3.5 3.5", 1.6));
 export const CHEVRON_RIGHT = svg(stroke("M6 4.5L9.5 8 6 11.5", 1.6));
 /** An arrow ahead: the lock's go button (LK-4). */
 export const ARROW_RIGHT = svg(stroke("M3.4 8h9.2M9 4.4L12.6 8 9 11.6", 1.6));
+/** An arrow up: send what was typed (a notification's reply, D1575). */
+export const ARROW_UP = svg(stroke("M8 12.6V3.4M4.4 7L8 3.4 11.6 7", 1.6));
 /** Something went wrong: an exclamation in a circle (ErrorState). */
 export const PROBLEM = svg(
   `<circle cx="8" cy="8" r="6.2" stroke="#000" stroke-width="1.3" fill="none"/>${stroke("M8 4.8v3.8", 1.6)}<circle cx="8" cy="11.1" r=".95" fill="#000"/>`,
