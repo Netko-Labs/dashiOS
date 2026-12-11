@@ -147,7 +147,7 @@ function Pane({ id, ctx }: { id: PaneId; ctx: PaneContext }) {
     case "lock-screen":
       return <LockScreenPane settings={ctx.settings} lock={ctx.lock} show={ctx.show} />;
     case "notifications":
-      return <NotificationsPane />;
+      return <NotificationsPane settings={ctx.settings} notifications={ctx.notifications} installedApp={ctx.installedApp} />;
     case "passwords":
       return ctx.passwords ? (
         <PasswordsPane passwords={ctx.passwords} />

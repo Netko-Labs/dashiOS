@@ -13917,3 +13917,103 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Why:** the audit (D1582) found "Settings…" clipped to "Setting…" at 84 on Installed; the owner's brief is
   that nothing looks clipped or wrapped. A wider column for every row would move every Get off the board.
 - **Undo:** `ItemRow`'s column back to `width: ROW.action`, and give Settings… a shorter label.
+
+### D1570. [notifications] One name, Focus; agents keep `do_not_disturb`
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Question:** the same switch was "Focus" on Quick controls' board, "Quiet" in Settings and the menu bar (D1104),
+  and `do_not_disturb` for agents.
+- **Choice:** Focus wherever a person reads it: Quick controls' tile, the menu bar's item, Settings › Notifications,
+  the list's chip, the capsule and the agents' words (`do_not_disturb` keeps its id and says Focus in its
+  description; the tools' golden listing moves with it). This takes back D1104's "Quiet" for this one feature, as the
+  owner's approved Notifications board names it; "Quick controls" stays the panel's name. The stale "notification
+  center" in the agents' words is "notification list".
+- **Cost:** a borrowed word comes back (VO-12 now lists it as kept).
+- **Undo:** the strings are in this commit; D1104's "Quiet" is one search away.
+
+### D1571. [notifications] Focus on a schedule turns on at the window's start and ends at its end
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** Settings › Notifications › Focus › On a schedule (every day, from–to, 22:00–07:00 by default) turns
+  Focus on when the window starts, with `dndFor: "schedule"` and `dndUntil` at its end, so Quick controls' "until"
+  machinery turns it off; a session that starts inside the window starts in Focus. Turning Focus off inside the
+  window keeps it off until the next start: the schedule acts only at its edges, never fights the person. Equal
+  times mean no window.
+- **Undo:** `focus-schedule.ts` is the whole of it; drop its start in `boot/notices.ts`.
+
+### D1572. [notifications] Show what a notification says: Always, Unlocked, Never
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** a stored choice (`notifications.preview`, Always by default). Hidden means the app's name only:
+  "Notification" in the words' place, no body, picture or reply field, on banners and in the list. Unlocked hides
+  them while the screen is locked; the lock screen draws no notifications today (LK-8), so Unlocked is Always on
+  screen until it does, and the store already knows the lock.
+- **Undo:** drop the row and `hidesPreview`; banners show everything again.
+
+### D1573. [notifications] The list: a Focus chip, Clear all, ✕ on hover, a foot
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** the list's header is "Notifications" (TYPE.heading) with a Focus chip (kit `Button`, small, ink;
+  primary while Focus is on; it toggles Focus) and "Clear all" when anything is listed. A note's time turns into a
+  ✕ (`GlyphButton`, small) while the pointer is on it; a collapsed group's ✕ clears the group, and an open group has
+  a head with its app, "Show less" and ✕. The foot says "Older notifications are kept for 7 days". The note keeps
+  its card (icon, app, time, words) rather than the board's header-row restyle: the board's change was the controls.
+- **Undo:** `area-notes.tsx` holds the header, foot and groups.
+
+### D1574. [notifications] The list is kept for 7 days across restarts
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** the history and the apps seen go to `$XDG_STATE_HOME/dashi/notifications.json` (mode 0600, written
+  2 s after a change and on close, through a temporary file), parsed with a shape, at most 200 notes, pruned to
+  7 days on load and save. Actions are dropped (the app that offered them may be gone) and notes are renumbered on
+  restore; a dev run that does not own the bus keeps nothing.
+- **Cost:** notification words sit on disk for a week, in the person's own state folder.
+- **Undo:** `keep: null` in `startNotifications` keeps nothing.
+
+### D1575. [notifications] Inline reply, KDE's way
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** the server says `inline-reply`; an `inline-reply` action draws a text field (placeholder from
+  `x-kde-reply-placeholder-text`, else "Reply") and an arrow-up Send button (`ARROW_UP`, new in `@dashi/ui`) on the
+  banner and on a live note in the list; Return or Send emits `NotificationReplied(id, text)` and closes it. A banner
+  with a reply takes the keyboard on demand. Send is the primary fill, as the board draws it. The reply row takes the
+  press itself (a no-op `onPress`): mirin's field does not claim a press, so the card's own press (the default action)
+  fired under it and closed the notification (seen in the VM). The fix at the source is mirin's field claiming the
+  press (`input.rs`, `claims.claim_press`); then the row's no-op can go.
+- **Undo:** take `inline-reply` out of the capabilities; apps fall back to their own windows.
+
+### D1576. [notifications] Pictures as a 72×46 thumbnail
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** `image-data` (and its old names) is read (8-bit, 3 or 4 channels, at most 4096² px), shrunk to 256 px
+  on its long side and saved as a small PNG in `$XDG_CACHE_HOME/dashi/notification-pictures` (hash-named, pruned after
+  7 days); an `image-path` that is a file is shown the same way. The thumbnail sits before the words, as the board's
+  Screenshot card has it, 72×46, RADIUS.row, cover-cropped, centred on the words, with a hairline edge (a light picture
+  on a light card has none of its own). A file path is no longer used as the app's icon (it was a screenshot, not an icon).
+- **Undo:** drop `pictureOf` in the cards; the pictures folder then only grows until pruned.
+
+### D1577. [notifications] Each app's choices, keyed by its desktop entry
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** `notifications.apps` in settings.json, keyed by the desktop entry (else the app's name), stores only
+  what differs from the defaults: allowed, Banner, sound on, count on the Dock. Off drops a notification (it gets an
+  id, as the spec asks, but nothing is listed or kept); List only goes to the list without a banner; Stays keeps the
+  banner until dismissed. Settings lists every app that has sent one (kept with the list, at most 128), with its icon
+  and a one-line summary, and opens to the four choices. Focus lets through the apps chosen there, and anything
+  critical.
+- **Undo:** remove the section; every app is back to the defaults.
+
+### D1578. [notifications] Count on the Dock is per app
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** an app whose "Count on its Dock icon" is off loses its LauncherEntry count; its progress bar stays.
+- **Undo:** `hideCounts([])`.
+
+### D1579. [notifications] Sound through the session's player
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** the server says `sound`; a new notification plays its `sound-file`, else its `sound-name`, else
+  freedesktop's `message-new-instant` (or `message`), with `pw-play` in the person's session (`shared/sounds`,
+  which dictation's chime uses too), unless it says `suppress-sound`, Focus holds it or the app's sound is off. An
+  update to a notification plays nothing. On by default, as the board shows it.
+- **Undo:** drop `sound` from the capabilities and the store's sound event.

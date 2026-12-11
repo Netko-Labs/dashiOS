@@ -33,6 +33,10 @@ export interface NotifyInput {
   transient: boolean;
   /** Stays after an action is invoked. */
   resident: boolean;
+  /** The sound it asks for (`sound-file`, `sound-name`), or that it asks for none (`suppress-sound`). */
+  sound?: { file?: string; name?: string; silent?: true };
+  /** The reply field's placeholder (`x-kde-reply-placeholder-text`), when it offers `inline-reply`. */
+  replyPlaceholder?: string;
   /**
    * The shell's own line about something that stopped, not an app's (Keep Awake's guards): its glyph is drawn quiet,
    * in the text on the quiet disc, as caffeine/guards.png draws it (D1006). Never from D-Bus.
@@ -55,7 +59,22 @@ export interface HistoryEntry extends Notification {
   closed?: { reason: CloseReason; time: number };
 }
 
-export type StoreEvent = { type: "closed"; id: number; reason: CloseReason } | { type: "action"; id: number; key: string };
+export type StoreEvent =
+  | { type: "closed"; id: number; reason: CloseReason }
+  | { type: "action"; id: number; key: string }
+  /** The person answered in the reply field (`NotificationReplied`, the KDE extension). */
+  | { type: "replied"; id: number; text: string }
+  /** A notification arrived that the person's choices say to play a sound for. */
+  | { type: "sound"; notification: Notification };
+
+/** An app that has sent a notification, as Settings › Notifications lists it: keyed as its choices are (settings.ts `appKeyOf`). */
+export interface SeenApp {
+  key: string;
+  name: string;
+  icon: string;
+  /** When it last sent one, ms since the epoch. */
+  last: number;
+}
 
 export interface StoreSnapshot {
   /** Not yet closed, oldest first. */
@@ -64,5 +83,10 @@ export interface StoreSnapshot {
   banners: readonly Notification[];
   /** What the notification center lists: everything that wasn't transient and hasn't been removed, oldest first, closed or not. */
   history: readonly HistoryEntry[];
+  /** Focus is on: banners and sounds are held back but for the apps let through and anything urgent. */
   doNotDisturb: boolean;
+  /** What a notification says is hidden now (Settings' "Show what a notification says": Never, or Unlocked while locked). */
+  hidePreviews: boolean;
+  /** Every app that has sent a notification, newest first. */
+  apps: readonly SeenApp[];
 }

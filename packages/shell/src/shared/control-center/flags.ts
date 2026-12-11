@@ -1,6 +1,6 @@
 /**
  * Control Center's switches that are only a promise to other parts of the
- * desktop: Do Not Disturb (the notification server reads it before showing a
+ * desktop: Focus (`dnd`: the notification server reads it before showing a
  * banner), Dark Mode (the palette in theme.ts and the apps' settings in
  * appearance/ follow it), and Night Shift (night-shift.ts warms the screens). One store everyone shares, with the usual
  * subscribe/getSnapshot pair, remembered in
@@ -15,7 +15,7 @@ import { type AccentName, DEFAULT_TEXT_SIZE, isAccentName, isTextSize, setAppear
 import { useSyncExternalStore } from "react";
 
 export interface Flags {
-  /** Banners and sounds are held back. */
+  /** Focus: banners and sounds are held back (the key is older than the name). */
   dnd: boolean;
   /**
    * Focus ends by itself then (ms since the epoch; Control Center's Focus page, CC-6), and the
@@ -52,10 +52,13 @@ export interface Flags {
   steadyCaret?: true | undefined;
 }
 
-/** How long Focus was turned on for (design.html CC-6): an hour, until this evening, until tomorrow morning. */
-export type FocusFor = "hour" | "evening" | "tomorrow";
+/**
+ * How long Focus was turned on for (design.html CC-6): an hour, until this evening, until tomorrow morning, or by its
+ * schedule, until the schedule's end (Settings › Notifications › On a schedule, D1571).
+ */
+export type FocusFor = "hour" | "evening" | "tomorrow" | "schedule";
 
-const FOCUS_FOR: readonly FocusFor[] = ["hour", "evening", "tomorrow"];
+const FOCUS_FOR: readonly FocusFor[] = ["hour", "evening", "tomorrow", "schedule"];
 const isFocusFor = (value: unknown): value is FocusFor => FOCUS_FOR.some((each) => each === value);
 
 const DEFAULTS: Flags = { dnd: false, dark: false, night: false };
