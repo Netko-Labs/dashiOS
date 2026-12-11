@@ -23,7 +23,6 @@ import {
   writeSavedCatalogs,
 } from "../../../src/shared/applet-store/index.ts";
 import { spawnDetached } from "../../../src/shared/apps/index.ts";
-import { openAppletLink, openLink } from "../../../src/shared/links/index.ts";
 import { settingsPath } from "../../../src/shared/settings/index.ts";
 import { Catalog, cacheRoot, displayUrl, Flathub, ImageCache, Images, JsonCache, Packages, Software, standIn } from "../../../src/shared/software/index.ts";
 import { followFolder } from "./applets/follow.ts";
@@ -101,7 +100,8 @@ export function createServices(restart: () => void, logOut: () => void, env: Rea
     restart,
     logOut,
     openUrl: (url) => openInBrowser(url),
-    openAppletItem: (id) => void openLink(openAppletLink(id)),
+    // The links socket loads on the first Open, not at the app's start (entry weight).
+    openAppletItem: (id) => void import("../../../src/shared/links/index.ts").then(({ openAppletLink, openLink }) => openLink(openAppletLink(id))),
     followApplets: (onChange) => followFolder(appletsRoot(), onChange),
   };
 }
