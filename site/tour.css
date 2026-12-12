@@ -71,6 +71,125 @@ details p [data-wishlist] {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.feature-shot {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.48;
+  overflow: hidden;
+  border-radius: clamp(14px, 1.45vw, 26px);
+  cursor: zoom-in;
+  isolation: isolate;
+}
+.pair .feature-shot {
+  aspect-ratio: 1.75;
+  margin-top: auto;
+}
+.feature-shot img {
+  height: auto;
+  position: absolute;
+  max-width: none;
+  width: var(--width);
+  left: var(--left);
+  top: var(--top);
+  border-radius: 0;
+  box-shadow: none;
+}
+.feature-shot::after {
+  content: "";
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background:
+    linear-gradient(white, white) center / 15px 2px no-repeat,
+    linear-gradient(white, white) center / 2px 15px no-repeat,
+    #0b191bcc;
+}
+.screen[hidden] {
+  display: none;
+}
+.print {
+  position: relative;
+  border-radius: clamp(12px, 1.3vw, 22px);
+  isolation: isolate;
+  overflow: hidden;
+}
+.print img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.print .habitat {
+  z-index: 0;
+}
+.thumbnails {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: clamp(7px, 1.25vw, 24px);
+  margin: clamp(14px, 1.8vw, 28px) 0 12px;
+}
+.thumbnails button {
+  border-radius: clamp(6px, 0.8vw, 14px);
+  min-width: 0;
+}
+.thumbnails button[aria-pressed="true"] {
+  outline: 2px solid var(--pond);
+  outline-offset: 3px;
+}
+.thumbnails button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 5px;
+}
+.thumbnails img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.7;
+  object-fit: cover;
+  object-position: right center;
+  border-radius: inherit;
+}
+.mode {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mode [role="status"] {
+  margin-right: auto;
+  font-size: clamp(16px, 1.3vw, 24px);
+  font-weight: 550;
+}
+.mode button {
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 530;
+  color: var(--pond);
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  padding: 8px 18px;
+}
+.mode [data-motion] {
+  width: 44px;
+  padding: 0;
+}
+.mode button:hover {
+  background: #01282a0c;
+}
+@media (max-width: 680px) {
+  .thumbnails img {
+    aspect-ratio: 0.83;
+    object-position: 85% center;
+  }
+  .mode [role="status"] {
+    font-size: 14px;
+  }
+  .mode button {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+}
 footer {
   display: flex;
   align-items: center;
@@ -110,87 +229,5 @@ footer .brand {
   }
   footer .brand img {
     width: 24px;
-  }
-}
-.screen[hidden] {
-  display: none;
-}
-.print {
-  position: relative;
-  border-radius: clamp(12px, 1.3vw, 22px);
-  isolation: isolate;
-  overflow: hidden;
-}
-.print img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.print .habitat {
-  z-index: 0;
-}
-.thumbnails {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: clamp(7px, 1.25vw, 24px);
-  margin: clamp(14px, 1.8vw, 28px) 0 12px;
-}
-.thumbnails button {
-  border-radius: clamp(6px, 0.8vw, 14px);
-  min-width: 0;
-}
-.thumbnails button[aria-pressed=true] {
-  outline: 2px solid var(--pond);
-  outline-offset: 3px;
-}
-.thumbnails button:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 5px;
-}
-.thumbnails img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1.7;
-  object-fit: cover;
-  object-position: right center;
-  border-radius: inherit;
-}
-.mode {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.mode [role=status] {
-  margin-right: auto;
-  font-size: clamp(16px, 1.3vw, 24px);
-  font-weight: 550;
-}
-.mode button {
-  min-height: 44px;
-  font-size: 15px;
-  font-weight: 530;
-  color: var(--pond);
-  border: 1px solid var(--line);
-  border-radius: 30px;
-  padding: 8px 18px;
-}
-.mode [data-motion] {
-  width: 44px;
-  padding: 0;
-}
-.mode button:hover {
-  background: #01282a0c;
-}
-@media (max-width: 680px) {
-  .thumbnails img {
-    aspect-ratio: 0.83;
-    object-position: 85% center;
-  }
-  .mode [role=status] {
-    font-size: 14px;
-  }
-  .mode button {
-    font-size: 13px;
-    padding-inline: 10px;
   }
 }

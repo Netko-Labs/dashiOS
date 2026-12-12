@@ -183,19 +183,6 @@ nav svg {
 .glass:hover {
   background-color: rgb(255 255 255 / 20%);
 }
-.github {
-  justify-self: end;
-  gap: 10px;
-  padding: 10px 19px;
-  background-color: rgb(12 24 24 / 30%);
-}
-.github svg {
-  width: 20px;
-  height: 20px;
-}
-.menu-toggle {
-  display: none;
-}
 
 .try {
   grid-template-columns: minmax(0, 1fr);
@@ -211,7 +198,9 @@ nav svg {
   position: relative;
   overflow: hidden;
   border-radius: 2.2% / 10%;
-  box-shadow: 0 2px 6px #00161638, 0 20px 64px #00161661;
+  box-shadow:
+    0 2px 6px #00161638,
+    0 20px 64px #00161661;
 }
 .result img {
   position: absolute;
@@ -273,7 +262,7 @@ nav svg {
   white-space: nowrap;
   background: var(--pond);
 }
-@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+@media (max-width: 760px), (max-aspect-ratio: 9 / 10) {
   .try {
     grid-row: 1;
     max-width: 620px;

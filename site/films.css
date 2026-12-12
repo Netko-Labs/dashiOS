@@ -4,9 +4,14 @@
   min-width: 0;
   background: #061b21;
 }
-.film video { cursor: pointer; }
-.film figcaption { padding: 12px; }
-.film video, #cinema video {
+.film video {
+  cursor: pointer;
+}
+.film figcaption {
+  padding: 12px;
+}
+.film video,
+#cinema video {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -94,7 +99,7 @@
   padding: 10px 14px;
   font-size: clamp(14px, 1.1vw, 18px);
 }
-.chapters button[aria-pressed=true] {
+.chapters button[aria-pressed="true"] {
   background: white;
   color: var(--pond);
 }
@@ -210,7 +215,7 @@
     padding: 8px 12px;
     margin-left: auto;
   }
-  #cinema .detail[aria-pressed=true] {
+  #cinema .detail[aria-pressed="true"] {
     color: var(--pond);
     background: white;
   }
@@ -218,7 +223,7 @@
     height: min(96vw, 100dvh - 240px);
     object-fit: cover;
   }
-  #cinema.closeup[data-chapter=browser] video:not(:fullscreen) {
+  #cinema.closeup[data-chapter="browser"] video:not(:fullscreen) {
     object-position: 78% center;
   }
 }

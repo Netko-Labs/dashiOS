@@ -1,5 +1,4 @@
-// Silent guest recordings. Descriptions are also available without playback.
-(() => {
+{
   const clips = {
     browser: {
       title: "Browsing in Helium",
@@ -54,14 +53,17 @@
 
   // A single short excerpt in each close-up. The tour always plays the complete recording.
   const previews = new Map();
-  const observe = new IntersectionObserver(entries => {
-    for (const {target, intersectionRatio} of entries) {
-      previews.get(target).visible = intersectionRatio >= 0.6;
-    }
-    syncPreviews();
-  }, {threshold: [0, 0.6]});
+  const observe = new IntersectionObserver(
+    (entries) => {
+      for (const { target, intersectionRatio } of entries) {
+        previews.get(target).visible = intersectionRatio >= 0.6;
+      }
+      syncPreviews();
+    },
+    { threshold: [0, 0.6] },
+  );
   for (const link of document.querySelectorAll("[data-preview]")) {
-    previews.set(link, {visible: false, done: false});
+    previews.set(link, { visible: false, done: false });
     observe.observe(link);
   }
 
@@ -86,13 +88,18 @@
     video.src = `films/${link.dataset.preview}.mp4`;
     video.currentTime = start;
     video.hidden = true;
-    video.addEventListener("playing", () => { video.hidden = false; });
+    video.addEventListener("playing", () => {
+      video.hidden = false;
+    });
     video.addEventListener("timeupdate", () => {
       if (video.currentTime < start + 4.55) return;
       clip.done = true;
       video.pause();
     });
-    video.addEventListener("error", () => { clip.done = true; video.remove(); });
+    video.addEventListener("error", () => {
+      clip.done = true;
+      video.remove();
+    });
     link.append(video);
     return video;
   }
@@ -111,15 +118,15 @@
 
   function position() {
     if (!Number.isFinite(inline.duration)) return;
-    const step = steps.findLast(b => inline.currentTime >= Number(b.dataset.second));
+    const step = steps.findLast((b) => inline.currentTime >= Number(b.dataset.second));
     for (const item of steps) {
       if (step === item) item.setAttribute("aria-current", "step");
       else item.removeAttribute("aria-current");
     }
     scrub.disabled = false;
-    scrub.value = 100 * inline.currentTime / inline.duration;
-    scrub.style.setProperty("--progress", scrub.value + "%");
-    scrub.setAttribute("aria-valuetext", Math.round(inline.currentTime) + " of " + Math.round(inline.duration) + " seconds");
+    scrub.value = (100 * inline.currentTime) / inline.duration;
+    scrub.style.setProperty("--progress", `${scrub.value}%`);
+    scrub.setAttribute("aria-valuetext", `${Math.round(inline.currentTime)} of ${Math.round(inline.duration)} seconds`);
   }
 
   function switchPlayback() {
@@ -144,11 +151,11 @@
   }
   for (const button of buttons) button.addEventListener("click", () => showClip(button.dataset.clip));
   player.addEventListener("ended", () => {
-    const next = buttons[buttons.findIndex(b => b.dataset.clip === active) + 1];
+    const next = buttons[buttons.findIndex((b) => b.dataset.clip === active) + 1];
     if (next && cinema.open) showClip(next.dataset.clip);
   });
   player.addEventListener("error", () => {
-    cinema.querySelector("#film-description").textContent = "Couldn’t play this recording. " + clips[active].description;
+    cinema.querySelector("#film-description").textContent = `Couldn’t play this recording. ${clips[active].description}`;
   });
   cinema.addEventListener("close", () => {
     player.pause();
@@ -162,7 +169,9 @@
   inline.addEventListener("pause", syncToggle);
   inline.addEventListener("timeupdate", position);
   inline.addEventListener("loadedmetadata", position);
-  inline.addEventListener("ended", () => { paused = true; });
+  inline.addEventListener("ended", () => {
+    paused = true;
+  });
   inline.addEventListener("click", switchPlayback);
   inline.addEventListener("error", () => {
     film.querySelector(".controls").hidden = true;
@@ -171,7 +180,7 @@
   });
   toggle.addEventListener("click", switchPlayback);
   scrub.addEventListener("input", () => {
-    inline.currentTime = Number(scrub.value) / 100 * inline.duration;
+    inline.currentTime = (Number(scrub.value) / 100) * inline.duration;
     position();
   });
   document.addEventListener("visibilitychange", syncPlayback);
@@ -181,14 +190,17 @@
     syncPlayback();
   });
   for (const dialog of document.querySelectorAll("dialog")) {
-    new MutationObserver(syncPlayback).observe(dialog, {attributes: true, attributeFilter: ["open"]});
+    new MutationObserver(syncPlayback).observe(dialog, { attributes: true, attributeFilter: ["open"] });
   }
-  new IntersectionObserver(([entry]) => {
-    onScreen = entry.intersectionRatio >= 0.45;
-    if (onScreen && !inline.src && !navigator.connection?.saveData) {
-      inline.preload = "metadata";
-      inline.src = "films/browser.mp4";
-    }
-    syncPlayback();
-  }, {threshold: [0, 0.45]}).observe(film);
-})();
+  new IntersectionObserver(
+    ([entry]) => {
+      onScreen = entry.intersectionRatio >= 0.45;
+      if (onScreen && !inline.src && !navigator.connection?.saveData) {
+        inline.preload = "metadata";
+        inline.src = "films/browser.mp4";
+      }
+      syncPlayback();
+    },
+    { threshold: [0, 0.45] },
+  ).observe(film);
+}

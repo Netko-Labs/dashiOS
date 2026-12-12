@@ -1,3 +1,17 @@
+.github {
+  justify-self: end;
+  gap: 10px;
+  padding: 10px 19px;
+  background-color: rgb(12 24 24 / 30%);
+}
+.github svg {
+  width: 20px;
+  height: 20px;
+}
+.menu-toggle {
+  display: none;
+}
+
 .intro {
   align-self: center;
   display: grid;
@@ -195,7 +209,7 @@ footer a:not(.brand):hover {
     font-size: 15px;
   }
 }
-@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+@media (max-width: 760px), (max-aspect-ratio: 9 / 10) {
   .intro {
     grid-template-columns: 1fr;
     gap: 0;
@@ -205,7 +219,8 @@ footer a:not(.brand):hover {
     grid-row: 2;
     padding-block: 12px 14px;
   }
-  .art, .hero .habitat {
+  .art,
+  .hero .habitat {
     height: clamp(300px, 89vw, 620px);
     mask-image: linear-gradient(black 61%, transparent 99%);
   }

@@ -1,13 +1,11 @@
-// The original prints stay intact. Draw light and water in the coordinates
-// of the illustration so details follow the same crop on every screen.
-(() => {
+{
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const toggles = document.querySelectorAll("#motion, [data-motion]");
   const print = collection.querySelector(".print img");
   const name = collection.querySelector("[role=status]");
   const change = collection.querySelector("[data-appearance]");
   const strip = collection.querySelector(".thumbnails");
-  let chosen = {index: 3, mode: "light"};
+  let chosen = { index: 3, mode: "light" };
   let selection = chosen;
 
   async function select(next) {
@@ -32,36 +30,46 @@
     change.textContent = dark ? "Try light mode" : "Try dark mode";
     for (const [index, button] of [...strip.children].entries()) {
       button.setAttribute("aria-pressed", String(index === next.index));
-      button.firstChild.src = `art/${fileName({index, mode: next.mode})}-small.webp`;
+      button.firstChild.src = `art/${fileName({ index, mode: next.mode })}-small.webp`;
     }
-    size(layers.find(l => l.gallery));
+    size(layers.find((l) => l.gallery));
   }
 
-  prints.forEach(({name}, index) => {
+  prints.forEach(({ name }, index) => {
     const button = document.createElement("button");
     const img = new Image();
     img.alt = name;
     img.loading = "lazy";
-    img.src = `art/${fileName({index, mode: "light"})}-small.webp`;
+    img.src = `art/${fileName({ index, mode: "light" })}-small.webp`;
     button.append(img);
     button.setAttribute("aria-pressed", String(index === chosen.index));
-    button.addEventListener("click", () => select({...selection, index}));
+    button.addEventListener("click", () => select({ ...selection, index }));
     strip.append(button);
   });
-  change.addEventListener("click", () => select({...selection, mode: selection.mode === "light" ? "dark" : "light"}));
+  change.addEventListener("click", () => select({ ...selection, mode: selection.mode === "light" ? "dark" : "light" }));
   const tau = 2 * Math.PI;
   let paused = reduce.matches;
   const layers = [...document.querySelectorAll(".habitat")].map((canvas) => ({
-    canvas, ctx: canvas.getContext("2d"), hero: canvas.closest(".hero") !== null, gallery: canvas.closest(".collection") !== null, visible: false,
+    canvas,
+    ctx: canvas.getContext("2d"),
+    hero: canvas.closest(".hero") !== null,
+    gallery: canvas.closest(".collection") !== null,
+    visible: false,
   }));
   const specks = Array.from({ length: 36 }, (_, n) => ({
-    x: ((n * 17.51) % 13) / 13, y: ((n * 13.12) % 31) / 31,
-    offset: n * 9.2398, pace: 0.34 + (n % 7) * 0.07,
+    x: ((n * 17.51) % 13) / 13,
+    y: ((n * 13.12) % 31) / 31,
+    offset: n * 9.2398,
+    pace: 0.34 + (n % 7) * 0.07,
   }));
 
   function shine(ctx, x, y, size, alpha, color = "#ffd677") {
     ctx.fillStyle = color;
-    for (const [radius, weight] of [[6, 0.06], [3, 0.15], [1, 1]]) {
+    for (const [radius, weight] of [
+      [6, 0.06],
+      [3, 0.15],
+      [1, 1],
+    ]) {
       ctx.globalAlpha = alpha * weight;
       ctx.beginPath();
       ctx.arc(x, y, size * radius, 0, tau);
@@ -103,7 +111,7 @@
       ctx.beginPath();
       for (let j = 0; j < 14; j++) {
         const r = j % 2 ? 3 : 8;
-        ctx.lineTo(r * Math.cos(j * tau / 14), r * Math.sin(j * tau / 14));
+        ctx.lineTo(r * Math.cos((j * tau) / 14), r * Math.sin((j * tau) / 14));
       }
       ctx.fill();
       ctx.restore();
@@ -117,7 +125,7 @@
     }
     if (print === 4) return maple(ctx, t);
     if (print === 6) ripples(ctx, 656, 426, t, 0.11);
-    for (const {x, y, offset, pace} of specks) {
+    for (const { x, y, offset, pace } of specks) {
       const phase = offset + t * pace;
       const glow = (Math.cos(phase * 2) + 1) / 2;
       if (print === 5) {
@@ -143,21 +151,25 @@
   }
 
   function size(layer) {
-    const {canvas, ctx, hero, gallery} = layer;
+    const { canvas, ctx, hero, gallery } = layer;
     const image = hero ? art.lastElementChild : gallery ? print : document.querySelector(".station-art");
-    const {width, height} = canvas.getBoundingClientRect();
+    const { width, height } = canvas.getBoundingClientRect();
     const ratio = Math.min(window.devicePixelRatio, 1.5, 2300 / width);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
-    const [x, y] = getComputedStyle(image).objectPosition.split(" ").map((p) => parseFloat(p) / 100);
+    const [x, y] = getComputedStyle(image)
+      .objectPosition.split(" ")
+      .map((p) => Number.parseFloat(p) / 100);
     // The 400 × 250 thumbnails crop the original 1672 × 941 print about its center.
-    const fullWidth = 625 * 1672 / 941;
+    const fullWidth = (625 * 1672) / 941;
     const margin = (fullWidth - 1000) / 2;
     const scale = Math.max(width / fullWidth, height / 625);
     ctx.setTransform(scale * ratio, 0, 0, scale * ratio, ((width - scale * fullWidth) * x + scale * margin) * ratio, (height - scale * 625) * y * ratio);
   }
 
-  let frame, previous = 0, elapsed = 0;
+  let frame;
+  let previous = 0;
+  let elapsed = 0;
   function draw(time) {
     if (time - previous >= 1000 / 24) {
       elapsed += Math.min(65, time - previous);
@@ -178,11 +190,11 @@
     }
     cancelAnimationFrame(frame);
     if (paused || document.hidden || document.querySelector("dialog[open]")) return;
-    if (layers.some(l => l.visible)) frame = requestAnimationFrame(draw);
+    if (layers.some((l) => l.visible)) frame = requestAnimationFrame(draw);
   }
 
   const visible = new IntersectionObserver((entries) => {
-    for (const entry of entries) layers.find(l => l.canvas === entry.target).visible = entry.isIntersecting;
+    for (const entry of entries) layers.find((l) => l.canvas === entry.target).visible = entry.isIntersecting;
     update();
   });
   for (const layer of layers) {
@@ -190,11 +202,18 @@
     new ResizeObserver(() => size(layer)).observe(layer.canvas);
   }
   for (const dialog of document.querySelectorAll("dialog")) {
-    new MutationObserver(update).observe(dialog, {attributes: true, attributeFilter: ["open"]});
+    new MutationObserver(update).observe(dialog, { attributes: true, attributeFilter: ["open"] });
   }
   document.addEventListener("visibilitychange", update);
-  for (const toggle of toggles) toggle.addEventListener("click", () => { paused = !paused; update(); });
-  reduce.addEventListener("change", () => { paused = reduce.matches; update(); });
-  new MutationObserver(() => size(layers[0])).observe(art, {childList: true});
+  for (const toggle of toggles)
+    toggle.addEventListener("click", () => {
+      paused = !paused;
+      update();
+    });
+  reduce.addEventListener("change", () => {
+    paused = reduce.matches;
+    update();
+  });
+  new MutationObserver(() => size(layers[0])).observe(art, { childList: true });
   update();
-})();
+}

@@ -101,15 +101,15 @@ test("the public site offers the wishlist and never lists addresses", async () =
 });
 
 test("every video chapter has a playable recording and a still for reduced motion", async () => {
-  const html = await (await handle(new Request(new URL("/", url)))).text();
+  const html = await (await handle(new Request(new URL("/", url).href))).text();
   const chapters = [...html.matchAll(/data-clip="([^"]+)"/g)].map((match) => match[1]);
   expect(chapters).toContain("browser");
   expect(chapters).toContain("launcher");
   for (const [, key] of html.matchAll(/data-watch="([^"]+)"/g)) expect(chapters).toContain(key);
   for (const key of chapters) {
-    const poster = await handle(new Request(new URL(`/films/${key}.webp`, url)));
+    const poster = await handle(new Request(new URL(`/films/${key}.webp`, url).href));
     expect(poster.headers.get("Content-Type")).toMatch(/^image\/webp/);
-    const movie = await handle(new Request(new URL(`/films/${key}.mp4`, url), { method: "HEAD" }));
+    const movie = await handle(new Request(new URL(`/films/${key}.mp4`, url).href, { method: "HEAD" }));
     expect(movie.headers.get("Content-Type")).toBe("video/mp4");
     expect(movie.headers.get("Accept-Ranges")).toBe("bytes");
     expect(Number(movie.headers.get("Content-Length"))).toBeGreaterThan(0);
@@ -118,7 +118,7 @@ test("every video chapter has a playable recording and a still for reduced motio
 });
 
 test("recordings can seek from a byte offset or from the end", async () => {
-  const movie = new URL("/films/browser.mp4", url);
+  const movie = new URL("/films/browser.mp4", url).href;
   const full = await handle(new Request(movie));
   const bytes = new Uint8Array(await full.arrayBuffer());
   const length = bytes.length;
