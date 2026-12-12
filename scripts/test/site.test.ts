@@ -37,6 +37,21 @@ test("a storage error does not confirm a signup", async () => {
   expect((await submit('{"email":"reed@example.org"}')).status).toBe(503);
 });
 
+test("the desktop tour links to distinct images served by the site", async () => {
+  const pageUrl = new URL("/", url).href;
+  const html = await (await handle(new Request(pageUrl))).text();
+  const captures = new Set<string>();
+  for (const [, path] of html.matchAll(/href="(screens\/[^"]+)"/g)) {
+    if (path) captures.add(path);
+  }
+  expect(captures.size).toBeGreaterThan(1);
+  for (const path of captures) {
+    const response = await handle(new Request(new URL(path, pageUrl).href));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toMatch(/^image\//);
+  }
+});
+
 test("the public site offers the wishlist and never lists addresses", async () => {
   expect((await handle(new Request(url))).status).toBe(405);
   for (const path of ["/wishlist.sqlite", "/scripts/site.ts", "/.git/config"]) {

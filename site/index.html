@@ -11,8 +11,10 @@
     <link rel="stylesheet" href="main.css">
     <link rel="stylesheet" href="hero.css">
     <link rel="stylesheet" href="tour.css">
+    <link rel="stylesheet" href="screens.css">
     <link rel="stylesheet" href="dialogs.css">
     <script src="main.js" defer></script>
+    <script src="screens.js" defer></script>
   </head>
   <body>
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -20,6 +22,10 @@
       <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
       <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
       <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+      <symbol id="landscape" viewBox="0 0 24 24">
+        <rect x="2.5" y="4" width="19" height="16" rx="3"/><circle cx="8" cy="9.5" r="1.5"/>
+        <path d="m3.5 18.5 4.3-4.2a2 2 0 0 1 2.8 0l1.3 1.3m-2 2 6-6a2 2 0 0 1 2.8 0l2.8 2.8"/>
+      </symbol>
       <symbol id="download" viewBox="0 0 24 24">
         <path d="M12 2v13m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
       </symbol>
@@ -61,7 +67,7 @@
               </svg>Join wishlist
             </button>
             <a class="button glass" href="#features">
-              Features<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4 13l8 8 8-8"/></svg>
+              Take a tour<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4 13l8 8 8-8"/></svg>
             </a>
           </div>
         </div>
@@ -72,10 +78,7 @@
           </a>
           <div class="picker" role="group" aria-label="Desktop wallpapers">
             <button id="wallpapers" aria-haspopup="dialog" aria-label="Choose wallpaper, currently Tidepool" aria-controls="gallery">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="2.5" y="4" width="19" height="16" rx="3"/><circle cx="8" cy="9.5" r="1.5"/>
-                <path d="m3.5 18.5 4.3-4.2a2 2 0 0 1 2.8 0l1.3 1.3m-2 2 6-6a2 2 0 0 1 2.8 0l2.8 2.8"/>
-              </svg>
+              <svg aria-hidden="true"><use href="#landscape"/></svg>
               <span aria-live="polite">Tidepool</span>
             </button>
             <button class="round glass" aria-label="Previous wallpaper" id="previous"><svg aria-hidden="true"><use href="#prev"/></svg></button>
@@ -85,7 +88,29 @@
       </section>
 
       <section class="tour frame" id="features" aria-labelledby="tour-title">
-        <h2 id="tour-title">Inside DashiOs</h2>
+        <div class="tour-heading">
+          <h2 id="tour-title">Inside DashiOs</h2>
+          <div class="scenes" role="group" aria-label="Desktop screenshots">
+            <a href="screens/cloud-ferry-launcher.webp" aria-current="true" data-print="Cloud Ferry"
+              data-description="The DashiOs launcher shows a Dark Mode switch over the clouds of Cloud Ferry.">Launcher</a>
+            <a href="screens/orchard-notes.webp" data-print="Orchard"
+              data-description="A sketch walk checklist in Notes, beside a bird on the Orchard wallpaper.">Notes</a>
+            <a href="screens/maple-current-settings.webp" data-print="Maple Current"
+              data-description="Wallpaper settings show the seven Yuzu prints with Maple Current selected.">Settings</a>
+            <a href="screens/starfisher-control-center.webp" data-print="Starfisher"
+              data-description="Control Center in dark mode above the whale on the Starfisher wallpaper.">Controls</a>
+            <a href="screens/tidepool-desktop.webp" data-print="Tidepool"
+              data-description="The DashiOs menu bar and Dock frame two koi on the Tidepool wallpaper.">Desktop</a>
+          </div>
+        </div>
+        <a class="screen" href="screens/cloud-ferry-launcher.webp" target="_blank" rel="noopener">
+          <img src="screens/cloud-ferry-launcher.webp" width="2560" height="1600" loading="lazy"
+            alt="The DashiOs launcher shows a Dark Mode switch over the clouds of Cloud Ferry.">
+          <span class="screen-caption">
+            <span><svg aria-hidden="true"><use href="#landscape"/></svg><span role="status">Yuzu · Cloud Ferry</span></span>
+            <span>View full size<svg aria-hidden="true"><use href="#external"/></svg></span>
+          </span>
+        </a>
         <div class="chapters">
           <article>
             <h3><svg aria-hidden="true"><use href="#icon-terminal"/></svg>Launcher</h3>
@@ -145,7 +170,7 @@
     </dialog>
     <dialog id="gallery" aria-labelledby="gallery-title">
       <form method="dialog"><button class="round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button></form>
-      <h2 id="gallery-title">Wallpapers</h2>
+      <h2 id="gallery-title">Yuzu wallpapers</h2>
       <div class="prints"></div>
       <a id="save" download href="art/tidepool.webp"><svg aria-hidden="true"><use href="#download"/></svg><span>Download Tidepool</span></a>
     </dialog>

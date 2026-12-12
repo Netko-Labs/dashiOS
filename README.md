@@ -14,7 +14,11 @@ A desktop OS on Fedora. **Rust displays; TypeScript decides.**
 - [DashiOs landing page](site/index.html) — run `bun run site` to serve the page
   and its wishlist at `http://127.0.0.1:3000`. Opening the HTML directly previews the page only.
 
-### Wishlist
+### Landing page
+
+The tour in [site/index.html](site/index.html) uses [five desktop screenshots](site/screens/)
+from a Dashi VM running the Yuzu shell at 2560 × 1600. The VM used a customized
+Dock and sample notes. The wallpaper picker uses the [original Yuzu artwork](site/art/).
 
 The Bun server accepts signups at `POST /api/wishlist`. It stores one row per email
 address and its signup time in `$XDG_DATA_HOME/dashios-site/wishlist.sqlite`
