@@ -174,3 +174,50 @@ pub(crate) fn send_controls(
 }
 
 pub(crate) type ChromeObject = dashi_chrome_v1::DashiChromeV1;
+
+/// The wire is frozen: a message's opcode is its place in the XML, and a
+/// client built from an older copy sends the old numbers. A new request or
+/// event goes after the last one (D1610). Version 5 put untint_pane before
+/// clear, and an older client's clear arrived as untint_pane: a protocol
+/// error that closed its windows.
+#[cfg(test)]
+mod wire {
+    use super::generated::dashi_glass_v1 as glass;
+    use super::generated::{dashi_chrome_manager_v1 as manager, dashi_chrome_v1 as chrome};
+
+    #[test]
+    fn every_message_keeps_the_opcode_it_shipped_with() {
+        let released: [(&str, u16, u16); 13] = [
+            ("manager.destroy", manager::REQ_DESTROY_OPCODE, 0),
+            ("manager.get_chrome", manager::REQ_GET_CHROME_OPCODE, 1),
+            ("manager.get_glass", manager::REQ_GET_GLASS_OPCODE, 2),
+            ("chrome.destroy", chrome::REQ_DESTROY_OPCODE, 0),
+            ("chrome.set_style", chrome::REQ_SET_STYLE_OPCODE, 1),
+            (
+                "chrome.set_controls_visible",
+                chrome::REQ_SET_CONTROLS_VISIBLE_OPCODE,
+                2,
+            ),
+            (
+                "chrome.set_controls_origin",
+                chrome::REQ_SET_CONTROLS_ORIGIN_OPCODE,
+                3,
+            ),
+            ("chrome.controls", chrome::EVT_CONTROLS_OPCODE, 0),
+            ("glass.destroy", glass::REQ_DESTROY_OPCODE, 0),
+            ("glass.add_pane", glass::REQ_ADD_PANE_OPCODE, 1),
+            ("glass.cut_pane", glass::REQ_CUT_PANE_OPCODE, 2),
+            ("glass.clear", glass::REQ_CLEAR_OPCODE, 3),
+            ("glass.untint_pane", glass::REQ_UNTINT_PANE_OPCODE, 4),
+        ];
+        for (message, opcode, shipped) in released {
+            assert_eq!(opcode, shipped, "{message} moved on the wire");
+        }
+        assert_eq!(
+            glass::EVT_DRAWING_OPCODE,
+            0,
+            "glass.drawing moved on the wire"
+        );
+        assert_eq!(glass::EVT_TONE_OPCODE, 1, "glass.tone moved on the wire");
+    }
+}

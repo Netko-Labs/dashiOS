@@ -14017,3 +14017,36 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   which dictation's chime uses too), unless it says `suppress-sound`, Focus holds it or the app's sound is off. An
   update to a notification plays nothing. On by default, as the board shows it.
 - **Undo:** drop `sound` from the capabilities and the store's sound event.
+
+### D1610. [protocols] dashi-chrome-v1's wire is frozen: a new message goes after the last one
+
+- **Date:** 2026-12-11. `v10/settings-overlay-crash` (review 0.11/15); mirin #96.
+- **Why:** a message's opcode is its place in the XML. Version 5 (D1440) put `untint_pane` between `cut_pane` and
+  `clear`, so `clear` went from opcode 3 to 4. A client built from the older copy (0.10's Metal host, bound at
+  version 3) sent `clear` as 3, dashi-comp read it as `untint_pane` (since 5) and posted `invalid method 3 (since 3
+  < 5)`: the client died at its next flush ("Error trying to flush the wayland display: Invalid argument"). Settings
+  clears its glass when an overlay (Quick controls, a consent sheet) opens and closes over it, so it closed.
+- **Choice:** `untint_pane` moves after `clear`, in Dashi's copy and mirin's, so every message keeps the opcode
+  0.10.0 shipped (version 3: destroy, add_pane, cut_pane, clear). From now on a new request or event is appended,
+  never put between, in any interface. The version-5 order never reached a release.
+- **Cost:** a host built from mirin before #96 sends `untint_pane` as 3, which this compositor reads as `clear`: an
+  untinted pane loses its glass until the host is rebuilt. Only development builds have that order.
+- **Undo:** none wanted; reordering the wire again breaks every client of the other order.
+
+### D1611. [protocols] Both sides pin the wire in a test
+
+- **Date:** 2026-12-11. `v10/settings-overlay-crash`.
+- **Choice:** dashi-comp's `protocols/dashi_chrome.rs` asserts every message's opcode (the scanner's `REQ_*_OPCODE`
+  and `EVT_*_OPCODE`) against the number it shipped with; mirin's `sumi-linux/.../dashi/wire.rs` reads the XML and
+  checks that each interface's shipped messages come first, in order (it runs without the `dashi` feature, as sumi's
+  CI does). A message inserted between fails both; one appended passes, and joins the lists when it ships.
+- **Undo:** delete the two tests.
+
+### D1612. [protocols] The cause is the protocol, not version 6 or the newest mirin
+
+- **Date:** 2026-12-11. `v10/settings-overlay-crash`.
+- **Choice:** the brief's first suspects were cleared by the trace, not by a bisect: version 6 (`set_controls_origin`)
+  was appended, and mirin's hosts bind the manager at 1 to 5 or lower. The error names `dashi_glass_v1` opcode 3 on
+  an object of version 3, which only the version-5 reorder explains. A host built from the same XML as the
+  compositor never hit it, which is why it showed only with the VM's installed host.
+- **Undo:** not a change; a record of what was ruled out.

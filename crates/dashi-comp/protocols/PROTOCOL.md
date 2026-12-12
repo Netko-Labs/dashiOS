@@ -4,6 +4,12 @@
 lands here first, with the server). mirin keeps a byte-for-byte copy in
 `forks/sumi/crates/sumi-linux/protocols/` for its client; when this file changes, copy it there.
 
+**The wire is frozen** (decisions.md D1610): a message's opcode is its place in its interface, and
+a client built from an older copy sends the old numbers. A new request or event goes **after the
+last one** of its interface, never between: version 5 once put `untint_pane` before `clear`, and an
+older client's `clear` arrived as `untint_pane`, a protocol error that closed its windows. The tests
+in `src/protocols/dashi_chrome.rs` (opcodes) and mirin's `dashi/wire.rs` (order) pin what shipped.
+
 ## Version 1: unified chrome
 
 `get_chrome(toplevel)` → `dashi_chrome_v1.set_style(unified)`: no title bar, the traffic lights
