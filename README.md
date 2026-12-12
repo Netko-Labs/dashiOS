@@ -11,6 +11,8 @@ A desktop OS on Fedora. **Rust displays; TypeScript decides.**
 - `session/`: the login entry point and session files.
 - `spin/`: packaging and image files.
 - `vm/`: the development VM.
+- [Landing page](site/index.html) — open `site/index.html` directly in a browser
+  or serve `site/` as a static directory. It needs no build or OS dependencies.
 
 Expects mirin checked out next to this repo (`../mirin`, `feat/metal-linux`).
 

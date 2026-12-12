@@ -1,0 +1,234 @@
+/* Dashi's symbolic artwork, tinted with the corresponding Ristretto colours. */
+.app-icon {
+  flex: none;
+}
+.terminal {
+  --tint: #3d3f56;
+}
+.agents {
+  --tint: #8b00e7;
+}
+.notes {
+  --tint: #d56400;
+}
+.calendar {
+  --tint: #e50050;
+}
+.files {
+  --tint: #014bee;
+}
+.settings {
+  --tint: #62657c;
+}
+
+.desktop {
+  position: relative;
+  container-type: inline-size;
+  isolation: isolate;
+  aspect-ratio: 1.48;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #5e8aff;
+  border-radius: clamp(16px, 2vw, 32px);
+  color: #3d3f56;
+}
+.sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+}
+.bar,
+.dock,
+.panel {
+  background: rgb(250 250 255 / 78%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+.bar {
+  position: absolute;
+  inset: 0 0 auto;
+  font-size: 1.85cqw;
+  line-height: 2.3;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 2.5cqw;
+  padding: 0 2.5cqw;
+}
+.bar time {
+  margin-left: auto;
+  font-weight: 550;
+}
+.bar img {
+  width: 2.5cqw;
+  filter: brightness(0.28);
+}
+.panel,
+.dock {
+  border: 1px solid #fffa;
+  box-shadow: 0 1.5cqw 5cqw #17244130;
+}
+.dock {
+  position: absolute;
+  bottom: 2cqw;
+  display: flex;
+  border-radius: 3cqw;
+  padding: 1cqw;
+  gap: 0.8cqw;
+  background-color: #ffffff85;
+}
+.desktop .app-icon:not(.voice) {
+  color: var(--tint);
+  padding: 0.86cqw;
+  background: #f4f5f8;
+  width: 4.5cqw;
+  height: 4.5cqw;
+  border-radius: 32%;
+  box-shadow: inset 0 0 0 1px #0001;
+}
+.desktop .dock .app-icon:not(.voice) {
+  width: 6.3cqw;
+  height: 6.3cqw;
+  padding: 1.1cqw;
+}
+.panel {
+  font-size: 2.4cqw;
+  width: 68%;
+  border-radius: 3.2cqw;
+  margin-bottom: 5%;
+  padding: 1.4cqw;
+}
+.query,
+.result {
+  display: flex;
+  gap: 1.6cqw;
+  align-items: center;
+  padding: 1.1cqw 1.6cqw;
+}
+.query {
+  font-size: 3.1cqw;
+  padding-bottom: 2cqw;
+}
+.result {
+  font-weight: 540;
+  border-radius: 1.8cqw;
+}
+.query + .result {
+  background: #8b00e724;
+}
+.result span {
+  margin-left: auto;
+  font-size: 2cqw;
+  color: var(--quiet);
+}
+
+#dictation {
+  padding: 0;
+  background: white;
+  position: relative;
+}
+.titlebar {
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+  padding: 1cqw;
+  font-weight: 600;
+}
+.titlebar span {
+  position: absolute;
+  top: 2cqw;
+  left: 2cqw;
+  width: 1.7cqw;
+  height: 1.7cqw;
+  border-radius: 50%;
+  background: #e50050;
+}
+.titlebar span::before,
+.titlebar span::after {
+  content: "";
+  position: absolute;
+}
+.titlebar span::before {
+  left: 3cqw;
+  background: #f6c400;
+  width: 2cqw;
+  height: 40%;
+  top: 30%;
+  border-radius: 1cqw;
+}
+.titlebar span::after {
+  left: 6.2cqw;
+  background: #3fae04;
+  width: 100%;
+  height: 100%;
+  border-radius: 28%;
+}
+.note {
+  padding: 3cqw 4cqw 6cqw;
+}
+.note b {
+  display: block;
+  font-size: 3.2cqw;
+  margin-bottom: 0.8cqw;
+}
+.note::after {
+  content: "";
+  border-right: 0.25cqw solid #8b00e7;
+}
+.listening {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  left: 50%;
+  translate: -50% -50%;
+  border-radius: 10cqw;
+  gap: 1cqw;
+  padding: 1.1cqw 2.4cqw;
+  color: white;
+  background: var(--ink);
+}
+#agents {
+  text-align: center;
+  padding: 3cqw;
+  width: 58%;
+}
+#agents .app-icon {
+  width: 7cqw;
+  height: 7cqw;
+  padding: 1.1cqw;
+}
+#agents b {
+  display: block;
+  max-width: 19em;
+  margin: 1cqw auto 3cqw;
+  text-wrap: balance;
+}
+.choices {
+  display: flex;
+  gap: 2cqw;
+}
+.choices span {
+  padding: 1cqw;
+  flex: 1;
+  border-radius: 1.6cqw;
+  background: #0001;
+}
+.choices span:last-child {
+  background: #8b00e7;
+  color: white;
+}
+
+@media (max-width: 480px) {
+  .panel {
+    scale: 1.18;
+  }
+  .bar {
+    font-size: 2.4cqw;
+  }
+  .bar img {
+    width: 3.5cqw;
+  }
+}

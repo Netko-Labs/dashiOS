@@ -1,0 +1,158 @@
+h2 {
+  font-size: clamp(38px, 4.5vw, 72px);
+  font-weight: 580;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.tour,
+.faq {
+  display: grid;
+  grid-template-columns: 34% minmax(0, 1fr);
+  gap: 7%;
+  padding: clamp(80px, 9vw, 168px) 2.5vw;
+}
+.tour {
+  align-items: center;
+}
+.chapters {
+  margin-top: clamp(24px, 3.5vw, 58px);
+}
+.chapters button {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  padding-block: 18px;
+  font-size: clamp(20px, 1.7vw, 28px);
+  font-weight: 560;
+  letter-spacing: -0.028em;
+  gap: 14px;
+  color: var(--quiet);
+  border-top: 1px solid var(--line);
+}
+.chapters button::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-right: 1.5px solid;
+  border-bottom: 1.5px solid;
+  margin: 0 6px 0 auto;
+  transform: rotate(-45deg);
+  transition: transform var(--quick);
+}
+.chapters button[aria-pressed="true"]::after {
+  transform: rotate(45deg);
+}
+.chapters button:is(:hover, [aria-pressed="true"]) {
+  color: var(--ink);
+}
+details p,
+.chapters p {
+  color: var(--quiet);
+  text-wrap: pretty;
+  font-size: clamp(16px, 1.22vw, 20px);
+  line-height: 1.6;
+  font-weight: 425;
+  padding-bottom: 24px;
+}
+.chapters p {
+  min-height: 7.6em;
+}
+.chapters :where(button[aria-pressed="false"]) + p {
+  display: none;
+}
+.chapters,
+details:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.faq {
+  border-top: 1px solid var(--line);
+}
+summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: clamp(19px, 1.6vw, 26px);
+  font-weight: 530;
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+  padding: 26px 0;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  content: "";
+  width: 18px;
+  height: 18px;
+  flex: none;
+  background:
+    linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,
+    linear-gradient(currentColor 0 0) center / 2px 100% no-repeat;
+  transition: transform var(--quick);
+}
+details[open] summary::after {
+  transform: rotate(45deg);
+}
+details {
+  border-top: 1px solid var(--line);
+}
+details p a {
+  display: inline;
+  color: var(--pond);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+footer {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 64px);
+  padding-block: 36px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+footer .brand {
+  margin-right: auto;
+  font-size: 22px;
+}
+footer .brand img {
+  filter: brightness(0);
+}
+
+@media (max-width: 1040px) {
+  .tour,
+  .faq {
+    padding-inline: 0;
+    gap: 5%;
+    grid-template-columns: 38% 1fr;
+  }
+}
+@media (max-width: 800px) {
+  .tour,
+  .faq {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding-block: 58px;
+  }
+  .chapters p {
+    min-height: 6.5em;
+  }
+  footer {
+    font-size: 13px;
+    gap: 16px;
+  }
+  footer .brand {
+    font-size: 18px;
+  }
+  footer .brand img {
+    width: 24px;
+  }
+}
+@media (max-width: 480px) {
+  .chapters p {
+    min-height: 8em;
+  }
+}
