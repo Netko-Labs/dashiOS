@@ -32,6 +32,16 @@ h2 {
 .chapters svg {
   color: var(--pond);
 }
+kbd {
+  padding: 0.08em 0.36em;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  font:
+    540 0.86em Inter,
+    sans-serif;
+  color: var(--pond);
+}
 details p,
 .chapters p {
   color: var(--quiet);
@@ -91,15 +101,12 @@ footer {
   align-items: center;
   gap: clamp(20px, 3vw, 64px);
   padding-block: 36px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--glass-line);
   font-size: 14px;
 }
 footer .brand {
   margin-right: auto;
   font-size: 22px;
-}
-footer .brand img {
-  filter: brightness(0);
 }
 
 @media (max-width: 1040px) {

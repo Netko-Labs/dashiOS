@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="tour.css">
     <link rel="stylesheet" href="screens.css">
     <link rel="stylesheet" href="dialogs.css">
+    <link rel="stylesheet" href="station.css">
     <script src="main.js" defer></script>
     <script src="screens.js" defer></script>
   </head>
@@ -22,6 +23,10 @@
       <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
       <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
       <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+      <symbol id="heart" viewBox="0 0 24 24">
+        <path d="M20.5 4.8a5.5 5.5 0 0 0-7.8 0l-.7.8-.7-.8A5.52 5.52 0 0 0 3.5 13L12 21l8.5-8a5.6 5.6 0 0 0 0-8.2Z"/>
+      </symbol>
       <symbol id="landscape" viewBox="0 0 24 24">
         <rect x="2.5" y="4" width="19" height="16" rx="3"/><circle cx="8" cy="9.5" r="1.5"/>
         <path d="m3.5 18.5 4.3-4.2a2 2 0 0 1 2.8 0l1.3 1.3m-2 2 6-6a2 2 0 0 1 2.8 0l2.8 2.8"/>
@@ -62,9 +67,7 @@
           <p>An open-source Linux desktop built on Fedora, with native apps, voice control, and AI agents.</p>
           <div class="actions">
             <button type="button" class="button primary" data-wishlist aria-haspopup="dialog" aria-controls="wishlist">
-              <svg aria-hidden="true" viewBox="0 0 24 24">
-                <path d="M20.5 4.8a5.5 5.5 0 0 0-7.8 0l-.7.8-.7-.8A5.52 5.52 0 0 0 3.5 13L12 21l8.5-8a5.6 5.6 0 0 0 0-8.2Z"/>
-              </svg>Join wishlist
+              <svg aria-hidden="true"><use href="#heart"/></svg><span>Join wishlist</span>
             </button>
             <a class="button glass" href="#features">
               Take a tour<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4 13l8 8 8-8"/></svg>
@@ -92,29 +95,34 @@
           <h2 id="tour-title">Inside DashiOs</h2>
           <div class="scenes" role="group" aria-label="Desktop screenshots">
             <a href="screens/cloud-ferry-launcher.webp" aria-current="true" data-print="Cloud Ferry"
+              data-tip="Search for “dark mode” and press Space to switch it on or off."
               data-description="The DashiOs launcher shows a Dark Mode switch over the clouds of Cloud Ferry.">Launcher</a>
             <a href="screens/orchard-notes.webp" data-print="Orchard"
+              data-tip="Pin a note to keep your checklist at the top of the list."
               data-description="A sketch walk checklist in Notes, beside a bird on the Orchard wallpaper.">Notes</a>
             <a href="screens/maple-current-settings.webp" data-print="Maple Current"
+              data-tip="Choose a Yuzu wallpaper that changes with light and dark mode."
               data-description="Wallpaper settings show the seven Yuzu prints with Maple Current selected.">Settings</a>
             <a href="screens/starfisher-control-center.webp" data-print="Starfisher"
+              data-tip="Open Control Center from the menu bar to turn on Focus or keep your screen awake."
               data-description="Control Center in dark mode above the whale on the Starfisher wallpaper.">Controls</a>
             <a href="screens/tidepool-desktop.webp" data-print="Tidepool"
+              data-tip="Keep your favorite apps in the Dock and reach system controls from the menu bar."
               data-description="The DashiOs menu bar and Dock frame two koi on the Tidepool wallpaper.">Desktop</a>
           </div>
         </div>
-        <a class="screen" href="screens/cloud-ferry-launcher.webp" target="_blank" rel="noopener">
+        <a class="screen" href="screens/cloud-ferry-launcher.webp" target="_blank" rel="noopener" aria-haspopup="dialog" aria-controls="viewer">
           <img src="screens/cloud-ferry-launcher.webp" width="2560" height="1600" loading="lazy"
             alt="The DashiOs launcher shows a Dark Mode switch over the clouds of Cloud Ferry.">
           <span class="screen-caption">
             <span><svg aria-hidden="true"><use href="#landscape"/></svg><span role="status">Yuzu · Cloud Ferry</span></span>
-            <span>View full size<svg aria-hidden="true"><use href="#external"/></svg></span>
+            <span>Expand<svg aria-hidden="true"><use href="#expand"/></svg></span>
           </span>
         </a>
         <div class="chapters">
           <article>
             <h3><svg aria-hidden="true"><use href="#icon-terminal"/></svg>Launcher</h3>
-            <p>Press Super + Space to find an app, switch windows, or change a setting. Type “dark” to turn on dark mode.</p>
+            <p>Press <kbd>Super</kbd> + <kbd>Space</kbd> to find an app, switch windows, or change a setting. Try searching for “dark mode”.</p>
           </article>
           <article>
             <h3><svg aria-hidden="true"><use href="#icon-voice"/></svg>Dictation</h3>
@@ -150,21 +158,53 @@
         </div>
       </section>
     </main>
-    <footer class="frame">
-      <a class="brand" href="#overview"><img src="icons/dashi.svg" width="32" height="32" alt="">DashiOs</a>
-      <a href="https://github.com/Netko-Labs/dashiOS">GitHub</a>
-      <a href="https://github.com/Netko-Labs/dashiOS/blob/main/LICENSE">MIT License</a>
-      <a href="#overview" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V3M4 11l8-8 8 8"/></svg></a>
-    </footer>
+    <div class="station">
+      <img class="station-art" src="art/firefly-station.webp" alt="" loading="lazy" decoding="async">
+      <section class="invitation frame" id="join" aria-labelledby="join-title" data-signup>
+        <h2 id="join-title">DashiOs is on the way.</h2>
+        <p>Get an email when it’s ready to try.</p>
+        <form class="signup" method="post" action="/api/wishlist">
+          <input name="email" type="email" placeholder="Email address" aria-label="Email address" maxlength="254" autocomplete="email" required>
+          <button class="button primary" type="submit"><svg aria-hidden="true"><use href="#heart"/></svg><span>Join wishlist</span></button>
+        </form>
+        <p role="status"></p>
+      </section>
+      <footer class="frame">
+        <a class="brand" href="#overview"><img src="icons/dashi.svg" width="32" height="32" alt="">DashiOs</a>
+        <a href="https://github.com/Netko-Labs/dashiOS">GitHub</a>
+        <a href="https://github.com/Netko-Labs/dashiOS/blob/main/LICENSE">MIT License</a>
+        <a href="#overview" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V3M4 11l8-8 8 8"/></svg></a>
+      </footer>
+    </div>
 
-    <dialog id="wishlist" aria-labelledby="wishlist-title">
+    <dialog id="viewer" aria-label="DashiOs desktop tour">
+      <div class="viewer-bar">
+        <div class="viewer-title" aria-live="polite" aria-atomic="true"><strong></strong><span></span></div>
+        <a id="original" target="_blank" rel="noopener" aria-label="Open original screenshot in a new tab">
+          <span>Open original</span><svg aria-hidden="true"><use href="#external"/></svg>
+        </a>
+        <button class="round glass" id="zoom" aria-label="Zoom screenshot" aria-pressed="false" aria-controls="stage">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5M6.5 10h7"/><path d="M10 6.5v7"/>
+          </svg>
+        </button>
+        <form method="dialog"><button class="round glass" aria-label="Close tour"><svg aria-hidden="true"><use href="#close"/></svg></button></form>
+      </div>
+      <div class="stage" id="stage"></div>
+      <div class="viewer-bar">
+        <p id="tip" role="status"></p>
+        <button class="round glass" id="back" aria-label="Previous screenshot"><svg aria-hidden="true"><use href="#prev"/></svg></button>
+        <button class="round glass" id="forward" aria-label="Next screenshot"><svg aria-hidden="true"><use href="#next"/></svg></button>
+      </div>
+    </dialog>
+    <dialog id="wishlist" aria-labelledby="wishlist-title" data-signup>
       <form method="dialog"><button class="round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button></form>
       <h2 id="wishlist-title">Join the wishlist</h2>
       <p>Get an email when DashiOs is ready to try.</p>
-      <form id="signup" method="post" action="/api/wishlist">
+      <form id="signup" class="signup" method="post" action="/api/wishlist">
         <label for="email">Email address</label>
-        <input id="email" name="email" type="email" placeholder="you@example.com" maxlength="254" autocomplete="email" required>
-        <button class="button" type="submit">Join wishlist</button>
+        <input id="email" name="email" type="email" placeholder="you@example.com" maxlength="254" autocomplete="email" required autofocus>
+        <button class="button" type="submit"><span>Join wishlist</span></button>
       </form>
       <p id="signup-result" role="status"></p>
     </dialog>

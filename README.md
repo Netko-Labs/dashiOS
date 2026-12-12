@@ -19,8 +19,11 @@ A desktop OS on Fedora. **Rust displays; TypeScript decides.**
 The tour in [site/index.html](site/index.html) uses [five desktop screenshots](site/screens/)
 from a Dashi VM running the Yuzu shell at 2560 × 1600. The VM used a customized
 Dock and sample notes. The wallpaper picker uses the [original Yuzu artwork](site/art/).
+Select a screenshot to expand it. Use the arrow keys or swipe to change scenes,
+and select a detail to zoom in. Escape closes the viewer.
 
-The Bun server accepts signups at `POST /api/wishlist`. It stores one row per email
+The hero dialog and the form below the FAQ both use `POST /api/wishlist`.
+The Bun server stores one row per email
 address and its signup time in `$XDG_DATA_HOME/dashios-site/wishlist.sqlite`
 (default `~/.local/share/dashios-site/wishlist.sqlite`). Set `DASHI_SITE_DATA` to a
 private, persistent directory when hosting. The server collects signups only.

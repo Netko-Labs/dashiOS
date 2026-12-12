@@ -1,7 +1,25 @@
 const scenes = [...document.querySelectorAll(".scenes a")];
 const screenLink = document.querySelector(".screen");
 const wallpaper = screenLink.querySelector("[role=status]");
-let selection = scenes[0];
+const viewer = document.querySelector("#viewer");
+const stage = viewer.querySelector(".stage");
+const zoom = viewer.querySelector("#zoom");
+const tip = viewer.querySelector("#tip");
+let displayed = scenes[0];
+let selection = displayed;
+
+function updateViewer() {
+  viewer.querySelector("strong").textContent = displayed.textContent;
+  viewer.querySelector(".viewer-title span").textContent = `Yuzu · ${displayed.dataset.print}`;
+  viewer.querySelector("#original").href = displayed.href;
+  tip.textContent = displayed.dataset.tip;
+  tip.classList.remove("error");
+  resetZoom();
+  const photo = screenLink.querySelector("img").cloneNode();
+  photo.loading = "eager";
+  photo.draggable = false;
+  stage.replaceChildren(photo);
+}
 
 async function showScene(scene) {
   selection = scene;
@@ -11,18 +29,35 @@ async function showScene(scene) {
   try {
     await image.decode();
   } catch {
-    if (selection === scene) wallpaper.textContent = "Couldn’t load screenshot. Try again.";
+    if (selection !== scene) return;
+    selection = displayed;
+    const status = viewer.open ? tip : wallpaper;
+    if (viewer.open) tip.classList.add("error");
+    status.textContent = "Couldn’t load screenshot. Try again.";
     return;
   }
   if (selection !== scene) return;
+  displayed.removeAttribute("aria-current");
+  displayed = scene;
+  scene.setAttribute("aria-current", "true");
   const old = screenLink.querySelector("img");
   if (old.src !== image.src) old.replaceWith(image);
   screenLink.href = scene.href;
   wallpaper.textContent = `Yuzu · ${scene.dataset.print}`;
-  for (const item of scenes) {
-    if (scene === item) item.setAttribute("aria-current", "true");
-    else item.removeAttribute("aria-current");
-  }
+  if (viewer.open) updateViewer();
+}
+
+function stepScene(step, from = selection) {
+  const next = scenes[(scenes.indexOf(from) + step + scenes.length) % scenes.length];
+  if (!viewer.open) next.focus({ preventScroll: true });
+  showScene(next);
+}
+
+function handleArrows(event) {
+  if ((event.target === stage && stage.classList.contains("zoomed")) || event.altKey || event.metaKey || event.ctrlKey) return;
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  event.preventDefault();
+  stepScene(event.key === "ArrowLeft" ? -1 : 1, viewer.open ? selection : event.target);
 }
 
 for (const scene of scenes) {
@@ -31,12 +66,56 @@ for (const scene of scenes) {
     event.preventDefault();
     showScene(scene);
   });
-  scene.addEventListener("keydown", (event) => {
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-    event.preventDefault();
-    const step = event.key === "ArrowLeft" ? -1 : 1;
-    const next = scenes[(scenes.indexOf(scene) + step + scenes.length) % scenes.length];
-    next.focus({ preventScroll: true });
-    showScene(next);
-  });
+  scene.addEventListener("keydown", handleArrows);
 }
+
+screenLink.addEventListener("click", (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  updateViewer();
+  viewer.showModal();
+});
+viewer.addEventListener("keydown", handleArrows);
+viewer.querySelector("#back").addEventListener("click", () => stepScene(-1));
+viewer.querySelector("#forward").addEventListener("click", () => stepScene(1));
+
+function resetZoom() {
+  zoom.setAttribute("aria-pressed", "false");
+  stage.classList.remove("zoomed");
+  stage.removeAttribute("tabindex");
+  stage.scrollTo(0, 0);
+}
+
+// Tapping a detail centers it. The toolbar zooms around the middle of the frame.
+function toggleZoom(event) {
+  if (stage.classList.contains("zoomed")) return resetZoom();
+  const rect = stage.getBoundingClientRect();
+  const x = event.currentTarget === stage ? (event.clientX - rect.left) / rect.width : 0.5;
+  const y = event.currentTarget === stage ? (event.clientY - rect.top) / rect.height : 0.5;
+  zoom.setAttribute("aria-pressed", "true");
+  stage.classList.add("zoomed");
+  stage.tabIndex = 0;
+  stage.scrollLeft = x * stage.scrollWidth - stage.clientWidth / 2;
+  stage.scrollTop = y * stage.scrollHeight - stage.clientHeight / 2;
+}
+
+zoom.addEventListener("click", toggleZoom);
+stage.addEventListener("click", toggleZoom);
+stage.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter") return;
+  resetZoom();
+  zoom.focus();
+});
+
+// Swipes navigate only while the whole screenshot is visible. Zoomed images pan natively.
+let start;
+stage.addEventListener("touchstart", (event) => {
+  start = event.touches.length === 1 && !stage.classList.contains("zoomed") ? event.touches[0] : null;
+});
+stage.addEventListener("touchend", (event) => {
+  if (!start) return;
+  const dx = event.changedTouches[0].clientX - start.clientX;
+  const dy = event.changedTouches[0].clientY - start.clientY;
+  start = null;
+  if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) stepScene(dx < 0 ? 1 : -1);
+});

@@ -34,46 +34,67 @@ for (const button of document.querySelectorAll("[data-wishlist]")) {
   button.addEventListener("click", () => wishlist.showModal());
 }
 
-const signup = document.querySelector("#signup");
-const result = document.querySelector("#signup-result");
-const submit = signup.querySelector("button");
-if (location.protocol === "file:") {
-  submit.disabled = true;
-  signup.querySelector("input").disabled = true;
-  result.textContent = "To test signups, start the site with “bun run site” and open the address it prints.";
+const forms = document.querySelectorAll(".signup");
+const local = location.protocol === "file:";
+if (local) {
+  wishlist.querySelector(".signup button").disabled = true;
+  wishlist.querySelector("input").disabled = true;
+  const message = "To test signups, start the site with “bun run site” and open the address it prints.";
+  wishlist.querySelector("[role=status]").textContent = message;
+  document.querySelector("#join input").addEventListener("focus", () => {
+    document.querySelector("#join [role=status]").textContent = message;
+  });
 }
 
-signup.addEventListener("submit", async (event) => {
+function setJoining(pending) {
+  for (const form of forms) {
+    form.querySelector("input").readOnly = pending;
+    form.querySelector("button").disabled = pending;
+    form.querySelector("button span").textContent = pending ? "Joining…" : "Join wishlist";
+  }
+}
+
+function confirmSignup() {
+  for (const area of document.querySelectorAll("[data-signup]")) {
+    const form = area.querySelector(".signup");
+    form.reset();
+    form.hidden = true;
+    area.querySelector("p").hidden = true;
+    area.querySelector("h2").textContent = "You’re on the wishlist";
+    const result = area.querySelector("[role=status]");
+    result.classList.remove("error");
+    result.textContent = "We’ll email you when DashiOs is ready to try.";
+  }
+  document.querySelector(".actions [data-wishlist] span").textContent = "On wishlist";
+  document.querySelector(".actions [data-wishlist] svg").style.fill = "currentColor";
+  document.querySelector("#faq [data-wishlist]").textContent = "You’re on the wishlist";
+}
+
+async function joinWishlist(event) {
   event.preventDefault();
-  if (submit.disabled) return;
-  submit.disabled = true;
-  submit.textContent = "Joining…";
+  const form = event.currentTarget;
+  if (form.querySelector("button").disabled) return;
+  if (local) return wishlist.showModal();
+  const result = form.closest("[data-signup]").querySelector("[role=status]");
   result.textContent = "";
-  result.classList.remove("error");
+  setJoining(true);
   try {
-    const response = await fetch(signup.action, {
+    const response = await fetch(form.action, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: signup.elements.namedItem("email").value }),
+      body: JSON.stringify({ email: form.elements.namedItem("email").value }),
     });
-    if (response.status !== 204) {
-      result.classList.add("error");
-      result.textContent = response.status === 400 ? "Enter a valid email address." : "We couldn’t save your email. Please try again.";
-      return;
-    }
-    signup.reset();
-    signup.hidden = true;
-    wishlist.querySelector("p").hidden = true;
-    document.querySelector("#wishlist-title").textContent = "You’re on the wishlist";
-    result.textContent = "We’ll email you when DashiOs is ready to try.";
+    if (response.status === 204) return confirmSignup();
+    result.textContent = response.status === 400 ? "Enter a valid email address." : "We couldn’t save your email. Please try again.";
   } catch {
-    result.classList.add("error");
     result.textContent = "Check your connection and try again.";
   } finally {
-    submit.disabled = false;
-    submit.textContent = "Join wishlist";
+    setJoining(false);
   }
-});
+  result.classList.add("error");
+}
+
+for (const form of forms) form.addEventListener("submit", joinWishlist);
 
 // The artwork stays still until a visitor chooses a different print.
 // On narrow screens the lower edge of the artwork fades into this colour.
@@ -91,7 +112,6 @@ const art = document.querySelector(".art");
 const label = document.querySelector("#wallpapers");
 const save = document.querySelector("#save");
 // A local file cannot download another file in Chrome. Open the original alongside the page.
-const local = location.protocol === "file:";
 if (local) {
   save.removeAttribute("download");
   save.target = "_blank";

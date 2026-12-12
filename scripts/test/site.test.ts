@@ -52,6 +52,26 @@ test("the desktop tour links to distinct images served by the site", async () =>
   }
 });
 
+test("both signup forms point to the same wishlist and require an email", async () => {
+  const page = await handle(new Request(new URL("/", url).href));
+  const forms: string[] = [];
+  const emails: string[] = [];
+  const check = new HTMLRewriter()
+    .on("form.signup", {
+      element(form) {
+        forms.push(`${form.getAttribute("method")} ${form.getAttribute("action")}`);
+      },
+    })
+    .on("form.signup input[type=email][required]", {
+      element(input) {
+        emails.push(input.getAttribute("name") ?? "");
+      },
+    });
+  await check.transform(page).text();
+  expect(forms).toEqual(["post /api/wishlist", "post /api/wishlist"]);
+  expect(emails).toEqual(["email", "email"]);
+});
+
 test("the public site offers the wishlist and never lists addresses", async () => {
   expect((await handle(new Request(url))).status).toBe(405);
   for (const path of ["/wishlist.sqlite", "/scripts/site.ts", "/.git/config"]) {

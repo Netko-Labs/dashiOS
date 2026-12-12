@@ -1,0 +1,146 @@
+.station {
+  position: relative;
+  isolation: isolate;
+  background: #071e21;
+  color: white;
+}
+.station-art,
+.station::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.station-art {
+  object-fit: cover;
+  object-position: right 64%;
+  z-index: -2;
+}
+.station::after {
+  content: "";
+  background: linear-gradient(90deg, #071e2170 25%, transparent 68%), linear-gradient(transparent 68%, #071e21ed);
+}
+.invitation {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: max(36vw, 440px);
+  padding: 72px 2.5vw;
+}
+.invitation h2 {
+  font-size: clamp(38px, 4.2vw, 78px);
+  text-wrap: balance;
+}
+.invitation p {
+  margin-top: 16px;
+  font-size: clamp(17px, 1.5vw, 24px);
+  color: #fffe;
+  text-wrap: pretty;
+}
+.invitation .signup:not([hidden]) {
+  width: min(100%, clamp(460px, 38vw, 620px));
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 32px;
+  padding: 5px;
+  border: 1px solid var(--glass-line);
+  border-radius: 40px;
+  background: #071e217a;
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+}
+.invitation input {
+  font: inherit;
+  font-size: clamp(16px, 1.15vw, 20px);
+  color: white;
+  background: transparent;
+  border: none;
+  border-radius: 32px;
+  padding: 0 18px;
+  flex: 1;
+  min-width: 0;
+}
+.invitation input::placeholder {
+  color: #fffd;
+}
+.invitation input:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 0;
+}
+.invitation [role="status"]:empty {
+  display: none;
+}
+.invitation .error {
+  font-size: 16px;
+  font-weight: 540;
+}
+@media (max-width: 1040px) {
+  .invitation {
+    padding-inline: 0;
+  }
+}
+@media (min-width: 761px) and (max-width: 900px) {
+  .invitation {
+    min-height: 380px;
+  }
+  .invitation .signup:not([hidden]) {
+    width: 52vw;
+  }
+  .invitation .button {
+    padding-inline: 18px;
+  }
+}
+@media (max-width: 760px) {
+  .station-art {
+    height: max(70vw, 265px);
+    object-position: right bottom;
+    mask-image: linear-gradient(black 70%, transparent);
+  }
+  .station::after {
+    display: none;
+  }
+  .invitation {
+    min-height: 0;
+    padding-block: max(65vw, 240px) 56px;
+  }
+  .invitation h2 {
+    font-size: clamp(28px, 8.65vw, 46px);
+  }
+  .invitation p {
+    margin-top: 12px;
+  }
+  .invitation .signup:not([hidden]) {
+    margin-top: 24px;
+    width: 100%;
+  }
+}
+@media (max-width: 470px) {
+  .invitation .signup:not([hidden]) {
+    flex-direction: column;
+    padding: 0;
+    border: 0;
+    background: none;
+    gap: 12px;
+  }
+  .invitation input {
+    flex: auto;
+    padding: 15px 20px;
+    border: 1px solid var(--glass-line);
+    background: #ffffff0d;
+  }
+  .invitation .button {
+    font-size: 16px;
+  }
+}
+@media (max-width: 360px) {
+  footer {
+    gap: 12px;
+    font-size: 12px;
+  }
+  footer .brand {
+    font-size: 16px;
+  }
+}
