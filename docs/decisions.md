@@ -14191,3 +14191,18 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   the detail's line under the title, which wraps to a second line instead of ending in "…".
 - **Why:** at the window's usual 920 the list's 264 cut "Menu bar applet · Netko…" mid-word.
 - **Undo:** `listLine` back in `extensions-words.ts` and `numberOfLines={1}` on the byline.
+
+### D1620. Yuzu ships seven prints, starting with Tidepool
+
+- **Date** 2026-12-12, branch `yuzu/wallpapers`.
+- **Choice** The owner selected Tidepool, Cloud Ferry, Orchard, Starfisher, Maple Current,
+  Firefly Station and Saffron Bath for 0.20.0. Starfisher replaces Lantern Sea.
+  Tidepool comes first because its open, dark water leaves space for the clock.
+  The greeter and the lock fallback use the same default. Retired names follow the
+  existing fallback. Personal pictures and videos keep their settings.
+  The lock backs text with the same glass as personal pictures because a Yuzu print can have dark ink behind the date even in Light mode.
+- **Cost** The approved AI-generated PNGs are 1672 × 941. The Light WebPs preserve
+  those pixels. Higher-resolution screens scale them. Dark mode changes exposure
+  without moving the subject. Both looks and the previews ship precomputed.
+- **Undo** Restore the previous catalog, greeter path and assets together. The earlier
+  procedural scenes can still be rendered with `wallpapers/classics.ts`.

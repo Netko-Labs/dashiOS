@@ -1,5 +1,5 @@
-// Dashi's wallpapers (design.html WP-1, decisions.md D847, D960): Mochi and Riso in the look Appearance is in, a
-// photo a fifth darker by night, the retired wallpapers read as Mochi, and what Settings › Wallpaper lists (WP-3).
+// Dashi's wallpapers (design.html WP-1, decisions.md D847, D960): seven Yuzu prints in the look Appearance is in, a
+// photo a fifth darker by night, the retired wallpapers read as Tidepool, and what Settings › Wallpaper lists (WP-3).
 import { describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -25,21 +25,21 @@ const DIR = "/usr/share/dashi/shell/wallpapers";
 const choice = (more: Partial<WallpaperChoice> = {}): WallpaperChoice => ({ mode: "fill", ...more });
 
 describe("the compositor's request", () => {
-  test("Mochi is the default, in the look Appearance is in, filling the screen", () => {
-    expect(wallpaperRequest(choice(), false, DIR)).toEqual({ path: `${DIR}/mochi-light.webp`, mode: "fill" });
-    expect(wallpaperRequest(choice({ mode: "center" }), true, DIR)).toEqual({ path: `${DIR}/mochi-dark.webp`, mode: "fill" });
-    expect(wallpaperRequest(choice({ path: "riso" }), true, DIR)).toEqual({ path: `${DIR}/riso-dark.webp`, mode: "fill" });
+  test("Tidepool is the default, in the look Appearance is in, filling the screen", () => {
+    expect(wallpaperRequest(choice(), false, DIR)).toEqual({ path: `${DIR}/tidepool-light.webp`, mode: "fill" });
+    expect(wallpaperRequest(choice({ mode: "center" }), true, DIR)).toEqual({ path: `${DIR}/tidepool-dark.webp`, mode: "fill" });
+    expect(wallpaperRequest(choice({ path: "cloud-ferry" }), true, DIR)).toEqual({ path: `${DIR}/cloud-ferry-dark.webp`, mode: "fill" });
   });
 
   test("with Follow Light and Dark off, Dashi's keeps its look", () => {
-    expect(wallpaperRequest(choice({ path: "riso", follow: false }), true, DIR)).toEqual({ path: `${DIR}/riso-light.webp`, mode: "fill" });
-    expect(wallpaperRequest(choice({ follow: false, look: "dark" }), false, DIR)).toEqual({ path: `${DIR}/mochi-dark.webp`, mode: "fill" });
+    expect(wallpaperRequest(choice({ path: "cloud-ferry", follow: false }), true, DIR)).toEqual({ path: `${DIR}/cloud-ferry-light.webp`, mode: "fill" });
+    expect(wallpaperRequest(choice({ follow: false, look: "dark" }), false, DIR)).toEqual({ path: `${DIR}/tidepool-dark.webp`, mode: "fill" });
   });
 
-  test("a retired wallpaper, or a name Dashi never shipped, is Mochi; a photo stays", () => {
+  test("a retired wallpaper, or a name Dashi never shipped, is Tidepool; a photo stays", () => {
     for (const path of ["dusk", "midnight", "dawn", "mist", "aurora", "sunset"]) {
-      expect(wallpaperRequest(choice({ path }), false, DIR)).toEqual({ path: `${DIR}/mochi-light.webp`, mode: "fill" });
-      expect(selectedRef({ path })).toBe("mochi");
+      expect(wallpaperRequest(choice({ path }), false, DIR)).toEqual({ path: `${DIR}/tidepool-light.webp`, mode: "fill" });
+      expect(selectedRef({ path })).toBe("tidepool");
     }
     expect(wallpaperRequest(choice({ path: "/home/alexk/Pictures/lake.jpg", mode: "fit" }), false, DIR)).toEqual({
       path: "/home/alexk/Pictures/lake.jpg",
@@ -54,27 +54,27 @@ describe("the compositor's request", () => {
   });
 
   test("a video plays; a retired live shader is a picture again", () => {
-    const video = choice({ kind: "video", video: "/home/alexk/Videos/rain.mp4", path: "riso" });
+    const video = choice({ kind: "video", video: "/home/alexk/Videos/rain.mp4", path: "cloud-ferry" });
     expect(wallpaperRequest(video, true, DIR)).toEqual({ video: "/home/alexk/Videos/rain.mp4", mode: "fill" });
-    // settings.ts reads `kind: "shader"` as a picture before this sees it; a bare picture choice is Mochi.
-    expect(wallpaperRequest(choice({ kind: "picture" }), false, DIR)).toEqual({ path: `${DIR}/mochi-light.webp`, mode: "fill" });
+    // settings.ts reads `kind: "shader"` as a picture before this sees it; a bare picture choice is Tidepool.
+    expect(wallpaperRequest(choice({ kind: "picture" }), false, DIR)).toEqual({ path: `${DIR}/tidepool-light.webp`, mode: "fill" });
   });
 
-  test("with Show on the lock screen off, the lock shows Mochi in the same look", () => {
+  test("with Show on the lock screen off, the lock shows Tidepool in the same look", () => {
     const photo = choice({ path: "/home/alexk/Pictures/lake.jpg", lockScreen: false });
-    expect(wallpaperRequest(lockChoice(photo), true, DIR)).toEqual({ path: `${DIR}/mochi-dark.webp`, mode: "fill" });
-    expect(lockChoice(choice({ path: "riso" }))).toEqual(choice({ path: "riso" }));
+    expect(wallpaperRequest(lockChoice(photo), true, DIR)).toEqual({ path: `${DIR}/tidepool-dark.webp`, mode: "fill" });
+    expect(lockChoice(choice({ path: "cloud-ferry" }))).toEqual(choice({ path: "cloud-ferry" }));
   });
 
   test("the still a picture of the desktop shows: Dashi's look, the photo itself, none for a video", () => {
-    expect(wallpaperStill(choice({ path: "riso" }), true, DIR)).toBe(`${DIR}/riso-dark.still.webp`);
+    expect(wallpaperStill(choice({ path: "cloud-ferry" }), true, DIR)).toBe(`${DIR}/cloud-ferry-dark.still.webp`);
     expect(wallpaperStill(choice({ path: "/p/a.png" }), true, DIR)).toBe("/p/a.png");
     expect(wallpaperStill(choice({ kind: "video", video: "/v/a.mp4" }), true, DIR)).toBeNull();
   });
 
   test("what a small picture is read from (the lock's clock, its preview): the look's still, the photo, a video's frame", () => {
-    expect(wallpaperSource(choice(), false, DIR)).toEqual({ image: `${DIR}/mochi-light.still.webp` });
-    expect(wallpaperSource(choice({ path: "riso" }), true, DIR)).toEqual({ image: `${DIR}/riso-dark.still.webp` });
+    expect(wallpaperSource(choice(), false, DIR)).toEqual({ image: `${DIR}/tidepool-light.still.webp` });
+    expect(wallpaperSource(choice({ path: "cloud-ferry" }), true, DIR)).toEqual({ image: `${DIR}/cloud-ferry-dark.still.webp` });
     expect(wallpaperSource(choice({ path: "/p/a.png" }), true, DIR)).toEqual({ image: "/p/a.png" });
     expect(wallpaperSource(choice({ kind: "video", video: "/v/a.mp4" }), true, DIR)).toEqual({ video: "/v/a.mp4" });
   });
@@ -83,24 +83,29 @@ describe("the compositor's request", () => {
 describe("Settings › Wallpaper's tiles", () => {
   const there = () => true;
 
-  test("Dashi's two first, then the photos, then the videos that are still there", () => {
+  test("Dashi's seven first, then the photos, then the videos that are still there", () => {
     const tiles = wallpaperTiles(["/p/a.png", "/p/gone.jpg"], ["/v/b.mp4"], (path) => path !== "/p/gone.jpg");
     expect(tiles.map((tile) => [tile.ref, tile.title, tile.note])).toEqual([
-      ["mochi", "Mochi", "Default"],
-      ["riso", "Riso", "Light and Dark"],
+      ["tidepool", "Tidepool", "Default"],
+      ["cloud-ferry", "Cloud Ferry", "Light and Dark"],
+      ["orchard", "Orchard", "Light and Dark"],
+      ["starfisher", "Starfisher", "Light and Dark"],
+      ["maple-current", "Maple Current", "Light and Dark"],
+      ["firefly-station", "Firefly Station", "Light and Dark"],
+      ["saffron-bath", "Saffron Bath", "Light and Dark"],
       ["/p/a.png", "a", "Photo"],
       ["video:/v/b.mp4", "b", "Video"],
     ]);
-    expect(tiles[0]?.image?.endsWith("mochi.tile.webp")).toBe(true);
-    expect(tiles[3]?.image).toBeNull();
+    expect(tiles[0]?.image?.endsWith("tidepool.tile.webp")).toBe(true);
+    expect(tiles[8]?.image).toBeNull();
   });
 
   test("the chosen tile, and what choosing one writes", () => {
-    expect(chosenTile(choice())).toBe("mochi");
-    expect(chosenTile(choice({ path: "dusk" }))).toBe("mochi");
+    expect(chosenTile(choice())).toBe("tidepool");
+    expect(chosenTile(choice({ path: "dusk" }))).toBe("tidepool");
     expect(chosenTile(choice({ kind: "video", video: "/v/b.mp4" }))).toBe("video:/v/b.mp4");
-    expect(patchFor("mochi")).toEqual({ kind: "picture", path: undefined });
-    expect(patchFor("riso")).toEqual({ kind: "picture", path: "riso" });
+    expect(patchFor("tidepool")).toEqual({ kind: "picture", path: undefined });
+    expect(patchFor("cloud-ferry")).toEqual({ kind: "picture", path: "cloud-ferry" });
     expect(patchFor("video:/v/b.mp4")).toEqual({ kind: "video", video: "/v/b.mp4" });
   });
 
@@ -115,12 +120,12 @@ describe("Settings › Wallpaper's tiles", () => {
 
   test("the hero says what is in use and what it does", () => {
     expect(inUse(choice(), true, DIR)).toEqual({
-      image: `${DIR}/mochi-dark.still.webp`,
-      title: "Mochi",
+      image: `${DIR}/tidepool-dark.still.webp`,
+      title: "Tidepool",
       line: "Dashi’s own · its Light and Dark looks follow Appearance",
-      file: `${DIR}/mochi-dark.webp`,
+      file: `${DIR}/tidepool-dark.webp`,
     });
-    expect(inUse(choice({ path: "riso", follow: false, look: "dark" }), false, DIR).line).toBe("Dashi’s own · its Dark look, by day and by night");
+    expect(inUse(choice({ path: "cloud-ferry", follow: false, look: "dark" }), false, DIR).line).toBe("Dashi’s own · its Dark look, by day and by night");
     expect(inUse(choice({ path: "/p/lake.jpg" }), false, DIR)).toMatchObject({ image: "/p/lake.jpg", title: "lake", file: "/p/lake.jpg" });
     expect(inUse(choice({ kind: "video", video: "/v/rain.mp4" }), false, DIR)).toMatchObject({ image: null, title: "rain" });
   });

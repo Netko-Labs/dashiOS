@@ -1,6 +1,6 @@
 /**
  * What System Settings' Wallpaper pane lists (design.html WP-3) and what choosing each writes: pure functions over
- * the settings, so the pane only draws. "Dashi's wallpapers" are Mochi and Riso, each a tile half Light and half
+ * the settings, so the pane only draws. "Dashi's wallpapers" are the seven Yuzu prints, each a tile half Light and half
  * Dark; after them the photos and videos the person added, newest first, that are still there.
  */
 
@@ -12,7 +12,7 @@ import { BUNDLED, bundledPath, DEFAULT_WALLPAPER, lookFor, selectedRef, stillPat
 import { isVideoPath, MAX_VIDEOS, resolveLive } from "./live/choice.ts";
 
 export interface WallpaperTile {
-  /** Unique in the grid: Dashi's by name ("mochi"), a photo by its path, a video as `video:` and its path. */
+  /** Unique in the grid: Dashi's by name ("tidepool"), a photo by its path, a video as `video:` and its path. */
   ref: string;
   title: string;
   /** The line under its name: "Default", "Light and Dark", "Photo", "Video". */
@@ -31,7 +31,7 @@ export function wallpaperTiles(photos: readonly string[], videos: readonly strin
   return [...bundled, ...added, ...clips];
 }
 
-/** The tile the settings have chosen: the video playing, or the picture (a retired name is Mochi's). */
+/** The tile the settings have chosen: the video playing, or the picture (retired names resolve to Tidepool). */
 export function chosenTile(choice: WallpaperChoice): string {
   const live = resolveLive(choice);
   return live.wallpaper.kind === "video" ? `${VIDEO}${live.wallpaper.video}` : selectedRef(choice);

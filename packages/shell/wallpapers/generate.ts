@@ -1,113 +1,59 @@
 /**
- * Draws Dashi's wallpapers, Mochi and Riso (design.html, Wallpapers; decisions.md D847, D960), each in its Light and
- * its Dark look, from their scenes in `src/scenes/`: deterministic, so the same code always draws the same pictures.
- *
- *   bun packages/shell/wallpapers/generate.ts [mochi] [riso] [--size=3840x2400] [--spp=4] [--workers=N] [--out=DIR]
- *
- * For each look it writes `<id>-<look>.webp` (3840 × 2400, the laptop's 16:10, lossless: the dither and true black
- * are kept exactly), `<id>-<look>.still.webp` (Settings' hero, the Displays pane, About This Computer), and for each
- * wallpaper `<id>.tile.webp` (Settings' tile, its Light look left and its Dark look right). The lock's clock gathers
- * its colour from what the lock shows, on each screen (lock/lib/colours.ts; decisions.md D1070). Needs ImageMagick 7
- * (`magick`) with WebP. A look takes under a minute on eight workers, the four about four minutes; `--workers` sets
- * how many (default: up to eight, leaving four cores free).
+ * Yuzu's lossless Light WebPs are the masters. Rebuild the other four files per print with
+ *   bun packages/shell/wallpapers/generate.ts
+ * or pass the directory of approved numbered PNGs to import a new set. Uses ImageMagick 7.
+ * Keep the complete picture at its native resolution. Only Settings' previews crop to 16:10.
  */
-
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import type { RistrettoName } from "@dashi/ui";
-import { ink, shade } from "./src/colour.ts";
-import { STILL, splitTile, type TileCut, writeWebp } from "./src/encode.ts";
-import { quantize, shrink } from "./src/image.ts";
-import { defaultWorkers, Pool } from "./src/run.ts";
-import type { Inks, Look } from "./src/scene.ts";
-import { finish as finishMochi, MOCHI_INKS } from "./src/scenes/mochi.ts";
-import { finish as finishRiso } from "./src/scenes/riso.ts";
-import { RISO_INKS } from "./src/scenes/riso-layers.ts";
+import { BUNDLED, bundledPath, stillPath, tilePath } from "../src/wallpaper/catalog.ts";
+import { STILL, splitTile, TILE, writeWebp } from "./src/encode.ts";
+import { shrink } from "./src/image.ts";
 
-interface Wallpaper {
-  id: string;
-  scene: string;
-  inks: readonly RistrettoName[];
-  finish(img: Float32Array, width: number, height: number, dark: boolean): void;
-  /** Its tile: Mochi's is cut to its sweets (its left is the calm table), so both halves show them; Riso shows its whole print. */
-  cut: TileCut;
+const width = 1672;
+const height = 941;
+const bytes = width * height * 3;
+const inset = (1 - (height * STILL.width) / (width * STILL.height)) / 2;
+const frame = { x0: inset, y0: 0, x1: 1 - inset, y1: 1 };
+
+function pixels(path: string): Uint8Array {
+  const size = Bun.spawnSync(["magick", "identify", "-ping", "-format", "%wx%h", path]);
+  if (!size.success || size.stdout.toString() !== `${width}x${height}`) throw new Error(`Expected a ${width} × ${height} print at ${path}`);
+  const result = Bun.spawnSync(["magick", path, "-depth", "8", "rgb:-"]);
+  if (!result.success || result.stdout.length !== bytes) throw new Error(`Could not decode ${path}: ${result.stderr}`);
+  return result.stdout;
 }
 
-const WALLPAPERS: readonly Wallpaper[] = [
-  {
-    id: "mochi",
-    scene: join(import.meta.dir, "src", "scenes", "mochi.ts"),
-    inks: MOCHI_INKS,
-    finish: finishMochi,
-    cut: { split: 0.375, light: { x0: 0.6, y0: 0.096, x1: 0.9, y1: 0.896 }, dark: { x0: 0.5, y0: 0.096, x1: 1, y1: 0.896 } },
-  },
-  {
-    id: "riso",
-    scene: join(import.meta.dir, "src", "scenes", "riso.ts"),
-    inks: RISO_INKS,
-    finish: finishRiso,
-    cut: { split: 0.5, light: { x0: 0, y0: 0, x1: 0.5, y1: 1 }, dark: { x0: 0.5, y0: 0, x1: 1, y1: 1 } },
-  },
-];
-
-const LOOKS: readonly Look[] = ["light", "dark"];
-
-interface Options {
-  wanted: string[];
-  width: number;
-  height: number;
-  spp: number;
-  workers: number;
-  out: string;
+function original(id: string, source?: string): Uint8Array {
+  const path = bundledPath(id, "light");
+  if (!source) return pixels(path);
+  const matches = readdirSync(source).filter((name) => name.endsWith(`-${id}.png`));
+  const [file] = matches;
+  if (!file || matches.length !== 1) throw new Error(`Expected one numbered PNG for ${id}`);
+  const light = pixels(join(source, file));
+  writeWebp(light, width, height, path);
+  return light;
 }
 
-function options(argv: readonly string[]): Options {
-  const flag = (name: string): string | undefined => argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
-  const [width, height] = (flag("size") ?? "3840x2400").split("x").map(Number);
-  if (!width || !height) throw new Error("--size is WIDTHxHEIGHT");
-  const wanted = argv.filter((arg) => !arg.startsWith("--"));
-  const unknown = wanted.filter((id) => !WALLPAPERS.some((wallpaper) => wallpaper.id === id));
-  if (unknown.length > 0) throw new Error(`no wallpaper called ${unknown.join(", ")}`);
-  return { wanted, width, height, spp: Number(flag("spp") ?? 4), workers: Number(flag("workers") ?? defaultWorkers()), out: flag("out") ?? import.meta.dir };
+/** Preserve the ink's hue, with a gentler exposure change on the three already nocturnal prints. */
+function night(light: Uint8Array, id: string): Uint8Array {
+  const exposure = ["tidepool", "starfisher", "firefly-station"].includes(id) ? 0.83 : 0.62;
+  return light.map((channel) => Math.round(channel * exposure));
 }
 
-/** Each of the scene's colours, in linear light: its Dark tone, and Mochi's pastel of it (the filling by day). */
-const inksOf = (names: readonly RistrettoName[]): Record<string, Inks> =>
-  Object.fromEntries(names.map((name) => [name, { dark: ink(name), pastel: shade(name, 0.69, 1.16) }]));
-
-const kib = (path: string): string => `${(Bun.file(path).size / 1024).toFixed(0)} KiB`;
-
-/** One wallpaper: both looks, their stills, and the tile. */
-async function draw(pool: Pool, wallpaper: Wallpaper, o: Options): Promise<void> {
-  const inks = inksOf(wallpaper.inks);
-  const pictures: Partial<Record<Look, Uint8Array>> = {};
-  for (const look of LOOKS) {
-    const started = performance.now();
-    const img = await pool.pass(wallpaper.scene, o.width, o.height, { look, inks }, o.spp);
-    wallpaper.finish(img, o.width, o.height, look === "dark");
-    const rgb = quantize(img, o.width, o.height);
-    const path = join(o.out, `${wallpaper.id}-${look}.webp`);
-    writeWebp(rgb, o.width, o.height, path);
-    const still = join(o.out, `${wallpaper.id}-${look}.still.webp`);
-    writeWebp(shrink(rgb, o.width, o.height, STILL.width, STILL.height), STILL.width, STILL.height, still);
-    pictures[look] = rgb;
-    console.log(`${path} ${o.width}x${o.height} ${kib(path)}, still ${kib(still)} (${((performance.now() - started) / 1000).toFixed(0)} s)`);
+for (const { id } of BUNDLED) {
+  const light = original(id, process.argv[2]);
+  const dark = night(light, id);
+  writeWebp(dark, width, height, bundledPath(id, "dark"));
+  for (const look of ["light", "dark"] as const) {
+    const rgb = look === "light" ? light : dark;
+    const still = shrink(rgb, width, height, STILL.width, STILL.height, frame);
+    writeWebp(still, STILL.width, STILL.height, stillPath(id, look));
   }
-  const { light, dark } = pictures;
-  if (!light || !dark) throw new Error(`${wallpaper.id}: a look is missing`);
-  const tile = join(o.out, `${wallpaper.id}.tile.webp`);
-  writeWebp(splitTile(light, dark, o.width, o.height, wallpaper.cut), 300, 188, tile);
-  console.log(`${tile} ${kib(tile)}`);
-}
-
-if (import.meta.main) {
-  const o = options(process.argv.slice(2));
-  const pool = new Pool(o.workers);
-  try {
-    for (const wallpaper of WALLPAPERS) {
-      if (o.wanted.length > 0 && !o.wanted.includes(wallpaper.id)) continue;
-      await draw(pool, wallpaper, o);
-    }
-  } finally {
-    pool.stop();
-  }
+  const tile = splitTile(light, dark, width, height, {
+    split: 0.5,
+    light: { ...frame, x1: 0.5 },
+    dark: { ...frame, x0: 0.5 },
+  });
+  writeWebp(tile, TILE.width, TILE.height, tilePath(id));
 }

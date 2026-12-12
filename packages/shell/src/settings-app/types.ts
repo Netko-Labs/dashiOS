@@ -86,7 +86,7 @@ export interface AppearanceSettings {
 
 /** `appearance.wallpaper`: what the desktop shows behind everything, and the photos the person added. */
 export interface WallpaperSettings {
-  /** A bundled wallpaper's id or an absolute path; none is the default, Mochi (wallpaper/catalog.ts). */
+  /** A bundled wallpaper's id or an absolute path; none is the default, Tidepool (wallpaper/catalog.ts). */
   path?: string;
   mode?: WallpaperMode;
   /** Photos added in System Settings, most recent first. */
