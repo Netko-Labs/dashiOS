@@ -96,7 +96,7 @@ async function joinWishlist(event) {
 
 for (const form of forms) form.addEventListener("submit", joinWishlist);
 
-// The artwork stays still until a visitor chooses a different print.
+// The gallery and the Launcher preview share a single wallpaper selection.
 // On narrow screens the lower edge of the artwork fades into this colour.
 const prints = [
   { name: "Tidepool", ground: "var(--pond)" },
@@ -110,6 +110,7 @@ const prints = [
 const gallery = document.querySelector("#gallery");
 const art = document.querySelector(".art");
 const label = document.querySelector("#wallpapers");
+const previewToggle = document.querySelector(".try");
 const save = document.querySelector("#save");
 // A local file cannot download another file in Chrome. Open the original alongside the page.
 if (local) {
@@ -145,6 +146,9 @@ function updatePicker() {
 function updateCaption() {
   const { name, ground } = prints[current.index];
   const title = current.mode === "dark" ? `${name} (Dark)` : name;
+  const dark = current.mode === "dark";
+  previewToggle.setAttribute("aria-pressed", String(dark));
+  previewToggle.querySelector(".hint span").textContent = dark ? "Try light mode" : "Try dark mode";
   art.parentElement.style.setProperty("--ground", ground);
   label.querySelector("span").textContent = name;
   label.setAttribute("aria-label", `Choose wallpaper, currently ${title}`);
@@ -179,7 +183,7 @@ async function showPrint(index, mode = requested.mode) {
   while (image.previousElementSibling) image.previousElementSibling.remove();
 }
 
-label.addEventListener("click", () => {
+function pickWallpaper() {
   if (!gallery.querySelector(".prints button")) {
     prints.forEach(({ name }, index) => {
       const choice = document.createElement("button");
@@ -196,6 +200,26 @@ label.addEventListener("click", () => {
   updatePicker();
   updateCaption();
   gallery.showModal();
+}
+
+label.addEventListener("click", pickWallpaper);
+document.querySelector("[data-gallery]").addEventListener("click", pickWallpaper);
+for (const item of document.querySelectorAll(".dock > *")) {
+  item.setAttribute("aria-label", item.querySelector("img").alt);
+}
+
+previewToggle.addEventListener("click", () => showPrint(requested.index, requested.mode === "light" ? "dark" : "light"));
+document.addEventListener("keydown", (event) => {
+  if (event.key !== " " || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.target !== document.body || document.querySelector("dialog[open]")) return;
+  const box = previewToggle.getBoundingClientRect();
+  if (box.top < 0 || box.bottom > innerHeight) return;
+  event.preventDefault();
+  previewToggle.click();
+});
+
+document.querySelector('[href="#privacy"]').addEventListener("click", () => {
+  document.querySelector("#privacy").parentElement.open = true;
 });
 
 for (const button of gallery.querySelectorAll("[data-mode]")) {

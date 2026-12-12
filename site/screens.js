@@ -1,3 +1,5 @@
+const yuzu = document.querySelector("#yuzu");
+const collection = document.querySelector(".collection");
 const scenes = [...document.querySelectorAll(".scenes a")];
 const features = [...document.querySelectorAll(".feature-shot")];
 const tour = [...features, ...scenes];
@@ -40,7 +42,10 @@ async function showScene(scene) {
   }
   if (selection !== scene) return;
   displayed = scene;
-  if (scenes.includes(scene)) {
+  if (scenes.includes(scene) && (!viewer.open || collection.hidden)) {
+    yuzu.removeAttribute("aria-current");
+    collection.hidden = true;
+    screenLink.hidden = false;
     desktop.removeAttribute("aria-current");
     desktop = scene;
     scene.setAttribute("aria-current", "true");
@@ -52,10 +57,11 @@ async function showScene(scene) {
 }
 
 function stepScene(step, from = selection) {
-  const group = viewer.open ? tour : scenes;
+  const group = viewer.open ? tour : [yuzu, ...scenes];
   const next = group[(group.indexOf(from) + step + group.length) % group.length];
   if (!viewer.open) next.focus({ preventScroll: true });
-  showScene(next);
+  if (next === yuzu) yuzu.click();
+  else showScene(next);
 }
 
 function handleArrows(event) {
@@ -64,6 +70,15 @@ function handleArrows(event) {
   event.preventDefault();
   stepScene(event.key === "ArrowLeft" ? -1 : 1, viewer.open ? selection : event.target);
 }
+
+yuzu.addEventListener("click", () => {
+  selection = yuzu;
+  yuzu.setAttribute("aria-current", "true");
+  desktop.removeAttribute("aria-current");
+  collection.hidden = false;
+  screenLink.hidden = true;
+});
+yuzu.addEventListener("keydown", handleArrows);
 
 for (const scene of scenes) {
   scene.addEventListener("click", (event) => {

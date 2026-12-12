@@ -99,3 +99,43 @@ test("the public site offers the wishlist and never lists addresses", async () =
     if (file) expect((await handle(new Request(new URL(file, pageUrl).href))).status).toBe(200);
   }
 });
+
+test("every video chapter has a playable recording and a still for reduced motion", async () => {
+  const html = await (await handle(new Request(new URL("/", url)))).text();
+  const chapters = [...html.matchAll(/data-clip="([^"]+)"/g)].map((match) => match[1]);
+  expect(chapters).toContain("browser");
+  expect(chapters).toContain("launcher");
+  for (const [, key] of html.matchAll(/data-watch="([^"]+)"/g)) expect(chapters).toContain(key);
+  for (const key of chapters) {
+    const poster = await handle(new Request(new URL(`/films/${key}.webp`, url)));
+    expect(poster.headers.get("Content-Type")).toMatch(/^image\/webp/);
+    const movie = await handle(new Request(new URL(`/films/${key}.mp4`, url), { method: "HEAD" }));
+    expect(movie.headers.get("Content-Type")).toBe("video/mp4");
+    expect(movie.headers.get("Accept-Ranges")).toBe("bytes");
+    expect(Number(movie.headers.get("Content-Length"))).toBeGreaterThan(0);
+    expect(movie.body).toBeNull();
+  }
+});
+
+test("recordings can seek from a byte offset or from the end", async () => {
+  const movie = new URL("/films/browser.mp4", url);
+  const full = await handle(new Request(movie));
+  const bytes = new Uint8Array(await full.arrayBuffer());
+  const length = bytes.length;
+  expect(new TextDecoder().decode(bytes.slice(4, 8))).toBe("ftyp");
+  for (const [range, start, end] of [
+    ["0-1", 0, 1],
+    ["32-68", 32, 68],
+    ["-21", length - 21, length - 1],
+    [`${length - 1}-`, length - 1, length - 1],
+    [`${length - 2}-${length}`, length - 2, length - 1],
+  ] as const) {
+    const part = await handle(new Request(movie, { headers: { Range: `bytes=${range}` } }));
+    expect(part.status).toBe(206);
+    expect(part.headers.get("Content-Range")).toBe(`bytes ${start}-${end}/${length}`);
+    expect(new Uint8Array(await part.arrayBuffer())).toEqual(bytes.slice(start, end + 1));
+  }
+  const pastEnd = await handle(new Request(movie, { headers: { Range: `bytes=${length}-` } }));
+  expect(pastEnd.status).toBe(416);
+  expect(pastEnd.headers.get("Content-Range")).toBe(`bytes */${length}`);
+});

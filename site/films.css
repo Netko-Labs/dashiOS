@@ -1,0 +1,224 @@
+.film {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+  background: #061b21;
+}
+.film video { cursor: pointer; }
+.film figcaption { padding: 12px; }
+.film video, #cinema video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+.controls:not([hidden]) {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-inline: 8px;
+  color: white;
+  background: #071e21b8;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.controls button {
+  flex: none;
+  background: transparent;
+  border-color: transparent;
+}
+.controls input {
+  flex: 1;
+  width: 100%;
+  min-width: 40px;
+  height: 34px;
+  cursor: pointer;
+  appearance: none;
+  background: linear-gradient(to right, white var(--progress, 0%), #fff5 var(--progress, 0%)) center / 100% 3px no-repeat;
+}
+.controls input::-webkit-slider-thumb {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  background: white;
+  border-radius: 50%;
+}
+.controls input::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  background: white;
+  border: none;
+}
+#cinema {
+  width: min(96vw, max(560px, (100dvh - 218px) * 16 / 9), 1480px);
+  max-width: 100%;
+  max-height: 100dvh;
+  background: #0b191b;
+  border-radius: 18px;
+  color: white;
+  padding: 0;
+}
+#cinema::backdrop {
+  background: #001011ed;
+}
+#cinema .viewer-bar {
+  padding: 8px 18px;
+  display: flex;
+  justify-content: space-between;
+}
+#film-name {
+  font-size: clamp(17px, 1.45vw, 24px);
+  font-weight: 570;
+}
+#cinema video {
+  background: black;
+  max-height: max(62dvh, 180px);
+}
+#film-description {
+  font-size: clamp(15px, 1.15vw, 19px);
+  margin: 16px 6%;
+  text-align: center;
+  color: #fffe;
+  text-wrap: balance;
+}
+.chapters {
+  display: flex;
+  gap: clamp(4px, 1vw, 16px);
+  justify-content: center;
+  margin-bottom: 16px;
+}
+.chapters button {
+  border-radius: 30px;
+  padding: 10px 14px;
+  font-size: clamp(14px, 1.1vw, 18px);
+}
+.chapters button[aria-pressed=true] {
+  background: white;
+  color: var(--pond);
+}
+.chapters button:hover {
+  text-decoration: underline;
+}
+@media (max-height: 550px) {
+  #cinema {
+    width: 100vw;
+    border-radius: 0;
+  }
+  #cinema video {
+    max-height: calc(100dvh - 60px);
+  }
+}
+
+/* These are the same Launcher bounds in the still and the 1600 × 900 video. */
+.result .night {
+  width: 206.72%;
+  left: -53.36%;
+  top: -79.4%;
+  opacity: 0;
+  transition: opacity var(--fade);
+}
+.try[aria-pressed="true"] .night {
+  opacity: 1;
+}
+.try[aria-pressed="true"] .result {
+  outline: 1px solid #ffffff45;
+}
+.steps {
+  margin-top: 18px;
+  display: grid;
+  justify-items: start;
+}
+.steps button {
+  min-height: 42px;
+  font-size: clamp(15px, 1.1vw, 19px);
+  text-align: left;
+  color: #fffc;
+  gap: 12px;
+}
+.steps button:hover {
+  text-decoration: underline;
+}
+.steps button::before {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 8px;
+  border: 1px solid;
+  border-radius: 50%;
+}
+.steps button[aria-current] {
+  color: white;
+}
+.steps button[aria-current]::before {
+  color: var(--mint);
+  background: currentColor;
+  box-shadow: 0 0 10px #02ddb670;
+}
+.film input:disabled {
+  opacity: 0.5;
+}
+.feature-shot video {
+  position: absolute;
+  width: var(--width);
+  top: var(--top);
+  left: var(--left);
+  pointer-events: none;
+}
+#launcher video {
+  top: -9%;
+}
+.apps video {
+  top: -5%;
+}
+@media (min-width: 901px) and (max-width: 1160px) {
+  .request {
+    padding-block: 20px;
+  }
+  .steps {
+    margin-top: 12px;
+  }
+  .steps button {
+    min-height: 35px;
+  }
+}
+
+@media (max-width: 680px) {
+  .apps .feature-shot {
+    aspect-ratio: 1.32;
+    --width: 238%;
+    --left: -69%;
+    --top: -62%;
+  }
+  .apps video {
+    top: -44%;
+  }
+}
+
+#cinema .detail {
+  display: none;
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  #cinema .viewer-bar {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  #cinema .detail {
+    display: inline-flex;
+    font-size: 14px;
+    padding: 8px 12px;
+    margin-left: auto;
+  }
+  #cinema .detail[aria-pressed=true] {
+    color: var(--pond);
+    background: white;
+  }
+  #cinema.closeup video:not(:fullscreen) {
+    height: min(96vw, 100dvh - 240px);
+    object-fit: cover;
+  }
+  #cinema.closeup[data-chapter=browser] video:not(:fullscreen) {
+    object-position: 78% center;
+  }
+}

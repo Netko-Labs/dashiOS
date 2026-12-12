@@ -9,9 +9,25 @@ const WISHLIST = "/api/wishlist";
 
 function publicFiles(): Map<string, string> {
   const files = new Map([["/", join(ROOT, "index.html")]]);
-  const assets = new Bun.Glob("**/*.{html,css,js,svg,webp,png,jpg,woff2,txt}");
+  const assets = new Bun.Glob("**/*.{html,css,js,svg,webp,png,jpg,woff2,txt,mp4}");
   for (const file of assets.scanSync({ cwd: ROOT, onlyFiles: true })) files.set(`/${file}`, join(ROOT, file));
   return files;
+}
+
+// Media players request just the bytes around the playhead when seeking.
+function recording(request: Request, path: string): Response {
+  const video = Bun.file(path);
+  const size = video.size;
+  const headers = new Headers({ "Content-Type": "video/mp4", "Accept-Ranges": "bytes", "Content-Length": String(size) });
+  if (request.method === "HEAD") return new Response(null, { headers });
+  const range = /^bytes=(\d*)-(\d*)$/i.exec(request.headers.get("Range") ?? "");
+  if (!range || !(range[1] || range[2])) return new Response(video, { headers });
+  const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+  const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+  if (start > end) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
+  headers.set("Content-Length", String(end - start + 1));
+  headers.set("Content-Range", `bytes ${start}-${end}/${size}`);
+  return new Response(video.slice(start, end + 1), { status: 206, headers });
 }
 
 function address(body: unknown): string | null {
@@ -42,6 +58,7 @@ export function siteHandler(db: Database): (request: Request) => Promise<Respons
     if (path === WISHLIST) return signUp(request, db);
     if (request.method !== "GET" && request.method !== "HEAD") return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
     const file = files.get(path);
+    if (file?.endsWith(".mp4")) return recording(request, file);
     return file ? new Response(Bun.file(file)) : new Response("Page not found", { status: 404 });
   };
 }

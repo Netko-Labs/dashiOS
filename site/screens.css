@@ -28,12 +28,12 @@
   font-size: clamp(15px, 1.15vw, 19px);
   font-weight: 540;
 }
-.scenes a {
+.scenes > * {
   padding-block: 12px;
   color: var(--quiet);
   position: relative;
 }
-.scenes a::after {
+.scenes > *::after {
   content: "";
   position: absolute;
   inset: auto 0 4px;
@@ -49,12 +49,11 @@
 .scenes [aria-current]::after {
   transform: scaleX(1);
 }
-.screen {
+.screen:not([hidden]) {
   display: block;
   cursor: zoom-in;
 }
-.screen img,
-.feature-shot img {
+.screen img {
   display: block;
   width: 100%;
   height: auto;
