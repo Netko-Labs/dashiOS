@@ -11,8 +11,18 @@ A desktop OS on Fedora. **Rust displays; TypeScript decides.**
 - `session/`: the login entry point and session files.
 - `spin/`: packaging and image files.
 - `vm/`: the development VM.
-- [Landing page](site/index.html) — open `site/index.html` directly in a browser
-  or serve `site/` as a static directory. It needs no build or OS dependencies.
+- [DashiOs landing page](site/index.html) — run `bun run site` to serve the page
+  and its wishlist at `http://127.0.0.1:3000`. Opening the HTML directly previews the page only.
+
+### Wishlist
+
+The Bun server accepts signups at `POST /api/wishlist`. It stores one row per email
+address and its signup time in `$XDG_DATA_HOME/dashios-site/wishlist.sqlite`
+(default `~/.local/share/dashios-site/wishlist.sqlite`). Set `DASHI_SITE_DATA` to a
+private, persistent directory when hosting. The server collects signups only.
+Launch emails are a separate step. Run `bun test scripts/test/site.test.ts` to check the form handler.
+
+### Desktop development
 
 Expects mirin checked out next to this repo (`../mirin`, `feat/metal-linux`).
 

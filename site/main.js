@@ -29,41 +29,51 @@ for (const dialog of document.querySelectorAll("dialog")) {
   });
 }
 
-const install = document.querySelector("#install");
-const copyButton = install.querySelector("#copy");
-for (const link of document.querySelectorAll("[data-install]")) {
-  link.addEventListener("click", (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    copyButton.textContent = "Copy commands";
-    install.showModal();
-  });
+const wishlist = document.querySelector("#wishlist");
+for (const button of document.querySelectorAll("[data-wishlist]")) {
+  button.addEventListener("click", () => wishlist.showModal());
 }
 
-copyButton.addEventListener("click", async () => {
-  const commands = install.querySelector("code");
+const signup = document.querySelector("#signup");
+const result = document.querySelector("#signup-result");
+const submit = signup.querySelector("button");
+if (location.protocol === "file:") {
+  submit.disabled = true;
+  signup.querySelector("input").disabled = true;
+  result.textContent = "To test signups, start the site with “bun run site” and open the address it prints.";
+}
+
+signup.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (submit.disabled) return;
+  submit.disabled = true;
+  submit.textContent = "Joining…";
+  result.textContent = "";
+  result.classList.remove("error");
   try {
-    await navigator.clipboard.writeText(commands.textContent);
-    copyButton.textContent = "Copied";
+    const response = await fetch(signup.action, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: signup.elements.namedItem("email").value }),
+    });
+    if (response.status !== 204) {
+      result.classList.add("error");
+      result.textContent = response.status === 400 ? "Enter a valid email address." : "We couldn’t save your email. Please try again.";
+      return;
+    }
+    signup.reset();
+    signup.hidden = true;
+    wishlist.querySelector("p").hidden = true;
+    document.querySelector("#wishlist-title").textContent = "You’re on the wishlist";
+    result.textContent = "We’ll email you when DashiOs is ready to try.";
   } catch {
-    const range = document.createRange();
-    range.selectNodeContents(commands);
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    copyButton.textContent = "Selected for copying";
+    result.classList.add("error");
+    result.textContent = "Check your connection and try again.";
+  } finally {
+    submit.disabled = false;
+    submit.textContent = "Join wishlist";
   }
 });
-
-const chapters = document.querySelectorAll(".chapters button");
-for (const button of chapters) {
-  button.addEventListener("click", () => {
-    for (const chapter of chapters) {
-      chapter.setAttribute("aria-pressed", String(chapter === button));
-      document.getElementById(chapter.getAttribute("aria-controls")).hidden = chapter !== button;
-    }
-  });
-}
 
 // The artwork stays still until a visitor chooses a different print.
 // On narrow screens the lower edge of the artwork fades into this colour.

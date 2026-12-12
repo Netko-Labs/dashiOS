@@ -6,44 +6,31 @@ h2 {
 }
 .tour,
 .faq {
+  padding: clamp(80px, 9vw, 168px) 2.5vw;
+}
+.faq {
   display: grid;
   grid-template-columns: 34% minmax(0, 1fr);
   gap: 7%;
-  padding: clamp(80px, 9vw, 168px) 2.5vw;
-}
-.tour {
-  align-items: center;
-}
-.chapters {
-  margin-top: clamp(24px, 3.5vw, 58px);
-}
-.chapters button {
-  display: flex;
-  justify-content: flex-start;
-  width: 100%;
-  padding-block: 18px;
-  font-size: clamp(20px, 1.7vw, 28px);
-  font-weight: 560;
-  letter-spacing: -0.028em;
-  gap: 14px;
-  color: var(--quiet);
   border-top: 1px solid var(--line);
 }
-.chapters button::after {
-  content: "";
-  width: 9px;
-  height: 9px;
-  border-right: 1.5px solid;
-  border-bottom: 1.5px solid;
-  margin: 0 6px 0 auto;
-  transform: rotate(-45deg);
-  transition: transform var(--quick);
+.chapters {
+  margin-top: clamp(32px, 4.5vw, 78px);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(28px, 4vw, 86px);
 }
-.chapters button[aria-pressed="true"]::after {
-  transform: rotate(45deg);
+.chapters h3 {
+  margin: 0 0 14px;
+  display: flex;
+  align-items: center;
+  font-size: clamp(21px, 1.8vw, 30px);
+  font-weight: 560;
+  letter-spacing: -0.028em;
+  gap: 12px;
 }
-.chapters button:is(:hover, [aria-pressed="true"]) {
-  color: var(--ink);
+.chapters svg {
+  color: var(--pond);
 }
 details p,
 .chapters p {
@@ -52,21 +39,13 @@ details p,
   font-size: clamp(16px, 1.22vw, 20px);
   line-height: 1.6;
   font-weight: 425;
-  padding-bottom: 24px;
-}
-.chapters p {
-  min-height: 7.6em;
-}
-.chapters :where(button[aria-pressed="false"]) + p {
-  display: none;
-}
-.chapters,
-details:last-child {
-  border-bottom: 1px solid var(--line);
 }
 
-.faq {
-  border-top: 1px solid var(--line);
+details p {
+  padding-bottom: 24px;
+}
+details:last-child {
+  border-bottom: 1px solid var(--line);
 }
 summary {
   list-style: none;
@@ -100,7 +79,8 @@ details[open] summary::after {
 details {
   border-top: 1px solid var(--line);
 }
-details p a {
+details p a,
+details p [data-wishlist] {
   display: inline;
   color: var(--pond);
   text-decoration: underline;
@@ -126,6 +106,8 @@ footer .brand img {
   .tour,
   .faq {
     padding-inline: 0;
+  }
+  .faq {
     gap: 5%;
     grid-template-columns: 38% 1fr;
   }
@@ -137,8 +119,8 @@ footer .brand img {
     gap: 32px;
     padding-block: 58px;
   }
-  .chapters p {
-    min-height: 6.5em;
+  .chapters {
+    grid-template-columns: 1fr;
   }
   footer {
     font-size: 13px;
@@ -149,10 +131,5 @@ footer .brand img {
   }
   footer .brand img {
     width: 24px;
-  }
-}
-@media (max-width: 480px) {
-  .chapters p {
-    min-height: 8em;
   }
 }

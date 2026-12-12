@@ -3,15 +3,14 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>DashiOS — An open-source Linux desktop built on Fedora</title>
-    <meta name="description" content="Explore Dashi, a Linux desktop built on Fedora with native apps, on-device dictation and AI agents you control.">
+    <title>DashiOs — An open-source Linux desktop built on Fedora</title>
+    <meta name="description" content="Explore DashiOs, a Linux desktop built on Fedora with native apps, on-device dictation and AI agents you control.">
     <meta name="theme-color" content="#01282a">
     <!-- The Yuzu prints in art/ are the Light originals and stills from dashiOS 60b15c1f. -->
     <link rel="icon" type="image/svg+xml" href="icons/dashi.svg">
     <link rel="stylesheet" href="main.css">
     <link rel="stylesheet" href="hero.css">
     <link rel="stylesheet" href="tour.css">
-    <link rel="stylesheet" href="desktop.css">
     <link rel="stylesheet" href="dialogs.css">
     <script src="main.js" defer></script>
   </head>
@@ -28,10 +27,6 @@
       <symbol id="icon-terminal" viewBox="0 0 16 16" stroke="none"><path d="M3.75 2.75H12.25A2 2 0 0 1 14.25 4.75V11.25A2 2 0 0 1 12.25 13.25H3.75A2 2 0 0 1 1.75 11.25V4.75A2 2 0 0 1 3.75 2.75Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 6L6.75 8L4.5 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 5.75V10.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="icon-agents" viewBox="0 0 16 16" stroke="none"><circle cx="3.4" cy="13.1" r="0.95" fill="currentColor" fill-opacity="0.4"/><circle cx="4.75" cy="10.6" r="1.2" fill="currentColor" fill-opacity="0.6000000000000001"/><path d="M7 1.75L7 10.95L9.3 9.05L10.85 12.45L12.4 11.76L10.91 8.48L13.9 8.48Z" fill="currentColor" stroke="none"/></symbol>
       <symbol id="icon-voice" viewBox="0 0 16 16" stroke="none"><path d="M3 6.75V9.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.4"/><path d="M5.5 4.5V11.5M8 3V13M10.5 5V11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 6.75V9.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.4"/></symbol>
-      <symbol id="icon-calendar" viewBox="0 0 16 16" stroke="none"><path d="M4.25 3.5H11.75A2 2 0 0 1 13.75 5.5V12A2 2 0 0 1 11.75 14H4.25A2 2 0 0 1 2.25 12V5.5A2 2 0 0 1 4.25 3.5Z" fill="currentColor" fill-opacity="0.22"/><path d="M4.25 3.5H11.75A2 2 0 0 1 13.75 5.5V12A2 2 0 0 1 11.75 14H4.25A2 2 0 0 1 2.25 12V5.5A2 2 0 0 1 4.25 3.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 1.75V5M10.5 1.75V5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.75" cy="10" r="1.6" fill="currentColor"/></symbol>
-      <symbol id="icon-files" viewBox="0 0 16 16" stroke="none"><path d="M1.75 6.75V4.5C1.75 3.81 2.31 3.25 3 3.25H5.7C6.03 3.25 6.35 3.38 6.58 3.62L7.7 4.75H13C13.69 4.75 14.25 5.31 14.25 6V6.75Z" fill="currentColor" fill-opacity="0.22" stroke="none"/><path d="M1.75 4.5C1.75 3.81 2.31 3.25 3 3.25H5.7C6.03 3.25 6.35 3.38 6.58 3.62L7.7 4.75H13C13.69 4.75 14.25 5.31 14.25 6V12C14.25 12.69 13.69 13.25 13 13.25H3C2.31 13.25 1.75 12.69 1.75 12Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /><path d="M1.75 6.75H14.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></symbol>
-      <symbol id="icon-notes" viewBox="0 0 16 16" stroke="none"><path d="M4.75 2H11.25A2 2 0 0 1 13.25 4V12.25A2 2 0 0 1 11.25 14.25H4.75A2 2 0 0 1 2.75 12.25V4A2 2 0 0 1 4.75 2Z" fill="currentColor" fill-opacity="0.22"/><path d="M4.75 2H11.25A2 2 0 0 1 13.25 4V12.25A2 2 0 0 1 11.25 14.25H4.75A2 2 0 0 1 2.75 12.25V4A2 2 0 0 1 4.75 2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.25 7H8.5M5.25 9.5H10.75M5.25 12H8.75" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.75 0.75H12.25V5.5L11 4.5L9.75 5.5Z" fill="currentColor"/></symbol>
-      <symbol id="icon-settings" viewBox="0 0 16 16" stroke="none"><path d="M1.75 4.88C1.75 2.26 2.01 2 4.63 2L9.88 2C12.49 2 12.75 2.26 12.75 4.88L12.75 4.88C12.75 7.49 12.49 7.75 9.88 7.75L4.63 7.75C2.01 7.75 1.75 7.49 1.75 4.88Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /><circle cx="9.9" cy="4.875" r="1.55" fill="currentColor"/><path d="M2.25 12.5H4.75" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /><circle cx="7" cy="12.5" r="2.1" fill="currentColor"/><path d="M9.25 12.5H13.75" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.4"/></symbol>
     </svg>
     <main>
       <section id="overview" class="hero" aria-labelledby="title">
@@ -39,7 +34,7 @@
           <img src="art/tidepool.webp" fetchpriority="high" alt="">
         </div>
         <header class="frame">
-          <a href="#overview" class="brand"><img src="icons/dashi.svg" alt="" width="36" height="36">Dashi</a>
+          <a href="#overview" class="brand"><img src="icons/dashi.svg" alt="" width="36" height="36">DashiOs</a>
           <nav aria-label="Main" id="navigation">
             <a href="#overview" aria-current="page">Overview</a>
             <a href="#features">Features</a>
@@ -57,14 +52,16 @@
         </header>
         <div class="intro frame">
           <span class="status">In development</span>
-          <h1 id="title">Dashi<span>OS</span></h1>
+          <h1 id="title">Dashi<span>Os</span></h1>
           <p>An open-source Linux desktop built on Fedora, with native apps, voice control, and AI agents.</p>
           <div class="actions">
-            <a class="button primary" aria-haspopup="dialog" href="https://github.com/Netko-Labs/dashiOS/releases/tag/v0.3.0-beta" data-install>
-              <svg aria-hidden="true"><use href="#download"/></svg>Get Dashi
-            </a>
+            <button type="button" class="button primary" data-wishlist aria-haspopup="dialog" aria-controls="wishlist">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M20.5 4.8a5.5 5.5 0 0 0-7.8 0l-.7.8-.7-.8A5.52 5.52 0 0 0 3.5 13L12 21l8.5-8a5.6 5.6 0 0 0 0-8.2Z"/>
+              </svg>Join wishlist
+            </button>
             <a class="button glass" href="#features">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.5c0-1.5 1.3-2.2 2.6-1.4l11 6.5a1.6 1.6 0 0 1 0 2.8l-11 6.5c-1.3.8-2.6.1-2.6-1.4z"/></svg>Take a tour
+              Features<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4 13l8 8 8-8"/></svg>
             </a>
           </div>
         </div>
@@ -88,42 +85,20 @@
       </section>
 
       <section class="tour frame" id="features" aria-labelledby="tour-title">
-        <div class="guide">
-          <h2 id="tour-title">Inside Dashi</h2>
-          <div class="chapters">
-            <button aria-pressed="true" aria-controls="launcher" aria-describedby="launcher-info"><svg class="app-icon terminal" aria-hidden="true"><use href="#icon-terminal"/></svg>Launcher</button>
-            <p id="launcher-info">Press Super + Space to find an app, switch windows, or change a setting. Type “dark” to turn on dark mode without opening Settings.</p>
-            <button aria-pressed="false" aria-controls="dictation" aria-describedby="dictation-info"><svg class="app-icon voice" aria-hidden="true"><use href="#icon-voice"/></svg>Dictation</button>
-            <p id="dictation-info">Speak into a note or a message. Once you download the voice models, Dashi turns speech into text on your computer, even offline.</p>
-            <button aria-pressed="false" aria-controls="agents" aria-describedby="agents-info"><svg class="app-icon agents" aria-hidden="true"><use href="#icon-agents"/></svg>AI agents</button>
-            <p id="agents-info">Hand a task to an agent from the launcher. Choose what it can see and do, follow its progress in the menu bar, and stop it at any time.</p>
-          </div>
-        </div>
-        <div class="desktop" aria-hidden="true">
-          <img class="sky" src="art/cloud-ferry.webp" loading="lazy" alt="">
-          <div class="bar"><img src="icons/dashi.svg" alt=""><b>Notes</b> File <span>Edit</span> View <time datetime="09:41">9:41 AM</time></div>
-          <div class="panel" id="launcher">
-            <div class="query"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>dark</div>
-            <div class="result"><svg class="app-icon settings" aria-hidden="true"><use href="#icon-settings"/></svg>Turn On Dark Mode <span>Settings</span></div>
-            <div class="result"><svg class="app-icon notes" aria-hidden="true"><use href="#icon-notes"/></svg>After dark <span>Notes</span></div>
-          </div>
-          <div class="panel" id="dictation" hidden>
-            <div class="titlebar"><span></span>Notes</div>
-            <div class="note"><b>Weekend plans</b>Take the first train to the coast and meet everyone at the station.</div>
-            <div class="listening"><svg class="app-icon voice" aria-hidden="true"><use href="#icon-voice"/></svg>Listening</div>
-          </div>
-          <div class="panel" id="agents" hidden>
-            <svg class="app-icon agents" aria-hidden="true"><use href="#icon-agents"/></svg>
-            <b>Allow this agent to see your screen?</b>
-            <div class="choices"><span>Don’t Allow</span><span>Allow Once</span></div>
-          </div>
-          <div class="dock">
-            <svg class="app-icon files" aria-hidden="true"><use href="#icon-files"/></svg>
-            <svg class="app-icon calendar" aria-hidden="true"><use href="#icon-calendar"/></svg>
-            <svg class="app-icon notes" aria-hidden="true"><use href="#icon-notes"/></svg>
-            <svg class="app-icon terminal" aria-hidden="true"><use href="#icon-terminal"/></svg>
-            <svg class="app-icon settings" aria-hidden="true"><use href="#icon-settings"/></svg>
-          </div>
+        <h2 id="tour-title">Inside DashiOs</h2>
+        <div class="chapters">
+          <article>
+            <h3><svg aria-hidden="true"><use href="#icon-terminal"/></svg>Launcher</h3>
+            <p>Press Super + Space to find an app, switch windows, or change a setting. Type “dark” to turn on dark mode.</p>
+          </article>
+          <article>
+            <h3><svg aria-hidden="true"><use href="#icon-voice"/></svg>Dictation</h3>
+            <p>Speak into a note or a message. Once you download the voice models, DashiOs turns speech into text on your computer, even offline.</p>
+          </article>
+          <article>
+            <h3><svg aria-hidden="true"><use href="#icon-agents"/></svg>AI agents</h3>
+            <p>Hand a task to an agent from the launcher. Choose what it can see and do, follow its progress in the menu bar, and stop it at any time.</p>
+          </article>
         </div>
       </section>
 
@@ -131,17 +106,16 @@
         <h2 id="faq-title">Questions</h2>
         <div>
           <details>
-            <summary>Can I try Dashi today?</summary>
-            <p>Yes. The <a data-install href="https://github.com/Netko-Labs/dashiOS/releases/tag/v0.3.0-beta">public beta</a> is available for Fedora 44.
-              The tour shows features and artwork in development. Some may differ from the beta.</p>
+            <summary>When can I try DashiOs?</summary>
+            <p>DashiOs is still in development. <button data-wishlist aria-haspopup="dialog" aria-controls="wishlist">Join the wishlist</button> for a launch announcement.</p>
           </details>
           <details>
-            <summary>Can I use Dashi without AI?</summary>
+            <summary>Can I use DashiOs without AI?</summary>
             <p>Yes. Open apps, tile windows, and run commands directly from the keyboard. You can leave agents disconnected and Voice turned off.</p>
           </details>
           <details>
             <summary>Which Linux apps can I run?</summary>
-            <p>Dashi runs Wayland apps and supports older X11 apps through Xwayland. You can install software from Fedora and Flathub alongside native apps like Files, Notes, and Terminal.</p>
+            <p>DashiOs runs Wayland apps and supports older X11 apps through Xwayland. You can install software from Fedora and Flathub alongside native apps like Files, Notes, and Terminal.</p>
           </details>
           <details>
             <summary>How can I contribute?</summary>
@@ -152,22 +126,22 @@
       </section>
     </main>
     <footer class="frame">
-      <a class="brand" href="#overview"><img src="icons/dashi.svg" width="32" height="32" alt="">Dashi</a>
+      <a class="brand" href="#overview"><img src="icons/dashi.svg" width="32" height="32" alt="">DashiOs</a>
       <a href="https://github.com/Netko-Labs/dashiOS">GitHub</a>
       <a href="https://github.com/Netko-Labs/dashiOS/blob/main/LICENSE">MIT License</a>
       <a href="#overview" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V3M4 11l8-8 8 8"/></svg></a>
     </footer>
 
-    <dialog id="install" aria-labelledby="install-title">
+    <dialog id="wishlist" aria-labelledby="wishlist-title">
       <form method="dialog"><button class="round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button></form>
-      <h2 id="install-title">Get Dashi</h2>
-      <p>Dashi is in beta. To try it on Fedora 44, run these commands in Terminal on a test machine or virtual machine.</p>
-      <pre><code>sudo dnf copr enable pejedev/dashi
-sudo dnf install dashi</code></pre>
-      <div class="install-actions">
-        <button class="button" id="copy" aria-live="polite">Copy commands</button>
-        <a href="https://github.com/Netko-Labs/dashiOS/releases/tag/v0.3.0-beta">Beta release notes<svg aria-hidden="true"><use href="#external"/></svg></a>
-      </div>
+      <h2 id="wishlist-title">Join the wishlist</h2>
+      <p>Get an email when DashiOs is ready to try.</p>
+      <form id="signup" method="post" action="/api/wishlist">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" placeholder="you@example.com" maxlength="254" autocomplete="email" required>
+        <button class="button" type="submit">Join wishlist</button>
+      </form>
+      <p id="signup-result" role="status"></p>
     </dialog>
     <dialog id="gallery" aria-labelledby="gallery-title">
       <form method="dialog"><button class="round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button></form>

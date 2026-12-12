@@ -167,8 +167,7 @@ nav a:hover::after,
 nav a[aria-current]::after {
   transform: scaleX(1);
 }
-nav svg,
-.install-actions a svg {
+nav svg {
   width: 0.95em;
   height: 0.95em;
   stroke-width: 2;
