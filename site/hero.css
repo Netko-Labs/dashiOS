@@ -22,14 +22,15 @@
   box-shadow: 0 0 10px #02ddb670;
 }
 h1 {
-  margin: 0.14em 0 0.18em -0.053em;
-  font-size: clamp(88px, 8.65vw, 178px);
-  font-weight: 610;
-  letter-spacing: -0.038em;
-  line-height: 1.025;
+  margin: 0.27em 0 0.31em -0.045em;
+  font-size: min(5.65vw, 110px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
 }
 h1 span {
-  font-weight: 350;
+  display: block;
+  font-weight: 365;
 }
 .intro p {
   font-size: clamp(18px, 1.5vw, 26px);
@@ -127,10 +128,13 @@ footer a:not(.brand):hover {
     mask-image: linear-gradient(transparent, black 12% 88%, transparent);
   }
   .intro p {
-    max-width: 36vw;
+    max-width: 41vw;
   }
 }
 @media (max-aspect-ratio: 7 / 6) {
+  h1 {
+    font-size: min(8.4vw, 98px);
+  }
   .art {
     height: 72%;
     mask-image: linear-gradient(black 48%, transparent);
@@ -209,7 +213,7 @@ footer a:not(.brand):hover {
     padding-block: 20px;
   }
   .intro {
-    padding-top: clamp(105px, 100svh - 480px, 58vw);
+    padding-top: clamp(80px, 100svh - 505px, 58vw);
     padding-bottom: 28px;
   }
   .intro p {
@@ -218,8 +222,8 @@ footer a:not(.brand):hover {
     text-wrap: pretty;
   }
   h1 {
-    font-size: 20.6vw;
-    margin-block: 12px 14px;
+    font-size: 10.25vw;
+    margin-block: 16px;
   }
   .status {
     font-size: 12px;
@@ -234,7 +238,7 @@ footer a:not(.brand):hover {
     font-size: clamp(14px, 3.8vw, 17px);
   }
   .hero-foot {
-    padding-block: 16px max(env(safe-area-inset-bottom), 24px);
+    padding-block: 11px max(env(safe-area-inset-bottom), 24px);
   }
   .scroll {
     font-size: 0;
@@ -259,7 +263,7 @@ footer a:not(.brand):hover {
     padding: 8px 0;
   }
   h1 {
-    font-size: clamp(56px, 9vw, 92px);
+    font-size: min(6.1vw, 58px);
   }
   .intro p {
     font-size: 16px;

@@ -1,21 +1,23 @@
 const scenes = [...document.querySelectorAll(".scenes a")];
+const features = [...document.querySelectorAll(".feature-shot")];
+const tour = [...features, ...scenes];
 const screenLink = document.querySelector(".screen");
 const wallpaper = screenLink.querySelector("[role=status]");
 const viewer = document.querySelector("#viewer");
 const stage = viewer.querySelector(".stage");
 const zoom = viewer.querySelector("#zoom");
 const tip = viewer.querySelector("#tip");
-let displayed = scenes[0];
-let selection = displayed;
+let desktop = scenes[0];
+let displayed = desktop;
+let selection = desktop;
 
-function updateViewer() {
-  viewer.querySelector("strong").textContent = displayed.textContent;
-  viewer.querySelector(".viewer-title span").textContent = `Yuzu · ${displayed.dataset.print}`;
-  viewer.querySelector("#original").href = displayed.href;
-  tip.textContent = displayed.dataset.tip;
+function updateViewer(scene, photo) {
+  viewer.querySelector("strong").textContent = scene.dataset.title ?? scene.textContent;
+  viewer.querySelector(".viewer-title span").textContent = `Yuzu · ${scene.dataset.print}`;
+  viewer.querySelector("#original").href = scene.href;
+  tip.textContent = scene.dataset.tip;
   tip.classList.remove("error");
   resetZoom();
-  const photo = screenLink.querySelector("img").cloneNode();
   photo.loading = "eager";
   photo.draggable = false;
   stage.replaceChildren(photo);
@@ -24,7 +26,7 @@ function updateViewer() {
 async function showScene(scene) {
   selection = scene;
   const image = new Image();
-  image.alt = scene.dataset.description;
+  image.alt = scene.dataset.description ?? scene.querySelector("img").alt;
   image.src = scene.href;
   try {
     await image.decode();
@@ -37,18 +39,21 @@ async function showScene(scene) {
     return;
   }
   if (selection !== scene) return;
-  displayed.removeAttribute("aria-current");
   displayed = scene;
-  scene.setAttribute("aria-current", "true");
-  const old = screenLink.querySelector("img");
-  if (old.src !== image.src) old.replaceWith(image);
-  screenLink.href = scene.href;
-  wallpaper.textContent = `Yuzu · ${scene.dataset.print}`;
-  if (viewer.open) updateViewer();
+  if (scenes.includes(scene)) {
+    desktop.removeAttribute("aria-current");
+    desktop = scene;
+    scene.setAttribute("aria-current", "true");
+    screenLink.querySelector("img").replaceWith(image);
+    screenLink.href = scene.href;
+    wallpaper.textContent = `Yuzu · ${scene.dataset.print}`;
+  }
+  if (viewer.open) updateViewer(scene, image.cloneNode());
 }
 
 function stepScene(step, from = selection) {
-  const next = scenes[(scenes.indexOf(from) + step + scenes.length) % scenes.length];
+  const group = viewer.open ? tour : scenes;
+  const next = group[(group.indexOf(from) + step + group.length) % group.length];
   if (!viewer.open) next.focus({ preventScroll: true });
   showScene(next);
 }
@@ -69,11 +74,20 @@ for (const scene of scenes) {
   scene.addEventListener("keydown", handleArrows);
 }
 
-screenLink.addEventListener("click", (event) => {
-  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  updateViewer();
-  viewer.showModal();
+for (const link of [screenLink, ...features]) {
+  link.addEventListener("click", (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    displayed = link === screenLink ? desktop : link;
+    selection = displayed;
+    updateViewer(displayed, link.querySelector("img").cloneNode());
+    viewer.showModal();
+  });
+}
+viewer.addEventListener("close", () => {
+  selection = desktop;
+  displayed = desktop;
+  stage.replaceChildren();
 });
 viewer.addEventListener("keydown", handleArrows);
 viewer.querySelector("#back").addEventListener("click", () => stepScene(-1));

@@ -84,6 +84,24 @@ dialog a:hover {
 #gallery {
   width: min(790px, 100% - 32px);
 }
+.appearance {
+  display: flex;
+  width: fit-content;
+  padding: 4px;
+  margin-bottom: 22px;
+  background: rgb(1 40 42 / 7%);
+  border-radius: 30px;
+}
+.appearance button {
+  font-size: 14px;
+  font-weight: 520;
+  border-radius: 30px;
+  padding: 9px 19px;
+}
+.appearance button[aria-pressed="true"] {
+  background: var(--pond);
+  color: white;
+}
 .prints {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
@@ -99,6 +117,7 @@ dialog a:hover {
   width: 100%;
   aspect-ratio: 1.6;
   display: block;
+  background: rgb(1 40 42 / 7%);
   border-radius: 14px;
   transition: transform var(--quick);
 }

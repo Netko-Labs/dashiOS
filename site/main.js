@@ -118,29 +118,43 @@ if (local) {
   save.querySelector("use").setAttribute("href", "#external");
 }
 
-let current = 0;
-let requested = 0;
+let current = { index: 0, mode: "light" };
+let requested = current;
 
-function fileName(index) {
-  return prints[index].name.toLowerCase().replaceAll(" ", "-");
+function fileName({ index, mode }) {
+  const print = prints[index].name.toLowerCase().replaceAll(" ", "-");
+  return mode === "dark" ? `${print}-dark` : print;
+}
+
+function updatePicker() {
+  for (const button of gallery.querySelectorAll("[data-mode]")) {
+    button.setAttribute("aria-pressed", String(requested.mode === button.dataset.mode));
+  }
+  gallery.querySelectorAll(".prints button").forEach((button, index) => {
+    const preview = button.querySelector("img");
+    const source = `art/${fileName({ index, mode: requested.mode })}-small.webp`;
+    if (preview.getAttribute("src") !== source) preview.src = source;
+    button.setAttribute("aria-pressed", String(index === requested.index));
+  });
+  const name = prints[requested.index].name;
+  const title = requested.mode === "dark" ? `${name} (Dark)` : name;
+  save.href = `art/${fileName(requested)}.webp`;
+  save.querySelector("span").textContent = local ? `Open ${title} at full size` : `Download ${title}`;
 }
 
 function updateCaption() {
-  const { name, ground } = prints[current];
+  const { name, ground } = prints[current.index];
+  const title = current.mode === "dark" ? `${name} (Dark)` : name;
   art.parentElement.style.setProperty("--ground", ground);
   label.querySelector("span").textContent = name;
-  label.setAttribute("aria-label", `Choose wallpaper, currently ${name}`);
-  save.href = `art/${fileName(current)}.webp`;
-  save.querySelector("span").textContent = local ? `Open ${name} at full size` : `Download ${name}`;
-  gallery.querySelectorAll(".prints button").forEach((button, index) => {
-    button.setAttribute("aria-pressed", String(index === current));
-  });
+  label.setAttribute("aria-label", `Choose wallpaper, currently ${title}`);
 }
 
-async function showPrint(index) {
-  requested = (index + prints.length) % prints.length;
-  const next = requested;
-  if (next === current) return updateCaption();
+async function showPrint(index, mode = requested.mode) {
+  const next = { index: (index + prints.length) % prints.length, mode };
+  requested = next;
+  updatePicker();
+  if (next.index === current.index && next.mode === current.mode) return updateCaption();
   const image = new Image();
   image.alt = "";
   image.src = `art/${fileName(next)}.webp`;
@@ -149,13 +163,15 @@ async function showPrint(index) {
   } catch {
     if (requested === next) {
       requested = current;
+      updatePicker();
       label.querySelector("span").textContent = "Couldn’t load wallpaper";
     }
     return;
   }
-  if (requested !== next || current === next) return;
+  if (requested !== next) return;
   current = next;
-  art.style.setProperty("--shade", current === 0 ? "8%" : "60%");
+  if (current.index === 0) art.style.removeProperty("--shade");
+  else art.style.setProperty("--shade", "60%");
   art.append(image);
   updateCaption();
   // Also completes with reduced motion, where there are no animations.
@@ -168,7 +184,6 @@ label.addEventListener("click", () => {
     prints.forEach(({ name }, index) => {
       const choice = document.createElement("button");
       const preview = new Image();
-      preview.src = `art/${fileName(index)}-small.webp`;
       preview.alt = "";
       choice.append(preview, name);
       choice.addEventListener("click", () => {
@@ -178,9 +193,13 @@ label.addEventListener("click", () => {
       gallery.querySelector(".prints").append(choice);
     });
   }
+  updatePicker();
   updateCaption();
   gallery.showModal();
 });
 
-document.querySelector("#previous").addEventListener("click", () => showPrint(requested - 1));
-document.querySelector("#following").addEventListener("click", () => showPrint(requested + 1));
+for (const button of gallery.querySelectorAll("[data-mode]")) {
+  button.addEventListener("click", () => showPrint(requested.index, button.dataset.mode));
+}
+document.querySelector("#previous").addEventListener("click", () => showPrint(requested.index - 1));
+document.querySelector("#following").addEventListener("click", () => showPrint(requested.index + 1));

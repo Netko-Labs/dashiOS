@@ -107,7 +107,7 @@ svg {
 }
 .art::after {
   content: "";
-  background: linear-gradient(to bottom, #000a, transparent 21% 76%, #0009), linear-gradient(to right, rgb(0 0 0 / var(--shade, 8%)) 32%, transparent 84%);
+  background: linear-gradient(to bottom, #000a, transparent 21% 76%, #0009), linear-gradient(to right, rgb(0 0 0 / var(--shade, 18%)) 45%, transparent 78%);
 }
 .art img + img {
   animation: reveal var(--fade) ease both;

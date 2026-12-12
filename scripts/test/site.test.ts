@@ -44,7 +44,7 @@ test("the desktop tour links to distinct images served by the site", async () =>
   for (const [, path] of html.matchAll(/href="(screens\/[^"]+)"/g)) {
     if (path) captures.add(path);
   }
-  expect(captures.size).toBeGreaterThan(1);
+  expect(captures.size).toBe(7);
   for (const path of captures) {
     const response = await handle(new Request(new URL(path, pageUrl).href));
     expect(response.status).toBe(200);
@@ -70,6 +70,17 @@ test("both signup forms point to the same wishlist and require an email", async 
   await check.transform(page).text();
   expect(forms).toEqual(["post /api/wishlist", "post /api/wishlist"]);
   expect(emails).toEqual(["email", "email"]);
+});
+
+test("each Yuzu wallpaper has light and dark previews and downloads", async () => {
+  const prints = ["tidepool", "cloud-ferry", "orchard", "starfisher", "maple-current", "firefly-station", "saffron-bath"];
+  for (const print of prints) {
+    for (const suffix of ["", "-small", "-dark", "-dark-small"]) {
+      const response = await handle(new Request(new URL(`/art/${print}${suffix}.webp`, url).href));
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toBe("image/webp");
+    }
+  }
 });
 
 test("the public site offers the wishlist and never lists addresses", async () => {

@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>DashiOs — An open-source Linux desktop built on Fedora</title>
-    <meta name="description" content="Explore DashiOs, a Linux desktop built on Fedora with native apps, on-device dictation and AI agents you control.">
+    <title>DashiOs — Your desktop, in your own words.</title>
+    <meta name="description" content="Meet DashiOs, an open-source Linux desktop built on Fedora. Run commands from the keyboard, dictate offline, and give AI agents their own workspace. Join the wishlist.">
     <meta name="theme-color" content="#01282a">
-    <!-- The Yuzu prints in art/ are the Light originals and stills from dashiOS 60b15c1f. -->
+    <!-- Yuzu Light and Dark originals and stills from dashiOS 60b15c1f. -->
     <link rel="icon" type="image/svg+xml" href="icons/dashi.svg">
     <link rel="stylesheet" href="main.css">
     <link rel="stylesheet" href="hero.css">
@@ -38,6 +38,7 @@
       <symbol id="icon-terminal" viewBox="0 0 16 16" stroke="none"><path d="M3.75 2.75H12.25A2 2 0 0 1 14.25 4.75V11.25A2 2 0 0 1 12.25 13.25H3.75A2 2 0 0 1 1.75 11.25V4.75A2 2 0 0 1 3.75 2.75Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 6L6.75 8L4.5 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 5.75V10.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="icon-agents" viewBox="0 0 16 16" stroke="none"><circle cx="3.4" cy="13.1" r="0.95" fill="currentColor" fill-opacity="0.4"/><circle cx="4.75" cy="10.6" r="1.2" fill="currentColor" fill-opacity="0.6000000000000001"/><path d="M7 1.75L7 10.95L9.3 9.05L10.85 12.45L12.4 11.76L10.91 8.48L13.9 8.48Z" fill="currentColor" stroke="none"/></symbol>
       <symbol id="icon-voice" viewBox="0 0 16 16" stroke="none"><path d="M3 6.75V9.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.4"/><path d="M5.5 4.5V11.5M8 3V13M10.5 5V11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 6.75V9.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.4"/></symbol>
+      <symbol id="icon-notes" viewBox="0 0 16 16" stroke="none"><path d="M4.75 2H11.25A2 2 0 0 1 13.25 4V12.25A2 2 0 0 1 11.25 14.25H4.75A2 2 0 0 1 2.75 12.25V4A2 2 0 0 1 4.75 2Z" fill="currentColor" fill-opacity="0.22"/><path d="M4.75 2H11.25A2 2 0 0 1 13.25 4V12.25A2 2 0 0 1 11.25 14.25H4.75A2 2 0 0 1 2.75 12.25V4A2 2 0 0 1 4.75 2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.25 7H8.5M5.25 9.5H10.75M5.25 12H8.75" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.75 0.75H12.25V5.5L11 4.5L9.75 5.5Z" fill="currentColor"/></symbol>
     </svg>
     <main>
       <section id="overview" class="hero" aria-labelledby="title">
@@ -49,6 +50,7 @@
           <nav aria-label="Main" id="navigation">
             <a href="#overview" aria-current="page">Overview</a>
             <a href="#features">Features</a>
+            <a href="#desktop">Desktop</a>
             <a href="#faq">FAQ</a>
             <a href="https://github.com/Netko-Labs/dashiOS/tree/release/0.10.0/docs">Docs<svg aria-hidden="true"><use href="#external"/></svg></a>
           </nav>
@@ -63,8 +65,8 @@
         </header>
         <div class="intro frame">
           <span class="status">In development</span>
-          <h1 id="title">Dashi<span>Os</span></h1>
-          <p>An open-source Linux desktop built on Fedora, with native apps, voice control, and AI agents.</p>
+          <h1 id="title">Your desktop, <span>in your own words.</span></h1>
+          <p>DashiOs is an open-source Linux desktop built on Fedora. Navigate by keyboard, talk to Dashi, or put AI&nbsp;agents to work.</p>
           <div class="actions">
             <button type="button" class="button primary" data-wishlist aria-haspopup="dialog" aria-controls="wishlist">
               <svg aria-hidden="true"><use href="#heart"/></svg><span>Join wishlist</span>
@@ -91,48 +93,96 @@
       </section>
 
       <section class="tour frame" id="features" aria-labelledby="tour-title">
-        <div class="tour-heading">
+        <div class="tour-lead">
           <h2 id="tour-title">Inside DashiOs</h2>
+          <p>The same commands you find in the launcher can become keyboard shortcuts or tools for an agent you trust.</p>
+        </div>
+        <div class="chapters">
+          <article id="launcher">
+            <div>
+              <span class="chapter-name"><svg aria-hidden="true"><use href="#icon-terminal"/></svg>Launcher</span>
+              <h3>Find a setting and change it right there.</h3>
+              <p>Tap <kbd>Super</kbd> + <kbd>Space</kbd> and type “dark mode”. Press <kbd>Space</kbd> to flip the switch without opening Settings.</p>
+              <p>You can also jump to an open window, launch an app, or find a command from its menus.</p>
+            </div>
+            <a class="feature-shot" href="screens/cloud-ferry-launcher.webp" data-title="Launcher" data-print="Cloud Ferry"
+              data-tip="Press Space to toggle Dark Mode or Enter to open its settings." aria-haspopup="dialog" aria-controls="viewer">
+              <img src="screens/cloud-ferry-launcher.webp" width="2560" height="1600" loading="lazy"
+                alt="The launcher shows a Dark Mode switch directly in the search results.">
+              <span><svg aria-hidden="true"><use href="#expand"/></svg>Expand</span>
+            </a>
+          </article>
+          <article id="voice">
+            <div>
+              <span class="chapter-name"><svg aria-hidden="true"><use href="#icon-voice"/></svg>Voice</span>
+              <h3>Talk to Dashi or dictate a note.</h3>
+              <p>With Voice on, hold <kbd>Super</kbd> + <kbd>Space</kbd> to ask Dashi a question. To write instead, hold your dictation key and speak where you’d normally type.</p>
+              <p>Download the voice models once. After that, dictation works offline on your computer.</p>
+            </div>
+            <a class="feature-shot" href="screens/saffron-bath-voice.webp" data-title="Voice" data-print="Saffron Bath"
+              data-tip="In Voice settings, choose a talk key and listen to a sample of Dashi’s voice." aria-haspopup="dialog" aria-controls="viewer">
+              <img src="screens/saffron-bath-voice.webp" width="2560" height="1600" loading="lazy"
+                alt="Voice settings with local models installed, talk shortcuts, and a choice of voices.">
+              <span><svg aria-hidden="true"><use href="#expand"/></svg>Expand</span>
+            </a>
+          </article>
+          <article id="agents">
+            <div>
+              <span class="chapter-name"><svg aria-hidden="true"><use href="#icon-agents"/></svg>AI agents</span>
+              <h3>Give an agent its own workspace.</h3>
+              <p>Ask an agent to organize a folder on another desktop while you keep working on yours.</p>
+              <p>Choose what it can do without asking and for how long. Follow its progress in the menu bar or stop it at any time.</p>
+            </div>
+            <a class="feature-shot" href="screens/firefly-station-agents.webp" data-title="AI agents" data-print="Firefly Station"
+              data-tip="Choose the actions an agent can take on its own and set a time limit before enabling access." aria-haspopup="dialog" aria-controls="viewer">
+              <img src="screens/firefly-station-agents.webp" width="2560" height="1600" loading="lazy"
+                alt="Agents settings with a 15-minute limit selected and independent access switched off.">
+              <span><svg aria-hidden="true"><use href="#expand"/></svg>Expand</span>
+            </a>
+          </article>
+          <article id="apps">
+            <div>
+              <span class="chapter-name"><svg aria-hidden="true"><use href="#icon-notes"/></svg>Native apps</span>
+              <h3>Your apps, one menu bar.</h3>
+              <p>Pin a checklist in Notes, gather photos in Files, and open them in Preview. As you switch apps, the menu bar shows the commands for the one you’re using.</p>
+              <p>Keep your favorites in the Dock alongside the Linux apps you already use.</p>
+            </div>
+            <a class="feature-shot" href="screens/orchard-notes.webp" data-title="Notes" data-print="Orchard"
+              data-tip="Pin a note to keep your checklist at the top of the list." aria-haspopup="dialog" aria-controls="viewer">
+              <img src="screens/orchard-notes.webp" width="2560" height="1600" loading="lazy"
+                alt="A pinned sketch walk checklist in Notes beside a bird on the Orchard wallpaper.">
+              <span><svg aria-hidden="true"><use href="#expand"/></svg>Expand</span>
+            </a>
+          </article>
+        </div>
+      </section>
+
+      <section class="desktop frame" id="desktop" aria-labelledby="desktop-title">
+        <div class="tour-heading">
+          <div>
+            <h2 id="desktop-title">Make it yours</h2>
+            <p>Snap windows side by side and pick a wallpaper. All seven Yuzu prints follow your light or dark appearance.</p>
+          </div>
           <div class="scenes" role="group" aria-label="Desktop screenshots">
-            <a href="screens/cloud-ferry-launcher.webp" aria-current="true" data-print="Cloud Ferry"
-              data-tip="Search for “dark mode” and press Space to switch it on or off."
-              data-description="The DashiOs launcher shows a Dark Mode switch over the clouds of Cloud Ferry.">Launcher</a>
-            <a href="screens/orchard-notes.webp" data-print="Orchard"
-              data-tip="Pin a note to keep your checklist at the top of the list."
-              data-description="A sketch walk checklist in Notes, beside a bird on the Orchard wallpaper.">Notes</a>
-            <a href="screens/maple-current-settings.webp" data-print="Maple Current"
-              data-tip="Choose a Yuzu wallpaper that changes with light and dark mode."
-              data-description="Wallpaper settings show the seven Yuzu prints with Maple Current selected.">Settings</a>
-            <a href="screens/starfisher-control-center.webp" data-print="Starfisher"
-              data-tip="Open Control Center from the menu bar to turn on Focus or keep your screen awake."
-              data-description="Control Center in dark mode above the whale on the Starfisher wallpaper.">Controls</a>
-            <a href="screens/tidepool-desktop.webp" data-print="Tidepool"
+            <a href="screens/tidepool-desktop.webp" aria-current="true" data-print="Tidepool"
               data-tip="Keep your favorite apps in the Dock and reach system controls from the menu bar."
               data-description="The DashiOs menu bar and Dock frame two koi on the Tidepool wallpaper.">Desktop</a>
+            <a href="screens/maple-current-settings.webp" data-print="Maple Current"
+              data-tip="Choose a Yuzu wallpaper that changes with light and dark mode."
+              data-description="Wallpaper settings show the seven Yuzu prints with Maple Current selected.">Wallpapers</a>
+            <a href="screens/starfisher-control-center.webp" data-print="Starfisher"
+              data-tip="Open Control Center from the menu bar to turn on Focus or keep your screen awake."
+              data-description="Control Center in dark mode above the whale on the Starfisher wallpaper.">Control Center</a>
           </div>
         </div>
-        <a class="screen" href="screens/cloud-ferry-launcher.webp" target="_blank" rel="noopener" aria-haspopup="dialog" aria-controls="viewer">
-          <img src="screens/cloud-ferry-launcher.webp" width="2560" height="1600" loading="lazy"
-            alt="The DashiOs launcher shows a Dark Mode switch over the clouds of Cloud Ferry.">
+        <a class="screen" href="screens/tidepool-desktop.webp" target="_blank" rel="noopener" aria-haspopup="dialog" aria-controls="viewer">
+          <img src="screens/tidepool-desktop.webp" width="2560" height="1600" loading="lazy"
+            alt="The DashiOs menu bar and Dock frame two koi on the Tidepool wallpaper.">
           <span class="screen-caption">
-            <span><svg aria-hidden="true"><use href="#landscape"/></svg><span role="status">Yuzu · Cloud Ferry</span></span>
+            <span><svg aria-hidden="true"><use href="#landscape"/></svg><span role="status">Yuzu · Tidepool</span></span>
             <span>Expand<svg aria-hidden="true"><use href="#expand"/></svg></span>
           </span>
         </a>
-        <div class="chapters">
-          <article>
-            <h3><svg aria-hidden="true"><use href="#icon-terminal"/></svg>Launcher</h3>
-            <p>Press <kbd>Super</kbd> + <kbd>Space</kbd> to find an app, switch windows, or change a setting. Try searching for “dark mode”.</p>
-          </article>
-          <article>
-            <h3><svg aria-hidden="true"><use href="#icon-voice"/></svg>Dictation</h3>
-            <p>Speak into a note or a message. Once you download the voice models, DashiOs turns speech into text on your computer, even offline.</p>
-          </article>
-          <article>
-            <h3><svg aria-hidden="true"><use href="#icon-agents"/></svg>AI agents</h3>
-            <p>Hand a task to an agent from the launcher. Choose what it can see and do, follow its progress in the menu bar, and stop it at any time.</p>
-          </article>
-        </div>
       </section>
 
       <section class="faq frame" id="faq" aria-labelledby="faq-title">
@@ -145,6 +195,14 @@
           <details>
             <summary>Can I use DashiOs without AI?</summary>
             <p>Yes. Open apps, tile windows, and run commands directly from the keyboard. You can leave agents disconnected and Voice turned off.</p>
+          </details>
+          <details>
+            <summary>What stays on my computer?</summary>
+            <p>Dashi recognizes speech, turns it into text, and reads answers aloud on your computer. If you send a request to an AI agent, the provider you choose may process that request online.</p>
+          </details>
+          <details>
+            <summary>What does Dashi mean?</summary>
+            <p>Dashi is a Japanese stock that brings out the flavor of the ingredients in a dish. That’s what we want from a desktop, too. It should quietly support the work you came to do.</p>
           </details>
           <details>
             <summary>Which Linux apps can I run?</summary>
@@ -211,6 +269,14 @@
     <dialog id="gallery" aria-labelledby="gallery-title">
       <form method="dialog"><button class="round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button></form>
       <h2 id="gallery-title">Yuzu wallpapers</h2>
+      <div class="appearance" role="group" aria-label="Wallpaper appearance">
+        <button data-mode="light" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Light
+        </button>
+        <button data-mode="dark" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.5a9 9 0 1 0 11 11Z"/></svg>Dark
+        </button>
+      </div>
       <div class="prints"></div>
       <a id="save" download href="art/tidepool.webp"><svg aria-hidden="true"><use href="#download"/></svg><span>Download Tidepool</span></a>
     </dialog>
