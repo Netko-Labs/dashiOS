@@ -16,9 +16,10 @@ A desktop OS on Fedora. **Rust displays; TypeScript decides.**
 
 ### Landing page
 
-The tour in [site/index.html](site/index.html) uses [seven desktop screenshots](site/screens/)
-from a Dashi VM running the Yuzu shell at 2560 × 1600. The VM used a customized
-Dock and sample notes. The wallpaper picker uses the [Light and Dark Yuzu originals](site/art/).
+Yuzu is the codename for DashiOs 1.0.0, currently in development.
+The tour in [site/index.html](site/index.html) uses [five desktop screenshots](site/screens/)
+from a VM running a Yuzu development build at 2560 × 1600. The VM used a customized
+Dock and sample notes. The wallpaper picker uses the [light and dark versions of all seven wallpapers](site/art/).
 Select a screenshot to expand it. Use the arrow keys or swipe to change scenes,
 and select a detail to zoom in. Escape closes the viewer.
 

@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>DashiOs — Your desktop, at your command.</title>
+    <title>DashiOs 1.0.0 “Yuzu” — Your desktop, at your command.</title>
     <meta name="description" content="Meet DashiOs, an open-source Linux desktop. Dictate offline and ask Dashi to work across native apps and the web. Join the wishlist.">
     <meta name="theme-color" content="#01282a">
-    <!-- Yuzu prints, native icon artwork and stills from dashiOS 60b15c1f. -->
+    <!-- Wallpapers, native icons and stills from the Yuzu development build at 60b15c1f. -->
     <link rel="icon" type="image/svg+xml" href="icons/dashi.svg">
     <link rel="stylesheet" href="main.css"><link rel="stylesheet" href="hero.css">
     <link rel="stylesheet" href="tour.css"><link rel="stylesheet" href="screens.css">
@@ -54,7 +54,7 @@
         </header>
         <div class="intro frame">
           <div class="pitch">
-            <span class="status">In development</span>
+            <span class="status">DashiOs 1.0.0 “Yuzu” · In development</span>
             <h1 id="title">Your desktop, <span>at your command.</span></h1>
             <p>DashiOs is an open-source Linux desktop. Bring windows to you, dictate offline, or ask Dashi to work across your apps and the web.</p>
             <div class="actions">
@@ -65,7 +65,7 @@
           </div>
         </div>
         <div class="hero-foot frame">
-          <a class="scroll" href="#desktop"><svg aria-hidden="true"><use href="#landscape"/></svg>Explore Yuzu</a>
+          <a class="scroll" href="#desktop"><svg aria-hidden="true"><use href="#landscape"/></svg>Explore the desktop</a>
           <div class="dock" role="group" aria-label="Jump to a feature">
             <a href="#browser"><img src="icons/toasti.svg" alt="Toasti preview"></a>
             <a href="#apps"><img src="icons/notes.svg" alt="Notes"></a>
@@ -208,30 +208,30 @@
         <div class="tour-heading">
           <div>
             <h2 id="desktop-title">A desktop for day and night.</h2>
-            <p>Seven Yuzu wallpapers follow your light or dark appearance. Try them here, then see how the Dock, Settings and Control Center look on the desktop.</p>
+            <p>Yuzu comes with seven illustrated wallpapers. Switch between their light and dark versions, then explore the Dock, Settings and Control Center.</p>
           </div>
           <div class="scenes" role="group" aria-label="Explore the desktop">
-            <button type="button" id="yuzu" aria-current="true">Yuzu</button>
+            <button type="button" id="yuzu" aria-current="true">Wallpapers</button>
             <a href="screens/tidepool-desktop.webp" data-print="Tidepool" data-tip="Keep your favorite apps in the Dock and reach system controls from the menu bar." data-description="The DashiOs menu bar and Dock frame two koi on the Tidepool wallpaper.">Desktop</a>
-            <a href="screens/maple-current-settings.webp" data-print="Maple Current" data-tip="Choose a Yuzu wallpaper that changes with light and dark mode." data-description="Wallpaper settings show the seven Yuzu prints with Maple Current selected.">Settings</a>
+            <a href="screens/maple-current-settings.webp" data-print="Maple Current" data-tip="Choose a wallpaper that changes with light and dark mode." data-description="Wallpaper settings show all seven wallpapers with Maple Current selected.">Settings</a>
             <a href="screens/starfisher-control-center.webp" data-print="Starfisher" data-tip="Open Control Center from the menu bar to turn on Focus or keep your screen awake." data-description="Control Center in dark mode above the whale on the Starfisher wallpaper.">Control Center</a>
           </div>
         </div>
         <div class="collection">
           <div class="print"><img src="art/starfisher.webp" loading="lazy" width="1672" height="941" alt="Starfisher"><canvas class="habitat" aria-hidden="true"></canvas></div>
-          <div class="thumbnails" role="group" aria-label="Yuzu wallpapers"></div>
+          <div class="thumbnails" role="group" aria-label="Desktop wallpapers"></div>
           <div class="mode"><span role="status">Starfisher</span><button data-appearance>Try dark mode</button><button data-motion aria-label="Pause animations"><svg aria-hidden="true"><use href="#pause"/></svg></button></div>
         </div>
         <a class="screen" hidden href="screens/tidepool-desktop.webp" target="_blank" rel="noopener" aria-haspopup="dialog" aria-controls="viewer">
           <img src="screens/tidepool-desktop.webp" width="2560" height="1600" loading="lazy" alt="The DashiOs menu bar and Dock frame two koi on the Tidepool wallpaper.">
-          <span class="screen-caption"><span><svg aria-hidden="true"><use href="#landscape"/></svg><span role="status">Yuzu · Tidepool</span></span>
+          <span class="screen-caption"><span><svg aria-hidden="true"><use href="#landscape"/></svg><span role="status">Tidepool</span></span>
             <span>Expand<svg aria-hidden="true"><use href="#expand"/></svg></span></span>
         </a>
       </section>
       <section class="faq frame" id="faq" aria-labelledby="faq-title">
         <h2 id="faq-title">Questions</h2>
         <div>
-          <details><summary>When can I try DashiOs?</summary><p>DashiOs is still in development. <button data-wishlist aria-haspopup="dialog" aria-controls="wishlist">Join the wishlist</button> for a launch announcement.</p></details>
+          <details><summary>When can I try DashiOs?</summary><p>Yuzu is the codename for DashiOs 1.0.0, which is still in development. <button data-wishlist aria-haspopup="dialog" aria-controls="wishlist">Join the wishlist</button> to hear when it’s ready to try.</p></details>
           <details><summary>Can I use DashiOs without AI?</summary><p>Yes. Open apps, tile windows, and run commands directly from the keyboard. You can leave agents disconnected and Voice turned off.</p></details>
           <details><summary id="privacy">What stays on my computer?</summary><p>Dashi recognizes speech, turns it into text, and reads answers aloud on your computer. If you send a request to an AI agent, the provider you choose may process that request online.</p></details>
           <details><summary>What does Dashi mean?</summary><p>Dashi is a Japanese stock that brings out the flavor of the ingredients in a dish. That’s what we want from a desktop, too. It should quietly support the work you came to do.</p></details>
@@ -287,7 +287,7 @@
     </dialog>
     <dialog id="gallery" aria-labelledby="gallery-title">
       <form method="dialog"><button class="round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button></form>
-      <h2 id="gallery-title">Yuzu wallpapers</h2>
+      <h2 id="gallery-title">Desktop wallpapers</h2>
       <div class="appearance" role="group" aria-label="Wallpaper appearance">
         <button data-mode="light" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Light</button>
         <button data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.5a9 9 0 1 0 11 11Z"/></svg>Dark</button>

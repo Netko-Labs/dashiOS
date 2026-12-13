@@ -1,4 +1,4 @@
-const yuzu = document.querySelector("#yuzu");
+const wallpaperTab = document.querySelector("#yuzu");
 const collection = document.querySelector(".collection");
 const scenes = [...document.querySelectorAll(".scenes a")];
 const features = [...document.querySelectorAll(".feature-shot")];
@@ -15,7 +15,7 @@ let selection = desktop;
 
 function updateViewer(scene, photo) {
   viewer.querySelector("strong").textContent = scene.dataset.title ?? scene.textContent;
-  viewer.querySelector(".viewer-title span").textContent = `Yuzu · ${scene.dataset.print}`;
+  viewer.querySelector(".viewer-title span").textContent = `${scene.dataset.print} wallpaper`;
   viewer.querySelector("#original").href = scene.href;
   tip.textContent = scene.dataset.tip;
   tip.classList.remove("error");
@@ -43,7 +43,7 @@ async function showScene(scene) {
   if (selection !== scene) return;
   displayed = scene;
   if (scenes.includes(scene) && (!viewer.open || collection.hidden)) {
-    yuzu.removeAttribute("aria-current");
+    wallpaperTab.removeAttribute("aria-current");
     collection.hidden = true;
     screenLink.hidden = false;
     desktop.removeAttribute("aria-current");
@@ -51,16 +51,16 @@ async function showScene(scene) {
     scene.setAttribute("aria-current", "true");
     screenLink.querySelector("img").replaceWith(image);
     screenLink.href = scene.href;
-    wallpaper.textContent = `Yuzu · ${scene.dataset.print}`;
+    wallpaper.textContent = scene.dataset.print;
   }
   if (viewer.open) updateViewer(scene, image.cloneNode());
 }
 
 function stepScene(step, from = selection) {
-  const group = viewer.open ? tour : [yuzu, ...scenes];
+  const group = viewer.open ? tour : [wallpaperTab, ...scenes];
   const next = group[(group.indexOf(from) + step + group.length) % group.length];
   if (!viewer.open) next.focus({ preventScroll: true });
-  if (next === yuzu) yuzu.click();
+  if (next === wallpaperTab) wallpaperTab.click();
   else showScene(next);
 }
 
@@ -71,14 +71,14 @@ function handleArrows(event) {
   stepScene(event.key === "ArrowLeft" ? -1 : 1, viewer.open ? selection : event.target);
 }
 
-yuzu.addEventListener("click", () => {
-  selection = yuzu;
-  yuzu.setAttribute("aria-current", "true");
+wallpaperTab.addEventListener("click", () => {
+  selection = wallpaperTab;
+  wallpaperTab.setAttribute("aria-current", "true");
   desktop.removeAttribute("aria-current");
   collection.hidden = false;
   screenLink.hidden = true;
 });
-yuzu.addEventListener("keydown", handleArrows);
+wallpaperTab.addEventListener("keydown", handleArrows);
 
 for (const scene of scenes) {
   scene.addEventListener("click", (event) => {

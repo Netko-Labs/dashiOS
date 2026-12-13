@@ -1,8 +1,8 @@
 # What DashiOs can do
 
-This inventory covers the [Yuzu development build, 60b15c1f](https://github.com/Netko-Labs/dashiOS/tree/60b15c1fd2bccec20061e25c665ed6628763c83f). It groups features by the job someone can do with them. DashiOs is still in development and the site takes wishlist signups only.
+**Yuzu is the codename for DashiOs 1.0.0.** This inventory covers [development build 60b15c1f](https://github.com/Netko-Labs/dashiOS/tree/60b15c1fd2bccec20061e25c665ed6628763c83f). It groups features by the job someone can do with them. DashiOs is still in development and the site takes wishlist signups only.
 
-**Evidence.** The desktop captures show the Dock, menu bar, Control Center, Yuzu, Notes, Launcher, Voice setup and agent permissions. The VM recordings show a browser task and an edited checklist. The rest comes from the source, app menus, service contracts and tests at that revision. Hardware, enabled extensions, downloaded models and connected accounts affect what appears.
+**Evidence.** The desktop captures show the Dock, menu bar, Control Center, wallpapers, Notes, Launcher, Voice setup and agent permissions. The VM recordings show a browser task and an edited checklist. The rest comes from the source, app menus, service contracts and tests at that revision. Hardware, enabled extensions, downloaded models and connected accounts affect what appears.
 
 ## What to show first
 
@@ -82,7 +82,7 @@ The browser is a separate app. Dashi’s extension and native host provide the i
 | Notification area | Review or dismiss notifications, control previews and per-app behavior, schedule Focus, and see live timers, running agents and questions that need attention. |
 | Widgets | Choose the Rundown, Clock, World Clocks, Calendar, Weather, Battery, System, Music, Timer, Notes or Agents. Arrange supported sizes, pin live cards and choose lock-screen widgets. Extensions can supply more. |
 | Screenshots and recording | Capture a screen, window or area, select the save folder and use the capture card. Open the capture toolbar with Shift + Super + 5. Stop a recording from the menu bar. |
-| Yuzu and appearance | Choose Tidepool, Cloud Ferry, Orchard, Maple Current, Starfisher, Firefly Station or Saffron Bath. Each has light and dark art. Select a personal picture, accent, corner style and active-window highlight. |
+| Wallpapers and appearance | Choose Tidepool, Cloud Ferry, Orchard, Maple Current, Starfisher, Firefly Station or Saffron Bath. Each has light and dark art. Select a personal picture, accent, corner style and active-window highlight. |
 | Accessibility and input | Adjust text and pointer size, caret blink, motion and transparency. Configure layouts, input methods, shortcuts, scrolling, mouse and trackpad behavior. |
 
 [Shell modules][shell] · [Window tiling][tiling] · [Control Center][control] · [Widget catalog][widgets] · [Settings panes][panes]

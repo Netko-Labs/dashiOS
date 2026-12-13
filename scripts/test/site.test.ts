@@ -72,7 +72,7 @@ test("both signup forms point to the same wishlist and require an email", async 
   expect(emails).toEqual(["email", "email"]);
 });
 
-test("each Yuzu wallpaper has light and dark previews and downloads", async () => {
+test("each desktop wallpaper has light and dark previews and downloads", async () => {
   const prints = ["tidepool", "cloud-ferry", "orchard", "starfisher", "maple-current", "firefly-station", "saffron-bath"];
   for (const print of prints) {
     for (const suffix of ["", "-small", "-dark", "-dark-small"]) {
@@ -91,7 +91,7 @@ test("the public site offers the wishlist and never lists addresses", async () =
   const pageUrl = new URL("/", url).href;
   const page = await handle(new Request(pageUrl));
   const html = await page.text();
-  expect(html).toContain("DashiOs");
+  expect(html).toContain("DashiOs 1.0.0 “Yuzu” · In development");
   expect(html).toContain("Join wishlist");
   expect(html).not.toContain("dnf install");
   expect(html).not.toContain("releases/tag");
