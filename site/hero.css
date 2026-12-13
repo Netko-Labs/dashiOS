@@ -15,8 +15,7 @@
 .intro {
   align-self: center;
   display: grid;
-  grid-template-columns: 48% 49%;
-  gap: 3%;
+  grid-template-columns: 48%;
   align-items: center;
   padding: clamp(48px, 6vw, 126px) 0;
 }
@@ -216,8 +215,7 @@ footer a:not(.brand):hover {
     padding: 0;
   }
   .pitch {
-    grid-row: 2;
-    padding-block: 12px 14px;
+    padding-block: clamp(135px, 43vw, 310px) 14px;
   }
   .art,
   .hero .habitat {
@@ -263,7 +261,10 @@ footer a:not(.brand):hover {
 @media (max-width: 380px) {
   .button {
     font-size: 14px;
-    padding-inline: 11px;
+    padding-inline: 10px;
+  }
+  .actions .glass svg {
+    display: none;
   }
   .github {
     padding: 0;

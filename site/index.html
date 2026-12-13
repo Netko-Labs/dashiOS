@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>DashiOs — Your desktop, at your command.</title>
-    <meta name="description" content="Meet DashiOs, an open-source Linux desktop. Dictate offline, run commands from the keyboard, and ask an agent to browse in Helium. Join the wishlist.">
+    <meta name="description" content="Meet DashiOs, an open-source Linux desktop. Bring windows to you, dictate offline, and ask an agent to browse while you work. Join the wishlist.">
     <meta name="theme-color" content="#01282a">
     <!-- Yuzu prints, native icon artwork and stills from dashiOS 60b15c1f. -->
     <link rel="icon" type="image/svg+xml" href="icons/dashi.svg">
@@ -16,10 +16,11 @@
     <link rel="stylesheet" href="station.css">
     <link rel="stylesheet" href="films.css">
     <link rel="stylesheet" href="workflows.css">
+    <link rel="stylesheet" href="shortcuts.css">
     <script src="main.js" defer></script>
     <script src="screens.js" defer></script>
-    <script src="wallpapers.js" defer></script>
     <script src="films.js" defer></script>
+    <script src="wallpapers.js" defer></script>
   </head>
   <body>
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -43,8 +44,8 @@
         <header class="frame">
           <a href="#overview" class="brand"><img src="icons/dashi.svg" alt="" width="36" height="36">DashiOs</a>
           <nav aria-label="Main" id="navigation">
+            <a href="#features">Launcher</a>
             <a href="#browser">Browser</a>
-            <a href="#features">Shortcuts</a>
             <a href="#apps">Apps</a>
             <a href="#agents">Agents</a>
             <a href="#desktop">Desktop</a>
@@ -62,22 +63,18 @@
           <div class="pitch">
             <span class="status">In development</span>
             <h1 id="title">Your desktop, <span>at your command.</span></h1>
-            <p>DashiOs is an open-source Linux desktop. Change a setting as you type, dictate offline, or send an AI agent browsing while you work.</p>
+            <p>DashiOs is an open-source Linux desktop. Pull a window into view, turn speech into notes, or send an agent browsing while you work.</p>
             <div class="actions">
               <button type="button" class="button primary" data-wishlist aria-haspopup="dialog" aria-controls="wishlist"><svg aria-hidden="true"><use href="#heart"/></svg><span>Join wishlist</span></button>
-              <button class="button glass" data-watch="browser" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#play"/></svg>Watch tour</button>
+              <a class="button glass" href="#features">See it in action<svg aria-hidden="true"><use href="#down"/></svg></a>
             </div>
             <small>Get an email when DashiOs is ready to try.</small>
           </div>
-          <button class="try" aria-pressed="false">
-            <span class="result"><img width="2560" height="1600" src="screens/cloud-ferry-launcher.webp" alt="" fetchpriority="high"><img width="1600" height="900" class="night" src="films/launcher.webp" alt=""></span>
-            <span class="hint glass"><kbd>Space</kbd><span>Try dark mode</span></span>
-          </button>
         </div>
         <div class="hero-foot frame">
-          <a class="scroll" href="#browser"><svg aria-hidden="true"><use href="#down"/></svg>Explore DashiOs</a>
+          <a class="scroll" href="#desktop"><svg aria-hidden="true"><use href="#landscape"/></svg>Explore Yuzu</a>
           <div class="dock" role="group" aria-label="Jump to a feature">
-            <a href="#browser"><img src="icons/browser.svg" alt="Helium"></a>
+            <a href="#browser"><img src="icons/toasti.svg" alt="Toasti preview"></a>
             <a href="#apps"><img src="icons/notes.svg" alt="Notes"></a>
             <a href="#features"><img src="icons/terminal.svg" alt="Shortcuts"></a>
             <a href="#voice"><img src="icons/voice.svg" alt="Voice"></a>
@@ -86,7 +83,7 @@
             <button type="button" data-gallery aria-haspopup="dialog"><img src="icons/settings.svg" alt="Wallpapers"></button>
           </div>
           <div class="picker" role="group" aria-label="Desktop wallpapers">
-            <button id="motion" class="round glass" aria-label="Pause wallpaper animation"><svg aria-hidden="true"><use href="#pause"/></svg></button>
+            <button id="motion" class="round glass" aria-label="Pause animations"><svg aria-hidden="true"><use href="#pause"/></svg></button>
             <button id="wallpapers" aria-haspopup="dialog" aria-label="Choose wallpaper, currently Tidepool" aria-controls="gallery">
               <svg aria-hidden="true"><use href="#landscape"/></svg><span aria-live="polite">Tidepool</span>
             </button>
@@ -95,74 +92,87 @@
           </div>
         </div>
       </section>
+      <section class="keys" id="features" aria-labelledby="keys-title">
+        <div class="frame">
+          <div class="key-top">
+            <div><h2 id="keys-title">Type a little. Say the rest.</h2>
+              <p>Tap Super + Space for the Launcher. Hold it to talk to Dashi.</p></div>
+            <div class="chord" aria-hidden="true"><kbd>Super</kbd> + <kbd>Space</kbd></div>
+          </div>
+          <div class="pair">
+            <article id="launcher">
+              <div class="scene clouds" data-loop="launcher" role="img" aria-label="Launcher preview. Search for Notes, choose Bring here from Desktop 2, and the open sketch walk checklist slides into this desktop.">
+                <div class="palette" aria-hidden="true">
+                  <div class="query"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Notes</span><small>Actions</small><kbd>Super K</kbd></div>
+                  <div class="match"><img src="icons/notes.svg" alt="">Notes <small>Desktop 2</small><kbd>↵</kbd></div>
+                  <div class="bring"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M8 4v16m8-11-3 3 3 3"/></svg>Bring here from Desktop 2<kbd>Alt ↵</kbd></div>
+                </div>
+                <div class="brought"><img src="screens/orchard-notes.webp" loading="lazy" alt="" width="2560" height="1600"></div>
+              </div>
+              <h3>Bring a window to you.</h3>
+              <p>Left your checklist on another desktop? Type “Notes” in the Launcher. Press <b>Alt + Enter</b> to pull the open window into your workspace, right where you left off.</p>
+            </article>
+            <article id="voice">
+              <div class="scene bath" data-loop="voice" role="img" aria-label="Dictation preview. Saying ‘First, sketch the moon. Second, mix the ink. Third, pull a print.’ creates a numbered list in Notes.">
+                <div class="sheet" aria-hidden="true">
+                  <div class="bar"><i></i><i></i><i></i><img src="icons/notes.svg" alt="">Notes</div>
+                  <strong>Night skies</strong><span>Saturday at 2 PM · Studio 2</span>
+                  <ol><li>Sketch the moon</li><li>Mix the ink</li><li>Pull a print</li></ol>
+                </div>
+                <div class="capsule" aria-hidden="true"><span class="sound"><i></i><i></i><i></i><i></i><i></i></span><span class="phrase">Typed. A list of 3.</span></div>
+              </div>
+              <h3>Turn speech into a list.</h3>
+              <p>Hold your dictation key and say “first,” “second” and “third” as you go. Dashi numbers the steps in Notes. Download the speech model once to dictate offline.</p>
+            </article>
+          </div>
+          <div class="uses">
+            <div><h3>Search the menus</h3><p>With a photo open in Preview, type “rotate left” in the Launcher. Run the command or give it a shortcut of your own.</p></div>
+            <div><h3>Paste an earlier copy</h3><p>Press Alt + Super + V to find the address you copied before lunch. Press Enter to paste it into the app in front.</p></div>
+            <div><h3>Work across time zones</h3><p>Type “3pm Lisbon in Tokyo” to see when a call lands. Copy the answer straight into your invitation.</p></div>
+          </div>
+        </div>
+      </section>
       <section id="browser" class="story frame" aria-labelledby="browser-title">
         <div class="story-heading">
-          <div>
-            <span class="eyeline"><img src="icons/browser.svg" alt="">Helium browser</span>
-            <h2 id="browser-title">Send Dashi browsing.</h2>
-          </div>
-          <p>Ask an agent to look something up while you keep writing. In Helium, it can read across tabs, fill in a search box and follow a link to the answer.</p>
+          <div><span class="eyeline"><img src="icons/toasti.svg" alt="">Toasti preview</span>
+            <h2 id="browser-title">Send Dashi browsing.</h2></div>
+          <p>Type a request in the Launcher. While Dashi works, press <b>Super + Enter</b> to keep it going in the background. You’ll get a notification when it’s done.</p>
         </div>
         <div class="browser-demo">
-          <figure class="film" data-film="browser">
-            <figcaption hidden>Video unavailable. See the example request for a description.</figcaption>
-            <video muted playsinline preload="none" poster="films/browser.webp" aria-label="Dashi selects Saturday in Helium, opens Night skies and saves the workshop" aria-describedby="example"></video>
-            <div class="controls">
-              <button class="round glass" data-toggle aria-label="Play video"><svg aria-hidden="true"><use href="#play"/></svg></button>
-              <input aria-label="Video position" type="range" min="0" max="100" value="0" step="0.1">
-              <button class="round glass" aria-label="Expand video" data-watch="browser" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#expand"/></svg></button>
+          <div class="desktop-film">
+            <div class="toasti">
+              <div class="address" aria-hidden="true"><img src="icons/toasti.svg" alt="">Toasti<svg><use href="#prev"/></svg><svg><use href="#next"/></svg><span>prints.localhost</span></div>
+              <div class="tabs" aria-hidden="true"><strong>Weekend</strong><span>Paper Tide</span><span>City guide</span><span>Maps</span></div>
+              <div class="page">
+                <video data-loop="browser" data-src="films/browser.mp4" muted autoplay loop playsinline preload="none" poster="films/browser.webp" width="1344" height="644" aria-label="Dashi filters a sample gallery by Saturday, opens Night skies and saves the workshop."></video>
+                <svg class="pointer" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 2 21 13 13 14 8 21Z"/></svg>
+              </div>
             </div>
-          </figure>
+          </div>
           <div class="request">
-            <span class="eyeline">Example request</span>
-            <blockquote id="example">“Save Saturday’s screen printing workshop for me.”</blockquote>
-            <p>Dashi uses Helium to find and save a class on a demo site.</p>
-            <div class="steps" role="group" aria-label="Jump to a step in the recording">
-              <button data-second="0" aria-current="step">Filter by Saturday</button>
-              <button data-second="3.2">Open Night skies</button>
-              <button data-second="6">Save the workshop</button>
-            </div>
+            <span class="eyeline">You ask</span>
+            <blockquote>“Save Saturday’s screen printing workshop for me.”</blockquote>
+            <ol class="steps" aria-label="Steps in the gallery demo">
+              <li>Filter by Saturday</li><li>Open Night skies</li><li>Save the workshop</li>
+            </ol>
           </div>
         </div>
         <div class="uses">
           <div><h3>Compare open tabs</h3><p>Leave two train timetables open. Ask which route gets you there before noon with the fewest changes.</p></div>
-          <div><h3>Work on another desktop</h3><p>Ask your agent to use a separate workspace. Its browser opens there so you can stay in your document.</p></div>
-          <div><h3>Follow along</h3><p>Check the menu bar to see which site the agent is reading. Stop it there whenever you want.</p></div>
-        </div>
-      </section>
-      <section class="keys" id="features" aria-labelledby="keys-title">
-        <div class="frame">
-          <div class="key-top">
-            <h2 id="keys-title">Tap to launch.<br>Hold to talk.</h2>
-            <div class="chord" role="group" aria-label="Super plus Space"><kbd>Super</kbd> + <kbd>Space</kbd></div>
-          </div>
-          <div class="pair">
-            <article id="launcher">
-              <h3>Skip the trip to Settings.</h3>
-              <p>Tap <b>Super + Space</b> and type “dark mode”. Press Space to flip the switch. You can also find an open window or run a command from an app’s menu.</p>
-              <button class="watch" data-watch="launcher" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#play"/></svg>Watch the shortcut</button>
-              <a class="feature-shot" href="screens/cloud-ferry-launcher.webp" data-preview="launcher" data-title="Launcher" data-print="Cloud Ferry" data-tip="Press Space to toggle Dark Mode or Enter to open its settings." aria-haspopup="dialog" aria-controls="viewer">
-                <img src="screens/cloud-ferry-launcher.webp" width="2560" height="1600" loading="lazy" alt="The Dark Mode switch appears directly in the Launcher results."></a>
-            </article>
-            <article id="voice">
-              <h3>Ask out loud. Write offline.</h3>
-              <p>With Voice on, hold <b>Super + Space</b> to talk to Dashi. For dictation, hold your dictation key and speak where you’d type. Download the voice models once and dictate offline.</p>
-              <a class="watch" href="#privacy">What stays on my computer? <svg aria-hidden="true"><use href="#down"/></svg></a>
-              <a class="feature-shot" href="screens/saffron-bath-voice.webp" data-title="Voice" data-print="Saffron Bath" data-tip="Set a talk key and listen to a sample of each voice in Settings." aria-haspopup="dialog" aria-controls="viewer">
-                <img src="screens/saffron-bath-voice.webp" width="2560" height="1600" loading="lazy" alt="Voice settings with local models installed and Super + Space selected."></a>
-            </article>
-          </div>
+          <div><h3>Give it a desktop</h3><p>Ask your agent to open the browser on another desktop. It can follow links and fill out a form while you stay in your document.</p></div>
+          <div><h3>Follow along</h3><p>Check the menu bar to see which site your agent is reading. Stop it there whenever you want.</p></div>
         </div>
       </section>
       <section class="apps frame" id="apps" aria-labelledby="apps-title">
         <div class="copy">
           <span class="eyeline"><img src="icons/notes.svg" alt="">Native apps</span>
           <h2 id="apps-title">A place for your plans.</h2>
-          <p>Pin a checklist for your next sketch walk in Notes. When you’re back, sort photos in Files and open your favorites in Preview. The menu bar follows you from app to app.</p>
-          <button class="watch" data-watch="notes" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#play"/></svg>Watch Notes</button>
+          <p>Pin a checklist for your next sketch walk in Notes. Each note is a Markdown file in your Documents folder, ready to open in your favorite editor.</p>
         </div>
-        <a class="feature-shot" href="screens/orchard-notes.webp" data-preview="notes" data-title="Notes" data-print="Orchard" data-tip="Pin a checklist to keep it at the top of your notes." aria-haspopup="dialog" aria-controls="viewer">
-          <img src="screens/orchard-notes.webp" width="2560" height="1600" loading="lazy" alt="A Saturday sketch walk checklist open in Notes on the Orchard desktop."></a>
+        <a class="feature-shot" href="screens/orchard-notes.webp" data-title="Notes" data-print="Orchard" data-tip="Pin a checklist to keep it at the top of your notes." aria-label="Expand the Notes screenshot" aria-haspopup="dialog" aria-controls="viewer">
+          <img src="screens/orchard-notes.webp" width="2560" height="1600" loading="lazy" alt="A Saturday sketch walk checklist open in Notes on the Orchard desktop.">
+          <video data-loop="notes" data-src="films/notes.mp4" autoplay muted playsinline loop preload="none" poster="films/notes.webp" width="1600" height="900" aria-label="Checking off sketching supplies and adding two oranges in Notes."></video>
+        </a>
         <div class="uses">
           <div><img src="icons/files.svg" alt=""><h3>Files</h3><p>Keep two folders side by side. Drag photos into a project and undo a move if you change your mind.</p></div>
           <div><img src="icons/preview.svg" alt=""><h3>Preview</h3><p>Open a photo or a PDF. Zoom in on a detail, then jump back to its folder in Files.</p></div>
@@ -175,7 +185,8 @@
             <span class="eyeline"><img src="icons/agents.svg" alt="">AI agents</span>
             <h2 id="agent-title">Set limits on what agents can do.</h2>
             <p>Give an agent 15 minutes to sort photos on another desktop. Choose whether it can browse files, use websites or move windows. End the session early from the menu bar.</p>
-            <p>Keep agents disconnected if you prefer. Your shortcuts, native apps and offline dictation work independently.</p>
+            <p>Connect an agent you already use, choose a local model or leave agents off. Your shortcuts, native apps and offline dictation work independently.</p>
+            <a class="privacy-link" href="#privacy">What stays on my computer? <svg aria-hidden="true"><use href="#down"/></svg></a>
           </div>
           <a class="feature-shot" href="screens/firefly-station-agents.webp" data-title="AI agents" data-print="Firefly Station" data-tip="Choose actions and a time limit before switching on independent access." aria-haspopup="dialog" aria-controls="viewer">
             <img src="screens/firefly-station-agents.webp" width="2560" height="1600" loading="lazy" alt="Agent permissions with 15 minutes selected and independent access still off."></a>
@@ -197,7 +208,7 @@
         <div class="collection">
           <div class="print"><img src="art/starfisher.webp" loading="lazy" width="1672" height="941" alt="Starfisher"><canvas class="habitat" aria-hidden="true"></canvas></div>
           <div class="thumbnails" role="group" aria-label="Yuzu wallpapers"></div>
-          <div class="mode"><span role="status">Starfisher</span><button data-appearance>Try dark mode</button><button data-motion aria-label="Pause wallpaper animation"><svg aria-hidden="true"><use href="#pause"/></svg></button></div>
+          <div class="mode"><span role="status">Starfisher</span><button data-appearance>Try dark mode</button><button data-motion aria-label="Pause animations"><svg aria-hidden="true"><use href="#pause"/></svg></button></div>
         </div>
         <a class="screen" hidden href="screens/tidepool-desktop.webp" target="_blank" rel="noopener" aria-haspopup="dialog" aria-controls="viewer">
           <img src="screens/tidepool-desktop.webp" width="2560" height="1600" loading="lazy" alt="The DashiOs menu bar and Dock frame two koi on the Tidepool wallpaper.">
@@ -216,6 +227,8 @@
             <p>Dashi recognizes speech, turns it into text, and reads answers aloud on your computer. If you send a request to an AI agent, the provider you choose may process that request online.</p></details>
           <details><summary>What does Dashi mean?</summary>
             <p>Dashi is a Japanese stock that brings out the flavor of the ingredients in a dish. That’s what we want from a desktop, too. It should quietly support the work you came to do.</p></details>
+          <details><summary>Which apps come with DashiOs?</summary>
+            <p>Files, Notes, Calendar, Preview, Text Editor, Calculator, Terminal and Activity Monitor come with the desktop. Open Packages to find more apps, manage add-ons and check for updates.</p></details>
           <details><summary>Which Linux apps can I run?</summary>
             <p>DashiOs runs Wayland apps and supports older X11 apps through Xwayland. You can install apps from Flathub alongside native apps like Files, Notes, and Terminal.</p></details>
           <details><summary>How can I contribute?</summary>
@@ -242,19 +255,6 @@
         <a href="#overview" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V3M4 11l8-8 8 8"/></svg></a>
       </footer>
     </div>
-    <dialog id="cinema" aria-labelledby="film-name">
-      <div class="viewer-bar">
-        <strong id="film-name">Desktop tour</strong><button class="detail glass" aria-pressed="false">Zoom</button>
-        <form method="dialog"><button class="round glass" aria-label="Close video"><svg aria-hidden="true"><use href="#close"/></svg></button></form>
-      </div>
-      <video playsinline controls preload="none" aria-describedby="film-description"></video>
-      <p id="film-description"></p>
-      <div class="chapters" role="group" aria-label="Tour chapters">
-        <button data-clip="browser">Helium</button>
-        <button data-clip="launcher">Launcher</button>
-        <button data-clip="notes">Notes</button>
-      </div>
-    </dialog>
     <dialog id="viewer" aria-label="DashiOs desktop tour">
       <div class="viewer-bar">
         <div class="viewer-title" aria-live="polite" aria-atomic="true"><strong></strong><span></span></div>

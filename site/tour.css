@@ -81,10 +81,6 @@ details p [data-wishlist] {
   cursor: zoom-in;
   isolation: isolate;
 }
-.pair .feature-shot {
-  aspect-ratio: 1.75;
-  margin-top: auto;
-}
 .feature-shot img {
   height: auto;
   position: absolute;

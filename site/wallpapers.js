@@ -1,4 +1,5 @@
 {
+  const animateDemos = window.observeDemos();
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const toggles = document.querySelectorAll("#motion, [data-motion]");
   const print = collection.querySelector(".print img");
@@ -185,11 +186,13 @@
 
   function update() {
     for (const toggle of toggles) {
-      toggle.setAttribute("aria-label", paused ? "Animate wallpapers" : "Pause wallpaper animation");
+      toggle.setAttribute("aria-label", paused ? "Play animations" : "Pause animations");
       toggle.querySelector("use").setAttribute("href", paused ? "#play" : "#pause");
     }
     cancelAnimationFrame(frame);
-    if (paused || document.hidden || document.querySelector("dialog[open]")) return;
+    const active = !paused && !document.hidden && !document.querySelector("dialog[open]");
+    animateDemos(active);
+    if (!active) return;
     if (layers.some((l) => l.visible)) frame = requestAnimationFrame(draw);
   }
 

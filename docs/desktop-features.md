@@ -12,9 +12,9 @@ This inventory covers the [Yuzu development build, 60b15c1f](https://github.com/
 | Say “First, sketch the moon. Second, mix the ink. Third, pull a print.” | Dictation places three numbered lines at the cursor. The speech model runs locally. | [List tests][lists] |
 | Ask an agent to find Saturday’s print workshop and save it | Watch a page filter, open the right class and save it. The example uses a local gallery with fictional events. | [Browser tools][tools] |
 | Turn a one-off command into a personal shortcut | Find New Note with Notes running, open Actions and assign a chord or an alias. | [Actions][actions] |
-| Hand off a longer job and stay in the document | Compare meeting times or research an itinerary with a connected agent. Follow its progress, answer questions or stop it from the shell. | [Hand-off][handoff] |
+| Keep working on a document while Dashi looks something up | During a request, press Super + Enter to continue in the background. Dashi notifies you when the task finishes. | [Conversation tests][conversation] |
 
-The web previews reconstruct the Launcher and dictation interactions. Toasti frames the recorded gallery as a design preview. The recording establishes the browser workflow, not a shipping Toasti integration. Notes uses a VM recording. Motion added to the seven prints belongs to the website.
+The web previews reconstruct the Launcher and dictation interactions. The Toasti frame is a design preview around a recorded browser workflow. A native Toasti integration remains unverified. Notes uses a VM recording. Motion added to the seven prints belongs to the website.
 
 ## Launcher
 
@@ -31,8 +31,8 @@ Tap **Super + Space**. The top result determines what Enter does. **Super + K** 
 | Quicklinks and search | Give a website a query template, alias or key. Pick fallback searches for unmatched text. The launcher also supports search providers and custom script actions. |
 | Personalization | Set or change an alias or shortcut, inspect conflicts, copy a command address or reset the learned ranking for one result or all results. |
 | Extensions | Browse, filter and act on results in lists, grids, forms and detail views. The Emoji example copies or pastes a symbol. GitHub searches repositories, lists open pull requests, shows details and offers an issue form. |
-| Ask Dashi | With an answerer configured, submit a question, review a plan, follow up, answer a clarification, stop work or keep a task running in the background. |
-| Hand it off | With a compatible installed agent, hand over a longer task, attach context, review requested access and return when it needs input. See running jobs, recent activity and undo for supported settings changes. |
+| Ask Dashi | With a compatible agent or model configured, press Tab to ask a question. Follow the streamed response, answer a clarification, approve a step or continue a conversation started by voice. |
+| Keep working on it | While a request runs, Super + Enter continues it in the background and Super + Esc stops it. See running jobs, recent activity and undo for supported settings changes. The empty Launcher puts pending questions first. |
 
 [Launcher sources][launcher] · [Verbs and key bindings][verbs] · [Answer tests][answers] · [Extensions][extensions] · [Action registry][actions]
 
@@ -51,7 +51,7 @@ Tap **Super + Space**. The top result determines what Enter does. **Super + K** 
 | App | Capabilities |
 | --- | --- |
 | [Files][files] | Navigate favorites, paths and folders. Search, show hidden items, switch between icons and lists, sort, view details, open with another app, drag between windows, make archives, duplicate, rename, copy, move, undo and restore from Trash. |
-| [Notes][notes] | Organize folders, pin notes, search and find within a note. Write Markdown headings, links, code and checklists. Undo edits, move notes, restore recently deleted items and handle external edits. |
+| [Notes][notes] | Keep notes as Markdown files in Documents/Notes. Organize folders, pin notes, search and find within a note. Write Markdown headings, links, code and checklists. Undo edits, move notes, restore recently deleted items and handle external edits. |
 | [Calendar][calendar] | Day, week and month views, multiple calendars, search, event reminders, recurrence, duplicate, undo and iCalendar import and export. Quick Add understands phrases like “Standup 9:30-9:45 weekdays”. |
 | [Preview][preview] | Browse neighboring images and PDF pages, use thumbnails, select PDF text, inspect details, zoom, fit, rotate, export, print, reveal in Files or undo a move to Trash. |
 | [Text Editor][editor] | Open several windows, retain unsaved drafts, autosave, return to earlier versions, undo, find and replace, jump to a line and adjust line numbers or font. |
@@ -99,7 +99,7 @@ The browser is a separate app. Dashi’s extension and native host provide the i
 
 Dashi’s key design choice is a shared action registry. The Launcher, custom shortcuts, `dashi://` links and permitted agent tools can address the same underlying action. A result can carry its own arguments, validation, availability and confirmation rules.
 
-- Choose no answerer, a local model, a configured model provider or an installed coding agent such as Codex, Claude Code or OpenCode. Availability depends on installation and sign-in.
+- Choose no answerer, a local model, a configured model provider or an installed coding agent such as Codex, Claude Code or OpenCode. Availability depends on installation, sign-in and whether the request is spoken or typed. Check the [assistant implementation][assistant] for provider limits.
 - Ask the browser to compare pages, navigate tabs, read a page, interact with a form, attach a file, check downloads or wait for a change. The agent can work in another Space while the person continues working.
 - Search notes, create a calendar event, open a PDF in Preview, organize a project directory or choose an enabled application menu command. Review activity, answer a question, stop a run or grant time-limited independent work.
 - The Yuzu [registry][registry] returns **112 distinct MCP tool names**. This counts tool definitions. A particular session’s access depends on permissions and connected services. A tool’s presence alone does not establish that a complete workflow succeeded on a real machine.
@@ -129,7 +129,7 @@ Dashi’s key design choice is a shared action registry. The Launcher, custom sh
 [launcher]: https://github.com/Netko-Labs/dashiOS/tree/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/src/launcher
 [tools]: https://github.com/Netko-Labs/dashiOS/tree/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/src/agents/tools/lib
 [registry]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/src/agents/tools/registry.ts
-[handoff]: https://github.com/Netko-Labs/dashiOS/tree/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/src/agents/handoff
+[conversation]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/test/launcher-talk.test.tsx
 [dictation]: https://github.com/Netko-Labs/dashiOS/tree/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/src/dictation
 [keys]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/src/shared/pill/keys.ts
 [settings]: https://github.com/Netko-Labs/dashiOS/tree/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/src/settings-app
@@ -158,3 +158,4 @@ Dashi’s key design choice is a shared action registry. The Launcher, custom sh
 [comp]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/docs/compositor.md
 [hardware]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/docs/hardware.md
 [applets]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/docs/applets.md
+[assistant]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/src/agents/assistant/assistant.ts

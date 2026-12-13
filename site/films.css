@@ -1,229 +1,225 @@
-.film {
-  position: relative;
-  margin: 0;
+/* Keep the gallery interaction in the viewport of the Toasti preview. */
+.desktop-film {
+  container-type: inline-size;
+  padding: 0;
   min-width: 0;
-  background: #061b21;
+  background: #092630 url("art/starfisher-dark.webp") center / cover;
+  align-self: stretch;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
 }
-.film video {
-  cursor: pointer;
+.toasti {
+  margin: 8.5cqw 4.5cqw;
+  border-radius: 2cqw;
+  background: #f3eff4ed;
+  color: #3b3442;
+  box-shadow: 0 2cqw 6cqw -1cqw #0007;
+  display: grid;
+  grid-template-columns: 16% minmax(0, 1fr);
+  padding: 0 0.85cqw 0.85cqw 0;
+  overflow: hidden;
+  font-size: 1.9cqw;
 }
-.film figcaption {
-  padding: 12px;
-}
-.film video,
-#cinema video {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: contain;
-}
-.controls:not([hidden]) {
-  position: relative;
-  width: 100%;
+.address {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding-inline: 8px;
-  color: white;
-  background: #071e21b8;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  font-weight: 630;
+  gap: 0.75cqw;
+  grid-column: 1 / -1;
+  padding: 0.68cqw 2cqw;
 }
-.controls button {
-  flex: none;
-  background: transparent;
-  border-color: transparent;
+.address img {
+  width: 4cqw;
+  height: 4cqw;
+  margin-left: -0.8cqw;
 }
-.controls input {
-  flex: 1;
-  width: 100%;
-  min-width: 40px;
-  height: 34px;
-  cursor: pointer;
-  appearance: none;
-  background: linear-gradient(to right, white var(--progress, 0%), #fff5 var(--progress, 0%)) center / 100% 3px no-repeat;
+.address svg:first-of-type {
+  margin-left: 3.2cqw;
 }
-.controls input::-webkit-slider-thumb {
-  appearance: none;
-  width: 13px;
-  height: 13px;
-  background: white;
-  border-radius: 50%;
-}
-.controls input::-moz-range-thumb {
-  width: 13px;
-  height: 13px;
-  background: white;
-  border: none;
-}
-#cinema {
-  width: min(96vw, max(560px, (100dvh - 218px) * 16 / 9), 1480px);
-  max-width: 100%;
-  max-height: 100dvh;
-  background: #0b191b;
-  border-radius: 18px;
-  color: white;
-  padding: 0;
-}
-#cinema::backdrop {
-  background: #001011ed;
-}
-#cinema .viewer-bar {
-  padding: 8px 18px;
-  display: flex;
-  justify-content: space-between;
-}
-#film-name {
-  font-size: clamp(17px, 1.45vw, 24px);
-  font-weight: 570;
-}
-#cinema video {
-  background: black;
-  max-height: max(62dvh, 180px);
-}
-#film-description {
-  font-size: clamp(15px, 1.15vw, 19px);
-  margin: 16px 6%;
+.address span {
   text-align: center;
-  color: #fffe;
-  text-wrap: balance;
+  font-size: 1.65cqw;
+  font-weight: 480;
+  border-radius: 2cqw;
+  background: #fff9;
+  width: 58%;
+  padding: 0.4cqw;
+  margin-left: 3cqw;
 }
-.chapters {
-  display: flex;
-  gap: clamp(4px, 1vw, 16px);
-  justify-content: center;
-  margin-bottom: 16px;
+.tabs {
+  font-size: 1.66cqw;
+  padding: 2cqw 0.8cqw 0;
 }
-.chapters button {
-  border-radius: 30px;
-  padding: 10px 14px;
-  font-size: clamp(14px, 1.1vw, 18px);
-}
-.chapters button[aria-pressed="true"] {
-  background: white;
-  color: var(--pond);
-}
-.chapters button:hover {
-  text-decoration: underline;
-}
-@media (max-height: 550px) {
-  #cinema {
-    width: 100vw;
-    border-radius: 0;
-  }
-  #cinema video {
-    max-height: calc(100dvh - 60px);
-  }
-}
-
-/* These are the same Launcher bounds in the still and the 1600 × 900 video. */
-.result .night {
-  width: 206.72%;
-  left: -53.36%;
-  top: -79.4%;
-  opacity: 0;
-  transition: opacity var(--fade);
-}
-.try[aria-pressed="true"] .night {
-  opacity: 1;
-}
-.try[aria-pressed="true"] .result {
-  outline: 1px solid #ffffff45;
-}
-.steps {
-  margin-top: 18px;
-  display: grid;
-  justify-items: start;
-}
-.steps button {
-  min-height: 42px;
-  font-size: clamp(15px, 1.1vw, 19px);
-  text-align: left;
-  color: #fffc;
-  gap: 12px;
-}
-.steps button:hover {
-  text-decoration: underline;
-}
-.steps button::before {
-  content: "";
+.tabs > * {
   display: block;
-  width: 8px;
-  height: 8px;
-  border: 1px solid;
+  padding: 0.8cqw 1cqw;
+  margin-bottom: 0.6cqw;
+  border-radius: 0.8cqw;
+}
+.tabs strong {
+  color: #695d78;
+  font-weight: 580;
+}
+.tabs span {
+  display: flex;
+  align-items: center;
+  gap: 0.7cqw;
+}
+.tabs span:first-of-type {
+  background: white;
+  box-shadow: 0 1px 4px #28223b14;
+}
+.tabs span::before {
+  content: "";
+  width: 1.4cqw;
+  height: 1.4cqw;
   border-radius: 50%;
+  background: #f44b25;
 }
-.steps button[aria-current] {
-  color: white;
+.tabs span:nth-of-type(2)::before {
+  background: #b778b9;
 }
-.steps button[aria-current]::before {
-  color: var(--mint);
-  background: currentColor;
-  box-shadow: 0 0 10px #02ddb670;
+.tabs span:last-child::before {
+  background: #5e97b3;
 }
-.film input:disabled {
-  opacity: 0.5;
+.page {
+  position: relative;
+  border-radius: 1.35cqw;
+  overflow: hidden;
+  background: #fcfbf7;
+  box-shadow: 0 1px 3px #28223b1a;
+  align-self: center;
 }
-.feature-shot video {
-  position: absolute;
-  width: var(--width);
-  top: var(--top);
-  left: var(--left);
+video {
+  display: block;
+  width: 100%;
+  height: auto;
   pointer-events: none;
 }
-#launcher video {
-  top: -9%;
+.pointer {
+  position: absolute;
+  width: 4cqw;
+  height: 4cqw;
+  stroke: white;
+  fill: #9134e5;
+  filter: drop-shadow(0 1px 3px #190b375c);
+  transition:
+    top 600ms,
+    left 600ms,
+    opacity 180ms,
+    transform 130ms;
+  left: 60%;
+  top: 52%;
+  opacity: 0;
+  transform-origin: top left;
 }
-.apps video {
-  top: -5%;
+.page[data-point] .pointer {
+  opacity: 1;
 }
-@media (min-width: 901px) and (max-width: 1160px) {
+.page[data-point="filter"] .pointer {
+  left: 83%;
+  top: 23%;
+}
+.page[data-point="open"] .pointer {
+  left: 54%;
+  top: 62%;
+}
+.page[data-point="save"] .pointer {
+  left: 67%;
+  top: 83%;
+}
+.page[data-click] .pointer {
+  transform: scale(0.7);
+}
+.steps {
+  display: grid;
+  list-style-type: none;
+  padding: 0;
+  margin: 1.6em 0 0;
+  font-size: clamp(15px, 1.15vw, 20px);
+  gap: 0.9em;
+}
+.steps li {
+  color: #c4d1cf;
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+}
+.steps li::before {
+  content: "";
+  border-radius: 50%;
+  border: 1px solid #8faba8;
+  width: 1.18em;
+  height: 1.18em;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+.steps li[aria-current],
+.steps li.done {
+  color: white;
+}
+.steps li[aria-current]::before {
+  background: var(--mint);
+  border-color: var(--mint);
+  box-shadow: inset 0 0 0 0.29em var(--pond);
+}
+.steps li.done::before {
+  background: var(--mint);
+  color: var(--pond);
+  border-color: var(--mint);
+  content: "✓";
+  font-weight: 750;
+}
+.apps .feature-shot video {
+  position: absolute;
+  width: 146%;
+  left: -0.8%;
+  top: -10%;
+}
+@media (max-width: 900px) {
   .request {
-    padding-block: 20px;
-  }
-  .steps {
-    margin-top: 12px;
-  }
-  .steps button {
-    min-height: 35px;
+    padding-bottom: 32px;
   }
 }
-
-@media (max-width: 680px) {
+@media (max-width: 680px), (min-width: 901px) and (max-width: 1160px) {
+  .tabs {
+    display: none;
+  }
+  .toasti {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 1cqw 1cqw;
+    margin: 8cqw 2.5cqw;
+    font-size: 3.1cqw;
+  }
+  .address img {
+    width: 6.5cqw;
+    height: 6.5cqw;
+  }
+  .address span {
+    font-size: 2.5cqw;
+  }
+  .pointer {
+    width: 5.5cqw;
+    height: 5.5cqw;
+  }
+}
+@media (max-width: 540px) {
   .apps .feature-shot {
-    aspect-ratio: 1.32;
+    aspect-ratio: 1.3;
     --width: 238%;
     --left: -69%;
     --top: -62%;
   }
-  .apps video {
-    top: -44%;
+  .apps .feature-shot video {
+    width: 296%;
+    left: -118%;
+    top: -78%;
   }
 }
-
-#cinema .detail {
-  display: none;
-}
-@media (max-width: 700px) and (orientation: portrait) {
-  #cinema .viewer-bar {
-    gap: 8px;
-    padding-inline: 12px;
-  }
-  #cinema .detail {
-    display: inline-flex;
-    font-size: 14px;
-    padding: 8px 12px;
-    margin-left: auto;
-  }
-  #cinema .detail[aria-pressed="true"] {
-    color: var(--pond);
-    background: white;
-  }
-  #cinema.closeup video:not(:fullscreen) {
-    height: min(96vw, 100dvh - 240px);
-    object-fit: cover;
-  }
-  #cinema.closeup[data-chapter="browser"] video:not(:fullscreen) {
-    object-position: 78% center;
+@media (prefers-reduced-motion: reduce) {
+  .pointer {
+    transition: none;
   }
 }

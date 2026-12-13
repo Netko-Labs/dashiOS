@@ -44,7 +44,7 @@ test("the desktop tour links to distinct images served by the site", async () =>
   for (const [, path] of html.matchAll(/href="(screens\/[^"]+)"/g)) {
     if (path) captures.add(path);
   }
-  expect(captures.size).toBe(7);
+  expect(captures.size).toBe(5);
   for (const path of captures) {
     const response = await handle(new Request(new URL(path, pageUrl).href));
     expect(response.status).toBe(200);
@@ -100,13 +100,27 @@ test("the public site offers the wishlist and never lists addresses", async () =
   }
 });
 
-test("every video chapter has a playable recording and a still for reduced motion", async () => {
-  const html = await (await handle(new Request(new URL("/", url).href))).text();
-  const chapters = [...html.matchAll(/data-clip="([^"]+)"/g)].map((match) => match[1]);
-  expect(chapters).toContain("browser");
-  expect(chapters).toContain("launcher");
-  for (const [, key] of html.matchAll(/data-watch="([^"]+)"/g)) expect(chapters).toContain(key);
-  for (const key of chapters) {
+test("inline demos loop silently, with stills and no player controls", async () => {
+  const videos: string[] = [];
+  const page = await handle(new Request(new URL("/", url).href));
+  const check = new HTMLRewriter().on("video", {
+    element(element) {
+      const key = element.getAttribute("data-loop");
+      expect(key).toBeTruthy();
+      for (const attr of ["muted", "autoplay", "playsinline", "loop"]) expect(element.hasAttribute(attr)).toBe(true);
+      expect(element.hasAttribute("controls")).toBe(false);
+      expect(element.hasAttribute("src")).toBe(false);
+      expect(element.getAttribute("data-src")).toBe(`films/${key}.mp4`);
+      expect(element.getAttribute("poster")).toBe(`films/${key}.webp`);
+      if (key) videos.push(key);
+    },
+  });
+  const html = await check.transform(page).text();
+  expect(videos.sort()).toEqual(["browser", "notes"]);
+  expect(html).toContain('data-loop="voice"');
+  expect(html).toContain('data-loop="launcher"');
+  expect(html).toContain("icons/toasti.svg");
+  for (const key of videos) {
     const poster = await handle(new Request(new URL(`/films/${key}.webp`, url).href));
     expect(poster.headers.get("Content-Type")).toMatch(/^image\/webp/);
     const movie = await handle(new Request(new URL(`/films/${key}.mp4`, url).href, { method: "HEAD" }));
