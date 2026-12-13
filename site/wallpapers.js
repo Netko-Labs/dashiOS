@@ -1,60 +1,13 @@
 {
   const animateDemos = window.observeDemos();
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const toggles = document.querySelectorAll("#motion, [data-motion]");
-  const print = collection.querySelector(".print img");
-  const name = collection.querySelector("[role=status]");
-  const change = collection.querySelector("[data-appearance]");
-  const strip = collection.querySelector(".thumbnails");
-  let chosen = { index: 3, mode: "light" };
-  let selection = chosen;
-
-  async function select(next) {
-    selection = next;
-    const photo = new Image();
-    photo.src = `art/${fileName(next)}.webp`;
-    try {
-      await photo.decode();
-    } catch {
-      if (next !== selection) return;
-      selection = chosen;
-      name.textContent = "Couldn’t load wallpaper";
-      return;
-    }
-    if (next !== selection) return;
-    chosen = next;
-    print.src = photo.src;
-    const title = prints[next.index].name;
-    const dark = next.mode === "dark";
-    print.alt = title;
-    name.textContent = title;
-    change.textContent = dark ? "Try light mode" : "Try dark mode";
-    for (const [index, button] of [...strip.children].entries()) {
-      button.setAttribute("aria-pressed", String(index === next.index));
-      button.firstChild.src = `art/${fileName({ index, mode: next.mode })}-small.webp`;
-    }
-    size(layers.find((l) => l.gallery));
-  }
-
-  prints.forEach(({ name }, index) => {
-    const button = document.createElement("button");
-    const img = new Image();
-    img.alt = name;
-    img.loading = "lazy";
-    img.src = `art/${fileName({ index, mode: "light" })}-small.webp`;
-    button.append(img);
-    button.setAttribute("aria-pressed", String(index === chosen.index));
-    button.addEventListener("click", () => select({ ...selection, index }));
-    strip.append(button);
-  });
-  change.addEventListener("click", () => select({ ...selection, mode: selection.mode === "light" ? "dark" : "light" }));
+  const toggle = document.querySelector("#motion");
   const tau = 2 * Math.PI;
   let paused = reduce.matches;
   const layers = [...document.querySelectorAll(".habitat")].map((canvas) => ({
     canvas,
     ctx: canvas.getContext("2d"),
     hero: canvas.closest(".hero") !== null,
-    gallery: canvas.closest(".collection") !== null,
     visible: false,
   }));
   const specks = Array.from({ length: 36 }, (_, n) => ({
@@ -152,8 +105,8 @@
   }
 
   function size(layer) {
-    const { canvas, ctx, hero, gallery } = layer;
-    const image = hero ? art.lastElementChild : gallery ? print : document.querySelector(".station-art");
+    const { canvas, ctx, hero } = layer;
+    const image = hero ? art.lastElementChild : document.querySelector(".station-art");
     const { width, height } = canvas.getBoundingClientRect();
     const ratio = Math.min(window.devicePixelRatio, 1.5, 2300 / width);
     canvas.width = Math.round(width * ratio);
@@ -178,17 +131,15 @@
       for (const layer of layers) {
         if (!layer.visible) continue;
         layer.ctx.clearRect(-57, -1, 1114, 627);
-        paint(layer.ctx, layer.hero ? current.index : layer.gallery ? chosen.index : 5, elapsed / 1000);
+        paint(layer.ctx, layer.hero ? current.index : 5, elapsed / 1000);
       }
     }
     frame = requestAnimationFrame(draw);
   }
 
   function update() {
-    for (const toggle of toggles) {
-      toggle.setAttribute("aria-label", paused ? "Play animations" : "Pause animations");
-      toggle.querySelector("use").setAttribute("href", paused ? "#play" : "#pause");
-    }
+    toggle.setAttribute("aria-label", paused ? "Play animations" : "Pause animations");
+    toggle.querySelector("use").setAttribute("href", paused ? "#play" : "#pause");
     cancelAnimationFrame(frame);
     const active = !paused && !document.hidden && !document.querySelector("dialog[open]");
     animateDemos(active);
@@ -208,11 +159,10 @@
     new MutationObserver(update).observe(dialog, { attributes: true, attributeFilter: ["open"] });
   }
   document.addEventListener("visibilitychange", update);
-  for (const toggle of toggles)
-    toggle.addEventListener("click", () => {
-      paused = !paused;
-      update();
-    });
+  toggle.addEventListener("click", () => {
+    paused = !paused;
+    update();
+  });
   reduce.addEventListener("change", () => {
     paused = reduce.matches;
     update();

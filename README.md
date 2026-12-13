@@ -20,8 +20,9 @@ Yuzu is the codename for DashiOs 1.0.0, currently in development.
 The tour in [site/index.html](site/index.html) uses [five desktop screenshots](site/screens/)
 from a VM running a Yuzu development build at 2560 × 1600. The VM used a customized
 Dock and sample notes. The wallpaper picker uses the [light and dark versions of all seven wallpapers](site/art/).
-Select a screenshot to expand it. Use the arrow keys or swipe to change scenes,
-and select a detail to zoom in. Escape closes the viewer.
+Choose **View screenshots** or the Preview icon in the Dock to open the desktop tour.
+The Notes and Agents demos also open their captures directly. Use the arrow keys or
+swipe to change scenes, and select a detail to zoom in. Escape closes the viewer.
 
 The hero dialog and the form below the FAQ both use `POST /api/wishlist`.
 The Bun server stores one row per email

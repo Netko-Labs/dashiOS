@@ -37,13 +37,26 @@ test("a storage error does not confirm a signup", async () => {
   expect((await submit('{"email":"reed@example.org"}')).status).toBe(503);
 });
 
-test("the desktop tour links to distinct images served by the site", async () => {
+test("the hero, Dock and feature links open screenshots in the same viewer", async () => {
   const pageUrl = new URL("/", url).href;
-  const html = await (await handle(new Request(pageUrl))).text();
   const captures = new Set<string>();
-  for (const [, path] of html.matchAll(/href="(screens\/[^"]+)"/g)) {
-    if (path) captures.add(path);
-  }
+  const links: string[] = [];
+  const check = new HTMLRewriter()
+    .on("#stage img", {
+      element(photo) {
+        captures.add(photo.getAttribute("src") ?? "");
+        expect(photo.getAttribute("alt")).toBeTruthy();
+        expect(photo.getAttribute("loading")).toBe("lazy");
+      },
+    })
+    .on('a[aria-controls="viewer"]', {
+      element(link) {
+        links.push(link.getAttribute("href") ?? "");
+      },
+    });
+  await check.transform(await handle(new Request(pageUrl))).text();
+  expect(links).toHaveLength(4);
+  for (const link of links) expect(captures.has(link)).toBe(true);
   expect(captures.size).toBe(5);
   for (const path of captures) {
     const response = await handle(new Request(new URL(path, pageUrl).href));

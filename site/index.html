@@ -41,7 +41,6 @@
             <a href="#browser">Browser</a>
             <a href="#apps">Apps</a>
             <a href="#agents">Agents</a>
-            <a href="#desktop">Desktop</a>
             <a href="#faq">FAQ</a>
             <a href="https://github.com/Netko-Labs/dashiOS/tree/release/0.10.0/docs">Docs<svg aria-hidden="true"><use href="#external"/></svg></a>
           </nav>
@@ -65,14 +64,14 @@
           </div>
         </div>
         <div class="hero-foot frame">
-          <a class="scroll" href="#desktop"><svg aria-hidden="true"><use href="#landscape"/></svg>Explore the desktop</a>
+          <a class="screenshots" href="screens/tidepool-desktop.webp" aria-haspopup="dialog" aria-controls="viewer"><svg aria-hidden="true"><use href="#expand"/></svg>View screenshots</a>
           <div class="dock" role="group" aria-label="Jump to a feature">
             <a href="#browser"><img src="icons/toasti.svg" alt="Toasti preview"></a>
             <a href="#apps"><img src="icons/notes.svg" alt="Notes"></a>
             <a href="#features"><img src="icons/terminal.svg" alt="Shortcuts"></a>
             <a href="#voice"><img src="icons/voice.svg" alt="Voice"></a>
             <a href="#agents"><img src="icons/agents.svg" alt="AI agents"></a>
-            <a href="#desktop"><img src="icons/preview.svg" alt="Desktop"></a>
+            <a href="screens/tidepool-desktop.webp" aria-haspopup="dialog" aria-controls="viewer"><img src="icons/preview.svg" alt="Desktop screenshots"></a>
             <button type="button" data-gallery aria-haspopup="dialog"><img src="icons/settings.svg" alt="Wallpapers"></button>
           </div>
           <div class="picker" role="group" aria-label="Desktop wallpapers">
@@ -181,7 +180,7 @@
           <h2 id="apps-title">Dashi can use your apps.</h2>
           <p>Ask Dashi to add two oranges to your sketch walk checklist in Notes. With your permission, it can also fill in fields, press buttons and choose menu commands in supported apps.</p>
         </div>
-        <a class="feature-shot" href="screens/orchard-notes.webp" data-title="Notes" data-print="Orchard" data-tip="Pin a checklist to keep it at the top of your notes." aria-label="Expand the Notes screenshot" aria-haspopup="dialog" aria-controls="viewer">
+        <a class="feature-shot" href="screens/orchard-notes.webp" aria-label="Expand the Notes screenshot" aria-haspopup="dialog" aria-controls="viewer">
           <img src="screens/orchard-notes.webp" width="2560" height="1600" loading="lazy" alt="A Saturday sketch walk checklist open in Notes on the Orchard desktop.">
           <video data-loop="notes" data-src="films/notes.mp4" autoplay muted playsinline loop preload="none" poster="films/notes.webp" width="1600" height="900" aria-label="Checking off sketching supplies and adding two oranges in Notes."></video>
         </a>
@@ -200,33 +199,9 @@
             <p>Connect an agent you already use, choose a local model or leave agents off. Your shortcuts, native apps and offline dictation work independently.</p>
             <a class="privacy-link" href="#privacy">What stays on my computer? <svg aria-hidden="true"><use href="#down"/></svg></a>
           </div>
-          <a class="feature-shot" href="screens/firefly-station-agents.webp" data-title="AI agents" data-print="Firefly Station" data-tip="Choose actions and a time limit before switching on independent access." aria-haspopup="dialog" aria-controls="viewer">
+          <a class="feature-shot" href="screens/firefly-station-agents.webp" aria-label="Expand the AI agents screenshot" aria-haspopup="dialog" aria-controls="viewer">
             <img src="screens/firefly-station-agents.webp" width="2560" height="1600" loading="lazy" alt="Agent permissions with 15 minutes selected and independent access still off."></a>
         </div>
-      </section>
-      <section class="desktop frame" id="desktop" aria-labelledby="desktop-title">
-        <div class="tour-heading">
-          <div>
-            <h2 id="desktop-title">A desktop for day and night.</h2>
-            <p>Yuzu comes with seven illustrated wallpapers. Switch between their light and dark versions, then explore the Dock, Settings and Control Center.</p>
-          </div>
-          <div class="scenes" role="group" aria-label="Explore the desktop">
-            <button type="button" id="yuzu" aria-current="true">Wallpapers</button>
-            <a href="screens/tidepool-desktop.webp" data-print="Tidepool" data-tip="Keep your favorite apps in the Dock and reach system controls from the menu bar." data-description="The DashiOs menu bar and Dock frame two koi on the Tidepool wallpaper.">Desktop</a>
-            <a href="screens/maple-current-settings.webp" data-print="Maple Current" data-tip="Choose a wallpaper that changes with light and dark mode." data-description="Wallpaper settings show all seven wallpapers with Maple Current selected.">Settings</a>
-            <a href="screens/starfisher-control-center.webp" data-print="Starfisher" data-tip="Open Control Center from the menu bar to turn on Focus or keep your screen awake." data-description="Control Center in dark mode above the whale on the Starfisher wallpaper.">Control Center</a>
-          </div>
-        </div>
-        <div class="collection">
-          <div class="print"><img src="art/starfisher.webp" loading="lazy" width="1672" height="941" alt="Starfisher"><canvas class="habitat" aria-hidden="true"></canvas></div>
-          <div class="thumbnails" role="group" aria-label="Desktop wallpapers"></div>
-          <div class="mode"><span role="status">Starfisher</span><button data-appearance>Try dark mode</button><button data-motion aria-label="Pause animations"><svg aria-hidden="true"><use href="#pause"/></svg></button></div>
-        </div>
-        <a class="screen" hidden href="screens/tidepool-desktop.webp" target="_blank" rel="noopener" aria-haspopup="dialog" aria-controls="viewer">
-          <img src="screens/tidepool-desktop.webp" width="2560" height="1600" loading="lazy" alt="The DashiOs menu bar and Dock frame two koi on the Tidepool wallpaper.">
-          <span class="screen-caption"><span><svg aria-hidden="true"><use href="#landscape"/></svg><span role="status">Tidepool</span></span>
-            <span>Expand<svg aria-hidden="true"><use href="#expand"/></svg></span></span>
-        </a>
       </section>
       <section class="faq frame" id="faq" aria-labelledby="faq-title">
         <h2 id="faq-title">Questions</h2>
@@ -267,7 +242,13 @@
         <button class="round glass" id="zoom" aria-label="Zoom screenshot" aria-pressed="false" aria-controls="stage"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5M6.5 10h7"/><path d="M10 6.5v7"/></svg></button>
         <form method="dialog"><button class="round glass" aria-label="Close tour"><svg aria-hidden="true"><use href="#close"/></svg></button></form>
       </div>
-      <div class="stage" id="stage"></div>
+      <div class="stage" id="stage">
+        <img loading="lazy" src="screens/tidepool-desktop.webp" data-title="Desktop" data-tip="Keep your favorite apps in the Dock and reach system controls from the menu bar." alt="The DashiOs menu bar and Dock frame two koi on the Tidepool wallpaper.">
+        <img hidden loading="lazy" src="screens/maple-current-settings.webp" data-title="Settings" data-tip="Choose a wallpaper that changes with light and dark mode." alt="Settings shows all seven wallpapers with Maple Current selected.">
+        <img hidden loading="lazy" src="screens/starfisher-control-center.webp" data-title="Quick controls" data-tip="Turn on Focus or keep your screen awake from the menu bar." alt="Quick controls in dark mode above the whale on the Starfisher wallpaper.">
+        <img hidden loading="lazy" src="screens/orchard-notes.webp" data-title="Notes" data-tip="Pin a checklist to keep it at the top of your notes." alt="A Saturday sketch walk checklist open in Notes on the Orchard desktop.">
+        <img hidden loading="lazy" src="screens/firefly-station-agents.webp" data-title="AI agents" data-tip="Choose actions and a time limit before switching on independent access." alt="Agent permissions with 15 minutes selected and independent access still off.">
+      </div>
       <div class="viewer-bar">
         <p id="tip" role="status"></p>
         <button class="round glass" id="back" aria-label="Previous screenshot"><svg aria-hidden="true"><use href="#prev"/></svg></button>
