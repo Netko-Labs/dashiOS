@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>DashiOs — Your desktop, at your command.</title>
-    <meta name="description" content="Meet DashiOs, an open-source Linux desktop. Bring windows to you, dictate offline, and ask an agent to browse while you work. Join the wishlist.">
+    <meta name="description" content="Meet DashiOs, an open-source Linux desktop. Dictate offline and ask Dashi to work across native apps and the web. Join the wishlist.">
     <meta name="theme-color" content="#01282a">
     <!-- Yuzu prints, native icon artwork and stills from dashiOS 60b15c1f. -->
     <link rel="icon" type="image/svg+xml" href="icons/dashi.svg">
@@ -63,7 +63,7 @@
           <div class="pitch">
             <span class="status">In development</span>
             <h1 id="title">Your desktop, <span>at your command.</span></h1>
-            <p>DashiOs is an open-source Linux desktop. Pull a window into view, turn speech into notes, or send an agent browsing while you work.</p>
+            <p>DashiOs is an open-source Linux desktop. Bring windows to you, dictate offline, or ask Dashi to work across your apps and the web.</p>
             <div class="actions">
               <button type="button" class="button primary" data-wishlist aria-haspopup="dialog" aria-controls="wishlist"><svg aria-hidden="true"><use href="#heart"/></svg><span>Join wishlist</span></button>
               <a class="button glass" href="#features">See it in action<svg aria-hidden="true"><use href="#down"/></svg></a>
@@ -166,17 +166,17 @@
       <section class="apps frame" id="apps" aria-labelledby="apps-title">
         <div class="copy">
           <span class="eyeline"><img src="icons/notes.svg" alt="">Native apps</span>
-          <h2 id="apps-title">A place for your plans.</h2>
-          <p>Pin a checklist for your next sketch walk in Notes. Each note is a Markdown file in your Documents folder, ready to open in your favorite editor.</p>
+          <h2 id="apps-title">Dashi can use your apps.</h2>
+          <p>Ask Dashi to add two oranges to your sketch walk checklist in Notes. With your permission, it can also fill in fields, press buttons and choose menu commands in supported apps.</p>
         </div>
         <a class="feature-shot" href="screens/orchard-notes.webp" data-title="Notes" data-print="Orchard" data-tip="Pin a checklist to keep it at the top of your notes." aria-label="Expand the Notes screenshot" aria-haspopup="dialog" aria-controls="viewer">
           <img src="screens/orchard-notes.webp" width="2560" height="1600" loading="lazy" alt="A Saturday sketch walk checklist open in Notes on the Orchard desktop.">
           <video data-loop="notes" data-src="films/notes.mp4" autoplay muted playsinline loop preload="none" poster="films/notes.webp" width="1600" height="900" aria-label="Checking off sketching supplies and adding two oranges in Notes."></video>
         </a>
-        <div class="uses">
-          <div><img src="icons/files.svg" alt=""><h3>Files</h3><p>Keep two folders side by side. Drag photos into a project and undo a move if you change your mind.</p></div>
-          <div><img src="icons/preview.svg" alt=""><h3>Preview</h3><p>Open a photo or a PDF. Zoom in on a detail, then jump back to its folder in Files.</p></div>
-          <div><img src="icons/terminal.svg" alt=""><h3>Terminal</h3><p>Tile a shell next to your editor. Run a command, then switch back to your code without reaching for the mouse.</p></div>
+        <div class="uses" role="group" aria-label="Example requests for Dashi">
+          <div><img src="icons/notes.svg" alt=""><h3>Notes and Calendar</h3><p>“Find the print workshop in my notes and add it to Calendar. Remind me 30 minutes before it starts.”</p></div>
+          <div><img src="icons/files.svg" alt=""><h3>Files and Preview</h3><p>“Find the workshop handout in Downloads and open the PDF in Preview.”</p></div>
+          <div><img src="icons/preview.svg" alt=""><h3>App menus</h3><p>“Rotate the photo I have open in Preview to the left.”</p></div>
         </div>
       </section>
       <section id="agents" class="limits" aria-labelledby="agent-title">

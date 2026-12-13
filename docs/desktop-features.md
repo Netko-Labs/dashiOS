@@ -8,6 +8,7 @@ This inventory covers the [Yuzu development build, 60b15c1f](https://github.com/
 
 | Show the user doing this | What makes it a Dashi feature | Evidence |
 | --- | --- | --- |
+| Turn a note into a calendar event | Ask Dashi to find the workshop in Notes, put it on Calendar and set a reminder 30 minutes before it starts. | [Notes tools][note-tools] · [Calendar tools][event-tools] |
 | Pull an open Notes window from Desktop 2 onto the current desktop | Search for Notes and use Alt + Enter to bring the existing window here. Enter alone switches to it. | [Launcher actions test][verbs] |
 | Say “First, sketch the moon. Second, mix the ink. Third, pull a print.” | Dictation places three numbered lines at the cursor. The speech model runs locally. | [List tests][lists] |
 | Ask an agent to find Saturday’s print workshop and save it | Watch a page filter, open the right class and save it. The example uses a local gallery with fictional events. | [Browser tools][tools] |
@@ -95,13 +96,28 @@ The browser is a separate app. Dashi’s extension and native host provide the i
 
 [Architecture][architecture] · [Compositor][comp] · [Hardware][hardware] · [Applets][applets] · [Settings][settings]
 
-## Optional agents and browser workflows
+## Dashi in native apps and the browser
+
+With permission, Dashi can work directly with your notes, events and files. It can also read a supported app’s window, press buttons, fill in fields, choose options and run enabled menu commands. The available controls depend on what each app exposes through its accessibility interface.
+
+### Example requests for native apps
+
+| Ask Dashi | How Dashi can do it |
+| --- | --- |
+| “Find the print workshop in Notes and add it to Calendar. Remind me 30 minutes before it starts.” | Search and read the [note][note-tools], then [create an event][event-tools] with its date, time, location and alert. |
+| “Add two oranges to my sketch walk checklist.” | Find the matching note and [insert a checklist item][edit-tools] in the Notes app’s own store. |
+| “Find the workshop handout in Downloads and open it in Preview.” | [Search by file name][file-tools] and [open the PDF in Preview][preview-tools]. |
+| “Rotate the photo I have open in Preview to the left.” | Read the app’s [menus][menu-tools] and choose [Tools → Rotate Left][preview-menu] when enabled. |
+
+The examples describe supported actions. The Notes recording on the site shows manual input in a virtual machine. The [native window tools][native-tools] also work with compatible GTK, Qt and Metal controls, including windows on other desktops.
+
+### How actions connect
 
 Dashi’s key design choice is a shared action registry. The Launcher, custom shortcuts, `dashi://` links and permitted agent tools can address the same underlying action. A result can carry its own arguments, validation, availability and confirmation rules.
 
 - Choose no answerer, a local model, a configured model provider or an installed coding agent such as Codex, Claude Code or OpenCode. Availability depends on installation, sign-in and whether the request is spoken or typed. Check the [assistant implementation][assistant] for provider limits.
 - Ask the browser to compare pages, navigate tabs, read a page, interact with a form, attach a file, check downloads or wait for a change. The agent can work in another Space while the person continues working.
-- Search notes, create a calendar event, open a PDF in Preview, organize a project directory or choose an enabled application menu command. Review activity, answer a question, stop a run or grant time-limited independent work.
+- Review activity, answer a question, stop a run or grant time-limited independent work.
 - The Yuzu [registry][registry] returns **112 distinct MCP tool names**. This counts tool definitions. A particular session’s access depends on permissions and connected services. A tool’s presence alone does not establish that a complete workflow succeeded on a real machine.
 
 <details>
@@ -159,3 +175,11 @@ Dashi’s key design choice is a shared action registry. The Launcher, custom sh
 [hardware]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/docs/hardware.md
 [applets]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/docs/applets.md
 [assistant]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/src/agents/assistant/assistant.ts
+[note-tools]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/src/agents/tools/lib/notes.ts
+[event-tools]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/src/agents/tools/lib/calendar.ts
+[edit-tools]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/src/agents/tools/lib/edits.ts
+[file-tools]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/src/agents/tools/lib/files.ts
+[preview-tools]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/src/agents/tools/lib/preview.ts
+[menu-tools]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/src/agents/tools/lib/menus.ts
+[native-tools]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/src/agents/tools/lib/window-tree.ts
+[preview-menu]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/apps/preview/lib/menus.ts
