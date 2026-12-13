@@ -56,6 +56,13 @@ function spokenTalk(assistant: Assistant): Talk {
   const spoken = (): boolean => transcript.getSnapshot().turns.findLast((turn) => turn.kind === "person")?.by !== "typing";
   return {
     open: () => talk.open() && spoken(),
+    recent: () =>
+      talk.open() && spoken()
+        ? transcript
+            .getSnapshot()
+            .turns.filter((turn) => turn.text.trim())
+            .slice(-20)
+        : [],
     subscribe: (listener) => {
       const offs = [talk.subscribe(listener), transcript.subscribe(listener)];
       return () => {
@@ -94,7 +101,7 @@ export function startTalking({ compositor, settingsStore, services, late }: Talk
     // Dashi hears the person's words as dictation writes them ("d tree code" → "T3 Code"; D198); typed words are as typed.
     // The conversation as voice sees it is open only while its last turn was spoken (decisions.md D261).
     asker: {
-      ask: (words, signal, hears) => assistant.ask(late.peek("dictation")?.lexicon?.spell(words) ?? words, signal, hears),
+      ask: (words, signal, hears) => assistant.ask(hears?.typed ? words : (late.peek("dictation")?.lexicon?.spell(words) ?? words), signal, hears),
       talk: spokenTalk(assistant),
       prepare: () => assistant.prepare(),
     },
@@ -118,7 +125,7 @@ export function startTalking({ compositor, settingsStore, services, late }: Talk
     : () => {};
   // A dictation opens the microphone, and that stops Dashi's sound (the service's rule): what it was saying waits and is said after.
   const hub = late.peek("pill");
-  const open = (): boolean => ["opening", "listening", "tidying"].includes(hub?.dictation.getSnapshot().phase ?? "idle");
+  const open = (): boolean => ["opening", "listening", "paused", "tidying"].includes(hub?.dictation.getSnapshot().phase ?? "idle");
   let dictating = open();
   const offDictation = hub?.dictation.subscribe(() => {
     if (open() === dictating) return;

@@ -2,7 +2,7 @@
 
 import type { PillHub } from "../../shared/pill/index.ts";
 import type { Timers } from "../../shared/time/index.ts";
-import type { Chip } from "../../voice/index.ts";
+import type { Chip, Voice } from "../../voice/index.ts";
 import type { OpenCard } from "../types.ts";
 
 /** 0.8's voice controller (voice/voice.ts). */
@@ -12,6 +12,9 @@ export interface VoiceSource {
   level: { subscribe(listener: () => void): () => void; getSnapshot(): number };
   /** `all` is ❖Esc: the conversation ends too. */
   stop(all?: boolean): void;
+  control?: Voice["control"];
+  recent?: Voice["recent"];
+  announcement?(): boolean;
   /** Say `words`; the next thing heard goes to `heard`. Returns what ends it; `keep` lets what is being said finish. */
   ask(words: string, heard: (text: string) => void): (keep?: boolean) => void;
   /** How the person talks ("the right ❖ key"), or null when they can't. */

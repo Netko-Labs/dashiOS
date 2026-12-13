@@ -32,7 +32,7 @@ export interface MicHost {
   turn(): number;
   chip(): Chip | null;
   /** The chip while the microphone is open. */
-  listening(): void;
+  listening(waitMs?: number): void;
   notice(text: string, go?: ChipGo, ms?: number): void;
   /** Nothing was said back: the chip rests, and the conversation's clock starts. */
   rest(): void;
@@ -45,6 +45,7 @@ export class Mic {
   private timer: unknown = null;
   /** The listen that runs opened by itself, after Dashi spoke. */
   private byItself = false;
+  private opening = false;
 
   constructor(private readonly host: MicHost) {
     this.tapped = new TapListen(host.service, host.timers);
@@ -52,7 +53,7 @@ export class Mic {
 
   /** A listen that ends by itself runs, or is about to open. */
   get selfEnding(): boolean {
-    return this.tapped.running || this.timer !== null;
+    return this.tapped.running || this.timer !== null || this.opening;
   }
 
   /** One runs now. */
@@ -68,6 +69,7 @@ export class Mic {
 
   /** The detector heard the person begin: a self-ending listen is not given up on now (D199). */
   spoke(): void {
+    this.byItself = false;
     this.tapped.spoke();
   }
 
@@ -76,6 +78,7 @@ export class Mic {
     if (this.timer !== null) this.host.timers.clear(this.timer);
     this.timer = null;
     this.byItself = false;
+    this.opening = false;
     return this.tapped.end();
   }
 
@@ -86,7 +89,11 @@ export class Mic {
   /** Open the microphone; false, with the service's words in the chip, when it won't. */
   async open(turn: number): Promise<boolean> {
     const refusal = await this.listen();
-    if (refusal !== null && turn === this.host.turn()) this.host.notice(refusal, "voice");
+    if (turn !== this.host.turn()) {
+      if (refusal === null && this.host.chip()?.kind !== "listening") void this.cancel();
+      return false;
+    }
+    if (refusal !== null) this.host.notice(refusal, "voice");
     return refusal === null;
   }
 
@@ -134,7 +141,13 @@ export class Mic {
       if (waitMs !== undefined) return host.rest();
       host.notice("I didn't hear anything.", undefined, 2500);
     };
-    await this.tapped.begin(() => turn === host.turn(), nothing, waitMs).catch((error) => turn === host.turn() && host.notice(message(error), "voice"));
+    await this.tapped
+      .begin(() => turn === host.turn(), nothing, waitMs)
+      .catch((error) => {
+        if (turn !== host.turn()) return;
+        void this.cancel();
+        host.notice(message(error), "voice");
+      });
   }
 
   /** Dashi's last sentence has played: a moment later the microphone opens by itself, until the person goes quiet. */
@@ -145,10 +158,15 @@ export class Mic {
     this.timer = host.timers.set(async () => {
       this.timer = null;
       if (turn !== host.turn() || !host.mayOpen()) return;
+      this.opening = true;
+      const opened = await this.open(turn);
+      if (turn !== host.turn()) return;
+      this.opening = false;
+      if (!opened) return;
       host.listening();
-      if (!(await this.open(turn)) || turn !== host.turn()) return;
       this.byItself = true;
       await this.tap(turn, AGAIN_WAIT_MS);
+      if (turn === host.turn() && this.waiting) host.listening(AGAIN_WAIT_MS);
     }, AGAIN_AFTER_MS);
   }
 }

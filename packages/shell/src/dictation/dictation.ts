@@ -1,14 +1,4 @@
-/**
- * Dictation (docs/voice.md, "Dictation"; docs/night-0.9-contract.md, "core"):
- * the dictation key held alone opens the microphone, let go it is the words,
- * tidied by rule and typed into the field that has the keyboard. A double
- * tap is hands-free (lib/hands-free.ts). One `DictationState` at a time is
- * told on the hub, where the capsule draws it; nothing here draws.
- *
- * What it keeps: a password field never opens the microphone; "listening" is
- * said only once the microphone is open, so words said before are not
- * claimed; a key that turns out a modifier (`chord`) heard nothing.
- */
+/** A hold dictates once. Hands-free sentences and their pause, resume and finish controls live in lib/hands-free.ts. */
 
 import { maybe } from "@dashi/shape";
 import { DICTATION_LIMITS, type DictationCommand, type DictationState, type DictationTrouble, type KeyGesture } from "../shared/pill/index.ts";
@@ -239,6 +229,16 @@ export class Dictation {
 
   /** What the capsule asks (lib/commands.ts). */
   private command(command: DictationCommand): void {
+    if (command.do === "pause") return void this.handsFree.end("pause");
+    if (command.do === "resume") return void this.handsFree.resume();
+    if (command.do === "start") {
+      if (this.hold || this.handsFree.running || this.state.phase !== "idle") return;
+      const prefs = this.deps.prefs();
+      if (!prefs.on || !prefs.handsFree) return this.notice("voice-off", "Turn on hands-free dictation in Voice settings.");
+      this.turn++;
+      this.landings.refresh();
+      return void this.handsFree.start(this.deps.front());
+    }
     runCommand(
       {
         deps: this.deps,

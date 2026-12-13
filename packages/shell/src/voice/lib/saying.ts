@@ -88,6 +88,11 @@ export class Saying {
     return this.run !== null;
   }
 
+  /** Samples and announcements stay in the small capsule. */
+  get announcement(): boolean {
+    return this.run?.asked === "";
+  }
+
   /** A sentence is playing or waits to: the speakers are not quiet. */
   get speaking(): boolean {
     return (this.run?.waiting.length ?? 0) > 0;

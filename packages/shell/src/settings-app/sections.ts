@@ -121,6 +121,8 @@ export const SECTIONS = {
       voices: guarded(isVoiceMap, "a voice for each language"),
       byLanguage: bool(),
       listenAgain: bool(),
+      glow: int({ min: 15, max: 130 }),
+      largeCaptions: bool(),
       recognizer: guarded(isRecognizer, "parakeet or whisper"),
     },
   },

@@ -14206,3 +14206,22 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   without moving the subject. Both looks and the previews ship precomputed.
 - **Undo** Restore the previous catalog, greeter path and assets together. The earlier
   procedural scenes can still be rendered with `wallpapers/classics.ts`.
+
+### D1621. Edge light keeps a conversation beside the work
+
+- **Date** 2026-12-13, branch `yuzu/edge-light`.
+- **Choice** The approved third voice design puts listening, thinking,
+  speaking and follow-up captions on one transparent Metal layer. It uses
+  the existing capsule host, with four anchors during a conversation.
+  The compositor receives bounds for the controls. Typing is the only
+  conversation mode that takes keyboard focus. Permission cards keep
+  their existing layer, origin checks and arming delay.
+- **Why** A person can keep using a document during a reply. The pencil
+  starts hands-free dictation in the focused app. Pausing commits the
+  current sentence and closes the microphone. Resuming checks the window
+  and field again. The session deadline still applies.
+- **Cost** The layer covers a display while active. The glow uses shallow
+  masks with changing opacity. Normal notices, announcements and dictation
+  use the small surface. A focus or geometry change can reopen the layer.
+- **Undo** Route the active phases back to VoiceLine and open the bottom
+  band alone. The service protocol and stored conversation stay unchanged.

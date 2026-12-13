@@ -111,3 +111,75 @@ test("hands-free: the next sentence is listened for before this one lands, so no
   expect(typed).toEqual(["7:First sentence. "]);
   expect(listensWhenTyped).toEqual([2]);
 });
+
+test("the pencil starts hands-free, pause lands one sentence and resume keeps the deadline", async () => {
+  const { hub, voice, typed, timers, state, world } = dictating({ heard: "last sentence." });
+  const send = hub.dictationCommands.send;
+  send({ do: "start" });
+  await settle();
+  expect(state()).toMatchObject({ phase: "listening", handsFree: true, endsAt: 601000 });
+  send({ do: "pause" });
+  send({ do: "pause" });
+  await settle();
+  expect(state()).toEqual({ phase: "paused", endsAt: 601000 });
+  expect(typed).toEqual(["7:Last sentence. "]);
+  voice.emit({ event: "heard", text: "ignored" });
+  timers.advance(25000);
+  expect(voice.calls).toEqual(["listen", "listen.stop"]);
+  expect(world.chimes).toBe(0);
+  send({ do: "resume" });
+  await settle();
+  expect(state()).toMatchObject({ phase: "listening", endsAt: 601000 });
+  voice.replies["listen.stop"] = { text: "" };
+  send({ do: "finish" });
+  await settle();
+  expect(state()).toMatchObject({ phase: "notice", trouble: "ended" });
+  expect(world.chimes).toBe(1);
+});
+
+test("resume rechecks the original window and password field before opening the microphone", async () => {
+  for (const moved of [true, false]) {
+    const { hub, voice, typed, key, state, world } = dictating({ heard: "" });
+    await key("double-tap");
+    hub.dictationCommands.send({ do: "pause" });
+    await settle();
+    if (moved) world.front = { window: 23, pid: 234 };
+    else world.secret = true;
+    hub.dictationCommands.send({ do: "resume" });
+    await settle();
+    expect(state()).toMatchObject({ phase: "notice", trouble: moved ? "ended" : "secret" });
+    expect(voice.calls).toEqual(["listen", "listen.stop"]);
+    expect(typed).toEqual([]);
+  }
+});
+
+test("lock during pause discards late words and never reopens dictation", async () => {
+  const { hub, dictation, typed, voice, key, state } = dictating({ heard: "secret" });
+  await key("double-tap");
+  hub.dictationCommands.send({ do: "pause" });
+  dictation.stop();
+  await settle();
+  hub.dictationCommands.send({ do: "resume" });
+  await settle();
+  expect(typed).toEqual([]);
+  expect(state()).toEqual({ phase: "idle" });
+  expect(voice.calls.filter((call) => call === "listen")).toHaveLength(1);
+});
+
+test("hands-free off and a pause at the time limit both leave the microphone closed", async () => {
+  const { world, hub, voice, timers, state } = dictating({ heard: "" });
+  world.handsFree = false;
+  hub.dictationCommands.send({ do: "start" });
+  await settle();
+  expect(voice.calls).toEqual([]);
+  expect(state()).toMatchObject({ phase: "notice", trouble: "voice-off" });
+  world.handsFree = true;
+  timers.advance(60000);
+  hub.dictationCommands.send({ do: "start" });
+  await settle();
+  hub.dictationCommands.send({ do: "pause" });
+  await settle();
+  timers.advance(600000);
+  expect(state()).toMatchObject({ phase: "notice", trouble: "limit" });
+  expect(voice.calls).toEqual(["listen", "listen.stop"]);
+});

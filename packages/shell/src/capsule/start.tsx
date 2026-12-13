@@ -1,9 +1,4 @@
-/**
- * The capsule piece, put together (boot/capsule.tsx starts it): the surface
- * at the bottom of the screen, what it draws from the hub (dictation's
- * state, voice mode's, the card), voice mode's adapter over 0.8's loop, and
- * the place rule. It draws nothing and has no window until something shows.
- */
+/** The bottom capsule, Dock card and Edge light share one click-through surface. */
 
 import type { Bounds, NativeHostOptions, NativeHostTransport } from "@mirinjs/metal";
 import { personAnswered } from "../agents/index.ts";
@@ -12,6 +7,7 @@ import { CAPSULE_LAYER, cell, type PillHub } from "../shared/pill/index.ts";
 import { realTimers, type Timers } from "../shared/time/index.ts";
 import type { CardAnswer } from "./lib/card.tsx";
 import { CardKeys, KEYS_LAYER } from "./lib/card-keys.tsx";
+import { isEdge } from "./lib/edge-light.tsx";
 import { FaceScope } from "./lib/face-scope.tsx";
 import { FakeTasks, FakeVoice, followScenes } from "./lib/fake.ts";
 import { type LocateOutput, type LocateWindow, locate } from "./lib/locate.ts";
@@ -21,7 +17,7 @@ import { bandTop, cardBottom, placeOf } from "./lib/place.ts";
 import { SCENES } from "./lib/scenes.ts";
 import type { TaskSource, VoiceSource } from "./lib/sources.ts";
 import { CapsuleSurface, LINGER_MS } from "./lib/surface.ts";
-import { CapsuleView, type ViewState } from "./lib/view.tsx";
+import { CapsuleView, type CapsuleViewProps, type ViewState } from "./lib/view.tsx";
 import { VoiceMode } from "./lib/voice-mode.ts";
 import { bottomStack } from "./stack.ts";
 import type { CardQuestion, OpenCard, Place, QuestionAnswer } from "./types.ts";
@@ -38,8 +34,9 @@ export interface CapsuleCompositor {
 export interface CapsuleNeeds {
   hub: PillHub;
   compositor: CapsuleCompositor | null;
-  /** 0.8's voice controller; null where there is none. */
   voice: VoiceSource | null;
+  settings?: CapsuleViewProps["settings"];
+  watchFront?(changed: () => void): () => void;
   /** The launcher's Ask tasks; null until they start. */
   tasks(): TaskSource | null;
   reduceMotion(): boolean;
@@ -83,18 +80,16 @@ class Running implements Capsule {
   private readonly now: () => number;
   private readonly mode: VoiceMode;
   private readonly surface: CapsuleSurface;
-  /** The card's keys: a surface that draws nothing, open while a card has the keyboard. */
   private readonly keys: CapsuleSurface;
-  /** The card whose keys are heard: set once the key surface's window is open. */
   private readonly keyCard = cell<OpenCard | null>(null);
   private readonly offs: Array<() => void>;
   private card: OpenCard | null = null;
-  /** The capsule's screen (undefined with one screen: nothing to choose) and its seat there. */
   private where: { output: string | undefined; place: Place; screens: number } = { output: undefined, place: HOME, screens: 1 };
-  /** What was showing when the place was last asked for. */
   private located = "";
+  private query = 0;
   private region = "";
-  /** How tall what is drawn was last laid out, and the screen it is on. */
+  private working = false;
+  private readonly voice: VoiceSource | null;
   private height: number | null = null;
   private output: string | undefined = undefined;
 
@@ -103,10 +98,11 @@ class Running implements Capsule {
     this.timers = needs.timers ?? realTimers;
     this.now = needs.now ?? Date.now;
     const fakeVoice = needs.fake ? new FakeVoice() : null;
+    this.voice = fakeVoice ?? needs.voice;
     const fakeTasks = needs.fake ? new FakeTasks(this.timers, (task) => this.personAnswered(task)) : null;
     this.mode = new VoiceMode({
       hub,
-      voice: fakeVoice ?? needs.voice,
+      voice: this.voice,
       tasks: () => fakeTasks ?? needs.tasks(),
       onCard: (next) => {
         this.card = next;
@@ -117,7 +113,7 @@ class Running implements Capsule {
     });
     // Until something is drawn and says where it is, the surface takes no clicks at all.
     this.clickable([]);
-    this.surface = new CapsuleSurface({ spawn: needs.spawn, element: this.view(), lingerMs: LINGER_MS });
+    this.surface = new CapsuleSurface({ spawn: needs.spawn, element: this.view(), lingerMs: LINGER_MS, hidden: () => this.clickable([]) });
     needs.compositor?.inputRegion({ namespace: KEYS_LAYER, rects: [] }).catch(() => {});
     const keys = <CardKeys card={this.keyCard} now={this.now} onAnswer={(answer) => this.answer(answer)} />;
     this.keys = new CapsuleSurface({
@@ -127,12 +123,12 @@ class Running implements Capsule {
       opened: () => this.keyCard.set(this.card?.keyboard ? this.card : null),
     });
     const sync = (): void => this.sync();
-    // The Dock came, went or was laid out: the seat is worked out again.
     const moved = (): void => {
       this.located = "";
       this.sync();
     };
     this.offs = [hub.dictation.subscribe(sync), hub.voiceMode.subscribe(sync), dockSign.place.subscribe(moved)];
+    if (needs.watchFront) this.offs.push(needs.watchFront(() => this.located && moved()));
     if (needs.fake && fakeVoice && fakeTasks) {
       const stage = {
         hub,
@@ -153,13 +149,17 @@ class Running implements Capsule {
     return (
       <FaceScope state={this.state} persona={hub.persona} level={hub.level} still={this.needs.reduceMotion}>
         <CapsuleView
+          voice={this.voice}
+          settings={this.needs.settings}
           state={this.state}
           level={hub.level}
           persona={hub.persona}
           still={this.needs.reduceMotion}
           talkKey={() => this.mode.talkKey()}
           now={this.now}
-          onDictation={(command) => void hub.dictationCommands.send(command)}
+          onDictation={(command) => {
+            if (!hub.dictationCommands.send(command) && command.do === "start") this.needs.openSettings("voice");
+          }}
           onVoice={(command) => void hub.voiceCommands.send(command)}
           onCard={(answer) => this.answer(answer)}
           onGo={(where) => (where === "launcher" ? this.needs.openLauncher() : this.needs.openSettings(where))}
@@ -169,7 +169,6 @@ class Running implements Capsule {
     );
   }
 
-  /** What is drawn said where it is: that is all of the surface that takes the pointer, and how high the stack reaches. */
   private drew(bounds: Bounds): void {
     if (this.state.getSnapshot().shown.kind === "none") return;
     this.clickable([bounds]);
@@ -177,7 +176,6 @@ class Running implements Capsule {
     this.stack();
   }
 
-  /** The bottom centre's stack: the volume indicator sits above what shows here (stack.ts). */
   private stack(): void {
     const { shown, place, cardBottom: bottom } = this.state.getSnapshot();
     if (shown.kind === "none") return bottomStack.set(null);
@@ -186,7 +184,6 @@ class Running implements Capsule {
     if (now?.top !== top || now.output !== this.output) bottomStack.set({ top, output: this.output });
   }
 
-  /** The pointer is taken only on what is drawn: the rest of the surface lets it through. */
   private clickable(rects: Bounds[]): void {
     const wire = rects.map(({ x, y, width, height }) => ({ x, y, width, height }));
     const key = JSON.stringify(wire);
@@ -197,7 +194,6 @@ class Running implements Capsule {
       .catch((error) => console.error("dashi-shell: the capsule's surface takes clicks across the screen:", error));
   }
 
-  /** A press or a key on the card. */
   private answer(answer: CardAnswer): void {
     const { card, mode } = this;
     const { hub } = this.needs;
@@ -209,10 +205,10 @@ class Running implements Capsule {
     else hub.voiceCommands.send({ do: "answer-question", id: ask.id, text: answer.do === "choose" ? answer.text : "" });
   }
 
-  /** Ask where the windows and the screens are, and move if the seat changed. */
   private async find(): Promise<void> {
     const { compositor } = this.needs;
     if (!compositor) return;
+    const query = ++this.query;
     try {
       const [outputs, windows, session] = await Promise.all([
         compositor.outputs(),
@@ -220,9 +216,10 @@ class Running implements Capsule {
         compositor.session().catch(() => null),
       ]);
       const found = locate(outputs, windows, session?.pointer ?? null, dockSign.place.getSnapshot());
-      if (!found) return;
+      if (!found || query !== this.query) return;
       const { shown } = this.state.getSnapshot();
       const whole = shown.kind !== "none" && shown.kind !== "card" && shown.state.phase === "notice";
+      this.working = found.input.windows.some((window) => window.focused);
       this.where = { output: outputs.length > 1 ? found.output : undefined, place: placeOf({ ...found.input, whole }), screens: outputs.length };
       this.sync();
     } catch {
@@ -238,7 +235,6 @@ class Running implements Capsule {
     if (shown.kind === "none") {
       this.located = "";
       this.state.set({ ...this.state.getSnapshot(), shown });
-      // The region stays as it was: the same line may come back at the same bounds, which are told once.
       this.surface.hide();
       this.keyCard.set(null);
       this.keys.hide();
@@ -252,10 +248,12 @@ class Running implements Capsule {
       void this.find();
     }
     const bottom = cardBottom(dock, dock?.shown === true);
-    this.state.set({ shown, place: this.where.place, cardBottom: bottom });
+    const edge = this.voice?.control && isEdge(shown, this.voice);
+    const typing = edge && shown.state.phase === "open" && shown.state.mode === "typing";
+    this.state.set({ shown, working: this.working, place: this.where.place, cardBottom: bottom });
     // A card stands on the Dock, on the Dock's screen.
     const output = shown.kind === "card" && this.where.screens > 1 ? (dock?.output ?? this.where.output) : this.where.output;
-    this.surface.show(output, false);
+    this.surface.show(output, !!typing, !!edge);
     // The keyboard comes to a surface of its own, so the card does not blink away while it does.
     const keyed = shown.kind === "card" && shown.card.keyboard ? shown.card : null;
     if (!keyed || this.keys.shown) this.keyCard.set(keyed);
@@ -282,6 +280,7 @@ class Running implements Capsule {
   takesQuestions = (): boolean => this.mode.talkKey() !== null;
 
   close(): void {
+    this.query++;
     for (const off of this.offs) off();
     runningCapsule.set(null);
     this.mode.close();

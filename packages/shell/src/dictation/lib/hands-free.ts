@@ -36,6 +36,8 @@ export class HandsFree {
   private text = "";
   /** When this sentence was first heard being said: a click or a key in the window after it means the person moved on. */
   private since: number | null = null;
+  private changing = false;
+  private finishAfterPause: "ended" | "limit" | null = null;
   private quiet: unknown = null;
   private limit: unknown = null;
 
@@ -62,6 +64,8 @@ export class HandsFree {
   async start(front: Promise<Front | null>): Promise<void> {
     const turn = ++this.turn;
     this.running = true;
+    this.changing = false;
+    this.finishAfterPause = null;
     this.sentences = 0;
     this.host.show({ phase: "opening" });
     this.at = await front;
@@ -107,7 +111,7 @@ export class HandsFree {
   }
 
   event(event: HearingEvent): void {
-    if (!this.running) return;
+    if (!this.running || this.changing || this.host.phase() === "paused") return;
     if (event.event === "level" && "level" in event) this.deps.hub.level.set(event.level);
     if (event.event === "partial" && "text" in event && this.host.phase() === "listening") {
       this.text = event.text;
@@ -125,7 +129,7 @@ export class HandsFree {
     const at = this.at;
     if (!at) return;
     const front = await this.deps.front();
-    if (this.running && front?.window !== at.window) void this.end("ended");
+    if (this.running && !this.changing && this.host.phase() === "listening" && front?.window !== at.window) void this.end("ended");
   }
 
   /** A sentence ended at its pause: it lands, and the next is listened for. */
@@ -152,26 +156,63 @@ export class HandsFree {
     if ((await next) && turn === this.turn) this.listening();
   }
 
-  /** It ends, heard: what was being said lands, a short sound, and a line that says why. */
-  async end(trouble: "ended" | "limit", byKey = false): Promise<void> {
+  async resume(): Promise<void> {
+    if (!this.running || this.changing || this.host.phase() !== "paused") return;
+    const turn = ++this.turn;
+    this.changing = true;
+    const front = await this.deps.front();
+    if (turn !== this.turn) return;
+    const prefs = this.deps.prefs();
+    if (!front || front.window !== this.at?.window || !prefs.on || !prefs.handsFree) return this.end("ended");
+    const trouble = await this.host.ready(front);
+    if (turn !== this.turn) return;
+    this.changing = false;
+    if (trouble) {
+      this.finish();
+      return this.host.notice(trouble, true);
+    }
+    this.host.show({ phase: "opening" });
+    await this.listen(turn);
+  }
+
+  /** Pause and Finish both commit the current sentence. A lock can cancel either while the service replies. */
+  async end(reason: "ended" | "limit" | "pause", byKey = false): Promise<void> {
     if (!this.running) return;
-    this.turn++;
+    const phase = this.host.phase();
+    if (reason === "pause" && (phase !== "listening" || this.changing)) return;
+    if (this.changing && phase === "listening" && reason !== "pause") {
+      this.finishAfterPause = reason;
+      return;
+    }
+    const turn = ++this.turn;
+    this.changing = true;
+    if (this.quiet !== null) this.deps.timers.clear(this.quiet);
+    this.quiet = null;
+    if (phase === "listening") {
+      const reply = await this.deps.service.call("listen.stop").catch(() => null);
+      if (turn !== this.turn) return;
+      const text = maybe(HeardText, reply)?.text.trim() ?? "";
+      if (text) {
+        // The tap that ends a session is itself a key press in this window.
+        const landing = await this.host.land(text, { at: this.at, since: byKey ? null : this.since });
+        if (turn !== this.turn) return;
+        if (!landing.typed) {
+          this.finish();
+          return this.host.show(landing.state);
+        }
+        this.sentences++;
+      }
+    } else if (phase !== "paused") void this.deps.service.call("listen.cancel").catch(() => {});
+    this.changing = false;
+    if (reason === "pause" && !this.finishAfterPause) return this.host.show({ phase: "paused", endsAt: this.endsAt });
+    this.finish();
+    this.host.notice(this.finishAfterPause ?? (reason === "limit" ? "limit" : "ended"), true);
+  }
+
+  private finish(): void {
     this.running = false;
     this.stopTimers();
-    let text = "";
-    if (this.host.phase() === "listening") {
-      const reply = await this.deps.service.call("listen.stop").catch(() => null);
-      text = maybe(HeardText, reply)?.text.trim() ?? "";
-    } else {
-      void this.deps.service.call("listen.cancel").catch(() => {});
-    }
     this.deps.chime();
-    if (text !== "") {
-      // The tap that ends it is itself a key pressed in the window: it can't be told from another, so it is not asked.
-      const landing = await this.host.land(text, { at: this.at, since: byKey ? null : this.since });
-      if (!landing.typed) return this.host.show(landing.state);
-    }
-    this.host.notice(trouble, true);
   }
 
   /** Stopped with nothing more said or typed (the lock, Close). */

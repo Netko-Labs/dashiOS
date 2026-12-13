@@ -89,6 +89,32 @@ Nothing listens unless the shell asked, and a listen ends when the connection
 that asked for it closes, when the microphone gives nothing for three
 seconds, and after five minutes whatever happens.
 
+## Edge light on the desktop
+
+A hold or a hands-free tap starts a conversation on the display with the
+focused window. Listening appears once the service confirms that the mic
+is open. Gold marks the newest words. When Dashi speaks, blue marks the
+current word. Over an app the caption moves left and the controls move
+right. Outside the controls, pointer events reach the desktop or app.
+
+- **Pause** closes the voice mic and discards the unfinished question.
+  **Resume** starts a fresh hands-free listen in the same conversation.
+  **Interrupt** stops the spoken reply and listens for the next question.
+- **Type a message** takes the keyboard until Return, Escape or leaving
+  the field through a control. Return sends the text as entered, skipping
+  the speech lexicon. Escape returns to the paused state.
+- **Show history** reads up to 20 recent entries from the open assistant
+  conversation. It creates no extra transcript. Dictation stays separate.
+- **Dictate** during a reply uses the same hands-free path as a double tap.
+  Dashi saves the unfinished speech until dictation ends.
+- **End conversation** closes this conversation. ❖Esc remains the system
+  shortcut to stop all work. Questions and permissions keep their own cards.
+
+Settings › Voice controls the glow and caption size. Reduce Motion keeps
+the meter and light steady. With Listen again enabled, the countdown starts
+after the service accepts the follow-up listen. The first speech event
+cancels the six-second timeout. The visual countdown never controls the mic.
+
 ## The two keys (0.9)
 
 | Key | Held | Tapped |
@@ -159,6 +185,11 @@ the capsule one `DictationState` at a time (`shared/pill/dictation.ts`).
    another window takes the keyboard, after 20 s with nothing said, at ten
    minutes, or when a sentence has nowhere to land; each time with a short
    sound (`pw-play`, a freedesktop sound) and a line that stays.
+   The capsule shows time remaining. **Pause** closes the mic and lands the
+   current sentence once. The ten-minute deadline still applies while paused.
+   **Resume** checks the original window and microphone conditions again,
+   including the password-field check. **Finish** commits any remaining words.
+   A lock discards a pending microphone response.
 
 Whether a field is a password field, and the text around its caret, are
 asked of AT-SPI (`clipboard/lib/fields.ts`), which dictation turns on at its

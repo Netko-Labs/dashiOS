@@ -150,3 +150,21 @@ test("one line replaces another: the window lingers, so it never hides in betwee
   expect(log).toEqual(["open any none", "hide"]);
   surface.close();
 });
+
+test("Edge light covers one output, changing focus only while typing and releasing it immediately", () => {
+  expect(capsuleSurface("DP-2", false, undefined, true)).toMatchObject({
+    anchor: ["top", "bottom", "left", "right"],
+    exclusiveZone: -1,
+    keyboard: "none",
+    output: "DP-2",
+  });
+  const { surface, log } = timed(350);
+  surface.show("DP-2", false, true);
+  surface.show("DP-2", false, true);
+  surface.show("DP-2", false, false);
+  surface.hide();
+  surface.show("DP-2", true, true);
+  surface.hide();
+  expect(log).toEqual(["open DP-2 none", "hide", "open DP-2 none", "hide", "open DP-2 exclusive", "hide"]);
+  surface.close();
+});

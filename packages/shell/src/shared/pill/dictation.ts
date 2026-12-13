@@ -57,6 +57,8 @@ export type DictationState =
   | { phase: "opening" }
   /** d-03, d-04, d-29, d-30. The microphone is open. `hint` is a line to teach the key the first time ("Hold to dictate. Let go to type."), else null. `text` is everything heard so far ("" at first; partials come about every 0.8 s). `handsFree` with when it ends by itself. */
   | { phase: "listening"; text: string; handsFree: boolean; endsAt: number | null; hint: string | null; profile?: string | undefined }
+  /** The mic is closed. The original window and session limit still apply. */
+  | { phase: "paused"; endsAt: number }
   /** d-05. The key came up: the words are worked out and tidied. `text` is the last partial. `said` once it has taken 300 ms: only then does the capsule say "Tidying". */
   | { phase: "tidying"; text: string; said?: boolean | undefined }
   /**
@@ -91,6 +93,7 @@ export const goesToVoice = (trouble: DictationTrouble): boolean => trouble === "
 
 /** What the capsule asks of the engine. */
 export type DictationCommand =
+  | { do: "start" | "pause" | "resume" }
   /** Copy: the waiting (or landed) words to the clipboard. `heard` copies them as said. */
   | { do: "copy"; heard?: boolean }
   /** The square, or a tap on a hands-free capsule: end the listen and land what was said. */

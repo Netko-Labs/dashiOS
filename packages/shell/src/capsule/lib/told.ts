@@ -45,7 +45,8 @@ export function voiceStateOf(
   spoken: ReadonlySet<string>,
   noticeUntil: number,
 ): VoiceModeState {
-  if (chip?.kind === "listening") return { phase: "listening", text: chip.text, answering: chip.question };
+  if (chip?.kind === "listening")
+    return { phase: "listening", text: chip.text, answering: chip.question, ...(chip.until === undefined ? {} : { until: chip.until }) };
   if (chip?.kind === "thinking") return { phase: "heard", text: chip.text };
   if (chip?.kind === "speaking") return { phase: "answer", words: chip.words, at: chip.at, full: chip.full };
   // Dashi's assistant at work: its step, in Dashi's words; how many there will be is not known.
@@ -56,7 +57,7 @@ export function voiceStateOf(
   if (own) return own;
   const running = tasks.find((task) => task.phase === "running" && spoken.has(task.id));
   // Nothing else to say, and the conversation is still open: the quiet line that says Dashi has the thread.
-  if (!running) return chip?.kind === "open" ? { phase: "open" } : { phase: "idle" };
+  if (!running) return chip?.kind === "open" ? { phase: "open", ...(chip.mode ? { mode: chip.mode } : {}) } : { phase: "idle" };
   const index = Math.max(
     0,
     running.steps.findIndex((step) => step.state.kind === "running"),

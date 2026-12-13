@@ -28,6 +28,12 @@ export class FakeVoice implements VoiceSource {
     this.chip.set(chip);
   }
 
+  control(action: "pause" | "type" | "listen" | "send", text = ""): void {
+    if (action === "listen") return this.show({ kind: "listening", text: "", question: false });
+    if (action === "send") return this.show({ kind: "thinking", text });
+    this.show({ kind: "open", mode: action === "pause" ? "paused" : "typing" });
+  }
+
   stop(): void {
     this.chip.set(null);
   }
