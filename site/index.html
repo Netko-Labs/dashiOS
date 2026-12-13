@@ -8,19 +8,13 @@
     <meta name="theme-color" content="#01282a">
     <!-- Yuzu prints, native icon artwork and stills from dashiOS 60b15c1f. -->
     <link rel="icon" type="image/svg+xml" href="icons/dashi.svg">
-    <link rel="stylesheet" href="main.css">
-    <link rel="stylesheet" href="hero.css">
-    <link rel="stylesheet" href="tour.css">
-    <link rel="stylesheet" href="screens.css">
-    <link rel="stylesheet" href="dialogs.css">
-    <link rel="stylesheet" href="station.css">
-    <link rel="stylesheet" href="films.css">
-    <link rel="stylesheet" href="workflows.css">
-    <link rel="stylesheet" href="shortcuts.css">
-    <script src="main.js" defer></script>
-    <script src="screens.js" defer></script>
-    <script src="films.js" defer></script>
-    <script src="wallpapers.js" defer></script>
+    <link rel="stylesheet" href="main.css"><link rel="stylesheet" href="hero.css">
+    <link rel="stylesheet" href="tour.css"><link rel="stylesheet" href="screens.css">
+    <link rel="stylesheet" href="dialogs.css"><link rel="stylesheet" href="station.css">
+    <link rel="stylesheet" href="films.css"><link rel="stylesheet" href="workflows.css">
+    <link rel="stylesheet" href="shortcuts.css"><link rel="stylesheet" href="ask.css">
+    <script src="main.js" defer></script><script src="screens.js" defer></script>
+    <script src="films.js" defer></script><script src="wallpapers.js" defer></script>
   </head>
   <body>
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -30,8 +24,7 @@
       <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
       <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
       <symbol id="heart" viewBox="0 0 24 24"><path d="M20.5 4.8a5.5 5.5 0 0 0-7.8 0l-.7.8-.7-.8A5.52 5.52 0 0 0 3.5 13L12 21l8.5-8a5.6 5.6 0 0 0 0-8.2Z"/></symbol>
-      <symbol id="landscape" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><circle cx="8" cy="9.5" r="1.5"/><path d="m3.5 18.5 4.3-4.2a2 2 0 0 1 2.8 0l1.3 1.3m-2 2 6-6a2 2 0 0 1 2.8 0l2.8 2.8"/>
-      </symbol>
+      <symbol id="landscape" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><circle cx="8" cy="9.5" r="1.5"/><path d="m3.5 18.5 4.3-4.2a2 2 0 0 1 2.8 0l1.3 1.3m-2 2 6-6a2 2 0 0 1 2.8 0l2.8 2.8"/></symbol>
       <symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
       <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" stroke-width="2" fill="currentColor"/></symbol>
       <symbol id="pause" viewBox="0 0 24 24"><path d="M8.5 5v14m7-14v14" stroke-width="4"/></symbol>
@@ -96,9 +89,28 @@
         <div class="frame">
           <div class="key-top">
             <div><h2 id="keys-title">Type a little. Say the rest.</h2>
-              <p>Tap Super + Space for the Launcher. Hold it to talk to Dashi.</p></div>
+              <p>Tap Super + Space to open the Launcher. Hold it to talk to Dashi.</p></div>
             <div class="chord" aria-hidden="true"><kbd>Super</kbd> + <kbd>Space</kbd></div>
           </div>
+          <article id="ask" aria-label="AI in the Launcher">
+            <div class="examples" role="group" aria-label="Choose a Launcher example">
+              <span class="eyeline"><img src="icons/agents.svg" alt="">Launcher AI preview</span>
+              <button type="button" aria-pressed="true" aria-controls="conversation"><strong>Ask Dashi a question</strong><span>Type a question and press <b>Tab</b>. With your permission, Dashi can check your notes and answer right in the Launcher.</span></button>
+              <button type="button" aria-pressed="false" aria-controls="conversation"><strong>Dispatch an agent</strong><span>Follow up with a task, like making a packing list. While Dashi works, press <b>Super + Enter</b> to let it finish in the background.</span></button>
+            </div>
+            <div class="scene" id="conversation" data-loop="ask" role="img" aria-label="You ask what to bring to Saturday’s print workshop. Dashi reads your note and suggests a cotton shirt and an apron.">
+              <div class="thread" aria-hidden="true">
+                <div class="prompt">What should I bring to Saturday’s print workshop?</div>
+                <strong>Dashi</strong><div class="answer">Bring a cotton shirt and an apron. The studio provides ink and screens.</div>
+                <div class="reply"><span>Reply to Dashi</span><small>Esc · Close</small></div>
+              </div>
+              <div class="sheet" aria-hidden="true">
+                <div class="bar"><i></i><i></i><i></i><img src="icons/notes.svg" alt="">Notes</div>
+                <strong>Print workshop</strong><span>Studio 2 · 18 River Street</span><ul><li>Cotton shirt</li><li>Apron</li></ul>
+              </div>
+              <div class="notice" aria-hidden="true"><img src="icons/agents.svg" alt=""><div><b>Dashi</b><br>Saved your packing list in Notes.</div></div>
+            </div>
+          </article>
           <div class="pair">
             <article id="launcher">
               <div class="scene clouds" data-loop="launcher" role="img" aria-label="Launcher preview. Search for Notes, choose Bring here from Desktop 2, and the open sketch walk checklist slides into this desktop.">
@@ -136,7 +148,7 @@
         <div class="story-heading">
           <div><span class="eyeline"><img src="icons/toasti.svg" alt="">Toasti preview</span>
             <h2 id="browser-title">Send Dashi browsing.</h2></div>
-          <p>Type a request in the Launcher. While Dashi works, press <b>Super + Enter</b> to keep it going in the background. You’ll get a notification when it’s done.</p>
+          <p>Ask Dashi to find a class that fits your weekend. Your agent can filter listings, read the details and save the right one.</p>
         </div>
         <div class="browser-demo">
           <div class="desktop-film">
@@ -219,20 +231,13 @@
       <section class="faq frame" id="faq" aria-labelledby="faq-title">
         <h2 id="faq-title">Questions</h2>
         <div>
-          <details><summary>When can I try DashiOs?</summary>
-            <p>DashiOs is still in development. <button data-wishlist aria-haspopup="dialog" aria-controls="wishlist">Join the wishlist</button> for a launch announcement.</p></details>
-          <details><summary>Can I use DashiOs without AI?</summary>
-            <p>Yes. Open apps, tile windows, and run commands directly from the keyboard. You can leave agents disconnected and Voice turned off.</p></details>
-          <details><summary id="privacy">What stays on my computer?</summary>
-            <p>Dashi recognizes speech, turns it into text, and reads answers aloud on your computer. If you send a request to an AI agent, the provider you choose may process that request online.</p></details>
-          <details><summary>What does Dashi mean?</summary>
-            <p>Dashi is a Japanese stock that brings out the flavor of the ingredients in a dish. That’s what we want from a desktop, too. It should quietly support the work you came to do.</p></details>
-          <details><summary>Which apps come with DashiOs?</summary>
-            <p>Files, Notes, Calendar, Preview, Text Editor, Calculator, Terminal and Activity Monitor come with the desktop. Open Packages to find more apps, manage add-ons and check for updates.</p></details>
-          <details><summary>Which Linux apps can I run?</summary>
-            <p>DashiOs runs Wayland apps and supports older X11 apps through Xwayland. You can install apps from Flathub alongside native apps like Files, Notes, and Terminal.</p></details>
-          <details><summary>How can I contribute?</summary>
-            <p>Start with the <a href="https://github.com/Netko-Labs/dashiOS/blob/release/0.10.0/docs/architecture.md">architecture guide</a> for the Rust compositor and TypeScript shell. You can also <a href="https://github.com/Netko-Labs/dashiOS/issues">report a bug on GitHub</a>.</p></details>
+          <details><summary>When can I try DashiOs?</summary><p>DashiOs is still in development. <button data-wishlist aria-haspopup="dialog" aria-controls="wishlist">Join the wishlist</button> for a launch announcement.</p></details>
+          <details><summary>Can I use DashiOs without AI?</summary><p>Yes. Open apps, tile windows, and run commands directly from the keyboard. You can leave agents disconnected and Voice turned off.</p></details>
+          <details><summary id="privacy">What stays on my computer?</summary><p>Dashi recognizes speech, turns it into text, and reads answers aloud on your computer. If you send a request to an AI agent, the provider you choose may process that request online.</p></details>
+          <details><summary>What does Dashi mean?</summary><p>Dashi is a Japanese stock that brings out the flavor of the ingredients in a dish. That’s what we want from a desktop, too. It should quietly support the work you came to do.</p></details>
+          <details><summary>Which apps come with DashiOs?</summary><p>Files, Notes, Calendar, Preview, Text Editor, Calculator, Terminal and Activity Monitor come with the desktop. Open Packages to find more apps, manage add-ons and check for updates.</p></details>
+          <details><summary>Which Linux apps can I run?</summary><p>DashiOs runs Wayland apps and supports older X11 apps through Xwayland. You can install apps from Flathub alongside native apps like Files, Notes, and Terminal.</p></details>
+          <details><summary>How can I contribute?</summary><p>Start with the <a href="https://github.com/Netko-Labs/dashiOS/blob/release/0.10.0/docs/architecture.md">architecture guide</a> for the Rust compositor and TypeScript shell. You can also <a href="https://github.com/Netko-Labs/dashiOS/issues">report a bug on GitHub</a>.</p></details>
         </div>
       </section>
     </main>
@@ -258,14 +263,8 @@
     <dialog id="viewer" aria-label="DashiOs desktop tour">
       <div class="viewer-bar">
         <div class="viewer-title" aria-live="polite" aria-atomic="true"><strong></strong><span></span></div>
-        <a id="original" target="_blank" rel="noopener" aria-label="Open original screenshot in a new tab">
-          <span>Open original</span><svg aria-hidden="true"><use href="#external"/></svg>
-        </a>
-        <button class="round glass" id="zoom" aria-label="Zoom screenshot" aria-pressed="false" aria-controls="stage">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5M6.5 10h7"/><path d="M10 6.5v7"/>
-          </svg>
-        </button>
+        <a id="original" target="_blank" rel="noopener" aria-label="Open original screenshot in a new tab"><span>Open original</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+        <button class="round glass" id="zoom" aria-label="Zoom screenshot" aria-pressed="false" aria-controls="stage"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5M6.5 10h7"/><path d="M10 6.5v7"/></svg></button>
         <form method="dialog"><button class="round glass" aria-label="Close tour"><svg aria-hidden="true"><use href="#close"/></svg></button></form>
       </div>
       <div class="stage" id="stage"></div>

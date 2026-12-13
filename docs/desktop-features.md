@@ -8,18 +8,19 @@ This inventory covers the [Yuzu development build, 60b15c1f](https://github.com/
 
 | Show the user doing this | What makes it a Dashi feature | Evidence |
 | --- | --- | --- |
+| Ask Dashi a question in the Launcher | Type “What should I bring to Saturday’s print workshop?” and press Tab. With permission, Dashi can read your workshop note and answer in the Launcher. | [Launcher conversation][conversation] · [Notes tools][note-tools] |
+| Dispatch an agent from the same conversation | Follow up with “Make a packing list in Notes. Include the studio address.” While the agent works, press Super + Enter. A notification tells you when the checklist is ready. | [Background work][conversation] · [Create a checklist][note-tools] |
 | Turn a note into a calendar event | Ask Dashi to find the workshop in Notes, put it on Calendar and set a reminder 30 minutes before it starts. | [Notes tools][note-tools] · [Calendar tools][event-tools] |
 | Pull an open Notes window from Desktop 2 onto the current desktop | Search for Notes and use Alt + Enter to bring the existing window here. Enter alone switches to it. | [Launcher actions test][verbs] |
 | Say “First, sketch the moon. Second, mix the ink. Third, pull a print.” | Dictation places three numbered lines at the cursor. The speech model runs locally. | [List tests][lists] |
 | Ask an agent to find Saturday’s print workshop and save it | Watch a page filter, open the right class and save it. The example uses a local gallery with fictional events. | [Browser tools][tools] |
 | Turn a one-off command into a personal shortcut | Find New Note with Notes running, open Actions and assign a chord or an alias. | [Actions][actions] |
-| Keep working on a document while Dashi looks something up | During a request, press Super + Enter to continue in the background. Dashi notifies you when the task finishes. | [Conversation tests][conversation] |
 
-The web previews reconstruct the Launcher and dictation interactions. The Toasti frame is a design preview around a recorded browser workflow. A native Toasti integration remains unverified. Notes uses a VM recording. Motion added to the seven prints belongs to the website.
+The web previews illustrate the Launcher conversation, background task and dictation with fictional examples. They send no requests to agents. The Toasti frame is a design preview around a recorded browser workflow. A native Toasti integration remains unverified. The separate Notes demo shows someone editing a checklist in a VM. Motion added to the seven prints belongs to the website.
 
 ## Launcher
 
-Tap **Super + Space**. The top result determines what Enter does. **Super + K** or a right-click shows the other actions for that result. Esc backs out of a scope.
+Tap **Super** or **Super + Space**. The top result determines what Enter does. **Super + K** or a right-click shows the other actions for that result. Esc backs out of a scope.
 
 | Result or command | What it does |
 | --- | --- |
@@ -32,8 +33,10 @@ Tap **Super + Space**. The top result determines what Enter does. **Super + K** 
 | Quicklinks and search | Give a website a query template, alias or key. Pick fallback searches for unmatched text. The launcher also supports search providers and custom script actions. |
 | Personalization | Set or change an alias or shortcut, inspect conflicts, copy a command address or reset the learned ranking for one result or all results. |
 | Extensions | Browse, filter and act on results in lists, grids, forms and detail views. The Emoji example copies or pastes a symbol. GitHub searches repositories, lists open pull requests, shows details and offers an issue form. |
-| Ask Dashi | With a compatible agent or model configured, press Tab to ask a question. Follow the streamed response, answer a clarification, approve a step or continue a conversation started by voice. |
-| Keep working on it | While a request runs, Super + Enter continues it in the background and Super + Esc stops it. See running jobs, recent activity and undo for supported settings changes. The empty Launcher puts pending questions first. |
+| Ask Dashi | Choose a compatible model or agent in Settings. Type a question or task and press Tab, or press Enter when Ask Dashi is selected. Watch the answer appear in the Launcher. Ask a follow-up, approve a step or continue a conversation started by voice. |
+| Keep working on it | Once Dashi starts a task, Super + Enter lets the agent finish in the background and Super + Esc stops it. Dashi notifies you when it finishes. Open the Agents panel with Alt + Super + A to review questions or stop a task. The empty Launcher puts pending questions first. You can also review recent activity and undo supported settings changes. |
+
+**When the shortcut changes.** In the initial results, Super + Enter can search the web when the Launcher offers that option. Once Dashi is working in a conversation, the same shortcut sends the task to the background. [Search choices][ask-results] · [Conversation tests][conversation] · [Agents panel][agent-keys]
 
 [Launcher sources][launcher] · [Verbs and key bindings][verbs] · [Answer tests][answers] · [Extensions][extensions] · [Action registry][actions]
 
@@ -145,6 +148,8 @@ Dashi’s key design choice is a shared action registry. The Launcher, custom sh
 [launcher]: https://github.com/Netko-Labs/dashiOS/tree/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/src/launcher
 [tools]: https://github.com/Netko-Labs/dashiOS/tree/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/src/agents/tools/lib
 [registry]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/src/agents/tools/registry.ts
+[ask-results]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/test/launcher-agents.test.tsx
+[agent-keys]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/test/agents-panel-keys.test.tsx
 [conversation]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/test/launcher-talk.test.tsx
 [dictation]: https://github.com/Netko-Labs/dashiOS/tree/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/src/dictation
 [keys]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/src/shared/pill/keys.ts

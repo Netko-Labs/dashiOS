@@ -119,6 +119,8 @@ test("inline demos loop silently, with stills and no player controls", async () 
   expect(videos.sort()).toEqual(["browser", "notes"]);
   expect(html).toContain('data-loop="voice"');
   expect(html).toContain('data-loop="launcher"');
+  expect(html).toContain('data-loop="ask"');
+  expect(html.match(/aria-controls="conversation"/g)).toHaveLength(2);
   expect(html).toContain("icons/toasti.svg");
   for (const key of videos) {
     const poster = await handle(new Request(new URL(`/films/${key}.webp`, url).href));

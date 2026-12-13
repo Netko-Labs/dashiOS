@@ -64,27 +64,78 @@ function voicePreview(scene) {
   };
 }
 
-// These previews are illustrated sequences. They never ask for a microphone or capture keys.
-function illustration(scene) {
-  const launcher = scene.dataset.loop === "launcher";
-  const paint = launcher ? searchPreview(scene) : voicePreview(scene);
-  const duration = launcher ? 7200 : 8600;
-  let elapsed = 0;
-  let timer;
-  return (run) => {
-    scene.toggleAttribute("data-running", run);
-    if (!run) {
-      clearInterval(timer);
-      return;
+// One conversation, from the answer to a follow-up that can run in the background.
+function askPreview(scene, playRange) {
+  const [ask, dispatch] = document.querySelectorAll("#ask button");
+  const prompt = scene.querySelector(".prompt");
+  const answer = scene.querySelector(".answer");
+  const hint = scene.querySelector(".reply small");
+  const question = prompt.textContent;
+  const reply = answer.textContent;
+  const description = scene.getAttribute("aria-label");
+  const followUp = 7.4;
+  const finished = 12;
+  ask.addEventListener("click", () => playRange(0, 4.5));
+  dispatch.addEventListener("click", () => playRange(followUp, finished));
+  return (time) => {
+    const task = time >= followUp;
+    const stage = !task ? "ask" : time < 10.4 ? "work" : time < finished ? "away" : "done";
+    if (scene.dataset.stage !== stage) {
+      scene.dataset.stage = stage;
+      ask.setAttribute("aria-pressed", String(!task));
+      dispatch.setAttribute("aria-pressed", String(task));
+      prompt.textContent = task ? "Make a packing list in Notes. Include the studio address." : question;
+      hint.textContent = stage === "work" ? "Super + Enter · Keep working on it" : "Esc · Close";
+      scene.setAttribute(
+        "aria-label",
+        task
+          ? "You ask Dashi to make a packing list with the studio address. The agent works in the background and notifies you when the checklist is ready in Notes."
+          : description,
+      );
     }
-    const start = performance.now() - elapsed;
-    function tick() {
-      elapsed = (performance.now() - start) % duration;
-      paint(elapsed / 1000);
-    }
-    tick();
-    timer = setInterval(tick, 100);
+    let text = "Reading your workshop note…";
+    if (stage === "ask" && time >= 1.2) text = reply.slice(0, Math.ceil((time - 1.1) * 30));
+    if (stage === "work") text = "Creating a checklist in Notes…";
+    if (stage === "away") text = "Working on its own now. You can follow along in the menu bar.";
+    if (answer.textContent !== text) answer.textContent = text;
   };
+}
+
+// Illustrated sequences never request access to a microphone, an agent or the keyboard.
+function illustration(scene) {
+  const [duration, preview] = {
+    ask: [17.2, askPreview],
+    launcher: [7.2, searchPreview],
+    voice: [8.6, voicePreview],
+  }[scene.dataset.loop];
+  const paint = preview(scene, playRange);
+  let elapsed = 0;
+  let end = null;
+  let start;
+  let timer;
+  function tick() {
+    const seconds = (performance.now() - start) / 1000;
+    elapsed = end === null ? seconds % duration : Math.min(seconds, end);
+    paint(elapsed);
+    if (elapsed === end) clearInterval(timer);
+  }
+  function play(run) {
+    clearInterval(timer);
+    scene.toggleAttribute("data-running", run);
+    if (!run || elapsed === end) return;
+    start = performance.now() - elapsed * 1000;
+    timer = setInterval(tick, 100);
+    tick();
+  }
+  // An explicit choice holds the result until another example is picked.
+  function playRange(from, until) {
+    const run = scene.hasAttribute("data-running");
+    end = until;
+    elapsed = run ? from : until;
+    if (run) play(true);
+    else paint(elapsed);
+  }
+  return play;
 }
 
 window.observeDemos = function observeDemos() {
