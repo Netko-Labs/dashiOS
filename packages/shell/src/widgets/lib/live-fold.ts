@@ -8,8 +8,9 @@
 import type { OnAirItem, TallyView } from "../../tally/index.ts";
 
 /** Which tally items are live cards at the top of the area (music and events stay in their widgets when placed). */
-export function liveItems(view: TallyView, placedKinds: readonly string[]): OnAirItem[] {
+export function liveItems(view: TallyView, placedKinds: readonly string[], inlineTimer?: string | null): OnAirItem[] {
   const card = (item: OnAirItem): boolean => {
+    if (item.key === inlineTimer) return item.reason === "due" || item.key === view.pinned;
     if (item.key.startsWith("timer:") || item.key.startsWith("run:") || item.key.startsWith("ask:")) return true;
     if (item.key.startsWith("media:")) return !placedKinds.includes("media");
     if (item.key.startsWith("event:")) return !placedKinds.includes("calendar");

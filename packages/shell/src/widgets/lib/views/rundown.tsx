@@ -86,7 +86,7 @@ export function RundownWidget({ size }: { size: WidgetSize }) {
       </View>
       <Grow />
       <View style={{ flexDirection: "column", gap: SPACE.xs }}>
-        {rows.length === 0 ? (
+        {rows.length === 0 && hero.row !== null ? (
           <Words>Nothing else today</Words>
         ) : (
           rows.map((row) => <ReceiptRow key={`${row.source}${row.at}${row.title}`} row={row} hour24={hour24} />)

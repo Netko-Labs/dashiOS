@@ -5,7 +5,8 @@ import { Dots, Svg, View } from "@mirinjs/metal";
 import { useEffect, useMemo, useState } from "react";
 import { DotRow, dotsInset } from "../../../shared/inks/index.ts";
 import { useHostAbilities } from "../../../shared/metal/index.ts";
-import { useSecondTick } from "../../../tally/index.ts";
+import { useSecondTick } from "../../../shared/time/index.ts";
+
 import { useWidgetEnv } from "../../env.tsx";
 import { useCard } from "../../look.tsx";
 import { Btn, Grow, Head, Lab, Meta, NowTag, Title, Words } from "../../parts.tsx";

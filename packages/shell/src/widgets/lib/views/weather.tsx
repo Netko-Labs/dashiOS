@@ -1,11 +1,14 @@
 /** Weather (sapphire, CO-11): the temperature large; rain's hour; stale and down say so, the value then in the text. */
 
+import { SPACE } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
 import { useWidgetEnv } from "../../env.tsx";
 import { Glyph, Grow, Head, Lab, Meta, Num, Title, Words } from "../../parts.tsx";
 import type { WidgetSize } from "../../types.ts";
 import { ago, clockText, useSource } from "../data.ts";
 import { weatherLook } from "../sources/weather.ts";
+import { WidgetHeading } from "./heading.tsx";
+import { Foothills, WeatherArt } from "./weather-art.tsx";
 
 export function WeatherWidget({ size }: { size: WidgetSize }) {
   const { hub, now, hour24 } = useWidgetEnv();
@@ -23,6 +26,21 @@ export function WeatherWidget({ size }: { size: WidgetSize }) {
   const look = weatherLook(w.code);
   const rain = w.rainFrom === null ? "No rain soon" : `Rain from ${clockText(w.rainFrom, hour24)}`;
   const range = `H ${w.high}° · L ${w.low}°`;
+  if (size === "small")
+    return (
+      <>
+        <Foothills />
+        <WidgetHeading title={w.place} />
+        <View style={{ marginTop: SPACE.xs }}>
+          <Num value={String(w.temperature)} unit="°" size={40} />
+          <WeatherArt name={look.glyph} compact={String(w.temperature).length > 2} />
+        </View>
+        <View style={{ marginTop: SPACE.s }}>
+          <Title max={19}>{stale ? `Updated ${ago(w.at, now)}` : w.rainFrom === null ? look.words : rain}</Title>
+          <Meta>{stale ? "Weather unavailable" : range}</Meta>
+        </View>
+      </>
+    );
   if (size === "compact")
     return (
       <>
@@ -36,10 +54,7 @@ export function WeatherWidget({ size }: { size: WidgetSize }) {
     );
   return (
     <>
-      <Head
-        left={<Lab>{size === "wide" ? `${w.place} · ${look.words.toLowerCase()}` : w.place}</Lab>}
-        right={size === "wide" ? <Meta>{range}</Meta> : <Glyph name={stale ? "cloud" : look.glyph} size={15} tone={stale ? "secondary" : "mark"} />}
-      />
+      <Head left={<Lab>{size === "wide" ? `${w.place} · ${look.words.toLowerCase()}` : w.place}</Lab>} right={<Meta>{range}</Meta>} />
       <Grow />
       <Num value={String(w.temperature)} unit="°" size={76} plain={stale} />
       <Grow />

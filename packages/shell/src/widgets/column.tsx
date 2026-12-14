@@ -27,13 +27,14 @@ export function WidgetColumn({ placements, openerOf, decorate, testID = "widget-
   const extensions = useSource(env.hub?.extensions, []);
   const placed = packColumn(placements);
   const holderKind = env.tally.holder ? kindOfKey(env.tally.holder) : null;
-  // A holder drawn as a live card above does not put its widget on air too: timers, runs and asks are live cards.
+  // A due or pinned timer has its own live card at the top.
+  const timerAir = !!env.inlineTimer && env.tally.holder === env.inlineTimer && env.tally.pinned !== env.inlineTimer && env.tally.item?.reason !== "due";
   const onAir = holderKind === "media" || holderKind === "calendar" || holderKind === "weather";
   let shown = false;
   return (
     <View testID={testID} style={{ width: COLUMN_WIDTH, height: columnHeight(placed) }}>
       {placed.map((each) => {
-        const air = onAir && !shown && each.placement.kind === holderKind;
+        const air = !shown && each.placement.kind === holderKind && (onAir || (timerAir && each.placement.size === "small"));
         if (air) shown = true;
         const info = widgetInfo(
           each.placement.kind,

@@ -85,17 +85,18 @@ describe("the widgets' store", () => {
   test("adds, moves, resizes and removes, and keeps them in a file", () => {
     const path = join(mkdtempSync(join(tmpdir(), "widgets-")), "widgets.json");
     const store = new WidgetStore(path);
-    expect(store.getSnapshot().map((each) => each.kind)).toEqual(["rundown", "weather", "battery", "media"]);
-    const timer = store.add("timer", "small");
-    expect(timer?.id).toBe("w5");
-    store.move("w5", 0);
+    expect(store.getSnapshot().map((each) => each.kind)).toEqual(["calendar", "weather", "system", "notes", "timer"]);
+    const battery = store.add("battery", "small");
+    expect(battery?.id).toBe("w6");
+    store.move("w6", 0);
     store.update("w2", { size: "wide" });
     store.remove("w4");
     expect(new WidgetStore(path).getSnapshot().map((each) => `${each.kind}:${each.size}`)).toEqual([
-      "timer:small",
-      "rundown:large",
-      "weather:wide",
       "battery:small",
+      "calendar:wide",
+      "weather:wide",
+      "system:small",
+      "timer:small",
     ]);
     expect(readFileSync(path, "utf8")).toContain('"widgets"');
   });

@@ -181,14 +181,14 @@ export function Btn({
 }: {
   label?: string;
   icon?: GlyphName;
-  fill?: boolean;
+  fill?: boolean | "ink";
   round?: boolean;
   onPress?: () => void;
   testID?: string;
   grow?: boolean;
 }) {
   const c = useCard();
-  const inks: ButtonInks = { ink: c.ink, ground: CLEAR, edge: c.hairline, fill: c.fill, onFill: c.onFill };
+  const inks: ButtonInks = { ink: c.ink, ground: CLEAR, edge: c.hairline, fill: fill === "ink" ? c.ink : c.fill, onFill: fill === "ink" ? c.paper : c.onFill };
   const press = onPress ?? (() => {});
   const name = label ?? (icon ? (GLYPH_NAMES[icon] ?? icon) : "");
   const id = testID ?? `widget-button:${name}`;

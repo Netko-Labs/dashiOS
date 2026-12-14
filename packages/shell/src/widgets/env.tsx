@@ -15,6 +15,8 @@ export interface WidgetEnv {
   colours: WidgetColours;
   /** On the lock screen: nothing opens, private parts follow each instance's choice. */
   locked: boolean;
+  /** The small Timer already controls this countdown in the column. */
+  inlineTimer?: string | null;
   /** The kinds placed in this column (the Rundown leaves out what they show). */
   placedKinds: readonly string[];
   /** A press that opens something: the area closes first; on the lock screen it asks for the password ("Unlock to open Weather"). */

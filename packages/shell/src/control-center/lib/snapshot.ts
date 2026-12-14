@@ -21,6 +21,7 @@ import type { Laptop } from "../../laptop/start.ts";
 import { keyboardLight, type LaptopSnapshot, lightLabel } from "../../laptop/store.ts";
 import type { ModeSnapshot } from "../../power/modes/store.ts";
 import { type FlagsStore, useFlags } from "../../shared/control-center/index.ts";
+import type { SoundStore } from "../../sound/index.ts";
 import { type SystemStore, useSystem } from "../../system/store.ts";
 import type { ControlSnapshot } from "../catalog.ts";
 import { type DeviceStore, useDevices } from "../devices.ts";
@@ -34,6 +35,7 @@ function useStore<T>(store: { subscribe: (listener: () => void) => () => void; g
 
 export interface SnapshotSources {
   devices: DeviceStore;
+  sound?: SoundStore;
   flags: FlagsStore;
   system: SystemStore;
   bluetooth: BluetoothStore;
@@ -51,7 +53,7 @@ export interface SnapshotSources {
 /** The player Control Center reads and drives (CC-7): the widgets' `Media`. */
 export interface NowPlayingSource {
   subscribe(listener: () => void): () => void;
-  getSnapshot(): { title: string; artist: string; name: string; playing: boolean; art: string } | null;
+  getSnapshot(): { title: string; artist: string; name: string; playing: boolean; art: string; length?: number; position?: number; positionAt?: number } | null;
   command(member: "PlayPause" | "Next" | "Previous"): Promise<void>;
   /** Brings the player's window forward. */
   raise?(): Promise<void>;
@@ -61,7 +63,15 @@ export interface NowPlayingSource {
 export function nowPlaying(playing: ReturnType<NowPlayingSource["getSnapshot"]>): ControlSnapshot["playing"] {
   if (!playing) return null;
   const cover = playing.art.startsWith("file://") ? decodeURIComponent(playing.art.slice("file://".length)) : null;
-  return { title: playing.title, detail: [playing.artist, playing.name].filter((part) => part !== "").join(" · "), playing: playing.playing, cover };
+  const { length, position, positionAt } = playing;
+  const timeline = length && length > 0 && position !== undefined && positionAt !== undefined ? { timeline: { length, position, positionAt } } : {};
+  return {
+    ...timeline,
+    title: playing.title,
+    detail: [playing.artist, playing.name].filter((part) => part !== "").join(" · "),
+    playing: playing.playing,
+    cover,
+  };
 }
 
 /** The graphics tile's words, as the laptop row had them. */
@@ -96,6 +106,7 @@ export function useControlSnapshot(sources: SnapshotSources): ControlSnapshot {
   const light = machine?.laptop ? keyboardLight(machine) : null;
   const limit = sources.chargeLimit?.() ?? null;
   const mirror = useMirror(sources.mirror);
+  const output = useStore(sources.sound ?? null)?.outputs.find((item) => item.current)?.label;
   const playing = useStore(sources.media ?? null);
   const awake = useStore<KeepAwakeSnapshot>(sources.keepAwake ?? null);
   const now = useCountdownNow(awake?.until ?? null);
@@ -106,6 +117,7 @@ export function useControlSnapshot(sources: SnapshotSources): ControlSnapshot {
     bluetoothDevice: bluetooth?.mine.find((device) => device.connected)?.name ?? null,
     brightness: devices.brightness,
     volume: devices.volume,
+    ...(output ? { output } : {}),
     dnd: flags.dnd,
     dark: flags.dark,
     night: flags.night,

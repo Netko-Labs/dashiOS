@@ -1,6 +1,6 @@
 /**
  * Reading note files: which directory entries are notes, and the parsed notes,
- * cached while a file's size and mtime hold, so a scan reads only what changed.
+ * cached while a file's inode, size and mtime hold, so a scan reads only what changed.
  */
 
 import { type Dirent, readFileSync, statSync } from "node:fs";
@@ -12,8 +12,8 @@ import { MAX_NOTE_BYTES, type Note } from "../types.ts";
 export const isNoteFile = (entry: Dirent): boolean => entry.isFile() && !entry.name.startsWith(".") && /\.md$/i.test(entry.name);
 
 export class NoteCache {
-  /** Parsed files by path, valid while their size and mtime hold. */
-  private readonly entries = new Map<string, { mtimeMs: number; size: number; text: ReturnType<typeof parseNote> }>();
+  /** An atomic replacement can flip a single checkbox within the same timestamp. Its inode changes. */
+  private readonly entries = new Map<string, { ino: number; mtimeMs: number; size: number; text: ReturnType<typeof parseNote> }>();
 
   /** The note at `path`, a file named `file` in `folder`, as it is now; null when it is not a readable note file. */
   load(path: string, folder: string, file: string, pinned: ReadonlySet<string>): Note | null {
@@ -25,9 +25,9 @@ export class NoteCache {
     }
     if (!isRegularFile(path) || stat.size > MAX_NOTE_BYTES) return null;
     let cached = this.entries.get(path);
-    if (!cached || cached.mtimeMs !== stat.mtimeMs || cached.size !== stat.size) {
+    if (!cached || cached.ino !== stat.ino || cached.mtimeMs !== stat.mtimeMs || cached.size !== stat.size) {
       try {
-        cached = { mtimeMs: stat.mtimeMs, size: stat.size, text: parseNote(readFileSync(path, "utf8")) };
+        cached = { ino: stat.ino, mtimeMs: stat.mtimeMs, size: stat.size, text: parseNote(readFileSync(path, "utf8")) };
       } catch {
         return null;
       }

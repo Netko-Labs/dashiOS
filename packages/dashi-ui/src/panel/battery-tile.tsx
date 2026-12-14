@@ -6,6 +6,7 @@
  */
 
 import { Svg, Text, View } from "@mirinjs/metal";
+import { CHEVRON_RIGHT } from "../glyphs.ts";
 import { pill, SPACE, TYPE, WEIGHT } from "../theme/index.ts";
 import { useControlColors } from "./colors.ts";
 import { LimitBar } from "./parts.tsx";
@@ -56,6 +57,7 @@ export function BatteryTile({ look, onOpen }: { look: BatteryLook; onOpen: () =>
       <Text style={{ fontSize: TYPE.panel.body.size, fontWeight: WEIGHT.semibold, color: colors.offInk }}>{`${look.percent}%`}</Text>
       <LimitBar percent={look.percent} limit={look.limit} height={TILE.bar} />
       {look.time && <Text style={{ fontSize: TYPE.panel.body.size, color: colors.muted }}>{look.time}</Text>}
+      <Svg markup={CHEVRON_RIGHT} size={SPACE.inset} color={colors.muted} />
     </View>
   );
 }

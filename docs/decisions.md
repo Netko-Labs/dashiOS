@@ -14225,3 +14225,19 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   use the small surface. A focus or geometry change can reopen the layer.
 - **Undo** Route the active phases back to VoiceLine and open the bottom
   band alone. The service protocol and stored conversation stay unchanged.
+
+### D1622. Yuzu keeps daily controls and widgets within reach
+
+- **Date** 2026-12-14, branch `yuzu/control-center-widgets`.
+- **Choice** Use regular Frost for Control Center and paper glass for widgets.
+  Match the symbols in Settings and the current app icons. Give flat sliders
+  a heading that opens their page and keep the speaker’s mute target separate
+  from the drag track. A new widget column starts with the local week, Weather,
+  Activity, Notes and Timer. Preserve saved layouts on each machine.
+- **Why** The common actions fit where the person sees the state. A checklist
+  can be ticked without opening Notes. A countdown can be paused or reset
+  without opening another card. Other timers, pins and alarms stay visible.
+- **Cost** Each flat slider takes 16 more points. A note edit checks the
+  current file before saving. If it changed, the person needs to review it.
+- **Undo** Restore the previous tile measurements, widget views and defaults.
+  Existing placement files and Markdown notes keep their formats.

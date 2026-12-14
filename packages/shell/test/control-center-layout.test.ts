@@ -61,9 +61,15 @@ test("the default layout on a laptop packs as the Mochi grid draws it: every row
     "volume 0,4 4x1",
     "battery 0,5 4x1",
   ]);
-  // Six rows of 62 (the frames' tiles, D1000) with 8 between, inside 12 of padding: the 344 × 436 panel.
+  // Four regular rows and two labelled sliders, with five gaps and the outer padding.
   const placed = pack(shown(DEFAULT_LAYOUT, (id) => id !== "ethernet" && id !== "nowplaying"));
-  expect(gridHeight(placed) + 2 * GRID.padding).toBe(436);
+  expect(gridHeight(placed) + 2 * GRID.padding).toBe(468);
+  const volume = placed[8];
+  if (!volume) throw Error("Missing Sound tile");
+  expect(frameOf(volume, placed)).toEqual({ left: 0, top: 296, width: 320, height: 78 });
+  expect(tileAt(placed, 10, 372)).toBe("volume");
+  expect(tileAt(placed, 10, 377)).toBeNull();
+  expect(tileAt(placed, 10, 382)).toBe("battery");
   expect(frameOf({ col: 2, row: 0, cols: 1, rows: 3 })).toEqual({ left: 164, top: 0, width: 74, height: 202 });
 });
 
