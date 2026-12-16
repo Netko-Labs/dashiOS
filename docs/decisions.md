@@ -6820,6 +6820,8 @@ short words, as the rulebook is written.
 - **Cost:** a further window no longer follows the pointer to the other
   screen; ⌃❖ arrows or Window › Move to (D535) take it there.
 - **Undo:** `placement` back to the pointer's screen for every window.
+- **Changed by D1630:** an app's first window opens on the main display, its
+  X11 spot and memory carried there; the pointer's screen no longer decides.
 
 ### D531. The shell remembers each app's last window, and gives it to the app's next first window
 
@@ -6846,6 +6848,8 @@ short words, as the rulebook is written.
   resized to its last frame once it is placed (the app may still resize).
 - **Undo:** drop `Remembering` from `arrange/arrange.ts` (pass no memory); the
   file can stay, unread.
+- **Changed by D1630:** the memory's screen no longer decides: its place and
+  tile are carried to the main display.
 
 ### D532. Full screen comes back only when the person chose it
 
@@ -14241,3 +14245,28 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   current file before saving. If it changed, the person needs to review it.
 - **Undo** Restore the previous tile measurements, widget views and defaults.
   Existing placement files and Markdown notes keep their formats.
+
+### D1630. An app's first window opens on the main display
+
+- **Date:** 2026-12-16. `v10/external-screens`. The owner, with the laptop
+  and a 5K monitor: "apps are opening in the opposite window, no in the
+  principal" ("screen").
+- **Found:** three rules sent a first window to the other screen: an app's
+  remembered screen (D531) beat everything, so an app closed once on the
+  monitor opened there from then on; an X11 app's asked-for spot was kept
+  "on any screen" (D530), so Steam and others brought back their own; and
+  with neither, the screen the pointer was on when the window showed, which
+  for a slow app is not where it was opened.
+- **Decision (the lead's):** an app's first window (no parent, none of its
+  windows open) opens on the main display (`primary`, Settings › Displays;
+  the first screen when none is). Its memory still gives its size, its place
+  from the screen's top left and its tile, carried to the main display; an
+  X11 app's asked-for spot on another screen is carried there the same way.
+  Unchanged: a dialog over its parent, a further window beside its app's
+  front one (an X11 one at its own spot), an agent's window on its own
+  Desktop, windows going home when a screen returns. Changes D530 and D531;
+  design.html WI-9 and MS-4.
+- **Cost:** a person who works on the monitor drags or ⌃❖-arrows a new app's
+  window over, or makes the monitor the main display.
+- **Undo:** `placement` in `arrange/lib/placing.ts` back to `recall` by the
+  memory's screen and `activeUsable`, and X11 spots kept where asked.
