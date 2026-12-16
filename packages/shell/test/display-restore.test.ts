@@ -152,7 +152,8 @@ test("a scale change asks for the neighbour's new place in the same request", ()
 });
 
 test("every arrangement sent starts at 0,0, the screen on the left or above as well as right (Xwayland's root does, D1631)", () => {
-  const withTv = (x: number, y: number) => monitorsOf(outputsOf({ outputs: [laptop, output("HDMI-A-1", x, tvModes, { frame: { x, y, width: 3840, height: 2160 } })] }));
+  const withTv = (x: number, y: number) =>
+    monitorsOf(outputsOf({ outputs: [laptop, output("HDMI-A-1", x, tvModes, { frame: { x, y, width: 3840, height: 2160 } })] }));
   // To the left: the TV takes 0,0 and the laptop moves right of it.
   expect(settled({ outputs: [] }, withTv(-3840, 0)).outputs).toEqual([
     { name: "eDP-1", position: { x: 3840, y: 0 } },
