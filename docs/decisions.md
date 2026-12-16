@@ -14270,3 +14270,34 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   window over, or makes the monitor the main display.
 - **Undo:** `placement` in `arrange/lib/placing.ts` back to `recall` by the
   memory's screen and `activeUsable`, and X11 spots kept where asked.
+
+### D1631. Screens start at 0,0, and X11 always hears where its window is
+
+- **Date:** 2026-12-16. `v10/external-screens`. The owner: "steam is not
+  working when moved to the opposite screen".
+- **Found** (the owner's screens, read from the compositor: the monitor,
+  main, at x −2560, y −411; the panel at 0,0): `settle` keeps the main
+  display where it is, so a screen to its left or above sits at a negative x
+  or y, and `normalized()` was never called. Xwayland's root window starts at
+  0,0: in the VM, with the screen at −600,−300, an X11 window's clicks
+  arrived with the pointer held at the root's edge (root 0,0), so a click on
+  a GTK app's File menu pressed the button in the middle of the window
+  instead. Two more, found on the way: a new X11 window was told its frame's
+  top, not its own area below Dashi's title bar, so its menus opened a title
+  bar too high (`finish_placing` overwrote what `map_frame_at` had said);
+  and a plain drag moved an X11 window without telling X11, so its menus
+  opened where it had been, on the screen it left.
+- **Decision:** every arrangement the shell sends goes through `settled`,
+  which now moves the whole of it so its top left is 0,0 (saved arrangements
+  too, as they are restored); windows follow their screens as they shift
+  (screens-gone.ts). The compositor tells X11 the window's own area when it
+  is placed, and where it is whenever a drag ends.
+- **Leads that were wrong, or not this:** the fractional Xwayland scale on
+  a new menu (`new_override_redirect_window`) is real only when the largest
+  screen scale is fractional; the owner's is 2 (the monitor's). The scale
+  changing when the monitor is plugged in, and the `BadWindow` on
+  `ReparentWindow` in the host's log, were not reproduced.
+- **Cost:** the main display moves off 0,0 when a screen sits left of or
+  above it; nothing reads its place but the arrangement itself.
+- **Undo:** `settled` back to `settle` alone (X11 apps on such a screen
+  lose their clicks again); the two compositor lines are fixes, not choices.

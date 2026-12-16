@@ -151,6 +151,22 @@ test("a scale change asks for the neighbour's new place in the same request", ()
   ]);
 });
 
+test("every arrangement sent starts at 0,0, the screen on the left or above as well as right (Xwayland's root does, D1631)", () => {
+  const withTv = (x: number, y: number) => monitorsOf(outputsOf({ outputs: [laptop, output("HDMI-A-1", x, tvModes, { frame: { x, y, width: 3840, height: 2160 } })] }));
+  // To the left: the TV takes 0,0 and the laptop moves right of it.
+  expect(settled({ outputs: [] }, withTv(-3840, 0)).outputs).toEqual([
+    { name: "eDP-1", position: { x: 3840, y: 0 } },
+    { name: "HDMI-A-1", position: { x: 0, y: 0 } },
+  ]);
+  // Above: the laptop moves below it.
+  expect(settled({ outputs: [] }, withTv(0, -2160)).outputs).toEqual([
+    { name: "eDP-1", position: { x: 0, y: 2160 } },
+    { name: "HDMI-A-1", position: { x: 0, y: 0 } },
+  ]);
+  // To the right: already from 0,0, nothing to send.
+  expect(settled({ outputs: [] }, withTv(2880, 0)).outputs).toEqual([]);
+});
+
 test("the rate a screen runs is the nearest offered, not the first within 0.6 Hz", () => {
   // The VM's 1920 × 1200 offers 59.95 and 59.885 Hz and runs 59.885: Displays marked 59.95.
   expect(rateOf([59950, 59885], 59885)).toBe(59885);
