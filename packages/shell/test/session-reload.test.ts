@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readPidFile } from "../src/session/lib/pid-file.ts";
 import type { ProcReader } from "../src/session/lib/proc.ts";
 import { type ExitInfo, type RunningChild, Service, type ServiceDeps } from "../src/session/lib/service.ts";
-import { type ReloadDeps, reloadShell, STALE_APP_HOSTS, STALE_COMPOSITOR, staleLines } from "../src/session/reload.ts";
+import { type ReloadDeps, reloadShell, STALE_APP_HOSTS, STALE_COMPOSITOR, shellOf, staleLines } from "../src/session/reload.ts";
 import { until } from "./support/time.ts";
 
 /** A supervisor's world where SIGTERM ends a child at once and sleeps never pass on their own. */
@@ -92,6 +92,12 @@ describe("dashi-session reload-shell", () => {
     // The shell's own old hosts go with it: nothing to say.
     expect(staleLines(fakeProc({ 31: { exe: old, group: 20 } }), 10, 20)).toEqual([]);
     expect(staleLines(fakeProc({ 41: { exe: old, group: 41 } }), 10, 20)).toEqual([STALE_APP_HOSTS]);
+  });
+
+  test("finds the TV's shell as it does the desktop's", () => {
+    const proc = fakeProc({});
+    const television = { ...proc, read: (path: string) => (path === "/proc/20/cmdline" ? "bun\0/x/src/television/main.tsx\0" : proc.read(path)) };
+    expect([shellOf(proc, 10), shellOf(television, 10)]).toEqual([20, 20]);
   });
 
   test("signals the supervisor and waits for the new shell", async () => {

@@ -14,10 +14,11 @@ import { type NativeHostTransport, type NativeRoot, render } from "@mirinjs/meta
 import { activeScreen } from "../active-screen.ts";
 import type { Compositor } from "../compositor/index.ts";
 import { screensOf } from "../displays.ts";
+import { accountPicture, displayName, sessionUser } from "../shared/accounts/index.ts";
 import { spawnShellHost } from "../shared/metal/index.ts";
 import { runPower } from "../shutdown.ts";
 import { Attempts, type Verdict } from "./lib/attempts.ts";
-import { accountPicture, checkPassword, displayName, lockedUser } from "./lib/auth.ts";
+import { checkPassword } from "./lib/auth.ts";
 import { ClockColours } from "./lib/colours.ts";
 import { startDevCapture } from "./lib/dev-capture.ts";
 import { frostWriter } from "./lib/frost-file.ts";
@@ -49,6 +50,8 @@ export type LockCompositor = Pick<Compositor, "session" | "outputs" | "windows" 
 
 /** What the lock reads and tells besides the compositor (boot/system.ts). */
 export interface LockNeeds extends LookSources {
+  /** On a TV: a remote signs in with keys on the screen. */
+  keys?: boolean;
   /** The lock is up (true) or about to go (false): its own glass then (glass-style.ts), the idle clock's short pause. */
   locked?: (locked: boolean) => void;
   /** The Accessibility bead changed the person's settings (D1164): Text size, Increase contrast, Reduce transparency or motion. */
@@ -62,7 +65,7 @@ export class LockController {
   private unlocking = false;
   private syncing: Promise<void> = Promise.resolve();
   private stopScreens: (() => void) | null = null;
-  private readonly user = lockedUser();
+  private readonly user = sessionUser();
   private readonly attempts = new Attempts((password) => checkPassword(this.user, password));
   private name = this.user;
   private readonly scene = new LockScene();
@@ -171,6 +174,7 @@ export class LockController {
           waitMs={() => this.attempts.waitMs()}
           // The Dashi menu's own path: logind on a real session, refused anywhere else.
           onPower={(what) => runPower(what)}
+          keys={this.needs.keys === true}
           {...(this.needs.setAccess ? { onAccess: this.needs.setAccess } : {})}
         />
       </TextSelectionLook>,

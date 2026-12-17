@@ -11,7 +11,9 @@ use zbus::blocking::{Connection, MessageIterator, Proxy};
 use zbus::zvariant::{OwnedObjectPath, OwnedValue, Value};
 use zbus::{MatchRule, Message};
 
+use crate::Event;
 use crate::buttons::BUTTONS_REPORT;
+use crate::touch::TOUCH_REPORT;
 
 const BLUEZ: &str = "org.bluez";
 const BUS: &str = "org.freedesktop.DBus";
@@ -70,7 +72,7 @@ pub(crate) fn owner(connection: &Connection) -> Option<String> {
 }
 
 /// Send every signal from BlueZ to `signals`, from a thread of its own: the bus must be read while calls wait.
-pub(crate) fn listen(connection: &Connection, signals: Sender<Heard>) -> zbus::Result<()> {
+pub(crate) fn listen(connection: &Connection, signals: Sender<Event>) -> zbus::Result<()> {
     let from_bluez = MatchRule::builder()
         .msg_type(zbus::message::Type::Signal)
         .sender(BLUEZ)?
@@ -89,15 +91,15 @@ pub(crate) fn listen(connection: &Connection, signals: Sender<Heard>) -> zbus::R
                 .map_while(Result::ok)
                 .filter_map(|message| heard(&message))
             {
-                if signals.send(heard).is_err() {
+                if signals.send(Event::Heard(heard)).is_err() {
                     return;
                 }
             }
             // The reader is told; if it is gone too, there is nobody to tell.
-            let _ = signals.send(Heard {
+            let _ = signals.send(Event::Heard(Heard {
                 sender: String::new(),
                 signal: Signal::Closed,
-            });
+            }));
         });
     }
     Ok(())
@@ -207,31 +209,41 @@ pub(crate) fn reports(objects: &Objects, device: &str) -> Vec<(String, String)> 
         .collect()
 }
 
-/// Start the button reports of `device`; the characteristic they come from, or None when it has none.
+/// What a report says.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Says {
+    Buttons,
+    Touch,
+}
+
+/// Start the reports of `device` that are read; the characteristics they come from, with what each says.
 pub(crate) fn subscribe(
     connection: &Connection,
     objects: &Objects,
     device: &str,
-) -> zbus::Result<Option<String>> {
+) -> zbus::Result<Vec<(String, Says)>> {
+    let mut started = Vec::new();
     for (report, reference) in reports(objects, device) {
         let no_options: HashMap<&str, Value<'_>> = HashMap::new();
         let id: Vec<u8> = Proxy::new(connection, BLUEZ, reference, DESCRIPTOR)?
             .call("ReadValue", &(no_options,))?;
         // The report's ID, then its type: 1 is input.
-        if id == [BUTTONS_REPORT, 1] {
-            let started: zbus::Result<()> =
-                Proxy::new(connection, BLUEZ, report.clone(), CHARACTERISTIC)?
-                    .call("StartNotify", &());
-            // A bonded remote that came back may still be sending them.
-            if let Err(error) = started
-                && !already_started(&error)
-            {
-                return Err(error);
-            }
-            return Ok(Some(report));
+        let says = match id[..] {
+            [BUTTONS_REPORT, 1] => Says::Buttons,
+            [TOUCH_REPORT, 1] => Says::Touch,
+            _ => continue,
+        };
+        let answer: zbus::Result<()> =
+            Proxy::new(connection, BLUEZ, report.clone(), CHARACTERISTIC)?.call("StartNotify", &());
+        // A bonded remote that came back may still be sending them.
+        if let Err(error) = answer
+            && !already_started(&error)
+        {
+            return Err(error);
         }
+        started.push((report, says));
     }
-    Ok(None)
+    Ok(started)
 }
 
 fn already_started(error: &zbus::Error) -> bool {

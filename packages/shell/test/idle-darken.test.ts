@@ -1,0 +1,43 @@
+/** The remote's Power (docs/tv/design.md, "The remote"): the screen goes off at once, and the next input brings it back. */
+
+import { expect, test } from "bun:test";
+import type { CompositorEvent } from "../src/compositor/index.ts";
+import { type IdleHost, IdlePolicy } from "../src/idle.ts";
+import { fakeClockEachTest, settle } from "./support/time.ts";
+
+const clock = fakeClockEachTest();
+
+function idle() {
+  const power: boolean[] = [];
+  const asked: number[][] = [];
+  let hear: (event: CompositorEvent) => void = () => {};
+  const policy = new IdlePolicy({
+    power: async ({ on }: { on: boolean }) => void power.push(on),
+    idle: async ({ timeouts }: { timeouts: number[] }) => void asked.push(timeouts),
+    on: (listener: typeof hear) => {
+      hear = listener;
+      return () => {};
+    },
+  } as unknown as IdleHost);
+  return { policy, power, asked, input: () => hear({ event: "active" } as CompositorEvent) };
+}
+
+test("it turns the screens off and asks to hear of the next input, which lights them", async () => {
+  const { policy, power, asked, input } = idle();
+  await policy.darken();
+  expect([power, asked]).toEqual([[false], [[1]]]);
+  input();
+  await settle();
+  expect(power).toEqual([false, true]);
+});
+
+test("the press that lights them doesn't turn them off again; a later one does", async () => {
+  const { policy, power, input } = idle();
+  await policy.darken();
+  input();
+  await policy.darken();
+  expect(power).toEqual([false, true]);
+  await clock.advance(1_000);
+  await policy.darken();
+  expect(power).toEqual([false, true, false]);
+});

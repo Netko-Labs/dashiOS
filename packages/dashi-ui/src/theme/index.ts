@@ -125,6 +125,7 @@ export {
   scaled,
   setTextSizeSource,
   TEXT_SIZES,
+  TextSize,
   type TextSizeSource,
   useTextSize,
 } from "./text-size.ts";

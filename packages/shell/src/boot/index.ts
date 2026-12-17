@@ -7,6 +7,8 @@ export { startCapsule } from "./capsule.tsx";
 export { WARM_AFTER_LOGIN_MS, warmWhenWanted } from "./corrections.ts";
 export { startArranging, startDesktops, startOverview } from "./desktop.ts";
 export { startDictating } from "./dictation.ts";
+export { startScreens } from "./displays.ts";
+export { startHolds } from "./holds.ts";
 export { startInks } from "./inks.ts";
 export { startKeepAwakePiece } from "./keep-awake.ts";
 export { startKeys } from "./keys.ts";
@@ -19,7 +21,7 @@ export { closeOnLock, type OverlayKind, Screenshots, sheetOpener, startOverlays,
 export type { LateParts } from "./parts.ts";
 export { followCircumstances, startPersonaPiece } from "./persona.ts";
 export { Late, Services } from "./services.ts";
-export { connectCompositor, guardProcess, Screens, startLogin, startStores } from "./session.ts";
+export { connectCompositor, guardProcess, installEntries, installedVersion, Screens, startLogin, startStores } from "./session.ts";
 export { startSettingsApps, startSettingsWindows } from "./settings.ts";
 export { chooseRadios, startGuards, startSystemStores } from "./system.ts";
 export { startTalking } from "./voice.ts";

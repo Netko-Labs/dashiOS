@@ -3,8 +3,9 @@
 A spin of Dashi for a TV or a large display. It runs on a Mac mini M2 Pro and is
 driven from the sofa with an Apple TV Remote and nothing else.
 
-**Status: proposal, 2026-12-17.** Nothing here is built. No TV and no remote has been
-attached to the machine yet, so everything marked *to prove* is a plan, not a result.
+**Status, 2026-12-17.** Built, and seen working in the VM: the TV's own shell, its home and settings, the
+login and the lock worked with a remote, the remote's buttons and its trackpad. Sections that say "built"
+describe the code; the rest, and everything marked *to prove*, is a plan.
 
 - `mockup.html`: the screens, to click through (open it in a browser; arrow keys work).
 - `notes/`: the research behind this page, with sources: `remote.md`, `platform.md`,
@@ -53,66 +54,69 @@ On 2026-12-17 the A2854 paired here, and all thirteen buttons, touch and voice f
 command (`notes/remote.md`). Waking after an idle hour is *to prove*.
 
 **`dashi-remote`**, a small Rust system service, reads the paired remote across login and session
-changes (D1701; the buttons are built, touch is not). It listens only to a remote that is paired and trusted, and
+changes (D1701, D1710, built). It listens only to a remote that is paired and trusted, and
 only to BlueZ's own word for it. It splits what it reads:
 
 - **Clicks** become real key presses, from a virtual keyboard that can send only a fixed
   list of keys. They work in every app and in the login screen, with no round trip through the
   shell. They count as a person's hands for consent (`input-origin`,
   `docs/compositor-ipc.md`), which nothing an agent sends does.
-- **Touch** goes as raw positions over a private socket to the greeter or the shell in front,
-  never to apps. TypeScript turns it into steps, so thresholds stay out of Rust.
+- **Touch** is a trackpad, "Dashi Remote Trackpad", with the center button its click: the pointer's speed,
+  tapping and two fingers to scroll are libinput's. The TV's home asks for `steps` in its place on
+  `/run/dashi-remote/touch.sock`, and then a swipe is one to three presses of a direction. It holds for as
+  long as the connection does; with nobody asking it is a trackpad, at the login screen too.
 
-**Home, Back and Siri** are `held-keys`: the compositor already takes those before any app, full
-screen or not. No new compositor request is needed.
+**Home and Power** are bindings the compositor takes before any app, full screen or not. Siri does nothing yet.
 
 Target: the highlight moves within 90 ms of a swipe crossing its threshold (*to prove*).
 
 | Button | Press | Hold | Twice |
 | --- | --- | --- | --- |
-| Directions, or a swipe | One step; stops at the edge | Repeats | |
-| Center | Choose | | |
-| Back | One level up; from Home, to Ambient | | |
-| TV/Home | Home, from anywhere | Control Center | Switch apps |
+| Directions | One step; stops at the edge | Repeats | |
+| Swipe | On the home, up to three steps; in an app, the pointer | | |
+| Center | Choose; in an app, click | | |
+| Back | One level up; from the home, to its rest. In an app, Esc | | |
+| TV/Home | The home, from anywhere | Control Center (plan) | Switch apps (plan) |
 | Play/Pause | Play or pause, from anywhere | | |
-| Siri | Opens voice search, not listening | Listens while held | |
-| Volume, Mute | One owner: the TV or the mini, never both | Volume repeats | |
-| Power | "Turn off the screen?" | | |
+| Siri | Opens voice search, not listening (plan) | Listens while held (plan) | |
+| Volume, Mute | The mini's sound | Volume repeats | |
+| Power | The screen off; any press lights it again | | |
 
-Every hold and double press also has a place on screen. The press that wakes the screen does
-nothing else. Back and Home never approve anything.
+Every hold and double press will also have a place on screen. Back and Home never approve anything.
 
 **Without a keyboard.** The login screen finds and pairs the remote by itself, then asks for
 three pictured buttons to be sure it is yours. If the remote is lost, a restart offers a
 replacement, guarded by a recovery code. *To prove* before anyone relies on it.
 
-**Signing in** (D1700, D1702, built). The remote is enough, and a keyboard still works. Three scenes over one
-print, one press apart; Back goes the other way.
-
-1. **At rest:** the print sharp, the date and a 112-point clock on its quiet side, up to four tiles that only
-   tell, "Press any button to sign in". The words move a few points every minute, for OLED screens. The press
-   that wakes it does nothing else.
-2. **Welcome home:** a row of faces, five at a time; the home's tiles; Text size, Contrast, Restart and Shut
-   Down (the last two on a second press within three seconds). Up and Down go to what is nearest. A tile that
-   can't be worked has no ground and the ring passes it by.
-3. **The keys:** digits, an alphabet, and Shift, symbols, Space, Erase and Sign In. Center chooses; held, it
-   repeats Erase alone. Back takes the last character away, and from an empty field goes back to the faces.
-   After a wrong password the ring is at "a" again.
-
-Turning the TV off and on brings the login screen back at rest; the mini may start with no screen at all (D1704).
-
-A minute without a key goes back to rest and forgets what was typed. Letters from a real keyboard start the
-password from any scene, and Return then signs in. The `dashi-tv` package turns all this on; the desktop's login
-screen is untouched.
+**Signing in** (D1700, D1711, built). Dashi's own login screen, the same as the desktop's, laid out 540 points
+tall. Any direction, or Center, brings keys up at its foot: digits, an alphabet, Shift, symbols, Space, Erase and
+Sign In. That first press does nothing else. Center chooses; held, it repeats Erase alone. Back takes the last
+character away, and from an empty field puts the keys away. Left of the keys are the other people. The lock and
+an administrator's password have the same keys. The pointer works everything else on the screen (Accessibility,
+Restart, Shut Down, the session), and a real keyboard still types.
 
 - It is the account's own password: no second code to keep or to guess. The ring shows the room which letters
   are chosen. A short password of digits is quickest, and the weakest.
-- Accents and other alphabets are not on the keys. The choice of session isn't either: the last one used starts.
+- Accents and other alphabets are not on the keys.
 - Pairing a remote from the login screen is not built: pair it once with `bluetoothctl` (pair, then trust).
-- What follows is the desktop, which a remote can't work yet (step 4).
+- The mini may start with no screen at all (D1704).
 
-**The home** (D1703, built). `dashi-home` shows a few things from Home Assistant on the login screen, and works
-some of them before anyone signs in. `/etc/dashi/home.json`, root's alone (mode 0600), says which; restart the
+**The home** (D1708, built: `@dashi/ui/tv`, `src/television/`). What there is after signing in; there is no
+desktop behind it. One ring, moved by directions or a swipe; a pointer works too.
+
+- The house on top, then what plays, then the apps, those opened most first, then Settings, Restart and Shut
+  Down (the last two on a second press within three seconds).
+- An app opens over the whole screen. The TV button comes back, and the app goes on running: it has a dot, and
+  Close is below it, by Down. When an app's last window closes, the home is there.
+- Back from the home, or three minutes without a press, leaves the wallpaper, the date and a large clock. The
+  words move a few points every minute, for OLED screens.
+
+**Settings** (built). One list: up and down choose a line, left and right change it in place. The wallpaper, text
+size, when the screen turns off, contrast, motion, 24-hour time, where sound plays, automatic sign-in and the
+PIN, and the network and version to read. They are the desktop's settings, in the same file. Joining a Wi-Fi
+network is not there yet.
+
+**The house** (D1703, built). `dashi-home` shows a few things from Home Assistant, and works some of them. `/etc/dashi/home.json`, root's alone (mode 0600), says which; restart the
 service after changing it:
 
 ```json
@@ -130,7 +134,7 @@ service after changing it:
 
 The first five are shown. Lights and scenes can be worked, like the switch on the wall (`"control": false` stops
 that). A plug, a fan or a helper only with `"control": true`. Locks, doors, covers and heating only tell, whatever
-the file says. People, alarms and cameras are never shown. The token stays in the service: the login screen gets
+the file says. People, alarms and cameras are never shown. The token stays in the service: the TV's home gets
 names and states. When the hub stops answering, the tiles say so rather than what was last true. Without the file
 there are no tiles.
 
@@ -183,9 +187,10 @@ outside the middle 90 %.
 
 ## In the code
 
-- **A session, not a mode.** "Dashi TV" is a second session entry running
-  `packages/shell/src/tv/main.tsx`. It shares the supervisor, network, Bluetooth, sound, voice,
-  agents, vault, lock and settings stores. The desktop's start-up is untouched.
+- **A shell of its own, not a mode** (D1708, built). The session supervisor runs
+  `packages/shell/src/television/main.tsx` where the `dashi-tv` package is installed. It takes the settings,
+  screens, power, lock, password sheet, notifications and portal from the desktop shell's own pieces
+  (`src/boot/`); the desktop's bars, Spaces, launcher and agents never start.
 - **Directional focus goes in mirin.** Today an arrow goes to the previous or next member of
   a group (`focus/keys.rs`, `move_in_group`), whatever is beside it on screen. A new opt-in
   mode picks by position, remembers each row's place and scrolls it into view. The TV's controls
@@ -193,8 +198,7 @@ outside the middle 90 %.
 - **Video** is a separate GStreamer process that decodes and hands frames to a window through
   mirin's `Embed`, which exists for this. Whether 4K stays smooth that way is *to prove*; the
   fallback is a surface of its own for the video.
-- **Apps** run full screen, one at a time. Desktop apps and web pages get a pointer mode and a
-  smaller scale than 4, or nothing fits.
+- **Apps** fill the screen, one in front (D1708, built), at about 720 points tall (D1709); touch is the pointer.
 - **Packages:** a `dashi-tv` package over Aurora, which keeps its own kernel, firmware and Mesa.
   Unattended updates wait for a tested way back.
 
@@ -213,7 +217,7 @@ Each step is shown on the TV before the next starts. The risky ones are first.
 | 1 | `dashi` installs and shows a picture on ARM; an ARM VM for tests (the VM is done) | L | The login screen is on the TV |
 | 2 | `dashi-remote` (its buttons are done), pairing in the login screen | L | Cold start to a test grid with only the remote |
 | 3 | Playback | L | A 4K film for an hour, with captions, dropped frames counted |
-| 4 | The TV session: directional focus, Home, Ambient | L | Home, a long row, a sheet, and back to the same item |
+| 4 | The TV's shell (built): directional focus in mirin is left | L | Home, a long row, a sheet, and back to the same item |
 | 5 | Library, Now playing, Jellyfin, Control Center, search | L | Find and resume a film without a keyboard |
 | 6 | Other apps, pointer mode, voice, agents | L | Leave a game with Home; speak a search; refuse a request |
 
@@ -236,7 +240,7 @@ Reversible choices are made above. These are the owner's (`docs/decisions.md`, P
 
 1. **The promise:** a home display with your own media, not a streaming box.
 2. **Login.** Decided 2026-12-17: people sign in, with the remote ("Signing in", above).
-   Whether lights may be worked before anyone does is also yours: yes, for those you list.
+   The house is on the home, after signing in (D1711).
 3. **TV power:** buy a USB CEC adapter, reinstall with newer firmware, or use the TV's own remote.
 4. **The button table,** Home's hold and double press above all.
 5. **Children:** limits are only advice until each child has a separate account.

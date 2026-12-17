@@ -16,6 +16,7 @@ greetd
       │                             Rust: Wayland, DRM/KMS, libinput, Xwayland
       └─ session supervisor         Bun: systemd --user/D-Bus activation, restarts the shell
          └─ shell (src/main.tsx)    Bun: menu bar, Dock, sheets, Settings, system services
+            │                       (on a TV src/television/main.tsx: its home, no desktop)
             ├─ mirin-metal-host ×N  one per shell surface (layer-shell), draws React with sumi
             └─ apps/<name>/main.tsx Bun, one process per first-party app
                └─ mirin-metal-host  its window
@@ -36,10 +37,9 @@ systemd --user
   through greetd's IPC (PAM stays greetd's), starts the session they pick,
   and ends its compositor so greetd can hand over the screen. 0.1.0 borrowed
   SDDM in Weston's kiosk shell instead. With the `dashi-tv` package
-  (`/usr/share/dashi/tv`, or `DASHI_GREETER_TV=1`) it is a TV's
-  (`src/tv-view.tsx`, `@dashi/ui/tv`): laid out 540 points tall and worked
-  with a remote's directions, Center and Back (`docs/tv/design.md`, D1700,
-  D1702).
+  (`/usr/share/dashi/tv`, or `DASHI_GREETER_TV=1`) it is laid out 540 points
+  tall and a remote types the password on keys at its foot
+  (`docs/tv/design.md`, "Signing in"; D1700, D1711).
 - **dashi-session** (`session/dashi-session`) sets the environment (toolkits,
   locale, Flatpak exports, the user bus) and replaces itself with the
   compositor. Paths come from where it lives: an install prefix or a checkout.
@@ -58,7 +58,7 @@ systemd --user
   D1427). The supervisor writes its pid to `$XDG_RUNTIME_DIR/dashi-session.pid`
   (only the session that owns the display) and takes SIGUSR1 as "reload": it
   stops the shell as at logout (SIGTERM, its process group killed after 3 s)
-  and starts the installed `src/main.tsx` at once. That is not a crash: no
+  and starts the installed one at once. That is not a crash: no
   pause, no count, no giving up. Apps (their own process groups), their
   windows and the compositor stay; the shell's own Metal hosts go with it and
   come back from the installed binary. The command says, one line each, what
@@ -77,6 +77,12 @@ systemd --user
   order: each piece starts in `src/boot/` and registers how it stops as it
   starts (`boot/services.ts`), so on SIGTERM, or when its compositor or its
   menu bar goes, the shell stops everything in the reverse order it started.
+- **The TV's shell** (`src/television/main.tsx`, `docs/tv/design.md`, D1708)
+  runs in its place where `dashi-tv` is installed (`src/session/lib/shell-entry.ts`;
+  `DASHI_TV=1` or `0` says otherwise): the home, apps that fill the screen, the
+  remote's keys. It starts the pieces of `src/boot/` a session needs underneath
+  and none of the desktop's. A shell changes from one to the other at the next
+  login, not at a reload, when the supervisor is older than it.
 - **Apps** (`apps/*`) are separate Bun processes on the app kit (`apps/kit`),
   each with a Metal window, a control socket, and menus served to the shell.
   A close from outside (the close control, ❖W, ❖Q, the Dock's Quit, logging
@@ -120,12 +126,13 @@ systemd --user
   answers for the PIN in `sudo`'s and polkit's stacks. Nothing of it runs
   between questions.
 - **dashi-remote** (`crates/dashi-remote`, `docs/tv/design.md`) is a system
-  service with its own user: it hears a paired Siri Remote's buttons through
-  BlueZ and presses keys on a virtual keyboard that has thirteen keys and no
-  others (D1701). It runs from boot, so the login screen has it.
+  service with its own user: it hears a paired Siri Remote through BlueZ, and
+  presses keys on a virtual keyboard that has thirteen keys and no others
+  (D1701). Its touch is a virtual trackpad, or arrow keys while the TV's home
+  asks for them (D1710). It runs from boot, so the login screen has it.
 - **dashi-home** (`packages/home`, `docs/tv/design.md`) is a system service
   with its own user: it alone holds the Home Assistant token, and gives the
-  TV's login screen the few tiles `/etc/dashi/home.json` names, over
+  TV's home the few tiles `/etc/dashi/home.json` names, over
   `/run/dashi-home/home.sock` (D1703).
 - **dashi-voice** (`crates/dashi-voice`, `docs/voice.md`) is Dashi's voice:
   a user service, socket-activated on `$XDG_RUNTIME_DIR/dashi-voice.sock`
@@ -379,8 +386,9 @@ decisions.md D1520 to D1529.
 | shell → screen recorder | wf-recorder, spawned while recording (⇧❖5, `record_screen`); allowed screencopy only then (`screencopy-clients`) | `src/recorder/` |
 | PAM, bridge, shell ↔ vault | `/run/dashi-secretd/socket`, newline JSON; callers checked by uid and cgroup | `docs/secrets.md` |
 | shell → PIN, automatic sign-in | `pkexec dashi-signin`, a PIN on stdin; `dashi-signin status` as JSON | `docs/signin.md` |
-| login screen ↔ the home | `/run/dashi-home/home.sock`, newline JSON: the whole picture out, a tile's id in; the greeter's user only | `packages/home/src/protocol.ts` |
-| dashi-remote → the compositor | a uinput keyboard, "Dashi Remote", read by libinput as any other | `crates/dashi-remote/src/buttons.rs` |
+| the TV's shell ↔ the house | `/run/dashi-home/home.sock`, newline JSON: the whole picture out, a tile's id in; anyone on this computer | `packages/home/src/protocol.ts` |
+| dashi-remote → the compositor | a uinput keyboard, "Dashi Remote", and a trackpad, "Dashi Remote Trackpad", read by libinput as any other | `crates/dashi-remote/src/buttons.rs`, `pad.rs` |
+| the TV's shell → dashi-remote | `/run/dashi-remote/touch.sock`: a line, `pointer`, `steps` or `nothing`, that holds while the connection does | `crates/dashi-remote/src/asked.rs` |
 | shell ↔ voice | `$XDG_RUNTIME_DIR/dashi-voice.sock`, newline JSON (requests, replies, events); callers checked by uid and cgroup | `docs/voice.md` |
 | app ↔ vault | D-Bus session bus: `org.freedesktop.secrets`, `org.freedesktop.impl.portal.Secret` (dashi-secret-bridge) | `docs/secrets.md` |
 | dashi-agent ↔ shell, token proxy | `$XDG_RUNTIME_DIR/dashi-tokens.sock`, one JSON line each way, held while the agent runs; then the sandbox's CONNECTs on its own `proxy.sock` | `docs/secrets.md` |

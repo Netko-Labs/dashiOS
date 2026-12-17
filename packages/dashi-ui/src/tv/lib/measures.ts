@@ -1,5 +1,5 @@
 /**
- * The TV's login screen in points (docs/tv/design.md, "Signing in"): 960 × 540 whatever the screen, read from three
+ * The TV's home in points (docs/tv/design.md, "The home screen"): 960 × 540 whatever the screen, read from three
  * metres. Words are TYPE's roles at the text size in use; these are the rest.
  */
 
@@ -12,12 +12,30 @@ export const TV = {
   ring: 3,
   /** At rest: how tall the clock's figures stand. */
   clock: 112,
-  face: { size: 112, pitch: 152, shown: 5, more: 28 },
-  tile: { width: 164, height: 60, gap: SPACE.inset, shown: 5, glances: 4, disc: 36, glyph: 20, radius: RADIUS.inkCard },
+  tile: { width: 164, height: 60, gap: SPACE.inset, disc: 36, glyph: 20, radius: RADIUS.inkCard },
   system: { height: 36, gap: SPACE.inset, glyph: 16 },
-  signing: { face: 96, width: 300, field: 44, dot: 9 },
-  key: { width: 40, height: 44, gap: SPACE.s },
+  /** The home (home.tsx): its apps, what plays, the person's face. */
+  app: { icon: 60, pitch: 96, dot: 4, close: 24 },
+  /** A line of the settings, as many as show at once, and how wide they are. */
+  line: { height: 40, shown: 8, width: 560, gap: SPACE.xs },
+  player: { height: 76, art: 52, disc: 44, glyph: 18 },
+  person: 44,
+  /** Every row of the home starts at one left edge and is this wide: five tiles. */
+  row: 5 * 164 + 4 * SPACE.inset,
 } as const;
+
+/**
+ * The words' size on a TV to begin with: the smallest is 15 points. A person's larger one is kept up to `most`, past
+ * which the home's rows no longer fit.
+ */
+export const TV_TEXT_SIZE = { least: 1.15, most: 1.3 } as const;
+
+/** The screen TV's measures are for; `tvPoint` is the largest point that fits it on a surface. */
+const SCREEN = { width: 960, height: 540 } as const;
+export const tvPoint = (surface: { width: number; height: number }): number => Math.min(surface.width / SCREEN.width, surface.height / SCREEN.height);
+
+/** How many of a row show at once; the rest are a step away. */
+export const SHOWN = { tiles: 5, glances: 4, apps: 9 } as const;
 
 /** At rest the words move a little every minute, so a screen left on doesn't keep their shape. */
 const DRIFT: readonly { x: number; y: number }[] = [

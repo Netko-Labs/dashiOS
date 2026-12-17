@@ -6,10 +6,11 @@
 import { Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { BULB, CLOUD, DOOR, GAUGE, LOCK, MOVEMENT, PLUG, SCENE, THERMOMETER } from "../../glyphs.ts";
-import { CLEAR, type LoginColors, ON_COLOUR, pill, type RistrettoName, SPACE, scaled, toneOf, useTextSize, useType, WEIGHT } from "../../theme/index.ts";
+import { CLEAR, type LoginColors, ON_COLOUR, pill, type RistrettoName, toneOf, useType, WEIGHT } from "../../theme/index.ts";
 import type { TvTile, TvTileKind } from "../types.ts";
-import { TV } from "./measures.ts";
+import { SHOWN } from "./measures.ts";
 import { Ring } from "./ring.tsx";
+import { useTv } from "./unit.tsx";
 
 const LOOKS: Readonly<Record<TvTileKind, { glyph: string; lit: RistrettoName }>> = {
   light: { glyph: BULB, lit: "yellow" },
@@ -25,24 +26,27 @@ const LOOKS: Readonly<Record<TvTileKind, { glyph: string; lit: RistrettoName }>>
 
 export interface TilesProps {
   tiles: readonly TvTile[];
+  /** The first of this row (0): the home has two. */
+  first?: number;
   /** The one with the ring. */
   at: number | null;
   colors: LoginColors;
   onPress: (index: number) => void;
 }
 
-export function Tiles({ tiles, at, colors, onPress }: TilesProps): ReactNode {
-  if (tiles.length === 0) return null;
+export function Tiles({ tiles, first = 0, at, colors, onPress }: TilesProps): ReactNode {
+  const { tv } = useTv();
+  if (tiles.length <= first) return null;
   return (
-    <View testID="tv-home" style={{ flexDirection: "row", gap: TV.tile.gap }}>
-      {tiles.slice(0, TV.tile.shown).map((tile, index) => (
+    <View testID={first === 0 ? "tv-home" : "tv-home-more"} style={{ flexDirection: "row", gap: tv.tile.gap }}>
+      {tiles.slice(first, first + SHOWN.tiles).map((tile, offset) => (
         <Tile
           key={tile.id}
           tile={tile}
-          lit={at === index}
+          lit={at === first + offset}
           ground={tile.acts ? colors.button : CLEAR}
           colors={colors}
-          onPress={tile.acts ? () => onPress(index) : undefined}
+          onPress={tile.acts ? () => onPress(first + offset) : undefined}
         />
       ))}
     </View>
@@ -51,10 +55,11 @@ export function Tiles({ tiles, at, colors, onPress }: TilesProps): ReactNode {
 
 /** At rest the tiles only tell: the first few with something to say, each on a wash of its own over the sharp print. */
 export function Glances({ tiles, colors }: Pick<TilesProps, "tiles" | "colors">): ReactNode {
-  const telling = tiles.filter((tile) => tile.kind !== "scene").slice(0, TV.tile.glances);
+  const { tv } = useTv();
+  const telling = tiles.filter((tile) => tile.kind !== "scene").slice(0, SHOWN.glances);
   if (telling.length === 0) return null;
   return (
-    <View testID="tv-glances" style={{ flexDirection: "row", gap: TV.tile.gap }}>
+    <View testID="tv-glances" style={{ flexDirection: "row", gap: tv.tile.gap }}>
       {telling.map((tile) => (
         <Tile key={tile.id} tile={{ ...tile, acts: false }} lit={false} ground={colors.ground} colors={colors} onPress={undefined} />
       ))}
@@ -72,7 +77,7 @@ interface TileProps {
 
 function Tile({ tile, lit, ground, colors, onPress }: TileProps): ReactNode {
   const type = useType();
-  const size = useTextSize();
+  const { tv, space, tall } = useTv();
   const look = LOOKS[tile.kind];
   return (
     <View
@@ -82,27 +87,27 @@ function Tile({ tile, lit, ground, colors, onPress }: TileProps): ReactNode {
       accessibilityState={{ selected: lit }}
       {...(onPress ? { onPress } : {})}
       style={{
-        width: TV.tile.width,
-        height: scaled(TV.tile.height, size),
-        paddingHorizontal: SPACE.inset,
-        borderRadius: TV.tile.radius,
+        width: tv.tile.width,
+        height: tall(tv.tile.height),
+        paddingHorizontal: space.inset,
+        borderRadius: tv.tile.radius,
         flexDirection: "row",
         alignItems: "center",
-        gap: SPACE.gap,
+        gap: space.gap,
         backgroundColor: ground,
       }}
     >
       <View
         style={{
-          width: TV.tile.disc,
-          height: TV.tile.disc,
-          borderRadius: pill(TV.tile.disc),
+          width: tv.tile.disc,
+          height: tv.tile.disc,
+          borderRadius: pill(tv.tile.disc),
           alignItems: "center",
           justifyContent: "center",
           backgroundColor: tile.on ? toneOf(look.lit, true).knob : colors.button,
         }}
       >
-        <Svg markup={look.glyph} size={TV.tile.glyph} color={tile.on ? ON_COLOUR : colors.muted} />
+        <Svg markup={look.glyph} size={tv.tile.glyph} color={tile.on ? ON_COLOUR : colors.muted} />
       </View>
       <View style={{ flex: 1, flexDirection: "column" }}>
         <Text numberOfLines={1} style={{ fontSize: type.body.size, lineHeight: type.body.line, fontWeight: WEIGHT.semibold, color: colors.ink }}>
@@ -112,7 +117,7 @@ function Tile({ tile, lit, ground, colors, onPress }: TileProps): ReactNode {
           {tile.words}
         </Text>
       </View>
-      {lit ? <Ring radius={TV.tile.radius} colors={colors} /> : null}
+      {lit ? <Ring radius={tv.tile.radius} colors={colors} /> : null}
     </View>
   );
 }

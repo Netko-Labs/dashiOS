@@ -27,7 +27,7 @@ test("a client gets the picture on connecting and at each change, and names a ti
   const asked = Promise.withResolvers<string>();
   const server = serve(path, asked.resolve);
   server.show({ online: true, tiles: [SOFA] });
-  expect(statSync(path).mode & 0o777).toBe(0o660);
+  expect(statSync(path).mode & 0o777).toBe(0o666);
   const home = connectHome(path);
   open.push(home, server);
   await next(home);

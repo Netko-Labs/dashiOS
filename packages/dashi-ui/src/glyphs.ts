@@ -8,6 +8,21 @@ const stroke = (d: string, width = 1.5): string =>
 export const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M1.5 8.25h13a6.5 6 0 0 1-13 0z" fill="#000"/><path d="M5 1.75c-.9 1 .9 1.9 0 2.9M8 1.25c-.9 1 .9 1.9 0 2.9M11 1.75c-.9 1 .9 1.9 0 2.9" stroke="#000" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>`;
 export const PLAY = svg('<path d="M5 3.8q0-1.2 1.1-.6l6.5 4.1q1 .7 0 1.4l-6.5 4.1q-1.1.6-1.1-.6z"/>');
 export const PAUSE = svg(stroke("M5.5 4v8M10.5 4v8", 2.6));
+/** The track after this one, and the one before. */
+export const SKIP_NEXT = svg(`<path d="M3.6 4.1q0-1.1 1-.5l5.2 3.8q.8.6 0 1.2l-5.2 3.8q-1 .6-1-.5z"/>${stroke("M12.2 4v8", 1.8)}`);
+export const SKIP_PREVIOUS = svg(`<path d="M12.4 4.1q0-1.1-1-.5L6.2 7.4q-.8.6 0 1.2l5.2 3.8q1 .6 1-.5z"/>${stroke("M3.8 4v8", 1.8)}`);
+/** Two notes under one beam: something plays (Music's idea, as a line). */
+export const NOTES = svg(
+  `${stroke("M6.2 11.4V3.9l6.2-1.4v7.4")}<circle cx="4.6" cy="11.6" r="1.7" fill="#000"/><circle cx="10.8" cy="10.1" r="1.7" fill="#000"/>`,
+);
+/** A house. */
+export const HOUSE = svg(stroke("M2.6 7.6L8 2.9l5.4 4.7M4.2 6.6v6.2h7.6V6.6M6.7 12.8V9.6h2.6v3.2"));
+/** A screen on its foot: the desktop. */
+export const SCREEN = svg(stroke("M3.4 3.2h9.2a1 1 0 0 1 1 1v5.6a1 1 0 0 1-1 1H3.4a1 1 0 0 1-1-1V4.2a1 1 0 0 1 1-1zM6 13.2h4M8 10.8v2.4"));
+/** Three sliders: settings. */
+export const SLIDERS = svg(
+  `${stroke("M2.6 4.4h4.2M10.6 4.4h2.8M2.6 11.6h2.2M8.6 11.6h4.8")}<circle cx="8.7" cy="4.4" r="1.7" stroke="#000" stroke-width="1.5" fill="none"/><circle cx="6.7" cy="11.6" r="1.7" stroke="#000" stroke-width="1.5" fill="none"/>`,
+);
 export const COMPOSE = svg(stroke("M13.5 8.5v3a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3M6.5 9.5l.5-2.2 5.2-5.2 1.7 1.7-5.2 5.2z"));
 /** A circle with an x: a field's clear button (outlines only: the Svg tints every fill one color). */
 export const CLEAR = svg(`<circle cx="8" cy="8" r="6.2" stroke="#000" stroke-width="1.3" fill="none"/>${stroke("M5.9 5.9l4.2 4.2M10.1 5.9l-4.2 4.2", 1.4)}`);

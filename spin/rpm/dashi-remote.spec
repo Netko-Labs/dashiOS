@@ -1,4 +1,4 @@
-# dashi-remote: a paired Siri Remote's buttons as key presses (Rust). Built by
+# dashi-remote: a paired Siri Remote as a keyboard and a trackpad (Rust). Built by
 # spin/build-rpms, which sets dashi_snapshot and dashi_source in the SRPM's
 # spec, and may define cargo_target (where Cargo builds, outside the source
 # tree); elsewhere (COPR) Cargo builds in the build dir.
@@ -8,7 +8,7 @@
 Name:           dashi-remote
 Version:        %{dashi_snapshot}
 Release:        1%{?dist}
-Summary:        An Apple TV Remote's buttons as keys
+Summary:        An Apple TV Remote as a keyboard and a trackpad
 License:        MIT AND Unicode-3.0
 URL:            https://github.com/Netko-Labs/dashiOS
 Source0:        %{dashi_source}.tar.gz
@@ -24,7 +24,8 @@ Requires:       bluez
 %description
 dashi-remote reads a Siri Remote that is paired with this computer, through
 BlueZ, and presses keys for its buttons on a virtual keyboard that can send
-those thirteen keys and no other. It runs as its own user from boot, so the
+those thirteen keys and no other. Its touch surface is a virtual trackpad, or
+arrow keys while the TV's home asks for them. It runs as its own user from boot, so the
 remote works in the login screen and in every session. See docs/tv/design.md.
 
 %prep
@@ -81,4 +82,4 @@ fi
 
 %changelog
 * Thu Dec 17 2026 PejeDev <hi@peje.dev> - 0.10.0
-- A paired Siri Remote's buttons as keys.
+- A paired Siri Remote as a keyboard and a trackpad.

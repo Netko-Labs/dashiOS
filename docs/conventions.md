@@ -147,7 +147,7 @@ crates/
   dashi-secretd/    the vault, its PAM helper and the Secret Service bridge (docs/secrets.md)
   dashi-signin/     the PIN for admin prompts and automatic sign-in (docs/signin.md)
   dashi-voice/      Dashi's voice: speech to text and text to speech on this machine (docs/voice.md)
-  dashi-remote/     a paired Siri Remote's buttons as keys, for a TV (docs/tv/design.md)
+  dashi-remote/     a paired Siri Remote as a keyboard and a trackpad, for a TV (docs/tv/design.md)
   dashi-icons/      the icons baked into the installed icon theme by resvg (spin/build-rpms; never shipped)
   dashi-term/       the terminal engine on libghostty-vt; a Cargo workspace of its own
 packages/
@@ -184,6 +184,7 @@ Target TypeScript package layout (each folder of `src/` and `apps/` is a module,
 packages/shell/
   src/
     main.tsx          the shell's entry point
+    television/main.tsx  the TV's shell's entry point (docs/tv/design.md)
     session.ts        the session supervisor's entry point
     menus/            a shell module (worked example below)
       index.ts        re-exports only: the module's public surface

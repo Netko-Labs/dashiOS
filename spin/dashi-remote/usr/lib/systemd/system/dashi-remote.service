@@ -1,15 +1,18 @@
 [Unit]
-Description=Dashi's TV remote (a paired Siri Remote's buttons as keys)
+Description=Dashi's TV remote (a paired Siri Remote as a keyboard and a trackpad)
 Documentation=https://github.com/Netko-Labs/dashiOS/blob/main/docs/tv/design.md
 # BlueZ may start, stop or come later: the service follows it.
 After=bluetooth.service systemd-modules-load.service systemd-udevd.service
 
 [Service]
 ExecStart=/usr/libexec/dashi/dashi-remote
-# It can press thirteen keys and ask BlueZ, and nothing else: a user of its own, whose group may open /dev/uinput
+# It can press thirteen keys, move a pointer and ask BlueZ, and nothing else: a user of its own, whose group may open /dev/uinput
 # (udev/rules.d/70-dashi-remote.rules). Held at 5.0 or better by scripts/check-units.ts.
 User=dashi-remote
 Group=dashi-remote
+# The socket the session says what touch is for on (src/asked.rs): anyone here may.
+RuntimeDirectory=dashi-remote
+RuntimeDirectoryMode=0755
 DevicePolicy=closed
 DeviceAllow=/dev/uinput rw
 LimitCORE=0

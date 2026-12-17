@@ -21,6 +21,8 @@
  * Keep Awake with the lid shut and no monitor holds the screens dark
  * (`holdDark`): input doesn't light them until it lets go (the lid opens).
  *
+ * A TV's remote has a button that turns the screen off now (`darken`); the next input brings it back, as after a wait.
+ *
  * Tolerant of an older compositor: if `power` or `idle` is unknown, say so
  * once and carry on.
  */
@@ -40,12 +42,19 @@ export interface IdleHost {
   on(listener: (event: CompositorEvent) => void): () => void;
 }
 
+/** The pause after which input lights screens that were turned off by hand (the press that did it is over by then). */
+const DARK_RETURN_SECONDS = 1;
+/** The button that turns the screen off also lights a dark one, as any input does: the same press doesn't turn it off again. */
+const SAME_PRESS_MS = 700;
+
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 export class IdlePolicy {
   private seconds = 0;
   private sleepSeconds = 0;
   private blanked = false;
+  /** When input last lit dark screens. */
+  private litAt = 0;
   /** Keep Awake holds the screens dark: the lid is shut with nobody to see them. */
   private heldDark = false;
   private readonly stopListening: () => void;
@@ -120,6 +129,13 @@ export class IdlePolicy {
     await this.power(!dark);
   }
 
+  /** Every screen off until the next input. The compositor only tells of input after a pause, so the shortest one is asked for. */
+  async darken(): Promise<void> {
+    if (this.blanked || Date.now() - this.litAt < SAME_PRESS_MS) return;
+    await this.watchReturn(this.returnSeconds || DARK_RETURN_SECONDS);
+    await this.power(false);
+  }
+
   /** What apps hold; asked each time a threshold passes. Thresholds reported before this are looked at now. */
   holdWith(holds: IdleHolds): void {
     this.holds = holds;
@@ -168,7 +184,10 @@ export class IdlePolicy {
     } else if (event.event === "active") {
       this.forgetPassed();
       // Keep Awake's dark screens stay dark (the lid is shut); the lock still hears that someone is there.
-      if (this.blanked && !this.heldDark) void this.power(true);
+      if (this.blanked && !this.heldDark) {
+        this.litAt = Date.now();
+        void this.power(true);
+      }
       this.onActive?.();
     }
   }

@@ -1,0 +1,92 @@
+/** The TV's settings (docs/tv/design.md, "Settings"): each line is changed in place, in the same file as a desktop's. */
+
+import { afterAll, expect, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { SettingsStore } from "../src/settings-app/index.ts";
+import type { ChangeResult, SignInState } from "../src/shared/accounts/index.ts";
+import { FlagsStore } from "../src/shared/control-center/index.ts";
+import { TvSettings, type TvSettingsNeeds } from "../src/television/lib/settings.ts";
+import { settle } from "./support/time.ts";
+
+const dir = mkdtempSync(join(tmpdir(), "tv-settings-"));
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
+let files = 0;
+
+function tv(options: { signIn?: SignInState | null; answer?: ChangeResult } = {}) {
+  const settings = new SettingsStore(join(dir, `${files++}.json`));
+  const asked: unknown[] = [];
+  const outputs = [
+    { id: "hdmi", label: "The TV", current: true },
+    { id: "jack", label: "Headphones", current: false },
+  ];
+  const answer = async (what: unknown): Promise<ChangeResult> => {
+    asked.push(what);
+    return options.answer ?? { ok: true };
+  };
+  const still = { subscribe: () => () => {} };
+  const tvSettings = new TvSettings({
+    stores: { settings, flags: new FlagsStore(null) },
+    sound: { ...still, getSnapshot: () => ({ outputs }), choose: async (id: string) => void asked.push(id) },
+    network: { ...still, getSnapshot: () => ({ network: { kind: "wired" } }) },
+    signIn: {
+      read: async () => (options.signIn === undefined ? { pin: "none", automatic: null } : options.signIn),
+      setPin: (pin: string | null) => answer({ pin }),
+      setAutomatic: (on: boolean) => answer({ automatic: on }),
+    },
+    choosePin: (chosen: (pin: string) => void) => chosen("4821"),
+    user: "alexk",
+    version: "0.10.0",
+  } as unknown as TvSettingsNeeds);
+  const words = (id: string) => tvSettings.getSnapshot().find((line) => line.id === id)?.words;
+  return { tvSettings, settings, asked, words };
+}
+
+test("a switch turns over and a choice goes round, both ways, in settings.json", () => {
+  const { tvSettings, settings, words } = tv();
+  expect(words("accessibility/increase-contrast")).toBe("Off");
+  tvSettings.step("accessibility/increase-contrast", 1);
+  expect(words("accessibility/increase-contrast")).toBe("On");
+  const first = words("accessibility/text-size");
+  tvSettings.step("accessibility/text-size", -1);
+  expect(words("accessibility/text-size")).not.toBe(first);
+  tvSettings.step("accessibility/text-size", 1);
+  expect(words("accessibility/text-size")).toBe(first);
+  const before = words("clock");
+  tvSettings.step("clock", 1);
+  expect(words("clock")).not.toBe(before);
+  expect(new SettingsStore(settings.path).getSnapshot().data).toEqual(settings.getSnapshot().data);
+});
+
+test("the wallpaper and where sound plays step through what there is", () => {
+  const { tvSettings, asked, words } = tv();
+  const wallpaper = words("wallpaper");
+  tvSettings.step("wallpaper", 1);
+  expect(words("wallpaper")).not.toBe(wallpaper);
+  tvSettings.step("sound", 1);
+  expect([words("sound"), asked]).toEqual(["The TV", ["jack"]]);
+});
+
+test("the PIN and automatic sign-in are asked of dashi-signin, and say why when they stay as they were", async () => {
+  const { tvSettings, asked, words } = tv({ signIn: { pin: "set", automatic: null }, answer: { ok: false, message: "Not changed." } });
+  await tvSettings.refresh();
+  expect([words("pin"), words("automatic")]).toEqual(["Set", "Off"]);
+  tvSettings.step("automatic", 1);
+  expect(words("automatic")).toBe("Waiting for the password");
+  await settle();
+  expect(words("automatic")).toBe("Not changed.");
+  tvSettings.step("pin", 1);
+  tvSettings.step("pin-remove", 1);
+  await settle();
+  expect(asked).toEqual([{ automatic: true }, { pin: "4821" }, { pin: null }]);
+  // Looked at again, the lines are the values.
+  await tvSettings.refresh();
+  expect(words("automatic")).toBe("Off");
+});
+
+test("without dashi-signin those lines aren't there", async () => {
+  const { tvSettings, words } = tv({ signIn: null });
+  await tvSettings.refresh();
+  expect([words("pin"), words("automatic"), words("version"), words("network")]).toEqual([undefined, undefined, "0.10.0", "Connected by cable"]);
+});

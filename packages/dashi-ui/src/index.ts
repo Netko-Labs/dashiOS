@@ -202,13 +202,20 @@ export {
   PowerBead,
   type PowerBeadProps,
   REVEAL,
+  SIGN_IN_KEYS,
   SignInField,
   type SignInFieldProps,
+  SignInKeys,
+  type SignInKeysControl,
+  type SignInKeysHost,
+  type SignInKeysProps,
   SignInMiddle,
   type SignInMiddleProps,
   SignInSheet,
   type SignInSheetProps,
+  signInKeysRoom,
   TEXT_SIZE_WORDS,
+  useSignInKeys,
 } from "./sign-in/index.ts";
 export { Slider, type SliderProps } from "./slider.tsx";
 export { type Direction, fillLength, keyValues, knobLeft, levelAt, type SliderBox, stepLevel, UNIT_RANGE } from "./slider-math.ts";

@@ -13,7 +13,7 @@ import { monitorsClient, shadowMonitors } from "../hardware/index.ts";
 import { LockController, type LockNeeds } from "../lock/index.ts";
 import { holdingBar } from "../menubar/index.ts";
 import { openOverlay } from "../overlay.tsx";
-import { type Polkit, startPolkit } from "../polkit/index.ts";
+import { type Polkit, type RemoteScreen, startPolkit } from "../polkit/index.ts";
 import { type Power, startPower } from "../power/index.ts";
 import { type Privacy, startPrivacy } from "../privacy/index.ts";
 import { type ScreenCapture, ScreenCaptureStore, startScreenCapture } from "../screen-capture/index.ts";
@@ -95,6 +95,10 @@ interface GuardsNeeds {
   /** The machine's state: the lock's status reads the network from it. */
   systemStore?: LockNeeds["system"];
   developmentRun: boolean;
+  /** On a TV, its screen: the lock and the password sheet have keys for a remote. */
+  remoteScreen?: () => RemoteScreen | null;
+  /** The power key was pressed: ask whether to shut down. None: the menus' sheet asks. */
+  confirmShutdown?: () => void;
   services: Services;
   late: Late<LateParts>;
 }
@@ -103,7 +107,17 @@ interface GuardsNeeds {
 const LOCK_RETURN_SECONDS = 2;
 
 /** The lock screen, sleep and the power key, screen sharing, the portal's grants, and polkit. */
-export function startGuards({ compositor, look, settingsStore, systemStore, developmentRun, services, late }: GuardsNeeds): Guards {
+export function startGuards({
+  compositor,
+  look,
+  settingsStore,
+  systemStore,
+  developmentRun,
+  remoteScreen,
+  confirmShutdown,
+  services,
+  late,
+}: GuardsNeeds): Guards {
   // The lock screen; a session left locked by an earlier shell gets it back. While it's up it wears its own glass.
   const lockListeners = new Set<(locked: boolean) => void>();
   const onLocked = (listener: (locked: boolean) => void): (() => void) => {
@@ -120,6 +134,7 @@ export function startGuards({ compositor, look, settingsStore, systemStore, deve
     settings: settingsStore,
     ...(systemStore ? { system: systemStore } : {}),
     locked,
+    keys: remoteScreen !== undefined,
     // The lock's Accessibility bead writes the person's own settings (D1164): everything follows them at once.
     setAccess: (change: Partial<AccessChoices>) => settingsStore.patch("appearance", change),
   };
@@ -135,7 +150,7 @@ export function startGuards({ compositor, look, settingsStore, systemStore, deve
   const power = startPower({
     compositor,
     lock: lockScreen ? () => lockScreen.lock() : null,
-    confirmShutdown: () => late.get("menus").confirmPower("shutdown"),
+    confirmShutdown: confirmShutdown ?? (() => late.get("menus").confirmPower("shutdown")),
     fallbackSuspend: () => runPower("sleep"),
   });
   services.add("power", () => power.close());
@@ -155,6 +170,7 @@ export function startGuards({ compositor, look, settingsStore, systemStore, deve
     lock: polkitLock ?? { isLocked: false, onChange: () => () => {} },
     // Its password sheet is the app in front's: the bar keeps that app (bar-hold.ts).
     open: holdingBar(openOverlay),
+    ...(remoteScreen ? { remote: remoteScreen } : {}),
   });
   services.add("polkit", () => polkit.close());
   return { lockScreen, power, screenCapture, capture, privacy, polkitLock, screenLocked, onLocked, polkit };

@@ -107,3 +107,20 @@ test("the lock's time pads its hours in 24-hour time", () => {
   expect(lockTime(nine, true)).toBe("09:05");
   expect(lockTime(nine, false)).toBe("9:05");
 });
+
+test("on a TV a remote unlocks: a press brings the keys up, they type, and Back goes to rest", async () => {
+  const tried: string[] = [];
+  run = await renderLock({ keys: true, submit: async (password) => (tried.push(password) ? "wrong" : "right") });
+  const press = async (...names: string[]): Promise<void> => {
+    for (const name of names) await run?.emit(key(run.node("lock-screen"), name));
+  };
+  await press("down");
+  await frames(320);
+  expect(run.root.nodeId("login-keys")).toBeDefined();
+  await press("enter", "right", "enter", "down", "down", "down", "right", "right", "right", "right", "right", "right", "right", "enter");
+  expect(tried).toEqual(["ab"]);
+  await frames(600);
+  await press("escape", "escape", "escape", "escape");
+  await frames(320);
+  expect([run.root.nodeId("login-keys"), run.scene.getSnapshot().phase]).toEqual([undefined, "rest"]);
+});

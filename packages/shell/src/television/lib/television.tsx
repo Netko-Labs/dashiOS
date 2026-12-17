@@ -1,0 +1,189 @@
+/**
+ * The TV's shell at work (docs/tv/design.md, "The home screen"; decisions.md D1708): the home is what there is, and an
+ * app covers it. It is up from sign-in, comes back on the TV button and when the last window of the app in front closes,
+ * and goes only once an app has a window to show, so nothing is ever seen between them.
+ *
+ * While it shows, the remote's touch surface steps its ring; over an app it is a trackpad.
+ */
+
+import type { Home } from "@dashi/home";
+import type { Compositor, CompositorWindow } from "../../compositor/index.ts";
+import { type OpenOverlay, type OverlayHandle, openOverlay } from "../../overlay.tsx";
+import { accountPicture, displayName, sessionUser } from "../../shared/accounts/index.ts";
+import type { Entry } from "../../shared/app-entries/index.ts";
+import { runPower } from "../../shutdown.ts";
+import { type MediaSource, TelevisionScreen } from "./screen.tsx";
+import type { TvSettings } from "./settings.ts";
+import { HomeSignals } from "./signals.ts";
+import type { RemoteTouch } from "./touch.ts";
+import { mainScreen, type TvWindows } from "./windows.ts";
+
+/** An app that shows no window for this long isn't coming (a browser on its first start takes ten seconds). */
+export const OPENING_MS = 30_000;
+
+export interface TelevisionNeeds {
+  compositor: Pick<Compositor, "outputs" | "focus" | "session">;
+  windows: Pick<TvWindows, "subscribe" | "getSnapshot" | "read" | "closeAll">;
+  home: Home;
+  touch: Pick<RemoteTouch, "ask" | "close">;
+  settings: Pick<TvSettings, "subscribe" | "getSnapshot" | "step" | "refresh">;
+  media: MediaSource;
+  /** The apps to list, in order. */
+  apps: () => readonly Entry[];
+  installedApp: (appId: string) => Entry | undefined;
+  launch: (entry: Entry) => void;
+  /** The wallpaper's file, as it is now; null for a video. */
+  print: () => string | null;
+  onLocked: (listener: (locked: boolean) => void) => () => void;
+  open?: OpenOverlay;
+}
+
+const complain = (error: unknown): void => console.error("dashi-shell: the TV's home:", error);
+
+export class Television {
+  private shown: OverlayHandle | null = null;
+  /** Opening, or open: what `show` and `hide` last asked for. */
+  private wanted = false;
+  /** It comes up when the screen unlocks: it was up when it locked, or was asked for since. */
+  private underLock = false;
+  /** As the lock says it: the compositor says so a moment later, and the home is asked for in between. */
+  private locked = false;
+  private opening: ReturnType<typeof setTimeout> | null = null;
+  private readonly signals = new HomeSignals();
+  private readonly person: { name: Promise<string>; picture?: string | undefined };
+  private readonly stopLock: () => void;
+
+  constructor(private readonly needs: TelevisionNeeds) {
+    const user = sessionUser();
+    this.person = { name: displayName(user), picture: accountPicture(user) };
+    this.stopLock = needs.onLocked((locked) => this.lockChanged(locked));
+  }
+
+  /** At sign-in: the home, unless the shell only restarted under an app. */
+  async begin(): Promise<void> {
+    // A session left locked by a shell that died.
+    if ((await this.needs.compositor.session()).locked) this.lockChanged(true);
+    const windows = await this.needs.windows.read().catch(() => []);
+    if (!windows.some((window) => window.state === "normal")) this.show();
+  }
+
+  /** The home; one that is up comes back from its rest. */
+  show(): void {
+    if (this.locked) {
+      this.underLock = true;
+      return;
+    }
+    this.forget();
+    if (this.wanted) return this.signals.call();
+    this.wanted = true;
+    void this.open().catch((error) => {
+      this.hide();
+      complain(error);
+    });
+  }
+
+  /** An app's window opened. One nobody here asked for waits behind the home, which says it runs. */
+  opened(window: Pick<CompositorWindow, "id">): void {
+    if (this.opening) this.bringForward(window.id);
+  }
+
+  close(): void {
+    this.stopLock();
+    this.hide();
+    this.needs.touch.close();
+    this.needs.home.stop();
+  }
+
+  private hide(): void {
+    this.wanted = false;
+    this.needs.touch.ask("pointer");
+    const shown = this.shown;
+    this.shown = null;
+    shown?.close();
+  }
+
+  /** No app is being waited for. */
+  private forget(): void {
+    if (this.opening) clearTimeout(this.opening);
+    this.opening = null;
+    this.signals.open(null);
+  }
+
+  private bringForward(window: number): void {
+    this.signals.open(null);
+    this.hide();
+    this.needs.compositor.focus({ window }).catch(complain);
+  }
+
+  private lockChanged(locked: boolean): void {
+    this.locked = locked;
+    if (locked) {
+      this.underLock = this.wanted;
+      this.hide();
+      // A swipe moves the ring over the lock's keys.
+      this.needs.touch.ask("steps");
+      return;
+    }
+    this.needs.touch.ask("pointer");
+    if (this.underLock) {
+      this.underLock = false;
+      this.show();
+    }
+  }
+
+  private async open(): Promise<void> {
+    const screen = mainScreen(await this.needs.compositor.outputs());
+    if (!this.wanted || this.shown) return;
+    if (!screen) return this.hide();
+    const { width, height } = screen.frame;
+    void this.needs.settings.refresh();
+    const handle = (this.needs.open ?? openOverlay)(
+      {
+        title: "Home",
+        width,
+        height,
+        surface: {
+          layer: "overlay",
+          anchor: ["top", "bottom", "left", "right"],
+          exclusiveZone: -1,
+          keyboard: "exclusive",
+          namespace: "dashi.tv",
+          output: screen.name,
+        },
+      },
+      <TelevisionScreen
+        {...this.needs}
+        size={{ width, height }}
+        signals={this.signals}
+        person={this.person}
+        onApp={(entry) => void this.openApp(entry).catch(complain)}
+        onCloseApp={(entry) => void this.closeApp(entry).catch(complain)}
+        onPower={runPower}
+      />,
+      // Its host died, or the screen went: the TV button opens it again.
+      () => {
+        if (this.shown === handle) this.hide();
+      },
+    );
+    this.shown = handle;
+    this.needs.touch.ask("steps");
+  }
+
+  private async windowsOf(entry: Entry): Promise<CompositorWindow[]> {
+    return (await this.needs.windows.read()).filter((window) => this.needs.installedApp(window.appId)?.id === entry.id);
+  }
+
+  /** The app's window comes forward if it has one, else it starts and the home waits for its window. */
+  private async openApp(entry: Entry): Promise<void> {
+    const [window] = await this.windowsOf(entry);
+    if (window) return this.bringForward(window.id);
+    this.forget();
+    this.signals.open(entry.id);
+    this.opening = setTimeout(() => this.forget(), OPENING_MS);
+    this.needs.launch(entry);
+  }
+
+  private async closeApp(entry: Entry): Promise<void> {
+    await this.needs.windows.closeAll((await this.windowsOf(entry)).map((window) => window.id));
+  }
+}

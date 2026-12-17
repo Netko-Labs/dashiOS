@@ -29,6 +29,8 @@ export interface SignInFieldProps {
   checking?: boolean;
   /** Takes the keyboard when it appears (the lock reaching, the login screen). */
   autoFocus?: boolean;
+  /** Pressing the field does this in place of typing in it: on a TV the keys come up, and the screen keeps the keyboard. */
+  onTouch?: (() => void) | undefined;
   /** Its width while it grows in (LK-4: from 96 %); the field's own otherwise. */
   width?: number;
   testID?: string;
@@ -52,7 +54,7 @@ export function SignInField(props: SignInFieldProps): ReactNode {
       <TextInput
         testID={testID}
         value={props.value}
-        autoFocus={props.autoFocus ?? true}
+        autoFocus={props.onTouch ? false : (props.autoFocus ?? true)}
         secureTextEntry={props.secure && !shown}
         placeholder={props.placeholder}
         accessibilityLabel={props.placeholder}
@@ -75,28 +77,10 @@ export function SignInField(props: SignInFieldProps): ReactNode {
           placeholderColor: colors.muted,
         }}
       />
-      {props.secure ? (
-        <View
-          testID="login-reveal"
-          focusable
-          accessibilityRole="button"
-          accessibilityLabel={shown ? "Hide password" : "Show password"}
-          accessibilityState={{ checked: shown }}
-          onPress={() => setShown(!shown)}
-          style={{
-            position: "absolute",
-            right: inset + go,
-            width: REVEAL.width,
-            height: go,
-            borderRadius: pill(go),
-            alignItems: "center",
-            justifyContent: "center",
-            focusRingColor: colors.focusRing,
-          }}
-        >
-          <Svg markup={shown ? EYE_OFF : EYE} size={REVEAL.glyph} color={colors.muted} />
-        </View>
+      {props.onTouch ? (
+        <View testID="login-field-touch" onPress={props.onTouch} style={{ position: "absolute", left: 0, top: 0, width, height: field.height }} />
       ) : null}
+      {props.secure ? <Reveal shown={shown} right={inset + go} colors={colors} onToggle={() => setShown(!shown)} /> : null}
       <View
         testID="login-go"
         accessibilityRole="button"
@@ -116,6 +100,32 @@ export function SignInField(props: SignInFieldProps): ReactNode {
       >
         <Svg markup={props.checking ? CHECK : ARROW_RIGHT} size={TYPE.secondary.size} color={colors.onInk} />
       </View>
+    </View>
+  );
+}
+
+/** The eye: the password in letters, or as dots again. */
+function Reveal({ shown, right, colors, onToggle }: { shown: boolean; right: number; colors: LoginColors; onToggle: () => void }): ReactNode {
+  return (
+    <View
+      testID="login-reveal"
+      focusable
+      accessibilityRole="button"
+      accessibilityLabel={shown ? "Hide password" : "Show password"}
+      accessibilityState={{ checked: shown }}
+      onPress={onToggle}
+      style={{
+        position: "absolute",
+        right,
+        width: REVEAL.width,
+        height: go,
+        borderRadius: pill(go),
+        alignItems: "center",
+        justifyContent: "center",
+        focusRingColor: colors.focusRing,
+      }}
+    >
+      <Svg markup={shown ? EYE_OFF : EYE} size={REVEAL.glyph} color={colors.muted} />
     </View>
   );
 }

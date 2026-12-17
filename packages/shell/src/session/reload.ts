@@ -11,6 +11,7 @@ import { readdirSync, readFileSync, readlinkSync } from "node:fs";
 import { basename } from "node:path";
 import { pidFilePath, readPidFile } from "./lib/pid-file.ts";
 import { allPids, childrenOf, commandOf, environOf, exeOf, groupOf, type ProcReader, parentOf } from "./lib/proc.ts";
+import { SHELL_ENTRIES } from "./lib/shell-entry.ts";
 
 export interface ReloadDeps {
   env: Readonly<Record<string, string | undefined>>;
@@ -36,9 +37,9 @@ function findSupervisor(deps: ReloadDeps): number | null {
   return commandOf(deps.proc, pid).some((arg) => arg.endsWith("/src/session.ts")) ? pid : null;
 }
 
-/** The shell's pid: the supervisor's child that runs main.tsx. */
+/** The shell's pid: the supervisor's child that runs one of the shells. */
 export function shellOf(proc: ProcReader, supervisor: number): number | null {
-  return childrenOf(proc, supervisor).find((pid) => commandOf(proc, pid).some((arg) => arg.endsWith("/src/main.tsx"))) ?? null;
+  return childrenOf(proc, supervisor).find((pid) => commandOf(proc, pid).some((arg) => SHELL_ENTRIES.some((entry) => arg.endsWith(`/${entry}`)))) ?? null;
 }
 
 /** What is older than what is installed and stays so after the reload: one line each. */

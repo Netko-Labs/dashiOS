@@ -14504,6 +14504,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 
 ### D1702. [smart-display] A TV's login screen is its own, not the desktop's with keys on it
 
+- **Undone by D1711**, the same day.
 - **Date** 2026-12-17, branch `spin/smart-display`. The owner asked for a
   login that is more of a TV and more of a home.
 - **Choice** `TvLogin` (`@dashi/ui/tv`) in three scenes: a clock and the
@@ -14584,3 +14585,66 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** Whoever starts the computer is that person. The vault stays shut
   until the password is given.
 - **Undo** Turn it off; the file is as it was.
+
+### D1708. [smart-display] A TV runs a shell of its own; there is no desktop behind it
+
+- **Date** 2026-12-17, branch `spin/smart-display`. The owner: a new flavour
+  of desktop built on Dashi's technologies, with no desktop to see.
+- **Choice** `src/television/main.tsx`, run by the supervisor in place of
+  `src/main.tsx` where `dashi-tv` is installed. The home is the base. An app's
+  window is told it is maximized and given the whole main screen; when the
+  last one goes, or is minimized, the home shows. The desktop's keys aren't
+  bound.
+- **Why** A home drawn over the desktop leaves a menu bar, a Dock and loose
+  windows one slip away, none of which a remote can work. Maximized and not
+  full screen, because a browser keeps its address bar and a film's own full
+  screen still means something.
+- **Cost** Two start-ups to keep. They share `src/boot/`'s pieces, so a new
+  one is added to each that wants it. No agents, launcher, clipboard history
+  or dictation on a TV until the home has a place for them. One window in
+  front: an app with two has no way between them but its own.
+- **Undo** `DASHI_TV=0`, or remove `dashi-tv`: the desktop's shell is as it was.
+
+### D1709. [smart-display] A TV's screen is about 720 points tall once signed in
+
+- **Date** 2026-12-17, branch `spin/smart-display`.
+- **Choice** The offered scale nearest to it: 1.5 at 1080p, 3 at 4K; a scale
+  chosen for that screen wins. The home is drawn larger by itself, 540 units
+  tall, as the login screen is.
+- **Why** Apps made for a desk don't fit in 540 points, and at the desktop's
+  1 their words can't be read from a sofa.
+- **Cost** Apps' smallest words are still small at 3 m. Text size is in the
+  TV's settings.
+- **Undo** Pass `startScreens` no `scaleFor`.
+
+### D1710. [smart-display] The remote's touch is a trackpad, and arrow keys only when asked
+
+- **Date** 2026-12-17, branch `spin/smart-display`. The owner could not move
+  a pointer with it.
+- **Choice** `dashi-remote` makes a uinput trackpad and turns strokes into
+  arrow keys itself. Who is in front says which on `/run/dashi-remote/touch.sock`;
+  any program on the computer may. With nobody asking it is the trackpad.
+  The home's tiles are likewise open to the computer's programs, not the
+  greeter's alone.
+- **Why** As a real trackpad it has libinput's speed, tapping and scrolling,
+  in the login screen and every app. Steps in Rust rather than positions to
+  TypeScript: they are keys, which reach whatever has the keyboard, and the
+  positions (where a password was chosen) never leave the service.
+- **Cost** The steps' thresholds are in Rust, which the rule gives to
+  TypeScript; what is decided there, pointer or steps, is the shell's. A
+  program could switch a person's swipes to the other kind.
+- **Undo** Drop `pad.rs` and the socket; the buttons alone work everything
+  the home has.
+
+### D1711. [smart-display] A TV signs in on Dashi's own login screen, with keys a remote brings up
+
+- **Date** 2026-12-17, branch `spin/smart-display`. The owner preferred the
+  original to D1702's, which this undoes.
+- **Choice** `LoginScreen` everywhere; with `keys` a direction brings an
+  on-screen keyboard up at its foot (`SignInKeys`). The lock and the
+  administrator's password use the same.
+- **Why** One look, the one people like, and the trackpad reaches the corners
+  that D1702 said a remote couldn't.
+- **Cost** The house's tiles are no longer on the login screen: they are on
+  the home, after signing in. D1703's rules stand for what works there.
+- **Undo** `TvLogin` is in the history before this commit.

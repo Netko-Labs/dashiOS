@@ -26,7 +26,7 @@ import { ROOT } from "./ratchet.ts";
 import { follow, gitRenames, parseRenames } from "./renames.ts";
 
 const ENDINGS = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"];
-const ENTRY = /^packages\/shell\/bin\/[^/]+\.tsx?$|^packages\/[^/]+\/(src|apps\/[^/]+)\/main\.tsx?$|^packages\/shell\/src\/session\.ts$/;
+const ENTRY = /^packages\/shell\/bin\/[^/]+\.tsx?$|^packages\/[^/]+\/(src|src\/television|apps\/[^/]+)\/main\.tsx?$|^packages\/shell\/src\/session\.ts$/;
 
 /** The code files under packages/ and their text, now or at a git ref. */
 export function sources(ref?: string): Map<string, string> {

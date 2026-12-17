@@ -6,11 +6,31 @@
  * both while it has the keyboard, the sheet's keys otherwise).
  */
 
-import { ALERT_TILE, AlertSheet, LOCK, MoreButton, PinPad, pinPadHeight, Segmented, SPACE, TextField, TextLink, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import {
+  ALERT_TILE,
+  AlertSheet,
+  LOCK,
+  loginColors,
+  MoreButton,
+  PinPad,
+  pinPadHeight,
+  Segmented,
+  SignInKeys,
+  type SignInKeysControl,
+  SPACE,
+  signInKeysRoom,
+  TextField,
+  TextLink,
+  TYPE,
+  useColors,
+  useSignInKeys,
+  WEIGHT,
+} from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { sheetSurfaceWidth } from "../../menus/sheets.tsx";
 import { AppIcon } from "../../shared/apps/index.ts";
+import type { RemoteScreen } from "../types.ts";
 import { type DetailRow, HINT, PIN_HINT, type SheetActions, type SheetState, type SheetStore, useSheet } from "./model.ts";
 
 /** Users offered to choose from; polkitd rarely lists more than a few. */
@@ -75,10 +95,12 @@ interface AnswerProps {
   onType: (text: string) => void;
   onAnswer: (answer: string) => void;
   onCancel: () => void;
+  /** On a TV the screen has the keyboard, not the field: the keys on it type. */
+  byKeys: boolean;
 }
 
 /** What is typed: a PIN's digits, or the password in a field (or whatever else PAM asks for). */
-function Answer({ state, byPin, typed, onType, onAnswer, onCancel }: AnswerProps) {
+function Answer({ state, byPin, byKeys, typed, onType, onAnswer, onCancel }: AnswerProps) {
   const colors = useColors();
   // The line under it keeps its place when there is nothing to say, so the sheet does not jump.
   const status = state.phase === "checking" ? "Checking…" : (state.notice?.text ?? " ");
@@ -88,7 +110,7 @@ function Answer({ state, byPin, typed, onType, onAnswer, onCancel }: AnswerProps
       <TextField
         testID="polkit-password"
         value={typed}
-        autoFocus
+        autoFocus={!byKeys}
         secure={!state.echo}
         placeholder={state.prompt}
         onChangeText={onType}
@@ -109,8 +131,14 @@ function Answer({ state, byPin, typed, onType, onAnswer, onCancel }: AnswerProps
   );
 }
 
-export function PolkitSheet({ store, actions }: { store: SheetStore; actions: SheetActions }) {
-  const colors = useColors();
+export interface PolkitSheetProps {
+  store: SheetStore;
+  actions: SheetActions;
+  /** On a TV: the screen the sheet's surface covers, with the keys a remote types with at its foot. */
+  remote?: Pick<RemoteScreen, "height">;
+}
+
+export function PolkitSheet({ store, actions, remote }: PolkitSheetProps) {
   const state = useSheet(store);
   const [typed, setTyped] = useState("");
   const [byPassword, setByPassword] = useState(false);
@@ -127,15 +155,17 @@ export function PolkitSheet({ store, actions }: { store: SheetStore; actions: Sh
     setTyped("");
     setByPassword(byPin);
   };
-  return (
+  const keys = useSignInKeys({ value: typed, onChangeText: setTyped, onSubmit: () => answer(typed), always: true });
+  const byKeys = remote !== undefined && !byPin;
+  const sheet = (
     <AlertSheet
       testID="polkit-sheet"
       place="screen"
       question={state.message}
       message={byPin ? PIN_HINT : HINT}
       glyph={LOCK}
-      // The digits take Return and Esc themselves.
-      keys={!byPin}
+      // The digits take Return and Esc themselves, and so do a remote's keys.
+      keys={!byPin && !byKeys}
       {...(state.icon ? { icon: <AppIcon source={state.icon} style={{ width: ALERT_TILE.size, height: ALERT_TILE.size }} /> } : {})}
       {...(state.pin ? { footer: <TextLink testID="polkit-other" label={byPin ? "Use password" : "Use PIN"} onPress={other} /> } : {})}
       buttons={[
@@ -148,14 +178,34 @@ export function PolkitSheet({ store, actions }: { store: SheetStore; actions: Sh
         <Users users={state.users} chosen={state.user} onPick={actions.pick} />
       ) : (
         <View testID="polkit-user">
-          <Text style={{ fontSize: TYPE.secondary.size, lineHeight: TYPE.secondary.line, fontWeight: WEIGHT.semibold, color: colors.text }}>
-            {current?.label ?? ""}
-          </Text>
+          <UserName name={current?.label ?? ""} />
         </View>
       )}
-      <Answer state={state} byPin={byPin} typed={typed} onType={setTyped} onAnswer={answer} onCancel={actions.cancel} />
+      <Answer state={state} byPin={byPin} byKeys={byKeys} typed={typed} onType={setTyped} onAnswer={answer} onCancel={actions.cancel} />
       <MoreButton testID="polkit-details-toggle" open={state.detailsOpen} more="Details" less="Hide details" onPress={actions.toggleDetails} />
       {state.detailsOpen && <Details rows={state.details} />}
     </AlertSheet>
+  );
+  if (!byKeys) return sheet;
+  return (
+    <RemoteFrame control={keys} height={remote.height} onCancel={actions.cancel}>
+      {sheet}
+    </RemoteFrame>
+  );
+}
+
+function UserName({ name }: { name: string }) {
+  const colors = useColors();
+  return <Text style={{ fontSize: TYPE.secondary.size, lineHeight: TYPE.secondary.line, fontWeight: WEIGHT.semibold, color: colors.text }}>{name}</Text>;
+}
+
+/** The sheet over a remote's keys: the screen hears the remote, and Back with nothing typed cancels. */
+function RemoteFrame({ control, height, onCancel, children }: { control: SignInKeysControl; height: number; onCancel: () => void; children: ReactNode }) {
+  const colors = loginColors("dark");
+  return (
+    <View testID="polkit-remote" onWindowKeyDown={(key) => void (control.onKey(key) || onCancel())} style={{ flex: 1, backgroundColor: colors.ground }}>
+      <View style={{ position: "absolute", left: 0, right: 0, top: 0, height: height - signInKeysRoom(height) }}>{children}</View>
+      <SignInKeys control={control} colors={colors} screen={height} submit="OK" />
+    </View>
   );
 }

@@ -38,6 +38,8 @@ export async function renderLock(
     access?: (change: Partial<LockLookState["access"]>) => void;
     /** The clock's colours; by default a wallpaper that can't be read (mauve's glass, no plate). */
     colours?: ClockColours;
+    /** On a TV: the keys a remote unlocks with. */
+    keys?: boolean;
   } = {},
 ): Promise<LockRun> {
   const areas = { count: 0 };
@@ -73,6 +75,7 @@ export async function renderLock(
         onSubmit={options.submit ?? (async () => "wrong")}
         waitMs={() => 0}
         onPower={() => {}}
+        {...(options.keys ? { keys: true } : {})}
         {...(options.access ? { onAccess: options.access } : {})}
       />
     </Appearance>,

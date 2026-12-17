@@ -24,7 +24,7 @@ export {
   VRR_MODES,
   type VrrMode,
 } from "./monitors.ts";
-export { toWire } from "./plan.ts";
+export { type ScaleFor, toWire } from "./plan.ts";
 export { isRefreshChoice, type RefreshChoice } from "./refresh-policy.ts";
 export { DisplayStore } from "./saved.ts";
 export { type PortScales, ScreenScales, scaleForMonitor } from "./scale.ts";

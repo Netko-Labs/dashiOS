@@ -4,24 +4,27 @@
 /// The report that holds the buttons (its Report Reference's ID).
 pub(crate) const BUTTONS_REPORT: u8 = 0xFB;
 
+/// The center button's key: Enter, or the trackpad's click while touch is a pointer (hands.rs).
+pub(crate) const CENTER: u16 = 28;
+
 /// Linux's key codes (`linux/input-event-codes.h`), by the report's bits from 0.
 ///
 /// - Back is Escape: it closes the topmost thing in every app and in the login screen.
 /// - Power is never `KEY_POWER` or `KEY_SLEEP`, which logind acts on by itself.
 pub(crate) const KEYS: [u16; 13] = [
-    172, // TV/Home: KEY_HOMEPAGE
-    115, // Volume up: KEY_VOLUMEUP
-    114, // Volume down: KEY_VOLUMEDOWN
-    28,  // Center: KEY_ENTER
-    245, // Power: KEY_DISPLAY_OFF
-    582, // Siri: KEY_VOICECOMMAND
-    1,   // Back: KEY_ESC
-    113, // Mute: KEY_MUTE
-    164, // Play/Pause: KEY_PLAYPAUSE
-    103, // Up: KEY_UP
-    106, // Right: KEY_RIGHT
-    108, // Down: KEY_DOWN
-    105, // Left: KEY_LEFT
+    172,    // TV/Home: KEY_HOMEPAGE
+    115,    // Volume up: KEY_VOLUMEUP
+    114,    // Volume down: KEY_VOLUMEDOWN
+    CENTER, // KEY_ENTER
+    245,    // Power: KEY_DISPLAY_OFF
+    582,    // Siri: KEY_VOICECOMMAND
+    1,      // Back: KEY_ESC
+    113,    // Mute: KEY_MUTE
+    164,    // Play/Pause: KEY_PLAYPAUSE
+    103,    // Up: KEY_UP
+    106,    // Right: KEY_RIGHT
+    108,    // Down: KEY_DOWN
+    105,    // Left: KEY_LEFT
 ];
 
 /// A key going down or up.

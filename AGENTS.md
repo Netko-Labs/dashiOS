@@ -141,16 +141,16 @@ the same change.
 - `crates/dashi-signin` - the PIN for admin prompts and automatic sign-in (`docs/signin.md`): a tool run through
   polkit and its PAM helper.
 - `crates/dashi-voice` - Dashi's voice (`docs/voice.md`): speech to text and text to speech on this machine, a user service on a socket; its models are fetched, never packaged.
-- `crates/dashi-remote` - a paired Siri Remote's buttons as keys (`docs/tv/design.md`, "The remote"): a system service, for Dashi on a TV.
+- `crates/dashi-remote` - a paired Siri Remote as a keyboard and a trackpad (`docs/tv/design.md`, "The remote"): a system service, for Dashi on a TV.
 - `crates/dashi-icons` - the build tool that bakes Dashi's icons (`packages/shell/icons/*.dashicon`) into the installed
   icon theme, hicolor's PNGs, with resvg as the Metal host draws them; `spin/build-rpms` runs it, nothing ships it.
 - `crates/dashi-term` - the terminal engine on libghostty-vt; a Cargo workspace of its own
   (its own `Cargo.lock`), checked like the others.
 - `packages/shell` - `@dashi/shell`: session supervisor (`src/session.ts`), shell
-  (`src/main.tsx`), system services, first-party apps (`apps/*`, on `apps/kit`),
+  (`src/main.tsx`; on a TV `src/television/main.tsx`), system services, first-party apps (`apps/*`, on `apps/kit`),
   and Dashi's Helium extension (`browser-extension/`, docs/actions.md "Websites").
 - `packages/greeter` - `@dashi/greeter`: the login screen, greetd's greeter.
-- `packages/dashi-ui` - `@dashi/ui`: Dashi's own components and palettes; the TV's login screen is `@dashi/ui/tv`.
+- `packages/dashi-ui` - `@dashi/ui`: Dashi's own components and palettes; the TV's home is `@dashi/ui/tv`.
 - `packages/home` - `@dashi/home`: the home's tiles from Home Assistant, a system service and its client
   (`docs/tv/design.md`, "The home").
 - `packages/applet` - `@dashi/applet`: the applet SDK (client, popovers, manifest,

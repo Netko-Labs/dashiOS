@@ -1,0 +1,168 @@
+/**
+ * Dashi TV: the shell of a computer that is a television's (docs/tv/design.md; decisions.md D1708), in one process. It
+ * is not the desktop with a screen in front: no menu bar, Dock, Spaces or launcher starts here. The home is the base,
+ * an app covers the whole screen, and the remote's TV button comes back.
+ *
+ * What a session needs underneath is the desktop shell's own pieces (boot/): the settings, how things look, the screens,
+ * power and the lock, the password sheet, notifications, the portal. The session supervisor runs this file instead of
+ * src/main.tsx where the dashi-tv package is installed (session/lib/shell-entry.ts).
+ */
+
+import { connectHome } from "@dashi/home";
+import { PinPrompt } from "../accounts/index.ts";
+import { AppCatalog } from "../app-catalog.ts";
+// The boot files themselves: their index would load the whole desktop (docs/conventions.md, "Imports between modules").
+import { startScreens } from "../boot/displays.ts";
+import { startHolds } from "../boot/holds.ts";
+import { startLook } from "../boot/look.ts";
+import { startNotices, startSwitches } from "../boot/notices.ts";
+import type { LateParts } from "../boot/parts.ts";
+import { Late, Services } from "../boot/services.ts";
+import { connectCompositor, guardProcess, installEntries, installedVersion, startStores } from "../boot/session.ts";
+import { chooseRadios, startGuards, startSystemStores } from "../boot/system.ts";
+import { matchEntry, PinStore } from "../dock/index.ts";
+import { launchEntry } from "../entries.ts";
+import { RankingMemory } from "../launcher/ranking/index.ts";
+import { keepOverlayHostWarm, openOverlay } from "../overlay.tsx";
+import { sessionUser, signInTool } from "../shared/accounts/index.ts";
+import { dockDefaults, resolvePinned } from "../shared/apps/index.ts";
+import { controlFlags } from "../shared/control-center/index.ts";
+import { SoundStore, soundBackendFor } from "../sound/index.ts";
+import { DEFAULT_WALLPAPER_MODE, wallpaperRequest } from "../wallpaper/index.ts";
+import { setWidgetHub, WidgetHub } from "../widgets/index.ts";
+import { appsForTv } from "./lib/apps.ts";
+import { startTvKeys } from "./lib/keys.ts";
+import { tvScaleFor } from "./lib/scale.ts";
+import { TvSettings } from "./lib/settings.ts";
+import { Television } from "./lib/television.tsx";
+import { RemoteTouch } from "./lib/touch.ts";
+import { mainScreen, TvWindows } from "./lib/windows.ts";
+
+const services = new Services();
+const late = new Late<LateParts>();
+
+guardProcess();
+services.add("spare host", keepOverlayHostWarm());
+const compositor = await connectCompositor();
+if (!compositor) {
+  console.error("dashi-shell: no compositor, so no TV");
+  process.exit(1);
+}
+
+// The same settings.json as the desktop's, the screens big enough for a sofa, and dark throughout.
+const stores = startStores(services);
+const { settingsStore } = stores;
+const displays = await startScreens({ compositor, settingsStore, services, scaleFor: tvScaleFor });
+controlFlags().set({ dark: true });
+const look = startLook(compositor, { ...displays, spaces: null, fullscreenDesktops: null }, stores, services);
+
+// The main screen's size, for the password sheet's keys; kept as screens change.
+let screen = mainScreen(await compositor.outputs());
+services.add(
+  "main screen",
+  compositor.on((event) => {
+    if (event.event === "outputs-changed") void compositor.outputs().then((outputs) => (screen = mainScreen(outputs)));
+  }),
+);
+
+const { wifi, developmentRun } = chooseRadios();
+const { pipewire, system } = startSystemStores(compositor, wifi, look, services);
+const guards = startGuards({
+  compositor,
+  look,
+  settingsStore,
+  systemStore: system.store,
+  developmentRun,
+  remoteScreen: () => screen && { name: screen.name, width: screen.frame.width, height: screen.frame.height },
+  // The power key on the computer itself: the home has Shut Down.
+  confirmShutdown: () => television.show(),
+  services,
+  late,
+});
+
+// Notifications, and what plays and the weather for the home and the lock.
+const { notifications } = startNotices(compositor, services);
+const { registryStores } = startSwitches(compositor, { settingsStore, dockPrefs: stores.dockPrefs, notifications, look, guards }, services);
+const { store: notices } = notifications;
+const hub = new WidgetHub({
+  notify: (input) => notices.notify(input),
+  system: system.store,
+  notices: { subscribe: notices.subscribe, getSnapshot: () => notices.getSnapshot().history },
+});
+setWidgetHub(hub);
+services.add("widgets", hub.start());
+
+// The apps and their windows; what keeps the screen on (a film), and the portal's sheets.
+const appCatalog = new AppCatalog();
+const installedApp = (appId: string) => matchEntry(appCatalog.entries, appId);
+const recent = new RankingMemory();
+services.add("ranking history", () => recent.close());
+const windows = new TvWindows(compositor, {
+  opened: (window) => {
+    appCatalog.notice(window.appId);
+    television.opened(window);
+  },
+  left: () => television.show(),
+});
+services.add("windows", () => windows.close());
+startHolds({ compositor, look, arranger: windows, guards, appCatalog, pins: new PinStore({ defaults: dockDefaults(resolvePinned()) }), services });
+installEntries(developmentRun);
+
+const sound = new SoundStore(soundBackendFor({ standIn: wifi.fake, watch: pipewire }));
+sound.open();
+services.add("sound outputs", () => sound.close());
+const pinPrompt = new PinPrompt(openOverlay);
+services.add("PIN sheet", () => pinPrompt.close());
+const settings = new TvSettings({
+  stores: { ...registryStores, settings: settingsStore },
+  sound,
+  network: system.store,
+  signIn: signInTool(),
+  choosePin: (onChosen) => pinPrompt.choose(onChosen),
+  user: sessionUser(),
+  version: installedVersion(),
+});
+services.add("TV settings", () => settings.close());
+
+const television = new Television({
+  compositor,
+  windows,
+  home: connectHome(),
+  touch: new RemoteTouch(),
+  settings,
+  media: hub.media,
+  apps: () => appsForTv(appCatalog.entries, (id) => recent.frecency(id)),
+  installedApp,
+  launch: (entry) => {
+    recent.opened(entry.id);
+    launchEntry(entry);
+  },
+  // The home is dark, so the wallpaper is the night's.
+  print: () => {
+    const { wallpaper } = settingsStore.getSnapshot().data;
+    const request = wallpaperRequest({ ...wallpaper, mode: wallpaper.mode ?? DEFAULT_WALLPAPER_MODE }, true);
+    return "path" in request ? request.path : null;
+  },
+  onLocked: guards.onLocked,
+});
+services.add("home", () => television.close());
+services.add(
+  "keys",
+  startTvKeys(compositor, {
+    home: () => television.show(),
+    screenOff: () => void look.idle?.darken(),
+    lock: () => void guards.lockScreen?.lock(),
+    powerKey: () => guards.power.powerKey(),
+    hardware: (name) => system.hardware.run(name),
+    isLocked: guards.screenLocked,
+  }),
+);
+await television.begin();
+
+const quit = (): void => {
+  if (!services.isRunning()) return;
+  services.closeAll();
+  process.exit(0);
+};
+process.on("SIGTERM", quit);
+process.on("SIGINT", quit);

@@ -7,7 +7,7 @@
 
 import { appletDataRoot } from "@dashi/applet";
 import { AppCatalog } from "../app-catalog.ts";
-import { type AppMenus, ownerPids, startAppMenus } from "../app-menus/index.ts";
+import { type AppMenus, startAppMenus } from "../app-menus/index.ts";
 import { AppletCommands, AppletControls, AppletPopovers, AppletPower, DraftFiles, ExtensionViews, popoverScreen, startApplets } from "../applets/index.ts";
 import { appFor, launch } from "../apps.ts";
 import { startBatteryMonitor } from "../battery/index.ts";
@@ -17,21 +17,19 @@ import { AttentionStore, DockController, matchEntry, PinStore } from "../dock/in
 import { openTarget } from "../extensions/index.ts";
 import { ExtrasStore } from "../extras/index.ts";
 import { openFile } from "../file-manager.ts";
-import { InhibitFlag, keepAwake, keepHolds, keptHolds } from "../inhibit/index.ts";
 import { LAUNCHER, RankingMemory } from "../launcher/index.ts";
 import type { Notifications } from "../notifications/index.ts";
 import { openOverlay } from "../overlay.tsx";
-import { PortalSheets, pinNextLauncher, startPortalHost } from "../portal-host/index.ts";
 import { startSharePicker } from "../share-picker/index.ts";
 import type { Entry } from "../shared/app-entries/index.ts";
 import { type App, dockDefaults } from "../shared/apps/index.ts";
 import { ExtensionAccounts, PreferenceStore } from "../shared/extension-settings/index.ts";
 import { iconChoiceKey } from "../shared/icons/index.ts";
-import { SessionFile, sessionFile } from "../shared/session-state/index.ts";
 import { mayServeTray } from "../system/index.ts";
 import type { ToplevelStore } from "../toplevels.ts";
 import { startTray } from "../tray/index.ts";
 import type { Arranging, Desktops } from "./desktop.ts";
+import { type PortalHostUp, startHolds } from "./holds.ts";
 import type { Look } from "./look.ts";
 import type { LateParts } from "./parts.ts";
 import type { Late, Services } from "./services.ts";
@@ -116,7 +114,7 @@ export function startCatalog({ compositor, apps, stores, desktops, settingsWindo
 }
 
 export interface KeepingAwake {
-  portalHost: ReturnType<typeof startPortalHost>;
+  portalHost: PortalHostUp;
   attention: AttentionStore | null;
 }
 
@@ -130,43 +128,10 @@ interface AwakeNeeds {
   services: Services;
 }
 
-/**
- * What keeps the computer awake (inhibit/): the portal's Inhibit, through dashi-portal, and
- * org.freedesktop.ScreenSaver; idle neither blanks nor sleeps while an app holds it, and an app
- * that leaves the bus lets go. dashi-portal's dialogs hang from the windows that asked, as sheets
- * (portal-host/sheets.ts), and its "Add to Dock" pins the web app it installs.
- */
+/** What keeps the computer awake and the portal's sheets (holds.ts), and the apps whose windows asked for focus. */
 export function startKeepingAwake({ compositor, look, arranging, guards, catalog, toplevels, services }: AwakeNeeds): KeepingAwake {
-  const { idle } = look;
-  const { arranger } = arranging;
-  const { polkitLock, lockScreen } = guards;
-  const holds = keepAwake();
-  // The apps' holds outlive a restart of the shell (inhibit/kept.ts, D1492).
-  const heldFile = sessionFile(process.env, "dashi-holds");
-  const kept = heldFile ? new SessionFile(heldFile, "the apps' holds") : null;
-  const before = keptHolds(kept);
-  services.add("keep holds", keepHolds(holds, kept));
-  idle?.holdWith({ screen: () => holds.blocks(InhibitFlag.idle), sleep: () => holds.blocks(InhibitFlag.suspend) });
-  const stopFollowingHolds = holds.subscribe(() => idle?.holdsChanged());
-  const portalSheets = compositor && arranger ? new PortalSheets(compositor, (window) => arranger.place(window), Date.now, ownerPids) : null;
-  if (arranger && portalSheets) arranger.claim = (window) => portalSheets.claim(window);
-  const portalHost = startPortalHost({
-    store: holds,
-    screenSaver: { locked: () => polkitLock?.isLocked ?? false, lock: () => void lockScreen?.lock(), idleSeconds: () => 0 },
-    expectSheet: (title, parent) => portalSheets?.expect(title, parent) ?? false,
-    kept: before,
-    addToDock: (appId) =>
-      void pinNextLauncher(appId, (id) => {
-        catalog.appCatalog.notice(id);
-        catalog.pins.pin(id);
-      }),
-  });
-  const stopTellingScreenSavers = polkitLock?.onChange((locked) => void portalHost.then((host) => host?.lockChanged(locked))) ?? (() => {});
-  services.add("keep awake", () => {
-    stopFollowingHolds();
-    stopTellingScreenSavers();
-    void portalHost.then((host) => host?.close());
-  });
+  const { appCatalog, pins } = catalog;
+  const portalHost = startHolds({ compositor, look, arranger: arranging.arranger, guards, appCatalog, pins, services });
   // Apps whose windows asked for focus and were refused get a badge (dock/attention.ts).
   const attention = compositor ? new AttentionStore({ compositor, catalog: catalog.catalog, toplevels }) : null;
   services.add("attention", () => attention?.close());

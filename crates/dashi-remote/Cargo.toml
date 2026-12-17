@@ -1,7 +1,7 @@
 [package]
 name = "dashi-remote"
 version = "0.10.0"
-description = "A paired Siri Remote's buttons as key presses, for Dashi on a TV"
+description = "A paired Siri Remote as a keyboard and a trackpad, for Dashi on a TV"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true

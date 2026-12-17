@@ -160,6 +160,13 @@ complete packets with libopus, drop tails, cancel on gaps. Check that other apps
 - BlueZ's hidraw node appears after the services resolve and carries no vendor or product (HID_ID 0005:0:0). Its
   first run was not read; in the second it stayed silent while GATT delivered, so input is read over GATT.
 
+- **Touch** (FC), measured in labelled strokes: `32`, the clock in ms (16 bits, low byte first), flags, then seven
+  bytes a finger: X and Y as signed 12-bit numbers, then width, height, pressure and one more. X goes from about
+  -950 to 50, to the right; Y from -600 to 250, up. The middle is not 0. A lifted finger is still reported once or
+  twice with width, height and pressure 0. Reports come 15 ms apart but arrive in pairs or threes.
+- What `dashi-remote` makes of it: a trackpad that says it has 18 units a millimetre, nearly twice the truth, so a
+  thumb's stroke crosses the screen; as steps, 170 units within 220 ms is one, each 260 more another, three at most.
+
 Not tested: waking after idle, a restart, competition with an Apple TV. The link stayed up for over an hour with nothing pressed (the same day).
 
 ## Owner bench, in decision order

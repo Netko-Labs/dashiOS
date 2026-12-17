@@ -6,7 +6,7 @@
  * asks for the password and then opens it; the live card's buttons work without it.
  */
 
-import { type AccessChoices, LOCK_CLOCK, loginColors, type PowerAction, useDark } from "@dashi/ui";
+import { type AccessChoices, LOCK_CLOCK, loginColors, type PowerAction, SignInKeys, useDark, useSignInKeys } from "@dashi/ui";
 import { View, type WindowKeyInfo } from "@mirinjs/metal";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { formatLongDay, useClockPrefs, useMinuteClock, usesHour24 } from "../../shared/time/index.ts";
@@ -57,6 +57,8 @@ export interface LockScreenProps {
   onPower?: (what: PowerAction) => void;
   /** The Accessibility bead changed one of the person's settings (D1164). */
   onAccess?: (change: Partial<AccessChoices>) => void;
+  /** On a TV: a remote signs in with keys on the screen (@dashi/ui's SignInKeys). */
+  keys?: boolean;
 }
 
 /** A key that types: one character, not a control. */
@@ -84,6 +86,7 @@ export function LockScreen(props: LockScreenProps) {
     onKey,
     press,
     rest,
+    keys,
   } = useLockScreen(props);
   const day = formatLongDay(new Date(minute), prefs);
   const time = lockTime(minute, hour24);
@@ -113,7 +116,7 @@ export function LockScreen(props: LockScreenProps) {
           signIn={here}
           content={content.shown}
           status={{ ...look.status, battery: sources.battery }}
-          you={youOf(props, signIn)}
+          you={youOf(props, signIn, keys.show)}
           {...(props.onPower ? { onPower: props.onPower } : {})}
           {...(props.onAccess ? { access: { choices: look.access, onChange: props.onAccess } } : {})}
           onCard={(kind) => press(widgetInfo(kind)?.name ?? "it", openerFor(kind))}
@@ -121,6 +124,7 @@ export function LockScreen(props: LockScreenProps) {
           onAct={act}
         />
       ) : null}
+      {here && keys.shown ? <SignInKeys control={keys} colors={loginColors(mode)} screen={size.height} submit="Unlock" /> : null}
       {resting && props.main && scene.phase === "rest" && size.width > 0 ? (
         <Glance {...size} now={minute} day={day} time={time} display={display} next={content.glanceNext} counts={content.counts} onWake={rest} />
       ) : null}
@@ -129,7 +133,7 @@ export function LockScreen(props: LockScreenProps) {
 }
 
 /** You and the field, as this screen's sign-in has them. */
-function youOf(props: LockScreenProps, signIn: SignIn): YouProps {
+function youOf(props: LockScreenProps, signIn: SignIn, showKeys: () => void): YouProps {
   return {
     name: props.name,
     picture: props.picture,
@@ -144,6 +148,7 @@ function youOf(props: LockScreenProps, signIn: SignIn): YouProps {
       wrong: signIn.status === "wrong",
       checking: signIn.status === "checking",
       autoFocus: true,
+      ...(props.keys ? { onTouch: showKeys } : {}),
     },
     hint: signIn.hint,
     error: signIn.status === "wrong",
@@ -170,11 +175,14 @@ function useLockScreen(props: LockScreenProps) {
   const [touched, setTouched] = useState(0);
   // Untouched for a while at rest it rests into Glance; going back to rest counts as a touch.
   const [resting, wake] = useResting(`${touched}:${scene.since}`);
+  const keys = useSignInKeys({ value: signIn.password, onChangeText: signIn.type, onSubmit: () => void signIn.submit() });
   const here = scene.phase === "reach" && scene.at === props.host;
   // Back at rest the field forgets what was typed.
   // biome-ignore lint/correctness/useExhaustiveDependencies: only the phase turning to rest clears it
   useEffect(() => {
-    if (scene.phase === "rest") signIn.clear();
+    if (scene.phase !== "rest") return;
+    signIn.clear();
+    keys.hide();
   }, [scene.phase]);
   const reach = (first = ""): void => {
     setTouched((n) => n + 1);
@@ -182,7 +190,15 @@ function useLockScreen(props: LockScreenProps) {
     props.scene.reach(props.host);
     if (first) signIn.type(signIn.password + first);
   };
+  /** On a TV the screen keeps the keyboard, and what isn't a character brings the keys up. */
+  const onRemoteKey = (key: WindowKeyInfo): void => {
+    if (here) return keys.onKey(key) ? props.scene.touch() : props.scene.rest();
+    if (key.key === "escape") return wake();
+    reach(typed(key));
+    if (!typed(key)) keys.show();
+  };
   const onKey = (key: WindowKeyInfo): void => {
+    if (props.keys) return onRemoteKey(key);
     if (key.key === "escape") return props.scene.rest();
     if (here && key.key === "enter") return void signIn.submit();
     reach(typed(key));
@@ -217,6 +233,7 @@ function useLockScreen(props: LockScreenProps) {
     onKey,
     press,
     rest,
+    keys,
   };
 }
 

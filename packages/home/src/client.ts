@@ -1,4 +1,4 @@
-/** The login screen's end of dashi-home's socket: what the home shows now, and a tile to act on. */
+/** The TV's screens' end of dashi-home's socket: what the home shows now, and a tile to act on. */
 
 import { type HomeTile, lineReader, PICTURE, parseLine } from "./protocol.ts";
 

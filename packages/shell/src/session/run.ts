@@ -14,6 +14,7 @@ import { startKeyring } from "./lib/keyring.ts";
 import { watchCompositor } from "./lib/parent.ts";
 import { clearPidFile, pidFilePath, writePidFile } from "./lib/pid-file.ts";
 import { Service, type ServiceDeps, type ServiceSpec } from "./lib/service.ts";
+import { shellEntry } from "./lib/shell-entry.ts";
 import { log, systemDeps } from "./lib/system.ts";
 import { startSessionTarget, stopSessionTarget, stopSessionTargetNow } from "./lib/target.ts";
 
@@ -24,7 +25,7 @@ export function sessionServices(): ServiceSpec[] {
   return [
     {
       name: "shell",
-      cmd: [process.execPath, `${shellDir}src/main.tsx`],
+      cmd: [process.execPath, `${shellDir}${shellEntry()}`],
       cwd: shellDir,
       essential: true,
     },

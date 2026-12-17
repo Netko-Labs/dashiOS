@@ -1,4 +1,4 @@
-/** The socket the login screen reads (protocol.ts): the picture on connecting and at each change; a tile to act on. */
+/** The socket the TV's screens read (protocol.ts): the picture on connecting and at each change; a tile to act on. */
 
 import { chmodSync, rmSync } from "node:fs";
 import type { Socket } from "bun";
@@ -37,8 +37,8 @@ export function serve(path: string, onAct: (id: string) => void): Server {
       error: (socket) => void clients.delete(socket),
     },
   });
-  // The service's group may connect: the login screen's user is in it.
-  chmodSync(path, 0o660);
+  // Anyone with an account here may connect: the login screen's user, and whoever has signed in (decisions.md D1710).
+  chmodSync(path, 0o666);
   return {
     show(picture) {
       const line = `${JSON.stringify(picture)}\n`;

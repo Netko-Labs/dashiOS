@@ -75,4 +75,9 @@ isn't installed.
 The administrator's prompt shows the digits (`PinPad`, `@dashi/ui`): the first
 direction pressed shows a ring on 5, directions move it, Center presses, Back
 cancels. A keyboard types the digits and Return answers. Once the PIN is off,
-only a keyboard will do: the password field has no keys of its own yet.
+the password is asked for. On a TV the prompt then covers the screen and has
+the login screen's keys, so a remote can type that too; anywhere else it takes
+a keyboard.
+
+A TV's settings have both, the PIN and automatic sign-in (`docs/tv/design.md`,
+"Settings").

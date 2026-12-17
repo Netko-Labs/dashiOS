@@ -6,8 +6,6 @@
 
 import { Arranger, ghostColours } from "../arrange/index.ts";
 import type { Compositor, CompositorWindow } from "../compositor/index.ts";
-import { DisplayManager, DisplayStore, keepSheet, type LidSource, ScreenScales, scaleForMonitor, watchLid } from "../display-config/index.ts";
-import { startDisplays } from "../displays.ts";
 import { FullscreenBars } from "../fullscreen.ts";
 import { startGestures } from "../gestures.ts";
 import type { Arrange } from "../layout.ts";
@@ -17,6 +15,7 @@ import type { SettingsStore } from "../settings-app/index.ts";
 import { controlFlags } from "../shared/control-center/index.ts";
 import { FullscreenDesktops, type SpacesRuntime, startSpaces } from "../spaces/index.ts";
 import { barHeightNow } from "../theme.ts";
+import { type ScreenParts, startScreens } from "./displays.ts";
 import type { LateParts } from "./parts.ts";
 import type { Late, Services } from "./services.ts";
 import type { Screens } from "./session.ts";
@@ -29,17 +28,9 @@ interface DesktopsNeeds {
   late: Late<LateParts>;
 }
 
-export interface Desktops {
+export interface Desktops extends ScreenParts {
   spaces: SpacesRuntime | null;
   fullscreenDesktops: FullscreenDesktops | null;
-  displays: DisplayManager | null;
-  /** The scale chosen for each monitor, by its identity (display-config/scale.ts). */
-  scales: ScreenScales;
-  /**
-   * The laptop's lid as logind (or `DASHI_LID`) says; null without one to watch (display-config/lid.ts). Opening it
-   * reaches to sign in on the lock (LK-4); Keep Awake follows it with its lid option (keepawake/).
-   */
-  lid: LidSource | null;
 }
 
 /** Spaces, a Desktop for each full-screen window, and the screens' scale and arrangement. */
@@ -62,33 +53,11 @@ export async function startDesktops({ compositor, settingsStore, screens, servic
   const fullscreenDesktops =
     compositor && spaces ? new FullscreenDesktops({ compositor, desktops: spaces.controller, changed: () => void late.get("fullscreenBars")?.sync() }) : null;
   services.add("full-screen desktops", fullscreenDesktops?.start() ?? (() => {}));
-  // displays.json: the arrangement per set of monitors and the scale per monitor (display-config/saved.ts).
-  // Without a compositor (a test, a run outside a session) nothing is read or written.
-  const displayStore = new DisplayStore(compositor ? {} : { path: null });
-  const scales = new ScreenScales(displayStore, settingsStore);
-  const stopDisplays = compositor ? startDisplays(compositor, (name) => settingsStore.displayVrr(name)) : () => {};
-  services.add("displays", stopDisplays);
-  // Where each screen sits, what it runs, and which is the main display: saved per set of connected
-  // monitors and restored when they are plugged in; the lid shut with a monitor attached turns the
-  // built-in panel off (display-config/). Resolution and rotation changes are asked about, and go
-  // back by themselves (the sheet is on the main display).
-  const displayLid = compositor ? await watchLid() : null;
-  const displays = compositor
-    ? new DisplayManager({
-        compositor,
-        store: displayStore,
-        scales,
-        scaleFor: scaleForMonitor(scales.of),
-        lid: displayLid,
-        ask: keepSheet(openOverlay, () => late.get("menuBars").primaryName ?? undefined),
-      })
-    : null;
-  const stopArrangements = displays?.start() ?? (() => {});
-  services.add("display arrangement", () => {
-    stopArrangements();
-    displayLid?.close();
-  });
-  return { spaces, fullscreenDesktops, displays, scales, lid: displayLid };
+  return {
+    spaces,
+    fullscreenDesktops,
+    ...(await startScreens({ compositor, settingsStore, services, mainBar: () => late.get("menuBars").primaryName ?? undefined })),
+  };
 }
 
 export interface Arranging {

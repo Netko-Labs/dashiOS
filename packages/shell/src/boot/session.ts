@@ -42,7 +42,7 @@ export function guardProcess(): void {
 }
 
 /** The installed package's version (dashi.spec writes it beside the shell), or "from a checkout". */
-function installedVersion(): string {
+export function installedVersion(): string {
   try {
     return readFileSync(`${shellDir}/../VERSION`, "utf8").trim() || "from a checkout";
   } catch {
@@ -135,6 +135,18 @@ export function startStores(services: Services): Stores {
 /** XDG autostart (autostart.ts) runs this long after the bars exist, so what it starts opens below the menu bar. */
 const AUTOSTART_SETTLE_MS = 1000;
 
+/**
+ * Desktop entries for the first-party apps, so other launchers and `gio open` can start them (desktop-entries.ts).
+ * Only in the person's own session: a development run would write the developer's applications folder.
+ */
+export function installEntries(developmentRun: boolean): void {
+  if (!shouldWriteEntries(process.env, developmentRun)) return;
+  const entryContext = { bun: process.execPath, root: shellDir, host: METAL_HOST };
+  // And the dashi:// handler beside them (actions/entry.ts).
+  const links = linksEntry(entryContext);
+  void installDesktopEntries(installedSpecs(), entryContext, links ? { extra: [links] } : {});
+}
+
 /** The Setup Assistant at a first login, the first-party apps' desktop entries, and XDG autostart, once the bars are up. */
 export function startLogin(compositor: Compositor | null, setup: { openAtLogin(): void }, developmentRun: boolean, services: Services): void {
   // The Setup Assistant opens by itself at the first login, a moment after the bars exist.
@@ -142,14 +154,7 @@ export function startLogin(compositor: Compositor | null, setup: { openAtLogin()
     if (compositor) setup.openAtLogin();
   }, AUTOSTART_SETTLE_MS + 500);
   services.add("setup timer", () => clearTimeout(setupTimer));
-  // Desktop entries for the first-party apps, so other launchers and `gio open` can start them (desktop-entries.ts).
-  // Only in the person's own session: a development run would write the developer's applications folder.
-  if (shouldWriteEntries(process.env, developmentRun)) {
-    const entryContext = { bun: process.execPath, root: shellDir, host: METAL_HOST };
-    // And the dashi:// handler beside them (actions/entry.ts).
-    const links = linksEntry(entryContext);
-    void installDesktopEntries(installedSpecs(), entryContext, links ? { extra: [links] } : {});
-  }
+  installEntries(developmentRun);
   // XDG autostart, once per login session.
   let autostart: ReturnType<typeof startAutostart> | null = null;
   services.add("autostart", () => autostart?.close());

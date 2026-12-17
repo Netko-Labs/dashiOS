@@ -89,13 +89,7 @@ const tv = isTv();
 // Accessibility's bead (D1164): what it turns on is the login screen's own, for as long as it shows.
 const access = new LoginAccess(tv ? TV_TEXT_SIZE : undefined).connect();
 const signIn = { users, initialUser, initialSession, login: store };
-const greeter = tv ? await tvGreeter() : <Greeter {...signIn} sessions={sessions} onPower={power} access={access} />;
-
-/** The TV's form, loaded only there: a desktop's login screen has no use for it. */
-async function tvGreeter(): Promise<ReactElement> {
-  const [{ TvGreeter }, { connectHome }] = await Promise.all([import("./tv-view.tsx"), import("@dashi/home")]);
-  return <TvGreeter {...signIn} home={connectHome()} onPower={power} access={access} />;
-}
+const greeter = <Greeter {...signIn} sessions={sessions} onPower={power} access={access} tv={tv} />;
 
 /** A surface and the tree on it; closing ends the host. */
 interface Shown {

@@ -21,6 +21,7 @@ export {
 export { figureInset, figureSize, InkClock, type InkClockProps, inkClockTop } from "./clock.tsx";
 export { FaceBead, type FaceBeadProps, FaceName, INITIALS, initialsOf } from "./face.tsx";
 export { REVEAL, SignInField, type SignInFieldProps } from "./field.tsx";
+export { SIGN_IN_KEYS, SignInKeys, type SignInKeysControl, type SignInKeysHost, type SignInKeysProps, signInKeysRoom, useSignInKeys } from "./keys.tsx";
 export { LoginBackdrop, LoginScreen, type LoginScreenProps } from "./login.tsx";
 export { SignInMiddle, type SignInMiddleProps } from "./middle.tsx";
 export { PeopleList, type PeopleListProps, type Person } from "./people.tsx";
