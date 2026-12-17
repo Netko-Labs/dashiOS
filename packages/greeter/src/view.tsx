@@ -7,6 +7,7 @@
 
 import { LoginBackdrop, LoginChip, LoginScreen, type Person, type PowerAction } from "@dashi/ui";
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
+import { LOGIN_SWITCHES, LoginAccess, useLoginAccess } from "./access.ts";
 import { formatDay, formatTime } from "./clock.ts";
 import { useDisplay } from "./display.ts";
 import type { LoginState } from "./greetd/index.ts";
@@ -28,6 +29,8 @@ export interface GreeterProps {
   initialSession: Session;
   login: LoginStore;
   onPower: (what: PowerAction) => void;
+  /** The Accessibility bead's choices for the login screen itself (D1164); none: no bead. */
+  access?: LoginAccess;
 }
 
 /** The clock reads the time this often. */
@@ -59,8 +62,9 @@ export function hintFor(state: LoginState, session: Session): { hint: string; er
   }
 }
 
-export function Greeter({ users, sessions, initialUser, initialSession, login, onPower }: GreeterProps): ReactNode {
+export function Greeter({ users, sessions, initialUser, initialSession, login, onPower, access }: GreeterProps): ReactNode {
   const now = useNow();
+  const choices = useAccess(access);
   const state = useSyncExternalStore(login.subscribe, login.get);
   const [user, setUser] = useState<User | null>(initialUser ?? users[0] ?? null);
   const [session, setSession] = useState<Session>(initialSession);
@@ -114,8 +118,18 @@ export function Greeter({ users, sessions, initialUser, initialSession, login, o
         setUser(chosen);
       }}
       onPower={onPower}
+      {...(access && choices ? { access: { choices, onChange: access.change, switches: LOGIN_SWITCHES }, solid: choices.reduceTransparency } : {})}
     />
   );
+}
+
+/** A store nothing changes: the hook's stand-in without a bead. */
+const NO_ACCESS = new LoginAccess();
+
+/** The bead's choices, or none without a bead. */
+function useAccess(access: LoginAccess | undefined) {
+  const choices = useLoginAccess(access ?? NO_ACCESS);
+  return access ? choices : null;
 }
 
 /** What the screens without the login form show: the sheet and the clock (LK-3, MS-6). */

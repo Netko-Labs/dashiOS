@@ -13,7 +13,13 @@ pub(crate) use self::{
     lookup::{names, parent_of, toplevel_surface, window_id_for_surface},
 };
 pub(crate) use super::describe::describe;
-use crate::{ipc::protocol, render::titlebar::Decor, state::Dashi};
+use std::time::Instant;
+
+use crate::{
+    ipc::protocol,
+    render::{depth::Focus, titlebar::Decor},
+    state::Dashi,
+};
 
 pub(crate) type WindowId = u64;
 
@@ -71,6 +77,9 @@ impl Windows {
             tiled: false,
             decor: Decor::None,
             unified: false,
+            controls_hidden: false,
+            controls_origin: smithay::utils::Point::from((0, 0)),
+            controls_fade: Focus::settled(true, Instant::now()),
             title_images: Default::default(),
             fullscreen: None,
             wants_fullscreen: false,
@@ -84,6 +93,8 @@ impl Windows {
             sheet_top: None,
             used: 0,
             depth: Default::default(),
+            lights_ink: None,
+            lights_watch: Default::default(),
         });
         id
     }

@@ -1,5 +1,5 @@
 /**
- * Package and source changes as jobs on the Store's one queue (queue.ts):
+ * Package and source changes as jobs on Packages' one queue (queue.ts):
  * installing or removing an RPM, updating Dashi's own packages, turning a
  * source on or off. Each reads the catalog again when it ends, so every row
  * shows what is now true; Dashi's update also looks for updates again.

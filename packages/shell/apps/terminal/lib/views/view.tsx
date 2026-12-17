@@ -65,7 +65,7 @@ export function TerminalWindow(props: TerminalWindowProps) {
         <ErrorState
           testID="terminal-missing"
           title="Terminal can’t start."
-          message="Its engine, dashi-term, isn’t on this computer. Reinstall Terminal from the Store."
+          message="Its engine, dashi-term, isn’t on this computer. Reinstall Terminal from Packages."
         />
       </AppWindow>
     );

@@ -86,8 +86,10 @@ const REACH = {
  * The motion (LK-4's table, in ms from the reach). The frost and the clock's step 0–`clockMs`; the glass
  * turning to ink `inkFrom`–`inkTo`, linear; the rest leaving 0–`leaveMs`; you rising 0–`riseMs`; the field
  * fading in and growing from `fieldGrow` `fieldFrom`–`fieldTo`; the rest arriving `arriveFrom`–`arriveTo`.
- * Back to rest takes `backMs`; 10 s with nothing typed goes back (`idleMs`). A wrong password shakes
- * the field `shakes` times `shake` points in `wrongMs`. Under Reduce Motion the rest fades out
+ * Back to rest takes `backMs`; 10 s with nothing typed goes back (`idleMs`). A wrong password is the jelly
+ * "no" (M3, D1193): the field's ring flinches red at once and holds still `flinchMs`, then shakes in `beats`
+ * (points across, each a half-beat, damped), the face nodding `nod` of it with them, settled by `wrongMs`.
+ * Under Reduce Motion nothing moves: the ring turns red, no more. Under Reduce Motion the rest fades out
  * 0–`reduced.leaveMs` and the sign-in fades in `reduced.inFrom`–`reduced.inTo`. The pointer reaches once it
  * moves `pointer` points; a frame of the motion is `frameMs`.
  */
@@ -105,9 +107,11 @@ const MOTION = {
   arriveTo: 300,
   backMs: 240,
   idleMs: 10_000,
-  wrongMs: 240,
-  shakes: 3,
-  shake: 6,
+  wrongMs: 340,
+  flinchMs: 100,
+  beats: [9, -6, 3],
+  beatsMs: 200,
+  nod: 1 / 3,
   reduced: { leaveMs: 80, inFrom: 80, inTo: 200 },
   pointer: 8,
   frameMs: 16,
@@ -122,6 +126,16 @@ const MOTION = {
  * `ratio` against the wallpaper under it, moved at most `reach` in lightness (a busy photo keeps a deep colour
  * rather than turning black). The glass is drawn in `rows` bands of `columns` cells: one colour a band, taken at
  * the clock's middle, so no seam runs down a figure (D987).
+ *
+ * Where a photo is too busy for that floor even so (a forest by day, snow by night), a plate gathers behind the clock
+ * (D1163, D1254): its core reaches `plate.room` past the figures' box and its edge fades over a blur of σ
+ * `plate.feather` points. Over a photo that fills the screen it is frost (D1254): the photo itself blurred σ
+ * `plate.frost.blur` at saturation `plate.frost.saturation`, as the lock's paper glass is, under the lock's milk by
+ * day and black by night at the weakest of `plate.frost.steps` that lets every band hold the bare floor (`ratio`) on
+ * the frost (the blur is what the eye sees, as the still sees it). Elsewhere (a video, a photo fitted or centred) it
+ * is a wash of milk or black at the weakest of `plate.steps` that holds `plate.ratio` on the photo seen through it
+ * (more than the bare floor's: the 96-wide still softens a busy photo's extremes, which the screen shows whole).
+ * Calm photos, and Dashi's own wallpapers, get none.
  */
 const CLOCK_COLOUR = {
   still: { width: 96, height: 60 },
@@ -134,6 +148,13 @@ const CLOCK_COLOUR = {
   reach: 0.3,
   rows: 12,
   columns: 1,
+  plate: {
+    steps: [0.25, 0.35, 0.5, 0.65, 0.8, 0.9],
+    ratio: 4.5,
+    room: { x: 16, y: 10 },
+    feather: 36,
+    frost: { blur: 20, saturation: 1.6, steps: [0, 0.08, 0.16, 0.25, 0.35, 0.45, 0.55, 0.65, 0.8] },
+  },
   light: { L: 0.55, top: 0.045, foot: -0.035, chroma: { min: 0.13, max: 0.2, full: 0.05 } },
   dark: { L: 0.86, top: 0.05, foot: -0.055, chroma: { min: 0.055, max: 0.14, full: 0.05 } },
 } as const;

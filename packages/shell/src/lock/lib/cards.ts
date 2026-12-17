@@ -10,6 +10,7 @@
 import type { RistrettoName } from "@dashi/ui";
 import { instantOf, type Occurrence } from "../../shared/calendar/index.ts";
 import type { GlyphName } from "../../shared/inks/index.ts";
+import { spanWords } from "../../shared/time/index.ts";
 import type { Battery } from "../../system/index.ts";
 import type { LockWidget } from "../settings.ts";
 
@@ -67,8 +68,8 @@ export function eventCard(next: Occurrence | null, now: number, hour24: boolean,
   };
 }
 
-/** "2 h 10 min left", "45 min left". */
-const hoursAndMinutes = (minutes: number): string => (minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} min`);
+/** "2 h 10 min", "2 h", "45 min" (one format: `spanWords`). */
+const hoursAndMinutes = (minutes: number): string => spanWords(minutes);
 
 /** The batteries: this computer's, then the first device that says its own ("Headphones 62%"), else how it charges. */
 export function batteryCard(battery: Battery | null, devices: readonly { name: string; battery: number }[] = []): CardWords | null {
@@ -159,7 +160,7 @@ export function weatherWords(
 ): WeatherWords | null {
   if (!now) return null;
   const conditions = now.place ? `${now.words} · ${now.place}` : now.words;
-  const range = `H ${now.high}° L ${now.low}°`;
+  const range = `H ${now.high}° · L ${now.low}°`;
   return {
     glyph: now.glyph,
     temperature: `${now.temperature}°`,

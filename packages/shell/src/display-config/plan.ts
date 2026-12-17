@@ -8,7 +8,7 @@
 
 import type { Params } from "../compositor/index.ts";
 import { choosePrimary } from "../menubar/menubars.ts";
-import { type Box, settle } from "./layout.ts";
+import { type Box, normalized, settle } from "./layout.ts";
 import { defaultMode, identityOf, type Mode, type Monitor, modeFor, type Rotation, type VrrMode } from "./monitors.ts";
 import type { SavedLayout, SavedMonitor } from "./saved.ts";
 
@@ -179,14 +179,18 @@ function boxAfter(monitor: Monitor, config: MonitorConfig | undefined): Box | nu
 /**
  * `request` with the positions that keep the screens apart and touching
  * once it is made (layout.ts `settle`, D553): a screen that grows pushes its
- * neighbour along, one that shrinks pulls it in. The main display stays put.
+ * neighbour along, one that shrinks pulls it in. The main display stays put
+ * against the others; then the whole arrangement is moved so its top left is
+ * 0,0 (D1631): Xwayland's root window starts there, so an X11 window on a
+ * screen at a negative x or y had its pointer held at the root's edge and its
+ * clicks landed elsewhere. Windows follow their screens (screens-gone.ts).
  */
 export function settled(request: ConfigRequest, monitors: readonly Monitor[]): ConfigRequest {
   const configs = new Map(request.outputs.map((config) => [config.name, config]));
   const boxes = monitors.flatMap((monitor) => boxAfter(monitor, configs.get(monitor.name)) ?? []);
   const anchor = request.primary ?? monitors.find((monitor) => monitor.primary)?.name;
   const outputs = [...request.outputs];
-  for (const box of settle(boxes, anchor)) {
+  for (const box of normalized(settle(boxes, anchor))) {
     const monitor = monitors.find((each) => each.name === box.name);
     const config = configs.get(box.name);
     const now = config?.position ?? (monitor?.frame ? { x: monitor.frame.x, y: monitor.frame.y } : null);

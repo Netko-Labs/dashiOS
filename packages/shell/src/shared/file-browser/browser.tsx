@@ -57,7 +57,7 @@ function ListingState() {
   return (
     <EmptyState
       testID="empty"
-      glyph={sidebarGlyph("folder")}
+      bowl
       title="This folder is empty"
       message={hidden ? "Hidden files are not shown." : ops === null ? undefined : "Drop files here, or press ⇧❖N for a new folder."}
     />

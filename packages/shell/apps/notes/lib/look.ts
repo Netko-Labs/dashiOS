@@ -11,12 +11,12 @@
  * back beside them. Pure.
  */
 
-import { CLEAR, type Palette, TYPE, WEIGHT } from "@dashi/ui";
+import { CLEAR, type Palette, WEIGHT } from "@dashi/ui";
 import type { TextRun } from "@mirinjs/metal";
 import type { Selection } from "./format.ts";
 import type { Span } from "./markup.ts";
 import type { Shown } from "./project.ts";
-import { BODY_SIZE, headingSize } from "./sizes.ts";
+import { bodySize, captionSize, headingSize } from "./sizes.ts";
 
 export type Ink = Pick<Palette, "textMuted" | "textDisabled" | "success" | "button" | "findWash" | "onWash">;
 
@@ -32,13 +32,13 @@ export interface Look {
 /** The size a table's row placeholder is drawn at, so the row is as tall as the drawn table's. */
 export type RowSize = (table: number, rows: number) => number;
 
-function runOf(span: Shown, ink: Ink, rowSize: RowSize): TextRun | null {
+function runOf(span: Shown, ink: Ink, rowSize: RowSize, size: number): TextRun | null {
   const at = { start: span.start, end: span.end };
   switch (span.kind) {
     case "bullet":
       return { ...at, color: ink.textMuted };
     case "label":
-      return { ...at, color: ink.textMuted, fontSize: TYPE.caption.size };
+      return { ...at, color: ink.textMuted, fontSize: captionSize(size) };
     case "fenced":
       return { ...at, fontFamily: "monospace" };
     case "rule":
@@ -49,7 +49,7 @@ function runOf(span: Shown, ink: Ink, rowSize: RowSize): TextRun | null {
     case "marker":
       return { ...at, color: ink.textDisabled };
     case "heading":
-      return { ...at, fontWeight: WEIGHT.bold, fontSize: headingSize(span.level) };
+      return { ...at, fontWeight: WEIGHT.bold, fontSize: headingSize(span.level, size) };
     case "bold":
       return { ...at, fontWeight: WEIGHT.bold };
     case "italic":
@@ -70,11 +70,12 @@ function runOf(span: Shown, ink: Ink, rowSize: RowSize): TextRun | null {
 }
 
 /** The runs for `spans`, then Find's yellow under each of `matches`, its words the wash's (white by night). */
-export function lookOf(spans: readonly Shown[], ink: Ink, matches: readonly Selection[] = [], rowSize: RowSize = () => BODY_SIZE): Look {
+/** The runs of `spans` in `ink`, its labels and headings at text size `size` (TY-3, D1253). */
+export function lookOf(spans: readonly Shown[], ink: Ink, matches: readonly Selection[] = [], rowSize: RowSize = () => bodySize(), size = 1): Look {
   const runs: TextRun[] = [];
   const pressable = new Map<number, Pressable>();
   for (const span of spans) {
-    const run = runOf(span, ink, rowSize);
+    const run = runOf(span, ink, rowSize, size);
     if (!run || run.end <= run.start) continue;
     if (span.kind === "box" || span.kind === "link") pressable.set(runs.length, span);
     runs.push(run);

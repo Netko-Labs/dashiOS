@@ -202,7 +202,7 @@ describe("values", () => {
 
 describe("agents", () => {
   test("set_setting takes every row named for agents, by the registry's checks", () => {
-    expect(agentRow("text_size")?.id).toBe("appearance/text-size");
+    expect(agentRow("text_size")?.id).toBe("accessibility/text-size");
     expect(parseCall({ name: "set_setting", arguments: { name: "text_size", value: 1.3 } })).toEqual({ name: "set_setting", setting: "text_size", value: 1.3 });
     expect(parseCall({ name: "set_setting", arguments: { name: "text_size", value: 2 } })).toEqual({ arguments: "`value` must be one of: 1, 1.15, 1.3, 1.5." });
     expect(parseCall({ name: "set_setting", arguments: { name: "trackpad_tap_to_click", value: true } })).toMatchObject({ setting: "trackpad_tap_to_click" });

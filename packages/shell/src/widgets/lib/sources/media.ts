@@ -8,6 +8,7 @@
 import { BusLink, DBusConnection, getAllProperties, listNames, onPropertiesChanged, unwrap } from "../../../shared/dbus/index.ts";
 import { busWord, playerName } from "./player-name.ts";
 import { Source } from "./source.ts";
+import { trackTitle } from "./track-title.ts";
 
 const ROOT = "org.mpris.MediaPlayer2";
 const PLAYER = "org.mpris.MediaPlayer2.Player";
@@ -45,7 +46,8 @@ export function readPlaying(
 ): Playing | null {
   const metadata = properties.get("Metadata");
   const meta = metadata instanceof Map ? new Map([...metadata].map(([key, value]) => [String(key), unwrap(value)])) : new Map<string, unknown>();
-  const title = typeof meta.get("xesam:title") === "string" ? String(meta.get("xesam:title")) : "";
+  // A title that is only where the track is ("127.0.0.1:8765/Slow%20Tide.wav") shows as its file's name (D1163).
+  const title = typeof meta.get("xesam:title") === "string" ? trackTitle(String(meta.get("xesam:title"))) : "";
   if (title === "") return null;
   const artists = meta.get("xesam:artist");
   const artist = Array.isArray(artists) ? artists.filter((each) => typeof each === "string").join(", ") : "";

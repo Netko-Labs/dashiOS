@@ -4,7 +4,22 @@
  * arrows choose as they go: KB-1), not a button.
  */
 
-import { Knob, ON_COLOUR, pill, type RistrettoName, rowLook, SPACE, TYPE, toneOf, useColors, useControlColors, useDark, WEIGHT } from "@dashi/ui";
+import {
+  ChosenBar,
+  Knob,
+  ON_COLOUR,
+  pill,
+  type RistrettoName,
+  rowLook,
+  SPACE,
+  TYPE,
+  toneOf,
+  useColors,
+  useControlColors,
+  useDark,
+  useTextScale,
+  WEIGHT,
+} from "@dashi/ui";
 import { type Bounds, Text, View } from "@mirinjs/metal";
 import { SIDEBAR } from "./sidebar-measures.ts";
 
@@ -15,9 +30,10 @@ const PANE_ROW = { afterKnob: 9, end: SPACE.gap, where: 84, badge: 18, glyph: 15
  * A pane: its glyph on a tile of the pane's colour (SE-18: white on the
  * colour's Light tone by day, on its deep glyph tone by night, rounded like a
  * knob, 8 on 26), its name, a count at the end. Chosen, it is the chosen row
- * (CO-9, SE-2: by day a wash of the accent under the text, by night its deep
- * tone under white; a neutral wash while the window has no focus), and its
- * tile stays as it is. A search result sits on its pane's tile and says its
+ * (CO-9, SE-2: by day a wash of the accent under the text and a bar beside
+ * the pill, by night its deep tone under white; a neutral wash while the
+ * window has no focus; no tick, a pane is a place: D1220), and its tile
+ * stays as it is. A search result sits on its pane's tile and says its
  * pane at the end (`where`), and Agents its count of agents waiting for you
  * (`badge`).
  */
@@ -45,6 +61,9 @@ export function PaneRow({
 }) {
   const colors = useControlColors();
   const look = rowLook(useColors(), selected);
+  // Text size reaches Settings' sidebar (TY-3): a pane's row, its knob and its name grow together.
+  const { type, at } = useTextScale();
+  const height = at(SIDEBAR.row);
   return (
     <View
       testID={testID}
@@ -55,31 +74,34 @@ export function PaneRow({
       onPress={onPress}
       {...(onLayout ? { onLayout } : {})}
       style={{
-        height: SIDEBAR.row,
+        height,
         flexShrink: 0,
+        position: "relative",
         flexDirection: "row",
         alignItems: "center",
         gap: PANE_ROW.afterKnob,
         paddingLeft: PILL_INSET,
         paddingRight: PANE_ROW.end,
-        borderRadius: pill(SIDEBAR.row),
+        borderRadius: pill(height),
         backgroundColor: look.ground,
         hoverBackgroundColor: selected ? look.hover : colors.knobOff,
         focusRingColor: colors.focus,
       }}
     >
-      <Knob glyph={glyph} size={SIDEBAR.knob} glyphSize={PANE_ROW.glyph} colour={colour} />
+      {/* The knob sits 3 in, over where the bar would be: the bar stands just outside the pill (CO-9, D1105). */}
+      {selected && <ChosenBar testID={`${testID}:bar`} left={-SPACE.s} />}
+      <Knob glyph={glyph} size={at(SIDEBAR.knob)} glyphSize={at(PANE_ROW.glyph)} colour={colour} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text
           numberOfLines={1}
-          style={{ fontSize: TYPE.body.size, fontWeight: selected ? WEIGHT.semibold : WEIGHT.regular, color: selected ? look.ink : colors.text }}
+          style={{ fontSize: type.body.size, fontWeight: selected ? WEIGHT.semibold : WEIGHT.regular, color: selected ? look.ink : colors.text }}
         >
           {label}
         </Text>
       </View>
       {where !== undefined && (
         <View testID={`${testID}:where`} style={{ flexShrink: 0, maxWidth: PANE_ROW.where }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: selected ? look.quiet : colors.muted }}>
+          <Text numberOfLines={1} style={{ fontSize: type.caption.size, color: selected ? look.quiet : colors.muted }}>
             {where}
           </Text>
         </View>
@@ -113,15 +135,16 @@ function Waiting({ testID, count }: { testID: string; count: number }) {
 
 /** A pill's inset before its knob: a group's label starts there too, on the knobs' left edge. */
 export const PILL_INSET = SIDEBAR.pillInset;
-/** A group's label: 10.5 SemiBold, 2 over its first pane. */
-const GROUP_LABEL = { below: SPACE.xxs } as const;
-
-/** A group's plain label, on the knobs' left edge. */
+/**
+ * A group's plain label, on the knobs' left edge, in the one sidebar's voice (D1101): 11 SemiBold, the sub, as
+ * written (Title case, never capitals), its line at the foot of its 28, so it sits 2 over its first pane (the list's
+ * gap) and 16 under the rows above.
+ */
 export function GroupLabel({ children }: { children: string }) {
   const colors = useControlColors();
   return (
-    <View style={{ height: SIDEBAR.label, flexShrink: 0, justifyContent: "flex-end", paddingLeft: PILL_INSET, paddingBottom: GROUP_LABEL.below }}>
-      <Text style={{ fontSize: TYPE.panel.micro.size, fontWeight: WEIGHT.semibold, color: colors.muted }}>{children.toUpperCase()}</Text>
+    <View style={{ height: SIDEBAR.label, flexShrink: 0, justifyContent: "flex-end", paddingLeft: PILL_INSET }}>
+      <Text style={{ fontSize: TYPE.caption.size, lineHeight: TYPE.caption.line, fontWeight: WEIGHT.semibold, color: colors.muted }}>{children}</Text>
     </View>
   );
 }

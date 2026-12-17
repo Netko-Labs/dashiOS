@@ -46,6 +46,8 @@ export interface Services {
   logOut(): void;
   /** Opens an https address in the browser (an app's website, an applet's source). */
   openUrl(url: string): void;
+  /** Opens an installed applet's item in the menu bar, its popover or window (the shell's link, D1583). */
+  openAppletItem(id: string): void;
   /** Calls `onChange` when the applets folder changes from anywhere (the launcher's Get, `dashi-applet`); returns what stops it. */
   followApplets(onChange: () => void): () => void;
 }
@@ -98,6 +100,8 @@ export function createServices(restart: () => void, logOut: () => void, env: Rea
     restart,
     logOut,
     openUrl: (url) => openInBrowser(url),
+    // The links socket loads on the first Open, not at the app's start (entry weight).
+    openAppletItem: (id) => void import("../../../src/shared/links/index.ts").then(({ openAppletLink, openLink }) => openLink(openAppletLink(id))),
     followApplets: (onChange) => followFolder(appletsRoot(), onChange),
   };
 }
@@ -106,6 +110,6 @@ export const ServicesContext = createContext<Services | null>(null);
 
 export function useServices(): Services {
   const services = useContext(ServicesContext);
-  if (!services) throw new Error("Software's services are not provided");
+  if (!services) throw new Error("Packages' services are not provided");
   return services;
 }

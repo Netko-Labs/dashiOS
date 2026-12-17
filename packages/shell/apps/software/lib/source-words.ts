@@ -1,5 +1,5 @@
 /**
- * What the Store says about where an app comes from: the short line on a
+ * What Packages says about where an app comes from: the short line on a
  * result ("Flathub · verified", "Fedora package", "Terra", "imput/helium ·
  * Community build, not reviewed by Fedora"), the reason under a page's button,
  * who vouches for it, and how it runs. Pure, so the views and their tests

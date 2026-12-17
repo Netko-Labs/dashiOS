@@ -6,9 +6,9 @@
 
 import type { ReactNode } from "react";
 import { AppletConsentSheet, type StoreImages } from "../../../src/shared/applet-store/index.ts";
+import { ExtensionSettingsSheet } from "../../../src/shared/extension-settings/settings-sheet.tsx";
 import { CatalogsSheet } from "./applets/catalogs-sheet.tsx";
 import { settingsSheet } from "./applets/settings-open.ts";
-import { ExtensionSettingsSheet } from "./applets/settings-sheet.tsx";
 import type { AppletStore } from "./applets/store.ts";
 import { PictureView } from "./gallery.tsx";
 import { FailureSheet, Question } from "./sheets.tsx";

@@ -1,12 +1,14 @@
 /**
  * About This Computer, as the Mochi set draws it (about-light.png, about-dark.png): the wallpaper in use in the look
- * showing now as its picture, a hairline round it; "DashiOS 0.10.0" as a page's title (D832); the machine in plain
- * lines under it (computer.ts); More in Settings… (Settings › About) and OK, the one that goes ahead. On the sheet
- * card, centred on a surface of its own, so regular glass (UI-5, D810).
+ * showing now as its picture, a hairline round it, and Dashi's bowl on its squircle sitting on the picture's lower
+ * edge (the bowl meets the pillow: M6, D1191); "DashiOS 0.10.0" as a page's title (D832); the machine in plain lines
+ * under it (computer.ts); More in Settings… (Settings › About) and OK, the one that goes ahead. On the sheet card,
+ * centred on a surface of its own, so regular glass (UI-5, D810).
  */
 
 import { Button, CLEAR, RADIUS, Sheet, SPACE, TYPE, useColors, useDark, useTitleFace } from "@dashi/ui";
 import { Image, Text, View } from "@mirinjs/metal";
+import { AppIcon, iconPath } from "../../shared/apps/index.ts";
 
 export interface ComputerInfo {
   title: string;
@@ -15,18 +17,26 @@ export interface ComputerInfo {
   picture: (dark: boolean) => string | null;
 }
 
-/** The card 340 wide: its picture the wallpaper's 16:10 across the card's inside, at the sheet's radius. */
-export const COMPUTER_SHEET = { width: 340, picture: { width: 300, height: 188 }, height: 470 } as const;
+/** The bowl's tile on the picture: 64, half on it (M6). */
+const BOWL_TILE = 64;
+
+/** The card 340 wide: its picture the wallpaper's 16:10 across the card's inside, at the sheet's radius; the bowl on it. */
+export const COMPUTER_SHEET = { width: 340, picture: { width: 300, height: 188 }, tile: BOWL_TILE, height: 470 + BOWL_TILE / 2 } as const;
 
 function WallpaperPicture({ source }: { source: string }) {
   const colors = useColors();
   const { width, height } = COMPUTER_SHEET.picture;
   return (
-    <View
-      testID="about-picture"
-      style={{ width, height, borderRadius: RADIUS.sheet, overflow: "hidden", borderWidth: 1, borderColor: colors.separator, backgroundColor: CLEAR }}
-    >
-      <Image source={source} resizeMode="cover" style={{ width, height }} />
+    <View style={{ flexDirection: "column", alignItems: "center" }}>
+      <View
+        testID="about-picture"
+        style={{ width, height, borderRadius: RADIUS.sheet, overflow: "hidden", borderWidth: 1, borderColor: colors.separator, backgroundColor: CLEAR }}
+      >
+        <Image source={source} resizeMode="cover" style={{ width, height }} />
+      </View>
+      <View testID="about-bowl" style={{ marginTop: -COMPUTER_SHEET.tile / 2 }}>
+        <AppIcon source={iconPath("setup")} style={{ width: COMPUTER_SHEET.tile, height: COMPUTER_SHEET.tile }} />
+      </View>
     </View>
   );
 }

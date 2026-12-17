@@ -7,7 +7,19 @@
  * (`below`: the charge limit's switch, and its slider while it is on).
  */
 
-import { ControlName, KeyedText, Knob, type PillsLaid, PillsWrapped, RADIUS, type RistrettoName, SPACE, TYPE, useControlColors, WEIGHT } from "@dashi/ui";
+import {
+  ControlName,
+  KeyedText,
+  Knob,
+  type PillsLaid,
+  PillsWrapped,
+  RADIUS,
+  type RistrettoName,
+  SPACE,
+  useControlColors,
+  useTextScale,
+  WEIGHT,
+} from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { type ReactNode, useContext, useLayoutEffect, useRef, useState } from "react";
 import { CARD_RADIUS, CardRowsContext } from "../../shared/cards/index.ts";
@@ -114,12 +126,14 @@ export function Row({ label, detail, glyph, colour, children, stack: asked, belo
   useCardRow(glyph !== undefined);
   const fit = useWrapFit(glyph !== undefined);
   const stack = asked === true || fit.under;
+  // Text size reaches Settings (TY-3): a row's words and the row grow together.
+  const { type, at } = useTextScale();
   const named = <ControlName.Provider value={label}>{children}</ControlName.Provider>;
   const words = (
     <View style={{ flex: 1, flexDirection: "column", gap: SPACE.px, minWidth: PAGE.words }}>
-      <Text style={{ fontSize: TYPE.panel.name.size, fontWeight: WEIGHT.semibold, color: colors.offInk }}>{label}</Text>
+      <Text style={{ fontSize: type.panel.name.size, fontWeight: WEIGHT.semibold, color: colors.offInk }}>{label}</Text>
       {/* A detail may name keys ("Hold ❖Space…"): drawn at the text's size (`KeyedText`). */}
-      {detail !== undefined && detail !== "" && <KeyedText style={{ fontSize: TYPE.panel.detail.size, color: colors.muted }}>{detail}</KeyedText>}
+      {detail !== undefined && detail !== "" && <KeyedText style={{ fontSize: type.panel.detail.size, color: colors.muted }}>{detail}</KeyedText>}
     </View>
   );
   const knob = glyph !== undefined ? <Knob glyph={glyph} size={PAGE.knob} {...(colour ? { colour } : {})} /> : null;
@@ -129,7 +143,7 @@ export function Row({ label, detail, glyph, colour, children, stack: asked, belo
         flexDirection: "row",
         alignItems: "center",
         gap: PAGE.gap,
-        ...(wordsOnly(stack, glyph !== undefined) ? {} : { minHeight: PAGE.row - 2 * PAGE.pad }),
+        ...(wordsOnly(stack, glyph !== undefined) ? {} : { minHeight: at(PAGE.row) - 2 * PAGE.pad }),
       }}
     >
       {knob}
@@ -142,7 +156,7 @@ export function Row({ label, detail, glyph, colour, children, stack: asked, belo
       {...(testID !== undefined ? { testID } : {})}
       onLayout={(laid) => fit.onWidth(laid.width)}
       style={{
-        minHeight: PAGE.row,
+        minHeight: at(PAGE.row),
         flexDirection: "column",
         justifyContent: "center",
         gap: SPACE.gap,

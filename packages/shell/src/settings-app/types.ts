@@ -13,6 +13,7 @@ import type { DockSettings } from "../dock/settings.ts";
 import type { InputMethodName } from "../input-method.ts";
 import type { KeepAwakeSection } from "../keepawake/types.ts";
 import type { LockScreenSettings } from "../lock/settings.ts";
+import type { NotificationSettings } from "../notifications/settings.ts";
 import type { PersonaSection } from "../persona/index.ts";
 import type { GraphicsSettings, PowerSection } from "../power/index.ts";
 import type { KeyboardSettings, MouseSettings, TouchpadSettings } from "../settings/index.ts";
@@ -51,8 +52,14 @@ export interface AppearanceSettings {
   cornerRadius?: CornerName;
   /** Window animations off (the compositor's; motion/). */
   reduceMotion?: boolean;
+  /** Every caret blinks (D1532); on when not set. */
+  blinkCaret?: boolean;
   /** Every glass material is its solid twin (glass-style.ts, GL-3); off when not set. */
   reduceTransparency?: boolean;
+  /** Glass, cards and Control Center's tiles keep a 3:1 edge (D1162); off when not set. */
+  increaseContrast?: boolean;
+  /** Every switch shows a mark, a bar when on and a ring when off, and a tile's knob that is on a tick (D1164, D1251); off when not set. */
+  wordsAndShapes?: boolean;
   /** The wallpaper's colour comes through glass (GL-4); on when not set. */
   tintGlass?: boolean;
   /** Apps that aren't Dashi's get glass where they ask (D731); on when not set. */
@@ -79,7 +86,7 @@ export interface AppearanceSettings {
 
 /** `appearance.wallpaper`: what the desktop shows behind everything, and the photos the person added. */
 export interface WallpaperSettings {
-  /** A bundled wallpaper's id or an absolute path; none is the default, Mochi (wallpaper/catalog.ts). */
+  /** A bundled wallpaper's id or an absolute path; none is the default, Tidepool (wallpaper/catalog.ts). */
   path?: string;
   mode?: WallpaperMode;
   /** Photos added in System Settings, most recent first. */
@@ -117,6 +124,8 @@ export interface SpacesSettings {
   switchOnActivate?: boolean;
   /** A full-screen window gets a Desktop of its own (spaces/fullscreen.ts); on when unset. */
   fullscreenDesktop?: boolean;
+  /** Each screen has its own Desktops (spaces/lib/rows-state.ts); on when unset. */
+  perScreen?: boolean;
 }
 
 /** The person's launcher aliases and keys, each naming a `dashi://` address (launcher/person-keys.ts). */
@@ -148,6 +157,15 @@ export interface AgentsSettings {
   readTyped?: boolean;
 }
 
+/** `screenshots`: the card after a capture, where captures go, and the Save to menu's recent folders (screenshots/; Settings › Keyboard). */
+export interface ScreenshotsSettings {
+  /** The capture card; on unless set to false. */
+  thumbnail?: boolean;
+  /** Where captures go ("Make Screenshots Go Here"); ~/Pictures/Screenshots unless set. */
+  folder?: string;
+  recent?: readonly string[];
+}
+
 /** `clipboard`: clipboard history and snippets (clipboard/; Settings › Keyboard). */
 export interface ClipboardSettings {
   /** Copies kept for ⌥❖V; on unless set to false. */
@@ -158,7 +176,7 @@ export interface ClipboardSettings {
   snippetsInTerminals?: boolean;
 }
 
-/** `applets`: the applet catalogs the person added beside Dashi's (shared/applet-store/catalogs.ts; Software › Menu bar applets › Catalogs…). */
+/** `applets`: the applet catalogs the person added beside Dashi's (shared/applet-store/catalogs.ts; Packages › Menu bar applets › Catalogs…). */
 export interface AppletsSettings {
   catalogs?: readonly CatalogSetting[];
 }
@@ -199,6 +217,8 @@ export interface SettingsData {
   spaces: SpacesSettings;
   /** The lock's widgets, its details and its live thing (lock/settings.ts; Settings › Lock screen). */
   lockScreen: LockScreenSettings;
+  /** Focus's schedule and the apps it lets through, previews, and each app's choices (notifications/settings.ts; Settings › Notifications). */
+  notifications: NotificationSettings;
   /** Power modes, the charge limit, the processor (power/modes/settings.ts). */
   power: PowerSection;
   /** Keep Awake's remembered choices (keepawake/settings.ts). */
@@ -211,9 +231,11 @@ export interface SettingsData {
   agents: AgentsSettings;
   /** Clipboard history and snippets. */
   clipboard: ClipboardSettings;
+  /** The capture card and where captures go. */
+  screenshots: ScreenshotsSettings;
   /** Programs that capture the screen without the portal. */
   screenSharing: ScreenSharingSettings;
-  /** The applet catalogs added in Software. */
+  /** The applet catalogs added in Packages. */
   applets: AppletsSettings;
   /** Talking to Dashi: whether it is on, its key and its voice (voice/; Settings › Voice). */
   voice: VoiceSettings;

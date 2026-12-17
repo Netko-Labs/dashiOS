@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { CURVE, MOTION } from "../theme/index.ts";
+import { CURVE, MOTION, PRESS } from "../theme/index.ts";
 
 /** The spring's length. */
 export const CONTROL_MOTION_MS = MOTION.base;
@@ -54,3 +54,15 @@ export function useGrow(): number {
   useEffect(() => setShown(true), []);
   return useSpring(shown ? 1 : 0);
 }
+
+/**
+ * One press (M3, D1193): how much of itself a held tile is: `PRESS.held` while held, back to 1 on the spring as
+ * it lets go, a little past; always 1 under Reduce Motion, where a press changes colour only.
+ */
+export function usePressWeight(pressed: boolean): number {
+  const weight = useSpring(pressed && !reduceMotion() ? PRESS.held : 1);
+  return reduceMotion() ? 1 : weight;
+}
+
+/** The points a tile `size` points tall gives up on each side at `weight` (negative past 1). */
+export const pressInset = (weight: number, size: number): number => ((1 - weight) * size) / 2;

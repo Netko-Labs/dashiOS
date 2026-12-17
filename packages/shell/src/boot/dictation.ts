@@ -27,6 +27,7 @@ import { idleKeymap } from "../keymap/keymap-state.ts";
 import type { SettingsStore } from "../settings-app/index.ts";
 import { type Clipboard, systemClipboard } from "../shared/clipboard/index.ts";
 import { type DictationTrouble, isDictationKeyId, isHistoryKeep, type PillHub } from "../shared/pill/index.ts";
+import { playSound, themeSound } from "../shared/sounds/index.ts";
 import { basicsHere, isTalkKeyId, listenLanguage, listenModel, talkKey } from "../voice/index.ts";
 import { correcting } from "./corrections.ts";
 import { knownNames } from "./known-names.ts";
@@ -79,14 +80,9 @@ function realName(): string {
   }
 }
 
-/** The short sound of hands-free ending: a freedesktop sound, by a separate program. */
+/** The short sound of hands-free ending: the freedesktop theme's message sound. */
 function chime(): void {
-  const sound = "/usr/share/sounds/freedesktop/stereo/message.oga";
-  const play = Bun.which("pw-play");
-  if (!play || !existsSync(sound)) return;
-  try {
-    Bun.spawn([play, sound], { stdout: "ignore", stderr: "ignore" });
-  } catch {}
+  playSound(themeSound("message"));
 }
 
 /** How long the pasted words are given to arrive before the clipboard is put back. */

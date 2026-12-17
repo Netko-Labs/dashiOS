@@ -207,7 +207,7 @@ function PanelLook() {
     <>
       <View style={{ flexDirection: "row", gap: SPACE.m, height: TILE.knob + 2 * SPACE.s }}>
         <WideTile look={{ testID: "glass:tile", title: "Wi-Fi", detail: "Home", glyph: glyphs.SEARCH, on }} onToggle={() => setOn(!on)} />
-        <RoundTile look={{ testID: "glass:round", title: "Focus", detail: null, glyph: glyphs.LOCK, on: !on }} onToggle={() => setOn(!on)} />
+        <RoundTile look={{ testID: "glass:round", title: "Quiet", detail: null, glyph: glyphs.LOCK, on: !on }} onToggle={() => setOn(!on)} />
       </View>
       <View style={{ flexDirection: "row", gap: SPACE.m, alignItems: "center" }}>
         <KnobButton testID="glass:knob" glyph={glyphs.CHEVRON_LEFT} label="Back" onPress={noop} />

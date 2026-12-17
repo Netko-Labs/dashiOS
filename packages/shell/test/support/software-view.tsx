@@ -210,6 +210,7 @@ export function harness(options: HarnessOptions = {}): Harness {
     appletImages: new StoreImages(join(tree.dir, "applet-images")),
     restart: () => {},
     openUrl: (url) => opened.push(url),
+    openAppletItem: (id) => opened.push(`applet:${id}`),
     followApplets: (onChange) => {
       following = onChange;
       return () => {

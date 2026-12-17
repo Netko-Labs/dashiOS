@@ -3,11 +3,13 @@
  * frames' dress (D1001): the track is a well in the glass (the text at 8 % by
  * day, white at 12 % by night), the fill is paper (white by day under a small
  * shadow, milk by night), and the glyph and the level on it take the fill's
- * ink (D841, D923).
+ * ink (D841, D923). Under Increase contrast (D1161, D1250) the track wears an
+ * outline that holds 3:1 and by day the fill is the text's ink (white holds
+ * 1.32:1 on lilac glass).
  *
  * - **standing** (a tall tile): the level at the top at rest, the glyph on a
  *   chip at the bottom, the tile's 18 corners.
- * - **flat** (a lying tile of the grid): the frames' "Display" over a 36 pill,
+ * - **flat** (a lying tile of the grid): the frames' "Display" over a 48 pill,
  *   the glyph at its left and the level at its right: the name is a heading
  *   above the bar, never a chip on it.
  * - **lying** with a `lead` (Sound's apps, 48 tall): the app's icon on its
@@ -18,10 +20,12 @@
 
 import { Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
+import { useFigures } from "../figures.tsx";
+import { CHEVRON_RIGHT } from "../glyphs.ts";
 import { fillLength, levelAt } from "../slider-math.ts";
-import { pill, SHADOW, SPACE, TYPE, useDark, WEIGHT } from "../theme/index.ts";
+import { pill, SPACE, TYPE, WEIGHT } from "../theme/index.ts";
 import { useControlColors } from "./colors.ts";
-import { GLYPH_DISC, GlyphDisc, InkFill } from "./parts.tsx";
+import { GLYPH_DISC, GlyphDisc, InkFill, TrackEdge } from "./parts.tsx";
 import { TILE } from "./tiles.tsx";
 
 export interface SliderLook {
@@ -45,59 +49,91 @@ const dragTo = (onLevel: (level: number) => void, standing: boolean) => (x: numb
 /** The level's words: on the fill its ink, on the track the text. */
 function Level({ value, onFill }: { value: string; onFill: boolean }) {
   const colors = useControlColors();
-  return <Text style={{ fontSize: TYPE.secondary.size, fontWeight: WEIGHT.semibold, color: onFill ? colors.fillInk : colors.text }}>{value}</Text>;
+  // A level that moves with the drag keeps its place (TY-4, D1101).
+  const figures = useFigures();
+  return <Text style={{ fontSize: TYPE.secondary.size, fontWeight: WEIGHT.semibold, color: onFill ? colors.fillInk : colors.text, ...figures }}>{value}</Text>;
 }
 
-/** The frames' flat slider: its name over a 36 pill, its fill a pill too, the glyph at the left, the level at the right. */
-function FlatSlider({ look, onLevel }: { look: SliderLook; onLevel: (level: number) => void }) {
+interface FlatActions {
+  onOpen?: () => void;
+  detail?: string;
+  speaker?: { label: string; toggle: () => void };
+}
+
+/** Even when the fill runs through the digits, every part of the level has the right ink. */
+function FlatLevel({ look, fill }: { look: SliderLook; fill: number }) {
+  const room = TILE.valueRoom.lying + SPACE.inset;
+  const covered = Math.max(0, fill - look.width + room);
+  const line = (onFill: boolean) => (
+    <View style={{ width: room, paddingRight: SPACE.button, alignItems: "flex-end" }}>
+      <Level value={look.value} onFill={onFill} />
+    </View>
+  );
+  return (
+    <View style={{ marginLeft: "auto", width: room }}>
+      {line(false)}
+      {covered > 0 && <View style={{ position: "absolute", left: 0, top: 0, width: covered, overflow: "hidden" }}>{line(true)}</View>}
+    </View>
+  );
+}
+
+function FlatSlider({ look, onLevel, onOpen, speaker, detail }: { look: SliderLook; onLevel: (level: number) => void } & FlatActions) {
   const colors = useControlColors();
-  const dark = useDark();
   const radius = pill(TILE.flatBar);
   const fill = fillLength(look.level, look.width);
-  const onFill = (from: number) => fill > from;
+  const lit = fill > SPACE.inset + TILE.flatGlyph / 2;
+  const lead = speaker?.toggle ?? onOpen;
+  const inset = lead ? TILE.knob : 0;
   return (
     <View
       testID={look.testID}
       accessibilityRole="group"
       accessibilityLabel={`${look.title}, ${look.value}`}
-      style={{ flex: 1, flexDirection: "column", justifyContent: "flex-end", gap: SPACE.m }}
+      style={{ flex: 1, flexDirection: "column", justifyContent: "center", gap: SPACE.s }}
     >
-      <View style={{ paddingHorizontal: SPACE.xs }}>
-        <Text
-          numberOfLines={1}
-          style={{ fontSize: TYPE.panel.detail.size, lineHeight: TYPE.panel.detail.line, fontWeight: WEIGHT.semibold, color: colors.muted }}
-        >
-          {look.title}
-        </Text>
+      <View
+        testID={`${look.testID}-heading`}
+        onPress={onOpen}
+        {...(onOpen ? { accessibilityRole: "button" as const, accessibilityLabel: look.title } : {})}
+        style={{ paddingHorizontal: SPACE.xs, flexDirection: "row", alignItems: "center", gap: SPACE.xs }}
+      >
+        <Text style={{ fontSize: TYPE.panel.body.size, lineHeight: TYPE.panel.body.line, fontWeight: WEIGHT.semibold, color: colors.muted }}>{look.title}</Text>
+        {detail && (
+          <View style={{ flexShrink: 1, minWidth: 0, overflow: "hidden" }}>
+            <Text numberOfLines={1} style={{ fontSize: TYPE.panel.detail.size, color: colors.muted }}>{`· ${detail}`}</Text>
+          </View>
+        )}
+        {onOpen && <Svg markup={CHEVRON_RIGHT} size={SPACE.inset} color={colors.muted} />}
       </View>
       <View
         testID={`${look.testID}-bar`}
-        onPointer={(event) => dragTo(onLevel, false)(event.x, event.y, event.bounds)}
         style={{ height: TILE.flatBar, position: "relative", borderRadius: radius, backgroundColor: colors.well, overflow: "hidden" }}
       >
-        {fill > 0 && (
+        <InkFill testID={`${look.testID}-fill`} length={fill} total={look.width} standing={false} radius={radius} lifted />
+        <TrackEdge radius={radius} />
+        <View style={{ flex: 1, flexDirection: "row", alignItems: "center", paddingLeft: SPACE.inset }}>
+          <View testID={`${look.testID}-glyph`}>
+            <Svg markup={look.glyph} size={TILE.flatGlyph} color={lit ? colors.fillInk : colors.text} />
+          </View>
+          <FlatLevel look={look} fill={fill} />
+        </View>
+        <View
+          testID={`${look.testID}-track`}
+          onPointer={({ x, y, bounds }) => {
+            // The lead button and track cannot overlap. A captured drag can still reach zero.
+            if (bounds) onLevel(levelAt({ ...bounds, x: bounds.x - inset, width: bounds.width + inset }, x, y, false));
+          }}
+          style={{ position: "absolute", left: inset, right: 0, top: 0, bottom: 0 }}
+        />
+        {lead && (
           <View
-            testID={`${look.testID}-fill`}
-            style={{
-              position: "absolute",
-              left: 0,
-              top: 0,
-              bottom: 0,
-              width: fill,
-              borderRadius: Math.min(radius, fill / 2),
-              backgroundColor: colors.fill,
-              ...(dark ? {} : { shadow: SHADOW.sm }),
-            }}
+            testID={`${look.testID}-lead`}
+            onPress={lead}
+            accessibilityRole="button"
+            accessibilityLabel={speaker?.label ?? look.title}
+            style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: TILE.knob }}
           />
         )}
-        <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: SPACE.m, paddingHorizontal: SPACE.inset }}>
-          <View testID={`${look.testID}-glyph`}>
-            <Svg markup={look.glyph} size={TILE.flatGlyph} color={onFill(SPACE.inset + TILE.flatGlyph / 2) ? colors.fillInk : colors.text} />
-          </View>
-          <View style={{ marginLeft: "auto" }}>
-            <Level value={look.value} onFill={onFill(look.width - TILE.valueRoom.lying)} />
-          </View>
-        </View>
       </View>
     </View>
   );
@@ -107,9 +143,15 @@ function FlatSlider({ look, onLevel }: { look: SliderLook; onLevel: (level: numb
  * A slider tile: standing, flat (the grid's), or lying with a `lead` in its glyph's place (an app's icon on its
  * chip: Sound's apps), a pill.
  */
-export function SliderTile({ look, standing, onLevel, lead }: { look: SliderLook; standing: boolean; onLevel: (level: number) => void; lead?: ReactNode }) {
+export function SliderTile({
+  look,
+  standing,
+  onLevel,
+  lead,
+  ...actions
+}: { look: SliderLook; standing: boolean; onLevel: (level: number) => void; lead?: ReactNode } & FlatActions) {
   const colors = useControlColors();
-  if (!standing && lead === undefined) return <FlatSlider look={look} onLevel={onLevel} />;
+  if (!standing && lead === undefined) return <FlatSlider look={look} onLevel={onLevel} {...actions} />;
   // Standing, a tile's corners; lying, a pill (Sound's apps), as the flat bar is.
   const radius = standing ? Math.min(TILE.radius, pill(look.width)) : pill(look.height);
   const length = standing ? look.height : look.width;
@@ -128,6 +170,7 @@ export function SliderTile({ look, standing, onLevel, lead }: { look: SliderLook
       style={{ flex: 1, position: "relative", borderRadius: radius, backgroundColor: colors.well, overflow: "hidden" }}
     >
       <InkFill length={fill} total={length} standing={standing} radius={radius} lifted />
+      <TrackEdge radius={radius} />
       {standing ? (
         <>
           <View style={{ position: "absolute", top: TILE.levelTop, left: 0, right: 0, alignItems: "center" }}>

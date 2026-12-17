@@ -8,7 +8,7 @@
  * app opens this kind of file." when there is none.
  */
 
-import { FormSheet, Group, Loading, PICK_ROW, PickList, PickRow, Row, TYPE, useColors } from "@dashi/ui";
+import { FormSheet, Group, Loading, PICK_ROW, PickList, PickRow, Row, useColors, useTextScale } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { AppIcon } from "../apps/index.ts";
@@ -37,6 +37,7 @@ export function InfoSheet({
   onClose: () => void;
 }) {
   const colors = useColors();
+  const { type } = useTextScale();
   return (
     <FormSheet
       testID="info-sheet"
@@ -45,14 +46,14 @@ export function InfoSheet({
       buttons={[{ label: "Done", testID: "info-sheet:done", kind: "primary", onPress: onClose }]}
     >
       {status !== undefined ? (
-        <Text style={{ fontSize: TYPE.secondary.size, color: failed ? colors.error : colors.textMuted }}>{status}</Text>
+        <Text style={{ fontSize: type.secondary.size, color: failed ? colors.error : colors.textMuted }}>{status}</Text>
       ) : (
         <Group testID="info-sheet:rows">
           {rows.map(([label, value]) => (
             <Row key={label} label={label} wraps>
               {/* Two thirds of the row, from a zero basis: a long value wraps there, the row grows with it, and the label stays on its first line. */}
               <View testID={`info-sheet:${label}`} style={{ flex: 2, minWidth: 0 }}>
-                <Text style={{ fontSize: TYPE.body.size, color: colors.textMuted, textAlign: "right" }}>{value}</Text>
+                <Text style={{ fontSize: type.body.size, color: colors.textMuted, textAlign: "right" }}>{value}</Text>
               </View>
             </Row>
           ))}
@@ -87,6 +88,7 @@ export function OpenWithSheet<T extends OpenWithChoice>({
   onClose: () => void;
 }) {
   const colors = useColors();
+  const { type } = useTextScale();
   const [chosen, setChosen] = useState<string | null>(null);
   const current = chosen ?? (apps ? firstChoice(apps) : null);
   const pick = (): void => {
@@ -107,7 +109,7 @@ export function OpenWithSheet<T extends OpenWithChoice>({
         <Loading testID="open-with:loading" inline label="Looking for apps…" />
       ) : apps.length === 0 ? (
         <View testID="open-with:none">
-          <Text style={{ fontSize: TYPE.secondary.size, color: colors.textMuted }}>No other app opens this kind of file.</Text>
+          <Text style={{ fontSize: type.secondary.size, color: colors.textMuted }}>No other app opens this kind of file.</Text>
         </View>
       ) : (
         <View style={{ maxHeight: FILE_SHEET.listHeight, overflow: "scroll" }}>

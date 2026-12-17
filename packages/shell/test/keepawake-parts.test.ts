@@ -38,7 +38,8 @@ test("the time left is the battery's words, by the minute, up to the next one", 
   expect(leftWords(84 * MIN)).toBe("1 h 24 min");
   expect(leftWords(83 * MIN + 1)).toBe("1 h 24 min");
   expect(leftWords(36 * MIN)).toBe("36 min");
-  expect(leftWords(65 * MIN)).toBe("1 h 05 min");
+  expect(leftWords(65 * MIN)).toBe("1 h 5 min");
+  expect(leftWords(120 * MIN)).toBe("2 h");
   expect(leftWords(20_000)).toBe("1 min");
   expect(leftWords(-5)).toBe("1 min");
 });
@@ -64,12 +65,12 @@ test("the menu's state line says what it does, and who turned it on", () => {
   expect(on({ kind: "time", at: NOW + 30 * MIN, length: "minutes" }, { kind: "agent", id: 3, name: "Claude Code" })).toBe("On for Claude Code · 30 min left");
 });
 
-test("the tile's line, the bar's time and the bar's spoken label", () => {
+test("the tile's line says On or Off first, never Awake while off (D1160); the bar's time and its spoken label", () => {
   const timed = snapshot({ on: true, until: { kind: "time", at: NOW + 84 * MIN, length: "two-hours" } });
   expect(tileLine(snapshot({}), NOW, [])).toBe("Off");
-  expect(tileLine(snapshot({}), NOW, ["Firefox"])).toBe("Awake: Firefox");
+  expect(tileLine(snapshot({}), NOW, ["Firefox"])).toBe("Off · Firefox");
   expect(tileLine(snapshot({ on: true, until: { kind: "off" } }), NOW, [])).toBe("On");
-  expect(tileLine(timed, NOW, [])).toBe("1 h 24 min");
+  expect(tileLine(timed, NOW, [])).toBe("On · 1 h 24 min");
   expect(barTime(timed, NOW)).toBe("1 h 24 min");
   expect(barTime(snapshot({ on: true, until: { kind: "off" } }), NOW)).toBeNull();
   expect(barLabel(snapshot({}), NOW)).toBe("Keep Awake, off");
@@ -80,10 +81,10 @@ test("the lid's lines and each guard's one line", () => {
   expect(lidLine(true, false)).toBe("The screen locks; apps keep running");
   expect(lidLine(false, false)).toBe("Closing the lid puts it to sleep");
   expect(lidLine(true, true)).toBe("This computer doesn't allow it");
-  expect(batteryLine("2h")).toBe("On battery it sleeps after 2 h shut, or at 10 %");
-  expect(batteryLine("none")).toBe("On battery it sleeps at 10 %");
-  expect(guardLine("battery", false, "2h")).toBe("Stopped at 10 % battery.");
-  expect(guardLine("battery", true, "2h")).toBe("Slept at 10 % battery, with the lid closed.");
+  expect(batteryLine("2h")).toBe("On battery it sleeps after 2 h shut, or at 10%");
+  expect(batteryLine("none")).toBe("On battery it sleeps at 10%");
+  expect(guardLine("battery", false, "2h")).toBe("Stopped at 10% battery.");
+  expect(guardLine("battery", true, "2h")).toBe("Slept at 10% battery, with the lid closed.");
   expect(guardLine("heat", true, "2h")).toBe("Slept to cool down: it got hot with the lid closed.");
   expect(guardLine("limit", true, "2h")).toBe("Slept after 2 hours shut, on battery.");
   expect(guardLine("limit", true, "1h")).toBe("Slept after 1 hour shut, on battery.");

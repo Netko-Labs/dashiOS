@@ -2,13 +2,13 @@
  * The taskbar: the Dock's other style, a bar across the bottom of the screen in Windows' ergonomics (design.html AN-5,
  * the Mochi set's `desk/src/bar.js`). Icons only, never titles: Start (the mark) and search at its left, which open the
  * launcher, then one key per app (taskbar-model.ts), the bar's glass its tile: each glyph alone on it (IC-5), lit while
- * its app runs, Andon's lamps behind its milk (AN-1), its marks under it (a dash per window, three at most; long for
- * the window in front; pink for one that asks). A click is Windows' rule; a right-click (or a held press) opens the
- * menu an icon has in the Dock; a kept app's key moves when dragged along the bar, and dragging it up out of the bar
- * unpins it (press.ts). The menu bar above keeps the clock and the status icons, always (AN-5).
+ * its app runs, its marks under it (a dash per window, three at most; long for the window in front; pink for one that
+ * asks), no light behind it (D1390); a press is the kit's one press. A click is Windows' rule; a right-click (or a held
+ * press) opens the menu an icon has in the Dock; a kept app's key moves when dragged along the bar, and dragging it up
+ * out of the bar unpins it (press.ts). The menu bar above keeps the clock and the status icons, always (AN-5).
  */
 
-import { CLEAR, Frosted, LOGO, SEARCH, useColors } from "@dashi/ui";
+import { Frosted, LOGO, pressInset, SEARCH, useColors, usePressWeight } from "@dashi/ui";
 import { type Bounds, type PointerInfo, Svg, View } from "@mirinjs/metal";
 import { useEffect, useRef, useState } from "react";
 import { appFor } from "../../apps.ts";
@@ -94,36 +94,31 @@ function barStyle(slid: SlideState) {
   } as const;
 }
 
-/** Start or search: a glyph on the bar, its own white lamp under the pointer. */
+/** Start or search: a glyph on the bar, nothing under the pointer (D1390); held, the kit's one press, as an app's key. */
 function SystemKey({ markup, label, onPress, testID }: { markup: string; label: string; onPress?: (() => void) | undefined; testID: string }) {
   const colors = useColors();
-  const [hover, setHover] = useState(false);
+  const [held, setHeld] = useState(false);
+  const glyph = TASKBAR.glyph - 2 * pressInset(usePressWeight(held), TASKBAR.glyph);
   return (
     <View
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={() => onPress?.()}
-      onHoverChange={setHover}
+      onPointer={(event) => {
+        if (event.phase === "down") setHeld(true);
+        if (event.phase === "up") setHeld(false);
+      }}
+      // Past the key Metal reports no release: a press that leaves it is over.
+      onHoverChange={(inside) => !inside && setHeld(false)}
       style={{ width: TASKBAR.pitch, height: TASKBAR.height, alignItems: "center", justifyContent: "center" }}
     >
-      <View
-        style={{
-          width: TASKBAR.plate,
-          height: TASKBAR.plate,
-          alignItems: "center",
-          justifyContent: "center",
-          borderRadius: TASKBAR.radius,
-          backgroundColor: hover ? colors.hover : CLEAR,
-        }}
-      >
-        <Svg markup={markup} size={TASKBAR.glyph} color={colors.text} />
-      </View>
+      <Svg markup={markup} size={glyph} color={colors.text} />
     </View>
   );
 }
 
-/** The keys' row: one key per app, each told its lamps' state, its badge, its press, its drag and its pictures. */
+/** The keys' row: one key per app, each told whether its app asks, its badge, its press, its drag and its pictures. */
 function KeyRow(props: { bar: ReturnType<typeof useBar>; hover: TaskbarHover; tiles: Pick<TileStore, "set"> | null; controller: DockController }) {
   const { bar, hover, tiles, controller } = props;
   return (
@@ -136,7 +131,6 @@ function KeyRow(props: { bar: ReturnType<typeof useBar>; hover: TaskbarHover; ti
           starting={bar.starting.has(key.entry.key)}
           attention={bar.wanting.has(key.entry.key)}
           badge={entryBadge(bar.said, key.entry)}
-          held={hover.held(key.key)}
           dim={bar.preview?.dragging === key.entry.key ? (bar.preview.pulledOut ? 0.3 : 0.6) : 1}
           onHover={(inside) => hover.keyHover(key.key, inside)}
           onPress={() => {

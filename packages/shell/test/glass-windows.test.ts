@@ -7,7 +7,7 @@
 import { describe, expect, test } from "bun:test";
 import { GLASS } from "@dashi/ui";
 import { DragTiling } from "../src/arrange/lib/drags.ts";
-import { washAround } from "../src/screenshots/screenshot-area.tsx";
+import { washAround } from "../src/screenshots/lib/geometry.ts";
 import { SCREEN, USABLE } from "./support/window-arrange.ts";
 
 describe("the tile preview (WI-10)", () => {

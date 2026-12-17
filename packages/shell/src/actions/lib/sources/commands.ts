@@ -40,12 +40,12 @@ const COMMANDS: readonly Command[] = [
   },
   {
     id: "settings",
-    title: "System Settings",
+    title: "Settings",
     words: ["settings", "preferences", "control panel"],
     kind: "open",
     action: { kind: "settings" },
     shortcut: "❖,",
-    done: "System Settings is open.",
+    done: "Settings is open.",
   },
   {
     id: "force-quit",
@@ -84,6 +84,14 @@ const COMMANDS: readonly Command[] = [
     action: { kind: "power", what: "logout" },
     ends: true,
     done: "Asking about logging out.",
+  },
+  {
+    id: "agents",
+    title: "Agents",
+    words: ["agents", "running agents", "what are agents doing", "agent list", "your turn"],
+    kind: "open",
+    action: { kind: "agents" },
+    done: "The agents' panel is open.",
   },
   {
     id: "shortcuts",

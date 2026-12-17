@@ -7,6 +7,8 @@
 
 import { startCapsule as start } from "../capsule/index.ts";
 import type { Compositor } from "../compositor/index.ts";
+import { frontWatch } from "../menubar/index.ts";
+import type { SettingsStore } from "../settings-app/index.ts";
 import { spawnShellHost } from "../shared/metal/index.ts";
 import type { VoiceParts } from "../voice/index.ts";
 import type { Look } from "./look.ts";
@@ -16,16 +18,22 @@ import type { Late, Services } from "./services.ts";
 interface CapsuleBootNeeds {
   compositor: Compositor | null;
   talking: VoiceParts;
+  settingsStore: SettingsStore;
   look: Look;
   services: Services;
   late: Late<LateParts>;
 }
 
-export function startCapsule({ compositor, talking, look, services, late }: CapsuleBootNeeds): void {
+export function startCapsule({ compositor, talking, look, services, late, settingsStore }: CapsuleBootNeeds): void {
   const capsule = start({
     hub: late.get("pill"),
     compositor,
     voice: talking.voice,
+    settings: settingsStore,
+    watchFront: (changed) => {
+      const watch = frontWatch(changed);
+      return compositor?.on((event) => (event.event === "outputs-changed" || event.event === "window-state" ? changed() : watch(event))) ?? (() => {});
+    },
     tasks: () => late.peek("askAgents")?.tasks ?? null,
     reduceMotion: () => look.state.reduceMotion,
     openLauncher: () => {

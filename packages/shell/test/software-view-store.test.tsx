@@ -1,4 +1,4 @@
-// The Store's window over the catalog on this computer: dnf and PackageKit from the stand-in's small computer
+// Packages' window over the catalog on this computer: dnf and PackageKit from the stand-in's small computer
 // (Fedora, Terra, Dashi's COPR, a COPR enabled by hand), Flathub from fixtures, nothing installed anywhere.
 
 import { expect, test } from "bun:test";
@@ -8,7 +8,7 @@ import { fakeClockEachTest, settle } from "./support/time.ts";
 isolateRuntime();
 fakeClockEachTest();
 
-test("the window is the Store, with the shelves in the sidebar and categories off it", async () => {
+test("the window is Packages, with the shelves in the sidebar and categories off it", async () => {
   const { view } = harness();
   await settle(120);
   for (const id of ["nav:discover", "nav:apps", "nav:applets", "nav:widgets", "nav:extensions", "nav:installed", "nav:updates"])
@@ -98,7 +98,7 @@ test("Widgets is an empty shelf, and Launcher extensions says when there are non
   view.unmount();
 });
 
-test("an app got as a package is on Installed with its source, Open and Remove…", async () => {
+test("an app got as a package is on Installed with its source and Open, and Remove… on its page", async () => {
   const { view, type, press, log } = harness();
   await settle(120);
   await type("search", "neohtop");
@@ -114,7 +114,9 @@ test("an app got as a package is on Installed with its source, Open and Remove�
   // What dnf brought for another package is installed, but not an app the person added (pass 37).
   expect(view.nodeId("installed-package:fcitx5-qt-qt6gui")).toBeUndefined();
   expect(view.lastTree()).toContain("1.2.0-1.fc44 · Terra");
-  await press("remove-package:neohtop");
+  await press("installed-package:neohtop:open");
+  await settle(40);
+  await press("remove-package");
   await settle(40);
   expect(view.nodeId("remove-package-sheet")).toBeDefined();
   view.unmount();

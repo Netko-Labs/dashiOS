@@ -39,7 +39,7 @@ export function PageView({ nav, query, onRestart, onUpdateSystem, onLogOut, onCh
       <ErrorState
         testID="no-flatpak"
         title="Flatpak isn’t installed"
-        message="The Store installs Flathub’s apps with Flatpak. Install the flatpak package, then open the Store again. Search still finds Fedora’s packages."
+        message="Packages installs Flathub’s apps with Flatpak. Install the flatpak package, then open Packages again. Search still finds Fedora’s packages."
       />
     );
   }

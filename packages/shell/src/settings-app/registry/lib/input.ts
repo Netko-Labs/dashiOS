@@ -2,7 +2,22 @@
 
 import { DEFAULT_INPUT_METHOD } from "../../../input-method.ts";
 import { SCROLL_SPEED_DEFAULT, SCROLL_SPEED_MAX, SCROLL_SPEED_MIN } from "../../../scroll-speed.ts";
-import { CLICK, CLIPBOARD, CURVE, HISTORY, KEYBOARD, MOUSE, POINTER, REPEAT, SCROLL, SHIELD, TAP, TERMINAL, TRACKPAD } from "../../../shared/settings/index.ts";
+import {
+  CLICK,
+  CLIPBOARD,
+  CURVE,
+  HISTORY,
+  IMAGE,
+  KEYBOARD,
+  MOUSE,
+  POINTER,
+  REPEAT,
+  SCROLL,
+  SHIELD,
+  TAP,
+  TERMINAL,
+  TRACKPAD,
+} from "../../../shared/settings/index.ts";
 import { DEFAULTS, REPEAT_DELAY, REPEAT_RATE, SPEED } from "../../lib/controls.ts";
 import type { ChoiceOption, RowDef } from "../types.ts";
 import { storedChoice, storedNumber, storedOffSwitch, storedSwitch } from "../values.ts";
@@ -80,6 +95,23 @@ export const INPUT_ROWS = [
     keywords: ["clipboard privacy", "password manager"],
     kind: "value",
     stack: true,
+  },
+  {
+    id: "keyboard/capture-thumbnail",
+    glyph: IMAGE,
+    title: "Show the thumbnail after a capture",
+    detail: "A card in the corner to copy, move, drag out or delete it. Off, a capture is still saved and copied.",
+    keywords: ["screenshot", "screenshot thumbnail", "capture card", "floating thumbnail"],
+    kind: "switch",
+    value: storedSwitch("screenshots", "thumbnail", true, { unset: true }),
+  },
+  {
+    id: "keyboard/capture-folder",
+    glyph: IMAGE,
+    title: "Captures go to",
+    name: "Where screenshots are saved",
+    keywords: ["screenshot folder", "screenshots location", "save screenshots"],
+    kind: "action",
   },
   {
     id: "keyboard/snippets-in-terminals",

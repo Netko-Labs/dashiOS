@@ -4,9 +4,12 @@
  * land in the store; the store's closings and invoked actions go back out as
  * `NotificationClosed` and `ActionInvoked`.
  *
- * Capabilities are what the banners do today: a body, action buttons, and
- * static icons. Markup in a body is reduced to plain text, so `body-markup`
- * is not claimed; sounds, persistence, and image data are not either.
+ * Capabilities are what the banners do: a body, action buttons, static
+ * icons, a list kept across restarts, sounds, and KDE's `inline-reply`
+ * (an `inline-reply` action draws a reply field; the answer goes out as
+ * `NotificationReplied`). A picture sent as pixels (`image-data`) is saved
+ * small (picture.ts) and shown as a thumbnail. Markup in a body is reduced to
+ * plain text, so `body-markup` is not claimed.
  */
 
 import { int, maybe } from "@dashi/shape";
@@ -14,11 +17,12 @@ import { type ConnectOptions, DBusConnection, type InterfaceSpec, NameFlags, nam
 import type { NotificationStore } from "../store.ts";
 import { CloseReason } from "../types.ts";
 import { parseNotify } from "./parse.ts";
+import { savePicture } from "./picture.ts";
 
 export const SERVICE = "org.freedesktop.Notifications";
 export const OBJECT_PATH = "/org/freedesktop/Notifications";
 
-export const CAPABILITIES = ["body", "actions", "icon-static"] as const;
+export const CAPABILITIES = ["body", "actions", "icon-static", "persistence", "sound", "inline-reply"] as const;
 /** A notification id on the wire (`u`). */
 const UINT32 = int({ min: 0, max: 4_294_967_295 });
 /** name, vendor, version, spec version */
@@ -33,8 +37,9 @@ export function notificationsInterface(store: NotificationStore): InterfaceSpec 
         in: "susssasa{sv}i",
         out: "u",
         handler: (args, call) => {
-          const { replacesId, input } = parseNotify(args);
-          return store.notify(input, replacesId, call.sender ?? "");
+          const { replacesId, input, picture } = parseNotify(args);
+          const saved = picture ? savePicture(picture) : "";
+          return store.notify(saved ? { ...input, imagePath: saved } : input, replacesId, call.sender ?? "");
         },
       },
       // A notification that is already gone is not an error: the app asked for it to be gone.
@@ -47,7 +52,7 @@ export function notificationsInterface(store: NotificationStore): InterfaceSpec 
       },
       GetServerInformation: { out: "ssss", handler: () => [...SERVER_INFORMATION] },
     },
-    signals: { NotificationClosed: "uu", ActionInvoked: "us" },
+    signals: { NotificationClosed: "uu", ActionInvoked: "us", NotificationReplied: "us" },
   };
 }
 
@@ -72,7 +77,8 @@ export async function serveNotifications(store: NotificationStore, options: Conn
   const stopEvents = store.onEvent((event) => {
     if (connection.closed) return;
     if (event.type === "closed") object.emit(SERVICE, "NotificationClosed", event.id, event.reason);
-    else object.emit(SERVICE, "ActionInvoked", event.id, event.key);
+    else if (event.type === "action") object.emit(SERVICE, "ActionInvoked", event.id, event.key);
+    else if (event.type === "replied") object.emit(SERVICE, "NotificationReplied", event.id, event.text);
   });
   // A click in the center asks whether the app that sent a notification is still on the bus.
   store.setPresence((sender) => (sender === "" || connection.closed ? Promise.resolve(false) : nameHasOwner(connection, sender)));

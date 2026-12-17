@@ -52,7 +52,7 @@ test("search: the jump target is the row's pane and its address there, and the l
   expect(sliders).toMatchObject({ pane: "control-center", row: "sliders" });
   // The glyph is the row's own, as its knob draws it, and its pane is named beside it.
   expect(sliders?.glyph).toBe(SETTINGS_ROWS.find((row) => row.id === "control-center/sliders")?.glyph);
-  expect(sliders?.where).toBe("Control Center");
+  expect(sliders?.where).toBe("Quick controls");
   // A row with no glyph of its own carries its pane's.
   const kernel = findSettings("kernel").find((each) => each.id === "about/kernel");
   expect(kernel?.glyph).toBe(PANES.find((pane) => pane.id === "about")?.glyph);

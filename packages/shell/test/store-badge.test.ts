@@ -1,7 +1,7 @@
 /**
- * The Store's count on its key (design.html DK-3: the Store's "3" in the Mochi frames; decisions.md D1032): how many
+ * Packages' count on its key (design.html DK-3: Packages' "3" in the Mochi frames; decisions.md D1032): how many
  * updates wait (software/waiting.ts), set by the daily look and at start from what it last found, looked at again
- * quietly when the Store's last window closes, and filed as the shell's own word under any word of the app's own
+ * quietly when Packages' last window closes, and filed as the shell's own word under any word of the app's own
  * (dock/badges.ts).
  */
 
@@ -55,7 +55,7 @@ test("the count is told only when it changes", () => {
   expect(waiting.getSnapshot()).toBe(3);
 });
 
-test("at start the Store's key says what the last look found, before any new look", () => {
+test("at start Packages' key says what the last look found, before any new look", () => {
   const statePath = join(mkdtempSync(join(tmpdir(), "dashi-store-badge-")), "software-check.json");
   writeFileSync(statePath, JSON.stringify({ checkedAt: 999_000, told: updatesKey([update("org.a"), update("org.b")], 7) }));
   const { check, waiting } = rig(
@@ -68,7 +68,7 @@ test("at start the Store's key says what the last look found, before any new loo
   check.stop();
 });
 
-test("a look sets the count; looking again as the Store closes tells nothing and keeps the count true", async () => {
+test("a look sets the count; looking again as Packages closes tells nothing and keeps the count true", async () => {
   let apps = [update("org.a"), update("org.b"), update("org.c")];
   let system = 0;
   const { check, posted, waiting } = rig(
@@ -78,7 +78,7 @@ test("a look sets the count; looking again as the Store closes tells nothing and
   await check.look();
   expect(waiting.getSnapshot()).toBe(3);
   expect(posted).toHaveLength(1);
-  // Two were updated in the Store, and a system update came: the count follows, and no notice comes after the Store.
+  // Two were updated in Packages, and a system update came: the count follows, and no notice comes after Packages.
   apps = [update("org.c")];
   system = 4;
   await check.recount();
@@ -89,7 +89,7 @@ test("a look sets the count; looking again as the Store closes tells nothing and
   expect(posted).toHaveLength(1);
 });
 
-test("the Store's last window closing runs the recount, once each time", () => {
+test("Packages' last window closing runs the recount, once each time", () => {
   let windows: { appId: string }[] = [{ appId: SOFTWARE_ID }, { appId: "dev.dashi.files" }];
   const listeners: Array<() => void> = [];
   const list = {

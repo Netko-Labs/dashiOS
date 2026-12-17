@@ -2,7 +2,7 @@
 
 import { describe, expect, test } from "bun:test";
 import { footRow, liveTop, reachPlaces, restClock, restPlaces } from "../src/lock/lib/layout.ts";
-import { AT_REST, BACK_MS, backFrame, REACH_MS, REACHED, reachFrame, shakeAt } from "../src/lock/lib/motion.ts";
+import { AT_REST, BACK_MS, backFrame, nodAt, REACH_MS, REACHED, reachFrame, shakeAt } from "../src/lock/lib/motion.ts";
 
 describe("the lock's places", () => {
   test("on the laptop (1097 × 686) they are the frames': the clock 161 at 64, the cards at 461, you at 569", () => {
@@ -53,11 +53,17 @@ describe("reaching to sign in", () => {
     expect(reachFrame(200, true)).toMatchObject({ ink: 1, field: 1, arrive: 1, fieldGrow: 1 });
   });
 
-  test("a wrong password shakes the field 6 points, three times in 240 ms, and not under Reduce Motion", () => {
-    const shakes = Array.from({ length: 24 }, (_, i) => shakeAt(i * 10));
-    expect(Math.max(...shakes.map(Math.abs))).toBeLessThanOrEqual(6);
-    expect(Math.max(...shakes)).toBeGreaterThan(2);
-    expect(shakeAt(240)).toBe(0);
-    expect(shakeAt(60, true)).toBe(0);
+  test('a wrong password is the jelly "no": still for the flinch, beats of 9, 6 and 3 points, the face nodding, none under Reduce Motion', () => {
+    // The flinch: the ring turns red at once and the field holds still for 100 ms.
+    expect([0, 50, 100].map((ms) => shakeAt(ms))).toEqual([0, 0, 0]);
+    const beats = Array.from({ length: 200 }, (_, i) => shakeAt(100 + i));
+    expect(Math.max(...beats)).toBeCloseTo(9, 1);
+    expect(Math.min(...beats)).toBeCloseTo(-6, 1);
+    // The third half-beat is the smallest: damped, 9 → 6 → 3.
+    expect(Math.max(...beats.slice(134))).toBeCloseTo(3, 1);
+    expect(shakeAt(300)).toBe(0);
+    expect(shakeAt(340)).toBe(0);
+    expect(nodAt(133)).toBeCloseTo(shakeAt(133) / 3, 5);
+    expect([shakeAt(150, true), nodAt(150, true)]).toEqual([0, 0]);
   });
 });

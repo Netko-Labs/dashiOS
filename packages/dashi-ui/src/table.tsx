@@ -10,7 +10,7 @@ import { type DragFiles, type DropInfo, type Modifiers, ScrollView, View, type V
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { type Column, TABLE_PAD, TableHeader, TableRow } from "./table-parts.tsx";
 import { holdOrder, type SortState } from "./table-sort.ts";
-import { useSurface } from "./theme/index.ts";
+import { useSurface, useTextScale } from "./theme/index.ts";
 
 export interface TableProps<T, K extends string | number> {
   columns: ReadonlyArray<Column<T>>;
@@ -29,6 +29,7 @@ export interface TableProps<T, K extends string | number> {
   selectedKeys?: ReadonlySet<K>;
   /** A right-click on a row, at window pixels. */
   onContextMenu?: (key: K, point: { x: number; y: number }) => void;
+  /** A row's height at the default text size (24; Files' 26): it grows with the words it holds (TY-3, D1253). */
   rowHeight?: number;
   /** Shown in place of the rows when there are none. */
   empty?: ReactNode;
@@ -143,6 +144,8 @@ export function Table<T, K extends string | number>({
   scroll,
 }: TableProps<T, K>) {
   const surface = useSurface();
+  // Text size reaches the rows: their words grow, and the rows with them (TY-3, D1253).
+  const { at } = useTextScale();
   const { shown, aim, pointerOver, press, release } = useSteadyRows(rows, rowKey, steady, selected, sort ? `${sort.key}:${sort.ascending}` : "");
   return (
     <View testID={testID} style={{ flex: 1, flexDirection: "column", minHeight: 0, backgroundColor: surface.card }}>
@@ -179,7 +182,7 @@ export function Table<T, K extends string | number>({
                 striped={index % 2 === 1}
                 chosen={selectedKeys ? selectedKeys.has(key) : key === selected}
                 muted={muted?.(row) ?? false}
-                height={rowHeight}
+                height={at(rowHeight)}
                 onSelect={(held) => onSelect(key, held)}
                 {...(steady ? { steady: { aim, press } } : {})}
                 {...(drags ? { dragFiles: drags } : {})}

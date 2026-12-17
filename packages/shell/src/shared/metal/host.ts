@@ -21,11 +21,13 @@ export function appNameEnv(name: string): Record<string, string> {
 
 /**
  * `options` for one of the shell's hosts: named Dashi, its text in grays unless the environment opted in (D142),
- * Reduce Motion as Settings says (a host from before it ignores the variable), keeping any environment the caller gave.
+ * Reduce Motion and the caret's blink as Settings says (a host from before them ignores the variables), keeping any
+ * environment the caller gave.
  */
 export function shellHostOptions(options: NativeHostOptions): NativeHostOptions {
   const motion = hostAbilities.reducesMotion() ? { reduceMotion: true } : {};
-  return { textAntialiasing: hostTextAntialiasing(), ...motion, ...options, env: { ...appNameEnv(SHELL_APP_NAME), ...options.env } };
+  const caret = hostAbilities.blinksCaret() ? {} : { caretBlink: false };
+  return { textAntialiasing: hostTextAntialiasing(), ...motion, ...caret, ...options, env: { ...appNameEnv(SHELL_APP_NAME), ...options.env } };
 }
 
 /** Spawn one of the shell's hosts (`METAL_HOST` unless `binary` says otherwise). */

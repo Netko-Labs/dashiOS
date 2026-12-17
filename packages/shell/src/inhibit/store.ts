@@ -91,6 +91,16 @@ export class InhibitStore {
     return id;
   }
 
+  /** Holds a shell before this one kept, taken back with their ids (inhibit/kept.ts); one whose id is taken is left out. */
+  restore(holds: readonly Hold[]): void {
+    const taken = new Set(this.holds.map((hold) => hold.id));
+    const back = holds.filter((hold) => !taken.has(hold.id) && hold.via !== "dashi").map((hold) => ({ ...hold, flags: hold.flags & ALL_FLAGS }));
+    if (back.length === 0) return;
+    const highest = Math.max(...back.map((hold) => hold.id));
+    if (highest >= this.next) this.next = highest >= 0xffffffff ? 1 : highest + 1;
+    this.set([...this.holds, ...back]);
+  }
+
   /** Lets go of a hold; only its owner may. Whether there was one. */
   release(id: number, owner: string): boolean {
     const next = this.holds.filter((hold) => !(hold.id === id && hold.owner === owner));

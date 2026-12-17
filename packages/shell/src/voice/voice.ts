@@ -1,14 +1,7 @@
-/**
- * Talking to Dashi (docs/voice.md, "What the shell does"): the talk key held is a listen, let go it is the words, which go to Dashi's assistant (`Asker`) and
- * come back said in Dashi's voice as they are written, with captions. ❖Esc, or the key again, stops Dashi at once. A tap listens to nothing: it stops Dashi
- * if it was speaking, and otherwise says how to talk; the Copilot key is the one whose tap talks (keys.ts). An agent's question (`ask_person`) is said the
- * same way, and the next thing heard is its answer instead of an ask. While the conversation is open (`Asker.talk`), the microphone opens by itself once
- * Dashi's last sentence has played, for the reply; after a question it always does (lib/mic.ts). The chip (chip.tsx) shows `getSnapshot()`; nothing here
- * draws. "Um" or "Okay" alone, heard by such a listen, is no ask (lib/fillers.ts).
- */
+/** The talk key, conversation, and Edge light controls. See docs/voice.md. */
 
 import { maybe } from "@dashi/shape";
-import { realTimers, type Timers } from "../shared/time/index.ts";
+import { realTimers } from "../shared/time/index.ts";
 import { heldKeys, STOP, TALK_TAP, TAP_MS, talks } from "./keys.ts";
 import { Asking } from "./lib/asking.ts";
 import { tail } from "./lib/captions.ts";
@@ -24,17 +17,14 @@ const message = (error: unknown): string => (error instanceof Error ? error.mess
 type Holding = { since: number; stopped: boolean; opened: Promise<boolean> | null; tap: boolean; sure: boolean };
 
 export class Voice {
+  announcement = () => this.saying.announcement;
+  recent = () => this.deps.asker.talk?.recent?.() ?? [];
   readonly level = new LevelStore();
-  /** What the chip shows (lib/chip-store.ts). */
   private readonly chips: ChipStore;
-  private readonly timers: Timers;
   private readonly captions: Captions;
-  /** Bumped by every press and stop: what an older press was waiting for is no longer wanted. */
   private turn = 0;
   private holding: Holding | null = null;
-  /** The microphone: a key's listen, and the ones that end by themselves (lib/mic.ts). */
   private readonly mic: Mic;
-  /** The ask being answered (lib/asking.ts), and what is being said (lib/saying.ts). */
   private readonly asking: Asking;
   private readonly saying: Saying;
   private question: ((text: string) => void) | null = null;
@@ -42,16 +32,16 @@ export class Voice {
   private readonly offs: Array<() => void> = [];
 
   constructor(private readonly deps: VoiceDeps) {
-    this.timers = deps.timers ?? realTimers;
-    this.chips = new ChipStore(this.timers, deps.asker.talk, () => this.sync());
-    this.captions = new Captions(this.timers, (chip) => this.show(chip));
+    const timers = deps.timers ?? realTimers;
+    this.chips = new ChipStore(timers, deps.asker.talk, () => this.sync());
+    this.captions = new Captions(timers, this.show);
     this.mic = new Mic({
       service: deps.service,
-      timers: this.timers,
+      timers,
       deps,
       turn: () => this.turn,
       chip: () => this.chip,
-      listening: () => this.listening(),
+      listening: (wait) => this.listening(wait),
       notice: (text, go, ms) => this.notice(text, go, ms),
       rest: () => this.rest(true),
       mayOpen: () => !this.holding && !this.saying.speaking && !this.deps.trouble() && this.deps.prefs().on,
@@ -94,7 +84,6 @@ export class Voice {
     this.deps.hold(keys);
   }
 
-  /** A `held-key` event of the compositor's. */
   key(name: string, down: boolean): void {
     if (name === STOP && down) this.stop(true);
     if (talks(name)) void (down ? this.keyDown(name === TALK_TAP) : this.keyUp());
@@ -127,14 +116,16 @@ export class Voice {
   }
 
   private open(holding: Holding, turn: number, waiting: boolean): void {
-    this.listening();
     holding.opened = waiting ? this.mic.reopen(turn) : this.mic.open(turn);
+    void holding.opened.then((opened) => {
+      if (opened && turn === this.turn) this.listening();
+    });
     // The speaking model loads while the person talks, so the answer never waits for it (docs/voice.md, "Keep it warm").
     if (this.question === null) void this.deps.service.call("warm", { speak: true }).catch(() => {});
   }
 
-  /** The chip while the microphone is open. */
-  private listening(): void {
+  private listening(wait?: number): void {
+    if (wait && this.chip?.kind === "listening") return this.show({ ...this.chip, until: this.now() + wait });
     this.level.set(0);
     this.deps.asker.prepare?.();
     this.show({ kind: "listening", text: "", question: this.question !== null });
@@ -159,7 +150,6 @@ export class Voice {
     await this.words(turn);
   }
 
-  /** What was being said ended: the conversation rests, and after a last sentence that played Dashi listens for the reply. */
   private said(end: RunEnd): void {
     if (end === "paused") return;
     const talk = this.deps.asker.talk;
@@ -168,7 +158,6 @@ export class Voice {
     if (this.chip === null) this.rest();
   }
 
-  /** The listen ends here: its words, then what they are for. */
   private async words(turn: number): Promise<void> {
     this.show({ kind: "thinking", text: this.chip?.kind === "listening" ? this.chip.text : "" });
     const failed = (error: unknown): null => (turn === this.turn ? this.notice(message(error), "voice") : undefined) ?? null;
@@ -179,7 +168,6 @@ export class Voice {
     this.heard(text, reply.language);
   }
 
-  /** The words, and the language the service told (kept across fillers): an agent's question gets them, else an ask. */
   private heard(text: string, told?: string): void {
     const language = this.deps.tongue ? this.deps.tongue.tell(text, told) : told;
     this.deps.asker.talk?.busy();
@@ -204,7 +192,9 @@ export class Voice {
         if (this.chip?.kind === "listening") this.show({ ...this.chip, text: event.text });
         return;
       case "speech": // The person began: a listen that ends by itself is not given up on now.
-        return this.mic.spoke();
+        this.mic.spoke();
+        if (this.chip?.kind === "listening" && this.chip.until) this.show({ kind: "listening", text: this.chip.text, question: this.chip.question });
+        return;
       case "heard":
         // A listen that ends by itself ended: these are its words. (A held key's come in `listen.stop`'s reply.)
         if (!this.mic.end()) return;
@@ -223,28 +213,39 @@ export class Voice {
     }
   }
 
-  /** No listen that ends by itself goes on, or opens: what an older press waited for is no longer wanted. */
   private unlisten(): void {
     this.turn++;
     this.mic.end();
   }
-  /** Stop the sound, not the ask under way; whether Dashi was speaking. */
   private quiet(): boolean {
     this.unlisten();
     return this.saying.halt();
   }
-  /** Stop what is under way without touching the chip (the sound first, then the ask); whether there was anything. */
   private readonly halt = (): boolean => [this.quiet(), this.asking.abort()].some(Boolean);
 
-  /** A press on the chip or the capsule's square: Dashi stops speaking, thinking or listening, at once. `all` (❖Esc) ends the conversation too. */
   stop(all = false): void {
-    const open = this.mic.running || this.chip?.kind === "thinking";
+    const open = this.mic.running || this.chip?.kind === "listening" || this.chip?.kind === "thinking";
     const listening = this.holding?.opened ?? (open ? Promise.resolve(true) : null);
     this.holding = null;
     this.halt();
     if (listening) void listening.then((opened) => opened && this.mic.cancel());
     if (all) this.deps.asker.talk?.end("stopped");
     this.rest(true);
+  }
+
+  /** Button actions never supply a spoken answer to an agent's card. */
+  control(action: "pause" | "type" | "listen" | "send", text = ""): void {
+    if (this.question || (action !== "pause" && !this.talkKey())) return;
+    if (action === "send" && (this.chip?.kind !== "open" || this.chip.mode !== "typing" || !text.trim())) return;
+    this.stop();
+    if (action === "listen") {
+      this.keyDown(true);
+      void this.keyUp();
+    } else if (action === "send") {
+      this.deps.asker.prepare?.();
+      this.deps.asker.talk?.busy();
+      void this.asking.ask(text.trim(), undefined, true);
+    } else this.show({ kind: "open", mode: action === "type" ? "typing" : "paused" });
   }
 
   /** A card gave up waiting: for `ms`, words that only answer it (`answers`) are not taken as a new ask. */
@@ -285,7 +286,6 @@ export class Voice {
     else this.rest(true);
   }
 
-  /** The person holds the key, the microphone is open, or Dashi waits on them: tell_person never speaks over them. */
   personTalking = (): boolean => this.holding !== null || this.mic.running || this.saying.holding;
 
   /** How the person answers by voice now ("the right ❖ key"), or null when they can't. */

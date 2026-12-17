@@ -88,6 +88,7 @@ const EVENTS = {
   pointers: loose({ touchpad: bool(), mouse: bool() }),
   "session-changed": loose({}),
   lock: loose({ locked: bool() }),
+  thawed: loose({ id: num(), reason: literal("timeout", "lock", "screens", "replaced") }),
   "screen-capture": loose({ active: bool() }),
   "glass-tone": loose({ namespace: str(), tone: str() }),
   "person-input": loose({ window: maybeWindow }),
@@ -97,7 +98,14 @@ const EVENTS = {
   "overview-drag": loose({ window: num(), x: num(), y: num() }),
   "overview-drop": loose({ window: num(), x: num(), y: num() }),
   "edge-hold": loose({ edge: literal("left", "right", "top", "bottom"), output: str(), window: num(), count: num(), preview: onlyTrue }),
-  space: loose({ current: num(), previous: num(), count: num() }),
+  space: loose({
+    current: num(),
+    previous: num(),
+    count: num(),
+    /** Each screen's own row, or the shared one (0.20, D1640); `screen`, the row that changed. */
+    rows: optional(lenientList(loose({ screen: nullable(str()), spaces: lenientList(num()), current: num() }))),
+    screen: optional(str()),
+  }),
   "window-space": loose({ window: num(), space: num() }),
   "window-state": loose({ window: num(), state: WindowStateShape }),
   gesture: Gesture,

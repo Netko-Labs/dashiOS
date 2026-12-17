@@ -7,7 +7,22 @@
  * question); ↑ and ↓ choose an app.
  */
 
-import { ALERT_TILE, AlertSheet, FormSheet, type KeyInput, KeySink, PICK_ROW, RADIUS, rowLook, SPACE, TYPE, useColors, useSurface } from "@dashi/ui";
+import {
+  ALERT_TILE,
+  AlertSheet,
+  ChosenBar,
+  ChosenTick,
+  FormSheet,
+  type KeyInput,
+  KeySink,
+  PICK_ROW,
+  RADIUS,
+  rowLook,
+  SPACE,
+  TYPE,
+  useColors,
+  useSurface,
+} from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useSyncExternalStore } from "react";
 import { AppIcon } from "../../shared/apps/index.ts";
@@ -36,6 +51,7 @@ function Row({ group, selected, onPress }: { group: AppGroup; selected: boolean;
       style={{
         height: ROW_HEIGHT,
         flexShrink: 0,
+        position: "relative",
         flexDirection: "row",
         alignItems: "center",
         gap: SPACE.m,
@@ -46,6 +62,7 @@ function Row({ group, selected, onPress }: { group: AppGroup; selected: boolean;
         hoverBackgroundColor: look.hover,
       }}
     >
+      {selected && <ChosenBar testID={`force-quit-row:${group.name}:bar`} />}
       <AppIcon source={group.icon} style={{ width: ROW_ICON, height: ROW_ICON }} />
       <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: look.ink }}>
         {group.name}
@@ -58,6 +75,11 @@ function Row({ group, selected, onPress }: { group: AppGroup; selected: boolean;
         </View>
       ) : (
         group.windowCount > 1 && <Text style={{ fontSize: TYPE.caption.size, color: look.quiet }}>{`${group.windowCount} windows`}</Text>
+      )}
+      {selected && (
+        <View style={{ flex: 1, flexDirection: "row", justifyContent: "flex-end" }}>
+          <ChosenTick testID={`force-quit-row:${group.name}:tick`} />
+        </View>
       )}
     </View>
   );

@@ -3,8 +3,9 @@
  * real shape with its facts, and the title names it ("Displays ·
  * Built-in"). With several, each is in the hero and a press chooses which
  * the cards change; Arrange turns the hero into the arrangement to drag
- * (edges snap). Then the common choices: the built-in screen's brightness
- * (Control Center's slider), the refresh rate (Automatic first where the
+ * (edges snap). Then the common choices: the screen's brightness (Control
+ * Center's slider: the built-in screen's backlight, a monitor's over
+ * DDC/CI), the refresh rate (Automatic first where the
  * built-in screen offers it: its top rate plugged in, about 60 Hz on
  * battery, display-config/auto-refresh.ts), the scale (the nearest four,
  * "More" for the rest), and Night Shift. Resolution, rotation and the
@@ -26,6 +27,7 @@ import type { ScreenInfo } from "../../../displays.ts";
 import type { Laptop } from "../../../laptop/start.ts";
 import { Button, Caption, Group } from "../../../shared/cards/index.ts";
 import { SUN } from "../../../shared/settings/index.ts";
+import type { MonitorLights } from "../../../system/monitor-lights.ts";
 import { DEFAULT_WALLPAPER_MODE, wallpaperStill } from "../../../wallpaper/catalog.ts";
 import { useScreens, useSettings } from "../../hooks.ts";
 import type { SettingsStore } from "../../store.ts";
@@ -95,19 +97,25 @@ function Scale({ monitor, screen, store }: { monitor: Monitor; screen: ScreenInf
   );
 }
 
-/** The built-in screen's brightness, as Control Center's slider sets it (the pane leaves it out without a backlight). */
-function Brightness({ devices, brightness }: { devices: DeviceStore; brightness: number }) {
+/** The screen's brightness, as Control Center's slider sets it (the pane leaves it out for a screen Dashi can't dim). */
+function Brightness({ level, onChange }: { level: number; onChange: (level: number) => void }) {
   return (
     <Setting id="displays/brightness">
-      <Slider
-        testID="display-brightness"
-        value={brightness}
-        glyph={SUN}
-        format={(level) => `${Math.round(level * 100)}%`}
-        onChange={(level) => devices.setBrightnessLevel(level)}
-      />
+      <Slider testID="display-brightness" value={level} glyph={SUN} format={(value) => `${Math.round(value * 100)}%`} onChange={onChange} />
     </Setting>
   );
+}
+
+const NO_LIGHTS = { subscribe: () => () => {}, getSnapshot: () => [] } as const;
+
+/** The chosen screen's brightness row: the built-in backlight, or a monitor Dashi dims over DDC/CI; null for one it can't. */
+function useBrightnessRow(monitor: Monitor | null | undefined, devices: DeviceStore | null | undefined, lights: MonitorLights | null | undefined) {
+  const { brightness } = useDevices(devices ?? NO_DEVICES);
+  const source = lights ?? NO_LIGHTS;
+  const light = useSyncExternalStore(source.subscribe, source.getSnapshot).find((each) => each.connector === monitor?.name);
+  if (light && lights) return { level: light.level, onChange: (level: number) => lights.setLevel(light.connector, level) };
+  if (monitor?.builtIn && devices && brightness !== null) return { level: brightness, onChange: (level: number) => devices.setBrightnessLevel(level) };
+  return null;
 }
 
 /** Night Shift's switch, the same as Control Center's tile; its schedule is said once, on Night Shift's card (SE-7). */
@@ -143,12 +151,14 @@ export function DisplaysPane({
   laptop,
   refresh,
   devices,
+  lights,
 }: {
   screens: ScreensStore;
   settings: SettingsStore;
   laptop?: Laptop | null;
   refresh?: AutoRefresh | null;
   devices?: DeviceStore | null;
+  lights?: MonitorLights | null;
 }) {
   const state = useScreens(screens);
   const wallpaper = useWallpaperPicture(settings);
@@ -161,7 +171,7 @@ export function DisplaysPane({
   const several = on.length > 1;
   const name = monitor ? displayHero(monitor, { width: 1, height: 1 }, { all: state.monitors }).name : undefined;
   // A row that has nothing to show is left out here, so the card draws no hairline for it.
-  const { brightness } = useDevices(devices ?? NO_DEVICES);
+  const brightness = useBrightnessRow(monitor, devices, lights);
   const rates = monitor?.mode ? ratesOf(monitor.modes, monitor.mode).length : 0;
   return (
     <Page title="Displays" {...(name ? { detail: name } : {})}>
@@ -181,7 +191,7 @@ export function DisplaysPane({
       )}
       {monitor?.mode && (
         <Group testID={`display:${monitor.name}`}>
-          {monitor.builtIn && devices && brightness !== null && <Brightness devices={devices} brightness={brightness} />}
+          {brightness && <Brightness level={brightness.level} onChange={brightness.onChange} />}
           {rates > 1 && <RefreshRate monitor={{ ...monitor, mode: monitor.mode }} store={screens} refresh={refresh ?? null} />}
           {screen && <Scale monitor={monitor} screen={screen} store={screens} />}
           <NightShiftRow />

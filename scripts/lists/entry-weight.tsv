@@ -1,4 +1,5 @@
 # Entry weight: the modules each entry point loads when it starts (scripts/entry-weight.ts; a module is a folder, or a file outside one). A module not listed for its entry fails `bun run check`; so does a listed one it no longer loads (--shrink). For a module an entry is meant to load from now on: --update, and say why in the commit.
+packages/greeter/src/main.tsx	packages/greeter/src/access.ts
 packages/greeter/src/main.tsx	packages/greeter/src/clock.ts
 packages/greeter/src/main.tsx	packages/greeter/src/display.ts
 packages/greeter/src/main.tsx	packages/greeter/src/greetd
@@ -176,6 +177,7 @@ packages/shell/apps/software/main.tsx	packages/shell/src/shared/extension-settin
 packages/shell/apps/software/main.tsx	packages/shell/src/shared/files
 packages/shell/apps/software/main.tsx	packages/shell/src/shared/icons
 packages/shell/apps/software/main.tsx	packages/shell/src/shared/io
+packages/shell/apps/software/main.tsx	packages/shell/src/shared/links
 packages/shell/apps/software/main.tsx	packages/shell/src/shared/locale
 packages/shell/apps/software/main.tsx	packages/shell/src/shared/logind
 packages/shell/apps/software/main.tsx	packages/shell/src/shared/metal
@@ -277,12 +279,15 @@ packages/shell/bin/dashi-mcp.ts	packages/shell/src/xwayland-scale.ts
 packages/shell/bin/dashi-net-bridge.ts	packages/shell/bin/dashi-net-bridge.ts
 packages/shell/bin/dashi-open.ts	packages/shell/bin/dashi-open.ts
 packages/shell/bin/dashi-open.ts	packages/shell/src/shared/links
+packages/shell/bin/dashi-reload-shell.ts	packages/shell/bin/dashi-reload-shell.ts
+packages/shell/bin/dashi-reload-shell.ts	packages/shell/src/session
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/bin/dashi-settings-preview.tsx
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/accounts
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/acting.ts
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/actions
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/agents
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/appearance
+packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/applets
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/apps.ts
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/battery
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/bluetooth
@@ -306,6 +311,7 @@ packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/menubar
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/menus
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/network
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/night-shift.ts
+packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/notifications
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/overlay.tsx
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/persona
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/power
@@ -323,6 +329,7 @@ packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/apps
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/cards
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/control-center
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/dbus
+packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/extension-settings
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/face
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/files
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/glass
@@ -476,8 +483,10 @@ packages/shell/src/main.tsx	packages/shell/src/shared/portal
 packages/shell/src/main.tsx	packages/shell/src/shared/portal-host
 packages/shell/src/main.tsx	packages/shell/src/shared/processes
 packages/shell/src/main.tsx	packages/shell/src/shared/session-power
+packages/shell/src/main.tsx	packages/shell/src/shared/session-state
 packages/shell/src/main.tsx	packages/shell/src/shared/settings
 packages/shell/src/main.tsx	packages/shell/src/shared/software
+packages/shell/src/main.tsx	packages/shell/src/shared/sounds
 packages/shell/src/main.tsx	packages/shell/src/shared/time
 packages/shell/src/main.tsx	packages/shell/src/sheet.tsx
 packages/shell/src/main.tsx	packages/shell/src/shortcuts.ts

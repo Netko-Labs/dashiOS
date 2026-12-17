@@ -60,7 +60,7 @@ export interface GridProps {
   lost: boolean;
   onKeyDown(key: KeyDownInfo): void;
   /** The pointer on a cell: press (with the click count), drag, release. */
-  onSelect(phase: PointerInfo["phase"], x: number, y: number, clicks: number): void;
+  onSelect(phase: Exclude<PointerInfo["phase"], "hover">, x: number, y: number, clicks: number): void;
   onWheel(dy: number): void;
   /** A press on the mark on view row `y`: select that command's output. */
   onMark(y: number): void;
@@ -84,6 +84,8 @@ export function Grid({ store, id, cell, palette, bells, lost, onKeyDown, onSelec
   const flashing = useFlash(bells);
 
   const onPointer = (event: PointerInfo): void => {
+    // No `pointerHover` here: a hover never comes, but the type has it.
+    if (event.phase === "hover") return;
     const bounds = event.bounds ?? grid.current;
     if (!bounds) return;
     const at = cellAt(event.x - bounds.x, event.y - bounds.y, cell.width, cell.height, screen.cols, screen.rows);

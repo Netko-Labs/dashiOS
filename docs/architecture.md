@@ -49,6 +49,23 @@ systemd --user
   logout ends the login's scope and kills what is left of the session before
   the shell has stopped, and a target left up kept Voice and the portal
   backend running at the login screen.
+- **Reloading the shell** (`dashi-session reload-shell`, `src/session/reload.ts`)
+  loads a newly installed shell without logging out (decisions.md D1420 to
+  D1427). The supervisor writes its pid to `$XDG_RUNTIME_DIR/dashi-session.pid`
+  (only the session that owns the display) and takes SIGUSR1 as "reload": it
+  stops the shell as at logout (SIGTERM, its process group killed after 3 s)
+  and starts the installed `src/main.tsx` at once. That is not a crash: no
+  pause, no count, no giving up. Apps (their own process groups), their
+  windows and the compositor stay; the shell's own Metal hosts go with it and
+  come back from the installed binary. The command says, one line each, what
+  a reload cannot load, judged by `/proc/<pid>/exe` pointing at a replaced
+  file: "The new compositor loads at the next login." and "Open apps keep the
+  old Metal host until they are reopened."; then it waits up to 10 s for the
+  new shell and names its pid. The supervisor itself (`src/session.ts`,
+  `src/session/`) keeps the code it started with until the next login. The
+  shell logs the build it starts (`dashi-shell: starting (pid …, Dashi
+  <version>)`, from `/usr/share/dashi/VERSION`) and when the menu bar and
+  the Dock first draw, so `dashi.log` shows how long they were missing.
 - **The shell** (`src/main.tsx`) is the desktop's logic: window placement,
   shortcuts, Spaces, the overview's plan, displays, power, network, Bluetooth,
   sound, notifications, accounts, polkit, Flathub, agents. Its UI is React,
@@ -66,7 +83,7 @@ systemd --user
   ask every window to close first and wait for the answers
   (`src/closing-apps.ts`); a hung app is still ended by Force Quit, or by
   going anyway.
-- **Applets** (`docs/applets.md`) installed from Software (its Menu bar applets, the Applet Store folded in) run each in
+- **Applets** (`docs/applets.md`) installed from Packages (its Menu bar applets, the Applet Store folded in) run each in
   bubblewrap with only what their manifest asks for, as systemd user units
   outside the shell's processes, so nothing the compositor trusts the shell
   with reaches them; the shell's launcher (`src/applets/launcher.ts`) starts
@@ -309,6 +326,23 @@ separate MIT programs, with structured arguments only; it links nothing.
   and kept out of WirePlumber's memory. A meter runs only while a row on
   screen listens to it; rows on one node share one; 16 run at most. A
   development run's meters move by themselves.
+
+## Screenshots
+
+A person's capture is the shell's (`src/screenshots/`); the compositor holds
+the screen and writes the file. ⇧❖4 (and Area or Window in ⇧❖5) asks dashi-comp
+to `freeze`: every screen and every window, whole, is kept as it is, and the
+compositor draws that still, with the live overlays and the pointer over it,
+until the shell lets go (`thaw`) or the hold ends by itself (its time, the
+lock, a change of screens, the shell gone: the `thawed` event). The shell's
+selection runs over the still and takes what it chose from it (`capture
+{frozen}`), so an open menu or a hover stays in the picture. ⇧❖3 takes every
+screen from one hold too. Each capture is copied to the clipboard as it is
+saved, and the capture card (`src/screenshots/card/`) shows it in the corner;
+the card's own surface (`dashi.capture-card`) is left out of every hold, so it
+is never in a capture. An agent's capture (`dashi-mcp`) does not hold the
+screen and brings no card. docs/compositor-ipc.md has the requests;
+decisions.md D1520 to D1529.
 
 ## Channels
 

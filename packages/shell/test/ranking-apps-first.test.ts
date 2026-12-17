@@ -8,7 +8,7 @@ describe("an app over a Settings pane that matches as well (the wave 1 VM run)",
   // Each row: what was typed, the Top hit, and the pane that used to take it.
   const Rows: Array<[string, string, string]> = [
     ["no", "Notes", "Notifications"],
-    ["s", "System Settings", "Sound"],
+    ["s", "Settings", "Sound"],
     ["a", "Activity Monitor", "About"],
     ["b", "Backups", "Bluetooth"],
     ["n", "Notes", "Notifications"],
@@ -24,7 +24,7 @@ describe("an app over a Settings pane that matches as well (the wave 1 VM run)",
   test('a command or setting that matches as well as an app comes after it ("s" was Sleep in the VM)', () => {
     const items = buildIndex([
       { id: "dev.dashi.software", kind: "app", names: ["Software"] },
-      { id: "dev.dashi.settings", kind: "app", names: ["System Settings"], own: true },
+      { id: "dev.dashi.settings", kind: "app", names: ["Settings"], own: true },
       { id: "dashi://dashi/sleep", kind: "command", names: ["Sleep"] },
       { id: "dashi://settings/sound/show-in-menu-bar", kind: "setting", names: ["Show Sound in menu bar"] },
     ]);
@@ -45,7 +45,7 @@ describe("an app over a Settings pane that matches as well (the wave 1 VM run)",
 describe("menu rows and commands never outrank an app that matches as well (the wave 3 VM run)", () => {
   const items = buildIndex([
     { id: "dev.dashi.software", kind: "app", names: ["Software"] },
-    { id: "dev.dashi.settings", kind: "app", names: ["System Settings"], own: true },
+    { id: "dev.dashi.settings", kind: "app", names: ["Settings"], own: true },
     { id: "dev.dashi.editor", kind: "app", names: ["Text Editor"] },
     { id: "dev.dashi.terminal", kind: "app", names: ["Terminal"] },
     { id: "dashi://clipboard/snippets", kind: "command", names: ["Snippets"], keywords: ["snippet", "text expansion"], own: true },
@@ -68,9 +68,10 @@ describe("menu rows and commands never outrank an app that matches as well (the 
   };
   const top = (query: string, withHistory: boolean): string | undefined => rank(items, query, withHistory ? { signals } : {})[0]?.item.names[0];
   // Each row: what was typed, the Top hit, and the row that took it in the VM (or could, with history).
+  // "s" is Settings since it is one word (decisions.md D1104): the shell's own app wins the tie with Software.
   const Rows: Array<[string, string, string]> = [
-    ["s", "Software", "Snippets"],
-    ["s", "Software", "Sleep"],
+    ["s", "Settings", "Snippets"],
+    ["s", "Settings", "Sleep"],
     ["say", "Say hello", "Save"],
     ["sn", "Snippets", "Software"],
     ["t", "Terminal", "New Tab"],

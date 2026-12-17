@@ -11,7 +11,16 @@
  */
 
 import type { AccentName } from "@dashi/ui";
-import { type AppLook, accentFill, gnomeAccent, gtkThemeName, INTERFACE_FONT, WINDOW_BUTTONS } from "../../../src/shared/appearance/index.ts";
+import {
+  type AppLook,
+  accentFill,
+  CARET_BLINK_TIME_MS,
+  CARET_BLINK_TIMEOUT_S,
+  gnomeAccent,
+  gtkThemeName,
+  INTERFACE_FONT,
+  WINDOW_BUTTONS,
+} from "../../../src/shared/appearance/index.ts";
 import { DBusError, type InterfaceSpec, type Variant, variant } from "../../../src/shared/dbus/index.ts";
 
 export const SETTINGS = "org.freedesktop.impl.portal.Settings";
@@ -21,6 +30,8 @@ export const NOT_FOUND = "org.freedesktop.portal.Error.NotFound";
 export interface LookState {
   dark: boolean;
   reduceMotion: boolean;
+  /** Settings › Accessibility › Blink the caret (D1535); on when not given. */
+  blinkCaret?: boolean;
   pointerSize: number;
   look: AppLook;
   /** The accent, as the shell resolved it (control-center.json); null is the default, mauve. */
@@ -52,6 +63,10 @@ export function settingsTable(state: LookState): SettingsTable {
     ["gtk-theme", variant("s", gtkThemeName(state.dark, state.look.adwGtk3 === true))],
     ["cursor-size", variant("i", state.pointerSize)],
     ["enable-animations", variant("b", !state.reduceMotion)],
+    // The caret's blink, at the rhythm of Dashi's own (D1535).
+    ["cursor-blink", variant("b", state.blinkCaret !== false)],
+    ["cursor-blink-time", variant("i", CARET_BLINK_TIME_MS)],
+    ["cursor-blink-timeout", variant("i", CARET_BLINK_TIMEOUT_S)],
     ["text-scaling-factor", variant("d", 1)],
   ]);
   if (state.look.accent) gnome.set("accent-color", variant("s", gnomeAccent(state.accent ?? null)));

@@ -8,7 +8,7 @@ use std::time::Instant;
 
 use smithay::wayland::dmabuf::ImportNotifier;
 
-use super::lifecycle::{Phase, may_wake_for_buffer};
+use super::lifecycle::{Phase, Why, may_wake_for_buffer};
 use super::probe::wake;
 use super::sleep::settle;
 use super::*;
@@ -40,7 +40,12 @@ pub(crate) fn import_dmabuf(state: &mut Dashi, dmabuf: Dmabuf, notifier: ImportN
     })
     .unwrap_or_default();
     for node in &sleeping {
-        wake(state, *node, "a client's buffer only it may read");
+        wake(
+            state,
+            *node,
+            Why::Need,
+            "a client's buffer only it may read",
+        );
     }
     let wait = with_udev(state, |_, data| {
         let probing = data.cards.values().any(|card| card.life.is_probing());

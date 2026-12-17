@@ -14,14 +14,19 @@ use smithay::backend::renderer::gles::{
 
 use super::gl::Passes;
 
-/// What each of the glass's shaders starts with: smithay's texture shader inputs.
+/// What each of the glass's shaders starts with: smithay's texture shader inputs, its floats `highp`
+/// wherever the GPU has it, since the pane works in the frame's pixels (render/precision.rs).
 const HEAD: &str = r#"
 #version 100
 //_DEFINES_
 #if defined(EXTERNAL)
 #extension GL_OES_EGL_image_external : require
 #endif
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 #if defined(EXTERNAL)
 uniform samplerExternalOES tex;
 #else
@@ -102,6 +107,22 @@ pub(super) fn uniforms(
     let [r, g, b] = look.solid.unwrap_or([0.0; 3]);
     let on = if look.solid.is_some() { 1.0 } else { 0.0 };
     let [top, middle, bottom] = look.rim.1;
+    let at_pane = |x: f64, y: f64| {
+        (
+            (x - f64::from(glass.geometry.loc.x)) as f32 * s,
+            (y - f64::from(glass.geometry.loc.y)) as f32 * s,
+        )
+    };
+    let hug = glass.bend.hug.map_or((0.0, 0.0, 0.0), |(centre, radius)| {
+        let (x, y) = at_pane(centre.x, centre.y);
+        (x, y, radius as f32 * s)
+    });
+    let keel_span = glass.bend.keel_span.map_or((-1.0e6, 1.0e6), |(from, to)| {
+        (
+            at_pane(f64::from(from), 0.0).0,
+            at_pane(f64::from(to), 0.0).0,
+        )
+    });
     vec![
         Uniform::new("crop", crop),
         Uniform::new("pane", (x, y, w, h)),
@@ -133,6 +154,8 @@ pub(super) fn uniforms(
         Uniform::new("keel", look.keel.1),
         Uniform::new("clip", clip),
         Uniform::new("clip_radii", radii),
+        Uniform::new("hug", hug),
+        Uniform::new("keel_span", keel_span),
     ]
 }
 
@@ -171,6 +194,8 @@ pub(super) fn programs(renderer: &mut GlesRenderer) -> Option<Programs> {
                     UniformName::new("keel", UniformType::_4f),
                     UniformName::new("clip", UniformType::_4f),
                     UniformName::new("clip_radii", UniformType::_2f),
+                    UniformName::new("hug", UniformType::_3f),
+                    UniformName::new("keel_span", UniformType::_2f),
                 ],
             )?,
         })
@@ -191,4 +216,13 @@ fn compile(
         .compile_custom_texture_shader(format!("{HEAD}{body}"), uniforms)
         .inspect_err(|error| tracing::warn!(?error, "no glass: a shader did not compile"))
         .ok()
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_pane_computes_its_pixels_at_full_precision() {
+        // At mediump the laptop's Radeon drew a tall pane black below a diagonal (render/precision.rs).
+        assert!(crate::render::precision::at_full_precision(super::HEAD));
+    }
 }

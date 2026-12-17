@@ -19,8 +19,9 @@ import { ago } from "./format.ts";
 import { UPDATES } from "./glyphs.ts";
 import { SectionHeader } from "./heading.tsx";
 import { useInstalledIcon } from "./hooks.ts";
+import { ItemRow, ROW } from "./item-row.tsx";
 import type { Operation } from "./model.ts";
-import { AppIcon, ROW, useActions } from "./parts.tsx";
+import { AppIcon, useActions } from "./parts.tsx";
 import { useServices } from "./services.ts";
 import type { SoftwareState } from "./store.ts";
 
@@ -66,7 +67,6 @@ function Busy({ operation, testID }: { operation: Operation; testID: string }) {
 }
 
 function AppUpdateRow({ update, operation }: { update: FlatpakUpdate; operation: Operation | undefined }) {
-  const colors = useColors();
   const actions = useActions();
   const { store } = useServices();
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot);
@@ -81,40 +81,20 @@ function AppUpdateRow({ update, operation }: { update: FlatpakUpdate; operation:
     .filter((part): part is string => !!part)
     .join(" · ");
   return (
-    <View
+    <ItemRow
       testID={`app-update:${update.id}`}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: SPACE.inset,
-        minHeight: ROW.minHeight,
-        paddingHorizontal: SPACE.inset,
-        paddingVertical: SPACE.m,
-      }}
-    >
-      <View
-        focusable
-        accessibilityRole="button"
-        accessibilityLabel={update.name}
-        onPress={() => actions.openApp(update.id)}
-        style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: SPACE.inset }}
-      >
-        <AppIcon file={icon.file} url={icon.url} name={update.name} size={ROW.icon} />
-        <View style={{ flex: 1, minWidth: 0, flexDirection: "column", gap: SPACE.px }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: colors.text }}>
-            {update.name}
-          </Text>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: colors.textMuted }}>
-            {detail}
-          </Text>
-        </View>
-      </View>
-      {operation ? (
-        <Busy operation={operation} testID={`busy:${operation.key}`} />
-      ) : (
-        <Button label="Update" testID={`update:${update.id}`} primary onPress={() => have && actions.update(have, update.name)} />
-      )}
-    </View>
+      onOpen={() => actions.openApp(update.id)}
+      icon={<AppIcon file={icon.file} url={icon.url} name={update.name} size={ROW.icon} />}
+      name={update.name}
+      summary={detail}
+      action={
+        operation ? (
+          <Busy operation={operation} testID={`busy:${operation.key}`} />
+        ) : (
+          <StateChip chip={{ kind: "update", asks: false }} testID={`update:${update.id}`} onPress={() => have && actions.update(have, update.name)} />
+        )
+      }
+    />
   );
 }
 

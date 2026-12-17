@@ -1,22 +1,22 @@
 /**
  * Where a new window opens (the answer to `window-placing`), as decided in
- * decisions.md D530 to D532:
+ * decisions.md D530 to D532 and D1630:
  *
  *   - a dialog (a window with a parent) over its parent, on the parent's screen;
  *   - an app's further window beside its front window, a step down and right,
- *     on that window's screen;
- *   - an app's first window where its last one was (memory.ts), pulled inside
- *     what the bar and Dock leave free; when that screen is gone, on the
- *     screen the person works on at the same size;
- *   - anything else on the screen the person works on (active-screen.ts: the
- *     pointer's, else the focused window's), centered a third of the way down
- *     and cascading.
+ *     on that window's screen (an X11 one at the spot it asked for);
+ *   - an app's first window on the main display: where its last one was on
+ *     its screen (memory.ts), carried to the main display and pulled inside
+ *     what the bar and Dock leave free there; an X11 app's asked-for spot
+ *     carried there the same way; else centered a third of the way down and
+ *     cascading.
  *
- * An app that asked for a spot (X11 apps do) gets it, on any screen.
+ * Never the screen the pointer happens to be on when a slow app's window
+ * shows (D1630): the owner's apps opened on the other screen.
  */
 
 import type { Compositor, CompositorWindow, Placing } from "../../compositor/index.ts";
-import { chooseScreen, fitFrame, type Output, placeNew, type Rect, type Tile, usableFor } from "../../layout.ts";
+import { fitFrame, type Output, placeNew, type Rect, screenFor, type Tile, usableFor } from "../../layout.ts";
 import type { ArrangeContext } from "./arrange-frames.ts";
 import { recall, type WindowMemory } from "./memory.ts";
 
@@ -39,12 +39,15 @@ export interface PlacingWorld {
   pointer: { x: number; y: number } | null;
 }
 
-/** The usable area of the screen the person works on: the pointer's, else the focused window's, else the first. */
-export function activeUsable(world: PlacingWorld, placing: number): Rect | null {
-  const first = world.outputs[0]?.usable ?? null;
-  const focused = world.windows.find((window) => window.focused && window.id !== placing && window.state === "normal")?.frame ?? null;
-  const name = chooseScreen(world.outputs, world.pointer, focused);
-  return world.outputs.find((output) => output.name === name)?.usable ?? first;
+/** The main display: the one the compositor calls primary, else the first. */
+export function mainOutput(outputs: readonly Output[]): Output | null {
+  return outputs.find((output) => output.primary) ?? outputs[0] ?? null;
+}
+
+/** A spot asked for on one screen, at the same place from the main display's top left (D1630). */
+function carried(at: Rect, outputs: readonly Output[], main: Output): Rect {
+  const from = screenFor(at, outputs) ?? main;
+  return { ...at, x: at.x - from.frame.x + main.frame.x, y: at.y - from.frame.y + main.frame.y };
 }
 
 /**
@@ -75,7 +78,7 @@ function overParent(size: { width: number; height: number }, parent: Rect, usabl
 
 /**
  * Where `window` opens; `memory` is its app's (null for none), `next` counts
- * the cascade of windows opened on the active screen. Null when there is no
+ * the cascade of windows opened on the main display. Null when there is no
  * screen to open on.
  */
 export function placement(world: PlacingWorld, window: Placing, memory: WindowMemory | null, next: () => number): Placement | null {
@@ -86,21 +89,22 @@ export function placement(world: PlacingWorld, window: Placing, memory: WindowMe
     const usable = usableFor(parent.frame, world.outputs);
     if (usable) return plain(overParent(size, parent.frame, usable));
   }
+  const others = siblings(world, window);
+  const main = mainOutput(world.outputs);
   if (window.position) {
-    const at = { ...window.position, ...size };
+    const asked = { ...window.position, ...size };
+    const at = others.length === 0 && main ? carried(asked, world.outputs, main) : asked;
     const usable = usableFor(at, world.outputs);
     return usable ? plain(fitFrame(at, usable)) : null;
   }
-  const others = siblings(world, window);
   const front = others.find((other) => other.state === "normal" && other.frame);
   if (front?.frame) {
     const usable = usableFor(front.frame, world.outputs);
     if (usable) return plain(fitFrame({ x: front.frame.x + STEP, y: front.frame.y + STEP, ...size }, usable));
   }
-  const active = activeUsable(world, window.id);
-  if (!active) return null;
-  if (memory && others.length === 0 && remembers(window)) return { ...recall(memory, world.outputs, active), recalled: true };
-  return plain(fitFrame({ ...placeNew(size, active, next()), ...size }, active));
+  if (!main) return null;
+  if (memory && others.length === 0 && remembers(window)) return { ...recall(memory, main), recalled: true };
+  return plain(fitFrame({ ...placeNew(size, main.usable, next()), ...size }, main.usable));
 }
 
 /** The screens, windows and pointer, as placing reads them; a locked session (no windows, no pointer) still places. */
@@ -125,7 +129,9 @@ export async function placeWindow(context: ArrangeContext, window: Placing, memo
   // An agent at work on another Desktop: its window opens there, and the screen stays where it is.
   const away = (await context.elsewhere?.(window).catch(() => null)) ?? null;
   const space = away ?? (await context.desktops?.spaceFor(window).catch(() => null)) ?? null;
-  await context.compositor.place({ window: window.id, x: frame.x, y: frame.y, ...(space === null ? {} : { space }) });
+  // On the Desktop that shows, it rises out of its app's Dock tile (M2, D1195).
+  const rise = space === null ? (context.riseFrom?.(window) ?? null) : null;
+  await context.compositor.place({ window: window.id, x: frame.x, y: frame.y, ...(space === null ? {} : { space }), ...(rise ? { rise } : {}) });
   if (tile || frame.width !== window.width || frame.height !== window.height) await context.frame(window.id, frame, tile);
   if (space !== null && away === null) await context.desktops?.opened(space);
   return placed;

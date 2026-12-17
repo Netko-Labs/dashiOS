@@ -35,6 +35,11 @@ export class Followed {
     }
   }
 
+  /** The Spaces were laid out again (`space-layout`): each followed one is where `where` says, or gone. */
+  remap(where: (index: number) => number | null): void {
+    for (const ref of this.refs) if (ref.index !== null) ref.index = where(ref.index);
+  }
+
   /** There are `count` Spaces now (the last ones were taken away, settings.json edited by hand). */
   fit(count: number): void {
     for (const ref of this.refs) if (ref.index !== null && ref.index >= count) ref.index = null;

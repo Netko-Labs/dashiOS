@@ -21,7 +21,7 @@ export const windowTreeTools: readonly ToolDef[] = [
     name: "read_window",
     title: "Read a window",
     description:
-      "A native app's window (System Settings, Files, Notes, a GTK or Qt app) as text, the way read_page gives a web page: headings and text in reading order, " +
+      "A native app's window (Settings, Files, Notes, a GTK or Qt app) as text, the way read_page gives a web page: headings and text in reading order, " +
       'and each element you can use on its own line with a number, `[12] switch "Wi-Fi" (on)`, `[7] textbox "Name" value="…" (focused)`, ' +
       '`[9] password field "Password" (filled: no)`, `[4] button "Empty Trash" (critical: loses work)`, indented under what holds it. A long list gives a page of rows and the call for the next. ' +
       "Use the numbers with click_element, fill_element, select_option, scroll_page and act_on_element, passing the same `window`; they stay good while the element exists. " +

@@ -1,7 +1,7 @@
 /**
  * The Extras page and the Installing page share this: the choices, then one
  * run of them. A run is the helper's steps (as root, through pkexec), then
- * the ticked Flathub apps, one at a time through Software's manager (for the
+ * the ticked Flathub apps, one at a time through Packages' manager (for the
  * person, no password). It goes on when the window moves to another page, or
  * closes: dnf is never stopped halfway.
  */

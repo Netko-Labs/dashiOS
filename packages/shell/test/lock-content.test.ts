@@ -66,7 +66,7 @@ describe("the cards", () => {
     expect(weatherWords({ place: "Bogotá", temperature: 18, high: 21, low: 12, words: "Clear", glyph: "sun" })).toMatchObject({
       temperature: "18°",
       conditions: "Clear · Bogotá",
-      range: "H 21° L 12°",
+      range: "H 21° · L 12°",
     });
   });
 

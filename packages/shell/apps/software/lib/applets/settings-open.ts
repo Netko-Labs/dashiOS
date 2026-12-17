@@ -1,5 +1,5 @@
 /**
- * Which extension's Settings… sheet (frame S5) is open in the Store: one at
+ * Which extension's Settings… sheet (frame S5) is open in Packages: one at
  * a time, opened from its Installed row, closed with Done or Esc.
  */
 

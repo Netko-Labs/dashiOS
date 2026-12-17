@@ -41,6 +41,7 @@
       "version": "0.10.0",
       "dependencies": {
         "@mirinjs/metal": "file:../../../mirin/packages/mirin-metal",
+        "@mirinjs/metal-ui": "file:../../../mirin/packages/mirin-metal-ui",
         "react": "^19.2.0",
       },
       "devDependencies": {
@@ -89,6 +90,9 @@
       },
     },
   },
+  "overrides": {
+    "@mirinjs/metal": "file:../mirin/packages/mirin-metal",
+  },
   "packages": {
     "@biomejs/biome": ["@biomejs/biome@2.2.4", "", { "optionalDependencies": { "@biomejs/cli-darwin-arm64": "2.2.4", "@biomejs/cli-darwin-x64": "2.2.4", "@biomejs/cli-linux-arm64": "2.2.4", "@biomejs/cli-linux-arm64-musl": "2.2.4", "@biomejs/cli-linux-x64": "2.2.4", "@biomejs/cli-linux-x64-musl": "2.2.4", "@biomejs/cli-win32-arm64": "2.2.4", "@biomejs/cli-win32-x64": "2.2.4" }, "bin": { "biome": "bin/biome" } }, "sha512-TBHU5bUy/Ok6m8c0y3pZiuO/BZoY/OcGxoLlrfQof5s8ISVwbVBdFINPQZyFfKwil8XibYWb7JMwnT8wT4WVPg=="],
 
@@ -132,6 +136,8 @@
 
     "csstype": ["csstype@3.2.3", "", {}, "sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ=="],
 
+    "lucide": ["lucide@1.64.0", "", {}, "sha512-2k481p+2dnI88E5chX8D1niwJzar/0EMFZwS93E/umHVxl+Po5uoDIGuo64Ij3a35YaD1J6EsWulDzKaod5wOw=="],
+
     "react": ["react@19.3.1", "", {}, "sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw=="],
 
     "react-reconciler": ["react-reconciler@0.33.0", "", { "dependencies": { "scheduler": "^0.27.0" }, "peerDependencies": { "react": "^19.2.0" } }, "sha512-KetWRytFv1epdpJc3J4G75I4WrplZE5jOL7Yq0p34+OVOKF4Se7WrdIdVC45XsSSmUTlht2FM/fM1FZb1mfQeA=="],
@@ -147,5 +153,9 @@
     "@dashi/shell/@mirinjs/metal": ["@mirinjs/metal@file:../mirin/packages/mirin-metal", { "dependencies": { "react-reconciler": "^0.33.0" }, "devDependencies": { "@types/react": "^19.2.0", "@types/react-reconciler": "^0.32.0", "react": "^19.2.0" }, "peerDependencies": { "react": "^19.0.0" }, "bin": { "mirin-metal": "./src/cli.ts" } }],
 
     "@dashi/ui/@mirinjs/metal": ["@mirinjs/metal@file:../mirin/packages/mirin-metal", { "dependencies": { "react-reconciler": "^0.33.0" }, "devDependencies": { "@types/react": "^19.2.0", "@types/react-reconciler": "^0.32.0", "react": "^19.2.0" }, "peerDependencies": { "react": "^19.0.0" }, "bin": { "mirin-metal": "./src/cli.ts" } }],
+
+    "@dashi/ui/@mirinjs/metal-ui": ["@mirinjs/metal-ui@file:../mirin/packages/mirin-metal-ui", { "dependencies": { "@mirinjs/metal": "workspace:*", "lucide": "1.64.0" }, "devDependencies": { "@types/react": "^19.2.0", "react": "^19.2.0" }, "peerDependencies": { "react": "^19.0.0" } }],
+
+    "@dashi/ui/@mirinjs/metal-ui/@mirinjs/metal": ["@mirinjs/metal@file:../mirin/packages/mirin-metal", { "dependencies": { "react-reconciler": "^0.33.0" }, "devDependencies": { "@types/react": "^19.2.0", "@types/react-reconciler": "^0.32.0", "react": "^19.2.0" }, "peerDependencies": { "react": "^19.0.0" }, "bin": { "mirin-metal": "./src/cli.ts" } }],
   }
 }

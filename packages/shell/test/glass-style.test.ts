@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { GLASS, RISTRETTO_NEUTRALS } from "@dashi/ui";
-import { GlassSync, glassMode, glassStyle, withAlpha } from "../src/glass-style.ts";
+import { contrastRatio, GLASS, RISTRETTO_NEUTRALS } from "@dashi/ui";
+import { CONTRAST_HAIRLINE, GlassSync, glassMode, glassStyle, hairlineOf, withAlpha } from "../src/glass-style.ts";
 import { settle } from "./support/time.ts";
 
 const LIGHT = { dark: false, reduceTransparency: false, batterySaver: false, lighterOnSaver: true, tintGlass: true };
@@ -20,12 +20,21 @@ describe("glass-style: Frost's numbers, as the compositor takes them", () => {
     expect(light.levels.veil.reach).toBe(GLASS.veil.floorReach);
     expect(light.levels.regular.reach).toBeUndefined();
     expect(dark.hairline.color).toBe(withAlpha("#000000", 0.5));
-    expect(light.rim.top).toBe(withAlpha("#FFFFFF", 0.85));
     expect(light.floor.ratio).toBeCloseTo(4.65);
     // The floor's ink is Ristretto's sub, the weakest words on glass (GL-1, D838): dark in Light, light in Dark.
     expect([light.floor.ink, dark.floor.ink]).toEqual([RISTRETTO_NEUTRALS.light.sub, RISTRETTO_NEUTRALS.dark.sub]);
     expect(light.depth).toBe(2);
     expect(light.apps).toBe("regular");
+  });
+
+  test("no pane has a rim, in any mode: it goes 0 wide and clear, and the keel stays black (D1380, D1381)", () => {
+    const none = { width: 0, top: "#FFFFFF00", middle: "#FFFFFF00", bottom: "#FFFFFF00" };
+    for (const dark of [false, true]) {
+      for (const also of [{}, { increaseContrast: true }, { locked: true }, { reduceTransparency: true }, { batterySaver: true }]) {
+        expect(glassStyle({ ...LIGHT, dark, ...also }).rim).toEqual(none);
+      }
+      expect(glassStyle({ ...LIGHT, dark }).hairline.color.slice(0, 7)).toBe("#000000");
+    }
   });
 
   test("Reduce Transparency is solid, battery saver the wallpaper only; Reduce Transparency wins", () => {
@@ -154,3 +163,50 @@ describe("glass-style: the floors the surfaces name (GL-5, D1003)", () => {
     expect(styles.map((style) => style.floors?.length ?? 0)).toEqual([0, 1, 0]);
   });
 });
+
+describe("glass-style: Increase contrast (D1162)", () => {
+  const inputs = { reduceTransparency: false, batterySaver: false, lighterOnSaver: true, tintGlass: true };
+
+  test("every pane's hairline is 1 pt of the glass control edge, which holds 3:1 on white by day and on black by night", () => {
+    for (const dark of [false, true]) {
+      const plain = glassStyle({ ...inputs, dark });
+      const raised = glassStyle({ ...inputs, dark, increaseContrast: true });
+      expect(plain.hairline).toEqual({ width: GLASS.hairline.width, color: withAlpha("#000000", GLASS.hairline[dark ? "dark" : "light"]) });
+      expect(raised.hairline).toEqual(hairlineOf(dark, true));
+      expect(raised.hairline.width).toBe(CONTRAST_HAIRLINE.width);
+      const behind = dark ? "#000000" : "#FFFFFF";
+      expect(contrastRatio(flatten(raised.hairline.color, behind), behind)).toBeGreaterThanOrEqual(3);
+      // Nothing else changes for people who don't ask.
+      expect({ ...raised, hairline: plain.hairline }).toEqual(plain);
+    }
+  });
+
+  test("GlassSync sends it again when the setting changes, and only then", async () => {
+    const sent: string[] = [];
+    const sync = new GlassSync({
+      glassStyle: (style) => {
+        sent.push(style.hairline.color);
+        return Promise.resolve({ frosted: true });
+      },
+      glassClients: () => Promise.resolve({}),
+    });
+    sync.set({ dark: false });
+    sync.set({ increaseContrast: true });
+    sync.set({ increaseContrast: true });
+    await settle();
+    expect(sent).toEqual([hairlineOf(false, false).color, hairlineOf(false, true).color]);
+  });
+});
+
+/** `#RRGGBBAA` laid on `ground` (`#RRGGBB`): the colour the eye sees. */
+function flatten(hex: string, ground: string): string {
+  const alpha = Number.parseInt(hex.slice(7, 9), 16) / 255;
+  const channel = (at: number) => {
+    const top = Number.parseInt(hex.slice(at, at + 2), 16);
+    const under = Number.parseInt(ground.slice(at, at + 2), 16);
+    return Math.round(top * alpha + under * (1 - alpha))
+      .toString(16)
+      .padStart(2, "0");
+  };
+  return `#${channel(1)}${channel(3)}${channel(5)}`;
+}

@@ -141,7 +141,7 @@ test("low battery, the lid open: Keep Awake stops at 10 % and says so once; no s
   keepAwake.changed();
   await clock.advance(SLEEP_AFTER_RELEASE_MS);
   expect(keepAwake.getSnapshot().on).toBe(false);
-  expect(events).toEqual(["say: Stopped at 10 % battery."]);
+  expect(events).toEqual(["say: Stopped at 10% battery."]);
   // On a charger the charge doesn't matter.
   state.battery = { percent: 5, discharging: false };
   keepAwake.turnOn();
@@ -157,7 +157,7 @@ test("low battery, shut alone: it sleeps, and says it slept with the lid closed"
   state.battery = { percent: 9, discharging: true };
   keepAwake.changed();
   await clock.advance(SLEEP_AFTER_RELEASE_MS);
-  expect(events).toEqual(["lock", "dark", "light", "say: Slept at 10 % battery, with the lid closed.", "sleep"]);
+  expect(events).toEqual(["lock", "dark", "light", "say: Slept at 10% battery, with the lid closed.", "sleep"]);
 });
 
 test("heat, shut alone: past the hot mark for two minutes it sleeps to cool down; a cool look starts the count again", async () => {

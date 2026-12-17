@@ -96,7 +96,7 @@ impl Dashi {
         if let Some(x11) = window.x11_surface() {
             let _ = x11.set_suspended(false);
         }
-        if space != self.spaces.current {
+        if !self.spaces.shows(space) {
             // Back, but on a Space that is not shown: it waits there, in front.
             let bar = crate::wm::geometry::bar_of(self, &window);
             if let Some(entry) = self.windows.get_mut(id) {
@@ -118,7 +118,7 @@ impl Dashi {
     /// Placed, but not on screen: minimized, hidden, or on a Space that is not shown.
     pub(crate) fn waits_off_screen(&self, id: WindowId) -> bool {
         self.windows.get(id).is_some_and(|entry| {
-            entry.placed && (entry.shown != Shown::Normal || entry.space != self.spaces.current)
+            entry.placed && (entry.shown != Shown::Normal || !self.spaces.shows(entry.space))
         })
     }
 

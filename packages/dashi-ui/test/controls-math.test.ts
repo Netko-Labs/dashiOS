@@ -1,11 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { buttonLook } from "../src/button-look.ts";
 import { DISABLED_OPACITY, isHeld } from "../src/control-state.tsx";
+import { fractionAt, fractionOf, nearestIndex, valueAt } from "../src/index.ts";
 import { litAfter, MENU, menuFits, menuHeight, placeMenu, rowTop } from "../src/menu-place.ts";
 import { popUpMenuAt, popUpMenuWidth, popUpOrigin } from "../src/popup-button.tsx";
 import { isSeparator, MENU_SEPARATOR, type MenuEntry, tidyEntries } from "../src/popup-menu.tsx";
 import { clampFraction, SPOKES, SWEEP_TICKS, spinnerMarkup, spokeOpacities, sweepOffset } from "../src/progress-math.ts";
-import { fractionAt, fractionOf, keyValues, knobLeft, nearestIndex, notchLabel, UNIT_RANGE, valueAt } from "../src/slider-math.ts";
+import { keyValues, knobLeft, notchLabel, UNIT_RANGE } from "../src/slider-math.ts";
 import { contrastRatio } from "../src/theme/contrast.ts";
 import { darkColors, lightColors } from "../src/theme/palette.ts";
 import { DARK_SURFACE, LIGHT_SURFACE } from "../src/theme/surface.ts";
@@ -149,6 +150,11 @@ describe("menus", () => {
     expect(loose.items.map((entry) => ("label" in entry ? entry.label : "-"))).toEqual(["A4", "-", "A5"]);
     expect({ x: loose.x, y: loose.y }).toEqual({ x: tidy.x, y: tidy.y });
     expect(loose.y + rowTop(["item", "separator", "item"], 2) + MENU.row / 2).toBe(button.y + button.height / 2);
+  });
+  test("a menu flipped from a point in the window's last margin keeps the margin too (metal-ui's place, D1303)", () => {
+    const room = { width: 800, height: 600 };
+    expect(placeMenu({ x: 799, y: 7 }, { width: 160, height: 150 }, room)).toEqual({ x: 800 - MENU.margin - 160, y: 7 });
+    expect(placeMenu({ x: 700, y: 598 }, { width: 160, height: 150 }, room)).toEqual({ x: 700 - 160, y: 600 - MENU.margin - 150 });
   });
   test("a menu hung by its right edge ends where it was hung, slid in when it would run off the left", () => {
     const room = { width: 800, height: 600 };

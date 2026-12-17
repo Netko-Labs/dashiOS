@@ -7,11 +7,14 @@
 import type { Variant } from "../../shared/dbus/index.ts";
 import { clean, LIMITS, plainBody } from "../text.ts";
 import type { NotificationAction, NotifyInput, Urgency } from "../types.ts";
+import { type RawPicture, readPicture } from "./picture.ts";
 
 export interface NotifyCall {
   /** 0 for a new notification, else the one to replace. */
   replacesId: number;
   input: NotifyInput;
+  /** The picture it sent as pixels (`image-data`), for the server to save; its path then goes in `imagePath`. */
+  picture?: RawPicture;
 }
 
 const URGENCIES: readonly Urgency[] = ["low", "normal", "critical"];
@@ -61,6 +64,27 @@ const text = (value: unknown): string => (typeof value === "string" ? value : ""
 const whole = (value: unknown, fallback: number): number => (typeof value === "number" && Number.isInteger(value) ? value : fallback);
 const NO_HINTS: Hints = new Map();
 
+/** The sound a notification asks for, or that it asks for none; undefined when it says nothing. */
+function soundOf(hints: Hints): NotifyInput["sound"] {
+  const file = uriToPath(hintString(hints, "sound-file"));
+  const name = hintString(hints, "sound-name");
+  const sound = {
+    ...(file.startsWith("/") ? { file } : {}),
+    ...(/^[a-z0-9-]{1,64}$/.test(name) ? { name } : {}),
+    ...(hintBoolean(hints, "suppress-sound") ? { silent: true as const } : {}),
+  };
+  return Object.keys(sound).length > 0 ? sound : undefined;
+}
+
+/** Pixels, by the name the spec gives them now or the older ones. */
+function pictureOf(hints: Hints): RawPicture | null {
+  for (const key of ["image-data", "image_data", "icon_data"]) {
+    const hint = hints.get(key);
+    if (hint?.signature === "(iiibiiay)") return readPicture(hint.value);
+  }
+  return null;
+}
+
 /** Notify's arguments (`susssasa{sv}i`). The bus checked the signature; each value is still read, never taken on its word. */
 export function parseNotify(args: readonly unknown[]): NotifyCall {
   const appName = text(args[0]);
@@ -71,8 +95,12 @@ export function parseNotify(args: readonly unknown[]): NotifyCall {
   const actions: readonly unknown[] = Array.isArray(args[5]) ? args[5] : [];
   const hints: Hints = args[6] instanceof Map ? args[6] : NO_HINTS;
   const expireTimeout = whole(args[7], -1);
+  const sound = soundOf(hints);
+  const picture = pictureOf(hints);
+  const placeholder = hintString(hints, "x-kde-reply-placeholder-text");
   return {
     replacesId,
+    ...(picture ? { picture } : {}),
     input: {
       appName: clean(appName, LIMITS.appName),
       appIcon: clean(uriToPath(appIcon), LIMITS.hint),
@@ -86,6 +114,8 @@ export function parseNotify(args: readonly unknown[]): NotifyCall {
       category: hintString(hints, "category"),
       transient: hintBoolean(hints, "transient"),
       resident: hintBoolean(hints, "resident"),
+      ...(sound ? { sound } : {}),
+      ...(placeholder ? { replyPlaceholder: clean(placeholder, LIMITS.actionLabel) } : {}),
     },
   };
 }

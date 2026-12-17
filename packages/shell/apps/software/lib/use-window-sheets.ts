@@ -1,5 +1,5 @@
 /**
- * Software's sheets: the asks that come before a change (Question, the
+ * Packages' sheets: the asks that come before a change (Question, the
  * consent sheet and the trust card, in one queue answered in order), the
  * failure sheet, the screenshot and the catalogs. `focus` is bumped when a
  * sheet closes, so the search field takes the keyboard back.

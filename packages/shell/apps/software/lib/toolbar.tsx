@@ -1,5 +1,5 @@
 /**
- * The Store's one toolbar row, after the window's name: the queue's activity
+ * Packages' one toolbar row, after the window's name: the queue's activity
  * (a chip that opens what runs), the "saved results" chip when a search is
  * stale, Check for updates on Updates, Catalogs… on Menu bar applets, and the
  * search field. Compact (a narrow page) it shortens the labels and drops the
@@ -91,7 +91,7 @@ export function SoftwareToolbar({
         value={query}
         onChangeText={setQuery}
         // The kit shortens a placeholder to "Search" as the field shrinks (UI-11).
-        placeholder={filtering ? "Search installed" : "Search apps and add-ons"}
+        placeholder={filtering ? "Search installed" : "Search packages"}
         width={SEARCH_FIELD.width}
         minWidth={SEARCH_FIELD.least}
         autoFocus

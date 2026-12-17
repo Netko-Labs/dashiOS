@@ -9,7 +9,7 @@
  * last: the full mixer is there.
  */
 
-import { SliderTile } from "@dashi/ui";
+import { SliderTile, TILE } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
 import { type ReactNode, useEffect } from "react";
 import { percentText } from "../control-center/catalog.ts";
@@ -73,7 +73,7 @@ export function SoundPage({ sound, volume, onVolume, onBack, mixer, onSettings }
       <PageHeader testID="sound-header" title="Sound" detail={current?.label ?? null} on={false} onBack={onBack} />
       <PageBody testID="sound-list">
         {volume !== null && (
-          <View testID="sound-volume-tile" style={{ height: GRID.row, flexDirection: "column" }}>
+          <View testID="sound-volume-tile" style={{ height: TILE.sliderRow, flexDirection: "column" }}>
             <SliderTile
               look={{
                 testID: "sound-volume",
@@ -82,7 +82,7 @@ export function SoundPage({ sound, volume, onVolume, onBack, mixer, onSettings }
                 level: volume.muted ? 0 : volume.level,
                 value: volume.muted ? "Muted" : percentText(volume.level),
                 width: GRID.width - 2 * GRID.padding,
-                height: GRID.row,
+                height: TILE.sliderRow,
               }}
               standing={false}
               onLevel={onVolume}

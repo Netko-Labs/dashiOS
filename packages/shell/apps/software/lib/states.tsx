@@ -19,7 +19,7 @@ export function Failed({ state, onRetry }: { state: Extract<Load<unknown>, { sta
       title={state.offline ? "You’re offline" : "Flathub isn’t responding"}
       message={
         state.offline
-          ? "The Store needs the internet to look for apps. Your installed apps and updates are in the sidebar."
+          ? "Packages needs the internet to look for apps. Your installed apps and updates are in the sidebar."
           : "Try again in a minute. Your installed apps and updates are in the sidebar."
       }
       actions={<Button label="Try again" testID="retry" onPress={onRetry} />}

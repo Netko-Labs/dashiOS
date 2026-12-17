@@ -10,6 +10,9 @@ fn holds(screens: usize, buffers: usize, kept: bool) -> Holds {
     }
 }
 
+/// A probe that opened the node and saw no screen on it.
+const LOOKED: Probe = Probe::Looked { screen: false };
+
 fn secs(n: u64) -> Duration {
     Duration::from_secs(n)
 }
@@ -17,10 +20,10 @@ fn secs(n: u64) -> Duration {
 /// A card opened through a probe at `t0`.
 fn opened(t0: Instant) -> Life {
     let mut life = Life::asleep(None);
-    let Want::Probe { id, .. } = life.want(t0) else {
+    let Want::Probe { id, .. } = life.want(Why::Need, t0) else {
         panic!("an asleep card is probed")
     };
-    assert_eq!(life.answered(id, Probe::Opened, t0), Answer::Open);
+    assert_eq!(life.answered(id, LOOKED, t0), Answer::Open);
     life
 }
 
@@ -36,15 +39,48 @@ fn a_screen_or_the_shell_holds_a_gpu_and_buffers_hold_it_while_they_live() {
 fn a_card_is_probed_once_however_many_want_it() {
     let t0 = Instant::now();
     let mut life = Life::asleep(None);
-    let Want::Probe { id, deadline } = life.want(t0) else {
+    let Want::Probe { id, deadline } = life.want(Why::Need, t0) else {
         panic!("an asleep card is probed")
     };
     assert_eq!(deadline, t0 + PROBE_DEADLINE);
-    assert_eq!(life.want(t0 + secs(1)), Want::Pending);
+    assert_eq!(life.want(Why::Need, t0 + secs(1)), Want::Pending);
     assert!(life.is_probing());
-    assert_eq!(life.answered(id, Probe::Opened, t0 + secs(1)), Answer::Open);
+    assert_eq!(life.answered(id, LOOKED, t0 + secs(1)), Answer::Open);
     assert!(life.is_open());
-    assert_eq!(life.want(t0 + secs(2)), Want::Open);
+    assert_eq!(life.want(Why::Need, t0 + secs(2)), Want::Open);
+}
+
+#[test]
+fn a_look_opens_a_card_only_when_a_screen_is_there() {
+    let t0 = Instant::now();
+    let mut life = Life::asleep(None);
+    let Want::Probe { id, .. } = life.want(Why::Look, t0) else {
+        panic!("an asleep card is probed")
+    };
+    let t1 = t0 + secs(1);
+    assert_eq!(life.answered(id, LOOKED, t1), Answer::NoScreen);
+    // Never opened, and quiet: its own probe may raise a change.
+    assert_eq!(life.phase(), Phase::Asleep { since: Some(t1) });
+    assert!(!life.look_on_change(false, t1 + secs(1)));
+    let Want::Probe { id, .. } = life.want(Why::Look, t1 + secs(2)) else {
+        panic!("probed again")
+    };
+    let screen = Probe::Looked { screen: true };
+    assert_eq!(life.answered(id, screen, t1 + secs(2)), Answer::Open);
+    assert!(life.is_open());
+}
+
+#[test]
+fn a_need_while_a_look_is_out_opens_the_card_whatever_the_look_finds() {
+    let t0 = Instant::now();
+    let mut life = Life::asleep(None);
+    let Want::Probe { id, .. } = life.want(Why::Look, t0) else {
+        panic!("an asleep card is probed")
+    };
+    assert_eq!(life.want(Why::Need, t0), Want::Pending);
+    // A later look doesn't take the need back.
+    assert_eq!(life.want(Why::Look, t0), Want::Pending);
+    assert_eq!(life.answered(id, LOOKED, t0 + secs(1)), Answer::Open);
 }
 
 #[test]
@@ -52,7 +88,7 @@ fn a_refused_probe_leaves_it_asleep_as_it_was() {
     let slept = Instant::now();
     let t0 = slept + secs(5);
     let mut life = Life::asleep(Some(slept));
-    let Want::Probe { id, .. } = life.want(t0) else {
+    let Want::Probe { id, .. } = life.want(Why::Need, t0) else {
         panic!("an asleep card is probed")
     };
     assert_eq!(life.answered(id, Probe::Refused, t0), Answer::Refused);
@@ -63,18 +99,18 @@ fn a_refused_probe_leaves_it_asleep_as_it_was() {
 fn a_probe_past_its_deadline_leaves_the_card_alone_until_it_returns() {
     let t0 = Instant::now();
     let mut life = Life::asleep(None);
-    let Want::Probe { id, deadline } = life.want(t0) else {
+    let Want::Probe { id, deadline } = life.want(Why::Need, t0) else {
         panic!("an asleep card is probed")
     };
     assert!(life.deadline(id, deadline));
     assert!(!life.answers());
     // Nothing opens it, nothing looks at it, a second deadline is no news.
-    assert_eq!(life.want(deadline + secs(60)), Want::Stuck);
+    assert_eq!(life.want(Why::Need, deadline + secs(60)), Want::Stuck);
     assert!(!life.look_on_change(true, deadline + secs(60)));
     assert!(!life.deadline(id, deadline + secs(1)));
     // The thread comes back, hours later: asleep, quiet as after a sleep.
     let back = deadline + secs(3600);
-    assert_eq!(life.answered(id, Probe::Opened, back), Answer::Recovered);
+    assert_eq!(life.answered(id, LOOKED, back), Answer::Recovered);
     assert_eq!(life.phase(), Phase::Asleep { since: Some(back) });
     assert!(life.answers());
 }
@@ -83,25 +119,19 @@ fn a_probe_past_its_deadline_leaves_the_card_alone_until_it_returns() {
 fn old_probes_and_deadlines_are_ignored() {
     let t0 = Instant::now();
     let mut life = Life::asleep(None);
-    let Want::Probe { id: first, .. } = life.want(t0) else {
+    let Want::Probe { id: first, .. } = life.want(Why::Need, t0) else {
         panic!("an asleep card is probed")
     };
     assert_eq!(life.answered(first, Probe::Refused, t0), Answer::Refused);
-    let Want::Probe { id: second, .. } = life.want(t0 + secs(2)) else {
+    let Want::Probe { id: second, .. } = life.want(Why::Need, t0 + secs(2)) else {
         panic!("probed again")
     };
     assert_ne!(first, second);
     // The first probe's deadline timer fires late: the second probe is not stuck.
     assert!(!life.deadline(first, t0 + PROBE_DEADLINE));
-    assert_eq!(
-        life.answered(first, Probe::Opened, t0 + secs(3)),
-        Answer::Stale
-    );
+    assert_eq!(life.answered(first, LOOKED, t0 + secs(3)), Answer::Stale);
     assert!(life.is_probing());
-    assert_eq!(
-        life.answered(second, Probe::Opened, t0 + secs(3)),
-        Answer::Open
-    );
+    assert_eq!(life.answered(second, LOOKED, t0 + secs(3)), Answer::Open);
     // Open: a deadline for the probe that opened it changes nothing.
     assert!(!life.deadline(second, t0 + secs(5)));
     assert!(life.is_open());
@@ -156,10 +186,10 @@ fn a_timer_from_an_earlier_opening_does_not_end_the_next() {
     assert_eq!(life.grace_due(holds(0, 0, false), old, old), Grace::Sleep);
     // Opened again at once, and its own grace starts later.
     let t1 = old + secs(1);
-    let Want::Probe { id, .. } = life.want(t1) else {
+    let Want::Probe { id, .. } = life.want(Why::Need, t1) else {
         panic!("an asleep card is probed")
     };
-    assert_eq!(life.answered(id, Probe::Opened, t1), Answer::Open);
+    assert_eq!(life.answered(id, LOOKED, t1), Answer::Open);
     let new = life.settle(holds(0, 0, false), t1).expect("a grace starts");
     assert_eq!(life.grace_due(holds(0, 0, false), old, t1), Grace::Done);
     assert!(life.is_open());

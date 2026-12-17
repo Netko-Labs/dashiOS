@@ -2,39 +2,154 @@
   "format": "dashicon/1",
   "id": "dev.dashi.editor",
   "name": "Text Editor",
-  "idea": "The pilcrow, plain text's own mark: a solid bowl on two stems, in lavender.",
-  "system": "nyuhaku",
-  "tile": "lavender",
-  "layers": [
+  "idea": "A teal pencil laid across lines of text, its eraser the one spark.",
+  "system": "v2",
+  "colour": "teal",
+  "spark": "flamingo",
+  "tile": "milk",
+  "shapes": [
     {
-      "name": "Pilcrow",
-      "glyph": [
-        { "rect": [292, 232, 612, 548], "corner": [158, 0, 0, 158], "note": "the bowl" },
-        { "rect": [548, 232, 612, 792], "corner": [0, 0, 22, 22], "note": "the inner stem" },
-        { "rect": [548, 232, 732, 296], "corner": [0, 22, 0, 0], "note": "the bar that joins them" },
-        { "rect": [668, 232, 732, 792], "corner": [0, 22, 22, 22], "note": "the outer stem" }
-      ]
+      "line": "M170 260H700M170 380H620M170 500H540M170 620H420",
+      "stroke": {
+        "light": "sand",
+        "dark": "steam"
+      },
+      "weight": 30
+    },
+    {
+      "group": [
+        {
+          "rect": [330, 520, 850, 680],
+          "corner": 24,
+          "fill": "teal"
+        },
+        {
+          "rect": [330, 600, 850, 680],
+          "fill": {
+            "light": "teal.mid",
+            "dark": "teal.day"
+          }
+        },
+        {
+          "rect": [770, 520, 850, 680],
+          "corner": [0, 24, 24, 0],
+          "fill": {
+            "light": "flamingo.tint/night",
+            "dark": "flamingo.night"
+          },
+          "note": "the eraser: the spark"
+        },
+        {
+          "rect": [740, 520, 770, 680],
+          "fill": {
+            "light": "latte",
+            "dark": "crema"
+          }
+        },
+        {
+          "poly": [[330, 520], [200, 600], [330, 680]],
+          "fill": "oat"
+        },
+        {
+          "poly": [[240, 576], [200, 600], [240, 624]],
+          "fill": {
+            "light": "espresso",
+            "dark": "foam"
+          }
+        }
+      ],
+      "rotate": [-45, 600, 600]
     }
   ],
   "sizes": {
-    "16": {
-      "layers": [
+    "32": {
+      "shapes": [
         {
-          "name": "Pilcrow",
-          "glyph": [{ "rect": [4, 3, 9, 8], "corner": [2.5, 0, 0, 2.5] }, { "rect": [8, 3, 9, 13] }, { "rect": [8, 3, 12, 4] }, { "rect": [11, 3, 12, 13] }]
+          "line": "M5.5 8.5H22M5.5 12.5H19.5M5.5 16.5H17M5.5 20.5H13",
+          "stroke": {
+            "light": "sand",
+            "dark": "steam"
+          },
+          "weight": 1
+        },
+        {
+          "group": [
+            {
+              "rect": [10.25, 16.25, 26.5, 21.25],
+              "corner": 0.75,
+              "fill": "teal"
+            },
+            {
+              "rect": [10.25, 18.75, 26.5, 21.25],
+              "fill": {
+                "light": "teal.mid",
+                "dark": "teal.day"
+              }
+            },
+            {
+              "rect": [24, 16.25, 26.5, 21.25],
+              "corner": [0, 0.75, 0.75, 0],
+              "fill": {
+                "light": "flamingo.tint/night",
+                "dark": "flamingo.night"
+              },
+              "note": "the eraser: the spark"
+            },
+            {
+              "rect": [23, 16.25, 24, 21.25],
+              "fill": {
+                "light": "latte",
+                "dark": "crema"
+              }
+            },
+            {
+              "poly": [[10.25, 16.25], [6.25, 18.75], [10.25, 21.25]],
+              "fill": "oat"
+            },
+            {
+              "poly": [[7.5, 18], [6.25, 18.75], [7.5, 19.5]],
+              "fill": {
+                "light": "espresso",
+                "dark": "foam"
+              }
+            }
+          ],
+          "rotate": [-45, 18.75, 18.75]
         }
       ]
     },
-    "32": {
-      "layers": [
+    "16": {
+      "shapes": [
         {
-          "name": "Pilcrow",
-          "glyph": [
-            { "rect": [9, 7, 17, 16], "corner": [4.5, 0, 0, 4.5] },
-            { "rect": [15, 7, 17, 25], "corner": [0, 0, 0.6, 0.6] },
-            { "rect": [15, 7, 23, 9], "corner": [0, 0.6, 0, 0] },
-            { "rect": [21, 7, 23, 25], "corner": [0, 0.6, 0.6, 0.6] }
-          ]
+          "line": "M3 4.5H11M3 6.5H9.5M3 8.5H7",
+          "stroke": {
+            "light": "sand",
+            "dark": "steam"
+          },
+          "weight": 1
+        },
+        {
+          "group": [
+            {
+              "rect": [5.25, 8.25, 13.25, 10.75],
+              "corner": 0.4,
+              "fill": "teal"
+            },
+            {
+              "rect": [12, 8.25, 13.25, 10.75],
+              "corner": [0, 0.4, 0.4, 0],
+              "fill": {
+                "light": "flamingo.tint/night",
+                "dark": "flamingo.night"
+              },
+              "note": "the eraser: the spark"
+            },
+            {
+              "poly": [[5.25, 8.25], [3.25, 9.5], [5.25, 10.75]],
+              "fill": "oat"
+            }
+          ],
+          "rotate": [-45, 9.5, 9.5]
         }
       ]
     }

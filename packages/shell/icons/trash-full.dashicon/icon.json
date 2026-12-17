@@ -2,90 +2,209 @@
   "format": "dashicon/1",
   "id": "dev.dashi.trash-full",
   "name": "Trash",
-  "idea": "The same open bin with a few papers in it, one of them yellow: it holds something.",
-  "system": "nyuhaku",
-  "tile": "overlay",
+  "idea": "The same open bin with papers standing in its mouth, one of them yellow (the spark): it holds something.",
+  "system": "v2",
+  "colour": "overlay",
   "spark": "yellow",
-  "layers": [
+  "tile": "milk",
+  "shapes": [
     {
-      "name": "Papers",
-      "glyph": [
-        { "rect": [312, 176, 480, 420], "corner": 20, "rotate": [-10, 396, 298] },
-        { "rect": [540, 196, 704, 420], "corner": 20, "fill": "spark", "rotate": [9, 622, 308] }
-      ],
-      "marks": [
-        { "line": [[344, 228], [448, 228]], "weight": 40, "rotate": [-10, 396, 298] },
-        { "line": [[572, 248], [668, 248]], "weight": 40, "rotate": [9, 622, 308] },
+      "ellipse": [512, 330, 296, 76],
+      "fill": "overlay.tint",
+      "note": "the rim"
+    },
+    {
+      "ellipse": [512, 336, 254, 54],
+      "fill": {
+        "light": "overlay.mid",
+        "dark": "espressoDeep"
+      },
+      "note": "the mouth: you see into it"
+    },
+    {
+      "group": [
         {
-          "line": "M262 322A250 64 0 0 1 762 322",
-          "weight": 52,
-          "note": "a breath of glass between the papers and the rim"
+          "rect": [318, 196, 508, 426],
+          "corner": 26,
+          "fill": {
+            "light": "foam",
+            "dark": "latte"
+          },
+          "rotate": [-16, 413, 311]
+        },
+        {
+          "rect": [536, 186, 716, 426],
+          "corner": 26,
+          "fill": {
+            "light": "yellow.day",
+            "dark": "yellow.night"
+          },
+          "rotate": [14, 626, 306],
+          "note": "the yellow sheet: the spark"
+        },
+        {
+          "rect": [420, 160, 610, 420],
+          "corner": 26,
+          "fill": {
+            "light": "white",
+            "dark": "foam"
+          },
+          "rotate": [-3, 515, 290]
         }
       ],
       "clip": {
-        "path": "M100 0H924V328H728A216 42 0 0 1 296 328H100Z",
-        "note": "the papers end at the mouth's front edge: inside the bin, never behind its lip or ribs"
-      }
+        "path": "M0 0H1024V336H766C766 365.82 652.28 390 512 390C371.72 390 258 365.82 258 336H0Z",
+        "fill": "black"
+      },
+      "note": "papers, cut to the mouth: above the rim and inside it"
     },
     {
-      "name": "Bin",
-      "glyph": [{ "path": "M262 322A250 64 0 0 0 762 322L710 736Q706 780 662 780L362 780Q318 780 314 736Z" }, { "ellipse": [512, 322, 250, 64] }],
-      "marks": [
-        { "line": [[404, 482], [419.12, 700]], "weight": 40 },
-        { "line": [[512, 482], [512, 700]], "weight": 40 },
-        { "line": [[620, 482], [604.88, 700]], "weight": 40 },
-        { "line": "M232 342A280 82 0 0 0 792 342", "weight": 22 },
-        { "ellipse": [512, 328, 216, 42], "opacity": 0.62 }
-      ]
+      "path": "M216 330C216 371.97 348.52 406 512 406C675.48 406 808 371.97 808 330L734 818Q728 860 686 860H338Q296 860 290 818Z",
+      "fill": {
+        "light": ["overlay.night", "overlay.day"],
+        "dark": ["overlay.night", "overlay.night/day"]
+      },
+      "note": "the bin"
+    },
+    {
+      "line": "M216 330C216 371.97 348.52 406 512 406C675.48 406 808 371.97 808 330",
+      "stroke": "overlay.tint",
+      "weight": 26,
+      "cap": "butt",
+      "note": "the lip's front"
+    },
+    {
+      "line": "M384 470L402 778M512 476V786M640 470L622 778",
+      "stroke": "overlay.tint@0.55",
+      "weight": 30,
+      "note": "three ribs"
     }
   ],
   "sizes": {
-    "16": {
-      "layers": [
+    "32": {
+      "shapes": [
         {
-          "name": "Papers",
-          "glyph": [
-            { "rect": [5, 2.5, 7.5, 6], "corner": 0.3, "rotate": [-10, 6.25, 4.25] },
-            { "rect": [8.5, 3, 11, 6], "corner": 0.3, "fill": "spark", "rotate": [9, 9.75, 4.5] }
-          ],
-          "marks": [{ "line": "M3.75 5A4.25 1.3 0 0 1 12.25 5", "weight": 0.6 }],
-          "clip": { "path": "M0 0H16V5.13H11A3 0.55 0 0 1 5 5.13H0Z" }
+          "ellipse": [16, 10.31, 9.25, 2.38],
+          "fill": "overlay.tint"
         },
         {
-          "name": "Bin",
-          "glyph": [
-            { "path": "M3.75 5A4.25 1.3 0 0 0 12.25 5L11.25 11.55Q11.15 12.75 9.95 12.75H6.05Q4.85 12.75 4.75 11.55Z" },
-            { "ellipse": [8, 5, 4.25, 1.3] }
+          "ellipse": [16, 10.5, 7.94, 1.69],
+          "fill": {
+            "light": "overlay.mid",
+            "dark": "espressoDeep"
+          }
+        },
+        {
+          "group": [
+            {
+              "rect": [9.94, 6.12, 15.88, 13.31],
+              "corner": 0.81,
+              "fill": {
+                "light": "foam",
+                "dark": "latte"
+              },
+              "rotate": [-16, 12.91, 9.72]
+            },
+            {
+              "rect": [16.75, 5.81, 22.38, 13.31],
+              "corner": 0.81,
+              "fill": {
+                "light": "yellow.day",
+                "dark": "yellow.night"
+              },
+              "rotate": [14, 19.56, 9.56]
+            },
+            {
+              "rect": [13.12, 5, 19.06, 13.12],
+              "corner": 0.81,
+              "fill": {
+                "light": "white",
+                "dark": "foam"
+              },
+              "rotate": [-3, 16.09, 9.06]
+            }
           ],
-          "marks": [
-            { "line": [[6.6, 7.75], [6.75, 11]], "weight": 0.85 },
-            { "line": [[9.4, 7.75], [9.25, 11]], "weight": 0.85 },
-            { "ellipse": [8, 5.13, 3, 0.55], "opacity": 0.62 }
-          ]
+          "clip": {
+            "path": "M0 0L32 0L32 10.5L23.94 10.5C23.94 11.43 20.38 12.19 16 12.19C11.62 12.19 8.06 11.43 8.06 10.5L0 10.5Z",
+            "fill": "black"
+          }
+        },
+        {
+          "path": "M6.75 10.31C6.75 11.62 10.89 12.69 16 12.69C21.11 12.69 25.25 11.62 25.25 10.31L22.94 25.56Q22.75 26.88 21.44 26.88L10.56 26.88Q9.25 26.88 9.06 25.56Z",
+          "fill": {
+            "light": ["overlay.night", "overlay.day"],
+            "dark": ["overlay.night", "overlay.night/day"]
+          }
+        },
+        {
+          "line": "M6.75 10.31C6.75 11.62 10.89 12.69 16 12.69C21.11 12.69 25.25 11.62 25.25 10.31",
+          "stroke": "overlay.tint",
+          "weight": 0.75,
+          "cap": "butt"
+        },
+        {
+          "line": "M12 14.75L12.5 24.25M16 14.75V24.5M20 14.75L19.5 24.25",
+          "stroke": "overlay.tint@0.55",
+          "weight": 1
         }
       ]
     },
-    "32": {
-      "layers": [
+    "16": {
+      "shapes": [
         {
-          "name": "Papers",
-          "glyph": [
-            { "rect": [10, 4, 15, 10.5], "corner": 0.6, "rotate": [-10, 12.5, 7.25] },
-            { "rect": [17, 5, 22, 10.5], "corner": 0.6, "fill": "spark", "rotate": [9, 19.5, 7.75] }
-          ],
-          "marks": [{ "line": "M8 9.5A8 2.25 0 0 1 24 9.5", "weight": 1 }],
-          "clip": { "path": "M0 0H32V9.725H22A6 1.1 0 0 1 10 9.725H0Z" }
+          "ellipse": [8, 5.16, 4.62, 1.19],
+          "fill": "overlay.tint"
         },
         {
-          "name": "Bin",
-          "glyph": [{ "path": "M8 9.5A8 2.25 0 0 0 24 9.5L22.25 22.8Q22.15 24 20.95 24H11.05Q9.85 24 9.75 22.8Z" }, { "ellipse": [16, 9.5, 8, 2.25] }],
-          "marks": [
-            { "line": [[13, 14.5], [13.3, 20.75]], "weight": 1.25 },
-            { "line": [[16, 14.5], [16, 20.75]], "weight": 1.25 },
-            { "line": [[19, 14.5], [18.7, 20.75]], "weight": 1.25 },
-            { "line": "M7 10.287A9 2.85 0 0 0 25 10.287", "weight": 0.9 },
-            { "ellipse": [16, 9.725, 6, 1.1], "opacity": 0.62 }
-          ]
+          "ellipse": [8, 5.25, 3.97, 0.84],
+          "fill": {
+            "light": "overlay.mid",
+            "dark": "espressoDeep"
+          }
+        },
+        {
+          "group": [
+            {
+              "rect": [8.38, 2.91, 11.19, 6.66],
+              "corner": 0.41,
+              "fill": {
+                "light": "yellow.day",
+                "dark": "yellow.night"
+              },
+              "rotate": [14, 9.78, 4.78]
+            },
+            {
+              "rect": [6.56, 2.5, 9.53, 6.56],
+              "corner": 0.41,
+              "fill": {
+                "light": "white",
+                "dark": "foam"
+              },
+              "rotate": [-3, 8.05, 4.53]
+            }
+          ],
+          "clip": {
+            "path": "M0 0L16 0L16 5.25L11.97 5.25C11.97 5.72 10.19 6.09 8 6.09C5.81 6.09 4.03 5.72 4.03 5.25L0 5.25Z",
+            "fill": "black"
+          }
+        },
+        {
+          "path": "M3.38 5.16C3.38 5.81 5.45 6.34 8 6.34C10.55 6.34 12.62 5.81 12.62 5.16L11.47 12.78Q11.38 13.44 10.72 13.44L5.28 13.44Q4.62 13.44 4.53 12.78Z",
+          "fill": {
+            "light": ["overlay.night", "overlay.day"],
+            "dark": ["overlay.night", "overlay.night/day"]
+          }
+        },
+        {
+          "line": "M3.38 5.16C3.38 5.81 5.45 6.34 8 6.34C10.55 6.34 12.62 5.81 12.62 5.16",
+          "stroke": "overlay.tint",
+          "weight": 0.5,
+          "cap": "butt"
+        },
+        {
+          "line": "M6.75 7.5V12M9.25 7.5V12",
+          "stroke": "overlay.tint@0.55",
+          "weight": 0.75
         }
       ]
     }

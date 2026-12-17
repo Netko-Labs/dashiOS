@@ -2,6 +2,8 @@
 //! layers, the windows from the top down (each with its title bar, edge, and
 //! shadow: windows.rs), then the bottom and background layers.
 
+mod ghost;
+mod held;
 mod layers;
 mod peek;
 mod pointer;
@@ -19,7 +21,7 @@ use self::{layers::layer_elements, pointer::cursor_elements};
 use super::{
     DashiElement,
     rounded::GlesAccess,
-    windows::{Spot, framed_window, overview_window},
+    windows::{Spot, framed_window, hugged, overview_window},
 };
 use crate::state::Dashi;
 
@@ -34,6 +36,10 @@ pub(crate) struct View<'a> {
     /// The scale title bars are drawn at, when not the view's (a mirror's
     /// picture keeps its source's, so they aren't drawn again each frame).
     pub decor_scale: Option<i32>,
+    /// Layer surfaces left out, by namespace (a held screen without the shell's capture card).
+    pub without: &'a [String],
+    /// A window's picture with its shadow and edge, as it is on screen (a held window).
+    pub shadow: bool,
 }
 
 /// A whole screen, as it is shown.
@@ -54,6 +60,10 @@ where
     let Some(area) = state.space.output_geometry(output) else {
         return Vec::new();
     };
+    // Held (`freeze`): the still, under the pointer and the shell's selection.
+    if let Some(elements) = held::held_elements(state, renderer, output, area, with_cursor) {
+        return elements;
+    }
     let scale = Scale::from(output.current_scale().fractional_scale());
     view_elements(
         state,
@@ -65,6 +75,8 @@ where
             cursor: with_cursor,
             only: None,
             decor_scale: None,
+            without: &[],
+            shadow: false,
         },
     )
 }
@@ -101,7 +113,7 @@ where
         origin,
         scale,
         area: view.area,
-        depth: view.only.is_none(),
+        depth: view.only.is_none() || view.shadow,
     };
     // A window dragged in Mission Control: over the shell's Desktops row and
     // its pictures, so the person sees what they carry onto one; drawn here
@@ -117,7 +129,7 @@ where
             ))
         });
     if let Some((_, window, rect)) = &dragged {
-        overview_window(state, renderer, window, *rect, &spot, &mut elements);
+        overview_window(state, renderer, window, (*rect, None), &spot, &mut elements);
     }
     let layers = layer_map_for_output(output);
     if view.only.is_none() {
@@ -132,7 +144,7 @@ where
         {
             layer_elements(
                 &layers,
-                layer,
+                (layer, view.without),
                 renderer,
                 layer_offset,
                 scale,
@@ -140,7 +152,7 @@ where
                 Some(&mut *state),
             );
         }
-        special::tile_preview(state, origin, scale, &mut elements);
+        special::tile_preview(state, renderer, origin, scale, &mut elements);
         special::flying_ghosts(state, renderer, &spot, &mut elements);
     }
     let held = dragged.as_ref().map(|(id, _, _)| *id);
@@ -153,19 +165,24 @@ where
         output_geo.size.w,
         &mut elements,
     );
-    // The Space sliding in from beside: its windows, from where they wait.
-    if let Some(slide) = state.spaces.slide.filter(|_| view.only.is_none())
-        && let Some(offset) = state.slide_offset(slide.to, output_geo.size.w)
-    {
-        special::arriving_windows(state, renderer, slide.to, offset, &spot, &mut elements);
+    // The Space sliding in from beside on this screen: its windows, from where they wait.
+    let sliding = state.spaces.slides_on(&view.output.name());
+    for slide in sliding.into_iter().filter(|_| view.only.is_none()) {
+        if let Some(offset) = state.slide_offset(slide.to, output_geo.size.w) {
+            special::arriving_windows(state, renderer, slide.to, offset, &spot, &mut elements);
+        }
     }
     if view.only.is_some() {
         return elements;
     }
+    // The menu bar's glass down into a maximized window's top corners (render/glass/hug.rs).
+    if let Some((frame, radius)) = hugged(state, &spot) {
+        super::glass::hug_corners(&mut elements, frame, radius);
+    }
     for layer in [Layer::Bottom, Layer::Background] {
         layer_elements(
             &layers,
-            layer,
+            (layer, view.without),
             renderer,
             layer_offset,
             scale,
@@ -233,15 +250,29 @@ fn window_elements<R>(
             .windows
             .by_window(window)
             .is_some_and(|e| state.goes_along(e.id));
-        if let Some(offset) = state
-            .slide_offset(state.spaces.current, screen_width)
-            .filter(|_| !held)
+        if let Some(space) = state.windows.by_window(window).map(|e| e.space)
+            && !held
+            && state.spaces.slide_of(space).is_some()
         {
-            frame_at += offset;
+            // A screen's own row slides on that screen alone, at its pace (D1645).
+            if !state.spaces.slides_here(space, &view.output.name()) {
+                continue;
+            }
+            frame_at += state.slide_offset(space, screen_width).unwrap_or_default();
         }
         let id = state.windows.by_window(window).map(|e| e.id);
-        if let Some(flight) = id.and_then(|id| state.motion.flights.get(&id).copied()) {
-            overview_window(state, renderer, window, flight.now().0, spot, elements);
+        if let Some((id, flight)) =
+            id.and_then(|id| Some((id, state.motion.flights.get(&id).copied()?)))
+        {
+            let corner = flight.corner(f64::from(state.chrome_style.radius));
+            overview_window(
+                state,
+                renderer,
+                window,
+                (state.flight_rect(id, &flight), corner),
+                spot,
+                elements,
+            );
             continue;
         }
         if state.overview.is_some() {
@@ -249,7 +280,7 @@ fn window_elements<R>(
                 && dragged != Some(id)
                 && let Some(rect) = state.overview_rect(id)
             {
-                overview_window(state, renderer, window, rect, spot, elements);
+                overview_window(state, renderer, window, (rect, None), spot, elements);
             }
             continue;
         }

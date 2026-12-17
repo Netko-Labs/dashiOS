@@ -1,6 +1,6 @@
 /**
  * Wallpaper (design.html WP-3, `desktop-settings-wallpaper-*`): the hero is the wallpaper in use, in the look showing
- * now, its name, what it does, and Show in Files; then "Dashi's wallpapers", Mochi (the default) and Riso, each a
+ * now, its name, what it does, and Show in Files; then "Dashi's wallpapers", the seven Yuzu prints, each a
  * tile half Light and half Dark, the photos and videos the person added, and "Add a photo…" (a photo or a video,
  * through the desktop's file chooser; where it doesn't answer the pane says how to get it back, never a typed path,
  * SE-A30); then the rows: Follow Light and Dark (off, the look Dashi's keeps), Show on the lock screen, Change every

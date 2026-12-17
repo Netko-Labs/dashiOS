@@ -4,7 +4,8 @@
  * input method and X11 scaling, all applied from settings.json.
  */
 
-import { AccentSync, type AppearanceDeps, ChromeStyle, CornerFeed, sessionDeps, WindowStyleSync } from "../appearance/index.ts";
+import { DEFAULT_TEXT_SIZE, toolbarHeight } from "@dashi/ui";
+import { AccentSync, type AppearanceDeps, CaretSync, ChromeStyle, CornerFeed, sessionDeps, WindowStyleSync } from "../appearance/index.ts";
 import type { Compositor } from "../compositor/index.ts";
 import type { DockPrefs } from "../dock/index.ts";
 import { GlassSync } from "../glass-style.ts";
@@ -49,12 +50,15 @@ export interface Look {
   gtkCorners: CornerFeed;
   wallpaper: WallpaperSync | null;
   appearanceDeps: AppearanceDeps;
+  /** Text size: what the shell's surfaces draw at (text-size.ts); the menu bars follow it (D1252). */
+  textSize: TextSize;
 }
 
 /** The pieces settings.json drives. */
 interface Applied extends Look {
   pointer: PointerSync | null;
-  textSize: TextSize;
+  /** The caret's blink for GTK apps (appearance/caret.ts). */
+  caret: CaretSync;
   inputMethod: InputMethodRunner | null;
   accent: AccentSync;
 }
@@ -147,7 +151,8 @@ function makeLook(compositor: Compositor | null, services: Services): Applied {
   services.add("input method", () => inputMethod?.stop());
   // The accent (one of Ristretto's ten, CO-10), for every process to paint from (appearance/accent.ts).
   const accent = new AccentSync({ flags: controlFlags() });
-  return { state, idle, chromeStyle, windowStyle, glass, gtkCorners, wallpaper, appearanceDeps, pointer, textSize, inputMethod, accent };
+  const caret = new CaretSync({ gate: appearanceDeps.gate, has: appearanceDeps.has, run: appearanceDeps.run });
+  return { state, idle, chromeStyle, windowStyle, glass, gtkCorners, wallpaper, appearanceDeps, pointer, caret, textSize, inputMethod, accent };
 }
 
 /** settings.json, read or changed: every piece it drives follows. */
@@ -169,10 +174,22 @@ function applySettings(look: Applied, settings: Settings, desktops: Desktops, do
   chromeStyle?.setCorners(settings.appearance.cornerRadius);
   gtkCorners.set(settings.appearance.cornerRadius);
   chromeStyle?.setReduceMotion(settings.appearance.reduceMotion);
+  // Text size grows Dashi's windows' toolbars; the compositor keeps their lights on its middle (D1165).
+  chromeStyle?.setRow(toolbarHeight(settings.appearance.textSize));
   hostAbilities.setReduceMotion(settings.appearance.reduceMotion);
+  hostAbilities.setCaretBlink(settings.appearance.blinkCaret);
+  void look.caret.apply(settings.appearance.blinkCaret);
+  sayHostLook();
   windowStyle?.set({ highlight: settings.appearance.highlightActiveWindow, reduceMotion: settings.appearance.reduceMotion });
-  const { reduceTransparency, lighterGlassOnSaver, tintGlass } = settings.appearance;
-  look.glass?.set({ reduceTransparency, lighterOnSaver: lighterGlassOnSaver, tintGlass });
+  const { reduceTransparency, lighterGlassOnSaver, tintGlass, increaseContrast, wordsAndShapes, textSize } = settings.appearance;
+  look.glass?.set({ reduceTransparency, lighterOnSaver: lighterGlassOnSaver, tintGlass, increaseContrast });
+  // Every process paints its cards, tiles and switches, and sizes its words, from the flags (shared/control-center/flags.ts,
+  // D1162, D1164, D1165).
+  controlFlags().set({
+    contrast: increaseContrast ? true : undefined,
+    shapes: wordsAndShapes ? true : undefined,
+    textSize: textSize !== DEFAULT_TEXT_SIZE ? textSize : undefined,
+  });
   look.glass?.setApps(settings.appearance.glassForApps);
   setOtherIconsChoice(settings.appearance.otherIcons, settings.appearance.otherIconsApps);
   state.wallpaperChoice = settings.appearance.wallpaper;
@@ -181,6 +198,24 @@ function applySettings(look: Applied, settings: Settings, desktops: Desktops, do
   dockPrefs.apply(settings.dock);
   if (fullscreenDesktops) fullscreenDesktops.enabled = settings.spaces.fullscreenDesktop;
   void spaces?.controller.apply(settings.spaces);
+}
+
+/** Battery saver on or off: glass sees the wallpaper only (glass-style.ts, D723), and every breath holds still (D1343). */
+export function followBatterySaver(look: Look, saver: boolean): void {
+  look.glass?.set({ batterySaver: saver });
+  hostAbilities.setBatterySaver(saver);
+  sayHostLook();
+}
+
+/**
+ * What the shell's hosts hear of Reduce Motion and the caret's blink, for every app's process to tell its own host
+ * (shared/metal/look.ts, D1534): through Control Center's file, as Dark Mode goes.
+ */
+function sayHostLook(): void {
+  controlFlags().set({
+    reduceMotion: hostAbilities.reducesMotion() ? true : undefined,
+    steadyCaret: hostAbilities.blinksCaret() ? undefined : true,
+  });
 }
 
 /** A video wallpaper's pausing, once the system store it pauses by is up. */

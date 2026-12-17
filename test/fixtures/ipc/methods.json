@@ -79,6 +79,7 @@
       "cursor": false,
       "mask": "agent",
       "path": "/run/user/1000/dashi-agent/shot.png",
+      "shadow": false,
       "window": 7
     },
     "reply": {
@@ -120,7 +121,8 @@
     "params": {
       "dark": true,
       "radius": 12,
-      "reduceMotion": false
+      "reduceMotion": false,
+      "row": 57
     },
     "reply": {},
     "who": "shell"
@@ -209,6 +211,72 @@
       ]
     },
     "who": "anyone"
+  },
+  "freeze": {
+    "params": {
+      "timeoutMs": 60000,
+      "without": [
+        "dashi.capture-card"
+      ]
+    },
+    "reply": {
+      "bytes": 16467200,
+      "id": 3,
+      "screens": [
+        {
+          "frame": {
+            "height": 686,
+            "width": 1097,
+            "x": 0,
+            "y": 0
+          },
+          "name": "eDP-1",
+          "scale": 1.75
+        }
+      ],
+      "windows": [
+        {
+          "frame": {
+            "height": 600,
+            "width": 800,
+            "x": 100,
+            "y": 80
+          },
+          "id": 7,
+          "shadow": {
+            "height": 696,
+            "width": 896,
+            "x": 52,
+            "y": 32
+          }
+        }
+      ]
+    },
+    "who": "shell"
+  },
+  "frozen-pixels": {
+    "params": {
+      "frozen": 3,
+      "size": 3,
+      "x": 410.5,
+      "y": 220.25
+    },
+    "reply": {
+      "height": 3,
+      "rgb": [
+        16777215,
+        16777215,
+        15263976,
+        16777215,
+        16777215,
+        15263976,
+        0,
+        0,
+        0
+      ],
+      "width": 3
+    },
+    "who": "shell"
   },
   "fullscreen": {
     "params": {
@@ -536,6 +604,10 @@
     "params": {
       "dwellMs": 150,
       "preview": {
+        "ghost": {
+          "rim": "#8B00E7",
+          "veil": "#8B00E733"
+        },
         "inset": 6.0,
         "level": "thin",
         "radius": 10.0
@@ -553,7 +625,9 @@
             "width": 731,
             "x": 0,
             "y": 30
-          }
+          },
+          "keys": "⌃❖←",
+          "label": "Left half"
         }
       ]
     },
@@ -699,6 +773,12 @@
   },
   "place": {
     "params": {
+      "rise": {
+        "height": 48,
+        "width": 48,
+        "x": 640,
+        "y": 860
+      },
       "space": 1,
       "window": 7,
       "x": 100,
@@ -775,12 +855,47 @@
   },
   "space-add": {
     "params": {
-      "at": 1
+      "at": 1,
+      "screen": "eDP-1"
     },
     "reply": {
       "count": 4,
       "current": 2,
       "space": 1
+    },
+    "who": "shell"
+  },
+  "space-layout": {
+    "params": {
+      "spaces": [
+        {
+          "from": [
+            0
+          ],
+          "screen": "eDP-1"
+        },
+        {
+          "from": [
+            0
+          ],
+          "screen": "HDMI-A-1"
+        }
+      ]
+    },
+    "reply": {
+      "count": 3,
+      "current": 1,
+      "rows": [
+        {
+          "current": 1,
+          "screen": null,
+          "spaces": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
     },
     "who": "shell"
   },
@@ -826,7 +941,18 @@
     },
     "reply": {
       "count": 3,
-      "current": 1
+      "current": 1,
+      "rows": [
+        {
+          "current": 1,
+          "screen": null,
+          "spaces": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
     },
     "who": "granted"
   },
@@ -840,7 +966,18 @@
     },
     "reply": {
       "count": 3,
-      "current": 1
+      "current": 1,
+      "rows": [
+        {
+          "current": 1,
+          "screen": null,
+          "spaces": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
     },
     "who": "shell"
   },
@@ -853,6 +990,13 @@
     "params": {
       "on": true,
       "window": 7
+    },
+    "reply": {},
+    "who": "shell"
+  },
+  "thaw": {
+    "params": {
+      "id": 3
     },
     "reply": {},
     "who": "shell"
@@ -884,6 +1028,19 @@
       "window": 7
     },
     "who": "granted"
+  },
+  "window-rings": {
+    "params": {
+      "rings": [
+        {
+          "color": "#CE1FC1",
+          "width": 2.5,
+          "window": 7
+        }
+      ]
+    },
+    "reply": {},
+    "who": "shell"
   },
   "window-style": {
     "params": {

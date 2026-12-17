@@ -7,9 +7,10 @@
  */
 
 import { Group } from "../../../shared/cards/index.ts";
+import { SPARK } from "../../../shared/settings/index.ts";
 import { useSettings } from "../../hooks.ts";
 import type { SettingsStore } from "../../store.ts";
-import { Switch } from "../../ui.tsx";
+import { Slider, Switch } from "../../ui.tsx";
 import { ONLY_YOU, type PersonOnly } from "../person-only.ts";
 import { Setting } from "../setting.tsx";
 
@@ -23,6 +24,23 @@ export function TalkRows({ settings, guard }: { settings: SettingsStore; guard: 
           testID="voice-listen-again-switch"
           on={chosen.listenAgain !== false}
           onChange={(next) => guard.mine("voice/listen-again", () => settings.patch("voice", { listenAgain: next ? undefined : false }))}
+        />
+      </Setting>
+      <Setting id="voice/glow" testID="voice-glow" {...refused("voice/glow")}>
+        <Slider
+          testID="voice-glow-slider"
+          glyph={SPARK}
+          range={{ min: 15, max: 130, step: 5 }}
+          format={(value) => `${value}%`}
+          value={chosen.glow ?? 95}
+          onCommit={(value) => guard.mine("voice/glow", () => settings.patch("voice", { glow: value === 95 ? undefined : value }))}
+        />
+      </Setting>
+      <Setting id="voice/large-captions" testID="voice-large-captions" {...refused("voice/large-captions")}>
+        <Switch
+          testID="voice-large-captions-switch"
+          on={chosen.largeCaptions === true}
+          onChange={(value) => guard.mine("voice/large-captions", () => settings.patch("voice", { largeCaptions: value || undefined }))}
         />
       </Setting>
     </Group>

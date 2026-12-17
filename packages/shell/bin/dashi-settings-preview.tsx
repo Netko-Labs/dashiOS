@@ -101,7 +101,7 @@ const ctx = stub<PaneContext>({
 const focus = new RowFocus();
 let handle: ReturnType<typeof openOverlay> | null = null;
 handle = openOverlay(
-  { title: "System Settings", appId: `${SETTINGS_APP_ID}-preview`, width: SETTINGS_WINDOW.width, height: SETTINGS_WINDOW.height, titleBar: "unified" },
+  { title: "Settings", appId: `${SETTINGS_APP_ID}-preview`, width: SETTINGS_WINDOW.width, height: SETTINGS_WINDOW.height, titleBar: "unified" },
   <SettingsWindow ctx={ctx} nav={nav} spots={{ focus, scroll: (testID, dy) => handle?.scroll?.(testID, dy) }} />,
   () => {
     battery.stop();

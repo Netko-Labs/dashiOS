@@ -2,54 +2,104 @@
   "format": "dashicon/1",
   "id": "dev.dashi.agents",
   "name": "Agents",
-  "idea": "A pointer that moves by itself; its trail, the capsule's three dots, fading as they near it.",
-  "system": "nyuhaku",
-  "tile": "mauve",
+  "idea": "A pointer that moves by itself, in mauve (the agents' colour), with a trail of three dots behind it.",
+  "system": "v2",
+  "colour": "mauve",
   "category": "agent",
-  "layers": [
+  "tile": "milk",
+  "shapes": [
     {
-      "name": "Trail",
-      "glyph": [{ "circle": [288, 732, 26], "opacity": 0.45 }, { "circle": [328, 650, 33], "opacity": 0.7 }, { "circle": [374, 566, 40], "opacity": 0.92 }]
+      "circle": [206, 486, 30],
+      "fill": {
+        "light": "mauve.day",
+        "dark": "mauve.tint"
+      },
+      "note": "the trail: three dots"
     },
     {
-      "name": "Pointer",
-      "glyph": [
-        {
-          "poly": [[464, 262], [464, 646], [560, 566.8], [624.8, 708.4], [689.6, 679.6], [627.2, 542.8], [752, 542.8]],
-          "corner": [14, 24, 10, 24, 24, 10, 24]
-        }
-      ]
+      "circle": [290, 410, 38],
+      "fill": "mauve.night"
+    },
+    {
+      "circle": [386, 330, 46],
+      "fill": {
+        "light": "mauve.tint",
+        "dark": "mauve.mid"
+      }
+    },
+    {
+      "path": "M500 240L500 730L615 620L695 800L770 767L692 590L850 590Z",
+      "fill": {
+        "light": "mauve.day",
+        "dark": "mauve.night"
+      },
+      "stroke": {
+        "light": "mauve.day",
+        "dark": "mauve.night"
+      },
+      "weight": 34,
+      "note": "the pointer, its corners softened by its own stroke"
     }
   ],
   "sizes": {
-    "16": {
-      "layers": [
+    "32": {
+      "shapes": [
         {
-          "name": "Pointer and trail",
-          "glyph": [
-            { "circle": [5.2, 11.2, 0.8], "opacity": 0.55 },
-            {
-              "poly": [[7.25, 3.75], [7.25, 10.55], [8.95, 9.148], [10.098, 11.655], [11.245, 11.145], [10.14, 8.723], [12.35, 8.723]],
-              "corner": [0.2, 0.4, 0.15, 0.4, 0.4, 0.15, 0.4]
-            }
-          ]
+          "circle": [6.44, 15.19, 0.94],
+          "fill": {
+            "light": "mauve.day",
+            "dark": "mauve.tint"
+          }
+        },
+        {
+          "circle": [9.06, 12.81, 1.19],
+          "fill": "mauve.night"
+        },
+        {
+          "circle": [12.06, 10.31, 1.44],
+          "fill": {
+            "light": "mauve.tint",
+            "dark": "mauve.mid"
+          }
+        },
+        {
+          "path": "M15.62 7.5L15.62 22.81L19.22 19.38L21.72 25L24.06 23.97L21.62 18.44L26.56 18.44Z",
+          "fill": {
+            "light": "mauve.day",
+            "dark": "mauve.night"
+          },
+          "stroke": {
+            "light": "mauve.day",
+            "dark": "mauve.night"
+          },
+          "weight": 1.25
         }
       ]
     },
-    "32": {
-      "layers": [
+    "16": {
+      "shapes": [
         {
-          "name": "Trail",
-          "back": [{ "circle": [9.6, 22.4, 0.95] }, { "circle": [10.8, 19.8, 1.2] }, { "circle": [12.3, 17.2, 1.45] }]
+          "circle": [5, 6.5, 0.75],
+          "fill": "mauve.night"
         },
         {
-          "name": "Pointer",
-          "glyph": [
-            {
-              "poly": [[15, 8.5], [15, 19.7], [17.8, 17.39], [19.69, 21.52], [21.58, 20.68], [19.76, 16.69], [23.4, 16.69]],
-              "corner": [0.4, 0.7, 0.3, 0.7, 0.7, 0.3, 0.7]
-            }
-          ]
+          "circle": [6.5, 5.25, 0.9],
+          "fill": {
+            "light": "mauve.tint",
+            "dark": "mauve.mid"
+          }
+        },
+        {
+          "path": "M7.81 3.75L7.81 11.41L9.61 9.69L10.86 12.5L12.03 11.98L10.81 9.22L13.28 9.22Z",
+          "fill": {
+            "light": "mauve.day",
+            "dark": "mauve.night"
+          },
+          "stroke": {
+            "light": "mauve.day",
+            "dark": "mauve.night"
+          },
+          "weight": 0.75
         }
       ]
     }

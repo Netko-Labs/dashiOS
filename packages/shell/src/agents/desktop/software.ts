@@ -122,7 +122,7 @@ const reason = (error: unknown): string => (error instanceof Error ? tidy(error.
 export function installDetail(app: AppDetails): string {
   const who = app.developer === null ? "Developer unknown" : `By ${person(app.developer, 60)}${app.verified ? " (verified)" : " (not verified)"}`;
   const size = app.downloadSize !== null ? `, ${formatBytes(app.downloadSize)} to download` : "";
-  return `${who}${size}. It is installed for you only, from Flathub, and can be removed in the Store.`;
+  return `${who}${size}. It is installed for you only, from Flathub, and can be removed in Packages.`;
 }
 
 export async function requestInstall(call: Extract<Call, { name: "request_software_install" }>, ctx: RunContext): Promise<ToolResult> {
@@ -137,7 +137,7 @@ export async function requestInstall(call: Extract<Call, { name: "request_softwa
     return unavailable(error);
   }
   if ((await installedIds(b)).has(app.id)) return text(`“${person(app.name)}” is already installed.`);
-  if (busy.working) return toolError("Software is already installing or updating something for the person; try again when that is done.");
+  if (busy.working) return toolError("Packages is already installing or updating something for the person; try again when that is done.");
   const name = person(app.name, 60);
   const yes = await ctx.confirm({ summary: `install “${name}” (${app.id})`, detail: installDetail(app), action: "Install" });
   if (!yes) return toolError(`The person did not allow “${name}” to be installed. Don't ask again unless they agree.`);
@@ -167,7 +167,7 @@ export async function requestUpdate(call: Extract<Call, { name: "request_softwar
     const chosen = call.target === "apps" ? waiting : waiting.filter((update) => update.id === (call.target as { app: string }).app);
     if (chosen.length === 0)
       return text(call.target === "apps" ? "No app updates are waiting." : "That app has no update waiting; list_software_updates shows what does.");
-    if (busy.working) return toolError("Software is already installing or updating something for the person; try again when that is done.");
+    if (busy.working) return toolError("Packages is already installing or updating something for the person; try again when that is done.");
     const names = chosen
       .slice(0, 4)
       .map((update) => `“${person(update.name, 40)}”`)
@@ -203,7 +203,7 @@ export async function requestUpdate(call: Extract<Call, { name: "request_softwar
 async function updateSystem(b: SoftwareBackend, ctx: RunContext): Promise<ToolResult> {
   const { updates, restartCauses } = await b.manager.systemUpdates();
   if (updates.length === 0) return text("The system is up to date.");
-  if (busy.working) return toolError("Software is already installing or updating something for the person; try again when that is done.");
+  if (busy.working) return toolError("Packages is already installing or updating something for the person; try again when that is done.");
   const restart =
     restartCauses.length > 0
       ? ` A restart will be needed afterwards (${restartCauses

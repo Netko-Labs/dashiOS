@@ -20,6 +20,7 @@ export const GLYPH_BUTTON = {
   small: { target: 18, glyph: 10 },
   large: { target: 28, glyph: 14 },
   inks: { target: 30, glyph: 13 },
+  voice: { target: 42, glyph: 19 },
   edge: 1,
 } as const;
 
@@ -30,14 +31,16 @@ export interface GlyphButtonProps {
   label: string;
   onPress: () => void;
   testID: string;
-  /** The window look's sizes; the inks look is always 30. */
-  size?: "regular" | "small" | "large";
+  /** The window look's sizes; the inks look uses 30 or the larger voice controls. */
+  size?: "regular" | "small" | "large" | "voice";
   /** Filled as a button that goes ahead: `primary` in ink (Stop), `agent` in the agents' shiso (the conversation's Send). */
   tone?: "primary" | "agent";
   /** A disc under it at rest (the track's grey): a ✕ on a card. */
   filled?: boolean;
   /** The glyph muted: a secondary tool. */
   quiet?: boolean;
+  /** It destroys (a capture's Delete): the glyph in red's ink (CO-7), the window look only. */
+  danger?: boolean;
   /** It turns something on, and it is on: the one "on" under its ink (a toggle; screen readers hear it checked). */
   on?: boolean;
   disabled?: boolean;
@@ -64,6 +67,7 @@ function WindowGlyphButton({
   size = "regular",
   filled,
   quiet,
+  danger,
   on,
   tone,
   disabled,
@@ -76,7 +80,7 @@ function WindowGlyphButton({
   const lit = onOf(colors);
   const toned = tone === "primary" ? { fill: colors.primary, ink: colors.onPrimary } : tone === "agent" ? { fill: colors.agent, ink: ON_AGENT } : null;
   const rest = toned ? toned.fill : on ? lit.on : filled ? colors.track : CLEAR;
-  const ink = toned ? toned.ink : on ? lit.onInk : quiet ? colors.textMuted : colors.text;
+  const ink = toned ? toned.ink : on ? lit.onInk : danger ? colors.error : quiet ? colors.textMuted : colors.text;
   return (
     <View
       testID={testID}
@@ -105,14 +109,14 @@ function WindowGlyphButton({
   );
 }
 
-/** The inks look: round, 30 (60 wide), a hairline ring at rest or the card's fill; the glyph in ink or on the fill. */
-function InksGlyphButton({ glyph, label, onPress, testID, filled, disabled, focusable = true, focused, inks, wide }: GlyphButtonProps) {
+/** The inks look: round, 30 (60 wide) or 42 for voice, a hairline ring at rest or the card's fill; the glyph in ink or on the fill. */
+function InksGlyphButton({ glyph, size, label, onPress, testID, filled, disabled, focusable = true, focused, inks, wide }: GlyphButtonProps) {
   const colors = useColors();
   const dark = useDark();
   const { focusRing } = colors;
   const c = inks ?? inksButtonColors(colors, dark);
   const state = useControlState({ disabled, focused });
-  const m = GLYPH_BUTTON.inks;
+  const m = size === "voice" ? GLYPH_BUTTON.voice : GLYPH_BUTTON.inks;
   const rest = filled ? c.fill : CLEAR;
   return (
     <View

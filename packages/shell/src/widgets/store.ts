@@ -19,12 +19,13 @@ const PLACEMENT = obj(
 );
 const FILE = obj({ widgets: lenientList(PLACEMENT, { max: 40 }) }, { strict: false });
 
-/** What a first login shows (round five, frame 1): the Rundown, Weather and Battery side by side, Music. */
+/** Yuzu's starting column. Existing placements, including an empty column, always win. */
 export const DEFAULT_WIDGETS: readonly Placement[] = [
-  { id: "w1", kind: "rundown", size: "large" },
+  { id: "w1", kind: "calendar", size: "wide" },
   { id: "w2", kind: "weather", size: "small" },
-  { id: "w3", kind: "battery", size: "small" },
-  { id: "w4", kind: "media", size: "wide" },
+  { id: "w3", kind: "system", size: "small" },
+  { id: "w4", kind: "notes", size: "small" },
+  { id: "w5", kind: "timer", size: "small" },
 ];
 
 export const MAX_WIDGETS = 40;

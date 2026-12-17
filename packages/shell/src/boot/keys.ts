@@ -14,6 +14,7 @@
 import type { Actions } from "../actions/index.ts";
 import type { PressedChord } from "../app-menus/index.ts";
 import type { Compositor } from "../compositor/index.ts";
+import { dockKeys } from "../dock/index.ts";
 import { POPOVER_RULES } from "../keymap/keymap.ts";
 import { currentKeymap, idleKeymap, setOpenRules, setPersonRules } from "../keymap/keymap-state.ts";
 import { type LauncherKeys, withLauncher } from "../launcher/keys.ts";
@@ -184,6 +185,31 @@ interface KeysNeeds {
   late: Late<LateParts>;
 }
 
+/** The app the key layer was last shown to, so it hears that ❖ was let go even if the focus moved meanwhile. */
+let keysTold: readonly number[] = [];
+
+/** ❖ held or let go: the Dock's keys, and the focused window's app, which lays its controls' keys over them (UI-20). */
+function showKeys(needs: Pick<KeysNeeds, "compositor" | "programs">, shown: boolean): void {
+  if (dockKeys.shown.getSnapshot() === shown) return;
+  dockKeys.shown.set(shown);
+  const { appMenus } = needs.programs;
+  if (!shown) {
+    appMenus.store.keys(keysTold, false);
+    keysTold = [];
+    return;
+  }
+  void needs.compositor
+    ?.windows()
+    .then((windows) => {
+      const focused = windows.find((window) => window.focused);
+      // Let go before the answer came: nothing to tell.
+      if (!focused || !dockKeys.shown.getSnapshot()) return;
+      keysTold = appMenus.ownersOf(focused.pid);
+      appMenus.store.keys(keysTold, true);
+    })
+    .catch(() => {});
+}
+
 /** dashi:// links that must not run by themselves, shown in the launcher; and the keymap's shortcuts, ❖ taps and holds (keymap.ts). */
 export function startKeys(needs: KeysNeeds): void {
   const { compositor, actions, launcher, services, late } = needs;
@@ -202,15 +228,18 @@ export function startKeys(needs: KeysNeeds): void {
         appShortcut: needs.appShortcut,
         appQuitting: needs.appQuitting,
         toggleLauncher: opener.toggle,
-        // While the launcher is open, holding ❖ shows the digits ❖1–9 pick instead (launcher/keys.ts).
+        // Holding ❖ is the key layer (D1134): the Dock's slots and the focused app's controls wear their keys; the
+        // shortcut sheet stays in Help › Keyboard Shortcuts. While the launcher is open its rows already show theirs.
         showSheet: () => {
           if (overlays.has("launcher") && keyboard.keys.digits(true)) return;
-          if (!overlays.has("sheet")) needs.openSheet();
+          showKeys(needs, true);
         },
         hideSheet: () => {
           keyboard.keys.digits(false);
+          showKeys(needs, false);
           overlays.close("sheet");
         },
+        dockSlot: (slot) => dockKeys.press(slot),
         forceQuit: () => needs.settingsApps.forceQuit.open(),
         settings: () => needs.settingsWindows.settingsApp.open(),
         toggleAutohide: () => needs.stores.dockPrefs.toggleAutohide(),

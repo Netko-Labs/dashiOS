@@ -6,7 +6,7 @@
  * measures, and what of a cell is the item, are grid-places.ts.
  */
 
-import { CLEAR, OPACITY, pill, RADIUS, SPACE, TYPE, useColors, useDark, WindowFocusContext } from "@dashi/ui";
+import { CLEAR, OPACITY, pill, RADIUS, SPACE, TYPE, useColors, useDark, useTextScale, useTextSize, WindowFocusContext } from "@dashi/ui";
 import { Image, ScrollView, Svg, Text, View } from "@mirinjs/metal";
 import { useContext, useMemo, useState, useSyncExternalStore } from "react";
 import type { FileItem } from "../../../files/index.ts";
@@ -20,34 +20,32 @@ import { iconFor, previewFor, thumbnails } from "../icons.ts";
 import { marqueeOf } from "../marquee/of.ts";
 import {
   columnsFor,
+  type GridMeasures,
   gridHeight,
   gridInset,
+  gridMeasures,
   itemParts,
-  NAME_BOX,
   NAME_GAP,
-  NAME_HEIGHT,
-  NAME_LINE,
   NAME_PAD_X,
   NAME_PAD_Y,
-  NAME_ROOM,
   PADDING,
   PICTURE,
   PICTURE_TOP,
   ROW_GAP,
-  TALL_TILE_HEIGHT,
-  TILE_HEIGHT,
   TILE_WIDTH,
   tileRects,
 } from "./grid-places.ts";
 import { RenameInPlace } from "./rename-field.tsx";
 
-/** The room the "where" line has, in ems of its caption type (TYPE.caption, 11): 90 px. */
-const WHERE_ROOM = (TILE_WIDTH - SPACE.button) / TYPE.caption.size;
+/** The room the "where" line has under a tile `tileWidth` wide, in ems of its caption type `size` (11 at the default: 90 px). */
+const whereRoom = (tileWidth: number, size: number): number => (tileWidth - SPACE.button) / size;
+/** The "where" line's room at the default text size. */
+const WHERE_ROOM = whereRoom(TILE_WIDTH, TYPE.caption.size);
 /** A link's mark on its picture: an arrow in a small round. */
 const LINK_MARK = { size: 18, glyph: 11 } as const;
 
 /** A search result's folder, its middle taken out once to fit under the tile (never cut again at its end). */
-export const whereLine = (where: string): string => fitMiddle(where, WHERE_ROOM);
+export const whereLine = (where: string, room = WHERE_ROOM): string => fitMiddle(where, room);
 
 /** The arrow on a link's picture: a mark, not a control (IC-3). */
 function LinkMark() {
@@ -81,6 +79,7 @@ function Tile({
   selected,
   dimmed,
   height,
+  m,
   selection,
   renaming,
 }: {
@@ -88,6 +87,8 @@ function Tile({
   selected: boolean;
   dimmed: boolean;
   height: number;
+  /** The grid's measures at the text size in use. */
+  m: GridMeasures;
   selection: readonly string[];
   renaming: boolean;
 }) {
@@ -122,7 +123,7 @@ function Tile({
       // Files dropped anywhere on a folder's cell go into it.
       {...drop.props}
       style={{
-        width: TILE_WIDTH,
+        width: m.tileWidth,
         height,
         flexShrink: 0,
         alignItems: "center",
@@ -142,42 +143,58 @@ function Tile({
         )}
         {item.isLink && <LinkMark />}
       </View>
-      <TileName item={item} selected={selected} renaming={renaming} grip={grip} hover={hover} />
+      <TileName item={item} selected={selected} renaming={renaming} grip={grip} hover={hover} m={m} />
     </View>
   );
 }
 
 /** A tile's name under its picture (the field it is renamed in), and under it where a search result is. */
-function TileName({ item, selected, renaming, grip, hover }: { item: FileItem; selected: boolean; renaming: boolean; grip: Grip; hover: string }) {
+function TileName({
+  item,
+  selected,
+  renaming,
+  grip,
+  hover,
+  m,
+}: {
+  item: FileItem;
+  selected: boolean;
+  renaming: boolean;
+  grip: Grip;
+  hover: string;
+  m: GridMeasures;
+}) {
   const colors = useColors();
+  // Text size reaches the name and the "where" line (TY-3, D1253).
+  const { type } = useTextScale();
   // The chosen name's pill: the accent under white while the window has focus, the neutral wash under the text without.
   const focused = useContext(WindowFocusContext);
   const pillGround = !selected ? CLEAR : focused ? colors.selection : colors.selectionWash;
   const words = !selected ? colors.text : focused ? colors.onAccent : colors.onSelection;
   return (
-    <View style={{ width: NAME_BOX, alignItems: "center" }}>
+    <View style={{ width: m.nameBox, alignItems: "center" }}>
       {renaming ? (
-        <RenameInPlace item={item} width={NAME_BOX} />
+        <RenameInPlace item={item} width={m.nameBox} />
       ) : (
         <View
           testID={`name:${item.path}`}
           {...grip}
           style={{
-            maxWidth: NAME_BOX,
+            maxWidth: m.nameBox,
             paddingHorizontal: NAME_PAD_X,
             paddingVertical: NAME_PAD_Y,
             borderRadius: RADIUS.row,
             backgroundColor: pillGround,
             hoverBackgroundColor: selected ? pillGround : hover,
-            ...(item.where !== undefined ? { height: NAME_HEIGHT } : {}),
+            ...(item.where !== undefined ? { height: m.nameHeight } : {}),
           }}
         >
-          <Text style={{ fontSize: TYPE.secondary.size, lineHeight: NAME_LINE, color: words, textAlign: "center" }}>{tileName(item.name, NAME_ROOM)}</Text>
+          <Text style={{ fontSize: m.nameSize, lineHeight: m.nameLine, color: words, textAlign: "center" }}>{tileName(item.name, m.nameRoom)}</Text>
         </View>
       )}
       {item.where !== undefined && (
-        <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: colors.textMuted, textAlign: "center" }}>
-          {whereLine(item.where)}
+        <Text numberOfLines={1} style={{ fontSize: type.caption.size, color: colors.textMuted, textAlign: "center" }}>
+          {whereLine(item.where, whereRoom(m.tileWidth, type.caption.size))}
         </Text>
       )}
     </View>
@@ -188,24 +205,29 @@ export function Grid({ items, empty }: { items: readonly FileItem[]; empty: Reac
   const { store } = useFiles();
   const state = useFilesState();
   const [width, setWidth] = useState(0);
-  const columns = columnsFor(width);
+  // The cells grow with the names they hold at the text size in use (TY-3, D1253).
+  const m = gridMeasures(useTextSize());
+  const columns = columnsFor(width, m);
   const rows = useMemo(() => {
     const out: FileItem[][] = [];
     for (let at = 0; at < items.length; at += columns) out.push(items.slice(at, at + columns));
     return out;
   }, [items, columns]);
-  const height = items.some((item) => item.where !== undefined) ? TALL_TILE_HEIGHT : TILE_HEIGHT;
+  const tall = items.some((item) => item.where !== undefined);
+  const height = tall ? m.tallTileHeight : m.tileHeight;
   const chosen = new Set(state.selection);
   const cut = new Set(state.clipboard?.cut ? state.clipboard.paths : []);
   // Where the cells are, and in each the icon and the name a marquee must touch (lib/marquee/).
-  const rects = useMemo(() => tileRects(items.length, width, height), [items.length, width, height]);
-  const tall = height === TALL_TILE_HEIGHT;
-  const parts = useMemo(() => items.map((item, at) => itemParts(item.name, rects[at] ?? { x: 0, y: 0, width: 0, height: 0 }, tall)), [items, rects, tall]);
+  const rects = useMemo(() => tileRects(items.length, width, height, m), [items.length, width, height, m]);
+  const parts = useMemo(
+    () => items.map((item, at) => itemParts(item.name, rects[at] ?? { x: 0, y: 0, width: 0, height: 0 }, tall, m)),
+    [items, rects, tall, m],
+  );
   marqueeOf(store).model =
     items.length === 0
       ? null
       : {
-          contentHeight: gridHeight(items.length, width, height),
+          contentHeight: gridHeight(items.length, width, height, m),
           paths: items.map((item) => item.path),
           rects,
           parts,
@@ -215,7 +237,7 @@ export function Grid({ items, empty }: { items: readonly FileItem[]; empty: Reac
       testID="grid"
       onLayout={(bounds) => {
         if (Math.round(bounds.width) !== width) setWidth(Math.round(bounds.width));
-        store.setLayout({ columns: columnsFor(bounds.width), page: Math.max(1, Math.floor((bounds.height - 2 * PADDING) / (height + ROW_GAP))) });
+        store.setLayout({ columns: columnsFor(bounds.width, m), page: Math.max(1, Math.floor((bounds.height - 2 * PADDING) / (height + ROW_GAP))) });
       }}
       style={{ flex: 1, minHeight: 0 }}
     >
@@ -226,7 +248,7 @@ export function Grid({ items, empty }: { items: readonly FileItem[]; empty: Reac
           testID="grid:rows"
           // Where it is and how far it is scrolled, for a marquee and the keyboard's item (lib/marquee/place.ts).
           {...marqueeOf(store).place.props}
-          style={{ flex: 1, flexDirection: "column", paddingVertical: PADDING, paddingHorizontal: gridInset(width), gap: ROW_GAP }}
+          style={{ flex: 1, flexDirection: "column", paddingVertical: PADDING, paddingHorizontal: gridInset(width, m), gap: ROW_GAP }}
         >
           {rows.map((row) => (
             <View key={row[0]?.path} style={{ flexDirection: "row", flexShrink: 0, height, gap: 0 }}>
@@ -237,6 +259,7 @@ export function Grid({ items, empty }: { items: readonly FileItem[]; empty: Reac
                   selected={chosen.has(item.path)}
                   dimmed={cut.has(item.path)}
                   height={height}
+                  m={m}
                   selection={state.selection}
                   renaming={state.renaming === item.path}
                 />

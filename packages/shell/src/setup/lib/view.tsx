@@ -33,7 +33,7 @@ export const SETUP_WINDOW = { width: 700, height: 640 } as const;
 
 /**
  * Each page's tile (a white glyph on the colour's tile, CO-14): the colour of the Settings pane it sets
- * (panes.ts, SE-18), the Store's teal for what it installs, success's green when it is done.
+ * (panes.ts, SE-18), Packages' teal for what it installs, success's green when it is done.
  */
 const GLYPHS: Partial<Record<PageId, { glyph: string; colour: RistrettoName }>> = {
   language: { glyph: GLOBE, colour: paneColour("language-region") },
@@ -123,7 +123,7 @@ export function SetupWindow({ ctx }: { ctx: SetupContext }) {
           <ConfirmSheet
             testID="setup-skip-sheet"
             title="Skip setup?"
-            message={`What you chose so far stays. You can run Setup Assistant again from System Settings › ${paneTitle("about")}.`}
+            message={`What you chose so far stays. You can open Welcome again from Settings › ${paneTitle("about")}.`}
             confirmLabel="Skip Setup"
             onCancel={() => setAsking(false)}
             onConfirm={() => ctx.finish("skipped")}

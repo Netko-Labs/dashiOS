@@ -2,37 +2,66 @@
   "format": "dashicon/1",
   "id": "dev.dashi.terminal",
   "name": "Terminal",
-  "idea": "A screen, the prompt cut through it, and the cursor, taller than the prompt, in the spark: the screen's own green, stepped until it stands out.",
-  "system": "nyuhaku",
-  "tile": "green",
-  "spark": "own",
-  "layers": [
+  "idea": "A prompt on an espresso screen: the chevron and the cursor in rosewater, the lines it has written faint below.",
+  "system": "v2",
+  "colour": "rosewater",
+  "tile": {
+    "light": ["espresso", "espressoDeep"],
+    "dark": ["espressoDeep", "blackCoffee"]
+  },
+  "shapes": [
     {
-      "name": "Screen",
-      "glyph": [{ "rect": [236, 300, 788, 724], "corner": 72 }],
-      "marks": [{ "line": [[330, 428], [430, 512], [330, 596]], "weight": 58 }]
+      "line": [[210, 300], [320, 390], [210, 480]],
+      "stroke": "rosewater.night",
+      "weight": 54
     },
-    { "name": "Cursor", "glyph": [{ "rect": [482, 404, 562, 620], "corner": 16, "fill": "spark" }] }
+    {
+      "rect": [380, 450, 530, 506],
+      "corner": 12,
+      "fill": "rosewater.night"
+    },
+    {
+      "line": "M210 640H610M210 720H490M210 800H680",
+      "stroke": "rosewater.night@0.14",
+      "weight": 26
+    }
   ],
   "sizes": {
-    "16": {
-      "layers": [
+    "32": {
+      "shapes": [
         {
-          "name": "Screen",
-          "glyph": [{ "rect": [3, 4, 13, 12], "corner": 1.25 }],
-          "marks": [{ "line": [[5, 6.25], [6.75, 8], [5, 9.75]], "weight": 1 }]
+          "line": [[6.5, 9.5], [10, 12.25], [6.5, 15]],
+          "stroke": "rosewater.night",
+          "weight": 1.75
         },
-        { "name": "Cursor", "glyph": [{ "rect": [8.25, 5.75, 9.75, 10.25], "corner": 0.3, "fill": "spark" }] }
+        {
+          "rect": [12, 14, 16.5, 15.75],
+          "corner": 0.4,
+          "fill": "rosewater.night"
+        },
+        {
+          "line": "M6.5 20.5H19M6.5 22.5H15.5M6.5 24.5H21",
+          "stroke": "rosewater.night@0.22",
+          "weight": 1
+        }
       ]
     },
-    "32": {
-      "layers": [
+    "16": {
+      "shapes": [
         {
-          "name": "Screen",
-          "glyph": [{ "rect": [7.5, 9.5, 24.5, 22.5], "corner": 2.5 }],
-          "marks": [{ "line": [[10.75, 13], [13.75, 16], [10.75, 19]], "weight": 1.75 }]
+          "line": [[3.5, 4.5], [5.5, 6.5], [3.5, 8.5]],
+          "stroke": "rosewater.night",
+          "weight": 1.25
         },
-        { "name": "Cursor", "glyph": [{ "rect": [15.5, 12, 18, 20], "corner": 0.6, "fill": "spark" }] }
+        {
+          "rect": [7, 8, 10, 9],
+          "fill": "rosewater.night"
+        },
+        {
+          "line": "M3.5 11.5H10M3.5 13.5H8",
+          "stroke": "rosewater.night@0.3",
+          "weight": 1
+        }
       ]
     }
   },

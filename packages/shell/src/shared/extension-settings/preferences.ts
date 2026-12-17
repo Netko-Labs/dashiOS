@@ -5,7 +5,7 @@
  * sandbox (it can't write them itself), and a `secret` in the Secret Service
  * under the extension's id (`secret-tool`, libsecret's), never on disk.
  * The extension reads them as `open` gives them (protocol 6). The shell's
- * views and the Store's Settings… (S5) both keep them here.
+ * views and Packages' Settings… (S5) both keep them here.
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";

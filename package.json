@@ -22,5 +22,8 @@
     "react": "^19.2.0",
     "typescript": "^5.9.0"
   },
-  "packageManager": "bun@1.4.4"
+  "packageManager": "bun@1.4.4",
+  "overrides": {
+    "@mirinjs/metal": "file:../mirin/packages/mirin-metal"
+  }
 }

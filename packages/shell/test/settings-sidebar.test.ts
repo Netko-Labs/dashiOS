@@ -12,16 +12,16 @@ test("the sidebar's groups: the look first with no label, then Connect, This lap
   expect(GROUP_LABELS.look).toBeNull();
 });
 
-test("the panes the design drew come first in their groups, in its order", () => {
+test("the panes the design drew come first in their groups, in its order; Accessibility second, one click from the top (D1164)", () => {
   const [look, connect, laptop, you] = paneGroups().map((group) => ids(group.panes));
-  expect(look?.slice(0, 5)).toEqual(["appearance", "wallpaper", "displays", "desktop-dock", "control-center"]);
+  expect(look?.slice(0, 7)).toEqual(["appearance", "accessibility", "wallpaper", "displays", "desktop-dock", "control-center", "extensions"]);
   expect(connect).toEqual(["network", "bluetooth", "sound"]);
   expect(laptop?.slice(0, 4)).toEqual(["battery", "graphics", "keyboard", "trackpad"]);
   expect(you?.slice(0, 4)).toEqual(["users", "passwords", "agents", "privacy"]);
 });
 
 test("every pane is in the sidebar once, Recently changed included, and named as drawn", () => {
-  expect(SIDEBAR_PANES.length).toBe(25);
+  expect(SIDEBAR_PANES.length).toBe(27);
   expect(new Set(ids(SIDEBAR_PANES)).size).toBe(SIDEBAR_PANES.length);
   expect(paneGroups().flatMap((group) => ids(group.panes))).toEqual(ids(PANES));
   const title = (id: string) => PANES.find((pane) => pane.id === id)?.title;
@@ -36,8 +36,10 @@ test("without a graphics card, This laptop has no Graphics and the order holds",
 test("the list's height: rows 30, 1 apart, a 22 label over each group but the first", () => {
   expect(sidebarListHeight([])).toBe(0);
   expect(sidebarListHeight([1])).toBe(30);
-  expect(sidebarListHeight([2])).toBe(61);
-  expect(sidebarListHeight([1, 1])).toBe(30 * 2 + 1 + SIDEBAR.label + 1);
+  expect(sidebarListHeight([2])).toBe(62);
+  // One sidebar (D1101): rows 32 apart.
+  expect(SIDEBAR.row + SIDEBAR.rowGap).toBe(32);
+  expect(sidebarListHeight([1, 1])).toBe(30 * 2 + 2 + SIDEBAR.label + 2);
 });
 
 test("the window is the design's height, so the sidebar scrolls; the chosen pane is kept in view instead", () => {

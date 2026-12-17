@@ -39,7 +39,7 @@ export const tellTools: readonly ToolDef[] = [
     name: "notify_person",
     title: "Notify the person",
     description:
-      "Post a notification with a title and one line, when work is done or needs them and they may be elsewhere (a long job finished, a question that can wait). It stays in Notification Center.",
+      "Post a notification with a title and one line, when work is done or needs them and they may be elsewhere (a long job finished, a question that can wait). It stays in the notification list.",
     scope: "act",
     readOnly: false,
     destructive: false,

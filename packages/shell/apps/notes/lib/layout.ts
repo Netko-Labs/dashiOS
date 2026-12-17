@@ -10,8 +10,8 @@
 
 import { SIDEBAR, SIDEBAR_WIDTH, SPACE } from "@dashi/ui";
 
-/** The least window: at 520 the rail, a 220 list and a 244 note fit; a tile at half a 1080 screen is wider. */
-export const NOTES_MIN_SIZE = { width: 520, height: 400 } as const;
+/** The least window: at 540 the 76 rail, a 220 list and a 244 note fit; a tile at half a 1080 screen is wider. */
+export const NOTES_MIN_SIZE = { width: 540, height: 400 } as const;
 /** Below this window width the sidebar is a rail of glyphs. */
 export const RAIL_BELOW = 800;
 /** Below this window width the list is LIST_NARROW. */

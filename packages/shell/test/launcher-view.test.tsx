@@ -71,7 +71,7 @@ test("slots are held for files while the next answer comes, so the panel keeps i
   expect(launcher.has("launcher:section:files")).toBe(true);
 });
 
-test("↑ and ↓ wrap at both ends; the pointer over a row selects it; the compositor's keys move it too", async () => {
+test("↑ and ↓ wrap at both ends; the pointer over a row only washes it (D1133); the compositor's keys move it too", async () => {
   const keys = new LauncherKeys();
   const launcher = await mount({ entries: TEAS, keys });
   await launcher.type("tea");
@@ -79,8 +79,9 @@ test("↑ and ↓ wrap at both ends; the pointer over a row selects it; the comp
   expect(launcher.rows().selected).toBe("entry:app.tea-gamma");
   await launcher.key("ArrowDown");
   expect(launcher.rows().selected).toBe("entry:app.tea-alpha");
+  // The pointer's row is a wash, not the selection: ↩ still does what the selection says.
   await launcher.hover("entry:app.tea-delta");
-  expect(launcher.rows().selected).toBe("entry:app.tea-delta");
+  expect(launcher.rows().selected).toBe("entry:app.tea-alpha");
   keys.binding("launcher-last");
   await settle();
   expect(launcher.rows().selected).toBe("entry:app.tea-gamma");

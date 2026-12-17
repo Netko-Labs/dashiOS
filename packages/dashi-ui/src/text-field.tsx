@@ -11,7 +11,7 @@
 
 import { Svg, Text, TextInput, View } from "@mirinjs/metal";
 import type { Look } from "./button-measures.ts";
-import { OPACITY, RADIUS, SPACE, TYPE, useColors, useSurface } from "./theme/index.ts";
+import { OPACITY, RADIUS, SPACE, useColors, useSurface, useTextScale } from "./theme/index.ts";
 
 /** The field's measures (design.html "Text field"). */
 export const TEXT_FIELD = { height: 28, padding: SPACE.s, glyph: 15, glyphInset: SPACE.m, glyphGap: SPACE.s, lineGap: SPACE.xs } as const;
@@ -62,12 +62,14 @@ export function TextField({
   const colors = useColors();
   const surface = useSurface();
   const m = TEXT_FIELD;
-  const size = look === "panel" ? TYPE.panel.body.size : TYPE.body.size;
+  const { type, at } = useTextScale(); // Text size reaches the field (TY-3): its words and its height grow together.
+  const size = look === "panel" ? type.panel.body.size : type.body.size;
+  const fieldHeight = at(m.height);
   const edge = invalid ? colors.error : colors.controlEdge;
   const lead = glyph === undefined ? m.padding : m.glyphInset + m.glyph + m.glyphGap;
   const plain = glyph === undefined && (message === undefined || message === "") && !disabled;
   const sizing = plain && width !== undefined ? { width } : { flex: 1 };
-  const box = { height: m.height, borderRadius: RADIUS.control, backgroundColor: surface.field } as const;
+  const box = { height: fieldHeight, borderRadius: RADIUS.control, backgroundColor: surface.field } as const;
   const field = disabled ? (
     <ShownValue testID={testID} value={value} placeholder={placeholder} label={label} secure={secure} box={box} lead={lead} size={size} edge={edge} />
   ) : (
@@ -107,13 +109,13 @@ export function TextField({
         ...(disabled ? { opacity: OPACITY.disabled } : {}),
       }}
     >
-      <View style={{ height: m.height, flexDirection: "row", position: "relative" }}>
+      <View style={{ height: fieldHeight, flexDirection: "row", position: "relative" }}>
         {field}
         {glyph !== undefined && <FieldGlyph glyph={glyph} />}
       </View>
       {message !== undefined && message !== "" && (
         <View testID={`${testID}:message`}>
-          <Text style={{ fontSize: TYPE.caption.size, lineHeight: TYPE.caption.line, color: invalid ? colors.error : colors.textMuted }}>{message}</Text>
+          <Text style={{ fontSize: type.caption.size, lineHeight: type.caption.line, color: invalid ? colors.error : colors.textMuted }}>{message}</Text>
         </View>
       )}
     </View>

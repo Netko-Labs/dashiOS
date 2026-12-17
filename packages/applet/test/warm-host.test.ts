@@ -37,7 +37,9 @@ function fakeHosts() {
       setTitle() {},
       setSize() {},
       setMinSize() {},
+      setExclusiveZone() {},
       setReduceMotion() {},
+      setCaretBlink() {},
       open: (window) => record.opened.push(window),
     };
   };
@@ -222,6 +224,7 @@ test("an applet's popover draws on a clear ground: the shell frames it in glass 
     setTitle() {},
     setSize() {},
     setMinSize() {},
+    setExclusiveZone() {},
     open() {},
   } as unknown as NativeHostTransport;
   const popover = openPopoverWindow({

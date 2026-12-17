@@ -5,8 +5,10 @@
  */
 
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { lightColors, RISTRETTO, RISTRETTO_NEUTRALS, WEIGHT } from "@dashi/ui";
+import { BREATH, lightColors, RISTRETTO, RISTRETTO_NEUTRALS, WEIGHT } from "@dashi/ui";
 import { type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
+import { followHostLook } from "../apps/kit/index.ts";
+import { FlagsStore } from "../src/shared/control-center/index.ts";
 import { DotRow, widgetColours } from "../src/shared/inks/index.ts";
 import { HostRegistry, hostAbilities, NO_ABILITIES } from "../src/shared/metal/index.ts";
 import { Card, NowTag, Num, previewSizes, SIZE_ORDER, widgetInfo } from "../src/widgets/index.ts";
@@ -14,18 +16,20 @@ import { numberFace, numberWeight } from "../src/widgets/lib/numerals.ts";
 import { ART_GRID, halftoneLayers, stockPrint } from "../src/widgets/lib/sources/art.ts";
 import { settle } from "./support/time.ts";
 
-type Said = Partial<Record<"fontWeights" | "displayFont" | "dots" | "pulse", boolean>>;
+type Said = Partial<Record<"fontWeights" | "displayFont" | "dots" | "pulse" | "caretBlink", boolean>>;
 
 /** The widgets' colours by day (CO-11). */
 const LIGHT = widgetColours(false, lightColors.primary, lightColors.onPrimary);
 
-/** A host that says `said` on its protocol line, and hears Reduce Motion. */
+/** A host that says `said` on its protocol line, and hears Reduce Motion and the caret's blink. */
 function fakeHost(said: Said) {
   let listener: ((event: NativeEvent) => void) | null = null;
   let closer: (() => void) | null = null;
   const motion: boolean[] = [];
+  const caret: boolean[] = [];
   return {
     motion,
+    caret,
     host: {
       onEvent: (each: (event: NativeEvent) => void) => {
         listener = each;
@@ -34,13 +38,14 @@ function fakeHost(said: Said) {
         closer = each;
       },
       setReduceMotion: (on: boolean) => motion.push(on),
+      setCaretBlink: (on: boolean) => caret.push(on),
     },
     speak: () => listener?.({ type: "protocol", nodeId: "root", patches: 1, ...said }),
     die: () => closer?.(),
   };
 }
 
-const NEW: Said = { fontWeights: true, displayFont: true, dots: true, pulse: true };
+const NEW: Said = { fontWeights: true, displayFont: true, dots: true, pulse: true, caretBlink: true };
 const alive: (() => void)[] = [];
 
 /** The shell's registry hears a host that says `said`; it dies after the test. */
@@ -74,7 +79,7 @@ describe("what the hosts can draw", () => {
     const fresh = fakeHost(NEW);
     registry.note(fresh.host);
     fresh.speak();
-    expect(registry.getSnapshot()).toEqual({ fontWeights: true, displayFont: true, dots: true, pulse: true });
+    expect(registry.getSnapshot()).toEqual({ fontWeights: true, displayFont: true, dots: true, pulse: true, caretBlink: true });
     const old = fakeHost({});
     registry.note(old.host);
     old.speak();
@@ -100,6 +105,60 @@ describe("what the hosts can draw", () => {
     later.speak();
     expect(later.motion).toEqual([true]);
     expect(registry.reducesMotion()).toBe(true);
+  });
+
+  test("Battery Saver stills every breath; lifted, Reduce Motion still has its say (D1343)", () => {
+    const registry = new HostRegistry();
+    const host = fakeHost(NEW);
+    registry.note(host.host);
+    host.speak();
+    registry.setBatterySaver(true);
+    registry.setReduceMotion(true);
+    registry.setBatterySaver(false);
+    expect(host.motion).toEqual([false, true]);
+    registry.setReduceMotion(false);
+    expect(host.motion).toEqual([false, true, false]);
+    expect(registry.reducesMotion()).toBe(false);
+  });
+});
+
+describe("the caret's blink (D1532)", () => {
+  test("a host that takes it hears it off as it speaks, and each change; an old host never does", () => {
+    const registry = new HostRegistry();
+    const first = fakeHost(NEW);
+    const old = fakeHost({ pulse: true });
+    registry.note(first.host);
+    registry.note(old.host);
+    first.speak();
+    old.speak();
+    // On is every host's own default: nothing is said.
+    expect(first.caret).toEqual([]);
+    registry.setCaretBlink(false);
+    registry.setCaretBlink(false);
+    expect(first.caret).toEqual([false]);
+    expect(old.caret).toEqual([]);
+    expect(registry.blinksCaret()).toBe(false);
+    const later = fakeHost(NEW);
+    registry.note(later.host);
+    later.speak();
+    expect(later.caret).toEqual([false]);
+    registry.setCaretBlink(true);
+    expect(first.caret).toEqual([false, true]);
+  });
+
+  test("an app's process follows the shell's word in Control Center's file", () => {
+    const store = new FlagsStore(null);
+    const registry = new HostRegistry();
+    const host = fakeHost(NEW);
+    registry.note(host.host);
+    host.speak();
+    const stop = followHostLook(store, registry);
+    store.adopt({ dnd: false, dark: false, night: false, reduceMotion: true, steadyCaret: true });
+    expect(host.motion).toEqual([false, true]);
+    expect(host.caret).toEqual([false]);
+    stop();
+    store.adopt({ dnd: false, dark: false, night: false });
+    expect(host.caret).toEqual([false]);
   });
 });
 
@@ -165,12 +224,12 @@ describe("the Now tag", () => {
       <NowTag />
     </Card>
   );
-  test("breathes only where the host takes pulse", async () => {
+  test("breathes only where the host takes pulse, on the one heartbeat (BREATH, M3)", async () => {
     expect(await print(tag())).not.toContain("pulse");
     sessionSays(NEW);
     const tree = await print(tag());
     expect(tree).toContain('"pulse"');
-    expect(tree).toContain('"periodMs":2000');
+    expect(tree).toContain(`"periodMs":${BREATH.periodMs}`);
   });
 
   test("is a 7-point dot in the holder's own colour beside “Now” in the text, 11 SemiBold: no vermilion (CO-12, D844)", async () => {

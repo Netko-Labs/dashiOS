@@ -1,7 +1,9 @@
 //! dashi-chrome-v1 (protocols/dashi-chrome-v1.xml): an app asks for the
 //! "unified" style, its content running to the top edge with only the traffic
-//! lights over it (mirin's Metal host does, for `titleBar: "unified"`); and,
-//! from version 2, any surface's panes of glass (dashi_glass.rs).
+//! lights over it (mirin's Metal host does, for `titleBar: "unified"`), and
+//! from version 4 hides those lights for a while and from version 6 places
+//! them (a sidebar on the right, or floating in); and, from version 2, any
+//! surface's panes of glass (dashi_glass.rs; version 5 untints a pane).
 
 #![allow(
     non_upper_case_globals,
@@ -39,7 +41,7 @@ pub(crate) struct ChromeData {
 }
 
 pub(crate) fn create_global(dh: &DisplayHandle) {
-    dh.create_global::<Dashi, dashi_chrome_manager_v1::DashiChromeManagerV1, ()>(3, ());
+    dh.create_global::<Dashi, dashi_chrome_manager_v1::DashiChromeManagerV1, ()>(6, ());
 }
 
 impl GlobalDispatch<dashi_chrome_manager_v1::DashiChromeManagerV1, ()> for Dashi {
@@ -133,6 +135,16 @@ impl Dispatch<dashi_chrome_v1::DashiChromeV1, ChromeData> for Dashi {
                     state.set_unified(surface, unified);
                 }
             }
+            dashi_chrome_v1::Request::SetControlsVisible { visible } => {
+                if let Some(surface) = &data.surface {
+                    state.set_controls_visible(surface, visible != 0);
+                }
+            }
+            dashi_chrome_v1::Request::SetControlsOrigin { x, y } => {
+                if let Some(surface) = &data.surface {
+                    state.set_controls_origin(surface, (x, y).into());
+                }
+            }
             dashi_chrome_v1::Request::Destroy => {
                 state.chrome_objects.retain(|(_, object)| object != chrome);
                 if let Some(surface) = &data.surface {
@@ -162,3 +174,50 @@ pub(crate) fn send_controls(
 }
 
 pub(crate) type ChromeObject = dashi_chrome_v1::DashiChromeV1;
+
+/// The wire is frozen: a message's opcode is its place in the XML, and a
+/// client built from an older copy sends the old numbers. A new request or
+/// event goes after the last one (D1610). Version 5 put untint_pane before
+/// clear, and an older client's clear arrived as untint_pane: a protocol
+/// error that closed its windows.
+#[cfg(test)]
+mod wire {
+    use super::generated::dashi_glass_v1 as glass;
+    use super::generated::{dashi_chrome_manager_v1 as manager, dashi_chrome_v1 as chrome};
+
+    #[test]
+    fn every_message_keeps_the_opcode_it_shipped_with() {
+        let released: [(&str, u16, u16); 13] = [
+            ("manager.destroy", manager::REQ_DESTROY_OPCODE, 0),
+            ("manager.get_chrome", manager::REQ_GET_CHROME_OPCODE, 1),
+            ("manager.get_glass", manager::REQ_GET_GLASS_OPCODE, 2),
+            ("chrome.destroy", chrome::REQ_DESTROY_OPCODE, 0),
+            ("chrome.set_style", chrome::REQ_SET_STYLE_OPCODE, 1),
+            (
+                "chrome.set_controls_visible",
+                chrome::REQ_SET_CONTROLS_VISIBLE_OPCODE,
+                2,
+            ),
+            (
+                "chrome.set_controls_origin",
+                chrome::REQ_SET_CONTROLS_ORIGIN_OPCODE,
+                3,
+            ),
+            ("chrome.controls", chrome::EVT_CONTROLS_OPCODE, 0),
+            ("glass.destroy", glass::REQ_DESTROY_OPCODE, 0),
+            ("glass.add_pane", glass::REQ_ADD_PANE_OPCODE, 1),
+            ("glass.cut_pane", glass::REQ_CUT_PANE_OPCODE, 2),
+            ("glass.clear", glass::REQ_CLEAR_OPCODE, 3),
+            ("glass.untint_pane", glass::REQ_UNTINT_PANE_OPCODE, 4),
+        ];
+        for (message, opcode, shipped) in released {
+            assert_eq!(opcode, shipped, "{message} moved on the wire");
+        }
+        assert_eq!(
+            glass::EVT_DRAWING_OPCODE,
+            0,
+            "glass.drawing moved on the wire"
+        );
+        assert_eq!(glass::EVT_TONE_OPCODE, 1, "glass.tone moved on the wire");
+    }
+}

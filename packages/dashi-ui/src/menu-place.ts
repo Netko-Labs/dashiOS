@@ -6,6 +6,7 @@
  * place first; its width is measured once it is.
  */
 
+import { place } from "@mirinjs/metal-ui/behaviors";
 import { RADIUS } from "./theme/measures.ts";
 
 /**
@@ -101,17 +102,13 @@ export function menuMaxWidth(own: number | undefined, room: number): number | un
  * (0 when not known yet: nothing to keep inside). With `flip`, a menu that
  * would run off the right or the bottom opens to the left of or above the
  * point; without it (a pop-up button's menu, over its button), it only slides in.
+ * Each way is metal-ui's `place`, from the point with no gap, `MENU.margin` from
+ * the window's edges.
  */
 export function placeMenu(at: { x: number; y: number }, size: Size, room: Size, flip = true): { x: number; y: number } {
-  return { x: Math.round(axis(at.x, size.width, room.width, flip)), y: Math.round(axis(at.y, size.height, room.height, flip)) };
-}
-
-function axis(start: number, length: number, room: number, flip: boolean): number {
-  if (room <= 0) return start;
-  const last = room - MENU.margin;
-  if (start + length <= last) return Math.max(start, MENU.margin);
-  if (flip && start - length >= MENU.margin) return start - length;
-  return Math.max(MENU.margin, last - length);
+  const from = (side: "right" | "bottom") =>
+    place({ anchor: { x: at.x, y: at.y, width: 0, height: 0 }, size, room, side, align: "start", offset: 0, margin: MENU.margin, flip });
+  return { x: from("right").x, y: from("bottom").y };
 }
 
 /**

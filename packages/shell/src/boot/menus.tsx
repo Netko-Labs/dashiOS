@@ -7,7 +7,7 @@
 import { setControlMotion } from "@dashi/ui";
 import type { Compositor } from "../compositor/index.ts";
 import { AutoRefresh, MirrorStore, rateOnPower } from "../display-config/index.ts";
-import { bottomInset, dockSign, setAndonMotion } from "../dock/index.ts";
+import { bottomInset, dockSign } from "../dock/index.ts";
 import { startLostCardWatch } from "../graphics/index.ts";
 import { KeepAwakePopover, type KeepAwakeSource } from "../keepawake/index.ts";
 import { type Laptop, laptopEntries, startLaptop } from "../laptop/index.ts";
@@ -16,15 +16,14 @@ import { extraEntries, type Menus, namePopoverFloor, type StatusMenuAction, star
 import type { Notifications } from "../notifications/index.ts";
 import { chargeTarget, powerOffReason } from "../power/index.ts";
 import type { App } from "../shared/apps/index.ts";
-import { setIconMotion } from "../shared/icons/index.ts";
 import { isPaneId } from "../shared/settings/index.ts";
 import { startAppMixer } from "../sound/index.ts";
-import { MENU_BAR_HEIGHT } from "../theme.ts";
+import { barHeightNow } from "../theme.ts";
 import { DEFAULT_WALLPAPER_MODE, inUse } from "../wallpaper/index.ts";
 import type { Catalog, Programs } from "./apps.ts";
 import type { Arranging, Desktops } from "./desktop.ts";
 import { agentsPanelWithTasks } from "./lib/bar-sources.ts";
-import type { Look } from "./look.ts";
+import { followBatterySaver, type Look } from "./look.ts";
 import type { Switches } from "./notices.ts";
 import type { LateParts } from "./parts.ts";
 import type { Late, Services } from "./services.ts";
@@ -84,18 +83,15 @@ export function startMachine(needs: MachineNeeds): Machine {
   });
   late.set("laptop", laptop);
   services.add("laptop", () => laptop.close());
-  // Battery saver keeps glass, the wallpaper only behind it (glass-style.ts, D723).
-  const followSaver = () => needs.look.glass?.set({ batterySaver: laptop.modes.getSnapshot().effective?.mode === "low-power" });
+  // Battery saver keeps glass, the wallpaper only behind it, and every breath still (look.ts).
+  const followSaver = () => followBatterySaver(needs.look, laptop.modes.getSnapshot().effective?.mode === "low-power");
   followSaver();
-  services.add("glass on battery saver", laptop.modes.subscribe(followSaver));
+  services.add("glass and breaths on battery saver", laptop.modes.subscribe(followSaver));
   // An applet's pick of the power mode is the same as one in Control Center.
   needs.programs.appletPower.connect(laptop.modes);
   const autoRefresh = late.set("autoRefresh", startAutoRefresh(needs));
-  // Control Center's tiles step their corners and pages only while Reduce Motion is off (@dashi/ui panel/motion.ts);
-  // so do the icons' running fade (Hotaru, IC-5) and Andon's lamps (AN-4).
+  // Control Center's tiles step their corners and pages only while Reduce Motion is off (@dashi/ui panel/motion.ts).
   setControlMotion(() => needs.look.state.reduceMotion);
-  setIconMotion(() => needs.look.state.reduceMotion);
-  setAndonMotion(() => needs.look.state.reduceMotion);
   const chargeLimit = (): number | null => {
     if (!laptop.store.getSnapshot().knobs.has("charge-limit")) return null;
     const target = chargeTarget(settingsStore.getSnapshot().data.power, new Date()).percent;
@@ -218,6 +214,7 @@ export function startBarMenus(needs: MenusNeeds): BarMenus {
     arranger: needs.arranging.arranger,
     ...(needs.desktops.spaces ? { desktops: needs.desktops.spaces.controller } : {}),
     system: system.system.store,
+    screens: system.system.monitors,
     brightnessChanged: system.system.brightnessChanged,
     notifications: needs.notifications.store,
     wifi: needs.radios.wifi,
@@ -292,7 +289,7 @@ function OverflowRowFor({ menus, programs, system, right, keys, close, escape }:
             if (rows.length > 0) void menus.controller.toggleStatusMenu(extra.key, at, extraEntries(extra.key, rows), name, output);
           }),
         // The row's surface starts under the bar; the item is told where it is on the screen.
-        activate: (extra, x, y) => extras.activate(extra.key, x, y + MENU_BAR_HEIGHT, output),
+        activate: (extra, x, y) => extras.activate(extra.key, x, y + barHeightNow(), output),
         controlCenter: (page) => void menus.controller.toggleControlCenter(name, page, output),
       }}
     />

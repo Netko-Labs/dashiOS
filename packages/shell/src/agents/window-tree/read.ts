@@ -24,8 +24,8 @@ export const NO_TREES = "Reading windows as elements isn't available here; take 
 /** Why a window is the person's, in the words a model reads. */
 export function personWords(why: PersonOnly, id: number): string {
   const what = {
-    setup: "the Setup Assistant",
-    vault: "System Settings showing the person's passwords",
+    setup: "Welcome",
+    vault: "Settings showing the person's passwords",
     "handed-over": "handed to the person (hand_over) until they press Done",
     consent: "one of Dashi's own sheets, asking the person",
   }[why];

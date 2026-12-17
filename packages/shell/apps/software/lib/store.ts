@@ -1,5 +1,5 @@
 /**
- * Software's state, outside the views: what is installed, which updates wait
+ * Packages' state, outside the views: what is installed, which updates wait
  * (apps and the system), the queue of changes, and the last error. Views read
  * it with `useSyncExternalStore`. Nothing here installs or updates by itself:
  * every change starts from a person's click, and checking for updates only

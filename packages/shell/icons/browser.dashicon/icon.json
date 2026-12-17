@@ -2,119 +2,185 @@
   "format": "dashicon/1",
   "id": "dev.dashi.browser",
   "name": "Browser",
-  "idea": "Helium, Dashi's browser: its own six-armed asterisk, the same arms and proportions, as a solid mass (until GA, by the owner's leave).",
-  "system": "nyuhaku",
-  "tile": "sapphire",
-  "layers": [
+  "idea": "Helium, Dashi's browser: its own asterisk, six tapered arms with pointed ends about a round hub, in blue (Helium's), each arm light at its point and deeper at the hub, on milk. Third-party: its maker's mark in v2 style (D851, D1481).",
+  "system": "v2",
+  "colour": "blue",
+  "tile": "milk",
+  "shapes": [
     {
-      "name": "Asterisk",
-      "glyph": [
-        {
-          "poly": [
-            [567.637, 759.163],
-            [512, 800],
-            [456.363, 759.163],
-            [481.645, 564.308],
-            [324.549, 683.496],
-            [261.161, 656],
-            [268.901, 587.679],
-            [451.275, 512],
-            [268.901, 436.321],
-            [261.161, 368],
-            [324.549, 340.505],
-            [481.645, 459.692],
-            [456.363, 264.837],
-            [512, 224],
-            [567.637, 264.837],
-            [542.355, 459.692],
-            [699.451, 340.505],
-            [762.839, 368],
-            [755.1, 436.321],
-            [572.725, 512],
-            [755.1, 587.679],
-            [762.839, 656],
-            [699.451, 683.496],
-            [542.355, 564.308]
-          ],
-          "note": "Helium's own polygon (helium.computer), 576 tall"
-        }
-      ]
+      "path": "M465.55 521L448.77 254.7L512 186.79L575.23 254.7L558.45 521Z",
+      "fill": {
+        "light": ["blue.night", "blue.night/day"],
+        "dark": "blue.night"
+      },
+      "rotate": [0, 512, 512],
+      "note": "an arm, light at its point and deeper at the hub (the board's gradient turns with each arm)"
+    },
+    {
+      "path": "M465.55 521L448.77 254.7L512 186.79L575.23 254.7L558.45 521Z",
+      "fill": {
+        "light": ["blue.night", "blue.night/day"],
+        "dark": "blue.night"
+      },
+      "rotate": [60, 512, 512]
+    },
+    {
+      "path": "M465.55 521L448.77 254.7L512 186.79L575.23 254.7L558.45 521Z",
+      "fill": {
+        "light": ["blue.night", "blue.night/day"],
+        "dark": "blue.night"
+      },
+      "rotate": [120, 512, 512]
+    },
+    {
+      "path": "M465.55 521L448.77 254.7L512 186.79L575.23 254.7L558.45 521Z",
+      "fill": {
+        "light": ["blue.night", "blue.night/day"],
+        "dark": "blue.night"
+      },
+      "rotate": [180, 512, 512]
+    },
+    {
+      "path": "M465.55 521L448.77 254.7L512 186.79L575.23 254.7L558.45 521Z",
+      "fill": {
+        "light": ["blue.night", "blue.night/day"],
+        "dark": "blue.night"
+      },
+      "rotate": [240, 512, 512]
+    },
+    {
+      "path": "M465.55 521L448.77 254.7L512 186.79L575.23 254.7L558.45 521Z",
+      "fill": {
+        "light": ["blue.night", "blue.night/day"],
+        "dark": "blue.night"
+      },
+      "rotate": [300, 512, 512]
+    },
+    {
+      "circle": [512, 512, 79],
+      "fill": {
+        "light": "blue.night/day",
+        "dark": "blue.night"
+      },
+      "note": "the hub"
     }
   ],
   "sizes": {
-    "16": {
-      "layers": [
+    "32": {
+      "shapes": [
         {
-          "name": "Asterisk",
-          "glyph": [
-            {
-              "poly": [
-                [9.186, 12.291],
-                [8, 13],
-                [6.814, 12.291],
-                [7.253, 9.289],
-                [4.855, 11.168],
-                [3.645, 10.5],
-                [3.67, 9.123],
-                [6.506, 8],
-                [3.67, 6.877],
-                [3.645, 5.5],
-                [4.855, 4.832],
-                [7.253, 6.711],
-                [6.814, 3.709],
-                [8, 3],
-                [9.186, 3.709],
-                [8.747, 6.711],
-                [11.145, 4.832],
-                [12.355, 5.5],
-                [12.33, 6.877],
-                [9.494, 8],
-                [12.33, 9.123],
-                [12.355, 10.5],
-                [11.145, 11.168],
-                [8.747, 9.289]
-              ],
-              "note": "Helium's polygon, 10 tall, each arm 0.22 px fuller"
-            }
-          ]
+          "path": "M14.43 16.28L13.85 7.95L16 5.86L18.15 7.95L17.57 16.28Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [0, 16, 16]
+        },
+        {
+          "path": "M14.43 16.28L13.85 7.95L16 5.86L18.15 7.95L17.57 16.28Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [60, 16, 16]
+        },
+        {
+          "path": "M14.43 16.28L13.85 7.95L16 5.86L18.15 7.95L17.57 16.28Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [120, 16, 16]
+        },
+        {
+          "path": "M14.43 16.28L13.85 7.95L16 5.86L18.15 7.95L17.57 16.28Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [180, 16, 16]
+        },
+        {
+          "path": "M14.43 16.28L13.85 7.95L16 5.86L18.15 7.95L17.57 16.28Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [240, 16, 16]
+        },
+        {
+          "path": "M14.43 16.28L13.85 7.95L16 5.86L18.15 7.95L17.57 16.28Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [300, 16, 16]
+        },
+        {
+          "circle": [16, 16, 2.56],
+          "fill": {
+            "light": "blue.night/day",
+            "dark": "blue.night"
+          }
         }
       ]
     },
-    "32": {
-      "layers": [
+    "16": {
+      "shapes": [
         {
-          "name": "Asterisk",
-          "glyph": [
-            {
-              "poly": [
-                [17.967, 23.938],
-                [16, 25.25],
-                [14.033, 23.938],
-                [14.845, 17.992],
-                [10.069, 21.664],
-                [7.944, 20.625],
-                [8.103, 18.275],
-                [13.69, 16],
-                [8.103, 13.725],
-                [7.944, 11.375],
-                [10.069, 10.336],
-                [14.845, 14.008],
-                [14.033, 8.062],
-                [16, 6.75],
-                [17.967, 8.062],
-                [17.155, 14.008],
-                [21.931, 10.336],
-                [24.056, 11.375],
-                [23.898, 13.725],
-                [18.31, 16],
-                [23.898, 18.275],
-                [24.056, 20.625],
-                [21.931, 21.664],
-                [17.155, 17.992]
-              ],
-              "note": "Helium's polygon, 18.5 tall, each arm 0.18 px fuller"
-            }
-          ]
+          "path": "M7.07 8.14L6.71 3.97L8 2.95L9.29 3.97L8.93 8.14Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [0, 8, 8]
+        },
+        {
+          "path": "M7.07 8.14L6.71 3.97L8 2.95L9.29 3.97L8.93 8.14Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [60, 8, 8]
+        },
+        {
+          "path": "M7.07 8.14L6.71 3.97L8 2.95L9.29 3.97L8.93 8.14Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [120, 8, 8]
+        },
+        {
+          "path": "M7.07 8.14L6.71 3.97L8 2.95L9.29 3.97L8.93 8.14Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [180, 8, 8]
+        },
+        {
+          "path": "M7.07 8.14L6.71 3.97L8 2.95L9.29 3.97L8.93 8.14Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [240, 8, 8]
+        },
+        {
+          "path": "M7.07 8.14L6.71 3.97L8 2.95L9.29 3.97L8.93 8.14Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [300, 8, 8]
+        },
+        {
+          "circle": [8, 8, 1.44],
+          "fill": {
+            "light": "blue.night/day",
+            "dark": "blue.night"
+          }
         }
       ]
     }

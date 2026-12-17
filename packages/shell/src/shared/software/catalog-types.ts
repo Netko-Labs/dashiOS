@@ -1,4 +1,4 @@
-/** The Store's one catalog on this computer: an app or a command-line tool, and every source that has it. */
+/** Packages' one catalog on this computer: an app or a command-line tool, and every source that has it. */
 
 import type { Source } from "./sources.ts";
 

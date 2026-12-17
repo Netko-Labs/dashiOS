@@ -14,6 +14,7 @@ export const LOOK: LockLookState = {
   reduceTransparency: false,
   photo: false,
   status: { layout: "EN", network: null },
+  access: { textSize: 1, increaseContrast: false, reduceTransparency: false, reduceMotion: false },
 };
 
 export interface LockRun {
@@ -30,7 +31,14 @@ export interface LockRun {
 
 /** A laptop's lock (1097 × 686) in `dark` or Light, with an 86 % battery, laid out by the host. */
 export async function renderLock(
-  options: { dark?: boolean; look?: Partial<LockLookState>; submit?: (password: string) => Promise<"right" | "wrong"> } = {},
+  options: {
+    dark?: boolean;
+    look?: Partial<LockLookState>;
+    submit?: (password: string) => Promise<"right" | "wrong">;
+    access?: (change: Partial<LockLookState["access"]>) => void;
+    /** The clock's colours; by default a wallpaper that can't be read (mauve's glass, no plate). */
+    colours?: ClockColours;
+  } = {},
 ): Promise<LockRun> {
   const areas = { count: 0 };
   const system = { battery: { percent: 86, state: "discharging" as const, minutesLeft: 190 } };
@@ -47,10 +55,12 @@ export async function renderLock(
   const scene = new LockScene();
   const state = { ...LOOK, ...options.look };
   const look = { subscribe: () => () => {}, getSnapshot: () => state };
-  const colours = new ClockColours(
-    () => ({ still: { image: "/nowhere.png" }, photo: false }),
-    async () => null,
-  );
+  const colours =
+    options.colours ??
+    new ClockColours(
+      () => ({ still: { image: "/nowhere.png" }, photo: false }),
+      async () => null,
+    );
   const root = render(
     <Appearance dark={options.dark ?? false}>
       <LockScreen
@@ -63,6 +73,7 @@ export async function renderLock(
         onSubmit={options.submit ?? (async () => "wrong")}
         waitMs={() => 0}
         onPower={() => {}}
+        {...(options.access ? { onAccess: options.access } : {})}
       />
     </Appearance>,
     transport,

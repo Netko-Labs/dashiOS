@@ -1,0 +1,118 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.emoji",
+  "name": "Emoji",
+  "idea": "A smiling face in yellow on milk: two pill eyes and one smile, cut out of the face (espresso by day, the tile's own black by night, so nothing black sits on the colour; D1568).",
+  "system": "v2",
+  "colour": "yellow",
+  "tile": "milk",
+  "shapes": [
+    {
+      "circle": [512, 512, 312],
+      "fill": {
+        "light": ["yellow.day", "yellow.mid"],
+        "dark": ["yellow.night", "yellow.day"]
+      },
+      "note": "the face"
+    },
+    {
+      "rect": [362, 392, 422, 492],
+      "corner": "pill",
+      "fill": {
+        "light": "espresso",
+        "dark": "blackCoffee"
+      },
+      "note": "eyes"
+    },
+    {
+      "rect": [602, 392, 662, 492],
+      "corner": "pill",
+      "fill": {
+        "light": "espresso",
+        "dark": "blackCoffee"
+      }
+    },
+    {
+      "line": "M372 586 Q512 726 652 586",
+      "stroke": {
+        "light": "espresso",
+        "dark": "blackCoffee"
+      },
+      "weight": 52,
+      "note": "the smile"
+    }
+  ],
+  "sizes": {
+    "32": {
+      "shapes": [
+        {
+          "circle": [16.0, 16.0, 9.75],
+          "fill": {
+            "light": ["yellow.day", "yellow.mid"],
+            "dark": ["yellow.night", "yellow.day"]
+          }
+        },
+        {
+          "rect": [11.0, 12.25, 13.5, 15.5],
+          "corner": "pill",
+          "fill": {
+            "light": "espresso",
+            "dark": "blackCoffee"
+          }
+        },
+        {
+          "rect": [18.5, 12.25, 21.0, 15.5],
+          "corner": "pill",
+          "fill": {
+            "light": "espresso",
+            "dark": "blackCoffee"
+          }
+        },
+        {
+          "line": "M11.5 18.25 Q16 22.75 20.5 18.25",
+          "stroke": {
+            "light": "espresso",
+            "dark": "blackCoffee"
+          },
+          "weight": 2.27
+        }
+      ]
+    },
+    "16": {
+      "shapes": [
+        {
+          "circle": [8.0, 8.0, 5.0],
+          "fill": {
+            "light": ["yellow.day", "yellow.mid"],
+            "dark": ["yellow.night", "yellow.day"]
+          }
+        },
+        {
+          "rect": [5.5, 6.0, 7.0, 7.75],
+          "corner": "pill",
+          "fill": {
+            "light": "espresso",
+            "dark": "blackCoffee"
+          }
+        },
+        {
+          "rect": [9.0, 6.0, 10.5, 7.75],
+          "corner": "pill",
+          "fill": {
+            "light": "espresso",
+            "dark": "blackCoffee"
+          }
+        },
+        {
+          "line": "M5.75 9.25 Q8 11.25 10.25 9.25",
+          "stroke": {
+            "light": "espresso",
+            "dark": "blackCoffee"
+          },
+          "weight": 1.5
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

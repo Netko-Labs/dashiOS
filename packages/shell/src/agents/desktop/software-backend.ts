@@ -1,5 +1,5 @@
 /**
- * What the agents' software tools share: the backend (the Store's catalogs
+ * What the agents' software tools share: the backend (Packages' catalogs
  * and package tools, or a test's fakes), whether one of them is installing
  * or updating now (one at a time), and how long a call waits for the work.
  */
@@ -44,7 +44,7 @@ export const busy = { working: false };
 
 export const unavailable = (error: unknown): ToolResult => {
   if (error instanceof CatalogError) return toolError(error.message);
-  return toolError(error instanceof Error ? tidy(error.message, 300) : "Software could not do that.");
+  return toolError(error instanceof Error ? tidy(error.message, 300) : "Packages could not do that.");
 };
 
 export const installedIds = async (b: SoftwareBackend): Promise<Set<string>> => {

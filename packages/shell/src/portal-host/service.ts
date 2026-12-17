@@ -6,7 +6,7 @@
  * computer awake. Without a session bus, it says so and the shell goes on.
  */
 
-import { type InhibitStore, SCREENSAVER, SCREENSAVER_PATHS, type ScreenSaverHost, screenSaverInterface } from "../inhibit/index.ts";
+import { type Hold, type InhibitStore, SCREENSAVER, SCREENSAVER_PATHS, type ScreenSaverHost, screenSaverInterface } from "../inhibit/index.ts";
 import {
   BUS_NAME,
   BUS_PATH,
@@ -17,6 +17,7 @@ import {
   getNameOwner,
   type InterfaceSpec,
   NameFlags,
+  nameHasOwner,
   requestName,
 } from "../shared/dbus/index.ts";
 import { PORTAL_BACKEND, PORTAL_HOST, SHELL_NAME, SHELL_PATH } from "../shared/portal-host/index.ts";
@@ -28,6 +29,8 @@ export interface PortalHostDeps {
   expectSheet(title: string, parent: string): boolean;
   /** Pin the launcher `appId` installs next. */
   addToDock(appId: string, name: string): void;
+  /** The apps' holds the shell before this one kept (inhibit/kept.ts): taken back for callers still on the bus. */
+  kept?: readonly Hold[];
 }
 
 export interface PortalHost {
@@ -80,6 +83,18 @@ export function portalHostInterface(deps: PortalHostDeps, isPortal: (sender: str
   };
 }
 
+/** The holds of a shell before this one, for callers still on the bus (once NameOwnerChanged is followed, so none slips by). */
+async function takeBack(connection: DBusConnection, deps: PortalHostDeps): Promise<void> {
+  const kept = deps.kept ?? [];
+  if (kept.length === 0) return;
+  const owners = [...new Set(kept.map((hold) => hold.owner))];
+  const alive = new Set<string>();
+  await Promise.all(owners.map(async (owner) => (await nameHasOwner(connection, owner).catch(() => false)) && alive.add(owner)));
+  const back = kept.filter((hold) => alive.has(hold.owner));
+  deps.store.restore(back);
+  console.error(`dashi-shell: keep awake: ${back.length} of ${kept.length} apps' holds back after the shell restarted`);
+}
+
 export async function startPortalHost(deps: PortalHostDeps, options: ConnectOptions = {}): Promise<PortalHost | null> {
   let connection: DBusConnection;
   try {
@@ -114,6 +129,7 @@ export async function startPortalHost(deps: PortalHostDeps, options: ConnectOpti
       if (typeof name === "string" && name.startsWith(":") && owner === "") deps.store.releaseOwner(name);
     })
     .catch((error) => console.error("dashi-shell: holds will outlive the apps that die:", error instanceof Error ? error.message : error));
+  await takeBack(connection, deps);
   for (const name of [SHELL_NAME, SCREENSAVER]) {
     const result = await requestName(connection, name, NameFlags.doNotQueue).catch(() => "exists" as const);
     if (result !== "primary" && result !== "already-owner") console.error(`dashi-shell: ${name} is owned by another program; it keeps it`);

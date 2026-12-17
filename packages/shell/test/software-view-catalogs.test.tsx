@@ -1,4 +1,4 @@
-// Software's window on a stand-in for the Metal host: Flathub from fixtures, flatpak and pkcon faked
+// Packages' window on a stand-in for the Metal host: Flathub from fixtures, flatpak and pkcon faked
 // (nothing is installed anywhere), and the applets from a test catalog signed with throwaway keys.
 
 import { expect, test } from "bun:test";

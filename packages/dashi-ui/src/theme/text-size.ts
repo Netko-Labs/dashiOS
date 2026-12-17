@@ -32,6 +32,11 @@ export function useTextSize(): number {
   return useSyncExternalStore(source.subscribe, source.textSize);
 }
 
+/** The text size now, outside a component (a surface sized when it opens: the menu bar, D1165). */
+export function currentTextSize(): number {
+  return source.textSize();
+}
+
 /** A measure at text size `size`, in whole pixels (type and the rows that hold it). */
 export function scaled(px: number, size: number): number {
   return Math.round(px * size);

@@ -23,6 +23,11 @@ uniform vec4 keel;
 // and bottom.
 uniform vec4 clip;
 uniform vec2 clip_radii;
+// A maximized window's corner the pane hugs (hug.rs): its arc's centre and radius (pane
+// coordinates; radius 0: none). The glass shows only outside the arc, the hairline along it.
+uniform vec3 hug;
+// Where the hairline under the pane runs (pane x, from and to): it stops at the hugged corners.
+uniform vec2 keel_span;
 
 float grain(vec2 p) {
     return fract(sin(dot(floor(p), vec2(12.9898, 78.233))) * 43758.5453);
@@ -121,11 +126,23 @@ void main() {
     float inside = clamp(0.5 - d, 0.0, 1.0);
     // The rim: a band `lift.z` wide inside the edge, light from above.
     float band = inside - clamp(0.5 - d - lift.z, 0.0, 1.0);
+    // The hairline: a band `lift.w` wide outside it, under the pane only along `keel_span`.
+    float outside = clamp(0.5 - d + lift.w, 0.0, 1.0) - inside;
+    if (p.y > pane.w && (p.x < keel_span.x || p.x > keel_span.y)) {
+        outside = 0.0;
+    }
+    if (hug.z > 0.0) {
+        // `t`: how far into the window, from its edge. The glass is where the window is cut
+        // (1 - its coverage), the hairline on its edge pixels, as the bar's is on its first row.
+        float t = hug.z - distance(p, hug.xy);
+        float out_of = clamp(0.5 - t, 0.0, 1.0);
+        outside = inside * (clamp(0.5 - t + lift.w, 0.0, 1.0) - out_of);
+        inside *= out_of;
+        band = 0.0;
+    }
     float t = clamp(p.y / max(pane.w, 1.0), 0.0, 1.0);
     vec4 rim = t < 0.5 ? mix(rim_top, rim_mid, t * 2.0) : mix(rim_mid, rim_bot, t * 2.0 - 1.0);
     rgb = clamp(rgb, 0.0, 1.0) * (1.0 - rim.a * band) + rim.rgb * band;
-    // The hairline: a band `lift.w` wide outside it.
-    float outside = clamp(0.5 - d + lift.w, 0.0, 1.0) - inside;
     vec4 color = vec4(rgb, 1.0) * inside + keel * outside;
     if (clip.z > 0.0) {
         float r = p.y < clip.y + clip.w * 0.5 ? clip_radii.x : clip_radii.y;

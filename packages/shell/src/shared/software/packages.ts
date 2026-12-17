@@ -1,5 +1,5 @@
 /**
- * The Store's hands for packages and sources (D322): installing and removing
+ * Packages' hands for packages and sources (D322): installing and removing
  * an RPM from the source the person chose, updating Dashi's own packages
  * apart from Fedora's, and turning a source on or off. Everything goes
  * through PackageKit (`pkcon`, whose dnf5 backend is what Fedora 44 ships

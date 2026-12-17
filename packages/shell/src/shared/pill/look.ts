@@ -30,7 +30,8 @@ const GLYPHS: Readonly<Record<PersonaGlyph, string>> = {
 
 /** As the pane's buttons are called. */
 export const GLYPH_NAMES: Readonly<Record<PersonaGlyph, string>> = {
-  spark: "Spark",
+  // Its id stays "spark" in settings.json; it draws the agents' pointer now (D1135).
+  spark: "Pointer",
   bowl: "Bowl",
   dot: "Dot",
   moon: "Moon",

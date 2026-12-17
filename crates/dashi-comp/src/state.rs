@@ -46,6 +46,8 @@ pub(crate) struct Dashi {
     pub wakes: crate::wakes::Wakes,
     /// The scale title bars are drawn at for the view being built (wm/decor.rs).
     pub decor_scale: i32,
+    /// A timer reads what is under unified windows' lights (wm/lights_ink.rs).
+    pub lights_reading: bool,
     pub socket_name: OsString,
     pub display_handle: DisplayHandle,
     pub loop_handle: LoopHandle<'static, Dashi>,
@@ -100,6 +102,8 @@ pub(crate) struct Dashi {
     pub spaces: crate::wm::Spaces,
     /// Live pictures the shell placed (`space-previews`, `window-thumbnails`).
     pub thumbnails: crate::render::thumbnails::Thumbnails,
+    /// The held screens and windows (`freeze`), while the shell selects over them.
+    pub frozen: crate::render::frozen::Holds,
     /// The window held in a move grab, which goes along when the Space changes.
     pub held: Option<crate::wm::WindowId>,
     /// A window the shell asked to carry across the next switch
@@ -121,6 +125,8 @@ pub(crate) struct Dashi {
     pub chrome_style: ChromeStyle,
     /// The depth between windows (`window-style`; render/depth/).
     pub window_style: crate::render::depth::Style,
+    /// The windows the shell rings whatever has the keyboard (`window-rings`; render/depth/rings.rs).
+    pub window_rings: Vec<(crate::wm::WindowId, crate::render::depth::style::Line)>,
     pub chrome_objects: Vec<(WlSurface, ChromeObject)>,
     pub cursor_status: CursorImageStatus,
     /// The icon a client gave the drag it started (wl_data_device.start_drag),
@@ -178,6 +184,8 @@ impl Dashi {
     pub(crate) fn after_dispatch(&mut self) {
         self.follow_sheets();
         self.space.refresh();
+        // Screens come and go, and windows cross between them: each Space's row follows (wm/spaces/screens.rs).
+        self.follow_screens();
         // A still pointer over a window that moved or went: the surface under it now (input/follow.rs).
         self.follow_pointers();
         self.popups.cleanup();
@@ -188,9 +196,10 @@ impl Dashi {
         }
         self.ipc.flush();
         // Anything but a screen's frame timer: sleeping screens look again (wakes.rs).
+        let aimed = self.wakes.take_aimed();
         let woke = self.wakes.turn_ended();
-        if woke != crate::wakes::Woke::Frames {
-            crate::backend::udev::wake_screens(self, woke);
+        if woke != crate::wakes::Woke::Frames || !aimed.is_empty() {
+            crate::backend::udev::wake_screens(self, woke, &aimed);
         }
     }
 }

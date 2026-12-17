@@ -1,43 +1,81 @@
 /**
- * One of Dashi's icons, drawn (design.html IC-1, IC-5, IC-6): its picture for the mode in use, laid so the tile fills
- * the box it is given (its shadow and its light reach past the box), and while its app runs the running picture
- * cross-faded over it (240 ms in, 180 ms out). Each picture is a file the host rasterizes once (files.ts).
+ * One of Dashi's icons, drawn (design.html IC-1, IC-6): its picture for the mode in use, laid so the tile fills the box
+ * it is given (its shadow reaches past the box). One still picture per mode, running or not (IC-5, D1410). Each picture
+ * is a file the host rasterizes once (files.ts); a box that changes size (the Dock's magnification) names the largest
+ * it is drawn at, `pictureSize`, so one file serves every size and the GPU scales it (D1414). Calendar's shows today's
+ * date, so it is drawn again at midnight (IC2-7). By night the tile's edge (IC2-8) is one device pixel wide: the
+ * picture is drawn for the side it rests at (`restSize`) on the window's scale, as its host says it (D1501).
  */
 
 import { useDark } from "@dashi/ui";
-import { Image, View } from "@mirinjs/metal";
+import { Image, useWindowScale, View } from "@mirinjs/metal";
+import { useEffect, useState } from "react";
 import { iconFile } from "./files.ts";
-import { useLitFade } from "./lib/fade.ts";
-import { drawingOf, frameOf } from "./pictures.ts";
+import { drawingOf, frameOf, showsDate } from "./pictures.ts";
+import { dashicon } from "./set.ts";
 import type { IconLook } from "./types.ts";
+
+/** The scale the edge is drawn for until the window's host says its own (an older host never does; D1501). */
+const UNSAID_SCALE = 2;
+
+/** The tile's side in device pixels, to the half pixel, so a picture serves every box that rounds alike. */
+const deviceSideOf = (points: number, scale: number): number => Math.round(points * scale * 2) / 2;
+
+/** A little past midnight, so a timer that fires early still sees the new day. */
+const PAST_MIDNIGHT_MS = 1000;
+
+/** Today's day of the month, a new render at each midnight while `live` (Calendar's icon, IC2-7); else undefined. */
+function useDay(live: boolean): number | undefined {
+  const [day, setDay] = useState(() => new Date().getDate());
+  useEffect(() => {
+    if (!live) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const schedule = (): void => {
+      const now = new Date();
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+      timer = setTimeout(
+        () => {
+          setDay(new Date().getDate());
+          schedule();
+        },
+        midnight - now.getTime() + PAST_MIDNIGHT_MS,
+      );
+    };
+    schedule();
+    return () => clearTimeout(timer);
+  }, [live]);
+  return live ? day : undefined;
+}
 
 export interface DashiIconProps {
   /** The icon's key: `files` for `files.dashicon`. */
   name: string;
   /** The tile's side (a bare glyph's box), in points. */
   size: number;
-  /** Its app runs (the Trash: it holds something): Hotaru's reflection. */
-  lit?: boolean;
+  /** The largest side it is drawn at, when it changes size: its picture is drawn for that and scaled. `size` when left out. */
+  pictureSize?: number;
+  /** The side it rests at, when it changes size (the Dock's magnification): its edge is one device pixel there. `size` when left out. */
+  restSize?: number;
   /** Over its own ground (the default), on the Dock's glass, or the glyph alone (the taskbar). */
   host?: IconLook["host"];
   opacity?: number;
 }
 
-export function DashiIcon({ name, size, lit = false, host = "solid", opacity = 1 }: DashiIconProps) {
+export function DashiIcon({ name, size, pictureSize = size, restSize = size, host = "solid", opacity = 1 }: DashiIconProps) {
   const mode = useDark() ? "dark" : "light";
-  const shown = useLitFade(lit);
-  const { side, offset } = frameOf(drawingOf({ host, size }).drawing, size);
-  const place = { position: "absolute", left: offset, top: offset, width: side, height: side } as const;
-  const picture = (on: boolean, share: number) => (
-    <View style={place}>
-      <Image source={iconFile(name, { mode, lit: on, host, size })} style={{ width: side, height: side, opacity: share }} />
-    </View>
-  );
-  // At rest one picture; between, each at its share, so neither the shadow nor the milk doubles.
+  const scale = useWindowScale() ?? UNSAID_SCALE;
+  const edged = mode === "dark" ? { deviceSide: deviceSideOf(restSize, scale) } : {};
+  const known = dashicon(name);
+  const day = useDay(known !== null && showsDate(known));
+  const { side, offset } = frameOf(drawingOf({ host, size: pictureSize }).drawing, size);
   return (
     <View style={{ width: size, height: size, opacity }}>
-      {shown < 1 ? picture(false, 1 - shown) : null}
-      {shown > 0 ? picture(true, shown) : null}
+      <View style={{ position: "absolute", left: offset, top: offset, width: side, height: side }}>
+        <Image
+          source={iconFile(name, { mode, host, size: pictureSize, ...edged, ...(day === undefined ? {} : { day }) })}
+          style={{ width: side, height: side }}
+        />
+      </View>
     </View>
   );
 }

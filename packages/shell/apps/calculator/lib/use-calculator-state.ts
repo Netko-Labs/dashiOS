@@ -6,6 +6,7 @@
  * is the shell's to remember (decisions.md D534).
  */
 
+import { currentTextSize } from "@dashi/ui";
 import { type Dispatch, type SetStateAction, useEffect, useReducer, useRef, useState } from "react";
 import type { Size } from "../../kit/index.ts";
 import { leastSize } from "./layout.ts";
@@ -33,7 +34,7 @@ export function useCalculatorState(remembered: Remembered, locale: NumberLocale,
   const [state, dispatch] = useReducer(calculate, remembered.tape, initialState);
   const [showsTape, setShowsTape] = useState(remembered.showsTape);
   // What the window opened at, until the window says (the root's layout, on every change).
-  const [size, setSize] = useState<Size>(() => leastSize(remembered.showsTape));
+  const [size, setSize] = useState<Size>(() => leastSize(remembered.showsTape, currentTextSize()));
 
   useEffect(() => {
     if (state.lit === null) return;

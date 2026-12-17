@@ -57,6 +57,8 @@ export type MenuAction =
   | { kind: "focus"; window: number }
   | { kind: "help" }
   | { kind: "shortcuts" }
+  /** The agents' panel, its list with keys (⌥❖A; agents-panel/). */
+  | { kind: "agents" }
   /** An app's own row: the app is told (app-menus/). */
   | { kind: "app-item"; pid: number; id: string; personOnly?: true };
 

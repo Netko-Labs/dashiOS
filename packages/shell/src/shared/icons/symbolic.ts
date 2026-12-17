@@ -12,7 +12,7 @@ import { dashicon, keyOfThemeName } from "./set.ts";
 export interface Symbolic {
   /** The symbolic glyph's SVG, drawn in `currentColor`. */
   svg: string;
-  /** The colour its tile names (IC-4). */
+  /** The colour its tile names (IC-4), or a v2 icon's own colour (IC2-2). */
   colour: RistrettoName;
 }
 
@@ -20,5 +20,5 @@ export interface Symbolic {
 export function symbolicOf(source: string): Symbolic | null {
   const key = dashiconKey(source) ?? keyOfThemeName(source);
   const icon = key ? dashicon(key) : null;
-  return icon ? { svg: icon.symbolicSvg, colour: icon.tile } : null;
+  return icon ? { svg: icon.symbolicSvg, colour: icon.system === "v2" ? icon.colour : icon.tile } : null;
 }

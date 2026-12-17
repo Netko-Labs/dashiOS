@@ -10,7 +10,7 @@ import { LimitBar } from "../src/panel/parts.tsx";
 import { SliderTile } from "../src/panel/slider-tile.tsx";
 import { RoundTile, TILE, WideTile } from "../src/panel/tiles.tsx";
 import { Switch } from "../src/switch.tsx";
-import { Appearance } from "../src/theme/appearance.ts";
+import { Appearance, setAppearanceSource } from "../src/theme/appearance.ts";
 import { DARK_CONTROLS, LIGHT_CONTROLS } from "../src/theme/controls.ts";
 import { ON_COLOUR, toneOf } from "../src/theme/tones.ts";
 import { noop } from "./support/controls-view.ts";
@@ -30,7 +30,7 @@ test("a wide tile: a switch when its knob toggles, its knob on in its pane's col
     </View>,
   );
   expect(node("wide-on")?.props).toMatchObject({ background: LIGHT_CONTROLS.off, access: { role: "button", label: "Wi-Fi" } });
-  expect(node("wide-on-knob")?.props).toMatchObject({ background: toneOf("sapphire", false).tile, access: { role: "switch", label: "Wi-Fi", checked: true } });
+  expect(node("wide-on-knob")?.props).toMatchObject({ background: toneOf("sapphire", false).knob, access: { role: "switch", label: "Wi-Fi", checked: true } });
   expect(JSON.stringify(node("wide-on-knob"))).toContain(`"color":"${ON_COLOUR}"`);
   // An applet's tile has no pane: its knob wears the accent.
   expect(node("applet-knob")?.props.background).toBe(LIGHT_CONTROLS.on);
@@ -51,8 +51,61 @@ test("a round tile is a switch; a dimmed one is half there", async () => {
   );
   expect(node("round")?.props).toMatchObject({ cornerRadius: TILE.radius, access: { role: "switch", label: "Wi-Fi", checked: false } });
   expect(node("dim")?.props).toMatchObject({ opacity: 0.5, background: LIGHT_CONTROLS.off });
-  expect(node("dim-knob")?.props).toMatchObject({ width: TILE.roundKnob, background: toneOf("sapphire", false).tile });
+  expect(node("dim-knob")?.props).toMatchObject({ width: TILE.roundKnob, background: toneOf("sapphire", false).knob });
   root.unmount();
+});
+
+test("a round tile is the 18 glyph on a 32 disc, its name and its state on two 12-point lines that fit the 62 row (D1251)", async () => {
+  const { node, json, root } = await sent(<RoundTile look={{ ...look("focus", false), title: "Focus" }} onToggle={noop} />);
+  expect(node("focus-knob")?.props).toMatchObject({ width: 32, height: 32 });
+  expect(json()).toContain(`"size":${TILE.glyph}`);
+  expect(TILE.glyph).toBe(18);
+  // The disc, the room above it and two lines, inside the row less its hairlines.
+  expect(TILE.round.top + TILE.roundKnob + 2 * TILE.round.line).toBeLessThanOrEqual(TILE.row - 2 * TILE.edge);
+  expect(node("focus")?.props.paddingTop).toBe(TILE.round.top);
+  root.unmount();
+});
+
+const states = (
+  <View>
+    <WideTile look={look("wide-on", true)} onToggle={noop} />
+    <WideTile look={look("wide-off", false)} onToggle={noop} />
+    <RoundTile look={{ ...look("focus", false), title: "Focus" }} onToggle={noop} />
+    <RoundTile look={{ ...look("dark", true), title: "Dark" }} onToggle={noop} />
+    <RoundTile look={{ ...look("ethernet", true), title: "Ethernet", state: "Connected" }} />
+    <RoundTile look={{ ...look("lock", false), title: "Lock", state: null }} onToggle={noop} />
+  </View>
+);
+
+test("state is said in words, never colour alone (D1160): On or Off under a round tile's name; no tick by default (D1251)", async () => {
+  const { node, root } = await sent(states);
+  expect([node("wide-on-knob-tick"), node("wide-off-knob-tick"), node("dark-knob-tick")]).toEqual([null, null, null]);
+  expect([words(node("focus")), words(node("dark")), words(node("ethernet")), words(node("lock"))]).toEqual([
+    ["Focus", "Off"],
+    ["Dark", "On"],
+    ["Ethernet", "Connected"],
+    ["Lock"],
+  ]);
+  root.unmount();
+});
+
+test("with Add words and shapes a knob that is on wears a tick at its foot (D1160, D1251)", async () => {
+  setAppearanceSource({ subscribe: () => () => {}, isDark: () => false, wordsAndShapes: () => true });
+  try {
+    const { node, root } = await sent(states);
+    expect([node("wide-on-knob-tick") !== null, node("wide-off-knob-tick") !== null, node("dark-knob-tick") !== null]).toEqual([true, false, true]);
+    // The tick: the text's disc under a white tick by day, ringed in white so it reads apart from the knob's colour.
+    expect(node("wide-on-knob-tick")?.props).toMatchObject({ width: TILE.tick.size, background: LIGHT_CONTROLS.text, borderColor: ON_COLOUR });
+    root.unmount();
+  } finally {
+    setAppearanceSource({ subscribe: () => () => {}, isDark: () => false });
+  }
+});
+
+test("a knob holds its white glyph at 3:1 (CO-6): green's Light tone can't, so it takes its deep glyph tone by day; by night every knob is its deep glyph tone", () => {
+  expect(toneOf("green", false).knob).toBe("#33AB00");
+  expect(toneOf("sapphire", false).knob).toBe(toneOf("sapphire", false).tile);
+  for (const name of ["green", "sapphire", "lavender", "pink"] as const) expect(toneOf(name, true).knob).toBe(toneOf(name, true).tile);
 });
 
 test("a slider tile names its level; the battery tile is a button that says its charge and time", async () => {
@@ -187,10 +240,10 @@ test("the frames' tiles (D1000): one corner on or off, a hairline, the detail in
   }
 });
 
-test("a flat slider is the frames' (D1001): its name a heading over a 36 pill, the glyph and level on the fill in its ink", async () => {
+test("a flat slider is the frames' (D1001): its name a heading over a 48 pill, the glyph and level on the fill in its ink", async () => {
   for (const dark of [false, true]) {
     const flat = (testID: string, level: number) => (
-      <SliderTile look={{ testID, title: "Display", glyph: SEARCH, level, value: "68%", width: 320, height: 62 }} standing={false} onLevel={noop} />
+      <SliderTile look={{ testID, title: "Display", glyph: SEARCH, level, value: "68%", width: 320, height: 78 }} standing={false} onLevel={noop} />
     );
     const { node, root } = await sent(
       <Appearance dark={dark}>
@@ -202,7 +255,7 @@ test("a flat slider is the frames' (D1001): its name a heading over a 36 pill, t
     );
     const colors = dark ? DARK_CONTROLS : LIGHT_CONTROLS;
     expect(words(node("full"))).toEqual(["Display", "68%"]);
-    expect(node("full-bar")?.props).toMatchObject({ height: 36, cornerRadius: 18, background: colors.well });
+    expect(node("full-bar")?.props).toMatchObject({ height: 48, cornerRadius: 24, background: colors.well });
     const heading = allOf(node("full")).find((each) => each.children?.includes("Display"));
     expect(heading?.props).toMatchObject({ color: colors.muted });
     expect([dark, glyphInk(node("full")), glyphInk(node("empty"))]).toEqual([dark, colors.fillInk, colors.text]);

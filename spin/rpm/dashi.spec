@@ -72,7 +72,7 @@ Recommends:     dashi-greeter = %{version}-%{release}
 # videos, and songs.
 Requires:       gvfs
 Requires:       bubblewrap
-# Applets from the Applet Store run in bubblewrap too; their D-Bus permissions go through the proxy (docs/applets.md).
+# Applets from Packages run in bubblewrap too; their D-Bus permissions go through the proxy (docs/applets.md).
 Requires:       xdg-dbus-proxy
 # secret-tool (LGPL, a separate program): launcher extensions' secret preferences in the Secret Service (decisions.md D345).
 Requires:       libsecret
@@ -89,7 +89,7 @@ Recommends:     gst-thumbnailers
 %description
 Dashi is a desktop on Fedora. The compositor (dashi-comp) puts pixels on the
 screen; this package is everything that decides: the session supervisor, the
-menu bar, the Dock, System Settings, the system services, and the first-party
+menu bar, the Dock, Settings, the system services, and the first-party
 apps, written in TypeScript on Bun and drawn natively by mirin Metal.
 
 %prep
@@ -138,7 +138,8 @@ install -Dm0644 session/dashi.desktop %{buildroot}%{_datadir}/wayland-sessions/d
 install -Dm0644 session/dashi-portals.conf %{buildroot}%{_datadir}/xdg-desktop-portal/dashi-portals.conf
 install -Dm0644 session/dashi-mimeapps.list %{buildroot}%{_datadir}/applications/dashi-mimeapps.list
 install -Dm0644 vendor/MIRIN_COMMIT %{buildroot}%{_datadir}/dashi/MIRIN_COMMIT
-%{_datadir}/icons/hicolor/*/apps/dev.dashi.*
+# The shell logs it as it starts: which build a reload (dashi-session reload-shell) loaded.
+echo "%{version}-%{release}" > %{buildroot}%{_datadir}/dashi/VERSION
 # Dashi's icons for GTK and Qt apps (design.html IC-4): hicolor's PNGs and symbolics, baked by spin/build-rpms.
 install -d %{buildroot}%{_datadir}/icons
 cp -a vendor/icons/hicolor %{buildroot}%{_datadir}/icons/hicolor
@@ -173,6 +174,8 @@ cp -a vendor/icons/hicolor %{buildroot}%{_datadir}/icons/hicolor
 %{_datadir}/dashi/shell
 %{_datadir}/dashi/node_modules
 %{_datadir}/dashi/MIRIN_COMMIT
+%{_datadir}/dashi/VERSION
+%{_datadir}/icons/hicolor/*/apps/dev.dashi.*
 
 %changelog
 * Sun Nov 01 2026 PejeDev <hi@peje.dev> - 0.2.0

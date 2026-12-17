@@ -6,7 +6,7 @@
  */
 
 import { TYPE, type TypeRole, type TypeSet } from "./measures.ts";
-import { DEFAULT_TEXT_SIZE, useTextSize } from "./text-size.ts";
+import { DEFAULT_TEXT_SIZE, scaled, useTextSize } from "./text-size.ts";
 
 /** A size at text size `factor`, to the half point (the panel row's halves stay halves at 1). */
 export function scaleType(px: number, factor: number): number {
@@ -34,4 +34,23 @@ export function typeAt(factor: number): TypeSet {
 /** TYPE at the text size in use; repaints the caller when it changes. */
 export function useType(): TypeSet {
   return typeAt(useTextSize());
+}
+
+/** What a control reads at the text size in use: its type, and `at`, a row's measure grown with it (whole points). */
+export interface TextScale {
+  type: TypeSet;
+  at: (px: number) => number;
+}
+
+/**
+ * The one reader for a control (TY-3, D1165): its words at the text size in use and the rows that hold them grown by
+ * the same factor, so nothing is clipped at Largest; repaints the caller when it changes.
+ */
+export function useTextScale(): TextScale {
+  return textScaleAt(useTextSize());
+}
+
+/** The type and the measures at text size `size` (a surface's builder, called while its root repaints on a change). */
+export function textScaleAt(size: number): TextScale {
+  return { type: typeAt(size), at: (px) => scaled(px, size) };
 }

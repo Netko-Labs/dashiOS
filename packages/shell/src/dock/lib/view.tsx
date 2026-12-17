@@ -7,10 +7,12 @@
  * dragging a kept icon along the Dock moves it, and dragging it up out of the
  * Dock removes it. The icon under the pointer is named after a moment
  * (label.tsx, DK-2) and magnified (magnify.ts, DK-6) unless a drag, a menu or
- * a card asking is under way.
+ * a card asking is under way: the icon last under the pointer stays the one
+ * while the pointer is on the panel (hover.ts), and the row eases between
+ * looks (magnify-motion.ts).
  */
 
-import { GLASS } from "@dashi/ui";
+import { GLASS, scaled, TEXT_SIZES } from "@dashi/ui";
 import { type Bounds, type PointerInfo, View } from "@mirinjs/metal";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { appFor } from "../../apps.ts";
@@ -22,6 +24,7 @@ import { type ToplevelStore, useToplevels } from "../../toplevels.ts";
 import { type AttentionStore, useAttention } from "../attention.ts";
 import { type DockBadges, useBadges } from "../badges.ts";
 import { type DockController, useStarting } from "../controller.ts";
+import { dockKeys } from "../keys.ts";
 import { type DockEntry, dockLayout, matchEntry } from "../layout.ts";
 import { type PinStore, usePins } from "../pins.ts";
 import type { DockPrefs } from "../prefs.ts";
@@ -30,10 +33,12 @@ import type { TileStore } from "../tiles.ts";
 import { type DockTrash, useTrashFull } from "../trash.ts";
 import type { Autohide } from "./autohide.ts";
 import { reorderIndex } from "./gesture.ts";
+import { type Hovered, hoverKey, hoverPanel, NO_HOVER, shownHover } from "./hover.ts";
 import { DockLabel, type LabelAim } from "./label.tsx";
-import { magnified, magnifiedSize, magnifyHeadroom } from "./magnify.ts";
+import { type Magnified, magnifiedSize, magnifyHeadroom } from "./magnify.ts";
+import { useMagnifyMotion } from "./magnify-motion.ts";
 import { buildDockMenu, buildDockOptionsMenu, buildTrashMenu } from "./menu.ts";
-import { DockPanel, type Hovered } from "./panel.tsx";
+import { DockPanel } from "./panel.tsx";
 import { inPreviewOrder, usePress } from "./press.ts";
 import { Painted, Slide, type SlideState, useSlide } from "./slide.tsx";
 
@@ -73,8 +78,11 @@ interface DockProps {
   magnify?: () => boolean;
 }
 
-/** The room the Dock's surface keeps above its panel: a magnified icon, and the label over it (DK-2, DK-6). */
-export const DOCK_HEADROOM = magnifyHeadroom(DOCK.icon) + GLASS.dock.label.gap + GLASS.dock.label.height;
+/**
+ * The room the Dock's surface keeps above its panel: a magnified icon, and the label over it (DK-2, DK-6) at the
+ * largest text size, so a label grown with Text size is never cut (TY-3, D1253; the room is clear and takes no clicks).
+ */
+export const DOCK_HEADROOM = magnifyHeadroom(DOCK.icon) + GLASS.dock.label.gap + scaled(GLASS.dock.label.height, Math.max(...TEXT_SIZES));
 
 /** The panel's bounds as clicks go: grown upward while an icon is magnified, so a press on its lifted part lands. */
 export function clickBounds(panel: Bounds, magnifying: boolean): Bounds {
@@ -83,10 +91,9 @@ export function clickBounds(panel: Bounds, magnifying: boolean): Bounds {
   return { x: panel.x, y: panel.y - up, width: panel.width, height: panel.height + up };
 }
 
-/** Where the label aims for the icon under the pointer: its centre, and its top above the surface's foot as drawn. */
-export function labelAim(hovered: Hovered, magnifying: boolean): LabelAim | null {
+/** Where the label aims for the icon under the pointer, drawn at `look`: its centre, and its top above the surface's foot as drawn. */
+export function labelAim(hovered: Hovered, look: Magnified): LabelAim | null {
   if (!hovered.bounds) return null;
-  const look = magnified(hovered.index, magnifying ? hovered.index : null);
   const grown = magnifiedSize(DOCK.icon, look) - DOCK.icon;
   return { name: hovered.name, centerX: hovered.bounds.x + hovered.bounds.width / 2, iconTop: DOCK_HEIGHT - DOCK.paddingTop + grown + look.lift };
 }
@@ -106,13 +113,13 @@ export function Dock(props: DockProps) {
   const slid = useSlide(slide ?? STILL);
 
   // The menu bar keeps naming this app while the menu holds the keyboard.
-  const focused = windows.find((window) => window.activated);
-  const appName = focused ? appFor(apps, focused, (appId) => matchEntry(catalog, appId)).name : "Desktop";
+  const appName = focusedName(apps, catalog, windows);
   // Timers and pointer events outlive the render that made them; they read the latest.
   const latest = useRef({ layout, appName });
   latest.current = { layout, appName };
 
   const { openMenu, openOptions, openTrashMenu } = dockMenus(menus, latest, { output, prefs, trash });
+  const keysShown = useSlotKeys(controller, latest);
 
   const pointer = (entry: DockEntry, place: number | null, centerX: number, event: PointerInfo) =>
     press(entry, place, event, {
@@ -131,9 +138,10 @@ export function Dock(props: DockProps) {
 
   // Nothing grows or is named while a drag, a menu or a card asking is under way, nor while the Dock moves.
   const still = useStill(menus, Boolean(preview?.dragging), slid);
-  const [hovered, onHover] = useHovered();
+  const [hovered, onHover, onPanelHover] = useHovered();
   const magnifying = still && hovered !== null && magnify();
   const panelBounds = useClickBounds(onPanel, magnifying);
+  const magnifiedOf = useMagnifyMotion(keyCount(layout, trash !== null), magnifying && hovered ? hovered.index : null);
 
   return (
     <View
@@ -151,14 +159,14 @@ export function Dock(props: DockProps) {
         opacityOf={opacityOf}
         badges={useBadges(badges)}
         trash={trash ? { full: trashFull } : null}
-        magnifyAt={magnifying && hovered ? hovered.index : null}
-        hoverKey={still && hovered ? hovered.key : null}
+        magnifiedOf={magnifiedOf}
         tiles={tiles}
         onPanel={(bounds) => {
           panelBounds.current = bounds;
           onPanel?.(clickBounds(bounds, magnifying));
         }}
         onHover={onHover}
+        onPanelHover={onPanelHover}
         onPress={click}
         onPointer={pointer}
         onMenu={openMenu}
@@ -167,10 +175,35 @@ export function Dock(props: DockProps) {
         onTrash={() => trash?.open()}
         onTrashMenu={openTrashMenu}
         onTrashDrop={(paths) => void trash?.drop(paths)}
+        keysShown={keysShown}
       />
-      <DockLabel aim={still && hovered ? labelAim(hovered, magnifying) : null} />
+      <DockLabel aim={still && hovered ? labelAim(hovered, magnifiedOf(hovered.index)) : null} />
     </View>
   );
+}
+
+/** The name of the app in front, or "Desktop". */
+function focusedName(apps: DockProps["apps"], catalog: DockProps["catalog"], windows: ReturnType<typeof useToplevels>): string {
+  const focused = windows.find((window) => window.activated);
+  return focused ? appFor(apps, focused, (appId) => matchEntry(catalog, appId)).name : "Desktop";
+}
+
+/** How many keys the Dock holds: pinned, running, minimized, and the Trash. */
+function keyCount(layout: ReturnType<typeof dockLayout>, hasTrash: boolean): number {
+  return layout.pinned.length + layout.running.length + layout.minimized.length + (hasTrash ? 1 : 0);
+}
+
+/** ❖ held: whether the slots wear their keys; ⌥❖N presses slot N's app, as a click does (keys.ts, D1134). */
+function useSlotKeys(controller: DockController, latest: { current: { layout: ReturnType<typeof dockLayout> } }): boolean {
+  useEffect(
+    () =>
+      dockKeys.onPress((slot) => {
+        const entry = [...latest.current.layout.pinned, ...latest.current.layout.running][slot - 1];
+        if (entry) controller.press(entry);
+      }),
+    [controller, latest],
+  );
+  return useSyncExternalStore(dockKeys.shown.subscribe, dockKeys.shown.getSnapshot);
 }
 
 /** Whether the Dock is still: no drag, none of its menus open, no card asking, not moving. Only then is an icon named or magnified. */
@@ -212,9 +245,10 @@ function dockMenus(
   };
 }
 
-/** The icon under the pointer: set when the pointer comes onto one, cleared when it leaves that one. */
-function useHovered(): [Hovered | null, (hovered: Hovered | null, key: string) => void] {
-  const [hovered, setHovered] = useState<Hovered | null>(null);
-  const onHover = (next: Hovered | null, key: string): void => setHovered((now) => (next ? next : now?.key === key ? null : now));
-  return [hovered, onHover];
+/** The icon under the pointer: the one it came onto last, kept while it is on the panel or an icon (hover.ts). */
+function useHovered(): [Hovered | null, (hovered: Hovered | null, key: string) => void, (inside: boolean) => void] {
+  const [state, setState] = useState(NO_HOVER);
+  const onHover = (next: Hovered | null, key: string): void => setState((now) => hoverKey(now, key, next));
+  const onPanelHover = (inside: boolean): void => setState((now) => hoverPanel(now, inside));
+  return [shownHover(state), onHover, onPanelHover];
 }

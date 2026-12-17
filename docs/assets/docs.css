@@ -73,21 +73,21 @@
   --code-bg: #ffffff12;
   /* Lines and words in a colour keep its bright Dark tone; whatever carries
      words is its deep tone under white. */
-  --accent: #c273ff;
+  --accent: #bc7def;
   --accent-fill: #ad33f8;
   --accent-fill-hover: #a01eea;
   --accent-wash: #ad33f8;
   --on-wash: #ffffff;
-  --error: #ff3163;
+  --error: #eb556d;
   --warning: #ff9132;
   --warning-mark: #ff9132;
   --warning-wash: #b65e00;
-  --success: #7ef962;
+  --success: #9ef08c;
   --success-wash: #278900;
-  --attention: #ff98f1;
+  --attention: #f5a1e9;
   --link: #5e8aff;
   --focus: #b2bdff;
-  --agents: #c273ff;
+  --agents: #bc7def;
   --shadow-sm: 0 1px 3px #00000066;
   --shadow-xl: 0 20px 40px -8px #00000099;
 }

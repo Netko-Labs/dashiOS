@@ -7,10 +7,11 @@
  * long press, D403).
  */
 
-import { SPACE, TYPE } from "@dashi/ui";
+import { SPACE, useTextScale } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { colourOf, glyph, isGlyphName } from "../shared/inks/index.ts";
-import { type OnAirItem, onAirWords, systemTally, useSecondTick } from "../tally/index.ts";
+import { useSecondTick } from "../shared/time/index.ts";
+import { type OnAirItem, onAirWords, systemTally } from "../tally/index.ts";
 import { Card } from "./card.tsx";
 import { useWidgetEnv } from "./env.tsx";
 import { COLUMN_WIDTH } from "./layout.ts";
@@ -115,6 +116,7 @@ function FoldRow({ items }: { items: readonly OnAirItem[] }) {
 }
 
 function FoldInside({ items }: { items: readonly OnAirItem[] }) {
+  const { type } = useTextScale();
   const c = useCard();
   const { colours, tally } = useWidgetEnv();
   return (
@@ -128,7 +130,7 @@ function FoldInside({ items }: { items: readonly OnAirItem[] }) {
             size={12}
             color={item.colour ? colourOf(colours, item.colour, { down: tally.houseDown, onAir: false }, "mark") : c.ink}
           />
-          <Text numberOfLines={1} style={{ fontSize: TYPE.widget.body.size, color: c.ink }}>
+          <Text numberOfLines={1} style={{ fontSize: type.widget.body.size, color: c.ink }}>
             {item.label}
           </Text>
         </View>
@@ -139,8 +141,8 @@ function FoldInside({ items }: { items: readonly OnAirItem[] }) {
 
 /** The live cards, as many as the ceiling allows, and the fold. */
 export function LiveCards() {
-  const { tally, placedKinds } = useWidgetEnv();
-  const { cards, folded } = foldLive(liveItems(tally, placedKinds));
+  const { tally, placedKinds, inlineTimer } = useWidgetEnv();
+  const { cards, folded } = foldLive(liveItems(tally, placedKinds, inlineTimer));
   if (cards.length === 0) return null;
   return (
     <View style={{ flexDirection: "column", gap: SPACE.gap }}>

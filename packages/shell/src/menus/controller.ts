@@ -31,6 +31,18 @@ export class MenuController extends PopoverHost {
     this.bars.set(output ?? "", { ...info, output });
   }
 
+  /** Opens the bar's item `key` as a press would (Packages' Open on an applet); false when no bar shows it now. */
+  openItem(key: string): boolean {
+    for (const bar of this.bars.values()) {
+      const stop = bar.stops.find((each) => each.key === key);
+      if (stop) {
+        this.openStop(stop);
+        return true;
+      }
+    }
+    return false;
+  }
+
   /** A bar went (its screen left). */
   dropBar(output: string | undefined): void {
     this.bars.delete(output ?? "");

@@ -5,7 +5,7 @@
  * turns off every installed version that catalog lists as pulled. An applet
  * answers only to its own catalog's list; one whose catalog was removed has
  * none. The launcher sees the change in the applets folder and stops it.
- * Nothing is installed or updated here; that is the person's, in Software.
+ * Nothing is installed or updated here; that is the person's, in Packages.
  */
 
 import { appletDataRoot, appletsRoot, SDK_VERSION } from "@dashi/applet";

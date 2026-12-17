@@ -26,7 +26,13 @@ shell's client:
 - **Protocols (`handlers/`):** compositor, xdg-shell, layer-shell,
   xdg-activation, xdg-dialog, dmabuf, gestures, screencopy (`serve`,
   `geometry`, `ipc`: per-client grants), a Dashi chrome protocol
-  (`chrome_protocol.rs`).
+  (`chrome_protocol.rs`), and who draws a window's title bar: xdg-decoration
+  (`decoration.rs`; Qt, Chromium and SDL ask by it) and KDE's older
+  server-decoration, the only one GTK 3 and GTK 4 speak, served from Dashi's
+  own clean-room definition of it (`protocols/server_decoration.rs`, from
+  `protocols/server-decoration.xml`: no LGPL, D1284); both default to
+  dashi-comp's frame, and a client that says it draws its own (a header bar)
+  keeps its own (decisions.md D1281).
 - **Xwayland (`xwayland/`):** started at login (not in greeter or headless
   mode) on a display known at once, so the session gets `DISPLAY` from the
   start; restarted with backoff if it fails, on the same display. dashi-comp
@@ -79,11 +85,14 @@ crates/dashi-comp/src/
     udev/           DRM/KMS, GBM, libinput, libseat, hotplug, multi-GPU, gamma,
                     EDID, keyboard lights (keyboards.rs), VRR (vrr.rs), the
                     graphics card let go while nothing needs it (sleep.rs; its
-                    state machine lifecycle.rs, probes probe.rs, buffers
-                    imports.rs, a card gone while open gone.rs), each card's
+                    state machine lifecycle.rs, probes probe.rs, a look at its
+                    connectors through DRM alone look.rs, what is still open
+                    on it fds.rs, buffers imports.rs, a card gone while open
+                    gone.rs), each card's
                     GLES renderer, with no fence per texture drawn (renderer.rs),
                     each screen's frames counted and paced (stats.rs, pacing.rs,
-                    report.rs, copy_path.rs) and committed (queue.rs)
+                    report.rs, copy_path.rs) and committed (queue.rs), what
+                    the last one shows (picture.rs)
     winit.rs        nested in another compositor's window (a second, virtual
                     screen beside it with DASHI_NESTED_SCREEN=WxH; a window
                     of another size with DASHI_NESTED_SIZE=WxH)
@@ -102,7 +111,9 @@ crates/dashi-comp/src/
                     refresh, at most 60 fps), ext-image-copy-capture
                     (image_capture.rs), ext-foreign-toplevel-list,
                     xdg-foreign (ported from smithay, with handles the IPC can look up:
-                    `window-for-handle`)
+                    `window-for-handle`), KDE's server-decoration (smithay's is
+                    generated from LGPL text; this is Dashi's own clean-room
+                    definition, protocols/server-decoration.xml: D1284)
   render/           scene, one window's elements (windows.rs), title bars, cursor,
                     capture, presentation (present.rs), rounded corners (rounded.rs),
                     depth between windows (depth/: `window-style`), live pictures the shell places
@@ -110,7 +121,16 @@ crates/dashi-comp/src/
                     another's picture (mirror.rs: `mirror`), frosted glass behind panes
                     (glass/: the shell's `glass` panes and every granted client's
                     ext-background-effect-v1 region and dashi_glass_v1 panes, drawn at the
-                    levels `glass-style` sets; decisions.md D710 to D715, D730 to D738)
+                    levels `glass-style` sets, a pane its client untints without the level's
+                    tint or floor (dashi-chrome-v1 version 5, `untint_pane`: the app tints
+                    itself; D1440); decisions.md D710 to D715, D730 to D738); every
+                    shader here works in the frame's pixels, so each declares `highp` floats
+                    wherever the GPU has them: radeonsi runs `mediump` as 16-bit floats
+                    (precision.rs, its tests in each shader's file; D1330); the screen
+                    held still for a capture (frozen/: `freeze`, `thaw`, `frozen-pixels`,
+                    `capture {frozen}`: each screen's picture and each window's, its shadow
+                    with it, kept as GPU textures and drawn under the live overlays and the
+                    cursor (scene/held.rs) until let go; decisions.md D1520 to D1522)
   wakes.rs          what woke the event loop: whether idle screens may sleep
   wm/               windows, placement mechanics, frames, fullscreen, spaces, overview,
                     grabs (a move grab survives a Space change), edge holds (edge_hold.rs),
@@ -123,7 +143,9 @@ crates/dashi-comp/src/
   ipc/              socket, framing, who connected, the method table (who may ask what), methods/
   background.rs     blocking work (PNG encoding, file IO) on a thread, back as a calloop event
   outputs/          `outputs`, `output`, `outputs-config`, VRR modes, `mirror` (mirror.rs)
-  session/          the session client, trust, a socket's peer held by a pidfd (process.rs), lock, idle, agent input
+  session/          the session client, trust, a socket's peer held by a pidfd (process.rs), lock, idle, agent input,
+                    the screen hold's watch (hold.rs: it ends on its time, the lock, a change of screens,
+                    or its shell going; the `thawed` event)
   wallpaper/        pictures (a photo dimmed by night as it decodes), video (GStreamer); true black until named
 ```
 
@@ -191,11 +213,17 @@ Each milestone ends with the shell running on it in the VM.
   held open only while it is needed: a screen connected to it, client
   buffers only it can read, or the shell's `gpu-keep`. 10 s after the last
   of those, dashi-comp drops its renderer and EGL display, its GBM device and
-  its DRM fd (handed back to the seat), and with them the driver's
-  `/dev/nvidia*`, so the card can runtime-suspend. Asleep, it is only a path:
-  udev's hotplug uevent comes without the device open, and the connectors'
-  sysfs `status` (the kernel's last probe, read without waking it) says
-  whether to open it, which happens on its own when a screen is plugged in.
+  its DRM fd (handed back to the seat), so the card can runtime-suspend, and
+  the log names any fd still open on it (`udev/fds.rs`, from
+  `/proc/self/fd`: its card and render nodes, and `/dev/nvidia*` when its
+  driver is NVIDIA's). Asleep, it is only a path: udev's hotplug uevent comes
+  without the device open, and the connectors' sysfs `status` (the kernel's
+  last probe, read without waking it) says whether to open it, which happens
+  on its own when a screen is plugged in. When sysfs can't say (a connector
+  never probed, or a change event while sysfs says nothing is connected), a
+  probe's thread looks: it opens the card's node, probes each connector
+  through DRM ioctls and closes it (`udev/look.rs`), and the card is opened
+  (GBM, EGL) only if a screen is there (D1400).
   Clients are told the drawing GPU (dmabuf feedback, Xwayland's glamor), so
   a game offloaded to the card (PRIME render offload, Steam's
   `__NV_PRIME_RENDER_OFFLOAD`) renders there and hands buffers the drawing
@@ -216,14 +244,35 @@ Each milestone ends with the shell running on it in the VM.
   opens `/dev/nvidiactl` and `/dev/nvidia0` for it) and, through the
   `GpuManager`, a `GlesRenderer` with its EGL context on the card's render
   node. The `DrmScanner` holds no fd of its own. Any one of those keeps the
-  card in D0; all of them go now when it sleeps.
+  card in D0 (with NVIDIA's runtime D3 in its coarse mode, or off); all of
+  them go now when it sleeps.
+
+  *What still held it in 0.10.0 (found 2026-12-07, D1400):* NVIDIA's userspace
+  driver (libEGL_nvidia, its GBM backend, libnvidia-allocator) keeps the
+  `/dev/nvidia0`, `/dev/nvidiactl`, `/dev/nvidia-modeset` and render-node fds
+  it opened for the life of the process: eglTerminate, gbm_device_destroy and
+  the seat's close of the DRM fd leave them (smithay logged "Dropping device"
+  for card0; `fuser` still found dashi-comp on `/dev/nvidia0` ×12,
+  `/dev/nvidiactl` ×4, `/dev/nvidia-modeset` ×2 and `renderD129` ×2; niri
+  issue 3993 reports the same). On the G14 the card was opened only to look:
+  a change event 5 ms after it appeared (it had been off at boot) met a card
+  never opened (`since: None`), so dashi-comp opened all of it, saw no screen
+  and let it go 10 s later, with NVIDIA's fds staying. Now a look never loads
+  the card's libraries, and udev's hotplug events for render nodes (smithay
+  passes them on as GPUs: "a GPU with no screen … renderD129") are skipped.
+  Once a real need opened the card (a screen on its port, a game's buffer),
+  NVIDIA's fds still stay after it is let go, and the log says so. With
+  NVIDIA's runtime D3 in its fine-grained mode an idle open fd doesn't keep
+  the card awake (the first open's coarse reference is dropped again; only
+  work on the card holds it), so they matter where that mode is off or coarse.
 
   *A card that falls off the bus* (the G14's: pciehp "Link Down", then
   nvidia-modeset "Error while waiting for GPU progress" forever, and every
   call on the card hangs in the driver) must not take the session with it.
   So every opening is probed first (`udev/probe.rs`): a thread opens the
-  card's node and closes it, and only when that answers does the event loop
-  open it through the seat and set up DRM, GBM and EGL. A probe that does not
+  card's node, reads its connectors and closes it, and only when that answers
+  does the event loop open it through the seat and set up DRM, GBM and EGL
+  (for a look, only if a screen is there). A probe that does not
   answer in 3 s marks the card stuck (`gpus`: `answering: false`): nothing
   wakes it or looks at it until that thread comes back (or udev removes the
   card); the thread may stay in the kernel for good, the loop never waits.
@@ -281,19 +330,30 @@ Each milestone ends with the shell running on it in the VM.
   planes) and one summary when it ends ("planes back on", with the count, the
   seconds, and what drew meanwhile). EBUSY, a flip still pending, is not a
   refusal: the watchdog above handles it as before.
-- **Idle screens sleep (done, 0.7.0):** a lit screen that has nothing new to
-  draw used to look again every refresh, rebuilding its scene to learn that
-  nothing changed (every window's title bar walked, the elements diffed),
-  forever. Now a screen sleeps after 30 turns with nothing new since it last
-  drew or was poked (a client's request, input, IPC: what starts a fade),
-  looking once a second (and pacing its clients' frame callbacks so) until
-  something wakes the event loop (`wakes.rs`, `udev/frame.rs`). A poke wakes
-  it at once and keeps it looking for another 30 turns; any other wakeup (a
-  timer or a channel: a slide's or the overview's frame timer, a video frame,
-  the idle watch's tick every half second) makes it look once, and it sleeps
-  again at once if nothing changed. What moves by itself draws something new
-  each frame, so its screen stays awake while it runs. The nested (winit)
-  backend is unchanged.
+- **Idle screens sleep (done, 0.7.0; 0.10.0):** a lit screen that has
+  nothing new to draw used to look again every refresh, rebuilding its scene
+  to learn that nothing changed (every window's title bar walked, the
+  elements diffed), forever. Now a screen sleeps after 30 turns with nothing
+  new since it was poked (input, an IPC request that changes something, the
+  compositor's own motion: what starts a fade), and 3 after a client's
+  request or a frame it drew, looking once a second (and pacing its clients'
+  frame callbacks so) until something wakes the event loop (`wakes.rs`,
+  `udev/frame.rs`). A client's changes come in its own requests, each of
+  which wakes the screen at once, so one that draws a few times a second (a
+  tag that breathes) is drawn as it commits and its screen sleeps in
+  between: 30 turns after each frame kept it at the refresh for as long as
+  the client ran (decisions.md D1342). A request that only answers
+  (`windows`, `outputs`, `session`, …) wakes nothing (`ipc/incoming.rs`,
+  D1344). A poke wakes it at once and keeps it looking for another 30 turns;
+  any other wakeup (a timer or a channel: a slide's or the overview's frame
+  timer, a video frame, the idle watch's tick every half second) makes it
+  look once, and it sleeps again at once if nothing changed. A look whose
+  picture is the one on screen (its elements as the damage tracker sees
+  them, the planes, the mode) draws nothing, not even smithay's repaint of
+  an older buffer from its age, which flipped a copy of each change
+  (`udev/picture.rs`, D1341). What moves by itself draws something new each
+  frame, so its screen stays awake while it runs. The nested (winit) backend
+  is unchanged.
 - **Screens on another GPU (0.10.0):** a screen connected to a card that
   does not draw (the G14's HDMI-A-1 on its NVIDIA card) is composed on the
   drawing GPU into a LINEAR buffer the other card imports, and that card
@@ -330,17 +390,30 @@ Each milestone ends with the shell running on it in the VM.
   only the bands around the frame. Full screen windows and clients that draw
   their own shadow get none.
 - **Window controls:** 0.1.0's "Shapes": a circle closes, a bar minimizes, a
-  rounded square zooms (ume #D0596F, broth #E5B13F, kombu #4A9A7E), gray on an
-  unfocused window, lit and the hovered one grown 1.18× under the pointer;
-  the same as the shell gives GTK apps (appearance/lib/gtk-css.ts). A unified
+  rounded square zooms, asleep in ink straight on the bar (no pebble, D1450), faint on an unfocused
+  window, the hovered one lit in red, peach or green, grown 1.18× under its
+  white glyph (M4, decisions.md D1192); the same as the shell gives GTK apps
+  that draw their own header bar (appearance/lib/gtk-css.ts), and the very
+  frame Qt apps and GTK windows without a header bar wear (D1281). A unified
   window (dashi-chrome-v1) keeps them in full screen, where they are when
   windowed and working the same (the square, with or without ⌥, leaves full
   screen: the shell's call), since its app keeps their place (`controls`)
-  clear in its toolbar; the hidden menu bar is not in their way. A title bar
+  clear in its toolbar; the hidden menu bar is not in their way. They sit on
+  the middle of that toolbar's row, as high as the shell says (`chrome {row}`,
+  38 at the default text size: Text size grows it, decisions.md D1165), and
+  `controls` reports their strip that high. A title bar
   goes in full screen, and windows without Dashi's chrome stay edge to edge.
   Wherever a window is drawn small or moving (the overview, a flight to the
   Dock, a Desktop sliding in, the shell's window and Desktop pictures), its
-  title bar or lights shrink with it, whole, at the same spot.
+  title bar or lights shrink with it, whole, at the same spot. Its app may
+  hide a unified window's lights for a while (dashi-chrome-v1 version 4,
+  `set_controls_visible`: a sidebar that holds them, hidden; D1430): they
+  fade out in 140 ms (at once with Reduce Motion), are drawn nowhere, and a
+  press or a hover where they were is the surface's, until it shows them
+  again or goes standard. It may also place them (version 6,
+  `set_controls_origin`: a sidebar on the right, or floating in; D1540):
+  they are drawn and pressed at that spot of the window, kept inside it,
+  until it places them again or goes standard.
 - **Modern protocols (done):** fractional scale (each surface hears the
   scale of the screen it is mostly on) and viewporter, single-pixel buffers,
   alpha modifier, content type, cursor-shape, pointer constraints and

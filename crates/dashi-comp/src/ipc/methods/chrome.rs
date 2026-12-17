@@ -10,8 +10,9 @@ use crate::{
     keys::{HeldKeysParams, KeyboardParams, Keymap, KeymapParams},
     render::{
         self,
-        depth::WindowStyle,
+        depth::{WindowRings, WindowStyle},
         glass::{GlassClients, GlassParams, GlassReply, GlassStyleParams, Level},
+        titlebar::{UNIFIED_HEIGHT, UNIFIED_MAX},
     },
     state::Dashi,
 };
@@ -24,6 +25,8 @@ pub(crate) struct Chrome {
     /// Corner radius, 0 to 32 (kept within).
     pub radius: Option<Coord>,
     pub reduce_motion: Option<bool>,
+    /// How high a unified window's toolbar strip is, its lights centered in it: 38 to 76 (kept within).
+    pub row: Option<Coord>,
 }
 
 /// The top-edge band for full-screen menu bars, and whether they show (on `output`).
@@ -59,20 +62,35 @@ pub(crate) struct Layout {
 }
 
 /// How a tile's preview is drawn (design.html WI-10): a pane of the material `level`,
-/// `radius` round, `inset` in from the frame it shows, in logical pixels.
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+/// `radius` round, `inset` in from the frame it shows, in logical pixels; with `ghost`,
+/// the dragged window's own picture in it (M1).
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct TilePreview {
     pub level: Level,
     pub radius: Real<0, 64_000>,
     pub inset: Real<0, 64_000>,
+    pub ghost: Option<Ghost>,
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+/// The snap ghost (M1): the window's picture in the slot under a `veil`, ringed in
+/// `rim` (`#rrggbb` or `#rrggbbaa`), with the zone's chip at its foot.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Ghost {
+    pub veil: String,
+    pub rim: String,
+}
+
+/// A zone: resting in `area` shows `frame`; its `label` and `keys` are its chip's
+/// words ("Left half", "⌃❖←"), the shell's, at most 64 characters each.
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Zone {
     pub area: Rect,
     pub frame: Rect,
+    pub label: Option<String>,
+    pub keys: Option<String>,
 }
 
 /// The finger counts the shell claims.
@@ -98,6 +116,9 @@ pub(crate) fn chrome(state: &mut Dashi, _: &Ask, params: Chrome) -> Result<Done,
     }
     if let Some(reduce) = params.reduce_motion {
         state.chrome_style.reduce_motion = reduce;
+    }
+    if let Some(row) = params.row {
+        state.set_chrome_row(row.i32().clamp(UNIFIED_HEIGHT, UNIFIED_MAX));
     }
     Ok(Done {})
 }
@@ -140,6 +161,16 @@ pub(crate) fn window_style(
     params: WindowStyle,
 ) -> Result<Done, String> {
     state.window_style = render::depth::style::parse(&params)?;
+    Ok(Done {})
+}
+
+/// The windows ringed whatever has the keyboard (render/depth/rings.rs): the whole list each time.
+pub(crate) fn window_rings(
+    state: &mut Dashi,
+    _: &Ask,
+    params: WindowRings,
+) -> Result<Done, String> {
+    state.window_rings = render::depth::rings::parse(&params)?;
     Ok(Done {})
 }
 

@@ -6,7 +6,7 @@
  * Copies keeps what is typed, and Print waits until it reads as a count.
  */
 
-import { Button, Checkbox, Choices, Group, MoreButton, PopUpButton, Row, SPACE, TextField, TYPE, useColors } from "@dashi/ui";
+import { Button, Checkbox, Choices, Group, MoreButton, PopUpButton, Row, SPACE, TextField, useColors, useTextScale } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { variant } from "../../../../src/shared/dbus/index.ts";
@@ -143,9 +143,10 @@ function PrintSheet({ request, answer }: { request: SheetRequest; answer: (value
 /** A line about the printers: none set up (muted), or the chosen one's problem (red's ink, 12, under its card). */
 function PrinterNote({ text, problem = false }: { text: string; problem?: boolean }) {
   const colors = useColors();
+  const { type } = useTextScale();
   return (
     <View testID={problem ? "print:not-accepting" : "print:no-printers"}>
-      <Text style={{ fontSize: problem ? TYPE.secondary.size : TYPE.body.size, color: problem ? colors.error : colors.textMuted }}>{text}</Text>
+      <Text style={{ fontSize: problem ? type.secondary.size : type.body.size, color: problem ? colors.error : colors.textMuted }}>{text}</Text>
     </View>
   );
 }

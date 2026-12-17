@@ -12,14 +12,14 @@
  * (store.ts); the window's frame is the shell's to remember.
  */
 
-import { PopupMenu, useSurface, useTitleBarInset } from "@dashi/ui";
+import { PopupMenu, useSurface, useTextSize, useTitleBarInset } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type Clipboard, type Size, systemClipboard } from "../../kit/index.ts";
 import { CalculatorDisplay } from "./display.tsx";
 import { copyNumber } from "./format.ts";
 import { Keypad } from "./keypad.tsx";
-import { keypadLayout, LINE_SMALLEST, TAPE_WIDTH } from "./layout.ts";
+import { keypadLayout, leastSize, lineRange, sizeAtTextSize, tapeWidthAt } from "./layout.ts";
 import { liveResult } from "./line.ts";
 import { type NumberLocale, useNumberLocale } from "./locale.ts";
 import { FRESH, type Remembered, writeRemembered } from "./store.ts";
@@ -62,11 +62,27 @@ function useChosenEntry(tapeLength: number): [number | null, (index: number) => 
   return [picked !== null && picked < tapeLength ? picked : null, setPicked];
 }
 
-/** The keys' layout, and the line's room: the column less the keys' inset each side, so it ends where the keys do. */
-function layoutOf(size: Size, showsTape: boolean): { keys: ReturnType<typeof keypadLayout>; room: number } {
-  const keypadWidth = size.width - (showsTape ? TAPE_WIDTH : 0);
-  const keys = keypadLayout(keypadWidth, size.height);
-  return { keys, room: Math.max(LINE_SMALLEST, keypadWidth - keys.inset * 2) };
+/**
+ * The keys' layout at text size `textSize`, and the line's room: the column less the keys' inset each side, so it
+ * ends where the keys do.
+ */
+function layoutOf(size: Size, showsTape: boolean, textSize: number): { keys: ReturnType<typeof keypadLayout>; room: number } {
+  const keypadWidth = size.width - (showsTape ? tapeWidthAt(textSize) : 0);
+  const keys = keypadLayout(keypadWidth, size.height, textSize);
+  return { keys, room: Math.max(lineRange(textSize).smallest, keypadWidth - keys.inset * 2) };
+}
+
+/**
+ * A changed text size reaches the window (TY-3, D1253): its least size is the keypad's at the new size, and a window
+ * under it grows to it. Only on a change: the window the shell restored at login keeps its frame.
+ */
+function useWindowAtTextSize(textSize: number, size: Size, showsTape: boolean, resizeWindow: ((size: Size, least: Size) => void) | undefined): void {
+  const seen = useRef(textSize);
+  useEffect(() => {
+    if (seen.current === textSize) return;
+    seen.current = textSize;
+    resizeWindow?.(sizeAtTextSize(size, showsTape, textSize), leastSize(showsTape, textSize));
+  }, [textSize, size, showsTape, resizeWindow]);
 }
 
 export function CalculatorWindow({
@@ -100,7 +116,9 @@ export function CalculatorWindow({
     resultValue,
     chosenEntry,
   });
-  const { keys, room } = layoutOf(size, showsTape);
+  const textSize = useTextSize();
+  useWindowAtTextSize(textSize, size, showsTape, resizeWindow);
+  const { keys, room } = layoutOf(size, showsTape, textSize);
   const words = resultWords(state.notice ? { kind: "notice", notice: state.notice } : outcome, locale);
   return (
     <View

@@ -58,6 +58,8 @@ export class Service {
   private readonly stopGraceMs: number;
   private readonly reapGraceMs: number;
   private stopping = false;
+  /** When a reload was asked (the clock's ms), until the old one has ended. */
+  private reloadAt: number | null = null;
   private child: RunningChild | null = null;
   private cancelPause: (() => void) | null = null;
   private finished: Promise<ServiceEnd> | null = null;
@@ -82,14 +84,33 @@ export class Service {
   async stop(): Promise<void> {
     this.stopping = true;
     this.cancelPause?.();
-    const child = this.child;
-    if (child) {
-      this.deps.signal(child.pid, "SIGTERM");
-      void this.deps.sleep(this.stopGraceMs).then(() => {
-        if (this.child === child) this.deps.signal(-child.pid, "SIGKILL");
-      });
-    }
+    if (this.child) this.end(this.child);
     await this.finished;
+  }
+
+  /**
+   * Stop the service and start it again at once, from its files as they are
+   * now (`dashi-session reload-shell`). Not a crash: no pause, no count, no
+   * giving up. Between a crash and its restart, the restart happens now.
+   */
+  reload(): void {
+    if (this.stopping || this.reloadAt !== null) return;
+    const child = this.child;
+    if (!child) {
+      this.cancelPause?.();
+      return;
+    }
+    this.reloadAt = this.deps.now();
+    this.deps.log(`${this.spec.name}: reloading: stopping pid ${child.pid}`);
+    this.end(child);
+  }
+
+  /** SIGTERM, and the whole group killed if it is still there after the grace. */
+  private end(child: RunningChild): void {
+    this.deps.signal(child.pid, "SIGTERM");
+    void this.deps.sleep(this.stopGraceMs).then(() => {
+      if (this.child === child) this.deps.signal(-child.pid, "SIGKILL");
+    });
   }
 
   private async supervise(): Promise<ServiceEnd> {
@@ -112,6 +133,12 @@ export class Service {
       if (this.stopping) {
         this.deps.log(`${name}: stopped (${describeExit(exit)})`);
         return "stopped";
+      }
+      if (this.reloadAt !== null) {
+        const ms = Math.round(this.deps.now() - this.reloadAt);
+        this.reloadAt = null;
+        this.deps.log(`${name}: reloading: the old one ended (${describeExit(exit)}) ${ms} ms after it was asked; starting the installed one`);
+        continue;
       }
       const seconds = ((this.deps.now() - startedAt) / 1000).toFixed(1);
       this.deps.log(`${name}: exited on its own (${describeExit(exit)}) after ${seconds}s`);

@@ -60,7 +60,7 @@ test("the settings store writes the list, keeps the rest of the file, and the st
   expect(readSavedCatalogs(path, DASHI)).toEqual({ catalogs: [], problems: [] });
 });
 
-test("Software's writer saves the list as the settings store does, and says why when it can't", () => {
+test("Packages' writer saves the list as the settings store does, and says why when it can't", () => {
   const dir = mkdtempSync(join(tmpdir(), "dashi-settings-"));
   const path = join(dir, "settings.json");
   writeFileSync(path, JSON.stringify({ dock: { autohide: true }, applets: { other: 1 } }));

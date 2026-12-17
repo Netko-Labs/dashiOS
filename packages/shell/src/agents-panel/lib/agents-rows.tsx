@@ -7,11 +7,12 @@
  * and the StoppedNote says so (consent.tsx).
  */
 
-import { Button, Chip, type ChipTone, ON_AGENT, pill, RADIUS, Shortcut, SPACE, TYPE, useColors, useSolidTwin, useSurface, WEIGHT } from "@dashi/ui";
+import { Button, Chip, type ChipTone, Keycap, ON_AGENT, pill, RADIUS, SPACE, TYPE, useColors, useSolidTwin, useSurface, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { useEffect, useState } from "react";
 import { type AgentEntry, accessWords, discGlyph, watchTime } from "../../agents/index.ts";
 import { spaceLabel } from "../../spaces/index.ts";
+import { RowKeys } from "./panel-parts.tsx";
 
 /** A small button of a card: Show, Stop, Undo; the kit's small Button (Stop in ume: it ends the agent's work). */
 export function Small({ label, primary, danger, testID, onPress }: { label: string; primary?: true; danger?: true; testID: string; onPress: () => void }) {
@@ -112,11 +113,21 @@ export function rowLine(entry: Pick<AgentEntry, "agent" | "doing" | "watching" |
 export const rowTitle = (entry: Pick<AgentEntry, "name" | "sessions">): string =>
   entry.sessions > 1 ? `${entry.name} · ${entry.sessions} sessions` : entry.name;
 
+interface ConnectionRowProps {
+  entry: AgentEntry;
+  first: boolean;
+  /** The panel's keys are on it: the keyboard's lavender ring (KB-2). */
+  focused?: boolean;
+  /** Its key in the panel (⌥1–9), after its buttons (D1131). */
+  keys?: string | null;
+  actions: RowActions;
+}
+
 /**
  * A connected agent: who (and how many sessions), the access it has now, where it's from, Stop, and Show
  * when it works on another Desktop. Stop cuts off every session of it in sight (decisions.md D137).
  */
-export function ConnectionRow({ entry, first, actions }: { entry: AgentEntry; first: boolean; actions: RowActions }) {
+export function ConnectionRow({ entry, first, focused = false, keys = null, actions }: ConnectionRowProps) {
   const space = entry.agent?.space;
   const onShow = actions.showSpace;
   const onStop = () => {
@@ -157,6 +168,7 @@ export function ConnectionRow({ entry, first, actions }: { entry: AgentEntry; fi
         // A row is a fill on the panel's glass, as a run's card is (frost-objects board 03).
         ...(first ? {} : { marginTop: SPACE.s }),
         backgroundColor: surface.card,
+        ...(focused ? { borderWidth: SPACE.xxs, borderColor: colors.focusRing } : {}),
       }}
     >
       <View
@@ -179,6 +191,7 @@ export function ConnectionRow({ entry, first, actions }: { entry: AgentEntry; fi
           <View style={{ flex: 1, minWidth: 0 }}>{title}</View>
           {show}
           {stop}
+          {keys !== null && <Keycap keys={keys} />}
         </View>
         {words}
       </View>
@@ -200,7 +213,7 @@ export function IdleLine({ idle, rows }: { idle: number; rows: number }) {
   );
 }
 
-/** The panel's foot: how to stop every agent from anywhere, and Stop all. */
+/** The panel's foot: the keys every row answers to, ⌃❖Esc for every agent from anywhere, and Stop all. */
 export function StopAllFooter({ onStopAll }: { onStopAll: () => void }) {
   const colors = useColors();
   return (
@@ -218,10 +231,7 @@ export function StopAllFooter({ onStopAll }: { onStopAll: () => void }) {
         borderColor: colors.separator,
       }}
     >
-      <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.xs }}>
-        <Text style={{ fontSize: TYPE.secondary.size, color: colors.textMuted }}>From anywhere:</Text>
-        <Shortcut keys="⌃❖Esc" color={colors.textMuted} size={12} />
-      </View>
+      <RowKeys />
       <Small testID="agents-stop-all" label="Stop all" danger onPress={onStopAll} />
     </View>
   );

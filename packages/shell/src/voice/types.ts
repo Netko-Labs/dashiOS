@@ -17,7 +17,7 @@ export type ChipGo = "voice" | "agents" | "launcher";
 /** The menu bar's voice chip (chip.tsx): one line, in the agents' purple. */
 export type Chip =
   /** The key is held: everything heard so far (the chip shows its end), none yet at first. `question` while an agent's question waits. */
-  | { kind: "listening"; text: string; question: boolean }
+  | { kind: "listening"; text: string; question: boolean; until?: number }
   /** The key came up: what was heard, while the agent thinks or the first sound is made. */
   | { kind: "thinking"; text: string }
   /** Dashi speaks: the sentence's words, and the one being said (`at`, -1 before the first). `full` is the sentence, for a screen reader. */
@@ -25,7 +25,7 @@ export type Chip =
   /** Dashi is doing something: the step in its own words ("Opening youtube.com"). */
   | { kind: "working"; text: string }
   /** Nothing is said or heard, and the conversation is still open: Dashi has the thread. */
-  | { kind: "open" }
+  | { kind: "open"; mode?: "paused" | "typing" }
   /** Something to tell the person where they look: what is missing and the one thing to do. */
   | { kind: "notice"; text: string; go?: ChipGo };
 
@@ -39,6 +39,8 @@ export interface Answer {
 
 /** What an ask tells while it is answered: words as they come, and what Dashi is doing. */
 export interface AskHears {
+  /** Typed in Edge light. Skip speech spelling corrections. */
+  typed?: boolean;
   /** Words of the answer, as they are written: each whole sentence is spoken at once, after the ones before. */
   say(text: string): void;
   /** A step, in Dashi's words ("Reading the page"): the capsule's line while it works. */
@@ -49,6 +51,8 @@ export interface AskHears {
 
 /** The conversation a spoken ask belongs to, as much as the voice loop needs of it (agents/assistant/). */
 export interface Talk {
+  /** The same conversation the launcher shows, while it is open. */
+  recent?(): readonly { kind: "person" | "dashi"; text: string }[];
   /** It is open: the next thing said continues it. */
   open(): boolean;
   subscribe(listener: () => void): () => void;
@@ -78,6 +82,8 @@ export interface VoiceSettings {
   voice?: string;
   /** After Dashi speaks in an open conversation, the microphone opens for the reply; on unless false. */
   listenAgain?: boolean;
+  glow?: number;
+  largeCaptions?: boolean;
   /** The model that hears (recognizers.ts): Parakeet unless `whisper` (decisions.md D200). */
   recognizer?: string;
   /**

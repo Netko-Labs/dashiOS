@@ -40,7 +40,7 @@ use crate::{
     backend::Backend,
     ipc::Ipc,
     keys::Keys,
-    protocols::dashi_chrome,
+    protocols::{dashi_chrome, server_decoration},
     render::{cursor::Cursors, text::Text},
     wm::{ChromeStyle, Windows},
 };
@@ -59,6 +59,8 @@ impl Dashi {
         let xdg_shell_state = XdgShellState::new::<Self>(&dh);
         let layer_shell_state = WlrLayerShellState::new::<Self>(&dh);
         let xdg_decoration_state = XdgDecorationState::new::<Self>(&dh);
+        // KDE's server-decoration, GTK's way of asking for the frame, from Dashi's own definition.
+        server_decoration::create_global(&dh);
         dashi_chrome::create_global(&dh);
         let shell_pid = Arc::new(AtomicI32::new(0));
         let activation_state =
@@ -88,6 +90,7 @@ impl Dashi {
             start_time: Instant::now(),
             wakes: crate::wakes::Wakes::default(),
             decor_scale: 1,
+            lights_reading: false,
             socket_name,
             display_handle: dh,
             loop_handle,
@@ -124,6 +127,7 @@ impl Dashi {
             overview: None,
             spaces: Default::default(),
             thumbnails: Default::default(),
+            frozen: Default::default(),
             held: None,
             carried: None,
             held_reframed: false,
@@ -135,6 +139,7 @@ impl Dashi {
             foreign: Default::default(),
             chrome_style: ChromeStyle::default(),
             window_style: Default::default(),
+            window_rings: Vec::new(),
             chrome_objects: Vec::new(),
             glass: Default::default(),
             layer_regions: Default::default(),
@@ -281,7 +286,8 @@ fn listen(
             unsafe {
                 display.get_mut().dispatch_clients(state)?;
             }
-            state.wakes.poke();
+            // What a client changes, it commits: its screens look a few turns (wakes.rs).
+            state.wakes.client();
             Ok(PostAction::Continue)
         },
     )?;

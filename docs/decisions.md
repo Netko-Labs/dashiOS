@@ -6820,6 +6820,8 @@ short words, as the rulebook is written.
 - **Cost:** a further window no longer follows the pointer to the other
   screen; ⌃❖ arrows or Window › Move to (D535) take it there.
 - **Undo:** `placement` back to the pointer's screen for every window.
+- **Changed by D1630:** an app's first window opens on the main display, its
+  X11 spot and memory carried there; the pointer's screen no longer decides.
 
 ### D531. The shell remembers each app's last window, and gives it to the app's next first window
 
@@ -6846,6 +6848,8 @@ short words, as the rulebook is written.
   resized to its last frame once it is placed (the app may still resize).
 - **Undo:** drop `Remembering` from `arrange/arrange.ts` (pass no memory); the
   file can stay, unread.
+- **Changed by D1630:** the memory's screen no longer decides: its place and
+  tile are carried to the main display.
 
 ### D532. Full screen comes back only when the person chose it
 
@@ -8756,7 +8760,7 @@ short words, as the rulebook is written.
   none looks broken.
 - **Undo:** `glass-clients {others: false}` from the shell by default.
 
-### D732. An app's bare blur region: a blur, no tint
+### D732. An app's bare blur region: a blur, no tint (its last clause superseded by D1452)
 
 - **Date:** 2026-11-25. `v10/glass-comp`.
 - **Choice:** a surface with a blur region and no dashi_glass panes (foot, kitty) is blurred in each
@@ -9831,7 +9835,7 @@ short words, as the rulebook is written.
   until GA.
 - **Undo:** the old recipe is in git (`packages/shell/icons/`).
 
-### D852. Andon's glow on the Dock and the taskbar
+### D852. Andon's glow on the Dock and the taskbar (superseded by D1390: no light behind the keys)
 
 - **Date:** 2026-12-01. `glow.png`; the owner: "why not glow?", "only icons".
 - **Choice:** AN-1 to AN-5: white under the pointer, the app's own colour in front, pink asking (three breaths, then
@@ -10478,7 +10482,7 @@ short words, as the rulebook is written.
   Dock twin's milk until the fade ended.
 - **Undo:** `icon.tsx`.
 
-### D937. Andon's lamps are drawn on the milk, mixed towards it, in a row of their own
+### D937. Andon's lamps are drawn on the milk, mixed towards it, in a row of their own (superseded by D1390: the lamps are gone)
 
 - **Date:** 2026-12-02. z3 (reversible).
 - **Question:** the compositor draws the bar's blur and milk under all the shell draws; AN-1 puts the lamp between them.
@@ -10537,7 +10541,7 @@ short words, as the rulebook is written.
   same reason, so the code never lists a retired colour (H23).
 - **Undo:** `format.ts`.
 
-### D944. Another maker's lamp takes the known list's hue, else its measured edge's
+### D944. Another maker's lamp takes the known list's hue, else its measured edge's (superseded by D1393: no lamp, no hue)
 
 - **Date:** 2026-12-02. z3 (reversible). AN-2, IC-8.
 - **Choice:** `glow` from `known-icons.json`; else the mean colour of the icon's opaque edge when it is a colour
@@ -11103,7 +11107,7 @@ short words, as the rulebook is written.
   others are left out.
 - **Undo:** drop the request; the pictures still work without it.
 
-### D1035. A lamp reaching into the Dock's rounded corners is cut to the panel's shape
+### D1035. A lamp reaching into the Dock's rounded corners is cut to the panel's shape (superseded by D1390: the lamps are gone)
 
 - **Date:** 2026-12-02. z6b (reversible). AN-1; seen in the VM: Files in front lit the Dock's square corner.
 - **Choice:** Metal cuts the lamps' row to the panel's rectangle only (D937), so a lamp whose picture reaches into one of
@@ -11293,3 +11297,3179 @@ short words, as the rulebook is written.
   day, white at 18 % by night) under a white knob with the small shadow; on glass (Control Center) it keeps the glass
   edge round its muted knob (CO-6).
 - **Undo:** `offEdge` for the panel look whatever the ground, and its muted knob, in `switch.tsx`.
+
+### D1100. Dashi's session names Inter; mirin sets numbers in the words' own display cut
+
+- **Date:** 2026-12-02. `v10/r-type` (T1, the roast's typographer; reversible). mirin `v10-r-type`.
+- **Question:** every surface was drawn in Noto Sans, though the guide says "Inter everywhere": mirin's Metal host
+  takes `MIRIN_METAL_FONT`, else `fc-match sans-serif`, and nothing named Inter. On Fedora 44 fontconfig's
+  sans-serif is Noto Sans: `57-google-noto-sans.conf` prefers it before `63-rsms-inter.conf` prefers Inter. The guide
+  said fontconfig gave Inter. Meanwhile mirin's display text (the lock's clock, a widget's number, a title at 20 and
+  up) asked for Inter Display whenever it was installed, so Inter Display numbers sat beside Noto Sans words.
+- **Choice:** the session names Dashi's face: `dashi-session` and `dashi-greeter` export
+  `MIRIN_METAL_FONT="${MIRIN_METAL_FONT:-Inter}"` (a family set in environment.d wins), and the supervisor passes it to
+  systemd --user and D-Bus activation with the display, so the portal's dialogs have it too. In mirin (the fault at
+  the source, with tests in `fonts.rs`): a named family is used only when fontconfig has it, else `sans-serif` (a
+  family it lacks would be drawn in the text system's weightless fallback); and the display cut follows the words'
+  family, "<family> Display" when fontconfig has it (Inter Display for Inter), else the words' family. No fontconfig
+  rule in the package: changing the system's sans-serif or system-ui would change every program's text (web pages
+  among them) for what is Dashi's own choice; GTK apps already get "Inter 11" through their settings (`look.ts`).
+- **Cost:** a person who uninstalls Inter gets Noto Sans and a line on the host's stderr, as before; a mirin app
+  elsewhere with Inter installed but Noto Sans words now draws its numbers in Noto Sans too.
+- **Undo:** drop the two exports and `MIRIN_METAL_FONT` from `SESSION_VARIABLES`; mirin's `pick_display` back to
+  Inter Display whenever installed.
+
+### D1104. Dashi's own words: Settings, Quick controls, Dock & Taskbar, Details, Make archive, Quiet, Welcome
+
+- **Date:** 2026-12-02. `v10/r-type` (T5, the roast's brand critic, `mock-words`; reversible: strings).
+- **Question:** the names people see were macOS's, nearly word for word: System Settings, Control Center, Desktop &
+  Dock, Get Info, Compress, Focus, Setup Assistant (and "Spaces" in the shortcuts sheet). The guide's own open question
+  ("Borrowed names") waited for a naming pass.
+- **Choice:** what people see says Settings ("Settings…" in the Dashi menu), Quick controls, Dock & Taskbar, Details,
+  Make archive, Quiet, Welcome and Desktops; the guide keeps the list (VO-12) and its vocabulary. "Quiet" is the whole
+  feature, not only the tile: the menu bar's item, Settings › Notifications' row and the agents' words say it too, so
+  one switch has one name. The code keeps its names (`settings-app`, `control-center`, `focus`, `dnd`, `setup`,
+  `open_setup_assistant`): a rename there is churn for no one's eyes. The old words stay findable: the launcher's
+  intents keep "system settings" and "setup assistant", and Settings' search keeps "focus" and "do not disturb". The
+  agents' tools say the new names (their listing's golden file moves with them), so an agent tells the person what the
+  screen says. Logs keep the code's names. "Night Shift" is still borrowed: the brand critic named no word for it.
+- **Cost:** "s" in the launcher is Settings now (the shell's own app wins the tie with Software), and "ss" no longer
+  finds it by its initials. A person who learned the old names finds them by search only.
+- **Undo:** revert the T5 commit; the strings are all in it.
+
+### D1105. The chosen row says it with a shape: a bar by day, a tick on a choice of one
+
+- **Date:** 2026-12-02. `v10/r-type` (T4, the roast's accessibility critic, `mock-state`; challenges CO-9; reversible).
+- **Question:** CO-9 made the chosen row a 20 % wash of the accent by day, "no bar" (D834). The critic measured the
+  launcher's chosen row at 1.45:1 against the rows round it, with nothing else to tell it: the person arrowing down
+  the list, who most needs "where am I", got the weakest cue, and only in Light. By night the deep tone is strong.
+- **Choice:** the wash stays; by day a bar 4 wide at the row's left edge (2 in, 8 from its top and foot, radius 2) in
+  the accent's ink, 6:1 on the wash; by night no bar (the deep tone says it). On a row that is a choice of one (the
+  kit's `SidebarItem` and `PickRow`, Settings' sidebar, the launcher, Force Quit) a 12 tick at its end, the accent's
+  ink by day and white on the deep tone by night. Notes' list takes the bar alone: a tick on a note reads as "done".
+  Tables keep the wash alone: their first column starts 5 in, where the bar would sit on its words. Without focus the
+  bar and the tick are the sub, so chosen-but-unfocused never reads as on. One piece each in the kit (`ChosenBar`,
+  `ChosenTick`, `selection.tsx`), so every surface draws them alike.
+- **Cost:** a chosen row is busier: three marks (wash, bar, tick) where Mochi drew one; the tick takes 12 + a gap at
+  the row's end, so a long name gives way a little sooner. The Installer's rows and Calculator's tape keep the wash
+  alone for now.
+- **Seen in the VM:** Settings' pill keeps its knob 3 in from its edge, so the bar at 2 in hid under the knob; there
+  the bar stands 6 outside the pill, in the list's padding (`ChosenBar`'s `left`).
+- **Undo:** drop `ChosenBar` and `ChosenTick` from their rows and CO-9's two sentences.
+
+### D1106. Numbers in ink, the colour on the glyph; facts read down one edge; one format
+
+- **Date:** 2026-12-02. `v10/r-type` (T3, the roast's typographer, `mock-numbers`; challenges CO-11; reversible).
+- **Question:** CO-11 printed a widget's one number in its colour's ink: four widgets side by side were four numerals
+  in four colours (a red "18 h" for an event that is no error), so colour carried the hierarchy and the type did
+  nothing. Settings' facts (Network's Ethernet, About) set the name loud and SemiBold and the value grey at the far
+  right, in proportional figures with no common edge. Formats disagreed: "10 %" beside "42%", "2 h 00 min" beside
+  "1 h 59 min", "H 23° L 13°" beside "H 24° · L 13°". The Notes widget printed raw backticks.
+- **Choice:** a widget's number is ink, the text colour, in both modes; the colour stays on its glyph, its bars and its
+  graphs, and a low charge turns the glyph and the bar, not the number (CO-13). The battery's row of dots is a bar,
+  as the frame draws a device's (`LimitBar`). A card of facts is `Fact` rows: the name quiet at the left in a 120
+  column, the value in ink beside it, left-aligned, rows 36 tall. One format: no space before %, a span in
+  `spanWords` ("2 h", "1 h 59 min", "45 min"), a range "H 23° · L 13°". A note's preview takes its inline marks off.
+- **Cost:** the widgets lose a loud splash of colour; their colour is now a glyph and a bar. The Keep Awake countdown
+  reads "2 h" then "1 h 59 min", so its width changes once at the hour.
+- **Undo:** `cardColours.value` back to `colourOf(…, "value")`; `Fact` back to `Setting` and `Value`; the formats in
+  the T3 commit.
+
+### D1101. The type pass: figures of one width, one sidebar, windows named by place, Network said once
+
+- **Date:** 2026-12-02. `v10/r-type` (T2, the roast's typographer; reversible). mirin `v10-r-type` (tabular figures).
+- **Question:** the typographer found numbers that jitter and no common edge in a column (Metal could not ask for
+  `tnum` at all), three sidebars in two grammars (Settings' capital "CONNECT" equidistant between its groups, rows
+  31 apart; Files' Title case, rows 34 apart), two Files windows both called "Files" in the taskbar's pictures, and
+  Network saying "Ethernet" twice with its "No VPNs yet" sentence hung under the Ethernet card.
+- **Choice:** mirin draws a text's `fontVariant: ["tabular-nums"]` (`tnum`, host ability `tabularFigures`), and the
+  kit asks for it through `useFigures`/`FigureText` where numbers change or line up: the bar's clock, battery and
+  Keep Awake's countdown, Settings' values and facts, a widget's number, a table's cells, a slider's level (TY-4).
+  One sidebar: rows touch, 32 apart, and a section's head (11 SemiBold, the sub, as written) sits 16 under the rows
+  above and 2 over its own, in the kit's `SidebarSection` and Settings' own; Settings' labels lose their capitals.
+  Files titles its window by its folder, and the taskbar's pictures say "Files · Documents". Network's facts are under
+  "Details" and the VPN sentence under its own "VPN" heading, after them.
+- **Not done, and why:** the scroll fade at a sidebar's edge needs mirin to draw a gradient or a mask (it draws
+  neither); one title-bar grammar at 13 SemiBold would change TY-2 (titles are Bold) and Settings' 18 page title
+  (SE), rules outside this item, so titles keep their rules; the 4 pt rhythm reaches the sidebars and the facts (32,
+  36), not yet every row (the unified toolbar is VS-1's 38). The lock's clock keeps proportional figures: its glass
+  is measured over "00:00" as drawn, and the lock is another part's this round.
+- **Undo:** drop `fontVariant` from the kit's readers (or the host's `tabularFigures`); `SidebarSection` back to a 2
+  gap and 10 under; Settings' `SIDEBAR.rowGap` 1, `label` 22 in capitals; Files' `setTitle`; the two captions.
+
+### D1107. Density (Comfortable and Compact) waits for its mockup
+
+- **Date:** 2026-12-02. `v10/r-type` (T6, the roast's power-user critic; reversible: nothing built).
+- **Question:** the power-user critic asked for Appearance › Density: Compact rows of 32, a 260 sidebar sized to its
+  longest label, two-column Settings pages, one-row widgets with 20 pt numbers, and Keep Awake's page as one row of
+  chips. Build it this round, after T1 to T5?
+- **Choice:** not yet. The critic drew no mockup for it ("the three above carry the argument"), and the owner reviews a
+  design before a visible change is built: a second size of every Settings row, the sidebar, the widgets and a page
+  is a design of its own, not a measure to guess. Keep Awake's page is being rebuilt as its menu this round (M5), so a
+  Compact page now would be drawn twice. T2 and T3 already take the cheap part of it: sidebars 32 apart and facts in
+  36 rows.
+- **Cost:** a person who wants more on screen waits for the next round.
+- **Undo:** none needed; to build it, draw Compact beside Comfortable for Settings, the widgets and Keep Awake's page
+  (after M5) and bring it to the owner first.
+
+### D1130. "Your turn" lives in the bar: a chip against the mark, a ring on the window, no pill over the work
+
+- **Date:** 2026-12-02. `v10/r-agents` (reversible; roast item A1; delight `mock-turn`, power-user `mock-agents`;
+  supersedes D1007's pill and D1012's room for its shadow).
+- **Question:** an agent that hands the person a window (`hand_over`) put a 560 × 96 pill at the top centre, over the
+  window it waited on: it hid Files' toolbar and first row until Done, said the same thing twice, and named no window.
+  Where does "your turn" go, and how does the person tell which window it means?
+- **Choice:** the menu bar says it, in its one row: a chip against the agents' mark (the paused glyph, "Your turn", what
+  is asked, cut at 220, and Done), on the card's ground ringed in attention's pink, Done pink's deep tone under white in
+  both modes; one chip per agent that waits, never into "…". The mark turns pink and counts each turn with the sheets
+  that wait (CO-15). The window it waits on wears a ring of pink's deep tone (#CE1FC1, which holds 4.5:1 on a white
+  window and a black one alike, so one colour serves both modes), 2.5 wide, drawn by the compositor outside its frame
+  whatever has the keyboard: a new shell-only IPC request, `window-rings` (the whole list each time, at most 16), in
+  place of the focus ring and beside the edge. A press on the chip's words brings the window forward; Done, a press or
+  Return under the bar's keyboard ring, counts only from the person's own hands (`input-origin` on `dashi.menubar`).
+  The banners' lane no longer moves (NO-6): `BannerStack.lift` and `liftLane` went with the pill.
+- **Not done:** the delight frame's motion (the mark's pulse, the chip unfurling from it, the rim drawn clockwise,
+  folding back to the mark after 20 s): motion is r-motion's beat (M3), and a chip that folds away would leave the
+  person without Done whenever the agents' panel doesn't offer it (A2 does). The ring doesn't breathe.
+- **Cost:** a compositor request and per-window state; a long reason shows only its first 220 points in the bar (the
+  agents' panel and the launcher's Now row say it whole).
+- **Undo:** revert the commit: `createTurns` spawns the pill again, the bar loses `turnSlots`, and the compositor's
+  `window-rings` can stay unused.
+
+### D1131. Agents get a seat: the panel is a list with keys, a turn first with Done ↩, ⌥❖A from anywhere
+
+- **Date:** 2026-12-02. `v10/r-agents` (reversible; roast item A2; power-user `mock-agents`).
+- **Question:** the mark's panel listed agents as cards with buttons and nothing else: no count, no key to reach it,
+  no keys inside it, and an agent waiting on the person's turn showed only "Waiting for you" on a chip, with Done far
+  away in a pill over the window. How much of the frame's run list (rows with keys, ↩ jump, ⇧↩ take over, ⌫ stop,
+  "later") does the panel take on?
+- **Choice:** the panel keeps every card and row it had (steps, questions, Show, Stop, Undo: what a pointer needs) and
+  becomes a list with keys around them. Its head says "Agents", how many run and how many need the person, and ⌥❖A,
+  a new binding to `dashi://dashi/agents` (the registry's "Agents" command, so the launcher finds it too) placed before
+  the reserved ⌥❖ chords. A turn waiting on the person is the first row, its agent's connection folded into it: the
+  window it waits on, named by its title, and Done ↩ in pink's deep tone under white, the row ringed in attention's
+  pink. Every row has its key, ⌥1 to ⌥9 (the kit's new `Keycap`, UI-19); ↑ ↓ move the keyboard's lavender ring, ↩ or
+  a row's ⌥ key does its way on (Done, Answer, Show), ⌫ stops it, Esc closes; the foot names the keys beside Stop all.
+  Done here counts only from the person's own press or key on the popover's layer (`input-origin`), as A1's chip does.
+- **Not done:** ⇧↩ "take over" (no agent can be paused and handed back yet: only stopped) and "later" (a turn has no
+  snooze); app icons in place of the agents' tiles (a run doesn't say which app it works in); the frame's quieter rows
+  without buttons (the buttons stay for the pointer).
+- **Cost:** the panel's run card moved to `lib/run-card.tsx` to keep the files under 300 lines; a turn's window is named
+  by one `windows` request when it starts. A2 uses A1's turn store (`turnDone`): rejecting A1's look should keep
+  `agent-sheets/lib/turns.ts`.
+- **Undo:** revert the commit; ⌥❖A goes back to the reserved ⌥❖ chords.
+
+### D1132. The launcher answers: a sentence asks Dashi first, the web is ❖↩, and no model is said plainly
+
+- **Date:** 2026-12-02. `v10/r-agents` (reversible; roast item A4; power-user `mock-launcher`; changes D261's "Ask is
+  last, never selected for you").
+- **Question:** typing "what is on my calendar tomorrow" said "Nothing called …" and selected Search the Web, a
+  Quicklink: in an OS that ships agents, the one box a sentence goes into sent it to a search engine. (The roast also
+  saw the rows lag the field by a letter; in the VM, two seconds after typing, rows and field agree: that still caught
+  the rows between keystrokes.) Where does Ask go, and what does the launcher say with no model?
+- **Choice:** Ask leads and is selected for three words or more, a question, or a request that found nothing here,
+  so Return asks; two words with a verb first that did match something ("mute it", "open notes") keep their matches
+  first and Ask last, since a name typed after a verb is usually the thing. Under a leading Ask, "Nothing called …"
+  goes; the web's first search wears ❖↩ and Search files ⌥↩, and both work from the Ask row itself (its verbs), so
+  nothing is lost. ⇥ always makes Ask lead. With no model chosen yet, the Ask row says "Dashi has no model yet · choose
+  one in Settings" and Return opens Settings › Agents: leading only where nothing here answered (a setting that matched
+  still comes first), and after ⇥; "None" chosen still hides Ask.
+- **Cost:** a two-word request with a match no longer asks without ⇥; a long name typed whole (four words, an app's
+  full title) puts Ask over its match until it is chosen with ↓.
+- **Undo:** `firstChoice` skips `ASK_ROW` again and `withAgents` places Ask last.
+
+### D1133. The launcher's rows: every row its key, the pointer a wash, no "App", one column, what is open now
+
+- **Date:** 2026-12-02. `v10/r-agents` (reversible; roast item A5; typographer `mock-say-it-once`, power-user
+  `mock-launcher`; changes LA-1's "a row has no hover tint of its own: the pointer moves the selection").
+- **Question:** the pointer and the keyboard shared one mark (resting the pointer on a row selected it), so ↩'s target
+  was in doubt; six rows ended in "App"; the details trailed names of different widths; the keys that pick rows showed
+  only while ❖ was held; the open windows were never listed unless searched for. What does a row show, and which keys?
+- **Choice:** the chosen row is the chosen fill; the row under the pointer only a neutral wash (`button`), and the
+  pointer moves nothing (a click still opens the clicked row). Every row ends in its key on the kit's keycap: ↩ (lit)
+  on the chosen row, its own key where it has one (a menu item's, the web's ❖↩, Ask's ↩), else ❖1–❖9, the picks the
+  launcher already had (`launcher-pick-N`), now shown at rest; the frame's ⌥1–⌥9 were not taken, so the launcher keeps
+  one set of picks. The kind is written only past the ninth row, and never "App". Details start on one column, the
+  widest name's, estimated from its letters at the name's size (Metal measures a text only once drawn), capped at 220
+  at the standard size. With nothing typed, "Open now" leads: the agents' rows (as Now had them), then up to three open
+  windows by app name, their title and place after it; Recent leaves out the apps listed there. The panel's corner is
+  now the guide's token (`RADIUS.panelList`, 14) instead of a literal 14; its rows were already 9 inside 4.
+- **Not done:** the frame's footer of keys ("↩ open · ⇥ actions · ⌥1–9 jump · > commands · ? ask"): the field's right
+  end already says the chosen row's keys, and `>` and `?` don't start commands or asking yet.
+- **Cost:** a pointer resting on a row no longer moves ↑ ↓ from there; ❖-held digits are always shown.
+- **Undo:** give `ResultRow` back its `onHover` and the selection's move, and `digitOf` its `s.digits` gate.
+
+### D1134. Hold ❖ for the key layer: controls and the Dock's slots wear their keys; the sheet goes to Help
+
+- **Date:** 2026-12-02. `v10/r-agents` (reversible; roast item A6; power-user `mock-keys`; changes what holding ❖ did).
+- **Question:** the only place a key was ever shown outside a menu was the shortcut sheet, which holding ❖ laid over
+  the window: five columns to read, nothing pointing at the control a key works. How does holding ❖ show each
+  control's key, with nothing at rest, when the controls are drawn by apps in their own processes?
+- **Choice:** the hold (the keymap's `holdMs`, 800) is the key layer. The shell tells the focused window's app over
+  the menus channel (a new shell → app message, `{"type":"keys","shown"}`, sent again `false` on release, and as a
+  shell that goes); the app kit feeds `@dashi/ui`'s `KeyLayer`, and a control that names its key (`ToolbarButton`'s and
+  a segment's `keys`) wears it as a raised keycap laid over itself, so nothing moves and no other layer is needed.
+  Files names its real keys from its one table (Back ❖[, Forward ❖], Icons ❖1, List ❖2, New Folder ⇧❖N); a control
+  without a working key shows nothing, so the sidebar's places (no keys in Files) stay bare rather than wear the
+  frame's invented ⇧❖H. The Dock's first nine apps wear ⌥❖1 to ⌥❖9 over their tiles, new bindings (before the
+  reserved ⌥❖ chords) that press that app from anywhere; an autohidden Dock comes out while ❖ is held. The frame's ⌥1–⌥9
+  for the Dock were not taken: a bare ⌥ digit belongs to apps (KB-5 keeps ⌥❖ for Dashi). The shortcut sheet stays,
+  as Help › Keyboard Shortcuts.
+- **Not done:** the other apps' controls (only Files names its keys; each app's toolbar adds `keys` from its menus
+  table the same way), the taskbar's keys, and the frame's hint pill ("❖ held · ⇧❖/ commands"): ⇧❖/ would be taken
+  from GTK apps, whose Ctrl+? is their own shortcuts window.
+- **Cost:** a person who held ❖ to read the whole sheet now opens it from Help; an app not on Dashi's kit shows no keys
+  in its window while ❖ is held (the Dock's still show).
+- **Undo:** `showSheet` opens the sheet again (boot/keys.ts) and `showKeys` goes; the kit's `keys` props then show
+  nothing.
+
+### D1135. The agents' sign is the pointer and its trail, wherever the sparkle was
+
+- **Date:** 2026-12-02. `v10/r-agents` (reversible; roast item A3; brand `mock-signs`).
+- **Question:** the agents wore the four-point sparkle, the industry's "AI" mark, in the menu bar's mark, the launcher's
+  agent rows, the agents' panel, their sheets and the Store's Discover, while Dashi's own Agents icon is a pointer
+  that moves by itself, with a trail. Which sign, drawn where, and what of the persona whose default mark was the spark?
+- **Choice:** one sign, the Agents icon's symbolic: the pointer, its tail cut, and two dots fading behind it, drawn on
+  the 16 grid (the launcher's rows, an unknown harness, Setup's Agents page, the conversation) and on the 24 grid
+  (Dashi's default persona mark in the bar and the panel's task tile, the agents' sheet's tile, Settings' Agents rows).
+  The constants keep their names (`SPARKLE`, `SPARK`, `AGENT_GLYPH`) so each roast item still reverts on its own; their
+  comments say what they draw, and a rename follows once the owner keeps this. The persona's first mark keeps its id
+  in settings.json (`spark`) and is called Pointer. The Store's Discover, which is no agent, becomes a compass.
+- **Cost:** a person who picked "Spark" as Dashi's mark now sees the pointer (the id stayed); the other seven marks are
+  as they were.
+- **Undo:** the five drawings back (`settings-app/glyphs.ts`, `shared/settings/knob-glyphs.ts`, `consent.tsx`,
+  `apps/software/lib/glyphs.ts`) and "Spark" in `shared/pill/look.ts`.
+
+### D1160. [X2] A Control Center tile says its state in words and a shape: On or Off, and a tick on a knob that is on
+
+- **Date:** 2026-12-02. `v10/r-access` (the roast's X2, `mock-state`; reversible; the kit's `panel/tiles.tsx`,
+  `theme/tones.ts`, Control Center's `lookOf`, Keep Awake's `tileLine`).
+- **Question:** a tile's state was its knob's colour alone: Focus and Dark said only their names, on and off
+  differing by a disc going from a well to lavender; Keep Awake, off while an app held the computer awake, said
+  "Awake: Firefox", which reads as on; green's knob held its white glyph at 2.89:1, under CO-6's 3:1 for a glyph.
+- **Choice:** a knob that is on wears a tick at its foot (a 14 disc of the text under a white tick, ringed in white;
+  by night the text's disc under a black tick, ringed in black); a round tile says its state under its name, 10.5 in
+  the sub (On or Off; a status what it is, "Connected"; a page its line; a button nothing), its disc 28 (was 32) and
+  glyph 16 so both lines fit the 62 tile; Keep Awake's line says On or Off first ("Off · Firefox", "On · 2 h 00 min").
+  The knob keeps CC-1's tones: the mock's deeper discs (4.5:1, the deep words tone) would change CC-1's colours, which
+  the brief keeps, so only a Light tone under CO-6's 3:1 walks to its deep glyph tone by day (green, `#33AB00`, a new
+  `knob` job in `toneOf`).
+- **Why:** colour alone fails colour-blind people, low vision and glare; the words and the tick cost one line and one
+  disc. The launcher's chosen row (r-type's T4) and attention's pink count (r-agents' A1) are other items.
+- **Undo:** revert the commit: `knob` back to `tile` in `knobLook`, no `KnobTick`, the round tile's single word and
+  32 disc, and `tileLine`'s "Awake:" and bare time.
+
+### D1161. [X1] Controls keep a 3:1 edge on every ground: an ink fill and an outline for sliders, switches hollow when off
+
+- **Date:** 2026-12-02. `v10/r-access` (the roast's X1, `mock-controls`; reversible; the kit's `switch.tsx`,
+  `segmented.tsx`, `search-field.tsx`, `search-rest.tsx`, `panel/parts.tsx` `TrackEdge`, `panel/slider-tile.tsx`,
+  `panel/ink-slider.tsx`, `theme/controls.ts`).
+- **Question:** the controls a person presses or drags were drawn in tints at 1.0 to 1.7:1: Control Center's Sound
+  slider white on lilac glass (1.32:1, no edge, no knob), an off switch a track barely apart from its card by night
+  (1.68:1), segmented tracks 1.5:1 and the search field 1.15:1. CO-6 asks 3:1 of a control's edge.
+- **Choice:** always, for everyone: a panel slider's track wears a 1 pt outline (the glass control edge on glass, the
+  control edge on a card or a window) and fills with the text's ink by day under white words and glyph (by night milk
+  under the day's text, as before); every switch is hollow when off (an outline and a knob in the sub: 5.9:1 on white,
+  9:1 on Dark's card), in every look; a segmented track and a search field (and its resting box) keep a 1 pt control
+  edge. The Mochi frames drew a white fill and a filled off track (D841, D1076): those were the frames' choice, and
+  the item asks for edges a person can see.
+- **Why:** a slider whose length can't be seen, or a switch whose off can't be told from its card, fails low vision,
+  a washed-out panel and glare; the change is a hairline and a colour, no new shape.
+- **Undo:** revert the commit (the fill back to `ON_COLOUR` under the text by day, `offEdge` only on glass, no
+  `TrackEdge`, no track or field border).
+
+### D1162. [X1] Increase contrast: every pane of glass, card and tile keeps a 3:1 edge, and nothing changes for others
+
+- **Date:** 2026-12-02. `v10/r-access` (the roast's X1; reversible; settings.json `appearance.increaseContrast`,
+  Control Center's flags `contrast`, `glass-style.ts` `hairlineOf`, the kit's `useIncreaseContrast`,
+  `contrastControls`, Settings' `Group`).
+- **Question:** glass and cards are told apart by tints at 1.0 to 1.5:1 (the Dock over a white window 1.01:1, the snap
+  preview 1.05:1, the lock's cards 1.03:1, Settings' cards on the window 1.06:1). Edges everywhere would end frosted
+  glass for everyone; none fails people who need them.
+- **Choice:** a switch, Settings › Appearance › Increase contrast (off by default). On, the shell sends glass-style a
+  1 pt hairline of the glass control edge (the text at 62 % by day, white at 44 % by night) instead of the keel's
+  black at 10 %, so every pane the compositor draws (the bar, the Dock, menus, Control Center, the launcher, banners,
+  widgets, the lock's cards, the snap preview, peek's outlines) keeps a 3:1 edge with no compositor change; Control
+  Center's tiles and Settings' cards take the control edge (the glass control edge on glass). It reaches every app's
+  process through Control Center's flags file, as the accent does. "A solid Dock" (the mock's line) is left out: the
+  edge already holds it apart, and solid is Reduce Transparency's.
+- **Why:** the person who needs edges asks once; everyone else keeps the glass the owner chose.
+- **Undo:** revert the commit: the row, the setting, the flag, `hairlineOf` and the kit's contrast palette go.
+
+### D1163. [X3] A clock you can read over any photo: a feathered plate behind it only where the photo fails, and a preview that tells the truth
+
+- **Date:** 2026-12-02. `v10/r-access` (the roast's X3, `mock-photo`; reversible; `lock/lib/clock-colour.ts`
+  `plateFor`, `lock/lib/plate.tsx`, `lock/preview.tsx`, Settings' `lock-preview.tsx`, `widgets/lib/sources/track-title.ts`).
+- **Question:** over a person's photo the clock's glass, floored within its reach of 0.3 in lightness, still failed:
+  the lake by day 1.48:1 at its worst edge (navy over the forest), by night 2.38:1 (pale over snow and sky). Settings'
+  picture of the lock drew a mauve clock the lock never shows (1.19:1 on the trees), and the lock's music card was
+  titled "127.0.0.1:8765/Slow Tide.w…".
+- **Choice:** where the bands can't hold the floor on the photo, a plate gathers behind the figures, the lock's milk
+  by day and black by night, at the weakest of 35 to 90 % that lets every band hold 4.5:1 on the photo seen through it
+  (more than the bare 3.3: the 96-wide still softens the photo's extremes); the figures keep the photo's colour,
+  floored on it (LK-2 keeps the clock the wallpaper's colour: the mock's ink clock is not built). Metal fills no
+  feathered shape, so the plate is an SVG pill blurred σ 22, drawn as a mask in the plate's colour (resvg's filters,
+  which sumi always builds). Calm photos, Dashi's wallpapers and Reduce Transparency's solid clock get none. Settings
+  draws the lock's own clock: the lock controller shares its colour reader (`connectClockPreview`), and the picture
+  reads it for the laptop's screen, plate and all. A track a player titles only by where it is shows its file's name,
+  fixed in the MPRIS reader, so the lock, Control Center and the widgets all say "Slow Tide.wav".
+- **Why:** the time is the first thing a person with low vision reads on the lock; the plate shows only where it is
+  needed, so the photo stays the photo everywhere else.
+- **Undo:** revert the commit (`plateFor` back to `floorShift`, no `ClockPlate`, the preview's mauve text, the raw title).
+
+### D1164. [X4] Accessibility is a pane, second in Settings; the lock and the login have its bead; the password can be shown
+
+- **Date:** 2026-12-02. `v10/r-access` (the roast's X4, `mock-pane`; reversible; `shared/settings/panes.ts`,
+  `settings-app/appearance.tsx` `AccessibilityPane`, the rows' ids, `@dashi/ui` `sign-in/access.tsx` and `field.tsx`,
+  the switch's marks, the lock's `onAccess`, the greeter's `access.ts`).
+- **Question:** Text size, Reduce motion and Reduce transparency lived inside Appearance, Reduce motion under its fold;
+  there was no place to ask for help, and the lock and the login screen had no way to turn anything on before the
+  password (LK-4 named an Accessibility bead, D985, never built); the password field showed one dot and no reveal.
+- **Choice:** a pane, Accessibility, second in the sidebar (sapphire, a person with open arms), Seeing: Text size,
+  Increase contrast, Reduce transparency, Add words and shapes, Reduce motion; the rows keep their place in the
+  registry (only their ids say `accessibility/`), so agents' settings keep their order and names. Add words and
+  shapes is new: every switch shows a mark beside its knob, a bar when on and a ring when off (iOS's on/off labels
+  are the idea; X2 already says On and Off on Control Center's tiles). The bead sits before power: on the lock it
+  writes the person's own settings (everything follows at once); on the login screen, where nobody has settings, it
+  holds the login screen's own Text size, Increase contrast and Reduce transparency (no Reduce motion: nothing moves
+  there), for as long as it shows. The field's eye shows the password and hides it again; it hides whenever the field
+  goes. The Keyboard section (the ring always shown, Sticky keys) is not built: the ring needs mirin's focus to keep
+  showing after a click and Sticky keys the compositor's latch, and a dead switch is worse than none (CC-2's rule).
+- **Why:** the person who most needs these must find them without knowing their names, and before signing in.
+- **Undo:** revert the commit: the rows' ids back to `appearance/…` in Appearance's cards, no pane, no bead, no eye.
+
+### D1165. [X5] Text size reaches Dashi's own windows, and the one chrome row grows with it (VS-1's 28 is the default)
+
+- **Date:** 2026-12-02. `v10/r-access` (the roast's X5, `mock-text`; reversible; `@dashi/ui` `useTextScale`,
+  `textScaleAt`, `currentTextSize`, the kit's window parts, Settings' rows, `theme.ts` `menuBarHeight`, Control Center's
+  flags `textSize` and `connectTextSize`).
+- **Question:** Settings › Text size (Default, Large, Larger, Largest) reached the launcher and GTK apps only; a person
+  who chose Largest saw nothing change in the window they stood in (TY-3, "not yet in code"). Growing the words alone
+  would clip them in rows of fixed height, and VS-1 named 28 as the bar's height.
+- **Choice:** one reader, `useTextScale`, gives a control its words at the person's size and grows the rows that hold
+  them by the same factor (whole points): the window's title and toolbar row, sidebar rows and glyphs, buttons, text
+  and search fields, segmented tracks and pills, menu rows, bar items, and in Settings its rows, captions, pane titles
+  and sidebar. Every app's process takes the size the shell resolved from Control Center's file, as it does Dark
+  Mode. The menu bar is 28 at Default and 32, 36, 42 above it, one row (VS-1 changed: 28 is the default, not a
+  ceiling); it takes its height when it opens, because mirin has no command yet to move a layer surface's exclusive
+  zone, and reopening the primary bar ends the session: a change reaches the bar's height at the next login, its
+  words at once. A window's toolbar is 38, 44, 49 and 57 (`toolbarHeight`), and the shell tells dashi-comp
+  (`chrome {row}`, 38 to 76): it centres the window's lights in that row and reports their strip that high through
+  dashi-chrome-v1, so the lights stay on the toolbar's middle (they sat on a 38 row's, 9.5 points high at Largest,
+  until the VM showed it). Not converted: words an app draws with `TYPE` itself (Files' item names, Notes, Calculator), table
+  rows, the Dock's labels and widgets; the mock's whole-window zoom (icons too) needs mirin to scale a window, which
+  is a larger change than this pass.
+- **Why:** a setting that changes nothing where the person stands reads as broken; rows that grow with their words
+  keep everything legible at Largest.
+- **Undo:** revert the commits: the controls read `TYPE` again, the bar is 28, apps don't follow the size, and the
+  lights go back to a fixed 38 row (`chrome` without `row`).
+
+### D1190. Keep Awake's page is its menu, and Control Center's rows end whole
+
+- **Date:** 2026-12-02. `v10/r-motion` (M5; reversible; the typographer's `mock-control-center`).
+- **Question:** the caffeine frame's page (D1002) drew Keep Awake's menu a second time, as cards three times the menu's
+  height; and a tile alone on its row (the keyboard's light where there's no Bluetooth) left half a row empty.
+- **Choice:** the page is the menu's list (`keepawake/lib/list.tsx`, shared with `panel.tsx`): the head with back in
+  the disc's place, the lengths as the menu's rows with a hanging tick at the page's pitch (34, `MenuRow`'s new
+  `height`), lines between the groups, no cards, no slab of the accent; Control Center's keys walk it as any page.
+  The caffeine dress (`page-groups.tsx`) and its status words went with it. `pack` gives a hole no tile could take to
+  the one-row tile beside it, which widens over it, in the panel and in Settings › Control Center alike (what the
+  person arranges is what the panel shows). A tall slider keeps its width.
+- **Cost:** a round tile can be drawn two or four columns wide (its disc and word centred in it); the page no longer
+  matches the caffeine frame.
+- **Undo:** revert the M5 commit (the page, `page-groups.tsx`, `wholeRows` in `layout.ts`).
+
+### D1191. Dashi's bowl is drawn once in the kit, and is Keep Awake's sign, the empty places' and the welcome's
+
+- **Date:** 2026-12-02. `v10/r-motion` (M6; reversible; the brand's `mock-signs` and `mock-welcome`, the delight
+  roast's `mock-empty`).
+- **Question:** the bowl lived only in Setup's icon and the bar's mark; Keep Awake wore another app's coffee bean in
+  Battery & power's green, and empty places said nothing.
+- **Choice:** `@dashi/ui`'s `bowl.tsx` is the Setup icon's symbolic as two glyphs (the bowl, its steam), drawn once:
+  `Bowl` puts the steam over the bowl in rosewater's glyph tone; `BOWL_STEAM` is the two in one colour. Keep Awake
+  takes it everywhere it showed the bean: the bar (the bowl in the bar's ink under rosewater's steam on, an empty
+  bowl in the second ink off), its menu's disc and its Control Center knob (rosewater's deep tone under white, by
+  day too: its Light tone holds only 2:1 under white, so `TileLook.deep`), Settings' rows, the overflow, and its
+  own icon (`keep-awake.dashicon`, the Setup drawing on rosewater). `EmptyState` takes `bowl`: an empty folder and
+  Notes' empty list show an empty bowl in rosewater, seen from a little above so its hollow shows (`EmptyBowl`: its
+  body rosewater's tone for the mode, its hollow lighter by day and deeper by night, as the mock-empty draws it; the
+  flat half-disc alone read as a half-moon at 48 in the VM). Setup's welcome puts Mochi's still across the page with the
+  Setup tile on its lower edge; About This Computer the tile on the wallpaper's picture (the sheet 32 taller).
+- **Not done:** the login screen. The greeter can't reach the shell's icons and runs from the installed packages in
+  the VM; the bowl on its pillows there is left for the lead to place with r-access's bead (X4).
+- **Cost:** Keep Awake's colour is its own, not its pane's (CC-1 names it); the menu bar's mark (`LOGO`) is still
+  the older drawing.
+- **Undo:** revert the M6 commit.
+
+### D1192. The window's shapes sleep in ink inside one pebble and light one at a time, when reached (superseded by D1450)
+
+- **Date:** 2026-12-02. `v10/r-motion` (M4; the owner asked to see it built; the brand roast's `mock-shapes`).
+  **Changes design.html's Title bars table and Window chrome.**
+- **Question:** the three shapes were red, peach and green whenever the window was in front, in the Mac's order and
+  the Mac's colours: the Mac's code in new shapes, the first thing every window shows.
+- **Choice:** at rest the shapes are the sub's ink inside one pebble (64 × 22, a pill round the middle one, centred
+  in the strip: milk, white at 85 %, by day; smoke `#1F1F23` at 90 % by night; its edge the line; half there
+  behind a window not in front, where the shapes are faint as before, D840). The one under the pointer lights in
+  its job's colour and grows 1.18 under a white glyph: × on close, an arrow out on zoom; the bar is its own. By
+  night zoom lights in success's deep tone (`#33AB00`, was its Dark tone `#7EF962`), so the white arrow reads (CO-14).
+  The compositor draws it (`titlebar/paint.rs`, the canvas's new ring and line); GTK 4 gets the same, the pebble on
+  `windowcontrols`; GTK 3 the shapes asleep and lit, with no pebble (its headerbar has no container to dress). The
+  theme names it (`windowShapes.rest`, `pebble`, `edge`, `glyph`; `WINDOW_LIGHTS`).
+- **Cost:** colour is earned, so a glance no longer finds close by its red; the shapes still say what they do.
+- **Undo:** revert the M4 commit (design.html's table goes back with it).
+
+### D1193. One heartbeat, one press, one jelly "no"
+
+- **Date:** 2026-12-02. `v10/r-motion` (M3; reversible; the delight roast's `mock-beat`). **Changes design.html's
+  MO-2** (three more exceptions) and **adds MO-5**; AN-3's breaths and the lock's wrong-password row change with it.
+- **Question:** what is alive looked switched off (each pulse on its own clock, most none), a press changed only a
+  colour, and a wrong password only turned the field red.
+- **Choice:** *one heartbeat:* `BREATH` (4 s, opacity 1 → 0.55 → 1, 4 steps a second) on mirin's `pulse`, which now
+  keeps time from the wall clock's day (mirin `pulse.rs`, `Clock`), so every host (bar, Dock, widgets) breathes in
+  step; the Now tag, Keep Awake's steam while it is on, and a lamp that asks (three breaths, then it holds: AN-3)
+  breathe it. The agents' mark is r-agents' (A1, A3) to put on it. *One press:* `PRESS.held` (0.94): a Control
+  Center tile and a Dock tile held give up that much on each side (Metal has no transforms: margins on the tile,
+  the Dock's picture drawn smaller in its box) and let go on the documented spring; none under Reduce Motion.
+  *The jelly "no":* the field's ring turns red at once, it holds still 100 ms, then shakes in half sines of 9, 6
+  and 3 points over 200 ms, the face nodding a third of it (no rotation in Metal, so a nod, not a tilt); nothing
+  moves under Reduce Motion. The words stay "Wrong password. Try again." (the naming is T5's).
+- **Not done:** the press on the kit's `Button` (its size is its content's; a press would move its row) and the
+  Battery Saver's pause; Glance's clock.
+- **Cost:** a loop runs for as long as Keep Awake is on (4 steps a second in the bar's host; mirin draws nothing
+  between steps); the attention lamp's breaths take 12 s, not 4.8.
+- **Undo:** revert the M3 commits (Dashi's and mirin's).
+
+### D1194. The snap ghost wears the window, with the zone's name and keys at its foot
+
+- **Date:** 2026-12-02. `v10/r-motion` (M1; the delight roast's `mock-snap`, the power-user's `mock-tiling`).
+  **Changes design.html's WI-10** ("never the accent", D767).
+- **Question:** the snap preview was an empty pane: it said where, never what or by which keys.
+- **Choice:** the compositor draws the dragged window's own live picture in the slot (the taskbar pictures' crop
+  and scale, `thumbnails/picture.rs`): covering it from its top left so the controls stay in sight, grown at most
+  1.25 so it never blurs, cut to the slot less a 4-point gutter; under the accent's wash (22 % by day, its deep
+  tone at 40 % by night: CO-2's "what goes ahead"), ringed 2.5 in the accent's ink (the windows' ring shader), on
+  the pane of thin glass; it grows out of the window's own frame in 120 ms, ease-out, at once under Reduce Motion.
+  A chip at its foot, drawn by the compositor like a title bar (the shell's words, the compositor's pixels): a
+  small map of the screen's zones with this one filled, the tile's name and its keys from `TILE_WORDS` (the Window
+  menu's). The shell sends the colours with the zones and again when the mode or accent changes; `layout` gains
+  `zones[].label`, `zones[].keys` and `preview.ghost {veil, rim}`.
+- **Not done:** the 1.5 % landing overshoot on release (the window is the app's to redraw at its new size; the
+  compositor would have to hold its old picture meanwhile), and the full map with every layout's keys (one zone's
+  keys show, the map shows them all without keys).
+- **Cost:** the ghost draws the window twice while it shows (its picture and the window under the pointer).
+- **Undo:** revert the M1 commit; the shell then sends no ghost and the compositor draws the plain pane.
+
+### D1195. A window rises out of its app's Dock tile
+
+- **Date:** 2026-12-02. `v10/r-motion` (M2; the delight roast's `mock-rise`). **Changes design.html's MO-2** (one more
+  exception: the rise's settle) and answers "windows open without animation" for opening.
+- **Question:** a window appeared from nowhere; on a desktop with many windows and Spaces, the person hunted for it.
+- **Choice:** the shell, which places every new window (`window-placing`), sends its app's Dock tile with `place`
+  (`rise`; the Dock's `AnimationTargets.tileFor`, from where the Dock was last seen) when it opens on the Desktop
+  that shows. The compositor flies it from the tile to its frame as drawn (following a resize the shell asks for
+  meanwhile) in 300 ms (MO-1's ceiling) on a back-out curve that lands about 1.5 % past and settles, its corners
+  starting as the tile's squircle (22.5 % of the side) and relaxing into the window's. Minimize already folds it
+  back into the tile (300 ms, ease-out). Nothing moves under Reduce Motion, on another Desktop, or without a tile.
+- **Not done:** the tile's own lift and squash as the window leaves (the Dock's press, M3, is there), the glyph
+  melting into the title and the content's 12-point blur (the compositor draws the window's own picture, sharp);
+  close stays instant (the window's picture is gone when it closes).
+- **Cost:** a window opening is drawn as a picture, scaled, for its first 300 ms.
+- **Undo:** revert the M2 commit; without `rise` the compositor maps windows as before.
+
+### D1220. [T4 r2] The tick is a picker's: it leaves the sidebars, and the bar stays
+
+- **Date:** 2026-12-02. `v10/r2-chrome` (r2's T4, the owner's and the lead's agreed call; reversible; amends D1105).
+- **Question:** D1105 put a 12 tick at the end of every chosen row that is a choice of one, sidebars included. Live,
+  on Settings' pills and Files', the Store's, Notes' and Calendar's sidebars, the tick made the chosen row busier
+  than Mochi's single wash (three marks where one did), while in the launcher it read best. Where does it stay?
+- **Choice:** the bar stays wherever D1105 put it (by day, at the chosen row's left edge). The tick stays only on a row
+  picked from a list in a picker or the launcher: `PickRow`, the launcher's rows, Force Quit's list. It leaves the
+  kit's `SidebarItem` (Files, the Store, Notes, Calendar, the Components app) and Settings' pane rows. A sidebar's row
+  is a place you are in, not an answer you pick: its wash, its bar and its SemiBold name already say which. CO-9 says
+  so.
+- **Cost:** none in code beyond the two rows; a sidebar's chosen row by night is the deep tone alone again (no bar by
+  night, as D1105 had it), which is strong there.
+- **Undo:** put `ChosenTick` back at the end of `SidebarItem`'s and `PaneRow`'s chosen row, and CO-9's sentence.
+
+### D1221. [A1 r2] "Your turn" says less before it pushes anything into "…"
+
+- **Date:** 2026-12-02. `v10/r2-chrome` (r2's A1, the owner's and the lead's agreed call; reversible; amends D1130).
+- **Question:** the chip as built (the paused glyph, "Your turn", what is asked, Done) is about 420 points wide. On
+  the VM's bar, with Files in front and its extras in the row (keyboard, fan, weather), it sent those three into "…"
+  whenever a turn waited. The chip may never do that. What does it give up, and when?
+- **Choice:** the chip has three forms, widest first: as built; short, the paused glyph, "Your turn" and Done (no
+  task words, no window's name); and the paused glyph and Done alone. The bar measures each form as it draws it, as it
+  measures every item (`onLayout`), keeps each form's width apart, and wears the widest form that lets every item keep
+  its place (`fitStatus`: an item's `narrower` widths are worn a step at a time before anything goes into "…"). Only
+  past the narrowest form do the extras go, in their old order. A turn with other words is measured anew (`content`).
+  The paused glyph stays in every form: it is the mark's pause, and with Done it says which chip this is beside the
+  pink mark; the words' press (bring the window forward) and the full sentence for a screen reader stay too.
+- **Cost:** the short forms drop what is asked from the bar; the agents' panel and the launcher's Now row still say
+  it whole. A form never drawn is taken as 30 wide until it is, so a crowded bar can draw the chip a frame or two
+  in a wider form while it measures, as every new item is.
+- **Undo:** drop `forms` and `content` from `turnSlots`' slot; `fitStatus` without `narrower` is what it was.
+
+### D1222. [A6 r2] Keys hang below their controls, in the window's top layer; the Dock's above its tiles
+
+- **Date:** 2026-12-02. `v10/r2-chrome` (r2's A6, the owner's and the lead's agreed call; reversible; amends D1134).
+- **Question:** D1134 laid each keycap over its control, centred, because a key drawn inside a toolbar button and
+  hung below it would be painted over by the content under the toolbar (later in the tree). So while ❖ was held the
+  key hid the button's glyph, and the Dock's keys covered the top of their tiles. How do they hang below, as
+  power-user's `mock-keys` draws them, and stay on top?
+- **Choice:** a control's key hangs under it, centred, its top 4 under the control's foot, up to 12 past its sides
+  (`KEY_OVER`), drawn through a portal into the window's top layer, the one tooltips and pop-up menus use
+  (`useWindowLayer`, which `AppWindow` mounts after everything), at the control's bounds as laid out (a ruler as big
+  as the control, `keyPlace`); a segment's hangs by its track's inset (3) more, so a toolbar's keys sit on one line.
+  Outside a window's layer it hangs from the control itself. The Dock's slots wear theirs
+  above the tile, the side that faces the screen's middle (the Dock is at the screen's foot), the key's foot 4 over
+  the tile's top, in the room the Dock's surface keeps above its panel for a magnified icon and its label. Nothing at
+  rest, as before.
+- **Cost:** a ruler view per keyed control while ❖ is held, and the key shows a frame after the hold, once the
+  ruler is measured. A key hangs over the first rows of the content under the toolbar (as the mock draws it).
+- **Undo:** `KeyOver` back to an absolute overlay inset 0 in its control, `SLOT_KEY.up` back to half a keycap.
+
+### D1223. [A5 r2] The cut "All apps" was an agent's picture of its own sign mid-way: a picture of the screen waits for it
+
+- **Date:** 2026-12-03. `v10/r2-chrome` (r2's A5; reversible).
+- **Question:** the launcher's list foot sometimes cut its last row in half ("All apps"), in the roast's stills and in
+  the base too, and looked like the list's height transition settling short. What is it, and where is it fixed?
+- **Found in the VM:** nothing settles short. The person's own screenshot (⇧❖3) of the open launcher showed the list
+  whole. An agent's screenshot of it, as its first call, showed a new "Open now" row (the agent itself, "Taking a
+  screenshot") and the list cut at its old height; three tries in Dark cut it at three different heights; and the
+  same agent's next picture 1.5 s later, nothing new on screen, showed the list whole. The call itself puts the
+  agent's sign on screen as it starts (its row, its words, the mark's red dot), the list eases to its new height over
+  120 ms (mirin's `heightTransitionMs`, as asked), and the capture was taken a few milliseconds in, while the person
+  sees a short ease. The same is why "a run's very first screenshot may not have the mark yet".
+- **Choice:** fixed where the picture is taken. A session notes when its sign last changed (`SessionSign`: in sight or
+  not, its words, a sheet waiting, what it watches, from every publish), and a picture of the screen or of an area
+  waits until that sign has stood `SIGN_SETTLES_MS` (`MOTION.quick` + 80 ms for the hosts to draw it), through
+  `RunContext.signDrawn`. A picture taken when the sign hasn't changed lately is taken at once; a window's own
+  picture holds no sign and never waits. mirin's transition is right and stays as it is.
+- **Cost:** a picture of the screen right after the agent's sign changed (its first call, or another kind of call
+  before it) comes about 200 ms later.
+- **Undo:** drop the `signDrawn` wait in `run-screen.ts`; `SessionSign` can stay unused.
+
+### D1224. [M1 r2] A lighter veil on the snap ghost: 10 % by day, 20 % by night
+
+- **Date:** 2026-12-03. `v10/r2-chrome` (r2's M1, the owner's and the lead's agreed call; reversible; amends D1194).
+- **Question:** the snap ghost wears the dragged window's own picture under a wash of the accent, 22 % of its fill by
+  day and 40 % of its deep tone by night. Live, the wash dyed the whole window the accent's colour, so the window's own
+  picture, the point of M1, read as a purple block. How light?
+- **Tried live:** three strengths side by side in the VM, Settings dragged to the left edge over Mochi
+  (`items/M1-strengths-{light,dark}.png`): by day 14, 10 and 6 %, by night 28, 20 and 12 %.
+- **Choice:** 10 % by day, 20 % by night. At 10 % by day (22 % before) the dragged window's own picture reads through,
+  its white cards, coloured icons and words, while the slot still reads at a glance as the accent's preview; at 6 % its
+  cards are within a few percent of the real window's, so beside other windows it reads as a second copy of the window
+  and the ring alone has to carry it. By night 20 % (40 % before) keeps the slot distinct over Dark's true black without
+  dyeing the window purple; 12 % reads as a darker window. The ring (2.5 in the accent's ink) and the chip with the zone
+  map stay as they were: they say where it lands; the wash only says "the accent's".
+- **Cost:** none.
+- **Undo:** `VEIL` in `arrange/ghost.ts` back to `38` and `66`, and WI-10's numbers.
+
+### D1250. [X1 r2] The frames' controls are the default; the ink slider, the hollow off switch and the 3:1 edges live under Increase contrast
+
+- **Date:** 2026-12-02. `v10/r2-access` (r2's X1; reversible; the kit's `switch.tsx` `offDress`, `panel/parts.tsx`
+  `TrackEdge`, `theme/controls.ts` `contrastControls`, `segmented.tsx`, `search-field.tsx`, `search-rest.tsx`; Settings'
+  Increase contrast row).
+- **Question:** the owner rejected X1 (D1161) as the default look; the lead wanted to keep the slider and fix the
+  switch. The agreed call (r2-plan): by default controls look as they did before X1, and the ink slider, the hollow
+  off switch and the 3:1 control edges appear only while Accessibility's Increase contrast is on, with the panes'
+  hairlines X1 already put there (D1162).
+- **Choice:** gated in the components, not reverted in history. By default the kit draws as on `9986b09e`: a slider
+  filled white by day under no outline, an off switch a filled track under a white knob (on glass the glass edge round
+  it, the panel look's knob muted), the inks look off on the line, no edge on a segmented track or a search field (at
+  rest too). Under Increase contrast the same components wear X1's dress: `contrastControls` fills a slider with the
+  text's ink by day under white words (milk by night, as always), `TrackEdge` outlines its track, `offDress` makes every
+  off switch hollow (an outline and a knob in the sub), segmented tracks and search fields take the 1 pt control edge.
+  The panes' hairlines, Settings' cards and Control Center's tiles keep D1162's edges. Add words and shapes' marks sit
+  inside whatever edge a switch wears. Settings' row says "Glass, cards and controls keep an edge you can see."
+- **Why:** the owner judges the default by eye and chose the frames' controls; a person who needs edges turns them
+  on once, in Accessibility, and gets every 3:1 edge X1 measured together.
+- **Cost:** by default the controls hold less than CO-6's 3:1 for a control's edge (a Light slider's white fill
+  1.32:1 on lilac glass, an off switch 1.68:1 by night, segmented tracks 1.5:1, search fields 1.15:1); CO-6 now says
+  so, as the owner's call.
+- **Undo:** have those components read `true` for Increase contrast (or revert this commit, which brings X1's dress
+  back as the default).
+
+### D1251. [X2 r2] The words stay and the tick moves under Add words and shapes; a round tile is a 32 disc again
+
+- **Date:** 2026-12-02. `v10/r2-access` (r2's X2; reversible; the kit's `panel/tiles.tsx` `KnobTick`, `TILE.roundKnob`,
+  `TILE.round`; Settings' Add words and shapes row).
+- **Question:** the owner asked to iterate on X2 (D1160); the agreed call keeps the On/Off words under round tiles and
+  the On/Off-first lines, moves the tick on a knob that is on under a new Accessibility setting, "Add words and shapes"
+  (off by default; the owner's words), and gives round tiles back their 32 disc with an 18 glyph, their two lines
+  still fitting the grid without crowding.
+- **Choice:** the setting is the one X4 made (D1164), which already marks every switch; it now also gives a knob that
+  is on its tick, so the shapes a person asks for come from one place, and its row says so ("Switches show a bar or a
+  ring; tiles that are on, a tick."). A round tile is the 18 glyph on a 32 disc again, its name (10.5 SemiBold) and its
+  state (10.5 in the sub) on two 12-point lines (the type's own line is 13) with the disc 2 lower than the middle: in
+  the 62 row less its hairlines that leaves about 4 points between the tile's edge and the disc, about 2 between the
+  disc's lowest point and the name's capitals, 4.4 between the lines and 4 under the state; a button with no state
+  (Lock) sits in the middle with 10 above and below. The 62 row stays: every tile size and M5's grid share it.
+- **Why:** the words carry the state for everyone at no cost; the tick is extra weight most people needn't see, and a
+  person who needs shapes asks once. The 32 disc is the frames' and the owner's.
+- **Cost:** a round tile is fuller than with one line: its rhythm is tighter than a wide tile's (4 against about 13).
+- **Undo:** `KnobTick` without `useWordsAndShapes`; `TILE.roundKnob` 28 with a 16 glyph and the type's own lines.
+
+### D1252. [X5 r2] The menu bar's row follows a changed text size at once: mirin moves a layer surface's zone
+
+- **Date:** 2026-12-02. `v10/r2-access` (r2's X5; reversible; mirin `v10-r2-access` `11f891f` (the `exclusiveZone` line,
+  `setExclusiveZone`), the shell's `boot/lib/bar-rows.ts`, `theme.ts` `barHeightNow`, the surfaces hung under the bar).
+- **Question:** the bar's height followed Text size only at the next login (D1165): mirin could not move a layer
+  surface's exclusive zone once it was open, and reopening the primary bar ends the session.
+- **Choice:** fixed at the source, in mirin: sumi already had `Window::set_exclusive_zone`; the host takes a
+  `{"exclusiveZone":N}` line (the transport's `setExclusiveZone`), applies a turn's size before its zone so both reach
+  the compositor in one commit, and says `exclusiveZone` in its protocol line. The shell notes every bar's host with
+  its screen (`BarRows`); when the size changes, a bar whose host said it can is resized to the new row across its
+  screen's width (the width the compositor gives the screen, so it is never laid out narrower meanwhile) and its zone
+  moved with it; dashi-comp already lays the layers out again on that commit and reports the new zone, so windows
+  step out of the way. Menus, the bar's tips, applet popovers, a tray item's menu and the full-screen reveal open
+  under the row the bar is now (`barHeightNow`), not under 28. A host from before the line keeps the row it opened
+  with until the next login, as before.
+- **Why:** a setting that needs a new login to finish its work reads as half broken; the fix belongs in mirin, where
+  the missing command was.
+- **Cost:** a new transport method in mirin's public surface (`setExclusiveZone`), which Dashi's test hosts implement.
+- **Undo:** revert the Dashi commit (bars open at the size of their login again); mirin's line can stay.
+
+### D1253. [X5 r2] Text size reaches the apps' own words: each reads one scale, and grows the rows that hold them
+
+- **Date:** 2026-12-02. `v10/r2-access` (r2's X5; reversible; the kit's `Table`, Files' `grid-places.ts` `gridMeasures`,
+  the apps' views that drew with `TYPE`).
+- **Question:** X5 (D1165) grew the kit's window parts, Settings and the bar; words an app draws with `TYPE` itself
+  stayed at the default size (Files' item names and location field, Notes, Calculator, table rows, the Dock's labels,
+  widgets), so a window at Largest looked half grown.
+- **Choice:** the same rule as the kit's: a view reads `useTextScale()` (`type` and `at`) where it read `TYPE`, its
+  words take the person's size and the rows that hold them grow by the same factor in whole points; pictures, icons
+  and glyphs that are not words keep their size. Where a layout is measured in code it is measured at the same size:
+  Files' icon view takes its measures from `gridMeasures(size)` (the name's type and lines, and the tile's width, so
+  a name keeps its room in ems and its two lines; fewer tiles fit a row), its list's rows and a marquee's rows at the
+  row the Table draws, its columns fitted to the list's width in default points, and its crumbs fitted at their type.
+  The kit's `Table` grows its header, rows, words and fixed columns, so Files' list and Activity Monitor's tables
+  follow together. Notes lays its page out at the kit's type at that size (field and page alike), Calculator grows
+  its least key, display and tape with their words and moves the window's least size when the size changes (never
+  on open), the Dock keeps room for its label at Largest, widgets' words grow in cards that keep their size, and
+  the portal's process follows the size too (it had followed Dark Mode only); a sheet on one of Dashi's windows hangs
+  under the toolbar's real row (`toolbarHeight` at the size, which the shell tells dashi-comp), not a guessed 38.
+  Activity Monitor's summary grows its rows, its graph and the strip with its figures (at Largest they had been cut
+  in rows kept at the default's 19 points, seen in the VM). Left: the taskbar's hover pictures, whose layout the
+  compositor shares.
+- **Why:** the person who picks Largest needs it most in the windows they read all day.
+- **Cost:** at Largest fewer things fit a window: icon rows hold fewer tiles, a table's fixed columns are wider.
+- **Undo:** revert the X5 r2 app commits; the views read `TYPE` again.
+
+### D1254. [X3 r2] The plate behind the lock's clock is the photo's own frost: lighter, wider, blurred glass
+
+- **Date:** 2026-12-02. `v10/r2-access` (r2's X3; reversible; `lock/lib/frost.ts`, `frost-file.ts`, `colours.ts`
+  `plated`, `clock-colour.ts` `plateFor`, `plate.tsx`, the lock's `CLOCK_COLOUR.plate` tokens).
+- **Question:** the owner asked for X3's plate (D1163) softer and closer to frost: less tint, a wider feather, a look
+  of blurred glass rather than a milk glow, by night weaker than it was; frost made by Metal where it can, else as
+  near as a wash gets, saying why.
+- **Choice:** where the clock fails on a photo that fills the screen, the plate is the photo itself frosted, built
+  by the Metal host: the shell writes a small SVG (the photo's own file, placed as the screen shows it, covering and
+  centred, dimmed a fifth by night as the lock dims it; blurred σ 20 at saturation 1.6, as the lock's paper glass;
+  a tint of milk or black; masked by a pill feathered σ 36, was 22) and the lock draws it as an `Image`, which resvg
+  renders: Metal blurs what is behind the clock, the shell only writes the recipe. The compositor's own glass can't
+  be it: a pane has a hard edge (a radius and a material, `dashi_glass_v1`), and a feather would need the protocol,
+  the shader and mirin to change. The tint is the weakest of 0 to 80 % that lets every band hold the clock's bare
+  3:1 + 0.3 on the still blurred as the frost blurs it (the 4.5:1 of D1163 was a margin for the sharp photo's
+  extremes, which the frost does not show). Measured on the roast's photos at the VM's screen: the lake 35 % milk by
+  day and 25 % black by night (the wash needs 50 and 65), the flowers 8 and 45 (25 and 65), the coast and the Greek
+  town by night 65 (80). The frost lies at the widest the figures may be, so it stays put as the minutes turn, and
+  the file is written once per frost. Over a video, a photo fitted or centred, a frost that holds at no tint, or when
+  the file can't be written, it is the wash, softer than before (25 to 90 %, the σ 36 edge). The lock draws the
+  plate first, under the date, the clock and the weather: the frost is nearly opaque where it is whole and reaches
+  the date, so drawn over it (where the wash had been) it hid the date by night in the VM. The clean track name and
+  the truthful preview stay; Settings' picture draws the frost too.
+- **Why:** the owner's words: blurred glass, not a glow; and frost lets the photo show through, so the plate
+  disappears into it.
+- **Cost:** the host decodes the photo and blurs a few hundred points of it once per frost (resvg, off the frame);
+  a small SVG file per frost in the session's runtime folder.
+- **Undo:** give `ClockColours` no writer (controller.tsx): every plate is the wash again; the tokens back to steps
+  35 to 90 % and σ 22 for D1163's look.
+
+### D1280. [M4-gtk4-adw, M4-gtk4] GTK 4's shapes sleep in a pebble made of their buttons, and wear their glyph when reached (pebble superseded by D1450)
+
+- **Date:** 2026-12-02. `v10/r2-toolkits` (the toolkits spike: the owner asked "how can we get this behaviour in Qt
+  and GTK 3/4, to see if it's worth it"; review 54).
+- **Question:** M4 (D1192) dressed GTK 4's `windowcontrols` as the pebble, but GTK gives that node the whole height of
+  the header bar's row (34 of libadwaita's 47), so the pebble could not be comp's 64 × 22 pill; and a reached shape
+  lit without its glyph: the icon was hidden and nothing drew the × or the arrow.
+- **Choice:** the pebble is two pictures centred in the controls, so it is 22 tall whatever the row's height: its
+  body, a long pill cut off where the buttons end (clipped to the controls' content box), and its right end, the
+  cap, in the controls' 12 px right padding (its round end and a pixel of its band, so the two meet 20, 40 or 60 px
+  from the window's edge, a whole pixel at every quarter scale); the first and last buttons sit 2 and -10 px in, so
+  a window with three buttons has comp's 64 × 22 pebble from 8 px in, its shapes at 20, 40 and 60 (the header bar's
+  content starts 6 in), and a dialog with close alone a pebble 24 wide around it. The image is the shape; reached, it lights in its
+  colour, grows 1.18 and wears comp's glyph. Pictures and glyph are SVGs `gtk-shapes.ts` draws (paint.rs's pebble,
+  edge and strokes), given inline (GTK 4 reads `data:` URLs). Behind a window not in front, faint shapes in a half
+  pebble, as paint.rs's palette. The same rules dress libadwaita apps and plain GTK 4 apps with a `GtkHeaderBar`:
+  both draw `GtkWindowControls`. First built as the buttons' own backgrounds, which the VM showed 33 tall: GTK
+  centres the image, not the button, which fills the row.
+- **Cost:** CSS in the block Dashi already writes; MIT, no package. The header bar stays the app's (47 in
+  libadwaita), so the pebble sits in a taller row than comp's 28 or 38. A Flatpak sees it only through the override
+  Dashi already sets (apps.ts). An app that hides GTK's controls and draws its own keeps its own.
+- **Undo:** revert the commit: the pebble goes back on `windowcontrols`, and no glyph.
+
+### D1281. [M4-gtk3, M4-gtk4] GTK windows without a header bar wear dashi-comp's frame: it speaks KDE's server-decoration
+
+- **Corrected by D1284** (2026-12-03): no LGPL code is linked any more. dashi-comp speaks the protocol from Dashi's
+  own definition, written clean room, not through smithay's `KdeDecorationState`; the behaviour below is unchanged.
+- **Date:** 2026-12-02. `v10/r2-toolkits` (the toolkits spike; review 54).
+- **Question:** dashi-comp frames a window that asks by xdg-decoration (Qt does, for every framed window), but GTK 3
+  and GTK 4 never speak xdg-decoration: they ask only by KDE's older server-decoration protocol, and only for a window
+  without a header bar of its own (gtkwindow.c `gtk_window_should_use_csd`, `gdk_wayland_display_prefers_ssd`).
+  dashi-comp didn't offer it, so every GTK window drew its own title bar, the ones without a header bar GTK's
+  default one, 37 to 47 tall, dressed by the CSS as best it could.
+- **Choice:** dashi-comp offers `org_kde_kwin_server_decoration_manager` with the frame as its default
+  (first smithay's `KdeDecorationState`, as KWin and sway do; Dashi's own since D1284). A GTK window without a
+  header bar asks for the frame and gets dashi-comp's own title bar, 28, its shapes exactly M4's; one with a header
+  bar says it draws its own (GTK 3 asks for client mode, GTK 4 never asks) and keeps its own. xdg-decoration still
+  wins where a window made one (`wm/decor.rs`). A headless test opens one window of each kind.
+- **Cost:** one more global and a flag per surface (`protocols/server_decoration.rs` since D1284). What changes for
+  people: GTK apps without a header bar (Geany, GIMP, Emacs, wxWidgets apps like Audacity, GTK 3 dialogs with
+  buttons at their foot) lose GTK's default title bar for dashi-comp's, 28 instead of 37 to 47: one chrome row, as
+  Qt's windows have.
+  **A licence point for the owner:** the protocol's XML (KDE's `server-decoration.xml`) is LGPL-2.1-or-later, and
+  `wayland-protocols-misc` (MIT; already in the tree for the input method) generates Rust from it, which this
+  route first linked into dashi-comp: LGPL-derived text in the binary, not a system library, though H15 passed (it
+  reads the crate's licence) and MIT compositors do the same (wlroots and sway, smithay itself). The owner said no
+  LGPL (3 Dec): since D1284 none of it is linked, and dashi-comp speaks the protocol from Dashi's own definition,
+  written clean room. Without this commit those windows keep GTK's default title bar, which the GTK CSS routes
+  dress near M4 (D1280, D1282).
+- **Undo:** revert the commit: GTK draws its own default title bar again.
+
+### D1282. [M4-gtk3] GTK 3's shapes sleep in a pebble too: a picture in the box that holds its buttons (superseded by D1450)
+
+- **Date:** 2026-12-02. `v10/r2-toolkits` (the toolkits spike; review 54).
+- **Question:** M4 gave GTK 3 the shapes asleep and lit but no pebble ("its headerbar has no container to dress"),
+  and no glyph on a reached shape. GTK 3 can't transform a node, size a gradient or read an inline picture.
+- **Choice:** GTK 3's header bar does keep its title buttons in a box of their own, `box.left` (gtkheaderbar.c), as
+  tall as the bar. The pebble is two pictures centred in it, 22 tall whatever the bar's height (`pebbleParts`, as
+  GTK 4's): its body from 8 px in, cut where the buttons end, and its cap in the box's 11 px right padding; the last
+  button reaches 5 px into it, so three buttons make comp's pebble exactly, 8 to 72, and a dialog's lone close one
+  around it. GTK packs a separator after the buttons, shown when the bar has more at its start (gedit's Open): it is
+  drawn as nothing, and since GTK 3 never sizes a widget below zero and the box still puts its spacing before it,
+  zoom, the button before it, takes that spacing back (the VM showed gedit's pebble 6 pt long until it did). Half
+  there behind a window not in front. A
+  reached shape wears its glyph as a picture over its border box, so it grows with the shape's pixel. The pictures
+  are `gtk-shapes.ts`'s SVGs (comp's pebble and strokes), written by the shell beside the person's `gtk.css` in
+  `~/.config/gtk-3.0/dashi/` (twelve files, both modes, rewritten only when they differ), since GTK 3 resolves a
+  relative URL against the file that names it and a Flatpak reads that folder through the override Dashi already
+  sets. Chromium's frame (Helium) draws its buttons from the same rules without a box: it gets the glyphs and no
+  pebble.
+- **Cost:** twelve small files in the person's config folder, beside the block Dashi already writes there; CSS only,
+  MIT. The shape still grows a pixel each way when reached rather than 1.18; the header bar stays the app's (46).
+- **Undo:** revert the commit; the files left in `~/.config/gtk-3.0/dashi/` are named by nothing then.
+
+### D1283. [M4-qt6, M4-qt5] Qt needs nothing: it asks for dashi-comp's frame, and wears M4 exactly
+
+- **Date:** 2026-12-02. `v10/r2-toolkits` (the toolkits spike; review 54).
+- **Question:** what would it take for Qt apps to wear M4: a platform theme, a client-side decoration plugin, or a
+  frame from dashi-comp?
+- **Choice:** nothing new. QtWayland (Qt 5.15's qtwayland, Qt 6.11's in qtbase) makes an xdg-decoration object for
+  every window that isn't frameless and draws its own decorations (the "bradient" plugin) only if the compositor
+  answers client side; dashi-comp answers server side, so a Qt window's title bar is dashi-comp's, M4 exactly, and
+  so is an X11 window's that leaves its frame to the window manager (`xwayland/wm.rs`). A headless test now opens a
+  window that asks as Qt does, and the globals test pins `zxdg_decoration_manager_v1`, so a change that broke it
+  would fail. A Qt decoration plugin would be used only where a compositor refuses the frame, and a platform theme
+  dresses colours and dialogs, not window buttons: neither is needed.
+- **Cost:** none in code. A Qt app that hides its frame and draws its own title bar (frameless windows) keeps its own.
+- **Undo:** nothing to undo; the test can go with the commit that adds it.
+
+### D1284. [M4-gtk3, M4-gtk4] No LGPL in GTK's frame: dashi-comp speaks KDE's server-decoration from Dashi's own definition, written clean room
+
+- **Date:** 2026-12-03. `v10/clean-decoration`; the owner's call ("no LGPL; implement it clean room").
+- **Question:** D1281 gave GTK windows without a header bar dashi-comp's frame through smithay's `KdeDecorationState`,
+  on Rust that `wayland-protocols-misc` generates from KDE's `server-decoration.xml`, which is LGPL-2.1-or-later:
+  code derived from LGPL text, linked into dashi-comp. Dashi builds in no LGPL code (conventions.md, "Licenses").
+  Drop the frame, or keep it without that code?
+- **Choice:** keep it, written clean room as the rulebook says for copyleft sources. The lead read KDE's file and
+  wrote down only the wire facts (`docs/specs/kde-server-decoration.md`: the interfaces and their versions, each
+  message by opcode with its arguments, the modes' values, what GTK expects). An agent that read none of KDE's file,
+  the crate's generated code or smithay's `shell::kde` wrote Dashi's own definition from that page alone,
+  `crates/dashi-comp/protocols/server-decoration.xml`: MIT, Dashi's words, the same wire, so GTK is understood. The
+  MIT `wayland-scanner`, already a dependency for dashi-chrome-v1, generates the server's bindings from it
+  (`src/protocols/server_decoration.rs`) and the tests' client side. The behaviour is D1281's: as a client binds the
+  manager it hears the frame (Server) as the default, which is when GTK asks for it; a new decoration is framed and
+  hears Server; `request_mode` is final and heard back; released, the surface is as if it had never asked (its own
+  title bar, unless xdg-decoration asks for the frame). A unit test pins the wire to the spec; a headless test that
+  a client asking as GTK does hears the default and its mode back joins D1281's (title bar 28, and 0 for one that
+  draws its own) and the globals test.
+- **What is left:** smithay's `wayland_frontend` still needs `wayland-protocols-misc` (feature `server`: the input
+  method, the virtual keyboard), whose features can't leave one protocol out, so its generated KDE module and
+  smithay's `shell::kde` are still compiled into those two libraries. dashi-comp names neither, and the linker leaves
+  both out: `nm` finds no symbol of either in the `dashi-comp` binary or any test binary, while it finds the crate's
+  virtual keyboard and Dashi's own module. The tests' own `wayland-protocols-misc` (feature `client`) stays for the
+  lock tests' input method and virtual keyboard, which are MIT. Not compiling it at all would take a smithay feature
+  for `shell::kde` (upstream) or a fork of smithay.
+- **Cost:** about 300 lines of Dashi's own (the definition, the server and its test) where smithay had them; the
+  wire must stay the spec's, which the unit test holds, and `protocols/PROTOCOL.md` says never to put KDE's file in
+  its place. Nothing changes for people.
+- **Undo:** reverting the commit brings back smithay's `KdeDecorationState` and the LGPL-derived code the owner
+  refused; dropping the global instead gives GTK's windows their own default title bar again (D1281's undo).
+
+### D1300. `@dashi/ui` builds on `@mirinjs/metal-ui`'s behaviors; mirin's package is installed and shipped beside `@mirinjs/metal`
+
+- **Date:** 2026-12-03. `feat/metal-ui-v2` (ui-v2: the owner's brief `v10/briefs/ui-v2-metal-ui.md`), reversible.
+- **Question:** metal-ui was rebuilt as behaviors without a look (mirin `metal-ui-v2`), several of them taken from
+  `@dashi/ui`. Keep two copies, or let the kit build on mirin's?
+- **Choice:** `@dashi/ui` depends on `@mirinjs/metal-ui` (`file:` to mirin, as `@mirinjs/metal` is) and imports only
+  `@mirinjs/metal-ui/behaviors` (and `/kernel`), never its icons (lucide stays unloaded at shell start, H16). Its
+  surface stays Dashi's: apps and shell modules never import metal-ui (D573). metal-ui names `@mirinjs/metal` as
+  `workspace:*`, which no repository but mirin's can resolve, so the root `package.json` overrides it to the same
+  `file:../mirin/packages/mirin-metal`: one `@mirinjs/metal`, one React. `spin/build-rpms` ships metal-ui's sources
+  from mirin's HEAD beside `@mirinjs/metal` in `/usr/share/dashi/node_modules`, its `workspace:*` pointed at the
+  installed `@mirinjs/metal`, and points the libraries' `file:` names at both (the packaging test knows it).
+- **Why:** one copy of each behavior, fixed at the source (fix-mirin-at-the-source); the installed shell must find
+  every package it imports.
+- **Cost:** an override in the root `package.json` until mirin names its own package another way (the gap is in
+  `dashi-0.10.0-review/56-ui-v2/README.md`); the RPMs carry metal-ui's 0.8 MB of sources.
+- **Undo:** revert the ui-v2 commits; `@dashi/ui` keeps its own copies again.
+
+### D1301. A menu takes the keyboard on metal-ui's layer and roving focus; its lit row is where the keyboard is
+
+- **Date:** 2026-12-03. `feat/metal-ui-v2` (ui-v2), reversible.
+- **Question:** `PopupMenu` (every right-click menu, Files' and Notes' too, and the pop-up button's) lit rows from a
+  key sink of its own (`litAfter`), apart from Metal's focus: Tab into the menu put a ring on one row while another
+  was lit, Return picked the lit row while Space pressed the ringed one, and the keyboard never came back to the
+  control that opened it. metal-ui's `useLayer` and `useRoving` (its `Menu`'s and `ContextMenu`'s content) do this
+  right; its parts can't be used whole (the call sites pass `x`, `y` and `items`, not parts; the gaps are in the
+  56-ui-v2 README).
+- **Choice:** the menu is a metal-ui layer (Esc closes the topmost menu only, Tab stays inside, the keyboard goes back
+  to the control that opened it) with roving focus over its rows (one focus group; the arrows, Home and End move
+  the keyboard between the rows that can be picked; typing a row's first letters lights it). The lit row is where the
+  keyboard is: the pointer lights a row and takes the keyboard there, leaving it puts the light out and gives the
+  keyboard back to the window, a row the keyboard reaches is lit. So the rows draw no ring of their own (their ring
+  is `CLEAR`): the lit row, the accent under white, is the ring, as in the Mac's menus. Dashi keeps what metal-ui
+  leaves out: the menu opens with nothing lit (its ticked row lit, a pop-up's choice, the keyboard on it), ↓ and ↑
+  from there light the first and the last row (`litAfter`), and Return picks the lit row. Its look, place, size,
+  scrolling and testIDs (`‹id›:away`, `‹id›:keys`, `‹id›:‹label›`) are as they were.
+- **Why:** one keyboard model for menus, metal-ui's, fixed at the source; the light and the keyboard can no longer
+  disagree.
+- **Cost:** Tab into a menu no longer draws the lavender ring round a row (the lit row shows where the keyboard is);
+  typing letters in an open menu now moves the light (it did nothing).
+- **Undo:** revert the menu's commit; `PopupMenu` keeps its own keys again.
+
+### D1302. The pop-up button is built on metal-ui's step keys and menu behaviors, not on its `Select` part
+
+- **Date:** 2026-12-03. `feat/metal-ui-v2` (ui-v2), reversible.
+- **Question:** the brief asked for `PopUpButton` on metal-ui's `Select` (with `items`, so the closed button's arrows
+  step it) or `Menu`. Can `Select` reproduce Dashi's pop-up exactly?
+- **Choice:** not yet, so the button composes the behaviors `Select` is made of: metal-ui's `StepKeys` (Tab, the
+  arrows, Home and End on the closed button, Space or Return to open), and the menu's layer and roving focus (D1301).
+  When the menu closes, chosen or not, the keyboard is back on the button (it was left with the window before). What
+  `Select` can't do yet: its step keys take no radius or ring colour (the ring's corners would be 4, not the button's
+  7 + 4); its content can't be moved sideways or kept from flipping (the Mac's pop-up opens with the chosen row over
+  the button and only slides in); and it doesn't fit a long list to the window with its rows scrolling. Each is in
+  the 56-ui-v2 README, with a proposed fix in metal-ui (`Select.Content`'s `position="item-aligned"`, as Radix has).
+- **Why:** the brief's rule: keep Dashi's look exactly, and where a part can't reproduce it, keep Dashi's and say why.
+- **Cost:** the pop-up wires four behaviors itself where `Select` would be one part.
+- **Undo:** when metal-ui's `Select` has the three, move the pop-up onto it; its look and props stay.
+
+### D1303. A menu is placed by metal-ui's `place`; one flipped from the window's last margin keeps the margin
+
+- **Date:** 2026-12-03. `feat/metal-ui-v2` (ui-v2), reversible.
+- **Question:** `placeMenu` (PA-9: at the point, flipped where it would run off, slid in when it fits on neither
+  side) and metal-ui's `place` are the same rule from the same code. Do they place every menu alike?
+- **Choice:** `placeMenu` is `place`, once a way (to the right and below the point, no gap, `MENU.margin` from the
+  edges). Over 154,000 points inside two windows, three menu sizes and both `flip`s, the two differ only where the
+  point is in the window's last 6 points and the menu flips: Dashi's ended at the point, up to 5 points nearer the
+  edge than the margin it keeps everywhere else; metal-ui's keeps the margin. That is what `menu-place.ts` says a menu
+  does (kept inside the window, `MENU.margin` from its edges), so `place` is kept, and a test says so.
+- **Cost:** a menu opened within 6 points of the window's right or bottom edge sits up to 5 points further in.
+- **Undo:** put `axis` back in `menu-place.ts` (its last version is in 44e86ece).
+
+### D1304. What stays Dashi's where metal-ui can't yet do it exactly
+
+- **Date:** 2026-12-03. `feat/metal-ui-v2` (ui-v2), reversible.
+- **Question:** the brief moves `@dashi/ui` onto metal-ui's parts and behaviors, and keeps Dashi's own wherever a
+  part can't reproduce it exactly. Which pieces stay, and why?
+- **Choice:** these stay Dashi's, each written up in `dashi-0.10.0-review/56-ui-v2/README.md` with a proposed fix in
+  metal-ui:
+  - `KeySink` (a window's keys when nothing takes them): metal-ui has no such behavior.
+  - The window's layer (`TooltipLayer`, `useWindowLayer`): metal-ui's `LayerHost` wraps the app in a column view of
+    its own (Settings lays its sidebar and pane in a row inside it), and its context can't be given another view; so
+    Dashi's popups portal into Dashi's layer, and `useLayer`'s stack is the process's one.
+  - `Slider`: metal-ui's slider draws its key stops' ring square (no radius or colour), commits only on release
+    (Dashi's also when the pointer rests), and names free notches with a float's noise; it is built on metal-ui's
+    step keys and slider arithmetic instead, and `keyValues` stays (without the noise).
+  - `Sheet`: metal-ui's `Dialog` centres its content in a `LayerHost`; a sheet hangs from the window's top, and its
+    Esc and Return are one key view the shell's tests and agents use.
+  - The table's and the sidebar's selection: the app owns it (`selected`, `onSelect(key, held)`), and a `Listbox`
+    would make the rows focusable and take the arrows the apps handle; nothing inside the kit chooses, so
+    `pressSelect` has nothing to replace here.
+  - `litAfter`: ↓ and ↑ from a menu nothing is lit in (D1301).
+- **Why:** the owner's rule for this move: keep every pixel and behavior, or say why not.
+- **Cost:** those pieces keep their own code until metal-ui grows them.
+- **Undo:** move each onto metal-ui once its gap is closed there.
+
+### D1330. [frost-black] dashi-comp's shaders compute at `highp`: radeonsi ran the glass at 16 bits, and a tall pane drew black
+
+- **Date:** 2026-12-04. `v10/frost-fix`, from the owner's report on the installed 334cfba2 (review folder
+  `57-frost-black`).
+- **Question:** on the laptop (Radeon 890M, radeonsi, Mesa 26.2.6) glass looked dead flat, and a tall pane (Files'
+  sidebar, maximized) drew pure black below a diagonal. The VM, virgl on the same Radeon, showed none of it, with the
+  laptop's own `dashi-comp` and Metal host, in Dark, over Mochi light. What drew black, and where is it fixed?
+- **Cause:** the glass's shaders (the pane's, `glass/shaders.rs` and `pane.glsl`; the blur's, `glass/gl.rs`) and the
+  rounded corners' (`rounded.rs`) said `precision mediump float`, and they work in the frame's pixels. radeonsi lowers
+  `mediump` to 16-bit floats (its `nofp16` debug flag turns that off), which end at 65,504 and keep 11 bits. The
+  grain's hash, `dot(floor(p), vec2(12.9898, 78.233))`, passes 65,504 below the line 12.99 x + 78.23 y = 65,504 of a
+  pane (837 px down at its left edge): there it overflowed, `sin` gave NaN, and the pixel drew black. The owner's
+  picture goes black at y 884, 854 and 830 for x 20, 200 and 340: that sum done in 16-bit floats, with the pane's
+  top at y 49, overflows on the very row in 335 of the sidebar's 337 columns, and one row off in the other two.
+  Above the line the hash kept too few bits, so the grain was the same everywhere: flat glass (the bar, the Dock).
+  virgl and llvmpipe run `mediump` at 32 bits, so neither the VM nor a test there could show it. The shaders have
+  said `mediump` since glass came in (25–26 Nov); it shows on any pane taller than 478 pt, such as a maximized
+  window's sidebar, on a GPU that lowers `mediump`.
+- **Choice:** every fragment shader dashi-comp compiles declares `highp` floats where the GPU has them
+  (`GL_FRAGMENT_PRECISION_HIGH`: every desktop GPU) and `mediump` only where nothing else exists, as the depth
+  shader already did. A test in each shader's file holds it to that (`render/precision.rs`, `at_full_precision`).
+- **Not changed:** the floor. In Dark over a light wallpaper it raises the bar's and the Dock's tint until their
+  white words keep 4.5:1, so they are nearly solid grey by design (design.html, "Glass": "on a white wall in Dark …
+  it goes almost solid"); the fix gives them their grain back, not more see-through. And the grain's hash still runs
+  over the pane's pixels, where design.html says the grain comes "from one 160 pt tile": the tile never reached the
+  compositor (`glass-style` has no tile). Bounding the hash to the tile would keep it inside `mediump` too, but
+  takes the tile's size from the shell: left for a design pass.
+- **Cost:** `highp` costs some arithmetic on GPUs that run `mediump` faster; the glass is a few panes a frame.
+- **Undo:** revert the commit: tall panes go black below the line again on radeonsi.
+
+### D1331. [frost-black] The blur's passes set attribute 0's divisor themselves
+
+- **Date:** 2026-12-04. `v10/frost-fix`, reversible.
+- **Question:** the blur's passes (`glass/gl.rs`) draw a strip of four corners on attribute 0 between smithay's
+  instanced draws, and those leave a divisor on each attribute they use. With a divisor of 1 on attribute 0 every
+  corner is the first, and nothing is drawn: a probe in the VM drew 0 of 256 pixels on virgl and on llvmpipe (it
+  draws all 256 at 0). Mesa puts smithay's per-vertex input (`vert`, divisor 0) at location 0, so it never happened
+  there, and it is not what broke the laptop; another GL may number them the other way. Rely on that, or set it?
+- **Choice:** the passes set attribute 0's divisor to 0 when the renderer draws instanced. smithay sets its own
+  divisors before each of its draws, so nothing of smithay's changes.
+- **Cost:** one GL call a blur.
+- **Undo:** drop the call; the passes then depend again on how the GL numbers smithay's inputs.
+
+### D1340. [battery-idle] Only the shell keeps a warm overlay host; loading `overlay.tsx` starts nothing
+
+- **Date:** 2026-12-07. `v10/battery-idle`, from the owner's battery report on the installed 1c1f60c5 (the GA403WR
+  idling at 3–4.4 W of SoC power, Metal hosts started "several times a minute", each probing the blocked NVIDIA card).
+- **Question:** the hosts the owner saw start and end had `MIRIN_METAL_DEFERRED=1` and the shell's app id. Which
+  program starts them?
+- **Cause:** `overlay.tsx` made its spare host (`WarmHost`) and grepped the host binary when it was loaded, and
+  dashi-mcp loads it (agents' tools → `spaces` → its rows). dashi-mcp is the bridge every agent chat starts (Claude
+  Code starts it for every chat and subagent where the `dashi` server is configured) and answers `initialize` and
+  `tools/list` without the shell (D140); each one still started a Metal host of its own, with a GPU context and the
+  driver's probe, and kept it until the chat ended. On the laptop, five chats held five such hosts (about 55 MB each).
+- **Choice:** the spare host starts when the shell's `main.tsx` asks (`keepOverlayHostWarm`, stopped with the other
+  services); an overlay opened before or without it spawns its own host, as one that isn't plain always did. A test
+  loads a fresh copy of the file and sees no `Bun.spawn`.
+- **Cost:** none for the shell (it started the spare as it loaded, and still does at the same point).
+- **Undo:** call `keepOverlayHostWarm()` at the top level of `overlay.tsx` again.
+
+### D1341. [battery-idle] A look whose picture is on screen draws nothing, not even smithay's repaint
+
+- **Date:** 2026-12-07. `v10/battery-idle`, from the owner's battery report (D1340).
+- **Question:** every change on screen cost two frames. In the VM, Keep Awake's steam (4 steps a second) took 80
+  frames every 10 s, not 40.
+- **Cause:** smithay's `DrmCompositor` draws into the free buffer and repaints it from its age (every change since
+  that buffer last showed). After a change, the next look finds that damage in the older buffer and draws and flips
+  a copy of the frame already on screen.
+- **Choice:** the udev backend keeps what the last frame it queued shows (`picture.rs`: each element as the damage
+  tracker compares it, its id, commit, place, source, opacity, turn and kind, in order; the planes allowed; the
+  screen's mode, turn and scale). A look with the same picture draws nothing and is counted idle. A screen reset
+  (powered, a new mode, the session back) or a frame whose vblank never came draws again.
+- **Cost:** each look builds the picture (a few dozen elements compared). The older buffer is repainted at the next
+  change instead (its age still counts every change since it showed).
+- **Undo:** drop the `flip.shows(&picture)` check in `udev/frame.rs`.
+
+### D1342. [battery-idle] A client's request keeps its screen looking 3 turns, not 30; so does a frame drawn
+
+- **Date:** 2026-12-07. `v10/battery-idle`.
+- **Question:** in the VM, dashi-comp took 3.2 % of a core with Keep Awake on and 0.4 % with it off: its screen
+  looked about 57 times a second for a tag that steps 4 times a second.
+- **Cause:** every client request poked the screens for 30 turns (compositor.md, "Idle screens sleep"), and every frame drawn stirred
+  them for 30 more. A client that draws more than twice a second (15 turns apart at 60 Hz) never let its screen
+  sleep.
+- **Choice:** a client's request wakes the screens for at least `CLIENT_TURNS` (3) turns (`Woke::Client`), and a
+  frame drawn nudges them as much; input, an IPC request that changes something and the compositor's own motion
+  still keep them looking 30. A client's changes come in its own requests, each of which wakes the screen at once.
+- **Cost:** a client that commits and only shows the change more than 3 frames later waits for its next request or
+  the once-a-second look; none does today (a commit is what draws).
+- **Undo:** `state.wakes.poke()` in `startup.rs`'s display source, and `screen.quiet.stir()` for a frame drawn.
+
+### D1343. [battery-idle] Battery saver stills every breath (D1193's pause)
+
+- **Date:** 2026-12-07. `v10/battery-idle`. **Changes design.html's MO-5.**
+- **Question:** Keep Awake's steam breathed in battery saver too: 4 frames a second drawn by the bar's host (1.4 %
+  of a core in the VM) and 4 by the compositor, as long as Keep Awake is on. The owner keeps Keep Awake on, and
+  runs low-power on battery. D1193 left "the Battery Saver's pause" for later.
+- **Choice:** every host hears Reduce Motion while Settings says so or battery saver is on
+  (`HostRegistry.setBatterySaver`, followed with the glass in `boot/menus.tsx`); mirin's `pulse` holds still under
+  it. The shell's own motion (Control Center's tiles, the icons' fade, Andon's lamps) still follows Settings only:
+  it moves once on a change, never in a loop.
+- **Cost:** in battery saver nothing breathes; the steam still shows, still, as under Reduce Motion.
+- **Undo:** drop `hostAbilities.setBatterySaver` from `followBatterySaver` (`boot/look.ts`).
+
+### D1344. [battery-idle] A question asked of the compositor wakes no screen; the card's holders follow the windows
+
+- **Date:** 2026-12-07. `v10/battery-idle`.
+- **Question:** on a laptop with a graphics card the shell asked the compositor for its windows every 15 s (to name
+  who holds the card), and every IPC line poked the screens: 30 looks at the refresh each time, for nothing.
+- **Choice:** the methods that only answer (`session`, `windows`, `window-for-handle`, `outputs`, `gpus`,
+  `frame-stats`, `pointers`) wake no screen (`ipc/incoming.rs`; a test checks each is a method). The shell reads
+  the windows again when one opens or closes (the compositor's `window-opened` and `window-closed`), only on a
+  machine with a card, never on a timer.
+- **Cost:** a list beside the method table; a new method that only answers pokes until it joins it.
+- **Undo:** poke on every IPC line again; the 15 s `setInterval` in `laptop/start.ts`.
+
+### D1345. [battery-idle] On battery the menu bar reads the network once a minute
+
+- **Date:** 2026-12-07. `v10/battery-idle`.
+- **Question:** the bar read the network every 10 s, on battery too: `nmcli dev status`, and `nmcli dev wifi list`
+  on Wi-Fi, about 20 ms of CPU each, though `nmcli monitor` already says when NetworkManager changes anything.
+- **Choice:** every 60 s while the battery discharges (`NETWORK_ON_BATTERY_MS`), every 10 s otherwise; the pace
+  follows the battery's state as it is read. A change `nmcli monitor` reports is still read at once.
+- **Cost:** on battery a Wi-Fi signal's bars can be a minute old.
+- **Undo:** set `NETWORK_ON_BATTERY_MS` to `INTERVALS.network`.
+### D1380. [glass-no-rim] Glass wears no rim: the owner's "weird white line" was the rim, light from above
+
+- **Date:** 2026-12-07. `v10/glass-no-rim`, from the owner's report on the installed `v10/night-merge` 1c1f60c5 (Dark
+  Mode, the laptop's OLED at scale 1.75; review folder `58-glass-no-rim`). Reversible.
+- **Question:** the owner: "why do we have a weird white line on frosted glass elements, it looks bad, let's drop it."
+  Which line is it, and what goes?
+- **Finding:** two lines edge every pane, both the shell's numbers drawn by the compositor (`pane.glsl`): the rim
+  (`GLASS.rim`), a band 1 pt inside the edge, white from 0.85 at the top to 0.15 at the foot by day and 0.28 to 0.06 by
+  night; and the hairline, Frost's keel (`GLASS.hairline`), 0.5 pt just outside it, black at 10 % by day and 50 % by
+  night. Only the rim is light. In the VM over Mochi by night (virgl, the laptop's own `dashi-comp` and Metal host):
+  the Dock's top edge is a 2 px band of `#4C4C4D` between the black wallpaper and the Dock's `#0D0E0E` (2.2:1 to the
+  Dock, 2.4:1 to the black); Control Center's `#665D6A` over its `#2F2336` (2.4:1); a menu's `#58585A` over its
+  `#19191C` (2.5:1), round a menu hung over Files' black window; a sidebar's top `#636364` and its edge on the content
+  `#3C3C3D`. Outside, the keel's black is `#000000` on black: nothing shows. By day the rim is white on milk (the
+  Dock's `#FDFDFD` over `#F4F2F1`), which is why the owner saw it by night.
+- **Choice:** the rim goes on every pane, in both modes and every state (Increase contrast, Reduce Transparency's
+  twins, battery saver, the lock's beads and cards): `GLASS.rim` is `{width: 0}`, and `glass-style` sends it 0 wide and
+  clear. After, the Dock's top reads `#070808` into `#0D0E0E`, Control Center's `#2A1F31`, the menu's `#16171A`. The
+  compositor's rim stays (`glass-style`'s `rim`, `pane.glsl`'s band): it is mechanism with no policy, a rim 0 wide draws
+  exactly the pane, and taking it out changes the IPC in both languages and its fixtures for no pixel; a theme may want
+  one later.
+- **Not changed:** the faint lines left on a window's sidebar by night are the window's: its 1 px hairline just inside
+  the frame (DE-2, `menuBarEdge`, white at 12 %; `#262627` along the sidebar's top) and the sidebar's divider from the
+  content (`window.tsx`, `separator`, Ristretto's line). Neither is glass's; DE-2 asks for the first.
+- **Why:** the owner's call, by eye. Light from above was one cue among the blur, the shadow, the tint's step over
+  what is behind and the content; by night on OLED it read as an outline drawn round every pane.
+- **Cost:** a pane's top no longer catches light. By night over true black a pane's edge is its tint's step alone
+  (D1381).
+- **Undo:** give `GLASS.rim` its width and α back (1; 0.85, 0.35, 0.15 by day; 0.28, 0.10, 0.06 by night) and have
+  `glass-style.ts` send white at them; design.html's Rim row and DE-2 say what it was.
+
+### D1381. [glass-no-rim] A pane's edge is the keel alone, black; Increase contrast keeps its 3:1 edge (GL-3)
+
+- **Date:** 2026-12-07. `v10/glass-no-rim`, reversible.
+- **Question:** with the rim gone, what keeps a pane apart from what is behind it where it would otherwise vanish? And
+  Increase contrast's edge (D1162) is light by night too: does it stay?
+- **Choice:** the keel stays as it was, black at 10 % by day and 50 % by night, 0.5 pt outside: it is not light, and it
+  is what holds a light pane apart from a light window by day (the Dock's keel `#DFDCDB` against `#F4F2F0` around it,
+  Control Center's `#CDCCCB` against the window) and a dark pane apart from a light or grey backdrop by night. Over
+  Dashi's own true-black windows and Mochi's night ground, a pane is held apart by its tint's step above black and by
+  what it holds: a menu over Files 1.2:1, Control Center 1.4:1, the Dock's plate 1.1:1 under its icons, the tints
+  D1162 measured at 1.0 to 1.5:1 and kept as the default. No grey line was added for that: against true black any line
+  that shows is lighter than black, the line the owner asked to drop. Under Increase contrast every pane keeps D1162's
+  1 pt hairline of the glass control edge (the text at 62 % by day, white at 44 % by night) in place of the keel,
+  because GL-3 requires a 3:1 edge there and the person turned it on to get edges; the rim does not come back under it.
+- **Why:** the separation that matters most is a pane against a light window and a light backdrop, and the keel keeps
+  it; by night the owner chose true black panes and no light outline.
+- **Cost:** by night a dark pane over a black window shows its extent only by its tint (1.1 to 1.4:1); a person who
+  needs edges turns on Increase contrast (Settings › Accessibility).
+- **Undo:** for a pane that vanishes, give `GLASS.hairline.dark` a colour lighter than black (a grey, not white), or
+  revert with D1380.
+### D1390. [dock-no-andon] The Dock and the taskbar lose Andon's lamps: the owner's call
+
+- **Date:** 2026-12-07. `v10/dock-no-andon`, reversible. The owner, on the laptop with `v10/night-merge` (1c1f60c5)
+  installed: "dock animations and icons look weird, let's drop the light." Review 59
+  (`dashi-0.10.0-review/59-dock-no-light/`) has the before and the after.
+- **Choice:** no light behind any Dock or taskbar key, in any state (under the pointer, pressed, a file dragged over,
+  the app in front, a window that asks), and none of its motion (the rise from the mark, the tightening under a press,
+  the hand-off as focus moves, the three pink breaths). A key's state is said by what was already there: the Dock's
+  dot and the taskbar's dashes in the text colour, the first long for the window in front, pink for one that asks;
+  the dot alone and the glyph at 55 % when minimized; Hotaru's reflection while a Dashi app runs and shows (IC-5); the
+  Dock's label and magnification under the pointer, the taskbar's pictures. `dock/lib/andon.ts`, `lamp.tsx`, their
+  tests and `setAndonMotion` are deleted, not put behind a flag; what the marks needed of `andon.ts` (a key's state
+  and its mark) is `key-state.ts` (was `app-colour.ts`, the lamp's colour). design.html: AN-1 retired, AN-2 to AN-5
+  say what the keys do now.
+- **Supersedes:** D852 (the glow), D937 (the lamps drawn on the milk) and D1035 (a lamp cut to the Dock's corners).
+  D877's pink rim and pink dot stay (D1392).
+- **Cost:** the app in front is told by its long mark alone, another maker's app as much as Dashi's; less to catch
+  the eye at a glance.
+- **Undo:** revert the commit.
+
+### D1391. [dock-no-andon] A key pressed, or with a file dragged over it, takes the kit's one press; nothing under the pointer
+
+- **Date:** 2026-12-07. `v10/dock-no-andon`, reversible.
+- **Question:** the lamps were the taskbar's press (a tighter white lamp, the glyph sunk to 0.92), the white lamp
+  under a file dragged over a key, and Start's and search's wash under the pointer. Without them, what shows a press,
+  a drop target and the pointer?
+- **Choice:** the kit's one press (`usePressWeight`, `pressInset`; MO-2, D1193: held at `PRESS.held`, 0.94, let go on
+  the spring) on every Dock tile (as before), every taskbar key, and Start and search; a Dock tile or a taskbar key
+  with a file dragged over it is held the same until the file leaves or is dropped (its window still comes forward
+  after 600 ms). Under the pointer nothing changes on a key: the Dock's label (DK-2) and magnification (DK-6) and the
+  taskbar's pictures (AN-5) say enough; Start's and search's wash goes with the lamps. Nothing new: no glow, no dim.
+- **Cost:** under Reduce Motion the press is always 1 (D1193), so a pressed key shows nothing; the click still acts
+  at once. Start and search show nothing under the pointer.
+- **Undo:** revert the commit.
+
+### D1392. [dock-no-andon] A window that asks keeps its pink mark, and the Dock its pink rim: neither is a lamp
+
+- **Date:** 2026-12-07. `v10/dock-no-andon`, reversible.
+- **Question:** attention had three signs on the Dock: the key's pink lamp (lit in 220 ms, three breaths, then
+  steady), its pink dot, and, while a card asks from over the Dock, `dock/sign.ts`'s rim (`ASK_RIM`: the panel's
+  border 3 wide in `attentionMark`, the icons dimmed to 0.38). Which go with the light?
+- **Choice:** the lamp alone. The rim is the panel's own border, on the glass's edge, not light behind a key; the dot
+  (the taskbar's first dash, long) is a mark. Both stay, steady, until the window is seen or the card is answered.
+- **Cost:** a window that asks is told by a 4 pt pink dot on the Dock (a 16 wide pink dash on the taskbar) and by the
+  menu bar's pink mark (MB-1); nothing breathes.
+- **Undo:** revert the commit.
+
+### D1393. [dock-no-andon] Other makers' apps lose their lamp's hue: the list's `glow` and the measured edge go
+
+- **Date:** 2026-12-07. `v10/dock-no-andon`, reversible. Follows D1390.
+- **Question:** another maker's lamp took its hue from `known-icons.json`'s `glow`, else from the colour the measure
+  read on its icon's edge (D944). With no lamp, nothing reads either. Keep them for a later use, or remove them?
+- **Choice:** remove them: `otherGlow`, `knownGlow`, the measure's `edgeColour` and its `glow`, the list's `glow`
+  field and the notes that only explained it. The list's parser was never strict, so a list that still says `glow`
+  (one of the person's in `known-icons.d`) reads as before, the field unread.
+- **Cost:** a colour for another maker's app, should a surface want one again, is measured or listed anew.
+- **Undo:** revert the commit.
+### D1360. [battery-dgpu] Where the card stays powered when blocked, Integrated switches it off in the firmware, at the next start (superseded by D1402: Integrated is cardwire's, at once)
+
+- **Date:** 2026-12-07. `v10/battery-dgpu`, reversible.
+- **Question:** on the G14 (GA403WR) cardwire's Integrated takes the NVIDIA card off the bus, but its power stays
+  on: 15 to 17 W at idle with the SoC at 3 W, the fans at 2,200 rpm. With the firmware's `dgpu_disable` at 1 and a
+  restart it is 8 W. Keep cardwire's way, or use the firmware's switch, which takes a restart?
+- **Choice:** on a model the database marks `d3cold-drops` whose firmware has `dgpu_disable`, Integrated also
+  switches the card off in the firmware (dashi-hardware's `dgpu-disable`), and Hybrid or Smart switch it back on;
+  either takes effect at the next restart, and Settings says so. cardwire still blocks or allows at once, as today.
+  Automatic stays cardwire's alone: a restart each time the cable moves is not automatic. Other models are
+  unchanged. Settings' part waits for the owner's review (D1363).
+- **Cost:** a restart to switch. While the card is off it is gone for every app, and "Graphics card only" (the MUX)
+  can't be turned on.
+- **Undo:** the shell stops setting `dgpu-disable`; the knob does nothing on its own.
+
+### D1361. [battery-dgpu] `dgpu-disable` is written only at shutdown, once nothing holds the card
+
+- **Date:** 2026-12-07. `v10/battery-dgpu`, reversible.
+- **Question:** asus-armoury (kernel 7.3.4) writes `dgpu_disable` to the firmware at once; it raises
+  `pending_reboot` for the MUX, the panel's mode, the eGPU and the APU's memory, never for it, so there is no "at
+  the next start" to ask for. The
+  firmware then ejects the card and waits 15 s for the eject, and NVIDIA's driver (`nv_pci_remove`) waits, holding
+  the device, until no process has the card open; cardwired keeps `/dev/nvidia0` open for its whole life. The
+  owner's write by hand on 2026-12-07 at 00:21 left the next reboot hung after "Journal stopped". When to write it, then:
+  in the session with the driver unbound first, early at boot, or at shutdown?
+- **Choice:** at shutdown. A `Set` only keeps the change in the state file, and `Describe` says `pendingReboot`.
+  `dashi-hardware-graphics.service` starts before the display manager, the sessions, cardwired, NVIDIA's daemons
+  and `basic.target`, so it stops after all of them; its stop writes the change. Nothing is done while any process
+  holds the card (an open file or a mapping of `/dev/nvidia*`, or of the card's DRM and sound nodes): the change
+  waits for the next shutdown and `Describe` names them (`heldBy`). Otherwise the card's functions are removed
+  first (its audio, then the GPU, 15 s each), then the switch is written (45 s) and read back. A change a shutdown
+  began and never finished is dropped at the next boot, so it can't hang a second one. Turning the card on removes
+  nothing and also waits for the shutdown: no card is added into a running session, on a bus this card has fallen
+  off before.
+- **Why not in the session:** cardwired holds the card for good, so an unbind there waits just as the firmware's
+  eject does, and stopping cardwired is a system change behind the person's back. **Why not at boot:** udev,
+  the driver's probe and cardwired race it there; at shutdown they have all stopped.
+- **Cost:** a unit that reads every process's open files (`CAP_SYS_PTRACE`; it scores 1.4). A shutdown can take up
+  to two minutes when the firmware doesn't answer. The unit must be started for the stop to run: the package starts
+  it, and `dashi-hardware.service` wants it.
+- **Undo:** write the firmware in `Set` again (`Backend::Attr`) and drop the unit.
+- **Since D1402** (2026-12-07): a last resort by hand; nothing in the shell sets `dgpu-disable`.
+
+### D1362. [battery-dgpu] `dgpu-disable` needs only `everyday`
+
+- **Date:** 2026-12-07. `v10/battery-dgpu`, reversible.
+- **Question:** the MUX is `tune` (it asks for the password). The card's switch?
+- **Choice:** `everyday` (`allow_active`): it is the graphics mode the person picks, which cardwire changes with no
+  password, and dashi-hardware makes it safe. It can't blank the screen: the built-in GPU drives it, and `true` is
+  refused while the MUX is at 0.
+- **Cost:** anyone at the active session can switch the card off for the next start without a password.
+- **Undo:** add `Knob::DgpuDisable` to `action()`'s `tune` list.
+
+### D1363. [battery-dgpu] Settings' part of the card switch waits for the owner's review of its mockup (superseded by D1402: no Settings part, the mockup is withdrawn)
+
+- **Date:** 2026-12-07. `v10/battery-dgpu`.
+- **Question:** a visible change of more than a line of text gets a mockup first. Settings needs more: the pane
+  has to stay when the card is off in the firmware (today it says "This computer has one graphics processor"), a
+  Restart row while a change waits, the card shown as off, the MUX's row dimmed. Build it, or build the rest and
+  stop?
+- **Choice:** dashi-hardware, its unit, the docs and the model database are built; the shell is not wired. Wired
+  without the pane, a person who picks Integrated would find no way back in Settings after the restart. The
+  mockup is in the review folder (`60-battery-dgpu/mockup.html`), with what the owner is asked.
+- **Cost:** until then Integrated on the G14 still leaves the card powered; `dashi-hardware set dgpu-disable true`
+  (as root) does it by hand, at the next restart.
+- **Undo:** none needed: the shell is wired once the mockup is approved.
+
+### D1364. [battery-dgpu] `d3cold-drops` says what was measured (superseded by D1405)
+
+- **Date:** 2026-12-07. `v10/battery-dgpu`, reversible.
+- **Question:** the quirk said "the graphics card can fail to wake from D3cold". But cardwired logs the card's power
+  state when it starts and each time it changes (it looks every 500 ms): 19 lines for the NVIDIA card since
+  2026-11-07, each one D0. The card never reached D3hot or D3cold, in Hybrid or in Integrated, and when it fell
+  off the bus on 2026-12-04 it was in D0, by that log. What does the quirk mean?
+- **Choice:** the card can't be left to reach D3cold: blocked, it stays powered, and it has fallen off the bus.
+  `schema.json` says so, and Integrated on such a model switches it off in the firmware (D1360). Why it never
+  reaches D3cold stays open (the review folder: cardwired keeps a client open on it, and the card's HDMI audio
+  has no runtime power rule).
+- **Cost:** none in code.
+- **Undo:** the old sentence.
+
+### D1400. [dgpu-runtime] dashi-comp looks at a sleeping card through DRM alone; GBM and EGL only for a need
+
+- **Date:** 2026-12-07. `v10/dgpu-runtime`, reversible.
+- **Question:** dashi-comp held the G14's NVIDIA card all session: `/dev/nvidia0` ×12, `/dev/nvidiactl` ×4,
+  `/dev/nvidia-modeset` ×2 and `renderD129` ×2, though smithay had dropped the device ("Dropping device:
+  Some(/dev/dri/card0)", 10 s after opening it). A change event 5 ms after the card appeared (it had been off at boot)
+  met a card never opened, so dashi-comp opened all of it (seat, DRM, GBM, EGL, a GLES context) only to
+  look for a screen; NVIDIA's userspace keeps its fds after eglTerminate and gbm_device_destroy (niri issue 3993
+  says the same). Tear EGL down harder, or never load it to look?
+- **Choice:** never load it to look. The probe's thread opens the card's node, probes each connector with DRM ioctls
+  (`GETRESOURCES`, then `GETCONNECTOR` forced, which the kernel honours for the first opener, the DRM master) and
+  closes it (`udev/look.rs`). The card is opened (seat, DRM, GBM, EGL) only when something needs it: a screen sysfs
+  or the look found, a client's buffer only it reads, `gpu-keep`. The lifecycle carries why a card is woken
+  (`Why::Look`, `Why::Need`; a need while a look is out wins). udev's hotplug events for render nodes, which smithay
+  passes on as GPUs ("a GPU with no screen … renderD129"), are skipped.
+- **Why not tear down harder:** smithay already drops everything it made (eglTerminate with the last display, the GBM
+  device, the seat's close of the DRM fd). What stays is NVIDIA's own and no API closes it; closing those fds behind
+  its back leaves the library holding numbers the process reuses.
+- **Cost:** a look is a thread and a forced probe of each connector, which wakes the card for a moment, as the open
+  did. After a real need (a screen on its port, a game's buffer) NVIDIA's fds still stay; D1401 names them, and with
+  the driver's fine-grained runtime D3 an idle fd doesn't keep the card awake (D1404).
+- **Undo:** `Probe::Looked` answers `Open` whatever it found.
+
+### D1401. [dgpu-runtime] The log names every fd still open on a card dashi-comp doesn't draw with
+
+- **Date:** 2026-12-07. `v10/dgpu-runtime`, reversible.
+- **Question:** "a GPU nothing needs: let go, so it can sleep" said nothing of what stayed open; it took `fuser` on
+  the laptop to see it. How does the next one see it?
+- **Choice:** after a card is let go, after a look that left it asleep, and at start for the cards nothing probed, a
+  thread reads `/proc/self/fd` and logs each node still open on the card (its card and render nodes, and
+  `/dev/nvidia*` when its driver is NVIDIA's and the drawing GPU's isn't), counted: "fds still open on a GPU we
+  don't draw with … open=/dev/nvidia0 ×12, …", else "no fd left open". Tests count the fds a look leaves (none) and
+  check the count itself (an open file counted until it closes, NVIDIA's nodes only for NVIDIA's card).
+- **Cost:** a short thread and a log line per sleep or look.
+- **Undo:** drop the `fds::report` calls.
+
+### D1402. [dgpu-runtime] Integrated is cardwire's, at once, on every model; the firmware switch is a last resort by hand
+
+- **Date:** 2026-12-07. `v10/dgpu-runtime`, reversible.
+- **Question:** D1360 made Integrated on a `d3cold-drops` model the firmware's switch at the next restart. The owner
+  wants it at once, as G-Helper's Eco and cardwire switch, with no restart or logout. Keep any restart?
+- **Choice:** none in Settings. Integrated, and Automatic on battery, stay cardwire's Integrated, at once, on every
+  model; the shell never set `dgpu-disable` (D1363 left it unwired), so nothing changes there. The card sleeps once
+  nothing holds it and NVIDIA's driver runtime-suspends it: dashi-comp no longer holds it (D1400), and the driver's
+  runtime D3 is D1404's. dashi-hardware keeps `dgpu-disable` and its shutdown-time writer (D1361, D1362) for a model
+  where nothing else works, set by hand (`dashi-hardware set dgpu-disable true`, as root), never by Settings. The
+  mockup of D1363 is withdrawn.
+- **Cost:** until the G14's runtime D3 is on, its Integrated still leaves the card in D0 (15 to 17 W at idle, against
+  8 W switched off).
+- **Undo:** wire the shell to `dgpu-disable` as D1360 had it, with D1363's pane.
+
+### D1403. [dgpu-runtime] Dashi doesn't restart cardwired: it never switches the card off within a boot
+
+- **Date:** 2026-12-07. `v10/dgpu-runtime`, reversible.
+- **Question:** cardwire refused Integrated all of 2026-12-07 after the card came back at 02:20 ("require a offload
+  discrete GPU"). cardwire 0.12.3 calls a card discrete only if its own Vulkan instance or EGL device query says so,
+  in `cardwired`'s process; started with the card off the bus, NVIDIA's userspace there never sees it, and after
+  `RefreshGpu` (02:21, same process) only Mesa's EGL answers for it ("doesn't support querying GPU type"). So the
+  G14 isn't a laptop to it and Integrated and Smart fail. `boot_vga` (0 on the NVIDIA card, absent on AMD's
+  `0000:65:00.0`) plays no part: the default GPU comes from the connected panel. Refresh it, restart it, or work
+  round it?
+- **Choice:** work round it. Dashi never takes the card off the bus while running (D1402), so cardwired starts at
+  boot with the card as it stays. A refresh can't help; a restart is a system service restarted behind the person's
+  back for a state only a hand write makes. After one, `systemctl restart cardwired` (or a reboot) clears it; the
+  review folder says so.
+- **Cost:** after a hand write the shell's switches fail ("failed") until then.
+- **Undo:** dashi-hardware restarts `cardwired` when a GPU is added (its own udev watch).
+
+### D1404. [dgpu-runtime] NVIDIA's runtime D3 stays the driver's default until the G14 shows what it does (superseded by D1407)
+
+- **Date:** 2026-12-07. `v10/dgpu-runtime`, reversible.
+- **Question:** the G14's card says "Runtime D3 status: Disabled by default" (620.70.06,
+  `/proc/driver/nvidia/gpus/0000:64:00.0/power`, a boot where it was hot-added): the driver never runtime-suspends
+  it, held or not, so no mode saves its power. With the default regkey the driver picks fine-grained on GA102 and
+  later notebooks unless the platform check fails (`_PR3` on the upstream port, its PCI `config` file) and says this
+  same line either way. Ship `options nvidia NVreg_DynamicPowerManagement=0x02` in `dashi-nvidia`?
+- **Choice:** not yet. The lead first reads the line on a boot with the card present from the start, then with
+  `0x02` set by hand (the review folder's steps): `Enabled (fine-grained)` makes it a one-line `dashi-nvidia`
+  change (and the measure of whether D3cold is safe on the G14); `Not supported` means the platform check fails and
+  the option can't help. In fine-grained mode an idle open fd doesn't keep the card awake: the first open's coarse
+  reference is cancelled by a fine one, and only work on the card holds it (`nv_start_device`,
+  `os_ref_dynamic_power`), so cardwired's and NVIDIA's leftover fds matter only where the mode is off or coarse.
+- **Cost:** the G14's card stays awake in Integrated until the lead has read it.
+- **Undo:** nothing shipped.
+
+### D1405. [dgpu-runtime] `d3cold-drops` keeps its name and says what is known
+
+- **Date:** 2026-12-07. `v10/dgpu-runtime`, reversible.
+- **Question:** D1364 read the quirk as "the card can't be left to reach D3cold". It has never reached D3cold on
+  Linux (D1404), and its three drops (2026-11-03, 11-04, 12-04) were in D0. What does it say now?
+- **Choice:** what was seen: the card has fallen off the bus, each time in D0; whether D3cold is safe on it is
+  unmeasured until its runtime D3 is on. No code changes for it: dashi-comp probes every opening off its loop on
+  every model. Renaming it would churn the database and the shell's parser for no behaviour.
+- **Cost:** a name that says more than is known.
+- **Undo:** D1364's sentence.
+
+### D1406. [dgpu-runtime] A live Eco (G-Helper's) is not built
+
+- **Date:** 2026-12-07. `v10/dgpu-runtime`, reversible.
+- **Question:** G-Helper's Eco writes `dgpu_disable` at once on Windows. What would it take on Linux?
+- **Choice:** not built. It would take every holder closed (apps, cardwired's own NVIDIA instance, `nvidia-powerd`,
+  dashi-comp's NVIDIA fds after a need), the card's functions unbound (`nv_pci_remove` waits on any holder: a hand
+  write on 2026-12-07 hung the next reboot), then `dgpu_disable` (the firmware ejects the card and waits 15 s), and
+  on the way back a cardwired restart (D1403) on a bus this card has fallen off before. Fine-grained runtime D3 gives
+  the same power with none of it, if the G14 allows it (D1404). The review folder has the steps and risks.
+- **Cost:** none in code.
+- **Undo:** none needed.
+
+### D1407. dashi-nvidia turns on NVIDIA's fine-grained runtime D3 (`NVreg_DynamicPowerManagement=0x02`)
+
+- **Date:** 2026-12-07. Lead, on the owner's yes ("we want rebootless and without logout graphics card switching
+  like G-Helper does in Windows and like cardwire already does in other distros"). Reversible.
+- **Question:** D1404 held the option back until measured. On the owner's GA403WR the driver reads "Runtime D3
+  status: Disabled by default" with "Video Memory Off: Supported", so the card can never suspend and Integrated costs
+  15 to 17 W at idle.
+- **Call:** ship the option in `dashi-nvidia`'s modprobe file (nvidia loads from the root file system, and RPM Fusion's dracut
+  omits it, so no initramfs change). One reboot after installing applies it; switching is rebootless after that.
+  Supersedes D1404's hold; the lead measures on the laptop (the steps in review 62) and records the result here.
+- **Cost:** a machine whose card falls off the bus in D3cold would show it now; the fallback is `d3cold_allowed` 0 on
+  the card (D3hot), per review 62's step 7.
+- **Undo:** remove the `options` line.
+
+### D1410. [dock-hover] Icons lose Hotaru's light: the owner's call
+
+- **Date:** 2026-12-08. `v10/dock-hover`, reversible. The owner, on the laptop with `v10/night-merge` (31f2090)
+  installed: "let's work on fixing the dock, icon hover animations are buggy", then "why are icons still with light?
+  we dropped it since it diverges from the aesthetic, we should [use] other kinds of indicators." Review 63
+  (`dashi-0.10.0-review/63-dock-hover/`) has the before and the after.
+- **Choice:** no icon has a light, anywhere it shows (the Dock, the taskbar, the launcher, the apps grid, menus,
+  Alt-Tab, notifications, Settings): the colour the milk caught round a running glyph, its fade in and out, the lit
+  pictures and the code that drew them (`shared/icons/lib/hotaru.ts`, `lib/fade.ts`, `lightTone`, `setIconMotion`,
+  `HOTARU_FADE`, `IconLook.lit`, `isLit`, `TILE_GLASS.greyLight`) are deleted, not put behind a flag. Every icon is
+  one still picture per mode for each place and size. Nyūhaku stays as approved: the squircle, the milk, the glyph,
+  its contact shadow. design.html: IC-5 retired; GL-4, MO-2, AN-2, AN-4 and the icon pages say so.
+- **Supersedes:** D933 (the reflection's numbers) and D936 (two baked pictures per icon, cross-faded).
+- **Cost:** a running Dashi app is told by its mark alone, as another maker's always was. Other indicators are a
+  mockup for the owner (D1417).
+- **Undo:** revert the commit.
+
+### D1411. [dock-hover] The glyph's contact shadow stays: it is the tile's, not the light's
+
+- **Date:** 2026-12-08. `v10/dock-hover`, reversible.
+- **Question:** `hotaru.ts` held the contact shadow too. Is it part of the light?
+- **Choice:** no: every icon drew it, running or not, in the approved Nyūhaku frames. It moves to
+  `shared/icons/lib/contact.ts`, unchanged. The taskbar's bare glyph reached 256 units past its square for the light;
+  it reaches 32 now, enough for the shadow (σ 6, 6 down), so its picture is smaller and the glyph the same size.
+- **Cost:** none seen.
+- **Undo:** revert the commit.
+
+### D1412. [dock-hover] A full Trash is told by its own picture
+
+- **Date:** 2026-12-08. `v10/dock-hover`, reversible.
+- **Choice:** the Trash was lit while it held something, as well as drawn full (`trash-full`). Only the full picture
+  stays.
+- **Cost:** none.
+- **Undo:** revert the commit.
+
+### D1413. [dock-hover] mirin: an image keeps its picture while its new file loads
+
+- **Date:** 2026-12-08. mirin `v10-dock-hover`, by pull request, reversible.
+- **Question:** a Dock icon vanished for one to 25 frames whenever its file changed (a magnified size, the lit
+  picture, a mode switch). Review 63's frame trace of the Dock's host shows those frames drawn with the icon missing.
+- **Choice:** fixed in mirin, for any `Image` with an id (every node of a patching tree has one): sumi's `img` keeps
+  the picture it last drew and draws it in the image's box until the new source is read and decoded, as a browser's
+  `<img>` does; a failure still shows as one. And a retained subtree a view inside it was notified for while it drew
+  nothing (the picture was still loading) is built again, so the picture shows the frame it is in, not at the next
+  patch. Tests in sumi (`elements::img`) and mirin-metal (`media::image_tests`).
+- **Cost:** for a frame or more an image may show its old picture in its new box.
+- **Undo:** revert the mirin commit.
+
+### D1414. [dock-hover] A Dock icon's picture is drawn once, at the peak's size, and scaled by the GPU
+
+- **Date:** 2026-12-08. `v10/dock-hover`, reversible.
+- **Question:** the Dock asked for a picture of each icon at the size it was drawn: crossing a size step (48, 64)
+  as it grew was a new file to read, rasterize and upload, mid-motion.
+- **Choice:** `AppIcon`'s and `DashiIcon`'s `pictureSize` names the largest side an icon is drawn at; the Dock gives
+  the magnified peak's (62 for a 44 icon), so one file serves rest, the neighbours, the peak, the press and every size
+  in between, and the host scales it (a 64 pt picture drawn at 44: 0.69, well inside what bilinear filtering does
+  cleanly). The taskbar's glyph gives its rest size, so a press never changes its file either. Another maker's icon
+  goes the same way.
+- **Cost:** a slightly larger raster per Dock icon (182 px instead of 137 at rest, at scale 1.75).
+- **Undo:** revert the commit.
+
+### D1415. [dock-hover] The icon last under the pointer stays the one while the pointer is on the Dock
+
+- **Date:** 2026-12-08. `v10/dock-hover`, reversible.
+- **Question:** the frame trace shows the whole row back at rest for a frame between any two icons: the pointer left
+  one before it came onto the next (the gap between them), so nothing was hovered, every icon shrank, and the row
+  jumped back and forth. The label lost its place and waited its delay again.
+- **Choice:** `dock/lib/hover.ts`: the icon the pointer came onto last stays the one while the pointer is on the
+  panel's glass or on an icon (a magnified icon reaches above the glass); only off both is there none. Tested in
+  `test/dock-hover.test.tsx`.
+- **Cost:** in the gap beside the last icon, it stays magnified, as on macOS.
+- **Undo:** revert the commit.
+
+### D1416. [dock-hover] Magnification eases to its look over 120 ms, from where the row is drawn
+
+- **Date:** 2026-12-08. `v10/dock-hover`, reversible.
+- **Question:** each icon jumped to its new size in one frame. Metal tells a view only that the pointer is on it, not
+  where (D800), so magnification still goes by icon.
+- **Choice:** each icon's scale eases to its target over `MOTION.quick` (120 ms, ease-out cubic, never past it),
+  stepped at 60 Hz only while it moves, the first step at once; a new target starts from where every icon is drawn
+  (`magnify-motion.ts`). Its amounts are as they were (1.42, 1.18, a lift of 12). The label follows the icon as drawn.
+  Reduce Motion still turns magnification off (MO-3).
+- **Cost:** the Dock renders at 60 Hz for 120 ms after each move onto an icon.
+- **Undo:** revert the commit.
+
+### D1417. [dock-hover] Other indicators: a mockup for the owner, nothing built
+
+- **Date:** 2026-12-08. `v10/dock-hover`.
+- **Choice:** review 63's `indicators.html` shows four directions for running, in front, asking, minimized and
+  several windows (today's marks as the baseline), by day and by night over Mochi, in the Dock and the taskbar, with
+  "asking" measured. The owner picks; a later brief builds the pick.
+- **Undo:** none needed.
+
+### D1418. [dock-hover] The Dock and the taskbar keep their dots
+
+The owner, 8 Dec, shown four indicator directions without light (review 63, `indicators.html`: A dots, B ticks, C rail, D stack): **"keep dots"**. The marks stay as they are: a dot under a running key, a long mark for the app in front, pink for one that asks, the glyph at 55 % when minimized, a dash per window on the taskbar. The pink dot measures 2.76:1 on the day glass (under 3:1); that stays the owner's colour call (AN-3). Undo: build direction B, C or D from the mockup.
+
+### D1420. [shell-reload] A new shell loads without logging out: the owner's call
+
+The owner, 8 Dec, asking for fixes that smooth development: after the lead installs new packages, the session on screen keeps running the old code until the owner logs out or reboots, and every install so far ended with **"you'll see it after a reboot"**. The ask: a way to reload the shell in place, not counted as a crash, with apps, windows and the compositor kept, and a word when the compositor is stale.
+
+- **Choice:** `dashi-session reload-shell` (`src/session/reload.ts`, run by `bin/dashi-reload-shell.ts`). From any terminal of the person's, an ssh login included. Exits 0 once the new shell has started.
+- **Undo:** revert the commits; a reload is then a new login again.
+
+### D1421. [shell-reload] The supervisor hears SIGUSR1, found through a pid file
+
+- **Date:** 2026-12-08. `v10/shell-reload`, reversible.
+- **Question:** the supervisor has no IPC of its own; its interface is signals (SIGTERM and SIGINT end the session). The compositor's IPC is the shell's, and goes away with it.
+- **Choice:** SIGUSR1 means "reload". The supervisor writes its pid to `$XDG_RUNTIME_DIR/dashi-session.pid` (a file, not a socket), only when it owns the display, so a nested session never takes the real one's place, and removes it at the end if it still holds its pid. The command checks the pid's command line is `…/src/session.ts` before it signals, so a stale file never signals a stranger.
+- **Cost:** one small file in the runtime directory. A session started before this change has no handler: the first install of it still needs a new login.
+- **Undo:** revert; drop the file.
+
+### D1422. [shell-reload] A reload is not a crash
+
+- **Date:** 2026-12-08. `v10/shell-reload`, reversible.
+- **Choice:** `Service.reload()` stops the service and starts it again as soon as the old one has ended: no backoff, no crash counted, so any number of reloads never reaches "given up", and the log says "reloading", never "crash". A reload asked during a crash's pause starts the shell at once; the crashes already counted stay counted. A second ask while one is under way does nothing.
+- **Undo:** revert `session/lib/service.ts`.
+
+### D1423. [shell-reload] Old shell out first, then the new one in
+
+- **Date:** 2026-12-08. `v10/shell-reload`, reversible.
+- **Question:** starting the new shell before the old one ends would shorten the gap, but two shells stack two Docks and two menu bars and both answer the compositor's IPC.
+- **Choice:** the old shell is stopped as at logout (SIGTERM, its group killed after 3 s; it closes its surfaces at once), then the installed `src/main.tsx` starts. The bar and the Dock are missing for the old shell's stop plus the new one's start to its first frame (measured in D1426).
+- **Cost:** in the VM (review 64) about 1.3 s from the ask to the bar and the Dock drawn again: the old shell quits in about 280 ms, its leftover helpers (fcitx) get the 300 ms reap before the new shell starts, so a single-instance helper never meets its old self, and the new shell's bar and Dock draw 700 to 780 ms after it starts.
+- **Undo:** overlap them, once the compositor can hand the shell's role from one client to another.
+
+### D1424. [shell-reload] A stale compositor is one whose file was replaced
+
+- **Date:** 2026-12-08. `v10/shell-reload`, reversible.
+- **Question:** the brief offered two tests: `/proc/<pid>/exe` pointing at a deleted file, or versions that differ. The compositor says no version to anyone but the shell.
+- **Choice:** the replaced file. An rpm update (and a cargo build in a checkout) unlinks the file the running compositor was started from, so its `exe` link ends in " (deleted)". The compositor is found as `DASHI_COMP_PID` in the supervisor's environment (its parent otherwise). The command prints **"The new compositor loads at the next login."**, before it reloads.
+- **Cost:** reinstalling the same build also counts as new.
+- **Undo:** revert `session/reload.ts`'s check.
+
+### D1425. [shell-reload] The Metal host: the shell's come back new, apps' keep theirs
+
+- **Date:** 2026-12-08. `v10/shell-reload`, reversible.
+- **Choice:** the shell's own Metal hosts are in its process group, so they go with it and the new shell starts them from the installed binary. An app's host (its own group: apps start detached) keeps running the old binary until the app is reopened; when any such host's file was replaced, the command prints **"Open apps keep the old Metal host until they are reopened."** The supervisor's own code is not checked: it keeps what it started with until the next login, as the architecture doc says.
+- **Undo:** revert the check.
+
+### D1426. [shell-reload] The log says which build started, and when the bar and the Dock first drew
+
+- **Date:** 2026-12-08. `v10/shell-reload`, reversible.
+- **Choice:** dashi.spec writes `/usr/share/dashi/VERSION` (version-release); the shell logs `dashi-shell: starting (pid …, Dashi <version>)` ("from a checkout" without the file). The first `frame` event of the menu bar's and the Dock's hosts logs `the menu bar drew its first frame N ms after the shell started` (`shared/metal/first-frame.ts`), once each per shell. In the VM: menu bar 697 to 801 ms, Dock 696 to 778 ms after the shell started (the Dock says nothing while autohidden: it draws only when shown).
+- **Cost:** three log lines per start.
+- **Undo:** revert.
+
+### D1427. [shell-reload] A command for the lead, not a menu item
+
+- **Date:** 2026-12-08. `v10/shell-reload`, reversible.
+- **Choice:** the reload is a command only: it is a development step after installing packages, and a person never needs it (Software Update's restart is a login). It waits up to 10 s for the new shell and names its pid, or exits 1 pointing at the log.
+- **Undo:** an action in the registry could call the same signal later.
+
+### D1430. [toasti-controls] An app may hide a unified window's lights
+
+- **Date:** 2026-12-09. `v10/toasti-controls`, reversible.
+- **Question:** Toasti's sidebar holds the traffic lights in its top row. With the sidebar hidden,
+  the page fills the window and the lights sat over the page's corner ("looks awful", the owner).
+  dashi-chrome-v1 could only choose a style.
+- **Choice:** `dashi_chrome_v1.set_controls_visible(uint visible)`: with 0 the compositor draws no
+  lights and takes no presses there (the press and the hover go to the surface); with 1 they come
+  back. `controls` keeps saying where they go. They show until asked, and again on
+  `set_style(standard)` or when the object goes. The app decides when; the compositor only does it
+  (no policy in the compositor).
+- **Why:** the approved mockup shows no controls while the sidebar is hidden; they come back with
+  it, pinned or peeked.
+- **Undo:** drop the request; the lights show always, as before.
+
+### D1431. [toasti-controls] The request is version 4, and every interface moves to 4
+
+- **Date:** 2026-12-09. `v10/toasti-controls`, reversible until a release ships it.
+- **Question:** the brief said `since="2"` on dashi_chrome_v1 (its own version was 1). But a new
+  object takes its manager's version, and the manager is already 3: a client's chrome object from
+  a version 3 manager is version 3, so `since="2"` would let a new client send the request to a
+  0.9 compositor that has no such request, a protocol error that kills the client.
+- **Choice:** `since="4"`; the manager, dashi_chrome_v1 and dashi_glass_v1 all say version 4
+  (glass gains nothing); dashi-comp advertises 4, mirin binds up to 4 and sends the request only
+  when its object is 4 or later.
+- **Why:** the version a client checks is the one it has; this is how Wayland's own protocols
+  version a family of interfaces.
+- **Undo:** none needed; a later request takes 5.
+
+### D1432. [toasti-controls] The lights fade in 140 ms, eased as focus is
+
+- **Date:** 2026-12-09. `v10/toasti-controls`, reversible.
+- **Choice:** the compositor had the pieces: the focus cross-fade (`depth::Focus`, ease-out cubic,
+  starting from where it is when turned mid-way) and a memory image drawn at an alpha. The lights
+  fade over 140 ms both ways, at once under Reduce Motion; asking starts the compositor's own
+  motion (`wakes.poke`), so the screen draws the fade through. A press is taken from the moment
+  they are hidden, not when the fade ends.
+- **Cost:** none measured; the lights' image is not drawn again, only at another alpha.
+- **Undo:** `CONTROLS_FADE` to zero in `wm/decor.rs`.
+
+### D1433. [toasti-controls] Hidden lights are hidden everywhere the window is drawn
+
+- **Date:** 2026-12-09. `v10/toasti-controls`, reversible.
+- **Choice:** in the overview and a flight to the Dock they fade as in the window; the shell's
+  window and Desktop pictures leave them out while hidden. A picture of a window should look
+  like the window.
+- **Undo:** drop the filter in `render/thumbnails/draw.rs` and `overview_window`.
+
+### D1434. [toasti-controls] mirin: a hook, `useHideWindowControls(hidden)`
+
+- **Date:** 2026-12-09. `v10/toasti-controls`, reversible (mirin PR).
+- **Question:** a root prop, a transport method, or a hook.
+- **Choice:** a hook in `@mirinjs/metal`: while any mounted component passes `true`, the window's
+  controls are hidden. The root tells its host `{"windowControls": false}` (then `true`), only a
+  host whose `protocol` line says `windowControls`; the host calls sumi's
+  `Window::set_window_controls_visible`, which on Wayland sends the request when the chrome object
+  is 4 or later and on macOS hides the native title bar's lights (sumi already could). A resident
+  host keeps the word across hide and open.
+- **Why:** the component that knows the sidebar is hidden is the one that says so, with no
+  wiring through the app's host; two components can both hide them without fighting.
+- **Undo:** revert the mirin PR.
+
+### D1435. [toasti-controls] The proof window is mirin's own
+
+- **Date:** 2026-12-09. `v10/toasti-controls`.
+- **Choice:** the VM proof runs a small unified mirin tree that hides and shows the lights with a
+  press, on this branch's compositor and the mirin PR's host: it proves both ends at once. A press
+  where the lights were, while hidden, lands on the tree's own view there.
+- **Undo:** n/a.
+
+### D1436. [toasti-controls] Toasti is wired by the lead, after its mirin has the hook
+
+- **Date:** 2026-12-09. `v10/toasti-controls`.
+- **Question:** the brief said to wire Toasti if its slide PR had merged (it had: #13). But Toasti
+  takes `@mirinjs/metal` as a copy of `../mirin-browser`, the other agent's checkout, which this
+  agent may not touch, and that copy has no `useHideWindowControls`: a Toasti PR that imports it
+  would not typecheck, and a shim that finds it at run time is a cast to hide a missing dependency.
+- **Choice:** stop after mirin. Toasti needs: `../mirin-browser` on mirin `main` with PR #85, then
+  `bun install` in dashi-browser, then one line in `Shell` (`packages/browser/src/shell/Shell.tsx`):
+  `useHideWindowControls(state.sidebar === "hidden")` (pinned and peek show them).
+- **Undo:** n/a.
+
+### D1440. [glass-untinted] A pane can go untinted: a request on the pane added last
+
+- **Date:** 2026-12-09. `v10/glass-untinted`, reversible until a release ships it.
+- **Question:** Toasti lays its own tint (white or graphite frost, or a colour, at the person's
+  opacity) over a `material` view. Under it the compositor drew the level's own tint (42–72 %,
+  raised by the floor for Dashi's ink), so a low opacity could not get clearer than Dashi's tint, a
+  colour washed toward white or graphite, and Graphite in Light got white raised under it. Mark a
+  pane untinted with a request, or a second set of levels?
+- **Choice:** `dashi_glass_v1.untint_pane()`, after an `add_pane`, as `cut_pane` is: that pane keeps
+  its level (blur, colour lift, grain, rim, keel) and has no tint and no contrast floor. Without a
+  pane since the last commit it is `no_pane`. The levels stay five, and the app still picks the
+  blur (thin, regular, thick) by level.
+- **Why:** a second set of levels would double the enum, the shell's `glass-style` and every table
+  that names a level, for one bit; the bit belongs to the pane, like its cut.
+- **Undo:** drop the request; panes are tinted, as before.
+
+### D1441. [glass-untinted] The request is version 5, and every interface moves to 5
+
+- **Date:** 2026-12-09. `v10/glass-untinted`.
+- **Choice:** D1431's rule: a glass object takes its manager's version, so `untint_pane` is
+  `since="5"` and the manager, dashi_chrome_v1 and dashi_glass_v1 all say 5 (chrome gains nothing).
+  dashi-comp advertises 5; mirin binds up to 5 and sends the request only when its glass object is
+  5 or later. On an older Dashi the pane is tinted and the app's tint lies over it, as today.
+- **Undo:** none needed; a later request takes 6.
+
+### D1442. [glass-untinted] Untinted keeps the level's frost and edges, not only its blur
+
+- **Date:** 2026-12-09. `v10/glass-untinted`, reversible.
+- **Question:** a blur region with no panes (foot, kitty) is drawn with the apps' level's blur and
+  saturation and no tint, no rim, no keel. Should an untinted pane look the same?
+- **Choice:** no: it is its own level's look with the tint and the floor at zero (`untinted`):
+  the level's blur, saturation lift, grain, rim and keel stay, so Toasti's sidebar has the same
+  edge as every pane of Dashi's and its Blur control picks thin, regular or thick. A surface's own
+  floor (`glass-style`'s `floors`, the shell's layer surfaces) is not laid on an untinted pane.
+- **Why:** the brief: no tint and no floor, everything else kept; the app owns its words' contrast.
+- **Undo:** `untinted` in `render/glass/surfaces.rs`.
+
+### D1443. [glass-untinted] Solid and wallpaper-only glass stay the compositor's
+
+- **Date:** 2026-12-09. `v10/glass-untinted`, reversible.
+- **Choice:** where glass is drawn solid (Reduce Transparency, a GPU that can't, too deep under
+  glass, GL-2, GL-3), an untinted pane is its level's solid twin, as a tinted one is; the app's tint
+  lies over that. Under battery saver it shows the wallpaper, blurred once, untinted.
+- **Why:** Reduce Transparency is the person's word for every pane; the twin under the app's tint
+  keeps it legible, and the app hears `drawing(material)` either way, so it never needs to know
+  which mode the compositor is in.
+- **Undo:** in `untinted` (`render/glass/surfaces.rs`), drop the twin.
+
+### D1444. [glass-untinted] `tone` stays the backdrop before any tint
+
+- **Date:** 2026-12-09. `v10/glass-untinted`.
+- **Choice:** unchanged: the mean colour behind the surface's first pane, blurred and lifted, before
+  the tint. With the pane untinted it is exactly what the app's tint lies over, so the app can work
+  out its ink from its tint over the tone (Toasti does, D1447).
+- **Undo:** n/a.
+
+### D1445. [glass-untinted] mirin: `materialTint: false`, and the glass event says `untinted`
+
+- **Date:** 2026-12-09. Netko-Labs/mirin PR, reversible.
+- **Question:** the brief named `materialTint: false` on a view and the host's protocol line. But
+  the protocol line says what the host takes, not what the compositor does: a new host on an older
+  Dashi takes the prop and the pane is still tinted.
+- **Choice:** both. `ViewProps.materialTint` (only `false` is sent, and only with a `material`);
+  sumi's `GlassPane.tinted` and `Window::paint_glass(…, tinted)`; the Wayland window sends
+  `untint_pane` when its glass object is 5 or later. The host says `"materialTint":true` in its
+  `protocol` line (an older one refuses a tree with it), and its `glass` event says `untinted`
+  (`Window::glass_untints`: the manager is 5 or later), which `useWindowGlass().untinted` gives the
+  app: with it the app's tint is the whole tint.
+- **Why:** the app needs to know whether its tint is the whole tint to pick its look and its ink.
+- **Undo:** revert the mirin PR.
+
+### D1446. [glass-untinted] Toasti asks for untinted glass where the host says it is
+
+- **Date:** 2026-12-09. Netko-Labs/dashi-browser PR, reversible.
+- **Choice:** the window's background, the floating sidebar, the command bar and the Sidebar glass
+  panel send `materialTint: false` when `useWindowGlass().untinted`; then the person's tint is the
+  whole tint. On an older Dashi, or a host without it, nothing changes.
+- **Undo:** revert the Toasti PR.
+
+### D1447. [glass-untinted] Toasti keeps its default opacities, and reads its ink over the tone
+
+- **Date:** 2026-12-09. Netko-Labs/dashi-browser PR, reversible.
+- **Question:** the brief: with Dashi's tint gone, should 58 % (white, Light), 62 % (graphite, Dark)
+  and 40 % (a colour) rise?
+- **Choice:** they stay: the approved mockup draws exactly the tint at those opacities over a blur
+  and a saturation lift, with nothing between, which untinted glass now is. What Dashi's floor did
+  for the words, Toasti now does itself: while untinted, its ink is chosen and deepened against its
+  tint over the compositor's `tone` (the real backdrop's mean) instead of a fixed stand-in, so body
+  text keeps 4.5:1 and secondary 3:1 over a black or a white backdrop at every opacity.
+- **Why:** raising them to hold the soft inks over the worst backdrop meant about 66 % and 76 %,
+  Dashi's old density again, which the owner did not like.
+- **Undo:** `defaultOpacity` and `backdrop` in Toasti's `glass.ts`.
+
+### D1448. [glass-untinted] The proof window is mirin's own, over the Mochi wallpaper
+
+- **Date:** 2026-12-09. `v10/glass-untinted`.
+- **Choice:** the VM proof (review 66) runs a mirin tree on this branch's compositor and the mirin
+  PR's host: each level tinted beside untinted, and untinted panes under an app's white 58 %,
+  graphite 62 % and kombu 40 % layers, beside the same layers over tinted panes, in Light and Dark.
+- **Undo:** n/a.
+
+### D1449. [glass-untinted] Dashi itself sends no untinted pane; night's mirin needs nothing yet
+
+- **Date:** 2026-12-09. `v10/glass-untinted`.
+- **Choice:** the shell and Dashi's apps keep the levels' tints (their words are Ristretto's, held by
+  the floor, GL-1, GL-5); only an app that tints itself asks for untinted glass. Night's mirin
+  needs the mirin change only when a Dashi surface wants it, or to run Toasti's new build against
+  night's host; Toasti builds against `../mirin-browser`, which follows mirin's `main`.
+- **Undo:** n/a.
+
+### D1450. [win-fixes] No pebble behind the window's shapes, anywhere
+
+- **Date:** 2026-12-09. `v10/win-fixes` (0.11.0's first fixes; the owner: "the pill around them looks
+  ugly, so lets remove it"; mockup section 1 approved). **Changes design.html's Title bars table and
+  Window chrome.**
+- **Choice:** the three shapes sit straight on the bar or the toolbar: asleep in the sub's ink, faint
+  behind a window not in front (D840), and the one reached lights in its job's colour, grows 1.18 and
+  wears its glyph, as D1192 said. The pebble goes from every drawer at once: the compositor
+  (`titlebar/paint.rs`, `colors.rs`), GTK 4 and libadwaita (`gtk4-rules.ts`: `windowcontrols` has no
+  background, border or shadow), GTK 3 (`gtk3-rules.ts`: D1282 gave it one after all, a picture in the
+  box; gone with its files), and `@dashi/ui`'s theme (`windowShapes.pebble`, `edge`). Hit areas are
+  unchanged: 20 px per shape, centres 20, 40, 60.
+- **Why:** the owner's call; and a pill round a row of dots is one more shape the eye reads before the
+  dots.
+- **Cost:** the shapes, asleep, are three ink dots on the bar with nothing to hold them; on a busy
+  toolbar they are found by place, top left, as before. GTK 3 apps keep the old pebble SVGs in
+  `~/.config/gtk-3.0/dashi/` until the folder is cleared; nothing reads them.
+- **Undo:** revert this branch's `paint.rs`, `colors.rs`, `gtk4-rules.ts`, `gtk3-rules.ts` and the
+  theme's two fields; D1192's numbers are still in its entry.
+
+### D1451. [win-fixes] The glyphs sit on whole pixels, and the arrow half a unit down and left
+
+- **Date:** 2026-12-09. `v10/win-fixes` (the owner: "hover icons are misaligned"; mockup section 1).
+- **Question:** why do × and the arrow look off centre?
+- **Cause (measured in the VM at 1, 1.75 and offline at 2):** by their boxes every glyph was centred.
+  The arrow's ink is not: its weight is in its head, so its centroid sat up and right (+0.67, −0.73
+  device px in a unified window at 1.75; about +0.3 at 1). In GTK 4 the 1.18 grow is a CSS transform
+  that resamples the lit shape on fractional pixels (a 25 × 26 circle at 1.75), so × drifted too.
+- **Choice:** the compositor centres each glyph on a whole pixel of the bar (`middle` is whole) and
+  draws the arrow `ARROW_NUDGE` (0.5 of a unit, the shape's 1/12) down and left (`glyph_center`); GTK's
+  glyph SVG carries the same nudge (`gtk-shapes.ts`, the same constant, tested equal). GTK 4's grow is
+  per shape, to the nearest whole pixel each side (`growth`: close 14/12, zoom 13/11, minimize 16/14,
+  about 1.18), so the lit circle lands on the grid. After: the arrow's centroid is within 0.15 px of
+  the shape's centre at 1.75, 0.1 at 1 and 2.
+- **Cost:** GTK 4's three shapes grow by slightly different factors (1.167 to 1.182); no one sees 2 %.
+- **Undo:** `ARROW_NUDGE = 0` in both files; `growth` back to `HOVER_SCALE`.
+
+### D1452. [win-fixes] A window drawn small keeps its glass: the overview and the flight to the Dock
+
+- **Date:** 2026-12-09. `v10/win-fixes` (the owner: "apps lose the frosted glass when the three-finger
+  all apps gesture is being used"; mockup section 3). **Supersedes D732's last clause.**
+- **Cause:** `overview_window` draws a window scaled about a point, and never pushed its glass panes:
+  D732 left glass out of small windows. So the moment the overview's animation starts, every glass
+  pane (a sidebar, a toolbar) drops to what is under the app's translucent paint: in Dark, the bare
+  wallpaper, and the sidebar seems to vanish.
+- **Choice:** `render/windows/glass.rs`'s `push_small` pushes the window's panes with the same motion
+  the window has (alpha 1, about the same point, by the same scale) and cuts them to its frame and
+  rounded corners there, as at full size. It serves every caller of `overview_window`: the overview,
+  its animation, and a window's flight to and from the Dock.
+- **Cost (VM, debug build, overview opened and closed about five times in 10 s, one window):** compose
+  mean 2.2–2.8 ms before, 3.8–4.0 ms after; GPU mean 10.5–10.7 ms before, 11.3–11.8 ms after; late frames
+  13–15 per 10 s both, missed vblanks 17–19 both. More panes are blurred while the overview shows (about
+  1.5 times as many: 951 → 1359 per 10 s). The VM does not hold 60 Hz in this test with or without the
+  fix; the fix adds no late frames there. The laptop's GPU has the margin; check it there.
+- **Undo:** drop the `push_small` call in `overview_window`.
+
+### D1453. [win-fixes] Three fingers or more: 3, 4 and 5 all swipe the same
+
+- **Date:** 2026-12-09. `v10/win-fixes` (the owner: "three fingers up gesture should be 3+"; mockup
+  section 4).
+- **Choice:** the shell claims swipes of 3, 4 and 5 fingers (`gestures.ts`, `SWIPE_FINGERS`); four or
+  five fingers do exactly what three do, in every direction: up opens the overview, down closes it,
+  sideways changes desktops. The compositor already took 2 to 5 (`claim_swipes`); the tracker ignores
+  the count. Two fingers stay the app's (scrolling).
+- **Cost:** apps no longer get four- or five-finger swipes (a GTK app's own four-finger gesture, a
+  game's); the desktop takes them, as it takes three.
+- **Undo:** `SWIPE_FINGERS = [3]`.
+
+### D1454. [win-fixes] The gesture's proof drives the same animation with ⌃↑
+
+- **Date:** 2026-12-09. `v10/win-fixes`.
+- **Choice:** the VM has no touchpad, so the before and after clips open the overview with ⌃↑, which
+  runs the animation a swipe up ends in (the shell opens the overview when the swipe ends; nothing follows the fingers), and the frame times come from the debug
+  compositor's `DASHI_FRAME_STATS` and `DASHI_GLASS_STATS` lines. The finger counts are proved by
+  `gestures.test.ts` instead. On the laptop: a swipe with three, four and five fingers.
+- **Undo:** n/a.
+
+### D1460. [corners-glass] A maximized window at rest: its bottom corners black, down to the screen's bottom
+
+- **Date:** 2026-12-09. `v10/corners-glass` (0.11.0; the owner: "when app is maximazided bottom, circle cutout
+  should be fill with black and top with frosted cornesr", then variant (a), "glass", of the high-fidelity
+  mockups, `dashi-0.11.0-review/03-max-corners/`). **Changes design.html's Window management and Window chrome.**
+- **Choice:** the corner shader (`render/rounded.rs`) paints a maximized window's bottom corners opaque black
+  outside the arc (`black`: `color · cov + black · (1 − cov)`, at the window's alpha) while the window is at rest
+  and reaches the screen's bottom edge (`render/windows/maximized.rs`). Those corners are no longer cut from the
+  window's opaque region (`rounded/corners.rs`'s `cut` takes the bottom flag), so nothing behind them is drawn.
+  Every kind with rounded corners gets it: Dashi's title bar, unified, GTK 4 and libadwaita, mirin.
+- **Why:** they read as the screen's own corners; the wallpaper in them was a speck of desktop in a window that
+  fills the screen. In Dark over Mochi it changes little (the wallpaper is black at the edges); in Light it does.
+- **Cost:** none measured; two squares fewer to draw behind the window.
+- **Undo:** `black_bottom(false)` in `framed_window`.
+
+### D1461. [corners-glass] With the Dock pinned, the bottom corners stay as they were
+
+- **Date:** 2026-12-09. `v10/corners-glass` (the lead's call in the brief).
+- **Choice:** black only while the window's bottom is the screen's bottom (the Dock hides, the default). With the
+  Dock pinned, Fill stops the window above the Dock and its bottom corners sit over a strip of wallpaper beside
+  it: they stay cut, showing it, as before.
+- **Why:** black there is not the screen's corner; it reads as a notch.
+- **Undo:** drop the bottom-edge test in `maximized::black_bottom`.
+
+### D1462. [corners-glass] The top corners: two panes of the bar's own, in front of the window, in the bar's blur
+
+- **Date:** 2026-12-09. `v10/corners-glass`. **Changes design.html's Window chrome and the menu bar.**
+- **Question:** extend the bar's pane down at its two ends, or add two small panes in the bar's style?
+- **Choice:** two small panes, R × R, of the bar's surface (`render/glass/hug.rs`), put just behind the bar's own
+  pane among the screen's elements: in front of the window, touching the bar's pane, so the frosting takes the
+  three as one run (group.rs): one backdrop, one blur, the bar's texture cache. Each draws the glass only outside
+  the window's arc (`1 − ` the window's coverage there; the window's corner is cut as before, so what is behind
+  shows into the blur as it does into the bar's) and the bar's hairline along the arc (`hug` in `pane.glsl`). The
+  bar's own hairline stops where they take over (`keel_span`). Their tint, floor, grain and night glass are the
+  bar's own look; their tone is never read (only a surface's first pane's is).
+- **Why not the bar's pane, extended:** a pane is a rounded rectangle; a T-shaped one is a new shape in every part
+  of the frosting (opaque bands, damage, cuts) for the same pixels. **Why not panes behind the window:** they would
+  need a blur of their own, and the window's opaque edge would hide a hairline drawn behind it; Dashi's title bar
+  draws its own top, so only a pane in front reaches every kind the same way.
+- **Cost:** what is behind the bar was blurred already, its reach (3σ) running well into the window's top rows;
+  the corners add 21 px to the run's height and two 21 × 21 quads. The run is blurred again only when what is
+  behind it changes, as the bar's was (the brief asked for a cache of the wallpaper alone; the bar's blur already
+  reads the window under it, and reading the same keeps the corners the bar's colour).
+- **Undo:** drop the `hug_corners` call in `scene.rs`.
+
+### D1463. [corners-glass] The sidebar's rail is as wide as the window controls: 76
+
+- **Date:** 2026-12-09. `v10/corners-glass` (the owner's review of 0.11's window fixes: with the pebble gone, Files'
+  narrow rail, 56, left the zoom shape straddling its edge,
+  `dashi-0.11.0-review/02-window-fixes/controls/light175-files-4x.png`). **Changes design.html LA-5 and LA-3.**
+- **Choice:** `SIDEBAR.rail` is 76, the compositor's `CONTROLS_WIDTH`; `AppWindow` widens it further for wider
+  controls (`railWidth`: the controls with their left margin on their right too). Every app that folds its sidebar
+  (Files, Notes, Calendar) gets it from the kit. Notes' least width goes 520 → 540, so its note keeps 244.
+- **Cost:** 20 pt more rail; the content gets 20 less in a folded window.
+- **Undo:** `rail: 56`, Notes' 520.
+
+### D1464. [corners-glass] The hairline bends on the window's edge pixels, not outside them
+
+- **Date:** 2026-12-09. `v10/corners-glass`.
+- **Question:** the brief and the mockup draw the arc's hairline at R + 0.5, outside the window. The bar's straight
+  hairline is on the window's first row (row 49 at 1.75), inside it.
+- **Choice:** the arc's hairline runs where the straight one would: the window's outermost ring of pixels, `t` 0 to
+  the hairline's width in from its edge, with the same weight. At x = R the two meet on the same row.
+- **Why:** at R + 0.5 the arc meets the bar's hairline a row higher (row 48), a one-pixel step at each corner that
+  the 8× crops show in the mockup.
+- **Undo:** `t + 1.0` in `pane.glsl`'s hug block (the line one pixel out).
+
+### D1465. [corners-glass] "At rest": maximized, filled across the screen, and nothing moving it
+
+- **Date:** 2026-12-09. `v10/corners-glass`.
+- **Choice:** a window's corners meet the screen only while it is maximized (the shell's Fill), not full screen,
+  drawn in its frame (not in Overview or flying to or from the Dock), not held in a move grab, its Desktop not
+  sliding, and its frame spans its screen from side to side; never in a picture of the window alone. Only the
+  topmost maximized window of a screen takes the bar's glass (one under it is hidden by it). Un-maximizing ends it
+  on the frame the shell sets, at once: the window draws plain cut corners from that frame on.
+- **Undo:** `maximized::at_rest`.
+
+### D1466. [corners-glass] The compositor finds the bar's pane by where it is, not by its name
+
+- **Date:** 2026-12-09. `v10/corners-glass`.
+- **Choice:** the pane that bends is a surface's whole pane whose bottom edge is the window's top edge across its
+  whole width: the menu bar's, on the screen the window fills. No namespace is read, so the compositor holds no
+  idea of what the menu bar is (the shell's), and a screen without a bar (full screen, the lock) bends nothing.
+  The corners take the bar's list places 16 and 17, past any pane a surface may name.
+- **Undo:** n/a.
+
+### D1467. [corners-glass] The proof: the VM's frame stats over one workload, before and after
+
+- **Date:** 2026-12-09. `v10/corners-glass` (`dashi-0.11.0-review/04-corners-glass/`).
+- **Choice:** each window kind filled in Light and Dark and cropped at 8× as the mockups were, beside them; the
+  frame times from the debug compositor's `DASHI_FRAME_STATS` and `DASHI_GLASS_STATS`, three runs each on the base
+  (165054f3) and on this branch, of 60 keys typed into a maximized Calculator and the overview opened and closed
+  four times. Result: no change beyond the VM's noise (compose 1.8–3.1 ms before, 1.9–2.7 after; GPU 7–11 ms both).
+  The VM came up with one screen, so two screens are proved by the per-screen pass only; check them on the laptop.
+- **Undo:** n/a.
+
+### D1470. [icons-v2] Icons v2 is a second system in the `.dashicon` format, beside Nyūhaku
+
+- **Date:** 2026-12-10. `v10/icons-v2` (reversible; design.html IC-1, IC-4, IC-6, "Icons").
+- **Choice:** the owner's v2 canvas (review 05) is ported as `"system": "v2"` in `dashicon/1`: `colour`, an optional
+  `spark`, `tile` (`"milk"`, `"colour"` or a gradient per mode), `shapes` back to front (rect, circle, ellipse, poly,
+  line, path, Calendar's `date`; a `group` under a clip or a turn, one level), `sizes` 32 and 16, `symbolic`. Paint is a
+  token resolved by `@dashi/ui`'s `paintColour` (`blue.day`, `blue.night@0.6`, `blue.day/mid`, a neutral, a two-token
+  gradient, or `{light, dark}`); the reader refuses hex and unknown names. New checks V2-C1 to V2-C6 (one colour,
+  spark ≤2 shapes, one gradient per surface, no stroke under 22 on 1024 in the small drawings, the 768 safe area
+  unless a surface bleeds to the edge, quarter pixels). The engine keeps the 1024 canvas with its 128 margin, so v2
+  pictures sit where Nyūhaku's did in every host; the bare picture (no tile: the taskbar) shows v2's whole tile,
+  since a v2 icon is its tile. The 13 icons the canvas drew are ported with their file names kept; the rest stay
+  Nyūhaku (D1473).
+- **Cost:** two drawing engines until the other 13 are drawn.
+- **Undo:** set the 13 bundles back from git; the v2 reader and engine are separate files (`lib/schema-v2.ts`,
+  `lib/v2-*.ts`, `lib/checks-v2.ts`).
+
+### D1471. [icons-v2] Ristretto refined: four night tones and a five-step ramp for every colour
+
+- **Date:** 2026-12-10. `v10/icons-v2` (lead's call; reversible). design.html "Ristretto", "The ramps".
+- **Choice:** the night tones pink `#F5A1E9`, mauve `#BC7DEF`, red `#EB556D` and green `#9EF08C` (the canvas's
+  Palette) replace `#FF98F1`, `#C273FF`, `#FF3163` and `#7EF962` everywhere they were the night tone: `RISTRETTO`,
+  the Dark mode's accent, error, success and attention, the close shape, the terminal's normal red, green and magenta,
+  the compositor's `DARK_CLOSE`, docs.css. The deep tones are derived and unchanged (red's deep glyph stays
+  `#FF3163`). Every colour gets `RISTRETTO_RAMPS` (tint, night, day, mid, shadow; night and day are the Dark and
+  Light tones). Contrast by night, measured: mauve on smoke 5.62 → 5.72, on black 6.74 → 6.86; red 4.59 → 4.73 and
+  5.50 → 5.67 (both better as words and controls); white on the red fill 3.58 → 3.47 and on mauve 2.92 → 2.87 (the
+  deep tones carry white words, unchanged); green 12.21 → 11.96, pink 8.61 → 8.73. Red and maroon are now 0.077
+  apart in OKLab by night (was 0.108 for the nearest pair): `ristretto.test.ts` holds night to 0.077.
+- **Cost:** red and maroon sit closer by night; they are never side by side as roles.
+- **Undo:** the four hexes in `ristretto.ts` and their copies (this commit's diff).
+
+### D1472. [icons-v2] Espresso is for icon tiles only; the icon neutrals are tokens of their own
+
+- **Date:** 2026-12-10. `v10/icons-v2` (lead's call; reversible).
+- **Choice:** `ICON_NEUTRALS` in `theme/icon-palette.ts`: milk, milk shade, espresso, espresso deep, crema, grounds,
+  steam, black coffee (the lead's list), plus foam, latte, oat, sand, mocha, white and black, which the canvas's
+  drawings use (paper and its lines, keys, the pencil's wood, faint shading at an alpha). They paint icon tiles and
+  objects only; Dark's UI stays true black. H23 allows `RISTRETTO_RAMPS` and `ICON_NEUTRALS`.
+- **Undo:** n/a.
+
+### D1473. [icons-v2] Thirteen icons stay Nyūhaku until they are drawn in v2 (superseded by D1480: drawn)
+
+- **Date:** 2026-12-10. `v10/icons-v2` (lead's call).
+- **Choice:** browser, trash, trash-full, agents, voice, timer, keep-awake, help, installer, generic, claude-code,
+  codex and opencode keep their Nyūhaku drawings; design.html lists them as waiting. Their colours may collide with
+  a v2 owner's (Install Dashi and Keep Awake rosewater, Help and Browser sapphire) until they are redrawn.
+- **Undo:** n/a.
+
+### D1474. [icons-v2] What the canvas draws that the rules forbid is left out
+
+- **Date:** 2026-12-10. `v10/icons-v2`.
+- **Choice:** the canvas's drop shadows (Files' sheet by day, Calendar's header) are dropped (rule 5). Borrowed
+  colours are repainted from the owner's ramp: Preview's hills and loupe teal and sapphire → sky's steps; the
+  pencil's wood → oat (a neutral). Strokes under 22 are raised to 22 (Files' paper lines, Calculator's signs). Shapes
+  that crossed the 768 safe area without reaching the edge are pulled in (Files' lip, Calculator's keys up 8,
+  Preview's frame, Components' cards, Screenshot's crosshair, Activity Monitor's pulse): `dashi-icons check` passes
+  26 icons with no warnings.
+- **Undo:** the bundles' shapes.
+
+### D1475. [icons-v2] Calendar draws today's date from Dashi's own digit strokes, redrawn at midnight
+
+- **Date:** 2026-12-10. `v10/icons-v2` (reversible).
+- **Choice:** the `date` shape is stroked from `lib/numerals.ts` (centre-line digits on a 64 × 100 box; no font, so
+  resvg and the baked theme draw it the same, and no dot font); each day is its own cached picture (`-d<day>`), and
+  `DashiIcon` re-renders a second past midnight. The baked icon theme holds the bake day's date (the installed PNGs
+  can't change). The canvas's numeral is the system font in `#3D3F56`; Dashi's is espresso by day and foam by night.
+- **Cost:** the digits are Dashi's, not the canvas's typeface: the owner checks them by eye.
+- **Undo:** a `date` shape becomes static text.
+
+### D1476. [icons-v2] Tiles behind the object: Terminal's screen and Notes' page
+
+- **Date:** 2026-12-10. `v10/icons-v2`.
+- **Choice:** Terminal's tile is espresso → espresso deep by day, espresso deep → black coffee by night (the canvas's
+  dark screen; the object is the prompt); Notes' and Calendar's pages are the milk tile itself;
+  Files' tile by day is blue day → mid, as the canvas draws it; Welcome's by night is black coffee.
+- **Undo:** their `tile`.
+
+### D1477. [icons-v2] Small drawings are redrawn on their pixel grids
+
+- **Date:** 2026-12-10. `v10/icons-v2`.
+- **Choice:** each v2 icon's 32 and 16 are drawn by hand from the 1024 (1 px strokes on half pixels, details under 22
+  dropped), with no rim or hairline; `symbolic.svg` is redrawn on the 16 grid in `currentColor` from the new object.
+- **Undo:** the bundles' `sizes`.
+
+### D1478. [icons-v2] Components' dark marks stay dark on pink, as drawn
+
+- **Date:** 2026-12-10. `v10/icons-v2` (for the owner's eye).
+- **Choice:** by night the canvas draws Components' tick and toggle knob in espresso deep on pink cards; kept as
+  drawn: they are marks, not words, so "no black on colour" (words) is not broken, but the owner checks it.
+- **Undo:** paint them `white`.
+
+### D1479. [icons-v2] The proof: Dashi's renderer beside the canvas at five sizes, and the Dock in the VM
+
+- **Date:** 2026-12-10. `v10/icons-v2` (`dashi-0.11.0-review/05-icons-v2/`).
+- **Choice:** a contact sheet per mode of Dashi's pictures (1024, 128, 64, 32, 16) beside the canvas's, both through
+  resvg (the canvas's Calendar numeral through ImageMagick, since resvg loads no fonts), the Dock and launcher in the
+  VM in Light and Dark, and the Dark surfaces that wear mauve and red before and after.
+- **Undo:** n/a.
+
+### D1480. [icons-v2-others] The system and helper icons are drawn in v2: every Dashi icon is v2
+
+- **Date:** 2026-12-10. `v10/icons-v2-others` (the owner approved the board; review 06). design.html "Icons", IC-1.
+- **Choice:** the thirteen D1473 kept Nyūhaku are ported from the owner's board "System and helper icons"
+  (`dashi-0.11.0-review/06-icons-v2-others/design/SystemIcons.dc.html`) into v2 bundles, file names kept, at 1024 as
+  drawn in both modes, 32 and 16 drawn by hand, `symbolic.svg` and `idea` redrawn: Browser blue (Helium's asterisk),
+  Trash and Trash (full) overlay (an open bin; full, papers with a yellow spark), Agents mauve (the pointer and its
+  trail), Voice yellow (five bars), Timer red (a stopwatch), Keep Awake rosewater (a coffee cup; was the bowl),
+  Help sky (a lifebuoy; was a speech bubble), Install Dashi rosewater on black and white (an arrow into a drive),
+  An app overlay (an empty window), Claude Code peach (Claude's spark), Codex lavender (its cloud and prompt),
+  OpenCode black and white (its frame). No Dashi icon is Nyūhaku now; Nyūhaku's reader and its milk glass stay, the
+  glass for other apps' logos (IC-8). Agents keeps its `symbolic.svg`: it is the agents' sign everywhere (D1135),
+  and the board's pointer is the same one. `dashi-icons check`: 26 icons, 0 fail, no warnings.
+- **Cost:** two engines remain while other apps sit on Nyūhaku's glass.
+- **Undo:** the thirteen bundles from git (0bbbacaa).
+
+### D1481. [icons-v2-others] A third-party product keeps its mark, in the ramp nearest its brand
+
+- **Date:** 2026-12-10. The owner: "for harness or tm products keep their logo or adapt them to the icon style".
+  design.html "Brand marks", IC-9.
+- **Choice:** Helium (Browser), Claude Code, Codex and OpenCode wear their makers' marks drawn in v2's style, in the
+  Ristretto ramp nearest the brand: blue, peach, lavender, black and white. The brand outranks "one app, one colour":
+  Browser shares blue with Files and is told apart by its shape. Dashi's own icons keep drawing their own objects.
+  Helium's leave is D851's (IC-9: until GA, then removed or agreed with its makers); the same holds for the other three.
+- **Cost:** Dashi shows trademarks it does not own; each is used only to name the product the icon opens.
+- **Undo:** the four bundles' shapes.
+
+### D1482. [icons-v2-others] Claude's spark from simple-icons, with fewer and thicker rays at 32 and 16
+
+- **Date:** 2026-12-10. `v10/icons-v2-others`.
+- **Choice:** Claude Code's 1024 drawing is simple-icons' `claude` path (CC0 path data; Claude and its spark are
+  Anthropic's trademarks, shown to name the product), scaled 24 → 624 at (200, 200) as the board draws it, filled
+  peach night → day by day and peach night by night. At 32 it is eight stroked rays 2.25 wide, at 16 six rays 1.5
+  wide, at the spark's own ray angles (read from the path), so it stays a spark and not a blot. The source and the
+  trademark note are in the bundle's `idea` and notes, and in design.html (IC-9).
+- **Undo:** the bundle's `sizes`.
+
+### D1483. [icons-v2-others] Codex's prompt is espresso on lavender by night, as drawn
+
+- **Date:** 2026-12-10. `v10/icons-v2-others` (for the owner's eye).
+- **Choice:** by night the board draws Codex's `>_` in espresso deep on the lavender cloud; kept: like Components'
+  marks on pink (D1478) they are marks, not words, so "no black text on colour in Dark" holds. White by day.
+- **Undo:** paint the prompt `white` by night.
+
+### D1484. [icons-v2-others] Codex's mark: no published logo, so the board's cloud and prompt stay
+
+- **Date:** 2026-12-10. `v10/icons-v2-others`.
+- **Choice:** looked once, as the brief asked: the `@openai/codex` npm package (0.175.0) holds only `bin/codex.js`,
+  `package.json` and `README.md`, no logo; the `openai/codex` repository has no logo file (its `.github` holds only
+  the CLI's splash, whose only mark is the `>_` before "OpenAI Codex"). The board's drawing (a cloud with the prompt
+  in it, in lavender) is kept as drawn; the `>_` is Codex's own sign.
+- **Cost:** the cloud was drawn from memory of Codex's app icon; the owner checks it against the real one.
+- **Undo:** the bundle's shapes.
+
+### D1485. [icons-v2-others] Helium's arms each carry the gradient; the board's stroke is grown into the outline
+
+- **Date:** 2026-12-10. `v10/icons-v2-others`.
+- **Choice:** the board fills and strokes each arm with one gradient that turns with the arm (light at its point,
+  deeper at the hub). V2-C3 forbids a gradient on both a fill and a stroke, so each arm is one filled outline grown
+  by the stroke's half (9, mitred) and turned by its own `rotate`, painted blue night → night/day by day, the hub
+  night/day; by night all blue night (the board's #4A7BFA foot is off the ramp, and barely differs). The 32 and 16
+  arms are 10 % and 35 % wider, so the asterisk holds.
+- **Undo:** the bundle's shapes.
+
+### D1486. [icons-v2-others] The board's colours off the palette are read as the nearest token
+
+- **Date:** 2026-12-10. `v10/icons-v2-others`.
+- **Choice:** bundles name tokens, never hex (D1470): Timer's crown and the case's foot by night (#D2394F) → red
+  night/day; the Trash's foot by night (#7E8399) → overlay night/day; An app's pane by day (#E3E5EC) → overlay tint at
+  0.6 over milk; the drive and OpenCode's frame (#141010) → black coffee, the slot (#4A403C) → mocha, by night
+  (#F7F3F1, #CFC7C3) → foam and oat; OpenCode's block by night (#5A5858) → mocha; the black tile (#0B0908) → black
+  coffee, as Welcome's; the Trash's sheets (#F3F1F4, #E4DEDB) → foam and latte. The rest of the board is the palette
+  already.
+- **Undo:** the bundles' paints.
+
+### D1487. [icons-v2-others] What the small drawings leave out
+
+- **Date:** 2026-12-10. `v10/icons-v2-others` (D1477's rule).
+- **Choice:** at 16 the Trash keeps two ribs and Trash (full) drops the grey sheet (the white and the yellow say it);
+  Agents keeps two dots of its trail; Timer keeps four ticks at 32 and none at 16, and drops the side button at 16; An
+  app drops its three buttons at 16; the Trash's lip is 0.75 at 32 and 0.5 at 16; Codex's prompt is redrawn on the 16
+  grid. Every small stroke is at least 22 on 1024 (V2-C4), straight edges on quarter pixels (V2-C6).
+- **Undo:** the bundles' `sizes`.
+
+### D1488. [icons-v2-others] Install Dashi and OpenCode wear Welcome's black-and-white tile; shared colours
+
+- **Date:** 2026-12-10. `v10/icons-v2-others`.
+- **Choice:** Install Dashi and OpenCode take Welcome's tile (milk by day, black coffee by night), their objects
+  ink by day and foam by night. OpenCode draws no Ristretto colour; its `colour` (the schema wants one, CO-17 reads
+  it) is overlay, the neutral ramp. Shared colours, told apart by shape: rosewater (Terminal, Welcome, Install
+  Dashi, Keep Awake), overlay (the Trash, An app, OpenCode), blue (Files, Browser), yellow (Voice; Preview's and the
+  Trash's spark), peach (Calculator, Claude Code), lavender (Notes, Codex), red (Calendar, Timer), mauve (Settings,
+  Agents), sky (Preview, Help). Maroon is the one colour left free.
+- **Undo:** the bundles' `tile` and `colour`.
+
+### D1489. [icons-v2-others] The proof: the board beside Dashi's renderer, and the Dock in the VM
+
+- **Date:** 2026-12-10. `v10/icons-v2-others` (`dashi-0.11.0-review/06-icons-v2-others/`).
+- **Choice:** a contact sheet per mode, the board's SVG beside Dashi's pictures at 1024, 128, 64, 32 and 16, both
+  through `dashi-icons-raster` (resvg); the Dock in the VM in Light and Dark with Browser and the Trash, empty and
+  full.
+- **Undo:** n/a.
+
+### D1490. [keep-awake-lock] Keep Awake's on-state is kept for the login session, not in settings.json
+
+- **Date:** 2026-12-10. `v10/keep-awake-lock` (the owner: "computer is locking even if a left the setting on of keep
+  awake"; review 0.11/07).
+- **Question:** Keep Awake's on-state lived only in the shell's memory, so any shell restart (`dashi-session
+  reload-shell` during an install, a crash, the session restarting the shell) turned it off without a word. Where
+  should it be kept?
+- **Choice:** in a session file, `$XDG_RUNTIME_DIR/dashi-keep-awake-<XDG_SESSION_ID>.json`
+  (`shared/session-state`, `keepawake/kept.ts`): what ends it (`until`) and who turned it on (`by`), written as it
+  changes and removed when it goes off. The next shell reads it before anything else in Keep Awake and turns it on
+  again: "until off" as it was, a time with its deadline (one that passed meanwhile leaves it off). A run or a
+  download it waited for can't be followed across the restart (an agent's run is a connection that ended with the
+  old shell; Helium's downloads aren't known until the extension answers), so it comes back as an hour from the
+  restart, and the log says so. settings.json keeps only the choices (length, lid, limit, bar). The runtime directory
+  is wiped at logout and at every boot and the name carries the session's id, so a reboot or a new login starts with
+  Keep Awake off, as designed. Until the screens are known after a start, Keep Awake counts a monitor as there, so a
+  restored lid option never locks and darkens a docked laptop on a guess.
+- **Why:** the owner left it on and came back to a locked screen after two installs (host log, 10 Dec 08:11 and
+  17:32). Per-session state is the smallest thing that keeps a promise the person made in this session.
+- **Cost:** a 100-byte file in the runtime directory. An agent's Keep Awake keeps its name but not its run: after a
+  restart it is an hour, and the agent's new connection can't turn it off (the person can).
+- **Undo:** drop `kept` from `boot/keep-awake.ts`'s wiring.
+
+### D1491. [keep-awake-lock] A fresh shell's idle acts on nothing before its holds are wired, nor on time from before it
+
+- **Date:** 2026-12-10. `v10/keep-awake-lock`.
+- **Question:** the compositor's idle clock outlives the shell. A new shell sends its thresholds in two steps (blank,
+  then sleep); the first set drops the sleep threshold from the compositor's "already said" list, so the second makes
+  it say "idle 1800" within half a second when the person has been away that long. The shell heard it before
+  `holdWith` (boot/apps.ts) was called, read "nothing holds", and slept, locking first (host log, 17:32:54).
+- **Choice:** `IdlePolicy` keeps thresholds that arrive before `holdWith` and looks at them only then; and a
+  threshold reported sooner than its own length after the shell started is counted again from the start ("idle: N s
+  away, counted from before this shell started; waiting from its start"). The person's input cancels it as usual. In
+  `main.tsx` Keep Awake starts (and restores its hold) before the holds are wired, so the first look already sees it.
+- **Why:** a fresh shell must never sleep or lock because of idle time counted before it started; with Keep Awake
+  off, a reload now waits the full threshold from the reload, as if the person had just left.
+- **Cost:** after a reload with nobody there, the screens blank and the computer sleeps one threshold later.
+- **Undo:** `owe` and `early` in `idle.ts`.
+
+### D1492. [keep-awake-lock] The apps' holds survive a shell restart, for callers still on the bus
+
+- **Date:** 2026-12-10. `v10/keep-awake-lock`.
+- **Question:** a video that asks over org.freedesktop.ScreenSaver (Helium) or the portal asks once. Its hold lived
+  only in the old shell's `InhibitStore`, so after a reload the computer would sleep mid-film one threshold later.
+- **Choice:** the apps' holds (never Keep Awake's own) are written to `$XDG_RUNTIME_DIR/dashi-holds-<session>.json`
+  as they change (`inhibit/kept.ts`). The portal host, once it follows NameOwnerChanged, asks the bus whether each
+  caller is still there (`NameHasOwner`) and takes back their holds with their ids (`InhibitStore.restore`), so the
+  app's UnInhibit still finds its own; a new hold never takes a kept id. A caller that left meanwhile loses them, as
+  if it had left with the old shell up.
+- **Why:** the same promise as D1490, made by an app instead of the person.
+- **Cost:** an app that asks again when the ScreenSaver name comes back would hold twice until it quits (none we
+  know of does).
+- **Undo:** drop `kept` from `startKeepingAwake`'s portal host and `keepHolds`.
+
+### D1500. [dark-edge] The icon's edge by night: the soft hairline, drawn by the renderer
+
+- **Date:** 2026-12-10. `v10/dark-edge` (`dashi-0.11.0-review/08-dark-edge/`).
+- **Question:** in Dark the espresso tile is close to the Dock's dark glass and to true black, and the black tiles
+  (Terminal, Welcome, Install Dashi, OpenCode) lose their shape. The owner saw six ways out and chose "hairline soft"
+  (option b).
+- **Choice:** every v2 tile by night wears one even line, white at 12 % (`ICON_EDGE`), just inside the squircle and
+  cut to it, drawn over the object by the renderer (`lib/v2-tile.ts`), never by a `.dashicon`: the 1024 tile, the 32
+  and 16 drawings and the taskbar's picture alike. Light has none. A seam, not light: no gradient, glow or shine.
+- **Why:** it belongs to the tile in Dark, not to any one icon; one token keeps it the same everywhere icons show.
+- **Cost:** one more path per dark picture.
+- **Undo:** `ICON_EDGE.dark.alpha` to 0, or drop `edgeSvg` from `drawn`.
+
+### D1501. [dark-edge] One device pixel at every scale: the window's scale from mirin
+
+- **Date:** 2026-12-10. `v10/dark-edge`; mirin PR #87 (`useWindowScale`).
+- **Question:** an icon is an SVG the Metal host rasterizes once at twice its stated size and the GPU scales, so a
+  line baked in at 1 pt is 1.75 or 2 device pixels, and nothing in React knew the scale.
+- **Choice:** mirin's host now says each window's scale factor (a `scale` event, `useWindowScale()`), fixed at the
+  source. `DashiIcon` draws the line `896 / (side × scale)` units wide on the 1024 grid (28 and 14 over the same on
+  the 32 and 16), where `side` is the tile's side at rest: one device pixel at 1×, 1.75× and 2×. A window on another
+  screen gets its own, as the host says it. Until a host says (an older one never does), scale 2.
+- **Why:** the scale is the host's to know; reading the compositor's outputs would miss which screen a window is on.
+- **Cost:** a dark picture per side and scale (sides are rounded to half a device pixel); a small mirin change.
+- **Undo:** drop `deviceSide` from the look; the edge goes with it.
+
+### D1502. [dark-edge] The Dock's edge is drawn for its rest size
+
+- **Date:** 2026-12-10. `v10/dark-edge`.
+- **Question:** a Dock icon's picture is drawn once at the magnified peak and scaled (D1414); an edge for each size
+  on the way would be a new file every frame.
+- **Choice:** the Dock and the taskbar name the size their icon rests at (`restSize`): the edge is one device pixel
+  there, and a magnified icon's grows with it, to 1.42 px at the peak, for as long as it is magnified.
+- **Why:** at rest is how the Dock is seen; growing a seam with its icon reads as the icon growing.
+- **Cost:** a magnified icon's edge is up to 0.42 px wider than elsewhere.
+- **Undo:** pass the magnified size as `restSize` (a file per frame).
+
+### D1503. [dark-edge] Other apps' icons and the icon theme keep what they have
+
+- **Date:** 2026-12-10. `v10/dark-edge`.
+- **Question:** the brief asks for the edge wherever the icon renderer draws; other apps' tiles and the exported icon
+  theme are drawn by it too.
+- **Choice:** other apps' icons on Dashi's milk or cut to the squircle are Nyūhaku tiles that already carry their
+  own hairline (IC-8); they keep it, not a second one. The installed hicolor theme (`theme.ts`, baked by
+  `dashi-icons`) is drawn in Light only and has no Dark variant, so it is left as it is.
+- **Why:** two hairlines on one tile would be a rim; GTK's icon theme can't say Dark.
+- **Undo:** n/a.
+
+### D1504. [dark-edge] The edge is the last thing in the tile's clip
+
+- **Date:** 2026-12-10. `v10/dark-edge`.
+- **Choice:** the line is stroked at twice its width on the squircle inside the tile's clip, after the object, so
+  its outer half is cut and nothing reaches past the mask, and it runs evenly over an object that touches the edge
+  (Files' folder, Store's green).
+- **Undo:** move `edgeSvg` before `object` in `drawn`.
+
+### D1505. [dark-edge] The Dock lifts over near black: a white veil and a faint rim inside its glass
+
+- **Date:** 2026-12-10. `v10/dark-edge`.
+- **Question:** the owner: "lift a little bit the dock over black, but dont make it too white"; the mockup's option e
+  was #35323A, today's is about #1F1F23 over black; start near #2A282D with a rim of white at about 6 %.
+- **Choice:** by night the Dock lays, inside its thin glass and under its icons, a white veil at 5 % and a 1 device
+  pixel rim of white at 6 % (`GLASS.dock.lift`), at the opacity the lift says. Over black the glass reads about
+  #2A2A2E: halfway, still dark glass. Not the menu bar, menus or the launcher; nothing by day.
+- **Why:** white over the glass lifts it without a new colour (H23); the compositor's tint is per level for every
+  pane, and a Dock-only tint there would be a new IPC for one surface.
+- **Cost:** one absolutely placed view in the Dock.
+- **Undo:** drop `<DockLift>` from `panel.tsx`.
+
+### D1506. [dark-edge] The threshold: the tone the compositor already reads, luminance 0.007 to 0.017
+
+- **Date:** 2026-12-10. `v10/dark-edge`.
+- **Question:** when is what is behind the Dock "near black", and how is it measured at little cost?
+- **Choice:** the backdrop's tone each glass window already hears (`useWindowGlass().tone`: the mean colour behind
+  the pane, read from the blur's smallest picture where the Dock samples its blur; no extra pass). All of the lift
+  at a relative luminance of 0.007 or less (about #141414), none from 0.017 (about #232323), smoothstep between.
+- **Why:** a maximized black or near-black window and a black wallpaper fall under the first; the Mochi wallpapers
+  and any lit window sit well above the second, so the Dock over the wallpaper is as today.
+- **Cost:** the tone comes every 120 ms at most (once a second while the backdrop moves), so the lift follows a
+  moment late.
+- **Undo:** `GLASS.dock.lift.full` and `.clear`.
+
+### D1507. [dark-edge] The lift eases in, never snaps: the host's own motion
+
+- **Date:** 2026-12-10. `v10/dark-edge`.
+- **Choice:** the veil's opacity carries `transitionMs` (420 ms in, 250 ms out; mirin's motion, drawn by the host at
+  the display's rate while it moves, one tree, not a frame each). A host without `motion` snaps.
+- **Why:** no JavaScript frame loop for a fade; out quicker than in, as Dashi's motion does.
+- **Undo:** drop `transitionMs`.
+
+### D1508. [dark-edge] The rim is 1 device pixel too, and the lift only where the compositor draws glass
+
+- **Date:** 2026-12-10. `v10/dark-edge`.
+- **Choice:** the rim is `1 / scale` pt wide (the window's scale, D1501). Where the compositor draws no glass
+  (Reduce Transparency, a GPU that can't frost) the Dock is its solid twin and does not lift: there is no blur to
+  sink into.
+- **Undo:** n/a.
+
+### D1509. [dark-edge] The proof
+
+- **Date:** 2026-12-10. `v10/dark-edge` (`dashi-0.11.0-review/08-dark-edge/`).
+- **Choice:** offline, the four darkest icons (Terminal, Welcome, Install Dashi, OpenCode) through the host's own
+  rasterizer (`dashi-icons-raster`, resvg) at the device pixels shown, before and after, at 2× and 8×, at 1×, 1.75×
+  and 2×, and the 32 and 16 drawings. The VM's stills, the lift's frames and the frame times are not taken: the VM's
+  lock was held all day by no agent of this round and the VM was down; the steps are in the review's README.
+- **Undo:** n/a.
+
+### D1510. [hairline-clear] The icons' edge by night is the clear hairline: white at 22 %
+
+- **Date:** 2026-12-11. `v10/hairline-clear`.
+- **Choice:** `ICON_EDGE.dark.alpha` 0.12 → 0.22, the board's option c ("Icon hairline, clear"). Everything else of
+  D1500 to D1504 stands: one even line, 1 device pixel at every scale, cut to the squircle, Dark only, no gradient or glow.
+- **Why:** the owner saw the soft line (option b) on the laptop and asked for the clear one: it reads at a glance on
+  true black and on the Dock's dark glass.
+- **Undo:** set the alpha back to 0.12 (and design.html IC-10).
+
+### D1520. [screenshots] ⇧❖4 holds the screen still, and takes from the still
+
+- **Date:** 2026-12-11. `v10/screenshots` (board 1).
+- **Choice:** before ⇧❖4's selection opens (and Area or Window in ⇧❖5), the shell asks dashi-comp to `freeze`:
+  each screen's picture as it shows now and each shown window's own picture, whole, kept as GPU textures. Until
+  it is let go the compositor draws each held screen's still, with the live overlay layers (the selection) and the
+  pointer over it, so a menu stays open, a hover stays and a video stops. What the selection chooses is taken from
+  the still (`capture {frozen}`), then `thaw`. The mechanism is the compositor's (render/frozen/, session/hold.rs);
+  when to hold, for how long and what to take are the shell's (`src/screenshots/`). If the hold is refused the
+  selection runs over the live screen as before; a recording's area never holds.
+- **Why:** what was on screen when the keys went down is what the person meant to take; a still also lets the
+  loupe read real pixels.
+- **Undo:** drop `hold` from the selection's deps (boot/overlays.tsx, `heldArea`).
+
+### D1521. [screenshots] ⇧❖3 and the toolbar's Capture take every screen from one hold
+
+- **Date:** 2026-12-11. `v10/screenshots`.
+- **Choice:** ⇧❖3 holds, takes each screen from the still (`capture {frozen, output}`, the main display's first),
+  and lets go; ⇧❖5's Capture does the same for its screen. Every hold leaves out the capture card's and the capture
+  toolbar's layers (`without`), so the card is never in a capture, even taken while it shows. ⇧❖3 during ⇧❖4's
+  selection takes from the selection's hold instead of asking for a new one (which would end it, and the
+  selection's capture with it).
+- **Why:** the pictures of two screens are of one moment, and the card a capture brings is never in the next one.
+- **Undo:** `takeScreens` back to one live `takeScreenshot` per screen.
+
+### D1522. [screenshots] A hold cannot stick
+
+- **Date:** 2026-12-11. `v10/screenshots`.
+- **Choice:** one hold at a time (a new `freeze` ends the last, `replaced`). It ends on `thaw`, its time (the shell
+  asks 120 s; the compositor's default 60 s, at most 300 s), the lock, a screen coming, going, moving or rescaling
+  (`screens`), and its shell's connection dropping, checked every 250 ms and at once on the lock and the drop; each
+  but `thaw` and the drop is said in `thawed`, and the shell then ends the selection over it. `freeze` while locked
+  is an error. A screen that changed shows live at once. An agent's `capture` meanwhile is of the live screen, and
+  an agent never holds the screen.
+- **Why:** a held screen is a frozen computer; nothing may leave it so.
+- **Undo:** n/a.
+
+### D1523. [screenshots] The selection's loupe, handles and keys
+
+- **Date:** 2026-12-11. `v10/screenshots` (board 1).
+- **Choice:** the loupe follows the corner being made (before the first press, while dragging, and while a handle
+  is dragged): 13 × 13 of the held screen's own pixels (`frozen-pixels`) at 8 pt each, a crosshair, and the point
+  and its colour (`#RRGGBB`) on a solid chip; square with small corners (a clip is a rectangle, so a round loupe
+  would spill its pixels), a light ring in a dark hairline drawn over them, and far enough from the pointer to
+  clear the selection's own chips. Let go, the area keeps 8 handles to resize it (dragged past the far
+  edge it flips) and its inside to move it, kept on the screen. Return or a double-click inside (400 ms) takes it,
+  Esc cancels, a click with no area cancels as before. "Screen held · what you see is what you take" shows on a
+  solid chip for 1.6 s at the start of every hold (not once ever: it says the state the screen is in now). The
+  selection is on the screen under the pointer; every screen is held. Its rules are pure and tested
+  (`select-state.ts`, `geometry.ts`).
+- **Why:** board 1; the area can be fixed after it is drawn instead of drawn again.
+- **Undo:** n/a.
+
+### D1524. [screenshots] Window mode takes the window whole, with its shadow unless ⌥
+
+- **Date:** 2026-12-11. `v10/screenshots` (board 3e).
+- **Choice:** Space turns to window mode and back: the window under the pointer (the topmost held one) is clear in
+  the wash and ringed; a click or Return takes it from its own held picture, whole even where another covers it,
+  with its shadow (the room `depth::reach` gives round its frame); ⌥ held leaves the shadow out. With nothing held,
+  Space takes the window in front, live, as before.
+- **Why:** board 3e; a covered window is still the one the person pointed at.
+- **Undo:** n/a.
+
+### D1525. [screenshots] The capture card
+
+- **Date:** 2026-12-11. `v10/screenshots` (board 2).
+- **Choice:** after a person's capture (⇧❖3, ⇧❖4, ⇧❖5, the window shortcut; never an agent's, whose captures do not go
+  through `takeScreenshot`), a card slides up in the bottom right corner of the pointer's screen: regular glass,
+  radius 14 (`RADIUS.panelList`), 280 wide, the picture, the line ("Saved in Screenshots and copied") and one row:
+  Copy (primary, words; it copies again and the card goes), Save to ▾ (words), room for round 2's buttons (not
+  drawn), and Delete (`GlyphButton` with its new `danger`: the trash glyph in red's ink) which puts the file in the
+  Trash (`gio trash`) and closes the card. A press on the picture opens it in Preview; a drag carries the file out
+  (`dragFiles`: `text/uri-list` and, for one PNG, `image/png`), and the card goes once the drop lands (mirin's
+  `onDragEnd`). The actions are always in sight, never on hover. Its surface (`dashi.capture-card`, overlay layer,
+  keyboard on demand) takes the pointer only on the card and its open menu (`input-region`).
+- **Why:** board 2.
+- **Undo:** Settings › Keyboard › "Show the thumbnail after a capture" off (D1528).
+
+### D1526. [screenshots] Every capture is copied as it is saved
+
+- **Date:** 2026-12-11. `v10/screenshots`.
+- **Choice:** every capture a person takes goes to the clipboard as `image/png` (wl-copy) as soon as it is
+  written, card or not; the line says "and copied" only when the copy worked.
+- **Why:** the brief; pasting a capture is the most common next step.
+- **Undo:** n/a.
+
+### D1527. [screenshots] Save to moves the file; the default folder is a setting
+
+- **Date:** 2026-12-11. `v10/screenshots`.
+- **Choice:** Save to ▾ lists Screenshots, Desktop, Documents and Downloads (the person's own xdg folders; the one
+  the file is in ticked), up to three recent folders (`settings.json` `screenshots.recent`), Choose Folder… (Dashi's
+  dialog, `apps/dialog` with `--file-selection --directory`) and Make Screenshots Go Here (`screenshots.folder`,
+  the folder the file is in). Choosing a folder moves the file (`moveInto`: a name already there takes the next
+  free one, another drive is copied then removed) and the line follows. "Save all N" moves every capture in the
+  stack and tucks it away. Settings › Keyboard shows "Captures go to" (the folder) with Use Screenshots to put the
+  default back; the folder is only chosen from a capture's menu. A folder that can't be made (a drive gone) falls
+  back to ~/Pictures/Screenshots.
+- **Why:** the brief; Keyboard is where the screenshot shortcuts live, so it is the fitting place.
+- **Undo:** n/a.
+
+### D1528. [screenshots] The card's time, its stack, and its setting
+
+- **Date:** 2026-12-11. `v10/screenshots`.
+- **Choice:** it tucks away after 6 s with a 2 pt bar running down along its foot; the time stops while the pointer
+  is on it or its menu is open, and runs on from there; a capture that lands while the pointer is on the card
+  starts held too, and a drag out of it lets the time run (the drag takes the pointer away unseen). A swipe to the right (60 pt, mostly sideways) or Esc
+  dismisses it; Esc needs the card to have the keyboard (a click on it), as a layer surface that took the keyboard
+  unasked would take it from the window in front. Captures stack: the newest in front, two peeking out behind (a
+  press brings one forward), a count on a disc, "Save all N". The file is saved whatever happens to the card.
+  ⇧❖4 while a card shows works as ever (the card is live over the still and left out of it). Settings › Keyboard ›
+  "Show the thumbnail after a capture" (`screenshots.thumbnail`, on): off, a capture is saved and copied and nothing
+  shows.
+- **Why:** board 2; the brief.
+- **Undo:** n/a.
+
+### D1529. [screenshots] mirin: a hover for one view, and a drag's end
+
+- **Date:** 2026-12-11. `v10/screenshots`; mirin `v10-screenshots`.
+- **Choice:** `@mirinjs/metal` gains `pointerHover` (with `onPointer`, the first such view hears the pointer's moves
+  with no button held as `hover` phases, with the modifiers: the selection's loupe and ⌥), and `onDragEnd({dropped})`
+  for a `dragFiles` view (sumi's Wayland drag reports finished or cancelled). A drag of one PNG offers `image/png`
+  besides `text/uri-list`. All MIT, no new dependency. Dashi's two `onPointer` users that never ask for hovers
+  ignore the new phase.
+- **Why:** the loupe needs the pointer before the first press, and the card must know when a drop landed.
+- **Undo:** n/a.
+
+### D1530. [caret] The caret blinks Phase, in mirin, and only fades
+
+- **Date:** 2026-12-11. `v10/caret` (review 0.11/10; the owner picked "Phase + Typing: sticks to the letter").
+- **Choice:** every Metal field's caret fades on a 1,250 ms cycle: shown to 40 %, eased out to nothing by 60 %
+  (`cubic-bezier(.6, 0, .4, 1)`), hidden to 80 %, eased back in by 100 %. Width, height and colour never change.
+  Its place is never animated (no glide): it moves with each letter in the frame the letter appears, and jumps
+  are instant. It stays solid while keys come in and while the caret or text changes, and blinks again 500 ms
+  after the last, from the shown start; a field taking the keyboard, or its window becoming active, restarts it.
+  The blink is mirin's (`crates/mirin-metal/src/caret/blink.rs`, a pure state machine on the executor's clock):
+  the fades ask for the display's frames, the shown and hidden stretches one timer each; no JavaScript timer, no
+  React render per frame. Its values are `CARET` in `@dashi/ui` (design.html KB-9, the motion table).
+- **Why:** the owner asked for a caret that blinks smoothly; a fade is calmer than on/off, and a caret that
+  sticks to the letter never lags the typing.
+- **Undo:** `blink::mode` returning `Mode::Steady` always (mirin), or Settings › Accessibility › Blink the caret off.
+
+### D1531. [caret] The caret rests after about 10 s (my call; the owner may drop it)
+
+- **Date:** 2026-12-11. `v10/caret`.
+- **Choice:** with no key or caret move for 10 s, the blink stops at the end of the cycle it is in (10.5 s after
+  the last event), shown, and the host asks for no frame or timer until the next key, press or change.
+- **Why:** a blinking caret wakes the GPU about twice a second for as long as a field has the keyboard (battery),
+  and WCAG 2.2.2 asks that nothing blinks past 5 s without a way to stop it (the setting, D1532, is the way; the
+  rest keeps it short anyway). Ending on a whole cycle means it never pops from hidden to shown.
+- **Undo:** raise `REST_AFTER` in mirin's `caret/blink.rs` (and `CARET.restMs`) to `Duration::MAX`, or remove the
+  `cycles` bound in `opacity`; GTK's `cursor-blink-timeout` follows `CARET.restMs`.
+
+### D1532. [caret] Settings › Accessibility › Blink the caret, on by default, reaching every host
+
+- **Date:** 2026-12-11. `v10/caret`.
+- **Choice:** `appearance.blinkCaret` in settings.json (default true), a switch in Accessibility under Reduce
+  motion. Off, every caret is steady. The shell's hosts hear it through the host registry
+  (`src/shared/metal/abilities.ts`: `MIRIN_METAL_CARET_BLINK=0` at spawn, the `{"caretBlink":…}` line to a live host
+  that says `caretBlink` in its protocol line), as Reduce Motion already went; every app's host the same way
+  through Control Center's file (D1534). A host from before ignores the variable and never gets the line.
+- **Why:** the brief; some people find any blink distracting, and it is the "way to stop it" WCAG 2.2.2 asks for.
+- **Undo:** remove the row (`settings-app/registry/appearance.ts`) and the key; hosts blink by default.
+
+### D1533. [caret] Under Reduce Motion: two hard blinks, then steady
+
+- **Date:** 2026-12-11. `v10/caret`.
+- **Choice:** no fade: the caret goes off at each fade's middle (50 % of the cycle) and on again at the fade in's
+  middle (90 %), on the same rhythm, twice, then stays shown. No display frames at all, one timer per edge. It
+  rides mirin's existing `reduceMotion` line, so battery saver (which the shell sends as Reduce Motion, D1343)
+  also cuts the caret to two blinks. Under a check (`MIRIN_METAL_CHECK=1`) the caret is steady.
+- **Why:** the brief; a caret that never blinks is hard to find after a jump, so it blinks twice to show where it
+  is, then holds.
+- **Undo:** `REDUCED_BLINKS` 0 (steady at once), or `Mode::Fade` under Reduce Motion in `blink::mode`.
+
+### D1534. [caret] Apps' hosts hear Reduce Motion and the caret through Control Center's file
+
+- **Date:** 2026-12-11. `v10/caret`.
+- **Choice:** the shell writes what its hosts hear (`reduceMotion`: Settings' or battery saver's; `steadyCaret`)
+  into `control-center.json` beside Dark Mode (boot/look.ts `sayHostLook`). Every first-party app's process and
+  the portal already follow that file; `followHostLook` (src/shared/metal/look.ts) points the process's own host
+  registry at it, and `runApp` notes its host there and spawns it with both. Before this, first-party apps' hosts
+  never heard Reduce Motion at all (their pulses breathed under it).
+- **Why:** one channel apps already watch, no new socket or IPC; Dark Mode, the accent and text size go this way.
+- **Undo:** drop `followHostLook` from `apps/kit/run.tsx` and the two flags; apps' carets then always blink.
+
+### D1535. [caret] GTK apps blink on Dashi's rhythm, and follow the setting
+
+- **Date:** 2026-12-11. `v10/caret`.
+- **Choice:** Dashi already sets `org.gnome.desktop.interface` (gsettings, where the shell may) and serves it from
+  its portal; both now carry `cursor-blink` (the setting), `cursor-blink-time` 1250 and `cursor-blink-timeout` 10
+  (`CARET`), through `src/appearance/caret.ts` `CaretSync` and the portal's `settingsTable`. GTK blinks on and off,
+  with no fade; that is GTK's to draw. Qt and Electron apps keep their own.
+- **Why:** the brief: one rhythm across the desktop where Dashi already speaks to the toolkit.
+- **Undo:** drop `CaretSync` from boot/look.ts and the three keys from the portal's table.
+
+### D1536. [caret] The terminal's cursor is its own, steady
+
+- **Date:** 2026-12-11. `v10/caret`.
+- **Choice:** out of scope. dashi-term's cursor is drawn by the Terminal app (`apps/terminal/lib/views/grid.tsx`
+  `TerminalCursor`): rosewater (D854), in the shape the program asks for (block, bar, underline, hollow), and it
+  never blinks today, whatever the program asks (libghostty-vt reports `blinking`; the app ignores it). It does not
+  follow Blink the caret.
+- **Why:** the brief keeps it out; a terminal's cursor blink is the program's to ask for (DECSCUSR), a later change.
+- **Undo:** n/a.
+
+### D1537. [caret] No caret over a selection, nor in a window that is not active
+
+- **Date:** 2026-12-11. `v10/caret`.
+- **Choice:** with text selected, the field draws the selection's wash and no caret; in a window that is not the
+  active one, or a field without the keyboard, no caret. It comes back at its place, from the cycle's start.
+  Checking the brief's "as today": mirin drew the caret at the selection's moving end over the wash, and in an
+  inactive window too; both are fixed in mirin, with tests.
+- **Why:** the wash already says where you are, and a caret in a window you are not typing in is a false promise.
+- **Undo:** `caret_opacity` in mirin's `input.rs` without its `has_selection` and `is_window_active` checks.
+
+### D1538. [caret] The fades redraw the window, not only the caret's rect
+
+- **Date:** 2026-12-11. `v10/caret`.
+- **Choice:** a fade frame renders mirin's root view and reuses every retained subtree (`retain.rs`); sumi
+  presents the whole surface, with no damage region for the caret's rect. Frames are asked for only during the
+  two 250 ms fades of each cycle (40 % of it), none at rest. The brief's "only the caret's rect" is left as a gap
+  for sumi (partial present), not worked around in Dashi.
+- **Why:** sumi has no partial-damage present yet; making one is an engine change well beyond the caret.
+- **Undo:** n/a; when sumi learns damage regions the caret's canvas is the place to name its rect.
+
+### D1539. [caret] mirin #94: the caret's blink and the `caretBlink` line
+
+- **Date:** 2026-12-11. `v10/caret`.
+- **Choice:** mirin's `main` takes the blink (`caret/blink.rs`, the drawn test through `RootView`), the host line
+  `{"caretBlink":bool}`, `MIRIN_METAL_CARET_BLINK=0`, `caretBlink` in `spawnNativeHost`'s options,
+  `setCaretBlink()` on `NativeHostTransport`, and `"caretBlink":true` in the protocol line. Settings' Wallpaper rows
+  moved to `settings-app/registry/lib/wallpaper.ts` to keep the Appearance file under 300 lines (H2).
+- **Why:** the caret is drawn at the source; Dashi only says whether it blinks.
+- **Undo:** revert the PR; Dashi's hosts then never say `caretBlink` and nothing is sent.
+
+### D1560. [extensions] Settings › Extensions: after Quick controls, teal, a puzzle piece
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** a new pane, Extensions, in the sidebar's first group right after Control Center (Quick controls) and
+  before Privacy's group, as the board draws it: teal (Wallpaper's colour; no other pane in that group wears it
+  twice in view), the `PUZZLE` glyph on the 16 grid. A list (264 wide, 28 px icons, 48 rows) beside the detail, a
+  top line ending in "Get more in Packages" (opens Packages' Menu bar applets page), and the segmented filter All ·
+  Menu bar · Launcher · Widgets. Every installed applet, launcher extension and widget is listed with its icon,
+  "kind · maker" and an on/off switch; others' first, then Dashi's own (GitHub, Emoji), which have no Remove.
+  `dashi://settings/extensions?item=<id>` opens it on one item. Search words: applets, add-ons, launcher extensions,
+  widgets, plugins, applet controls, permissions.
+- **Why:** the brief and the board; teal keeps the look group's tiles apart (Control Center is overlay).
+- **Undo:** drop the `extensions` entry in `shared/settings/panes.ts` and its case in `settings-app/view.tsx`.
+
+### D1561. [extensions] Taken back and updating by itself live in install.json
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** `InstallRecord` gains `withheld` (names taken back, a subset of `consent`) and `autoUpdate: false`.
+  `consent` keeps what was allowed, so `isAllowed` and the store's "asks for more" are unchanged; what runs is
+  `grantedManifest` (the permissions less `withheld`; no commands when `launcher.commands` is). An update, by
+  Packages or by Dashi's own rebuild, keeps `withheld` (of what is still asked), `autoUpdate: false` and turned off
+  (`carriedChoices`). A version that asks for a name taken back counts as asking for more, so it never installs by
+  itself; `autoUpdate: false` stops the quiet update entirely.
+- **Why:** one file per applet already holds the person's answer; a second store would drift from it.
+- **Undo:** remove the two fields; records that carry them still parse (unknown fields are ignored).
+
+### D1562. [extensions] A permission taken back is refused at once: proxies again, or the applet again
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** the launcher computes the new plan and compares it with the running one (`changeOf`): the same
+  bubblewrap arguments and other proxy rules → it writes the plan (`.new`, then a rename) and the runner, which
+  follows it, starts `xdg-dbus-proxy` and the network proxy again on the same sockets. The sockets moved into a
+  per-applet folder bound whole at `/run/applet/bus` (a socket bound alone would keep the dead inode). A name still
+  asked for but taken back stays `--see`, so a call is `AccessDenied` (checked against a private dbus-daemon:
+  `--see` alone refuses a call with "Access denied", no rule at all says ServiceUnknown). Bubblewrap's own shape
+  (a folder, the whole network, the last hardware scope) restarts the applet at once. What the shell answers
+  (power mode, controls, commands, accounts) is refused per message through `WithheldStore`, and the open
+  connection lets go of what it held. Giving one back asks on the consent sheet ("again").
+- **Why:** the brief asks "from that moment, not after a restart"; restarting the proxy keeps the applet and its
+  state, and AccessDenied is what applets already handle (ASUS Control: "Not allowed.").
+- **Undo:** restart the unit on every change (`changeOf` returning "restart"), and bind the sockets one by one.
+
+### D1563. [extensions] Applets' Control Center tiles are chosen in Extensions
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** the "Applets' controls" list leaves Settings › Quick controls; its place is one row, "Applets' tiles",
+  naming the applets and a link to Settings › Extensions, where each applet's page has Where it shows › Control
+  Center tiles: one switch per tile ("2 of 3"), adding or removing it from the layout. The row keeps its address,
+  `control-center/applets` (SE-4).
+- **Why:** an applet's places belong together on its page; the brief let me pick one and record it.
+- **Undo:** bring back the list in `settings-app/control-center.tsx` and drop `Tiles` in `extensions-detail.tsx`.
+
+### D1564. [extensions] The limit: a permission is taken back whole, by method
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** the proxy filters by D-Bus method, so taking back a permission removes the methods only it gave.
+  `hardware.power` and `hardware.tuning` share `Set` and `SetMany`: with power kept and tuning taken back, those
+  stay (polkit's `tune` still asks for the password on a tuning knob); `SetCurveOptimizer`, `ConfirmTuning` and
+  `ClearSavedTuning` go. The sensors' sysfs binds stay until the last hardware scope goes (then a restart).
+  Written in docs/applets.md, "Taking one back".
+- **Why:** per-knob refusal needs dashi-hardware to know the caller's permissions, a change there, not here.
+- **Undo:** n/a; when dashi-hardware learns callers' permissions the proxy can keep per-method rules.
+
+### D1565. [extensions] Packages' applet page manages in Settings
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** the applet page's Manage section is one row: its state (On, Turned off, Pulled) and a link "Manage in
+  Settings › Extensions" opening `dashi://settings/extensions?item=<id>`. The installed list's Settings… and
+  Remove… stay in Packages, unchanged. The settings sheet moved to `src/shared/extension-settings/`, so both use it.
+- **Why:** one place manages an extension; Packages is where you get one.
+- **Undo:** restore the Manage section in `apps/software/lib/applets/page.tsx`.
+
+### D1566. [extensions] Remove… in Settings confirms in place and keeps what it saved
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** Remove… at the foot of an applet's page is `ConfirmDelete` (SE-12: "Remove ASUS Control" in red,
+  with "What it saved stays." while it asks); it removes the applet's folder and leaves its data folder. Dashi's
+  own have no Remove; they turn off. Packages' Remove… still offers to delete the data too.
+- **Why:** the board draws Remove… behind the existing confirm; losing saved data is for the sheet that says so.
+- **Undo:** pass the data folder to `removeInstalled` in `manage.ts`.
+
+### D1567. [extensions] Updates: by itself, unless it asks to reach more
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** an applet's page has Updates › "Update automatically" (on by default, D327) with "Unless a new version
+  asks to reach more" under it; Dashi's own say "Updates with Dashi" and have no switch. The consent sheet's Get
+  line now says where to change things: "You can turn it off, take back what it can reach, or remove it in
+  Settings › Extensions." (was "… in the Store.").
+- **Why:** the board's words; the sheet's old line named the Store's old place for it.
+- **Undo:** drop `setAutoUpdate` and the Updates group; restore the sheet's line.
+
+### D1568. [extensions] GitHub and Emoji wear icons of their own
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** two v2 dashicons: `github` (GitHub's own mark from simple-icons, CC0 path data, a trademark of GitHub
+  shown to name the product, on Welcome's black-and-white tile as OpenCode's is, D1481) and `emoji` (a yellow face
+  on milk, its eyes and smile espresso by day and cut to the tile's black by night, so nothing black sits on the
+  colour). Another maker's extension wears its manifest's icon, else the generic one: never a letter tile.
+- **Why:** the brief: icons, no letter tiles; third-party marks keep their logo.
+- **Undo:** delete the two `.dashicon` folders; `OWN_ICONS` falls back to the generic icon.
+
+### D1569. [extensions] Where an extension shows, as its manifest says
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** an extension's kind and filter come from its manifest's `shows` (else as before there was one) and
+  any widgets (`placesOf`): ASUS Control is a Menu bar applet, GitHub and Emoji Launcher extensions. Where it shows
+  lists each place it has: the menu bar (the on/off switch: an applet that is off doesn't run anywhere), the
+  launcher and widgets as facts, and Control Center tiles when it has `controls` and still holds it.
+- **Why:** an applet runs as one process; a per-place switch would be a promise the runtime can't keep yet.
+- **Undo:** n/a; a per-place switch needs the runtime to run an applet without its menu bar item.
+
+### D1540. [lights-follow] An app may place a unified window's lights
+
+- **Date:** 2026-12-11. `v10/lights-follow`, reversible.
+- **Question:** the owner: "stoplight should move with the sidebar, for example if its move to the
+  right side or if the sidebar is being peek should align with the other icons". Toasti's sidebar
+  holds the lights in its first row, but dashi-chrome-v1 put them at the window's top-left only,
+  so Toasti moved its sidebar to them; a sidebar on the right, or one floating in from an inset,
+  left them behind.
+- **Choice:** `dashi_chrome_v1.set_controls_origin(int x, int y)`: the lights' area (76 by the
+  toolbar strip) goes to that point of the surface. The compositor draws them there, in every
+  place the window is drawn, takes their presses and hovers there, and reports `controls` at the
+  new place. The app decides where; the compositor keeps them inside the window and nothing else.
+- **Why:** the app is the one that knows where its sidebar's first row is; the compositor still
+  draws and owns the lights (an app never draws them).
+- **Undo:** drop the request; the lights stay at the top-left, as before.
+
+### D1541. [lights-follow] Placed at once, not on the next commit
+
+- **Date:** 2026-12-11. `v10/lights-follow`, reversible.
+- **Question:** double-buffered (applied with the surface's next commit, in step with the frame
+  that moves the sidebar) or at once, like `set_controls_visible`.
+- **Choice:** at once. A host that sends the request after its frame's commit would otherwise
+  wait for a later frame that a still window never makes, and the lights would hang at the old
+  spot. Toasti doesn't follow a slide frame by frame (its slide is the host's transition, which
+  it doesn't see), so it hides the lights while the sidebar moves and shows them where it
+  settles: nothing to keep in step.
+- **Undo:** keep a pending origin and apply it in `update_decor` after a commit.
+
+### D1542. [lights-follow] Kept inside the window; reset with the style
+
+- **Date:** 2026-12-11. `v10/lights-follow`, reversible.
+- **Choice:** negative values are 0; an origin past the right or bottom edge is drawn at that
+  edge, worked out where the lights are drawn and pressed (`fit_controls`), so a window that
+  shrinks under a right-hand sidebar doesn't put them outside it. A window with no size yet keeps
+  the origin as asked. `set_style(standard)` and destroying the object put them back at 0, 0, as
+  they show hidden lights again (D1430).
+- **Undo:** draw them where asked.
+
+### D1543. [lights-follow] Version 6, and every interface moves to 6
+
+- **Date:** 2026-12-11. `v10/lights-follow`, reversible until a release ships it.
+- **Choice:** `since="6"`, by D1431's rule: the manager, dashi_chrome_v1 and dashi_glass_v1 say 6;
+  dashi-comp advertises 6. mirin binds up to 6 and sends the request only when its chrome object
+  is 6 or later, and tells the app the lights are `movable` only then, so an app on an older
+  Dashi keeps its layout around the top-left lights.
+- **Undo:** none needed.
+
+### D1544. [lights-follow] mirin: `useWindowControlsOrigin({ x, y })` and `chrome.movable`
+
+- **Date:** 2026-12-11. `v10/lights-follow`, reversible (mirin PR).
+- **Choice:** next to `useHideWindowControls`, a hook in `@mirinjs/metal`: while mounted, the
+  controls go to `origin` (`null` puts them back); the last component with a word wins. The root
+  tells its host `{"windowControlsOrigin": {"x": …, "y": …}}` (or `null`), only a host whose
+  `protocol` line says `windowControlsOrigin`; the host calls sumi's
+  `Window::set_window_controls_origin`, which on Wayland sends the request from version 6. The
+  `chrome` event says `movable: true` where it is placed, and `useWindowChrome().movable` reads
+  it. macOS is a documented no-op: it reports no controls' area for an app to place them by (sumi
+  has `set_traffic_light_position` for when it does); other platforms have no such lights.
+- **Undo:** drop the hook; nothing else depends on it.
+
+### D1545. [lights-follow] Tested with a stub client in the VM, not a headless test
+
+- **Date:** 2026-12-11. `v10/lights-follow`.
+- **Choice:** the placing and keeping-inside are unit-tested (`fit_controls`); drawing and
+  pressing at the new spot are checked in the VM with Toasti's stub shell (pinned left, pinned
+  right, floating), whose screenshots are the proof. A headless test would need a unified-chrome
+  client in the test support, which doesn't exist yet.
+- **Undo:** n/a.
+
+### D1546. [dark-lights] A unified window's shapes sleep in an ink read off what is under them
+
+- **Date:** 2026-12-11. `v10/dark-lights` (Toasti's design review, item `dark-lights`, picked Do; its
+  "after" mockup: light shapes on Toasti's Dark glass, 4.8:1). **Changes design.html's Title bars
+  table.**
+- **Question:** the shapes sleep in the desktop mode's sub. An app keeps its own appearance (Toasti in
+  Dark on a Light desktop) and its own tint on its glass, so they can vanish: `#62657C` on Toasti's
+  Dark glass `#6D6C6C` is 1.10:1 (`dashi-0.10.0-review/67-lights-follow/11-dark-lights-crops.png`).
+  Even the night's sub `#A9AFC6` is 2.35:1 there.
+- **Choice:** the compositor looks. Once a unified window's drawing rests 150 ms after a frame (or its
+  lights move), and at most once a second while it keeps drawing, it renders the lights' 76 × row
+  area as the screen shows it (the capture path, a picture a few thousand pixels big, read back off
+  the GPU) and leaves out the band the shapes cover, grown. From the darker and the lighter tenth of
+  what is left it keeps the first ink that holds 3:1 against both: the mode's sub (so a window in its
+  mode doesn't change), the other mode's sub, milk `#F4F5F8`, smoke `#1F1F23` (Ristretto's tile
+  faces); none does (half black, half white): the nearest. Faint behind a window not in front: the
+  mode's faint, or milk or smoke at 55 %. Lit shapes, geometry, hit areas and the protocol are
+  unchanged; no pebble (D1450 stands: the owner found it ugly). Title bars the compositor draws keep
+  their mode's colours: it draws their ground.
+- **Why:** the brief asked for a pick against what is actually behind the lights; only the compositor
+  sees that (the app's tint over its glass over whatever is behind the window), and asking the app
+  would change the protocol. Milk and smoke cross at about 3.9:1, so any one colour gets 3:1.
+- **Cost:** a small offscreen render and readback per window when its drawing rests (none while it
+  is still); a window moved by the person over a new backdrop is read when its app draws again (Toasti
+  does when its glass's tone changes). The ink follows a frame or two after the change that calls for
+  it. A backdrop with strong detail under the shapes can still fall short; the nearest ink is used.
+- **Undo:** drop `wm/lights_ink.rs`, `titlebar/ink.rs` and `Look::ink`; the shapes go back to the
+  mode's sub.
+
+### D1580. [packages] Store is Packages, wherever a person or an agent reads it
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** the app's name, window title and Packages menu, the icon's `name`, the launcher's chip and phrases
+  ("Find “x” in Packages", "Open Packages", "Show in Packages"), the update notice and the Dock's word, the consent
+  sheet, Settings' Keyboard pane, Terminal's hint, the agents' tool descriptions, errors and the MCP server's
+  instructions, setup's words, docs/store.md and design.html say Packages. The leftover "Software" strings (the agents'
+  errors, setup's "from Software") say Packages too. "store", "software" and "app store" stay its keywords, so the
+  old names still find it. Ids and code names stay: `dev.dashi.software`, `apps/software`, `DASHI_SOFTWARE_*`,
+  `icons/store.dashicon`, `STORE_*`, class names; old decisions and old release pages stay as written history. In
+  prose an app named in the plural takes a bare apostrophe ("Packages' window").
+- **Why:** the owner: "rename store app to packages app". Ids are what installs and settings hold.
+- **Undo:** the strings back; nothing stored changes.
+
+### D1581. [packages] The launcher's add-ons scope wears "Packages"
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** the scope's chip says Packages; its command stays "Get Add-ons" (the launcher lists no command named as
+  an app is), found by "store" and now "packages" too; the scope's id and address (`dashi://store/add-ons`) stay.
+- **Why:** the scope is Packages' add-ons, got without leaving; its id is an address links and keys may hold.
+- **Undo:** the chip's word back.
+
+### D1582. [packages] The audit of Packages' pages: what changed
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** every list takes the one row (D1584); the applet row's "Made for this computer" no longer wraps beside
+  the state (it is a pill now and the state is the third line); app cards lose their 52 px icon and 48 px catalog
+  icon for the row's 44; tool rows lose their short 36 px tile; Installed's three buttons (Update, Open, Remove…)
+  become one, as do the packages' two and the applets' two; the unreadable applet's 56/36 row is the row; the literal
+  sizes (`size={10}`, `size={12}`, the check's 11) are `ROW.mark` and `CHIP.glyph`.
+- **Why:** the owner's screenshot: the green words wrapped to two lines beside "Installed".
+- **Undo:** revert the commit.
+
+### D1583. [packages] Open on an installed applet presses its item in the menu bar
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** Packages sends `dashi://store/open-applet?id=<applet id>` over the links socket (`shared/links`);
+  the shell finds the applet's item (`MenuBarExtra.program`, the manifest's id) and opens it as the keyboard ring
+  does (`MenuController.openItem`), so its popover, or the window it opens, comes up under its item. An applet with
+  no item in the bar now (one in "…", a launcher extension) answers why and nothing opens; Packages shows Open only
+  for one that puts an item in the menu bar and is on. A person's link only: no agent scope, no launcher row.
+- **Why:** the brief: "installed applets get Open too: it opens their popover or window". The item's place is the
+  bar's to know.
+- **Undo:** drop `openAppletSource` from boot/actions.ts and the Open from the rows.
+
+### D1584. [packages] One row for every list in Packages
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** `ItemRow` (`apps/software/lib/item-row.tsx`): icon 44, a gap of 13, three one-line words (name with its
+  badges; summary; maker or state, the state in success's ink), and a fixed 84 px action column, a button's least
+  width (`BUTTON.window.least`). The column holds one action: Get and Update primary, Open secondary, or the progress
+  and its × sharing the column; "Installed" and "Needs a newer Dashi" go to the third line, never the column.
+  Remove… is on each item's page and in the File menu; an extension with settings keeps Settings… in its column
+  until Settings › Extensions takes it. Discover's sections and order stay as they are; its cards hold the row.
+- **Why:** the approved Packages board; one column means every button ends at one edge and nothing wraps.
+- **Undo:** revert the commit; the old per-list rows come back.
+
+### D1585. [packages] "For this computer" is a washed chip
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** the kit's `Chip` takes `washed`: the tone's wash under the wash's words (CO-14: by day its Light tone at
+  20 % under the text, by night its deep tone under white), the check glyph before the words. The board draws green
+  words on a faint green by night; the wash keeps CO-14's rule (words on a wash are the text, or white), so the pill
+  is the system's wash, not a new colour.
+- **Why:** good news beside a name, quieter than a filled chip; one rule for every wash.
+- **Undo:** drop `washed`; the pill takes the filled success chip.
+
+### D1586. [packages] No letter tiles: the generic package
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** an item with no icon, or whose icon is still on its way, wears the v2 box (Packages' own, outlined:
+  `PACKAGE_BOX`) on the icons' neutral tile, milk by day and espresso by night, the glyph steam or foam. Dashi's
+  own update row too.
+- **Why:** the brief; a letter on a coloured tile reads as an icon the app never had.
+- **Undo:** `AppIcon`'s fallback back to the letter.
+
+### D1587. [packages] The action column is 84 at least, not exactly
+
+- **Date:** 2026-12-11. `v10/packages-rename`.
+- **Choice:** the row's action column is `ROW.action` (84, a button's least width) as its least width: Get, Open
+  and Update fill it, so they line up as on the board; a longer label (an extension's Settings…, Dashi's Log
+  out…) widens it for that row and keeps its words whole. An installed package's lines follow the other rows:
+  its summary, then "Installed · version · source" in success's ink. A first-party extension's line says "Part of
+  Dashi" once (was "Dashi's own · part of Dashi").
+- **Why:** the audit (D1582) found "Settings…" clipped to "Setting…" at 84 on Installed; the owner's brief is
+  that nothing looks clipped or wrapped. A wider column for every row would move every Get off the board.
+- **Undo:** `ItemRow`'s column back to `width: ROW.action`, and give Settings… a shorter label.
+
+### D1570. [notifications] One name, Focus; agents keep `do_not_disturb`
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Question:** the same switch was "Focus" on Quick controls' board, "Quiet" in Settings and the menu bar (D1104),
+  and `do_not_disturb` for agents.
+- **Choice:** Focus wherever a person reads it: Quick controls' tile, the menu bar's item, Settings › Notifications,
+  the list's chip, the capsule and the agents' words (`do_not_disturb` keeps its id and says Focus in its
+  description; the tools' golden listing moves with it). This takes back D1104's "Quiet" for this one feature, as the
+  owner's approved Notifications board names it; "Quick controls" stays the panel's name. The stale "notification
+  center" in the agents' words is "notification list".
+- **Cost:** a borrowed word comes back (VO-12 now lists it as kept).
+- **Undo:** the strings are in this commit; D1104's "Quiet" is one search away.
+
+### D1571. [notifications] Focus on a schedule turns on at the window's start and ends at its end
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** Settings › Notifications › Focus › On a schedule (every day, from–to, 22:00–07:00 by default) turns
+  Focus on when the window starts, with `dndFor: "schedule"` and `dndUntil` at its end, so Quick controls' "until"
+  machinery turns it off; a session that starts inside the window starts in Focus. Turning Focus off inside the
+  window keeps it off until the next start: the schedule acts only at its edges, never fights the person. Equal
+  times mean no window.
+- **Undo:** `focus-schedule.ts` is the whole of it; drop its start in `boot/notices.ts`.
+
+### D1572. [notifications] Show what a notification says: Always, Unlocked, Never
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** a stored choice (`notifications.preview`, Always by default). Hidden means the app's name only:
+  "Notification" in the words' place, no body, picture or reply field, on banners and in the list. Unlocked hides
+  them while the screen is locked; the lock screen draws no notifications today (LK-8), so Unlocked is Always on
+  screen until it does, and the store already knows the lock.
+- **Undo:** drop the row and `hidesPreview`; banners show everything again.
+
+### D1573. [notifications] The list: a Focus chip, Clear all, ✕ on hover, a foot
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** the list's header is "Notifications" (TYPE.heading) with a Focus chip (kit `Button`, small, ink;
+  primary while Focus is on; it toggles Focus) and "Clear all" when anything is listed. A note's time turns into a
+  ✕ (`GlyphButton`, small) while the pointer is on it; a collapsed group's ✕ clears the group, and an open group has
+  a head with its app, "Show less" and ✕. The foot says "Older notifications are kept for 7 days". The note keeps
+  its card (icon, app, time, words) rather than the board's header-row restyle: the board's change was the controls.
+- **Undo:** `area-notes.tsx` holds the header, foot and groups.
+
+### D1574. [notifications] The list is kept for 7 days across restarts
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** the history and the apps seen go to `$XDG_STATE_HOME/dashi/notifications.json` (mode 0600, written
+  2 s after a change and on close, through a temporary file), parsed with a shape, at most 200 notes, pruned to
+  7 days on load and save. Actions are dropped (the app that offered them may be gone) and notes are renumbered on
+  restore; a dev run that does not own the bus keeps nothing.
+- **Cost:** notification words sit on disk for a week, in the person's own state folder.
+- **Undo:** `keep: null` in `startNotifications` keeps nothing.
+
+### D1575. [notifications] Inline reply, KDE's way
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** the server says `inline-reply`; an `inline-reply` action draws a text field (placeholder from
+  `x-kde-reply-placeholder-text`, else "Reply") and an arrow-up Send button (`ARROW_UP`, new in `@dashi/ui`) on the
+  banner and on a live note in the list; Return or Send emits `NotificationReplied(id, text)` and closes it. A banner
+  with a reply takes the keyboard on demand. Send is the primary fill, as the board draws it. The reply row takes the
+  press itself (a no-op `onPress`): mirin's field does not claim a press, so the card's own press (the default action)
+  fired under it and closed the notification (seen in the VM). The fix at the source is mirin's field claiming the
+  press (`input.rs`, `claims.claim_press`); then the row's no-op can go.
+- **Undo:** take `inline-reply` out of the capabilities; apps fall back to their own windows.
+
+### D1576. [notifications] Pictures as a 72×46 thumbnail
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** `image-data` (and its old names) is read (8-bit, 3 or 4 channels, at most 4096² px), shrunk to 256 px
+  on its long side and saved as a small PNG in `$XDG_CACHE_HOME/dashi/notification-pictures` (hash-named, pruned after
+  7 days); an `image-path` that is a file is shown the same way. The thumbnail sits before the words, as the board's
+  Screenshot card has it, 72×46, RADIUS.row, cover-cropped, centred on the words, with a hairline edge (a light picture
+  on a light card has none of its own). A file path is no longer used as the app's icon (it was a screenshot, not an icon).
+- **Undo:** drop `pictureOf` in the cards; the pictures folder then only grows until pruned.
+
+### D1577. [notifications] Each app's choices, keyed by its desktop entry
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** `notifications.apps` in settings.json, keyed by the desktop entry (else the app's name), stores only
+  what differs from the defaults: allowed, Banner, sound on, count on the Dock. Off drops a notification (it gets an
+  id, as the spec asks, but nothing is listed or kept); List only goes to the list without a banner; Stays keeps the
+  banner until dismissed. Settings lists every app that has sent one (kept with the list, at most 128), with its icon
+  and a one-line summary, and opens to the four choices. Focus lets through the apps chosen there, and anything
+  critical.
+- **Undo:** remove the section; every app is back to the defaults.
+
+### D1578. [notifications] Count on the Dock is per app
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** an app whose "Count on its Dock icon" is off loses its LauncherEntry count; its progress bar stays.
+- **Undo:** `hideCounts([])`.
+
+### D1579. [notifications] Sound through the session's player
+
+- **Date:** 2026-12-11. `v10/notifications`.
+- **Choice:** the server says `sound`; a new notification plays its `sound-file`, else its `sound-name`, else
+  freedesktop's `message-new-instant` (or `message`), with `pw-play` in the person's session (`shared/sounds`,
+  which dictation's chime uses too), unless it says `suppress-sound`, Focus holds it or the app's sound is off. An
+  update to a notification plays nothing. On by default, as the board shows it.
+- **Undo:** drop `sound` from the capabilities and the store's sound event.
+
+### D1600. [extensions] A permission's words are the board's, the same in Settings and on the consent sheet
+
+- **Date:** 2026-12-11. `v10/extensions-settings`; the lead's call after review (the board the owner approved wins).
+- **Choice:** `@dashi/applet` holds both halves: `permissionTitle` (Power mode, Lights, Fans, Tuning, Quick controls,
+  Notifications, …) and `describePermission`, now the board's lines: Lights "The keyboard’s and the lid’s", Fans
+  "Set fan curves · asks for your password each time", Tuning "Power limits and the Curve Optimizer · asks for your
+  password", controls "Adds its tiles". The password note is part of the words, so nothing appends its own. Settings ›
+  Extensions' rows and the consent sheet both show the name over its line; Packages' trust card and the launcher's
+  question read "Fans · Set fan curves · …". Two of my own calls inside it: `hardware.power` says "Switch the power
+  mode, the charge limit and processor boost", not the board's "Quiet, Balanced and Turbo" (ASUS's names; the
+  permission is any applet's, and Dashi's modes are named otherwise); the board's "Control Center" row is titled
+  "Quick controls", the pane's one name since 0.10 (SE-16).
+- **Why:** one wording, read in two places, can't drift; the board is the approved one.
+- **Undo:** the old sentences in `HARDWARE_WORDS`, and the consent sheet's flat lines.
+
+### D1601. [extensions] The generic package is shared: Packages, the consent sheet, Settings › Extensions
+
+- **Date:** 2026-12-11. `v10/extensions-settings`.
+- **Choice:** `PackageTile`, `SquircleTile` and `PACKAGE_BOX` move from Packages' `parts.tsx` and `glyphs.ts` to
+  `src/shared/icons/package-tile.tsx`. The consent sheet's letter tile ("A" on a colour) is gone: an applet with no
+  icon wears the generic package there (D1586), and in Settings › Extensions' list and header too (it wore the
+  generic app icon).
+- **Why:** the no-letter-tiles rule, and one picture for "this has no icon" everywhere; shell code can't import an app
+  (H4), so the tile is promoted to `shared/` now that three places use it (H20).
+- **Undo:** move the tile back into Packages and restore the sheet's letter fallback.
+
+### D1602. [extensions] The list says the kind; the detail says who, which version, and who signed
+
+- **Date:** 2026-12-11. `v10/extensions-settings`; the lead's call after review.
+- **Choice:** a list row is the icon, the name and its kind ("Menu bar applet") only; the maker, version and signer are
+  the detail's line under the title, which wraps to a second line instead of ending in "…".
+- **Why:** at the window's usual 920 the list's 264 cut "Menu bar applet · Netko…" mid-word.
+- **Undo:** `listLine` back in `extensions-words.ts` and `numberOfLines={1}` on the byline.
+
+### D1610. [protocols] dashi-chrome-v1's wire is frozen: a new message goes after the last one
+
+- **Date:** 2026-12-11. `v10/settings-overlay-crash` (review 0.11/15); mirin #96.
+- **Why:** a message's opcode is its place in the XML. Version 5 (D1440) put `untint_pane` between `cut_pane` and
+  `clear`, so `clear` went from opcode 3 to 4. A client built from the older copy (0.10's Metal host, bound at
+  version 3) sent `clear` as 3, dashi-comp read it as `untint_pane` (since 5) and posted `invalid method 3 (since 3
+  < 5)`: the client died at its next flush ("Error trying to flush the wayland display: Invalid argument"). Settings
+  clears its glass when an overlay (Quick controls, a consent sheet) opens and closes over it, so it closed.
+- **Choice:** `untint_pane` moves after `clear`, in Dashi's copy and mirin's, so every message keeps the opcode
+  0.10.0 shipped (version 3: destroy, add_pane, cut_pane, clear). From now on a new request or event is appended,
+  never put between, in any interface. The version-5 order never reached a release.
+- **Cost:** a host built from mirin before #96 sends `untint_pane` as 3, which this compositor reads as `clear`: an
+  untinted pane loses its glass until the host is rebuilt. Only development builds have that order.
+- **Undo:** none wanted; reordering the wire again breaks every client of the other order.
+
+### D1611. [protocols] Both sides pin the wire in a test
+
+- **Date:** 2026-12-11. `v10/settings-overlay-crash`.
+- **Choice:** dashi-comp's `protocols/dashi_chrome.rs` asserts every message's opcode (the scanner's `REQ_*_OPCODE`
+  and `EVT_*_OPCODE`) against the number it shipped with; mirin's `sumi-linux/.../dashi/wire.rs` reads the XML and
+  checks that each interface's shipped messages come first, in order (it runs without the `dashi` feature, as sumi's
+  CI does). A message inserted between fails both; one appended passes, and joins the lists when it ships.
+- **Undo:** delete the two tests.
+
+### D1612. [protocols] The cause is the protocol, not version 6 or the newest mirin
+
+- **Date:** 2026-12-11. `v10/settings-overlay-crash`.
+- **Choice:** the brief's first suspects were cleared by the trace, not by a bisect: version 6 (`set_controls_origin`)
+  was appended, and mirin's hosts bind the manager at 1 to 5 or lower. The error names `dashi_glass_v1` opcode 3 on
+  an object of version 3, which only the version-5 reorder explains. A host built from the same XML as the
+  compositor never hit it, which is why it showed only with the VM's installed host.
+- **Undo:** not a change; a record of what was ruled out.
+
+### D1620. Yuzu ships seven prints, starting with Tidepool
+
+- **Date** 2026-12-12, branch `yuzu/wallpapers`.
+- **Choice** The owner selected Tidepool, Cloud Ferry, Orchard, Starfisher, Maple Current,
+  Firefly Station and Saffron Bath for 0.20.0. Starfisher replaces Lantern Sea.
+  Tidepool comes first because its open, dark water leaves space for the clock.
+  The greeter and the lock fallback use the same default. Retired names follow the
+  existing fallback. Personal pictures and videos keep their settings.
+  The lock backs text with the same glass as personal pictures because a Yuzu print can have dark ink behind the date even in Light mode.
+- **Cost** The approved AI-generated PNGs are 1672 × 941. The Light WebPs preserve
+  those pixels. Higher-resolution screens scale them. Dark mode changes exposure
+  without moving the subject. Both looks and the previews ship precomputed.
+- **Undo** Restore the previous catalog, greeter path and assets together. The earlier
+  procedural scenes can still be rendered with `wallpapers/classics.ts`.
+
+### D1621. Edge light keeps a conversation beside the work
+
+- **Date** 2026-12-13, branch `yuzu/edge-light`.
+- **Choice** The approved third voice design puts listening, thinking,
+  speaking and follow-up captions on one transparent Metal layer. It uses
+  the existing capsule host, with four anchors during a conversation.
+  The compositor receives bounds for the controls. Typing is the only
+  conversation mode that takes keyboard focus. Permission cards keep
+  their existing layer, origin checks and arming delay.
+- **Why** A person can keep using a document during a reply. The pencil
+  starts hands-free dictation in the focused app. Pausing commits the
+  current sentence and closes the microphone. Resuming checks the window
+  and field again. The session deadline still applies.
+- **Cost** The layer covers a display while active. The glow uses shallow
+  masks with changing opacity. Normal notices, announcements and dictation
+  use the small surface. A focus or geometry change can reopen the layer.
+- **Undo** Route the active phases back to VoiceLine and open the bottom
+  band alone. The service protocol and stored conversation stay unchanged.
+
+### D1622. Yuzu keeps daily controls and widgets within reach
+
+- **Date** 2026-12-14, branch `yuzu/control-center-widgets`.
+- **Choice** Use regular Frost for Control Center and paper glass for widgets.
+  Match the symbols in Settings and the current app icons. Give flat sliders
+  a heading that opens their page and keep the speaker’s mute target separate
+  from the drag track. A new widget column starts with the local week, Weather,
+  Activity, Notes and Timer. Preserve saved layouts on each machine.
+- **Why** The common actions fit where the person sees the state. A checklist
+  can be ticked without opening Notes. A countdown can be paused or reset
+  without opening another card. Other timers, pins and alarms stay visible.
+- **Cost** Each flat slider takes 16 more points. A note edit checks the
+  current file before saving. If it changed, the person needs to review it.
+- **Undo** Restore the previous tile measurements, widget views and defaults.
+  Existing placement files and Markdown notes keep their formats.
+
+### D1630. An app's first window opens on the main display
+
+- **Date:** 2026-12-16. `v10/external-screens`. The owner, with the laptop
+  and a 5K monitor: "apps are opening in the opposite window, no in the
+  principal" ("screen").
+- **Found:** three rules sent a first window to the other screen: an app's
+  remembered screen (D531) beat everything, so an app closed once on the
+  monitor opened there from then on; an X11 app's asked-for spot was kept
+  "on any screen" (D530), so Steam and others brought back their own; and
+  with neither, the screen the pointer was on when the window showed, which
+  for a slow app is not where it was opened.
+- **Decision (the lead's):** an app's first window (no parent, none of its
+  windows open) opens on the main display (`primary`, Settings › Displays;
+  the first screen when none is). Its memory still gives its size, its place
+  from the screen's top left and its tile, carried to the main display; an
+  X11 app's asked-for spot on another screen is carried there the same way.
+  Unchanged: a dialog over its parent, a further window beside its app's
+  front one (an X11 one at its own spot), an agent's window on its own
+  Desktop, windows going home when a screen returns. Changes D530 and D531;
+  design.html WI-9 and MS-4.
+- **Cost:** a person who works on the monitor drags or ⌃❖-arrows a new app's
+  window over, or makes the monitor the main display.
+- **Undo:** `placement` in `arrange/lib/placing.ts` back to `recall` by the
+  memory's screen and `activeUsable`, and X11 spots kept where asked.
+
+### D1631. Screens start at 0,0, and X11 always hears where its window is
+
+- **Date:** 2026-12-16. `v10/external-screens`. The owner: "steam is not
+  working when moved to the opposite screen".
+- **Found** (the owner's screens, read from the compositor: the monitor,
+  main, at x −2560, y −411; the panel at 0,0): `settle` keeps the main
+  display where it is, so a screen to its left or above sits at a negative x
+  or y, and `normalized()` was never called. Xwayland's root window starts at
+  0,0: in the VM, with the screen at −600,−300, an X11 window's clicks
+  arrived with the pointer held at the root's edge (root 0,0), so a click on
+  a GTK app's File menu pressed the button in the middle of the window
+  instead. Two more, found on the way: a new X11 window was told its frame's
+  top, not its own area below Dashi's title bar, so its menus opened a title
+  bar too high (`finish_placing` overwrote what `map_frame_at` had said);
+  and a plain drag moved an X11 window without telling X11, so its menus
+  opened where it had been, on the screen it left.
+- **Decision:** every arrangement the shell sends goes through `settled`,
+  which now moves the whole of it so its top left is 0,0 (saved arrangements
+  too, as they are restored); windows follow their screens as they shift
+  (screens-gone.ts). The compositor tells X11 the window's own area when it
+  is placed, and where it is whenever a drag ends.
+- **Leads that were wrong, or not this:** the fractional Xwayland scale on
+  a new menu (`new_override_redirect_window`) is real only when the largest
+  screen scale is fractional; the owner's is 2 (the monitor's). The scale
+  changing when the monitor is plugged in, and the `BadWindow` on
+  `ReparentWindow` in the host's log, were not reproduced.
+- **Cost:** the main display moves off 0,0 when a screen sits left of or
+  above it; nothing reads its place but the arrangement itself.
+- **Undo:** `settled` back to `settle` alone (X11 apps on such a screen
+  lose their clicks again); the two compositor lines are fixes, not choices.
+
+### D1632. Monitors over DDC/CI: dashi-hardware's, an allowlist, their own signal
+
+- **Found:** 0.20's second screen dims with its own buttons only; the owner
+  wants the brightness keys, Control Center and Settings to reach it, and
+  an applet (ASUS DisplayWidget Center) to change its picture and input.
+- **Decision:** dashi-hardware speaks DDC/CI itself (`src/ddc/`, written
+  from the VESA specs, no ddcutil), since it already is the one privileged
+  helper with polkit and a sandbox. `Displays()` and `SetDisplay(connector,
+  a{sv})` (`everyday`), and a signal of their own, `DisplaysChanged(s)`,
+  rather than `Changed` with a `"displays"` knob: an applet allowed the
+  monitors (`hardware.displays`) can be let through to exactly three names
+  and hears nothing of the machine's knobs. Nine named controls; what is
+  not on the list cannot be framed. Each monitor gets a thread of its own,
+  so a slow or silent monitor never holds the machine's lock or another
+  method.
+- **Cost:** a thread per external monitor, and a two-second look at
+  `/sys/class/drm` while the service runs. `SetDisplay` answers before the
+  monitor has the value (the read-back comes as `DisplaysChanged`).
+- **Undo:** drop `src/ddc/`, the two methods and the signal, `char-i2c` from
+  the unit and the modules-load file; nothing else depends on them.
+
+### D1633. The second screen dims where the person is
+
+- **Found:** the brightness keys, Control Center's slider and Settings ›
+  Displays reached only the built-in panel; the on-screen display always
+  came up on the compositor's choice of screen, often not the one in use.
+- **Decision:** the keys dim the screen the pointer is on (`whereIsPerson`):
+  a monitor that answers DDC/CI and offers brightness through
+  `MonitorLights`, else the built-in backlight as before (a monitor without
+  DDC/CI dims nothing of its own). A monitor's 0 is its dimmest; only the
+  built-in panel's 0 turns it off. The on-screen display, every kind, shows
+  on the person's screen, moving there when a key is pressed on another;
+  the small row above the capsule only on the capsule's own screen.
+  Control Center's Display tile is the screen it opened on (else the
+  built-in one, else the first monitor Dashi dims), and its page has a
+  slider for each, that one first, named by screen when there are several;
+  Settings › Displays shows the brightness row for the chosen display when
+  Dashi can dim it. No new look: the same flat slider and the same row.
+  `hardware.displays` lets an applet reach the monitors alone, and
+  `when.monitor` names a monitor's make. A development run reads the
+  monitors and never writes them.
+- **Cost:** dashi-hardware is now started on every session (its first
+  `Displays()`), desktops too; a key press asks the compositor where the
+  pointer is before it steps.
+- **Undo:** drop `monitors` and `screen` from `startSystem`; the keys,
+  Control Center and Settings fall back to the backlight alone.
+
+### D1640. [screen-spaces] Each screen has its own Desktops: rows over one list of Spaces
+
+- **Date** 2026-12-16, branch `v10/screen-spaces`.
+- **Choice** The compositor keeps one list of Spaces, numbered as before.
+  Each Space has a screen or none. The Spaces with no screen are the shared
+  row every screen shows, as in 0.19. A screen's own Spaces are its row, and
+  each row shows one Space. `spaces` answers and the `space` event add
+  `rows`, and `current` is the Space the pointer's screen shows. The setting
+  `spaces.perScreen` is on by default; off, every Space has no screen.
+- **Why** One code path for both settings, and a shell older than the
+  compositor still reads one `count` and one `current`. Full screen on one
+  screen adds a Desktop to that row and slides that screen alone.
+- **Cost** A Space's index is global, so a row's Desktops are not always
+  next to each other in the list; the shell maps a row's place to its Space
+  (`RowDesktops`). The compositor holds up to 64 Spaces in all, 16 per row.
+- **Undo** Turn the setting off; to remove it, drop `rows` and the screen
+  tag and keep the shared row.
+
+### D1641. [screen-spaces] Split and join are one `space-layout` request
+
+- **Date** 2026-12-16, branch `v10/screen-spaces`.
+- **Choice** Turning the setting on or off sends the whole new layout at
+  once. Each new Space names its screen and the old Spaces it takes windows
+  from; a window goes to the one on its own screen. Split gives every screen
+  the shared row's Desktops and their names, and a full-screen Desktop goes
+  to its window's screen only. Join merges the rows Desktop by Desktop, keeps
+  a full-screen Desktop after the one it came from, and keeps the first name.
+- **Why** One request leaves no state between steps where a window could
+  land on the wrong Space, and the plan is pure, so it is tested.
+- **Cost** Joining two rows of different names keeps one name per Desktop.
+- **Undo** Remove `space-layout` and the shell's `relayout`.
+
+### D1642. [screen-spaces] Mission Control shows each screen's own row on that screen
+
+- **Date** 2026-12-16, branch `v10/screen-spaces`.
+- **Choice** One row surface per screen with Desktops of its own, else one
+  shared surface as before. Add, remove, rename and reorder act on that row;
+  a window dropped on another screen's Desktop moves to that screen. The
+  keys and the swipe act on the pointer's screen's row; ⌃1 is that row's
+  first Desktop.
+- **Why** The owner asked for screens that don't move each other; a row per
+  screen is what that looks like. No new look was needed.
+- **Cost** One more Metal surface per screen while Mission Control is open.
+- **Undo** Open one surface on the main display with the shared row.
+
+### D1643. [screen-spaces] A window that crosses to another screen joins the Desktop showing there
+
+- **Date** 2026-12-16, branch `v10/screen-spaces`.
+- **Choice** After each turn, a mapped window whose middle sits on another
+  screen's row moves to the Space that row shows. Not while it is held,
+  flying, sliding, or in Mission Control. `space-move` to another screen's
+  row moves the window to that screen at the same offset.
+- **Why** A drag, a tile or "move to screen" all end with the window where
+  the person sees it, without each path knowing about rows.
+- **Cost** One check per window per turn while per-screen rows are on.
+- **Undo** Remove `settle_crossed` from `follow_screens`.
+
+### D1644. [screen-spaces] A screen that goes lends its row and takes it back by identity
+
+- **Date** 2026-12-16, branch `v10/screen-spaces`.
+- **Choice** An unplugged, mirrored or closed screen's Spaces stay tagged
+  with it. Its windows wait, parked, on the first screen left, and its row
+  comes back as it was when it returns. A screen is known by make, model and
+  serial (as D533), so one back on another port takes its row.
+- **Why** Rule 7 of the brief: Desktops and windows stay together and return
+  with their screen.
+- **Cost** While a screen is gone its Desktops do not show; their windows
+  show on the screen they wait on (MS-8).
+- **Undo** On unplug, retag the Spaces to the shared row.
+
+### D1645. [screen-spaces] A slide wakes only its own screen
+
+- **Date** 2026-12-16, branch `v10/screen-spaces`.
+- **Choice** A row's slide aims its frames at the screens of that row
+  (`Wakes::aim`); `space-switch` no longer pokes every screen. Each screen
+  draws only the slides on it, at its own scale and rate.
+- **Why** A slide on the 80 Hz screen must not cost the 120 Hz one frames or
+  wake it.
+- **Cost** One more list in `Wakes`.
+- **Undo** Poke every screen on a switch, as before.
+
+### D1646. [screen-spaces] The saved Desktop count is the longest row's
+
+- **Date** 2026-12-16, branch `v10/screen-spaces`.
+- **Choice** With Desktops per screen, `spaces.count` saves the most
+  Desktops any row has, and applying it fits every row to it. Names stay
+  saved by Desktop number.
+- **Why** The settings file keeps one shape, so an older shell reads it.
+- **Cost** After a restart of the shell alone, a shorter row grows to the
+  saved count. Names can shift if the rows had different lengths.
+- **Undo** Save a count per screen identity.

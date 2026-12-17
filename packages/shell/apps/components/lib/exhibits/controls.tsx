@@ -224,7 +224,7 @@ export function SwitchesPage() {
           )}
         </States>
       </Exhibit>
-      <Exhibit title="Level slider" note="Control Center's: a tall bar whose fill carries the glyph, following the drag as it goes.">
+      <Exhibit title="Level slider" note="Quick controls': a tall bar whose fill carries the glyph, following the drag as it goes.">
         <States states={["enabled", "disabled"]}>
           {({ state, disabled }) => <Slider testID={`level:${state}`} value={volume} glyph={SUN} width={220} onChange={setVolume} disabled={disabled} />}
         </States>

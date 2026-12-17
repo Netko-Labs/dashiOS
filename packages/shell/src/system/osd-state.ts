@@ -77,22 +77,32 @@ export function useOsd(store: OsdStore): OsdState {
 }
 
 /**
- * Opens the HUD's surface and shows `store` in it; returns what closes it.
- * `onClosed` is called if the surface goes away by itself.
+ * Opens the HUD's surface on `output` (none: the compositor's choice) and
+ * shows `store` in it; returns what closes it. `onClosed` is called if the
+ * surface goes away by itself.
  */
-export type OpenOsd = (store: OsdStore, onClosed: () => void) => () => void;
+export type OpenOsd = (store: OsdStore, onClosed: () => void, output?: string) => () => void;
 
-/** The one HUD: opened on the first change, reused until it times out. */
+/**
+ * The one HUD: opened on the first change, reused until it times out. It
+ * shows on the screen it is told, else where the person is (`where`): a key
+ * pressed on the other screen moves it there.
+ */
 export class OsdController {
   private readonly store = new OsdStore();
   private close: (() => void) | null = null;
+  /** The screen it is on. */
+  private output: string | undefined;
   /** Which opened surface is current: a late close from an old one is not news. */
   private generation = 0;
+  /** Which show is newest: a late answer to where the person was is not news. */
+  private asked = 0;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
     private readonly open: OpenOsd,
     private readonly hideMs: number = OSD.hideMs,
+    private readonly where?: () => Promise<string | undefined>,
   ) {}
 
   /** Whether the HUD is on screen. */
@@ -100,22 +110,43 @@ export class OsdController {
     return this.close !== null;
   }
 
-  show(state: OsdState): void {
+  show(state: OsdState, output?: string): void {
     this.store.set(state);
-    if (!this.close) {
-      const generation = ++this.generation;
-      this.close = this.open(this.store, () => {
-        if (generation !== this.generation) return;
-        this.close = null;
-        clearTimeout(this.timer);
-      });
-    }
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.hide(), this.hideMs);
+    const asked = ++this.asked;
+    if (output !== undefined || !this.where) return this.place(output);
+    void this.where()
+      .catch(() => undefined)
+      .then((found) => {
+        if (asked === this.asked) this.place(found);
+      });
   }
 
   hide(): void {
     clearTimeout(this.timer);
+    this.asked++;
+    this.closeSurface();
+  }
+
+  /** On `output`: the surface it has, or a new one there. */
+  private place(output: string | undefined): void {
+    if (this.close && (output === undefined || output === this.output)) return;
+    this.closeSurface();
+    const generation = ++this.generation;
+    this.output = output;
+    this.close = this.open(
+      this.store,
+      () => {
+        if (generation !== this.generation) return;
+        this.close = null;
+        clearTimeout(this.timer);
+      },
+      output,
+    );
+  }
+
+  private closeSurface(): void {
     const close = this.close;
     this.close = null;
     this.generation++;

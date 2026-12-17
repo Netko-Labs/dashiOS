@@ -33,7 +33,8 @@ test("magnification: the icon under the pointer at the peak, its two neighbours 
 
 test("the surface keeps room above the panel for the tallest icon and its label; clicks reach the lifted icon only while lifted", () => {
   expect(magnifyHeadroom(DOCK.icon)).toBe(Math.round(DOCK.icon * peak) - DOCK.icon + lift);
-  expect(DOCK_HEADROOM).toBe(magnifyHeadroom(DOCK.icon) + GLASS.dock.label.gap + GLASS.dock.label.height);
+  // The label at the largest text size (TY-3, D1253): 26 × 1.5.
+  expect(DOCK_HEADROOM).toBe(magnifyHeadroom(DOCK.icon) + GLASS.dock.label.gap + Math.round(GLASS.dock.label.height * 1.5));
   const panel = { x: 400, y: 100, width: 500, height: DOCK_HEIGHT };
   expect(clickBounds(panel, false)).toEqual(panel);
   const grown = clickBounds(panel, true);
@@ -43,11 +44,11 @@ test("the surface keeps room above the panel for the tallest icon and its label;
 
 test("the label sits over the icon as drawn: higher when it is magnified", () => {
   const hovered = { key: "notes", index: 2, name: "Notes", bounds: { x: 100, y: 0, width: 48, height: 60 } };
-  const rest = labelAim(hovered, false);
-  const grown = labelAim(hovered, true);
+  const rest = labelAim(hovered, AT_REST);
+  const grown = labelAim(hovered, magnified(2, 2));
   expect(rest).toEqual({ name: "Notes", centerX: 124, iconTop: DOCK_HEIGHT - DOCK.paddingTop });
   expect(grown?.iconTop).toBe(DOCK_HEIGHT - DOCK.paddingTop + magnifyHeadroom(DOCK.icon));
-  expect(labelAim({ ...hovered, bounds: null }, true)).toBeNull();
+  expect(labelAim({ ...hovered, bounds: null }, magnified(2, 2))).toBeNull();
 });
 
 const update = (body: unknown[], sender = ":1.42") => ({ body, sender });

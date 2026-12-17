@@ -102,7 +102,7 @@ test("after Dashi's last sentence, and 300 ms more, the microphone opens by itse
   await settle();
   expect(listens()).toBe(2);
   expect(voice.calls.at(-1)).toBe("listen.quiet");
-  expect(chip()).toEqual({ kind: "listening", text: "", question: false });
+  expect(chip()).toEqual({ kind: "listening", text: "", question: false, until: state.now + 6000 });
   voice.emit({ event: "heard", text: "search for lo-fi" });
   await settle();
   expect(asked).toEqual(["open Helium and go to YouTube", "search for lo-fi"]);
@@ -167,7 +167,7 @@ test("after a question the microphone always opens, the setting off or not, and 
   h.timers.advance(300);
   await settle();
   expect(h.listens()).toBe(2);
-  expect(h.chip()).toEqual({ kind: "listening", text: "", question: true });
+  expect(h.chip()).toEqual({ kind: "listening", text: "", question: true, until: h.state.now + 6000 });
   h.voice.emit({ event: "heard", text: "work" });
   await settle();
   expect(h.asked).toHaveLength(1);
@@ -239,9 +239,50 @@ test("once the detector hears the person begin, the 6 s give-up never cuts them 
   // They begin at 5.9 s: no words yet (partials lag), but the detector heard them.
   timers.advance(5900);
   voice.emit({ event: "speech" });
+  expect(chip()).toEqual({ kind: "listening", text: "", question: false });
   timers.advance(5000);
   await settle();
   expect(voice.calls).not.toContain("listen.cancel");
   expect(chip()?.kind).toBe("listening");
   expect(voice.calls).toContain("listen.quiet");
+});
+
+test("Edge light pauses hands-free, sends typed words once and interrupts the spoken reply", async () => {
+  const { talk, voice, asked, chip } = conversing();
+  talk.control("listen");
+  await settle();
+  expect(chip()?.kind).toBe("listening");
+  talk.control("pause");
+  await settle();
+  expect(voice.calls.at(-1)).toBe("listen.cancel");
+  expect(chip()).toEqual({ kind: "open", mode: "paused" });
+  talk.control("type");
+  talk.control("send", "   ");
+  expect(asked).toEqual([]);
+  talk.control("send", "  When is the train? ");
+  talk.control("send", "again");
+  await settle();
+  expect(asked).toEqual(["When is the train?"]);
+  talk.control("listen");
+  await settle();
+  expect(voice.calls).toContain("speak.stop");
+  expect(voice.calls.at(-1)).toBe("listen.quiet");
+  expect(chip()?.kind).toBe("listening");
+  talk.stop(true);
+  await settle();
+  expect(chip()).toBeNull();
+});
+
+test("a late microphone acknowledgement after closing Edge light is cancelled", async () => {
+  const { talk, voice, chip } = conversing();
+  const gate = Promise.withResolvers<void>();
+  voice.replies.listen = () => gate.promise;
+  talk.control("listen");
+  await settle();
+  expect(chip()).toBeNull();
+  talk.stop(true);
+  gate.resolve();
+  await settle();
+  expect(chip()).toBeNull();
+  expect(voice.calls.at(-1)).toBe("listen.cancel");
 });

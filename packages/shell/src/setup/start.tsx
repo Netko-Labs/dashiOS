@@ -30,7 +30,7 @@ import { isLiveBoot } from "./lib/live.ts";
 import { readSetupRecord, type SetupOutcome, setupStatePath, shouldOpenAtLogin, writeSetupRecord } from "./lib/state.ts";
 import { SETUP_WINDOW, SetupWindow } from "./lib/view.tsx";
 
-export const SETUP_TITLE = "Setup Assistant";
+export const SETUP_TITLE = "Welcome";
 
 export interface SetupAssistant {
   /** Opens the window, or brings it forward when it is open; `page` also moves it to that page. */

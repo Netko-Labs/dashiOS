@@ -2,7 +2,7 @@
 
 use serde_json::json;
 
-use super::fixtures::{wait_event, window_named};
+use super::fixtures::{bare, wait_event, window_named};
 use crate::support::{client::Client, compositor::Compositor};
 
 #[test]
@@ -22,14 +22,14 @@ fn spaces_keep_their_windows() {
     wait_event(&mut ipc, &mut client, "window-opened");
 
     assert_eq!(
-        ipc.request("spaces", json!({ "follow": false }))["result"],
+        bare(ipc.request("spaces", json!({ "follow": false }))["result"].clone()),
         json!({ "count": 1, "current": 0 })
     );
-    let added = ipc.request("space-add", json!({}))["result"].clone();
+    let added = bare(ipc.request("space-add", json!({}))["result"].clone());
     assert_eq!(added, json!({ "count": 2, "current": 0, "space": 1 }));
     // Adding one says so: the count changed.
     assert_eq!(
-        wait_event(&mut ipc, &mut client, "space"),
+        bare(wait_event(&mut ipc, &mut client, "space")),
         json!({ "event": "space", "current": 0, "previous": 0, "count": 2 })
     );
 
@@ -52,7 +52,7 @@ fn spaces_keep_their_windows() {
         ipc.request("space-switch", json!({ "space": 1 }))["result"]["count"],
         2
     );
-    let event = wait_event(&mut ipc, &mut client, "space");
+    let event = bare(wait_event(&mut ipc, &mut client, "space"));
     assert_eq!(
         event,
         json!({ "event": "space", "current": 1, "previous": 0, "count": 2 })
@@ -62,7 +62,7 @@ fn spaces_keep_their_windows() {
 
     // Fewer Spaces: windows on the ones that go join the last one left.
     assert_eq!(
-        ipc.request("spaces", json!({ "count": 1 }))["result"],
+        bare(ipc.request("spaces", json!({ "count": 1 }))["result"].clone()),
         json!({ "count": 1, "current": 0 })
     );
     let window = ipc.request("windows", json!({}))["result"]["windows"][0].clone();
@@ -96,7 +96,7 @@ fn a_space_goes_in_where_asked_and_windows_wait_on_theirs() {
     ipc.request("space-move", json!({ "window": id, "space": 1 }));
     ipc.events.clear();
     assert_eq!(
-        ipc.request("space-add", json!({ "at": 1 }))["result"],
+        bare(ipc.request("space-add", json!({ "at": 1 }))["result"].clone()),
         json!({ "count": 3, "current": 0, "space": 1 })
     );
     assert_eq!(

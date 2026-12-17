@@ -19,9 +19,10 @@ export const CHIP = { height: 18, toolbarHeight: 24, inset: SPACE.s + SPACE.px, 
 /** The colour each coloured tone wears (CO-1's roles). */
 const TONE_COLOUR = { agent: "mauve", danger: "red", warning: "peach", success: "green" } as const;
 
-/** A tone's ground and words. */
-export function chipColors(tone: ChipTone, colors: Palette, dark: boolean): { wash: string; ink: string } {
+/** A tone's ground and words; `washed`: the tone's wash under the wash's words (CO-14), quieter than its fill. */
+export function chipColors(tone: ChipTone, colors: Palette, dark: boolean, washed = false): { wash: string; ink: string } {
   if (tone === "neutral") return { wash: colors.button, ink: colors.textMuted };
+  if (washed) return { wash: toneOf(TONE_COLOUR[tone], dark).wash, ink: colors.onWash };
   return { wash: toneOf(TONE_COLOUR[tone], dark).fill, ink: ON_COLOUR };
 }
 
@@ -31,10 +32,13 @@ export function Chip({
   size = "status",
   glyph,
   picture,
+  washed,
   testID,
 }: {
   label: string;
   tone?: ChipTone;
+  /** Good news beside a name (Packages' "For this computer"): the tone's wash, not its fill (D1585). */
+  washed?: boolean;
   /** "toolbar": VS-5's 24-tall chip in a window's controls row. */
   size?: "status" | "toolbar";
   glyph?: string;
@@ -43,7 +47,7 @@ export function Chip({
   testID?: string;
 }) {
   const colors = useColors();
-  const { wash, ink } = chipColors(tone, colors, useDark());
+  const { wash, ink } = chipColors(tone, colors, useDark(), washed === true);
   const toolbar = size === "toolbar";
   const height = toolbar ? CHIP.toolbarHeight : CHIP.height;
   return (

@@ -1,14 +1,13 @@
 /**
- * Icons as files the Metal host draws (design.html IC-5: "two baked pictures per icon, off and on, for each mode"):
- * each look's SVG is written once to the cache (`dashi/icons`, named by what it shows and its markup's hash, so a new
- * drawing is a new file) and its path kept, as file-icons.ts does for files. The host rasterizes each once and keeps
- * it; cross-fading two of them (off and on) costs nothing per frame.
+ * Icons as files the Metal host draws (design.html IC-5: one still picture per icon for each mode, D1410): each look's
+ * SVG is written once to the cache (`dashi/icons`, named by what it shows and its markup's hash, so a new drawing is a
+ * new file) and its path kept, as file-icons.ts does for files. The host rasterizes each once and keeps it.
  */
 
 import { existsSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cacheHome } from "../files/xdg.ts";
-import { drawingOf, iconSvg } from "./pictures.ts";
+import { drawingOf, edgeUnits, iconSvg, showsDate } from "./pictures.ts";
 import { dashicon, GENERIC, ICONS_DIR } from "./set.ts";
 import type { IconLook } from "./types.ts";
 
@@ -28,7 +27,7 @@ const written = new Map<string, string>();
 
 /**
  * An SVG picture written once to the cache's `dashi/icons` (named `name` and its markup's hash, so a new drawing is a
- * new file), and its path: an icon's, or a lamp's (Andon). An unwritable cache leaves it missing, never the surface.
+ * new file), and its path. An unwritable cache leaves it missing, never the surface.
  */
 export function pictureFile(name: string, markup: string, cacheDir: string = cacheHome()): string {
   const dir = join(cacheDir, "dashi", "icons");
@@ -54,12 +53,17 @@ const looks = new Map<string, string>();
 /** Where the picture of icon `key` in `look` is on disk, written the first time it is asked for. */
 export function iconFile(key: string, look: IconLook, cacheDir: string = cacheHome()): string {
   const { drawing, side } = drawingOf(look);
-  const memo = `${cacheDir}\n${key}-${look.mode}-${look.host}-${look.lit}-${drawing}-${side}`;
-  const known = looks.get(memo);
-  if (known) return known;
   const icon = dashicon(key) ?? dashicon(GENERIC);
   if (!icon) return "";
-  const path = pictureFile(`${icon.key}-${look.mode}-${look.host}-${look.lit ? "on" : "off"}-${drawing}-${side}`, iconSvg(icon, look), cacheDir);
+  // Calendar's picture is the day's (IC2-7): a new day is a new file.
+  const dated = showsDate(icon) ? { ...look, day: look.day ?? new Date().getDate() } : look;
+  // By night a v2 tile's edge is drawn for the side it is shown at (IC2-8): each side its own file.
+  const edged = icon.system === "v2" && edgeUnits(drawing, look) > 0 ? `-e${look.deviceSide}` : "";
+  const name = `${icon.key}-${look.mode}-${look.host}-${drawing}-${side}${edged}${dated.day === undefined ? "" : `-d${dated.day}`}`;
+  const memo = `${cacheDir}\n${key}-${name}`;
+  const known = looks.get(memo);
+  if (known) return known;
+  const path = pictureFile(name, iconSvg(icon, dated), cacheDir);
   looks.set(memo, path);
   return path;
 }

@@ -73,7 +73,7 @@ test("without a compositor the screenshot tools are not made, and asking for one
   await shots.run("screen", null);
   shots.selectArea(3);
   shots.registerApp(services);
-  expect(services.names()).toEqual(["screen recording", "screenshot selection", "screenshot app"]);
+  expect(services.names()).toEqual(["screen recording", "screenshot selection", "capture card", "screenshot app"]);
   expect(services.closeAll()).toEqual([]);
   expect(await screenOf(null, 4)).toEqual({ origin: { x: 0, y: 0 } });
 });

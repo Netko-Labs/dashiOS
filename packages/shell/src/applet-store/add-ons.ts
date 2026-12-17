@@ -1,11 +1,11 @@
 /**
  * Dashi's add-ons, from the shell (store-v2 slice 1): every applet catalog
- * merged as the Store merges them, what is installed, and two things the
- * Store window doesn't do while it is closed. Updates that ask for nothing
+ * merged as Packages merges them, what is installed, and two things the
+ * Packages window doesn't do while it is closed. Updates that ask for nothing
  * new install by themselves (D327: the new version is from the same catalog,
  * signed by the same author key, which the installer checks, and asks for no
  * permission the person hasn't already allowed); one that asks for more
- * waits in the Store's Updates. And the launcher's Store installs an add-on
+ * waits in Packages' Updates. And the launcher's Packages scope installs an add-on
  * without leaving the launcher (launcher-store.ts).
  */
 
@@ -68,15 +68,25 @@ export class AddOns {
     return statusOf(entry, this.state.installed, this.dashiVersion, this.catalogs.dashiUrl);
   }
 
-  /** Whether `entry` asks for a permission its installed version wasn't given (or isn't installed: everything is new). */
+  /**
+   * Whether `entry` asks for a permission its installed version wasn't given (or isn't installed:
+   * everything is new). One the person took back was given, and stays taken back after the update.
+   */
   asksForMore(entry: StoreApplet): boolean {
-    const had = new Set(this.state.installed.find((each) => each.manifest.id === entry.manifest.id)?.record.consent ?? []);
+    const record = this.installedOf(entry)?.record;
+    const had = new Set([...(record?.consent ?? []), ...(record?.withheld ?? [])]);
     return consentNames(entry.manifest).some((name) => !had.has(name));
   }
 
-  /** The updates that install by themselves: newer, and asking for nothing new. */
+  private installedOf(entry: StoreApplet): InstalledApplet | undefined {
+    return this.state.installed.find((each) => each.manifest.id === entry.manifest.id);
+  }
+
+  /** The updates that install by themselves: newer, asking for nothing new, and not one the person keeps from updating itself. */
   quietUpdates(): StoreApplet[] {
-    return (this.state.entries ?? []).filter((entry) => this.status(entry).kind === "update" && !this.asksForMore(entry));
+    return (this.state.entries ?? []).filter(
+      (entry) => this.status(entry).kind === "update" && !this.asksForMore(entry) && this.installedOf(entry)?.record.autoUpdate !== false,
+    );
   }
 
   /** Installs (or updates) one; the person allowed exactly what its manifest asks. */
@@ -102,14 +112,14 @@ export class AddOns {
   }
 }
 
-/** The shell's add-ons over the person's catalogs (Dashi's, and the ones they added in the Store). */
+/** The shell's add-ons over the person's catalogs (Dashi's, and the ones they added in Packages). */
 export function addOnsFor(env: Readonly<Record<string, string | undefined>> = process.env): AddOns {
   const dashi = dashiCatalog(env, keyFrom(env.DASHI_APPLETS_KEY) ?? DASHI_INDEX_KEY);
   const path = settingsPath(env);
   const set = new CatalogSet({
     dashi,
     cacheDir: storeCacheDir(env),
-    saved: { read: () => readSavedCatalogs(path, dashi.url).catalogs, write: () => "the launcher's Store saves no catalogs" },
+    saved: { read: () => readSavedCatalogs(path, dashi.url).catalogs, write: () => "the launcher's Packages scope saves no catalogs" },
   });
   const installer = new AppletInstaller({
     root: appletsRoot(),

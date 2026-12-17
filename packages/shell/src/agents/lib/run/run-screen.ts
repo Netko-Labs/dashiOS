@@ -28,6 +28,9 @@ async function screenshot(id: number | null, rect: Rect | undefined, ctx: RunCon
     ctx.status(`Looking at ${subject(window, ctx)}`);
   } else {
     ctx.status(rect ? "Looking at part of the screen" : "Taking a screenshot");
+    // The screen shows this agent's own sign, which the call just changed (its words, its row in the launcher, the
+    // mark's dot): the picture waits for it to be drawn and settled, so it shows what the person sees (D1223).
+    await ctx.signDrawn?.();
   }
   // Never in an agent's picture, blanked (mask.ts): consent sheets (so a screenshot needn't wait for
   // the person to answer one), password fields, the vault, a window handed to the person.

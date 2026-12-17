@@ -1,9 +1,11 @@
-/** The rows of Appearance and Wallpaper. */
+/**
+ * The rows of Appearance and Accessibility (Wallpaper's are lib/wallpaper.ts). Accessibility's (D1164) keep their place in this list, so the
+ * agents' settings keep their order; a row's pane is its id's first part.
+ */
 
 import { ACCENT_CHOICES, accentLabel, DEFAULT_ACCENT, DEFAULT_TEXT_SIZE, isAccentName, TEXT_SIZES } from "@dashi/ui";
 import { CORNER_NAMES, type CornerName, DEFAULT_CORNERS, DEFAULT_POINTER_SIZE, POINTER_SIZES } from "../../shared/appearance/index.ts";
-import { BATTERY, CLOCK, CONTRAST, CORNER, DISPLAY, IMAGE, LOCK, MOON, MOTION, POINTER, RING, SLIDERS, SUN, TEXT } from "../../shared/settings/index.ts";
-import { DEFAULT_WALLPAPER_MODE } from "../../wallpaper/catalog.ts";
+import { CONTRAST, CORNER, DISPLAY, IMAGE, MOON, MOTION, POINTER, RING, SLIDERS, TEXT, TOGGLE } from "../../shared/settings/index.ts";
 import type { Binding, ChoiceOption, RowDef } from "./types.ts";
 import { choiceSchema, flag, storedChoice, storedSwitch } from "./values.ts";
 
@@ -14,28 +16,6 @@ const POINTER_OPTIONS: readonly ChoiceOption[] = POINTER_SIZES.map((value) => ({
 /** In TEXT_SIZES' order. */
 const TEXT_LABELS = ["Default", "Large", "Larger", "Largest"] as const;
 const TEXT_OPTIONS: readonly ChoiceOption[] = TEXT_SIZES.map((value, index) => ({ value, label: TEXT_LABELS[index] ?? `${value}×` }));
-const WALLPAPER_MODE_OPTIONS: readonly ChoiceOption[] = [
-  { value: "fill", label: "Fill" },
-  { value: "fit", label: "Fit" },
-  { value: "center", label: "Center" },
-];
-/** The look Dashi's wallpaper keeps while it doesn't follow Light and Dark. */
-const WALLPAPER_LOOK_OPTIONS: readonly ChoiceOption[] = [
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-];
-const followFile = storedSwitch("wallpaper", "follow", true);
-/**
- * Follow Light and Dark (WP-3). Turned off, it keeps the look showing now (nothing moves on screen; the Look row
- * changes it); turned on, the kept look goes with it.
- */
-const FOLLOW: Binding = {
-  ...followFile,
-  set: (stores, value) => {
-    const look = stores.flags.getSnapshot().dark ? "dark" : "light";
-    stores.settings.patch("wallpaper", value === true ? { follow: undefined, look: undefined } : { follow: false, look });
-  },
-};
 /** The accent's ten, as agents and links name them (CO-10): Ristretto's names, mauve first. */
 export const ACCENT_OPTIONS: readonly ChoiceOption[] = ACCENT_CHOICES.map((name) => ({ value: name, label: accentLabel(name) }));
 
@@ -124,10 +104,10 @@ export const APPEARANCE_ROWS = [
     agent: "pointer_size",
   },
   {
-    id: "appearance/text-size",
+    id: "accessibility/text-size",
     glyph: TEXT,
     title: "Text size",
-    detail: "The launcher grows with it, and so do apps that follow GNOME's text size.",
+    detail: "The menu bar, windows, Settings and the launcher, and apps that follow GNOME's text size.",
     keywords: ["font size", "bigger text", "larger text", "smaller text"],
     kind: "choice",
     stack: true,
@@ -136,7 +116,7 @@ export const APPEARANCE_ROWS = [
     agent: "text_size",
   },
   {
-    id: "appearance/reduce-motion",
+    id: "accessibility/reduce-motion",
     glyph: MOTION,
     title: "Reduce motion",
     detail: "Windows open, close, minimize, and move without animation.",
@@ -146,7 +126,16 @@ export const APPEARANCE_ROWS = [
     agent: "reduce_motion",
   },
   {
-    id: "appearance/reduce-transparency",
+    id: "accessibility/blink-caret",
+    glyph: TEXT,
+    title: "Blink the caret",
+    detail: "It fades in and out while you pause, and rests after a few seconds. Off, it stays still.",
+    keywords: ["cursor blink", "caret", "text cursor", "insertion point", "blinking"],
+    kind: "switch",
+    value: storedSwitch("appearance", "blinkCaret", true),
+  },
+  {
+    id: "accessibility/reduce-transparency",
     glyph: SLIDERS,
     title: "Reduce transparency",
     detail: "Menus, the bar and the Dock turn solid.",
@@ -154,6 +143,24 @@ export const APPEARANCE_ROWS = [
     kind: "switch",
     value: storedSwitch("appearance", "reduceTransparency", false),
     agent: "reduce_transparency",
+  },
+  {
+    id: "accessibility/increase-contrast",
+    glyph: CONTRAST,
+    title: "Increase contrast",
+    detail: "Glass, cards and controls keep an edge you can see.",
+    keywords: ["contrast", "high contrast", "edges", "borders", "outlines", "low vision", "accessibility"],
+    kind: "switch",
+    value: storedSwitch("appearance", "increaseContrast", false),
+  },
+  {
+    id: "accessibility/words-and-shapes",
+    glyph: TOGGLE,
+    title: "Add words and shapes",
+    detail: "Switches show a bar or a ring; tiles that are on, a tick.",
+    keywords: ["on off labels", "switch labels", "shapes", "tick", "colour blind", "color blind", "accessibility"],
+    kind: "switch",
+    value: storedSwitch("appearance", "wordsAndShapes", false),
   },
   {
     id: "appearance/tint-glass",
@@ -184,75 +191,5 @@ export const APPEARANCE_ROWS = [
     kind: "switch",
     value: storedSwitch("appearance", "glassForApps", true),
     agent: "glass_for_apps",
-  },
-
-  {
-    id: "wallpaper/add-photo",
-    glyph: IMAGE,
-    title: "Add a photo",
-    name: "Add a photo or a video as wallpaper",
-    detail: "A photo or a video from your files; it stays where it is.",
-    keywords: ["photo", "picture", "video wallpaper", "live wallpaper"],
-    kind: "action",
-  },
-  {
-    id: "wallpaper/follow",
-    glyph: CONTRAST,
-    title: "Follow Light and Dark",
-    detail: "Mochi and Riso each have a look for both",
-    keywords: ["dark wallpaper", "light wallpaper", "dynamic wallpaper", "appearance"],
-    kind: "switch",
-    value: FOLLOW,
-  },
-  {
-    id: "wallpaper/look",
-    glyph: SUN,
-    title: "Look",
-    name: "Wallpaper look",
-    detail: "The look Mochi or Riso keeps, by day and by night.",
-    kind: "choice",
-    options: WALLPAPER_LOOK_OPTIONS,
-    value: storedChoice("wallpaper", "look", "light", WALLPAPER_LOOK_OPTIONS),
-  },
-  {
-    id: "wallpaper/lock-screen",
-    glyph: LOCK,
-    title: "Show on the lock screen",
-    name: "Show the wallpaper on the lock screen",
-    detail: "Off, the lock shows Mochi.",
-    keywords: ["lock screen wallpaper", "lock screen"],
-    kind: "switch",
-    value: storedSwitch("wallpaper", "lockScreen", true),
-  },
-  {
-    id: "wallpaper/daily",
-    glyph: CLOCK,
-    title: "Change every day",
-    name: "Change the wallpaper every day",
-    detail: "Each morning the next of Dashi's wallpapers and your photos.",
-    keywords: ["rotate wallpaper", "shuffle", "daily wallpaper"],
-    kind: "switch",
-    value: storedSwitch("wallpaper", "daily", false),
-  },
-  {
-    id: "wallpaper/picture",
-    glyph: DISPLAY,
-    title: "Picture",
-    name: "Wallpaper fit",
-    detail: "Fill covers the screen and crops what does not fit; Fit shows all of the picture; Center leaves it at its size.",
-    keywords: ["fill", "fit", "center"],
-    kind: "choice",
-    stack: true,
-    options: WALLPAPER_MODE_OPTIONS,
-    value: storedChoice("wallpaper", "mode", DEFAULT_WALLPAPER_MODE, WALLPAPER_MODE_OPTIONS),
-  },
-  {
-    id: "wallpaper/pause-on-battery",
-    glyph: BATTERY,
-    title: "Pause on battery",
-    name: "Pause a video wallpaper on battery",
-    detail: "A video also stops while a window covers the screen, and while the screen is locked or off.",
-    kind: "switch",
-    value: storedSwitch("wallpaper", "pauseOnBattery", true),
   },
 ] as const satisfies readonly RowDef[];

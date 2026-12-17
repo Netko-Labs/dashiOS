@@ -27,9 +27,11 @@ export interface CheckboxProps {
   look?: Look;
   /** The box alone on screen, its label only for screen readers: a row that names it already (Calendar's "Show ‹name›"). */
   hideLabel?: boolean;
+  /** A task in Notes, with the card's mark and a round tick. */
+  task?: { mark: string; ink: string; onMark: string; secondary: string };
 }
 
-export function Checkbox({ label, checked, onChange, testID, disabled, focused, look = "window", hideLabel = false }: CheckboxProps) {
+export function Checkbox({ label, checked, onChange, testID, disabled, focused, look = "window", hideLabel = false, task }: CheckboxProps) {
   const colors = useColors();
   const surface = useSurface();
   const state = useControlState({ disabled, focused });
@@ -65,19 +67,26 @@ export function Checkbox({ label, checked, onChange, testID, disabled, focused, 
           width: CHECKBOX.box,
           height: CHECKBOX.box,
           flexShrink: 0,
-          borderRadius: RADIUS.check,
+          borderRadius: task ? pill(CHECKBOX.box) : RADIUS.check,
           borderWidth: checked ? 0 : CHECKBOX.edge,
-          borderColor: checked ? CLEAR : colors.controlEdge,
-          backgroundColor: fill,
+          borderColor: checked ? CLEAR : (task?.secondary ?? colors.controlEdge),
+          backgroundColor: task ? (checked ? task.mark : CLEAR) : fill,
           alignItems: "center",
           justifyContent: "center",
         }}
       >
-        {checked && <Svg markup={CHECK} size={CHECKBOX.tick} color={onInk} />}
+        {checked && <Svg markup={CHECK} size={CHECKBOX.tick} color={task?.onMark ?? onInk} />}
       </View>
       {!hideLabel && (
         <View style={{ flexShrink: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={{ fontSize: look === "panel" ? TYPE.panel.body.size : TYPE.body.size, color: colors.text }}>
+          <Text
+            numberOfLines={1}
+            style={{
+              fontSize: look === "panel" ? TYPE.panel.body.size : TYPE.body.size,
+              color: task ? (checked ? task.secondary : task.ink) : colors.text,
+              ...(task && checked ? { textDecorationLine: "line-through" } : {}),
+            }}
+          >
             {label}
           </Text>
         </View>

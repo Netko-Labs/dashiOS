@@ -10,11 +10,13 @@
 
 mod draw;
 mod element;
+mod picture;
 mod place;
 mod requests;
 mod store;
 
 pub(crate) use draw::thumbnail_elements;
 pub(crate) use element::Thumb;
+pub(crate) use picture::{Placed, window_picture};
 pub(crate) use place::{fit, on_preview};
 pub(crate) use store::{Peeked, Thumbnails};

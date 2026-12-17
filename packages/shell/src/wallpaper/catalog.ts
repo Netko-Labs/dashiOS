@@ -1,11 +1,4 @@
-/**
- * The wallpapers Dashi ships and what settings.json's `appearance.wallpaper` may name (design.html WP-1, decisions.md
- * D847, D960): Mochi (the default) and Riso, each drawn in a Light and a Dark look (shell/wallpapers/, generate.ts),
- * or a photo by absolute path. Turning a choice into the compositor's `wallpaper` request is a pure function here:
- * Dashi's own show the look Appearance is in (while Follow Light and Dark is on, the default), and a photo is dimmed
- * by a fifth by night; Dashi's draw their own Dark and are never dimmed. A wallpaper Dashi no longer ships (Dusk,
- * Midnight, Dawn, Mist, Aurora) is read as the default; a person's own photo stays.
- */
+/** The seven Yuzu prints, personal pictures and videos, and their compositor requests (design.html WP-1). */
 
 import { join } from "node:path";
 import { isPhotoPath } from "../shared/settings/index.ts";
@@ -31,14 +24,19 @@ export interface Bundled {
 
 /** In the order System Settings shows them; the first is the default. */
 export const BUNDLED: readonly Bundled[] = [
-  { id: "mochi", title: "Mochi", note: "Default" },
-  { id: "riso", title: "Riso", note: "Light and Dark" },
+  { id: "tidepool", title: "Tidepool", note: "Default" },
+  { id: "cloud-ferry", title: "Cloud Ferry", note: "Light and Dark" },
+  { id: "orchard", title: "Orchard", note: "Light and Dark" },
+  { id: "starfisher", title: "Starfisher", note: "Light and Dark" },
+  { id: "maple-current", title: "Maple Current", note: "Light and Dark" },
+  { id: "firefly-station", title: "Firefly Station", note: "Light and Dark" },
+  { id: "saffron-bath", title: "Saffron Bath", note: "Light and Dark" },
 ];
 
-export const DEFAULT_WALLPAPER = "mochi";
+export const DEFAULT_WALLPAPER = "tidepool";
 
-/** What Dashi shipped before Mochi (D847): a person on one of them is on the default now. */
-export const RETIRED_WALLPAPERS: readonly string[] = ["dusk", "midnight", "dawn", "mist", "aurora"];
+/** What Dashi shipped before Yuzu: a person on one of them is on the default now. */
+export const RETIRED_WALLPAPERS: readonly string[] = ["dusk", "midnight", "dawn", "mist", "aurora", "mochi", "riso"];
 
 /** The directory the wallpapers live in, next to the shell's sources. */
 export const WALLPAPER_DIR: string = join(import.meta.dir, "..", "..", "wallpapers");

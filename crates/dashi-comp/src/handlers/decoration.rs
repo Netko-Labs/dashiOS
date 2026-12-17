@@ -1,5 +1,9 @@
-//! xdg-decoration: dashi-comp draws a window's title bar unless the client
-//! asks to draw its own.
+//! Window decorations: dashi-comp draws a window's title bar unless its client
+//! draws its own. A client says which by xdg-decoration (Qt, Chromium, SDL),
+//! here, or by KDE's older server-decoration protocol, the only one GTK 3 and
+//! GTK 4 speak (protocols/server_decoration.rs, from Dashi's own definition):
+//! they ask for dashi-comp's frame for a window without a header bar of their
+//! own, and say they draw their own for one with (M4, D1281, D1284).
 
 use smithay::{
     delegate_xdg_decoration,

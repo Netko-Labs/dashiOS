@@ -3,12 +3,15 @@
  * `icon.json` (names and shapes, never the look's numbers) and `symbolic.svg`. `parseDashicon` reads icon.json and
  * refuses what the engine can't draw, naming the path of what is wrong: a colour written as hex, a name that is not
  * one of Ristretto's (an old palette's included), a depth step, a shape with two geometries or none, a layer of no
- * kind, a missing 32 or 16 drawing (IC-6).
+ * kind, a missing 32 or 16 drawing (IC-6). An icons v2 file (`"system": "v2"`, IC2-8) is read by its own shape, and
+ * every colour it names must be one the palette resolves.
  */
 
 import { isRecord, type Parsed, reject } from "@dashi/shape";
 import { isRistrettoName, RISTRETTO_NAMES } from "@dashi/ui";
 import { DASHICON, type DashiconSource } from "./lib/schema.ts";
+import { DASHICON_V2, type V2Source } from "./lib/schema-v2.ts";
+import { v2PaletteFault } from "./lib/v2-palette.ts";
 
 const HEX_IN_TEXT = /#[0-9a-fA-F]{3,8}\b/;
 
@@ -26,7 +29,7 @@ function paletteFault(doc: Record<string, unknown>, where: string): string | nul
 }
 
 /** icon.json's text → the icon, or why not (`where` names the file in the reason). */
-export function parseDashicon(text: string, where = "icon.json"): Parsed<DashiconSource> {
+export function parseDashicon(text: string, where = "icon.json"): Parsed<DashiconSource | V2Source> {
   if (HEX_IN_TEXT.test(text)) return reject(`${where} holds a colour written as hex: name a palette colour instead (IC-4)`);
   let doc: unknown;
   try {
@@ -35,6 +38,11 @@ export function parseDashicon(text: string, where = "icon.json"): Parsed<Dashico
     return reject(`${where} is not JSON (${error instanceof Error ? error.message : String(error)})`);
   }
   if (!isRecord(doc)) return reject(`${where} is not an object`);
+  if (doc.system === "v2") {
+    const parsed = DASHICON_V2.parse(doc, where);
+    const wrong = parsed.ok ? v2PaletteFault(parsed.value, where) : null;
+    return wrong ? reject(wrong) : parsed;
+  }
   const fault = paletteFault(doc, where);
   return fault ? reject(fault) : DASHICON.parse(doc, where);
 }

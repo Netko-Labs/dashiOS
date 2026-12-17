@@ -12,7 +12,7 @@ import { LOGO } from "@dashi/ui";
 import { CLIPBOARD, SNIPPET } from "../../clipboard/glyphs.ts";
 import { LOCK, MOON } from "../../control-center/index.ts";
 import { CAPTURE_GLYPHS } from "../../recorder/index.ts";
-import { KEYBOARD } from "../../settings-app/glyphs.ts";
+import { KEYBOARD, SPARKLE } from "../../settings-app/glyphs.ts";
 
 const svg = (body: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">${body}</svg>`;
 const stroke = (d: string, width = 1.4) => `<path d="${d}" stroke="#000" stroke-width="${width}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -108,6 +108,8 @@ export const COMMAND_GLYPHS: Readonly<Record<string, string>> = {
   "lock-screen": LOCK,
   "log-out": LOG_OUT,
   shortcuts: KEYBOARD,
+  // The agents' panel: the agents' own sign.
+  agents: SPARKLE,
   capture: CAMERA,
   screenshot: CAPTURE_GLYPHS.screen,
   "screenshot-area": CAPTURE_GLYPHS.area,

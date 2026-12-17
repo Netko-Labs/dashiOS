@@ -14,7 +14,8 @@ export function sameLocation(a: Location, b: Location): boolean {
 export function locationTitle(location: Location, home: string): string {
   if (location.kind === "recents") return "Recents";
   if (location.kind === "trash") return "Trash";
-  if (location.path === home) return baseName(home) || "Home";
+  // The home folder is "Home", as the sidebar and the path call it: one place, one name (D1101).
+  if (location.path === home) return "Home";
   return location.path === "/" ? "Computer" : baseName(location.path);
 }
 

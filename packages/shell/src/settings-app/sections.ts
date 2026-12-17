@@ -13,6 +13,7 @@ import { KEEP_AWAKE_FIELDS } from "../keepawake/settings.ts";
 import { isAliasMap, isKeyMap } from "../launcher/person-keys.ts";
 import { isFallbackList, isQuicklinkList } from "../launcher/quicklink-list.ts";
 import { isLockWidgetList } from "../lock/settings.ts";
+import { isAppChoices, isAppKey, isPreview, MOST_APPS } from "../notifications/settings.ts";
 import { isPersonaLanguage, isPersonaNote, isPersonaYou } from "../persona/index.ts";
 import { GRAPHICS_FIELDS, POWER_FIELDS } from "../power/modes/settings.ts";
 import { isCorrectionChoice } from "../rewrite/index.ts";
@@ -69,6 +70,17 @@ export const SECTIONS = {
       live: bool(),
     },
   },
+  notifications: {
+    path: ["notifications"],
+    fields: {
+      preview: guarded(isPreview, "always, unlocked or never"),
+      scheduled: bool(),
+      from: clock,
+      to: clock,
+      letThrough: list(guarded(isAppKey, "an app's id or name"), { max: MOST_APPS }),
+      apps: guarded(isAppChoices, "each app's choices: allow, show, sound and count"),
+    },
+  },
   power: { path: ["power"], fields: POWER_FIELDS },
   keepAwake: { path: ["keepAwake"], fields: KEEP_AWAKE_FIELDS },
   graphics: { path: ["graphics"], fields: GRAPHICS_FIELDS },
@@ -94,6 +106,10 @@ export const SECTIONS = {
     },
   },
   clipboard: { path: ["clipboard"], fields: { history: bool(), leftOut: list(appName, { max: 64 }), snippetsInTerminals: bool() } },
+  screenshots: {
+    path: ["screenshots"],
+    fields: { thumbnail: bool(), folder: str({ min: 1, max: 4096 }), recent: list(str({ min: 1, max: 4096 }), { max: 8 }) },
+  },
   screenSharing: { path: ["screenSharing"], fields: { clients: list(guarded(isProgramPath, "an absolute path"), { max: 64 }) } },
   applets: { path: ["applets"], fields: { catalogs: guarded(isCatalogList, "a list of catalogs") } },
   voice: {
@@ -105,6 +121,8 @@ export const SECTIONS = {
       voices: guarded(isVoiceMap, "a voice for each language"),
       byLanguage: bool(),
       listenAgain: bool(),
+      glow: int({ min: 15, max: 130 }),
+      largeCaptions: bool(),
       recognizer: guarded(isRecognizer, "parakeet or whisper"),
     },
   },
@@ -176,12 +194,14 @@ export function readSettings(raw: unknown): SettingsData {
     displays,
     spaces: section(SECTIONS.spaces),
     lockScreen: section(SECTIONS.lockScreen),
+    notifications: section(SECTIONS.notifications),
     power: section(SECTIONS.power),
     keepAwake: section(SECTIONS.keepAwake),
     graphics: section(SECTIONS.graphics),
     launcher: section(SECTIONS.launcher),
     agents: section(SECTIONS.agents),
     clipboard: section(SECTIONS.clipboard),
+    screenshots: section(SECTIONS.screenshots),
     screenSharing: section(SECTIONS.screenSharing),
     applets: section(SECTIONS.applets),
     voice: section(SECTIONS.voice),

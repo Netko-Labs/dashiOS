@@ -4,7 +4,7 @@
  */
 
 import { expect, test } from "bun:test";
-import { lightColors, RISTRETTO } from "@dashi/ui";
+import { lightColors, RISTRETTO, RISTRETTO_NEUTRALS } from "@dashi/ui";
 import { type NativeTransport, render } from "@mirinjs/metal";
 import { widgetColours } from "../src/shared/inks/index.ts";
 import { Card, WidgetEnvProvider, type WidgetHub } from "../src/widgets/index.ts";
@@ -57,10 +57,17 @@ test("at Compact it says the short form on one line", async () => {
   expect(shown).not.toContain("…");
 });
 
-test("a charge reads in the widget's green, warning's peach under 20 % and error's red under 10 % (CO-13)", async () => {
+test("a charge's number is ink; it reads in green, warning's peach under 20 % and error's red under 10 % on its glyph and bar (CO-13, D1106)", async () => {
   const at = (percent: number) => tree("small", { battery: { state: "discharging", percent } });
   const number = (shown: string, percent: number) => textOf(shown, String(percent));
-  expect(number(await at(80), 80)).toContain(`"color":"${RISTRETTO.green.ink.light}"`);
-  expect(number(await at(15), 15)).toContain(`"color":"${RISTRETTO.peach.ink.light}"`);
-  expect(number(await at(5), 5)).toContain(`"color":"${RISTRETTO.red.ink.light}"`);
+  for (const [percent, colour] of [
+    [80, RISTRETTO.green.light],
+    [15, RISTRETTO.peach.light],
+    [5, RISTRETTO.red.light],
+  ] as const) {
+    const shown = await at(percent);
+    expect(number(shown, percent)).toContain(`"color":"${RISTRETTO_NEUTRALS.light.text}"`);
+    // The bar's fill: the reading's colour, its Light tone by day.
+    expect(shown).toContain(`"background":"${colour}"`);
+  }
 });

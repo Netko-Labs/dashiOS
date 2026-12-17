@@ -16,7 +16,7 @@ import { waitingCount } from "../agents/presence.ts";
 import { Group, Note } from "../shared/cards/index.ts";
 import type { Nav, PaneId } from "../shared/settings/index.ts";
 import { type AppMixer, useAppNames } from "../sound/index.ts";
-import { AppearancePane } from "./appearance.tsx";
+import { LookPane } from "./appearance.tsx";
 import type { PaneContext } from "./context.ts";
 import { ControlCenterPane } from "./control-center.tsx";
 import { useSettings } from "./hooks.ts";
@@ -29,6 +29,7 @@ import { BluetoothPane } from "./lib/panes/bluetooth.tsx";
 import { DateTimePane } from "./lib/panes/date-time.tsx";
 import { DesktopDockPane } from "./lib/panes/desktop-dock.tsx";
 import { DisplaysPane } from "./lib/panes/displays.tsx";
+import { ExtensionsPane } from "./lib/panes/extensions.tsx";
 import { GraphicsPane } from "./lib/panes/graphics.tsx";
 import { LanguageRegionPane } from "./lib/panes/language-region.tsx";
 import { LockScreenPane } from "./lib/panes/lock-screen.tsx";
@@ -88,6 +89,12 @@ function NoService({ title, testID, note }: { title: string; testID: string; not
 }
 const AGAIN = "Log out and in again to start it.";
 
+function Displays({ ctx }: { ctx: PaneContext }) {
+  const { screens, settings, services } = ctx;
+  const { laptop, refresh, devices, screens: lights } = services;
+  return <DisplaysPane screens={screens} settings={settings} laptop={laptop} refresh={refresh} devices={devices} lights={lights ?? null} />;
+}
+
 function Keyboard({ ctx }: { ctx: PaneContext }) {
   return (
     <KeyboardPane
@@ -116,23 +123,18 @@ function Privacy({ ctx }: { ctx: PaneContext }) {
 function Pane({ id, ctx }: { id: PaneId; ctx: PaneContext }) {
   switch (id) {
     case "appearance":
-      return <AppearancePane flags={ctx.flags} settings={ctx.settings} />;
+    case "accessibility":
+      return <LookPane id={id} flags={ctx.flags} settings={ctx.settings} />;
     case "wallpaper":
       return <WallpaperPane settings={ctx.settings} chooser={ctx.chooser} showInFiles={ctx.showInFiles} />;
     case "displays":
-      return (
-        <DisplaysPane
-          screens={ctx.screens}
-          settings={ctx.settings}
-          laptop={ctx.services.laptop}
-          refresh={ctx.services.refresh}
-          devices={ctx.services.devices}
-        />
-      );
+      return <Displays ctx={ctx} />;
     case "control-center":
-      return <ControlCenterPane editor={ctx.controlCenter?.() ?? null} />;
+      return <ControlCenterPane editor={ctx.controlCenter?.() ?? null} show={ctx.show} />;
+    case "extensions":
+      return <ExtensionsPane source={ctx.extensions ?? null} controls={ctx.controlCenter?.() ?? null} />;
     case "desktop-dock":
-      return <DesktopDockPane />;
+      return <DesktopDockPane screens={ctx.screens} />;
     case "keyboard":
       return <Keyboard ctx={ctx} />;
     case "trackpad":
@@ -146,7 +148,7 @@ function Pane({ id, ctx }: { id: PaneId; ctx: PaneContext }) {
     case "lock-screen":
       return <LockScreenPane settings={ctx.settings} lock={ctx.lock} show={ctx.show} />;
     case "notifications":
-      return <NotificationsPane />;
+      return <NotificationsPane settings={ctx.settings} notifications={ctx.notifications} installedApp={ctx.installedApp} />;
     case "passwords":
       return ctx.passwords ? (
         <PasswordsPane passwords={ctx.passwords} />

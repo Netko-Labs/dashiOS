@@ -85,8 +85,10 @@ export interface Desktop {
 /** The Desktops as agents need them: SpacesController (spaces/). */
 export interface AgentSpaces {
   getSnapshot(): { count: number; current: number; labels: readonly string[]; fullscreen: readonly (number | null)[] };
-  /** A new Space at the end: its index, or null at the limit. */
+  /** A new Space at the end (of the row of the screen the pointer is on): its index, or null at the limit. */
   add(): Promise<number | null>;
+  /** Whether Space `index` shows, on its screen (each screen has its own Desktops, D1640) or every screen. */
+  shows(index: number): boolean;
   remove(index: number): Promise<void>;
   follow(index: number): SpaceRef;
   unfollow(ref: SpaceRef): void;

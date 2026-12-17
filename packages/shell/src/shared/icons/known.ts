@@ -2,8 +2,9 @@
  * Dashi's list of known apps' icons (design.html IC-8; `shell/icons/known-icons.json`, data only, no logos): how each
  * other maker's app is matched (its Flatpak id, desktop ids, window class or Wayland app id, Snap name, or a pattern
  * for a family such as Steam's games), how its icon is drawn (on Dashi's milk glass, or as it is cut to the squircle),
- * at what optical size and nudge, its Dark icon, and the hue of its lamp (AN-2). A field left out is measured from the
- * app's own icon (measure.ts). Read once; a list that doesn't parse is said on the log and left empty.
+ * at what optical size and nudge, and its Dark icon. A field left out is measured from the app's own icon
+ * (measure.ts). Read once; a list that doesn't parse is said on the log and left empty. An older list's `glow` (the
+ * hue of the Dock's lamp, gone since D1390) is left unread.
  */
 
 import { readFileSync } from "node:fs";
@@ -24,7 +25,6 @@ const MATCH = obj({
   iconPattern: optional(str({ min: 1 })),
   execPattern: optional(str({ min: 1 })),
 });
-const HUE = refine(str(), (value, where) => (value === "neutral" || /^#[0-9a-fA-F]{6}$/.test(value) ? null : `${where} is #RRGGBB or neutral`));
 
 const KNOWN_APP = obj(
   {
@@ -36,7 +36,6 @@ const KNOWN_APP = obj(
     scale: optional(num({ min: 0.3, max: 1 })),
     offset: optional(refine(list(num({ min: -0.5, max: 0.5 })), (value, where) => (value.length === 2 ? null : `${where} wants [x, y]`))),
     dark: optional(nullable(str({ min: 1 }))),
-    glow: optional(HUE),
     edge: optional(literal("light", "dark")),
   },
   { strict: false },
@@ -88,10 +87,4 @@ function matches(app: KnownApp, appId: string, icon: string): boolean {
 /** The known app an app id or its icon file names, or null. */
 export function knownApp(appId: string, icon = "", apps: readonly KnownApp[] = knownApps()): KnownApp | null {
   return apps.find((app) => matches(app, appId, icon)) ?? null;
-}
-
-/** A known app's lamp hue (AN-2), or null (not known, or a neutral, many-coloured logo: a white lamp). */
-export function knownGlow(appId: string, icon = "", apps: readonly KnownApp[] = knownApps()): string | null {
-  const glow = knownApp(appId, icon, apps)?.glow;
-  return glow && glow !== "neutral" ? glow : null;
 }

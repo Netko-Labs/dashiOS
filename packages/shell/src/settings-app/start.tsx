@@ -48,6 +48,8 @@ export interface SettingsApp {
 export interface SettingsAppOptions {
   /** Control Center's stores and layout, for its editor (Settings › Control Center). */
   controlCenter?: () => ControlCenterEditor | null;
+  /** What was added to Dashi (Settings › Extensions). */
+  extensions?: PaneContext["extensions"];
   /** Null without dashi-comp: the window opens, but has no screens to list and cannot be found to raise. */
   compositor: Compositor | null;
   /** The arrangement service (display-config/); null without a compositor. */
@@ -82,6 +84,7 @@ export interface SettingsAppOptions {
   clipboard?: () => Pick<ClipboardHistory, "subscribe" | "getSnapshot" | "clear"> | null;
   /** The installed app an app id or program stands for (the clipboard's left-out list names and draws it); the catalog is read after Settings starts. */
   installedApp?: (id: string) => { name: string; icon: string } | undefined;
+  notifications?: PaneContext["notifications"];
   lock(): void;
   /** Opens the Setup Assistant (About has a button for it). */
   openSetup(): void;
@@ -99,7 +102,7 @@ interface Session {
   stop: () => void;
 }
 
-export const SETTINGS_TITLE = "System Settings";
+export const SETTINGS_TITLE = "Settings";
 
 /** The Ask's reads for the panes, when the shell has them by now. */
 function answersOf(options: SettingsAppOptions): { answers?: AnswerStatus } {
@@ -155,12 +158,14 @@ function paneContext(
     ...answersOf(options),
     ...(clipboard ? { clipboard } : {}),
     ...(options.installedApp ? { installedApp: options.installedApp } : {}),
+    ...(options.notifications ? { notifications: options.notifications } : {}),
     ...(options.pointers ? { pointers: options.pointers } : {}),
     layouts: loadLayouts(),
     chooser: portalChooser(),
     showInFiles: (path) => openFile(pathToFileURL(dirname(path)).href),
     services: options.services(),
     ...(options.controlCenter ? { controlCenter: options.controlCenter } : {}),
+    ...(options.extensions ? { extensions: options.extensions } : {}),
     about: readAbout,
     ...(options.agents ? { agents: options.agents } : {}),
     ...(options.voice ? { voice: options.voice } : {}),

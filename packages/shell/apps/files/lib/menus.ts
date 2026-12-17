@@ -28,7 +28,7 @@ export function itemMenu({ store, ops, actions }: Deps, items: readonly FileItem
     return [
       ...(state.location.kind === "trash" ? [{ label: "Put Back", glyph: G.putBack, onPress: () => void ops.putBack(items) }] : []),
       { label: "Open", glyph: G.open, keys: KEYS.open, onPress: () => store.openSelection(), disabled: only === null || !mayOpen(only).ok },
-      { label: "Get Info", glyph: G.info, keys: KEYS.info, onPress: () => only && actions.info(only.path), disabled: only === null },
+      { label: "Details", glyph: G.info, keys: KEYS.info, onPress: () => only && actions.info(only.path), disabled: only === null },
       MENU_SEPARATOR,
       ...(state.location.kind === "trash"
         ? [{ label: "Delete Immediately…", glyph: G.trash, onPress: () => actions.confirmDelete(paths), destructive: true }]
@@ -47,11 +47,11 @@ export function itemMenu({ store, ops, actions }: Deps, items: readonly FileItem
     },
     ...(fromList ? [{ label: "Show in Folder", glyph: G.folder, onPress: () => only && store.reveal(only), disabled: only === null }] : []),
     MENU_SEPARATOR,
-    { label: "Get Info", glyph: G.info, keys: KEYS.info, onPress: () => only && actions.info(only.path), disabled: only === null },
+    { label: "Details", glyph: G.info, keys: KEYS.info, onPress: () => only && actions.info(only.path), disabled: only === null },
     { label: "Rename", glyph: G.rename, onPress: () => only && actions.rename(only.path), disabled: only === null || (!writable && !fromList) },
     { label: "Duplicate", glyph: G.duplicate, keys: KEYS.duplicate, onPress: () => void ops.duplicateSelection(), disabled: !writable && !fromList },
     // Without zip or bsdtar there is no Compress, rather than a row that names a package.
-    ...(ops.canCompress ? [{ label: "Compress", glyph: G.compress, onPress: () => void ops.compress(items) }] : []),
+    ...(ops.canCompress ? [{ label: "Make archive", glyph: G.compress, onPress: () => void ops.compress(items) }] : []),
     MENU_SEPARATOR,
     { label: "Cut", glyph: G.cut, keys: KEYS.cut, onPress: () => ops.cut(items) },
     { label: "Copy", glyph: G.duplicate, keys: KEYS.copy, onPress: () => ops.copy(items) },

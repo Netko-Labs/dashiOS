@@ -32,7 +32,7 @@ export const TYPE = {
   heading: role(15, 20),
   /** 17: the launcher's field. */
   field: role(17, 22),
-  /** 20: a page's title (Setup, the Installer, About, a Store item). */
+  /** 20: a page's title (Setup, the Installer, About, an item in Packages). */
   title: role(20, 26),
   /** 28: a hero's one figure (the battery's charge). */
   figure: role(28, 34),
@@ -175,7 +175,7 @@ export const OPACITY = {
 export const MOTION = {
   /** 80: a stepped indeterminate bar, a spinner's step. */
   step: 80,
-  /** 120: a list's height, a job ring's step, a key's light. */
+  /** 120: a list's height, a job ring's step. */
   quick: 120,
   /** 160: the launcher opening. */
   open: 160,
@@ -198,6 +198,36 @@ export const MOTION = {
   /** Night Shift's fade. */
   nightShift: 1500,
 } as const;
+
+/**
+ * One heartbeat (M3, decisions.md D1193; the delight roast's mock-beat): everything that breathes shares one slow
+ * breath, opacity `to` → `from` → `to` over `periodMs`, at `fps` steps a second (mirin's `pulse`, which keeps time
+ * from the wall clock's day, so every surface breathes as one): the Now tag, Keep Awake's steam while it is on.
+ * Still under Reduce Motion.
+ */
+export const BREATH = { periodMs: 4000, from: 0.55, to: 1, fps: 4 } as const;
+
+/**
+ * The caret (KB-9, decisions.md D1530): a bar `width` wide that blinks Phase, its opacity on a `periodMs` cycle,
+ * shown to `holdPercent`, eased out by `gonePercent` (cubic-bezier `ease`), hidden to `backPercent`, eased in by
+ * the cycle's end; steady for `steadyMs` after a key or a move, at rest (shown, still) after `restMs`; under
+ * Reduce Motion `reducedBlinks` hard blinks. mirin draws it (`crates/mirin-metal/src/caret/blink.rs`, `caret.rs`
+ * `CARET_WIDTH`); these are its values, for design.html and for GTK's (`cursor-blink-time`).
+ */
+export const CARET = {
+  width: 1.5,
+  periodMs: 1250,
+  holdPercent: 40,
+  gonePercent: 60,
+  backPercent: 80,
+  ease: [0.6, 0, 0.4, 1],
+  steadyMs: 500,
+  restMs: 10_000,
+  reducedBlinks: 2,
+} as const;
+
+/** One press (M3, D1193): a tile held is 94 % of itself, and lets go on the documented spring, a little past 100 %. */
+export const PRESS = { held: 0.94 } as const;
 
 /** How long before something shows, in ms. */
 export const DELAY = {

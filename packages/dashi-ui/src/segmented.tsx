@@ -16,13 +16,20 @@ import type { Look } from "./button-measures.ts";
 import type { Choice } from "./choices.tsx";
 import { useControlState } from "./control-state.tsx";
 import { CHEVRON_DOWN } from "./glyphs.ts";
+import { KeyOver } from "./key-layer.tsx";
 import { useControlColors, useSpring } from "./panel/index.ts";
-import { CLEAR, SHADOW, SPACE, TYPE, useColors, WEIGHT } from "./theme/index.ts";
+import { CLEAR, SHADOW, SPACE, useColors, useIncreaseContrast, useTextScale, WEIGHT } from "./theme/index.ts";
 
-/** The window look's measures: a track 26 tall at radius 8, 2 in; a segment one step in at 6; a glyph 16. */
-export const SEGMENTED_WINDOW = { height: 26, inset: 2, trackRadius: 8, segmentRadius: 6, padding: SPACE.inset, glyph: 16 } as const;
-/** The panel look's: 4 in, 4 apart; a pill 32 tall, 12 in (9 with six or more), radius 16, 11 when chosen. */
-export const SEGMENTED = { padding: 4, gap: 4, height: 32, radius: 16, chosenRadius: 11, inset: 12, tightInset: 9, tightFrom: 6 } as const;
+/**
+ * The window look's measures: a track 26 tall at radius 8, 2 in (under Increase contrast its 1 outline taken from that,
+ * D1161, D1250); a segment one step in at 6; a glyph 16.
+ */
+export const SEGMENTED_WINDOW = { height: 26, inset: 2, edge: 1, trackRadius: 8, segmentRadius: 6, padding: SPACE.inset, glyph: 16 } as const;
+/**
+ * The panel look's: 4 in (under Increase contrast its 1 outline taken from that, D1161, D1250), 4 apart; a pill 32
+ * tall, 12 in (9 with six or more), radius 16, 11 when chosen.
+ */
+export const SEGMENTED = { padding: 4, edge: 1, gap: 4, height: 32, radius: 16, chosenRadius: 11, inset: 12, tightInset: 9, tightFrom: 6 } as const;
 
 /** A folded row's last pill (folded.tsx): "More" and a chevron; never chosen, washed while its menu is open. */
 export interface MorePill {
@@ -66,6 +73,11 @@ function WindowTrack<T extends string | number>({ options, value, onChange, test
   const colors = useColors();
   const state = useControlState({ disabled, focused });
   const m = SEGMENTED_WINDOW;
+  // Text size reaches the track (TY-3): its segments' words and its height grow together.
+  const { at } = useTextScale();
+  // Under Increase contrast the track keeps a 3:1 edge (D1161, D1250, CO-6), taken from its inset so the segments keep
+  // their size.
+  const edge = useIncreaseContrast() ? m.edge : 0;
   return (
     <View
       testID={testID}
@@ -75,10 +87,11 @@ function WindowTrack<T extends string | number>({ options, value, onChange, test
       style={{
         flexDirection: "row",
         flexShrink: 0,
-        height: m.height,
-        padding: m.inset,
+        height: at(m.height),
+        padding: m.inset - edge,
         gap: m.inset,
         borderRadius: m.trackRadius,
+        ...(edge > 0 ? { borderWidth: edge, borderColor: colors.controlEdge } : {}),
         backgroundColor: colors.button,
         opacity: state.opacity,
       }}
@@ -113,6 +126,7 @@ function WindowSegment<T>({
 }) {
   const colors = useColors();
   const state = useControlState({ disabled: onPress === undefined });
+  const { type } = useTextScale();
   // The chosen segment is the accent under white, on a window's ground and on glass alike (D839).
   const rest = chosen ? (state.pressed ? colors.selectionPressed : colors.selection) : CLEAR;
   return (
@@ -141,7 +155,7 @@ function WindowSegment<T>({
         <Text
           numberOfLines={1}
           style={{
-            fontSize: TYPE.secondary.size,
+            fontSize: type.secondary.size,
             fontWeight: chosen ? WEIGHT.semibold : WEIGHT.regular,
             color: chosen ? colors.onAccent : colors.text,
             textAlign: "center",
@@ -150,14 +164,19 @@ function WindowSegment<T>({
           {option.label}
         </Text>
       )}
+      <KeyOver keys={option.keys} testID={`${testID}:key`} drop={SEGMENTED_WINDOW.inset + SEGMENTED_WINDOW.edge} />
     </View>
   );
 }
 
 function PanelTrack<T extends string | number>({ options, value, onChange, testID, disabled, focused, more }: SegmentedProps<T>) {
   const colors = useControlColors();
+  const window = useColors();
   const report = useContext(PillsWrapped);
   const state = useControlState({ disabled, focused });
+  // Under Increase contrast the track keeps a 3:1 edge (D1161, D1250, CO-6): the glass control edge on glass, else the
+  // control edge.
+  const edge = useIncreaseContrast() ? SEGMENTED.edge : 0;
   return (
     <View
       testID={testID}
@@ -170,8 +189,9 @@ function PanelTrack<T extends string | number>({ options, value, onChange, testI
         flexWrap: "wrap",
         flexShrink: 1,
         gap: SEGMENTED.gap,
-        padding: SEGMENTED.padding,
+        padding: SEGMENTED.padding - edge,
         borderRadius: SEGMENTED.radius + SEGMENTED.padding,
+        ...(edge > 0 ? { borderWidth: edge, borderColor: colors.edge ?? window.controlEdge } : {}),
         backgroundColor: colors.line,
         opacity: state.opacity,
         focusRingColor: colors.focus,
@@ -211,6 +231,8 @@ function PanelPill<T>({
   const radius = useSpring(chosen ? SEGMENTED.chosenRadius : SEGMENTED.radius);
   const fill = chosen ? (state.pressed ? selectionPressed : colors.on) : state.pressed ? colors.lit : CLEAR;
   const ink = chosen ? colors.onInk : colors.offInk;
+  // Text size reaches the pills (TY-3): their words and their height grow together.
+  const { type, at } = useTextScale();
   return (
     <View
       testID={testID}
@@ -221,7 +243,7 @@ function PanelPill<T>({
       onPointer={state.onPointer}
       {...(onPress ? { onPress } : {})}
       style={{
-        height: SEGMENTED.height,
+        height: at(SEGMENTED.height),
         paddingHorizontal: tight ? SEGMENTED.tightInset : SEGMENTED.inset,
         borderRadius: radius,
         alignItems: "center",
@@ -233,7 +255,7 @@ function PanelPill<T>({
       {option.glyph !== undefined ? (
         <Svg markup={option.glyph} size={SEGMENTED_WINDOW.glyph} color={ink} />
       ) : (
-        <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, fontWeight: WEIGHT.semibold, color: ink }}>
+        <Text numberOfLines={1} style={{ fontSize: type.secondary.size, fontWeight: WEIGHT.semibold, color: ink }}>
           {option.label}
         </Text>
       )}
@@ -243,6 +265,7 @@ function PanelPill<T>({
 
 function MoreSegment({ testID, more, disabled }: { testID: string; more: MorePill; disabled: boolean }) {
   const colors = useControlColors();
+  const { type, at } = useTextScale();
   return (
     <View
       testID={testID}
@@ -253,7 +276,7 @@ function MoreSegment({ testID, more, disabled }: { testID: string; more: MorePil
       {...(disabled ? {} : { onPress: (event: { bounds?: Bounds }) => more.onPress(event.bounds) })}
       onLayout={more.onLayout}
       style={{
-        height: SEGMENTED.height,
+        height: at(SEGMENTED.height),
         paddingLeft: SEGMENTED.inset,
         // The chevron's own drawing keeps room at its side: one step less, so the pill looks even.
         paddingRight: SEGMENTED.inset - SPACE.xxs,
@@ -266,7 +289,7 @@ function MoreSegment({ testID, more, disabled }: { testID: string; more: MorePil
         hoverBackgroundColor: disabled ? CLEAR : colors.knobOff,
       }}
     >
-      <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, fontWeight: WEIGHT.semibold, color: colors.offInk }}>
+      <Text numberOfLines={1} style={{ fontSize: type.secondary.size, fontWeight: WEIGHT.semibold, color: colors.offInk }}>
         More
       </Text>
       <Svg markup={CHEVRON_DOWN} size={SPACE.inset} color={colors.muted} />

@@ -2,54 +2,361 @@
   "format": "dashicon/1",
   "id": "dev.dashi.calculator",
   "name": "Calculator",
-  "idea": "The thing itself, solid; its display, its keys and the tall = key cut through.",
-  "system": "nyuhaku",
-  "tile": "peach",
-  "layers": [
+  "idea": "A calculator from above: its display in peach digits, round keys, and the operations in peach down the right.",
+  "system": "v2",
+  "colour": "peach",
+  "tile": "milk",
+  "shapes": [
     {
-      "name": "Body",
-      "glyph": [{ "rect": [316, 240, 708, 784], "corner": 76 }],
-      "marks": [
-        { "rect": [384, 313, 640, 421], "corner": 28 },
-        { "circle": [414, 497, 30] },
-        { "circle": [512, 497, 30] },
-        { "circle": [610, 497, 30] },
-        { "circle": [414, 589, 30] },
-        { "circle": [512, 589, 30] },
-        { "circle": [414, 681, 30] },
-        { "circle": [512, 681, 30] },
-        { "rect": [579, 559, 641, 711], "corner": 31 }
-      ]
+      "rect": [150, 150, 874, 320],
+      "corner": 40,
+      "fill": {
+        "light": "espresso",
+        "dark": "blackCoffee"
+      },
+      "note": "the display"
+    },
+    {
+      "rect": [560, 210, 594, 262],
+      "corner": 10,
+      "fill": "peach"
+    },
+    {
+      "rect": [612, 210, 646, 262],
+      "corner": 10,
+      "fill": "peach"
+    },
+    {
+      "rect": [664, 210, 698, 262],
+      "corner": 10,
+      "fill": "peach"
+    },
+    {
+      "rect": [716, 210, 826, 262],
+      "corner": 12,
+      "fill": "peach"
+    },
+    {
+      "circle": [240, 462, 74],
+      "fill": {
+        "light": "latte",
+        "dark": "crema"
+      }
+    },
+    {
+      "circle": [240, 462, 14],
+      "fill": {
+        "light": "mocha@0.55",
+        "dark": "oat@0.55"
+      }
+    },
+    {
+      "circle": [418, 462, 74],
+      "fill": {
+        "light": "latte",
+        "dark": "crema"
+      }
+    },
+    {
+      "circle": [418, 462, 14],
+      "fill": {
+        "light": "mocha@0.55",
+        "dark": "oat@0.55"
+      }
+    },
+    {
+      "circle": [596, 462, 74],
+      "fill": {
+        "light": "latte",
+        "dark": "crema"
+      }
+    },
+    {
+      "circle": [596, 462, 14],
+      "fill": {
+        "light": "mocha@0.55",
+        "dark": "oat@0.55"
+      }
+    },
+    {
+      "circle": [784, 462, 74],
+      "fill": "peach"
+    },
+    {
+      "circle": [240, 642, 74],
+      "fill": {
+        "light": "latte",
+        "dark": "crema"
+      }
+    },
+    {
+      "circle": [240, 642, 14],
+      "fill": {
+        "light": "mocha@0.55",
+        "dark": "oat@0.55"
+      }
+    },
+    {
+      "circle": [418, 642, 74],
+      "fill": {
+        "light": "latte",
+        "dark": "crema"
+      }
+    },
+    {
+      "circle": [418, 642, 14],
+      "fill": {
+        "light": "mocha@0.55",
+        "dark": "oat@0.55"
+      }
+    },
+    {
+      "circle": [596, 642, 74],
+      "fill": {
+        "light": "latte",
+        "dark": "crema"
+      }
+    },
+    {
+      "circle": [596, 642, 14],
+      "fill": {
+        "light": "mocha@0.55",
+        "dark": "oat@0.55"
+      }
+    },
+    {
+      "circle": [784, 642, 74],
+      "fill": "peach"
+    },
+    {
+      "circle": [240, 822, 74],
+      "fill": {
+        "light": "latte",
+        "dark": "crema"
+      }
+    },
+    {
+      "circle": [240, 822, 14],
+      "fill": {
+        "light": "mocha@0.55",
+        "dark": "oat@0.55"
+      }
+    },
+    {
+      "circle": [418, 822, 74],
+      "fill": {
+        "light": "latte",
+        "dark": "crema"
+      }
+    },
+    {
+      "circle": [418, 822, 14],
+      "fill": {
+        "light": "mocha@0.55",
+        "dark": "oat@0.55"
+      }
+    },
+    {
+      "circle": [596, 822, 74],
+      "fill": {
+        "light": "latte",
+        "dark": "crema"
+      }
+    },
+    {
+      "circle": [596, 822, 14],
+      "fill": {
+        "light": "mocha@0.55",
+        "dark": "oat@0.55"
+      }
+    },
+    {
+      "circle": [784, 822, 74],
+      "fill": "peach"
+    },
+    {
+      "line": "M784 432V492M754 462H814",
+      "stroke": "white",
+      "weight": 22
+    },
+    {
+      "line": "M754 642H814",
+      "stroke": "white",
+      "weight": 22
+    },
+    {
+      "line": "M754 807H814M754 837H814",
+      "stroke": "white",
+      "weight": 22
     }
   ],
   "sizes": {
-    "16": {
-      "layers": [
+    "32": {
+      "shapes": [
         {
-          "name": "Body",
-          "glyph": [{ "rect": [5, 3.5, 11, 12.5], "corner": 1.4 }],
-          "marks": [
-            { "rect": [6.5, 5, 9.5, 6.75], "corner": 0.4 },
-            { "circle": [7, 9, 0.65] },
-            { "circle": [7, 11, 0.65] },
-            { "rect": [8.5, 8.25, 9.75, 11.6], "corner": 0.6 }
-          ]
+          "rect": [4.75, 4.75, 27.25, 10],
+          "corner": 1.25,
+          "fill": {
+            "light": "espresso",
+            "dark": "blackCoffee"
+          }
+        },
+        {
+          "rect": [17.5, 6.5, 18.75, 8.25],
+          "corner": 0.25,
+          "fill": "peach"
+        },
+        {
+          "rect": [19.5, 6.5, 20.75, 8.25],
+          "corner": 0.25,
+          "fill": "peach"
+        },
+        {
+          "rect": [22.25, 6.5, 25.75, 8.25],
+          "corner": 0.25,
+          "fill": "peach"
+        },
+        {
+          "circle": [7.5, 14.75, 2.25],
+          "fill": {
+            "light": "latte",
+            "dark": "crema"
+          }
+        },
+        {
+          "circle": [13, 14.75, 2.25],
+          "fill": {
+            "light": "latte",
+            "dark": "crema"
+          }
+        },
+        {
+          "circle": [18.5, 14.75, 2.25],
+          "fill": {
+            "light": "latte",
+            "dark": "crema"
+          }
+        },
+        {
+          "circle": [24.5, 14.75, 2.25],
+          "fill": "peach"
+        },
+        {
+          "circle": [7.5, 20.25, 2.25],
+          "fill": {
+            "light": "latte",
+            "dark": "crema"
+          }
+        },
+        {
+          "circle": [13, 20.25, 2.25],
+          "fill": {
+            "light": "latte",
+            "dark": "crema"
+          }
+        },
+        {
+          "circle": [18.5, 20.25, 2.25],
+          "fill": {
+            "light": "latte",
+            "dark": "crema"
+          }
+        },
+        {
+          "circle": [24.5, 20.25, 2.25],
+          "fill": "peach"
+        },
+        {
+          "circle": [7.5, 25.75, 2.25],
+          "fill": {
+            "light": "latte",
+            "dark": "crema"
+          }
+        },
+        {
+          "circle": [13, 25.75, 2.25],
+          "fill": {
+            "light": "latte",
+            "dark": "crema"
+          }
+        },
+        {
+          "circle": [18.5, 25.75, 2.25],
+          "fill": {
+            "light": "latte",
+            "dark": "crema"
+          }
+        },
+        {
+          "circle": [24.5, 25.75, 2.25],
+          "fill": "peach"
+        },
+        {
+          "line": "M24.5 13.75V15.75M23.5 14.75H25.5",
+          "stroke": "white",
+          "weight": 0.75
+        },
+        {
+          "line": "M23.5 20.25H25.5",
+          "stroke": "white",
+          "weight": 0.75
+        },
+        {
+          "line": "M23.5 25.25H25.5M23.5 26.25H25.5",
+          "stroke": "white",
+          "weight": 0.75
         }
       ]
     },
-    "32": {
-      "layers": [
+    "16": {
+      "shapes": [
         {
-          "name": "Body",
-          "glyph": [{ "rect": [10.25, 7.75, 21.75, 24.25], "corner": 2.4 }],
-          "marks": [
-            { "rect": [12.25, 10, 19.75, 13], "corner": 0.8 },
-            { "circle": [13, 16.5, 1.05] },
-            { "circle": [16, 16.5, 1.05] },
-            { "circle": [13, 19.75, 1.05] },
-            { "circle": [16, 19.75, 1.05] },
-            { "rect": [18, 15.45, 20, 21.5], "corner": 1 }
-          ]
+          "rect": [2.5, 2.5, 13.5, 5.25],
+          "corner": 0.75,
+          "fill": {
+            "light": "espresso",
+            "dark": "blackCoffee"
+          }
+        },
+        {
+          "rect": [9, 3.5, 12.5, 4.25],
+          "fill": "peach"
+        },
+        {
+          "circle": [4, 8.25, 1.5],
+          "fill": {
+            "light": "latte",
+            "dark": "crema"
+          }
+        },
+        {
+          "circle": [7.75, 8.25, 1.5],
+          "fill": {
+            "light": "latte",
+            "dark": "crema"
+          }
+        },
+        {
+          "circle": [11.75, 8.25, 1.5],
+          "fill": "peach"
+        },
+        {
+          "circle": [4, 12, 1.5],
+          "fill": {
+            "light": "latte",
+            "dark": "crema"
+          }
+        },
+        {
+          "circle": [7.75, 12, 1.5],
+          "fill": {
+            "light": "latte",
+            "dark": "crema"
+          }
+        },
+        {
+          "circle": [11.75, 12, 1.5],
+          "fill": "peach"
         }
       ]
     }

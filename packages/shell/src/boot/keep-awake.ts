@@ -14,7 +14,16 @@ import type { AgentInfo, AgentStore, RunView } from "../agents/index.ts";
 import { isWorking } from "../agents/index.ts";
 import type { Compositor } from "../compositor/index.ts";
 import { type AwakeApp, awakeApps, keepAwake as desktopHolds } from "../inhibit/index.ts";
-import { type HoldingApp, type KeepAwakeRuntime, type KeepAwakeSource, type RunRef, type RunSource, startKeepAwake } from "../keepawake/index.ts";
+import {
+  type HoldingApp,
+  type KeepAwakeRuntime,
+  type KeepAwakeSource,
+  KeptStore,
+  keptFile,
+  type RunRef,
+  type RunSource,
+  startKeepAwake,
+} from "../keepawake/index.ts";
 import { type Notifications, SHELL_SENDER } from "../notifications/index.ts";
 import { hasLidSwitch, powerOffReason } from "../power/index.ts";
 import type { Entry } from "../shared/app-entries/index.ts";
@@ -94,6 +103,12 @@ function holdingApps(installedApp: (appId: string) => Entry | undefined): Holdin
   return apps.map((app) => ({ name: app.name, reason: app.reason, icon: (app.appId && installedApp(app.appId)?.icon) || null }));
 }
 
+/** Its on-state, kept for this login session so a shell restart finds it on (keepawake/kept.ts, D1490). */
+function keptStore(): KeptStore | null {
+  const path = keptFile(process.env);
+  return path ? new KeptStore(path) : null;
+}
+
 function wire(needs: KeepAwakeNeeds): KeepAwakeRuntime {
   const { compositor, look, desktops, guards, system, stores, notifications, basics, handoff, late } = needs;
   const devLid = process.env.DASHI_LID !== undefined && process.env.DASHI_LID !== "";
@@ -144,6 +159,8 @@ function wire(needs: KeepAwakeNeeds): KeepAwakeRuntime {
     },
     runs: runSource(basics.agentStore, handoff.handoffShell.service.runs),
     downloads: async () => (await late.peek("agents")?.downloads()) ?? null,
+    kept: keptStore(),
+    log: said,
   });
 }
 

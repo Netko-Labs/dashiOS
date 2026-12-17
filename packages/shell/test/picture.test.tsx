@@ -55,7 +55,7 @@ test("an icon by path is handed over as it is, and the generic icon stands in wh
   expect(drawn.images()[0]?.props).toMatchObject({ src: "/opt/app/icon.xpm", onError: true });
   await drawn.fails();
   // The generic icon (IC-1): Dashi's tile for an app with no icon of its own, its picture from the icon engine.
-  expect(drawn.images().map((image) => String(image.props?.src))).toEqual([expect.stringContaining("/dashi/icons/generic-light-solid-off-")]);
+  expect(drawn.images().map((image) => String(image.props?.src))).toEqual([expect.stringContaining("/dashi/icons/generic-light-solid-tile-")]);
   drawn.root.unmount();
 });
 

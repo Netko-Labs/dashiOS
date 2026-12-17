@@ -9,6 +9,7 @@
 import { View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import { Appearance, LOCK_SCREEN, loginColors } from "../theme/index.ts";
+import { AccessBead, type AccessChoices, type AccessSwitch } from "./access.tsx";
 import { InkClock, inkClockTop } from "./clock.tsx";
 import { SignInMiddle } from "./middle.tsx";
 import { PeopleList, type Person } from "./people.tsx";
@@ -40,6 +41,10 @@ export interface LoginScreenProps {
   chosen?: string | null;
   onChoose?: (key: string) => void;
   onPower?: (what: PowerAction) => void;
+  /** Accessibility's bead (D1164): what it holds now, a change to it, and the switches that act here; the host decides what a change does. */
+  access?: { choices: AccessChoices; onChange: (change: Partial<AccessChoices>) => void; switches?: readonly AccessSwitch[] };
+  /** Reduce Transparency: the sheet solid (LK-12). */
+  solid?: boolean;
   mode?: "light" | "dark";
 }
 
@@ -66,7 +71,7 @@ export function LoginScreen(props: LoginScreenProps): ReactNode {
   return (
     <Appearance dark={mode === "dark"}>
       <View testID="login-screen" onLayout={measure} style={{ flex: 1 }}>
-        <SignInSheet mode={mode} colors={colors} frosted>
+        <SignInSheet mode={mode} colors={colors} frosted solid={props.solid === true}>
           {size.height > 0 ? (
             <>
               <View style={{ position: "absolute", left: 0, right: 0, top: inkClockTop(reach.clockTop * size.height), alignItems: "center" }}>
@@ -84,10 +89,27 @@ export function LoginScreen(props: LoginScreenProps): ReactNode {
                   below={props.below}
                 />
               </View>
-              {/* Tab goes from the field to power, then the people (LK-5): the tree is in that order. */}
-              {props.onPower ? (
-                <View style={{ position: "absolute", right: reach.beadInset, bottom: reach.beadInset }}>
-                  <PowerBead onPower={props.onPower} colors={colors} />
+              {/* Tab goes from the field to Accessibility, power, then the people (LK-5): the tree is in that order. */}
+              {props.onPower || props.access ? (
+                <View
+                  style={{
+                    position: "absolute",
+                    right: reach.beadInset,
+                    bottom: reach.beadInset,
+                    flexDirection: "row",
+                    alignItems: "flex-end",
+                    gap: reach.beadGap,
+                  }}
+                >
+                  {props.access ? (
+                    <AccessBead
+                      choices={props.access.choices}
+                      onChange={props.access.onChange}
+                      colors={colors}
+                      {...(props.access.switches ? { switches: props.access.switches } : {})}
+                    />
+                  ) : null}
+                  {props.onPower ? <PowerBead onPower={props.onPower} colors={colors} /> : null}
                 </View>
               ) : null}
               {props.people && props.onChoose ? (

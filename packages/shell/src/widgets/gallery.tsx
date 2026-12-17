@@ -14,7 +14,7 @@
  * editing isn't choosing, D767).
  */
 
-import { CLEAR, Frosted, pill, RADIUS, SHADOW, SPACE, Switch, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { CLEAR, Frosted, pill, RADIUS, SHADOW, SPACE, Switch, useColors, useTextScale, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { glyph } from "../shared/inks/index.ts";
 import { wearsWords } from "./catalog.ts";
@@ -52,6 +52,7 @@ const ROW = { height: 32, dot: 7, dotEdge: 1.2 } as const;
 function ListRow({ info, chosen, onPress }: { info: WidgetInfo; chosen: boolean; onPress: () => void }) {
   const { colours } = useWidgetEnv();
   const colors = useColors();
+  const { type } = useTextScale();
   const words = chosen ? colors.onSelection : colours.text.ink;
   return (
     <View
@@ -81,11 +82,11 @@ function ListRow({ info, chosen, onPress }: { info: WidgetInfo; chosen: boolean;
         }}
       />
       <View style={{ flex: 1 }}>
-        <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: words }}>
+        <Text numberOfLines={1} style={{ fontSize: type.body.size, color: words }}>
           {info.name}
         </Text>
       </View>
-      <Text style={{ fontSize: TYPE.panel.detail.size, color: chosen ? words : colours.text.secondary }}>{sizeRange(info.sizes)}</Text>
+      <Text style={{ fontSize: type.panel.detail.size, color: chosen ? words : colours.text.secondary }}>{sizeRange(info.sizes)}</Text>
     </View>
   );
 }
@@ -111,11 +112,12 @@ export interface GalleryProps {
 }
 
 export function Gallery({ infos, chosen, onChoose, sizeAt, onAdd, mayGoOnAir, fit = { width: GALLERY.width, list: GALLERY.list } }: GalleryProps) {
+  const { type } = useTextScale();
   const { colours } = useWidgetEnv();
   const info = infos.find((each) => each.kind === chosen) ?? null;
   const section = (title: string) => (
     <View style={{ marginTop: SPACE.gap, marginBottom: SPACE.xs, marginLeft: SPACE.xs }}>
-      <Text style={{ fontSize: TYPE.widget.small.size, fontWeight: WEIGHT.semibold, color: colours.text.secondary }}>{title}</Text>
+      <Text style={{ fontSize: type.widget.small.size, fontWeight: WEIGHT.semibold, color: colours.text.secondary }}>{title}</Text>
     </View>
   );
   const rows = (list: readonly WidgetInfo[]) =>
@@ -151,18 +153,19 @@ function Detail({
   onAdd: GalleryProps["onAdd"];
   mayGoOnAir?: GalleryProps["mayGoOnAir"];
 }) {
+  const { type } = useTextScale();
   const { colours } = useWidgetEnv();
   const previews = previewSizes(info);
   return (
     <View style={{ flex: 1, flexDirection: "column", gap: SPACE.gap }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.m }}>
         <Svg markup={glyph(info.glyph)} size={14} color={info.colour ? colours.mark[info.colour] : colours.text.ink} />
-        <Text style={{ fontSize: TYPE.widget.small.size, fontWeight: WEIGHT.semibold, color: colours.text.ink }}>{info.name.toUpperCase()}</Text>
+        <Text style={{ fontSize: type.widget.small.size, fontWeight: WEIGHT.semibold, color: colours.text.ink }}>{info.name.toUpperCase()}</Text>
         <View style={{ flex: 1 }} />
-        <Text style={{ fontSize: TYPE.panel.detail.size, color: colours.text.secondary }}>{wearsWords(info)}</Text>
+        <Text style={{ fontSize: type.panel.detail.size, color: colours.text.secondary }}>{wearsWords(info)}</Text>
         {info.colour ? <View style={{ width: ROW.dot, height: ROW.dot, borderRadius: pill(ROW.dot), backgroundColor: colours.mark[info.colour] }} /> : null}
       </View>
-      <Text style={{ fontSize: TYPE.body.size, lineHeight: TYPE.panel.name.line, color: colours.text.ink }}>{`${info.blurb}. Press a size to add it.`}</Text>
+      <Text style={{ fontSize: type.body.size, lineHeight: type.panel.name.line, color: colours.text.ink }}>{`${info.blurb}. Press a size to add it.`}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACE.button }}>
         {previews.map((size, at) => (
           <View key={size} testID={`add:${info.kind}:${size}`} onPress={() => onAdd(info, size)} style={{ flexDirection: "column", gap: SPACE.s }}>
@@ -182,7 +185,7 @@ function Detail({
               />
             ) : null}
             <WidgetTile kind={info.kind} size={size} width={span(SPANS[size].cols)} height={span(SPANS[size].rows)} air={false} solid />
-            <Text style={{ fontSize: TYPE.panel.detail.size, color: colours.text.secondary }}>{sizeWord(size)}</Text>
+            <Text style={{ fontSize: type.panel.detail.size, color: colours.text.secondary }}>{sizeWord(size)}</Text>
           </View>
         ))}
       </View>
@@ -193,14 +196,15 @@ function Detail({
 
 /** Weather's "May go on air", off by default: the kit's Switch in the inks look (on in the accent, CO-11). */
 function OnAirRow({ on, set }: { on: boolean; set(on: boolean): void }) {
+  const { type } = useTextScale();
   const { colours } = useWidgetEnv();
   return (
     <View
       style={{ flexDirection: "row", alignItems: "center", gap: SPACE.inset, paddingTop: SPACE.gap, borderTopWidth: 1, borderColor: colours.text.hairline }}
     >
       <View style={{ flex: 1, flexDirection: "column" }}>
-        <Text style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.semibold, color: colours.text.ink }}>May go on air</Text>
-        <Text style={{ fontSize: TYPE.secondary.size, color: colours.text.secondary }}>
+        <Text style={{ fontSize: type.body.size, fontWeight: WEIGHT.semibold, color: colours.text.ink }}>May go on air</Text>
+        <Text style={{ fontSize: type.secondary.size, color: colours.text.secondary }}>
           When rain starts within 15 minutes, Weather may take the tally for up to 2 minutes. Off unless you turn it on.
         </Text>
       </View>

@@ -1,10 +1,7 @@
-//! The IPC's golden fixtures (H9): one request and one reply per method, and
-//! one of each event, each read into its Rust type and written back out of
-//! it, so what lands in test/fixtures/ipc/ is what the compositor's types
-//! accept and send (params with the fields left out absent, as the shell
-//! sends them). The shell's tests parse every one with its shapes
-//! (packages/shell/test/compositor-contract.test.ts). `cargo test` rewrites
-//! the files when they differ, and fails until the new ones are committed.
+//! The IPC's golden fixtures (H9): a request and a reply per method and one of each event, read into
+//! its Rust type and written back out, so test/fixtures/ipc/ holds what the compositor's types accept
+//! and send (params' left-out fields absent). The shell's tests parse them with its shapes (packages/
+//! shell/test/compositor-contract.test.ts); `cargo test` rewrites them, failing until committed.
 
 use std::collections::BTreeMap;
 
@@ -12,7 +9,7 @@ use serde::{Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 
 use super::{
-    methods::{agents::*, capture::*, chrome::*, screens::*, spaces::*, windows::*},
+    methods::{agents::*, capture::*, chrome::*, freeze::*, screens::*, spaces::*, windows::*},
     protocol::*,
     table::METHODS,
 };
@@ -22,7 +19,7 @@ use crate::{
     keys::{HeldKeysParams, KeyboardParams, KeymapParams, TypeText},
     outputs::{MirrorParams, OutputsConfig},
     render::{
-        depth::WindowStyle,
+        depth::{WindowRings, WindowStyle},
         glass::{GlassClients, GlassParams, GlassReply, GlassStyleParams},
         mask::CaptureMask,
     },
@@ -109,7 +106,7 @@ fn windows_and_screens(into: &mut BTreeMap<&'static str, Value>) {
     example!(into, "hide", OneWindow, one.clone(), Done, none.clone());
     example!(into, "suspend", Switch, switch.clone(), Done, none.clone());
     example!(into, "frame", FrameParams, json!({ "window": 7, "x": 0, "y": 30, "width": 731, "height": 884, "tiled": true }), Done, none.clone());
-    example!(into, "place", Place, json!({ "window": 7, "x": 100, "y": 80, "space": 1 }), Done, none.clone());
+    example!(into, "place", Place, json!({ "window": 7, "x": 100, "y": 80, "space": 1, "rise": { "x": 640, "y": 860, "width": 48, "height": 48 } }), Done, none.clone());
     example!(into, "fullscreen", Switch, switch, Done, none.clone());
     example!(into, "send-keys", SendKeys, json!({ "window": 7, "chord": "ctrl+shift+z" }), Done, none.clone());
     example!(into, "animation-target", AnimationTargets, json!({ "targets": [{ "window": 7, "rect": { "x": 600, "y": 860, "width": 48, "height": 48 } }, { "window": 8, "rect": null }] }), Done, none.clone());
@@ -134,9 +131,10 @@ fn windows_and_screens(into: &mut BTreeMap<&'static str, Value>) {
 #[rustfmt::skip]
 fn chrome_and_spaces(into: &mut BTreeMap<&'static str, Value>) {
     let none = json!({});
-    let spaces = json!({ "count": 3, "current": 1 });
-    example!(into, "chrome", Chrome, json!({ "dark": true, "radius": 12, "reduceMotion": false }), Done, none.clone());
+    let spaces = json!({ "count": 3, "current": 1, "rows": [{ "screen": null, "spaces": [0, 1, 2], "current": 1 }] });
+    example!(into, "chrome", Chrome, json!({ "dark": true, "radius": 12, "reduceMotion": false, "row": 57 }), Done, none.clone());
     example!(into, "window-style", WindowStyle, json!({ "shadow": { "focused": [{ "y": 18, "blur": 40, "spread": -8, "alpha": 0.38 }] }, "edge": { "color": "#0000002b", "width": 1, "filled": false }, "ring": { "on": false }, "fade": 150 }), Done, none.clone());
+    example!(into, "window-rings", WindowRings, json!({ "rings": [{ "window": 7, "color": "#CE1FC1", "width": 2.5 }] }), Done, none.clone());
     example!(into, "glass", GlassParams, json!({ "namespace": "dashi.launcher", "panes": [{ "rect": { "x": 0, "y": 0, "width": 680, "height": 412 }, "radius": 16, "blur": 30, "saturation": 1.6, "tint": "#f5f5f7b3", "noise": 0.02, "xray": false, "brightness": 1.05, "floor": { "ink": "#6e6e73", "ratio": 4.5 } }] }), GlassReply, json!({ "frosted": true }));
     example!(into, "glass-style", GlassStyleParams, crate::render::glass::style::tests::example("frosted"), GlassReply, json!({ "frosted": true }));
     example!(into, "glass-clients", GlassClients, json!({ "others": true, "deny": ["/usr/bin/foot"] }), Done, none.clone());
@@ -145,14 +143,15 @@ fn chrome_and_spaces(into: &mut BTreeMap<&'static str, Value>) {
     example!(into, "keymap", KeymapParams, json!({ "apps": { "terminal": ["foot"] }, "tapMs": 300, "holdMs": 700, "rules": [{ "when": "super+space", "bind": "launcher", "armsAfterTap": true }, { "when": "super+c", "app": "terminal", "send": "ctrl+shift+c" }], "afterTap": [{ "when": "letter", "bind": "type" }], "locked": [{ "when": "super+a", "send": "ctrl+a" }, { "when": "super+*", "swallow": true }] }), Done, none.clone());
     example!(into, "bars", Bars, json!({ "show": true, "output": "eDP-1" }), Done, none.clone());
     example!(into, "edges", Edges, json!({ "bottom": 4, "output": "eDP-1" }), Inside, json!({ "inside": false }));
-    example!(into, "layout", Layout, json!({ "zones": [{ "area": { "x": 0, "y": 30, "width": 8, "height": 884 }, "frame": { "x": 0, "y": 30, "width": 731, "height": 884 } }], "dwellMs": 150, "preview": { "level": "thin", "radius": 10, "inset": 6 } }), Done, none.clone());
+    example!(into, "layout", Layout, json!({ "zones": [{ "area": { "x": 0, "y": 30, "width": 8, "height": 884 }, "frame": { "x": 0, "y": 30, "width": 731, "height": 884 }, "label": "Left half", "keys": "⌃❖←" }], "dwellMs": 150, "preview": { "level": "thin", "radius": 10, "inset": 6, "ghost": { "veil": "#8B00E733", "rim": "#8B00E7" } } }), Done, none.clone());
     example!(into, "gestures", Gestures, json!({ "swipe": [3] }), Done, none.clone());
     example!(into, "idle", Idle, json!({ "timeouts": [120, 300] }), Done, none.clone());
     example!(into, "keyboard", KeyboardParams, json!({ "layout": "us,de", "variant": "", "options": "", "repeatRate": 30, "repeatDelay": 400 }), Done, none.clone());
     example!(into, "input", InputParams, json!({ "touchpad": { "tap": true, "naturalScroll": true, "accelSpeed": 0.3, "clickMethod": "clickfinger", "scrollSpeed": 1.5, "off": false, "offWithMouse": true }, "mouse": { "accelProfile": "flat" } }), Done, none.clone());
     example!(into, "pointers", Nothing, none.clone(), Pointers, json!({ "touchpad": true, "mouse": false }));
     example!(into, "spaces", SpacesParams, json!({ "count": 3, "follow": true, "quiet": [2] }), SpacesAnswer, spaces.clone());
-    example!(into, "space-add", SpaceAdd, json!({ "at": 1 }), SpacesAnswer, json!({ "count": 4, "current": 2, "space": 1 }));
+    example!(into, "space-add", SpaceAdd, json!({ "at": 1, "screen": "eDP-1" }), SpacesAnswer, json!({ "count": 4, "current": 2, "space": 1 }));
+    example!(into, "space-layout", SpaceLayout, json!({ "spaces": [{ "from": [0], "screen": "eDP-1" }, { "from": [0], "screen": "HDMI-A-1" }] }), SpacesAnswer, spaces.clone());
     example!(into, "space-remove", OneSpace, json!({ "space": 2 }), SpacesAnswer, json!({ "count": 2, "current": 1 }));
     example!(into, "space-switch", SpaceSwitch, json!({ "space": 1, "progress": 0.4 }), SpacesAnswer, spaces);
     example!(into, "space-move", SpaceMove, json!({ "window": 7, "space": 2 }), Done, none.clone());
@@ -170,6 +169,9 @@ fn agents(into: &mut BTreeMap<&'static str, Value>) {
     example!(into, "applet-clients", AppletClientsParams, json!({ "applets": [{ "pid": 4300, "layerShell": true }] }), Done, none.clone());
     example!(into, "ipc-clients", super::grants::IpcClients, json!({ "clients": [{ "pid": 4400, "methods": ["windows", "focus"] }] }), Done, none.clone());
     example!(into, "agent-input", AgentInput, json!({ "window": 7, "label": "Claude", "pointer": { "x": 120, "y": 40 }, "action": "click", "button": "left", "keys": [{ "text": "hi" }, { "name": "Return" }], "borrow": { "idleMs": 3000 } }), Done, none.clone());
+    example!(into, "freeze", FreezeParams, json!({ "without": ["dashi.capture-card"], "timeoutMs": 60000 }), Held, json!({ "id": 3, "screens": [{ "name": "eDP-1", "frame": { "x": 0, "y": 0, "width": 1097, "height": 686 }, "scale": 1.75 }], "windows": [{ "id": 7, "frame": { "x": 100, "y": 80, "width": 800, "height": 600 }, "shadow": { "x": 52, "y": 32, "width": 896, "height": 696 } }], "bytes": 16467200 }));
+    example!(into, "thaw", ThawParams, json!({ "id": 3 }), Done, none.clone());
+    example!(into, "frozen-pixels", FrozenPixelsParams, json!({ "frozen": 3, "x": 410.5, "y": 220.25, "size": 3 }), Pixels, json!({ "width": 3, "height": 3, "rgb": [16777215, 16777215, 15263976, 16777215, 16777215, 15263976, 0, 0, 0] }));
     example!(into, "capture-mask", CaptureMask, json!({ "client": "agent", "windows": [9], "rects": [{ "window": 7, "x": 10, "y": 20, "width": 200, "height": 30 }], "layers": ["dashi.agent-consent"], "pids": [4500], "popups": [7] }), Done, none.clone());
     example!(into, "input-origin", OriginParams, json!({ "namespace": "dashi.agent-consent" }), Origin, json!({ "person": 250, "agent": null }));
     example!(into, "snippets", Snippets, json!({ "keywords": [";sig", ";addr"] }), Done, none.clone());
@@ -213,6 +215,7 @@ fn events() -> Vec<Event> {
         Event::Pointers { pointers: Pointers { touchpad: true, mouse: true } },
         Event::SessionChanged,
         Event::Lock { locked: true },
+        Event::Thawed { id: 3, reason: crate::render::frozen::Ending::Timeout },
         Event::ScreenCapture { active: true },
         Event::GlassTone { namespace: "dashi.launcher".into(), tone: "#7a8c9e".into() },
         Event::PersonInput { window: None },
@@ -221,7 +224,7 @@ fn events() -> Vec<Event> {
         Event::OverviewKey { key: "Escape".into() },
         Event::overview_drag(7, 300.0, 200.0, false),
         Event::overview_drag(7, 320.0, 210.0, true),
-        Event::space(1, 0, 3),
+        Event::space(1, 0, 3, vec![SpaceRow { screen: Some("eDP-1".into()), spaces: vec![0, 1], current: 1 }, SpaceRow { screen: Some("HDMI-A-1".into()), spaces: vec![2], current: 2 }], Some("eDP-1".into())),
         Event::EdgeHold { edge: ScreenEdge::Left, output: "eDP-1".into(), window: 7, count: 1, preview: true },
         swipe(SwipePhase::Begin { fingers: 3 }),
         swipe(SwipePhase::Update { dx: -12.5, dy: 0.0 }),

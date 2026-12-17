@@ -57,7 +57,7 @@ export async function runAction(action: ActionDef, args: Args, origin: Origin, d
     if (decision === "reveal" && action.place) {
       deps.reveal(action.place);
       deps.log({ tool, outcome: "opened" });
-      return { ok: true, text: `${action.title} is open in System Settings.` };
+      return { ok: true, text: `${action.title} is open in Settings.` };
     }
     if (decision === "present") {
       // Checked first: a link with arguments that don't fit says so, and runs nothing.

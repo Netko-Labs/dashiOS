@@ -12,6 +12,7 @@ pub(crate) mod agent_keys;
 mod agent_pointer;
 pub(crate) mod applets;
 mod child;
+mod hold;
 pub(crate) mod idle;
 pub(crate) mod lock;
 // Agents (0.4.0, secrets): whose presses were whose.

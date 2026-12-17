@@ -29,7 +29,8 @@ export class FullscreenBars {
 
   constructor(
     private readonly compositor: BarsCompositor,
-    private readonly barHeight: number,
+    /** The bar's row now: it follows the text size (D1252). */
+    private readonly barHeight: () => number,
   ) {}
 
   /** Follows the compositor's events; returns a stop function. */
@@ -73,7 +74,7 @@ export class FullscreenBars {
     if (this.out !== undefined) return;
     this.out = output ?? "";
     await this.ask({ show: true, ...(output === undefined ? {} : { output }) });
-    await this.ask({ top: this.barHeight });
+    await this.ask({ top: this.barHeight() });
   }
 
   private async hide(): Promise<void> {

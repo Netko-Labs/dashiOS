@@ -84,7 +84,13 @@ export const INPUT_METHOD = { engine: literal(...INPUT_METHODS) };
 export const APPEARANCE = {
   cornerRadius: literal(...CORNER_NAMES),
   reduceMotion: REDUCE_MOTION,
+  /** Every caret blinks (D1530, D1532); off, steady. */
+  blinkCaret: bool(),
   reduceTransparency: bool(),
+  /** Every glass and every card keeps a 3:1 edge (D1162). */
+  increaseContrast: bool(),
+  /** Every switch shows a mark (a bar when on, a ring when off) and a tile's knob that is on a tick (D1164, D1251). */
+  wordsAndShapes: bool(),
   glassForApps: bool(),
   /** Other apps' icons on Dashi's milk, or as they are (IC-8). */
   otherIcons: literal("glass", "as-is"),
@@ -134,6 +140,7 @@ export const SPACES = {
   names: spaceNames,
   switchOnActivate: bool(),
   fullscreenDesktop: bool(),
+  perScreen: bool(),
 };
 
 export type TouchpadSettings = SectionOf<typeof TOUCHPAD>;

@@ -1,6 +1,6 @@
 /**
  * Sources… (flows/store row 13, with the owner's decisions of 16 Nov): where
- * the Store looks, in the order it prefers them when two have the same app:
+ * Packages looks, in the order it prefers them when two have the same app:
  * Flathub, Fedora, Dashi, Terra, RPM Fusion when it is there, and each COPR
  * the person enabled by hand, labelled with its owner/project and "Community
  * build, not reviewed by Fedora". Fedora and Dashi are always on; the others
@@ -79,7 +79,7 @@ export function SourcesSheet({ onClose }: { onClose: () => void }) {
       buttons={[{ label: "Done", testID: "sources-sheet:done", kind: "primary", cancel: true, onPress: onClose }]}
     >
       <Text style={{ fontSize: TYPE.secondary.size, color: colors.textMuted }}>
-        Where the Store looks, in the order it prefers them when two have the same app.
+        Where Packages looks, in the order it prefers them when two have the same app.
       </Text>
       <ScrollView style={{ maxHeight: LIST_MOST, flexDirection: "column", borderRadius: RADIUS.card, borderWidth: 1, borderColor: colors.separator }}>
         {sources.map((source) => (

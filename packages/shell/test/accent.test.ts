@@ -38,6 +38,19 @@ describe("the accent's setting", () => {
     expect(parseFlags('{"accent":"#da4482"}')).toEqual({ dnd: false, dark: false, night: false });
     expect(parseFlags('{"accent":"kombu"}')).toEqual({ dnd: false, dark: false, night: false });
   });
+
+  test("Increase contrast rides the same file, so every app's process paints from it (D1162); off is no key", () => {
+    expect(parseFlags('{"contrast":true}')).toEqual({ dnd: false, dark: false, night: false, contrast: true });
+    expect(parseFlags('{"contrast":"yes"}')).toEqual({ dnd: false, dark: false, night: false });
+    const flags = new FlagsStore(null);
+    let heard = 0;
+    flags.subscribe(() => heard++);
+    flags.set({ contrast: true });
+    flags.set({ contrast: true });
+    expect([flags.getSnapshot().contrast, heard]).toEqual([true, 1]);
+    flags.set({ contrast: undefined });
+    expect(["contrast" in flags.getSnapshot(), heard]).toEqual([false, 2]);
+  });
 });
 
 describe("what the accent reaches", () => {

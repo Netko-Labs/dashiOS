@@ -27,6 +27,11 @@ export interface SystemSnapshot {
 const POWER_DEBOUNCE_MS = 250;
 
 export const INTERVALS = { battery: 30_000, network: 10_000, volume: 3000 } as const;
+/**
+ * On battery the network is read this seldom (each read is one or two `nmcli` runs, ~20 ms of CPU each): only a
+ * Wi-Fi signal's bars change between reads, and `nmcli monitor` still says at once when it joins or drops (D1345).
+ */
+export const NETWORK_ON_BATTERY_MS = 60_000;
 
 /** A burst of NetworkManager events is one refresh. */
 const NETWORK_DEBOUNCE_MS = 400;
@@ -51,6 +56,8 @@ export class SystemStore {
   private snapshot: SystemSnapshot = { battery: null, network: null, volume: null };
   private readonly listeners = new Set<() => void>();
   private stops: Array<() => void> = [];
+  /** The network's poll and its pace now (`pollNetwork`). */
+  private networkPoll: { timer: ReturnType<typeof setInterval>; every: number } | null = null;
   /** Counts reads per value so a slow, older read cannot overwrite a newer one. */
   private readonly reads: Record<keyof SystemSnapshot, number> = { battery: 0, network: 0, volume: 0 };
 
@@ -77,7 +84,12 @@ export class SystemStore {
       this.stops.push(() => clearInterval(timer));
     };
     every(INTERVALS.battery, () => this.refresh("battery"));
-    every(INTERVALS.network, () => this.refresh("network"));
+    void this.refresh("network");
+    this.pollNetwork();
+    this.stops.push(() => {
+      clearInterval(this.networkPoll?.timer);
+      this.networkPoll = null;
+    });
     const { followVolume } = this.sources;
     if (followVolume) {
       void this.refresh("volume");
@@ -130,7 +142,16 @@ export class SystemStore {
     // re-renders on every new object.
     if (JSON.stringify(this.snapshot[key]) === JSON.stringify(value)) return;
     this.snapshot = { ...this.snapshot, [key]: value };
+    if (key === "battery" && this.networkPoll) this.pollNetwork();
     for (const listener of this.listeners) listener();
+  }
+
+  /** Poll the network at the pace for the power source now: seldom on battery (`NETWORK_ON_BATTERY_MS`). */
+  private pollNetwork(): void {
+    const every = this.snapshot.battery?.state === "discharging" ? NETWORK_ON_BATTERY_MS : INTERVALS.network;
+    if (this.networkPoll?.every === every) return;
+    clearInterval(this.networkPoll?.timer);
+    this.networkPoll = { timer: setInterval(() => void this.refresh("network"), every), every };
   }
 }
 

@@ -84,6 +84,8 @@ export interface ArrangeContext {
   desktops: FullscreenDesktopsHook | null;
   /** The Space an agent's window opens on (agents/desktop/elsewhere.ts); null for the usual one. */
   elsewhere: ((window: Placing) => Promise<number | null>) | null;
+  /** The Dock tile a new window rises out of (M2); null without one. */
+  riseFrom?: ((window: Placing) => Rect | null) | null;
   outputs: readonly Output[];
   arranged: ReadonlyMap<number, Arranged>;
   /** The frame each full-screen window had before: given back when it leaves. */

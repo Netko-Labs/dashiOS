@@ -1,10 +1,10 @@
 /**
- * The launcher's Store (store-v2 L15, L16): "Store" in the launcher opens a
+ * The launcher's Packages scope (store-v2 L15, L16): "Get Add-ons" in the launcher opens a
  * scope of Dashi's add-ons (launcher extensions first, then menu bar
  * applets, then what is installed), and an add-on installs without leaving.
  * ↩ on one that isn't installed asks in place, in one line that says what it
  * adds and what it can reach (D328: the launcher's question, not the
- * Store's sheet; Return again gets it), and "Find in the Store" opens the Store
+ * Packages' sheet; Return again gets it), and "Find in Packages" opens the Packages
  * window on the words for apps. A grant is the person's own press: agents
  * never reach this scope (it is the person's launcher).
  */
@@ -17,13 +17,13 @@ import type { AddOns } from "./add-ons.ts";
 
 export const STORE_ADDRESS = "dashi://store/add-ons";
 
-/** The Store's glyph: a bag (16-unit grid). */
+/** Packages' glyph: a bag (16-unit grid). */
 export const STORE_GLYPH =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3 5.4h10l-.8 8.2H3.8zM5.6 5.4V4.2a2.4 2.4 0 0 1 4.8 0v1.2" stroke="#000" stroke-width="1.4" fill="none" stroke-linejoin="round"/></svg>';
 
 export interface StoreScopeDeps {
   addOns: Pick<AddOns, "subscribe" | "getSnapshot" | "refresh" | "status" | "install">;
-  /** Opens the Store window on a search (apps live there). */
+  /** Opens the Packages window on a search (apps live there). */
   openStore(query: string): void;
 }
 
@@ -58,7 +58,7 @@ function row(entry: StoreApplet, state: "get" | "installed" | "update" | "busy")
   return { id: `addon:${entry.manifest.id}`, title: entry.manifest.name, detail, kind, icon: { glyph: STORE_GLYPH }, action: { kind: "scope", verb: "show" } };
 }
 
-/** The scope's rows for what is typed: extensions, applets, installed; and a row to look for apps in the Store window. */
+/** The scope's rows for what is typed: extensions, applets, installed; and a row to look for apps in the Packages window. */
 export function storeSections(deps: StoreScopeDeps, query: string): Section[] {
   const { entries, installing } = deps.addOns.getSnapshot();
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -74,7 +74,7 @@ export function storeSections(deps: StoreScopeDeps, query: string): Section[] {
     {
       id: "store:extensions",
       title: "Launcher extensions",
-      aside: "from the Store",
+      aside: "from Packages",
       rows: fresh.filter((each) => showsOf(each.manifest).includes("launcher")).map((each) => row(each, stateOf(each))),
     },
     {
@@ -86,7 +86,7 @@ export function storeSections(deps: StoreScopeDeps, query: string): Section[] {
   ].filter((section) => section.rows.length > 0);
   const find: Row = {
     id: "store:find",
-    title: query.trim() ? `Find “${query.trim()}” in the Store` : "Open the Store",
+    title: query.trim() ? `Find “${query.trim()}” in Packages` : "Open Packages",
     kind: "Apps",
     icon: { glyph: STORE_GLYPH },
     action: { kind: "scope", verb: "find" },
@@ -100,9 +100,9 @@ export function storeScope(deps: StoreScopeDeps): LauncherScope {
   return {
     id: "store",
     address: STORE_ADDRESS,
-    chip: { title: "Store", icon: { glyph: STORE_GLYPH } },
+    chip: { title: "Packages", icon: { glyph: STORE_GLYPH } },
     placeholder: "Search add-ons",
-    // Read again each time the scope opens: the Store window may have got or removed one since.
+    // Read again each time the scope opens: the Packages window may have got or removed one since.
     subscribe: (listener) => {
       void deps.addOns.refresh().catch(() => {});
       return deps.addOns.subscribe(listener);
@@ -115,9 +115,9 @@ export function storeScope(deps: StoreScopeDeps): LauncherScope {
       if (!entry) return [];
       const status = deps.addOns.status(entry).kind;
       if (status === "get" || status === "update") {
-        return [verb("get", status === "get" ? "Get" : "Update", { key: KEYS.primary, confirm: getQuestion(entry) }), verb("show", "Show in the Store")];
+        return [verb("get", status === "get" ? "Get" : "Update", { key: KEYS.primary, confirm: getQuestion(entry) }), verb("show", "Show in Packages")];
       }
-      return [verb("show", "Show in the Store", { key: KEYS.primary })];
+      return [verb("show", "Show in Packages", { key: KEYS.primary })];
     },
     hints(row) {
       if (row?.id === "store:find") return [{ keys: KEYS.primary, label: "Open" }];
@@ -144,11 +144,11 @@ export function storeScope(deps: StoreScopeDeps): LauncherScope {
   };
 }
 
-/** "Store" in the launcher: the registry's `store` source; choosing it enters the scope in place. */
+/** "Get Add-ons" in the launcher: the registry's `store` source; choosing it enters the scope in place. */
 export function storeSource(open: (ctx: ActionContext) => void): ActionSource {
   const action: ActionDef = {
     address: STORE_ADDRESS,
-    // Not "Store": the launcher lists no command named as an app is, and the Store app is "Store" (launcher/lib/items.ts).
+    // Not "Packages": the launcher lists no command named as an app is, and the app is "Packages" (launcher/lib/items.ts).
     title: "Get Add-ons",
     description: "",
     properties: {},
@@ -157,12 +157,12 @@ export function storeSource(open: (ctx: ActionContext) => void): ActionSource {
     destructive: false,
     who: "person",
     source: "store",
-    keywords: { en: ["store", "add-ons", "addons", "extensions", "launcher extensions", "applets", "get", "install", "software"] },
+    keywords: { en: ["store", "packages", "add-ons", "addons", "extensions", "launcher extensions", "applets", "get", "install", "software"] },
     kind: "open",
     check: () =>
       ready(async (ctx) => {
         open(ctx);
-        return ok("The Store is open in the launcher.");
+        return ok("Packages is open in the launcher.");
       }),
   };
   return { id: "store", actions: () => [action] };

@@ -223,6 +223,8 @@ fn serve(
         cursor: data.cursor,
         only: None,
         decor_scale: None,
+        without: &[],
+        shadow: false,
     };
     let mut picture = match backend::capture(state, &view) {
         Ok(picture) => picture,

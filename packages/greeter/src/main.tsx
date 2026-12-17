@@ -11,6 +11,7 @@
 import { hostTextAntialiasing, TextSelectionLook } from "@dashi/ui";
 import { type NativeHostTransport, render, spawnNativeHost } from "@mirinjs/metal";
 import type { ReactElement } from "react";
+import { LoginAccess } from "./access.ts";
 import { noteHost } from "./display.ts";
 import { connectGreetd, Login, type LoginState } from "./greetd/index.ts";
 import { recall, remember } from "./memory.ts";
@@ -82,7 +83,11 @@ function surfaceOn(output: string | undefined, keyboard: boolean): NativeHostTra
   return host;
 }
 
-const greeter = <Greeter users={users} sessions={sessions} initialUser={initialUser} initialSession={initialSession} login={store} onPower={power} />;
+// Accessibility's bead (D1164): what it turns on is the login screen's own, for as long as it shows.
+const access = new LoginAccess().connect();
+const greeter = (
+  <Greeter users={users} sessions={sessions} initialUser={initialUser} initialSession={initialSession} login={store} onPower={power} access={access} />
+);
 
 /** A surface and the tree on it; closing ends the host. */
 interface Shown {

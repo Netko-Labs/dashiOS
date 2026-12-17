@@ -53,6 +53,8 @@ impl SessionLockHandler for Dashi {
         self.drop_input_method_grab();
         self.point_at_lock();
         self.overview = None;
+        // A held screen lets go: nothing of the session shows over the lock.
+        self.end_hold(Some(crate::render::frozen::Ending::Lock));
         self.ipc.emit(Event::Overview { active: false });
         self.ipc.emit(Event::Lock { locked: true });
     }

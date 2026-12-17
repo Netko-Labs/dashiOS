@@ -14,6 +14,9 @@ import type { CompositorWindow } from "../../compositor/index.ts";
 /** Per Space: the window it is the full-screen Desktop of, or null. */
 export type Slots = readonly (number | null)[];
 
+/** In a row's slots (controller.ts `withinRow`), a Space of another screen's row: neither a Desktop nor a way through. */
+export const ELSEWHERE = -1;
+
 /** How many Desktops there are, full-screen ones left out. */
 export const desktopCount = (slots: Slots): number => slots.filter((slot) => slot === null).length;
 
@@ -42,7 +45,7 @@ export function originOf(slots: Slots, from: number): number | null {
 /** Where the full-screen Desktop of a window from Desktop `origin` goes: right after it, after the ones from there already. */
 export function insertionPoint(slots: Slots, origin: number): number {
   let at = origin + 1;
-  while (at < slots.length && slots[at] !== null) at++;
+  while (at < slots.length && slots[at] !== null && slots[at] !== ELSEWHERE) at++;
   return at;
 }
 

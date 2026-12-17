@@ -16,9 +16,10 @@
 import { Svg, Text, View } from "@mirinjs/metal";
 import { createContext, useContext } from "react";
 import { CHECK } from "./glyphs.ts";
+import type { RowKeys } from "./menu-keys.ts";
 import { MENU } from "./menu-place.ts";
 import { Shortcut } from "./shortcut.tsx";
-import { CLEAR, lightColors, TYPE, useColors } from "./theme/index.ts";
+import { CLEAR, lightColors, useColors, useTextScale } from "./theme/index.ts";
 
 /** How a lit row is drawn: its fill, the words on it, and its shortcut's ink. */
 export interface MenuHighlight {
@@ -59,11 +60,28 @@ export interface MenuRowProps {
   destructive?: boolean;
   /** Tab can reach it (a window's menu; the menu bar's take the keys themselves). */
   focusable?: boolean;
+  /** The row's height: a menu's 26 (`MENU.row`), or a page that is a menu's list at its own pitch (Keep Awake's in Control Center, 34). */
+  height?: number;
   onHoverChange?: (over: boolean) => void;
   onPress?: () => void;
 }
 
-export function MenuRow({
+export function MenuRow(props: MenuRowProps) {
+  return <MenuRowView {...props} />;
+}
+
+/** A row's Tab stop, and the pointer and the keyboard over it: its menu's `RowKeys` when the menu takes the keyboard. */
+function rowFocus(rowKeys: RowKeys | undefined, focusable: boolean, onHoverChange: ((over: boolean) => void) | undefined) {
+  if (!rowKeys) return { focusable, ...(onHoverChange ? { onHoverChange } : {}) };
+  const { handle, onHoverChange: hover, ...keys } = rowKeys;
+  return { ...keys, focusable: focusable && keys.focusable, ref: handle, ...(focusable ? { onHoverChange: hover } : {}) };
+}
+
+/**
+ * A row as `MenuRow` draws it, and, in a menu that takes the keyboard, with its `RowKeys` (menu-keys.ts): the lit
+ * row is where the keyboard is, so such a row draws no ring of its own.
+ */
+export function MenuRowView({
   label,
   testID,
   keys,
@@ -75,24 +93,27 @@ export function MenuRow({
   lit,
   destructive = false,
   focusable = false,
+  height = MENU.row,
   onHoverChange,
   onPress,
-}: MenuRowProps) {
+  rowKeys,
+}: MenuRowProps & { rowKeys?: RowKeys }) {
   const colors = useColors();
   const look = menuHighlight(useContext(MenuHighlightContext), colors.selection, colors.onAccent);
   const shown = lit && !disabled;
   const ink = disabled ? colors.textDisabled : shown ? look.ink : destructive ? colors.error : colors.text;
   const keysInk = disabled ? colors.textDisabled : shown ? look.keysInk : colors.textMuted;
+  // Text size reaches menus (TY-3): a row's words and its height grow together.
+  const { type, at } = useTextScale();
   return (
     <View
       testID={testID}
-      focusable={focusable && !disabled}
+      {...rowFocus(rowKeys, focusable && !disabled, disabled ? undefined : onHoverChange)}
       accessibilityRole="menuitem"
       accessibilityState={{ disabled, selected: shown, ...(checked === undefined ? {} : { checked }) }}
-      {...(onHoverChange && !disabled ? { onHoverChange } : {})}
       {...(onPress ? { onPress } : {})}
       style={{
-        height: MENU.row,
+        height: at(height),
         // In a menu too tall for the window the rows scroll, never squeeze.
         flexShrink: 0,
         flexDirection: "row",
@@ -102,7 +123,7 @@ export function MenuRow({
         paddingHorizontal: MENU.inset,
         borderRadius: MENU.rowRadius,
         backgroundColor: shown ? look.fill : CLEAR,
-        focusRingColor: colors.focusRing,
+        focusRingColor: rowKeys ? CLEAR : colors.focusRing,
       }}
     >
       {/* The label gives way (an ellipsis) at the menu's widest; the shortcut never leaves the row. */}
@@ -118,7 +139,7 @@ export function MenuRow({
           </View>
         )}
         <View style={{ flexShrink: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: ink }}>
+          <Text numberOfLines={1} style={{ fontSize: type.body.size, color: ink }}>
             {label}
           </Text>
         </View>
@@ -130,7 +151,7 @@ export function MenuRow({
       )}
       {keys === undefined && detail !== undefined && (
         <View testID={`${testID}:detail`} style={{ flexShrink: 0 }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: keysInk }}>
+          <Text numberOfLines={1} style={{ fontSize: type.body.size, color: keysInk }}>
             {detail}
           </Text>
         </View>

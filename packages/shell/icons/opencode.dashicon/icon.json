@@ -2,30 +2,66 @@
   "format": "dashicon/1",
   "id": "dev.dashi.opencode",
   "name": "OpenCode",
-  "idea": "Code's two angle brackets, standing wide apart with nothing closed between them: open. Dashi's own sign, in teal, Store's.",
-  "system": "nyuhaku",
-  "tile": "teal",
+  "idea": "OpenCode's own frame with its grey block in the lower half, on Welcome's black-and-white tile: the frame ink by day and foam by night. Third-party: its maker's mark in v2 style (D1481).",
+  "system": "v2",
+  "colour": "overlay",
   "category": "agent",
-  "layers": [
+  "tile": {
+    "light": "milk",
+    "dark": "blackCoffee"
+  },
+  "shapes": [
     {
-      "name": "Brackets",
-      "glyph": [{ "line": [[408, 320], [256, 512], [408, 704]], "weight": 100 }, { "line": [[616, 320], [768, 512], [616, 704]], "weight": 100 }]
+      "path": "M717 768H307V256H717ZM614 358H410V666H614Z",
+      "fill": {
+        "light": "blackCoffee",
+        "dark": "foam"
+      },
+      "note": "OpenCode's frame (opencode.ai's favicon, 512 → 1024 at its centre)"
+    },
+    {
+      "rect": [410, 461, 614, 666],
+      "fill": {
+        "light": "steam",
+        "dark": "mocha"
+      },
+      "note": "its grey block"
     }
   ],
   "sizes": {
-    "16": {
-      "layers": [
+    "32": {
+      "shapes": [
         {
-          "name": "Brackets",
-          "glyph": [{ "line": [[6.6, 4.75], [4, 8], [6.6, 11.25]], "weight": 1.6 }, { "line": [[9.4, 4.75], [12, 8], [9.4, 11.25]], "weight": 1.6 }]
+          "path": "M22.5 24H9.5V8H22.5ZM19.25 11.25H12.75V20.75H19.25Z",
+          "fill": {
+            "light": "blackCoffee",
+            "dark": "foam"
+          }
+        },
+        {
+          "rect": [12.75, 14.5, 19.25, 20.75],
+          "fill": {
+            "light": "steam",
+            "dark": "mocha"
+          }
         }
       ]
     },
-    "32": {
-      "layers": [
+    "16": {
+      "shapes": [
         {
-          "name": "Brackets",
-          "glyph": [{ "line": [[13.25, 10], [8.5, 16], [13.25, 22]], "weight": 3 }, { "line": [[18.75, 10], [23.5, 16], [18.75, 22]], "weight": 3 }]
+          "path": "M11.5 12.5H4.5V3.5H11.5ZM9.75 5.25H6.25V10.75H9.75Z",
+          "fill": {
+            "light": "blackCoffee",
+            "dark": "foam"
+          }
+        },
+        {
+          "rect": [6.25, 7.75, 9.75, 10.75],
+          "fill": {
+            "light": "steam",
+            "dark": "mocha"
+          }
         }
       ]
     }

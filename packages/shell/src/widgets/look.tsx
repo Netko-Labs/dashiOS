@@ -76,7 +76,8 @@ export function cardColours(look: CardLook): CardColours {
   const house = { down: look.houseDown, onAir: look.air };
   return {
     paper: colours.paper,
-    value: colourOf(colours, look.colour, house),
+    // The one number is ink (D1106): the card's colour is on its glyph, its bars and its graphs, not on the digits.
+    value: text.ink,
     mark: colourOf(colours, look.colour, house, "mark"),
     disc: look.colour ? colours.disc[look.colour] : text.ink,
     onDisc: look.colour ? ON_COLOUR : colours.paper,

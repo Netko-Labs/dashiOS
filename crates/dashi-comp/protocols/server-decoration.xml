@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol name="server_decoration">
+  <copyright>
+    Copyright (c) Dashi contributors. MIT license.
+
+    Dashi's own definition, written clean room from the facts in Dashi's
+    docs/specs/kde-server-decoration.md (decisions.md D1284). It is not KDE's
+    file, which is LGPL-2.1-or-later and is never copied here: only the wire
+    interface is the same (the interface names and versions, the messages in
+    their order with their arguments, and the enum values), so that GTK,
+    which speaks it, is understood. The words are Dashi's.
+  </copyright>
+
+  <description summary="who draws a window's title bar">
+    The only way GTK 3 and GTK 4 ask a compositor to draw a window's title
+    bar: they ask for it for a window without a header bar of its own, and
+    say they draw their own for one with. dashi-comp serves it
+    (src/protocols/server_decoration.rs) with its own frame as the default.
+  </description>
+
+  <interface name="org_kde_kwin_server_decoration_manager" version="1">
+    <description summary="makes decoration objects">
+      A global. A client binds it, hears the default mode, and makes a
+      decoration object for each toplevel surface it shows.
+    </description>
+
+    <enum name="mode">
+      <entry name="None" value="0" summary="no title bar at all"/>
+      <entry name="Client" value="1" summary="the client draws its own"/>
+      <entry name="Server" value="2" summary="the compositor draws it"/>
+    </enum>
+
+    <request name="create">
+      <description summary="make a surface's decoration object">
+        One for each toplevel surface. dashi-comp sends the new object the
+        mode it starts in, the default, at once.
+      </description>
+      <arg name="id" type="new_id" interface="org_kde_kwin_server_decoration"/>
+      <arg name="surface" type="object" interface="wl_surface"/>
+    </request>
+
+    <event name="default_mode">
+      <description summary="the mode of a surface that asks nothing">
+        Sent when a client binds the global: the mode the compositor uses for
+        a surface that asks nothing. dashi-comp's is Server.
+      </description>
+      <arg name="mode" type="uint" enum="mode"/>
+    </event>
+  </interface>
+
+  <interface name="org_kde_kwin_server_decoration" version="1">
+    <description summary="who draws one surface's title bar">
+      Made by the manager for one surface; says who draws its title bar.
+    </description>
+
+    <enum name="mode">
+      <entry name="None" value="0" summary="no title bar at all"/>
+      <entry name="Client" value="1" summary="the client draws its own"/>
+      <entry name="Server" value="2" summary="the compositor draws it"/>
+    </enum>
+
+    <request name="release" type="destructor">
+      <description summary="destroy the object">
+        The surface no longer says who draws its title bar: dashi-comp then
+        draws one only if xdg-decoration asks for it.
+      </description>
+    </request>
+
+    <request name="request_mode">
+      <description summary="say who draws the title bar">
+        Server: the compositor draws it, and the client none. Client: the
+        client draws its own. None: the window has none. The compositor
+        answers with mode.
+      </description>
+      <arg name="mode" type="uint" enum="mode"/>
+    </request>
+
+    <event name="mode">
+      <description summary="the mode the compositor uses">
+        The mode the compositor uses for the surface, in answer to
+        request_mode (and, from dashi-comp, once when the object is made).
+      </description>
+      <arg name="mode" type="uint" enum="mode"/>
+    </event>
+  </interface>
+</protocol>

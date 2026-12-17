@@ -103,7 +103,7 @@ describe("Dashi's own libraries", () => {
     expect(rewrite).toBeDefined();
     const modules = "/usr/share/dashi/node_modules";
     const libraries = readdirSync(join(ROOT, "packages")).filter((entry) => !["shell", "greeter"].includes(entry));
-    const shipped = new Set([`${modules}/@mirinjs/metal`]);
+    const shipped = new Set([`${modules}/@mirinjs/metal`, `${modules}/@mirinjs/metal-ui`]);
     const names = new Map<string, string>();
     for (const entry of libraries) {
       const manifest: unknown = JSON.parse(readFileSync(join(ROOT, "packages", entry, "package.json"), "utf8"));

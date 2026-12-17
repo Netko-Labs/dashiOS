@@ -113,7 +113,11 @@ function TopBand({ search }: { search: SearchProps }) {
         marginBottom: SPACE.xxs + band.below,
       }}
     >
-      <SidebarSearch search={search} />
+      {/* The field is as wide as the row (its box stretches across a column) and on the lights' line at every text size:
+          straight in the row its stretch would hold it to the top of a row grown taller than it (D1165). */}
+      <View style={{ flex: 1, flexDirection: "column", justifyContent: "center" }}>
+        <SidebarSearch search={search} />
+      </View>
     </View>
   );
 }

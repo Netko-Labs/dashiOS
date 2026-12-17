@@ -313,10 +313,14 @@ shell → applet  {"type":"control-action","id":"lid","action":"toggle","on":fal
   dimmed, and a press starts the applet again (its unit, if it may run here)
   rather than reaching it. An applet in development has its tiles in Add
   only while it is connected.
-- **The permission** `controls` ("Add controls to Control Center" on the
+- **The permission** `controls` ("Quick controls · Adds its tiles" on the
   consent sheet) grants nothing else: a control can only do what the
   applet's other permissions allow. A manifest that declares controls
   without it doesn't parse.
+- **Which are added** is chosen in Control Center's edit mode or in Settings ›
+  Extensions, on the applet's page (Where it shows › Control Center tiles,
+  one switch per tile; decisions.md D1563). Settings › Quick controls only
+  names them and links there.
 
 From `defineApplet`, `applet.controls`:
 
@@ -383,7 +387,7 @@ the authority; `packages/applet/manifest.schema.json` is the same for editors.
 | `author` | required | `{name, url?, email?}`. |
 | `description`, `license`, `source`, `icon`, `screenshots` | | For the store; paths are inside the applet's folder, `source` is https. |
 | `categories` | | Up to 3 of `hardware`, `productivity`, `network`, `status`, `media`, `developer`, `utilities`. |
-| `when` | | When it applies: `vendor`, `product`, `board`, `family` (DMI's `sys_vendor`, `product_name`, `board_name`, `product_family`; text or a list, a trailing `*` is a prefix), `laptop` (true or false), `hardware` (names dashi-hardware must report). Every condition given must hold. The store says "fits this machine" from it. |
+| `when` | | When it applies: `vendor`, `product`, `board`, `family` (DMI's `sys_vendor`, `product_name`, `board_name`, `product_family`; text or a list, a trailing `*` is a prefix), `laptop` (true or false), `hardware` (names dashi-hardware must report), `monitor` (a connected external monitor's make, as `Displays()` reads it from the EDID: `"ASUS"`; text or a list, `*` as for the others). Every condition given must hold. The store says "fits this machine" from it. |
 | `permissions` | | What it may touch (below). None is the default. |
 | `commands` | | What it adds to the launcher, up to 16: `{id, title, keywords?, args?, mode}`. `id` as an applet's; `title` 60 characters, sentence case; `keywords` up to 12; `args` up to 4 of `{name, type, title?, required?}` (`name` lowercase, `type` one of `string`, `number`, `boolean`); `mode` one of `instant`, `pick`, `view` ([Version 3](#version-3-commands)). `src/commands.ts` parses them. |
 | `shows`, `preferences` | | Where it shows, and what the person may set ([Version 6](#version-6-views-the-launcher-draws); docs/launcher-extensions.md). `commands[].mode` may also be `list`, `grid` or `detail`. |
@@ -397,12 +401,13 @@ the authority; `packages/applet/manifest.schema.json` is the same for editors.
 | `network:HOST` | Talk to HOST, and no other address | no network of its own: a proxy outside the sandbox lets through HTTPS to HOST only (docs/launcher-extensions.md, "Permissions"; decisions.md D463) |
 | `notifications` | Show notifications | the session bus through `xdg-dbus-proxy`, talking only to `org.freedesktop.Notifications` |
 | `hardware.sensors` | Read temperatures, fan speeds and power draw | the system bus through the proxy, calling only dashi-hardware's `Describe`, `Get`, `GetFanCurve`, `CurveOptimizer`, `BootGuard`, `Slash`, and hearing `Changed` |
-| `hardware.power` | Change the power mode, battery charge limit and processor boost | the above, and `Set`, `SetMany` |
-| `hardware.lighting` | Change the keyboard and lid lights | the above, and `Set`, `SetSlash` |
-| `hardware.fans` | Change fan curves (asks for your password) | the above, and `SetFanCurve`, `ResetFanCurves` |
-| `hardware.tuning` | Change power limits and undervolt the processor (asks for your password) | the above, and `Set`, `SetMany`, `SetCurveOptimizer`, `ConfirmTuning`, `ClearSavedTuning` |
+| `hardware.power` | Power mode · Switch the power mode, the charge limit and processor boost | the above, and `Set`, `SetMany` |
+| `hardware.lighting` | Lights · The keyboard’s and the lid’s | the above, and `Set`, `SetSlash` |
+| `hardware.fans` | Fans · Set fan curves · asks for your password each time | the above, and `SetFanCurve`, `ResetFanCurves` |
+| `hardware.tuning` | Tuning · Power limits and the Curve Optimizer · asks for your password | the above, and `Set`, `SetMany`, `SetCurveOptimizer`, `ConfirmTuning`, `ClearSavedTuning` |
+| `hardware.displays` | Displays · Change your monitor’s picture, input and sound | the system bus through the proxy, calling only dashi-hardware's `Displays` and `SetDisplay` and hearing `DisplaysChanged`: the external monitors' DDC/CI controls (docs/hardware.md, "Monitors"), and nothing of the machine (no sensors, no `Changed`) |
 | `power.mode` | See and choose the power mode, Automatic included | nothing more: the shell answers it on the applets socket ([Version 4](#version-4-the-power-mode)) |
-| `controls` | Add controls to Control Center | nothing more: Dashi draws the tiles the manifest declares ([Version 5](#version-5-control-center)) |
+| `controls` | Quick controls · Adds its tiles | nothing more: Dashi draws the tiles the manifest declares ([Version 5](#version-5-control-center)) |
 | `dbus.system:NAME`, `dbus.session:NAME` | Talk to NAME (known services by their names) | that bus through the proxy, talking only to NAME; `org.freedesktop.DBus`, systemd, logind, polkit, portals, secrets, and `dev.dashi.*` can't be named |
 | `files.downloads`, `files.documents`, `files.pictures`, `files.music`, `files.videos`, `files.desktop` (`:read` for read-only) | Read and change files in Downloads (Read files in …) | that folder, at its place in the applet's home |
 
@@ -416,7 +421,8 @@ caller's permissions (a later change there).
 ### The consent sheet
 
 Before an applet runs for the first time, and after an update that asks for
-more, Dashi lists its permissions in those words, what it adds to the
+more, Dashi lists its permissions in those words, each under its name (`permissionTitle`: Fans,
+Lights, Quick controls), as Settings › Extensions lists them, what it adds to the
 launcher ("Adds 3 commands to the launcher"), and what it can't do ("It
 can't read your files or use the network."), once
 (`src/shared/applet-store/consent-sheet.tsx`, on `@dashi/ui`'s sheet with the applet's icon, who vouches for it, and for an update only what is new up front). Software asks as it gets one; the
@@ -458,12 +464,60 @@ permissions need one, then bubblewrap with the arguments
   Wayland socket, its own applets socket (`/run/applet/socket/applets.sock`,
   `DASHI_APPLETS_SOCKET`), Bun and the Metal host read-only, the shell's Dark
   Mode file read-only;
-- with any `hardware.*` permission, `/sys/class/hwmon` and
+- with any `hardware.*` permission but `hardware.displays`, `/sys/class/hwmon` and
   `/sys/class/power_supply` read-only (the sensors);
 - the proxy's sockets and the folders, as its permissions say; nothing else.
+  The proxy's sockets are in a folder of their own
+  (`$XDG_RUNTIME_DIR/dashi-applets/proxy/<id>.bus/`, `session` and `system`),
+  bound whole at `/run/applet/bus`, with the usual addresses linked to it, so a
+  proxy started again on the same paths is the one the applet reaches at once.
 
 The launcher watches the folder: what the store installs, updates, disables,
 or removes is started, restarted, or stopped.
+
+### Taking one back
+
+Settings › Extensions lists every installed applet, launcher extension and
+widget, and each one's permissions as switches (`src/applets/manage.ts`,
+`settings-app/lib/panes/extensions*.tsx`; decisions.md D1560 to D1569). A
+switch turned off writes the name to `install.json`'s `withheld` (a subset of
+`consent`), and it is refused from that moment, not after a restart:
+
+- **What the shell answers** (`power.mode`, `controls`, `launcher.commands`,
+  an account's key): the applets channel asks the launcher's `WithheldStore`
+  on every message (`src/applets/lib/withheld.ts`). The open connection lets go
+  of what it had (no more power messages, its tiles leave Control Center, its
+  commands leave the launcher) and refuses each later ask with an `error`
+  ("… the person took this permission back in Settings › Extensions"); the
+  connection stays open.
+- **What goes through the proxies** (`notifications`, `hardware.*`,
+  `dbus.*:NAME`, `network:HOST`): the launcher writes the new plan beside the
+  running one, and `bin/dashi-applet-run.ts`, which follows its plan file,
+  starts `xdg-dbus-proxy` (or the network proxy) again on the same sockets with
+  the smaller rules. A name the applet still asks for but may no longer call
+  stays seen (`--see=NAME`), so a call to it is refused with
+  `org.freedesktop.DBus.Error.AccessDenied`, the error any permission denied
+  gives, not as a service that vanished. An applet that already handles a
+  denial (ASUS Control says "Not allowed.") keeps running.
+- **What shapes the sandbox** (a folder, `network`, the last `hardware.*`
+  scope, which takes `/sys/class/hwmon` and `power_supply` with it): bubblewrap
+  can't change a running sandbox, so the launcher stops the applet and starts
+  it again without it, at once (`changeOf` in `launcher.ts`).
+
+Turning a switch on again asks first, on the consent sheet as on the first
+install ("Allow “ASUS Control” again?"); only a yes clears it from `withheld`.
+An update keeps what was taken back (of what the new version still asks for),
+turned off, and `autoUpdate: false` (`carriedChoices`); a new version that asks
+for a name the person took back counts as asking for more, so it is never
+installed by itself.
+
+The limit (decisions.md D1564): the proxy filters by method, so a permission
+is taken back whole, never a knob of it. `hardware.power` and
+`hardware.tuning` share `Set` and `SetMany`: taking back tuning while power
+stays leaves those two callable (dashi-hardware's polkit `tune` action still
+asks for the password before any tuning knob changes), and only
+`SetCurveOptimizer`, `ConfirmTuning` and `ClearSavedTuning` go. Telling knobs
+apart needs dashi-hardware to know the caller's permissions, as above.
 
 ## From TypeScript (Bun): @dashi/applet
 

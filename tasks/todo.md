@@ -1,4 +1,6 @@
-# Dashi 0.5.0 (plan)
+# Dashi 0.5.0 (plan) — historical
+
+> Historical: this was the 0.2–0.5 plan. The live roadmap is in Washi; decisions are in `docs/decisions.md`.
 
 The plan is `docs/0.5.0.html`: what 0.4.0 left undone, in four waves and a
 verification track. Nothing starts until the owner makes the picks at the

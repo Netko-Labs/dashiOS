@@ -1,13 +1,13 @@
 //! Glass from a client's side (crates/dashi-comp/protocols/PROTOCOL.md): both
 //! globals are there, each object hears whether its glass is drawn (never,
-//! headless: nothing frosts without a GPU of its own), and a surface asked
-//! twice is a protocol error.
+//! headless: nothing frosts without a GPU of its own), a surface asked
+//! twice is a protocol error, and from version 5 a pane may go untinted.
 
 use std::path::Path;
 
 use serde_json::json;
 use wayland_client::{
-    Connection, Dispatch, EventQueue, QueueHandle, delegate_noop,
+    Connection, Dispatch, EventQueue, Proxy, QueueHandle, delegate_noop,
     globals::{GlobalListContents, registry_queue_init},
     protocol::{wl_compositor, wl_registry, wl_surface},
 };
@@ -110,7 +110,7 @@ impl Glassy {
         let qh = queue.handle();
         let compositor: wl_compositor::WlCompositor = globals.bind(&qh, 1..=6, ()).unwrap();
         let effects = globals.bind(&qh, 1..=1, ()).unwrap();
-        let chrome = globals.bind(&qh, 2..=2, ()).unwrap();
+        let chrome = globals.bind(&qh, 2..=5, ()).unwrap();
         let surface = compositor.create_surface(&qh, ());
         let mut glassy = Self {
             queue,
@@ -183,6 +183,28 @@ fn a_surface_has_one_glass_and_one_effect() {
     let glass = client.chrome.get_glass(&client.surface, &qh, ());
     glass.add_pane(0, 0, -5, 40, 10, glass::Level::Thin);
     assert!(client.roundtrip().is_err(), "invalid_pane");
+}
+
+#[test]
+fn a_pane_goes_untinted_only_after_it_is_added() {
+    let compositor = Compositor::start(&[]);
+    let display = display(&compositor);
+    let mut client = Glassy::connect(compositor.dir.path(), &display);
+    assert_eq!(client.chrome.version(), 5);
+    let qh = client.queue.handle();
+    let glass = client.chrome.get_glass(&client.surface, &qh, ());
+    assert_eq!(glass.version(), 5);
+    glass.add_pane(0, 0, 240, 600, 12, glass::Level::Regular);
+    glass.untint_pane();
+    glass.add_pane(240, 0, 240, 600, 12, glass::Level::Thick);
+    client.surface.commit();
+    assert!(
+        client.roundtrip().is_ok(),
+        "an untinted pane beside a tinted one"
+    );
+    // After the commit the next request starts a new list: no pane to untint.
+    glass.untint_pane();
+    assert!(client.roundtrip().is_err(), "no_pane");
 }
 
 fn style() -> serde_json::Value {

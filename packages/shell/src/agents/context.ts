@@ -89,6 +89,12 @@ export interface RunContext {
   agentId?: number;
   /** What the menu bar says the agent is doing. Nothing the agent could not read itself goes in it. */
   status(text: string): void;
+  /**
+   * Resolves once this agent's sign on screen (its words, its row in the launcher's Open now, the menu bar's mark)
+   * shows what it does now and the motion that started has ended; at once when it changed long enough ago. A
+   * picture of the screen waits for it (lib/session/session-sign.ts, D1223). Absent for the person's own run.
+   */
+  signDrawn?(): Promise<void>;
   /** Tile, fill, center, or give a window its own frame back (arrange.ts). */
   tile(window: number, to: Arrange): Promise<void>;
   /** How the shell arranged a window (a tile, Fill), or null at its own frame (arrange.ts). */

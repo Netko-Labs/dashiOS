@@ -46,7 +46,7 @@ describe("the bar", () => {
   test("off: the quiet bean alone; on for a time with the lid option: the solid bean, the laptop, the time left", async () => {
     const off = mount(<KeepAwakeGlyphs snapshot={snapshot({})} />);
     await settle();
-    expect(["keep-awake-bean", "keep-awake-bean-on", "keep-awake-laptop", "keep-awake-time"].map((id) => off.root.nodeId(id) !== undefined)).toEqual([
+    expect(["keep-awake-bowl", "keep-awake-bowl-on", "keep-awake-laptop", "keep-awake-time"].map((id) => off.root.nodeId(id) !== undefined)).toEqual([
       true,
       false,
       false,
@@ -58,7 +58,7 @@ describe("the bar", () => {
       />,
     );
     await settle();
-    expect(["keep-awake-bean", "keep-awake-bean-on", "keep-awake-laptop", "keep-awake-time"].map((id) => on.root.nodeId(id) !== undefined)).toEqual([
+    expect(["keep-awake-bowl", "keep-awake-bowl-on", "keep-awake-laptop", "keep-awake-time"].map((id) => on.root.nodeId(id) !== undefined)).toEqual([
       false,
       true,
       true,
@@ -224,13 +224,13 @@ describe("Control Center", () => {
 
   test("the tile: off, on, the time left, the laptop leading its line with the lid option", () => {
     expect(tileState("keepawake", machine(null))).toBeNull();
-    expect(tileState("keepawake", machine({ on: false, detail: "Awake: Firefox", lid: false }))).toMatchObject({
+    expect(tileState("keepawake", machine({ on: false, detail: "Off · Firefox", lid: false }))).toMatchObject({
       title: "Keep Awake",
-      detail: "Awake: Firefox",
+      detail: "Off · Firefox",
       on: false,
     });
-    const on = tileState("keepawake", machine({ on: true, detail: "1 h 24 min", lid: true }));
-    expect([on?.on, on?.detail, on?.detailGlyph !== undefined]).toEqual([true, "1 h 24 min", true]);
+    const on = tileState("keepawake", machine({ on: true, detail: "On · 1 h 24 min", lid: true }));
+    expect([on?.on, on?.detail, on?.detailGlyph !== undefined]).toEqual([true, "On · 1 h 24 min", true]);
   });
 
   test("beside Power in the default layout, and a layout saved before it gains it there, once", () => {

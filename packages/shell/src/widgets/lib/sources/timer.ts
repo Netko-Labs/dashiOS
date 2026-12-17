@@ -69,6 +69,11 @@ export class Timers extends Source<readonly Timer[]> {
     this.change(id, (timer) => (timer.endsAt !== null ? timer : { ...timer, endsAt: now + (timer.left ?? 0), left: null, since: now }));
   }
 
+  /** Return to the chosen duration, paused. put() also cancels the old alarm. */
+  reset(id: string): void {
+    this.change(id, (timer) => ({ ...timer, endsAt: null, left: timer.total }));
+  }
+
   addMinute(id: string): void {
     const now = this.clock.now();
     this.change(id, (timer) => {

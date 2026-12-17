@@ -10,13 +10,14 @@
  */
 
 import { type Bounds, Text, View } from "@mirinjs/metal";
+import { fractionOf, nearestIndex, type SliderRange, valueAt } from "@mirinjs/metal-ui/behaviors";
 import { useEffect, useRef, useState } from "react";
 import { DISABLED_OPACITY } from "../control-state.tsx";
-import { fillLength, fractionOf, keyValues, levelAt, nearestIndex, notchLabel, type SliderRange, UNIT_RANGE, valueAt } from "../slider-math.ts";
+import { fillLength, keyValues, levelAt, notchLabel, UNIT_RANGE } from "../slider-math.ts";
 import { StepKeys } from "../step-keys.tsx";
 import { SPACE, TYPE, WEIGHT } from "../theme/index.ts";
 import { useControlColors } from "./colors.ts";
-import { GlyphDisc, InkFill } from "./parts.tsx";
+import { GlyphDisc, InkFill, TrackEdge } from "./parts.tsx";
 
 /** 40 tall, round ends; the chip 4 in. */
 export const INK_SLIDER = { height: 40, width: 260 } as const;
@@ -132,6 +133,7 @@ export function InkSlider({ value, range = UNIT_RANGE, testID, glyph, format, wi
       style={{ ...TRACK, width, backgroundColor: colors.line, opacity: disabled ? DISABLED_OPACITY : 1 }}
     >
       <InkFill length={fill} total={width} standing={false} radius={radius} />
+      <TrackEdge radius={radius} />
       {glyph !== undefined && (
         <View style={{ position: "absolute", left: 4, top: 4 }}>
           <GlyphDisc glyph={glyph} onFill={fill >= INK_SLIDER.height / 2} />

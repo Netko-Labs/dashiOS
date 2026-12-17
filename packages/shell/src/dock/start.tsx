@@ -12,12 +12,13 @@ import type { Compositor } from "../compositor/index.ts";
 import type { MenuController } from "../menus/index.ts";
 import type { Entry } from "../shared/app-entries/index.ts";
 import type { App } from "../shared/apps/index.ts";
-import { spawnShellHost } from "../shared/metal/index.ts";
+import { sayFirstFrame, spawnShellHost } from "../shared/metal/index.ts";
 import { DOCK, DOCK_HEIGHT, TASKBAR } from "../theme.ts";
 import type { ToplevelStore } from "../toplevels.ts";
 import type { AttentionStore } from "./attention.ts";
 import type { DockBadges } from "./badges.ts";
 import type { DockController } from "./controller.ts";
+import { dockKeys } from "./keys.ts";
 import { Autohide } from "./lib/autohide.ts";
 import { compositorEdges } from "./lib/edges.ts";
 import { PICTURES_HEADROOM } from "./lib/pictures-model.ts";
@@ -104,6 +105,7 @@ export function viewSurface(variant: string, output: string | undefined): { heig
 /** Opens `element` on a new host; `onClosed` runs once, however it ended. */
 function open(hostOptions: NativeHostOptions, element: ReactElement, onClosed: () => void): DockHandle {
   const host = spawnShellHost({ appId: "dev.dashi.shell", ...hostOptions });
+  sayFirstFrame(host, "Dock");
   const root = render(element, host);
   let up = true;
   host.onClose(() => {
@@ -138,6 +140,19 @@ function signed(style: "dock" | "taskbar", output: string | undefined, openView:
       gone();
       handle.close();
     },
+  };
+}
+
+/**
+ * What keeps an autohidden Dock out besides the pointer: a card that asks stands on it, for as long as it does; ❖ held,
+ * so its slots can show their keys (D1134).
+ */
+function holdsOut(autohide: Pick<Autohide, "hold">): () => void {
+  const stopAsking = dockSign.asking.subscribe(() => autohide.hold("ask", dockSign.asking.getSnapshot()));
+  const stopKeys = dockKeys.shown.subscribe(() => autohide.hold("keys", dockKeys.shown.getSnapshot()));
+  return () => {
+    stopAsking();
+    stopKeys();
   };
 }
 
@@ -224,8 +239,7 @@ export function startDock(options: StartDockOptions): DockRuntime {
   // An icon's menu opens on a surface of its own, so the pointer leaves the Dock: it stays out while the menu is up.
   const stopMenus = options.menus.subscribe(() => autohide.hold("menu", options.menus.getSnapshot().popover?.kind === "dock-menu"));
 
-  // A card that asks stands on the Dock: an autohidden Dock comes out for as long as it does.
-  const stopAsking = dockSign.asking.subscribe(() => autohide.hold("ask", dockSign.asking.getSnapshot()));
+  const stopHolds = holdsOut(autohide);
 
   return {
     place: (output, screens) => presenter.place(output, screens),
@@ -233,7 +247,7 @@ export function startDock(options: StartDockOptions): DockRuntime {
       return presenter.screen;
     },
     close() {
-      stopAsking();
+      stopHolds();
       stopMenus();
       stopEdges?.();
       presenter.close();

@@ -22,7 +22,7 @@ export const PAGE_INFO: Readonly<Record<PageId, PageInfo>> = {
   welcome: {
     id: "welcome",
     title: "Welcome to DashiOS",
-    subtitle: "A few quick choices to make this computer yours. You can skip any of them and change them later in System Settings.",
+    subtitle: "A few quick choices to make this computer yours. You can skip any of them and change them later in Settings.",
   },
   language: { id: "language", title: "Language & Region", subtitle: "Pick a language for your apps, and the region whose dates and numbers you are used to." },
   keyboard: {
@@ -37,10 +37,10 @@ export const PAGE_INFO: Readonly<Record<PageId, PageInfo>> = {
   extras: {
     id: "extras",
     title: "Extras",
-    subtitle: "Software Fedora can't ship by default. Choose what you want; you can add any of it later from Software.",
+    subtitle: "Software Fedora can't ship by default. Choose what you want; you can add any of it later from Packages.",
   },
   installing: { id: "installing", title: "Installing", subtitle: "This can take a few minutes. You can continue while it works." },
-  done: { id: "done", title: "You're all set", subtitle: "Enjoy Dashi. System Settings has everything you chose here, and more." },
+  done: { id: "done", title: "You're all set", subtitle: "Enjoy Dashi. Settings has everything you chose here, and more." },
 };
 
 /** What the machine has, which decides which pages apply. */

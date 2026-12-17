@@ -14,8 +14,10 @@ import { useState } from "react";
 import { type NotificationStore, useNotifications } from "../store.ts";
 import { ellipsize } from "../text.ts";
 import type { Notification, NotificationAction } from "../types.ts";
-import { NOTE_CARD, NoteCard, NoteTime } from "./card.tsx";
-import { notificationIcon } from "./icon.ts";
+import { NOTE_CARD, NOTE_PICTURE, NoteCard, NoteTime } from "./card.tsx";
+import { appLabel } from "./group.ts";
+import { notificationIcon, pictureOf } from "./icon.ts";
+import { offersReply, REPLY, Reply } from "./reply.tsx";
 
 export const BANNER = {
   /** The panel's width (NO-6). */
@@ -38,9 +40,24 @@ export const BANNER = {
   summaryChars: 34,
 } as const;
 
-/** The buttons: every action but `default`, which is the click. */
+/** The buttons: every action but `default`, which is the click, and `inline-reply`, which is the reply field. */
 export function buttonsFor(notification: Pick<Notification, "actions">): NotificationAction[] {
-  return notification.actions.filter((action) => action.key !== "default").slice(0, 3);
+  return notification.actions.filter((action) => action.key !== "default" && action.key !== "inline-reply").slice(0, 3);
+}
+
+type Sized = Pick<Notification, "body" | "actions" | "imagePath">;
+
+/** What a banner shows of a notification: with previews hidden, only its app's name and its buttons. */
+export function shownOf<T extends Sized & Pick<Notification, "summary" | "appName" | "desktopEntry">>(notification: T, hidden: boolean): T {
+  return hidden
+    ? {
+        ...notification,
+        summary: appLabel(notification),
+        body: "",
+        imagePath: "",
+        actions: notification.actions.filter((action) => action.key !== "inline-reply"),
+      }
+    : notification;
 }
 
 /**
@@ -49,22 +66,27 @@ export function buttonsFor(notification: Pick<Notification, "actions">): Notific
  * wrapping isn't known before painting, and a banner that changed height
  * as it was read would have to be rebuilt.
  */
-export function bannerHeight(notification: Pick<Notification, "body" | "actions">): number {
+export function bannerHeight(notification: Sized): number {
   const body = notification.body ? NOTE_CARD.textGap + BANNER.bodyLines * NOTE_CARD.bodyLine : 0;
+  const words = Math.max(NOTE_CARD.summaryLine + body, pictureOf(notification) ? NOTE_PICTURE.height : 0);
   const buttons = buttonsFor(notification).length > 0 ? NOTE_CARD.actionsGap + NOTE_CARD.actionRow : 0;
-  return NOTE_CARD.padding * 2 + Math.max(NOTE_CARD.icon, NOTE_CARD.summaryLine + body + buttons);
+  const reply = offersReply(notification) ? NOTE_CARD.actionsGap + REPLY.height : 0;
+  return NOTE_CARD.padding * 2 + Math.max(NOTE_CARD.icon, words + buttons + reply);
 }
 
 /** The surface's size: the panel with its shadow room. */
-export function bannerSurface(notification: Pick<Notification, "body" | "actions">): { width: number; height: number } {
+export function bannerSurface(notification: Sized): { width: number; height: number } {
   return { width: BANNER.width + BANNER.shadow * 2, height: BANNER.shadowTop + bannerHeight(notification) + BANNER.shadowBelow };
 }
 
 /** The banner for notification `id`, following the store while it lives. */
 export function Banner({ store, id }: { store: NotificationStore; id: number }) {
   const [hovered, setHovered] = useState(false);
-  const notification = useNotifications(store).live.find((candidate) => candidate.id === id);
-  if (!notification) return null;
+  const snapshot = useNotifications(store);
+  const found = snapshot.live.find((candidate) => candidate.id === id);
+  if (!found) return null;
+  const notification = shownOf(found, snapshot.hidePreviews);
+  const picture = pictureOf(notification);
   const buttons = buttonsFor(notification);
   const press = () => {
     if (!store.invoke(id, "default")) store.dismiss(id);
@@ -92,6 +114,10 @@ export function Banner({ store, id }: { store: NotificationStore; id: number }) 
           bodyLines={BANNER.bodyLines}
           critical={notification.urgency === "critical"}
           aside={<NoteTime words="now" />}
+          picture={picture}
+          {...(offersReply(notification)
+            ? { reply: <Reply id={id} placeholder={notification.replyPlaceholder} onReply={(text) => store.reply(id, text)} /> }
+            : {})}
           {...(buttons.length > 0
             ? {
                 actions: buttons.map((action) => (

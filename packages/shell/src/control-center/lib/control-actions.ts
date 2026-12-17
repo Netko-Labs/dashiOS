@@ -9,7 +9,18 @@
 import type { RistrettoName, TileLook, TilePress } from "@dashi/ui";
 import type { AppletTile, AppletTileSource } from "../applet-tiles.ts";
 import { levelOf, nextChoice, valueAt } from "../applet-tiles.ts";
-import { type ControlPage, type ControlSnapshot, controlColour, controlInfo, lightToggle, powerToggle, tileState } from "../catalog.ts";
+import {
+  type ControlKind,
+  type ControlPage,
+  type ControlSnapshot,
+  controlColour,
+  controlInfo,
+  knobDeep,
+  lightToggle,
+  powerToggle,
+  tileState,
+} from "../catalog.ts";
+import { BUILT_IN } from "../devices.ts";
 import type { SnapshotSources } from "./snapshot.ts";
 
 /** The keyboard light's level before the knob turned it off, so on brings it back. */
@@ -114,8 +125,14 @@ export function levelOfControl(scope: ControlScope, id: string): number | null {
   return tile?.kind === "slider" ? levelOf(tile) : null;
 }
 
+/** One dimmable screen's brightness: the built-in backlight, or a monitor over DDC/CI. */
+export function setScreenLevel(actions: Pick<ControlActions, "devices" | "screens">, screen: string, level: number): void {
+  if (screen === BUILT_IN.id) return actions.devices.setBrightnessLevel(level);
+  actions.screens?.setLevel(screen, level);
+}
+
 export function setControlLevel(scope: ControlScope, id: string, level: number): void {
-  if (id === "brightness") return scope.actions.devices.setBrightnessLevel(level);
+  if (id === "brightness") return setScreenLevel(scope.actions, scope.snapshot.screens?.[0]?.id ?? BUILT_IN.id, level);
   if (id === "volume") return scope.actions.devices.setVolumeLevel(level);
   const tile = scope.applet(id);
   if (tile?.kind === "slider") scope.actions.applets?.act(id, { kind: "set", value: valueAt(tile, level) });
@@ -125,9 +142,30 @@ export function setControlLevel(scope: ControlScope, id: string, level: number):
 /** A tile's look with the colour its knob wears while on (CC-1): its Settings pane's, or null (an applet's: the accent). */
 export type ControlLook = TileLook & { colour: RistrettoName | null };
 
+/**
+ * The word a round tile says under its name (D1160): a toggle's On or Off (the kit's, from `on`); a status, what it is
+ * ("Connected"); a page or an applet's choice, its line; a button, nothing.
+ */
+function roundWord(kind: ControlKind | AppletTile["kind"] | undefined, detail: string | null): Pick<TileLook, "state"> {
+  if (kind === "status" || kind === "page" || kind === "choice") return { state: detail };
+  if (kind === "button") return { state: null };
+  return {};
+}
+
 export function lookOf(scope: ControlScope, id: string): ControlLook | null {
   const tile = scope.applet(id);
-  if (tile) return { testID: `cc-${id}`, title: tile.title, detail: tile.detail, glyph: tile.glyph, on: tile.on, dim: !tile.running, colour: null };
+  if (tile) {
+    return {
+      testID: `cc-${id}`,
+      title: tile.title,
+      detail: tile.detail,
+      glyph: tile.glyph,
+      on: tile.on,
+      dim: !tile.running,
+      colour: null,
+      ...roundWord(tile.kind, tile.detail),
+    };
+  }
   const state = tileState(id, scope.snapshot);
   if (!state) return null;
   return {
@@ -137,6 +175,8 @@ export function lookOf(scope: ControlScope, id: string): ControlLook | null {
     glyph: state.glyph,
     on: state.on,
     colour: controlColour(id),
+    ...roundWord(controlInfo(id)?.kind, state.detail),
+    ...(knobDeep(id) ? { deep: true } : {}),
     ...(state.detailGlyph ? { detailGlyph: state.detailGlyph } : {}),
   };
 }

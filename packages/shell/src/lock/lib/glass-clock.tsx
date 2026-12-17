@@ -5,7 +5,10 @@
  * the glass is the same time drawn in `rows` bands, each clipped to its piece and filled with that piece's
  * colour (clock-colour.ts); under it a white rim one point higher catches
  * the light along the top edges, and by day a hairline of the text holds the edge. Under Reduce Transparency
- * it is solid (LK-12). The figures' width is measured, for the weather beside them.
+ * it is solid (LK-12). The figures' width is measured, for the weather beside them. Over a photo too busy for the
+ * glass's floor, a feathered plate gathers behind the figures (plate.tsx, D1163); never under the solid clock. The
+ * lock draws it first (`ClockUnderlay`), under the date and the weather as well as the figures, so a frost that
+ * reaches them never covers their words (D1254); Settings' picture draws it inside the clock.
  */
 
 import { figureSize, LOCK_CLOCK, LOCK_SCREEN, WEIGHT } from "@dashi/ui";
@@ -13,6 +16,10 @@ import { Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import type { ClockGlass } from "./clock-colour.ts";
 import { type ClockPlace, clockLineTop } from "./layout.ts";
+import { ClockPlate } from "./plate.tsx";
+
+/** Until the figures are measured, they are about this share of the box's 2.5 ems (Inter's "00:00"). */
+const FIGURES_GUESS = 0.75;
 
 const { rows, columns } = LOCK_SCREEN.clockColour;
 
@@ -36,8 +43,16 @@ export interface GlassClockProps {
   opacity: number;
   /** Reduce Transparency: one solid face instead of glass. */
   solid?: string | null;
+  /** The frost's SVG behind the clock, when its plate is the photo's frost (D1254); none: a wash, or no plate. */
+  frost?: string | null;
   /** The figures' width, measured. */
   onWidth?: (width: number) => void;
+  /** The figures' width as measured (0: not yet), for the plate behind them. */
+  figures?: number;
+  /** Drawn smaller than the screen it was read for (Settings' picture of the lock): the plate's measures shrink with it. */
+  scale?: number;
+  /** The plate inside the clock (Settings' picture); false where it is drawn underneath everything (`ClockUnderlay`). */
+  plate?: boolean;
 }
 
 /** The time at `size`, centred on a line as wide as the screen, `top` down, in `color`. */
@@ -70,7 +85,21 @@ function Line({
   );
 }
 
-export function GlassClock({ time, place, width, glass, mode, display, opacity, solid = null, onWidth }: GlassClockProps): ReactNode {
+export function GlassClock({
+  time,
+  place,
+  width,
+  glass,
+  mode,
+  display,
+  opacity,
+  solid = null,
+  frost = null,
+  onWidth,
+  figures = 0,
+  scale = 1,
+  plate = true,
+}: GlassClockProps): ReactNode {
   const size = figureSize(place.height);
   const lineTop = clockLineTop(place);
   const across = size * CLOCK_EMS;
@@ -92,6 +121,7 @@ export function GlassClock({ time, place, width, glass, mode, display, opacity, 
     }
   return (
     <View testID="lock-clock" style={{ position: "absolute", left: 0, top: 0, width, height: lineTop + size, opacity }}>
+      {plate ? <PlateFor place={place} width={width} glass={glass} mode={mode} solid={solid} frost={frost} figures={figures} scale={scale} /> : null}
       {mode === "light"
         ? HAIRLINE.map(([x, y]) => (
             <Line key={`${x}:${y}`} time={time} size={size} color={LOCK_CLOCK.hairline} display={display} width={width} top={lineTop + y} left={x} />
@@ -99,6 +129,35 @@ export function GlassClock({ time, place, width, glass, mode, display, opacity, 
         : null}
       <Line time={time} size={size} color={LOCK_CLOCK.rim[mode]} display={display} width={width} top={lineTop - RIM} {...(onWidth ? { onWidth } : {})} />
       {solid ? <Line time={time} size={size} color={solid} display={display} width={width} top={lineTop} /> : cells}
+    </View>
+  );
+}
+
+type PlateProps = Pick<GlassClockProps, "place" | "width" | "glass" | "mode" | "solid" | "frost" | "figures" | "scale">;
+
+/** The clock's plate (plate.tsx): its wash or frost, never under the solid clock. */
+function PlateFor({ place, width, glass, mode, solid = null, frost = null, figures = 0, scale = 1 }: PlateProps) {
+  const across = figureSize(place.height) * CLOCK_EMS;
+  return (
+    <ClockPlate
+      strength={solid ? 0 : glass.plate}
+      frost={solid ? null : frost}
+      widest={across}
+      figures={figures || across * FIGURES_GUESS}
+      height={place.height}
+      top={place.top}
+      width={width}
+      mode={mode}
+      scale={scale}
+    />
+  );
+}
+
+/** The clock's plate alone, at the clock's `opacity`: the lock draws it before the date, the clock and the weather (D1254). */
+export function ClockUnderlay(props: PlateProps & { opacity: number }): ReactNode {
+  return (
+    <View style={{ position: "absolute", left: 0, top: 0, width: props.width, height: props.place.top + props.place.height, opacity: props.opacity }}>
+      <PlateFor {...props} />
     </View>
   );
 }

@@ -1,25 +1,25 @@
 /** Spaces: the desktops side by side, which one shows, and putting a window on another. Agents number them from 1, as people see them ("Desktop 1"). */
 
-import { MAX_SPACES } from "../../../spaces/index.ts";
+import { MAX_ALL_SPACES } from "../../../spaces/index.ts";
 import type { ToolDef } from "../define.ts";
 import { custom, tool, wholeArg, windowId } from "./args.ts";
 
-const SPACE_SAYS = `\`space\` must be a Space number from list_spaces, 1 to ${MAX_SPACES}.`;
+const SPACE_SAYS = `\`space\` must be a Space number from list_spaces, 1 to ${MAX_ALL_SPACES}.`;
 
 /** The `space` argument, 1-based as agents count (the compositor's index is 0-based). */
-const spaceNumber = wholeArg(1, MAX_SPACES, SPACE_SAYS, "A Space's number from list_spaces: 1 is Desktop 1.");
+const spaceNumber = wholeArg(1, MAX_ALL_SPACES, SPACE_SAYS, "A Space's number from list_spaces: 1 is Desktop 1.");
 
 /** `work_in_space`'s `space`: a Space's number (kept from 0, as the compositor counts), "new", or "shown". */
 const workSpace = custom<number | "new" | "shown">(
   {
     description: 'Where to work: a Space\'s number from list_spaces, "new" for a Space added at the end for you, or "shown" to work where the person is again.',
-    anyOf: [{ type: "integer", minimum: 1, maximum: MAX_SPACES }, { enum: ["new", "shown"] }],
+    anyOf: [{ type: "integer", minimum: 1, maximum: MAX_ALL_SPACES }, { enum: ["new", "shown"] }],
   },
   (value) => {
     if (value === "new" || value === "shown") return value;
-    return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= MAX_SPACES ? value - 1 : null;
+    return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= MAX_ALL_SPACES ? value - 1 : null;
   },
-  `\`space\` must be a Space number from list_spaces (1 to ${MAX_SPACES}), "new", or "shown".`,
+  `\`space\` must be a Space number from list_spaces (1 to ${MAX_ALL_SPACES}), "new", or "shown".`,
 );
 
 export const spaceTools: readonly ToolDef[] = [
@@ -37,7 +37,7 @@ export const spaceTools: readonly ToolDef[] = [
   tool({
     name: "switch_space",
     title: "Switch to a Space",
-    description: "Show another Space, as ⌃→ or a three-finger swipe does: its windows slide in and the front one gets the keyboard.",
+    description: "Show another Space, as ⌃→ or a swipe of three fingers or more does: its windows slide in and the front one gets the keyboard.",
     scope: "act",
     readOnly: false,
     destructive: false,

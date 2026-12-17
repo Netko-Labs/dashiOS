@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { SEARCH_FIELD } from "@dashi/ui";
+import { SEARCH_FIELD, TEXT_SIZES, textScaleAt } from "@dashi/ui";
 import { COLUMNS, fitColumns, NAME_MIN } from "../apps/activity-monitor/lib/columns.ts";
 import { middleCut } from "../apps/activity-monitor/lib/format.ts";
 import { MONITOR_SIZE } from "../apps/activity-monitor/lib/sizes.ts";
@@ -91,6 +91,14 @@ describe("summary", () => {
   test("a short window gets one line, a tall one the strip with its graph", () => {
     expect(summaryHeight(400)).toBe(SUMMARY_BRIEF_HEIGHT);
     expect(summaryHeight(640)).toBe(SUMMARY_HEIGHT);
+  });
+
+  test("at Largest the strip and its rows grow with the words, and the graph gives the figures their room", () => {
+    const { at } = textScaleAt(Math.max(...TEXT_SIZES));
+    expect(summaryHeight(640, at)).toBe(at(SUMMARY_HEIGHT));
+    expect(summaryHeight(640, at)).toBeGreaterThan(SUMMARY_HEIGHT);
+    expect(summaryHeight(400, at)).toBeGreaterThan(SUMMARY_BRIEF_HEIGHT);
+    expect(graphWidth(640, at)).toBeLessThan(graphWidth(640));
   });
 
   test("the graph narrows before the figures are cut, and stops at its widest", () => {

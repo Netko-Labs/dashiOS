@@ -40,7 +40,7 @@ export function menuSpecs(state: FilesState, store: FilesStore, ops: Operations,
         { id: "open", shortcut: KEYS.open, label: "Open", enabled: any && selected.every((item) => mayOpen(item).ok) },
         { id: "open-with", label: "Open With…", enabled: one && selected[0]?.kind === "file" },
         ...(state.found !== null || state.location.kind === "recents" ? [{ id: "reveal", label: "Show in Folder", enabled: one }] : []),
-        { id: "info", shortcut: KEYS.info, label: "Get Info", enabled: one },
+        { id: "info", shortcut: KEYS.info, label: "Details", enabled: one },
         SEPARATOR,
         ...(trash
           ? [
@@ -51,7 +51,7 @@ export function menuSpecs(state: FilesState, store: FilesStore, ops: Operations,
           : [
               { id: "rename", label: "Rename", enabled: one && (writable || state.found !== null || state.location.kind === "recents") },
               { id: "duplicate", shortcut: KEYS.duplicate, label: "Duplicate", enabled: any && writable },
-              ...(ops.canCompress ? [{ id: "compress", label: "Compress", enabled: any }] : []),
+              ...(ops.canCompress ? [{ id: "compress", label: "Make archive", enabled: any }] : []),
               SEPARATOR,
               { id: "trash", shortcut: KEYS.trash, label: "Move to Trash", enabled: any, destructive: true },
             ]),

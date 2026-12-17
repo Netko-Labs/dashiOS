@@ -8,12 +8,13 @@
 
 import { Button, Group, INK_TILE, ON_COLOUR, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
 import { ScrollView, Svg, Text, View } from "@mirinjs/metal";
+import { SquircleTile } from "../../../src/shared/icons/index.ts";
 import type { CatalogEntry, Offer } from "../../../src/shared/software/index.ts";
 import { useCatalog, useOfferState } from "./catalog-hooks.ts";
 import { StateChip } from "./chip.tsx";
 import { TERMINAL } from "./glyphs.ts";
 import { HeaderLine, ITEM_PAGE, PAGE_ICON, PageHeader } from "./page-header.tsx";
-import { AppIcon, SquircleTile, useActions } from "./parts.tsx";
+import { AppIcon, useActions } from "./parts.tsx";
 import { getAllowed, SourcePicker } from "./source-picker.tsx";
 import { packageMaker, packageRuns } from "./source-words.ts";
 

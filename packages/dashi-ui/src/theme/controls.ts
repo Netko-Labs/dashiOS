@@ -3,7 +3,8 @@
  * "Settings"), on Ristretto (CO-1): the window's ground for the panel, off
  * tiles a card on it, on tiles in the one "on" (the accent's `selection`
  * under `onAccent`, the same in every kit), sliders filled with white by day
- * and milk by night under the text (D841), and the keyboard's ring,
+ * and milk by night under the text (D841; under Increase contrast, the
+ * text's ink under white by day, D1161, D1250), and the keyboard's ring,
  * `focusRing`. Control Center, the battery panel, its pages and Settings draw
  * with them; Settings adds its window, its cards (by night Ristretto's card,
  * #0E0E13, not the off tile's raised step), its sidebar and a knob's resting
@@ -122,6 +123,23 @@ export const DARK_CONTROLS: ControlPalette = {
   well: `${ON_COLOUR}1F`,
   tileEdge: `${ON_COLOUR}0F`,
 };
+
+const contrasted = new WeakMap<ControlPalette, ControlPalette>();
+
+/**
+ * Increase contrast (D1162, D1250): a tile's and a card's hairline is an edge that holds 3:1, the glass control edge on
+ * glass (CO-6) and the control edge on a window or a card, where the frames' 6 % hairline held about 1.1:1; and by day
+ * a slider fills with the text's ink under white (D1161: the frames' white fill held 1.32:1 on lilac glass). By night
+ * its milk fill under the day's text already holds.
+ */
+export function contrastControls(base: ControlPalette, dark: boolean): ControlPalette {
+  const known = contrasted.get(base);
+  if (known) return known;
+  const ink = dark ? {} : { fill: DAY.text, fillInk: ON_COLOUR };
+  const palette = { ...base, ...ink, tileEdge: base.edge ?? paletteFor(dark, null).controlEdge };
+  contrasted.set(base, palette);
+  return palette;
+}
 
 const accented = new Map<string, ControlPalette>();
 

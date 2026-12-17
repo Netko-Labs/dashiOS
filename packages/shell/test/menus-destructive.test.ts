@@ -45,5 +45,5 @@ test("the bar's entry for an app's row carries it", () => {
   expect(trash).toMatchObject({ destructive: true });
   expect(fresh).not.toHaveProperty("destructive");
   // The red it is drawn in: red's ink by day and by night (CO-7).
-  expect([lightColors.error, darkColors.error]).toEqual(["#BC0021", "#FF3163"]);
+  expect([lightColors.error, darkColors.error]).toEqual(["#BC0021", "#EB556D"]);
 });

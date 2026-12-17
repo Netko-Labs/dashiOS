@@ -10,7 +10,7 @@
  *     "keyboard": { "layout": "de", "variant": "nodeadkeys", "repeatRate": 30, … },
  *     "idle": { "blankAfterSeconds": 300 },
  *     "appearance": { "cornerRadius": "medium", "reduceMotion": false,
- *                     "wallpaper": { "path": "riso", "mode": "fill", "photos": ["/home/me/a.jpg"], "follow": true,
+ *                     "wallpaper": { "path": "orchard", "mode": "fill", "photos": ["/home/me/a.jpg"], "follow": true,
  *                                    "lockScreen": true, "daily": false, "pauseOnBattery": true } },
  *     "nightShift": { "from": "21:00", "to": "07:00", "kelvin": 3400 },
  *     "dock": { "style": "taskbar", "autohide": true, "visible": true },

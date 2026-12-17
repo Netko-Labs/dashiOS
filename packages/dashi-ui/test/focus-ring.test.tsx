@@ -134,3 +134,44 @@ test("the roots @dashi/ui draws name the ring too: a sheet, an alert window, the
   // The login screen's sheet is dark in either mode: its ring stands 3:1 on it.
   expect(contrastRatio(LOGIN.focusRing, "#140e22")).toBeGreaterThanOrEqual(3);
 });
+
+/** The node with this id in a sent tree, and the ring colour it would draw. */
+function find(tree: Node, id: string | undefined, around: string | null = null): { node: Node; ring: string | null } | null {
+  const ring = typeof tree.props.focusRingColor === "string" ? tree.props.focusRingColor : around;
+  if (id !== undefined && tree.props.id === id) return { node: tree, ring };
+  for (const child of tree.children ?? []) {
+    const found = isNode(child) ? find(child, id, ring) : null;
+    if (found) return found;
+  }
+  return null;
+}
+
+test("a pop-up button's keys ring the whole button in its radius and colour, one list box a screen reader names (KB-1, KB-2)", async () => {
+  const { PopUpButton } = await import("../src/popup-button.tsx");
+  const host = fakeHost();
+  const root = render(
+    <View>
+      <PopUpButton
+        testID="paper"
+        value="b"
+        onChange={noop}
+        options={[
+          { value: "a", label: "A4" },
+          { value: "b", label: "US Letter" },
+        ]}
+      />
+    </View>,
+    host.transport,
+  );
+  await settle();
+  const tree = JSON.parse(host.last()) as Node;
+  // The shown value's stop covers the button, round in its 7, under the ring's colour; the other has no size.
+  const cover = find(tree, root.nodeId("paper:key:1"));
+  expect(cover?.node.props).toMatchObject({ focusable: true, absolute: true, top: 0, left: 0, right: 0, bottom: 0, cornerRadius: 7 });
+  expect(cover?.ring).toBe(lightColors.focusRing);
+  expect(find(tree, root.nodeId("paper:key:0"))?.node.props).toMatchObject({ width: 0, height: 0 });
+  // The stops are options of one list box, named, the shown one selected.
+  expect(find(tree, root.nodeId("paper:keys"))?.node.props.access).toEqual({ role: "listbox" });
+  expect(cover?.node.props.access).toEqual({ role: "option", label: "US Letter", selected: true });
+  root.unmount();
+});

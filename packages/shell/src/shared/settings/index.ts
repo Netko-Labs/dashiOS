@@ -1,6 +1,7 @@
 export type { Fields, Raw, SectionOf } from "./file.ts";
 export { dig, isPhotoPath, isRaw, readFields, settingsPath } from "./file.ts";
 export {
+  ACCESS,
   AT,
   BATTERY,
   BLUETOOTH,
@@ -41,6 +42,7 @@ export {
   PLUG,
   POINTER,
   POWER,
+  PUZZLE,
   REFRESH,
   REPEAT,
   RESOLUTION,
@@ -56,6 +58,7 @@ export {
   TAP,
   TERMINAL,
   TEXT,
+  TOGGLE,
   TRACKPAD,
   USER,
   VIDEO,

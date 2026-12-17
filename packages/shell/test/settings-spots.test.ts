@@ -42,9 +42,9 @@ test("“text size” lands on the Text size row, which opens Settings at it", a
   const actions = settingsActions({ state: () => null, open: (pane, row) => void opened.push([pane, row]) });
   const index = launcherIndex({ entries, actions });
   for (const [query, title, place] of [
-    ["text size", "Text size", { pane: "appearance", row: "text-size" }],
-    ["font size", "Text size", { pane: "appearance", row: "text-size" }],
-    ["reduce motion", "Reduce motion", { pane: "appearance", row: "reduce-motion" }],
+    ["text size", "Text size", { pane: "accessibility", row: "text-size" }],
+    ["font size", "Text size", { pane: "accessibility", row: "text-size" }],
+    ["reduce motion", "Reduce motion", { pane: "accessibility", row: "reduce-motion" }],
     ["time zone", "Time zone", { pane: "date-time", row: "time-zone" }],
     ["tap to click", "Tap to click", { pane: "trackpad", row: "tap-to-click" }],
     // Rows the launcher found nothing for before the registry.

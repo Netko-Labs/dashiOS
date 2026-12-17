@@ -58,7 +58,7 @@ export function themeNameOf(key: string): string | null {
 
 let byThemeName: Map<string, string> | null = null;
 
-/** The key of the icon the installed theme names `name` (`dev.dashi.software` is the Store's), or null for any other. */
+/** The key of the icon the installed theme names `name` (`dev.dashi.software` is Packages'), or null for any other. */
 export function keyOfThemeName(name: string): string | null {
   if (!name.startsWith("dev.dashi.")) return null;
   byThemeName ??= new Map(

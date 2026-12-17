@@ -2,7 +2,8 @@
  * Network's wired and private links, as the Network frames draw them (desktop-settings-network-*): one card of the
  * things with colours of their own (SE-18), each VPN on mauve under a shield and each Ethernet port on blue under its
  * plug, white glyphs on the colour's tile in both modes (CO-14); a link that is up says so in success's green with a
- * tick. An Ethernet port's facts (address, router, DNS, MAC) follow in a card of plain facts, with no knobs (SE-6).
+ * tick. An Ethernet port's facts (address, router, DNS, MAC) follow in a card of plain facts, with no knobs (SE-6):
+ * each name quiet at the left and its value in ink beside it, left-aligned (`Fact`, D1106).
  */
 
 import { CHECK, Knob, type RistrettoName, SPACE, TYPE, WEIGHT } from "@dashi/ui";
@@ -14,8 +15,7 @@ import { useColors } from "../../colors.ts";
 import { Spot } from "../../spot.tsx";
 import { Switch } from "../../ui.tsx";
 import { PAGE } from "../row.tsx";
-import { Setting } from "../setting.tsx";
-import { Failure, ListRow, Value } from "./parts.tsx";
+import { Fact, Failure, ListRow, Value } from "./parts.tsx";
 
 /** A thing with a colour of its own: its glyph white on that colour's tile (SE-18, CO-14). */
 const Thing = ({ glyph, colour }: { glyph: string; colour: RistrettoName }) => <Knob glyph={glyph} size={PAGE.knob} colour={colour} />;
@@ -65,39 +65,34 @@ function EthernetRow({ device, named }: { device: EthernetInfo; named: boolean }
   );
 }
 
-/** A port's facts, once it has any: a card of plain facts under its name. */
+/**
+ * A port's facts, once it has any: a card of plain facts under "Details" (say it once, D1101: the card above already
+ * says "Ethernet"), or under the port's own name where there are two.
+ */
 function EthernetFacts({ device, named }: { device: EthernetInfo; named: boolean }) {
   if (!device.connected && device.mac === null) return null;
   return (
     <>
-      <Caption above>{named ? `Ethernet · ${device.name}` : "Ethernet"}</Caption>
+      <Caption above>{named ? `Ethernet · ${device.name}` : "Details"}</Caption>
       <Group testID={`net-ethernet:${device.name}`}>
         {device.connected && (
           <>
-            <Setting id="network/ip-address">
-              <Value testID="net-ethernet-ip">{device.address ?? "Unknown"}</Value>
-            </Setting>
-            {device.mask !== null && (
-              <Setting id="network/subnet-mask">
-                <Value>{device.mask}</Value>
-              </Setting>
-            )}
-            {device.router !== null && (
-              <Setting id="network/router">
-                <Value>{device.router}</Value>
-              </Setting>
-            )}
+            <Fact id="network/ip-address" testID="net-ethernet-ip">
+              {device.address ?? "Unknown"}
+            </Fact>
+            {device.mask !== null && <Fact id="network/subnet-mask">{device.mask}</Fact>}
+            {device.router !== null && <Fact id="network/router">{device.router}</Fact>}
             {device.dns.length > 0 && (
-              <Setting id="network/dns-servers">
-                <Value testID="net-ethernet-dns">{device.dns}</Value>
-              </Setting>
+              <Fact id="network/dns-servers" testID="net-ethernet-dns">
+                {device.dns}
+              </Fact>
             )}
           </>
         )}
         {device.mac !== null && (
-          <Setting id="network/mac-address">
-            <Value testID="net-ethernet-mac">{device.mac}</Value>
-          </Setting>
+          <Fact id="network/mac-address" testID="net-ethernet-mac">
+            {device.mac}
+          </Fact>
         )}
       </Group>
     </>
@@ -130,13 +125,19 @@ export function Links({ ethernet, vpns, vpnsKnown, busy, failed, onSet }: LinksP
           ))}
         </Group>
       )}
-      {vpnsKnown && vpns.length === 0 && <Caption>No VPNs yet. One you set up with your VPN provider’s app appears here.</Caption>}
       {failed !== null && (
         <Failure testID="net-vpn-failure">{`“${failed}” could not be changed. A VPN that needs a password or a code is connected from NetworkManager's own tools.`}</Failure>
       )}
       {ethernet.map((device) => (
         <EthernetFacts key={device.name} device={device} named={named} />
       ))}
+      {/* No VPN yet: said under its own heading, after the ports' facts, not hung under the Ethernet card (D1101). */}
+      {vpnsKnown && vpns.length === 0 && (
+        <>
+          <Caption above>VPN</Caption>
+          <Caption>No VPNs yet. One you set up with your VPN provider’s app appears here.</Caption>
+        </>
+      )}
     </>
   );
 }

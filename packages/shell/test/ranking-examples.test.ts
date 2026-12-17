@@ -10,17 +10,16 @@ const first = (query: string): string | undefined => names(query)[0];
 describe("the reports' examples", () => {
   // Each row: what was typed, what comes first.
   const First: Array<[string, string]> = [
-    ["set", "System Settings"],
-    ["sett", "System Settings"],
-    ["settings", "System Settings"],
-    ["Settings", "System Settings"],
-    ["preferences", "System Settings"],
-    ["control panel", "System Settings"],
-    ["ss", "System Settings"],
-    ["sys", "System Settings"],
-    ["setup", "Setup Assistant"],
-    ["welcome", "Setup Assistant"],
-    ["first run", "Setup Assistant"],
+    ["set", "Settings"],
+    ["sett", "Settings"],
+    ["settings", "Settings"],
+    ["Settings", "Settings"],
+    ["preferences", "Settings"],
+    ["control panel", "Settings"],
+    ["sys", "Settings"],
+    ["setup", "Welcome"],
+    ["welcome", "Welcome"],
+    ["first run", "Welcome"],
     ["ter", "Terminal"],
     ["term", "Terminal"],
     ["wif", "Network"],
@@ -52,8 +51,8 @@ describe("the reports' examples", () => {
 
   test('"set" puts the Setup Assistant last, under everything it ties with', () => {
     const found = names("set", 50);
-    expect(found[0]).toBe("System Settings");
-    expect(found.at(-1)).toBe("Setup Assistant");
+    expect(found[0]).toBe("Settings");
+    expect(found.at(-1)).toBe("Welcome");
   });
 
   test('"settings" is System Settings, not seven panes', () => {
@@ -68,9 +67,9 @@ describe("the reports' examples", () => {
   });
 
   test("the Setup Assistant answers to its intents, not to the shell's generic words", () => {
-    expect(names("language", 50)).not.toContain("Setup Assistant");
-    expect(names("preferences", 50)).not.toContain("Setup Assistant");
-    expect(names("region", 50)).not.toContain("Setup Assistant");
+    expect(names("language", 50)).not.toContain("Welcome");
+    expect(names("preferences", 50)).not.toContain("Welcome");
+    expect(names("region", 50)).not.toContain("Welcome");
   });
 
   test('"mode" reaches "dark mode" inside a multi-word keyword', () => {
@@ -115,13 +114,13 @@ describe("languages", () => {
     expect(rankEntries(french, "ecran")[0]?.name).toBe("Displays");
     expect(rankEntries(french, "écran")[0]?.name).toBe("Displays");
     expect(rankEntries(french, "display")[0]?.name).toBe("Displays");
-    expect(rankEntries(french, "parametres")[0]?.name).toBe("System Settings");
+    expect(rankEntries(french, "parametres")[0]?.name).toBe("Settings");
   });
 
   test("a German speaker finds Sound by Lautstärke, typed with or without the umlaut", () => {
     const german = index(ENTRIES, { LANG: "de_DE.UTF-8" });
     expect(rankEntries(german, "lautstarke")[0]?.name).toBe("Sound");
-    expect(rankEntries(german, "einstellungen")[0]?.name).toBe("System Settings");
+    expect(rankEntries(german, "einstellungen")[0]?.name).toBe("Settings");
     // English isn't spoken there: no German words leak into another language's index.
     expect(rankEntries(INDEX, "lautstarke")).toEqual([]);
   });

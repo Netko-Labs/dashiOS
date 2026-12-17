@@ -170,6 +170,32 @@ describe("Control Center's new pages (CC-5, CC-6)", () => {
     expect(json()).toContain("Displays Settings…");
     root.unmount();
   });
+
+  test("Display with a monitor Dashi dims: a slider for each screen by its name, the one it opened on first and in its header", async () => {
+    const levels: number[] = [];
+    const set: [string, number][] = [];
+    const flags = new FlagsStore(null);
+    const screens = [
+      { id: "DP-2", name: "ASUS XG27JCEG", level: 0.4 },
+      { id: "built-in", name: "Built-in", level: 0.68 },
+    ];
+    const snapshot = { brightness: 0.4, screens, night: false, dark: false } as unknown as Parameters<typeof DisplayPage>[0]["snapshot"];
+    const withScreens = {
+      ...props(flags, levels),
+      screens: { setLevel: (id: string, level: number) => set.push([id, level]) },
+    } as unknown as ControlCenterProps;
+    const { root, byTest, json } = await drawn(
+      <View>
+        <DisplayPage props={withScreens} snapshot={snapshot} onBack={() => {}} />
+      </View>,
+      false,
+    );
+    expect(json()).toContain("ASUS XG27JCEG · 40%");
+    expect(byTest("display-brightness")).not.toBeUndefined();
+    expect(byTest("display-brightness:built-in")).not.toBeUndefined();
+    expect(json()).toContain("Built-in");
+    root.unmount();
+  });
 });
 
 test("Dark's glass palette: Ristretto's words as on a window (GL-1, D838), the glass's edge and fills", () => {

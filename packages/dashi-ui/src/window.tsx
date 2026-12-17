@@ -18,12 +18,20 @@ import { Text, useWindowActive, useWindowChrome, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { Frosted } from "./frosted.tsx";
 import { SIDEBAR } from "./sidebar.tsx";
-import { CLEAR, SPACE, TYPE, useColors, useSurface, WEIGHT, WindowFocusContext } from "./theme/index.ts";
+import { CLEAR, SPACE, scaled, useColors, useSurface, useTextScale, WEIGHT, WindowFocusContext } from "./theme/index.ts";
 import { TooltipLayer } from "./tooltip.tsx";
 import { WindowTitle } from "./window-title.tsx";
 
-/** The toolbar's height when the compositor reports no window controls to line up with. */
-const TOOLBAR_HEIGHT = 38;
+/** The toolbar's height at the standard text size, and when the compositor reports no window controls to line up with. */
+export const TOOLBAR_HEIGHT = 38;
+
+/**
+ * The toolbar's height at text size `size` (VS-1: the one row grows with its words, D1165). The shell tells
+ * the compositor (`chrome {row}`), which centres the window's lights in it and reports their strip that high.
+ */
+export function toolbarHeight(size: number): number {
+  return scaled(TOOLBAR_HEIGHT, size);
+}
 export const SIDEBAR_WIDTH = 200;
 /** A wizard's page (VS-3: Setup, the Installer): its words this far in from the window's sides. */
 export const WIZARD_PAGE = { inset: 56 } as const;
@@ -54,6 +62,15 @@ export function toolbarInset(leading: number, sidebarWidth: number): number {
   return Math.max(18, leading + 14 - sidebarWidth);
 }
 
+/**
+ * The rail's width (LA-5): 76, or wider for wider window controls, with the room they have on their left on their
+ * right too, so all three shapes sit on the rail's glass and none straddles its edge (D1463).
+ */
+export function railWidth(controls: { x: number; width: number } | null | undefined): number {
+  if (!controls) return SIDEBAR.rail;
+  return Math.max(SIDEBAR.rail, Math.ceil(2 * controls.x + controls.width));
+}
+
 export interface AppWindowProps {
   /** The window's name, on one line. */
   title: string;
@@ -81,7 +98,7 @@ export interface AppWindowProps {
   /** The sidebar's rows (`SidebarSection`s and `SidebarItem`s). */
   sidebar?: ReactNode;
   sidebarWidth?: number;
-  /** The sidebar folded to its 56 rail (LA-5): its rows draw `rail` too. */
+  /** The sidebar folded to its rail (LA-5), as wide as the window controls: its rows draw `rail` too. */
   rail?: boolean;
   /**
    * Something happening, floating over the foot of the content (a `Notice`):
@@ -114,8 +131,12 @@ export function AppWindow({
   const colors = useColors();
   const surface = useSurface();
   const inset = useTitleBarInset();
-  const height = Math.max(inset.top, TOOLBAR_HEIGHT);
-  const sidebarWidth = rail ? SIDEBAR.rail : wide;
+  const { controls } = useWindowChrome();
+  // Text size reaches the window's one row (TY-3, VS-1): it grows with the words it holds, still one row.
+  const { at } = useTextScale();
+  // The compositor's strip is the same height once the shell has told it (`toolbarHeight`); never shorter than it.
+  const height = Math.max(inset.top, at(TOOLBAR_HEIGHT));
+  const sidebarWidth = rail ? railWidth(controls) : wide;
   const titleGone = hideTitle === true || titleSlot !== undefined;
   // Without focus every selection in it turns neutral (CO-9).
   const focused = useWindowActive();
@@ -215,16 +236,24 @@ function WindowToolbar({
 }
 
 /**
+ * One sidebar (LA-1, decisions.md D1101): its rows 32 apart, touching, and a section's head in one voice (11
+ * SemiBold, the sub, as written: Title case) that belongs to its own rows: 16 under the rows above (14 here and the
+ * list's 2), 2 over its own.
+ */
+export const SIDEBAR_SECTION = { after: 14, under: SPACE.xxs } as const;
+
+/**
  * A heading over a run of sidebar rows: one Tab stop, where ↑ and ↓ move the
  * selection, as on the Mac (KB-1).
  */
 export function SidebarSection({ title, children }: { title?: string; children: ReactNode }) {
   const colors = useColors();
+  const { type } = useTextScale();
   return (
-    <View focusGroup selectsOnFocus style={{ flexDirection: "column", gap: SPACE.xxs, flexShrink: 0, marginBottom: SPACE.gap }}>
+    <View focusGroup selectsOnFocus style={{ flexDirection: "column", flexShrink: 0, marginBottom: SIDEBAR_SECTION.after }}>
       {title !== undefined && (
-        <View style={{ paddingHorizontal: SPACE.m, paddingBottom: SPACE.xxs }}>
-          <Text style={{ fontSize: TYPE.caption.size, fontWeight: WEIGHT.semibold, color: colors.textMuted }}>{title}</Text>
+        <View style={{ paddingHorizontal: SPACE.m, paddingBottom: SIDEBAR_SECTION.under }}>
+          <Text style={{ fontSize: type.caption.size, fontWeight: WEIGHT.semibold, color: colors.textMuted }}>{title}</Text>
         </View>
       )}
       {children}

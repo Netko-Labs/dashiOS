@@ -14,13 +14,14 @@ export const SIDEBAR = {
   top: 5,
   paddingX: SPACE.gap,
   paddingBottom: SPACE.gap,
+  /** A pane's row: 30, 2 apart, so the rows are 32 apart (one sidebar, D1101). */
   row: 30,
   /** A pane's knob, and a group's label, 3 in from the list's edge. */
   pillInset: 3,
-  rowGap: SPACE.px,
+  rowGap: SPACE.xxs,
   knob: 26,
-  /** A group's label: 10.5 SemiBold, 7 over and 2 under. */
-  label: 22,
+  /** A group's label: 11 SemiBold, its line 16 under the rows above (14 here, and the list's 2) and 2 over its own. */
+  label: 28,
 } as const;
 
 /** How tall the list is with every row showing, for groups of `[5, 3, …]` rows, the first unlabelled. */

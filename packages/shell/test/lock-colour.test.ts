@@ -83,9 +83,9 @@ describe("the still", () => {
   });
 
   test("ImageMagick for a picture, cropped as the wallpaper fills the screen; FFmpeg for a video's first frame", () => {
-    expect(stillCommand({ image: "/w/mochi.png" }, 96, 60)).toEqual([
+    expect(stillCommand({ image: "/w/tidepool.png" }, 96, 60)).toEqual([
       "magick",
-      "/w/mochi.png[0]",
+      "/w/tidepool.png[0]",
       "-filter",
       "Box",
       "-resize",
@@ -106,15 +106,18 @@ describe("the still", () => {
       const { still } = lockWallpaper(data, dark);
       return "image" in still ? still.image : null;
     };
-    expect(image({}, true)).toEndWith("/mochi-dark.still.webp");
-    expect(image({ wallpaper: { path: "riso" } }, false)).toEndWith("/riso-light.still.webp");
-    // Show on the lock screen off: the lock shows Mochi, never the person's photo.
+    expect(image({}, true)).toEndWith("/tidepool-dark.still.webp");
+    expect(image({ wallpaper: { path: "cloud-ferry" } }, false)).toEndWith("/cloud-ferry-light.still.webp");
+    // Show on the lock screen off: the lock shows Tidepool, never the person's photo.
     expect(lockWallpaper({ wallpaper: { path: "/home/alexk/Pictures/sea.jpg", lockScreen: false } }, true)).toMatchObject({ photo: false, dim: false });
     expect(lockWallpaper({ wallpaper: { path: "/home/alexk/Pictures/sea.jpg" } }, true)).toEqual({
       still: { image: "/home/alexk/Pictures/sea.jpg" },
       photo: true,
       dim: true,
+      // It fills the screen (the default), so its frost can lie where it is (D1254); fitted, it can't.
+      fills: true,
     });
+    expect(lockWallpaper({ wallpaper: { path: "/home/alexk/Pictures/sea.jpg", mode: "fit" } }, true).fills).toBe(false);
     expect(lockWallpaper({ wallpaper: { path: "/home/alexk/Pictures/sea.jpg" } }, false).dim).toBe(false);
     expect(lockWallpaper({ wallpaper: { path: "/home/alexk/Pictures/sea.jpg", follow: false } }, true).dim).toBe(false);
     expect(lockWallpaper({ wallpaper: { kind: "video", video: "/home/alexk/Videos/rain.mp4" } }, true).still).toEqual({ video: "/home/alexk/Videos/rain.mp4" });

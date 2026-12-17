@@ -32,43 +32,83 @@ test("a sentence: three words or more, a verb first, or a question; never a name
     { id: "results", rows: [{ id: "answer", title: "12", kind: "Answer", icon: { image: "/c.svg" }, action: { kind: "copy", text: "12" } }] },
   ];
   expect(ids(withAgents(sum, input("15% of 80", snap())))).toEqual(["answer"]);
-  expect(ids(withAgents(sum, input("15% of 80", snap(), true)))).toEqual(["answer", ASK_ROW]);
+  // ⇥ asks about the words, whatever they are: Ask leads.
+  expect(ids(withAgents(sum, input("15% of 80", snap(), true)))).toEqual([ASK_ROW, "answer"]);
 });
 
-test("Ask Dashi is the last row, only for a sentence or after ⇥, and says what answers (D261)", () => {
+test("a sentence asks Dashi first, with ↩; two words with a verb ask first only when nothing here matched (D261, D1132)", () => {
   expect(ids(withAgents(LOCAL, input("ter", snap())))).toEqual(["entry:app.terminal"]);
   expect(ids(withAgents(LOCAL, input("dark mode", snap())))).toEqual(["entry:app.terminal"]);
   const sentence = withAgents(LOCAL, input("dark mode and hide the dock", snap()));
-  expect(ids(sentence)).toEqual(["entry:app.terminal", ASK_ROW]);
-  const ask = sentence.at(-1)?.rows[0];
-  expect(ask).toMatchObject({ title: "Ask Dashi", detail: "“dark mode and hide the dock”", kind: "Claude", agent: "ask" });
-  const named = withAgents(LOCAL, { ...input("ter", snap({ answerer: ANSWERERS.local }), true), model: "Local model · qwen3:8b" }).at(-1)?.rows[0];
+  expect(ids(sentence)).toEqual([ASK_ROW, "entry:app.terminal"]);
+  expect(sentence[0]?.rows[0]).toMatchObject({ title: "Ask Dashi", detail: "“dark mode and hide the dock”", kind: "Claude", agent: "ask", shortcut: "↩" });
+  expect(ids(withAgents(LOCAL, input("mute it", snap())))).toEqual(["entry:app.terminal", ASK_ROW]);
+  expect(ids(withAgents([], input("mute it", snap())))).toEqual([ASK_ROW]);
+  const named = withAgents(LOCAL, { ...input("ter", snap({ answerer: ANSWERERS.local }), true), model: "Local model · qwen3:8b" })[0]?.rows[0];
   expect(named).toMatchObject({ detail: "“ter” · Local model · qwen3:8b", kind: "" });
 });
 
-test("never picked: ⇥ offers Set up an agent…; None hides Ask entirely", () => {
+test("under a leading Ask: no “Nothing called …”, the web's search is ❖↩ and the files' ⌥↩, from Ask's row too (D1132)", () => {
+  const web = { address: "dashi://quicklinks/web", title: "Search the Web" } as never;
+  const nothing: Section[] = [
+    {
+      id: "nothing",
+      title: "Nothing called “what is on my calendar tomorrow”",
+      rows: [
+        {
+          id: "fallback:dashi://quicklinks/web",
+          title: "Search the Web",
+          kind: "Quicklink",
+          icon: { glyph: "" },
+          action: { kind: "run-args", action: web, args: { query: "q" } },
+        },
+        { id: "search-files", title: "Search files for “q”", kind: "Files", icon: { glyph: "" }, action: { kind: "search-files", query: "q" } },
+      ],
+    },
+  ];
+  const sections = withAgents(nothing, input("what is on my calendar tomorrow", snap()));
+  expect(ids(sections)).toEqual([ASK_ROW, "fallback:dashi://quicklinks/web", "search-files"]);
+  expect(sections[1]?.title).toBeUndefined();
+  expect(sections[1]?.rows.map((row) => row.shortcut)).toEqual(["❖↩", "⌥↩"]);
+  const ask = sections[0]?.rows[0];
+  if (ask?.action.kind !== "agent") throw new Error("no Ask");
+  expect(agentVerbs(ask.action.act).map((verb) => [verb.title, verb.key])).toEqual([
+    ["Ask", "↩"],
+    ["Search the Web", "❖↩"],
+    ["Search Files", "⌥↩"],
+  ]);
+});
+
+test("never picked: the Ask row says Dashi has no model yet, ↩ opens Settings; None hides Ask entirely (D1132)", () => {
   const unset = snap({ answerer: null, unset: true });
-  expect(ids(withAgents(LOCAL, input("dark mode and hide the dock", unset)))).toEqual(["entry:app.terminal"]);
-  expect(ids(withAgents(LOCAL, input("dark mode and hide the dock", unset, true)))).toEqual(["entry:app.terminal", SET_UP_ROW]);
+  expect(ids(withAgents([], input("what is on my calendar tomorrow", unset)))).toEqual([SET_UP_ROW]);
+  const honest = withAgents([], input("what is on my calendar tomorrow", unset))[0]?.rows[0];
+  expect(honest).toMatchObject({ title: "Ask Dashi", detail: "Dashi has no model yet · choose one in Settings", shortcut: "↩" });
+  if (honest?.action.kind !== "agent") throw new Error("no row");
+  expect(honest.action.act).toEqual({ kind: "set-up" });
+  // Where something here answered, the honest row waits at the end; ⇥ brings it first.
+  expect(ids(withAgents(LOCAL, input("dark mode and hide the dock", unset)))).toEqual(["entry:app.terminal", SET_UP_ROW]);
+  expect(ids(withAgents(LOCAL, input("dark mode and hide the dock", unset, true)))).toEqual([SET_UP_ROW, "entry:app.terminal"]);
   const none = snap({ answerer: null, unset: false });
   expect(ids(withAgents(LOCAL, input("dark mode and hide the dock", none, true)))).toEqual(["entry:app.terminal"]);
   expect(ids(withAgents(LOCAL, input("dark mode and hide the dock", null, true)))).toEqual(["entry:app.terminal"]);
 });
 
-test("the selection with nothing held is never Ask", () => {
-  expect(firstChoice([ASK_ROW])).toBeNull();
+test("the selection with nothing held is the first row: a leading Ask is given", () => {
+  expect(firstChoice([ASK_ROW])).toBe(ASK_ROW);
   expect(firstChoice(["search-files", ASK_ROW])).toBe("search-files");
+  expect(firstChoice([])).toBeNull();
 });
 
 const turn: NowItem = { kind: "turn", agent: 2, name: "claude", reason: "enter the code from your bank", window: 7 };
 const running: NowItem = { kind: "task", id: "ask-1", name: "Claude", status: "dark mode · 1 of 2", phase: "running" };
 
-test("Now sits on top of an empty launcher, at most three, each with a shiso dot and Stop", () => {
+test("Open now sits on top of an empty launcher, at most three agents, each with a dot and Stop, over the windows (D1133)", () => {
   const now = withAgents(
     LOCAL,
     input("", snap({ now: [turn, running, { kind: "agent", id: 3, name: "codex", status: "Idle" }, { kind: "agent", id: 4, name: "x", status: "Idle" }] })),
   );
-  expect(now[0]?.title).toBe("Now");
+  expect(now[0]?.title).toBe("Open now");
   expect(now[0]?.rows.map((row) => [row.id, row.detail, row.agent, row.stop])).toEqual([
     ["now:turn:2", "Your turn: enter the code from your bank", "dot", true],
     ["now:task:ask-1", "dark mode · 1 of 2", "dot", true],
@@ -152,4 +192,39 @@ test("view: ter ↩ opens Terminal at once with an answerer set, and a sentence 
   await launcher.enter();
   expect(launcher.opened).toEqual(["Terminal"]);
   expect(agents.asked).toEqual([]);
+});
+
+test("view: a sentence's Ask leads and is the row chosen, so ↩ asks Dashi, not the web (D1132)", async () => {
+  const agents = fakeAgents(snap());
+  const typed: string[] = [];
+  const view = { conversation: null, turns: [], working: false, background: false, waiting: null };
+  const dashi = {
+    subscribe: () => () => {},
+    getSnapshot: () => view,
+    type: (words: string) => typed.push(words) > 0,
+    stop() {},
+    keepWorking: () => false,
+    reply: () => false,
+    model: () => null,
+    name: () => "Dashi",
+    recent: () => [],
+    openLink() {},
+  };
+  const launcher = await mount({ entries: [app("Terminal")], agents, dashi }, ["entry:app.terminal", ASK_ROW]);
+  await launcher.type("what is on my calendar tomorrow");
+  expect(launcher.rows().ids[0]).toBe(ASK_ROW);
+  await launcher.enter();
+  expect(typed).toEqual(["what is on my calendar tomorrow"]);
+  expect(launcher.opened).toEqual([]);
+});
+
+test("the agents lead the windows' Open now, in one section (D1133)", () => {
+  const windows: Section = {
+    id: "now",
+    title: "Open now",
+    rows: [{ id: "open:4", title: "Terminal", detail: "~", kind: "Window", icon: { image: "/t.svg" }, action: { kind: "type", query: "" } }],
+  };
+  const sections = withAgents([windows, ...LOCAL], input("", snap({ now: [turn] })));
+  expect(sections.map((section) => section.id)).toEqual(["now", "results"]);
+  expect(sections[0]?.rows.map((row) => row.id)).toEqual(["now:turn:2", "open:4"]);
 });

@@ -7,7 +7,7 @@
 
 import { Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
-import { LOCK_SCREEN, type LoginColors, TYPE } from "../theme/index.ts";
+import { LOCK_SCREEN, type LoginColors, useType } from "../theme/index.ts";
 import { Breath } from "./breath.tsx";
 import { FaceBead, FaceName } from "./face.tsx";
 import { SignInField, type SignInFieldProps } from "./field.tsx";
@@ -29,6 +29,8 @@ export interface SignInMiddleProps {
   fieldOpacity?: number;
   fieldWidth?: number;
   shake?: number;
+  /** The face nodding "no" with the field's shake, points across (M3's jelly "no"). */
+  nod?: number;
   /** The line and what follows it, arriving (160–300 ms). */
   lineOpacity?: number;
   /** Under the line: the login screen's session. */
@@ -42,10 +44,14 @@ export interface SignInMiddleProps {
 const { reach, rest } = LOCK_SCREEN;
 
 export function SignInMiddle(props: SignInMiddleProps): ReactNode {
-  const { colors, fieldOpacity = 1, lineOpacity = 1, shake = 0 } = props;
+  const { colors, fieldOpacity = 1, lineOpacity = 1, shake = 0, nod = 0 } = props;
+  // Text size reaches the sign-in (D1164): the line under the field grows with it.
+  const type = useType();
   return (
     <View testID="lock-who" style={{ flexDirection: "column", alignItems: "center" }}>
-      <FaceBead name={props.name} picture={props.picture} size={props.face ?? reach.face} colors={colors} display={props.display} />
+      <View style={{ left: nod }}>
+        <FaceBead name={props.name} picture={props.picture} size={props.face ?? reach.face} colors={colors} display={props.display} />
+      </View>
       <View style={{ marginTop: props.nameGap ?? reach.nameGap }}>
         <Breath on={props.nameBreath === true} testID="lock-breath-you">
           <FaceName name={props.name} colors={colors} />
@@ -65,7 +71,7 @@ export function SignInMiddle(props: SignInMiddleProps): ReactNode {
           accessibilityLiveRegion={props.error ? "assertive" : "polite"}
           style={{ marginTop: reach.lineGap, alignItems: "center", opacity: lineOpacity }}
         >
-          <Text style={{ fontSize: TYPE.body.size, lineHeight: TYPE.body.line, color: props.error ? colors.wrong : colors.muted }}>{props.hint}</Text>
+          <Text style={{ fontSize: type.body.size, lineHeight: type.body.line, color: props.error ? colors.wrong : colors.muted }}>{props.hint}</Text>
           {props.below}
         </View>
       ) : null}

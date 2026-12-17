@@ -15,6 +15,8 @@
  *   hardware.lighting         dashi-hardware: the keyboard light and the lid's Slash bar
  *   hardware.fans             dashi-hardware: fan curves (asks for the password: polkit `tune`)
  *   hardware.tuning           dashi-hardware: power limits, the Curve Optimizer, the graphics card's limits (`tune`)
+ *   hardware.displays         dashi-hardware: external monitors over DDC/CI (Displays, SetDisplay,
+ *                             DisplaysChanged) and nothing of the machine
  *   power.mode                Dashi's power mode on the applets channel: read the choice, ask for another (power.ts)
  *   controls                  its controls in Control Center (controls.ts); nothing else
  *   dbus.system:NAME          talk to NAME on the system bus
@@ -31,7 +33,7 @@ export const CONTROLS_PERMISSION = "controls";
 export const FOLDERS = ["downloads", "documents", "pictures", "music", "videos", "desktop"] as const;
 export type Folder = (typeof FOLDERS)[number];
 
-export const HARDWARE = ["sensors", "power", "lighting", "fans", "tuning"] as const;
+export const HARDWARE = ["sensors", "power", "lighting", "fans", "tuning", "displays"] as const;
 export type HardwareScope = (typeof HARDWARE)[number];
 
 export type Permission =
@@ -130,7 +132,7 @@ export function permissionName(permission: Permission): string {
 
 /**
  * The one set of lines for what a program may reach, in plain words: an
- * applet's permissions (here), a Flatpak app's sandbox (Software's trust
+ * applet's permissions (here), a Flatpak app's sandbox (Packages' trust
  * card), and what apps were allowed through the portal (Settings › Privacy &
  * Security). One thing, one sentence, wherever it is shown.
  */
@@ -167,12 +169,23 @@ const KNOWN_SERVICES: Readonly<Record<string, string>> = {
   "org.mpris.MediaPlayer2": "media players",
 };
 
+/** What each hardware scope lets it do, in the owner-approved board's words (Extensions.dc.html; decisions.md D1600). */
 const HARDWARE_WORDS: Record<HardwareScope, string> = {
   sensors: "Read temperatures, fan speeds and power draw",
-  power: "Change the power mode, battery charge limit and processor boost",
-  lighting: "Change the keyboard and lid lights",
-  fans: "Change fan curves",
-  tuning: "Change power limits and undervolt the processor",
+  power: "Switch the power mode, the charge limit and processor boost",
+  lighting: "The keyboard’s and the lid’s",
+  fans: "Set fan curves · asks for your password each time",
+  tuning: "Power limits and the Curve Optimizer · asks for your password",
+  displays: "Change your monitor’s picture, input and sound",
+};
+
+const HARDWARE_TITLES: Record<HardwareScope, string> = {
+  sensors: "Sensors",
+  power: "Power mode",
+  lighting: "Lights",
+  fans: "Fans",
+  tuning: "Tuning",
+  displays: "Displays",
 };
 
 /** One line on the consent sheet. */
@@ -191,11 +204,35 @@ export function describePermission(permission: Permission): string {
     case "power-mode":
       return "See and choose the power mode, Automatic included";
     case "controls":
-      return "Add controls to Control Center";
+      return "Adds its tiles";
     case "dbus":
       return `Talk to ${KNOWN_SERVICES[permission.name] ?? permission.name}${permission.bus === "system" ? " on the system" : ""}`;
     case "files":
       return folderLine(FOLDER_NAMES[permission.folder], permission.write);
+  }
+}
+
+/** A permission's name, as Settings › Extensions and the consent sheet head its line: the thing it reaches. */
+export function permissionTitle(permission: Permission): string {
+  switch (permission.kind) {
+    case "network":
+      return "The network";
+    case "host":
+      return permission.host;
+    case "account":
+      return `Your ${permission.provider} account`;
+    case "notifications":
+      return "Notifications";
+    case "hardware":
+      return HARDWARE_TITLES[permission.scope];
+    case "power-mode":
+      return "Dashi's power mode";
+    case "controls":
+      return "Quick controls";
+    case "dbus":
+      return permission.name;
+    case "files":
+      return `${permission.folder[0]?.toUpperCase() ?? ""}${permission.folder.slice(1)}`;
   }
 }
 

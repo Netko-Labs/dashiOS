@@ -96,12 +96,12 @@ export function ChecksPage() {
 function TilesExhibit({ on, setOn, level, setLevel }: { on: boolean; setOn: (on: boolean) => void; level: number; setLevel: (level: number) => void }) {
   return (
     <Exhibit
-      title="Control Center's tiles"
+      title="Quick controls' tiles"
       note="A wide tile's knob toggles and its label opens; a round one toggles; on is the one on. The battery is a reading, its bar the panel's fill (CC-1, CO-13)."
     >
       <View style={{ flexDirection: "row", gap: SPACE.m, height: 56, width: 344 }}>
         <WideTile look={{ testID: "tile:wide", title: "Wi-Fi", detail: "Home", glyph: glyphs.SEARCH, on }} onToggle={() => setOn(!on)} onOpen={noop} />
-        <RoundTile look={{ testID: "tile:round", title: "Focus", detail: null, glyph: glyphs.LOCK, on: !on }} onToggle={() => setOn(!on)} />
+        <RoundTile look={{ testID: "tile:round", title: "Quiet", detail: null, glyph: glyphs.LOCK, on: !on }} onToggle={() => setOn(!on)} />
         <RoundTile look={{ testID: "tile:dim", title: "Applet", detail: null, glyph: glyphs.INFO, on: false, dim: true }} onToggle={noop} />
       </View>
       <View style={{ flexDirection: "row", gap: SPACE.m, height: 56, width: 344 }}>
@@ -133,7 +133,7 @@ export function PanelPage() {
     <PageBody>
       <Exhibit
         title="Button, the panel look"
-        note="Settings' and Control Center's pills: the accent goes ahead, an outline otherwise, red words for what can't be undone; 36, or 28 small."
+        note="Settings' and Quick controls' pills: the accent goes ahead, an outline otherwise, red words for what can't be undone; 36, or 28 small."
       >
         <States>
           {({ state, disabled }) => (
@@ -198,7 +198,7 @@ export function StatesPage() {
           />
         </View>
         <View style={{ height: 150, flexDirection: "column" }}>
-          <ErrorState testID="error:offline" kind="offline" title="You’re offline." message="The Store comes back when you’re connected." />
+          <ErrorState testID="error:offline" kind="offline" title="You’re offline." message="Packages comes back when you’re connected." />
         </View>
       </Exhibit>
       <Exhibit title="Empty state" note="A pane's (PA-7): a glyph, a 15 title, how to add, the one action. A panel's is one 12 line.">

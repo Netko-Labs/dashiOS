@@ -30,7 +30,7 @@ export function kindOfKey(key: string): WidgetKind | null {
   return ({ timer: "timer", media: "media", event: "calendar", run: "agents", ask: "agents", weather: "weather" } as const)[prefix as "timer"] ?? null;
 }
 
-function Body({ kind, size, air }: { kind: WidgetKind; size: WidgetSize; air: boolean }) {
+function Body({ kind, size, air, preview }: { kind: WidgetKind; size: WidgetSize; air: boolean; preview: boolean }) {
   const { hub } = useWidgetEnv();
   const extensions = useSource(hub?.extensions, []);
   switch (kind) {
@@ -53,7 +53,7 @@ function Body({ kind, size, air }: { kind: WidgetKind; size: WidgetSize; air: bo
     case "timer":
       return <TimerWidget size={size} />;
     case "notes":
-      return <NotesWidget size={size} />;
+      return <NotesWidget size={size} preview={preview} />;
     case "agents":
       return <AgentsWidget size={size} />;
     default:
@@ -107,7 +107,7 @@ export function WidgetTile({ kind, size, width, height, showPrivate, air, solid,
       {...(onContext ? { onContext } : {})}
       {...(onHoverChange ? { onHoverChange } : {})}
     >
-      <Body kind={kind} size={size} air={air} />
+      <Body kind={kind} size={size} air={air} preview={!!solid} />
     </Card>
   );
 }

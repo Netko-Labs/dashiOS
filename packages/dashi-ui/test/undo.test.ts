@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { redoLabel, UNDO_LIMIT, UndoStack, undoLabel, undoMenuItems } from "../src/undo.ts";
+import { redoLabel, UNDO_LIMIT, UndoStack, undoLabel, undoMenuItems } from "../src/index.ts";
 
 test("undoStep names the step Undo takes back, the same while it is the newest", async () => {
   let now = 0;

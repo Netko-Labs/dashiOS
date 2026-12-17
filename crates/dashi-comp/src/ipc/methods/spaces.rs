@@ -27,11 +27,29 @@ pub(crate) struct SpacesParams {
     pub quiet: Option<Vec<Space>>,
 }
 
-/// Where a new Space goes (the end when absent).
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+/// Where a new Space goes (the end when absent), and on which screen's row (an output's name;
+/// none: the row of the Space before it).
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct SpaceAdd {
     pub at: Option<Count>,
+    pub screen: Option<String>,
+}
+
+/// Every Space at once (`space-layout`): each made of the old Spaces it takes its windows from.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct SpaceLayout {
+    pub spaces: Vec<LaidSpace>,
+}
+
+/// One Space of a layout: its screen (null: the row every screen shares) and the old Spaces
+/// whose windows it takes (a window of an old Space taken by several goes to the one on its screen).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct LaidSpace {
+    pub from: Vec<Space>,
+    pub screen: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
@@ -72,7 +90,23 @@ pub(crate) fn space_add(
     _: &Ask,
     params: SpaceAdd,
 ) -> Result<SpacesAnswer, String> {
-    state.add_space(params.at.map(Count::to::<usize>))
+    state.add_space(params.at.map(Count::to::<usize>), params.screen)
+}
+
+pub(crate) fn space_layout(
+    state: &mut Dashi,
+    _: &Ask,
+    params: SpaceLayout,
+) -> Result<SpacesAnswer, String> {
+    let spaces = params
+        .spaces
+        .into_iter()
+        .map(|laid| crate::wm::NewSpace {
+            from: laid.from.into_iter().map(|s| s.to::<usize>()).collect(),
+            screen: laid.screen,
+        })
+        .collect();
+    state.lay_out_spaces(spaces)
 }
 
 pub(crate) fn space_remove(

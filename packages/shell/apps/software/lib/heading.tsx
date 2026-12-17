@@ -9,7 +9,7 @@
 import { SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
-import { ROW } from "./parts.tsx";
+import { ROW } from "./item-row.tsx";
 
 export function SectionHeader({ title, detail, action, testID }: { title: string; detail?: string; action?: ReactNode; testID?: string }) {
   const colors = useColors();

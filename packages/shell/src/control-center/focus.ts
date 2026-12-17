@@ -31,6 +31,8 @@ export function focusUntil(choice: FocusFor | "off", now: Date): number | null {
       return at(now, 0, FOCUS_HOURS.evening);
     case "tomorrow":
       return at(now, 1, FOCUS_HOURS.morning);
+    // The schedule's end is the schedule's (notifications/focus-schedule.ts); never a row of the page.
+    case "schedule":
     case "off":
       return null;
   }

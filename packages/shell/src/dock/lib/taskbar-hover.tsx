@@ -33,8 +33,6 @@ export interface TaskbarHoverInput {
 
 export interface TaskbarHover {
   keyHover(key: string, inside: boolean): void;
-  /** The key whose pictures the pointer is in: it stays lit. */
-  held(key: string): boolean;
   /** A press, a menu, a drag: the pictures go. */
   dismiss(): void;
   panel: ReactNode;
@@ -167,7 +165,6 @@ export function useTaskbarHover({ host, keys, laid, width, output, onRegion }: T
     ) : null;
   return {
     keyHover: (key, inside) => (inside ? pictures.keyEnter(key) : pictures.keyLeave(key)),
-    held: (key) => state.open === key && state.inside,
     dismiss: () => pictures.dismiss(),
     panel,
   };

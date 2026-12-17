@@ -1,107 +1,110 @@
 /**
- * Keep Awake's page in Control Center, as caffeine/control-center.png draws
- * it ("Its page"; D1002): the head (back, "Keep Awake", its switch), what it
- * is doing beside its disc (Battery & power's green when on, CC-1, D915),
- * then the menu's choices in cards: for how long as radios (the accent's,
- * CO-2), the lid row with its switch and, on battery, the guards' line; the
- * apps keeping it awake with Allow Sleep in the accent's ink; Keep Awake
- * Settings… in the middle of the foot.
+ * Keep Awake's page in Control Center is its menu (M5, decisions.md D1190; the typographer's
+ * mock-control-center): the menu's list (lib/list.tsx), the back button in the disc's place, its rows at the
+ * page's pitch (34) on the panel's glass, a hanging tick and one edge for the words; about 450 points where the
+ * caffeine frame's cards took 600. Control Center's keys walk it as any page (page-stops.ts): ↑ ↓ from the
+ * head's switch down to Keep Awake Settings…, Space or Return presses the row, the switch or the lid's row.
+ * Choosing a length leaves the page open, on its new tick.
  */
 
-import { toneOf, useDark } from "@dashi/ui";
-import { type ReactElement, useEffect, useSyncExternalStore } from "react";
-import { GroupCaption, GroupCard, GroupFoot, GroupHead, GroupLine, GroupRow, GroupStatus, GroupSwitchRow } from "../control-center/page-groups.tsx";
+import { GlyphButton, MENU, MenuRow, pill, useControlColors } from "@dashi/ui";
+import { View } from "@mirinjs/metal";
+import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
+import { CHEVRON_LEFT } from "../control-center/glyphs.ts";
 import { PageBody } from "../control-center/page-parts.tsx";
-import { batteryGlyph } from "../glyphs.ts";
-import { paneColour } from "../shared/settings/index.ts";
+import { usePageKey } from "../control-center/page-stops.ts";
 import { formatTime, useClockPrefs } from "../shared/time/index.ts";
 import { lengthChoices } from "./choices.ts";
 import { useCountdownNow } from "./countdown.ts";
-import { beanGlyph, LAPTOP } from "./glyphs.ts";
-import type { HoldingApp, KeepAwakeSource } from "./types.ts";
-import { batteryLine, lidLine, statusWords } from "./words.ts";
+import { KeepAwakeHead, KeepAwakeRows, type KeyedOf, type RowExtra } from "./lib/list.tsx";
+import type { KeepAwakeSource } from "./types.ts";
 
-/** Rows with a line between each two, as a card draws them. */
-const lined = <T,>(rows: readonly T[], each: (row: T, at: number) => ReactElement): ReactElement[] =>
-  rows.flatMap((row, at) => (at === 0 ? [each(row, at)] : [<GroupLine key={`line:${at}`} />, each(row, at)]));
+/** The page's measures: rows 34 (the menu's at the page's pitch), the head's ring round a 32 control. */
+export const KEEP_AWAKE_PAGE = { row: 34, head: 32 } as const;
 
-/** The apps keeping it awake, each with its reason, and Allow Sleep in the accent's ink. */
-function AppsCard({ apps, onAllowSleep }: { apps: readonly HoldingApp[]; onAllowSleep: () => void }) {
+/** Something the page's keys reach: its ring, and where it is drawn. */
+function Keyed({ id, run, radius, children }: { id: string; run: () => void; radius: number; children: ReactNode }) {
+  const colors = useControlColors();
+  const key = usePageKey(id, run);
   return (
-    <>
-      <GroupCaption>Apps keeping it awake</GroupCaption>
-      <GroupCard testID="keep-awake-page-apps">
-        {lined(
-          [
-            ...apps.map((app) => (
-              <GroupRow key={app.name} testID={`keep-awake-page-app:${app.name}`} label={app.name} why={app.reason} {...(app.icon ? { icon: app.icon } : {})} />
-            )),
-            <GroupRow key="allow-sleep" testID="keep-awake-page-allow-sleep" label="Allow Sleep" action onPress={onAllowSleep} />,
-          ],
-          (row) => row,
-        )}
-      </GroupCard>
-    </>
+    <View onLayout={key.onLayout} focusRingShown={key.focused} style={{ borderRadius: radius, focusRingColor: colors.focus }}>
+      {children}
+    </View>
   );
 }
+
+/** A row of the menu's list at the page's pitch: lit under the pointer, ringed by the keys. */
+function PageRow({ id, label, extra, run }: { id: string; label: string; extra: RowExtra; run: () => void }) {
+  const [over, setOver] = useState(false);
+  return (
+    <Keyed id={id} run={run} radius={MENU.rowRadius}>
+      <MenuRow
+        testID={id}
+        label={label}
+        ticks={extra.ticks ?? false}
+        {...(extra.checked !== undefined ? { checked: extra.checked } : {})}
+        {...(extra.detail ? { detail: extra.detail } : {})}
+        height={KEEP_AWAKE_PAGE.row}
+        lit={over}
+        onHoverChange={setOver}
+        onPress={run}
+      />
+    </Keyed>
+  );
+}
+
+const keyed: KeyedOf = (id, run, node) => (
+  <Keyed key={id} id={id} run={run} radius={pill(KEEP_AWAKE_PAGE.head)}>
+    {node}
+  </Keyed>
+);
 
 export function KeepAwakePage({ source, onBack }: { source: KeepAwakeSource; onBack: () => void }) {
   const snapshot = useSyncExternalStore(source.subscribe, source.getSnapshot);
   const now = useCountdownNow(snapshot.until);
   const clock = useClockPrefs();
-  const green = toneOf(paneColour("battery"), useDark()).tile;
   const apps = source.apps();
   const { actions } = source;
   // biome-ignore lint/correctness/useExhaustiveDependencies: once, as the page opens: Helium's downloads, for their row.
   useEffect(() => source.refresh(), []);
-  const timeOf = (at: number) => formatTime(new Date(at), clock);
-  const choices = lengthChoices(snapshot, timeOf);
-  const status = statusWords(
-    snapshot,
-    now,
-    apps.map((app) => app.name),
-    timeOf,
+  const choices = lengthChoices(snapshot, (at) => formatTime(new Date(at), clock));
+  const runs = new Map<string, () => void>([
+    ...choices.map((choice): [string, () => void] => [`keep-awake-page-length:${choice.key}`, () => actions.turnOn(choice.until(Date.now()))]),
+    ["keep-awake-page-allow-sleep", actions.allowSleep],
+    ["keep-awake-page-settings", actions.settings],
+  ]);
+  const row = (id: string, label: string, extra: RowExtra = {}): ReactNode => (
+    <PageRow key={id} id={id} label={label} extra={extra} run={runs.get(id) ?? (() => {})} />
   );
-  const lidOn = snapshot.settings.lid && !snapshot.lid.refused;
+  const back = (
+    <Keyed id="keep-awake-page-back" run={onBack} radius={pill(KEEP_AWAKE_PAGE.head)}>
+      <GlyphButton testID="keep-awake-page-back" glyph={CHEVRON_LEFT} label="Back" quiet focusable={false} onPress={onBack} />
+    </Keyed>
+  );
   return (
     <>
-      <GroupHead
-        testID="keep-awake-page-header"
-        title="Keep Awake"
-        onBack={onBack}
-        toggle={{ on: snapshot.on, onChange: (on) => (on ? actions.turnOn(null) : actions.turnOff()) }}
+      <KeepAwakeHead
+        id="keep-awake-page"
+        lead={back}
+        snapshot={snapshot}
+        now={now}
+        apps={apps}
+        onSwitch={(on) => (on ? actions.turnOn(null) : actions.turnOff())}
+        keyed={keyed}
       />
       <PageBody testID="keep-awake-page">
-        <GroupStatus testID="keep-awake-page-status" glyph={beanGlyph(snapshot.on)} fill={snapshot.on ? green : null} title={status.title} line={status.line} />
-        <GroupCaption>{snapshot.on ? "For how long" : "Turn it on"}</GroupCaption>
-        <GroupCard testID="keep-awake-page-lengths">
-          {lined(choices, (choice) => (
-            <GroupRow
-              key={choice.key}
-              testID={`keep-awake-page-length:${choice.key}`}
-              label={choice.label}
-              detail={choice.detail}
-              chosen={choice.checked}
-              onPress={() => actions.turnOn(choice.until(Date.now()))}
-            />
-          ))}
-        </GroupCard>
-        {snapshot.lid.present && (
-          <GroupCard>
-            <GroupSwitchRow
-              testID="keep-awake-page-lid"
-              glyph={LAPTOP}
-              label="Keep working with the lid closed"
-              line={lidLine(lidOn, snapshot.lid.refused)}
-              on={lidOn}
-              disabled={snapshot.lid.refused}
-              onChange={actions.setLid}
-              note={lidOn && snapshot.onBattery ? { glyph: batteryGlyph(50, false), words: batteryLine(snapshot.settings.limit) } : null}
-            />
-          </GroupCard>
-        )}
-        {apps.length > 0 && <AppsCard apps={apps} onAllowSleep={actions.allowSleep} />}
-        <GroupFoot testID="keep-awake-page-settings" label="Keep Awake Settings…" onPress={actions.settings} />
+        <View style={{ flexDirection: "column" }}>
+          <KeepAwakeRows
+            id="keep-awake-page"
+            snapshot={snapshot}
+            apps={apps}
+            choices={choices}
+            onLid={actions.setLid}
+            row={row}
+            rowHeight={KEEP_AWAKE_PAGE.row}
+            keyed={keyed}
+          />
+        </View>
       </PageBody>
     </>
   );

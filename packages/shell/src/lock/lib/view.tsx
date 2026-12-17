@@ -8,6 +8,8 @@
  */
 
 import {
+  AccessBead,
+  type AccessChoices,
   Breath,
   figureSize,
   InkClock,
@@ -30,7 +32,7 @@ import type { CardWords, WeatherWords } from "./cards.ts";
 import type { ClockGlass } from "./clock-colour.ts";
 import type { LiveAct, LiveWords } from "./content.ts";
 import { CardView, LiveView, WeatherView } from "./foot.tsx";
-import { CLOCK_EMS, GlassClock } from "./glass-clock.tsx";
+import { CLOCK_EMS, ClockUnderlay, GlassClock } from "./glass-clock.tsx";
 import { type ClockPlace, clockBetween, footRow, lerp, liveTop, reachPlaces, restPlaces } from "./layout.ts";
 import type { ReachFrame } from "./motion.ts";
 import { type LockStatus, LowBattery, StatusRow } from "./status.tsx";
@@ -53,8 +55,9 @@ export interface YouProps {
   field: SignInMiddleProps["field"];
   hint: string;
   error: boolean;
-  /** The field's offset after a wrong password. */
+  /** The field's offset after a wrong password, and the face's nod with it. */
   shake: number;
+  nod: number;
 }
 
 export interface LockViewProps {
@@ -67,12 +70,12 @@ export interface LockViewProps {
   day: string;
   time: string;
   glass: ClockGlass;
+  /** The frost's SVG behind the clock, when its plate is the photo's frost (D1254). */
+  frost?: string | null;
   /** Reduce Transparency's solid clock, or none. */
   solid: string | null;
   /** A person's photo by night: dimmed a fifth (LK-1). */
   dim: boolean;
-  /** A person's photo: a breath of glass behind the words (D995). */
-  breath: boolean;
   /** The screen the person was on: you, the cards and the live card at rest. */
   main: boolean;
   /** The sign-in shows here while reaching. */
@@ -81,6 +84,8 @@ export interface LockViewProps {
   status: LockStatus;
   you: YouProps;
   onPower?: (what: PowerAction) => void;
+  /** Accessibility's bead (D1164): what it holds, and a change. */
+  access?: { choices: AccessChoices; onChange: (change: Partial<AccessChoices>) => void };
   onCard: (kind: LockWidget) => void;
   onLive: () => void;
   onAct: (act: LiveAct) => void;
@@ -97,6 +102,18 @@ export function LockView(props: LockViewProps) {
       style={{ position: "absolute", left: 0, top: 0, width, height, backgroundColor: props.dim && !frame.frosted ? LOCK_CLOCK.dim : LOCK_CLOCK.clear }}
     >
       <SignInSheet mode={mode} colors={colors} frosted={frame.frosted} solid={props.solid !== null}>
+        {frame.glass > 0 ? (
+          <ClockUnderlay
+            place={clock}
+            width={width}
+            glass={props.glass}
+            mode={mode}
+            solid={props.solid}
+            frost={props.frost ?? null}
+            figures={clockWidth}
+            opacity={frame.glass}
+          />
+        ) : null}
         {frame.rest > 0 ? <RestDate {...props} /> : null}
         {frame.glass > 0 ? (
           <GlassClock
@@ -109,6 +126,7 @@ export function LockView(props: LockViewProps) {
             opacity={frame.glass}
             solid={props.solid}
             onWidth={setClockWidth}
+            plate={false}
           />
         ) : null}
         {frame.ink > 0 ? (
@@ -128,12 +146,10 @@ export function LockView(props: LockViewProps) {
 }
 
 /** The date at rest, `dateAbove` over the clock (Inter SemiBold 18 / 22). */
-function RestDate({ width, height, frame, colors, day, breath }: LockViewProps) {
+function RestDate({ width, height, frame, colors, day }: LockViewProps) {
   return (
-    <View
-      style={{ position: "absolute", left: 0, width, top: restPlaces(height).date - (breath ? rest.breath.y : 0), alignItems: "center", opacity: frame.rest }}
-    >
-      <Breath on={breath} testID="lock-breath-date">
+    <View style={{ position: "absolute", left: 0, width, top: restPlaces(height).date - rest.breath.y, alignItems: "center", opacity: frame.rest }}>
+      <Breath on testID="lock-breath-date">
         <Text style={{ fontSize: TYPE.panel.title.size, lineHeight: TYPE.panel.title.line, fontWeight: WEIGHT.semibold, color: colors.ink }}>{day}</Text>
       </Breath>
     </View>
@@ -184,7 +200,7 @@ function Foot(props: LockViewProps & { clock: ClockPlace; clockWidth: number }) 
             opacity: frame.rest,
           }}
         >
-          <Breath on={props.breath} testID="lock-breath-weather">
+          <Breath on testID="lock-breath-weather">
             <WeatherView words={content.weather} colors={colors} mode={mode} face={props.display} />
           </Breath>
         </View>
@@ -204,16 +220,16 @@ function Foot(props: LockViewProps & { clock: ClockPlace; clockWidth: number }) 
 }
 
 /**
- * You: at the foot at rest (the face 40, the name, one line), rising to the middle with the field. Over a person's
- * photo, at rest, the name and the line share one breath; reaching, the frost is behind them and the line fades alone.
+ * You: at the foot at rest (the face 40, the name, one line), rising to the middle with the field.
+ * At rest, the name and the line share one breath; reaching, the frost is behind them and the line fades alone.
  */
-function You({ width, height, frame, colors, display, you, signIn, breath }: LockViewProps) {
+function You({ width, height, frame, colors, display, you, signIn }: LockViewProps) {
   const t = signIn ? frame.you : 0;
   const face = lerp(rest.face, reach.face, t);
   const top = lerp(restPlaces(height).face, reachPlaces(height).face, t);
   const nameGap = lerp(rest.nameGap, reach.nameGap, t);
   const lineTop = top + face + nameGap + TYPE.heading.line + rest.lineGap;
-  const plate = breath && !frame.frosted;
+  const plate = !frame.frosted;
   const line = <Text style={{ fontSize: TYPE.body.size, lineHeight: TYPE.body.line, color: colors.ink, textAlign: "center" }}>{you.restLine}</Text>;
   return (
     <>
@@ -231,6 +247,7 @@ function You({ width, height, frame, colors, display, you, signIn, breath }: Loc
           fieldOpacity={signIn ? frame.field : 0}
           fieldWidth={reach.field.width * frame.fieldGrow}
           shake={you.shake}
+          nod={you.nod}
           lineOpacity={frame.arrive}
           nameBreath={plate}
           nameLine={plate && frame.rest > 0 ? line : undefined}
@@ -243,16 +260,19 @@ function You({ width, height, frame, colors, display, you, signIn, breath }: Loc
   );
 }
 
-/** Reaching: the status at the top right and power at the bottom right, arriving. */
-function Corners({ frame, colors, status, onPower }: LockViewProps) {
+/** Reaching: the status at the top right, and Accessibility and power at the bottom right, arriving (LK-4, D1164). */
+function Corners({ frame, colors, status, onPower, access }: LockViewProps) {
   return (
     <>
       <View style={{ position: "absolute", right: reach.statusInset, top: reach.statusInset }}>
         <StatusRow status={status} colors={colors} opacity={frame.arrive} />
       </View>
-      {onPower ? (
-        <View style={{ position: "absolute", right: reach.beadInset, bottom: reach.beadInset }}>
-          <PowerBead onPower={onPower} colors={colors} opacity={frame.arrive} />
+      {onPower || access ? (
+        <View
+          style={{ position: "absolute", right: reach.beadInset, bottom: reach.beadInset, flexDirection: "row", alignItems: "flex-end", gap: reach.beadGap }}
+        >
+          {access ? <AccessBead choices={access.choices} onChange={access.onChange} colors={colors} opacity={frame.arrive} /> : null}
+          {onPower ? <PowerBead onPower={onPower} colors={colors} opacity={frame.arrive} /> : null}
         </View>
       ) : null}
     </>

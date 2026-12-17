@@ -2,8 +2,9 @@
  * The shell's side of agents (docs/agents.html): consent sheets and
  * single-action questions, one at a time in the order agents asked, and the
  * note after a stop. Each is a Metal overlay; the agents server reaches them
- * through `AgentUi`. The sheets' views are lib/agent-sheet-views.tsx, the banner
- * and the note lib/agent-overlays.tsx.
+ * through `AgentUi`. The sheets' views are lib/agent-sheet-views.tsx, the note
+ * lib/agent-overlays.tsx; "Your turn" is the menu bar's chip and the window's
+ * ring (lib/turns.ts).
  */
 
 import { TextSelectionLook } from "@dashi/ui";
@@ -13,9 +14,10 @@ import { type AgentUi, type Answer, DENY, type PersonAnswer, type PersonAsk, per
 import { runningCapsule } from "../capsule/index.ts";
 import { CONSENT } from "../consent.tsx";
 import { spawnShellHost } from "../shared/metal/index.ts";
-import { closeOverlay, createStoppedNotes, createTurns } from "./lib/agent-overlays.tsx";
+import { closeOverlay, createStoppedNotes } from "./lib/agent-overlays.tsx";
 import { allowSiteSheet, askSheet, confirmSheet, personSheet, type QuestionVoice, questionSheet, type Sheet, signInSheet } from "./lib/agent-sheet-views.tsx";
 import { spokenQuestion } from "./lib/question-sheet.tsx";
+import { createTurns, type Rings } from "./lib/turns.ts";
 
 /** The sheets' layer: blanked in agents' pictures, and asked about for whose press answered. */
 const CONSENT_LAYER = SHEET_LAYERS[0];
@@ -25,8 +27,8 @@ const SHEET_GONE_MS = 150;
 export interface AgentUiOptions {
   /** The compositor's `input-origin`: it says whose press answered a sheet. */
   inputOrigin(params: { namespace: string }): Promise<{ person: number | null; agent: number | null }>;
-  /** The compositor's `input-region`: the "Your turn" pill's surface takes the pointer on the pill only (D1012). */
-  inputRegion?(params: { namespace: string; rects: { x: number; y: number; width: number; height: number }[] | null }): Promise<unknown>;
+  /** The compositor's `window-rings`: the window an agent waits on wears attention's pink until Done (lib/turns.ts). */
+  windowRings?: Rings;
   /** Voice, for a question said out loud and answered by the talk key; null where there is none. */
   voice?(): QuestionVoice | null;
 }
@@ -59,15 +61,14 @@ function askQuestion(
     .then((answer) => (answer === "elsewhere" ? sheet(null) : resolve(answer)));
 }
 
-/** Who hears how far the "Your turn" pills reach under the work area's top (the banners' lane, NO-6). */
-export interface TurnFoot {
-  onTurnFoot(listener: (foot: number) => void): void;
+/** Done pressed in the menu bar's "Your turn" chip, on the layer `namespace`: it counts only if the person pressed it. */
+export interface TurnDone {
+  turnDone(agent: number, namespace: string): void;
 }
 
-export function createAgentUi(options: AgentUiOptions): AgentUi & PersonSheets & TurnFoot & { close(): void } {
+export function createAgentUi(options: AgentUiOptions): AgentUi & PersonSheets & TurnDone & { close(): void } {
   let clearWaiters: Array<() => void> = [];
-  let turnFoot: (foot: number) => void = () => {};
-  const turns = createTurns(options.inputOrigin, (foot) => turnFoot(foot), options.inputRegion);
+  const turns = createTurns(options.inputOrigin, options.windowRings);
   const notes = createStoppedNotes();
 
   const sheets = new SheetQueue<Sheet>({
@@ -126,7 +127,7 @@ export function createAgentUi(options: AgentUiOptions): AgentUi & PersonSheets &
     question: (ask, signal) =>
       new Promise((resolve) => askQuestion(ask, signal, (voice) => queue(questionSheet(ask, voice, resolve), signal), resolve, options)),
     turn: (turn, signal) => turns.start(turn, signal),
-    onTurnFoot: (listener) => void (turnFoot = listener),
+    turnDone: (agent, namespace) => turns.done(agent, namespace),
     dismiss(agent) {
       sheets.dismiss(agent);
       turns.end(agent, false);

@@ -105,6 +105,8 @@ impl Dashi {
             cursor: session_data.cursor,
             only,
             decor_scale: None,
+            without: &[],
+            shadow: false,
         };
         let mut picture = match backend::capture(self, &view) {
             Ok(picture) => picture,

@@ -1,5 +1,5 @@
 /**
- * What the capsule's surface draws: nothing, the capsule in its seat, or the
+ * What the capsule's surface draws: nothing, Edge light, the capsule in its seat, or the
  * card on the Dock. The surface is the screen's width; what is drawn reports
  * its bounds, which is all of it that takes the pointer.
  */
@@ -8,15 +8,19 @@ import { useDark } from "@dashi/ui";
 import { type Bounds, View } from "@mirinjs/metal";
 import { type ReactNode, useSyncExternalStore } from "react";
 import { type Cell, type DictationCommand, goesToVoice, type Persona, type VoiceModeCommand } from "../../shared/pill/index.ts";
+import type { VoiceOptions } from "../../voice/index.ts";
 import type { Place, Shown } from "../types.ts";
 import { Card, type CardAnswer } from "./card.tsx";
+import { EdgeLight, isEdge } from "./edge-light.tsx";
 import { Capsule, DictationLine } from "./line.tsx";
 import { dashiColours, inkColours } from "./measures.ts";
+import type { VoiceSource } from "./sources.ts";
 import { VoiceLine } from "./voice-line.tsx";
 
 /** What shows, and where. */
 export interface ViewState {
   shown: Shown;
+  working?: boolean;
   place: Place;
   /** A card's bottom edge, from the screen's. */
   cardBottom: number;
@@ -26,6 +30,8 @@ type Read<T> = Pick<Cell<T>, "subscribe" | "getSnapshot">;
 
 export interface CapsuleViewProps {
   state: Read<ViewState>;
+  voice?: VoiceSource | null;
+  settings?: VoiceOptions["settings"] | undefined;
   level: Read<number>;
   persona: Read<Persona>;
   /** Reduce Motion. */
@@ -48,7 +54,7 @@ function endsInButton(shown: Shown): boolean {
     if (state.phase === "landed") return state.undo === true || state.raw === true;
     if (state.phase === "told") return state.undo === true;
     if (state.phase === "offer") return true;
-    return state.phase === "listening" && state.handsFree;
+    return state.phase === "paused" || (state.phase === "listening" && state.handsFree);
   }
   return shown.kind === "voice" && (shown.state.phase === "heard" || shown.state.phase === "step" || shown.state.phase === "answer");
 }
@@ -65,7 +71,7 @@ function Seat({ place, children }: { place: Place; children: ReactNode }) {
 }
 
 export function CapsuleView(props: CapsuleViewProps) {
-  const { shown, place, cardBottom } = useSyncExternalStore(props.state.subscribe, props.state.getSnapshot);
+  const { shown, place, cardBottom, working } = useSyncExternalStore(props.state.subscribe, props.state.getSnapshot);
   const persona = useSyncExternalStore(props.persona.subscribe, props.persona.getSnapshot);
   const dark = useDark();
   const still = props.still();
@@ -93,6 +99,9 @@ export function CapsuleView(props: CapsuleViewProps) {
         </View>
       </View>
     );
+  }
+  if (props.voice?.control && isEdge(shown, props.voice)) {
+    return <EdgeLight {...props} voice={props.voice} state={shown.state} name={persona.name} working={!!working} />;
   }
   const common = { tailPoints: place.tail, level: props.level, still };
   const go = shown.kind === "voice" && shown.state.phase === "notice" ? shown.state.go : undefined;

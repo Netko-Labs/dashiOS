@@ -14,6 +14,12 @@
  * `label.maxWidth` wide; a count is a pill `badge.height` tall (at least as wide), `badge.padding` at its
  * sides, `badge.offset` out past the icon's top right corner, ringed `badge.ring` in the Dock's twin; the
  * download's plate sits `download.bottom` above the icon's foot, the bar `download.border` inside it.
+ * By night over near black (a maximized dark window, a black wallpaper) its glass lifts a little (DK-7, D1505 to
+ * D1508): a white veil at `lift.veil` over the glass (today's smoke, about #1F1F23 over black, becomes about
+ * #2A2A2E) and a rim of white at `lift.rim`, `lift.rimPx` device pixels wide, just inside its edge. All of it where
+ * the backdrop's tone (the compositor's mean behind the pane) is at most `lift.full` in luminance, none from
+ * `lift.clear`, smoothly between; it eases in over `lift.inMs` and out over `lift.outMs`. Never the menu bar, menus
+ * or the launcher.
  */
 const DOCK = {
   radius: 20,
@@ -22,6 +28,7 @@ const DOCK = {
   download: { height: 6, inset: 6, bottom: 5, border: 1 },
   reveal: { band: 2, restMs: 250 },
   magnify: { peak: 1.42, neighbour: 1.18, lift: 12 },
+  lift: { colour: "#FFFFFF", veil: 0.05, rim: 0.06, rimPx: 1, full: 0.007, clear: 0.017, inMs: 420, outMs: 250 },
 } as const;
 
 /**

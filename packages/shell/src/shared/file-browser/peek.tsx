@@ -6,7 +6,7 @@
  */
 
 import { closeSync, openSync, readSync } from "node:fs";
-import { Button, RADIUS, SCRIM, SHADOW, SPACE, TYPE, useColors, useDark, useSurface, WEIGHT } from "@dashi/ui";
+import { Button, RADIUS, SCRIM, SHADOW, SPACE, useColors, useDark, useSurface, useTextScale, WEIGHT } from "@dashi/ui";
 import { Image, ScrollView, Text, View } from "@mirinjs/metal";
 import { useMemo } from "react";
 import { categoryOf, type FileItem, kindText, looksLikeText } from "../files/index.ts";
@@ -39,6 +39,7 @@ export function textStart(path: string, bytes = TEXT_BYTES): string | null {
 
 function Body({ item }: { item: FileItem }) {
   const colors = useColors();
+  const { type } = useTextScale();
   const { store } = useFiles();
   const picture = useMemo(() => (item.kind === "file" ? previewFor(item, PEEK.preview, store.env.cache) : null), [item, store.env.cache]);
   const category = categoryOf(item.mime);
@@ -53,13 +54,13 @@ function Body({ item }: { item: FileItem }) {
         testID="peek:text"
         style={{ width: PEEK.width, height: PEEK.height, padding: SPACE.gap, borderRadius: RADIUS.row, backgroundColor: colors.button }}
       >
-        <Text style={{ fontSize: TYPE.secondary.size, fontFamily: "monospace", color: colors.text }}>{text}</Text>
+        <Text style={{ fontSize: type.secondary.size, fontFamily: "monospace", color: colors.text }}>{text}</Text>
       </ScrollView>
     );
   return (
     <View testID="peek:icon" style={{ width: PEEK.width, height: PEEK.iconHeight, alignItems: "center", justifyContent: "center", gap: SPACE.gap }}>
       <FileIcon item={item} size={PEEK.icon} emblems={store.emblems} />
-      <Text style={{ fontSize: TYPE.secondary.size, color: colors.textMuted }}>
+      <Text style={{ fontSize: type.secondary.size, color: colors.textMuted }}>
         {item.kind === "folder" ? kindText(item) : `${kindText(item)} · ${formatSize(item.size)}`}
       </Text>
     </View>
@@ -68,6 +69,7 @@ function Body({ item }: { item: FileItem }) {
 
 export function Peek({ onClose }: { onClose: () => void }) {
   const colors = useColors();
+  const { type } = useTextScale();
   const surface = useSurface();
   const dark = useDark();
   const { store } = useFiles();
@@ -124,7 +126,7 @@ export function Peek({ onClose }: { onClose: () => void }) {
       >
         <View style={{ width: PEEK.width, flexDirection: "row", alignItems: "center", gap: SPACE.m }}>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.bold, color: colors.text }}>
+            <Text numberOfLines={1} style={{ fontSize: type.body.size, fontWeight: WEIGHT.bold, color: colors.text }}>
               {item.name}
             </Text>
           </View>

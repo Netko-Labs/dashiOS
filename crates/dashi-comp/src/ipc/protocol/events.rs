@@ -177,6 +177,12 @@ pub(crate) enum Event {
     Lock {
         locked: bool,
     },
+    /// A held screen (`freeze`) let go by itself: its time ran out, the screen locked, the screens
+    /// changed, or another hold took its place.
+    Thawed {
+        id: u64,
+        reason: crate::render::frozen::Ending,
+    },
     ScreenCapture {
         active: bool,
     },
@@ -211,6 +217,11 @@ pub(crate) enum Event {
         current: usize,
         previous: usize,
         count: usize,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        rows: Option<Vec<super::SpaceRow>>,
+        /// The screen whose row changed (none: the shared row, or more than one).
+        #[serde(skip_serializing_if = "Option::is_none")]
+        screen: Option<String>,
     },
     EdgeHold {
         edge: ScreenEdge,

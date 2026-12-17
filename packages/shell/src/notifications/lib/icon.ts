@@ -1,7 +1,8 @@
 /**
- * Which picture a notification wears. An app can give a path in the
- * `image-path` hint, an icon name or path in `app_icon`, or a `desktop-entry`
- * that names its launcher; the first that resolves wins, else the generic icon.
+ * Which icon a notification wears, and which picture it shows. An app can give an icon name in the
+ * `image-path` hint, an icon name or path in `app_icon`, or a `desktop-entry` that names its launcher; the first
+ * that resolves wins, else the generic icon. A file in `image-path` (or pixels in `image-data`, saved as one) is
+ * its picture, the thumbnail beside its words (D1576), not its icon.
  */
 
 import { existsSync } from "node:fs";
@@ -45,7 +46,12 @@ export const defaultSources: IconSources = {
   },
 };
 
+/** The notification's picture: a file `image-path` named, or its pixels saved; null without one. */
+export const pictureOf = (notification: Pick<Notification, "imagePath">): string | null =>
+  notification.imagePath.startsWith("/") ? notification.imagePath : null;
+
 export function notificationIcon(notification: Pick<Notification, "imagePath" | "appIcon" | "desktopEntry">, sources: IconSources = defaultSources): string {
-  const { imagePath, appIcon, desktopEntry } = notification;
-  return (imagePath && sources.resolve(imagePath)) || (appIcon && sources.resolve(appIcon)) || (desktopEntry && sources.entryIcon(desktopEntry)) || generic;
+  const { appIcon, desktopEntry } = notification;
+  const named = pictureOf(notification) ? "" : notification.imagePath;
+  return (named && sources.resolve(named)) || (appIcon && sources.resolve(appIcon)) || (desktopEntry && sources.entryIcon(desktopEntry)) || generic;
 }

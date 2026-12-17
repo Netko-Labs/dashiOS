@@ -1,5 +1,5 @@
 /**
- * The Store's catalog on this computer (D320): Flathub's AppStream file,
+ * Packages' catalog on this computer (D320): Flathub's AppStream file,
  * Fedora's and RPM Fusion's AppStream data, and dnf's cache for every
  * enabled repository (Fedora, Terra, each COPR the person enabled) as one
  * list, one row per app with every source that has it. Search is in memory
@@ -8,7 +8,7 @@
  * waits on the network except Flathub's daily file, which is fetched in the
  * background and only replaces what was read once it has arrived.
  *
- * Used by the Store window and by the agents' software tools.
+ * Used by the Packages window and by the agents' software tools.
  */
 
 import { join } from "node:path";
@@ -43,7 +43,7 @@ export interface CatalogDeps {
   fetch?: FetchLike;
   root?: string;
   now?: () => number;
-  /** The Flatpak apps installed (the Store's own list); none when there is no flatpak. */
+  /** The Flatpak apps installed (Packages' own list); none when there is no flatpak. */
   installedFlatpaks?: () => Promise<string[]>;
   /** Fedora's catalog folder (tests point it elsewhere). */
   swcatalog?: string;

@@ -3,7 +3,7 @@ import { render } from "@mirinjs/metal";
 import { Notice } from "../src/notice.tsx";
 import { ToolbarButton } from "../src/toolbar-button.tsx";
 import { TOOLTIP_DELAY_MS, tooltipOrigin } from "../src/tooltip.tsx";
-import { AppWindow, toolbarInset } from "../src/window.tsx";
+import { AppWindow, railWidth, toolbarInset } from "../src/window.tsx";
 import { fakeHost } from "./host.ts";
 import { fakeClockEachTest, settle } from "./support/time.ts";
 
@@ -70,4 +70,14 @@ test("a toolbar beside a rail narrower than the window controls still clears the
   expect(toolbarInset(70, 200)).toBe(18);
   expect(toolbarInset(70, 0)).toBe(84);
   expect(toolbarInset(70, 56)).toBe(28);
+});
+
+test("a rail holds the window controls whole, with as much room on their right as on their left", () => {
+  // The compositor's controls, 76 from the window's edge: the rail is that wide, the zoom shape on it.
+  expect(railWidth({ x: 0, width: 76 })).toBe(76);
+  expect(railWidth(undefined)).toBe(76);
+  // Wider controls, inset 8: as much room on their right as on their left.
+  expect(railWidth({ x: 8, width: 70 })).toBe(86);
+  // Beside the rail the toolbar keeps its 18 after a sidebar: nothing of the controls is over it.
+  expect(toolbarInset(76, railWidth({ x: 0, width: 76 }))).toBe(18);
 });

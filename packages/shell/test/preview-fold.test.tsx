@@ -139,7 +139,7 @@ test("in a narrow window the turns and Info are in “…”, not cut at the edg
   for (const id of ["fit", "actual", "rotate-left", "rotate-right", "info"]) expect(root.nodeId(id)).toBeUndefined();
   emit({ type: "press", nodeId: node("more") });
   await settle();
-  for (const label of ["Zoom to Fit", "Actual Size", "Rotate Left", "Rotate Right", "Get Info", "Open With…"])
+  for (const label of ["Zoom to Fit", "Actual Size", "Rotate Left", "Rotate Right", "Details", "Open With…"])
     expect(root.nodeId(`more-menu:${label}`)).toBeDefined();
   expect(root.nodeId("more-menu:Zoom In")).toBeUndefined();
   root.unmount();

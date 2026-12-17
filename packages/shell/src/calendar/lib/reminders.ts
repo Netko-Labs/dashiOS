@@ -106,6 +106,7 @@ export class Reminders {
     this.stops.push(
       this.options.feed.subscribe(() => this.check()),
       this.options.notifications.onEvent((event) => {
+        if (event.type !== "action" && event.type !== "closed") return;
         const day = this.posted.get(event.id);
         if (day === undefined) return;
         if (event.type === "action" && event.key === "default") this.options.onOpen(day);

@@ -92,6 +92,8 @@ export interface Turn {
   reason: string;
   /** The window handed over, which "Now" in the launcher brings forward. */
   window?: number;
+  /** That window as the agents' panel names it ("Files"), once the shell has looked (agents/ask/now.ts `TurnWatch.name`). */
+  where?: string;
 }
 
 export type Allow = "once" | "always" | "deny";

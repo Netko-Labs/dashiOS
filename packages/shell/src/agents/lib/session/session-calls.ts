@@ -39,6 +39,8 @@ export interface CallHost {
   trees: TreeNumbers;
   watch: SessionWatch;
   setStatus(text: string): void;
+  /** Its sign on screen drawn and settled (session-sign.ts): what a picture of the screen waits for. */
+  signDrawn(): Promise<void>;
   /** A call that ended without an answer to send (cancelled). */
   ended(tool: string, outcome: string): void;
   reply(id: mcp.Id, tool: string, result: ToolResult): void;
@@ -94,6 +96,7 @@ export class SessionCalls {
             agent: host.agent,
             agentId: host.id,
             status: (text) => host.setStatus(text),
+            signDrawn: () => host.signDrawn(),
             tile: ctx.tile,
             arrangement: ctx.arrangement,
             mayName: () => host.scopes.holds("see"),

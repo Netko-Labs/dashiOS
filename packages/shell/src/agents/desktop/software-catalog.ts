@@ -1,5 +1,5 @@
 /**
- * The agents' software tools over the Store's catalog on this computer
+ * The agents' software tools over Packages' catalog on this computer
  * (D320, D325): search every source at once (Flathub, Fedora, Terra, each
  * COPR the person enabled, RPM Fusion) and say which source each result is
  * from; read a package's page; list the package apps installed; and ask to
@@ -121,7 +121,7 @@ export async function requestPackage(b: Partial<CatalogBackend>, id: NonNullable
   if (!found) return toolError("That package isn't in the sources that are on. Look it up again with search_software.");
   const name = person(found.entry.name, 60);
   if (found.offer.installed) return text(`“${name}” is already installed.`);
-  if (busy.working) return toolError("The Store is already installing or updating something for the person; try again when that is done.");
+  if (busy.working) return toolError("Packages is already installing or updating something for the person; try again when that is done.");
   const yes = await ctx.confirm({
     summary: `install “${name}” (${offerId(found.offer)})`,
     detail: packageDetail(found.sources, found.offer),

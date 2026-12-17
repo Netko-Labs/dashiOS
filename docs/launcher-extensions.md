@@ -112,7 +112,7 @@ the launcher with a DEV tag), `bun run pack`, `bun run publish`.
   Secret Service under the extension's id, never on disk. Read them with
   `usePreferences()`; `Action.SetPreference` asks the person in the field (a
   secret's field shows dots), and the view renders again with the new value.
-  The Store's Settings… for the extension (frame S5) shows and changes them
+  Packages' Settings… for the extension (frame S5) shows and changes them
   too; a command opened after reads the new values.
 - **Accounts** (`accounts` in `applet.json`, each with its `account:PROVIDER`
   permission): Dashi signs the person in (OAuth with PKCE, in Helium), keeps
@@ -122,7 +122,7 @@ the launcher with a DEV tag), `bun run pack`, `bun run publish`.
   one question in the field ("Sign in to GitHub for GitHub?", ↩ Sign In),
   then the browser opens; where Dashi has no app for the provider in this
   build, it asks for a token to paste instead (checked with the provider
-  before it is kept). Settings… in the Store has Connect…, Paste a Token…
+  before it is kept). Settings… in Packages has Connect…, Paste a Token…
   and Disconnect. GitHub is the one provider so far; Claude's and ChatGPT's
   subscriptions are refused (decisions.md D460).
 
@@ -289,7 +289,7 @@ rest are the applets' permissions, unchanged.
 
 ## For the store (what this side assumed)
 
-The Store (branch `v09/store`) lists and installs; this side runs, draws and
+Packages (branch `v09/store`) lists and installs; this side runs, draws and
 sandboxes. Agreed through the existing package format:
 
 - An extension is an applet package (`.dashi-applet`, `applet.json`,
@@ -302,7 +302,7 @@ sandboxes. Agreed through the existing package format:
   `packages/shell/extensions/` into the same folder, with `"firstParty": true`
   and `"source": "local"` in `install.json`: the store can show them as
   Dashi's and offer no Remove (removed, they come back at the next start).
-- Settings… for an extension (S5) is in the Store's Installed list
+- Settings… for an extension (S5) is in Packages' Installed list
   (`apps/software/lib/applets/settings-sheet.tsx`): its accounts, its
   preferences, its commands and what it can reach, kept where the shell's
   views keep them (`src/shared/extension-settings/`).

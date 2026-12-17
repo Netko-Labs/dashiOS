@@ -30,7 +30,7 @@ const dashiMenu = (): MenuEntry[] => [
   SEPARATOR,
   // The launcher, so the pointer finds it too; its key is shown, so it is learned.
   item("Search…", { kind: "search" }, "❖Space"),
-  item("System Settings…", { kind: "settings" }, "❖,"),
+  item("Settings…", { kind: "settings" }, "❖,"),
   SEPARATOR,
   item("Force Quit…", { kind: "force-quit" }, "⌥❖Esc"),
   SEPARATOR,

@@ -101,7 +101,7 @@ test("dictation: the words as heard, the first-time line, Typed with what change
   expect(landed.words).toEqual(["Typed", "2 fillers out"]);
 });
 
-test("dictation: words that were not typed wait with Copy and a way to close; hands-free has Done", async () => {
+test("dictation: words that were not typed wait with Copy and a way to close; hands-free has Pause and Finish", async () => {
   const waiting = await drawn(
     dictation({ phase: "waiting", text: "hello", heard: "hello", reason: "no-field", line: "No field to type in. Your words wait here.", until: 0 }),
   );
@@ -110,7 +110,7 @@ test("dictation: words that were not typed wait with Copy and a way to close; ha
   const close = waiting.root.nodeId("capsule-close");
   expect(copy && close).toBeTruthy();
   const free = await drawn(dictation({ phase: "listening", text: "", handsFree: true, endsAt: null, hint: null }));
-  expect(free.words).toEqual(["Hands-free", "Done"]);
+  expect(free.words).toEqual(["Dictating", "Pause", "Finish"]);
   const muted = await drawn(dictation({ phase: "notice", trouble: "muted", line: "The microphone is muted.", until: 0 }));
   expect(muted.words).toEqual(["The microphone is muted."]);
 });

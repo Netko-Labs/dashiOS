@@ -178,6 +178,7 @@ impl Glass {
                         cut,
                         look,
                         level,
+                        tinted,
                     },
                 )| {
                     let (geometry, by) = placed(shape.to_f64(), at, scale, motion);
@@ -187,7 +188,7 @@ impl Glass {
                         index,
                     };
                     let twin = level.and_then(|level| style.twin(level));
-                    let look = if level.is_some() {
+                    let look = if level.is_some() && tinted {
                         style.floored(look, namespace)
                     } else {
                         look

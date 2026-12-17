@@ -6,7 +6,7 @@
  * it (`peek`): that window alone, the others glass.
  */
 
-import { CLOSE, Frosted, GlyphButton, RADIUS, SHADOW, SPACE, TYPE, useColors } from "@dashi/ui";
+import { CLOSE, Frosted, GlyphButton, RADIUS, SHADOW, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
 import { type Bounds, Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { AppIcon } from "../../shared/apps/index.ts";
@@ -36,6 +36,7 @@ export interface PicturesPanelProps {
 interface CardProps {
   window: PictureWindow;
   icon: string;
+  appName: string;
   width: number;
   pointed: boolean;
   onHover(hovered: boolean): void;
@@ -45,8 +46,10 @@ interface CardProps {
 }
 
 /** One window's card: its head (the tile, the title, ✕ while pointed at) over its live picture. */
-function Card({ window, icon, width, pointed, onHover, onPick, onClose, onPicture }: CardProps) {
+function Card({ window, icon, appName, width, pointed, onHover, onPick, onClose, onPicture }: CardProps) {
   const colors = useColors();
+  // A window named by its place says the app once, then the place (D1101): "Files · Documents".
+  const placed = window.title !== "" && window.title !== appName;
   return (
     <View
       testID={`taskbar-picture-${window.id}`}
@@ -69,10 +72,13 @@ function Card({ window, icon, width, pointed, onHover, onPick, onClose, onPictur
     >
       <View style={{ height: P.head, flexDirection: "row", alignItems: "center", gap: SPACE.s }}>
         <AppIcon source={icon} style={{ width: P.tile, height: P.tile }} />
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: colors.text }}>
-            {window.title}
-          </Text>
+        <View style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "baseline" }}>
+          {placed && <Text style={{ fontSize: TYPE.secondary.size, color: colors.textMuted }}>{`${appName} · `}</Text>}
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, fontWeight: placed ? WEIGHT.semibold : WEIGHT.regular, color: colors.text }}>
+              {window.title}
+            </Text>
+          </View>
         </View>
         {pointed ? <GlyphButton glyph={CLOSE} label="Close" filled size="regular" onPress={onClose} testID={`taskbar-picture-${window.id}-close`} /> : null}
       </View>
@@ -113,6 +119,7 @@ export function PicturesPanel({ icon, appName, windows, laid, top, onInside, onP
           key={window.id}
           window={window}
           icon={icon}
+          appName={appName}
           width={laid.card}
           pointed={pointed === window.id}
           onHover={hover(window.id)}

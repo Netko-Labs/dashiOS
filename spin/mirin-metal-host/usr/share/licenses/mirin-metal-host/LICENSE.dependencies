@@ -260,7 +260,7 @@ phf_shared-0.14.0: MIT
 pico-args-0.5.0: MIT
 pin-project-1.1.10: Apache-2.0 OR MIT
 pin-project-internal-1.1.10: Apache-2.0 OR MIT
-pin-project-lite-0.2.16: Apache-2.0 OR MIT
+pin-project-lite-0.2.19: Apache-2.0 OR MIT
 piper-0.2.4: MIT OR Apache-2.0
 png-0.17.16: MIT OR Apache-2.0
 png-0.18.0: MIT OR Apache-2.0
@@ -333,7 +333,7 @@ serde-1.0.229: MIT OR Apache-2.0
 serde_core-1.0.229: MIT OR Apache-2.0
 serde_derive-1.0.229: MIT OR Apache-2.0
 serde_derive_internals-0.29.1: MIT OR Apache-2.0
-serde_json-1.0.154: MIT OR Apache-2.0
+serde_json-1.0.157: MIT OR Apache-2.0
 serde_repr-0.1.20: MIT OR Apache-2.0
 sha1_smol-1.0.1: BSD-3-Clause
 signal-hook-registry-1.4.6: Apache-2.0/MIT
@@ -515,7 +515,7 @@ zvariant_utils-4.2.0: MIT
 # These packages carry no license file in their sources; their license is the one named above: accesskit-0.24.1, accesskit-0.25.2, accesskit_consumer-0.38.0, accesskit_macos-0.26.3, accesskit_windows-0.34.0, block2-0.5.1, block2-0.6.2, dispatch2-0.3.1, dwrote-0.11.5, lyon_geom-1.0.19, lyon_path-1.0.19, ndk-sys-0.6.0+11769913, objc-sys-0.3.5, objc2-0.5.2, objc2-0.6.3, objc2-app-kit-0.2.2, objc2-app-kit-0.3.2, objc2-core-data-0.2.2, objc2-core-foundation-0.3.2, objc2-core-graphics-0.3.2, objc2-core-image-0.2.2, objc2-core-video-0.3.2, objc2-encode-4.1.0, objc2-foundation-0.2.2, objc2-foundation-0.3.2, objc2-io-surface-0.3.2, objc2-metal-0.2.2, objc2-metal-0.3.2, objc2-quartz-core-0.2.2, objc2-quartz-core-0.3.2, objc2-security-0.3.2, objc2-uniform-type-identifiers-0.3.2, objc2-user-notifications-0.3.2, pathfinder_geometry-0.5.1, pathfinder_simd-0.5.6, profiling-1.0.17, profiling-procmacros-1.0.17, r-efi-5.3.0, seahash-4.1.0, spirv-0.4.0+sdk-1.4.341.0, svg_fmt-0.4.5, wasip2-1.0.1+wasi-0.2.4, wasip3-0.4.0+wasi-0.3.0-rc-2026-01-06, wasm-encoder-0.244.0, wasm-metadata-0.244.0, wasmparser-0.244.0, winapi-i686-pc-windows-gnu-0.4.0, winapi-x86_64-pc-windows-gnu-0.4.0, wit-component-0.244.0, wit-parser-0.244.0
 
 ==============================================================================
-LICENSE-APACHE: accesskit_atspi_common-0.21.1, accesskit_consumer-0.39.2, accesskit_unix-0.24.1, allocator-api2-0.2.21, anyhow-1.0.104, async-trait-0.1.89, dyn-clone-1.0.20, enumn-0.1.14, inventory-0.3.21, itoa-1.0.18, libc-0.2.186, litrs-1.0.0, mach2-0.6.0, pastey-0.2.3, prettyplease-0.2.37, proc-macro2-1.0.107, quote-1.0.47, ref-cast-1.0.25, ref-cast-impl-1.0.25, rustc-hash-2.1.3, rustversion-1.0.22, semver-1.0.28, serde-1.0.229, serde_core-1.0.229, serde_derive-1.0.229, serde_derive_internals-0.29.1, serde_json-1.0.154, serde_repr-0.1.20, syn-2.0.117, syn-3.0.3, thiserror-1.0.69, thiserror-2.0.21, thiserror-impl-1.0.69, thiserror-impl-2.0.21, unicode-ident-1.0.24
+LICENSE-APACHE: accesskit_atspi_common-0.21.1, accesskit_consumer-0.39.2, accesskit_unix-0.24.1, allocator-api2-0.2.21, anyhow-1.0.104, async-trait-0.1.89, dyn-clone-1.0.20, enumn-0.1.14, inventory-0.3.21, itoa-1.0.18, libc-0.2.186, litrs-1.0.0, mach2-0.6.0, pastey-0.2.3, prettyplease-0.2.37, proc-macro2-1.0.107, quote-1.0.47, ref-cast-1.0.25, ref-cast-impl-1.0.25, rustc-hash-2.1.3, rustversion-1.0.22, semver-1.0.28, serde-1.0.229, serde_core-1.0.229, serde_derive-1.0.229, serde_derive_internals-0.29.1, serde_json-1.0.157, serde_repr-0.1.20, syn-2.0.117, syn-3.0.3, thiserror-1.0.69, thiserror-2.0.21, thiserror-impl-1.0.69, thiserror-impl-2.0.21, unicode-ident-1.0.24
 ==============================================================================
 
                               Apache License
@@ -696,7 +696,7 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
 END OF TERMS AND CONDITIONS
 
 ==============================================================================
-LICENSE-MIT: accesskit_atspi_common-0.21.1, accesskit_consumer-0.39.2, accesskit_unix-0.24.1, adler2-2.0.1, allocator-api2-0.2.21, anyhow-1.0.104, async-channel-2.5.0, async-executor-1.13.3, async-fs-2.2.0, async-io-2.6.0, async-lock-3.4.2, async-net-2.0.0, async-process-2.5.0, async-recursion-1.1.1, async-signal-0.2.13, async-task-4.7.1, async-trait-0.1.89, atomic-waker-1.1.2, blocking-1.6.2, borsh-1.8.1, borsh-derive-1.8.1, concurrent-queue-2.5.0, displaydoc-0.2.5, dyn-clone-1.0.20, endi-1.1.0, enumn-0.1.14, event-listener-5.4.2, event-listener-strategy-0.5.4, fastrand-2.3.0, flume-0.12.0, futures-lite-2.6.1, glow-0.18.0, hermit-abi-0.5.2, inventory-0.3.21, itoa-1.0.18, khronos-egl-6.0.0, leb128fmt-0.1.0, linux-raw-sys-0.12.1, once_cell-1.21.4, ordered-stream-0.2.0, parking-2.2.1, pastey-0.2.3, pathdiff-0.2.3, pin-project-1.1.10, pin-project-internal-1.1.10, pin-project-lite-0.2.16, piper-0.2.4, polling-3.11.0, portable-atomic-1.11.1, portable-atomic-util-0.2.4, prettyplease-0.2.37, proc-macro-crate-3.4.0, proc-macro2-1.0.107, quote-1.0.47, ref-cast-1.0.25, ref-cast-impl-1.0.25, rustc-hash-1.1.0, rustc-hash-2.1.3, rustix-1.1.4, rustversion-1.0.22, semver-1.0.28, serde-1.0.229, serde_core-1.0.229, serde_derive-1.0.229, serde_derive_internals-0.29.1, serde_json-1.0.154, serde_repr-0.1.20, smol-2.0.2, smol_str-0.3.6, syn-2.0.117, syn-3.0.3, thiserror-1.0.69, thiserror-2.0.21, thiserror-impl-1.0.69, thiserror-impl-2.0.21, unicode-ident-1.0.24, waker-fn-1.2.0, wasi-0.11.1+wasi-snapshot-preview1, wit-bindgen-0.46.0, wit-bindgen-0.51.0, wit-bindgen-core-0.51.0, wit-bindgen-rust-0.51.0, wit-bindgen-rust-macro-0.51.0, zbus-lockstep-0.5.2, zbus-lockstep-macros-0.5.2, zed-font-kit-0.14.1-zed, zmij-1.0.23, zvariant_utils-4.2.0
+LICENSE-MIT: accesskit_atspi_common-0.21.1, accesskit_consumer-0.39.2, accesskit_unix-0.24.1, adler2-2.0.1, allocator-api2-0.2.21, anyhow-1.0.104, async-channel-2.5.0, async-executor-1.13.3, async-fs-2.2.0, async-io-2.6.0, async-lock-3.4.2, async-net-2.0.0, async-process-2.5.0, async-recursion-1.1.1, async-signal-0.2.13, async-task-4.7.1, async-trait-0.1.89, atomic-waker-1.1.2, blocking-1.6.2, borsh-1.8.1, borsh-derive-1.8.1, concurrent-queue-2.5.0, displaydoc-0.2.5, dyn-clone-1.0.20, endi-1.1.0, enumn-0.1.14, event-listener-5.4.2, event-listener-strategy-0.5.4, fastrand-2.3.0, flume-0.12.0, futures-lite-2.6.1, glow-0.18.0, hermit-abi-0.5.2, inventory-0.3.21, itoa-1.0.18, khronos-egl-6.0.0, leb128fmt-0.1.0, linux-raw-sys-0.12.1, once_cell-1.21.4, ordered-stream-0.2.0, parking-2.2.1, pastey-0.2.3, pathdiff-0.2.3, pin-project-1.1.10, pin-project-internal-1.1.10, pin-project-lite-0.2.19, piper-0.2.4, polling-3.11.0, portable-atomic-1.11.1, portable-atomic-util-0.2.4, prettyplease-0.2.37, proc-macro-crate-3.4.0, proc-macro2-1.0.107, quote-1.0.47, ref-cast-1.0.25, ref-cast-impl-1.0.25, rustc-hash-1.1.0, rustc-hash-2.1.3, rustix-1.1.4, rustversion-1.0.22, semver-1.0.28, serde-1.0.229, serde_core-1.0.229, serde_derive-1.0.229, serde_derive_internals-0.29.1, serde_json-1.0.157, serde_repr-0.1.20, smol-2.0.2, smol_str-0.3.6, syn-2.0.117, syn-3.0.3, thiserror-1.0.69, thiserror-2.0.21, thiserror-impl-1.0.69, thiserror-impl-2.0.21, unicode-ident-1.0.24, waker-fn-1.2.0, wasi-0.11.1+wasi-snapshot-preview1, wit-bindgen-0.46.0, wit-bindgen-0.51.0, wit-bindgen-core-0.51.0, wit-bindgen-rust-0.51.0, wit-bindgen-rust-macro-0.51.0, zbus-lockstep-0.5.2, zbus-lockstep-macros-0.5.2, zed-font-kit-0.14.1-zed, zmij-1.0.23, zvariant_utils-4.2.0
 ==============================================================================
 
 Permission is hereby granted, free of charge, to any
@@ -5862,7 +5862,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENSE-APACHE: fdeflate-0.3.7, image-0.25.10, image-webp-0.2.4, miniz_oxide-0.8.9, pin-project-1.1.10, pin-project-internal-1.1.10, pin-project-lite-0.2.16, portable-atomic-1.11.1, portable-atomic-util-0.2.4, raw-window-handle-0.6.2
+LICENSE-APACHE: fdeflate-0.3.7, image-0.25.10, image-webp-0.2.4, miniz_oxide-0.8.9, pin-project-1.1.10, pin-project-internal-1.1.10, pin-project-lite-0.2.19, portable-atomic-1.11.1, portable-atomic-util-0.2.4, raw-window-handle-0.6.2
 ==============================================================================
 
 

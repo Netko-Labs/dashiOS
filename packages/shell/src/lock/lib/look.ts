@@ -5,6 +5,7 @@
  * and the wallpaper the clock takes its colour from.
  */
 
+import { DEFAULT_TEXT_SIZE } from "@dashi/ui";
 import { isPhotoPath } from "../../shared/settings/index.ts";
 import type { Network } from "../../system/index.ts";
 import { DEFAULT_WALLPAPER_MODE, lockChoice, type WallpaperChoice, wallpaperSource } from "../../wallpaper/index.ts";
@@ -16,7 +17,7 @@ import { layoutLabel } from "./status.tsx";
 /** The parts of settings.json the lock reads. */
 export interface LockSettingsData {
   lockScreen?: LockScreenSettings;
-  appearance?: { reduceMotion?: boolean; reduceTransparency?: boolean };
+  appearance?: { reduceMotion?: boolean; reduceTransparency?: boolean; increaseContrast?: boolean; textSize?: number };
   keyboard?: { layout?: string };
   wallpaper?: Omit<WallpaperChoice, "mode"> & { mode?: WallpaperChoice["mode"] };
 }
@@ -41,7 +42,8 @@ const choiceOf = (data: LockSettingsData): WallpaperChoice => lockChoice({ ...da
 export function lockWallpaper(data: LockSettingsData, dark: boolean): LockWallpaper {
   const choice = choiceOf(data);
   const photo = isPhotoPath(choice.path);
-  return { still: wallpaperSource(choice, dark), photo, dim: photo && dark && choice.follow !== false };
+  // A photo that fills the screen can be frosted where it lies (D1254); fitted or centred, the clock's plate is a wash.
+  return { still: wallpaperSource(choice, dark), photo, dim: photo && dark && choice.follow !== false, fills: photo && choice.mode === "fill" };
 }
 
 /** The snapshot for settings `data` and the `network`. */
@@ -52,6 +54,12 @@ export function lookOf(data: LockSettingsData, network: Network | null): LockLoo
     reduceTransparency: data.appearance?.reduceTransparency === true,
     photo: isPhotoPath(choiceOf(data).path),
     status: { layout: layoutLabel(data.keyboard?.layout), network },
+    access: {
+      textSize: data.appearance?.textSize ?? DEFAULT_TEXT_SIZE,
+      increaseContrast: data.appearance?.increaseContrast === true,
+      reduceTransparency: data.appearance?.reduceTransparency === true,
+      reduceMotion: data.appearance?.reduceMotion === true,
+    },
   };
 }
 

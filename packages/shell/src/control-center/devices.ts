@@ -19,10 +19,20 @@
 import { useSyncExternalStore } from "react";
 import { type Backlight, levelOf, readBacklight, setBrightness } from "../system/brightness.ts";
 import { run as defaultRun, hasProgram, type Run } from "../system/exec.ts";
-import { readVolume, setVolume, type Volume } from "../system/volume.ts";
+import { readVolume, setVolume, toggleMute, type Volume } from "../system/volume.ts";
 import { VolumeFollow } from "../system/volume-follow.ts";
 import { latestWins } from "./lib/coalesce.ts";
 import { bluetoothRadio, nmcliRadio, type Radio } from "./radios.ts";
+
+/** A screen Dashi can dim: the built-in one (its backlight, id "built-in") or a monitor over DDC/CI (its connector). */
+export interface DimmableScreen {
+  id: string;
+  name: string;
+  level: number;
+}
+
+/** The built-in screen's id among the dimmable ones, and its name. */
+export const BUILT_IN = { id: "built-in", name: "Built-in" } as const;
 
 export interface Devices {
   /** The Wi-Fi radio; null when NetworkManager cannot be asked. */
@@ -164,6 +174,18 @@ export class DeviceStore {
     this.volumeFollow.set(shown);
     this.publish({ volume: shown });
     this.writeVolume(level);
+  }
+
+  /** The speaker changes mute without changing the level. A development session never writes to the sink. */
+  async toggleOutputMute(): Promise<void> {
+    const before = this.snapshot.volume;
+    if (!before) return;
+    const volume = this.deps.standIn ? { ...before, muted: !before.muted } : await toggleMute(this.run);
+    if (!volume) return;
+    if (this.deps.standIn) this.told = volume;
+    this.volumeFollow.set(volume);
+    this.publish({ volume });
+    this.deps.volumeChanged?.(volume);
   }
 
   private async setBacklight(level: number): Promise<void> {

@@ -1,9 +1,9 @@
-//! A minimal Wayland client for the tests: one xdg toplevel that draws a solid shm buffer once it is
-//! configured (and again when asked: client/redraw.rs); a movable one asks to be moved
-//! (xdg_toplevel.move) when a button is pressed in it, as apps that draw their own title bars do; a
-//! listening one only notes what its pointer hears (client/pointer.rs); a locking one locks the pointer
-//! (client/lock.rs). It can open dialogs too: more toplevels whose xdg parent is the first.
+//! A minimal Wayland client for the tests: one xdg toplevel that draws a solid shm buffer once configured
+//! (again when asked: client/redraw.rs); a movable one asks to be moved when pressed, as apps with their own
+//! title bars do; a listening one notes what its pointer hears (client/pointer.rs), a locking one locks it
+//! (client/lock.rs), a KDE one asks for a frame as GTK does (client/decorations.rs); dialogs: toplevels it parents.
 
+mod decorations;
 mod keyboard;
 mod lock;
 mod pointer;

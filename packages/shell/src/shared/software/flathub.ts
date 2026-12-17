@@ -153,7 +153,7 @@ export class Flathub {
         throw new CatalogError("offline", "Flathub can't be reached. Check the network connection.");
       throw new CatalogError(
         "failed",
-        error instanceof NetworkError ? `Flathub gave an unexpected answer (${error.message}).` : "Flathub gave an answer Software could not read.",
+        error instanceof NetworkError ? `Flathub gave an unexpected answer (${error.message}).` : "Flathub gave an answer Packages could not read.",
       );
     }
   }

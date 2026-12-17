@@ -1,5 +1,5 @@
 /**
- * Change every day (design.html WP-3): each new day the wallpaper moves to the next in Settings' order (Mochi, Riso,
+ * Change every day (design.html WP-3): each new day the wallpaper moves to the next in Settings' order (the Yuzu prints,
  * then the photos the person added that are still there), once, at the first look after midnight. The day it moved
  * is kept (`changedOn`), so a restart, or a machine asleep through midnight, moves it once, not again. Turned on, the
  * wallpaper of today stays; tomorrow's is the next.

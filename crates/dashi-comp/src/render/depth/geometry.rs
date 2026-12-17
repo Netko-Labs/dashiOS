@@ -120,6 +120,28 @@ pub(crate) fn extent<K>(frame: Rectangle<f64, K>, shadow: &Shadow, ring: f64) ->
         .fold(grow(frame, ring + 1.0), |all, cast| all.merge(cast))
 }
 
+/// How far past a window's frame any of `style`'s shadows, or its ring, can reach, in points:
+/// the room a held window keeps round itself (render/frozen/).
+pub(crate) fn reach(style: &Style) -> f64 {
+    let frame = Rectangle::<f64, smithay::utils::Logical>::from_size((1.0, 1.0).into());
+    [
+        style.focused,
+        style.other,
+        style.tiled,
+        style.filled,
+        style.sheet,
+    ]
+    .iter()
+    .map(|shadow| {
+        let cast = extent(frame, shadow, style.ring.width);
+        (-cast.loc.x)
+            .max(-cast.loc.y)
+            .max(cast.loc.x + cast.size.w - 1.0)
+            .max(cast.loc.y + cast.size.h - 1.0)
+    })
+    .fold(0.0, f64::max)
+}
+
 #[cfg(test)]
 mod tests {
     use smithay::utils::Logical;

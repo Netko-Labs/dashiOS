@@ -9,6 +9,7 @@ import type { AppletPower } from "../power.ts";
 import type { ExtensionViews } from "../views.ts";
 import type { AppletGrants } from "./grants.ts";
 import type { PopoverScreen } from "./placement.ts";
+import type { WithheldStore } from "./withheld.ts";
 
 /** What a Bun socket offers a connection. */
 export interface Wire {
@@ -28,6 +29,8 @@ export interface AppletContext {
   catcher?(placement: Placement, onOutside: () => void): () => void;
   /** The installed applet this connection must be (its own socket in the sandbox). */
   installed?: Manifest;
+  /** What the person took back of it since (Settings › Extensions): refused from that moment (withheld.ts). */
+  withheld?: Pick<WithheldStore, "has" | "subscribe">;
   /** The launcher's commands (commands.ts): a version 3 connection answers its applet's. */
   commands?: Pick<AppletCommands, "attach">;
   /** Dashi's power mode (power.ts): a version 4 connection with `power.mode` hears it and may ask for a choice. */
