@@ -52,12 +52,19 @@ verify_movie() {
 # Both external editions come straight from the 4K frame sequence.
 export_movie() {
     local name=$1 dir=$2 width=$3 height=$4 frames=$5
-    local movie="$scratch/$dir-$name.mp4"
-    ffmpeg -nostdin -y -v error -xerror -framerate "$fps" -start_number 1 \
+    local movie="$scratch/$dir-$name.mp4" zones="0,0,q=5" start qp
+    # A new keyframe redraws the grain on otherwise stationary paper.
+    # Use one per loop. Gradually restore its detail over the last 32
+    # frames so even the thin amber reflections survive the join.
+    for ((start=frames-32, qp=19; start<frames; start+=4, qp-=2)); do
+        zones+="/$start,$((start+3)),q=$qp"
+    done
+    ffmpeg -nostdin -y -v error -xerror -filter_threads 3 -threads 3 -framerate "$fps" -start_number 1 \
         -i "$scratch/raw/$name/frame-%04d.bmp" -an \
         -vf "scale=$width:$height:flags=lanczos:out_color_matrix=bt709,$colour" \
         -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
-        -c:v libx264 -crf 15 -preset medium -movflags +faststart -threads 8 "$movie"
+        -c:v libx264 -crf 15 -preset medium -g 1500 -sc_threshold 0 -x264-params "zones=$zones" \
+        -movflags +faststart -threads 8 "$movie"
     verify_movie "$movie" h264 "$width" "$height" "$frames"
     mv "$movie" "$out/$dir/$name.mp4"
 }

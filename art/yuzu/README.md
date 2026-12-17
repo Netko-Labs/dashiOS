@@ -62,6 +62,12 @@ Station this keeps the smallest points of light visible. In Saffron Bath it
 keeps the faint steam moving even when it travels less than a pixel per frame.
 Only the WebPs, WebMs and generated Settings images ship with Dashi.
 
+The portable exports use one H.264 keyframe per loop. Encoding the same
+paper as a new keyframe every few seconds can make the fibres shimmer.
+The last 32 frames gradually bring the fine detail back to the quality
+of frame one. This affects compression only. The animation keeps its
+original timing and never repeats the closing pose.
+
 ## Work on a print
 
 Use the named collections in the Outliner to isolate a subject. Solid view
