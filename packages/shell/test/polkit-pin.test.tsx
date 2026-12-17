@@ -2,8 +2,8 @@
 import { expect, test } from "bun:test";
 import { PolkitController, type Presenter } from "../src/polkit/lib/controller.ts";
 import type { HelperEvent, HelperProcess } from "../src/polkit/lib/helper.ts";
-import type { SheetActions, SheetStore } from "../src/polkit/lib/model.ts";
 import type { AuthRequest } from "../src/polkit/lib/request.ts";
+import type { SheetActions, SheetStore } from "../src/polkit/model.ts";
 import { fakeClockEachTest, settle } from "./support/time.ts";
 
 fakeClockEachTest();

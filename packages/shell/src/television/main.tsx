@@ -9,7 +9,6 @@
  */
 
 import { connectHome } from "@dashi/home";
-import { PinPrompt } from "../accounts/index.ts";
 import { AppCatalog } from "../app-catalog.ts";
 // The boot files themselves: their index would load the whole desktop (docs/conventions.md, "Imports between modules").
 import { startScreens } from "../boot/displays.ts";
@@ -23,15 +22,18 @@ import { chooseRadios, startGuards, startSystemStores } from "../boot/system.ts"
 import { matchEntry, PinStore } from "../dock/index.ts";
 import { launchEntry } from "../entries.ts";
 import { RankingMemory } from "../launcher/ranking/index.ts";
-import { keepOverlayHostWarm, openOverlay } from "../overlay.tsx";
-import { sessionUser, signInTool } from "../shared/accounts/index.ts";
+import { keepOverlayHostWarm } from "../overlay.tsx";
+import { pinState, sessionUser, signInTool } from "../shared/accounts/index.ts";
 import { dockDefaults, resolvePinned } from "../shared/apps/index.ts";
 import { controlFlags } from "../shared/control-center/index.ts";
 import { SoundStore, soundBackendFor } from "../sound/index.ts";
 import { DEFAULT_WALLPAPER_MODE, wallpaperRequest } from "../wallpaper/index.ts";
 import { setWidgetHub, WidgetHub } from "../widgets/index.ts";
 import { appsForTv } from "./lib/apps.ts";
+import { ANY_SCREEN } from "./lib/covering.ts";
 import { startTvKeys } from "./lib/keys.ts";
+import { tvLock } from "./lib/lock.tsx";
+import { chooseTvPin, type PromptPlace, tvSheet } from "./lib/prompts.tsx";
 import { tvScaleFor } from "./lib/scale.ts";
 import { TvSettings } from "./lib/settings.ts";
 import { Television } from "./lib/television.tsx";
@@ -56,7 +58,7 @@ const displays = await startScreens({ compositor, settingsStore, services, scale
 controlFlags().set({ dark: true });
 const look = startLook(compositor, { ...displays, spaces: null, fullscreenDesktops: null }, stores, services);
 
-// The main screen's size, for the password sheet's keys; kept as screens change.
+// The main screen, for what covers it; kept as screens change.
 let screen = mainScreen(await compositor.outputs());
 services.add(
   "main screen",
@@ -67,13 +69,26 @@ services.add(
 
 const { wifi, developmentRun } = chooseRadios();
 const { pipewire, system } = startSystemStores(compositor, wifi, look, services);
+// The home is dark, so the wallpaper is the night's.
+const print = (): string | null => {
+  const { wallpaper } = settingsStore.getSnapshot().data;
+  const request = wallpaperRequest({ ...wallpaper, mode: wallpaper.mode ?? DEFAULT_WALLPAPER_MODE }, true);
+  return "path" in request ? request.path : null;
+};
+const promptPlace = (): PromptPlace => ({ screen: screen ?? ANY_SCREEN, print: print() });
+const home = connectHome();
+const signIn = signInTool();
 const guards = startGuards({
   compositor,
   look,
   settingsStore,
   systemStore: system.store,
   developmentRun,
-  remoteScreen: () => screen && { name: screen.name, width: screen.frame.width, height: screen.frame.height },
+  television: {
+    lock: tvLock({ home, signIn, pin: () => pinState(process.getuid?.() ?? 0) }),
+    sheet: tvSheet(promptPlace),
+    open: (...prompt) => television.ask(...prompt),
+  },
   // The power key on the computer itself: the home has Shut Down.
   confirmShutdown: () => television.show(),
   services,
@@ -111,14 +126,12 @@ installEntries(developmentRun);
 const sound = new SoundStore(soundBackendFor({ standIn: wifi.fake, watch: pipewire }));
 sound.open();
 services.add("sound outputs", () => sound.close());
-const pinPrompt = new PinPrompt(openOverlay);
-services.add("PIN sheet", () => pinPrompt.close());
 const settings = new TvSettings({
   stores: { ...registryStores, settings: settingsStore },
   sound,
   network: system.store,
-  signIn: signInTool(),
-  choosePin: (onChosen) => pinPrompt.choose(onChosen),
+  signIn,
+  choosePin: (onChosen) => void chooseTvPin(television.ask, promptPlace(), onChosen),
   user: sessionUser(),
   version: installedVersion(),
 });
@@ -127,7 +140,7 @@ services.add("TV settings", () => settings.close());
 const television = new Television({
   compositor,
   windows,
-  home: connectHome(),
+  home,
   touch: new RemoteTouch(),
   settings,
   media: hub.media,
@@ -137,12 +150,7 @@ const television = new Television({
     recent.opened(entry.id);
     launchEntry(entry);
   },
-  // The home is dark, so the wallpaper is the night's.
-  print: () => {
-    const { wallpaper } = settingsStore.getSnapshot().data;
-    const request = wallpaperRequest({ ...wallpaper, mode: wallpaper.mode ?? DEFAULT_WALLPAPER_MODE }, true);
-    return "path" in request ? request.path : null;
-  },
+  print,
   onLocked: guards.onLocked,
 });
 services.add("home", () => television.close());

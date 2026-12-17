@@ -14504,7 +14504,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 
 ### D1702. [smart-display] A TV's login screen is its own, not the desktop's with keys on it
 
-- **Undone by D1711**, the same day.
+- **Undone by D1711**, the same day, and back with D1712, with a PIN.
 - **Date** 2026-12-17, branch `spin/smart-display`. The owner asked for a
   login that is more of a TV and more of a home.
 - **Choice** `TvLogin` (`@dashi/ui/tv`) in three scenes: a clock and the
@@ -14561,6 +14561,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 
 ### D1706. [smart-display] A PIN answers admin prompts and sudo, not the login or the vault
 
+- **On a TV, changed by D1712:** there it signs in and unlocks too.
 - **Date** 2026-12-17, branch `spin/smart-display`. Asked for by the owner:
   automatic sign-in, and a PIN for what needs an administrator.
 - **Choice** 4 to 12 digits, checked by a PAM helper before the password in
@@ -14619,6 +14620,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 
 ### D1710. [smart-display] The remote's touch is a trackpad, and arrow keys only when asked
 
+- **Turned round by D1713:** with nobody asking it is arrow keys.
 - **Date** 2026-12-17, branch `spin/smart-display`. The owner could not move
   a pointer with it.
 - **Choice** `dashi-remote` makes a uinput trackpad and turns strokes into
@@ -14638,6 +14640,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 
 ### D1711. [smart-display] A TV signs in on Dashi's own login screen, with keys a remote brings up
 
+- **Undone by D1712**, the same day: "the original" was D1702's.
 - **Date** 2026-12-17, branch `spin/smart-display`. The owner preferred the
   original to D1702's, which this undoes.
 - **Choice** `LoginScreen` everywhere; with `keys` a direction brings an
@@ -14648,3 +14651,40 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** The house's tiles are no longer on the login screen: they are on
   the home, after signing in. D1703's rules stand for what works there.
 - **Undo** `TvLogin` is in the history before this commit.
+
+### D1712. [smart-display] A TV's login screen, lock and prompts are one screen of its own, and a PIN opens them
+
+- **Date** 2026-12-17, branch `spin/smart-display`. The owner, shown both,
+  chose D1702's for the login and the lock, and a PIN or the password.
+- **Choice** `TvLogin` is back (D1711 undone), and is the lock too; every
+  prompt is `TvPrompt`, with the same keys. Where someone has a PIN its twelve
+  keys come first. On a TV, and only there, `dashi-pin-pam` is in greetd's PAM
+  file, and the lock asks `dashi-signin unlock`. One count of wrong PINs for
+  all of them; what turns the PIN back on is the password.
+- **Why** A password takes a minute with a remote, and it is asked for every
+  day. The desktop's login and lock are laid out for a mouse.
+- **Cost** Four digits stand between the room and a session: whoever knows
+  them is that person, lights to `sudo`. Five tries, then only the password.
+  The vault stays shut after a PIN, so apps that keep secrets in it ask. The
+  desktop's clock colours, widgets and Glance aren't on a TV's lock. `unlock`
+  lets a program of that person's try five PINs; `sudo` already did.
+- **Undo** For the PIN: remove it in the TV's settings, or take greetd out of
+  `dashi-pam-wire` and the `unlock` action out of the policy. For the screens:
+  pass `startGuards` no `television`, and render `LoginScreen`.
+
+### D1713. [smart-display] A TV has a pointer only in an app, and touch is arrow keys everywhere else
+
+- **Date** 2026-12-17, branch `spin/smart-display`. The owner found the
+  trackpad janky, on screens that never needed one.
+- **Choice** With nobody asking, `dashi-remote` gives arrow keys, and Center is
+  Enter. The TV's shell asks for the pointer while an app is in front, and
+  tells the compositor to draw none otherwise (`cursor-shown`, the shell's
+  alone). As a pointer, touches are played 24 ms late by the remote's own
+  clock.
+- **Why** Center as a click could not press a key of the login screen, and an
+  arrow over a ring is two answers to "where am I?". The jank was Bluetooth's:
+  touches come in clumps, 21 ms late at worst.
+- **Cost** 24 ms more between a finger and the pointer. A mouse plugged into a
+  TV works Dashi's own screens unseen.
+- **Undo** `asked.rs`'s default, and `follow()` in `television.tsx`; `glide.rs`
+  with a delay of 0.

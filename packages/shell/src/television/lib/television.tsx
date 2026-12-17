@@ -3,7 +3,8 @@
  * app covers it. It is up from sign-in, comes back on the TV button and when the last window of the app in front closes,
  * and goes only once an app has a window to show, so nothing is ever seen between them.
  *
- * While it shows, the remote's touch surface steps its ring; over an app it is a trackpad.
+ * Only an app has a pointer: over one the remote's touch surface is a trackpad. On the home, under the lock and while a
+ * prompt asks for a PIN or a password it steps a ring, and no pointer is drawn (decisions.md D1713).
  */
 
 import type { Home } from "@dashi/home";
@@ -12,6 +13,7 @@ import { type OpenOverlay, type OverlayHandle, openOverlay } from "../../overlay
 import { accountPicture, displayName, sessionUser } from "../../shared/accounts/index.ts";
 import type { Entry } from "../../shared/app-entries/index.ts";
 import { runPower } from "../../shutdown.ts";
+import { covering } from "./covering.ts";
 import { type MediaSource, TelevisionScreen } from "./screen.tsx";
 import type { TvSettings } from "./settings.ts";
 import { HomeSignals } from "./signals.ts";
@@ -22,7 +24,7 @@ import { mainScreen, type TvWindows } from "./windows.ts";
 export const OPENING_MS = 30_000;
 
 export interface TelevisionNeeds {
-  compositor: Pick<Compositor, "outputs" | "focus" | "session">;
+  compositor: Pick<Compositor, "outputs" | "focus" | "session" | "cursorShown">;
   windows: Pick<TvWindows, "subscribe" | "getSnapshot" | "read" | "closeAll">;
   home: Home;
   touch: Pick<RemoteTouch, "ask" | "close">;
@@ -48,6 +50,10 @@ export class Television {
   private underLock = false;
   /** As the lock says it: the compositor says so a moment later, and the home is asked for in between. */
   private locked = false;
+  /** Prompts on the screen. */
+  private asking = 0;
+  /** As last told to the remote and the compositor; null before that. */
+  private pointing: boolean | null = null;
   private opening: ReturnType<typeof setTimeout> | null = null;
   private readonly signals = new HomeSignals();
   private readonly person: { name: Promise<string>; picture?: string | undefined };
@@ -65,6 +71,7 @@ export class Television {
     if ((await this.needs.compositor.session()).locked) this.lockChanged(true);
     const windows = await this.needs.windows.read().catch(() => []);
     if (!windows.some((window) => window.state === "normal")) this.show();
+    this.follow();
   }
 
   /** The home; one that is up comes back from its rest. */
@@ -76,11 +83,24 @@ export class Television {
     this.forget();
     if (this.wanted) return this.signals.call();
     this.wanted = true;
+    this.follow();
     void this.open().catch((error) => {
       this.hide();
       complain(error);
     });
   }
+
+  /** Opens a prompt over whatever shows. */
+  ask: OpenOverlay = (options, element, onClosed, onHost) => {
+    this.asking += 1;
+    this.follow();
+    const answered = (): void => {
+      this.asking -= 1;
+      this.follow();
+      onClosed?.();
+    };
+    return (this.needs.open ?? openOverlay)(options, element, answered, onHost);
+  };
 
   /** An app's window opened. One nobody here asked for waits behind the home, which says it runs. */
   opened(window: Pick<CompositorWindow, "id">): void {
@@ -94,9 +114,18 @@ export class Television {
     this.needs.home.stop();
   }
 
+  /** The pointer is there for an app, and for nothing of the TV's own. */
+  private follow(): void {
+    const pointing = !this.wanted && !this.locked && this.asking === 0;
+    if (pointing === this.pointing) return;
+    this.pointing = pointing;
+    this.needs.touch.ask(pointing ? "pointer" : "steps");
+    this.needs.compositor.cursorShown({ shown: pointing }).catch(complain);
+  }
+
   private hide(): void {
     this.wanted = false;
-    this.needs.touch.ask("pointer");
+    this.follow();
     const shown = this.shown;
     this.shown = null;
     shown?.close();
@@ -119,16 +148,13 @@ export class Television {
     this.locked = locked;
     if (locked) {
       this.underLock = this.wanted;
-      this.hide();
-      // A swipe moves the ring over the lock's keys.
-      this.needs.touch.ask("steps");
-      return;
+      return this.hide();
     }
-    this.needs.touch.ask("pointer");
     if (this.underLock) {
       this.underLock = false;
       this.show();
     }
+    this.follow();
   }
 
   private async open(): Promise<void> {
@@ -138,19 +164,7 @@ export class Television {
     const { width, height } = screen.frame;
     void this.needs.settings.refresh();
     const handle = (this.needs.open ?? openOverlay)(
-      {
-        title: "Home",
-        width,
-        height,
-        surface: {
-          layer: "overlay",
-          anchor: ["top", "bottom", "left", "right"],
-          exclusiveZone: -1,
-          keyboard: "exclusive",
-          namespace: "dashi.tv",
-          output: screen.name,
-        },
-      },
+      covering(screen, "Home", "dashi.tv"),
       <TelevisionScreen
         {...this.needs}
         size={{ width, height }}
@@ -166,7 +180,6 @@ export class Television {
       },
     );
     this.shown = handle;
-    this.needs.touch.ask("steps");
   }
 
   private async windowsOf(entry: Entry): Promise<CompositorWindow[]> {

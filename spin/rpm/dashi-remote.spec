@@ -24,8 +24,8 @@ Requires:       bluez
 %description
 dashi-remote reads a Siri Remote that is paired with this computer, through
 BlueZ, and presses keys for its buttons on a virtual keyboard that can send
-those thirteen keys and no other. Its touch surface is a virtual trackpad, or
-arrow keys while the TV's home asks for them. It runs as its own user from boot, so the
+those thirteen keys and no other. Its touch surface is arrow keys, or a
+virtual trackpad while the TV's shell asks for one. It runs as its own user from boot, so the
 remote works in the login screen and in every session. See docs/tv/design.md.
 
 %prep

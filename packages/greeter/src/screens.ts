@@ -68,7 +68,7 @@ export function formMove(form: { output: string | undefined } | null, screens: r
 /**
  * Calls `onScreens` with the screens now and whenever they change; resolves to
  * a stop function. Without the socket (an older compositor, a test) it never calls.
- * The login screen's wallpaper (wallpaper.ts) goes with the first requests.
+ * The login screen's wallpaper (wallpaper.ts) goes with the first requests, and on a TV no pointer: a remote has none.
  */
 export async function watchScreens(
   onScreens: (screens: Screen[]) => void,
@@ -105,6 +105,6 @@ export async function watchScreens(
       },
     },
   });
-  socket.write(ask("subscribe") + ask("outputs") + (wallpaper ? ask("wallpaper", wallpaper) : ""));
+  socket.write(ask("subscribe") + ask("outputs") + (wallpaper ? ask("wallpaper", wallpaper) : "") + (isTv() ? ask("cursor-shown", { shown: false }) : ""));
   return () => socket.end();
 }

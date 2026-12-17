@@ -108,6 +108,11 @@ impl Pins {
         }
     }
 
+    /// Their password was given and checked here: a PIN that was turned off works again.
+    pub fn password_given(&self, uid: u32) -> io::Result<()> {
+        self.settle(uid)
+    }
+
     /// No wrong tries, and the PIN works again.
     fn settle(&self, uid: u32) -> io::Result<()> {
         remove(&self.file(uid, ".asked"))?;

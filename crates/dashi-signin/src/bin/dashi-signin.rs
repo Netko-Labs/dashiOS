@@ -6,7 +6,11 @@
 //! dashi-signin pin set            the new PIN on stdin
 //! dashi-signin pin clear
 //! dashi-signin automatic on|off
+//! dashi-signin unlock            exit 0 if stdin is the PIN or the password
 //! ```
+//!
+//! `unlock` is a TV's lock asking, and polkit lets the person at the screen
+//! without a question: it changes nothing but the count of wrong PINs.
 //!
 //! It only ever changes the caller's own: pkexec says who that is, never an
 //! argument.
@@ -14,13 +18,13 @@
 use std::{env, fs, io, path::Path, process::ExitCode};
 
 use dashi_signin::{
-    automatic,
+    automatic, password,
     person::{self, Person},
     pins::Pins,
     secret::read_secret,
 };
 
-const USAGE: &str = "use: dashi-signin status | pin set|clear | automatic on|off";
+const USAGE: &str = "use: dashi-signin status | pin set|clear | automatic on|off | unlock";
 
 /// Who asked: pkexec's caller, or sudo's.
 fn caller() -> Option<Person> {
@@ -43,11 +47,31 @@ fn status() -> String {
         .to_string()
 }
 
-fn change(words: &[&str]) -> io::Result<()> {
+/// Whether `secret` lets them in. Their password also turns a PIN that was turned off back on.
+fn unlocks(pins: &Pins, person: &Person, secret: &str) -> io::Result<bool> {
+    if pins.check(person.uid, secret)? {
+        return Ok(true);
+    }
+    let right = password::is_right(&person.name, secret)?;
+    if right {
+        pins.password_given(person.uid)?;
+    }
+    Ok(right)
+}
+
+/// What was asked is done, or the answer is yes.
+fn carry_out(words: &[&str]) -> io::Result<bool> {
     if !person::is_root() {
         return Err(io::Error::other("this needs root: run it with pkexec"));
     }
-    let person = caller().ok_or_else(|| io::Error::other("nobody to change it for"))?;
+    let person = caller().ok_or_else(|| io::Error::other("nobody to do it for"))?;
+    if words == ["unlock"] {
+        return unlocks(&Pins::default(), &person, &read_secret(io::stdin().lock())?);
+    }
+    change(&person, words).map(|()| true)
+}
+
+fn change(person: &Person, words: &[&str]) -> io::Result<()> {
     let pins = Pins::default();
     let config = Path::new(automatic::CONFIG);
     match words {
@@ -66,8 +90,9 @@ fn main() -> ExitCode {
         println!("{}", status());
         return ExitCode::SUCCESS;
     }
-    match change(&words) {
-        Ok(()) => ExitCode::SUCCESS,
+    match carry_out(&words) {
+        Ok(true) => ExitCode::SUCCESS,
+        Ok(false) => ExitCode::FAILURE,
         Err(error) => {
             eprintln!("dashi-signin: {error}");
             ExitCode::FAILURE

@@ -61,6 +61,7 @@ export const SCREENS = {
   output: method("granted", obj({ name: str(), scale: num() }), Done),
   "xwayland-scale": method("shell", obj({ scale: num() }), Done),
   "cursor-size": method("shell", obj({ size: num({ min: 16, max: 128 }) }), Done),
+  "cursor-shown": method("shell", obj({ shown: bool() }), Done),
   "input-region": method(
     "shell",
     obj({ namespace: str(), rects: optional(nullable(list(obj({ x: num(), y: num(), width: num(), height: num() }), { max: 32 }))) }),

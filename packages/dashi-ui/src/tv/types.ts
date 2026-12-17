@@ -1,6 +1,9 @@
-/** What the TV's home is given (home.tsx). It shows and asks; the house, apps, settings and power are the host's. */
+/** What the TV's screens are given (home.tsx, login.tsx, prompt.tsx). They show and ask; what is done is the host's. */
 
 import type { ReactNode } from "react";
+import type { AccessChoices, AccessSwitch } from "../sign-in/access.tsx";
+import type { Person } from "../sign-in/people.tsx";
+import type { PowerAction } from "../sign-in/power.tsx";
 
 export type TvTileKind = "light" | "plug" | "scene" | "climate" | "weather" | "door" | "lock" | "motion" | "sensor";
 
@@ -77,4 +80,67 @@ export interface TvHomeProps {
   /** The setting's next value (1) or the one before (-1). */
   onSetting: (id: string, step: 1 | -1) => void;
   onPower: (what: Exclude<TvHomeButton, "settings">) => void;
+}
+
+/** Someone who can sign in. */
+export interface TvPerson extends Person {
+  /** They have a PIN, and it would let them in. */
+  pin?: boolean;
+}
+
+/** What is being typed. */
+export type TvAnswer = "pin" | "password";
+
+/** `asking`: for the PIN or the password. `busy`: checking it, or starting. `wrong`: it was wrong. `failed`: Sign In starts over. */
+export type TvPhase = "asking" | "busy" | "wrong" | "failed";
+
+export interface TvLoginProps {
+  /** The surface, in its own points; none: it is 540 points tall already (the login screen's, which is scaled so). */
+  size?: { width: number; height: number };
+  /** The clock, formatted by the host ("Thursday, December 17", "9:41"). */
+  day: string;
+  time: string;
+  /** The host draws Inter Display. */
+  display: boolean;
+  people: readonly TvPerson[];
+  /** Who is signing in. */
+  chosen: string | null;
+  onChoose: (key: string) => void;
+  value: string;
+  onChangeText: (text: string) => void;
+  onSubmit: () => void;
+  /** What the password is called. */
+  placeholder: string;
+  /** Hide what is typed (a password). */
+  secure: boolean;
+  /** What signing in is called here ("Sign In", "Unlock"). */
+  submit: string;
+  /** The line under what is typed. */
+  hint: (by: TvAnswer) => string;
+  phase: TvPhase;
+  home: { tiles: readonly TvTile[]; onAct: (id: string) => void };
+  onPower: (what: PowerAction) => void;
+  access: { choices: AccessChoices; onChange: (change: Partial<AccessChoices>) => void; switches: readonly AccessSwitch[] };
+}
+
+export interface TvPromptProps {
+  size: { width: number; height: number };
+  textSize: number;
+  /** The wallpaper, an absolute path. */
+  print: string | null;
+  question: string;
+  /** Under it: who is asked. */
+  about: string;
+  /** What would answer; with both, the PIN is asked for first. */
+  ways: { pin: boolean; password: boolean };
+  value: string;
+  onChangeText: (text: string) => void;
+  onSubmit: () => void;
+  onCancel: () => void;
+  placeholder: string;
+  secure: boolean;
+  hint: (by: TvAnswer) => string;
+  error: boolean;
+  /** Being checked: the keys wait. */
+  busy: boolean;
 }

@@ -1,5 +1,5 @@
 /**
- * The TV's home in points (docs/tv/design.md, "The home screen"): 960 × 540 whatever the screen, read from three
+ * The TV's screens in points (docs/tv/design.md): 960 × 540 whatever the screen, read from three
  * metres. Words are TYPE's roles at the text size in use; these are the rest.
  */
 
@@ -14,6 +14,12 @@ export const TV = {
   clock: 112,
   tile: { width: 164, height: 60, gap: SPACE.inset, disc: 36, glyph: 20, radius: RADIUS.inkCard },
   system: { height: 36, gap: SPACE.inset, glyph: 16 },
+  /** Signing in (login.tsx): the faces, then the one chosen beside what is typed and the keys that type it. */
+  face: { size: 112, pitch: 152, more: 28 },
+  signing: { face: 96, width: 300, field: 44, dot: 9 },
+  key: { width: 40, height: 44, gap: SPACE.s },
+  /** A PIN's keys: round, and as big as a thumb's aim is wide. */
+  pad: { key: 64, gap: SPACE.inset },
   /** The home (home.tsx): its apps, what plays, the person's face. */
   app: { icon: 60, pitch: 96, dot: 4, close: 24 },
   /** A line of the settings, as many as show at once, and how wide they are. */
@@ -35,7 +41,7 @@ const SCREEN = { width: 960, height: 540 } as const;
 export const tvPoint = (surface: { width: number; height: number }): number => Math.min(surface.width / SCREEN.width, surface.height / SCREEN.height);
 
 /** How many of a row show at once; the rest are a step away. */
-export const SHOWN = { tiles: 5, glances: 4, apps: 9 } as const;
+export const SHOWN = { tiles: 5, glances: 4, apps: 9, faces: 5 } as const;
 
 /** At rest the words move a little every minute, so a screen left on doesn't keep their shape. */
 const DRIFT: readonly { x: number; y: number }[] = [

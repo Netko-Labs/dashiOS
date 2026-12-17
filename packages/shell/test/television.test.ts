@@ -3,7 +3,7 @@
 import { afterEach, expect, test } from "bun:test";
 import type { Home } from "@dashi/home";
 import type { NativeHostOptions } from "@mirinjs/metal";
-import type { ReactElement } from "react";
+import { createElement, type ReactElement } from "react";
 import type { Entry } from "../src/shared/app-entries/index.ts";
 import { appsForTv } from "../src/television/lib/apps.ts";
 import { greetingAt } from "../src/television/lib/greeting.ts";
@@ -28,6 +28,7 @@ function television(windows: { id: number; appId: string; state: string }[] = []
     compositor: {
       outputs: async () => [{ name: "HDMI-A-1", primary: true, frame: FRAME }],
       session: async () => ({ locked }),
+      cursorShown: async ({ shown }: { shown: boolean }) => void said.push(shown ? "arrow" : "no arrow"),
       focus: async ({ window }: { window: number }) => void said.push(`focus ${window}`),
     },
     windows: { ...none, read: async () => windows, closeAll: async (ids: number[]) => void said.push(`close ${ids}`) },
@@ -58,7 +59,7 @@ test("at sign-in it covers the whole screen, and the remote's touch steps its ri
   await settle();
   expect(opened[0]?.options.surface).toMatchObject({ layer: "overlay", exclusiveZone: -1, keyboard: "exclusive", output: "HDMI-A-1" });
   expect(opened[0]?.props.size).toEqual({ width: 1280, height: 720 });
-  expect(said).toEqual(["steps"]);
+  expect(said).toEqual(["steps", "no arrow"]);
 });
 
 test("a shell that restarted under an app doesn't cover it", async () => {
@@ -83,7 +84,7 @@ test("an app that has a window comes forward, and touch is a pointer again", asy
   await settle();
   opened[0]?.props.onApp(entry("film"));
   await settle();
-  expect(said).toEqual(["steps", "pointer", "closed", "focus 7"]);
+  expect(said).toEqual(["steps", "no arrow", "pointer", "arrow", "closed", "focus 7"]);
 });
 
 test("the home stays until the app it starts has a window", async () => {
@@ -92,10 +93,10 @@ test("the home stays until the app it starts has a window", async () => {
   await settle();
   opened[0]?.props.onApp(entry("film"));
   await settle();
-  expect(said).toEqual(["steps", "launch film"]);
+  expect(said).toEqual(["steps", "no arrow", "launch film"]);
   expect(opened[0]?.props.signals.getSnapshot().opening).toBe("film");
   tv.opened({ id: 9 });
-  expect(said).toEqual(["steps", "launch film", "pointer", "closed", "focus 9"]);
+  expect(said).toEqual(["steps", "no arrow", "launch film", "pointer", "arrow", "closed", "focus 9"]);
 });
 
 test("a window nobody is waiting for opens behind the home", async () => {
@@ -107,7 +108,7 @@ test("a window nobody is waiting for opens behind the home", async () => {
   await settle();
   await clock.advance(OPENING_MS);
   tv.opened({ id: 9 });
-  expect(said).toEqual(["steps", "launch film"]);
+  expect(said).toEqual(["steps", "no arrow", "launch film"]);
 });
 
 test("closing an app closes its windows", async () => {
@@ -119,7 +120,7 @@ test("closing an app closes its windows", async () => {
   await settle();
   opened[0]?.props.onCloseApp(entry("film"));
   await settle();
-  expect(said).toEqual(["steps", "close 7"]);
+  expect(said).toEqual(["steps", "no arrow", "close 7"]);
 });
 
 test("the lock takes it down, and it is there again after", async () => {
@@ -133,14 +134,26 @@ test("the lock takes it down, and it is there again after", async () => {
   setLocked(false);
   await settle();
   expect(opened.length).toBe(2);
-  expect(said).toEqual(["steps", "pointer", "closed", "steps", "pointer", "steps"]);
+  // It steps all the while: the lock is worked with the same ring.
+  expect(said).toEqual(["steps", "no arrow", "closed"]);
+});
+
+test("a prompt over an app is worked with the ring, and the app gets its pointer back", async () => {
+  const { tv, opened, said } = television([{ id: 1, appId: "film", state: "normal" }]);
+  await tv.begin();
+  expect(said).toEqual(["pointer", "arrow"]);
+  let gone = 0;
+  tv.ask({} as NativeHostOptions, createElement("asked"), () => gone++);
+  expect(said).toEqual(["pointer", "arrow", "steps", "no arrow"]);
+  opened[0]?.die();
+  expect([gone, said.slice(4)]).toEqual([1, ["pointer", "arrow"]]);
 });
 
 test("a shell that starts under the lock waits for it", async () => {
   const { tv, opened, said, setLocked } = television([], true);
   await tv.begin();
   await settle();
-  expect([opened.length, said]).toEqual([0, ["pointer", "steps"]]);
+  expect([opened.length, said]).toEqual([0, ["steps", "no arrow"]]);
   setLocked(false);
   await settle();
   expect(opened.length).toBe(1);

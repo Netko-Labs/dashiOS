@@ -11,8 +11,8 @@ const DOWN: u16 = 108;
 /// How far a stroke goes for its first step, and for each one after (the surface is about 1000 across).
 const FIRST: i32 = 170;
 const NEXT: i32 = 260;
-/// The first step's time at most, in the remote's milliseconds: slower is a thumb finding its place.
-const QUICK_MS: u16 = 220;
+/// The first step's time at most, in ticks of the remote's clock: 220 ms. Slower is a thumb finding its place.
+const QUICK: u16 = 2 * 220;
 /// Steps one stroke can make.
 const MOST: u8 = 3;
 
@@ -60,7 +60,7 @@ impl Steps {
                 return None;
             }
         } else {
-            if touches.clock.wrapping_sub(stroke.since) > QUICK_MS {
+            if touches.clock.wrapping_sub(stroke.since) > QUICK {
                 // Too slow: a stroke may still begin from here.
                 (stroke.from, stroke.since) = (at, touches.clock);
                 return None;
@@ -124,7 +124,7 @@ mod tests {
         let keys = (0..=ms / 15)
             .filter_map(|n| {
                 let t = n * 15;
-                let clock = u16::try_from(t).expect("a short stroke");
+                let clock = u16::try_from(t * 2).expect("a short stroke");
                 steps.touch(&at(clock, part(from.0, to.0, t), part(from.1, to.1, t)))
             })
             .collect();
@@ -136,7 +136,7 @@ mod tests {
     fn a_quick_stroke_is_a_step_its_way() {
         let mut steps = Steps::default();
         assert_eq!(stroke(&mut steps, (-600, 0), (-350, 40), 120), [RIGHT]);
-        assert_eq!(stroke(&mut steps, (-350, 0), (-600, 40), 120), [LEFT]);
+        assert_eq!(stroke(&mut steps, (-350, 0), (-600, 40), 200), [LEFT]);
         assert_eq!(stroke(&mut steps, (-450, -300), (-430, -50), 120), [UP]);
         assert_eq!(stroke(&mut steps, (-450, 0), (-430, -250), 120), [DOWN]);
     }

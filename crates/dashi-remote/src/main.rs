@@ -7,6 +7,7 @@
 mod asked;
 mod bluez;
 mod buttons;
+mod glide;
 mod hands;
 mod keyboard;
 mod pad;
@@ -19,7 +20,6 @@ use std::io;
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::mpsc::{Receiver, RecvTimeoutError, channel};
-use std::time::Duration;
 
 use zbus::blocking::Connection;
 
@@ -27,7 +27,6 @@ use asked::{Ask, Asked};
 use bluez::{Heard, Says, Signal};
 use buttons::Buttons;
 use hands::Hands;
-use touch::Touches;
 
 type Failure = Box<dyn std::error::Error>;
 
@@ -40,9 +39,6 @@ pub(crate) enum Event {
 
 /// The socket in the service's own folder (`RuntimeDirectory=`); none when it is run by hand without one.
 const SOCKET: &str = "touch.sock";
-/// Touch reports come in bursts, two or three made 15 ms apart arriving together. Each written as it came would be a
-/// leap to whoever measures speed, so only the last of a burst is: this is how long one waits for the next.
-const BURST: Duration = Duration::from_millis(3);
 
 /// A remote being read.
 struct Remote {
@@ -112,8 +108,6 @@ struct Service<'a> {
     remotes: Remotes,
     owner: Option<String>,
     asked: Asked,
-    /// The last touch of a burst that may not be over.
-    touched: Option<Touches>,
 }
 
 impl Service<'_> {
@@ -124,13 +118,6 @@ impl Service<'_> {
         }
     }
 
-    fn settle(&mut self) -> io::Result<()> {
-        match self.touched.take() {
-            Some(touches) => self.hands.touch(&touches),
-            None => Ok(()),
-        }
-    }
-
     fn report(&mut self, path: &str, value: &[u8]) -> io::Result<()> {
         let Some((remote, says)) = self.remotes.from(path) else {
             return Ok(());
@@ -138,24 +125,12 @@ impl Service<'_> {
         match says {
             Says::Buttons => {
                 let presses = remote.buttons.report(value);
-                self.settle()?;
                 self.hands.press(&presses)
             }
-            Says::Touch => {
-                let Some(touches) = touch::touches(value) else {
-                    return Ok(());
-                };
-                // A finger that came, went or was joined is said on its own: only movement is run together.
-                let count = |touches: &Touches| touches.fingers.map(|finger| finger.is_some());
-                if self
-                    .touched
-                    .is_some_and(|last| count(&last) != count(&touches))
-                {
-                    self.settle()?;
-                }
-                self.touched = Some(touches);
-                Ok(())
-            }
+            Says::Touch => match touch::touches(value) {
+                Some(touches) => self.hands.touch(&touches),
+                None => Ok(()),
+            },
         }
     }
 
@@ -180,21 +155,19 @@ impl Service<'_> {
 
     fn run(&mut self, events: &Receiver<Event>) -> Result<(), Failure> {
         loop {
-            let event = if self.touched.is_some() {
-                match events.recv_timeout(BURST) {
+            let event = match self.hands.wait() {
+                Some(wait) => match events.recv_timeout(wait) {
                     Err(RecvTimeoutError::Timeout) => {
-                        self.settle()?;
+                        self.hands.play()?;
                         continue;
                     }
                     other => other?,
-                }
-            } else {
-                events.recv()?
+                },
+                None => events.recv()?,
             };
             match event {
                 Event::Heard(heard) => self.heard(heard)?,
                 Event::Asked(ask) => {
-                    self.settle()?;
                     let wanted = self.asked.hear(&ask);
                     self.hands.become_for(wanted)?;
                 }
@@ -218,7 +191,6 @@ fn start() -> Result<(), Failure> {
         hands,
         remotes: Remotes::default(),
         asked: Asked::default(),
-        touched: None,
     };
     service.look();
     service.run(&events)

@@ -37,9 +37,9 @@ systemd --user
   through greetd's IPC (PAM stays greetd's), starts the session they pick,
   and ends its compositor so greetd can hand over the screen. 0.1.0 borrowed
   SDDM in Weston's kiosk shell instead. With the `dashi-tv` package
-  (`/usr/share/dashi/tv`, or `DASHI_GREETER_TV=1`) it is laid out 540 points
-  tall and a remote types the password on keys at its foot
-  (`docs/tv/design.md`, "Signing in"; D1700, D1711).
+  (`/usr/share/dashi/tv`, or `DASHI_GREETER_TV=1`) it is the TV's own
+  (`TvLogin`), laid out 540 points tall and worked with a remote, and a PIN
+  signs in (`docs/tv/design.md`, "Signing in"; D1702, D1712).
 - **dashi-session** (`session/dashi-session`) sets the environment (toolkits,
   locale, Flatpak exports, the user bus) and replaces itself with the
   compositor. Paths come from where it lives: an install prefix or a checkout.
@@ -123,13 +123,14 @@ systemd --user
   the vault, the supervisor starts gnome-keyring as before.
 - **dashi-signin** (`crates/dashi-signin`, `docs/signin.md`) sets a PIN and
   automatic sign-in, as root, each time through polkit. Its PAM helper
-  answers for the PIN in `sudo`'s and polkit's stacks. Nothing of it runs
+  answers for the PIN in `sudo`'s and polkit's stacks, and on a TV in
+  greetd's (D1712). Nothing of it runs
   between questions.
 - **dashi-remote** (`crates/dashi-remote`, `docs/tv/design.md`) is a system
   service with its own user: it hears a paired Siri Remote through BlueZ, and
   presses keys on a virtual keyboard that has thirteen keys and no others
   (D1701). Its touch is a virtual trackpad, or arrow keys while the TV's home
-  asks for them (D1710). It runs from boot, so the login screen has it.
+  asks for them (D1710, D1713). It runs from boot, so the login screen has it.
 - **dashi-home** (`packages/home`, `docs/tv/design.md`) is a system service
   with its own user: it alone holds the Home Assistant token, and gives the
   TV's home the few tiles `/etc/dashi/home.json` names, over

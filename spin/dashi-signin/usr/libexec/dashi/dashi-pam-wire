@@ -1,7 +1,8 @@
 #!/usr/bin/sh
 # dashi-pam-wire add|remove: puts the PIN (docs/signin.md) before the password
 # in sudo's and polkit's PAM files, and takes it out again. The package runs
-# it as root; running it twice changes nothing more.
+# it as root; running it twice changes nothing more. On a TV (dashi-tv's file)
+# greetd's too, so a PIN signs in there and nowhere else.
 #
 # Someone without a PIN is asked exactly as before: the first line finds none
 # and skips the second. The third forgets wrong PINs once they are let in.
@@ -56,3 +57,6 @@ esac
 for service in sudo polkit-1; do
   "$1" "$root/etc/pam.d/$service" "$root/usr/lib/pam.d/$service"
 done
+greetd=remove
+[ "$1" = add ] && [ -e "$root/usr/share/dashi/tv" ] && greetd=add
+"$greetd" "$root/etc/pam.d/greetd" "$root/usr/lib/pam.d/greetd"

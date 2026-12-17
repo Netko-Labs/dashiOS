@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { pinWorks, type Ran, signInTool } from "../src/shared/accounts/index.ts";
+import { pinState, pinWorks, type Ran, signInTool } from "../src/shared/accounts/index.ts";
 
 const TOOL = "/usr/libexec/dashi/dashi-signin";
 
@@ -53,4 +53,16 @@ test("A PIN works while it is there and not turned off", () => {
   expect(having("1000")).toBe(true);
   expect(having("1000", "1000.off")).toBe(false);
   expect(having("1001")).toBe(false);
+});
+
+test("A PIN that was turned off is told from one that isn't there", () => {
+  const state = (...files: string[]) => pinState(1000, (path) => files.includes(path.split("/").at(-1) ?? ""));
+  expect([state(), state("1000"), state("1000", "1000.off")]).toEqual(["none", "set", "off"]);
+});
+
+test("What unlocks goes down stdin too, and the tool's status is the answer", async () => {
+  const { signIn, runs } = tool({});
+  expect(await signIn.unlocks("2468")).toBe(true);
+  expect(runs).toEqual([{ command: ["pkexec", TOOL, "unlock"], input: "2468" }]);
+  expect(await tool({ code: 1 }).signIn.unlocks("1111")).toBe(false);
 });

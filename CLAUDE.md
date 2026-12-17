@@ -47,7 +47,7 @@ the same change.
   the address scheme, and the links socket.
 - `docs/secrets.md` - the vault and secrets for agents: the socket protocol,
   sign-in, codes, passkeys, payments, the agent sandbox.
-- `docs/signin.md` - the PIN that answers `sudo` and administrators' prompts, and automatic sign-in: its
+- `docs/signin.md` - the PIN that answers `sudo` and administrators' prompts (and signs in on a TV), and automatic sign-in: its
   rules, the PAM lines, who may change them.
 - `docs/voice.md` - dashi-voice's contract (the socket, every method and
   event, the states, the models and their sizes, what the shell does); the

@@ -1,9 +1,11 @@
 //! The remote's reports as what they do: buttons as keys, and touch as the session asked (asked.rs).
 
 use std::io;
+use std::time::{Duration, Instant};
 
 use crate::asked::Use;
 use crate::buttons::{CENTER, Press};
+use crate::glide::Glide;
 use crate::keyboard::Keyboard;
 use crate::pad::Pad;
 use crate::steps::Steps;
@@ -12,6 +14,10 @@ use crate::touch::Touches;
 pub(crate) struct Hands {
     keyboard: Keyboard,
     pad: Pad,
+    /// The trackpad's touches on their way to it.
+    glide: Glide,
+    /// What `glide` counts time from.
+    since: Instant,
     steps: Steps,
     touch_is: Use,
     /// The center button is down as the trackpad's click: its release is the click's, whatever touch is by then.
@@ -25,6 +31,8 @@ impl Hands {
         Ok(Self {
             keyboard: Keyboard::open()?,
             pad: Pad::open()?,
+            glide: Glide::default(),
+            since: Instant::now(),
             steps: Steps::default(),
             touch_is: Use::default(),
             clicking: false,
@@ -57,7 +65,10 @@ impl Hands {
         self.touched = touches.fingers.iter().any(Option::is_some);
         match self.touch_is {
             Use::Nothing => Ok(()),
-            Use::Pointer => self.pad.touch(touches),
+            Use::Pointer => {
+                self.glide.hear(touches, self.since.elapsed());
+                self.play()
+            }
             Use::Steps => match self.steps.touch(touches) {
                 Some(key) => self
                     .keyboard
@@ -66,6 +77,19 @@ impl Hands {
                 None => Ok(()),
             },
         }
+    }
+
+    /// How long until `play` has more to do; None when it has nothing.
+    pub(crate) fn wait(&self) -> Option<Duration> {
+        self.glide.wait()
+    }
+
+    /// The trackpad's fingers as they are by now.
+    pub(crate) fn play(&mut self) -> io::Result<()> {
+        for fingers in self.glide.play(self.since.elapsed()) {
+            self.pad.touch(fingers)?;
+        }
+        Ok(())
     }
 
     /// Touch is for something else now: a finger that is down belongs to what it was for.
@@ -89,6 +113,7 @@ impl Hands {
             self.steps.wait_for_lift();
         }
         self.clicking = false;
+        self.glide = Glide::default();
         self.pad.release()
     }
 }

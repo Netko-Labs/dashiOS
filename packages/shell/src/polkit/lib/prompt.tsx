@@ -1,46 +1,41 @@
 /**
  * Putting the authentication sheet on screen: one at a time, centered, on an
  * overlay surface that holds the keyboard until it is answered (the same kind
- * as the Wi-Fi password and power sheets). On a TV the surface is the whole screen, for the keys a remote types with.
+ * as the Wi-Fi password and power sheets). What it looks like may be the host's (a TV's covers the screen).
  */
 
 import type { OpenOverlay, OverlayHandle } from "../../overlay.tsx";
-import type { RemoteScreen } from "../types.ts";
+import type { SheetActions, SheetStore } from "../model.ts";
+import type { DrawSheet } from "../types.ts";
 import type { Presenter } from "./controller.ts";
-import type { SheetActions, SheetStore } from "./model.ts";
 import { PolkitSheet, sheetSize } from "./sheet.tsx";
+
+const desktopSheet: DrawSheet = (store, actions) => ({
+  options: {
+    title: "Authentication required",
+    ...sheetSize(store.getSnapshot()),
+    surface: { layer: "overlay", keyboard: "exclusive", namespace: "dashi.polkit" },
+  },
+  element: <PolkitSheet store={store} actions={actions} />,
+});
 
 export class PolkitPrompt implements Presenter {
   private current: OverlayHandle | null = null;
 
   constructor(
     private readonly open: OpenOverlay,
-    private readonly remote: (() => RemoteScreen | null) | null = null,
+    private readonly draw: DrawSheet = desktopSheet,
   ) {}
 
   show(store: SheetStore, actions: SheetActions): void {
     this.hide();
-    const screen = this.remote?.() ?? null;
-    const surface = { layer: "overlay", keyboard: "exclusive", namespace: "dashi.polkit" } as const;
-    const handle = this.open(
-      {
-        title: "Authentication required",
-        ...(screen
-          ? {
-              width: screen.width,
-              height: screen.height,
-              surface: { ...surface, anchor: ["top", "bottom", "left", "right"], exclusiveZone: -1, output: screen.name },
-            }
-          : { ...sheetSize(store.getSnapshot()), surface }),
-      },
-      <PolkitSheet store={store} actions={actions} {...(screen ? { remote: screen } : {})} />,
-      () => {
-        // The surface went away on its own (its host died): that is a cancel.
-        if (this.current !== handle) return;
-        this.current = null;
-        actions.cancel();
-      },
-    );
+    const { options, element } = this.draw(store, actions);
+    const handle = this.open(options, element, () => {
+      // The surface went away on its own (its host died): that is a cancel.
+      if (this.current !== handle) return;
+      this.current = null;
+      actions.cancel();
+    });
     this.current = handle;
   }
 

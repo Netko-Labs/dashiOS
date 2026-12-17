@@ -4,7 +4,7 @@ A spin of Dashi for a TV or a large display. It runs on a Mac mini M2 Pro and is
 driven from the sofa with an Apple TV Remote and nothing else.
 
 **Status, 2026-12-17.** Built, and seen working in the VM: the TV's own shell, its home and settings, the
-login and the lock worked with a remote, the remote's buttons and its trackpad. Sections that say "built"
+login, the lock and every prompt worked with a remote, the remote's buttons and its touch surface. Sections that say "built"
 describe the code; the rest, and everything marked *to prove*, is a plan.
 
 - `mockup.html`: the screens, to click through (open it in a browser; arrow keys work).
@@ -61,10 +61,13 @@ only to BlueZ's own word for it. It splits what it reads:
   list of keys. They work in every app and in the login screen, with no round trip through the
   shell. They count as a person's hands for consent (`input-origin`,
   `docs/compositor-ipc.md`), which nothing an agent sends does.
-- **Touch** is a trackpad, "Dashi Remote Trackpad", with the center button its click: the pointer's speed,
-  tapping and two fingers to scroll are libinput's. The TV's home asks for `steps` in its place on
-  `/run/dashi-remote/touch.sock`, and then a swipe is one to three presses of a direction. It holds for as
-  long as the connection does; with nobody asking it is a trackpad, at the login screen too.
+- **Touch** is arrow keys: a swipe is one to three presses of a direction, and Center chooses. So it is on every
+  screen of Dashi's own, the login screen and the lock included, and nothing has to ask for it.
+- **In an app** the shell asks for `pointer` on `/run/dashi-remote/touch.sock`, and touch is a trackpad, "Dashi
+  Remote Trackpad", with the center button its click: the pointer's speed, tapping and two fingers to scroll are
+  libinput's. It holds for as long as the connection does. The remote sends its touches in clumps, so they are
+  played 24 ms late by the remote's own clock (`glide.rs`).
+- **The pointer is drawn only in an app** (`cursor-shown`, `docs/compositor-ipc.md`; D1713).
 
 **Home and Power** are bindings the compositor takes before any app, full screen or not. Siri does nothing yet.
 
@@ -75,7 +78,7 @@ Target: the highlight moves within 90 ms of a swipe crossing its threshold (*to 
 | Directions | One step; stops at the edge | Repeats | |
 | Swipe | On the home, up to three steps; in an app, the pointer | | |
 | Center | Choose; in an app, click | | |
-| Back | One level up; from the home, to its rest. In an app, Esc | | |
+| Back | One level up; from the home, to its rest. Where something is typed, takes a character away. In an app, Esc | Clears what is typed | |
 | TV/Home | The home, from anywhere | Control Center (plan) | Switch apps (plan) |
 | Play/Pause | Play or pause, from anywhere | | |
 | Siri | Opens voice search, not listening (plan) | Listens while held (plan) | |
@@ -88,18 +91,29 @@ Every hold and double press will also have a place on screen. Back and Home neve
 three pictured buttons to be sure it is yours. If the remote is lost, a restart offers a
 replacement, guarded by a recovery code. *To prove* before anyone relies on it.
 
-**Signing in** (D1700, D1711, built). Dashi's own login screen, the same as the desktop's, laid out 540 points
-tall. Any direction, or Center, brings keys up at its foot: digits, an alphabet, Shift, symbols, Space, Erase and
-Sign In. That first press does nothing else. Center chooses; held, it repeats Erase alone. Back takes the last
-character away, and from an empty field puts the keys away. Left of the keys are the other people. The lock and
-an administrator's password have the same keys. The pointer works everything else on the screen (Accessibility,
-Restart, Shut Down, the session), and a real keyboard still types.
+**Signing in** (D1702, D1712, built: `TvLogin`, `@dashi/ui/tv`). A screen of the TV's own, not the desktop's, in
+three scenes. The lock is the same screen, and says Unlock.
 
-- It is the account's own password: no second code to keep or to guess. The ring shows the room which letters
-  are chosen. A short password of digits is quickest, and the weakest.
+1. **Rest:** the wallpaper, the clock, and the house's tiles to read. Any button wakes it and does nothing else.
+2. **Who is here:** the faces, the ring on who signed in last. Below them the house, whose lights work before
+   anyone signs in (D1703), then Text, Contrast, Restart and Shut Down (the last two on a second press).
+3. **The PIN or the password,** beside that person's face. With a PIN, twelve large round keys, the ring on 5, so
+   no digit is more than two steps away; "Use password" is under them. Otherwise, or after it, the letters: digits,
+   an alphabet, Shift, symbols, Space, Erase and the last key, Sign In.
+
+Directions or a swipe move the ring, and Center chooses; held, it repeats Erase alone. Back takes the last character
+away and, held, all of them; from an empty field it goes one scene up. A minute without a press goes back to rest
+and forgets what was typed. A real keyboard types from any scene.
+
+- The PIN is the one that answers administrators' prompts. Five wrong ones in a row turn it off until the password
+  is given. After a PIN the vault stays shut until the password (`docs/signin.md`).
+- The ring shows the room which keys are chosen.
 - Accents and other alphabets are not on the keys.
 - Pairing a remote from the login screen is not built: pair it once with `bluetoothctl` (pair, then trust).
 - The mini may start with no screen at all (D1704).
+
+**Prompts** (built: `TvPrompt`). An administrator's prompt, and choosing a PIN, cover the screen with the same keys:
+what is asked on the left, the keys on the right. Back from an empty field cancels.
 
 **The home** (D1708, built: `@dashi/ui/tv`, `src/television/`). What there is after signing in; there is no
 desktop behind it. One ring, moved by directions or a swipe; a pointer works too.
@@ -204,8 +218,8 @@ outside the middle 90 %.
 
 ## Once signed in
 
-`docs/signin.md`: a TV can sign someone in by itself when it starts, and a PIN answers administrators' prompts with
-the remote. With both, whoever holds the remote uses that person's session, and only what asks needs the PIN.
+`docs/signin.md`: a TV can sign someone in by itself when it starts. With that, whoever holds the remote uses that
+person's session, and only administrators' prompts ask for the PIN.
 
 ## The order of work
 
@@ -240,7 +254,7 @@ Reversible choices are made above. These are the owner's (`docs/decisions.md`, P
 
 1. **The promise:** a home display with your own media, not a streaming box.
 2. **Login.** Decided 2026-12-17: people sign in, with the remote ("Signing in", above).
-   The house is on the home, after signing in (D1711).
+   The house is on the login screen and on the home (D1712).
 3. **TV power:** buy a USB CEC adapter, reinstall with newer firmware, or use the TV's own remote.
 4. **The button table,** Home's hold and double press above all.
 5. **Children:** limits are only advice until each child has a separate account.

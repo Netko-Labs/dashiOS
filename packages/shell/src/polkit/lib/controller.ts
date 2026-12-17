@@ -15,8 +15,8 @@
  */
 
 import { DBusError } from "../../shared/dbus/index.ts";
+import { detailRows, RETRY, type SheetActions, SheetStore, type SheetUser } from "../model.ts";
 import { type HelperEvent, type HelperProcess, startHelper } from "./helper.ts";
-import { detailRows, RETRY, type SheetActions, SheetStore, type SheetUser } from "./model.ts";
 import { type AuthRequest, orderUids, POLKIT_ERRORS } from "./request.ts";
 import { type LookupUser, lookupUser, type PolkitUser } from "./users.ts";
 

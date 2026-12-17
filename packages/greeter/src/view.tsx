@@ -18,18 +18,16 @@ export interface GreeterProps extends SignInOptions {
   onPower: (what: PowerAction) => void;
   /** The Accessibility bead's choices for the login screen itself (D1164); none: no bead. */
   access?: LoginAccess;
-  /** On a TV: keys on the screen, for a remote (tv.ts). */
-  tv?: boolean;
 }
 
-export function Greeter({ sessions, onPower, access, tv = false, ...options }: GreeterProps): ReactNode {
+export function Greeter({ sessions, onPower, access, ...options }: GreeterProps): ReactNode {
   const { users } = options;
   const now = useNow();
   const choices = useAccess(access);
   const display = useDisplay();
   const { state, user, session, value, setValue, placeholder, secure, submit, choose, chooseSession } = useSignIn(options);
   const people: Person[] = users.map((each) => ({ key: each.name, name: each.displayName, picture: each.picture }));
-  const { hint, error } = user ? hintFor(state, session, tv) : { hint: "No one can log in on this computer.", error: true };
+  const { hint, error } = user ? hintFor(state, session) : { hint: "No one can log in on this computer.", error: true };
   return (
     <LoginScreen
       day={formatDay(now)}
@@ -45,7 +43,7 @@ export function Greeter({ sessions, onPower, access, tv = false, ...options }: G
       hint={hint}
       error={error}
       below={
-        sessions.length > 1 && !tv ? (
+        sessions.length > 1 ? (
           <LoginChip
             testID="greeter-session"
             label={session.name}
@@ -58,7 +56,6 @@ export function Greeter({ sessions, onPower, access, tv = false, ...options }: G
       chosen={user?.name ?? null}
       onChoose={choose}
       onPower={onPower}
-      keys={tv}
       {...(access && choices ? { access: { choices, onChange: access.change, switches: LOGIN_SWITCHES }, solid: choices.reduceTransparency } : {})}
     />
   );

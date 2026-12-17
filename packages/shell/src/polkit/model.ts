@@ -5,7 +5,7 @@
  */
 
 import { useSyncExternalStore } from "react";
-import { type AuthRequest, plainText } from "./request.ts";
+import { type AuthRequest, plainText } from "./lib/request.ts";
 
 export interface SheetUser {
   uid: number;

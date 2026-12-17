@@ -1,2 +1,3 @@
+export { HINT, PIN_HINT, type SheetActions, type SheetState, SheetStore, useSheet } from "./model.ts";
 export { type Polkit, startPolkit } from "./start.ts";
-export type { RemoteScreen } from "./types.ts";
+export type { DrawSheet, SheetOnSurface } from "./types.ts";

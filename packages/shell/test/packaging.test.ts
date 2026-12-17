@@ -7,7 +7,7 @@
  */
 
 import { describe, expect, test } from "bun:test";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
@@ -163,4 +163,38 @@ describe("dashi-release", () => {
     expect(out["usr/lib/os-release"]).toContain('VERSION="0.9"\n');
     expect(out["usr/lib/dashi-release"]).toBe("Dashi release 0.9\n");
   });
+});
+
+test("the PIN's lines go into greetd's PAM file on a TV and nowhere else, once, before the password, and come out again", () => {
+  const root = mkdtempSync(join(tmpdir(), "dashi-pam-"));
+  const file = join(root, "etc/pam.d/greetd");
+  const plain = "#%PAM-1.0\nauth       substack    system-auth\n\naccount    required    pam_nologin.so\nsession    include     system-auth\n";
+  const tv = join(root, "usr/share/dashi/tv");
+  const wire = (what: string): string[] => {
+    const { code, output } = run(["env", `DASHI_PAM_ROOT=${root}`, "sh", join(ROOT, "spin/dashi-signin/usr/libexec/dashi/dashi-pam-wire"), what]);
+    expect([code, output]).toEqual([0, ""]);
+    return readFileSync(file, "utf8").split("\n");
+  };
+  try {
+    for (const path of [file, tv]) mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(file, plain);
+    expect(wire("add").join("\n")).toBe(plain);
+    writeFileSync(tv, "");
+    wire("add");
+    const lines = wire("add");
+    expect(
+      lines
+        .map((line) =>
+          line
+            .match(/dashi-pin-pam (\w+)|system-auth|pam_nologin/)
+            ?.slice(0, 2)
+            .findLast(Boolean),
+        )
+        .filter(Boolean),
+    ).toEqual(["usable", "check", "system-auth", "settle", "pam_nologin", "system-auth"]);
+    rmSync(tv);
+    expect(wire("add").join("\n")).toBe(plain);
+  } finally {
+    rmSync(root, { recursive: true });
+  }
 });

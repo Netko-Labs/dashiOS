@@ -9,7 +9,7 @@
 
 import { LOCK_SCREEN } from "@dashi/ui";
 import { useState } from "react";
-import type { Verdict } from "./attempts.ts";
+import type { Verdict } from "../types.ts";
 import { useFrames } from "./frames.ts";
 import { nodAt, shakeAt } from "./motion.ts";
 import type { LockScene } from "./scene.ts";

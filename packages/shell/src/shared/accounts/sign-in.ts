@@ -26,12 +26,18 @@ export interface SignIn {
   /** Null removes it. */
   setPin(pin: string | null): Promise<ChangeResult>;
   setAutomatic(on: boolean): Promise<ChangeResult>;
+  /** Whether this is the person's PIN, or their password, which turns a PIN that was turned off on again. Nothing is asked. */
+  unlocks(answer: string): Promise<boolean>;
 }
 
-/** Whether a PIN would answer for this account now: it has one, and wrong tries haven't turned it off. */
-export function pinWorks(uid: number, exists: (path: string) => boolean = existsSync): boolean {
-  return exists(`${PINS}/${uid}`) && !exists(`${PINS}/${uid}.off`);
+/** An account's PIN now: too many wrong tries turn it off. */
+export function pinState(uid: number, exists: (path: string) => boolean = existsSync): PinState {
+  if (!exists(`${PINS}/${uid}`)) return "none";
+  return exists(`${PINS}/${uid}.off`) ? "off" : "set";
 }
+
+/** Whether a PIN would answer for this account now. */
+export const pinWorks = (uid: number, exists?: (path: string) => boolean): boolean => pinState(uid, exists) === "set";
 
 export interface Ran {
   code: number;
@@ -73,6 +79,7 @@ export function signInTool(run: RunTool = spawnTool, exists: (path: string) => b
     },
     setPin: (pin) => (pin === null ? change(["pin", "clear"]) : change(["pin", "set"], pin)),
     setAutomatic: (on) => change(["automatic", on ? "on" : "off"]),
+    unlocks: async (answer) => (await run(["pkexec", TOOL, "unlock"], answer)).code === 0,
   };
 }
 

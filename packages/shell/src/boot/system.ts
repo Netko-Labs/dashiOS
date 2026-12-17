@@ -10,10 +10,10 @@ import { LockWatch } from "../agents/index.ts";
 import { type BluetoothSetup, chooseBluetooth } from "../bluetooth/index.ts";
 import type { Compositor } from "../compositor/index.ts";
 import { monitorsClient, shadowMonitors } from "../hardware/index.ts";
-import { LockController, type LockNeeds } from "../lock/index.ts";
+import { LockController, type LockLooks, type LockNeeds } from "../lock/index.ts";
 import { holdingBar } from "../menubar/index.ts";
-import { openOverlay } from "../overlay.tsx";
-import { type Polkit, type RemoteScreen, startPolkit } from "../polkit/index.ts";
+import { type OpenOverlay, openOverlay } from "../overlay.tsx";
+import { type DrawSheet, type Polkit, startPolkit } from "../polkit/index.ts";
 import { type Power, startPower } from "../power/index.ts";
 import { type Privacy, startPrivacy } from "../privacy/index.ts";
 import { type ScreenCapture, ScreenCaptureStore, startScreenCapture } from "../screen-capture/index.ts";
@@ -95,8 +95,8 @@ interface GuardsNeeds {
   /** The machine's state: the lock's status reads the network from it. */
   systemStore?: LockNeeds["system"];
   developmentRun: boolean;
-  /** On a TV, its screen: the lock and the password sheet have keys for a remote. */
-  remoteScreen?: () => RemoteScreen | null;
+  /** On a TV: its own lock, and its own sheet for the password with how to open it. */
+  television?: { lock: LockLooks; sheet: DrawSheet; open: OpenOverlay };
   /** The power key was pressed: ask whether to shut down. None: the menus' sheet asks. */
   confirmShutdown?: () => void;
   services: Services;
@@ -113,7 +113,7 @@ export function startGuards({
   settingsStore,
   systemStore,
   developmentRun,
-  remoteScreen,
+  television,
   confirmShutdown,
   services,
   late,
@@ -134,7 +134,7 @@ export function startGuards({
     settings: settingsStore,
     ...(systemStore ? { system: systemStore } : {}),
     locked,
-    keys: remoteScreen !== undefined,
+    ...(television ? { looks: television.lock } : {}),
     // The lock's Accessibility bead writes the person's own settings (D1164): everything follows them at once.
     setAccess: (change: Partial<AccessChoices>) => settingsStore.patch("appearance", change),
   };
@@ -169,8 +169,8 @@ export function startGuards({
     developmentRun,
     lock: polkitLock ?? { isLocked: false, onChange: () => () => {} },
     // Its password sheet is the app in front's: the bar keeps that app (bar-hold.ts).
-    open: holdingBar(openOverlay),
-    ...(remoteScreen ? { remote: remoteScreen } : {}),
+    open: television?.open ?? holdingBar(openOverlay),
+    ...(television ? { draw: television.sheet } : {}),
   });
   services.add("polkit", () => polkit.close());
   return { lockScreen, power, screenCapture, capture, privacy, polkitLock, screenLocked, onLocked, polkit };

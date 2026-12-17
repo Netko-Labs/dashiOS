@@ -1,6 +1,6 @@
 //! What touch is for, as the session in front asks: a line on a socket, `pointer` or `steps`, that holds for as long
-//! as its connection does. With nobody asking it is a trackpad, so the login screen has a pointer. Any program here
-//! may ask: it moves nothing and hears nothing.
+//! as its connection does. With nobody asking strokes are arrows, which is what the login screen takes. Any program
+//! here may ask: it moves nothing and hears nothing.
 
 use std::collections::BTreeMap;
 use std::io::{self, BufRead, BufReader, Read};
@@ -18,9 +18,9 @@ pub(crate) enum Use {
     /// Nothing: only the buttons work.
     Nothing,
     /// A trackpad, and the center button its click.
-    #[default]
     Pointer,
     /// Strokes are arrows; the center button is Enter.
+    #[default]
     Steps,
 }
 
@@ -122,7 +122,7 @@ mod tests {
         assert_eq!(hear(1, Some(Use::Steps)), Use::Steps);
         assert_eq!(hear(0, Some(Use::Pointer)), Use::Steps);
         assert_eq!(hear(1, None), Use::Pointer);
-        assert_eq!(hear(0, None), Use::Pointer);
+        assert_eq!(hear(0, None), Use::Steps, "nobody asks");
     }
 
     #[test]

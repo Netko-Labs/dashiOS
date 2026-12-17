@@ -5,9 +5,8 @@
  * while a check or a wait is under way.
  */
 
+import type { Verdict } from "../types.ts";
 import { backoffMs } from "./auth.ts";
-
-export type Verdict = "right" | "wrong" | "busy" | "wait";
 
 export class Attempts {
   private misses = 0;

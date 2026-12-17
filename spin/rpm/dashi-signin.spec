@@ -20,13 +20,14 @@ BuildRequires:  rust >= 1.88
 Requires:       pam
 # pkexec is in it (or a package of its own that it needs).
 Requires:       polkit
-# sudo's and polkit's PAM files get the PIN's lines; whichever comes or is updated later, again (triggers).
+# sudo's, polkit's and (on a TV) greetd's PAM files get the PIN's lines; whichever comes or is updated later, again (triggers).
 Requires(post): gawk
 Requires(post): grep
 
 %description
 dashi-signin sets a PIN that answers sudo and the administrator's prompts in
-place of the password, and turns automatic sign-in on and off. Dashi's
+place of the password, and turns automatic sign-in on and off. On a TV
+(dashi-tv) the PIN signs in and unlocks the screen too. Dashi's
 Settings runs it. Five wrong PINs in a row turn the PIN off until the password
 is given.
 
@@ -53,7 +54,7 @@ install -d %{buildroot}%{_sharedstatedir}/dashi-signin/pins
 %post
 %{_libexecdir}/dashi/dashi-pam-wire add || :
 
-%triggerin -- sudo, polkit
+%triggerin -- sudo, polkit, greetd
 %{_libexecdir}/dashi/dashi-pam-wire add || :
 
 %preun

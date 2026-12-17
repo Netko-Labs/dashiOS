@@ -32,6 +32,13 @@ pub(crate) struct CursorSize {
     pub size: Int<16, 128>,
 }
 
+/// The person's pointer drawn, or not: a screen worked with a remote has none.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct CursorShown {
+    pub shown: bool,
+}
+
 /// Screens on or off (DPMS); with `output`, just that one, held so.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -84,6 +91,15 @@ pub(crate) fn xwayland_scale(state: &mut Dashi, _: &Ask, params: Scale) -> Resul
 
 pub(crate) fn cursor_size(state: &mut Dashi, _: &Ask, params: CursorSize) -> Result<Done, String> {
     state.cursors.set_size(params.size.to::<u32>());
+    Ok(Done {})
+}
+
+pub(crate) fn cursor_shown(
+    state: &mut Dashi,
+    _: &Ask,
+    params: CursorShown,
+) -> Result<Done, String> {
+    state.cursor_shown = params.shown;
     Ok(Done {})
 }
 

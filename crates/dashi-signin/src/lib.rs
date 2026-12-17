@@ -7,6 +7,7 @@
 
 pub mod asker;
 pub mod automatic;
+pub mod password;
 pub mod person;
 pub mod pins;
 pub mod secret;

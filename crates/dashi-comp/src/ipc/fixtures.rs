@@ -1,7 +1,6 @@
-//! The IPC's golden fixtures (H9): a request and a reply per method and one of each event, read into
-//! its Rust type and written back out, so test/fixtures/ipc/ holds what the compositor's types accept
-//! and send (params' left-out fields absent). The shell's tests parse them with its shapes (packages/
-//! shell/test/compositor-contract.test.ts); `cargo test` rewrites them, failing until committed.
+//! The IPC's golden fixtures (H9): a request and reply per method and one of each event, through its Rust type
+//! and back, so test/fixtures/ipc/ holds what the compositor accepts and sends (left-out params absent). The
+//! shell parses them with its shapes (test/ipc-contract.test.ts); `cargo test` rewrites them, failing until committed.
 
 use std::collections::BTreeMap;
 
@@ -118,6 +117,7 @@ fn windows_and_screens(into: &mut BTreeMap<&'static str, Value>) {
     example!(into, "output", OutputScale, json!({ "name": "eDP-1", "scale": 1.5 }), Done, none.clone());
     example!(into, "xwayland-scale", Scale, json!({ "scale": 2 }), Done, none.clone());
     example!(into, "cursor-size", CursorSize, json!({ "size": 32 }), Done, none.clone());
+    example!(into, "cursor-shown", CursorShown, json!({ "shown": false }), Done, none.clone());
     example!(into, "input-region", InputRegion, json!({ "namespace": "dashi.dock", "rects": [{ "x": 400, "y": 0, "width": 660, "height": 72 }] }), Done, none.clone());
     example!(into, "outputs-config", OutputsConfig, json!({ "outputs": [{ "name": "eDP-1", "enabled": true, "position": { "x": 0, "y": 0 }, "mode": { "width": 2560, "height": 1600, "refreshMhz": 165000 }, "transform": { "rotation": 0, "flipped": false }, "scale": 1.75, "vrr": "fullscreen" }], "primary": "eDP-1" }), Done, none.clone());
     example!(into, "power", Power, json!({ "on": false, "output": "eDP-1" }), Done, none.clone());

@@ -1,5 +1,5 @@
 //! The remote's touch surface: what its report says (docs/tv/notes/remote.md, "Touch"). Every report is the whole
-//! state: a clock in milliseconds, then seven bytes for each finger, of which the first three are where it is.
+//! state: a clock in half milliseconds, then seven bytes for each finger, of which the first three are where it is.
 
 /// The report that holds the touches (its Report Reference's ID).
 pub(crate) const TOUCH_REPORT: u8 = 0xFC;
@@ -8,6 +8,8 @@ const TOUCHES: u8 = 0x32;
 const FINGER: usize = 7;
 /// Fingers read: a remote is worked with a thumb, and two scroll.
 pub(crate) const FINGERS: usize = 2;
+/// A tick of the remote's clock, in microseconds (measured against ours over 22 578 reports).
+pub(crate) const TICK_US: u64 = 500;
 
 /// Where the surface goes from and to, measured on an A2854: x to the right, y up. Its middle is not 0.
 pub(crate) const X: (i32, i32) = (-950, 50);
@@ -22,7 +24,7 @@ pub(crate) struct Point {
 /// The fingers on the surface at a moment.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Touches {
-    /// The remote's own clock, milliseconds; it goes round at 65 536.
+    /// The remote's own clock, in its ticks (`TICK_US`); it goes round every 33 seconds.
     pub(crate) clock: u16,
     pub(crate) fingers: [Option<Point>; FINGERS],
 }

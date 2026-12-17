@@ -129,6 +129,8 @@ pub(crate) struct Dashi {
     pub window_rings: Vec<(crate::wm::WindowId, crate::render::depth::style::Line)>,
     pub chrome_objects: Vec<(WlSurface, ChromeObject)>,
     pub cursor_status: CursorImageStatus,
+    /// The shell wants the person's pointer drawn (IPC `cursor-shown`).
+    pub cursor_shown: bool,
     /// The icon a client gave the drag it started (wl_data_device.start_drag),
     /// drawn under the pointer until the drop, and how far it sits from the
     /// pointer (the surface's attach offsets, summed).

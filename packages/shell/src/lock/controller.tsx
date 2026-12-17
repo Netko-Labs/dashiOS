@@ -11,13 +11,14 @@
 
 import { type AccessChoices, TextSelectionLook } from "@dashi/ui";
 import { type NativeHostTransport, type NativeRoot, render } from "@mirinjs/metal";
+import type { ReactNode } from "react";
 import { activeScreen } from "../active-screen.ts";
 import type { Compositor } from "../compositor/index.ts";
 import { screensOf } from "../displays.ts";
 import { accountPicture, displayName, sessionUser } from "../shared/accounts/index.ts";
 import { spawnShellHost } from "../shared/metal/index.ts";
 import { runPower } from "../shutdown.ts";
-import { Attempts, type Verdict } from "./lib/attempts.ts";
+import { Attempts } from "./lib/attempts.ts";
 import { checkPassword } from "./lib/auth.ts";
 import { ClockColours } from "./lib/colours.ts";
 import { startDevCapture } from "./lib/dev-capture.ts";
@@ -28,6 +29,7 @@ import { LockScreen } from "./lib/screen.tsx";
 import { planLock } from "./lib/screens.ts";
 import { readStill } from "./lib/still.ts";
 import { connectClockPreview } from "./preview.tsx";
+import type { LockLooks, Verdict } from "./types.ts";
 
 /** A lock screen that died comes back after this. */
 const RESPAWN_MS = 1000;
@@ -50,8 +52,8 @@ export type LockCompositor = Pick<Compositor, "session" | "outputs" | "windows" 
 
 /** What the lock reads and tells besides the compositor (boot/system.ts). */
 export interface LockNeeds extends LookSources {
-  /** On a TV: a remote signs in with keys on the screen. */
-  keys?: boolean;
+  /** The lock's look and its answers, where they aren't the desktop's. */
+  looks?: LockLooks;
   /** The lock is up (true) or about to go (false): its own glass then (glass-style.ts), the idle clock's short pause. */
   locked?: (locked: boolean) => void;
   /** The Accessibility bead changed the person's settings (D1164): Text size, Increase contrast, Reduce transparency or motion. */
@@ -66,7 +68,10 @@ export class LockController {
   private syncing: Promise<void> = Promise.resolve();
   private stopScreens: (() => void) | null = null;
   private readonly user = sessionUser();
-  private readonly attempts = new Attempts((password) => checkPassword(this.user, password));
+  private readonly attempts = new Attempts((answer) => {
+    const isPassword = (text: string): Promise<boolean> => checkPassword(this.user, text);
+    return this.needs.looks ? this.needs.looks.check(answer, isPassword) : isPassword(answer);
+  });
   private name = this.user;
   private readonly scene = new LockScene();
   private readonly look: LookStore;
@@ -160,26 +165,7 @@ export class LockController {
       height: 800,
       surface: { role: "lock", ...(output === undefined ? {} : { output }) },
     });
-    const root = render(
-      <TextSelectionLook>
-        <LockScreen
-          host={output ?? MAIN}
-          main={main}
-          scene={this.scene}
-          look={this.look}
-          colours={this.colours}
-          name={this.name}
-          picture={accountPicture(this.user)}
-          onSubmit={(password) => this.submit(host, password)}
-          waitMs={() => this.attempts.waitMs()}
-          // The Dashi menu's own path: logind on a real session, refused anywhere else.
-          onPower={(what) => runPower(what)}
-          keys={this.needs.keys === true}
-          {...(this.needs.setAccess ? { onAccess: this.needs.setAccess } : {})}
-        />
-      </TextSelectionLook>,
-      host,
-    );
+    const root = render(<TextSelectionLook>{this.face(host, output, main)}</TextSelectionLook>, host);
     const shown: Shown = { host, root, output, main };
     this.shown.add(shown);
     host.onClose(() => {
@@ -192,6 +178,33 @@ export class LockController {
       if (this.unlocking) return;
       setTimeout(() => this.sync(), RESPAWN_MS);
     });
+  }
+
+  private face(host: NativeHostTransport, output: string | undefined, main: boolean): ReactNode {
+    const { looks, setAccess } = this.needs;
+    const common = {
+      main,
+      name: this.name,
+      picture: accountPicture(this.user),
+      onSubmit: (password: string) => this.submit(host, password),
+      waitMs: () => this.attempts.waitMs(),
+      // The Dashi menu's own path: logind on a real session, refused anywhere else.
+      onPower: runPower,
+    };
+    if (looks) {
+      const access = { subscribe: this.look.subscribe, get: () => this.look.getSnapshot().access };
+      return looks.draw({ ...common, access, onAccess: (change) => setAccess?.(change) });
+    }
+    return (
+      <LockScreen
+        {...common}
+        host={output ?? MAIN}
+        scene={this.scene}
+        look={this.look}
+        colours={this.colours}
+        {...(setAccess ? { onAccess: setAccess } : {})}
+      />
+    );
   }
 
   /** Close one host from our side (its screen left, or the session unlocked). */

@@ -1,7 +1,7 @@
 /**
  * What the remote's touch surface is for, asked of dashi-remote over its socket (docs/tv/design.md, "The remote"):
- * `pointer`, a trackpad, for the desktop and its apps; `steps`, a swipe is an arrow key, for the TV's screens. It
- * holds while this connection does, so a shell that dies leaves neither.
+ * `steps`, a swipe is an arrow key and Center is Enter, for the TV's own screens; `pointer`, a trackpad and its click,
+ * for an app. It holds while this connection does; with nobody asking it is `steps`.
  */
 
 export const TOUCH_SOCKET = "/run/dashi-remote/touch.sock";
@@ -11,7 +11,7 @@ const RETRY_MS = 5_000;
 export type TouchUse = "pointer" | "steps";
 
 export class RemoteTouch {
-  private use: TouchUse = "pointer";
+  private use: TouchUse = "steps";
   private say: ((line: string) => void) | null = null;
   private hangUp = (): void => {};
   private timer: ReturnType<typeof setTimeout> | null = null;

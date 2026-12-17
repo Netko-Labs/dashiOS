@@ -54,6 +54,7 @@
       "name": "@dashi/greeter",
       "version": "0.10.0",
       "dependencies": {
+        "@dashi/home": "workspace:*",
         "@dashi/shape": "workspace:*",
         "@dashi/ui": "workspace:*",
         "@mirinjs/metal": "file:../../../mirin/packages/mirin-metal",

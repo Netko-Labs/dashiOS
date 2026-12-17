@@ -17,15 +17,15 @@ import { findHelper } from "./lib/helper.ts";
 import { PolkitPrompt } from "./lib/prompt.tsx";
 import { serveAgent } from "./lib/service.ts";
 import { agentLocale, sessionSubject } from "./lib/subject.ts";
-import type { RemoteScreen } from "./types.ts";
+import type { DrawSheet } from "./types.ts";
 
 export interface PolkitOptions {
   /** A development run (`system/stand-in.ts`): never the machine's own system bus. */
   developmentRun: boolean;
   lock: LockSignal;
   open: OpenOverlay;
-  /** On a TV: its screen, so the password can be typed with a remote. */
-  remote?: () => RemoteScreen | null;
+  /** What the sheet looks like, where it isn't the desktop's. */
+  draw?: DrawSheet;
   env?: Record<string, string | undefined>;
 }
 
@@ -84,7 +84,7 @@ export function startPolkit(options: PolkitOptions): Polkit {
   }
   const generic = iconPath("generic");
   const controller = new PolkitController({
-    presenter: new PolkitPrompt(options.open, options.remote),
+    presenter: new PolkitPrompt(options.open, options.draw),
     lock: options.lock,
     helper,
     // A development run's helper is a stand-in: no PIN is behind it.

@@ -78,6 +78,7 @@ pub(super) fn cursor_elements<R>(
     }
     let local = at - output_geo.loc.to_f64();
     let shown = match state.resize_cursor {
+        _ if !state.cursor_shown => CursorImageStatus::Hidden,
         Some(icon) => CursorImageStatus::Named(icon),
         None => state.cursor_status.clone(),
     };

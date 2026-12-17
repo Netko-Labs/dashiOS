@@ -14,6 +14,9 @@ BuildRequires:  systemd-rpm-macros
 Requires:       dashi = %{version}-%{release}
 Requires:       dashi-greeter = %{version}-%{release}
 Requires:       dashi-remote = %{version}-%{release}
+# Its PIN signs in here: the line in greetd's PAM file is dashi-signin's to write.
+Requires:       dashi-signin = %{version}-%{release}
+Requires(post): dashi-signin
 # The login screen (xdm_t) reads the tiles' socket: its SELinux module.
 Requires(post): policycoreutils
 Requires(postun): policycoreutils
@@ -45,11 +48,16 @@ if command -v selinuxenabled >/dev/null && selinuxenabled; then
   semodule -i %{_datadir}/selinux/packages/dashi-tv.cil >/dev/null 2>&1 || :
 fi
 %systemd_post dashi-home.service
+%{_libexecdir}/dashi/dashi-pam-wire add || :
 
 %preun
 %systemd_preun dashi-home.service
 
 %postun
+# The TV's file is gone: greetd takes the password alone again.
+if [ $1 -eq 0 ] && [ -x %{_libexecdir}/dashi/dashi-pam-wire ]; then
+  %{_libexecdir}/dashi/dashi-pam-wire add || :
+fi
 if [ $1 -eq 0 ] && command -v selinuxenabled >/dev/null && selinuxenabled; then
   semodule -r dashi-tv >/dev/null 2>&1 || :
 fi

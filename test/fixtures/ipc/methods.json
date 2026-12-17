@@ -134,6 +134,13 @@
     "reply": {},
     "who": "granted"
   },
+  "cursor-shown": {
+    "params": {
+      "shown": false
+    },
+    "reply": {},
+    "who": "shell"
+  },
   "cursor-size": {
     "params": {
       "size": 32

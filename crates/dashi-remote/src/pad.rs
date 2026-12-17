@@ -3,7 +3,7 @@
 
 use std::io;
 
-use crate::touch::{FINGERS, Point, Touches, X, Y};
+use crate::touch::{FINGERS, Point, X, Y};
 use crate::uinput::{Axis, Can, Device, EV_ABS, EV_KEY};
 
 const PRODUCT: u16 = 2;
@@ -70,8 +70,8 @@ impl Pad {
         })
     }
 
-    pub(crate) fn touch(&mut self, touches: &Touches) -> io::Result<()> {
-        self.device.send(&self.state.touch(touches.fingers))
+    pub(crate) fn touch(&mut self, fingers: [Option<Point>; FINGERS]) -> io::Result<()> {
+        self.device.send(&self.state.touch(fingers))
     }
 
     /// The center button, as the trackpad's own click.

@@ -14,3 +14,4 @@ export {
   showsLive,
   withWidget,
 } from "./settings.ts";
+export type { LockFace, LockLooks, Verdict } from "./types.ts";

@@ -57,6 +57,16 @@ fn five_wrong_pins_turn_it_off_until_the_password_is_right() {
 }
 
 #[test]
+fn a_password_checked_here_turns_it_back_on() {
+    let (_directory, pins) = pins();
+    for _ in 0..TRIES {
+        assert!(!pins.check(ME, "1111").unwrap());
+    }
+    pins.password_given(ME).unwrap();
+    assert!(pins.check(ME, "2468").unwrap());
+}
+
+#[test]
 fn a_right_pin_forgets_the_wrong_ones_and_a_password_is_not_a_try() {
     let (_directory, pins) = pins();
     for _ in 0..3 {
