@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Produce Blender sources and the paired desktop assets. See README.md.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+out=${YUZU_OUTPUT:-"$PWD/target/yuzu"}
+blender=${BLENDER:-blender}
+install_dir=packages/shell/wallpapers
+mkdir -p "$out"/{Masters,Scenes,raw,proof}
+if (($#==0)); then
+    set -- tidepool cloud-ferry orchard starfisher maple-current firefly-station saffron-bath
+fi
+
+for scene in "$@"; do
+    case "$scene" in
+        cloud-ferry|orchard|starfisher) samples=5 ;;
+        tidepool|maple-current|firefly-station|saffron-bath) samples=6 ;;
+        *) echo "Unknown Yuzu scene $scene" >&2; exit 1 ;;
+    esac
+    for look in light dark; do
+        name="$scene-$look"
+        for pass in master animation; do
+            "$blender" --background --factory-startup --python-exit-code 1 \
+                -P art/yuzu/render.py -- "$scene" "$look" "$pass" "$out" "$samples"
+        done
+        magick "$out/Masters/$name.png" -depth 8 -strip -define webp:lossless=true \
+            -define webp:method=3 -quality 100 "$out/$name.webp"
+        movie=("$out/raw/$name-animation"*.mkv)
+        ffmpeg -nostdin -y -i "${movie[0]}" -an -c:v libvpx-vp9 \
+            -b:v 0 -crf 24 -row-mt 1 -tile-columns 2 -threads 6 -cpu-used 4 -g 240 \
+            -pix_fmt yuv420p "$out/$name.webm"
+        cp "$out/$name.webp" "$out/$name.webm" "$install_dir/"
+    done
+done
+bun packages/shell/wallpapers/generate.ts
