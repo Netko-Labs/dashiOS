@@ -1014,9 +1014,9 @@
   },
   "wallpaper": {
     "params": {
-      "dim": 0.2,
       "mode": "fill",
-      "path": "/home/alexk/Pictures/lake.jpg"
+      "motion": "tidepool",
+      "path": "/usr/share/dashi/shell/wallpapers/tidepool-light.webp"
     },
     "reply": {},
     "who": "shell"

@@ -51,7 +51,7 @@ function Picture({ image, width, height, radius }: { image: string | null; width
         borderColor: colors.separator,
       }}
     >
-      {image !== null ? <Image source={image} resizeMode="cover" style={{ width, height }} /> : <PlayMark />}
+      {image !== null ? <Image source={image} resizeMode="cover" style={{ width, height, borderRadius: radius }} /> : <PlayMark />}
     </View>
   );
 }

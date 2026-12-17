@@ -68,7 +68,8 @@ export function inUse(choice: WallpaperChoice, dark: boolean, dir: string = WALL
   const line = follows
     ? "Dashi’s own · its Light and Dark looks follow Appearance"
     : `Dashi’s own · its ${look === "dark" ? "Dark" : "Light"} look, by day and by night`;
-  return { image: stillPath(ref, look, dir), title, line, file: bundledPath(ref, look, dir) };
+  const summary = live.wallpaper.kind === "print" ? `Yuzu Live · ${look === "dark" ? "Dark" : "Light"}` : line;
+  return { image: stillPath(ref, look, dir), title, line: summary, file: bundledPath(ref, look, dir) };
 }
 
 /** `photos` with `path` first, once, and no more than the file keeps. */

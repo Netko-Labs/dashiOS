@@ -3,11 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use smithay::{
-    backend::{allocator::Fourcc, renderer::element::memory::MemoryRenderBuffer},
-    reexports::calloop::channel,
-    utils::Transform,
-};
+use smithay::reexports::calloop::channel;
 
 use crate::{
     ipc::protocol::{Event, WallpaperParams},
@@ -16,7 +12,8 @@ use crate::{
 
 use super::{
     fit::Mode,
-    layer::{Shown, show_frame},
+    layer::{Frame, show_frame},
+    motion::{self, Scene},
     video,
 };
 
@@ -48,9 +45,17 @@ fn dimmed(mut rgba: Vec<u8>, keep: f64) -> Vec<u8> {
 }
 
 impl Dashi {
-    /// `wallpaper {path, mode, dim?} | {video, mode} | {paused}`.
+    /// `wallpaper {path, mode, dim?, motion?} | {video, mode} | {paused}`.
     pub(crate) fn set_wallpaper(&mut self, params: &WallpaperParams) -> Result<(), String> {
+        if params.motion.is_some()
+            && (params.path.is_none() || params.video.is_some() || params.paused.is_some())
+        {
+            return Err("motion needs a picture".into());
+        }
         if let Some(paused) = params.paused {
+            if let Some(motion) = &self.wallpaper.motion {
+                let _ = motion.send(paused);
+            }
             self.wallpaper.paused = paused;
             if let Some(player) = &self.wallpaper.player {
                 player.set_paused(paused);
@@ -61,7 +66,7 @@ impl Dashi {
         if let Some(path) = &params.path {
             let keep = 1.0 - params.dim.map_or(0.0, |dim| dim.get());
             let path = existing_file(path, "path")?;
-            self.load_picture(path, mode, keep);
+            self.load_picture(path, mode, keep, params.motion)?;
         } else if let Some(path) = &params.video {
             let path = existing_file(path, "video")?;
             self.play_video(path, mode)?;
@@ -74,6 +79,7 @@ impl Dashi {
     /// Drop whatever drove the old wallpaper (a picture still decoding, a video).
     fn replace_wallpaper(&mut self) -> u64 {
         self.wallpaper.generation += 1;
+        self.wallpaper.motion = None;
         self.wallpaper.player = None;
         for token in self.wallpaper.sources.drain(..) {
             self.loop_handle.remove(token);
@@ -81,71 +87,80 @@ impl Dashi {
         self.wallpaper.generation
     }
 
-    fn load_picture(&mut self, path: PathBuf, mode: Mode, keep: f64) {
+    fn load_picture(
+        &mut self,
+        path: PathBuf,
+        mode: Mode,
+        keep: f64,
+        scene: Option<Scene>,
+    ) -> Result<(), String> {
         let generation = self.replace_wallpaper();
-        let (sender, receiver) = channel::channel::<Result<(i32, i32, Vec<u8>), String>>();
+        let (sender, receiver) = channel::sync_channel::<Result<Frame, String>>(1);
+        let (control, commands) = std::sync::mpsc::channel();
+        let paused = self.wallpaper.paused;
         let source = path.clone();
-        let spawned = std::thread::Builder::new()
+        std::thread::Builder::new()
             .name("wallpaper-picture".into())
             .spawn(move || {
                 #[expect(
                     clippy::disallowed_methods,
                     reason = "runs on the wallpaper-picture thread, off the loop"
                 )]
-                let decoded =
-                    image::open(&source)
-                        .map_err(|error| error.to_string())
-                        .map(|picture| {
-                            let rgba = picture.to_rgba8();
-                            let (w, h) = (rgba.width() as i32, rgba.height() as i32);
-                            (w, h, dimmed(rgba.into_raw(), keep))
-                        });
-                let _ = sender.send(decoded);
-            });
-        if spawned.is_err() {
-            return self.wallpaper_failed(&path, "no thread to decode the picture on");
-        }
+                let picture = match image::open(&source) {
+                    Ok(picture) => picture.into_rgba8(),
+                    Err(error) => {
+                        let _ = sender.send(Err(error.to_string()));
+                        return;
+                    }
+                };
+                let frame = Frame {
+                    width: picture.width() as i32,
+                    height: picture.height() as i32,
+                    rgba: dimmed(picture.into_raw(), keep),
+                };
+                if let Some(scene) = scene {
+                    motion::play(scene, frame, sender, commands, paused);
+                } else {
+                    let _ = sender.send(Ok(frame));
+                }
+            })
+            .map_err(|error| error.to_string())?;
+
+        let mut first = true;
         let token = self
             .loop_handle
             .insert_source(receiver, move |event, _, state| {
                 let channel::Event::Msg(decoded) = event else {
                     return;
                 };
-                if state.wallpaper.generation != generation {
+                if state.wallpaper.generation != generation || (!first && state.wallpaper.paused) {
                     return;
                 }
                 match decoded {
-                    Ok((w, h, rgba)) => {
-                        let buffer = MemoryRenderBuffer::from_slice(
-                            &rgba,
-                            Fourcc::Abgr8888,
-                            (w, h),
-                            1,
-                            Transform::Normal,
-                            None,
-                        );
-                        state.wallpaper.shown = Some(Shown {
-                            buffer,
-                            size: (w, h),
-                        });
+                    Ok(frame) => {
                         state.wallpaper.mode = mode;
-                        state.ipc.emit(Event::Wallpaper {
-                            path: path.to_string_lossy().into_owned(),
-                            ok: true,
-                            error: None,
-                        });
+                        show_frame(&mut state.wallpaper.shown, frame);
+                        if first {
+                            first = false;
+                            state.ipc.emit(Event::Wallpaper {
+                                path: path.to_string_lossy().into_owned(),
+                                ok: true,
+                                error: None,
+                            });
+                        }
                     }
                     Err(error) => state.wallpaper_failed(&path, &error),
                 }
-            });
-        if let Ok(token) = token {
-            self.wallpaper.sources.push(token);
-        }
+            })
+            .map_err(|error| error.to_string())?;
+        self.wallpaper.sources.push(token);
+        self.wallpaper.motion = scene.map(|_| control);
+        Ok(())
     }
 
     fn play_video(&mut self, path: PathBuf, mode: Mode) -> Result<(), String> {
         let generation = self.replace_wallpaper();
-        let (frames, frame_source) = channel::sync_channel::<video::Frame>(1);
+        let (frames, frame_source) = channel::sync_channel::<Frame>(1);
         let (status, status_source) = channel::channel::<video::Status>();
         let player = video::Player::start(&path, frames, status)?;
         if self.wallpaper.paused {

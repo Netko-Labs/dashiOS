@@ -59,7 +59,8 @@
  * is "fill" (the default), "fit", or "center" for a photo; `follow`, `look`,
  * `lockScreen`, `daily` and `changedOn` are Settings › Wallpaper's rows
  * (wallpaper/catalog.ts, daily.ts). `wallpaper.kind` ("picture" or "video")
- * chooses a video, with `video` and `pauseOnBattery` (wallpaper/live/choice.ts);
+ * chooses a video. `style` ("static" or "live") applies to Yuzu prints.
+ * Both stop on battery unless `pauseOnBattery` is false (wallpaper/live/choice.ts);
  * an older file's "wallpaperengine" or "shader" reads as a picture.
  * `clock` (`hour24`, `showDate`) and `region` (`formats`, `firstWeekday`) are the person's
  * date and time habits (clock.ts, region/); the shell reads them through

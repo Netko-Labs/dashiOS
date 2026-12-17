@@ -1,6 +1,6 @@
 /** The rows of Wallpaper (Appearance's are ../appearance.ts). */
 
-import { BATTERY, CLOCK, CONTRAST, DISPLAY, IMAGE, LOCK, SUN } from "../../../shared/settings/index.ts";
+import { BATTERY, CLOCK, CONTRAST, DISPLAY, IMAGE, LOCK, MOTION, SUN } from "../../../shared/settings/index.ts";
 import { DEFAULT_WALLPAPER_MODE } from "../../../wallpaper/catalog.ts";
 import type { Binding, ChoiceOption, RowDef } from "../types.ts";
 import { storedChoice, storedSwitch } from "../values.ts";
@@ -14,6 +14,10 @@ const WALLPAPER_MODE_OPTIONS: readonly ChoiceOption[] = [
 const WALLPAPER_LOOK_OPTIONS: readonly ChoiceOption[] = [
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
+];
+const PRINT_STYLE_OPTIONS = [
+  { value: "static", label: "Static" },
+  { value: "live", label: "Live" },
 ];
 const followFile = storedSwitch("wallpaper", "follow", true);
 /**
@@ -34,8 +38,19 @@ export const WALLPAPER_ROWS = [
     title: "Add a photo",
     name: "Add a photo or a video as wallpaper",
     detail: "A photo or a video from your files; it stays where it is.",
-    keywords: ["photo", "picture", "video wallpaper", "live wallpaper"],
+    keywords: ["photo", "picture", "video wallpaper"],
     kind: "action",
+  },
+  {
+    id: "wallpaper/style",
+    glyph: MOTION,
+    title: "Wallpaper style",
+    name: "Yuzu wallpaper style",
+    detail: "Choose a still or animated Yuzu print.",
+    keywords: ["live wallpaper", "static wallpaper", "motion", "animated wallpaper"],
+    kind: "choice",
+    options: PRINT_STYLE_OPTIONS,
+    value: storedChoice("wallpaper", "style", "static", PRINT_STYLE_OPTIONS, { unset: "static" }),
   },
   {
     id: "wallpaper/follow",
@@ -92,8 +107,8 @@ export const WALLPAPER_ROWS = [
     id: "wallpaper/pause-on-battery",
     glyph: BATTERY,
     title: "Pause on battery",
-    name: "Pause a video wallpaper on battery",
-    detail: "A video also stops while a window covers the screen, and while the screen is locked or off.",
+    name: "Pause live wallpapers on battery",
+    detail: "Motion also pauses when the desktop is covered, locked or off.",
     kind: "switch",
     value: storedSwitch("wallpaper", "pauseOnBattery", true),
   },

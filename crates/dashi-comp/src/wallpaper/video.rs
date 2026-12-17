@@ -11,12 +11,7 @@ use gstreamer_app::{AppSink, AppSinkCallbacks};
 use gstreamer_video::{VideoFrameExt, VideoFrameRef, VideoInfo};
 use smithay::reexports::calloop::channel::{Sender, SyncSender};
 
-/// A decoded frame: straight RGBA, tightly packed rows.
-pub(crate) struct Frame {
-    pub width: i32,
-    pub height: i32,
-    pub rgba: Vec<u8>,
-}
+use super::layer::Frame;
 
 /// What the player tells the compositor besides frames.
 pub(crate) enum Status {

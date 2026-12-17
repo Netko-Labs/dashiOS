@@ -1,6 +1,7 @@
 /** Screens, GPUs, and the wallpaper (docs/compositor-ipc.md, "Screens"). */
 
 import { bool, lenientList, list, literal, map, nullable, num, obj, optional, str } from "@dashi/shape";
+import { BUNDLED } from "../../../wallpaper/catalog.ts";
 import { OutputsShape } from "../../outputs.ts";
 import { GpuShape } from "../../wire.ts";
 import { Done, method, Nothing } from "./spec.ts";
@@ -12,6 +13,7 @@ const Wallpaper = obj({
   paused: optional(bool()),
   mode: optional(Mode),
   path: optional(str()),
+  motion: optional(literal(...BUNDLED.map(({ id }) => id))),
   /** The share of a picture's light taken away, 0 to 0.9 (a photo by night: 0.2). */
   dim: optional(num({ min: 0, max: 0.9 })),
   video: optional(str()),

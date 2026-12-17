@@ -23,7 +23,7 @@ export interface Bundled {
 }
 
 /** In the order System Settings shows them; the first is the default. */
-export const BUNDLED: readonly Bundled[] = [
+export const BUNDLED = [
   { id: "tidepool", title: "Tidepool", note: "Default" },
   { id: "cloud-ferry", title: "Cloud Ferry", note: "Light and Dark" },
   { id: "orchard", title: "Orchard", note: "Light and Dark" },
@@ -31,8 +31,9 @@ export const BUNDLED: readonly Bundled[] = [
   { id: "maple-current", title: "Maple Current", note: "Light and Dark" },
   { id: "firefly-station", title: "Firefly Station", note: "Light and Dark" },
   { id: "saffron-bath", title: "Saffron Bath", note: "Light and Dark" },
-];
+] as const satisfies readonly Bundled[];
 
+export type PrintId = (typeof BUNDLED)[number]["id"];
 export const DEFAULT_WALLPAPER = "tidepool";
 
 /** What Dashi shipped before Yuzu: a person on one of them is on the default now. */
@@ -45,7 +46,7 @@ const BUNDLED_ID = /^[a-z][a-z0-9-]{0,31}$/;
 /** What `appearance.wallpaper.path` may hold: a name (one Dashi ships, or shipped) or a photo's path. */
 export const isWallpaperRef = (value: unknown): value is string => isPhotoPath(value) || (typeof value === "string" && BUNDLED_ID.test(value));
 
-export const isBundled = (ref: string): boolean => BUNDLED.some((entry) => entry.id === ref);
+export const isBundled = (ref: string): ref is PrintId => BUNDLED.some((entry) => entry.id === ref);
 /** A look of a wallpaper Dashi ships, as the compositor shows it. */
 export const bundledPath = (id: string, look: Look, dir: string = WALLPAPER_DIR): string => join(dir, `${id}-${look}.webp`);
 /** A look's still (400 × 250): Settings' hero and the Displays pane. */
@@ -55,7 +56,6 @@ export const tilePath = (id: string, dir: string = WALLPAPER_DIR): string => joi
 
 /** The choice as the settings hold it: nothing set is the default wallpaper, following Light and Dark. */
 export interface WallpaperChoice extends LiveKeys {
-  path?: string | undefined;
   mode: WallpaperMode;
   /** Follow Light and Dark (WP-3): on unless false. */
   follow?: boolean | undefined;
@@ -82,8 +82,8 @@ export const lookFor = (choice: Pick<WallpaperChoice, "follow" | "look">, dark: 
 /** How much light a photo loses by night while it follows Light and Dark (WP-1: a fifth). */
 export const PHOTO_NIGHT_DIM = 0.2;
 
-/** IPC `wallpaper`: a picture (a photo dimmed by night), or a video the compositor plays. */
-export type WallpaperRequest = { path: string; mode: WallpaperMode; dim?: number } | { video: string; mode: WallpaperMode };
+/** IPC `wallpaper`: a picture with optional motion (a photo dimmed by night), or a video the compositor plays. */
+export type WallpaperRequest = { path: string; mode: WallpaperMode; dim?: number; motion?: PrintId } | { video: string; mode: WallpaperMode };
 
 /**
  * The compositor's `wallpaper` request for `choice` in Dark Mode or not: the video when one is chosen, else the
@@ -94,7 +94,10 @@ export function wallpaperRequest(choice: WallpaperChoice, dark: boolean, dir: st
   const live = resolveLive(choice);
   if (live.wallpaper.kind === "video") return { video: live.wallpaper.video, mode: choice.mode };
   const ref = selectedRef(choice);
-  if (!isPhotoPath(ref)) return { path: bundledPath(ref, lookFor(choice, dark), dir), mode: "fill" };
+  if (isBundled(ref)) {
+    const picture = { path: bundledPath(ref, lookFor(choice, dark), dir), mode: "fill" as const };
+    return live.wallpaper.kind === "print" ? { ...picture, motion: ref } : picture;
+  }
   return dark && choice.follow !== false ? { path: ref, mode: choice.mode, dim: PHOTO_NIGHT_DIM } : { path: ref, mode: choice.mode };
 }
 

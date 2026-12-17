@@ -30,6 +30,7 @@ pub(crate) struct Wallpaper {
     pub(super) generation: u64,
     /// Event sources of the content being shown (a picture's decode, a video's channels).
     pub(super) sources: Vec<RegistrationToken>,
+    pub(super) motion: Option<std::sync::mpsc::Sender<bool>>,
     pub(super) player: Option<video::Player>,
 }
 
@@ -47,6 +48,7 @@ impl Default for Wallpaper {
             paused: false,
             generation: 0,
             sources: Vec::new(),
+            motion: None,
             player: None,
         }
     }
@@ -94,8 +96,15 @@ impl Wallpaper {
     }
 }
 
-/// A video frame into the shown buffer: drawn in place when the size is the same.
-pub(super) fn show_frame(shown: &mut Option<Shown>, frame: video::Frame) {
+/// A picture, animated print or video frame: straight RGBA, tightly packed rows.
+pub(crate) struct Frame {
+    pub width: i32,
+    pub height: i32,
+    pub rgba: Vec<u8>,
+}
+
+/// A frame into the shown buffer: drawn in place when the size is the same.
+pub(super) fn show_frame(shown: &mut Option<Shown>, frame: Frame) {
     let size = (frame.width, frame.height);
     let Some(shown) = shown.as_mut().filter(|shown| shown.size == size) else {
         *shown = Some(Shown {

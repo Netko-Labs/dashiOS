@@ -14588,3 +14588,21 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   Trackpad would be a second visible change for one behaviour.
 - **Cost** A trackpad's smoothing is switched from the Mouse pane.
 - **Undo** Drop the row and the key; the compositor's default stays on.
+
+### D1666. [yuzu] One Static or Live choice for the seven prints
+
+- **Date** 2026-12-16, branch `yuzu/static-and-live`.
+- **Choice** Keep D1620’s seven prints in the same order. Settings › Wallpaper
+  stores `appearance.wallpaper.style` as `live` for motion. Its absence means
+  Static. The shell picks the print, its look and when to pause. Reduce Motion
+  keeps the original picture visible without rewriting the preference. The
+  compositor draws the named scene on the print at 24 fps on the decoder
+  thread, using the same fit and buffer as the desktop picture. The thread
+  sleeps on pause and exits on replacement.
+- **Why** Each scene needs details that line up with its own illustration.
+  Drawing in the print’s coordinates keeps the crop and grain intact on every
+  screen, and both looks can share the motion without shipping fourteen videos.
+- **Cost** Live keeps an extra decoded print and updates a full frame while
+  playing. The scene coordinates depend on the approved 1672 × 941 masters.
+- **Undo** Remove the style row and key, the optional IPC field and the motion
+  worker. The original files and the order of the gallery stay the same.

@@ -44,6 +44,14 @@ fn wallpapers_are_checked_then_shown() {
             .unwrap()
             .contains("absolute")
     );
+    // Live prints are a closed set of picture effects, never independent players.
+    for invalid in [
+        json!({"motion": "tidepool"}),
+        json!({"motion": "tidepool", "paused": true}),
+        json!({"motion": "unknown", "path": "/tmp/ignored.webp"}),
+    ] {
+        assert!(ipc.request("wallpaper", invalid)["error"].is_string());
+    }
     // Dashi's gradient and the live shaders are gone (decisions.md D847): their requests are refused.
     assert!(
         ipc.request("wallpaper", json!({ "gradient": true, "mode": "fill" }))["error"].is_string()
@@ -72,6 +80,12 @@ fn wallpapers_are_checked_then_shown() {
         wallpaper_event(&mut ipc),
         json!({ "event": "wallpaper", "path": picture, "ok": true })
     );
+    // The effect's coordinates are specific to a full-size print.
+    assert_eq!(
+        ipc.request("wallpaper", json!({"path": picture, "motion":"orchard"}))["result"],
+        json!({})
+    );
+    assert_eq!(wallpaper_event(&mut ipc)["ok"], false);
     // A photo by night: dimmed by a fifth as it decodes; more than 0.9 is refused.
     let dim = json!({ "path": picture, "mode": "fill", "dim": 0.2 });
     assert_eq!(ipc.request("wallpaper", dim)["result"], json!({}));

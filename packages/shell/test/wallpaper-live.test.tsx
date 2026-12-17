@@ -1,0 +1,136 @@
+import { expect, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
+import { loadSettings } from "../src/settings/index.ts";
+import { WallpaperPane } from "../src/settings-app/lib/panes/wallpaper.tsx";
+import { PaneStoresContext } from "../src/settings-app/lib/setting.tsx";
+import { SettingsStore } from "../src/settings-app/store.ts";
+import { FlagsStore } from "../src/shared/control-center/flags.ts";
+import {
+  BUNDLED,
+  chosenTile,
+  dailyPatch,
+  inUse,
+  LiveWallpaperController,
+  lockChoice,
+  patchFor,
+  type WallpaperChoice,
+  WallpaperSync,
+  wallpaperRequest,
+  wallpaperSource,
+} from "../src/wallpaper/index.ts";
+import { resolveLive } from "../src/wallpaper/live/choice.ts";
+import { fakeCompositor, listening } from "./support/compositor.ts";
+import { settle } from "./support/time.ts";
+
+const live: WallpaperChoice = { mode: "fit", style: "live" };
+
+test("every Live choice uses the matching full print and keeps the preview and lock source", () => {
+  for (const { id } of BUNDLED) {
+    const choice = { ...live, ...patchFor(id) };
+    expect(chosenTile(choice)).toBe(id);
+    expect(resolveLive(choice)).toEqual({ wallpaper: { kind: "print" }, pauseOnBattery: true });
+    for (const dark of [true, false]) {
+      const path = `/prints/${id}-${dark ? "dark" : "light"}`;
+      expect(wallpaperRequest(choice, dark, "/prints")).toEqual({ path: `${path}.webp`, mode: "fill", motion: id });
+      expect(wallpaperRequest({ ...choice, style: "static" }, dark, "/prints")).toEqual({ path: `${path}.webp`, mode: "fill" });
+      expect(wallpaperSource(lockChoice(choice), dark, "/prints")).toEqual({ image: `${path}.still.webp` });
+      expect(inUse(choice, dark, "/prints").file).toBe(`${path}.webp`);
+    }
+  }
+});
+
+test("daily changes keep Live on prints and skip animation on personal files or the default lock fallback", () => {
+  const choice = { ...live, path: "orchard", follow: false, look: "dark" as const, daily: true, changedOn: "2026-12-01" };
+  const next = { ...choice, ...dailyPatch(choice, "2026-12-02") };
+  expect(wallpaperRequest(next, false, "/p")).toEqual({ path: "/p/starfisher-dark.webp", mode: "fill", motion: "starfisher" });
+  expect(wallpaperRequest(lockChoice({ ...next, lockScreen: false }), false, "/p")).toEqual({ path: "/p/tidepool-dark.webp", mode: "fill" });
+  const photo = { ...live, path: "/p/one.jpg" };
+  expect(wallpaperRequest(photo, true)).toEqual({ path: "/p/one.jpg", mode: "fit", dim: 0.2 });
+  expect(resolveLive(photo).wallpaper.kind).toBe("picture");
+  expect(wallpaperRequest({ ...live, kind: "video", video: "/v/one.webm" }, false)).toEqual({ video: "/v/one.webm", mode: "fit" });
+});
+
+test("Wallpaper's style control writes Live across prints, reveals battery pausing and returns to Static", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "yuzu-"));
+  const settings = new SettingsStore(join(dir, "settings.json"));
+  const flags = new FlagsStore(null);
+  const listeners: ((event: NativeEvent) => void)[] = [];
+  const transport: NativeTransport = {
+    send() {},
+    onEvent(listener) {
+      listeners.push(listener);
+    },
+    onClose() {},
+    simulate() {},
+    close() {},
+  };
+  const root = render(
+    <PaneStoresContext.Provider value={{ settings, flags }}>
+      <WallpaperPane settings={settings} chooser={{ choose: async () => null }} />
+    </PaneStoresContext.Provider>,
+    transport,
+  );
+  const press = async (id: string) => {
+    const nodeId = root.nodeId(id);
+    if (!nodeId) throw new Error(`missing ${id}`);
+    for (const listener of listeners) listener({ type: "press", nodeId });
+    await settle();
+  };
+  try {
+    await settle();
+    expect(root.nodeId("wallpaper-pause-battery")).toBeFalsy();
+    await press("wallpaper-style:live");
+    expect(root.nodeId("wallpaper-pause-battery")).toBeTruthy();
+    await press("wallpaper:firefly-station");
+    const { settings: saved, problems } = loadSettings(settings.path);
+    expect(problems).toEqual([]);
+    expect(wallpaperRequest(saved.appearance.wallpaper, false)).toMatchObject({ motion: "firefly-station" });
+    await press("wallpaper-style:static");
+    expect(root.nodeId("wallpaper-pause-battery")).toBeFalsy();
+    expect(loadSettings(settings.path).settings.appearance.wallpaper).toEqual({ path: "firefly-station", kind: "picture", mode: "fill" });
+  } finally {
+    root.unmount();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("live prints pause on battery, blanking and lock, and resume only once visible", async () => {
+  const events = listening();
+  const screen = { name: "panel", frame: { x: 0, y: 0, width: 1366, height: 768 } };
+  const compositor = fakeCompositor(
+    async (method) => {
+      if (method === "outputs") return { outputs: [screen] };
+      if (method === "session") return { locked: false, waylandDisplay: "test", xwayland: "off" };
+      throw new Error(method);
+    },
+    { on: events.on, windows: async () => [] },
+  );
+  const pauses: boolean[] = [];
+  const sync = new WallpaperSync({
+    wallpaper: async (request) => {
+      if (request?.paused !== undefined) pauses.push(request.paused);
+      return {};
+    },
+  });
+  const controller = new LiveWallpaperController({ compositor, sync, battery: () => ({ state: "discharging", percent: 52 }) });
+  try {
+    await controller.start();
+    controller.apply(live);
+    expect(await controller.look()).toEqual({ panel: "battery" });
+    controller.apply({ ...live, pauseOnBattery: false });
+    expect(await controller.look()).toEqual({ panel: null });
+    events.emit({ event: "lock", locked: true });
+    expect(await controller.look()).toEqual({ panel: "locked" });
+    controller.screensBlanked(true);
+    events.emit({ event: "lock", locked: false });
+    expect(await controller.look()).toEqual({ panel: "off" });
+    controller.screensBlanked(false);
+    expect(await controller.look()).toEqual({ panel: null });
+    expect(pauses).toEqual([true, false, true, false]);
+  } finally {
+    controller.stop();
+  }
+});

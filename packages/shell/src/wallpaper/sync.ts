@@ -20,7 +20,7 @@ export class WallpaperSync {
   constructor(private readonly compositor: Pick<Compositor, "wallpaper">) {}
 
   /**
-   * Stop or resume a video wallpaper (IPC `wallpaper {paused}`; a paused one schedules no frames). Sent when it
+   * Stop or resume a live wallpaper (IPC `wallpaper {paused}`; a paused one schedules no frames). Sent when it
    * changes.
    */
   pause(paused: boolean): void {

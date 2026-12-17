@@ -16,7 +16,7 @@ import { type Fields, isPhotoPath, type SectionOf } from "../shared/settings/ind
 import { parseSpaceNames } from "../spaces/names.ts";
 import type { SpaceNames } from "../spaces/types.ts";
 import { isWallpaperRef, LOOKS, WALLPAPER_MODES } from "../wallpaper/catalog.ts";
-import { isVideoList, isVideoPath, WALLPAPER_KINDS } from "../wallpaper/live/choice.ts";
+import { isVideoList, isVideoPath, PRINT_STYLES, WALLPAPER_KINDS } from "../wallpaper/live/choice.ts";
 import { X11_SCALINGS } from "../xwayland-scale.ts";
 
 /**
@@ -121,6 +121,7 @@ export const WALLPAPER = {
   mode: literal(...WALLPAPER_MODES),
   photos: guarded(isPhotoList, `a list of up to ${MAX_PHOTOS} photos`),
   kind: literal(...WALLPAPER_KINDS),
+  style: literal(...PRINT_STYLES),
   video: guarded(isVideoPath, "an absolute path to an MP4, WebM, MKV, or MOV file"),
   videos: guarded(isVideoList, "a list of videos"),
   pauseOnBattery: bool(),
