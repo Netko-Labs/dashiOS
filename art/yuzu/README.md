@@ -46,6 +46,10 @@ art/yuzu/build --export orchard
 art/yuzu/build --install tidepool orchard
 art/yuzu/build cloud-ferry
 
+# Reopen saved scenes in Blender to measure the join and compare both poses.
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
+  -P art/yuzu/verify.py -- "$PWD/target/yuzu/Scenes" tidepool
+
 # Verify the pairs installed in Dashi.
 art/yuzu/build --check
 ```
@@ -79,6 +83,14 @@ When reviewing, compare the first and closing poses, play across the join,
 and inspect the 16:9 desktop and 16:10 Settings crop. Check the silhouettes
 and highlights in both looks. The build checks the track endpoints, frame
 count and video format, then compares the first decoded frame with the print.
+
+Run `verify.py` on the directory of exported Blender files to check the camera,
+timing and projected mesh positions. Omit the print name to check all seven.
+It samples four poses and the frames around the join, checks Light against
+Dark and reports the speed of moving geometry at the join relative to its
+neighbours. A change above 5% catches the pause that eased end keys can cause.
+Watch the printed loop too, especially the ink density, reflections and glints
+that change in the shaders.
 
 ## Print references
 

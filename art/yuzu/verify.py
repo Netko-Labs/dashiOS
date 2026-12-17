@@ -1,0 +1,88 @@
+"""Check the exported Blender scenes without rendering or running embedded scripts."""
+
+import sys
+from pathlib import Path
+
+import bpy
+import numpy as np
+
+# Report displacements in desktop pixels. Keep the same frame of reference as the player.
+WIDTH, HEIGHT = 1920, 1080
+CENTRE = np.array([WIDTH, HEIGHT]) * 0.5
+
+
+def pose(scene, objects, frame):
+    """Sample the evaluated surface, including shape keys and the entire parent chain."""
+    scene.frame_set(frame)
+    graph = bpy.context.evaluated_depsgraph_get()
+    camera = scene.camera.evaluated_get(graph)
+    view = camera.matrix_world.inverted()
+    scale = WIDTH / camera.data.ortho_scale
+    samples = []
+    for obj in objects:
+        mesh = obj.evaluated_get(graph)
+        vertices = mesh.data.vertices
+        coords = np.empty(3 * len(vertices), dtype=np.float32)
+        vertices.foreach_get("co", coords)
+        points = coords.reshape(-1, 3)[:: max(1, len(vertices) // 96)]
+        transform = np.array(view @ mesh.matrix_world)
+        samples.append((points @ transform[:2, :3].T + transform[:2, 3]) * scale + CENTRE)
+    result = np.vstack(samples)
+    if not np.isfinite(result).all():
+        raise ValueError(f"{scene.name} has non-finite geometry at frame {frame}")
+    return result
+
+
+def seam(poses, name):
+    """Compare the last step with the two steps either side. Ignore stationary paper."""
+    opening = poses[4]
+    if np.max(np.abs(opening - poses[-1])) > 0.01:
+        raise ValueError(f"{name} does not return to its first pose at N + 1")
+    in_frame = np.all(np.abs(opening - CENTRE) < CENTRE, axis=1)
+    lengths = np.linalg.norm(np.diff(poses[:9], axis=0), axis=2)
+    moving = in_frame & (np.median(lengths, axis=0) > 0.015)
+    if not moving.any():
+        raise ValueError(f"{name} has no moving geometry at the join")
+    speeds = np.sqrt(np.mean(lengths[:, moving] ** 2, axis=1))
+    reference = np.mean(speeds[[1, 2, 4, 5]])
+    ratio = speeds[3] / reference
+    if not 0.95 <= ratio <= 1.05:
+        raise ValueError(f"{name} crosses the join at {ratio:.1%} of neighbouring speed")
+    return ratio
+
+
+def inspect(file, length):
+    bpy.ops.wm.open_mainfile(filepath=str(file.resolve()), use_scripts=False)
+    scene = bpy.context.scene
+    r = scene.render
+    if (scene.frame_start, scene.frame_end, scene.frame_step, r.fps, r.fps_base) != (1, length, 1, 30, 1):
+        raise ValueError(f"Unexpected timing in {file}")
+    if (r.resolution_x, r.resolution_y, r.resolution_percentage) != (3840, 2160, 100):
+        raise ValueError(f"Expected the 4K master in {file}")
+    if scene.camera.data.type != "ORTHO" or scene.view_settings.view_transform != "Standard":
+        raise ValueError(f"Check the print camera and colour transform in {file}")
+    if bpy.data.libraries or any(image.filepath and not image.packed_file for image in bpy.data.images):
+        raise ValueError(f"External reference in {file}")
+    meshes = sorted(
+        (o for o in scene.objects if o.type == "MESH" and not o.hide_render and o.data.vertices),
+        key=lambda obj: obj.name,
+    )
+    # The printed still is frame 1. Frame N+1 is a guard key and never plays.
+    frames = [*range(length - 3, length + 1), *range(1, 6), length // 4, length // 2, 3 * length // 4, length + 1]
+    poses = np.stack([pose(scene, meshes, i) for i in frames])
+    ratio = seam(poses, file.stem)
+    print(f"{file.stem} · {len(meshes)} meshes · speed across join {ratio:.1%}", flush=True)
+    return poses
+
+
+def verify():
+    directory, *names = sys.argv[sys.argv.index("--") + 1 :]
+    lengths = dict(line.split() for line in Path(__file__).with_name("timing").read_text().splitlines())
+    for name in names or lengths:
+        frames = int(lengths[name]) * 30
+        light, dark = (inspect(Path(directory, f"{name}-{look}.blend"), frames) for look in ("light", "dark"))
+        if light.shape != dark.shape or not np.allclose(light, dark, rtol=0, atol=0.01):
+            raise ValueError(f"Light and Dark are out of register in {name}")
+
+
+verify()
