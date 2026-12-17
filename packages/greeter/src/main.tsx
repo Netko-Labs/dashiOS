@@ -17,7 +17,7 @@ import { connectGreetd, Login, type LoginState } from "./greetd/index.ts";
 import { recall, remember } from "./memory.ts";
 import { metalHost } from "./paths.ts";
 import { power } from "./power.ts";
-import { mainScreen, type Screen, watchScreens } from "./screens.ts";
+import { formMove, mainScreen, type Screen, watchScreens } from "./screens.ts";
 import { commandFor, loadSessions } from "./sessions.ts";
 import type { LoginStore } from "./sign-in.ts";
 import { isTv, TV_TEXT_SIZE } from "./tv.ts";
@@ -123,11 +123,16 @@ const CLOSE_AFTER_MS = 400;
 let form: Shown | null = null;
 const backdrops = new Map<string, Shown>();
 
+/** The compositor said which screens there are, even that there are none. */
+let told = false;
+
 function arrange(screens: Screen[]): void {
+  told = true;
   const main = mainScreen(screens);
-  if (form === null || (main !== undefined && main !== form.output)) {
+  const move = formMove(form, screens);
+  if (move !== "stay") {
     form?.close();
-    form = show(greeter, main, true);
+    form = move === "open" ? show(greeter, main, true) : null;
   }
   const others = new Set(screens.map((screen) => screen.name).filter((name) => name !== main));
   for (const [name, backdrop] of backdrops) {
@@ -144,7 +149,7 @@ const stopScreens = await watchScreens(arrange).catch((error) => {
   return () => {};
 });
 setTimeout(() => {
-  if (form === null) form = show(greeter, undefined, true);
+  if (!told && form === null) form = show(greeter, undefined, true);
 }, FORM_WAIT_MS);
 
 /** In: remember who, close up, and end the compositor so greetd starts the session. */

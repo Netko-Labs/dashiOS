@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { mainScreen, parseScreens, scalesToSet } from "../src/screens.ts";
+import { formMove, mainScreen, parseScreens, scalesToSet } from "../src/screens.ts";
 
 test("the enabled screens, and the main one first of all", () => {
   const screens = parseScreens({
@@ -30,4 +30,14 @@ test("each screen gets the scale its density wants; one already there, or unknow
   expect(scalesToSet({ outputs: [{ ...panel, physicalMm: { width: 0, height: 0 } }] })).toEqual([]);
   expect(scalesToSet({ outputs: [{ ...panel, enabled: false }] })).toEqual([]);
   expect(scalesToSet(null)).toEqual([]);
+});
+
+test("the form comes back with the screen: a TV turned off and on", () => {
+  const tv = [{ name: "HDMI-A-1", primary: true }];
+  expect(formMove(null, [])).toBe("stay");
+  expect(formMove(null, tv)).toBe("open");
+  expect(formMove({ output: "HDMI-A-1" }, tv)).toBe("stay");
+  expect(formMove({ output: "HDMI-A-1" }, [])).toBe("close");
+  expect(formMove({ output: undefined }, tv)).toBe("open");
+  expect(formMove({ output: "HDMI-A-1" }, [...tv.map((screen) => ({ ...screen, primary: false })), { name: "DP-1", primary: true }])).toBe("open");
 });

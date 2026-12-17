@@ -55,6 +55,17 @@ export function mainScreen(screens: readonly Screen[]): string | undefined {
 }
 
 /**
+ * What becomes of the login form when the screens are `screens`; `form` is where it is, or null. With no screen (a TV
+ * turned off, a lid closed) it closes: the compositor takes its surface away with the screen, and a form kept for a
+ * screen of the same name would never show again.
+ */
+export function formMove(form: { output: string | undefined } | null, screens: readonly Screen[]): "open" | "close" | "stay" {
+  const main = mainScreen(screens);
+  if (main === undefined) return form === null ? "stay" : "close";
+  return form?.output === main ? "stay" : "open";
+}
+
+/**
  * Calls `onScreens` with the screens now and whenever they change; resolves to
  * a stop function. Without the socket (an older compositor, a test) it never calls.
  * The login screen's wallpaper (wallpaper.ts) goes with the first requests.
