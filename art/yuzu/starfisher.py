@@ -9,7 +9,7 @@ from cirrus import clouds
 from flukes import fins
 from humpback import whale
 from pigment import Plate, pigment
-from studio import coords, grid, group, layer, mix, move, oscillate, paper, scene, spline
+from studio import coords, grid, group, layer, mix, oscillate, paper, scene, spline
 
 
 def sky():
@@ -70,6 +70,10 @@ def motion(parent):
         p = coords(obj)
         x, y = p[:, :2].T
         s = np.clip((x - 662) / 966, 0, 1)
+        # Begin the lift gradually behind the head. Keep the engraved throat
+        # steady where it meets the open indigo.
+        shoulder = np.clip(s / 0.213, 0, 1)
+        s *= shoulder * (2 - shoulder)
         phase = -3.15 * s
         bend = np.column_stack((-2.43 * s, 1.21 * s + 14.7 * s**2, 3.3 * s))
         oscillate(obj, "Rise", bend, phase, 2)
@@ -83,7 +87,6 @@ def motion(parent):
             k = np.clip((223 - y) / 138, 0, 1)
             angle = np.column_stack((188 - y, x - 1540, y - 172))
             oscillate(obj, "Fluke stroke", angle * (k * 0.066)[:, None], k * 1.1, 2)
-    move(parent, lambda t: (-0.12 * sin(t), 0.083 * sin(t), 0), 180)
 
 
 layer("01 • Indigo sky")
