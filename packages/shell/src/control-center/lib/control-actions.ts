@@ -20,6 +20,7 @@ import {
   powerToggle,
   tileState,
 } from "../catalog.ts";
+import { BUILT_IN } from "../devices.ts";
 import type { SnapshotSources } from "./snapshot.ts";
 
 /** The keyboard light's level before the knob turned it off, so on brings it back. */
@@ -124,8 +125,14 @@ export function levelOfControl(scope: ControlScope, id: string): number | null {
   return tile?.kind === "slider" ? levelOf(tile) : null;
 }
 
+/** One dimmable screen's brightness: the built-in backlight, or a monitor over DDC/CI. */
+export function setScreenLevel(actions: Pick<ControlActions, "devices" | "screens">, screen: string, level: number): void {
+  if (screen === BUILT_IN.id) return actions.devices.setBrightnessLevel(level);
+  actions.screens?.setLevel(screen, level);
+}
+
 export function setControlLevel(scope: ControlScope, id: string, level: number): void {
-  if (id === "brightness") return scope.actions.devices.setBrightnessLevel(level);
+  if (id === "brightness") return setScreenLevel(scope.actions, scope.snapshot.screens?.[0]?.id ?? BUILT_IN.id, level);
   if (id === "volume") return scope.actions.devices.setVolumeLevel(level);
   const tile = scope.applet(id);
   if (tile?.kind === "slider") scope.actions.applets?.act(id, { kind: "set", value: valueAt(tile, level) });

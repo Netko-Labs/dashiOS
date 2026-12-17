@@ -46,7 +46,12 @@ const flipped = (before: Volume): Volume => ({ ...before, muted: !before.muted }
 
 export interface HardwareDeps {
   run?: Run;
-  osd: { show(state: OsdState): void };
+  /** The on-screen display, on the screen named (none: where the person is). */
+  osd: { show(state: OsdState, output?: string): void };
+  /** The screen the person is on (pointer, else focused window): the keys change and show there. */
+  screen?: () => Promise<string | undefined>;
+  /** Monitors Dashi dims over DDC/CI: a step on the person's screen, its new level; null when it can't (the built-in backlight then). */
+  monitors?: { step(connector: string, direction: "up" | "down"): Promise<number | null> };
   /** The output volume as the keys left it, for the menu bar. */
   volumeChanged?: (volume: Volume) => void;
   /** Where the backlights are, and whether brightnessctl exists (tests). */
@@ -116,14 +121,27 @@ export class HardwareKeys {
         return;
       }
       case "brightness-up":
-      case "brightness-down": {
-        const light = await stepBrightness(run, name === "brightness-up" ? "up" : "down", this.deps.brightness);
-        if (!light) return;
-        this.deps.brightnessChanged?.(levelOf(light));
-        this.deps.osd.show({ kind: "brightness", level: levelOf(light) });
-        return;
-      }
+      case "brightness-down":
+        return this.brightness(run, name === "brightness-up" ? "up" : "down");
     }
+  }
+
+  /**
+   * The screen the person is on, if a monitor Dashi dims over DDC/CI; else
+   * the built-in backlight, as on a monitor without DDC/CI. The display shows
+   * on the person's screen either way.
+   */
+  private async brightness(run: Run, direction: "up" | "down"): Promise<void> {
+    const output = await this.deps.screen?.();
+    const external = output === undefined ? null : await this.deps.monitors?.step(output, direction);
+    if (external !== null && external !== undefined) {
+      this.deps.osd.show({ kind: "brightness", level: external }, output);
+      return;
+    }
+    const light = await stepBrightness(run, direction, this.deps.brightness);
+    if (!light) return;
+    this.deps.brightnessChanged?.(levelOf(light));
+    this.deps.osd.show({ kind: "brightness", level: levelOf(light) }, output);
   }
 
   /** The trackpad key: off and on, kept in the settings, with the on-screen display. Nothing on a computer without a trackpad. */

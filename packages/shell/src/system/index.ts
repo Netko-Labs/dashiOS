@@ -5,6 +5,7 @@ export { type Backlight, levelOf, readBacklight, setBrightness } from "./brightn
 export { EnergyStore, useEnergy } from "./energy.ts";
 export { hasProgram, type Run, run } from "./exec.ts";
 export { HARDWARE_BINDINGS, HardwareKeys, type TrackpadSwitch } from "./keys.ts";
+export { MonitorLights, type ScreenLight } from "./monitor-lights.ts";
 export { type Bars, barsFor, type Network } from "./network.ts";
 export { OsdController } from "./osd-state.ts";
 export { PointerDevices, type PointerSource, usePointers } from "./pointers.ts";

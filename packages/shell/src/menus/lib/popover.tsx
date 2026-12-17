@@ -271,6 +271,7 @@ export function PopoverRoot({
           {...controlCenter}
           {...withMedia(controlCenter, area.hub)}
           page={popover.page}
+          {...(output === undefined ? {} : { screen: output })}
           onPage={(page) => controller.setControlPage(page)}
           onBattery={() => controller.showBatteryFromControlCenter()}
           // Its onClose is Esc on its tiles.

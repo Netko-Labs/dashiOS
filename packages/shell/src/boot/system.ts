@@ -5,9 +5,11 @@
  */
 
 import type { AccessChoices } from "@dashi/ui";
+import { activeScreen } from "../active-screen.ts";
 import { LockWatch } from "../agents/index.ts";
 import { type BluetoothSetup, chooseBluetooth } from "../bluetooth/index.ts";
 import type { Compositor } from "../compositor/index.ts";
+import { monitorsClient, shadowMonitors } from "../hardware/index.ts";
 import { LockController, type LockNeeds } from "../lock/index.ts";
 import { holdingBar } from "../menubar/index.ts";
 import { openOverlay } from "../overlay.tsx";
@@ -18,7 +20,7 @@ import { type ScreenCapture, ScreenCaptureStore, startScreenCapture } from "../s
 import type { SettingsStore } from "../settings-app/index.ts";
 import { runPower } from "../shutdown.ts";
 import { type PipeWireWatch, pipewireWatch } from "../sound/index.ts";
-import { isDevelopmentRun, type System, startSystem } from "../system/index.ts";
+import { hardwareBus, isDevelopmentRun, type System, startSystem } from "../system/index.ts";
 import { chooseWifi, type WifiSetup, WifiStore } from "../wifi/index.ts";
 import { type Look, startLiveWallpaper } from "./look.ts";
 import type { LateParts } from "./parts.ts";
@@ -60,6 +62,9 @@ export function startSystemStores(compositor: Compositor | null, wifi: WifiSetup
     pointers: compositor,
     pipewire,
     standIn: wifi.fake,
+    ...(compositor ? { screen: () => activeScreen(compositor) } : {}),
+    // External monitors over DDC/CI; a development run reads them and writes nothing (hardware/monitors.ts).
+    monitors: isDevelopmentRun(process.env) ? shadowMonitors(monitorsClient(hardwareBus())) : monitorsClient(hardwareBus()),
     ...(wifi.status ? { network: wifi.status, ...(wifi.monitor ? { monitor: wifi.monitor } : {}) } : {}),
   });
   services.add("system", () => system.close());

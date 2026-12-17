@@ -7,6 +7,7 @@ import { graphicsGlyph, keyboardLightGlyph, modeGlyph } from "../laptop/glyphs.t
 import { MODE_LABEL, MODE_SHORT, type Mode, type ModeChoice } from "../power/modes/types.ts";
 import { ETHERNET, GAUGE, KEYBOARD, MUTE, type PaneId, paneColour, SUN, VOLUME } from "../shared/settings/index.ts";
 import type { Bars } from "../system/network.ts";
+import type { DimmableScreen } from "./devices.ts";
 import { BATTERY, BLUETOOTH, BOLT, CONTRAST, HOTSPOT, MIRROR, MOON, NOTE, PADLOCK, SUNSET } from "./glyphs.ts";
 import type { Layout, TileSize } from "./layout.ts";
 
@@ -114,7 +115,10 @@ export interface ControlSnapshot {
   bluetooth: boolean | null;
   /** The first connected Bluetooth device's name. */
   bluetoothDevice: string | null;
+  /** The Display slider's level: the screen Control Center is on (CC-5); null when Dashi can't dim it. */
   brightness: number | null;
+  /** Every screen Dashi can dim, the one Control Center is on first: the Display page's sliders (absent: the built-in one alone). */
+  screens?: readonly DimmableScreen[];
   output?: string;
   volume: { level: number; muted: boolean } | null;
   dnd: boolean;
