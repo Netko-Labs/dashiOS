@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use super::apply::{self, Diverted};
 use super::device::{self, Mouse};
@@ -20,12 +20,18 @@ use super::store::key_of;
 mod input;
 
 /// How long to wait for an event before looking at what the service asks.
-const LISTEN: Duration = Duration::from_millis(50);
+const LISTEN: Duration = Duration::from_millis(if cfg!(test) { 20 } else { 200 });
+
+/// How often a paired mouse that gave no answer is asked again: one asleep
+/// when Dashi started is not known yet, so its waking may go unheard.
+const ASK_AGAIN: Duration = Duration::from_millis(if cfg!(test) { 40 } else { 3000 });
 
 /// A mouse this thread talks to.
 pub(super) struct Live {
     key: String,
     mouse: Option<Mouse>,
+    /// It gave no answer (asleep, or gone); false for a device that isn't a mouse.
+    silent: bool,
     diverted: Diverted,
     held: Vec<u16>,
 }
@@ -54,7 +60,12 @@ pub(crate) fn run(inner: &Arc<Inner>, node: &Node, queue: &Arc<Queue>) {
     };
     worker.find();
     inner.state().ready.insert(node.name.clone());
+    let mut asked = Instant::now();
     loop {
+        if asked.elapsed() >= ASK_AGAIN {
+            worker.ask_again();
+            asked = Instant::now();
+        }
         let pending = queue.take();
         if pending.stop {
             worker.release();
@@ -119,7 +130,7 @@ impl Worker<'_> {
     /// Ask the mouse at `device` what it has and send its settings; one
     /// asleep (or not a mouse) is kept as such until it connects.
     fn connect(&mut self, device: u8, key: String) {
-        let probed = device::probe(&mut self.session, device).ok().flatten();
+        let probed = device::probe(&mut self.session, device);
         let was = self
             .mice
             .remove(&device)
@@ -127,7 +138,8 @@ impl Worker<'_> {
             .unwrap_or_default();
         let mut live = Live {
             key,
-            mouse: probed,
+            silent: probed.is_err(),
+            mouse: probed.ok().flatten(),
             diverted: Diverted::default(),
             held: Vec::new(),
         };
@@ -143,6 +155,21 @@ impl Worker<'_> {
         }
         self.mice.insert(device, live);
         self.publish(device);
+    }
+
+    /// Connect each mouse that was silent and answers now.
+    fn ask_again(&mut self) {
+        let silent: Vec<(u8, String)> = self
+            .mice
+            .iter()
+            .filter(|(_, live)| live.silent)
+            .map(|(device, live)| (*device, live.key.clone()))
+            .collect();
+        for (device, key) in silent {
+            if device::ping(&mut self.session, device).is_ok() {
+                self.connect(device, key);
+            }
+        }
     }
 
     /// Put what this thread knows of `device` where `List()` reads it.

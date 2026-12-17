@@ -60,6 +60,7 @@ impl Worker<'_> {
         self.held(device, Vec::new());
         if let Some(live) = self.mice.get_mut(&device) {
             live.mouse = None;
+            live.silent = true;
         }
         self.publish(device);
     }

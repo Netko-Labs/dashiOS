@@ -217,3 +217,16 @@ fn the_list_is_the_committed_fixture() {
         panic!("data/fixtures/mx-master-3s/list.json was out of date: written again, commit it");
     }
 }
+
+#[test]
+fn a_mouse_asleep_when_dashi_starts_is_found_once_it_wakes() {
+    let rig = rig(true);
+    rig.fake.state().asleep = true;
+    rig.mice.drive(":1.7", "").unwrap();
+    until(|| !rig.fake.state().requests.is_empty());
+    assert!(rig.fake.state().reporting.is_empty());
+    // It wakes without a word Dashi can hear.
+    rig.fake.state().asleep = false;
+    until(|| !rig.fake.state().reporting.is_empty());
+    until(|| rig.mice.json()["mice"][0]["online"] == true);
+}
