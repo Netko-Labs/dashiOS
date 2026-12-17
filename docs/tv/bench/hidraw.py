@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""remote.py's root half: hidraw.py NODE copies an Apple Bluetooth remote's reports to stdout as hex.
+"""remote.py's root half: hidraw.py NODE ADDRESS copies an Apple Bluetooth remote's reports to stdout as hex.
 
 Long reports (voice, many fingers) come out as their ID and length only. A line on stdin sends the one enable value
 remote.py knows; the end of stdin ends it.
@@ -11,9 +11,9 @@ import re
 import select
 import sys
 
-node = sys.argv[1]
+node, address = sys.argv[1:]
 assert re.fullmatch("hidraw[0-9]+", node)
-assert re.search("HID_ID=0005:0000004C:", open("/sys/class/hidraw/" + node + "/device/uevent").read())
+assert "hid_uniq=" + address in open("/sys/class/hidraw/" + node + "/device/uevent").read().lower()
 f = os.open("/dev/" + node, os.O_RDWR)
 while True:
     for r in select.select([f, 0], [], [])[0]:

@@ -10,8 +10,8 @@ frames are counted, never shown or kept, and no address or serial is printed.
 
 (the inhibitor keeps the remote's Power button from turning the machine off)
 
-hidraw belongs to root, so that half runs through `sudo -n` and is skipped without it. If a USB-C remote stays
-silent, the bench sends the enable value others report (feature F0, value F0 00; notes/remote.md) once.
+hidraw belongs to root, so that half runs through `sudo -n` and is skipped without it. With --enable, a
+USB-C remote that stays silent is sent the enable value others report (feature F0, value F0 00; notes/remote.md).
 """
 
 import argparse
@@ -68,6 +68,7 @@ class Agent(dbus.service.Object):
 class Bench:
     def __init__(self, args):
         self.args = args
+        self.wanted = args.buttons.split(",")
         self.loop = GLib.MainLoop()
         self.bus = dbus.SystemBus()
         self.adapter = self.iface("/org/bluez/hci0", "org.bluez.Adapter1")
@@ -163,10 +164,10 @@ class Bench:
             return True
         self.device, d, self.model = found
         say(f"Paired: {MODELS[self.model]}. Bonded: {'yes' if d.get('Bonded') else 'no'}.")
+        self.address = str(d["Address"]).lower()
         self.subscribe()
-        self.hidraw()
         self.began = self.last = time.monotonic()
-        say("PRESS each button once, then swipe up, right, down and left. Leave Power for last.")
+        say("PRESS:", ", ".join(self.wanted) + ". Then swipe all four ways. Leave Power for last.")
         GLib.timeout_add_seconds(1, self.tick)
         return False
 
@@ -199,15 +200,14 @@ class Bench:
 
     def hidraw(self):
         for uevent in glob.glob("/sys/class/hidraw/*/device/uevent"):
-            if "HID_ID=0005:0000004C:" not in open(uevent).read():
+            # BlueZ gives this node no vendor or product (HID_ID 0005:0:0), so it is known by the remote's address.
+            if f"HID_UNIQ={self.address}" not in open(uevent).read().lower().replace("hid_uniq", "HID_UNIQ"):
                 continue
             node = uevent.split("/")[4]
-            p = subprocess.Popen(["sudo", "-n", "python3", "-I", HIDRAW, node], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+            p = subprocess.Popen(["sudo", "-n", "python3", "-I", HIDRAW, node, self.address], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
             self.readers.append(p)
             GLib.io_add_watch(p.stdout, GLib.IO_IN | GLib.IO_HUP, self.raw)
             say("hidraw node:", node)
-        if not self.readers:
-            say("No hidraw node for the remote.")
 
     def raw(self, source, _condition):
         chunk = os.read(source.fileno(), 65536).decode()
@@ -245,8 +245,10 @@ class Bench:
 
     def tick(self):
         now = time.monotonic()
+        if not self.readers:
+            self.hidraw()
         heard = sum(self.ways.values())
-        if not heard and self.enabled is None and now - self.began > QUIET_BEFORE_ENABLE:
+        if self.args.enable and not heard and self.enabled is None and now - self.began > QUIET_BEFORE_ENABLE:
             self.enabled = False
             if self.model == "0315" and self.readers:
                 self.enabled = True
@@ -254,7 +256,7 @@ class Bench:
                     p.stdin.write("enable\n")
                     p.stdin.flush()
                 say("Nothing yet. Trying the enable value; press the buttons again.")
-        everything = len(self.seen) == len(BUTTONS) and self.touches
+        everything = set(self.wanted) <= set(self.seen) and self.touches
         if (everything and now - self.last > 8) or now - self.began > self.args.listen:
             self.finish(0)
             return False
@@ -268,7 +270,7 @@ class Bench:
 
     def finish(self, code):
         if self.device:
-            missing = [b for b in BUTTONS if b not in self.seen]
+            missing = [b for b in self.wanted if b not in self.seen]
             say("RESULT")
             print(f"  reports: GATT {self.ways['GATT']}, hidraw {self.ways['hidraw']}; touch {self.touches}, voice {self.voice} (not kept)")
             for name, how in self.seen.items():
@@ -285,6 +287,8 @@ def main():
     parser = argparse.ArgumentParser(description="Does a Siri Remote's input reach this machine?")
     parser.add_argument("--wait", type=int, default=30, help="minutes to wait for a remote")
     parser.add_argument("--listen", type=int, default=240, help="seconds to listen once it is paired")
+    parser.add_argument("--buttons", default=",".join(BUTTONS), help="the buttons to wait for, by name, with commas")
+    parser.add_argument("--enable", action="store_true", help="after 45 silent seconds, send the enable value once")
     dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
     bench = Bench(parser.parse_args())
     bench.start()

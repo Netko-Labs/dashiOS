@@ -147,6 +147,21 @@ Dashi uses the default PipeWire source (`docs/voice.md:8–12,558–561,1004–1
 offer on-device dictation on a paired phone sending confirmed text or use the keyboard. Never switch mics silently. Later, gate a per-user PipeWire source behind consent and a live hold. Decode
 complete packets with libopus, drop tails, cancel on gaps. Check that other apps cannot subscribe to raw audio via BlueZ before enabling this feature. No HCI monitor privilege for voice.
 
+## What the bench has shown
+
+**Observed**, 2026-12-17, the owner's A2854 (PnP 004C:0315), BlueZ 5.88, kernel 7.3.0-58, `bench/remote.py`:
+
+- It paired on the first try, Just Works, in about 5 s, and bonded. The battery read 3 %, then 12 % four minutes on.
+- Notifications arrive over GATT with **no enable value**: FB for buttons, FC for touch (the first frame 11 bytes,
+  1847 in four minutes). The link held for the four minutes.
+- Eleven buttons send a press and a release at the bits listed above: the four directions, Back, TV, Volume up and
+  down, Mute, Play/Pause, Power. **Centre and Siri have not been seen yet**, nor any voice frame: not known whether
+  they were pressed or don't arrive.
+- BlueZ's hidraw node appears after the services resolve and carries no vendor or product (HID_ID 0005:0:0). Its
+  first run was not read.
+
+Not tested: waking after idle, a restart, competition with an Apple TV.
+
 ## Owner bench, in decision order
 
 **Assumed procedure.** Unrun. Use SSH and a charged remote, old TV box unplugged. Keep identifiers and traces local. **Observed** bluetoothctl, btmon, busctl, python3 with dbus and gi, arecord
