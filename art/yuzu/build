@@ -63,9 +63,16 @@ export_movie() {
 }
 
 render_pair() {
-    local scene=$1 look=$2 name="$1-$2" crf=24
-    # Give the one-pixel fireflies enough contrast to survive inter-frame prediction.
-    if [[ $scene == firefly-station ]]; then crf=14; fi
+    local scene=$1 look=$2 name="$1-$2" crf=24 speed=3
+    # Preserve the one-pixel fireflies and the subpixel changes in the pale steam.
+    case "$scene" in
+        firefly-station) crf=14 ;;
+        saffron-bath)
+            speed=2
+            # The dark inks leave even less contrast between the steam and water.
+            if [[ $look == dark ]]; then crf=4; else crf=8; fi
+            ;;
+    esac
     "$blender" --background --factory-startup --python-exit-code 1 \
         -P art/yuzu/render.py -- "$scene" "$look" master "$scratch"
     magick "$scratch/Masters/$name.png" -depth 8 -strip -define webp:lossless=true \
@@ -76,7 +83,7 @@ render_pair() {
         -i "$scratch/raw/$name/frame-%04d.bmp" -an \
         -vf "scale=1920:1080:flags=lanczos:out_color_matrix=bt709,$colour" \
         -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
-        -c:v libvpx-vp9 -b:v 0 -crf "$crf" -row-mt 1 -tile-columns 2 -threads 6 -cpu-used 3 -g 1500 \
+        -c:v libvpx-vp9 -b:v 0 -crf "$crf" -row-mt 1 -tile-columns 2 -threads 6 -cpu-used "$speed" -g 1500 \
         "$scratch/$name.webm"
     verify_pair "$scratch/$name.webp" "$scratch/$name.webm" "$scene"
     if [[ $mode == --export ]]; then
