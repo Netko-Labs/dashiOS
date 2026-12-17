@@ -1,0 +1,72 @@
+{
+  "drivenBy": null,
+  "driver": "dashi",
+  "mice": [
+    {
+      "battery": {
+        "charging": false,
+        "percent": 45
+      },
+      "buttons": [
+        {
+          "action": "native",
+          "control": "52",
+          "movement": true
+        },
+        {
+          "action": "native",
+          "control": "53",
+          "movement": true
+        },
+        {
+          "action": "native",
+          "control": "56",
+          "movement": true
+        },
+        {
+          "action": "overview",
+          "control": "c3",
+          "movement": true
+        },
+        {
+          "action": "native",
+          "control": "c4",
+          "movement": true
+        },
+        {
+          "action": "native",
+          "control": "d7",
+          "movement": true
+        }
+      ],
+      "connection": "bluetooth",
+      "dpi": {
+        "max": 8000,
+        "min": 200,
+        "step": 50,
+        "value": 1000
+      },
+      "hiResScroll": false,
+      "hosts": {
+        "count": 3,
+        "current": 0,
+        "paired": [
+          true,
+          false,
+          false
+        ]
+      },
+      "id": "046d:b034",
+      "invertScroll": false,
+      "invertThumbWheel": false,
+      "name": "MX Master 3S",
+      "online": true,
+      "smartShift": {
+        "freeSpin": false,
+        "max": 254,
+        "min": 0,
+        "value": 10
+      }
+    }
+  ]
+}

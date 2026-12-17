@@ -133,8 +133,9 @@ the same change.
 
 - `crates/dashi-comp` - the Wayland compositor.
 - `crates/dashi-hardware` - the privileged hardware helper (`docs/hardware.md`):
-  firmware attributes, power profiles, the charge limit, fans, the SMU; the
-  model database is `data/models/`, a captured laptop `data/fixtures/`.
+  firmware attributes, power profiles, the charge limit, fans, the SMU, external
+  monitors (DDC/CI) and Logitech mice (HID++); the model database is
+  `data/models/`, captured hardware `data/fixtures/`.
 - `crates/dashi-secretd` - the vault (`docs/secrets.md`): secrets agents can use but never read, its PAM helper, and the Secret Service bridge.
 - `crates/dashi-voice` - Dashi's voice (`docs/voice.md`): speech to text and text to speech on this machine, a user service on a socket; its models are fetched, never packaged.
 - `crates/dashi-icons` - the build tool that bakes Dashi's icons (`packages/shell/icons/*.dashicon`) into the installed

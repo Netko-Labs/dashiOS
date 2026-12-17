@@ -114,6 +114,40 @@ inputs (`engine/whisper/mod.rs`) are those of sherpa-onnx's export
 (`engine/whisper/mel.rs`) is computed as OpenAI's Whisper computes it
 (<https://github.com/openai/whisper>, MIT).
 
+## OpenLogi (Apache-2.0 OR MIT, used under MIT)
+
+The fake MX Master 3S that dashi-hardware's tests and fake trees answer with
+(`crates/dashi-hardware/src/mice/fake.rs`, `tests.rs`; `data/fixtures/mx-master-3s/`)
+replies with bytes OpenLogi recorded from a real one
+(<https://github.com/AprilNEA/OpenLogi>, 0.9.0, `fixtures/devices/mx-master-3s-001`): its
+feature table, its controls' info, its DPI list and its battery, SmartShift and wheel replies.
+No OpenLogi code was copied: the HID++ engine is Dashi's own, written from those bytes and
+HID++ 2.0's documented layout. Nothing was taken from Solaar (GPL).
+
+```
+MIT License
+
+Copyright (c) 2026 AprilNEA
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## Catppuccin (MIT)
 
 Ristretto, Dashi's palette (`packages/dashi-ui/src/theme/ristretto.ts`; `docs/design.html`, "Colour"), is derived

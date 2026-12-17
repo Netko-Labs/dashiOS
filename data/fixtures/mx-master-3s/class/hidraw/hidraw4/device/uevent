@@ -1,0 +1,3 @@
+DRIVER=logitech-hidpp-device
+HID_ID=0005:0000046D:0000B034
+HID_NAME=MX Master 3S
