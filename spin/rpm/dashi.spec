@@ -30,6 +30,8 @@ Requires:       mirin-metal-host
 Requires:       dashi-term = %{version}-%{release}
 Requires:       systemd
 Requires:       polkit
+# Settings, Users reads the account from it (org.freedesktop.Accounts).
+Requires:       accountsservice
 # dashi-extras checks the network with it.
 Requires:       curl
 Requires:       glib2
