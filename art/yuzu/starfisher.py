@@ -1,100 +1,104 @@
-"""A moonlit humpback. The tail bends as two travelling shape keys."""
+"""Starfisher • the moon rests on a breaching humpback."""
 
-from horizon import *
+from math import cos, pi, sin
+from random import uniform as rand
 
-sky(
-    tone(["ffaba4", "d58ab0", "815eae", "303679", "0a164d"], ["74457f", "403872", "182565", "091137", "040924"]),
-    (-4.85, 2.16, 0.74),
-    174,
-)
-ambient(tone("eed6ff", "86b5f7"), tone(0.48, 0.27))
-light("Moon", (-4, -4, 7), "fff0c9", tone(1300, 740), 5, (1, 0, 1))
-light("Pink horizon", (3, 3, 6), "ffb590", tone(1950, 1050), 4, (2, 0, 1))
-light("Blue bounce", (2, -4, -2), "88cfff", tone(220, 125), 4, (1, 0, 2))
-cloudbank(-1.96, 4.3, mat("Pink mist", tone("ffb4c6", "9f74ad"), 0.69, glow=0.16), 10, 0.3, 1)
-cloudbank(-3.37, -1.6, mat("Moonlit mist", tone("b3bce9", "546498"), 0.6, glow=0.06), 11, 0.57, 2)
-
-stars = mat("Starlight", "ffcd70", 0.23, 0.34, glow=1.26)
-pearl = mat("Pearl", "fff0d2", 0.37, 0.09, 0.064, 0.18)
-blue = gradient("Sapphire", [(0, "203772"), (0.4, "436da7"), (0.79, "719ed2"), (1, "bbdcff")], rough=0.3)
-brass = mat("Gilt edge", "ffb85d", 0.24, 0.6, 0.23)
-dark = mat("Indigo", "060d26", 0.13, 0.21, coat=0.93)
-for j in range(22):
-    root = group("Pulsar", (rand(-8, 8), rand(1, 5), rand(-1.2, 4.85)))
-    if (root.location.x + 4.85) ** 2 + (root.location.z + root.location.y * 0.25 - 3.16) ** 2 < 1:
-        continue
-    sparkle(root, (0, 0, 0), rand(0.066, 0.17), stars)
-    animate(root, "scale", lambda t: (0.31 + 0.97 * (0.5 + 0.5 * sin(t * 2 + j)) ** 4,) * 3)
-
-whale = group("Megaptera")
-move(whale, lambda t: (1.6 + 0.32 * cos(t), 0.35 * sin(t), 1.21 + 0.286 * sin(t - 0.4)))
-turn(whale, lambda t: (0.18 + 0.13 * sin(t), 0.126 + 0.071 * cos(t), -0.087 + 0.118 * sin(t)))
+import numpy as np
+from brush import Marks
+from cirrus import clouds
+from flukes import fins
+from humpback import whale
+from pigment import Plate, pigment
+from studio import coords, grid, group, layer, mix, move, oscillate, paper, scene, spline
 
 
-def back(x):
-    return 0.69 * max(0, (x - 1.02) / 2.65) ** 2
+def sky():
+    p = Plate("Aizuri • night", "142457")
+    n = p.noise(p.vector(p.gen, (167, 94, 1)), 1, 5, 0.79, 0.24)
+    fibres = p.noise(p.vector(p.gen, (443, 312, 1)), 1, 4, 0.76, 0.53)
+    blue = p.ramp(
+        p.mad(n, 0.58, p.mad(fibres, 0.42, p.mul(p.axis(p.gen, 1), 0.118))),
+        [(0.14, "0B1443"), (0.42, "102055"), (0.596, "172862"), (0.91, "273983")],
+    )
+    paper(p.finish(blue, 0.938))
 
 
-def profile(u):
-    return 0.05 * u + 1.49 * (sin(pi * u**0.68) ** 0.59) * (1 - 0.73 * u**1.22)
+def moon(parent):
+    p = Plate("Waxing • gold leaf", "EDB348")
+    n = p.noise(p.gen, 23, 5, 0.78, 0.27)
+    light = p.mad(p.axis(p.gen, 1), 0.354, p.mul(n, 0.591))
+    gold = p.ramp(
+        light, [(0.13, "986428"), (0.31, "B17E38"), (0.558, "D59239"), (0.59, "F9CF77"), (0.78, "FFE3A4")]
+    )
+
+    def face(u, v):
+        a = (u - 0.5) * 3.86
+        b = pi * (u - 0.5)
+        x = mix(60 * sin(a), 56.19 * sin(b), v)
+        y = mix(60 * cos(a), -21.089 + 56.19 * cos(b), v)
+        return (1115 + 0.703 * x + 0.711 * y, 273 - 0.711 * x + 0.703 * y, -60 + 4 * sin(pi * v))
+
+    grid("Gold crescent", 146, 11, face, p.finish(gold, 0.53), parent=parent)
 
 
-def flank(u, v):
-    x = -3.31 + 6.97 * u
-    r = profile(u)
-    return x, r * 0.942 * cos(v), back(x) + r * sin(v)
+def spray(parent):
+    gold = Marks()
+    paths = [
+        [(534, 99), (698, 132), (814, 188), (933, 254), (1060, 289)],
+        [(1175, 304), (1291, 323), (1410, 292), (1485, 256), (1542, 146)],
+        [(1619, 161), (1635, 345), (1596, 437), (1460, 552), (1347, 606), (1215, 635)],
+        [(1296, 648), (1378, 710), (1359, 757), (1134, 703), (981, 644), (910, 570)],
+        [(646, 440), (702, 506), (729, 540)],
+    ]
+    for arc in paths:
+        f = spline(arc)
+        for i in range(81):
+            u = rand(0, 1)
+            x, y = f(u)
+            s = rand(-1, 1)
+            z = rand(-1, 1)
+            w = rand(0.42, 1.51) * (2.8 if i % 17 == 0 else 1)
+            gold.dot(x + 19 * s, y + rand(-19, 19), -65 + z, w, w * 0.64, rand(-0.68, 0.55), 7, 0.75)
+    o = gold.make("Gold dust", pigment("Mica", "A65F10", "F0BA59", 45, 0.83, 0.71), parent)
+    x, y, z = coords(o).T
+    d = np.column_stack((np.cos(0.004 * y), np.sin(0.013 * x), np.zeros_like(x)))
+    oscillate(o, "Lift", d * 4, x * 0.021 - y * 0.012, 2)
 
 
-def flex(o):
-    base = o.shape_key_add(name="Rest")
-    for j in range(2):
-        bend = o.shape_key_add(name=["Upstroke", "Follow through"][j])
-        bend.slider_min = -1
-        for v, rest in zip(bend.data, base.data):
-            p = o.matrix_local @ rest.co
-            h = max(0, (p.x - 0.59) / 3.15)
-            v.co.z += 0.47 * h**1.7 * sin(h * 1.7 + j * pi / 2)
-        animate(bend, "value", lambda t: cos(2 * t - j * pi / 2))
+def motion(parent):
+    for obj in (o for o in scene.objects if o.parent == parent):
+        p = coords(obj)
+        x, y = p[:, :2].T
+        s = np.clip((x - 662) / 966, 0, 1)
+        phase = -3.15 * s
+        bend = np.column_stack((-2.43 * s, 1.21 * s + 14.7 * s**2, 3.3 * s))
+        oscillate(obj, "Rise", bend, phase, 2)
+        if obj.name.startswith(("Near fin", "Far fin")):
+            near = obj.name.startswith("Near")
+            a, b = (907, 396) if near else (773, 450)
+            k = np.clip(((x - a) + (y - b)) / 214, 0, 1)
+            hinge = np.column_stack((-(y - b), x - a, 1.66 * (y - b)))
+            oscillate(obj, "Pectoral stroke", hinge * (k * 0.03)[:, None], -k * 1.89 + (0 if near else 1.7), 3)
+        if obj.name.startswith(("Fluke", "Keel")):
+            k = np.clip((223 - y) / 138, 0, 1)
+            angle = np.column_stack((188 - y, x - 1540, y - 172))
+            oscillate(obj, "Fluke stroke", angle * (k * 0.066)[:, None], k * 1.1, 2)
+    move(parent, lambda t: (-0.12 * sin(t), 0.083 * sin(t), 0), 180)
 
 
-bpy.context.view_layer.update()
-flex(grid("Dorsum", blue, 80, 52, lambda u, v: flank(u, pi * 1.045 - v * pi * 1.09), parent=whale))
-flex(grid("Belly", pearl, 80, 42, lambda u, v: flank(u, pi * 1.045 + v * pi * 0.91), parent=whale))
-for s in [-1, 1]:
+layer("01 • Indigo sky")
+sky()
+layer("02 • Humpback")
+body = group("Megaptera")
+whale(body)
+layer("03 • Fins")
+fins(body)
+layer("04 • Crescent")
+moon(body)
+layer("05 • Mica spray")
+spray(body)
+motion(body)
 
-    def fluke(u, v):
-        k = (v - 0.5) * 2
-        span = sin(pi * (0.04 + 0.96 * u)) ** 0.66
-        return (
-            3.54 + 1.15 * u - 0.49 * k * span,
-            s * (1.6 * u - 0.2 * span * k),
-            0.64 + 0.6 * u + 0.17 * span + s * 0.42 * span * k,
-        )
 
-    blade = grid("Flukes", blue, 24, 14, fluke, parent=whale)
-    blade.modifiers.new("Thickness", "SOLIDIFY").thickness = 0.075
-    flex(blade)
-    arm = group("Pectoral", (-0.86, s * 0.79, -0.017), whale)
-    turn(arm, lambda t: (s * (0.26 * sin(2 * t - 1.05) - 0.24), 0.19, 0))
-
-    def fin(u, v):
-        k = v * 2 - 1
-        span = sin(pi * (0.14 + 0.86 * u)) ** 0.75
-        return 2.02 * u + k * 0.62 * span, s * (u * 1.86 - 0.18 * k * span), -0.43 * sin(pi * u) + 0.25 * k * span
-
-    blade = grid("Long fin", blue, 32, 15, fin, parent=arm)
-    blade.modifiers.new("Thickness", "SOLIDIFY").thickness = 0.066
-    curve("Gold seam", [fin(i / 40, 0) for i in range(41)], 0.022, brass, arm)
-    for j in range(9):
-        a = pi * (1.08 + 0.04 * j)
-        if s > 0:
-            a = 3 * pi - a
-        pts = [flank(0.013 + (0.48 - 0.023 * j) * i / 50, a + 0.11 * sin(i * pi / 50)) for i in range(51)]
-        curve("Ventral pleat", pts, 0.011, brass, whale, weights=[sin(pi * i / 50) ** 0.56 for i in range(51)])
-    eye = flank(0.244, pi - 0.09 if s < 0 else 0.09)
-    ball("Eye ring", eye, 0.116, brass, whale)
-    ball("Eye", (eye[0], eye[1] + s * 0.036, eye[2]), 0.105, dark, whale)
-    ball("Catchlight", (eye[0] - 0.047, eye[1] + s * 0.13, eye[2] + 0.036), 0.024, pearl, whale)
-for i in range(138):
-    p = flank(rand(0.065, 0.58), rand(pi * 0.44, pi * 0.903))
-    ball("Celestial speckle", p, rand(0.009, 0.034), stars if i % 5 == 1 else pearl, whale, n=10)
+layer("06 • Violet banks")
+clouds()

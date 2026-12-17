@@ -14640,3 +14640,22 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   decodes one movie while it is visible and playing.
 - **Undo** Restore the renderer, IPC, assets and requests together from
   `ff8e0eb3`. The wallpaper names and preferences are unchanged.
+
+### D1669. [yuzu] Print both looks and the loop from the same drawing
+
+- **Date** 2026-12-17, branch `yuzu/static-and-live`.
+- **Choice** Draw the seven approved compositions in Blender with an
+  orthographic camera. Give the subjects shaped surfaces, separate ink
+  layers and pressure strokes. Fix the paper grain to the camera and let
+  the pigment move with the objects. Dark changes the density of the inks.
+  Sample the motion at 30 fps for 24 to 40 seconds. Close each track on the
+  frame after the last frame of the movie.
+- **Why** A still, a paused loop and the other look keep the subject in
+  place. The slower action leaves room for desktop text. Linear keys keep
+  the motion from easing to a stop at the loop boundary. The build checks
+  closure, stream format, duration and first-frame agreement.
+- **Cost** Longer loops cost more render time and disk space. The desktop
+  still decodes one 1080p stream. Editable scenes and optional H.264 exports
+  stay outside the OS image.
+- **Undo** Restore `art/yuzu`, the wallpaper assets and WP-1 and WP-5
+  together from `e9c079c4`. Preferences, IPC and the catalog stay the same.

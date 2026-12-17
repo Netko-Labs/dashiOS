@@ -1,25 +1,93 @@
 # Yuzu
 
-The seven Blender scenes share a camera convention, lighting helpers and an animation clock. Every scene has its own Light and Dark setup. Frame 1 is the pose for both the 4K still and the 1080p movie. The key at the end of the cycle lands one frame after the last rendered frame.
+Seven prints for Dashi. Each Light and Dark edition starts on the same pose as
+its still. The camera is fixed and the left side stays quiet for the desktop.
+All the geometry, materials and animation live here. Each exported Blender file
+works on its own, with no linked images, third-party add-ons or Python drivers.
 
-## Rebuild
+| Print | Seconds | Movement |
+| --- | ---: | --- |
+| Tidepool | 40 | Two longfin koi flex from head to tail. Rain rings widen between them. |
+| Cloud Ferry | 36 | A red gondola follows a sagging cable and passes behind a cloud arch. |
+| Orchard | 24 | A Japanese white-eye blinks and listens as the three yuzu sway. |
+| Starfisher | 30 | A humpback lifts its flukes above violet clouds, carrying a gold crescent. |
+| Maple Current | 24 | Red maple leaves turn in eddies beside a rush of white water. |
+| Firefly Station | 30 | Fireflies drift past a shelter under an old camphor tree. |
+| Saffron Bath | 24 | A capybara breathes in a hot spring. Steam rises and the surface rings spread. |
 
-From the repository root, use Blender 4.5 LTS with Cycles, ImageMagick, FFmpeg with libvpx and Bun. The renderer uses OptiX where available and otherwise runs on the CPU.
+## Render
+
+Use Blender 4.5 LTS with Cycles, Bash, ImageMagick 7 and FFmpeg with ffprobe
+and libvpx. The portable MP4 export also uses libx264. Installing in the
+checkout requires Bun. The renderer uses OptiX when available and falls back
+to CPU. Allow about 30 GB of temporary space for Tidepool, the longest print.
+A full build works through one sequence at a time.
+
+Run these commands from the repository root. Omit the scene names for all seven.
+Set `BLENDER` to the executable and `YUZU_OUTPUT` to an absolute directory to
+override the defaults of `blender` and `target/yuzu`.
 
 ```sh
-art/yuzu/build tidepool
-art/yuzu/build
+# A single pose, or several comma-separated poses, at 1672 px with 12 samples.
+blender -b --factory-startup --python-exit-code 1 \
+  -P art/yuzu/render.py -- tidepool light proof "$PWD/target/yuzu" 1,300,600,900,1201
+
+# Save the editable 4K scene without rendering any frames.
+blender -b --factory-startup --python-exit-code 1 \
+  -P art/yuzu/render.py -- orchard dark scene "$PWD/target/yuzu"
+
+# Render both looks and keep them outside the desktop assets.
+art/yuzu/build --render tidepool
+
+# Do the same and also export 1080p and 4K MP4s.
+art/yuzu/build --export orchard
+
+# Install staged editions and refresh Settings, or render and install in one go.
+art/yuzu/build --install tidepool orchard
+art/yuzu/build cloud-ferry
+
+# Verify the pairs installed in Dashi.
+art/yuzu/build --check
 ```
 
-The first command builds Tidepool in both looks. The second builds the whole set. Set `BLENDER` to the Blender executable and `YUZU_OUTPUT` to an absolute output directory to override the defaults. Editable scenes are saved under `target/yuzu/Scenes`. The build installs the lossless WebPs and silent VP9 loops in `packages/shell/wallpapers`, then refreshes the Settings previews. Dashi needs only the installed files.
+The output directory has `Scenes` (Blender), `Masters` (4K PNG), `Static`
+(lossless 4K WebP), and `WebM` (silent 1080p VP9). `--export` adds `Live`
+and `Live-4K` (H.264). Both movies are encoded from the same 4K frames.
+Only the WebPs, WebMs and generated Settings images ship with Dashi.
 
-## Art direction
+## Work on a print
 
-Use the scene scripts to keep edits reproducible. For a quick proof of a specific pose, the last argument selects the frame.
+Use the named collections in the Outliner to isolate a subject. Solid view
+uses the main colour of each ink for quick posing. For the printed appearance,
+use Rendered view in the camera or F12. Keep changes in the scene scripts
+when rebuilding the collection. A fresh build replaces the exported files.
 
-```sh
-blender --background --factory-startup --python-exit-code 1 \
-  -P art/yuzu/render.py -- tidepool dark proof "$PWD/target/yuzu" 38
-```
+- `studio.py` sets up an orthographic camera. The reference sheet is 1672 units
+  wide, with y down and positive z toward the camera. The root applies this
+  conversion once. A scene such as `tidepool.py` sets the composition.
+- `brush.py` shapes pressure strokes, closed contours and lofted volumes. A
+  fin, its rays and its markings share a deformation. The paper stays still.
+- `pigment.py` separates the drawing, colour impressions and paper grain.
+  Dark changes ink density on the same drawing. Keep small highlights subdued
+  on the three night prints. The colour transform is Standard.
+- `timing` supplies loop lengths at 30 fps. `key` samples the motion uniformly
+  with linear interpolation. `oscillate` uses two shape keys to carry a wave
+  across the mesh. Close every track at frame N + 1 and render frames 1 to N.
+  For a hidden return, such as the gondola, check both sides of the occlusion.
 
-Tidepool takes ten seconds to circle the pond. Cloud Ferry and Firefly Station take nine seconds to cross the frame. The other scenes repeat every six seconds. Keep moving objects beyond the camera edges when their paths wrap. Check both looks at full size and in the 16:10 Settings crop.
+When reviewing, compare the first and closing poses, play across the join,
+and inspect the 16:9 desktop and 16:10 Settings crop. Check the silhouettes
+and highlights in both looks. The build checks the track endpoints, frame
+count and video format, then compares the first decoded frame with the print.
+
+## Print references
+
+The landscape scenes take their direction from
+[shin-hanga's use of light and colour](https://asia.si.edu/whats-on/exhibitions/dream-worlds/).
+For the bird, koi and citrus, the drawing carries most of the form. The
+[separate key and colour blocks](https://education.asianart.org/resources/the-ukiyo-e-woodblock-printing-process/)
+informed the stroke meshes and ink layers.
+[Bokashi gradation](https://risdmuseum.org/exhibitions-events/exhibitions/process-and-function?page=1)
+guided the cloud banks and pools of light. The broken patches in the leaves
+and peel borrow from the way wet pigments meet in
+[Rinpa painting](https://www.metmuseum.org/perspectives/japan-rinpa-school-screens).

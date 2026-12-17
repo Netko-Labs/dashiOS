@@ -1,93 +1,136 @@
-"""A Japanese white-eye on a laden bough."""
+"""Orchard • autumn yuzu with a single Japanese white-eye."""
 
-from horizon import *
-from botany import *
+from math import sin
 
-sky(
-    tone(["ffd783", "ffe09b", "ffedb0", "f4c980", "72b9b4"], ["eb8b5b", "af7664", "414863", "193454", "071c36"]),
-    (-4.92, 1.67, 1.12),
-    100 if night else 0,
-)
-mountains(-0.96, 0.62, [("9d8267", "ffca6a"), ("356565", "829667"), ("183b40", "2d6258")])
-softbox()
-scene.camera.data.dof.aperture_fstop = 5.4
-seed(847)
-light("Bounce", (2, -5, 2), tone("ffdea3", "90cfff"), tone(350, 240), 4, (2, 0, 1))
-branch = group("Spring bough", (8, 0, 1))
-turn(branch, lambda t: (0.018 * cos(t), 0.023 * sin(t) + 0.007 * sin(3 * t), 0.026 * cos(t)))
+from botany import bough, leaf
+from citrus import fruit
+from mejiro import bird
+from pigment import Plate
+from studio import group, layer, paper, turn
 
 
-def wood(u):
-    return -10.4 * u, 0.26 * sin(u * 6), 1.05 + 1.1 * cos(3.4 * u) + 0.064 * sin(14 * u) + 0.65 * u**6
+def ground():
+    p = Plate("Pressed straw", "D2D794")
+    laid = p.noise(p.vector(p.gen, (76, 290, 1)), 1, 5, 0.76, 0.13)
+    dot = p.noise(p.vector(p.gen, (287, 225, 2)), 1, 4, 0.76, 0.32)
+    warp = p.noise(p.vector(p.gen, (492, 184, 2)), 1, 5, 0.747, 0.212)
+    weave = p.mad(warp, 0.336, p.mad(dot, 0.392, p.mul(laid, 0.272)))
+    tint = p.ramp(weave, [(0.24, "ACA75C"), (0.39, "BEC374"), (0.50, "CAD085"), (0.66, "E4DF9F"), (0.76, "F2D187")])
+    paper(p.finish(tint, 0.767))
 
 
-curve(
-    "Bough",
-    [wood(i / 100) for i in range(101)],
-    0.27,
-    bark,
-    branch,
-    weights=[1 - 0.95 * i / 100 for i in range(101)],
-)
-for j, u in enumerate([0.15, 0.365, 0.795]):
-    at = wood(u)
-    r = [1.21, 0.93, 1.05][j]
-    g = group("Pendulum", at, branch)
-    turn(g, lambda t: (0.15 + 0.08 * cos(t * 2 + j), 0.1 * sin(t + j * 0.6 - 0.55), 0.16 * sin(t + j)))
-    rod("Twig", (0, 0, 0), (0, 0, -0.67), 0.058, bark, g)
-    fruit(g, (0, 0, -0.66 - r), r)
-    leaf(g, (0, 0, -0.28), 1.65, (0.04, -0.27, -2.75))
-for i in range(23):
-    u = rand(0.035, 0.388) if i % 2 else rand(0.79, 1.0)
-    g = group("Sprig", wood(u), branch)
-    turn(g, lambda t: (0.04 * cos(2 * t + i), 0.09 * sin(t + i), 0.055 * sin(2 * t + i)))
-    a = rand(-1.5, 1.5) + pi * (i % 2)
-    leaf(g, (0, 0, 0), rand(1.04, 2.04), (rand(0.24, 0.94), rand(-1.23, 0.6), a))
+def branches(tree):
+    bough(
+        tree,
+        [
+            (1695, -28),
+            (1657, 52),
+            (1603, 105),
+            (1528, 149),
+            (1490, 213),
+            (1376, 244),
+            (1305, 245),
+            (1232, 245),
+            (1178, 253),
+            (1130, 276),
+            (1104, 316),
+            (1051, 356),
+            (948, 435),
+            (889, 498),
+            (820, 525),
+            (760, 532),
+            (706, 559),
+        ],
+        [29, 24, 23, 21, 22, 16, 14, 12, 14, 12, 8, 9, 7, 7, 8, 6, 1],
+        0,
+    )
+    bough(
+        tree,
+        [(1208, 245), (1160, 231), (1084, 218), (1044, 224), (978, 256), (927, 274), (894, 287)],
+        [9, 10, 9, 6, 5, 4, 1],
+        0,
+    )
+    bough(
+        tree, [(1622, -23), (1603, 32), (1604, 107), (1611, 173), (1647, 195), (1700, 249)], [7, 9, 6, 8, 6, 4], -51
+    )
+    bough(tree, [(1706, 133), (1656, 165), (1637, 207), (1608, 256)], [10, 8, 6, 1], -63)
+    bough(tree, [(1452, 232), (1395, 271), (1372, 300), (1364, 357), (1323, 418)], [12, 9, 6, 6, 2], -96)
+    bough(tree, [(1404, 271), (1345, 307), (1305, 327), (1271, 336)], [5, 7, 4, 1], -20)
+    bough(tree, [(1056, 224), (1023, 201), (984, 198), (939, 208)], [5, 4, 4, 1], -19)
+    bough(tree, [(989, 257), (956, 272), (922, 311)], [2, 4, 1], -48)
+    bough(tree, [(782, 536), (741, 518), (684, 510)], [7, 5, 1.3], -16)
 
-bird = group("Mejiro", wood(0.576), branch)
-olive = mat("Chartreuse down", "a8be35", 0.81, grain=88)
-moss = mat("Flight feathers", "586f21", 0.69, grain=72)
-buff = mat("Cream", "fff4cd", 0.65, grain=96)
-charcoal = mat("Beak", "312422", 0.29)
-pupil = mat("Chestnut", "170e0b", 0.08, 0.08, coat=0.7)
-feet = mat("Feet", "975c3c")
-ball("Breast", (0.13, 0, 0.944), (0.905, 0.687, 0.77), olive, bird, (0, 0.38, 0), 48)
-ball("Bib", (-0.10, -0.145, 0.822), (0.713, 0.585, 0.596), buff, bird, (0, 0.20, 0), 40)
-tail = group("Fan", (0.64, 0, 0.73), bird)
-turn(tail, lambda t: (0, 0.17 + 0.145 * cos(3 * t), 0))
-for j in range(5):
-    ball("Tail feather", (0.547, 0.088 * (j - 2), 0), (0.854, 0.114, 0.105), moss, tail, (0, 0.08, (j - 2) * 0.092))
-for side in [-1, 1]:
-    ball("Wing", (0.492, 0.46 * side, 0.94), (0.695, 0.25, 0.439), moss, bird, (0, 0.32, 0))
-    for j in range(4):
-        ball(
-            "Primary",
-            (0.421 + j * 0.124, 0.648 * side, 1.13 - j * 0.119),
-            (0.433, 0.08, 0.123),
-            olive if j < 2 else moss,
-            bird,
-            (0, 0.29, 0),
-        )
-    x = side * 0.21
-    rod("Leg", (x, 0, 0.08), (x, 0, 0.51), 0.045, feet, bird)
-    for i in range(3):
-        rod("Toe", (x, 0, 0.15), (x + 0.058 * (i - 1), -0.18, -0.006), 0.03, feet, bird)
-head = group("Look", (-0.398, -0.14, 1.391), bird)
-turn(head, lambda t: (0.10 * sin(t), -0.07 + 0.107 * sin(t * 2), 0.22 + 0.388 * (0.5 + 0.5 * sin(t - 0.56)) ** 3))
-ball("Crown", (0, 0, 0), (0.663, 0.612, 0.623), olive, head, n=48)
-for side in [-1, 1]:
-    for name, y, z, r, material in [("Eye ring", 0.515, 0.094, 0.208, buff), ("Eye", 0.549, 0.104, 0.168, pupil)]:
-        eye = ball(name, (-0.274, y * side, z), (r, 0.095, r), material, head, n=32)
-        animate(eye, "scale", lambda t: (r, 0.095, r * (1 - 0.946 * max(0, cos(t * 2 - 2)) ** 160)), 144)
-grid(
-    "Beak",
-    charcoal,
-    9,
-    16,
-    lambda u, v: (-0.53 - 0.469 * u, 0.171 * (1 - u) * cos(tau * v), -0.062 + 0.123 * (1 - u) * sin(tau * v)),
-    parent=head,
-    wrap=True,
-)
-glint = mat("Catchlight", "fff8d8", glow=2)
-spark = ball("Catchlight", (-0.327, -0.645, 0.16), 0.037, glint, head, n=16)
-animate(spark, "scale", lambda t: (0.032 * (1 - max(0, cos(t * 2 - 2)) ** 42),) * 3, 144)
+
+def rear(tree):
+    leaf(tree, [(1620, -9), (1552, 8), (1475, 51), (1444, 103)], [2, 19, 8, 0], -134)
+    leaf(tree, [(1608, 146), (1551, 284), (1566, 384), (1570, 522)], [1, 49, 53, 0], -180, True)
+    leaf(tree, [(1494, 181), (1506, 291), (1431, 379), (1340, 501)], [4, 21, 39, 0], -157, True)
+    leaf(tree, [(1625, 215), (1652, 302), (1693, 356), (1711, 440)], [1, 50, 51, 1], -134, True)
+    leaf(tree, [(1327, 380), (1268, 429), (1201, 509)], [0, 38, 0], -174, True)
+    leaf(tree, [(1011, 201), (950, 112), (877, 41), (781, 28), (713, 95)], [1, 19, 31, 31, 0], -122, False, 3, 0.34)
+    leaf(tree, [(1011, 201), (967, 107), (864, 58), (750, -22)], [1, 49, 65, 0], -91, True, 3)
+    leaf(tree, [(932, 296), (861, 361), (788, 420), (728, 537)], [2, 53, 42, 1], -133, True)
+    leaf(
+        tree, [(812, 526), (732, 570), (645, 677), (559, 796), (524, 940)], [3, 25, 86, 52, 0], -128, True, 2, 0.54
+    )
+    leaf(tree, [(1056, 557), (982, 545), (922, 551), (860, 579)], [1, 23, 24, 0.1], -142, True)
+    leaf(tree, [(1000, 522), (1044, 658), (1086, 749), (1109, 852)], [1, 52, 46, 0], -162, True)
+
+
+def foreground(tree):
+    leaf(
+        tree,
+        [(1020, 198), (928, 211), (804, 249), (690, 308), (628, 403)],
+        [2, 33, 63, 36, 0.1],
+        26,
+        False,
+        2,
+        0.54,
+    )
+    leaf(tree, [(731, 515), (621, 503), (514, 544), (384, 599), (300, 682)], [1, 54, 54, 26, 0], 43, False, 2, 0.49)
+    leaf(
+        tree, [(1029, 566), (986, 641), (919, 751), (872, 836), (891, 939)], [1, 29, 46, 24, 0], 220, False, 3, 0.55
+    )
+    leaf(
+        tree,
+        [(1321, 320), (1229, 360), (1097, 455), (1027, 596), (1013, 757)],
+        [3, 56, 105, 63, 0.1],
+        369,
+        False,
+        2,
+        0.7,
+    )
+    leaf(tree, [(1639, 199), (1581, 277), (1503, 360), (1461, 481)], [2, 53, 50, 0], 358, False, 3, 0.64)
+
+
+def hanging(tree, stem, center, r, phase, tilt):
+    x, y = stem[0]
+    swing = group("Hanging stem", (x, y, 0), tree)
+    branch = group("Calyx", (-x, -y, 0), swing)
+    turn(
+        swing,
+        lambda t: (0, 0.0012 * sin(3 * t + phase), 0.023 * sin(2 * t + phase) + 0.006 * sin(4 * t - 0.5 * phase)),
+        180,
+    )
+    scale = max(122, r)
+    bough(branch, stem, [scale * 0.049, scale * 0.037, scale * 0.032, scale * 0.048], r * 0.78 + 64)
+    fruit(branch, (*center, 64), r, phase, tilt)
+
+
+layer("01 • Yellow-green wash")
+ground()
+layer("02 • Citrus wood")
+tree = group("Citrus junos")
+branches(tree)
+layer("03 • Foliage • far")
+rear(tree)
+layer("04 • Yuzu • large")
+hanging(tree, [(1346, 302), (1331, 335), (1321, 379), (1335, 435), (1351, 472)], (1380, 626), 243, 0, 0)
+layer("05 • Yuzu • upper")
+hanging(tree, [(987, 254), (981, 269), (980, 290), (972, 301), (970, 331)], (965, 403), 109, 0.9, 0.24)
+layer("06 • Yuzu • lower")
+hanging(tree, [(840, 519), (828, 535), (824, 553), (831, 595), (834, 615)], (830, 680), 100, 1.75, 0.22)
+layer("07 • Foliage • near")
+foreground(tree)
+layer("08 • Mejiro")
+bird(tree)
