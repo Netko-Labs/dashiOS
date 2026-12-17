@@ -57,7 +57,7 @@ pub(crate) fn away_content(
     id: WindowId,
 ) -> Option<(Window, Rectangle<i32, Logical>)> {
     let entry = state.windows.get(id)?;
-    if !entry.placed || entry.shown != Shown::Normal || entry.space == state.spaces.current {
+    if !entry.placed || entry.shown != Shown::Normal || state.spaces.shows(entry.space) {
         return None;
     }
     let at = entry.away_at?;

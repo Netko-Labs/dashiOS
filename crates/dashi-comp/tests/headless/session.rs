@@ -80,7 +80,7 @@ fn the_shells_configuration_is_answered() {
         json!({ "inside": false })
     );
     assert_eq!(
-        ipc.request("spaces", json!({}))["result"],
+        super::fixtures::bare(ipc.request("spaces", json!({}))["result"].clone()),
         json!({ "count": 1, "current": 0 })
     );
 }

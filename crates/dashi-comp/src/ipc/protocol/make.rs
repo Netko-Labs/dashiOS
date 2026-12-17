@@ -48,12 +48,20 @@ impl Event {
         }
     }
 
-    /// The Space that shows changed (or how many there are).
-    pub(crate) fn space(current: usize, previous: usize, count: usize) -> Self {
+    /// The Space that shows changed (or how many there are), on `screen`'s row.
+    pub(crate) fn space(
+        current: usize,
+        previous: usize,
+        count: usize,
+        rows: Vec<super::SpaceRow>,
+        screen: Option<String>,
+    ) -> Self {
         Event::Space {
             current,
             previous,
             count,
+            rows: Some(rows),
+            screen,
         }
     }
 

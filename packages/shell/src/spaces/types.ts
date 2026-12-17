@@ -2,7 +2,20 @@
 
 export interface SpacesState {
   count: number;
-  /** The Space that shows, from 0. */
+  /** The Space that shows (on the screen the pointer is on, when each screen has its own), from 0. */
+  current: number;
+  /**
+   * The rows: each screen's own Desktops, or one row every screen shares (`screen` null), each
+   * with the Space it shows (decisions.md D1640). Absent from a compositor older than 0.20: one
+   * shared row, as `count` and `current` say.
+   */
+  rows?: readonly SpaceRow[];
+}
+
+/** One row of Spaces: its screen (an output's name; null: every screen's), its Spaces in order, and the one it shows. */
+export interface SpaceRow {
+  screen: string | null;
+  spaces: readonly number[];
   current: number;
 }
 

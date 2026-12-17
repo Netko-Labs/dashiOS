@@ -52,6 +52,14 @@ export class SwipeTracker {
     this.count = spaces.count;
   }
 
+  /** Until the swipe has a direction, the Spaces it goes between may still change (the row of the screen the pointer is on, read a moment after it began). */
+  rebase(spaces: SpacesState): boolean {
+    if (!this.active || this.axis !== null) return false;
+    this.origin = spaces.current;
+    this.count = spaces.count;
+    return true;
+  }
+
   update(dx: number, dy: number): SwipeStep {
     if (!this.active) return NONE;
     this.dx += dx;

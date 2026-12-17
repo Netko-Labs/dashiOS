@@ -53,7 +53,7 @@ export interface Settings {
   /** The Dock (dock/settings.ts); every key has a value. */
   dock: DockSettings;
   /** Spaces (spaces/): no count leaves them as they are. */
-  spaces: { count?: number; names?: SpaceNames; switchOnActivate: boolean; fullscreenDesktop: boolean };
+  spaces: { count?: number; names?: SpaceNames; switchOnActivate: boolean; fullscreenDesktop: boolean; perScreen: boolean };
 }
 
 export interface Loaded {
@@ -90,6 +90,6 @@ export function defaults(): Settings {
       wallpaper: { mode: DEFAULT_WALLPAPER_MODE },
     },
     dock: { ...DOCK_DEFAULTS },
-    spaces: { switchOnActivate: true, fullscreenDesktop: true },
+    spaces: { switchOnActivate: true, fullscreenDesktop: true, perScreen: true },
   };
 }

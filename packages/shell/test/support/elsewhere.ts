@@ -45,6 +45,7 @@ export function desk(count = 2, windows: CompositorWindow[] = []) {
       state.fullscreen.splice(index, 1);
       followed.removed(index);
     },
+    shows: (index) => index === state.current,
     follow: (index) => followed.follow(index),
     unfollow: (ref) => followed.unfollow(ref),
   };

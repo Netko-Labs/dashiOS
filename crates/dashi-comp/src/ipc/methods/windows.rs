@@ -173,7 +173,7 @@ pub(crate) fn place(state: &mut Dashi, _: &Ask, params: Place) -> Result<Done, S
     let space = params.space.map(Count::to::<usize>);
     let placed = state.place_window(params.window.0, at, space);
     if placed.is_ok()
-        && space.is_none_or(|space| space == state.spaces.current)
+        && space.is_none_or(|space| state.spaces.shows(space))
         && let Some(tile) = params.rise.and_then(|rect| rect.positive())
     {
         state.rise(params.window.0, tile);

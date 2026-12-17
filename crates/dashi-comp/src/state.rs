@@ -184,6 +184,8 @@ impl Dashi {
     pub(crate) fn after_dispatch(&mut self) {
         self.follow_sheets();
         self.space.refresh();
+        // Screens come and go, and windows cross between them: each Space's row follows (wm/spaces/screens.rs).
+        self.follow_screens();
         // A still pointer over a window that moved or went: the surface under it now (input/follow.rs).
         self.follow_pointers();
         self.popups.cleanup();
@@ -194,9 +196,10 @@ impl Dashi {
         }
         self.ipc.flush();
         // Anything but a screen's frame timer: sleeping screens look again (wakes.rs).
+        let aimed = self.wakes.take_aimed();
         let woke = self.wakes.turn_ended();
-        if woke != crate::wakes::Woke::Frames {
-            crate::backend::udev::wake_screens(self, woke);
+        if woke != crate::wakes::Woke::Frames || !aimed.is_empty() {
+            crate::backend::udev::wake_screens(self, woke, &aimed);
         }
     }
 }

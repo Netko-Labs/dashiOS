@@ -23,7 +23,7 @@
  *                     "wallpaper": { "path": "orchard", "mode": "fill" } },
  *     "dock": { "style": "dock", "autohide": false, "visible": true },
  *     "spaces": { "count": 3, "names": ["Work", null, "Games"], "switchOnActivate": true,
- *                 "fullscreenDesktop": true }
+ *                 "fullscreenDesktop": true, "perScreen": true }
  *   }
  *
  * `accelSpeed` is -1 to 1; `scrollSpeed` is a factor from 0.25 to 4 on how
@@ -41,7 +41,9 @@
  * `spaces.switchOnActivate` whether activating an app's window on another
  * Space switches there (true) or brings the window here (spaces/);
  * `spaces.fullscreenDesktop` (default true) whether a full-screen window gets
- * a Desktop of its own, uncounted and unnamed here (spaces/fullscreen.ts).
+ * a Desktop of its own, uncounted and unnamed here (spaces/fullscreen.ts);
+ * `spaces.perScreen` (default true) whether each screen has its own Desktops,
+ * `count` then being each screen's (spaces/lib/rows-state.ts, D1640).
  * `cornerRadius` is "none", "small", "medium" (the default), or "large", how
  * round every window is (shared/appearance/corners.ts). `reduceMotion` turns the compositor's
  * window animations off. `blinkCaret` (default true) lets every Metal field's caret blink (D1532). `reduceTransparency` (default false) draws every glass material solid;
@@ -179,6 +181,7 @@ export function parseSettings(value: unknown): Loaded {
     ...(spaces.names ? { names: spaces.names } : {}),
     switchOnActivate: spaces.switchOnActivate ?? true,
     fullscreenDesktop: spaces.fullscreenDesktop ?? true,
+    perScreen: spaces.perScreen ?? true,
   };
   const appearance = readSection("appearance", value.appearance, APPEARANCE, problems, ["wallpaper"]);
   settings.appearance.cornerRadius = appearance.cornerRadius ?? DEFAULT_CORNERS;

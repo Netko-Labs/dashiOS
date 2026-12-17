@@ -101,8 +101,8 @@ export class WorkPlaces {
   async spaceFor(placing: Placing): Promise<number | null> {
     const spaces = this.spaces();
     if (!spaces) return null;
-    const { current, fullscreen } = spaces.getSnapshot();
-    const away = (index: number | null | undefined): number | null => (index === null || index === undefined || index === current ? null : index);
+    const { fullscreen } = spaces.getSnapshot();
+    const away = (index: number | null | undefined): number | null => (index === null || index === undefined || spaces.shows(index) ? null : index);
     for (const claim of this.claims) {
       const { pid, owns } = claim.opening;
       const theirs = pid !== null && placing.pid !== undefined && (placing.pid === pid || this.descends(placing.pid, pid));
@@ -136,7 +136,7 @@ export class Elsewhere {
   /** The Space it works in when that one does not show; null when it shows, or there is none. */
   get away(): number | null {
     const space = this.space;
-    return space === null || space === this.places.spaces()?.getSnapshot().current ? null : space;
+    return space === null || this.places.spaces()?.shows(space) !== false ? null : space;
   }
 
   /**
@@ -163,9 +163,6 @@ export class Elsewhere {
       ctx.status("Working where you are");
       return text("Windows you open go on the Space that shows again.");
     }
-    if (target === "new" && count >= MAX_SPACES) {
-      return toolError(`There are already ${MAX_SPACES} Spaces, the most there can be. Work in one of them (list_spaces), or ask the person to close one.`);
-    }
     if (target !== "new") {
       if (target >= count) return toolError(`There is no Space ${target + 1}; list_spaces shows the ${count} there are.`);
       if ((fullscreen[target] ?? null) !== null) return toolError(`Space ${target + 1} is a full-screen window's own Desktop; nothing else goes there.`);
@@ -173,7 +170,11 @@ export class Elsewhere {
     }
     await this.leave();
     const index = target === "new" ? await spaces.add() : target;
-    if (index === null) return toolError("A new Space could not be added.");
+    if (index === null) {
+      return toolError(
+        `There are already ${MAX_SPACES} Spaces on this screen, the most there can be. Work in one of them (list_spaces), or ask the person to close one.`,
+      );
+    }
     this.ref = spaces.follow(index);
     this.added = target === "new";
     this.places.work(this.ref, true);
@@ -184,7 +185,7 @@ export class Elsewhere {
   private answer(spaces: AgentSpaces, index: number, added: boolean): ToolResult {
     const name = nameOf(spaces, index);
     const desktop = spaceLabel(index);
-    const shows = index === spaces.getSnapshot().current;
+    const shows = spaces.shows(index);
     const words = shows
       ? `${desktop} is the Space that shows now, so the person sees what you open.`
       : `Windows you open go there, and the person's screen stays as it is: click, type, and take window screenshots there as anywhere. switch_space shows it to them only if they ask.`;

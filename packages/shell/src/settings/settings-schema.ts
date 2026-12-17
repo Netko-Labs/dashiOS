@@ -140,6 +140,7 @@ export const SPACES = {
   names: spaceNames,
   switchOnActivate: bool(),
   fullscreenDesktop: bool(),
+  perScreen: bool(),
 };
 
 export type TouchpadSettings = SectionOf<typeof TOUCHPAD>;

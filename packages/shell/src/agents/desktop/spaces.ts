@@ -3,9 +3,11 @@
  * (spaces/). Agents count Spaces from 1. A full-screen window's own Desktop
  * (spaces/fullscreen.ts) is listed with its window and named after its app;
  * nothing else goes onto it, and its window stays there until it leaves full screen.
+ * When each screen has its own Desktops (D1640), every Space says its screen,
+ * and `current` is whether it shows there.
  */
 
-import { parseSpaces, spaceLabel } from "../../spaces/index.ts";
+import { parseSpaces, rowOf, showsSpace, spaceLabel } from "../../spaces/index.ts";
 import { json, type RunContext, type ToolResult, text, toolError } from "../context.ts";
 import { named, noWindow, subject } from "../lib/subject.ts";
 
@@ -24,10 +26,12 @@ export async function listSpaces(ctx: RunContext): Promise<ToolResult> {
   return json({
     spaces: Array.from({ length: state.count }, (_, index) => {
       const owner = desktops?.fullscreen[index] ?? null;
+      const screen = rowOf(state, index)?.screen ?? null;
       return {
         space: index + 1,
         name: nameOf(index, ctx),
-        current: index === state.current,
+        current: showsSpace(state, index),
+        ...(screen === null ? {} : { screen }),
         ...(owner === null ? {} : { fullScreenOf: `w${owner}` }),
         windows: windows.filter((window) => (window.space ?? state.current) === index).map((window) => `w${window.id}`),
       };
@@ -54,6 +58,6 @@ export async function moveWindowToSpace(id: number, space: number, ctx: RunConte
   ctx.status(`Moving ${subject(window, ctx)} to ${spaceLabel(space)}`);
   await ctx.compositor.spaceMove({ window: id, space });
   return text(
-    `w${id}${ctx.mayName() ? ` (“${window.title}”)` : ""} is on ${spaceLabel(space)}${space === state.current ? "" : ", off screen until that Space shows"}.`,
+    `w${id}${ctx.mayName() ? ` (“${window.title}”)` : ""} is on ${spaceLabel(space)}${showsSpace(state, space) ? "" : ", off screen until that Space shows"}.`,
   );
 }

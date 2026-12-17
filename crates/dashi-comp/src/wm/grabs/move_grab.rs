@@ -99,7 +99,7 @@ impl Dashi {
     fn holds_on_screen(&self, window: &Window) -> bool {
         self.windows
             .by_window(window)
-            .is_some_and(|entry| entry.shown == Shown::Normal && entry.space == self.spaces.current)
+            .is_some_and(|entry| entry.shown == Shown::Normal && self.spaces.shows(entry.space))
     }
 }
 

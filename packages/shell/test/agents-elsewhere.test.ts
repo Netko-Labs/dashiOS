@@ -16,9 +16,9 @@ describe("work_in_space's arguments", () => {
     expect(parseCall({ name: "work_in_space", arguments: { space: 3 } })).toEqual({ name: "work_in_space", space: 2 });
     expect(parseCall({ name: "work_in_space", arguments: { space: "new" } })).toEqual({ name: "work_in_space", space: "new" });
     expect(parseCall({ name: "work_in_space", arguments: { space: "shown" } })).toEqual({ name: "work_in_space", space: "shown" });
-    for (const space of [0, 17, 1.5, "next", null, undefined]) {
+    for (const space of [0, 65, 1.5, "next", null, undefined]) {
       expect(parseCall({ name: "work_in_space", arguments: { space } })).toEqual({
-        arguments: '`space` must be a Space number from list_spaces (1 to 16), "new", or "shown".',
+        arguments: '`space` must be a Space number from list_spaces (1 to 64), "new", or "shown".',
       });
     }
   });
@@ -39,7 +39,7 @@ describe("the Space an agent works in", () => {
     const d = desk(MAX_SPACES);
     const result = await d.elsewhere.go("new", d.ctx);
     expect(result.isError).toBe(true);
-    expect(words(result)).toContain("There are already 16 Spaces, the most there can be.");
+    expect(words(result)).toContain("There are already 16 Spaces on this screen, the most there can be.");
     expect(d.elsewhere.space).toBeNull();
     expect(d.state.count).toBe(MAX_SPACES);
   });

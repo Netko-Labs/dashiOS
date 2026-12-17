@@ -165,11 +165,12 @@ where
         output_geo.size.w,
         &mut elements,
     );
-    // The Space sliding in from beside: its windows, from where they wait.
-    if let Some(slide) = state.spaces.slide.filter(|_| view.only.is_none())
-        && let Some(offset) = state.slide_offset(slide.to, output_geo.size.w)
-    {
-        special::arriving_windows(state, renderer, slide.to, offset, &spot, &mut elements);
+    // The Space sliding in from beside on this screen: its windows, from where they wait.
+    let sliding = state.spaces.slides_on(&view.output.name());
+    for slide in sliding.into_iter().filter(|_| view.only.is_none()) {
+        if let Some(offset) = state.slide_offset(slide.to, output_geo.size.w) {
+            special::arriving_windows(state, renderer, slide.to, offset, &spot, &mut elements);
+        }
     }
     if view.only.is_some() {
         return elements;
@@ -249,11 +250,15 @@ fn window_elements<R>(
             .windows
             .by_window(window)
             .is_some_and(|e| state.goes_along(e.id));
-        if let Some(offset) = state
-            .slide_offset(state.spaces.current, screen_width)
-            .filter(|_| !held)
+        if let Some(space) = state.windows.by_window(window).map(|e| e.space)
+            && !held
+            && state.spaces.slide_of(space).is_some()
         {
-            frame_at += offset;
+            // A screen's own row slides on that screen alone, at its pace (D1645).
+            if !state.spaces.slides_here(space, &view.output.name()) {
+                continue;
+            }
+            frame_at += state.slide_offset(space, screen_width).unwrap_or_default();
         }
         let id = state.windows.by_window(window).map(|e| e.id);
         if let Some((id, flight)) =

@@ -101,4 +101,14 @@ export const DESKTOP_ROWS = [
     kind: "switch",
     value: storedSwitch("spaces", "fullscreenDesktop", true),
   },
+  {
+    id: "desktop-dock/desktops-per-screen",
+    glyph: DISPLAY,
+    title: "Each screen has its own Desktops",
+    detail: "Switching or going full screen on one leaves the others where they are",
+    keywords: ["spaces", "desktops", "screens", "displays", "monitors", "workspaces", "per screen", "independent"],
+    kind: "switch",
+    value: storedSwitch("spaces", "perScreen", true),
+    agent: "desktops_per_screen",
+  },
 ] as const satisfies readonly RowDef[];

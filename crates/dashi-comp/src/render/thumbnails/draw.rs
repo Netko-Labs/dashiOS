@@ -163,11 +163,17 @@ where
 
 /// Space `space`'s windows that show, top first, with where each is (its content's frame).
 fn space_windows(state: &Dashi, space: usize) -> Vec<(Window, Rectangle<i32, Logical>)> {
-    if space == state.spaces.current {
+    if state.spaces.shows(space) {
         return state
             .space
             .elements()
             .rev()
+            .filter(|window| {
+                state
+                    .windows
+                    .by_window(window)
+                    .is_some_and(|e| e.space == space)
+            })
             .filter_map(|window| Some((window.clone(), state.space.element_geometry(window)?)))
             .collect();
     }

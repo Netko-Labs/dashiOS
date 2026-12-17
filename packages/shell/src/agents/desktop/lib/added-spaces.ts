@@ -52,13 +52,13 @@ export class AddedSpaces {
         this.forget(ref);
         continue;
       }
-      const { count, current } = spaces.getSnapshot();
-      if (count <= 1 || ref.index === current || this.worked(ref.index)) continue;
+      const { count } = spaces.getSnapshot();
+      if (count <= 1 || spaces.shows(ref.index) || this.worked(ref.index)) continue;
       const windows = await this.compositor.windows();
       // Read again: the Spaces may have been renumbered, or the screen moved, while the windows were read.
       const now = ref.index;
       if (now === null) this.forget(ref);
-      else if (now !== spaces.getSnapshot().current && !this.worked(now) && !windows.some((window) => (window.space ?? 0) === now)) {
+      else if (!spaces.shows(now) && !this.worked(now) && !windows.some((window) => (window.space ?? 0) === now)) {
         await spaces.remove(now);
         this.forget(ref);
       }
