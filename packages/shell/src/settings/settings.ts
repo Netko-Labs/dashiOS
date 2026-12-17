@@ -20,7 +20,7 @@
  *     "appearance": { "cornerRadius": "medium", "reduceMotion": false,
  *                     "highlightActiveWindow": false,
  *                     "pointerSize": 24, "textSize": 1, "x11Apps": "sharp", "accent": { "preset": "momo" },
- *                     "wallpaper": { "path": "riso", "mode": "fill" } },
+ *                     "wallpaper": { "path": "orchard", "mode": "fill" } },
  *     "dock": { "style": "dock", "autohide": false, "visible": true },
  *     "spaces": { "count": 3, "names": ["Work", null, "Games"], "switchOnActivate": true,
  *                 "fullscreenDesktop": true }
@@ -52,8 +52,8 @@
  * points (pointer.ts); `textSize` is 1 (the default), 1.15, 1.3, or 1.5, what the
  * shell's type is multiplied by (text-size.ts); `x11Apps` is "sharp" (the default) or "stretched",
  * how X11 apps meet a scaled screen (xwayland-scale.ts). `accent` is one of Ristretto's ten by name ("teal"; a choice
- * saved before Mochi is read as the nearest), the colour of what is on or chosen (appearance/accent.ts); none is mauve. `wallpaper.path` is a bundled wallpaper's id ("riso") or an
- * absolute path to a photo (none, or a retired name, is Mochi); `wallpaper.mode`
+ * saved before Mochi is read as the nearest), the colour of what is on or chosen (appearance/accent.ts); none is mauve. `wallpaper.path` is a bundled wallpaper's id ("orchard") or an
+ * absolute path to a photo (none, or a retired name, is Tidepool); `wallpaper.mode`
  * is "fill" (the default), "fit", or "center" for a photo; `follow`, `look`,
  * `lockScreen`, `daily` and `changedOn` are Settings › Wallpaper's rows
  * (wallpaper/catalog.ts, daily.ts). `wallpaper.kind` ("picture" or "video")

@@ -127,6 +127,14 @@ test("hardware: the system bus through the proxy, dashi-hardware's methods for t
   expect(binds(bwrap, "--ro-bind-try")).toContainEqual(["/sys/class/hwmon", "/sys/class/hwmon"]);
   expect(binds(sandboxPlan(manifest([]), PATHS).bwrap, "--ro-bind-try")).not.toContainEqual(["/sys/class/hwmon", "/sys/class/hwmon"]);
   expect(envOf(bwrap).get("DBUS_SYSTEM_BUS_ADDRESS")).toBe(`unix:path=${INSIDE.busDir}/system`);
+  // The monitors alone: their two calls and their signal, nothing of the machine, no sensors.
+  const displays = busRules(manifest(["hardware.displays"]).permissions).system;
+  expect(displays).toEqual([
+    call("Displays"),
+    call("SetDisplay"),
+    `--broadcast=${HARDWARE_BUS_NAME}=${HARDWARE_BUS_NAME}.DisplaysChanged@/dev/dashi/Hardware1`,
+  ]);
+  expect(binds(sandboxPlan(manifest(["hardware.displays"]), PATHS).bwrap, "--ro-bind-try")).not.toContainEqual(["/sys/class/hwmon", "/sys/class/hwmon"]);
 });
 
 test("a named service: that bus, that name", () => {

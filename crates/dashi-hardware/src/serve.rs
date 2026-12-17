@@ -1,7 +1,8 @@
 //! The system-bus service: `dev.dashi.Hardware1` on the system bus, D-Bus
 //! activated, a polkit action per method (docs/hardware.md). It carries out
 //! what it is asked, clamped; it decides no policy. `Changed` is emitted from
-//! a thread that polls the sysfs files the knobs live in.
+//! a thread that polls the sysfs files the knobs live in; `DisplaysChanged`
+//! from the monitors' own threads (DDC/CI, docs/hardware.md "Monitors").
 
 mod convert;
 mod countdown;
@@ -18,6 +19,7 @@ use std::time::Duration;
 use zbus::blocking::connection;
 
 use crate::cli::Args;
+use crate::ddc::{self, Monitors};
 use crate::machine::Machine;
 
 pub(crate) const BUS_NAME: &str = "dev.dashi.Hardware1";
@@ -36,11 +38,14 @@ pub(crate) struct Pending {
 pub(crate) struct Shared {
     pub(crate) machine: Mutex<Machine>,
     pub(crate) pending: Mutex<HashMap<String, Pending>>,
+    /// External monitors over DDC/CI: their own lock and threads, never the machine's.
+    pub(crate) monitors: Monitors,
 }
 
 pub(crate) fn run(args: &Args) -> ExitCode {
     let sysfs = args.sysfs();
     let fake = sysfs.is_fake();
+    let sysfs_for_monitors = sysfs.clone();
     let machine = Machine::open(sysfs, &args.models_dir());
     // The Slash bar forgot at boot: send what was set last (the shell's
     // ApplySavedTuning at login and after waking sends it again too).
@@ -48,6 +53,7 @@ pub(crate) fn run(args: &Args) -> ExitCode {
     let shared = Arc::new(Shared {
         machine: Mutex::new(machine),
         pending: Mutex::new(HashMap::new()),
+        monitors: ddc::monitors(&sysfs_for_monitors),
     });
 
     let service = interface::Hardware1::new(Arc::clone(&shared));
@@ -71,6 +77,17 @@ pub(crate) fn run(args: &Args) -> ExitCode {
     };
 
     poll::spawn_poll(connection.clone(), Arc::clone(&shared));
+    let signals = connection.clone();
+    shared.monitors.on_change(move |json| {
+        let _ = signals.emit_signal(
+            None::<&str>,
+            OBJECT_PATH,
+            INTERFACE,
+            "DisplaysChanged",
+            &(json,),
+        );
+    });
+    shared.monitors.watch();
     eprintln!("dashi-hardware: serving {BUS_NAME}");
     loop {
         std::thread::sleep(Duration::from_secs(3600));

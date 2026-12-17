@@ -10,6 +10,7 @@ import { useCard } from "../../look.tsx";
 import { Glyph, Grow, Head, Lab, Meta, Num, Rule, VRule, Words } from "../../parts.tsx";
 import type { WidgetSize } from "../../types.ts";
 import { clockText, useSource } from "../data.ts";
+import { Activity } from "./activity.tsx";
 
 const dayWords = (now: number): string => new Date(now).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
 
@@ -170,6 +171,7 @@ export function SystemWidget({ size }: { size: WidgetSize }) {
         <Words>Reading…</Words>
       </>
     );
+  if (size === "small") return <Activity load={load} />;
   const rows: [string, string][] = [
     ["Memory", `${load.memoryUsed} / ${load.memoryTotal} GB`],
     ...(load.graphics === null ? [] : [["Graphics", `${load.graphics}%`] as [string, string]]),

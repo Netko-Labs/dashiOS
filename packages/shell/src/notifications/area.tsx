@@ -5,7 +5,7 @@
  * then "9 more" with the apps it holds), how long they are kept, then the person's widgets, and "Edit widgets".
  */
 
-import { Button, SPACE } from "@dashi/ui";
+import { Button, Frosted, glyphs, SPACE } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
 import { useState } from "react";
 import { KeyCatcher } from "../overlay.tsx";
@@ -83,7 +83,9 @@ export function NotificationArea({ store, onClose, onEscape = onClose, dockInset
                   <AreaFoot store={store} />
                   <WidgetColumn placements={placements} {...(openerOf ? { openerOf } : {})} />
                   <View style={{ alignItems: "center", paddingTop: SPACE.xxs }}>
-                    <Button testID="edit-widgets" label="Edit widgets" look="inks" onPress={() => setEditing(true)} />
+                    <Frosted level="regular" style={{ borderRadius: SPACE.page }}>
+                      <Button testID="edit-widgets" label="Edit widgets" look="inks" glyph={glyphs.COMPOSE} onPress={() => setEditing(true)} />
+                    </Frosted>
                   </View>
                 </>
               )}

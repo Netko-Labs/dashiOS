@@ -26,8 +26,8 @@ test("Dark Mode changes the look; the same choice again sends nothing", () => {
   wallpaper.setDark(true);
   wallpaper.setDark(true);
   expect(sent).toEqual([
-    { path: file("mochi-light.webp"), mode: "fill" },
-    { path: file("mochi-dark.webp"), mode: "fill" },
+    { path: file("tidepool-light.webp"), mode: "fill" },
+    { path: file("tidepool-dark.webp"), mode: "fill" },
   ]);
 });
 
@@ -43,19 +43,19 @@ test("a photo dims by night and comes back by day", () => {
   ]);
 });
 
-test("locked, with Show on the lock screen off, the compositor draws Mochi; unlocked, the photo again", () => {
+test("locked, with Show on the lock screen off, the compositor draws Tidepool; unlocked, the photo again", () => {
   const { wallpaper, sent } = sync();
   wallpaper.apply({ mode: "fill", path: "/home/alexk/Pictures/lake.jpg", lockScreen: false });
   wallpaper.setLocked(true);
   wallpaper.setLocked(false);
   expect(sent).toEqual([
     { path: "/home/alexk/Pictures/lake.jpg", mode: "fill" },
-    { path: file("mochi-light.webp"), mode: "fill" },
+    { path: file("tidepool-light.webp"), mode: "fill" },
     { path: "/home/alexk/Pictures/lake.jpg", mode: "fill" },
   ]);
   // On the lock screen (the default), locking changes nothing.
   const quiet = sync();
-  quiet.wallpaper.apply({ mode: "fill", path: "riso" });
+  quiet.wallpaper.apply({ mode: "fill", path: "cloud-ferry" });
   quiet.wallpaper.setLocked(true);
   expect(quiet.sent).toHaveLength(1);
 });

@@ -6820,6 +6820,8 @@ short words, as the rulebook is written.
 - **Cost:** a further window no longer follows the pointer to the other
   screen; ⌃❖ arrows or Window › Move to (D535) take it there.
 - **Undo:** `placement` back to the pointer's screen for every window.
+- **Changed by D1630:** an app's first window opens on the main display, its
+  X11 spot and memory carried there; the pointer's screen no longer decides.
 
 ### D531. The shell remembers each app's last window, and gives it to the app's next first window
 
@@ -6846,6 +6848,8 @@ short words, as the rulebook is written.
   resized to its last frame once it is placed (the app may still resize).
 - **Undo:** drop `Remembering` from `arrange/arrange.ts` (pass no memory); the
   file can stay, unread.
+- **Changed by D1630:** the memory's screen no longer decides: its place and
+  tile are carried to the main display.
 
 ### D532. Full screen comes back only when the person chose it
 
@@ -14191,3 +14195,156 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   the detail's line under the title, which wraps to a second line instead of ending in "…".
 - **Why:** at the window's usual 920 the list's 264 cut "Menu bar applet · Netko…" mid-word.
 - **Undo:** `listLine` back in `extensions-words.ts` and `numberOfLines={1}` on the byline.
+
+### D1620. Yuzu ships seven prints, starting with Tidepool
+
+- **Date** 2026-12-12, branch `yuzu/wallpapers`.
+- **Choice** The owner selected Tidepool, Cloud Ferry, Orchard, Starfisher, Maple Current,
+  Firefly Station and Saffron Bath for 0.20.0. Starfisher replaces Lantern Sea.
+  Tidepool comes first because its open, dark water leaves space for the clock.
+  The greeter and the lock fallback use the same default. Retired names follow the
+  existing fallback. Personal pictures and videos keep their settings.
+  The lock backs text with the same glass as personal pictures because a Yuzu print can have dark ink behind the date even in Light mode.
+- **Cost** The approved AI-generated PNGs are 1672 × 941. The Light WebPs preserve
+  those pixels. Higher-resolution screens scale them. Dark mode changes exposure
+  without moving the subject. Both looks and the previews ship precomputed.
+- **Undo** Restore the previous catalog, greeter path and assets together. The earlier
+  procedural scenes can still be rendered with `wallpapers/classics.ts`.
+
+### D1621. Edge light keeps a conversation beside the work
+
+- **Date** 2026-12-13, branch `yuzu/edge-light`.
+- **Choice** The approved third voice design puts listening, thinking,
+  speaking and follow-up captions on one transparent Metal layer. It uses
+  the existing capsule host, with four anchors during a conversation.
+  The compositor receives bounds for the controls. Typing is the only
+  conversation mode that takes keyboard focus. Permission cards keep
+  their existing layer, origin checks and arming delay.
+- **Why** A person can keep using a document during a reply. The pencil
+  starts hands-free dictation in the focused app. Pausing commits the
+  current sentence and closes the microphone. Resuming checks the window
+  and field again. The session deadline still applies.
+- **Cost** The layer covers a display while active. The glow uses shallow
+  masks with changing opacity. Normal notices, announcements and dictation
+  use the small surface. A focus or geometry change can reopen the layer.
+- **Undo** Route the active phases back to VoiceLine and open the bottom
+  band alone. The service protocol and stored conversation stay unchanged.
+
+### D1622. Yuzu keeps daily controls and widgets within reach
+
+- **Date** 2026-12-14, branch `yuzu/control-center-widgets`.
+- **Choice** Use regular Frost for Control Center and paper glass for widgets.
+  Match the symbols in Settings and the current app icons. Give flat sliders
+  a heading that opens their page and keep the speaker’s mute target separate
+  from the drag track. A new widget column starts with the local week, Weather,
+  Activity, Notes and Timer. Preserve saved layouts on each machine.
+- **Why** The common actions fit where the person sees the state. A checklist
+  can be ticked without opening Notes. A countdown can be paused or reset
+  without opening another card. Other timers, pins and alarms stay visible.
+- **Cost** Each flat slider takes 16 more points. A note edit checks the
+  current file before saving. If it changed, the person needs to review it.
+- **Undo** Restore the previous tile measurements, widget views and defaults.
+  Existing placement files and Markdown notes keep their formats.
+
+### D1630. An app's first window opens on the main display
+
+- **Date:** 2026-12-16. `v10/external-screens`. The owner, with the laptop
+  and a 5K monitor: "apps are opening in the opposite window, no in the
+  principal" ("screen").
+- **Found:** three rules sent a first window to the other screen: an app's
+  remembered screen (D531) beat everything, so an app closed once on the
+  monitor opened there from then on; an X11 app's asked-for spot was kept
+  "on any screen" (D530), so Steam and others brought back their own; and
+  with neither, the screen the pointer was on when the window showed, which
+  for a slow app is not where it was opened.
+- **Decision (the lead's):** an app's first window (no parent, none of its
+  windows open) opens on the main display (`primary`, Settings › Displays;
+  the first screen when none is). Its memory still gives its size, its place
+  from the screen's top left and its tile, carried to the main display; an
+  X11 app's asked-for spot on another screen is carried there the same way.
+  Unchanged: a dialog over its parent, a further window beside its app's
+  front one (an X11 one at its own spot), an agent's window on its own
+  Desktop, windows going home when a screen returns. Changes D530 and D531;
+  design.html WI-9 and MS-4.
+- **Cost:** a person who works on the monitor drags or ⌃❖-arrows a new app's
+  window over, or makes the monitor the main display.
+- **Undo:** `placement` in `arrange/lib/placing.ts` back to `recall` by the
+  memory's screen and `activeUsable`, and X11 spots kept where asked.
+
+### D1631. Screens start at 0,0, and X11 always hears where its window is
+
+- **Date:** 2026-12-16. `v10/external-screens`. The owner: "steam is not
+  working when moved to the opposite screen".
+- **Found** (the owner's screens, read from the compositor: the monitor,
+  main, at x −2560, y −411; the panel at 0,0): `settle` keeps the main
+  display where it is, so a screen to its left or above sits at a negative x
+  or y, and `normalized()` was never called. Xwayland's root window starts at
+  0,0: in the VM, with the screen at −600,−300, an X11 window's clicks
+  arrived with the pointer held at the root's edge (root 0,0), so a click on
+  a GTK app's File menu pressed the button in the middle of the window
+  instead. Two more, found on the way: a new X11 window was told its frame's
+  top, not its own area below Dashi's title bar, so its menus opened a title
+  bar too high (`finish_placing` overwrote what `map_frame_at` had said);
+  and a plain drag moved an X11 window without telling X11, so its menus
+  opened where it had been, on the screen it left.
+- **Decision:** every arrangement the shell sends goes through `settled`,
+  which now moves the whole of it so its top left is 0,0 (saved arrangements
+  too, as they are restored); windows follow their screens as they shift
+  (screens-gone.ts). The compositor tells X11 the window's own area when it
+  is placed, and where it is whenever a drag ends.
+- **Leads that were wrong, or not this:** the fractional Xwayland scale on
+  a new menu (`new_override_redirect_window`) is real only when the largest
+  screen scale is fractional; the owner's is 2 (the monitor's). The scale
+  changing when the monitor is plugged in, and the `BadWindow` on
+  `ReparentWindow` in the host's log, were not reproduced.
+- **Cost:** the main display moves off 0,0 when a screen sits left of or
+  above it; nothing reads its place but the arrangement itself.
+- **Undo:** `settled` back to `settle` alone (X11 apps on such a screen
+  lose their clicks again); the two compositor lines are fixes, not choices.
+
+### D1632. Monitors over DDC/CI: dashi-hardware's, an allowlist, their own signal
+
+- **Found:** 0.20's second screen dims with its own buttons only; the owner
+  wants the brightness keys, Control Center and Settings to reach it, and
+  an applet (ASUS DisplayWidget Center) to change its picture and input.
+- **Decision:** dashi-hardware speaks DDC/CI itself (`src/ddc/`, written
+  from the VESA specs, no ddcutil), since it already is the one privileged
+  helper with polkit and a sandbox. `Displays()` and `SetDisplay(connector,
+  a{sv})` (`everyday`), and a signal of their own, `DisplaysChanged(s)`,
+  rather than `Changed` with a `"displays"` knob: an applet allowed the
+  monitors (`hardware.displays`) can be let through to exactly three names
+  and hears nothing of the machine's knobs. Nine named controls; what is
+  not on the list cannot be framed. Each monitor gets a thread of its own,
+  so a slow or silent monitor never holds the machine's lock or another
+  method.
+- **Cost:** a thread per external monitor, and a two-second look at
+  `/sys/class/drm` while the service runs. `SetDisplay` answers before the
+  monitor has the value (the read-back comes as `DisplaysChanged`).
+- **Undo:** drop `src/ddc/`, the two methods and the signal, `char-i2c` from
+  the unit and the modules-load file; nothing else depends on them.
+
+### D1633. The second screen dims where the person is
+
+- **Found:** the brightness keys, Control Center's slider and Settings ›
+  Displays reached only the built-in panel; the on-screen display always
+  came up on the compositor's choice of screen, often not the one in use.
+- **Decision:** the keys dim the screen the pointer is on (`whereIsPerson`):
+  a monitor that answers DDC/CI and offers brightness through
+  `MonitorLights`, else the built-in backlight as before (a monitor without
+  DDC/CI dims nothing of its own). A monitor's 0 is its dimmest; only the
+  built-in panel's 0 turns it off. The on-screen display, every kind, shows
+  on the person's screen, moving there when a key is pressed on another;
+  the small row above the capsule only on the capsule's own screen.
+  Control Center's Display tile is the screen it opened on (else the
+  built-in one, else the first monitor Dashi dims), and its page has a
+  slider for each, that one first, named by screen when there are several;
+  Settings › Displays shows the brightness row for the chosen display when
+  Dashi can dim it. No new look: the same flat slider and the same row.
+  `hardware.displays` lets an applet reach the monitors alone, and
+  `when.monitor` names a monitor's make. A development run reads the
+  monitors and never writes them.
+- **Cost:** dashi-hardware is now started on every session (its first
+  `Displays()`), desktops too; a key press asks the compositor where the
+  pointer is before it steps.
+- **Undo:** drop `monitors` and `screen` from `startSystem`; the keys,
+  Control Center and Settings fall back to the backlight alone.

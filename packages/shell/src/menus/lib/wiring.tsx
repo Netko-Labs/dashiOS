@@ -98,6 +98,7 @@ export function controlCenterProps(options: MenusOptions, stores: MenuStores, cl
     chargeLimit,
     ...(options.mirror ? { mirror: options.mirror } : {}),
     ...(options.keepAwake ? { keepAwake: options.keepAwake } : {}),
+    ...(options.screens ? { screens: options.screens } : {}),
     onSettings: (pane) => {
       closeMenus();
       options.openSettingsPane?.(pane);

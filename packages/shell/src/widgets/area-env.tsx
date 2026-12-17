@@ -22,6 +22,9 @@ export function useWidgetEnvFor(
   const tally = useTally();
   const colours = useWidgetColours(options.dark === undefined ? {} : { dark: options.dark });
   const kinds = options.placements.map((each) => each.kind).join(",");
+  const timers = useSource(hub?.timers, []);
+  const last = timers.at(-1);
+  const inlineTimer = last && !options.locked && options.placements.some((p) => p.kind === "timer" && p.size === "small") ? `timer:${last.id}` : null;
   return useMemo(
     () => ({
       hub,
@@ -30,10 +33,11 @@ export function useWidgetEnvFor(
       tally,
       colours,
       locked: options.locked,
+      inlineTimer,
       placedKinds: kinds === "" ? [] : kinds.split(","),
       open: options.open,
     }),
-    [hub, now, prefs, tally, colours, options.locked, kinds, options.open],
+    [hub, now, prefs, tally, colours, options.locked, inlineTimer, kinds, options.open],
   );
 }
 

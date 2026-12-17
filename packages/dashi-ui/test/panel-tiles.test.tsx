@@ -240,10 +240,10 @@ test("the frames' tiles (D1000): one corner on or off, a hairline, the detail in
   }
 });
 
-test("a flat slider is the frames' (D1001): its name a heading over a 36 pill, the glyph and level on the fill in its ink", async () => {
+test("a flat slider is the frames' (D1001): its name a heading over a 48 pill, the glyph and level on the fill in its ink", async () => {
   for (const dark of [false, true]) {
     const flat = (testID: string, level: number) => (
-      <SliderTile look={{ testID, title: "Display", glyph: SEARCH, level, value: "68%", width: 320, height: 62 }} standing={false} onLevel={noop} />
+      <SliderTile look={{ testID, title: "Display", glyph: SEARCH, level, value: "68%", width: 320, height: 78 }} standing={false} onLevel={noop} />
     );
     const { node, root } = await sent(
       <Appearance dark={dark}>
@@ -255,7 +255,7 @@ test("a flat slider is the frames' (D1001): its name a heading over a 36 pill, t
     );
     const colors = dark ? DARK_CONTROLS : LIGHT_CONTROLS;
     expect(words(node("full"))).toEqual(["Display", "68%"]);
-    expect(node("full-bar")?.props).toMatchObject({ height: 36, cornerRadius: 18, background: colors.well });
+    expect(node("full-bar")?.props).toMatchObject({ height: 48, cornerRadius: 24, background: colors.well });
     const heading = allOf(node("full")).find((each) => each.children?.includes("Display"));
     expect(heading?.props).toMatchObject({ color: colors.muted });
     expect([dark, glyphInk(node("full")), glyphInk(node("empty"))]).toEqual([dark, colors.fillInk, colors.text]);

@@ -59,5 +59,5 @@ test('at Small, "Start one" keeps its own line over four quick starts', async ()
   const shown = await tree("small");
   expect(headOf(shown)).not.toContain('"Start one"');
   expect(shown).toContain('"Start one"');
-  for (const minutes of [3, 5, 10, 25]) expect(shown).toContain(`"${minutes} min"`);
+  for (const minutes of [5, 10, 25, 45]) expect(shown).toContain(`"${minutes} min"`);
 });

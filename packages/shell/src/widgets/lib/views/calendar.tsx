@@ -7,9 +7,10 @@ import { instantOf, type Occurrence } from "../../../shared/calendar/index.ts";
 import { firstDayIndex, useClockPrefs } from "../../../shared/time/index.ts";
 import { useWidgetEnv } from "../../env.tsx";
 import { useCard, useRedacted } from "../../look.tsx";
-import { Grow, Head, Lab, Meta, Num, Private, Rule, Title, VRule, Words } from "../../parts.tsx";
+import { Grow, Head, Lab, Meta, Num, Private, Rule, Title, Words } from "../../parts.tsx";
 import type { WidgetSize } from "../../types.ts";
 import { clockText } from "../data.ts";
+import { WeekAgenda } from "./week-agenda.tsx";
 
 const startOf = (occurrence: Occurrence): number => instantOf(occurrence.start).getTime();
 
@@ -77,6 +78,7 @@ function MonthGrid({ now, cell }: { now: number; cell: number }) {
 
 export function CalendarWidget({ size }: { size: WidgetSize }) {
   const { hub, now, hour24 } = useWidgetEnv();
+  if (size === "wide") return <WeekAgenda />;
   const upcoming = (hub?.occurrences() ?? []).filter((each) => !each.event.allDay && startOf(each) + 60_000 > now);
   const next = upcoming[0] ?? null;
   const day = new Date(now);
@@ -97,33 +99,6 @@ export function CalendarWidget({ size }: { size: WidgetSize }) {
         <EventRows events={upcoming.slice(0, 3)} hour24={hour24} />
       </>
     );
-  if (size === "wide") {
-    const minutes = next ? Math.max(1, Math.round((startOf(next) - now) / 60_000)) : 0;
-    return (
-      <>
-        <Head left={<Lab>Up next</Lab>} right={<Meta>{`${upcoming.length} ahead`}</Meta>} />
-        <View style={{ flexDirection: "row", gap: SPACE.button, flex: 1, marginTop: SPACE.gap }}>
-          <View style={{ flexDirection: "column", width: 112 }}>
-            {next ? (
-              <Num
-                value={minutes > 99 ? String(Math.round(minutes / 60)) : String(minutes)}
-                unit={minutes > 99 ? "h" : "min"}
-                size={64}
-                weight={1 - Math.min(60, minutes) / 60}
-              />
-            ) : (
-              <Num value={String(day.getDate())} size={64} />
-            )}
-            <Lab>{next ? `to ${clockText(startOf(next), hour24)}` : weekday}</Lab>
-          </View>
-          <VRule margin={0} />
-          <View style={{ flex: 1 }}>
-            <EventRows events={upcoming.slice(0, 3)} hour24={hour24} />
-          </View>
-        </View>
-      </>
-    );
-  }
   return (
     <>
       <Head left={<Lab>{weekday}</Lab>} right={<Meta>{day.toLocaleDateString(undefined, { month: "short" })}</Meta>} />

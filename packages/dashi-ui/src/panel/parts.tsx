@@ -92,12 +92,14 @@ export function GlyphDisc({ glyph, onFill = false }: { glyph: string; onFill?: b
  * black, a shadow has nothing to darken.
  */
 export function InkFill({
+  testID,
   length,
   total,
   standing,
   radius,
   lifted = false,
 }: {
+  testID?: string;
   length: number;
   total: number;
   standing: boolean;
@@ -114,6 +116,7 @@ export function InkFill({
   return (
     <>
       <View
+        {...(testID ? { testID } : {})}
         style={{
           position: "absolute",
           ...along(rounded),

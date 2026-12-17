@@ -36,6 +36,7 @@ import {
 import { readBatteryDetails } from "../system/battery-details.ts";
 import { EnergyStore } from "../system/energy.ts";
 import { run } from "../system/exec.ts";
+import type { MonitorLights } from "../system/monitor-lights.ts";
 import { powerProfiles, shadowProfiles } from "../system/profiles.ts";
 import { type Nesting, standsIn } from "../system/stand-in.ts";
 import type { SystemStore } from "../system/store.ts";
@@ -54,6 +55,8 @@ export interface SharedStores {
   mixer?: AppMixer;
   /** The session's PipeWire watcher, which the levels follow (sound/apps/watch.ts). */
   pipewire?: PipeWireWatch;
+  /** The external screens Dashi dims over DDC/CI (Settings › Displays' brightness row). */
+  screens?: MonitorLights;
   /** Asks for a Wi-Fi network's password on its own sheet. */
   askWifiPassword(network: WifiNetwork): void;
 }

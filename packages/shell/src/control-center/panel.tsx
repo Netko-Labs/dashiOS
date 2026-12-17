@@ -13,7 +13,7 @@
  * knob the glass edge; embedded in Settings it is the window's card.
  */
 
-import { Frosted, SHADOW, useControlColors } from "@dashi/ui";
+import { Button, Frosted, glyphs, pill, SHADOW, SPACE, useControlColors } from "@dashi/ui";
 import { type KeyDownInfo, View, type ViewProps, type ViewStyle } from "@mirinjs/metal";
 import { useEffect, useState } from "react";
 import type { BluetoothStore } from "../bluetooth/store.ts";
@@ -22,12 +22,13 @@ import type { Laptop } from "../laptop/start.ts";
 import type { FlagsStore } from "../shared/control-center/index.ts";
 import { useGlassPanelEdge } from "../shared/glass/index.ts";
 import type { AppMixer, SoundStore } from "../sound/index.ts";
+import type { MonitorLights } from "../system/monitor-lights.ts";
 import type { SystemStore } from "../system/store.ts";
 import type { WifiStore } from "../wifi/store.ts";
 import type { WifiNetwork } from "../wifi/types.ts";
 import { type AppletTileSource, isAppletTile } from "./applet-tiles.ts";
 import { type ControlPage, isThere } from "./catalog.ts";
-import { useControls } from "./controls.tsx";
+import { type Controls, useControls } from "./controls.tsx";
 import type { DeviceStore } from "./devices.ts";
 import { frameOf, GRID, type Layout, moveItem, nextSize, pack, removeItem, shown } from "./layout.ts";
 import { type LayoutStore, useLayout } from "./layout-store.ts";
@@ -62,6 +63,10 @@ export interface ControlCenterProps {
   keepAwake?: KeepAwakeSource;
   /** The charge limit in percent now; null without one (the battery row's tick). */
   chargeLimit?: () => number | null;
+  /** The monitors Dashi dims over DDC/CI (the Display slider and page, CC-5). */
+  screens?: MonitorLights;
+  /** The screen it opened on: its Display slider dims that one. */
+  screen?: string;
   page: ControlPage;
   onPage: (page: ControlPage) => void;
   /** A network was picked on the Wi-Fi page. */
@@ -84,12 +89,33 @@ export interface ControlCenterProps {
 /** The panel's card: hung under the bar's right end (on glass, which fills it), or, embedded in Settings, in the page. */
 function panelStyle(embedded: boolean, surface: string, edge: ReturnType<typeof useGlassPanelEdge>): ViewStyle {
   return {
-    ...(embedded ? {} : { position: "absolute" as const, right: 8, top: 4 }),
     width: GRID.width,
     flexDirection: "column",
     borderRadius: GRID.radius,
     ...(embedded ? { padding: GRID.padding, backgroundColor: surface } : { shadow: SHADOW.xl, ...edge }),
   };
+}
+
+function editHandlers(draft: Layout | null, controls: Controls, setDraft: (next: Layout) => void) {
+  return draft
+    ? {
+        onRemove: (id: string) => setDraft(removeItem(draft, id)),
+        onResize: (id: string) => setDraft(nextSize(draft, id, controls.sizesOf(id))),
+        onMove: (id: string, over: string) => setDraft(moveItem(draft, id, over)),
+      }
+    : null;
+}
+
+function useRefresh(props: ControlCenterProps) {
+  const { page, embedded } = props;
+  useEffect(() => {
+    void props.devices.refresh();
+    void props.system.refresh("network");
+  }, [props.devices, props.system]);
+
+  useEffect(() => {
+    if (!embedded && page === "main") void props.sound.refresh();
+  }, [props.sound, embedded, page]);
 }
 
 export function ControlCenterPanel(props: ControlCenterProps) {
@@ -109,11 +135,7 @@ export function ControlCenterPanel(props: ControlCenterProps) {
   /** A page's rows by the keyboard (page-parts.tsx `usePageKeys`). */
   const { pageKeys, pageKey } = usePageKeys(page);
 
-  useEffect(() => {
-    void props.devices.refresh();
-    void props.system.refresh("network");
-  }, [props.devices, props.system]);
-
+  useRefresh(props);
   const layout = draft ?? saved;
   const here = (id: string): boolean => (isAppletTile(id) ? controls.applet(id) !== undefined : isThere(id, controls.snapshot));
   const placed = pack(shown(layout, here));
@@ -121,24 +143,16 @@ export function ControlCenterPanel(props: ControlCenterProps) {
 
   const openPage = (id: string, next: ControlPage): void => {
     const tile = placed.find((each) => each.id === id);
-    setOrigin(tile ? frameOf(tile) : null);
+    setOrigin(tile ? frameOf(tile, placed) : null);
     onPage(next);
   };
-
-  const editHandlers = draft
-    ? {
-        onRemove: (id: string) => setDraft(removeItem(draft, id)),
-        onResize: (id: string) => setDraft(nextSize(draft, id, controls.sizesOf(id))),
-        onMove: (id: string, over: string) => setDraft(moveItem(draft, id, over)),
-      }
-    : null;
 
   const key = (event: KeyDownInfo): void =>
     panelKey({ page, embedded, draft, focus, placed, controls, pageKey, onPage, onClose, setDraft, setFocus, openPage }, event);
 
   // Hung under the bar it wears regular glass; embedded, the window's ground.
   const Card = embedded ? View : GlassCard;
-  return (
+  const panel = (
     <Card
       occlude
       testID="control-center"
@@ -159,7 +173,7 @@ export function ControlCenterPanel(props: ControlCenterProps) {
           <ControlGrid
             placed={placed}
             focused={focus}
-            editing={editHandlers}
+            editing={editHandlers(draft, controls, setDraft)}
             renderTile={(tile, frame) => controls.render(tile, frame, editing, (next) => openPage(tile.id, next))}
           />
           {draft && <PanelEditor draft={draft} layout={props.layout} controls={controls} embedded={embedded} setDraft={setDraft} onClose={onClose} />}
@@ -167,7 +181,20 @@ export function ControlCenterPanel(props: ControlCenterProps) {
       )}
     </Card>
   );
+  if (embedded) return panel;
+  return (
+    <View style={{ position: "absolute", right: SPACE.m, top: SPACE.xs, alignItems: "center", gap: SPACE.button }}>
+      {panel}
+      {!draft && page === "main" && (
+        <Frosted level="regular" style={{ borderRadius: pill(EDIT_HEIGHT) }}>
+          <Button testID="cc-edit-controls" label="Edit controls" look="inks" glyph={glyphs.COMPOSE} onPress={() => setDraft(saved)} />
+        </Frosted>
+      )}
+    </View>
+  );
 }
+
+const EDIT_HEIGHT = 32;
 
 /** The panel's glass: regular (DE-4). */
 function GlassCard(props: ViewProps) {

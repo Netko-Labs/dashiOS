@@ -11,7 +11,8 @@ ExecStart=/usr/libexec/dashi/dashi-hardware serve
 # It writes firmware attributes, hwmon and the PCI root complex's config
 # space (the SMU), so it stays root; it is otherwise confined. Everything it
 # writes is under /sys (sysfs, the SMU's PCI config), plus /dev/hidraw* (the
-# Slash bar) and its state directory; everything else is read-only or hidden.
+# Slash bar), /dev/i2c-* (external monitors' DDC/CI) and its state directory;
+# everything else is read-only or hidden.
 # This unit scores 1.4 on `systemd-analyze security` (scripts/check-units.ts holds it
 # at 5.0 or better). ProtectKernelTunables makes /sys read-only, and
 # ReadWritePaths opens again only the subtrees below. The two capabilities
@@ -46,9 +47,11 @@ SystemCallArchitectures=native
 SystemCallFilter=@system-service
 SystemCallFilter=~@privileged @resources
 CapabilityBoundingSet=CAP_SYS_RAWIO CAP_DAC_OVERRIDE
-# The Slash bar's /dev/hidraw nodes, and nothing else.
+# The Slash bar's /dev/hidraw nodes and the monitors' /dev/i2c-* (i2c-dev,
+# loaded by modules-load.d/dashi-hardware.conf), and nothing else.
 DevicePolicy=closed
 DeviceAllow=char-hidraw rw
+DeviceAllow=char-i2c rw
 Restart=on-failure
 RestartSec=2s
 

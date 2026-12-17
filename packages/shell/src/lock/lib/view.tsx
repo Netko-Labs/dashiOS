@@ -76,8 +76,6 @@ export interface LockViewProps {
   solid: string | null;
   /** A person's photo by night: dimmed a fifth (LK-1). */
   dim: boolean;
-  /** A person's photo: a breath of glass behind the words (D995). */
-  breath: boolean;
   /** The screen the person was on: you, the cards and the live card at rest. */
   main: boolean;
   /** The sign-in shows here while reaching. */
@@ -148,12 +146,10 @@ export function LockView(props: LockViewProps) {
 }
 
 /** The date at rest, `dateAbove` over the clock (Inter SemiBold 18 / 22). */
-function RestDate({ width, height, frame, colors, day, breath }: LockViewProps) {
+function RestDate({ width, height, frame, colors, day }: LockViewProps) {
   return (
-    <View
-      style={{ position: "absolute", left: 0, width, top: restPlaces(height).date - (breath ? rest.breath.y : 0), alignItems: "center", opacity: frame.rest }}
-    >
-      <Breath on={breath} testID="lock-breath-date">
+    <View style={{ position: "absolute", left: 0, width, top: restPlaces(height).date - rest.breath.y, alignItems: "center", opacity: frame.rest }}>
+      <Breath on testID="lock-breath-date">
         <Text style={{ fontSize: TYPE.panel.title.size, lineHeight: TYPE.panel.title.line, fontWeight: WEIGHT.semibold, color: colors.ink }}>{day}</Text>
       </Breath>
     </View>
@@ -204,7 +200,7 @@ function Foot(props: LockViewProps & { clock: ClockPlace; clockWidth: number }) 
             opacity: frame.rest,
           }}
         >
-          <Breath on={props.breath} testID="lock-breath-weather">
+          <Breath on testID="lock-breath-weather">
             <WeatherView words={content.weather} colors={colors} mode={mode} face={props.display} />
           </Breath>
         </View>
@@ -224,16 +220,16 @@ function Foot(props: LockViewProps & { clock: ClockPlace; clockWidth: number }) 
 }
 
 /**
- * You: at the foot at rest (the face 40, the name, one line), rising to the middle with the field. Over a person's
- * photo, at rest, the name and the line share one breath; reaching, the frost is behind them and the line fades alone.
+ * You: at the foot at rest (the face 40, the name, one line), rising to the middle with the field.
+ * At rest, the name and the line share one breath; reaching, the frost is behind them and the line fades alone.
  */
-function You({ width, height, frame, colors, display, you, signIn, breath }: LockViewProps) {
+function You({ width, height, frame, colors, display, you, signIn }: LockViewProps) {
   const t = signIn ? frame.you : 0;
   const face = lerp(rest.face, reach.face, t);
   const top = lerp(restPlaces(height).face, reachPlaces(height).face, t);
   const nameGap = lerp(rest.nameGap, reach.nameGap, t);
   const lineTop = top + face + nameGap + TYPE.heading.line + rest.lineGap;
-  const plate = breath && !frame.frosted;
+  const plate = !frame.frosted;
   const line = <Text style={{ fontSize: TYPE.body.size, lineHeight: TYPE.body.line, color: colors.ink, textAlign: "center" }}>{you.restLine}</Text>;
   return (
     <>

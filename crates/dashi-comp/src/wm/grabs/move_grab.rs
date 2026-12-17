@@ -273,6 +273,11 @@ impl PointerGrab<Dashi> for MoveSurfaceGrab {
     }
 
     fn unset(&mut self, data: &mut Dashi) {
+        // However the drag ended, X11 hears where the window is now: its app
+        // places menus by it, which otherwise opened on the screen it left.
+        if let Some(at) = data.space.element_location(&self.window) {
+            crate::wm::actions::x11_follow(&self.window, at);
+        }
         data.held = None;
         data.held_reframed = false;
         data.edge_hold.end();

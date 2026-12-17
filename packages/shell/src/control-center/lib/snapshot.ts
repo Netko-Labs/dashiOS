@@ -21,9 +21,11 @@ import type { Laptop } from "../../laptop/start.ts";
 import { keyboardLight, type LaptopSnapshot, lightLabel } from "../../laptop/store.ts";
 import type { ModeSnapshot } from "../../power/modes/store.ts";
 import { type FlagsStore, useFlags } from "../../shared/control-center/index.ts";
+import type { SoundStore } from "../../sound/index.ts";
+import type { MonitorLights, ScreenLight } from "../../system/monitor-lights.ts";
 import { type SystemStore, useSystem } from "../../system/store.ts";
 import type { ControlSnapshot } from "../catalog.ts";
-import { type DeviceStore, useDevices } from "../devices.ts";
+import { BUILT_IN, type DeviceStore, type DimmableScreen, useDevices } from "../devices.ts";
 
 const NONE = { subscribe: () => () => {}, getSnapshot: () => null };
 
@@ -34,6 +36,7 @@ function useStore<T>(store: { subscribe: (listener: () => void) => () => void; g
 
 export interface SnapshotSources {
   devices: DeviceStore;
+  sound?: SoundStore;
   flags: FlagsStore;
   system: SystemStore;
   bluetooth: BluetoothStore;
@@ -46,12 +49,26 @@ export interface SnapshotSources {
   media?: NowPlayingSource;
   /** Keep Awake (keepawake/); without it there is no Keep Awake tile. */
   keepAwake?: KeepAwakeSource;
+  /** The monitors Dashi dims over DDC/CI; without it, the built-in screen alone. */
+  screens?: MonitorLights;
+  /** The screen Control Center opened on: its Display slider dims that one. */
+  screen?: string;
+}
+
+/** The screens Dashi can dim, the one Control Center is on first; the built-in one when it has a backlight. */
+function dimmable(builtIn: number | null, lights: readonly ScreenLight[], here: string | undefined): DimmableScreen[] {
+  const all: DimmableScreen[] = [
+    ...(builtIn === null ? [] : [{ ...BUILT_IN, level: builtIn }]),
+    ...lights.map((light) => ({ id: light.connector, name: light.name, level: light.level })),
+  ];
+  const first = all.find((screen) => screen.id === here) ?? all[0];
+  return first ? [first, ...all.filter((screen) => screen !== first)] : [];
 }
 
 /** The player Control Center reads and drives (CC-7): the widgets' `Media`. */
 export interface NowPlayingSource {
   subscribe(listener: () => void): () => void;
-  getSnapshot(): { title: string; artist: string; name: string; playing: boolean; art: string } | null;
+  getSnapshot(): { title: string; artist: string; name: string; playing: boolean; art: string; length?: number; position?: number; positionAt?: number } | null;
   command(member: "PlayPause" | "Next" | "Previous"): Promise<void>;
   /** Brings the player's window forward. */
   raise?(): Promise<void>;
@@ -61,7 +78,15 @@ export interface NowPlayingSource {
 export function nowPlaying(playing: ReturnType<NowPlayingSource["getSnapshot"]>): ControlSnapshot["playing"] {
   if (!playing) return null;
   const cover = playing.art.startsWith("file://") ? decodeURIComponent(playing.art.slice("file://".length)) : null;
-  return { title: playing.title, detail: [playing.artist, playing.name].filter((part) => part !== "").join(" · "), playing: playing.playing, cover };
+  const { length, position, positionAt } = playing;
+  const timeline = length && length > 0 && position !== undefined && positionAt !== undefined ? { timeline: { length, position, positionAt } } : {};
+  return {
+    ...timeline,
+    title: playing.title,
+    detail: [playing.artist, playing.name].filter((part) => part !== "").join(" · "),
+    playing: playing.playing,
+    cover,
+  };
 }
 
 /** The graphics tile's words, as the laptop row had them. */
@@ -96,16 +121,21 @@ export function useControlSnapshot(sources: SnapshotSources): ControlSnapshot {
   const light = machine?.laptop ? keyboardLight(machine) : null;
   const limit = sources.chargeLimit?.() ?? null;
   const mirror = useMirror(sources.mirror);
+  const output = useStore(sources.sound ?? null)?.outputs.find((item) => item.current)?.label;
   const playing = useStore(sources.media ?? null);
   const awake = useStore<KeepAwakeSnapshot>(sources.keepAwake ?? null);
   const now = useCountdownNow(awake?.until ?? null);
+  const screens = dimmable(devices.brightness, useStore(sources.screens ?? null) ?? [], sources.screen);
   return {
     wifi: devices.wifi,
     network: network ? (network.kind === "wifi" ? { kind: "wifi", ssid: network.ssid, bars: network.bars } : network) : null,
     bluetooth: devices.bluetooth,
     bluetoothDevice: bluetooth?.mine.find((device) => device.connected)?.name ?? null,
-    brightness: devices.brightness,
+    // The screen it is on when Dashi dims that one, else the built-in screen, else the first monitor it dims (CC-5).
+    brightness: screens[0]?.level ?? null,
+    ...(screens.length > 0 ? { screens } : {}),
     volume: devices.volume,
+    ...(output ? { output } : {}),
     dnd: flags.dnd,
     dark: flags.dark,
     night: flags.night,

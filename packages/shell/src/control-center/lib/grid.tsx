@@ -109,7 +109,7 @@ export function ControlGrid({
       style={{ position: "relative", height: gridHeight(placed), width: GRID.width - 2 * GRID.padding }}
     >
       {placed.map((tile) => {
-        const frame = frameOf(tile);
+        const frame = frameOf(tile, placed);
         return (
           <TileFrame key={tile.id} frame={frame} focused={focused === tile.id} radius={TILE.radius}>
             {renderTile(tile, frame)}
@@ -118,7 +118,13 @@ export function ControlGrid({
         );
       })}
       {/* After every tile and ring: the marks are drawn last, so nothing in the grid covers one. */}
-      {editing && placed.map((tile) => <RemoveMark key={`remove:${tile.id}`} id={tile.id} frame={frameOf(tile)} onRemove={editing.onRemove} />)}
+      {editing &&
+        placed.map((tile) => {
+          const frame = frameOf(tile, placed);
+          // Leave a flat slider's heading clear. Its remove mark belongs to the track.
+          const mark = frame.height === TILE.sliderRow ? { ...frame, top: frame.top + TILE.sliderRow - TILE.flatBar } : frame;
+          return <RemoveMark key={`remove:${tile.id}`} id={tile.id} frame={mark} onRemove={editing.onRemove} />;
+        })}
     </View>
   );
 }

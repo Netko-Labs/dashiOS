@@ -23,6 +23,8 @@ export interface Output {
   scale: number;
   /** Which screen it is across ports and sessions (display-config's `identityOf`): what a window's memory names. */
   identity?: string;
+  /** The main display (Settings › Displays): an app's first window opens on it (D1630). */
+  primary?: boolean;
 }
 
 /** A drag target: the pointer in `area` aims the window at `frame`. */

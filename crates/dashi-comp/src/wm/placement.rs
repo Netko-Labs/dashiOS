@@ -165,8 +165,10 @@ impl Dashi {
             self.agent.away.wake(id, std::time::Instant::now());
         }
         if let Some(x11) = window.x11_surface() {
+            // Its own area, below the title bar Dashi draws: X11 places its menus from it.
+            let bar = super::geometry::bar_of(self, &window);
             let size = window.geometry().size;
-            let _ = x11.configure(Rectangle::new(at, size));
+            let _ = x11.configure(Rectangle::new((at.x, at.y + bar).into(), size));
         }
         if space == current
             && let Some(surface) = toplevel_surface(&window)

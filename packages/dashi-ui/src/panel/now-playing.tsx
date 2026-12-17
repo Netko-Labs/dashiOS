@@ -23,11 +23,13 @@ export interface NowPlayingLook {
   /** "Harbour Lights · Helium": the artist and the player. */
   detail: string;
   playing: boolean;
+  progress?: number;
   /** The cover as a local file; null without one. */
   cover: string | null;
 }
 
 export interface NowPlayingGlyphs {
+  previous?: string;
   play: string;
   pause: string;
   next: string;
@@ -41,12 +43,14 @@ export function NowPlayingTile({
   onOpen,
   onPlayPause,
   onNext,
+  onPrevious,
 }: {
   look: NowPlayingLook;
   glyphs: NowPlayingGlyphs;
   onOpen: () => void;
   onPlayPause: () => void;
   onNext: () => void;
+  onPrevious?: () => void;
 }) {
   const colors = useControlColors();
   const sleeve = { width: NOW_PLAYING.sleeve, height: NOW_PLAYING.sleeve, borderRadius: RADIUS.card } as const;
@@ -81,12 +85,22 @@ export function NowPlayingTile({
         <Text numberOfLines={1} style={{ fontSize: TYPE.panel.detail.size, lineHeight: TYPE.panel.detail.line, color: colors.muted }}>
           {look.detail}
         </Text>
+        {look.progress !== undefined && (
+          <View testID="cc-track-progress" style={{ height: SPACE.xxs, marginTop: SPACE.xs, backgroundColor: colors.well, flexDirection: "row" }}>
+            <View style={{ flex: look.progress, backgroundColor: colors.on }} />
+            <View style={{ flex: 1 - look.progress }} />
+          </View>
+        )}
       </View>
+      {onPrevious && glyphs.previous && (
+        <GlyphButton testID={`${look.testID}-previous`} glyph={glyphs.previous} label="Previous" size="regular" onPress={onPrevious} />
+      )}
       <GlyphButton
         testID={`${look.testID}-play`}
         glyph={look.playing ? glyphs.pause : glyphs.play}
         label={look.playing ? "Pause" : "Play"}
         size="large"
+        filled
         onPress={onPlayPause}
       />
       <GlyphButton testID={`${look.testID}-next`} glyph={glyphs.next} label="Next" size="large" onPress={onNext} />

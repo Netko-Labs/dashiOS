@@ -91,14 +91,15 @@ for (const mode of ["light", "dark"] as const) {
   });
 }
 
-test("over a person's photo a breath of the lock's glass sits behind its words; over Dashi's own wallpapers none", async () => {
+test("the lock backs its words with glass over personal photos and Yuzu prints", async () => {
   run = await renderLock({ look: { photo: true } });
   expect(run.root.nodeId("lock-breath-date")).toBeDefined();
   // Your name and the line share one breath.
   expect(run.root.nodeId("lock-breath-you")).toBeDefined();
   run.unmount();
   run = await renderLock();
-  expect(run.root.nodeId("lock-breath-date")).toBeUndefined();
+  expect(run.root.nodeId("lock-breath-date")).toBeDefined();
+  expect(run.root.nodeId("lock-breath-you")).toBeDefined();
 });
 
 test("the lock's time pads its hours in 24-hour time", () => {

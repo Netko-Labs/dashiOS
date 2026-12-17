@@ -20,6 +20,7 @@ export const GLYPH_BUTTON = {
   small: { target: 18, glyph: 10 },
   large: { target: 28, glyph: 14 },
   inks: { target: 30, glyph: 13 },
+  voice: { target: 42, glyph: 19 },
   edge: 1,
 } as const;
 
@@ -30,8 +31,8 @@ export interface GlyphButtonProps {
   label: string;
   onPress: () => void;
   testID: string;
-  /** The window look's sizes; the inks look is always 30. */
-  size?: "regular" | "small" | "large";
+  /** The window look's sizes; the inks look uses 30 or the larger voice controls. */
+  size?: "regular" | "small" | "large" | "voice";
   /** Filled as a button that goes ahead: `primary` in ink (Stop), `agent` in the agents' shiso (the conversation's Send). */
   tone?: "primary" | "agent";
   /** A disc under it at rest (the track's grey): a ✕ on a card. */
@@ -108,14 +109,14 @@ function WindowGlyphButton({
   );
 }
 
-/** The inks look: round, 30 (60 wide), a hairline ring at rest or the card's fill; the glyph in ink or on the fill. */
-function InksGlyphButton({ glyph, label, onPress, testID, filled, disabled, focusable = true, focused, inks, wide }: GlyphButtonProps) {
+/** The inks look: round, 30 (60 wide) or 42 for voice, a hairline ring at rest or the card's fill; the glyph in ink or on the fill. */
+function InksGlyphButton({ glyph, size, label, onPress, testID, filled, disabled, focusable = true, focused, inks, wide }: GlyphButtonProps) {
   const colors = useColors();
   const dark = useDark();
   const { focusRing } = colors;
   const c = inks ?? inksButtonColors(colors, dark);
   const state = useControlState({ disabled, focused });
-  const m = GLYPH_BUTTON.inks;
+  const m = size === "voice" ? GLYPH_BUTTON.voice : GLYPH_BUTTON.inks;
   const rest = filled ? c.fill : CLEAR;
   return (
     <View

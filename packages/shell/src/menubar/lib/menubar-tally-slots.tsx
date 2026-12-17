@@ -10,7 +10,8 @@
 import { SPACE, TYPE, useBarItemColors, useColors, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { colourOf, glyph, isGlyphName, useWidgetColours } from "../../shared/inks/index.ts";
-import { type OnAirItem, onAirWords, type TallyView, useSecondTick, useTally } from "../../tally/index.ts";
+import { useSecondTick } from "../../shared/time/index.ts";
+import { type OnAirItem, onAirWords, type TallyView, useTally } from "../../tally/index.ts";
 import type { StatusSlot } from "./menubar-status.tsx";
 
 /** Standby glyphs shown before the rest fold into "+n". */

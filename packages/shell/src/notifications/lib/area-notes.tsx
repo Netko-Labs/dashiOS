@@ -4,7 +4,7 @@
  * each group with one; and at the foot, how long the list keeps them.
  */
 
-import { Button, CLOSE, GlyphButton, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { Button, CLOSE, Frosted, GlyphButton, RADIUS, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useMemo, useState } from "react";
 import { controlFlags, useFlags } from "../../shared/control-center/index.ts";
@@ -27,7 +27,11 @@ export function AreaHeader({ store }: { store: NotificationStore }) {
   const { dnd } = useFlags(flags);
   const colors = useColors();
   return (
-    <View testID="nc-header" style={{ flexDirection: "row", alignItems: "center", gap: AREA_HEAD.gap, paddingHorizontal: SPACE.xs }}>
+    <Frosted
+      level="regular"
+      testID="nc-header"
+      style={{ flexDirection: "row", alignItems: "center", gap: AREA_HEAD.gap, padding: SPACE.xs, paddingLeft: SPACE.button, borderRadius: RADIUS.inkCard }}
+    >
       <View style={{ flex: 1 }}>
         <Text numberOfLines={1} style={{ fontSize: AREA_HEAD.title, fontWeight: WEIGHT.semibold, color: colors.text }}>
           Notifications
@@ -43,7 +47,7 @@ export function AreaHeader({ store }: { store: NotificationStore }) {
         accessibilityLabel={dnd ? "Focus is on" : "Focus is off"}
       />
       {history.length > 0 ? <Button testID="nc-clear-all" label="Clear all" look="inks" size="small" onPress={() => store.remove()} /> : null}
-    </View>
+    </Frosted>
   );
 }
 
@@ -53,9 +57,13 @@ export function AreaFoot({ store }: { store: NotificationStore }) {
   const colors = useColors();
   if (history.length === 0) return null;
   return (
-    <View testID="nc-foot" style={{ alignItems: "center", paddingTop: SPACE.xxs }}>
+    <Frosted
+      level="regular"
+      testID="nc-foot"
+      style={{ alignSelf: "center", paddingHorizontal: SPACE.m, paddingVertical: SPACE.s, borderRadius: RADIUS.inkCard }}
+    >
       <Text style={{ fontSize: TYPE.secondary.size, color: colors.textMuted }}>Older notifications are kept for 7 days</Text>
-    </View>
+    </Frosted>
   );
 }
 

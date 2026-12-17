@@ -76,7 +76,7 @@ export class Asking {
     saying.add(text);
   }
 
-  async ask(words: string, language?: string): Promise<void> {
+  async ask(words: string, language?: string, typed = false): Promise<void> {
     const { host } = this;
     this.abort();
     const controller = new AbortController();
@@ -87,6 +87,7 @@ export class Asking {
     const answer = await host.asker
       .ask(words, controller.signal, {
         language,
+        ...(typed ? { typed: true } : {}),
         say: (text) => live() && this.say(words, text),
         step: (title) => {
           if (!live()) return;

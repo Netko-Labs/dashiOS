@@ -109,7 +109,6 @@ export function LockScreen(props: LockScreenProps) {
           frost={screen.frost}
           solid={look.reduceTransparency ? LOCK_CLOCK.solid[screen.light ? "black" : "milk"] : null}
           dim={look.photo && mode === "dark"}
-          breath={look.photo}
           main={props.main}
           signIn={here}
           content={content.shown}

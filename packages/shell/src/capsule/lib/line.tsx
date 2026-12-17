@@ -9,6 +9,7 @@ import { CHECK, CLOSE, pill, SHADOW, SPACE } from "@dashi/ui";
 import { Svg, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import type { Cell, DictationCommand, DictationState } from "../../shared/pill/index.ts";
+import { HandsFreeLine } from "./hands-free-line.tsx";
 import { CAPSULE, type CapsuleColours } from "./measures.ts";
 import { charsIn, head, tail } from "./model.ts";
 import { Button, Dots, Line, Separator } from "./parts.tsx";
@@ -127,19 +128,16 @@ export function DictationLine({
     case "opening":
       // The microphone is not open yet: never drawn as listening.
       return <Dots level={null} color={colours.text} dim />;
+    case "paused":
+      return <HandsFreeLine state={state} send={send} {...common} />;
     case "listening": {
+      if (state.handsFree) return <HandsFreeLine state={state} send={send} {...common} />;
       const heard = tail(state.text, chars);
       return (
         <>
           <Dots level={still ? null : level} color={colours.text} />
-          {heard !== "" ? (
-            <Line color={colours.text}>{heard}</Line>
-          ) : (
-            <Line color={colours.soft}>{head(state.hint ?? (state.handsFree ? "Hands-free" : "Listening"), chars)}</Line>
-          )}
+          {heard !== "" ? <Line color={colours.text}>{heard}</Line> : <Line color={colours.soft}>{head(state.hint ?? "Listening", chars)}</Line>}
           {state.profile && <Profile name={state.profile} colours={colours} send={send} />}
-          {state.handsFree && <Separator color={colours.text} />}
-          {state.handsFree && <Button label="Done" square colours={colours} onPress={() => send({ do: "finish" })} />}
         </>
       );
     }

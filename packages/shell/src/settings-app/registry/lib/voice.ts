@@ -136,6 +136,22 @@ export const VOICE_ROWS = [
     kind: "switch",
   },
   {
+    id: "voice/glow",
+    glyph: SPARK,
+    title: "Edge light",
+    detail: "Adjust the glow around the screen during a conversation.",
+    keywords: ["intensity", "brightness", "glow"],
+    kind: "value",
+  },
+  {
+    id: "voice/large-captions",
+    glyph: TEXT,
+    title: "Large captions",
+    detail: "Make your words and Dashi’s replies easier to read from a distance.",
+    keywords: ["subtitles", "text size", "voice"],
+    kind: "switch",
+  },
+  {
     id: "voice/dictation-key",
     glyph: KEYBOARD,
     title: "Dictation key",

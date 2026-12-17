@@ -29,7 +29,7 @@
 import { type PointerInfo, Svg, Text, View } from "@mirinjs/metal";
 import { useControlState } from "../control-state.tsx";
 import { useFocusGap } from "../frosted.tsx";
-import { CHECK } from "../glyphs.ts";
+import { CHECK, CHEVRON_RIGHT } from "../glyphs.ts";
 import { type ControlPalette, ON_COLOUR, OPACITY, pill, type RistrettoName, SPACE, TYPE, toneOf, useDark, useWordsAndShapes, WEIGHT } from "../theme/index.ts";
 import { useControlColors } from "./colors.ts";
 import { pressInset, usePressWeight } from "./motion.ts";
@@ -59,9 +59,10 @@ export const TILE = {
   chipRadius: 10,
   bar: 8,
   /** A flat slider's bar under its name, a pill. */
-  flatBar: 36,
+  flatBar: 48,
+  sliderRow: 78,
   /** A flat slider's glyph. */
-  flatGlyph: 16,
+  flatGlyph: 18,
   /** Where a standing slider's level and glyph sit from its ends. */
   levelTop: SPACE.inset,
   glyphBottom: SPACE.gap,
@@ -200,9 +201,12 @@ export function WideTile({ look, onToggle, onOpen }: { look: TileLook } & TilePr
         <KnobTick testID={`${look.testID}-knob`} on={look.on} colors={colors} dark={dark} />
       </View>
       <View style={{ flex: 1, flexDirection: "column", minWidth: 0, overflow: "hidden" }}>
-        <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, lineHeight: TYPE.body.line, fontWeight: WEIGHT.semibold, color: colors.text }}>
-          {look.title}
-        </Text>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, lineHeight: TYPE.body.line, fontWeight: WEIGHT.semibold, color: colors.text }}>
+            {look.title}
+          </Text>
+          {onOpen && <Svg markup={CHEVRON_RIGHT} size={SPACE.gap} color={colors.muted} />}
+        </View>
         {look.detail !== null && (
           <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.xs }}>
             {look.detailGlyph !== undefined && (
@@ -265,7 +269,7 @@ export function RoundTile({ look, onToggle, onOpen }: { look: TileLook } & TileP
         <Svg markup={look.glyph} size={TILE.glyph} color={knob.glyph} />
         <KnobTick testID={`${look.testID}-knob`} on={look.on} colors={colors} dark={dark} />
       </View>
-      <View style={{ alignSelf: "stretch", flexDirection: "column", alignItems: "center" }}>
+      <View testID={`${look.testID}-label`} onPress={onOpen} style={{ alignSelf: "stretch", flexDirection: "column", alignItems: "center" }}>
         <Text
           numberOfLines={1}
           style={{ fontSize: TYPE.panel.micro.size, lineHeight: TILE.round.line, fontWeight: WEIGHT.semibold, color: colors.text, textAlign: "center" }}

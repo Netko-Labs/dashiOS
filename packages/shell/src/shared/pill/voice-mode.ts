@@ -11,7 +11,7 @@ export type VoiceModeState =
   /** v-01. The Dashi key is down, not yet a hold. */
   | { phase: "key-down" }
   /** v-02. Listening: everything heard so far. `answering` while the words will answer an ask (v-07, v-10). */
-  | { phase: "listening"; text: string; answering: boolean }
+  | { phase: "listening"; text: string; answering: boolean; until?: number }
   /** v-03. The key came up: what was heard, while the assistant thinks. Nothing has run yet: Cancel and "Type it instead" show here. */
   | { phase: "heard"; text: string }
   /** v-05, v-20. The assistant runs step `index` (from 0) of `of`; `of` is 0 when it works in a loop and the count is not known. `task` is "" then: Stop stops the voice loop. */
@@ -19,7 +19,7 @@ export type VoiceModeState =
   /** v-11, v-19. Dashi speaks: the sentence's words and the one being said (`at`, -1 before the first). `full` is for a screen reader and the card. */
   | { phase: "answer"; words: readonly string[]; at: number; full: string }
   /** Nothing is said or heard, and the conversation is still open: what is said next continues it. A quiet line, not a new surface. */
-  | { phase: "open" }
+  | { phase: "open"; mode?: "paused" | "typing" }
   /** v-12. It is done: one line, then idle at `until`. */
   | { phase: "done"; line: string; until: number }
   /** v-18. Stopped by the person. */

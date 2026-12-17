@@ -9,6 +9,7 @@ import {
   manifestJson,
   parseManifest,
   parsePermission,
+  parseWhen,
   permissionName,
   permissionTitle,
   widens,
@@ -96,6 +97,16 @@ test("when: every condition holds, a list is any of, a trailing * is a prefix", 
   expect(fits({ vendor: ["ASUSTeK COMPUTER INC."] }, {})).toBe(false);
   expect(describeWhen({ vendor: ["ASUSTeK COMPUTER INC."], laptop: true })).toBe("ASUSTeK COMPUTER INC. laptops");
   expect(describeWhen(undefined)).toBe("Any computer");
+});
+
+test("when.monitor: a connected monitor's make, on any computer; unknown monitors are no match", () => {
+  const when = parseWhen({ monitor: "ASUS" });
+  expect(when).toEqual({ monitor: ["ASUS"] });
+  const desk = { vendor: "Micro-Star International Co., Ltd.", laptop: false, monitors: ["ASUS", "DEL"] };
+  expect(fits({ monitor: ["ASUS"] }, desk)).toBe(true);
+  expect(fits({ monitor: ["LG*"] }, desk)).toBe(false);
+  expect(fits({ monitor: ["ASUS"] }, { vendor: "LENOVO" })).toBe(false);
+  expect(describeWhen({ monitor: ["ASUS"] })).toBe("ASUS monitors");
 });
 
 test("versions order as semver, and the dashi range is checked", () => {

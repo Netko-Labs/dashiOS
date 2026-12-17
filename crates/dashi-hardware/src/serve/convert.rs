@@ -1,5 +1,5 @@
-//! Translating between the wire and the machine: errors, `SetSlash` values,
-//! and the knob values of a `SetMany`.
+//! Translating between the wire and the machine: errors, `SetSlash` and
+//! `SetDisplay` values, and the knob values of a `SetMany`.
 
 use std::collections::HashMap;
 
@@ -48,6 +48,23 @@ pub(super) fn slash_change(values: &HashMap<String, OwnedValue>) -> fdo::Result<
         change.put(key, input).map_err(fdo::Error::InvalidArgs)?;
     }
     Ok(change)
+}
+
+/// The controls a `SetDisplay` asks for, keys in sorted order: each a
+/// number (a boolean is 1 or 0); which numbers a control takes is the
+/// monitor's to say, checked by `Monitors::set`.
+pub(super) fn display_values(
+    values: &HashMap<String, OwnedValue>,
+) -> fdo::Result<Vec<(String, i64)>> {
+    let mut keys: Vec<&String> = values.keys().collect();
+    keys.sort();
+    keys.into_iter()
+        .map(|key| match slash_input(&values[key]) {
+            Some(Input::Int(n)) => Ok((key.clone(), n)),
+            Some(Input::Bool(b)) => Ok((key.clone(), i64::from(b))),
+            _ => Err(fdo::Error::InvalidArgs(format!("{key}: expected a number"))),
+        })
+        .collect()
 }
 
 /// One `SetSlash` value: a boolean, an integer of any width, or a string.

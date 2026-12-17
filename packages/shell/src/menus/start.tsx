@@ -45,6 +45,7 @@ function sharedStores(options: MenusOptions, stores: Stores): Menus["shared"] {
     audio: stores.audio,
     ...(options.mixer ? { mixer: options.mixer } : {}),
     ...(options.pipewire ? { pipewire: options.pipewire } : {}),
+    ...(options.screens ? { screens: options.screens } : {}),
     // The popover is not up when Settings asks, so there is nothing to close first.
     askWifiPassword: (network) => stores.passwords.ask(network),
   };

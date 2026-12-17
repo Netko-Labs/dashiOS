@@ -227,6 +227,7 @@ export { titleFace, useTitleFace } from "./title-face.ts";
 export { TITLE_TAB, TitleTab, TitleTabMore, type TitleTabProps } from "./title-tab.tsx";
 export { ToolbarButton } from "./toolbar-button.tsx";
 export { TOOLTIP_DELAY_MS, type Tooltip, TooltipLayer, tooltipOrigin, useTooltip, useWindowLayer } from "./tooltip.tsx";
+export { type WeekDay, WeekStrip } from "./week-strip.tsx";
 export {
   AppWindow,
   type AppWindowProps,

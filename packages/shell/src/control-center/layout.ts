@@ -8,14 +8,14 @@
  * - **round** 1 × 1: the glyph with a word under it.
  * - **wide** 2 × 1: a knob and the label (the knob toggles, the label opens the page).
  * - **tall** 1 × 3 and **flat** 4 × 1: a slider standing or lying; two tall
- *   ones side by side are the pair the default layout has.
+ *   ones fit side by side. A flat Display or Sound row also fits its heading.
  *
  * A control whose hardware or applet isn't there keeps its place in the
  * order but isn't packed, so it leaves no gap and comes back where it was.
  */
 
 import { isRecord } from "@dashi/shape";
-import { type Direction, RADIUS, SPACE } from "@dashi/ui";
+import { type Direction, RADIUS, SPACE, TILE } from "@dashi/ui";
 
 export const TILE_SIZES = ["round", "wide", "tall", "flat"] as const;
 export type TileSize = (typeof TILE_SIZES)[number];
@@ -110,19 +110,29 @@ function wholeRows(placed: Placed[], columns: number): Placed[] {
 /** Rows the placed tiles take. */
 export const rowCount = (placed: readonly Placed[]): number => Math.max(0, ...placed.map((tile) => tile.row + tile.rows));
 
+/** Flat controls have room for a label above the 48 point track. The battery and player remain one normal row. */
+function extraHeight(placed: readonly Placed[], before: number): number {
+  return (
+    placed.filter((tile) => tile.row < before && tile.size === "flat" && tile.id !== "battery" && tile.id !== "nowplaying").length * (TILE.sliderRow - GRID.row)
+  );
+}
+
 /** The grid's height in points. */
 export const gridHeight = (placed: readonly Placed[]): number => {
   const rows = rowCount(placed);
-  return rows === 0 ? 0 : rows * GRID.row + (rows - 1) * GRID.gap;
+  return rows === 0 ? 0 : rows * GRID.row + (rows - 1) * GRID.gap + extraHeight(placed, rows);
 };
 
 /** Where a placed tile is drawn, in points from the grid's top left. */
-export function frameOf(tile: Pick<Placed, "col" | "row" | "cols" | "rows">): { left: number; top: number; width: number; height: number } {
+export function frameOf(
+  tile: Pick<Placed, "col" | "row" | "cols" | "rows">,
+  placed: readonly Placed[] = [],
+): { left: number; top: number; width: number; height: number } {
   return {
     left: tile.col * (COLUMN + GRID.gap),
-    top: tile.row * (GRID.row + GRID.gap),
+    top: tile.row * (GRID.row + GRID.gap) + extraHeight(placed, tile.row),
     width: tile.cols * COLUMN + (tile.cols - 1) * GRID.gap,
-    height: tile.rows * GRID.row + (tile.rows - 1) * GRID.gap,
+    height: tile.rows * GRID.row + (tile.rows - 1) * GRID.gap + extraHeight(placed, tile.row + tile.rows) - extraHeight(placed, tile.row),
   };
 }
 
@@ -215,7 +225,7 @@ export function moveToward(layout: Layout, placed: readonly Placed[], id: string
 /** The shown tile under a point of the grid (points from its top left), or null between tiles. */
 export function tileAt(placed: readonly Placed[], x: number, y: number): string | null {
   const hit = placed.find((tile) => {
-    const frame = frameOf(tile);
+    const frame = frameOf(tile, placed);
     return x >= frame.left && x < frame.left + frame.width && y >= frame.top && y < frame.top + frame.height;
   });
   return hit?.id ?? null;
