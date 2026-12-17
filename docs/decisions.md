@@ -14473,3 +14473,17 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** After a restart of the shell alone, a shorter row grows to the
   saved count. Names can shift if the rows had different lengths.
 - **Undo** Save a count per screen identity.
+
+### D1650. [share-picker] An app that keeps asking after a no is refused without a picker
+
+- **Date** 2026-12-16, branch `v10/share-limit`.
+- **Choice** A share request within 1.5 s of the person's no, or of a
+  request refused for it, opens no picker. Three noes within a minute refuse
+  every request for a minute. A choice starts afresh, and a picker its asker
+  closed does not count.
+- **Why** T3 Code asked up to four times a second after being refused, and
+  each ask could bring the picker back. The owner asked for a limit.
+- **Cost** The wlr portal does not tell its chooser which app asks, so the
+  limit holds for every app: after three noes in a minute, another app waits
+  up to a minute too. The log says when that happens.
+- **Undo** Drop `Refusals` from `serveSharePicker`.
