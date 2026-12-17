@@ -14781,3 +14781,16 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   same happened at 0.9.
 - **Cost** An applet held to `^0.9` or `~0.9` stops on 0.10, as it asked.
 - **Undo** `SDK_VERSION` in `packages/applet/src/package.ts`.
+
+### D1692. [mouse] A press of the gesture button that moved under 3 mm is a click
+
+- **Date** 2026-12-17, branch `v10/night-merge`.
+- **Choice** The mouse's router keeps the hand's movement to itself until it
+  reaches `SWIPE_DISTANCE` (60 pixels, about 3 mm); let go before that, it
+  toggles Mission Control.
+- **Why** The owner's clicks did nothing: pressing the thumb button nudges
+  the mouse past `AXIS_LOCK` (12 pixels, 0.6 mm), which made it a swipe too
+  short to do anything.
+- **Cost** A sideways swipe's windows start moving 2.4 mm later. The
+  trackpad is as it was.
+- **Undo** `move` in `packages/shell/src/mouse/lib/route.ts`.

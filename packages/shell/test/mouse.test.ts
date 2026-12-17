@@ -65,6 +65,26 @@ test("a press and release of the gesture button toggles Mission Control", () => 
   expect(overview).toEqual([]);
 });
 
+test("a click that nudges the mouse is still a click, whichever way it went (D1692)", () => {
+  const held: number[] = [];
+  const { route, overview, toggled } = rig({ getSnapshot: () => ({ count: 3, current: 1 }), hold: (target) => held.push(target), release: async () => {} });
+  // 2.5 mm each way at 1000 DPI; the swipe's own distance is 3.
+  for (const [dx, dy] of [
+    [100, 0],
+    [-100, 0],
+    [0, 100],
+    [0, -100],
+  ] as const)
+    gesture(route, dx, dy);
+  expect(toggled).toEqual([1, 1, 1, 1]);
+  expect(overview).toEqual([]);
+  expect(held).toEqual([]);
+  // Just past it, the swipe does what it says.
+  gesture(route, 0, -125);
+  expect(overview).toEqual([true]);
+  expect(toggled).toHaveLength(4);
+});
+
 test("the gesture button moved sideways changes Desktop in the pointer's row, following the hand", async () => {
   const held: number[] = [];
   const released: number[] = [];
