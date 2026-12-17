@@ -6,8 +6,8 @@ from random import Random
 from vapour import bank
 
 
-def trail(name, wisps, z, material):
-    weather = Random(z)
+def trail(name, wisps, z, material, seed):
+    weather = Random(seed)
     rand = weather.uniform
     folds = []
     for x, y, w, h, ink in wisps:
@@ -52,8 +52,9 @@ def fringes(m):
             (281, 789, 92, 6, 0.467),
             (459, 771, 84, 6, 0.424),
         ],
-        214,
+        337,
         m,
+        seed=214,
     )
     trail(
         "Banners",
@@ -68,8 +69,9 @@ def fringes(m):
             (841, 509, 34, 6, 0.753),
             (759, 676, 52, 9, 0.598),
         ],
-        195,
+        259,
         m,
+        seed=195,
     )
     trail(
         "Cooling shelf",
@@ -81,10 +83,11 @@ def fringes(m):
             (486, 768, 57, 4, 0.464),
             (742, 786, 69, 8, 0.348),
         ],
-        224,
+        376,
         m,
+        seed=224,
     )
-    trail("Last brass", [(1463, 234, 49, 11, 0.416), (1492, 226, 28, 4.6, 0.412)], -440, m)
+    trail("Last brass", [(1463, 240, 57, 8, 0.464), (1501, 224, 30, 5.4, 0.451)], -523, m, seed=-440)
     trail(
         "Eaves of the cloud",
         [
@@ -93,8 +96,9 @@ def fringes(m):
             (1103, 837, 68, 7, 0.301),
             (1008, 903, 67, 7, 0.193),
         ],
-        305,
+        493,
         m,
+        seed=305,
     )
 
 
@@ -119,7 +123,7 @@ def crests(sun, coral):
             (989, 390, 42, 30, 0.682),
             (1026, 384, 31, 28, 0.653),
         ],
-        -156,
+        -319,
         sun,
         0.21,
         0.83,
@@ -140,7 +144,7 @@ def crests(sun, coral):
             (1554, 493, 47, 34, 0.459),
             (1223, 460, 46, 31, 0.58),
         ],
-        -85,
+        -217,
         sun,
         0.218,
         0.73,
@@ -160,7 +164,7 @@ def crests(sun, coral):
             (1480, 733, 38, 28, 0.422),
             (1401, 803, 51, 27, 0.333),
         ],
-        445,
+        610,
         coral,
         0.149,
         0.92,

@@ -1,7 +1,9 @@
 """Cloud Ferry • last light over a sea of cloud."""
 
 from cabin import ferry
+from cloud_banks import distant_shadows, foreground, middle, shelves, tunnel
 from horizon import crescent
+from peaks import swell
 from pigment import wash
 from scud import crests, fringes
 from studio import layer, paper
@@ -13,7 +15,7 @@ paper(
         "Ultramarine",
         [(0, "346ADA"), (0.33, "427DE5"), (0.70, "619CF9"), (1, "7AB4F9")],
         grain=0.362,
-        jitter=0.056,
+        jitter=0.018,
         scale=(2, 1, 1),
         freq=5,
     )
@@ -38,7 +40,7 @@ def far_banks():
             (527, 779, 198, 40, 0.47),
             (344, 779, 125, 17, 0.49),
         ],
-        -494,
+        -557,
         border,
         0.112,
         1.29,
@@ -60,7 +62,7 @@ def far_banks():
             (1688, 532, 169, 109, 0.43),
             (1480, 511, 129, 99, 0.47),
         ],
-        -379,
+        -455,
         sun,
         0.222,
         0.92,
@@ -84,7 +86,7 @@ def far_banks():
             (1498, 538, 105, 76, 0.316),
             (1604, 577, 148, 80, 0.33),
         ],
-        -285,
+        -421,
         sun,
         0.212,
         1.01,
@@ -113,7 +115,7 @@ def hollow():
             (1540, 340, 82, 68, 0.717),
             (1584, 320, 57, 68, 0.697),
         ],
-        -213,
+        -387,
         sun,
         0.203,
         0.786,
@@ -134,7 +136,7 @@ def hollow():
             (1403, 552, 81, 81, 0.302),
             (1229, 581, 82, 82, 0.176),
         ],
-        -131,
+        -285,
         blue,
         0.099,
         1.08,
@@ -167,7 +169,7 @@ def arch():
             (1247, 479, 30, 33, 0.623),
             (1279, 490, 24, 17, 0.578),
         ],
-        21,
+        25,
         sun,
         0.246,
         0.763,
@@ -191,7 +193,7 @@ def arch():
             (1164, 551, 32, 36, 0.52),
             (1144, 595, 29, 42, 0.51),
         ],
-        103,
+        64,
         sun,
         0.214,
         0.629,
@@ -223,7 +225,7 @@ def near_banks():
             (852, 687, 84, 61, 0.593),
             (917, 766, 137, 29, 0.356),
         ],
-        142,
+        103,
         border,
         0.214,
         0.861,
@@ -240,7 +242,7 @@ def near_banks():
             (1193, 698, 106, 21, 0.449),
             (887, 736, 68, 10, 0.712),
         ],
-        249,
+        415,
         sun,
         0.184,
         0.961,
@@ -258,7 +260,7 @@ def near_banks():
             (1692, 700, 77, 89, 0.47),
             (1663, 776, 124, 44, 0.287),
         ],
-        361,
+        571,
         border,
         0.154,
         1.071,
@@ -280,3 +282,14 @@ layer("07 • Windblown wisps")
 fringes(border)
 layer("08 • Sunward crests")
 crests(sun, border)
+layer("09 • Shadow and distant shelves")
+shelves(border)
+distant_shadows(sun)
+layer("10 • Folds around the opening")
+tunnel(sun)
+middle(sun)
+layer("11 • Last light")
+foreground(sun, border)
+
+layer("12 • Sun on the crowns")
+swell(sun)

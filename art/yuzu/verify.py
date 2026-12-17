@@ -81,6 +81,30 @@ def check_ink_order(objects):
             raise ValueError(f"Coplanar ink in {group}")
 
 
+def check_clouds(scene, objects):
+    """Check the full extent of every bank, including the folds hidden behind other banks."""
+    graph = bpy.context.evaluated_depsgraph_get()
+    layers, cable = [], []
+    for obj in objects:
+        bank = obj.data.attributes.get("Sunward edges")
+        if bank is None and not obj.users_collection[0].name.startswith("04 • Gondola"):
+            continue
+        mesh = obj.evaluated_get(graph)
+        matrix = np.array(mesh.matrix_world)
+        heights = np.array(mesh.bound_box) @ matrix[2, :3] + matrix[2, 3]
+        if bank is None:
+            cable.extend(heights)
+        else:
+            layers.append((heights.min(), heights.max(), obj.name))
+    if not layers or not cable:
+        raise ValueError("Missing Cloud Ferry banks or cable")
+    layers.append((min(cable), max(cable), "Gondola and cable"))
+    layers.sort()
+    for (_, top, far), (base, _, near) in zip(layers, layers[1:]):
+        if top >= base:
+            raise ValueError(f"{far} crosses into {near} at frame {scene.frame_current}")
+
+
 def inspect(file, length):
     bpy.ops.wm.open_mainfile(filepath=str(file.resolve()), use_scripts=False)
     scene = bpy.context.scene
@@ -99,6 +123,11 @@ def inspect(file, length):
     )
     if file.stem.startswith("saffron-bath-"):
         check_ink_order(meshes)
+    if file.stem.startswith("cloud-ferry-"):
+        # Include the hidden return and both sides of the emergence.
+        for frame in (1, 270, 540, 780, 930, 980, 1011, length):
+            scene.frame_set(frame)
+            check_clouds(scene, meshes)
     # The printed still is frame 1. Frame N+1 is a guard key and never plays.
     frames = [*range(length - 3, length + 1), *range(1, 6), length // 4, length // 2, 3 * length // 4, length + 1]
     poses = np.stack([pose(scene, meshes, i) for i in frames])

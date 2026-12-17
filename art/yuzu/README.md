@@ -107,6 +107,13 @@ the decoded clip at full size too. Step through the ear between 13 and 17
 seconds and check the gold reflection across the join. A flash that small
 can disappear in a whole-frame average.
 
+Cloud Ferry uses overlapping reliefs for the banks of cumulus. `vapour.py`
+sculpts the surface and `crests.py` places individual curls. In `cumulus.py`,
+the first colour pass unifies the banks. A second pass catches their curled
+edges in the light. Leave space between the near and far clouds for the cable
+car. The verifier checks the depth of the banks at the hidden return and as
+the car comes out of the arch.
+
 ## Print references
 
 The landscape scenes take their direction from

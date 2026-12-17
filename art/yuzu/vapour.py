@@ -7,6 +7,7 @@ from random import uniform as rand
 
 import bpy
 import numpy as np
+from cumulus import exposure_map
 from pigment import Plate
 from studio import coords, mix, move, oscillate, put, scale
 
@@ -37,7 +38,7 @@ class Billow:
     def fold(self, x, y):
         # Deflect the density sampling coordinates at several physical scales.
         n = np.zeros_like(x)
-        for size, h in [(35, 3.47), (14, 1.671), (6, 1.07), (2, 0.59)]:
+        for size, h in [(35, 1.79), (14, 0.96), (6, 0.79), (2, 0.43)]:
             u = x * (self.step / size)
             v = y * (self.step / size)
             ix, iy = u.astype(np.int32), v.astype(np.int32)
@@ -63,7 +64,7 @@ class Billow:
         self.z[box][mask] = depth[mask]
         bright = -0.87 * u - 0.51 * v
         corona = np.clip((bright - 0.59) / 0.25, 0, 1)
-        self.tone[box][mask] = (e + g * (0.623 * bright + 0.302 * corona))[mask]
+        self.tone[box][mask] = (e + g * (0.523 * bright + 0.194 * corona))[mask]
         # The curved register of the light block catches the top of a curl, even in shadow.
         skimming = np.clip((bright - 0.201) * 2.65, 0, 1)
         self.foil[box][mask] = (skimming * np.clip(1.255 - inside * 1.974, 0, 1))[mask]
@@ -77,7 +78,7 @@ class Billow:
             u, v = cos(angle) * r, sin(angle) * r
             s = rand(0.24, 0.46)
             dz = d * sqrt(1 - r * r)
-            tone = e + g * (-0.595 * u - 0.53 * v + rand(-0.116, 0.125))
+            tone = e + g * (-0.449 * u - 0.474 * v + rand(-0.116, 0.125))
             self.grow(
                 x + u * w,
                 y + v * h,
@@ -86,7 +87,7 @@ class Billow:
                 h * s * rand(0.81, 1.17),
                 s * d,
                 tone,
-                g * 0.692,
+                g * 0.614,
                 level - 1,
             )
 
@@ -134,23 +135,7 @@ class Billow:
         """The colour impression, glancing light and partial overlap ride with the relief."""
         name = data.name
         light = data.attributes.new(name="Bokashi", type="FLOAT", domain="POINT")
-        exposure = self.tone.copy()
-        # Thin bands of light collect on the sunward lip of the relief.
-        for reach, weight in ((1, 0.014), (3, 0.011), (8, 0.014), (17, 0.015)):
-            beyond = np.roll(self.z, (reach, reach), (0, 1))
-            slope = (self.z - beyond) / (self.step * reach)
-            normal = np.tanh((slope - 0.461) * 1.072)
-            exposure += weight * (normal + 0.25 * np.maximum(0, normal))
-        # The key block keeps a crisp silhouette. Diffuse the colour on the relief
-        # so the discretised boundary between two overlapping lobes leaves no steps.
-        for i in range(2):
-            for axis in (0, 1):
-                a, b = np.roll(valid, 1, axis), np.roll(valid, -1, axis)
-                left, right = np.roll(exposure, 1, axis), np.roll(exposure, -1, axis)
-                exposure = (exposure * 2.6 + left * a + right * b) / (2.6 + a + b)
-        if name == "Gate • shade":
-            radius = np.hypot((self.x - 1170) / 313, (self.y - 591) / 177)
-            exposure = 0.348 * exposure + 0.652 * np.minimum(0.419, 0.015 + radius * 0.329)
+        exposure = exposure_map(self, name, valid)
         light.data.foreach_set("value", exposure[valid])
         rim = data.attributes.new(name="Sunward edges", type="FLOAT", domain="POINT")
         outline = np.zeros_like(self.z)
@@ -195,12 +180,16 @@ def cumulus(name, stops, grain=0.25):
     # Broken ridges in the high lights. The tooth of the paper shows through the ink.
     rough = p.noise(p.vector(p.gen, (461, 291, 18)), 1, 3, 0.68, 0.19)
     bite = p.mad(p.plus(rough, -0.5), 0.418, dry)
-    value = p.mad(p.plus(bite, -0.5), 0.067, n)
+    value = p.mad(p.plus(bite, -0.5), 0.052, n)
     rim = p.node("Attribute", attribute_name="Sunward edges").outputs["Fac"]
-    light = p.band(p.mad(p.plus(bite, -0.5), 0.56, rim), 0.418, 0.691)
-    contrast = p.mul(light, p.mad(p.band(n, 0.293, 0.712), 0.193, 0.017))
+    light = p.band(p.mad(p.plus(bite, -0.5), 0.33, rim), 0.458, 0.731)
+    contrast = p.mul(light, p.mad(p.band(n, 0.293, 0.712), 0.064, 0.002))
     pigment = p.ramp(p.plus(value, contrast), stops)
     cover = p.node("Attribute", attribute_name="Dissolve").outputs["Fac"]
+    if name == "Sun on water vapour":
+        height = p.axis(p.window, 1)
+        glancing = p.mul(p.band(height, 0.561, 0.869), p.band(value, 0.204, 0.522))
+        pigment = p.blend(p.mul(glancing, 0.428), pigment, "E4D6ED")
     return p.finish(pigment, grain, p.band(p.mad(p.plus(bite, -0.5), 0.361, cover), 0.143, 0.866))
 
 
@@ -209,6 +198,8 @@ def bank(name, forms, z, m, glint=0.22, step=1.54, travel=(3, 2, 1)):
     cloud = Billow(forms, step, glint).mesh(name, (x, y, z), m)
     a, b, f = travel
     phase = rand(-pi, pi)
+    # Compress the relief in depth to fit between neighbouring banks.
+    # Leave the gap between the far and near banks for the cable and car.
     # The low banks roll slowly. Height and width vary in opposition.
     move(cloud, lambda t: (x + a * sin(t * f + phase), y + b * sin(t + phase * 2), z), 180)
     scale(
@@ -216,7 +207,7 @@ def bank(name, forms, z, m, glint=0.22, step=1.54, travel=(3, 2, 1)):
         lambda t: (
             1 - min(0.004, 0.00094 * a) * cos(t + phase),
             1 + min(0.023, 0.007 * b) * sin(t + phase),
-            1 + 0.05 * sin(2 * t),
+            0.344 + 0.016 * sin(2 * t),
         ),
         180,
     )
@@ -236,16 +227,16 @@ def sunset():
         "Sun on water vapour",
         [
             (0, "6D589A"),
-            (0.21, "9377AE"),
-            (0.38, "B88BB5"),
-            (0.462, "D793AA"),
-            (0.519, "EBA3A9"),
-            (0.586, "FBA092"),
-            (0.619, "FFB595"),
-            (0.698, "FFC999"),
-            (0.738, "FFCA9B"),
-            (0.759, "FFD5AF"),
-            (0.847, "FFE5BC"),
+            (0.21, "937BBD"),
+            (0.38, "AB88C2"),
+            (0.462, "D99FB5"),
+            (0.519, "FFAA93"),
+            (0.586, "FFB498"),
+            (0.619, "FFC3A1"),
+            (0.698, "FFD3AA"),
+            (0.738, "FFDAB3"),
+            (0.759, "FFE0B5"),
+            (0.847, "FFEBC5"),
             (0.89, "FFF0CB"),
             (0.986, "FFF6DB"),
         ],
@@ -255,14 +246,14 @@ def sunset():
         "Stratum • mauve",
         [
             (0, "725F9F"),
-            (0.12, "8770AC"),
-            (0.258, "A17BAE"),
-            (0.325, "BB83AD"),
-            (0.368, "E48FA4"),
-            (0.435, "FCA194"),
-            (0.515, "FFAE89"),
-            (0.64, "FFC89A"),
-            (0.82, "FFE2B5"),
+            (0.12, "8877B2"),
+            (0.258, "B18ABD"),
+            (0.325, "C790B6"),
+            (0.368, "DE95AC"),
+            (0.435, "F7998E"),
+            (0.52, "FBAD99"),
+            (0.64, "FFCAAA"),
+            (0.82, "FFE7C5"),
             (0.95, "FFF4D2"),
         ],
         0.20,
@@ -272,14 +263,14 @@ def sunset():
         [
             (0, "54428B"),
             (0.08, "64599C"),
-            (0.178, "8274B3"),
-            (0.27, "9076AE"),
-            (0.392, "AE80AD"),
-            (0.48, "D58BA6"),
+            (0.178, "8979B6"),
+            (0.27, "9D81BB"),
+            (0.392, "B18BC0"),
+            (0.48, "D794B2"),
             (0.59, "FFA084"),
             (0.692, "F8AA94"),
             (0.84, "FFDBAC"),
         ],
-        0.241,
+        0.198,
     )
     return sun, border, blue
