@@ -90,30 +90,39 @@ Three levels at most: Home or Ambient, then one activity, then one surface over 
 
 - **Home:** Resume, large, on the left; the next event and the agents' result on the right; the
   Dock below; Search, Controls and the profile above.
-- **Ambient:** picture, clock, up to three cards. It moves every minute and goes black after
+- **Ambient:** a print, the clock, up to three cards. It moves every minute and goes black after
   ten, to protect OLED screens.
 - **Now playing, Control Center, Search and voice, Switch apps, Settings, Profiles.**
 
-**It looks like Dashi.** Mochi's colours, squircles, Frost and bowl mark on true black. Focus is
-the same lavender ring as the desktop's, with a 2.5 % lift and a lit edge. No tilting posters.
-Reduce Motion keeps the ring and drops the rest.
+**It looks like Dashi.** The brand as it stands on `v10/night-merge` (Yuzu, D1620): the seven
+prints, Ristretto's night tones, Frost with no white rim (D1380), the bowl. Home and Ambient share
+one print, Tidepool to begin with: going Back from Home clears the glass off it. Focus is the same
+lavender ring as the desktop's, with a 2.5 % lift, and nothing lights up. No tilting posters. Reduce
+Motion keeps the ring and drops the rest.
 
-**Icons** follow the desktop's rules (`docs/design.html`, IC-1 to IC-7). Every app sits on the
-squircle, smoke by night, and the glass catches the glyph's colour while the app runs; what is lit in the
-Dock is what Switch apps lists. Cards lead with the app's symbolic glyph on a 34 disc, as
-notifications do. Everything else is a 16-grid glyph Dashi already has. New ones are five apps,
-written as `.dashicon` files in `docs/tv/icons/`, and the player's marks and Captions.
+- **Ambient** wears the lock's clock (LK-2), in the print's own hue. It sits at the left, not the top
+  centre: the prints keep that side quiet, and from the sofa the figures must not cross a picture.
+- **Control Center** is the desktop's (CC-1, D1622) made larger: Now Playing on top, knobs in their
+  Settings pane's colour while on, a lying Sound slider that Left and Right move.
+- The film and photo pictures in the mockup are Dashi's prints standing in for real ones.
+
+**Icons** are v2 (`docs/design.html`, IC-1 to IC-10): one object in one Ristretto colour that fills the
+squircle, on milk by day and espresso by night, with its own drawings for 32 and 16 px. The picture
+never changes: an app that runs has a dot under its name, and those are the apps Switch apps lists. Cards lead
+with the app's symbolic glyph on a 34 disc, as notifications do; Control Center's knobs wear the Settings panes'
+glyphs. New here are five apps, written as `.dashicon` files in `docs/tv/icons/`, and the marks for
+Captions and the 10-second skips.
 
 | App | Colour | Idea |
 | --- | --- | --- |
-| Library | sapphire | A film, play cut through its cover; the next one behind the frost |
+| Library | maroon | A length of film through the squircle, play in its frame |
 | Music | pink | Two notes under one beam |
-| Photos | green | A print on top of the pile |
-| Ambient | peach | A paper lantern left lit in the room |
-| Apps | lavender | Four tiles, the last one faint |
+| Photos | green, a yellow spark | One print: two hills under the sun, its white foot |
+| Ambient | peach | A round paper lantern, hung from the top |
+| Apps | lavender | Four places, the last one empty |
 
-They move to `packages/shell/icons/` with step 4. There, Music and Ambient each need an entry in
-`hotaru.ts`'s `CLOSE` list: without one, the running light shows as a patch inside the glyph.
+Maroon was the one colour no app owned. The others share theirs (Components, Packages, Calculator,
+Notes) and are told apart by shape. They move to `packages/shell/icons/` with step 4.
 
 **Measures.** One 960 × 540 layout: output scale 4 at 4K, 2 at 1080p. The smallest words are
 15 points (60 px at 4K), their small letters about 12 arcminutes high on a 55-inch TV at 3 m. Nothing but pictures

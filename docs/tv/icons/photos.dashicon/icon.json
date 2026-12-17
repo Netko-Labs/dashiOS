@@ -2,24 +2,120 @@
   "format": "dashicon/1",
   "id": "dev.dashi.tv.photos",
   "name": "Photos",
-  "idea": "A print on top of the pile, its hills and the sun cut through; the one under it lies behind the frost.",
-  "system": "nyuhaku",
-  "tile": "green",
-  "layers": [
-    {"name": "Under", "back": [{"poly": [[364, 276], [788, 276], [788, 604], [720, 604], [720, 344], [364, 344]], "corner": [34, 60, 34, 10, 10, 10]}]},
-    {"name": "Print", "glyph": [{"rect": [236, 364, 700, 748], "corner": 64}], "marks": [{"poly": [[292, 696], [292, 646], [408, 528], [500, 616], [552, 572], [644, 660], [644, 696]], "corner": [20, 0, 24, 16, 20, 0, 20]}, {"circle": [572, 480, 44]}]}
+  "idea": "One print, held up: two hills under a yellow sun, its white foot left to write on.",
+  "system": "v2",
+  "colour": "green",
+  "spark": "yellow",
+  "tile": "milk",
+  "shapes": [
+    {
+      "group": [
+        {
+          "rect": [128, 128, 896, 716],
+          "corner": 0,
+          "fill": {
+            "light": ["green.tint", "green.night"],
+            "dark": ["green.day/shadow", "green.mid/shadow"]
+          }
+        },
+        {
+          "circle": [668, 318, 80],
+          "fill": "yellow.night",
+          "note": "the sun: the spark"
+        },
+        {
+          "path": "M128 600L330 372Q372 326 414 372L720 716H128Z",
+          "fill": {
+            "light": "green.day",
+            "dark": "green.day"
+          }
+        },
+        {
+          "path": "M400 716L622 506Q664 468 708 508L896 680V716Z",
+          "fill": {
+            "light": "green.mid",
+            "dark": "green.night"
+          }
+        }
+      ],
+      "clip": {
+        "rect": [128, 128, 896, 716],
+        "corner": [150, 150, 44, 44],
+        "fill": "white"
+      }
+    }
   ],
   "sizes": {
     "16": {
-      "layers": [
-        {"name": "Under", "glyph": [{"line": [[6.5, 4.5], [11.75, 4.5], [11.75, 9]], "weight": 1, "opacity": 0.45}]},
-        {"name": "Print", "glyph": [{"rect": [3.75, 6, 10.75, 12], "corner": 1}], "marks": [{"poly": [[4.75, 11], [4.75, 10.5], [6.75, 8.25], [9.75, 11]], "corner": [0.2, 0, 0.4, 0.2]}, {"circle": [8.9, 7.8, 0.75]}]}
+      "shapes": [
+        {
+          "group": [
+            {
+              "rect": [2.25, 2.25, 13.75, 11],
+              "corner": 0,
+              "fill": {
+                "light": "green.night",
+                "dark": "green.mid/shadow"
+              }
+            },
+            {
+              "circle": [10.5, 5, 1.5],
+              "fill": "yellow.night"
+            },
+            {
+              "path": "M2.25 9.5L5.75 5.75L10.75 11H2.25Z",
+              "fill": "green.day"
+            },
+            {
+              "path": "M6.75 11L10.5 7.75L13.75 10.5V11Z",
+              "fill": {
+                "light": "green.mid",
+                "dark": "green.night"
+              }
+            }
+          ],
+          "clip": {
+            "rect": [2.25, 2.25, 13.75, 11],
+            "corner": [2, 2, 0.75, 0.75],
+            "fill": "white"
+          }
+        }
       ]
     },
     "32": {
-      "layers": [
-        {"name": "Under", "back": [{"poly": [[11.5, 8.5], [24.5, 8.5], [24.5, 18.5], [22, 18.5], [22, 11], [11.5, 11]], "corner": [1.2, 1.8, 1.2, 0, 0, 0]}]},
-        {"name": "Print", "glyph": [{"rect": [7.5, 11.5, 21.5, 23.5], "corner": 2}], "marks": [{"poly": [[9.25, 21.75], [9.25, 20.25], [12.75, 16.75], [15.5, 19.25], [17, 18], [19.75, 20.75], [19.75, 21.75]], "corner": [0.6, 0, 0.7, 0.4, 0.5, 0, 0.6]}, {"circle": [17.75, 14.75, 1.35]}]}
+      "shapes": [
+        {
+          "group": [
+            {
+              "rect": [4.25, 4.25, 27.75, 22],
+              "corner": 0,
+              "fill": {
+                "light": ["green.tint", "green.night"],
+                "dark": ["green.day/shadow", "green.mid/shadow"]
+              }
+            },
+            {
+              "circle": [20.5, 10, 2.75],
+              "fill": "yellow.night"
+            },
+            {
+              "path": "M4.25 18.5L11.25 11L21.5 22H4.25Z",
+              "fill": "green.day"
+            },
+            {
+              "path": "M13 22L20.5 15.25L27.75 21.5V22Z",
+              "fill": {
+                "light": "green.mid",
+                "dark": "green.night"
+              }
+            }
+          ],
+          "clip": {
+            "rect": [4.25, 4.25, 27.75, 22],
+            "corner": [4, 4, 1.25, 1.25],
+            "fill": "white"
+          }
+        }
       ]
     }
   },

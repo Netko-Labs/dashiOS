@@ -3,20 +3,101 @@
   "id": "dev.dashi.tv.music",
   "name": "Music",
   "idea": "Two notes under one beam.",
-  "system": "nyuhaku",
-  "tile": "pink",
-  "layers": [
-    {"name": "Notes", "glyph": [{"poly": [[408, 308], [744, 240], [744, 372], [408, 440]], "corner": [40, 40, 10, 10]}, {"rect": [408, 352, 468, 692], "corner": 0}, {"rect": [684, 292, 744, 624], "corner": 0}, {"ellipse": [376, 690, 94, 78], "rotate": [-16, 376, 690]}, {"ellipse": [652, 622, 94, 78], "rotate": [-16, 652, 622]}]}
+  "system": "v2",
+  "colour": "pink",
+  "tile": "milk",
+  "shapes": [
+    {
+      "line": "M424 742V300M812 656V214",
+      "stroke": {
+        "light": "pink.day",
+        "dark": "pink.night"
+      },
+      "weight": 54,
+      "cap": "butt"
+    },
+    {
+      "path": "M397 290Q397 258 428 252L804 178Q839 171 839 206V326L397 414Z",
+      "fill": {
+        "light": ["pink.day/mid", "pink.day"],
+        "dark": ["pink.night", "pink.night/day"]
+      },
+      "note": "the beam"
+    },
+    {
+      "ellipse": [318, 742, 134, 106],
+      "fill": {
+        "light": ["pink.day/mid", "pink.day"],
+        "dark": ["pink.night", "pink.night/day"]
+      },
+      "rotate": [-18, 318, 742]
+    },
+    {
+      "ellipse": [706, 656, 134, 106],
+      "fill": {
+        "light": ["pink.day/mid", "pink.day"],
+        "dark": ["pink.night", "pink.night/day"]
+      },
+      "rotate": [-18, 706, 656]
+    }
   ],
   "sizes": {
     "16": {
-      "layers": [
-        {"name": "Notes", "glyph": [{"poly": [[6, 4.75], [12, 3.75], [12, 5.75], [6, 6.75]], "corner": [0.5, 0.5, 0.1, 0.1]}, {"rect": [6, 5.5, 7, 10.75]}, {"rect": [11, 4.5, 12, 9.75]}, {"ellipse": [5.5, 10.75, 1.5, 1.25]}, {"ellipse": [10.5, 9.75, 1.5, 1.25]}]}
+      "shapes": [
+        {
+          "path": "M6 4.25L13.25 2.75V5.25L6 6.75Z",
+          "fill": "pink"
+        },
+        {
+          "line": "M6.75 11.5V5M12.5 10.25V3.5",
+          "stroke": "pink",
+          "weight": 1.5,
+          "cap": "butt"
+        },
+        {
+          "ellipse": [5.1, 11.6, 2.3, 1.9],
+          "fill": "pink"
+        },
+        {
+          "ellipse": [10.9, 10.35, 2.3, 1.9],
+          "fill": "pink"
+        }
       ]
     },
     "32": {
-      "layers": [
-        {"name": "Notes", "glyph": [{"poly": [[12.75, 9.5], [23.25, 7.5], [23.25, 11.5], [12.75, 13.5]], "corner": [1.1, 1.1, 0.3, 0.3]}, {"rect": [12.75, 11, 14.75, 21.5]}, {"rect": [21.25, 9, 23.25, 19.5]}, {"ellipse": [11.75, 21.5, 3, 2.5]}, {"ellipse": [20.25, 19.5, 3, 2.5]}]}
+      "shapes": [
+        {
+          "path": "M12.25 9.25L26.25 6.25V10.5L12.25 13.5Z",
+          "fill": {
+            "light": ["pink.day/mid", "pink.day"],
+            "dark": ["pink.night", "pink.night/day"]
+          }
+        },
+        {
+          "line": "M13.25 23V10M25.25 20.5V7",
+          "stroke": {
+            "light": "pink.day",
+            "dark": "pink.night"
+          },
+          "weight": 2,
+          "cap": "butt"
+        },
+        {
+          "ellipse": [10, 23, 4.25, 3.4],
+          "fill": {
+            "light": ["pink.day/mid", "pink.day"],
+            "dark": ["pink.night", "pink.night/day"]
+          },
+          "rotate": [-18, 10, 23]
+        },
+        {
+          "ellipse": [22, 20.5, 4.25, 3.4],
+          "fill": {
+            "light": ["pink.day/mid", "pink.day"],
+            "dark": ["pink.night", "pink.night/day"]
+          },
+          "rotate": [-18, 22, 20.5]
+        }
       ]
     }
   },
