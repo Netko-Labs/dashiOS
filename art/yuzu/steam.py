@@ -66,6 +66,9 @@ def coil(x, y, height, radius, turns, width, phase, alpha, depth, breeze, cycle,
     o = grid("Filament" if thread else "Hot vapour", 331, 7 if thread else 28, track, mat)
     x, y, _ = coords(o).T
     travel = breeze * (0.13 + 0.87 * np.clip((y - 19) / 141, 0, 1)) * (0.43 + 0.57 * np.clip((690 - y) / 224, 0, 1))
+    # In the cooler air the outer wisps settle. Keep the fast curl over the bath.
+    heat = np.clip((x - 696) / 172, 0, 1)
+    travel *= 0.059 + 0.941 * heat**2 * (3 - 2 * heat)
     angle = (y - 242) / 97 + 0.00172 * x
     bias = np.column_stack((travel * 0.864, travel * 0.579, 0.32 * np.cos(angle)))
     oscillate(o, "Waft", bias, angle, cycle)

@@ -62,7 +62,7 @@ def ripple(i, offset):
         m = p.finish(grain=0.471, opacity=alpha)
         z = 266 if front else -131
         o = marks.make("Expanding wave", m, at=(0, 0, z + i * 0.13))
-        flex(o, "Outward", np.array(expand) * 735, lambda t: age(t) ** 1.73, frames)
+        flex(o, "Outward", np.array(expand) * 548, lambda t: age(t) ** 1.73, frames)
 
 
 def ripples():

@@ -26,7 +26,8 @@ def leaf(parent, path, width, z, back=False, freq=2, strength=1):
     spine = spline([(a - x, b - y) for a, b in path])
     phase = rand(-pi, pi)
     a = rand(0.02, 0.048) * strength
-    exposure = 0.041 if min(b for _, b in path) < 25 else 0.145 if min(x for x, y in path) < 768 else 1
+    sheltered = min(x for x, _ in path) < 768
+    exposure = 0.041 if min(b for _, b in path) < 25 else 0.145 if sheltered else 1
 
     def wind(t):
         twist = 0.063 * sin(t * freq + phase)
@@ -34,7 +35,14 @@ def leaf(parent, path, width, z, back=False, freq=2, strength=1):
         wave = a * sin(freq * t + phase) + 0.008 * sin(5 * t)
         return (twist * exposure, rise * exposure, wave * exposure)
 
-    turn(root, wind, 240)
+    # Preserve the opening drawing. The long leaves over the desktop catch
+    # less of the breeze than the tips beside the bird.
+    rest = wind(0)
+
+    def sway(t):
+        return tuple(start + (angle - start) * 0.32 for start, angle in zip(rest, wind(t)))
+
+    turn(root, sway if sheltered else wind, 240)
     tone = choice(["517461", "4D725D"]) if back else choice(["34451F", "3A502C", "3C4A1E"])
 
     def surface(u, v):

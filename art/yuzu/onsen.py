@@ -94,6 +94,7 @@ def pool():
             taper=0.29,
         )
     stray.make("Raw fibres", Plate("Bast", "F6D8B4").finish(grain=0.782, opacity=0.264))
+    far_crests()
 
 
 def scratches():
@@ -189,6 +190,37 @@ def wake(o, dist, cycles):
     s = np.clip((y - 630) / 74, 0.106, 1)
     bend = np.column_stack((s * dist, 0.147 * s * dist, s * 0.06))
     oscillate(o, "Refraction", bend, phase, cycles)
+
+
+def far_crests():
+    # Shallow reflections farther out echo the rings with two cut crescents.
+    pale = Marks()
+    pale.line(
+        [(712, 585), (568, 597), (481, 611), (442, 622), (431, 632), (438, 643), (477, 653)],
+        [0.17, 1.27, 3.16, 6.51, 8.1, 1.81, 0.13],
+        260,
+        n=241,
+        rag=0.092,
+        taper=0.37,
+    )
+    pale.line(
+        [(634, 592), (500, 615), (464, 625), (452, 635), (466, 646), (530, 660), (665, 679)],
+        [0.12, 1.7, 2.82, 2.61, 2.21, 1.48, 0.1],
+        260,
+        n=241,
+        rag=0.117,
+        taper=0.31,
+    )
+    pale.line(
+        [(467, 682), (598, 688), (739, 693), (867, 695), (1029, 698)],
+        [0.12, 2.06, 3.32, 1.43, 0.13],
+        259,
+        n=218,
+        rag=0.09,
+        taper=0.28,
+    )
+    p = Plate("Distant crests", "FFE2BA").finish(grain=0.59, opacity=0.743)
+    wake(pale.make("Settling surface", p), 3.8, 2)
 
 
 def sweeps():
