@@ -3,6 +3,11 @@
 //! activation sliding only its window's screen, a window that crosses joining the Space there,
 //! and a screen that goes (mirrored) lending its row until it is back.
 
+use std::{
+    thread::sleep,
+    time::{Duration, Instant},
+};
+
 use serde_json::{Value, json};
 
 use super::fixtures::{wait_event, window_named};
@@ -42,6 +47,19 @@ fn two_screens() -> (Compositor, Ipc, Vec<Client>, u64, u64) {
 fn split(ipc: &mut Ipc) -> Value {
     let spaces = json!([{ "from": [0], "screen": LEFT }, { "from": [0], "screen": RIGHT }]);
     ipc.request("space-layout", json!({ "spaces": spaces }))["result"].clone()
+}
+
+/// The rows once they are `wanted`: a screen that comes or goes moves them a turn of the loop after `mirror` answers.
+fn rows_become(ipc: &mut Ipc, wanted: &Value) {
+    let start = Instant::now();
+    loop {
+        let rows = ipc.request("spaces", json!({}))["result"]["rows"].clone();
+        if rows == *wanted {
+            return;
+        }
+        assert!(start.elapsed() < Duration::from_secs(5), "{rows}");
+        sleep(Duration::from_millis(5));
+    }
 }
 
 fn shown(ipc: &mut Ipc, id: u64) -> bool {
@@ -136,10 +154,9 @@ fn a_screen_that_goes_lends_its_row_and_takes_it_back() {
         ipc.request("mirror", json!({ "output": RIGHT, "source": LEFT }))["result"],
         json!({})
     );
-    let rows = ipc.request("spaces", json!({}))["result"]["rows"].clone();
-    assert_eq!(
-        rows,
-        json!([{ "screen": LEFT, "spaces": [0, 1, 2], "current": 0 }])
+    rows_become(
+        &mut ipc,
+        &json!([{ "screen": LEFT, "spaces": [0, 1, 2], "current": 0 }]),
     );
     assert!(shown(&mut ipc, left));
     assert!(
@@ -154,13 +171,12 @@ fn a_screen_that_goes_lends_its_row_and_takes_it_back() {
 
     // Back: its row and the Desktop it showed come home.
     ipc.request("mirror", json!({ "output": RIGHT, "source": null }));
-    let rows = ipc.request("spaces", json!({}))["result"]["rows"].clone();
-    assert_eq!(
-        rows,
-        json!([
+    rows_become(
+        &mut ipc,
+        &json!([
             { "screen": LEFT, "spaces": [0], "current": 0 },
             { "screen": RIGHT, "spaces": [1, 2], "current": 1 }
-        ])
+        ]),
     );
     assert!(shown(&mut ipc, left) && shown(&mut ipc, right));
 }
