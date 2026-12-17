@@ -1,12 +1,12 @@
 """One continuous loft from the bill through the white-eye's crown, nape and rump."""
 
-from math import cos, sin, tau
+from math import cos, pi, sin, tau
 from random import uniform as rand
 
 import numpy as np
 from brush import Marks, oval, stroke, volume
 from pigment import Plate, ink, pigment
-from studio import bell, coords, flat, flex, grid, group, interp, scale, turn
+from studio import bell, coords, flat, flex, frames, grid, group, interp, key, scale, turn
 
 
 def feet(perch):
@@ -78,16 +78,35 @@ def primaries(b):
 
 
 def eye(b):
-    lid = group("Blink", (1199.5, 100.7, 82), b)
-    oval("Eye ring", 0, 0, 0, 12.6, 12.1, "FFF6D7", lid, rough=0.04)
-    oval("Limbus", -1, 0, 1, 8.1, 7.3, "24201B", lid, rough=0.03)
-    oval("Catchlight", -3, -1, 2, 2, 1.9, "FFF6E9", lid)
-    stroke("Lid", [(-14, 1), (-6, -10), (5, -11), (14, -4)], 1.6, 3, "625527", lid)
+    orbit = group("White eye-ring", (1199.5, 100.7, 82), b)
+    oval("Eye ring", 0, 0, 0, 12.6, 12.1, "FFF6D7", orbit, rough=0.04)
+    oval("Limbus", -1, 0, 1, 8.1, 7.3, "24201B", orbit, rough=0.03)
+    oval("Catchlight", -3, -1, 2, 2, 1.9, "FFF6E9", orbit)
+    stroke("Brow", [(-14, 1), (-6, -10), (5, -11), (14, -4)], 1.6, 3, "625527", orbit)
 
+    # The pale feathers stay in place. A thin membrane sweeps away from the bill
+    # as the bird shifts its gaze, then slips back behind the corner of the eye.
     def blink(t):
-        return max(bell(t, tau * u, 0.024) for u in [0.086, 0.32, 0.544, 0.582, 0.874])
+        return max(bell(t, tau * u, 0.0205) for u in (0.091, 0.301, 0.545, 0.703, 0.792))
 
-    scale(lid, lambda t: (1, 1 - 0.962 * blink(t), 1))
+    p = Plate("Nictitating membrane", "AA9F79")
+    opacity = p.node("Value", label="Blink").outputs[0]
+    key(opacity, "default_value", lambda t: 0.61 * min(1.0, blink(t) * 5))
+    edge = p.band(p.axis(p.uv, 1), 0.876, 0.98)
+    tint = p.blend(edge, "827862", "3F392E")
+    sweep, bow = [], []
+
+    def lid(u, v):
+        angle = pi * (u - 0.5)
+        r = 8.25 * cos(angle)
+        y = 7.48 * sin(angle)
+        sweep.append((1.982 * r * v, 0, 0))
+        bow.append((0.046 * y * r * v, 0, 0))
+        return -1 - r + 0.018 * r * v, y, 4 + 0.36 * cos(angle)
+
+    film = grid("Blink", 46, 6, lid, p.finish(tint, 0.25, opacity), parent=orbit)
+    flex(film, "Third eyelid", np.array(sweep), blink, frames)
+    flex(film, "Lid sweep", np.array(bow), lambda t: 4 * blink(t) * (1 - blink(t)), frames)
 
 
 def nod(t):
