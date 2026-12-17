@@ -8,7 +8,7 @@
  * which alone updates it.
  */
 
-import type { CatalogIndex, IndexApplet, InstallRecord } from "@dashi/applet";
+import { type CatalogIndex, type IndexApplet, type InstallRecord, isPulled } from "@dashi/applet";
 import { allowedFor, type CatalogRef, type CatalogSource } from "./catalogs.ts";
 
 /** An applet in the store: the index's entry and the catalog it came from. */
@@ -54,6 +54,7 @@ export function storeEntries(index: CatalogIndex, source: CatalogSource): StoreA
 /**
  * The list: each id once, from the catalog that installed it when that one
  * still lists it, else from the first catalog that does (Dashi's is first).
+ * One whose every version was pulled is listed only where it is installed (D1690).
  */
 export function mergeCatalogs(
   loads: readonly CatalogLoad[],
@@ -72,7 +73,8 @@ export function mergeCatalogs(
       else if (mine === entry.from.url && have.from.url !== mine) chosen.set(id, entry);
     }
   }
-  return [...chosen.values()];
+  const withdrawn = (entry: StoreApplet): boolean => entry.versions.every((each) => isPulled(entry, each.version));
+  return [...chosen.values()].filter((entry) => origin.has(entry.manifest.id) || !withdrawn(entry));
 }
 
 /** The entry for an installed applet in the catalog it came from; undefined when that catalog is gone or no longer lists it. */

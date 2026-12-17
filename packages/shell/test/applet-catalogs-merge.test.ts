@@ -74,3 +74,15 @@ test("one list: Dashi's wins a shared id, an added catalog's applets are never r
   expect(entryFromItsCatalog([dashi], fromTeam, DASHI)).toBeUndefined();
   expect(mergeCatalogs([dashi], [fromTeam], DASHI).find((each) => each.manifest.id === "dev.shared.one")?.from.name).toBe("Dashi");
 });
+
+test("an applet with every version pulled leaves the list, except where it is installed", () => {
+  const gone = entry("dev.dashi.old");
+  const pulled = gone.versions.map(({ version }) => ({ version, reason: "Replaced" }));
+  const dashi = loaded(dashiSource, [{ ...gone, pulled }, entry("dev.dashi.only")]);
+  expect(mergeCatalogs([dashi], [], DASHI).map((each) => each.manifest.id)).toEqual(["dev.dashi.only"]);
+  const mine = { manifest: { id: "dev.dashi.old" }, record: { source: "catalog" as const, catalog: DASHI } };
+  expect(mergeCatalogs([dashi], [mine], DASHI).map((each) => each.manifest.id)).toEqual(["dev.dashi.old", "dev.dashi.only"]);
+  // One good version left: still listed.
+  const half = { ...gone, versions: [...gone.versions, ...gone.versions.map((each) => ({ ...each, version: "0.0.1" }))], pulled };
+  expect(mergeCatalogs([loaded(dashiSource, [half])], [], DASHI)).toHaveLength(1);
+});

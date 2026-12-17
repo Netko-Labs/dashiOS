@@ -781,6 +781,7 @@ installed version came from; a pulled version is never
 installed, and where it is installed it is turned off (by the store, and by
 the shell's look at each catalog's index a few minutes after login and daily,
 `src/applet-store/kill-switch.ts`) and the store offers the newest good one.
+An applet with every version pulled is listed only where it is installed (D1690).
 
 **One entry at a time.** The signature is checked over the whole index
 first: one that doesn't check refuses all of it. Then each applet's entry is

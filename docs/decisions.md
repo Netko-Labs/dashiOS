@@ -14757,3 +14757,15 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** The shell's monitors code imports the SDK (it already did for the
   applets).
 - **Undo** Move the shapes back into `hardware/monitors.ts`.
+
+### D1690. [applet-store] A withdrawn applet leaves the store's lists
+
+- **Date** 2026-12-17, branch `v10/night-merge`.
+- **Choice** An applet whose every version its catalog pulled is left out of
+  Packages' lists and search, unless it is installed here (`mergeCatalogs`).
+  Its folder stays in the catalog.
+- **Why** The old ASUS Control (`dev.netko.asus-control`) still showed beside
+  the one that replaced it, with nothing to get. Deleting its folder would
+  take its kill switch with it, and the catalog's check refuses that.
+- **Cost** Dashi 0.9 and older still list it.
+- **Undo** Drop the filter at the end of `mergeCatalogs`.
