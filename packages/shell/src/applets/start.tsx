@@ -26,6 +26,7 @@ import { AppletLauncher } from "./launcher.ts";
 import type { AppletContext } from "./lib/connection-context.ts";
 import { AppletGrants } from "./lib/grants.ts";
 import { POPOVER_FRAME, type PopoverScreen, popoverFrame } from "./lib/placement.ts";
+import { AppletScreens } from "./lib/screens.ts";
 import { serveApplets } from "./lib/server.ts";
 import type { AppletPopovers } from "./popovers.ts";
 import type { AppletPower } from "./power.ts";
@@ -158,6 +159,7 @@ export function startApplets({ compositor, extras, openOverlay, primary, command
     ...(controls ? { controls } : {}),
     ...(popovers ? { popovers } : {}),
     ...(views ? { views } : {}),
+    ...(compositor ? { screens: new AppletScreens(compositor) } : {}),
     screen: (output) => popoverScreen(compositor, output, primary()),
     catcher: popoverCatcher(openOverlay),
   };

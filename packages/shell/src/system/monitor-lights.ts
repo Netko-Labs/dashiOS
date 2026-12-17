@@ -6,8 +6,8 @@
  * backlight off: brightness.ts).
  */
 
-import type { Monitor, MonitorsApi } from "../hardware/index.ts";
-import { monitorName } from "../hardware/index.ts";
+import { type Monitor, monitorName } from "@dashi/applet";
+import type { MonitorsApi } from "../hardware/index.ts";
 import { steppedValue } from "./brightness.ts";
 
 /** A screen that can be dimmed over DDC/CI. */
