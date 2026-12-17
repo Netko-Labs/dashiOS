@@ -13,8 +13,7 @@ use crate::{
 use super::{
     fit::Mode,
     layer::{Frame, show_frame},
-    motion::{self, Scene},
-    video,
+    motion, video,
 };
 
 /// A picture or video path from a request: absolute, and a file that is there.
@@ -48,9 +47,12 @@ impl Dashi {
     /// `wallpaper {path, mode, dim?, motion?} | {video, mode} | {paused}`.
     pub(crate) fn set_wallpaper(&mut self, params: &WallpaperParams) -> Result<(), String> {
         if params.motion.is_some()
-            && (params.path.is_none() || params.video.is_some() || params.paused.is_some())
+            && (params.path.is_none()
+                || params.video.is_some()
+                || params.paused.is_some()
+                || params.dim.is_some())
         {
-            return Err("motion needs a picture".into());
+            return Err("motion needs an undimmed print".into());
         }
         if let Some(paused) = params.paused {
             if let Some(motion) = &self.wallpaper.motion {
@@ -92,7 +94,7 @@ impl Dashi {
         path: PathBuf,
         mode: Mode,
         keep: f64,
-        scene: Option<Scene>,
+        scene: Option<dashi_yuzu::Print>,
     ) -> Result<(), String> {
         let generation = self.replace_wallpaper();
         let (sender, receiver) = channel::sync_channel::<Result<Frame, String>>(1);

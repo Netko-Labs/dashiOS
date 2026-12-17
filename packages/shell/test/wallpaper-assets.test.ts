@@ -9,7 +9,7 @@ test("the shell ships exactly the catalog's lossless prints, stills and tiles", 
   const files = new Map<string, [number, number]>();
   for (const { id } of BUNDLED) {
     for (const look of LOOKS) {
-      files.set(bundledPath(id, look), [1672, 941]);
+      files.set(bundledPath(id, look), [1920, 1080]);
       files.set(stillPath(id, look), [400, 250]);
     }
     files.set(tilePath(id), [300, 188]);

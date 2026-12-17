@@ -714,6 +714,7 @@ dependencies = [
  "bitflags 2.13.2",
  "calloop 0.14.5",
  "cosmic-text",
+ "dashi-yuzu",
  "gstreamer",
  "gstreamer-app",
  "gstreamer-video",
@@ -793,6 +794,15 @@ dependencies = [
  "serde_json",
  "sha2",
  "tempfile",
+]
+
+[[package]]
+name = "dashi-yuzu"
+version = "0.10.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tiny-skia",
 ]
 
 [[package]]

@@ -1,6 +1,6 @@
 /**
  * The way out of the generator: sRGB bytes written as lossless WebP (the dither and true black kept exactly) through
- * ImageMagick, the only tool it needs besides Bun; the pictures Settings shows (a still of each look, and Dashi's tile:
+ * ImageMagick; the pictures Settings shows (a still of each look, and Dashi's tile:
  * its Light look on the left, its Dark look on the right).
  */
 
@@ -19,7 +19,7 @@ export function writeWebp(rgb: Uint8Array, width: number, height: number, path: 
   const output = `${temporary}.webp`;
   try {
     writeFileSync(temporary, ppm);
-    const args = [temporary, "-strip", "-define", "webp:lossless=true", "-define", "webp:method=6", "-define", "webp:exact=true", "-quality", "100", output];
+    const args = [temporary, "-strip", "-define", "webp:lossless=true", "-define", "webp:method=4", "-define", "webp:exact=true", "-quality", "100", output];
     const result = spawnSync("magick", args);
     if (result.error) throw new Error(`ImageMagick is needed to write ${path} (magick): ${result.error.message}`);
     if (result.status !== 0) throw new Error(`magick could not write ${path}: ${result.stderr.toString()}`);

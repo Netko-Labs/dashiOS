@@ -83,7 +83,9 @@ export const lookFor = (choice: Pick<WallpaperChoice, "follow" | "look">, dark: 
 export const PHOTO_NIGHT_DIM = 0.2;
 
 /** IPC `wallpaper`: a picture with optional motion (a photo dimmed by night), or a video the compositor plays. */
-export type WallpaperRequest = { path: string; mode: WallpaperMode; dim?: number; motion?: PrintId } | { video: string; mode: WallpaperMode };
+export type WallpaperRequest =
+  | { path: string; mode: WallpaperMode; dim?: number; motion?: { scene: PrintId; look: Look } }
+  | { video: string; mode: WallpaperMode };
 
 /**
  * The compositor's `wallpaper` request for `choice` in Dark Mode or not: the video when one is chosen, else the
@@ -95,8 +97,9 @@ export function wallpaperRequest(choice: WallpaperChoice, dark: boolean, dir: st
   if (live.wallpaper.kind === "video") return { video: live.wallpaper.video, mode: choice.mode };
   const ref = selectedRef(choice);
   if (isBundled(ref)) {
-    const picture = { path: bundledPath(ref, lookFor(choice, dark), dir), mode: "fill" as const };
-    return live.wallpaper.kind === "print" ? { ...picture, motion: ref } : picture;
+    const look = lookFor(choice, dark);
+    const picture = { path: bundledPath(ref, look, dir), mode: "fill" as const };
+    return live.wallpaper.kind === "print" ? { ...picture, motion: { scene: ref, look } } : picture;
   }
   return dark && choice.follow !== false ? { path: ref, mode: choice.mode, dim: PHOTO_NIGHT_DIM } : { path: ref, mode: choice.mode };
 }

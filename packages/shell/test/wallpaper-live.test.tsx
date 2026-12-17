@@ -34,7 +34,7 @@ test("every Live choice uses the matching full print and keeps the preview and l
     expect(resolveLive(choice)).toEqual({ wallpaper: { kind: "print" }, pauseOnBattery: true });
     for (const dark of [true, false]) {
       const path = `/prints/${id}-${dark ? "dark" : "light"}`;
-      expect(wallpaperRequest(choice, dark, "/prints")).toEqual({ path: `${path}.webp`, mode: "fill", motion: id });
+      expect(wallpaperRequest(choice, dark, "/prints")).toEqual({ path: `${path}.webp`, mode: "fill", motion: { scene: id, look: dark ? "dark" : "light" } });
       expect(wallpaperRequest({ ...choice, style: "static" }, dark, "/prints")).toEqual({ path: `${path}.webp`, mode: "fill" });
       expect(wallpaperSource(lockChoice(choice), dark, "/prints")).toEqual({ image: `${path}.still.webp` });
       expect(inUse(choice, dark, "/prints").file).toBe(`${path}.webp`);
@@ -45,7 +45,7 @@ test("every Live choice uses the matching full print and keeps the preview and l
 test("daily changes keep Live on prints and skip animation on personal files or the default lock fallback", () => {
   const choice = { ...live, path: "orchard", follow: false, look: "dark" as const, daily: true, changedOn: "2026-12-01" };
   const next = { ...choice, ...dailyPatch(choice, "2026-12-02") };
-  expect(wallpaperRequest(next, false, "/p")).toEqual({ path: "/p/starfisher-dark.webp", mode: "fill", motion: "starfisher" });
+  expect(wallpaperRequest(next, false, "/p")).toEqual({ path: "/p/starfisher-dark.webp", mode: "fill", motion: { scene: "starfisher", look: "dark" } });
   expect(wallpaperRequest(lockChoice({ ...next, lockScreen: false }), false, "/p")).toEqual({ path: "/p/tidepool-dark.webp", mode: "fill" });
   const photo = { ...live, path: "/p/one.jpg" };
   expect(wallpaperRequest(photo, true)).toEqual({ path: "/p/one.jpg", mode: "fit", dim: 0.2 });
@@ -87,7 +87,7 @@ test("Wallpaper's style control writes Live across prints, reveals battery pausi
     await press("wallpaper:firefly-station");
     const { settings: saved, problems } = loadSettings(settings.path);
     expect(problems).toEqual([]);
-    expect(wallpaperRequest(saved.appearance.wallpaper, false)).toMatchObject({ motion: "firefly-station" });
+    expect(wallpaperRequest(saved.appearance.wallpaper, false)).toMatchObject({ motion: { scene: "firefly-station", look: "light" } });
     await press("wallpaper-style:static");
     expect(root.nodeId("wallpaper-pause-battery")).toBeFalsy();
     expect(loadSettings(settings.path).settings.appearance.wallpaper).toEqual({ path: "firefly-station", kind: "picture", mode: "fill" });

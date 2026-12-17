@@ -44,11 +44,12 @@ fn wallpapers_are_checked_then_shown() {
             .unwrap()
             .contains("absolute")
     );
-    // Live prints are a closed set of picture effects, never independent players.
+    // A live request names both the print and the palette.
     for invalid in [
-        json!({"motion": "tidepool"}),
-        json!({"motion": "tidepool", "paused": true}),
-        json!({"motion": "unknown", "path": "/tmp/ignored.webp"}),
+        json!({"motion": {"scene":"tidepool","look":"light"}}),
+        json!({"motion": {"scene":"tidepool","look":"light"}, "paused": true}),
+        json!({"motion": {"scene":"unknown","look":"light"}, "path": "/tmp/ignored.webp"}),
+        json!({"motion": {"scene":"orchard","look":"unknown"}, "path": "/tmp/ignored.webp"}),
     ] {
         assert!(ipc.request("wallpaper", invalid)["error"].is_string());
     }
@@ -80,9 +81,12 @@ fn wallpapers_are_checked_then_shown() {
         wallpaper_event(&mut ipc),
         json!({ "event": "wallpaper", "path": picture, "ok": true })
     );
-    // The effect's coordinates are specific to a full-size print.
+    // Live needs a full-size opening frame.
     assert_eq!(
-        ipc.request("wallpaper", json!({"path": picture, "motion":"orchard"}))["result"],
+        ipc.request(
+            "wallpaper",
+            json!({"path": picture, "motion":{"scene":"orchard","look":"light"}})
+        )["result"],
         json!({})
     );
     assert_eq!(wallpaper_event(&mut ipc)["ok"], false);

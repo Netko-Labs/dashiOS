@@ -14606,3 +14606,20 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   playing. The scene coordinates depend on the approved 1672 × 941 masters.
 - **Undo** Remove the style row and key, the optional IPC field and the motion
   worker. The original files and the order of the gallery stay the same.
+
+### D1667. [yuzu] Draw the print and the loop together
+
+- **Date** 2026-12-17, branch `yuzu/static-and-live`.
+- **Choice** Keep the names, order and controls from D1620 and D1666. Replace
+  their artwork and motion layers with seven illustrations in `dashi-yuzu`.
+  Each has a Light and a Dark palette. The press exports frame zero of each
+  24-second loop as a 1920 × 1080 lossless WebP. Live starts on that same file.
+  The shell sends both the scene and the look to the compositor.
+- **Why** Moving details felt disconnected from the fixed subjects. Drawing
+  the subjects lets fins bend through turns, the carriage swing from its
+  hanger and reflections follow their sources. Static and Live agree at rest.
+- **Cost** The worker keeps a background and paper grain in memory and draws
+  full frames at up to 24 fps during playback. It defers preparation until
+  the first unpaused frame. Static needs only the picture.
+- **Undo** Restore the earlier prints, generator, motion worker, IPC shape
+  and shell request together from `afff6ad8`. Preferences need no migration.

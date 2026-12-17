@@ -10,6 +10,7 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
+dashi-yuzu = { path = "../dashi-yuzu" }
 bitflags = "2"
 calloop = { version = "0.14", features = ["signals"] }
 serde = { version = "1", features = ["derive"] }

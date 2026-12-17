@@ -1015,7 +1015,10 @@
   "wallpaper": {
     "params": {
       "mode": "fill",
-      "motion": "tidepool",
+      "motion": {
+        "look": "light",
+        "scene": "tidepool"
+      },
       "path": "/usr/share/dashi/shell/wallpapers/tidepool-light.webp"
     },
     "reply": {},

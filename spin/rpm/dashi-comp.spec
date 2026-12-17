@@ -9,7 +9,7 @@ Name:           dashi-comp
 Version:        %{dashi_snapshot}
 Release:        1%{?dist}
 Summary:        Dashi's Wayland compositor
-License:        Apache-2.0 AND BSD-3-Clause AND ISC AND MIT AND Unicode-3.0 AND Zlib
+License:        Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND Unicode-3.0 AND Zlib
 URL:            https://github.com/Netko-Labs/dashiOS
 Source0:        %{dashi_source}.tar.gz
 ExclusiveArch:  x86_64 aarch64

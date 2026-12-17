@@ -12,4 +12,3 @@ mod video;
 
 pub(crate) use fit::Mode;
 pub(crate) use layer::Wallpaper;
-pub(crate) use motion::Scene;
