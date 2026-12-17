@@ -45,8 +45,8 @@ Any Siri Remote pairs over Bluetooth LE, but this kernel has no driver for it, a
 little or nothing useful until it is asked to. Others have read its buttons, touch and
 microphone on Linux, with different recipes for each model.
 
-**Start with the silver USB-C remote (A2854).** Its four direction buttons still work if touch
-doesn't. The black glass model (A1513, A1962) has none, so it depends on touch.
+**The owner's is the silver USB-C remote (A2854),** the one to start with: its four direction buttons
+still work if touch doesn't. The black glass model (A1513, A1962) has none, so it depends on touch.
 
 **`dashi-remote`**, a small Rust system service, reads the paired remote across login and session
 changes. It splits what it reads:
@@ -151,7 +151,7 @@ Each step is shown on the TV before the next starts. The risky ones are first.
 
 | # | Step | Size | Done when |
 | --- | --- | --- | --- |
-| 0 | Bench the remote (`notes/remote.md`, "Owner bench") | S | Buttons and touch arrive, and come back after an hour idle |
+| 0 | Bench the remote (`bench/remote.py`, then `notes/remote.md`, "Owner bench") | S | Buttons and touch arrive, and come back after an hour idle |
 | 1 | `dashi` installs and shows a picture on ARM; an ARM VM for tests | L | The login screen is on the TV |
 | 2 | `dashi-remote`, pairing in the login screen | L | Cold start to a test grid with only the remote |
 | 3 | Playback | L | A 4K film for an hour, with captions, dropped frames counted |
