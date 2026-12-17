@@ -37,7 +37,7 @@ Checked on this Mac mini (j474s, Aurora Fedora Remix 45, kernel 7.3.0-58, 16K pa
 | TV power over HDMI (CEC) | **Blocked:** the display firmware is 13.5; the driver turns CEC on at 27 for this port | USB CEC adapter, or a newer Aurora install. The remote's own infrared may be enough (*to prove*) |
 | Sound | HDMI card present; nothing played | Stereo, then 5.1/7.1 PCM once checked. No passthrough, no Atmos |
 | Sleep | `s2idle` only; Bluetooth wake is disabled | Never sleep: turn the screen off. About 3.5 W with no screen |
-| Packages | Every Dashi package builds here, `dashi-term` included, and the desktop runs in an ARM VM (2026-12-17). Nothing is installed on the mini | Split the session out of the `dashi` package: a TV needs neither Terminal nor the desktop's 220 packages |
+| Packages | Every Dashi package builds here, `dashi-term` included, and the desktop runs in an ARM VM (2026-12-17). Installed on the mini the same day: the login screen starts and draws on its GPU; no screen was connected, so its picture is *to prove* | Split the session out of the `dashi` package: a TV needs neither Terminal nor the desktop's 220 packages |
 
 ## The remote
 
@@ -99,6 +99,8 @@ print, one press apart; Back goes the other way.
    repeats Erase alone. Back takes the last character away, and from an empty field goes back to the faces.
    After a wrong password the ring is at "a" again.
 
+Turning the TV off and on brings the login screen back at rest; the mini may start with no screen at all (D1704).
+
 A minute without a key goes back to rest and forgets what was typed. Letters from a real keyboard start the
 password from any scene, and Return then signs in. The `dashi-tv` package turns all this on; the desktop's login
 screen is untouched.
@@ -129,7 +131,7 @@ service after changing it:
 The first five are shown. Lights and scenes can be worked, like the switch on the wall (`"control": false` stops
 that). A plug, a fan or a helper only with `"control": true`. Locks, doors, covers and heating only tell, whatever
 the file says. People, alarms and cameras are never shown. The token stays in the service: the login screen gets
-names and states. With the hub not answering, the tiles say so rather than what was last true. Without the file
+names and states. When the hub stops answering, the tiles say so rather than what was last true. Without the file
 there are no tiles.
 
 **Voice** starts with the C920's microphone, through `dashi-voice`, and only while Siri is held. The

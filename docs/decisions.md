@@ -14530,3 +14530,18 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   can't be narrowed to a few entities, so the service holds one that could do
   more; it asks for nothing but toggles and scenes.
 - **Undo** `"control": false`, or remove the file.
+
+### D1704. [smart-display] A display card that can't draw opens with the GPU that draws for it
+
+- **Date** 2026-12-17, branch `spin/smart-display`.
+- **Choice** On Apple silicon the GPU and the display controller are two
+  cards: one without connectors, one without a render node. dashi-comp opens
+  the second as the drawing GPU's own, at once, screens or none, and never
+  lets it sleep (`shows_for_drawing_gpu`). On any other machine the rule
+  matches nothing.
+- **Why** Sleep (D1400) left it closed until a screen came, so there was
+  nothing to draw with, and the compositor ended. A TV is off half the day:
+  the login screen has to start without one. It starts on the Mac mini now
+  (Mesa draws as "Apple M2 Pro" through `card1`).
+- **Cost** The display card stays open with no screen.
+- **Undo** Drop the test from `gpu_found`.

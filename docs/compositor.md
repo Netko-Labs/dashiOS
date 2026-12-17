@@ -208,6 +208,9 @@ Each milestone ends with the shell running on it in the VM.
 - **Software rendering (done):** when the GPU chosen to draw has only a
   software EGL driver (a VM without 3D, `nomodeset`), it draws on its card
   node with llvmpipe into linear buffers, so the live image starts anywhere.
+- **A display card that can't draw (Apple silicon, D1704):** the GPU has no
+  connectors and the display controller no render node; the second is opened as
+  the drawing GPU's own, at start, screens or none, and never sleeps.
 - **The graphics card sleeps (done, 0.5.0):** a GPU that does not draw (a
   laptop's NVIDIA card beside the AMD or Intel GPU that drives the panel) is
   held open only while it is needed: a screen connected to it, client

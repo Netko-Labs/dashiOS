@@ -56,6 +56,49 @@ pub(super) fn sysfs_screens(drm: &Path, card: &str) -> Sysfs {
     seen
 }
 
+/// Whether the card can have a screen at all: sysfs lists a connector of it.
+pub(super) fn has_connectors(drm: &Path, card: &str) -> bool {
+    let prefix = format!("{card}-");
+    fs::read_dir(drm).is_ok_and(|entries| {
+        entries.flatten().any(|entry| {
+            entry
+                .file_name()
+                .to_str()
+                .is_some_and(|name| name.starts_with(&prefix))
+        })
+    })
+}
+
+/// Whether the card at `node` shows what the drawing GPU draws because that
+/// GPU has no screens of its own (Apple silicon: the GPU is one device and the
+/// display controller another, with no way to draw). Mesa draws for such a
+/// card on the GPU, through the card's own GBM device, so the two are opened
+/// as one: at once, screens or none, and never asleep.
+pub(super) fn shows_for_drawing_gpu(
+    data: &UdevData,
+    drm: &Path,
+    node: DrmNode,
+    name: &str,
+) -> bool {
+    let primary = data.primary_gpu;
+    let drawing = primary
+        .node_with_type(NodeType::Primary)
+        .and_then(Result::ok)
+        .and_then(|node| node.dev_path())
+        .and_then(|path| card_name(&path));
+    let open = data
+        .devices
+        .values()
+        .any(|device| device.render_node == Some(primary));
+    let draws_itself = node
+        .node_with_type(NodeType::Render)
+        .is_some_and(|render| render.is_ok());
+    !open
+        && !draws_itself
+        && has_connectors(drm, name)
+        && drawing.is_some_and(|drawing| !has_connectors(drm, &drawing))
+}
+
 impl UdevData {
     /// What holds an open GPU, forgetting the client buffers that are gone.
     pub(super) fn holds(&mut self, node: DrmNode) -> Option<Holds> {
@@ -82,7 +125,7 @@ impl UdevData {
                 Some(Gpu {
                     card: device.card.clone(),
                     open: true,
-                    draws: is_drawing_gpu(node, primary),
+                    draws: is_drawing_gpu(node, primary) || device.render_node == Some(primary),
                     kept: holds.kept,
                     screens,
                     buffers: holds.buffers,
@@ -160,6 +203,9 @@ mod tests {
         assert_eq!(sysfs_screens(drm.path(), "card1"), Sysfs::Connected);
         assert_eq!(sysfs_screens(drm.path(), "card2"), Sysfs::Disconnected);
         assert_eq!(sysfs_screens(drm.path(), "card3"), Sysfs::Disconnected);
+        // A GPU without connectors (Apple's) has no screens of its own; card1 isn't card10.
+        assert!(has_connectors(drm.path(), "card0"));
+        assert!(!has_connectors(drm.path(), "card2"));
         assert_eq!(
             sysfs_screens(&drm.path().join("missing"), "card1"),
             Sysfs::Unprobed

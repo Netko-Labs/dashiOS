@@ -26,7 +26,7 @@ use std::{
 };
 
 use super::gone::abandon;
-use super::holds::{DRM_SYSFS, Sysfs, card_name, sysfs_screens};
+use super::holds::{DRM_SYSFS, Sysfs, card_name, shows_for_drawing_gpu, sysfs_screens};
 use super::lifecycle::{Grace, Life, Phase, Why};
 use super::probe::wake;
 use super::*;
@@ -42,7 +42,7 @@ pub(super) struct Card {
 }
 
 /// A GPU udev lists (at start, or plugged in later). The one that draws is
-/// opened at once; any other starts asleep and is woken (probed, then opened)
+/// opened at once, as is the card that shows for one without screens; any other starts asleep and is woken (probed, then opened)
 /// if the shell keeps it or sysfs says a screen is connected, or looked at
 /// (through DRM alone) if sysfs never probed its connectors.
 pub(super) fn gpu_found(
@@ -58,7 +58,8 @@ pub(super) fn gpu_found(
     let (known, draws) = with_udev(state, |_, data| {
         (
             data.devices.contains_key(&node) || data.cards.contains_key(&node),
-            is_drawing_gpu(node, data.primary_gpu),
+            is_drawing_gpu(node, data.primary_gpu)
+                || shows_for_drawing_gpu(data, Path::new(DRM_SYSFS), node, &name),
         )
     })
     .ok_or("the udev backend is gone")?;
