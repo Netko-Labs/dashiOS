@@ -87,6 +87,15 @@ function Words({ words, width, fill }: { words: string; width: number; fill: num
   );
 }
 
+/** The setting's glyph on its chip, 4 in from the track's start. */
+function Chip({ glyph, onFill }: { glyph: string; onFill: boolean }) {
+  return (
+    <View style={{ position: "absolute", left: 4, top: 4 }}>
+      <GlyphDisc glyph={glyph} onFill={onFill} />
+    </View>
+  );
+}
+
 const TRACK = { height: INK_SLIDER.height, flexShrink: 0, position: "relative", borderRadius: INK_SLIDER.height / 2 } as const;
 
 export function InkSlider({
@@ -147,11 +156,7 @@ export function InkSlider({
     >
       <InkFill length={fill} total={width} standing={false} radius={radius} />
       <TrackEdge radius={radius} outlined={outlined} />
-      {glyph !== undefined && (
-        <View style={{ position: "absolute", left: 4, top: 4 }}>
-          <GlyphDisc glyph={glyph} onFill={fill >= INK_SLIDER.height / 2} />
-        </View>
-      )}
+      {glyph !== undefined && <Chip glyph={glyph} onFill={fill >= INK_SLIDER.height / 2} />}
       {words !== undefined && <Words words={words} width={width} fill={fill} />}
       {!disabled && (
         <StepKeys

@@ -75,8 +75,7 @@ function WindowTrack<T extends string | number>({ options, value, onChange, test
   const m = SEGMENTED_WINDOW;
   // Text size reaches the track (TY-3): its segments' words and its height grow together.
   const { at } = useTextScale();
-  // Under Increase contrast the track keeps a 3:1 edge (D1161, D1250, CO-6), taken from its inset so the segments keep
-  // their size.
+  // Under Increase contrast the track keeps a 3:1 edge (D1161, D1250, CO-6), taken from its inset: same-size segments.
   const edge = useIncreaseContrast() ? m.edge : 0;
   return (
     <View
