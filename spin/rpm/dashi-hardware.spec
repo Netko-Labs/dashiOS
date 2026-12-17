@@ -19,8 +19,11 @@ BuildRequires:  rust >= 1.88
 BuildRequires:  systemd-rpm-macros
 
 Requires:       polkit
-# tuned-ppd serves the power-profiles D-Bus API the shell's mode row talks to.
-Requires:       tuned-ppd
+# The power-profiles D-Bus API the shell's mode row talks to. tuned-ppd serves
+# it on Dashi (dashi-release requires it); a machine whose own
+# power-profiles-daemon knows its hardware (Aurora's, on Apple silicon) keeps that.
+Requires:       ppd-service
+Suggests:       tuned-ppd
 %{?systemd_requires}
 
 %description

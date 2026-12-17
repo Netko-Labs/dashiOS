@@ -174,7 +174,8 @@ the same change.
   `sudo dnf builddep spin/rpm/*.spec`; no VM needed), from a clean HEAD; RPMs in
   `~/rpmbuild/RPMS`. Publish: `spin/copr-publish` (the pejedev/dashi COPR).
 - VM: `vm/vm desktop` (boot), `vm/vm ssh` (shell in, user `dashi`), `vm/vm screenshot`,
-  `vm/vm stop`; `vm/vm install` and `vm/vm live` boot an image. The VM sees
+  `vm/vm stop`; `vm/vm install` and `vm/vm live` boot an image; `vm/vm cloud QCOW2`
+  makes the disk from a Fedora Cloud image (aarch64, where Dashi has no image yet). The VM sees
   `~/Developer` at `/home/dashi/Developer`.
 - VM checkout runs (`DASHI_VM_PASSWORD` for the guest's sudo): `vm/vm checkout-greeter on`
   (greetd with this checkout's login screen; pick "Dashi (checkout)" there for this
