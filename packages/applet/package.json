@@ -10,6 +10,7 @@
     "./permissions": "./src/permissions.ts",
     "./protocol": "./src/protocol.ts",
     "./power": "./src/power.ts",
+    "./mice": "./src/mice.ts",
     "./package": "./src/package.ts",
     "./signing": "./src/signing/index.ts",
     "./catalog": "./src/catalog.ts",
