@@ -47,6 +47,7 @@ const MENU: Readonly<Record<string, string>> = {
   "mouse.accelSpeed": "Pointer Speed",
   "mouse.accelProfile": "Acceleration",
   "mouse.scrollSpeed": "Scroll Speed",
+  "mouse.smoothing": "Smooth Pointer",
   "keyboard.repeatRate": "Key Repeat",
   "keyboard.repeatDelay": "Delay Until Repeat",
   "flags.dark": "Dark Mode",

@@ -12,7 +12,7 @@
  *                     "disableWhileTyping": true, "clickMethod": "clickfinger",
  *                     "scrollSpeed": 1.5 },
  *       "mouse": { "naturalScroll": false, "accelSpeed": 0, "accelProfile": "flat",
- *                  "scrollSpeed": 1 }
+ *                  "scrollSpeed": 1, "smoothing": true }
  *     },
  *     "keyboard": { "layout": "de", "variant": "nodeadkeys", "options": "ctrl:nocaps",
  *                   "repeatRate": 30, "repeatDelay": 250 },

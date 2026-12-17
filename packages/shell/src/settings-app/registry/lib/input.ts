@@ -249,4 +249,15 @@ export const INPUT_ROWS = [
     options: PROFILE_OPTIONS,
     value: storedChoice("mouse", "accelProfile", "adaptive", PROFILE_OPTIONS),
   },
+  {
+    id: "mouse/smooth-pointer",
+    glyph: POINTER,
+    title: "Smooth pointer",
+    name: "Smooth pointer",
+    detail: "Moves the pointer evenly when a mouse or trackpad reports slowly. It shows up to 10 ms later.",
+    keywords: ["pointer smoothing", "cursor smoothing", "stutter", "choppy pointer", "uneven pointer", "trackpad"],
+    kind: "switch",
+    // On is no setting (the compositor's default); off is kept as false.
+    value: storedSwitch("mouse", "smoothing", true, { unset: true }),
+  },
 ] as const satisfies readonly RowDef[];

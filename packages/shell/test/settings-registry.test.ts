@@ -158,6 +158,13 @@ describe("values", () => {
     expect(at.settings.getSnapshot().data.clipboard.history).toBe(false);
     history?.value?.set(at, true);
     expect(at.settings.getSnapshot().data.clipboard.history).toBeUndefined();
+    // The smooth pointer is on with no setting: off is kept as false, on drops it.
+    const smooth = findRow("mouse/smooth-pointer");
+    expect(smooth?.value?.get(at)).toBe(true);
+    smooth?.value?.set(at, false);
+    expect(at.settings.getSnapshot().data.mouse.smoothing).toBe(false);
+    smooth?.value?.set(at, true);
+    expect(at.settings.getSnapshot().data.mouse.smoothing).toBeUndefined();
     const week = findRow("language-region/first-day-of-week");
     week?.value?.set(at, "monday");
     week?.value?.set(at, "auto");
