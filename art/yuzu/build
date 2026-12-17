@@ -34,26 +34,38 @@ if [[ $mode == both || $mode == --render || $mode == --export ]]; then
     trap 'rm -rf -- "$scratch"' EXIT
 fi
 
+# Set the frame labels after scaling. Some encoders inherit the untagged BMP
+# primaries and transfer curve even when the output stream requests Rec. 709.
+colour='format=yuv420p,setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709'
+
+verify_movie() {
+    local movie=$1 codec=$2 width=$3 height=$4 frames=$5 stream fields
+    fields=codec_name,width,height,pix_fmt,color_range,color_space,color_transfer,color_primaries,r_frame_rate,nb_read_packets
+    # Probe all streams. An extra audio track fails this check too.
+    stream=$(ffprobe -v error -count_packets -show_entries "stream=$fields" -of csv=p=0 "$movie")
+    if [[ $stream != "$codec,$width,$height,yuv420p,tv,bt709,bt709,bt709,$fps/1,$frames" ]]; then
+        echo "Expected $frames silent ${width}x$height $codec frames in Rec. 709 at $movie, got $stream" >&2
+        exit 1
+    fi
+}
+
 # Both external editions come straight from the 4K frame sequence.
 export_movie() {
-    local name=$1 dir=$2 width=$3 height=$4 frames=$5 stream
+    local name=$1 dir=$2 width=$3 height=$4 frames=$5
     local movie="$scratch/$dir-$name.mp4"
     ffmpeg -nostdin -y -v error -xerror -framerate "$fps" -start_number 1 \
         -i "$scratch/raw/$name/frame-%04d.bmp" -an \
-        -vf "scale=$width:$height:flags=lanczos:out_color_matrix=bt709,format=yuv420p" \
+        -vf "scale=$width:$height:flags=lanczos:out_color_matrix=bt709,$colour" \
         -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
         -c:v libx264 -crf 15 -preset medium -movflags +faststart -threads 8 "$movie"
-    stream=$(ffprobe -v error -count_packets -show_entries \
-        stream=codec_name,width,height,pix_fmt,color_space,r_frame_rate,nb_read_packets -of csv=p=0 "$movie")
-    if [[ $stream != "h264,$width,$height,yuv420p,bt709,$fps/1,$frames" ]]; then
-        echo "Invalid $dir export for $name ($stream)" >&2
-        exit 1
-    fi
+    verify_movie "$movie" h264 "$width" "$height" "$frames"
     mv "$movie" "$out/$dir/$name.mp4"
 }
 
 render_pair() {
-    local scene=$1 look=$2 name="$1-$2"
+    local scene=$1 look=$2 name="$1-$2" crf=24
+    # Give the one-pixel fireflies enough contrast to survive inter-frame prediction.
+    if [[ $scene == firefly-station ]]; then crf=14; fi
     "$blender" --background --factory-startup --python-exit-code 1 \
         -P art/yuzu/render.py -- "$scene" "$look" master "$scratch"
     magick "$scratch/Masters/$name.png" -depth 8 -strip -define webp:lossless=true \
@@ -62,9 +74,9 @@ render_pair() {
         -P art/yuzu/render.py -- "$scene" "$look" animation "$scratch"
     ffmpeg -nostdin -y -v error -xerror -framerate "$fps" -start_number 1 \
         -i "$scratch/raw/$name/frame-%04d.bmp" -an \
-        -vf 'scale=1920:1080:flags=lanczos:out_color_matrix=bt709,format=yuv420p' \
+        -vf "scale=1920:1080:flags=lanczos:out_color_matrix=bt709,$colour" \
         -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
-        -c:v libvpx-vp9 -b:v 0 -crf 24 -row-mt 1 -tile-columns 2 -threads 6 -cpu-used 3 -g 1500 \
+        -c:v libvpx-vp9 -b:v 0 -crf "$crf" -row-mt 1 -tile-columns 2 -threads 6 -cpu-used 3 -g 1500 \
         "$scratch/$name.webm"
     verify_pair "$scratch/$name.webp" "$scratch/$name.webm" "$scene"
     if [[ $mode == --export ]]; then
@@ -79,20 +91,14 @@ render_pair() {
 }
 
 verify_pair() {
-    local still=$1 movie=$2 scene=$3 stream score
+    local still=$1 movie=$2 scene=$3 score
     local count=$((durations[$scene] * fps))
     if [[ $(dd if="$still" bs=1 skip=8 count=8 status=none) != WEBPVP8L ||
           $(magick identify -format '%wx%h' "$still") != 3840x2160 ]]; then
         echo "Expected a lossless 4K print at $still" >&2
         exit 1
     fi
-    # Probe all streams. An extra audio track fails this check too.
-    stream=$(ffprobe -v error -count_packets -show_entries \
-        stream=codec_name,width,height,pix_fmt,color_space,r_frame_rate,nb_read_packets -of csv=p=0 "$movie")
-    if [[ $stream != "vp9,1920,1080,yuv420p,bt709,$fps/1,$count" ]]; then
-        echo "Expected $count silent 1080p VP9 frames at $fps fps in $movie, got $stream" >&2
-        exit 1
-    fi
+    verify_movie "$movie" vp9 1920 1080 "$count"
     # Compare the opening pose after the same downsampling and colour conversion as the movie.
     score=$(ffmpeg -v error -nostdin -xerror -framerate "$fps" -i "$still" -i "$movie" \
         -filter_complex '[0:v]scale=1920:1080:flags=lanczos:out_color_matrix=bt709,format=yuv420p[print];[print][1:v]psnr=shortest=1:stats_file=-' \

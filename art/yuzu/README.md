@@ -56,7 +56,9 @@ art/yuzu/build --check
 
 The output directory has `Scenes` (Blender), `Masters` (4K PNG), `Static`
 (lossless 4K WebP), and `WebM` (silent 1080p VP9). `--export` adds `Live`
-and `Live-4K` (H.264). Both movies are encoded from the same 4K frames.
+and `Live-4K` (H.264). All movies use the same 4K frames and carry Rec. 709
+colour information. Firefly Station uses a higher VP9 quality setting to
+keep the smallest points of light visible as they move.
 Only the WebPs, WebMs and generated Settings images ship with Dashi.
 
 ## Work on a print
