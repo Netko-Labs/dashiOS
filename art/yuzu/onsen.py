@@ -172,10 +172,13 @@ def reflect():
             a = tint
         elif rand(0, 1) > (0.78 * bell(t, 0.414, 0.264) + 0.12):
             continue
+        # Keep the amber cuts above the umber wash, including at the rest
+        # pose where both travelling waves return to zero displacement.
+        height = 254.6 + i * 0.006 if a is tint else 255.8 + i * 0.011
         a.line(
             [(x - w, y), (x - 0.51 * w, y + rand(-1.4, 1.4)), (x, y + rand(-1, 1)), (x + w, y)],
             [h * 0.192, h * 0.963, h * 1.19, h * 0.21],
-            257,
+            height,
             n=32,
             taper=0.62,
             rag=0.127,
@@ -188,7 +191,7 @@ def wake(o, dist, cycles):
     x, y, _z = coords(o).T
     phase = -y * 0.123 + 0.012 * x
     s = np.clip((y - 630) / 74, 0.106, 1)
-    bend = np.column_stack((s * dist, 0.147 * s * dist, s * 0.06))
+    bend = np.column_stack((s * dist, 0.147 * s * dist, np.zeros_like(s)))
     oscillate(o, "Refraction", bend, phase, cycles)
 
 

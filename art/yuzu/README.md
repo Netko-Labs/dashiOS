@@ -92,8 +92,14 @@ timing and projected mesh positions. Omit the print name to check all seven.
 It samples four poses and the frames around the join, checks Light against
 Dark and reports the speed of moving geometry at the join relative to its
 neighbours. A change above 5% catches the pause that eased end keys can cause.
-Watch the printed loop too, especially the ink density, reflections and glints
-that change in the shaders.
+
+In Saffron Bath the ear tufts and strips of reflected colour have a fixed
+stacking order. Move these marks in the plane of the paper. Two inks sharing
+a depth can trade places for a single frame as the ear tilts or the waves
+come to rest. The verifier checks the strips and their shape keys. Watch
+the decoded clip at full size too. Step through the ear between 13 and 17
+seconds and check the gold reflection across the join. A flash that small
+can disappear in a whole-frame average.
 
 ## Print references
 

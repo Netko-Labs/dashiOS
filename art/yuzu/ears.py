@@ -40,6 +40,8 @@ def pinna(parent, near):
     )
     grid("Pinna", 54, 129, rim, p.finish(ear, 0.764), parent=a)
     marks = [Marks() for _ in range(4)]
+    # Give every overlap a stable order, even when the whole ear tilts.
+    # The rim, lower fringe and cheek occupy separate bands above the cup.
     for j in range(292):
         b = rand(0.067, 1.049)
         u = rand(0.74, 0.982)
@@ -47,8 +49,8 @@ def pinna(parent, near):
         k = rand(-0.021, 0.043)
 
         def hair(t):
-            x, y, z = rim(u + h * t, b + k * t)
-            return x + 2 * t, y - 2 * t, z + 3
+            x, y, _ = rim(u + h * t, b + k * t)
+            return x + 2 * t, y - 2 * t, 25 + 0.043 * j
 
         color = rand(0, 3.176) + (0.809 if 0.437 < b < 0.786 else 0)
         marks[int(clamp(color, 0, 3))].line(hair, rand(0.532, 1.21), n=6, rag=0.34)
@@ -59,7 +61,7 @@ def pinna(parent, near):
         marks[choice([1, 2, 2, 2, 3])].line(
             [(x - 16, y + 11), (x, y + 1), (x + reach, y - rand(4, 13))],
             [0.41, rand(0.86, 2.04), 0.15],
-            47,
+            47 + 0.045 * j,
             n=16,
             taper=0.42,
             rag=0.26,
@@ -70,7 +72,7 @@ def pinna(parent, near):
         marks[choice([1, 2, 2, 2])].line(
             [(x - 21, y - 7), (x - 3, y), (x + rand(9, 29), y + rand(1, 19))],
             [0.23, rand(0.84, 2.23), 0.21],
-            46,
+            43 + 0.066 * j,
             n=13,
             taper=0.315,
             rag=0.19,

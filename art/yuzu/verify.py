@@ -51,6 +51,36 @@ def seam(poses, name):
     return ratio
 
 
+def check_ink_order(objects):
+    """Tufts and reflections must stay in separate planes, even at a wave's rest pose."""
+    layers = {}
+    for obj in objects:
+        if obj.name.startswith("Tufts") and obj.parent and obj.parent.name.startswith("Ear •"):
+            group = obj.parent.name
+        elif obj.name in {"Reflected fur", "Reflected yuzu"}:
+            group = "Reflections"
+        else:
+            continue
+        data = obj.data
+        depth = np.asarray([v.co.z for v in data.vertices])
+        # Each brush stroke is a strip of quads. Its first vertex pair
+        # contributes no face, so count the strips without relying on their UVs.
+        count = len(data.vertices) // 2 - len(data.polygons)
+        planes = np.unique(depth)
+        if len(planes) != count or any(np.ptp(depth[list(face.vertices)]) for face in data.polygons):
+            raise ValueError(f"Overlapping or tilted strokes in {obj.name}")
+        if data.shape_keys:
+            for key in data.shape_keys.key_blocks:
+                if not np.array_equal(depth, [v.co.z for v in key.data]):
+                    raise ValueError(f"{key.name} changes the ink order in {obj.name}")
+        layers.setdefault(group, []).extend(planes)
+    if set(layers) != {"Ear • near", "Ear • far", "Reflections"}:
+        raise ValueError("Missing Saffron Bath ink layers")
+    for group, planes in layers.items():
+        if np.min(np.diff(sorted(planes))) < 0.001:
+            raise ValueError(f"Coplanar ink in {group}")
+
+
 def inspect(file, length):
     bpy.ops.wm.open_mainfile(filepath=str(file.resolve()), use_scripts=False)
     scene = bpy.context.scene
@@ -67,6 +97,8 @@ def inspect(file, length):
         (o for o in scene.objects if o.type == "MESH" and not o.hide_render and o.data.vertices),
         key=lambda obj: obj.name,
     )
+    if file.stem.startswith("saffron-bath-"):
+        check_ink_order(meshes)
     # The printed still is frame 1. Frame N+1 is a guard key and never plays.
     frames = [*range(length - 3, length + 1), *range(1, 6), length // 4, length // 2, 3 * length // 4, length + 1]
     poses = np.stack([pose(scene, meshes, i) for i in frames])

@@ -79,11 +79,15 @@ def outcrop(rv, cv, path, level, z, height, phase, ends):
         x, y = edge(t)
         q = t * tau + phase
         banks = 0.277 + 0.032 * cos(q * 3) + 0.016 * cos(q * 11) + 0.009 * sin(q * 27) + 0.0029 * sin(q * 71)
+        # The leading edge of a steep face has very little horizontal room.
+        # Ease into the overhang so a scallop cannot fold back on itself.
+        shoulder = smooth(u / 0.31) if height > 250 else 1
         drips = 0.11 * max(0, cos(q * 4)) ** 14 + 0.055 * max(0, sin(q * 7)) ** 28
         foot = max(1, (level + 0.038 * (x - 1054) - y) * 0.61)
-        coverage = (smooth(u / 0.18) * smooth((1 - u) / 0.136)) ** 0.33
-        depth = height * (banks + drips) * coverage
-        dx = height * 0.068 * (0.85 * sin(q * 2) - 1.11) * sin(0.5 * pi * v) * coverage
+        taper = smooth(u / 0.18) * smooth((1 - u) / 0.136)
+        coverage = taper**0.33
+        depth = height * (banks + drips * shoulder * (0.47 if height > 250 and level < 280 else 1)) * coverage
+        dx = height * 0.036 * (0.52 * sin(q * 2) - 1.09) * sin(0.5 * pi * v) * taper * shoulder
         return x + dx, y - 1.41 + min(foot, depth) * v, z + 26 + v**0.67 * 8
 
     grid("Cornice", 476, 31, fall, cv)
@@ -93,15 +97,15 @@ def outcrop(rv, cv, path, level, z, height, phase, ends):
         a, b = fall(u, 1)[:2]
         if b > level - 0.273 * height:
             continue
-        h = rand(0.011, 0.069) * height
-        w = rand(0.019, 0.067) * height
+        h = rand(0.012, 0.041) * height
+        w = rand(0.022, 0.063) * height
         drift.line(
-            [(a + 5, b - h * 0.47), (a + 2, b - h * 0.23), (a - 0.43 * h, b), (a - 1.06 * h, b + 0.514 * h)],
-            [w * 0.63, w, w * 0.81, 0.03 * w],
+            [(a + 3, b - h), (a + 1, b - 0.59 * h), (a - 0.31 * h, b), (a - 0.64 * h, b + 0.54 * h)],
+            [w * 0.63, w, w * 0.96, w * 0.55],
             z + 37,
             n=27,
-            rag=0.33,
-            taper=0.51,
+            rag=0.093,
+            taper=0.37,
         )
     drift.make("Snow flecks", "D7CCBB")
 
