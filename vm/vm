@@ -196,6 +196,7 @@ case $cmd in
     [ -f "$images/id_ed25519" ] || ssh-keygen -q -t ed25519 -N "" -C dashi-vm -f "$images/id_ed25519"
     qemu-img convert -O qcow2 "$1" "$disk"
     qemu-img resize -q "$disk" "$disk_size"
+    ensure_disk
     printf '#cloud-config\nhostname: dashi-vm\nusers:\n  - name: dashi\n    gecos: Dashi\n    groups: [wheel, video, render, input]\n    shell: /bin/bash\n    lock_passwd: true\n    sudo: "ALL=(ALL) NOPASSWD:ALL"\n    ssh_authorized_keys: ["%s"]\n' \
       "$(cat "$images/id_ed25519.pub")" > "$images/user-data"
     cloud-localds "$images/seed.iso" "$images/user-data"
