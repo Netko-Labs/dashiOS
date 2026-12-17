@@ -14473,3 +14473,17 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** After a restart of the shell alone, a shorter row grows to the
   saved count. Names can shift if the rows had different lengths.
 - **Undo** Save a count per screen identity.
+
+### D1700. [smart-display] A TV's login takes the account's password, chosen with the remote
+
+- **Date** 2026-12-17, branch `spin/smart-display`. The owner asked that a
+  remote be enough to sign in, in place of starting straight into a TV user.
+- **Choice** With `DASHI_GREETER_TV=1` the login screen is laid out 540
+  points tall and shows keys (`sign-in/lib/keys.tsx`) worked by the four
+  directions, Return and Esc. They type the account's password into the same
+  field, and PAM checks it as ever. No second code.
+- **Why** A PIN would be a second secret to store, limit and recover, and
+  would not open the vault; the password does all of that already.
+- **Cost** The ring shows the room which letters are chosen, and a long
+  password is slow. Accents are not on the keys.
+- **Undo** Unset the variable; the desktop's login screen never changed.

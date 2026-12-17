@@ -210,6 +210,19 @@ Default capture 64×64 NV12 only. These are API bounds per dimension, **not meas
   guest testing. Simulate hotplug and control failures. Per `docs/conventions.md:660–662` never run shell or
   compositor tests on this host. Use a separate J474s appliance for hardware acceptance. VM cannot prove HDMI or AVD.
 
+### Bench, 2026-12-17: Dashi on ARM in a VM
+
+- **O** Ported: `libghostty-vt.spec` and `dashi-term.spec` take both architectures; `vm/vm` picks QEMU `virt` and
+  AAVMF on aarch64; `vm/vm cloud QCOW2` makes the disk from Fedora's Cloud image. Every RPM builds here, `%check`
+  included, and the workspace's tests pass natively (16K pages).
+- **O** In the VM (Fedora 45, 4K pages): login screen, desktop, Files and Terminal run. `DASHI_VM_GPU=venus` draws with
+  the mini's GPU (`virgl (Apple M2 Pro (G14S B1))`); QEMU logs refused memory maps (`0x1200`, command `0x208`), probably
+  the host's 16K pages against the guest's 4K, with nothing wrong on screen. `DASHI_VM_GPU=none` draws in software.
+- **O** `xdg-desktop-portal-wlr` fails until PipeWire runs: restart the session after installing both together.
+- **O** Installing on the mini (a dry run only): 223 packages. `dashi-hardware` now takes either power-profiles
+  provider, so Aurora's own `power-profiles-daemon`, patched for Apple silicon, can stay.
+- Not checked: Dashi on the mini's own screen, a 16K guest, a TV.
+
 | Capability | Status | Evidence | Check with a TV attached |
 |---|---|---|---|
 | HDMI SDR modeset and late HPD | Works today at driver level | O · prior 1080p144 log | Dashi cold boot both orders, replug, overscan |

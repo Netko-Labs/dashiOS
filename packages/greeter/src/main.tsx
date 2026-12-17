@@ -19,6 +19,7 @@ import { metalHost } from "./paths.ts";
 import { power } from "./power.ts";
 import { mainScreen, type Screen, watchScreens } from "./screens.ts";
 import { commandFor, loadSessions } from "./sessions.ts";
+import { isTv, TV_TEXT_SIZE } from "./tv.ts";
 import { loadUsers } from "./users.ts";
 import { Backdrop, Greeter, type LoginStore } from "./view.tsx";
 
@@ -83,10 +84,11 @@ function surfaceOn(output: string | undefined, keyboard: boolean): NativeHostTra
   return host;
 }
 
+const tv = isTv();
 // Accessibility's bead (D1164): what it turns on is the login screen's own, for as long as it shows.
-const access = new LoginAccess().connect();
+const access = new LoginAccess(tv ? TV_TEXT_SIZE : undefined).connect();
 const greeter = (
-  <Greeter users={users} sessions={sessions} initialUser={initialUser} initialSession={initialSession} login={store} onPower={power} access={access} />
+  <Greeter users={users} sessions={sessions} initialUser={initialUser} initialSession={initialSession} login={store} onPower={power} access={access} tv={tv} />
 );
 
 /** A surface and the tree on it; closing ends the host. */

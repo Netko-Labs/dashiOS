@@ -8,9 +8,10 @@
 
 import { View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
-import { Appearance, LOCK_SCREEN, loginColors } from "../theme/index.ts";
+import { Appearance, LOCK_SCREEN, type LoginColors, loginColors } from "../theme/index.ts";
 import { AccessBead, type AccessChoices, type AccessSwitch } from "./access.tsx";
 import { InkClock, inkClockTop } from "./clock.tsx";
+import { SIGN_IN_KEYS, SignInKeys, useSignInKeys } from "./lib/keys.tsx";
 import { SignInMiddle } from "./middle.tsx";
 import { PeopleList, type Person } from "./people.tsx";
 import { type PowerAction, PowerBead } from "./power.tsx";
@@ -46,6 +47,8 @@ export interface LoginScreenProps {
   /** Reduce Transparency: the sheet solid (LK-12). */
   solid?: boolean;
   mode?: "light" | "dark";
+  /** Keys on the screen, for a remote: directions, a button and Back are enough to sign in (lib/keys.tsx). */
+  keys?: boolean;
 }
 
 const { reach } = LOCK_SCREEN;
@@ -67,7 +70,10 @@ export function LoginScreen(props: LoginScreenProps): ReactNode {
     placeholder: props.placeholder ?? "Password",
     secure: props.secure ?? true,
     wrong: props.error ?? false,
+    // The keys on screen type for it: they keep the keyboard, so the directions reach them.
+    autoFocus: props.keys !== true,
   };
+  const keys = useSignInKeys({ ...props, people: props.people ?? [], chosen: props.chosen ?? null });
   return (
     <Appearance dark={mode === "dark"}>
       <View testID="login-screen" onLayout={measure} style={{ flex: 1 }}>
@@ -90,31 +96,22 @@ export function LoginScreen(props: LoginScreenProps): ReactNode {
                 />
               </View>
               {/* Tab goes from the field to Accessibility, power, then the people (LK-5): the tree is in that order. */}
-              {props.onPower || props.access ? (
-                <View
-                  style={{
-                    position: "absolute",
-                    right: reach.beadInset,
-                    bottom: reach.beadInset,
-                    flexDirection: "row",
-                    alignItems: "flex-end",
-                    gap: reach.beadGap,
-                  }}
-                >
-                  {props.access ? (
-                    <AccessBead
-                      choices={props.access.choices}
-                      onChange={props.access.onChange}
-                      colors={colors}
-                      {...(props.access.switches ? { switches: props.access.switches } : {})}
-                    />
-                  ) : null}
-                  {props.onPower ? <PowerBead onPower={props.onPower} colors={colors} /> : null}
-                </View>
-              ) : null}
+              <Beads {...props} colors={colors} />
               {props.people && props.onChoose ? (
                 <View style={{ position: "absolute", left: reach.beadInset, bottom: reach.beadInset }}>
-                  <PeopleList people={props.people} chosen={props.chosen ?? null} onChoose={props.onChoose} colors={colors} display={props.display} />
+                  <PeopleList
+                    people={props.people}
+                    chosen={props.chosen ?? null}
+                    onChoose={props.onChoose}
+                    colors={colors}
+                    display={props.display}
+                    ringed={props.keys ? keys.state.person : null}
+                  />
+                </View>
+              ) : null}
+              {props.keys ? (
+                <View style={{ position: "absolute", left: 0, right: 0, bottom: SIGN_IN_KEYS.foot * size.height, alignItems: "center" }}>
+                  <SignInKeys control={keys} colors={colors} />
                 </View>
               ) : null}
             </>
@@ -122,6 +119,28 @@ export function LoginScreen(props: LoginScreenProps): ReactNode {
         </SignInSheet>
       </View>
     </Appearance>
+  );
+}
+
+/** Accessibility and power, at the bottom right. */
+function Beads({ onPower, access, colors }: Pick<LoginScreenProps, "onPower" | "access"> & { colors: LoginColors }): ReactNode {
+  if (!onPower && !access) return null;
+  return (
+    <View
+      style={{
+        position: "absolute",
+        right: reach.beadInset,
+        bottom: reach.beadInset,
+        flexDirection: "row",
+        alignItems: "flex-end",
+        gap: reach.beadGap,
+      }}
+    >
+      {access ? (
+        <AccessBead choices={access.choices} onChange={access.onChange} colors={colors} {...(access.switches ? { switches: access.switches } : {})} />
+      ) : null}
+      {onPower ? <PowerBead onPower={onPower} colors={colors} /> : null}
+    </View>
   );
 }
 

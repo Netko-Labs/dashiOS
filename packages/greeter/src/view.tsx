@@ -31,6 +31,8 @@ export interface GreeterProps {
   onPower: (what: PowerAction) => void;
   /** The Accessibility bead's choices for the login screen itself (D1164); none: no bead. */
   access?: LoginAccess;
+  /** On a TV: the keys are on the screen, for a remote (tv.ts). */
+  tv?: boolean;
 }
 
 /** The clock reads the time this often. */
@@ -46,7 +48,7 @@ function useNow(): Date {
 }
 
 /** The line under the field for each moment of a login. */
-export function hintFor(state: LoginState, session: Session): { hint: string; error: boolean } {
+export function hintFor(state: LoginState, session: Session, tv = false): { hint: string; error: boolean } {
   switch (state.kind) {
     case "idle":
       return { hint: "", error: false };
@@ -58,11 +60,11 @@ export function hintFor(state: LoginState, session: Session): { hint: string; er
     case "started":
       return { hint: `Starting ${session.name}…`, error: false };
     case "error":
-      return { hint: `${state.message} Press Return to try again.`, error: true };
+      return { hint: `${state.message} ${tv ? "Choose Sign In" : "Press Return"} to try again.`, error: true };
   }
 }
 
-export function Greeter({ users, sessions, initialUser, initialSession, login, onPower, access }: GreeterProps): ReactNode {
+export function Greeter({ users, sessions, initialUser, initialSession, login, onPower, access, tv = false }: GreeterProps): ReactNode {
   const now = useNow();
   const choices = useAccess(access);
   const state = useSyncExternalStore(login.subscribe, login.get);
@@ -78,7 +80,7 @@ export function Greeter({ users, sessions, initialUser, initialSession, login, o
 
   const display = useDisplay();
   const people: Person[] = users.map((each) => ({ key: each.name, name: each.displayName, picture: each.picture }));
-  const { hint, error } = user ? hintFor(state, session) : { hint: "No one can log in on this computer.", error: true };
+  const { hint, error } = user ? hintFor(state, session, tv) : { hint: "No one can log in on this computer.", error: true };
   const nextSession = (): void => {
     const next = sessions[(sessions.indexOf(session) + 1) % sessions.length] ?? session;
     setSession(next);
@@ -105,7 +107,7 @@ export function Greeter({ users, sessions, initialUser, initialSession, login, o
       hint={hint}
       error={error}
       below={
-        sessions.length > 1 ? (
+        sessions.length > 1 && !tv ? (
           <LoginChip testID="greeter-session" label={session.name} accessibilityLabel={`Session: ${session.name}`} onPress={nextSession} />
         ) : undefined
       }
@@ -118,6 +120,7 @@ export function Greeter({ users, sessions, initialUser, initialSession, login, o
         setUser(chosen);
       }}
       onPower={onPower}
+      keys={tv}
       {...(access && choices ? { access: { choices, onChange: access.change, switches: LOGIN_SWITCHES }, solid: choices.reduceTransparency } : {})}
     />
   );

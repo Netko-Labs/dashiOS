@@ -35,7 +35,9 @@ systemd --user
   login screen: greetd runs it in its own `dashi-comp`; it logs the person in
   through greetd's IPC (PAM stays greetd's), starts the session they pick,
   and ends its compositor so greetd can hand over the screen. 0.1.0 borrowed
-  SDDM in Weston's kiosk shell instead.
+  SDDM in Weston's kiosk shell instead. With `DASHI_GREETER_TV=1` it is a
+  TV's: laid out 540 points tall, with keys on the screen, so a remote's
+  directions, button and Back sign in (`docs/tv/design.md`, D1700).
 - **dashi-session** (`session/dashi-session`) sets the environment (toolkits,
   locale, Flatpak exports, the user bus) and replaces itself with the
   compositor. Paths come from where it lives: an install prefix or a checkout.

@@ -12,8 +12,12 @@ import { useSyncExternalStore } from "react";
 export const LOGIN_SWITCHES: readonly AccessSwitch[] = ["increaseContrast", "reduceTransparency"];
 
 export class LoginAccess {
-  private choices: AccessChoices = { textSize: DEFAULT_TEXT_SIZE, increaseContrast: false, reduceTransparency: false, reduceMotion: false };
+  private choices: AccessChoices;
   private readonly listeners = new Set<() => void>();
+
+  constructor(textSize: number = DEFAULT_TEXT_SIZE) {
+    this.choices = { textSize, increaseContrast: false, reduceTransparency: false, reduceMotion: false };
+  }
 
   readonly subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);

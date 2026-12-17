@@ -9,6 +9,7 @@ packages/greeter/src/main.tsx	packages/greeter/src/paths.ts
 packages/greeter/src/main.tsx	packages/greeter/src/power.ts
 packages/greeter/src/main.tsx	packages/greeter/src/screens.ts
 packages/greeter/src/main.tsx	packages/greeter/src/sessions.ts
+packages/greeter/src/main.tsx	packages/greeter/src/tv.ts
 packages/greeter/src/main.tsx	packages/greeter/src/users.ts
 packages/greeter/src/main.tsx	packages/greeter/src/view.tsx
 packages/greeter/src/main.tsx	packages/greeter/src/wallpaper.ts

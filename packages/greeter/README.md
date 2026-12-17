@@ -10,6 +10,8 @@ with mirin Metal, on one layer-shell surface over the whole screen.
 - `src/users.ts`, `src/sessions.ts`: who can log in (`/etc/passwd`, regular
   ids, a login shell) and what can start (`wayland-sessions`, Dashi's first).
 - `src/memory.ts`: the last user and session, in the greeter's state folder.
+- `src/tv.ts`: the login screen on a TV (`DASHI_GREETER_TV=1`): its size, and
+  keys on the screen for a remote (decisions.md D1700).
 - `src/view.tsx`, `src/main.tsx`: the screen and the process.
 
 Once the session is chosen, the greeter ends its compositor

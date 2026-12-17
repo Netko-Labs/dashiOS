@@ -37,7 +37,7 @@ Checked on this Mac mini (j474s, Aurora Fedora Remix 45, kernel 7.3.0-58, 16K pa
 | TV power over HDMI (CEC) | **Blocked:** the display firmware is 13.5; the driver turns CEC on at 27 for this port | USB CEC adapter, or a newer Aurora install. The remote's own infrared may be enough (*to prove*) |
 | Sound | HDMI card present; nothing played | Stereo, then 5.1/7.1 PCM once checked. No passthrough, no Atmos |
 | Sleep | `s2idle` only; Bluetooth wake is disabled | Never sleep: turn the screen off. About 3.5 W with no screen |
-| Packages | `dashi` requires `dashi-term`, which is x86_64 only | Split the session out of the `dashi` package |
+| Packages | Every Dashi package builds here, `dashi-term` included, and the desktop runs in an ARM VM (2026-12-17). Nothing is installed on the mini | Split the session out of the `dashi` package: a TV needs neither Terminal nor the desktop's 220 packages |
 
 ## The remote
 
@@ -84,6 +84,20 @@ nothing else. Back and Home never approve anything.
 **Without a keyboard.** The login screen finds and pairs the remote by itself, then asks for
 three pictured buttons to be sure it is yours. If the remote is lost, a restart offers a
 replacement, guarded by a recovery code. *To prove* before anyone relies on it.
+
+**Signing in** (D1700, built). Signing in takes the remote and nothing else. The login screen is the
+desktop's, laid out 540 points tall with its words at Large, and the keys are on it: digits, an
+alphabet, and Shift, symbols, Space, Erase and Sign In. The directions move the ring and stop at the
+edge, Center chooses, Back takes the last character away. Left of the keys are the people, when there
+are more than one. It is the account's own password: no second code to keep or to guess. A keyboard
+still works, and Return then signs in. `DASHI_GREETER_TV=1` turns it on.
+
+- The ring shows the room which letters are chosen. A short password of digits is quickest, and the
+  weakest.
+- Accents and other alphabets are not on the keys. Accessibility, power and the choice of session still
+  need a pointer or a keyboard; they wait for directional focus (step 4).
+- The remote itself does not reach the login screen until `dashi-remote` (step 2). It was checked in the
+  VM with the keys the remote will send.
 
 **Voice** starts with the C920's microphone, through `dashi-voice`, and only while Siri is held. The
 remote's own microphone comes later, once its audio arrives whole.
@@ -156,7 +170,7 @@ Each step is shown on the TV before the next starts. The risky ones are first.
 | # | Step | Size | Done when |
 | --- | --- | --- | --- |
 | 0 | Bench the remote (`bench/remote.py`, then `notes/remote.md`, "Owner bench") | S | Buttons and touch arrive, and come back after an hour idle |
-| 1 | `dashi` installs and shows a picture on ARM; an ARM VM for tests | L | The login screen is on the TV |
+| 1 | `dashi` installs and shows a picture on ARM; an ARM VM for tests (the VM is done) | L | The login screen is on the TV |
 | 2 | `dashi-remote`, pairing in the login screen | L | Cold start to a test grid with only the remote |
 | 3 | Playback | L | A 4K film for an hour, with captions, dropped frames counted |
 | 4 | The TV session: directional focus, Home, Ambient | L | Home, a long row, a sheet, and back to the same item |
@@ -181,8 +195,7 @@ directions, Select, Back and Home, but it would no longer be an Apple TV Remote 
 Reversible choices are made above. These are the owner's (`docs/decisions.md`, Part A):
 
 1. **The promise:** a home display with your own media, not a streaming box.
-2. **Login.** Recommended: start straight into a limited TV user, with the vault shut. Anyone in
-   the room can then use it. The other choice is a profile and a password at every start.
+2. **Login.** Decided 2026-12-17: people sign in, with the remote ("Signing in", above).
 3. **TV power:** buy a USB CEC adapter, reinstall with newer firmware, or use the TV's own remote.
 4. **The button table,** Home's hold and double press above all.
 5. **Children:** limits are only advice until each child has a separate account.

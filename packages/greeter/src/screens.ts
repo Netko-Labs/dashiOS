@@ -9,6 +9,7 @@
 
 import { isRecord } from "@dashi/shape";
 import { defaultScale } from "@dashi/ui";
+import { isTv, tvScale } from "./tv.ts";
 import { loginWallpaper } from "./wallpaper.ts";
 
 export interface Screen {
@@ -28,8 +29,8 @@ export function parseScreens(answer: unknown): Screen[] {
   });
 }
 
-/** The screens whose scale isn't the one their density wants: `{name, scale}` to ask for. */
-export function scalesToSet(answer: unknown): { name: string; scale: number }[] {
+/** The screens whose scale isn't the one their density wants (on a TV: its layout's, tv.ts): `{name, scale}` to ask for. */
+export function scalesToSet(answer: unknown, tv = false): { name: string; scale: number }[] {
   const outputs = isRecord(answer) ? answer.outputs : undefined;
   if (!Array.isArray(outputs)) return [];
   const number = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) ? value : 0);
@@ -43,7 +44,7 @@ export function scalesToSet(answer: unknown): { name: string; scale: number }[] 
     const sideways = turn === 90 || turn === 270;
     const [width, height] = sideways ? [number(pixels.height), number(pixels.width)] : [number(pixels.width), number(pixels.height)];
     const [widthMm, heightMm] = sideways ? [number(size.height), number(size.width)] : [number(size.width), number(size.height)];
-    const wanted = defaultScale({ name, width, height, widthMm, heightMm });
+    const wanted = tv && height > 0 ? tvScale(height) : defaultScale({ name, width, height, widthMm, heightMm });
     return wanted === scale ? [] : [{ name, scale: wanted }];
   });
 }
@@ -86,7 +87,7 @@ export async function watchScreens(
           if (event === "outputs-changed") socket.write(ask("outputs"));
           else if (result !== undefined && isRecord(result) && "outputs" in result) {
             // A new scale changes the outputs, and the screens are read again then.
-            for (const change of scalesToSet(result)) socket.write(ask("output", change));
+            for (const change of scalesToSet(result, isTv())) socket.write(ask("output", change));
             onScreens(parseScreens(result));
           }
         }
