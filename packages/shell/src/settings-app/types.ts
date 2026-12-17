@@ -124,6 +124,8 @@ export interface SpacesSettings {
   switchOnActivate?: boolean;
   /** A full-screen window gets a Desktop of its own (spaces/fullscreen.ts); on when unset. */
   fullscreenDesktop?: boolean;
+  /** Each screen has its own Desktops (spaces/lib/rows-state.ts); on when unset. */
+  perScreen?: boolean;
 }
 
 /** The person's launcher aliases and keys, each naming a `dashi://` address (launcher/person-keys.ts). */

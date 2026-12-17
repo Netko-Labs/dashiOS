@@ -134,7 +134,7 @@ function Pane({ id, ctx }: { id: PaneId; ctx: PaneContext }) {
     case "extensions":
       return <ExtensionsPane source={ctx.extensions ?? null} controls={ctx.controlCenter?.() ?? null} />;
     case "desktop-dock":
-      return <DesktopDockPane />;
+      return <DesktopDockPane screens={ctx.screens} />;
     case "keyboard":
       return <Keyboard ctx={ctx} />;
     case "trackpad":

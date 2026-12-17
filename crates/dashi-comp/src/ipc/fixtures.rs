@@ -1,8 +1,7 @@
-//! The IPC's golden fixtures (H9): a request and a reply per method and one of each event, each
-//! read into its Rust type and written back out, so test/fixtures/ipc/ holds what the compositor's
-//! types accept and send (params' left-out fields absent, as the shell sends them). The shell's
-//! tests parse them with its shapes (packages/shell/test/compositor-contract.test.ts). `cargo test`
-//! rewrites the files when they differ, and fails until the new ones are committed.
+//! The IPC's golden fixtures (H9): a request and a reply per method and one of each event, read into
+//! its Rust type and written back out, so test/fixtures/ipc/ holds what the compositor's types accept
+//! and send (params' left-out fields absent). The shell's tests parse them with its shapes (packages/
+//! shell/test/compositor-contract.test.ts); `cargo test` rewrites them, failing until committed.
 
 use std::collections::BTreeMap;
 
@@ -132,7 +131,7 @@ fn windows_and_screens(into: &mut BTreeMap<&'static str, Value>) {
 #[rustfmt::skip]
 fn chrome_and_spaces(into: &mut BTreeMap<&'static str, Value>) {
     let none = json!({});
-    let spaces = json!({ "count": 3, "current": 1 });
+    let spaces = json!({ "count": 3, "current": 1, "rows": [{ "screen": null, "spaces": [0, 1, 2], "current": 1 }] });
     example!(into, "chrome", Chrome, json!({ "dark": true, "radius": 12, "reduceMotion": false, "row": 57 }), Done, none.clone());
     example!(into, "window-style", WindowStyle, json!({ "shadow": { "focused": [{ "y": 18, "blur": 40, "spread": -8, "alpha": 0.38 }] }, "edge": { "color": "#0000002b", "width": 1, "filled": false }, "ring": { "on": false }, "fade": 150 }), Done, none.clone());
     example!(into, "window-rings", WindowRings, json!({ "rings": [{ "window": 7, "color": "#CE1FC1", "width": 2.5 }] }), Done, none.clone());
@@ -151,7 +150,8 @@ fn chrome_and_spaces(into: &mut BTreeMap<&'static str, Value>) {
     example!(into, "input", InputParams, json!({ "touchpad": { "tap": true, "naturalScroll": true, "accelSpeed": 0.3, "clickMethod": "clickfinger", "scrollSpeed": 1.5, "off": false, "offWithMouse": true }, "mouse": { "accelProfile": "flat" } }), Done, none.clone());
     example!(into, "pointers", Nothing, none.clone(), Pointers, json!({ "touchpad": true, "mouse": false }));
     example!(into, "spaces", SpacesParams, json!({ "count": 3, "follow": true, "quiet": [2] }), SpacesAnswer, spaces.clone());
-    example!(into, "space-add", SpaceAdd, json!({ "at": 1 }), SpacesAnswer, json!({ "count": 4, "current": 2, "space": 1 }));
+    example!(into, "space-add", SpaceAdd, json!({ "at": 1, "screen": "eDP-1" }), SpacesAnswer, json!({ "count": 4, "current": 2, "space": 1 }));
+    example!(into, "space-layout", SpaceLayout, json!({ "spaces": [{ "from": [0], "screen": "eDP-1" }, { "from": [0], "screen": "HDMI-A-1" }] }), SpacesAnswer, spaces.clone());
     example!(into, "space-remove", OneSpace, json!({ "space": 2 }), SpacesAnswer, json!({ "count": 2, "current": 1 }));
     example!(into, "space-switch", SpaceSwitch, json!({ "space": 1, "progress": 0.4 }), SpacesAnswer, spaces);
     example!(into, "space-move", SpaceMove, json!({ "window": 7, "space": 2 }), Done, none.clone());
@@ -224,7 +224,7 @@ fn events() -> Vec<Event> {
         Event::OverviewKey { key: "Escape".into() },
         Event::overview_drag(7, 300.0, 200.0, false),
         Event::overview_drag(7, 320.0, 210.0, true),
-        Event::space(1, 0, 3),
+        Event::space(1, 0, 3, vec![SpaceRow { screen: Some("eDP-1".into()), spaces: vec![0, 1], current: 1 }, SpaceRow { screen: Some("HDMI-A-1".into()), spaces: vec![2], current: 2 }], Some("eDP-1".into())),
         Event::EdgeHold { edge: ScreenEdge::Left, output: "eDP-1".into(), window: 7, count: 1, preview: true },
         swipe(SwipePhase::Begin { fingers: 3 }),
         swipe(SwipePhase::Update { dx: -12.5, dy: 0.0 }),

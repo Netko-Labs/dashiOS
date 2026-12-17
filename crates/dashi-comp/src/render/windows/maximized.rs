@@ -60,15 +60,16 @@ pub(super) fn black_bottom(
 /// The frame, in the screen's pixels, and the corner radius there, of the window the menu bar's
 /// glass bends into on the screen `spot` shows: the topmost maximized window, if it is at rest.
 pub(crate) fn hugged(state: &Dashi, spot: &Spot) -> Option<(Rectangle<i32, Physical>, f64)> {
-    // Sliding between Spaces, every window moves: none is at rest.
-    if state.spaces.slide.is_some() {
-        return None;
-    }
     let window = state.space.elements().rev().find(|window| {
         state
             .windows
             .by_window(window)
-            .is_some_and(|entry| entry.maximized && state.on_current_space(entry.id))
+            // Sliding between Spaces, every window of the row moves: none is at rest.
+            .is_some_and(|entry| {
+                entry.maximized
+                    && state.on_current_space(entry.id)
+                    && state.spaces.slide_of(entry.space).is_none()
+            })
             && state
                 .space
                 .element_location(window)

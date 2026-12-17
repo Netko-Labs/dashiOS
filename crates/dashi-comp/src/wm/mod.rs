@@ -24,7 +24,7 @@ pub(crate) use decor::ChromeStyle;
 pub(crate) use edge_hold::EdgeHold;
 pub(crate) use fullscreen::Bars;
 pub(crate) use overview::Overview;
-pub(crate) use spaces::{MAX_SPACES, Spaces};
+pub(crate) use spaces::{MAX_SPACES, NewSpace, Spaces};
 pub(crate) mod grabs;
 mod placement;
 mod sheets;

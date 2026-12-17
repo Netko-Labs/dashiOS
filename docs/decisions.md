@@ -14381,3 +14381,95 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   pointer is before it steps.
 - **Undo:** drop `monitors` and `screen` from `startSystem`; the keys,
   Control Center and Settings fall back to the backlight alone.
+
+### D1640. [screen-spaces] Each screen has its own Desktops: rows over one list of Spaces
+
+- **Date** 2026-12-16, branch `v10/screen-spaces`.
+- **Choice** The compositor keeps one list of Spaces, numbered as before.
+  Each Space has a screen or none. The Spaces with no screen are the shared
+  row every screen shows, as in 0.19. A screen's own Spaces are its row, and
+  each row shows one Space. `spaces` answers and the `space` event add
+  `rows`, and `current` is the Space the pointer's screen shows. The setting
+  `spaces.perScreen` is on by default; off, every Space has no screen.
+- **Why** One code path for both settings, and a shell older than the
+  compositor still reads one `count` and one `current`. Full screen on one
+  screen adds a Desktop to that row and slides that screen alone.
+- **Cost** A Space's index is global, so a row's Desktops are not always
+  next to each other in the list; the shell maps a row's place to its Space
+  (`RowDesktops`). The compositor holds up to 64 Spaces in all, 16 per row.
+- **Undo** Turn the setting off; to remove it, drop `rows` and the screen
+  tag and keep the shared row.
+
+### D1641. [screen-spaces] Split and join are one `space-layout` request
+
+- **Date** 2026-12-16, branch `v10/screen-spaces`.
+- **Choice** Turning the setting on or off sends the whole new layout at
+  once. Each new Space names its screen and the old Spaces it takes windows
+  from; a window goes to the one on its own screen. Split gives every screen
+  the shared row's Desktops and their names, and a full-screen Desktop goes
+  to its window's screen only. Join merges the rows Desktop by Desktop, keeps
+  a full-screen Desktop after the one it came from, and keeps the first name.
+- **Why** One request leaves no state between steps where a window could
+  land on the wrong Space, and the plan is pure, so it is tested.
+- **Cost** Joining two rows of different names keeps one name per Desktop.
+- **Undo** Remove `space-layout` and the shell's `relayout`.
+
+### D1642. [screen-spaces] Mission Control shows each screen's own row on that screen
+
+- **Date** 2026-12-16, branch `v10/screen-spaces`.
+- **Choice** One row surface per screen with Desktops of its own, else one
+  shared surface as before. Add, remove, rename and reorder act on that row;
+  a window dropped on another screen's Desktop moves to that screen. The
+  keys and the swipe act on the pointer's screen's row; ⌃1 is that row's
+  first Desktop.
+- **Why** The owner asked for screens that don't move each other; a row per
+  screen is what that looks like. No new look was needed.
+- **Cost** One more Metal surface per screen while Mission Control is open.
+- **Undo** Open one surface on the main display with the shared row.
+
+### D1643. [screen-spaces] A window that crosses to another screen joins the Desktop showing there
+
+- **Date** 2026-12-16, branch `v10/screen-spaces`.
+- **Choice** After each turn, a mapped window whose middle sits on another
+  screen's row moves to the Space that row shows. Not while it is held,
+  flying, sliding, or in Mission Control. `space-move` to another screen's
+  row moves the window to that screen at the same offset.
+- **Why** A drag, a tile or "move to screen" all end with the window where
+  the person sees it, without each path knowing about rows.
+- **Cost** One check per window per turn while per-screen rows are on.
+- **Undo** Remove `settle_crossed` from `follow_screens`.
+
+### D1644. [screen-spaces] A screen that goes lends its row and takes it back by identity
+
+- **Date** 2026-12-16, branch `v10/screen-spaces`.
+- **Choice** An unplugged, mirrored or closed screen's Spaces stay tagged
+  with it. Its windows wait, parked, on the first screen left, and its row
+  comes back as it was when it returns. A screen is known by make, model and
+  serial (as D533), so one back on another port takes its row.
+- **Why** Rule 7 of the brief: Desktops and windows stay together and return
+  with their screen.
+- **Cost** While a screen is gone its Desktops do not show; their windows
+  show on the screen they wait on (MS-8).
+- **Undo** On unplug, retag the Spaces to the shared row.
+
+### D1645. [screen-spaces] A slide wakes only its own screen
+
+- **Date** 2026-12-16, branch `v10/screen-spaces`.
+- **Choice** A row's slide aims its frames at the screens of that row
+  (`Wakes::aim`); `space-switch` no longer pokes every screen. Each screen
+  draws only the slides on it, at its own scale and rate.
+- **Why** A slide on the 80 Hz screen must not cost the 120 Hz one frames or
+  wake it.
+- **Cost** One more list in `Wakes`.
+- **Undo** Poke every screen on a switch, as before.
+
+### D1646. [screen-spaces] The saved Desktop count is the longest row's
+
+- **Date** 2026-12-16, branch `v10/screen-spaces`.
+- **Choice** With Desktops per screen, `spaces.count` saves the most
+  Desktops any row has, and applying it fits every row to it. Names stay
+  saved by Desktop number.
+- **Why** The settings file keeps one shape, so an older shell reads it.
+- **Cost** After a restart of the shell alone, a shorter row grows to the
+  saved count. Names can shift if the rows had different lengths.
+- **Undo** Save a count per screen identity.

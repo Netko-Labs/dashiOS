@@ -163,6 +163,7 @@ pub(crate) const METHODS: &[Method] = &[
     // Spaces and overview
     shell("spaces", typed!(spaces::spaces)),
     shell("space-add", typed!(spaces::space_add)),
+    shell("space-layout", typed!(spaces::space_layout)),
     shell("space-remove", typed!(spaces::space_remove)),
     granted("space-switch", typed!(spaces::space_switch)),
     granted("space-move", typed!(spaces::space_move)),

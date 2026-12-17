@@ -217,6 +217,11 @@ pub(crate) enum Event {
         current: usize,
         previous: usize,
         count: usize,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        rows: Option<Vec<super::SpaceRow>>,
+        /// The screen whose row changed (none: the shared row, or more than one).
+        #[serde(skip_serializing_if = "Option::is_none")]
+        screen: Option<String>,
     },
     EdgeHold {
         edge: ScreenEdge,

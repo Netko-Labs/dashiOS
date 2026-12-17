@@ -32,6 +32,10 @@ const ONLY_ANSWER: &[&str] = &[
     "pointers",
 ];
 
+/// Requests that wake only the screens they change themselves (`space-switch`: one screen's row
+/// slides, and the others are not to look for it; wm/spaces.rs).
+const AIMED: &[&str] = &["space-switch"];
+
 impl Dashi {
     pub(super) fn ipc_accept(&mut self, stream: UnixStream) {
         let writer = match stream
@@ -101,7 +105,7 @@ impl Dashi {
                     }
                     Some(method) => {
                         // What it changes may show: the screens look again for a while.
-                        if !ONLY_ANSWER.contains(&method.name) {
+                        if !ONLY_ANSWER.contains(&method.name) && !AIMED.contains(&method.name) {
                             self.wakes.poke();
                         }
                         match method.run {

@@ -1,4 +1,4 @@
-//! A switch between Spaces as it slides: the timer that finishes it, its
+//! A switch between Spaces as it slides, one row's at a time (each screen's own, D1640): the timer that finishes it, its
 //! easing, and where each window is drawn meanwhile.
 
 use std::time::{Duration, Instant};
@@ -19,24 +19,28 @@ fn ease(t: f64) -> f64 {
     1.0 - (1.0 - t).powi(3)
 }
 impl Dashi {
-    /// Finish at `target` from wherever a held slide is (or back to the current Space).
+    /// Finish at `target` from wherever a held slide in its row is (or back to the Space it shows).
     pub(super) fn animate_to(&mut self, target: usize) {
-        let from = self.spaces.current;
-        let (start, toward) = match self.spaces.slide {
+        let row = self.spaces.rows.row_of(target).cloned().unwrap_or_default();
+        let Some(from) = self.spaces.rows.shown_in(&row) else {
+            return;
+        };
+        let held = self.spaces.slide_of(from);
+        let (start, toward) = match held {
             // Going back: the slide runs down from where it was held.
             Some(slide) if target == from => (slide.at, slide.to),
             Some(slide) if target == slide.to => (slide.at, target),
             _ => (0.0, target),
         };
+        self.spaces.slides.retain(|slide| slide.from != from);
         if toward == from || self.chrome_style.reduce_motion {
-            self.spaces.slide = None;
             if target != from {
                 self.switch_space_now(target);
             }
             return;
         }
         let back = target == from;
-        self.spaces.slide = Some(Slide {
+        self.spaces.slides.push(Slide {
             from,
             to: toward,
             at: start,
@@ -48,10 +52,18 @@ impl Dashi {
         let _ = self
             .loop_handle
             .insert_source(Timer::from_duration(frame), move |_, _, state| {
-                let Some(slide) = state.spaces.slide.as_mut() else {
+                // Found again by its row: Spaces added or removed meanwhile renumber it.
+                let Some(index) = state
+                    .spaces
+                    .slides
+                    .iter()
+                    .position(|slide| state.spaces.rows.row_of(slide.from) == Some(&row))
+                else {
                     return TimeoutAction::Drop;
                 };
+                state.wake_row(&row);
                 let t = ease(began.elapsed().as_secs_f64() / length.as_secs_f64());
+                let slide = &mut state.spaces.slides[index];
                 slide.at = if back {
                     start * (1.0 - t)
                 } else {
@@ -60,9 +72,8 @@ impl Dashi {
                 if t < 1.0 {
                     return TimeoutAction::ToDuration(frame);
                 }
-                // Where it ends is read back: a Space added meanwhile moves it up one.
                 let toward = slide.to;
-                state.spaces.slide = None;
+                state.spaces.slides.remove(index);
                 if !back {
                     state.switch_space_now(toward);
                 }
@@ -70,9 +81,9 @@ impl Dashi {
             });
     }
 
-    /// Where a window on Space `space` is drawn during a slide, by the slide's offset (logical, x).
+    /// Where a window on Space `space` is drawn during its row's slide, by the slide's offset (logical, x).
     pub(crate) fn slide_offset(&self, space: usize, width: i32) -> Option<Point<i32, Logical>> {
-        let slide = self.spaces.slide?;
+        let slide = self.spaces.slide_of(space)?;
         let dir = if slide.to > slide.from { 1.0 } else { -1.0 };
         let w = f64::from(width);
         let dx = if space == slide.from {

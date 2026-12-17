@@ -109,3 +109,12 @@ pub(super) fn wait_client(
         sleep(Duration::from_millis(10));
     }
 }
+
+/// A `spaces` answer or `space` event without its rows (`rows`, `screen`: screen_spaces.rs tests those).
+pub(super) fn bare(mut value: Value) -> Value {
+    if let Some(object) = value.as_object_mut() {
+        object.remove("rows");
+        object.remove("screen");
+    }
+    value
+}

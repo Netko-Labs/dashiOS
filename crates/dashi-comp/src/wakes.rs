@@ -45,6 +45,8 @@ pub(crate) struct Wakes {
     /// Something said it may have changed what shows, in this turn (it may
     /// share the turn with a frame timer, which would hide it otherwise).
     poked: bool,
+    /// Screens (outputs' names) that alone look again for a while: a slide in one screen's row.
+    aimed: Vec<String>,
 }
 
 impl Wakes {
@@ -57,6 +59,20 @@ impl Wakes {
     /// or start changing a frame or more from now.
     pub(crate) fn poke(&mut self) {
         self.poked = true;
+    }
+
+    /// What changes shows on screen `output` alone: it looks again for a while, and the
+    /// turn wakes no other screen (a slide in one screen's row).
+    pub(crate) fn aim(&mut self, output: String) {
+        self.frame_turn = true;
+        if !self.aimed.contains(&output) {
+            self.aimed.push(output);
+        }
+    }
+
+    /// The screens aimed at in this turn (`aim`), taken.
+    pub(crate) fn take_aimed(&mut self) -> Vec<String> {
+        std::mem::take(&mut self.aimed)
     }
 
     /// A client's request: what it changes, it commits.
@@ -117,6 +133,17 @@ impl Quiet {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_slide_wakes_only_its_screens() {
+        let mut wakes = Wakes::default();
+        wakes.aim("HDMI-A-1".into());
+        wakes.aim("HDMI-A-1".into());
+        // Its turn is a frame's: the other screens are not woken for it.
+        assert_eq!(wakes.take_aimed(), vec!["HDMI-A-1".to_owned()]);
+        assert_eq!(wakes.turn_ended(), Woke::Frames);
+        assert!(wakes.take_aimed().is_empty());
+    }
 
     #[test]
     fn a_turn_says_what_woke_it() {

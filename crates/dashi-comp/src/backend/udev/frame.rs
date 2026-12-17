@@ -244,18 +244,20 @@ fn quiet_turn(state: &mut Dashi, node: DrmNode, crtc: crtc::Handle) -> bool {
     with_screen(state, node, crtc, |screen| screen.quiet.idle_turn()).unwrap_or(false)
 }
 
-/// Something but a frame woke the event loop (wakes.rs): sleeping screens
-/// look at once; a poke also keeps every screen looking for a while, a
-/// client's request for a few turns.
-pub(crate) fn wake_screens(state: &mut Dashi, woke: Woke) {
+/// Something but a frame woke the event loop (wakes.rs): sleeping screens look at once; a poke
+/// also keeps every screen looking for a while, a client's request for a few turns, and `aimed`
+/// alone (a slide in their row: the others sleep or keep their pace, decisions.md D1645).
+pub(crate) fn wake_screens(state: &mut Dashi, woke: Woke, aimed: &[String]) {
     let asleep = with_udev(state, |_, data| {
         let mut asleep = Vec::new();
         for (node, device) in &mut data.devices {
             for (crtc, screen) in &mut device.screens {
                 match woke {
                     Woke::Poked => screen.quiet.stir(),
+                    _ if aimed.contains(&screen.output.name()) => screen.quiet.stir(),
                     Woke::Client => screen.quiet.nudge(),
-                    Woke::Frames | Woke::Other => {}
+                    Woke::Frames => continue,
+                    Woke::Other => {}
                 }
                 if screen.asleep {
                     asleep.push((*node, *crtc));

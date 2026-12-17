@@ -62,22 +62,38 @@ pub(crate) struct Placed {
 }
 
 /// How many Spaces there are and which shows (`spaces`, `space-switch`,
-/// `space-remove`); `space-add` also says the new one's index.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// `space-remove`, `space-layout`); `space-add` also says the new one's index.
+/// `current` is what the screen the pointer is on shows; `rows`, each screen's
+/// own (or the one every screen shares), is new in 0.20: an older shell reads
+/// `count` and `current` alone.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct SpacesAnswer {
     pub count: usize,
     pub current: usize,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub space: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rows: Option<Vec<SpaceRow>>,
+}
+
+/// One row of Spaces: the screen it is on (an output's name; null: every screen's, the shared
+/// row), its Spaces in order, and the one it shows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct SpaceRow {
+    pub screen: Option<String>,
+    pub spaces: Vec<usize>,
+    pub current: usize,
 }
 
 impl SpacesAnswer {
-    pub(crate) fn new(count: usize, current: usize) -> Self {
+    pub(crate) fn new(count: usize, current: usize, rows: Vec<SpaceRow>) -> Self {
         Self {
             count,
             current,
             space: None,
+            rows: Some(rows),
         }
     }
 }
