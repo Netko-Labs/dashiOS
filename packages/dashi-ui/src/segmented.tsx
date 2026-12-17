@@ -257,7 +257,7 @@ function PanelPill<T>({
       {option.glyph !== undefined ? (
         <Svg markup={option.glyph} size={SEGMENTED_WINDOW.glyph} color={ink} />
       ) : (
-        <Text numberOfLines={1} style={{ fontSize: type.secondary.size, fontWeight: WEIGHT.semibold, color: ink }}>
+        <Text numberOfLines={1} style={{ textAlign: "center", fontSize: type.secondary.size, fontWeight: WEIGHT.semibold, color: ink }}>
           {option.label}
         </Text>
       )}
