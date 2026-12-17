@@ -254,7 +254,7 @@ export const INPUT_ROWS = [
     glyph: POINTER,
     title: "Smooth pointer",
     name: "Smooth pointer",
-    detail: "Moves the pointer evenly when a mouse or trackpad reports slowly. It shows up to 10 ms later.",
+    detail: "Moves evenly when a mouse or trackpad reports slowly, up to 10 ms late.",
     keywords: ["pointer smoothing", "cursor smoothing", "stutter", "choppy pointer", "uneven pointer", "trackpad"],
     kind: "switch",
     // On is no setting (the compositor's default); off is kept as false.
