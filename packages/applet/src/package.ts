@@ -22,7 +22,8 @@ import { singletons } from "./singletons.ts";
 import { readTar, writeTar } from "./tar.ts";
 
 export const PACKAGE_EXTENSION = ".dashi-applet";
-export const SDK_VERSION = "0.9.0";
+/** The runtime an applet's `dashi` range is checked against: this package's version (a test holds them together, D1691). */
+export const SDK_VERSION = "0.10.0";
 
 export const packageName = (manifest: Pick<Manifest, "id" | "version">): string => `${manifest.id}-${manifest.version}${PACKAGE_EXTENSION}`;
 

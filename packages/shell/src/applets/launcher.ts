@@ -80,6 +80,8 @@ export class AppletLauncher {
   private readonly running = new Map<string, Running>();
   /** `id@version`s already asked about this session: a "no" isn't asked again until it changes. */
   private readonly asked = new Set<string>();
+  /** `id@version`s the log already says need another Dashi. */
+  private readonly tooNew = new Set<string>();
   private readonly units: Units;
   private readonly withheld: WithheldStore;
   private watcher: ReturnType<typeof watch> | null = null;
@@ -112,9 +114,18 @@ export class AppletLauncher {
     }, ms);
   }
 
+  /** Whether this Dashi is one the applet runs on; one that isn't is said once in the log, as nothing else shows it. */
+  private runsHere({ manifest }: InstalledApplet): boolean {
+    if (dashiSatisfies(manifest.dashi, this.options.dashiVersion)) return true;
+    const key = `${manifest.id}@${manifest.version}`;
+    if (!this.tooNew.has(key)) console.error(`dashi-shell: ${key} needs Dashi ${manifest.dashi}; this is ${this.options.dashiVersion}, so it doesn't run`);
+    this.tooNew.add(key);
+    return false;
+  }
+
   /** Brings what runs in line with what is installed. */
   async reconcile(): Promise<void> {
-    const installed = readInstalled(this.options.root).filter((applet) => dashiSatisfies(applet.manifest.dashi, this.options.dashiVersion));
+    const installed = readInstalled(this.options.root).filter((applet) => this.runsHere(applet));
     const ids = new Set(installed.map((applet) => applet.manifest.id));
     for (const id of [...this.running.keys()]) if (!ids.has(id)) await this.halt(id);
     for (const applet of installed) {

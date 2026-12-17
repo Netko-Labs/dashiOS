@@ -14769,3 +14769,15 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   take its kill switch with it, and the catalog's check refuses that.
 - **Cost** Dashi 0.9 and older still list it.
 - **Undo** Drop the filter at the end of `mergeCatalogs`.
+
+### D1691. [applets] The applet runtime's version is the package's
+
+- **Date** 2026-12-17, branch `v10/night-merge`.
+- **Choice** `SDK_VERSION` is 0.10.0, and a test holds it to
+  `packages/applet/package.json`. The launcher logs, once, an installed
+  applet that needs another Dashi.
+- **Why** ASUS Display (`"dashi": ">=0.10"`) was installed and never asked
+  about nor run, with no word anywhere: `SDK_VERSION` still said 0.9.0. The
+  same happened at 0.9.
+- **Cost** An applet held to `^0.9` or `~0.9` stops on 0.10, as it asked.
+- **Undo** `SDK_VERSION` in `packages/applet/src/package.ts`.
