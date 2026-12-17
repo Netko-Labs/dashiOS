@@ -13,7 +13,7 @@ Summary:        Dashi's terminal engine, on Ghostty's terminal core
 License:        MIT AND Unicode-3.0
 URL:            https://github.com/Netko-Labs/dashiOS
 Source0:        %{dashi_source}.tar.gz
-ExclusiveArch:  x86_64
+ExclusiveArch:  x86_64 aarch64
 
 BuildRequires:  cargo >= 1.88
 BuildRequires:  rust >= 1.88

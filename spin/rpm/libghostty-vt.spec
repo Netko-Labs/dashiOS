@@ -15,8 +15,10 @@ Summary:        Ghostty's terminal emulator core, as a C library
 License:        MIT
 URL:            https://ghostty.org
 Source0:        https://github.com/ghostty-org/ghostty/archive/refs/tags/v%{version}.tar.gz#/ghostty-%{version}.tar.gz
+# Both arches' Zig, always (a source RPM must hold every source, whichever arch builds it).
 Source1:        https://ziglang.org/download/%{zig_version}/zig-x86_64-linux-%{zig_version}.tar.xz
-ExclusiveArch:  x86_64
+Source2:        https://ziglang.org/download/%{zig_version}/zig-aarch64-linux-%{zig_version}.tar.xz
+ExclusiveArch:  x86_64 aarch64
 
 %description
 libghostty-vt implements the core of a modern terminal emulator, extracted
@@ -34,15 +36,19 @@ libghostty-vt.
 
 %prep
 %setup -q -n ghostty-%{version}
+%ifarch x86_64
 %setup -q -T -D -a 1 -n ghostty-%{version}
+%else
+%setup -q -T -D -a 2 -n ghostty-%{version}
+%endif
 
 %build
 export ZIG_GLOBAL_CACHE_DIR=%{_builddir}/zig-cache
-# The x86-64 baseline, not the builder's CPU.
-zig-x86_64-linux-%{zig_version}/zig build \
+# The arch's baseline, not the builder's CPU.
+zig-%{_arch}-linux-%{zig_version}/zig build \
   -Demit-lib-vt=true \
   -Doptimize=ReleaseFast \
-  -Dtarget=x86_64-linux-gnu \
+  -Dtarget=%{_arch}-linux-gnu \
   -Dcpu=baseline \
   --prefix %{_builddir}/ghostty-vt-install
 
