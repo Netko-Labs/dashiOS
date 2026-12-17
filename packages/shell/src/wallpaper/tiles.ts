@@ -8,7 +8,18 @@ import { statSync } from "node:fs";
 import { basename, extname } from "node:path";
 import { MAX_PHOTOS } from "../settings-app/sections.ts";
 import { isPhotoPath } from "../shared/settings/index.ts";
-import { BUNDLED, bundledPath, DEFAULT_WALLPAPER, lookFor, selectedRef, stillPath, tilePath, WALLPAPER_DIR, type WallpaperChoice } from "./catalog.ts";
+import {
+  BUNDLED,
+  bundledPath,
+  DEFAULT_WALLPAPER,
+  lookFor,
+  loopPath,
+  selectedRef,
+  stillPath,
+  tilePath,
+  WALLPAPER_DIR,
+  type WallpaperChoice,
+} from "./catalog.ts";
 import { isVideoPath, MAX_VIDEOS, resolveLive } from "./live/choice.ts";
 
 export interface WallpaperTile {
@@ -69,7 +80,12 @@ export function inUse(choice: WallpaperChoice, dark: boolean, dir: string = WALL
     ? "Dashi’s own · its Light and Dark looks follow Appearance"
     : `Dashi’s own · its ${look === "dark" ? "Dark" : "Light"} look, by day and by night`;
   const summary = live.wallpaper.kind === "print" ? `Yuzu Live · ${look === "dark" ? "Dark" : "Light"}` : line;
-  return { image: stillPath(ref, look, dir), title, line: summary, file: bundledPath(ref, look, dir) };
+  return {
+    image: stillPath(ref, look, dir),
+    title,
+    line: summary,
+    file: live.wallpaper.kind === "print" ? loopPath(ref, look, dir) : bundledPath(ref, look, dir),
+  };
 }
 
 /** `photos` with `path` first, once, and no more than the file keeps. */

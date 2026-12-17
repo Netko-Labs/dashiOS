@@ -64,7 +64,7 @@ shell's client:
 - **Session:** `lock.rs`, `idle/` (`protocols`, `ipc`), `keys/` (keymap,
   bindings, ❖ phases, the snippets' keywords watched as the person types, Super told to the window a button is held down in: a ❖-click, ❖ during a drag), `agent_seat/` (a second seat an agent drives, drawn
   with its own pointer), `capture.rs`, `wallpaper/` (`set`: a request,
-  a picture decoded and dimmed on a thread, a video; `motion`: the opening picture followed by frames from `dashi-yuzu` on the same thread, sleeping while paused; `layer`, `fit`, `video`), `outputs/` (`config`, `apply`, `place`, `report`, `chrome`).
+  a picture decoded and dimmed on a thread, a video with first-frame preroll; `layer`, `fit`, `video`), `outputs/` (`config`, `apply`, `place`, `report`, `chrome`).
 - **IPC (`ipc/`):** `server` (the socket and replies), `incoming` (each connection's requests, read and run), `frame`, `peer` (who connected), `table` (every method, who may ask it, what runs), `methods/` (what each does, by area, with its params and reply as serde types), `protocol/` (the IPC's one Rust definition: `Event`, `Window`, the `outputs` reply, ids and numbers that refuse what is out of range), `grants` (`ipc-clients`).
 - Text in the compositor (title bars) with cosmic-text.
 
@@ -146,7 +146,7 @@ crates/dashi-comp/src/
   session/          the session client, trust, a socket's peer held by a pidfd (process.rs), lock, idle, agent input,
                     the screen hold's watch (hold.rs: it ends on its time, the lock, a change of screens,
                     or its shell going; the `thawed` event)
-  wallpaper/        pictures, Yuzu motion, video (GStreamer); true black until named
+  wallpaper/        pictures (a photo dimmed by night as it decodes), video (GStreamer); true black until named
 ```
 
 ## Milestones

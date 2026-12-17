@@ -11,12 +11,11 @@ use gstreamer_app::{AppSink, AppSinkCallbacks};
 use gstreamer_video::{VideoFrameExt, VideoFrameRef, VideoInfo};
 use smithay::reexports::calloop::channel::{Sender, SyncSender};
 
-use super::layer::Frame;
-
-/// What the player tells the compositor besides frames.
-pub(crate) enum Status {
-    Playing,
-    Failed(String),
+/// A decoded frame: straight RGBA, tightly packed rows.
+pub(crate) struct Frame {
+    pub width: i32,
+    pub height: i32,
+    pub rgba: Vec<u8>,
 }
 
 pub(crate) struct Player {
@@ -27,7 +26,8 @@ impl Player {
     pub(crate) fn start(
         path: &Path,
         frames: SyncSender<Frame>,
-        status: Sender<Status>,
+        errors: Sender<String>,
+        paused: bool,
     ) -> Result<Self, String> {
         gst::init().map_err(|error| format!("GStreamer: {error}"))?;
         let uri = gst::glib::filename_to_uri(path, None).map_err(|error| error.to_string())?;
@@ -43,31 +43,12 @@ impl Player {
             .max_buffers(1)
             .drop(true)
             .build();
-        let first = status.clone();
-        let mut announced = false;
+        // A paused pipeline delivers the first frame through preroll alone.
+        let preroll = frames.clone();
         sink.set_callbacks(
             AppSinkCallbacks::builder()
-                .new_sample(move |sink| {
-                    let sample = sink.pull_sample().map_err(|_| gst::FlowError::Eos)?;
-                    let frame = sample
-                        .caps()
-                        .and_then(|caps| VideoInfo::from_caps(caps).ok())
-                        .and_then(|info| {
-                            let buffer = sample.buffer()?;
-                            let frame =
-                                VideoFrameRef::from_buffer_ref_readable(buffer, &info).ok()?;
-                            Some(pack(&frame, info.width() as usize, info.height() as usize))
-                        });
-                    if let Some(frame) = frame {
-                        if !announced {
-                            announced = true;
-                            let _ = first.send(Status::Playing);
-                        }
-                        // Full: the loop has a frame it has not drawn; this one is dropped.
-                        let _ = frames.try_send(frame);
-                    }
-                    Ok(gst::FlowSuccess::Ok)
-                })
+                .new_preroll(move |sink| deliver(sink.pull_preroll(), &preroll))
+                .new_sample(move |sink| deliver(sink.pull_sample(), &frames))
                 .build(),
         );
 
@@ -113,7 +94,7 @@ impl Player {
                             );
                         }
                         gst::MessageView::Error(error) => {
-                            let _ = status.send(Status::Failed(error.error().to_string()));
+                            let _ = errors.send(error.error().to_string());
                             break;
                         }
                         _ => {}
@@ -126,19 +107,39 @@ impl Player {
             .map_err(|error| error.to_string())?;
 
         pipeline
-            .set_state(gst::State::Playing)
+            .set_state(playback(paused))
             .map_err(|_| "the video does not play".to_string())?;
         Ok(Self { pipeline })
     }
 
     pub(crate) fn set_paused(&self, paused: bool) {
-        let state = if paused {
-            gst::State::Paused
-        } else {
-            gst::State::Playing
-        };
-        let _ = self.pipeline.set_state(state);
+        let _ = self.pipeline.set_state(playback(paused));
     }
+}
+
+fn playback(paused: bool) -> gst::State {
+    if paused {
+        gst::State::Paused
+    } else {
+        gst::State::Playing
+    }
+}
+
+/// Drop a late sample if the compositor still has a frame to show.
+fn deliver(
+    sample: Result<gst::Sample, gst::glib::BoolError>,
+    frames: &SyncSender<Frame>,
+) -> Result<gst::FlowSuccess, gst::FlowError> {
+    let sample = sample.map_err(|_| gst::FlowError::Eos)?;
+    let info = sample
+        .caps()
+        .and_then(|caps| VideoInfo::from_caps(caps).ok())
+        .ok_or(gst::FlowError::NotNegotiated)?;
+    let buffer = sample.buffer().ok_or(gst::FlowError::Error)?;
+    let frame = VideoFrameRef::from_buffer_ref_readable(buffer, &info)
+        .map_err(|_| gst::FlowError::Error)?;
+    let _ = frames.try_send(pack(&frame, info.width() as usize, info.height() as usize));
+    Ok(gst::FlowSuccess::Ok)
 }
 
 impl Drop for Player {

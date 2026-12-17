@@ -92,8 +92,10 @@ function followWallpaper(compositor: Compositor | null, wallpaper: WallpaperSync
     flags.subscribe(() => wallpaper.setDark(flags.getSnapshot().dark)),
   );
   const stopEvents = compositor.on((event) => {
-    if (event.event === "wallpaper") reportWallpaper(event);
-    else if (event.event === "lock") wallpaper.setLocked(event.locked);
+    if (event.event === "wallpaper") {
+      if (!event.ok && wallpaper.fallback(event.path)) return;
+      reportWallpaper(event);
+    } else if (event.event === "lock") wallpaper.setLocked(event.locked);
   });
   services.add("wallpaper events", stopEvents);
   void compositor

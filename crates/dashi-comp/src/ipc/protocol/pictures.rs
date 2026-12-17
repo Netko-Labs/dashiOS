@@ -108,8 +108,5 @@ pub(crate) struct WallpaperParams {
     pub path: Option<String>,
     /// How much of a picture's light is taken away, 0 to 0.9 (the shell's photo by night: 0.2).
     pub dim: Option<Real<0, 900>>,
-    /// The animation whose opening frame is the requested print.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub motion: Option<dashi_yuzu::Print>,
     pub video: Option<String>,
 }

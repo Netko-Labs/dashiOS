@@ -27,17 +27,17 @@ import { settle } from "./support/time.ts";
 
 const live: WallpaperChoice = { mode: "fit", style: "live" };
 
-test("every Live choice uses the matching full print and keeps the preview and lock source", () => {
+test("every Live choice uses the matching loop and keeps the preview and lock source", () => {
   for (const { id } of BUNDLED) {
     const choice = { ...live, ...patchFor(id) };
     expect(chosenTile(choice)).toBe(id);
     expect(resolveLive(choice)).toEqual({ wallpaper: { kind: "print" }, pauseOnBattery: true });
     for (const dark of [true, false]) {
       const path = `/prints/${id}-${dark ? "dark" : "light"}`;
-      expect(wallpaperRequest(choice, dark, "/prints")).toEqual({ path: `${path}.webp`, mode: "fill", motion: { scene: id, look: dark ? "dark" : "light" } });
+      expect(wallpaperRequest(choice, dark, "/prints")).toEqual({ video: `${path}.webm`, mode: "fill" });
       expect(wallpaperRequest({ ...choice, style: "static" }, dark, "/prints")).toEqual({ path: `${path}.webp`, mode: "fill" });
       expect(wallpaperSource(lockChoice(choice), dark, "/prints")).toEqual({ image: `${path}.still.webp` });
-      expect(inUse(choice, dark, "/prints").file).toBe(`${path}.webp`);
+      expect(inUse(choice, dark, "/prints").file).toBe(`${path}.webm`);
     }
   }
 });
@@ -45,7 +45,7 @@ test("every Live choice uses the matching full print and keeps the preview and l
 test("daily changes keep Live on prints and skip animation on personal files or the default lock fallback", () => {
   const choice = { ...live, path: "orchard", follow: false, look: "dark" as const, daily: true, changedOn: "2026-12-01" };
   const next = { ...choice, ...dailyPatch(choice, "2026-12-02") };
-  expect(wallpaperRequest(next, false, "/p")).toEqual({ path: "/p/starfisher-dark.webp", mode: "fill", motion: { scene: "starfisher", look: "dark" } });
+  expect(wallpaperRequest(next, false, "/p")).toEqual({ video: "/p/starfisher-dark.webm", mode: "fill" });
   expect(wallpaperRequest(lockChoice({ ...next, lockScreen: false }), false, "/p")).toEqual({ path: "/p/tidepool-dark.webp", mode: "fill" });
   const photo = { ...live, path: "/p/one.jpg" };
   expect(wallpaperRequest(photo, true)).toEqual({ path: "/p/one.jpg", mode: "fit", dim: 0.2 });
@@ -87,7 +87,7 @@ test("Wallpaper's style control writes Live across prints, reveals battery pausi
     await press("wallpaper:firefly-station");
     const { settings: saved, problems } = loadSettings(settings.path);
     expect(problems).toEqual([]);
-    expect(wallpaperRequest(saved.appearance.wallpaper, false)).toMatchObject({ motion: { scene: "firefly-station", look: "light" } });
+    expect(wallpaperRequest(saved.appearance.wallpaper, false, "/p")).toEqual({ video: "/p/firefly-station-light.webm", mode: "fill" });
     await press("wallpaper-style:static");
     expect(root.nodeId("wallpaper-pause-battery")).toBeFalsy();
     expect(loadSettings(settings.path).settings.appearance.wallpaper).toEqual({ path: "firefly-station", kind: "picture", mode: "fill" });
@@ -133,4 +133,25 @@ test("live prints pause on battery, blanking and lock, and resume only once visi
   } finally {
     controller.stop();
   }
+});
+
+test("a failed loop falls back to its matching still and stale failures cannot replace a newer choice", () => {
+  const calls: unknown[] = [];
+  const sync = new WallpaperSync({
+    wallpaper: async (request) => {
+      calls.push(request);
+      return {};
+    },
+  });
+  const video = wallpaperRequest(live, false);
+  if (!("video" in video)) throw new Error("missing Yuzu loop");
+  sync.apply(live);
+  expect(sync.fallback(video.video)).toBe(true);
+  sync.apply(live);
+  expect(calls).toEqual([video, wallpaperRequest({ ...live, style: "static" }, false)]);
+  sync.setDark(true);
+  expect(sync.fallback(video.video)).toBe(false);
+  const photo = { ...live, kind: "video" as const, video: "/v/personal.webm" };
+  sync.apply(photo);
+  expect(sync.fallback(photo.video)).toBe(false);
 });

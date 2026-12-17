@@ -14623,3 +14623,20 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   the first unpaused frame. Static needs only the picture.
 - **Undo** Restore the earlier prints, generator, motion worker, IPC shape
   and shell request together from `afff6ad8`. Preferences need no migration.
+
+### D1668. [yuzu] Render the seven scenes in Blender
+
+- **Date** 2026-12-17, branch `yuzu/static-and-live`.
+- **Choice** Build both looks of every scene with Cycles in `art/yuzu`.
+  Use frame 1 for the 4K lossless WebP and the beginning of the silent
+  1080p VP9 loop. Settings keeps the same choices and defaults. The shell
+  requests a picture or a movie through the existing wallpaper protocol.
+- **Why** The subjects, their shadows and their reflections move together.
+  The same camera and lighting work for both styles. A paused player shows
+  the first frame of a newly selected video. If a bundled loop fails to
+  play, the shell loads its still and keeps the Live preference.
+- **Cost** The packaged loops take disk space and require the GStreamer
+  VP9 and WebM plugins. Only the art build needs Blender. The desktop
+  decodes one movie while it is visible and playing.
+- **Undo** Restore the renderer, IPC, assets and requests together from
+  `ff8e0eb3`. The wallpaper names and preferences are unchanged.

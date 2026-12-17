@@ -1,23 +1,16 @@
-/**
- * Rebuild every Yuzu file from frame zero with `bun packages/shell/wallpapers/generate.ts`.
- * The Rust drawing is also what the desktop plays. Both palettes are composed independently.
- * Use the full picture on the desktop. Only Settings' previews crop to 16:10.
- */
+/** Rebuild the Settings previews from Yuzu's 4K Blender renders. See art/yuzu/README.md. */
 import { BUNDLED, bundledPath, type Look, stillPath, tilePath } from "../src/wallpaper/catalog.ts";
 import { STILL, splitTile, TILE, writeWebp } from "./src/encode.ts";
 import { shrink } from "./src/image.ts";
 
-const width = 1920;
-const height = 1080;
+const width = 3840;
+const height = 2160;
 const inset = (1 - (height * STILL.width) / (width * STILL.height)) / 2;
 const frame = { x0: inset, y0: 0, x1: 1 - inset, y1: 1 };
 
 function print(id: string, look: Look): Uint8Array {
-  const result = Bun.spawnSync(["cargo", "run", "--quiet", "--locked", "--release", "-p", "dashi-yuzu", "--example", "press", "--", id, look]);
-  if (!result.success || result.stdout.length !== width * height * 4) throw new Error(`Could not render ${id} in ${look}: ${result.stderr}`);
-  const rgb = Bun.spawnSync(["magick", "-size", `${width}x${height}`, "-depth", "8", "rgba:-", "rgb:-"], { stdin: result.stdout });
+  const rgb = Bun.spawnSync(["magick", bundledPath(id, look), "-depth", "8", "rgb:-"]);
   if (!rgb.success || rgb.stdout.length !== width * height * 3) throw new Error(`Could not read ${id} in ${look}: ${rgb.stderr}`);
-  writeWebp(rgb.stdout, width, height, bundledPath(id, look));
   const still = shrink(rgb.stdout, width, height, STILL.width, STILL.height, frame);
   writeWebp(still, STILL.width, STILL.height, stillPath(id, look));
   return rgb.stdout;

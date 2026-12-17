@@ -49,6 +49,8 @@ export const isWallpaperRef = (value: unknown): value is string => isPhotoPath(v
 export const isBundled = (ref: string): ref is PrintId => BUNDLED.some((entry) => entry.id === ref);
 /** A look of a wallpaper Dashi ships, as the compositor shows it. */
 export const bundledPath = (id: string, look: Look, dir: string = WALLPAPER_DIR): string => join(dir, `${id}-${look}.webp`);
+/** A silent loop rendered from the same Blender scene as the still. */
+export const loopPath = (id: string, look: Look, dir: string = WALLPAPER_DIR): string => join(dir, `${id}-${look}.webm`);
 /** A look's still (400 × 250): Settings' hero and the Displays pane. */
 export const stillPath = (id: string, look: Look, dir: string = WALLPAPER_DIR): string => join(dir, `${id}-${look}.still.webp`);
 /** Its tile in Settings: the Light look left, the Dark look right. */
@@ -82,10 +84,8 @@ export const lookFor = (choice: Pick<WallpaperChoice, "follow" | "look">, dark: 
 /** How much light a photo loses by night while it follows Light and Dark (WP-1: a fifth). */
 export const PHOTO_NIGHT_DIM = 0.2;
 
-/** IPC `wallpaper`: a picture with optional motion (a photo dimmed by night), or a video the compositor plays. */
-export type WallpaperRequest =
-  | { path: string; mode: WallpaperMode; dim?: number; motion?: { scene: PrintId; look: Look } }
-  | { video: string; mode: WallpaperMode };
+/** IPC `wallpaper`: a picture (a photo dimmed by night), or a video the compositor plays. */
+export type WallpaperRequest = { path: string; mode: WallpaperMode; dim?: number } | { video: string; mode: WallpaperMode };
 
 /**
  * The compositor's `wallpaper` request for `choice` in Dark Mode or not: the video when one is chosen, else the
@@ -98,8 +98,8 @@ export function wallpaperRequest(choice: WallpaperChoice, dark: boolean, dir: st
   const ref = selectedRef(choice);
   if (isBundled(ref)) {
     const look = lookFor(choice, dark);
-    const picture = { path: bundledPath(ref, look, dir), mode: "fill" as const };
-    return live.wallpaper.kind === "print" ? { ...picture, motion: { scene: ref, look } } : picture;
+    if (live.wallpaper.kind === "print") return { video: loopPath(ref, look, dir), mode: "fill" };
+    return { path: bundledPath(ref, look, dir), mode: "fill" };
   }
   return dark && choice.follow !== false ? { path: ref, mode: choice.mode, dim: PHOTO_NIGHT_DIM } : { path: ref, mode: choice.mode };
 }
