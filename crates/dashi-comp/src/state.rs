@@ -92,6 +92,8 @@ pub(crate) struct Dashi {
     pub mirrors: crate::outputs::Mirrors,
     /// Touchpad and mouse settings (input/settings.rs), for devices plugged in later too.
     pub input_settings: crate::input::settings::InputSettings,
+    /// A slow mouse's last reports, to draw the pointer evenly (input/smoothing/).
+    pub pointer_trail: crate::input::Trail,
     /// Variable refresh rate per screen name, as the shell chose (outputs/vrr.rs).
     pub vrr_modes: std::collections::HashMap<String, crate::outputs::VrrMode>,
     /// The primary screen's name, when one was chosen.

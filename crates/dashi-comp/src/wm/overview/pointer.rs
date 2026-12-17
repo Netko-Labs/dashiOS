@@ -7,7 +7,17 @@ use super::{DRAG_START, Overview, Press, lerp};
 use crate::{ipc::protocol::Event, state::Dashi, wm::windows::WindowId};
 
 impl Dashi {
-    /// Where `id` is drawn now: between its frame and its place, or under the pointer while dragged.
+    /// Where `id` is drawn: as `overview_rect`, a dragged one from where the
+    /// pointer is drawn (input/smoothing/).
+    pub(crate) fn overview_rect_drawn(&self, id: WindowId) -> Option<Rectangle<f64, Logical>> {
+        let mut rect = self.overview_rect(id)?;
+        if self.overview_dragged() == Some(id) {
+            rect.loc += self.drawn_shift();
+        }
+        Some(rect)
+    }
+
+    /// Where `id` is now: between its frame and its place, or under the pointer while dragged.
     pub(crate) fn overview_rect(&self, id: WindowId) -> Option<Rectangle<f64, Logical>> {
         let overview = self.overview.as_ref()?;
         let (from, to) = (*overview.from.get(&id)?, *overview.targets.get(&id)?);

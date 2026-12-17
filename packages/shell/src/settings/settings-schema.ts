@@ -65,7 +65,14 @@ export const TOUCHPAD = {
   offWithMouse: bool(),
 };
 
-export const MOUSE = { naturalScroll: bool(), accelSpeed: speed, accelProfile: literal("flat", "adaptive"), scrollSpeed };
+export const MOUSE = {
+  naturalScroll: bool(),
+  accelSpeed: speed,
+  accelProfile: literal("flat", "adaptive"),
+  scrollSpeed,
+  /** A pointer that reports slowly drawn evenly, a report late (the compositor's input/smoothing/); on with none. */
+  smoothing: bool(),
+};
 
 export const KEYBOARD = {
   layout: xkb,

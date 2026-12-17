@@ -94,7 +94,7 @@ const Input = obj({
       offWithMouse: optional(bool()),
     }),
   ),
-  mouse: optional(obj(Pointer)),
+  mouse: optional(obj({ ...Pointer, smoothing: optional(bool()) })),
 });
 
 const Keyboard = obj({

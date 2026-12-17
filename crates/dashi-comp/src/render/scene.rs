@@ -125,7 +125,7 @@ where
             Some((
                 id,
                 state.windows.get(id)?.window.clone(),
-                state.overview_rect(id)?,
+                state.overview_rect_drawn(id)?,
             ))
         });
     if let Some((_, window, rect)) = &dragged {
@@ -238,6 +238,8 @@ fn window_elements<R>(
         return;
     }
     let shown: Vec<Window> = state.space.elements().rev().cloned().collect();
+    // A window a move carries is drawn from where the pointer is drawn (input/smoothing/).
+    let carried = state.carried_shift();
     for window in &shown {
         if view.only.as_ref().is_some_and(|only| only != window) {
             continue;
@@ -283,6 +285,9 @@ fn window_elements<R>(
                 overview_window(state, renderer, window, (rect, None), spot, elements);
             }
             continue;
+        }
+        if let Some((_, shift)) = carried.as_ref().filter(|(w, _)| w == window) {
+            frame_at += *shift;
         }
         framed_window(state, renderer, window, frame_at, spot, elements);
     }
