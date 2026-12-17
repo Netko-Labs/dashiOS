@@ -39,6 +39,9 @@
  *   applet → shell  {"type":"tree"|"push","seq","root"}  {"type":"patch","seq","ops"}  {"type":"pop"|"close","seq"}
  *                   {"type":"toast","seq","style","title"}
  *   shell → applet  {"type":"event","seq","on","node"?,"text"?,"value"?,"values"?}  {"type":"prefs","seq","preferences"}  {"type":"accounts","seq","accounts"}
+ * Version 7 adds the screens' modes, for an applet with `hardware.displays`
+ * (screens.ts):
+ *   shell → applet  {"type":"screens","screens":[{"output","width","height","refreshHz","scale","builtIn"}]}  (after welcome, and on every change)
  * A connection that starts with anything but `hello` is version 1, and
  * stays so. A hello's protocol is the newest the applet speaks; the
  * connection speaks the older of it and the shell's.

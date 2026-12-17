@@ -353,6 +353,33 @@ A manifest may also say `shows` (`menu-bar`, `launcher`, `widgets`: its
 shelves in the store; `["launcher"]` alone runs only while used) and
 `preferences` (drawn and kept by Dashi, a `secret` in the Secret Service).
 
+## Version 7: the screens
+
+A hello with `"protocol":7` from an applet whose manifest asks for
+`hardware.displays` hears each screen's mode, so a monitor's applet can say
+what the monitor runs at ("5120 × 2880 · 75 Hz") without asking the
+compositor, which no applet may. The connector is the one dashi-hardware's
+`Displays()` names. The shell's side is `src/applets/lib/screens.ts`; the wire
+format, `packages/applet/src/screens.ts`.
+
+```
+shell → applet  {"type":"screens","screens":[{"output":"DP-2","width":5120,"height":2880,
+                 "refreshHz":74.97,"scale":2,"builtIn":false}]}
+```
+
+It comes right after the welcome (once the compositor has answered) and
+again whenever the screens change: one plugged in or out, a mode, a scale.
+Only screens that show something are listed. `refreshHz` is to two places;
+people are told whole hertz (`wholeHertz`: 75). Feature-detect it as the
+power mode: `client.screenModes.current` is null on an older Dashi, without
+the permission, or while the shell is away; `client.screenModes.subscribe`
+hears it change. Taking `hardware.displays` back in Settings stops it.
+
+The monitors themselves are dashi-hardware's (docs/hardware.md,
+"Monitors"); `@dashi/applet` has the one parser for what it says
+(`parseDisplays`, `parseMonitor`, `isRange`, `monitorName`, `DISPLAYS_BUS`),
+the same the shell uses.
+
 ## applet.json
 
 The manifest says who an applet is, when it applies, and what it may touch.
@@ -405,7 +432,7 @@ the authority; `packages/applet/manifest.schema.json` is the same for editors.
 | `hardware.lighting` | Lights · The keyboard’s and the lid’s | the above, and `Set`, `SetSlash` |
 | `hardware.fans` | Fans · Set fan curves · asks for your password each time | the above, and `SetFanCurve`, `ResetFanCurves` |
 | `hardware.tuning` | Tuning · Power limits and the Curve Optimizer · asks for your password | the above, and `Set`, `SetMany`, `SetCurveOptimizer`, `ConfirmTuning`, `ClearSavedTuning` |
-| `hardware.displays` | Displays · Change your monitor’s picture, input and sound | the system bus through the proxy, calling only dashi-hardware's `Displays` and `SetDisplay` and hearing `DisplaysChanged`: the external monitors' DDC/CI controls (docs/hardware.md, "Monitors"), and nothing of the machine (no sensors, no `Changed`) |
+| `hardware.displays` | Displays · Change your monitor’s picture, input and sound | the system bus through the proxy, calling only dashi-hardware's `Displays` and `SetDisplay` and hearing `DisplaysChanged`: the external monitors' DDC/CI controls (docs/hardware.md, "Monitors"), and nothing of the machine (no sensors, no `Changed`); on the applets socket, the screens' modes ([Version 7](#version-7-the-screens)) |
 | `power.mode` | See and choose the power mode, Automatic included | nothing more: the shell answers it on the applets socket ([Version 4](#version-4-the-power-mode)) |
 | `controls` | Quick controls · Adds its tiles | nothing more: Dashi draws the tiles the manifest declares ([Version 5](#version-5-control-center)) |
 | `dbus.system:NAME`, `dbus.session:NAME` | Talk to NAME (known services by their names) | that bus through the proxy, talking only to NAME; `org.freedesktop.DBus`, systemd, logind, polkit, portals, secrets, and `dev.dashi.*` can't be named |

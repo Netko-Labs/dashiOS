@@ -71,6 +71,18 @@ export { type ControlsApi, controlsApi } from "./controls-api.ts";
 export { defineApplet } from "./define.ts";
 export type { AppletDefinition, AppletHandle, CommandAnswer, CommandDefinition, PopoverProps, ViewProps } from "./define-types.ts";
 export {
+  type ChoiceControl,
+  DISPLAYS_BUS,
+  isRange,
+  type Monitor,
+  type MonitorControl,
+  MonitorShape,
+  monitorName,
+  parseDisplays,
+  parseMonitor,
+  type RangeControl,
+} from "./displays.ts";
+export {
   appletDataRoot,
   appletsRoot,
   COMMANDS_CONSENT,
@@ -167,6 +179,7 @@ export {
   type Stat,
   wireMessage,
 } from "./protocol.ts";
+export { parseScreens, SCREENS_PROTOCOL, type ScreenMode, ScreenModes, wholeHertz } from "./screens.ts";
 export { generateKeys, type KeyPair, parsePublicKey, publicKeyLine, sign, verify } from "./signing/index.ts";
 export { readTar, writeTar } from "./tar.ts";
 export {

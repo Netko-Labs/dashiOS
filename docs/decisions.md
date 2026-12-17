@@ -14588,3 +14588,36 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   Trackpad would be a second visible change for one behaviour.
 - **Cost** A trackpad's smoothing is switched from the Mouse pane.
 - **Undo** Drop the row and the key; the compositor's default stays on.
+
+### D1680. [asus-display] The screens' modes reach a monitor's applet on the applets channel (protocol 7)
+
+- **Date** 2026-12-16, branch `v10/asus-display`.
+- **Choice** A hello at protocol 7 from an applet with `hardware.displays`
+  hears `{"type":"screens","screens":[…]}`: each showing screen's connector,
+  pixels, refresh (to two places) and scale, and whether it is the laptop's
+  own panel, after the welcome and on every `outputs-changed`. The SDK keeps
+  it in `client.screenModes`. No new permission: the screens' modes go with
+  the monitors.
+- **Why** The ASUS Display brief: show the monitor's real mode (75 Hz on the
+  owner's input), never a fixed text. dashi-hardware can't know the mode (the
+  compositor sets it), and an applet may not ask the compositor; the shell
+  already reads `outputs`.
+- **Cost** One compositor `outputs` read per change while such an applet is
+  connected; the channel grows a version.
+- **Undo** Drop `src/applets/lib/screens.ts`, its lines in `connection.ts`,
+  `attached.ts` and `start.tsx`, and the SDK's `screens.ts`; PROTOCOL back
+  to 6.
+
+### D1681. [asus-display] One parser for `Displays()`, in the SDK
+
+- **Date** 2026-12-16, branch `v10/asus-display`.
+- **Choice** `@dashi/applet`'s `displays.ts` holds the shapes for
+  `Displays()` and `SetDisplay`'s answer, `isRange`, `monitorName` and the
+  bus's name, path and interface. The shell's `hardware/monitors.ts` and
+  `system/monitor-lights.ts` import them from there instead of keeping their
+  own.
+- **Why** An applet with `hardware.displays` must read the same JSON; two
+  parsers of one contract drift.
+- **Cost** The shell's monitors code imports the SDK (it already did for the
+  applets).
+- **Undo** Move the shapes back into `hardware/monitors.ts`.

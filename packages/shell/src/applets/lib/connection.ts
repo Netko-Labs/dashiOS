@@ -24,6 +24,7 @@ import { Attached } from "./attached.ts";
 import type { AppletContext, Wire } from "./connection-context.ts";
 import { appletExtra, appletRows, chosen, sameManifest } from "./extra.ts";
 import { PopoverSlot } from "./popover-slot.ts";
+import { attachScreens, mayHearScreens } from "./screens.ts";
 import { followWithheld, TAKEN_BACK } from "./withheld.ts";
 
 /** Messages a connection may send in one second before it is cut off (a clock ticking once a second is far fewer). */
@@ -262,6 +263,9 @@ export class AppletConnection implements ExtraActions {
     if (this.version >= 4 && this.context.power && mayChoosePower(installed ?? manifest)) {
       this.attached.stopPower = attachPower(this.context.power, (state) => this.send({ type: "power", ...state }));
     }
+    // The screens' modes, for an applet that reaches the monitors (version 7).
+    if (this.version >= 7 && this.context.screens && mayHearScreens(installed ?? manifest))
+      this.attached.stopScreens = attachScreens(this.context.screens, (screens) => this.send({ type: "screens", screens }));
     // Its controls (an installed one's as installed): their state comes in, presses go out.
     const declared = installed ?? manifest;
     if (this.version >= 5 && this.context.controls && declared.controls.length > 0 && declared.permissions.some((each) => each.kind === "controls")) {

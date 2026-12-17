@@ -46,7 +46,7 @@ export interface SegmentedProps<T extends string | number> {
   disabled?: boolean;
   /** Keyboard focus is in it (`data-focused`, the gallery's state rows); real keyboard focus is Metal's ring (KB-2). */
   focused?: boolean;
-  /** The window look: every segment this wide; by default each fits its label. */
+  /** Every segment this wide; by default each fits its label. */
   segmentWidth?: number;
   look?: Look;
   /** The panel look, folded: a "More" pill at the end of the track. */
@@ -75,8 +75,7 @@ function WindowTrack<T extends string | number>({ options, value, onChange, test
   const m = SEGMENTED_WINDOW;
   // Text size reaches the track (TY-3): its segments' words and its height grow together.
   const { at } = useTextScale();
-  // Under Increase contrast the track keeps a 3:1 edge (D1161, D1250, CO-6), taken from its inset so the segments keep
-  // their size.
+  // Under Increase contrast the track keeps a 3:1 edge (D1161, D1250, CO-6), taken from its inset: same-size segments.
   const edge = useIncreaseContrast() ? m.edge : 0;
   return (
     <View
@@ -169,7 +168,7 @@ function WindowSegment<T>({
   );
 }
 
-function PanelTrack<T extends string | number>({ options, value, onChange, testID, disabled, focused, more }: SegmentedProps<T>) {
+function PanelTrack<T extends string | number>({ options, value, onChange, testID, segmentWidth, disabled, focused, more }: SegmentedProps<T>) {
   const colors = useControlColors();
   const window = useColors();
   const report = useContext(PillsWrapped);
@@ -203,6 +202,7 @@ function PanelTrack<T extends string | number>({ options, value, onChange, testI
           option={option}
           chosen={option.value === value}
           tight={options.length >= SEGMENTED.tightFrom}
+          width={segmentWidth}
           testID={`${testID}:${option.value}`}
           {...(disabled ? {} : { onPress: () => onChange(option.value) })}
         />
@@ -218,12 +218,14 @@ function PanelPill<T>({
   testID,
   onPress,
   tight,
+  width,
 }: {
   option: Choice<T>;
   chosen: boolean;
   testID: string;
   onPress?: () => void;
   tight: boolean;
+  width?: number;
 }) {
   const colors = useControlColors();
   const { selectionPressed } = useColors();
@@ -244,7 +246,7 @@ function PanelPill<T>({
       {...(onPress ? { onPress } : {})}
       style={{
         height: at(SEGMENTED.height),
-        paddingHorizontal: tight ? SEGMENTED.tightInset : SEGMENTED.inset,
+        ...(width !== undefined ? { width } : { paddingHorizontal: tight ? SEGMENTED.tightInset : SEGMENTED.inset }),
         borderRadius: radius,
         alignItems: "center",
         justifyContent: "center",

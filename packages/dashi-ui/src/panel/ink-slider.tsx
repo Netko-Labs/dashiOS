@@ -36,6 +36,8 @@ export interface InkSliderProps {
   onChange?: (value: number) => void;
   onCommit?: (value: number) => void;
   disabled?: boolean;
+  /** A hairline round the track, for a slider on a white card, where Light's white fill would have no edge. */
+  outlined?: boolean;
 }
 
 /** The value's words: 11.5 SemiBold, their right edge 14 in from the track's end. */
@@ -85,9 +87,29 @@ function Words({ words, width, fill }: { words: string; width: number; fill: num
   );
 }
 
+/** The setting's glyph on its chip, 4 in from the track's start. */
+function Chip({ glyph, onFill }: { glyph: string; onFill: boolean }) {
+  return (
+    <View style={{ position: "absolute", left: 4, top: 4 }}>
+      <GlyphDisc glyph={glyph} onFill={onFill} />
+    </View>
+  );
+}
+
 const TRACK = { height: INK_SLIDER.height, flexShrink: 0, position: "relative", borderRadius: INK_SLIDER.height / 2 } as const;
 
-export function InkSlider({ value, range = UNIT_RANGE, testID, glyph, format, width = INK_SLIDER.width, onChange, onCommit, disabled }: InkSliderProps) {
+export function InkSlider({
+  value,
+  range = UNIT_RANGE,
+  testID,
+  glyph,
+  format,
+  width = INK_SLIDER.width,
+  onChange,
+  onCommit,
+  disabled,
+  outlined,
+}: InkSliderProps) {
   const colors = useControlColors();
   const [dragging, setDragging] = useState<number | null>(null);
   const [keyed, setKeyed] = useState<{ value: number; over: number } | null>(null);
@@ -133,12 +155,8 @@ export function InkSlider({ value, range = UNIT_RANGE, testID, glyph, format, wi
       style={{ ...TRACK, width, backgroundColor: colors.line, opacity: disabled ? DISABLED_OPACITY : 1 }}
     >
       <InkFill length={fill} total={width} standing={false} radius={radius} />
-      <TrackEdge radius={radius} />
-      {glyph !== undefined && (
-        <View style={{ position: "absolute", left: 4, top: 4 }}>
-          <GlyphDisc glyph={glyph} onFill={fill >= INK_SLIDER.height / 2} />
-        </View>
-      )}
+      <TrackEdge radius={radius} outlined={outlined} />
+      {glyph !== undefined && <Chip glyph={glyph} onFill={fill >= INK_SLIDER.height / 2} />}
       {words !== undefined && <Words words={words} width={width} fill={fill} />}
       {!disabled && (
         <StepKeys

@@ -145,14 +145,15 @@ export const TRACK_EDGE = 1;
  * A slider's edge under Increase contrast (D1161, D1250, CO-6): an outline round its whole track, over the fill, in the
  * glass control edge on glass (3:1 on the floored ground) and the control edge on a card or a window (3:1 there), so
  * the track's length shows whatever the fill is and whatever is behind it. It lies over its holder (absolutely, its
- * `radius`). By default the frames' track wears none.
+ * `radius`). By default the frames' track wears none, unless `outlined`: a quiet hairline where the fill has its
+ * ground's colour (white on a white card, in Light).
  */
-export function TrackEdge({ radius }: { radius: number }) {
+export function TrackEdge({ radius, outlined }: { radius: number; outlined?: boolean }) {
   const panel = useControlColors();
   const window = useColors();
   const contrast = useIncreaseContrast();
-  if (!contrast) return null;
-  const edge = panel.edge ?? window.controlEdge;
+  if (!contrast && !outlined) return null;
+  const edge = contrast ? (panel.edge ?? window.controlEdge) : window.separator;
   return (
     <View
       style={{

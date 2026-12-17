@@ -5,6 +5,7 @@ import { isRefusal, typedObject } from "@dashi/shape/kit";
 import { parseControlAction, parseShown } from "./controls.ts";
 import { parsePowerState } from "./power.ts";
 import type { AppletShellMessage } from "./protocol-types.ts";
+import { parseScreens } from "./screens.ts";
 import { parseViewShellMessage } from "./view/wire.ts";
 
 const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
@@ -22,6 +23,10 @@ export function parseAppletShellMessage(line: string): AppletShellMessage | null
   if (type === "power") {
     const state = parsePowerState(fields);
     return state ? { type: "power", ...state } : null;
+  }
+  if (type === "screens") {
+    const screens = parseScreens(fields);
+    return screens ? { type: "screens", screens } : null;
   }
   if (type === "controls") {
     const shown = parseShown(fields);

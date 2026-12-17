@@ -17,6 +17,7 @@ import { CONTROLS_PROTOCOL, type ControlUpdate } from "./controls.ts";
 import { manifestJson } from "./manifest.ts";
 import { POWER_PROTOCOL, type PowerChoice, type PowerState } from "./power.ts";
 import { type AppletShellMessage, PROTOCOL, parseApplet, parseAppletShellMessage } from "./protocol.ts";
+import { SCREENS_PROTOCOL, ScreenModes } from "./screens.ts";
 import type { ViewMessage, ViewShellMessage } from "./view/wire.ts";
 
 export class AppletsClient {
@@ -34,6 +35,8 @@ export class AppletsClient {
   private power: PowerState | null = null;
   private readonly powerListeners = new Set<(state: PowerState | null) => void>();
   private readonly controls: ControlSender;
+  /** The screens' modes (protocol 7, `hardware.displays`): `current` is null when the shell doesn't say them. */
+  readonly screenModes = new ScreenModes();
   private controlHandlers: ControlHandlers | null = null;
   private shown: readonly string[] = [];
   private readonly wire: Wire;
@@ -216,8 +219,8 @@ export class AppletsClient {
   private lost(): void {
     this.shellProtocol = 0;
     this.setPower(null);
+    this.screenModes.set(null);
     this.controls.drop();
-    // The shell that placed them is gone.
     for (const id of [...this.popovers]) {
       this.popovers.delete(id);
       this.handlers.get(id)?.onDismiss?.();
@@ -258,6 +261,8 @@ export class AppletsClient {
         this.setPower(state);
         return;
       }
+      case "screens":
+        return this.screenModes.set(this.shellProtocol >= SCREENS_PROTOCOL ? message.screens : null);
       case "run": {
         const { type: _type, ...run } = message;
         this.commands?.onRun(run);

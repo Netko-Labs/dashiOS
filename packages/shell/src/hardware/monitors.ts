@@ -8,47 +8,10 @@
  * (`shadowMonitors`): what it sets is kept in memory.
  */
 
-import { type Infer, int, lenientList, literal, maybe, nullable, obj, optional, record, str, union } from "@dashi/shape";
+// The one parser of what the service says is @dashi/applet's (displays.ts), which applets with `hardware.displays` use too.
+import { type Monitor, parseDisplays, parseMonitor } from "@dashi/applet";
 import { type BusLike, variant } from "../shared/dbus/index.ts";
 import { HARDWARE, type HardwareBus } from "./client.ts";
-
-const NAME = str({ min: 1, max: 64, safe: true });
-const LEVEL = int({ min: 0, max: 0xffff });
-
-const Range = obj({ value: LEVEL, min: LEVEL, max: LEVEL });
-const Choice = obj({ value: LEVEL, choices: lenientList(LEVEL, { max: 64 }) });
-
-const MonitorShape = obj(
-  {
-    connector: str({ min: 1, max: 32, pattern: /^[A-Za-z0-9-]+$/ }),
-    card: optional(NAME),
-    make: nullable(NAME),
-    model: nullable(NAME),
-    ddc: literal("probing", "ready", "none"),
-    controls: record(union(Range, Choice), { max: 16 }),
-  },
-  { strict: false },
-);
-
-const DisplaysShape = obj({ displays: lenientList(MonitorShape, { max: 16 }) }, { strict: false });
-
-/** One external monitor as the service sees it. */
-export type Monitor = Infer<typeof MonitorShape>;
-
-/** `Displays()`'s JSON, or null when it isn't that. */
-export function parseDisplays(raw: unknown): Monitor[] | null {
-  if (typeof raw !== "string") return null;
-  try {
-    return maybe(DisplaysShape, JSON.parse(raw))?.displays ?? null;
-  } catch {
-    return null;
-  }
-}
-
-/** A monitor's name for people: its maker and model ("ASUS XG27JCEG"), else its connector. */
-export function monitorName(monitor: Pick<Monitor, "make" | "model" | "connector">): string {
-  return [monitor.make, monitor.model].filter((part) => part !== null).join(" ") || monitor.connector;
-}
 
 export interface MonitorsApi {
   /** Null without the helper. */
@@ -76,7 +39,7 @@ export function monitorsClient(link: HardwareBus): MonitorsApi {
     setDisplay: async (connector, values) => {
       const map = new Map(Object.entries(values).map(([name, value]) => [name, variant("i", Math.round(value))]));
       const reply = await call("SetDisplay", "sa{sv}", [connector, map]);
-      return maybe(MonitorShape, parseJson(reply?.[0]));
+      return parseMonitor(reply?.[0]);
     },
     onChanged: (listener) => {
       listeners.add(listener);
@@ -95,15 +58,6 @@ export function monitorsClient(link: HardwareBus): MonitorsApi {
       return () => listeners.delete(listener);
     },
   };
-}
-
-function parseJson(raw: unknown): unknown {
-  if (typeof raw !== "string") return null;
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
 }
 
 /** Reads the monitors; keeps every write in memory (a development run must not touch the host's monitor). */
