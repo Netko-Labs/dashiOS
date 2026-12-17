@@ -6,7 +6,7 @@
 import { type Home, tilesShown } from "@dashi/home";
 import type { PowerAction } from "@dashi/ui";
 import { type TvAnswer, TvLogin, type TvPerson, type TvPhase } from "@dashi/ui/tv";
-import { type ReactNode, useSyncExternalStore } from "react";
+import { type ReactNode, useState, useSyncExternalStore } from "react";
 import { type LoginAccess, useLoginAccess } from "./access.ts";
 import { formatDay, formatTime } from "./clock.ts";
 import { useDisplay } from "./display.ts";
@@ -38,6 +38,10 @@ export function tvHint(state: LoginState, session: Session, by: TvAnswer): strin
   return hintFor(state, session, true).hint;
 }
 
+/** As it is told once the next answer is begun: what was wrong with the last one is over. `begun`: the state it was typed in. */
+export const sinceTyped = (state: LoginState, begun: LoginState | null): LoginState =>
+  state.kind === "prompt" && state === begun ? { ...state, wrong: false } : state;
+
 export interface TvGreeterProps extends SignInOptions {
   home: Home;
   access: LoginAccess;
@@ -46,7 +50,9 @@ export interface TvGreeterProps extends SignInOptions {
 
 export function TvGreeter({ home, access, onPower, ...options }: TvGreeterProps): ReactNode {
   const now = useNow();
-  const { state, user, session, value, setValue, placeholder, secure, submit, choose } = useSignIn(options);
+  const { state: told, user, session, value, setValue, placeholder, secure, submit, choose } = useSignIn(options);
+  const [begun, setBegun] = useState<LoginState | null>(null);
+  const state = sinceTyped(told, begun);
   // Read again each time greetd answers: the fifth wrong PIN turns it off.
   const people = options.users.map((each): TvPerson => ({ key: each.name, name: each.displayName, picture: each.picture, pin: pinWorks(each.uid) }));
   return (
@@ -58,7 +64,10 @@ export function TvGreeter({ home, access, onPower, ...options }: TvGreeterProps)
       chosen={user?.name ?? null}
       onChoose={choose}
       value={value}
-      onChangeText={setValue}
+      onChangeText={(text) => {
+        if (text !== "") setBegun(told);
+        setValue(text);
+      }}
       onSubmit={submit}
       placeholder={placeholder}
       secure={secure}

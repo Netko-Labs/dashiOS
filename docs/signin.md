@@ -56,7 +56,7 @@ with Linux-PAM's own `unix_chkpwd`.
 What PAM is told, before the lines each file had:
 
 ```txt
-auth       [success=ignore default=1] pam_exec.so quiet stdout seteuid /usr/libexec/dashi/dashi-pin-pam usable
+auth       [success=ignore ignore=ignore default=1] pam_exec.so quiet stdout seteuid /usr/libexec/dashi/dashi-pin-pam usable
 auth       sufficient   pam_exec.so quiet expose_authtok seteuid /usr/libexec/dashi/dashi-pin-pam check
 account    optional     pam_exec.so quiet seteuid /usr/libexec/dashi/dashi-pin-pam settle
 ```

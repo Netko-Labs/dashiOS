@@ -10,6 +10,8 @@ import { useTv } from "./unit.tsx";
 
 export interface PinKeysProps {
   at: PinKey;
+  /** There are digits enough for the last key to do something: it lights up. */
+  ready: boolean;
   /** The way to the password shows. */
   password: boolean;
   /** What the last key does ("Sign In"), for a screen reader. */
@@ -18,7 +20,7 @@ export interface PinKeysProps {
   onPress: (key: PinKey) => void;
 }
 
-export function PinKeys({ at, password, submit, colors, onPress }: PinKeysProps): ReactNode {
+export function PinKeys({ at, ready, password, submit, colors, onPress }: PinKeysProps): ReactNode {
   const { tv, space, tall } = useTv();
   const type = useType();
   const { key: size, gap } = tv.pad;
@@ -35,17 +37,17 @@ export function PinKeys({ at, password, submit, colors, onPress }: PinKeysProps)
                 onPress={() => onPress(key)}
                 accessibilityRole="button"
                 accessibilityLabel={key === "submit" ? submit : key === "erase" ? "Erase" : key}
-                accessibilityState={{ selected: at === key }}
+                accessibilityState={{ selected: at === key, disabled: key === "submit" && !ready }}
                 style={{
                   width: size,
                   height: size,
                   borderRadius: pill(size),
                   alignItems: "center",
                   justifyContent: "center",
-                  backgroundColor: key === "submit" ? colors.ink : colors.button,
+                  backgroundColor: key === "submit" && ready ? colors.ink : colors.button,
                 }}
               >
-                <Face of={key} colors={colors} />
+                <Face of={key} ready={ready} colors={colors} />
                 {at === key ? <Ring radius={pill(size)} colors={colors} /> : null}
               </View>
             ))}
@@ -69,10 +71,10 @@ export function PinKeys({ at, password, submit, colors, onPress }: PinKeysProps)
   );
 }
 
-function Face({ of, colors }: { of: PinKey; colors: LoginColors }): ReactNode {
+function Face({ of, ready, colors }: { of: PinKey; ready: boolean; colors: LoginColors }): ReactNode {
   const type = useType();
   const { tv } = useTv();
-  if (of === "submit") return <Svg markup={CHECK} size={tv.tile.glyph} color={colors.onInk} />;
+  if (of === "submit") return <Svg markup={CHECK} size={tv.tile.glyph} color={ready ? colors.onInk : colors.muted} />;
   if (of === "erase") return <Text style={{ fontSize: type.body.size, color: colors.ink }}>Erase</Text>;
   return <Text style={{ fontSize: type.title.size, lineHeight: type.title.line, fontWeight: WEIGHT.semibold, color: colors.ink }}>{of}</Text>;
 }

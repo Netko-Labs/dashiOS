@@ -168,7 +168,7 @@ test("after a wrong password the ring is at the first letter, and the field says
 });
 
 test("with a PIN its keys come first: five buttons of a remote sign in, and held Back clears", async () => {
-  const { root, press, send, shows } = remote([], [{ key: "alexk", name: "Alex Kim", pin: true }]);
+  const { host, root, press, send, shows } = remote([], [{ key: "alexk", name: "Alex Kim", pin: true }]);
   await press("enter", "enter");
   expect([shows("tv-pin-5"), shows("tv-entry")]).toEqual([true, true]);
   await press("enter", "left", "enter", "up", "enter", "right", "enter");
@@ -179,7 +179,9 @@ test("with a PIN its keys come first: five buttons of a remote sign in, and held
   await press("enter", "enter", "enter", "down", "down", "down", "right", "enter");
   // Three digits are no PIN: the last key waits for a fourth.
   expect([seen.value, seen.submitted]).toEqual(["222", []]);
+  expect(host.last()).toContain('"disabled":true');
   await press("left", "enter", "right", "enter");
+  expect(host.last()).not.toContain('"disabled":true');
   expect(seen.submitted).toEqual(["2220"]);
   root.unmount();
 });

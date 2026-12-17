@@ -10,6 +10,7 @@ import { type EntryState, type EntryWorld, edited, entrySettled, entryStart, ent
 import { TvField } from "./field.tsx";
 import { tvKeyOf } from "./key-of.ts";
 import { Keys } from "./keys.tsx";
+import { choosePin } from "./pin-grid.ts";
 import { PinKeys } from "./pin-keys.tsx";
 import type { Edit, TvKey } from "./types.ts";
 import { useTv } from "./unit.tsx";
@@ -48,7 +49,14 @@ export function EntryPanel(props: EntryPanelProps): ReactNode {
       </View>
       {entry.by === "pin" ? (
         <View style={{ width: 10 * tv.key.width + 9 * tv.key.gap, alignItems: "center" }}>
-          <PinKeys at={entry.at} password={ways.password} submit={submit} colors={colors} onPress={(at) => onPress({ by: "pin", at })} />
+          <PinKeys
+            at={entry.at}
+            ready={choosePin("submit", value.length) !== null}
+            password={ways.password}
+            submit={submit}
+            colors={colors}
+            onPress={(at) => onPress({ by: "pin", at })}
+          />
         </View>
       ) : (
         <Keys state={entry.keys} submit={submit} colors={colors} onPress={(row, column) => onPress({ by: "password", keys: { ...entry.keys, row, column } })} />

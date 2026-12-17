@@ -5,7 +5,7 @@ import { pinWorks } from "../src/pin.ts";
 import { scalesToSet } from "../src/screens.ts";
 import { hintFor } from "../src/sign-in.ts";
 import { isTv, tvScale } from "../src/tv.ts";
-import { phaseOf, tvHint } from "../src/tv-view.tsx";
+import { phaseOf, sinceTyped, tvHint } from "../src/tv-view.tsx";
 
 test("only the TV's own command asks for it", () => {
   expect(isTv({ DASHI_GREETER_TV: "1" })).toBe(true);
@@ -43,4 +43,11 @@ test("the line asks for what the keys give, and what PAM says comes first", () =
 test("a PIN that was turned off is not offered", () => {
   const files = new Set(["/var/lib/dashi-signin/pins/1000", "/var/lib/dashi-signin/pins/1001", "/var/lib/dashi-signin/pins/1001.off"]);
   expect([1000, 1001, 1002].map((uid) => pinWorks(uid, (path) => files.has(path)))).toEqual([true, false, false]);
+});
+
+test("the last answer's mistake is gone once the next is begun, and comes with each new one", () => {
+  const wrong = { kind: "prompt", message: "Password", secret: true, notice: null, wrong: true } as const;
+  expect(phaseOf(sinceTyped(wrong, null))).toBe("wrong");
+  expect(phaseOf(sinceTyped(wrong, wrong))).toBe("asking");
+  expect(phaseOf(sinceTyped({ ...wrong }, wrong))).toBe("wrong");
 });

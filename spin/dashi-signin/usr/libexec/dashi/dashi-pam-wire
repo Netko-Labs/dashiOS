@@ -5,7 +5,9 @@
 # greetd's too, so a PIN signs in there and nowhere else.
 #
 # Someone without a PIN is asked exactly as before: the first line finds none
-# and skips the second. The third forgets wrong PINs once they are let in.
+# and skips the second (ignore=ignore: greetd opens its login screen and an
+# automatic session without asking, where that line has no answer and a skip
+# would be a failure). The third forgets wrong PINs once they are let in.
 #
 # Fedora 45 keeps some of these files in /usr/lib/pam.d, where a copy in
 # /etc/pam.d wins: one that has only our lines added goes away with them.
@@ -31,7 +33,7 @@ add() {
   [ -f "$from" ] || return 0
   without_ours "$from" | awk -v helper="$helper" '
     $1 == "auth" && !auth++ {
-      print "auth       [success=ignore default=1] pam_exec.so quiet stdout seteuid " helper " usable"
+      print "auth       [success=ignore ignore=ignore default=1] pam_exec.so quiet stdout seteuid " helper " usable"
       print "auth       sufficient   pam_exec.so quiet expose_authtok seteuid " helper " check"
     }
     $1 == "account" && !account++ {
