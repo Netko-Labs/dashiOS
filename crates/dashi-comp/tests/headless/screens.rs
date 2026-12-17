@@ -140,6 +140,15 @@ fn screen_named(ipc: &mut Ipc, name: &str) -> Value {
         .unwrap_or(Value::Null)
 }
 
+/// How many times the screens were said to have changed: the Desktops' rows
+/// follow a screen a turn later, so their event may come among these.
+fn screen_events(events: &[Value]) -> usize {
+    events
+        .iter()
+        .filter(|event| event["event"] == "outputs-changed")
+        .count()
+}
+
 #[test]
 fn a_screen_mirrors_another_and_comes_back_where_it_was() {
     let compositor = Compositor::start_with(&[], &[("DASHI_HEADLESS_SCREENS", "2")]);
@@ -178,7 +187,7 @@ fn a_screen_mirrors_another_and_comes_back_where_it_was() {
         )["result"],
         json!({})
     );
-    assert_eq!(ipc.events, vec![json!({ "event": "outputs-changed" })]);
+    assert_eq!(screen_events(&ipc.events), 1);
     let second = screen_named(&mut ipc, "HEADLESS-2");
     assert_eq!(second["mirrorOf"], "HEADLESS-1");
     assert_eq!(second["enabled"], true, "still on: it shows the first");
@@ -197,7 +206,7 @@ fn a_screen_mirrors_another_and_comes_back_where_it_was() {
         ipc.request("mirror", json!({ "output": "HEADLESS-2", "source": null }))["result"],
         json!({})
     );
-    assert_eq!(ipc.events, vec![json!({ "event": "outputs-changed" })]);
+    assert_eq!(screen_events(&ipc.events), 1);
     let second = screen_named(&mut ipc, "HEADLESS-2");
     assert_eq!(second["mirrorOf"], Value::Null);
     assert_eq!(
