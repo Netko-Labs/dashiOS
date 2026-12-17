@@ -1,0 +1,33 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.tv.ambient",
+  "name": "Ambient",
+  "idea": "A round paper lantern left lit in the room, hung on its cord, its flame cut through the paper.",
+  "system": "nyuhaku",
+  "tile": "peach",
+  "layers": [
+    {"name": "Cord", "glyph": [{"line": [[512, 240], [512, 310]], "weight": "glyph"}]},
+    {"name": "Cap and foot", "glyph": [{"rect": [416, 296, 608, 348], "corner": 26}, {"rect": [416, 740, 608, 792], "corner": 26}]},
+    {
+      "name": "Paper",
+      "glyph": [{"rect": [284, 388, 740, 700], "corner": 156}],
+      "marks": [{"path": "M512 436C552 488 592 526 592 576A80 80 0 0 1 432 576C432 526 472 488 512 436Z"}]
+    }
+  ],
+  "sizes": {
+    "16": {
+      "layers": [
+        {"name": "Cap and foot", "glyph": [{"rect": [6.5, 3.5, 9.5, 4.5], "corner": 0.4}, {"rect": [6.5, 11.5, 9.5, 12.5], "corner": 0.4}]},
+        {"name": "Paper", "glyph": [{"rect": [4, 5.25, 12, 10.75], "corner": 2.75}], "marks": [{"path": "M8 6.1C8.75 6.95 9.4 7.65 9.4 8.45A1.4 1.4 0 0 1 6.6 8.45C6.6 7.65 7.25 6.95 8 6.1Z"}]}
+      ]
+    },
+    "32": {
+      "layers": [
+        {"name": "Cord", "glyph": [{"line": [[16, 7.25], [16, 9]], "weight": 1.5}]},
+        {"name": "Cap and foot", "glyph": [{"rect": [13, 9, 19, 10.75], "corner": 0.75}, {"rect": [13, 23, 19, 24.75], "corner": 0.75}]},
+        {"name": "Paper", "glyph": [{"rect": [9, 12, 23, 21.75], "corner": 4.875}], "marks": [{"path": "M16 13.25C17.25 14.9 18.5 16.1 18.5 17.75A2.5 2.5 0 0 1 13.5 17.75C13.5 16.1 14.75 14.9 16 13.25Z"}]}
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

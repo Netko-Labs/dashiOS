@@ -1,0 +1,24 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.tv.apps",
+  "name": "Apps",
+  "idea": "Four tiles on a shelf, the last one faint: room for another.",
+  "system": "nyuhaku",
+  "tile": "lavender",
+  "layers": [
+    {"name": "Tiles", "glyph": [{"rect": [260, 260, 488, 488], "corner": 76}, {"rect": [536, 260, 764, 488], "corner": 76}, {"rect": [260, 536, 488, 764], "corner": 76}, {"rect": [536, 536, 764, 764], "corner": 76, "opacity": 0.45}]}
+  ],
+  "sizes": {
+    "16": {
+      "layers": [
+        {"name": "Tiles", "glyph": [{"rect": [4, 4, 7.5, 7.5], "corner": 1}, {"rect": [8.5, 4, 12, 7.5], "corner": 1}, {"rect": [4, 8.5, 7.5, 12], "corner": 1}, {"rect": [8.5, 8.5, 12, 12], "corner": 1, "opacity": 0.45}]}
+      ]
+    },
+    "32": {
+      "layers": [
+        {"name": "Tiles", "glyph": [{"rect": [8, 8, 15.25, 15.25], "corner": 2.2}, {"rect": [16.75, 8, 24, 15.25], "corner": 2.2}, {"rect": [8, 16.75, 15.25, 24], "corner": 2.2}, {"rect": [16.75, 16.75, 24, 24], "corner": 2.2, "opacity": 0.45}]}
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

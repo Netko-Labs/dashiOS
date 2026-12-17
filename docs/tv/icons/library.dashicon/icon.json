@@ -1,0 +1,27 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.tv.library",
+  "name": "Library",
+  "idea": "A film on the shelf, play cut through its cover; the next one waits behind the frost.",
+  "system": "nyuhaku",
+  "tile": "sapphire",
+  "layers": [
+    {"name": "Next", "back": [{"rect": [540, 332, 788, 692], "corner": 56}]},
+    {"name": "Cover", "glyph": [{"rect": [244, 264, 644, 760], "corner": 72}], "marks": [{"poly": [[368, 396], [368, 628], [552, 512]], "corner": 26}]}
+  ],
+  "sizes": {
+    "16": {
+      "layers": [
+        {"name": "Next", "glyph": [{"rect": [11, 5, 12.5, 11], "corner": 0.5, "opacity": 0.45}]},
+        {"name": "Cover", "glyph": [{"rect": [3.75, 4, 10.25, 12], "corner": 1.1}], "marks": [{"poly": [[5.75, 6], [5.75, 10], [8.75, 8]], "corner": 0.3}]}
+      ]
+    },
+    "32": {
+      "layers": [
+        {"name": "Next", "back": [{"rect": [17, 10.5, 24.5, 21.5], "corner": 1.6}]},
+        {"name": "Cover", "glyph": [{"rect": [7.75, 8.25, 20.25, 23.75], "corner": 2.2}], "marks": [{"poly": [[11.75, 12.5], [11.75, 19.5], [17.25, 16]], "corner": 0.7}]}
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

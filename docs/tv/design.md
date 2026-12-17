@@ -98,6 +98,23 @@ Three levels at most: Home or Ambient, then one activity, then one surface over 
 the same lavender ring as the desktop's, with a 2.5 % lift and a lit edge. No tilting posters.
 Reduce Motion keeps the ring and drops the rest.
 
+**Icons** follow the desktop's rules (`docs/design.html`, IC-1 to IC-7). Every app sits on the
+squircle, smoke by night, and the glass catches the glyph's colour while the app runs; what is lit in the
+Dock is what Switch apps lists. Cards lead with the app's symbolic glyph on a 34 disc, as
+notifications do. Everything else is a 16-grid glyph Dashi already has. New ones are five apps,
+written as `.dashicon` files in `docs/tv/icons/`, and the player's marks and Captions.
+
+| App | Colour | Idea |
+| --- | --- | --- |
+| Library | sapphire | A film, play cut through its cover; the next one behind the frost |
+| Music | pink | Two notes under one beam |
+| Photos | green | A print on top of the pile |
+| Ambient | peach | A paper lantern left lit in the room |
+| Apps | lavender | Four tiles, the last one faint |
+
+They move to `packages/shell/icons/` with step 4. There, Music and Ambient each need an entry in
+`hotaru.ts`'s `CLOSE` list: without one, the running light shows as a patch inside the glyph.
+
 **Measures.** One 960 × 540 layout: output scale 4 at 4K, 2 at 1080p. The smallest words are
 15 points (60 px at 4K), their small letters about 12 arcminutes high on a 55-inch TV at 3 m. Nothing but pictures
 outside the middle 90 %.
