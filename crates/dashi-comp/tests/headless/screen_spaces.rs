@@ -3,6 +3,8 @@
 //! activation sliding only its window's screen, a window that crosses joining the Space there,
 //! and a screen that goes (mirrored) lending its row until it is back.
 
+use std::time::{Duration, Instant};
+
 use serde_json::{Value, json};
 
 use super::fixtures::{wait_event, window_named};
@@ -126,6 +128,22 @@ fn each_screen_switches_alone_and_the_rows_join_again() {
     );
 }
 
+/// The rows follow the screens at the end of the compositor's turn, so a question on the heels
+/// of `mirror` may come first: ask until they do.
+fn rows_become(ipc: &mut Ipc, expected: &Value) {
+    let start = Instant::now();
+    loop {
+        let rows = ipc.request("spaces", json!({}))["result"]["rows"].clone();
+        if rows == *expected {
+            return;
+        }
+        assert!(
+            start.elapsed() < Duration::from_secs(5),
+            "rows stayed {rows}"
+        );
+    }
+}
+
 #[test]
 fn a_screen_that_goes_lends_its_row_and_takes_it_back() {
     let (_compositor, mut ipc, _clients, left, right) = two_screens();
@@ -136,10 +154,9 @@ fn a_screen_that_goes_lends_its_row_and_takes_it_back() {
         ipc.request("mirror", json!({ "output": RIGHT, "source": LEFT }))["result"],
         json!({})
     );
-    let rows = ipc.request("spaces", json!({}))["result"]["rows"].clone();
-    assert_eq!(
-        rows,
-        json!([{ "screen": LEFT, "spaces": [0, 1, 2], "current": 0 }])
+    rows_become(
+        &mut ipc,
+        &json!([{ "screen": LEFT, "spaces": [0, 1, 2], "current": 0 }]),
     );
     assert!(shown(&mut ipc, left));
     assert!(
@@ -154,13 +171,12 @@ fn a_screen_that_goes_lends_its_row_and_takes_it_back() {
 
     // Back: its row and the Desktop it showed come home.
     ipc.request("mirror", json!({ "output": RIGHT, "source": null }));
-    let rows = ipc.request("spaces", json!({}))["result"]["rows"].clone();
-    assert_eq!(
-        rows,
-        json!([
+    rows_become(
+        &mut ipc,
+        &json!([
             { "screen": LEFT, "spaces": [0], "current": 0 },
             { "screen": RIGHT, "spaces": [1, 2], "current": 1 }
-        ])
+        ]),
     );
     assert!(shown(&mut ipc, left) && shown(&mut ipc, right));
 }
