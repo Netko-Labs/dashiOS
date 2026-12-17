@@ -219,8 +219,8 @@ Default capture 64×64 NV12 only. These are API bounds per dimension, **not meas
   the mini's GPU (`virgl (Apple M2 Pro (G14S B1))`); QEMU logs refused memory maps (`0x1200`, command `0x208`), probably
   the host's 16K pages against the guest's 4K, with nothing wrong on screen. `DASHI_VM_GPU=none` draws in software.
 - **O** `xdg-desktop-portal-wlr` fails until PipeWire runs: restart the session after installing both together.
-- **O** Installing on the mini (a dry run only): 223 packages. `dashi-hardware` now takes either power-profiles
-  provider, so Aurora's own `power-profiles-daemon`, patched for Apple silicon, can stay.
+- **O** Installing on the mini (a dry run only): 222 new packages, 5 upgraded, none removed. `dashi-hardware` now
+  takes either power-profiles provider, so Aurora's own `power-profiles-daemon`, patched for Apple silicon, stays.
 - Not checked: Dashi on the mini's own screen, a 16K guest, a TV.
 
 | Capability | Status | Evidence | Check with a TV attached |
