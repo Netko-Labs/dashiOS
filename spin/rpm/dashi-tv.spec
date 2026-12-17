@@ -38,7 +38,6 @@ install -Dm0644 spin/dashi-tv/usr/lib/sysusers.d/dashi-home.conf %{buildroot}%{_
 install -Dm0644 spin/dashi-tv/usr/share/selinux/packages/dashi-tv.cil %{buildroot}%{_datadir}/selinux/packages/dashi-tv.cil
 install -d %{buildroot}%{_presetdir}
 echo "enable dashi-home.service" > %{buildroot}%{_presetdir}/80-dashi-tv.preset
-%{_datadir}/selinux/packages/dashi-tv.cil
 
 %post
 if command -v selinuxenabled >/dev/null && selinuxenabled; then
