@@ -46,7 +46,8 @@ little or nothing useful until it is asked to. Others have read its buttons, tou
 microphone on Linux, with different recipes for each model.
 
 **The owner's is the silver USB-C remote (A2854),** the one to start with: its four direction buttons
-still work if touch doesn't. The black glass model (A1513, A1962) has none, so it depends on touch.
+still work if touch doesn't. On 2026-12-17 it paired here and all thirteen buttons, touch and voice frames
+arrived with no enable command (`notes/remote.md`); waking after an idle hour is *to prove*. The black glass model (A1513, A1962) has none, so it depends on touch.
 
 **`dashi-remote`**, a small Rust system service, reads the paired remote across login and session
 changes. It splits what it reads:

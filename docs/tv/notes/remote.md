@@ -154,11 +154,11 @@ complete packets with libopus, drop tails, cancel on gaps. Check that other apps
 - It paired on the first try, Just Works, in about 5 s, and bonded. The battery read 3 %, then 12 % four minutes on.
 - Notifications arrive over GATT with **no enable value**: FB for buttons, FC for touch (the first frame 11 bytes,
   1847 in four minutes). The link held for the four minutes.
-- Eleven buttons send a press and a release at the bits listed above: the four directions, Back, TV, Volume up and
-  down, Mute, Play/Pause, Power. **Centre and Siri have not been seen yet**, nor any voice frame: not known whether
-  they were pressed or don't arrive.
+- **All thirteen buttons** send a press and a release at the bits listed above; Centre and Siri in a second run.
+- Siri also sends voice frames (FA): 83 over ten quick presses, counted and not kept. Whether they arrive whole, and
+  decode, is not known.
 - BlueZ's hidraw node appears after the services resolve and carries no vendor or product (HID_ID 0005:0:0). Its
-  first run was not read.
+  first run was not read; in the second it stayed silent while GATT delivered, so input is read over GATT.
 
 Not tested: waking after idle, a restart, competition with an Apple TV.
 
