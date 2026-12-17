@@ -59,6 +59,8 @@ install -Dm0644 spin/dashi-hardware/usr/share/polkit-1/actions/dev.dashi.hardwar
 for unit in dashi-hardware dashi-hardware-boot dashi-hardware-clean dashi-hardware-graphics; do
   install -Dm0644 spin/dashi-hardware/usr/lib/systemd/system/$unit.service %{buildroot}%{_unitdir}/$unit.service
 done
+# i2c-dev, for the monitors' DDC/CI (/dev/i2c-*).
+install -Dm0644 spin/dashi-hardware/usr/lib/modules-load.d/dashi-hardware.conf %{buildroot}%{_modulesloaddir}/dashi-hardware.conf
 
 # tuned profiles (thin: Dashi's recipe owns EPP, the profile, boost and the
 # power limits) and tuned-ppd's mapping to them.
@@ -130,6 +132,7 @@ fi
 %{_unitdir}/dashi-hardware-boot.service
 %{_unitdir}/dashi-hardware-clean.service
 %{_unitdir}/dashi-hardware-graphics.service
+%{_modulesloaddir}/dashi-hardware.conf
 %dir %{_prefix}/lib/tuned/profiles/dashi-powersave
 %dir %{_prefix}/lib/tuned/profiles/dashi-balanced
 %dir %{_prefix}/lib/tuned/profiles/dashi-performance

@@ -14301,3 +14301,24 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   above it; nothing reads its place but the arrangement itself.
 - **Undo:** `settled` back to `settle` alone (X11 apps on such a screen
   lose their clicks again); the two compositor lines are fixes, not choices.
+
+### D1632. Monitors over DDC/CI: dashi-hardware's, an allowlist, their own signal
+
+- **Found:** 0.20's second screen dims with its own buttons only; the owner
+  wants the brightness keys, Control Center and Settings to reach it, and
+  an applet (ASUS DisplayWidget Center) to change its picture and input.
+- **Decision:** dashi-hardware speaks DDC/CI itself (`src/ddc/`, written
+  from the VESA specs, no ddcutil), since it already is the one privileged
+  helper with polkit and a sandbox. `Displays()` and `SetDisplay(connector,
+  a{sv})` (`everyday`), and a signal of their own, `DisplaysChanged(s)`,
+  rather than `Changed` with a `"displays"` knob: an applet allowed the
+  monitors (`hardware.displays`) can be let through to exactly three names
+  and hears nothing of the machine's knobs. Nine named controls; what is
+  not on the list cannot be framed. Each monitor gets a thread of its own,
+  so a slow or silent monitor never holds the machine's lock or another
+  method.
+- **Cost:** a thread per external monitor, and a two-second look at
+  `/sys/class/drm` while the service runs. `SetDisplay` answers before the
+  monitor has the value (the read-back comes as `DisplaysChanged`).
+- **Undo:** drop `src/ddc/`, the two methods and the signal, `char-i2c` from
+  the unit and the modules-load file; nothing else depends on them.
