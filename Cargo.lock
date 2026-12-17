@@ -758,6 +758,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "dashi-remote"
+version = "0.10.0"
+dependencies = [
+ "libc",
+ "zbus",
+]
+
+[[package]]
 name = "dashi-secretd"
 version = "0.10.0"
 dependencies = [

@@ -1,0 +1,49 @@
+[Unit]
+Description=Dashi's TV remote (a paired Siri Remote's buttons as keys)
+Documentation=https://github.com/Netko-Labs/dashiOS/blob/main/docs/tv/design.md
+# BlueZ may start, stop or come later: the service follows it.
+After=bluetooth.service systemd-modules-load.service systemd-udevd.service
+
+[Service]
+ExecStart=/usr/libexec/dashi/dashi-remote
+# It can press thirteen keys and ask BlueZ, and nothing else: a user of its own, whose group may open /dev/uinput
+# (udev/rules.d/70-dashi-remote.rules). Held at 5.0 or better by scripts/check-units.ts.
+User=dashi-remote
+Group=dashi-remote
+DevicePolicy=closed
+DeviceAllow=/dev/uinput rw
+LimitCORE=0
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+# AF_UNIX only: the system bus.
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectControlGroups=yes
+ProtectProc=invisible
+ProcSubset=pid
+PrivateIPC=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RemoveIPC=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+Restart=on-failure
+RestartSec=2s
+
+[Install]
+WantedBy=multi-user.target

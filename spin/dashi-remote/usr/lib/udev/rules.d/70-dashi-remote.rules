@@ -1,0 +1,2 @@
+# dashi-remote presses its keys through /dev/uinput, as its own user (dashi-remote.service).
+KERNEL=="uinput", SUBSYSTEM=="misc", GROUP="dashi-remote", MODE="0660", OPTIONS+="static_node=uinput"
