@@ -65,6 +65,8 @@ export interface SheetState {
   phase: SheetPhase;
   /** What PAM is asking for ("Password"). */
   prompt: string;
+  /** This person's PIN answers too, so its digits are offered (docs/signin.md). */
+  pin: boolean;
   /** True when the answer may be shown as typed (a one-time code), false for a password. */
   echo: boolean;
   /** The request's facts, for the collapsed "Details" row; never empty (the action is always there). */
@@ -113,4 +115,5 @@ export function useSheet(store: SheetStore): SheetState {
 
 /** The asking line under the message. */
 export const HINT = "Enter your password to allow this.";
+export const PIN_HINT = "Enter your PIN to allow this.";
 export const RETRY = "Sorry, try again.";

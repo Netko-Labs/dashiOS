@@ -12,6 +12,8 @@ BuildRequires:  systemd-rpm-macros
 
 Requires:       dashi = %{version}-%{release}
 Requires:       greetd
+# Settings' Log in automatically writes greetd's settings through it.
+Requires:       dashi-signin = %{version}-%{release}
 Obsoletes:      dashi-sddm < 0.2.0
 Provides:       dashi-sddm = %{version}-%{release}
 

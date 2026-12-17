@@ -1,14 +1,17 @@
 /**
  * The real accounts backend: AccountsService (`org.freedesktop.Accounts`) on
  * the system bus, for the user running the shell. Changing one's own name or
- * picture is allowed to the user by polkit; automatic login is an
- * administrator's, so that call allows interactive authorization and the
+ * picture is allowed to the user by polkit. Automatic login and the PIN are
+ * dashi-signin's (sign-in.ts): AccountsService only knows GDM's automatic
+ * login, so its own is used only where the tool isn't installed. That one is
+ * an administrator's, so the call allows interactive authorization and the
  * shell's own polkit agent shows the password sheet.
  */
 
 import { DBusConnection, DBusError, propertyMap } from "../dbus/index.ts";
 import { cleanText } from "../io/index.ts";
 import { iconProblem, nameProblem, parseAccount } from "./parse.ts";
+import { type SignIn, signInTool } from "./sign-in.ts";
 import type { Account, AccountsBackend, ChangeResult } from "./types.ts";
 
 const ACCOUNTS = "org.freedesktop.Accounts";
@@ -24,6 +27,8 @@ export interface AccountsOptions {
   uid?: number;
   /** A picture's size in bytes; null when it cannot be read. */
   sizeOf?: (path: string) => number | null;
+  /** The PIN and automatic login (tests give a stand-in). */
+  signIn?: SignIn;
 }
 
 const fileSize = (path: string): number | null => {
@@ -47,10 +52,12 @@ export class AccountsServiceBackend implements AccountsBackend {
   private connection: Promise<DBusConnection> | null = null;
   private readonly connect: () => Promise<DBusConnection>;
   private readonly uid: number;
+  private readonly signIn: SignIn;
 
   constructor(private readonly options: AccountsOptions = {}) {
     this.connect = options.connect ?? (() => DBusConnection.connect({ bus: "system" }));
     this.uid = options.uid ?? process.getuid?.() ?? 0;
+    this.signIn = options.signIn ?? signInTool();
   }
 
   private bus(): Promise<DBusConnection> {
@@ -88,7 +95,9 @@ export class AccountsServiceBackend implements AccountsBackend {
       const path = await this.userPath(bus);
       const [reply] = await bus.call({ destination: ACCOUNTS, path, interface: PROPERTIES, member: "GetAll", signature: "s", body: [USER] });
       const properties = propertyMap(reply);
-      return properties ? parseAccount(properties) : null;
+      const account = properties ? parseAccount(properties) : null;
+      const signIn = account ? await this.signIn.read() : null;
+      return account && signIn ? { ...account, pin: signIn.pin, automaticLogin: signIn.automatic === account.userName } : account;
     } catch {
       return null;
     }
@@ -116,8 +125,12 @@ export class AccountsServiceBackend implements AccountsBackend {
     return problem === null ? this.set("SetIconFile", "s", [path]) : { ok: false, message: problem };
   }
 
-  setAutomaticLogin(on: boolean): Promise<ChangeResult> {
-    return this.set("SetAutomaticLogin", "b", [on], true);
+  async setAutomaticLogin(on: boolean): Promise<ChangeResult> {
+    return (await this.signIn.read()) === null ? this.set("SetAutomaticLogin", "b", [on], true) : this.signIn.setAutomatic(on);
+  }
+
+  setPin(pin: string | null): Promise<ChangeResult> {
+    return this.signIn.setPin(pin);
   }
 
   close(): void {

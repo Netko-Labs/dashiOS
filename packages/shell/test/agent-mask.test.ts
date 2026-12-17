@@ -144,7 +144,7 @@ describe("what agents' pictures blank", () => {
       client: AGENT_MASK,
       windows: [4, 7, 8],
       rects: [{ window: 3, x: 100 - FIELD_PAD, y: 240 - FIELD_PAD, width: 240 + 2 * FIELD_PAD, height: 28 + 2 * FIELD_PAD }],
-      layers: [...SHEET_LAYERS],
+      layers: [...SHEET_LAYERS, "dashi.polkit", "dashi.pin"],
       pids: [999],
       popups: [3],
     });
@@ -182,7 +182,7 @@ describe("what agents' pictures blank", () => {
       isVault: () => false,
     };
     await new AgentMask({ ...deps, captureMask: async (p) => sent.push(p) }).update();
-    expect(sent[0]).toMatchObject({ windows: [3], rects: [], layers: ["dashi.agent-consent"] });
+    expect(sent[0]).toMatchObject({ windows: [3], rects: [], layers: ["dashi.agent-consent", "dashi.polkit", "dashi.pin"] });
     const refusing = new AgentMask({
       ...deps,
       captureMask: async () => {

@@ -9,6 +9,7 @@
 
 import { realpathSync } from "node:fs";
 import type { OpenOverlay } from "../overlay.tsx";
+import { pinWorks } from "../shared/accounts/index.ts";
 import { iconPath, resolveIcon } from "../shared/apps/index.ts";
 import { DBusConnection, SYSTEM_BUS_PATH, socketPaths } from "../shared/dbus/index.ts";
 import { type LockSignal, PolkitController } from "./lib/controller.ts";
@@ -83,6 +84,8 @@ export function startPolkit(options: PolkitOptions): Polkit {
     presenter: new PolkitPrompt(options.open),
     lock: options.lock,
     helper,
+    // A development run's helper is a stand-in: no PIN is behind it.
+    ...(options.developmentRun ? {} : { hasPin: (uid: number) => pinWorks(uid) }),
     icon: (name) => {
       if (!name) return null;
       const path = resolveIcon(name);

@@ -1,0 +1,58 @@
+#!/usr/bin/sh
+# dashi-pam-wire add|remove: puts the PIN (docs/signin.md) before the password
+# in sudo's and polkit's PAM files, and takes it out again. The package runs
+# it as root; running it twice changes nothing more.
+#
+# Someone without a PIN is asked exactly as before: the first line finds none
+# and skips the second. The third forgets wrong PINs once they are let in.
+#
+# Fedora 45 keeps some of these files in /usr/lib/pam.d, where a copy in
+# /etc/pam.d wins: one that has only our lines added goes away with them.
+# DASHI_PAM_ROOT is for trying it on a copy.
+set -eu
+
+root=${DASHI_PAM_ROOT:-}
+helper=/usr/libexec/dashi/dashi-pin-pam
+
+without_ours() { grep -vF "$helper" "$1" || :; }
+
+# Writes stdin over $1, whole or not at all, with the mode and label a PAM file has.
+replace() {
+  cat >"$1.dashi-new"
+  chmod 0644 "$1.dashi-new"
+  mv -f "$1.dashi-new" "$1"
+  if [ -z "$root" ] && command -v restorecon >/dev/null; then restorecon "$1" || :; fi
+}
+
+add() {
+  from=$2
+  [ -f "$1" ] && from=$1
+  [ -f "$from" ] || return 0
+  without_ours "$from" | awk -v helper="$helper" '
+    $1 == "auth" && !auth++ {
+      print "auth       [success=ignore default=1] pam_exec.so quiet stdout seteuid " helper " usable"
+      print "auth       sufficient   pam_exec.so quiet expose_authtok seteuid " helper " check"
+    }
+    $1 == "account" && !account++ {
+      print "account    optional     pam_exec.so quiet seteuid " helper " settle"
+    }
+    { print }
+  ' | replace "$1"
+}
+
+remove() {
+  [ -f "$1" ] || return 0
+  if [ -f "$2" ] && [ "$(without_ours "$1")" = "$(cat "$2")" ]; then
+    rm -f "$1"
+  elif grep -qF "$helper" "$1"; then
+    without_ours "$1" | replace "$1"
+  fi
+}
+
+case ${1:-} in
+  add | remove) ;;
+  *) echo "use: dashi-pam-wire add|remove" >&2; exit 2 ;;
+esac
+for service in sudo polkit-1; do
+  "$1" "$root/etc/pam.d/$service" "$root/usr/lib/pam.d/$service"
+done

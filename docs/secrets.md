@@ -43,8 +43,8 @@ person can answer, scoped to the task, and logged.
 ## Unlocking at login (PAM)
 
 Like gnome-keyring's PAM module, but through `pam_exec`, so there is no C
-module to build: the package adds two lines to `/etc/pam.d/greetd` (Dashi's
-login screen; `spin/dashi-secretd/usr/share/dashi/pam/dashi-secretd` has them
+module to build: the package adds two lines to `/etc/pam.d/greetd` (copied
+from `/usr/lib/pam.d` where Fedora keeps it there; Dashi's login screen; `spin/dashi-secretd/usr/share/dashi/pam/dashi-secretd` has them
 for any other display manager):
 
 ```txt
@@ -54,7 +54,8 @@ for any other display manager):
 
 At `auth`, the helper reads the password (stdin, NUL-terminated) and sends
 `unlock {user, password, keyring?}` to dashi-secretd, which opens that
-person's vault, or makes it the first time. At `close_session` it sends
+person's vault, or makes it the first time. An automatic sign-in has no
+password to hand over (`docs/signin.md`), so the vault stays shut. At `close_session` it sends
 `lock {user}`. Both are optional: the vault never fails a login. Only root
 may send `unlock`/`lock`, so no program running as you can make your vault
 with a password of its choosing.
@@ -246,6 +247,7 @@ unchanged. Before every agent screenshot, every still of a recording, and
 every 400 ms while an agent's recording runs, `src/agents/mask.ts` sets the
 `agent` mask to:
 
+- the sheets a PIN is pressed on (`dashi.polkit`, `dashi.pin`; `docs/signin.md`);
 - every consent sheet (the `dashi.agent-consent` layer), an agent's question
   (`ask_person`) included: while one waits for the person, the screenshot's
   words say the grey block is that sheet, theirs to answer

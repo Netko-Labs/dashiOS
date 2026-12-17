@@ -7,7 +7,7 @@
  * memory (system/stand-in.ts), as Wi-Fi and Bluetooth do.
  */
 
-import { AccountStore, type AccountsSetup, chooseAccounts, PasswordChangePrompt, type WindowPlace } from "../accounts/index.ts";
+import { AccountStore, type AccountsSetup, chooseAccounts, PasswordChangePrompt, PinPrompt, type WindowPlace } from "../accounts/index.ts";
 import type { BatteryMonitor } from "../battery/index.ts";
 import type { BluetoothStore } from "../bluetooth/index.ts";
 import type { DeviceStore } from "../control-center/index.ts";
@@ -80,6 +80,8 @@ export interface PaneServices extends SharedStores {
   account: AccountStore;
   /** Opens the password sheet; `needsCurrent` asks for the current password first. */
   changePassword(needsCurrent: boolean): void;
+  /** Opens the PIN's sheet, and sets the one chosen. */
+  choosePin(): void;
   close(): void;
 }
 
@@ -114,6 +116,8 @@ export function createPaneServices(options: ServicesOptions): PaneServices {
   });
   // Settings' sheet: while it has the keyboard the bar still says System Settings (bar-hold.ts).
   const prompt = new PasswordChangePrompt(holdingBar(openOverlay), accounts.passwords, options.settingsPlace);
+  const pins = new PinPrompt(holdingBar(openOverlay), options.settingsPlace);
+  const account = new AccountStore(accounts.backend);
   return {
     ...shared,
     battery: options.battery ?? null,
@@ -127,10 +131,12 @@ export function createPaneServices(options: ServicesOptions): PaneServices {
     // A development run's meters move by themselves: nothing listens to the developer's machine.
     meters: streamMeters((serial) => (fake ? fakeMeter(serial) : pipewireMeter(undefined, serial))),
     energy,
-    account: new AccountStore(accounts.backend),
-    changePassword: (needsCurrent) => prompt.ask(needsCurrent),
+    account,
+    changePassword: (needsCurrent) => prompt.change(needsCurrent),
+    choosePin: () => pins.choose((pin) => void account.setPin(pin)),
     close() {
       prompt.close();
+      pins.close();
       accounts.backend.close();
     },
   };

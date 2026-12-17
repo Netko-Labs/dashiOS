@@ -1,7 +1,7 @@
 /**
  * A pretend account, for development runs: a nested shell must not rename
  * the developer's user, replace their picture, switch their automatic login,
- * or touch their password. Changes live in memory; the password is "dashi",
+ * or touch their password or PIN. Changes live in memory; the password is "dashi",
  * and the new one must be at least eight characters.
  */
 
@@ -24,6 +24,7 @@ export class FakeAccounts implements AccountsBackend, PasswordChanger {
     automaticLogin: false,
     administrator: true,
     hasPassword: true,
+    pin: "none",
   };
   /** The current password; changing it works against this. */
   private password = "dashi";
@@ -57,6 +58,12 @@ export class FakeAccounts implements AccountsBackend, PasswordChanger {
   async setAutomaticLogin(on: boolean): Promise<ChangeResult> {
     await this.wait();
     this.account = { ...this.account, automaticLogin: on };
+    return { ok: true };
+  }
+
+  async setPin(pin: string | null): Promise<ChangeResult> {
+    await this.wait();
+    this.account = { ...this.account, pin: pin === null ? "none" : "set" };
     return { ok: true };
   }
 

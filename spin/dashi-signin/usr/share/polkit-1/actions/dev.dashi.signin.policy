@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Dashi</vendor>
+  <vendor_url>https://github.com/Netko-Labs/dashiOS</vendor_url>
+
+  <!-- One's own PIN: whoever sets it proves they are that person, each time. -->
+  <action id="dev.dashi.signin.pin">
+    <description>Set or remove your PIN</description>
+    <message>Dashi wants to change your PIN.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_self</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/dashi/dashi-signin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">pin</annotate>
+  </action>
+
+  <action id="dev.dashi.signin.automatic">
+    <description>Turn automatic sign-in on or off</description>
+    <message>Dashi wants to change who signs in automatically.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/dashi/dashi-signin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">automatic</annotate>
+  </action>
+</policyconfig>

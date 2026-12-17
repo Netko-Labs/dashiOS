@@ -1,18 +1,19 @@
 /**
  * Users: the account type in the title ("Users · Administrator"), then the
  * first card (SE-A33: no hero): the full name, the login name, the picture
- * (beside its Change picture…), Change password…, and automatic login. The
+ * (beside its Change picture…), Change password…, the PIN, and automatic login. The
  * name and picture are the account service's (the picture is chosen with the
  * desktop's file chooser, the way Wallpaper's photos are). Changing the password opens its
  * own sheet that holds the keyboard; it is not part of this window, so an
- * agent working in the window can neither see nor type into it. Automatic
- * login needs an administrator: polkit asks, on the shell's own sheet.
+ * agent working in the window can neither see nor type into it; so does
+ * choosing a PIN. The PIN and automatic login are root's to change: polkit
+ * asks, on the shell's own sheet.
  */
 
 import { Loading, Picture, SPACE, TextField, TYPE, useControlColors, WEIGHT } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useEffect, useState } from "react";
-import { useAccount } from "../../../accounts/index.ts";
+import { type AccountChange, useAccount } from "../../../accounts/index.ts";
 import { type Account, initialsOf, nameProblem } from "../../../shared/accounts/index.ts";
 import { Button, Group } from "../../../shared/cards/index.ts";
 import type { PhotoChooser } from "../../../wallpaper/chooser.ts";
@@ -85,6 +86,24 @@ function NameRow({ account, onSave, busy }: { account: Account; onSave: (name: s
   );
 }
 
+const WAITING = "Waiting for permission…";
+const PIN_OFF = "Off after too many wrong tries. Type your password at any administrator prompt to turn it back on.";
+
+/** The PIN: set one, or change and remove the one there is. Not shown where there is no such thing. */
+function PinRow({ account, busy, services }: { account: Account; busy: AccountChange | null; services: PaneServices }) {
+  if (account.pin === null) return null;
+  const detail = busy === "pin" ? WAITING : account.pin === "off" ? PIN_OFF : undefined;
+  const has = account.pin !== "none";
+  return (
+    <Setting id="users/pin" detail={detail}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.m }}>
+        {has && <Button testID="account-pin-remove" label="Remove" disabled={busy !== null} onPress={() => void services.account.setPin(null)} />}
+        <Button testID="account-pin" label={has ? "Change PIN…" : "Set PIN…"} disabled={busy !== null} onPress={services.choosePin} />
+      </View>
+    </Setting>
+  );
+}
+
 export function UsersPane({ services, chooser }: { services: PaneServices; chooser: PhotoChooser }) {
   const { account: store } = services;
   const state = useAccount(store);
@@ -142,7 +161,8 @@ export function UsersPane({ services, chooser }: { services: PaneServices; choos
         <Setting id="users/password">
           <Button testID="account-password" label="Change password…" onPress={() => services.changePassword(account.hasPassword)} />
         </Setting>
-        <Setting id="users/automatic-login" detail={state.busy === "login" ? "Waiting for permission…" : undefined}>
+        <PinRow account={account} busy={state.busy} services={services} />
+        <Setting id="users/automatic-login" detail={state.busy === "login" ? WAITING : undefined}>
           <Switch testID="account-autologin" on={account.automaticLogin} onChange={(on) => state.busy === null && void store.setAutomaticLogin(on)} />
         </Setting>
       </Group>

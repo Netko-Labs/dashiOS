@@ -145,6 +145,7 @@ crates/
   dashi-comp/       the Wayland compositor (Rust, smithay)
   dashi-hardware/   the privileged hardware helper (docs/hardware.md)
   dashi-secretd/    the vault, its PAM helper and the Secret Service bridge (docs/secrets.md)
+  dashi-signin/     the PIN for admin prompts and automatic sign-in (docs/signin.md)
   dashi-voice/      Dashi's voice: speech to text and text to speech on this machine (docs/voice.md)
   dashi-remote/     a paired Siri Remote's buttons as keys, for a TV (docs/tv/design.md)
   dashi-icons/      the icons baked into the installed icon theme by resvg (spin/build-rpms; never shipped)

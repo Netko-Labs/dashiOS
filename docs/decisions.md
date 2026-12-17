@@ -14557,3 +14557,30 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   the login screen. The login screen picks for itself, so it never failed.
 - **Cost** None found: a card with a render node is chosen as before.
 - **Undo** Drop the last step of `chooseGpu`.
+
+### D1706. [smart-display] A PIN answers admin prompts and sudo, not the login or the vault
+
+- **Date** 2026-12-17, branch `spin/smart-display`. Asked for by the owner:
+  automatic sign-in, and a PIN for what needs an administrator.
+- **Choice** 4 to 12 digits, checked by a PAM helper before the password in
+  `sudo`'s and polkit's files; the same field takes either. Five wrong in a
+  row and only the password will do (docs/signin.md).
+- **Why** With nobody asked at the start, the admin prompt is what is left
+  between a guest and the computer, and a password takes a minute with a
+  remote. PAM because that covers every asker, not just Dashi's. `pam_exec`,
+  as the vault's, so there is no C module.
+- **Cost** A short secret guards root on that machine: the count is what
+  makes it safe, and the count is ours. A fingerprint comes second for
+  someone with a PIN. A person could shut their own PIN off by guessing.
+- **Undo** Remove it in Settings, Users; or remove the package, which takes
+  its PAM lines with it.
+
+### D1707. [smart-display] Automatic sign-in is greetd's, written by dashi-signin
+
+- **Date** 2026-12-17, branch `spin/smart-display`.
+- **Choice** Settings' "Log in automatically" writes greetd's
+  `[initial_session]`. It was AccountsService's, which only tells GDM.
+- **Why** Dashi's login is greetd's since 0.2, so the switch did nothing.
+- **Cost** Whoever starts the computer is that person. The vault stays shut
+  until the password is given.
+- **Undo** Turn it off; the file is as it was.

@@ -41,6 +41,8 @@ export interface ControllerOptions {
   /** The account at the keyboard; preferred when polkitd allows it. */
   me?: number;
   lookup?: LookupUser;
+  /** Whether a PIN would do for this account now. */
+  hasPin?: (uid: number) => boolean;
   /** An icon name from the request as a file, or null. */
   icon?: (name: string) => string | null;
   start?: typeof startHelper;
@@ -161,6 +163,7 @@ export class PolkitController {
       user: job.user.uid,
       phase: "starting",
       prompt: "Password",
+      pin: this.options.hasPin?.(job.user.uid) ?? false,
       echo: false,
       details: detailRows(job.request),
       detailsOpen: false,
@@ -197,7 +200,8 @@ export class PolkitController {
   /** Starts a helper for the job's current user; the previous one, if any, is stopped. */
   private attempt(job: Job): void {
     job.helper?.stop();
-    job.store?.set({ phase: "starting" });
+    // Asked each time: the last wrong PIN turned it off, and only the password is left.
+    job.store?.set({ phase: "starting", pin: this.options.hasPin?.(job.user.uid) ?? false });
     const helper: HelperProcess = this.start(
       { path: this.options.helper, user: job.user.login, cookie: job.request.cookie, ...(this.options.helperEnv ? { env: this.options.helperEnv } : {}) },
       (event) => {

@@ -98,10 +98,20 @@ export const YOU_ROWS = [
     kind: "action",
   },
   {
+    id: "users/pin",
+    glyph: KEY,
+    title: "PIN",
+    name: "PIN for admin prompts",
+    detail: "Answers sudo and administrator prompts in place of your password. Signing in still takes the password.",
+    keywords: ["pin", "sudo", "admin", "administrator"],
+    kind: "action",
+  },
+  {
     id: "users/automatic-login",
     glyph: LOCK,
     title: "Log in automatically",
-    detail: "Skips the password at the login screen. Needs an administrator's password to change.",
+    detail:
+      "Signs you in when the computer starts. Anyone at the screen can then use your account, and Dashi's vault stays locked until you give your password.",
     keywords: ["automatic login", "autologin"],
     kind: "switch",
   },

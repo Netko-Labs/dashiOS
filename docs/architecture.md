@@ -115,6 +115,10 @@ systemd --user
   agent's cgroup. **dashi-secret-bridge** (a user unit the supervisor starts)
   serves it to apps as the Secret Service and the portal's Secret; without
   the vault, the supervisor starts gnome-keyring as before.
+- **dashi-signin** (`crates/dashi-signin`, `docs/signin.md`) sets a PIN and
+  automatic sign-in, as root, each time through polkit. Its PAM helper
+  answers for the PIN in `sudo`'s and polkit's stacks. Nothing of it runs
+  between questions.
 - **dashi-remote** (`crates/dashi-remote`, `docs/tv/design.md`) is a system
   service with its own user: it hears a paired Siri Remote's buttons through
   BlueZ and presses keys on a virtual keyboard that has thirteen keys and no
@@ -374,6 +378,7 @@ decisions.md D1520 to D1529.
 | shell → permission store | D-Bus session bus: `org.freedesktop.impl.portal.PermissionStore` (Lookup, List, DeletePermission; `Changed`) | `src/privacy/` |
 | shell → screen recorder | wf-recorder, spawned while recording (⇧❖5, `record_screen`); allowed screencopy only then (`screencopy-clients`) | `src/recorder/` |
 | PAM, bridge, shell ↔ vault | `/run/dashi-secretd/socket`, newline JSON; callers checked by uid and cgroup | `docs/secrets.md` |
+| shell → PIN, automatic sign-in | `pkexec dashi-signin`, a PIN on stdin; `dashi-signin status` as JSON | `docs/signin.md` |
 | login screen ↔ the home | `/run/dashi-home/home.sock`, newline JSON: the whole picture out, a tile's id in; the greeter's user only | `packages/home/src/protocol.ts` |
 | dashi-remote → the compositor | a uinput keyboard, "Dashi Remote", read by libinput as any other | `crates/dashi-remote/src/buttons.rs` |
 | shell ↔ voice | `$XDG_RUNTIME_DIR/dashi-voice.sock`, newline JSON (requests, replies, events); callers checked by uid and cgroup | `docs/voice.md` |
@@ -400,6 +405,7 @@ decisions.md D1520 to D1529.
 | `/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.dashi.service`, `/usr/lib/systemd/user/dashi-portal.service` | `session/` |
 | `/usr/libexec/dashi/dashi-secretd`, `dashi-secretd-pam`, `dashi-secret-bridge` | `crates/dashi-secretd` |
 | `/usr/libexec/dashi/dashi-voice`, `/usr/lib/systemd/user/dashi-voice.socket`, `dashi-voice.service` | `crates/dashi-voice`, `spin/dashi-voice/` |
+| `/usr/libexec/dashi/dashi-signin`, `dashi-pin-pam`, `dashi-pam-wire`, `/var/lib/dashi-signin/` | `crates/dashi-signin`, `spin/dashi-signin/` |
 | `/usr/libexec/dashi/dashi-remote` | `crates/dashi-remote` |
 | `/usr/share/dashi/tv`, `/usr/lib/systemd/system/dashi-home.service` | `spin/rpm/dashi-tv.spec`, `spin/dashi-tv/` |
 | `/usr/share/dashi/greeter/` | `packages/greeter` (with its `node_modules`) |

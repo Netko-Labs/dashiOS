@@ -1,7 +1,7 @@
 /**
  * The Users & Accounts pane's state as a store: the current user, read when
  * the pane opens, and the changes the pane makes (a new name, a new picture,
- * automatic login), each showing what it is doing and why it failed. The
+ * automatic login, a PIN), each showing what it is doing and why it failed. The
  * backend is read back after every change, so the pane shows what the system
  * has.
  */
@@ -9,7 +9,7 @@
 import { useSyncExternalStore } from "react";
 import type { Account, AccountsBackend, ChangeResult } from "../shared/accounts/index.ts";
 
-export type AccountChange = "name" | "picture" | "login";
+export type AccountChange = "name" | "picture" | "login" | "pin";
 
 export interface AccountState {
   /** Null until the first read; false when AccountsService cannot be asked. */
@@ -54,6 +54,10 @@ export class AccountStore {
 
   setAutomaticLogin(on: boolean): Promise<boolean> {
     return this.change("login", () => this.backend.setAutomaticLogin(on));
+  }
+
+  setPin(pin: string | null): Promise<boolean> {
+    return this.change("pin", () => this.backend.setPin(pin));
   }
 
   dismissFailure(): void {

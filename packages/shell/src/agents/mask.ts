@@ -3,7 +3,8 @@
  * shell decides, dashi-comp paints (`capture-mask`, docs/compositor-ipc.md).
  * Before every agent screenshot and still, and through a recording:
  *
- * - every consent sheet (its layer namespace);
+ * - every consent sheet (its layer namespace), and the sheets a PIN is
+ *   pressed on: which key is down shows what it is;
  * - the vault's windows (Settings while its Passwords pane shows);
  * - windows handed to the person ("Your turn"), until they press Done;
  * - every password field that is showing, found through AT-SPI, a little
@@ -21,6 +22,8 @@ import { FillPrompts } from "./lib/fill-prompts.ts";
 export const AGENT_MASK = "agent";
 /** Shell surfaces never in an agent's picture. */
 export const SHEET_LAYERS = ["dashi.agent-consent"] as const;
+/** polkit's sheet (polkit/lib/prompt.tsx) and the one that sets a PIN (accounts/prompt.tsx). */
+const PIN_LAYERS = ["dashi.polkit", "dashi.pin"] as const;
 /** Points added around a password field (window coordinates differ a little between toolkits). */
 export const FIELD_PAD = 8;
 /** The whole AT-SPI look before a picture: past this, what was found is used. */
@@ -69,7 +72,7 @@ export function maskRequest(inputs: MaskInputs): Params<"capture-mask"> {
       width: Math.ceil(rect.width + 2 * FIELD_PAD),
       height: Math.ceil(rect.height + 2 * FIELD_PAD),
     })),
-    layers: [...SHEET_LAYERS],
+    layers: [...SHEET_LAYERS, ...PIN_LAYERS],
     pids: [...inputs.pids],
     popups: [...(inputs.popups ?? [])],
   };

@@ -142,6 +142,7 @@ test("Account: the reason, and what sharing sends", () => {
     automaticLogin: false,
     administrator: false,
     hasPassword: true,
+    pin: null,
   };
   const [code, results] = accountReply(account, true);
   expect(code).toBe(0);

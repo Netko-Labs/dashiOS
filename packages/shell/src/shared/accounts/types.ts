@@ -6,6 +6,9 @@
  * nowhere else.
  */
 
+/** The PIN that stands in for the password: none, set, or off until the password is given (too many wrong ones). */
+export type PinState = "none" | "set" | "off";
+
 export interface Account {
   uid: number;
   /** The login name. */
@@ -18,6 +21,8 @@ export interface Account {
   administrator: boolean;
   /** How the account is signed into: it has a password the person can change here. */
   hasPassword: boolean;
+  /** Null where PINs aren't offered (dashi-signin isn't installed). */
+  pin: PinState | null;
 }
 
 /** A change that did not work, in words the pane can show. */
@@ -31,6 +36,8 @@ export interface AccountsBackend {
   setIcon(path: string): Promise<ChangeResult>;
   /** Asks polkit to authenticate first (the shell's own agent shows the sheet). */
   setAutomaticLogin(on: boolean): Promise<ChangeResult>;
+  /** Null removes it. Asks polkit to authenticate first. */
+  setPin(pin: string | null): Promise<ChangeResult>;
   close(): void;
 }
 

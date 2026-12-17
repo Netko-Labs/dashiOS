@@ -1,17 +1,17 @@
 /**
  * The sheet polkit's authentication agent shows: what wants to happen, who
- * will authenticate, a password field, Cancel and OK. The alert frame (UI-5)
+ * will authenticate, their password or PIN, Cancel and OK. The alert frame (UI-5)
  * on its own surface, like the Wi-Fi password sheet, and like it holds the
  * keyboard until answered; Enter answers and Esc cancels (the field takes
  * both while it has the keyboard, the sheet's keys otherwise).
  */
 
-import { ALERT_TILE, AlertSheet, LOCK, MoreButton, Segmented, SPACE, TextField, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { ALERT_TILE, AlertSheet, LOCK, MoreButton, PinPad, pinPadHeight, Segmented, SPACE, TextField, TextLink, TYPE, useColors, WEIGHT } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { sheetSurfaceWidth } from "../../menus/sheets.tsx";
 import { AppIcon } from "../../shared/apps/index.ts";
-import { type DetailRow, HINT, type SheetActions, type SheetState, type SheetStore, useSheet } from "./model.ts";
+import { type DetailRow, HINT, PIN_HINT, type SheetActions, type SheetState, type SheetStore, useSheet } from "./model.ts";
 
 /** Users offered to choose from; polkitd rarely lists more than a few. */
 const MAX_USERS = 4;
@@ -33,12 +33,12 @@ export function detailsHeight(rows: readonly DetailRow[]): number {
 /**
  * The overlay's size for a request: the sheet grows a line for each line of
  * the question (`MAX_MESSAGE` keeps that bounded). The surface cannot resize,
- * so it is made as tall as the sheet gets with "Details" open; the sheet stays
+ * so it is made as tall as the sheet gets with the digits and "Details" open; the sheet stays
  * centred in it and the rest is empty.
  */
-export function sheetSize(state: Pick<SheetState, "message" | "details">): { width: number; height: number } {
+export function sheetSize(state: Pick<SheetState, "message" | "details" | "pin">): { width: number; height: number } {
   const lines = Math.max(1, Math.ceil(state.message.length / LINE_CHARS));
-  return { width: sheetSurfaceWidth(), height: BASE_HEIGHT + LINE_HEIGHT * lines + detailsHeight(state.details) };
+  return { width: sheetSurfaceWidth(), height: BASE_HEIGHT + LINE_HEIGHT * lines + detailsHeight(state.details) + (state.pin ? pinPadHeight() : 0) };
 }
 
 /** Who to authenticate as, when more than one person may: one of a few (R3). */
@@ -68,33 +68,80 @@ function Details({ rows }: { rows: SheetState["details"] }) {
   );
 }
 
+interface AnswerProps {
+  state: SheetState;
+  byPin: boolean;
+  typed: string;
+  onType: (text: string) => void;
+  onAnswer: (answer: string) => void;
+  onCancel: () => void;
+}
+
+/** What is typed: a PIN's digits, or the password in a field (or whatever else PAM asks for). */
+function Answer({ state, byPin, typed, onType, onAnswer, onCancel }: AnswerProps) {
+  const colors = useColors();
+  // The line under it keeps its place when there is nothing to say, so the sheet does not jump.
+  const status = state.phase === "checking" ? "Checking…" : (state.notice?.text ?? " ");
+  const failed = state.notice?.kind === "error" && state.phase !== "checking";
+  if (!byPin) {
+    return (
+      <TextField
+        testID="polkit-password"
+        value={typed}
+        autoFocus
+        secure={!state.echo}
+        placeholder={state.prompt}
+        onChangeText={onType}
+        onSubmit={() => onAnswer(typed)}
+        onKeyPress={(key) => key === "Escape" && onCancel()}
+        message={status}
+        invalid={failed}
+      />
+    );
+  }
+  return (
+    <View style={{ flexDirection: "column", alignItems: "center", gap: SPACE.m }}>
+      <PinPad testID="polkit-pin" value={typed} busy={state.phase !== "prompt"} onChangeValue={onType} onSubmit={onAnswer} onCancel={onCancel} />
+      <View testID="polkit-pin-status">
+        <Text style={{ fontSize: TYPE.caption.size, lineHeight: TYPE.caption.line, color: failed ? colors.error : colors.textMuted }}>{status}</Text>
+      </View>
+    </View>
+  );
+}
+
 export function PolkitSheet({ store, actions }: { store: SheetStore; actions: SheetActions }) {
   const colors = useColors();
   const state = useSheet(store);
-  const [password, setPassword] = useState("");
-  const canAnswer = state.phase === "prompt" && password !== "";
+  const [typed, setTyped] = useState("");
+  const [byPassword, setByPassword] = useState(false);
   const current = state.users.find((user) => user.uid === state.user);
-
-  const submit = () => {
-    if (!canAnswer) return;
-    actions.submit(password);
-    setPassword("");
+  // A question that isn't for a secret (a one-time code) has no PIN.
+  const byPin = state.pin && !state.echo && !byPassword;
+  const canAnswer = state.phase === "prompt" && typed !== "";
+  const answer = (text: string) => {
+    if (state.phase !== "prompt" || text === "") return;
+    actions.submit(text);
+    setTyped("");
   };
-
-  // The line under the field keeps its place when there is nothing to say, so the sheet does not jump.
-  const status = state.phase === "checking" ? "Checking…" : (state.notice?.text ?? " ");
-  const failed = state.notice?.kind === "error" && state.phase !== "checking";
+  const other = () => {
+    setTyped("");
+    setByPassword(byPin);
+  };
   return (
     <AlertSheet
       testID="polkit-sheet"
       place="screen"
       question={state.message}
-      message={HINT}
+      message={byPin ? PIN_HINT : HINT}
       glyph={LOCK}
+      // The digits take Return and Esc themselves.
+      keys={!byPin}
       {...(state.icon ? { icon: <AppIcon source={state.icon} style={{ width: ALERT_TILE.size, height: ALERT_TILE.size }} /> } : {})}
+      {...(state.pin ? { footer: <TextLink testID="polkit-other" label={byPin ? "Use password" : "Use PIN"} onPress={other} /> } : {})}
       buttons={[
         { label: "Cancel", testID: "polkit-cancel", onPress: actions.cancel, cancel: true },
-        { label: "OK", testID: "polkit-ok", onPress: submit, kind: "primary", disabled: !canAnswer },
+        // The digits have an OK of their own.
+        ...(byPin ? [] : [{ label: "OK", testID: "polkit-ok", onPress: () => answer(typed), kind: "primary" as const, disabled: !canAnswer }]),
       ]}
     >
       {state.users.length > 1 ? (
@@ -106,18 +153,7 @@ export function PolkitSheet({ store, actions }: { store: SheetStore; actions: Sh
           </Text>
         </View>
       )}
-      <TextField
-        testID="polkit-password"
-        value={password}
-        autoFocus
-        secure={!state.echo}
-        placeholder={state.prompt}
-        onChangeText={setPassword}
-        onSubmit={submit}
-        onKeyPress={(key) => key === "Escape" && actions.cancel()}
-        message={status}
-        invalid={failed}
-      />
+      <Answer state={state} byPin={byPin} typed={typed} onType={setTyped} onAnswer={answer} onCancel={actions.cancel} />
       <MoreButton testID="polkit-details-toggle" open={state.detailsOpen} more="Details" less="Hide details" onPress={actions.toggleDetails} />
       {state.detailsOpen && <Details rows={state.details} />}
     </AlertSheet>

@@ -198,6 +198,11 @@ outside the middle 90 %.
 - **Packages:** a `dashi-tv` package over Aurora, which keeps its own kernel, firmware and Mesa.
   Unattended updates wait for a tested way back.
 
+## Once signed in
+
+`docs/signin.md`: a TV can sign someone in by itself when it starts, and a PIN answers administrators' prompts with
+the remote. With both, whoever holds the remote uses that person's session, and only what asks needs the PIN.
+
 ## The order of work
 
 Each step is shown on the TV before the next starts. The risky ones are first.

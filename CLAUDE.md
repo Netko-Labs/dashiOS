@@ -47,6 +47,8 @@ the same change.
   the address scheme, and the links socket.
 - `docs/secrets.md` - the vault and secrets for agents: the socket protocol,
   sign-in, codes, passkeys, payments, the agent sandbox.
+- `docs/signin.md` - the PIN that answers `sudo` and administrators' prompts, and automatic sign-in: its
+  rules, the PAM lines, who may change them.
 - `docs/voice.md` - dashi-voice's contract (the socket, every method and
   event, the states, the models and their sizes, what the shell does); the
   service and the shell change with it.
@@ -136,6 +138,8 @@ the same change.
   firmware attributes, power profiles, the charge limit, fans, the SMU; the
   model database is `data/models/`, a captured laptop `data/fixtures/`.
 - `crates/dashi-secretd` - the vault (`docs/secrets.md`): secrets agents can use but never read, its PAM helper, and the Secret Service bridge.
+- `crates/dashi-signin` - the PIN for admin prompts and automatic sign-in (`docs/signin.md`): a tool run through
+  polkit and its PAM helper.
 - `crates/dashi-voice` - Dashi's voice (`docs/voice.md`): speech to text and text to speech on this machine, a user service on a socket; its models are fetched, never packaged.
 - `crates/dashi-remote` - a paired Siri Remote's buttons as keys (`docs/tv/design.md`, "The remote"): a system service, for Dashi on a TV.
 - `crates/dashi-icons` - the build tool that bakes Dashi's icons (`packages/shell/icons/*.dashicon`) into the installed

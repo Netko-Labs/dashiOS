@@ -35,6 +35,7 @@ export function parseAccount(properties: ReadonlyMap<string, unknown>): Account 
     automaticLogin: properties.get("AutomaticLogin") === true,
     administrator: type === ADMINISTRATOR,
     hasPassword: passwordMode !== PASSWORD_NONE,
+    pin: null,
   };
 }
 

@@ -60,6 +60,10 @@ cargo test --release --locked -p dashi-secretd
 %systemd_user_post dashi-secret-bridge.service
 # greetd's PAM file gets the vault's two lines (once): the login opens the vault.
 pam=%{_sysconfdir}/pam.d/greetd
+# Fedora 45 keeps it in /usr/lib, where a copy in /etc wins.
+if [ ! -e "$pam" ] && [ -f %{_prefix}/lib/pam.d/greetd ]; then
+  install -m0644 %{_prefix}/lib/pam.d/greetd "$pam"
+fi
 if [ -f "$pam" ] && ! grep -q dashi-secretd-pam "$pam"; then
   grep -v "^#" %{_datadir}/dashi/pam/dashi-secretd >> "$pam"
 fi
@@ -76,6 +80,7 @@ systemctl enable --now dashi-secretd.socket >/dev/null 2>&1 || :
 %systemd_preun dashi-secretd.socket dashi-secretd.service
 if [ $1 -eq 0 ] && [ -f %{_sysconfdir}/pam.d/greetd ]; then
   sed -i "/dashi-secretd-pam/d" %{_sysconfdir}/pam.d/greetd || :
+  ! cmp -s %{_sysconfdir}/pam.d/greetd %{_prefix}/lib/pam.d/greetd || rm -f %{_sysconfdir}/pam.d/greetd
 fi
 
 %postun
