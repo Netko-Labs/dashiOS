@@ -39,6 +39,11 @@ export class SwipeTracker {
   private held = false;
   private active = false;
 
+  /** Whether the swipe has gone far enough to have a direction. */
+  get decided(): boolean {
+    return this.axis !== null;
+  }
+
   /** A swipe began, with the Spaces as they are. */
   begin(spaces: SpacesState): void {
     this.dx = 0;

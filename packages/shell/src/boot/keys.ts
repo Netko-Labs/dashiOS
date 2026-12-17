@@ -21,9 +21,10 @@ import { type LauncherKeys, withLauncher } from "../launcher/keys.ts";
 import type { LauncherPrefs } from "../launcher/prefs.ts";
 import { TYPE_BINDING, TypeAhead, typedFrom, withTyping } from "../launcher/type-ahead.ts";
 import type { Menus } from "../menus/index.ts";
+import { startSessionMouse } from "../mouse/index.ts";
 import type { OverlaySlots } from "../overlay-slots.ts";
 import type { SettingsStore } from "../settings-app/index.ts";
-import { startShortcuts } from "../shortcuts.ts";
+import { type ShellActions, startShortcuts } from "../shortcuts.ts";
 import { SwitcherController } from "../switcher/index.ts";
 import type { Programs } from "./apps.ts";
 import type { Desktops } from "./desktop.ts";
@@ -177,7 +178,7 @@ interface KeysNeeds {
   actions: Actions;
   launcher: LauncherParts;
   switcher: Switcher;
-  overview: { toggle(): unknown } | null;
+  overview: { toggle(): unknown; enter(): unknown; leave(): unknown } | null;
   openSheet: (pinned?: boolean, appName?: string) => void;
   appShortcut: (window: number, shortcut: string) => Promise<boolean>;
   appQuitting: (pid: number | null) => void;
@@ -223,8 +224,8 @@ export function startKeys(needs: KeysNeeds): void {
       return true;
     });
   }
-  const stopShortcuts = compositor
-    ? startShortcuts(compositor, {
+  const shellActions: ShellActions | null = compositor
+    ? {
         appShortcut: needs.appShortcut,
         appQuitting: needs.appQuitting,
         toggleLauncher: opener.toggle,
@@ -261,9 +262,18 @@ export function startKeys(needs: KeysNeeds): void {
         stopDashi: () => void late.peek("pill")?.voiceCommands.send({ do: "stop", all: true }),
         switching: () => overlays.has("switcher"),
         isLocked: needs.guards.screenLocked,
-      })
-    : () => {};
-  services.add("shortcuts", stopShortcuts);
+      }
+    : null;
+  if (compositor && shellActions) {
+    services.add("shortcuts", startShortcuts(compositor, shellActions));
+    // A Logitech mouse's buttons (mouse/): the gesture button swipes as three fingers do, the rest run these actions.
+    const overview = needs.overview;
+    const gestures = {
+      overview: (open: boolean) => void (open ? overview?.enter() : overview?.leave()),
+      ...(needs.desktops.spaces ? { spaces: needs.desktops.spaces.controller } : {}),
+    };
+    services.add("mouse", startSessionMouse(compositor, shellActions, gestures));
+  }
   // While an applet's popover is open Esc is the shell's, and closes it (keymap.ts POPOVER_RULES).
   services.add(
     "applet popover keys",
