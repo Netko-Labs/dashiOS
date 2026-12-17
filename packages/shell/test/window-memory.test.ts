@@ -50,10 +50,10 @@ describe("what is kept", () => {
     expect(read.has(`app.${MOST_APPS + 9}`)).toBe(true);
   });
 
-  test("its screen back, the frame is pulled inside the usable area; a tile is the tile there", () => {
+  test("on the main display, the frame is pulled inside the usable area; a tile is the tile there", () => {
     const memory = { screen: "port:Virtual-1", frame: rect(-50, 900, 800, 600), tile: null, fullscreen: false, at: 1 };
-    expect(recall(memory, [FIRST], USABLE).frame).toEqual(rect(0, 866 - 600, 800, 600));
-    expect(recall({ ...memory, tile: "fill" }, [FIRST], USABLE).frame).toEqual(USABLE);
+    expect(recall(memory, FIRST).frame).toEqual(rect(0, 866 - 600, 800, 600));
+    expect(recall({ ...memory, tile: "fill" }, FIRST).frame).toEqual(USABLE);
   });
 
   test("the file is the person's, under ~/.config/dashi, written once for a burst of closes", async () => {
@@ -82,7 +82,7 @@ describe("closing and opening again", () => {
     titleBar: 0,
   };
 
-  test("the last window's frame is kept as it closes, and the app's next first window opens there", async () => {
+  test("the last window's frame is kept as it closes, and the app's next first window opens at its place on the main display (D1630)", async () => {
     const windows = [{ ...notes }];
     const world = fake(windows, [FIRST, SECOND]);
     const file = new MemoryFile(null);
@@ -95,8 +95,8 @@ describe("closing and opening again", () => {
     world.requests.length = 0;
     await world.emit({ event: "window-placing", window: { id: 8, appId: "dev.dashi.notes", title: "Notes", width: 640, height: 480 } });
     expect(world.requests.filter(([method]) => method === "place" || method === "frame")).toEqual([
-      ["place", { window: 8, x: 1800, y: 200 }],
-      ["frame", { window: 8, x: 1800, y: 200, width: 900, height: 700 }],
+      ["place", { window: 8, x: 154, y: 166 }],
+      ["frame", { window: 8, x: 154, y: 166, width: 900, height: 700 }],
     ]);
   });
 

@@ -140,6 +140,32 @@ impl Hardware1 {
             .map_err(to_fdo)
     }
 
+    /// The external monitors and their DDC/CI controls, as JSON
+    /// (docs/hardware.md, "Monitors"): what is known, never a wait on a monitor.
+    async fn displays(&self) -> String {
+        self.shared.monitors.json().to_string()
+    }
+
+    /// Change controls on the monitor on `connector`, each checked against
+    /// what it offers; written by its own thread, newest value first.
+    /// Returns that monitor's JSON with the values on their way.
+    async fn set_display(
+        &self,
+        connector: String,
+        values: HashMap<String, OwnedValue>,
+        #[zbus(connection)] connection: &zbus::Connection,
+        #[zbus(header)] header: Header<'_>,
+    ) -> fdo::Result<String> {
+        let values = convert::display_values(&values)?;
+        self.authorize(connection, &header, Action::Everyday)
+            .await?;
+        self.shared
+            .monitors
+            .set(&connector, &values)
+            .map(|json| json.to_string())
+            .map_err(to_fdo)
+    }
+
     async fn get_fan_curve(&self, fan: String) -> fdo::Result<Vec<(u8, u8)>> {
         self.machine().fan_curve(&fan).map_err(to_fdo)
     }
@@ -216,5 +242,12 @@ impl Hardware1 {
         emitter: &SignalEmitter<'_>,
         knob: &str,
         value: Value<'_>,
+    ) -> zbus::Result<()>;
+
+    /// A monitor came, went, answered or changed: `Displays()`'s JSON.
+    #[zbus(signal)]
+    pub(crate) async fn displays_changed(
+        emitter: &SignalEmitter<'_>,
+        displays: &str,
     ) -> zbus::Result<()>;
 }

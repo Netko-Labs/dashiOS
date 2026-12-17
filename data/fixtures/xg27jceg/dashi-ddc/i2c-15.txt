@@ -1,0 +1,50 @@
+CAPS (prot(monitor)type(LCD)model(XG27JCEG)cmds(01 02 03 07 0C E3 F3)vcp(04 08 0B 0C 10 12 14(03 04 05 06 07 08 09 0B) 16 18 1A 59 5A 5B 5C 5D 5E 5F(01) 60(11 12 0F 1A) 61(01 02) 62 72(5000 6400 7800 8C00 A000) 87 8A CC(01 02 03 04 05 06 07 08 09 0A 0C 0D 11 12 14 1A 1E 1F 23 24 25 26 27) D1(00 01 02 03) D6(01 05) DC(0000 0100 0200 02 03 04 05 06 07 08 09) E0 E1(00 01) E2(01 02 03) E3(00 07 08 09 0A 0B 0C 0D 0E 0F) E4(00 01 02 03 04 05) E5(00 01 02 03 04) E6 E7(00 01) E8(01 02 03 04 05 06 07 08) E9 EA(00 01 02) EB(00 01 02 03 04 05 06 07) EC(01 FF) EE EF F2 F3(02 03 04) FA FB FC(089F) FD(0103) FF)mswhql(1)asset_eep(40)mccs_ver(2.5))
+04 type=1 max=1 cur=0 raw=00010000
+08 type=1 max=1 cur=0 raw=00010000
+0B type=0 max=100 cur=100 raw=00640064
+0C type=0 max=70 cur=35 raw=00460023
+10 type=0 max=100 cur=100 raw=00640064
+12 type=0 max=100 cur=80 raw=00640050
+14 type=0 max=11 cur=11 raw=000b000b
+16 type=0 max=100 cur=100 raw=00640064
+18 type=0 max=100 cur=100 raw=00640064
+1A type=0 max=100 cur=100 raw=00640064
+59 type=0 max=100 cur=50 raw=00640032
+5A type=0 max=100 cur=50 raw=00640032
+5B type=0 max=100 cur=50 raw=00640032
+5C type=0 max=100 cur=50 raw=00640032
+5D type=0 max=100 cur=50 raw=00640032
+5E type=0 max=100 cur=50 raw=00640032
+5F type=0 max=1 cur=0 raw=00010000
+60 type=0 max=26 cur=26 raw=001a001a
+61 type=0 max=2 cur=2 raw=00020002
+62 type=0 max=100 cur=50 raw=00640032
+72 type=0 max=40960 cur=30720 raw=a0007800
+87 type=0 max=100 cur=50 raw=00640032
+8A type=0 max=100 cur=50 raw=00640032
+CC type=0 max=39 cur=2 raw=00270002
+D1 type=0 max=3 cur=0 raw=00030000
+D6 type=0 max=5 cur=1 raw=00050001
+DC type=0 max=521 cur=2 raw=02090002
+E0 type=0 max=20 cur=10 raw=0014000a
+E1 type=0 max=1 cur=0 raw=00010000
+E2 type=0 max=259 cur=0 raw=01030000
+E3 type=0 max=15 cur=0 raw=000f0000
+E4 type=0 max=5 cur=0 raw=00050000
+E5 type=0 max=4 cur=0 raw=00040000
+E6 type=0 max=4 cur=0 raw=00040000
+E7 type=0 max=254 cur=0 raw=00fe0000
+E8 unsupported
+E9 type=0 max=25720 cur=5150 raw=6478141e
+EA type=0 max=2 cur=0 raw=00020000
+EB unsupported
+EC unsupported
+EE type=0 max=254 cur=254 raw=00fe00fe
+EF type=0 max=532 cur=177 raw=021400b1
+F2 type=0 max=1542 cur=2 raw=06060002
+F3 type=0 max=4 cur=2 raw=00040002
+FA type=0 max=3 cur=0 raw=00030000
+FB type=0 max=4369 cur=3585 raw=11110e01
+FC type=0 max=2207 cur=2193 raw=089f0891
+FD type=0 max=259 cur=1 raw=01030001
+FF type=0 max=101 cur=16 raw=00650010

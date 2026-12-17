@@ -6820,6 +6820,8 @@ short words, as the rulebook is written.
 - **Cost:** a further window no longer follows the pointer to the other
   screen; ⌃❖ arrows or Window › Move to (D535) take it there.
 - **Undo:** `placement` back to the pointer's screen for every window.
+- **Changed by D1630:** an app's first window opens on the main display, its
+  X11 spot and memory carried there; the pointer's screen no longer decides.
 
 ### D531. The shell remembers each app's last window, and gives it to the app's next first window
 
@@ -6846,6 +6848,8 @@ short words, as the rulebook is written.
   resized to its last frame once it is placed (the app may still resize).
 - **Undo:** drop `Remembering` from `arrange/arrange.ts` (pass no memory); the
   file can stay, unread.
+- **Changed by D1630:** the memory's screen no longer decides: its place and
+  tile are carried to the main display.
 
 ### D532. Full screen comes back only when the person chose it
 
@@ -14241,6 +14245,83 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   current file before saving. If it changed, the person needs to review it.
 - **Undo** Restore the previous tile measurements, widget views and defaults.
   Existing placement files and Markdown notes keep their formats.
+
+### D1630. An app's first window opens on the main display
+
+- **Date:** 2026-12-16. `v10/external-screens`. The owner, with the laptop
+  and a 5K monitor: "apps are opening in the opposite window, no in the
+  principal" ("screen").
+- **Found:** three rules sent a first window to the other screen: an app's
+  remembered screen (D531) beat everything, so an app closed once on the
+  monitor opened there from then on; an X11 app's asked-for spot was kept
+  "on any screen" (D530), so Steam and others brought back their own; and
+  with neither, the screen the pointer was on when the window showed, which
+  for a slow app is not where it was opened.
+- **Decision (the lead's):** an app's first window (no parent, none of its
+  windows open) opens on the main display (`primary`, Settings › Displays;
+  the first screen when none is). Its memory still gives its size, its place
+  from the screen's top left and its tile, carried to the main display; an
+  X11 app's asked-for spot on another screen is carried there the same way.
+  Unchanged: a dialog over its parent, a further window beside its app's
+  front one (an X11 one at its own spot), an agent's window on its own
+  Desktop, windows going home when a screen returns. Changes D530 and D531;
+  design.html WI-9 and MS-4.
+- **Cost:** a person who works on the monitor drags or ⌃❖-arrows a new app's
+  window over, or makes the monitor the main display.
+- **Undo:** `placement` in `arrange/lib/placing.ts` back to `recall` by the
+  memory's screen and `activeUsable`, and X11 spots kept where asked.
+
+### D1631. Screens start at 0,0, and X11 always hears where its window is
+
+- **Date:** 2026-12-16. `v10/external-screens`. The owner: "steam is not
+  working when moved to the opposite screen".
+- **Found** (the owner's screens, read from the compositor: the monitor,
+  main, at x −2560, y −411; the panel at 0,0): `settle` keeps the main
+  display where it is, so a screen to its left or above sits at a negative x
+  or y, and `normalized()` was never called. Xwayland's root window starts at
+  0,0: in the VM, with the screen at −600,−300, an X11 window's clicks
+  arrived with the pointer held at the root's edge (root 0,0), so a click on
+  a GTK app's File menu pressed the button in the middle of the window
+  instead. Two more, found on the way: a new X11 window was told its frame's
+  top, not its own area below Dashi's title bar, so its menus opened a title
+  bar too high (`finish_placing` overwrote what `map_frame_at` had said);
+  and a plain drag moved an X11 window without telling X11, so its menus
+  opened where it had been, on the screen it left.
+- **Decision:** every arrangement the shell sends goes through `settled`,
+  which now moves the whole of it so its top left is 0,0 (saved arrangements
+  too, as they are restored); windows follow their screens as they shift
+  (screens-gone.ts). The compositor tells X11 the window's own area when it
+  is placed, and where it is whenever a drag ends.
+- **Leads that were wrong, or not this:** the fractional Xwayland scale on
+  a new menu (`new_override_redirect_window`) is real only when the largest
+  screen scale is fractional; the owner's is 2 (the monitor's). The scale
+  changing when the monitor is plugged in, and the `BadWindow` on
+  `ReparentWindow` in the host's log, were not reproduced.
+- **Cost:** the main display moves off 0,0 when a screen sits left of or
+  above it; nothing reads its place but the arrangement itself.
+- **Undo:** `settled` back to `settle` alone (X11 apps on such a screen
+  lose their clicks again); the two compositor lines are fixes, not choices.
+
+### D1632. Monitors over DDC/CI: dashi-hardware's, an allowlist, their own signal
+
+- **Found:** 0.20's second screen dims with its own buttons only; the owner
+  wants the brightness keys, Control Center and Settings to reach it, and
+  an applet (ASUS DisplayWidget Center) to change its picture and input.
+- **Decision:** dashi-hardware speaks DDC/CI itself (`src/ddc/`, written
+  from the VESA specs, no ddcutil), since it already is the one privileged
+  helper with polkit and a sandbox. `Displays()` and `SetDisplay(connector,
+  a{sv})` (`everyday`), and a signal of their own, `DisplaysChanged(s)`,
+  rather than `Changed` with a `"displays"` knob: an applet allowed the
+  monitors (`hardware.displays`) can be let through to exactly three names
+  and hears nothing of the machine's knobs. Nine named controls; what is
+  not on the list cannot be framed. Each monitor gets a thread of its own,
+  so a slow or silent monitor never holds the machine's lock or another
+  method.
+- **Cost:** a thread per external monitor, and a two-second look at
+  `/sys/class/drm` while the service runs. `SetDisplay` answers before the
+  monitor has the value (the read-back comes as `DisplaysChanged`).
+- **Undo:** drop `src/ddc/`, the two methods and the signal, `char-i2c` from
+  the unit and the modules-load file; nothing else depends on them.
 
 ### D1640. [screen-spaces] Each screen has its own Desktops: rows over one list of Spaces
 

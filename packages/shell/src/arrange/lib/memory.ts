@@ -1,6 +1,6 @@
 /**
- * Where each app's last window was, so its next first window opens there
- * (decisions.md D531): per app id, the frame of the last of its windows to
+ * Where each app's last window was, so its next first window opens like it
+ * (decisions.md D531, D1630: on the main display): per app id, the frame of the last of its windows to
  * close, the screen it was on (by the screen's identity, not its connector),
  * and how it was arranged (a tile, Fill, full screen). Pure: what is kept,
  * how the file reads, and the frame a memory gives back on the screens as
@@ -8,7 +8,7 @@
  */
 
 import { bool, int, literal, maybe, nullable, obj, record, str, unknown } from "@dashi/shape";
-import { fitFrame, type Output, placeNew, type Rect, screenFor, TILES, type Tile, tileFrame } from "../../layout.ts";
+import { fitFrame, type Output, type Rect, screenFor, TILES, type Tile, tileFrame } from "../../layout.ts";
 
 /** What is kept of one app's last window. */
 export interface WindowMemory {
@@ -105,19 +105,15 @@ export interface Recalled {
 }
 
 /**
- * The frame `memory` gives back: on its screen if that screen is here,
- * pulled inside what the bar and Dock leave free there (its tile there, if
- * it was tiled or filled); else on `active` (the usable area of the screen
- * the person works on) at the same size, where a new window opens.
+ * The frame `memory` gives back, on the main display (D1630): its place
+ * from the screen's top left and its size, pulled inside what the bar and
+ * Dock leave free there; its tile there, if it was tiled or filled. The
+ * screen it closed on doesn't matter: an app's first window opens on the
+ * main display.
  */
-export function recall(memory: WindowMemory, outputs: readonly Output[], active: Rect): Recalled {
-  const screen = outputs.find((output) => output.identity === memory.screen);
+export function recall(memory: WindowMemory, main: Pick<Output, "frame" | "usable">): Recalled {
   const { tile, fullscreen } = memory;
-  if (screen) {
-    const frame = { ...memory.frame, x: memory.frame.x + screen.frame.x, y: memory.frame.y + screen.frame.y };
-    return { frame: tile ? tileFrame(tile, screen.usable) : fitFrame(frame, screen.usable), tile, fullscreen };
-  }
-  if (tile) return { frame: tileFrame(tile, active), tile, fullscreen };
-  const at = placeNew(memory.frame, active, 0);
-  return { frame: fitFrame({ ...at, width: memory.frame.width, height: memory.frame.height }, active), tile: null, fullscreen };
+  if (tile) return { frame: tileFrame(tile, main.usable), tile, fullscreen };
+  const frame = { ...memory.frame, x: memory.frame.x + main.frame.x, y: memory.frame.y + main.frame.y };
+  return { frame: fitFrame(frame, main.usable), tile: null, fullscreen };
 }

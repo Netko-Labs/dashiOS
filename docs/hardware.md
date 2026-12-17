@@ -2,7 +2,8 @@
 
 `dashi-hardware` is Dashi's one privileged helper for what a laptop's kernel
 exposes: firmware attributes, platform profiles, the charge limit, fan curves,
-the keyboard light, the lid's Slash bar (USB), cpufreq boost and EPP, the
+the keyboard light, the lid's Slash bar (USB), external monitors' picture and
+sound over DDC/CI, cpufreq boost and EPP, the
 graphics card's firmware limits, and AMD's SMU mailbox (the Curve Optimizer). It is a Rust system
 service (`crates/dashi-hardware`), D-Bus activated on the **system** bus, with
 a polkit action per kind of change. The shell, Settings and applets (ASUS
@@ -78,12 +79,15 @@ battery never asks for the password. Any other value of a `tune` knob does.
 | `BootGuard` | | `s` JSON | `{"cleanBoot": bool, "failedBoots": u, "reset": bool}`; `reset` when two failed boots in a row cleared the saved tuning. |
 | `Slash` | | `s` JSON | The lid's Slash bar ("The Slash bar", below). |
 | `SetSlash` | `a{sv}` | `s` JSON | Any of the bar's keys; validated and clamped, sent, saved; returns `Slash()`'s JSON. `everyday`. `NotSupported` when the machine has no bar or its device isn't there; `InvalidArgs` for an unknown key, a wrong type or an unknown animation. |
+| `Displays` | | `s` JSON | The external monitors and their controls ("Monitors", below). Answers from what is known: never waits on a monitor. |
+| `SetDisplay` | `s connector`, `a{sv}` | `s` JSON | Controls by name, each a number (a boolean is 1 or 0); checked against what that monitor offers, then written by its own thread; returns its entry in `Displays()` with the values on their way. `everyday`. `InvalidArgs` for a connector without a monitor, a name not on the allowlist or not offered, a value not one of an enumerated control's; `NotSupported` while the monitor is being asked or doesn't answer DDC/CI. |
 
 ## Signals
 
 | Signal | Args | When |
 | --- | --- | --- |
 | `Changed` | `s knob`, `v value` | A knob changed, by Dashi or anything else (Fn F5 changes `platform-profile`: the service watches the sysfs files with `poll`). `""` and an empty value mean "describe again". |
+| `DisplaysChanged` | `s` JSON | `Displays()` changed: a monitor came, went, answered, or a write was read back. Its own signal, so a caller allowed only the monitors (an applet's `hardware.displays`) hears nothing of the machine's knobs. |
 
 ## Describe
 
@@ -223,6 +227,76 @@ when the bar plays: at boot and shutdown, while asleep, on battery, with the
 lid closed, and the low-battery warning; whether each holds on a given model
 is the firmware's.
 
+## Monitors
+
+External monitors are reached over DDC/CI: the VESA protocol on the display
+cable's I²C wires (address 0x37), through the kernel's `/dev/i2c-N`
+(`i2c-dev`, loaded by `/usr/lib/modules-load.d/dashi-hardware.conf`). The code
+(`src/ddc/`) is written from the VESA DDC/CI and MCCS specs; no ddcutil code,
+and no dependency on it.
+
+Which monitors: every connector under `/sys/class/drm` that is `connected`
+and not a built-in panel (`eDP`, `LVDS`, `DSI`: never asked, never opened), on
+the I²C buses sysfs links to that connector (`card1-DP-2/i2c-15`, or its
+`ddc` link). A bus that belongs to no connected external display is never
+opened. The connectors are looked at every two seconds (cheap file reads);
+each monitor found is asked once per plug-in, on a thread of its own: its
+capabilities string, then a Get of each allowlisted control it offers. One
+that never answers is `"ddc": "none"` and isn't asked again until it is
+unplugged (or its EDID changes). Nothing here takes the machine's lock, and
+no method waits on a monitor.
+
+`Displays()` returns:
+
+```json
+{"displays": [{"connector": "DP-2", "card": "card1", "make": "ASUS", "model": "XG27JCEG",
+  "ddc": "ready",
+  "controls": {"brightness": {"value": 70, "min": 0, "max": 100},
+               "input": {"value": 15, "choices": [17, 18, 15, 26]}}}]}
+```
+
+`ddc` is `probing` (being asked), `ready` or `none`. `make` comes from the
+EDID's maker code (`AUS` is ASUS; an unknown code stays as its three letters),
+`model` from its name descriptor or else the capabilities string. No serial
+number is read or reported.
+
+**The allowlist.** Only these controls, and of them only what the
+monitor's capabilities offer:
+
+| Name | VCP code | Kind |
+| --- | --- | --- |
+| `brightness` | 10 | range, 0 to the monitor's max |
+| `contrast` | 12 | range |
+| `colour-preset` | 14 | one of the monitor's values |
+| `volume` | 62 | range |
+| `mute` | 8D | one of the monitor's values (1 on, 2 off) |
+| `input` | 60 | one of the monitor's values |
+| `sharpness` | 87 | range |
+| `saturation` | 8A | range |
+| `picture-mode` | DC | one of the monitor's values |
+
+A range is clamped to 0…max as the monitor reported it; an enumerated value
+must be one the monitor listed, or the call fails. **Never written, by
+construction** (the frame builder can't make them, and the bus refuses any
+other frame; `ddc::wire_tests` holds it): the factory resets (04, 05, 06,
+08), Save Current Settings (command 0C), power (D6), the firmware's codes
+(C6, C8, C9, DF) and every maker's own (E0 to FF). The only frames that reach
+a bus are Get VCP, Capabilities Request, and Set VCP of an allowlisted code.
+
+**The wire.** Spec timing: 40 ms after a Get before reading, 50 ms after a
+Set or a capabilities request, 50 ms between requests, checksums both ways;
+a bad, busy (null) or failed reply is asked again, four times in all, 100 ms
+apart. One request at a time per monitor: its thread is the only one that
+talks to its bus. Writes coalesce: a dragged slider leaves one value waiting
+per control, the newest, never a queue; once nothing more waits, each written
+control is read back and `DisplaysChanged` sent. A monitor unplugged
+mid-request fails that request and its thread ends when the poll sees it gone.
+
+Dashi's own monitor: the ASUS XG27JCEG's capabilities and values, recorded,
+are `data/fixtures/xg27jceg/` (no serial number; its EDID is a synthetic one
+with only the maker and model). On a fake tree (`--sysfs-root`), bus N's
+monitor is the recording `DIR/dashi-ddc/i2c-N.txt` (no file: no answer).
+
 ## The boot guard
 
 `dashi-hardware-boot.service` runs early at boot and counts: a boot that
@@ -298,7 +372,7 @@ setting, and what it leaves open:
 | Setting | Why it is safe here |
 | --- | --- |
 | `ProtectSystem=strict`, `ProtectKernelTunables=yes`, `ReadWritePaths=/sys/class /sys/devices /sys/firmware/acpi`, `StateDirectory=` | Everything is read-only except those sysfs subtrees (firmware attributes, platform profile, power supply, LEDs, hwmon, cpufreq, the PCI config file the SMU is reached through, and the legacy `firmware/acpi/platform_profile`) and `/var/lib/dashi-hardware`. The rest of `/sys` (`/sys/module`, `/sys/kernel`) and `/proc/sys` are read-only. |
-| `DevicePolicy=closed`, `DeviceAllow=char-hidraw rw` | The Slash bar's `/dev/hidrawN`, and no other device. |
+| `DevicePolicy=closed`, `DeviceAllow=char-hidraw rw`, `DeviceAllow=char-i2c rw` | The Slash bar's `/dev/hidrawN` and the I²C buses (`/dev/i2c-N`, external monitors' DDC/CI; the service opens only a connected external display's), and no other device. |
 | `PrivateNetwork=yes`, `RestrictAddressFamilies=AF_UNIX` | The system bus is a path socket, which a private network still reaches. |
 | `NoNewPrivileges`, `CapabilityBoundingSet=CAP_SYS_RAWIO CAP_DAC_OVERRIDE`, `SystemCallFilter=@system-service` less `@privileged @resources`, `MemoryDenyWriteExecute`, `LockPersonality`, `RestrictSUIDSGID`, `SystemCallArchitectures=native` | No other capability, no privileged or resource-limit call, no new executable memory. |
 | `ProtectHome`, `PrivateTmp`, `ProtectProc=invisible`, `ProcSubset=pid`, `ProtectKernelModules`, `ProtectKernelLogs`, `ProtectClock`, `ProtectHostname`, `ProtectControlGroups`, `RestrictNamespaces`, `RestrictRealtime`, `UMask=0077`, `LimitCORE=0` | Nothing it needs. |
@@ -328,12 +402,15 @@ another user's takes. No network, no devices, no other capability.
 
 ## The CLI
 
-`dashi-hardware describe | get KNOB | set KNOB VALUE | co [--per-core a,b,…] VALUE | fan-curve FAN [POINTS] | slash [set KEY=VALUE… | restore] | boot-guard | apply-card-switch`,
+`dashi-hardware describe | get KNOB | set KNOB VALUE | co [--per-core a,b,…] VALUE | fan-curve FAN [POINTS] | slash [set KEY=VALUE… | restore] | displays [set CONNECTOR KEY=NUMBER…] | boot-guard | apply-card-switch`,
 for testing on real hardware as root (`slash set mode=flow brightness=200
 showOnSleep=off`; `slash restore` sends the saved settings again). `--sysfs-root DIR` reads and writes a
 fake tree instead of `/sys` (tests, the VM: `data/fixtures/ga403wr/` holds the
 G14's, captured read-only); with it the SMU is simulated, and the Slash bar's
 packets are written, one hex line each, to `DIR/.dashi-hardware/slash-hidrawN.log`.
+`displays` asks every external monitor as `Displays()` does and prints it;
+`displays set DP-2 brightness=40` writes once, reads back and prints again
+(`--sysfs-root data/fixtures/xg27jceg` answers from the recording).
 
 ## cardwire
 
