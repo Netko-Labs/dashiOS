@@ -157,7 +157,10 @@ impl Dashi {
                 let channel::Event::Msg(frame) = event else {
                     return;
                 };
-                if state.wallpaper.generation != generation || (state.wallpaper.paused && !first) {
+                if state.wallpaper.generation != generation
+                    || state.wallpaper.player.is_none()
+                    || (state.wallpaper.paused && !first)
+                {
                     return;
                 }
                 state.wallpaper.mode = mode;
@@ -177,8 +180,10 @@ impl Dashi {
                 let channel::Event::Msg(error) = event else {
                     return;
                 };
-                if state.wallpaper.generation == generation {
-                    state.wallpaper.player = None;
+                // Several pipeline elements can report the same failure.
+                if state.wallpaper.generation == generation
+                    && state.wallpaper.player.take().is_some()
+                {
                     state.wallpaper_failed(&path, &error);
                 }
             });

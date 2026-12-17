@@ -1,10 +1,10 @@
 //! Video wallpapers, played by the compositor itself with GStreamer: decoded
 //! (in hardware when VA-API is there, through `decodebin`), converted to RGBA
 //! no wider than 1920 pixels, looped, and silent. Frames come to the event loop
-//! through a channel that holds one: a frame the compositor has not drawn yet
-//! is replaced, never queued behind.
+//! through a channel that holds one. A late frame is dropped if the previous
+//! frame is still waiting for the compositor.
 
-use std::{path::Path, thread};
+use std::path::Path;
 
 use gstreamer::{self as gst, prelude::*};
 use gstreamer_app::{AppSink, AppSinkCallbacks};
@@ -77,44 +77,53 @@ impl Player {
             .build()
             .map_err(|error| format!("GStreamer's playbin is missing: {error}"))?;
 
-        let bus = pipeline.bus().ok_or("no bus")?;
-        let looping = pipeline.downgrade();
-        thread::Builder::new()
-            .name("wallpaper-video".into())
-            .spawn(move || {
-                for message in bus.iter_timed(gst::ClockTime::NONE) {
-                    match message.view() {
-                        gst::MessageView::Eos(_) => {
-                            let Some(pipeline) = looping.upgrade() else {
-                                break;
-                            };
-                            let _ = pipeline.seek_simple(
-                                gst::SeekFlags::FLUSH | gst::SeekFlags::KEY_UNIT,
-                                gst::ClockTime::ZERO,
-                            );
-                        }
-                        gst::MessageView::Error(error) => {
-                            let _ = errors.send(error.error().to_string());
-                            break;
-                        }
-                        _ => {}
-                    }
-                    if looping.upgrade().is_none() {
-                        break;
-                    }
-                }
-            })
-            .map_err(|error| error.to_string())?;
-
-        pipeline
+        // Queue the same movie while the last frames are still playing. Seeking
+        // only after EOS leaves a gap while the decoder loads frame one.
+        pipeline.connect("about-to-finish", false, move |values| {
+            let playbin = values.first()?.get::<gst::Element>().ok()?;
+            playbin.set_property("uri", uri.as_str());
+            None
+        });
+        watch_playback(&pipeline, errors)?;
+        let player = Self { pipeline };
+        player
+            .pipeline
             .set_state(playback(paused))
             .map_err(|_| "the video does not play".to_string())?;
-        Ok(Self { pipeline })
+        Ok(player)
     }
 
     pub(crate) fn set_paused(&self, paused: bool) {
         let _ = self.pipeline.set_state(playback(paused));
     }
+}
+
+/// Keep the handler's lifetime tied to the player. A thread waiting on an
+/// empty bus can stay blocked after GStreamer has flushed it on shutdown.
+fn watch_playback(pipeline: &gst::Element, errors: Sender<String>) -> Result<(), String> {
+    let looping = pipeline.downgrade();
+    let bus = pipeline.bus().ok_or("no bus")?;
+    bus.set_sync_handler(move |_, message| {
+        match message.view() {
+            gst::MessageView::Error(error) => {
+                let _ = errors.send(error.error().to_string());
+            }
+            // Some files still reach EOS. Seek outside the streaming callback.
+            gst::MessageView::Eos(_) => {
+                if let Some(pipeline) = looping.upgrade() {
+                    pipeline.call_async(|pipeline| {
+                        let _ = pipeline.seek_simple(
+                            gst::SeekFlags::FLUSH | gst::SeekFlags::KEY_UNIT,
+                            gst::ClockTime::ZERO,
+                        );
+                    });
+                }
+            }
+            _ => {}
+        }
+        gst::BusSyncReply::Drop
+    });
+    Ok(())
 }
 
 fn playback(paused: bool) -> gst::State {
@@ -161,5 +170,68 @@ fn pack(frame: &VideoFrameRef<&gst::BufferRef>, width: usize, height: usize) -> 
         width: width as i32,
         height: height as i32,
         rgba,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{
+        path::Path,
+        time::{Duration, Instant},
+    };
+
+    use gstreamer::{self as gst, prelude::*};
+    use smithay::reexports::calloop::{
+        EventLoop,
+        channel::{self, Event},
+    };
+
+    use super::Player;
+
+    #[test]
+    fn the_video_repeats_and_releases_its_bus_when_replaced() {
+        let video = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/loop.webm");
+        let (frames, pictures) = channel::sync_channel(1);
+        let (errors, reports) = channel::channel();
+        let player = Player::start(&video, frames, errors, true).unwrap();
+        // Play the eight-frame fixture as fast as it decodes, without a wall clock.
+        let pipeline = player.pipeline.downcast_ref::<gst::Pipeline>().unwrap();
+        pipeline.use_clock(None::<&gst::Clock>);
+        let mut events = EventLoop::<(usize, bool)>::try_new().unwrap();
+        events
+            .handle()
+            .insert_source(pictures, |event, _, (seen, _)| {
+                if let Event::Msg(_) = event {
+                    *seen += 1;
+                }
+            })
+            .unwrap();
+        events
+            .handle()
+            .insert_source(reports, |event, _, (_, closed)| match event {
+                Event::Msg(error) => panic!("unexpected playback error: {error}"),
+                Event::Closed => *closed = true,
+            })
+            .unwrap();
+
+        let mut state = (0, false);
+        let deadline = Instant::now() + Duration::from_secs(2);
+        let mut dispatch = |state: &mut (usize, bool)| {
+            let remaining = deadline
+                .checked_duration_since(Instant::now())
+                .expect("timed out waiting for the video or its bus to close");
+            events.dispatch(remaining, state).unwrap();
+        };
+        dispatch(&mut state);
+        assert_eq!(state, (1, false), "one paused frame");
+        player.set_paused(false);
+        while state.0 < 12 {
+            dispatch(&mut state);
+        }
+        // A blocked bus reader used to retain the last error sender forever.
+        drop(player);
+        while !state.1 {
+            dispatch(&mut state);
+        }
     }
 }
