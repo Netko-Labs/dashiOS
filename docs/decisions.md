@@ -14659,3 +14659,19 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   stay outside the OS image.
 - **Undo** Restore `art/yuzu`, the wallpaper assets and WP-1 and WP-5
   together from `e9c079c4`. Preferences, IPC and the catalog stay the same.
+
+### D1670. [yuzu] One palette for each print
+
+- **Date** 2026-12-17, branch `yuzu/static-and-live`.
+- **Choice** Use the full-colour artwork in both desktop appearances. Ship
+  one 4K print, one loop and one shared preview for each scene. Use the
+  same Tidepool at login, in Setup and as the default lock background.
+  Ignore the retired `look` key. Keep `follow` for personal photo dimming.
+- **Why** The owner wants the print to keep its colours when the PC changes
+  modes. The shell sends the same request in either mode, so changing
+  appearance cannot restart playback. The interface still adapts to the
+  chosen mode and the lock samples the print behind it.
+- **Cost** A saved Dark selection now shows the full-colour print. Print
+  names, daily rotation, Static or Live and battery choices stay intact.
+- **Undo** Restore the print assets, renderer, shell, greeter and WP rules
+  together from `36c97294`. The compositor protocol is unchanged.

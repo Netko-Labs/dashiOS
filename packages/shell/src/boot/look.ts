@@ -82,13 +82,13 @@ export function startLook(compositor: Compositor | null, desktops: Desktops, sto
   return look;
 }
 
-/** Dashi's wallpapers take Dark Mode's look and a photo dims by night (controlFlags); the lock may show the default instead (sync.ts). */
+/** Only personal photos can dim with Dark Mode. The lock may show the default instead. */
 function followWallpaper(compositor: Compositor | null, wallpaper: WallpaperSync | null, services: Services): void {
   if (!compositor || !wallpaper) return;
   const flags = controlFlags();
   wallpaper.setDark(flags.getSnapshot().dark);
   services.add(
-    "wallpaper look",
+    "photo dimming",
     flags.subscribe(() => wallpaper.setDark(flags.getSnapshot().dark)),
   );
   const stopEvents = compositor.on((event) => {

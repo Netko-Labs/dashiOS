@@ -5,12 +5,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import bpy
-from studio import args, folder, frames, look, mode, scene, title, view
+from studio import folder, frames, mode, options, scene, title, view
 
 root = Path(folder).resolve()
-name = f"{title}-{look}"
-if mode not in ("proof", "master", "animation", "scene") or look not in ("light", "dark"):
-    raise ValueError("Expected scene, light or dark, proof/master/animation/scene and output directory")
+if mode not in ("proof", "master", "animation", "scene"):
+    raise ValueError("Expected scene, proof/master/animation/scene and output directory")
 for directory in ("proof", "Scenes", "Masters", "raw"):
     (root / directory).mkdir(parents=True, exist_ok=True)
 
@@ -57,25 +56,25 @@ print(
     flush=True,
 )
 if mode == "proof":
-    r.resolution_x = int(args[5]) if len(args) > 5 else 1672
+    r.resolution_x = int(options[1]) if len(options) > 1 else 1672
     r.resolution_y = round(r.resolution_x * 9 / 16)
-    c.samples = int(args[6]) if len(args) > 6 else 12
-    for sample in args[4].split(",") if len(args) > 4 else ["1"]:
+    c.samples = int(options[2]) if len(options) > 2 else 12
+    for sample in options[0].split(",") if options else ["1"]:
         scene.frame_set(int(sample))
-        r.filepath = str(root / "proof" / f"{name}-{sample}.png")
+        r.filepath = str(root / "proof" / f"{title}-{sample}.png")
         bpy.ops.render.render(write_still=True)
 elif mode in ("master", "scene"):
-    r.filepath = "//" + name + "-"
-    bpy.ops.wm.save_as_mainfile(filepath=str(root / "Scenes" / f"{name}.blend"), compress=True)
+    r.filepath = "//" + title + "-"
+    bpy.ops.wm.save_as_mainfile(filepath=str(root / "Scenes" / f"{title}.blend"), compress=True)
     if mode == "master":
-        r.filepath = str(root / "Masters" / f"{name}.png")
+        r.filepath = str(root / "Masters" / f"{title}.png")
         bpy.ops.render.render(write_still=True)
 else:
-    c.samples = int(args[4]) if len(args) > 4 else 10
-    scene.frame_start = int(args[5]) if len(args) > 5 else 1
-    scene.frame_end = int(args[6]) if len(args) > 6 else frames
-    r.resolution_x = int(args[7]) if len(args) > 7 else 3840
+    c.samples = int(options[0]) if options else 10
+    scene.frame_start = int(options[1]) if len(options) > 1 else 1
+    scene.frame_end = int(options[2]) if len(options) > 2 else frames
+    r.resolution_x = int(options[3]) if len(options) > 3 else 3840
     r.resolution_y = round(r.resolution_x * 9 / 16)
     r.image_settings.file_format = "BMP"
-    r.filepath = str(root / "raw" / name / "frame-")
+    r.filepath = str(root / "raw" / title / "frame-")
     bpy.ops.render.render(animation=True)

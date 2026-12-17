@@ -11,8 +11,7 @@ import numpy as np
 seed(361)
 scene = bpy.context.scene
 args = sys.argv[sys.argv.index("--") + 1 :]
-title, look, mode, folder = args[:4]
-night = look == "dark"
+title, mode, folder, *options = args
 # The encoder checks the stream against this same list before installation.
 timing = Path(__file__).with_name("timing").read_text().splitlines()
 lengths = dict(line.split() for line in timing)
@@ -23,7 +22,7 @@ H = W * 9 / 16
 scene.frame_start = 1
 scene.frame_end = frames
 scene.render.fps = fps
-scene.name = "Yuzu · " + title.replace("-", " ").title() + " · " + look.title()
+scene.name = "Yuzu · " + title.replace("-", " ").title()
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
 scene.world.color = (0, 0, 0)

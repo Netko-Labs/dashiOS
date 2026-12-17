@@ -1,6 +1,6 @@
 /**
  * Settings › Wallpaper's pieces (design.html WP-3, `desktop-settings-wallpaper-*`): the hero (the wallpaper in use,
- * its name and what it does, Show in Files), the tiles (Dashi's, each its Light look beside its Dark one, then the
+ * its name and what it does, Show in Files), the tiles (the seven prints, then the
  * person's photos and videos), and "Add a photo…", a dashed tile. Each tile is the kit's PictureChoice, ringed in the
  * accent when chosen (CO-9), its name and a note under it.
  */
@@ -33,7 +33,7 @@ function PlayMark() {
   return <Text style={{ fontSize: TYPE.title.size, color: colors.textMuted }}>▶</Text>;
 }
 
-/** A picture: the file, or the play mark; a hairline round it, so a Dark look keeps its edge on a dark card. */
+/** A picture: the file, or the play mark; a hairline round it, so a dark print keeps its edge on a dark card. */
 function Picture({ image, width, height, radius }: { image: string | null; width: number; height: number; radius: number }) {
   const surface = useSurface();
   const colors = useColors();
@@ -122,7 +122,7 @@ export function useWallpaperTiles(photos: readonly string[], videos: readonly st
   return useMemo(() => wallpaperTiles(photos, videos, exists), [key]);
 }
 
-/** The wallpaper in use: its picture in the look showing now, its name, what it does, and Show in Files. */
+/** The wallpaper in use: its preview, its name, what it does, and Show in Files. */
 export function WallpaperHero({ image, title, line, onShow }: { image: string | null; title: string; line: string; onShow: () => void }) {
   const colors = useColors();
   return (

@@ -1,8 +1,8 @@
 /** The rows of Wallpaper (Appearance's are ../appearance.ts). */
 
-import { BATTERY, CLOCK, CONTRAST, DISPLAY, IMAGE, LOCK, MOTION, SUN } from "../../../shared/settings/index.ts";
+import { BATTERY, CLOCK, CONTRAST, DISPLAY, IMAGE, LOCK, MOTION } from "../../../shared/settings/index.ts";
 import { DEFAULT_WALLPAPER_MODE } from "../../../wallpaper/catalog.ts";
-import type { Binding, ChoiceOption, RowDef } from "../types.ts";
+import type { ChoiceOption, RowDef } from "../types.ts";
 import { storedChoice, storedSwitch } from "../values.ts";
 
 const WALLPAPER_MODE_OPTIONS: readonly ChoiceOption[] = [
@@ -10,27 +10,10 @@ const WALLPAPER_MODE_OPTIONS: readonly ChoiceOption[] = [
   { value: "fit", label: "Fit" },
   { value: "center", label: "Center" },
 ];
-/** The look Dashi's wallpaper keeps while it doesn't follow Light and Dark. */
-const WALLPAPER_LOOK_OPTIONS: readonly ChoiceOption[] = [
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-];
 const PRINT_STYLE_OPTIONS = [
   { value: "static", label: "Static" },
   { value: "live", label: "Live" },
 ];
-const followFile = storedSwitch("wallpaper", "follow", true);
-/**
- * Follow Light and Dark (WP-3). Turned off, it keeps the look showing now (nothing moves on screen; the Look row
- * changes it); turned on, the kept look goes with it.
- */
-const FOLLOW: Binding = {
-  ...followFile,
-  set: (stores, value) => {
-    const look = stores.flags.getSnapshot().dark ? "dark" : "light";
-    stores.settings.patch("wallpaper", value === true ? { follow: undefined, look: undefined } : { follow: false, look });
-  },
-};
 export const WALLPAPER_ROWS = [
   {
     id: "wallpaper/add-photo",
@@ -55,21 +38,11 @@ export const WALLPAPER_ROWS = [
   {
     id: "wallpaper/follow",
     glyph: CONTRAST,
-    title: "Follow Light and Dark",
-    detail: "Match the wallpaper to Appearance.",
-    keywords: ["dark wallpaper", "light wallpaper", "dynamic wallpaper", "appearance"],
+    title: "Dim photos in Dark Mode",
+    detail: "Reduce the brightness of your own photos by 20%.",
+    keywords: ["photo wallpaper", "dim", "brightness", "appearance"],
     kind: "switch",
-    value: FOLLOW,
-  },
-  {
-    id: "wallpaper/look",
-    glyph: SUN,
-    title: "Look",
-    name: "Wallpaper look",
-    detail: "Keep this look by day and by night.",
-    kind: "choice",
-    options: WALLPAPER_LOOK_OPTIONS,
-    value: storedChoice("wallpaper", "look", "light", WALLPAPER_LOOK_OPTIONS),
+    value: storedSwitch("wallpaper", "follow", true, { unset: true }),
   },
   {
     id: "wallpaper/lock-screen",

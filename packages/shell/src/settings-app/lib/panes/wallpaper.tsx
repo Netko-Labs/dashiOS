@@ -1,15 +1,9 @@
 /**
- * Wallpaper (design.html WP-3, `desktop-settings-wallpaper-*`): the hero is the wallpaper in use, in the look showing
- * now, its name, what it does, and Show in Files; then the Static and Live choice and the seven Yuzu prints, each a
- * tile half Light and half Dark, the photos and videos the person added, and "Add a photo…" (a photo or a video,
- * through the desktop's file chooser; where it doesn't answer the pane says how to get it back, never a typed path,
- * SE-A30); then the rows: Follow Light and Dark (off, the look Dashi's keeps), Show on the lock screen, Change every
- * day, and for a photo how it fills the screen, and when to pause motion.
- * All of it is settings.json `appearance.wallpaper`, which the shell sends to the compositor as it changes
- * (wallpaper/sync.ts).
+ * Wallpaper (WP-3). Yuzu has a single Static or Live choice across the collection.
+ * Placement and dimming apply to personal photos. The lock and daily rotation work
+ * with any selection. All changes go through the settings store and WallpaperSync.
  */
 
-import { useDark } from "@dashi/ui";
 import { useState } from "react";
 import { Caption, Group } from "../../../shared/cards/index.ts";
 import { isPhotoPath } from "../../../shared/settings/index.ts";
@@ -26,12 +20,11 @@ import { Failure } from "./parts.tsx";
 import { AddTile, NO_CHOOSER, TileGrid, useWallpaperTiles, WallpaperHero, WallpaperTile } from "./wallpaper-parts.tsx";
 
 export function WallpaperPane({ settings, chooser, showInFiles }: { settings: SettingsStore; chooser: PhotoChooser; showInFiles?: (path: string) => void }) {
-  const dark = useDark();
   const { wallpaper, appearance } = useSettings(settings).data;
   const choice = { ...wallpaper, mode: wallpaper.mode ?? DEFAULT_WALLPAPER_MODE };
   const tiles = useWallpaperTiles(wallpaper.photos ?? [], wallpaper.videos ?? []);
   const chosen = chosenTile(choice);
-  const shown = inUse(choice, dark);
+  const shown = inUse(choice);
   const { kind } = resolveLive(choice).wallpaper;
   const video = kind === "video";
   const photo = !video && isPhotoPath(selectedRef(choice));
@@ -73,8 +66,7 @@ export function WallpaperPane({ settings, chooser, showInFiles }: { settings: Se
       </TileGrid>
       {note !== null && <Failure testID="wallpaper-note">{note}</Failure>}
       <Group>
-        <Setting id="wallpaper/follow" control="wallpaper-follow" />
-        {wallpaper.follow === false && !photo && !video && <Setting id="wallpaper/look" stack={false} detail={null} control="wallpaper-look" />}
+        {photo && <Setting id="wallpaper/follow" control="wallpaper-follow" />}
         <Setting id="wallpaper/lock-screen" detail={null} control="wallpaper-lock-screen" />
         <Setting id="wallpaper/daily" detail={null} control="wallpaper-daily" />
         {photo && <Setting id="wallpaper/picture" stack={false} detail={null} control="wallpaper-mode" />}

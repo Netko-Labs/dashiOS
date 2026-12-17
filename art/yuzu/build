@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Render and install the Light and Dark editions of the selected prints. See README.md.
+# Render and install each selected print and its matching loop. See README.md.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 out=${YUZU_OUTPUT:-"$PWD/target/yuzu"}
@@ -70,32 +70,28 @@ export_movie() {
 }
 
 render_pair() {
-    local scene=$1 look=$2 name="$1-$2" crf=24 speed=3
+    local name=$1 crf=24 speed=3
     # Preserve the one-pixel fireflies and the subpixel changes in the pale steam.
-    case "$scene" in
+    case "$name" in
         firefly-station) crf=14 ;;
-        saffron-bath)
-            speed=2
-            # The dark inks leave even less contrast between the steam and water.
-            if [[ $look == dark ]]; then crf=4; else crf=8; fi
-            ;;
+        saffron-bath) speed=2; crf=8 ;;
     esac
     "$blender" --background --factory-startup --python-exit-code 1 \
-        -P art/yuzu/render.py -- "$scene" "$look" master "$scratch"
+        -P art/yuzu/render.py -- "$name" master "$scratch"
     magick "$scratch/Masters/$name.png" -depth 8 -strip -define webp:lossless=true \
         -define webp:method=3 -quality 100 "$scratch/$name.webp"
     "$blender" --background --factory-startup --python-exit-code 1 \
-        -P art/yuzu/render.py -- "$scene" "$look" animation "$scratch"
+        -P art/yuzu/render.py -- "$name" animation "$scratch"
     ffmpeg -nostdin -y -v error -xerror -framerate "$fps" -start_number 1 \
         -i "$scratch/raw/$name/frame-%04d.bmp" -an \
         -vf "scale=1920:1080:flags=lanczos:out_color_matrix=bt709,$colour" \
         -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
         -c:v libvpx-vp9 -b:v 0 -crf "$crf" -row-mt 1 -tile-columns 2 -threads 6 -cpu-used "$speed" -g 1500 \
         "$scratch/$name.webm"
-    verify_pair "$scratch/$name.webp" "$scratch/$name.webm" "$scene"
+    verify_pair "$scratch/$name.webp" "$scratch/$name.webm" "$name"
     if [[ $mode == --export ]]; then
-        export_movie "$name" Live 1920 1080 "$((durations[$scene] * fps))"
-        export_movie "$name" Live-4K 3840 2160 "$((durations[$scene] * fps))"
+        export_movie "$name" Live 1920 1080 "$((durations[$name] * fps))"
+        export_movie "$name" Live-4K 3840 2160 "$((durations[$name] * fps))"
     fi
     mv "$scratch/Masters/$name.png" "$out/Masters/"
     mv "$scratch/Scenes/$name.blend" "$out/Scenes/"
@@ -125,23 +121,17 @@ verify_pair() {
 }
 
 for scene in "$@"; do
-    for look in light dark; do
-        name=$scene-$look
-        case "$mode" in
-            --check) verify_pair "$install_dir/$name.webp" "$install_dir/$name.webm" "$scene" ;;
-            --install) verify_pair "$out/Static/$name.webp" "$out/WebM/$name.webm" "$scene" ;;
-            *) render_pair "$scene" "$look" ;;
-        esac
-    done
+    case "$mode" in
+        --check) verify_pair "$install_dir/$scene.webp" "$install_dir/$scene.webm" "$scene" ;;
+        --install) verify_pair "$out/Static/$scene.webp" "$out/WebM/$scene.webm" "$scene" ;;
+        *) render_pair "$scene" ;;
+    esac
 done
 
 # Only replace desktop assets once every requested pair has passed.
 if [[ $mode == both || $mode == --install ]]; then
     for scene in "$@"; do
-        for look in light dark; do
-            name=$scene-$look
-            cp "$out/Static/$name.webp" "$out/WebM/$name.webm" "$install_dir/"
-        done
+        cp "$out/Static/$scene.webp" "$out/WebM/$scene.webm" "$install_dir/"
     done
     bun packages/shell/wallpapers/generate.ts
 fi

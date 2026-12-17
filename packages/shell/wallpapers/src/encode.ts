@@ -1,8 +1,4 @@
-/**
- * The way out of the generator: sRGB bytes written as lossless WebP (the dither and true black kept exactly) through
- * ImageMagick; the pictures Settings shows (a still of each look, and Dashi's tile:
- * its Light look on the left, its Dark look on the right).
- */
+/** Lossless WebP output for print previews. Only the retired Mochi and Riso generator uses split tiles. */
 
 import { spawnSync } from "node:child_process";
 import { renameSync, rmSync, writeFileSync } from "node:fs";

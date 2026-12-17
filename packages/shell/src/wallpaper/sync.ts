@@ -1,10 +1,7 @@
 /**
- * Keeps the compositor's wallpaper where settings.json, Dark Mode and the lock say: Dashi's own in the look
- * Appearance is in, a photo a fifth darker by night (catalog.ts), and while the session is locked with Show on the
- * lock screen off, Dashi's default (WP-3). Sent when it first becomes known and again only when the request
- * changes, so a settings file rewritten with the same contents costs the compositor nothing (and a photo is not
- * decoded twice). A load that fails after the compositor accepted the request comes back as a `wallpaper` event; the
- * shell tries the matching print for a bundled loop and otherwise keeps the previous wallpaper.
+ * Send a wallpaper request only when the effective file, placement or photo dimming changes.
+ * Switching appearance leaves a Yuzu loop playing from its current frame. If a loop fails to
+ * load, use its matching 4K print until the person makes another choice.
  */
 
 import type { Compositor } from "../compositor/index.ts";
@@ -39,7 +36,7 @@ export class WallpaperSync {
     this.send();
   }
 
-  /** Dark Mode turned on or off: Dashi's own wallpapers change look, a photo dims or comes back. */
+  /** Dark Mode can dim personal photos. */
   setDark(dark: boolean): void {
     if (dark === this.dark) return;
     this.dark = dark;

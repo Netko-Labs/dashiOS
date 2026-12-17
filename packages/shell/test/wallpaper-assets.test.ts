@@ -1,20 +1,17 @@
 import { expect, test } from "bun:test";
 import { readdirSync } from "node:fs";
 import { basename } from "node:path";
-import { BUNDLED, bundledPath, DEFAULT_WALLPAPER, LOOKS, loopPath, stillPath, tilePath, WALLPAPER_DIR } from "../src/wallpaper/catalog.ts";
+import { BUNDLED, bundledPath, DEFAULT_WALLPAPER, loopPath, stillPath, WALLPAPER_DIR } from "../src/wallpaper/catalog.ts";
 import { dailyPatch } from "../src/wallpaper/daily.ts";
 import { patchFor } from "../src/wallpaper/tiles.ts";
 
-test("the shell ships exactly the catalog's lossless prints, stills and tiles", async () => {
+test("the shell ships exactly the catalog's lossless prints and shared previews", async () => {
   const files = new Map<string, [number, number]>();
   for (const { id } of BUNDLED) {
-    for (const look of LOOKS) {
-      files.set(bundledPath(id, look), [3840, 2160]);
-      files.set(stillPath(id, look), [400, 250]);
-    }
-    files.set(tilePath(id), [300, 188]);
+    files.set(bundledPath(id), [3840, 2160]);
+    files.set(stillPath(id), [400, 250]);
   }
-  expect(files.size).toBe(35);
+  expect(files.size).toBe(14);
   expect(
     readdirSync(WALLPAPER_DIR)
       .filter((file) => file.endsWith(".webp"))
@@ -40,8 +37,8 @@ test("a week of daily changes visits every print once and returns to the default
   }
 });
 
-test("each Yuzu composition has one WebM loop per look", async () => {
-  const files = BUNDLED.flatMap(({ id }) => LOOKS.map((look) => loopPath(id, look)));
+test("each Yuzu composition has one WebM loop", async () => {
+  const files = BUNDLED.map(({ id }) => loopPath(id));
   expect(
     readdirSync(WALLPAPER_DIR)
       .filter((file) => file.endsWith(".webm"))

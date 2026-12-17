@@ -1,7 +1,8 @@
 # Yuzu
 
-Seven prints for Dashi. Each Light and Dark edition starts on the same pose as
-its still. The camera is fixed and the left side stays quiet for the desktop.
+Seven prints for Dashi. Each print has one palette in every desktop appearance.
+The first pose of each loop matches its still. The camera stays fixed and the
+left side stays quiet for desktop icons.
 All the geometry, materials and animation live here. Each exported Blender file
 works on its own, with no linked images, third-party add-ons or Python drivers.
 
@@ -30,23 +31,23 @@ override the defaults of `blender` and `target/yuzu`.
 ```sh
 # A single pose, or several comma-separated poses, at 1672 px with 12 samples.
 blender -b --factory-startup --python-exit-code 1 \
-  -P art/yuzu/render.py -- tidepool light proof "$PWD/target/yuzu" 1,300,600,900,1201
+  -P art/yuzu/render.py -- tidepool proof "$PWD/target/yuzu" 1,300,600,900,1201
 
 # Save the editable 4K scene without rendering any frames.
 blender -b --factory-startup --python-exit-code 1 \
-  -P art/yuzu/render.py -- orchard dark scene "$PWD/target/yuzu"
+  -P art/yuzu/render.py -- orchard scene "$PWD/target/yuzu"
 
-# Render both looks and keep them outside the desktop assets.
+# Render the print and loop without installing them.
 art/yuzu/build --render tidepool
 
 # Do the same and also export 1080p and 4K MP4s.
 art/yuzu/build --export orchard
 
-# Install staged editions and refresh Settings, or render and install in one go.
+# Install staged prints and loops and refresh Settings, or render and install in one go.
 art/yuzu/build --install tidepool orchard
 art/yuzu/build cloud-ferry
 
-# Reopen saved scenes in Blender to measure the join and compare both poses.
+# Reopen saved scenes in Blender to measure the join and check the camera.
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
   -P art/yuzu/verify.py -- "$PWD/target/yuzu/Scenes" tidepool
 
@@ -60,7 +61,9 @@ and `Live-4K` (H.264). All movies use the same 4K frames and carry Rec. 709
 colour information. Two prints use higher VP9 quality settings. In Firefly
 Station this keeps the smallest points of light visible. In Saffron Bath it
 keeps the faint steam moving even when it travels less than a pixel per frame.
-Only the WebPs, WebMs and generated Settings images ship with Dashi.
+Dashi ships one print, loop and Settings preview per scene. For Maple Current
+these are `maple-current.webp`, `maple-current.webm` and
+`maple-current.still.webp`.
 
 The portable exports use one H.264 keyframe per loop. Encoding the same
 paper as a new keyframe every few seconds can make the fibres shimmer.
@@ -81,8 +84,8 @@ when rebuilding the collection. A fresh build replaces the exported files.
 - `brush.py` shapes pressure strokes, closed contours and lofted volumes. A
   fin, its rays and its markings share a deformation. The paper stays still.
 - `pigment.py` separates the drawing, colour impressions and paper grain.
-  Dark changes ink density on the same drawing. Keep small highlights subdued
-  on the three night prints. The colour transform is Standard.
+  Keep small highlights subdued on the three night prints. The colour
+  transform is Standard.
 - `timing` supplies loop lengths at 30 fps. `key` samples the motion uniformly
   with linear interpolation. `oscillate` uses two shape keys to carry a wave
   across the mesh. Close every track at frame N + 1 and render frames 1 to N.
@@ -90,13 +93,15 @@ when rebuilding the collection. A fresh build replaces the exported files.
 
 When reviewing, compare the first and closing poses, play across the join,
 and inspect the 16:9 desktop and 16:10 Settings crop. Check the silhouettes
-and highlights in both looks. The build checks the track endpoints, frame
-count and video format, then compares the first decoded frame with the print.
+and text contrast with the desktop in both Light and Dark Mode. Switching
+appearance should leave the print and playback position unchanged. The build
+checks the track endpoints, frame count and video format, then compares the
+first decoded frame with the print.
 
 Run `verify.py` on the directory of exported Blender files to check the camera,
 timing and projected mesh positions. Omit the print name to check all seven.
-It samples four poses and the frames around the join, checks Light against
-Dark and reports the speed of moving geometry at the join relative to its
+It samples four poses and the frames around the join, checks that the guard
+pose matches the first frame, and compares the speed across the join with its
 neighbours. A change above 5% catches the pause that eased end keys can cause.
 
 In Saffron Bath the ear tufts and strips of reflected colour have a fixed

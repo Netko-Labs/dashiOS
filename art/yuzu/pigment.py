@@ -1,32 +1,15 @@
 """A key block and colour impressions. Surface pigment follows the mesh. Paper stays under the camera."""
 
 import bpy
-from studio import H, W, night, title
+from studio import H, W
 
 
 def channel(x):
     return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
 
 
-# Dark paper holds a little more blue. Already nocturnal prints need a gentler change.
-density = {
-    "tidepool": (0.81, 0.84, 0.88),
-    "orchard": (0.62, 0.62, 0.62),
-    "starfisher": (0.81, 0.83, 0.88),
-    "cloud-ferry": (0.62, 0.62, 0.62),
-    "maple-current": (0.617, 0.62, 0.642),
-    "firefly-station": (0.84, 0.85, 0.91),
-    "saffron-bath": (0.62, 0.62, 0.62),
-}
-
-
 def color(c):
-    if isinstance(c, tuple):
-        c = c[int(night)]
-        coeff = (1, 1, 1)
-    else:
-        coeff = density[title] if night else (1, 1, 1)
-    return (*[channel(int(c[2 * i : 2 * i + 2], 16) * coeff[i] / 255) for i in range(3)], 1)
+    return (*[channel(int(c[i : i + 2], 16) / 255) for i in (0, 2, 4)], 1)
 
 
 class Tree:
@@ -89,12 +72,12 @@ class Tree:
         for i, (pos, c) in enumerate(stops):
             el = r.elements.new(pos) if i else r.elements[0]
             el.position = pos
-            el.color = color(c) if isinstance(c, (str, tuple)) else (c, c, c, 1)
+            el.color = color(c) if isinstance(c, str) else (c, c, c, 1)
         return n.outputs[0]
 
     def blend(self, fac, a, b, op="MIX"):
         def arg(x):
-            return color(x) if isinstance(x, (str, tuple)) else x
+            return color(x) if isinstance(x, str) else x
 
         return self.node("MixRGB", fac, arg(a), arg(b), blend_type=op).outputs[0]
 
@@ -158,7 +141,7 @@ class Plate(Tree):
     def finish(self, src=None, grain=0.63, opacity=None):
         if src is None:
             src = self.base
-        src = color(src) if isinstance(src, (str, tuple)) else src
+        src = color(src) if isinstance(src, str) else src
         if grain:
             src = self.node("Group", src, grain, node_tree=sheet, depth=1).outputs[0]
         # A transparent ray and premultiplied emission give a deterministic overprint

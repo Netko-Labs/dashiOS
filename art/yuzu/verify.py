@@ -109,6 +109,8 @@ def inspect(file, length):
     bpy.ops.wm.open_mainfile(filepath=str(file.resolve()), use_scripts=False)
     scene = bpy.context.scene
     r = scene.render
+    if r.filepath != f"//{file.stem}-":
+        raise ValueError(f"Expected frames named after {file.stem}, got {r.filepath}")
     if (scene.frame_start, scene.frame_end, scene.frame_step, r.fps, r.fps_base) != (1, length, 1, 30, 1):
         raise ValueError(f"Unexpected timing in {file}")
     if (r.resolution_x, r.resolution_y, r.resolution_percentage) != (3840, 2160, 100):
@@ -121,9 +123,9 @@ def inspect(file, length):
         (o for o in scene.objects if o.type == "MESH" and not o.hide_render and o.data.vertices),
         key=lambda obj: obj.name,
     )
-    if file.stem.startswith("saffron-bath-"):
+    if file.stem == "saffron-bath":
         check_ink_order(meshes)
-    if file.stem.startswith("cloud-ferry-"):
+    if file.stem == "cloud-ferry":
         # Include the hidden return and both sides of the emergence.
         for frame in (1, 270, 540, 780, 930, 980, 1011, length):
             scene.frame_set(frame)
@@ -133,7 +135,6 @@ def inspect(file, length):
     poses = np.stack([pose(scene, meshes, i) for i in frames])
     ratio = seam(poses, file.stem)
     print(f"{file.stem} · {len(meshes)} meshes · speed across join {ratio:.1%}", flush=True)
-    return poses
 
 
 def verify():
@@ -141,9 +142,7 @@ def verify():
     lengths = dict(line.split() for line in Path(__file__).with_name("timing").read_text().splitlines())
     for name in names or lengths:
         frames = int(lengths[name]) * 30
-        light, dark = (inspect(Path(directory, f"{name}-{look}.blend"), frames) for look in ("light", "dark"))
-        if light.shape != dark.shape or not np.allclose(light, dark, rtol=0, atol=0.01):
-            raise ValueError(f"Light and Dark are out of register in {name}")
+        inspect(Path(directory, f"{name}.blend"), frames)
 
 
 verify()

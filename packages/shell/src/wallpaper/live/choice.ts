@@ -11,7 +11,8 @@
  *
  * `path` stays the still wallpaper under a video: what Settings shows when the video goes. Older versions also wrote
  * `kind: "wallpaperengine"` and `workshop`, and Dashi's live shaders, `kind: "shader"`, `shader` and `fps` (retired
- * with Mochi, decisions.md D847): those read as a picture (RETIRED_KINDS, RETIRED_KEYS) and are never written.
+ * with Mochi, decisions.md D847): those read as a picture (RETIRED_KINDS, RETIRED_KEYS) and are never written. The former
+ * print palette (`look`) is ignored in both Static and Live.
  */
 
 import { isAbsolute } from "node:path";
@@ -25,7 +26,7 @@ export type WallpaperKind = (typeof WALLPAPER_KINDS)[number];
 /** Kinds older versions wrote that Dashi no longer runs: they read as a picture. */
 export const RETIRED_KINDS: readonly string[] = ["wallpaperengine", "shader"];
 /** Keys older versions wrote beside them: read past quietly, never written. */
-export const RETIRED_KEYS: readonly string[] = ["workshop", "shader", "fps"];
+export const RETIRED_KEYS: readonly string[] = ["workshop", "shader", "fps", "look"];
 
 /** How many added videos the file keeps. */
 export const MAX_VIDEOS = 24;

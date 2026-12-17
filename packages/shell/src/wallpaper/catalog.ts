@@ -10,11 +10,6 @@ export const DEFAULT_WALLPAPER_MODE: WallpaperMode = "fill";
 
 export const isWallpaperMode = (value: unknown): value is WallpaperMode => WALLPAPER_MODES.some((mode) => mode === value);
 
-/** A wallpaper's two looks. */
-export const LOOKS = ["light", "dark"] as const;
-export type Look = (typeof LOOKS)[number];
-export const isLook = (value: unknown): value is Look => LOOKS.some((look) => look === value);
-
 export interface Bundled {
   id: string;
   title: string;
@@ -25,12 +20,12 @@ export interface Bundled {
 /** In the order System Settings shows them; the first is the default. */
 export const BUNDLED = [
   { id: "tidepool", title: "Tidepool", note: "Default" },
-  { id: "cloud-ferry", title: "Cloud Ferry", note: "Light and Dark" },
-  { id: "orchard", title: "Orchard", note: "Light and Dark" },
-  { id: "starfisher", title: "Starfisher", note: "Light and Dark" },
-  { id: "maple-current", title: "Maple Current", note: "Light and Dark" },
-  { id: "firefly-station", title: "Firefly Station", note: "Light and Dark" },
-  { id: "saffron-bath", title: "Saffron Bath", note: "Light and Dark" },
+  { id: "cloud-ferry", title: "Cloud Ferry", note: "Gondola" },
+  { id: "orchard", title: "Orchard", note: "White-eye" },
+  { id: "starfisher", title: "Starfisher", note: "Humpback whale" },
+  { id: "maple-current", title: "Maple Current", note: "Autumn stream" },
+  { id: "firefly-station", title: "Firefly Station", note: "Rice fields" },
+  { id: "saffron-bath", title: "Saffron Bath", note: "Capybara" },
 ] as const satisfies readonly Bundled[];
 
 export type PrintId = (typeof BUNDLED)[number]["id"];
@@ -47,22 +42,18 @@ const BUNDLED_ID = /^[a-z][a-z0-9-]{0,31}$/;
 export const isWallpaperRef = (value: unknown): value is string => isPhotoPath(value) || (typeof value === "string" && BUNDLED_ID.test(value));
 
 export const isBundled = (ref: string): ref is PrintId => BUNDLED.some((entry) => entry.id === ref);
-/** A look of a wallpaper Dashi ships, as the compositor shows it. */
-export const bundledPath = (id: string, look: Look, dir: string = WALLPAPER_DIR): string => join(dir, `${id}-${look}.webp`);
+/** Each print fills the screen with the same colours in every appearance. */
+export const bundledPath = (id: string, dir: string = WALLPAPER_DIR): string => join(dir, `${id}.webp`);
 /** A silent loop rendered from the same Blender scene as the still. */
-export const loopPath = (id: string, look: Look, dir: string = WALLPAPER_DIR): string => join(dir, `${id}-${look}.webm`);
-/** A look's still (400 × 250): Settings' hero and the Displays pane. */
-export const stillPath = (id: string, look: Look, dir: string = WALLPAPER_DIR): string => join(dir, `${id}-${look}.still.webp`);
-/** Its tile in Settings: the Light look left, the Dark look right. */
-export const tilePath = (id: string, dir: string = WALLPAPER_DIR): string => join(dir, `${id}.tile.webp`);
+export const loopPath = (id: string, dir: string = WALLPAPER_DIR): string => join(dir, `${id}.webm`);
+/** One 400 × 250 crop for the grid, previews and lock clock. */
+export const stillPath = (id: string, dir: string = WALLPAPER_DIR): string => join(dir, `${id}.still.webp`);
 
-/** The choice as the settings hold it: nothing set is the default wallpaper, following Light and Dark. */
+/** An empty choice selects the default print. */
 export interface WallpaperChoice extends LiveKeys {
   mode: WallpaperMode;
-  /** Follow Light and Dark (WP-3): on unless false. */
+  /** Dim personal photos in Dark Mode unless false. */
   follow?: boolean | undefined;
-  /** The look kept while Follow Light and Dark is off; Light unless set. */
-  look?: Look | undefined;
   /** Show on the lock screen: on unless false; off, the lock shows Dashi's default (wallpaper/lock.ts). */
   lockScreen?: boolean | undefined;
   /** Change every day (wallpaper/daily.ts): off unless true; `changedOn` is the day it last moved (YYYY-MM-DD). */
@@ -77,54 +68,41 @@ export function selectedRef(choice: Pick<WallpaperChoice, "path">): string {
   return path !== undefined && isBundled(path) ? path : DEFAULT_WALLPAPER;
 }
 
-/** The look Dashi's wallpaper shows: Appearance's while it follows Light and Dark, else the one kept. */
-export const lookFor = (choice: Pick<WallpaperChoice, "follow" | "look">, dark: boolean): Look =>
-  choice.follow === false ? (choice.look ?? "light") : dark ? "dark" : "light";
-
-/** How much light a photo loses by night while it follows Light and Dark (WP-1: a fifth). */
+/** How much light a photo loses in Dark Mode when dimming is on (WP-1: a fifth). */
 export const PHOTO_NIGHT_DIM = 0.2;
 
 /** IPC `wallpaper`: a picture (a photo dimmed by night), or a video the compositor plays. */
 export type WallpaperRequest = { path: string; mode: WallpaperMode; dim?: number } | { video: string; mode: WallpaperMode };
 
-/**
- * The compositor's `wallpaper` request for `choice` in Dark Mode or not: the video when one is chosen, else the
- * picture: one of Dashi's own in its look (always filling the screen: it is drawn for one), or a photo as the person
- * placed it, a fifth darker by night.
- */
+/** Only a personal photo can change brightness with Appearance. Prints always fill the screen. */
 export function wallpaperRequest(choice: WallpaperChoice, dark: boolean, dir: string = WALLPAPER_DIR): WallpaperRequest {
   const live = resolveLive(choice);
   if (live.wallpaper.kind === "video") return { video: live.wallpaper.video, mode: choice.mode };
   const ref = selectedRef(choice);
   if (isBundled(ref)) {
-    const look = lookFor(choice, dark);
-    if (live.wallpaper.kind === "print") return { video: loopPath(ref, look, dir), mode: "fill" };
-    return { path: bundledPath(ref, look, dir), mode: "fill" };
+    if (live.wallpaper.kind === "print") return { video: loopPath(ref, dir), mode: "fill" };
+    return { path: bundledPath(ref, dir), mode: "fill" };
   }
   return dark && choice.follow !== false ? { path: ref, mode: choice.mode, dim: PHOTO_NIGHT_DIM } : { path: ref, mode: choice.mode };
 }
 
-/**
- * What the lock shows (WP-3, Show on the lock screen): the wallpaper itself, or with the row off, Dashi's default in
- * the look the wallpaper follows (a person's photo stays off the lock).
- */
+/** With Show on the lock screen off, the lock always gets the static default. */
 export function lockChoice(choice: WallpaperChoice): WallpaperChoice {
-  return choice.lockScreen === false ? { mode: DEFAULT_WALLPAPER_MODE, follow: choice.follow, look: choice.look } : choice;
+  return choice.lockScreen === false ? { mode: DEFAULT_WALLPAPER_MODE } : choice;
 }
 
-/** What a small picture of the wallpaper is read from: a picture (a still of Dashi's look, a photo), or a video's first frame. */
+/** The lock reads the print preview, a personal photo, or the first frame of a personal video. */
 export type WallpaperStill = { image: string } | { video: string };
 
-/** What a picture of `choice` in a mode is read from (the lock's clock colour, Settings' lock preview): the video itself, else `wallpaperStill`'s picture. */
-export function wallpaperSource(choice: WallpaperChoice, dark: boolean, dir: string = WALLPAPER_DIR): WallpaperStill {
+export function wallpaperSource(choice: WallpaperChoice, dir: string = WALLPAPER_DIR): WallpaperStill {
   const live = resolveLive(choice);
   if (live.wallpaper.kind === "video") return { video: live.wallpaper.video };
   const ref = selectedRef(choice);
-  return { image: isPhotoPath(ref) ? ref : stillPath(ref, lookFor(choice, dark), dir) };
+  return { image: isPhotoPath(ref) ? ref : stillPath(ref, dir) };
 }
 
-/** The still of what is behind the windows now, for a picture of it (Settings' hero, Displays): a still of Dashi's look, a photo itself, or none for a video. */
-export function wallpaperStill(choice: WallpaperChoice, dark: boolean, dir: string = WALLPAPER_DIR): string | null {
-  const source = wallpaperSource(choice, dark, dir);
+/** Settings can show a print or a photo directly. Personal videos have no separate preview. */
+export function wallpaperStill(choice: WallpaperChoice, dir: string = WALLPAPER_DIR): string | null {
+  const source = wallpaperSource(choice, dir);
   return "image" in source ? source.image : null;
 }
