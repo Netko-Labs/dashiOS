@@ -14589,6 +14589,142 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** A trackpad's smoothing is switched from the Mouse pane.
 - **Undo** Drop the row and the key; the compositor's default stays on.
 
+### D1670. [logitech-engine] HID++ lives in dashi-hardware, behind an allowlist of features and functions
+
+- **Date** 2026-12-16, branch `v10/logitech-engine`.
+- **Choice** A HID++ 2.0 engine in `crates/dashi-hardware/src/mice/`, beside
+  the Slash bar's hidraw code: it finds Bolt and Unifying receivers (their
+  pairing register, read-only) and Bluetooth mice, reads battery, DPI,
+  SmartShift, the wheels, the controls and the hosts, and writes only what
+  `features.rs` allows: each feature's own list of functions, getFeature only
+  of a listed feature, a control's reporting only as divert and raw XY (never
+  persistent, never a remap), the wheel never to HID++. Firmware, pairing,
+  onboard memory, report rate and the factory features can't be named
+  (`mice::wire_tests`). Settings are sent again on wake and reconnect.
+- **Why** The brief, as D1632 did for monitors. The service already runs as
+  root with `DeviceAllow=char-hidraw`, so no new unit or privilege.
+- **Cost** A feature the allowlist lacks (a gesture's haptics, a newer
+  SmartShift) needs a code change to reach.
+- **Undo** Drop `mice/` and `serve/mice.rs`; nothing else depends on them.
+
+### D1671. [logitech-engine] The session says who drives the mice; nobody until it does
+
+- **Date** 2026-12-16, branch `v10/logitech-engine`.
+- **Choice** `Mice.Drive(other)`: `""` makes the caller the driver (it alone
+  hears `Button`), `openlogi` hands the mice to OpenLogi. The service opens no
+  node before the first `Drive`, and lets go when the driver leaves the bus.
+  The shell calls it at start and every five seconds checks it still holds.
+  A development run never calls it, unless its hardware bus is the fake one
+  on the session bus.
+- **Why** A root service can't see the session's processes
+  (`ProtectProc=invisible`), so it can't know OpenLogi runs; and a mouse
+  should not be diverted for a session that isn't there to act on it.
+- **Cost** A restarted service waits up to five seconds for the shell's
+  next look.
+- **Undo** Have the service drive at start, and the shell only hand over.
+
+### D1672. [logitech-engine] Settings are kept per model, in the service
+
+- **Date** 2026-12-16, branch `v10/logitech-engine`.
+- **Choice** `/var/lib/dashi-hardware/mice.json`, keyed by `046d:` and the
+  wireless product id (`046d:b034`): the same settings over Bolt and over
+  Bluetooth, and for two mice of one model.
+- **Why** A 3S switched between a receiver and Bluetooth is one mouse to the
+  person; HID++ gives no serial number without a feature we don't list.
+- **Cost** Two identical mice can't be set apart.
+- **Undo** Key by the node and slot instead; the file's keys change.
+
+### D1673. [logitech-engine] The gesture button is the trackpad's swipe, at 500 pixels per inch
+
+- **Date** 2026-12-16, branch `v10/logitech-engine`.
+- **Choice** The gesture button (0x00C3) is diverted with raw XY by default
+  (the pointer stays put while it is held). The shell feeds its movement to
+  `swipeDriver` (gestures.ts), the very object the trackpad's swipes go
+  through: counts × 500 / DPI as logical pixels, so a fifth of an inch is a
+  swipe at any DPI. A press and release that decided no direction toggles
+  Mission Control (the `overview` binding's toggle).
+- **Why** The brief: the same actions, not a copy. 500 px per inch makes a
+  short flick of the wrist pass the swipe's distance (60 px) and a Desktop
+  (360 px) under an inch.
+- **Cost** The scale is a guess until the owner's hand tries it.
+- **Undo** `PIXELS_PER_INCH` in `mouse/lib/route.ts`.
+
+### D1674. [logitech-engine] Button actions are kept by the service and carried out by the shell
+
+- **Date** 2026-12-16, branch `v10/logitech-engine`.
+- **Choice** An applet sets a control's action (`Mice.SetButton`); the
+  service diverts it and sends what it did to the driving session, which runs
+  the keymap's binding of the same name (`desktop-next` is `space-right`,
+  `volume-up`, `launcher`, …) through `runBinding`, or sends `shortcut:CHORD`
+  to the focused window. Left and right buttons are never diverted.
+- **Why** So they work with no applet window open, and do exactly what the
+  keyboard's keys do.
+- **Cost** An action needs the session: at the login screen a diverted button
+  does nothing.
+- **Undo** `native` gives a button back to the mouse.
+
+### D1675. [logitech-engine] Only what a diverted button did leaves the service
+
+- **Date** 2026-12-16, branch `v10/logitech-engine`.
+- **Choice** `Button` is unicast to the driver, and carries only diverted
+  controls' presses and, for an `overview` control while held, its movement.
+  Everything else on the node is dropped unread: the receiver's DJ input
+  reports (0x20, 0x21: clicks, movement and a Bolt keyboard's keys) never get
+  past `Report::parse`. Nothing is logged but errors.
+- **Why** The brief's privacy rule; a receiver's node carries a keyboard's
+  keystrokes too.
+- **Cost** None.
+- **Undo** —
+
+### D1676. [logitech-engine] OpenLogi wins while its agent runs; the person switches
+
+- **Date** 2026-12-16, branch `v10/logitech-engine`.
+- **Choice** The shell looks for a process of the person's named
+  `openlogi-agent`; while there is one, it calls `Drive("openlogi")` and the
+  service undiverts only the controls it diverted, closes the nodes and
+  reports `driver: "other"`. Dashi never stops, disables or removes OpenLogi;
+  the steps to switch are in docs/hardware.md, "Mice".
+- **Why** Two programs diverting one mouse fight over its buttons.
+- **Cost** For up to five seconds after OpenLogi starts both may act on a
+  button; Dashi undoes only its own diverts, so OpenLogi's stay.
+- **Undo** —
+
+### D1677. [logitech-engine] `hardware.mice` reaches the mice alone, never `Drive`
+
+- **Date** 2026-12-16, branch `v10/logitech-engine`.
+- **Choice** The permission lets an applet call `Mice.List`, `Mice.Set`,
+  `Mice.SetButton` and `Mice.SwitchHost` and hear `Mice.Changed`: no
+  `Describe`, no sensors, no `Drive`, no `Button`. Its words: "Mouse ·
+  Change your Logitech mouse’s speed, wheel and buttons". The SDK is
+  `@dashi/applet/mice` (names, actions, `parseMice`).
+- **Why** As `hardware.displays` (D1632): an applet that sets a mouse needs
+  nothing of the machine, and must not hear the buttons or take the mice.
+- **Cost** None.
+- **Undo** Drop `mice` from `HARDWARE` in permissions.ts and sandbox.ts.
+
+### D1678. [logitech-engine] Receivers and Bluetooth only; the kernel keeps its driver
+
+- **Date** 2026-12-16, branch `v10/logitech-engine`.
+- **Choice** A node is used when it is a Bolt or Unifying receiver or a
+  Bluetooth Logitech device and its descriptor declares HID++'s long report.
+  Wired USB mice are left out. `hid-logitech-hidpp` stays bound; the service
+  talks beside it on the hidraw node, with its own software id (0x0B).
+- **Why** That is what the owner's 3S uses; unbinding the kernel's driver
+  would lose battery reporting and hi-res scrolling elsewhere.
+- **Cost** The kernel turns hi-res scrolling on by itself, so `hiResScroll:
+  false` can make the wheel slow; wired mice get nothing.
+- **Undo** Add the wired product ids to `discover.rs`.
+
+### D1679. [logitech-engine] Defaults: the gesture button is Overview, the rest as the mouse has it
+
+- **Date** 2026-12-16, branch `v10/logitech-engine`.
+- **Choice** Until a setting is saved nothing is written to a mouse but the
+  gesture button's divert: DPI, SmartShift and the wheels stay as the mouse
+  has them, and every other button is `native`.
+- **Why** The brief.
+- **Cost** None.
+- **Undo** `settings.rs` `action()`.
+
 ### D1680. [asus-display] The screens' modes reach a monitor's applet on the applets channel (protocol 7)
 
 - **Date** 2026-12-16, branch `v10/asus-display`.

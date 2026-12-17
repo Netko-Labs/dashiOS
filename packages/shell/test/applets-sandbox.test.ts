@@ -135,6 +135,15 @@ test("hardware: the system bus through the proxy, dashi-hardware's methods for t
     `--broadcast=${HARDWARE_BUS_NAME}=${HARDWARE_BUS_NAME}.DisplaysChanged@/dev/dashi/Hardware1`,
   ]);
   expect(binds(sandboxPlan(manifest(["hardware.displays"]), PATHS).bwrap, "--ro-bind-try")).not.toContainEqual(["/sys/class/hwmon", "/sys/class/hwmon"]);
+  // The mice alone, on their own interface: never Drive (the session's), never the machine.
+  expect(busRules(manifest(["hardware.mice"]).permissions).system).toEqual([
+    call("Mice.List"),
+    call("Mice.Set"),
+    call("Mice.SetButton"),
+    call("Mice.SwitchHost"),
+    `--broadcast=${HARDWARE_BUS_NAME}=${HARDWARE_BUS_NAME}.Mice.Changed@/dev/dashi/Hardware1`,
+  ]);
+  expect(binds(sandboxPlan(manifest(["hardware.mice"]), PATHS).bwrap, "--ro-bind-try")).not.toContainEqual(["/sys/class/hwmon", "/sys/class/hwmon"]);
 });
 
 test("a named service: that bus, that name", () => {

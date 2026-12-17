@@ -145,6 +145,8 @@
       "!**/.output",
       "!**/generated",
       "!test/fixtures/ipc",
+      // Written by dashi-hardware's test (serde's layout), like the IPC fixtures.
+      "!data/fixtures/mx-master-3s/list.json",
       "!**/*.generated.ts",
       "!**/routeTree.gen.ts",
       "!bun.lock",

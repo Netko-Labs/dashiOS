@@ -7,6 +7,7 @@ mod ddc;
 mod fans;
 mod knobs;
 mod machine;
+mod mice;
 mod model;
 mod serve;
 mod slash;

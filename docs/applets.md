@@ -433,6 +433,7 @@ the authority; `packages/applet/manifest.schema.json` is the same for editors.
 | `hardware.fans` | Fans · Set fan curves · asks for your password each time | the above, and `SetFanCurve`, `ResetFanCurves` |
 | `hardware.tuning` | Tuning · Power limits and the Curve Optimizer · asks for your password | the above, and `Set`, `SetMany`, `SetCurveOptimizer`, `ConfirmTuning`, `ClearSavedTuning` |
 | `hardware.displays` | Displays · Change your monitor’s picture, input and sound | the system bus through the proxy, calling only dashi-hardware's `Displays` and `SetDisplay` and hearing `DisplaysChanged`: the external monitors' DDC/CI controls (docs/hardware.md, "Monitors"), and nothing of the machine (no sensors, no `Changed`); on the applets socket, the screens' modes ([Version 7](#version-7-the-screens)) |
+| `hardware.mice` | Mouse · Change your Logitech mouse’s speed, wheel and buttons | the system bus through the proxy, calling only dashi-hardware's `Mice.List`, `Mice.Set`, `Mice.SetButton` and `Mice.SwitchHost` and hearing `Mice.Changed`: a Logitech mouse's settings and button actions (docs/hardware.md, "Mice"; `@dashi/applet/mice`), never who drives the mice (`Drive`) nor its buttons' presses, and nothing of the machine |
 | `power.mode` | See and choose the power mode, Automatic included | nothing more: the shell answers it on the applets socket ([Version 4](#version-4-the-power-mode)) |
 | `controls` | Quick controls · Adds its tiles | nothing more: Dashi draws the tiles the manifest declares ([Version 5](#version-5-control-center)) |
 | `dbus.system:NAME`, `dbus.session:NAME` | Talk to NAME (known services by their names) | that bus through the proxy, talking only to NAME; `org.freedesktop.DBus`, systemd, logind, polkit, portals, secrets, and `dev.dashi.*` can't be named |
@@ -491,7 +492,7 @@ permissions need one, then bubblewrap with the arguments
   Wayland socket, its own applets socket (`/run/applet/socket/applets.sock`,
   `DASHI_APPLETS_SOCKET`), Bun and the Metal host read-only, the shell's Dark
   Mode file read-only;
-- with any `hardware.*` permission but `hardware.displays`, `/sys/class/hwmon` and
+- with any `hardware.*` permission but `hardware.displays` and `hardware.mice`, `/sys/class/hwmon` and
   `/sys/class/power_supply` read-only (the sensors);
 - the proxy's sockets and the folders, as its permissions say; nothing else.
   The proxy's sockets are in a folder of their own
