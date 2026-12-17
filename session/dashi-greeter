@@ -21,6 +21,8 @@ if [ -f "$base/share/dashi/greeter/src/main.tsx" ]; then
   comp=${DASHI_COMP:-$base/bin/dashi-comp}
   export DASHI_METAL_HOST="${DASHI_METAL_HOST:-$base/libexec/dashi/mirin-metal-host}"
   bun=${DASHI_BUN:-$base/libexec/dashi/bin/bun}
+  # The dashi-tv package is here: the login screen for a remote (packages/greeter/src/tv.ts).
+  if [ -e "$base/share/dashi/tv" ]; then export DASHI_GREETER_TV="${DASHI_GREETER_TV:-1}"; fi
 elif [ -f "$base/packages/greeter/src/main.tsx" ]; then
   greeter=$base/packages/greeter
   comp=${DASHI_COMP:-}

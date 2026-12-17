@@ -1,0 +1,51 @@
+[Unit]
+Description=Dashi's home tiles (a few things from Home Assistant, for the TV's login screen)
+Documentation=https://github.com/Netko-Labs/dashiOS/blob/main/docs/tv/design.md
+# The owner's file: without one there is no home to show.
+ConditionPathExists=/etc/dashi/home.json
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/libexec/dashi/bin/bun /usr/share/dashi/node_modules/@dashi/home/src/main.ts
+# The file is root's alone (it holds the hub's token): systemd reads it and hands it to this process, so neither the
+# login screen nor anyone signed in can.
+LoadCredential=home.json:/etc/dashi/home.json
+# A user of its own; its group may open the socket, and only the login screen's user is in it (sysusers.d/dashi-home.conf).
+User=dashi-home
+Group=dashi-home
+RuntimeDirectory=dashi-home
+RuntimeDirectoryMode=0750
+UMask=0007
+LimitCORE=0
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+DevicePolicy=closed
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectControlGroups=yes
+ProtectProc=invisible
+PrivateIPC=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RemoveIPC=yes
+LockPersonality=yes
+# No MemoryDenyWriteExecute: Bun compiles JavaScript as it runs.
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged
+Restart=on-failure
+RestartSec=10s
+
+[Install]
+WantedBy=multi-user.target

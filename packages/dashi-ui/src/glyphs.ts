@@ -73,3 +73,23 @@ export const EYE_OFF = svg(
 );
 /** A person with open arms: Accessibility (the lock's and the login's bead, D1164; Settings' pane). */
 export const ACCESS = svg(`<circle cx="8" cy="2.9" r="1.45" fill="#000"/>${stroke("M2.8 5.9l5.2 1 5.2-1M8 6.9v3.2M8 10.1l-2.4 4.1M8 10.1l2.4 4.1", 1.5)}`);
+
+/** The home, on the TV's login screen (tv/lib/tiles.tsx): a bulb, a plug, a thermometer, a cloud, a door ajar, a scene's sparks, something passing, a gauge. */
+export const BULB = svg(`${stroke("M5.9 10.4a4.4 4.4 0 1 1 4.2 0v1.2H5.9z", 1.4)}${stroke("M6.6 14h2.8", 1.4)}`);
+export const PLUG = svg(`${stroke("M5.6 2v3M10.4 2v3M8 11.4V14", 1.5)}<path d="M3.8 5.2h8.4v2.2a4.2 4 0 0 1-8.4 0z" fill="#000"/>`);
+export const THERMOMETER = svg(
+  `${stroke("M6.2 9V3.6a1.8 1.8 0 0 1 3.6 0V9a3.1 3.1 0 1 1-3.6 0z", 1.4)}<circle cx="8" cy="11.5" r="1.4" fill="#000"/>${stroke("M8 11V6.4", 1.3)}`,
+);
+export const CLOUD = svg(stroke("M4.6 12.5h6.9a2.9 2.9 0 0 0 .3-5.8 4 4 0 0 0-7.6 1A2.4 2.4 0 0 0 4.6 12.5z", 1.4));
+export const DOOR = svg(`${stroke("M2.2 13.8h11.6M4 13.8V2.4h8v11.4", 1.4)}<path d="M4 2.4l5 1.4v11.4L4 13.8z" fill="#000"/>`);
+export const SCENE = svg(
+  '<path d="M6.6 2.6c.5 3 1.4 3.9 4.4 4.4-3 .5-3.9 1.4-4.4 4.4-.5-3-1.4-3.9-4.4-4.4 3-.5 3.9-1.4 4.4-4.4zM12 9.6c.25 1.6.8 2.1 2.4 2.4-1.6.3-2.15.8-2.4 2.4-.25-1.6-.8-2.1-2.4-2.4 1.6-.3 2.15-.8 2.4-2.4z" fill="#000"/>',
+);
+export const MOVEMENT = svg(
+  `<circle cx="3.6" cy="8" r="1.7" fill="#000"/>${stroke("M7 5.2a4 4 0 0 1 0 5.6M9.6 3.4a6.6 6.6 0 0 1 0 9.2M12.2 1.8a9.4 9.4 0 0 1 0 12.4", 1.4)}`,
+);
+export const GAUGE = svg(`${stroke("M3.2 12.2a6 6 0 1 1 9.6 0", 1.5)}${stroke("M8 9.4l2.4-3", 1.5)}<circle cx="8" cy="9.4" r="1.2" fill="#000"/>`);
+/** Two sizes of one letter: text size. */
+export const TEXT_SIZE = svg(`${stroke("M1.6 12.6L5.2 3.4l3.6 9.2M2.9 9.6h4.6", 1.5)}${stroke("M10 12.6l2.2-5.4 2.2 5.4M10.8 10.9h2.8", 1.3)}`);
+/** A disc half filled: contrast. */
+export const CONTRAST = svg(`<circle cx="8" cy="8" r="5.8" stroke="#000" stroke-width="1.4" fill="none"/><path d="M8 2.2a5.8 5.8 0 0 1 0 11.6z" fill="#000"/>`);

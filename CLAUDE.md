@@ -137,6 +137,7 @@ the same change.
   model database is `data/models/`, a captured laptop `data/fixtures/`.
 - `crates/dashi-secretd` - the vault (`docs/secrets.md`): secrets agents can use but never read, its PAM helper, and the Secret Service bridge.
 - `crates/dashi-voice` - Dashi's voice (`docs/voice.md`): speech to text and text to speech on this machine, a user service on a socket; its models are fetched, never packaged.
+- `crates/dashi-remote` - a paired Siri Remote's buttons as keys (`docs/tv/design.md`, "The remote"): a system service, for Dashi on a TV.
 - `crates/dashi-icons` - the build tool that bakes Dashi's icons (`packages/shell/icons/*.dashicon`) into the installed
   icon theme, hicolor's PNGs, with resvg as the Metal host draws them; `spin/build-rpms` runs it, nothing ships it.
 - `crates/dashi-term` - the terminal engine on libghostty-vt; a Cargo workspace of its own
@@ -145,7 +146,9 @@ the same change.
   (`src/main.tsx`), system services, first-party apps (`apps/*`, on `apps/kit`),
   and Dashi's Helium extension (`browser-extension/`, docs/actions.md "Websites").
 - `packages/greeter` - `@dashi/greeter`: the login screen, greetd's greeter.
-- `packages/dashi-ui` - `@dashi/ui`: Dashi's own components and palettes.
+- `packages/dashi-ui` - `@dashi/ui`: Dashi's own components and palettes; the TV's login screen is `@dashi/ui/tv`.
+- `packages/home` - `@dashi/home`: the home's tiles from Home Assistant, a system service and its client
+  (`docs/tv/design.md`, "The home").
 - `packages/applet` - `@dashi/applet`: the applet SDK (client, popovers, manifest,
   packages, signatures, the `dashi-applet` CLI; `docs/applets.md`).
 - `packages/shape` - `@dashi/shape`: the one parser for outside data (a shape is

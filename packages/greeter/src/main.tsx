@@ -19,9 +19,10 @@ import { metalHost } from "./paths.ts";
 import { power } from "./power.ts";
 import { mainScreen, type Screen, watchScreens } from "./screens.ts";
 import { commandFor, loadSessions } from "./sessions.ts";
+import type { LoginStore } from "./sign-in.ts";
 import { isTv, TV_TEXT_SIZE } from "./tv.ts";
 import { loadUsers } from "./users.ts";
-import { Backdrop, Greeter, type LoginStore } from "./view.tsx";
+import { Backdrop, Greeter } from "./view.tsx";
 
 process.on("unhandledRejection", (reason) => console.error("dashi-greeter: unhandled rejection:", reason));
 
@@ -87,9 +88,14 @@ function surfaceOn(output: string | undefined, keyboard: boolean): NativeHostTra
 const tv = isTv();
 // Accessibility's bead (D1164): what it turns on is the login screen's own, for as long as it shows.
 const access = new LoginAccess(tv ? TV_TEXT_SIZE : undefined).connect();
-const greeter = (
-  <Greeter users={users} sessions={sessions} initialUser={initialUser} initialSession={initialSession} login={store} onPower={power} access={access} tv={tv} />
-);
+const signIn = { users, initialUser, initialSession, login: store };
+const greeter = tv ? await tvGreeter() : <Greeter {...signIn} sessions={sessions} onPower={power} access={access} />;
+
+/** The TV's form, loaded only there: a desktop's login screen has no use for it. */
+async function tvGreeter(): Promise<ReactElement> {
+  const [{ TvGreeter }, { connectHome }] = await Promise.all([import("./tv-view.tsx"), import("@dashi/home")]);
+  return <TvGreeter {...signIn} home={connectHome()} onPower={power} access={access} />;
+}
 
 /** A surface and the tree on it; closing ends the host. */
 interface Shown {

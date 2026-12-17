@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Dashi's Metal components: Dashi's look, painted with its palettes, on @mirinjs/metal-ui's behaviors.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./tv": "./src/tv/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p ."

@@ -14479,7 +14479,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Date** 2026-12-17, branch `spin/smart-display`. The owner asked that a
   remote be enough to sign in, in place of starting straight into a TV user.
 - **Choice** With `DASHI_GREETER_TV=1` the login screen is laid out 540
-  points tall and shows keys (`sign-in/lib/keys.tsx`) worked by the four
+  points tall and shows keys (`tv/lib/keys.tsx`) worked by the four
   directions, Return and Esc. They type the account's password into the same
   field, and PAM checks it as ever. No second code.
 - **Why** A PIN would be a second secret to store, limit and recover, and
@@ -14487,3 +14487,46 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** The ring shows the room which letters are chosen, and a long
   password is slow. Accents are not on the keys.
 - **Undo** Unset the variable; the desktop's login screen never changed.
+
+### D1701. [smart-display] The remote's buttons are keys from a keyboard that has thirteen
+
+- **Date** 2026-12-17, branch `spin/smart-display`.
+- **Choice** `dashi-remote` asks BlueZ for the button reports of a paired,
+  trusted Siri Remote and presses keys on a uinput keyboard made with those
+  thirteen keys. Power is `KEY_DISPLAY_OFF`, never `KEY_POWER`. A report
+  counts only when its sender owns `org.bluez`.
+- **Why** Keys reach the login screen, the shell and every app alike, with
+  no new protocol. zbus matches a sender by name without checking who owns
+  it, so any program on the system bus could have pressed keys otherwise.
+- **Cost** A service that can press keys at the login screen: its user may
+  open `/dev/uinput`, and nothing else has that group.
+- **Undo** Remove the package; the remote goes back to doing nothing.
+
+### D1702. [smart-display] A TV's login screen is its own, not the desktop's with keys on it
+
+- **Date** 2026-12-17, branch `spin/smart-display`. The owner asked for a
+  login that is more of a TV and more of a home.
+- **Choice** `TvLogin` (`@dashi/ui/tv`) in three scenes: a clock and the
+  home, who is here, the keys (docs/tv/design.md, "Signing in"). One ring,
+  moved by the component itself, not the host's focus. `LoginScreen` is as it
+  was before D1700's keys. The ring is 3 points, the desktop's 2.
+- **Why** The desktop's corners (power, Accessibility) can't be reached with
+  four directions, and a screen on all day should be worth looking at.
+- **Cost** Two login screens; they share the field's rules, the faces and the
+  greeter's `useSignIn`. Directional focus moves to mirin with step 4, and
+  this should use it then.
+- **Undo** Render `LoginScreen` on a TV too.
+
+### D1703. [smart-display] Lights may be worked before anyone signs in; locks, never
+
+- **Date** 2026-12-17, branch `spin/smart-display`.
+- **Choice** The login screen shows what `/etc/dashi/home.json` lists.
+  Lights and scenes work from it; plugs, fans and helpers only where the file
+  says so; locks, doors, covers and heating only tell. Home Assistant first,
+  over its own WebSocket, from a service of its own that keeps the token.
+- **Why** Whoever holds the remote is in the room and could use the wall's
+  switch. Anything can hang on a plug, and a lock guards the house.
+- **Cost** Anyone in the room reads what is listed. Home Assistant's tokens
+  can't be narrowed to a few entities, so the service holds one that could do
+  more; it asks for nothing but toggles and scenes.
+- **Undo** `"control": false`, or remove the file.

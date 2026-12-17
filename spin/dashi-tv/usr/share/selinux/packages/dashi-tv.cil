@@ -1,0 +1,15 @@
+; dashi-tv: the login screen reads the home's tiles (docs/tv/design.md). greetd
+; runs it in xdm_t, which may not write to the generic var_run_t; the tiles'
+; runtime directory gets a type of its own (as the vault's, dashi-secretd.cil),
+; and xdm_t may reach its socket and nothing else of it.
+(type dashi_home_run_t)
+(roletype object_r dashi_home_run_t)
+(typeattributeset file_type (dashi_home_run_t))
+(typeattributeset non_security_file_type (dashi_home_run_t))
+(typeattributeset non_auth_file_type (dashi_home_run_t))
+(filecon "/run/dashi-home(/.*)?" any (system_u object_r dashi_home_run_t ((s0) (s0))))
+; systemd (init_t) makes the directory when the service starts and takes it away after.
+(allow init_t dashi_home_run_t (dir (create getattr setattr open read search write add_name remove_name rmdir relabelfrom relabelto)))
+(allow init_t dashi_home_run_t (sock_file (getattr setattr unlink relabelfrom relabelto)))
+(allow xdm_t dashi_home_run_t (dir (search getattr)))
+(allow xdm_t dashi_home_run_t (sock_file (write getattr open)))

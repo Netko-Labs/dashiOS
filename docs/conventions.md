@@ -146,6 +146,7 @@ crates/
   dashi-hardware/   the privileged hardware helper (docs/hardware.md)
   dashi-secretd/    the vault, its PAM helper and the Secret Service bridge (docs/secrets.md)
   dashi-voice/      Dashi's voice: speech to text and text to speech on this machine (docs/voice.md)
+  dashi-remote/     a paired Siri Remote's buttons as keys, for a TV (docs/tv/design.md)
   dashi-icons/      the icons baked into the installed icon theme by resvg (spin/build-rpms; never shipped)
   dashi-term/       the terminal engine on libghostty-vt; a Cargo workspace of its own
 packages/
@@ -158,6 +159,7 @@ packages/
     browser-extension/ Dashi's Helium extension
   greeter/          @dashi/greeter: the login screen (greetd's greeter)
   dashi-ui/         @dashi/ui: Dashi's own components and palettes
+  home/             @dashi/home: the home's tiles from Home Assistant, for a TV's login screen (docs/tv/design.md)
   applet/           @dashi/applet: the applet SDK and the dashi-applet CLI (docs/applets.md)
   shape/            @dashi/shape: the one parser for outside data (shapes: parser, type, JSON Schema)
 data/

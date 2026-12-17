@@ -160,7 +160,7 @@ complete packets with libopus, drop tails, cancel on gaps. Check that other apps
 - BlueZ's hidraw node appears after the services resolve and carries no vendor or product (HID_ID 0005:0:0). Its
   first run was not read; in the second it stayed silent while GATT delivered, so input is read over GATT.
 
-Not tested: waking after idle, a restart, competition with an Apple TV.
+Not tested: waking after idle, a restart, competition with an Apple TV. The link stayed up for over an hour with nothing pressed (the same day).
 
 ## Owner bench, in decision order
 

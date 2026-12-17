@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { formatTime } from "../src/clock.ts";
 import { memoryPath, parseLast } from "../src/memory.ts";
 import { commandFor, orderSessions, parseSession, splitExec } from "../src/sessions.ts";
+import { hintFor } from "../src/sign-in.ts";
 import { parseUsers, uidRange } from "../src/users.ts";
-import { hintFor } from "../src/view.tsx";
 
 describe("users", () => {
   const passwd = [

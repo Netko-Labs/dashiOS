@@ -1,18 +1,17 @@
 /**
- * Signing in with four directions and a button (a TV's remote): where the ring is among the keys on screen, what a
- * direction does to it and what choosing a key types. Pure; `keys.tsx` draws it.
+ * The keys on a TV's login screen: where the ring is among them, what a direction does to it and what choosing a key
+ * types. Pure; `keys.tsx` draws it.
  *
  * Ten columns: the digits, then three rows of letters (or marks, the other page), then five wide keys. A direction
- * stops at the edge. Left of the keys are the people, when there are more than one.
+ * stops at the edge.
  */
 
-export type KeysDirection = "up" | "down" | "left" | "right";
+import type { Direction, Edit } from "./types.ts";
+
 export type KeysPage = "letters" | "marks";
 export type WideKey = "shift" | "page" | "space" | "erase" | "submit";
 
 export interface KeysState {
-  /** Who signs in has the ring: their place in the list; null: the keys have it. */
-  person: number | null;
   row: number;
   /** 0 to 9; a wide key holds two. */
   column: number;
@@ -20,9 +19,6 @@ export interface KeysState {
   /** The next letter is a capital. */
   shift: boolean;
 }
-
-/** What choosing does, for the host. */
-export type KeysEdit = { kind: "type"; text: string } | { kind: "erase" } | { kind: "submit" } | { kind: "person"; index: number };
 
 const DIGITS = "1234567890";
 /** Every printable ASCII character is on one page or the other, and two currencies. */
@@ -39,7 +35,7 @@ const LAST_COLUMN = DIGITS.length - 1;
 export const WIDE_ROW = CHARACTERS.letters.length;
 
 /** The ring on the first letter. */
-export const KEYS_START: KeysState = { person: null, row: 1, column: 0, page: "letters", shift: false };
+export const KEYS_START: KeysState = { row: 1, column: 0, page: "letters", shift: false };
 
 /** The page's rows as they read now (capitals with shift). */
 export function keyRows({ page, shift }: KeysState): string[][] {
@@ -49,30 +45,25 @@ export function keyRows({ page, shift }: KeysState): string[][] {
 /** The wide key under a column. */
 export const wideAt = (column: number): number => Math.floor(column / WIDE);
 
+/** The wide key the ring is on, if it is on one. */
+export const wideKeyOf = (state: KeysState): WideKey | undefined => (state.row === WIDE_ROW ? WIDE_KEYS[wideAt(state.column)] : undefined);
+
 /** The ring on Sign In: where typing on a real keyboard leaves it, so Return signs in. */
-export const onSubmit = (state: KeysState): KeysState => ({ ...state, person: null, row: WIDE_ROW, column: WIDE_KEYS.indexOf("submit") * WIDE });
+export const onSubmit = (state: KeysState): KeysState => ({ ...state, row: WIDE_ROW, column: WIDE_KEYS.indexOf("submit") * WIDE });
 
-const clamp = (value: number, last: number): number => Math.min(last, Math.max(0, value));
-
-/** One step of the ring. `people`: how many are in the list; `chosen`: the one signing in. */
-export function moveKeys(state: KeysState, direction: KeysDirection, people: number, chosen: number): KeysState {
+/** One step of the ring. */
+export function moveKeys(state: KeysState, direction: Direction): KeysState {
   const step = direction === "up" || direction === "left" ? -1 : 1;
-  if (state.person !== null) {
-    if (direction === "right") return { ...state, person: null };
-    return direction === "left" ? state : { ...state, person: clamp(state.person + step, people - 1) };
-  }
-  if (direction === "up" || direction === "down") return { ...state, row: clamp(state.row + step, WIDE_ROW) };
+  if (direction === "up" || direction === "down") return { ...state, row: Math.min(WIDE_ROW, Math.max(0, state.row + step)) };
   const wide = state.row === WIDE_ROW;
   const from = wide ? wideAt(state.column) * WIDE : state.column;
   const to = from + step * (wide ? WIDE : 1);
-  if (to < 0) return people > 1 ? { ...state, person: clamp(chosen, people - 1) } : state;
-  return to > LAST_COLUMN ? state : { ...state, column: to };
+  return to < 0 || to > LAST_COLUMN ? state : { ...state, column: to };
 }
 
-/** The key under the ring, chosen: the state after it and what the host does, if anything. */
-export function chooseKey(state: KeysState): { state: KeysState; edit: KeysEdit | null } {
-  if (state.person !== null) return { state: KEYS_START, edit: { kind: "person", index: state.person } };
-  if (state.row === WIDE_ROW) return chooseWide(state, WIDE_KEYS[wideAt(state.column)]);
+/** The key under the ring, chosen: the state after it and what it does to the field, if anything. */
+export function chooseKey(state: KeysState): { state: KeysState; edit: Edit | null } {
+  if (state.row === WIDE_ROW) return chooseWide(state, wideKeyOf(state));
   const text = keyRows(state)[state.row]?.[state.column];
   if (text === undefined) return { state, edit: null };
   // Shift is for one letter; a digit leaves it on.
@@ -80,7 +71,7 @@ export function chooseKey(state: KeysState): { state: KeysState; edit: KeysEdit 
   return { state: spent ? { ...state, shift: false } : state, edit: { kind: "type", text } };
 }
 
-function chooseWide(state: KeysState, key: WideKey | undefined): { state: KeysState; edit: KeysEdit | null } {
+function chooseWide(state: KeysState, key: WideKey | undefined): { state: KeysState; edit: Edit | null } {
   switch (key) {
     case "shift":
       return { state: { ...state, page: "letters", shift: !state.shift }, edit: null };

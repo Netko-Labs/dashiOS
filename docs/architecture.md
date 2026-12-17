@@ -35,9 +35,11 @@ systemd --user
   login screen: greetd runs it in its own `dashi-comp`; it logs the person in
   through greetd's IPC (PAM stays greetd's), starts the session they pick,
   and ends its compositor so greetd can hand over the screen. 0.1.0 borrowed
-  SDDM in Weston's kiosk shell instead. With `DASHI_GREETER_TV=1` it is a
-  TV's: laid out 540 points tall, with keys on the screen, so a remote's
-  directions, button and Back sign in (`docs/tv/design.md`, D1700).
+  SDDM in Weston's kiosk shell instead. With the `dashi-tv` package
+  (`/usr/share/dashi/tv`, or `DASHI_GREETER_TV=1`) it is a TV's
+  (`src/tv-view.tsx`, `@dashi/ui/tv`): laid out 540 points tall and worked
+  with a remote's directions, Center and Back (`docs/tv/design.md`, D1700,
+  D1702).
 - **dashi-session** (`session/dashi-session`) sets the environment (toolkits,
   locale, Flatpak exports, the user bus) and replaces itself with the
   compositor. Paths come from where it lives: an install prefix or a checkout.
@@ -113,6 +115,14 @@ systemd --user
   agent's cgroup. **dashi-secret-bridge** (a user unit the supervisor starts)
   serves it to apps as the Secret Service and the portal's Secret; without
   the vault, the supervisor starts gnome-keyring as before.
+- **dashi-remote** (`crates/dashi-remote`, `docs/tv/design.md`) is a system
+  service with its own user: it hears a paired Siri Remote's buttons through
+  BlueZ and presses keys on a virtual keyboard that has thirteen keys and no
+  others (D1701). It runs from boot, so the login screen has it.
+- **dashi-home** (`packages/home`, `docs/tv/design.md`) is a system service
+  with its own user: it alone holds the Home Assistant token, and gives the
+  TV's login screen the few tiles `/etc/dashi/home.json` names, over
+  `/run/dashi-home/home.sock` (D1703).
 - **dashi-voice** (`crates/dashi-voice`, `docs/voice.md`) is Dashi's voice:
   a user service, socket-activated on `$XDG_RUNTIME_DIR/dashi-voice.sock`
   (`dashi-voice.socket`, wanted by `dashi-session.target`). It hears the
@@ -364,6 +374,8 @@ decisions.md D1520 to D1529.
 | shell → permission store | D-Bus session bus: `org.freedesktop.impl.portal.PermissionStore` (Lookup, List, DeletePermission; `Changed`) | `src/privacy/` |
 | shell → screen recorder | wf-recorder, spawned while recording (⇧❖5, `record_screen`); allowed screencopy only then (`screencopy-clients`) | `src/recorder/` |
 | PAM, bridge, shell ↔ vault | `/run/dashi-secretd/socket`, newline JSON; callers checked by uid and cgroup | `docs/secrets.md` |
+| login screen ↔ the home | `/run/dashi-home/home.sock`, newline JSON: the whole picture out, a tile's id in; the greeter's user only | `packages/home/src/protocol.ts` |
+| dashi-remote → the compositor | a uinput keyboard, "Dashi Remote", read by libinput as any other | `crates/dashi-remote/src/buttons.rs` |
 | shell ↔ voice | `$XDG_RUNTIME_DIR/dashi-voice.sock`, newline JSON (requests, replies, events); callers checked by uid and cgroup | `docs/voice.md` |
 | app ↔ vault | D-Bus session bus: `org.freedesktop.secrets`, `org.freedesktop.impl.portal.Secret` (dashi-secret-bridge) | `docs/secrets.md` |
 | dashi-agent ↔ shell, token proxy | `$XDG_RUNTIME_DIR/dashi-tokens.sock`, one JSON line each way, held while the agent runs; then the sandbox's CONNECTs on its own `proxy.sock` | `docs/secrets.md` |
@@ -388,6 +400,8 @@ decisions.md D1520 to D1529.
 | `/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.dashi.service`, `/usr/lib/systemd/user/dashi-portal.service` | `session/` |
 | `/usr/libexec/dashi/dashi-secretd`, `dashi-secretd-pam`, `dashi-secret-bridge` | `crates/dashi-secretd` |
 | `/usr/libexec/dashi/dashi-voice`, `/usr/lib/systemd/user/dashi-voice.socket`, `dashi-voice.service` | `crates/dashi-voice`, `spin/dashi-voice/` |
+| `/usr/libexec/dashi/dashi-remote` | `crates/dashi-remote` |
+| `/usr/share/dashi/tv`, `/usr/lib/systemd/system/dashi-home.service` | `spin/rpm/dashi-tv.spec`, `spin/dashi-tv/` |
 | `/usr/share/dashi/greeter/` | `packages/greeter` (with its `node_modules`) |
 | `/etc/greetd/config.toml` | `spin/dashi-greeter/` |
 | `/usr/bin/dashi-comp` | `crates/dashi-comp` |

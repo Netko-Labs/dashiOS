@@ -53,7 +53,8 @@ On 2026-12-17 the A2854 paired here, and all thirteen buttons, touch and voice f
 command (`notes/remote.md`). Waking after an idle hour is *to prove*.
 
 **`dashi-remote`**, a small Rust system service, reads the paired remote across login and session
-changes. It splits what it reads:
+changes (D1701; the buttons are built, touch is not). It listens only to a remote that is paired and trusted, and
+only to BlueZ's own word for it. It splits what it reads:
 
 - **Clicks** become real key presses, from a virtual keyboard that can send only a fixed
   list of keys. They work in every app and in the login screen, with no round trip through the
@@ -85,19 +86,51 @@ nothing else. Back and Home never approve anything.
 three pictured buttons to be sure it is yours. If the remote is lost, a restart offers a
 replacement, guarded by a recovery code. *To prove* before anyone relies on it.
 
-**Signing in** (D1700, built). Signing in takes the remote and nothing else. The login screen is the
-desktop's, laid out 540 points tall with its words at Large, and the keys are on it: digits, an
-alphabet, and Shift, symbols, Space, Erase and Sign In. The directions move the ring and stop at the
-edge, Center chooses, Back takes the last character away. Left of the keys are the people, when there
-are more than one. It is the account's own password: no second code to keep or to guess. A keyboard
-still works, and Return then signs in. `DASHI_GREETER_TV=1` turns it on.
+**Signing in** (D1700, D1702, built). The remote is enough, and a keyboard still works. Three scenes over one
+print, one press apart; Back goes the other way.
 
-- The ring shows the room which letters are chosen. A short password of digits is quickest, and the
-  weakest.
-- Accents and other alphabets are not on the keys. Accessibility, power and the choice of session still
-  need a pointer or a keyboard; they wait for directional focus (step 4).
-- The remote itself does not reach the login screen until `dashi-remote` (step 2). It was checked in the
-  VM with the keys the remote will send.
+1. **At rest:** the print sharp, the date and a 112-point clock on its quiet side, up to four tiles that only
+   tell, "Press any button to sign in". The words move a few points every minute, for OLED screens. The press
+   that wakes it does nothing else.
+2. **Welcome home:** a row of faces, five at a time; the home's tiles; Text size, Contrast, Restart and Shut
+   Down (the last two on a second press within three seconds). Up and Down go to what is nearest. A tile that
+   can't be worked has no ground and the ring passes it by.
+3. **The keys:** digits, an alphabet, and Shift, symbols, Space, Erase and Sign In. Center chooses; held, it
+   repeats Erase alone. Back takes the last character away, and from an empty field goes back to the faces.
+   After a wrong password the ring is at "a" again.
+
+A minute without a key goes back to rest and forgets what was typed. Letters from a real keyboard start the
+password from any scene, and Return then signs in. The `dashi-tv` package turns all this on; the desktop's login
+screen is untouched.
+
+- It is the account's own password: no second code to keep or to guess. The ring shows the room which letters
+  are chosen. A short password of digits is quickest, and the weakest.
+- Accents and other alphabets are not on the keys. The choice of session isn't either: the last one used starts.
+- Pairing a remote from the login screen is not built: pair it once with `bluetoothctl` (pair, then trust).
+- What follows is the desktop, which a remote can't work yet (step 4).
+
+**The home** (D1703, built). `dashi-home` shows a few things from Home Assistant on the login screen, and works
+some of them before anyone signs in. `/etc/dashi/home.json`, root's alone (mode 0600), says which; restart the
+service after changing it:
+
+```json
+{
+  "url": "http://homeassistant.local:8123",
+  "token": "a long-lived access token (Home Assistant: your profile, Security)",
+  "show": [
+    { "entity": "light.sofa", "name": "Sofa lamp" },
+    { "entity": "switch.coffee", "control": true },
+    { "entity": "climate.living_room" },
+    { "entity": "lock.front_door" }
+  ]
+}
+```
+
+The first five are shown. Lights and scenes can be worked, like the switch on the wall (`"control": false` stops
+that). A plug, a fan or a helper only with `"control": true`. Locks, doors, covers and heating only tell, whatever
+the file says. People, alarms and cameras are never shown. The token stays in the service: the login screen gets
+names and states. With the hub not answering, the tiles say so rather than what was last true. Without the file
+there are no tiles.
 
 **Voice** starts with the C920's microphone, through `dashi-voice`, and only while Siri is held. The
 remote's own microphone comes later, once its audio arrives whole.
@@ -171,7 +204,7 @@ Each step is shown on the TV before the next starts. The risky ones are first.
 | --- | --- | --- | --- |
 | 0 | Bench the remote (`bench/remote.py`, then `notes/remote.md`, "Owner bench") | S | Buttons and touch arrive, and come back after an hour idle |
 | 1 | `dashi` installs and shows a picture on ARM; an ARM VM for tests (the VM is done) | L | The login screen is on the TV |
-| 2 | `dashi-remote`, pairing in the login screen | L | Cold start to a test grid with only the remote |
+| 2 | `dashi-remote` (its buttons are done), pairing in the login screen | L | Cold start to a test grid with only the remote |
 | 3 | Playback | L | A 4K film for an hour, with captions, dropped frames counted |
 | 4 | The TV session: directional focus, Home, Ambient | L | Home, a long row, a sheet, and back to the same item |
 | 5 | Library, Now playing, Jellyfin, Control Center, search | L | Find and resume a film without a keyboard |
@@ -196,6 +229,7 @@ Reversible choices are made above. These are the owner's (`docs/decisions.md`, P
 
 1. **The promise:** a home display with your own media, not a streaming box.
 2. **Login.** Decided 2026-12-17: people sign in, with the remote ("Signing in", above).
+   Whether lights may be worked before anyone does is also yours: yes, for those you list.
 3. **TV power:** buy a USB CEC adapter, reinstall with newer firmware, or use the TV's own remote.
 4. **The button table,** Home's hold and double press above all.
 5. **Children:** limits are only advice until each child has a separate account.
