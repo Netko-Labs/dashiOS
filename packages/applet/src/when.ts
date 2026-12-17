@@ -9,7 +9,9 @@
  * `vendor`, `product`, `board`, `family` are DMI's sys_vendor, product_name,
  * board_name and product_family; `laptop` is the chassis; `hardware` lists
  * what dashi-hardware must report (a knob name from docs/hardware.md, or
- * `fan-curves`, `slash`, `aura`, `keyboard-light`, `curve-optimizer`).
+ * `fan-curves`, `slash`, `aura`, `keyboard-light`, `curve-optimizer`);
+ * `monitor` is a connected external monitor's make, as dashi-hardware's
+ * `Displays()` reads it from the EDID ("ASUS").
  */
 
 import { isRefusal, list, optionalBoolean, type Refusal, record, refuse, text } from "@dashi/shape/kit";
@@ -21,6 +23,8 @@ export interface When {
   family?: string[];
   laptop?: boolean;
   hardware?: string[];
+  /** A connected monitor's make: any of them, on any monitor. */
+  monitor?: string[];
 }
 
 /** What is known about this machine; a field left out is unknown, and a condition on it does not hold. */
@@ -32,6 +36,8 @@ export interface Machine {
   laptop?: boolean;
   /** What dashi-hardware reported; absent when it isn't running. */
   hardware?: readonly string[];
+  /** The makes of the external monitors connected now (dashi-hardware's `Displays()`); absent when it isn't running. */
+  monitors?: readonly string[];
 }
 
 const TEXT_KEYS = ["vendor", "product", "board", "family"] as const;
@@ -47,7 +53,7 @@ function patterns(value: unknown, what: string): string[] | Refusal {
 }
 
 export function parseWhen(value: unknown): When | Refusal {
-  const fields = record(value, "when", [...TEXT_KEYS, "laptop", "hardware"]);
+  const fields = record(value, "when", [...TEXT_KEYS, "laptop", "hardware", "monitor"]);
   if (isRefusal(fields)) return fields;
   const when: When = {};
   for (const key of TEXT_KEYS) {
@@ -55,6 +61,11 @@ export function parseWhen(value: unknown): When | Refusal {
     const given = patterns(fields[key], `when.${key}`);
     if (isRefusal(given)) return given;
     when[key] = given;
+  }
+  if (fields.monitor !== undefined) {
+    const monitor = patterns(fields.monitor, "when.monitor");
+    if (isRefusal(monitor)) return monitor;
+    when.monitor = monitor;
   }
   const laptop = optionalBoolean(fields.laptop, "when.laptop");
   if (isRefusal(laptop)) return laptop;
@@ -83,6 +94,7 @@ export function fits(when: When | undefined, machine: Machine): boolean {
   }
   if (when.laptop !== undefined && machine.laptop !== when.laptop) return false;
   if (when.hardware && !when.hardware.every((name) => machine.hardware?.includes(name))) return false;
+  if (when.monitor && !when.monitor.some((pattern) => machine.monitors?.some((make) => matches(pattern, make)))) return false;
   return true;
 }
 
@@ -95,5 +107,6 @@ export function describeWhen(when: When | undefined): string {
   if (when.laptop === true) parts.push(parts.length > 0 ? "laptops" : "Laptops");
   if (when.laptop === false) parts.push(parts.length > 0 ? "desktops" : "Desktops");
   if (when.hardware) parts.push(`with ${when.hardware.join(", ")}`);
+  if (when.monitor) parts.push(`${parts.length > 0 ? "with " : ""}${when.monitor.map((each) => each.replace(/\*$/, "…")).join(" or ")} monitors`);
   return parts.length > 0 ? parts.join(" ") : "Any computer";
 }

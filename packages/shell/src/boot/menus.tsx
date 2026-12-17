@@ -214,6 +214,7 @@ export function startBarMenus(needs: MenusNeeds): BarMenus {
     arranger: needs.arranging.arranger,
     ...(needs.desktops.spaces ? { desktops: needs.desktops.spaces.controller } : {}),
     system: system.system.store,
+    screens: system.system.monitors,
     brightnessChanged: system.system.brightnessChanged,
     notifications: needs.notifications.store,
     wifi: needs.radios.wifi,

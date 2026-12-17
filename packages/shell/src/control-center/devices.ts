@@ -24,6 +24,16 @@ import { VolumeFollow } from "../system/volume-follow.ts";
 import { latestWins } from "./lib/coalesce.ts";
 import { bluetoothRadio, nmcliRadio, type Radio } from "./radios.ts";
 
+/** A screen Dashi can dim: the built-in one (its backlight, id "built-in") or a monitor over DDC/CI (its connector). */
+export interface DimmableScreen {
+  id: string;
+  name: string;
+  level: number;
+}
+
+/** The built-in screen's id among the dimmable ones, and its name. */
+export const BUILT_IN = { id: "built-in", name: "Built-in" } as const;
+
 export interface Devices {
   /** The Wi-Fi radio; null when NetworkManager cannot be asked. */
   wifi: boolean | null;

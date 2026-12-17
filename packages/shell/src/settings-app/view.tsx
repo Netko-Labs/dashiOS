@@ -91,7 +91,8 @@ const AGAIN = "Log out and in again to start it.";
 
 function Displays({ ctx }: { ctx: PaneContext }) {
   const { screens, settings, services } = ctx;
-  return <DisplaysPane screens={screens} settings={settings} laptop={services.laptop} refresh={services.refresh} devices={services.devices} />;
+  const { laptop, refresh, devices, screens: lights } = services;
+  return <DisplaysPane screens={screens} settings={settings} laptop={laptop} refresh={refresh} devices={devices} lights={lights ?? null} />;
 }
 
 function Keyboard({ ctx }: { ctx: PaneContext }) {

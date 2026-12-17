@@ -1,7 +1,7 @@
 /**
  * Control Center's Display and Focus pages (design.html CC-5, CC-6; decisions.md D765, D785), grown out
- * of their tiles as every page is (page-parts.tsx). Display: the screen's brightness as the flat slider,
- * Night Shift and Dark as rows with switches, Displays Settings…. Focus: for how long, each choice saying
+ * of their tiles as every page is (page-parts.tsx). Display: a flat slider for each screen Dashi can dim
+ * (the built-in one's backlight, a monitor's over DDC/CI), the one it opened on first, Night Shift and Dark as rows with switches, Displays Settings…. Focus: for how long, each choice saying
  * until when, the one in effect on; what Focus holds back; Notifications Settings….
  */
 
@@ -11,11 +11,13 @@ import { useFlags } from "../../shared/control-center/index.ts";
 import { glyph } from "../../shared/inks/index.ts";
 import { useClockPrefs } from "../../shared/time/index.ts";
 import { type ControlSnapshot, percentText } from "../catalog.ts";
+import { BUILT_IN, type DimmableScreen } from "../devices.ts";
 import { chooseFocus, type FocusChoice, focusChoices, focusChosen, focusDetail, untilWords } from "../focus.ts";
 import { CONTRAST, MOON, SUNSET } from "../glyphs.ts";
 import { GRID } from "../layout.ts";
 import { PAGE_ROW, PageBody, PageFoot, PageHeader, PageNote, PageRow } from "../page-parts.tsx";
 import type { ControlCenterProps } from "../panel.tsx";
+import { setScreenLevel } from "./control-actions.ts";
 
 /** The page's inner width: the panel less its padding. */
 const INNER = GRID.width - 2 * GRID.padding;
@@ -23,23 +25,33 @@ const INNER = GRID.width - 2 * GRID.padding;
 /** What Focus holds back, in one line (CC-6). */
 export const FOCUS_NOTE = "Banners wait in the area. Agents’ questions still ask.";
 
-/** The screen Dashi can dim: the built-in one (the backlight's). */
-const BUILT_IN = "Built-in";
-
 export function DisplayPage({ props, snapshot, onBack }: { props: ControlCenterProps; snapshot: ControlSnapshot; onBack: () => void }) {
-  const { devices, flags } = props;
+  const { flags } = props;
   const level = snapshot.brightness;
+  // Every screen Dashi can dim, the one it opened on first (CC-5); without monitors, the built-in screen alone.
+  const screens: readonly DimmableScreen[] = snapshot.screens ?? (level === null ? [] : [{ ...BUILT_IN, level }]);
+  const here = screens[0];
   return (
     <>
-      <PageHeader testID="display-header" title="Display" detail={level === null ? null : `${BUILT_IN} · ${percentText(level)}`} on={false} onBack={onBack} />
+      <PageHeader testID="display-header" title="Display" detail={here ? `${here.name} · ${percentText(here.level)}` : null} on={false} onBack={onBack} />
       <PageBody>
-        {level !== null && (
+        {screens.map((screen, index) => (
           <SliderTile
-            look={{ testID: "display-brightness", title: "Brightness", glyph: SUN, level, value: percentText(level), width: INNER, height: PAGE_ROW.height }}
+            key={screen.id}
+            look={{
+              testID: index === 0 ? "display-brightness" : `display-brightness:${screen.id}`,
+              // One screen: "Brightness", as before; several: each by its name.
+              title: screens.length > 1 ? screen.name : "Brightness",
+              glyph: SUN,
+              level: screen.level,
+              value: percentText(screen.level),
+              width: INNER,
+              height: PAGE_ROW.height,
+            }}
             standing={false}
-            onLevel={(next) => devices.setBrightnessLevel(next)}
+            onLevel={(next) => setScreenLevel(props, screen.id, next)}
           />
-        )}
+        ))}
         <PageRow
           testID="display-night"
           label="Night Shift"

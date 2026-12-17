@@ -11,7 +11,8 @@
  *                    fetch finds through HTTPS_PROXY, and the certificates for TLS
  *   notifications    the session bus, through xdg-dbus-proxy, talking only to org.freedesktop.Notifications
  *   hardware.*       the system bus, through xdg-dbus-proxy, calling only dashi-hardware's methods for that
- *                    scope (docs/hardware.md); dashi-hardware's polkit actions still decide; never /sys writes
+ *                    scope (docs/hardware.md); dashi-hardware's polkit actions still decide; never /sys writes;
+ *                    hardware.displays reaches the monitors alone (Displays, SetDisplay, DisplaysChanged)
  *   dbus.BUS:NAME    that bus, through the proxy, talking only to NAME
  *   files.DIR[:read] that folder, read-write (or read-only)
  *
@@ -25,14 +26,18 @@ import { type Folder, type HardwareScope, type Manifest, type Permission, proxie
 export const HARDWARE_BUS_NAME = "dev.dashi.Hardware1";
 const HARDWARE_PATH = "/dev/dashi/Hardware1";
 
-/** The methods each hardware scope may call; reading (sensors) comes with every scope. */
+/** The methods each hardware scope may call; reading (sensors) comes with every scope but the monitors'. */
 export const HARDWARE_METHODS: Readonly<Record<HardwareScope, readonly string[]>> = {
   sensors: ["Describe", "Get", "GetFanCurve", "CurveOptimizer", "BootGuard", "Slash"],
   power: ["Set", "SetMany"],
   lighting: ["Set", "SetSlash"],
   fans: ["GetFanCurve", "SetFanCurve", "ResetFanCurves"],
   tuning: ["Set", "SetMany", "SetCurveOptimizer", "ConfirmTuning", "ClearSavedTuning"],
+  displays: ["Displays", "SetDisplay"],
 };
+
+/** Whether a scope reaches the machine (its sensors, its knobs, `Changed`); `displays` reaches only the monitors. */
+const ofMachine = (scope: HardwareScope): boolean => scope !== "displays";
 
 /** Inside the sandbox. */
 export const INSIDE = {
@@ -116,17 +121,20 @@ export function busRules(granted: readonly Permission[], asked: readonly Permiss
   const session = new Set<string>();
   const system = new Set<string>();
   const methods = new Set<string>();
+  const signals = new Set<string>();
   for (const permission of granted) {
     if (permission.kind === "notifications") session.add("--talk=org.freedesktop.Notifications");
     if (permission.kind === "dbus") (permission.bus === "system" ? system : session).add(`--talk=${permission.name}`);
     if (permission.kind === "hardware") {
-      for (const method of [...HARDWARE_METHODS.sensors, ...HARDWARE_METHODS[permission.scope]]) methods.add(method);
+      const machine = ofMachine(permission.scope);
+      for (const method of [...(machine ? HARDWARE_METHODS.sensors : []), ...HARDWARE_METHODS[permission.scope]]) methods.add(method);
+      signals.add(machine ? "Changed" : "DisplaysChanged");
     }
   }
   if (methods.size > 0) {
-    // Only these calls, on dashi-hardware's one object; its Changed signal comes through.
+    // Only these calls, on dashi-hardware's one object; its signals for those scopes come through.
     for (const method of [...methods].sort()) system.add(`--call=${HARDWARE_BUS_NAME}=${HARDWARE_BUS_NAME}.${method}@${HARDWARE_PATH}`);
-    system.add(`--broadcast=${HARDWARE_BUS_NAME}=${HARDWARE_BUS_NAME}.Changed@${HARDWARE_PATH}`);
+    for (const signal of [...signals].sort()) system.add(`--broadcast=${HARDWARE_BUS_NAME}=${HARDWARE_BUS_NAME}.${signal}@${HARDWARE_PATH}`);
   }
   const has = (rules: Set<string>, name: string): boolean => [...rules].some((rule) => rule.startsWith(`--talk=${name}`) || rule.startsWith(`--call=${name}=`));
   for (const permission of asked) {
@@ -173,7 +181,6 @@ export function proxyPlan(id: string, granted: readonly Permission[], paths: San
  */
 export function sandboxPlan(manifest: Manifest, paths: SandboxPaths, granted: readonly Permission[] = manifest.permissions): SandboxPlan {
   const permissions = granted;
-  const has = (kind: Permission["kind"]): boolean => permissions.some((each) => each.kind === kind);
   const network = permissions.some((each) => each.kind === "network");
   const hosts = proxiedHosts(permissions);
   const netDir = hosts.length > 0 ? `${paths.proxyDir}/${manifest.id}.net` : null;
@@ -202,8 +209,9 @@ export function sandboxPlan(manifest: Manifest, paths: SandboxPaths, granted: re
   args.push("--proc", "/proc", "--dev", "/dev", "--dev-bind-try", "/dev/dri", "/dev/dri");
   // The GPU's driver finds its device here; read-only, and nothing is written through it.
   args.push("--ro-bind-try", "/sys/dev/char", "/sys/dev/char", "--ro-bind-try", "/sys/devices", "/sys/devices");
-  // Any hardware scope reads the sensors (temperatures, fans, the battery's draw), read-only; changes go through dashi-hardware.
-  if (has("hardware")) for (const path of ["/sys/class/hwmon", "/sys/class/power_supply"]) args.push("--ro-bind-try", path, path);
+  // A scope of the machine reads the sensors (temperatures, fans, the battery's draw), read-only; changes go through dashi-hardware.
+  if (permissions.some((each) => each.kind === "hardware" && ofMachine(each.scope)))
+    for (const path of ["/sys/class/hwmon", "/sys/class/power_supply"]) args.push("--ro-bind-try", path, path);
   args.push("--tmpfs", "/tmp", "--perms", "0700", "--dir", runtime);
   args.push("--ro-bind", `${runtime}/${paths.wayland}`, `${runtime}/${paths.wayland}`);
   args.push("--ro-bind", paths.socketDir, INSIDE.socketDir);

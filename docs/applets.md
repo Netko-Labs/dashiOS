@@ -387,7 +387,7 @@ the authority; `packages/applet/manifest.schema.json` is the same for editors.
 | `author` | required | `{name, url?, email?}`. |
 | `description`, `license`, `source`, `icon`, `screenshots` | | For the store; paths are inside the applet's folder, `source` is https. |
 | `categories` | | Up to 3 of `hardware`, `productivity`, `network`, `status`, `media`, `developer`, `utilities`. |
-| `when` | | When it applies: `vendor`, `product`, `board`, `family` (DMI's `sys_vendor`, `product_name`, `board_name`, `product_family`; text or a list, a trailing `*` is a prefix), `laptop` (true or false), `hardware` (names dashi-hardware must report). Every condition given must hold. The store says "fits this machine" from it. |
+| `when` | | When it applies: `vendor`, `product`, `board`, `family` (DMI's `sys_vendor`, `product_name`, `board_name`, `product_family`; text or a list, a trailing `*` is a prefix), `laptop` (true or false), `hardware` (names dashi-hardware must report), `monitor` (a connected external monitor's make, as `Displays()` reads it from the EDID: `"ASUS"`; text or a list, `*` as for the others). Every condition given must hold. The store says "fits this machine" from it. |
 | `permissions` | | What it may touch (below). None is the default. |
 | `commands` | | What it adds to the launcher, up to 16: `{id, title, keywords?, args?, mode}`. `id` as an applet's; `title` 60 characters, sentence case; `keywords` up to 12; `args` up to 4 of `{name, type, title?, required?}` (`name` lowercase, `type` one of `string`, `number`, `boolean`); `mode` one of `instant`, `pick`, `view` ([Version 3](#version-3-commands)). `src/commands.ts` parses them. |
 | `shows`, `preferences` | | Where it shows, and what the person may set ([Version 6](#version-6-views-the-launcher-draws); docs/launcher-extensions.md). `commands[].mode` may also be `list`, `grid` or `detail`. |
@@ -405,6 +405,7 @@ the authority; `packages/applet/manifest.schema.json` is the same for editors.
 | `hardware.lighting` | Lights · The keyboard’s and the lid’s | the above, and `Set`, `SetSlash` |
 | `hardware.fans` | Fans · Set fan curves · asks for your password each time | the above, and `SetFanCurve`, `ResetFanCurves` |
 | `hardware.tuning` | Tuning · Power limits and the Curve Optimizer · asks for your password | the above, and `Set`, `SetMany`, `SetCurveOptimizer`, `ConfirmTuning`, `ClearSavedTuning` |
+| `hardware.displays` | Displays · Change your monitor’s picture, input and sound | the system bus through the proxy, calling only dashi-hardware's `Displays` and `SetDisplay` and hearing `DisplaysChanged`: the external monitors' DDC/CI controls (docs/hardware.md, "Monitors"), and nothing of the machine (no sensors, no `Changed`) |
 | `power.mode` | See and choose the power mode, Automatic included | nothing more: the shell answers it on the applets socket ([Version 4](#version-4-the-power-mode)) |
 | `controls` | Quick controls · Adds its tiles | nothing more: Dashi draws the tiles the manifest declares ([Version 5](#version-5-control-center)) |
 | `dbus.system:NAME`, `dbus.session:NAME` | Talk to NAME (known services by their names) | that bus through the proxy, talking only to NAME; `org.freedesktop.DBus`, systemd, logind, polkit, portals, secrets, and `dev.dashi.*` can't be named |
@@ -463,7 +464,7 @@ permissions need one, then bubblewrap with the arguments
   Wayland socket, its own applets socket (`/run/applet/socket/applets.sock`,
   `DASHI_APPLETS_SOCKET`), Bun and the Metal host read-only, the shell's Dark
   Mode file read-only;
-- with any `hardware.*` permission, `/sys/class/hwmon` and
+- with any `hardware.*` permission but `hardware.displays`, `/sys/class/hwmon` and
   `/sys/class/power_supply` read-only (the sensors);
 - the proxy's sockets and the folders, as its permissions say; nothing else.
   The proxy's sockets are in a folder of their own

@@ -22,6 +22,7 @@ import type { Laptop } from "../laptop/start.ts";
 import type { FlagsStore } from "../shared/control-center/index.ts";
 import { useGlassPanelEdge } from "../shared/glass/index.ts";
 import type { AppMixer, SoundStore } from "../sound/index.ts";
+import type { MonitorLights } from "../system/monitor-lights.ts";
 import type { SystemStore } from "../system/store.ts";
 import type { WifiStore } from "../wifi/store.ts";
 import type { WifiNetwork } from "../wifi/types.ts";
@@ -62,6 +63,10 @@ export interface ControlCenterProps {
   keepAwake?: KeepAwakeSource;
   /** The charge limit in percent now; null without one (the battery row's tick). */
   chargeLimit?: () => number | null;
+  /** The monitors Dashi dims over DDC/CI (the Display slider and page, CC-5). */
+  screens?: MonitorLights;
+  /** The screen it opened on: its Display slider dims that one. */
+  screen?: string;
   page: ControlPage;
   onPage: (page: ControlPage) => void;
   /** A network was picked on the Wi-Fi page. */

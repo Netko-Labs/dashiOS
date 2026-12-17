@@ -198,9 +198,10 @@ test("this machine, for “fits this machine”: DMI and what dashi-hardware rep
     lighting: { keyboard: { levels: 3 }, slash: true, aura: false },
   };
   expect(hardwareNames(describe)).toEqual(["fan-curves", "kbd-backlight", "keyboard-light", "platform-profile", "slash"]);
-  const machine = await readMachine(dmi, async () => describe);
+  const ask = { describe: async () => describe, none: async () => null }; // never the host's dashi-hardware
+  const machine = await readMachine(dmi, ask.describe, ask.none);
   expect(machine).toMatchObject({ vendor: "ASUSTeK COMPUTER INC.", board: "GA403WR", laptop: true, hardware: expect.arrayContaining(["slash"]) });
-  expect(await readMachine(dmi, async () => null)).not.toHaveProperty("hardware");
+  expect(await readMachine(dmi, ask.none, ask.none)).not.toHaveProperty("hardware");
   expect(parseBusctlString(`s "{\\"model\\":\\"GA403WR\\"}"`)).toEqual({ model: "GA403WR" });
   expect(parseBusctlString("garbage")).toBeNull();
 });

@@ -14322,3 +14322,29 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   monitor has the value (the read-back comes as `DisplaysChanged`).
 - **Undo:** drop `src/ddc/`, the two methods and the signal, `char-i2c` from
   the unit and the modules-load file; nothing else depends on them.
+
+### D1633. The second screen dims where the person is
+
+- **Found:** the brightness keys, Control Center's slider and Settings ›
+  Displays reached only the built-in panel; the on-screen display always
+  came up on the compositor's choice of screen, often not the one in use.
+- **Decision:** the keys dim the screen the pointer is on (`whereIsPerson`):
+  a monitor that answers DDC/CI and offers brightness through
+  `MonitorLights`, else the built-in backlight as before (a monitor without
+  DDC/CI dims nothing of its own). A monitor's 0 is its dimmest; only the
+  built-in panel's 0 turns it off. The on-screen display, every kind, shows
+  on the person's screen, moving there when a key is pressed on another;
+  the small row above the capsule only on the capsule's own screen.
+  Control Center's Display tile is the screen it opened on (else the
+  built-in one, else the first monitor Dashi dims), and its page has a
+  slider for each, that one first, named by screen when there are several;
+  Settings › Displays shows the brightness row for the chosen display when
+  Dashi can dim it. No new look: the same flat slider and the same row.
+  `hardware.displays` lets an applet reach the monitors alone, and
+  `when.monitor` names a monitor's make. A development run reads the
+  monitors and never writes them.
+- **Cost:** dashi-hardware is now started on every session (its first
+  `Displays()`), desktops too; a key press asks the compositor where the
+  pointer is before it steps.
+- **Undo:** drop `monitors` and `screen` from `startSystem`; the keys,
+  Control Center and Settings fall back to the backlight alone.

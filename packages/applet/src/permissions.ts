@@ -15,6 +15,8 @@
  *   hardware.lighting         dashi-hardware: the keyboard light and the lid's Slash bar
  *   hardware.fans             dashi-hardware: fan curves (asks for the password: polkit `tune`)
  *   hardware.tuning           dashi-hardware: power limits, the Curve Optimizer, the graphics card's limits (`tune`)
+ *   hardware.displays         dashi-hardware: external monitors over DDC/CI (Displays, SetDisplay,
+ *                             DisplaysChanged) and nothing of the machine
  *   power.mode                Dashi's power mode on the applets channel: read the choice, ask for another (power.ts)
  *   controls                  its controls in Control Center (controls.ts); nothing else
  *   dbus.system:NAME          talk to NAME on the system bus
@@ -31,7 +33,7 @@ export const CONTROLS_PERMISSION = "controls";
 export const FOLDERS = ["downloads", "documents", "pictures", "music", "videos", "desktop"] as const;
 export type Folder = (typeof FOLDERS)[number];
 
-export const HARDWARE = ["sensors", "power", "lighting", "fans", "tuning"] as const;
+export const HARDWARE = ["sensors", "power", "lighting", "fans", "tuning", "displays"] as const;
 export type HardwareScope = (typeof HARDWARE)[number];
 
 export type Permission =
@@ -174,6 +176,7 @@ const HARDWARE_WORDS: Record<HardwareScope, string> = {
   lighting: "The keyboard’s and the lid’s",
   fans: "Set fan curves · asks for your password each time",
   tuning: "Power limits and the Curve Optimizer · asks for your password",
+  displays: "Change your monitor’s picture, input and sound",
 };
 
 const HARDWARE_TITLES: Record<HardwareScope, string> = {
@@ -182,6 +185,7 @@ const HARDWARE_TITLES: Record<HardwareScope, string> = {
   lighting: "Lights",
   fans: "Fans",
   tuning: "Tuning",
+  displays: "Displays",
 };
 
 /** One line on the consent sheet. */

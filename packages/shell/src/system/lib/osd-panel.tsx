@@ -178,12 +178,25 @@ function SmallOsdBody({ store }: { store: OsdStore }) {
   );
 }
 
-/** The indicator's surface: the square above the Dock's strip, or the small row above whatever has the bottom centre (`stack`). */
-export function osdSurface(stack: BottomStack | null): { width: number; height: number; small: boolean; surface: NonNullable<NativeHostOptions["surface"]> } {
-  if (!stack) {
+/**
+ * The indicator's surface on `output` (none: the compositor's choice): the
+ * square above the Dock's strip, or the small row above whatever has the
+ * bottom centre (`stack`) when that is on the same screen.
+ */
+export function osdSurface(
+  stack: BottomStack | null,
+  output?: string,
+): { width: number; height: number; small: boolean; surface: NonNullable<NativeHostOptions["surface"]> } {
+  const onScreen = output === undefined ? {} : { output };
+  if (!stack || (output !== undefined && stack.output !== undefined && stack.output !== output)) {
     const full = OSD.size + OSD.margin * 2;
     // Above the Dock's strip; the shadow's margin is part of the surface.
-    return { width: full, height: full, small: false, surface: { layer: "overlay", anchor: ["bottom"], margin: { bottom: 36 }, namespace: "dashi.osd" } };
+    return {
+      width: full,
+      height: full,
+      small: false,
+      surface: { layer: "overlay", anchor: ["bottom"], margin: { bottom: 36 }, namespace: "dashi.osd", ...onScreen },
+    };
   }
   return {
     width: SMALL_OSD.width + SMALL_OSD.margin * 2,
@@ -196,15 +209,15 @@ export function osdSurface(stack: BottomStack | null): { width: number; height: 
       exclusiveZone: -1,
       margin: { bottom: Math.round(stack.top + SMALL_OSD.above - SMALL_OSD.margin) },
       namespace: "dashi.osd",
-      ...(stack.output === undefined ? {} : { output: stack.output }),
+      ...(stack.output === undefined ? onScreen : { output: stack.output }),
     },
   };
 }
 
 /** Opens the HUD as a layer-shell overlay. */
-export const openOsdSurface: OpenOsd = (store, onClosed) => {
-  // The capsule and the indicator never sit on each other: while one is up, the indicator is small and above it.
-  const { width, height, small, surface } = osdSurface(bottomStack.getSnapshot());
+export const openOsdSurface: OpenOsd = (store, onClosed, output) => {
+  // The capsule and the indicator never sit on each other: while one is up on its screen, the indicator is small and above it.
+  const { width, height, small, surface } = osdSurface(bottomStack.getSnapshot(), output);
   const host = spawnShellHost({ title: "On-screen display", appId: "dev.dashi.shell", width, height, surface });
   const root = render(small ? <SmallOsdPanel store={store} /> : <OsdPanel store={store} />, host);
   host.onClose(onClosed);
