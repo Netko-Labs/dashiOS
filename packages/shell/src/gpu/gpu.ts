@@ -8,7 +8,10 @@
  * "no connected screen" and the boot splash stayed up.
  *
  * So the card that drives a connected built-in panel wins, then any card
- * with a connected screen, then the boot display, then the first card.
+ * with a connected screen, then the boot display, then the first card. On
+ * Apple silicon the card with the screens can't draw (it has no render node)
+ * and the GPU has no screens: the GPU is the answer there, and dashi-comp
+ * opens the other as its own (decisions.md D1704, D1705).
  * dashi-session asks before it starts the compositor (DASHI_DRM_DEVICE),
  * and so does the login screen's Weston (session/dashi-greeter-compositor),
  * through bin/dashi-gpu.ts.
@@ -31,6 +34,8 @@ export interface Card {
   driver: string | null;
   /** The firmware showed its boot screen on this card. */
   bootVga: boolean;
+  /** It can draw: it has a render node. Not so a display controller alone (apple-drm) or a 2D virtual card. */
+  draws: boolean;
   connectors: Connector[];
 }
 
@@ -63,7 +68,10 @@ export function chooseGpu(cards: readonly Card[]): Choice | null {
       bestRank = score;
     }
   }
-  return best;
+  if (!best || best.card.draws) return best;
+  const shown = best;
+  const gpu = ordered.find((card) => card.draws && card.connectors.length === 0);
+  return gpu ? { card: gpu, why: `it draws for ${shown.card.name}, which can't: ${shown.why}` } : best;
 }
 
 function cardNumber(name: string): number {
@@ -85,6 +93,7 @@ export function readCards(root = "/sys/class/drm", devRoot = "/dev/dri"): Card[]
       devnode: join(devRoot, name),
       driver: link(join(root, name, "device", "driver")),
       bootVga: text(join(root, name, "device", "boot_vga")) === "1",
+      draws: names(join(root, name, "device", "drm")).some((entry) => entry.startsWith("renderD")),
       connectors: entries
         .filter((entry) => entry.startsWith(`${name}-`))
         .map((entry) => ({
@@ -92,6 +101,14 @@ export function readCards(root = "/sys/class/drm", devRoot = "/dev/dri"): Card[]
           connected: text(join(root, entry, "status")) === "connected",
         })),
     }));
+}
+
+function names(path: string): string[] {
+  try {
+    return readdirSync(path);
+  } catch {
+    return [];
+  }
 }
 
 function text(path: string): string | null {

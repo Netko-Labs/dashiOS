@@ -4,7 +4,7 @@ import type { Card } from "../src/gpu/gpu.ts";
 import { gpuEnvFor, gpuEnvs, MESA_EGL } from "../src/gpu/gpu-env.ts";
 import { parseDesktopEntry } from "../src/shared/apps/index.ts";
 
-const card = (name: string, driver: string): Card => ({ name, devnode: `/dev/dri/${name}`, driver, bootVga: false, connectors: [] });
+const card = (name: string, driver: string): Card => ({ name, devnode: `/dev/dri/${name}`, driver, bootVga: false, draws: true, connectors: [] });
 const amd = card("card1", "amdgpu");
 const yes = () => true;
 

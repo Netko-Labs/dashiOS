@@ -80,6 +80,7 @@ const card = (name: string, driver: string, connectors: Array<[string, boolean]>
   devnode: `/dev/dri/${name}`,
   driver,
   bootVga,
+  draws: true,
   connectors: connectors.map(([connector, connected]) => ({ name: connector, connected })),
 });
 

@@ -4,6 +4,28 @@
 
 use super::*;
 
+/// The node `node`'s GPU draws through; none for a card that only shows.
+fn render_node(node: DrmNode) -> Option<DrmNode> {
+    node.node_with_type(NodeType::Render)?.ok()
+}
+
+/// The GPU to draw with when nobody names one: the seat's first choice, else any.
+fn seat_gpu(seat: &str) -> Option<DrmNode> {
+    let nodes = |paths: Vec<std::path::PathBuf>| {
+        paths
+            .into_iter()
+            .filter_map(|path| DrmNode::from_path(path).ok())
+            .collect::<Vec<_>>()
+    };
+    let first = nodes(primary_gpu(seat).ok().flatten().into_iter().collect());
+    let all = nodes(all_gpus(seat).unwrap_or_default());
+    first
+        .iter()
+        .chain(&all)
+        .find_map(|node| render_node(*node))
+        .or_else(|| all.first().copied())
+}
+
 pub(crate) fn init(
     handle: &LoopHandle<'static, Dashi>,
     state: &mut Dashi,
@@ -17,24 +39,12 @@ pub(crate) fn init(
         Ok(path) => {
             let node = DrmNode::from_path(&path)
                 .map_err(|error| format!("DASHI_DRM_DEVICE={path}: {error}"))?;
-            node.node_with_type(NodeType::Render)
-                .and_then(Result::ok)
+            // A card that only shows (apple-drm) can't be the one that draws: the seat's GPU is.
+            render_node(node)
+                .or_else(|| seat_gpu(&seat_name).and_then(render_node))
                 .unwrap_or(node)
         }
-        Err(_) => primary_gpu(&seat_name)?
-            .and_then(|path| {
-                DrmNode::from_path(path)
-                    .ok()?
-                    .node_with_type(NodeType::Render)?
-                    .ok()
-            })
-            .or_else(|| {
-                all_gpus(&seat_name)
-                    .ok()?
-                    .into_iter()
-                    .find_map(|path| DrmNode::from_path(path).ok())
-            })
-            .ok_or("no GPU on this seat")?,
+        Err(_) => seat_gpu(&seat_name).ok_or("no GPU on this seat")?,
     };
     tracing::info!(%primary_gpu, "the GPU that draws");
 

@@ -14545,3 +14545,15 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   (Mesa draws as "Apple M2 Pro" through `card1`).
 - **Cost** The display card stays open with no screen.
 - **Undo** Drop the test from `gpu_found`.
+
+### D1705. [smart-display] The session names the GPU that draws, not the card with the screen
+
+- **Date** 2026-12-17, branch `spin/smart-display`.
+- **Choice** `dashi-gpu` answers with the GPU when the card that drives the
+  screen can't draw (no render node) and another card draws and has no
+  screens. dashi-comp, told a card that only shows, uses the seat's GPU.
+- **Why** On the Mac mini with a TV connected it named `card1`, the display
+  controller. The compositor ended as it started, and signing in came back to
+  the login screen. The login screen picks for itself, so it never failed.
+- **Cost** None found: a card with a render node is chosen as before.
+- **Undo** Drop the last step of `chooseGpu`.
