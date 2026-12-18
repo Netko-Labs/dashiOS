@@ -40,19 +40,15 @@ export const FILES_SIZE = { width: 1000, height: 660 } as const;
  */
 export const FILES_LEAST = { width: 420, height: 300 } as const;
 
-export function FilesWindow({
-  store,
-  ops,
-  info,
-  clipboard,
-  newWindow,
-}: {
+interface FilesWindowProps {
   store: FilesStore;
   ops: Operations;
   info?: string;
   clipboard?: Clipboard;
   newWindow?: (path: string) => void;
-}) {
+}
+
+export function FilesWindow({ store, ops, info, clipboard, newWindow }: FilesWindowProps) {
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot);
   const overlays = useOverlays(ops);
   const { sheet, menu, setSheet, setMenu, refocus } = overlays;
