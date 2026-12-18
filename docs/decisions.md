@@ -15063,3 +15063,15 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Undo** `packages/shell/src/notifications/lib/more.tsx`,
   `banner-more.tsx`; the `banner-more` popover; `menu` in
   `packages/dashi-ui/src/button.tsx`.
+
+### D1736. [menu-kit] The launcher's action list opens for one action too
+
+- **Date** 2026-12-18, branch `v10/menu-kit`.
+- **Choice** A right-click on a row, or ❖K, opens the row's action list in
+  place whenever it has an action, not only two or more: an answer's list
+  is Copy ↩. The field's hints still offer ❖K Actions only for two or more,
+  where the list shows more than ↩ already does.
+- **Why** The mockup (9) as approved: a right-click on an answer did
+  nothing. The hint is left alone to keep the field's room for words.
+- **Cost** None.
+- **Undo** `openActions` in `packages/shell/src/launcher/lib/use-acts.ts`.
