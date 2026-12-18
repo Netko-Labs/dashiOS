@@ -28,4 +28,5 @@ export { toWire } from "./plan.ts";
 export { isRefreshChoice, type RefreshChoice } from "./refresh-policy.ts";
 export { DisplayStore } from "./saved.ts";
 export { type PortScales, ScreenScales, scaleForMonitor } from "./scale.ts";
+export { followSoftwareBrightness, isSoftwareBrightness, SOFTWARE_BRIGHTNESS } from "./software-brightness.ts";
 export type { Later } from "./steady.ts";
