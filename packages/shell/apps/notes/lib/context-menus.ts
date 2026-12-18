@@ -73,11 +73,18 @@ const ORDERS: ReadonlyArray<{ order: NoteOrder; label: string }> = [
   { order: "title", label: "Title" },
 ];
 
-/** d · All Notes, and the list's empty space; `order` is null where Sort By has no say (a search, best match first). */
-export function placeMenu(order: NoteOrder | null, act: { newNote(): void; newFolder(): void; sortBy(order: NoteOrder): void }): MenuEntry[] {
+/** The sidebar's empty space and its New folder row (not drawn; D1796): d's first two rows. */
+export function sidebarMenu(act: { newNote(): void; newFolder(): void }): MenuEntry[] {
   return [
     { label: "New Note", keys: NOTE_KEYS.newNote, onPress: act.newNote },
     { label: "New Folder…", keys: NOTE_KEYS.newFolder, onPress: act.newFolder },
+  ];
+}
+
+/** d · All Notes, and the list's empty space; `order` is null where Sort By has no say (a search, best match first). */
+export function placeMenu(order: NoteOrder | null, act: { newNote(): void; newFolder(): void; sortBy(order: NoteOrder): void }): MenuEntry[] {
+  return [
+    ...sidebarMenu(act),
     MENU_SEPARATOR,
     {
       label: "Sort By",
