@@ -57,6 +57,7 @@ export function abilitiesOf(event: Protocol): HostAbilities {
 export class HostRegistry {
   private readonly said = new Map<Host, HostAbilities>();
   private readonly listeners = new Set<() => void>();
+  private readonly starts = new Set<() => void>();
   private abilities: HostAbilities = NO_ABILITIES;
   private reduceMotion = false;
   private batterySaver = false;
@@ -64,6 +65,7 @@ export class HostRegistry {
 
   /** Hear `host`'s protocol line and its end; it gets Reduce Motion now and on every change. */
   note<T extends Host>(host: T): T {
+    for (const started of this.starts) started();
     host.onEvent((event) => {
       if (event.type !== "protocol") return;
       const says = abilitiesOf(event);
@@ -77,6 +79,12 @@ export class HostRegistry {
       if (this.said.delete(host)) this.recount();
     });
     return host;
+  }
+
+  /** A new host, even when it has exactly the same abilities as the last one. */
+  onStart(listener: () => void): () => void {
+    this.starts.add(listener);
+    return () => this.starts.delete(listener);
   }
 
   /** Reduce Motion, as Settings says: every host that takes the line hears a change. */

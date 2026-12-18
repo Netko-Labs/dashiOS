@@ -14818,3 +14818,23 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   that day for installs: a filled window's double-click filled it again.
 - **Cost** A window someone sized by hand to exactly a tile is taken as tiled.
 - **Undo** `adoptArranged` in `packages/shell/src/arrange/lib/adopt.ts`.
+
+### D1695. [shell] Give input and drawing a better turn on a busy CPU
+
+- **Date** 2026-12-17, branch `perf/system-ui-under-load`.
+- **Choice** In a login of its own the shell asks RealtimeKit for nice −8
+  on the compositor and shell main threads, then on up to six shell Metal
+  hosts. Fedora's rtkit (GPL-3.0-or-later AND MIT) runs separately. Its
+  `MakeThreadHighPriorityWithPID` call sets reset-on-fork. Apps, workers and
+  the build running in Terminal keep their own priority. No launch waits
+  on the bus, and a refusal leaves the desktop at ordinary priority.
+- **Why** With 32 runnable jobs on four virtual CPUs the compositor spent
+  97 ms per second waiting to run while the pointer swept the Dock. With
+  the UI threads at −8 that fell to 58–62 ms/s over three more runs. Moving
+  the work to an app scope alone didn't reduce the wait.
+- **Cost** The user shares rtkit's limits with audio. Cap host requests at
+  eight per 20 seconds per shell and look up only direct children after a
+  host starts. Short-lived hosts and those over budget may run at normal
+  priority. The transport has no pid, so identification needs Linux /proc.
+- **Undo** Remove `prioritizeUi` from `boot/session.ts`, `boot/lib/priority.ts`,
+  the host start subscription and the rtkit recommendation.

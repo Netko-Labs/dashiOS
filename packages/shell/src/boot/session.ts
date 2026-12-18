@@ -19,12 +19,16 @@ import { chooseRegion, type RegionRuntime, startRegion } from "../region/index.t
 import { SettingsStore } from "../settings-app/index.ts";
 import { installedSpecs, METAL_HOST, shellDir } from "../shared/apps/index.ts";
 import { connectDarkMode } from "../shared/control-center/index.ts";
+import { hostAbilities } from "../shared/metal/index.ts";
+import { compositorAbove } from "../shared/session-power/index.ts";
 import { followSuspension } from "../suspend.ts";
+import { systemBus } from "../system/system-bus.ts";
 import { ToplevelStore } from "../toplevels.ts";
+import { prioritizeUi, shellHosts } from "./lib/priority.ts";
 import type { Services } from "./services.ts";
 
 /** Errors that would end the process are logged instead, and the Metal host must be there. */
-export function guardProcess(): void {
+export function guardProcess(services: Services): void {
   // One failing feature (a scan, a D-Bus call, a timer) must not take the menu
   // bar and the Dock down with it: Bun exits on anything unhandled, so log it
   // and keep going. The session restarts the shell only when it really dies.
@@ -38,6 +42,9 @@ export function guardProcess(): void {
   if (!existsSync(METAL_HOST)) {
     console.error(`dashi-shell: no Metal host at ${METAL_HOST}; build it (cargo build --release in mirin/crates/mirin-metal) or set DASHI_METAL_HOST`);
     process.exit(1);
+  }
+  if (process.env.DASHI_IMPORT_ENVIRONMENT === "1") {
+    services.add("UI priority", prioritizeUi(compositorAbove(), { link: systemBus(), hosts: hostAbilities, children: () => shellHosts(METAL_HOST) }));
   }
 }
 
