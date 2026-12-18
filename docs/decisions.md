@@ -14897,14 +14897,15 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   Yuzu prints and their loops (D1666 to D1670) on the TV.
 - **Choice** The home and the prompts no longer draw the print themselves:
   they are clear where it shows. The shell names their layers (`curtain`, the
-  shell's alone), and while one is up dashi-comp draws the overlay layers over
-  the wallpaper and nothing else of the session on that screen.
+  shell's alone), and while one is up dashi-comp draws the topmost of them and
+  the overlay layers over it, on the wallpaper, and nothing else of the session
+  on that screen.
 - **Why** The home covers the apps' windows, so it brought a picture of its
   own, and Metal draws no video. The compositor already plays the loop for
   the login screen and the lock. One wallpaper, one decoder, and no window
   shows through a clear home.
-- **Cost** A method more in the IPC. An overlay layer under a curtain shows
-  through its clear parts. With no wallpaper loaded the home is on true black.
+- **Cost** A method more in the IPC. With no wallpaper loaded the home is on
+  true black.
 - **Undo** Remove `curtain` from both sides and the doc, and give `TvHome` and
   `TvPrompt` back their `print`.
 
@@ -14912,12 +14913,12 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 
 - **Date** 2026-12-18, branch `spin/smart-display`.
 - **Choice** With `appearance.wallpaper.style` unset a TV plays the print's
-  loop (`startLook`'s `unsetStyle`); a desktop keeps D1666's Static. Settings
+  loop (`startLook`'s `television`); a desktop keeps D1666's Static. Settings
   has Wallpaper style, Live or Static, and writes either. The login screen
   asks for Tidepool's loop after its picture. The loop plays on the login
   screen, under the lock, on the home and behind a prompt, and is paused
-  under an app and while the screen is off (`TvMotion`). Reduce Motion keeps
-  the picture.
+  under an app and while the screen is off (`TvMotion`, in place of the
+  desktop's `LiveWallpaperController`). Reduce Motion keeps the picture.
 - **Why** A TV at rest is a picture on a wall, on mains power, with nothing
   to read over it but a clock. The desktop pauses under the lock and on
   battery because it is a laptop; neither holds here.

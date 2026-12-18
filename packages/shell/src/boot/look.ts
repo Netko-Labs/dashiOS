@@ -32,8 +32,8 @@ export interface LookState {
   /** Settings → Appearance → Reduce Motion, for what the shell itself animates (the Dock's entrance). */
   reduceMotion: boolean;
   wallpaperChoice: WallpaperChoice | null;
-  /** What a print does while the settings don't say: Static, and Live on a TV (D1715). */
-  unsetStyle?: PrintStyle | undefined;
+  /** A TV (D1715): what its prints do while the settings don't say, and its own shell says when they stand still. */
+  television?: { style: PrintStyle } | undefined;
   // A live wallpaper pauses by the system store, so its controller starts after it; until
   // then a choice goes to the plain sync (wallpaper/live/).
   liveWallpaper: LiveWallpaperController | null;
@@ -71,10 +71,10 @@ export function startLook(
   desktops: Desktops,
   stores: Pick<Stores, "dockPrefs" | "settingsStore">,
   services: Services,
-  unsetStyle?: PrintStyle,
+  television?: { style: PrintStyle },
 ): Look {
   const look = makeLook(compositor, services);
-  look.state.unsetStyle = unsetStyle;
+  look.state.television = television;
   const stopSettings = compositor ? startSettings(compositor, (settings) => applySettings(look, settings, desktops, stores.dockPrefs)) : () => {};
   services.add("settings", stopSettings);
   // Change every day (WP-3): the shell moves the wallpaper on, through the settings file System Settings writes.
@@ -204,7 +204,7 @@ function applySettings(look: Applied, settings: Settings, desktops: Desktops, do
   look.glass?.setApps(settings.appearance.glassForApps);
   setOtherIconsChoice(settings.appearance.otherIcons, settings.appearance.otherIconsApps);
   const saved = settings.appearance.wallpaper;
-  const print = saved.style === undefined && state.unsetStyle ? { ...saved, style: state.unsetStyle } : saved;
+  const print = saved.style === undefined && state.television ? { ...saved, style: state.television.style } : saved;
   state.wallpaperChoice = state.reduceMotion && print.style === "live" ? { ...print, style: "static" } : print;
   if (state.liveWallpaper) state.liveWallpaper.apply(state.wallpaperChoice);
   else wallpaper?.apply(state.wallpaperChoice);
@@ -234,7 +234,8 @@ function sayHostLook(): void {
 /** A live wallpaper's pausing, once the system store it pauses by is up. */
 export function startLiveWallpaper(look: Look, compositor: Compositor | null, system: System): void {
   const { wallpaper, idle, state } = look;
-  if (!compositor || !wallpaper) return;
+  // On a TV a window covers the screen whenever an app runs, and the home shows the wallpaper over it: its shell pauses.
+  if (!compositor || !wallpaper || state.television) return;
   const controller = new LiveWallpaperController({
     compositor,
     sync: wallpaper,

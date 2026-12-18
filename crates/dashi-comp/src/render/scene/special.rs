@@ -92,9 +92,9 @@ pub(super) fn curtained(state: &Dashi, view: &View<'_>) -> bool {
             })
 }
 
-/// A screen with a curtain up: the overlay layers over the wallpaper. The windows and the
-/// other layers are under the curtain, which says it covers them, so its clear parts show
-/// the wallpaper as it is (a film still plays).
+/// A screen with a curtain up: the topmost curtain and the overlay layers over it, on the
+/// wallpaper. The windows and every other layer are under the curtain, which says it covers
+/// them, so its clear parts show the wallpaper as it is (a film still plays).
 pub(super) fn curtain_elements<R>(
     state: &mut Dashi,
     renderer: &mut R,
@@ -109,9 +109,23 @@ pub(super) fn curtain_elements<R>(
         return;
     };
     let layers = layer_map_for_output(view.output);
+    let (mut without, mut kept) = (view.without.to_vec(), Vec::new());
+    let mut covered = false;
+    for name in layers
+        .layers_on(Layer::Overlay)
+        .rev()
+        .map(|layer| layer.namespace())
+    {
+        if covered && !kept.contains(&name) {
+            without.push(name.to_owned());
+        } else if !view.without.iter().any(|each| each == name) {
+            covered = covered || state.curtains.iter().any(|each| each == name);
+            kept.push(name);
+        }
+    }
     layer_elements(
         &layers,
-        (Layer::Overlay, view.without),
+        (Layer::Overlay, &without),
         renderer,
         layer_offset,
         view.scale,

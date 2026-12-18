@@ -57,7 +57,7 @@ const { settingsStore } = stores;
 const displays = await startScreens({ compositor, settingsStore, services, scaleFor: tvScaleFor });
 controlFlags().set({ dark: true });
 // A TV's prints move unless the person said otherwise, and its own screens stand on the wallpaper (D1714, D1715).
-const look = startLook(compositor, { ...displays, spaces: null, fullscreenDesktops: null }, stores, services, TV_PRINT_STYLE);
+const look = startLook(compositor, { ...displays, spaces: null, fullscreenDesktops: null }, stores, services, { style: TV_PRINT_STYLE });
 compositor.curtain({ namespaces: [...CURTAINS] }).catch((error) => console.error("dashi-shell: the TV's screens show no wallpaper:", error));
 const motion = new TvMotion({ pause: (paused) => look.wallpaper?.pause(paused) });
 if (look.idle) look.idle.onBlanked = (blanked) => motion.darken(blanked);
