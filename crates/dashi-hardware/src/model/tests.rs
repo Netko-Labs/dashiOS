@@ -119,6 +119,9 @@ fn alternate_limits_must_still_match_a_single_shipped_column() {
     assert!(model.recipe_gives(&limits(35, 40, 50)));
     assert!(model.recipe_gives(&limits(15, 25, 35)));
     assert!(model.recipe_gives(&limits(50, 65, 80)));
+    assert!(model.recipe_gives(&limits(80, 80, 80)));
+    assert!(model.recipe_gives(&limits(55, 80, 80)));
+    assert!(!model.recipe_gives(&limits(80, 40, 50)));
     assert!(!model.recipe_gives(&limits(35, 65, 80)));
     assert!(!model.recipe_gives(&limits(36, 40, 50)));
     assert!(!model.recipe_gives(&[("gpu-mux", Value::from(0))]));

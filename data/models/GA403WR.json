@@ -27,16 +27,16 @@
   },
   "recipes": {
     "low-power": {
-      "plugged": { "platform-profile": "low-power", "epp": "power", "ppt-spl": 30 },
-      "battery": { "platform-profile": "low-power", "epp": "power", "ppt-spl": 15, "boost": false }
+      "plugged": { "platform-profile": "low-power", "epp": "power", "boost": true, "ppt-spl": 30, "ppt-sppt": 80, "ppt-fppt": 80 },
+      "battery": { "platform-profile": "low-power", "epp": "power", "boost": false, "ppt-spl": 15, "ppt-sppt": 80, "ppt-fppt": 80 }
     },
     "balanced": {
-      "plugged": { "platform-profile": "balanced", "epp": "balance_performance", "ppt-spl": 55 },
-      "battery": { "platform-profile": "balanced", "epp": "balance_power", "ppt-spl": 30 }
+      "plugged": { "platform-profile": "balanced", "epp": "balance_performance", "boost": true, "ppt-spl": 55, "ppt-sppt": 80, "ppt-fppt": 80 },
+      "battery": { "platform-profile": "balanced", "epp": "balance_power", "boost": true, "ppt-spl": 30, "ppt-sppt": 80, "ppt-fppt": 80 }
     },
     "performance": {
-      "plugged": { "platform-profile": "performance", "epp": "performance", "ppt-spl": 80 },
-      "battery": { "platform-profile": "balanced", "epp": "balance_performance", "ppt-spl": 45 }
+      "plugged": { "platform-profile": "performance", "epp": "performance", "boost": true, "ppt-spl": 80, "ppt-sppt": 80, "ppt-fppt": 80 },
+      "battery": { "platform-profile": "balanced", "epp": "balance_performance", "boost": true, "ppt-spl": 45, "ppt-sppt": 80, "ppt-fppt": 80 }
     }
   }
 }

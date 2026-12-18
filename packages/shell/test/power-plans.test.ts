@@ -171,3 +171,28 @@ test("a game closing during a power write never presents the superseded revision
   expect(ready).toEqual(["balanced"]);
   expect(store.getSnapshot().recipeRevision).not.toBe(old);
 });
+
+test("all G14 factory modes replace both burst limits and the boost switch after an Everyday profile", () => {
+  const machine = g14();
+  const preset = machine.recipeSets.get("everyday");
+  if (!preset) throw new Error("missing everyday recipes");
+  const quiet = resolveRecipe(preset, "low-power", "battery", machine.knobs).knobs;
+  const daily = resolveRecipe(preset, "balanced", "plugged", machine.knobs).knobs;
+  for (const [mode, acLimit, dcLimit] of [
+    ["low-power", 30, 15],
+    ["balanced", 55, 30],
+    ["performance", 80, 45],
+  ] as const) {
+    for (const column of ["plugged", "battery"] as const) {
+      const factory = resolveRecipe(machine.recipes, mode, column, machine.knobs).knobs;
+      for (const previous of [quiet, daily]) {
+        expect({ ...previous, ...factory }).toMatchObject({
+          "ppt-spl": column === "plugged" ? acLimit : dcLimit,
+          "ppt-sppt": 80,
+          "ppt-fppt": 80,
+          boost: mode !== "low-power" || column !== "battery",
+        });
+      }
+    }
+  }
+});

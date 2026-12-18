@@ -148,9 +148,18 @@ range). Example:
   "lighting": {"slash": {"usb": "0b05:19b6"}, "keyboard": {"levels": 3}},
   "quirks": ["d3cold-drops"],
   "recipes": {
-    "low-power":   {"plugged": {"platform-profile": "low-power", "epp": "power", "ppt-spl": 30}, "battery": {"platform-profile": "low-power", "epp": "power", "ppt-spl": 15, "boost": false}},
-    "balanced":    {"plugged": {"platform-profile": "balanced", "epp": "balance_performance", "ppt-spl": 55}, "battery": {"platform-profile": "balanced", "epp": "balance_power", "ppt-spl": 30}},
-    "performance": {"plugged": {"platform-profile": "performance", "epp": "performance", "ppt-spl": 80}, "battery": {"platform-profile": "balanced", "epp": "balance_performance", "ppt-spl": 45}}
+    "low-power": {
+      "plugged": { "platform-profile": "low-power", "epp": "power", "boost": true, "ppt-spl": 30, "ppt-sppt": 80, "ppt-fppt": 80 },
+      "battery": { "platform-profile": "low-power", "epp": "power", "boost": false, "ppt-spl": 15, "ppt-sppt": 80, "ppt-fppt": 80 }
+    },
+    "balanced": {
+      "plugged": { "platform-profile": "balanced", "epp": "balance_performance", "boost": true, "ppt-spl": 55, "ppt-sppt": 80, "ppt-fppt": 80 },
+      "battery": { "platform-profile": "balanced", "epp": "balance_power", "boost": true, "ppt-spl": 30, "ppt-sppt": 80, "ppt-fppt": 80 }
+    },
+    "performance": {
+      "plugged": { "platform-profile": "performance", "epp": "performance", "boost": true, "ppt-spl": 80, "ppt-sppt": 80, "ppt-fppt": 80 },
+      "battery": { "platform-profile": "balanced", "epp": "balance_performance", "boost": true, "ppt-spl": 45, "ppt-sppt": 80, "ppt-fppt": 80 }
+    }
   }
 }
 ```
@@ -167,7 +176,13 @@ voltages and clock offsets intact. Its CPU limits are sustained, short and
 peak watts. Quiet on battery uses 15/25/35 with boost off. On AC, Balanced
 uses 35/40/50 and High Performance uses 50/65/80 with boost on. These are
 starting points within the captured ranges. They make no throughput or
-temperature guarantee. The ordinary `recipes` remain the default.
+temperature guarantee. The ordinary `recipes` remain the default. Every
+GA403WR column specifies the same six controls. Returning to the original
+modes restores both burst ceilings to the firmware's reported defaults of
+80 W, keeps the original sustained wattages and enables CPU boost except
+in Quiet on battery. Otherwise a previous profile's lower peak could
+survive a change to a higher sustained limit. Explicit processor preferences
+still apply on top.
 
 A recipe column holds knobs only. The built-in screen's refresh rate is not a
 recipe's: it follows the power source by itself (Settings › Displays,
