@@ -73,6 +73,18 @@ test("Get Info reads the serial number and the partitions from lsblk", () => {
   ]);
 });
 
+test("Get Info finds the partitions when lsblk lists them beside the disk", () => {
+  const info = parseDiskInfo({
+    blockdevices: [
+      { path: "/dev/vda", size: 85_899_345_920, type: "disk", serial: null },
+      { path: "/dev/vda1", size: 629_145_600, fstype: "vfat", label: null, type: "part" },
+      { path: "/dev/vda3", size: 83_120_619_520, fstype: "btrfs", label: "dashi", type: "part" },
+    ],
+  });
+  expect(info.serial).toBeNull();
+  expect(info.partitions.map((part) => part.path)).toEqual(["/dev/vda1", "/dev/vda3"]);
+});
+
 function DiskPageStandIn({
   system,
   chosen,

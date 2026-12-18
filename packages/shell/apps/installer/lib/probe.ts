@@ -140,11 +140,14 @@ export interface DiskInfo {
   partitions: { path: string; bytes: number; fstype: string; label: string }[];
 }
 
-/** A disk's serial and partitions in `lsblk -J -b -o PATH,SIZE,FSTYPE,LABEL,SERIAL,TYPE <disk>` output. */
+/**
+ * A disk's serial and partitions in `lsblk -J -b -o PATH,SIZE,FSTYPE,LABEL,SERIAL,TYPE <disk>` output:
+ * the partitions as the disk's children, or beside it (lsblk lists them flat when NAME isn't asked for).
+ */
 export function parseDiskInfo(json: unknown): DiskInfo {
   const devices = isRecord(json) && Array.isArray(json.blockdevices) ? json.blockdevices : [];
   const disk = devices.find((device: unknown) => isRecord(device) && text(device.type) === "disk");
-  const children = isRecord(disk) && Array.isArray(disk.children) ? disk.children : [];
+  const children = isRecord(disk) && Array.isArray(disk.children) ? disk.children : devices;
   return {
     serial: isRecord(disk) ? text(disk.serial) || null : null,
     partitions: children.flatMap((child: unknown) =>
