@@ -3,13 +3,13 @@
  * or a menu at a point, which ends in an ellipsis past a width (PA-9).
  */
 
-import { PopupMenu } from "@dashi/ui";
+import { PopupMenu, useTextSize } from "@dashi/ui";
 import type { ReactElement } from "react";
 import type { Overlays } from "../hooks/use-overlays.ts";
 import type { NotesModel } from "../model.ts";
 import { NotesSheet } from "./sheets.tsx";
 
-/** The widest a menu gets: a long folder's name ends in an ellipsis (PA-9). */
+/** The widest a menu gets at Default text: a long folder's name ends in an ellipsis (PA-9). It grows with the text. */
 const MENU_MAX_WIDTH = 280;
 
 export function notesOverlay(model: NotesModel, { sheet, menu, closeOverlay }: Overlays): ReactElement | undefined {
@@ -34,9 +34,22 @@ export function notesOverlay(model: NotesModel, { sheet, menu, closeOverlay }: O
     );
   }
   if (menu) {
-    return (
-      <PopupMenu testID="menu" x={menu.x} y={menu.y} anchor={menu.anchor ?? "start"} maxWidth={MENU_MAX_WIDTH} items={menu.items} onClose={closeOverlay} />
-    );
+    return <NotesMenu menu={menu} onClose={closeOverlay} />;
   }
   return undefined;
+}
+
+function NotesMenu({ menu, onClose }: { menu: NonNullable<Overlays["menu"]>; onClose: () => void }): ReactElement {
+  const size = useTextSize();
+  return (
+    <PopupMenu
+      testID="menu"
+      x={menu.x}
+      y={menu.y}
+      anchor={menu.anchor ?? "start"}
+      maxWidth={MENU_MAX_WIDTH * size}
+      items={menu.items}
+      onClose={onClose}
+    />
+  );
 }

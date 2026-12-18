@@ -2,6 +2,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from "bun:te
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { setTextSizeSource } from "@dashi/ui";
 import { type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
 import { NotesModel } from "../apps/notes/lib/model.ts";
 import { NotesWindow } from "../apps/notes/lib/views/view.tsx";
@@ -101,6 +102,22 @@ test("the text's menu: a link under the pointer puts Open Link, Copy Link and Ed
     "Format",
     "Find",
   ]);
+  window.unmount();
+  model.dispose();
+});
+
+test("at Largest text a menu may grow 1.5 times as wide, so Delete All Recently Deleted… isn't cut short", async () => {
+  store.trash(store.create({ title: "Old packing list" }).id);
+  const model = new NotesModel(store, 60_000);
+  const { window, rightClick } = mount(model);
+  await settle();
+  expect(await rightClick("source-row:trash")).toContain('"maxWidth":280');
+  setTextSizeSource({ subscribe: () => () => {}, textSize: () => 1.5 });
+  try {
+    expect(await rightClick("source-row:trash")).toContain('"maxWidth":420');
+  } finally {
+    setTextSizeSource({ subscribe: () => () => {}, textSize: () => 1 });
+  }
   window.unmount();
   model.dispose();
 });
