@@ -99,7 +99,14 @@ test("a right-click on a disk opens its menu without choosing it; Get Info shows
   const chosen: string[] = [];
   let rescans = 0;
   const system: MenuSystem = {
-    clipboard: { canWrite: true, writeText: async (text) => (copied.push(text), true), readText: async () => null },
+    clipboard: {
+      canWrite: true,
+      writeText: async (text) => {
+        copied.push(text);
+        return true;
+      },
+      readText: async () => null,
+    },
     open: () => {},
     diskInfo: async () => ({ serial: "S6B0NL0W123456", partitions: [] }),
   };
