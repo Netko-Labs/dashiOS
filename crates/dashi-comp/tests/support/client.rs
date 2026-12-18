@@ -4,10 +4,14 @@
 //! (client/lock.rs), a KDE one asks for a frame as GTK does (client/decorations.rs); dialogs: toplevels it parents.
 
 mod decorations;
+mod globals;
 mod keyboard;
 mod lock;
 mod pointer;
+mod popup;
 mod redraw;
+
+pub use globals::globals;
 
 use std::{io::Write, os::fd::AsFd, path::Path};
 
@@ -24,6 +28,7 @@ pub struct Client {
     pub state: State,
     compositor: wl_compositor::WlCompositor,
     wm_base: xdg_wm_base::XdgWmBase,
+    xdg: xdg_surface::XdgSurface,
     toplevel: xdg_toplevel::XdgToplevel,
 }
 
@@ -128,6 +133,7 @@ impl Client {
             state,
             compositor,
             wm_base,
+            xdg,
             toplevel,
         }
     }
@@ -284,17 +290,3 @@ delegate_noop!(State: ignore wl_surface::WlSurface);
 delegate_noop!(State: ignore wl_shm::WlShm);
 delegate_noop!(State: ignore wl_shm_pool::WlShmPool);
 delegate_noop!(State: ignore wl_buffer::WlBuffer);
-
-/// The globals a plain client (not the shell) is shown, by interface name.
-pub fn globals(runtime_dir: &Path, display: &str) -> Vec<String> {
-    let stream = std::os::unix::net::UnixStream::connect(runtime_dir.join(display))
-        .expect("the Wayland socket");
-    let connection = Connection::from_socket(stream).expect("a Wayland connection");
-    let (globals, _queue) = registry_queue_init::<State>(&connection).expect("the registry");
-    globals
-        .contents()
-        .clone_list()
-        .into_iter()
-        .map(|global| global.interface)
-        .collect()
-}

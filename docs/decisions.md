@@ -15157,3 +15157,14 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   names, daily rotation, Static or Live and battery choices stay intact.
 - **Undo** Restore the print assets, renderer, shell, greeter and WP rules
   together from `36c97294`. The compositor protocol is unchanged.
+
+### D1714. [displays] An xdg menu stays on the screen holding its anchor
+
+- **Decision** Apply the client's positioner against the logical screen at
+  its anchor, sampling just inside a bottom or right edge. Account for each
+  parent popup. In a gap, use the screen showing most of the window.
+- **Why** With the first output as the constraint rectangle, T3 Code's edit
+  menu moved to the other screen. A window can straddle the join, a submenu
+  has its own origin and the keyboard can open a menu far from the pointer.
+- **Cost** A pass over the mapped outputs on creation and reposition.
+- **Undo** `unconstrain_popup` in `crates/dashi-comp/src/handlers/xdg_commit.rs`.

@@ -12,7 +12,6 @@ use smithay::{
 
 use crate::{state::Dashi, wm::Windows};
 
-/// Should be called on `WlSurface::commit`
 /// Should be called on `WlSurface::commit`. New windows are not in the space
 /// until the shell places them, so toplevels are found in the registry.
 pub(crate) fn handle_commit(popups: &mut PopupManager, windows: &Windows, surface: &WlSurface) {
@@ -50,9 +49,10 @@ pub(crate) fn handle_commit(popups: &mut PopupManager, windows: &Windows, surfac
 }
 
 impl Dashi {
-    /// Keep `popup` inside the screen its window is on.
+    /// Constrain a menu to the screen holding its xdg_positioner anchor.
     pub(super) fn unconstrain_popup(&self, popup: &PopupSurface) {
-        let Ok(root) = find_popup_root_surface(&PopupKind::Xdg(popup.clone())) else {
+        let kind = PopupKind::Xdg(popup.clone());
+        let Ok(root) = find_popup_root_surface(&kind) else {
             return;
         };
         let Some(window) = self
@@ -63,26 +63,37 @@ impl Dashi {
             return;
         };
 
-        let Some(output_geo) = self
-            .space
-            .outputs()
-            .next()
-            .and_then(|output| self.space.output_geometry(output))
-        else {
+        let Some(frame) = self.space.element_geometry(window) else {
             return;
         };
-        let Some(window_geo) = self.space.element_geometry(window) else {
-            return;
-        };
-
-        // The target geometry for the positioner should be relative to its parent's geometry, so
-        // we will compute that here.
-        let mut target = output_geo;
-        target.loc -= get_popup_toplevel_coords(&PopupKind::Xdg(popup.clone()));
-        target.loc -= window_geo.loc;
-
+        // Both the anchor and the constraint rectangle are relative to the
+        // immediate parent. A submenu may be on a different screen than the
+        // middle of the toplevel. Work in logical coordinates throughout.
+        let parent = frame.loc + get_popup_toplevel_coords(&kind);
         popup.with_pending_state(|state| {
-            state.geometry = state.positioner.get_unconstrained_geometry(target);
+            let positioner = state.positioner;
+            // A right or bottom edge is just outside the anchor rectangle.
+            // Sample just inside it so the last pixel stays on this screen.
+            let mut bounds = positioner.anchor_rect;
+            bounds.size.w = bounds.size.w.saturating_sub(1).max(0);
+            bounds.size.h = bounds.size.h.saturating_sub(1).max(0);
+            let anchor = parent + positioner.get_anchor_point().constrain(bounds);
+            let screens = self
+                .space
+                .outputs()
+                .filter_map(|o| self.space.output_geometry(o));
+            // An off-screen anchor (for example, in a gap between screens)
+            // belongs with the visible part of its parent window.
+            let target = screens.max_by_key(|screen| {
+                let area = screen
+                    .intersection(frame)
+                    .map_or(0, |r| i64::from(r.size.w) * i64::from(r.size.h));
+                (screen.contains(anchor), area)
+            });
+            if let Some(mut target) = target {
+                target.loc -= parent;
+                state.geometry = positioner.get_unconstrained_geometry(target);
+            }
         });
     }
 }
