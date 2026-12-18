@@ -17,7 +17,7 @@
  * its parts are toolbar.tsx, overlay.tsx, content.tsx and sidebar.tsx.
  */
 
-import { AppWindow } from "@dashi/ui";
+import { AppWindow, useTextSize } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
 import { useState } from "react";
 import { noteCount } from "../../../../src/shared/notes/index.ts";
@@ -47,6 +47,7 @@ export function NotesWindow({ model, host }: { model: NotesModel; host: NotesHos
   const menus = useContextMenus({ model, host, data, overlays, focus, actions });
   useNotesMenus({ model, data, overlays, focus, actions, press: host.press, ...(host.typing ? { typing: host.typing } : {}) });
   const { state } = data;
+  const textSize = useTextSize();
 
   // One chrome row: the count follows the title on its line (and the sidebar's badges), the words follow the note's date.
   return (
@@ -59,7 +60,7 @@ export function NotesWindow({ model, host }: { model: NotesModel; host: NotesHos
         title={data.title}
         detail={noteCount(data.rows.length)}
         toolbar={<NotesToolbar model={model} data={data} overlays={overlays} focus={focus} actions={actions} />}
-        overlay={notesOverlay(model, overlays)}
+        overlay={notesOverlay(model, overlays, textSize)}
         rail={layout.rail}
         sidebar={
           <Sidebar
