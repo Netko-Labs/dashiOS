@@ -93,12 +93,18 @@ test("Displays offers software brightness only on a built-in display with a usab
     const compositor = fakeCompositor(async () => ({ outputs: data.outputs.map((output) => ({ ...output, name, gammaSupported })) }), { on: () => () => {} });
     const screens = new ScreensStore(compositor, at.settings, machine().arranger);
     await screens.refresh();
+    if (visible) at.settings.setSoftwareBrightness(name, 52);
     const view = await mount(
       <PaneStoresContext.Provider value={at}>
         <DisplaysPane screens={screens} settings={at.settings} />
       </PaneStoresContext.Provider>,
     );
     expect(view.has(`software-brightness:${name}`)).toBe(visible);
+    expect(view.has(`software-brightness-reset:${name}`)).toBe(visible);
+    if (visible) {
+      await view.press(`software-brightness-reset:${name}`);
+      expect(at.settings.getSnapshot().data.displays[name]?.softwareBrightness).toBeUndefined();
+    }
   }
 });
 

@@ -16,6 +16,7 @@
  * show comes back by itself.
  */
 
+import { SPACE } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
 import { useCallback, useState, useSyncExternalStore } from "react";
 import { DeviceStore, useDevices } from "../../../control-center/devices.ts";
@@ -101,7 +102,7 @@ function Scale({ monitor, screen, store }: { monitor: Monitor; screen: ScreenInf
 function Brightness({ level, onChange }: { level: number; onChange: (level: number) => void }) {
   return (
     <Setting id="displays/brightness">
-      <Slider testID="display-brightness" value={level} glyph={SUN} format={(value) => `${Math.round(value * 100)}%`} onChange={onChange} />
+      <Slider testID="display-brightness" outlined value={level} glyph={SUN} format={(value) => `${Math.round(value * 100)}%`} onChange={onChange} />
     </Setting>
   );
 }
@@ -126,16 +127,27 @@ function NightShiftRow() {
 
 function SoftwareBrightness({ name, settings }: { name: string; settings: SettingsStore }) {
   const level = useSettings(settings).data.displays[name]?.softwareBrightness ?? SOFTWARE_BRIGHTNESS.max;
+  const [reset, setReset] = useState(0);
+  const restore = () => {
+    // Discard a pending keyboard adjustment as well as the saved value.
+    setReset((version) => version + 1);
+    settings.setSoftwareBrightness(name, SOFTWARE_BRIGHTNESS.max);
+  };
   return (
     <Setting id="displays/software-brightness">
-      <Slider
-        testID={`software-brightness:${name}`}
-        value={level}
-        range={SOFTWARE_BRIGHTNESS}
-        glyph={SUN}
-        format={(value) => `${value}%`}
-        onCommit={(value) => settings.setSoftwareBrightness(name, value)}
-      />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.m, flexWrap: "wrap" }}>
+        <Slider
+          key={`${name}:${reset}`}
+          testID={`software-brightness:${name}`}
+          outlined
+          value={level}
+          range={SOFTWARE_BRIGHTNESS}
+          glyph={SUN}
+          format={(value) => `${value}%`}
+          onCommit={(value) => settings.setSoftwareBrightness(name, value)}
+        />
+        <Button label="Reset" testID={`software-brightness-reset:${name}`} disabled={level === SOFTWARE_BRIGHTNESS.max} onPress={restore} />
+      </View>
     </Setting>
   );
 }
