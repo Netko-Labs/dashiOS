@@ -105,12 +105,10 @@ export function useGrid(options: GridOptions): Grid {
       if (start.kind === "create") clickDay(start.day, halfHour(start.minutes ?? 0));
     },
   });
-
   const deleteOccurrence = (occurrence: Occurrence): void => {
     setPopover(null);
     if (deleteNow(occurrence, options)) pick(null);
   };
-
   const newEvent = (): void => {
     const day = state.selected;
     const minutes = state.view === "month" ? null : newEventMinutes(day, slot, state.today, options.now());
@@ -118,7 +116,6 @@ export function useGrid(options: GridOptions): Grid {
     // Made where the hours may be scrolled away from: they scroll to it.
     if (minutes !== null) setReveal((last) => ({ minutes, count: (last?.count ?? 0) + 1 }));
   };
-
   const handlers = gridHandlers({ model, gesture, named, clickDay, pick, setPopover, openMenu: options.openMenu });
 
   const onKey = (key: WindowKeyInfo): void =>

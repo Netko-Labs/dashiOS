@@ -55,7 +55,6 @@ export function useSessions(options: SessionsOptions): Sessions {
   const size = useRef<{ cols: number; rows: number; cw: number; ch: number } | null>(null);
   const latest = useRef(options);
   latest.current = options;
-
   const close = (id: number): void => {
     engines.current.get(id)?.stop();
     engines.current.delete(id);

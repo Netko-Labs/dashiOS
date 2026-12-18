@@ -146,8 +146,7 @@ function Terminal({
         tabsMenuAt,
         tabs,
         names,
-        tabMenu: tabMenu.open,
-        onCloseTabMenu: tabMenu.hide,
+        tabMenu,
         onSelectTab: selectTabId,
         onCloseMenu: closeMenu,
         onCloseTabsMenu: closeTabsMenu,
@@ -158,10 +157,7 @@ function Terminal({
         onSelect: selectTabId,
         onClose: closing.requestCloseTab,
         onMore: (at) => setTabsMenuAt({ x: at.x, y: at.y + at.height + SPACE.xs }),
-        onTabMenu: tabMenu.show,
-        renaming: tabMenu.renaming,
-        onRename: tabMenu.rename,
-        onRenameEnd: tabMenu.endRename,
+        tabMenu,
       })}
       toolbar={<ToolbarButton testID="terminal-tab-new" glyph={PLUS} tooltip="New tab" onPress={() => sessions.open(here())} />}
       notice={front?.lost ? <LostNotice onRestart={restart} /> : undefined}

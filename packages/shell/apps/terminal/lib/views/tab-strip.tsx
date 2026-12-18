@@ -39,7 +39,7 @@ export interface TabStripProps {
 }
 
 /** A tab's name being edited where the tab is: the kit's inline field, as wide as the tab. */
-function RenameField({ tab, onRename, onRenameEnd }: { tab: StripTab } & Pick<TabStripProps, "onRename" | "onRenameEnd">) {
+function RenamingTab({ tab, onRename, onRenameEnd }: { tab: StripTab } & Pick<TabStripProps, "onRename" | "onRenameEnd">) {
   const [text, setText] = useState(tab.name);
   return (
     <View style={{ flex: 1, minWidth: 0, maxWidth: TAB_MAX, height: TITLE_TAB.height, justifyContent: "center" }}>
@@ -80,7 +80,7 @@ export function TabStrip({ tabs, active, onSelect, onClose, onMore, onTabMenu, r
     >
       {shown.map((tab, at) =>
         tab.id === renaming ? (
-          <RenameField key={tab.id} tab={tab} onRename={onRename} onRenameEnd={onRenameEnd} />
+          <RenamingTab key={tab.id} tab={tab} onRename={onRename} onRenameEnd={onRenameEnd} />
         ) : (
           <TitleTab
             key={tab.id}

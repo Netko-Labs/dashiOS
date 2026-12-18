@@ -15017,3 +15017,38 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** Copy then Paste in Calendar does not make an event; Duplicate does.
 - **Undo** `eventText` and `eventMenuItems` in
   `packages/shell/apps/calendar/lib/event-menu.ts`; `moveEvent` in `lib/model.ts`.
+
+### D1754. [app-menus] Preview's Set as Wallpaper writes what Settings' Add a photo writes
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** A picture's Set as Wallpaper puts the file first in
+  `appearance.wallpaper.photos`, chooses it (`path`, `kind: "picture"`) in the
+  settings file, and says so in the notice; the shell's watcher changes the
+  desktop. It is greyed for what Settings refuses (not a PNG, JPEG or WebP).
+  The photo list's rule (`withPhoto`, `MAX_PHOTOS`) moved from
+  `src/wallpaper/tiles.ts` to `src/shared/settings/wallpaper-photo.ts`, which
+  both use.
+- **Why** One way to make a photo the wallpaper, so Settings › Wallpaper shows
+  it as its own afterwards; apps reach `src` only through `src/shared` (H4).
+- **Cost** A picture turned in Preview becomes the wallpaper as the file is,
+  unturned, as Settings would show it.
+- **Undo** `setPhotoWallpaper` in `packages/shell/src/shared/settings/wallpaper-photo.ts`,
+  `setWallpaper` in `packages/shell/apps/preview/lib/commands.ts`.
+
+### D1755. [app-menus] Preview's menus follow what is under the pointer
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** A right click on a PDF's pages opens the selected text's menu
+  while words are selected, else the menu of the page under the pointer (its
+  Copy Page copies that page as a picture, wherever the scroll is). Go to
+  Page… is a form sheet like Text Editor's Go to line. Search the Web opens the
+  selected words on DuckDuckGo, the launcher's own Search the Web. On a
+  picture the whole picture area (the ground around a small picture too)
+  opens the picture's menu.
+- **Why** One selection is all a PDF has, so a right click anywhere while it
+  is there means it, as in a reader; the page's menu needs no selection. The
+  launcher's search is the one search Dashi has.
+- **Cost** A person who changed the launcher's search quicklink still gets
+  DuckDuckGo here.
+- **Undo** `surfaceTarget` in `packages/shell/apps/preview/lib/views/surface.tsx`,
+  `searchUrl` in `lib/content-menu.ts`.

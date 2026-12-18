@@ -14,6 +14,7 @@ import { deepOf, inkOn, markOf, over, tint } from "../colors.ts";
 import { clock, titleOf } from "../format.ts";
 import { type Placed, yAtMinutes } from "../layout.ts";
 import type { DragKind } from "./drag.ts";
+import type { GridHandlers } from "./grid-props.ts";
 
 /** The strip at a block's foot that stretches it. */
 export const RESIZE_EDGE = 6;
@@ -59,9 +60,8 @@ export interface BlockProps {
   /** It ends in this column, so its bottom edge stretches it. */
   resizable: boolean;
   onPointer: (kind: DragKind, info: PointerInfo) => void;
-  onPress: (bounds: Bounds | undefined) => void;
-  /** A right click on it, at that point in the window: its menu. */
-  onMenu: (at: { x: number; y: number }) => void;
+  /** A press opens its popover, a right click its menu. */
+  handlers: Pick<GridHandlers, "open" | "menu">;
 }
 
 /** A one-line block shows its start after the title only from this width; the title comes first. */
@@ -80,7 +80,7 @@ export function blockParts(width: number, height: number): { oneLine: boolean; t
   };
 }
 
-export function EventBlock({ placed, color, width, prefs, selected, dragged, resizable, onPointer, onPress, onMenu }: BlockProps) {
+export function EventBlock({ placed, color, width, prefs, selected, dragged, resizable, onPointer, handlers }: BlockProps) {
   const colors = useColors();
   const surface = useSurface();
   const dark = useDark();
@@ -101,8 +101,8 @@ export function EventBlock({ placed, color, width, prefs, selected, dragged, res
       accessibilityRole="option"
       accessibilityState={{ selected }}
       accessibilityLabel={`${titleOf(event)}, ${clock(occurrence.start, prefs)}`}
-      onPress={(info) => onPress(info.bounds)}
-      onContextMenu={(event) => onMenu({ x: event.x, y: event.y })}
+      onPress={(info) => handlers.open(occurrence, info.bounds)}
+      onContextMenu={(event) => handlers.menu(occurrence, { x: event.x, y: event.y })}
       onPointer={(info) => onPointer("move", info)}
       style={{
         position: "absolute",
