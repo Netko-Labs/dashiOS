@@ -142,6 +142,7 @@ packages/shell/apps/library/main.tsx	packages/shell/src/shared/app-menus
 packages/shell/apps/library/main.tsx	packages/shell/src/shared/apps
 packages/shell/apps/library/main.tsx	packages/shell/src/shared/clipboard
 packages/shell/apps/library/main.tsx	packages/shell/src/shared/control-center
+packages/shell/apps/library/main.tsx	packages/shell/src/shared/dbus
 packages/shell/apps/library/main.tsx	packages/shell/src/shared/files
 packages/shell/apps/library/main.tsx	packages/shell/src/shared/icons
 packages/shell/apps/library/main.tsx	packages/shell/src/shared/io

@@ -7,33 +7,17 @@
 
 import { gridMove, rowMove, TV_PICTURES, TvFootLine, type TvKey } from "@dashi/ui/tv";
 import type { Film } from "./films.ts";
-import { type MenuRow, menuRows, type Tracks } from "./menu.ts";
+import { type MenuRow, menuRows } from "./menu.ts";
 import { REWIND_S } from "./places.ts";
-import type { Playing } from "./play/producer.ts";
 import type { PlayEvent, PlayState } from "./play/shapes.ts";
 import { filmTiles } from "./tiles.ts";
-import type { FilmShown, FilmTile, LibraryNeeds, LibraryView } from "./types.ts";
+import type { FilmShown, FilmTile, LibraryNeeds, LibraryView, MediaAsk, Open } from "./types.ts";
 import { clockTime } from "./words.ts";
 
 /** A step left or right in a film. */
 export const STEP_S = 10;
 /** Where a film is left is written this often while it plays, so a power cut loses little. */
 export const KEEP_MS = 10_000;
-
-interface Open {
-  film: Film;
-  playing: Playing | null;
-  state: PlayState;
-  at: number;
-  length: number | null;
-  tracks: Tracks | null;
-  menu: number | null;
-  note: string | null;
-  notice: string | null;
-  kept: number;
-  /** The pictures dashi-play left out so far. */
-  dropped: number;
-}
 
 export class TvLibrary {
   private films: readonly Film[] = [];
@@ -91,6 +75,15 @@ export class TvLibrary {
     if (!visible && this.open?.state === "playing") this.open.playing?.send({ type: "pause" });
     if (!visible) this.needs.awake(false);
     else if (!this.open) void this.read();
+    this.changed();
+  }
+
+  /** The film asked from outside its keys (the bus: mpris.ts), whatever is open over it; Stop leaves it as Back does. */
+  media(ask: MediaAsk): void {
+    const open = this.open;
+    if (!open) return;
+    if (ask === "stop") this.back(open, open.note === null);
+    else if (open.note === null) this.ask(open, ask);
     this.changed();
   }
 
@@ -196,13 +189,20 @@ export class TvLibrary {
     const rows = this.rows(open);
     if (open.menu !== null) return this.menuKey(open, rows, key);
     if (key.kind === "choose") {
-      if (!key.held && open.state !== "loading") open.playing?.send({ type: open.state === "playing" ? "pause" : "play" });
-    } else if (key.kind === "move" && (key.direction === "left" || key.direction === "right")) {
+      if (!key.held) this.ask(open, "toggle");
+    } else if (key.kind === "move" && (key.direction === "left" || key.direction === "right"))
+      this.ask(open, { to: open.at + (key.direction === "left" ? -STEP_S : STEP_S) });
+    else if (key.kind === "move") open.menu = 0;
+    this.line.show();
+  }
+
+  /** Play, pause, or a place in the film: Center's and the steps' work, and the bus's (`media`). */
+  private ask(open: Open, ask: Exclude<MediaAsk, "stop">): void {
+    if (typeof ask === "object") {
       // From where the last step asked for, so steps made faster than the film finds its place still add up.
-      const to = Math.max(0, Math.min(open.at + (key.direction === "left" ? -STEP_S : STEP_S), open.length ?? Number.POSITIVE_INFINITY));
-      open.at = to;
-      open.playing?.send({ type: "seek", to });
-    } else if (key.kind === "move") open.menu = 0;
+      open.at = Math.max(0, Math.min(ask.to, open.length ?? Number.POSITIVE_INFINITY));
+      open.playing?.send({ type: "seek", to: open.at });
+    } else if (open.state !== "loading") open.playing?.send({ type: ask === "toggle" ? (open.state === "playing" ? "pause" : "play") : ask });
     this.line.show();
   }
 

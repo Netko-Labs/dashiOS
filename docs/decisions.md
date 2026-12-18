@@ -15407,7 +15407,8 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
      second, the words with the next line (D1721).
   3. **No MPRIS.** The film is not on the bus, so the home's Now playing
      card and the remote's Play button outside Library do not know it.
-     Inside Library, Center is play and pause.
+     Inside Library, Center is play and pause. (Undone by D1729: the film
+     on the screen is a player on the bus.)
   4. **A film the computer can't decode is shown, not hidden**: a tile with
      its name that says "Can't be played here", and a page that names the
      decoder. On Fedora's own FFmpeg that is every H.265 film.
@@ -15544,7 +15545,8 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Choice** `system/lib/media.ts` keeps `playerctl` where it is installed,
   and otherwise asks the bus itself with `busctl` (systemd's, always
   there): the player that is playing, else the paused one, else the first,
-  gets `PlayPause`, `Play`, `Pause`, `Next` or `Previous`.
+  gets `PlayPause`, `Play`, `Pause`, `Next` or `Previous`. (D1729 puts the
+  player of the app in front before these.)
 - **Why** No new package to ship, and no second MPRIS client in the shell's
   start: the keys service already runs tools, and a key is three short
   calls.
@@ -15552,3 +15554,50 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   not the one that played last.
 - **Undo** Make `pressMedia` return false without playerctl again, and have
   `dashi` recommend `playerctl`.
+
+### D1729. [smart-display] The film on the screen is a player on the bus, and the app in front hears Play first
+
+- **Date** 2026-12-18, branch `spin/smart-display`. On the packaged build
+  the remote's Play did nothing to a film in Library: the key is the
+  shell's media key, which goes to an MPRIS player (D1728), and Library was
+  none (D1723, item 3). With Toasti running behind it, the key could start
+  a video paused in the browser instead.
+- **Choice** This undoes item 3 of D1723, in two parts:
+  1. **Library is an MPRIS player while a film is on the screen**
+     (`apps/library/lib/mpris.ts`, on `src/shared/dbus`, a connection of
+     its own made with the first film). It owns
+     `org.mpris.MediaPlayer2.dev.dashi.library` only while a film that
+     plays is open and Library is seen: a film left, one that can't be
+     played, and one behind the home are no player, so Play from the home
+     cannot start a film nobody sees. `PlayPause`, `Play`, `Pause`, `Seek`
+     and `SetPosition` ask the model what Center and the steps ask
+     (`TvLibrary.media`), with the film's list open too; `Stop` leaves the
+     film as Back does. It says `PlaybackStatus` (a film being read is
+     `Playing`), `Metadata` (name, length), `Position`, `DesktopEntry`
+     `dev.dashi.library`, and tells of changes (`PropertiesChanged`,
+     `Seeked`). `Next`, `Previous`, `Raise`, `Quit` and `OpenUri` do
+     nothing; the rate and volume are fixed at 1.
+  2. **Over the bus, the player of the app in front comes first**
+     (`system/lib/media.ts`; the `playerctl` path is as it was). The app
+     in front is the focused window's (`boot/system.ts`), and its player
+     is the one named for it (`org.mpris.MediaPlayer2.<app id>`), else the
+     one whose `DesktopEntry` is it. Then, as D1728: playing, paused,
+     first. One player alone is sent the key and asked nothing.
+- **Why** Play on a remote that does not pause the film on the screen is a
+  fault, and MPRIS is how every other key and card would find the film. The
+  name's coming and going with the film keeps the choice of player simple
+  for everyone else on the bus. The front app first is what a person means
+  by Play with something on the screen.
+- **Cost** Library opens a bus connection with its first film and loads
+  `shared/dbus` at start. A press costs one `windows` request to the
+  compositor, and with several players up to one `busctl` run each for
+  `DesktopEntry` before the ones for `PlaybackStatus`. Chromium's player
+  has no `DesktopEntry` and is named `chromium.instance<pid>`, so Toasti in
+  front is not known as its player's app: with another player playing
+  behind Toasti, that one hears the key. An app in front with no player
+  (Library's films, Files) still leaves Play to a player behind it, a
+  paused video in a browser included. The home has no card for the film
+  yet.
+- **Undo** Take `FilmOnBus` out of `apps/library/main.tsx` (and
+  `lib/mpris.ts` with it) for part 1; drop `front` from `pressMedia` and
+  `frontApp` from `startSystem` for part 2.

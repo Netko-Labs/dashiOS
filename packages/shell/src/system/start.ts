@@ -46,6 +46,8 @@ export interface SystemOptions {
   standIn?: boolean;
   /** The screen the person is on: the keys dim it, and the on-screen display shows there. */
   screen?: () => Promise<string | undefined>;
+  /** The app in front: its player hears the media keys first (keys.ts). */
+  frontApp?: () => Promise<string | undefined>;
   /** External monitors over DDC/CI (dashi-hardware); none: only the built-in screen dims. */
   monitors?: MonitorsApi | null;
 }
@@ -69,6 +71,7 @@ export function startSystem(options: SystemOptions = {}): System {
     brightnessChanged,
     monitors,
     ...(options.screen ? { screen: options.screen } : {}),
+    ...(options.frontApp ? { frontApp: options.frontApp } : {}),
     ...(options.standIn ? { standIn: true } : {}),
   });
   const pointers = new PointerDevices();

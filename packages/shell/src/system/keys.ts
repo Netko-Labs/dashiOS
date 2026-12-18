@@ -59,6 +59,8 @@ export interface HardwareDeps {
   /** The brightness level (0..1) after a key changed it: at 0 the built-in screen goes off (screen-dark.ts). */
   brightnessChanged?: (level: number) => void;
   hasPlayerctl?: boolean;
+  /** The app in front (the focused window's): its player hears the media keys first (lib/media.ts). */
+  frontApp?: () => Promise<string | undefined>;
   /** A development run: the volume and mute keys write nothing to the machine. */
   standIn?: boolean;
 }
@@ -98,7 +100,7 @@ export class HardwareKeys {
   private async perform(name: string): Promise<void> {
     const run = this.deps.run ?? defaultRun;
     if (isMediaKey(name)) {
-      await pressMedia(run, name, this.deps.hasPlayerctl);
+      await pressMedia(run, name, this.deps.hasPlayerctl, await this.deps.frontApp?.().catch(() => undefined));
       return;
     }
     if (name.startsWith("trackpad-")) return this.pressTrackpad(name);

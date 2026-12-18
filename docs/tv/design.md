@@ -236,8 +236,10 @@ shell which shows ("The remote", D1724), and the pointer comes and goes with it.
   one), Back stops and returns to the films with the ring on that one. Where a film was left is kept
   (`~/.local/state/dashi/library.json`) once it is twenty seconds in, and forgotten within thirty seconds
   of its end; a film that ends returns to the films too. The screen stays on while a film plays (the
-  portal's Inhibit) and may rest when it is paused, stopped or behind the home. The volume buttons are the
-  TV's, as everywhere. The film itself is `dashi-play`'s (docs/play.md): Library starts one a film and it
+  portal's Inhibit) and may rest when it is paused, stopped or behind the home. The remote's Play pauses and
+  plays it too: while a film is on the screen Library is a player on the bus (MPRIS, `lib/mpris.ts`, D1729),
+  and the shell sends that key to the player of the app in front first, so a video paused in a browser behind
+  Library stays paused. The volume buttons are the TV's, as everywhere. The film itself is `dashi-play`'s (docs/play.md): Library starts one a film and it
   ends with the film or with Library.
 
 **Settings** (built). One list: up and down choose a line, left and right change it in place. The wallpaper and

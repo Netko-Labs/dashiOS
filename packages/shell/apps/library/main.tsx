@@ -15,6 +15,7 @@ import { type RunningApp, runApp } from "../kit/index.ts";
 import { parseArgs } from "./lib/args.ts";
 import { type Film, findFilms } from "./lib/films.ts";
 import { TvLibrary } from "./lib/model.ts";
+import { FilmOnBus } from "./lib/mpris.ts";
 import { Places, systemPlaces } from "./lib/places.ts";
 import { systemPlay } from "./lib/play/producer.ts";
 import { Stills, systemStills } from "./lib/stills.ts";
@@ -68,9 +69,15 @@ if (import.meta.main) {
   );
   // Put away, or behind the home (the TV button), a film waits and the screen may rest; in front again, the films
   // are the disk's.
+  // The open film as a player on the bus, which the remote's Play goes to (lib/mpris.ts; decisions.md D1729).
+  const bus = new FilmOnBus(library, undefined, (line) => console.error(`dev.dashi.library: ${line}`));
+  const seen = (visible: boolean): void => {
+    library.seen(visible);
+    bus.seen(visible);
+  };
   running.host.onEvent((event) => {
-    if (event.type === "visibility") library.seen(event.visible);
-    else if (event.type === "active") library.seen(event.active);
+    if (event.type === "visibility") seen(event.visible);
+    else if (event.type === "active") seen(event.active);
   });
   // Library ending by any road ends the film, and keeps its place.
   process.on("exit", () => library.close());

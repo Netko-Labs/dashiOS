@@ -98,3 +98,18 @@ test("with no trackpad, or before the settings are there, the key is taken and d
   expect(await early.run("trackpad-toggle")).toBe(true);
   expect(shown).toEqual([]);
 });
+
+test("a media key goes to the player of the app in front, and to some player when the front app can't be asked", async () => {
+  const ran: string[] = [];
+  const run = async (command: readonly string[]): Promise<string | null> => {
+    ran.push(command.join(" "));
+    if (command.includes("list")) return JSON.stringify([{ name: "org.mpris.MediaPlayer2.mpv" }, { name: "org.mpris.MediaPlayer2.dev.dashi.library" }]);
+    return command.includes("get-property") ? JSON.stringify({ type: "s", data: "Paused" }) : "";
+  };
+  const osd = { show: () => {} };
+  await new HardwareKeys({ run, osd, hasPlayerctl: false, frontApp: async () => "dev.dashi.library" }).run("media-play-pause");
+  expect(ran.at(-1)).toContain("call org.mpris.MediaPlayer2.dev.dashi.library ");
+  const lost = new HardwareKeys({ run, osd, hasPlayerctl: false, frontApp: () => Promise.reject(new Error("no compositor")) });
+  expect(await lost.run("media-play-pause")).toBe(true);
+  expect(ran.at(-1)).toContain("call org.mpris.MediaPlayer2.mpv ");
+});

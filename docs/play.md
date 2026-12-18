@@ -207,8 +207,10 @@ both drawing in software; one picture was dropped in 22 seconds.
 - **One speed.** No fast forward, no frame steps.
 - **Files only.** `path` is a file on this computer: no streams, no discs.
 - **No chapters**, and no choice of a subtitle's size or place.
-- **Nothing is exported:** no MPRIS, so the lock screen and Control Center do
-  not know a film is playing.
+- **dashi-play exports nothing.** The film is a player on the bus (MPRIS)
+  through Library, not through dashi-play: Library owns the name while a film
+  is on the screen (`apps/library/lib/mpris.ts`, decisions.md D1729), and
+  turns `Play`, `Pause` and `Seek` into the requests above.
 
 ## Checks
 

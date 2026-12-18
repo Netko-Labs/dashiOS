@@ -2,8 +2,9 @@
 
 import type { TvFilmRow } from "@dashi/ui/tv";
 import type { Film } from "./films.ts";
+import type { Tracks } from "./menu.ts";
 import type { Places } from "./places.ts";
-import type { Play } from "./play/producer.ts";
+import type { Play, Playing } from "./play/producer.ts";
 import type { PlayState, Still } from "./play/shapes.ts";
 
 export interface LibraryNeeds {
@@ -54,3 +55,22 @@ export interface LibraryView {
   reading: boolean;
   shown: FilmShown | null;
 }
+
+/** The film that is open, as the model keeps it. */
+export interface Open {
+  film: Film;
+  playing: Playing | null;
+  state: PlayState;
+  at: number;
+  length: number | null;
+  tracks: Tracks | null;
+  menu: number | null;
+  note: string | null;
+  notice: string | null;
+  kept: number;
+  /** The pictures dashi-play left out so far. */
+  dropped: number;
+}
+
+/** What may be asked of the open film from outside its keys (the bus): `to` is a place in it, in seconds. */
+export type MediaAsk = "play" | "pause" | "toggle" | "stop" | { to: number };

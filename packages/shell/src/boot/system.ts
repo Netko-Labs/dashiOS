@@ -44,6 +44,13 @@ export function chooseRadios(): Radios {
   return { wifi, developmentRun, bluetooth };
 }
 
+/** The app in front: the focused window's, for the media keys (system/lib/media.ts); none while the shell's own has the keys. */
+const frontApp = (compositor: Pick<Compositor, "windows">): Promise<string | undefined> =>
+  compositor.windows().then(
+    (windows) => windows.find((window) => window.focused && window.state === "normal")?.appId || undefined,
+    () => undefined,
+  );
+
 export interface SystemStores {
   pipewire: PipeWireWatch;
   system: System;
@@ -62,7 +69,7 @@ export function startSystemStores(compositor: Compositor | null, wifi: WifiSetup
     pointers: compositor,
     pipewire,
     standIn: wifi.fake,
-    ...(compositor ? { screen: () => activeScreen(compositor) } : {}),
+    ...(compositor ? { screen: () => activeScreen(compositor), frontApp: () => frontApp(compositor) } : {}),
     // External monitors over DDC/CI; a development run reads them and writes nothing (hardware/monitors.ts).
     monitors: isDevelopmentRun(process.env) ? shadowMonitors(monitorsClient(hardwareBus())) : monitorsClient(hardwareBus()),
     ...(wifi.status ? { network: wifi.status, ...(wifi.monitor ? { monitor: wifi.monitor } : {}) } : {}),
