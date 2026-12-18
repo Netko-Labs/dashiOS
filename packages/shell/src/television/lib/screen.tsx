@@ -20,7 +20,6 @@ export interface TelevisionScreenProps {
   size: { width: number; height: number };
   signals: Pick<HomeSignals, "subscribe" | "getSnapshot">;
   person: { name: Promise<string>; picture?: string | undefined };
-  print: () => string | null;
   home: Home;
   media: MediaSource;
   apps: () => readonly Entry[];
@@ -90,7 +89,6 @@ export function TelevisionScreen(props: TelevisionScreenProps): ReactNode {
       display={useClockDisplay()}
       person={{ name, picture: props.person.picture }}
       greeting={greetingAt(now.getHours(), name)}
-      print={props.print()}
       home={{ tiles: tilesShown(useSyncExternalStore(home.subscribe, home.get)), onAct: home.act }}
       playing={usePlaying(media)}
       onPlayer={(act) => void media.command(act === "playPause" ? "PlayPause" : act === "next" ? "Next" : "Previous").catch(() => {})}

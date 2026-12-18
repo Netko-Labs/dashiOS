@@ -68,6 +68,15 @@ test("the wallpaper and where sound plays step through what there is", () => {
   expect([words("sound"), asked]).toEqual(["The TV", ["jack"]]);
 });
 
+test("a TV's prints move until the person says otherwise, and the choice is written either way", () => {
+  const { tvSettings, settings, words } = tv();
+  expect([words("style"), settings.getSnapshot().data.wallpaper.style]).toEqual(["Live", undefined]);
+  tvSettings.step("style", 1);
+  expect([words("style"), settings.getSnapshot().data.wallpaper.style]).toEqual(["Static", "static"]);
+  tvSettings.step("style", -1);
+  expect([words("style"), settings.getSnapshot().data.wallpaper.style]).toEqual(["Live", "live"]);
+});
+
 test("the PIN and automatic sign-in are asked of dashi-signin, and say why when they stay as they were", async () => {
   const { tvSettings, asked, words } = tv({ signIn: { pin: "set", automatic: null }, answer: { ok: false, message: "Not changed." } });
   await tvSettings.refresh();

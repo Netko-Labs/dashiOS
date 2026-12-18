@@ -67,8 +67,6 @@ export interface TvHomeProps {
   person: { name: string; picture?: string | undefined };
   /** "Good evening, Alex". */
   greeting: string;
-  /** The wallpaper, an absolute path: windows may lie under this screen. */
-  print: string | null;
   home: { tiles: readonly TvTile[]; onAct: (id: string) => void };
   playing: TvPlaying | null;
   onPlayer: (act: TvPlayerAct) => void;
@@ -126,8 +124,6 @@ export interface TvLoginProps {
 export interface TvPromptProps {
   size: { width: number; height: number };
   textSize: number;
-  /** The wallpaper, an absolute path. */
-  print: string | null;
   question: string;
   /** Under it: who is asked. */
   about: string;

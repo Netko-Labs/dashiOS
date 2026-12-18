@@ -2,11 +2,12 @@
  * The TV's home (docs/tv/design.md, "The home screen"; decisions.md D1708): once someone has signed in, what a remote
  * starts from. The house on top, then what plays, the apps and the screen's buttons; Back leaves a picture and a clock.
  *
- * It covers the apps' windows, so it brings the wallpaper with it. As on the login screen nothing has the
- * host's focus: the whole screen hears every key and moves one ring.
+ * It is clear where the wallpaper shows: the compositor draws that under it, moving or still, and none of the apps'
+ * windows it covers (IPC `curtain`; decisions.md D1714). As on the login screen nothing has the host's focus: the
+ * whole screen hears every key and moves one ring.
  */
 
-import { Image, Svg, Text, View } from "@mirinjs/metal";
+import { Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { HOUSE, RESTART, SHUT_DOWN, SLIDERS } from "../glyphs.ts";
 import { FaceBead } from "../sign-in/face.tsx";
@@ -37,12 +38,7 @@ export function TvHome(props: TvHomeProps): ReactNode {
   return (
     <Appearance dark>
       <TvPoints unit={tvPoint(props.size)} textSize={props.textSize}>
-        <View testID="tv-home-screen" onWindowKeyDown={control.onKey} style={{ flex: 1, backgroundColor: COLORS.onInk }}>
-          {props.print ? (
-            <View style={{ position: "absolute", left: 0, top: 0 }}>
-              <Image source={props.print} resizeMode="cover" style={props.size} />
-            </View>
-          ) : null}
+        <View testID="tv-home-screen" onWindowKeyDown={control.onKey} style={{ flex: 1 }}>
           {state.scene === "rest" ? (
             <Rest day={props.day} time={props.time} display={props.display} tiles={props.home.tiles} prompt="" colors={COLORS} />
           ) : null}

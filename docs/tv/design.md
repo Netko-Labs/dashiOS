@@ -125,7 +125,16 @@ desktop behind it. One ring, moved by directions or a swipe; a pointer works too
 - Back from the home, or three minutes without a press, leaves the wallpaper, the date and a large clock. The
   words move a few points every minute, for OLED screens.
 
-**Settings** (built). One list: up and down choose a line, left and right change it in place. The wallpaper, text
+**The wallpaper** (D1714, D1715, built). The seven Yuzu prints, each with its loop (D1666 to D1670). On a TV a
+print moves unless the person chooses Static: on the login screen (Tidepool's loop, the picture first, which
+stays where the loop won't play), under the lock, on the home and at its rest, and behind a prompt. It stands
+still under an app and while the screen is off, and nothing is decoded then (`television/lib/motion.ts`).
+Reduce Motion keeps the picture. None of Dashi's screens draws the wallpaper itself: each is clear where it
+shows, and the compositor draws it under them in place of the apps they cover (`curtain`,
+`docs/compositor-ipc.md`).
+
+**Settings** (built). One list: up and down choose a line, left and right change it in place. The wallpaper and
+whether it moves (Wallpaper style: Live or Static), text
 size, when the screen turns off, contrast, motion, 24-hour time, where sound plays, automatic sign-in and the
 PIN, and the network and version to read. They are the desktop's settings, in the same file. Joining a Wi-Fi
 network is not there yet.

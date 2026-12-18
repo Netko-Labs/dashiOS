@@ -20,7 +20,6 @@ function prompt(ways: { pin: boolean; password: boolean }) {
       <TvPrompt
         size={{ width: 1920, height: 1080 }}
         textSize={1}
-        print={null}
         question="An app wants to install software"
         about="Signing in as Alex Kim"
         ways={ways}

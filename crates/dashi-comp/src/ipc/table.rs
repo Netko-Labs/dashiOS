@@ -136,6 +136,7 @@ pub(crate) const METHODS: &[Method] = &[
     shell("xwayland-scale", typed!(screens::xwayland_scale)),
     shell("cursor-size", typed!(screens::cursor_size)),
     shell("cursor-shown", typed!(screens::cursor_shown)),
+    shell("curtain", typed!(screens::curtain)),
     shell("input-region", typed!(screens::input_region)),
     granted("outputs-config", typed!(screens::outputs_config)),
     shell("power", typed!(screens::power)),

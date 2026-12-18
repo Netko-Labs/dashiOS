@@ -7,6 +7,7 @@ import { createElement, type ReactElement } from "react";
 import type { Entry } from "../src/shared/app-entries/index.ts";
 import { appsForTv } from "../src/television/lib/apps.ts";
 import { greetingAt } from "../src/television/lib/greeting.ts";
+import { TvMotion } from "../src/television/lib/motion.ts";
 import type { TelevisionScreenProps } from "../src/television/lib/screen.tsx";
 import { OPENING_MS, Television, type TelevisionNeeds } from "../src/television/lib/television.tsx";
 import { fakeClockEachTest, settle } from "./support/time.ts";
@@ -22,6 +23,7 @@ afterEach(() => running?.close());
 function television(windows: { id: number; appId: string; state: string }[] = [], locked = false) {
   const opened: { options: NativeHostOptions; props: TelevisionScreenProps; die: () => void }[] = [];
   const said: string[] = [];
+  const motion: string[] = [];
   let lock: (locked: boolean) => void = () => {};
   const none = { subscribe: () => () => {}, getSnapshot: () => [] };
   const needs = {
@@ -39,7 +41,7 @@ function television(windows: { id: number; appId: string; state: string }[] = []
     apps: () => [entry("files"), entry("film")],
     installedApp: (id: string) => entry(id),
     launch: ({ id }: Entry) => void said.push(`launch ${id}`),
-    print: () => null,
+    motion: { cover: (covered: boolean) => void motion.push(covered ? "still" : "moves") },
     onLocked: (listener: (locked: boolean) => void) => {
       lock = listener;
       return () => {};
@@ -50,7 +52,7 @@ function television(windows: { id: number; appId: string; state: string }[] = []
     },
   };
   running = new Television(needs as unknown as TelevisionNeeds);
-  return { tv: running, opened, said, setLocked: (on: boolean) => lock(on) };
+  return { tv: running, opened, said, motion, setLocked: (on: boolean) => lock(on) };
 }
 
 test("at sign-in it covers the whole screen, and the remote's touch steps its ring", async () => {
@@ -121,6 +123,28 @@ test("closing an app closes its windows", async () => {
   opened[0]?.props.onCloseApp(entry("film"));
   await settle();
   expect(said).toEqual(["steps", "no arrow", "close 7"]);
+});
+
+test("the wallpaper moves on the home and under the lock, and stands still under an app", async () => {
+  const { tv, opened, motion, setLocked } = television([{ id: 7, appId: "film", state: "normal" }]);
+  tv.show();
+  await settle();
+  opened[0]?.props.onApp(entry("film"));
+  await settle();
+  setLocked(true);
+  setLocked(false);
+  expect(motion).toEqual(["moves", "still", "moves", "still"]);
+});
+
+test("a dark screen stops the wallpaper whatever shows, and a lit one lets it go on", () => {
+  const paused: boolean[] = [];
+  const motion = new TvMotion({ pause: (on) => void paused.push(on) });
+  motion.cover(false);
+  motion.darken(true);
+  motion.cover(true);
+  motion.darken(false);
+  motion.cover(false);
+  expect(paused).toEqual([false, true, true, true, false]);
 });
 
 test("the lock takes it down, and it is there again after", async () => {

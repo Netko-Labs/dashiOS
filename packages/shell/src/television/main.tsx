@@ -27,12 +27,12 @@ import { pinState, sessionUser, signInTool } from "../shared/accounts/index.ts";
 import { dockDefaults, resolvePinned } from "../shared/apps/index.ts";
 import { controlFlags } from "../shared/control-center/index.ts";
 import { SoundStore, soundBackendFor } from "../sound/index.ts";
-import { DEFAULT_WALLPAPER_MODE, wallpaperRequest } from "../wallpaper/index.ts";
 import { setWidgetHub, WidgetHub } from "../widgets/index.ts";
 import { appsForTv } from "./lib/apps.ts";
-import { ANY_SCREEN } from "./lib/covering.ts";
+import { ANY_SCREEN, CURTAINS } from "./lib/covering.ts";
 import { startTvKeys } from "./lib/keys.ts";
 import { tvLock } from "./lib/lock.tsx";
+import { TV_PRINT_STYLE, TvMotion } from "./lib/motion.ts";
 import { chooseTvPin, type PromptPlace, tvSheet } from "./lib/prompts.tsx";
 import { tvScaleFor } from "./lib/scale.ts";
 import { TvSettings } from "./lib/settings.ts";
@@ -56,7 +56,11 @@ const stores = startStores(services);
 const { settingsStore } = stores;
 const displays = await startScreens({ compositor, settingsStore, services, scaleFor: tvScaleFor });
 controlFlags().set({ dark: true });
-const look = startLook(compositor, { ...displays, spaces: null, fullscreenDesktops: null }, stores, services);
+// A TV's prints move unless the person said otherwise, and its own screens stand on the wallpaper (D1714, D1715).
+const look = startLook(compositor, { ...displays, spaces: null, fullscreenDesktops: null }, stores, services, TV_PRINT_STYLE);
+compositor.curtain({ namespaces: [...CURTAINS] }).catch((error) => console.error("dashi-shell: the TV's screens show no wallpaper:", error));
+const motion = new TvMotion({ pause: (paused) => look.wallpaper?.pause(paused) });
+if (look.idle) look.idle.onBlanked = (blanked) => motion.darken(blanked);
 
 // The main screen, for what covers it; kept as screens change.
 let screen = mainScreen(await compositor.outputs());
@@ -69,13 +73,7 @@ services.add(
 
 const { wifi, developmentRun } = chooseRadios();
 const { pipewire, system } = startSystemStores(compositor, wifi, look, services);
-// The home is dark, so the wallpaper is the night's.
-const print = (): string | null => {
-  const { wallpaper } = settingsStore.getSnapshot().data;
-  const request = wallpaperRequest({ ...wallpaper, mode: wallpaper.mode ?? DEFAULT_WALLPAPER_MODE }, true);
-  return "path" in request ? request.path : null;
-};
-const promptPlace = (): PromptPlace => ({ screen: screen ?? ANY_SCREEN, print: print() });
+const promptPlace = (): PromptPlace => ({ screen: screen ?? ANY_SCREEN });
 const home = connectHome();
 const signIn = signInTool();
 const guards = startGuards({
@@ -150,7 +148,7 @@ const television = new Television({
     recent.opened(entry.id);
     launchEntry(entry);
   },
-  print,
+  motion,
   onLocked: guards.onLocked,
 });
 services.add("home", () => television.close());

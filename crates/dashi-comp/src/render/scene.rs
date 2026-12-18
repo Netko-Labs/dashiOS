@@ -109,6 +109,11 @@ where
         special::locked_elements(state, renderer, output, layer_offset, scale, &mut elements);
         return elements;
     }
+    // A curtain up on this screen: it on the wallpaper, and nothing of the session under it (IPC `curtain`).
+    if view.only.is_none() && special::curtained(state, view) {
+        special::curtain_elements(state, renderer, view, layer_offset, &mut elements);
+        return elements;
+    }
     let spot = Spot {
         origin,
         scale,

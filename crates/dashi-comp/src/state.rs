@@ -133,6 +133,8 @@ pub(crate) struct Dashi {
     pub cursor_status: CursorImageStatus,
     /// The shell wants the person's pointer drawn (IPC `cursor-shown`).
     pub cursor_shown: bool,
+    /// The shell's layers that stand on the wallpaper, by namespace (IPC `curtain`).
+    pub curtains: Vec<String>,
     /// The icon a client gave the drag it started (wl_data_device.start_drag),
     /// drawn under the pointer until the drop, and how far it sits from the
     /// pointer (the surface's attach offsets, summed).

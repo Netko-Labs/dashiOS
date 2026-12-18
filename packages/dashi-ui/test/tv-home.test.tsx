@@ -40,7 +40,6 @@ function remote(more: Partial<TvHomeProps> = {}) {
         display={false}
         person={{ name: "Alex Kim" }}
         greeting="Good evening, Alex"
-        print={null}
         home={{ tiles: TILES, onAct: (id) => seen.push(`tile ${id}`) }}
         playing={null}
         onPlayer={(act) => seen.push(act)}

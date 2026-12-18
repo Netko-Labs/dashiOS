@@ -159,3 +159,21 @@ fn pictures_are_checked_and_cleared() {
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
 }
+
+#[test]
+fn a_curtain_is_only_one_of_the_shells_layers() {
+    let compositor = Compositor::start(&[]);
+    let mut ipc = compositor.connect();
+    let names = |names: Value| json!({ "namespaces": names });
+    assert_eq!(
+        ipc.request("curtain", names(json!(["dashi.tv", "dashi.pin"])))["result"],
+        json!({})
+    );
+    assert_eq!(
+        ipc.request("curtain", names(json!([])))["result"],
+        json!({})
+    );
+    assert!(ipc.request("curtain", names(json!(["waybar"])))["error"].is_string());
+    let many: Vec<String> = (0..9).map(|at| format!("dashi.{at}")).collect();
+    assert!(ipc.request("curtain", names(json!(many)))["error"].is_string());
+}

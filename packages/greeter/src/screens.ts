@@ -10,7 +10,7 @@
 import { isRecord } from "@dashi/shape";
 import { defaultScale } from "@dashi/ui";
 import { isTv, tvScale } from "./tv.ts";
-import { loginWallpaper } from "./wallpaper.ts";
+import { loginLoop, loginWallpaper } from "./wallpaper.ts";
 
 export interface Screen {
   name: string;
@@ -68,12 +68,14 @@ export function formMove(form: { output: string | undefined } | null, screens: r
 /**
  * Calls `onScreens` with the screens now and whenever they change; resolves to
  * a stop function. Without the socket (an older compositor, a test) it never calls.
- * The login screen's wallpaper (wallpaper.ts) goes with the first requests, and on a TV no pointer: a remote has none.
+ * The login screen's wallpaper (wallpaper.ts) goes with the first requests, on a TV its loop after it, and no pointer: a
+ * remote has none.
  */
 export async function watchScreens(
   onScreens: (screens: Screen[]) => void,
   path = process.env.DASHI_COMP_SOCKET,
   wallpaper: { path: string; mode: "fill" } | null = loginWallpaper(),
+  loop: { video: string; mode: "fill" } | null = loginLoop(isTv()),
 ): Promise<() => void> {
   if (!path) return () => {};
   let buffered = "";
@@ -105,6 +107,7 @@ export async function watchScreens(
       },
     },
   });
-  socket.write(ask("subscribe") + ask("outputs") + (wallpaper ? ask("wallpaper", wallpaper) : "") + (isTv() ? ask("cursor-shown", { shown: false }) : ""));
+  const prints = [wallpaper, loop].map((request) => (request ? ask("wallpaper", request) : "")).join("");
+  socket.write(ask("subscribe") + ask("outputs") + prints + (isTv() ? ask("cursor-shown", { shown: false }) : ""));
   return () => socket.end();
 }

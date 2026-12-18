@@ -13,13 +13,11 @@ import { covering, type TvScreen } from "./covering.ts";
 
 export interface PromptPlace {
   screen: TvScreen;
-  /** The wallpaper's file. */
-  print: string | null;
 }
 
 const useTvTextSize = (): number => Math.min(TV_TEXT_SIZE.most, Math.max(TV_TEXT_SIZE.least, useTextSize()));
 
-export function TvPolkit({ store, actions, screen, print }: PromptPlace & { store: SheetStore; actions: SheetActions }): ReactNode {
+export function TvPolkit({ store, actions, screen }: PromptPlace & { store: SheetStore; actions: SheetActions }): ReactNode {
   const state = useSheet(store);
   const [typed, setTyped] = useState("");
   const notice = state.phase === "checking" ? "Checking…" : state.notice?.text;
@@ -27,7 +25,6 @@ export function TvPolkit({ store, actions, screen, print }: PromptPlace & { stor
     <TvPrompt
       size={screen.frame}
       textSize={useTvTextSize()}
-      print={print}
       question={state.message}
       about={state.users.find((user) => user.uid === state.user)?.label ?? ""}
       // A question that isn't for a secret (a one-time code) has no PIN.
@@ -52,20 +49,19 @@ export function TvPolkit({ store, actions, screen, print }: PromptPlace & { stor
 export const tvSheet =
   (place: () => PromptPlace): DrawSheet =>
   (store, actions) => {
-    const { screen, print } = place();
+    const { screen } = place();
     return {
       options: covering(screen, "Authentication required", "dashi.polkit"),
-      element: <TvPolkit store={store} actions={actions} screen={screen} print={print} />,
+      element: <TvPolkit store={store} actions={actions} screen={screen} />,
     };
   };
 
-export function TvNewPin({ screen, print, onChosen, onCancel }: PromptPlace & { onChosen: (pin: string) => void; onCancel: () => void }): ReactNode {
+export function TvNewPin({ screen, onChosen, onCancel }: PromptPlace & { onChosen: (pin: string) => void; onCancel: () => void }): ReactNode {
   const pin = useNewPin(onChosen);
   return (
     <TvPrompt
       size={screen.frame}
       textSize={useTvTextSize()}
-      print={print}
       question={pin.again ? "Once more" : "Choose a PIN"}
       about="It signs you in, unlocks the screen and allows changes"
       ways={{ pin: true, password: false }}
@@ -83,12 +79,11 @@ export function TvNewPin({ screen, print, onChosen, onCancel }: PromptPlace & { 
 }
 
 /** Asks for a new PIN. It is the caller's to set once the screen is gone: the administrator's prompt comes next. */
-export function chooseTvPin(open: OpenOverlay, { screen, print }: PromptPlace, onChosen: (pin: string) => void): OverlayHandle {
+export function chooseTvPin(open: OpenOverlay, { screen }: PromptPlace, onChosen: (pin: string) => void): OverlayHandle {
   const handle: OverlayHandle = open(
     covering(screen, "Set PIN", "dashi.pin"),
     <TvNewPin
       screen={screen}
-      print={print}
       onCancel={() => handle.close()}
       onChosen={(pin) => {
         handle.close();

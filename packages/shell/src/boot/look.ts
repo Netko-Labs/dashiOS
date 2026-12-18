@@ -20,7 +20,7 @@ import { setOtherIconsChoice } from "../shared/icons/index.ts";
 import { hostAbilities } from "../shared/metal/index.ts";
 import type { System } from "../system/index.ts";
 import { TextSize } from "../text-size.ts";
-import { DEFAULT_WALLPAPER_MODE, reportWallpaper, startDailyWallpaper, type WallpaperChoice, WallpaperSync } from "../wallpaper/index.ts";
+import { DEFAULT_WALLPAPER_MODE, type PrintStyle, reportWallpaper, startDailyWallpaper, type WallpaperChoice, WallpaperSync } from "../wallpaper/index.ts";
 import { LiveWallpaperController } from "../wallpaper/live/controller.ts";
 import { DEFAULT_X11_SCALING, type XwaylandChoice, type XwaylandScaling } from "../xwayland-scale.ts";
 import type { Desktops } from "./desktop.ts";
@@ -32,6 +32,8 @@ export interface LookState {
   /** Settings → Appearance → Reduce Motion, for what the shell itself animates (the Dock's entrance). */
   reduceMotion: boolean;
   wallpaperChoice: WallpaperChoice | null;
+  /** What a print does while the settings don't say: Static, and Live on a TV (D1715). */
+  unsetStyle?: PrintStyle | undefined;
   // A live wallpaper pauses by the system store, so its controller starts after it; until
   // then a choice goes to the plain sync (wallpaper/live/).
   liveWallpaper: LiveWallpaperController | null;
@@ -64,8 +66,15 @@ interface Applied extends Look {
 }
 
 /** Idle, the window chrome, the wallpaper, the pointer, the text size and the input method; settings.json applied to them. */
-export function startLook(compositor: Compositor | null, desktops: Desktops, stores: Pick<Stores, "dockPrefs" | "settingsStore">, services: Services): Look {
+export function startLook(
+  compositor: Compositor | null,
+  desktops: Desktops,
+  stores: Pick<Stores, "dockPrefs" | "settingsStore">,
+  services: Services,
+  unsetStyle?: PrintStyle,
+): Look {
   const look = makeLook(compositor, services);
+  look.state.unsetStyle = unsetStyle;
   const stopSettings = compositor ? startSettings(compositor, (settings) => applySettings(look, settings, desktops, stores.dockPrefs)) : () => {};
   services.add("settings", stopSettings);
   // Change every day (WP-3): the shell moves the wallpaper on, through the settings file System Settings writes.
@@ -194,7 +203,8 @@ function applySettings(look: Applied, settings: Settings, desktops: Desktops, do
   });
   look.glass?.setApps(settings.appearance.glassForApps);
   setOtherIconsChoice(settings.appearance.otherIcons, settings.appearance.otherIconsApps);
-  const print = settings.appearance.wallpaper;
+  const saved = settings.appearance.wallpaper;
+  const print = saved.style === undefined && state.unsetStyle ? { ...saved, style: state.unsetStyle } : saved;
   state.wallpaperChoice = state.reduceMotion && print.style === "live" ? { ...print, style: "static" } : print;
   if (state.liveWallpaper) state.liveWallpaper.apply(state.wallpaperChoice);
   else wallpaper?.apply(state.wallpaperChoice);

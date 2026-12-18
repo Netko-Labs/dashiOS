@@ -39,6 +39,13 @@ pub(crate) struct CursorShown {
     pub shown: bool,
 }
 
+/// The shell's layers that stand on the wallpaper, the whole list each time (render/scene/special.rs).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Curtain {
+    pub namespaces: Vec<String>,
+}
+
 /// Screens on or off (DPMS); with `output`, just that one, held so.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -100,6 +107,15 @@ pub(crate) fn cursor_shown(
     params: CursorShown,
 ) -> Result<Done, String> {
     state.cursor_shown = params.shown;
+    Ok(Done {})
+}
+
+pub(crate) fn curtain(state: &mut Dashi, _: &Ask, params: Curtain) -> Result<Done, String> {
+    let ours = |name: &String| name.starts_with("dashi.") && name.len() <= 64;
+    if params.namespaces.len() > 8 || !params.namespaces.iter().all(ours) {
+        return Err("curtain: at most 8 of the shell's layers (dashi.*)".into());
+    }
+    state.curtains = params.namespaces;
     Ok(Done {})
 }
 

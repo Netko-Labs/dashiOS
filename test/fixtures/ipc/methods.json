@@ -148,6 +148,15 @@
     "reply": {},
     "who": "shell"
   },
+  "curtain": {
+    "params": {
+      "namespaces": [
+        "dashi.tv"
+      ]
+    },
+    "reply": {},
+    "who": "shell"
+  },
   "edges": {
     "params": {
       "bottom": 4,

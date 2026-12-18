@@ -146,6 +146,7 @@ impl Dashi {
             layer_regions: Default::default(),
             cursor_status: CursorImageStatus::default_named(),
             cursor_shown: true,
+            curtains: Vec::new(),
             dnd_icon: None,
             resize_cursor: None,
             last_bar_press: None,

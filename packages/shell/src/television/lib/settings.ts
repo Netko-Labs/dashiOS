@@ -12,6 +12,7 @@ import { clockPrefsFrom, usesHour24 } from "../../shared/time/index.ts";
 import type { SoundStore } from "../../sound/index.ts";
 import type { Network } from "../../system/index.ts";
 import { BUNDLED, chosenTile, DEFAULT_WALLPAPER_MODE, patchFor, wallpaperTiles } from "../../wallpaper/index.ts";
+import { TV_PRINT_STYLE } from "./motion.ts";
 
 type Step = 1 | -1;
 
@@ -80,6 +81,7 @@ export class TvSettings {
   step(id: string, step: Step): void {
     this.said.delete(id);
     if (id === "wallpaper") this.stepWallpaper(step);
+    else if (id === "style") this.needs.stores.settings.patch("wallpaper", { style: this.moves() ? "static" : "live" });
     else if (id === "sound") this.stepSound(step);
     else if (id === "clock") this.needs.stores.settings.patch("clock", { hour24: !this.hour24() });
     else if (id === "automatic") void this.change(id, this.needs.signIn.setAutomatic(!this.signsIn()));
@@ -129,6 +131,8 @@ export class TvSettings {
     if (next) void this.needs.sound.choose(next.id);
   }
 
+  /** The prints move: what the person chose, or what a TV does until then. */
+  private moves = (): boolean => (this.needs.stores.settings.getSnapshot().data.wallpaper.style ?? TV_PRINT_STYLE) === "live";
   private hour24 = (): boolean => usesHour24(clockPrefsFrom(this.needs.stores.settings.getSnapshot().data));
   private signsIn = (): boolean => this.signIn?.automatic === this.needs.user;
 
@@ -155,6 +159,7 @@ export class TvSettings {
     });
     const own: TvSetting[] = [
       { id: "wallpaper", name: "Wallpaper", words: tiles[at]?.title ?? BUNDLED[0]?.title ?? "", acts: true },
+      { id: "style", name: "Wallpaper style", words: this.moves() ? "Live" : "Static", acts: true },
       ...rows,
       { id: "clock", name: "24-hour time", words: onOff(this.hour24()), acts: true },
       { id: "sound", name: "Sound plays on", words: output?.label ?? "Nothing", acts: outputs.length > 1 },

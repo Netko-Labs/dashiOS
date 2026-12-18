@@ -11,9 +11,13 @@ use smithay::{
             surface::{WaylandSurfaceRenderElement, render_elements_from_surface_tree},
         },
     },
+    desktop::layer_map_for_output,
     output::Output,
     utils::{Logical, Point, Scale},
+    wayland::shell::wlr_layer::Layer,
 };
+
+use super::{View, layers::layer_elements};
 
 use crate::{
     render::{
@@ -71,6 +75,53 @@ pub(super) fn locked_elements<R>(
     if let Some(wallpaper) = state
         .wallpaper
         .element(renderer, layer_offset, output_geo.size, scale)
+    {
+        elements.push(DashiElement::Memory(wallpaper));
+    }
+}
+
+/// Whether one of the shell's curtains (IPC `curtain`) is up on `view`'s screen: an overlay
+/// layer with one of those names, drawn in this view.
+pub(super) fn curtained(state: &Dashi, view: &View<'_>) -> bool {
+    let named = |name: &str, names: &[String]| names.iter().any(|each| each == name);
+    !state.curtains.is_empty()
+        && layer_map_for_output(view.output)
+            .layers_on(Layer::Overlay)
+            .any(|layer| {
+                named(layer.namespace(), &state.curtains) && !named(layer.namespace(), view.without)
+            })
+}
+
+/// A screen with a curtain up: the overlay layers over the wallpaper. The windows and the
+/// other layers are under the curtain, which says it covers them, so its clear parts show
+/// the wallpaper as it is (a film still plays).
+pub(super) fn curtain_elements<R>(
+    state: &mut Dashi,
+    renderer: &mut R,
+    view: &View<'_>,
+    layer_offset: Point<i32, Logical>,
+    elements: &mut Vec<DashiElement<R>>,
+) where
+    R: Renderer + ImportAll + ImportMem + GlesAccess,
+    R::TextureId: Clone + Send + 'static,
+{
+    let Some(output_geo) = state.space.output_geometry(view.output) else {
+        return;
+    };
+    let layers = layer_map_for_output(view.output);
+    layer_elements(
+        &layers,
+        (Layer::Overlay, view.without),
+        renderer,
+        layer_offset,
+        view.scale,
+        elements,
+        Some(&mut *state),
+    );
+    if let Some(wallpaper) =
+        state
+            .wallpaper
+            .element(renderer, layer_offset, output_geo.size, view.scale)
     {
         elements.push(DashiElement::Memory(wallpaper));
     }

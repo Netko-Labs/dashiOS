@@ -4,7 +4,8 @@
  * and goes only once an app has a window to show, so nothing is ever seen between them.
  *
  * Only an app has a pointer: over one the remote's touch surface is a trackpad. On the home, under the lock and while a
- * prompt asks for a PIN or a password it steps a ring, and no pointer is drawn (decisions.md D1713).
+ * prompt asks for a PIN or a password it steps a ring, and no pointer is drawn (decisions.md D1713). Those are also the
+ * screens the wallpaper shows on, so it moves on them and stands still under an app (motion.ts).
  */
 
 import type { Home } from "@dashi/home";
@@ -14,6 +15,7 @@ import { accountPicture, displayName, sessionUser } from "../../shared/accounts/
 import type { Entry } from "../../shared/app-entries/index.ts";
 import { runPower } from "../../shutdown.ts";
 import { covering } from "./covering.ts";
+import type { TvMotion } from "./motion.ts";
 import { type MediaSource, TelevisionScreen } from "./screen.tsx";
 import type { TvSettings } from "./settings.ts";
 import { HomeSignals } from "./signals.ts";
@@ -34,8 +36,8 @@ export interface TelevisionNeeds {
   apps: () => readonly Entry[];
   installedApp: (appId: string) => Entry | undefined;
   launch: (entry: Entry) => void;
-  /** The wallpaper's file, as it is now; null for a video. */
-  print: () => string | null;
+  /** Told whether an app covers the wallpaper: it stands still then. */
+  motion: Pick<TvMotion, "cover">;
   onLocked: (listener: (locked: boolean) => void) => () => void;
   open?: OpenOverlay;
 }
@@ -120,6 +122,7 @@ export class Television {
     if (pointing === this.pointing) return;
     this.pointing = pointing;
     this.needs.touch.ask(pointing ? "pointer" : "steps");
+    this.needs.motion.cover(pointing);
     this.needs.compositor.cursorShown({ shown: pointing }).catch(complain);
   }
 

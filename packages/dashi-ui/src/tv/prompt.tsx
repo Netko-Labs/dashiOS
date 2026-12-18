@@ -1,9 +1,10 @@
 /**
  * A question that takes a PIN or a password, over a whole TV (docs/signin.md, "With a remote"; decisions.md D1712): an
  * administrator's prompt, and choosing a PIN. The same keys as the login screen's; Back with nothing typed cancels.
+ * Clear over the wallpaper, which the compositor draws under it in place of the app it covers (IPC `curtain`).
  */
 
-import { Image, Svg, Text, View } from "@mirinjs/metal";
+import { Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { LOCK } from "../glyphs.ts";
 import { Appearance, loginColors, pill, useType, WEIGHT } from "../theme/index.ts";
@@ -20,12 +21,7 @@ export function TvPrompt(props: TvPromptProps): ReactNode {
   return (
     <Appearance dark>
       <TvPoints unit={tvPoint(props.size)} textSize={props.textSize}>
-        <View testID="tv-prompt" onWindowKeyDown={onKey} style={{ flex: 1, backgroundColor: COLORS.onInk }}>
-          {props.print ? (
-            <View style={{ position: "absolute", left: 0, top: 0 }}>
-              <Image source={props.print} resizeMode="cover" style={props.size} />
-            </View>
-          ) : null}
+        <View testID="tv-prompt" onWindowKeyDown={onKey} style={{ flex: 1 }}>
           <View style={{ flex: 1, backgroundColor: COLORS.ground }}>
             <EntryPanel
               head={<Question question={props.question} about={props.about} />}

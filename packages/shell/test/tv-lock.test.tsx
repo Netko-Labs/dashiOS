@@ -17,7 +17,7 @@ import { fakeClockEachTest, settle } from "./support/time.ts";
 fakeClockEachTest();
 const NO_TILES = { online: true, tiles: [] };
 const HOUSE: Home = { subscribe: () => () => {}, get: () => NO_TILES, act: () => {}, stop: () => {} };
-const PLACE = { screen: ANY_SCREEN, print: null };
+const PLACE = { screen: ANY_SCREEN };
 const ACCESS = { textSize: 1, increaseContrast: false, reduceTransparency: false, reduceMotion: false };
 
 let root: NativeRoot | null = null;

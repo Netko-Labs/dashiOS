@@ -14890,3 +14890,39 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   TV works Dashi's own screens unseen.
 - **Undo** `asked.rs`'s default, and `follow()` in `television.tsx`; `glide.rs`
   with a delay of 0.
+
+### D1714. [smart-display] A TV's own screens stand on the wallpaper the compositor draws
+
+- **Date** 2026-12-18, branch `spin/smart-display`. The owner asked for the
+  Yuzu prints and their loops (D1666 to D1670) on the TV.
+- **Choice** The home and the prompts no longer draw the print themselves:
+  they are clear where it shows. The shell names their layers (`curtain`, the
+  shell's alone), and while one is up dashi-comp draws the overlay layers over
+  the wallpaper and nothing else of the session on that screen.
+- **Why** The home covers the apps' windows, so it brought a picture of its
+  own, and Metal draws no video. The compositor already plays the loop for
+  the login screen and the lock. One wallpaper, one decoder, and no window
+  shows through a clear home.
+- **Cost** A method more in the IPC. An overlay layer under a curtain shows
+  through its clear parts. With no wallpaper loaded the home is on true black.
+- **Undo** Remove `curtain` from both sides and the doc, and give `TvHome` and
+  `TvPrompt` back their `print`.
+
+### D1715. [smart-display] On a TV a print moves until the person says otherwise
+
+- **Date** 2026-12-18, branch `spin/smart-display`.
+- **Choice** With `appearance.wallpaper.style` unset a TV plays the print's
+  loop (`startLook`'s `unsetStyle`); a desktop keeps D1666's Static. Settings
+  has Wallpaper style, Live or Static, and writes either. The login screen
+  asks for Tidepool's loop after its picture. The loop plays on the login
+  screen, under the lock, on the home and behind a prompt, and is paused
+  under an app and while the screen is off (`TvMotion`). Reduce Motion keeps
+  the picture.
+- **Why** A TV at rest is a picture on a wall, on mains power, with nothing
+  to read over it but a clock. The desktop pauses under the lock and on
+  battery because it is a laptop; neither holds here.
+- **Cost** One 1080p VP9 stream decoded on the CPU whenever a screen of
+  Dashi's own shows. The login screen cannot know a person's choice, so it
+  moves even for someone who chose Static.
+- **Undo** Pass `startLook` no style and drop `loginLoop`; the Settings line
+  then only writes what a desktop would.
