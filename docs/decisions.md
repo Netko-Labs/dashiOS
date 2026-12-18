@@ -15003,3 +15003,179 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   With and the rest under the pointer.
 - **Cost** None.
 - **Undo** `menuSpecs` in `packages/shell/apps/preview/lib/menus.ts`.
+
+### D1750. [app-menus] A tab moved to a new window starts a new shell in its folder
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** The Terminal tab menu's Move Tab to New Window opens another
+  Terminal window whose shell starts in the tab's folder, then closes the tab
+  here. When a program runs in the tab it asks first ("Move this tab?",
+  "The new window starts a new shell, so moving it stops …").
+- **Why** Each Terminal window is its own process and a tab's dashi-term is
+  that process's child, so a live shell can't cross to another window. The
+  folder is what a tab carries that matters at a prompt; asking keeps a
+  running build from being stopped by a menu row.
+- **Cost** The scrollback stays behind with the tab that closed.
+- **Undo** `requestMoveTab` in `packages/shell/apps/terminal/lib/hooks/use-closing.ts`
+  and `moveToNewWindow` in `lib/hooks/use-tab-menu.ts`.
+
+### D1751. [app-menus] New Tab in a tab's menu is ❖T; Duplicate Tab opens beside its tab
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** The tab menu's New Tab does what ❖T does (after the tab in
+  front, in its folder), as its key hint says. Duplicate Tab starts a new
+  shell in the right-clicked tab's folder, right after that tab, and keeps the
+  name the person gave it, if any. Close Other Tabs and Close Tabs to the
+  Right are greyed when there are no such tabs and ask once, for all the tabs
+  they close, when programs run in them.
+- **Why** A row with a key hint has to be the same command as the key; the
+  difference between the two rows is then the tab the menu was opened on.
+- **Cost** On the tab in front, New Tab and Duplicate Tab start in the same
+  folder; only the place and the name differ.
+- **Undo** `packages/shell/apps/terminal/lib/tab-menu.ts`, `lib/hooks/use-tab-menu.ts`.
+
+### D1752. [app-menus] A tab's Rename is the kit's inline field in the tab's place
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** Rename turns the tab into `EditableText`'s inline look, as wide as
+  the tab, its name selected. Return names the tab (the name wins over the
+  folder or command until it is emptied: an empty name gives the tab back to
+  what runs in it); Esc keeps the name. The field's text starts at its left:
+  mirin's field aligns left or right, not centred. `TitleTab` takes an
+  `onContextMenu` for this.
+- **Why** The approved mockup has no sheet for Rename. A name typed by the
+  person should not be overwritten by the next prompt.
+- **Cost** While the field is open its text is not centred as the tab's name was.
+- **Undo** `RenameField` in `packages/shell/apps/terminal/lib/views/tab-strip.tsx`,
+  `renameTab` in `lib/tabs.ts`.
+
+### D1753. [app-menus] An event's Copy copies its words; Move to moves every time it happens
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** The event menu (day, week, month, all-day strip) picks the event
+  it opens on. Copy puts the event on the clipboard as words: its title, its
+  day and time, its place, one per line; Edit › Copy (❖C) in the menu bar does
+  the same for the picked event, so the row's key hint works. Open shows the
+  event's popover at the point the menu opened. Move to ▸ lists the calendars
+  that show (and the event's own, ticked) and moves the whole event, every
+  time it happens, with its times unchanged, as one Undo step ("Move Event").
+  Delete asks on a repeat, as the popover's Delete does.
+- **Why** Calendar has no Paste for events, so a copy is for another app (a
+  message, a note), where words are what lands. A calendar holds a whole
+  event, not one of its times, so a single occurrence can't change calendar
+  on its own (the sheet's Calendar field does the same).
+- **Cost** Copy then Paste in Calendar does not make an event; Duplicate does.
+- **Undo** `eventText` and `eventMenuItems` in
+  `packages/shell/apps/calendar/lib/event-menu.ts`; `moveEvent` in `lib/model.ts`.
+
+### D1754. [app-menus] Preview's Set as Wallpaper writes what Settings' Add a photo writes
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** A picture's Set as Wallpaper puts the file first in
+  `appearance.wallpaper.photos`, chooses it (`path`, `kind: "picture"`) in the
+  settings file, and says so in the notice; the shell's watcher changes the
+  desktop. It is greyed for what Settings refuses (not a PNG, JPEG or WebP).
+  The photo list's rule (`withPhoto`, `MAX_PHOTOS`) moved from
+  `src/wallpaper/tiles.ts` to `src/shared/settings/wallpaper-photo.ts`, which
+  both use.
+- **Why** One way to make a photo the wallpaper, so Settings › Wallpaper shows
+  it as its own afterwards; apps reach `src` only through `src/shared` (H4).
+- **Cost** A picture turned in Preview becomes the wallpaper as the file is,
+  unturned, as Settings would show it.
+- **Undo** `setPhotoWallpaper` in `packages/shell/src/shared/settings/wallpaper-photo.ts`,
+  `setWallpaper` in `packages/shell/apps/preview/lib/commands.ts`.
+
+### D1755. [app-menus] Preview's menus follow what is under the pointer
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** A right click on a PDF's pages opens the selected text's menu
+  while words are selected, else the menu of the page under the pointer (its
+  Copy Page copies that page as a picture, wherever the scroll is). Go to
+  Page… is a form sheet like Text Editor's Go to line. Search the Web opens the
+  selected words on DuckDuckGo, the launcher's own Search the Web. On a
+  picture the whole picture area (the ground around a small picture too)
+  opens the picture's menu.
+- **Why** One selection is all a PDF has, so a right click anywhere while it
+  is there means it, as in a reader; the page's menu needs no selection. The
+  launcher's search is the one search Dashi has.
+- **Cost** A person who changed the launcher's search quicklink still gets
+  DuckDuckGo here.
+- **Undo** `surfaceTarget` in `packages/shell/apps/preview/lib/views/surface.tsx`,
+  `searchUrl` in `lib/content-menu.ts`.
+
+### D1756. [app-menus] A drive's menu in Files' sidebar, the rail's too
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** A right click on a drive in Files' sidebar, full or rail, opens
+  Open · Open in New Window · Details ❖I · Copy Path · Eject. Open does what a
+  click does (mounting first). Open in New Window, Details and Copy Path are
+  off until the drive is mounted; Eject is off on a disk that can't be
+  ejected. Open in New Window runs Files again on the same host at the drive's
+  folder. Details reads the mount point from the disk when it is not in the
+  listing. A chooser's sidebar has no menu.
+- **Why** The rail hides the eject button, so the menu is the only way to eject
+  there (the roast's finding). Mounting from a menu row and then opening a
+  window is a second job for one row.
+- **Cost** Open in New Window on an unmounted drive needs a click on the drive
+  first.
+- **Undo** `volumeMenu` in `packages/shell/apps/files/lib/menus.ts`, `onMenu`
+  in `src/shared/file-browser/sidebar.tsx`.
+
+### D1757. [app-menus] Packages' rows on Installed have menus; Dashi's own add-ons can't be removed there
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** A right click on an installed app's row opens Open ❖O · Update ·
+  Show Details · Copy App ID · Remove…; on an add-on's row, Open · Settings ·
+  Show Details · Copy ID · Remove…. Update is off unless one waits. Open is
+  off for an add-on with no item in the menu bar (or one turned off),
+  Settings for one with none. Remove… is off for an add-on that comes with
+  Dashi. The mockup draws "Part of Dashi" beside that row, but the kit's menu
+  row has no field for a note, so the row only goes grey; the row's own
+  third line already says "Part of Dashi". An app installed as a package
+  has the app's menu too: its Update is off (its updates come with the
+  system's, on Updates), its ID is its desktop entry's, and Remove… is off
+  for one that is part of Dashi. One menu is open at a time, under any
+  sheet.
+- **Why** The row shows one button, so Open went missing while an update
+  waited, and Remove… was only on the page. An add-on that comes with Dashi
+  comes back with the next update, so removing it does nothing for long.
+- **Cost** Without the note, a person has to read the row to see why Remove…
+  is grey, until the kit gets a row note.
+- **Undo** `packages/shell/apps/software/lib/row-menu.ts`; `onMenu` on
+  `ItemRow`.
+
+### D1758. [app-menus] The Installer's menus never choose or erase a disk
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** A right click on a disk (one that can't be used too) opens Get
+  Info ❖I · Copy Device Path · Rescan Disks ❖R; it never chooses the disk.
+  Get Info is a sheet with the size, the device, the connection, the serial
+  number and a row for each partition, read from lsblk when it opens. ❖I
+  shows it for the chosen disk, ❖R reads the disks again (the chosen one
+  stays chosen while it is still there and free). A right click on the
+  failure's words opens Open Log · Show in Files · Copy Error · Copy Path;
+  Show in Files opens `/var/log` with `gio open`, as Preview's does. A
+  practice run writes no log, so its three log rows are off.
+- **Why** Choosing and erasing stay on the pages' buttons, where the
+  warnings are; the menu only tells disks apart and gets the error out.
+- **Cost** Show in Files opens the folder, not the log selected in it.
+- **Undo** `packages/shell/apps/installer/lib/menus.tsx`.
+
+### D1759. [app-menus] The submenu rows: Move to ▸ and Open With ▸
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** With the kit's submenus (D1730) on main, Calendar's event menu
+  gets Move to ▸ (each calendar that shows, with its colour's dot, the
+  event's own ticked; off while only one shows), and Preview's picture and
+  Files' file get Open With ▸: the type's default app first, named
+  "Name (default)", then the others by name with their icons, a line, and
+  Other…, which opens today's Open With sheet. The apps are looked for as
+  the menu opens; until they come, the child holds only Other…. Files' app
+  lookup (`appsFor` in `src/shared/files`) now marks the default and puts
+  it first, so Files' sheet starts on it too.
+- **Why** The mockup draws them so; the default first is what a person
+  means most of the time.
+- **Cost** A slow `gio mime` shows Other… alone for a moment.
+- **Undo** `openWithRows` in `apps/files/lib/menus.ts` and
+  `apps/preview/lib/content-menu.ts`; `moveToRows` in
+  `apps/calendar/lib/event-menu.ts`.

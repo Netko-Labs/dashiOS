@@ -17,11 +17,13 @@
 import { AppWindow } from "@dashi/ui";
 import type { Bounds } from "@mirinjs/metal";
 import { useState } from "react";
+import type { Clipboard } from "../../../kit/index.ts";
 import { chromeFor } from "../chrome.ts";
 import { useCalendarData, useNow } from "../hooks/use-calendar-data.ts";
 import { useCalendarFiles } from "../hooks/use-calendar-files.ts";
 import { useCalendarMenus } from "../hooks/use-calendar-menus.ts";
 import { useEventEdits } from "../hooks/use-event-edits.ts";
+import { useEventMenu } from "../hooks/use-event-menu.ts";
 import { useFind } from "../hooks/use-find.ts";
 import { useGrid } from "../hooks/use-grid.ts";
 import { useNotice } from "../hooks/use-notice.tsx";
@@ -38,7 +40,7 @@ import { CalendarToolbar, FindSlot, headingOf } from "./toolbar.tsx";
 
 export const CALENDAR_SIZE = { width: 1120, height: 740 } as const;
 
-export function CalendarWindow({ model, chooser }: { model: CalendarModel; chooser: IcsChooser }) {
+export function CalendarWindow({ model, chooser, clipboard }: { model: CalendarModel; chooser: IcsChooser; clipboard?: Clipboard }) {
   const { clock: prefs, firstDay } = useRegionPrefs();
   const [area, setArea] = useState<Bounds>({ x: 0, y: 0, width: CALENDAR_SIZE.width, height: CALENDAR_SIZE.height });
   // The content sits right of the sidebar, so together they are the window's width (Metal records no bounds for the root).
@@ -60,11 +62,13 @@ export function CalendarWindow({ model, chooser }: { model: CalendarModel; choos
     ask: (question) => edits.ask(question),
     deleted: noteDeleted,
     takeKeys: overlays.takeKeys,
+    openMenu: (occurrence, at) => openEventMenu(occurrence, at),
   });
   const edits = useEventEdits({ model, overlays, grid, days, choose, noteDeleted });
+  const openEventMenu = useEventMenu({ model, state, prefs, overlays, grid, openSheet: edits.openSheet, colorOf, clipboard });
   const files = useCalendarFiles({ model, chooser, overlays });
   const find = useFind({ model, state, grid, takeKeys: overlays.takeKeys });
-  useCalendarMenus({ model, state, overlays, grid, find, files, undo, destination, openSheet: edits.openSheet });
+  useCalendarMenus({ model, state, prefs, overlays, grid, find, files, undo, destination, openSheet: edits.openSheet, clipboard });
   const heading = headingOf(state, days, prefs);
 
   return (

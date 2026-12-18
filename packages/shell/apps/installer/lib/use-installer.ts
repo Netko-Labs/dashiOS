@@ -31,6 +31,8 @@ export interface Wizard {
   progress: Progress;
   dryRun: boolean;
   install(): void;
+  /** Reads the disks again (Rescan Disks): the chosen one stays chosen while it is still there and free. */
+  rescan(): void;
 }
 
 interface InstallOps {
@@ -93,6 +95,12 @@ export function useInstaller(): Wizard {
       if (usable.length === 1) setDisk(usable[0]?.path ?? null);
     });
   }, []);
+  const rescan = (): void =>
+    void probeMachine().then((found) => {
+      setMachine(found);
+      const usable = found.disks.filter((each) => !each.unavailable);
+      setDisk((was) => (usable.some((each) => each.path === was) ? was : usable.length === 1 ? (usable[0]?.path ?? null) : null));
+    });
 
   const chosen = machine?.disks.find((each) => each.path === disk) ?? null;
   const setName = (fullName: string): void =>
@@ -138,5 +146,6 @@ export function useInstaller(): Wizard {
     progress,
     dryRun,
     install,
+    rescan,
   };
 }

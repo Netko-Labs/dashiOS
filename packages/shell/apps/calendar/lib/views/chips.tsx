@@ -26,6 +26,7 @@ interface LinePress {
   accessibilityState: { selected: boolean };
   accessibilityLabel: string;
   onPress: (info: { bounds?: Bounds }) => void;
+  onContextMenu: (event: { x: number; y: number }) => void;
   onPointer: (info: PointerInfo) => void;
 }
 
@@ -65,6 +66,7 @@ export function EventLine({
   selected,
   dragged,
   onPress,
+  onMenu,
   onPointer,
 }: {
   occurrence: Occurrence;
@@ -76,6 +78,8 @@ export function EventLine({
   selected: boolean;
   dragged: boolean;
   onPress: (bounds: Bounds | undefined) => void;
+  /** A right click on it: its menu, there. */
+  onMenu: (at: { x: number; y: number }) => void;
   onPointer: (info: PointerInfo) => void;
 }) {
   const colors = useColors();
@@ -94,6 +98,7 @@ export function EventLine({
     accessibilityState: { selected },
     accessibilityLabel: title,
     onPress: (info: { bounds?: Bounds }) => onPress(info.bounds),
+    onContextMenu: (event: { x: number; y: number }) => onMenu({ x: event.x, y: event.y }),
     onPointer,
   };
   if (bar) return <EventBar common={common} color={color} title={title} selected={selected} dragged={dragged} />;

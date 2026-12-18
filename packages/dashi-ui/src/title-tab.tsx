@@ -28,6 +28,8 @@ export interface TitleTabProps {
   testID: string;
   /** Its widest, so a few tabs don't stretch across the whole row. */
   maxWidth?: number;
+  /** A right click on it, at that point in the window: the app's menu for the tab. */
+  onContextMenu?: (at: { x: number; y: number }) => void;
 }
 
 /** The attention dot: an indicator, never text (no dots for words). */
@@ -36,7 +38,7 @@ function Dot({ testID }: { testID: string }) {
   return <View testID={testID} style={{ width: TITLE_TAB.dot, height: TITLE_TAB.dot, borderRadius: pill(TITLE_TAB.dot), backgroundColor: colors.dot }} />;
 }
 
-export function TitleTab({ label, front, rang, onPress, onClose, testID, maxWidth }: TitleTabProps) {
+export function TitleTab({ label, front, rang, onPress, onClose, testID, maxWidth, onContextMenu }: TitleTabProps) {
   const colors = useColors();
   const [hovered, setHovered] = useState(false);
   const tip = useTooltip(label);
@@ -51,6 +53,14 @@ export function TitleTab({ label, front, rang, onPress, onClose, testID, maxWidt
         tip.hide();
         onPress();
       }}
+      {...(onContextMenu
+        ? {
+            onContextMenu: (event: { x: number; y: number }) => {
+              tip.hide();
+              onContextMenu({ x: event.x, y: event.y });
+            },
+          }
+        : {})}
       onHoverChange={(over, bounds) => {
         setHovered(over);
         tip.onHoverChange(over, bounds);

@@ -9,13 +9,16 @@
 import { CHECK, ControlName, OPACITY, rowLook, SPACE, Spinner, TYPE, useColors, useControlColors, WARNING, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
+import { Group } from "../../../src/shared/cards/index.ts";
+import { STEPS } from "./helper.ts";
+import { type Progress, STEP_LABELS } from "./model.ts";
 import type { Disk } from "./probe.ts";
 import { sizeLabel } from "./probe.ts";
 
 /** A row of the installer's cards: Settings' row (56 tall, 16 in), and a form row's label column. */
 export const INSTALLER_ROW = { height: 56, inset: SPACE.page, label: 150, mark: 16 } as const;
 
-function DiskRow({ disk, chosen, onChoose }: { disk: Disk; chosen: boolean; onChoose: () => void }) {
+function DiskRow({ disk, chosen, onChoose, onMenu }: { disk: Disk; chosen: boolean; onChoose: () => void; onMenu: (at: { x: number; y: number }) => void }) {
   const colors = useColors();
   const look = rowLook(colors, chosen);
   const detail = disk.unavailable ?? [sizeLabel(disk.bytes), disk.removable ? "removable" : "", disk.path].filter(Boolean).join(" · ");
@@ -27,6 +30,8 @@ function DiskRow({ disk, chosen, onChoose }: { disk: Disk; chosen: boolean; onCh
       accessibilityLabel={`${disk.name}, ${detail}`}
       accessibilityState={{ selected: chosen, disabled: disk.unavailable !== undefined }}
       onPress={disk.unavailable ? undefined : onChoose}
+      // Its menu never chooses it (D1758): a disk is chosen by a click, and erased only after Continue.
+      onContextMenu={onMenu}
       style={{
         position: "relative",
         minHeight: INSTALLER_ROW.height,
@@ -50,11 +55,22 @@ function DiskRow({ disk, chosen, onChoose }: { disk: Disk; chosen: boolean; onCh
 }
 
 /** The disks, one list: a focus group whose arrows move the choice, as a list's do. */
-export function DiskList({ disks, chosen, onChoose }: { disks: readonly Disk[]; chosen: string | null; onChoose: (path: string) => void }) {
+export function DiskList({
+  disks,
+  chosen,
+  onChoose,
+  onMenu,
+}: {
+  disks: readonly Disk[];
+  chosen: string | null;
+  onChoose: (path: string) => void;
+  /** A right-click on a disk (menus.tsx), the unavailable ones too. */
+  onMenu: (disk: Disk, at: { x: number; y: number }) => void;
+}) {
   return (
     <View testID="installer-disk-list" focusGroup selectsOnFocus accessibilityRole="listbox" accessibilityLabel="Disks" style={{ flexDirection: "column" }}>
       {disks.map((each) => (
-        <DiskRow key={each.path} disk={each} chosen={each.path === chosen} onChoose={() => onChoose(each.path)} />
+        <DiskRow key={each.path} disk={each} chosen={each.path === chosen} onChoose={() => onChoose(each.path)} onMenu={(at) => onMenu(each, at)} />
       ))}
     </View>
   );
@@ -118,5 +134,29 @@ export function StepRow({ label, mark, testID }: { label: string; mark: StepMark
       </View>
       <Text style={{ fontSize: TYPE.panel.body.size, lineHeight: TYPE.panel.body.line, color: mark === "waiting" ? panel.muted : panel.text }}>{label}</Text>
     </View>
+  );
+}
+
+/** The install's steps, each with its mark. */
+export function ProgressSteps({ progress }: { progress: Progress }) {
+  return (
+    <Group testID="installer-steps">
+      {STEPS.map((step) => (
+        <StepRow
+          key={step}
+          testID={`installer-step:${step}`}
+          label={STEP_LABELS[step]}
+          mark={
+            progress.failed?.step === step
+              ? "failed"
+              : progress.done.includes(step)
+                ? "done"
+                : progress.step === step && progress.ok === null
+                  ? "running"
+                  : "waiting"
+          }
+        />
+      ))}
+    </Group>
   );
 }

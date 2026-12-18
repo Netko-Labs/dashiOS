@@ -21,9 +21,11 @@ export interface CanvasProps {
   area: Size;
   /** The ground behind the picture (`surface.canvas`). */
   ground: string;
+  /** A right click on it, at that point in the window: the picture's menu. */
+  onMenu?: (at: { x: number; y: number }) => void;
 }
 
-export function Canvas({ picture, scale, pan, onPan, onArea, area, ground }: CanvasProps) {
+export function Canvas({ picture, scale, pan, onPan, onArea, area, ground, onMenu }: CanvasProps) {
   const shown = scaled(picture, scale);
   const { left, top } = placement(shown, area, pan);
   const drag = useRef<{ x: number; y: number; pan: Pan } | null>(null);
@@ -31,6 +33,7 @@ export function Canvas({ picture, scale, pan, onPan, onArea, area, ground }: Can
     <View
       testID="canvas"
       onLayout={(bounds) => onArea({ width: bounds.width, height: bounds.height })}
+      {...(onMenu ? { onContextMenu: (event: { x: number; y: number }) => onMenu({ x: event.x, y: event.y }) } : {})}
       // Positive dy is toward the top: the picture comes down.
       onWheel={(wheel) => onPan(clampPan({ x: pan.x + wheel.dx * LINE_PX, y: pan.y + wheel.dy * LINE_PX }, shown, area))}
       onPointer={(event) => {

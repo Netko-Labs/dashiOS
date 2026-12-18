@@ -24,6 +24,7 @@ import { StaleContext } from "./hooks.ts";
 import { canGoBack, push } from "./nav.ts";
 import { PageView } from "./page-view.tsx";
 import { ActionsContext } from "./parts.tsx";
+import { useRowMenu } from "./row-menu.ts";
 import { useServices } from "./services.ts";
 import { SoftwareSidebar } from "./sidebar.tsx";
 import { SoftwareToolbar } from "./toolbar.tsx";
@@ -67,6 +68,7 @@ export function SoftwareWindow({ initialQuery = "", initialPage }: { initialQuer
   const appletState = useAppletState();
   const { nav, setNav, query, setQuery, filtering, go, goBack } = useNavigation(initialQuery, initialPage);
   const settings = useSettingsOpen();
+  const menu = useRowMenu();
   const sheets = useWindowSheets({ store, applets, restart, logOut, appletState, index, packages });
   const actions = useWindowActions({ store, applets, catalog, index, openUrl, openAppletItem, setNav, enqueue: sheets.enqueue, setPicture: sheets.setPicture });
   const [stale, reportStale] = useStaleCount();
@@ -121,7 +123,7 @@ export function SoftwareWindow({ initialQuery = "", initialPage }: { initialQuer
             />
           }
           notice={nav.page.kind === "updates" ? updatesNotice(state, updateCount, checkForUpdates) : null}
-          overlay={windowOverlay({ sheets, settings, openUrl, failure: state.failure, applets, appletImages })}
+          overlay={windowOverlay({ sheets, settings, openUrl, failure: state.failure, applets, appletImages, menu })}
         >
           <View testID="page-room" onLayout={(bounds) => setPageWidth(bounds.width)} style={{ flex: 1, minHeight: 0, flexDirection: "column" }}>
             <PageView

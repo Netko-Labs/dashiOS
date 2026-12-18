@@ -17,10 +17,13 @@ import { StateChip } from "./chip.tsx";
 import { SectionHeader } from "./heading.tsx";
 import { ItemRow, ROW } from "./item-row.tsx";
 import { AppIcon, useActions } from "./parts.tsx";
+import { packageMenuItems, rowMenu } from "./row-menu.ts";
+import { useServices } from "./services.ts";
 import { offerLabel } from "./source-words.ts";
 
 function PackageRow({ entry, offer, label, dashi }: { entry: CatalogEntry; offer: Offer; label: string; dashi: boolean }) {
   const actions = useActions();
+  const { copyText } = useServices();
   const icon = entry.icon?.startsWith("/") ? { file: entry.icon } : { url: entry.icon };
   return (
     <ItemRow
@@ -32,6 +35,7 @@ function PackageRow({ entry, offer, label, dashi }: { entry: CatalogEntry; offer
       summary={entry.summary || label}
       line={[dashi ? "Part of Dashi" : "Installed", offer.version, dashi ? "updates with Dashi" : entry.summary ? label : null].filter(Boolean).join(" · ")}
       lineTone="success"
+      onMenu={(point) => rowMenu.open(point, packageMenuItems(entry, offer, dashi, actions, copyText))}
       action={entry.desktopId !== null && <StateChip chip={{ kind: "open" }} testID={`open-package:${offer.ref}`} onPress={() => actions.openPackage(entry)} />}
     />
   );

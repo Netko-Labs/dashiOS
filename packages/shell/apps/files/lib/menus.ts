@@ -4,11 +4,12 @@
  * frames draw it (desktop-right-click-*, D1005).
  */
 
-import { MENU_SEPARATOR, type MenuEntry } from "@dashi/ui";
+import { MENU_SEPARATOR, type MenuCommand, type MenuEntry, type MenuSeparator } from "@dashi/ui";
 import type { WindowActions } from "../../../src/shared/file-browser/context.ts";
 import type { Operations } from "../../../src/shared/file-browser/operations.ts";
 import type { FilesStore } from "../../../src/shared/file-browser/store.ts";
-import { type FileItem, mayOpen } from "../../../src/shared/files/index.ts";
+import type { FilesState } from "../../../src/shared/file-browser/store-state.ts";
+import { type FileItem, mayOpen, type OpenWithApp } from "../../../src/shared/files/index.ts";
 import { MENU_GLYPHS as G } from "./menu-glyphs.ts";
 import { KEYS } from "./shortcuts.ts";
 
@@ -18,8 +19,15 @@ interface Deps {
   actions: WindowActions;
 }
 
-/** The menu for a right-click on `items` (the selection). */
-export function itemMenu({ store, ops, actions }: Deps, items: readonly FileItem[]): MenuEntry[] {
+/** Open With's rows (D1759): the default app, marked, then the others by name, and Other… for today's sheet. */
+export function openWithRows(apps: readonly OpenWithApp[] | null, open: (app: OpenWithApp) => void, other: () => void): (MenuCommand | MenuSeparator)[] {
+  const sorted = [...(apps ?? [])].sort((a, b) => Number(b.isDefault === true) - Number(a.isDefault === true) || a.name.localeCompare(b.name));
+  const rows: MenuCommand[] = sorted.map((app) => ({ label: app.isDefault ? `${app.name} (default)` : app.name, icon: app.icon, onPress: () => open(app) }));
+  return [...rows, ...(rows.length > 0 ? [MENU_SEPARATOR] : []), { label: "Other…", onPress: other }];
+}
+
+/** The menu for a right-click on `items` (the selection); `apps`, Open With's for one file (null while looked for). */
+export function itemMenu({ store, ops, actions }: Deps, items: readonly FileItem[], apps: readonly OpenWithApp[] | null = null): MenuEntry[] {
   const state = store.getSnapshot();
   const only = items.length === 1 ? (items[0] as FileItem) : null;
   const inTrash = state.location.kind === "trash" || only?.path.startsWith(`${store.env.trash.files}/`);
@@ -41,9 +49,13 @@ export function itemMenu({ store, ops, actions }: Deps, items: readonly FileItem
   return [
     { label: "Open", glyph: G.open, keys: KEYS.open, onPress: () => store.openSelection(), disabled: items.some((item) => !mayOpen(item).ok) },
     {
-      label: "Open With…",
+      label: "Open With",
       glyph: G.openWith,
-      onPress: () => only && actions.openWith(only.path),
+      items: openWithRows(
+        apps,
+        (app) => only && void ops.openWith(app, only),
+        () => only && actions.openWith(only.path),
+      ),
       disabled: only === null || only.kind !== "file" || !mayOpen(only).ok,
     },
     ...(fromList ? [{ label: "Show in Folder", glyph: G.folder, onPress: () => only && store.reveal(only), disabled: only === null }] : []),
@@ -118,5 +130,24 @@ export function actionMenu({ store, ops, actions }: Deps): MenuEntry[] {
     ...(state.location.kind === "trash"
       ? [MENU_SEPARATOR, { label: "Empty Trash…", onPress: () => actions.confirmEmptyTrash(), disabled: state.items.length === 0, destructive: true }]
       : []),
+  ];
+}
+
+type Volume = FilesState["volumes"][number];
+
+/**
+ * A drive's right-click menu in the sidebar, the rail's too (D1756): Open (mounting it first, as a click does), Open in
+ * New Window, Details, Copy Path, and Eject, which the rail has no button for. What needs it mounted waits for that.
+ */
+export function volumeMenu({ store, ops, actions }: Deps, volume: Volume): MenuEntry[] {
+  const at = volume.mountPoint;
+  return [
+    { label: "Open", onPress: () => (at ? store.go({ kind: "folder", path: at }) : void ops.mountVolume(volume)) },
+    { label: "Open in New Window", onPress: () => at && actions.newWindow?.(at), disabled: at === null || !actions.newWindow },
+    MENU_SEPARATOR,
+    { label: "Details", keys: KEYS.info, onPress: () => at && actions.info(at), disabled: at === null },
+    { label: "Copy Path", onPress: () => at && actions.copyText?.(at), disabled: at === null || !actions.copyText },
+    MENU_SEPARATOR,
+    { label: "Eject", onPress: () => void ops.ejectVolume(volume), disabled: !volume.ejectable },
   ];
 }
