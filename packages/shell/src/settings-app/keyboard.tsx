@@ -24,6 +24,7 @@ import { layoutName, primaryLayout, searchLayouts, variantsOf, type XkbLayouts }
 import { DEFAULTS, describeDelay, describeRate, REPEAT_DELAY, REPEAT_RATE } from "./lib/controls.ts";
 import { ClipboardSection, type HistoryControl, type InstalledApp } from "./lib/panes/clipboard-parts.tsx";
 import { KeyboardLightSection } from "./lib/panes/laptop-parts.tsx";
+import { LaptopShortcuts } from "./lib/panes/laptop-shortcuts.tsx";
 import { Setting } from "./lib/setting.tsx";
 import { Spot } from "./spot.tsx";
 import type { SettingsStore } from "./store.ts";
@@ -202,6 +203,7 @@ export function KeyboardPane({
       <Group>
         <InputMethodRow installed={HAS_FCITX} />
       </Group>
+      {laptop && <LaptopShortcuts laptop={laptop} settings={settings} />}
       <KeyboardLightSection laptop={laptop ?? null} />
       <CaptureSection settings={settings} />
       <ClipboardSection settings={settings} history={clipboard ?? null} {...(installed ? { installed } : {})} />

@@ -27,17 +27,34 @@ export const MAX_PERSON_ENTRIES = 200;
 /** A chord as the binding event reports it (compositor.ts). */
 export interface ReportedChord {
   key: string;
+  /** Only the special-key recorder marks a bare hardware key. */
+  hardware?: true;
   shift: boolean;
   ctrl: boolean;
   alt: boolean;
 }
 
+/** A dedicated press may stand on its own. Ordinary keys, power, brightness
+ * and keyboard shortcuts reserved for the session are deliberately absent. */
+export const SPECIAL_KEYS = {
+  XF86Launch1: "ROG / Launch 1",
+  XF86Launch2: "Launch 2",
+  XF86Launch3: "Launch 3",
+  XF86Launch4: "Launch 4",
+  XF86KbdLightOnOff: "Keyboard light",
+  XF86AudioMicMute: "Microphone mute",
+  XF86AudioLowerVolume: "Volume down",
+  XF86AudioRaiseVolume: "Volume up",
+} as const;
+const special = (key: string): key is keyof typeof SPECIAL_KEYS => Object.hasOwn(SPECIAL_KEYS, key);
 const MODIFIERS = ["super", "ctrl", "alt", "shift"] as const;
 const WHEN = /^(?:(?:super|ctrl|alt|shift)\+){1,4}[A-Za-z0-9_]{1,32}$/;
 
 /** A chord a person's key may be: ❖ and a key, with any other modifiers, each once. */
 export function isPersonChord(when: unknown): when is string {
-  if (typeof when !== "string" || !WHEN.test(when)) return false;
+  if (typeof when !== "string") return false;
+  if (special(when)) return true;
+  if (!WHEN.test(when)) return false;
   const mods = when.split("+").slice(0, -1);
   return mods.includes("super") && new Set(mods).size === mods.length;
 }
@@ -61,15 +78,27 @@ export const isKeyMap = (value: unknown): value is Record<string, string> => add
 
 /** The pressed chord as a rule's `when`, ❖ first: "super+alt+n". */
 export function chordWhen(chord: ReportedChord): string {
+  if (chord.hardware && special(chord.key)) return chord.key;
   return [...MODIFIERS.filter((mod) => mod === "super" || chord[mod]), chord.key].join("+");
 }
 
 /** The chord as the rows draw it ("⌥❖N"), or the rule text when it has no glyphs. */
-export const chordLabel = (when: string): string => chordGlyphs(when) ?? when;
+export const chordLabel = (when: string): string => (special(when) ? SPECIAL_KEYS[when] : (chordGlyphs(when) ?? when));
 
 /** While the recorder listens, every ❖ chord is the launcher's: it is told which (the binding's own chord). */
 export const RECORD_BINDING = "launcher-record";
-export const RECORD_RULES: Rule[] = ["super", "super+ctrl", "super+alt", "super+ctrl+alt"].map((mods) => ({ when: `${mods}+*`, bind: RECORD_BINDING }));
+export const RECORD_RULES: Rule[] = [
+  ...["super", "super+ctrl", "super+alt", "super+ctrl+alt"].map((mods) => ({ when: `${mods}+*`, bind: RECORD_BINDING })),
+  ...Object.keys(SPECIAL_KEYS).map((when) => ({ when, bind: `${RECORD_BINDING}:${when}` })),
+];
+
+/** Bindings with a specific name need no printable key from the compositor. */
+export function specialChord(binding: string): ReportedChord | null {
+  const prefix = `${RECORD_BINDING}:`;
+  if (!binding.startsWith(prefix)) return null;
+  const key = binding.slice(prefix.length);
+  return special(key) ? { key, hardware: true, ctrl: false, alt: false, shift: false } : null;
+}
 
 /** The keys the compositor keeps whatever the keymap says (keymap.ts's header). */
 function builtIn(mods: ReadonlySet<string>, key: string): boolean {

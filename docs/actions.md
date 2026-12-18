@@ -1384,6 +1384,19 @@ restarts"), `test/agents-mcp-relay.test.ts` (the bridge connecting again).
 
 ## The keymap
 
+For the G14, open Settings › Keyboard to choose what the ROG, lighting and
+microphone keys open or restore their usual actions. To assign any launcher
+command, use Set shortcut on the command, press the key and review the
+existing binding before pressing Return. The allowlist includes the four
+XF86 launch keys, keyboard light toggle, microphone mute, volume up and
+volume down. Volume and microphone bindings apply to every keyboard emitting
+the same key. The recorder handles dedicated keys only while it is open.
+These entries use the same `launcher.keys` map as shortcuts with ❖.
+Fn F5 on a GA403WR cycles the profile in firmware and cannot be reassigned.
+The keymap for the lock screen and the hardware power button are unchanged.
+An applet can open the Keyboard pane. It cannot install a binding.
+
+
 A keymap rule's `bind` may be an address (`keymap.ts`): `shortcuts.ts`
 hands any `dashi://` binding to the registry, run for the person on the
 window focused when it was pressed. The compositor carries the name as it

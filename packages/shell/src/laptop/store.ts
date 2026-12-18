@@ -7,7 +7,7 @@
  */
 
 import { useSyncExternalStore } from "react";
-import type { HardwareApi, Knob, KnobValue, Machine } from "../hardware/index.ts";
+import type { HardwareApi, Hotkeys, Knob, KnobValue, Machine } from "../hardware/index.ts";
 
 export interface LaptopSnapshot {
   /** Laptop-only rows and panes show only when this is true. */
@@ -15,6 +15,7 @@ export interface LaptopSnapshot {
   /** dashi-hardware answered. */
   helper: boolean;
   model: string | null;
+  hotkeys?: Hotkeys;
   knobs: ReadonlyMap<string, Knob>;
   /** The keyboard light's levels above off, null without one. */
   keyboardLevels: number | null;
@@ -38,6 +39,7 @@ export class LaptopStore {
       laptop: machine?.laptop ?? fallbackLaptop,
       helper: machine !== null,
       model: machine?.model ?? null,
+      ...(machine?.hotkeys ? { hotkeys: machine.hotkeys } : {}),
       knobs: machine?.knobs ?? new Map(),
       keyboardLevels: machine?.keyboardLevels ?? null,
     });

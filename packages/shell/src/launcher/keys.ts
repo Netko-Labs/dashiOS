@@ -20,7 +20,7 @@
 
 import type { Keymap, Rule } from "../keymap/keymap.ts";
 import type { Move } from "./lib/selection.ts";
-import { RECORD_BINDING, RECORD_RULES, type ReportedChord } from "./person-keys.ts";
+import { RECORD_BINDING, RECORD_RULES, type ReportedChord, specialChord } from "./person-keys.ts";
 import type { ArrowsWanted } from "./pictures.ts";
 
 /** Binding name → how it moves the selection. */
@@ -219,8 +219,10 @@ export class LauncherKeys {
 
   /** A binding from the compositor; true if it was one of the launcher's. */
   binding(name: string, chord?: ReportedChord): boolean {
-    if (name === RECORD_BINDING) {
-      if (chord && this.recordingNow) this.command({ kind: "record", chord });
+    const hardware = specialChord(name);
+    if (name === RECORD_BINDING || hardware) {
+      const heard = hardware ?? chord;
+      if (heard && this.recordingNow) this.command({ kind: "record", chord: heard });
       return true;
     }
     const pick = /^launcher-pick-([1-9])$/.exec(name);
