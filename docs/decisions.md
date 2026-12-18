@@ -14860,3 +14860,17 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** From a menu opened on another screen, the new Desktop is still
   made beside the window, not under the pointer.
 - **Undo** `moveToItems` in `packages/shell/src/menus/model.ts`.
+
+### D1713. [app-safety] Files' sorts sort everywhere they are offered
+
+- **Date** 2026-12-17, branch `v10/app-safety`.
+- **Choice** Sort by Date Modified and by Kind sort in the Trash, Recents and
+  a search's results too, by the items' own date and kind, though no column
+  there shows them; the menus' tick is on the sort in force, so none is
+  ticked in Recents' and the Trash's own order (newest first).
+- **Why** Those rows did nothing there: the sort fell back to name order
+  without a word, under a tick that said Name even in Recents' time order
+  (review 06, files.md). Making them work keeps the menus as they are (no
+  rows added or taken away) and every row does what it says.
+- **Cost** Sorted by Kind in a search, no column header shows the arrow.
+- **Undo** `sortColumns` in `packages/shell/src/shared/file-browser/lib/sort.ts`.

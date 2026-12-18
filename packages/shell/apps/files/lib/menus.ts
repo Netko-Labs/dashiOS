@@ -111,7 +111,7 @@ export function actionMenu({ store, ops, actions }: Deps): MenuEntry[] {
     MENU_SEPARATOR,
     ...sorts.map(([key, title]) => ({
       label: `Sort by ${title}`,
-      checked: state.sort.key === key,
+      checked: store.effectiveSort()?.key === key,
       onPress: () => store.setSort({ key, ascending: key === state.sort.key ? state.sort.ascending : key === "name" || key === "kind" }),
     })),
     { label: "Reverse Order", checked: !(store.effectiveSort() ?? state.sort).ascending, onPress: () => store.reverseSort() },
