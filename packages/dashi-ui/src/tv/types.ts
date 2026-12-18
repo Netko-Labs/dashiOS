@@ -267,3 +267,34 @@ export interface TvPageProps {
   onKey: (key: TvKey) => void;
   children?: ReactNode;
 }
+
+/** A tile a picture fills (an album's cover, a photo): its name, read out and drawn under it in a named grid with `note` ("12 photos"). */
+export interface TvPictureTile {
+  id: string;
+  name: string;
+  note?: string;
+  /** What fills the tile, `width` by `height` points with corners of `radius`: a picture cropped to it, or what stands for one. */
+  picture: (size: { width: number; height: number; radius: number }) => ReactNode;
+}
+
+export interface TvPicturesProps {
+  tiles: readonly TvPictureTile[];
+  /** Each tile's name and note under it, two rows showing; without, the pictures alone, three rows. */
+  named?: boolean;
+  /** The one with the ring; null while the ring is elsewhere. */
+  at: number | null;
+  onPress: (index: number) => void;
+}
+
+/** One picture on the whole screen. */
+export interface TvPictureProps {
+  /** The picture's file, one Metal draws as it is; null while there is none to draw yet. `ahead`: the one after it, drawn unseen. */
+  source: string | null;
+  ahead?: string | null;
+  /** At the picture's foot while `lineShown`: its name, a line about it, what the buttons do, where it is among the rest. */
+  line: { name: string; about: string; hint: string; count: string };
+  lineShown: boolean;
+  /** In the picture's place: why there is none to see. */
+  note?: string | null;
+  onKey: (key: TvKey) => void;
+}
