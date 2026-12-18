@@ -108,7 +108,7 @@ export function useContextMenus(parts: Parts): ContextMenus {
           moveTo: (folder) => model.moveTo(folder, row.id),
           newFolder: () => setSheet({ kind: "new-folder", move: row.id }),
           copyMarkdown: () => clip.write(noteMarkdown(model.getSnapshot(), row.id)),
-          showInFiles: () => show(join(root, model.getSnapshot().selected ?? row.id), false),
+          showInFiles: () => show(join(root, row.id), false),
           trash: () => model.trashSelected(),
         });
     setMenu({ x, y, items });
