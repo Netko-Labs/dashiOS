@@ -100,7 +100,7 @@ test("it starts on the Places, and Center goes into the one with the ring", () =
   expect([view().scene, view().title, view().where, view().at]).toEqual(["places", "Files", "Places", 0]);
   press(MOVE("right"), MOVE("right"), MOVE("right"), CENTER);
   expect(said).toEqual([`go ${HOME}/Pictures`]);
-  expect([view().scene, view().title, view().where, view().at]).toEqual(["folder", "Pictures", "Home  ›  Pictures", 0]);
+  expect([view().scene, view().title, view().where, view().at]).toEqual(["folder", "Pictures", "Home", 0]);
   expect(view().items).toHaveLength(12);
 });
 
@@ -113,7 +113,7 @@ test("in a folder the ring steps over its grid, a folder is gone into and a file
   press(CENTER);
   expect(said.at(-1)).toBe("open p10.jpg");
   press(MOVE("up"), MOVE("up"), MOVE("left"), CENTER);
-  expect([view().title, view().where, view().items.map((each) => each.name)]).toEqual(["Trip", "Home  ›  Pictures  ›  Trip", ["sea.jpg"]]);
+  expect([view().title, view().where, view().items.map((each) => each.name)]).toEqual(["Trip", "Home  ›  Pictures", ["sea.jpg"]]);
 });
 
 test("Back goes up a folder to the tile it left from, then to the Places, then out of Files", () => {

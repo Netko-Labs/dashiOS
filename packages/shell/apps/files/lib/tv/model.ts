@@ -16,7 +16,7 @@ export interface TvFilesView {
   /** The Places, or a folder. */
   scene: "places" | "folder";
   title: string;
-  /** Where the folder is, from the place it is in. */
+  /** What the folder is in, from its place down; "Places" for a place itself. */
   where: string;
   places: readonly TvPlace[];
   items: readonly FileItem[];
@@ -115,11 +115,13 @@ export class TvFiles {
     const listed = !state.loading && sameLocation(state.listed, state.location);
     const items = listed ? this.store.visible() : [];
     const segments = pathSegments(state.location, env.home, env.trash.files);
+    const above = segments.slice(0, -1).map((segment) => segment.name);
     const note = !listed ? "" : (state.error ?? (items.length === 0 ? "Nothing in this folder" : null));
     return {
       scene: "folder",
       title: segments.at(-1)?.name ?? "Files",
-      where: segments.map((segment) => segment.name).join("  ›  "),
+      // What the folder is in; a place itself is in the Places.
+      where: segments.length > 1 ? above.join("  ›  ") : "Places",
       places,
       items,
       at: Math.max(0, Math.min(this.at, items.length - 1)),
