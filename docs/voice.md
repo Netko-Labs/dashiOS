@@ -586,7 +586,7 @@ The same rule as the vault's (`docs/secrets.md`).
 | `remove` | `sets?` | `{}` |
 | `voices` | none | `default`, `voices[]` |
 | `warm` | `listen?`, `speak?`, `language?` | `{}`, once the models are in memory |
-| `listen` | `language?`, `until?`, `quiet_ms?`, `partials?` | `{}`, once the microphone is open |
+| `listen` | `language?`, `until?`, `quiet_ms?`, `partials?`, `model?`, `microphone?` | `{}`, once the microphone is open |
 | `listen.stop` | none | `text`, `speech_ms`, `language?` |
 | `listen.quiet` | `quiet_ms?` | `{}`: the listen under way now ends by itself on a quiet |
 | `listen.cancel` | none | `{}` |
@@ -706,6 +706,8 @@ Loads the models now. `language` picks which listening model (see
 - `model`: `"parakeet"` (the default) or `"whisper"`, the model that hears
   (Settings › Voice, "Recogniser"); Whisper only when its set is here, and
   always for a language Parakeet lacks.
+- `microphone`: `"default"` (PipeWire's default input) unless given, or
+  `"remote"`: the Siri Remote's, while Siri is held ("The remote", below).
 
 A held key's listen keeps every sample between the key going down and
 coming up (the detector only says whether anyone spoke): a quiet voice
@@ -811,7 +813,7 @@ sound at once and forgets what was queued; every utterance it ended gets a
 | `level` | `level`, 0 to 1 | About 31 times a second while listening: the microphone's loudness (RMS on a decibel scale, −60 dBFS is 0). |
 | `speech` | none | Once a listen, when the detector hears the person begin: a listen that ends by itself is never given up on after it. |
 | `partial` | `text` | While listening: all the words so far. Each replaces the one before; `heard` replaces the last. |
-| `heard` | `text`, `speech_ms`, `language?`, `ended`, `model` | A listen ended (by `listen.stop`, by silence, by the microphone ending, or at five minutes). Not after `listen.cancel`. `ended` says why (`key-up(224)`, `silence(1824)`, `max`, `closed`), `model` what heard it (`parakeet-v3`, `whisper-turbo`). |
+| `heard` | `text`, `speech_ms`, `language?`, `ended`, `model` | A listen ended (by `listen.stop`, by silence, by the microphone ending, or at five minutes). Not after `listen.cancel`. `ended` says why (`key-up(224)`, `silence(1824)`, `max`, `closed`, `release`: the remote's Siri let go), `model` what heard it (`parakeet-v3`, `whisper-turbo`). |
 | `sentence` | `id`, `index`, `text`, `ms`, `words[]` (`text`, `start`, `end`), `voice`, `language` | A sentence's (or, for a long first one, each of its two pieces') first sound plays now. `ms` is how long it lasts; a word's `start` and `end` are milliseconds from now. `voice` says it, read as `language` (`"en-US"`, `"es-419"`). |
 | `spoken` | `id`, `reason` (`done`, `stopped`, `failed`), `error?` | An utterance ended. |
 | `fetch` | `set?`, `file?`, `received`, `bytes`, `done`, `error?` | A fetch's progress: first where it starts from (what a stopped fetch left), then about five times a second: `received` of `bytes` over every file asked for. `done: true` ends it; with `error`, it failed or was cancelled. |
@@ -1031,6 +1033,42 @@ Unix sockets only (`RestrictAddressFamilies=AF_UNIX` in its unit). A fetch is
 (`systemd-run --user --unit dashi-voice-fetch`), which runs `curl`, never
 sees sound, and ends when the files are here. The service reads its progress
 from a pipe.
+
+## The remote
+
+On a TV the Siri Remote's own microphone can be heard (decisions.md D1731).
+`dashi-remote` reads it from the remote (report FA, one Opus packet every
+20 ms while Siri is held), decodes it, and serves it on
+`/run/dashi-remote/voice.sock` (`DASHI_REMOTE_VOICE_SOCKET` names another
+for `dashi-voice`). It never goes through PipeWire, so the microphone pill
+does not light for it; the remote's own key is held the whole time.
+
+The socket keeps only a connection whose user (`SO_PEERCRED`) is the user
+of seat0's active session, as logind says when it connects; each new
+utterance drops any other. A connection gets frames, each one kind byte, a
+length (four bytes, little-endian) and that many bytes:
+
+| Kind | Body | When |
+| --- | --- | --- |
+| `B` | `{"rate":16000,"channels":1,"format":"s16le"}` | Siri went down and the first packet came |
+| `S` | samples: 16 kHz, signed 16-bit little-endian, one channel | every 20 ms while it is held |
+| `E` | `{"why":"released"}`; or `finished` (the remote's own end), `lost` (more than three packets in a row never came; one to three are guessed at), `gone` (the remote's link went), `broken` (a packet did not decode) | the utterance is over |
+
+One that connects while an utterance goes on is sent it from its `B` (its
+first minute at most), so a listen opened on the key's press loses no word.
+Nothing from before a press is kept, nothing once it ends; none of it is
+written or logged. Four connections at most; one that does not read for
+200 ms is dropped.
+
+`listen` with `"microphone": "remote"` reads the socket instead of PipeWire:
+it hears the next utterance (or the one under way), and its `E` ends the
+listen as `listen.stop` would, with `ended: "release"` (or `closed` for
+`lost`, `gone`, `broken`). `listen.stop` and `listen.cancel` still end it
+sooner. With no socket: `The remote's microphone isn't here: no Siri Remote
+service is running.` Turned away by the socket: `The remote's microphone is
+only for whoever is signed in at the TV.` No utterance in the first three
+seconds: `The remote's microphone gave no sound. Hold Siri on the remote
+while you speak.` Who may ask Voice is unchanged ("Who may ask").
 
 ## The microphone pill
 

@@ -147,6 +147,16 @@ Dashi uses the default PipeWire source (`docs/voice.md:8–12,558–561,1004–1
 offer on-device dictation on a paired phone sending confirmed text or use the keyboard. Never switch mics silently. Later, gate a per-user PipeWire source behind consent and a live hold. Decode
 complete packets with libopus, drop tails, cancel on gaps. Check that other apps cannot subscribe to raw audio via BlueZ before enabling this feature. No HCI monitor privilege for voice.
 
+**Observed**, 2026-12-18, the owner's A2854 on the Mac mini, BlueZ 5.88, MTU 247: FA arrives only while Siri is
+held, with no enable write, every 20 ms. Each report is 99 bytes: two bytes not yet understood (nonzero on some
+frames), a sequence number (16 bits, low byte first, from 0 each hold), the packet's length, one Opus packet (TOC
+0xB8: CELT wideband, 20 ms, mono), then zeros to the end (269 of 269). A hold ends with reports of length 0. All
+269 packets of three holds decoded with libopus at 16 kHz with no error, and Parakeet heard the words exactly
+("One, two, three, four, five."). Any local process may call BlueZ (`bluetooth.conf`'s default policy), and the
+bench took FA as the owner's user. What Dashi does with it: decisions.md D1731 (dashi-remote takes FA with
+`AcquireNotify`, decodes it, and serves it on its own socket to the person at the TV, not as a PipeWire source;
+docs/voice.md, "The remote").
+
 ## What the bench has shown
 
 **Observed**, 2026-12-17, the owner's A2854 (PnP 004C:0315), BlueZ 5.88, kernel 7.3.0-58, `bench/remote.py`:
@@ -155,8 +165,8 @@ complete packets with libopus, drop tails, cancel on gaps. Check that other apps
 - Notifications arrive over GATT with **no enable value**: FB for buttons, FC for touch (the first frame 11 bytes,
   1847 in four minutes). The link held for the four minutes.
 - **All thirteen buttons** send a press and a release at the bits listed above; Centre and Siri in a second run.
-- Siri also sends voice frames (FA): 83 over ten quick presses, counted and not kept. Whether they arrive whole, and
-  decode, is not known.
+- Siri also sends voice frames (FA): 83 over ten quick presses, counted and not kept. They arrive whole and decode
+  ("Voice", above, the next day).
 - BlueZ's hidraw node appears after the services resolve and carries no vendor or product (HID_ID 0005:0:0). Its
   first run was not read; in the second it stayed silent while GATT delivered, so input is read over GATT.
 

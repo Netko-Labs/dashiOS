@@ -270,8 +270,10 @@ the file says. People, alarms and cameras are never shown. The token stays in th
 names and states. When the hub stops answering, the tiles say so rather than what was last true. Without the file
 there are no tiles.
 
-**Voice** starts with the C920's microphone, through `dashi-voice`, and only while Siri is held. The
-remote's own microphone comes later, once its audio arrives whole.
+**Voice** is heard only while Siri is held, through `dashi-voice`. The remote's own microphone arrives whole
+(notes/remote.md, "Voice"): `dashi-remote` decodes it and hands it to the person at the TV's `dashi-voice`
+(`listen` with `"microphone": "remote"`; decisions.md D1731). The shell does not ask for it yet; the C920 is
+the default microphone.
 
 ## The screens
 
