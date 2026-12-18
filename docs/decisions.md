@@ -14832,3 +14832,16 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** Twelve photos take two Opens.
 - **Undo** `OPEN_AT_ONCE` and `openSelection` in
   `packages/shell/src/shared/file-browser/lib/store/store-opening.ts`.
+
+### D1711. [app-safety] A terminal that doesn't say in time what runs counts as busy
+
+- **Date** 2026-12-17, branch `v10/app-safety`.
+- **Choice** When dashi-term doesn't answer "what runs?" within 400 ms, the
+  answer is a program with no name: closing the tab or the window asks
+  ("Closing it stops a running program."). An engine that is gone still
+  counts as idle.
+- **Why** The timeout counted as the prompt, so a busy or slow engine closed
+  without the warning and stopped what ran (review 06, everyday.md). Asking
+  once too often costs a click; not asking can lose work.
+- **Cost** A stalled engine's tab asks before it closes.
+- **Undo** `running` in `packages/shell/apps/terminal/lib/engine.ts`.
