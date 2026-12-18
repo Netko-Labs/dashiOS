@@ -15003,3 +15003,40 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   With and the rest under the pointer.
 - **Cost** None.
 - **Undo** `menuSpecs` in `packages/shell/apps/preview/lib/menus.ts`.
+
+### D1733. [menu-kit] The compositor reports a right press on the bare desktop
+
+- **Date** 2026-12-18, branch `v10/menu-kit`.
+- **Choice** A secondary press where nothing is under the pointer (no window,
+  no layer surface, no title bar or border) sends the event `desktop-press`
+  (`output`, `x`, `y`, output-local) and goes no further, its release
+  swallowed with it; the keyboard stays where it was. The shell opens the
+  desktop's menu there, on that screen's popover surface, placed at the
+  point and flipped left or up near an edge. Its rows are the mockup's (6):
+  Change Wallpaper, Edit Widgets, a line, Display Settings, a line, Show
+  Desktop, with Pause Wallpaper (Resume Wallpaper once paused) above Show
+  Desktop while the wallpaper is a video.
+- **Why** The wallpaper is the compositor's drawing and has no client, so
+  only the compositor knows the press landed on it; Rust reports, the shell
+  decides (CLAUDE.md).
+- **Cost** One event; a right press on the bare desktop no longer reaches
+  anything else (nothing took it before).
+- **Undo** `desktop_press` in `crates/dashi-comp/src/input/buttons.rs`,
+  `Event::DesktopPress`; `packages/shell/src/boot/lib/desktop-menu.tsx`.
+
+### D1734. [menu-kit] Show Desktop hides every app on screen; Edit Widgets opens the area in edit
+
+- **Date** 2026-12-18, branch `v10/menu-kit`.
+- **Choice** Dashi had no Show Desktop. The row hides each app with a window
+  on screen (`hide`, as ❖H does), and the Dock or an app's Show All brings it
+  back; it does not minimize, so nothing piles into the Dock's tray. Edit
+  Widgets opens the notification area (where the widgets live) on that
+  screen with its widgets already in edit. Pause Wallpaper holds the video
+  wallpaper on its frame until Resume, as the session's own pauses do (a
+  window over it, the lock), and is not saved: the next login plays it.
+- **Why** The smallest meaning that matches the row's words with what
+  Dashi has; hiding is undone from the Dock, which people already use.
+- **Cost** No single "put everything back" row; a second Show Desktop does
+  nothing more.
+- **Undo** `runDesktopAction` in `packages/shell/src/boot/lib/desktop-menu.tsx`;
+  `hold` in `wallpaper/live/controller.ts`.

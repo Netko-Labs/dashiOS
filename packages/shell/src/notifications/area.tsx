@@ -33,10 +33,21 @@ export interface NotificationAreaProps extends AreaPlace {
   hub: WidgetHub | null;
   /** What a press on a widget opens; the area closes first. */
   openerOf?: (placement: Placement) => (() => void) | null;
+  /** It opens with its widgets in edit (the desktop menu's Edit Widgets). */
+  startEditing?: boolean;
 }
 
-export function NotificationArea({ store, onClose, onEscape = onClose, dockInset, screenWidth = null, hub, openerOf }: NotificationAreaProps) {
-  const [editing, setEditing] = useState(false);
+export function NotificationArea({
+  store,
+  onClose,
+  onEscape = onClose,
+  dockInset,
+  screenWidth = null,
+  hub,
+  openerOf,
+  startEditing = false,
+}: NotificationAreaProps) {
+  const [editing, setEditing] = useState(startEditing);
   const now = useMinuteClock().getTime();
   const placements = usePlacements(hub);
   const session = useEditSession(hub, placements, () => done());

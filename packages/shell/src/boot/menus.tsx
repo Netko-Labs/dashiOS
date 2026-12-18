@@ -23,6 +23,7 @@ import { DEFAULT_WALLPAPER_MODE, inUse } from "../wallpaper/index.ts";
 import type { Catalog, Programs } from "./apps.ts";
 import type { Arranging, Desktops } from "./desktop.ts";
 import { agentsPanelWithTasks } from "./lib/bar-sources.ts";
+import { desktopMenuNeeds, desktopMenuPanel, listenDesktopPress } from "./lib/desktop-menu.tsx";
 import { followBatterySaver, type Look } from "./look.ts";
 import type { Switches } from "./notices.ts";
 import type { LateParts } from "./parts.ts";
@@ -242,6 +243,7 @@ export function startBarMenus(needs: MenusNeeds): BarMenus {
     laptop,
     statusClosed: (key) => programs.extras.menuClosed(key),
     agentsPanel: agentsPanelWithTasks(needs.handoffPanel, late),
+    desktopMenu: desktopMenuPanel(desktopMenuNeeds(needs)),
     keepAwake: needs.keepAwake,
     keepAwakeMenu: ({ right, close, escape }) => <KeepAwakePopover source={needs.keepAwake} right={right} close={close} escape={escape} />,
     // "…": the status items the bar had no room for, each working as it does there (bar-overflow.tsx).
@@ -254,6 +256,7 @@ export function startBarMenus(needs: MenusNeeds): BarMenus {
   });
   late.set("menus", menus);
   services.add("menus", () => menus.close());
+  services.add("the desktop's menu", listenDesktopPress(compositor, menus, barHeightNow));
   // The popover names its colours to the glass floor as what it shows changes (GL-5, D1003).
   services.add("the popover's floor", namePopoverFloor(menus.controller, needs.look.glass));
   return { mixer, menus };

@@ -58,6 +58,8 @@ interface BarDropdownProps<A> {
    * its bottom edge this far above the screen's bottom edge (the Dock's menus).
    */
   above?: number;
+  /** Opens at this point instead, its top-left there, flipped where it would run off (the desktop's menu). */
+  at?: { x: number; y: number };
   /** The popover surface's size (the screen under the bar), which the panel stays inside; 0 while not known. */
   room?: Size;
   /** Opened from the keyboard (the menu bar's ring): the first row it can choose is lit, as on a Mac. */
@@ -72,6 +74,7 @@ export function BarDropdown<A>({
   entries,
   x,
   above,
+  at,
   alignRight = false,
   room = { width: 0, height: 0 },
   fromKeys = false,
@@ -85,7 +88,14 @@ export function BarDropdown<A>({
   // Its width as last drawn (its least until then), to keep it inside the screen.
   const [width, setWidth] = useState<number>(DROPDOWN.minWidth);
   const submenu = useSubmenu();
-  const anchor: DropdownAnchor = above !== undefined ? { kind: "above", x, bottom: above } : alignRight ? { kind: "end", x } : { kind: "start", x };
+  const anchor: DropdownAnchor =
+    at !== undefined
+      ? { kind: "point", ...at }
+      : above !== undefined
+        ? { kind: "above", x, bottom: above }
+        : alignRight
+          ? { kind: "end", x }
+          : { kind: "start", x };
   const size = useTextSize();
   const height = menuHeight(rowKinds(entries), size); // Rows grow with the text size.
   const place = placeDropdown(anchor, { width, height }, room);

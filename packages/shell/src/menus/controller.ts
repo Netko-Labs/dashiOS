@@ -20,7 +20,7 @@ import type { DockMenuAction } from "../dock/types.ts";
 import { type BarStop, barCommand, sideStep, stepStop, stopOfPopover, titleStop } from "./bar-keys.ts";
 import { PopoverHost } from "./lib/popover-host.ts";
 import type { StatusMenuAction } from "./status-menu.ts";
-import type { BarInfo, BarMenuId, MenuEntry, MenuState } from "./types.ts";
+import type { BarInfo, BarMenuId, MenuEntry, MenuState, Popover } from "./types.ts";
 
 /** How long a right click passed on (`passRightClick`) may take to open its menu and keep the bar's app name. */
 const PASSED_MS = 1000;
@@ -231,21 +231,28 @@ export class MenuController extends PopoverHost {
 
   /** A click on the battery item: its panel under it, or closed if it is open. */
   toggleBattery(right: number, appName: string, output?: string): Promise<void> {
-    if (this.state.popover?.kind === "battery" && this.isOn(output)) {
-      this.close();
-      return Promise.resolve();
-    }
-    return this.show({ kind: "battery", right }, appName, output);
+    return this.toggle({ kind: "battery", right }, appName, output);
   }
 
   /** A click on Keep Awake's bean: its menu under it (keepawake/panel.tsx), or closed if it is open. */
   toggleKeepAwake(right: number, appName: string, output?: string): Promise<void> {
-    if (this.state.popover?.kind === "keep-awake" && this.isOn(output)) {
+    return this.toggle({ kind: "keep-awake", right }, appName, output);
+  }
+
+  /** `popover` opened, or closed when one of its kind is open on that screen. */
+  private toggle(popover: Popover, appName: string, output?: string): Promise<void> {
+    if (this.state.popover?.kind === popover.kind && this.isOn(output)) {
       this.close();
       return Promise.resolve();
     }
-    return this.show({ kind: "keep-awake", right }, appName, output);
+    return this.show(popover, appName, output);
   }
+
+  /** A right press on the bare desktop of `output` (IPC `desktop-press`): its menu at `x`, `y` on the popover's surface. */
+  openDesktopMenu = (x: number, y: number, output?: string): Promise<void> => this.show({ kind: "desktop-menu", x, y }, "Desktop", output);
+
+  /** The desktop menu's Edit Widgets: the notification area, its widgets in edit. */
+  editWidgets = (output?: string): Promise<void> => this.show({ kind: "notification-center", editing: true }, "Desktop", output);
 
   /** Control Center's battery row: the battery panel takes Control Center's place. */
   showBatteryFromControlCenter(): void {
@@ -263,11 +270,7 @@ export class MenuController extends PopoverHost {
 
   /** A click on "…": the hidden status items, or closed if they are showing. */
   toggleOverflow(appName: string, right: number, keys: readonly string[], output?: string): Promise<void> {
-    if (this.state.popover?.kind === "overflow" && this.isOn(output)) {
-      this.close();
-      return Promise.resolve();
-    }
-    return this.show({ kind: "overflow", right, keys }, appName, output);
+    return this.toggle({ kind: "overflow", right, keys }, appName, output);
   }
 
   /** The bar's hidden items changed while "…" is open: the row follows (an extra came or went). */
@@ -287,11 +290,7 @@ export class MenuController extends PopoverHost {
 
   /** A click on the clock. */
   toggleNotificationCenter(appName: string, output?: string): Promise<void> {
-    if (this.state.popover?.kind === "notification-center" && this.isOn(output)) {
-      this.close();
-      return Promise.resolve();
-    }
-    return this.show({ kind: "notification-center" }, appName, output);
+    return this.toggle({ kind: "notification-center" }, appName, output);
   }
 }
 

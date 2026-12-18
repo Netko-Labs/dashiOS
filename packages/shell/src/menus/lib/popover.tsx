@@ -117,6 +117,8 @@ interface PopoverRootProps {
   battery?: BatteryPopoverSources;
   /** "…"'s row of the status items that didn't fit (bar-overflow.tsx), drawn by its owner; `escape` is its Esc. */
   overflowRow?: (props: { right: number; keys: readonly string[]; close: () => void; escape: () => void }) => ReactElement;
+  /** The desktop's menu at a point (desktop-menu.tsx), drawn by its owner, which knows the wallpaper and carries out its rows. */
+  desktopMenu?: (props: { x: number; y: number; room: { width: number; height: number }; close: () => void; escape: () => void }) => ReactElement;
   /** The Metal host takes accessibility props (launcher/access.ts). */
   accessible?: () => boolean;
 }
@@ -184,18 +186,21 @@ function TitleDropdown({ popover, entries, room, fromKeys: fromBar, controller, 
   );
 }
 
-/** The panels their owners draw: the agents' (it closes for Esc only: its rows close the menus themselves, handoff-shell.tsx), Keep Awake's menu, "…"'s row. */
+/** The panels their owners draw: the agents' (it closes for Esc only: its rows close the menus themselves, handoff-shell.tsx), Keep Awake's menu, "…"'s row, the desktop's menu. */
 function OwnedPanel({
   popover,
   owned,
+  room,
   close,
   back,
 }: {
   popover: ReturnType<typeof useMenus>["popover"];
-  owned: Pick<PopoverRootProps, "agentsPanel" | "keepAwakeMenu" | "overflowRow">;
+  owned: Pick<PopoverRootProps, "agentsPanel" | "keepAwakeMenu" | "overflowRow" | "desktopMenu">;
+  room: { width: number; height: number };
   close: () => void;
   back: () => void;
 }): ReactElement | null {
+  if (popover?.kind === "desktop-menu") return owned.desktopMenu?.({ x: popover.x, y: popover.y, room, close, escape: back }) ?? null;
   if (popover?.kind === "agents") return owned.agentsPanel?.({ right: popover.right, focus: popover.focus, close: back }) ?? null;
   if (popover?.kind === "keep-awake") return owned.keepAwakeMenu?.({ right: popover.right, close, escape: back }) ?? null;
   if (popover?.kind === "overflow") return owned.overflowRow?.({ right: popover.right, keys: popover.keys, close, escape: back }) ?? null;
@@ -281,8 +286,8 @@ export function PopoverRoot({
         />
       )}
       {popover?.kind === "battery" && battery && <BatteryPopover sources={battery} right={popover.right} screenWidth={width} close={close} onEscape={back} />}
-      <OwnedPanel popover={popover} owned={owned} close={close} back={back} />
-      {popover?.kind === "notification-center" && <NotificationArea {...area} />}
+      <OwnedPanel popover={popover} owned={owned} room={room} close={close} back={back} />
+      {popover?.kind === "notification-center" && <NotificationArea {...area} startEditing={popover.editing === true} />}
     </View>
   );
 }

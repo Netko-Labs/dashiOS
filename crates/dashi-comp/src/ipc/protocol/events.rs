@@ -273,4 +273,13 @@ pub(crate) enum Event {
         #[serde(skip_serializing_if = "Option::is_none")]
         tap: Option<bool>,
     },
+    /// A secondary press on the bare desktop (nothing under the pointer: no
+    /// window, no layer surface, no title bar), at `x`, `y` on `output`
+    /// (logical, from its top-left). The press goes no further; what it
+    /// opens is the shell's.
+    DesktopPress {
+        output: String,
+        x: f64,
+        y: f64,
+    },
 }
