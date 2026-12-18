@@ -13,6 +13,7 @@
 import { pill, useColors, useSurface } from "@dashi/ui";
 import { Image, View } from "@mirinjs/metal";
 import { type MutableRefObject, useRef } from "react";
+import type { ContentTarget } from "../content-menu.ts";
 import { type DocumentView, LINE_PX } from "../document.ts";
 import { visiblePages } from "../layout.ts";
 import type { PagePoint } from "../pdf/pdf-view.ts";
@@ -29,9 +30,29 @@ const PAPER_EDGE = 1;
 
 type Box = DocumentView["layout"]["boxes"][number];
 
-export function DocumentSurface({ pdf, doc, turns, ground }: { pdf: PdfState; doc: DocumentView; turns: number; ground: string }) {
+/** What a right click on the pages opens: the selected text's menu while words are selected, else the page's under the pointer. */
+export function surfaceTarget(doc: Pick<DocumentView, "range" | "pointAt" | "page">, x: number, y: number): ContentTarget {
+  if (doc.range !== null) return { kind: "text" };
+  return { kind: "page", page: doc.pointAt(x, y)?.page ?? doc.page };
+}
+
+export function DocumentSurface({
+  pdf,
+  doc,
+  turns,
+  ground,
+  onMenu,
+}: {
+  pdf: PdfState;
+  doc: DocumentView;
+  turns: number;
+  ground: string;
+  onMenu?: (target: ContentTarget, at: { x: number; y: number }) => void;
+}) {
   const surface = useSurface();
   const { layout, scroll, area } = doc;
+  /** Where the surface is in the window, for a right click's point on it. */
+  const origin = useRef({ x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number; anchor: PagePoint | null; moved: boolean } | null>(null);
   const bar = useRef<{ y: number; scroll: number } | null>(null);
 
@@ -45,7 +66,16 @@ export function DocumentSurface({ pdf, doc, turns, ground }: { pdf: PdfState; do
   return (
     <View
       testID="document"
-      onLayout={(bounds) => doc.setArea({ width: bounds.width, height: bounds.height })}
+      onLayout={(bounds) => {
+        origin.current = { x: bounds.x, y: bounds.y };
+        doc.setArea({ width: bounds.width, height: bounds.height });
+      }}
+      {...(onMenu
+        ? {
+            onContextMenu: (event: { x: number; y: number }) =>
+              onMenu(surfaceTarget(doc, event.x - origin.current.x, event.y - origin.current.y), { x: event.x, y: event.y }),
+          }
+        : {})}
       onWheel={(wheel) => doc.scrollBy(-wheel.dx * LINE_PX, -wheel.dy * LINE_PX)}
       onPointer={(event) => {
         const x = event.x - (event.bounds?.x ?? 0);

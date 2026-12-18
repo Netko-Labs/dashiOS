@@ -15,7 +15,7 @@ import { Peek } from "../../../../src/shared/file-browser/peek.tsx";
 import type { FilesStore } from "../../../../src/shared/file-browser/store.ts";
 import type { FilesState } from "../../../../src/shared/file-browser/store-state.ts";
 import { baseName } from "../../../../src/shared/files/index.ts";
-import { actionMenu, backgroundMenu, itemMenu } from "../menus.ts";
+import { actionMenu, backgroundMenu, itemMenu, volumeMenu } from "../menus.ts";
 import type { MenuState, Overlays } from "../use-overlays.ts";
 import { ConflictSheet } from "./conflict-sheet.tsx";
 import { ItemInfo } from "./sheets.tsx";
@@ -74,8 +74,17 @@ export function filesOverlay({
 }): ReactElement | undefined {
   const { sheet, menu, close } = overlays;
   const deps = { store, ops, actions };
-  const menuItems = (kind: MenuState["kind"]): MenuEntry[] =>
-    kind === "item" ? itemMenu(deps, store.selectedItems()) : kind === "background" ? backgroundMenu(deps) : actionMenu(deps);
+  const menuItems = (shown: MenuState): MenuEntry[] => {
+    if (shown.kind === "volume") {
+      const volume = state.volumes.find((each) => each.id === shown.id);
+      return volume ? volumeMenu(deps, volume) : [];
+    }
+    return shown.kind === "item"
+      ? itemMenu(deps, store.selectedItems(), shown.apps ?? null)
+      : shown.kind === "background"
+        ? backgroundMenu(deps)
+        : actionMenu(deps);
+  };
   if (sheet?.kind === "conflict") {
     const dest = sheet.conflict.dest;
     return <ConflictSheet conflict={sheet.conflict} folderName={dest === store.env.home ? "Home" : baseName(dest)} onAnswer={sheet.answer} />;
@@ -100,14 +109,7 @@ export function filesOverlay({
     // The menu keeps itself inside the window, flipped at the pointer when it would run off (PA-9).
     // "…"'s hangs by its right edge under the button, at the width it is drawn.
     return (
-      <PopupMenu
-        testID="menu"
-        x={menu.x}
-        y={menu.y}
-        items={menuItems(menu.kind)}
-        onClose={close}
-        {...(menu.kind === "actions" ? { anchor: "end" as const } : {})}
-      />
+      <PopupMenu testID="menu" x={menu.x} y={menu.y} items={menuItems(menu)} onClose={close} {...(menu.kind === "actions" ? { anchor: "end" as const } : {})} />
     );
   }
   if (suggestions) return <SuggestionList suggestions={suggestions} home={store.env.home} />;

@@ -5,6 +5,7 @@
  */
 
 import { Loading } from "@dashi/ui";
+import type { ContentTarget } from "../content-menu.ts";
 import type { DocumentView } from "../document.ts";
 import type { PictureView } from "../picture-view.ts";
 import type { Snapshot } from "../snapshot.ts";
@@ -20,6 +21,7 @@ export function PreviewContent({
   openWithSheet,
   open,
   openRecent,
+  onMenu,
 }: {
   snap: Snapshot;
   doc: DocumentView;
@@ -29,9 +31,11 @@ export function PreviewContent({
   openWithSheet: () => void;
   open: () => void;
   openRecent: (path: string) => void;
+  /** A right click on the picture or the pages: their menu, at that point. */
+  onMenu: (target: ContentTarget, at: { x: number; y: number }) => void;
 }) {
   const { pdf, picture } = snap;
-  if (pdf && snap.phase === "ready") return <DocumentSurface pdf={pdf} doc={doc} turns={snap.turns} ground={ground} />;
+  if (pdf && snap.phase === "ready") return <DocumentSurface pdf={pdf} doc={doc} turns={snap.turns} ground={ground} onMenu={onMenu} />;
   if (picture) {
     return (
       <Canvas
@@ -42,6 +46,7 @@ export function PreviewContent({
         onArea={pictureView.setArea}
         area={pictureView.area}
         ground={ground}
+        onMenu={(at) => onMenu({ kind: "picture" }, at)}
       />
     );
   }

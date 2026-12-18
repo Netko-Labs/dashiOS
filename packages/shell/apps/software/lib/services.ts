@@ -23,6 +23,7 @@ import {
   writeSavedCatalogs,
 } from "../../../src/shared/applet-store/index.ts";
 import { spawnDetached } from "../../../src/shared/apps/index.ts";
+import { systemClipboard } from "../../../src/shared/clipboard/index.ts";
 import { settingsPath } from "../../../src/shared/settings/index.ts";
 import { Catalog, cacheRoot, displayUrl, Flathub, ImageCache, Images, JsonCache, Packages, Software, standIn } from "../../../src/shared/software/index.ts";
 import { followFolder } from "./applets/follow.ts";
@@ -48,6 +49,8 @@ export interface Services {
   openUrl(url: string): void;
   /** Opens an installed applet's item in the menu bar, its popover or window (the shell's link, D1583). */
   openAppletItem(id: string): void;
+  /** Puts text on the clipboard (an app's ID, from its row's menu). */
+  copyText(text: string): void;
   /** Calls `onChange` when the applets folder changes from anywhere (the launcher's Get, `dashi-applet`); returns what stops it. */
   followApplets(onChange: () => void): () => void;
 }
@@ -103,6 +106,7 @@ export function createServices(restart: () => void, logOut: () => void, env: Rea
     // The links socket loads on the first Open, not at the app's start (entry weight).
     openAppletItem: (id) => void import("../../../src/shared/links/index.ts").then(({ openAppletLink, openLink }) => openLink(openAppletLink(id))),
     followApplets: (onChange) => followFolder(appletsRoot(), onChange),
+    copyText: (text) => void systemClipboard().writeText(text),
   };
 }
 

@@ -40,14 +40,17 @@ export interface ItemRowProps {
   lineTone?: "muted" | "success" | "error";
   /** The action column's content; the column keeps its least width when there is none. */
   action?: ReactNode;
+  /** A right-click anywhere on the row (its menu, row-menu.ts). */
+  onMenu?: (point: { x: number; y: number }) => void;
 }
 
-export function ItemRow({ testID, openTestID, onOpen, icon, name, badges, summary, line, lineTone = "muted", action }: ItemRowProps) {
+export function ItemRow({ testID, openTestID, onOpen, icon, name, badges, summary, line, lineTone = "muted", action, onMenu }: ItemRowProps) {
   const colors = useColors();
   const lineColour = lineTone === "success" ? colors.success : lineTone === "error" ? colors.error : colors.textMuted;
   return (
     <View
       testID={testID}
+      {...(onMenu ? { onContextMenu: onMenu } : {})}
       style={{ flexDirection: "row", alignItems: "center", gap: ROW.gap, minHeight: ROW.minHeight, paddingHorizontal: SPACE.inset, paddingVertical: SPACE.m }}
     >
       <View

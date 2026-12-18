@@ -10,7 +10,7 @@
  */
 
 import { CalendarStore, dayFromArgs, defaultRoot, listenForOpen, openInRunning, SIDECAR_FILE, watchCalendars } from "../../src/shared/calendar/index.ts";
-import { runApp } from "../kit/index.ts";
+import { runApp, systemClipboard } from "../kit/index.ts";
 import { CALENDAR_LEAST } from "./lib/chrome.ts";
 import { portalIcsChooser } from "./lib/import.ts";
 import { CalendarModel } from "./lib/model.ts";
@@ -26,7 +26,7 @@ const model = new CalendarModel(new CalendarStore(defaultRoot()), () => new Date
 runApp(
   // The least size keeps every toolbar control and a week's seven columns readable (chrome.ts).
   { id: "dev.dashi.calendar", title: "Calendar", size: CALENDAR_SIZE, minSize: CALENDAR_LEAST },
-  <CalendarWindow model={model} chooser={portalIcsChooser()} />,
+  <CalendarWindow model={model} chooser={portalIcsChooser()} clipboard={systemClipboard()} />,
 );
 
 // Only the sidecar changed (a calendar was hidden here or in the shell): no calendar is read again.

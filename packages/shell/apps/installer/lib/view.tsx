@@ -14,10 +14,10 @@ import { ScrollView, Svg, Text, useWindowChrome, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { Button, Caption, Group, Note, useSurface } from "../../../src/shared/cards/index.ts";
 import { HEADINGS } from "./headings.ts";
-import { STEPS } from "./helper.ts";
-import { accountProblem, type FormPage, nextPage, overall, type Page, type Progress, previousPage, STEP_LABELS } from "./model.ts";
+import { DiskKeys, INSTALL_LOG, usePageMenus } from "./menus.tsx";
+import { accountProblem, type FormPage, nextPage, overall, type Page, previousPage } from "./model.ts";
 import { sizeLabel } from "./probe.ts";
-import { DiskList, FormRow, InfoRow, StepRow } from "./rows.tsx";
+import { DiskList, FormRow, InfoRow, ProgressSteps } from "./rows.tsx";
 import { useInstaller, type Wizard } from "./use-installer.ts";
 
 export const INSTALLER_SIZE = { width: 720, height: 600 };
@@ -37,7 +37,8 @@ interface PageProps {
   wizard: Wizard;
 }
 
-function Frame({ page, children, footer }: { page: Page; children: ReactNode; footer: ReactNode }) {
+/** `overlay`: a menu or sheet over the whole page (menus.tsx). */
+function Frame({ page, children, footer, overlay }: { page: Page; children: ReactNode; footer: ReactNode; overlay?: ReactNode }) {
   const colors = useColors();
   // A page's title is Inter Display SemiBold (TY-2).
   const titleFace = useTitleFace();
@@ -87,6 +88,7 @@ function Frame({ page, children, footer }: { page: Page; children: ReactNode; fo
       >
         {footer}
       </View>
+      {overlay}
     </View>
   );
 }
@@ -97,29 +99,6 @@ function Problem({ testID, children }: { testID: string; children: string }) {
     <View testID={testID} style={{ flexShrink: 0, paddingHorizontal: FRAME.caption }}>
       <Text style={{ fontSize: TYPE.panel.detail.size, lineHeight: TYPE.panel.detail.line, color: colors.error }}>{children}</Text>
     </View>
-  );
-}
-
-function ProgressSteps({ progress }: { progress: Progress }) {
-  return (
-    <Group testID="installer-steps">
-      {STEPS.map((step) => (
-        <StepRow
-          key={step}
-          testID={`installer-step:${step}`}
-          label={STEP_LABELS[step]}
-          mark={
-            progress.failed?.step === step
-              ? "failed"
-              : progress.done.includes(step)
-                ? "done"
-                : progress.step === step && progress.ok === null
-                  ? "running"
-                  : "waiting"
-          }
-        />
-      ))}
-    </Group>
   );
 }
 
@@ -161,10 +140,16 @@ function WelcomePage({ wizard }: PageProps) {
 
 function DiskPage({ wizard }: PageProps) {
   const { machine, disk, chosen } = wizard;
+  const menus = usePageMenus(wizard.rescan);
   return (
-    <Frame page="disk" footer={[backButton(wizard, "disk"), continueButton(wizard, "disk", !chosen)]}>
+    <Frame page="disk" footer={[backButton(wizard, "disk"), continueButton(wizard, "disk", !chosen)]} overlay={menus.overlay}>
+      {!menus.overlay && <DiskKeys chosen={chosen} onInfo={menus.info} onRescan={wizard.rescan} />}
       <Group testID="installer-disks">
-        {machine?.disks.length ? <DiskList disks={machine.disks} chosen={disk} onChoose={wizard.setDisk} /> : <Note>No disks were found.</Note>}
+        {machine?.disks.length ? (
+          <DiskList disks={machine.disks} chosen={disk} onChoose={wizard.setDisk} onMenu={menus.diskMenu} />
+        ) : (
+          <Note>No disks were found.</Note>
+        )}
       </Group>
       <Caption>Everything on the chosen disk is erased: other systems, files, and partitions.</Caption>
     </Frame>
@@ -264,11 +249,17 @@ function DonePage({ wizard, restart }: PageProps & { restart: () => void }) {
 
 function FailedPage({ wizard }: PageProps) {
   const { progress, dryRun } = wizard;
+  const menus = usePageMenus(wizard.rescan);
+  const error = progress.failed?.message ?? "The install stopped.";
+  const retry = <Button testID="installer-retry" label="Start over" primary onPress={() => wizard.setPage("welcome")} />;
   return (
-    <Frame page="failed" footer={<Button testID="installer-retry" label="Start over" primary onPress={() => wizard.setPage("welcome")} />}>
+    <Frame page="failed" footer={retry} overlay={menus.overlay}>
       <ProgressSteps progress={progress} />
-      <Problem testID="installer-failure">{progress.failed?.message ?? "The install stopped."}</Problem>
-      {!dryRun && <Caption>What the installer’s tools said is in /var/log/dashi-install.log.</Caption>}
+      {/* The error and the log's path: a right-click opens or copies them (menus.tsx). */}
+      <View testID="installer-failure-words" onContextMenu={(at) => menus.failureMenu(error, dryRun ? null : INSTALL_LOG, at)} style={{ flexShrink: 0 }}>
+        <Problem testID="installer-failure">{error}</Problem>
+        {!dryRun && <Caption>{`What the installer’s tools said is in ${INSTALL_LOG}.`}</Caption>}
+      </View>
     </Frame>
   );
 }

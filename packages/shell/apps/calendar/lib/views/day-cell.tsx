@@ -169,6 +169,7 @@ export function DayCell({ day, row, column, shared }: { day: Day; row: number; c
             selected={selectedEvent === key}
             dragged={draggedKey === key}
             onPress={(bounds) => handlers.open(occurrence, bounds)}
+            onMenu={(at) => handlers.menu(occurrence, at)}
             onPointer={(info) =>
               info.phase === "down" ? handlers.begin({ kind: "move-days", x: info.x, y: info.y, day, occurrence }, geometry) : handlers.track(info)
             }
