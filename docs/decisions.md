@@ -14997,6 +14997,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 
 ### D1708. [smart-display] A TV runs a shell of its own; there is no desktop behind it
 
+- **Voice since D1732:** Siri held is Dashi listening; agents on a TV come after (part 2).
 - **Date** 2026-12-17, branch `spin/smart-display`. The owner: a new flavour
   of desktop built on Dashi's technologies, with no desktop to see.
 - **Choice** `src/television/main.tsx`, run by the supervisor in place of
@@ -15675,6 +15676,92 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Undo** Take `Says::Voice` out of `bluez.rs` (and `voice.rs`, `opus.rs`,
   `listeners.rs`); drop `microphone` from dashi-voice's `Listen` and
   `audio/remote.rs`.
+
+### D1732. [smart-display] On a TV, Siri held is Dashi listening, shown in a band low on the screen
+
+- **Date** 2026-12-18, branch `spin/smart-display`. The remote's microphone
+  works (D1731); the owner approved the band's mockups (`TvVoice`) and chose
+  how it behaves: the home's bottom row slides away under it, a light dim over
+  the home and apps and none over a film, a film turned down rather than
+  paused while Dashi listens and speaks, a result stays about three seconds
+  and an answer until Dashi stops speaking.
+- **Choice** The TV's shell holds Siri (`held-keys`, `KEY_VOICECOMMAND`, 582)
+  and, while it is down, asks `dashi-voice` for `listen` with `microphone:
+  "remote"` and partials (`src/television/lib/voice/`, loaded once the home is
+  up). Letting go (or the remote's own end) gives the words; they are done by
+  rule (D1735) and the band says what came of it: something done stays 3 s;
+  an answer is said with `speak`, its words lit by the `sentence` events, and
+  stays until `spoken`; anything else ("I can't do that yet", no speech, no
+  microphone, no listening models) is a sentence that stays 3 s. Every phase
+  has a deadline (60 s held, 10 s for the words, the answer's length), so the
+  band never hangs. The band is a surface that takes no key. Dashi's voice
+  (the `speak` set, 335 MB) is fetched only when the person says so: the
+  first answer of a session without it is shown, not said, and offers it on a
+  surface that takes the keys ("Get Dashi's Voice", "Not Now").
+- **Why** One button, held, is how a remote talks; a band low on the screen
+  leaves what is playing in sight. Rules first, because what a TV is asked
+  most (open, play, pause, the time) needs no model and no network, and an
+  answer that comes at once.
+- **Cost** English only (the rules are English). The band covers the screen
+  while it is up: a click on an app's page under it lands on the band. Agents
+  are part 2: the seam is `ActNeeds.agent` (`act.ts`). A VM has no remote's
+  microphone: `DASHI_TV_MICROPHONE=default` makes the listen use the default
+  one, for tests only.
+- **Undo** Drop the `import("./lib/voice/start.ts")` from
+  `src/television/main.tsx`: Siri does nothing again.
+
+### D1733. [smart-display] A TV's sound comes out of the TV
+
+- **Date** 2026-12-18, branch `spin/smart-display`. The Mac mini's default
+  sink is its built-in speaker; the TV is on HDMI.
+- **Choice** When the TV's shell starts, and whenever a screen's sound output
+  appears (HDMI or DisplayPort, `outputKind`'s "display"), it is made
+  PipeWire's default, unless the default is a screen's already
+  (`src/television/lib/sound-out.ts`). A choice the person makes later stands
+  until a screen's output appears again.
+- **Why** On a TV the screen is the speaker people expect; the computer's own
+  is behind the TV, if it is heard at all.
+- **Cost** A sound bar on Bluetooth or the mini's headphone socket is chosen
+  again after each time the TV comes back on. Not yet heard on the Mac: its
+  HDMI output must be named as one (`sound/lib/kind.ts`).
+- **Undo** Drop `preferScreenSound` from `src/television/main.tsx`.
+
+### D1734. [smart-display] What plays is turned down by PipeWire, not MPRIS, while Dashi listens
+
+- **Date** 2026-12-18, branch `spin/smart-display`. The owner: a film is
+  turned down, not paused, while you talk, and comes back after.
+- **Choice** As the band comes up, every app's stream that plays (PipeWire's
+  Stream/Output/Audio, running, not muted, not dashi-voice's) is set to 30 %
+  of its level with `wpctl set-volume` by node, and back to its own level as
+  the band goes (`src/television/lib/voice/duck.ts`).
+- **Why** Library's MPRIS `Volume` is fixed at 1 (it has nothing to set), a
+  page in Toasti may have no player at all, and PipeWire has every app's
+  sound, Library's (dashi-play) and Toasti's alike, with no app's help.
+- **Cost** WirePlumber remembers a stream's volume per app: a shell that dies
+  with the band up leaves that app at 30 % until it is turned up again. A
+  stream that starts while the band is up (a film just asked for) is not
+  turned down.
+- **Undo** Make `duck` do nothing in `start.ts`.
+
+### D1735. [smart-display] What Dashi does by itself on a TV, by rule and in English
+
+- **Date** 2026-12-18, branch `spin/smart-display`. The owner's list.
+- **Choice** `src/television/lib/voice/commands.ts` reads what was heard
+  (Dashi's name, "um", "please" and "can you" taken off; the polite words are
+  the assistant's, now `src/shared/spoken/`): open an app (by its name, heard
+  loosely), play a film by name (Videos' films, `src/shared/films/`, matched
+  loosely, then Library started with its path), pause and resume (the media
+  keys), go home, search the web (DuckDuckGo, as the launcher) or open a site
+  ("open youtube", "netflix dot com") in Toasti, volume up, down and mute, the
+  time, the date, and today's calendar (Calendar's files, read through
+  `src/shared/calendar`, never the app). Anything else goes to `agent` (part
+  2); until then the band says "I can't do that yet".
+- **Why** These are what a TV is asked most, each one a fixed action with
+  nothing to decide; a model would add a second's wait and a way to be wrong.
+- **Cost** Only English, and only these phrasings ("show me the weather" is an
+  agent's). A one-word site is guessed as `.com`. Library already open is
+  closed and started again with the film.
+- **Undo** Return `{kind: "agent"}` for everything in `matchCommand`.
 
 ### D1750. [smart-display] On Apple's display, no window's buffer goes on a plane
 

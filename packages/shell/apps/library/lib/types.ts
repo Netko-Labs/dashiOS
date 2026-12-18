@@ -1,7 +1,7 @@
 /** What Library on a TV is given, what it shows, and how it starts (model.ts). */
 
 import type { TvFilmRow } from "@dashi/ui/tv";
-import type { Film } from "./films.ts";
+import type { Film } from "../../../src/shared/films/index.ts";
 import type { Tracks } from "./menu.ts";
 import type { Places } from "./places.ts";
 import type { Play, Playing } from "./play/producer.ts";

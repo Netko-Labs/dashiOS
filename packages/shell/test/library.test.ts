@@ -1,7 +1,6 @@
 /** Library on a TV (D1722): the films found under Videos, where each was left, and the list over a film (the page and a film played: library-film.test.ts). */
 
 import { expect, test } from "bun:test";
-import { FILM_DEPTH, type Film, findFilms } from "../apps/library/lib/films.ts";
 import { menuRows } from "../apps/library/lib/menu.ts";
 import { Places, type PlacesStore } from "../apps/library/lib/places.ts";
 import type { PlayEvent, Still } from "../apps/library/lib/play/shapes.ts";
@@ -9,6 +8,7 @@ import { Stills } from "../apps/library/lib/stills.ts";
 import { filmTiles } from "../apps/library/lib/tiles.ts";
 import { clockTime, lengthWords, timesWords, trackWords } from "../apps/library/lib/words.ts";
 import type { FileItem } from "../src/shared/files/index.ts";
+import { FILM_DEPTH, type Film, findFilms } from "../src/shared/films/index.ts";
 import { settle } from "./support/time.ts";
 
 const VIDEOS = "/home/alex/Videos";

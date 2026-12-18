@@ -1,6 +1,6 @@
 /** The films as their tiles stand (model.ts): the ones begun first, the one left last before the others, then the rest by name. */
 
-import type { Film } from "./films.ts";
+import type { Film } from "../../../src/shared/films/index.ts";
 import type { Places } from "./places.ts";
 import type { FilmTile } from "./types.ts";
 

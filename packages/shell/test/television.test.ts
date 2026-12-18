@@ -35,7 +35,7 @@ test("the TV button opens it once, and calls it back from its rest", async () =>
   tv.show();
   await settle();
   expect(opened.length).toBe(1);
-  expect(opened[0]?.props.signals.getSnapshot()).toEqual({ called: 1, opening: null });
+  expect(opened[0]?.props.signals.getSnapshot()).toEqual({ called: 1, opening: null, listening: false });
 });
 
 test("an app that has a window comes forward, and touch is a pointer again", async () => {

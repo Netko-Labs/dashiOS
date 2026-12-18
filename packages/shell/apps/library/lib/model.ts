@@ -6,7 +6,7 @@
  */
 
 import { gridMove, rowMove, TV_PICTURES, TvFootLine, type TvKey } from "@dashi/ui/tv";
-import type { Film } from "./films.ts";
+import type { Film } from "../../../src/shared/films/index.ts";
 import { type MenuRow, menuRows } from "./menu.ts";
 import { REWIND_S } from "./places.ts";
 import type { PlayEvent, PlayState } from "./play/shapes.ts";

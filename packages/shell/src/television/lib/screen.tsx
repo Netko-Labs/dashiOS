@@ -66,7 +66,7 @@ export function TelevisionScreen(props: TelevisionScreenProps): ReactNode {
   const now = useMinuteClock();
   const prefs = useClockPrefs();
   const name = useName(props.person);
-  const { called, opening } = useSyncExternalStore(props.signals.subscribe, props.signals.getSnapshot);
+  const { called, opening, listening } = useSyncExternalStore(props.signals.subscribe, props.signals.getSnapshot);
   const windows = useSyncExternalStore(props.windows.subscribe, props.windows.getSnapshot);
   // As they were when the home came up: opening one doesn't move them under the ring.
   const [listed] = useState(props.apps);
@@ -107,6 +107,7 @@ export function TelevisionScreen(props: TelevisionScreenProps): ReactNode {
       settings={useSyncExternalStore(settings.subscribe, settings.getSnapshot)}
       onSetting={(id, step) => settings.step(id, step)}
       onPower={props.onPower}
+      listening={listening}
     />
   );
 }

@@ -25,10 +25,12 @@ import { type MediaSource, TelevisionScreen } from "./screen.tsx";
 import type { TvSettings } from "./settings.ts";
 import { HomeSignals } from "./signals.ts";
 import type { RemoteTouch } from "./touch.ts";
-import { mainScreen, type TvWindows } from "./windows.ts";
+import { mainScreen, type TvWindows, whenGone } from "./windows.ts";
 
 /** An app that shows no window for this long isn't coming (a browser on its first start takes ten seconds). */
 export const OPENING_MS = 30_000;
+/** An app's windows still there this long after they were asked to close are left. */
+export const CLOSING_MS = 5000;
 
 export interface TelevisionNeeds {
   compositor: Pick<Compositor, "outputs" | "focus" | "session" | "cursorShown">;
@@ -146,6 +148,22 @@ export class Television {
     else this.show(gone.appId);
   }
 
+  /** Dashi's voice band is up, or gone: the home's buttons make room (D1732). */
+  listening(up: boolean): void {
+    this.signals.listen(up);
+  }
+
+  /** The app in front, where an app is: not while the home or the lock shows. */
+  inFront(): string | undefined {
+    return this.wanted || this.locked ? undefined : this.front();
+  }
+
+  /** As the home opens it; with `args` (a film, an address) started with them, closed first if `fresh` (Library). */
+  openWith(entry: Entry, args: readonly string[] = [], fresh = false): void {
+    if (args.length === 0) return void this.openApp(entry).catch(complain);
+    void this.startWith(entry, args, fresh).catch(complain);
+  }
+
   close(): void {
     this.stopLock();
     this.stopWindows();
@@ -257,6 +275,21 @@ export class Television {
     this.signals.open(entry.id);
     this.opening = setTimeout(() => this.forget(), OPENING_MS);
     this.needs.launch(entry);
+  }
+
+  private async startWith(entry: Entry, args: readonly string[], fresh: boolean): Promise<void> {
+    if (fresh) {
+      const gone = whenGone(this.needs.windows, (appId) => this.needs.installedApp(appId)?.id === entry.id, CLOSING_MS);
+      await this.closeApp(entry);
+      await gone;
+    }
+    const launched = { ...entry, exec: [...(entry.exec ?? []), ...args] };
+    const [window] = await this.windowsOf(entry);
+    if (window) {
+      this.needs.launch(launched);
+      return this.bringForward(window);
+    }
+    await this.openApp(launched);
   }
 
   private async closeApp(entry: Entry): Promise<void> {

@@ -1057,7 +1057,14 @@ length (four bytes, little-endian) and that many bytes:
 One that connects while an utterance goes on is sent it from its `B` (its
 first minute at most), so a listen opened on the key's press loses no word.
 Nothing from before a press is kept, nothing once it ends; none of it is
-written or logged. Four connections at most; one that does not read for
+written or logged.
+
+On a TV the shell asks for it while Siri is held: the voice band
+(`src/television/lib/voice/`, docs/tv/design.md "Voice"; decisions.md D1732)
+calls `listen` with `"microphone": "remote"` and `partials`, ends it with
+`listen.stop` when Siri comes up (the remote's own end may come first: its
+words are the `heard` event then), and says answers with `speak`. It reads
+the models with `models`, and fetches `speak` only when the person asks. Four connections at most; one that does not read for
 200 ms is dropped.
 
 `listen` with `"microphone": "remote"` reads the socket instead of PipeWire:

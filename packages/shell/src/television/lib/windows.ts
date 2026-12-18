@@ -109,3 +109,18 @@ export class TvWindows {
     else if (event.event === "outputs-changed") void this.fillAll().catch(failed);
   }
 }
+
+/** Resolves once no window listed is one `of` the app, or after `ms`. */
+export function whenGone(windows: Pick<TvWindows, "subscribe" | "getSnapshot">, of: (appId: string) => boolean, ms: number): Promise<void> {
+  const gone = (): boolean => !windows.getSnapshot().some((window) => of(window.appId));
+  if (gone()) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = (): void => {
+      stop();
+      clearTimeout(timer);
+      resolve();
+    };
+    const stop = windows.subscribe(() => gone() && done());
+    const timer = setTimeout(done, ms);
+  });
+}

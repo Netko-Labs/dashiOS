@@ -2,10 +2,10 @@
 
 import { expect, test } from "bun:test";
 import { TV_FOOT_LINE_MS, type TvKey } from "@dashi/ui/tv";
-import type { Film } from "../apps/library/lib/films.ts";
 import { KEEP_MS, STEP_S, TvLibrary } from "../apps/library/lib/model.ts";
 import { Places, type PlacesStore, REWIND_S } from "../apps/library/lib/places.ts";
 import type { PlayEvent, PlayRequest, Still } from "../apps/library/lib/play/shapes.ts";
+import type { Film } from "../src/shared/films/index.ts";
 import { fakeClockEachTest, settle } from "./support/time.ts";
 
 const clock = fakeClockEachTest();

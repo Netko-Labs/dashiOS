@@ -7,8 +7,8 @@
  */
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import type { Film } from "../../../src/shared/films/index.ts";
 import { cacheFile, cacheKey, ensureCache } from "../../../src/shared/pictures/index.ts";
-import type { Film } from "./films.ts";
 import { stillOf, systemStill } from "./play/producer.ts";
 import type { Still } from "./play/shapes.ts";
 

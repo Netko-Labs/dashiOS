@@ -1,13 +1,13 @@
 /** Library's film as an MPRIS player on the bus (D1729): the name while a film is seen, the methods, what it says. */
 
 import { expect, test } from "bun:test";
-import type { Film } from "../apps/library/lib/films.ts";
 import { TvLibrary } from "../apps/library/lib/model.ts";
 import { type FilmBus, FilmOnBus, MPRIS_NAME, MPRIS_PATH, MPRIS_PLAYER, MPRIS_ROOT } from "../apps/library/lib/mpris.ts";
 import { Places } from "../apps/library/lib/places.ts";
 import type { PlayEvent, PlayRequest } from "../apps/library/lib/play/shapes.ts";
 import type { InterfaceSpec } from "../src/shared/dbus/index.ts";
 import { Variant } from "../src/shared/dbus/index.ts";
+import type { Film } from "../src/shared/films/index.ts";
 import { fakeClockEachTest, settle } from "./support/time.ts";
 
 fakeClockEachTest();

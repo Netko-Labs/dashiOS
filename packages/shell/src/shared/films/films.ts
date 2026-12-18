@@ -1,11 +1,11 @@
 /**
- * Library's films (docs/tv/design.md, "Apps"; decisions.md D1722): every film in the Videos folder and in the folders
- * under it, read from the disk as it is. Nothing is copied or indexed: a film put there is in Library the next time
+ * Library's films (docs/tv/design.md, "Apps"; decisions.md D1722), which the TV's voice plays by name too: every film
+ * in the Videos folder and in the folders under it, read from the disk as it is. Nothing is copied or indexed: a film put there is in Library the next time
  * it is looked at. Bounded, so a deep or huge tree is read in part and not for ever; hidden folders and links are
  * passed by.
  */
 
-import type { FileItem } from "../../../src/shared/files/index.ts";
+import type { FileItem } from "../files/index.ts";
 
 /** How far under Videos a film may be (Videos/Series/Season 1), and how many folders are read looking. */
 export const FILM_DEPTH = 3;

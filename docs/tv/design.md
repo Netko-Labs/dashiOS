@@ -77,7 +77,8 @@ only to BlueZ's own word for it. It splits what it reads:
   says who is on the connection (SO_PEERCRED), and a word counts only while that process, or one it started
   (an app's Metal host), has a window with that app id: no program speaks for another's window.
 
-**Home and Power** are bindings the compositor takes before any app, full screen or not. Siri does nothing yet.
+**Home and Power** are bindings the compositor takes before any app, full screen or not. **Siri** is the shell's while
+it is held (`held-keys`): Dashi listens ("Voice", below).
 
 Target: the highlight moves within 90 ms of a swipe crossing its threshold (*to prove*).
 
@@ -89,7 +90,7 @@ Target: the highlight moves within 90 ms of a swipe crossing its threshold (*to 
 | Back | One level up; from the home, to its rest; from an app's first page, to the home. Where something is typed, takes a character away. In an app, Esc | Clears what is typed | |
 | TV/Home | The home, from anywhere | Control Center (plan) | Switch apps (plan) |
 | Play/Pause | Play or pause, from anywhere | | |
-| Siri | Opens voice search, not listening (plan) | Listens while held (plan) | |
+| Siri | | Listens while held (built, D1732) | |
 | Volume, Mute | The mini's sound | Volume repeats | |
 | Power | The screen off; any press lights it again | | |
 
@@ -270,10 +271,28 @@ the file says. People, alarms and cameras are never shown. The token stays in th
 names and states. When the hub stops answering, the tiles say so rather than what was last true. Without the file
 there are no tiles.
 
-**Voice** is heard only while Siri is held, through `dashi-voice`. The remote's own microphone arrives whole
-(notes/remote.md, "Voice"): `dashi-remote` decodes it and hands it to the person at the TV's `dashi-voice`
-(`listen` with `"microphone": "remote"`; decisions.md D1731). The shell does not ask for it yet; the C920 is
-the default microphone.
+**Voice** is heard only while Siri is held, through `dashi-voice` (built; decisions.md D1732 to D1735). The remote's
+own microphone arrives whole (notes/remote.md, "Voice"): `dashi-remote` decodes it and hands it to the person at the
+TV's `dashi-voice` (`listen` with `"microphone": "remote"`; D1731). The TV's shell asks for it while Siri is down
+(`src/television/lib/voice/`, loaded once the home is up), and shows it in a band low on the screen (`TvVoice`):
+
+- **Listening:** the words as they come, the room's loudness round the mark. What plays is turned down to 30 %
+  (PipeWire, D1734), not paused, and comes back as the band goes. The home's bottom row (Settings, Restart, Shut
+  Down) slides away under the band; the home and apps are dimmed a little, a film not at all.
+- **Let go:** the words are done by rule, in English only for now (D1735): open an app; play a film by name (Library,
+  started with its path); pause, resume; go home; search the web or open a site in Toasti; volume up, down, mute; the
+  time, the date, and what is on today (the person's calendars). What was done stays about 3 s ("Playing Cloud
+  Ferry"); an answer is said aloud, its words lit as they are said, and stays until Dashi stops speaking.
+- **Anything else** is an agent's: until agents come to the TV (part 2, `ActNeeds.agent`), "I can't do that yet."
+- **Every phase ends:** nothing heard is "I didn't catch that"; no listening models, no remote's microphone, or the
+  service gone, a sentence on the band. Held more than a minute, it is let go of; no words 10 s after letting go, the
+  band gives up.
+- **Dashi's voice** (the `speak` set) is fetched only when the person says so: the first answer of a session without
+  it is shown, not said, and offers it ("Get Dashi's Voice", "Not Now") on a surface that takes the keys.
+
+A TV's sound comes out of the TV: when the session starts and whenever a screen's sound output appears, it is made
+the default (D1733). A VM has no remote's microphone: `DASHI_TV_MICROPHONE=default` in the shell's environment makes
+the listen use the default one, so a test can speak into a PipeWire source of its own.
 
 ## The screens
 
@@ -358,7 +377,7 @@ Each step is shown on the TV before the next starts. The risky ones are first.
 | 3 | Playback (built for 1080p: `dashi-play`, with subtitles and dropped frames counted; 4K and an hour's run are left) | L | A 4K film for an hour, with captions, dropped frames counted |
 | 4 | The TV's shell (built): directional focus in mirin is left | L | Home, a long row, a sheet, and back to the same item |
 | 5 | Library (built, for films in Videos), Now playing, Jellyfin, Control Center, search | L | Find and resume a film without a keyboard |
-| 6 | Other apps, pointer mode, voice, agents | L | Leave a game with Home; speak a search; refuse a request |
+| 6 | Other apps, pointer mode, voice (built: D1732), agents | L | Leave a game with Home; speak a search; refuse a request |
 
 **If step 0 fails** (no reports, or pairing again after every sleep), stop. The choices are then
 a fix in BlueZ for this device, or another remote. The design fits any remote with

@@ -144,6 +144,7 @@ packages/shell/apps/library/main.tsx	packages/shell/src/shared/clipboard
 packages/shell/apps/library/main.tsx	packages/shell/src/shared/control-center
 packages/shell/apps/library/main.tsx	packages/shell/src/shared/dbus
 packages/shell/apps/library/main.tsx	packages/shell/src/shared/files
+packages/shell/apps/library/main.tsx	packages/shell/src/shared/films
 packages/shell/apps/library/main.tsx	packages/shell/src/shared/icons
 packages/shell/apps/library/main.tsx	packages/shell/src/shared/io
 packages/shell/apps/library/main.tsx	packages/shell/src/shared/locale
@@ -406,6 +407,7 @@ packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/processe
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/session-power
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/settings
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/software
+packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/spoken
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/time
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/sound
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/spaces
@@ -548,6 +550,7 @@ packages/shell/src/main.tsx	packages/shell/src/shared/session-state
 packages/shell/src/main.tsx	packages/shell/src/shared/settings
 packages/shell/src/main.tsx	packages/shell/src/shared/software
 packages/shell/src/main.tsx	packages/shell/src/shared/sounds
+packages/shell/src/main.tsx	packages/shell/src/shared/spoken
 packages/shell/src/main.tsx	packages/shell/src/shared/time
 packages/shell/src/main.tsx	packages/shell/src/sheet.tsx
 packages/shell/src/main.tsx	packages/shell/src/shortcuts.ts
@@ -678,6 +681,7 @@ packages/shell/src/television/main.tsx	packages/shell/src/shared/session-state
 packages/shell/src/television/main.tsx	packages/shell/src/shared/settings
 packages/shell/src/television/main.tsx	packages/shell/src/shared/software
 packages/shell/src/television/main.tsx	packages/shell/src/shared/sounds
+packages/shell/src/television/main.tsx	packages/shell/src/shared/spoken
 packages/shell/src/television/main.tsx	packages/shell/src/shared/time
 packages/shell/src/television/main.tsx	packages/shell/src/shortcuts.ts
 packages/shell/src/television/main.tsx	packages/shell/src/shutdown.ts

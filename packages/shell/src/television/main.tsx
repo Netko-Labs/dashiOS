@@ -37,8 +37,8 @@ import { tvLock } from "./lib/lock.tsx";
 import { TV_PRINT_STYLE, TvMotion } from "./lib/motion.ts";
 import { chooseTvPin, type PromptPlace, tvSheet } from "./lib/prompts.tsx";
 import { tvScaleFor } from "./lib/scale.ts";
-import { preferScreenSound } from "./lib/sound-out.ts";
 import { TvSettings } from "./lib/settings.ts";
+import { preferScreenSound } from "./lib/sound-out.ts";
 import { Television } from "./lib/television.tsx";
 import { RemoteTouch } from "./lib/touch.ts";
 import { mainScreen, TvWindows } from "./lib/windows.ts";
@@ -175,6 +175,22 @@ services.add(
   }),
 );
 await television.begin();
+
+// Siri held is Dashi listening (D1732): loaded once the home is up, so the TV's start carries none of it.
+void import("./lib/voice/start.ts")
+  .then(({ startTvVoice }) => {
+    const stop = startTvVoice({
+      compositor,
+      television,
+      screen: () => screen ?? ANY_SCREEN,
+      apps: () => appsForTv(appCatalog.entries, (id) => recent.frecency(id)),
+      installed: installedApp,
+      key: (name) => system.hardware.run(name),
+      media: hub.media,
+    });
+    services.add("voice", stop);
+  })
+  .catch((error) => console.error("dashi-shell: the TV's voice didn't start:", error));
 
 const quit = (): void => {
   if (!services.isRunning()) return;
