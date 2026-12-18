@@ -10,6 +10,7 @@ export type { TypingState as TvTypingState, TypingStep as TvTypingStep } from ".
 export { TYPING_START as TV_TYPING_START, typingPress, typingStep } from "./lib/typing.ts";
 export { TvList } from "./list.tsx";
 export { TvLogin } from "./login.tsx";
+export type { TvFilmMenu, TvFilmProps, TvFilmRow, TvPictureProps, TvPicturesProps, TvPictureTile } from "./media-types.ts";
 export { TvMonth } from "./month.tsx";
 export { TvPage, TvPageNote } from "./page.tsx";
 export { TvPicture } from "./picture.tsx";
@@ -20,9 +21,6 @@ export type {
   TvApp,
   TvChoice,
   TvDetailProps,
-  TvFilmMenu,
-  TvFilmProps,
-  TvFilmRow,
   TvGridProps,
   TvGridTile,
   TvHomeButton,
@@ -34,9 +32,6 @@ export type {
   TvPageProps,
   TvPerson,
   TvPhase,
-  TvPictureProps,
-  TvPicturesProps,
-  TvPictureTile,
   TvPlayerAct,
   TvPlaying,
   TvPromptProps,

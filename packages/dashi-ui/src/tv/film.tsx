@@ -13,7 +13,7 @@ import { tvKeyOf } from "./lib/key-of.ts";
 import { TV_TEXT_SIZE, tvPoint } from "./lib/measures.ts";
 import { Ring } from "./lib/ring.tsx";
 import { TvPoints, useTv } from "./lib/unit.tsx";
-import type { TvFilmMenu, TvFilmProps } from "./types.ts";
+import type { TvFilmMenu, TvFilmProps } from "./media-types.ts";
 
 const COLORS = loginColors("dark");
 

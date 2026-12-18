@@ -13,7 +13,7 @@ import { gridWindow } from "./lib/grid-move.ts";
 import { PICTURES } from "./lib/measures.ts";
 import { Ring } from "./lib/ring.tsx";
 import { useTv } from "./lib/unit.tsx";
-import type { TvPicturesProps, TvPictureTile } from "./types.ts";
+import type { TvPicturesProps, TvPictureTile } from "./media-types.ts";
 
 const COLORS = loginColors("dark");
 

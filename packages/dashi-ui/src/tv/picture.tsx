@@ -12,7 +12,7 @@ import { tvKeyOf } from "./lib/key-of.ts";
 import { TV_TEXT_SIZE, tvPoint } from "./lib/measures.ts";
 import { type Slots, slotsFor, slotsSettled } from "./lib/slots.ts";
 import { TvPoints, useTv } from "./lib/unit.tsx";
-import type { TvPictureProps } from "./types.ts";
+import type { TvPictureProps } from "./media-types.ts";
 
 const COLORS = loginColors("dark");
 
