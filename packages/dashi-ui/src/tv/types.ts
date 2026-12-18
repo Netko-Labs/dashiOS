@@ -83,6 +83,8 @@ export interface TvHomeProps {
   /** The setting's next value (1) or the one before (-1). */
   onSetting: (id: string, step: 1 | -1) => void;
   onPower: (what: Exclude<TvHomeButton, "settings">) => void;
+  /** Dashi's voice band is up: the screen's buttons slide away under it (decisions.md D1732). */
+  listening?: boolean | undefined;
 }
 
 /** Someone who can sign in. */

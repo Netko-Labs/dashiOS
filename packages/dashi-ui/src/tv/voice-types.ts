@@ -1,6 +1,7 @@
 /** Dashi's voice on a TV (voice.tsx): what the band low on the screen shows, and what stands over it. */
 
 import type { ReactNode } from "react";
+import type { TvKey } from "./lib/types.ts";
 import type { TvChoice } from "./types.ts";
 
 /** Where Dashi is with what was said: one at a time, from the Siri button held to its outcome. */
@@ -11,12 +12,18 @@ export type TvVoicePhase =
   | { kind: "working"; words: string }
   /** Done at once (an app opened, a film playing): what was said, what came of it, and the picture of what did it. */
   | { kind: "done"; words: string; outcome: string; picture?: ((size: number) => ReactNode) | undefined }
-  /** Dashi answers aloud: the words heard, its answer, and how many of the answer's words it has said so far. */
-  | { kind: "answer"; words: string; answer: string; said: number }
+  /**
+   * Dashi answers aloud: the words heard, its answer, and how many of the answer's words it has said so far. `note`,
+   * quiet under it: why it is only shown (Dashi's voice isn't on this TV yet).
+   */
+  | { kind: "answer"; words: string; answer: string; said: number; note?: string | undefined }
   /** An agent took it: the words heard, and what it is doing now. */
   | { kind: "agent"; words: string; note: string }
-  /** Nothing to go on: too quiet, or no words. */
-  | { kind: "missed" };
+  /**
+   * Nothing came of it: too quiet, or no words ("I didn't catch that"), or `why` it couldn't be done (no microphone, a
+   * wish only an agent could carry out), with `hint`, what to try, and the `words` heard, if any.
+   */
+  | { kind: "missed"; words?: string | undefined; why?: string | undefined; hint?: string | undefined };
 
 /** What an answer shows over the band: a title (with what it came from) and its lines, each a time and what is then. */
 export interface TvVoiceCard {
@@ -46,4 +53,8 @@ export interface TvVoiceProps {
   ask?: TvVoiceAsk | undefined;
   /** An agent at work after the band has gone: a chip at the top of the screen saying so. */
   chip?: string | undefined;
+  /** What is under it is dimmed a little while the band or a question is up; not over a film (decisions.md D1732). */
+  dim?: boolean | undefined;
+  /** The keys, where the surface has them: an ask's ring moves with them. */
+  onKey?: ((key: TvKey) => void) | undefined;
 }

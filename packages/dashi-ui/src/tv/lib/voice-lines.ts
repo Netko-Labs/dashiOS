@@ -24,11 +24,11 @@ export function bandLines(phase: TvVoicePhase): BandLines {
     case "done":
       return { above: quoted(phase.words), main: phase.outcome, spoken: false };
     case "answer":
-      return { above: quoted(phase.words), main: phase.answer, spoken: true };
+      return { above: quoted(phase.words), main: phase.answer, below: phase.note, spoken: true };
     case "agent":
       return { above: quoted(phase.words), main: phase.note, below: "Dashi will tell you when it’s done", spoken: false };
     case "missed":
-      return { main: "I didn’t catch that.", below: "Hold Siri and try again", spoken: false };
+      return { above: quoted(phase.words ?? ""), main: phase.why ?? "I didn’t catch that.", below: phase.hint ?? "Hold Siri and try again", spoken: false };
   }
 }
 

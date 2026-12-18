@@ -161,3 +161,13 @@ test("the ring starts on the app the person left, and where the home wakes when 
   expect(homeStart({ ...board, from: "gone" })).toEqual({ state: homeAwake(homeRows(board, 0)), app: 0 });
   expect(homeStart(board).state).toEqual({ scene: "home", at: { row: "player", index: 1 } });
 });
+
+test("the screen's buttons slide away while Dashi's voice band is up (D1732)", async () => {
+  const home = remote({ listening: true });
+  await settle();
+  expect(home.shows("tv-buttons-away")).toBe(true);
+  expect(home.shows("tv-buttons")).toBe(false);
+  const quiet = remote();
+  await settle();
+  expect(quiet.shows("tv-buttons")).toBe(true);
+});

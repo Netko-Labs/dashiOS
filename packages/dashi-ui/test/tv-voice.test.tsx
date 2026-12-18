@@ -83,3 +83,17 @@ test("an answer stands its card over the band, and an agent's question its answe
   expect(asking.shows("tv-ring")).toBe(true);
   expect(asking.shows("tv-voice-chip")).toBe(true);
 });
+
+test("what couldn't be done says why and what to try; an answer only shown says why", () => {
+  const missed = bandLines({ kind: "missed", words: "Book a table", why: "I can’t do that yet.", hint: "Try “open Library”" });
+  expect(missed).toEqual({ above: "“Book a table”", main: "I can’t do that yet.", below: "Try “open Library”", spoken: false });
+  const shownOnly = bandLines({ kind: "answer", words: "what time is it", answer: "It’s 9:41.", said: 3, note: "Dashi’s voice isn’t on this TV yet" });
+  expect(shownOnly.below).toBe("Dashi’s voice isn’t on this TV yet");
+});
+
+test("over a film nothing is dimmed (D1732)", async () => {
+  const film = await shown({ phase: { kind: "listening", words: "", level: 0 }, dim: false });
+  expect(film.shows("tv-voice-dim")).toBe(false);
+  const home = await shown({ phase: { kind: "listening", words: "", level: 0 } });
+  expect(home.shows("tv-voice-dim")).toBe(true);
+});

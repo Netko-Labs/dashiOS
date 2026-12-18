@@ -1,9 +1,10 @@
 /**
- * Dashi's voice on a TV, proposed and not yet called by the shell (the microphone is docs/voice.md's "The remote").
+ * Dashi's voice on a TV (docs/tv/design.md, "Voice"; decisions.md D1732; the microphone is docs/voice.md's "The remote").
  * While Siri is held, a band low on the screen over whatever is there, the home, an app or a film. It shows that Dashi
  * listens (the room's loudness round a microphone, the words as they come), then what came of it: something done, an
  * answer said aloud and lit word by word, an agent at work. An answer may stand a card over the band; an agent that
- * asks first stands its question there, worked with the ring. What is under it is dimmed a little, and stays in sight.
+ * asks first stands its question there, worked with the ring. What is under it is dimmed a little, and stays in sight;
+ * a film is not dimmed.
  */
 
 import { Text, View } from "@mirinjs/metal";
@@ -11,6 +12,7 @@ import type { ReactNode } from "react";
 import { SCENE } from "../glyphs.ts";
 import { Appearance, loginColors, OPACITY, pill, TRUE_BLACK, useType, WEIGHT } from "../theme/index.ts";
 import { TvChoices } from "./lib/choices.tsx";
+import { tvKeyOf } from "./lib/key-of.ts";
 import { tvPoint } from "./lib/measures.ts";
 import { Shade } from "./lib/shade.tsx";
 import { TvPoints, useTv } from "./lib/unit.tsx";
@@ -20,11 +22,11 @@ import type { TvVoiceAsk, TvVoicePhase, TvVoiceProps } from "./voice-types.ts";
 
 const COLORS = loginColors("dark");
 
-export function TvVoice({ size, textSize, phase, card, ask, chip }: TvVoiceProps): ReactNode {
+export function TvVoice({ size, textSize, phase, card, ask, chip, dim = true, onKey }: TvVoiceProps): ReactNode {
   return (
     <Appearance dark>
       <TvPoints unit={tvPoint(size)} textSize={textSize}>
-        <Stage dim={phase !== null || ask !== undefined}>
+        <Stage dim={dim && (phase !== null || ask !== undefined)} onKey={onKey}>
           {chip === undefined ? null : <VoiceChip words={chip} />}
           {ask ? <Ask ask={ask} /> : null}
           {card ? <VoiceCard card={card} /> : null}
@@ -39,11 +41,12 @@ export function TvVoice({ size, textSize, phase, card, ask, chip }: TvVoiceProps
  * The whole screen, what it holds stacked up from the foot of the safe area. While Dashi listens or asks, what is under
  * it is dimmed a little, so the band reads as the one thing on the screen; a chip alone leaves it as it is.
  */
-function Stage({ dim, children }: { dim: boolean; children: ReactNode }): ReactNode {
+function Stage({ dim, onKey, children }: { dim: boolean; onKey: TvVoiceProps["onKey"]; children: ReactNode }): ReactNode {
   const { tv, space } = useTv();
   return (
     <View
       testID="tv-voice"
+      onWindowKeyDown={onKey ? (key) => onKey(tvKeyOf(key)) : undefined}
       style={{ flex: 1, flexDirection: "column", alignItems: "center", justifyContent: "flex-end", gap: space.page, paddingBottom: tv.safe.y + space.xl }}
     >
       {dim ? (

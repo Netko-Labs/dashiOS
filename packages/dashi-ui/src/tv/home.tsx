@@ -7,11 +7,11 @@
  * whole screen hears every key and moves one ring.
  */
 
-import { Svg, Text, View } from "@mirinjs/metal";
+import { Svg, Text, useHostProtocol, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { HOUSE, RESTART, SHUT_DOWN, SLIDERS } from "../glyphs.ts";
 import { FaceBead } from "../sign-in/face.tsx";
-import { Appearance, CLEAR, loginColors, pill, useType, WEIGHT } from "../theme/index.ts";
+import { Appearance, CLEAR, loginColors, MOTION, pill, useType, WEIGHT } from "../theme/index.ts";
 import { Apps } from "./lib/apps.tsx";
 import { TvButton } from "./lib/button.tsx";
 import { HOME_BUTTONS, type TvHomeControl, useTvHome } from "./lib/home-control.ts";
@@ -58,6 +58,7 @@ export function TvHome(props: TvHomeProps): ReactNode {
 function Board(props: TvHomeProps & { control: TvHomeControl; at: HomePlace }): ReactNode {
   const { control, at, home, playing } = props;
   const { tv, space } = useTv();
+  const eases = useHostProtocol()?.motion === true;
   const on = (row: HomeRow): number | null => (at.row === row ? at.index : null);
   const press =
     (row: HomeRow) =>
@@ -90,7 +91,16 @@ function Board(props: TvHomeProps & { control: TvHomeControl; at: HomePlace }): 
             onClose={press("close")}
           />
         </View>
-        <View testID="tv-buttons" style={{ flexDirection: "row", gap: tv.tile.gap }}>
+        <View
+          testID={props.listening ? "tv-buttons-away" : "tv-buttons"}
+          style={{
+            flexDirection: "row",
+            gap: tv.tile.gap,
+            opacity: props.listening ? 0 : 1,
+            top: props.listening ? tv.safe.y : 0,
+            ...(eases ? { transitionMs: MOTION.base } : {}),
+          }}
+        >
           {HOME_BUTTONS.map((button, index) => (
             <TvButton
               key={button}
