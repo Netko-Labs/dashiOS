@@ -73,6 +73,13 @@ impl Dashi {
         {
             Some(sheet) => {
                 self.space.raise_element(&window, false);
+                // The window was asked for: it is the one used last but its sheet
+                // (which may have the keyboard already, and would not be told again).
+                for used in [&window, &sheet] {
+                    if let Some(surface) = toplevel_surface(used) {
+                        self.windows.used(&surface);
+                    }
+                }
                 sheet
             }
             None => window,
@@ -89,8 +96,25 @@ impl Dashi {
         Ok(())
     }
 
+    /// `focus {stay}`: on a Space that does not show, the window comes back if it was minimized
+    /// or hidden and waits in front there; the Space that shows, and the keyboard, stay as they
+    /// are. On the Space that shows it is `focus`.
+    pub(crate) fn raise_on_its_space(&mut self, id: WindowId) -> Result<(), String> {
+        self.window_of(id)?;
+        if self.on_current_space(id) {
+            return self.focus_window(id);
+        }
+        self.show_window(id);
+        self.windows.rank_front(id);
+        Ok(())
+    }
+
     /// Window `id` is gone (its client destroyed it, or an X11 window unmapped).
     pub(crate) fn window_gone(&mut self, id: WindowId) {
+        let last = self
+            .windows
+            .get(id)
+            .and_then(|entry| super::geometry::last_frame(self, entry));
         let Some(entry) = self.windows.remove(id) else {
             return;
         };
@@ -102,7 +126,11 @@ impl Dashi {
         self.foreign_closed(entry.id);
         crate::handlers::toplevel_meta::forget_icon_file(entry.icon.path.clone());
         if entry.announced {
-            self.ipc.emit(Event::WindowClosed { id: entry.id });
+            self.ipc.emit(Event::WindowClosed {
+                id: entry.id,
+                frame: last.map(crate::ipc::protocol::Frame::from),
+                fullscreen: entry.fullscreen.is_some(),
+            });
         }
     }
 

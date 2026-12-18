@@ -1,6 +1,6 @@
 /**
  * Recently changed: every change to a setting, newest first, with who made
- * it (you, or an agent by name, in shiso) and Undo while the setting still
+ * it (you, or an agent by name, in the agents' mauve) and Undo while the setting still
  * holds what that change set (lib/changes/log.ts `canUndo`). ❖Z undoes the
  * newest. Pressing a change opens its pane at its row. A pane in the
  * sidebar (You), and at dashi://settings/recent.
@@ -53,9 +53,9 @@ export function RecentPane({ changes, settings, flags, show }: { changes: Change
   return (
     <Page title="Recently changed">
       <Spot id="recent/changes" cards>
-        <Group testID="recent-changes">
+        <Group testID="recent-changes" list="list">
           {entries.length === 0 ? (
-            <Note testID="recent-none">Nothing has changed yet. When you or an agent changes a setting, it's listed here, with Undo.</Note>
+            <Note testID="recent-none">No changes yet. When you or an agent changes a setting, it's listed here, with Undo.</Note>
           ) : (
             entries.map((entry) => (
               <ChangeRow

@@ -6,21 +6,34 @@
  * whoever reads (the shell's in settings.ts `defaults`).
  */
 
-import { accept, bool, type Infer, int, literal, num, reject, type Shape, shape, str } from "@dashi/shape";
-import { TEXT_SIZES } from "@dashi/ui";
+import { accept, bool, int, isRecord, literal, num, record, reject, type Shape, shape, str } from "@dashi/shape";
+import { ACCENT_CHOICES, type AccentName, accentFromSetting, TEXT_SIZES } from "@dashi/ui";
 import { DOCK_STYLES } from "../dock/settings.ts";
 import { INPUT_METHODS } from "../input-method.ts";
 import { SCROLL_SPEED_MAX, SCROLL_SPEED_MIN } from "../scroll-speed.ts";
 import { CORNER_NAMES, POINTER_SIZE, REDUCE_MOTION } from "../shared/appearance/index.ts";
-import { isPhotoPath } from "../shared/settings/index.ts";
+import { type Fields, isPhotoPath, type SectionOf } from "../shared/settings/index.ts";
 import { parseSpaceNames } from "../spaces/names.ts";
 import type { SpaceNames } from "../spaces/types.ts";
-import { isWallpaperRef, WALLPAPER_MODES } from "../wallpaper/catalog.ts";
-import { FRAME_RATES, isVideoList, isVideoPath, LIVE_SHADERS, WALLPAPER_KINDS } from "../wallpaper/live/choice.ts";
+import { isWallpaperRef, LOOKS, WALLPAPER_MODES } from "../wallpaper/catalog.ts";
+import { isVideoList, isVideoPath, WALLPAPER_KINDS } from "../wallpaper/live/choice.ts";
 import { X11_SCALINGS } from "../xwayland-scale.ts";
 
+/**
+ * The accent (CO-10): one of Ristretto's ten by name. A choice saved before Mochi (`{"preset": …}`,
+ * `{"custom": "#RRGGBB"}`, `{"wallpaper": true}`) is read as the nearest of the ten (@dashi/ui
+ * `accentFromSetting`, D862); anything else is refused.
+ */
+const accentSetting: Shape<AccentName> = shape(
+  (value, where) => {
+    const name = accentFromSetting(value);
+    return name === null ? reject(`${where} must be one of ${ACCENT_CHOICES.join(", ")}`) : accept(name);
+  },
+  () => ({ enum: [...ACCENT_CHOICES] }),
+);
+
 /** A value a type guard accepts; refused saying `wanted`. */
-const guarded = <T>(guard: (value: unknown) => value is T, wanted: string, schema: Record<string, unknown> = {}): Shape<T> =>
+export const guarded = <T>(guard: (value: unknown) => value is T, wanted: string, schema: Record<string, unknown> = {}): Shape<T> =>
   shape(
     (value, where) => (guard(value) ? accept(value) : reject(`${where} must be ${wanted}`)),
     () => schema,
@@ -46,9 +59,20 @@ export const TOUCHPAD = {
   clickMethod: literal("buttonAreas", "clickfinger"),
   /** A factor on how far a scroll goes (scroll-speed.ts); 1 with none. */
   scrollSpeed,
+  /** Turned off: the laptop's trackpad key, or Settings › Trackpad (system/keys.ts). */
+  off: bool(),
+  /** Ignored while a mouse is connected. */
+  offWithMouse: bool(),
 };
 
-export const MOUSE = { naturalScroll: bool(), accelSpeed: speed, accelProfile: literal("flat", "adaptive"), scrollSpeed };
+export const MOUSE = {
+  naturalScroll: bool(),
+  accelSpeed: speed,
+  accelProfile: literal("flat", "adaptive"),
+  scrollSpeed,
+  /** A pointer that reports slowly drawn evenly, a report late (the compositor's input/smoothing/); on with none. */
+  smoothing: bool(),
+};
 
 export const KEYBOARD = {
   layout: xkb,
@@ -67,11 +91,27 @@ export const INPUT_METHOD = { engine: literal(...INPUT_METHODS) };
 export const APPEARANCE = {
   cornerRadius: literal(...CORNER_NAMES),
   reduceMotion: REDUCE_MOTION,
+  /** Every caret blinks (D1530, D1532); off, steady. */
+  blinkCaret: bool(),
+  reduceTransparency: bool(),
+  /** Every glass and every card keeps a 3:1 edge (D1162). */
+  increaseContrast: bool(),
+  /** Every switch shows a mark (a bar when on, a ring when off) and a tile's knob that is on a tick (D1164, D1251). */
+  wordsAndShapes: bool(),
+  glassForApps: bool(),
+  /** Other apps' icons on Dashi's milk, or as they are (IC-8). */
+  otherIcons: literal("glass", "as-is"),
+  /** The person's choice for one app, by its icon's name (`firefox`), over the choice for all (IC-8). */
+  otherIconsApps: record(literal("glass", "as-is"), { max: 512 }),
+  tintGlass: bool(),
+  lighterGlassOnSaver: bool(),
   highlightActiveWindow: bool(),
   auto: bool(),
   pointerSize: POINTER_SIZE,
   textSize: literal(...TEXT_SIZES),
   x11Apps: literal(...X11_SCALINGS),
+  /** The accent (@dashi/ui theme/accent): one of Ristretto's ten by name; none is mauve. */
+  accent: accentSetting,
 };
 
 const isPhotoList = (value: unknown): value is string[] => Array.isArray(value) && value.length <= MAX_PHOTOS && value.every(isPhotoPath);
@@ -81,14 +121,17 @@ export const WALLPAPER = {
   mode: literal(...WALLPAPER_MODES),
   photos: guarded(isPhotoList, `a list of up to ${MAX_PHOTOS} photos`),
   kind: literal(...WALLPAPER_KINDS),
-  shader: literal(...LIVE_SHADERS.map((shader) => shader.id)),
   video: guarded(isVideoPath, "an absolute path to an MP4, WebM, MKV, or MOV file"),
   videos: guarded(isVideoList, "a list of videos"),
-  fps: literal(...FRAME_RATES),
   pauseOnBattery: bool(),
+  follow: bool(),
+  look: literal(...LOOKS),
+  lockScreen: bool(),
+  daily: bool(),
+  changedOn: str({ pattern: /^\d{4}-\d{2}-\d{2}$/ }),
 };
 
-export const DOCK = { style: literal(...DOCK_STYLES), autohide: bool(), visible: bool() };
+export const DOCK = { style: literal(...DOCK_STYLES), autohide: bool(), visible: bool(), magnify: bool() };
 
 /** What each Desktop is called, tidied (spaces/names.ts). */
 const spaceNames: Shape<SpaceNames> = shape(
@@ -104,24 +147,12 @@ export const SPACES = {
   names: spaceNames,
   switchOnActivate: bool(),
   fullscreenDesktop: bool(),
+  perScreen: bool(),
 };
-
-// biome-ignore lint/suspicious/noExplicitAny: a section holds shapes of any type; each key is inferred from its own.
-export type Fields = Record<string, Shape<any>>;
-
-/** A section as read: each key that holds a good value. */
-export type SectionOf<F extends Fields> = { [K in keyof F]?: Infer<F[K]> };
 
 export type TouchpadSettings = SectionOf<typeof TOUCHPAD>;
 export type MouseSettings = SectionOf<typeof MOUSE>;
 export type KeyboardSettings = SectionOf<typeof KEYBOARD>;
-
-/** Whether a value fits each key: the store's checks (settings-app/store.ts). */
-export function checksOf<F extends Fields>(fields: F): { [K in keyof F]: (value: unknown) => boolean } {
-  const checks: Record<string, (value: unknown) => boolean> = {};
-  for (const [key, field] of Object.entries(fields)) checks[key] = (value) => field.parse(value).ok;
-  return checks as { [K in keyof F]: (value: unknown) => boolean };
-}
 
 /**
  * One section of a decoded file: the keys that hold a good value; each one
@@ -130,7 +161,7 @@ export function checksOf<F extends Fields>(fields: F): { [K in keyof F]: (value:
  */
 export function readSection<F extends Fields>(name: string, value: unknown, fields: F, problems: string[], known: readonly string[] = []): SectionOf<F> {
   if (value === undefined) return {};
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isRecord(value)) {
     problems.push(`${name} must be an object`);
     return {};
   }

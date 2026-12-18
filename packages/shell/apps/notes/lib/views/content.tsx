@@ -3,7 +3,7 @@
  * note itself as one live page with the notice about it floating at its foot.
  */
 
-import { KeySink, Notice } from "@dashi/ui";
+import { type KeyInput, KeySink, Notice } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
 import type { ReactElement } from "react";
 import type { Focus } from "../hooks/use-focus.ts";
@@ -13,7 +13,7 @@ import type { Overlays } from "../hooks/use-overlays.ts";
 import { type DateForm, noticeWidth } from "../layout.ts";
 import type { Source } from "../list.ts";
 import type { NotesModel } from "../model.ts";
-import { Editor } from "./editor.tsx";
+import { Editor, type EmptyPage } from "./editor.tsx";
 import { NoteList } from "./rows.tsx";
 
 const DATE_FORMS: Record<DateForm, Intl.DateTimeFormatOptions> = {
@@ -32,15 +32,55 @@ export interface NotesHost {
   press(keystroke: string): void;
   /** Opens a link from a note (❖-click). */
   openLink(url: string): void;
+  /** Whether a field has the keyboard (the title, the body, the search): ❖⌫ is then the field's. */
+  typing?: () => boolean;
 }
 
-/** What the note's page says when there is no note to show. */
-function emptyFor(data: NotesData): { title: string; message: string; canCreate: boolean } {
-  if (data.searchingNow) return { title: "No matches", message: "Nothing matches your search.", canCreate: false };
+/** What the note's page says when there is no note to show; a search that found nothing is the kit's NoResults (PA-17). */
+function emptyFor(data: NotesData): EmptyPage {
+  if (data.searchingNow) return { title: "No results", message: "", canCreate: false, query: data.state.query };
   if (data.inTrash) return { title: "Nothing deleted", message: "Deleted notes stay here for 30 days.", canCreate: false };
   if (data.counts.all === 0)
     return { title: "Write your first note", message: "Notes are Markdown files in Documents › Notes, yours to open anywhere.", canCreate: true };
   return { title: "No notes here yet", message: "Make one, or move one here from the Note menu.", canCreate: true };
+}
+
+/** A key while the list has the keyboard: ↑↓ move, ⌫ deletes, Return goes to the note, and N, P, / and F are shortcuts. */
+function listKey(key: KeyInput, { model, data, focus, setSheet }: { model: NotesModel; data: NotesData; focus: Focus; setSheet: Overlays["setSheet"] }): void {
+  const { row, inTrash } = data;
+  if (key.kind === "up" || key.kind === "down") return model.moveSelection(key.kind === "up" ? -1 : 1);
+  if (key.kind === "backspace") {
+    if (!inTrash) model.trashSelected();
+    else if (row) setSheet({ kind: "purge", title: row.title });
+    return;
+  }
+  if (key.kind === "enter") {
+    if (row && !inTrash) {
+      model.setEditing(true);
+      focus.focusBody();
+    }
+    return;
+  }
+  if (key.kind !== "text") return;
+  const letter = key.text.toLowerCase();
+  if (letter === "n" && !inTrash) model.newNote();
+  else if (letter === "p" && !inTrash) model.togglePin();
+  else if (letter === "/" || letter === "f") {
+    model.setEditing(false);
+    focus.search();
+  }
+}
+
+/** Whether the person is in the note's body, and the ways out of it (Esc, the title): only an edited body shows its caret's Markdown. */
+function editingProps(model: NotesModel, editing: boolean, takeKeys: () => void): { editing: boolean; onTitleCaret: () => void; onLeave: () => void } {
+  return {
+    editing,
+    onTitleCaret: () => model.setEditing(false),
+    onLeave: () => {
+      model.setEditing(false);
+      takeKeys();
+    },
+  };
 }
 
 export function NotesContent({
@@ -64,28 +104,11 @@ export function NotesContent({
   windowWidth: number;
   notice: ReactElement | null;
 }) {
-  const { state, rows, row, inTrash, searchingNow, now } = data;
+  const { state, rows, row, searchingNow, now } = data;
   const { sheet, menu, takeKeys, setSheet } = overlays;
   return (
     <>
-      {sheet === null && menu === null && (
-        <KeySink
-          focusKey={overlays.keys}
-          onKey={(key) => {
-            if (key.kind === "up" || key.kind === "down") return model.moveSelection(key.kind === "up" ? -1 : 1);
-            if (key.kind === "backspace") return inTrash ? row && setSheet({ kind: "purge", title: row.title }) : model.trashSelected();
-            if (key.kind === "enter") {
-              if (row && !inTrash) focus.focusBody();
-              return;
-            }
-            if (key.kind !== "text") return;
-            const letter = key.text.toLowerCase();
-            if (letter === "n" && !inTrash) model.newNote();
-            else if (letter === "p" && !inTrash) model.togglePin();
-            else if (letter === "/" || letter === "f") focus.search();
-          }}
-        />
-      )}
+      {sheet === null && menu === null && <KeySink focusKey={overlays.keys} onKey={(key) => listKey(key, { model, data, focus, setSheet })} />}
       <View style={{ flex: 1, flexDirection: "row", minHeight: 0 }}>
         <NoteList
           // A new source starts at the top of its list, where its first note, the one it opens, is.
@@ -95,13 +118,13 @@ export function NotesContent({
           selected={state.selected}
           onSelect={(id) => {
             model.select(id);
+            model.setEditing(false);
             takeKeys();
           }}
           onMenu={actions.openRowMenu}
           showFolder={searchingNow || state.source.kind === "all"}
           folderLabel={folderLabel}
           now={now}
-          emptyText={searchingNow ? "No matches" : inTrash ? "Nothing deleted" : "No notes yet"}
         />
         <View style={{ flex: 1, minWidth: 0, flexDirection: "column", position: "relative" }}>
           <Editor
@@ -116,7 +139,7 @@ export function NotesContent({
             onSelection={(selection) => model.setSelection(selection)}
             onToggleCheck={(line) => model.toggleCheck(line)}
             onOpenLink={host.openLink}
-            onLeave={takeKeys}
+            {...editingProps(model, state.editing, takeKeys)}
             follow={() => host.scroll("editor", 1_000_000)}
             onNew={() => model.newNote()}
             bodyFocus={focus.bodyFocus}

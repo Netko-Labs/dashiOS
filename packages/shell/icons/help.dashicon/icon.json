@@ -1,0 +1,81 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.help",
+  "name": "Help",
+  "idea": "A lifebuoy in sky: a ring of four bands on its pale tint (crema by night), with no question mark. Help, thrown to you.",
+  "system": "v2",
+  "colour": "sky",
+  "tile": "milk",
+  "shapes": [
+    {
+      "circle": [512, 512, 222],
+      "stroke": {
+        "light": "sky.tint",
+        "dark": "crema"
+      },
+      "weight": 168,
+      "note": "the buoy"
+    },
+    {
+      "circle": [512, 512, 222],
+      "stroke": {
+        "light": "sky.day",
+        "dark": "sky.night"
+      },
+      "weight": 168,
+      "dash": [174.4, 174.4],
+      "cap": "butt",
+      "rotate": [22.5, 512, 512],
+      "note": "its four bands, at the top, the sides and the foot"
+    }
+  ],
+  "sizes": {
+    "32": {
+      "shapes": [
+        {
+          "circle": [16, 16, 6.94],
+          "stroke": {
+            "light": "sky.tint",
+            "dark": "crema"
+          },
+          "weight": 5.25
+        },
+        {
+          "circle": [16, 16, 6.94],
+          "stroke": {
+            "light": "sky.day",
+            "dark": "sky.night"
+          },
+          "weight": 5.25,
+          "dash": [5.45, 5.45],
+          "cap": "butt",
+          "rotate": [22.5, 16, 16]
+        }
+      ]
+    },
+    "16": {
+      "shapes": [
+        {
+          "circle": [8, 8, 3.47],
+          "stroke": {
+            "light": "sky.tint",
+            "dark": "crema"
+          },
+          "weight": 2.62
+        },
+        {
+          "circle": [8, 8, 3.47],
+          "stroke": {
+            "light": "sky.day",
+            "dark": "sky.night"
+          },
+          "weight": 2.62,
+          "dash": [2.73, 2.73],
+          "cap": "butt",
+          "rotate": [22.5, 8, 8]
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

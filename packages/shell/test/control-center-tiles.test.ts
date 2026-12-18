@@ -9,10 +9,12 @@ import { expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fillLength, levelAt, stepLevel } from "@dashi/ui";
 import { levelOf, nextChoice, valueAt } from "../src/control-center/applet-tiles.ts";
 import { type ControlSnapshot, DEFAULT_LAYOUT, isThere, lightToggle, powerToggle, SYSTEM_CONTROLS, tileState } from "../src/control-center/catalog.ts";
 import { LayoutStore, machineId, parseLayouts } from "../src/control-center/layout-store.ts";
-import { fillLength, levelAt, stepLevel } from "../src/shared/controls/slider-math.ts";
+import { lookOf } from "../src/control-center/lib/control-actions.ts";
+import { wifiGlyph } from "../src/glyphs.ts";
 
 const laptop: ControlSnapshot = {
   wifi: true,
@@ -30,6 +32,8 @@ const laptop: ControlSnapshot = {
   battery: { percent: 84, charging: false, limit: 80, time: "5 h 10 min" },
   hotspot: false,
   mirroring: null,
+  playing: null,
+  keepAwake: null,
 };
 
 const desktop: ControlSnapshot = {
@@ -60,6 +64,11 @@ test("the tiles say what the design shows: the network, the device, Auto and the
   expect(say("volume")).toBe("Sound · 42% · off");
   expect(tileState("power", { ...laptop, power: { choice: "performance", mode: "performance" } })?.detail).toBe("High Performance");
   expect(tileState("wifi", { ...laptop, wifi: false })?.detail).toBe("Off");
+  // On with nothing joined: it says so, and no bar is lit (not the three of a full signal).
+  const alone = tileState("wifi", { ...laptop, network: { kind: "offline" } });
+  expect(alone).toMatchObject({ detail: "Not Connected", on: true, glyph: wifiGlyph(0) });
+  expect(tileState("wifi", laptop)?.glyph).toBe(wifiGlyph(3));
+  expect(tileState("wifi", { ...laptop, wifi: false })?.glyph).toBe(wifiGlyph("offline"));
   expect(tileState("volume", { ...laptop, volume: { level: 0.4, muted: true } })?.detail).toBe("Muted");
 });
 
@@ -143,4 +152,13 @@ test("the layout is kept per machine: another machine's stays as it was", () => 
     }),
   ).toBe("this");
   expect(parseLayouts("{not json").size).toBe(0);
+});
+
+test("a round tile says its state under its name (D1160): a toggle On or Off, a status what it is, a button nothing", () => {
+  const scope = { actions: {} as never, snapshot: desktop, applet: () => undefined };
+  const word = (id: string) => lookOf(scope, id)?.state;
+  // A toggle leaves it to the kit, which says On or Off by `on`.
+  expect([word("focus"), word("dark")]).toEqual([undefined, undefined]);
+  expect(word("ethernet")).toBe("Connected");
+  expect(word("lock")).toBeNull();
 });

@@ -41,6 +41,7 @@ impl Dashi {
 
     /// Ask the shell where window `id` goes.
     pub(crate) fn start_placing(&mut self, id: WindowId) {
+        self.x11_note_fullscreen(id);
         let listening = self.ipc.has_subscribers();
         let Some(entry) = self.windows.get_mut(id) else {
             return;
@@ -61,6 +62,10 @@ impl Dashi {
         let mut size = window.geometry().size;
         size.h += super::geometry::bar_of(self, &window);
         let parent = super::windows::parent_of(self, &window);
+        let pid = self
+            .windows
+            .get(id)
+            .and_then(|entry| super::windows::pid_of(entry, self));
         self.ipc.emit(Event::WindowPlacing {
             window: Placing {
                 id,
@@ -70,6 +75,7 @@ impl Dashi {
                 height: size.h,
                 position: asked.map(|at| Position { x: at.x, y: at.y }),
                 parent,
+                pid,
             },
         });
         let waited = self.loop_handle.insert_source(
@@ -96,7 +102,7 @@ impl Dashi {
         at: Point<i32, Logical>,
         space: Option<usize>,
     ) -> Result<(), String> {
-        if space.is_some_and(|space| space >= self.spaces.count) {
+        if space.is_some_and(|space| space >= self.spaces.count()) {
             return Err(format!("no Space {}", space.unwrap_or_default()));
         }
         let entry = self
@@ -134,8 +140,8 @@ impl Dashi {
     }
 
     fn finish_placing(&mut self, id: WindowId, at: Point<i32, Logical>, space: Option<usize>) {
-        let current = self.spaces.current;
-        let space = space.unwrap_or(current);
+        // None said: the Space that shows on the screen it opens on.
+        let space = space.unwrap_or_else(|| self.space_shown_at(at));
         let Some(entry) = self.windows.get_mut(id) else {
             return;
         };
@@ -146,7 +152,7 @@ impl Dashi {
         // New windows come in front with the keyboard, except while locked:
         // the keyboard is the lock screen's (session/lock.rs).
         let locked = self.lock.locked;
-        if space == current {
+        if self.spaces.shows(space) {
             self.map_frame_at(&window, at, !locked);
         } else {
             // Waiting on its Space, where the slide there draws it.
@@ -154,14 +160,17 @@ impl Dashi {
             if let Some(entry) = self.windows.get_mut(id) {
                 entry.away_at = Some((at.x, at.y + bar).into());
             }
-            // New, so in front there.
+            // New, so in front there; and it hears frames a while, to draw its first ones off screen.
             self.windows.rank_front(id);
+            self.agent.away.wake(id, std::time::Instant::now());
         }
         if let Some(x11) = window.x11_surface() {
+            // Its own area, below the title bar Dashi draws: X11 places its menus from it.
+            let bar = super::geometry::bar_of(self, &window);
             let size = window.geometry().size;
-            let _ = x11.configure(Rectangle::new(at, size));
+            let _ = x11.configure(Rectangle::new((at.x, at.y + bar).into(), size));
         }
-        if space == current
+        if self.spaces.shows(space)
             && let Some(surface) = toplevel_surface(&window)
         {
             self.set_keyboard_focus(Some(surface), SERIAL_COUNTER.next_serial());
@@ -175,6 +184,7 @@ impl Dashi {
             self.ipc.emit(Event::WindowOpened { window });
             self.foreign_opened(id);
         }
+        self.x11_tell_fullscreen(id);
     }
 
     /// The area the menu bar and Dock leave free on the screen under the pointer (global logical).

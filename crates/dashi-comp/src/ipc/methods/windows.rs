@@ -6,7 +6,7 @@ use smithay::utils::Point;
 use super::{Ask, done};
 use crate::{
     ipc::protocol::{At, Coord, Count, Done, Nothing, Rect, Wide, Window, WindowId},
-    keys::Chord,
+    keys::{Chord, TypeText},
     state::Dashi,
     wm::{Shown, valid_frame},
     xwayland::XState,
@@ -17,6 +17,15 @@ use crate::{
 #[serde(deny_unknown_fields)]
 pub(crate) struct OneWindow {
     pub window: WindowId,
+}
+
+/// `focus`'s params: `stay` leaves the Space that shows as it is.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Focus {
+    pub window: WindowId,
+    #[serde(default)]
+    pub stay: bool,
 }
 
 /// Params turning something on or off for one window.
@@ -50,6 +59,8 @@ pub(crate) struct Place {
     pub x: Coord,
     pub y: Coord,
     pub space: Option<Count>,
+    /// Where it rises from as it first shows (its app's Dock tile, M2), global logical.
+    pub rise: Option<Rect>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
@@ -133,8 +144,12 @@ pub(crate) fn windows(state: &mut Dashi, _: &Ask, _: Nothing) -> Result<Windows,
     })
 }
 
-pub(crate) fn focus(state: &mut Dashi, _: &Ask, params: OneWindow) -> Result<Done, String> {
-    done(state.focus_window(params.window.0))
+pub(crate) fn focus(state: &mut Dashi, _: &Ask, params: Focus) -> Result<Done, String> {
+    done(if params.stay {
+        state.raise_on_its_space(params.window.0)
+    } else {
+        state.focus_window(params.window.0)
+    })
 }
 
 pub(crate) fn close(state: &mut Dashi, _: &Ask, params: OneWindow) -> Result<Done, String> {
@@ -156,7 +171,14 @@ pub(crate) fn suspend(state: &mut Dashi, _: &Ask, params: Switch) -> Result<Done
 pub(crate) fn place(state: &mut Dashi, _: &Ask, params: Place) -> Result<Done, String> {
     let at = Point::from((params.x.i32(), params.y.i32()));
     let space = params.space.map(Count::to::<usize>);
-    done(state.place_window(params.window.0, at, space))
+    let placed = state.place_window(params.window.0, at, space);
+    if placed.is_ok()
+        && space.is_none_or(|space| state.spaces.shows(space))
+        && let Some(tile) = params.rise.and_then(|rect| rect.positive())
+    {
+        state.rise(params.window.0, tile);
+    }
+    done(placed)
 }
 
 pub(crate) fn frame(state: &mut Dashi, _: &Ask, params: FrameParams) -> Result<Done, String> {
@@ -190,6 +212,15 @@ pub(crate) fn send_keys(state: &mut Dashi, _: &Ask, params: SendKeys) -> Result<
             params.chord
         ))
     }
+}
+
+/// `type-text`: refused in a word the shell acts on (`left-window`, `x11`, `keys-down`).
+pub(crate) fn type_text(state: &mut Dashi, _: &Ask, params: TypeText) -> Result<Done, String> {
+    let result = state.type_text(&params);
+    if result.is_ok() {
+        state.agent_acted_in(params.window.0);
+    }
+    done(result)
 }
 
 pub(crate) fn animation_target(

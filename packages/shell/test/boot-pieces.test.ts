@@ -9,6 +9,7 @@ import type { LateParts } from "../src/boot/parts.ts";
 import { Late, Services } from "../src/boot/services.ts";
 import { onScreen, Screens } from "../src/boot/session.ts";
 import type { Compositor } from "../src/compositor/client.ts";
+import { ScreenScales } from "../src/display-config/index.ts";
 import { filesLaunch } from "../src/file-manager.ts";
 import { NotificationStore } from "../src/notifications/store.ts";
 import { SettingsStore } from "../src/settings-app/index.ts";
@@ -26,7 +27,7 @@ test("without a compositor the desktop's pieces start empty, in order, and say h
   const services = new Services();
   const late = new Late<LateParts>();
   const { desktops, arranging, overview } = await desktopWithoutCompositor(services, late);
-  expect(desktops).toEqual({ spaces: null, fullscreenDesktops: null, displays: null });
+  expect(desktops).toEqual({ spaces: null, fullscreenDesktops: null, displays: null, scales: expect.any(ScreenScales), lid: null });
   expect(arranging.arranger).toBeNull();
   expect(overview).toBeNull();
   // What later pieces reach through callbacks is there as soon as it is made.
@@ -72,7 +73,7 @@ test("without a compositor the screenshot tools are not made, and asking for one
   await shots.run("screen", null);
   shots.selectArea(3);
   shots.registerApp(services);
-  expect(services.names()).toEqual(["screen recording", "screenshot selection", "screenshot app"]);
+  expect(services.names()).toEqual(["screen recording", "screenshot selection", "capture card", "screenshot app"]);
   expect(services.closeAll()).toEqual([]);
   expect(await screenOf(null, 4)).toEqual({ origin: { x: 0, y: 0 } });
 });

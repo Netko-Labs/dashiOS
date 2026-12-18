@@ -18,8 +18,12 @@ import { Button } from "./button.tsx";
 import type { ButtonKind } from "./button-look.ts";
 import { KeySink } from "./key-sink.tsx";
 import type { KeyInput } from "./keys.ts";
-import { Sheet } from "./sheet.tsx";
-import { useColors, useSurface } from "./theme/index.ts";
+import { Sheet, type SheetPlace } from "./sheet.tsx";
+import { ON_COLOUR, RADIUS, SPACE, TYPE, toneOf, useColors, useDark, useSurface, WEIGHT } from "./theme/index.ts";
+
+/** The glyph's tile: 40 at radius 10, its glyph 22. */
+export const ALERT_TILE = { size: 40, glyph: 22 } as const;
+
 import type { Palette } from "./theme/palette.ts";
 import { TooltipLayer } from "./tooltip.tsx";
 import { useTitleBarInset } from "./window.tsx";
@@ -28,10 +32,10 @@ export interface AlertButton {
   label: string;
   testID: string;
   onPress: () => void;
-  /** `primary` (kombu) goes ahead, `danger` (ume) destroys; secondary by default. */
+  /** `primary` (ink) goes ahead, `danger` (ume) destroys; secondary by default. */
   kind?: ButtonKind;
   /**
-   * What Enter presses (a secondary one wears the kombu ring). By default
+   * What Enter presses (a secondary one wears the 2 px ink edge). By default
    * the enabled primary button; `false` on it means Enter never presses it
    * (a grant: only a click gives access).
    */
@@ -41,8 +45,12 @@ export interface AlertButton {
   disabled?: boolean;
 }
 
-/** What the glyph's tile says: kombu for a question or a permission, ume before destroying, broth for a warning. */
-export type AlertTone = "neutral" | "accent" | "danger" | "warning";
+/**
+ * What the glyph's tile says (R4, design.html "Alert"): ume before destroying
+ * or after a failure, broth for a caution, shiso for an agent's question,
+ * neutral for everything else. The accent never washes a tile.
+ */
+export type AlertTone = "neutral" | "danger" | "warning" | "agent";
 
 /** The button a key presses: Esc the cancel one (or the only one), Enter the default one. */
 export function alertKeyTarget(key: KeyInput, buttons: readonly AlertButton[]): AlertButton | null {
@@ -63,17 +71,16 @@ export function pressForKey(key: KeyInput, buttons: readonly AlertButton[]): boo
   return target !== null;
 }
 
-export function toneColors(tone: AlertTone, colors: Palette): { wash: string; ink: string } {
-  switch (tone) {
-    case "accent":
-      return { wash: colors.selectionWash, ink: colors.selection };
-    case "danger":
-      return { wash: colors.umeWash, ink: colors.ume };
-    case "warning":
-      return { wash: colors.brothWash, ink: colors.broth };
-    case "neutral":
-      return { wash: colors.button, ink: colors.textMuted };
-  }
+/** The colour each tone's tile wears: the agents' mauve, red that destroys, peach that warns (CO-3, CO-7). */
+const TONE_COLOUR = { agent: "mauve", danger: "red", warning: "peach" } as const;
+
+/**
+ * A tone's tile and its glyph: a colour's tile under a white glyph (its Light tone by day, its deep glyph tone by
+ * night: CO-14, never a dim wash), or the quiet fill under a muted glyph for a neutral one.
+ */
+export function toneColors(tone: AlertTone, colors: Palette, dark: boolean): { wash: string; ink: string } {
+  if (tone === "neutral") return { wash: colors.button, ink: colors.textMuted };
+  return { wash: toneOf(TONE_COLOUR[tone], dark).tile, ink: ON_COLOUR };
 }
 
 export interface AlertProps {
@@ -82,6 +89,11 @@ export interface AlertProps {
   /** What it means, or what happens next: "You can't undo this." */
   message?: string;
   glyph: string;
+  /**
+   * What stands in the tile's place, 40 square, when the asker has a picture
+   * of its own (an app's icon, an applet's): the glyph is then not drawn.
+   */
+  icon?: ReactNode;
   tone?: AlertTone;
   buttons: readonly AlertButton[];
   /** What the answer needs under the message: a check box, a card. */
@@ -91,25 +103,41 @@ export interface AlertProps {
 }
 
 /** The tile, the words, and anything the answer needs, side by side. */
-function AlertBody({ question, message, glyph, tone = "neutral", children, scroll }: Omit<AlertProps, "buttons"> & { scroll?: boolean }) {
+function AlertBody({ question, message, glyph, icon, tone = "neutral", children, scroll }: Omit<AlertProps, "buttons"> & { scroll?: boolean }) {
   const colors = useColors();
-  const { wash, ink } = toneColors(tone, colors);
+  const { wash, ink } = toneColors(tone, colors, useDark());
   const words = (
     <>
-      {question !== "" && <Text style={{ fontSize: 13, fontWeight: "bold", color: colors.text, lineHeight: 17 }}>{question}</Text>}
-      {message !== undefined && message !== "" && <Text style={{ fontSize: 12, color: colors.textMuted, lineHeight: 16 }}>{message}</Text>}
-      {children !== undefined && <View style={{ flexDirection: "column", gap: 8, marginTop: 6, flexShrink: 0 }}>{children}</View>}
+      {question !== "" && <Text style={{ fontSize: TYPE.body.size, fontWeight: WEIGHT.bold, color: colors.text, lineHeight: TYPE.body.line }}>{question}</Text>}
+      {message !== undefined && message !== "" && (
+        <Text style={{ fontSize: TYPE.secondary.size, color: colors.textMuted, lineHeight: TYPE.secondary.line }}>{message}</Text>
+      )}
+      {children !== undefined && <View style={{ flexDirection: "column", gap: SPACE.m, marginTop: SPACE.s, flexShrink: 0 }}>{children}</View>}
     </>
   );
   return (
-    <View style={{ flexDirection: "row", gap: 14, alignItems: "flex-start", ...(scroll ? { flex: 1, minHeight: 0 } : {}) }}>
-      <View style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: wash }}>
-        <Svg markup={glyph} size={22} color={ink} />
-      </View>
-      {scroll ? (
-        <ScrollView style={{ flex: 1, flexDirection: "column", gap: 4, minWidth: 0 }}>{words}</ScrollView>
+    <View style={{ flexDirection: "row", gap: SPACE.button, alignItems: "flex-start", ...(scroll ? { flex: 1, minHeight: 0 } : {}) }}>
+      {icon !== undefined ? (
+        <View style={{ width: ALERT_TILE.size, height: ALERT_TILE.size, flexShrink: 0, alignItems: "center", justifyContent: "center" }}>{icon}</View>
       ) : (
-        <View style={{ flex: 1, flexDirection: "column", gap: 4, minWidth: 0 }}>{words}</View>
+        <View
+          style={{
+            width: ALERT_TILE.size,
+            height: ALERT_TILE.size,
+            flexShrink: 0,
+            borderRadius: RADIUS.card,
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: wash,
+          }}
+        >
+          <Svg markup={glyph} size={ALERT_TILE.glyph} color={ink} />
+        </View>
+      )}
+      {scroll ? (
+        <ScrollView style={{ flex: 1, flexDirection: "column", gap: SPACE.xs, minWidth: 0 }}>{words}</ScrollView>
+      ) : (
+        <View style={{ flex: 1, flexDirection: "column", gap: SPACE.xs, minWidth: 0 }}>{words}</View>
       )}
     </View>
   );
@@ -119,8 +147,8 @@ function AlertBody({ question, message, glyph, tone = "neutral", children, scrol
 export function AlertButtons({ buttons, footer }: { buttons: readonly AlertButton[]; footer?: ReactNode }) {
   const enter = alertKeyTarget({ kind: "enter" }, buttons);
   return (
-    <View style={{ flexDirection: "row", justifyContent: "flex-end", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 6, flexShrink: 0 }}>
-      {footer !== undefined && <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 8, minWidth: 0 }}>{footer}</View>}
+    <View style={{ flexDirection: "row", justifyContent: "flex-end", alignItems: "center", flexWrap: "wrap", gap: SPACE.m, marginTop: SPACE.s, flexShrink: 0 }}>
+      {footer !== undefined && <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: SPACE.m, minWidth: 0 }}>{footer}</View>}
       {buttons.map((button) => (
         <Button
           key={button.testID}
@@ -140,21 +168,34 @@ export function AlertButtons({ buttons, footer }: { buttons: readonly AlertButto
 /** The alert as it is, for laying out anywhere (the gallery shows one). */
 export function Alert(props: AlertProps) {
   return (
-    <View style={{ flexDirection: "column", gap: 10 }}>
+    <View style={{ flexDirection: "column", gap: SPACE.gap }}>
       <AlertBody {...props} />
       <AlertButtons buttons={props.buttons} footer={props.footer} />
     </View>
   );
 }
 
-/** The alert as a sheet over a window's content (pass it as `AppWindow`'s `overlay`). */
-export function AlertSheet({ testID = "alert", width, ...props }: AlertProps & { testID?: string; width?: number }) {
+export interface AlertSheetProps extends AlertProps {
+  testID?: string;
+  width?: number;
+  /** `screen`: a shell sheet on a surface of its own, centred, with no window to hang from (sheet.tsx). */
+  place?: SheetPlace;
+  /**
+   * Esc and Enter answer it (the default). False for a sheet that must never
+   * take the keyboard by itself (an agent's consent: a stray Enter typed
+   * elsewhere must not answer it); its buttons still take a click and Tab.
+   */
+  keys?: boolean;
+}
+
+/** The alert as a sheet over a window's content (pass it as `AppWindow`'s `overlay`), or centred on a shell surface. */
+export function AlertSheet({ testID = "alert", width, place, keys = true, ...props }: AlertSheetProps) {
   return (
     <Sheet
       testID={testID}
       width={width}
-      onCancel={() => pressForKey({ kind: "escape" }, props.buttons)}
-      onConfirm={() => pressForKey({ kind: "enter" }, props.buttons)}
+      place={place}
+      {...(keys ? { onCancel: () => pressForKey({ kind: "escape" }, props.buttons), onConfirm: () => pressForKey({ kind: "enter" }, props.buttons) } : {})}
     >
       <AlertBody {...props} />
       <AlertButtons buttons={props.buttons} footer={props.footer} />

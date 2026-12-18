@@ -10,6 +10,7 @@
  * again the next time it is needed.
  */
 
+import { TextLink } from "@dashi/ui";
 import { useState, useSyncExternalStore } from "react";
 import { byApp } from "../../../privacy/portal-grants.ts";
 import type { AppGrant, AppGrants } from "../../../privacy/store.ts";
@@ -51,7 +52,7 @@ function AgentsSection({ grants, home, show }: Pick<PaneContext, "grants" | "hom
       <Caption above>Agents</Caption>
       <Group testID="privacy-agents">
         <Item label={agentsSummary(agentPermissions(entries, home))} detail="What each may do, what it did lately, and Revoke.">
-          <Button testID="privacy-agents-open" label={`${paneTitle("agents")}…`} onPress={() => show("agents", "permissions")} />
+          <TextLink look="panel" testID="privacy-agents-open" label={paneTitle("agents")} onPress={() => show("agents", "permissions")} />
         </Item>
       </Group>
     </Spot>
@@ -87,6 +88,19 @@ function AppGroup({
           {...detailProps(grantDetail([sinceWords(grant.since, now, prefs.locale), lastUsedWords(grant.lastUsed, now, prefs.locale)]))}
         >
           <Revoke testID={`${testID}-revoke:${app}:${grant.table}/${grant.id}`} onPress={() => onRevoke(grant)} />
+        </Item>
+      ))}
+    </Group>
+  );
+}
+
+/** Programs the person let capture the screen without asking. */
+function ScreenClients({ clients, installed, onRemove }: { clients: readonly string[]; installed: Installed; onRemove: (path: string) => void }) {
+  return (
+    <Group testID="privacy-screen-clients">
+      {clients.map((path) => (
+        <Item key={path} testID={`privacy-screen-client:${path}`} label={programTitle(path, installed)} detail={`Captures the screen without asking · ${path}`}>
+          <Revoke testID={`privacy-screen-client-remove:${path}`} label="Remove" onPress={() => onRemove(path)} />
         </Item>
       ))}
     </Group>
@@ -158,20 +172,7 @@ export function PrivacyPane({
           </Group>
         ) : (
           <>
-            {clients.length > 0 && (
-              <Group testID="privacy-screen-clients">
-                {clients.map((path) => (
-                  <Item
-                    key={path}
-                    testID={`privacy-screen-client:${path}`}
-                    label={programTitle(path, installed)}
-                    detail={`Captures the screen without asking · ${path}`}
-                  >
-                    <Revoke testID={`privacy-screen-client-remove:${path}`} label="Remove" onPress={() => removeClient(path)} />
-                  </Item>
-                ))}
-              </Group>
-            )}
+            {clients.length > 0 && <ScreenClients clients={clients} installed={installed} onRemove={removeClient} />}
             {shares.map((group) => (
               <AppGroup key={group.app} testID="privacy-share" {...group} onRevoke={revokeApp("screen")} />
             ))}

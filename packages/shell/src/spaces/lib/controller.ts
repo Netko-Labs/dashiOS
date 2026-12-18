@@ -12,12 +12,13 @@
  */
 
 import type { CompositorEvent } from "../../compositor/index.ts";
-import { bindingTarget, MAX_SPACES, parseSpaceBinding, parseSpaces } from "../model.ts";
+import { MAX_ALL_SPACES, MAX_SPACES, parseSpaces, perScreen } from "../model.ts";
 import { renamed, withoutSpace } from "../names.ts";
+import { RowsState } from "./rows-state.ts";
 import { desktopCount, desktopOrdinal, nearestDesktop, recoverSlots, type Slots, slotOf } from "./slots.ts";
-import { DesktopsState, type Naming, type SpacesCompositor, type SpacesSettings } from "./state.ts";
+import type { Naming, SpacesCompositor, SpacesSettings } from "./state.ts";
 
-export class SpacesController extends DesktopsState {
+export class SpacesController extends RowsState {
   /** The full-screen Desktops found at the first settings (a restart of the shell). */
   private recovery: Promise<void> | null = null;
   private relabeling = false;
@@ -28,13 +29,11 @@ export class SpacesController extends DesktopsState {
   private holding: Promise<void> = Promise.resolve();
   private nextHold: { target: number; progress: number } | null = null;
   private holdBusy = false;
+  /** One change of rows at a time (a split, a join, a screen's first Desktops). */
+  private arranging: Promise<void> = Promise.resolve();
 
-  constructor(
-    private readonly compositor: SpacesCompositor,
-    saveCount: (count: number) => void,
-    naming: Naming = {},
-  ) {
-    super(saveCount, naming);
+  constructor(compositor: SpacesCompositor, saveCount: (count: number) => void, naming: Naming = {}) {
+    super(compositor, saveCount, naming);
   }
 
   /** Follow the compositor; returns a function that stops. */
@@ -52,15 +51,30 @@ export class SpacesController extends DesktopsState {
    */
   async apply(settings: SpacesSettings): Promise<void> {
     const followChanged = this.applied?.switchOnActivate !== settings.switchOnActivate;
+    this.perScreenWanted = settings.perScreen ?? true;
     this.publish({ names: settings.names ?? [] });
     // First, the full-screen Desktops already there (the shell restarted), so the count below leaves them be.
     await (this.recovery ??= this.recover(settings));
     this.applied = settings;
     const count = settings.count !== undefined && settings.count !== this.saved ? settings.count : undefined;
     if (count !== undefined) this.saved = count;
-    if (!followChanged && count === undefined) return;
-    const spaces = count === undefined ? {} : { count: Math.min(MAX_SPACES, count + this.slots.length - desktopCount(this.slots)) };
-    await this.ask("spaces", () => this.compositor.spaces({ follow: settings.switchOnActivate, ...spaces }));
+    // In each screen's own rows the count is each row's; in the shared row, all of them.
+    const shared = count !== undefined && !perScreen(this.state);
+    if (followChanged || shared) {
+      const spaces = shared ? { count: Math.min(MAX_SPACES, count + this.slots.length - desktopCount(this.slots)) } : {};
+      await this.ask("spaces", () => this.compositor.spaces({ follow: settings.switchOnActivate, ...spaces }));
+    }
+    await this.arrange(count !== undefined && !shared ? count : undefined);
+  }
+
+  /** The rows as the setting says, one change at a time; `count`, each row's Desktops. */
+  private arrange(count?: number): Promise<void> {
+    const work = async () => {
+      if (count !== undefined) await this.fitRows(count);
+      await this.arrangeRows();
+    };
+    this.arranging = this.arranging.then(work, work).catch((error) => console.error("dashi-shell: arranging the Desktops:", error));
+    return this.arranging;
   }
 
   /** The full-screen Desktops from before a restart: a Space whose one window is full screen (slots.ts). */
@@ -70,11 +84,12 @@ export class SpacesController extends DesktopsState {
       const [answer, windows] = await Promise.all([this.compositor.spaces(), this.compositor.windows()]);
       const state = parseSpaces(answer);
       if (!state) return;
-      // settings.json counts the Desktops only: the Spaces beyond that were full-screen ones.
-      const expected = settings.count === undefined ? undefined : Math.max(0, state.count - settings.count);
+      // settings.json counts the Desktops only (each screen's, in their own rows): the Spaces beyond that were full-screen ones.
+      const rows = Math.max(1, state.rows?.filter((row) => row.screen !== null).length ?? 1);
+      const expected = settings.count === undefined ? undefined : Math.max(0, state.count - settings.count * rows);
       this.windows = windows;
       this.slots = recoverSlots(state.count, windows, expected);
-      this.publish({ count: state.count, current: state.current });
+      this.publish({ count: state.count, current: state.current, rows: state.rows });
     } catch (error) {
       console.error("dashi-shell: finding full-screen Desktops:", error instanceof Error ? error.message : error);
     }
@@ -87,29 +102,8 @@ export class SpacesController extends DesktopsState {
 
   /** Show Space `index`; `carry`, a window on the Space that shows, stays on screen and goes along (`space-switch {carry}`). */
   async switchTo(index: number, carry?: number): Promise<void> {
-    if (index === this.state.current || index < 0 || index >= this.state.count) return;
+    if (this.shows(index) || index < 0 || index >= this.state.count) return;
     await this.ask("space-switch", () => this.compositor.spaceSwitch({ space: index, ...(carry === undefined ? {} : { carry }) }));
-  }
-
-  /** A Spaces key (keymap.ts); false when `name` is not one. */
-  binding(name: string): boolean {
-    const binding = parseSpaceBinding(name);
-    if (!binding) return false;
-    const target = bindingTarget(binding, this.state);
-    if (target !== null) void this.switchTo(target);
-    return true;
-  }
-
-  /** A new Space at the end; resolves to its index, or null at the limit. */
-  async add(): Promise<number | null> {
-    if (this.state.count >= MAX_SPACES) return null;
-    const answer = await this.compositor.spaceAdd().catch((error) => {
-      console.error("dashi-shell: no new Space:", error);
-      return null;
-    });
-    const index = answer?.space;
-    await this.refresh();
-    return typeof index === "number" ? index : null;
   }
 
   /**
@@ -122,10 +116,14 @@ export class SpacesController extends DesktopsState {
     const owner = slots[index];
     if (owner === undefined) return;
     if (owner !== null) return this.leaveFullscreen?.(owner);
-    const into = nearestDesktop(slots, index);
+    const within = this.withinRow(index);
+    const into = nearestDesktop(within, index);
     if (into === null) return;
-    // The compositor gives them to the Space on the left (the first's to the second): not when that is a full-screen one.
-    if (slots[index === 0 ? 1 : index - 1] !== null) {
+    // The compositor gives them to the Space on the left in the row (the first's to the second): not when that is a full-screen one.
+    const { spaces } = this.rowOf(index);
+    const place = spaces.indexOf(index);
+    const beside = spaces[place === 0 ? 1 : place - 1];
+    if (beside === undefined || slots[beside] !== null) {
       const windows = await this.compositor.windows().catch(() => []);
       for (const window of windows.filter((each) => (each.space ?? 0) === index)) {
         await this.compositor.spaceMove({ window: window.id, space: into }).catch(() => {});
@@ -139,6 +137,7 @@ export class SpacesController extends DesktopsState {
       this.slots = [...slots];
       return;
     }
+    this.followed.removed(index);
     // Removed: the names after it move down one, as the Desktops did.
     if (ordinal < this.state.names.length) {
       const names = withoutSpace(this.state.names, ordinal);
@@ -154,12 +153,14 @@ export class SpacesController extends DesktopsState {
 
   /** A full-screen Desktop for `window` at index `at`, the Spaces from there moving up one; false when there can't be one. */
   async insertFullscreen(window: number, at: number): Promise<boolean> {
-    if (this.slots.length >= MAX_SPACES || at < 0 || at > this.slots.length) return false;
+    const row = this.rowOf(Math.max(0, at - 1));
+    if (row.spaces.length >= MAX_SPACES || this.slots.length >= MAX_ALL_SPACES || at < 0 || at > this.slots.length) return false;
     const before = this.slots;
     // Known before the compositor says the count changed, so the count saved stays the Desktops'.
     this.slots = [...before.slice(0, at), window, ...before.slice(at)];
     try {
       const state = parseSpaces(await this.compositor.spaceAdd({ at }));
+      this.followed.inserted(at);
       if (state) this.set(state);
       return true;
     } catch (error) {
@@ -179,13 +180,14 @@ export class SpacesController extends DesktopsState {
     this.slots = before.filter((_, at) => at !== index);
     await this.ask("space-remove", () => this.compositor.spaceRemove({ space: index }));
     if (this.state.count === count) this.slots = [...before];
+    else this.followed.removed(index);
     this.publish({});
   }
 
   /** Put `window` on Space `index`, or on a new one at the end. Never onto a full-screen Desktop, nor a full-screen window off its own. */
-  async move(window: number, index: number | "new"): Promise<void> {
+  async move(window: number, index: number | "new", screen?: string): Promise<void> {
     if (this.slots.includes(window) || (index !== "new" && (this.slots[index] ?? null) !== null)) return;
-    const space = index === "new" ? await this.add() : index;
+    const space = index === "new" ? await this.add(screen) : index;
     if (space === null) return;
     await this.compositor.spaceMove({ window, space }).catch((error) => console.error("dashi-shell: the window did not move:", error));
   }
@@ -252,6 +254,10 @@ export class SpacesController extends DesktopsState {
         this.windows = this.windows.map((window) => (window.id === event.window ? { ...window, space: event.space } : window));
         void this.relabel();
         break;
+      // A screen came or went: one plugged in for the first time gets its own Desktops.
+      case "outputs-changed":
+        void this.refresh().then(() => this.arrange());
+        break;
       // What is on each Desktop changed: so may what it is called.
       case "window-opened":
       case "window-closed":
@@ -259,5 +265,9 @@ export class SpacesController extends DesktopsState {
         void this.relabel();
         break;
     }
+  }
+
+  protected removeDesktop(index: number): Promise<void> {
+    return this.remove(index);
   }
 }

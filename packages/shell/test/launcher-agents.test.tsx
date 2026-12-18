@@ -3,16 +3,11 @@ import type { Outcome } from "../src/actions/types.ts";
 import { ANSWERERS } from "../src/agents/ask/answerer.ts";
 import type { HistoryEntry } from "../src/agents/ask/history.ts";
 import type { NowItem } from "../src/agents/ask/now.ts";
-import { stepsFrom } from "../src/agents/ask/plan.ts";
-import type { TaskView } from "../src/agents/ask/types.ts";
-import { TOOL_ACTIONS } from "../src/agents/index.ts";
-import { LAUNCHER_RULES, LauncherKeys } from "../src/launcher/keys.ts";
+import { LAUNCHER_RULES } from "../src/launcher/keys.ts";
 import { ASK_ROW, agentVerbs, firstChoice, readsLikeSentence, SET_UP_ROW, withAgents } from "../src/launcher/lib/agents/agent-rows.ts";
-import { agentField, taskSubmit } from "../src/launcher/lib/agents/task-mode.tsx";
 import type { Section } from "../src/launcher/sections.ts";
 import type { LauncherAgents, LauncherAgentsSnapshot } from "../src/launcher/types.ts";
 import { app, mount, unmountLauncher } from "./launcher-harness.tsx";
-import { settle } from "./support/time.ts";
 
 afterEach(unmountLauncher);
 
@@ -37,42 +32,83 @@ test("a sentence: three words or more, a verb first, or a question; never a name
     { id: "results", rows: [{ id: "answer", title: "12", kind: "Answer", icon: { image: "/c.svg" }, action: { kind: "copy", text: "12" } }] },
   ];
   expect(ids(withAgents(sum, input("15% of 80", snap())))).toEqual(["answer"]);
-  expect(ids(withAgents(sum, input("15% of 80", snap(), true)))).toEqual(["answer", ASK_ROW]);
+  // ⇥ asks about the words, whatever they are: Ask leads.
+  expect(ids(withAgents(sum, input("15% of 80", snap(), true)))).toEqual([ASK_ROW, "answer"]);
 });
 
-test("Ask is the last row, only for a sentence or after ⇥, and says where the words go", () => {
+test("a sentence asks Dashi first, with ↩; two words with a verb ask first only when nothing here matched (D261, D1132)", () => {
   expect(ids(withAgents(LOCAL, input("ter", snap())))).toEqual(["entry:app.terminal"]);
   expect(ids(withAgents(LOCAL, input("dark mode", snap())))).toEqual(["entry:app.terminal"]);
   const sentence = withAgents(LOCAL, input("dark mode and hide the dock", snap()));
-  expect(ids(sentence)).toEqual(["entry:app.terminal", ASK_ROW]);
-  const ask = sentence.at(-1)?.rows[0];
-  expect(ask).toMatchObject({ title: "Ask: dark mode and hide the dock", kind: "Claude · Anthropic, your key", agent: "ask" });
-  expect(withAgents(LOCAL, input("ter", snap({ answerer: ANSWERERS.local }), true)).at(-1)?.rows[0]?.kind).toBe("Local · stays on this computer");
+  expect(ids(sentence)).toEqual([ASK_ROW, "entry:app.terminal"]);
+  expect(sentence[0]?.rows[0]).toMatchObject({ title: "Ask Dashi", detail: "“dark mode and hide the dock”", kind: "Claude", agent: "ask", shortcut: "↩" });
+  expect(ids(withAgents(LOCAL, input("mute it", snap())))).toEqual(["entry:app.terminal", ASK_ROW]);
+  expect(ids(withAgents([], input("mute it", snap())))).toEqual([ASK_ROW]);
+  const named = withAgents(LOCAL, { ...input("ter", snap({ answerer: ANSWERERS.local }), true), model: "Local model · qwen3:8b" })[0]?.rows[0];
+  expect(named).toMatchObject({ detail: "“ter” · Local model · qwen3:8b", kind: "" });
 });
 
-test("never picked: ⇥ offers Set up an agent…; None hides Ask entirely", () => {
+test("under a leading Ask: no “Nothing called …”, the web's search is ❖↩ and the files' ⌥↩, from Ask's row too (D1132)", () => {
+  const web = { address: "dashi://quicklinks/web", title: "Search the Web" } as never;
+  const nothing: Section[] = [
+    {
+      id: "nothing",
+      title: "Nothing called “what is on my calendar tomorrow”",
+      rows: [
+        {
+          id: "fallback:dashi://quicklinks/web",
+          title: "Search the Web",
+          kind: "Quicklink",
+          icon: { glyph: "" },
+          action: { kind: "run-args", action: web, args: { query: "q" } },
+        },
+        { id: "search-files", title: "Search files for “q”", kind: "Files", icon: { glyph: "" }, action: { kind: "search-files", query: "q" } },
+      ],
+    },
+  ];
+  const sections = withAgents(nothing, input("what is on my calendar tomorrow", snap()));
+  expect(ids(sections)).toEqual([ASK_ROW, "fallback:dashi://quicklinks/web", "search-files"]);
+  expect(sections[1]?.title).toBeUndefined();
+  expect(sections[1]?.rows.map((row) => row.shortcut)).toEqual(["❖↩", "⌥↩"]);
+  const ask = sections[0]?.rows[0];
+  if (ask?.action.kind !== "agent") throw new Error("no Ask");
+  expect(agentVerbs(ask.action.act).map((verb) => [verb.title, verb.key])).toEqual([
+    ["Ask", "↩"],
+    ["Search the Web", "❖↩"],
+    ["Search Files", "⌥↩"],
+  ]);
+});
+
+test("never picked: the Ask row says Dashi has no model yet, ↩ opens Settings; None hides Ask entirely (D1132)", () => {
   const unset = snap({ answerer: null, unset: true });
-  expect(ids(withAgents(LOCAL, input("dark mode and hide the dock", unset)))).toEqual(["entry:app.terminal"]);
-  expect(ids(withAgents(LOCAL, input("dark mode and hide the dock", unset, true)))).toEqual(["entry:app.terminal", SET_UP_ROW]);
+  expect(ids(withAgents([], input("what is on my calendar tomorrow", unset)))).toEqual([SET_UP_ROW]);
+  const honest = withAgents([], input("what is on my calendar tomorrow", unset))[0]?.rows[0];
+  expect(honest).toMatchObject({ title: "Ask Dashi", detail: "Dashi has no model yet · choose one in Settings", shortcut: "↩" });
+  if (honest?.action.kind !== "agent") throw new Error("no row");
+  expect(honest.action.act).toEqual({ kind: "set-up" });
+  // Where something here answered, the honest row waits at the end; ⇥ brings it first.
+  expect(ids(withAgents(LOCAL, input("dark mode and hide the dock", unset)))).toEqual(["entry:app.terminal", SET_UP_ROW]);
+  expect(ids(withAgents(LOCAL, input("dark mode and hide the dock", unset, true)))).toEqual([SET_UP_ROW, "entry:app.terminal"]);
   const none = snap({ answerer: null, unset: false });
   expect(ids(withAgents(LOCAL, input("dark mode and hide the dock", none, true)))).toEqual(["entry:app.terminal"]);
   expect(ids(withAgents(LOCAL, input("dark mode and hide the dock", null, true)))).toEqual(["entry:app.terminal"]);
 });
 
-test("the selection with nothing held is never Ask", () => {
-  expect(firstChoice([ASK_ROW])).toBeNull();
+test("the selection with nothing held is the first row: a leading Ask is given", () => {
+  expect(firstChoice([ASK_ROW])).toBe(ASK_ROW);
   expect(firstChoice(["search-files", ASK_ROW])).toBe("search-files");
+  expect(firstChoice([])).toBeNull();
 });
 
 const turn: NowItem = { kind: "turn", agent: 2, name: "claude", reason: "enter the code from your bank", window: 7 };
 const running: NowItem = { kind: "task", id: "ask-1", name: "Claude", status: "dark mode · 1 of 2", phase: "running" };
 
-test("Now sits on top of an empty launcher, at most three, each with a shiso dot and Stop", () => {
+test("Open now sits on top of an empty launcher, at most three agents, each with a dot and Stop, over the windows (D1133)", () => {
   const now = withAgents(
     LOCAL,
     input("", snap({ now: [turn, running, { kind: "agent", id: 3, name: "codex", status: "Idle" }, { kind: "agent", id: 4, name: "x", status: "Idle" }] })),
   );
-  expect(now[0]?.title).toBe("Now");
+  expect(now[0]?.title).toBe("Open now");
   expect(now[0]?.rows.map((row) => [row.id, row.detail, row.agent, row.stop])).toEqual([
     ["now:turn:2", "Your turn: enter the code from your bank", "dot", true],
     ["now:task:ask-1", "dark mode · 1 of 2", "dot", true],
@@ -81,7 +117,8 @@ test("Now sits on top of an empty launcher, at most three, each with a shiso dot
   expect(withAgents(LOCAL, { ...input("", snap({ now: [turn] })), allApps: true })[0]?.id).toBe("results");
   // Enter on a Your turn goes to its window; Stop is there too.
   expect(agentVerbs({ kind: "now", item: turn }).map((verb) => verb.title)).toEqual(["Go to window", "Stop claude"]);
-  expect(agentVerbs({ kind: "now", item: running }).map((verb) => verb.title)).toEqual(["Show plan", "Stop"]);
+  // A plan (GPT by voice) has no view in the launcher any more: its row only stops it.
+  expect(agentVerbs({ kind: "now", item: running }).map((verb) => verb.title)).toEqual(["Stop"]);
 });
 
 test("history lists what agents did, with Undo for a settings change", () => {
@@ -103,35 +140,6 @@ test("history lists what agents did, with Undo for a settings change", () => {
   expect(sections.map((section) => section.id)).toEqual(["history"]);
   expect(sections[0]?.rows[0]).toMatchObject({ title: "Claude: dark mode", detail: "Turn Dark Mode on · 10 min ago" });
   expect(agentVerbs({ kind: "history", entry }).map((verb) => verb.title)).toEqual(["Show in Settings", "Undo: Turn Dark Mode off"]);
-});
-
-const planned = (): TaskView => ({
-  id: "ask-1",
-  answerer: ANSWERERS.claude,
-  request: "dark mode and hide the dock",
-  phase: "planned",
-  steps: stepsFrom(
-    [
-      { id: "a", name: "set_setting", input: { name: "dark_mode", value: true } },
-      { id: "b", name: "set_setting", input: { name: "dock_autohide", value: true } },
-    ],
-    TOOL_ACTIONS,
-  ),
-  said: "",
-  failure: null,
-});
-
-test("Return on a plan: run it; with words typed, a follow-up; on a refused step, Allow once; failed, Retry or Settings", () => {
-  const task = planned();
-  expect(taskSubmit(task, "", null)).toEqual({ kind: "run" });
-  expect(taskSubmit(task, " and lock ", null)).toEqual({ kind: "follow-up", text: "and lock" });
-  const refused = { ...task, steps: task.steps.map((step) => ({ ...step, state: { kind: "not-allowed" as const } })) };
-  expect(taskSubmit(refused, "", 1)).toEqual({ kind: "allow-once", step: 1 });
-  expect(taskSubmit({ ...task, phase: "failed", failure: { kind: "no-answer", text: "Claude didn't answer." } }, "", null)).toEqual({ kind: "retry" });
-  expect(taskSubmit({ ...task, phase: "failed", failure: { kind: "no-key", text: "No key." } }, "", null)).toEqual({ kind: "settings" });
-  expect(taskSubmit({ ...task, phase: "running" }, "more", null)).toEqual({ kind: "none" });
-  expect(agentField(task, "", "#6E56CF").hints.map((hint) => hint.label)).toEqual(["Run 2", "Edit", "back"]);
-  expect(agentField(task, "", "#6E56CF").chip).toEqual({ title: "dark mode and hide the dock" });
 });
 
 test("⇥ is the launcher's while it is open, but ❖⇥ still switches apps", () => {
@@ -186,54 +194,37 @@ test("view: ter ↩ opens Terminal at once with an answerer set, and a sentence 
   expect(agents.asked).toEqual([]);
 });
 
-test("view: ⇥ asks, the plan shows its steps under the spark, and Return runs it", async () => {
+test("view: a sentence's Ask leads and is the row chosen, so ↩ asks Dashi, not the web (D1132)", async () => {
   const agents = fakeAgents(snap());
-  const keys = new LauncherKeys();
-  const launcher = await mount({ entries: [app("Terminal")], agents, keys }, [ASK_ROW]);
-  await launcher.type("dark mode and hide the dock");
-  expect(launcher.rows().ids).toEqual([ASK_ROW]);
-  expect(launcher.rows().selected).toBeNull();
-  keys.binding("launcher-tab");
-  await settle();
-  expect(agents.asked).toEqual(["dark mode and hide the dock"]);
-  agents.set(snap({ tasks: [planned()] }));
-  await settle();
-  expect(launcher.has("launcher:section:plan")).toBe(true);
-  expect(launcher.has("launcher:step:0")).toBe(true);
-  expect(launcher.has("launcher:chip:1")).toBe(true);
-  expect(launcher.tree()).toContain("Turn Dark Mode on");
-  expect(launcher.tree()).toContain("Change settings · allowed");
+  const typed: string[] = [];
+  const view = { conversation: null, turns: [], working: false, background: false, waiting: null };
+  const dashi = {
+    subscribe: () => () => {},
+    getSnapshot: () => view,
+    type: (words: string) => typed.push(words) > 0,
+    stop() {},
+    keepWorking: () => false,
+    reply: () => false,
+    model: () => null,
+    name: () => "Dashi",
+    recent: () => [],
+    openLink() {},
+  };
+  const launcher = await mount({ entries: [app("Terminal")], agents, dashi }, ["entry:app.terminal", ASK_ROW]);
+  await launcher.type("what is on my calendar tomorrow");
+  expect(launcher.rows().ids[0]).toBe(ASK_ROW);
   await launcher.enter();
-  expect(agents.runs).toEqual(["ask-1"]);
-  // Esc goes back to searching; the task keeps going.
-  await launcher.key("Escape");
-  expect(launcher.has("launcher:section:plan")).toBe(false);
+  expect(typed).toEqual(["what is on my calendar tomorrow"]);
+  expect(launcher.opened).toEqual([]);
 });
 
-test("view: after a plan ran, the field takes the next words alone; the plan's never come back into it", async () => {
-  const agents = fakeAgents(snap());
-  const keys = new LauncherKeys();
-  const launcher = await mount({ entries: [app("Terminal")], agents, keys }, [ASK_ROW]);
-  const value = (): string | undefined => /"value":"([^"]*)"/.exec(launcher.tree())?.[1];
-  await launcher.type("dark mode and hide the dock");
-  keys.binding("launcher-tab");
-  await settle();
-  agents.set(snap({ tasks: [{ ...planned(), phase: "done" }] }));
-  await settle();
-  // On the plan the words are its chip; the field is empty for a follow-up.
-  expect(value()).toBe("");
-  await launcher.key("Escape");
-  // Back to searching: an empty field, not the plan's words for "history" to be typed after.
-  expect(value()).toBe("");
-  await launcher.type("history");
-  expect(value()).toBe("history");
-  // ⇥ on a plan still edits its words.
-  agents.set(snap({ tasks: [planned()] }));
-  await launcher.type("");
-  await launcher.type("dark mode and hide the dock");
-  keys.binding("launcher-tab");
-  await settle();
-  keys.binding("launcher-tab");
-  await settle();
-  expect(value()).toBe("dark mode and hide the dock");
+test("the agents lead the windows' Open now, in one section (D1133)", () => {
+  const windows: Section = {
+    id: "now",
+    title: "Open now",
+    rows: [{ id: "open:4", title: "Terminal", detail: "~", kind: "Window", icon: { image: "/t.svg" }, action: { kind: "type", query: "" } }],
+  };
+  const sections = withAgents([windows, ...LOCAL], input("", snap({ now: [turn] })));
+  expect(sections.map((section) => section.id)).toEqual(["now", "results"]);
+  expect(sections[0]?.rows.map((row) => row.id)).toEqual(["now:turn:2", "open:4"]);
 });

@@ -93,8 +93,14 @@ describe("screenshots", () => {
     expect(titlesOf("snip")[0]).toBe("Screenshot…");
   });
 
-  test("the three screenshots stay together, before the Settings row that answers to the word", () => {
-    expect(titlesOf("screenshot")).toEqual(["Screenshot…", "Screenshot of an Area…", "Screenshot of the Screen", "Apps' permissions"]);
+  test("the three screenshots stay together, before the Settings rows that answer to the word", () => {
+    expect(titlesOf("screenshot")).toEqual([
+      "Screenshot…",
+      "Screenshot of an Area…",
+      "Screenshot of the Screen",
+      "Apps' permissions",
+      "Show the thumbnail after a capture",
+    ]);
   });
 
   test("with the Screenshot app installed, it is the one row for the toolbar, first for the words people use", () => {

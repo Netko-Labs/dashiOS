@@ -1,36 +1,23 @@
 /**
- * Every notification the desktop knows: which are live, which of those the
- * banner stack shows, and the history the notification center lists. Apps
- * reach it through the D-Bus server (server.ts); the banners and the center
- * read it through `useNotifications`.
+ * Every notification the desktop knows: which are live, which the banner stack shows, and the history the list
+ * (the area) shows. Apps reach it through the D-Bus server (server.ts); the banners and the list through
+ * `useNotifications`. A notification stays until it expires, the person dismisses it, or its app closes it; every
+ * ending, action and reply is reported (`onEvent`). Critical ones never expire; at most `MAX_BANNERS` show, the rest
+ * wait with their timers stopped.
  *
- * Lifecycle, as the spec has it: a notification stays until it expires, the
- * person dismisses it, or its app closes it; every ending is reported with a
- * reason (`closed` events), and invoking an action is reported too. Critical
- * notifications never expire by themselves. Banners expire in order of
- * arrival and at most `MAX_BANNERS` show at once; the rest wait their turn,
- * their timers not started until they show.
- *
- * Do-not-disturb hides non-critical banners but changes nothing else: they
- * stay in the history, count down, and close like any other.
- *
- * The history is the center's contents: closing a notification (expiry
- * included) keeps it there, marked closed, until the person removes it, the
- * history is full (`MAX_HISTORY`, the oldest closed one goes first), or it is
- * cleared. It lives in memory only: ids restart with the shell, so a restored
- * entry could collide with a new notification and no restored action could
- * reach an app that has since reconnected under another name.
- *
- * While the center is open nothing shows as a banner: what is live is in the
- * center, and having been seen there it does not come back as a banner when
- * the center closes.
+ * The person's choices (settings.ts, `setSettings`): an app not allowed is dropped, "Stays" never expires, "List
+ * only" never shows a banner, and Focus hides banners and sounds but for urgent ones and the apps it lets through.
+ * The history keeps closed ones until removed, a week old, or past `MAX_HISTORY`; the service keeps it across
+ * restarts (lib/keep.ts, `restore`). While the list is open nothing shows as a banner, nor does later.
  */
 
 import { useSyncExternalStore } from "react";
 import { markClosed, recordInHistory } from "./lib/history.ts";
 import { freeId, type Live } from "./lib/live.ts";
+import { asChosen, dropped, heldByFocus, listOnly, playsSound, withSeen } from "./lib/policy.ts";
 import { displayTime, HOVER_GRACE_MS, type Scheduler, timeoutScheduler } from "./lib/timing.ts";
-import { CloseReason, type HistoryEntry, type Notification, type NotifyInput, type StoreEvent, type StoreSnapshot } from "./types.ts";
+import { hidesPreview, type NotificationSettings } from "./settings.ts";
+import { CloseReason, type HistoryEntry, type Notification, type NotifyInput, type SeenApp, type StoreEvent, type StoreSnapshot } from "./types.ts";
 
 export const MAX_BANNERS = 3;
 /** The `sender` of a notification the shell posts itself (no app on the bus to ask): a click in the center always runs its action. */
@@ -50,9 +37,12 @@ export class NotificationStore {
   private history: HistoryEntry[] = [];
   private dnd = false;
   private centerOpen = false;
+  private settings: NotificationSettings | undefined;
+  private locked = false;
+  private apps: readonly SeenApp[] = [];
   private presence: Presence = () => Promise.resolve(true);
   private nextId = 1;
-  private snapshot: StoreSnapshot = { live: [], banners: [], history: [], doNotDisturb: false };
+  private snapshot: StoreSnapshot = { live: [], banners: [], history: [], doNotDisturb: false, hidePreviews: false, apps: [] };
   private readonly listeners = new Set<() => void>();
   private readonly eventListeners = new Set<(event: StoreEvent) => void>();
   private readonly schedule: Scheduler;
@@ -76,27 +66,30 @@ export class NotificationStore {
     return () => this.eventListeners.delete(listener);
   }
 
-  /**
-   * Show a notification, or replace the one `replacesId` names (it keeps its
-   * place and id). `sender` is the caller's bus name, kept so a click in the
-   * center can tell whether the app is still there. Returns the id.
-   */
+  /** Show a notification, or replace the one `replacesId` names (same place and id); `sender` is the caller's bus name. Returns the id. */
   notify(input: NotifyInput, replacesId = 0, sender = ""): number {
     const existing = replacesId > 0 ? this.live.get(replacesId) : undefined;
     const id = replacesId > 0 ? replacesId : this.takeId();
     if (id >= this.nextId) this.nextId = id + 1;
+    // An app the person turned off: an id, so the app is answered, and nothing else.
+    if (dropped(input, this.settings)) {
+      if (existing) this.close(id, CloseReason.dismissed);
+      return id;
+    }
     const notification: Notification = {
-      ...input,
+      ...asChosen(input, this.settings),
       id,
       sender,
       time: this.now(),
       revision: existing ? existing.notification.revision + 1 : 0,
     };
     existing?.cancel?.();
-    this.live.set(id, { notification, cancel: null, held: false, seen: this.centerOpen });
+    this.live.set(id, { notification, cancel: null, held: false, seen: this.centerOpen || listOnly(input, this.settings) });
     this.history = recordInHistory(this.history, notification);
+    this.apps = withSeen(this.apps, notification, input.appIcon);
     this.trim();
     this.settle();
+    if (playsSound(notification, this.settings, this.dnd)) this.emit({ type: "sound", notification });
     return id;
   }
 
@@ -111,15 +104,20 @@ export class NotificationStore {
     return this.close(id, CloseReason.dismissed);
   }
 
-  /**
-   * The person chose an action (a click is `default`). Reports it, then
-   * closes the notification unless the app marked it resident. False if the
-   * notification is gone or has no such action.
-   */
+  /** The person chose an action (a click is `default`): reported, then it closes unless resident. False if there is no such action. */
   invoke(id: number, key: string): boolean {
     const entry = this.live.get(id);
     if (!entry?.notification.actions.some((action) => action.key === key)) return false;
     this.emit({ type: "action", id, key });
+    if (!entry.notification.resident) this.close(id, CloseReason.dismissed);
+    return true;
+  }
+
+  /** The person answered in its reply field: reported, then it closes unless resident. False if it offers no reply. */
+  reply(id: number, text: string): boolean {
+    const entry = this.live.get(id);
+    if (!entry?.notification.actions.some((action) => action.key === "inline-reply") || text.trim() === "") return false;
+    this.emit({ type: "replied", id, text });
     if (!entry.notification.resident) this.close(id, CloseReason.dismissed);
     return true;
   }
@@ -146,6 +144,28 @@ export class NotificationStore {
     this.settle();
   }
 
+  /** The person's choices (settings.json `notifications`): they shape what comes next and what shows now. */
+  setSettings(settings: NotificationSettings | undefined): void {
+    this.settings = settings;
+    this.settle();
+  }
+
+  /** The screen locked or unlocked: "Unlocked" previews hide while it is locked. */
+  setLocked(locked: boolean): void {
+    if (locked === this.locked) return;
+    this.locked = locked;
+    this.settle();
+  }
+
+  /** Takes back the list kept from before a restart (lib/keep.ts): numbered afresh, before anything new. */
+  restore(history: readonly HistoryEntry[], apps: readonly SeenApp[]): void {
+    const back = history.map((entry) => ({ ...entry, id: this.takeId(), actions: [] }));
+    for (const entry of back) this.nextId = entry.id + 1;
+    this.history = [...back, ...this.history];
+    this.apps = [...this.apps, ...apps.filter((app) => !this.apps.some((seen) => seen.key === app.key))];
+    this.settle();
+  }
+
   /** The center opened or closed: banners go away while it is open, and stay gone after. */
   setCenterOpen(open: boolean): void {
     if (open === this.centerOpen) return;
@@ -165,11 +185,7 @@ export class NotificationStore {
     this.presence = check ?? (() => Promise.resolve(true));
   }
 
-  /**
-   * Take notifications out of the center: the ids given, or all of them. A
-   * live one is dismissed first, so its app hears `NotificationClosed`.
-   * Returns how many went.
-   */
+  /** Take notifications out of the list (the ids given, or all); a live one is dismissed first. Returns how many went. */
   remove(ids?: readonly number[]): number {
     const gone = new Set(ids ?? this.history.map((entry) => entry.id));
     const before = this.history.length;
@@ -182,13 +198,8 @@ export class NotificationStore {
   }
 
   /**
-   * The person clicked a notification in the center: tell its app about the
-   * `default` action, then take it out of the center unless the app marked it
-   * resident. False, and nothing reported, if it has no `default` action or its
-   * app has left the bus (the caller then just removes it).
-   *
-   * An app that has already been told the notification closed may no longer
-   * know its id, and then ignores the action; that is the app's call.
+   * The person clicked a notification in the list: its app hears `default`, then it goes unless resident. False,
+   * and nothing reported, if it has no `default` or its app has left the bus (the caller then just removes it).
    */
   async activate(id: number): Promise<boolean> {
     const found = this.history.find((entry) => entry.id === id);
@@ -220,11 +231,7 @@ export class NotificationStore {
     return this.nextId;
   }
 
-  /**
-   * Past the live cap, the oldest non-critical ones are closed as `undefined`;
-   * if they are not enough, the oldest critical ones go too, or an app
-   * sending critical notifications without end would grow the list without bound.
-   */
+  /** Past the live cap the oldest non-critical ones close as `undefined`, then the oldest critical ones. */
   private trim(): void {
     if (this.live.size <= MAX_LIVE) return;
     const oldestFirst = [...this.live.values()].map(({ notification }) => notification);
@@ -235,9 +242,9 @@ export class NotificationStore {
     }
   }
 
-  /** Whether a banner may show it: not once seen in the center, and not under DND unless critical. */
+  /** Whether a banner may show it: not once seen in the list, and not under Focus unless it lets it through. */
   private shown({ notification, seen }: Live): boolean {
-    return !seen && (!this.dnd || notification.urgency === "critical");
+    return !seen && (!this.dnd || !heldByFocus(notification, this.settings));
   }
 
   /** A banner that shows, or that DND hides: either way its time is running. */
@@ -269,7 +276,8 @@ export class NotificationStore {
       if (time !== null && !entry.cancel && this.isCounting(entry, showing)) this.countdown(entry, time);
     }
     const live = [...this.live.values()].map((entry) => entry.notification);
-    this.snapshot = { live, banners, history: [...this.history], doNotDisturb: this.dnd };
+    const hidePreviews = hidesPreview(this.settings, this.locked);
+    this.snapshot = { live, banners, history: [...this.history], doNotDisturb: this.dnd, hidePreviews, apps: this.apps };
     for (const listener of [...this.listeners]) listener();
   }
 

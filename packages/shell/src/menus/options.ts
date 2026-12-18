@@ -9,12 +9,14 @@ import type { Compositor, CompositorWindow } from "../compositor/index.ts";
 import type { AppletTileSource, ControlCenterProps, LayoutStore } from "../control-center/index.ts";
 import type { MirrorStore } from "../display-config/index.ts";
 import type { DockMenuAction } from "../dock/types.ts";
+import type { KeepAwakeSource } from "../keepawake/types.ts";
 import type { Laptop } from "../laptop/index.ts";
 import type { NotificationStore } from "../notifications/index.ts";
 import type { SharedStores } from "../settings-app/services.ts";
 import type { Entry } from "../shared/app-entries/index.ts";
 import type { App } from "../shared/apps/index.ts";
 import type { AppMixer, PipeWireWatch } from "../sound/index.ts";
+import type { MonitorLights } from "../system/monitor-lights.ts";
 import type { SystemStore } from "../system/store.ts";
 import type { WifiSetup, WifiStore } from "../wifi/index.ts";
 import type { MenuController } from "./controller.ts";
@@ -39,6 +41,8 @@ export interface MenusOptions {
     move(window: number, space: number | "new"): Promise<void>;
   };
   system: SystemStore;
+  /** The external screens Dashi dims over DDC/CI: Control Center's Display slider and page, Settings › Displays. */
+  screens?: MonitorLights;
   /** Control Center's slider set the brightness to `level` (0..1): at 0 the built-in screen goes off. */
   brightnessChanged?: (level: number) => void;
   /** What the notification center lists; it also hears when the center opens (banners go away then). */
@@ -58,6 +62,8 @@ export interface MenusOptions {
   openForceQuit(): void;
   /** Opens System Settings. */
   openSettings?(): void;
+  /** The wallpaper in use as a picture, in a mode: About This Computer's (wallpaper/ `inUse`). */
+  wallpaperPicture?(dark: boolean): string | null;
   /** Opens the launcher (Search… in the Dashi menu). */
   openSearch?(): void;
   /** Carries out a chosen row of a Dock icon's menu (dock/). */
@@ -68,6 +74,10 @@ export interface MenusOptions {
   statusClosed?(key: string): void;
   /** The agents' panel under their mark (agents-panel/agents-panel.tsx). */
   agentsPanel?: (props: { right: number; focus: string | null; close: () => void }) => ReactElement;
+  /** Keep Awake (keepawake/): its Control Center tile and page. */
+  keepAwake?: KeepAwakeSource;
+  /** Keep Awake's menu under its bean (keepawake/panel.tsx), drawn by its owner; `escape` is its Esc. */
+  keepAwakeMenu?: (props: { right: number; close: () => void; escape: () => void }) => ReactElement;
   /** "…"'s row of the status items that didn't fit (bar-overflow.tsx). */
   overflowRow?: (props: { right: number; keys: readonly string[]; close: () => void; escape: () => void }) => ReactElement;
   /** The Metal host takes accessibility props (launcher/access.ts): the bar's ring is spoken. */

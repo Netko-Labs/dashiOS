@@ -77,3 +77,31 @@ export function permissionString(mode: number): string {
 export function octal(mode: number): string {
   return (mode & 0o7777).toString(8).padStart(4, "0");
 }
+
+/**
+ * The folder's status line, in the Files frames' words (decisions.md D1072): "15 items, 1 selected · 212 GB free";
+ * "15 items · 212 GB free" with nothing selected, and no free space where it isn't known (Recents, a search).
+ */
+export function statusLine(total: number, selected: readonly unknown[], free: number | null): string {
+  const count = selected.length > 0 ? `${formatCount(total)}, ${selected.length} selected` : formatCount(total);
+  return free === null ? count : `${count} · ${formatSize(free)} free`;
+}
+
+/**
+ * Where an item is, as Get Info says it (PA-18): the folder in words, never a
+ * bare `~` (which reads as a dash). "Home" for the home folder, "Home ›
+ * Documents › Work" inside it, "Computer" for the root, the path elsewhere.
+ */
+export function formatPlace(folder: string, home: string): string {
+  if (folder === home) return "Home";
+  if (folder === "/") return "Computer";
+  if (home !== "/" && folder.startsWith(`${home}/`))
+    return [
+      "Home",
+      ...folder
+        .slice(home.length + 1)
+        .split("/")
+        .filter(Boolean),
+    ].join(" › ");
+  return folder;
+}

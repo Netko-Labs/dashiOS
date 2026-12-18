@@ -16,7 +16,7 @@ greetd
       │                             Rust: Wayland, DRM/KMS, libinput, Xwayland
       └─ session supervisor         Bun: systemd --user/D-Bus activation, restarts the shell
          └─ shell (src/main.tsx)    Bun: menu bar, Dock, sheets, Settings, system services
-            ├─ mirin-metal-host ×N  one per shell surface (layer-shell), draws React with GPUI
+            ├─ mirin-metal-host ×N  one per shell surface (layer-shell), draws React with sumi
             └─ apps/<name>/main.tsx Bun, one process per first-party app
                └─ mirin-metal-host  its window
 systemd --user (D-Bus activated)
@@ -44,7 +44,28 @@ systemd --user
 - **The supervisor** (`src/session.ts`, `src/session/`) tells systemd and D-Bus
   the display, starts `dashi-session.target` (and with it
   `graphical-session.target`, which portals need), and restarts the shell when
-  it crashes.
+  it crashes. When the session is told to end, the first thing it does is ask
+  systemd to stop that target, without waiting (`stopSessionTargetNow`): a
+  logout ends the login's scope and kills what is left of the session before
+  the shell has stopped, and a target left up kept Voice and the portal
+  backend running at the login screen.
+- **Reloading the shell** (`dashi-session reload-shell`, `src/session/reload.ts`)
+  loads a newly installed shell without logging out (decisions.md D1420 to
+  D1427). The supervisor writes its pid to `$XDG_RUNTIME_DIR/dashi-session.pid`
+  (only the session that owns the display) and takes SIGUSR1 as "reload": it
+  stops the shell as at logout (SIGTERM, its process group killed after 3 s)
+  and starts the installed `src/main.tsx` at once. That is not a crash: no
+  pause, no count, no giving up. Apps (their own process groups), their
+  windows and the compositor stay; the shell's own Metal hosts go with it and
+  come back from the installed binary. The command says, one line each, what
+  a reload cannot load, judged by `/proc/<pid>/exe` pointing at a replaced
+  file: "The new compositor loads at the next login." and "Open apps keep the
+  old Metal host until they are reopened."; then it waits up to 10 s for the
+  new shell and names its pid. The supervisor itself (`src/session.ts`,
+  `src/session/`) keeps the code it started with until the next login. The
+  shell logs the build it starts (`dashi-shell: starting (pid …, Dashi
+  <version>)`, from `/usr/share/dashi/VERSION`) and when the menu bar and
+  the Dock first draw, so `dashi.log` shows how long they were missing.
 - **The shell** (`src/main.tsx`) is the desktop's logic: window placement,
   shortcuts, Spaces, the overview's plan, displays, power, network, Bluetooth,
   sound, notifications, accounts, polkit, Flathub, agents. Its UI is React,
@@ -62,13 +83,16 @@ systemd --user
   ask every window to close first and wait for the answers
   (`src/closing-apps.ts`); a hung app is still ended by Force Quit, or by
   going anyway.
-- **Applets** (`docs/applets.md`) installed from Software (its Menu bar applets, the Applet Store folded in) run each in
+- **Applets** (`docs/applets.md`) installed from Packages (its Menu bar applets, the Applet Store folded in) run each in
   bubblewrap with only what their manifest asks for, as systemd user units
   outside the shell's processes, so nothing the compositor trusts the shell
   with reaches them; the shell's launcher (`src/applets/launcher.ts`) starts
   and stops them, and listens on a socket of their own.
 - **dashi-mcp** (`session/dashi-mcp`) bridges an agent's MCP stdio to the
-  session's socket (`$XDG_RUNTIME_DIR/dashi-mcp.sock`); the person at the
+  session's socket (`$XDG_RUNTIME_DIR/dashi-mcp.sock`), which it connects
+  to at the agent's first tool call: `initialize` and `tools/list` it
+  answers itself, so a chat that never uses Dashi never reaches the shell
+  (decisions.md D140); the person at the
   screen consents before an agent sees or does anything. The tools it lists
   are the agents' part of the shell's action registry (`docs/actions.md`).
   Each call runs as that agent (`src/acting.ts`), so a setting it changes
@@ -87,6 +111,16 @@ systemd --user
   agent's cgroup. **dashi-secret-bridge** (a user unit the supervisor starts)
   serves it to apps as the Secret Service and the portal's Secret; without
   the vault, the supervisor starts gnome-keyring as before.
+- **dashi-voice** (`crates/dashi-voice`, `docs/voice.md`) is Dashi's voice:
+  a user service, socket-activated on `$XDG_RUNTIME_DIR/dashi-voice.sock`
+  (`dashi-voice.socket`, wanted by `dashi-session.target`). It hears the
+  microphone only while the shell asks it to (Silero VAD, Parakeet, Whisper)
+  and speaks what the shell gives it (Kokoro), on ONNX Runtime, all on the
+  machine. It has no network: a unit of its own fetches the models when the
+  person turns Voice on. It refuses every caller in an agent's cgroup.
+  The shell's side is `packages/shell/src/voice/` (docs/voice.md, "The
+  shell's side"): the talk key (a key the compositor holds for the shell),
+  the menu bar's chip and captions, Settings › Voice, and `ask_person`.
 - **dashi-agent** (`session/dashi-agent`, `src/agents/sandbox.ts`) runs an
   agent in the agent sandbox, a `dashi-agent-*.scope` with bubblewrap, so it
   can use secrets through Dashi but never read them.
@@ -157,11 +191,21 @@ gnome-keyring. xdg-desktop-portal-gtk is not installed.
   bar, above it, on its Space, without a title bar of its own, and gives it
   the keyboard and the presses the parent would get. With no parent the
   dialog is an ordinary window, opened at once: a question from an app with
-  no window (Access, Account) does not wait in the menu bar.
+  no window (Access, Account) does not wait in the menu bar. Dashi's own
+  apps (Preview's Open, Settings' Add Photo, Calendar's import:
+  `src/shared/portal/file-chooser.ts`) have no handle to give, a Metal
+  window exports none, so they name their window by their process,
+  `dashi:PID`, and the shell finds it: a window of Dashi's own that this
+  process (or its Metal host) draws, the focused one first
+  (`src/portal-host/sheets.ts`, decisions.md D125).
 - **What is the shell's stays the shell's.** Holds (Inhibit) go to the
   shell's `InhibitStore` (`src/inhibit/`), which idle reads: while an app
-  holds, the screens don't blank and the computer doesn't sleep; the
-  battery panel lists the holds with Allow Sleep. The shell also serves
+  holds, the screens don't blank and the computer doesn't sleep; Keep
+  Awake's menu lists the holds with Allow Sleep. Keep Awake itself
+  (`src/keepawake/`) is one more hold, with logind blocks on `idle:sleep`
+  and, for its lid option, `handle-lid-switch`: Dashi then handles the
+  lid (shut with no monitor, it locks and holds the screens dark while the
+  session runs; decisions.md D900–D914). The shell also serves
   `org.freedesktop.ScreenSaver` for apps that skip the portal. A caller
   that leaves the bus (an app that dies, or dashi-portal) lets go of its
   holds; xdg-desktop-portal closes a dead app's Request, and its hold goes
@@ -250,15 +294,55 @@ separate MIT programs, with structured arguments only; it links nothing.
   claimed pid for a Pulse one) and its parents, by itself or by its window;
   else its `application.name`. An app no desktop entry names gets the icon
   its stream names (`application.icon_name`) from the icon theme. Settings'
-  search finds each app by name, at its row in Sound's Apps card. Dashi's own streams (Settings' level meter,
-  the recorder, event sounds) are not rows. One row per app (`rows.ts`);
-  `wpctl set-volume`/`set-mute` on each of its streams, and
-  `pw-metadata <id> target.object <node.name>` to send it to an output
-  (`commands.ts`). WirePlumber remembers each app's volume and mute (per
-  `application.name`); Dashi keeps nothing. The store (`store.ts`) feeds
-  Control Center's Sound page, Settings › Sound, the menu bar's microphone
-  indicator and agents (`get_sound`, `set_app_volume`). On a development
-  run the host is read and never written: changes stay in memory.
+  search finds each app by name, at its row in Sound's Apps card. Dashi's own
+  streams (the level meters, the recorder, event sounds) are not rows. One
+  row per app, its streams the row's parts, and one row per app that
+  records (`rows.ts`). A change to an app is `wpctl set-volume`/`set-mute`
+  on each of its streams, to a stream on it alone, and
+  `pw-metadata <id> target.object <serial> Spa:Id` sends an app's streams
+  to an output, or has them record from an input (`commands.ts`).
+  **WirePlumber remembers; Dashi keeps no table.** Its stream state keys an
+  app by `application.id`, else `application.name`, else `media.name`, and
+  gives what it stored to the app's next stream, after a restart or a new
+  login: the volume and mute whenever they change, and the target only when
+  `target.object` holds the device's object.serial (it stores the device's
+  node.name; a target written as a node.name is carried out but forgotten).
+  What it can't do: remember two streams of one app apart (they share the
+  app's key, so the last one changed wins), or bring an app back to a
+  device that was away when the app started until its next stream. The
+  store (`store.ts`) feeds Control Center's Sound page (the short list),
+  Settings › Sound (the full mixer), the menu bar's microphone indicator
+  and agents (`get_sound`, `set_app_volume`, `set_app_input`). On a
+  development run the host is read and never written: changes stay in
+  memory, Control Center's volume slider included.
+- **The mixer's meters** (`src/sound/stream-meters.ts`, `meter.ts`): a live
+  level per app and, when its row is open, per stream. Each is a
+  `pw-record` pointed at one node by its object.serial (`--target`), read
+  as 8 kHz mono for its loudness and dropped: an app's stream itself when
+  it plays; for an app that records, the device it records from (a
+  recording stream has nothing to listen to). The recorder is told never
+  to fall back or reconnect, so without its target it ends: a meter for an
+  app's sound can never end up on the microphone. It is marked a monitor
+  and kept out of WirePlumber's memory. A meter runs only while a row on
+  screen listens to it; rows on one node share one; 16 run at most. A
+  development run's meters move by themselves.
+
+## Screenshots
+
+A person's capture is the shell's (`src/screenshots/`); the compositor holds
+the screen and writes the file. ⇧❖4 (and Area or Window in ⇧❖5) asks dashi-comp
+to `freeze`: every screen and every window, whole, is kept as it is, and the
+compositor draws that still, with the live overlays and the pointer over it,
+until the shell lets go (`thaw`) or the hold ends by itself (its time, the
+lock, a change of screens, the shell gone: the `thawed` event). The shell's
+selection runs over the still and takes what it chose from it (`capture
+{frozen}`), so an open menu or a hover stays in the picture. ⇧❖3 takes every
+screen from one hold too. Each capture is copied to the clipboard as it is
+saved, and the capture card (`src/screenshots/card/`) shows it in the corner;
+the card's own surface (`dashi.capture-card`) is left out of every hold, so it
+is never in a capture. An agent's capture (`dashi-mcp`) does not hold the
+screen and brings no card. docs/compositor-ipc.md has the requests;
+decisions.md D1520 to D1529.
 
 ## Channels
 
@@ -278,6 +362,7 @@ separate MIT programs, with structured arguments only; it links nothing.
 | shell → permission store | D-Bus session bus: `org.freedesktop.impl.portal.PermissionStore` (Lookup, List, DeletePermission; `Changed`) | `src/privacy/` |
 | shell → screen recorder | wf-recorder, spawned while recording (⇧❖5, `record_screen`); allowed screencopy only then (`screencopy-clients`) | `src/recorder/` |
 | PAM, bridge, shell ↔ vault | `/run/dashi-secretd/socket`, newline JSON; callers checked by uid and cgroup | `docs/secrets.md` |
+| shell ↔ voice | `$XDG_RUNTIME_DIR/dashi-voice.sock`, newline JSON (requests, replies, events); callers checked by uid and cgroup | `docs/voice.md` |
 | app ↔ vault | D-Bus session bus: `org.freedesktop.secrets`, `org.freedesktop.impl.portal.Secret` (dashi-secret-bridge) | `docs/secrets.md` |
 | dashi-agent ↔ shell, token proxy | `$XDG_RUNTIME_DIR/dashi-tokens.sock`, one JSON line each way, held while the agent runs; then the sandbox's CONNECTs on its own `proxy.sock` | `docs/secrets.md` |
 | shell ↔ system | D-Bus (NetworkManager, BlueZ, logind, UPower, polkit, portals) | `src/shared/dbus/` |
@@ -300,6 +385,7 @@ separate MIT programs, with structured arguments only; it links nothing.
 | `/usr/share/xdg-desktop-portal/portals/dashi.portal`, `/usr/share/xdg-desktop-portal/dashi-portals.conf` | `session/` |
 | `/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.dashi.service`, `/usr/lib/systemd/user/dashi-portal.service` | `session/` |
 | `/usr/libexec/dashi/dashi-secretd`, `dashi-secretd-pam`, `dashi-secret-bridge` | `crates/dashi-secretd` |
+| `/usr/libexec/dashi/dashi-voice`, `/usr/lib/systemd/user/dashi-voice.socket`, `dashi-voice.service` | `crates/dashi-voice`, `spin/dashi-voice/` |
 | `/usr/share/dashi/greeter/` | `packages/greeter` (with its `node_modules`) |
 | `/etc/greetd/config.toml` | `spin/dashi-greeter/` |
 | `/usr/bin/dashi-comp` | `crates/dashi-comp` |

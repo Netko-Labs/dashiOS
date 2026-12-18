@@ -6,12 +6,14 @@
  * keeps its name, never a lone ×.
  */
 
+import { SPACE } from "@dashi/ui";
+
 /** A tab's least width: the ×, about eight letters of its name, and the dot's room. */
 export const TAB_MIN = 96;
 /** And its most: two tabs don't stretch across a wide window; the group sits centred. */
 export const TAB_MAX = 260;
 /** The space between two tabs, and before the count. */
-export const TAB_GAP = 4;
+export const TAB_GAP = SPACE.xs;
 /** The count's width ("+5"). */
 export const MORE_WIDTH = 34;
 
@@ -32,7 +34,8 @@ export function fitTabs(count: number, front: number, width: number | null): Str
   if (count <= 0) return { start: 0, end: 0, hidden: 0 };
   if (width === null || count * TAB_MIN + (count - 1) * TAB_GAP <= width) return { start: 0, end: count, hidden: 0 };
   // Each shown tab takes its least width and a gap; the count takes the rest.
-  const shown = Math.min(count - 1, Math.max(1, Math.floor((width - MORE_WIDTH) / (TAB_MIN + TAB_GAP))));
+  // At least the one in front, however narrow; never all of them here (they would have fit above), unless there is only one.
+  const shown = Math.max(1, Math.min(count - 1, Math.floor((width - MORE_WIDTH) / (TAB_MIN + TAB_GAP))));
   const at = Math.min(Math.max(front, 0), count - 1);
   // From the first tab while the one in front is among them; else the one in front ends the run.
   const start = at < shown ? 0 : at - shown + 1;

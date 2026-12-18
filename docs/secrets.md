@@ -246,7 +246,10 @@ unchanged. Before every agent screenshot, every still of a recording, and
 every 400 ms while an agent's recording runs, `src/agents/mask.ts` sets the
 `agent` mask to:
 
-- every consent sheet (the `dashi.agent-consent` layer);
+- every consent sheet (the `dashi.agent-consent` layer), an agent's question
+  (`ask_person`) included: while one waits for the person, the screenshot's
+  words say the grey block is that sheet, theirs to answer
+  (`agents/lib/run/run-screen.ts`, `pictureNote`; decisions.md D696);
 - the vault's windows (Settings while its Passwords pane shows);
 - windows handed to the person ("Your turn") until they press Done;
 - every password field that is showing (AT-SPI, role `PASSWORD_TEXT`, state
@@ -335,7 +338,7 @@ Agent tools (`src/agents/tools/lib/secrets.ts`), carried out by
 | --- | --- | --- |
 | `list_logins {site?}` | Sign in for you | Each saved login's site, account, source, whether it has a code, and whether agents may ask (`ask`/`never`). Never a secret |
 | `pay {ref \| window, site, amount, card?}` | Pay for you | Fills a saved card after dashi-secretd asked the person (finger or password), within the limits (below) |
-| `sign_in {ref \| window, site, account?, submit?}` | Sign in for you | Asks the person which login (the sheet lists every enabled source's, most recently used first, with where each is saved), then types the account (if the user name field is focused), Tab, and the password |
+| `sign_in {ref \| window, site, account?, submit?}` | Sign in for you | Asks the person which login (the sheet lists every enabled source's, most recently used first, with where each is saved), then types the account (if the user name field is focused), Tab, and the password. With `submit` on a browser tab it watches the page after Return (15 s, through Dashi's extension: `browser-extension/src/page/outcome.ts`) and answers `outcome`: `signed-in` (the password field is gone; whether the address changed is said), `wrong` (the site's own error text), `code`, `captcha`, `blocked`, `loading`, `unchanged`; in a window, `unknown` with "take a screenshot". `fill_code` the same, for its code field |
 | `fill_code {ref \| window, site, account?, submit?}` | Sign in for you | Types the login's current TOTP code |
 | `hand_over {window, reason}` | Manage windows and apps | "Your turn: <reason>", Done; the agent waits, the window is blank in its pictures |
 
@@ -476,6 +479,10 @@ The clipboard history's scope, "See your clipboard history"
 (`read_clipboard_history`, docs/actions.md "Scopes"), is never kept either,
 and each call asks the person; copies from password fields, password
 managers and the vault were never kept in the history to begin with.
+
+Letting agents work alone for a set time (docs/actions.md, "Working alone")
+never covers any of this: signing in, codes, the list of logins, paying and
+the clipboard history ask exactly as they do without it.
 
 - **Cards** live in the vault (`save-card`: a Luhn-valid number, MM/YY, a 3
   or 4 digit code, "single use" or not; `cards` lists them by their last

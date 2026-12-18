@@ -2,10 +2,11 @@
  * What apps are keeping the computer awake. A video player asks through the
  * portal's Inhibit (which dashi-portal hands to the shell, portal-host/) or
  * straight through org.freedesktop.ScreenSaver (screensaver.ts); each ask is
- * a hold here, kept until its owner lets go or leaves the bus. The idle
- * policy (idle.ts) reads `blocks` before it blanks the screens or sleeps, and
- * the battery menu shows what is holding (menu.ts), with "Allow Sleep" to
- * ignore the holds there are now.
+ * a hold here, kept until its owner lets go or leaves the bus. Keep Awake
+ * (keepawake/) holds here too while it is on. The idle policy (idle.ts) reads
+ * `blocks` before it blanks the screens or sleeps, and Keep Awake's menu
+ * lists the apps holding (menu.ts), with "Allow Sleep" to ignore the holds
+ * there are now.
  */
 
 import { useSyncExternalStore } from "react";
@@ -38,7 +39,8 @@ export interface Hold {
   since: number;
   /** The person chose "Allow Sleep" while it was held: it no longer counts. */
   ignored: boolean;
-  via: "portal" | "screensaver";
+  /** How it asked: the portal, org.freedesktop.ScreenSaver, or Dashi itself (Keep Awake). */
+  via: "portal" | "screensaver" | "dashi";
 }
 
 export interface HoldRequest {
@@ -89,6 +91,16 @@ export class InhibitStore {
     return id;
   }
 
+  /** Holds a shell before this one kept, taken back with their ids (inhibit/kept.ts); one whose id is taken is left out. */
+  restore(holds: readonly Hold[]): void {
+    const taken = new Set(this.holds.map((hold) => hold.id));
+    const back = holds.filter((hold) => !taken.has(hold.id) && hold.via !== "dashi").map((hold) => ({ ...hold, flags: hold.flags & ALL_FLAGS }));
+    if (back.length === 0) return;
+    const highest = Math.max(...back.map((hold) => hold.id));
+    if (highest >= this.next) this.next = highest >= 0xffffffff ? 1 : highest + 1;
+    this.set([...this.holds, ...back]);
+  }
+
   /** Lets go of a hold; only its owner may. Whether there was one. */
   release(id: number, owner: string): boolean {
     const next = this.holds.filter((hold) => !(hold.id === id && hold.owner === owner));
@@ -116,9 +128,9 @@ export class InhibitStore {
     return this.holds.some((hold) => !hold.ignored && (hold.flags & flag) !== 0);
   }
 
-  /** The holds that keep the screen or the computer awake, oldest first: what the battery menu lists. */
+  /** The apps' holds that keep the screen or the computer awake, oldest first: what Keep Awake's menu lists (never its own). */
   awake(): Hold[] {
-    return this.holds.filter((hold) => !hold.ignored && (hold.flags & (InhibitFlag.idle | InhibitFlag.suspend)) !== 0);
+    return this.holds.filter((hold) => !hold.ignored && hold.via !== "dashi" && (hold.flags & (InhibitFlag.idle | InhibitFlag.suspend)) !== 0);
   }
 
   private set(next: readonly Hold[]): void {
@@ -129,7 +141,7 @@ export class InhibitStore {
 
 let shared: InhibitStore | null = null;
 
-/** The desktop's one store: the portal host and ScreenSaver add to it, idle and the battery menu read it. */
+/** The desktop's one store: the portal host, ScreenSaver and Keep Awake add to it, idle and Keep Awake's menu read it. */
 export function keepAwake(): InhibitStore {
   return (shared ??= new InhibitStore());
 }

@@ -3,6 +3,7 @@
 
 export { isRefusal, type Refusal } from "@dashi/shape";
 export { isInsidePath } from "@dashi/shape/kit";
+export { type AccountWanted, accountsOf, parseAccounts } from "./accounts.ts";
 export { type Appearance, appearance, appearancePath, darkFrom } from "./appearance.ts";
 export {
   type CatalogIndex,
@@ -43,9 +44,11 @@ export {
   type CommandResult,
   type CommandRow,
   checkArgs,
+  isTreeMode,
   parseCommands,
   parseResult,
   parseRows,
+  TREE_MODES,
 } from "./commands.ts";
 export {
   type AppletControl,
@@ -68,10 +71,25 @@ export { type ControlsApi, controlsApi } from "./controls-api.ts";
 export { defineApplet } from "./define.ts";
 export type { AppletDefinition, AppletHandle, CommandAnswer, CommandDefinition, PopoverProps, ViewProps } from "./define-types.ts";
 export {
+  type ChoiceControl,
+  DISPLAYS_BUS,
+  isRange,
+  type Monitor,
+  type MonitorControl,
+  MonitorShape,
+  monitorName,
+  parseDisplays,
+  parseMonitor,
+  type RangeControl,
+} from "./displays.ts";
+export {
   appletDataRoot,
   appletsRoot,
   COMMANDS_CONSENT,
+  carriedChoices,
   consentNames,
+  grantedManifest,
+  grantedNames,
   type InstalledApplet,
   type InstallRecord,
   installFiles,
@@ -114,7 +132,11 @@ export {
   POWER_MODE_PERMISSION,
   parsePermission,
   permissionName,
+  permissionTitle,
+  proxiedHosts,
   REACH,
+  refusedProvider,
+  usesNetwork,
   widens,
 } from "./permissions.ts";
 export { metalHost, type OpenPopover, openPopoverWindow, POPOVER_RADIUS, PopoverGround, type PopoverKeyboard, popoverSurface } from "./popover.tsx";
@@ -129,6 +151,17 @@ export {
   parsePowerAsk,
   parsePowerState,
 } from "./power.ts";
+export {
+  launcherOnly,
+  PREFERENCE_TYPES,
+  type Preference,
+  type PreferenceType,
+  parsePreferences,
+  parseShows,
+  SHOWS,
+  type Shows,
+  showsOf,
+} from "./preferences.ts";
 export {
   APPLET_LIMITS,
   APPLETS_SOCKET,
@@ -146,6 +179,43 @@ export {
   type Stat,
   wireMessage,
 } from "./protocol.ts";
+export { parseScreens, SCREENS_PROTOCOL, type ScreenMode, ScreenModes, wholeHertz } from "./screens.ts";
 export { generateKeys, type KeyPair, parsePublicKey, publicKeyLine, sign, verify } from "./signing/index.ts";
 export { readTar, writeTar } from "./tar.ts";
+export {
+  ACTION_KINDS,
+  type AccountGiven,
+  type ActionKind,
+  applyPatch,
+  diffTrees,
+  ELEMENTS,
+  type ElementType,
+  FIELDS,
+  type FieldType,
+  type FieldValue,
+  fieldValueOf,
+  findNode,
+  isViewType,
+  nodeAt,
+  type PatchOp,
+  type PreferenceValue,
+  parseTree,
+  parseViewMessage,
+  parseWidgetTree,
+  ROOTS,
+  TOAST_STYLES,
+  TONES,
+  type ToastStyle,
+  type Tone,
+  TREE_LIMITS,
+  textProp,
+  toWire,
+  VIEW_PROTOCOL,
+  type ViewEvent,
+  type ViewMessage,
+  type ViewNode,
+  type ViewShellMessage,
+  WIDGET_ROOTS,
+} from "./view/index.ts";
 export { describeWhen, fits, type Machine, parseWhen, type When } from "./when.ts";
+export { type AppletWidget, type AppletWidgetSize, parseWidgets, WIDGET_PRIVACY, WIDGET_SIZES } from "./widgets.ts";

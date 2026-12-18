@@ -2,7 +2,7 @@ import { afterAll, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Caption as UiCaption, Group as UiGroup, Row as UiRow } from "@dashi/ui";
+import { INK_SLIDER, Caption as UiCaption, Group as UiGroup, Row as UiRow } from "@dashi/ui";
 import { type NativeTransport, render, ScrollView } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { INITIAL_REGION, type RegionStore } from "../src/region/store.ts";
@@ -22,7 +22,6 @@ import { AgentsPage } from "../src/setup/lib/pages/agents.tsx";
 import { ExtrasPage } from "../src/setup/lib/pages/extras.tsx";
 import { Caption, Group } from "../src/shared/cards/index.ts";
 import { FlagsStore } from "../src/shared/control-center/flags.ts";
-import { INK_SLIDER } from "../src/shared/controls/ink-slider.tsx";
 import { Nav, type PaneId } from "../src/shared/settings/panes.ts";
 import { settle } from "./support/time.ts";
 
@@ -222,9 +221,9 @@ test("a row's words keep their least width beside a control, so in a narrow wind
 test("the window's least size: the sidebar beside the widest row that can't fold, and a page's title over the tallest hero", () => {
   const widestRow = 8 + PAGE.knob + 12 + PAGE.words + 12 + INK_SLIDER.width + 16;
   // Nothing to spare: at its words' least width a slider's row keeps its height (mirin's taffy fork).
-  expect(SETTINGS_WINDOW.minWidth).toBe(SIDEBAR.width + 2 * PAGE.margin + widestRow);
+  expect(SETTINGS_WINDOW.minWidth).toBe(SIDEBAR.width + 2 * PAGE.sides + widestRow);
   expect(SETTINGS_WINDOW.minWidth).toBe(744);
-  expect(SETTINGS_WINDOW.minHeight).toBeGreaterThanOrEqual(PAGE.title + 207 + PAGE.margin);
+  expect(SETTINGS_WINDOW.minHeight).toBeGreaterThanOrEqual(PAGE.title + 207 + PAGE.sides);
   expect(SETTINGS_WINDOW.minWidth).toBeLessThan(SETTINGS_WINDOW.width);
   expect(SETTINGS_WINDOW.minHeight).toBeLessThan(SETTINGS_WINDOW.height);
 });

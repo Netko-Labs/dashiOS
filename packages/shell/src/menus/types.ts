@@ -4,7 +4,7 @@
  * (controller.ts holds them).
  */
 
-import type { CompositorWindow } from "../compositor/index.ts";
+import type { CompositorWindow, Frame } from "../compositor/index.ts";
 import type { ControlPage } from "../control-center/index.ts";
 import type { DockMenuAction } from "../dock/types.ts";
 import type { Arrange, Tile } from "../layout.ts";
@@ -49,12 +49,16 @@ export type MenuAction =
   | { kind: "edit"; window: number; command: EditCommand }
   /** Tile, fill, center, or back to its own frame (arrange.ts). */
   | { kind: "tile"; window: number; tile: Arrange }
+  /** Put the window on the screen named `screen`, at the same place there (arrange.ts `toScreen`). */
+  | { kind: "move-to-screen"; window: number; screen: string }
   /** Put the window on Desktop `space` (from 0), or on a new one. */
   | { kind: "move-to-space"; window: number; space: number | "new" }
   | { kind: "bring-to-front"; window: number }
   | { kind: "focus"; window: number }
   | { kind: "help" }
   | { kind: "shortcuts" }
+  /** The agents' panel, its list with keys (⌥❖A; agents-panel/). */
+  | { kind: "agents" }
   /** An app's own row: the app is told (app-menus/). */
   | { kind: "app-item"; pid: number; id: string; personOnly?: true };
 
@@ -67,6 +71,8 @@ export type MenuEntry<A = MenuAction> =
       /** Written the Mac way ("⇧❖Z"); only shown, never bound here. */
       keys?: string;
       checked?: boolean;
+      /** It destroys (an app's Move to Trash): red's ink at rest, white on the accent when lit (D1004). */
+      destructive?: true;
       action: A | null;
     };
 
@@ -86,6 +92,8 @@ export interface MenuContext {
   app?: PublishedMenus | null;
   /** The Desktops, by what each is called (spaces/names.ts), and the one that shows; absent without them. `fullscreen` says which are full-screen windows' own (spaces/lib/slots.ts). */
   desktops?: { labels: readonly string[]; current: number; fullscreen?: readonly (number | null)[] };
+  /** The screens with a desktop of their own, named as Displays names them; absent or one, no "Move to" a screen. */
+  screens?: readonly { name: string; label: string; frame: Frame }[];
   /** How the focused window is arranged (arrange.ts): a tile or Fill; absent or null at its own frame. */
   arrangement?: Tile | null;
 }
@@ -105,6 +113,8 @@ export type Popover =
   /** The battery panel (battery/lib/panel.tsx), its right edge at `right` (screen pixels), or where Control Center is when null. */
   | { kind: "battery"; right: number | null }
   | { kind: "notification-center" }
+  /** Keep Awake's menu under its bean (keepawake/panel.tsx), its right edge at `right` (screen points). */
+  | { kind: "keep-awake"; right: number }
   /** The agents' panel under their mark (agents-panel/agents-panel.tsx), its right edge at `right`; `focus` is the run it opened on. */
   | { kind: "agents"; right: number; focus: string | null }
   /** A status item's menu (an extra's or the battery's), its right edge at `right` (screen pixels); `key` says whose. */

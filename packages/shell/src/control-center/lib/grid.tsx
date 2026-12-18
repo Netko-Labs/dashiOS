@@ -8,9 +8,9 @@
  * shown. The tiles' own presses are off meanwhile.
  */
 
-import { type Bounds, Svg, View } from "@mirinjs/metal";
+import { KnobButton, TILE } from "@dashi/ui";
+import { type Bounds, View } from "@mirinjs/metal";
 import { type ReactNode, useRef } from "react";
-import { useControlColors } from "../../shared/controls/palette.ts";
 import { MINUS } from "../glyphs.ts";
 import { frameOf, GRID, gridHeight, type Placed, tileAt } from "../layout.ts";
 import { TileFrame } from "../tiles.tsx";
@@ -28,31 +28,26 @@ export interface EditHandlers {
 /** The "−" on a tile in edit mode: ink, round, 20 across, 5 out from the corner. */
 export const REMOVE_MARK = { size: 20, out: 5 } as const;
 
+/** The "−" glyph on it. */
+const REMOVE_GLYPH = 12;
+
 /** Where a tile's "−" sits in the grid: 5 out from the tile's top left. */
 export function removeMarkAt(frame: { left: number; top: number }): { left: number; top: number } {
   return { left: frame.left - REMOVE_MARK.out, top: frame.top - REMOVE_MARK.out };
 }
 
 function RemoveMark({ id, frame, onRemove }: { id: string; frame: { left: number; top: number }; onRemove: (id: string) => void }) {
-  const colors = useControlColors();
   return (
-    <View
-      testID={`cc-remove:${id}`}
-      onPointer={(event) => event.phase === "up" && onRemove(id)}
-      accessibilityRole="button"
-      accessibilityLabel="Remove"
-      style={{
-        position: "absolute",
-        ...removeMarkAt(frame),
-        width: REMOVE_MARK.size,
-        height: REMOVE_MARK.size,
-        borderRadius: REMOVE_MARK.size / 2,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: colors.text,
-      }}
-    >
-      <Svg markup={MINUS} size={12} color={colors.surface} />
+    <View testID={`cc-remove:${id}`} style={{ position: "absolute", ...removeMarkAt(frame) }}>
+      <KnobButton
+        testID={`cc-remove-button:${id}`}
+        glyph={MINUS}
+        label="Remove"
+        inked
+        size={REMOVE_MARK.size}
+        glyphSize={REMOVE_GLYPH}
+        onPress={() => onRemove(id)}
+      />
     </View>
   );
 }
@@ -95,7 +90,6 @@ export function ControlGrid({
   placed,
   focused,
   editing,
-  radiusOf,
   renderTile,
 }: {
   placed: readonly Placed[];
@@ -103,8 +97,6 @@ export function ControlGrid({
   focused: string | null;
   /** Edit mode's handlers; null outside it. */
   editing: EditHandlers | null;
-  /** A tile's corner radius now (for its ring). */
-  radiusOf: (id: string) => number;
   renderTile: (tile: Placed, frame: { width: number; height: number }) => ReactNode;
 }) {
   const bounds = useRef<Bounds | null>(null);
@@ -117,16 +109,22 @@ export function ControlGrid({
       style={{ position: "relative", height: gridHeight(placed), width: GRID.width - 2 * GRID.padding }}
     >
       {placed.map((tile) => {
-        const frame = frameOf(tile);
+        const frame = frameOf(tile, placed);
         return (
-          <TileFrame key={tile.id} frame={frame} focused={focused === tile.id} radius={radiusOf(tile.id)}>
+          <TileFrame key={tile.id} frame={frame} focused={focused === tile.id} radius={TILE.radius}>
             {renderTile(tile, frame)}
             {editing && <EditCover id={tile.id} placed={placed} origin={() => bounds.current} edit={editing} />}
           </TileFrame>
         );
       })}
       {/* After every tile and ring: the marks are drawn last, so nothing in the grid covers one. */}
-      {editing && placed.map((tile) => <RemoveMark key={`remove:${tile.id}`} id={tile.id} frame={frameOf(tile)} onRemove={editing.onRemove} />)}
+      {editing &&
+        placed.map((tile) => {
+          const frame = frameOf(tile, placed);
+          // Leave a flat slider's heading clear. Its remove mark belongs to the track.
+          const mark = frame.height === TILE.sliderRow ? { ...frame, top: frame.top + TILE.sliderRow - TILE.flatBar } : frame;
+          return <RemoveMark key={`remove:${tile.id}`} id={tile.id} frame={mark} onRemove={editing.onRemove} />;
+        })}
     </View>
   );
 }

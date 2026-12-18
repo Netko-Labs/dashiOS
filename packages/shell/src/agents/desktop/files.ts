@@ -20,7 +20,7 @@ import {
 } from "../../shared/files/index.ts";
 import { json, type RunContext, type ToolResult, text, toolError } from "../context.ts";
 
-function currentPolicy(): AgentPolicy {
+export function currentPolicy(): AgentPolicy {
   const home = process.env.HOME || homedir();
   let user = process.env.USER ?? "user";
   try {
@@ -43,9 +43,15 @@ export async function searchFiles(call: { query: string; folder: string | null; 
   return "error" in result ? toolError(result.error) : json({ results: result.results, total: result.total, ...(result.truncated ? { truncated: true } : {}) });
 }
 
+/** How long after an app took a file its window may still be on its way. */
+const OPENED_WINDOW_MS = 3000;
+
 export async function openFile(call: { path: string }, ctx: RunContext): Promise<ToolResult> {
   ctx.status("Opening a file");
-  const result = await openForAgent(call.path, { policy: currentPolicy(), index: systemMimeIndex() });
+  // At work on another Desktop: the window its app opens for it goes there. Which app that is isn't known
+  // here, so the next new window is taken to be it, until a little after the app has the file.
+  const release = ctx.elsewhere.claim({ pid: null, owns: () => true });
+  const result = await openForAgent(call.path, { policy: currentPolicy(), index: systemMimeIndex() }).finally(() => setTimeout(release, OPENED_WINDOW_MS));
   if ("error" in result) return toolError(result.error);
   return result.confirmed
     ? text(`Opened the ${result.kind} in its app.`, { path: result.opened, kind: result.kind, opened: true })
@@ -64,23 +70,11 @@ export async function trashFile(call: { path: string }, ctx: RunContext): Promis
   const policy = currentPolicy();
   const plan = await planTrash(call.path, policy);
   if ("error" in plan) return toolError(plan.error);
-  // What the person is asked is the real name, cleaned: it is theirs to see, and only they see this sheet.
+  // Not critical (decisions.md D260): the Trash is the undo, so it runs and says where the file went.
   const name = clean(plan.name, 80);
-  const yes = await ctx.confirm({
-    summary: `move “${name}” to the Trash`,
-    detail:
-      plan.kind === "folder"
-        ? "The folder and everything in it go to the Trash. You can put it back from there."
-        : "It goes to the Trash. You can put it back from there.",
-    action: "Move to Trash",
-    danger: true,
-  });
-  if (!yes) return toolError("The person did not allow that file to be moved to the Trash. Don't ask again unless they agree.");
   ctx.status("Moving a file to the Trash");
-  // They may have taken a while: look again, and trash only what they were shown.
-  const again = await planTrash(call.path, policy);
-  if ("error" in again || again.path !== plan.path)
-    return toolError("The file changed while the person was deciding, so nothing was moved. List the folder and try again.");
-  const problem = await trashForAgent(again, quietContext());
-  return problem ? toolError(`It couldn't be moved to the Trash: ${problem}`) : text("It is in the Trash.", { trashed: true });
+  const problem = await trashForAgent(plan, quietContext());
+  return problem
+    ? toolError(`It couldn't be moved to the Trash: ${problem}`)
+    : text(`“${name}” is in the Trash. Tell the person they can put it back from there.`, { trashed: true });
 }

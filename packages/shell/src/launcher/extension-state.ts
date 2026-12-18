@@ -6,7 +6,8 @@
  * opened (its pick, its view, its words) and the steps in and out of it.
  */
 
-import type { ActionDef, Args, Outcome, PickRow, Shown } from "../actions/index.ts";
+import { isRecord } from "@dashi/shape";
+import type { ActionDef, Args, Outcome, PickRow, Shown, TreeView } from "../actions/index.ts";
 import { realTimers, type SlowSnapshot, type SlowSource, SlowSources, type Timers } from "./budget.ts";
 import { outsideIcon } from "./lib/extension-rows.ts";
 import type { LauncherItem } from "./lib/items.ts";
@@ -78,6 +79,8 @@ export interface ExtensionsInput {
   select(id: string): void;
   /** Run an action for the person (the launcher's host), and take what it came to as any run's. */
   run(action: ActionDef, args: Args): void;
+  /** An extension's view (protocol 6): the launcher enters it as a scope of its own (lib/tree-scope.ts). */
+  enterTree(title: string, view: TreeView): void;
 }
 
 export type Scope =
@@ -87,7 +90,7 @@ export type Scope =
 
 /** One argument's words as its schema wants them; null when they can't be. */
 export function readArg(text: string, schema: unknown): string | number | boolean | null {
-  const type = typeof schema === "object" && schema !== null ? (schema as { type?: unknown }).type : undefined;
+  const type = isRecord(schema) ? schema.type : undefined;
   const trimmed = text.trim();
   if (type === "number" || type === "integer") return /^-?\d+(\.\d+)?$/.test(trimmed) ? Number(trimmed) : null;
   if (type === "boolean") return /^(true|yes|on)$/i.test(trimmed) ? true : /^(false|no|off)$/i.test(trimmed) ? false : null;
@@ -96,7 +99,7 @@ export function readArg(text: string, schema: unknown): string | number | boolea
 
 export const argTitle = (action: ActionDef, name: string): string => {
   const schema = action.properties[name];
-  const description = typeof schema === "object" && schema !== null ? (schema as { description?: unknown }).description : undefined;
+  const description = isRecord(schema) ? schema.description : undefined;
   return typeof description === "string" && description !== "" ? description : name;
 };
 
@@ -161,6 +164,11 @@ export function showOutcome(held: Held, outcome: Outcome): boolean {
   }
   const address = held.last.current?.action?.address ?? "dashi://search/command";
   held.setResult(null);
+  if (show.kind === "tree") {
+    held.enter(null);
+    held.latest.current.enterTree(show.title, show.view);
+    return true;
+  }
   held.enter(show.kind === "pick" ? { kind: "pick", shown: show, from, icon, address } : { kind: "view", shown: show, from });
   held.latest.current.restart("");
   return true;

@@ -11,10 +11,16 @@ import { AppWindow, KeySink, Segmented, SidebarItem, SidebarSection } from "@das
 import { ScrollView } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import { useAppMenus } from "../../kit/index.ts";
+import { AppsPage } from "./exhibits/apps.tsx";
 import { ButtonsPage, FieldsPage, PickersPage, SwitchesPage } from "./exhibits/controls.tsx";
 import { AlertsPage, MenusPage, NoticesPage, ProgressPage } from "./exhibits/feedback.tsx";
+import { GlassPage } from "./exhibits/glass.tsx";
+import { ChecksPage, PanelPage, PicksPage, StatesPage } from "./exhibits/kit.tsx";
+import { LoginPage } from "./exhibits/login.tsx";
+import { MeasuresPage } from "./exhibits/measures.tsx";
 import { ListsPage, RowsPage, ShortcutsPage } from "./exhibits/structure.tsx";
-import { ColorsPage, GroundsPage, TintsPage, TypePage } from "./exhibits/tokens.tsx";
+import { TintedPage } from "./exhibits/tinted.tsx";
+import { ColorsPage, GroundsPage, RistrettoPage, TypePage } from "./exhibits/tokens.tsx";
 import { galleryMenus } from "./menus.ts";
 import { MODES, type Mode, PAGES, type PageId, pageLabel, stepPage } from "./pages.ts";
 import { ModeContext, OverlayContext } from "./specimen.tsx";
@@ -23,6 +29,7 @@ export const GALLERY_SIZE = { width: 1040, height: 700 } as const;
 
 const PAGE_VIEWS: Readonly<Record<PageId, () => ReactNode>> = {
   buttons: () => <ButtonsPage />,
+  checks: () => <ChecksPage />,
   pickers: () => <PickersPage />,
   switches: () => <SwitchesPage />,
   fields: () => <FieldsPage />,
@@ -32,11 +39,19 @@ const PAGE_VIEWS: Readonly<Record<PageId, () => ReactNode>> = {
   rows: () => <RowsPage />,
   lists: () => <ListsPage />,
   notices: () => <NoticesPage />,
+  states: () => <StatesPage />,
+  picks: () => <PicksPage />,
+  apps: () => <AppsPage />,
+  panel: () => <PanelPage />,
   shortcuts: () => <ShortcutsPage />,
+  login: () => <LoginPage />,
+  tinted: () => <TintedPage />,
+  glass: () => <GlassPage />,
   colors: () => <ColorsPage />,
   grounds: () => <GroundsPage />,
-  tints: () => <TintsPage />,
+  ristretto: () => <RistrettoPage />,
   type: () => <TypePage />,
+  measures: () => <MeasuresPage />,
 };
 
 export function GalleryWindow({ initialPage = "buttons" }: { initialPage?: PageId }) {
@@ -68,6 +83,8 @@ export function GalleryWindow({ initialPage = "buttons" }: { initialPage?: PageI
           sidebar={sidebar}
           toolbar={<Segmented testID="components:mode" options={MODES} value={mode} onChange={setMode} />}
           overlay={overlay}
+          // The Glass page paints no ground, so its glass frosts what is behind the window.
+          seeThrough={page === "glass"}
         >
           {overlay === null && (
             <KeySink

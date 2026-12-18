@@ -83,6 +83,9 @@ export function actionKind(action: ActionDef): RankKind | null {
       return "menu";
     case "dashi":
       return "command";
+    // Packages' Open on an applet names the applet: a link's, never a row's.
+    case "packages":
+      return null;
     // An agent tool that needs an argument waits for a link to fill it in (the presenter): no row of its own.
     // One that only reads (list_windows, get_settings) answers a model, not a person: no row either;
     // nor one that takes arguments at all (set_volume's level), which a row can't give it.

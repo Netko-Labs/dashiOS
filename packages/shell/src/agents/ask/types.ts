@@ -41,8 +41,8 @@ export interface AskOptions {
   runApproved(action: ActionDef, args: Args, by: { agent: string; task: string }): Promise<Outcome>;
   /** The action at an address, run as the person (Undo). */
   runAsPerson(address: string, args: Args): Promise<Outcome>;
-  /** `input-origin` on the launcher's layer says the person's own hands pressed it. */
-  personPressed(): Promise<boolean>;
+  /** `input-origin` on the launcher's layer says the person's own hands pressed it; a spoken yes counts for the `task` it answered only. */
+  personPressed(task: string): Promise<boolean>;
   settingNow(name: string): ActionState;
   /** Bring a window forward (a "Your turn"). */
   focus(window: number): Promise<void>;
@@ -65,6 +65,8 @@ export interface AnswerStatus {
   /** The models installed here; null when no local model server runs. */
   localModels(): Promise<string[] | null>;
   /** The chat models GPT's key lists, the most capable first; null without a key or an answer. */
+  /** The models the Anthropic key lists; null without a key that answers. */
+  claudeModels(): Promise<string[] | null>;
   gptModels(): Promise<string[] | null>;
   /** Claude Code, Codex and OpenCode: installed or not, and signed in where that's cheap to tell. */
   harnesses(): Promise<HarnessStatus[]>;
@@ -74,6 +76,8 @@ export interface AnswerStatus {
 }
 
 export interface Ask {
+  /** The history on disk: Dashi's assistant keeps what it did by voice there too (agents/assistant/). */
+  history: HistoryLog;
   launcher: LauncherAgents;
   status: AnswerStatus;
   tasks: AskTasks;
@@ -90,8 +94,10 @@ export interface TaskView {
   request: string;
   phase: TaskPhase;
   steps: readonly Step[];
-  /** What the model said besides its calls, on one line. */
+  /** What the model said besides its calls, on one line (a launcher row's). */
   said: string;
+  /** All it said, uncut: what Dashi speaks. Absent where only the row's line is known. */
+  words?: string;
   failure: { kind: AnswerFailure; text: string } | null;
   /** A failed ask that has left "Now" (a while after, or once the launcher closed); still Retry-able from its plan, and in the history. */
   leftNow?: true;

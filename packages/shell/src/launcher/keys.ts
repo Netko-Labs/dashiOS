@@ -54,14 +54,8 @@ export type LauncherCommand =
   | { kind: "tab" }
   /** ← or →, while they are the launcher's (the windows' live pictures). */
   | { kind: "arrow"; to: "left" | "right" }
-  /** ⌥1–9: another harness for the words ("Hand it off"; launcher/lib/agents/handoff-rows.ts). */
-  | { kind: "option-pick"; digit: number }
-  /** ❖⌫ on a run's row: stop it. */
-  | { kind: "stop" }
-  /** ⌫ in an empty field with a context chip on: drop the chip. */
-  | { kind: "backspace" }
-  /** ❖, on the grants card: what it may use, in Settings. */
-  | { kind: "settings" };
+  /** ❖Esc in the conversation: the turn at work stops (lib/talk/). */
+  | { kind: "stop-work" };
 
 const COMMANDS: Readonly<Record<string, LauncherCommand>> = {
   "launcher-actions": { kind: "actions" },
@@ -75,37 +69,28 @@ const COMMANDS: Readonly<Record<string, LauncherCommand>> = {
   "launcher-tab": { kind: "tab" },
   "launcher-right": { kind: "arrow", to: "right" },
   "launcher-left": { kind: "arrow", to: "left" },
-  "launcher-stop": { kind: "stop" },
-  "launcher-backspace": { kind: "backspace" },
-  "launcher-settings": { kind: "settings" },
+  "launcher-stop-work": { kind: "stop-work" },
 };
 
-/** Keys the launcher takes only while they mean something there: elsewhere they are the field's (agents' rows, the grants card). */
+/** Keys the launcher takes only while they mean something there: elsewhere they are the session's. */
 export interface ExtraKeys {
-  /** ⌥1–9, while "Hand it off" lists more than one harness. */
-  option: boolean;
-  /** ❖⌫, while a run's row is selected. */
-  stop: boolean;
-  /** ⌫, while the field is empty and a context chip is on. */
-  backspace: boolean;
-  /** ❖,, on the grants card. */
-  settings: boolean;
+  /** ❖Esc, while the conversation shows a turn at work: it stops that turn, not every agent. */
+  stopWork: boolean;
+  /** An extension's form shows: ⇥, ⇧⇥, Home, End, the page keys and ⌃N ⌃P are its fields' (FORM_KEYS). */
+  form?: boolean;
 }
 
-export const NO_EXTRA_KEYS: ExtraKeys = { option: false, stop: false, backspace: false, settings: false };
+export const NO_EXTRA_KEYS: ExtraKeys = { stopWork: false, form: false };
+
+/** The bindings a form gives back to its fields: ⇥ moves between them, the rest move the caret. */
+const FORM_KEYS = new Set(["launcher-tab", "launcher-first", "launcher-last", "launcher-page-up", "launcher-page-down", "launcher-down", "launcher-up"]);
 
 /** The rules for the extra keys wanted now. */
 export function extraRules(want: ExtraKeys): Rule[] {
-  return [
-    ...(want.option ? Array.from({ length: 9 }, (_, index) => ({ when: `alt+${index + 1}`, bind: `launcher-option-${index + 1}` })) : []),
-    ...(want.stop ? [{ when: "super+BackSpace", bind: "launcher-stop" }] : []),
-    ...(want.backspace ? [{ when: "BackSpace", bind: "launcher-backspace" }] : []),
-    ...(want.settings ? [{ when: "super+comma", bind: "launcher-settings" }] : []),
-  ];
+  return want.stopWork ? [{ when: "super+Escape", bind: "launcher-stop-work" }] : [];
 }
 
-const sameKeys = (a: ExtraKeys, b: ExtraKeys): boolean =>
-  a.option === b.option && a.stop === b.stop && a.backspace === b.backspace && a.settings === b.settings;
+const sameKeys = (a: ExtraKeys, b: ExtraKeys): boolean => a.stopWork === b.stopWork && (a.form ?? false) === (b.form ?? false);
 
 /** ← and → while the pictures want them (pictures.ts `arrowsWanted`). */
 export const ARROW_RULES: Readonly<Record<ArrowsWanted, Rule[]>> = {
@@ -142,10 +127,26 @@ export const LAUNCHER_RULES: Rule[] = [
   ...Array.from({ length: 9 }, (_, index) => ({ when: `super+${index + 1}`, bind: `launcher-pick-${index + 1}` })),
 ];
 
+/**
+ * The session's ⇧ chords that a launcher rule without ⇧ would take (a rule without Shift matches with it held too):
+ * ⇧❖3, ⇧❖4 and ⇧❖5, the screenshot keys, are the session's still, not ❖3–5's picks.
+ */
+const shiftedPast = (keymap: Keymap): Rule[] =>
+  keymap.rules.filter((rule) => rule.when.includes("shift+") && LAUNCHER_RULES.some((own) => own.when === rule.when.replace("shift+", "")));
+
+/** The launcher's rules over `keymap`'s, but for the session's ⇧ chords they would take (`shiftedPast`). */
+export const launcherRulesOver = (keymap: Keymap): Rule[] => [...shiftedPast(keymap), ...LAUNCHER_RULES];
+
 /** The keymap while the launcher is open: its keys first, and every ❖ chord while it records one. */
 export const withLauncher = (keymap: Keymap, recording = false, arrows: ArrowsWanted = "none", extras: ExtraKeys = NO_EXTRA_KEYS): Keymap => ({
   ...keymap,
-  rules: [...(recording ? RECORD_RULES : []), ...ARROW_RULES[arrows], ...extraRules(extras), ...LAUNCHER_RULES, ...keymap.rules],
+  rules: [
+    ...(recording ? RECORD_RULES : []),
+    ...ARROW_RULES[arrows],
+    ...extraRules(extras),
+    ...launcherRulesOver(keymap).filter((rule) => !extras.form || !FORM_KEYS.has(rule.bind ?? "")),
+    ...keymap.rules,
+  ],
 });
 
 /** Where the open launcher hears those keys. */
@@ -225,11 +226,6 @@ export class LauncherKeys {
     const pick = /^launcher-pick-([1-9])$/.exec(name);
     if (pick) {
       this.command({ kind: "pick", digit: Number(pick[1]) });
-      return true;
-    }
-    const option = /^launcher-option-([1-9])$/.exec(name);
-    if (option) {
-      this.command({ kind: "option-pick", digit: Number(option[1]) });
       return true;
     }
     const command = COMMANDS[name];

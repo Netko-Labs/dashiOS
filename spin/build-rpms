@@ -6,7 +6,7 @@
 # out, and the build dependencies the specs name (`sudo dnf builddep spin/rpm/*.spec`, with the pejedev/dashi
 # COPR enabled for libghostty-vt-devel 1.4).
 #
-#   spin/build-rpms [package...|all]   default: dashi dashi-comp dashi-hardware dashi-secretd dashi-greeter dashi-release dashi-live
+#   spin/build-rpms [package...|all]   default: dashi dashi-comp dashi-hardware dashi-secretd dashi-voice dashi-greeter dashi-release dashi-live
 #   all: every spec in spin/rpm (mirin-metal-host from ../mirin's HEAD; dashi-bun
 #   downloads Bun's release, with spectool)
 #
@@ -22,7 +22,7 @@ set -euo pipefail
 
 repo=$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)
 mirin=$(cd -- "$repo/../mirin" && pwd)
-version=0.7.0
+version=0.10.0
 cd "$repo"
 
 if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
@@ -36,7 +36,7 @@ sha=$(git rev-parse --short=7 HEAD)
 stamp() { TZ=UTC git -C "$1" log -1 --format=%cd --date=format-local:%Y%m%d.%H%M%S; }
 snapshot="$version~beta.$(stamp "$repo").$sha"
 packages=("$@")
-[ ${#packages[@]} -gt 0 ] || packages=(dashi dashi-comp dashi-hardware dashi-secretd dashi-greeter dashi-release dashi-live)
+[ ${#packages[@]} -gt 0 ] || packages=(dashi dashi-comp dashi-hardware dashi-secretd dashi-voice dashi-greeter dashi-release dashi-live)
 if [ "${packages[0]}" = all ]; then
   packages=()
   for spec in "$repo"/spin/rpm/*.spec; do packages+=("$(basename "$spec" .spec)"); done
@@ -77,20 +77,25 @@ for dir in "$src"/packages/*/; do
   case $library in "" | shell | greeter) continue ;; esac
   mkdir -p "$modules/@dashi/$library"
   cp -r "$dir/src" "$dir/package.json" "$modules/@dashi/$library/"
-  # A library names mirin by a checkout's path; installed, @mirinjs/metal is beside it in node_modules
-  # (an applet that `dashi-applet new` made from /usr/share/dashi installs @dashi/ui with it).
-  sed -i 's|"file:\.\./\.\./\.\./mirin/packages/mirin-metal"|"file:../../@mirinjs/metal"|' "$modules/@dashi/$library/package.json"
+  # A library names mirin by a checkout's path; installed, @mirinjs/metal and @mirinjs/metal-ui are beside it in
+  # node_modules (an applet that `dashi-applet new` made from /usr/share/dashi installs @dashi/ui with them).
+  sed -i 's|"file:\.\./\.\./\.\./mirin/packages/mirin-\([a-z-]*\)"|"file:../../@mirinjs/\1"|' "$modules/@dashi/$library/package.json"
   [ ! -f "$dir/manifest.schema.json" ] || cp "$dir/manifest.schema.json" "$modules/@dashi/$library/"
 done
-# mirin's @mirinjs/metal, from mirin's HEAD.
+# mirin's @mirinjs/metal, and @mirinjs/metal-ui (the behaviors @dashi/ui is built on), from mirin's HEAD.
 mirin_sha=$(git -C "$mirin" rev-parse --short=7 HEAD)
 if [ -n "$(git -C "$mirin" status --porcelain)" ]; then
   echo "build-rpms: warning: $mirin has uncommitted changes; they are not in the packages (mirin $mirin_sha is)" >&2
 fi
-git -C "$mirin" archive --format=tar --prefix=mirin/ HEAD packages/mirin-metal/src packages/mirin-metal/package.json LICENSE | tar -x -C "$stage"
-mkdir -p "$modules/@mirinjs/metal"
-cp -r "$stage/mirin/packages/mirin-metal/src" "$stage/mirin/packages/mirin-metal/package.json" "$modules/@mirinjs/metal/"
-[ ! -f "$stage/mirin/LICENSE" ] || cp "$stage/mirin/LICENSE" "$modules/@mirinjs/metal/"
+git -C "$mirin" archive --format=tar --prefix=mirin/ HEAD packages/mirin-metal/src packages/mirin-metal/package.json \
+  packages/mirin-metal-ui/src packages/mirin-metal-ui/package.json LICENSE | tar -x -C "$stage"
+for package in metal metal-ui; do
+  mkdir -p "$modules/@mirinjs/$package"
+  cp -r "$stage/mirin/packages/mirin-$package/src" "$stage/mirin/packages/mirin-$package/package.json" "$modules/@mirinjs/$package/"
+  [ ! -f "$stage/mirin/LICENSE" ] || cp "$stage/mirin/LICENSE" "$modules/@mirinjs/$package/"
+done
+# metal-ui names @mirinjs/metal as mirin's own workspace does; installed, it is beside it.
+sed -i 's|"@mirinjs/metal": "workspace:\*"|"@mirinjs/metal": "file:../metal"|' "$modules/@mirinjs/metal-ui/package.json"
 rm -rf "$stage/mirin"
 echo "$mirin_sha" > "$src/vendor/MIRIN_COMMIT"
 # Dashi's browser extension, signed (dashi-helium installs it): the key never
@@ -103,6 +108,12 @@ elif [[ " ${packages[*]} " == *" dashi-helium "* ]]; then
   echo "build-rpms: dashi-helium needs the extension's key at $extension_key (or set DASHI_EXTENSION_KEY)" >&2
   exit 1
 fi
+# Dashi's icons in the installed icon theme (hicolor's PNGs and symbolics), for GTK and Qt apps: drawn from the
+# .dashicon files by resvg, as the Metal host draws them (design.html IC-4; crates/dashi-icons), from this clean tree
+# (its node_modules), into the source's vendor/icons, which the dashi package installs.
+icons_target=${CARGO_TARGET_DIR:-$top/cargo-target}
+CARGO_TARGET_DIR="$icons_target" cargo build --release --locked -p dashi-icons --manifest-path "$repo/Cargo.toml" >/dev/null
+bun "$repo/packages/shell/bin/dashi-icons.ts" bake --out "$src/vendor/icons" --raster "$icons_target/release/dashi-icons-raster"
 tar -C "$stage" -czf "$top/SOURCES/$name.tar.gz" "$name"
 
 # mirin's source, for mirin-metal-host: its HEAD, as Dashi's tree pins it by commit.
@@ -132,9 +143,12 @@ for package in "${packages[@]}"; do
     echo "%global mirin_source $mirin_name"
     cat "$spec"
   } > "$staged"
+  # make and ninja (dashi-llama's C++) take as many jobs as Cargo: unbounded, they ran
+  # one compiler per core and filled the laptop's memory (9 Dec 2026, the host froze).
   rpmbuild -ba "$staged" \
     --define "_topdir $top" \
-    --define "cargo_target ${CARGO_TARGET_DIR:-$top/cargo-target}"
+    --define "cargo_target ${CARGO_TARGET_DIR:-$top/cargo-target}" \
+    --define "_smp_ncpus_max ${BUILD_JOBS:-${CARGO_BUILD_JOBS:-4}}"
 done
 # What this run built, as one set: spin/copr-publish sends exactly these source
 # RPMs, never whatever else the shared SRPMS folder holds.

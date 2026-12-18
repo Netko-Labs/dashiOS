@@ -2,9 +2,13 @@
 // H16 (docs/conventions.md, "Hard rules"): heavy libraries never load at shell
 // start, and the libraries' module count at start has a ceiling.
 //
-// Only modules from node_modules count. Dashi's own modules don't: H2 splits
-// long files, which adds modules without adding code, so a ceiling on them
-// fought the rule beside it (the count is printed, for the curious).
+// Only third-party libraries count: modules from node_modules that are neither
+// Dashi's own packages (@dashi/*) nor mirin's (@mirinjs/*, the sibling
+// checkout Dashi draws with). Both split long files (H2 here, mirin's own
+// 300-line rule there), which adds modules without adding code, so a ceiling
+// on them fought the rule beside it, and mirin's splits moved Dashi's ceiling
+// (decisions.md D2, D865). A heavy library pulled in by either still counts.
+// The whole graph's count is printed, for the curious.
 //
 // Bun bundles the shell's entry (packages/shell/src/main.tsx) with code
 // splitting; the start-up graph is the entry chunk and every chunk it imports
@@ -29,8 +33,11 @@ const CEILING_KEY = "library-modules";
 /** How far under the ceiling the count may fall before the ceiling must come down. */
 export const SLACK = 10;
 
-/** The start-up modules that come from a library, not from Dashi's own source. */
-export const libraryModules = (modules: string[]): string[] => modules.filter((module) => module.includes("node_modules/"));
+/** Dashi's and mirin's own packages, as Bun resolves them (a workspace link or `.bun`'s store): not libraries. */
+const FIRST_PARTY = /node_modules\/(?:\.bun\/[^/]+\/node_modules\/)?@(?:dashi|mirinjs)\//;
+
+/** The start-up modules that come from a third-party library, not from Dashi's or mirin's own source. */
+export const libraryModules = (modules: string[]): string[] => modules.filter((module) => module.includes("node_modules/") && !FIRST_PARTY.test(module));
 
 interface Output {
   entryPoint?: string;
@@ -49,6 +56,9 @@ export async function startupModules(): Promise<string[]> {
       format: "esm",
       splitting: true,
       metafile: true,
+      // As the installed shell runs: without this the count follows the machine's NODE_ENV (the cloud's check has none, and counted React's development files).
+      define: { "process.env.NODE_ENV": '"production"' },
+      jsx: { development: false },
       outdir,
       throw: false,
     });
@@ -91,7 +101,9 @@ export async function checkBootWeight(): Promise<Outcome[]> {
   const problems: string[] = [];
   let kept = ceiling ?? 0;
   if (ceiling === undefined) problems.push(`scripts/lists/boot-weight.txt has no ${CEILING_KEY} line`);
-  else if (modules.length > ceiling) problems.push(`the shell loads ${modules.length} library modules at start, over the ceiling of ${ceiling}`);
+  else if (modules.length > ceiling)
+    // Named, so a machine that counts more (the check in the cloud) says which.
+    problems.push(`the shell loads ${modules.length} library modules at start, over the ceiling of ${ceiling}:\n    ${modules.join("\n    ")}`);
   else if (modules.length < ceiling - SLACK) {
     if (process.argv.includes("--shrink")) kept = modules.length;
     else

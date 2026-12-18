@@ -5,7 +5,7 @@ import type { ExtraMenuRow, MenuBarExtra } from "../../extras/index.ts";
 import { flattenRows } from "./protocol.ts";
 
 /** What the bar draws for an applet. */
-export function appletExtra(key: string, applet: Applet, dev = false): MenuBarExtra {
+export function appletExtra(key: string, applet: Applet, dev = false, program?: string): MenuBarExtra {
   const icon =
     applet.glyph !== undefined
       ? { kind: "glyph" as const, markup: applet.glyph }
@@ -23,6 +23,7 @@ export function appletExtra(key: string, applet: Applet, dev = false): MenuBarEx
     menuOnClick: applet.click === "menu",
     hasMenu: applet.menu.length > 0,
     ...(dev ? { dev: true } : {}),
+    ...(program === undefined ? {} : { program }),
   };
 }
 

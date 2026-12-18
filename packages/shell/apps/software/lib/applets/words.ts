@@ -1,9 +1,10 @@
 /** The applets in words: their categories (and the tile each wears, shared with Flathub's), and the chip a row shows. Pure. */
 
 import type { Category } from "@dashi/applet";
-import { TINTS } from "@dashi/ui";
-import type { AppletStatus } from "../../../../src/shared/applet-store/index.ts";
-import { CATEGORY_GLYPHS, CATEGORY_TINTS, DISCOVER } from "../glyphs.ts";
+import { showsOf } from "@dashi/applet";
+import type { RistrettoName } from "@dashi/ui";
+import type { AppletStatus, StoreApplet } from "../../../../src/shared/applet-store/index.ts";
+import { CATEGORY_COLOURS, CATEGORY_GLYPHS, DISCOVER } from "../glyphs.ts";
 import type { Chip, Operation } from "../model.ts";
 
 export const CATEGORY_LABELS: Readonly<Record<Category, string>> = {
@@ -16,7 +17,7 @@ export const CATEGORY_LABELS: Readonly<Record<Category, string>> = {
   utilities: "Utilities",
 };
 
-/** Each applet category's nearest Flathub one, whose glyph and tint its tile wears, so one category looks the same across the store. */
+/** Each applet category's nearest Flathub one, whose glyph and colour its tile wears, so one category looks the same across the store. */
 const NEAREST: Readonly<Record<Category, string>> = {
   hardware: "System",
   productivity: "Office",
@@ -27,9 +28,9 @@ const NEAREST: Readonly<Record<Category, string>> = {
   utilities: "Utility",
 };
 
-export const tileOf = (id: Category): { glyph: string; tint: string } => {
+export const tileOf = (id: Category): { glyph: string; colour: RistrettoName } => {
   const nearest = NEAREST[id];
-  return { glyph: CATEGORY_GLYPHS[nearest] ?? DISCOVER, tint: CATEGORY_TINTS[nearest] ?? TINTS.goma };
+  return { glyph: CATEGORY_GLYPHS[nearest] ?? DISCOVER, colour: CATEGORY_COLOURS[nearest] ?? "overlay" };
 };
 
 /** What the store says, under the list, of the applets a catalog lists that this Dashi can't read; null when there are none. */
@@ -51,3 +52,9 @@ export function appletChip(status: AppletStatus, operation: Operation | undefine
       return status.good ? { kind: "update", asks } : { kind: "unavailable", detail: "Needs an update" };
   }
 }
+
+/** An add-on that shows in the launcher (its manifest's `shows`, else having commands: @dashi/applet's `showsOf`). */
+export const isExtension = (entry: Pick<StoreApplet, "manifest">): boolean => showsOf(entry.manifest).includes("launcher");
+
+/** An add-on that puts an item in the menu bar. */
+export const inMenuBar = (entry: Pick<StoreApplet, "manifest">): boolean => showsOf(entry.manifest).includes("menu-bar");

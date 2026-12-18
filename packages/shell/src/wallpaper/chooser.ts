@@ -1,23 +1,27 @@
 /**
- * "Add Photo…": the desktop's own file chooser through xdg-desktop-portal
- * (portal/file-chooser.ts), filtered to photos (or videos for a live
- * wallpaper). Where there is no session bus or no portal (a development
- * run), `choose` rejects and System Settings offers a path field instead.
+ * "Add a photo…": the desktop's own file chooser through xdg-desktop-portal
+ * (portal/file-chooser.ts), filtered to photos and videos for a wallpaper
+ * (design.html WP-3), or to photos (an account's picture). Where there is no
+ * session bus or no portal (a development run), `choose` rejects and System
+ * Settings says how to get it back.
  */
 
 import type { DBusConnection } from "../shared/dbus/index.ts";
 import { chooseFile, pathFromUri as fileFromUri, pickedPath as pickedFile } from "../shared/portal/index.ts";
 import { isPhotoPath } from "../shared/settings/index.ts";
 
-/** Picks a photo (or a video for a live wallpaper); null when the person cancelled. */
+/** Picks a photo (or a photo or a video for the wallpaper); null when the person cancelled. */
 export interface PhotoChooser {
-  choose(kind?: "photo" | "video"): Promise<string | null>;
+  choose(kind?: "photo" | "wallpaper"): Promise<string | null>;
 }
+
+const PHOTOS = ["image/png", "image/jpeg", "image/webp"] as const;
+const VIDEOS = ["video/mp4", "video/webm", "video/x-matroska", "video/quicktime"] as const;
 
 /** The portal's title and filter for each kind of file. */
 const DIALOGS = {
-  photo: { title: "Choose a Photo", filter: { name: "Images", types: ["image/png", "image/jpeg"] } },
-  video: { title: "Choose a Video", filter: { name: "Videos", types: ["video/mp4", "video/webm", "video/x-matroska", "video/quicktime"] } },
+  photo: { title: "Choose a Photo", filter: { name: "Images", types: PHOTOS } },
+  wallpaper: { title: "Choose a Photo or a Video", filter: { name: "Photos and videos", types: [...PHOTOS, ...VIDEOS] } },
 } as const;
 
 /** The photo path a `file://` URI names (percent-decoded), or null for anything else. */

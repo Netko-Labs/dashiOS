@@ -35,8 +35,10 @@ describe("args", () => {
       host: "/h",
       files: ["a.txt", "/tmp/b c.txt"],
       recover: null,
+      fresh: false,
     });
-    expect(parseArgs(["--recover", "1-2.json"])).toEqual({ host: null, files: [], recover: "1-2.json" });
+    expect(parseArgs(["--recover", "1-2.json"])).toEqual({ host: null, files: [], recover: "1-2.json", fresh: false });
+    expect(parseArgs(["--new"])).toEqual({ host: null, files: [], recover: null, fresh: true });
     expect(parseArgs(["--", "--odd-name"]).files).toEqual(["--odd-name"]);
     expect(pathFromArg("")).toBeNull();
     expect(pathFromArg("a\0b")).toBeNull();
@@ -46,7 +48,7 @@ describe("args", () => {
   test("another window's command line reads back the same", () => {
     const command = windowCommand({ bun: "/bun", main: "/m.tsx", host: "/host" }, ["--x.txt"]);
     expect(command).toEqual(["/bun", "/m.tsx", "--host", "/host", "--", "--x.txt"]);
-    expect(parseArgs(command.slice(2))).toEqual({ host: "/host", files: ["--x.txt"], recover: null });
+    expect(parseArgs(command.slice(2))).toEqual({ host: "/host", files: ["--x.txt"], recover: null, fresh: false });
     expect(parseArgs(windowCommand({ bun: "/bun", main: "/m.tsx", host: "/host" }, [], "1-2.json").slice(2)).recover).toBe("1-2.json");
   });
 });
@@ -117,7 +119,7 @@ describe("files", () => {
   test("a new file, and a folder that isn't there", () => {
     expect(writeDocument(join(dir, "new.txt"), new TextEncoder().encode("x"))).toBeNull();
     expect(readFileSync(join(dir, "new.txt"), "utf8")).toBe("x");
-    expect(writeDocument(join(dir, "missing", "new.txt"), new Uint8Array())).toBe("That folder doesn't exist.");
+    expect(writeDocument(join(dir, "missing", "new.txt"), new Uint8Array())).toBe("That folder doesn’t exist.");
   });
 
   test("a writable file in a folder that isn't is written in place", () => {
@@ -252,7 +254,10 @@ describe("keeping changes as they are typed", () => {
 
 describe("prefs", () => {
   test("parsing keeps what is valid", () => {
-    expect(parsePrefs('{"monospace":true,"fontSize":16}')).toEqual({ monospace: true, fontSize: 16, lineNumbers: true });
+    expect(parsePrefs('{"monospace":true,"fontSize":16}')).toEqual({ monospace: true, fontSize: 16, lineNumbers: true, tabWidth: 4 });
+    // A tab width outside the list is the default's.
+    expect(parsePrefs('{"tabWidth":8}')).toEqual({ ...DEFAULT_PREFS, tabWidth: 8 });
+    expect(parsePrefs('{"tabWidth":3}')).toEqual(DEFAULT_PREFS);
     expect(parsePrefs('{"lineNumbers":false}')).toEqual({ ...DEFAULT_PREFS, lineNumbers: false });
     expect(parsePrefs('{"monospace":"yes","fontSize":15}')).toEqual(DEFAULT_PREFS);
     expect(parsePrefs("[]")).toEqual(DEFAULT_PREFS);
@@ -270,8 +275,8 @@ describe("prefs", () => {
 
   test("written and read back", () => {
     const path = join(dir, "config", "editor.json");
-    writePrefs({ monospace: true, fontSize: 18, lineNumbers: false }, path);
-    expect(readPrefs(path)).toEqual({ monospace: true, fontSize: 18, lineNumbers: false });
+    writePrefs({ monospace: true, fontSize: 18, lineNumbers: false, tabWidth: 2 }, path);
+    expect(readPrefs(path)).toEqual({ monospace: true, fontSize: 18, lineNumbers: false, tabWidth: 2 });
     expect(readPrefs(join(dir, "none.json"))).toEqual(DEFAULT_PREFS);
   });
 });

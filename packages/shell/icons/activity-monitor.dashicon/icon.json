@@ -1,0 +1,175 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.activity-monitor",
+  "name": "Activity Monitor",
+  "idea": "A chart: flamingo bars on a grid, a pulse line across them.",
+  "system": "v2",
+  "colour": "flamingo",
+  "tile": "milk",
+  "shapes": [
+    {
+      "line": "M140 300H884M140 480H884M140 660H884M140 840H884",
+      "stroke": {
+        "light": "latte",
+        "dark": "grounds"
+      },
+      "weight": 8,
+      "cap": "butt"
+    },
+    {
+      "rect": [190, 610, 286, 860],
+      "corner": 22,
+      "fill": {
+        "light": "flamingo.day@0.8",
+        "dark": "flamingo.night@0.55"
+      }
+    },
+    {
+      "rect": [330, 450, 426, 860],
+      "corner": 22,
+      "fill": {
+        "light": "flamingo.day@0.8",
+        "dark": "flamingo.night@0.55"
+      }
+    },
+    {
+      "rect": [470, 560, 566, 860],
+      "corner": 22,
+      "fill": {
+        "light": "flamingo.day@0.8",
+        "dark": "flamingo.night@0.55"
+      }
+    },
+    {
+      "rect": [610, 360, 706, 860],
+      "corner": 22,
+      "fill": {
+        "light": "flamingo.day@0.8",
+        "dark": "flamingo.night@0.55"
+      }
+    },
+    {
+      "rect": [750, 500, 846, 860],
+      "corner": 22,
+      "fill": {
+        "light": "flamingo.day@0.8",
+        "dark": "flamingo.night@0.55"
+      }
+    },
+    {
+      "line": [[150, 560], [290, 560], [350, 380], [430, 740], [500, 470], [560, 560], [876, 560]],
+      "stroke": {
+        "light": "flamingo.mid",
+        "dark": "flamingo.night"
+      },
+      "weight": 40
+    }
+  ],
+  "sizes": {
+    "32": {
+      "shapes": [
+        {
+          "rect": [6, 19, 9, 27],
+          "corner": 0.6,
+          "fill": {
+            "light": "flamingo.day@0.8",
+            "dark": "flamingo.night@0.55"
+          }
+        },
+        {
+          "rect": [10.25, 14, 13.25, 27],
+          "corner": 0.6,
+          "fill": {
+            "light": "flamingo.day@0.8",
+            "dark": "flamingo.night@0.55"
+          }
+        },
+        {
+          "rect": [14.75, 17.5, 17.75, 27],
+          "corner": 0.6,
+          "fill": {
+            "light": "flamingo.day@0.8",
+            "dark": "flamingo.night@0.55"
+          }
+        },
+        {
+          "rect": [19, 11.25, 22, 27],
+          "corner": 0.6,
+          "fill": {
+            "light": "flamingo.day@0.8",
+            "dark": "flamingo.night@0.55"
+          }
+        },
+        {
+          "rect": [23.5, 15.75, 26.5, 27],
+          "corner": 0.6,
+          "fill": {
+            "light": "flamingo.day@0.8",
+            "dark": "flamingo.night@0.55"
+          }
+        },
+        {
+          "line": [[5, 17.5], [9, 17.5], [11, 12], [13.5, 23], [15.5, 14.75], [17.5, 17.5], [27, 17.5]],
+          "stroke": {
+            "light": "flamingo.mid",
+            "dark": "flamingo.night"
+          },
+          "weight": 1
+        }
+      ]
+    },
+    "16": {
+      "shapes": [
+        {
+          "rect": [3, 9.5, 4.5, 13.5],
+          "corner": 0.3,
+          "fill": {
+            "light": "flamingo.day@0.8",
+            "dark": "flamingo.night@0.55"
+          }
+        },
+        {
+          "rect": [5.25, 7, 6.75, 13.5],
+          "corner": 0.3,
+          "fill": {
+            "light": "flamingo.day@0.8",
+            "dark": "flamingo.night@0.55"
+          }
+        },
+        {
+          "rect": [7.5, 8.75, 9.0, 13.5],
+          "corner": 0.3,
+          "fill": {
+            "light": "flamingo.day@0.8",
+            "dark": "flamingo.night@0.55"
+          }
+        },
+        {
+          "rect": [9.75, 5.5, 11.25, 13.5],
+          "corner": 0.3,
+          "fill": {
+            "light": "flamingo.day@0.8",
+            "dark": "flamingo.night@0.55"
+          }
+        },
+        {
+          "rect": [12, 7.75, 13.5, 13.5],
+          "corner": 0.3,
+          "fill": {
+            "light": "flamingo.day@0.8",
+            "dark": "flamingo.night@0.55"
+          }
+        },
+        {
+          "line": [[2.5, 8.5], [4.5, 8.5], [5.5, 6], [6.75, 11.5], [7.75, 7.25], [8.75, 8.5], [13.5, 8.5]],
+          "stroke": {
+            "light": "flamingo.mid",
+            "dark": "flamingo.night"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

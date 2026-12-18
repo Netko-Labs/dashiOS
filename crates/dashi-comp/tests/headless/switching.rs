@@ -95,7 +95,7 @@ fn a_held_window_goes_along_when_the_space_changes() {
         json!({ "event": "window-space", "window": id, "space": 1 })
     );
     assert_eq!(
-        wait_event(&mut ipc, &mut client, "space"),
+        super::fixtures::bare(wait_event(&mut ipc, &mut client, "space")),
         json!({ "event": "space", "current": 1, "previous": 0, "count": 2 })
     );
     let carried = window_named(&mut ipc, id);

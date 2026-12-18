@@ -1,10 +1,9 @@
 /**
- * Live wallpapers, as policy. Bun decides what shows and when it stands
- * still; dashi-comp draws a shader or plays a video and obeys (IPC
- * `wallpaper`). Whatever it animates is paused with `wallpaper {paused}`
- * while no screen shows it: every screen covered by windows, the session
- * locked, the screens off, or (by default) the machine on battery
- * (pause.ts). The lock screen shows the still wallpaper.
+ * A video wallpaper, as policy. Bun decides what shows and when it stands
+ * still; dashi-comp plays the video and obeys (IPC `wallpaper`). It is
+ * paused with `wallpaper {paused}` while no screen shows it: every screen
+ * covered by windows, the session locked, the screens off, or (by default)
+ * the machine on battery (pause.ts). The lock screen shows it standing still.
  *
  * What it listens to: windows opening, closing, zooming, going full screen,
  * and `person-input` (a drag or a tile ends with the person's hand); a change

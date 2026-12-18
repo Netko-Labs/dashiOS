@@ -1,28 +1,22 @@
 /**
  * The Terminal's colors: its ground and ink, and the 16 ANSI colors programs
- * name (`ls --color`, prompts, `git diff`), a light set and a dark set made
- * from Dashi's ingredients: red from ume, yellow from broth, green from moss,
- * cyan from kombu, magenta from shiso. dashi-term resolves programs' colors
- * through them (the `colors` message); a program can still set its own
- * (OSC 4, 10, 11), and the view draws whatever ground and ink the engine
- * reports. docs/design.html, "Terminal colors", lists them.
+ * name (`ls --color`, prompts, `git diff`): Ristretto's sixteen
+ * (`RISTRETTO_TERMINAL`, D854), the ground white by day and true black by
+ * night, the ink Ristretto's text, the cursor rosewater. dashi-term resolves
+ * programs' colors through them (the `colors` message); a program can still
+ * set its own (OSC 4, 10, 11), and the view draws whatever ground and ink the
+ * engine reports. docs/design.html, "Terminal colours", lists them.
  *
- * Every color a program writes text in is AA (4.5:1) on its ground, except
- * the one that is the ground's own side (white, and bright white, in Light
- * Mode; black in Dark Mode). In Light Mode the bright colors are a step
- * darker, not lighter, so they stay readable.
+ * By day 0 to 7 are the inks (a program's words hold 4.5:1; 7 is a light grey
+ * kept for backgrounds, as is bright 15) and 8 to 15 the Light tones walked
+ * to 3:1; by night 0 to 7 are the Dark tones (0, black, holds 4.47:1 on
+ * black) and the bright eight a step lighter.
  */
 
-import { TRUE_BLACK } from "@dashi/ui";
+import { hexToOklch, oklchToHex, TERMINAL, type TerminalColors } from "@dashi/ui";
 
-export interface TerminalPalette {
-  ground: string;
-  ink: string;
-  /** The cursor: kombu, deep enough in Light Mode and light enough in Dark Mode that the ground's color on it (the letter under a block cursor) is AA. */
-  cursor: string;
-  /** Black, red, green, yellow, blue, magenta, cyan, white, then the bright eight. */
-  ansi: readonly string[];
-}
+/** The colours one appearance draws with (@dashi/ui's TERMINAL set). */
+export type TerminalPalette = TerminalColors;
 
 export const ANSI_NAMES = [
   "black",
@@ -43,54 +37,10 @@ export const ANSI_NAMES = [
   "bright white",
 ] as const;
 
-export const LIGHT_TERMINAL: TerminalPalette = {
-  ground: "#fbfaf7",
-  ink: "#1d1d1f",
-  cursor: "#357a64",
-  ansi: [
-    "#1d1d1f",
-    "#b23a50",
-    "#3d7a2e",
-    "#866000",
-    "#2c5faf",
-    "#6a4fc4",
-    "#22786a",
-    "#d6d3cc",
-    "#636260",
-    "#a8304a",
-    "#336b26",
-    "#755400",
-    "#244f96",
-    "#5a40ae",
-    "#1b665a",
-    "#f3f1ec",
-  ],
-};
+export const LIGHT_TERMINAL: TerminalPalette = TERMINAL.light;
 
-/** Dark is true black: the window's ground and Dashi's 92% ink (TRUE_BLACK in @dashi/ui). */
-export const DARK_TERMINAL: TerminalPalette = {
-  ground: TRUE_BLACK.ground,
-  ink: TRUE_BLACK.ink,
-  cursor: "#5fae95",
-  ansi: [
-    "#3a3a3d",
-    "#f07a8f",
-    "#7fc46a",
-    "#e5b13f",
-    "#6fa3ef",
-    "#a897f0",
-    "#5fbfa6",
-    "#d8d8dc",
-    "#8e8e93",
-    "#ff97a8",
-    "#9cd988",
-    "#f5cd6a",
-    "#93bbf6",
-    "#c2b5f8",
-    "#86d6c0",
-    "#f5f5f7",
-  ],
-};
+/** Dark is true black: the window's ground and Ristretto's text. */
+export const DARK_TERMINAL: TerminalPalette = TERMINAL.dark;
 
 export function terminalPalette(dark: boolean): TerminalPalette {
   return dark ? DARK_TERMINAL : LIGHT_TERMINAL;
@@ -111,4 +61,38 @@ function luminance(hex: string): number {
 export function contrast(a: string, b: string): number {
   const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
   return (light + 0.05) / (dark + 0.05);
+}
+
+/** What a program's words hold on a cell background of its own: CO-6's words. */
+export const LEGIBLE = 4.5;
+
+const HEX = /^#[0-9a-f]{6}$/i;
+const STEP = 0.02;
+const legible = new Map<string, string>();
+
+/** `fg` walked in OKLCH lightness by `step` until it holds `least` on `bg`, or can go no further. */
+function walked(fg: string, bg: string, least: number, step: number): string {
+  const start = hexToOklch(fg);
+  let hex = fg;
+  for (let L = start.L + step; contrast(hex, bg) < least && L >= 0 && L <= 1; L += step) hex = oklchToHex({ ...start, L });
+  return hex;
+}
+
+/**
+ * A program's text on a cell background the program set (ls's setuid files, 37;41: day white on red, 2.4:1), walked
+ * in OKLCH lightness, its hue and chroma kept, until it holds 4.5:1, as a terminal's minimum contrast does: the
+ * smaller move of the two ways that reach it, else the way that comes nearest (decisions.md D1066). Text on the
+ * ground keeps the palette's own colours, which the palette measures (groundSide).
+ */
+export function legibleOn(fg: string, bg: string, least = LEGIBLE): string {
+  if (!HEX.test(fg) || !HEX.test(bg) || contrast(fg, bg) >= least) return fg;
+  const key = `${fg}|${bg}|${least}`;
+  const known = legible.get(key);
+  if (known) return known;
+  const ways = [walked(fg, bg, least, STEP), walked(fg, bg, least, -STEP)];
+  const from = hexToOklch(fg).L;
+  const reaching = ways.filter((way) => contrast(way, bg) >= least).sort((a, b) => Math.abs(hexToOklch(a).L - from) - Math.abs(hexToOklch(b).L - from));
+  const best = reaching[0] ?? ways.sort((a, b) => contrast(b, bg) - contrast(a, bg))[0] ?? fg;
+  legible.set(key, best);
+  return best;
 }

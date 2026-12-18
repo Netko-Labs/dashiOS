@@ -20,10 +20,14 @@ import { type WatchOptions, watchLines } from "../../system/watch.ts";
 import { GraphMap, JsonArrays } from "./lib/graph-map.ts";
 import { type Graph, parseGraph } from "./streams.ts";
 
-/** A burst of updates (a stream starting links several ports) is told once. */
-const SETTLE_MS = 40;
+/**
+ * Timers, in ms: a burst of updates (a stream starting links several ports)
+ * is told once, after `settle`; pw-dump restarts after `restart`, backing off
+ * to `backoff`, and counts as healthy after `healthy`.
+ */
+const TIMING = { settle: 40, restart: 1000, backoff: 5000, healthy: 10_000 } as const;
 
-export const EMPTY_GRAPH: Graph = { streams: [], outputs: [], defaultOutput: null };
+export const EMPTY_GRAPH: Graph = { streams: [], outputs: [], inputs: [], defaultOutput: null };
 
 export type Follow = (onLine: (line: string) => void, onStart: () => void) => () => void;
 
@@ -47,7 +51,13 @@ export interface GraphWatch {
 const followPipeWire =
   (options: Pick<WatchOptions, "which" | "spawn"> = {}): Follow =>
   (onLine, onStart) =>
-    watchLines(["pw-dump", "--monitor", "--no-colors"], onLine, { restartMs: 1000, maxDelayMs: 5000, healthyMs: 10_000, onStart, ...options });
+    watchLines(["pw-dump", "--monitor", "--no-colors"], onLine, {
+      restartMs: TIMING.restart,
+      maxDelayMs: TIMING.backoff,
+      healthyMs: TIMING.healthy,
+      onStart,
+      ...options,
+    });
 
 /** Reads one object whole (`pw-dump <id>`): its text, or null. */
 export type ReadObject = (id: number) => Promise<string | null>;
@@ -61,14 +71,47 @@ export interface PipeWireWatchOptions {
   readObject?: ReadObject;
 }
 
+/**
+ * Reads a metadata object again, whole, after each update to it. Updates are counted: a read that
+ * started before the latest is read again, and one from before pw-dump restarted is dropped.
+ */
+function metadataReader(
+  readObject: ReadObject,
+  watch: { generation(): number; following(): boolean; apply(text: string): void },
+): { updated(id: number): void } {
+  const updates = new Map<number, number>();
+  const reading = new Set<number>();
+  const reread = (id: number): void => {
+    if (reading.has(id)) return;
+    reading.add(id);
+    const seen = updates.get(id) ?? 0;
+    const started = watch.generation();
+    void readObject(id)
+      .catch(() => null)
+      .then((text) => {
+        reading.delete(id);
+        if (started !== watch.generation() || !watch.following()) return;
+        // An update came while reading: what was read may be older than it.
+        if ((updates.get(id) ?? 0) !== seen) {
+          reread(id);
+          return;
+        }
+        if (text !== null) watch.apply(text);
+      });
+  };
+  return {
+    updated(id) {
+      updates.set(id, (updates.get(id) ?? 0) + 1);
+      reread(id);
+    },
+  };
+}
+
 /** The session's one watcher: pw-dump runs from the first listener to the last one's stop. */
 export function pipewireWatch(options: PipeWireWatchOptions = {}): PipeWireWatch {
   const available = options.available ?? Bun.which("pw-dump") !== null;
   const follow = options.follow ?? followPipeWire();
   const readObject = options.readObject ?? readPipeWireObject;
-  /** Each metadata object's updates, counted: a read that started before the latest is read again. */
-  const updates = new Map<number, number>();
-  const reading = new Set<number>();
   /** Counts pw-dump's starts: a read from before a restart is dropped. */
   let generation = 0;
   const listeners = new Set<(objects: PipeWireObjects) => void>();
@@ -85,35 +128,21 @@ export function pipewireWatch(options: PipeWireWatchOptions = {}): PipeWireWatch
       const objects = map.values();
       told = objects;
       for (const listener of [...listeners]) listener(objects);
-    }, SETTLE_MS);
+    }, TIMING.settle);
   };
-  const reread = (id: number): void => {
-    if (reading.has(id)) return;
-    reading.add(id);
-    const seen = updates.get(id) ?? 0;
-    const started = generation;
-    void readObject(id)
-      .catch(() => null)
-      .then((text) => {
-        reading.delete(id);
-        if (started !== generation || stopFollow === null) return;
-        // An update came while reading: what was read may be older than it.
-        if ((updates.get(id) ?? 0) !== seen) {
-          reread(id);
-          return;
-        }
-        if (text !== null && map.apply(text, { whole: true })) tell();
-      });
-  };
+  const metadata = metadataReader(readObject, {
+    generation: () => generation,
+    following: () => stopFollow !== null,
+    apply: (text) => {
+      if (map.apply(text, { whole: true })) tell();
+    },
+  });
   const begin = () => {
     stopFollow = follow(
       (line) => {
         let changed = false;
         for (const array of arrays.push(line)) changed = map.apply(array) || changed;
-        for (const id of map.takeMetadata()) {
-          updates.set(id, (updates.get(id) ?? 0) + 1);
-          reread(id);
-        }
+        for (const id of map.takeMetadata()) metadata.updated(id);
         if (changed) tell();
       },
       () => {

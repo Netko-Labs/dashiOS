@@ -1,12 +1,32 @@
-/** The rows of Network, Bluetooth, Sound, Battery & Power, and Graphics. */
+/** The rows of Network, Bluetooth, Sound, Battery & Power (Keep Awake's group among them), and Graphics. */
 
-import { BATTERY, BLUETOOTH, DISPLAY, GAUGE, GPU, MIC, MIC_OFF, MOON, MUTE, PLUG, REFRESH, VOLUME, WIFI } from "../../../shared/settings/index.ts";
+import { bowlGlyph, HOURGLASS, LAPTOP, TIMER } from "../../../keepawake/glyphs.ts";
+import { KEEP_AWAKE_DEFAULTS } from "../../../keepawake/settings.ts";
+import { BATTERY, BLUETOOTH, DISPLAY, GAUGE, GPU, MENUBAR, MIC, MIC_OFF, MOON, MUTE, PLUG, REFRESH, VOLUME, WIFI } from "../../../shared/settings/index.ts";
 import { BLANK_CHOICES, DEFAULT_BLANK_AFTER, SLEEP_CHOICES } from "../../lib/controls.ts";
 import type { ChoiceOption, RowDef } from "../types.ts";
 import { storedChoice, storedSwitch } from "../values.ts";
 
 export const BLANK_OPTIONS: readonly ChoiceOption[] = BLANK_CHOICES;
 const SLEEP_OPTIONS: readonly ChoiceOption[] = SLEEP_CHOICES;
+
+/** Keep Awake's choices (keepawake/settings.ts): the length it turns on for, the limit shut on battery, where the bar shows it. */
+const KEEP_AWAKE_LENGTHS: readonly ChoiceOption[] = [
+  { value: "hour", label: "For 1 hour" },
+  { value: "two-hours", label: "For 2 hours" },
+  { value: "until-off", label: "Until I turn it off" },
+];
+const KEEP_AWAKE_LIMITS: readonly ChoiceOption[] = [
+  { value: "1h", label: "1 h" },
+  { value: "2h", label: "2 h" },
+  { value: "4h", label: "4 h" },
+  { value: "none", label: "No limit" },
+];
+const KEEP_AWAKE_BAR: readonly ChoiceOption[] = [
+  { value: "always", label: "Always" },
+  { value: "while-on", label: "While on" },
+];
+const KEEP_AWAKE_WORDS = ["keep awake", "caffeine", "coffee", "awake", "stay awake", "no sleep", "insomnia"];
 
 /** When the screens go dark: one setting, shown in Battery & Power and in Lock Screen. */
 export const BLANK_AFTER = storedChoice("idle", "blankAfterSeconds", DEFAULT_BLANK_AFTER, BLANK_OPTIONS);
@@ -43,8 +63,8 @@ export const MACHINE_ROWS = [
     id: "sound/apps",
     title: "Apps",
     name: "App volumes",
-    detail: "Each app's volume, and where it plays.",
-    keywords: ["app volume", "volume mixer", "mixer", "per app volume", "play on", "app output"],
+    detail: "Each app's volume, its streams, and where it plays.",
+    keywords: ["app volume", "volume mixer", "mixer", "per app volume", "play on", "app output", "streams", "tabs", "meter", "level"],
     kind: "value",
   },
   { id: "sound/input-volume", glyph: MIC, title: "Input volume", keywords: ["microphone volume", "mic level", "gain"], kind: "value" },
@@ -61,7 +81,7 @@ export const MACHINE_ROWS = [
     id: "sound/using-microphone",
     title: "Using the microphone",
     name: "Apps using the microphone",
-    keywords: ["microphone in use", "who is recording", "recording", "mic indicator"],
+    keywords: ["microphone in use", "who is recording", "recording", "mic indicator", "record from", "app input", "app microphone"],
     kind: "value",
   },
   {
@@ -102,6 +122,16 @@ export const MACHINE_ROWS = [
     keywords: ["low power mode", "performance", "balanced", "power saver"],
     kind: "choice",
     stack: true,
+  },
+  {
+    id: "battery/lighter-glass",
+    glyph: BATTERY,
+    title: "Lighter glass on battery saver",
+    detail: "Glass shows only the wallpaper, blurred once, never what moves behind it.",
+    keywords: ["glass", "blur", "battery saver", "low power", "transparency"],
+    kind: "switch",
+    value: storedSwitch("appearance", "lighterGlassOnSaver", true),
+    agent: "lighter_glass_on_saver",
   },
   {
     id: "battery/stop-charging",
@@ -180,6 +210,53 @@ export const MACHINE_ROWS = [
     stack: true,
     options: SLEEP_OPTIONS,
     value: storedChoice("idle", "sleepAfterSeconds", 0, SLEEP_OPTIONS),
+  },
+  {
+    id: "battery/keep-awake",
+    glyph: bowlGlyph(true),
+    title: "Keep Awake",
+    detail: "Keeps the screen on and the computer from sleeping, as long as you say",
+    keywords: KEEP_AWAKE_WORDS,
+    kind: "switch",
+  },
+  {
+    id: "battery/keep-awake-length",
+    glyph: TIMER,
+    title: "When you turn it on",
+    name: "Keep Awake's length",
+    keywords: [...KEEP_AWAKE_WORDS, "for an hour", "how long"],
+    kind: "choice",
+    options: KEEP_AWAKE_LENGTHS,
+    value: storedChoice("keepAwake", "length", KEEP_AWAKE_DEFAULTS.length, KEEP_AWAKE_LENGTHS),
+  },
+  {
+    id: "battery/keep-awake-lid",
+    glyph: LAPTOP,
+    title: "Keep working with the lid closed",
+    detail: "The screen locks; apps keep running. Remembered for next time",
+    keywords: [...KEEP_AWAKE_WORDS, "lid", "clamshell", "closed lid"],
+    kind: "switch",
+    value: storedSwitch("keepAwake", "lid", KEEP_AWAKE_DEFAULTS.lid),
+  },
+  {
+    id: "battery/keep-awake-limit",
+    glyph: HOURGLASS,
+    title: "On battery with the lid closed, sleep after",
+    name: "Keep Awake's limit with the lid closed on battery",
+    keywords: [...KEEP_AWAKE_WORDS, "lid", "battery", "time limit"],
+    kind: "choice",
+    options: KEEP_AWAKE_LIMITS,
+    value: storedChoice("keepAwake", "limit", KEEP_AWAKE_DEFAULTS.limit, KEEP_AWAKE_LIMITS),
+  },
+  {
+    id: "battery/keep-awake-bar",
+    glyph: MENUBAR,
+    title: "Show in the menu bar",
+    name: "Show Keep Awake in the menu bar",
+    keywords: [...KEEP_AWAKE_WORDS, "menu bar", "bowl"],
+    kind: "choice",
+    options: KEEP_AWAKE_BAR,
+    value: storedChoice("keepAwake", "bar", KEEP_AWAKE_DEFAULTS.bar, KEEP_AWAKE_BAR),
   },
   { id: "battery/lid", title: "Closing the lid", keywords: ["lid"], kind: "value" },
   { id: "battery/lid-on-power", title: "Closing the lid on power", keywords: ["lid"], kind: "value" },

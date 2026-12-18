@@ -21,13 +21,15 @@ import {
   chooseRadios,
   closeOnLock,
   connectCompositor,
+  followCircumstances,
   guardProcess,
+  hostAssistant,
   Late,
   type LateParts,
-  type OverlayKind,
   Screens,
   Screenshots,
   Services,
+  settingNow,
   sheetOpener,
   startAgentBasics,
   startAgentServer,
@@ -36,10 +38,14 @@ import {
   startBarHolds,
   startBarMenus,
   startBars,
+  startCapsule,
   startCatalog,
   startDesktops,
+  startDictating,
   startGuards,
   startHandoff,
+  startInks,
+  startKeepAwakePiece,
   startKeepingAwake,
   startKeys,
   startLauncher,
@@ -47,7 +53,9 @@ import {
   startLook,
   startMachine,
   startNotices,
+  startOverlays,
   startOverview,
+  startPersonaPiece,
   startPickerAndTray,
   startPrograms,
   startRegistry,
@@ -58,15 +66,20 @@ import {
   startSwitcher,
   startSwitches,
   startSystemStores,
+  startTalking,
 } from "./boot/index.ts";
 import { pickPrimary } from "./menubar/index.ts";
-import { OverlaySlots } from "./overlay-slots.ts";
 import { resolvePinned } from "./shared/apps/index.ts";
+import { createPillHub } from "./shared/pill/index.ts";
 
 const services = new Services();
 const late = new Late<LateParts>();
+// The night build's pieces meet here (docs/night-0.9-contract.md); each reaches it with `late.peek("pill")`.
+late.set("pill", createPillHub());
 
 guardProcess();
+// The overlays' slots, and a spare Metal host so the first menu or sheet shows at once (boot/overlays.tsx).
+const overlays = startOverlays(services, late);
 const apps = resolvePinned();
 const compositor = await connectCompositor();
 // A menu bar goes on every screen, the Dock on the primary one (menubars.ts).
@@ -77,28 +90,39 @@ const primaryScreen = pickPrimary(firstScreens, screens.mainDisplay) ?? undefine
 // The windows, settings.json, the clocks; Spaces and the screens; how things look; where windows go.
 const stores = startStores(services);
 const { settingsStore } = stores;
+startPersonaPiece({ settingsStore, services, late });
+// Talking to Dashi: the talk key, the voice service, the chip in every bar.
+const talking = startTalking({ compositor, settingsStore, services, late });
+startDictating({ compositor, settingsStore, services, late, talking });
 const desktops = await startDesktops({ compositor, settingsStore, screens, services, late });
-const look = startLook(compositor, desktops, stores.dockPrefs, services);
+const look = startLook(compositor, desktops, stores, services);
 const arranging = await startArranging(compositor, desktops, services, late);
 const radios = chooseRadios();
 const overview = startOverview(compositor, desktops.spaces, services, late);
 
 // The machine's state, the lock screen and power, and who may capture or ask for a password.
 const system = startSystemStores(compositor, radios.wifi, look, services);
-const guards = startGuards({ compositor, look, settingsStore, developmentRun: radios.developmentRun, services, late });
+const guards = startGuards({ compositor, look, settingsStore, systemStore: system.system.store, developmentRun: radios.developmentRun, services, late });
+// The lid opening and the person's first input after a pause reach to sign in on the lock (LK-4).
+services.add("lock reach", desktops.lid?.onChange((closed) => !closed && guards.lockScreen?.reach()) ?? (() => {}));
+if (look.idle && guards.lockScreen) {
+  const lock = guards.lockScreen;
+  look.idle.onActive = () => lock.isLocked && lock.reach();
+}
 
 // Agents' groundwork, notifications and what speaks through them, Control Center's switches.
-const basics = startAgentBasics(compositor, services);
+const basics = startAgentBasics(compositor, services, talking.voice);
 const notices = startNotices(compositor, services);
 const { notifications } = notices;
 const screenshots = new Screenshots(compositor, { capture: guards.capture, notifications }, services, late);
 startSpoken({ notifications, toplevels: stores.toplevels, system: system.system, developmentRun: radios.developmentRun, services, late });
-const switches = startSwitches(compositor, { settingsStore, dockPrefs: stores.dockPrefs, notifications, look }, services);
+const switches = startSwitches(compositor, { settingsStore, dockPrefs: stores.dockPrefs, notifications, look, guards }, services);
 const { registryStores } = switches;
+hostAssistant(late, basics.agentUi, basics.passwords.vault.tokens, (name) => settingNow(name, registryStores), notifications.store);
 
 // Force Quit, agents from the launcher and their server, System Settings and the Setup Assistant.
 const settingsApps = startSettingsApps(compositor, system, services, late);
-const handoff = startHandoff({ compositor, settingsStore, agentStore: basics.agentStore, notifications, registryStores, services, late });
+const handoff = startHandoff({ compositor, settingsStore, basics, notifications, registryStores, services, late });
 const agents = late.set(
   "agents",
   startAgentServer({
@@ -127,7 +151,9 @@ const settingsWindows = startSettingsWindows({
   switches,
   passwords: basics.passwords,
   agentStore: basics.agentStore,
+  alone: basics.alone,
   agents,
+  talking,
   settingsApps,
   services,
   late,
@@ -135,6 +161,23 @@ const settingsWindows = startSettingsWindows({
 
 // The apps: the catalog and the Dock's controller, keeping awake, apps' menus and applets, the picker and the tray.
 const catalog = startCatalog({ compositor, apps, stores, desktops, settingsWindows, overview, services, late });
+// Keep Awake: the bean in the bar, its menu, its tile, the lid with nobody to see, the guards (keepawake/).
+const keepAwake = startKeepAwakePiece({
+  compositor,
+  look,
+  desktops,
+  guards,
+  system,
+  stores,
+  notifications,
+  basics,
+  handoff,
+  catalog,
+  settingsWindows,
+  services,
+  late,
+});
+// Keep Awake's hold comes back (a restarted shell) before idle hears what holds (D1491).
 const awake = startKeepingAwake({ compositor, look, arranging, guards, catalog, toplevels: stores.toplevels, services });
 const programs = startPrograms({ compositor, apps, catalog, toplevels: stores.toplevels, screens, services, late });
 startPickerAndTray({ compositor, screens, spaces: desktops.spaces, notifications, extras: programs.extras, services, late });
@@ -145,6 +188,7 @@ const machine = startMachine(machineNeeds);
 const { menus, mixer } = startBarMenus({
   ...machineNeeds,
   machine,
+  keepAwake,
   arranging,
   switches,
   settingsApps,
@@ -162,6 +206,7 @@ startBars({
   look,
   catalog,
   awake,
+  keepAwake,
   programs,
   menus,
   mixer,
@@ -171,13 +216,12 @@ startBars({
   handoff,
   screenshots,
   barTips,
+  talking,
   services,
   late,
 });
 
 // The overlays on demand: the launcher, the shortcut sheet, the switcher; the app menus' shortcuts.
-const overlays = late.set("overlays", new OverlaySlots<OverlayKind>());
-services.add("overlays", () => overlays.closeAll());
 const launcher = startLauncher({
   compositor,
   apps,
@@ -214,6 +258,9 @@ screenshots.registerApp(services);
 const registryNeeds = { compositor, apps, stores, desktops, arranging, system, guards, switches, agents, basics, settingsWindows, catalog, awake, programs };
 const { actions } = startRegistry({ ...registryNeeds, menus, screenshots, launcher, services, late });
 late.set("askAgents", startAskAgents({ compositor, settingsStore, basics, agents, actions, registryStores, services, late }));
+startCapsule({ compositor, talking, look, services, late, settingsStore });
+startInks({ notifications, system: system.system, handoff, services, late, screens });
+followCircumstances({ compositor, sharing: guards.screenCapture, recorder: screenshots.tools?.recorder ?? null, services, late });
 startKeys({
   compositor,
   screens,

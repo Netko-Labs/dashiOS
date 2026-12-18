@@ -10,9 +10,15 @@ mod support {
 }
 
 mod agent;
+mod agent_direct;
+mod decorations;
 mod fixtures;
+mod fresh;
+mod glass;
 mod ipc;
+mod locks;
 mod pointer;
+mod screen_spaces;
 mod screens;
 mod session;
 mod spaces;

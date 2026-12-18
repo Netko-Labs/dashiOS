@@ -13,10 +13,10 @@ import { settle } from "./support/time.ts";
 // button, the error covered the list, and a new source kept the old one's scroll.
 
 test("the furniture gives way before the note: a rail below 800, a narrower list and glyph-only buttons below 640", () => {
-  expect(notesLayout(0)).toEqual({ rail: false, listWidth: LIST_WIDTH, compact: false });
-  expect(notesLayout(980)).toEqual({ rail: false, listWidth: LIST_WIDTH, compact: false });
-  expect(notesLayout(700)).toEqual({ rail: true, listWidth: LIST_WIDTH, compact: false });
-  expect(notesLayout(539)).toEqual({ rail: true, listWidth: LIST_NARROW, compact: true });
+  expect(notesLayout(0)).toEqual({ rail: false, listWidth: LIST_WIDTH });
+  expect(notesLayout(980)).toEqual({ rail: false, listWidth: LIST_WIDTH });
+  expect(notesLayout(700)).toEqual({ rail: true, listWidth: LIST_WIDTH });
+  expect(notesLayout(539)).toEqual({ rail: true, listWidth: LIST_NARROW });
   // At the least size the note still has a column to write in.
   const least = notesLayout(NOTES_MIN_SIZE.width);
   expect(NOTES_MIN_SIZE.width - RAIL_WIDTH - least.listWidth).toBeGreaterThanOrEqual(240);
@@ -27,8 +27,8 @@ test("a notice at the note's foot is never wider than the note's column", () => 
   expect(noticeWidth(1400)).toBe(560);
   // 980: 980 - 200 - 276 = 504 of column, less 8 a side.
   expect(noticeWidth(980)).toBe(488);
-  // 700: the rail; 700 - 56 - 276 = 368.
-  expect(noticeWidth(700)).toBe(352);
+  // 700: the rail; 700 - 76 - 276 = 348.
+  expect(noticeWidth(700)).toBe(332);
   // The least size: the notice's own least width.
   expect(noticeWidth(520)).toBe(240);
 });

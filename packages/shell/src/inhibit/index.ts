@@ -1,3 +1,4 @@
-export { type AllowSleep, keepAwakeEntries } from "./menu.ts";
+export { keepHolds, keptHolds } from "./kept.ts";
+export { type AwakeApp, awakeApps, awakeLines } from "./menu.ts";
 export { SCREENSAVER, SCREENSAVER_PATHS, type ScreenSaverHost, screenSaverInterface } from "./screensaver.ts";
-export { InhibitFlag, InhibitStore, keepAwake } from "./store.ts";
+export { type Hold, InhibitFlag, InhibitStore, keepAwake, useHolds } from "./store.ts";

@@ -1,0 +1,114 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.trash",
+  "name": "Trash",
+  "idea": "An open bin seen a little from above, in overlay: its rim, its dark mouth, its lip and three ribs. Empty.",
+  "system": "v2",
+  "colour": "overlay",
+  "tile": "milk",
+  "shapes": [
+    {
+      "ellipse": [512, 330, 296, 76],
+      "fill": "overlay.tint",
+      "note": "the rim"
+    },
+    {
+      "ellipse": [512, 336, 254, 54],
+      "fill": {
+        "light": "overlay.mid",
+        "dark": "espressoDeep"
+      },
+      "note": "the mouth: you see into it"
+    },
+    {
+      "path": "M216 330C216 371.97 348.52 406 512 406C675.48 406 808 371.97 808 330L734 818Q728 860 686 860H338Q296 860 290 818Z",
+      "fill": {
+        "light": ["overlay.night", "overlay.day"],
+        "dark": ["overlay.night", "overlay.night/day"]
+      },
+      "note": "the bin"
+    },
+    {
+      "line": "M216 330C216 371.97 348.52 406 512 406C675.48 406 808 371.97 808 330",
+      "stroke": "overlay.tint",
+      "weight": 26,
+      "cap": "butt",
+      "note": "the lip's front"
+    },
+    {
+      "line": "M384 470L402 778M512 476V786M640 470L622 778",
+      "stroke": "overlay.tint@0.55",
+      "weight": 30,
+      "note": "three ribs"
+    }
+  ],
+  "sizes": {
+    "32": {
+      "shapes": [
+        {
+          "ellipse": [16, 10.31, 9.25, 2.38],
+          "fill": "overlay.tint"
+        },
+        {
+          "ellipse": [16, 10.5, 7.94, 1.69],
+          "fill": {
+            "light": "overlay.mid",
+            "dark": "espressoDeep"
+          }
+        },
+        {
+          "path": "M6.75 10.31C6.75 11.62 10.89 12.69 16 12.69C21.11 12.69 25.25 11.62 25.25 10.31L22.94 25.56Q22.75 26.88 21.44 26.88L10.56 26.88Q9.25 26.88 9.06 25.56Z",
+          "fill": {
+            "light": ["overlay.night", "overlay.day"],
+            "dark": ["overlay.night", "overlay.night/day"]
+          }
+        },
+        {
+          "line": "M6.75 10.31C6.75 11.62 10.89 12.69 16 12.69C21.11 12.69 25.25 11.62 25.25 10.31",
+          "stroke": "overlay.tint",
+          "weight": 0.75,
+          "cap": "butt"
+        },
+        {
+          "line": "M12 14.75L12.5 24.25M16 14.75V24.5M20 14.75L19.5 24.25",
+          "stroke": "overlay.tint@0.55",
+          "weight": 1
+        }
+      ]
+    },
+    "16": {
+      "shapes": [
+        {
+          "ellipse": [8, 5.16, 4.62, 1.19],
+          "fill": "overlay.tint"
+        },
+        {
+          "ellipse": [8, 5.25, 3.97, 0.84],
+          "fill": {
+            "light": "overlay.mid",
+            "dark": "espressoDeep"
+          }
+        },
+        {
+          "path": "M3.38 5.16C3.38 5.81 5.45 6.34 8 6.34C10.55 6.34 12.62 5.81 12.62 5.16L11.47 12.78Q11.38 13.44 10.72 13.44L5.28 13.44Q4.62 13.44 4.53 12.78Z",
+          "fill": {
+            "light": ["overlay.night", "overlay.day"],
+            "dark": ["overlay.night", "overlay.night/day"]
+          }
+        },
+        {
+          "line": "M3.38 5.16C3.38 5.81 5.45 6.34 8 6.34C10.55 6.34 12.62 5.81 12.62 5.16",
+          "stroke": "overlay.tint",
+          "weight": 0.5,
+          "cap": "butt"
+        },
+        {
+          "line": "M6.75 7.5V12M9.25 7.5V12",
+          "stroke": "overlay.tint@0.55",
+          "weight": 0.75
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

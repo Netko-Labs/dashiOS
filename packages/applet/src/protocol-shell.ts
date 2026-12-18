@@ -1,10 +1,12 @@
 /** The shell → applet direction of the applets channel (protocol.ts): each message the shell sends, and its commands. */
 
-import { maybe, nullable, num, obj, str } from "@dashi/shape";
+import { isRecord, maybe, nullable, num, obj, str } from "@dashi/shape";
 import { isRefusal, typedObject } from "@dashi/shape/kit";
 import { parseControlAction, parseShown } from "./controls.ts";
 import { parsePowerState } from "./power.ts";
 import type { AppletShellMessage } from "./protocol-types.ts";
+import { parseScreens } from "./screens.ts";
+import { parseViewShellMessage } from "./view/wire.ts";
 
 const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 
@@ -21,6 +23,10 @@ export function parseAppletShellMessage(line: string): AppletShellMessage | null
   if (type === "power") {
     const state = parsePowerState(fields);
     return state ? { type: "power", ...state } : null;
+  }
+  if (type === "screens") {
+    const screens = parseScreens(fields);
+    return screens ? { type: "screens", screens } : null;
   }
   if (type === "controls") {
     const shown = parseShown(fields);
@@ -62,15 +68,19 @@ const isArgValue = (value: unknown): value is string | number | boolean =>
 /** The shell's version 3 messages, each about a command run. */
 function parseRunMessage(type: string, fields: Record<string, unknown>, seq: number): AppletShellMessage | null {
   if (type === "dismiss") return { type: "dismiss-view", seq };
+  if (type === "open" || type === "event" || type === "prefs" || type === "accounts") return parseViewShellMessage(type, fields, seq);
   if (type === "run") {
     if (typeof fields.command !== "string") return null;
-    const args = typeof fields.args === "object" && fields.args !== null && !Array.isArray(fields.args) ? (fields.args as Record<string, unknown>) : {};
-    if (!Object.values(args).every(isArgValue)) return null;
+    const args: Record<string, string | number | boolean> = {};
+    for (const [name, value] of Object.entries(isRecord(fields.args) ? fields.args : {})) {
+      if (!isArgValue(value)) return null;
+      args[name] = value;
+    }
     return {
       type: "run",
       seq,
       command: fields.command,
-      args: args as Record<string, string | number | boolean>,
+      args,
       ...(typeof fields.query === "string" ? { query: fields.query } : {}),
       ...(typeof fields.item === "string" ? { item: fields.item } : {}),
     };

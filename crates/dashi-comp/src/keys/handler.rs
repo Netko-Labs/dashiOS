@@ -1,13 +1,14 @@
 //! Every key press goes through here before any client sees it.
 //!
 //! ❖ (Super) is Dashi's: no client ever sees its key; its tap, hold, chord, and
-//! release go to the shell as `super` events (a click with it held lends the
-//! clicked window Super, super_click.rs). Every other key is matched
+//! release go to the shell as `super` events (while a button is down in a
+//! window, that window hears it as Super, super_click.rs). Every other key is matched
 //! against the shell's keymap, on the compositor's own thread so typing never
 //! waits on Bun: a `bind` goes to the shell as a `binding` event, a `send` is
 //! replayed to the focused client as another chord while the key is held, a
 //! `tap` replays chords at once, a `swallow` is dropped. Keys no rule matches
-//! go to the client as they are. A `binding` carries the key's text as
+//! go to the client as they are. A key the shell holds (`held-keys`, held.rs)
+//! comes before all of that: only the shell hears it. A `binding` carries the key's text as
 //! typed, when it has one, so the shell can take typing too (the launcher's
 //! keys between a ❖ tap and its field taking the keyboard), and a tap switches
 //! to the keymap's `afterTap` rules at once, before the shell has heard of it
@@ -40,8 +41,12 @@ pub(crate) struct Keys {
     pub(super) taken: HashMap<Keycode, Taken>,
     /// The snippets' keywords, and what was just typed (snippets.rs).
     pub snippets: super::snippets::Snippets,
-    /// The button of a ❖-click whose client was lent Super until it comes up (super_click.rs).
-    pub(super) lent_super: Option<u32>,
+    /// The keys the shell holds, and which are down (held.rs).
+    pub held: super::held::HeldKeys,
+    /// The button held down in the window that has the keyboard (super_click.rs).
+    pub(super) client_button: Option<u32>,
+    /// That window was told Super is held, and is yet to hear the real modifiers.
+    pub(super) super_lent: bool,
 }
 
 pub(super) enum Taken {
@@ -52,6 +57,10 @@ pub(super) enum Taken {
 
 impl Dashi {
     pub(crate) fn on_key(&mut self, keycode: Keycode, state: KeyState, time: u32) {
+        // A key the shell holds (held.rs) is no one else's, ❖ included: the right ❖ as the talk key opens nothing.
+        if self.on_held_key(keycode, state) {
+            return;
+        }
         if SUPER_KEYCODES.contains(&keycode.raw()) {
             return self.on_super(state);
         }
@@ -89,10 +98,12 @@ impl Dashi {
 
         // Locked: keys go to the lock screen, and nothing else hears them (locked.rs).
         if self.lock.locked {
+            self.note_person_key(&keyboard);
             return self.on_locked_key(&keyboard, keycode, &info, mods, serial, time, mods_changed);
         }
         // A remote desktop or VM with the keyboard gets the keys the keymap would take.
         if self.shortcuts_inhibited() {
+            self.note_person_key(&keyboard);
             return keyboard.input_forward(self, keycode, state, serial, time, mods_changed);
         }
         let app_id = self.focused_app_id();
@@ -120,6 +131,7 @@ impl Dashi {
         }
         match action {
             None => {
+                self.note_person_key(&keyboard);
                 keyboard.input_forward(self, keycode, state, serial, time, mods_changed);
                 self.watch_snippets(&info, mods);
             }
@@ -127,8 +139,22 @@ impl Dashi {
                 self.keys.taken.insert(keycode, Taken::Swallowed);
                 self.emit_binding(name, &info, mods, arms_after_tap);
             }
-            Some(action) => self.replay_action(keycode, &action, info.mods.shift, time),
+            Some(action) => {
+                // What the window gets in the key's place (❖C as Ctrl+C) is the person's press too; a swallowed key is not.
+                if !matches!(action, Action::Swallow) {
+                    self.note_person_key(&keyboard);
+                }
+                self.replay_action(keycode, &action, info.mods.shift, time);
+            }
         }
+    }
+
+    /// The person pressed a key that what has the keyboard is given (session/origin.rs).
+    /// Not noted: a modifier alone, a key the shell holds (the dictation key, ❖), and a chord
+    /// the keymap binds or swallows. None of those is a key in the window, so "the person has
+    /// not typed here since" stays true across them (dictation's Undo, docs/voice.md).
+    fn note_person_key(&mut self, keyboard: &KeyboardHandle<Dashi>) {
+        self.note_person_press(keyboard.current_focus());
     }
 
     /// A key came up: to the client, if the press went there; else what its press left held.

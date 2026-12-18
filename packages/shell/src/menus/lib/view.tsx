@@ -6,11 +6,14 @@
  * Dock's and a window's menus look alike. The pointer or the arrow keys
  * highlight a row; a click, Return or Space chooses it, and from the menu
  * bar ← → go to the next menu (bar-keys.ts). It stays on its screen
- * (place.ts).
+ * (place.ts). It is regular glass, radius 10 (DE-4, RA-1; D782): the
+ * compositor draws its rim and hairline, its rows the vibrant inks, the lit
+ * one the solid accent under onAccent words; where glass is off, the solid
+ * twin with the menu's edge.
  */
 
-import { MENU, MenuLine, MenuRow, menuHeight, type Size, useColors, useSurface } from "@dashi/ui";
-import { ScrollView, View } from "@mirinjs/metal";
+import { CLEAR, Frosted, MENU, MenuLine, MenuRow, menuHeight, SHADOW, type Size, useColors } from "@dashi/ui";
+import { ScrollView, useWindowGlass, View, type ViewStyle } from "@mirinjs/metal";
 import { useState } from "react";
 import { isEnabled, stepHighlight } from "../model.ts";
 import type { MenuEntry } from "../types.ts";
@@ -40,17 +43,7 @@ export function dropdownKey(
   }
 }
 
-export function DropdownMenu<A>({
-  entries,
-  x,
-  above,
-  alignRight = false,
-  room = { width: 0, height: 0 },
-  fromKeys = false,
-  onSide,
-  onChoose,
-  onClose,
-}: {
+interface BarDropdownProps<A> {
   entries: readonly MenuEntry<A>[];
   /** The panel's left edge, in screen pixels (its center with `above`, its right edge with `alignRight`). */
   x: number;
@@ -69,9 +62,39 @@ export function DropdownMenu<A>({
   onSide?: (toward: "left" | "right") => void;
   onChoose: (action: A) => void;
   onClose: () => void;
-}) {
+}
+
+/** The panel: where it was placed, with the menu's edge where the compositor draws none (its width stays, so the rows don't move). */
+function panelStyle(place: ReturnType<typeof placeDropdown>, edge: string): ViewStyle {
+  return {
+    position: "absolute",
+    left: place.left,
+    ...(place.top !== undefined ? { top: place.top } : {}),
+    ...(place.bottom !== undefined ? { bottom: place.bottom } : {}),
+    ...(place.maxHeight !== undefined ? { height: place.maxHeight } : {}),
+    minWidth: DROPDOWN.minWidth,
+    maxWidth: DROPDOWN.maxWidth,
+    flexDirection: "column",
+    borderRadius: MENU.radius,
+    borderWidth: MENU.edge,
+    borderColor: edge,
+    shadow: SHADOW.xl,
+  };
+}
+
+export function BarDropdown<A>({
+  entries,
+  x,
+  above,
+  alignRight = false,
+  room = { width: 0, height: 0 },
+  fromKeys = false,
+  onSide,
+  onChoose,
+  onClose,
+}: BarDropdownProps<A>) {
   const colors = useColors();
-  const surface = useSurface();
+  const glass = useWindowGlass().available;
   const [highlight, setHighlight] = useState<number | null>(() => (fromKeys ? stepHighlight(entries, null, "down") : null));
   // Its width as last drawn (its least until then), to keep it inside the screen.
   const [width, setWidth] = useState<number>(DROPDOWN.minWidth);
@@ -96,6 +119,7 @@ export function DropdownMenu<A>({
         {...(entry.keys ? { keys: entry.keys } : {})}
         ticks={ticks}
         {...(entry.checked !== undefined ? { checked: entry.checked } : {})}
+        {...(entry.destructive ? { destructive: true } : {})}
         disabled={entry.action === null}
         lit={highlight === index}
         onHoverChange={(hovered) => setHighlight((current) => (hovered ? index : current === index ? null : current))}
@@ -105,7 +129,8 @@ export function DropdownMenu<A>({
   );
 
   return (
-    <View
+    <Frosted
+      level="regular"
       occlude
       testID="menu-panel"
       accessibilityRole="menu"
@@ -117,30 +142,13 @@ export function DropdownMenu<A>({
         else if (command?.kind === "choose") choose();
         else if (command?.kind === "side") onSide?.(command.toward);
       }}
-      style={{
-        position: "absolute",
-        left: place.left,
-        ...(place.top !== undefined ? { top: place.top } : {}),
-        ...(place.bottom !== undefined ? { bottom: place.bottom } : {}),
-        ...(place.maxHeight !== undefined ? { height: place.maxHeight } : {}),
-        minWidth: DROPDOWN.minWidth,
-        maxWidth: DROPDOWN.maxWidth,
-        flexDirection: "column",
-        borderRadius: MENU.radius,
-        // Solid, as a window's menu: the window under it never ghosts through its rows (the menu's tint lies on the card ground).
-        backgroundColor: surface.card,
-        borderWidth: MENU.edge,
-        borderColor: colors.menuEdge,
-        shadow: "xl",
-      }}
+      style={panelStyle(place, glass ? CLEAR : colors.menuEdge)}
     >
       <View
         style={{
           ...(place.maxHeight !== undefined ? { flex: 1, minHeight: 0 } : {}),
           flexDirection: "column",
           padding: MENU.padding,
-          borderRadius: MENU.radius - MENU.edge,
-          backgroundColor: colors.menu,
         }}
       >
         {place.maxHeight === undefined ? (
@@ -151,6 +159,6 @@ export function DropdownMenu<A>({
           </ScrollView>
         )}
       </View>
-    </View>
+    </Frosted>
   );
 }

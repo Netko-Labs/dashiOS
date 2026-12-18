@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { isErrno } from "./errno.ts";
 import { categoryOf, INODE_DIRECTORY, kindOf, type MimeIndex, mimeOf, UNKNOWN_TYPE } from "./mime.ts";
 import { checkName, splitName } from "./paths.ts";
-import { SNIFF_LIMIT, sniffType } from "./sniff.ts";
+import { CLAIMED_BY_NAME, SNIFF_LIMIT, sniffType } from "./sniff.ts";
 
 export type ItemKind = "file" | "folder" | "other";
 
@@ -93,14 +93,18 @@ async function linkTargetName(path: string): Promise<string | undefined> {
   }
 }
 
-/** Files whose names say nothing, typed by their first bytes instead (at most `SNIFF_LIMIT` of them). */
+/**
+ * Files whose names say nothing, or claim a type their content must settle (`.ts`), typed by their first bytes
+ * instead (at most `SNIFF_LIMIT` of them).
+ */
 async function sniffUnknown(items: FileItem[]): Promise<FileItem[]> {
-  const unknown = items.filter((item) => item.kind === "file" && item.mime === UNKNOWN_TYPE && item.size > 0).slice(0, SNIFF_LIMIT);
+  const unsure = (item: FileItem): boolean => item.mime === UNKNOWN_TYPE || CLAIMED_BY_NAME.has(item.mime);
+  const unknown = items.filter((item) => item.kind === "file" && unsure(item) && item.size > 0).slice(0, SNIFF_LIMIT);
   if (unknown.length === 0) return items;
   const found = new Map<string, string>();
   await Promise.all(
     unknown.map(async (item) => {
-      const type = await sniffType(item.path);
+      const type = await sniffType(item.path, item.mime === UNKNOWN_TYPE ? undefined : item.mime);
       if (type) found.set(item.path, type);
     }),
   );

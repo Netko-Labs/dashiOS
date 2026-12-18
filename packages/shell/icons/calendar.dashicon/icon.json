@@ -1,0 +1,93 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.calendar",
+  "name": "Calendar",
+  "idea": "A page from a desk calendar: its red header, and today's date, live.",
+  "system": "v2",
+  "colour": "red",
+  "tile": "milk",
+  "shapes": [
+    {
+      "rect": [0, 0, 1024, 364],
+      "fill": {
+        "light": ["red.night", "red.day"],
+        "dark": ["red.night", "red.night/day"]
+      },
+      "note": "the header"
+    },
+    {
+      "rect": [0, 0, 1024, 184],
+      "fill": "white@0.16",
+      "note": "the binding"
+    },
+    {
+      "rect": [352, 200, 672, 264],
+      "corner": "pill",
+      "fill": "white@0.9"
+    },
+    {
+      "date": [512, 850, 320],
+      "stroke": {
+        "light": "espresso",
+        "dark": "foam"
+      },
+      "weight": 84,
+      "note": "today's date, the one numeral (IC2-7)"
+    }
+  ],
+  "sizes": {
+    "32": {
+      "shapes": [
+        {
+          "rect": [0, 0, 32, 11.5],
+          "fill": {
+            "light": ["red.night", "red.day"],
+            "dark": ["red.night", "red.night/day"]
+          }
+        },
+        {
+          "rect": [0, 0, 32, 5.75],
+          "fill": "white@0.16"
+        },
+        {
+          "rect": [11, 6.25, 21, 8.25],
+          "corner": "pill",
+          "fill": "white@0.9"
+        },
+        {
+          "date": [16, 26.5, 10],
+          "stroke": {
+            "light": "espresso",
+            "dark": "foam"
+          },
+          "weight": 2.5
+        }
+      ]
+    },
+    "16": {
+      "shapes": [
+        {
+          "rect": [0, 0, 16, 6],
+          "fill": {
+            "light": ["red.night", "red.day"],
+            "dark": ["red.night", "red.night/day"]
+          }
+        },
+        {
+          "rect": [5.5, 3, 10.5, 4.25],
+          "corner": "pill",
+          "fill": "white@0.9"
+        },
+        {
+          "date": [8, 14, 6.5],
+          "stroke": {
+            "light": "espresso",
+            "dark": "foam"
+          },
+          "weight": 1.25
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

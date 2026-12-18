@@ -35,9 +35,12 @@ export type Call =
   | { name: "list_spaces" }
   | { name: "switch_space"; space: number }
   | { name: "move_window_to_space"; window: number; space: number }
+  /** Work on Space `space` (from 0), a new one, or back on the one that shows. */
+  | { name: "work_in_space"; space: number | "new" | "shown" }
   | { name: "list_notifications"; limit: number }
   | { name: "dismiss_notification"; id: number }
   | { name: "clear_notifications" }
+  | { name: "list_widgets" }
   | { name: "get_settings" }
   /** A row of System Settings agents may change, by its registry name (settings-app/registry/), with a value its schema took. */
   | { name: "set_setting"; setting: string; value: boolean | string | number }
@@ -48,8 +51,11 @@ export type Call =
   | { name: "set_sound_output"; device: string }
   | { name: "set_volume"; target: "output" | "input"; level?: number; muted?: boolean }
   | { name: "set_app_volume"; app: string; level?: number; muted?: boolean; output?: string }
+  | { name: "set_app_input"; app: string; level?: number; muted?: boolean; input?: string }
   | { name: "get_power" }
   | { name: "set_power_profile"; profile: ProfileId }
+  /** Keep Awake for the agent's own work: on for `minutes`, or until its connection ends; off only what it turned on. */
+  | { name: "keep_awake"; on: boolean; minutes?: number }
   | { name: "get_account" }
   | { name: "get_region_settings" }
   | { name: "set_time_zone"; timeZone: string }
@@ -61,11 +67,29 @@ export type Call =
   | { name: "list_folder"; path: string; hidden: boolean; limit: number }
   | { name: "search_files"; query: string; folder: string | null; limit: number }
   | { name: "open_file" | "trash_file"; path: string }
+  | { name: "read_text_file"; path: string; from: number; count: number | null; maxChars: number }
+  | { name: "write_text_file"; path: string; text: string; mode: "create" | "replace" | "append" }
+  | { name: "move_file" | "copy_file"; path: string; to: string; replace: boolean }
+  | { name: "rename_file"; path: string; newName: string; replace: boolean }
   | { name: "list_notes"; folder: string | null; limit: number }
   | { name: "search_notes"; query: string; limit: number }
   | { name: "read_note"; id: string }
   | { name: "create_note"; title: string; body: string; folder: string }
   | { name: "append_to_note"; id: string; text: string }
+  /** A change to a note's text (or none: only `title`), and a new title. */
+  | { name: "edit_note"; id: string; edit: NoteEdit | null; title: string | null }
+  | { name: "delete_note"; id: string }
+  | {
+      name: "edit_event";
+      uid: string;
+      title: string | null;
+      start: string | null;
+      end: string | null;
+      location: string | null;
+      notes: string | null;
+      calendar: string | null;
+    }
+  | { name: "delete_event"; uid: string }
   | { name: "list_calendars" }
   | { name: "list_events"; from: string; to: string; calendar: string | null; limit: number }
   | {
@@ -105,15 +129,48 @@ export type Call =
   | { name: "hand_over"; window: number; reason: string }
   | { name: "pay"; target: SecretTarget; site: string; cents: number; card: string | null }
   | { name: "open_url"; url: string; tab: number | null }
-  | { name: "read_page"; tab: number | null }
-  | { name: "click_element"; ref: number; tab: number | null }
-  | { name: "fill_element"; ref: number; text: string; tab: number | null }
-  | { name: "select_option"; ref: number; value: string; tab: number | null }
+  | { name: "read_page"; tab: number | null; mode: "all" | "main" | "find" | "items"; find: string | null; cursor: number; maxChars: number }
+  /** With `window`, an element read_window numbered in a native window; else one read_page numbered in a tab. */
+  | { name: "click_element"; ref: number; tab: number | null; window: number | null }
+  | { name: "fill_element"; ref: number; text: string; tab: number | null; window: number | null }
+  | { name: "select_option"; ref: number; value: string; tab: number | null; window: number | null }
   | { name: "press"; keys: string; chords: Chord[]; tab: number | null }
-  | { name: "scroll_page"; direction: "down" | "up" | "top" | "bottom"; pages: number; ref: number | null; tab: number | null }
+  | { name: "scroll_page"; direction: "down" | "up" | "top" | "bottom"; pages: number; ref: number | null; tab: number | null; window: number | null }
+  /** A native window as numbered elements (window-tree/): a list's rows from `from` when `list` names one. */
+  | { name: "read_window"; window: number; list: number | null; from: number }
+  | {
+      name: "act_on_element";
+      window: number | null;
+      ref: number;
+      action: "press" | "focus" | "toggle" | "expand" | "collapse" | "increment" | "decrement" | "scroll_into_view";
+    }
+  /** With `window`, `text`, `textGone`, `ref` and `page: "quiet"` are the native window's (window-tree/wait.ts). */
+  | { name: "wait_for"; until: WaitUntil; seconds: number; tab: number | null; window: number | null }
+  | { name: "screenshot_element"; ref: number; tab: number | null }
+  | { name: "click_in_element"; ref: number; x: number; y: number; tab: number | null }
+  | { name: "attach_file"; ref: number; path: string; tab: number | null }
+  | { name: "list_downloads"; limit: number }
   | { name: "list_tabs" }
   | { name: "switch_tab"; tab: number }
-  | { name: "read_clipboard_history"; limit: number };
+  | { name: "close_tab" | "reload_tab" | "go_back" | "go_forward"; tab: number | null }
+  | { name: "read_clipboard_history"; limit: number }
+  | { name: "copy_to_clipboard"; text: string }
+  | { name: "get_work_alone" }
+  | { name: "ask_person"; question: string; seconds: number }
+  | { name: "tell_person"; text: string }
+  | { name: "notify_person"; title: string; text: string };
+
+/** edit_note's change: replace the text that is there once, replace lines (from 1), or insert before a line. */
+export type NoteEdit = { find: string; text: string } | { from: number; to: number; text: string } | { at: number; text: string };
+
+/** What wait_for waits for: one thing on a page, a window, or a file. */
+export type WaitUntil =
+  | { text: string }
+  | { textGone: string }
+  | { ref: number; state: "present" | "enabled" | "gone" }
+  | { page: "loaded" | "quiet" }
+  | { window: string }
+  | { file: string };
 
 /** Where Dashi types a secret: the focused field of a window, or an element of a browser tab. */
 export type SecretTarget = { window: number } | { ref: number; tab: number | null };

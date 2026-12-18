@@ -6,10 +6,10 @@
  * looks like @dashi/ui's tooltips (tooltip.tsx).
  */
 
-import { TOOLTIP_DELAY_MS, useColors } from "@dashi/ui";
+import { RADIUS, SHADOW, SPACE, TOOLTIP_DELAY_MS, TYPE, useColors, useSolidTwin } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import type { OpenOverlay, OverlayHandle } from "../overlay.tsx";
-import { MENU_BAR_HEIGHT } from "../theme.ts";
+import { barHeightNow } from "../theme.ts";
 import type { BarTip } from "./lib/menubar-program-slots.tsx";
 
 /** The surface's height: the tip (22) and room for its shadow. */
@@ -29,26 +29,28 @@ export function tipLeft(x: number, width: number, barWidth: number | undefined):
   return Math.max(MARGIN, Math.min(centered, right));
 }
 
+/** The tip: never glass, the regular material's solid twin, as the kit's tooltip (GL-6, T-1). */
 function Tip({ text }: { text: string }) {
   const colors = useColors();
+  const ground = useSolidTwin("regular");
   return (
-    <View style={{ flex: 1, alignItems: "center", paddingTop: 4 }}>
+    <View style={{ flex: 1, alignItems: "center", paddingTop: SPACE.xs }}>
       <View
         testID="bar-tip"
         style={{
           height: 22,
-          paddingLeft: 8,
-          paddingRight: 8,
-          borderRadius: 5,
+          paddingLeft: SPACE.m,
+          paddingRight: SPACE.m,
+          borderRadius: RADIUS.row,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: colors.menu,
+          backgroundColor: ground,
           borderWidth: 1,
           borderColor: colors.separator,
-          shadow: "sm",
+          shadow: SHADOW.sm,
         }}
       >
-        <Text numberOfLines={1} style={{ fontSize: 12, color: colors.text }}>
+        <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: colors.text }}>
           {text}
         </Text>
       </View>
@@ -91,7 +93,7 @@ export function startBarTips(open: OpenOverlay, delayMs = TOOLTIP_DELAY_MS): Bar
               anchor: ["top", "left"],
               // Not pushed down by the bar's own zone: just under it.
               exclusiveZone: -1,
-              margin: { top: MENU_BAR_HEIGHT, left },
+              margin: { top: barHeightNow(), left },
               keyboard: "none",
               namespace: "dashi.bar-tip",
               ...(tip.output === undefined ? {} : { output: tip.output }),

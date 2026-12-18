@@ -9,7 +9,8 @@
 import type { Compositor, CompositorWindow } from "../../compositor/index.ts";
 import { ONE_SPACE, parseSpaces } from "../model.ts";
 import { spaceLabels } from "../names.ts";
-import type { SpaceNames, SpacesState } from "../types.ts";
+import type { SpaceNames, SpaceRef, SpacesState } from "../types.ts";
+import { Followed } from "./followed.ts";
 import { desktopCount, fitSlots, type Slots } from "./slots.ts";
 
 /** What settings.json says about Spaces (settings/settings.ts). */
@@ -21,9 +22,14 @@ export interface SpacesSettings {
   switchOnActivate: boolean;
   /** A full-screen window gets a Desktop of its own (fullscreen.ts); on when unset. */
   fullscreenDesktop?: boolean;
+  /** Each screen has its own Desktops (rows-state.ts); on when unset. */
+  perScreen?: boolean;
 }
 
-export type SpacesCompositor = Pick<Compositor, "on" | "windows" | "spaces" | "spaceAdd" | "spaceRemove" | "spaceSwitch" | "spaceMove">;
+export type SpacesCompositor = Pick<
+  Compositor,
+  "on" | "windows" | "outputs" | "spaces" | "spaceAdd" | "spaceRemove" | "spaceSwitch" | "spaceMove" | "spaceLayout"
+>;
 
 /** The Desktops as people see them: the Spaces, their given names, and what each is called now. */
 export interface Desktops extends SpacesState {
@@ -43,6 +49,12 @@ export interface Naming {
 }
 
 const same = <T>(a: readonly T[], b: readonly T[]) => a.length === b.length && a.every((each, index) => each === b[index]);
+const sameRows = (a: SpacesState["rows"], b: SpacesState["rows"]) =>
+  a === b ||
+  (a !== undefined &&
+    b !== undefined &&
+    a.length === b.length &&
+    a.every((row, at) => row.screen === b[at]?.screen && row.current === b[at]?.current && same(row.spaces, b[at]?.spaces ?? [])));
 
 export abstract class DesktopsState {
   protected state: Desktops = { ...ONE_SPACE, names: [], labels: ["Desktop 1"], fullscreen: [null] };
@@ -53,14 +65,26 @@ export abstract class DesktopsState {
   protected saved: number | undefined;
   protected applied: SpacesSettings | null = null;
   private readonly listeners = new Set<() => void>();
+  /** The Spaces someone follows through the renumbering (followed.ts). */
+  protected readonly followed = new Followed();
 
   constructor(
+    protected readonly compositor: SpacesCompositor,
     /** Remember how many Spaces there are (settings.json). */
     protected readonly saveCount: (count: number) => void,
     protected readonly naming: Naming,
   ) {}
 
   getSnapshot = (): Desktops => this.state;
+
+  /** Keep hold of Space `index` while Spaces are added and removed around it: `ref.index` is where it is now. */
+  follow(index: number): SpaceRef {
+    return this.followed.follow(index);
+  }
+
+  unfollow(ref: SpaceRef): void {
+    this.followed.unfollow(ref);
+  }
 
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -87,6 +111,7 @@ export abstract class DesktopsState {
     const unchanged =
       next.count === this.state.count &&
       next.current === this.state.current &&
+      sameRows(next.rows, this.state.rows) &&
       same(labels, this.state.labels) &&
       same(next.names, this.state.names) &&
       same(fullscreen, this.state.fullscreen);
@@ -95,12 +120,21 @@ export abstract class DesktopsState {
     for (const listener of this.listeners) listener();
   }
 
+  /** How many Desktops settings.json keeps (rows-state.ts: in each screen's own rows, the most a row has). */
+  protected desktopsToSave(): number {
+    return desktopCount(this.slots);
+  }
+
   protected set(state: SpacesState): void {
     // More or fewer than this made (settings.json edited by hand): new ones at the end are Desktops.
-    if (state.count !== this.slots.length) this.slots = fitSlots(this.slots, state.count);
-    this.publish({ count: state.count, current: state.current });
+    if (state.count !== this.slots.length) {
+      this.slots = fitSlots(this.slots, state.count);
+      // Not a change this made (those renumber what is followed themselves): the last Spaces went.
+      this.followed.fit(state.count);
+    }
+    this.publish({ count: state.count, current: state.current, rows: state.rows });
     // The compositor is the truth while it runs; the file follows it, counting the Desktops only.
-    const desktops = desktopCount(this.slots);
+    const desktops = this.desktopsToSave();
     if (this.applied && desktops !== (this.saved ?? 1)) {
       this.saved = desktops;
       this.saveCount(desktops);

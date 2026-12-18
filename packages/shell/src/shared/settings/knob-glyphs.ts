@@ -15,6 +15,9 @@
 const grid16 = (body: string): string =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 
+/** A puzzle piece: what you added to Dashi (Settings › Extensions; Control Center's applet tiles draw the same). */
+export const PUZZLE = grid16(`<path d="M3 5.5h2.6a1.6 1.6 0 1 1 3 0H11v2.4a1.6 1.6 0 1 1 0 3V13H8.4a1.6 1.6 0 1 0-3 0H3v-2.4a1.6 1.6 0 1 0 0-3z"/>`);
+
 export const DOCK = grid16(
   `<rect x="1.8" y="2.2" width="12.4" height="11.6" rx="2"/><rect x="4.1" y="9.6" width="2.1" height="2.1" rx=".6" fill="#000" stroke="none"/><rect x="6.95" y="9.6" width="2.1" height="2.1" rx=".6" fill="#000" stroke="none"/><rect x="9.8" y="9.6" width="2.1" height="2.1" rx=".6" fill="#000" stroke="none"/>`,
 );
@@ -52,7 +55,10 @@ export const GLOBE = svg(`<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M1
 export const LOCK = svg(`<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>`);
 export const BELL = svg(`<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5h4"/>`);
 export const KEY = svg(`<circle cx="8" cy="14" r="4"/><path d="M11 11l8-8M16 6l2 2"/>`);
-export const SPARK = svg(`<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>`);
+/** The agents' sign on the 24 grid (D1135): the pointer and its fading trail, Dashi's default mark; the sparkle's old name kept (settings-app/glyphs.ts SPARKLE). */
+export const SPARK = svg(
+  `<path d="M10.5 3.2v12.6l3.2-2.6 2.2 4.8 2.1-.95-2.1-4.6h4.1z" fill="#000"/><circle cx="5.3" cy="19.4" r="1.4" fill="#000" stroke="none" fill-opacity=".45"/><circle cx="7.3" cy="15.7" r="1.75" fill="#000" stroke="none" fill-opacity=".7"/>`,
+);
 export const SHIELD = svg(`<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>`);
 export const GRID = svg(
   `<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>`,
@@ -80,6 +86,10 @@ export const RING = svg(`<rect x="4" y="5" width="16" height="14" rx="3"/><rect 
 /** The Dock's and the Desktops' rows. */
 export const DESKTOPS = svg(`<rect x="3" y="6" width="13" height="10" rx="2"/><path d="M8 19h11a2 2 0 0 0 2-2V9"/>`);
 /** A speaker over a microphone: Sound's input. */
+/** Your Dashi: a speech bubble that smiles (the spark is Agents'). */
+export const PERSONA = svg(
+  `<path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 21v-4H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M8.8 10.2c1.2 2 5.2 2 6.4 0"/>`,
+);
 export const MIC = svg(`<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>`);
 /** The microphone, struck through: the input muted. */
 export const MIC_OFF = svg(`<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M4 4l16 16"/>`);
@@ -139,3 +149,11 @@ export const WAVE = svg(`<path d="M3 12h3l2.5-5.5 4 11 4-11L19 12h2"/>`);
 export const ROTATE = svg(`<rect x="9" y="9" width="10" height="11" rx="2"/><path d="M4.5 12V9a4.5 4.5 0 0 1 4.5-4.5h3M10 2.5l2 2-2 2"/>`);
 /** The main display: a screen with its menu bar. */
 export const MENUBAR = svg(`<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 8.5h18"/>`);
+/** A person with open arms: Accessibility (D1164). */
+export const ACCESS = svg(
+  `<circle cx="12" cy="4.6" r="1.9" fill="#000" stroke="none"/><path d="M4.5 8.8l7.5 1.5 7.5-1.5M12 10.3v4.8M12 15.1l-3.5 5.9M12 15.1l3.5 5.9"/>`,
+);
+/** A switch with its marks: Add words and shapes (D1164). */
+export const TOGGLE = svg(
+  `<rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><circle cx="16" cy="12" r="3" fill="#000" stroke="none"/><path d="M7 9.8v4.4"/>`,
+);

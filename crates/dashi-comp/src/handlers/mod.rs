@@ -3,9 +3,10 @@
 
 mod activation;
 mod compositor;
-mod decoration;
+pub(crate) mod decoration;
 mod dmabuf;
 pub(crate) mod inhibit;
+mod layer_keyboard;
 pub(crate) mod layer_regions;
 mod layer_shell;
 pub(crate) mod pointer;

@@ -22,8 +22,9 @@ const Placing = map(
     height: num(),
     position: optional(nullable(PointShape)),
     parent: optional(nullable(num())),
+    pid: optional(nullable(num())),
   }),
-  ({ id, appId, title, width, height, position, parent }) => ({
+  ({ id, appId, title, width, height, position, parent, pid }) => ({
     id,
     appId: appId ?? "",
     title: title ?? "",
@@ -31,6 +32,7 @@ const Placing = map(
     height,
     ...(position ? { position: { x: position.x, y: position.y } } : {}),
     ...(parent !== undefined && parent !== null && Number.isInteger(parent) && parent > 0 ? { parent } : {}),
+    ...(pid !== undefined && pid !== null && Number.isInteger(pid) && pid > 0 ? { pid } : {}),
   }),
 );
 export type Placing = Infer<typeof Placing>;
@@ -63,7 +65,11 @@ const onlyTrue = map(optional(nullable(bool())), (on) => on === true);
 
 const EVENTS = {
   "window-opened": loose({ window: WindowShape }),
-  "window-closed": loose({ id: num() }),
+  "window-closed": map(loose({ id: num(), frame: optional(nullable(FrameShape)), fullscreen: onlyTrue }), ({ id, frame, fullscreen }) => ({
+    id,
+    ...(frame ? { frame } : {}),
+    ...(fullscreen ? { fullscreen: true as const } : {}),
+  })),
   shortcut: loose({ name: str() }),
   binding: Binding,
   super: loose({ phase: literal("tap", "hold", "chord", "up") }),
@@ -79,9 +85,12 @@ const EVENTS = {
   "window-attention": loose({ window: num() }),
   "outputs-changed": loose({}),
   "gpus-changed": loose({}),
+  pointers: loose({ touchpad: bool(), mouse: bool() }),
   "session-changed": loose({}),
   lock: loose({ locked: bool() }),
+  thawed: loose({ id: num(), reason: literal("timeout", "lock", "screens", "replaced") }),
   "screen-capture": loose({ active: bool() }),
+  "glass-tone": loose({ namespace: str(), tone: str() }),
   "person-input": loose({ window: maybeWindow }),
   overview: loose({ active: bool() }),
   "overview-pick": loose({ window: maybeWindow }),
@@ -89,7 +98,14 @@ const EVENTS = {
   "overview-drag": loose({ window: num(), x: num(), y: num() }),
   "overview-drop": loose({ window: num(), x: num(), y: num() }),
   "edge-hold": loose({ edge: literal("left", "right", "top", "bottom"), output: str(), window: num(), count: num(), preview: onlyTrue }),
-  space: loose({ current: num(), previous: num(), count: num() }),
+  space: loose({
+    current: num(),
+    previous: num(),
+    count: num(),
+    /** Each screen's own row, or the shared one (0.20, D1640); `screen`, the row that changed. */
+    rows: optional(lenientList(loose({ screen: nullable(str()), spaces: lenientList(num()), current: num() }))),
+    screen: optional(str()),
+  }),
   "window-space": loose({ window: num(), space: num() }),
   "window-state": loose({ window: num(), state: WindowStateShape }),
   gesture: Gesture,
@@ -112,6 +128,7 @@ const EVENTS = {
     ...(x11 === true ? { x11: true as const } : {}),
   })),
   snippet: loose({ keyword: str(), window: num() }),
+  "held-key": loose({ name: str(), down: bool(), chord: optional(bool()), tap: optional(bool()) }),
 };
 
 /** One event, by its name. */

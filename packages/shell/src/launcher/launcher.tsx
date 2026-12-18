@@ -18,7 +18,7 @@
  *   place: the chip names it, typing filters, Esc goes back.
  * - Space on a setting with a switch flips it; Enter opens Settings there.
  * - A sum is the first row: Enter copies it, and it says so in place.
- * - Nothing found offers Did you mean, Search files, and Find in Software.
+ * - Nothing found offers Did you mean, Search files, and Find in Packages.
  * - With nothing typed: Recent, else a few things to try, then All apps.
  * - → on a row with windows shows them live under it; ← → pick, ↩ switches (launcher/pictures.ts).
  * - Type and rows grow with the text size (launcher/lib/measures.ts); a screen reader hears the field,
@@ -27,23 +27,22 @@
  *   narrows the panel to its rows behind a chip; Esc leaves it.
  */
 
-import { useColors } from "@dashi/ui";
+import { Frosted, SHADOW, useColors } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
-import { harnessGlyph } from "../agents/index.ts";
 import { fieldAccess } from "./access.ts";
-import { ContextChips } from "./lib/agents/handoff-views.tsx";
-import { agentField } from "./lib/agents/task-mode.tsx";
 import { useCommands, useExtraKeys } from "./lib/commands.ts";
-import { Field } from "./lib/field.tsx";
+import { FieldRow } from "./lib/field.tsx";
 import { drawnSections, listFor } from "./lib/list.tsx";
-import { PANEL, SURFACE, useMeasures } from "./lib/measures.ts";
+import { PANEL, SURFACE, SurfaceHeight, useMeasures } from "./lib/measures.ts";
 import { chipFor, hintsOf, modeLists, placeholderOf } from "./lib/mode.ts";
+import { TalkPanel } from "./lib/talk/panel.tsx";
 import { useActs } from "./lib/use-acts.ts";
 import { useLauncherState, useSearch } from "./lib/use-search.ts";
+import { LAUNCHER_TOP } from "./place.ts";
 import type { LauncherProps } from "./props.ts";
 
 /** The surface, and the measures of the panel on it at text size 1 (docs/design.html LA-1, TY-1, RA-1: the launcher's row; launcher/lib/measures.ts). */
-export const LAUNCHER = { ...SURFACE, top: 120, field: 48, fieldText: 17, radius: PANEL.radius, padding: PANEL.padding } as const;
+export const LAUNCHER = { ...SURFACE, top: LAUNCHER_TOP, field: 48, fieldText: 17, radius: PANEL.radius, padding: PANEL.padding } as const;
 
 /**
  * The launcher: its state and search (launcher/lib/use-search.ts), what each mode lists and shows in the field
@@ -51,68 +50,84 @@ export const LAUNCHER = { ...SURFACE, top: 120, field: 48, fieldText: 17, radius
  * (launcher/lib/commands.ts) and its list (launcher/lib/list.tsx).
  */
 export function Launcher(props: LauncherProps) {
+  // On a short screen the surface is shorter (place.ts), and every part measures with its height.
+  return (
+    <SurfaceHeight.Provider value={props.height ?? SURFACE.height}>
+      <LauncherPanel {...props} />
+    </SurfaceHeight.Provider>
+  );
+}
+
+function LauncherPanel(props: LauncherProps) {
   const colors = useColors();
-  // Type and rows at the person's text size, and how many rows fit (launcher/lib/measures.ts).
+  return (
+    // The focus ring is the one purple in every control inside (KB-2).
+    <View testID="launcher-root" style={{ flex: 1, flexDirection: "column", alignItems: "center", focusRingColor: colors.focusRing }}>
+      {/* A click anywhere outside the panel closes the launcher. */}
+      <View
+        accessibilityRole="group"
+        accessibilityLabel="Close"
+        style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
+        onPress={props.onClose}
+      />
+      {/* Regular glass, the conversation too (DE-4, D721): the compositor draws its blur, tint and hairline; no fill of its own. */}
+      <Frosted
+        level="regular"
+        occlude
+        testID="launcher-panel"
+        style={{ width: LAUNCHER.width, flexDirection: "column", borderRadius: LAUNCHER.radius, shadow: SHADOW.xl, overflow: "hidden" }}
+      >
+        <PanelInside {...props} />
+      </Frosted>
+    </View>
+  );
+}
+
+/** What the panel holds, read on its glass (the vibrant inks, fills, the selection on glass: `useColors` under `Frosted`). */
+function PanelInside(props: LauncherProps) {
+  const colors = useColors();
   const m = useMeasures();
   const s = useLauncherState(props);
   const search = useSearch(props, s, m);
   const { mode, filter } = s;
   const lists = modeLists({
     ...{ mode, filter, ctx: search.ctx, prefs: s.prefs, host: props.host, asking: s.asking, heldVerb: s.heldVerb, verbOffset: s.verbOffset },
-    ...{ listRows: m.listRows, rowIds: search.rows.map((row) => row.id), task: search.task, verbsOf: search.verbsOf },
+    ...{ listRows: m.listRows, rowIds: search.rows.map((row) => row.id), verbsOf: search.verbsOf },
   });
   const acts = useActs(props, s, search, lists);
   const { onScreen, drawnRows } = drawnSections(s, search, m);
   const keys = useCommands({ props, s, search, lists, acts }, drawnRows);
-  useExtraKeys(props, s, search);
+  useExtraKeys(props, s);
   const list = listFor({ props, s, search, lists, acts, keys, m, colors, onScreen, drawnRows });
-  const messaged = mode.kind === "message" ? s.handoff?.runs.find((each) => each.id === mode.run) : undefined;
-  // An Ask's plan: the spark in place of the magnifier, the request as the chip, the field for a follow-up.
-  const taskField = mode.kind === "task" ? agentField(search.task, filter, colors.agent) : null;
-  // The grants card and words to a run: that harness's mark, in shiso, where the magnifier was.
-  const fieldHarness = mode.kind === "grants" ? mode.harness : mode.kind === "message" ? messaged?.harness : undefined;
-  const sparkGlyph = { markup: harnessGlyph(fieldHarness), color: colors.agent };
-  const field = { mode, scope: s.scope, ext: search.ext, taskField, messaged };
+  const field = { mode, scope: s.scope, ext: search.ext };
   const chip = chipFor(field);
   const placeholder = placeholderOf(field, s.agents, props.files !== undefined && !s.filesOff);
-  const hints = hintsOf({ ...field, ...search, agents: s.agents, handoff: s.handoff });
+  const hints = hintsOf({ ...field, ...search, agents: s.agents });
   const access = props.accessible === true;
   return (
-    // The focus ring is kombu in every control inside (KB-2).
-    <View testID="launcher-root" style={{ flex: 1, flexDirection: "column", alignItems: "center", focusRingColor: colors.focusRing }}>
-      {/* A click anywhere outside the panel closes the launcher. */}
-      <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} onPress={props.onClose} />
-      <View
-        occlude
-        style={{
-          width: LAUNCHER.width,
-          flexDirection: "column",
-          borderRadius: LAUNCHER.radius,
-          backgroundColor: colors.launcher,
-          borderWidth: 1,
-          borderColor: colors.separator,
-          shadow: "xl",
-          overflow: "hidden",
-        }}
-      >
-        <Field
-          value={mode.kind === "search" ? s.query : filter}
-          revision={acts.fieldRevision}
-          placeholder={placeholder}
-          {...(taskField ? { glyph: taskField.glyph } : mode.kind === "grants" || mode.kind === "message" ? { glyph: sparkGlyph } : {})}
-          {...(chip ? { chip } : {})}
-          hints={hints}
-          notice={s.notice}
-          {...(access ? { access: { ...fieldAccess(typeof placeholder === "string" ? placeholder : (placeholder[0] ?? ""), list !== null) } } : {})}
-          onChangeText={keys.onChangeText}
-          onSubmit={() => keys.submit()}
-          onKey={keys.onKey}
-        />
-        {search.contextShown && (
-          <ContextChips context={s.context} on={s.chipsOn} onToggle={(which) => s.setChipsOn({ ...s.chipsOn, [which]: !s.chipsOn[which] })} />
-        )}
-        {list}
-      </View>
-    </View>
+    <>
+      {mode.kind === "talk" ? (
+        // The conversation (lib/talk/): the thread, then the field at the bottom.
+        <TalkPanel props={props} s={s} keys={keys} revision={acts.fieldRevision} colour={props.colour ?? colors.agent} />
+      ) : (
+        <>
+          <FieldRow
+            value={mode.kind === "search" ? s.query : filter}
+            revision={acts.fieldRevision}
+            placeholder={placeholder}
+            {...(chip ? { chip } : {})}
+            hints={hints}
+            notice={s.notice ?? s.scope?.notice?.() ?? null}
+            secure={s.scope?.secure?.() === true}
+            yields={mode.kind === "search" && s.scope?.form?.() === true}
+            {...(access ? { access: { ...fieldAccess(typeof placeholder === "string" ? placeholder : (placeholder[0] ?? ""), list !== null) } } : {})}
+            onChangeText={keys.onChangeText}
+            onSubmit={() => keys.submit()}
+            onKey={keys.onKey}
+          />
+          {list}
+        </>
+      )}
+    </>
   );
 }

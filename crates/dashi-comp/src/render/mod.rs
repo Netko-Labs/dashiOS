@@ -7,11 +7,16 @@ pub(crate) mod capture_file;
 pub(crate) mod cursor;
 pub(crate) mod depth;
 mod drawn;
+pub(crate) mod frozen;
+pub(crate) mod glass;
 // Agents (0.4.0, secrets): what their pictures blank.
 pub(crate) mod mask;
 mod mask_cover;
 mod mask_params;
 mod mirror;
+pub(crate) mod offscreen;
+#[cfg(test)]
+mod precision;
 pub(crate) mod present;
 pub(crate) mod rounded;
 mod scene;
@@ -44,10 +49,14 @@ smithay::backend::renderer::element::render_elements! {
     Scaled=RescaleRenderElement<WaylandSurfaceRenderElement<R>>,
     /// A window's main surface drawn small, its corners rounded.
     ScaledRounded=RescaleRenderElement<rounded::RoundedElement<R>>,
+    /// A pane of frosted glass behind a shell surface (glass/).
+    Glass=glass::GlassElement,
     /// A plain shape (where a dragged window would tile).
     Solid=SolidColorRenderElement,
     /// A piece of a live picture the shell placed (thumbnails/): a window's surface,
     ThumbSurface=thumbnails::Thumb<WaylandSurfaceRenderElement<R>>,
     /// or a title bar or wallpaper in it.
     ThumbMemory=thumbnails::Thumb<MemoryRenderBufferRenderElement<R>>,
+    /// A held screen's picture (`freeze`, frozen/).
+    Held=frozen::HeldElement,
 }

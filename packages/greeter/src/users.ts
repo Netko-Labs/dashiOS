@@ -19,7 +19,7 @@ const PICTURES = "/var/lib/AccountsService/icons";
 /** A picture bigger than this is not shown (it would be read and decoded). */
 const MAX_PICTURE_BYTES = 8 * 1024 * 1024;
 
-/** `name`'s account picture, if there is a reasonable one. */
+/** `name`'s account picture, if there is a reasonable one. One the host cannot draw (a TIFF, a HEIC) shows as the person's initials: the login screen's `Avatar` hears it from the host. */
 export function accountPicture(name: string, dir = PICTURES): string | undefined {
   if (!/^[a-z_][a-z0-9_.-]*\$?$/i.test(name)) return undefined;
   const path = `${dir}/${name}`;

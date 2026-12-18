@@ -4,6 +4,8 @@
 //! grace before it is let go, and the probe that comes before every opening:
 //! a thread opens the card's node first, so a card that fell off the bus (an
 //! open of it hangs in the driver) stalls that thread, never the event loop.
+//! The probe also reads the card's connectors through DRM alone (look.rs): a
+//! wake that only looks opens the card (GBM, EGL) only if a screen is there.
 //!
 //! Times are passed in (`now`), so every rule is tested without waiting.
 
@@ -13,7 +15,7 @@ mod answers;
 #[cfg(test)]
 mod tests;
 
-pub(super) use answers::{Answer, Grace, Probe, Want};
+pub(super) use answers::{Answer, Grace, Probe, Want, Why};
 
 /// How long a GPU nothing needs stays open: a cable pulled and pushed back, a monitor's power cycle.
 pub(super) const GRACE: Duration = Duration::from_secs(10);
@@ -72,10 +74,13 @@ pub(super) enum Phase {
     /// Closed: only a path. `since`: when it was let go (None: never opened).
     Asleep { since: Option<Instant> },
     /// Probe `id` is out (a thread opening its node), `deadline` to answer.
+    /// `open`: something needs it open, whatever the probe finds (else it
+    /// is only a look, and opens it only if a screen is there).
     Probing {
         id: u64,
         deadline: Instant,
         since: Option<Instant>,
+        open: bool,
     },
     /// Open; `grace`: when it is let go if nothing holds it then.
     Open { grace: Option<Instant> },
@@ -122,23 +127,31 @@ impl Life {
         !matches!(self.phase, Phase::Stuck { .. })
     }
 
-    /// Something needs it open (a screen, a buffer, the shell).
-    pub(super) fn want(&mut self, now: Instant) -> Want {
-        match self.phase {
+    /// Something wants it: a look at its connectors, or a need to open it
+    /// (a screen, a buffer, the shell). A need while a look is out makes
+    /// that probe's answer open it.
+    pub(super) fn want(&mut self, why: Why, now: Instant) -> Want {
+        let need = why == Why::Need;
+        match &mut self.phase {
             Phase::Asleep { since } => {
+                let since = *since;
                 self.probes += 1;
                 let deadline = now + PROBE_DEADLINE;
                 self.phase = Phase::Probing {
                     id: self.probes,
                     deadline,
                     since,
+                    open: need,
                 };
                 Want::Probe {
                     id: self.probes,
                     deadline,
                 }
             }
-            Phase::Probing { .. } => Want::Pending,
+            Phase::Probing { open, .. } => {
+                *open |= need;
+                Want::Pending
+            }
             Phase::Open { .. } => Want::Open,
             Phase::Stuck { .. } => Want::Stuck,
         }
@@ -147,10 +160,21 @@ impl Life {
     /// Probe `id` came back with `probe`.
     pub(super) fn answered(&mut self, id: u64, probe: Probe, now: Instant) -> Answer {
         match self.phase {
-            Phase::Probing { id: out, since, .. } if out == id => match probe {
-                Probe::Opened => {
+            Phase::Probing {
+                id: out,
+                since,
+                open,
+                ..
+            } if out == id => match probe {
+                Probe::Looked { screen } if open || screen => {
                     self.phase = Phase::Open { grace: None };
                     Answer::Open
+                }
+                Probe::Looked { .. } => {
+                    // Quiet as after a sleep: the look's own probe of the
+                    // connectors may raise a change event.
+                    self.phase = Phase::Asleep { since: Some(now) };
+                    Answer::NoScreen
                 }
                 Probe::Refused => {
                     self.phase = Phase::Asleep { since };
@@ -240,9 +264,10 @@ impl Life {
         }
     }
 
-    /// udev says its connectors changed: whether to open it to look. Only an
-    /// asleep card: sysfs says a screen is there, or it has slept long enough
-    /// that looking is cheap (sysfs may not have heard yet).
+    /// udev says its connectors changed: whether to probe it (a need if
+    /// sysfs says a screen is there, else a look through DRM alone). Only an
+    /// asleep card: a screen is there, or it has slept long enough that a
+    /// look is no echo of its own last one (sysfs may not have heard yet).
     pub(super) fn look_on_change(&self, connected: bool, now: Instant) -> bool {
         match self.phase {
             Phase::Asleep { since } => {

@@ -52,7 +52,7 @@ const settings = new SettingsStore(join(mkdtempSync(join(tmpdir(), "dashi-settin
 settings.patch("power", { chargeLimit: 80 });
 const flags = new FlagsStore(null);
 flags.set({ dark: args.includes("--dark") });
-setAppearanceSource({ subscribe: flags.subscribe, isDark: () => flags.getSnapshot().dark });
+setAppearanceSource({ subscribe: flags.subscribe, isDark: () => flags.getSnapshot().dark, accent: () => flags.getSnapshot().accent ?? null });
 
 // The laptop: the power modes and the charge limit from dashi-hardware, writes kept in memory.
 const hardware = shadowHardware(hardwareClient(hardwareBus()));
@@ -101,7 +101,7 @@ const ctx = stub<PaneContext>({
 const focus = new RowFocus();
 let handle: ReturnType<typeof openOverlay> | null = null;
 handle = openOverlay(
-  { title: "System Settings", appId: `${SETTINGS_APP_ID}-preview`, width: SETTINGS_WINDOW.width, height: SETTINGS_WINDOW.height, titleBar: "unified" },
+  { title: "Settings", appId: `${SETTINGS_APP_ID}-preview`, width: SETTINGS_WINDOW.width, height: SETTINGS_WINDOW.height, titleBar: "unified" },
   <SettingsWindow ctx={ctx} nav={nav} spots={{ focus, scroll: (testID, dy) => handle?.scroll?.(testID, dy) }} />,
   () => {
     battery.stop();

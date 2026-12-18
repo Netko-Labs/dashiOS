@@ -1,13 +1,17 @@
 /**
  * What Software knows about this machine, for "fits this machine"
  * (an applet's `when`, @dashi/applet's when.ts): DMI from /sys (readable by
- * anyone; nothing is written) and what dashi-hardware reports, if it runs.
+ * anyone; nothing is written) and what dashi-hardware reports, if it runs:
+ * the machine (`Describe`) and the monitors' makes (`Displays`).
  */
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Machine } from "@dashi/applet";
-import { lenientList, literal, map, maybe, obj, record, type Shape, unknown } from "@dashi/shape";
+import { lenientList, literal, map, maybe, obj, record, type Shape, str, unknown } from "@dashi/shape";
+
+/** How long a probe of the machine may run before it is stopped (ms). */
+const TIMERS = { probe: 3000 } as const;
 
 /** DMI chassis types that are portable (SMBIOS 3.x: laptop, notebook, sub-notebook, convertible, detachable, tablet…). */
 const PORTABLE = new Set([8, 9, 10, 11, 14, 30, 31, 32]);
@@ -60,15 +64,23 @@ export function parseBusctlString(output: string): unknown {
   }
 }
 
-async function describeHardware(): Promise<unknown> {
+/** The makes of the monitors dashi-hardware's `Displays()` lists (docs/hardware.md, "Monitors"). */
+function monitorMakes(displays: unknown): string[] {
+  const reported = maybe(obj({ displays: lenientList(obj({ make: str({ min: 1, max: 64 }) }, LOOSE)) }, LOOSE), displays);
+  return [...new Set(reported?.displays.map((monitor) => monitor.make) ?? [])].sort();
+}
+
+const describeHardware = (): Promise<unknown> => askHardware("Describe");
+
+async function askHardware(member: "Describe" | "Displays"): Promise<unknown> {
   const busctl = Bun.which("busctl");
   if (!busctl) return null;
   try {
-    const child = Bun.spawn([busctl, "--system", "call", "dev.dashi.Hardware1", "/dev/dashi/Hardware1", "dev.dashi.Hardware1", "Describe"], {
+    const child = Bun.spawn([busctl, "--system", "call", "dev.dashi.Hardware1", "/dev/dashi/Hardware1", "dev.dashi.Hardware1", member], {
       stdout: "pipe",
       stderr: "ignore",
     });
-    const timer = setTimeout(() => child.kill(), 3000);
+    const timer = setTimeout(() => child.kill(), TIMERS.probe);
     const [code, out] = await Promise.all([child.exited, new Response(child.stdout).text()]);
     clearTimeout(timer);
     return code === 0 ? parseBusctlString(out) : null;
@@ -77,13 +89,17 @@ async function describeHardware(): Promise<unknown> {
   }
 }
 
-export async function readMachine(dmi = "/sys/class/dmi/id", describe: () => Promise<unknown> = describeHardware): Promise<Machine> {
+export async function readMachine(
+  dmi = "/sys/class/dmi/id",
+  describe: () => Promise<unknown> = describeHardware,
+  displays: () => Promise<unknown> = () => askHardware("Displays"),
+): Promise<Machine> {
   const chassis = Number(read(dmi, "chassis_type"));
   const vendor = read(dmi, "sys_vendor");
   const product = read(dmi, "product_name");
   const board = read(dmi, "board_name");
   const family = read(dmi, "product_family");
-  const reported = await describe();
+  const [reported, monitors] = await Promise.all([describe(), displays()]);
   return {
     ...(vendor === undefined ? {} : { vendor }),
     ...(product === undefined ? {} : { product }),
@@ -91,5 +107,6 @@ export async function readMachine(dmi = "/sys/class/dmi/id", describe: () => Pro
     ...(family === undefined ? {} : { family }),
     ...(Number.isFinite(chassis) && chassis > 0 ? { laptop: PORTABLE.has(chassis) } : {}),
     ...(reported === null ? {} : { hardware: hardwareNames(reported) }),
+    ...(monitors === null ? {} : { monitors: monitorMakes(monitors) }),
   };
 }

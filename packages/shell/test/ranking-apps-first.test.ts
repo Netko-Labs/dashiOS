@@ -8,7 +8,7 @@ describe("an app over a Settings pane that matches as well (the wave 1 VM run)",
   // Each row: what was typed, the Top hit, and the pane that used to take it.
   const Rows: Array<[string, string, string]> = [
     ["no", "Notes", "Notifications"],
-    ["s", "System Settings", "Sound"],
+    ["s", "Settings", "Sound"],
     ["a", "Activity Monitor", "About"],
     ["b", "Backups", "Bluetooth"],
     ["n", "Notes", "Notifications"],
@@ -24,7 +24,7 @@ describe("an app over a Settings pane that matches as well (the wave 1 VM run)",
   test('a command or setting that matches as well as an app comes after it ("s" was Sleep in the VM)', () => {
     const items = buildIndex([
       { id: "dev.dashi.software", kind: "app", names: ["Software"] },
-      { id: "dev.dashi.settings", kind: "app", names: ["System Settings"], own: true },
+      { id: "dev.dashi.settings", kind: "app", names: ["Settings"], own: true },
       { id: "dashi://dashi/sleep", kind: "command", names: ["Sleep"] },
       { id: "dashi://settings/sound/show-in-menu-bar", kind: "setting", names: ["Show Sound in menu bar"] },
     ]);
@@ -45,7 +45,7 @@ describe("an app over a Settings pane that matches as well (the wave 1 VM run)",
 describe("menu rows and commands never outrank an app that matches as well (the wave 3 VM run)", () => {
   const items = buildIndex([
     { id: "dev.dashi.software", kind: "app", names: ["Software"] },
-    { id: "dev.dashi.settings", kind: "app", names: ["System Settings"], own: true },
+    { id: "dev.dashi.settings", kind: "app", names: ["Settings"], own: true },
     { id: "dev.dashi.editor", kind: "app", names: ["Text Editor"] },
     { id: "dev.dashi.terminal", kind: "app", names: ["Terminal"] },
     { id: "dashi://clipboard/snippets", kind: "command", names: ["Snippets"], keywords: ["snippet", "text expansion"], own: true },
@@ -68,9 +68,10 @@ describe("menu rows and commands never outrank an app that matches as well (the 
   };
   const top = (query: string, withHistory: boolean): string | undefined => rank(items, query, withHistory ? { signals } : {})[0]?.item.names[0];
   // Each row: what was typed, the Top hit, and the row that took it in the VM (or could, with history).
+  // "s" is Settings since it is one word (decisions.md D1104): the shell's own app wins the tie with Software.
   const Rows: Array<[string, string, string]> = [
-    ["s", "Software", "Snippets"],
-    ["s", "Software", "Sleep"],
+    ["s", "Settings", "Snippets"],
+    ["s", "Settings", "Sleep"],
     ["say", "Say hello", "Save"],
     ["sn", "Snippets", "Software"],
     ["t", "Terminal", "New Tab"],
@@ -106,5 +107,38 @@ describe("menu rows and commands never outrank an app that matches as well (the 
       const all = rank(items, query, { signals }).map((result) => result.item.id);
       expect(rank(items, query, { signals, limit: 3 }).map((result) => result.item.id)).toEqual(all.slice(0, 3));
     }
+  });
+});
+
+// Passes 38 and 39: "emoji" opened GNOME Characters (a keyword of its), not the Emoji extension (a word of its name).
+describe("a command found by its own name, over an app found only by a keyword", () => {
+  const items = buildIndex([
+    {
+      id: "org.gnome.Characters",
+      kind: "app",
+      names: ["Characters"],
+      keywords: ["characters", "unicode", "punctuation", "math", "letters", "emoji", "emoticon", "symbols"],
+    },
+    { id: "dev.dashi.calculator", kind: "app", names: ["Calculator"], keywords: ["math"] },
+    {
+      id: "dashi://extension/dev.dashi.emoji/emoji",
+      kind: "command",
+      names: ["Search Emoji"],
+      keywords: ["emoji", "smiley", "symbol", "character"],
+      foreign: true,
+    },
+    { id: "dashi://dashi/math-mode", kind: "command", names: ["Toggle Formulas"], keywords: ["math"], own: true },
+  ]);
+  const ids = (query: string): string[] => rank(items, query).map((result) => result.item.id);
+
+  test('"emoji" is the Emoji extension first, Characters next', () => {
+    expect(ids("emoji")).toEqual(["dashi://extension/dev.dashi.emoji/emoji", "org.gnome.Characters"]);
+    expect(ids("search emoji")[0]).toBe("dashi://extension/dev.dashi.emoji/emoji");
+  });
+
+  test("a command found only by a keyword still yields to apps found by the same keyword", () => {
+    expect(ids("math")).toEqual(["dev.dashi.calculator", "org.gnome.Characters", "dashi://dashi/math-mode"]);
+    // An app's own name still wins over the command: "characters" is Characters.
+    expect(ids("characters")[0]).toBe("org.gnome.Characters");
   });
 });

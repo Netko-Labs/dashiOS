@@ -1,7 +1,7 @@
 export { AutoRefresh, builtInScreen, type RefreshScreen, rateOnPower } from "./auto-refresh.ts";
 export { keepSheet } from "./keep.tsx";
 export { type Box, beginDrag, type Drag, dropSpot, fitView, moveDrag, type Spot, type View } from "./layout.ts";
-export { watchLid } from "./lid.ts";
+export { devLid, type LidSource, ManualLid, watchLid } from "./lid.ts";
 export { type ApplyResult, DisplayManager } from "./manager.ts";
 export { MirrorStore, mirrorRequests, mirrorSource, useMirror } from "./mirror.ts";
 export {
@@ -15,6 +15,7 @@ export {
   nativeSize,
   ROTATIONS,
   type Rotation,
+  rateOf,
   ratesOf,
   refreshLabel,
   sizeLabel,
@@ -26,5 +27,5 @@ export {
 export { toWire } from "./plan.ts";
 export { isRefreshChoice, type RefreshChoice } from "./refresh-policy.ts";
 export { DisplayStore } from "./saved.ts";
-export { scaleForMonitor } from "./scale.ts";
+export { type PortScales, ScreenScales, scaleForMonitor } from "./scale.ts";
 export type { Later } from "./steady.ts";

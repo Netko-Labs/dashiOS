@@ -1,6 +1,7 @@
-export type { Check, Raw } from "./file.ts";
-export { dig, isBoolean, isPhotoPath, isRaw, numberIn, oneOf, readFields, settingsPath } from "./file.ts";
+export type { Fields, Raw, SectionOf } from "./file.ts";
+export { dig, isPhotoPath, isRaw, readFields, settingsPath } from "./file.ts";
 export {
+  ACCESS,
   AT,
   BATTERY,
   BLUETOOTH,
@@ -16,6 +17,8 @@ export {
   DISK,
   DISPLAY,
   DOCK,
+  DROP,
+  ETHERNET,
   GAUGE,
   GLOBE,
   GPU,
@@ -35,9 +38,11 @@ export {
   MOUSE,
   MUTE,
   NIGHT_SHIFT,
+  PERSONA,
   PLUG,
   POINTER,
   POWER,
+  PUZZLE,
   REFRESH,
   REPEAT,
   RESOLUTION,
@@ -53,6 +58,7 @@ export {
   TAP,
   TERMINAL,
   TEXT,
+  TOGGLE,
   TRACKPAD,
   USER,
   VIDEO,
@@ -61,6 +67,6 @@ export {
   WIFI,
 } from "./knob-glyphs.ts";
 export type { PaneId, PaneInfo } from "./panes.ts";
-export { isPaneId, Nav, PANES, paneGroups, paneTitle, SIDEBAR_PANES } from "./panes.ts";
+export { isPaneId, Nav, PANES, paneColour, paneGroups, paneTitle, SIDEBAR_PANES } from "./panes.ts";
 export { watchSettings } from "./watch.ts";
 export { ensure, prune, updateSettingsFile, writeJsonAtomic } from "./write.ts";

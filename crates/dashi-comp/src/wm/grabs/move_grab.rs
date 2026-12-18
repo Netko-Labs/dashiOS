@@ -99,7 +99,7 @@ impl Dashi {
     fn holds_on_screen(&self, window: &Window) -> bool {
         self.windows
             .by_window(window)
-            .is_some_and(|entry| entry.shown == Shown::Normal && entry.space == self.spaces.current)
+            .is_some_and(|entry| entry.shown == Shown::Normal && self.spaces.shows(entry.space))
     }
 }
 
@@ -138,7 +138,7 @@ impl PointerGrab<Dashi> for MoveSurfaceGrab {
         let new_location = self.initial_window_location.to_f64() + delta;
         data.space
             .map_element(self.window.clone(), new_location.to_i32_round(), true);
-        data.drag_moved(event.location);
+        data.drag_moved(&self.window, event.location);
         data.edge_watch(event.location);
     }
 
@@ -273,6 +273,11 @@ impl PointerGrab<Dashi> for MoveSurfaceGrab {
     }
 
     fn unset(&mut self, data: &mut Dashi) {
+        // However the drag ended, X11 hears where the window is now: its app
+        // places menus by it, which otherwise opened on the screen it left.
+        if let Some(at) = data.space.element_location(&self.window) {
+            crate::wm::actions::x11_follow(&self.window, at);
+        }
         data.held = None;
         data.held_reframed = false;
         data.edge_hold.end();

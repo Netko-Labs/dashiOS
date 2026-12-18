@@ -1,13 +1,15 @@
 import { describe, expect, test } from "bun:test";
 import { buttonLook } from "../src/button-look.ts";
-import { isHeld } from "../src/control-state.tsx";
+import { DISABLED_OPACITY, isHeld } from "../src/control-state.tsx";
+import { fractionAt, fractionOf, nearestIndex, valueAt } from "../src/index.ts";
 import { litAfter, MENU, menuFits, menuHeight, placeMenu, rowTop } from "../src/menu-place.ts";
-import { popUpMenuWidth, popUpOrigin } from "../src/popup-button.tsx";
+import { popUpMenuAt, popUpMenuWidth, popUpOrigin } from "../src/popup-button.tsx";
 import { isSeparator, MENU_SEPARATOR, type MenuEntry, tidyEntries } from "../src/popup-menu.tsx";
 import { clampFraction, SPOKES, SWEEP_TICKS, spinnerMarkup, spokeOpacities, sweepOffset } from "../src/progress-math.ts";
-import { fractionAt, fractionOf, keyValues, knobLeft, nearestIndex, UNIT_RANGE, valueAt } from "../src/slider-math.ts";
+import { keyValues, knobLeft, notchLabel, UNIT_RANGE } from "../src/slider-math.ts";
 import { contrastRatio } from "../src/theme/contrast.ts";
 import { darkColors, lightColors } from "../src/theme/palette.ts";
+import { DARK_SURFACE, LIGHT_SURFACE } from "../src/theme/surface.ts";
 
 describe("the slider's arithmetic", () => {
   const range = { min: -1, max: 1, step: 0.05 };
@@ -138,6 +140,22 @@ describe("menus", () => {
     // Its right edge is the button's: it is wider only by the ticks' room to the left.
     expect(at.x + popUpMenuWidth(button)).toBe(button.x + button.width);
   });
+  test("a pop-up's menu is placed by the rows it draws: a separator that isn't drawn moves nothing", () => {
+    const button = { x: 300, y: 100, width: 120, height: 28 };
+    const line = { type: "separator" } as const;
+    const pick = (label: string, checked = false) => ({ label, checked, onPress: () => {} });
+    const tidy = popUpMenuAt(button, [pick("A4"), line, pick("A5", true)]);
+    // An empty group first, a doubled line, a line last: the menu drops them, and the chosen row is still on the button.
+    const loose = popUpMenuAt(button, [line, pick("A4"), line, line, pick("A5", true), line]);
+    expect(loose.items.map((entry) => ("label" in entry ? entry.label : "-"))).toEqual(["A4", "-", "A5"]);
+    expect({ x: loose.x, y: loose.y }).toEqual({ x: tidy.x, y: tidy.y });
+    expect(loose.y + rowTop(["item", "separator", "item"], 2) + MENU.row / 2).toBe(button.y + button.height / 2);
+  });
+  test("a menu flipped from a point in the window's last margin keeps the margin too (metal-ui's place, D1303)", () => {
+    const room = { width: 800, height: 600 };
+    expect(placeMenu({ x: 799, y: 7 }, { width: 160, height: 150 }, room)).toEqual({ x: 800 - MENU.margin - 160, y: 7 });
+    expect(placeMenu({ x: 700, y: 598 }, { width: 160, height: 150 }, room)).toEqual({ x: 700 - 160, y: 600 - MENU.margin - 150 });
+  });
   test("a menu hung by its right edge ends where it was hung, slid in when it would run off the left", () => {
     const room = { width: 800, height: 600 };
     expect(placeMenu({ x: 780 - 158, y: 40 }, { width: 158, height: 200 }, room).x + 158).toBe(780);
@@ -155,17 +173,52 @@ describe("states", () => {
     ["light", lightColors],
     ["dark", darkColors],
   ] as const) {
-    test(`${mode}: buttons deepen under the pointer and more when held, white staying AA`, () => {
-      for (const kind of ["primary", "danger"] as const) {
+    test(`${mode}: the primary, a destructive and a chosen button deepen under the pointer and more when held, white words staying AA (D833)`, () => {
+      for (const kind of ["primary", "danger", "chosen"] as const) {
         const rest = buttonLook(colors, kind);
         const held = buttonLook(colors, kind, { pressed: true });
-        expect(held.fill).not.toBe(rest.fill);
-        for (const fill of [rest.fill, rest.hover, held.fill]) expect(contrastRatio("#ffffff", fill)).toBeGreaterThanOrEqual(4.5);
+        const fills = [rest.fill, rest.hover, held.fill];
+        // Deeper each step (white only gains), the words AA on every one.
+        const [atRest = 0, over = 0, down = 0] = fills.map((fill) => contrastRatio("#ffffff", fill));
+        expect(over).toBeGreaterThan(atRest);
+        expect(down).toBeGreaterThan(over);
+        for (const fill of fills) expect(contrastRatio(rest.ink, fill)).toBeGreaterThanOrEqual(4.5);
+        expect(held.ink).toBe(rest.ink);
       }
       const secondary = buttonLook(colors, "secondary");
       expect(buttonLook(colors, "secondary", { pressed: true }).fill).toBe(colors.pressed);
       expect(secondary.edge).toBe(colors.controlEdge);
-      expect(buttonLook(colors, "secondary", { isDefault: true })).toMatchObject({ edge: colors.selection, edgeWidth: 2 });
+      expect(buttonLook(colors, "secondary", { isDefault: true })).toMatchObject({ edge: colors.text, edgeWidth: 2 });
+    });
+    test(`${mode}: the primary button is the accent under white, a chosen pill too, a destructive one red (UI-8, CO-7)`, () => {
+      expect(buttonLook(colors, "primary")).toMatchObject({ fill: colors.selection, ink: "#FFFFFF", edge: colors.selection });
+      expect(buttonLook(colors, "chosen")).toMatchObject({ fill: colors.selection, ink: "#FFFFFF" });
+      expect(buttonLook(colors, "danger").fill).toBe(colors.danger);
+      expect(colors.danger).toBe(mode === "light" ? "#BC0021" : "#EA0052");
+    });
+    test(`${mode}: disabled at 40% a primary still reads as primary, and the accent is 3:1 on every ground`, () => {
+      const surface = mode === "light" ? LIGHT_SURFACE : DARK_SURFACE;
+      const dimmed = `${colors.primary}${Math.round(DISABLED_OPACITY * 255).toString(16)}`;
+      for (const ground of [surface.window, surface.sidebar, surface.card]) {
+        // The dimmed fill still stands off its ground further than a secondary button's quiet fill does.
+        expect(contrastRatio(dimmed, ground)).toBeGreaterThanOrEqual(1.5);
+        expect(contrastRatio(dimmed, ground)).toBeGreaterThan(contrastRatio(colors.button, ground));
+        expect(contrastRatio(colors.primary, ground)).toBeGreaterThanOrEqual(3);
+      }
     });
   }
+});
+
+// The installed pass read Appearance's sample slider's stops as "0.15000000000000002",
+// "0.30000000000000004" (what a screen reader would say).
+test("a slider's stops are named without a float's noise", () => {
+  const free = keyValues(UNIT_RANGE);
+  expect(free).toContain(0.15);
+  expect(free).toContain(0.3);
+  expect(free.map((value) => notchLabel(value, UNIT_RANGE))).toContain("15%");
+  for (const value of free) expect(notchLabel(value, UNIT_RANGE)).toMatch(/^\d{1,3}%$/);
+  const scale = { min: 1, max: 2, step: 0.05 };
+  for (const value of keyValues(scale)) expect(notchLabel(value, scale)).toMatch(/^\d(\.\d{1,2})?$/);
+  expect(notchLabel(0.1 + 0.2, { min: 0, max: 10, step: 0.1 })).toBe("0.3");
+  expect(notchLabel(0.1 + 0.2, { min: 0, max: 10, step: 0 })).toBe("0.3");
 });

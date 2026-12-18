@@ -5,7 +5,7 @@
  */
 
 import { bool, list, literal, nullable, num, obj, optional, str } from "@dashi/shape";
-import { WindowId } from "../../wire.ts";
+import { FrameShape, WindowId } from "../../wire.ts";
 import { Done, method } from "./spec.ts";
 
 const Capture = obj({
@@ -15,7 +15,22 @@ const Capture = obj({
   output: optional(str()),
   cursor: optional(bool()),
   mask: optional(str()),
+  /** Taken from that hold (`freeze`) instead of the live screen. */
+  frozen: optional(num({ min: 0 })),
+  /** A held window with its shadow. */
+  shadow: optional(bool()),
 });
+
+/** What `freeze` held: its id, the screens, the windows top first (each with the area its shadow covers), and the bytes kept. */
+const Held = obj(
+  {
+    id: num({ min: 0 }),
+    screens: list(obj({ name: str(), frame: FrameShape, scale: num() }, { strict: false })),
+    windows: list(obj({ id: WindowId, frame: FrameShape, shadow: FrameShape }, { strict: false })),
+    bytes: num({ min: 0 }),
+  },
+  { strict: false },
+);
 
 /** The picture saved: its size in pixels and the scale it was taken at. */
 const Captured = obj({ width: num(), height: num(), scale: num() }, { strict: false });
@@ -56,6 +71,13 @@ export const AGENTS = {
   "ipc-clients": method("shell", obj({ clients: list(obj({ pid: num({ min: 2 }), methods: list(str()) }), { max: 64 }) }), Done),
   "agent-input": method("shell", AgentInput, Done),
   "capture-mask": method("shell", CaptureMask, Done),
+  freeze: method("shell", obj({ without: optional(list(str({ max: 128 }), { max: 32 })), timeoutMs: optional(num({ min: 1000, max: 300000 })) }), Held),
+  thaw: method("shell", obj({ id: num({ min: 0 }) }), Done),
+  "frozen-pixels": method(
+    "shell",
+    obj({ frozen: num({ min: 0 }), x: num(), y: num(), size: num({ min: 1, max: 31 }) }),
+    obj({ width: num(), height: num(), rgb: list(num()) }, { strict: false }),
+  ),
   "input-origin": method("shell", obj({ namespace: optional(str()), window: optional(num({ min: 0 })) }), Origin),
   snippets: method("shell", obj({ keywords: list(str(), { max: 256 }) }), Done),
   "snippet-erase": method("shell", obj({ window: WindowId, keyword: str() }), Done),

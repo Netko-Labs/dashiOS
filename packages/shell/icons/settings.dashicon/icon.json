@@ -1,0 +1,103 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.settings",
+  "name": "Settings",
+  "idea": "Two switches: one on, in mauve, one off.",
+  "system": "v2",
+  "colour": "mauve",
+  "tile": "milk",
+  "shapes": [
+    {
+      "rect": [190, 230, 834, 480],
+      "corner": "pill",
+      "fill": "mauve"
+    },
+    {
+      "circle": [709, 355, 98],
+      "fill": {
+        "light": "white",
+        "dark": "foam"
+      }
+    },
+    {
+      "rect": [190, 544, 834, 794],
+      "corner": "pill",
+      "fill": {
+        "light": "latte",
+        "dark": "crema"
+      }
+    },
+    {
+      "circle": [315, 669, 98],
+      "fill": {
+        "light": "white",
+        "dark": "foam"
+      }
+    }
+  ],
+  "sizes": {
+    "32": {
+      "shapes": [
+        {
+          "rect": [6, 7, 26, 15],
+          "corner": "pill",
+          "fill": "mauve"
+        },
+        {
+          "circle": [22, 11, 3],
+          "fill": {
+            "light": "white",
+            "dark": "foam"
+          }
+        },
+        {
+          "rect": [6, 17, 26, 25],
+          "corner": "pill",
+          "fill": {
+            "light": "latte",
+            "dark": "crema"
+          }
+        },
+        {
+          "circle": [10, 21, 3],
+          "fill": {
+            "light": "white",
+            "dark": "foam"
+          }
+        }
+      ]
+    },
+    "16": {
+      "shapes": [
+        {
+          "rect": [3, 3.5, 13, 7.5],
+          "corner": "pill",
+          "fill": "mauve"
+        },
+        {
+          "circle": [11, 5.5, 1.5],
+          "fill": {
+            "light": "white",
+            "dark": "foam"
+          }
+        },
+        {
+          "rect": [3, 8.5, 13, 12.5],
+          "corner": "pill",
+          "fill": {
+            "light": "latte",
+            "dark": "crema"
+          }
+        },
+        {
+          "circle": [5, 10.5, 1.5],
+          "fill": {
+            "light": "white",
+            "dark": "foam"
+          }
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

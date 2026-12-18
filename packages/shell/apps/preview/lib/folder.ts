@@ -18,6 +18,9 @@ import { HEADER_BYTES, jpegOrientation, readSize, swapsSides } from "./dimension
 import { orderSiblings } from "./siblings.ts";
 import { type RunOptions, type RunResult, runTool } from "./tools.ts";
 
+/** How long a burst of changes in the folder settles before it is listed again (ms): a timer, not a motion. */
+const RELIST_MS = 300;
+
 /** A folder this large is listed up to here; the rest is not reachable with the arrow keys. */
 const MAX_ENTRIES = 20_000;
 /** A picture drawn as its own thumbnail when ImageMagick can't make one: at most this many bytes. */
@@ -114,7 +117,7 @@ export class Folder {
       // A burst of changes (a copy of many files) is listed once.
       this.stopWatching = (this.options.watchDir ?? watchFolder)(dir, () => {
         if (timer) clearTimeout(timer);
-        timer = setTimeout(() => void this.show(dir, true), 300);
+        timer = setTimeout(() => void this.show(dir, true), RELIST_MS);
       });
     }
     const listing = ++this.listing;
@@ -183,7 +186,9 @@ export class Folder {
       return null;
     }
     const native = FORMATS[format].native && format !== "gif";
-    if (!this.options.magick || !thumbnailArgs(format, "")) return native && info.size <= DRAWN_AS_IS_BYTES ? path : null;
+    // The file itself, when no thumbnail can be made; one the host cannot draw after all (a TIFF named .png) gets the empty frame where it is drawn (strip.tsx).
+    const asItIs = (): string | null => (native && info.size <= DRAWN_AS_IS_BYTES ? path : null);
+    if (!this.options.magick || !thumbnailArgs(format, "")) return asItIs();
     const turns = this.options.turnsFor?.(path, info) ?? 0;
     const out = cacheFile(this.options.root, cacheKey({ path, mtimeMs: info.mtimeMs, size: info.size }, `strip:${turns}`), "png");
     if (existsSync(out)) return out;
@@ -191,7 +196,7 @@ export class Folder {
     const args = thumbnailArgs(format, partial, turns);
     if (!args) return null;
     const result = await this.run(args, { timeoutMs: THUMB_TIMEOUT_MS, memoryMiB: CONVERT_MEMORY_MIB, input: Bun.file(path) });
-    if (!result.ok || !existsSync(partial)) return native && info.size <= DRAWN_AS_IS_BYTES ? path : null;
+    if (!result.ok || !existsSync(partial)) return asItIs();
     publish(partial, out);
     return out;
   }

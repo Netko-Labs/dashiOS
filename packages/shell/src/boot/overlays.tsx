@@ -8,16 +8,17 @@ import type { CaptureKind } from "../actions/index.ts";
 import { appFor, displayName, registerShellApp, SCREENSHOT_APP_ID } from "../apps.ts";
 import { placedOutputs } from "../arrange/index.ts";
 import type { Compositor, Frame } from "../compositor/index.ts";
+import { screensOf } from "../displays.ts";
 import { withSwitcher } from "../keymap/keymap.ts";
 import { currentKeymap, idleKeymap } from "../keymap/keymap-state.ts";
 import type { RankingMemory } from "../launcher/ranking/index.ts";
 import type { Menus } from "../menus/index.ts";
 import type { Notifications } from "../notifications/index.ts";
-import { openOverlay } from "../overlay.tsx";
-import type { OverlaySlots } from "../overlay-slots.ts";
+import { keepOverlayHostWarm, openOverlay } from "../overlay.tsx";
+import { OverlaySlots } from "../overlay-slots.ts";
 import { type Capture, startCapture } from "../recorder/index.ts";
 import type { ScreenCapture } from "../screen-capture/index.ts";
-import { type AreaCapture, areaCapture, captureScreenNear, takeScreenshot } from "../screenshots/index.ts";
+import { type AreaCapture, areaCapture, CaptureCards, captureScreenNear, heldArea, takeScreens, takeScreenshot, watchCaptures } from "../screenshots/index.ts";
 import type { Entry } from "../shared/app-entries/index.ts";
 import type { App } from "../shared/apps/index.ts";
 import { iconPath } from "../shared/apps/index.ts";
@@ -30,14 +31,40 @@ import { onScreen, type Screens } from "./session.ts";
 
 export type OverlayKind = "launcher" | "sheet" | "switcher";
 
+/**
+ * The overlays' slots (one launcher, sheet and switcher at a time), and a spare Metal host so the first menu or
+ * sheet shows at once: only the shell keeps one (overlay.tsx, decisions.md D1340).
+ */
+export function startOverlays(services: Services, late: Late<LateParts>): OverlaySlots<OverlayKind> {
+  services.add("overlays' warm host", keepOverlayHostWarm());
+  const overlays = late.set("overlays", new OverlaySlots<OverlayKind>());
+  services.add("overlays", () => overlays.closeAll());
+  return overlays;
+}
+
 /** How long a screenshot from the launcher waits once its window is hidden: the host takes it down, then the compositor draws without it. */
 const LAUNCHER_GONE_MS = 150;
 
-/** The screen holding `window` (else the primary), for the capture toolbar and the selection overlay. */
-export async function screenOf(compositor: Pick<Compositor, "outputs" | "windows"> | null, window: number | null) {
+/**
+ * The screen the capture toolbar and the selection overlay open on: the
+ * pointer's (where the person is, D556), else the one holding `window`, else
+ * the main display.
+ */
+export async function screenOf(compositor: Pick<Compositor, "outputs" | "windows" | "session"> | null, window: number | null) {
   if (!compositor) return { origin: { x: 0, y: 0 } };
-  const [outputs, windows] = await Promise.all([compositor.outputs(), compositor.windows().catch(() => [])]);
-  return captureScreenNear(outputs, windows.find((each) => each.id === window)?.frame ?? null);
+  const [outputs, windows, session] = await Promise.all([compositor.outputs(), compositor.windows().catch(() => []), compositor.session().catch(() => null)]);
+  const pointer = session?.pointer ?? null;
+  const near = pointer ? { x: pointer.x, y: pointer.y, width: 0, height: 0 } : (windows.find((each) => each.id === window)?.frame ?? null);
+  return captureScreenNear(outputs, near);
+}
+
+/** The screens to picture for ⇧❖3, the main display first; one `undefined` (the compositor's choice) when it cannot say. */
+async function screenNames(compositor: Pick<Compositor, "outputs">): Promise<Array<string | undefined>> {
+  const outputs = await compositor.outputs().catch(() => []);
+  const names = screensOf(outputs).map((screen) => screen.name);
+  const main = outputs.find((each) => each.primary)?.name;
+  const ordered = [...names.filter((name) => name === main), ...names.filter((name) => name !== main)];
+  return ordered.length > 0 ? ordered : [undefined];
 }
 
 /** Screenshots and the screen recorder (recorder/, screenshot-area.tsx, screenshots.ts). */
@@ -46,11 +73,13 @@ export class Screenshots {
   readonly tools: Capture | null;
   /** ⇧❖4's selection overlay, made on first use. */
   private area: AreaCapture | undefined;
+  /** The card after a person's capture (screenshots/card). */
+  readonly cards: CaptureCards | null;
   private focusedAtCapture: number | null = null;
 
   constructor(
     private readonly compositor: Compositor | null,
-    deps: { capture: ScreenCapture | null; notifications: Notifications },
+    deps: { capture: ScreenCapture | null; notifications: Notifications; cards?: CaptureCards | null },
     services: Services,
     private readonly late: Late<LateParts>,
   ) {
@@ -66,6 +95,13 @@ export class Screenshots {
       : null;
     services.add("screen recording", () => this.tools?.close());
     services.add("screenshot selection", () => this.area?.close());
+    // A test passes none: no card, no clipboard.
+    const output = async () => (compositor ? (await screenOf(compositor, null)).output : undefined);
+    this.cards = deps.cards !== undefined ? deps.cards : compositor ? new CaptureCards({ open: openOverlay, compositor, output }) : null;
+    services.add(
+      "capture card",
+      watchCaptures(compositor, this.cards, () => this.area?.close()),
+    );
   }
 
   /** ⇧❖4, and Capture Area in ⇧❖5's toolbar: drag out an area of the screen holding `window`. */
@@ -75,9 +111,10 @@ export class Screenshots {
     this.focusedAtCapture = window;
     this.area ??= areaCapture({
       open: openOverlay,
-      // The focused window's screen, else the primary: named for the surface, and its corner for the area.
+      // The pointer's screen, else the focused window's, else the primary: named for the surface, and its corner for the area.
       screen: () => screenOf(compositor, this.focusedAtCapture),
-      captureArea: (rect) => takeScreenshot(compositor, { rect }),
+      // Every screen held still first (D1520): the selection runs over the still, and takes from it.
+      ...heldArea(compositor),
       captureWindow: async () => (this.focusedAtCapture === null ? undefined : takeScreenshot(compositor, { window: this.focusedAtCapture })),
     });
     this.area();
@@ -91,20 +128,22 @@ export class Screenshots {
   /**
    * ⇧❖3, ⇧❖4 and ⇧❖5, and the launcher's Screenshot rows (actions/lib/sources/commands.ts). Chosen in the launcher,
    * it is taken down first and the capture waits until it is gone, so it isn't in the picture; "the focused
-   * window" is then the one it was over (Space in ⇧❖4, Capture Window in the toolbar).
+   * window" is then the one it was over (Space in ⇧❖4, Capture Window in the toolbar). ⇧❖3 pressed over the open
+   * launcher (`byKey`) takes the screen as it is, the launcher in it (D378).
    */
-  run = async (what: CaptureKind, window: number | null): Promise<void> => {
+  run = async (what: CaptureKind, window: number | null, byKey = false): Promise<void> => {
     const compositor = this.compositor;
     if (!compositor) return;
     const overlays = this.late.get("overlays");
-    if (overlays.has("launcher")) {
+    if (overlays.has("launcher") && !(byKey && what === "screen")) {
       await overlays.closeAndWait("launcher");
       await Bun.sleep(LAUNCHER_GONE_MS);
     }
     const front = window ?? (await compositor.windows().catch(() => [])).find((each) => each.focused)?.id ?? null;
     switch (what) {
       case "screen":
-        await takeScreenshot(compositor);
+        // Every screen, a picture each (D556), the main display's first, from one hold (D1521).
+        await takeScreens(compositor, await screenNames(compositor));
         return;
       case "area":
         return this.selectArea(front);
@@ -248,6 +287,7 @@ export function closeOnLock(
         overlays.closeAll();
         screenshots.closeArea();
         screenshots.tools?.close();
+        screenshots.cards?.close();
       })
     : () => {};
   services.add("lock watch", stopClosingOnLock);

@@ -11,14 +11,15 @@
  */
 
 import { existsSync } from "node:fs";
-import { TextSelectionLook } from "@dashi/ui";
+import { hostTextAntialiasing, KeyLayer, TextSelectionLook } from "@dashi/ui";
 import { type NativeHostTransport, type NativeRoot, render, spawnNativeHost, type TitleBarStyle } from "@mirinjs/metal";
 import type { ReactElement } from "react";
 import { METAL_HOST } from "../../src/shared/apps/index.ts";
-import { connectDarkMode } from "../../src/shared/control-center/index.ts";
-import { appNameEnv, onWindowTyping } from "../../src/shared/metal/index.ts";
+import { connectDarkMode, connectTextSize } from "../../src/shared/control-center/index.ts";
+import { appNameEnv, hostAbilities, noteHost, onWindowTyping, Surface, windowSurface } from "../../src/shared/metal/index.ts";
 import { followDarkMode } from "./appearance.ts";
 import { closeRequests } from "./close.ts";
+import { followHostLook } from "./host-look.ts";
 import { serveControl } from "./lib/control.ts";
 import { menusClient } from "./menus.ts";
 import { setProcessName } from "./name.ts";
@@ -34,11 +35,12 @@ export interface AppOptions {
   title: string;
   size: Size;
   /**
-   * The smallest the person can make the window (LA-3): an app whose layout
-   * stops working below a size. The compositor stops a resize there; the
-   * zoom control still zooms, so the layout should grow with the window.
+   * The smallest the person can make the window (LA-3): where its one row and
+   * its buttons still fit. Every window states one. The compositor stops a
+   * resize there; the zoom control still zooms, so the layout should grow
+   * with the window.
    */
-  minSize?: Size;
+  minSize: Size;
   /**
    * `unified` (the default) runs the content to the top edge with the
    * compositor's window controls over it, where the compositor can (Dashi's);
@@ -84,6 +86,34 @@ function sizeFrom(env: string | undefined, fallback: Size): Size {
   return match ? { width: Number(match[1]), height: Number(match[2]) } : fallback;
 }
 
+/** The app's Metal host: its window at the size asked (or the environment's), its least size, its title bar. */
+function spawnAppHost(binary: string, options: AppOptions): ReturnType<typeof spawnNativeHost> {
+  const size = sizeFrom(process.env.MIRIN_METAL_SIZE, options.size);
+  const titleBar: TitleBarStyle = process.env.MIRIN_METAL_TITLEBAR === "standard" ? "standard" : (options.titleBar ?? "unified");
+  // The app's name for screen readers, whatever the window is titled later.
+  const env = appNameEnv(options.title);
+  const least = { minWidth: options.minSize.width, minHeight: options.minSize.height };
+  // Reduce Motion and the caret's blink as the shell said them (shared/metal/look.ts, D1534); changes follow.
+  const motion = hostAbilities.reducesMotion() ? { reduceMotion: true } : {};
+  const caret = hostAbilities.blinksCaret() ? {} : { caretBlink: false };
+  return noteHost(
+    spawnNativeHost(binary, {
+      title: options.title,
+      appId: options.id,
+      width: size.width,
+      height: size.height,
+      ...least,
+      titleBar,
+      // Grays, or what the environment opted in to (D142).
+      textAntialiasing: hostTextAntialiasing(),
+      env,
+      askToClose: true,
+      ...motion,
+      ...caret,
+    }),
+  );
+}
+
 export function runApp(options: AppOptions, element: ReactElement): RunningApp {
   const binary = options.host ?? hostBinary();
   if (!existsSync(binary)) {
@@ -92,23 +122,22 @@ export function runApp(options: AppOptions, element: ReactElement): RunningApp {
   }
   setProcessName(options.title);
   connectDarkMode();
+  // Text size reaches Dashi's own windows (TY-3, D1165): the size the shell resolved, followed as Dark Mode is.
+  connectTextSize();
   const stopFollowing = followDarkMode();
-  const size = sizeFrom(process.env.MIRIN_METAL_SIZE, options.size);
-  const titleBar: TitleBarStyle = process.env.MIRIN_METAL_TITLEBAR === "standard" ? "standard" : (options.titleBar ?? "unified");
-  // The app's name for screen readers, whatever the window is titled later.
-  const env = appNameEnv(options.title);
-  const least = options.minSize ? { minWidth: options.minSize.width, minHeight: options.minSize.height } : {};
-  const host = spawnNativeHost(binary, {
-    title: options.title,
-    appId: options.id,
-    width: size.width,
-    height: size.height,
-    ...least,
-    titleBar,
-    env,
-    askToClose: true,
-  });
-  const root = render(<TextSelectionLook>{element}</TextSelectionLook>, host);
+  const stopHostLook = followHostLook();
+  const host = spawnAppHost(binary, options);
+  // What a view may know of its window: whether its host says where a scroll view stands (src/shared/metal/surface.ts).
+  const surface = windowSurface(host);
+  const root = render(
+    <TextSelectionLook>
+      {/* While ❖ is held over the window, its controls wear their keys (the shell says so over the menus channel; UI-20). */}
+      <KeyLayer source={menusClient().keyLayer}>
+        <Surface.Provider value={surface}>{element}</Surface.Provider>
+      </KeyLayer>
+    </TextSelectionLook>,
+    host,
+  );
   const stopControl = serveControl(host, root);
   let open = true;
   const closeCode = options.closeCode ?? 0;
@@ -117,6 +146,7 @@ export function runApp(options: AppOptions, element: ReactElement): RunningApp {
     open = false;
     root.unmount();
     stopFollowing();
+    stopHostLook();
     stopControl();
     process.exit(code);
   };

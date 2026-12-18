@@ -36,15 +36,30 @@ export function looksLikeText(bytes: Uint8Array): boolean {
   return control * 20 <= bytes.length;
 }
 
-/** The type the first bytes of `path` show: `text/plain` for text, else null. */
-export async function sniffType(path: string): Promise<string | null> {
+/**
+ * Types a name claims that its content must settle (design.html IC-2, "typed by content as well as by name"): `.ts` is
+ * TypeScript, a Qt Linguist file (XML) or an MPEG transport stream (a video).
+ */
+export const CLAIMED_BY_NAME: ReadonlySet<string> = new Set(["text/vnd.trolltech.linguist", "video/mp2t"]);
+
+/** The type `bytes` show for a file whose name claims `claimed`: TypeScript when they are text that isn't XML. */
+export function settleClaim(claimed: string, bytes: Uint8Array): string | null {
+  if (!CLAIMED_BY_NAME.has(claimed) || !looksLikeText(bytes)) return null;
+  const first = new TextDecoder().decode(bytes.subarray(0, 64)).trimStart();
+  return first.startsWith("<") ? null : "text/x-typescript";
+}
+
+/** The type the first bytes of `path` show: `text/plain` for text (or what a name's claim settles to), else null. */
+export async function sniffType(path: string, claimed?: string): Promise<string | null> {
   let handle: Awaited<ReturnType<typeof open>> | null = null;
   try {
     // Non-blocking: a pipe that took a file's place since the listing never holds the window up.
     handle = await open(path, constants.O_RDONLY | constants.O_NONBLOCK);
     const buffer = new Uint8Array(SNIFF_BYTES);
     const { bytesRead } = await handle.read(buffer, 0, SNIFF_BYTES, 0);
-    return looksLikeText(buffer.subarray(0, bytesRead)) ? "text/plain" : null;
+    const bytes = buffer.subarray(0, bytesRead);
+    if (claimed !== undefined) return settleClaim(claimed, bytes);
+    return looksLikeText(bytes) ? "text/plain" : null;
   } catch {
     return null;
   } finally {

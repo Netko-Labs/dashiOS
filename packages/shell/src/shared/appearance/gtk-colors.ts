@@ -4,10 +4,11 @@
  * headerbar, sidebar, card, popover, dialog, and the accent, destructive,
  * warning, success, and error pairs. Setting those in the person's gtk.css
  * re-colors every GNOME app at once, so Files or Text Editor beside a
- * Dashi-decorated window read as one desktop: the headerbar is the very color
- * comp's render/titlebar.rs paints a title bar (#EEEBE4 / #141417 active,
- * #F6F4EF / #0B0B0D inactive), the accent is the shell's kombu (theme.ts `selection`),
- * and destructive is ume.
+ * Dashi-decorated window read as one desktop (D858): the headerbar is the very
+ * colour comp's render/titlebar.rs paints a title bar (Ristretto's card when
+ * active, the window's ground when not: D840), the accent is the person's (one
+ * of Ristretto's ten, its fill in each mode under white; mauve by default), and
+ * destructive is red (@dashi/ui theme/gtk.ts).
  *
  * Two spellings, because versions differ: `@define-color window_bg_color`
  * (every libadwaita, and GTK 3) and the custom property `--window-bg-color`
@@ -15,107 +16,31 @@
  * there; both are written so a version that reads only one still follows).
  */
 
-import { TRUE_BLACK as BLACK, lightColors } from "@dashi/ui";
+import { type AccentName, accentTokens, DEFAULT_ACCENT, GNOME_ACCENT, GTK_DARK, GTK_LIGHT, type GtkNamedColors, ON_COLOUR } from "@dashi/ui";
 import { CORNER_RADIUS, DEFAULT_CORNERS } from "./corners.ts";
 
-/** What the block depends on: Dark Mode and the Appearance setting's window corners. */
+/** What the block depends on: Dark Mode, the Appearance setting's window corners, and the accent. */
 export interface GtkStyle {
   dark: boolean;
   /** Logical pixels; the compositor rounds every window to the same radius (IPC `chrome {radius}`). */
   radius: number;
+  /** The accent (appearance/accent.ts); null is the default, mauve. */
+  accent: AccentName | null;
 }
 
-export const DEFAULT_STYLE: GtkStyle = { dark: false, radius: CORNER_RADIUS[DEFAULT_CORNERS] };
+export const DEFAULT_STYLE: GtkStyle = { dark: false, radius: CORNER_RADIUS[DEFAULT_CORNERS], accent: null };
 
-/** The libadwaita named colors Dashi sets; the custom property is the same name with dashes. */
-type Surface = "window" | "view" | "headerbar" | "sidebar" | "secondary_sidebar" | "card" | "dialog" | "popover" | "thumbnail";
-type Status = "accent" | "destructive" | "warning" | "success" | "error";
-type ColorName = `${Status}_${"bg" | "fg"}_color` | `${Surface}_${"bg" | "fg"}_color` | `${"headerbar" | "sidebar" | "secondary_sidebar"}_backdrop_color`;
-export type NamedColors = Readonly<Record<ColorName, string>>;
-type StatusColors = Pick<NamedColors, `${Status}_${"bg" | "fg"}_color`>;
+type NamedColors = GtkNamedColors;
 
-/** The accent: the shell's kombu green, the color of a selected row in every Dashi list. */
-export const ACCENT = lightColors.selection;
+/** The accent's fill as Light draws it, the one colour toolkits that take a single accent get; mauve with none. */
+export const accentFill = (accent: AccentName | null): string => accentTokens(accent ?? DEFAULT_ACCENT, false).selection;
 
-/**
- * Same in both modes: the accent, the destructive ume (comp's close light),
- * broth for warnings, a moss green that is not the accent for success, and
- * ume again for errors. libadwaita derives the readable text variants
- * (`accent_color`, `warning_color`, ...) from these, darker on light and
- * lighter on dark, so they are not set here.
- */
-const STATUS: StatusColors = {
-  accent_bg_color: ACCENT,
-  accent_fg_color: "#ffffff",
-  destructive_bg_color: "#D0596F",
-  destructive_fg_color: "#ffffff",
-  warning_bg_color: "#E5B13F",
-  warning_fg_color: "rgba(0, 0, 0, 0.8)",
-  success_bg_color: "#4F9A3E",
-  success_fg_color: "#ffffff",
-  error_bg_color: "#D0596F",
-  error_fg_color: "#ffffff",
-};
+/** The libadwaita accent the portal's and gsettings' `accent-color` names for the accent (@dashi/ui GNOME_ACCENT, D858). */
+export const gnomeAccent = (accent: AccentName | null): string => GNOME_ACCENT[accent ?? DEFAULT_ACCENT];
 
-const LIGHT: NamedColors = {
-  ...STATUS,
-  window_bg_color: "#FAF9F6",
-  window_fg_color: "#1D1D1F",
-  view_bg_color: "#FFFFFF",
-  view_fg_color: "#1D1D1F",
-  // comp's LIGHT title bar: active, then inactive, with its title ink.
-  headerbar_bg_color: "#EEEBE4",
-  headerbar_fg_color: "rgba(29, 35, 32, 0.92)",
-  headerbar_backdrop_color: "#F6F4EF",
-  sidebar_bg_color: "#EEEBE4",
-  sidebar_fg_color: "#1D1D1F",
-  sidebar_backdrop_color: "#F6F4EF",
-  secondary_sidebar_bg_color: "#F3F1EC",
-  secondary_sidebar_fg_color: "#1D1D1F",
-  secondary_sidebar_backdrop_color: "#F8F6F2",
-  card_bg_color: "#FFFFFF",
-  card_fg_color: "#1D1D1F",
-  dialog_bg_color: "#FAF9F6",
-  dialog_fg_color: "#1D1D1F",
-  popover_bg_color: "#FFFFFF",
-  popover_fg_color: "#1D1D1F",
-  thumbnail_bg_color: "#FFFFFF",
-  thumbnail_fg_color: "#1D1D1F",
-};
-
-/**
- * True black (TRUE_BLACK in @dashi/ui): the window and the view are the
- * black ground, a headerbar and a sidebar the raised step comp paints a
- * focused title bar (#141417), the first lift when unfocused (#0B0B0D);
- * cards, dialogs and popovers the raised step; the ink 92% white.
- */
-const DARK: NamedColors = {
-  ...STATUS,
-  window_bg_color: BLACK.ground,
-  window_fg_color: BLACK.ink,
-  view_bg_color: BLACK.ground,
-  view_fg_color: BLACK.ink,
-  headerbar_bg_color: BLACK.raised,
-  headerbar_fg_color: "rgba(236, 236, 238, 0.92)",
-  headerbar_backdrop_color: BLACK.lift,
-  sidebar_bg_color: BLACK.raised,
-  sidebar_fg_color: BLACK.ink,
-  sidebar_backdrop_color: BLACK.lift,
-  secondary_sidebar_bg_color: BLACK.lift,
-  secondary_sidebar_fg_color: BLACK.ink,
-  secondary_sidebar_backdrop_color: BLACK.lift,
-  card_bg_color: BLACK.raised,
-  card_fg_color: BLACK.ink,
-  dialog_bg_color: BLACK.raised,
-  dialog_fg_color: BLACK.ink,
-  popover_bg_color: BLACK.raised,
-  popover_fg_color: BLACK.ink,
-  thumbnail_bg_color: BLACK.raised,
-  thumbnail_fg_color: BLACK.ink,
-};
-
-export function gtkColors(dark: boolean): NamedColors {
-  return dark ? DARK : LIGHT;
+/** The named colours in a mode, with the accent's fill under white words (CO-14). */
+export function gtkColors(dark: boolean, accent: AccentName | null = null): NamedColors {
+  return { ...(dark ? GTK_DARK : GTK_LIGHT), accent_bg_color: accentTokens(accent ?? DEFAULT_ACCENT, dark).selection, accent_fg_color: ON_COLOUR };
 }
 
 /**
@@ -163,18 +88,20 @@ toolbarview > .top-bar:not(.raised):backdrop { background-color: var(--headerbar
  * rewriting anything. `--window-radius` is the corner libadwaita draws on a
  * window it decorates itself; it is the compositor's radius so the two agree.
  */
-export function gtk4Colors(radius: number): string {
-  return `${defineColors(LIGHT)}
+export function gtk4Colors(radius: number, accent: AccentName | null = null): string {
+  const light = gtkColors(false, accent);
+  const dark = gtkColors(true, accent);
+  return `${defineColors(light)}
 @media (prefers-color-scheme: dark) {
-${defineColors(DARK, "  ")}
+${defineColors(dark, "  ")}
 }
 :root {
-${customProperties(LIGHT, "  ")}
+${customProperties(light, "  ")}
   --window-radius: ${radius}px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-${customProperties(DARK, "    ")}
+${customProperties(dark, "    ")}
   }
 }
 ${FLAT_TOP_BARS}`;
@@ -184,31 +111,6 @@ ${FLAT_TOP_BARS}`;
  * GTK 3: no media queries, so the mode in force. `adw-gtk3` and
  * `adw-gtk3-dark` are the theme (apps.ts); these names recolor either.
  */
-export function gtk3Colors(dark: boolean): string {
-  return defineColors(gtkColors(dark));
-}
-
-/**
- * The GNOME accent the portal's `accent-color` can name that is nearest
- * `hex` (by distance in sRGB), for apps that read the portal instead of the
- * CSS. These are libadwaita's `--accent-*` values.
- */
-const GNOME_ACCENTS: Readonly<Record<string, string>> = {
-  blue: "#3584e4",
-  teal: "#2190a4",
-  green: "#3a944a",
-  yellow: "#c88800",
-  orange: "#ed5b00",
-  red: "#e62d42",
-  pink: "#d56199",
-  purple: "#9141ac",
-  slate: "#6f8396",
-};
-
-export function nearestAccent(hex: string): string {
-  const rgb = (value: string): number[] => [1, 3, 5].map((at) => Number.parseInt(value.slice(at, at + 2), 16));
-  const target = rgb(hex);
-  const distance = (value: string): number => rgb(value).reduce((sum, channel, i) => sum + (channel - (target[i] ?? 0)) ** 2, 0);
-  const [best] = Object.entries(GNOME_ACCENTS).reduce((a, b) => (distance(b[1]) < distance(a[1]) ? b : a));
-  return best;
+export function gtk3Colors(dark: boolean, accent: AccentName | null = null): string {
+  return defineColors(gtkColors(dark, accent));
 }

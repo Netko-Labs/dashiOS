@@ -1,6 +1,6 @@
 /**
  * Control Center's grid, as data (docs/design.html, "Control Center"): four
- * columns of 56-point rows, and the controls in the order the person put
+ * columns of 62-point rows (the Mochi frames' tiles, D1000), and the controls in the order the person put
  * them, each in one of the sizes it offers. Pure: the panel and Settings ›
  * Control Center draw what `pack` places, and edit mode changes the layout
  * only through the functions here.
@@ -8,13 +8,14 @@
  * - **round** 1 × 1: the glyph with a word under it.
  * - **wide** 2 × 1: a knob and the label (the knob toggles, the label opens the page).
  * - **tall** 1 × 3 and **flat** 4 × 1: a slider standing or lying; two tall
- *   ones side by side are the pair the default layout has.
+ *   ones fit side by side. A flat Display or Sound row also fits its heading.
  *
  * A control whose hardware or applet isn't there keeps its place in the
  * order but isn't packed, so it leaves no gap and comes back where it was.
  */
 
-import type { Direction } from "../shared/controls/slider-math.ts";
+import { isRecord } from "@dashi/shape";
+import { type Direction, RADIUS, SPACE, TILE } from "@dashi/ui";
 
 export const TILE_SIZES = ["round", "wide", "tall", "flat"] as const;
 export type TileSize = (typeof TILE_SIZES)[number];
@@ -29,8 +30,8 @@ export const SPAN: Readonly<Record<TileSize, { cols: number; rows: number }>> = 
   flat: { cols: 4, rows: 1 },
 };
 
-/** The panel's measures (docs/design.html): 344 wide, 12 in, 8 apart, rows 56. */
-export const GRID = { columns: 4, width: 344, padding: 12, gap: 8, row: 56, radius: 28 } as const;
+/** The panel's measures (docs/design.html): 344 wide, 12 in, 8 apart, rows 62 (the frames' tiles, D1000). */
+export const GRID = { columns: 4, width: 344, padding: SPACE.inset, gap: SPACE.m, row: 62, radius: RADIUS.panel } as const;
 
 /** One column's width: (344 − 2 × 12 − 3 × 8) / 4 = 74. */
 export const COLUMN = (GRID.width - 2 * GRID.padding - (GRID.columns - 1) * GRID.gap) / GRID.columns;
@@ -53,7 +54,7 @@ export interface Placed extends LayoutItem {
 /**
  * Places the items in order, each at the first cell from the top left where
  * it fits (CSS grid's dense auto-placement), so a removed tile leaves no hole
- * a later one could take.
+ * a later one could take; a hole none could take goes to the tile beside it.
  */
 export function pack(items: readonly LayoutItem[], columns: number = GRID.columns): Placed[] {
   const taken: boolean[][] = [];
@@ -76,25 +77,62 @@ export function pack(items: readonly LayoutItem[], columns: number = GRID.column
       break;
     }
   }
+  return wholeRows(placed, columns);
+}
+
+/**
+ * No row ends in a hole (M5, decisions.md D1190): cells nothing took (a tile alone on the last row, the
+ * last on a row whose next one didn't fit) go to the one-row tile beside them, which widens over them. A
+ * tall tile keeps its width, and a hole with no one-row tile beside it stays.
+ */
+function wholeRows(placed: Placed[], columns: number): Placed[] {
+  const rows = rowCount(placed);
+  const isFree = (row: number, col: number): boolean =>
+    !placed.some((tile) => tile.row <= row && row < tile.row + tile.rows && tile.col <= col && col < tile.col + tile.cols);
+  for (let row = 0; row < rows; row++) {
+    for (let start = 0; start < columns; start++) {
+      if (!isFree(row, start)) continue;
+      let end = start;
+      while (end < columns && isFree(row, end)) end++;
+      const before = placed.find((tile) => tile.rows === 1 && tile.row === row && tile.col + tile.cols === start);
+      const after = placed.find((tile) => tile.rows === 1 && tile.row === row && tile.col === end);
+      const grows = before ?? after;
+      if (grows) {
+        if (grows === after) grows.col = start;
+        grows.cols += end - start;
+      }
+      start = end;
+    }
+  }
   return placed;
 }
 
 /** Rows the placed tiles take. */
 export const rowCount = (placed: readonly Placed[]): number => Math.max(0, ...placed.map((tile) => tile.row + tile.rows));
 
+/** Flat controls have room for a label above the 48 point track. The battery and player remain one normal row. */
+function extraHeight(placed: readonly Placed[], before: number): number {
+  return (
+    placed.filter((tile) => tile.row < before && tile.size === "flat" && tile.id !== "battery" && tile.id !== "nowplaying").length * (TILE.sliderRow - GRID.row)
+  );
+}
+
 /** The grid's height in points. */
 export const gridHeight = (placed: readonly Placed[]): number => {
   const rows = rowCount(placed);
-  return rows === 0 ? 0 : rows * GRID.row + (rows - 1) * GRID.gap;
+  return rows === 0 ? 0 : rows * GRID.row + (rows - 1) * GRID.gap + extraHeight(placed, rows);
 };
 
 /** Where a placed tile is drawn, in points from the grid's top left. */
-export function frameOf(tile: Pick<Placed, "col" | "row" | "cols" | "rows">): { left: number; top: number; width: number; height: number } {
+export function frameOf(
+  tile: Pick<Placed, "col" | "row" | "cols" | "rows">,
+  placed: readonly Placed[] = [],
+): { left: number; top: number; width: number; height: number } {
   return {
     left: tile.col * (COLUMN + GRID.gap),
-    top: tile.row * (GRID.row + GRID.gap),
+    top: tile.row * (GRID.row + GRID.gap) + extraHeight(placed, tile.row),
     width: tile.cols * COLUMN + (tile.cols - 1) * GRID.gap,
-    height: tile.rows * GRID.row + (tile.rows - 1) * GRID.gap,
+    height: tile.rows * GRID.row + (tile.rows - 1) * GRID.gap + extraHeight(placed, tile.row + tile.rows) - extraHeight(placed, tile.row),
   };
 }
 
@@ -132,8 +170,6 @@ export function moveItem(layout: Layout, id: string, before: string): Layout {
   const at = from < to ? target + 1 : target;
   return [...rest.slice(0, at), moving, ...rest.slice(at)];
 }
-
-export type { Direction };
 
 /**
  * The tile the arrow keys go to from `from`: the nearest one whose frame
@@ -189,7 +225,7 @@ export function moveToward(layout: Layout, placed: readonly Placed[], id: string
 /** The shown tile under a point of the grid (points from its top left), or null between tiles. */
 export function tileAt(placed: readonly Placed[], x: number, y: number): string | null {
   const hit = placed.find((tile) => {
-    const frame = frameOf(tile);
+    const frame = frameOf(tile, placed);
     return x >= frame.left && x < frame.left + frame.width && y >= frame.top && y < frame.top + frame.height;
   });
   return hit?.id ?? null;
@@ -204,15 +240,39 @@ const ID = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,160}$/;
 
 /** A saved layout; null for anything unreadable (the default is used). Unknown sizes and repeated ids are left out. */
 export function parseLayout(value: unknown): Layout | null {
-  if (typeof value !== "object" || value === null || !Array.isArray((value as { items?: unknown }).items)) return null;
+  if (!isRecord(value) || !Array.isArray(value.items)) return null;
   const seen = new Set<string>();
   const items: LayoutItem[] = [];
-  for (const entry of (value as { items: unknown[] }).items) {
-    if (typeof entry !== "object" || entry === null) continue;
-    const { id, size } = entry as Record<string, unknown>;
+  for (const entry of value.items) {
+    if (!isRecord(entry)) continue;
+    const { id, size } = entry;
     if (typeof id !== "string" || !ID.test(id) || seen.has(id) || !isTileSize(size)) continue;
     seen.add(id);
     items.push({ id, size });
   }
   return items.slice(0, 64);
+}
+
+/**
+ * The tiles a layout saved without `known` was offered: 0.9's default layout, the last before a
+ * saved layout said which tiles it knew. A tile of the default that isn't among them is new to it.
+ */
+export const KNOWN_BEFORE_0_10: readonly string[] = ["wifi", "ethernet", "brightness", "volume", "bluetooth", "focus", "dark", "power", "keyboard", "battery"];
+
+/**
+ * A saved layout with each tile of `defaults` it never knew put in its default place: after the
+ * nearest tile before it in `defaults` that the layout keeps, else first. Once: the store then
+ * saves every default tile as known, so a tile the person removes afterwards stays removed.
+ */
+export function withNewTiles(layout: Layout, known: ReadonlySet<string>, defaults: Layout): Layout {
+  const next = [...layout];
+  defaults.forEach((tile, at) => {
+    if (known.has(tile.id) || next.some((item) => item.id === tile.id)) return;
+    const nearest = defaults
+      .slice(0, at)
+      .map((each) => next.findIndex((item) => item.id === each.id))
+      .findLast((index) => index >= 0);
+    next.splice(nearest === undefined ? 0 : nearest + 1, 0, tile);
+  });
+  return next.length === layout.length ? layout : next.slice(0, 64);
 }

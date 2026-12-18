@@ -17,6 +17,13 @@ Requires:       dashi-secretd = %{version}-%{release}
 # Power modes, the charge limit, the laptop's keys and lights (docs/hardware.md);
 # D-Bus activated, so it costs nothing on a machine that never asks.
 Requires:       dashi-hardware = %{version}-%{release}
+# Voice: speech to text and text to speech on this machine (docs/voice.md);
+# socket activated, and its models are fetched only when Voice is turned on.
+Requires:       dashi-voice = %{version}-%{release}
+# llama.cpp's server (MIT), a separate program the shell starts for the model
+# that corrects dictation (docs/dictation-rewrite.md). Without it dictation
+# tidies by rule.
+Recommends:     dashi-llama
 Requires:       dashi-bun
 Requires:       mirin-metal-host
 # The Terminal's engine (apps/terminal runs it).
@@ -36,7 +43,8 @@ Requires:       xdg-desktop-portal-wlr
 Recommends:     cups
 # Preview: PDFs' pages, thumbnails and words (poppler), pictures Metal can't
 # draw as they are, rotation, export and print (ImageMagick); HEIC and AVIF
-# pictures; a rotated PDF exported or printed whole (qpdf).
+# pictures; a rotated PDF exported or printed whole (qpdf). The print sheet
+# cuts a PDF saved with a page range with qpdf too (apps/portal/lib/print/cut.ts).
 Requires:       poppler-utils
 Requires:       ImageMagick
 Recommends:     ImageMagick-heic
@@ -64,10 +72,14 @@ Recommends:     dashi-greeter = %{version}-%{release}
 # videos, and songs.
 Requires:       gvfs
 Requires:       bubblewrap
-# Applets from the Applet Store run in bubblewrap too; their D-Bus permissions go through the proxy (docs/applets.md).
+# Applets from Packages run in bubblewrap too; their D-Bus permissions go through the proxy (docs/applets.md).
 Requires:       xdg-dbus-proxy
+# secret-tool (LGPL, a separate program): launcher extensions' secret preferences in the Secret Service (decisions.md D345).
+Requires:       libsecret
 # The screen recorder (⇧❖5, src/recorder/): wf-recorder over dashi-comp's screencopy.
 Requires:       wf-recorder
+# The short sound when hands-free dictation ends (boot/dictation.ts plays message.oga with pw-play; silent without it).
+Recommends:     sound-theme-freedesktop
 Recommends:     gvfs-fuse
 Recommends:     gvfs-mtp
 Recommends:     gvfs-smb
@@ -77,7 +89,7 @@ Recommends:     gst-thumbnailers
 %description
 Dashi is a desktop on Fedora. The compositor (dashi-comp) puts pixels on the
 screen; this package is everything that decides: the session supervisor, the
-menu bar, the Dock, System Settings, the system services, and the first-party
+menu bar, the Dock, Settings, the system services, and the first-party
 apps, written in TypeScript on Bun and drawn natively by mirin Metal.
 
 %prep
@@ -126,6 +138,11 @@ install -Dm0644 session/dashi.desktop %{buildroot}%{_datadir}/wayland-sessions/d
 install -Dm0644 session/dashi-portals.conf %{buildroot}%{_datadir}/xdg-desktop-portal/dashi-portals.conf
 install -Dm0644 session/dashi-mimeapps.list %{buildroot}%{_datadir}/applications/dashi-mimeapps.list
 install -Dm0644 vendor/MIRIN_COMMIT %{buildroot}%{_datadir}/dashi/MIRIN_COMMIT
+# The shell logs it as it starts: which build a reload (dashi-session reload-shell) loaded.
+echo "%{version}-%{release}" > %{buildroot}%{_datadir}/dashi/VERSION
+# Dashi's icons for GTK and Qt apps (design.html IC-4): hicolor's PNGs and symbolics, baked by spin/build-rpms.
+install -d %{buildroot}%{_datadir}/icons
+cp -a vendor/icons/hicolor %{buildroot}%{_datadir}/icons/hicolor
 
 %files
 %license LICENSE
@@ -157,6 +174,8 @@ install -Dm0644 vendor/MIRIN_COMMIT %{buildroot}%{_datadir}/dashi/MIRIN_COMMIT
 %{_datadir}/dashi/shell
 %{_datadir}/dashi/node_modules
 %{_datadir}/dashi/MIRIN_COMMIT
+%{_datadir}/dashi/VERSION
+%{_datadir}/icons/hicolor/*/apps/dev.dashi.*
 
 %changelog
 * Sun Nov 01 2026 PejeDev <hi@peje.dev> - 0.2.0

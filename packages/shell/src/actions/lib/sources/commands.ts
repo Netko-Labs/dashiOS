@@ -13,7 +13,7 @@ import { keyFor } from "../../keys.ts";
 import { type ActionDef, type ActionKind, type CaptureKind, ok, ready } from "../../types.ts";
 
 /** Carries a screenshot out (main.tsx: screenshots.ts, screenshot-area.tsx, recorder/); `window` is the one focused when it was asked. */
-export type RunCapture = (what: CaptureKind, window: number | null) => Promise<void>;
+export type RunCapture = (what: CaptureKind, window: number | null, byKey?: boolean) => Promise<void>;
 
 type Command = {
   id: string;
@@ -30,15 +30,22 @@ type Command = {
 } & ({ action: MenuAction } | { capture: CaptureKind });
 
 const COMMANDS: readonly Command[] = [
-  { id: "about", title: "About Dashi", words: ["version", "about"], kind: "open", action: { kind: "about-dashi" }, done: "About Dashi is open." },
+  {
+    id: "about",
+    title: "About This Computer",
+    words: ["version", "about", "dashi", "dashios"],
+    kind: "open",
+    action: { kind: "about-dashi" },
+    done: "About This Computer is open.",
+  },
   {
     id: "settings",
-    title: "System Settings",
+    title: "Settings",
     words: ["settings", "preferences", "control panel"],
     kind: "open",
     action: { kind: "settings" },
     shortcut: "❖,",
-    done: "System Settings is open.",
+    done: "Settings is open.",
   },
   {
     id: "force-quit",
@@ -77,6 +84,14 @@ const COMMANDS: readonly Command[] = [
     action: { kind: "power", what: "logout" },
     ends: true,
     done: "Asking about logging out.",
+  },
+  {
+    id: "agents",
+    title: "Agents",
+    words: ["agents", "running agents", "what are agents doing", "agent list", "your turn"],
+    kind: "open",
+    action: { kind: "agents" },
+    done: "The agents' panel is open.",
   },
   {
     id: "shortcuts",
@@ -138,7 +153,7 @@ export function commandActions(run: (action: MenuAction) => Promise<void>, keyma
       ...(shortcut ? { shortcut } : {}),
       check: () =>
         ready(async (ctx) => {
-          if ("capture" in command) await capture?.(command.capture, ctx.window);
+          if ("capture" in command) await capture?.(command.capture, ctx.window, ctx.byKey === true);
           else await run(command.action);
           return ok(command.done);
         }),

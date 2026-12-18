@@ -17,10 +17,9 @@
 
 import type { Compositor } from "../compositor/index.ts";
 import type { ConnectOptions } from "../shared/dbus/index.ts";
-import { Logind } from "../shared/logind/index.ts";
+import { Logind, logindLocks, type TakeLock } from "../shared/logind/index.ts";
 import { compositorAbove, isRealSession } from "../shared/session-power/index.ts";
 import { type Clock, systemClock } from "./lib/clock.ts";
-import { logindLocks, type TakeLock } from "./lib/inhibit.ts";
 import { LockWatch } from "./lib/lockwatch.ts";
 import { sayOnce } from "./lib/log.ts";
 import { POWER_KEY_LOCK, PowerKey } from "./lib/powerkey.ts";

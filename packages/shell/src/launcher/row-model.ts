@@ -6,7 +6,7 @@
  * its kind, or the key that does it, or its control.
  */
 
-import type { ActionState } from "../actions/index.ts";
+import type { ActionDef, ActionState, Args } from "../actions/index.ts";
 import type { Entry } from "../shared/app-entries/index.ts";
 import type { FileHit } from "../shared/files/index.ts";
 import { PANES } from "../shared/settings/index.ts";
@@ -21,8 +21,15 @@ export interface FileRow extends FileHit {
   icon: string;
 }
 
-/** An image file, a one-color glyph drawn on a neutral tile, or none (a verb of the action list). */
-export type RowIcon = { image: string } | { glyph: string } | { none: true };
+/** An image file, a one-color glyph drawn on a neutral tile (in a tone's ink: an extension's), an emoji, or none (a verb of the action list). */
+export type RowIcon = { image: string } | { glyph: string; tone?: Tone } | { text: string } | { none: true };
+
+/**
+ * The ink an extension's tag or glyph is drawn in: the text at three strengths, the accent, and the error, warning
+ * and success jobs (red, peach, green: CO-1), Dashi's tokens for the mode drawn. The wire's names are @dashi/applet's
+ * (tree-rows.ts maps them).
+ */
+export type Tone = "primary" | "secondary" | "tertiary" | "accent" | "error" | "warning" | "success";
 
 /** What Enter does on a row (verbs.ts adds what the action list and the other keys do). */
 export type RowAction =
@@ -43,13 +50,29 @@ export type RowAction =
   /** Agents' rows: Ask, Now, history (lib/agents/agent-rows.ts). */
   | { kind: "agent"; act: AgentAct }
   /** One of a launcher scope's verbs (scope.ts): the scope runs it. */
-  | { kind: "scope"; verb: string };
+  | { kind: "scope"; verb: string }
+  /** Run a registry action with these arguments (a fallback with the words typed; a link's, filled in). */
+  | { kind: "run-args"; action: ActionDef; args: Args };
 
 /** The section a row goes under once two kinds show. */
 export type RowGroup = "answer" | "window" | "app" | "settings" | "command" | "menu" | "file" | "other";
 
 /** A setting's state, drawn in the row: a switch Space flips, or the value it has. */
 export type RowControl = { kind: "switch"; on: boolean } | { kind: "value"; text: string };
+
+/**
+ * What the preview column beside a list shows for the selected row (store-v2 frame L11): its words in a
+ * block (a copy's text), a picture, or Markdown, and facts under them (From, Copied, Kind).
+ */
+export interface RowPreview {
+  /** Words shown as they are, in a block (a copied line, a path). */
+  text?: string;
+  /** Markdown (an extension item's detail). */
+  markdown?: string;
+  /** A picture's path (a copied image). */
+  image?: string;
+  facts: readonly { title: string; text: string }[];
+}
 
 export interface Row {
   id: string;
@@ -72,20 +95,28 @@ export interface Row {
   badge?: string;
   /** The title in SemiBold (the answer). */
   strong?: true;
-  /** It closes or destroys something: the title is drawn in the critical color. */
+  /** It closes or destroys something: the title is drawn in red's ink (CO-7), and as any row's once chosen. */
   danger?: true;
   /** A → at the right end: Enter goes somewhere in the launcher (All apps). */
   more?: true;
   /**
-   * Shiso, agents' own color, on an agents' row only (CO-3): "ask" draws the
-   * glyph and the title in it, "dot" a dot on the icon. A selected row is
-   * still kombu: selecting is the person's.
+   * The agents' mauve, on an agents' row only (CO-3): "ask" draws the glyph
+   * and the title in it, "dot" a dot on the icon. A selected row is still the
+   * chosen row's (CO-9): selecting is the person's.
    */
   agent?: "ask" | "dot";
   /** A stop square at the right end (a running agent or task). */
   stop?: true;
-  /** It waits on the person (an agent's question): its detail is broth, the warning's ink. */
+  /** It waits on the person (an agent's question): its detail is attention's pink ink (CO-15). */
   attention?: true;
+  /** Its name may be long (an extension's item): it gives way to the right end instead of running under it. */
+  long?: true;
+  /** A question asked in place (a verb's `confirm`): its words wrap, and the row grows to hold them (what it can reach is never cut). */
+  question?: true;
+  /** Shown in the preview column beside the list while it is selected (lib/preview-view.tsx). */
+  preview?: RowPreview;
+  /** An extension's tags at the right end ("Checks pass"), each in its tone's ink. */
+  tags?: readonly { text: string; tone?: Tone }[];
 }
 
 const kindOf = (entry: Entry): string => (isPane(entry) ? "Settings" : "App");
@@ -161,6 +192,25 @@ export function windowRow(window: LauncherWindow): Row {
   return {
     id: `window:${window.id}`,
     title,
+    ...(detail ? { detail } : {}),
+    kind: "Window",
+    icon: { image: window.icon },
+    action: { kind: "focus", window },
+    group: "window",
+  };
+}
+
+/**
+ * A window as the empty launcher's "Open now" lists it (D1133): its app's name, then its title and where it is
+ * ("~ · Desktop 2", "minimized"), the title left out when it only says the app again. ↩ brings it forward.
+ */
+export function openRow(window: LauncherWindow): Row {
+  const title = window.title.trim();
+  const said = title !== "" && title.toLocaleLowerCase() !== window.appName.trim().toLocaleLowerCase() ? title : null;
+  const detail = [said, whereIs(window)].filter((part): part is string => part !== null).join(" · ");
+  return {
+    id: `open:${window.id}`,
+    title: window.appName,
     ...(detail ? { detail } : {}),
     kind: "Window",
     icon: { image: window.icon },

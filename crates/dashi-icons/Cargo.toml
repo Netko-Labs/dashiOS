@@ -1,0 +1,20 @@
+[package]
+name = "dashi-icons"
+version = "0.10.0"
+description = "Dashi's icons drawn to PNG for the installed icon theme (GTK and Qt apps), by resvg as the Metal host draws them"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "dashi-icons-raster"
+path = "src/main.rs"
+
+[dependencies]
+# resvg (MPL-2.0, used unmodified as a library) is what mirin's engine draws SVG with, so the theme's PNGs are the
+# pixels the shell shows. No text, fonts or raster images: the icons are shapes only.
+resvg = { version = "0.46", default-features = false }

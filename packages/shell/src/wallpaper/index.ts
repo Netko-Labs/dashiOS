@@ -1,19 +1,31 @@
-export { DEFAULT_WALLPAPER_MODE, isWallpaperRef, selectedRef, WALLPAPER_MODES, type WallpaperChoice, type WallpaperMode } from "./catalog.ts";
-export { type PhotoChooser, portalChooser } from "./chooser.ts";
 export {
-  DEFAULT_FRAME_RATE,
-  FRAME_RATES,
-  type FrameRate,
-  isVideoList,
-  isVideoPath,
-  LIVE_SHADERS,
-  type LiveShader,
-  RETIRED_KEYS,
-  RETIRED_KINDS,
-  WALLPAPER_KINDS,
-  type WallpaperKind,
-} from "./live/choice.ts";
+  BUNDLED,
+  type Bundled,
+  DEFAULT_WALLPAPER,
+  DEFAULT_WALLPAPER_MODE,
+  isLook,
+  isWallpaperRef,
+  LOOKS,
+  type Look,
+  lockChoice,
+  lookFor,
+  PHOTO_NIGHT_DIM,
+  RETIRED_WALLPAPERS,
+  selectedRef,
+  stillPath,
+  tilePath,
+  WALLPAPER_MODES,
+  type WallpaperChoice,
+  type WallpaperMode,
+  type WallpaperRequest,
+  type WallpaperStill,
+  wallpaperRequest,
+  wallpaperSource,
+  wallpaperStill,
+} from "./catalog.ts";
+export { type PhotoChooser, portalChooser } from "./chooser.ts";
+export { type DailyChange, type DailyClock, type DailyHost, dailyPatch, dayOf, nextRef, startDailyWallpaper } from "./daily.ts";
+export { isVideoList, isVideoPath, RETIRED_KEYS, RETIRED_KINDS, WALLPAPER_KINDS, type WallpaperKind } from "./live/choice.ts";
 export { LiveWallpaperController } from "./live/controller.ts";
-export { chosenRef, type LiveTile, patchFor, shaderTiles, videoTiles, withVideo } from "./live/tiles.ts";
 export { reportWallpaper, WallpaperSync } from "./sync.ts";
-export { pathFor, photoProblem, type WallpaperTile, wallpaperTiles, withPhoto } from "./tiles.ts";
+export { addedFile, chosenTile, type InUse, inUse, patchFor, type WallpaperTile, wallpaperTiles, withPhoto, withVideo } from "./tiles.ts";

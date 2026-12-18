@@ -3,11 +3,17 @@
  * `org.freedesktop.login1.Manager`, and its PropertiesChanged signal). With
  * the lid shut and a monitor attached the built-in panel goes dark
  * (plan.ts); logind itself ignores the lid then ("docked"), which is the
- * behavior Dashi wants (power/start.ts). Optional like the rest of power:
+ * behavior Dashi wants (power/start.ts); Keep Awake's lid option holds the
+ * lid instead while it is on (keepawake/). Optional like the rest of power:
  * with no system bus, no logind, or a shell in a development window, there
  * is no lid and the panel stays as it is.
+ *
+ * `DASHI_LID` stands for a lid in development (a VM has none): "open" or
+ * "closed" for one that stays so, or a file's path whose words say "open" or
+ * "closed", read again when it changes (`echo closed > ~/lid` shuts it).
  */
 
+import { readFileSync, unwatchFile, watchFile } from "node:fs";
 import { powerOffReason } from "../power/index.ts";
 import { type ConnectOptions, DBusConnection, getNameOwner, unwrap } from "../shared/dbus/index.ts";
 import { LOGIND, MANAGER, MANAGER_PATH } from "../shared/logind/index.ts";
@@ -47,14 +53,48 @@ export class ManualLid implements LidSource {
   }
 }
 
+/** How often a development lid's file is looked at. */
+const DEV_LID_POLL_MS = 500;
+
+/** "closed" in a development lid's words; anything else is open. */
+const saysClosed = (words: string | null): boolean => words?.trim().toLowerCase() === "closed";
+
+/** The lid `DASHI_LID` stands for: a word, or a file of one; null when it is not set. */
+export function devLid(value: string | undefined = process.env.DASHI_LID, read: (path: string) => string | null = readWords): LidSource | null {
+  if (!value) return null;
+  if (value === "open" || value === "closed") return new ManualLid(value === "closed");
+  const lid = new ManualLid(saysClosed(read(value)));
+  watchFile(value, { interval: DEV_LID_POLL_MS }, () => lid.set(saysClosed(read(value))));
+  return {
+    get closed() {
+      return lid.closed;
+    },
+    onChange: (listener) => lid.onChange(listener),
+    close() {
+      unwatchFile(value);
+      lid.close();
+    },
+  };
+}
+
+function readWords(path: string): string | null {
+  try {
+    return readFileSync(path, "utf8");
+  } catch {
+    return null;
+  }
+}
+
 export interface WatchLidOptions {
   bus?: ConnectOptions;
   /** Why to stay off, or null to run; defaults to `powerOffReason()`. */
   off?: string | null;
 }
 
-/** The lid, or null where there is none to watch (said once on stderr). */
+/** The lid, or null where there is none to watch (said once on stderr); `DASHI_LID`'s in development. */
 export async function watchLid(options: WatchLidOptions = {}): Promise<LidSource | null> {
+  const dev = devLid();
+  if (dev) return dev;
   const off = options.off === undefined ? powerOffReason() : options.off;
   if (off !== null) return null;
   let connection: DBusConnection | null = null;

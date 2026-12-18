@@ -24,7 +24,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dir, "..");
@@ -51,6 +51,7 @@ export const TARGETS: (RustTarget | JsTarget)[] = [
   { kind: "rust", manifest: "Cargo.toml", crate: "dashi-comp", out: `spin/dashi-comp/${LICENSES}/dashi-comp/LICENSE.dependencies`, spec: "spin/rpm/dashi-comp.spec" },
   { kind: "rust", manifest: "Cargo.toml", crate: "dashi-hardware", out: `spin/dashi-hardware/${LICENSES}/dashi-hardware/LICENSE.dependencies`, spec: "spin/rpm/dashi-hardware.spec" },
   { kind: "rust", manifest: "Cargo.toml", crate: "dashi-secretd", out: `spin/dashi-secretd/${LICENSES}/dashi-secretd/LICENSE.dependencies`, spec: "spin/rpm/dashi-secretd.spec" },
+  { kind: "rust", manifest: "Cargo.toml", crate: "dashi-voice", out: `spin/dashi-voice/${LICENSES}/dashi-voice/LICENSE.dependencies`, spec: "spin/rpm/dashi-voice.spec" },
   { kind: "rust", manifest: "crates/dashi-term/Cargo.toml", crate: "dashi-term", out: `spin/dashi-term/${LICENSES}/dashi-term/LICENSE.dependencies`, spec: "spin/rpm/dashi-term.spec" },
   { kind: "rust", manifest: "../mirin/crates/mirin-metal/Cargo.toml", crate: "mirin-metal", out: `spin/mirin-metal-host/${LICENSES}/mirin-metal-host/LICENSE.dependencies`, spec: "spin/rpm/mirin-metal-host.spec" },
   { kind: "js", out: `spin/dashi/${LICENSES}/dashi/LICENSE.dependencies`, spec: "spin/rpm/dashi.spec" },
@@ -244,12 +245,30 @@ function specLicense(spec: string): string[] {
 
 // --- Output ----------------------------------------------------------------
 
-function noticeFiles(dir: string): { name: string; text: string }[] {
+function noticeFilesIn(dir: string): { name: string; text: string }[] {
   if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && NOTICE_FILE.test(entry.name))
-    .map((entry) => ({ name: entry.name, text: readFileSync(join(dir, entry.name), "utf8").replace(/\r\n/g, "\n").replace(/[ \t]+$/gm, "").trimEnd() }))
+  return readdirSync(dir)
+    .filter((name) => NOTICE_FILE.test(name) && statSync(join(dir, name)).isFile()) // a link to the repository's file counts (sumi's crates)
+    .map((name) => ({ name, text: readFileSync(join(dir, name), "utf8").replace(/\r\n/g, "\n").replace(/[ \t]+$/gm, "").trimEnd() }))
     .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * A crate's notices: its own folder's, or, for a crate that is one of several in a
+ * repository (a git dependency, a fork kept in mirin), the nearest folder above it
+ * that has any, up to that repository's root. mirin's own root is never read: its
+ * LICENSE is mirin's, not the fork's.
+ */
+function noticeFiles(dir: string): { name: string; text: string }[] {
+  const own = noticeFilesIn(dir);
+  if (own.length > 0 || !existsSync(dir) || dir.includes("/registry/src/")) return own;
+  for (let above = dirname(dir); above !== dirname(above); above = dirname(above)) {
+    const root = existsSync(join(above, ".git"));
+    if (root && existsSync(join(above, "crates/mirin-metal"))) return [];
+    const found = noticeFilesIn(above);
+    if (found.length > 0 || root) return found;
+  }
+  return [];
 }
 
 export function render(title: string, entries: Entry[]): string {

@@ -33,8 +33,35 @@ function raiseOnSecondStart(compositor: Compositor | null, appMenus: AppMenuStor
   });
 }
 
+type Stores = ReturnType<typeof menuStores>;
+
+/** The stores Settings shares with the menus. */
+function sharedStores(options: MenusOptions, stores: Stores): Menus["shared"] {
+  return {
+    wifi: stores.wifi,
+    devices: stores.devices,
+    bluetooth: stores.bluetooth,
+    sound: stores.sound,
+    audio: stores.audio,
+    ...(options.mixer ? { mixer: options.mixer } : {}),
+    ...(options.pipewire ? { pipewire: options.pipewire } : {}),
+    ...(options.screens ? { screens: options.screens } : {}),
+    // The popover is not up when Settings asks, so there is nothing to close first.
+    askWifiPassword: (network) => stores.passwords.ask(network),
+  };
+}
+
+function closeStores(options: MenusOptions, stores: Stores): void {
+  stores.passwords.close();
+  stores.sound.close();
+  stores.stopDevices();
+  stores.pairing.close();
+  options.wifi.backend.close();
+  options.bluetooth.backend.close();
+}
+
 export function startMenus(options: MenusOptions): Menus {
-  const { compositor, pipewire } = options;
+  const { compositor } = options;
   const appMenus = options.appMenus ?? new AppMenuStore();
   let entries: readonly Entry[] | null = options.catalog ?? null;
   const entryFor = (appId: string) => findEntry((entries ??= loadEntries()), appId);
@@ -74,7 +101,11 @@ export function startMenus(options: MenusOptions): Menus {
   const syncCenter = () => options.notifications.setCenterOpen(controller.getSnapshot().popover?.kind === "notification-center");
   const stopSyncingCenter = controller.subscribe(syncCenter);
 
-  const deps = actionDeps({ options, appMenus, entryFor, dialogs, lastAppName: () => lastAppName });
+  // ⌥❖A opens the agents' panel at the screen's right edge, as a notification's Show does (D1131).
+  const deps = {
+    ...actionDeps({ options, appMenus, entryFor, dialogs, lastAppName: () => lastAppName }),
+    showAgents: () => void controller.toggleAgents(lastAppName, 0),
+  };
 
   // The battery menu's apps: Activity Monitor's Energy tab, with the app chosen selected.
   const showEnergy = energyOpener(compositor, appMenus, entryFor);
@@ -88,17 +119,7 @@ export function startMenus(options: MenusOptions): Menus {
   return {
     controller,
     controlCenter,
-    shared: {
-      wifi: stores.wifi,
-      devices: stores.devices,
-      bluetooth: stores.bluetooth,
-      sound: stores.sound,
-      audio: stores.audio,
-      ...(options.mixer ? { mixer: options.mixer } : {}),
-      ...(pipewire ? { pipewire } : {}),
-      // The popover is not up when Settings asks, so there is nothing to close first.
-      askWifiPassword: (network) => stores.passwords.ask(network),
-    },
+    shared: sharedStores(options, stores),
     confirmPower,
     menusOf,
     run: (action, appName) => {
@@ -115,12 +136,7 @@ export function startMenus(options: MenusOptions): Menus {
       controller.close();
       stopSyncingCenter();
       dialogs.close();
-      stores.passwords.close();
-      stores.sound.close();
-      stores.stopDevices();
-      stores.pairing.close();
-      options.wifi.backend.close();
-      options.bluetooth.backend.close();
+      closeStores(options, stores);
     },
   };
 }

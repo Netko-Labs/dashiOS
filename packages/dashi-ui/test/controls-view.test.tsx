@@ -4,12 +4,13 @@ import { useState } from "react";
 import { Button } from "../src/button.tsx";
 import { ShowStates } from "../src/control-state.tsx";
 import { Row } from "../src/controls.tsx";
-import { ProgressBar } from "../src/progress.tsx";
+import { PROGRESS_BAR, ProgressBar } from "../src/progress.tsx";
 import { Slider } from "../src/slider.tsx";
 import { Appearance, setAppearanceSource, useColors } from "../src/theme/appearance.ts";
 import { darkColors, lightColors } from "../src/theme/palette.ts";
-import { fakeClockEachTest, fakeHost, settle } from "./host.ts";
+import { fakeHost } from "./host.ts";
 import { noop } from "./support/controls-view.ts";
+import { fakeClockEachTest, settle } from "./support/time.ts";
 
 fakeClockEachTest();
 
@@ -26,9 +27,9 @@ test("a disabled button is the whole button dimmed, and a shown press deepens it
   );
   await settle();
   expect(host.last()).toContain('"opacity":0.4');
-  // Still kombu, not gray: a disabled primary reads as primary.
-  expect(host.last()).toContain(lightColors.selection);
-  expect(host.last()).toContain(lightColors.selectionPressed);
+  // Still the accent, not grey: a disabled primary reads as primary.
+  expect(host.last()).toContain(lightColors.primary);
+  expect(host.last()).toContain(lightColors.primaryPressed);
   root.unmount();
 });
 
@@ -62,12 +63,25 @@ test("a progress bar fills to its value; without one it slides", async () => {
     <View>
       <ProgressBar testID="half" value={0.5} width={200} />
       <ProgressBar testID="busy" value={null} width={200} />
+      <ProgressBar testID="agent" value={0.3} width={200} tone="agent" />
     </View>,
     host.transport,
   );
   await settle();
   expect(root.nodeId("half")).toBeDefined();
-  expect(host.last()).toContain(lightColors.selection);
+  // CO-2, CO-10: progress is a line in the accent (its ink by day); an agent's run is the agents' mauve.
+  expect(host.last()).toContain(`"background":"${lightColors.accentInk}"`);
+  expect(host.last()).toContain(`"background":"${lightColors.agentInk}"`);
+  expect(host.last()).not.toContain(`"background":"${lightColors.text}"`);
+  root.unmount();
+});
+
+test("a progress in a taskbar key's marks' place is a mark tall (AN-5)", async () => {
+  const host = fakeHost();
+  const root = render(<ProgressBar testID="key" value={0.62} width={28} size="mark" />, host.transport);
+  await settle();
+  expect(PROGRESS_BAR.mark).toBe(3);
+  expect(host.last()).toContain(`"width":28,"height":${PROGRESS_BAR.mark}`);
   root.unmount();
 });
 

@@ -1,0 +1,123 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.software",
+  "name": "Packages",
+  "idea": "A box on the store's green, seen at three-quarters (the one tilted object), taped shut.",
+  "system": "v2",
+  "colour": "green",
+  "tile": "colour",
+  "shapes": [
+    {
+      "poly": [[512, 200], [860, 360], [512, 520], [164, 360]],
+      "fill": {
+        "light": "white",
+        "dark": "green.night"
+      },
+      "note": "the lid"
+    },
+    {
+      "poly": [[164, 360], [512, 520], [512, 880], [164, 720]],
+      "fill": {
+        "light": "green.tint",
+        "dark": "green.night@0.72"
+      }
+    },
+    {
+      "poly": [[860, 360], [512, 520], [512, 880], [860, 720]],
+      "fill": {
+        "light": "milk",
+        "dark": "green.night@0.85"
+      }
+    },
+    {
+      "line": [[338, 280], [686, 440], [686, 560]],
+      "stroke": {
+        "light": "green.mid@0.35",
+        "dark": "espressoDeep@0.35"
+      },
+      "weight": 30,
+      "cap": "butt",
+      "note": "the tape"
+    },
+    {
+      "line": [[512, 560], [512, 800]],
+      "stroke": {
+        "light": "green.mid@0.15",
+        "dark": "espressoDeep@0.15"
+      },
+      "weight": 8,
+      "cap": "butt"
+    }
+  ],
+  "sizes": {
+    "32": {
+      "shapes": [
+        {
+          "poly": [[16, 6.25], [27, 11.25], [16, 16.25], [5, 11.25]],
+          "fill": {
+            "light": "white",
+            "dark": "green.night"
+          }
+        },
+        {
+          "poly": [[5, 11.25], [16, 16.25], [16, 27.5], [5, 22.5]],
+          "fill": {
+            "light": "green.tint",
+            "dark": "green.night@0.72"
+          }
+        },
+        {
+          "poly": [[27, 11.25], [16, 16.25], [16, 27.5], [27, 22.5]],
+          "fill": {
+            "light": "milk",
+            "dark": "green.night@0.85"
+          }
+        },
+        {
+          "line": [[10.5, 8.75], [21.5, 13.75], [21.5, 17.5]],
+          "stroke": {
+            "light": "green.mid@0.35",
+            "dark": "espressoDeep@0.35"
+          },
+          "weight": 1,
+          "cap": "butt"
+        }
+      ]
+    },
+    "16": {
+      "shapes": [
+        {
+          "poly": [[8, 3], [13.5, 5.5], [8, 8], [2.5, 5.5]],
+          "fill": {
+            "light": "white",
+            "dark": "green.night"
+          }
+        },
+        {
+          "poly": [[2.5, 5.5], [8, 8], [8, 13.75], [2.5, 11.25]],
+          "fill": {
+            "light": "green.tint",
+            "dark": "green.night@0.72"
+          }
+        },
+        {
+          "poly": [[13.5, 5.5], [8, 8], [8, 13.75], [13.5, 11.25]],
+          "fill": {
+            "light": "milk",
+            "dark": "green.night@0.85"
+          }
+        },
+        {
+          "line": [[5.25, 4.25], [10.75, 6.75], [10.75, 8.75]],
+          "stroke": {
+            "light": "green.mid@0.35",
+            "dark": "espressoDeep@0.35"
+          },
+          "weight": 0.75,
+          "cap": "butt"
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

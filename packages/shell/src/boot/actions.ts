@@ -7,14 +7,18 @@
 
 import { type Actions, RadioSource, startActions } from "../actions/index.ts";
 import { type Agents, isVaultWindow } from "../agents/index.ts";
+import { addOnsFor, openAppletSource, storeScope, storeSource } from "../applet-store/index.ts";
 import { appFor } from "../apps.ts";
 import { type Clipboard, startClipboard } from "../clipboard/index.ts";
 import type { Compositor } from "../compositor/index.ts";
+import { dictationActions } from "../dictation/index.ts";
 import { launchEntry } from "../entries.ts";
 import { type Extensions, openTarget, startExtensions } from "../extensions/index.ts";
 import { openFile } from "../file-manager.ts";
 import { windowToFront } from "../front-window.ts";
+import { keepAwakeSource } from "../keepawake/index.ts";
 import { currentKeymap } from "../keymap/keymap-state.ts";
+import { QuicklinkSource } from "../launcher/quicklinks.ts";
 import { shellLauncherHost } from "../launcher/shell-host.ts";
 import { desktopWord, LauncherWorld } from "../launcher/world.ts";
 import type { Menus } from "../menus/index.ts";
@@ -98,7 +102,10 @@ export function startRegistry(needs: RegistryNeeds): Registry {
   );
   services.add("actions", () => actions.close());
   addRadios(needs, actions);
+  // Keep Awake's commands: on, for an hour, off (keepawake/actions.ts).
+  services.add("keep awake actions", actions.registry.add(keepAwakeSource(late.get("keepAwake").source)));
   const clipboard = startClipboardHistory(needs, actions);
+  startLauncherStore(needs, actions);
   // What other programs add: applets' commands, your scripts, GNOME's search providers; the registry on D-Bus (extensions/).
   const extensions = late.set(
     "extensions",
@@ -144,6 +151,23 @@ function addRadios({ menus, system, services }: RegistryNeeds, actions: Actions)
   });
 }
 
+/** The launcher's Packages scope (store-v2 L15, L16): "Get Add-ons" opens Dashi's add-ons in the launcher, in place. */
+function startLauncherStore({ launcher, services, late, programs, menus }: RegistryNeeds, actions: Actions): void {
+  const scope = storeScope({
+    addOns: addOnsFor(),
+    openStore: (query) => void late.peek("openWith")?.("dev.dashi.software", query ? { DASHI_SOFTWARE_SEARCH: query } : {}),
+  });
+  late.set("storeScope", scope);
+  const stop = actions.registry.add(storeSource((ctx) => launcher.opener.openIn("store", ctx.window)));
+  services.add("launcher-store", stop);
+  // Packages' Open on an applet: its item in the bar, pressed (D1583).
+  const openApplet = (id: string): boolean => {
+    const extra = programs.extras.getSnapshot().find((each) => each.program === id);
+    return extra !== undefined && menus.controller.openItem(`extra:${extra.key}`);
+  };
+  services.add("open-applet", actions.registry.add(openAppletSource(openApplet)));
+}
+
 /**
  * Clipboard history (⌥❖V) and snippets: copies from the compositor's data-control, kept by the privacy
  * rules, in the launcher's scopes; nothing kept while the screen is shared, recorded, or locked (clipboard/).
@@ -164,8 +188,17 @@ function startClipboardHistory({ compositor, stores, guards, basics, settingsWin
     }),
   );
   const stopClipboardSource = actions.registry.add(clipboard.source);
+  const stopDictationSource = actions.registry.add(dictationActions(late.get("pill")));
+  // The person's quicklinks, beside their aliases (launcher/quicklinks.ts).
+  const quicklinks = new QuicklinkSource({
+    store: launcher.prefs.quicklinks,
+    open: (target) => openTarget(target, { openUrl: openFile, openLink: (url) => actions.openLink(url) }),
+  });
+  const stopQuicklinks = actions.registry.add(quicklinks);
   services.add("clipboard", () => {
     stopClipboardSource();
+    stopDictationSource();
+    stopQuicklinks();
     clipboard.close();
   });
   return clipboard;

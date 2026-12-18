@@ -4,7 +4,8 @@
  * field now takes the row's room, never under a name's worth, and the label
  * stays on one line. As Text Editor's sheet it was as wide as the editor and
  * started 8 from the window's top, so the window's buttons sat on its Back
- * and Up: it now hangs below the title bar, inside the window at each side.
+ * and Up: it now hangs below the title bar, inside the window at each side,
+ * on the kit's Sheet (its scrim, 0.10).
  */
 
 import { afterAll, expect, test } from "bun:test";
@@ -28,7 +29,7 @@ async function tree(element: ReactElement): Promise<(testID: string) => { node: 
   const mounted = render(element, transport);
   await settle();
   const root = JSON.parse(trees.at(-1) ?? "{}") as Node;
-  const ids = new Map(["chooser", "chooser:name-box", "chooser:name"].map((testID) => [testID, mounted.nodeId(testID)]));
+  const ids = new Map(["chooser", "chooser:name-box", "chooser:name", "chooser:footer", "content"].map((testID) => [testID, mounted.nodeId(testID)]));
   mounted.unmount();
   return (testID: string) => {
     const found = walk(root, null, ids.get(testID));
@@ -64,10 +65,20 @@ test("the Save as field takes the row's room, at least 160 wide, and its label k
 
 test("as a sheet it hangs below the title bar and stays inside the window", async () => {
   const { node: card, parent: scrim } = (await sheet())("chooser");
-  expect(scrim?.props).toMatchObject({ paddingX: CHOOSER_SHEET.inset, paddingBottom: CHOOSER_SHEET.inset });
-  expect(Number(scrim?.props?.paddingTop)).toBeGreaterThanOrEqual(CHOOSER_SHEET.below);
-  // Never as wide as the window: all the scrim leaves, at most 760; and shorter when the window is.
-  expect(card.props).toMatchObject({ widthPercent: 1, maxWidth: CHOOSER_SHEET.width, height: CHOOSER_SHEET.height, minHeight: 0 });
+  // The kit's Sheet: the window's scrim, SHEET_MARGIN from its foot; the card under the title bar.
+  expect(scrim?.props).toMatchObject({ paddingBottom: CHOOSER_SHEET.inset });
+  expect(Number(card.props?.marginTop)).toBeGreaterThanOrEqual(CHOOSER_SHEET.below);
+  // At most 760 (the window's width less 16 a side once laid out, sheetWidth); shorter when the window is.
+  expect(Number(card.props?.width)).toBeLessThanOrEqual(CHOOSER_SHEET.width);
+  expect(card.props).toMatchObject({ height: CHOOSER_SHEET.height, minHeight: 0 });
   expect(card.props?.shrink).not.toBe(false);
-  expect(card.props?.marginTop).toBeUndefined();
+});
+
+// The installed pass: Cancel and Open sat on the grid, and the last row's names were hidden behind them.
+test("Cancel and Open sit on a strip of their own, under a hairline, below the listing", async () => {
+  const find = await sheet();
+  const footer = find("chooser:footer");
+  expect(footer.node.props).toMatchObject({ shrink: false, borderTop: 1 });
+  // The listing is in a column of its own beside the strip, not in the strip's.
+  expect(footer.parent?.children).not.toContain(find("content").node);
 });

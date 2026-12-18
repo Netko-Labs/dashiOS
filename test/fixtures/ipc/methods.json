@@ -79,6 +79,7 @@
       "cursor": false,
       "mask": "agent",
       "path": "/run/user/1000/dashi-agent/shot.png",
+      "shadow": false,
       "window": 7
     },
     "reply": {
@@ -120,7 +121,8 @@
     "params": {
       "dark": true,
       "radius": 12,
-      "reduceMotion": false
+      "reduceMotion": false,
+      "row": 57
     },
     "reply": {},
     "who": "shell"
@@ -151,6 +153,7 @@
   },
   "focus": {
     "params": {
+      "stay": true,
       "window": 7
     },
     "reply": {},
@@ -168,6 +171,112 @@
     },
     "reply": {},
     "who": "granted"
+  },
+  "frame-stats": {
+    "params": {},
+    "reply": {
+      "screens": [
+        {
+          "commitMs": {
+            "max": 0.5,
+            "mean": 0.25
+          },
+          "composeMs": {
+            "max": 4.5,
+            "mean": 1.25
+          },
+          "drawnBy": "card1",
+          "failed": 0,
+          "flipMs": {
+            "max": 23.5,
+            "mean": 6.5
+          },
+          "frames": 598,
+          "gpuMs": {
+            "max": 9.0,
+            "mean": 3.5
+          },
+          "idle": 3,
+          "late": 2,
+          "missedVblanks": 2,
+          "output": "HDMI-A-1",
+          "path": "gpu-copy",
+          "refreshMhz": 60000,
+          "seconds": 10.0,
+          "shownBy": "card0",
+          "startMs": 10.0,
+          "vrr": false,
+          "waited": 0
+        }
+      ]
+    },
+    "who": "anyone"
+  },
+  "freeze": {
+    "params": {
+      "timeoutMs": 60000,
+      "without": [
+        "dashi.capture-card"
+      ]
+    },
+    "reply": {
+      "bytes": 16467200,
+      "id": 3,
+      "screens": [
+        {
+          "frame": {
+            "height": 686,
+            "width": 1097,
+            "x": 0,
+            "y": 0
+          },
+          "name": "eDP-1",
+          "scale": 1.75
+        }
+      ],
+      "windows": [
+        {
+          "frame": {
+            "height": 600,
+            "width": 800,
+            "x": 100,
+            "y": 80
+          },
+          "id": 7,
+          "shadow": {
+            "height": 696,
+            "width": 896,
+            "x": 52,
+            "y": 32
+          }
+        }
+      ]
+    },
+    "who": "shell"
+  },
+  "frozen-pixels": {
+    "params": {
+      "frozen": 3,
+      "size": 3,
+      "x": 410.5,
+      "y": 220.25
+    },
+    "reply": {
+      "height": 3,
+      "rgb": [
+        16777215,
+        16777215,
+        15263976,
+        16777215,
+        16777215,
+        15263976,
+        0,
+        0,
+        0
+      ],
+      "width": 3
+    },
+    "who": "shell"
   },
   "fullscreen": {
     "params": {
@@ -193,6 +302,111 @@
       ]
     },
     "reply": {},
+    "who": "shell"
+  },
+  "glass": {
+    "params": {
+      "namespace": "dashi.launcher",
+      "panes": [
+        {
+          "blur": 30.0,
+          "brightness": 1.05,
+          "floor": {
+            "ink": "#6e6e73",
+            "ratio": 4.5
+          },
+          "noise": 0.02,
+          "radius": 16.0,
+          "rect": {
+            "height": 412.0,
+            "width": 680.0,
+            "x": 0.0,
+            "y": 0.0
+          },
+          "saturation": 1.6,
+          "tint": "#f5f5f7b3",
+          "xray": false
+        }
+      ]
+    },
+    "reply": {
+      "frosted": true
+    },
+    "who": "shell"
+  },
+  "glass-clients": {
+    "params": {
+      "deny": [
+        "/usr/bin/foot"
+      ],
+      "others": true
+    },
+    "reply": {},
+    "who": "shell"
+  },
+  "glass-style": {
+    "params": {
+      "apps": "regular",
+      "depth": 2.0,
+      "floor": {
+        "ink": "#5d5d63",
+        "ratio": 4.65
+      },
+      "floors": [
+        {
+          "ink": "#4a4a4a",
+          "namespace": "dashi.popover",
+          "ratio": 4.65
+        }
+      ],
+      "grain": 0.035,
+      "hairline": {
+        "color": "#0000001a",
+        "width": 0.5
+      },
+      "levels": {
+        "paper": {
+          "blur": 30.0,
+          "saturation": 1.4,
+          "solid": "#fbfbf9",
+          "tint": "#fbfbf9a3"
+        },
+        "regular": {
+          "blur": 30.0,
+          "saturation": 1.6,
+          "solid": "#f7f7f9",
+          "tint": "#f8f8fa9e"
+        },
+        "thick": {
+          "blur": 44.0,
+          "saturation": 1.4,
+          "solid": "#e8e8ec",
+          "tint": "#eeeef2b8"
+        },
+        "thin": {
+          "blur": 18.0,
+          "saturation": 1.8,
+          "solid": "#ececef",
+          "tint": "#f6f6f870"
+        },
+        "veil": {
+          "blur": 24.0,
+          "reach": 137.0,
+          "saturation": 1.2,
+          "tint": "#f6f6f81f"
+        }
+      },
+      "mode": "frosted",
+      "rim": {
+        "bottom": "#ffffff26",
+        "middle": "#ffffff59",
+        "top": "#ffffffd9",
+        "width": 1.0
+      }
+    },
+    "reply": {
+      "frosted": true
+    },
     "who": "shell"
   },
   "gpu-keep": {
@@ -222,6 +436,34 @@
     },
     "who": "anyone"
   },
+  "held-keys": {
+    "params": {
+      "keys": [
+        {
+          "code": 126,
+          "name": "talk"
+        },
+        {
+          "bare": true,
+          "code": 1,
+          "name": "stop"
+        },
+        {
+          "alone": true,
+          "code": 100,
+          "name": "dictation"
+        },
+        {
+          "code": 57,
+          "name": "dashi",
+          "super": true,
+          "tapMs": 300
+        }
+      ]
+    },
+    "reply": {},
+    "who": "shell"
+  },
   "hide": {
     "params": {
       "window": 7
@@ -242,12 +484,15 @@
   "input": {
     "params": {
       "mouse": {
-        "accelProfile": "flat"
+        "accelProfile": "flat",
+        "smoothing": false
       },
       "touchpad": {
         "accelSpeed": 0.3,
         "clickMethod": "clickfinger",
         "naturalScroll": true,
+        "off": false,
+        "offWithMouse": true,
         "scrollSpeed": 1.5,
         "tap": true
       }
@@ -359,6 +604,15 @@
   "layout": {
     "params": {
       "dwellMs": 150,
+      "preview": {
+        "ghost": {
+          "rim": "#8B00E7",
+          "veil": "#8B00E733"
+        },
+        "inset": 6.0,
+        "level": "thin",
+        "radius": 10.0
+      },
       "zones": [
         {
           "area": {
@@ -372,7 +626,9 @@
             "width": 731,
             "x": 0,
             "y": 30
-          }
+          },
+          "keys": "⌃❖←",
+          "label": "Left half"
         }
       ]
     },
@@ -505,8 +761,25 @@
     "reply": {},
     "who": "shell"
   },
+  "peek": {
+    "params": {
+      "outline": {
+        "level": "thin",
+        "radius": 12.0
+      },
+      "window": 7
+    },
+    "reply": {},
+    "who": "shell"
+  },
   "place": {
     "params": {
+      "rise": {
+        "height": 48,
+        "width": 48,
+        "x": 640,
+        "y": 860
+      },
       "space": 1,
       "window": 7,
       "x": 100,
@@ -514,6 +787,14 @@
     },
     "reply": {},
     "who": "shell"
+  },
+  "pointers": {
+    "params": {},
+    "reply": {
+      "mouse": false,
+      "touchpad": true
+    },
+    "who": "anyone"
   },
   "power": {
     "params": {
@@ -575,12 +856,47 @@
   },
   "space-add": {
     "params": {
-      "at": 1
+      "at": 1,
+      "screen": "eDP-1"
     },
     "reply": {
       "count": 4,
       "current": 2,
       "space": 1
+    },
+    "who": "shell"
+  },
+  "space-layout": {
+    "params": {
+      "spaces": [
+        {
+          "from": [
+            0
+          ],
+          "screen": "eDP-1"
+        },
+        {
+          "from": [
+            0
+          ],
+          "screen": "HDMI-A-1"
+        }
+      ]
+    },
+    "reply": {
+      "count": 3,
+      "current": 1,
+      "rows": [
+        {
+          "current": 1,
+          "screen": null,
+          "spaces": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
     },
     "who": "shell"
   },
@@ -626,18 +942,43 @@
     },
     "reply": {
       "count": 3,
-      "current": 1
+      "current": 1,
+      "rows": [
+        {
+          "current": 1,
+          "screen": null,
+          "spaces": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
     },
     "who": "granted"
   },
   "spaces": {
     "params": {
       "count": 3,
-      "follow": true
+      "follow": true,
+      "quiet": [
+        2
+      ]
     },
     "reply": {
       "count": 3,
-      "current": 1
+      "current": 1,
+      "rows": [
+        {
+          "current": 1,
+          "screen": null,
+          "spaces": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
     },
     "who": "shell"
   },
@@ -654,11 +995,28 @@
     "reply": {},
     "who": "shell"
   },
+  "thaw": {
+    "params": {
+      "id": 3
+    },
+    "reply": {},
+    "who": "shell"
+  },
+  "type-text": {
+    "params": {
+      "breaks": "shift+Return",
+      "erase": 4,
+      "text": "señor, ¿qué tal?",
+      "window": 7
+    },
+    "reply": {},
+    "who": "shell"
+  },
   "wallpaper": {
     "params": {
-      "fps": 30,
+      "dim": 0.2,
       "mode": "fill",
-      "shader": "aurora"
+      "path": "/home/alexk/Pictures/lake.jpg"
     },
     "reply": {},
     "who": "shell"
@@ -671,6 +1029,19 @@
       "window": 7
     },
     "who": "granted"
+  },
+  "window-rings": {
+    "params": {
+      "rings": [
+        {
+          "color": "#CE1FC1",
+          "width": 2.5,
+          "window": 7
+        }
+      ]
+    },
+    "reply": {},
+    "who": "shell"
   },
   "window-style": {
     "params": {
@@ -719,6 +1090,7 @@
         {
           "appId": "dev.dashi.notes",
           "attention": false,
+          "away": null,
           "configuring": null,
           "focused": true,
           "frame": {
@@ -738,6 +1110,7 @@
             "width": 300
           },
           "parent": null,
+          "parked": null,
           "pid": 4242,
           "sheetOf": null,
           "space": 0,

@@ -8,21 +8,24 @@
  */
 
 import { homedir } from "node:os";
+import { dirname } from "node:path";
+import { pathToFileURL } from "node:url";
 import type { AgentStore, AnswerStatus, Grants, Passwords } from "../agents/index.ts";
 import { registerShellApp, SETTINGS_APP_ID } from "../apps.ts";
 import type { ClipboardHistory } from "../clipboard/history.ts";
 import type { Compositor } from "../compositor/index.ts";
+import { openFile } from "../file-manager.ts";
 import { type OverlayHandle, openOverlay } from "../overlay.tsx";
 import type { PrivacyStore } from "../privacy/index.ts";
 import type { RegionStore } from "../region/index.ts";
 import type { Flags, FlagsStore } from "../shared/control-center/index.ts";
+import { readAbout } from "../shared/machine/index.ts";
 import { onWindowTyping } from "../shared/metal/index.ts";
 import { Nav, type PaneId } from "../shared/settings/index.ts";
 import { portalChooser } from "../wallpaper/chooser.ts";
 import type { AheadSites, PaneContext } from "./context.ts";
 import type { ControlCenterEditor } from "./control-center.tsx";
 import { loadLayouts } from "./layouts.ts";
-import { readAbout } from "./lib/about.ts";
 import { type MenuHost, publishEditMenu } from "./lib/edit-menu.ts";
 import { FindFocus } from "./lib/find.ts";
 import type { Arranger } from "./lib/screens.ts";
@@ -45,6 +48,8 @@ export interface SettingsApp {
 export interface SettingsAppOptions {
   /** Control Center's stores and layout, for its editor (Settings › Control Center). */
   controlCenter?: () => ControlCenterEditor | null;
+  /** What was added to Dashi (Settings › Extensions). */
+  extensions?: PaneContext["extensions"];
   /** Null without dashi-comp: the window opens, but has no screens to list and cannot be found to raise. */
   compositor: Compositor | null;
   /** The arrangement service (display-config/); null without a compositor. */
@@ -52,20 +57,34 @@ export interface SettingsAppOptions {
   settings: SettingsStore;
   /** The system time zone, clock sync, and language. */
   region: RegionStore;
+  /** Which pointer devices are connected (Settings › Trackpad). */
+  pointers?: PaneContext["pointers"];
   flags: FlagsStore;
   grants: Pick<Grants, "entries" | "remove" | "revoke" | "restore" | "onChange">;
   /** The sites agents may use without asking (Settings › Agents). */
   sites?: AheadSites;
+  /** Work alone (Settings › Agents), and opening one of its records as text. */
+  alone?: PaneContext["alone"];
+  showAloneRecord?: PaneContext["showAloneRecord"];
+  /** Whose press it was in this window, for the changes only the person makes (lib/person-only.ts). */
+  byPerson?: PaneContext["byPerson"];
   /** The apps' permissions (Privacy & Security), followed from login (privacy/). */
   privacy?: Pick<PrivacyStore, "subscribe" | "getSnapshot" | "revoke" | "refresh">;
   /** Dashi's vault and the login sources (Settings › Passwords). */
   passwords?: Passwords;
+  /** Talking to Dashi (Settings › Voice). */
+  voice?: PaneContext["voice"];
+  /** Who Dashi is (Settings › Your Dashi); asked for when the window opens. */
+  persona?: () => PaneContext["persona"] | null;
+  /** Dictation's history, once dictation runs (boot/dictation.ts). */
+  dictation?: () => PaneContext["dictation"] | null;
   /** The launcher's Ask, for Settings › Agents; late-bound (it starts after Settings), so asked for when the window opens. */
   answers?: () => AnswerStatus | null;
   /** The clipboard history (Settings › Keyboard); asked for when the window opens, since it starts after Settings. */
   clipboard?: () => Pick<ClipboardHistory, "subscribe" | "getSnapshot" | "clear"> | null;
   /** The installed app an app id or program stands for (the clipboard's left-out list names and draws it); the catalog is read after Settings starts. */
   installedApp?: (id: string) => { name: string; icon: string } | undefined;
+  notifications?: PaneContext["notifications"];
   lock(): void;
   /** Opens the Setup Assistant (About has a button for it). */
   openSetup(): void;
@@ -83,12 +102,24 @@ interface Session {
   stop: () => void;
 }
 
-export const SETTINGS_TITLE = "System Settings";
+export const SETTINGS_TITLE = "Settings";
 
 /** The Ask's reads for the panes, when the shell has them by now. */
 function answersOf(options: SettingsAppOptions): { answers?: AnswerStatus } {
   const answers = options.answers?.();
   return answers ? { answers } : {};
+}
+
+/** Who Dashi is, for its pane, when the shell keeps it. */
+function personaOf(options: SettingsAppOptions): { persona?: NonNullable<PaneContext["persona"]> } {
+  const persona = options.persona?.();
+  return persona ? { persona } : {};
+}
+
+/** What was dictated, for Settings › Voice, when dictation runs. */
+function dictationOf(options: SettingsAppOptions): { dictation?: NonNullable<PaneContext["dictation"]> } {
+  const dictation = options.dictation?.();
+  return dictation ? { dictation } : {};
 }
 
 /** Control Center's switches, by name, as Undo in Recently changed writes them back. */
@@ -119,22 +150,56 @@ function paneContext(
     screens,
     grants: options.grants,
     ...(options.sites ? { sites: options.sites } : {}),
+    ...(options.alone ? { alone: options.alone } : {}),
+    ...(options.showAloneRecord ? { showAloneRecord: options.showAloneRecord } : {}),
+    ...(options.byPerson ? { byPerson: options.byPerson } : {}),
     ...(options.privacy ? { privacy: options.privacy } : {}),
     ...(options.passwords ? { passwords: options.passwords } : {}),
     ...answersOf(options),
     ...(clipboard ? { clipboard } : {}),
     ...(options.installedApp ? { installedApp: options.installedApp } : {}),
+    ...(options.notifications ? { notifications: options.notifications } : {}),
+    ...(options.pointers ? { pointers: options.pointers } : {}),
     layouts: loadLayouts(),
     chooser: portalChooser(),
+    showInFiles: (path) => openFile(pathToFileURL(dirname(path)).href),
     services: options.services(),
     ...(options.controlCenter ? { controlCenter: options.controlCenter } : {}),
+    ...(options.extensions ? { extensions: options.extensions } : {}),
     about: readAbout,
     ...(options.agents ? { agents: options.agents } : {}),
+    ...(options.voice ? { voice: options.voice } : {}),
+    ...personaOf(options),
+    ...dictationOf(options),
     lock: options.lock,
     openSetup: options.openSetup,
     show: (pane, row) => open(pane, row),
     home: homedir(),
   };
+}
+
+/** Raises the window: the compositor lists it by app id, and `focus` brings a minimized or hidden one back too. */
+async function raiseSettings(compositor: SettingsAppOptions["compositor"]): Promise<void> {
+  try {
+    const window = (await compositor?.windows())?.find((candidate) => candidate.appId === SETTINGS_APP_ID);
+    if (window) await compositor?.focus({ window: window.id });
+  } catch (error) {
+    console.error("dashi-shell: could not bring System Settings forward:", error);
+  }
+}
+
+/** Settings' Edit menu in the menu bar, for the window's process (by its app id, once the compositor lists it). */
+function editMenuFor(options: SettingsAppOptions, find: FindFocus): ReturnType<typeof publishEditMenu> | null {
+  const { compositor } = options;
+  const menus = options.menus?.();
+  if (!menus || !compositor) return null;
+  return publishEditMenu(
+    menus,
+    options.settings.undo,
+    async () => (await compositor.windows()).find((window) => window.appId === SETTINGS_APP_ID)?.pid ?? null,
+    undefined,
+    () => find.request(),
+  );
 }
 
 export function startSettingsApp(options: SettingsAppOptions): SettingsApp {
@@ -155,15 +220,7 @@ export function startSettingsApp(options: SettingsAppOptions): SettingsApp {
     current.surface?.close();
   };
 
-  /** Raises the window: the compositor lists it by app id, and `focus` brings a minimized or hidden one back too. */
-  const raise = async (): Promise<void> => {
-    try {
-      const window = (await compositor?.windows())?.find((candidate) => candidate.appId === SETTINGS_APP_ID);
-      if (window) await compositor?.focus({ window: window.id });
-    } catch (error) {
-      console.error("dashi-shell: could not bring System Settings forward:", error);
-    }
-  };
+  const raise = (): Promise<void> => raiseSettings(compositor);
 
   const open = (pane?: PaneId, row?: string): void => {
     if (pane) nav.select(pane);
@@ -178,18 +235,7 @@ export function startSettingsApp(options: SettingsAppOptions): SettingsApp {
     const ctx = paneContext(options, screens, clipboard, open);
     const stopScreens = screens.start();
     const stopWatching = options.settings.watch();
-    const menus = options.menus?.();
-    // The window's process, by its app id, once the compositor lists it.
-    const editMenu =
-      menus && compositor
-        ? publishEditMenu(
-            menus,
-            options.settings.undo,
-            async () => (await compositor.windows()).find((window) => window.appId === SETTINGS_APP_ID)?.pid ?? null,
-            undefined,
-            () => find.request(),
-          )
-        : null;
+    const editMenu = editMenuFor(options, find);
     const current: Session = {
       surface: null,
       stop: () => {

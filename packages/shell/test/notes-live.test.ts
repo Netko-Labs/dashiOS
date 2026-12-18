@@ -73,6 +73,17 @@ describe("the live page's model", () => {
     expect(model.undoState().undoName).toBe("Checkbox");
   });
 
+  test("Copy takes the selection's Markdown, its first line's marker too when it starts at that line's words", () => {
+    const model = open("## Plan\n- milk **now**");
+    model.setSelection({ start: 3, end: 22 });
+    expect(model.selectedSource()).toBe("## Plan\n- milk **now**");
+    model.setSelection({ start: 4, end: 7 });
+    expect(model.selectedSource()).toBe("lan");
+    model.setSelection({ start: 10, end: 14 });
+    expect(model.selectedSource()).toBe("- milk");
+    model.dispose();
+  });
+
   test("Find Next selects the search's words in the note, and says when there are none", () => {
     const model = open("milk, then more milk");
     model.setQuery("milk");
@@ -121,10 +132,10 @@ describe("file names", () => {
 describe("errors in plain sentences", () => {
   test("a system error's code never shows", () => {
     const denied = Object.assign(new Error("EACCES: permission denied, open '/x'"), { code: "EACCES" });
-    expect(plainError(denied, "save")).toBe("Notes couldn't save this note. It isn't allowed to write in the Notes folder in Documents.");
-    expect(plainError(Object.assign(new Error("x"), { code: "ENOSPC" }), "create")).toBe("Notes couldn't make a new note. The disk is full.");
-    expect(plainError(new NotesError(`"x" is not a note id.`), "change")).toBe("Notes couldn't do that. That note isn't there any more.");
-    expect(plainError(new Error("weird"), "read")).toBe("Notes couldn't read your notes folder.");
+    expect(plainError(denied, "save")).toBe("Notes couldn’t save this note. It isn’t allowed to write in the Notes folder in Documents.");
+    expect(plainError(Object.assign(new Error("x"), { code: "ENOSPC" }), "create")).toBe("Notes couldn’t make a new note. The disk is full.");
+    expect(plainError(new NotesError(`"x" is not a note id.`), "change")).toBe("Notes couldn’t do that. That note isn’t there any more.");
+    expect(plainError(new Error("weird"), "read")).toBe("Notes couldn’t read your notes folder.");
   });
 });
 

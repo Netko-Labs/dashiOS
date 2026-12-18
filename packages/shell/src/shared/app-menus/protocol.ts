@@ -9,6 +9,11 @@
  *                {"type":"stay"}                    (that quit is called off, a log out cancelled: take down what it asked)
  *                {"type":"error","message":"…"}     (the menus sent were refused; the last good ones stay)
  *                {"type":"open","args":["--tab","energy"]}  (opened again while it runs: what the new start would have been told)
+ *                {"type":"keys","shown":true}       (❖ is held over its window: its controls wear their keys; false when let go)
+ *
+ * `keys` is the key layer (design.html UI-20, D1134): while the person holds
+ * ❖ over the app's focused window the shell says `shown: true`, and `false`
+ * when ❖ is let go; the app kit lays each control's key over it meanwhile.
  *
  * `open` hands a running app the arguments a second start would have had
  * (the battery menu opening Activity Monitor at an app's energy): at most
@@ -31,8 +36,10 @@
  * menu (under About); `file`, `edit`, and `view` take the place of Dashi's
  * own and may leave out their title; any other menu needs one. `dashi`,
  * `window`, and `help` stay the shell's. Rows are items (`id`, `label`,
- * optional `shortcut` written the Dashi way like "❖N", `enabled`, `checked`)
- * or `{"type":"separator"}`; item ids are unique across all the menus, since
+ * optional `shortcut` written the Dashi way like "❖N", `enabled`, `checked`,
+ * and `destructive`: the row destroys, its words in red's ink, as Move to
+ * Trash is drawn: design.html "What the frames paint", D879, D1004) or
+ * `{"type":"separator"}`; item ids are unique across all the menus, since
  * a selection names only the id.
  *
  * What arrives is untrusted: unknown fields, wrong types, and anything over
@@ -40,7 +47,7 @@
  */
 
 import { join } from "node:path";
-import { isRefusal, type Refusal, refuse } from "@dashi/shape";
+import { isRecord, isRefusal, type Refusal, refuse } from "@dashi/shape";
 import { id as kitId, optionalBoolean, record, text } from "@dashi/shape/kit";
 
 export const MENUS_SOCKET = "dashi-menus.sock";
@@ -79,8 +86,10 @@ export type AppMenuItem = {
   enabled: boolean;
   /** Present (true or false) puts a check gutter in the menu, as a set of choices has. */
   checked?: boolean;
-  /** False: the person's alone; an agent's choose_menu_item is refused (the app has a tool that asks first, such as Software's install). */
+  /** False: the person's alone; an agent's choose_menu_item is refused (the app has a tool that asks first, such as Packages' install). */
   agents?: false;
+  /** It destroys (Move to Trash, Delete Forever…): its words in red's ink, white on the accent when lit (D1004). */
+  destructive?: true;
 };
 
 export type AppMenuRow = AppMenuItem | { kind: "separator" };
@@ -94,7 +103,7 @@ export interface AppMenu {
 
 /** What an app sends: rows as the kit writes them. */
 export type MenuItemSpec =
-  | { type?: "item"; id: string; label: string; shortcut?: string; enabled?: boolean; checked?: boolean; agents?: boolean }
+  | { type?: "item"; id: string; label: string; shortcut?: string; enabled?: boolean; checked?: boolean; agents?: boolean; destructive?: boolean }
   | { type: "separator" };
 
 export interface MenuSpec {
@@ -109,7 +118,8 @@ export type ShellMessage =
   | { type: "quit" }
   | { type: "stay" }
   | { type: "error"; message: string }
-  | { type: "open"; args: string[] };
+  | { type: "open"; args: string[] }
+  | { type: "keys"; shown: boolean };
 
 /** Whether `value` is arguments an `open` may carry. */
 export function isOpenArgs(value: unknown): value is string[] {
@@ -136,11 +146,11 @@ export const RESERVED_MENUS: ReadonlySet<string> = new Set(["dashi", "window", "
 const id = (value: unknown, what: string): string | Refusal => kitId(value, what, LIMITS.id);
 
 export function parseRow(value: unknown, where: string): AppMenuRow | Refusal {
-  if (typeof value === "object" && value !== null && (value as Record<string, unknown>).type === "separator") {
+  if (isRecord(value) && value.type === "separator") {
     const separator = record(value, where, ["type"]);
     return isRefusal(separator) ? separator : { kind: "separator" };
   }
-  const fields = record(value, where, ["type", "id", "label", "shortcut", "enabled", "checked", "agents"]);
+  const fields = record(value, where, ["type", "id", "label", "shortcut", "enabled", "checked", "agents", "destructive"]);
   if (isRefusal(fields)) return fields;
   if (fields.type !== undefined && fields.type !== "item") return refuse(`${where}: type must be "item" or "separator"`);
   const itemId = id(fields.id, `${where}: id`);
@@ -155,6 +165,8 @@ export function parseRow(value: unknown, where: string): AppMenuRow | Refusal {
   if (isRefusal(checked)) return checked;
   const agents = optionalBoolean(fields.agents, `${where}: agents`);
   if (isRefusal(agents)) return agents;
+  const destructive = optionalBoolean(fields.destructive, `${where}: destructive`);
+  if (isRefusal(destructive)) return destructive;
   return {
     kind: "item",
     id: itemId,
@@ -163,6 +175,7 @@ export function parseRow(value: unknown, where: string): AppMenuRow | Refusal {
     enabled: enabled ?? true,
     ...(checked === undefined ? {} : { checked }),
     ...(agents === false ? { agents: false as const } : {}),
+    ...(destructive === true ? { destructive: true as const } : {}),
   };
 }
 
@@ -262,13 +275,14 @@ export function parseShellMessage(line: string): ShellMessage | null {
   } catch {
     return null;
   }
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
-  const fields = value as Record<string, unknown>;
+  if (!isRecord(value)) return null;
+  const fields = value;
   if (fields.type === "select" && typeof fields.id === "string") return { type: "select", id: fields.id };
   if (fields.type === "quit") return { type: "quit" };
   if (fields.type === "stay") return { type: "stay" };
   if (fields.type === "error" && typeof fields.message === "string") return { type: "error", message: fields.message };
   if (fields.type === "open" && isOpenArgs(fields.args)) return { type: "open", args: [...fields.args] };
+  if (fields.type === "keys" && typeof fields.shown === "boolean") return { type: "keys", shown: fields.shown };
   return null;
 }
 

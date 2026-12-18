@@ -35,6 +35,7 @@ impl Dashi {
         // A locked or confined pointer goes nowhere it may not.
         if !Self::hold_allows(&hold, to, under.as_ref()) {
             pointer.frame(self);
+            self.trail_afresh();
             return;
         }
         let serial = SERIAL_COUNTER.next_serial();
@@ -48,6 +49,8 @@ impl Dashi {
             },
         );
         pointer.frame(self);
+        // Heard for drawing the pointer only (input/smoothing/).
+        self.trail_motion::<I>(event, from, to);
         self.activate_hold(&pointer, under.as_ref(), to);
         self.watch_bars(to);
         self.watch_edges(to);
@@ -78,6 +81,12 @@ impl Dashi {
             return;
         };
 
+        // Drawn where it lands: no trail between an absolute device's places.
+        self.trail_afresh();
+        // A locked pointer stays where it is; a tablet has no relative motion to give.
+        if self.pointer_locked() {
+            return;
+        }
         let under = self.surface_under(pos);
 
         pointer.motion(

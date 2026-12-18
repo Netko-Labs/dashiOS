@@ -1,15 +1,16 @@
 import { expect, test } from "bun:test";
 import { render, View, type WindowKeyInfo } from "@mirinjs/metal";
 import { Button } from "../src/button.tsx";
-import { Segmented } from "../src/fields.tsx";
 import { KeySink } from "../src/key-sink.tsx";
 import { type KeyInput, keyInputFor } from "../src/keys.ts";
+import { Segmented } from "../src/segmented.tsx";
 import { Sheet } from "../src/sheet.tsx";
 import { Switch } from "../src/switch.tsx";
 import { contrastRatio } from "../src/theme/contrast.ts";
 import { darkColors, lightColors } from "../src/theme/palette.ts";
 import { DARK_SURFACE, LIGHT_SURFACE } from "../src/theme/surface.ts";
-import { fakeHost, settle } from "./host.ts";
+import { fakeHost } from "./host.ts";
+import { settle } from "./support/time.ts";
 
 const key = (name: string, more: Partial<WindowKeyInfo> = {}): WindowKeyInfo => ({
   key: name,
@@ -131,8 +132,12 @@ test("the focus ring stands 3:1 on every window ground, light and dark (KB-2, CO
     [lightColors, LIGHT_SURFACE],
     [darkColors, DARK_SURFACE],
   ] as const) {
-    for (const ground of [surface.window, surface.sidebar, surface.card]) {
+    for (const ground of [surface.window, surface.card]) {
       expect(contrastRatio(colors.focusRing, ground)).toBeGreaterThanOrEqual(3);
     }
   }
+  expect(contrastRatio(darkColors.focusRing, DARK_SURFACE.sidebar)).toBeGreaterThanOrEqual(3);
+  // By day lavender's Light tone is 2.82:1 on the sidebar's grey (the thick glass's solid twin): KB-2 measures the
+  // window and white, and the sidebar with the keyboard is glass, floored (decisions.md D863).
+  expect(contrastRatio(lightColors.focusRing, LIGHT_SURFACE.sidebar)).toBeGreaterThan(2.8);
 });

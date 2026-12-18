@@ -22,7 +22,8 @@ parsers are `@dashi/applet`'s (`packages/applet/src/protocol.ts`); the shell's
 `src/applets/` serves them. What follows first is version 1, which every
 applet speaks; version 2 (below) adds a manifest, popovers, and submenus;
 version 3, the launcher's commands; version 4, Dashi's power mode; version 5,
-tiles in Control Center.
+tiles in Control Center; version 6, views the launcher draws from a tree
+(docs/launcher-extensions.md).
 
 ### Applet → shell
 
@@ -102,9 +103,12 @@ layer-shell surface anchored at the screen's top-left with margins `y` and
 with mirin's `surface` option, which the Metal host supports), on the
 applet's warm host when one is ready (as a view is, under "Commands"). A
 screen reader calls it by the applet's name (`MIRIN_METAL_APP_NAME`). The
-SDK draws the applet's tree on a solid ground (`PopoverGround`: the card
-color, radius 12, clipped), so an applet's own glass tint never lets the
-window under it ghost through: a layer surface has no blur behind it. The layer
+SDK draws the applet's tree on a clear ground (`PopoverGround`), and the
+shell frames it (design.html LA-4, decisions.md D784): regular glass, radius
+12, 14 points round the tree, drawn on the shell's own surface under the
+applet's (an applet can't wear a material itself). The placement is the
+room inside the frame, the size the applet asked for; the frame is what is
+kept inside the screen. The layer
 shell is privileged: the shell grants it to that applet's processes for as
 long as the popover is open (`applet-clients`, docs/compositor-ipc.md), and
 the placement is sent only once the grant is in place. Under the popover the
@@ -121,6 +125,12 @@ A popover behaves as the shell's own menus do:
   a field in it types. The SDK closes it on Esc (`PopoverGround`) and sends
   `dismiss`. A launcher view leaves the keyboard to the launcher, which
   closes it on Esc.
+- **Esc closes it from anywhere.** While a popover is open Esc is the
+  shell's key (`POPOVER_RULES` in `src/keymap/keymap.ts`, put first in the
+  keymap by `src/applets/popovers.ts`'s `onOpenChange`): the shell sends
+  `dismiss`, whatever has the keyboard. It doesn't depend on the applet: a
+  package bundles the SDK it was built with, and a popover from an SDK
+  before 0.5 never takes the keyboard, so Esc used to go to the focused app.
 - **One at a time**, with the shell's menus (`src/applets/popovers.ts`): an
   applet's popover opening dismisses the one another applet had open and
   closes a shell menu or panel; a shell menu opening (a title, Control
@@ -303,10 +313,14 @@ shell → applet  {"type":"control-action","id":"lid","action":"toggle","on":fal
   dimmed, and a press starts the applet again (its unit, if it may run here)
   rather than reaching it. An applet in development has its tiles in Add
   only while it is connected.
-- **The permission** `controls` ("Add controls to Control Center" on the
+- **The permission** `controls` ("Quick controls · Adds its tiles" on the
   consent sheet) grants nothing else: a control can only do what the
   applet's other permissions allow. A manifest that declares controls
   without it doesn't parse.
+- **Which are added** is chosen in Control Center's edit mode or in Settings ›
+  Extensions, on the applet's page (Where it shows › Control Center tiles,
+  one switch per tile; decisions.md D1563). Settings › Quick controls only
+  names them and links there.
 
 From `defineApplet`, `applet.controls`:
 
@@ -321,6 +335,50 @@ applet.controls.shown;                                           // the ids the 
 welcome (a shell restart), and each declared icon is sent as its glyph once.
 Underneath, `AppletsClient.updateControl` and `onControls`; `drawsControls`
 says whether the shell speaks 5.
+
+## Version 6: views the launcher draws
+
+A hello with `"protocol":6` speaks version 6. It adds commands whose mode is
+`list`, `grid` or `detail`: the shell sends `open` (with the extension's
+preferences), the extension sends its view as a tree of data (`tree`, then
+`patch`, `push`, `pop`, `toast`, `close`), and the launcher draws it in its
+own rows and keys; the shell sends back `event`s by node id and `prefs`
+when the person changes one. Open, Copy, Paste and Set run in the shell. The
+elements, the wire, the limits, when such an extension runs (started on use,
+stopped a minute after) and the SDK (`@dashi/applet/launcher`) are in
+docs/launcher-extensions.md; the parsers are `packages/applet/src/view/`,
+the shell's side `src/applets/views.ts` and `src/launcher/lib/tree-scope.ts`.
+
+A manifest may also say `shows` (`menu-bar`, `launcher`, `widgets`: its
+shelves in the store; `["launcher"]` alone runs only while used) and
+`preferences` (drawn and kept by Dashi, a `secret` in the Secret Service).
+
+## Version 7: the screens
+
+A hello with `"protocol":7` from an applet whose manifest asks for
+`hardware.displays` hears each screen's mode, so a monitor's applet can say
+what the monitor runs at ("5120 × 2880 · 75 Hz") without asking the
+compositor, which no applet may. The connector is the one dashi-hardware's
+`Displays()` names. The shell's side is `src/applets/lib/screens.ts`; the wire
+format, `packages/applet/src/screens.ts`.
+
+```
+shell → applet  {"type":"screens","screens":[{"output":"DP-2","width":5120,"height":2880,
+                 "refreshHz":74.97,"scale":2,"builtIn":false}]}
+```
+
+It comes right after the welcome (once the compositor has answered) and
+again whenever the screens change: one plugged in or out, a mode, a scale.
+Only screens that show something are listed. `refreshHz` is to two places;
+people are told whole hertz (`wholeHertz`: 75). Feature-detect it as the
+power mode: `client.screenModes.current` is null on an older Dashi, without
+the permission, or while the shell is away; `client.screenModes.subscribe`
+hears it change. Taking `hardware.displays` back in Settings stops it.
+
+The monitors themselves are dashi-hardware's (docs/hardware.md,
+"Monitors"); `@dashi/applet` has the one parser for what it says
+(`parseDisplays`, `parseMonitor`, `isRange`, `monitorName`, `DISPLAYS_BUS`),
+the same the shell uses.
 
 ## applet.json
 
@@ -356,9 +414,10 @@ the authority; `packages/applet/manifest.schema.json` is the same for editors.
 | `author` | required | `{name, url?, email?}`. |
 | `description`, `license`, `source`, `icon`, `screenshots` | | For the store; paths are inside the applet's folder, `source` is https. |
 | `categories` | | Up to 3 of `hardware`, `productivity`, `network`, `status`, `media`, `developer`, `utilities`. |
-| `when` | | When it applies: `vendor`, `product`, `board`, `family` (DMI's `sys_vendor`, `product_name`, `board_name`, `product_family`; text or a list, a trailing `*` is a prefix), `laptop` (true or false), `hardware` (names dashi-hardware must report). Every condition given must hold. The store says "fits this machine" from it. |
+| `when` | | When it applies: `vendor`, `product`, `board`, `family` (DMI's `sys_vendor`, `product_name`, `board_name`, `product_family`; text or a list, a trailing `*` is a prefix), `laptop` (true or false), `hardware` (names dashi-hardware must report), `monitor` (a connected external monitor's make, as `Displays()` reads it from the EDID: `"ASUS"`; text or a list, `*` as for the others). Every condition given must hold. The store says "fits this machine" from it. |
 | `permissions` | | What it may touch (below). None is the default. |
 | `commands` | | What it adds to the launcher, up to 16: `{id, title, keywords?, args?, mode}`. `id` as an applet's; `title` 60 characters, sentence case; `keywords` up to 12; `args` up to 4 of `{name, type, title?, required?}` (`name` lowercase, `type` one of `string`, `number`, `boolean`); `mode` one of `instant`, `pick`, `view` ([Version 3](#version-3-commands)). `src/commands.ts` parses them. |
+| `shows`, `preferences` | | Where it shows, and what the person may set ([Version 6](#version-6-views-the-launcher-draws); docs/launcher-extensions.md). `commands[].mode` may also be `list`, `grid` or `detail`. |
 | `controls` | | Its tiles in Control Center, up to 8: `{id, kind, title, icon?, sizes?, choices?, min?, max?}` ([Version 5](#version-5-control-center)); needs the `controls` permission. `src/controls.ts` parses them. |
 
 ### Permissions
@@ -366,14 +425,17 @@ the authority; `packages/applet/manifest.schema.json` is the same for editors.
 | Permission | In the consent sheet | What the sandbox gives |
 | --- | --- | --- |
 | `network` | Use the network | the network namespace, the resolver, the certificates |
+| `network:HOST` | Talk to HOST, and no other address | no network of its own: a proxy outside the sandbox lets through HTTPS to HOST only (docs/launcher-extensions.md, "Permissions"; decisions.md D463) |
 | `notifications` | Show notifications | the session bus through `xdg-dbus-proxy`, talking only to `org.freedesktop.Notifications` |
 | `hardware.sensors` | Read temperatures, fan speeds and power draw | the system bus through the proxy, calling only dashi-hardware's `Describe`, `Get`, `GetFanCurve`, `CurveOptimizer`, `BootGuard`, `Slash`, and hearing `Changed` |
-| `hardware.power` | Change the power mode, battery charge limit and processor boost | the above, and `Set`, `SetMany` |
-| `hardware.lighting` | Change the keyboard and lid lights | the above, and `Set`, `SetSlash` |
-| `hardware.fans` | Change fan curves (asks for your password) | the above, and `SetFanCurve`, `ResetFanCurves` |
-| `hardware.tuning` | Change power limits and undervolt the processor (asks for your password) | the above, and `Set`, `SetMany`, `SetCurveOptimizer`, `ConfirmTuning`, `ClearSavedTuning` |
+| `hardware.power` | Power mode · Switch the power mode, the charge limit and processor boost | the above, and `Set`, `SetMany` |
+| `hardware.lighting` | Lights · The keyboard’s and the lid’s | the above, and `Set`, `SetSlash` |
+| `hardware.fans` | Fans · Set fan curves · asks for your password each time | the above, and `SetFanCurve`, `ResetFanCurves` |
+| `hardware.tuning` | Tuning · Power limits and the Curve Optimizer · asks for your password | the above, and `Set`, `SetMany`, `SetCurveOptimizer`, `ConfirmTuning`, `ClearSavedTuning` |
+| `hardware.displays` | Displays · Change your monitor’s picture, input and sound | the system bus through the proxy, calling only dashi-hardware's `Displays` and `SetDisplay` and hearing `DisplaysChanged`: the external monitors' DDC/CI controls (docs/hardware.md, "Monitors"), and nothing of the machine (no sensors, no `Changed`); on the applets socket, the screens' modes ([Version 7](#version-7-the-screens)) |
+| `hardware.mice` | Mouse · Change your Logitech mouse’s speed, wheel and buttons | the system bus through the proxy, calling only dashi-hardware's `Mice.List`, `Mice.Set`, `Mice.SetButton` and `Mice.SwitchHost` and hearing `Mice.Changed`: a Logitech mouse's settings and button actions (docs/hardware.md, "Mice"; `@dashi/applet/mice`), never who drives the mice (`Drive`) nor its buttons' presses, and nothing of the machine |
 | `power.mode` | See and choose the power mode, Automatic included | nothing more: the shell answers it on the applets socket ([Version 4](#version-4-the-power-mode)) |
-| `controls` | Add controls to Control Center | nothing more: Dashi draws the tiles the manifest declares ([Version 5](#version-5-control-center)) |
+| `controls` | Quick controls · Adds its tiles | nothing more: Dashi draws the tiles the manifest declares ([Version 5](#version-5-control-center)) |
 | `dbus.system:NAME`, `dbus.session:NAME` | Talk to NAME (known services by their names) | that bus through the proxy, talking only to NAME; `org.freedesktop.DBus`, systemd, logind, polkit, portals, secrets, and `dev.dashi.*` can't be named |
 | `files.downloads`, `files.documents`, `files.pictures`, `files.music`, `files.videos`, `files.desktop` (`:read` for read-only) | Read and change files in Downloads (Read files in …) | that folder, at its place in the applet's home |
 
@@ -387,7 +449,8 @@ caller's permissions (a later change there).
 ### The consent sheet
 
 Before an applet runs for the first time, and after an update that asks for
-more, Dashi lists its permissions in those words, what it adds to the
+more, Dashi lists its permissions in those words, each under its name (`permissionTitle`: Fans,
+Lights, Quick controls), as Settings › Extensions lists them, what it adds to the
 launcher ("Adds 3 commands to the launcher"), and what it can't do ("It
 can't read your files or use the network."), once
 (`src/shared/applet-store/consent-sheet.tsx`, on `@dashi/ui`'s sheet with the applet's icon, who vouches for it, and for an update only what is new up front). Software asks as it gets one; the
@@ -410,6 +473,13 @@ new files, once it is allowed.
 The unit is held to `CPUQuota=50%`, `MemoryMax=768M` (with its Metal host),
 and `Nice=10` (`UNIT_LIMITS`), so one that runs away while it answers the
 launcher can't starve the shell or the compositor.
+The unit is part of the session's target (`PartOf=dashi-session.target`,
+`src/applets/units.ts`): the shell stops its applets as it exits (it asks
+systemd without waiting, `systemctl --user stop --no-block`, since nothing
+awaited runs once the shell is told to go), and systemd stops any that are
+left when the session ends, so none outlives a logout. Being stopped is
+not a failure (`SuccessExitStatus=143`, the runner's exit on SIGTERM), so
+a logout leaves no failed unit in the journal.
 The unit runs `bin/dashi-applet-run.ts`, which starts the D-Bus proxy if the
 permissions need one, then bubblewrap with the arguments
 `src/applets/lib/sandbox.ts` plans:
@@ -422,12 +492,60 @@ permissions need one, then bubblewrap with the arguments
   Wayland socket, its own applets socket (`/run/applet/socket/applets.sock`,
   `DASHI_APPLETS_SOCKET`), Bun and the Metal host read-only, the shell's Dark
   Mode file read-only;
-- with any `hardware.*` permission, `/sys/class/hwmon` and
+- with any `hardware.*` permission but `hardware.displays` and `hardware.mice`, `/sys/class/hwmon` and
   `/sys/class/power_supply` read-only (the sensors);
 - the proxy's sockets and the folders, as its permissions say; nothing else.
+  The proxy's sockets are in a folder of their own
+  (`$XDG_RUNTIME_DIR/dashi-applets/proxy/<id>.bus/`, `session` and `system`),
+  bound whole at `/run/applet/bus`, with the usual addresses linked to it, so a
+  proxy started again on the same paths is the one the applet reaches at once.
 
 The launcher watches the folder: what the store installs, updates, disables,
 or removes is started, restarted, or stopped.
+
+### Taking one back
+
+Settings › Extensions lists every installed applet, launcher extension and
+widget, and each one's permissions as switches (`src/applets/manage.ts`,
+`settings-app/lib/panes/extensions*.tsx`; decisions.md D1560 to D1569). A
+switch turned off writes the name to `install.json`'s `withheld` (a subset of
+`consent`), and it is refused from that moment, not after a restart:
+
+- **What the shell answers** (`power.mode`, `controls`, `launcher.commands`,
+  an account's key): the applets channel asks the launcher's `WithheldStore`
+  on every message (`src/applets/lib/withheld.ts`). The open connection lets go
+  of what it had (no more power messages, its tiles leave Control Center, its
+  commands leave the launcher) and refuses each later ask with an `error`
+  ("… the person took this permission back in Settings › Extensions"); the
+  connection stays open.
+- **What goes through the proxies** (`notifications`, `hardware.*`,
+  `dbus.*:NAME`, `network:HOST`): the launcher writes the new plan beside the
+  running one, and `bin/dashi-applet-run.ts`, which follows its plan file,
+  starts `xdg-dbus-proxy` (or the network proxy) again on the same sockets with
+  the smaller rules. A name the applet still asks for but may no longer call
+  stays seen (`--see=NAME`), so a call to it is refused with
+  `org.freedesktop.DBus.Error.AccessDenied`, the error any permission denied
+  gives, not as a service that vanished. An applet that already handles a
+  denial (ASUS Control says "Not allowed.") keeps running.
+- **What shapes the sandbox** (a folder, `network`, the last `hardware.*`
+  scope, which takes `/sys/class/hwmon` and `power_supply` with it): bubblewrap
+  can't change a running sandbox, so the launcher stops the applet and starts
+  it again without it, at once (`changeOf` in `launcher.ts`).
+
+Turning a switch on again asks first, on the consent sheet as on the first
+install ("Allow “ASUS Control” again?"); only a yes clears it from `withheld`.
+An update keeps what was taken back (of what the new version still asks for),
+turned off, and `autoUpdate: false` (`carriedChoices`); a new version that asks
+for a name the person took back counts as asking for more, so it is never
+installed by itself.
+
+The limit (decisions.md D1564): the proxy filters by method, so a permission
+is taken back whole, never a knob of it. `hardware.power` and
+`hardware.tuning` share `Set` and `SetMany`: taking back tuning while power
+stays leaves those two callable (dashi-hardware's polkit `tune` action still
+asks for the password before any tuning knob changes), and only
+`SetCurveOptimizer`, `ConfirmTuning` and `ClearSavedTuning` go. Telling knobs
+apart needs dashi-hardware to know the caller's permissions, as above.
 
 ## From TypeScript (Bun): @dashi/applet
 
@@ -549,7 +667,10 @@ bun run publish                 # the pull request to the catalog, prepared in a
 ```
 
 `dev` runs the applet from source, not sandboxed (it is the developer's own
-code). The log reads like this:
+code). `--vm` draws its popover with the checkout's Metal host once it is
+built (`../mirin/crates/mirin-metal/target/release/mirin-metal-host`, as
+`vm/dev-session` takes it), else with the VM's installed one; a
+`DASHI_METAL_HOST` already set is kept. The log reads like this:
 
 ```
   18:40:01 hello as dev.example.weather 0.1.0
@@ -581,7 +702,9 @@ menu bar has the agents' mark in it only while an agent is connected, and
 every `vm/agent` run connects one, so a screenshot shows the status items
 one place left of where they are once it ends: a bare QMP click
 (`vm/qmp.py click`) made at a screenshot's place lands one item off, and
-on the newest applet (the leftmost) it hits empty bar and nothing happens.
+on the leftmost item it hits empty bar and nothing happens. (The bar's
+extras keep a fixed order: tray icons by their app's name, then applets by
+their id, whichever started first; `src/extras/store.ts`, decisions.md D389.)
 
 `publish` packs and checks the signature against `author.pub` in the
 applet's folder, needs a clean git tree with an `origin`, and in a checkout
@@ -658,6 +781,7 @@ installed version came from; a pulled version is never
 installed, and where it is installed it is turned off (by the store, and by
 the shell's look at each catalog's index a few minutes after login and daily,
 `src/applet-store/kill-switch.ts`) and the store offers the newest good one.
+An applet with every version pulled is listed only where it is installed (D1690).
 
 **One entry at a time.** The signature is checked over the whole index
 first: one that doesn't check refuses all of it. Then each applet's entry is

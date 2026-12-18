@@ -8,7 +8,7 @@
  * the copies and says, when it happened, how many were not kept and why.
  */
 
-import type { Row, Section } from "../../launcher/index.ts";
+import type { Row, RowPreview, Section } from "../../launcher/index.ts";
 import { CLIPBOARD, FILES, SNIPPET } from "../glyphs.ts";
 import type { ClipEntry, HistorySnapshot, Skip } from "../history.ts";
 import type { SkipReason } from "./privacy.ts";
@@ -73,7 +73,35 @@ export function entryRow(entry: ClipEntry, now: number, imagePath: (entry: ClipE
     kind: entry.pinned ? "Pinned" : age(entry.copiedAt, now),
     icon: image ? { image } : { glyph: entry.kind === "files" ? FILES : CLIPBOARD },
     action: { kind: "scope", verb: "paste" },
+    preview: entryPreview(entry, now, image),
   };
+}
+
+/** "Today, 9:37 AM", "Yesterday, 6:02 PM", else "Nov 12, 6:02 PM": when it was copied, for the preview. */
+export function copiedWhen(at: number, now: number): string {
+  const time = new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const day = (when: number): string => new Date(when).toDateString();
+  if (day(at) === day(now)) return `Today, ${time}`;
+  if (day(at) === day(now - 86_400_000)) return `Yesterday, ${time}`;
+  return `${new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}, ${time}`;
+}
+
+/** A copy in the preview column beside the history (frame L11): what it holds, where from, when, and what kind. */
+export function entryPreview(entry: ClipEntry, now: number, image: string | null): RowPreview {
+  const names = entry.kind === "files" ? fileUris(entry.text ?? "").map(fileName) : [];
+  const kind =
+    entry.kind === "image"
+      ? `Image${entry.size ? ` · ${entry.size.width} × ${entry.size.height}` : ""}`
+      : entry.kind === "files"
+        ? `Files · ${names.length}`
+        : `Text · ${[...(entry.text ?? "")].length} characters`;
+  const facts = [
+    ...(entry.app ? [{ title: "From", text: entry.app }] : []),
+    { title: "Copied", text: copiedWhen(entry.copiedAt, now) },
+    { title: "Kind", text: kind },
+  ];
+  if (image) return { image, facts };
+  return { text: entry.kind === "files" ? names.join("\n") : (entry.text ?? ""), facts };
 }
 
 /** Whether `entry` answers every word typed (its text, its files' names, its app; "image" finds pictures). */
@@ -108,11 +136,36 @@ export function skippedSummary(skipped: readonly Skip[]): string | null {
 }
 
 /** The history's rows for `query`, pinned first. */
+/** What the history shows (store-v2 frame L11): every kind, or only text, links, images or files (❖K in the scope). */
+export const CLIP_KINDS = ["all", "text", "links", "images", "files"] as const;
+export type ClipKind = (typeof CLIP_KINDS)[number];
+export const CLIP_KIND_WORDS: Readonly<Record<ClipKind, string>> = { all: "All kinds", text: "Text", links: "Links", images: "Images", files: "Files" };
+
+const LINK = /^(https?:\/\/|www\.)\S+$/i;
+
+/** Whether `entry` is of `kind`: a link is text that is one address. */
+export function ofKind(entry: ClipEntry, kind: ClipKind): boolean {
+  const link = entry.kind === "text" && LINK.test((entry.text ?? "").trim());
+  switch (kind) {
+    case "all":
+      return true;
+    case "text":
+      return entry.kind === "text" && !link;
+    case "links":
+      return link;
+    case "images":
+      return entry.kind === "image";
+    case "files":
+      return entry.kind === "files";
+  }
+}
+
 export function historySections(
   snapshot: HistorySnapshot,
   query: string,
-  options: { now: number; enabled: boolean; imagePath(entry: ClipEntry): string | null },
+  options: { now: number; enabled: boolean; imagePath(entry: ClipEntry): string | null; kind?: ClipKind },
 ): Section[] {
+  const kind = options.kind ?? "all";
   if (!options.enabled) {
     return [
       {
@@ -130,7 +183,7 @@ export function historySections(
       },
     ];
   }
-  const matching = snapshot.entries.filter((entry) => entryMatches(entry, query));
+  const matching = snapshot.entries.filter((entry) => ofKind(entry, kind) && entryMatches(entry, query));
   const ordered = [...matching.filter((entry) => entry.pinned), ...matching.filter((entry) => !entry.pinned)];
   const rows = ordered.map((entry) => entryRow(entry, options.now, options.imagePath));
   const aside = skippedSummary(snapshot.skipped);
@@ -138,14 +191,15 @@ export function historySections(
     const empty = snapshot.entries.length === 0;
     rows.push({
       id: "clip:none",
-      title: empty ? "Nothing copied yet" : "No copy has those words",
+      title: empty ? "Nothing copied yet" : kind !== "all" && !query.trim() ? `No ${CLIP_KIND_WORDS[kind].toLowerCase()} copied` : "No copy has those words",
       detail: empty ? "What you copy shows here for 7 days" : "",
       kind: "",
       icon: { glyph: CLIPBOARD },
       action: { kind: "scope", verb: "none" },
     });
   }
-  const count = snapshot.entries.length === 1 ? "1 copy" : `${snapshot.entries.length} copies`;
+  const total = snapshot.entries.length === 1 ? "1 copy" : `${snapshot.entries.length} copies`;
+  const count = kind === "all" ? total : `${total} · ${CLIP_KIND_WORDS[kind]} only`;
   return [{ id: "clipboard", title: count, ...(aside ? { aside } : {}), rows, window: SHOWN_ROWS }];
 }
 

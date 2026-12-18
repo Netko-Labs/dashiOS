@@ -1,6 +1,7 @@
 /**
  * Desktops in the shell: the controller (controller.ts), the Desktops row
- * Mission Control shows at the top of the screen the person is on (row.tsx),
+ * Mission Control shows at the top of the screen the person is on, or of
+ * each screen when each has Desktops of its own (row.tsx, row-desktops.ts),
  * opening into live pictures (shelf.ts, drawn by the compositor in the rects
  * sent here with `space-previews`), what a click, the +, the ×, a rename,
  * and a dropped window do (never onto a full-screen Desktop: the controller
@@ -16,9 +17,11 @@ import type { OverviewExtras } from "../overview/index.ts";
 import { SpacesController } from "./lib/controller.ts";
 import { edgeHoldTarget } from "./lib/edge.ts";
 import { SpacesRow } from "./lib/row.tsx";
+import { RowDesktops } from "./lib/row-desktops.ts";
 import { type Rect, ROW, rowFrame, rowLayout, rowTarget } from "./lib/row-layout.ts";
 import { lifted, SHELF_HEIGHT, shelfLayout, shelfTarget } from "./lib/shelf.ts";
 import { RowViewStore } from "./lib/view.ts";
+import { rowState } from "./model.ts";
 import type { SpaceNames } from "./types.ts";
 
 /** The row's surface namespace (its input region is limited to what shows). */
@@ -71,8 +74,9 @@ class RowSurface {
 
   constructor(
     private readonly deps: SpacesDeps,
-    private readonly controller: SpacesController,
-    private readonly view: RowViewStore,
+    /** The row it shows: one screen's own, or the shared one (row-desktops.ts). */
+    readonly desktops: RowDesktops,
+    readonly view: RowViewStore,
   ) {}
 
   /** The pictures where the opened row shows them, or none. */
@@ -80,11 +84,11 @@ class RowSurface {
     if (!this.placed) return;
     const { output, frame } = this.placed;
     const { open, lifted: over } = this.view.getSnapshot();
-    const layout = shelfLayout(frame.width, this.controller.getSnapshot().count, aspectOf(output));
+    const layout = shelfLayout(frame.width, this.desktops.getSnapshot().count, aspectOf(output));
     const rects = open
-      ? layout.pictures.map((picture, space) => {
-          const rect = over === space ? lifted(picture) : picture;
-          return { space, x: frame.x + rect.x, y: frame.y + rect.y, w: rect.width, h: rect.height };
+      ? layout.pictures.map((picture, local) => {
+          const rect = over === local ? lifted(picture) : picture;
+          return { space: this.desktops.spaceAt(local), x: frame.x + rect.x, y: frame.y + rect.y, w: rect.width, h: rect.height };
         })
       : [];
     const message = JSON.stringify({ output: output.name, rects });
@@ -115,14 +119,14 @@ class RowSurface {
   open = async (): Promise<void> => {
     const { compositor } = this.deps;
     const mine = ++this.generation;
-    const [name, answer] = await Promise.all([this.deps.screen(), compositor.outputs()]);
+    const [name, answer] = await Promise.all([this.desktops.screen ?? this.deps.screen(), compositor.outputs()]);
     const outputs = placedOutputs(answer);
     const output = outputs.find((candidate) => candidate.name === name) ?? outputs[0];
     if (!output || mine !== this.generation) return;
     const frame = { ...rowFrame(output.usable), height: SHELF_HEIGHT };
     this.placed = { output, frame };
     this.sendRegion();
-    void this.controller.relabel();
+    void this.desktops.relabel();
     this.row = this.deps.open(
       {
         title: "Spaces",
@@ -139,17 +143,17 @@ class RowSurface {
         },
       },
       <SpacesRow
-        desktops={this.controller}
+        desktops={this.desktops}
         view={this.view}
         width={frame.width}
         aspect={aspectOf(output)}
-        onSwitch={(index) => void this.deps.leaveOverview().then(() => this.controller.switchTo(index))}
-        onAdd={() => void this.controller.add()}
-        onRemove={(index) => void this.controller.remove(index)}
-        onRename={(index, text) => this.controller.rename(index, text)}
+        onSwitch={(index) => void this.deps.leaveOverview().then(() => this.desktops.switchTo(index))}
+        onAdd={() => void this.desktops.add()}
+        onRemove={(index) => void this.desktops.remove(index)}
+        onRename={(index, text) => this.desktops.rename(index, text)}
         onHover={(hovered, part) => this.view.hover(hovered, part)}
         // A dragged window can't go onto a full-screen Desktop: its picture doesn't lift.
-        onOverSpace={(index, over) => this.view.overSpace(index, over && (this.controller.getSnapshot().fullscreen[index] ?? null) === null)}
+        onOverSpace={(index, over) => this.view.overSpace(index, over && (this.desktops.getSnapshot().fullscreen[index] ?? null) === null)}
         onEscape={() => void this.deps.leaveOverview()}
       />,
     );
@@ -160,38 +164,93 @@ class RowSurface {
     this.view.drag(null);
     if (!this.placed) return;
     const { frame, output } = this.placed;
-    const count = this.controller.getSnapshot().count;
+    const count = this.desktops.getSnapshot().count;
     const [rx, ry] = [x - frame.x, y - frame.y];
     const target = this.view.getSnapshot().open
       ? shelfTarget(shelfLayout(frame.width, count, aspectOf(output)), rx, ry)
       : rowTarget(rowLayout(frame.width, count), rx, ry);
-    if (target) await this.controller.move(window, target.kind === "add" ? "new" : target.index);
+    if (target) await this.desktops.move(window, target.kind === "add" ? "new" : target.index);
   };
+
+  /** Whether (x, y), global logical, is on this row's screen. */
+  holds(x: number, y: number): boolean {
+    const frame = this.placed?.output.frame;
+    return frame !== undefined && x >= frame.x && x < frame.x + frame.width && y >= frame.y && y < frame.y + frame.height;
+  }
 }
 
-/** A window held against a screen's side: the next Desktop, if the policy says so (edge.ts). */
+/** A window held against a screen's side: the next Desktop of that screen's row, if the policy says so (edge.ts). */
 async function pushedAgainstEdge(compositor: Compositor, controller: SpacesController, event: Extract<CompositorEvent, { event: "edge-hold" }>): Promise<void> {
   const outputs = placedOutputs(await compositor.outputs());
-  const target = edgeHoldTarget(event, outputs, controller.getSnapshot(), controller.getSnapshot().fullscreen);
-  if (target !== null) await controller.switchTo(target);
+  const row = await controller.rowOn(event.output);
+  const { fullscreen } = controller.getSnapshot();
+  const local = edgeHoldTarget(
+    event,
+    outputs,
+    rowState(row),
+    row.spaces.map((space) => fullscreen[space] ?? null),
+  );
+  const target = local === null ? undefined : row.spaces[local];
+  if (target !== undefined) await controller.switchTo(target);
+}
+
+/** Mission Control's rows: one at the top of each screen with Desktops of its own, else one on the person's screen (D1642). */
+class Rows {
+  private surfaces: RowSurface[] = [];
+  private stops: (() => void)[] = [];
+
+  constructor(
+    private readonly deps: SpacesDeps,
+    private readonly controller: SpacesController,
+  ) {}
+
+  open = (): void => {
+    this.close();
+    const own = this.controller.rows.flatMap((row) => (row.screen === null ? [] : [row.screen]));
+    for (const screen of own.length > 0 ? own : [null]) {
+      const surface = new RowSurface(this.deps, new RowDesktops(this.controller, screen), new RowViewStore());
+      this.stops.push(
+        surface.view.subscribe(() => {
+          surface.sendRegion();
+          surface.sendPreviews();
+        }),
+        // Another Desktop, or a name: the pictures follow.
+        this.controller.subscribe(surface.sendPreviews),
+      );
+      this.surfaces.push(surface);
+      void surface.open().catch(report("no Spaces row"));
+    }
+  };
+
+  close = (): void => {
+    for (const stop of this.stops) stop();
+    for (const surface of this.surfaces) surface.close();
+    this.stops = [];
+    this.surfaces = [];
+  };
+
+  /** A drag in Mission Control began (window) or ended (null): every row hears it. */
+  drag(window: number | null): void {
+    for (const surface of this.surfaces) surface.view.drag(window);
+  }
+
+  /** A window let go: onto the row of the screen it was let go on. */
+  drop(window: number, x: number, y: number): Promise<void> {
+    const surface = this.surfaces.find((each) => each.holds(x, y)) ?? this.surfaces[0];
+    return surface ? surface.drop(window, x, y) : Promise.resolve();
+  }
 }
 
 export function startSpaces(deps: SpacesDeps): SpacesRuntime {
   const { compositor } = deps;
   const controller = new SpacesController(compositor, deps.saveCount, { appName: deps.appName, saveNames: deps.saveNames });
+  controller.pointerScreen = deps.screen;
   const stopController = controller.start();
-  const view = new RowViewStore();
-  const row = new RowSurface(deps, controller, view);
-  const stopView = view.subscribe(() => {
-    row.sendRegion();
-    row.sendPreviews();
-  });
-  // Another Desktop, or a name: the pictures follow.
-  const stopDesktops = controller.subscribe(row.sendPreviews);
+  const rows = new Rows(deps, controller);
 
   const stopEvents = compositor.on((event) => {
-    if (event.event === "overview-drag") view.drag(event.window);
-    else if (event.event === "overview-pick") view.drag(null);
+    if (event.event === "overview-drag") rows.drag(event.window);
+    else if (event.event === "overview-pick") rows.drag(null);
     else if (event.event === "edge-hold") void pushedAgainstEdge(compositor, controller, event).catch(report("the edge hold"));
   });
 
@@ -200,16 +259,14 @@ export function startSpaces(deps: SpacesDeps): SpacesRuntime {
     overviewExtras: {
       topInset: ROW.height,
       onActive: (active) => {
-        if (active) void row.open().catch(report("no Spaces row"));
-        else row.close();
+        if (active) rows.open();
+        else rows.close();
       },
-      onDrop: (window, x, y) => void row.drop(window, x, y).catch(report("the drop failed")),
+      onDrop: (window, x, y) => void rows.drop(window, x, y).catch(report("the drop failed")),
     },
     close: () => {
-      row.close();
+      rows.close();
       stopEvents();
-      stopView();
-      stopDesktops();
       stopController();
     },
   };

@@ -5,21 +5,19 @@
  * under the window controls (`titleInset`).
  */
 
-import { useColors } from "@dashi/ui";
-import { Text, TextInput, View } from "@mirinjs/metal";
+import { EditableText, type EditableTextStyle, SPACE, useColors, useTextScale, useTextSize } from "@dashi/ui";
+import { Text, View } from "@mirinjs/metal";
 import type { Dispatch } from "react";
 import { type copyNumber, fitFontSize } from "./format.ts";
-import { DISPLAY, GAP, LINE_LARGEST, LINE_SMALLEST } from "./layout.ts";
+import { displayAt, GAP, lineRange } from "./layout.ts";
 import type { Line } from "./line.ts";
 import type { NumberLocale } from "./locale.ts";
 import type { CalcAction } from "./state.ts";
 import type { MenuAt } from "./tape.tsx";
 import type { ResultWords } from "./words.ts";
 
-const CLEAR = "#00000000";
-/** The words under the line: 17 px, down to 11 when they need the room. */
-const WORDS_LARGEST = 17;
-const WORDS_SMALLEST = 11;
+/** The line's height for its type: a quarter over its size. */
+const LINE_LEADING = 1.25;
 
 export interface CalculatorDisplayProps {
   line: Line;
@@ -44,6 +42,40 @@ export interface CalculatorDisplayProps {
   onMenu(menu: MenuAt): void;
 }
 
+/** The line's look: all the room, the text at its right edge, so it ends where the result and the keys do, and a long line scrolls to the caret. */
+function lineStyle(fontSize: number, colors: ReturnType<typeof useColors>): EditableTextStyle {
+  return {
+    width: "100%",
+    textAlign: "right",
+    height: Math.round(fontSize * LINE_LEADING),
+    fontSize,
+    padding: 0,
+    color: colors.text,
+    placeholderColor: colors.text,
+  };
+}
+
+/** The words under the line, on their one row: smaller when they are long, never cut. */
+function Words({ words, room }: { words: ResultWords; room: number }) {
+  const colors = useColors();
+  // The words under the line: 17 px, down to 11 when they need the room, on their one 22 row, at the text size (D1253).
+  const { type } = useTextScale();
+  const line = type.field.line;
+  const fontSize = fitFontSize(words.text, room, type.field.size, type.caption.size);
+  return (
+    <View
+      testID="result"
+      accessibilityLiveRegion="polite"
+      accessibilityLabel={words.text}
+      style={{ height: line, flexDirection: "row", justifyContent: "flex-end" }}
+    >
+      <Text numberOfLines={1} style={{ fontSize, lineHeight: line, color: words.tone === "error" ? colors.error : colors.textMuted, textAlign: "right" }}>
+        {words.text}
+      </Text>
+    </View>
+  );
+}
+
 export function CalculatorDisplay({
   line,
   revision,
@@ -61,9 +93,10 @@ export function CalculatorDisplay({
   onMenu,
 }: CalculatorDisplayProps) {
   const colors = useColors();
-  const fontSize = fitFontSize(line.text || "0", room, LINE_LARGEST, LINE_SMALLEST);
-  // The words under the line fit the display on their one row: smaller when they are long, never cut.
-  const wordsSize = fitFontSize(words.text, room, WORDS_LARGEST, WORDS_SMALLEST);
+  // The line's range and the display's band grow with the text size (TY-3, D1253).
+  const textSize = useTextSize();
+  const range = lineRange(textSize);
+  const fontSize = fitFontSize(line.text || "0", room, range.largest, range.smallest);
   return (
     <View
       testID="display"
@@ -80,22 +113,23 @@ export function CalculatorDisplay({
       }
       style={{
         flex: 1,
-        minHeight: DISPLAY,
+        minHeight: displayAt(textSize),
         flexDirection: "column",
         justifyContent: "flex-end",
         alignItems: "flex-end",
-        gap: 2,
+        gap: SPACE.xxs,
         paddingLeft: keysInset,
         paddingRight: keysInset,
         paddingTop: titleInset,
         paddingBottom: GAP,
       }}
     >
-      <TextInput
+      <EditableText
         key={fieldKey}
         testID="line"
         value={line.text}
         valueRevision={revision}
+        // The line's caret, at its end too: a field that typed meanwhile keeps its own (the host drops a caret made in a text it no longer holds, D144).
         selection={line.selection}
         placeholder="0"
         autoFocus
@@ -104,33 +138,9 @@ export function CalculatorDisplay({
         onSelectionChange={(selection) => dispatch({ type: "select", selection })}
         onSubmitEditing={() => dispatch({ type: "equals", locale })}
         onKeyPress={(key) => dispatch(key === "Escape" ? { type: "clear" } : { type: "recall", step: key === "ArrowUp" ? 1 : -1, locale })}
-        style={{
-          // All the room, the text at its right edge: it ends where the result and the keys do, and a long line scrolls to the caret.
-          width: "100%",
-          textAlign: "right",
-          height: Math.round(fontSize * 1.25),
-          fontSize,
-          padding: 0,
-          color: colors.text,
-          placeholderColor: colors.text,
-          backgroundColor: CLEAR,
-          borderColor: CLEAR,
-          focusBorderColor: CLEAR,
-        }}
+        style={lineStyle(fontSize, colors)}
       />
-      <View
-        testID="result"
-        accessibilityLiveRegion="polite"
-        accessibilityLabel={words.text}
-        style={{ height: 22, flexDirection: "row", justifyContent: "flex-end" }}
-      >
-        <Text
-          numberOfLines={1}
-          style={{ fontSize: wordsSize, lineHeight: 22, color: words.tone === "error" ? colors.ume : colors.textMuted, textAlign: "right" }}
-        >
-          {words.text}
-        </Text>
-      </View>
+      <Words words={words} room={room} />
     </View>
   );
 }

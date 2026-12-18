@@ -61,6 +61,9 @@ export interface MenuContext {
   };
 }
 
+/** The chords the menu bar and the context menus both show, from one table (UI-17). */
+export const NOTE_KEYS = { newNote: "❖N", newFolder: "⇧❖N", deleteNote: "❖⌫", find: "❖F" } as const;
+
 /** Format's rows: the command, its label, and its chord. */
 const FORMATS: ReadonlyArray<{ command: FormatCommand; label: string; shortcut?: string } | null> = [
   { command: "bold", label: "Bold", shortcut: "❖B" },
@@ -75,6 +78,9 @@ const FORMATS: ReadonlyArray<{ command: FormatCommand; label: string; shortcut?:
   { command: "body", label: "Body Text", shortcut: "❖0" },
   null,
   { command: "checklist", label: "Checklist", shortcut: "⇧❖L" },
+  { command: "tick", label: "Mark as Done", shortcut: "⇧❖U" },
+  { command: "indent", label: "Indent", shortcut: "❖]" },
+  { command: "outdent", label: "Outdent", shortcut: "❖[" },
 ];
 
 /** The folder the open source is, when it is a folder of its own (not All Notes, not the default folder). */
@@ -90,16 +96,16 @@ function fileMenu(context: MenuContext): MenuSpec {
   return {
     id: "file",
     items: [
-      { id: "note:new", label: "New Note", shortcut: "❖N", enabled: !inTrash },
-      { id: "folder:new", label: "New Folder…", shortcut: "⇧❖N" },
+      { id: "note:new", label: "New Note", shortcut: NOTE_KEYS.newNote, enabled: !inTrash },
+      { id: "folder:new", label: "New Folder…", shortcut: NOTE_KEYS.newFolder },
       { type: "separator" },
-      { id: "note:delete", label: "Delete Note", enabled: hasNote },
+      { id: "note:delete", label: "Delete Note", shortcut: NOTE_KEYS.deleteNote, enabled: hasNote, destructive: true },
       { id: "note:restore", label: "Restore Note", enabled: hasDeleted },
-      { id: "note:purge", label: "Delete Note Forever…", enabled: hasDeleted },
-      { id: "trash:empty", label: "Delete All Recently Deleted…", enabled: context.anyDeleted },
+      { id: "note:purge", label: "Delete Note Forever…", enabled: hasDeleted, destructive: true },
+      { id: "trash:empty", label: "Delete All Recently Deleted…", enabled: context.anyDeleted, destructive: true },
       { type: "separator" },
       { id: "folder:rename", label: "Rename Folder…", enabled: openFolder !== null },
-      { id: "folder:delete", label: "Delete Folder…", enabled: openFolder !== null },
+      { id: "folder:delete", label: "Delete Folder…", enabled: openFolder !== null, destructive: true },
     ],
   };
 }
@@ -116,7 +122,7 @@ function editMenu(context: MenuContext): MenuSpec {
       { id: "paste", label: "Paste", shortcut: "❖V", enabled: hasNote },
       { id: "select-all", label: "Select All", shortcut: "❖A", enabled: hasNote || hasDeleted },
       { type: "separator" },
-      { id: "find", label: "Find…", shortcut: "❖F" },
+      { id: "find", label: "Find", shortcut: NOTE_KEYS.find },
       { id: "find:next", label: "Find Next", shortcut: "❖G", enabled: context.hasMatches },
       { id: "find:previous", label: "Find Previous", shortcut: "⇧❖G", enabled: context.hasMatches },
     ],

@@ -6,7 +6,6 @@
  */
 
 import { DOCK_DEFAULTS, type DockSettings } from "../../dock/settings.ts";
-import type { Flags } from "../../shared/control-center/index.ts";
 import type { Change, SectionName } from "../sections.ts";
 import type { SettingsData } from "../types.ts";
 import type { Binding, ChoiceOption, RegistryStores, RowDef, SettingValue, ValueSchema } from "./types.ts";
@@ -85,6 +84,18 @@ export function stored<S extends SectionName>(
 export const storedSwitch = <S extends SectionName>(section: S, key: keyof SettingsData[S] & string, fallback: boolean, options: FileOptions = {}): Binding =>
   stored(section, key, fallback, { type: "boolean" }, options);
 
+/** A switch that is on until settings.json says `key` is true ("Trackpad", kept as `touchpad.off`); on is no setting. */
+export const storedOffSwitch = <S extends SectionName>(section: S, key: keyof SettingsData[S] & string): Binding => {
+  const kept = stored(section, key, false, { type: "boolean" }, { unset: false });
+  return {
+    ...kept,
+    fallback: true,
+    opposite: true,
+    get: (stores) => kept.get(stores) !== true,
+    set: (stores, value) => kept.set(stores, value !== true),
+  };
+};
+
 /** A choice kept in settings.json, by its options' values. */
 export const storedChoice = <S extends SectionName>(
   section: S,
@@ -108,7 +119,7 @@ export const storedNumber = <S extends SectionName>(
  * They live outside settings.json, so a change made through the registry is
  * told to the change log here (Settings › Recently changed, ❖Z).
  */
-export function flag(key: keyof Flags): Binding {
+export function flag(key: "dnd" | "dark" | "night"): Binding {
   return {
     schema: { type: "boolean" },
     key: `flags.${key}`,

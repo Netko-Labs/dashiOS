@@ -40,7 +40,7 @@ use crate::{
     backend::Backend,
     ipc::Ipc,
     keys::Keys,
-    protocols::dashi_chrome,
+    protocols::{dashi_chrome, server_decoration},
     render::{cursor::Cursors, text::Text},
     wm::{ChromeStyle, Windows},
 };
@@ -59,6 +59,8 @@ impl Dashi {
         let xdg_shell_state = XdgShellState::new::<Self>(&dh);
         let layer_shell_state = WlrLayerShellState::new::<Self>(&dh);
         let xdg_decoration_state = XdgDecorationState::new::<Self>(&dh);
+        // KDE's server-decoration, GTK's way of asking for the frame, from Dashi's own definition.
+        server_decoration::create_global(&dh);
         dashi_chrome::create_global(&dh);
         let shell_pid = Arc::new(AtomicI32::new(0));
         let activation_state =
@@ -88,6 +90,7 @@ impl Dashi {
             start_time: Instant::now(),
             wakes: crate::wakes::Wakes::default(),
             decor_scale: 1,
+            lights_reading: false,
             socket_name,
             display_handle: dh,
             loop_handle,
@@ -119,11 +122,13 @@ impl Dashi {
             primary_output: None,
             vrr_modes: Default::default(),
             input_settings: Default::default(),
+            pointer_trail: Default::default(),
             idle: Default::default(),
             claims: Default::default(),
             overview: None,
             spaces: Default::default(),
             thumbnails: Default::default(),
+            frozen: Default::default(),
             held: None,
             carried: None,
             held_reframed: false,
@@ -135,7 +140,9 @@ impl Dashi {
             foreign: Default::default(),
             chrome_style: ChromeStyle::default(),
             window_style: Default::default(),
+            window_rings: Vec::new(),
             chrome_objects: Vec::new(),
+            glass: Default::default(),
             layer_regions: Default::default(),
             cursor_status: CursorImageStatus::default_named(),
             dnd_icon: None,
@@ -227,6 +234,7 @@ fn handler_globals(
     crate::handlers::security::create_global(dh);
     crate::handlers::toplevel_meta::create_globals(dh);
     crate::render::present::create_global(dh);
+    crate::protocols::background_effect::create_global(dh);
     crate::protocols::xdg_foreign::create_globals(dh);
     inhibit
 }
@@ -264,11 +272,8 @@ fn listen(
     let socket = ListeningSocketSource::new_auto()?;
     let name = socket.socket_name().to_os_string();
     handle.insert_source(socket, |stream, _, state| {
-        let pid = rustix::net::sockopt::socket_peercred(&stream)
-            .ok()
-            .map(|cred| cred.pid.as_raw_nonzero().get());
         let data = ClientState {
-            pid,
+            process: crate::session::process::Held::peer_of(&stream),
             ..ClientState::default()
         };
         if let Err(error) = state.display_handle.insert_client(stream, Arc::new(data)) {
@@ -282,7 +287,8 @@ fn listen(
             unsafe {
                 display.get_mut().dispatch_clients(state)?;
             }
-            state.wakes.poke();
+            // What a client changes, it commits: its screens look a few turns (wakes.rs).
+            state.wakes.client();
             Ok(PostAction::Continue)
         },
     )?;

@@ -1,29 +1,11 @@
 /**
- * The rows of Recently changed, Date & Time, Language & Region, Lock Screen, Users &
+ * The rows of Recently changed, Date & Time, Language & Region, Users &
  * Accounts, Notifications, Passwords, Agents, Privacy & Security, and About.
  */
 
-import {
-  AT,
-  CALENDAR,
-  CHIP,
-  CLOCK,
-  DISK,
-  DISPLAY,
-  GLOBE,
-  GPU,
-  IMAGE,
-  KEY,
-  LANGUAGE,
-  LOCK,
-  MEMORY,
-  MOON,
-  REFRESH,
-  SPARK,
-  USER,
-} from "../../../shared/settings/index.ts";
+import { AT, CALENDAR, CHIP, CLOCK, DISK, GLOBE, GPU, IMAGE, KEY, LANGUAGE, LOCK, MEMORY, REFRESH, SPARK, USER } from "../../../shared/settings/index.ts";
 import type { ChoiceOption, RowDef } from "../types.ts";
-import { flag, storedChoice, storedSwitch } from "../values.ts";
+import { storedChoice, storedSwitch } from "../values.ts";
 
 const WEEK_OPTIONS: readonly ChoiceOption[] = [
   { value: "auto", label: "Region default" },
@@ -60,7 +42,14 @@ export const YOU_ROWS = [
   },
   { id: "date-time/time-zone", glyph: GLOBE, title: "Time zone", keywords: ["timezone"], kind: "value", stack: true },
 
-  { id: "language-region/language", glyph: LANGUAGE, title: "Language and region", keywords: ["language", "locale", "region"], kind: "value", stack: true },
+  {
+    id: "language-region/language",
+    glyph: LANGUAGE,
+    title: "Language & region",
+    keywords: ["language", "locale", "region", "language and region"],
+    kind: "value",
+    stack: true,
+  },
   {
     id: "language-region/first-day-of-week",
     glyph: CALENDAR,
@@ -79,24 +68,6 @@ export const YOU_ROWS = [
     keywords: ["date format", "number format"],
     kind: "value",
     stack: true,
-  },
-
-  {
-    id: "lock-screen/turn-display-off",
-    glyph: DISPLAY,
-    title: "Turn display off after",
-    name: "When the screens go dark",
-    detail: "Set in Battery & Power, beside sleep.",
-    keywords: ["screen saver"],
-    kind: "action",
-  },
-  {
-    id: "lock-screen/lock-now",
-    glyph: LOCK,
-    title: "Lock the screen",
-    detail: "Covers the screen until you type your password.",
-    keywords: ["lock"],
-    kind: "action",
   },
 
   { id: "users/full-name", glyph: USER, title: "Full name", keywords: ["name", "real name"], kind: "value" },
@@ -136,17 +107,6 @@ export const YOU_ROWS = [
   },
 
   {
-    id: "notifications/do-not-disturb",
-    glyph: MOON,
-    title: "Do Not Disturb",
-    detail: "Banners are held back until you turn it off; they wait in the notification center.",
-    keywords: ["dnd", "focus", "quiet", "banners"],
-    kind: "switch",
-    value: flag("dnd"),
-    agent: "do_not_disturb",
-  },
-
-  {
     id: "passwords/source-dashi",
     glyph: KEY,
     title: "Dashi",
@@ -167,33 +127,65 @@ export const YOU_ROWS = [
 
   {
     id: "agents/answer-with",
-    title: "Answer requests with",
-    detail: "In the launcher, type what to do, then press Tab to ask.",
-    keywords: ["ask", "claude", "gpt", "local model", "harness"],
+    title: "Who answers",
+    detail: "Dashi's agent uses it by voice and in the launcher: type, then press Tab to ask.",
+    keywords: ["ask", "claude", "local model", "harness", "answerer", "dashi agent"],
     kind: "choice",
   },
   {
-    id: "agents/hand-off-to",
-    title: "Hand off to",
-    detail: "In the launcher, words that read as a task start this agent in the background.",
-    keywords: ["hand it off", "background agent", "start an agent", "claude code", "codex", "opencode"],
+    id: "agents/model-typed",
+    title: "When you type",
+    name: "The model in the launcher",
+    keywords: ["model", "opus", "sonnet", "haiku", "launcher"],
     kind: "choice",
   },
+  { id: "agents/model-spoken", title: "When you speak", name: "The model by voice", keywords: ["model", "voice", "fast model", "speak"], kind: "choice" },
   {
-    id: "agents/skip-grants",
-    title: "Don't ask for these again",
-    detail: "Start a task without first showing what the agent may use.",
-    keywords: ["grants", "what it may use", "agent permissions"],
+    id: "agents/read-typed",
+    title: "Read typed answers aloud",
+    detail: "Spoken answers are always spoken.",
+    keywords: ["speak answers", "read aloud", "voice"],
     kind: "switch",
   },
   { id: "agents/key", title: "Key", name: "The agent's API key", keywords: ["api key", "anthropic", "openai"], kind: "value" },
-  { id: "agents/model", title: "Model", name: "The agent's model", keywords: ["model"], kind: "choice" },
   { id: "agents/history", title: "History", name: "What agents did", keywords: ["agent history", "undo", "activity"], kind: "value" },
   {
-    id: "agents/sites",
-    title: "Sites agents may use",
-    detail: "Agents open these without asking first. Only you can add to it.",
-    keywords: ["websites", "allow sites", "allowed sites", "unattended", "demo", "always allow"],
+    id: "agents/work-alone",
+    title: "Let agents work alone",
+    detail: "For a set time, agents use what you pick here without asking. Everything else still asks.",
+    keywords: ["demo mode", "demo", "unattended", "without asking", "don't ask", "hands off", "work alone", "leave agents"],
+    kind: "switch",
+  },
+  { id: "agents/work-alone-time", title: "For", name: "How long agents work alone", keywords: ["how long", "time limit", "minutes"], kind: "choice" },
+  {
+    id: "agents/work-alone-tools",
+    title: "Without asking",
+    name: "What agents do without asking",
+    detail: "What agents may do by themselves until the time is up.",
+    keywords: ["tools", "permissions", "without asking"],
+    kind: "value",
+  },
+  {
+    id: "agents/work-alone-sites",
+    title: "On these sites",
+    name: "Sites agents use without asking",
+    detail: "A site covers its subdomains. Other sites still ask.",
+    keywords: ["websites", "sites", "without asking"],
+    kind: "value",
+  },
+  {
+    id: "agents/work-alone-lock",
+    title: "Keep it on when the screen locks",
+    detail: "Off, it ends when the screen locks. Agents never do anything while it is locked.",
+    keywords: ["lock", "screen locks", "keep going"],
+    kind: "switch",
+  },
+  {
+    id: "agents/work-alone-records",
+    title: "The last times",
+    name: "What agents did alone",
+    detail: "What agents did while they worked alone.",
+    keywords: ["record", "log", "what agents did", "demo record"],
     kind: "value",
   },
   {
@@ -226,6 +218,7 @@ export const YOU_ROWS = [
     kind: "value",
   },
 
+  { id: "about/version", title: "Dashi", name: "Dashi's version", keywords: ["version", "build", "release"], kind: "value" },
   { id: "about/name", title: "Name", name: "Computer name", keywords: ["hostname", "computer name"], kind: "value" },
   { id: "about/based-on", title: "Based on", keywords: ["fedora", "distribution"], kind: "value" },
   { id: "about/kernel", title: "Kernel", keywords: ["linux", "kernel version"], kind: "value" },
@@ -236,7 +229,7 @@ export const YOU_ROWS = [
   {
     id: "about/setup-assistant",
     glyph: SPARK,
-    title: "Setup Assistant",
+    title: "Welcome",
     detail: "Language, keyboard, Wi-Fi, time zone, appearance, and agents, one page at a time.",
     keywords: ["setup", "first run"],
     kind: "action",

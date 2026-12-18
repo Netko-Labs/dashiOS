@@ -13,6 +13,8 @@ export interface RunOptions {
   /** Ends the process (SIGTERM) when it aborts. */
   signal?: AbortSignal;
   timeoutMs?: number;
+  /** How much of the output to keep, from the end (`OUTPUT_TAIL` unless said: the catalog's queries print megabytes). */
+  keep?: number;
 }
 
 export interface RunResult {
@@ -42,23 +44,20 @@ interface TerminalOption {
 
 export const run: Runner = async (command, options = {}) => {
   const decoder = new TextDecoder();
+  const keep = options.keep ?? OUTPUT_TAIL;
   let output = "";
   const take = (chunk: string): void => {
-    output = (output + chunk).slice(-OUTPUT_TAIL);
+    output = output.length + chunk.length > keep ? (output + chunk).slice(-keep) : output + chunk;
     options.onOutput?.(chunk);
   };
   let process_: ReturnType<typeof Bun.spawn>;
   try {
-    const spawnOptions: Record<string, unknown> = { env: toolEnv(), stdin: "ignore" };
-    if (options.terminal) {
-      const terminal: TerminalOption = { cols: 120, rows: 30, data: (_terminal, data) => take(decoder.decode(data, { stream: true })) };
-      spawnOptions.terminal = terminal;
-      delete spawnOptions.stdin;
-    } else {
-      spawnOptions.stdout = "pipe";
-      spawnOptions.stderr = "pipe";
-    }
-    process_ = Bun.spawn([...command], spawnOptions as Parameters<typeof Bun.spawn>[1]);
+    const env = toolEnv();
+    // In a terminal the tool draws its own progress; without one its two streams are read.
+    const terminal: TerminalOption = { cols: 120, rows: 30, data: (_terminal, data) => take(decoder.decode(data, { stream: true })) };
+    process_ = options.terminal
+      ? Bun.spawn([...command], { env, terminal })
+      : Bun.spawn([...command], { env, stdin: "ignore", stdout: "pipe", stderr: "pipe" });
   } catch (error) {
     return { code: null, output: error instanceof Error ? error.message : String(error) };
   }

@@ -6,18 +6,26 @@
  * apps, languages (2–4 short options are a `Segmented`, 2–6 in a settings row
  * are `Choices`). The menu is drawn in the window's top layer, so a group's
  * clipping or a sheet never cuts it, and it stays inside the window.
+ *
+ * Its keyboard is metal-ui's (KB-1): Tab reaches it, the arrows step the
+ * closed button through the options (`StepKeys`), Space or Return opens the
+ * menu with the keyboard on the chosen row (the menu's layer and roving
+ * focus, menu-keys.ts), and when the menu closes the keyboard is back on the
+ * button.
  */
 
-import { type Bounds, createPortal, Svg, Text, View } from "@mirinjs/metal";
+import { type Bounds, createPortal, Svg, Text, View, type ViewStyle } from "@mirinjs/metal";
+import type { FocusTarget } from "@mirinjs/metal-ui/behaviors";
 import { useRef, useState } from "react";
 import { buttonLook } from "./button-look.ts";
 import type { Choice } from "./choices.tsx";
 import { useControlState } from "./control-state.tsx";
 import { CHEVRON_UP_DOWN } from "./glyphs.ts";
+import { focusTargetOf } from "./menu-keys.ts";
 import { MENU, type MenuRowKind, menuLabelLeft, rowTop } from "./menu-place.ts";
-import { isSeparator, type MenuEntry, type MenuSeparator, PopupMenu } from "./popup-menu.tsx";
+import { isSeparator, type MenuEntry, type MenuSeparator, OpenMenu, tidyEntries } from "./popup-menu.tsx";
 import { StepKeys } from "./step-keys.tsx";
-import { useColors } from "./theme/index.ts";
+import { RADIUS, SPACE, TYPE, useColors } from "./theme/index.ts";
 import { useWindowLayer } from "./tooltip.tsx";
 
 /** An option, or a line between two groups of them. */
@@ -31,6 +39,18 @@ const MENU_INSET = menuLabelLeft(true) - 10;
 /** The menu's top-left for a button at `anchor`: the chosen row over the button. */
 export function popUpOrigin(anchor: Bounds, rows: readonly MenuRowKind[], chosen: number): { x: number; y: number } {
   return { x: Math.round(anchor.x - MENU_INSET), y: Math.round(anchor.y + (anchor.height - MENU.row) / 2 - rowTop(rows, Math.max(chosen, 0))) };
+}
+
+/**
+ * The menu for a button at `anchor`: its rows as the menu draws them (a
+ * separator first, last or doubled is not a row), and its top-left, worked
+ * out from those same rows so the chosen one lands on the button.
+ */
+export function popUpMenuAt(anchor: Bounds, entries: readonly MenuEntry[]): { items: MenuEntry[]; x: number; y: number } {
+  const items = tidyEntries(entries);
+  const rows = items.map((entry): MenuRowKind => (isSeparator(entry) ? "separator" : "item"));
+  const chosen = items.findIndex((entry) => !isSeparator(entry) && entry.checked === true);
+  return { items, ...popUpOrigin(anchor, rows, chosen) };
 }
 
 /** The menu's least width for a button at `anchor`: from the button's left, less the ticks' room, to its right edge. */
@@ -50,6 +70,63 @@ export interface PopUpButtonProps<T extends string | number> {
   disabled?: boolean;
   /** Keyboard focus is on it (`data-focused`, the gallery's state rows); real keyboard focus is Metal's ring (KB-2). */
   focused?: boolean;
+  /**
+   * Its options open in place, drawn by the owner (the launcher is one surface: no menu over it); a
+   * press or Return calls this instead of opening the kit's menu.
+   */
+  opensInPlace?: () => void;
+}
+
+/** The button's face: as wide as asked, or as its label needs. */
+function faceStyle(width: number | undefined, look: ReturnType<typeof buttonLook>, disabled: boolean, opacity: number | undefined): ViewStyle {
+  return {
+    ...(width !== undefined ? { width } : { maxWidth: 260 }),
+    height: 28,
+    flexShrink: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACE.s,
+    paddingLeft: SPACE.gap,
+    paddingRight: SPACE.s,
+    borderRadius: RADIUS.control,
+    backgroundColor: look.fill,
+    borderWidth: 1,
+    borderColor: look.edge,
+    hoverBackgroundColor: disabled ? look.fill : look.hover,
+    opacity,
+  };
+}
+
+/** The open menu, its chosen row on the button, in the window's layer when there is one; it gives the keyboard back to `trigger`. */
+function ButtonMenu({
+  testID,
+  button,
+  entries,
+  onClose,
+  trigger,
+}: {
+  testID: string;
+  button: Bounds;
+  entries: MenuEntry[];
+  onClose: () => void;
+  trigger: { current: FocusTarget | null };
+}) {
+  const layer = useWindowLayer();
+  const at = popUpMenuAt(button, entries);
+  const node = (
+    <OpenMenu
+      testID={testID}
+      x={at.x}
+      y={at.y}
+      items={at.items}
+      flip={false}
+      // Its right edge on the button's (wider only by the ticks' column it opens to the left), unless its rows need more.
+      minWidth={popUpMenuWidth(button)}
+      onClose={onClose}
+      returnFocusTo={trigger}
+    />
+  );
+  return layer === null ? node : createPortal(node, layer);
 }
 
 export function PopUpButton<T extends string | number>({
@@ -62,14 +139,19 @@ export function PopUpButton<T extends string | number>({
   glyph,
   disabled,
   focused,
+  opensInPlace,
 }: PopUpButtonProps<T>) {
   const colors = useColors();
-  const layer = useWindowLayer();
   const state = useControlState({ disabled, focused });
   const [open, setOpen] = useState<Bounds | null>(null);
   // Pointer presses carry the button's bounds; the last layout stands in for a key's.
   const laid = useRef<Bounds | null>(null);
-  const openAt = (bounds: Bounds | undefined): void => setOpen(bounds ?? laid.current ?? { x: 0, y: 0, width: width ?? 0, height: 28 });
+  // The step keys' stop that covers the button: the keyboard goes back there when the menu closes.
+  const trigger = useRef<FocusTarget | null>(null);
+  const openAt = (bounds: Bounds | undefined): void => {
+    if (opensInPlace) opensInPlace();
+    else setOpen(bounds ?? laid.current ?? { x: 0, y: 0, width: width ?? 0, height: 28 });
+  };
   const choices = options.filter(isOption);
   const chosen = choices.find((option) => option.value === value);
   const look = buttonLook(colors, "secondary", { pressed: state.pressed || open !== null });
@@ -77,31 +159,6 @@ export function PopUpButton<T extends string | number>({
   const entries: MenuEntry[] = options.map((option) =>
     isOption(option) ? { label: option.label, checked: option.value === value, onPress: () => option.value !== value && onChange(option.value) } : option,
   );
-  const rows = entries.map((entry): MenuRowKind => (isSeparator(entry) ? "separator" : "item"));
-  const menu =
-    open === null
-      ? null
-      : (() => {
-          const at = popUpOrigin(
-            open,
-            rows,
-            entries.findIndex((entry) => !isSeparator(entry) && entry.checked === true),
-          );
-          const node = (
-            <PopupMenu
-              testID={`${testID}:menu`}
-              x={at.x}
-              y={at.y}
-              items={entries}
-              flip={false}
-              // Its right edge on the button's (wider only by the ticks' column it opens to the left), unless its rows need more.
-              minWidth={popUpMenuWidth(open)}
-              onClose={() => setOpen(null)}
-            />
-          );
-          return layer === null ? node : createPortal(node, layer);
-        })();
-
   return (
     <View
       testID={testID}
@@ -111,26 +168,11 @@ export function PopUpButton<T extends string | number>({
       onLayout={(bounds) => {
         laid.current = bounds;
       }}
-      style={{
-        ...(width !== undefined ? { width } : { maxWidth: 260 }),
-        height: 28,
-        flexShrink: 1,
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 6,
-        paddingLeft: 10,
-        paddingRight: 6,
-        borderRadius: 7,
-        backgroundColor: look.fill,
-        borderWidth: 1,
-        borderColor: look.edge,
-        hoverBackgroundColor: disabled ? look.fill : look.hover,
-        opacity: state.opacity,
-      }}
+      style={faceStyle(width, look, disabled === true, state.opacity)}
     >
       {glyph !== undefined && <Svg markup={glyph} size={14} color={colors.textMuted} />}
       <View style={{ ...(width !== undefined ? { flex: 1 } : {}), flexShrink: 1, minWidth: 0 }}>
-        <Text numberOfLines={1} style={{ fontSize: 13, color: chosen ? colors.text : colors.textMuted }}>
+        <Text numberOfLines={1} style={{ fontSize: TYPE.body.size, color: chosen ? colors.text : colors.textMuted }}>
           {chosen?.label ?? placeholder}
         </Text>
       </View>
@@ -148,9 +190,12 @@ export function PopUpButton<T extends string | number>({
           onActivate={openAt}
           radius={7}
           ringColor={colors.focusRing}
+          coverRef={(handle) => {
+            trigger.current = focusTargetOf(handle);
+          }}
         />
       )}
-      {menu}
+      {open !== null && <ButtonMenu testID={`${testID}:menu`} button={open} entries={entries} onClose={() => setOpen(null)} trigger={trigger} />}
     </View>
   );
 }

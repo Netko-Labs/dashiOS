@@ -3,8 +3,10 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type Manifest, parseManifest, permissionName, readInstalled } from "@dashi/applet";
-import { AppletLauncher, type Units, userFolders } from "../src/applets/launcher.ts";
+import { AppletLauncher } from "../src/applets/launcher.ts";
 import { busRules, HARDWARE_BUS_NAME, INSIDE, type SandboxPaths, sandboxPlan, unitName } from "../src/applets/lib/sandbox.ts";
+import { userFolders } from "../src/applets/lib/user-folders.ts";
+import { SESSION_TARGET, startCommand, stopNowCommand, type Units } from "../src/applets/units.ts";
 import { ExtrasStore } from "../src/extras/index.ts";
 
 const HOME = "/home/alex";
@@ -18,6 +20,7 @@ const PATHS: SandboxPaths = {
   wayland: "wayland-1",
   bun: "/usr/libexec/dashi/bin/bun",
   metalHost: "/usr/libexec/dashi/mirin-metal-host",
+  netBridge: "/usr/share/dashi/shell/bin/dashi-net-bridge.ts",
   appearance: `${HOME}/.local/state/dashi/control-center.json`,
   sessionBus: "unix:path=/run/user/1000/bus",
   systemBus: "unix:path=/run/dbus/system_bus_socket",
@@ -83,12 +86,13 @@ test("notifications: the session bus through the proxy, talking to Notifications
   const { bwrap, proxy } = sandboxPlan(manifest(["notifications"]), PATHS);
   expect(proxy?.args).toEqual([
     "unix:path=/run/user/1000/bus",
-    "/run/user/1000/dashi-applets/proxy/dev.example.weather.session",
+    "/run/user/1000/dashi-applets/proxy/dev.example.weather.bus/session",
     "--filter",
     "--talk=org.freedesktop.Notifications",
   ]);
-  expect(binds(bwrap, "--ro-bind")).toContainEqual(["/run/user/1000/dashi-applets/proxy/dev.example.weather.session", "/run/user/1000/bus"]);
-  expect(envOf(bwrap).get("DBUS_SESSION_BUS_ADDRESS")).toBe("unix:path=/run/user/1000/bus");
+  // The folder, not the socket: a proxy started again with less shows inside at once.
+  expect(binds(bwrap, "--ro-bind")).toContainEqual(["/run/user/1000/dashi-applets/proxy/dev.example.weather.bus", INSIDE.busDir]);
+  expect(envOf(bwrap).get("DBUS_SESSION_BUS_ADDRESS")).toBe(`unix:path=${INSIDE.busDir}/session`);
   expect(envOf(bwrap).has("DBUS_SYSTEM_BUS_ADDRESS")).toBe(false);
 });
 
@@ -118,22 +122,39 @@ test("hardware: the system bus through the proxy, dashi-hardware's methods for t
   // Never --talk to dashi-hardware: only the calls listed.
   expect([...sensors, ...power, ...fans, ...tuning].some((rule) => rule.startsWith(`--talk=${HARDWARE_BUS_NAME}`))).toBe(false);
   const { bwrap } = sandboxPlan(manifest(["hardware.power"]), PATHS);
-  expect(binds(bwrap, "--ro-bind")).toContainEqual(["/run/user/1000/dashi-applets/proxy/dev.example.weather.system", INSIDE.systemBus]);
+  expect(binds(bwrap, "--ro-bind")).toContainEqual(["/run/user/1000/dashi-applets/proxy/dev.example.weather.bus", INSIDE.busDir]);
   // The sensors, read-only, with any hardware scope; not without one.
   expect(binds(bwrap, "--ro-bind-try")).toContainEqual(["/sys/class/hwmon", "/sys/class/hwmon"]);
   expect(binds(sandboxPlan(manifest([]), PATHS).bwrap, "--ro-bind-try")).not.toContainEqual(["/sys/class/hwmon", "/sys/class/hwmon"]);
-  expect(envOf(bwrap).get("DBUS_SYSTEM_BUS_ADDRESS")).toBe(`unix:path=${INSIDE.systemBus}`);
+  expect(envOf(bwrap).get("DBUS_SYSTEM_BUS_ADDRESS")).toBe(`unix:path=${INSIDE.busDir}/system`);
+  // The monitors alone: their two calls and their signal, nothing of the machine, no sensors.
+  const displays = busRules(manifest(["hardware.displays"]).permissions).system;
+  expect(displays).toEqual([
+    call("Displays"),
+    call("SetDisplay"),
+    `--broadcast=${HARDWARE_BUS_NAME}=${HARDWARE_BUS_NAME}.DisplaysChanged@/dev/dashi/Hardware1`,
+  ]);
+  expect(binds(sandboxPlan(manifest(["hardware.displays"]), PATHS).bwrap, "--ro-bind-try")).not.toContainEqual(["/sys/class/hwmon", "/sys/class/hwmon"]);
+  // The mice alone, on their own interface: never Drive (the session's), never the machine.
+  expect(busRules(manifest(["hardware.mice"]).permissions).system).toEqual([
+    call("Mice.List"),
+    call("Mice.Set"),
+    call("Mice.SetButton"),
+    call("Mice.SwitchHost"),
+    `--broadcast=${HARDWARE_BUS_NAME}=${HARDWARE_BUS_NAME}.Mice.Changed@/dev/dashi/Hardware1`,
+  ]);
+  expect(binds(sandboxPlan(manifest(["hardware.mice"]), PATHS).bwrap, "--ro-bind-try")).not.toContainEqual(["/sys/class/hwmon", "/sys/class/hwmon"]);
 });
 
 test("a named service: that bus, that name", () => {
   const { proxy } = sandboxPlan(manifest(["dbus.system:xyz.ljones.Asusd", "dbus.session:org.example.Sync"]), PATHS);
   expect(proxy?.args).toEqual([
     "unix:path=/run/user/1000/bus",
-    "/run/user/1000/dashi-applets/proxy/dev.example.weather.session",
+    "/run/user/1000/dashi-applets/proxy/dev.example.weather.bus/session",
     "--filter",
     "--talk=org.example.Sync",
     "unix:path=/run/dbus/system_bus_socket",
-    "/run/user/1000/dashi-applets/proxy/dev.example.weather.system",
+    "/run/user/1000/dashi-applets/proxy/dev.example.weather.bus/system",
     "--filter",
     "--talk=xyz.ljones.Asusd",
   ]);
@@ -173,6 +194,9 @@ function fakeUnits() {
     stop: async (unit) => {
       log.push(`stop ${unit}`);
     },
+    stopNow: (names) => {
+      log.push(`stop now ${names.join(" ")}`);
+    },
   };
   return { log, units };
 }
@@ -202,8 +226,10 @@ test("the launcher runs an allowed applet in its unit, asks once about one that 
   await running.reconcile();
   expect(log).toEqual([`stop ${unitName("dev.example.weather")}`, `start ${unitName("dev.example.weather")} dev.example.weather.json`]);
   expect(running.runningIds()).toEqual(["dev.example.weather"]);
-  await running.stop();
-  expect(log.at(-1)).toBe(`stop ${unitName("dev.example.weather")}`);
+  // The shell exits in the same turn (main.tsx `quit`): systemd is asked before stop() returns, with nothing awaited.
+  running.stop();
+  expect(log.at(-1)).toBe(`stop now ${unitName("dev.example.weather")}`);
+  expect(running.runningIds()).toEqual([]);
 
   const unasked = installedTree(null);
   const second = fakeUnits();
@@ -221,7 +247,7 @@ test("the launcher runs an allowed applet in its unit, asks once about one that 
   await askingYes.reconcile();
   expect(readInstalled(unasked)[0]?.record.consent).toEqual(["network"]);
   expect(askingYes.runningIds()).toEqual(["dev.example.weather"]);
-  await askingYes.stop();
+  askingYes.stop();
 
   const pulled = installedTree(["network"], { reason: "pulled", detail: "drains the battery" });
   const third = fakeUnits();
@@ -246,5 +272,29 @@ test("the same version installed again from new bytes (a rebuild) runs the new f
   writeFileSync(record, JSON.stringify({ version: "0.1.0", sha256: "y", authorKey: null, source: "local", consent: ["network"] }));
   await running.reconcile();
   expect(log).toEqual([`stop ${unit}`, `stop ${unit}`, `start ${unit} dev.example.weather.json`]);
-  await running.stop();
+  running.stop();
+});
+
+test("an applet's unit is part of the session's target, and is stopped without waiting as the shell exits", () => {
+  const command = startCommand("dashi-applet-dev.example.weather.service", ["/usr/bin/bun", "run.ts", "plan.json"]);
+  expect(command).toContain(`PartOf=${SESSION_TARGET}`);
+  expect(command.slice(-4)).toEqual(["--", "/usr/bin/bun", "run.ts", "plan.json"]);
+  expect(stopNowCommand(["a.service", "b.service"])).toEqual(["systemctl", "--user", "stop", "--no-block", "a.service", "b.service"]);
+});
+
+test("an applet's unit that systemd stops has not failed", () => {
+  // The runner ends with 143 when it is told to stop; the journal said "Failed with result 'exit-code'" at every logout.
+  const command = startCommand("dashi-applet-dev.example.weather.service", ["/usr/bin/bun", "run.ts", "plan.json"]);
+  expect(command[command.indexOf("SuccessExitStatus=143") - 1]).toBe("-p");
+  expect(command).toContain("Restart=on-failure");
+});
+
+test("a look that was under way when the shell went starts nothing", async () => {
+  const root = installedTree(["network"]);
+  const { log, units } = fakeUnits();
+  const running = launcher(root, units);
+  const looking = running.reconcile();
+  running.stop();
+  await looking;
+  expect(log.filter((line) => line.startsWith("start"))).toEqual([]);
 });

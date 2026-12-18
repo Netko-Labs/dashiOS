@@ -2,13 +2,14 @@
  * The palette the panes paint their own parts with, in Control Center's
  * tokens (docs/design.html, "Settings"): @dashi/ui's names, so a pane's
  * words, hairlines and fills follow the cards they sit on. Text is the off
- * tile's ink, quieter text the muted ink, hairlines and tracks the line,
- * a secondary fill the knob's, "chosen" Dashi green (it is on), and the
- * ring purple. The job colors (ume, broth, shiso) stay @dashi/ui's.
+ * tile's ink, quieter text the muted ink (Ristretto's sub), hairlines and
+ * tracks the line, a secondary fill the knob's, "chosen" the accent (it is
+ * on), and the ring lavender (KB-2). The primary button is the accent under
+ * white, as everywhere (SE-2, UI-8); the roles' colours (error, warning,
+ * success, the agents') stay @dashi/ui's.
  */
 
-import { type Palette, useColors as usePalette } from "@dashi/ui";
-import { useControlColors } from "../shared/controls/palette.ts";
+import { type Palette, useControlColors, useColors as usePalette } from "@dashi/ui";
 
 export function useColors(): Palette {
   const palette = usePalette();

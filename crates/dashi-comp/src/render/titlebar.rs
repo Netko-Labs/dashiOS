@@ -12,81 +12,50 @@ use smithay::{
     utils::{Logical, Size},
 };
 
-use super::canvas::Rgba;
-
+mod colors;
+pub(crate) mod ink;
 mod paint;
 
 pub(crate) use paint::draw;
 
-/// The colours a bar is drawn in (paint.rs). Dark's are read by the shell's
-/// packages/shell/test/true-black.test.ts, so they stay here.
-struct Palette {
-    bar: Rgba,
-    line: Rgba,
-    text: Rgba,
-    idle_light: Rgba,
+/// A bar's ground, words, quieter words and line in a mode, for the compositor's own chips (the snap ghost's, M1).
+pub(crate) fn bar_colours(dark: bool) -> [crate::render::canvas::Rgba; 4] {
+    let colours = colors::palette(dark, true);
+    [colours.bar, colours.text, colours.rest, colours.line]
 }
-
-fn palette(dark: bool, active: bool) -> Palette {
-    match (dark, active) {
-        (false, true) => Palette {
-            bar: Rgba::hex(0xeeebe4),
-            line: Rgba::hex(0xd9d5cc),
-            text: Rgba::hex(0x262b28),
-            idle_light: INACTIVE_LIGHT,
-        },
-        (false, false) => Palette {
-            bar: Rgba::hex(0xf6f4ef),
-            line: Rgba::hex(0xe4e0d8),
-            text: Rgba::hex(0x9b9890),
-            idle_light: INACTIVE_LIGHT,
-        },
-        // True black (the shell's TRUE_BLACK, @dashi/ui palette.ts): the
-        // raised step when focused, the first lift when not, over a black
-        // seam; the window under it is the black ground.
-        (true, true) => Palette {
-            bar: Rgba::hex(0x141417),
-            line: Rgba::hex(0x000000),
-            text: Rgba::hex(0xececee),
-            idle_light: INACTIVE_DARK,
-        },
-        (true, false) => Palette {
-            bar: Rgba::hex(0x0b0b0d),
-            line: Rgba::hex(0x000000),
-            text: Rgba::hex(0x8a8a8f),
-            idle_light: INACTIVE_DARK,
-        },
-    }
-}
-
-/// ume, broth, and kombu: close, minimize, zoom.
-const CLOSE: Rgba = Rgba::hex(0xd0596f);
-const MINIMIZE: Rgba = Rgba::hex(0xe5b13f);
-const ZOOM: Rgba = Rgba::hex(0x4a9a7e);
-const INACTIVE_LIGHT: Rgba = Rgba::hex(0xcecbc6);
-const INACTIVE_DARK: Rgba = Rgba::hex(0x525256);
 
 pub(crate) const BAR_HEIGHT: i32 = 28;
 /// Dashi's window controls ("Shapes", as 0.1.0 drew them, and as
 /// packages/shell/src/appearance/gtk-css.ts gives GTK apps): a circle closes,
-/// a bar minimizes, a rounded square zooms; centers 20 px apart from 20 px in.
+/// a bar minimizes, a rounded square zooms; centers 20 px apart from 20 px in,
+/// asleep in ink straight on the bar until one is reached (M4, D1192;
+/// no pebble since D1450).
 const FIRST_LIGHT_X: f32 = 20.0;
 const LIGHT_STEP: f32 = 20.0;
 /// How far from a control's center a press still lands on it.
 const LIGHT_REACH: f32 = 8.0;
 /// A hovered control grows by this much.
 const HOVER_SCALE: f32 = 1.18;
-/// A unified window's toolbar strip: the controls are centered in it, and
-/// the app lays its toolbar and sidebar top to it (@dashi/ui's AppWindow
-/// toolbar is 38 px), so the title and the controls share a center line.
+/// A unified window's toolbar strip at the standard text size: the controls
+/// are centered in it, and the app lays its toolbar and sidebar top to it
+/// (@dashi/ui's AppWindow toolbar is 38 px), so the title and the controls
+/// share a center line. The shell makes it taller with Text size (`chrome
+/// {row}`, decisions.md D1165), up to `UNIFIED_MAX`.
 pub(crate) const UNIFIED_HEIGHT: i32 = 38;
-/// The window controls and their margins: what a unified window keeps clear.
-pub(crate) const CONTROLS: (i32, i32, i32, i32) = (0, 0, 76, UNIFIED_HEIGHT);
+/// The tallest a unified window's toolbar strip gets.
+pub(crate) const UNIFIED_MAX: i32 = 2 * UNIFIED_HEIGHT;
+/// How wide the window controls and their margins are: what a unified window keeps clear beside them.
+pub(crate) const CONTROLS_WIDTH: i32 = 76;
 
-/// The strip the controls are centered in: the bar, or a unified window's toolbar.
-fn strip_height(decor: Decor) -> i32 {
+/// The window controls and their margins in a toolbar strip `row` high: what a unified window keeps clear.
+pub(crate) fn controls(row: i32) -> (i32, i32, i32, i32) {
+    (0, 0, CONTROLS_WIDTH, row)
+}
+
+/// The strip the controls are centered in: the bar, or a unified window's toolbar (`row` high).
+fn strip_height(decor: Decor, row: i32) -> i32 {
     if decor == Decor::Unified {
-        UNIFIED_HEIGHT
+        row
     } else {
         BAR_HEIGHT
     }
@@ -123,11 +92,22 @@ impl Decor {
         }
     }
 
+    /// What there is of it to press (`fullscreen`: while the window is full
+    /// screen): nothing where nothing is drawn, so a full-screen window's top
+    /// strip is its own.
+    pub(crate) fn pressed(self, fullscreen: bool) -> Decor {
+        if self.drawn(fullscreen) {
+            self
+        } else {
+            Decor::None
+        }
+    }
+
     /// The size of the image drawn for a window `width` wide (logical): the
-    /// whole bar, or just the lights and their margins.
-    pub(crate) fn image_size(self, width: i32) -> Size<i32, Logical> {
+    /// whole bar, or just the lights and their margins in a toolbar strip `row` high.
+    pub(crate) fn image_size(self, width: i32, row: i32) -> Size<i32, Logical> {
         match self {
-            Decor::Unified => Size::from((CONTROLS.2, CONTROLS.3)),
+            Decor::Unified => Size::from((CONTROLS_WIDTH, row)),
             _ => Size::from((width.max(1), BAR_HEIGHT)),
         }
     }
@@ -143,12 +123,12 @@ pub(crate) enum Part {
     Bar,
 }
 
-/// The part at (x, y) of a title bar (or a unified window's lights area),
-/// relative to its top-left; None outside the strip.
-pub(crate) fn part_at(x: f64, y: f64, width: i32, decor: Decor) -> Option<Part> {
+/// The part at (x, y) of a title bar (or a unified window's lights area, in
+/// a toolbar strip `row` high), relative to its top-left; None outside the strip.
+pub(crate) fn part_at(x: f64, y: f64, width: i32, decor: Decor, row: i32) -> Option<Part> {
     if decor == Decor::None
         || y < 0.0
-        || y >= f64::from(strip_height(decor))
+        || y >= f64::from(strip_height(decor, row))
         || x < 0.0
         || x >= f64::from(width)
     {
@@ -157,7 +137,7 @@ pub(crate) fn part_at(x: f64, y: f64, width: i32, decor: Decor) -> Option<Part> 
     let lights = [Part::Close, Part::Minimize, Part::Zoom];
     let hit = lights.iter().enumerate().find(|(index, _)| {
         let cx = f64::from(FIRST_LIGHT_X + LIGHT_STEP * *index as f32);
-        let cy = f64::from(strip_height(decor)) / 2.0;
+        let cy = f64::from(strip_height(decor, row)) / 2.0;
         (x - cx).powi(2) + (y - cy).powi(2) <= f64::from(LIGHT_REACH).powi(2)
     });
     match (hit, decor) {
@@ -178,9 +158,14 @@ pub(crate) struct Look {
     pub dark: bool,
     pub radius: i32,
     pub scale: i32,
-    /// The control under the pointer: the controls take their colors (even on
-    /// an unfocused window) and that one grows.
+    /// The control under the pointer: it alone lights, in its colour under
+    /// its glyph, and grows; the others sleep in ink (M4, D1192).
     pub hover: Option<Part>,
+    /// How high a unified window's toolbar strip is (`chrome {row}`): its lights are centered in it.
+    pub row: i32,
+    /// A unified window's shapes at rest, picked against what is under them
+    /// (ink.rs); None: its mode's sub, as on a title bar.
+    pub ink: Option<ink::Ink>,
 }
 
 pub(crate) struct Image {
@@ -191,7 +176,7 @@ pub(crate) struct Image {
 impl Image {
     /// Its size, logical: what it covers of the window at full size, from its top-left.
     pub(crate) fn size(&self) -> Size<i32, Logical> {
-        self.look.decor.image_size(self.look.width)
+        self.look.decor.image_size(self.look.width, self.look.row)
     }
 
     /// Whether it shows on a window with a bar `bar` high now: a unified
@@ -202,73 +187,5 @@ impl Image {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::{paint::shape, *};
-
-    #[test]
-    fn presses_find_the_lights_then_the_bar() {
-        assert_eq!(part_at(20.0, 14.0, 600, Decor::Standard), Some(Part::Close));
-        assert_eq!(
-            part_at(40.0, 14.0, 600, Decor::Standard),
-            Some(Part::Minimize)
-        );
-        assert_eq!(part_at(60.0, 15.0, 600, Decor::Standard), Some(Part::Zoom));
-        assert_eq!(part_at(300.0, 10.0, 600, Decor::Standard), Some(Part::Bar));
-        assert_eq!(
-            part_at(300.0, 30.0, 600, Decor::Standard),
-            None,
-            "below the bar is the window"
-        );
-        assert_eq!(part_at(20.0, 19.0, 600, Decor::Unified), Some(Part::Close));
-        assert_eq!(
-            part_at(20.0, 10.0, 600, Decor::Unified),
-            None,
-            "lined up with a 38 px toolbar"
-        );
-        assert_eq!(
-            part_at(300.0, 10.0, 600, Decor::Unified),
-            None,
-            "a unified window's top is the app's"
-        );
-        assert_eq!(part_at(20.0, 14.0, 600, Decor::None), None);
-    }
-
-    #[test]
-    fn only_standard_windows_have_a_bar() {
-        assert_eq!(Decor::Standard.bar_height(), BAR_HEIGHT);
-        assert_eq!(Decor::Unified.bar_height(), 0);
-        assert_eq!(Decor::None.bar_height(), 0);
-    }
-
-    #[test]
-    fn a_unified_window_keeps_its_lights_in_full_screen() {
-        assert!(Decor::Unified.drawn(true), "no gap where the lights were");
-        assert!(Decor::Unified.drawn(false));
-        assert!(!Decor::Standard.drawn(true), "edge to edge, no bar");
-        assert!(Decor::Standard.drawn(false));
-        assert!(!Decor::None.drawn(true));
-        assert!(!Decor::None.drawn(false));
-    }
-
-    #[test]
-    fn the_lights_image_covers_what_the_app_keeps_clear() {
-        assert_eq!(
-            Decor::Unified.image_size(1200),
-            Size::from((CONTROLS.2, CONTROLS.3))
-        );
-        assert_eq!(
-            Decor::Standard.image_size(600),
-            Size::from((600, BAR_HEIGHT))
-        );
-        // Every light sits inside it, so it shrinks with the window whole.
-        for (index, part) in [Part::Close, Part::Minimize, Part::Zoom]
-            .into_iter()
-            .enumerate()
-        {
-            let (w, h, _) = shape(part);
-            let cx = FIRST_LIGHT_X + LIGHT_STEP * index as f32;
-            assert!(cx + w * HOVER_SCALE / 2.0 <= CONTROLS.2 as f32);
-            assert!(h * HOVER_SCALE <= CONTROLS.3 as f32);
-        }
-    }
-}
+#[path = "titlebar_tests.rs"]
+mod tests;

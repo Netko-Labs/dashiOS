@@ -11,9 +11,9 @@
 import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { type NativeHostTransport, type NativeWindowOptions, render, spawnNativeHost } from "@mirinjs/metal";
-import type { ReactElement } from "react";
+import { createElement, type ReactElement } from "react";
 import { METAL_HOST } from "../../../src/shared/apps/index.ts";
-import { shellHostOptions, WarmHost } from "../../../src/shared/metal/index.ts";
+import { Surface, shellHostOptions, WarmHost, windowSurface } from "../../../src/shared/metal/index.ts";
 import { PORTAL_APP_ID, parseParentWindow, sheetTitle } from "../../../src/shared/portal-host/index.ts";
 import type { ShellLink } from "./shell.ts";
 
@@ -26,8 +26,8 @@ export interface DialogWindow {
   title: string;
   width: number;
   height: number;
-  /** The least the person may make it: its toolbar's one row still fits (the file chooser's). */
-  least?: { width: number; height: number };
+  /** The least the person may make it (LA-3): where its one row and its buttons still fit. */
+  least: { width: number; height: number };
 }
 
 /** Shows a dialog until it answers, its window is closed, or `signal` aborts (the app gave up); `closed` is the answer then. */
@@ -69,7 +69,9 @@ export function dialogWindows(shell: ShellLink, binary: string = METAL_HOST): Sh
         resolve(value);
       };
       const onAbort = () => finish(closed);
-      const root = render(build(finish), transport);
+      // The chooser's listing asks whether the host says where it is scrolled (a marquee, src/shared/metal/surface.ts).
+      const surface = windowSurface(transport);
+      const root = render(createElement(Surface.Provider, { value: surface }, build(finish)), transport);
       transport.onClose(() => finish(closed));
       signal.addEventListener("abort", onAbort);
       if (sheet) retitle = setTimeout(() => transport.setTitle(window.title), RETITLE_MS);

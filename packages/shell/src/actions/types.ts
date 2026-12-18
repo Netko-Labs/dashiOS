@@ -9,6 +9,7 @@
  * the person types.
  */
 
+import type { FieldValue, ToastStyle, ViewNode } from "@dashi/applet";
 import type { Scope } from "../agents/consent.ts";
 import type { ToolResult } from "../agents/context.ts";
 import type { Call, ToolName } from "../agents/tools/types.ts";
@@ -54,7 +55,58 @@ export type Shown =
   /** Rows for what is typed, asked again on each keystroke (against the 80 ms budget); the one chosen runs. */
   | { kind: "pick"; title: string; ask(query: string): Promise<readonly PickRow[]>; choose(row: PickRow): Promise<Outcome> }
   /** The command draws its answer itself where the rows were, `height` points tall; `place` says where, `close` takes it away. */
-  | { kind: "view"; title: string; height: number; place(frame: ViewFrame): void; close(): void; onClose(listener: () => void): void };
+  | { kind: "view"; title: string; height: number; place(frame: ViewFrame): void; close(): void; onClose(listener: () => void): void }
+  /** The launcher draws the extension's view from its tree (protocol 6; applets/views.ts). */
+  | { kind: "tree"; title: string; view: TreeView };
+
+/** Where an extension's view is: started, its tree on screen, or why not. */
+export interface TreeSnapshot {
+  /** The views, the one shown last (pushed over the others). */
+  stack: readonly ViewNode[];
+  /** `starting` until its first tree: the launcher draws the view's skeleton meanwhile. */
+  phase: "starting" | "shown" | "failed" | "closed";
+  /** Since when it has been starting (ms, the shell's clock): "Loading" after 300 ms. */
+  since: number;
+  error?: string;
+  /** Its last line for the field row. */
+  toast?: { style: ToastStyle; title: string };
+  /** A form on top: what each field holds now (the launcher's, by name), and what is wrong with them after a send was tried. */
+  form?: { values: Readonly<Record<string, FieldValue>>; problems: Readonly<Record<string, string>> };
+}
+
+/** What choosing one of the view's actions came to. */
+export type TreeActed =
+  | { kind: "done"; notice?: string; close?: boolean }
+  /** A `set` action: ask the person for this preference in the field (`account:PROVIDER`: a token for that account). */
+  | { kind: "ask"; name: string; title: string; secret: boolean }
+  /** A `connect` action the first time: the one question before signing in (D260: secrets and identity). */
+  | { kind: "confirm"; provider: string; question: string; yes: string }
+  | { kind: "failed"; error: string };
+
+/** An extension's view as the launcher reaches it (applets/views.ts keeps it). */
+export interface TreeView {
+  /** The extension's name ("GitHub") and icon. */
+  readonly from: string;
+  readonly icon?: string;
+  /** The package's folder: a view's images are its files. */
+  readonly dir: string | null;
+  subscribe(listener: () => void): () => void;
+  snapshot(): TreeSnapshot;
+  /** The field changed: an extension that filters (`filter: "extension"`) hears it. */
+  search(text: string): void;
+  select(node: string): void;
+  more(): void;
+  act(node: string): Promise<TreeActed>;
+  /** The person answered a `set` action. */
+  setPreference(name: string, value: string): Promise<boolean>;
+  /** The person said yes to signing in at `provider` (a `confirm`): it starts, in the browser. */
+  connect(provider: string): Promise<TreeActed>;
+  /** A form's field changed (by its `name`). */
+  change(name: string, value: FieldValue): void;
+  /** Esc: the pushed view goes; false when there is none (the launcher leaves the view). */
+  back(): boolean;
+  close(): void;
+}
 
 /** Where a view goes: the launcher's list area, in its screen's own points. */
 export interface ViewFrame {
@@ -69,6 +121,8 @@ export interface ViewFrame {
 export interface ActionContext {
   /** The window that had the keyboard when the person asked (a key's binding): what "the focused window" means. */
   window: number | null;
+  /** Asked by a key (a binding), not by a row or a link: a screenshot then takes the screen as it is (D378). */
+  byKey?: true;
   /** Carry out an agent tool's call as the person (agents/server.ts `runAsPerson`); absent without a compositor. */
   tool?(call: Call): Promise<ToolResult>;
 }

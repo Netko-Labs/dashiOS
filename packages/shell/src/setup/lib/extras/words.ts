@@ -3,7 +3,7 @@
 import { failedSteps, isOffline, type StepState } from "./events.ts";
 import { type AppStatus, canRetry, type ExtrasRun, isRunOk } from "./store.ts";
 
-export const OFFLINE_NOTICE = "Connect to the internet to install these, or skip and install them later from Software.";
+export const OFFLINE_NOTICE = "Connect to the internet to install these, or skip and install them later from Packages.";
 
 /** A step's status, in a few words (its progress bar, if any, is drawn beside it). */
 export function stepLine(state: StepState | undefined): string {
@@ -60,7 +60,7 @@ export function runNotice(run: ExtrasRun): Notice | null {
   if (isOffline(run.states)) return { message: OFFLINE_NOTICE, action: "try-again" };
   const some = failedSteps(run.steps, run.states).length > 0 || run.apps.some((row) => row.state.status === "failed");
   return {
-    message: some ? "Some of it could not be installed. Try again, or skip and install it later from Software." : "Everything is installed.",
+    message: some ? "Some of it could not be installed. Try again, or skip and install it later from Packages." : "Everything is installed.",
     action: canRetry(run) ? "retry" : null,
   };
 }

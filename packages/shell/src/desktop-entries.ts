@@ -22,6 +22,7 @@ import { lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { desktopFields, type FirstPartySpec, firstPartyApp } from "./shared/apps/index.ts";
+import { themeNameOf } from "./shared/icons/index.ts";
 
 /** The key that marks a file as the shell's; only files with it set to true are ever replaced or removed. */
 export const MARKER_KEY = "X-Dashi-Managed";
@@ -74,7 +75,8 @@ export function desktopEntryText(spec: FirstPartySpec, context: EntryContext): s
   const app = firstPartyApp(spec, context.bun, context.root);
   const exec = execLine([...(app.exec ?? []), ...(context.host ? ["--host", context.host] : [])], spec.mimeTypes?.length ? "%f" : undefined);
   const path = escapeValue(app.cwd ?? context.root);
-  const icon = escapeValue(app.icon);
+  // Its icon by the installed theme's name (dev.dashi.files: spin/ bakes hicolor's PNGs), which GTK and Qt draw.
+  const icon = escapeValue(themeNameOf(spec.icon) ?? app.icon);
   const name = escapeValue(spec.name);
   if (exec === null || path === null || icon === null || name === null) return null;
   const lines = [

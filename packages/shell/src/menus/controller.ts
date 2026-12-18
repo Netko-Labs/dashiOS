@@ -31,6 +31,18 @@ export class MenuController extends PopoverHost {
     this.bars.set(output ?? "", { ...info, output });
   }
 
+  /** Opens the bar's item `key` as a press would (Packages' Open on an applet); false when no bar shows it now. */
+  openItem(key: string): boolean {
+    for (const bar of this.bars.values()) {
+      const stop = bar.stops.find((each) => each.key === key);
+      if (stop) {
+        this.openStop(stop);
+        return true;
+      }
+    }
+    return false;
+  }
+
   /** A bar went (its screen left). */
   dropBar(output: string | undefined): void {
     this.bars.delete(output ?? "");
@@ -199,6 +211,15 @@ export class MenuController extends PopoverHost {
     return this.show({ kind: "battery", right }, appName, output);
   }
 
+  /** A click on Keep Awake's bean: its menu under it (keepawake/panel.tsx), or closed if it is open. */
+  toggleKeepAwake(right: number, appName: string, output?: string): Promise<void> {
+    if (this.state.popover?.kind === "keep-awake" && this.isOn(output)) {
+      this.close();
+      return Promise.resolve();
+    }
+    return this.show({ kind: "keep-awake", right }, appName, output);
+  }
+
   /** Control Center's battery row: the battery panel takes Control Center's place. */
   showBatteryFromControlCenter(): void {
     if (this.state.popover?.kind === "control-center") this.set({ ...this.state, popover: { kind: "battery", right: null } });
@@ -228,6 +249,13 @@ export class MenuController extends PopoverHost {
     if (open?.kind !== "overflow") return;
     if (keys.length === 0) return this.close();
     if (open.keys.join("\n") !== keys.join("\n")) this.set({ ...this.state, popover: { ...open, keys } });
+  }
+
+  /** Open the notification area (never closes it), with the bar's own app name: the lock screen's press, after the password. */
+  openNotificationCenter(output?: string): Promise<void> {
+    if (this.state.popover?.kind === "notification-center" && this.isOn(output)) return Promise.resolve();
+    const bar = this.bars.get(output ?? "") ?? this.bars.values().next().value;
+    return this.show({ kind: "notification-center" }, bar?.appName ?? "Desktop", output ?? bar?.output);
   }
 
   /** A click on the clock. */

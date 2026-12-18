@@ -4,96 +4,154 @@
  * (store.ts) uses the same checks to refuse a bad value before it writes it.
  */
 
+import { bool, int, list, str } from "@dashi/shape";
 import { isAnswererChoice, isHarnessId } from "../agents/ask/answerer.ts";
 import { isModelName } from "../agents/ask/local.ts";
+import { isModelChoices } from "../agents/assistant/models.ts";
 import { isVrrMode } from "../display-config/monitors.ts";
-import type { DockSettings } from "../dock/settings.ts";
+import { KEEP_AWAKE_FIELDS } from "../keepawake/settings.ts";
 import { isAliasMap, isKeyMap } from "../launcher/person-keys.ts";
-import { GRAPHICS_FIELDS, type GraphicsSettings, POWER_FIELDS, type PowerSection } from "../power/modes/settings.ts";
-import {
-  APPEARANCE,
-  checksOf,
-  DOCK,
-  IDLE,
-  INPUT_METHOD,
-  KEYBOARD,
-  type KeyboardSettings,
-  MENU_BAR,
-  MOUSE,
-  type MouseSettings,
-  SPACES,
-  TOUCHPAD,
-  type TouchpadSettings,
-  WALLPAPER,
-} from "../settings/index.ts";
+import { isFallbackList, isQuicklinkList } from "../launcher/quicklink-list.ts";
+import { isLockWidgetList } from "../lock/settings.ts";
+import { isAppChoices, isAppKey, isPreview, MOST_APPS } from "../notifications/settings.ts";
+import { isPersonaLanguage, isPersonaNote, isPersonaYou } from "../persona/index.ts";
+import { GRAPHICS_FIELDS, POWER_FIELDS } from "../power/modes/settings.ts";
+import { isCorrectionChoice } from "../rewrite/index.ts";
+import { APPEARANCE, DOCK, guarded, IDLE, INPUT_METHOD, KEYBOARD, MENU_BAR, MOUSE, SPACES, TOUCHPAD, WALLPAPER } from "../settings/index.ts";
 import { isCatalogList } from "../shared/applet-store/catalogs.ts";
-import { type Check, dig, isBoolean, isPhotoPath, isRaw, numberIn, type Raw, readFields } from "../shared/settings/index.ts";
-import { CLOCK_SECTION, type ClockSettings, REGION_SECTION, type RegionSettings } from "../shared/time/index.ts";
-import type {
-  AgentsSettings,
-  AppearanceSettings,
-  AppletsSettings,
-  ClipboardSettings,
-  DisplaySettings,
-  IdleSettings,
-  InputMethodSettings,
-  LauncherSettings,
-  MenuBarSettings,
-  NightShiftSettings,
-  ScreenSharingSettings,
-  SettingsData,
-  SpacesSettings,
-  WallpaperSettings,
-} from "./types.ts";
+import {
+  isCharacterId,
+  isDictationKeyId,
+  isHistoryKeep,
+  isPersonaColour,
+  isPersonaDots,
+  isPersonaMark,
+  isPersonaName,
+  isPersonaTalk,
+} from "../shared/pill/index.ts";
+import { dig, type Fields, isRaw, type Raw, readFields, type SectionOf } from "../shared/settings/index.ts";
+import { CLOCK_SECTION, REGION_SECTION } from "../shared/time/index.ts";
+import { isRecognizer, isTalkKeyId, isVoiceId, isVoiceMap } from "../voice/index.ts";
+import type { DisplaySettings, SettingsData } from "./types.ts";
 
 /** A program `screenSharing.clients` may name: an absolute path, no NUL. */
 export const isProgramPath = (value: unknown): value is string =>
   typeof value === "string" && value.startsWith("/") && !value.includes("\0") && value.length <= 4096;
 
 /** An app id or a program name, as `leftOut` holds them. */
-const isAppName = (value: unknown): boolean => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(value);
-
-/** A week, the compositor's limit for an idle threshold. */
-const _MAX_BLANK_AFTER = 7 * 24 * 3600;
+const appName = str({ pattern: /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/ });
 
 /** How many added photos the file keeps. */
 export const MAX_PHOTOS = 24;
-const _isPhotoList: Check = (value) => Array.isArray(value) && value.length <= MAX_PHOTOS && value.every(isPhotoPath);
 
 /** A time of day the way night-shift.ts reads it: `21:00`, or `9:00`. */
-const isClock: Check = (value) => typeof value === "string" && /^([01]?\d|2[0-3]):[0-5]\d$/.test(value);
-/** An xkb name list such as `us,de`: what the compositor's own check accepts. */
-const _isXkbList: Check = (value) => typeof value === "string" && /^[A-Za-z0-9_,:+.()-]{0,256}$/.test(value);
+const clock = str({ pattern: /^([01]?\d|2[0-3]):[0-5]\d$/ });
 
 /** Where each section lives in the file, and what each of its keys may hold. */
 export const SECTIONS = {
-  touchpad: { path: ["input", "touchpad"], fields: checksOf(TOUCHPAD) },
-  mouse: { path: ["input", "mouse"], fields: checksOf(MOUSE) },
-  keyboard: { path: ["keyboard"], fields: checksOf(KEYBOARD) },
-  idle: { path: ["idle"], fields: checksOf(IDLE) },
-  menuBar: { path: ["menuBar"], fields: checksOf(MENU_BAR) },
-  inputMethod: { path: ["inputMethod"], fields: checksOf(INPUT_METHOD) },
-  appearance: { path: ["appearance"], fields: checksOf(APPEARANCE) },
-  wallpaper: { path: ["appearance", "wallpaper"], fields: checksOf(WALLPAPER) },
-  nightShift: { path: ["nightShift"], fields: { from: isClock, to: isClock, kelvin: numberIn(1900, 6500, true) } },
-  dock: { path: ["dock"], fields: checksOf(DOCK) },
+  touchpad: { path: ["input", "touchpad"], fields: TOUCHPAD },
+  mouse: { path: ["input", "mouse"], fields: MOUSE },
+  keyboard: { path: ["keyboard"], fields: KEYBOARD },
+  idle: { path: ["idle"], fields: IDLE },
+  menuBar: { path: ["menuBar"], fields: MENU_BAR },
+  inputMethod: { path: ["inputMethod"], fields: INPUT_METHOD },
+  appearance: { path: ["appearance"], fields: APPEARANCE },
+  wallpaper: { path: ["appearance", "wallpaper"], fields: WALLPAPER },
+  nightShift: { path: ["nightShift"], fields: { from: clock, to: clock, kelvin: int({ min: 1900, max: 6500 }) } },
+  dock: { path: ["dock"], fields: DOCK },
   clock: CLOCK_SECTION,
   region: REGION_SECTION,
-  spaces: { path: ["spaces"], fields: checksOf(SPACES) },
+  spaces: { path: ["spaces"], fields: SPACES },
+  lockScreen: {
+    path: ["lockScreen"],
+    fields: {
+      widgets: guarded(isLockWidgetList, "the weather and at most two cards, each once"),
+      showDetails: bool(),
+      live: bool(),
+    },
+  },
+  notifications: {
+    path: ["notifications"],
+    fields: {
+      preview: guarded(isPreview, "always, unlocked or never"),
+      scheduled: bool(),
+      from: clock,
+      to: clock,
+      letThrough: list(guarded(isAppKey, "an app's id or name"), { max: MOST_APPS }),
+      apps: guarded(isAppChoices, "each app's choices: allow, show, sound and count"),
+    },
+  },
   power: { path: ["power"], fields: POWER_FIELDS },
+  keepAwake: { path: ["keepAwake"], fields: KEEP_AWAKE_FIELDS },
   graphics: { path: ["graphics"], fields: GRAPHICS_FIELDS },
-  launcher: { path: ["launcher"], fields: { aliases: isAliasMap, keys: isKeyMap } },
+  launcher: {
+    path: ["launcher"],
+    fields: {
+      aliases: guarded(isAliasMap, "aliases, each naming an address"),
+      keys: guarded(isKeyMap, "keys, each naming an address"),
+      quicklinks: guarded(isQuicklinkList, "quicklinks, each an id, a name and an https address"),
+      fallbacks: guarded(isFallbackList, "fallbacks, each a dashi:// address"),
+    },
+  },
   agents: {
     path: ["agents"],
-    fields: { answerer: isAnswererChoice, localModel: isModelName, gptModel: isModelName, handOff: isHarnessId, skipGrants: isBoolean },
+    fields: {
+      answerer: guarded(isAnswererChoice, "an answerer"),
+      localModel: guarded(isModelName, "a model's name"),
+      gptModel: guarded(isModelName, "a model's name"),
+      models: guarded(isModelChoices, "a model for each answerer, typed and spoken"),
+      readTyped: bool(),
+      handOff: guarded(isHarnessId, "a harness"),
+      skipGrants: bool(),
+    },
   },
-  clipboard: {
-    path: ["clipboard"],
-    fields: { history: isBoolean, leftOut: (value) => Array.isArray(value) && value.length <= 64 && value.every(isAppName), snippetsInTerminals: isBoolean },
+  clipboard: { path: ["clipboard"], fields: { history: bool(), leftOut: list(appName, { max: 64 }), snippetsInTerminals: bool() } },
+  screenshots: {
+    path: ["screenshots"],
+    fields: { thumbnail: bool(), folder: str({ min: 1, max: 4096 }), recent: list(str({ min: 1, max: 4096 }), { max: 8 }) },
   },
-  screenSharing: { path: ["screenSharing"], fields: { clients: (value) => Array.isArray(value) && value.length <= 64 && value.every(isProgramPath) } },
-  applets: { path: ["applets"], fields: { catalogs: isCatalogList } },
-} as const satisfies Record<string, { path: readonly string[]; fields: Record<string, Check> }>;
+  screenSharing: { path: ["screenSharing"], fields: { clients: list(guarded(isProgramPath, "an absolute path"), { max: 64 }) } },
+  applets: { path: ["applets"], fields: { catalogs: guarded(isCatalogList, "a list of catalogs") } },
+  voice: {
+    path: ["voice"],
+    fields: {
+      on: bool(),
+      key: guarded(isTalkKeyId, "a talk key"),
+      voice: guarded(isVoiceId, "a voice's id"),
+      voices: guarded(isVoiceMap, "a voice for each language"),
+      byLanguage: bool(),
+      listenAgain: bool(),
+      glow: int({ min: 15, max: 130 }),
+      largeCaptions: bool(),
+      recognizer: guarded(isRecognizer, "parakeet or whisper"),
+    },
+  },
+  dictation: {
+    path: ["dictation"],
+    fields: {
+      on: bool(),
+      key: guarded(isDictationKeyId, "a dictation key"),
+      handsFree: bool(),
+      tidy: bool(),
+      history: guarded(isHistoryKeep, "day, week or none"),
+      corrections: guarded(isCorrectionChoice, "speakoflow, gemma, rules or key"),
+    },
+  },
+  persona: {
+    path: ["persona"],
+    fields: {
+      name: guarded(isPersonaName, "a name of 1 to 24 characters"),
+      character: guarded(isCharacterId, "a character's id"),
+      colour: guarded(isPersonaColour, "a colour as #rrggbb"),
+      mark: guarded(isPersonaMark, "a mark"),
+      dots: guarded(isPersonaDots, "a shape of the dots"),
+      talk: guarded(isPersonaTalk, "less, normal or more"),
+      you: guarded(isPersonaYou, "a name of 30 characters at most"),
+      language: guarded(isPersonaLanguage, "auto, en or es"),
+      note: guarded(isPersonaNote, "a note of 200 characters at most"),
+    },
+  },
+} as const satisfies Record<string, { path: readonly string[]; fields: Fields }>;
 
 export type Sections = Omit<SettingsData, "displays">;
 export type SectionName = keyof Sections;
@@ -101,14 +159,9 @@ export type SectionName = keyof Sections;
 export type Change<S extends SectionName> = { [K in keyof Sections[S]]?: Sections[S][K] | undefined };
 
 /** The scale `output` accepts. */
-export const isScale = numberIn(0.5, 4);
+export const isScale = (value: number): boolean => Number.isFinite(value) && value >= 0.5 && value <= 4;
 /** Connector names ("eDP-1", "HDMI-A-1"); anything odder is not written as a key. */
 export const isOutputName = (name: string): boolean => /^[A-Za-z][A-Za-z0-9_.:-]{0,63}$/.test(name);
-
-/** Only the keys of a section that hold a value of the right kind. */
-function readSection(raw: Raw, name: SectionName): Raw {
-  return readFields(raw, SECTIONS[name].path, SECTIONS[name].fields);
-}
 
 /** Everything Settings reads from a decoded file. Never throws. */
 export function readSettings(raw: unknown): SettingsData {
@@ -124,27 +177,35 @@ export function readSettings(raw: unknown): SettingsData {
     };
     if (Object.keys(display).length > 0) displays[name] = display;
   }
+  const section = <F extends Fields>(spec: { path: readonly string[]; fields: F }): SectionOf<F> => readFields(root, spec.path, spec.fields);
   return {
-    touchpad: readSection(root, "touchpad") as TouchpadSettings,
-    mouse: readSection(root, "mouse") as MouseSettings,
-    keyboard: readSection(root, "keyboard") as KeyboardSettings,
-    idle: readSection(root, "idle") as IdleSettings,
-    menuBar: readSection(root, "menuBar") as MenuBarSettings,
-    inputMethod: readSection(root, "inputMethod") as InputMethodSettings,
-    appearance: readSection(root, "appearance") as AppearanceSettings,
-    wallpaper: readSection(root, "wallpaper") as WallpaperSettings,
-    nightShift: readSection(root, "nightShift") as NightShiftSettings,
-    clock: readSection(root, "clock") as ClockSettings,
-    region: readSection(root, "region") as RegionSettings,
-    dock: readSection(root, "dock") as Partial<DockSettings>,
+    touchpad: section(SECTIONS.touchpad),
+    mouse: section(SECTIONS.mouse),
+    keyboard: section(SECTIONS.keyboard),
+    idle: section(SECTIONS.idle),
+    menuBar: section(SECTIONS.menuBar),
+    inputMethod: section(SECTIONS.inputMethod),
+    appearance: section(SECTIONS.appearance),
+    wallpaper: section(SECTIONS.wallpaper),
+    nightShift: section(SECTIONS.nightShift),
+    clock: section(SECTIONS.clock),
+    region: section(SECTIONS.region),
+    dock: section(SECTIONS.dock),
     displays,
-    spaces: readSection(root, "spaces") as SpacesSettings,
-    power: readSection(root, "power") as PowerSection,
-    graphics: readSection(root, "graphics") as GraphicsSettings,
-    launcher: readSection(root, "launcher") as LauncherSettings,
-    agents: readSection(root, "agents") as AgentsSettings,
-    clipboard: readSection(root, "clipboard") as ClipboardSettings,
-    screenSharing: readSection(root, "screenSharing") as ScreenSharingSettings,
-    applets: readSection(root, "applets") as AppletsSettings,
+    spaces: section(SECTIONS.spaces),
+    lockScreen: section(SECTIONS.lockScreen),
+    notifications: section(SECTIONS.notifications),
+    power: section(SECTIONS.power),
+    keepAwake: section(SECTIONS.keepAwake),
+    graphics: section(SECTIONS.graphics),
+    launcher: section(SECTIONS.launcher),
+    agents: section(SECTIONS.agents),
+    clipboard: section(SECTIONS.clipboard),
+    screenshots: section(SECTIONS.screenshots),
+    screenSharing: section(SECTIONS.screenSharing),
+    applets: section(SECTIONS.applets),
+    voice: section(SECTIONS.voice),
+    dictation: section(SECTIONS.dictation),
+    persona: section(SECTIONS.persona),
   };
 }

@@ -9,14 +9,27 @@
  * Dark Mode says: the Components gallery shows each control in Light and
  * Dark side by side with it. Apps don't use it (every window follows Dark
  * Mode, CO-8); it is for showing both.
+ *
+ * The same source says the person's accent (one of Ristretto's ten, CO-10);
+ * a source without one, or null, is mauve, the default. It says whether
+ * Increase contrast is on too (D1162): cards and tiles keep a 3:1 edge.
  */
 
 import { createContext, createElement, type ReactNode, useContext, useSyncExternalStore } from "react";
-import { type Palette, paletteFor } from "./palette.ts";
+import type { AccentName } from "./accent/index.ts";
+import { OnGlassContext, paintedPalette, WindowFocusContext } from "./on-glass.ts";
+import type { Palette } from "./palette.ts";
+import { paletteFor } from "./palette-for.ts";
 
 export interface AppearanceSource {
   subscribe(listener: () => void): () => void;
   isDark(): boolean;
+  /** The accent, or null for the default (mauve). */
+  accent?(): AccentName | null;
+  /** Increase contrast (Settings › Accessibility, D1162); none: off. */
+  increaseContrast?(): boolean;
+  /** Add words and shapes (Settings › Accessibility, D1164, D1251): every switch shows its mark, a knob that is on its tick; none: off. */
+  wordsAndShapes?(): boolean;
 }
 
 const LIGHT: AppearanceSource = { subscribe: () => () => {}, isDark: () => false };
@@ -43,7 +56,34 @@ export function useDark(): boolean {
   return fixed ?? live;
 }
 
-/** The palette to paint with right now. */
+/** Dark Mode itself, whatever an `Appearance` above fixed: the mode the compositor draws glass in. */
+export function useSessionDark(): boolean {
+  return useSyncExternalStore(source.subscribe, source.isDark);
+}
+
+const noAccent = (): null => null;
+const noContrast = (): boolean => false;
+
+/** Whether Increase contrast is on (D1162): cards and tiles keep a 3:1 edge; repaints the caller when it changes. */
+export function useIncreaseContrast(): boolean {
+  return useSyncExternalStore(source.subscribe, source.increaseContrast ?? noContrast);
+}
+
+/** Whether Add words and shapes is on (D1164, D1251): switches show their marks, knobs their ticks; repaints the caller when it changes. */
+export function useWordsAndShapes(): boolean {
+  return useSyncExternalStore(source.subscribe, source.wordsAndShapes ?? noContrast);
+}
+
+/** The accent right now (null: the default, mauve); repaints the caller when it changes. */
+export function useAccent(): AccentName | null {
+  return useSyncExternalStore(source.subscribe, source.accent ?? noAccent);
+}
+
+/**
+ * The palette to paint with right now: on glass (`Frosted` above) its glass twin, and in a window without
+ * focus with a neutral selection (theme/on-glass.ts).
+ */
 export function useColors(): Palette {
-  return paletteFor(useDark());
+  const dark = useDark();
+  return paintedPalette(paletteFor(dark, useAccent()), dark, useContext(OnGlassContext), useContext(WindowFocusContext));
 }

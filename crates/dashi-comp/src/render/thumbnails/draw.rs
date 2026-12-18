@@ -23,31 +23,36 @@ use crate::{
 };
 
 /// Window pictures are numbered after the Desktop pictures, which are never this many.
-const WINDOW_SLOTS: usize = 1 << 12;
+pub(super) const WINDOW_SLOTS: usize = 1 << 12;
 
 /// One window to draw small: where its outer frame goes, and its title bar
 /// or (a unified window's) lights, which shrink with it at the same spot.
-struct Small {
-    slot: usize,
-    window: Window,
-    outer: Rectangle<f64, Logical>,
-    bar: f64,
-    title: Option<Title>,
-    crop: Rectangle<i32, Logical>,
+pub(super) struct Small {
+    pub(super) slot: usize,
+    pub(super) window: Window,
+    pub(super) outer: Rectangle<f64, Logical>,
+    pub(super) bar: f64,
+    pub(super) title: Option<Title>,
+    pub(super) crop: Rectangle<i32, Logical>,
 }
 
 /// A window's title bar or lights image, its size at full size, and whether it is lights.
-struct Title {
+pub(super) struct Title {
     buffer: MemoryRenderBuffer,
     size: Size<i32, Logical>,
     lights: bool,
+    /// Where it sits on the window at full size (lights its app placed), from the top-left.
+    offset: Point<i32, Logical>,
 }
 
 /// The title image `window` shows now, with a bar `bar` high.
-fn title_of(state: &Dashi, window: &Window, bar: i32) -> Option<Title> {
-    let image = state
-        .windows
-        .by_window(window)?
+pub(super) fn title_of(state: &Dashi, window: &Window, bar: i32) -> Option<Title> {
+    let entry = state.windows.by_window(window)?;
+    // Lights the app hid are not pictured either.
+    if entry.decor == Decor::Unified && entry.controls_hidden {
+        return None;
+    }
+    let image = entry
         .title_images
         .get(state.decor_scale)
         .filter(|image| image.shows(f64::from(bar)))?;
@@ -55,6 +60,7 @@ fn title_of(state: &Dashi, window: &Window, bar: i32) -> Option<Title> {
         buffer: image.buffer.clone(),
         size: image.size(),
         lights: image.look.decor == Decor::Unified,
+        offset: entry.lights_origin(state.chrome_style.row),
     })
 }
 
@@ -157,11 +163,17 @@ where
 
 /// Space `space`'s windows that show, top first, with where each is (its content's frame).
 fn space_windows(state: &Dashi, space: usize) -> Vec<(Window, Rectangle<i32, Logical>)> {
-    if space == state.spaces.current {
+    if state.spaces.shows(space) {
         return state
             .space
             .elements()
             .rev()
+            .filter(|window| {
+                state
+                    .windows
+                    .by_window(window)
+                    .is_some_and(|e| e.space == space)
+            })
             .filter_map(|window| Some((window.clone(), state.space.element_geometry(window)?)))
             .collect();
     }
@@ -195,7 +207,7 @@ fn physical(
 }
 
 /// A window drawn small at `job.outer` (its outer frame), cut to its picture.
-fn small_window<R>(
+pub(super) fn small_window<R>(
     state: &mut Dashi,
     renderer: &mut R,
     job: &Small,
@@ -251,7 +263,8 @@ fn small_title<R>(
         return;
     };
     let by = job.outer.size.w / f64::from(job.window.geometry().size.w.max(1));
-    let at = (job.outer.loc - origin.to_f64()).to_physical(scale);
+    let at =
+        (job.outer.loc + title.offset.to_f64().upscale(by) - origin.to_f64()).to_physical(scale);
     let own = title.size.to_f64();
     let size = Size::from((
         (own.w * by).round().max(1.0) as i32,

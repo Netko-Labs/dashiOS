@@ -9,8 +9,9 @@
 
 import { Text, View } from "@mirinjs/metal";
 import { Children, Fragment, type ReactNode } from "react";
+import { ControlName } from "./control-name.ts";
 import { Shortcut } from "./shortcut.tsx";
-import { useColors, useSurface } from "./theme/index.ts";
+import { CLEAR, RADIUS, SPACE, TYPE, useColors, useSurface, WEIGHT } from "./theme/index.ts";
 
 /**
  * A sentence pulled 8 closer to the group above it. It keeps the default
@@ -27,16 +28,20 @@ export const ROW_INSET = 12;
 /** A heading over a group, or a sentence under it (`TUCK`); `keys` draws a shortcut after it ("⌃❖Q"). */
 export function Caption({ children, above, keys }: { children: string; above?: boolean; keys?: string }) {
   const colors = useColors();
-  const text = <Text style={{ fontSize: above ? 12 : 11, fontWeight: above ? "semibold" : "normal", color: colors.textMuted }}>{children}</Text>;
+  const text = (
+    <Text style={{ fontSize: above ? TYPE.secondary.size : TYPE.caption.size, fontWeight: above ? WEIGHT.semibold : WEIGHT.regular, color: colors.textMuted }}>
+      {children}
+    </Text>
+  );
   // A shortcut is drawn after the text, not typed into it: text fonts don't reliably carry ❖.
   return (
     // With keys, a row the width of its content, so the shortcut sits right after the text (keep such captions to one line).
     <View
       style={{
-        ...(above ? { flexShrink: 0, marginTop: 4 } : TUCK),
+        ...(above ? { flexShrink: 0, marginTop: SPACE.xs } : TUCK),
         // The rows' inset: a caption's words start where its card's rows' words do.
         paddingHorizontal: ROW_INSET,
-        ...(keys ? { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 4 } : {}),
+        ...(keys ? { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: SPACE.xs } : {}),
       }}
     >
       {text}
@@ -64,7 +69,7 @@ export function Group({
       style={{
         flexShrink: 0,
         flexDirection: "column",
-        borderRadius: 10,
+        borderRadius: RADIUS.card,
         backgroundColor: surface.card,
         borderWidth: 1,
         borderColor: colors.separator,
@@ -72,7 +77,7 @@ export function Group({
       }}
     >
       {/* Always there, so lighting the card never remounts its rows. */}
-      <View style={{ flexDirection: "column", backgroundColor: wash ?? "#00000000" }}>
+      <View style={{ flexDirection: "column", backgroundColor: wash ?? CLEAR }}>
         {rows.map((row, index) => (
           // The rows of a group never reorder.
           <Fragment key={index}>
@@ -85,7 +90,7 @@ export function Group({
   );
 }
 
-/** One line of 13 px text: GPUI's line height is φ times the size (vendor/gpui style.rs). */
+/** One line of 13 px text: the engine's line height is φ times the size (sumi's style.rs). */
 const LINE_13 = 21;
 /** A row's least height (LA-1). */
 const ROW_MIN = 44;
@@ -95,7 +100,16 @@ const ROW_MIN = 44;
  * `wraps`: the end is 13 px text that may wrap (a long value in an Info card), so the label sits on its first
  * line, not on the middle of all of them. One line still sits on the row's middle.
  */
-export function Row({
+/** A setting's row: its label, a line under it, and its control, which takes the row's label as its name (control-name.ts). */
+export function Row(props: Parameters<typeof RowBody>[0]) {
+  return (
+    <ControlName.Provider value={props.label}>
+      <RowBody {...props} />
+    </ControlName.Provider>
+  );
+}
+
+function RowBody({
   label,
   detail,
   children,
@@ -113,13 +127,13 @@ export function Row({
   const colors = useColors();
   const labels = (
     <View style={{ flex: 1, flexDirection: "column", gap: 1, minWidth: 0 }}>
-      <Text style={{ fontSize: 13, color: colors.text }}>{label}</Text>
-      {detail !== undefined && <Text style={{ fontSize: 11, color: colors.textMuted }}>{detail}</Text>}
+      <Text style={{ fontSize: TYPE.body.size, color: colors.text }}>{label}</Text>
+      {detail !== undefined && <Text style={{ fontSize: TYPE.caption.size, color: colors.textMuted }}>{detail}</Text>}
     </View>
   );
   if (stack) {
     return (
-      <View testID={testID} style={{ flexDirection: "column", gap: 10, padding: ROW_INSET }}>
+      <View testID={testID} style={{ flexDirection: "column", gap: SPACE.gap, padding: ROW_INSET }}>
         {labels}
         {children}
       </View>
@@ -134,7 +148,7 @@ export function Row({
         style={{
           flexDirection: "row",
           alignItems: "flex-start",
-          gap: 12,
+          gap: SPACE.inset,
           minHeight: ROW_MIN,
           paddingHorizontal: ROW_INSET,
           paddingTop: over,
@@ -147,7 +161,10 @@ export function Row({
     );
   }
   return (
-    <View testID={testID} style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: ROW_MIN, paddingHorizontal: ROW_INSET, paddingVertical: 8 }}>
+    <View
+      testID={testID}
+      style={{ flexDirection: "row", alignItems: "center", gap: SPACE.inset, minHeight: ROW_MIN, paddingHorizontal: ROW_INSET, paddingVertical: SPACE.m }}
+    >
       {labels}
       {children}
     </View>
@@ -158,8 +175,8 @@ export function Row({
 export function Note({ children, testID }: { children: string; testID?: string }) {
   const colors = useColors();
   return (
-    <View testID={testID} style={{ padding: 16, alignItems: "center" }}>
-      <Text style={{ fontSize: 12, color: colors.textMuted, textAlign: "center" }}>{children}</Text>
+    <View testID={testID} style={{ padding: SPACE.page, alignItems: "center" }}>
+      <Text style={{ fontSize: TYPE.secondary.size, color: colors.textMuted, textAlign: "center" }}>{children}</Text>
     </View>
   );
 }

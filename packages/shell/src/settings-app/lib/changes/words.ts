@@ -8,7 +8,9 @@
  * names a change in Title Case, as menus do ("Undo Text Size").
  */
 
+import { colourOf, presetCharacter } from "../../../persona/index.ts";
 import { toBcp47 } from "../../../shared/locale/index.ts";
+import { dotShape, GLYPH_NAMES, isPersonaDots, isPersonaGlyph } from "../../../shared/pill/index.ts";
 import { layoutWords, variantWords } from "../../layouts.ts";
 import { describeValue, findRow, type RowDef, rowName, SETTINGS_ROWS } from "../../registry/index.ts";
 import type { Change, ChangeWords } from "./log.ts";
@@ -39,14 +41,17 @@ const MENU: Readonly<Record<string, string>> = {
   "touchpad.scrollSpeed": "Scroll Speed",
   "touchpad.disableWhileTyping": "Ignore While Typing",
   "touchpad.clickMethod": "Click Method",
+  "touchpad.off": "Trackpad",
+  "touchpad.offWithMouse": "Ignore While a Mouse Is Connected",
   "mouse.naturalScroll": "Natural Scrolling",
   "mouse.accelSpeed": "Pointer Speed",
   "mouse.accelProfile": "Acceleration",
   "mouse.scrollSpeed": "Scroll Speed",
+  "mouse.smoothing": "Smooth Pointer",
   "keyboard.repeatRate": "Key Repeat",
   "keyboard.repeatDelay": "Delay Until Repeat",
   "flags.dark": "Dark Mode",
-  "flags.dnd": "Do Not Disturb",
+  "flags.dnd": "Focus",
   "flags.night": "Night Shift",
 };
 
@@ -74,6 +79,19 @@ export function localeWords(value: unknown): string {
   }
 }
 
+/** How much Dashi talks, and the language it answers in, as Settings › Your Dashi says them. */
+export const TALK_WORDS: Readonly<Record<string, string>> = { less: "Brief", normal: "Normal", more: "Chatty" };
+export const LANGUAGE_WORDS: Readonly<Record<string, string>> = { auto: "The language you speak", en: "English", es: "Español" };
+/** A character by its name: one of Dashi's, else the person's own by its id. */
+/** "es: ef_dora, fr: off". */
+const sayVoices = (value: unknown): string =>
+  typeof value === "object" && value !== null
+    ? Object.entries(value)
+        .map(([code, voice]) => `${code}: ${voice === false ? "off" : String(voice)}`)
+        .join(", ")
+    : String(value);
+const sayCharacter = (value: unknown): string => presetCharacter(value)?.name ?? String(value);
+
 const OWN: Readonly<Record<string, Named>> = {
   "appearance.auto": { name: "Automatic appearance", row: "appearance/dark-mode", unset: "off" },
   "clock.hour24": { name: "24-hour time", row: "date-time/24-hour-time", unset: "the region's" },
@@ -92,8 +110,32 @@ const OWN: Readonly<Record<string, Named>> = {
   "agents.answerer": { name: "Answer requests with", row: "agents/answer-with", unset: "nothing chosen" },
   "agents.handOff": { name: "Hand off to", row: "agents/hand-off-to", unset: "the first installed" },
   "agents.skipGrants": { name: "Don't ask for these again", row: "agents/skip-grants", unset: "off" },
-  "agents.localModel": { name: "Local model", row: "agents/model", unset: "the first installed", say: (value) => String(value) },
-  "agents.gptModel": { name: "GPT model", row: "agents/model", unset: "the most capable", say: (value) => String(value) },
+  "agents.localModel": { name: "Local model", row: "agents/model-typed", unset: "the first installed", say: (value) => String(value) },
+  "agents.gptModel": { name: "GPT model", row: "agents/model-typed", unset: "the most capable", say: (value) => String(value) },
+  "voice.on": { name: "Voice", row: "voice/on", unset: "off" },
+  "voice.key": { name: "Talk key", row: "voice/key", unset: "right ❖ or Copilot", say: (value) => String(value) },
+  "voice.voice": { name: "Dashi's voice", row: "voice/dashis-voice", unset: "Dashi's own", say: (value) => String(value) },
+  "voice.voices": { name: "Voices for other languages", row: "voice/each-language", unset: "each voice's pair", say: sayVoices },
+  "voice.byLanguage": { name: "Speak each language in its own voice", row: "voice/each-language", unset: "on" },
+  "persona.character": { name: "Character", row: "persona/character", unset: "Dashi", say: sayCharacter },
+  "persona.name": { name: "Dashi's name", row: "persona/name", unset: "Dashi", say: (value) => String(value) },
+  "persona.colour": { name: "Dashi's colour", row: "persona/colour", unset: "Mauve", say: (value) => colourOf(value)?.name ?? String(value) },
+  "persona.mark": { name: "Dashi's mark", row: "persona/mark", unset: "Pointer", say: (value) => (isPersonaGlyph(value) ? GLYPH_NAMES[value] : plain(value)) },
+  "persona.dots": {
+    name: "Dashi's dots",
+    row: "persona/dots",
+    unset: "In a line",
+    say: (value) => (isPersonaDots(value) ? dotShape(value).name : plain(value)),
+  },
+  "persona.talk": { name: "How much Dashi talks", row: "persona/talk", unset: "Normal", say: (value) => TALK_WORDS[String(value)] ?? plain(value) },
+  "persona.language": {
+    name: "Dashi answers in",
+    row: "persona/language",
+    unset: "The language you speak",
+    say: (value) => LANGUAGE_WORDS[String(value)] ?? plain(value),
+  },
+  "persona.you": { name: "What Dashi calls you", row: "persona/you", unset: "no name", say: (value) => String(value) || "no name" },
+  "persona.note": { name: "In your own words", row: "persona/note", unset: "nothing", say: (value) => String(value) || "nothing" },
 };
 
 /** The registry's row for each key it binds; the first wins where two panes show one setting. */
@@ -110,7 +152,9 @@ function sayNumber(row: RowDef, value: number): string {
 
 /** A value of a registry row in words; not set is the row's default. */
 function sayRow(row: RowDef, value: unknown): string {
-  const shown = value ?? row.value?.fallback;
+  // A switch that shows the opposite of what the file keeps ("Trackpad" is on while `off` is not set).
+  const kept = row.value?.opposite && typeof value === "boolean" ? !value : value;
+  const shown = kept ?? row.value?.fallback;
   if (typeof shown === "boolean" || typeof shown === "string") return describeValue(row, shown);
   if (typeof shown === "number") return row.options?.some((option) => option.value === shown) ? describeValue(row, shown) : sayNumber(row, shown);
   return "default";

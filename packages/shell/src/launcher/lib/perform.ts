@@ -23,8 +23,6 @@ export interface PerformDeps {
   enterScope(next: LauncherScope | null): void;
   scopeDone(result: ScopeResult, stay: boolean): void;
   backToSearch(): void;
-  /** Agents from the launcher's own acts; false for the rest. */
-  handoffAct(act: AgentAct): boolean;
   agentAct(act: AgentAct): void;
 }
 
@@ -64,6 +62,7 @@ export function perform(effect: Effect, row: Row | undefined, stay: boolean, d: 
     case "unshortcut":
     case "forget":
     case "forget-all":
+    case "fallback":
       return performEdit(effect, d);
   }
 }
@@ -88,7 +87,9 @@ function performOpen(
       return;
     case "focus":
       learn(row);
-      void host?.focus(effect.window).then(() => search.finish(stay));
+      // With nothing to focus through, the launcher still closes: the row was chosen.
+      if (host) void host.focus(effect.window).then(() => search.finish(stay));
+      else search.finish(stay);
       return;
     case "run": {
       learn(row);
@@ -141,7 +142,6 @@ function performInPlace(effect: Of<"copy" | "type" | "search-files" | "find-soft
       s.setHeld(null);
       return;
     case "agent":
-      if (d.handoffAct(effect.act)) return;
       return d.agentAct(effect.act);
   }
 }
@@ -191,7 +191,7 @@ function performOnThing(
 }
 
 /** The person's own words for a row: an alias, a key, the ranking forgotten. */
-function performEdit(effect: Of<"alias" | "unalias" | "shortcut" | "unshortcut" | "forget" | "forget-all">, d: PerformDeps): void {
+function performEdit(effect: Of<"alias" | "unalias" | "shortcut" | "unshortcut" | "forget" | "forget-all" | "fallback">, d: PerformDeps): void {
   const { props, s, search, backToSearch } = d;
   const { sayDone } = search;
   switch (effect.kind) {
@@ -215,6 +215,10 @@ function performEdit(effect: Of<"alias" | "unalias" | "shortcut" | "unshortcut" 
     case "forget":
       props.ranking?.forget(effect.id);
       sayDone("Ranking reset");
+      return backToSearch();
+    case "fallback":
+      props.prefs?.setFallback?.(effect.address, effect.on);
+      sayDone(effect.on ? `${effect.title} shows when nothing matches` : `${effect.title} no longer shows when nothing matches`);
       return backToSearch();
     case "forget-all":
       props.ranking?.forgetAll();

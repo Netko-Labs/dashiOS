@@ -5,7 +5,7 @@
 use serde_json::Value;
 
 use super::{
-    methods::{agents, capture, chrome, screens, spaces, windows},
+    methods::{agents, capture, chrome, freeze, screens, spaces, windows},
     protocol::{Done, read, write},
     server::ConnectionId,
 };
@@ -124,6 +124,7 @@ pub(crate) const METHODS: &[Method] = &[
     shell("place", typed!(windows::place)),
     granted("fullscreen", typed!(windows::fullscreen)),
     shell("send-keys", typed!(windows::send_keys)),
+    shell("type-text", typed!(windows::type_text)),
     shell("animation-target", typed!(windows::animation_target)),
     shell("layer-motion", typed!(windows::layer_motion)),
     granted("window-for-handle", typed!(windows::window_for_handle)),
@@ -140,11 +141,17 @@ pub(crate) const METHODS: &[Method] = &[
     shell("gamma", typed!(screens::gamma)),
     anyone("gpus", typed!(screens::gpus)),
     shell("gpu-keep", typed!(screens::gpu_keep)),
+    anyone("frame-stats", typed!(screens::frame_stats)),
     shell("wallpaper", typed!(screens::wallpaper)),
     // Shell chrome and input claims
     shell("chrome", typed!(chrome::chrome)),
     shell("window-style", typed!(chrome::window_style)),
+    shell("window-rings", typed!(chrome::window_rings)),
+    shell("glass", typed!(chrome::glass)),
+    shell("glass-style", typed!(chrome::glass_style)),
+    shell("glass-clients", typed!(chrome::glass_clients)),
     shell("keymap", typed!(chrome::keymap)),
+    shell("held-keys", typed!(chrome::held_keys)),
     shell("bars", typed!(chrome::bars)),
     shell("edges", typed!(chrome::edges)),
     shell("layout", typed!(chrome::layout)),
@@ -152,9 +159,11 @@ pub(crate) const METHODS: &[Method] = &[
     shell("idle", typed!(chrome::idle)),
     shell("keyboard", typed!(chrome::keyboard)),
     shell("input", typed!(chrome::input)),
+    anyone("pointers", typed!(chrome::pointers)),
     // Spaces and overview
     shell("spaces", typed!(spaces::spaces)),
     shell("space-add", typed!(spaces::space_add)),
+    shell("space-layout", typed!(spaces::space_layout)),
     shell("space-remove", typed!(spaces::space_remove)),
     granted("space-switch", typed!(spaces::space_switch)),
     granted("space-move", typed!(spaces::space_move)),
@@ -162,8 +171,12 @@ pub(crate) const METHODS: &[Method] = &[
     // Live pictures
     shell("space-previews", typed!(spaces::space_previews)),
     shell("window-thumbnails", typed!(spaces::window_thumbnails)),
+    shell("peek", typed!(spaces::peek)),
     // Capture and agents
     Method { name: "capture", who: Who::Shell, run: later!(capture::capture) },
+    shell("freeze", typed!(freeze::freeze)),
+    shell("thaw", typed!(freeze::thaw)),
+    shell("frozen-pixels", typed!(freeze::frozen_pixels)),
     shell("screencopy-clients", typed!(agents::screencopy_clients)),
     shell("applet-clients", typed!(agents::applet_clients)),
     shell("ipc-clients", typed!(agents::ipc_clients)),
@@ -195,94 +208,5 @@ pub(crate) fn refusal(name: &str, who: Who) -> String {
 }
 
 #[cfg(test)]
-mod tests {
-    use std::collections::{BTreeMap, BTreeSet};
-
-    use super::*;
-
-    /// docs/compositor-ipc.md's request tables: method → the "Who" column.
-    fn documented() -> BTreeMap<String, String> {
-        let doc = include_str!("../../../../docs/compositor-ipc.md");
-        let requests = doc
-            .split("\n## Requests\n")
-            .nth(1)
-            .and_then(|rest| rest.split("\n## ").next())
-            .expect("docs/compositor-ipc.md has a Requests section");
-        let mut methods = BTreeMap::new();
-        for line in requests.lines() {
-            let cells: Vec<&str> = line.split(" | ").map(str::trim).collect();
-            let Some(name) = cells
-                .first()
-                .and_then(|c| c.strip_prefix("| `"))
-                .and_then(|c| c.strip_suffix('`'))
-            else {
-                continue;
-            };
-            let who = cells.get(1).copied().unwrap_or_default().to_owned();
-            assert!(
-                methods.insert(name.to_owned(), who).is_none(),
-                "{name} is documented twice"
-            );
-        }
-        methods
-    }
-
-    #[test]
-    fn every_method_is_named_once() {
-        let mut seen = BTreeSet::new();
-        for method in METHODS {
-            assert!(
-                seen.insert(method.name),
-                "{} is in the table twice",
-                method.name
-            );
-        }
-        assert!(find("subscribe").is_some());
-        assert!(find("frobnicate").is_none());
-    }
-
-    #[test]
-    fn the_table_and_the_doc_agree() {
-        let documented = documented();
-        for method in METHODS {
-            let who = documented
-                .get(method.name)
-                .unwrap_or_else(|| panic!("{} is not in docs/compositor-ipc.md", method.name));
-            assert_eq!(
-                who,
-                method.who.word(),
-                "docs/compositor-ipc.md says {who} for {}, the table {}",
-                method.name,
-                method.who.word()
-            );
-        }
-        for name in documented.keys() {
-            assert!(
-                find(name).is_some(),
-                "{name} is documented but not in the table"
-            );
-        }
-    }
-
-    #[test]
-    fn privileged_methods_are_the_shells() {
-        // What the rulebook says no one else may decide or see.
-        for name in [
-            "subscribe",
-            "keymap",
-            "send-keys",
-            "agent-input",
-            "capture",
-            "capture-mask",
-            "input-origin",
-            "screencopy-clients",
-            "applet-clients",
-            "ipc-clients",
-            "snippets",
-            "snippet-erase",
-            "gamma",
-        ] {
-            assert_eq!(find(name).map(|m| m.who), Some(Who::Shell), "{name}");
-        }
-    }
-}
+#[path = "table_tests.rs"]
+mod tests;

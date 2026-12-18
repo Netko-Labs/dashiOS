@@ -7,10 +7,9 @@
  * registry's would not do (a slider, a picker, a live reading).
  */
 
+import { FoldedChoices, type RistrettoName, Switch } from "@dashi/ui";
 import { createContext, type ReactNode, useCallback, useContext, useSyncExternalStore } from "react";
 import type { FlagsStore } from "../../shared/control-center/index.ts";
-import { FoldedChoices } from "../../shared/controls/folded.tsx";
-import { ControlSwitch } from "../../shared/controls/inputs.tsx";
 import { type RowDef, type SettingId, type SettingValue, settingRow, valueOf } from "../registry/index.ts";
 import { Spot } from "../spot.tsx";
 import type { SettingsStore } from "../store.ts";
@@ -58,7 +57,7 @@ function RegistryControl({ row, testID }: { row: RowDef; testID: string }) {
   const value = useRowValue(row);
   const set = useSetRow(row);
   if (value === null) return null;
-  if (row.kind === "switch") return <ControlSwitch testID={testID} on={value === true} onChange={set} />;
+  if (row.kind === "switch") return <Switch look="panel" testID={testID} label={row.name ?? row.title} on={value === true} onChange={set} />;
   if (row.kind === "choice" && row.options && typeof value !== "boolean")
     return <FoldedChoices testID={testID} value={value} options={row.options} onChange={set} />;
   return null;
@@ -78,29 +77,33 @@ export interface SettingProps {
   control?: string;
   /** The glyph on the row's knob, in place of the registry's (a card's main rows have one; the rest start with their words). */
   glyph?: string;
+  /** A thing with a colour of its own (SE-18): its knob wears that colour under a white glyph (row.tsx). */
+  colour?: RistrettoName;
   /** A second part under the words while the control stays at the end (row.tsx). */
   below?: ReactNode;
+  /** False: no Spot of its own, where a Spot around its group stands for it (the group is what its address shows). */
+  spot?: boolean;
   children?: ReactNode;
 }
 
 /** A row from the registry, in its pane. */
-export function Setting({ id, title, detail, stack, testID, control, glyph, below, children }: SettingProps) {
+export function Setting({ id, title, detail, stack, testID, control, glyph, colour, below, spot = true, children }: SettingProps) {
   const row = settingRow(id);
   const shown = detail === null ? undefined : (detail ?? row.detail);
   const knob = glyph ?? row.glyph;
   const content = children ?? (control !== undefined && row.value ? <RegistryControl row={row} testID={control} /> : null);
-  return (
-    <Spot id={id}>
-      <Row
-        label={title ?? row.title}
-        {...(knob !== undefined ? { glyph: knob } : {})}
-        {...(shown !== undefined ? { detail: shown } : {})}
-        {...((stack ?? row.stack === true) ? { stack: true } : {})}
-        {...(testID !== undefined ? { testID } : {})}
-        {...(below !== undefined ? { below } : {})}
-      >
-        {content}
-      </Row>
-    </Spot>
+  const drawn = (
+    <Row
+      label={title ?? row.title}
+      {...(knob !== undefined ? { glyph: knob } : {})}
+      {...(colour ? { colour } : {})}
+      {...(shown !== undefined ? { detail: shown } : {})}
+      {...((stack ?? row.stack === true) ? { stack: true } : {})}
+      {...(testID !== undefined ? { testID } : {})}
+      {...(below !== undefined ? { below } : {})}
+    >
+      {content}
+    </Row>
   );
+  return spot ? <Spot id={id}>{drawn}</Spot> : drawn;
 }

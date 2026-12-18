@@ -1,14 +1,18 @@
 /**
- * The state chip on every card, row and page, apps and applets alike: Get,
- * Open, or Update as a pill (kombu words, `accentInk`); "Installed" or "Needs
- * a newer Dashi" as plain words, since a pill that does nothing shouldn't
- * look like a button; and while a change runs or waits, its progress with a
- * × that stops it (the queue can take back any change, from anywhere).
+ * The state on every row and page, apps and applets alike: Get (the ink primary button: it is the thing to do
+ * here), Open (secondary), Update (primary), each as wide as the row's action column (`ROW.action`, D1584);
+ * "Installed" or "Needs a newer Dashi" as plain words on a page, and on a row in its third line instead (the
+ * column stays empty), since something that does nothing shouldn't look like a button; and while a change runs or
+ * waits, its progress with a × that stops it (the queue can take back any change, from anywhere).
  */
 
-import { CLOSE, ProgressBar, useColors } from "@dashi/ui";
-import { Svg, Text, View } from "@mirinjs/metal";
+import { Button, CLOSE, ProgressBar, SPACE, ToolbarButton, TYPE, useColors } from "@dashi/ui";
+import { Text, View } from "@mirinjs/metal";
+import { ROW } from "./item-row.tsx";
 import { type Chip, chipLabel } from "./model.ts";
+
+/** Its widths: a row's (its action column), a page's (a little wider), and the × beside a bar. */
+export const STATE_WIDTH = { row: ROW.action, page: 96, cancel: 24 } as const;
 
 export interface StateChipProps {
   chip: Chip;
@@ -17,68 +21,53 @@ export interface StateChipProps {
   /** × pressed on a busy chip. */
   onCancel?: () => void;
   testID: string;
-  /** A page's chip, a little wider than a card's. */
+  /** A page's chip, a little wider than a row's. */
   wide?: boolean;
+}
+
+/** The words a row's third line says for a chip its action column leaves out ("Installed", "Needs a newer Dashi"); null for the others. */
+export function chipLine(chip: Chip): string | null {
+  return chip.kind === "installed" || chip.kind === "unavailable" ? chipLabel(chip) : null;
 }
 
 export function StateChip({ chip, onPress, onCancel, testID, wide }: StateChipProps) {
   const colors = useColors();
-  const minWidth = wide ? 96 : 72;
+  const width = wide ? STATE_WIDTH.page : STATE_WIDTH.row;
   if (chip.kind === "busy") {
     const { operation } = chip;
+    // In a row the bar and its × share the action column; a page gives the bar its own width.
+    const bar = wide ? width : width - STATE_WIDTH.cancel - SPACE.xs;
     return (
-      <View testID={`${testID}:busy`} style={{ width: minWidth + 24, flexShrink: 0, flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
-        <Text numberOfLines={1} style={{ fontSize: 11, color: colors.textMuted }}>
+      <View
+        testID={`${testID}:busy`}
+        style={{ width: wide ? width + STATE_WIDTH.cancel : width, flexShrink: 0, flexDirection: "column", alignItems: "flex-end", gap: SPACE.xs }}
+      >
+        <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: colors.textMuted }}>
           {chipLabel(chip)}
         </Text>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-          <ProgressBar value={operation.status === "running" ? (operation.progress?.fraction ?? null) : null} width={minWidth} />
+        <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.xs }}>
+          <ProgressBar value={operation.status === "running" ? (operation.progress?.fraction ?? null) : null} width={bar} />
           {onCancel && (
-            <View
-              testID={`${testID}:cancel`}
-              focusable
-              accessibilityRole="button"
-              accessibilityLabel={operation.status === "queued" ? "Take back" : "Stop"}
-              onPress={onCancel}
-              style={{ width: 18, height: 18, borderRadius: 9, alignItems: "center", justifyContent: "center", hoverBackgroundColor: colors.button }}
-            >
-              <Svg markup={CLOSE} size={10} color={colors.textMuted} />
-            </View>
+            <ToolbarButton testID={`${testID}:cancel`} glyph={CLOSE} tooltip={operation.status === "queued" ? "Take back" : "Stop"} onPress={onCancel} />
           )}
         </View>
       </View>
     );
   }
   if (chip.kind === "installed" || chip.kind === "unavailable") {
-    // Words end where a button would (the row's right edge), centered on a button's height.
+    // A row says it in its third line; a page says it where its button would be.
+    if (!wide) return null;
     return (
-      <View testID={`${testID}:${chip.kind}`} style={{ minWidth, height: 28, flexShrink: 0, alignItems: "flex-end", justifyContent: "center" }}>
-        <Text numberOfLines={1} style={{ fontSize: 12, color: colors.textMuted, textAlign: "right" }}>
+      <View testID={`${testID}:${chip.kind}`} style={{ minWidth: width, flexShrink: 0, alignItems: "flex-end", justifyContent: "center" }}>
+        <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: colors.textMuted, textAlign: "right" }}>
           {chipLabel(chip)}
         </Text>
       </View>
     );
   }
   return (
-    <View
-      testID={testID}
-      focusable
-      accessibilityRole="button"
-      accessibilityLabel={chipLabel(chip)}
-      onPress={onPress}
-      style={{
-        minWidth,
-        height: 26,
-        flexShrink: 0,
-        paddingHorizontal: 12,
-        borderRadius: 13,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: colors.button,
-        hoverBackgroundColor: colors.separator,
-      }}
-    >
-      <Text style={{ fontSize: 12, fontWeight: "bold", color: colors.accentInk }}>{chipLabel(chip)}</Text>
+    <View style={{ width, flexShrink: 0, flexDirection: "row" }}>
+      <Button testID={testID} label={chipLabel(chip)} primary={chip.kind !== "open"} fill onPress={() => onPress?.()} />
     </View>
   );
 }

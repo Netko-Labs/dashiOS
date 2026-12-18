@@ -1,6 +1,6 @@
 [package]
 name = "dashi-comp"
-version = "0.7.0"
+version = "0.10.0"
 description = "Dashi's Wayland compositor"
 edition.workspace = true
 license.workspace = true
@@ -29,7 +29,7 @@ wayland-scanner = "0.31"
 wayland-server = "0.31"
 xcursor = "0.3"
 # A second X connection, for what smithay's X11Wm ignores (_NET_ACTIVE_WINDOW); smithay's own version.
-x11rb = { version = "0.13", default-features = false }
+x11rb = { version = "0.13", default-features = false, features = ["randr"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 serde_path_to_error = "0.1"
@@ -56,7 +56,7 @@ features = [
 png = "0.17"
 tempfile = "3"
 wayland-client = "0.31"
-wayland-protocols = { version = "0.32", features = ["client", "server", "staging"] }
+wayland-protocols = { version = "0.32", features = ["client", "server", "staging", "unstable"] }
 # The lock tests' shell side (tests/lock.rs): a sheet that takes the keyboard, and a virtual keyboard.
 wayland-protocols-misc = { version = "0.3", features = ["client"] }
 wayland-protocols-wlr = { version = "0.3", features = ["client"] }

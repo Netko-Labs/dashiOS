@@ -19,7 +19,7 @@ code, mirin's does.
   carries it out and reports back.
 - TypeScript defines the UI. Every Dashi surface (menu bar, Dock, sheets,
   Settings, the apps, the login screen) is React rendered through
-  `@mirinjs/metal`, and mirin's Metal host (`mirin-metal-host`, GPUI) draws it.
+  `@mirinjs/metal`, and mirin's Metal host (`mirin-metal-host`, on sumi, mirin's engine) draws it.
   Shell and apps never draw pixels themselves.
 
 When a feature needs both, split it at that line: the compositor exposes a
@@ -32,16 +32,23 @@ A hard rule is one a machine checks on every push. Everything else in this
 file is guidance that people and agents keep. `bun run check` runs every check
 below, the same command CI runs (`.github/workflows/check.yml`);
 `bun run check:fast` runs the quick ones (about 15 s) and is the pre-push hook.
+H21a to H24 are the design rules (`docs/design.html`, decisions.md D570 to
+D590): they came with the 0.10 design plan, and each runs in `bun run check`
+from the commit that adds its script (W1's `scripts/check-design-*.ts`). Their
+lists are split by workstream (`scripts/lists/h21`, `h21b`, `h22`, `h23`, each `W1.txt` … `W7.txt`), so
+no two branches edit the same list. Mochi (1 Dec, D830 to D859) rewrote H23 to
+its colour rules and taught H24 colours; H23's lists were seeded anew then, and
+z2 emptied them (D860): any hit fails.
 
 | # | Rule | Checked by | Run alone |
 | --- | --- | --- | --- |
 | H1 | Every check runs on every push: lint, typecheck, tests, `cargo fmt`, clippy, `cargo test`, `dashi-term` included. | CI (`.github/workflows/check.yml`); `.githooks/pre-push` for the fast ones | `bun run check` |
 | H2 | No file over 300 lines. A listed file may not grow. Generated code (`ffi_generated.rs`) is exempt. | `scripts/check-structure.ts` (`long-files`) | `bun scripts/check-structure.ts` |
-| H3 | No function over 80 lines (tests exempt). | Biome `noExcessiveLinesPerFunction`; `scripts/check-biome.ts` (`long-functions`) | `bun run fmt-lint`, `bun scripts/check-biome.ts` |
+| H3 | No function over 80 lines (tests exempt), counted as written: from the line it starts on to the line its body ends on, JSX, comments and blank lines included. | `scripts/check-structure.ts` (`long-functions`; the measure is `scripts/function-lines.ts`). Biome's `noExcessiveLinesPerFunction` stays on as an early warning, but its count is short (decisions.md D41). | `bun scripts/check-structure.ts` |
 | H4 | Imports go one way: apps → `apps/kit` → `src/shared`. `src` never imports `apps`; an app never imports another app; apps reach `src` only through `src/shared`. | `scripts/check-structure.ts` (`import-ways`) | `bun scripts/check-structure.ts` |
 | H5 | No import cycles. | Biome `noImportCycles`; `scripts/check-biome.ts` (`import-cycles`) | `bun run fmt-lint`, `bun scripts/check-biome.ts` |
 | H6 | An `index.ts` only re-exports (`export … from`). An entry point is named `main.ts`, not `index.ts`. | `scripts/check-structure.ts` (`barrels`) | `bun scripts/check-structure.ts` |
-| H7 | Data from outside is parsed, never cast: no `JSON.parse(…) as T`, no `as T` on a value typed `unknown` or `any` (IPC, D-Bus, files, subprocesses). | `scripts/check-boundaries.ts` (`json-casts`, `unknown-casts`) | `bun scripts/check-boundaries.ts` |
+| H7 | Data from outside is parsed, never cast: no `JSON.parse(…) as T`, no `as T` on a value typed `unknown` or `any` (IPC, D-Bus, files, subprocesses), nor on what a check leaves of one (`object`, `{}`, a list of unknown, a `Record<string, unknown>`; decisions.md D31, D42). | `scripts/check-boundaries.ts` (`json-casts`, `unknown-casts`) | `bun scripts/check-boundaries.ts` |
 | H8 | The compositor is asked only through `src/compositor/client.ts`'s typed methods: no raw `request("…")` with an IPC method anywhere else. | `scripts/check-boundaries.ts` (`raw-requests`) | `bun scripts/check-boundaries.ts` |
 | H9 | The IPC has one definition: every method is in `docs/compositor-ipc.md`, has a type in both languages, and says whether only the shell may call it. | `cargo test` (`ipc::fixtures`: one request, reply and event per method, written from the Rust types to `test/fixtures/ipc/`, failing until they are committed) and `bun test` (`packages/shell/test/ipc-contract.test.ts`: every fixture parses with the shell's shapes; the method table, the doc and `src/compositor/table.ts` name the same methods with the same who, and the same events) | `cargo test -p dashi-comp ipc::fixtures && bun test packages/shell/test/ipc-contract.test.ts` |
 | H10 | Exported functions in `.ts` files have explicit return types. Components in `.tsx` are exempt. | `scripts/check-boundaries.ts` (`return-types`) | `bun scripts/check-boundaries.ts` |
@@ -49,12 +56,17 @@ below, the same command CI runs (`.github/workflows/check.yml`);
 | H12 | Rust: no `unwrap()` outside tests; every `unsafe` block and `unsafe fn` documented; no blocking file or PNG work on dashi-comp's event loop. | `[workspace.lints]` in `Cargo.toml` (and `crates/dashi-term/Cargo.toml`), `clippy.toml`, `crates/dashi-comp/clippy.toml` | `cargo clippy --workspace --all-targets -- -D warnings` (and in `crates/dashi-term`) |
 | H13 | Every shell script passes `bash -n` and shellcheck (every severity). | `scripts/check-shell.ts` (`shell-parse`, `shellcheck`) | `bun scripts/check-shell.ts` |
 | H14 | Nothing generated is committed (bytecode, build output), and no file holds a merge's conflict markers; `CLAUDE.md` and `AGENTS.md` match; every version matches. | `tools/check-repo` | `tools/check-repo` |
-| H15 | Every dependency's licence is on the allowed list ("Licenses"), or listed with its reason. | `scripts/check-licenses.ts` (`license-exceptions`) | `bun scripts/check-licenses.ts` |
-| H16 | Heavy libraries never load at shell start (the AI SDKs are banned there); the count of library modules at start has a ceiling (Dashi's own modules don't count: splitting files adds them). | `scripts/boot-weight.ts` (`boot-weight`) | `bun scripts/boot-weight.ts` |
+| H15 | Every dependency's licence is on the allowed list ("Licenses"), or listed with its reason; each package's `LICENSE.dependencies` and its spec's `License:` tag are current. | `scripts/check-licenses.ts` (`license-exceptions`); `spin/license-dependencies --check` | `bun scripts/check-licenses.ts`, `bun spin/license-dependencies --check` |
+| H16 | Heavy libraries never load at shell start (the AI SDKs are banned there); the count of third-party library modules at start has a ceiling (Dashi's and mirin's own modules don't count: splitting files adds them; decisions.md D2, D865). | `scripts/boot-weight.ts` (`boot-weight`) | `bun scripts/boot-weight.ts` |
 | H17 | A system service Dashi ships scores 5.0 or better on `systemd-analyze security`. | `scripts/check-units.ts` (`unit-exposure`) | `bun scripts/check-units.ts` |
 | H18 | Only a module's own files import its `lib/` (a test may, to test a private helper). `lib/` is never in a package's `exports` or `bin`, and holds no `main.ts`. | `scripts/check-modules.ts` (`lib-imports`) | `bun scripts/check-modules.ts` |
 | H19 | From outside a module, import its `index.ts`, or a file its `index.ts` re-exports; never another file inside it. A test may also import the module's `lib/`, and a nested module's public files. Only an `index.ts` (or a file a package's `exports` names) re-exports: no file keeps an old import path alive. | `scripts/check-modules.ts` (`deep-imports`, `re-exports`) | `bun scripts/check-modules.ts` |
 | H20 | A `shared/` concern is used by two sibling modules or more, and sits in a folder named for its concern: no loose files in `shared/`, no `utils/` or `helpers/`. | `scripts/check-modules.ts` (`shared-use`) | `bun scripts/check-modules.ts` |
+| H21a | Colours and scales: no hex outside `packages/dashi-ui/src/theme/`; no font size off TY-1's rows, radius off RA-1, weight off TY-2, shadow off DE-1 (design.html CO-5, TK-1). | `scripts/check-design-values.ts`, per workstream (`scripts/lists/h21/W1.txt` … `W7.txt`) | `bun scripts/check-design-values.ts` |
+| H21b | Every measure is a token: no literal for a font size, line height, spacing, radius, opacity, weight or shadow in a style; a component's own measure is a named constant beside it in `@dashi/ui` (a SCREAMING_CASE `const` at its file's top level). 0, `"auto"`, a percentage, a 1 px hairline's offset and a negated token (`-SPACE.xs`) are no literal; timers (`…Ms`, a delay) are their module's named constants, not style measures (design.html TK-1, TY-3; decisions.md D680). | `scripts/check-design-measures.ts`, per workstream (`scripts/lists/h21b/W1.txt` … `W7.txt`, all empty) | `bun scripts/check-design-measures.ts` |
+| H22 | Controls come from the kit: no role-drawn control, bare `TextInput` or control-named component outside `@dashi/ui`; a component that renders a kit `Sheet`, `Button`, `Chip`, `BarItem`, `Checkbox` or `PopUpButton` is not one (design.html UI-1, UI-8 to UI-15, UI-18; decisions.md D609, D634, D638). | `scripts/check-design-kit.ts`, per workstream (`scripts/lists/h22/W1.txt` … `W7.txt`) | `bun scripts/check-design-kit.ts` |
+| H23 | Mochi's colour rules: every colour is Ristretto's (no retired colour named: Kombu, the ingredients, the Tints, the Inks and the tally, the amber, the agents' old purple; every colour in the theme one of `ristretto.ts`'s or Frost's materials), never black on colour by night (each fill the theme gives words, read in Dark), the focus ring's colour only for the ring, no palette from another platform (design.html CO-1, CO-4, CO-14, KB-2; decisions.md D831). z2 emptied its lists (D860): any hit fails. | `scripts/check-design-colours.ts`, `scripts/design-ristretto.ts`, per workstream (`scripts/lists/h23/W1.txt` … `W7.txt`) | `bun scripts/check-design-colours.ts` |
+| H24 | design.html and the code agree: each measure or colour the page binds with `data-token` holds the value of that token or constant (a colour as its hex: `RISTRETTO.mauve.light` is `#8B00E7`; decisions.md D589, D830). | `scripts/check-design-sync.ts` | `bun scripts/check-design-sync.ts` |
 
 ### The lists
 
@@ -78,9 +90,7 @@ A listed file you move with `git mv` keeps its entry without a hand edit: the
 check names the new path, and `--shrink` (or `bun scripts/list-rename.ts`, for
 every list at once) carries the entry there at the same count. It reads git's
 rename detection, staged or committed; for a move git did not see, give the
-pair: `bun scripts/list-rename.ts OLD NEW`. It never adds an entry. Biome's
-per-function overrides for H3 (`biome.jsonc`) are written by `bun
-scripts/check-biome.ts --shrink`, which also follows the file.
+pair: `bun scripts/list-rename.ts OLD NEW`. It never adds an entry.
 
 ## Source Of Truth
 
@@ -112,8 +122,8 @@ scripts/check-biome.ts --shrink`, which also follows the file.
 | app kit | `packages/shell/apps/kit`: the runtime a first-party app runs on (window, menus, clipboard, control socket). Not components. |
 | greeter | `packages/greeter` (`@dashi/greeter`): the login screen, greetd's greeter. |
 | Dashi UI | `packages/dashi-ui` (`@dashi/ui`): Dashi's own components and palettes. |
-| metal-ui | `@mirinjs/metal-ui` (mirin): shadcn/ui ported to Metal. |
-| Metal host | `mirin-metal-host`: mirin's native process that draws a React tree with GPUI. |
+| metal-ui | `@mirinjs/metal-ui` (mirin): behaviors without a look (focus, keys, layers, placement, selection, forms, accessibility), as unstyled parts and hooks; `@dashi/ui` paints them. |
+| Metal host | `mirin-metal-host`: mirin's native process that draws a React tree with sumi. |
 | session | `session/`: the login entry point (`dashi-session`), the systemd user target, session files. |
 | spin | `spin/`: packaging and image files, by package. |
 | VM | `vm/`: the development VM. |
@@ -135,6 +145,8 @@ crates/
   dashi-comp/       the Wayland compositor (Rust, smithay)
   dashi-hardware/   the privileged hardware helper (docs/hardware.md)
   dashi-secretd/    the vault, its PAM helper and the Secret Service bridge (docs/secrets.md)
+  dashi-voice/      Dashi's voice: speech to text and text to speech on this machine (docs/voice.md)
+  dashi-icons/      the icons baked into the installed icon theme by resvg (spin/build-rpms; never shipped)
   dashi-term/       the terminal engine on libghostty-vt; a Cargo workspace of its own
 packages/
   shell/            @dashi/shell
@@ -207,35 +219,55 @@ packages/applet/src/  a library package: its `exports` are its public surface
     lib/
 ```
 
-`../mirin` is a sibling checkout: `@mirinjs/metal`, `@mirinjs/metal-ui`, and
+`../mirin` is mirin beside the checkout (its own checkout, or a link to one:
+the root `package.json` names `file:../mirin/…`, the packages
+`file:../../../mirin/…`): `@mirinjs/metal`, `@mirinjs/metal-ui`, and
 `mirin-metal-host` come from it. Use the mirin branch that goes with Dashi's
-(for a release, the one `.mirin-branch` names; CI picks it the same way, see
-"Verification").
+(for a release, the one `.mirin-branch` names: mirin's `main` since 0.9,
+decisions.md D51; CI picks it the same way, see "Verification").
 
 New packages go under `packages/<name>` with a scoped name (`@dashi/<name>`);
 new Rust crates under `crates/<name>`, in the root Cargo workspace.
 
 ## UI Components
 
-Pick a component's home in this order:
+There is one kit, `@dashi/ui`, with two looks (decisions.md D573; design.html
+TK-2, UI-1):
 
-1. **`@mirinjs/metal-ui`** for anything shadcn/ui has (button, input, switch,
-   slider, select, dialog, sheet, popover, menu, tabs, table, tooltip,
-   calendar, …). Use it as shadcn documents it; do not wrap it to restyle it.
-   If metal-ui lacks something shadcn has, fix it in mirin, not here.
-2. **`@dashi/ui`** for components that are Dashi's own and that shadcn does not
-   have: the grouped-row controls, the app window and its unified title bar,
-   sheets in the Dashi style, the key sink, shortcut glyphs, Dashi's palettes.
-   Follow metal-ui's conventions there too (props, `data-*` state, composition).
-3. **The app or shell module** for a component only one place uses. Promote it
-   to `@dashi/ui` when a second app or shell module needs it, not before.
+1. **`@dashi/ui`** for every control (button, text field, search field,
+   switch, checkbox, slider, segmented, pop-up button, chip, sheet, form sheet,
+   pick row, month grid, progress, error and empty states, …) and for what is
+   Dashi's own: the grouped-row controls, the app window and its unified title
+   bar, the key sink, shortcut glyphs, the theme's colours and measures. Each
+   control has two looks, chosen by `look`: the window look (apps and sheets)
+   and the panel look (Settings, Control Center, the battery panel, the menu
+   bar, the capsule, the launcher's conversation, the Installer). The shell's
+   `shared/controls` is not a second kit: it is the panel look, and moves into
+   `@dashi/ui`.
+2. **metal-ui's parts for behavior, `@dashi/ui` for Dashi's look.**
+   `@mirinjs/metal-ui` is behaviors without a look: focus, keys, layers,
+   placement, selection, forms and accessibility, as unstyled parts, the
+   hooks they are made of (`/behaviors`) and the kernel to make more
+   (`/kernel`). `@dashi/ui` builds each control on its part, or on the
+   behaviors when no part fits, and paints it with Dashi's palettes
+   (`useColors()`, `buttonLook`, the selection wash; decisions.md D1300 to
+   D1304). Only `@dashi/ui` imports it, behind `@dashi/ui`'s names; apps and
+   shell modules never do. Where a part can't reproduce Dashi's behavior or
+   look, `@dashi/ui` keeps its own and the gap goes to mirin, which fixes it
+   at the source; never a copy of a behavior metal-ui has.
+3. **The app or shell module** for a component only one place uses that is not
+   a control. Promote it to `@dashi/ui` when a second app or shell module needs
+   it, not before. A control is never drawn in a module (H22).
+
+Every measure and colour in a style is a token from `@dashi/ui`'s theme
+(`theme/`: palette, surfaces, and `measures.ts`'s `TYPE`, `WEIGHT`, `SPACE`,
+`RADIUS`, `SHADOW`, `OPACITY`, `MOTION`, `DELAY`, `CURVE`), never a literal
+(H21a, H21b); design.html states each value and names its token (H24).
 
 `@dashi/ui` holds components and design tokens only: no D-Bus, no files, no
 processes, no shell state. What it needs from the host (Dark Mode) comes in
 through a small interface the host connects (`setAppearanceSource`).
 
-Existing `@dashi/ui` components that duplicate a shadcn one move to metal-ui
-over time; see `tasks/todo.md`.
 
 ## `lib/` And `shared/`
 
@@ -399,7 +431,9 @@ packages/shell/src/menus/
   `@dashi/shape` (`packages/shape`), the one parser for outside data: a shape
   gives the parser (a typed value, or a refusal naming the field), the type
   (`Infer<typeof S>`, never written by hand beside it) and a JSON Schema.
-  Avoid ad hoc string manipulation, and private `isRecord`s: use the shape's.
+  Avoid ad hoc string manipulation, and private `isRecord`s: use the shape's
+  (`typeof x === "object"` followed by a cast is the same cast, and H7's
+  check counts it).
   Lists refuse at the first bad entry (`list`) unless losing one is harmless
   (`lenientList`, things on screen). `JSON.parse(…) as T` is a cast, not a
   parse (H7).
@@ -498,9 +532,12 @@ Rules:
 
 Dashi is MIT (`LICENSE`), and stays MIT. Nothing may change that.
 
-- **Dashi's own code** is MIT. Code adapted from another MIT, BSD, ISC or
-  Zlib project keeps its authors' notice in `THIRD-PARTY-NOTICES.md` and
-  says where it came from in a comment.
+- **Dashi's own code** is MIT. Code adapted from another MIT, BSD, ISC, Zlib
+  or Apache-2.0 project keeps its authors' notice in `THIRD-PARTY-NOTICES.md`
+  and says where it came from in a comment. Adapted Apache-2.0 code stays
+  Apache-2.0: the notice names the files, says they were changed, and carries
+  the project's `NOTICE` text if it has one. Nothing adapted may ask Dashi as
+  a whole to take another license.
 - **Libraries Dashi links or bundles**: permissive (MIT, BSD, Apache-2.0,
   ISC, Zlib; a choice that includes one of these), MPL-2.0 used unmodified
   as a library, or LGPL as a shared library from the system. Models and
@@ -543,7 +580,12 @@ earns its own file by having a concern of its own.
   `cargo test` run them all.
 - Tests never wait on real time (H11): no `Bun.sleep` or `setTimeout` waits;
   drive time with a fake clock. Each test has 2 s (`bunfig.toml`); one that
-  needs more is a bug to fix, not a limit to raise. Each package's
+  needs more is a bug to fix, not a limit to raise. A test waits on the thing
+  itself (a node to show, a call to be made: `shows()`, `until()`), never on
+  a number of turns of the loop; and a check that reads the whole dependency
+  tree or runs a build is a step of `bun run check`, not a test. A test that
+  leaves the clock stopped doesn't stop it for the next (`test/real-clock.ts`,
+  preloaded). Each package's
   `test/support/time.ts` has `settle()` (let React, mirin and promises
   finish), `until()` (a file, socket or process: turn the loop until a
   condition holds) and `fakeClock()` / `fakeClockEachTest()` (stop timers,
@@ -618,8 +660,10 @@ cargo test --workspace --locked
 CI (`.github/workflows/check.yml`) runs `bun run check` on every push and pull
 request in a Fedora 44 container, with `Netko-Labs/mirin` checked out beside
 the repository. The mirin branch is the one named like Dashi's branch with
-`/` turned into `-` (`v07/tooling` → `v07-tooling`) when mirin has it, and
-otherwise the one in `.mirin-branch`.
+`/` turned into `-` (`v09/store` → `v09-store`) when mirin has it, and
+otherwise the one in `.mirin-branch` (`main`). A fix Dashi needs in mirin goes
+to mirin's `main` by pull request, from a branch named that way, so CI runs
+on it before it lands.
 
 Native behavior is checked in the VM: `vm/vm desktop`, then run the session
 from the shared checkout or install the packages built from it. Never test a

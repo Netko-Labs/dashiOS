@@ -1,0 +1,213 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.trash-full",
+  "name": "Trash",
+  "idea": "The same open bin with papers standing in its mouth, one of them yellow (the spark): it holds something.",
+  "system": "v2",
+  "colour": "overlay",
+  "spark": "yellow",
+  "tile": "milk",
+  "shapes": [
+    {
+      "ellipse": [512, 330, 296, 76],
+      "fill": "overlay.tint",
+      "note": "the rim"
+    },
+    {
+      "ellipse": [512, 336, 254, 54],
+      "fill": {
+        "light": "overlay.mid",
+        "dark": "espressoDeep"
+      },
+      "note": "the mouth: you see into it"
+    },
+    {
+      "group": [
+        {
+          "rect": [318, 196, 508, 426],
+          "corner": 26,
+          "fill": {
+            "light": "foam",
+            "dark": "latte"
+          },
+          "rotate": [-16, 413, 311]
+        },
+        {
+          "rect": [536, 186, 716, 426],
+          "corner": 26,
+          "fill": {
+            "light": "yellow.day",
+            "dark": "yellow.night"
+          },
+          "rotate": [14, 626, 306],
+          "note": "the yellow sheet: the spark"
+        },
+        {
+          "rect": [420, 160, 610, 420],
+          "corner": 26,
+          "fill": {
+            "light": "white",
+            "dark": "foam"
+          },
+          "rotate": [-3, 515, 290]
+        }
+      ],
+      "clip": {
+        "path": "M0 0H1024V336H766C766 365.82 652.28 390 512 390C371.72 390 258 365.82 258 336H0Z",
+        "fill": "black"
+      },
+      "note": "papers, cut to the mouth: above the rim and inside it"
+    },
+    {
+      "path": "M216 330C216 371.97 348.52 406 512 406C675.48 406 808 371.97 808 330L734 818Q728 860 686 860H338Q296 860 290 818Z",
+      "fill": {
+        "light": ["overlay.night", "overlay.day"],
+        "dark": ["overlay.night", "overlay.night/day"]
+      },
+      "note": "the bin"
+    },
+    {
+      "line": "M216 330C216 371.97 348.52 406 512 406C675.48 406 808 371.97 808 330",
+      "stroke": "overlay.tint",
+      "weight": 26,
+      "cap": "butt",
+      "note": "the lip's front"
+    },
+    {
+      "line": "M384 470L402 778M512 476V786M640 470L622 778",
+      "stroke": "overlay.tint@0.55",
+      "weight": 30,
+      "note": "three ribs"
+    }
+  ],
+  "sizes": {
+    "32": {
+      "shapes": [
+        {
+          "ellipse": [16, 10.31, 9.25, 2.38],
+          "fill": "overlay.tint"
+        },
+        {
+          "ellipse": [16, 10.5, 7.94, 1.69],
+          "fill": {
+            "light": "overlay.mid",
+            "dark": "espressoDeep"
+          }
+        },
+        {
+          "group": [
+            {
+              "rect": [9.94, 6.12, 15.88, 13.31],
+              "corner": 0.81,
+              "fill": {
+                "light": "foam",
+                "dark": "latte"
+              },
+              "rotate": [-16, 12.91, 9.72]
+            },
+            {
+              "rect": [16.75, 5.81, 22.38, 13.31],
+              "corner": 0.81,
+              "fill": {
+                "light": "yellow.day",
+                "dark": "yellow.night"
+              },
+              "rotate": [14, 19.56, 9.56]
+            },
+            {
+              "rect": [13.12, 5, 19.06, 13.12],
+              "corner": 0.81,
+              "fill": {
+                "light": "white",
+                "dark": "foam"
+              },
+              "rotate": [-3, 16.09, 9.06]
+            }
+          ],
+          "clip": {
+            "path": "M0 0L32 0L32 10.5L23.94 10.5C23.94 11.43 20.38 12.19 16 12.19C11.62 12.19 8.06 11.43 8.06 10.5L0 10.5Z",
+            "fill": "black"
+          }
+        },
+        {
+          "path": "M6.75 10.31C6.75 11.62 10.89 12.69 16 12.69C21.11 12.69 25.25 11.62 25.25 10.31L22.94 25.56Q22.75 26.88 21.44 26.88L10.56 26.88Q9.25 26.88 9.06 25.56Z",
+          "fill": {
+            "light": ["overlay.night", "overlay.day"],
+            "dark": ["overlay.night", "overlay.night/day"]
+          }
+        },
+        {
+          "line": "M6.75 10.31C6.75 11.62 10.89 12.69 16 12.69C21.11 12.69 25.25 11.62 25.25 10.31",
+          "stroke": "overlay.tint",
+          "weight": 0.75,
+          "cap": "butt"
+        },
+        {
+          "line": "M12 14.75L12.5 24.25M16 14.75V24.5M20 14.75L19.5 24.25",
+          "stroke": "overlay.tint@0.55",
+          "weight": 1
+        }
+      ]
+    },
+    "16": {
+      "shapes": [
+        {
+          "ellipse": [8, 5.16, 4.62, 1.19],
+          "fill": "overlay.tint"
+        },
+        {
+          "ellipse": [8, 5.25, 3.97, 0.84],
+          "fill": {
+            "light": "overlay.mid",
+            "dark": "espressoDeep"
+          }
+        },
+        {
+          "group": [
+            {
+              "rect": [8.38, 2.91, 11.19, 6.66],
+              "corner": 0.41,
+              "fill": {
+                "light": "yellow.day",
+                "dark": "yellow.night"
+              },
+              "rotate": [14, 9.78, 4.78]
+            },
+            {
+              "rect": [6.56, 2.5, 9.53, 6.56],
+              "corner": 0.41,
+              "fill": {
+                "light": "white",
+                "dark": "foam"
+              },
+              "rotate": [-3, 8.05, 4.53]
+            }
+          ],
+          "clip": {
+            "path": "M0 0L16 0L16 5.25L11.97 5.25C11.97 5.72 10.19 6.09 8 6.09C5.81 6.09 4.03 5.72 4.03 5.25L0 5.25Z",
+            "fill": "black"
+          }
+        },
+        {
+          "path": "M3.38 5.16C3.38 5.81 5.45 6.34 8 6.34C10.55 6.34 12.62 5.81 12.62 5.16L11.47 12.78Q11.38 13.44 10.72 13.44L5.28 13.44Q4.62 13.44 4.53 12.78Z",
+          "fill": {
+            "light": ["overlay.night", "overlay.day"],
+            "dark": ["overlay.night", "overlay.night/day"]
+          }
+        },
+        {
+          "line": "M3.38 5.16C3.38 5.81 5.45 6.34 8 6.34C10.55 6.34 12.62 5.81 12.62 5.16",
+          "stroke": "overlay.tint",
+          "weight": 0.5,
+          "cap": "butt"
+        },
+        {
+          "line": "M6.75 7.5V12M9.25 7.5V12",
+          "stroke": "overlay.tint@0.55",
+          "weight": 0.75
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

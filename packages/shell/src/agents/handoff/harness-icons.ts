@@ -7,7 +7,7 @@
  * brackets for OpenCode. Never the companies' artwork (design.html, "Never
  * ship another company's assets"). A harness Dashi doesn't know gets the
  * agents' sparkle. The notification's icon is the same mark on a shiso tile
- * in shell/icons/ (`harnessIconName`). Pure.
+ * in shell/icons/, a `.dashicon` (`harnessIconName`). Pure.
  */
 
 import { SPARKLE } from "../../settings-app/glyphs.ts";
@@ -40,7 +40,7 @@ export function harnessGlyph(harness: string | null | undefined): string {
   return (harness && Object.hasOwn(GLYPHS, harness) ? GLYPHS[harness] : undefined) ?? SPARKLE;
 }
 
-/** Its icon in shell/icons/ (a shiso tile, for notifications): "claude-code", or "agents" for one Dashi doesn't know. */
+/** Its icon in shell/icons/ (its `.dashicon`, for notifications): "claude-code", or "agents" for one Dashi doesn't know. */
 export function harnessIconName(harness: string | null | undefined): string {
   return harness && Object.hasOwn(GLYPHS, harness) ? harness : "agents";
 }

@@ -27,8 +27,9 @@ import {
   SHOW,
   startHandoff,
   type TaskContext,
+  type Turn,
 } from "./agents/index.ts";
-import { AgentsPanel, type PanelActions } from "./agents-panel/index.ts";
+import { AgentsPanel, type PanelActions, type PanelTurns } from "./agents-panel/index.ts";
 import type { HandoffSnapshot, LauncherHandoff, Store } from "./launcher/index.ts";
 import type { MenuController } from "./menus/index.ts";
 import { type NotificationStore, SHELL_SENDER } from "./notifications/index.ts";
@@ -41,6 +42,8 @@ export interface HandoffShellDeps extends Omit<HandoffOptions, "ended"> {
   /** Cut a connected agent off (the panel's Stop on its row), and every one (Stop all); the StoppedNote follows. */
   stopAgent(id: number): void;
   stopAgents(): void;
+  /** Show the Desktop a connected agent works on (the panel's Show on its row). */
+  showSpace?(space: number): void;
   notifications: NotificationStore;
   /** The menus' controller, once it exists (the panel is a popover). */
   menus(): MenuController | null;
@@ -54,6 +57,8 @@ export interface HandoffShellDeps extends Omit<HandoffOptions, "ended"> {
   openTerminal(harness: HarnessId): void;
   /** The launcher, talking to a run (Follow up). */
   talkTo(run: string): void;
+  /** The turns waiting on the person, Done on one (the person's own press on `PANEL_LAYER`), and its window brought forward. */
+  turns?: PanelTurns & { done(agent: number): void; show(turn: Turn): void };
 }
 
 export interface HandoffShell {
@@ -123,6 +128,16 @@ function panelActions(service: Handoff, deps: HandoffShellDeps): PanelActions {
     },
     undo: (run, index) => void service.undo(run, index),
     stopAgent: (id) => deps.stopAgent(id),
+    showSpace(space) {
+      deps.showSpace?.(space);
+      deps.menus()?.close();
+    },
+    ...(deps.turns ? { turns: deps.turns } : {}),
+    turnDone: (agent) => deps.turns?.done(agent),
+    showTurn(turn) {
+      deps.turns?.show(turn);
+      deps.menus()?.close();
+    },
     stopAll() {
       // As ⌃❖Esc: every connection, and every run still working (its connection may be between turns).
       for (const run of service.runs.getSnapshot()) if (isWorking(run)) service.stop(run.id);
@@ -154,7 +169,11 @@ function launcherHandoff(service: Handoff, deps: HandoffShellDeps, open: (run: s
 function questionsUi(sheets: AgentUi, service: Handoff, deps: HandoffShellDeps, notices: Map<number, string>): AgentUi {
   const panelOpen = () => deps.menus()?.getSnapshot().popover?.kind === "agents";
   return routedUi(sheets, {
-    taskOf: (agent) => deps.agents.getSnapshot().find((each) => each.id === agent)?.task ?? null,
+    // Only a run of the launcher's: Dashi's own assistant has a task too (agents/assistant/), and asks in the capsule's card.
+    taskOf: (agent) => {
+      const task = deps.agents.getSnapshot().find((each) => each.id === agent)?.task ?? null;
+      return task !== null && service.runs.get(task) ? task : null;
+    },
     runs: service.runs,
     panelOpen,
     onPanel(listener) {
@@ -256,13 +275,16 @@ export async function readContext(deps: {
   };
 }
 
+/** Timers, in ms (not design measures): how long wl-paste may take before it is stopped. */
+const TIMERS = { paste: 400 } as const;
+
 /** The primary selection's text through wl-paste (the shell's data-control client), or null. */
 export async function primarySelection(): Promise<string | null> {
   const paste = Bun.which("wl-paste");
   if (!paste) return null;
   try {
     const child = Bun.spawn([paste, "--primary", "--no-newline", "--type", "text/plain"], { stdin: "ignore", stdout: "pipe", stderr: "ignore" });
-    const timer = setTimeout(() => child.kill(), 400);
+    const timer = setTimeout(() => child.kill(), TIMERS.paste);
     const text = await new Response(child.stdout).text();
     clearTimeout(timer);
     return (await child.exited) === 0 && text.length <= SELECTION_BYTES ? text : null;

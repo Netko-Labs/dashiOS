@@ -136,6 +136,14 @@ export class AppMenuStore {
     return true;
   }
 
+  /** Tells these processes' app that ❖ is held over its window, or let go (protocol.ts `keys`, UI-20); false when it has no menus channel. */
+  keys(pids: readonly number[], shown: boolean): boolean {
+    const pid = pids.find((each) => this.byPid.has(each));
+    if (pid === undefined) return false;
+    this.byPid.get(pid)?.owner.send({ type: "keys", shown });
+    return true;
+  }
+
   /** Tells these processes' app its quit is called off (a log out was cancelled): what it asked goes (kit/close.ts); false when it has no menus channel. */
   stay(pids: readonly number[]): boolean {
     const pid = pids.find((each) => this.byPid.has(each));

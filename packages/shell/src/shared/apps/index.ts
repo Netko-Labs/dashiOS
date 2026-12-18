@@ -1,3 +1,4 @@
+export { AppIcon } from "./app-icon.tsx";
 export { defaultHandlers, mergeDefaults, removeDefaults } from "./default-handlers.ts";
 export {
   type DesktopAction,

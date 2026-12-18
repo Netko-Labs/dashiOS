@@ -47,6 +47,8 @@ const WindowFields = obj(
     focused: bool(),
     state: WindowStateShape,
     frame: map(optional(nullable(FrameShape)), (frame) => frame ?? null),
+    away: map(optional(nullable(FrameShape)), (frame) => frame ?? undefined),
+    parked: map(optional(nullable(FrameShape)), (frame) => frame ?? undefined),
     configuring: positive,
     minSize: positive,
     titleBar: map(optional(num()), (bar) => bar ?? 0),
@@ -71,6 +73,8 @@ export const WindowShape = map(WindowFields, (w) => ({
   focused: w.focused,
   state: w.state,
   frame: w.frame,
+  ...(w.away ? { away: w.away } : {}),
+  ...(w.parked ? { parked: w.parked } : {}),
   ...(w.configuring ? { configuring: w.configuring } : {}),
   ...(w.minSize ? { minSize: w.minSize } : {}),
   titleBar: w.titleBar,
@@ -93,6 +97,10 @@ export interface CompositorWindow {
   focused: boolean;
   state: Infer<typeof WindowStateShape>;
   frame: Frame | null;
+  /** Its frame where it waits on a Space that does not show (`frame` is null then). */
+  away?: Frame;
+  /** Where it comes back from the Dock, while it is minimized or hidden (`frame` is null then). */
+  parked?: Frame;
   configuring?: { width: number; height: number };
   minSize?: { width: number; height: number };
   titleBar: number;
@@ -121,6 +129,10 @@ export const SessionShape = obj(
   LOOSE,
 );
 export type Session = Infer<typeof SessionShape>;
+
+/** Which kinds of pointer device are connected (`pointers`, and the event of that name). */
+export const PointersShape = obj({ touchpad: bool(), mouse: bool() }, { strict: false });
+export type Pointers = Infer<typeof PointersShape>;
 
 export const GpuShape = obj(
   {

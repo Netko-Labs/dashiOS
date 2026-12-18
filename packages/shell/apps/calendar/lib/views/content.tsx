@@ -4,8 +4,8 @@
  * file is dragged over the window.
  */
 
-import { useColors } from "@dashi/ui";
-import { type Bounds, View } from "@mirinjs/metal";
+import { RADIUS, SPACE, useColors } from "@dashi/ui";
+import { type Bounds, type DropInfo, View } from "@mirinjs/metal";
 import { useState } from "react";
 import type { Day, Occurrence } from "../../../../src/shared/calendar/index.ts";
 import type { ClockPrefs } from "../../../../src/shared/time/index.ts";
@@ -14,6 +14,21 @@ import type { Grid } from "../hooks/use-grid.ts";
 import { isIcsPath } from "../import.ts";
 import type { CalendarState } from "../state.ts";
 import { MonthView } from "./month-view.tsx";
+
+/** The edge round the content while an .ics file is over it: it will be taken (chosen). */
+const DROP_EDGE = 2;
+
+/** An .ics file dragged over the window: whether one is over it now, and its import when it is let go. */
+function useIcsDrop(importPath: (path: string) => void): { dropping: boolean; onDrop: (drop: DropInfo) => void } {
+  const [dropping, setDropping] = useState(false);
+  const onDrop = (drop: DropInfo): void => {
+    if (drop.phase === "enter" || drop.phase === "over") setDropping(drop.paths.some(isIcsPath));
+    else setDropping(false);
+    const file = drop.phase === "drop" ? drop.paths.find(isIcsPath) : undefined;
+    if (file) importPath(file);
+  };
+  return { dropping, onDrop };
+}
 
 export function CalendarContent({
   state,
@@ -28,7 +43,6 @@ export function CalendarContent({
   keysOpen,
   onLayout,
   importPath,
-  scroll,
 }: {
   state: CalendarState;
   firstDay: number;
@@ -44,23 +58,12 @@ export function CalendarContent({
   keysOpen: boolean;
   onLayout: (bounds: Bounds) => void;
   importPath: (path: string) => void;
-  scroll: (testID: string, dy: number) => void;
 }) {
   const colors = useColors();
-  const [dropping, setDropping] = useState(false);
+  const { dropping, onDrop } = useIcsDrop(importPath);
   const { view, anchor, today } = state;
   return (
-    <View
-      testID="calendar-content"
-      style={{ flex: 1, flexDirection: "column", minHeight: 0, position: "relative" }}
-      onLayout={onLayout}
-      onDrop={(drop) => {
-        if (drop.phase === "enter" || drop.phase === "over") setDropping(drop.paths.some(isIcsPath));
-        else setDropping(false);
-        const file = drop.phase === "drop" ? drop.paths.find(isIcsPath) : undefined;
-        if (file) importPath(file);
-      }}
-    >
+    <View testID="calendar-content" style={{ flex: 1, flexDirection: "column", minHeight: 0, position: "relative" }} onLayout={onLayout} onDrop={onDrop}>
       {keysOpen && (
         <View key={String(keys)} testID="keys" onWindowKeyDown={grid.onKey} style={{ position: "absolute", left: 0, top: 0, width: 0, height: 0 }} />
       )}
@@ -76,22 +79,21 @@ export function CalendarContent({
           handlers={grid.handlers}
         />
       ) : (
-        <TimeGrid
-          days={days}
-          today={today}
-          now={now}
-          prefs={prefs}
-          occurrences={occurrences}
-          colorOf={colorOf}
-          state={grid.state}
-          handlers={grid.handlers}
-          scroll={scroll}
-        />
+        <TimeGrid days={days} today={today} now={now} prefs={prefs} occurrences={occurrences} colorOf={colorOf} state={grid.state} handlers={grid.handlers} />
       )}
       {dropping && (
         <View
           testID="drop-target"
-          style={{ position: "absolute", left: 4, top: 4, right: 4, bottom: 4, borderRadius: 8, borderWidth: 2, borderColor: colors.selection }}
+          style={{
+            position: "absolute",
+            left: SPACE.xs,
+            top: SPACE.xs,
+            right: SPACE.xs,
+            bottom: SPACE.xs,
+            borderRadius: RADIUS.control,
+            borderWidth: DROP_EDGE,
+            borderColor: colors.selection,
+          }}
         />
       )}
     </View>

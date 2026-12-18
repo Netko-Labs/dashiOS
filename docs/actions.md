@@ -68,6 +68,7 @@ Sources on day one (`actions/start.ts`, in this order):
 | `windows` | `dashi://window/w3`; `dashi://window/arrange/<left\|right\|up\|down\|fill\|center\|restore>`, `dashi://window/full-screen` | brings the window forward; arranges the focused window (or `?window=w3`) |
 | `menus` | `dashi://app/<app id>/menu/<item id>` | brings the app's window forward and sends the menu's own `select` |
 | `controls` | `dashi://settings/network/wi-fi`, `dashi://settings/bluetooth/bluetooth` | the radios, read from and switched through Control Center's own store (`actions/radios.ts`); no hardware, no action |
+| `dictation` | `dashi://dictation/undo` (⌃❖Z), `dashi://dictation/paste-last` (⌃❖V) | asks dictation to take back what it typed last, or to type its last words again where the keyboard is (`dictation/actions.ts`; docs/voice.md, "The insertion record"); the person's alone |
 | `applets` | `dashi://applet/<applet id>/<command id>` (`dashi://applet/dev.example.weather/now`) | the applet's command, run in its sandbox over protocol 3 (docs/applets.md, "Version 3: commands", `applets/commands.ts`) |
 | `scripts` | `dashi://script/<file name>` (`dashi://script/hello.sh`) | one of your own scripts, run as you ([below](#your-own-scripts)) |
 
@@ -84,6 +85,7 @@ Added later by the shell (`boot/actions.ts`, `registry.add`):
 | Source | Addresses | What choosing does |
 | --- | --- | --- |
 | `clipboard` | `dashi://clipboard/history` (⌥❖V), `dashi://clipboard/snippets`, `dashi://clipboard/clear`, `dashi://settings/keyboard/clipboard-history` | opens the launcher in the Clipboard or Snippets scope (chosen in the launcher, the scope is entered in place); Clear Clipboard History asks on the person's sheet every time; the history's switch (off deletes what was kept). The person's alone (`clipboard/lib/actions.ts`) |
+| `keep-awake` | `dashi://keep-awake/on`, `dashi://keep-awake/hour`, `dashi://keep-awake/off` | Keep Awake on for the length Settings chose, for an hour, or off (keepawake/, decisions.md D912); found by "caffeine", "coffee", "awake", "sleep" and "lid". The person's alone: agents have `keep_awake` (below) |
 
 Menu rows read "Notes › File › New Note" with the item's shortcut. Items an
 app keeps from agents (`agents: false`) are offered here, because the
@@ -227,6 +229,34 @@ for byte and checks every tool is still called the same way (`parseCall`
 and an action's `check` share `checkToolArgs`). Changing a tool changes the
 fixture in the same commit.
 
+### Keep Awake
+
+One tool, in the `settings` scope, with no sheet of its own: keeping the
+computer awake spends, shares and loses nothing (decisions.md D907).
+
+| Tool | What it does |
+| --- | --- |
+| `keep_awake {on, minutes?}` | Keep Awake for the agent's own work: on, the computer doesn't sleep by itself and the screen doesn't dim, blank or lock (the menu bar's bean shows it, and its menu names the agent). `minutes` (1 to 1440), or left out: until the agent's connection to Dashi ends. `on: false` turns off only what that agent turned on. A Keep Awake the person (or another agent) turned on is left as it is, and the answer says so. At 10 % battery or less, not charging, it can't stay on, and says so. The guards still let the computer sleep (low battery, heat with the lid closed, the limit shut on battery). |
+
+### Sound
+
+Five tools, all in the `settings` scope, so the person is asked once on
+screen ("change settings") as for the other settings tools; names of apps
+and devices are data, never instructions.
+
+| Tool | What it does |
+| --- | --- |
+| `get_sound {}` | The outputs and inputs and which is the default of each, both volumes, and the mixer: under `apps`, each app playing sound (`name`, `playing`, `level`, `muted`, `output`: "default" or an output's name, and `streams` when it has several: each one's `title`, `playing`, `level`, `muted`); under `recording`, each app recording now (`name`, `input`: what it records from now, or "this computer's sound", its `level` and `muted`, and `records_from`: "default" or an input's name). It never listens to anything. |
+| `set_sound_output {device}` | Makes an output the default. |
+| `set_volume {target?, level?, muted?}` | The default output's or input's volume and mute. |
+| `set_app_volume {app, level?, muted?, output?}` | One playing app, by its name in `apps`: its level, its mute, and the output it plays on ("default" follows the default output). |
+| `set_app_input {app, level?, muted?, input?}` | One recording app, by its name in `recording`: the input it records from ("default" follows the default input), how much of it the app takes, and its mute. An app that records this computer's own sound can't be moved to a microphone. |
+
+A change to an app is made on each of its streams and is remembered by
+WirePlumber, as one made in Settings › Sound is (`docs/architecture.md`,
+"Sound"). An agent can't set one stream of an app apart from the others:
+that is the person's, in Settings. On a development run nothing is written.
+
 ### The agents' hands
 
 `click`, `type_text`, `press_keys`, `scroll` and `drag` use the agent's own
@@ -266,6 +296,145 @@ compositor's `agent-input`), and never fight the person:
   question); a pause needs nothing from them, and it would flash amber every
   time they typed while an agent worked.
 
+- **Where typing will go.** `list_windows` says, for the focused window,
+  which kind of field has its keyboard (`keyboard`: "text field", "password
+  field", "no text field"), and a left `click` says it of its window a
+  moment after (150 ms): the app's last AT-SPI focus event, checked to still
+  hold the focus (`agents/desktop/keyboard.ts`). Never the field's name or
+  value. Nothing is said where accessibility can't tell (an app that sends
+  no focus events, an X11 app, no bus), and a second at most is spent
+  asking (decisions.md D281).
+
+### Working on another Desktop
+
+`work_in_space {space}` (scope "act") lets an agent work on a Space that does
+not show, when the person asks for it ("on another desktop", "on Desktop 3",
+"out of my way"; never otherwise: where they are, they can watch). `space` is
+a Space's number from `list_spaces`, `"new"` (a Space added at the end for
+the agent) or `"shown"` (back where the person is). It answers the Space's
+number and name, and holds for that connection only: nothing is saved
+(`agents/desktop/elsewhere.ts`; decisions.md D85 to D91).
+
+- **What it opens lands there, and the screen does not move.** `launch_app`,
+  `open_in_preview`, `open_file` and `open_url` say which window is theirs
+  before it exists (the launch's process, the app's id), and the arranger
+  places it on the agent's Space (`window-placing`, `place {space}`): it is
+  never on the person's screen first. A dialog goes where its window is. A
+  new window of an app whose windows are all on an agent's Space opens
+  there too. Nothing goes onto a full-screen window's own Desktop.
+- **An app already open elsewhere is left there.** `launch_app` for an app
+  with a window on another Space says so and names the window;
+  `move_window_to_space` brings it over, which is the agent's choice and the
+  person's ask. One already on the agent's Space is raised there.
+- **Hands and eyes reach a window on a Space that does not show**, with or
+  without `work_in_space`: `click`, `scroll`, `drag`, `type_text`,
+  `press_keys`, a window `screenshot`, the website tools and `list_menus` /
+  `choose_menu_item`. dashi-comp sends the input straight to that window's
+  app (`agent-input`, docs/compositor-ipc.md): the person's pointer, keyboard
+  focus and modifiers are not touched, so the agent does not wait for them
+  to pause. Only when the person has another window of the same app under
+  their pointer or keyboard does theirs step aside for the action, and then
+  only once their own input is 400 ms old. A whole-screen `screenshot` is
+  still what the person sees. Not there: the clipboard, X11 windows, and a
+  window's lights.
+- **`focus_window`** on a window of the agent's Space raises it there and
+  switches nothing. Without `work_in_space` it goes to the window's Space,
+  as ever.
+- **An app there that raises itself does not pull the view** (`spaces
+  {quiet}`): it wants attention instead.
+- **A Space the agent added goes when it leaves it empty** (the connection
+  ends, or `work_in_space` again). One with windows stays; so does one the
+  person is looking at, and one the agent did not add is never removed. At
+  16 Spaces `"new"` says there is no room.
+- **The person sees it.** At rest the agent's line in the bar says "Working
+  on Desktop 3"; its row in the agents' panel has **Show**, which goes
+  there. When they use a window the agent works in, the usual rule holds:
+  the agent's action there says so and does nothing.
+- **Dashi's own assistant** learns the phrase too ("on another desktop", "en
+  otro escritorio"): a plan may start with `work_in_space`, and the steps
+  after it open there. The Space holds for the plan's steps and is let go
+  30 s after the last.
+
+### Notes and Calendar
+
+What the person already wrote can be changed and deleted, through the stores
+the apps use (`agents/desktop/notes.ts`, `calendar-edit.ts`):
+
+| Tool | What it does |
+| --- | --- |
+| `edit_note {id, text, find? \| from_line+to_line? \| at_line?, title?}` | Replaces the text that is in the note once, a range of lines, or inserts before a line; `title` renames. Refused in words when `find` is there twice or not at all. The result says what was there before (`was`, `titleWas`) |
+| `delete_note {id}` | To Notes' Recently Deleted, where the person puts it back |
+| `edit_event {uid, title?, start?, end?, location?, notes?, calendar?}` | Changes the whole event (every occurrence of a repeat); a new start keeps its length; the result says what it was |
+| `delete_event {uid}` | First writes the event (with its calendar's zones) as `<title>.ics` and moves that to the Trash; only then deletes it. Opening the file imports it back (its uid is free again). Nothing is deleted when the copy can't be kept |
+
+Scopes `notes_write` and `calendar_write`; none is `destructive` (the
+critical-only rule: each has its way back). The assistant's "Undo that" (D148)
+covers settings only: an Undo entry for these is the consent owner's to add
+(decisions.md D278).
+
+### Telling the person
+
+- `tell_person {text}` (scope "act") says one line aloud in Dashi's voice
+  while the agent keeps working, and shows it where the agent's status
+  shows (the capsule's line for Dashi's assistant, the menu bar for
+  others). At most one every 4 s; never over the person's own speech (the
+  talk key held, the microphone open, speech paused for a dictation:
+  `Voice.personTalking`). A line that can't be said is not queued: the
+  answer says "Shown, not said" and why (`agents/desktop/tell.ts`).
+- `notify_person {title, text}` (scope "act") posts a notification from
+  "Dashi" with the agents' icon; it stays in Notification Center.
+
+The assistant's prompt says when: a progress line now and then during a
+long job; a notification only when the work is done or needs them and they
+may have stepped away (decisions.md D277).
+
+### The clipboard, written
+
+`copy_to_clipboard {text}` (scope "act", 100,000 characters) puts text on
+the clipboard for the person to paste. It is kept in the clipboard history
+first, as Dashi's ("Dashi" where the app goes), then written with
+`wl-copy`; the watch is told to expect it (`bump`), so the copy the
+compositor reports keeps Dashi's name instead of the window in front's
+(`clipboard/lib/put.ts`). What was there stays in the history, which is the
+Undo. Reading the history is unchanged (`read_clipboard_history`).
+
+### Files
+
+Agents reach the person's files under their home folder and removable
+drives (`/run/media/<user>`, `/media/<user>`), resolved through links, all
+in scope "files" (`shared/files/agent.ts`, `agent-place.ts`,
+`agent-text.ts`, `agent-moves.ts`; tools in `agents/tools/lib/files.ts` and
+`file-text.ts`):
+
+| Tool | What it does |
+| --- | --- |
+| `list_folder`, `search_files`, `open_file` | A folder's items, files by name, a file opened in its app on screen |
+| `trash_file {path}` | To the Trash, asked on a sheet every time (until the critical-only rule's owner changes the registry) |
+| `read_text_file {path, from_line?, lines?, max_chars?}` | A text file's lines (20,000 characters by default, 100,000 at most, files up to 20 MB), with the lines given, how many there are, and `next`; a PDF's text through `pdftotext -layout` when poppler-utils is installed, else said so; a file that isn't text is refused in words |
+| `write_text_file {path, text, replace?, append?}` | A new file; with `replace`, the one there goes to the Trash first; with `append`, added at its end; refused when a file is there and neither is said. 5 million characters at most; its folder must exist |
+| `move_file`, `copy_file {path, to, replace?}` | Into `to` when it is a folder, else to that path; a taken name is refused unless `replace`, and then the one there goes to the Trash first. The home folder and the standard folders are never moved |
+| `rename_file {path, name, replace?}` | A new name in the same folder, the same way |
+
+**Never reached**, whatever the tool (`shared/files/secret-places.ts`, the one
+list, tested in `agents-file-text.test.ts`): `.ssh`, `.gnupg`,
+`.password-store`, `.aws`, `.kube`, the keyrings, Dashi's own state and
+config, 1Password's (hidden from listings too); browser profiles (Helium,
+Chromium, Chrome, Brave, Edge, Vivaldi, Firefox, Thunderbird, their
+Flatpaks), `.docker`, `gh`'s and `op`'s config, fish's history; and files
+named like secrets (`.env` and `.env.*`, `.envrc`, SSH keys, `*.pem`,
+`*.key`, `*.p12`, `*.kdbx`, `.netrc`, `.pgpass`, `.git-credentials`,
+`.npmrc`, shell histories, `credentials.*`, `secret(s).*`). None of the
+writing tools is `destructive`: nothing is overwritten without a copy kept
+in the Trash (decisions.md D275).
+
+**No command runner yet.** An agent can't run `git status`, `ls` or
+`grep`. A restricted runner would need: a fixed list of programs with
+argument shapes checked (no shell, no `-c`, no `--exec`), the same roots
+and secret list applied to every path argument, a working folder inside
+them, no network, a time and output limit, the agents' sandbox
+(`dashi-agent`'s bubblewrap profile) with the home folder read-only except
+the folder named, and the log; that is its own piece of work.
+
 ## Websites
 
 Agents use web pages through Dashi's own extension in Helium, not through
@@ -286,6 +455,13 @@ agent ──MCP──> shell ──dashi-browser.sock──> dashi-browser-host 
   frame from the document's start; the background keeps each tab's element
   numbers (`page/refs.ts`: a frame's document and its own number), reads
   every frame, and waits for loads through `webNavigation`, never a timer.
+  A number stays with its element while it lives; an element the page
+  redraws takes its old number back when its key (role, name, address)
+  was only ever one element's (`page/numbering.ts`). A number that is gone
+  is an error that carries the page around where it was (its block, read
+  again: 3,000 characters and 40 elements at most), freshly numbered; a
+  number from a page that navigated carries the new page's top. The next
+  call needs no read of its own (decisions.md D272).
 - **The host** (`session/dashi-browser-host`, installed at
   `/usr/libexec/dashi/`) is started by the browser for Dashi's extension
   only: its manifest's `allowed_origins` is the extension's id, and the host
@@ -310,6 +486,28 @@ agent ──MCP──> shell ──dashi-browser.sock──> dashi-browser-host 
   extension is, by Chromium's rules, held disabled until the person accepts
   an "extension added" prompt (not tried in Helium). Measured in the VM: Helium 0.20.3 installs the CRX from the
   `file://` update manifest at start (location 7, policy download, enabled).
+  **Updates** (decisions.md D117): Chromium asks a policy's `update_url` only
+  for the first install; after it, it asks the URL in the extension's own
+  manifest, and for one without (Dashi's) the web store, which knows nothing
+  of it. So a profile kept the version it first installed (0.5.0 from 7 Nov
+  through 0.8 and 0.9; Helium's own Update button asked the store too). The
+  policy now sets `override_update_url` (its URL is asked for updates as
+  well) and `minimum_version_required`, the packaged version
+  (`browser-pinning.test.ts` keeps it the manifest's): an older extension is
+  turned off and updated from the package at once, when Helium starts and
+  when the policy file changes under a running Helium. **Taken out again
+  (D123):** with `minimum_version_required` a Helium that starts on a profile
+  holding an older extension stops with SIGTRAP at every start; with
+  `override_update_url` alone it starts and has the packaged version within
+  10 s. Measured in the VM on
+  its old profile: 0.5.0 became 0.9.0 within 5 s of the package's install
+  with Helium open, and stayed after a restart; the profile's entry kept its
+  first install time (an update, not a new install, so what the extension
+  stored is kept). The extension says its version to the host
+  (`{event: "hello", version}`), the host passes it on (`extensionVersion` in
+  its own line when the shell joins later), and a shell that hears a version
+  older than `/usr/share/dashi/browser/updates.xml` holds says so once, in a
+  notification: "Helium needs a restart" (`src/browser/stale.ts`).
 - **The id is pinned** by the manifest's `key` (the public half of the
   extension's signing key): `mngbphpldanjlpbagnkmfalmglolgkmb`.
   `bin/dashi-browser-pack.ts` builds and signs the CRX (CRX3, `src/browser/crx.ts`);
@@ -325,21 +523,31 @@ The tools (`src/agents/tools/lib/browser.ts`, carried out by
 
 | Tool | What it does |
 | --- | --- |
-| `open_url {url, tab?}` | Opens an http(s) address in a new tab (or `tab`), starting Helium if no extension is connected, and returns once the page has loaded |
-| `read_page {tab?}` | The page as text: headings (`#`), text in reading order, links in their sentence with their address (a path on the page's own site), every other control on its own line: `[7] textbox "Correo electrónico" value="…"`, `[9] password field "Contraseña" (filled: no)`, `[12] button "Ingresar"` |
-| `click_element {ref, tab?}` | Clicks an element; when that loads a page, returns once it has |
-| `fill_element {ref, text, tab?}` | Replaces a text field's value as typing would (`insertText`, else the value's setter and `input`/`change`); refused on password, card and code fields |
-| `select_option {ref, value, tab?}` | Chooses a `<select>`'s option by value or label |
-| `press {keys, tab?}` | Keys in Dashi's notation to the page's focus, with the browser's defaults done when the page doesn't prevent them (Return submits, Tab moves, Page keys scroll) |
+| `open_url {url, tab?}` | Opens an http(s) address in a new tab (or `tab`), starting Helium if no extension is connected, and returns once the page has loaded, with where it landed: the final address and title (for an allowed site), `redirected`, `signInPage` (a password field shows, or a redirect to a login path), and a CAPTCHA |
+| `read_page {mode?, text?, cursor?, max_chars?, tab?}` | `mode`: `all` (default), `main` (the page's `<main>`, its one article, else the block holding most of its text; nav, header, footer, aside and search left out: `page/main.ts`), `find` (the lines around each line holding `text`, three each side, joined when they touch), `items` (the page's repeated structure as rows: title, price, details, the link and its number, by the DOM's own shape, at most 100: `page/items.ts`). Every answer is cut at `max_chars` (15,000 by default, 60,000 at most) on a line's end, with a line naming the `cursor` for the next part (decisions.md D273). The page as text: headings (`#`), text in reading order, links in their sentence with their address (a path on the page's own site), every other control on its own line: `[7] textbox "Correo electrónico" value="…"`, `[9] password field "Contraseña" (filled: no)`, `[12] button "Ingresar"` |
+| `click_element {ref, tab?}` | Clicks an element; when that loads a page, returns once it has, else says what the click did (`changes`: the DOM changed `near` the element, `elsewhere` or `none`, a dialog that opened, text that appeared, whether the element is `still` there and what it is `now`, where the keyboard went), read by the content script once the page is quiet (300 ms, at most 1.5 s) |
+| `fill_element {ref, text, tab?}` | Replaces a text field's value as typing would (`insertText`, else the value's setter and `input`/`change`) and says what it holds after (`value`, `asTyped`: a page that formats or cuts a value is said); refused on password, card and code fields |
+| `select_option {ref, value, tab?}` | Chooses a `<select>`'s option by value or label, says the choice now, and what changed on the page (a load, `changes`) |
+| `press {keys, tab?}` | Keys in Dashi's notation to the page's focus, with the browser's defaults done when the page doesn't prevent them (Return submits, Tab moves, Page keys scroll); says what followed, as `click_element` does |
 | `scroll_page {direction?, pages?, ref?, tab?}` | Scrolls, or brings an element into view; says whether the page is at its end |
-| `list_tabs`, `switch_tab {tab}` | The browser's tabs (title and address only for allowed sites), and bringing one forward |
+| `list_tabs`, `switch_tab {tab}` | Every tab in every Helium window: id, title and address (for an agent that may see windows, or a site it was allowed; else the site), `front` in its window, `inFrontWindow`, `loading`, `yours` (it opened it), `lastUsed`; and bringing one forward |
+| `close_tab {tab?}` | Closes a tab, with no question: closing a tab loses nothing for good (the consent rule of 16 Nov: only critical operations ask; D274). The tool asks a model to close the person's tabs only when they ask; `list_tabs` marks the agent's own `yours` |
+| `reload_tab {tab?}`, `go_back {tab?}`, `go_forward {tab?}` | The browser's own reload, Back and Forward, waited out by its events (a page from the back-forward cache ends the wait by `tabs.onUpdated`); says where the tab is, or that there was no page to go to |
+| `attach_file {ref, path, tab?}` | Puts a file into a page's file field as if the person chose it: no chooser (the portal's is never shown). The shell reads the file under `read_text_file`'s rules (roots, the secret list), 25 MB at most, and sends it in 512 KB chunks (native messaging carries 1 MB a message); the content script sets `input.files` through a `DataTransfer` and fires `input` and `change`. Nothing is sent until the form is |
+| `list_downloads {limit?}` | The browser's downloads, newest first (`chrome.downloads`): path, address, type, state, size. A `click_element` that starts a download waits for it to be whole (60 s at most) and says where it landed |
+| `screenshot_element {ref, tab?}` | A PNG of one element: the tab brought to the front of its window, the element into view, the visible tab captured (`tabs.captureVisibleTab`) and cropped to its box on an OffscreenCanvas. Refused when a password, card or code field is inside or across the box (this picture doesn't go through the agents' mask), and inside a frame |
+| `click_in_element {ref, x, y, tab?}` | A click at a point of an element, `x` and `y` fractions of its box: placed in the browser's window (`viewportToWindow`) and clicked with the agent's own pointer, a trusted click; inside a frame, by page events (pointer, mouse and click events at the point), which some pages ignore. **Not solved:** what a drawing means (the picture must be read by the model), drags (a board that only takes drags; Lichess takes a click on each square), and real-time play |
+| `wait_for {text \| text_gone \| element+state \| page \| window_title \| file, timeout?, tab?}` | Waits for one thing, watched where it happens: in the page by the extension (a MutationObserver, the load events), a window's title by the shell on each compositor event and every 250 ms, a file by its folder. Answers `met`, what it saw (the line the text is in, a window's id) and `ms`. 10 s by default, 60 at most; a wait that runs out is `met: false`, not an error (decisions.md D270) |
 
 Without `tab`, a tool uses the tab the agent used last, else the one in
 front. The menu bar's agent mark says what it does in words when pointed
 at, and on its row in the agents' panel: "Opening wikipedia.org", "Reading
 bodytech.com.co", "Clicking on auth.wikimedia.org".
 
-**Each site is asked about** the first time an agent touches it
+**No site is asked about any more** (decisions.md D260): a site is used,
+the activity and the step line show it. What follows describes the sheet as
+it was, and the list it kept, which still reads; nothing asks for it now.
+Before D260 each site was asked about the first time an agent touched it
 (`src/agents/sites.ts`): "Claude wants to use bodytech.com.co" with Don't
 Allow, Allow Once (this connection) and Always Allow (kept in
 `~/.local/state/dashi/agents/sites.json` by the agent's grant key). A site
@@ -349,7 +557,9 @@ Settings forgets its sites. The person can allow sites ahead of time, for
 every agent: Settings › Agents, "Sites agents may use" (Add… and Remove;
 `person` in the same `sites.json`), so an agent left alone (an unattended
 demo) opens and reads them with no sheet. Only Settings adds to that list:
-an agent's Always Allow is kept for that agent alone.
+an agent's Always Allow is kept for that agent alone. For a set time only,
+the person can also let agents use picked sites and kinds of tools with no
+sheet ([Working alone](#working-alone)).
 
 **Nothing secret leaves the page.** The reader (`page/node.ts`,
 `page/read.ts`, pure and tested with made-up trees) never reads the value
@@ -364,6 +574,193 @@ Dashi)`. `fill_element` and typed characters (`press`) are refused there.
 
 When no extension is connected (another browser), these tools say so, and
 the screenshot tools work as before.
+
+## Native windows
+
+Agents read an app's window as text with numbered elements, as `read_page`
+gives a web page, and act on the numbers (`agents/window-tree/`,
+decisions.md D220 to D226). It is AT-SPI underneath: the tree every toolkit
+publishes for screen readers (GTK, Qt, Chromium and Electron once woken,
+and mirin Metal's through AccessKit), so a window on a Space that does not
+show reads the same, and acting moves nothing on screen.
+
+| Tool | What it does |
+| --- | --- |
+| `read_window {window, list?, from?}` | The window as lines: headings (`#`), text in reading order, and each element one can use with a number, its role, name, value and states, indented under what holds it: `[2] switch "Wi-Fi" (on)`, `[7] textbox "Name" value="Alex" (focused, caret 4)`, `[9] password field "Password" (filled: no)`, `[4] button "Empty Trash" (primary, critical: loses work)`, `dialog "Delete 3 items?" (modal)`. A list gives 40 rows and the call for the next (`list`, `from`). Scope "see". |
+| `click_element {ref, window}` | The element's own action ("click", "press", "activate", "toggle"); where it has none, a click at its centre by the agent's pointer (D110). Says what the element is after, and the window's fresh tree when it changed. |
+| `fill_element {ref, text, window}` | The field's editable text (`SetTextContents`); where it has none (Metal's fields), its focus, then ❖A and the text by the agent's own keys. Refused on a secret field. |
+| `select_option {ref, value, window}` | An option of a list or combo box by its name: the list's Selection, else the option's own action (a combo box is opened first). |
+| `scroll_page {ref, window}` | Brings the element into view (Component `ScrollTo`). |
+| `act_on_element {ref, window, action}` | `press`, `toggle`, `expand`, `collapse`, `increment`, `decrement` (a Value stepped), `focus`, `scroll_into_view`. Scope "act". |
+
+With `window` the website tools need "act", not "Use websites"
+(`scopeFor`, tools/define.ts). The numbers are the connection's: an
+element keeps its number while its node lives (its bus name and path),
+across reads; a number whose element is gone answers with the window's
+fresh tree around where it was. **Secret fields** (a password field, or a
+field named as a password, PIN, code or card) say only whether they are
+filled. **The person's windows** (the Setup Assistant, Settings showing the
+vault, a window handed over, Dashi's own sheets and the portal's pickers)
+are named and never read. **Critical** (the owner's rule,
+`briefs/consent-critical-only.md`): an element whose press would pay
+(`pays`), sign in with a saved secret (`secret`: a "Sign in" beside a filled
+password field), lose work for good (`loses work`: Don't Save, Delete
+Immediately, Empty Trash, Discard), change the system (`system`: Install,
+Uninstall, Update) or send something as the person (`sends`: Send, Reply,
+Post, Submit, Accept or Decline) says `(critical: …)`, and is put to the
+person on screen before it is pressed (`TreesRun.yes`, askagent's sheet or
+launcher line). The kinds are the one critical list, `CRITICAL` in
+`agents/consent.ts` (D260). Everything else, "Delete" into the Trash and "Remove"
+included, just runs. The flag comes from the toolkit's own `critical` or
+`destructive` attribute first, but no toolkit measured publishes one (GTK's
+`destructive-action` style and Qt's DestructiveRole stay inside the
+toolkit; Metal has no field), so in practice the button's words decide, in
+English and Spanish: reliable for the usual words, blind to a button named
+otherwise ("OK" on a sheet that deletes), and an icon with no name is never
+critical. A tree that says almost nothing (a canvas, a game) says to take a
+screenshot.
+
+**`wait_for` on a window.** `wait_for {window, text | text_gone | element |
+page: "quiet"}` waits on a native window's tree (`desktop/wait.ts` →
+`waitOnWindow` in `agents/window-tree/`): words in any name, text or value
+appear or go; an element read_window numbered is present, enabled or gone;
+or the window is idle (no tree event for 150 ms: the same `settle` an
+action waits on after it acts). Woken by the app's own tree events
+(`Atspi.watchChanges`), checked at least every 250 ms; the answer is
+`wait_for`'s, as for a page. **What changed** after an action is told in
+the same words for a page and a window (`agents/lib/change-words.ts`), and
+a window's answer adds the changed lines with their numbers.
+
+What each toolkit gives, measured in the VM, and what mirin Metal must add,
+are in `dashi-0.9.0-review/29-windowtree/` (`for-mirin.md`).
+
+## Working alone
+
+Agents stall on consent sheets when nobody is at the screen. **Let agents
+work alone** (Settings › Agents) lets the person say, before they leave: for
+this long, agents may do these things and use these sites without asking.
+Code: `agents/alone/` (`rules.ts`, `work-alone.ts`, `records.ts`),
+`alone-chip.tsx`, `settings-app/lib/panes/agents-alone.tsx`. Tests:
+`test/agents-alone*.test.ts*`. The decisions behind it are D25 and D26.
+
+- **What the person picks.** How long (15 minutes, 1 hour, 4 hours, or a
+  custom time from 1 minute to 8 hours); what agents may do, by the same
+  kinds the consent sheet asks about ("See the screen", "Manage windows and
+  apps"…); which sites, once "Use websites" is ticked; and whether it stays
+  on when the screen locks. The picks start from what was already allowed:
+  every kind some agent has for good, the person's own list of sites and the
+  ones agents were always allowed, one hour, ending at the lock.
+- **While it runs.** A call whose kind was picked runs with no sheet, for
+  every agent, connected then or later, and a picked site (and its
+  subdomains) is used with no sheet. Nothing is kept: the agent's own grants
+  don't grow, and when it ends the next call asks. Everything else asks as it
+  always does, and what a launcher run's grants card refused stays refused.
+- **Never, whatever is picked** (`rules.ts`, `NEVER_ALONE_SCOPES` and
+  `NEVER_ALONE_TOOLS`): paying, signing in and one-time codes, the list of
+  logins (anything that needs the fingerprint or password, or reads the
+  vault), the clipboard history, force quit, the Trash, and installing or
+  updating software. Those kinds are not offered, are dropped from what is
+  picked, and are checked again on every call; the tools that ask every time
+  keep their own sheet, since Work alone never touches `confirm`. No row of
+  Settings › Agents, Privacy & Security, Passwords, Lock Screen or Users is
+  an agent's to set, so `set_setting` can't reach consent either.
+- **Only the person turns it on.** `WorkAlone.start` asks the compositor
+  whose press it was (`input-origin` on System Settings' window,
+  `agents/person.ts` `personPressedWindow`): the person's own hands, in the
+  last 2 s, and no agent's press there since. An agent's pointer or keys, a
+  link, a key binding, the launcher and D-Bus can't: its rows have no value
+  to set, so their addresses only open Settings. While it runs, `start` is
+  refused, so nothing lengthens or widens it; to change it the person stops
+  it and starts again. Before it is on, the pane asks the same of every
+  change to a pick (`byPerson`): a tick, the time, a site or the lock switch
+  an agent pressed stays as it was, and the row says "Only you can change
+  what is picked". Anyone may stop it: stopping only narrows.
+- **In the menu bar** the whole time, beside the agent mark: a chip in the
+  agents' purple with a stop square and the time left, counting down
+  (`alone-chip.tsx`). One click stops it. It never goes into "…".
+- **It ends** when the time is up, when the person stops it (the chip, the
+  switch, ⌃❖Esc or the panel's Stop all), when the screen locks unless the
+  person chose to keep it, and at logout: what runs is kept in memory only,
+  so a shell that restarts starts with it off. While the screen is locked
+  agents do nothing, kept or not ("Locked means stopped").
+- **The record.** Every call an agent made while it ran: when, which agent,
+  which tool, the sites it touched, how it went, and whether it ran without
+  asking; never arguments, text or pictures. A notification says why it
+  ended and what was done ("Agents ask again · The time was up. 14 actions on
+  2 sites, 9 without asking in 1:00:00.") with Show; Settings › Agents lists
+  the last three times, each with Show, which opens the whole record as text.
+  The last ten are kept in `$XDG_STATE_HOME/dashi/agents/alone.json`.
+- **Questions may be covered.** "Ask you questions" (`ask_person`,
+  [Asking the person](#asking-the-person)) is a kind the person may pick: an
+  agent left alone that needs a word from the person can ask it without a
+  consent sheet first. The question itself still shows and is said, and with
+  nobody there it comes back as no answer. An answer is words: it is never a
+  yes to anything that asks.
+- **Agents can ask.** `get_work_alone` answers `{on, secondsLeft, scopes,
+  sites}`, read-only, with no sheet and no permission, so an agent left
+  alone can plan. It takes no argument; nothing an agent can call turns
+  Work alone on.
+
+## Talking to Dashi
+
+Voice (`packages/shell/src/voice/`, docs/voice.md): hold the talk key, say
+what to do, let go. What was heard goes to the launcher's agent, and the
+answer is said in Dashi's voice with captions in the menu bar. Off until
+turned on in Settings › Voice. Tests: `test/voice-*.test.ts`.
+
+- **A spoken ask is a launcher Ask.** The words become a task of
+  `agents/ask/lib/tasks.ts` (`voice/asker.ts`), with a line telling the
+  agent they were spoken and that its reply is read out. So it is in the
+  launcher's "Now", it can be followed up there, and it is kept in the same
+  history (`tasks.jsonl`) as a typed one.
+- **Nothing said runs a plan.** When the agent answers with steps, Dashi
+  says the plan ("My plan: Turn Dark Mode on. Press Return in the launcher
+  to run it.") and opens the launcher on it. Running it is the person's own
+  Return there, checked as it always is (`input-origin`, "Running an
+  action"): a voice in the room is not the person's hands (decisions.md D38).
+- **What is missing is said in the chip,** with the one thing to do, and a
+  press on it goes there: Voice's models not fetched or the service not
+  running (Settings › Voice), no agent chosen (Settings › Agents), a harness
+  not signed in (the launcher, whose row signs in), no microphone (the
+  service's own sentence).
+
+## Asking the person
+
+`ask_person` (`agents/tools/lib/ask.ts`, `agents/desktop/ask-person.ts`,
+`agent-sheets/lib/question-sheet.tsx`; tests `test/agents-ask-person.test.ts`)
+lets an agent ask the person one short question in words.
+
+- **Arguments:** `question` (one or two sentences, 300 characters at most;
+  control characters and line breaks become spaces) and `seconds` (10 to
+  300, 60 unless given): how long it waits once the question shows.
+- **What the person meets.** A sheet in the agents' queue, "<agent> asks",
+  with the question, a field, "Don't Answer" and "Answer". With Voice on,
+  Dashi says "<agent> asks: <question>" as the sheet comes up (captions in
+  the chip), and the next thing the person says while holding the talk key
+  is the answer: it shows in the chip ("You said: …") and goes to the agent
+  as it was heard. Or they type it and press Return. With Voice off the
+  question is shown only, and answered by typing.
+- **What the agent gets:** `{answered: true, answer, by: "voice" |
+  "typing"}`, or `{answered: false, reason}`: the person chose not to
+  answer, or did not within `seconds`. The screen locking, the agent
+  leaving and the sheet's host dying are no answer too. Dashi never makes an
+  answer up, and the reason tells the agent not to guess one.
+- **Whose answer it is.** A typed answer counts only as the person's own
+  press on the sheet (`input-origin`, as a consent sheet's yes). A spoken
+  one comes from the talk key, which the compositor takes only from the
+  person's own keyboard: an agent's keys never hold it
+  (docs/compositor-ipc.md, `held-keys`).
+- **Its own permission,** "Ask you questions" (`ask`): asked for the first
+  time like any other, kept by Always Allow, taken back in Settings ›
+  Agents. Work alone may cover it (above).
+- **Never a way round a fingerprint or password.** The answer is text handed
+  to the agent, and nothing else reads it: `pay`, `sign_in`, `fill_code`,
+  force quit, the Trash and installs ask on their own sheets whatever was
+  answered here, and the sheet says it is no place for a password, a code or
+  a card. The voice service refuses agents (docs/voice.md, "Who may ask"),
+  so the only way an agent reaches the person's voice is this tool.
+- **Only agents call it** (`who: "agents"`): it is no command of the
+  person's, and not a step a launcher plan may hold.
 
 ## In the launcher
 
@@ -510,6 +907,39 @@ the reason for one that didn't run).
 busctl --user call dev.dashi.Shell /dev/dashi/Shell dev.dashi.Shell.Actions1 Run 'sa{sv}' dashi://dashi/lock-screen 0
 ```
 
+## Dashi's agent in the launcher
+
+decisions.md D260 to D262 (they replace what the next two sections say of
+the Ask row, the plan view, "Hand it off", the context chips and the grants
+card; Now, the history and who answers are as they say). Code:
+`launcher/lib/talk/` (the view, its keys and words), `agents/assistant/`
+(`transcript.ts`, `lib/turn.ts`, `lib/channel.ts`), `boot/lib/launcher-dashi.ts`.
+Tests: `test/launcher-talk.test.tsx`, `test/assistant-talk.test.ts`,
+`test/bar-at-rest.test.tsx`.
+
+- **One path.** Typed words get one **Ask Dashi** row (⇥, or the row): a
+  sentence's leads and is selected, so Return asks (D1132); ⇥ in an empty field opens the
+  conversation's empty view (the person's recent asks, else five tries).
+  The words go to `assistant.type()`: the same loop, server, policy and
+  conversation as a spoken ask (D147 to D149). Nothing plans; the launcher
+  hands nothing off.
+- **The view.** The launcher's panel becomes the conversation: the thread
+  above (the model on its first line; the person's words; Dashi's under
+  its mark, step lines, then words as they stream), the field at the
+  bottom. Spoken turns of the same conversation show too.
+- **Keys.** Return sends (or answers the line that waits); Esc closes the
+  launcher and the turn goes on; ❖Esc stops it (`launcher-stop-work`,
+  bound only while a turn works); ❖↩ keeps it working on its own: more
+  room (200 calls, 30 minutes), the bar's one indicator, a notification
+  with Show when it ends.
+- **Questions.** While the turn at work was typed, a critical step's yes
+  and an agent's question in words wait on one line in the thread
+  (`AssistantGate.confirm`, `.question`); otherwise the sheets and the
+  capsule, as before.
+- **The model** (D262): `agents.models[answerer].typed` / `.spoken`;
+  Claude Code `--model`, Codex `--model`, OpenCode `--model`, a key's
+  model, Ollama's model; the log line says `by=typing model="…"`.
+
 ## Agents in the launcher
 
 Local first (docs/betterments.html, "Agents in the launcher",
@@ -566,14 +996,21 @@ the keys). Tests: `test/agents-ask-*.test.ts`, `test/launcher-agents.test.tsx`.
   model, no credit left, busy, offline). Its key is the vault's token item
   `openai` for `api.openai.com`, else `OPENAI_API_KEY`, handled as Claude's
   is. No other network path, but a harness's own (plan mode).
-- **Asking.** An Ask row is added last, never selected for you, when an
-  answerer is chosen and the words read like a request (three or more
-  words, a verb first, or a "?"; not a sum the launcher answers), or after
-  ⇥ (a launcher-only rule, `Tab|ISO_Left_Tab` → `launcher-tab`). It says
+- **Asking.** An Ask row is added when an answerer is chosen and the words
+  read like a request (three or more words, a verb first, or a "?"; not a
+  sum the launcher answers), or after ⇥ (a launcher-only rule,
+  `Tab|ISO_Left_Tab` → `launcher-tab`). It leads and is selected, so Return
+  asks, for three words or more, a question, or a request that found nothing
+  here; two words with a verb first that did find something ("mute it") keep
+  their matches first and Ask last (D1132). Under a leading Ask the launcher
+  doesn't say "Nothing called …": the web's search is ❖↩ and the files' ⌥↩,
+  from the Ask row and on their own rows under it. It says
   where the words go ("Claude Code · your Claude subscription", "Codex ·
   your ChatGPT plan", "OpenCode · its own provider", "Local · stays on this
-  computer", "Claude · Anthropic, your key", "GPT · OpenAI, your key"). With nothing picked yet, ⇥ offers "Set up an agent…"; "None"
-  hides Ask. Only the typed words are sent, with the context chips the
+  computer", "Claude · Anthropic, your key", "GPT · OpenAI, your key"). With nothing picked yet, the Ask row says
+  so ("Dashi has no model yet · choose one in Settings"), and Return opens
+  Settings › Agents; it leads only where nothing here answered, or after ⇥.
+  "None" hides Ask. Only the typed words are sent, with the context chips the
   person left on (below, "Agents from the launcher"): after the words, the
   window in front ("The window in front is Notes (window w2)") and the
   selection; never the window's contents.
@@ -607,6 +1044,60 @@ the keys). Tests: `test/agents-ask-*.test.ts`, `test/launcher-agents.test.tsx`.
   not installed), or for a harness that isn't signed in, "Claude Code isn't
   signed in. Return opens Terminal to sign in with claude auth login."
   (Terminal can't be handed a command yet, so the row names it.)
+
+### The assistant, by voice
+
+What is said to Dashi is not planned first (decisions.md D147 to D150;
+`agents/assistant/`): it is done, in a loop, with the tools any agent has on
+`dashi-mcp`, all of them, the browser's included.
+
+- **One conversation while it is open** (`conversation.ts`): from the first
+  thing said until two minutes after Dashi's last word with nothing said,
+  or "that's all", "new topic", "forget that" (and their Spanish), ❖Esc, or
+  the lock. Everything said meanwhile continues it. Its exchanges are kept
+  in words in `$XDG_STATE_HOME/dashi/agents/conversations.jsonl`.
+- **Two ways to drive the tools, one server, one policy.** A harness the
+  person set up (Claude Code, Codex, OpenCode) runs in Dashi's sandbox as a
+  run from the launcher does, on the full server's socket, its scope named
+  for the conversation, `--resume` on every ask after the first, its stream
+  read as it is printed (`lib/harness.ts`). With a key (Claude) or a model on
+  this computer (Ollama), the shell runs the loop itself over a session of
+  the same server that has no socket (`lib/model-loop.ts`,
+  `agents/lib/server-local.ts`): the same `tools/list` and `tools/call`.
+  GPT has no loop yet and keeps plan mode.
+- **Consent** (`agents/lib/session/session-assistant.ts`): the assistant's
+  policy grants every scope, after one first-use sheet ("Always Allow" keeps
+  it; Settings › Agents' "Don't ask for these again" skips it). Reading and
+  ordinary calls run. A `destructive` tool with no sheet of its own
+  (`close_window`, `dismiss_notification`, `clear_notifications`,
+  `choose_menu_item`) waits for one yes or no, said or typed, on the
+  capsule's card ("Close the window “Terminal”?"). `force_quit_app`,
+  `trash_file`, the software requests, `read_clipboard_history`, sign-in and
+  payments keep their own sheets. A site new to the conversation is used
+  and said in the capsule's line; only the person keeps a site for good.
+  Work alone still skips the spoken yes for what it covers. Locked, nothing.
+- **Limits** (`lib/running.ts`): 25 calls and two minutes of its own time
+  an ask (the time a question, a sign-in or a hand-over waits on the person
+  is theirs). At the cap the next call is refused in words the model reads,
+  so it says where it got to; at the time, Dashi says it.
+- **Say, do, say**: the model says a line before its first call, each call
+  is the capsule's line in Dashi's words (`lib/steps.ts`), and the last
+  sentence says what happened. A settings change is followed by "Say undo
+  that to put it back", and "undo that" puts it back by rule. The steps are
+  in the launcher's history with their Undo.
+- **With every ask** (`context.ts`): after the words, what is in front and
+  its page, the selection, the time, the Desktop, and once a conversation
+  the installed apps and the names a transcript mishears.
+- **What it knows about you** (decisions.md D151): the text of
+  `~/.config/dashi/about-you.md` goes with a conversation's first ask.
+  "Remember that…" adds a line to it by rule; Settings › Your Dashi opens
+  the file.
+- **Stop**: ❖Esc, the capsule's square, or the Dashi key held. The harness
+  is stopped (its scope too), the task's connections are cut and no key or
+  button stays down. What was said so far stays in the conversation, marked
+  interrupted.
+- **Plan mode** is left only for GPT by voice, which has no loop yet
+  (D261): the launcher never plans, and "Ask before every step" is gone.
 
 ### Plan mode
 
@@ -654,11 +1145,19 @@ plan server and prints each CLI's output):
      prompt (Dashi's words first) on stdin as `-`; a follow-up is `exec …
      resume <thread_id> -`. Output: JSONL, `thread.started` (`thread_id`),
      `item.completed` (`agent_message`), `turn.failed`/`error`.
-   - OpenCode (from its docs; not yet run): `opencode run --format json
-     --agent dashi-plan [--session <id>] -- <prompt>` with its config in
+   - OpenCode (`agents/ask/harness/opencode.ts`, the one command line for
+     plan mode, hand-offs and the assistant; decisions.md D691): `opencode
+     run [--standalone --archived] --format json --agent dashi-plan
+     [--session <id>] -- <prompt>`, the two flags for OpenCode 2 (asked
+     `--version` before a turn, once per install): a private server inside
+     the sandbox, never the person's background service, and Dashi's turns
+     out of their session list. Its config in
      `OPENCODE_CONFIG_CONTENT`: the `dashi` server (`type: local`), tools
-     `{"*": false, "dashi_*": true}`, `permission` denying edits, shell and
-     fetches, and a `dashi-plan` agent with Dashi's prompt. Output: JSON
+     `{"*": false, "read": true, "dashi_*": true}` (`read`: OpenCode's free
+     models refuse a request without it, D694; it reaches only the turn's
+     empty folder), `permission` denying edits, shell, fetches and other
+     folders (`external_directory`), and a `dashi-plan` agent with Dashi's
+     prompt. Output: JSON
      events with `sessionID`, `text` parts, `error`.
 4. **The plan.** When the CLI ends, the recorded calls are the plan, shown
    and run exactly as any answerer's (one Return, `input-origin` checked,
@@ -747,17 +1246,15 @@ restarts"), `test/agents-mcp-relay.test.ts` (the bridge connecting again).
     --skip-git-repo-check --sandbox read-only --ignore-user-config` with the
     shell tool and web search off and `mcp_servers.dashi` approved, the
     prompt on stdin as `-`; a follow-up is `exec … resume <thread_id> -`.
-  - OpenCode (checked against opencode 1.19.5's `--help`; run in the VM with
-    no account, it makes its session with the `dashi-task` agent and its free
-    model's limit stops it, printing no JSON event and not exiting; never run
-    signed in): `opencode run --format json
-    --agent dashi-task [--session <id>] -- <prompt>`, its config in
-    `OPENCODE_CONFIG_CONTENT` (only `dashi_*` tools; edits, shell and
-    fetches denied).
+  - OpenCode (opencode.ts, as plan mode runs it; OpenCode 2 run end to end
+    in the VM, D691): `opencode run [--standalone --archived] --format json
+    --agent dashi-task [--model <m>] [--session <id>] -- <prompt>`, its config in
+    `OPENCODE_CONFIG_CONTENT` (only `dashi_*` tools and `read`; edits,
+    shell, fetches and other folders denied).
   A turn that prints no event for 30 s is stuck (`quiet.ts`): its card asks,
   in plain words from its errors and whether it is signed in, "OpenCode
-  isn't signed in" (with what to type in Terminal), "… is at its limit" or
-  "… isn't answering", with Sign In… (opens Terminal and stops the run) and
+  isn’t signed in" (with what to type in Terminal), "… is at its limit" or
+  "… isn’t answering", with Sign In… (opens Terminal and stops the run) and
   Keep Waiting (asks again 30 s later), the card's Stop under them. A run that ends with a
   sign-in or limit error says so the same way.
   Their events become steps (`stream.ts`): the session, each tool call in
@@ -769,42 +1266,61 @@ restarts"), `test/agents-mcp-relay.test.ts` (the bridge connecting again).
   a starburst for Claude Code, a knot of three links for Codex, a block in
   brackets for OpenCode, Dashi's drawings in one color (shiso), never the
   companies' artwork; any other harness gets the agents' sparkle. The done
-  notification's icon is the same mark on a shiso tile
-  (`shell/icons/claude-code.svg`, `codex.svg`, `opencode.svg`, and
-  `agents.svg` for the rest).
-- **The agent mark** (the approved design, 46-menu-bar.html option A;
-  `agents/mark.ts`, `agent-mark.tsx`). One mark in the menu bar for every
-  agent: the runs from the launcher and the agents connected from outside
-  (an MCP client, Claude on a phone over SSH) are one list
-  (`mergeAgents`; a run's own connection folds into its run, a connection
-  whose run ended stays while it is connected). Each agent's harness glyph
-  on a small disc, overlapping, up to three, then "+N" (a connection's
-  harness from its process's name or the name it claims, else the
-  sparkle). A ring turns round the lead disc while one works (still with
-  Reduce Motion). The red dot shows while any agent records or sees the
-  screen (`record_screen`, `screenshot`) or uses its own pointer and keys
+  notification's icon is the harness's own `.dashicon` (Mochi: a pen nib in
+  maroon, an open book in lavender, two brackets in teal on the squircle;
+  `shell/icons/claude-code.dashicon`, `codex.dashicon`, `opencode.dashicon`,
+  and `agents.dashicon` for the rest).
+- **Dashi's mark and the jobs** (0.9: the pill's second version, the `b-`
+  frames; `agent-mark.tsx`, `menubar/lib/bar-jobs.ts`,
+  `menubar/lib/job-capsule.tsx`, `agents/mark.ts`). The mark is always in
+  the menu bar, leading the status items; a click turns the bar's row into
+  the field, where a typed task goes to the launcher's assistant
+  (`menubar/field.ts`). Every job is a capsule beside the mark: a launcher
+  Ask task or a run from the launcher. An agent connected from outside (an
+  MCP client, Claude on a phone over SSH) is never a capsule, nor are its
+  calls: the mark is the one sign of them all, with the first one's glyph
+  beside the spark and, from two sessions, how many; a click there opens
+  the panel (decisions.md D138). `mergeAgents` makes runs and connections
+  one list, a run's own connection folded into its run, the sessions of
+  one agent one entry (D137). A connection is not an action: one that has
+  called no tool, or none for five minutes, and holds nothing (a call
+  running, a sheet, the screen seen or recorded, a Desktop of its own,
+  Work alone) is in no bar and has no row (`lib/session/session-quiet.ts`,
+  D136); listing the server's tools is not a call. A
+  capsule is a disc with a ring and who it is (the harness's glyph, else
+  the spark); the one whose step changed last also has its name and step
+  in words. The ring turns while it works (still with Reduce Motion). The
+  red dot on the mark shows while any agent records or sees the screen
+  (`record_screen`, `screenshot`) or uses its own pointer and keys
   (`click`, `drag`, `scroll`, `type_text`, `press_keys`), and for 3 s
-  after, or while the recorder records for an agent. At rest it has no
-  words: pointing at it shows "‹Name› · ‹what it's doing›". Only while one
-  needs the person is it an amber pill, "Waiting for you". An agent's
-  recording is the red dot, not a timer of its own; the person's own
-  recording keeps its timer pill, which a click stops (and an agent's
-  recording whose agent is already gone keeps the pill too: a recording is
-  never out of sight). Stopping an agent stops its recording.
-- **The panel**, from a click on the mark (380 wide): agents waiting on the
+  after, or while the recorder records for an agent. A job that needs the
+  person is amber and the mark counts them; the question is the card's
+  (the capsule piece), the bar only opens it. An agent's recording is the
+  red dot, not a timer of its own; the person's own recording keeps its
+  timer pill, which a click stops (and an agent's recording whose agent is
+  already gone keeps the pill too: a recording is never out of sight).
+  Stopping an agent stops its recording.
+- **The panel**, from a click on a job's capsule or on the agents' part of
+  the mark (380 wide): the launcher's
+  Ask tasks (their steps, Stop, the result, Undo), then agents waiting on the
   person first, then working, then connected, newest first, then runs that
   ended in the last hour. A run is its card: its words, harness, time,
   "step N of about M", its last three steps (never a transcript), Show (the
   whole log, `log.txt` beside its streams, in Text Editor) and Stop; while
   its connection watches, its tile has the red dot and an access chip
   ("Recording the screen"); a finished run stays an hour, with Undo for
-  each settings change it made. A connected agent is a row
+  each settings change it made. A connected agent is a row, one for all
+  its sessions ("claude · 3 sessions": the same program, the same name it
+  claims; `agents/lib/agent-groups.ts`), saying what the session that
+  waits, works, or called last does
   (`agents-panel/lib/agents-rows.tsx`): its glyph, its name, an access chip ("Recording the
   screen", "Seeing the screen", "Using its pointer", "Waiting for you",
   "Connected"), where it's from ("“claude-ai”, connected over SSH", "from
-  ~/.local/bin/claude") and Stop, which cuts it off as ⌃❖Esc does, with
-  the "Stopped …" note. The foot has "Stop all": every working run and
-  every connection.
+  ~/.local/bin/claude") and Stop, which cuts every session of it in sight
+  off as ⌃❖Esc does, with the "Stopped …" note. Connections that are quiet
+  are one line above the foot ("5 more connected, idle"); Settings ›
+  Agents lists each. The foot has "Stop all": every working run and
+  every connection, the quiet ones too.
 - **Questions in the panel.** A run's questions go on its card: a website
   (Allow, Always, Don't), which login (Allow for this task, Once, Other
   login… when there is more than one, Don't), a hand-over (do it, then Done), another permission, one
@@ -902,6 +1418,6 @@ its `case` in `runBinding`, and move its test to the registry.
 | `quit-app`, `hide-app`, `minimize-window`, `close-window`, `next-window` | `dashi://window/quit-app` and so on, on the focused window | `windows` |
 | `toggle-autohide` | `dashi://settings/desktop-dock/autohide` (exists: a toggle with no value switches) | `settings` |
 | `space-left`, `space-right`, `space-1`…`space-9`, `overview` | `dashi://space/left`, `dashi://space/3`, `dashi://dashi/overview` | a `spaces` source |
-| `volume-up`, `brightness-up`, `media-*`, `power-key` | `dashi://sound/volume-up` and so on | a `hardware` source |
+| `volume-up`, `brightness-up`, `media-*`, `trackpad-toggle` (`-on`, `-off`: the laptop's trackpad key), `power-key` | `dashi://sound/volume-up` and so on | a `hardware` source |
 | `launcher`, `switch-*`, `switcher-*`, `app-chord`, `app-erase` | stay names: they are the launcher and the switcher themselves, and `app-chord` and `app-erase` (❖⌫) are the app's own menu | |
 | `menu-bar` (⌃F2) | stays a name: it moves the keyboard into the bar (`menus/bar-keys.ts`), which means nothing from the launcher or a link | |

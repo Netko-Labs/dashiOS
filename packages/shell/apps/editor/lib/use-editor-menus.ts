@@ -2,12 +2,22 @@
  * The window's menu bar menus (menus.ts) and what each command does here.
  */
 
+import { useMemo, useSyncExternalStore } from "react";
 import { useAppMenus } from "../../kit/index.ts";
+import type { KeptDrafts } from "./drafts.ts";
 import { editorMenus } from "./menus.ts";
 import type { EditorModel } from "./model.ts";
 import type { EditorState } from "./state.ts";
 import type { EditorSheets } from "./use-editor-sheets.ts";
 import type { Selection } from "./use-selection.ts";
+
+/** The kept drafts no window holds (File › Open Drafts), and opening them one window each. */
+export interface Drafts {
+  kept: KeptDrafts;
+  open(): void;
+}
+
+const NO_DRAFTS = { subscribe: () => () => {}, getSnapshot: () => 0 };
 
 export function useEditorMenus({
   model,
@@ -15,6 +25,7 @@ export function useEditorMenus({
   selection,
   sheets,
   newWindow,
+  drafts,
   press,
   focusFind,
 }: {
@@ -23,6 +34,7 @@ export function useEditorMenus({
   selection: Selection;
   sheets: EditorSheets;
   newWindow: (files: readonly string[]) => void;
+  drafts?: Drafts | undefined;
   /** Types a chord into the window (GPUI's spelling, "ctrl-v"). */
   press: (keystroke: string) => void;
   /** Gives the keyboard to the Find field. */
@@ -30,10 +42,15 @@ export function useEditorMenus({
 }): void {
   const { find } = state;
   const { setSheet } = sheets;
+  // Versions are kept as the file is written over, which changes `saved`: looked up then, not on every keystroke.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `saved` stands for "a version may have been kept".
+  const hasVersions = useMemo(() => model.hasVersions, [model, state.path, state.saved]);
+  const keptDrafts = useSyncExternalStore((drafts?.kept ?? NO_DRAFTS).subscribe, (drafts?.kept ?? NO_DRAFTS).getSnapshot);
   const { menus, run } = editorMenus({
+    keptDrafts,
     hasFile: state.path !== null,
     pristine: model.isPristine,
-    hasVersions: state.path !== null,
+    hasVersions,
     canUndo: state.canUndo,
     canRedo: state.canRedo,
     hasSelection: selection.selection.start !== selection.selection.end,
@@ -42,10 +59,12 @@ export function useEditorMenus({
     hasMatches: find.matches.length > 0,
     monospace: state.prefs.monospace,
     lineNumbers: state.prefs.lineNumbers,
+    tabWidth: state.prefs.tabWidth,
     caseSensitive: find.caseSensitive,
     actions: {
       newWindow: () => newWindow([]),
       open: () => setSheet({ kind: "open" }),
+      openDrafts: () => drafts?.open(),
       close: sheets.requestClose,
       save: sheets.save,
       saveAs: () => setSheet({ kind: "save-as" }),
@@ -64,6 +83,7 @@ export function useEditorMenus({
       toggleCase: () => model.setCaseSensitive(!find.caseSensitive),
       toggleLineNumbers: () => model.setLineNumbers(!state.prefs.lineNumbers),
       toggleMonospace: () => model.setMonospace(!state.prefs.monospace),
+      tabWidth: (width) => model.setTabWidth(width),
       fontSize: (step) => model.stepFontSize(step),
     },
   });

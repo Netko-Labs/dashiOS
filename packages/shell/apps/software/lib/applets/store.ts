@@ -1,10 +1,10 @@
 /**
- * Menu bar applets, in Software: every catalog (Dashi's, checked against
+ * Menu bar applets, in Packages: every catalog (Dashi's, checked against
  * Dashi's key, and the ones the person added, each against its own),
  * merged into one list, what is installed, this machine, and getting,
  * updating, turning off, and removing them. Installs and removals run on
- * Software's one queue (the toolbar's activity says so); a failure is
- * Software's failure sheet. Every change starts from a click, and one that
+ * Packages' one queue (the toolbar's activity says so); a failure is
+ * Packages' failure sheet. Every change starts from a click, and one that
  * adds permissions waits for the consent sheet. Without a key for Dashi's
  * catalog (src/shared/applet-store/keys.ts) and no catalog added, nothing is
  * listed: Installed still lists what was added by hand. An applet a catalog
@@ -69,7 +69,7 @@ const EMPTY: AppletState = {
 /** Where an installed applet came from: by hand, a catalog in the list, or one since removed. */
 export type AppletOrigin = { kind: "local" } | { kind: "catalog"; source: CatalogSource } | { kind: "removed" };
 
-/** Software's queue and failure sheet, as the applets use them. */
+/** Packages' queue and failure sheet, as the applets use them. */
 export interface AppletJobs {
   enqueue(job: Job): boolean;
   fail(failure: Failure): void;
@@ -105,10 +105,11 @@ export class AppletStore {
     for (const listener of [...this.listeners]) listener();
   }
 
-  /** Reads the applets folder again (after a change, or a look). */
+  /** Reads the applets folder again (after a change here or elsewhere, or a look); the list is merged again over the catalogs already read. */
   readInstalled(): void {
     const { applets, unreadable } = this.installer.scan();
-    this.set({ installed: applets, unreadable });
+    const { index, catalogs } = this.state;
+    this.set({ installed: applets, unreadable, ...(index ? { index: { applets: mergeCatalogs(catalogs, applets, this.catalogs.dashiUrl) } } : {}) });
   }
 
   /** Loads every catalog (and applies each one's kill switch to what came from it), what is installed, and this machine. */

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { createHash, generateKeyPairSync, verify } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { HOST } from "../browser-extension/src/host-name.ts";
 import { crc32, crx3, extensionId, idFromManifestKey, isExtensionId, publicDer, updateManifest, zip } from "../src/browser/crx.ts";
@@ -28,13 +28,25 @@ describe("the extension's id is pinned", () => {
 
   test("the policy force-installs that extension from Dashi's update manifest", () => {
     const policy = readJson("spin/dashi-helium/etc/chromium/policies/managed/dashi.json") as {
-      ExtensionSettings: Record<string, Record<string, string>>;
+      ExtensionSettings: Record<string, Record<string, string | boolean>>;
     };
     expect(Object.keys(policy.ExtensionSettings)).toEqual([EXTENSION_ID]);
     expect(policy.ExtensionSettings[EXTENSION_ID]).toMatchObject({
       installation_mode: "force_installed",
       update_url: "file:///usr/share/dashi/browser/updates.xml",
     });
+  });
+
+  // Chromium asks a policy's update_url only for the first install; after it, an extension with no update_url of its
+  // own is looked for in the web store, so a profile kept its first version for ever (decisions.md D117).
+  // No `minimum_version_required`: with it Helium 0.9's start on a profile that held an older extension stopped with
+  // SIGTRAP, every time (decisions.md D123).
+  test("the policy's update manifest is asked for updates too, and no minimum version is set", () => {
+    const policy = readJson("spin/dashi-helium/etc/chromium/policies/managed/dashi.json") as {
+      ExtensionSettings: Record<string, Record<string, string | boolean>>;
+    };
+    expect(policy.ExtensionSettings[EXTENSION_ID]).toMatchObject({ override_update_url: true });
+    expect(policy.ExtensionSettings[EXTENSION_ID]).not.toHaveProperty("minimum_version_required");
   });
 
   test("the host serves only the pinned extension", () => {
@@ -46,7 +58,15 @@ describe("the extension's id is pinned", () => {
   });
 
   test("no private key is in the extension's folder", () => {
-    for (const file of ["manifest.json"]) expect(readFileSync(join(repo, "packages/shell/browser-extension", file), "utf8")).not.toContain("PRIVATE KEY");
+    const folder = join(repo, "packages/shell/browser-extension");
+    const files = readdirSync(folder, { recursive: true, encoding: "utf8" }).filter((file) => !file.split("/").includes("node_modules"));
+    expect(files).toContain("manifest.json");
+    for (const file of files) {
+      const path = join(folder, file);
+      if (!statSync(path).isFile()) continue;
+      expect(file).not.toMatch(/\.(pem|key)$/);
+      expect(readFileSync(path, "utf8"), file).not.toContain("PRIVATE KEY");
+    }
   });
 });
 

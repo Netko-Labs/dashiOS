@@ -70,8 +70,8 @@ impl Canvas {
         }
     }
 
-    /// A filled, anti-aliased circle.
-    /// A rounded rectangle centered on (cx, cy), antialiased.
+    /// A rounded rectangle centered on (cx, cy), antialiased (a circle when
+    /// it is square and its radius half its side).
     pub(crate) fn rounded_rect(
         &mut self,
         cx: f32,
@@ -80,6 +80,42 @@ impl Canvas {
         height: f32,
         radius: f32,
         color: Rgba,
+    ) {
+        self.rounded(cx, cy, width, height, radius, color, None);
+    }
+
+    /// The inner `stroke` of a rounded rectangle's edge, antialiased: a
+    /// hairline round a shape drawn with `rounded_rect`.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "a shape's center, size and radius, its stroke and colour"
+    )]
+    pub(crate) fn rounded_ring(
+        &mut self,
+        cx: f32,
+        cy: f32,
+        width: f32,
+        height: f32,
+        radius: f32,
+        stroke: f32,
+        color: Rgba,
+    ) {
+        self.rounded(cx, cy, width, height, radius, color, Some(stroke));
+    }
+
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "a shape's center, size and radius, its colour and a stroke"
+    )]
+    fn rounded(
+        &mut self,
+        cx: f32,
+        cy: f32,
+        width: f32,
+        height: f32,
+        radius: f32,
+        color: Rgba,
+        stroke: Option<f32>,
     ) {
         let (hw, hh) = (width / 2.0, height / 2.0);
         let radius = radius.min(hw).min(hh);
@@ -98,6 +134,30 @@ impl Canvas {
                 let qy = (y as f32 + 0.5 - cy).abs() - (hh - radius);
                 let outside = (qx.max(0.0).powi(2) + qy.max(0.0).powi(2)).sqrt();
                 let distance = outside + qx.max(qy).min(0.0) - radius;
+                // A ring: the band `stroke` wide just inside the edge.
+                let distance = stroke.map_or(distance, |stroke| {
+                    (distance + stroke / 2.0).abs() - stroke / 2.0
+                });
+                self.blend(x, y, color, (0.5 - distance).clamp(0.0, 1.0));
+            }
+        }
+    }
+
+    /// A straight line from (x0, y0) to (x1, y1), `width` wide with round
+    /// caps, antialiased: a glyph's stroke (the × on close).
+    pub(crate) fn line(&mut self, from: (f32, f32), to: (f32, f32), width: f32, color: Rgba) {
+        let half = width / 2.0;
+        let (dx, dy) = (to.0 - from.0, to.1 - from.1);
+        let length = (dx * dx + dy * dy).max(f32::EPSILON);
+        let (left, right) = (from.0.min(to.0) - half - 1.0, from.0.max(to.0) + half + 1.0);
+        let (top, bottom) = (from.1.min(to.1) - half - 1.0, from.1.max(to.1) + half + 1.0);
+        for y in top.floor() as i32..=bottom.ceil() as i32 {
+            for x in left.floor() as i32..=right.ceil() as i32 {
+                let (px, py) = (x as f32 + 0.5, y as f32 + 0.5);
+                // The distance to the segment: to its nearest point.
+                let t = (((px - from.0) * dx + (py - from.1) * dy) / length).clamp(0.0, 1.0);
+                let (nx, ny) = (from.0 + t * dx, from.1 + t * dy);
+                let distance = ((px - nx).powi(2) + (py - ny).powi(2)).sqrt() - half;
                 self.blend(x, y, color, (0.5 - distance).clamp(0.0, 1.0));
             }
         }
@@ -124,6 +184,24 @@ mod tests {
             [0xec, 0xec, 0xec, 255],
             "the bottom corners are square"
         );
+    }
+
+    #[test]
+    fn a_ring_is_a_hairline_inside_the_edge_and_clear_in_the_middle() {
+        let mut canvas = Canvas::new(40, 24);
+        canvas.rounded_ring(20.0, 12.0, 36.0, 20.0, 10.0, 1.0, Rgba(0, 0, 255, 255));
+        assert_eq!(pixel(&canvas, 20, 12), [0, 0, 0, 0], "clear inside");
+        assert_eq!(pixel(&canvas, 20, 2)[2], 255, "the top edge's band");
+        assert_eq!(pixel(&canvas, 20, 0), [0, 0, 0, 0], "nothing outside");
+    }
+
+    #[test]
+    fn a_line_covers_its_segment_and_rounds_its_ends() {
+        let mut canvas = Canvas::new(20, 20);
+        canvas.line((4.0, 10.0), (16.0, 10.0), 2.0, Rgba(255, 255, 255, 255));
+        assert_eq!(pixel(&canvas, 10, 9), [255, 255, 255, 255]);
+        assert_eq!(pixel(&canvas, 10, 13), [0, 0, 0, 0], "beside it is clear");
+        assert_eq!(pixel(&canvas, 1, 9), [0, 0, 0, 0], "past its round cap");
     }
 
     #[test]

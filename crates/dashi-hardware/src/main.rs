@@ -3,9 +3,11 @@
 //! for testing on real hardware and against a `--sysfs-root` fake tree.
 
 mod cli;
+mod ddc;
 mod fans;
 mod knobs;
 mod machine;
+mod mice;
 mod model;
 mod serve;
 mod slash;

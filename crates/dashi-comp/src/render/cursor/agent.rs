@@ -1,5 +1,6 @@
-//! The agent's pointer: a violet arrow with the agent's name in a pill, drawn
-//! while an agent acts on the person's seat.
+//! The agent's pointer: a mauve arrow with the agent's name in a pill, drawn
+//! while an agent acts on the person's seat (the agents' colour, docs/design.html
+//! CO-3: mauve's Light tone, white words 6.46:1 on it in either mode).
 
 use smithay::{
     backend::{allocator::Fourcc, renderer::element::memory::MemoryRenderBuffer},
@@ -25,7 +26,7 @@ const ARROW: [(f32, f32); 7] = [
     (6.7, 11.9),
     (11.8, 11.9),
 ];
-const VIOLET: Rgba = Rgba(0x7c, 0x3a, 0xed, 255);
+const MAUVE: Rgba = Rgba(0x8b, 0x00, 0xe7, 255);
 /// The white edge around the arrow, in points.
 const EDGE: f32 = 1.3;
 /// Samples per pixel side.
@@ -72,7 +73,7 @@ fn rounded_cover(x: f32, y: f32, rect: (f32, f32, f32, f32), radius: f32, s: f32
     (0.5 - outside * s).clamp(0.0, 1.0)
 }
 
-/// The agent's pointer: a violet arrow with a white edge and a soft shadow,
+/// The agent's pointer: a mauve arrow with a white edge and a soft shadow,
 /// and the agent's name in a pill below and to the right of it, clear of the tip.
 pub(crate) fn agent_pointer(label: &str, scale: i32, text: &mut Text) -> MemoryRenderBuffer {
     let s = scale.max(1) as f32;
@@ -96,7 +97,7 @@ pub(crate) fn agent_pointer(label: &str, scale: i32, text: &mut Text) -> MemoryR
     )
 }
 
-/// The arrow (shadow, white edge, violet fill) and the name's empty pill, `s` pixels a point.
+/// The arrow (shadow, white edge, mauve fill) and the name's empty pill, `s` pixels a point.
 fn paint_arrow_and_pill(canvas: &mut Canvas, pill: (f32, f32, f32, f32), s: f32) {
     let tip = AGENT_TIP as f32;
     let sample = |x: i32, y: i32, i: i32, j: i32| {
@@ -128,7 +129,7 @@ fn paint_arrow_and_pill(canvas: &mut Canvas, pill: (f32, f32, f32, f32), s: f32)
             }
             canvas.blend(x, y, Rgba(0, 0, 0, 255), 0.22 * shadow / per_pixel);
             canvas.blend(x, y, Rgba::hex(0xffffff), edge / per_pixel);
-            canvas.blend(x, y, VIOLET, fill / per_pixel);
+            canvas.blend(x, y, MAUVE, fill / per_pixel);
             // The name's pill, with a faint shadow under it.
             let (cx, cy) = ((x as f32 + 0.5) / s, (y as f32 + 0.5) / s);
             let shade = (pill.0, pill.1 + 1.0, pill.2, pill.3);
@@ -138,7 +139,7 @@ fn paint_arrow_and_pill(canvas: &mut Canvas, pill: (f32, f32, f32, f32), s: f32)
                 Rgba(0, 0, 0, 255),
                 0.18 * rounded_cover(cx, cy, shade, pill.3 / 2.0, s),
             );
-            canvas.blend(x, y, VIOLET, rounded_cover(cx, cy, pill, pill.3 / 2.0, s));
+            canvas.blend(x, y, MAUVE, rounded_cover(cx, cy, pill, pill.3 / 2.0, s));
         }
     }
 }

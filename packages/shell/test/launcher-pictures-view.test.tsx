@@ -7,8 +7,8 @@ import type { LauncherWindow } from "../src/launcher/lib/items.ts";
 import { PICTURES_SETTLE_MS, PictureSender } from "../src/launcher/lib/picture-sender.ts";
 import type { PictureRect } from "../src/launcher/pictures.ts";
 import type { WorldSnapshot } from "../src/launcher/world.ts";
-import { app, mount, settle, unmountLauncher } from "./launcher-harness.tsx";
-import { fakeClockEachTest } from "./support/time.ts";
+import { app, mount, unmountLauncher } from "./launcher-harness.tsx";
+import { fakeClockEachTest, settle } from "./support/time.ts";
 
 fakeClockEachTest();
 
@@ -128,7 +128,8 @@ test("at the largest text size the rows grow with their type", async () => {
   const big = await mount({ entries: [FILES, app("Firefox")] });
   await big.type("f");
   expect(big.tree()).toContain('"height":60');
-  expect(big.tree()).toContain('"size":26');
+  // The field's 17 at 1.5, to the half point (typeAt, TY-3).
+  expect(big.tree()).toContain('"size":25.5');
 });
 
 test("pictures already shown hide the moment their frames move, and show again once the frames hold still", () => {

@@ -8,12 +8,14 @@
  * button, which stops an agent's too); an agent's record_screen leaves the
  * toolbar opening as ever (start.ts), and Record then says "An agent is
  * recording the screen" in the toolbar instead of closing it on nothing.
+ * It is regular glass, radius 14 (DE-4, GL-6): a capture's area is never
+ * glass, but the toolbar is never in the picture (decisions.md D815).
  */
 
-import { useColors } from "@dashi/ui";
-import { Svg, Text, TextInput, View } from "@mirinjs/metal";
+import { Button, type Choice, Frosted, GlyphButton, Segmented, SHEET_RADIUS, SPACE, TYPE, useColors } from "@dashi/ui";
+import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
-import type { OpenOverlay, OverlayHandle } from "../../overlay.tsx";
+import { KeyCatcher, type OpenOverlay, type OverlayHandle } from "../../overlay.tsx";
 import { CLOSE, CAPTURE_GLYPHS as GLYPHS, MICROPHONE } from "../glyphs.ts";
 import type { CaptureMode } from "../types.ts";
 
@@ -36,13 +38,22 @@ const TITLES: Record<CaptureMode, string> = {
 
 export const isRecording = (mode: CaptureMode): boolean => mode === "record-screen" || mode === "record-area";
 
+/** The toolbar's row, and a divider's height in it. */
 const WIDTH = 600;
 const HEIGHT = 48;
+const DIVIDER = 22;
 
 export interface ToolbarChoice {
   mode: CaptureMode;
   microphone: boolean;
 }
+
+/** The five modes, one pick (UI-2): glyph segments named by what they capture. */
+const MODES: ReadonlyArray<Choice<CaptureMode>> = (["screen", "window", "area", "record-screen", "record-area"] as const).map((mode) => ({
+  value: mode,
+  label: TITLES[mode],
+  glyph: GLYPHS[mode],
+}));
 
 function Toolbar({
   initial,
@@ -67,75 +78,43 @@ function Toolbar({
     setNotice(null);
     setMode(next);
   };
-  const button = (key: string, chosen: boolean, glyph: string, onPress: () => void, testID: string) => (
-    <View
-      key={key}
-      testID={testID}
-      onPress={onPress}
-      style={{
-        width: 34,
-        height: 30,
-        borderRadius: 7,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: chosen ? colors.selection : "#00000000",
-        hoverBackgroundColor: chosen ? colors.selection : colors.button,
-      }}
-    >
-      <Svg markup={glyph} size={18} color={chosen ? "#ffffff" : colors.text} />
-    </View>
+  const divider = (key: string) => (
+    <View key={key} style={{ width: 1, height: DIVIDER, backgroundColor: colors.separator, marginLeft: SPACE.xs, marginRight: SPACE.xs }} />
   );
-  const divider = (key: string) => <View key={key} style={{ width: 1, height: 22, backgroundColor: colors.separator, marginLeft: 4, marginRight: 4 }} />;
   return (
-    <View
+    <Frosted
+      level="regular"
       testID="capture-toolbar"
       style={{
         width: WIDTH,
         height: HEIGHT,
         flexDirection: "row",
         alignItems: "center",
-        gap: 2,
-        paddingHorizontal: 8,
-        borderRadius: 12,
-        backgroundColor: colors.menu,
-        borderWidth: 1,
-        borderColor: colors.separator,
+        gap: SPACE.xxs,
+        paddingHorizontal: SPACE.m,
+        borderRadius: SHEET_RADIUS,
       }}
     >
-      {/* Keys reach Metal only through a focused text input. */}
-      <View style={{ position: "absolute", left: 0, top: 0, width: 1, height: 1, opacity: 0, overflow: "hidden" }}>
-        <TextInput
-          value=""
-          autoFocus
-          onSubmitEditing={go}
-          onKeyPress={(key) => {
-            if (key === "Escape") onDone(null);
-          }}
-          style={{ width: 1, height: 1, backgroundColor: "#00000000" }}
-        />
-      </View>
-      {button("close", false, CLOSE, () => onDone(null), "capture-toolbar:close")}
+      <KeyCatcher onKey={(key) => key === "Escape" && onDone(null)} onSubmit={go} />
+      <GlyphButton testID="capture-toolbar:close" glyph={CLOSE} label="Close" onPress={() => onDone(null)} />
       {divider("d1")}
-      {(["screen", "window", "area"] as const).map((each) => button(each, mode === each, GLYPHS[each], () => choose(each), `capture-toolbar:${each}`))}
+      <Segmented testID="capture-toolbar-mode" options={MODES} value={mode} onChange={choose} />
       {divider("d2")}
-      {(["record-screen", "record-area"] as const).map((each) => button(each, mode === each, GLYPHS[each], () => choose(each), `capture-toolbar:${each}`))}
-      {divider("d3")}
-      <View style={{ opacity: isRecording(mode) ? 1 : 0.35 }}>
-        {button("microphone", microphone && isRecording(mode), MICROPHONE, () => isRecording(mode) && setMicrophone(!microphone), "capture-toolbar:microphone")}
-      </View>
-      <View testID="capture-toolbar:title" style={{ flex: 1, minWidth: 0, marginLeft: 6 }}>
-        <Text numberOfLines={1} style={{ fontSize: 11.5, color: notice ? colors.text : colors.textMuted }}>
+      <GlyphButton
+        testID="capture-toolbar:microphone"
+        glyph={MICROPHONE}
+        label="Record with the microphone"
+        on={microphone && isRecording(mode)}
+        disabled={!isRecording(mode)}
+        onPress={() => setMicrophone(!microphone)}
+      />
+      <View testID="capture-toolbar:title" style={{ flex: 1, minWidth: 0, marginLeft: SPACE.s }}>
+        <Text numberOfLines={1} style={{ fontSize: TYPE.caption.size, color: notice ? colors.text : colors.textMuted }}>
           {notice ?? (isRecording(mode) ? `${TITLES[mode]}${microphone ? ", with sound" : ""}` : TITLES[mode])}
         </Text>
       </View>
-      <View
-        testID="capture-toolbar:go"
-        onPress={go}
-        style={{ height: 30, paddingHorizontal: 14, borderRadius: 7, justifyContent: "center", backgroundColor: colors.selection }}
-      >
-        <Text style={{ fontSize: 13, fontWeight: "semibold", color: "#ffffff" }}>{ACTION[mode]}</Text>
-      </View>
-    </View>
+      <Button testID="capture-toolbar:go" label={ACTION[mode]} primary onPress={go} />
+    </Frosted>
   );
 }
 

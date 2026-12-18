@@ -1,6 +1,6 @@
 //! Wallpapers and pictures: checked, then shown or cleared.
 
-use std::{io::BufRead, process::Command};
+use std::{io::BufRead, path::Path};
 
 use serde_json::{Value, json};
 
@@ -44,29 +44,12 @@ fn wallpapers_are_checked_then_shown() {
             .unwrap()
             .contains("absolute")
     );
+    // Dashi's gradient and the live shaders are gone (decisions.md D847): their requests are refused.
     assert!(
-        ipc.request("wallpaper", json!({ "gradient": true, "mode": "tile" }))["error"].is_string()
+        ipc.request("wallpaper", json!({ "gradient": true, "mode": "fill" }))["error"].is_string()
     );
-    assert!(
-        ipc.request("wallpaper", json!({ "shader": "plasma", "fps": 30 }))["error"].is_string()
-    );
-
-    assert_eq!(
-        ipc.request("wallpaper", json!({ "gradient": true, "mode": "fill" }))["result"],
-        json!({})
-    );
-    assert_eq!(
-        wallpaper_event(&mut ipc),
-        json!({ "event": "wallpaper", "path": null, "ok": true })
-    );
-    assert_eq!(
-        ipc.request(
-            "wallpaper",
-            json!({ "shader": "tide", "fps": 30, "mode": "fill" })
-        )["result"],
-        json!({})
-    );
-    assert_eq!(wallpaper_event(&mut ipc)["ok"], true);
+    assert!(ipc.request("wallpaper", json!({ "shader": "tide", "fps": 30 }))["error"].is_string());
+    assert!(ipc.request("wallpaper", json!({ "mode": "fill" }))["error"].is_string());
     assert_eq!(
         ipc.request("wallpaper", json!({ "paused": true }))["result"],
         json!({})
@@ -89,32 +72,22 @@ fn wallpapers_are_checked_then_shown() {
         wallpaper_event(&mut ipc),
         json!({ "event": "wallpaper", "path": picture, "ok": true })
     );
+    // A photo by night: dimmed by a fifth as it decodes; more than 0.9 is refused.
+    let dim = json!({ "path": picture, "mode": "fill", "dim": 0.2 });
+    assert_eq!(ipc.request("wallpaper", dim)["result"], json!({}));
+    assert_eq!(
+        wallpaper_event(&mut ipc),
+        json!({ "event": "wallpaper", "path": picture, "ok": true })
+    );
+    let dark = json!({ "path": picture, "dim": 1 });
+    assert!(ipc.request("wallpaper", dark)["error"].is_string());
 }
 
 #[test]
 fn a_video_plays_as_the_wallpaper() {
     let compositor = Compositor::start(&[]);
-    let video = compositor.dir.path().join("loop.webm");
-    let made = Command::new("gst-launch-1.0")
-        .args([
-            "-q",
-            "videotestsrc",
-            "num-buffers=20",
-            "!",
-            "video/x-raw,width=320,height=180",
-            "!",
-            "vp8enc",
-            "!",
-            "webmmux",
-            "!",
-            "filesink",
-        ])
-        .arg(format!("location={}", video.display()))
-        .status();
-    if !made.is_ok_and(|status| status.success()) {
-        eprintln!("skipping: gst-launch-1.0 with vp8enc is not here to make a test video");
-        return;
-    }
+    // A clip made once and kept (tests/fixtures/README.md), so the test needs no encoder and never skips.
+    let video = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/loop.webm");
     let mut ipc = compositor.connect();
     assert_eq!(ipc.request("subscribe", json!({}))["result"], json!({}));
     assert_eq!(

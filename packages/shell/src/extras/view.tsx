@@ -6,15 +6,38 @@
  * that asks for attention gets a dot, as a Dock icon does.
  */
 
-import { useColors } from "@dashi/ui";
-import { type Bounds, Image, Svg, Text, View } from "@mirinjs/metal";
+import { CLEAR, Picture, pill, RADIUS, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { type Bounds, Svg, Text, View } from "@mirinjs/metal";
 import { useRef } from "react";
+import { barWashes } from "../shared/glass/index.ts";
 import type { MenuBarExtra } from "./types.ts";
+
+/** Nothing to draw (an icon no theme has, a file the host cannot draw): the name's first letter, so it can still be found and clicked. */
+function Letter({ title }: { title: string }) {
+  const colors = useColors();
+  return (
+    <View
+      style={{
+        width: SIZE,
+        height: SIZE,
+        borderRadius: RADIUS.check,
+        borderWidth: 1.5,
+        borderColor: colors.text,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Text style={{ fontSize: TYPE.caption.size, fontWeight: WEIGHT.bold, color: colors.text }}>{[...title][0]?.toUpperCase() ?? "?"}</Text>
+    </View>
+  );
+}
 
 /** The picture's size in the bar: the status glyphs' own. */
 const SIZE = 16;
 /** A tile in "…"'s row. */
 export const TILE = 36;
+/** The signs on a row: the DEV badge's height (the panel's micro words on their line) and the attention dot. */
+const SIGN = { badge: TYPE.panel.micro.line, dot: 6 } as const;
 
 export interface ExtraItemProps {
   extra: MenuBarExtra;
@@ -32,6 +55,7 @@ export interface ExtraItemProps {
 
 export function ExtraItem({ extra, open, onMenu, onActivate, tile = false, accessible = false }: ExtraItemProps) {
   const colors = useColors();
+  const washes = barWashes(colors.text);
   // Events carry the pill's bounds; the last layout stands in for one that does not.
   const laid = useRef<Bounds | null>(null);
   const boxOf = (bounds?: Bounds): Bounds => bounds ?? laid.current ?? { x: 0, y: 0, width: 0, height: 0 };
@@ -52,29 +76,26 @@ export function ExtraItem({ extra, open, onMenu, onActivate, tile = false, acces
       style={{
         height: tile ? TILE : 22,
         ...(tile ? { minWidth: TILE } : {}),
-        paddingLeft: tile ? 9 : 7,
-        paddingRight: tile ? 9 : 7,
+        paddingLeft: tile ? SPACE.m : SPACE.s,
+        paddingRight: tile ? SPACE.m : SPACE.s,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
-        gap: 5,
-        borderRadius: tile ? 12 : 5,
+        gap: SPACE.xs,
+        borderRadius: tile ? RADIUS.sheet : RADIUS.row,
         position: "relative",
-        backgroundColor: open ? colors.switcherSelection : tile ? colors.button : "#00000000",
+        backgroundColor: open ? washes.open : tile ? colors.button : CLEAR,
+        hoverBackgroundColor: open ? washes.open : tile ? colors.tileHover : washes.hover,
       }}
     >
       {extra.icon?.kind === "glyph" && <Svg markup={extra.icon.markup} size={SIZE} color={colors.text} />}
-      {extra.icon?.kind === "image" && <Image source={extra.icon.path} style={{ width: SIZE, height: SIZE }} />}
-      {extra.icon === null && extra.label === undefined && (
-        // Nothing to draw (an icon no theme has): its name's first letter, so it can still be found and clicked.
-        <View
-          style={{ width: SIZE, height: SIZE, borderRadius: 4, borderWidth: 1.5, borderColor: colors.text, alignItems: "center", justifyContent: "center" }}
-        >
-          <Text style={{ fontSize: 10, fontWeight: "bold", color: colors.text }}>{[...extra.title][0]?.toUpperCase() ?? "?"}</Text>
-        </View>
+      {extra.icon?.kind === "image" && (
+        // A file the host cannot draw: the letter, unless a label already says what this is.
+        <Picture source={extra.icon.path} style={{ width: SIZE, height: SIZE }} fallback={extra.label === undefined ? <Letter title={extra.title} /> : null} />
       )}
+      {extra.icon === null && extra.label === undefined && <Letter title={extra.title} />}
       {extra.label !== undefined && (
-        <Text numberOfLines={1} style={{ fontSize: 12, color: colors.text }}>
+        <Text numberOfLines={1} style={{ fontSize: TYPE.secondary.size, color: colors.text }}>
           {extra.label}
         </Text>
       )}
@@ -82,15 +103,31 @@ export function ExtraItem({ extra, open, onMenu, onActivate, tile = false, acces
         // `dashi-applet dev`: a developer's applet, not one installed from the store.
         <View
           testID={`extra-dev:${extra.key}`}
-          style={{ height: 12, paddingLeft: 3, paddingRight: 3, borderRadius: 3, borderWidth: 1, borderColor: colors.textMuted, justifyContent: "center" }}
+          style={{
+            height: SIGN.badge,
+            paddingLeft: SPACE.xxs,
+            paddingRight: SPACE.xxs,
+            borderRadius: RADIUS.thumb,
+            borderWidth: 1,
+            borderColor: colors.textMuted,
+            justifyContent: "center",
+          }}
         >
-          <Text style={{ fontSize: 8, fontWeight: "bold", color: colors.textMuted }}>DEV</Text>
+          <Text style={{ fontSize: TYPE.panel.micro.size, fontWeight: WEIGHT.bold, color: colors.textMuted }}>DEV</Text>
         </View>
       )}
       {extra.attention && (
         <View
           testID={`extra-attention:${extra.key}`}
-          style={{ position: "absolute", top: 2, right: 3, width: 6, height: 6, borderRadius: 3, backgroundColor: colors.critical }}
+          style={{
+            position: "absolute",
+            top: 2,
+            right: 3,
+            width: SIGN.dot,
+            height: SIGN.dot,
+            borderRadius: pill(SIGN.dot),
+            backgroundColor: colors.attentionMark,
+          }}
         />
       )}
     </View>

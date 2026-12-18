@@ -16,17 +16,20 @@
  */
 
 import { type Bounds, Svg, View } from "@mirinjs/metal";
+import { fractionAt, fractionOf, nearestIndex, type SliderRange, valueAt } from "@mirinjs/metal-ui/behaviors";
 import { useEffect, useRef, useState } from "react";
 import { useControlState } from "./control-state.tsx";
-import { fractionAt, fractionOf, keyValues, knobLeft, nearestIndex, type SliderRange, UNIT_RANGE, valueAt } from "./slider-math.ts";
+import { keyValues, knobLeft, notchLabel, UNIT_RANGE } from "./slider-math.ts";
 import { StepKeys } from "./step-keys.tsx";
-import { lightColors, useColors } from "./theme/index.ts";
+import { KNOB as KNOB_INK, lightColors, SHADOW, useColors } from "./theme/index.ts";
 
 /** A setting's slider: the knob, and the track it runs on. */
 const KNOB = 18;
 const TRACK = 4;
 /** Control Center's: the bar is as tall as its round end. */
 const BAR = 28;
+/** The glyph in its round end, centred there. */
+const GLYPH = 14;
 /** A drag that stops moving for this long is committed, in case the release never arrives. */
 const SETTLE_MS = 300;
 /** A press on the bar's key stop this soon after the pointer let go is the click that ended a drag, not a key. */
@@ -66,10 +69,11 @@ function PlainBar({ height, width, left }: { height: number; width: number; left
           width: left + KNOB / 2,
           height: TRACK,
           borderRadius: TRACK / 2,
-          backgroundColor: colors.selection,
+          // The filled part is a line in the accent (CO-10): its ink by day, its Dark tone by night.
+          backgroundColor: colors.accentInk,
         }}
       />
-      <View style={{ position: "absolute", left, top: 2, width: KNOB, height: KNOB, borderRadius: KNOB / 2, backgroundColor: "#ffffff", shadow: "sm" }} />
+      <View style={{ position: "absolute", left, top: 2, width: KNOB, height: KNOB, borderRadius: KNOB / 2, backgroundColor: KNOB_INK, shadow: SHADOW.sm }} />
     </>
   );
 }
@@ -84,14 +88,14 @@ function GlyphBar({ glyph, width, left }: { glyph: string; width: number; left: 
           width: left + BAR,
           height: BAR,
           borderRadius: BAR / 2,
-          backgroundColor: "#ffffff",
+          backgroundColor: KNOB_INK,
           flexDirection: "row",
           alignItems: "center",
-          paddingLeft: 7,
+          paddingLeft: (BAR - GLYPH) / 2,
         }}
       >
         {/* Ink on the white fill in both modes. */}
-        <Svg markup={glyph} size={14} color={lightColors.text} />
+        <Svg markup={glyph} size={GLYPH} color={lightColors.text} />
       </View>
     </View>
   );
@@ -149,7 +153,7 @@ export function Slider({ value, range = UNIT_RANGE, width = 220, testID, onChang
       {!disabled && (
         <StepKeys
           testID={testID}
-          labels={notches.map(String)}
+          labels={notches.map((notch) => notchLabel(notch, range))}
           index={nearestIndex(notches, shown)}
           onStep={(at) => {
             const next = notches[at];

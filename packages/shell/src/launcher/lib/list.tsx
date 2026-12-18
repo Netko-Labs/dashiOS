@@ -1,8 +1,8 @@
 /**
  * The launcher's list under the field (launcher.tsx), as each mode draws it:
  * the search's sections (a window at a time, a row's windows' pictures under
- * it), a row's action list, the alias and shortcut rows, a plan, the grants
- * card, a run being written to.
+ * it), a row's action list, the alias and shortcut rows. The conversation is
+ * drawn by lib/talk/view.tsx.
  */
 
 import type { Palette } from "@dashi/ui";
@@ -14,15 +14,17 @@ import type { LauncherProps } from "../props.ts";
 import type { Row } from "../row-model.ts";
 import type { Section } from "../sections.ts";
 import { withStop } from "./agents/agent-rows.ts";
-import { runRow } from "./agents/handoff-rows.ts";
-import { chosenContext, GrantsCard } from "./agents/handoff-views.tsx";
-import { PlanList, stepAct } from "./agents/plan-view.tsx";
 import type { LauncherKeys } from "./commands.ts";
+import { DetailBody } from "./detail-view.tsx";
+import { FormBody } from "./form-view.tsx";
 import { type Measures, PANEL } from "./measures.ts";
 import type { ModeLists } from "./mode.ts";
+import { PreviewColumn } from "./preview-view.tsx";
+import { COLUMN_MOST, detailColumn } from "./row-column.ts";
 import { nameIndent, ReservedRows, ResultRow, SectionHead } from "./row-view.tsx";
 import { keepInView, wheelSteps } from "./selection.ts";
 import type { LauncherState, Search } from "./state.ts";
+import { GRID_LINE_ROWS, GridCells } from "./tree-view.tsx";
 import type { Acts } from "./use-acts.ts";
 import { WindowStrip } from "./window-strip.tsx";
 
@@ -32,6 +34,19 @@ export function drawnSections(s: LauncherState, search: Search, m: Measures): { 
   const drawn = (section: Section): Row[] => {
     // A scope's list and All apps (a `window`, as many as fit at the text size) are drawn a window at a time.
     if (section.window === undefined) return section.rows;
+    // An extension's grid: whole lines of cells, the selected one's line in view.
+    if (section.grid) {
+      const lines = Math.ceil(section.rows.length / section.grid);
+      const shownLines = Math.max(1, Math.floor(section.window / GRID_LINE_ROWS));
+      const line = Math.floor(
+        Math.max(
+          0,
+          section.rows.findIndex((row) => row.id === selected),
+        ) / section.grid,
+      );
+      s.offset.current = keepInView(line, s.offset.current, shownLines, lines);
+      return section.rows.slice(s.offset.current * section.grid, (s.offset.current + shownLines) * section.grid);
+    }
     const shown = Math.min(section.window, m.listRows);
     const at = Math.max(
       0,
@@ -96,7 +111,7 @@ export function listFor(input: ListInput): ReactNode {
     </View>
   );
   let list: ReactNode = null;
-  if (mode.kind === "search" && search.sections.length > 0) list = listBox(searchList(input, spoken, access));
+  if (mode.kind === "search" && search.sections.length > 0) list = listBox(withPreview(input, searchList(input, spoken, access)));
   else if (mode.kind === "actions" || mode.kind === "presented")
     list = listBox(
       <View testID="launcher:section:actions" style={{ flexDirection: "column" }}>
@@ -106,7 +121,6 @@ export function listFor(input: ListInput): ReactNode {
             row={row}
             selected={row.id === lists.selectedVerbId}
             onPress={() => acts.doVerb(lists.verbs[lists.verbRows.indexOf(row)], mode.kind === "actions" ? mode.row : undefined)}
-            onHover={() => s.setHeldVerb(row.id)}
             {...spoken(row, lists.verbRows, row.id === lists.selectedVerbId)}
           />
         ))}
@@ -116,51 +130,70 @@ export function listFor(input: ListInput): ReactNode {
     list = listBox(
       <View testID={`launcher:section:${mode.kind}`} style={{ flexDirection: "column" }}>
         {lists.editRows.map((row) => (
-          <ResultRow key={row.id} row={row} selected={row.shortcut !== undefined} onPress={() => keys.submit()} onHover={() => {}} />
+          <ResultRow key={row.id} row={row} selected={row.shortcut !== undefined} onPress={() => keys.submit()} />
         ))}
-      </View>,
-    );
-  else if (mode.kind === "task" && search.task) list = listBox(planList(input));
-  if (mode.kind === "grants") list = listBox(grantsCard(input));
-  const messaged = mode.kind === "message" ? s.handoff?.runs.find((each) => each.id === mode.run) : undefined;
-  if (messaged)
-    list = listBox(
-      <View testID="launcher:section:message" style={{ flexDirection: "column" }}>
-        <ResultRow row={runRow(messaged)} selected={false} onPress={() => props.handoff?.open(messaged.id)} onHover={() => {}} />
       </View>,
     );
   return list;
 }
 
-/** The search's sections: each row, and under the one whose windows show, their live pictures. */
-function searchList({ s, search, acts, m, onScreen, drawnRows }: ListInput, spoken: Spoken, access: boolean): ReactNode {
-  const { pictures, selected, rows, verbsOf } = search;
-  const digitOf = new Map(
-    s.digits && s.mode.kind === "search"
-      ? drawnRows()
-          .slice(0, 9)
-          .map((row, at) => [row.id, at + 1] as const)
-      : [],
+/**
+ * A list whose rows have previews (the clipboard, an extension's items with a detail: frame L11): the rows at the
+ * left, the selected one's preview in a column at the right; else the rows alone.
+ */
+function withPreview({ search, m, onScreen }: ListInput, rows: ReactNode): ReactNode {
+  const shown = onScreen.flatMap((section) => section.rows);
+  if (!shown.some((row) => row.preview)) return rows;
+  const selected = shown.find((row) => row.id === search.selected);
+  return (
+    <View style={{ flexDirection: "row" }}>
+      <View style={{ flex: 1, minWidth: 0, flexDirection: "column" }}>{rows}</View>
+      <PreviewColumn preview={selected?.preview} m={m} />
+    </View>
   );
+}
+
+/** The search's sections: each row, and under the one whose windows show, their live pictures. */
+function searchList({ s, search, acts, keys, m, onScreen, drawnRows }: ListInput, spoken: Spoken, access: boolean): ReactNode {
+  const { pictures, selected, rows, verbsOf } = search;
+  const firstVerb = (section: Section) => (section.rows[0] ? verbsOf(section.rows[0])[0] : undefined);
+  // Every row drawn shows the key that picks it, ❖1 to ❖9, at rest (D1133); its details start on one column.
+  const drawn = drawnRows();
+  const keyOf = new Map(s.mode.kind === "search" ? drawn.slice(0, 9).map((row, at) => [row.id, `❖${at + 1}`] as const) : []);
+  const column = detailColumn(drawn, m.title, Math.round(COLUMN_MOST * m.textSize));
   return onScreen.map((section) => (
     <View key={section.id} testID={`launcher:section:${section.id}`} style={{ flexDirection: "column" }}>
       {section.title !== undefined && <SectionHead title={section.title} {...(section.aside ? { aside: section.aside } : {})} />}
-      {section.rows.flatMap((row) => {
+      {section.detail && <DetailBody detail={section.detail} height={(1 + (section.reserved ?? 0)) * m.row} m={m} />}
+      {section.form && (
+        <FormBody form={section.form} m={m} submit={() => acts.doVerb(firstVerb(section), section.rows[0])} escape={() => keys.onKey("Escape")} />
+      )}
+      {section.grid !== undefined && (
+        <GridCells
+          rows={section.rows}
+          columns={section.grid}
+          selected={selected}
+          m={m}
+          onPress={(row) => acts.doVerb(verbsOf(row)[0], row)}
+          onHover={(row) => s.setHeld(row.id)}
+        />
+      )}
+      {(section.detail || section.form || section.grid !== undefined ? [] : section.rows).flatMap((row) => {
         const showing = row.id === pictures.rowId;
         const shownRow = showing && pictures.picked ? { ...row, detail: pictures.picked.title.trim() || pictures.picked.appName } : row;
-        const digit = digitOf.get(row.id);
+        const key = keyOf.get(row.id);
         return [
           <ResultRow
             key={row.id}
             row={shownRow}
             selected={row.id === selected}
             onPress={() => acts.doVerb(verbsOf(row)[0], row)}
-            onHover={() => s.setHeld(row.id)}
             onContextMenu={() => {
               s.setHeld(row.id);
               acts.openActions(row);
             }}
-            {...(digit !== undefined ? { digit } : {})}
+            {...(key !== undefined ? { keys: key } : {})}
+            {...(column !== undefined ? { column } : {})}
             {...spoken(row, rows, row.id === selected, showing ? true : undefined)}
             {...withStop(row, acts.agentKeys.act)}
           />,
@@ -190,47 +223,7 @@ function searchList({ s, search, acts, m, onScreen, drawnRows }: ListInput, spok
             : []),
         ];
       })}
-      {section.reserved !== undefined && <ReservedRows count={section.reserved} />}
+      {section.reserved !== undefined && !section.detail && <ReservedRows count={section.reserved} />}
     </View>
   ));
-}
-
-/** An Ask's plan: its steps, a step that can act acting on a press. */
-function planList({ s, search, lists, acts }: ListInput): ReactNode {
-  const task = search.task;
-  if (!task) return null;
-  return (
-    <PlanList
-      task={task}
-      selected={lists.heldStep}
-      onStep={(at) => {
-        const step = task.steps[at];
-        if (step && stepAct(step)) acts.agentKeys.submit(at);
-      }}
-      onHover={(at) => s.setHeldVerb(`step:${at}`)}
-    />
-  );
-}
-
-/** The grants card before a hand-off starts: Start, or Change in Settings. */
-function grantsCard({ props, s, keys }: ListInput): ReactNode {
-  const { mode } = s;
-  if (mode.kind !== "grants") return null;
-  const harness = s.handoff?.harnesses.find((each) => each.id === mode.harness);
-  return (
-    <GrantsCard
-      harness={harness?.name ?? "The agent"}
-      context={chosenContext(s.context, s.chipsOn)}
-      selected={s.grantsRow}
-      onStart={() => {
-        s.setGrantsRow(0);
-        keys.submit();
-      }}
-      onChange={() => {
-        props.handoff?.settings();
-        props.onClose();
-      }}
-      onHover={s.setGrantsRow}
-    />
-  );
 }

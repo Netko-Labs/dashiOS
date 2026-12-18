@@ -7,7 +7,6 @@
  */
 
 import type { ExtraMenuRow } from "../extras/index.ts";
-import type { AllowSleep } from "../inhibit/index.ts";
 import type { LaptopAction } from "../laptop/index.ts";
 import type { MenuEntry } from "./types.ts";
 
@@ -18,9 +17,7 @@ export type StatusMenuAction =
   /** "Using significant energy" or one of its apps was chosen: Activity Monitor's Energy tab, with that app selected. */
   | { kind: "activity-monitor"; app?: { key: string; name: string } }
   /** A laptop row: the power mode, the charge, the graphics card's holders (laptop/menu.ts). */
-  | { kind: "laptop"; action: LaptopAction }
-  /** "Allow Sleep" under what keeps the computer awake (inhibit/menu.ts). */
-  | AllowSleep;
+  | { kind: "laptop"; action: LaptopAction };
 
 /** An extra's rows as menu entries: a submenu's heading shown, never chosen, and its rows indented under it. */
 export function extraEntries(key: string, rows: readonly ExtraMenuRow[]): MenuEntry<StatusMenuAction>[] {

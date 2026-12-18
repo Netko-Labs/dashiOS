@@ -1,0 +1,146 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.keep-awake",
+  "name": "Keep Awake",
+  "idea": "A coffee cup on its saucer, in rosewater, two lines of steam rising: kept warm, kept awake. Not an app: the icon Keep Awake's lines wear.",
+  "system": "v2",
+  "colour": "rosewater",
+  "tile": "milk",
+  "shapes": [
+    {
+      "line": "M430 380c-34 -40 34 -74 0 -114s34 -74 0 -114",
+      "stroke": {
+        "light": "rosewater.day",
+        "dark": "rosewater.night"
+      },
+      "weight": 40,
+      "note": "steam"
+    },
+    {
+      "line": "M560 380c-34 -40 34 -74 0 -114s34 -74 0 -114",
+      "stroke": {
+        "light": "rosewater.day",
+        "dark": "rosewater.night"
+      },
+      "weight": 40
+    },
+    {
+      "line": "M712 500Q846 500 846 604Q846 712 712 712",
+      "stroke": {
+        "light": "rosewater.mid",
+        "dark": "rosewater.day"
+      },
+      "weight": 54,
+      "cap": "butt",
+      "note": "the handle"
+    },
+    {
+      "rect": [170, 806, 810, 862],
+      "corner": "pill",
+      "fill": {
+        "light": "latte",
+        "dark": "crema"
+      },
+      "note": "the saucer"
+    },
+    {
+      "path": "M232 450H736V620Q736 806 560 806H408Q232 806 232 620Z",
+      "fill": {
+        "light": ["rosewater.day", "rosewater.mid"],
+        "dark": ["rosewater.night", "rosewater.day"]
+      },
+      "note": "the cup"
+    }
+  ],
+  "sizes": {
+    "32": {
+      "shapes": [
+        {
+          "line": "M13.44 11.88C12.38 10.62 14.5 9.56 13.44 8.31C12.38 7.06 14.5 6 13.44 4.75",
+          "stroke": {
+            "light": "rosewater.day",
+            "dark": "rosewater.night"
+          },
+          "weight": 1.25
+        },
+        {
+          "line": "M17.5 11.88C16.44 10.62 18.56 9.56 17.5 8.31C16.44 7.06 18.56 6 17.5 4.75",
+          "stroke": {
+            "light": "rosewater.day",
+            "dark": "rosewater.night"
+          },
+          "weight": 1.25
+        },
+        {
+          "line": "M22.25 15.62Q26.44 15.62 26.44 18.88Q26.44 22.25 22.25 22.25",
+          "stroke": {
+            "light": "rosewater.mid",
+            "dark": "rosewater.day"
+          },
+          "weight": 1.69,
+          "cap": "butt"
+        },
+        {
+          "rect": [5.25, 25.25, 25.25, 27],
+          "corner": "pill",
+          "fill": {
+            "light": "latte",
+            "dark": "crema"
+          }
+        },
+        {
+          "path": "M7.25 14.06L23 14.06L23 19.38Q23 25.19 17.5 25.19L12.75 25.19Q7.25 25.19 7.25 19.38Z",
+          "fill": {
+            "light": ["rosewater.day", "rosewater.mid"],
+            "dark": ["rosewater.night", "rosewater.day"]
+          }
+        }
+      ]
+    },
+    "16": {
+      "shapes": [
+        {
+          "line": "M6.72 5.94C6.19 5.31 7.25 4.78 6.72 4.16C6.19 3.53 7.25 3 6.72 2.38",
+          "stroke": {
+            "light": "rosewater.day",
+            "dark": "rosewater.night"
+          },
+          "weight": 0.75
+        },
+        {
+          "line": "M8.75 5.94C8.22 5.31 9.28 4.78 8.75 4.16C8.22 3.53 9.28 3 8.75 2.38",
+          "stroke": {
+            "light": "rosewater.day",
+            "dark": "rosewater.night"
+          },
+          "weight": 0.75
+        },
+        {
+          "line": "M11.12 7.81Q13.22 7.81 13.22 9.44Q13.22 11.12 11.12 11.12",
+          "stroke": {
+            "light": "rosewater.mid",
+            "dark": "rosewater.day"
+          },
+          "weight": 1,
+          "cap": "butt"
+        },
+        {
+          "rect": [2.75, 12.5, 12.75, 13.5],
+          "corner": "pill",
+          "fill": {
+            "light": "latte",
+            "dark": "crema"
+          }
+        },
+        {
+          "path": "M3.62 7.03L11.5 7.03L11.5 9.69Q11.5 12.59 8.75 12.59L6.38 12.59Q3.62 12.59 3.62 9.69Z",
+          "fill": {
+            "light": ["rosewater.day", "rosewater.mid"],
+            "dark": ["rosewater.night", "rosewater.day"]
+          }
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

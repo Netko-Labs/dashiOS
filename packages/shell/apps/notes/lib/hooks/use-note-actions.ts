@@ -8,6 +8,7 @@ import type { MenuItem } from "@dashi/ui";
 import { DEFAULT_FOLDER_NAME } from "../../../../src/shared/notes/index.ts";
 import type { FormatCommand } from "../formats.ts";
 import type { Row } from "../list.ts";
+import { NOTE_KEYS } from "../menus.ts";
 import type { NotesModel } from "../model.ts";
 import type { NotesData } from "./use-notes-data.ts";
 import type { Overlays } from "./use-overlays.ts";
@@ -58,12 +59,12 @@ export function useNoteActions({
       items: target.deleted
         ? [
             { label: "Restore", onPress: () => model.restoreSelected() },
-            { label: "Delete Forever…", onPress: () => setSheet({ kind: "purge", title: target.title }) },
+            { label: "Delete Forever…", onPress: () => setSheet({ kind: "purge", title: target.title }), destructive: true },
           ]
         : [
             { label: target.pinned ? "Unpin Note" : "Pin Note", onPress: () => model.togglePin(target.id) },
             ...moveItems(target.id, target.folder),
-            { label: "Delete", onPress: () => model.trashSelected() },
+            { label: "Delete", keys: NOTE_KEYS.deleteNote, onPress: () => model.trashSelected(), destructive: true },
           ],
     });
   };
@@ -74,7 +75,11 @@ export function useNoteActions({
       y,
       items: [
         { label: "Rename Folder…", onPress: () => setSheet({ kind: "rename-folder", name }) },
-        { label: "Delete Folder…", onPress: () => setSheet({ kind: "delete-folder", name, count: state.notes.filter((note) => note.folder === name).length }) },
+        {
+          label: "Delete Folder…",
+          onPress: () => setSheet({ kind: "delete-folder", name, count: state.notes.filter((note) => note.folder === name).length }),
+          destructive: true,
+        },
       ],
     });
   };

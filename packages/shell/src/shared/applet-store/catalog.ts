@@ -1,5 +1,5 @@
 /**
- * One applet catalog (Software's Menu bar applets): its index.json and the
+ * One applet catalog (Packages' Menu bar applets): its index.json and the
  * catalog's signature on it, checked before anything in it is believed
  * (@dashi/applet's catalog.ts). Dashi's is the catalog repository's `index`
  * branch on raw.githubusercontent.com (no API, no token), checked with
@@ -20,6 +20,9 @@ import { isAbsolute, join } from "node:path";
 import { type CatalogIndex, verifyIndex } from "@dashi/applet";
 import { type FetchLike, getBytes, NetworkError } from "../software/fetch.ts";
 import { digest } from "../software/paths.ts";
+
+/** How long a download may take before it is given up (ms): an applet's image or package. */
+const TIMERS = { image: 120_000 } as const;
 
 export const DEFAULT_INDEX = "https://raw.githubusercontent.com/Netko-Labs/dashi-applets/index/index.json";
 /** Where packages, icons, and screenshots may come from. */
@@ -177,6 +180,6 @@ export class Catalog {
       return Promise.resolve(new Uint8Array(readFileSync(new URL(url))));
     }
     const hosts = hostsFor(this.options.url);
-    return getBytes(url, { hosts, maxBytes: size, timeoutMs: 120_000, ...(this.options.fetch ? { fetch: this.options.fetch } : {}) });
+    return getBytes(url, { hosts, maxBytes: size, timeoutMs: TIMERS.image, ...(this.options.fetch ? { fetch: this.options.fetch } : {}) });
   }
 }

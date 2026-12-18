@@ -1,0 +1,70 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.opencode",
+  "name": "OpenCode",
+  "idea": "OpenCode's own frame with its grey block in the lower half, on Welcome's black-and-white tile: the frame ink by day and foam by night. Third-party: its maker's mark in v2 style (D1481).",
+  "system": "v2",
+  "colour": "overlay",
+  "category": "agent",
+  "tile": {
+    "light": "milk",
+    "dark": "blackCoffee"
+  },
+  "shapes": [
+    {
+      "path": "M717 768H307V256H717ZM614 358H410V666H614Z",
+      "fill": {
+        "light": "blackCoffee",
+        "dark": "foam"
+      },
+      "note": "OpenCode's frame (opencode.ai's favicon, 512 → 1024 at its centre)"
+    },
+    {
+      "rect": [410, 461, 614, 666],
+      "fill": {
+        "light": "steam",
+        "dark": "mocha"
+      },
+      "note": "its grey block"
+    }
+  ],
+  "sizes": {
+    "32": {
+      "shapes": [
+        {
+          "path": "M22.5 24H9.5V8H22.5ZM19.25 11.25H12.75V20.75H19.25Z",
+          "fill": {
+            "light": "blackCoffee",
+            "dark": "foam"
+          }
+        },
+        {
+          "rect": [12.75, 14.5, 19.25, 20.75],
+          "fill": {
+            "light": "steam",
+            "dark": "mocha"
+          }
+        }
+      ]
+    },
+    "16": {
+      "shapes": [
+        {
+          "path": "M11.5 12.5H4.5V3.5H11.5ZM9.75 5.25H6.25V10.75H9.75Z",
+          "fill": {
+            "light": "blackCoffee",
+            "dark": "foam"
+          }
+        },
+        {
+          "rect": [6.25, 7.75, 9.75, 10.75],
+          "fill": {
+            "light": "steam",
+            "dark": "mocha"
+          }
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

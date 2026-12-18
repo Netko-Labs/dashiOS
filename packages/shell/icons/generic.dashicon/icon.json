@@ -1,0 +1,137 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.generic",
+  "name": "An app",
+  "idea": "An empty window in overlay: its title bar with three window buttons, its pane pale and empty. For an app that brings no icon.",
+  "system": "v2",
+  "colour": "overlay",
+  "tile": "milk",
+  "shapes": [
+    {
+      "group": [
+        {
+          "rect": [170, 220, 854, 804],
+          "fill": {
+            "light": "overlay.tint@0.6",
+            "dark": "crema"
+          },
+          "note": "the empty pane"
+        },
+        {
+          "rect": [170, 220, 854, 352],
+          "fill": {
+            "light": ["overlay.night", "overlay.day"],
+            "dark": "overlay.night"
+          },
+          "note": "the title bar"
+        }
+      ],
+      "clip": {
+        "rect": [170, 220, 854, 804],
+        "corner": 60,
+        "fill": "black"
+      },
+      "note": "an empty window"
+    },
+    {
+      "circle": [262, 286, 24],
+      "fill": {
+        "light": "milk",
+        "dark": "espresso"
+      },
+      "note": "its three window buttons"
+    },
+    {
+      "circle": [338, 286, 24],
+      "fill": {
+        "light": "milk",
+        "dark": "espresso"
+      }
+    },
+    {
+      "circle": [414, 286, 24],
+      "fill": {
+        "light": "milk",
+        "dark": "espresso"
+      }
+    }
+  ],
+  "sizes": {
+    "32": {
+      "shapes": [
+        {
+          "group": [
+            {
+              "rect": [5.25, 6.75, 26.75, 25.25],
+              "fill": {
+                "light": "overlay.tint@0.6",
+                "dark": "crema"
+              }
+            },
+            {
+              "rect": [5.25, 6.75, 26.75, 11],
+              "fill": {
+                "light": ["overlay.night", "overlay.day"],
+                "dark": "overlay.night"
+              }
+            }
+          ],
+          "clip": {
+            "rect": [5.25, 6.75, 26.75, 25.25],
+            "corner": 2,
+            "fill": "black"
+          }
+        },
+        {
+          "circle": [8.25, 8.875, 0.75],
+          "fill": {
+            "light": "milk",
+            "dark": "espresso"
+          }
+        },
+        {
+          "circle": [10.5, 8.875, 0.75],
+          "fill": {
+            "light": "milk",
+            "dark": "espresso"
+          }
+        },
+        {
+          "circle": [12.75, 8.875, 0.75],
+          "fill": {
+            "light": "milk",
+            "dark": "espresso"
+          }
+        }
+      ]
+    },
+    "16": {
+      "shapes": [
+        {
+          "group": [
+            {
+              "rect": [2.75, 3.5, 13.25, 12.5],
+              "fill": {
+                "light": "overlay.tint@0.6",
+                "dark": "crema"
+              }
+            },
+            {
+              "rect": [2.75, 3.5, 13.25, 5.5],
+              "fill": {
+                "light": ["overlay.night", "overlay.day"],
+                "dark": "overlay.night"
+              }
+            }
+          ],
+          "clip": {
+            "rect": [2.75, 3.5, 13.25, 12.5],
+            "corner": 1,
+            "fill": "black"
+          }
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

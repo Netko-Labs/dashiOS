@@ -4,8 +4,8 @@
  * decided here and sent whole: a soft shadow under every window, deeper on
  * the one with the keyboard; a hairline just inside every frame (the menu
  * bar's edge token); and, with Settings › Appearance › "Highlight the active
- * window", a ring in the accent color around the focused window instead of
- * its hairline. Tiles cast a short shadow that shades the 6 px gap and not
+ * window", a ring in the accent around the focused window instead of its
+ * hairline (DE-3: the accent's ink by day, its Dark tone by night). Tiles cast a short shadow that shades the 6 px gap and not
  * the neighbor; a filled window casts none and has no hairline (they would
  * only fall on the menu bar, its own edge, and the Dock), though it keeps
  * the ring; sheets cast the sheet shadow (`xl`). Dark Mode raises every
@@ -15,7 +15,7 @@
  * of its inputs changes it.
  */
 
-import { darkColors, lightColors } from "@dashi/ui";
+import { type AccentName, paletteFor } from "@dashi/ui";
 import type { Compositor } from "../compositor/index.ts";
 
 /** One shadow, in logical pixels, as CSS `box-shadow` has it: black at `alpha`. */
@@ -46,6 +46,8 @@ export interface WindowStyleInputs {
   /** Settings › Appearance › "Highlight the active window". */
   highlight: boolean;
   reduceMotion: boolean;
+  /** The accent (appearance/accent.ts), the ring's colour; null is the default, mauve. */
+  accent?: AccentName | null;
 }
 
 const layer = (y: number, blur: number, spread: number, alpha: number): ShadowLayer => ({ x: 0, y, blur, spread, alpha });
@@ -67,8 +69,8 @@ export const FOCUS_FADE_MS = 150;
 
 const round = (value: number): number => Math.round(value * 1000) / 1000;
 
-export function windowStyle({ dark, highlight, reduceMotion }: WindowStyleInputs): WindowStyle {
-  const palette = dark ? darkColors : lightColors;
+export function windowStyle({ dark, highlight, reduceMotion, accent = null }: WindowStyleInputs): WindowStyle {
+  const palette = paletteFor(dark, accent);
   const tone = (layers: readonly ShadowLayer[]): ShadowLayer[] =>
     layers.map((each) => ({ ...each, alpha: dark ? round(Math.min(1, each.alpha * DARK_ALPHA)) : each.alpha }));
   return {
@@ -80,7 +82,7 @@ export function windowStyle({ dark, highlight, reduceMotion }: WindowStyleInputs
       sheet: tone(SHADOWS.sheet),
     },
     edge: { color: palette.menuBarEdge, width: EDGE_WIDTH, filled: false },
-    ring: { on: highlight, color: palette.selection, width: RING_WIDTH },
+    ring: { on: highlight, color: palette.accentInk, width: RING_WIDTH },
     fade: reduceMotion ? 0 : FOCUS_FADE_MS,
   };
 }
@@ -94,10 +96,10 @@ export class WindowStyleSync {
 
   set(change: Partial<WindowStyleInputs>): void {
     this.inputs = { ...this.inputs, ...change };
-    const { dark, highlight, reduceMotion } = this.inputs;
+    const { dark, highlight, reduceMotion, accent } = this.inputs;
     // Until Dark Mode and the settings are both known, nothing is sent (no flash of the wrong look).
     if (dark === undefined || highlight === undefined || reduceMotion === undefined) return;
-    const style = windowStyle({ dark, highlight, reduceMotion });
+    const style = windowStyle({ dark, highlight, reduceMotion, accent: accent ?? null });
     const key = JSON.stringify(style);
     if (key === this.sent) return;
     this.sent = key;

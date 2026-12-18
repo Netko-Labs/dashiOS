@@ -16,6 +16,7 @@
  * - Nothing found is a way forward, never an empty panel.
  */
 
+import type { ActionDef } from "../../actions/index.ts";
 import type { Entry } from "../../shared/app-entries/index.ts";
 import { iconPath } from "../../shared/apps/index.ts";
 import { commandCore } from "../ranking/commands.ts";
@@ -23,14 +24,15 @@ import { fold } from "../ranking/fold.ts";
 import type { RankSignals } from "../ranking/item.ts";
 import { type RankResult, rank } from "../ranking/rank.ts";
 import type { RankIndex } from "../ranking/rank-index.ts";
-import { actionRow, entryRow, type Row, type RowGroup, shownName, windowRow } from "../row-model.ts";
+import { actionRow, entryRow, openRow, type Row, type RowGroup, shownName, windowRow } from "../row-model.ts";
 import { type FilesState, filesSection, type Section } from "../sections.ts";
 import { type Answer, type AnswerContext, answerFor } from "./answers/index.ts";
+import { LINK_GLYPH } from "./command-glyphs.ts";
 import { isPane, type LauncherItem, type LauncherWindow, launcherIndex, windowsOf } from "./items.ts";
 import { calculate } from "./math.ts";
 
-/** A 2 × 2 grid (All apps), drawn in ink like the panes' glyphs. */
-const GRID = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1.2" fill="#000"/><rect x="9" y="2" width="5" height="5" rx="1.2" fill="#000"/><rect x="2" y="9" width="5" height="5" rx="1.2" fill="#000"/><rect x="9" y="9" width="5" height="5" rx="1.2" fill="#000"/></svg>`;
+/** A 2 × 2 grid (All apps), drawn in ink like the panes' glyphs: four boxes in Nyūhaku's 1.5 line, as the Mochi frame draws it. */
+const GRID = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><g fill="none" stroke="#000" stroke-width="1.5" stroke-linejoin="round"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1.2"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1.2"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1.2"/><rect x="9" y="9" width="4.5" height="4.5" rx="1.2"/></g></svg>`;
 
 export interface ListInput {
   query: string;
@@ -51,16 +53,20 @@ export interface ListInput {
   copied?: { query: string; ok: boolean } | null;
   /** An app that could not be started just now. */
   failed?: Entry | null;
-  /** Icons for the rows that aren't an app's: the calculator's, Files', Software's, and Dashi's own commands'. */
+  /** Icons for the rows that aren't an app's: the calculator's, Files', Packages', and Dashi's own commands'. */
   icons: { calculator: string; files: string; software: string; command?: string };
   /** The Region, the clock and the zone answers are worked out in (answers/). */
   answers?: AnswerContext;
+  /** What the person chose to offer when nothing matches, in their order (quicklinks.ts); each takes the words as `query`. */
+  fallbacks?: readonly ActionDef[];
   /** Rows that fit at the person's text size (measures.ts); LOCAL_ROWS, FILE_ROWS and ALL_APPS_ROWS when left out. */
   limits?: { local: number; files: number; allApps?: number };
 }
 
 /** Instant rows the panel has room for (the answer included); file rows below them are FILE_ROWS (sections.ts). */
 export const LOCAL_ROWS = 5;
+/** Windows the empty launcher lists under "Open now", the most recent first (D1133); the agents' rows join them. */
+export const OPEN_WINDOWS = 3;
 /** All apps drawn at once, scrolled with the selection (measures.ts `allAppsRows`). */
 export const ALL_APPS_ROWS = 8;
 
@@ -199,8 +205,17 @@ function nothingFound(input: ListInput, query: string, suggestion: LauncherItem 
   const files = byId(FILES_ID);
   const software = byId(SOFTWARE_ID);
   const suggested = suggestion ? rowFor(suggestion, input, "suggest") : null;
+  const fallbacks: Row[] = (input.fallbacks ?? []).map((action) => ({
+    id: `fallback:${action.address}`,
+    title: action.title,
+    detail: `“${query}”`,
+    kind: action.source === "quicklinks" ? "Quicklink" : (action.from ?? ""),
+    icon: { glyph: LINK_GLYPH },
+    action: { kind: "run-args", action, args: { query } },
+  }));
   const rows: Row[] = [
     ...(suggested ? [{ ...suggested, title: `Did you mean ${suggested.title}?` }] : []),
+    ...fallbacks,
     ...(files
       ? [
           {
@@ -216,8 +231,8 @@ function nothingFound(input: ListInput, query: string, suggestion: LauncherItem 
       ? [
           {
             id: "find-software",
-            title: `Find “${query}” in Software`,
-            kind: "Software",
+            title: `Find “${query}” in Packages`,
+            kind: "Packages",
             icon: { image: software.icon },
             action: { kind: "find-software", query },
           } satisfies Row,
@@ -239,9 +254,14 @@ export function buildSections(input: ListInput): Section[] {
       const rows = allApps(input.entries).map((entry) => entryRow(entry));
       return [...failed, { id: "all", title: "All apps", rows, window: Math.min(input.limits?.allApps ?? ALL_APPS_ROWS, rows.length) }];
     }
-    if (input.recent.length > 0)
-      return [...failed, { id: "recent", title: "Recent", rows: [...input.recent.map((entry) => entryRow(entry, "recent")), allAppsRow] }];
-    return [...failed, { id: "try", title: "Try", aside: "Searches this computer only", rows: [...examples(input), allAppsRow] }];
+    // What is open now first, its windows by their app's name; Recent then leaves out the apps listed there (D1133).
+    const open = (input.windows ?? []).slice(0, OPEN_WINDOWS);
+    const now: Section[] = open.length > 0 ? [{ id: "now", title: "Open now", rows: open.map(openRow) }] : [];
+    const listed = new Set(open.map((window) => window.entryId));
+    const recent = input.recent.filter((entry) => !listed.has(entry.id));
+    if (recent.length > 0)
+      return [...failed, ...now, { id: "recent", title: "Recent", rows: [...recent.map((entry) => entryRow(entry, "recent")), allAppsRow] }];
+    return [...failed, ...now, { id: "try", title: "Try", aside: "Searches this computer only", rows: [...examples(input), allAppsRow] }];
   }
   const answer = answerFor(query, input.answers);
   const local = input.limits?.local ?? LOCAL_ROWS;

@@ -7,12 +7,14 @@
  * embedded): remove a tile with its "−", click it to switch its size, drag
  * to move it, add from the list under it (applets' controls under their
  * applet's name); Done keeps it, Cancel or Esc throws the edits away, Reset
- * puts the default back. The sliders' shape is one choice here, and the
- * applets that offer controls are listed with what they offer. The layout
+ * puts the default back. The sliders' shape is one choice here; which of
+ * each applet's tiles are in it is chosen in Settings › Extensions (D1563),
+ * one row here leads there. The layout
  * is this machine's (control-center/layout-store.ts), so the panel follows
  * at once.
  */
 
+import { Button, InkFill, OPACITY, RADIUS, SPACE, TextLink, TYPE, useControlColors, WEIGHT } from "@dashi/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { useState, useSyncExternalStore } from "react";
 import { type AppletTile, isAppletTile } from "../control-center/applet-tiles.ts";
@@ -22,19 +24,19 @@ import { PUZZLE } from "../control-center/glyphs.ts";
 import { ControlCenterPanel, type ControlCenterProps, useLayout } from "../control-center/index.ts";
 import { type Layout, type Placed, pack, shown } from "../control-center/layout.ts";
 import { Caption, Group } from "../shared/cards/index.ts";
-import { PillButton } from "../shared/controls/inputs.tsx";
-import { useControlColors } from "../shared/controls/palette.ts";
-import { InkFill } from "../shared/controls/parts.tsx";
+import { type PaneId, paneTitle } from "../shared/settings/index.ts";
 import { appletOffers, MINIATURE, miniatureFrame, miniatureHeight } from "./lib/heroes.ts";
-import { Row as Item } from "./lib/row.tsx";
 import { Setting } from "./lib/setting.tsx";
-import { Spot } from "./spot.tsx";
 import { Choices, Hero, Page } from "./ui.tsx";
 
 export type ControlCenterEditor = Omit<ControlCenterProps, "page" | "onPage" | "onClose" | "embedded">;
 
-/** The miniature's glyph and word: 14 and 10.5 SemiBold; a word keeps 8 clear of its tile's edges. */
-export const MINI_TILE = { glyph: 14, word: 10.5, inset: 8 } as const;
+/**
+ * The miniature's glyph and word: 14 and 10.5 SemiBold; a word keeps 8 clear
+ * of its tile's edges; its tiles' corners, on and off, the panel's scaled
+ * down; the hero's room around it.
+ */
+export const MINI_TILE = { glyph: 14, word: TYPE.panel.micro.size, inset: SPACE.m, radius: { on: 14, off: 22 }, hero: 18 } as const;
 
 /** One tile of the miniature, in the panel's own colors and shapes, smaller: its glyph and its word, as the panel draws them. */
 function MiniTile({ tile, controls }: { tile: Placed; controls: Controls }) {
@@ -48,7 +50,7 @@ function MiniTile({ tile, controls }: { tile: Placed; controls: Controls }) {
   const words = battery ? `${battery.percent}% · battery` : (look?.title ?? "");
   const round = tile.size === "round";
   const ink = on ? colors.onInk : colors.offInk;
-  const radius = on ? 14 : 22;
+  const radius = on ? MINI_TILE.radius.on : MINI_TILE.radius.off;
   const glyph = look?.glyph;
   if (slider) {
     const standing = tile.size === "tall";
@@ -59,9 +61,9 @@ function MiniTile({ tile, controls }: { tile: Placed; controls: Controls }) {
     return (
       <View
         testID={`cc-mini:${tile.id}`}
-        style={{ position: "absolute", ...frame, borderRadius: radius, backgroundColor: colors.off, overflow: "hidden", opacity: look?.dim ? 0.5 : 1 }}
+        style={{ position: "absolute", ...frame, borderRadius: radius, backgroundColor: colors.off, overflow: "hidden", opacity: look?.dim ? OPACITY.half : 1 }}
       >
-        <InkFill length={fill} total={total} standing={standing} radius={22} />
+        <InkFill length={fill} total={total} standing={standing} radius={MINI_TILE.radius.off} />
         {glyph && (
           <View
             style={{
@@ -86,17 +88,17 @@ function MiniTile({ tile, controls }: { tile: Placed; controls: Controls }) {
         flexDirection: round ? "column" : "row",
         alignItems: "center",
         justifyContent: round ? "center" : "flex-start",
-        gap: round ? 2 : 6,
-        paddingLeft: round ? MINI_TILE.inset : 10,
+        gap: round ? SPACE.xxs : SPACE.s,
+        paddingLeft: round ? MINI_TILE.inset : SPACE.gap,
         paddingRight: MINI_TILE.inset,
         overflow: "hidden",
-        opacity: look?.dim ? 0.5 : 1,
+        opacity: look?.dim ? OPACITY.half : 1,
       }}
     >
       {glyph && <Svg markup={glyph} size={MINI_TILE.glyph} color={ink} />}
       {/* A round tile's word is centred across it, a wide tile's follows its glyph. */}
       <View style={{ ...(round ? { alignSelf: "stretch" } : { flex: 1 }), minWidth: 0 }}>
-        <Text numberOfLines={1} style={{ fontSize: MINI_TILE.word, fontWeight: "semibold", color: ink, textAlign: round ? "center" : "left" }}>
+        <Text numberOfLines={1} style={{ fontSize: MINI_TILE.word, fontWeight: WEIGHT.semibold, color: ink, textAlign: round ? "center" : "left" }}>
           {words}
         </Text>
       </View>
@@ -114,8 +116,14 @@ function Miniature({ editor, controls }: { editor: ControlCenterEditor; controls
     <View
       testID="cc-miniature"
       accessibilityRole="group"
-      accessibilityLabel="Control Center as it is now"
-      style={{ width: MINIATURE.width, height: miniatureHeight(placed), padding: MINIATURE.padding, borderRadius: 24, backgroundColor: colors.surface }}
+      accessibilityLabel="Quick controls as it is now"
+      style={{
+        width: MINIATURE.width,
+        height: miniatureHeight(placed),
+        padding: MINIATURE.padding,
+        borderRadius: RADIUS.panelCard,
+        backgroundColor: colors.surface,
+      }}
     >
       <View style={{ flex: 1, position: "relative" }}>
         {placed.map((tile) => (
@@ -140,8 +148,7 @@ export function withSliders(layout: Layout, isSlider: (id: string) => boolean, s
 const NO_TILE_LIST: readonly AppletTile[] = [];
 const NO_TILES = { subscribe: () => () => {}, getSnapshot: () => NO_TILE_LIST };
 
-function EditorPane({ editor }: { editor: ControlCenterEditor }) {
-  const colors = useControlColors();
+function EditorPane({ editor, show }: { editor: ControlCenterEditor; show: (pane: PaneId) => void }) {
   const controls = useControls(editor);
   const layout = useLayout(editor.layout);
   const [editing, setEditing] = useState(false);
@@ -152,7 +159,7 @@ function EditorPane({ editor }: { editor: ControlCenterEditor }) {
   const hasSliders = shown(layout, here).some((item) => isSlider(item.id));
   return (
     <>
-      <Hero testID="cc-hero" padding={18}>
+      <Hero testID="cc-hero" padding={MINI_TILE.hero}>
         <View style={{ flex: 1, alignItems: "center" }}>
           {editing ? (
             <View testID="control-center-editor">
@@ -165,7 +172,7 @@ function EditorPane({ editor }: { editor: ControlCenterEditor }) {
       </Hero>
       <Group testID="cc-settings">
         <Setting id="control-center/edit">
-          <PillButton testID="cc-edit" label={editing ? "Editing" : "Edit"} tone="ink" disabled={editing} onPress={() => setEditing(true)} />
+          <Button look="panel" testID="cc-edit" label={editing ? "Editing" : "Edit"} primary disabled={editing} onPress={() => setEditing(true)} />
         </Setting>
         {hasSliders && (
           <Setting id="control-center/sliders" detail={null}>
@@ -182,27 +189,27 @@ function EditorPane({ editor }: { editor: ControlCenterEditor }) {
         )}
       </Group>
       {applets.length > 0 && (
-        <Spot id="control-center/applets" cards>
-          <Group testID="cc-applets">
-            {appletOffers(applets).map((offer) => (
-              <Item
-                key={offer.applet}
-                testID={`cc-applet:${offer.applet}`}
-                label={offer.applet}
-                detail={offer.titles.join(" · ")}
-                glyph={applets.find((tile) => tile.appletName === offer.applet)?.glyph ?? PUZZLE}
-              >
-                <Text style={{ fontSize: 12.5, color: colors.muted }}>{offer.titles.length === 1 ? "1 control" : `${offer.titles.length} controls`}</Text>
-              </Item>
-            ))}
-          </Group>
-        </Spot>
+        <Group testID="cc-applets">
+          {/* Which of each applet's tiles are here moved to Settings › Extensions (D1563): one place per applet. */}
+          <Setting
+            id="control-center/applets"
+            testID="cc-applets:extensions"
+            glyph={PUZZLE}
+            detail={appletOffers(applets)
+              .map((offer) => offer.applet)
+              .join(" · ")}
+          >
+            <TextLink look="panel" testID="cc-applets:open" label={paneTitle("extensions")} onPress={() => show("extensions")} />
+          </Setting>
+        </Group>
       )}
-      <Caption>Right-click Control Center to edit it in place too. Tiles for what this computer lacks are left out, and come back where they were.</Caption>
+      <Caption>Right-click Quick controls to edit it in place too. Tiles for what this computer lacks are left out, and come back where they were.</Caption>
     </>
   );
 }
 
-export function ControlCenterPane({ editor }: { editor: ControlCenterEditor | null }) {
-  return <Page title="Control Center">{editor ? <EditorPane editor={editor} /> : <Caption>Control Center starts with the menu bar.</Caption>}</Page>;
+export function ControlCenterPane({ editor, show = () => {} }: { editor: ControlCenterEditor | null; show?: (pane: PaneId) => void }) {
+  return (
+    <Page title="Quick controls">{editor ? <EditorPane editor={editor} show={show} /> : <Caption>Quick controls starts with the menu bar.</Caption>}</Page>
+  );
 }

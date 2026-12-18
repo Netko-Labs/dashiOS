@@ -1,0 +1,103 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.screenshot",
+  "name": "Screenshot",
+  "idea": "A selection being drawn: its corners, a dashed outline round the area, the crosshair below.",
+  "system": "v2",
+  "colour": "sapphire",
+  "tile": "colour",
+  "shapes": [
+    {
+      "rect": [230, 260, 794, 700],
+      "fill": {
+        "light": "white@0.14",
+        "dark": "sapphire.night@0.14"
+      }
+    },
+    {
+      "rect": [230, 260, 794, 700],
+      "stroke": {
+        "light": "white",
+        "dark": "sapphire.night"
+      },
+      "weight": 12,
+      "dash": [34, 22],
+      "cap": "butt",
+      "note": "the selection"
+    },
+    {
+      "line": "M150 330V180H300M724 180H874V330M874 630V780H724M300 780H150V630",
+      "stroke": {
+        "light": "white",
+        "dark": "sapphire.night"
+      },
+      "weight": 44
+    },
+    {
+      "line": "M512 772V884M456 828H568",
+      "stroke": {
+        "light": "white",
+        "dark": "sapphire.night"
+      },
+      "weight": 22,
+      "note": "the crosshair"
+    }
+  ],
+  "sizes": {
+    "32": {
+      "shapes": [
+        {
+          "rect": [7.25, 8.25, 24.75, 21.75],
+          "fill": {
+            "light": "white@0.14",
+            "dark": "sapphire.night@0.14"
+          }
+        },
+        {
+          "line": "M5 10.5V6H9.5M22.5 6H27V10.5M27 19.5V24H22.5M9.5 24H5V19.5",
+          "stroke": {
+            "light": "white",
+            "dark": "sapphire.night"
+          },
+          "weight": 2
+        },
+        {
+          "line": "M16 24.5V28M14.5 26.25H17.5",
+          "stroke": {
+            "light": "white",
+            "dark": "sapphire.night"
+          },
+          "weight": 1
+        }
+      ]
+    },
+    "16": {
+      "shapes": [
+        {
+          "rect": [4, 5, 12, 11],
+          "fill": {
+            "light": "white@0.2",
+            "dark": "sapphire.night@0.2"
+          }
+        },
+        {
+          "line": "M2.5 5.5V3.5H4.5M11.5 3.5H13.5V5.5M13.5 10.5V12.5H11.5M4.5 12.5H2.5V10.5",
+          "stroke": {
+            "light": "white",
+            "dark": "sapphire.night"
+          },
+          "weight": 1
+        },
+        {
+          "line": "M8 12.5V14.5M7 13.5H9",
+          "stroke": {
+            "light": "white",
+            "dark": "sapphire.night"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

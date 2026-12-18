@@ -1,99 +1,35 @@
 /**
  * The agents' panel, under the menu bar's agent mark (agent-mark.tsx;
- * docs/actions.md, "Agents from the launcher"): every agent in one place.
- * A run from the launcher is its card, newest first, with its last three
- * steps (never a transcript), the question it waits on (answered here, not
- * in a sheet over the person's work), Show (the whole log in its own
- * window), Stop, and for an hour after it ends, Undo where its changes can
- * be put back. An agent connected from outside is a row (lib/agents-rows.tsx):
- * what it may see or do now, where it's from, Stop. "Stop all" stops them
- * all, as ⌃❖Esc does.
+ * docs/actions.md, "Agents from the launcher"): every agent in one place,
+ * a list with keys (decisions.md D1131). Its head says how many run and how
+ * many need the person, and ⌥❖A, which opens it from anywhere. A turn that
+ * waits on the person comes first, its window named and Done ↩; then the
+ * launcher's Ask tasks, then each run from the launcher as its card (its
+ * last three steps, the question it waits on, Show, Stop, Undo) and each
+ * agent connected from outside as a row (lib/agents-rows.tsx), one for all
+ * its sessions; then the runs that ended. Every row has its key, ⌥1 to ⌥9:
+ * ↑ ↓ move the keys' lavender ring, ↩ (or a row's ⌥ key) does its way on
+ * (Done, Show, Answer), ⌫ stops it, Esc closes. Connections that have
+ * called nothing are a quiet line at the foot; "Stop all" stops them all,
+ * as ⌃❖Esc does.
  */
 
-import { useColors } from "@dashi/ui";
-import { ScrollView, Svg, Text, View } from "@mirinjs/metal";
-import { useSyncExternalStore } from "react";
-import {
-  type AgentEntry,
-  type AgentInfo,
-  type AgentRuns,
-  CARD_STEPS,
-  cut,
-  harnessGlyph,
-  isWorking,
-  mergeAgents,
-  progressWords,
-  type RunQuestion,
-  type RunView,
-} from "../agents/index.ts";
-import { KeyCatcher } from "../overlay.tsx";
-import { AccessChip, ConnectionRow, StopAllFooter, TileDot } from "./lib/agents-rows.tsx";
+import { Frosted, RADIUS, SHADOW, SPACE } from "@dashi/ui";
+import { ScrollView, View } from "@mirinjs/metal";
+import { useContext, useEffect, useState, useSyncExternalStore } from "react";
+import { type AgentInfo, type AgentRuns, idleConnections, isWorking, mergeAgents, type RunView, type TaskView, type Turn } from "../agents/index.ts";
+import { ConnectionRow, IdleLine, NoAgents, StopAllFooter } from "./lib/agents-rows.tsx";
+import { firstFocus, type PanelRow, panelKey, panelRows, panelSummary, rowKey } from "./lib/panel-list.ts";
+import { PanelHead, TurnRow } from "./lib/panel-parts.tsx";
+import { actOn, stopRow } from "./lib/row-acts.ts";
+import { RunCard } from "./lib/run-card.tsx";
+import { panelTaskList, TaskCard, taskWorks } from "./lib/task-cards.tsx";
+import { type PanelTasks, PanelTasksContext } from "./tasks.tsx";
 
-export const AGENTS_PANEL = { width: 380, padding: 6, radius: 12 } as const;
+export const AGENTS_PANEL = { width: 380, padding: SPACE.s, radius: RADIUS.panelList } as const;
 
 export function useRuns(runs: Pick<AgentRuns, "subscribe" | "getSnapshot">): readonly RunView[] {
   return useSyncExternalStore(runs.subscribe, runs.getSnapshot);
-}
-
-function Small({ label, primary, danger, testID, onPress }: { label: string; primary?: true; danger?: true; testID: string; onPress: () => void }) {
-  const colors = useColors();
-  return (
-    <View
-      testID={testID}
-      onPress={onPress}
-      style={{
-        height: 24,
-        paddingLeft: 10,
-        paddingRight: 10,
-        borderRadius: 6,
-        justifyContent: "center",
-        backgroundColor: primary ? colors.selection : colors.button,
-      }}
-    >
-      <Text style={{ fontSize: 12, fontWeight: "semibold", color: primary ? "#ffffff" : danger ? colors.criticalInk : colors.text }}>{label}</Text>
-    </View>
-  );
-}
-
-const minutes = (from: number, to: number): string => {
-  const gone = Math.max(0, Math.round((to - from) / 60_000));
-  return gone < 1 ? "now" : `${gone} min`;
-};
-
-const clock = (at: number): string => new Date(at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-
-/** The card's second line: "Claude Code · 2 min · step 3 of about 6", or how it ended. */
-export function cardLine(run: RunView, now: number): string {
-  if (run.ended === null) return [run.harnessName, minutes(run.started, now), progressWords(run)].join(" · ");
-  const end = clock(run.ended);
-  if (run.phase === "done") return [`Done ${end}`, run.summary ? cut(run.summary.split("\n")[0] ?? "", 60) : ""].filter(Boolean).join(" · ");
-  if (run.phase === "stopped") return `Stopped ${end}`;
-  return [`Stopped ${end}`, run.error ? cut(run.error, 60) : ""].filter(Boolean).join(" · ");
-}
-
-function QuestionBox({ run, question, onAnswer }: { run: RunView; question: RunQuestion; onAnswer: (choice: string) => void }) {
-  const colors = useColors();
-  return (
-    <View
-      testID={`agents-question:${run.id}`}
-      style={{ flexDirection: "column", gap: 4, marginTop: 6, padding: 9, borderRadius: 9, backgroundColor: colors.brothWash }}
-    >
-      <Text style={{ fontSize: 12.5, fontWeight: "semibold", color: colors.text }}>{question.title}</Text>
-      {question.detail && <Text style={{ fontSize: 12, color: colors.textMuted }}>{question.detail}</Text>}
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
-        {question.choices.map((choice) => (
-          <Small
-            key={choice.id}
-            testID={`agents-answer:${run.id}:${choice.id}`}
-            label={choice.label}
-            {...(choice.primary ? { primary: true as const } : {})}
-            {...(choice.danger ? { danger: true as const } : {})}
-            onPress={() => onAnswer(choice.id)}
-          />
-        ))}
-      </View>
-    </View>
-  );
 }
 
 export interface PanelActions {
@@ -103,106 +39,106 @@ export interface PanelActions {
   undo(run: string, index: number): void;
   /** Cut a connected agent off (its StoppedNote follows). */
   stopAgent(id: number): void;
+  /** Go to the Desktop a connected agent works on (its row's Show). */
+  showSpace?(space: number): void;
   /** Every working run and every connected agent, as ⌃❖Esc. */
   stopAll(): void;
+  /** Done on a turn, pressed or keyed in the panel: it counts only from the person's own hands. */
+  turnDone?(agent: number): void;
+  /** The window a turn waits on, brought forward. */
+  showTurn?(turn: Turn): void;
+  /** The turns waiting on the person, which the panel lists first (a store; the two above act on them). */
+  turns?: PanelTurns;
 }
 
-function RunCard({
-  run,
-  entry,
-  now,
-  first,
-  focused,
-  actions,
-}: {
-  run: RunView;
-  /** It as the mark sees it, while it works: what its connection sees. */
-  entry?: AgentEntry;
-  now: number;
-  first: boolean;
+/** The turns waiting on the person (agents/ask/now.ts TurnWatch). */
+export interface PanelTurns {
+  subscribe(listener: () => void): () => void;
+  getSnapshot(): readonly Turn[];
+}
+
+const NEVER = () => () => {};
+const NONE: readonly TaskView[] = [];
+const NO_TASKS = (): readonly TaskView[] => NONE;
+const NO_TURNS: readonly Turn[] = [];
+
+/** The launcher's Ask tasks (tasks.tsx): what a click on a task's capsule in the bar opens. */
+function usePanelTasks(): { source: PanelTasks | null; tasks: TaskView[]; working: TaskView[] } {
+  const source = useContext(PanelTasksContext);
+  const tasks = panelTaskList(useSyncExternalStore(source?.subscribe ?? NEVER, source ? source.getSnapshot : NO_TASKS));
+  return { source, tasks, working: tasks.filter(taskWorks) };
+}
+
+/** Stop all: every Ask task still at work, then every run and connection (which also closes the panel). */
+function stopAll(actions: PanelActions, tasks: PanelTasks | null, working: readonly string[]): void {
+  for (const id of working) tasks?.stop(id);
+  actions.stopAll();
+}
+
+/** Which row the keys are on (the one the panel opened at, kept in the list as rows come and go), and what a key does. */
+function usePanelKeys(rows: readonly PanelRow[], focus: string | null, actions: PanelActions, tasks: PanelTasks | null, onClose: () => void) {
+  const [at, setAt] = useState(() => firstFocus(rows, focus));
+  // The ring shows once the keys are used, or when the panel opened at a row (KB-2): never just for opening it.
+  const [keyed, setKeyed] = useState(focus !== null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only a new opening moves it, not each change of the rows
+  useEffect(() => setAt(firstFocus(rows, focus)), [focus]);
+  const lit = Math.min(at, Math.max(0, rows.length - 1));
+  const onKey = (event: { key: string; alt: boolean; ctrl: boolean; meta: boolean }) => {
+    const key = panelKey(event);
+    if (key === null) return;
+    if (key.kind === "close") return onClose();
+    if (rows.length === 0) return;
+    setKeyed(true);
+    if (key.kind === "move") return setAt((lit + key.by + rows.length) % rows.length);
+    const index = key.kind === "act" && key.index !== null ? key.index : lit;
+    const row = rows[index];
+    if (!row) return;
+    setAt(index);
+    if (key.kind === "stop") stopRow(row, actions, tasks);
+    else actOn(row, actions, tasks);
+  };
+  return { at: keyed ? lit : -1, onKey };
+}
+
+interface RowProps {
+  row: PanelRow;
+  index: number;
   focused: boolean;
+  now: number;
   actions: PanelActions;
-}) {
-  const colors = useColors();
-  const working = isWorking(run);
-  const steps = run.steps.slice(-CARD_STEPS);
-  const undos = run.undos.flatMap((entry, index) => (entry.undone ? [] : [{ index, title: entry.undo.title }]));
-  return (
-    <View
-      testID={`agents-card:${run.id}`}
-      style={{
-        flexDirection: "row",
-        gap: 10,
-        padding: 10,
-        borderRadius: 9,
-        ...(first ? {} : { borderTopWidth: 1, borderColor: colors.separator }),
-        ...(focused ? { backgroundColor: colors.selectionWash } : {}),
-        ...(working ? {} : { opacity: 0.8 }),
-      }}
-    >
-      <View
-        style={{
-          width: 28,
-          height: 28,
-          borderRadius: 7,
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: colors.agentWash,
-          position: "relative",
-        }}
-      >
-        <Svg markup={harnessGlyph(run.harness)} size={15} color={colors.agent} />
-        {entry?.watching && <TileDot ring={colors.launcher} />}
-      </View>
-      <View style={{ flex: 1, minWidth: 0, flexDirection: "column", gap: 2 }}>
-        <Text numberOfLines={1} style={{ fontSize: 13, fontWeight: "semibold", color: colors.text }}>
-          {cut(run.request, 60)}
-        </Text>
-        <Text numberOfLines={1} style={{ fontSize: 12, color: colors.textMuted }}>
-          {cardLine(run, now)}
-        </Text>
-        {entry?.watching && (
-          <View style={{ flexDirection: "row", marginTop: 2 }}>
-            <AccessChip entry={entry} />
-          </View>
-        )}
-        {working &&
-          steps.map((step) => (
-            <View key={step.id} style={{ flexDirection: "row", alignItems: "center", gap: 6, height: 18 }}>
-              <View style={{ width: 12, alignItems: "center" }}>
-                {step.state === "running" ? (
-                  <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.agent }} />
-                ) : (
-                  <Text style={{ fontSize: 11, color: step.state === "done" ? colors.textMuted : colors.criticalInk }}>
-                    {step.state === "done" ? "✓" : "✕"}
-                  </Text>
-                )}
-              </View>
-              <Text numberOfLines={1} style={{ fontSize: 12, color: step.state === "running" ? colors.text : colors.textMuted }}>
-                {step.words}
-              </Text>
-            </View>
-          ))}
-        {run.question && <QuestionBox run={run} question={run.question} onAnswer={(choice) => actions.answer(run.id, run.question?.id ?? "", choice)} />}
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
-          <Small testID={`agents-show:${run.id}`} label="Show" onPress={() => actions.show(run.id)} />
-          {working && <Small testID={`agents-stop:${run.id}`} label="Stop" danger onPress={() => actions.stop(run.id)} />}
-          {!working &&
-            undos.map((undo) => (
-              <Small
-                key={undo.index}
-                testID={`agents-undo:${run.id}:${undo.index}`}
-                label={`Undo: ${undo.title}`}
-                onPress={() => actions.undo(run.id, undo.index)}
-              />
-            ))}
-        </View>
-      </View>
-    </View>
-  );
+  tasks: PanelTasks | null;
 }
 
-/** The panel under the mark: agents waiting on the person first, then working, then connected; then the runs that ended in the last hour. */
+/** One row of the list, as its kind draws it, with its key. */
+function Row({ row, index, focused, now, actions, tasks }: RowProps) {
+  const first = index === 0;
+  const keys = rowKey(index);
+  switch (row.kind) {
+    case "turn":
+      return (
+        <TurnRow
+          turn={row.turn}
+          entry={row.entry}
+          first={first}
+          focused={focused}
+          onDone={() => actions.turnDone?.(row.turn.agent)}
+          onShow={() => actions.showTurn?.(row.turn)}
+        />
+      );
+    case "task":
+      return tasks ? <TaskCard task={row.task} first={first} focused={focused} tasks={tasks} keys={keys} /> : null;
+    case "entry":
+      return row.entry.run ? (
+        <RunCard run={row.entry.run} entry={row.entry} now={now} first={first} focused={focused} actions={actions} keys={keys} />
+      ) : (
+        <ConnectionRow entry={row.entry} first={first} focused={focused} actions={actions} keys={keys} />
+      );
+    case "ended":
+      return <RunCard run={row.run} now={now} first={first} focused={focused} actions={actions} keys={keys} />;
+  }
+}
+
+/** The panel under the mark: its head, the list with keys, the idle line, the keys and Stop all. */
 export function AgentsPanel({
   runs,
   agents,
@@ -219,53 +155,59 @@ export function AgentsPanel({
   actions: PanelActions;
   onClose: () => void;
 }) {
-  const colors = useColors();
   const all = useRuns(runs);
   const connected = useSyncExternalStore(agents.subscribe, agents.getSnapshot);
+  const turns = actions.turns;
+  const waiting = useSyncExternalStore(turns?.subscribe ?? NEVER, turns ? turns.getSnapshot : () => NO_TURNS);
   const now = Date.now();
-  const entries = mergeAgents(connected, all);
+  const [entries, idle] = [mergeAgents(connected, all), idleConnections(connected, all)];
   const ended = all.filter((run) => !isWorking(run)).sort((a, b) => b.started - a.started);
-  const count = entries.length + ended.length;
-  const cardOf = (run: RunView, index: number, entry?: AgentEntry) => (
-    <RunCard key={run.id} run={run} {...(entry ? { entry } : {})} now={now} first={index === 0} focused={run.id === focus && count > 1} actions={actions} />
-  );
+  const { source, tasks, working } = usePanelTasks();
+  const rows = panelRows({ turns: waiting, tasks: source ? tasks : [], entries, ended });
+  const { at, onKey } = usePanelKeys(rows, focus, actions, source, onClose);
   return (
-    <View
+    <Frosted
+      level="regular"
       testID="agents-panel"
+      onWindowKeyDown={onKey}
       style={{
         position: "absolute",
         top: 4,
-        // Under the mark's right end; at the screen's right edge when it didn't say (a notification's Show).
+        // Under the mark's right end; at the screen's right edge when it didn't say (a notification's Show, ⌥❖A).
         ...(right > 0 ? { left: Math.max(8, right - AGENTS_PANEL.width) } : { right: 8 }),
         width: AGENTS_PANEL.width,
         maxHeight: 560,
         flexDirection: "column",
         padding: AGENTS_PANEL.padding,
         borderRadius: AGENTS_PANEL.radius,
-        borderWidth: 1,
-        borderColor: colors.separator,
-        backgroundColor: colors.launcher,
-        shadow: "xl",
+        // Regular glass, floored, so a window's words never read through it (DE-4, D781); the compositor draws its hairline.
+        shadow: SHADOW.xl,
       }}
     >
-      <KeyCatcher onKey={(key) => key === "Escape" && onClose()} />
-      {count === 0 ? (
-        <View style={{ padding: 12 }}>
-          <Text style={{ fontSize: 12.5, color: colors.textMuted }}>No agents in the last hour. Type a task in the launcher to hand it off.</Text>
-        </View>
+      <PanelHead summary={panelSummary(rows)} />
+      {rows.length === 0 ? (
+        <NoAgents />
       ) : (
         <ScrollView style={{ flexShrink: 1 }}>
-          {entries.map((entry, index) =>
-            entry.run ? (
-              cardOf(entry.run, index, entry)
-            ) : (
-              <ConnectionRow key={entry.key} entry={entry} first={index === 0} onStop={() => entry.agent && actions.stopAgent(entry.agent.id)} />
-            ),
-          )}
-          {ended.map((run, index) => cardOf(run, entries.length + index))}
+          {rows.map((row, index) => (
+            <View key={row.id}>
+              <Row row={row} index={index} focused={index === at && rows.length > 1} now={now} actions={actions} tasks={source} />
+            </View>
+          ))}
         </ScrollView>
       )}
-      {entries.length > 0 && <StopAllFooter onStopAll={actions.stopAll} />}
-    </View>
+      {idle > 0 && <IdleLine idle={idle} rows={rows.length} />}
+      {(entries.length > 0 || working.length > 0 || idle > 0 || waiting.length > 0) && (
+        <StopAllFooter
+          onStopAll={() =>
+            stopAll(
+              actions,
+              source,
+              working.map((task) => task.id),
+            )
+          }
+        />
+      )}
+    </Frosted>
   );
 }

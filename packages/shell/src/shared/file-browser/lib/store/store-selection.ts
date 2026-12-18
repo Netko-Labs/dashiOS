@@ -38,6 +38,11 @@ export class StoreSelection {
     this.focus = path;
   }
 
+  /** The item the keyboard is on, or null. */
+  keyboardAt(): string | null {
+    return this.focus;
+  }
+
   select(paths: readonly string[]): void {
     this.host.patch({ selection: paths });
     this.focus = paths.at(-1) ?? null;
@@ -81,6 +86,19 @@ export class StoreSelection {
     if (this.host.getSnapshot().renaming !== null) void this.hooks.commitRename();
     this.lastClick = null;
     if (this.host.getSnapshot().selection.length > 0) this.select([]);
+  }
+
+  /**
+   * A marquee's selection (lib/marquee/): while it moves `last` is null and
+   * the keyboard stays where it was, so Esc puts everything back; when it
+   * ends, the keyboard goes on from `last`, the item it took last.
+   */
+  sweep(paths: readonly string[], last: string | null): void {
+    this.lastClick = null;
+    this.host.patch({ selection: paths });
+    if (last === null) return;
+    this.anchor = last;
+    this.focus = last;
   }
 
   /** A right-click: a click outside the selection selects what was clicked. */

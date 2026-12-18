@@ -8,9 +8,11 @@
  *   GREETD_SOCK=… WAYLAND_DISPLAY=… bun src/main.tsx
  */
 
-import { TextSelectionLook } from "@dashi/ui";
+import { hostTextAntialiasing, TextSelectionLook } from "@dashi/ui";
 import { type NativeHostTransport, render, spawnNativeHost } from "@mirinjs/metal";
 import type { ReactElement } from "react";
+import { LoginAccess } from "./access.ts";
+import { noteHost } from "./display.ts";
 import { connectGreetd, Login, type LoginState } from "./greetd/index.ts";
 import { recall, remember } from "./memory.ts";
 import { metalHost } from "./paths.ts";
@@ -59,9 +61,11 @@ const store: LoginStore = {
 
 /** A full-screen surface on `output` (undefined: the compositor's choice), the keyboard's when `keyboard`. */
 function surfaceOn(output: string | undefined, keyboard: boolean): NativeHostTransport {
-  return spawnNativeHost(metalHost(), {
+  const host = spawnNativeHost(metalHost(), {
     title: "Login",
     appId: "dev.dashi.greeter",
+    // Grays, or what the environment opted in to (D142).
+    textAntialiasing: hostTextAntialiasing(),
     surface: {
       role: "layer",
       layer: "overlay",
@@ -74,9 +78,16 @@ function surfaceOn(output: string | undefined, keyboard: boolean): NativeHostTra
     // What a screen reader calls it (`MIRIN_METAL_APP_NAME`); a host from before ignores it.
     env: { MIRIN_METAL_APP_NAME: "Dashi" },
   });
+  // Its protocol line says whether the clock may be Inter Display ExtraLight.
+  noteHost(host);
+  return host;
 }
 
-const greeter = <Greeter users={users} sessions={sessions} initialUser={initialUser} initialSession={initialSession} login={store} onPower={power} />;
+// Accessibility's bead (D1164): what it turns on is the login screen's own, for as long as it shows.
+const access = new LoginAccess().connect();
+const greeter = (
+  <Greeter users={users} sessions={sessions} initialUser={initialUser} initialSession={initialSession} login={store} onPower={power} access={access} />
+);
 
 /** A surface and the tree on it; closing ends the host. */
 interface Shown {
@@ -94,6 +105,10 @@ function show(element: ReactElement, output: string | undefined, keyboard: boole
     },
   };
 }
+
+/** How long the form waits for the compositor to name the main screen; how long "Starting…" shows before the greeter ends. */
+const FORM_WAIT_MS = 1500;
+const CLOSE_AFTER_MS = 400;
 
 // The login form goes on the main screen; the compositor is asked which that
 // is, for a moment, before the form opens wherever the compositor puts it.
@@ -122,7 +137,7 @@ const stopScreens = await watchScreens(arrange).catch((error) => {
 });
 setTimeout(() => {
   if (form === null) form = show(greeter, undefined, true);
-}, 1500);
+}, FORM_WAIT_MS);
 
 /** In: remember who, close up, and end the compositor so greetd starts the session. */
 function finish(): void {
@@ -135,5 +150,5 @@ function finish(): void {
     const compositor = Number(process.env.DASHI_GREETER_COMPOSITOR);
     if (Number.isInteger(compositor) && compositor > 1) process.kill(compositor, "SIGTERM");
     process.exit(0);
-  }, 400);
+  }, CLOSE_AFTER_MS);
 }

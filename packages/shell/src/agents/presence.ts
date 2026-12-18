@@ -29,6 +29,8 @@ export interface Ask {
   agent: number;
   who: Who;
   scopes: ScopeChoice[];
+  /** The sheet's heading, when it is not an agent that asks: Dashi's own assistant's first use (agents/assistant/). */
+  title?: string;
 }
 
 /**
@@ -70,6 +72,18 @@ export interface SignInChoice {
   login: string | null;
 }
 
+/** "<agent> asks": a question for the person to answer in words (`ask_person`). */
+export interface PersonAsk {
+  agent: number;
+  who: Who;
+  question: string;
+  /** How long it waits once it shows, in seconds. */
+  seconds: number;
+}
+
+/** The person's own words and how they gave them, or why there are none: they said no, or the time ran out. */
+export type PersonAnswer = { text: string; by: "voice" | "typing" } | { none: "declined" | "no-answer" };
+
 /** "Your turn": the person does something in a window, then presses Done. */
 export interface Turn {
   agent: number;
@@ -78,6 +92,8 @@ export interface Turn {
   reason: string;
   /** The window handed over, which "Now" in the launcher brings forward. */
   window?: number;
+  /** That window as the agents' panel names it ("Files"), once the shell has looked (agents/ask/now.ts `TurnWatch.name`). */
+  where?: string;
 }
 
 export type Allow = "once" | "always" | "deny";
@@ -96,6 +112,8 @@ export interface AgentInfo {
   /** Its key in the kept answers (consent.ts), so Settings › Agents can say it is connected now. */
   key?: string;
   status: string;
+  /** The Space it works in (from 0), when the person asked it to work on another Desktop and that one does not show. */
+  space?: number;
   scopes: string[];
   /** A run started from the launcher (agents/handoff/): its card speaks for it, not a row of its own. */
   task?: string;
@@ -114,6 +132,13 @@ export interface AgentInfo {
   watching?: Watching | null;
   /** Since when it has been doing what `watching` says (ms), for its row's time (agents-panel/lib/agents-rows.tsx). */
   watchingSince?: number;
+  /**
+   * It has called no tool, or none for a while, and holds nothing (lib/session/session-quiet.ts): it is in no
+   * menu bar and has no row in the agents' panel. Settings › Agents lists it all the same.
+   */
+  quiet?: boolean;
+  /** When it last called a tool (ms); absent when it never did. */
+  acted?: number;
 }
 
 /** What the agents server needs from the shell's UI. */
@@ -126,6 +151,8 @@ export interface AgentUi {
   allowSite(ask: SiteAsk, signal?: AbortSignal): Promise<Allow>;
   /** Ask which login an agent may use, in the same queue; only the person's own press answers yes. */
   signIn(ask: SignInAsk, signal?: AbortSignal): Promise<SignInChoice>;
+  /** Ask the person a question in words, said out loud and shown, in the same queue; never an invented answer. */
+  question(ask: PersonAsk, signal?: AbortSignal): Promise<PersonAnswer>;
   /** Show "Your turn" until the person presses Done (true) or it is taken down (false). */
   turn(turn: Turn, signal?: AbortSignal): Promise<boolean>;
   /** Take down this agent's sheets (it left, the screen locked, or nobody answered). */
@@ -134,6 +161,8 @@ export interface AgentUi {
   stopped(names: readonly string[]): void;
   /** Resolves once no consent sheet is on screen (screenshots wait for it). */
   whenNoSheet(): Promise<void>;
+  /** Whether a sheet waits for the person now: it is blanked in agents' pictures, and their screenshot says so. */
+  sheetUp?(): boolean;
 }
 
 /** An agent's status while a sheet of its asks the person something (session.ts): it waits for you. */

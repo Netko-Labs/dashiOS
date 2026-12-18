@@ -7,12 +7,22 @@
  * (`below`: the charge limit's switch, and its slider while it is on).
  */
 
+import {
+  ControlName,
+  KeyedText,
+  Knob,
+  type PillsLaid,
+  PillsWrapped,
+  RADIUS,
+  type RistrettoName,
+  SPACE,
+  useControlColors,
+  useTextScale,
+  WEIGHT,
+} from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { type ReactNode, useContext, useLayoutEffect, useRef, useState } from "react";
 import { CARD_RADIUS, CardRowsContext } from "../../shared/cards/index.ts";
-import { type PillsLaid, PillsWrapped } from "../../shared/controls/inputs.tsx";
-import { useControlColors } from "../../shared/controls/palette.ts";
-import { Knob } from "../../shared/controls/parts.tsx";
 
 /** Tell the card this row is in whether it starts with a knob (edge.ts: one left edge per card). */
 export function useCardRow(knob: boolean): void {
@@ -27,13 +37,31 @@ export function useCardRow(knob: boolean): void {
  * control (in a narrow window the control's pills wrap first, so the words
  * never break letter by letter).
  */
-export const PAGE = { title: 56, margin: 22, cardRadius: CARD_RADIUS, heroRadius: 28, row: 56, knob: 40, words: 120, inset: 16, knobInset: 8 } as const;
+export const PAGE = {
+  title: 56,
+  /** The page's sides and the title row's inset. */
+  sides: 22,
+  cardRadius: CARD_RADIUS,
+  heroRadius: RADIUS.panel,
+  row: 56,
+  knob: 40,
+  words: 120,
+  inset: SPACE.page,
+  knobInset: SPACE.m,
+  /** Between a row's knob, words and control. */
+  gap: SPACE.inset,
+  /** Above and below a row's line; under a stacked row's control. */
+  pad: SPACE.m,
+  under: SPACE.inset,
+} as const;
 
 export interface RowProps {
   label: string;
   detail?: string;
   /** The glyph on the row's knob; a row without one starts with its words. */
   glyph?: string;
+  /** The row is a thing with a colour of its own (SE-18: Keep Awake's green): its knob is that colour's tile under a white glyph. */
+  colour?: RistrettoName;
   children?: ReactNode;
   /** The control under the words, not beside them. */
   stack?: boolean;
@@ -53,8 +81,8 @@ export function pillsUnder(room: number, natural: number | null): boolean {
 
 /** The room a row `width` wide leaves its control beside the words: its insets, the knob and its gap, the words' least width and the gap after them. */
 export function roomBeside(width: number, knob: boolean): number {
-  const inset = (knob ? PAGE.knobInset + PAGE.knob + 12 : PAGE.inset) + PAGE.inset;
-  return width - inset - PAGE.words - 12;
+  const inset = (knob ? PAGE.knobInset + PAGE.knob + PAGE.gap : PAGE.inset) + PAGE.inset;
+  return width - inset - PAGE.words - PAGE.gap;
 }
 
 /**
@@ -82,24 +110,45 @@ function useWrapFit(knob: boolean): { under: boolean; onWidth: (width: number) =
   };
 }
 
+/**
+ * Whether a row's first line holds its words and nothing else: a stacked
+ * row without a knob. That line is then as tall as the words, so the
+ * control under them sits one gap below (a one-line title kept the full
+ * line's height, and left a blank band under itself: "For").
+ */
+export function wordsOnly(stack: boolean, knob: boolean): boolean {
+  return stack && !knob;
+}
+
 /** A row: its knob, its name and a quieter line under it, then the control at the end (or under, `stack`). */
-export function Row({ label, detail, glyph, children, stack: asked, below, testID }: RowProps) {
+export function Row({ label, detail, glyph, colour, children, stack: asked, below, testID }: RowProps) {
   const colors = useControlColors();
   useCardRow(glyph !== undefined);
   const fit = useWrapFit(glyph !== undefined);
   const stack = asked === true || fit.under;
+  // Text size reaches Settings (TY-3): a row's words and the row grow together.
+  const { type, at } = useTextScale();
+  const named = <ControlName.Provider value={label}>{children}</ControlName.Provider>;
   const words = (
-    <View style={{ flex: 1, flexDirection: "column", gap: 1, minWidth: PAGE.words }}>
-      <Text style={{ fontSize: 13.5, fontWeight: "semibold", color: colors.offInk }}>{label}</Text>
-      {detail !== undefined && detail !== "" && <Text style={{ fontSize: 11.5, color: colors.muted }}>{detail}</Text>}
+    <View style={{ flex: 1, flexDirection: "column", gap: SPACE.px, minWidth: PAGE.words }}>
+      <Text style={{ fontSize: type.panel.name.size, fontWeight: WEIGHT.semibold, color: colors.offInk }}>{label}</Text>
+      {/* A detail may name keys ("Hold ❖Space…"): drawn at the text's size (`KeyedText`). */}
+      {detail !== undefined && detail !== "" && <KeyedText style={{ fontSize: type.panel.detail.size, color: colors.muted }}>{detail}</KeyedText>}
     </View>
   );
-  const knob = glyph !== undefined ? <Knob glyph={glyph} size={PAGE.knob} /> : null;
+  const knob = glyph !== undefined ? <Knob glyph={glyph} size={PAGE.knob} {...(colour ? { colour } : {})} /> : null;
   const top = (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: PAGE.row - 16 }}>
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: PAGE.gap,
+        ...(wordsOnly(stack, glyph !== undefined) ? {} : { minHeight: at(PAGE.row) - 2 * PAGE.pad }),
+      }}
+    >
       {knob}
       {words}
-      {!stack && <PillsWrapped.Provider value={fit.report}>{children}</PillsWrapped.Provider>}
+      {!stack && <PillsWrapped.Provider value={fit.report}>{named}</PillsWrapped.Provider>}
     </View>
   );
   return (
@@ -107,25 +156,27 @@ export function Row({ label, detail, glyph, children, stack: asked, below, testI
       {...(testID !== undefined ? { testID } : {})}
       onLayout={(laid) => fit.onWidth(laid.width)}
       style={{
-        minHeight: PAGE.row,
+        minHeight: at(PAGE.row),
         flexDirection: "column",
         justifyContent: "center",
-        gap: 10,
-        paddingTop: 8,
-        paddingBottom: stack || below ? 12 : 8,
+        gap: SPACE.gap,
+        paddingTop: PAGE.pad,
+        paddingBottom: stack || below ? PAGE.under : PAGE.pad,
         paddingLeft: glyph !== undefined ? PAGE.knobInset : PAGE.inset,
         paddingRight: PAGE.inset,
       }}
     >
       {top}
       {stack && children !== undefined && children !== null && children !== false && (
-        <View style={{ flexDirection: "column", alignItems: "flex-start", gap: 8, paddingLeft: glyph !== undefined ? PAGE.knob + 12 : 0 }}>
+        <View style={{ flexDirection: "column", alignItems: "flex-start", gap: SPACE.m, paddingLeft: glyph !== undefined ? PAGE.knob + PAGE.gap : 0 }}>
           {/* Under the words, the pills still tell their one-line width, so the row knows when they fit beside again. */}
-          {asked === true ? children : <PillsWrapped.Provider value={fit.report}>{children}</PillsWrapped.Provider>}
+          {asked === true ? children : <PillsWrapped.Provider value={fit.report}>{named}</PillsWrapped.Provider>}
         </View>
       )}
       {below !== undefined && below !== null && below !== false && (
-        <View style={{ flexDirection: "column", alignItems: "flex-start", gap: 8, paddingLeft: glyph !== undefined ? PAGE.knob + 12 : 0 }}>{below}</View>
+        <View style={{ flexDirection: "column", alignItems: "flex-start", gap: SPACE.m, paddingLeft: glyph !== undefined ? PAGE.knob + PAGE.gap : 0 }}>
+          {below}
+        </View>
       )}
     </View>
   );

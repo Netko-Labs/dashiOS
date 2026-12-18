@@ -5,6 +5,8 @@
  * pure functions here; file.ts keeps them on disk.
  */
 
+import { isRecord } from "@dashi/shape";
+import { spanWords } from "../shared/time/index.ts";
 import type { BatteryState, PowerSupply } from "../system/battery.ts";
 
 export interface Sample {
@@ -123,11 +125,9 @@ export function series(samples: readonly Sample[], now: number, span = 24 * 3600
   return points;
 }
 
-/** "2 h 05 min", "45 min": a span for the person. */
+/** "2 h 5 min", "2 h", "45 min": a span for the person (one format: `spanWords`). */
 export function formatSpan(seconds: number): string {
-  const minutes = Math.max(Math.round(seconds / 60), 0);
-  if (minutes < 60) return `${minutes} min`;
-  return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")} min`;
+  return spanWords(seconds / 60);
 }
 
 /** Parses one stored line; null for anything that isn't a sample. */
@@ -138,8 +138,8 @@ export function parseSample(line: string): Sample | null {
   } catch {
     return null;
   }
-  if (typeof value !== "object" || value === null) return null;
-  const { t, percent, state, watts } = value as Record<string, unknown>;
+  if (!isRecord(value)) return null;
+  const { t, percent, state, watts } = value;
   if (typeof t !== "number" || !Number.isFinite(t) || typeof percent !== "number" || percent < 0 || percent > 100) return null;
   if (state !== "charging" && state !== "discharging" && state !== "full" && state !== "plugged") return null;
   if (watts !== null && (typeof watts !== "number" || !Number.isFinite(watts) || watts < 0 || watts > 500)) return null;

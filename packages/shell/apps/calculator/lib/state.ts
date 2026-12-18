@@ -46,12 +46,23 @@ export interface CalcState {
   held: string | null;
   /** The caret the field is about to report in its own text (`held`): not the line's, so not taken. */
   late: TextSelection | null;
-  /** Bumped when the field must take the line's text back though the line didn't change (an edit refused). */
+  /**
+   * The line refused the field's last edit and told it to take the line's
+   * text back: what it reports next, several characters at once, is what
+   * was typed after the refused key, done again by the host (field.ts).
+   */
+  refused: boolean;
+  /**
+   * Bumped when the field must take the line's text back though the line
+   * didn't change: it refused the field's edit (a letter, a space). At once:
+   * the host types what came after the refused key again on the line's text
+   * (an agent's "12 + 3" keeps "+ 3"; decisions.md D144).
+   */
   revision: number;
 }
 
 export function initialState(tape: readonly TapeEntry[] = []): CalcState {
-  return { line: EMPTY_LINE, tape: [...tape], recalled: null, notice: null, lit: null, held: null, late: null, revision: 0 };
+  return { line: EMPTY_LINE, tape: [...tape], recalled: null, notice: null, lit: null, held: null, late: null, refused: false, revision: 0 };
 }
 
 export type CalcAction =
@@ -99,32 +110,44 @@ function typedChar(before: string, after: string): string | null {
 
 /**
  * The field reported `raw` and the line took it as `next`: when the line
- * writes it differently the field takes the line's text back (a new revision
- * when the line itself didn't change, an edit refused), and until then its
- * own text and the caret it reports in it are not the line's.
+ * writes it differently the field takes the line's text back (by a new
+ * `revision` when the line itself didn't change, an edit refused), and until
+ * then its own text and the caret it reports in it are not the line's.
  */
 function fieldTook(state: CalcState, next: CalcState, raw: string): CalcState {
-  if (next.line.text === raw) return { ...next, held: null, late: null };
+  if (next.line.text === raw) return { ...next, held: null, late: null, refused: false };
   const caret = fieldCaret(state.line, raw, state.held);
   const late = caret.start === next.line.selection.start && caret.end === next.line.selection.end ? null : caret;
-  const revision = next.line.text === state.line.text ? state.revision + 1 : state.revision;
-  return { ...next, held: raw, late, revision };
+  const refused = next.line.text === state.line.text;
+  return { ...next, held: raw, late, refused, revision: refused ? state.revision + 1 : next.revision };
+}
+
+/** Keys the field reported in one edit, each done as it is when typed alone. */
+function typedKeys(state: CalcState, line: Line, keys: readonly string[], locale: NumberLocale): CalcState {
+  let next: CalcState = { ...state, line };
+  for (const key of keys) {
+    if (key === "=") next = workedOut(next, locale);
+    else if (key === "n" || key === "N") next = edited(next, { line: negate(next.line, locale) }, "negate");
+    else next = edited(next, { line: typeChar(next.line, key, locale) }, keyForChar(key, locale));
+  }
+  return next;
 }
 
 export function calculate(state: CalcState, action: CalcAction): CalcState {
   const next = step(state, action);
   // The line changed another way: the field takes it, whatever it held.
   if (action.type === "field" || action.type === "select" || next.line === state.line || (next.held === null && next.late === null)) return next;
-  return { ...next, held: null, late: null };
+  return { ...next, held: null, late: null, refused: false };
 }
 
 function step(state: CalcState, action: CalcAction): CalcState {
   switch (action.type) {
     case "field": {
-      const edit = fromField(state.line, action.text, action.locale, state.held);
+      const edit = fromField(state.line, action.text, action.locale, state.held, state.refused);
       const char = typedChar(state.line.text, action.text) ?? (state.held === null ? null : typedChar(state.held, action.text));
       const lit = char === null ? null : keyForChar(char, action.locale);
       if (edit.kind === "equals") return fieldTook(state, workedOut(state, action.locale), action.text);
+      if (edit.kind === "keys") return fieldTook(state, typedKeys(state, edit.line, edit.keys, action.locale), action.text);
       if (edit.kind === "negate") return fieldTook(state, edited(state, { line: negate(state.line, action.locale) }, "negate"), action.text);
       return fieldTook(state, edited(state, edit.edited, lit), action.text);
     }

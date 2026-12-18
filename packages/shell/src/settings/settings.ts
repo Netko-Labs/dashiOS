@@ -8,22 +8,22 @@
  *
  *   {
  *     "input": {
- *       "touchpad": { "tap": true, "naturalScroll": true, "accelSpeed": 0.3,
+ *       "touchpad": { "tap": true, "naturalScroll": true, "accelSpeed": 0.3, "offWithMouse": true,
  *                     "disableWhileTyping": true, "clickMethod": "clickfinger",
  *                     "scrollSpeed": 1.5 },
  *       "mouse": { "naturalScroll": false, "accelSpeed": 0, "accelProfile": "flat",
- *                  "scrollSpeed": 1 }
+ *                  "scrollSpeed": 1, "smoothing": true }
  *     },
  *     "keyboard": { "layout": "de", "variant": "nodeadkeys", "options": "ctrl:nocaps",
  *                   "repeatRate": 30, "repeatDelay": 250 },
  *     "idle": { "blankAfterSeconds": 300 },
  *     "appearance": { "cornerRadius": "medium", "reduceMotion": false,
  *                     "highlightActiveWindow": false,
- *                     "pointerSize": 24, "textSize": 1, "x11Apps": "sharp",
- *                     "wallpaper": { "path": "midnight", "mode": "fill" } },
+ *                     "pointerSize": 24, "textSize": 1, "x11Apps": "sharp", "accent": { "preset": "momo" },
+ *                     "wallpaper": { "path": "orchard", "mode": "fill" } },
  *     "dock": { "style": "dock", "autohide": false, "visible": true },
  *     "spaces": { "count": 3, "names": ["Work", null, "Games"], "switchOnActivate": true,
- *                 "fullscreenDesktop": true }
+ *                 "fullscreenDesktop": true, "perScreen": true }
  *   }
  *
  * `accelSpeed` is -1 to 1; `scrollSpeed` is a factor from 0.25 to 4 on how
@@ -41,20 +41,26 @@
  * `spaces.switchOnActivate` whether activating an app's window on another
  * Space switches there (true) or brings the window here (spaces/);
  * `spaces.fullscreenDesktop` (default true) whether a full-screen window gets
- * a Desktop of its own, uncounted and unnamed here (spaces/fullscreen.ts).
+ * a Desktop of its own, uncounted and unnamed here (spaces/fullscreen.ts);
+ * `spaces.perScreen` (default true) whether each screen has its own Desktops,
+ * `count` then being each screen's (spaces/lib/rows-state.ts, D1640).
  * `cornerRadius` is "none", "small", "medium" (the default), or "large", how
  * round every window is (shared/appearance/corners.ts). `reduceMotion` turns the compositor's
- * window animations off. `highlightActiveWindow` (default false) rings the
+ * window animations off. `blinkCaret` (default true) lets every Metal field's caret blink (D1532). `reduceTransparency` (default false) draws every glass material solid;
+ * `increaseContrast` (default false) gives glass, cards and Control Center's tiles a 3:1 edge
+ * (appearance/contrast.ts, D1162); and
+ * `glassForApps` (default true) lets apps that aren't Dashi's have glass where they ask (glass-style.ts). `highlightActiveWindow` (default false) rings the
  * window with the keyboard in the accent color (appearance/window-style.ts). `pointerSize` is 24 (the default), 32, 40, or 48
  * points (pointer.ts); `textSize` is 1 (the default), 1.15, 1.3, or 1.5, what the
  * shell's type is multiplied by (text-size.ts); `x11Apps` is "sharp" (the default) or "stretched",
- * how X11 apps meet a scaled screen (xwayland-scale.ts). `wallpaper.path` is a bundled wallpaper's id or an
- * absolute path to a PNG or JPEG (none is the built-in gradient);
- * `wallpaper.mode` is "fill" (the default), "fit", or "center"
- * (wallpaper/catalog.ts). `wallpaper.kind` ("picture", "shader", or "video")
- * chooses a live wallpaper, with `shader`, `video`, `fps` (15, 30, 60), and
- * `pauseOnBattery` (wallpaper/live/choice.ts); an older file's
- * "wallpaperengine" reads as a picture.
+ * how X11 apps meet a scaled screen (xwayland-scale.ts). `accent` is one of Ristretto's ten by name ("teal"; a choice
+ * saved before Mochi is read as the nearest), the colour of what is on or chosen (appearance/accent.ts); none is mauve. `wallpaper.path` is a bundled wallpaper's id ("orchard") or an
+ * absolute path to a photo (none, or a retired name, is Tidepool); `wallpaper.mode`
+ * is "fill" (the default), "fit", or "center" for a photo; `follow`, `look`,
+ * `lockScreen`, `daily` and `changedOn` are Settings › Wallpaper's rows
+ * (wallpaper/catalog.ts, daily.ts). `wallpaper.kind` ("picture" or "video")
+ * chooses a video, with `video` and `pauseOnBattery` (wallpaper/live/choice.ts);
+ * an older file's "wallpaperengine" or "shader" reads as a picture.
  * `clock` (`hour24`, `showDate`) and `region` (`formats`, `firstWeekday`) are the person's
  * date and time habits (clock.ts, region/); the shell reads them through
  * settings-app/store.ts, which holds their keys.
@@ -63,8 +69,11 @@
  * laptop's (power/modes/settings.ts), read through settings-app/store.ts.
  * `launcher` (`aliases`, `keys`: each names a `dashi://` address) is the
  * person's launcher aliases and keys (launcher/person-keys.ts), read the same way.
- * `applets.catalogs` is the applet catalogs the person added in Software,
+ * `applets.catalogs` is the applet catalogs the person added in Packages,
  * `[{name, url, key}]` (shared/applet-store/catalogs.ts reads it, entry by entry).
+ * `keepAwake` (`length` "hour", "two-hours" or "until-off"; `lid`, the lid option; `limit` "1h", "2h", "4h"
+ * or "none", how long it stays shut on battery; `bar` "always" or "while-on") is Keep Awake's (keepawake/settings.ts),
+ * read through settings-app/store.ts.
  * `agents` (`answerer`: "claude-code", "codex", "opencode", "local", "claude", "gpt", or
  * "none", unset until the person picks; `localModel`; `gptModel`) is who answers the launcher's Ask (agents/ask/answerer.ts), read the same way.
  * Keys left out keep the compositor's own (DASHI_XKB_LAYOUT and the like),
@@ -72,6 +81,7 @@
  */
 
 import { existsSync, readFileSync } from "node:fs";
+import { isRecord } from "@dashi/shape";
 import { DEFAULT_TEXT_SIZE } from "@dashi/ui";
 import type { Compositor } from "../compositor/index.ts";
 import { resolveDock } from "../dock/settings.ts";
@@ -98,8 +108,6 @@ import {
   WALLPAPER,
 } from "./settings-schema.ts";
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
-
 /**
  * The wallpaper the person chose: a file from before live wallpapers has none
  * of the live keys, and means a picture (wallpaper/live/choice.ts); a retired
@@ -112,6 +120,36 @@ function wallpaperOf(value: unknown, problems: string[]): WallpaperChoice {
   return { ...read, mode: read.mode ?? DEFAULT_WALLPAPER_MODE, ...(retired ? { kind: "picture" as const } : {}) };
 }
 
+/** Every section settings.json may hold: those parseSettings does not read are read by their own modules. */
+const KNOWN_SECTIONS: readonly string[] = [
+  "input",
+  "keyboard",
+  "idle",
+  "menuBar",
+  "inputMethod",
+  "appearance",
+  "dock",
+  "displays",
+  "nightShift",
+  "clock",
+  "region",
+  "spaces",
+  "launcher",
+  "applets",
+  "power",
+  "graphics",
+  "agents",
+  "clipboard",
+  "screenshots",
+  "screenSharing",
+  "voice",
+  "dictation",
+  "persona",
+  "lockScreen",
+  "keepAwake",
+  "notifications",
+];
+
 /** Parse settings from JSON already decoded: strict, defaulting per key. */
 export function parseSettings(value: unknown): Loaded {
   const problems: string[] = [];
@@ -121,24 +159,10 @@ export function parseSettings(value: unknown): Loaded {
     return { settings, problems };
   }
   // displays, nightShift, and spaces are read by displays.ts, night-shift.ts, and spaces/; clock and region by clock.ts
-  // and the Setup Assistant; launcher by the launcher (settings-app/store.ts holds their keys).
-  const sections = [
-    "input",
-    "keyboard",
-    "idle",
-    "menuBar",
-    "inputMethod",
-    "appearance",
-    "dock",
-    "displays",
-    "nightShift",
-    "clock",
-    "region",
-    "spaces",
-    "launcher",
-    "applets",
-  ];
-  for (const key of Object.keys(value)) if (!sections.includes(key)) problems.push(`unknown section ${key}`);
+  // and the Setup Assistant; launcher by the launcher (settings-app/store.ts holds their keys). power, graphics, agents,
+  // clipboard, screenshots, screenSharing, voice, dictation, persona, lockScreen and keepAwake are read by their own modules: known
+  // here, never a problem.
+  for (const key of Object.keys(value)) if (!KNOWN_SECTIONS.includes(key)) problems.push(`unknown section ${key}`);
 
   readSection("input", value.input, {}, problems, ["touchpad", "mouse"]);
   const inputs = isRecord(value.input) ? value.input : {};
@@ -157,14 +181,24 @@ export function parseSettings(value: unknown): Loaded {
     ...(spaces.names ? { names: spaces.names } : {}),
     switchOnActivate: spaces.switchOnActivate ?? true,
     fullscreenDesktop: spaces.fullscreenDesktop ?? true,
+    perScreen: spaces.perScreen ?? true,
   };
   const appearance = readSection("appearance", value.appearance, APPEARANCE, problems, ["wallpaper"]);
   settings.appearance.cornerRadius = appearance.cornerRadius ?? DEFAULT_CORNERS;
   settings.appearance.reduceMotion = appearance.reduceMotion ?? false;
+  settings.appearance.blinkCaret = appearance.blinkCaret ?? true;
+  settings.appearance.increaseContrast = appearance.increaseContrast ?? false;
+  settings.appearance.wordsAndShapes = appearance.wordsAndShapes ?? false;
+  settings.appearance.glassForApps = appearance.glassForApps ?? true;
+  settings.appearance.otherIcons = appearance.otherIcons ?? "glass";
+  settings.appearance.otherIconsApps = appearance.otherIconsApps ?? {};
+  Object.assign(settings.appearance, { reduceTransparency: appearance.reduceTransparency ?? false, tintGlass: appearance.tintGlass ?? true });
+  settings.appearance.lighterGlassOnSaver = appearance.lighterGlassOnSaver ?? true;
   settings.appearance.highlightActiveWindow = appearance.highlightActiveWindow ?? false;
   settings.appearance.pointerSize = appearance.pointerSize ?? DEFAULT_POINTER_SIZE;
   settings.appearance.textSize = appearance.textSize ?? DEFAULT_TEXT_SIZE;
   settings.appearance.x11Apps = appearance.x11Apps ?? DEFAULT_X11_SCALING;
+  if (appearance.accent) settings.appearance.accent = appearance.accent;
   settings.appearance.wallpaper = wallpaperOf(isRecord(value.appearance) ? value.appearance.wallpaper : undefined, problems);
   // Software and the kill switch read the catalogs themselves (shared/applet-store/); here only what is wrong with them is said.
   readSection("applets", value.applets, {}, problems, ["catalogs"]);

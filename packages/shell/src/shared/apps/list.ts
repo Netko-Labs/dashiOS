@@ -6,13 +6,15 @@
  */
 
 import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dashiconPath } from "../icons/files.ts";
 
 /** An app as the Dock, the launcher and the apps that open others see it. */
 export interface App {
   /** The app id its windows report (xdg-toplevel app_id). */
   id: string;
   name: string;
-  /** Full-color SVG or PNG path. */
+  /** Its picture: a PNG or SVG file, or one of Dashi's icons (`iconPath`, a `.dashicon` folder). */
   icon: string;
   /** Command line; absent for running apps the Dock cannot relaunch. */
   exec?: readonly string[];
@@ -23,17 +25,17 @@ export interface App {
   gpu?: "discrete";
 }
 
-const icons = new URL("../../../icons/", import.meta.url).pathname;
-const mirin = new URL("../../../../../../mirin/", import.meta.url).pathname;
+const mirin = fileURLToPath(new URL("../../../../../../mirin/", import.meta.url));
 
+/** Dashi's icon `name` (shell/icons/<name>.dashicon) as an app's icon path: `AppIcon` draws it in the mode in use (IC-4). */
 export function iconPath(name: string): string {
-  return `${icons}${name}.svg`;
+  return dashiconPath(name);
 }
 
 /** The Metal host binary every Metal app (and the shell) runs on. */
 export const METAL_HOST = process.env.DASHI_METAL_HOST ?? `${mirin}crates/mirin-metal/target/release/mirin-metal-host`;
 
-/** Runs a command detached from the shell's input and output (the menus' New Window and Help, logging out, Software's links). */
+/** Runs a command detached from the shell's input and output (the menus' New Window and Help, logging out, Packages' links). */
 export function spawnDetached(command: readonly string[]): void {
   try {
     Bun.spawn([...command], { stdin: "ignore", stdout: "ignore", stderr: "ignore" }).unref();
@@ -60,7 +62,7 @@ interface PinnedSpec {
   inDock?: false;
 }
 
-const shellRoot = new URL("../../../", import.meta.url).pathname;
+const shellRoot = fileURLToPath(new URL("../../../", import.meta.url));
 
 const PINNED: readonly PinnedSpec[] = [
   {

@@ -1,8 +1,9 @@
 /**
  * What the packages ship: the privileged helpers' systemd sandboxes
- * (scripts/check-units.ts), the generated license notices (spin/license-dependencies),
- * a %license in every spec, and Dashi's own libraries in the shell's node_modules. The first two
- * need systemd-analyze and Cargo's crate sources; they skip where those are missing.
+ * (scripts/check-units.ts), a %license in every spec, and Dashi's own libraries in the shell's
+ * node_modules. The first needs systemd-analyze and skips where it is missing. The generated
+ * license notices (spin/license-dependencies --check) are a step of `bun run check`, not a test:
+ * it reads five crates' trees, which no test's 2 s can promise.
  */
 
 import { describe, expect, test } from "bun:test";
@@ -102,7 +103,7 @@ describe("Dashi's own libraries", () => {
     expect(rewrite).toBeDefined();
     const modules = "/usr/share/dashi/node_modules";
     const libraries = readdirSync(join(ROOT, "packages")).filter((entry) => !["shell", "greeter"].includes(entry));
-    const shipped = new Set([`${modules}/@mirinjs/metal`]);
+    const shipped = new Set([`${modules}/@mirinjs/metal`, `${modules}/@mirinjs/metal-ui`]);
     const names = new Map<string, string>();
     for (const entry of libraries) {
       const manifest: unknown = JSON.parse(readFileSync(join(ROOT, "packages", entry, "package.json"), "utf8"));
@@ -158,8 +159,8 @@ describe("dashi-release", () => {
   });
 
   test("a release build names its version alone", () => {
-    const out = filled("0.8.0");
-    expect(out["usr/lib/os-release"]).toContain('VERSION="0.8"\n');
-    expect(out["usr/lib/dashi-release"]).toBe("Dashi release 0.8\n");
+    const out = filled("0.9.0");
+    expect(out["usr/lib/os-release"]).toContain('VERSION="0.9"\n');
+    expect(out["usr/lib/dashi-release"]).toBe("Dashi release 0.9\n");
   });
 });

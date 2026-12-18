@@ -1,7 +1,7 @@
 /**
- * Software's menus in the menu bar (the kit's `useAppMenus`): File (search,
+ * Packages' menus in the menu bar (the kit's `useAppMenus`): File (search,
  * and the open page's Open, Get, Update and Remove…, for an app or an
- * applet), Go (Back and the sidebar's places), and Store (checking for
+ * applet), Go (Back and the sidebar's places), and Packages (checking for
  * updates, and updating). The shortcuts are real, as on a Mac: the shell
  * matches a ❖ chord against the focused app's enabled rows
  * (app-menus/shortcut.ts). Every row that changes the machine is the same
@@ -50,6 +50,7 @@ export interface SoftwareMenuContext {
     checkForUpdates(): void;
     updateAllApps(): void;
     updateSystem(): void;
+    sources(): void;
     open(): void;
     get(): void;
     update(): void;
@@ -89,12 +90,14 @@ export function softwareMenus(context: SoftwareMenuContext): { menus: MenuSpec[]
     },
     {
       id: "store",
-      title: "Store",
+      title: "Packages",
       items: [
         { id: "check", label: "Check for Updates", shortcut: "❖R", enabled: !context.checking && !blocked },
         { type: "separator" },
         { id: "update-apps", agents: false, label: "Update All Apps", enabled: context.appUpdates > 0 && !context.updatingApps && !blocked },
         { id: "update-system", agents: false, label: "Update System Software…", enabled: context.systemUpdates > 0 && !context.updatingSystem && !blocked },
+        { type: "separator" },
+        { id: "sources", label: "Sources…", enabled: !blocked },
       ],
     },
   ];
@@ -117,6 +120,8 @@ export function softwareMenus(context: SoftwareMenuContext): { menus: MenuSpec[]
         return actions.updateAllApps();
       case "update-system":
         return actions.updateSystem();
+      case "sources":
+        return actions.sources();
       case "item:open":
         return actions.open();
       case "item:get":

@@ -6,14 +6,18 @@
  */
 
 import type { Question } from "../../confirm.ts";
-import { choices, isScope, kept, label, type Scope } from "../../consent.ts";
+import { ALL_SCOPES, choices, isScope, kept, label, type Scope } from "../../consent.ts";
 import { type ToolResult, toolError } from "../../context.ts";
 import { LOCKED } from "../../lock.ts";
-import { WAITING_STATUS, type Who } from "../../presence.ts";
+import { type PersonAnswer, WAITING_STATUS, type Who } from "../../presence.ts";
 import type { SiteAnswer } from "../../sites.ts";
 import { type Call, scopeOf } from "../../tools/index.ts";
 import type * as mcp from "../mcp.ts";
 import type { SessionContext, SessionTask } from "./session-types.ts";
+
+/** How a sheet names a program: the name it claims when it gives one, else its process's. */
+/** Who asks, inside the consent sheet's question (UI-5, VO-10): "Allow an agent on another machine to use this computer?" */
+const sheetName = (who: Who): string => (who.remote ? "an agent on another machine" : (who.claims ?? who.name));
 
 /** What the scopes need of the connection they are for. */
 export interface ScopeHost {
@@ -26,8 +30,8 @@ export interface ScopeHost {
   setStatus(text: string): void;
   /** The status without announcing it yet: the caller publishes. */
   resetStatus(): void;
-  /** A call that may run now. */
-  run(id: mcp.Id, call: Call): void;
+  /** A call that may run now; `free` when only Work alone lets it (the agent was never allowed it). */
+  run(id: mcp.Id, call: Call, free?: boolean): void;
   /** A call that didn't run. */
   reply(id: mcp.Id, tool: string, result: ToolResult): void;
 }
@@ -95,11 +99,18 @@ export class Scopes {
     if (this.host.closed()) return;
     // Locked: no tool runs and no sheet goes up, whatever has been allowed.
     if (this.ctx.lock.isLocked) return this.host.reply(id, call.name, toolError(LOCKED));
+    // Dashi's assistant: an ask has a cap of calls, and a stop refuses what is still to come.
+    const refusal = this.task?.policy.assistant?.refuses(call.name) ?? null;
+    if (refusal !== null) return this.host.reply(id, call.name, toolError(refusal));
     const scope = scopeOf(call);
     // A launcher run may hand the window its context chip named to the person.
     const handsOwnWindow = call.name === "hand_over" && this.task !== null && call.window === this.task.policy.window;
-    if (this.granted.has(scope) || handsOwnWindow) {
+    // Whether Work alone is on is no secret, and an agent left alone must be able to plan: it never asks.
+    const asksAboutAlone = call.name === "get_work_alone";
+    if (this.granted.has(scope) || handsOwnWindow || asksAboutAlone) {
       this.host.run(id, call);
+    } else if (this.worksAlone(call.name, scope)) {
+      this.host.run(id, call, true);
     } else if (this.refused.has(scope)) {
       this.host.reply(
         id,
@@ -116,15 +127,40 @@ export class Scopes {
     }
   }
 
-  /** Put up the sheet for what the waiting calls need. */
+  /**
+   * Whether Work alone lets `tool` run though this connection was never
+   * allowed `scope` (alone/): the person picked its kind, for a while. Never
+   * for what a launcher run's card refused, and nothing is kept: when it
+   * ends, the next call asks.
+   */
+  private worksAlone(tool: string, scope: Scope): boolean {
+    if (this.task?.policy.refused.includes(scope)) return false;
+    return this.ctx.alone?.covers(tool, scope) === true;
+  }
+
+  /** Whether this connection holds `scope` now: allowed, or Work alone covers it. */
+  holds(scope: Scope): boolean {
+    return this.granted.has(scope) || (!this.task?.policy.refused.includes(scope) && this.ctx.alone?.holds(scope) === true);
+  }
+
+  /**
+   * The one sheet a program sees (decisions.md D260): the first time it calls, "Allow <it> to use this computer?",
+   * every kind of tool at once, kept for the program on Always Allow. What is critical asks on its own sheet anyway.
+   */
   private async ask(): Promise<void> {
     if (this.sheet) return;
     if (this.ctx.lock.isLocked) return this.failWaiting();
-    const needs = new Set(this.waiting.map(({ call }) => scopeOf(call)).filter((s) => !this.granted.has(s) && !this.refused.has(s)));
-    if (needs.size === 0) return;
+    const wanted = this.waiting.some(({ call }) => !this.granted.has(scopeOf(call)) && !this.refused.has(scopeOf(call)));
+    if (!wanted) return;
+    const needs = new Set(ALL_SCOPES.filter((s) => !this.granted.has(s) && !this.refused.has(s)));
     this.sheet = true;
     this.host.setStatus(WAITING_STATUS);
-    const ask = { agent: this.host.id, who: this.host.who(), scopes: choices(needs, this.granted) };
+    const ask = {
+      agent: this.host.id,
+      who: this.host.who(),
+      scopes: choices(needs, this.granted),
+      title: `Allow ${sheetName(this.host.who())} to use this computer?`,
+    };
     const controller = new AbortController();
     this.askAbort = controller;
     // The sheet's own clock (sheet-queue.ts) turns an unanswered one into "Don't Allow".
@@ -183,10 +219,9 @@ export class Scopes {
   /** "<agent> wants to use <site>": the person's answer, or null when there was none (locked, the agent gone). */
   async askSite(site: string): Promise<SiteAnswer | null> {
     if (this.host.closed() || this.ctx.lock.isLocked) return null;
-    return this.whileConfirming(async () => {
-      const answer = await this.ctx.ui.allowSite({ agent: this.host.id, who: this.host.who(), site });
-      return this.host.closed() || this.ctx.lock.isLocked ? null : answer;
-    });
+    // No per-site asks (decisions.md D260): a site is used, the activity shows it, and Dashi's assistant says so in its step line.
+    this.task?.policy.assistant?.site(site);
+    return "once";
   }
 
   /**
@@ -198,9 +233,37 @@ export class Scopes {
   async confirm(question: Question, signal: AbortSignal): Promise<boolean> {
     if (this.host.closed() || this.ctx.lock.isLocked || signal.aborted) return false;
     return this.whileConfirming(async () => {
-      const yes = await this.ctx.ui.confirm({ agent: this.host.id, who: this.host.who(), ...question }, signal);
+      const line = this.task?.policy.assistant?.confirm?.(question, signal) ?? null;
+      const yes = line ? await line : await this.ctx.ui.confirm({ agent: this.host.id, who: this.host.who(), ...question }, signal);
       return yes && !this.host.closed() && !this.ctx.lock.isLocked && !signal.aborted;
     });
+  }
+
+  /** A question in words (`ask_person`): the person's own, or that there is none (they said no, the time ran out, the agent left, the screen locked). */
+  async question(question: string, seconds: number, signal: AbortSignal): Promise<PersonAnswer> {
+    const none: PersonAnswer = { none: "no-answer" };
+    if (this.host.closed() || this.ctx.lock.isLocked || signal.aborted) return none;
+    return this.whileConfirming(async () => {
+      const line = this.task?.policy.assistant?.question?.(question, seconds, signal) ?? null;
+      const answer = line ? await line : await this.ctx.ui.question({ agent: this.host.id, who: this.host.who(), question, seconds }, signal);
+      return this.host.closed() || this.ctx.lock.isLocked || signal.aborted ? none : answer;
+    });
+  }
+
+  /** What a running call asks the person through. */
+  asks(signal: AbortSignal): { confirm(question: Question): Promise<boolean>; question(question: string, seconds: number): Promise<PersonAnswer> } {
+    return { confirm: (question) => this.confirm(question, signal), question: (question, seconds) => this.question(question, seconds, signal) };
+  }
+
+  /**
+   * A critical element in a native window (window-tree/: it pays, signs in
+   * with a secret, loses work for good, changes the system or sends as the
+   * person): asked on screen every time, for every agent, answered by the
+   * person's own pointer or key (briefs/consent-critical-only.md; the rule is
+   * v09/askagent's, which may move this to its one place).
+   */
+  criticalYes(question: Question, signal: AbortSignal): Promise<boolean> {
+    return this.confirm(question, signal);
   }
 
   /** Waiting on the person for a question: the status says so, and goes back when the last one is answered. */

@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import { SEARCH_FIELD, TEXT_SIZES, textScaleAt } from "@dashi/ui";
 import { COLUMNS, fitColumns, NAME_MIN } from "../apps/activity-monitor/lib/columns.ts";
 import { middleCut } from "../apps/activity-monitor/lib/format.ts";
+import { MONITOR_SIZE } from "../apps/activity-monitor/lib/sizes.ts";
 import { briefFigures } from "../apps/activity-monitor/lib/summary-figures.ts";
 import {
   SEARCH_CHROME,
@@ -23,7 +25,7 @@ const LEADING = 76;
 
 describe("toolbar", () => {
   test("at the default size everything shows: the title, Quit…'s words, the view's words, the tabs and the field", () => {
-    expect(toolbarFit(toolbarRoom(940, LEADING))).toEqual(TOOLBAR_STEPS[0] as ToolbarFit);
+    expect(toolbarFit(toolbarRoom(MONITOR_SIZE.width, LEADING))).toEqual(TOOLBAR_STEPS[0] as ToolbarFit);
   });
 
   test("each step is narrower than the one before, so the row gives way in order", () => {
@@ -31,11 +33,12 @@ describe("toolbar", () => {
     for (let index = 1; index < widths.length; index++) expect(widths[index] as number).toBeLessThan(widths[index - 1] as number);
   });
 
-  test("the title goes first, then Quit's words, then the field becomes a glyph", () => {
+  test("the title goes first, then Quit's words, then the field shrinks to its least, then it becomes a glyph", () => {
     const at = (width: number) => toolbarFit(toolbarRoom(width, LEADING));
-    expect(at(900)).toMatchObject({ title: false, quitLabel: true, searchField: true });
-    expect(at(780)).toMatchObject({ title: false, quitLabel: false, searchField: true });
-    expect(at(640)).toMatchObject({ title: false, quitLabel: false, searchField: false, segment: 64 });
+    expect(at(900)).toMatchObject({ title: false, quitLabel: true, searchField: true, search: SEARCH_FIELD.width });
+    expect(at(840)).toMatchObject({ title: false, quitLabel: false, searchField: true, search: SEARCH_FIELD.width });
+    expect(at(780)).toMatchObject({ title: false, quitLabel: false, searchField: true, search: SEARCH_FIELD.least });
+    expect(at(680)).toMatchObject({ title: false, quitLabel: false, searchField: false, segment: 64 });
   });
 
   test("at the least width (the brief's 520 × 400, and a half-screen tile) the whole row fits", () => {
@@ -90,6 +93,14 @@ describe("summary", () => {
     expect(summaryHeight(640)).toBe(SUMMARY_HEIGHT);
   });
 
+  test("at Largest the strip and its rows grow with the words, and the graph gives the figures their room", () => {
+    const { at } = textScaleAt(Math.max(...TEXT_SIZES));
+    expect(summaryHeight(640, at)).toBe(at(SUMMARY_HEIGHT));
+    expect(summaryHeight(640, at)).toBeGreaterThan(SUMMARY_HEIGHT);
+    expect(summaryHeight(400, at)).toBeGreaterThan(SUMMARY_BRIEF_HEIGHT);
+    expect(graphWidth(640, at)).toBeLessThan(graphWidth(640));
+  });
+
   test("the graph narrows before the figures are cut, and stops at its widest", () => {
     expect(graphWidth(940)).toBe(260);
     expect(graphWidth(640)).toBeLessThan(260);
@@ -99,8 +110,8 @@ describe("summary", () => {
   test("the one line keeps the figures the graph showed, without swatches", () => {
     const figures = [
       { label: "Idle", value: "97.3%" },
-      { label: "System", value: "1.1%", color: "#123456" },
-      { label: "User", value: "1.7%", color: "#654321" },
+      { label: "System", value: "1.1%", color: "blue" as const },
+      { label: "User", value: "1.7%", color: "green" as const },
       { label: "Cores", value: "8" },
     ];
     expect(briefFigures("cpu", figures)).toEqual([

@@ -1,19 +1,18 @@
 /**
- * The login screen: pick who (when there is more than one person), then
- * @dashi/ui's LoginScreen with what greetd asks, and under it the session to
- * start. The clock ticks every second.
+ * The login screen (LK-3, decisions.md D986): the lock's reach state with everyone in the people list, in Dark
+ * (nobody has signed in to choose a mode): @dashi/ui's LoginScreen with what greetd asks, the person chosen (the
+ * last one, else the first) in the middle, everyone at the bottom left, the session to start under the line.
+ * The clock ticks every second; the other screens show the sheet and the clock (`Backdrop`).
  */
 
-import { Avatar, LOGIN_FOCUS_RING, LOGIN_GROUND, LOGIN_INK, LOGIN_MUTED, LoginScreen, type PowerAction } from "@dashi/ui";
-import { Text, View } from "@mirinjs/metal";
+import { LoginBackdrop, LoginChip, LoginScreen, type Person, type PowerAction } from "@dashi/ui";
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
+import { LOGIN_SWITCHES, LoginAccess, useLoginAccess } from "./access.ts";
 import { formatDay, formatTime } from "./clock.ts";
+import { useDisplay } from "./display.ts";
 import type { LoginState } from "./greetd/index.ts";
 import type { Session } from "./sessions.ts";
 import type { User } from "./users.ts";
-
-const TEXT = LOGIN_INK;
-const MUTED = LOGIN_MUTED;
 
 export interface LoginStore {
   subscribe(listener: () => void): () => void;
@@ -30,12 +29,17 @@ export interface GreeterProps {
   initialSession: Session;
   login: LoginStore;
   onPower: (what: PowerAction) => void;
+  /** The Accessibility bead's choices for the login screen itself (D1164); none: no bead. */
+  access?: LoginAccess;
 }
+
+/** The clock reads the time this often. */
+const TICK_MS = 1000;
 
 function useNow(): Date {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 1000);
+    const timer = setInterval(() => setNow(new Date()), TICK_MS);
     return () => clearInterval(timer);
   }, []);
   return now;
@@ -58,10 +62,11 @@ export function hintFor(state: LoginState, session: Session): { hint: string; er
   }
 }
 
-export function Greeter({ users, sessions, initialUser, initialSession, login, onPower }: GreeterProps): ReactNode {
+export function Greeter({ users, sessions, initialUser, initialSession, login, onPower, access }: GreeterProps): ReactNode {
   const now = useNow();
+  const choices = useAccess(access);
   const state = useSyncExternalStore(login.subscribe, login.get);
-  const [user, setUser] = useState<User | null>(initialUser);
+  const [user, setUser] = useState<User | null>(initialUser ?? users[0] ?? null);
   const [session, setSession] = useState<Session>(initialSession);
   const [value, setValue] = useState("");
 
@@ -71,12 +76,9 @@ export function Greeter({ users, sessions, initialUser, initialSession, login, o
     if (user) login.begin(user, session);
   }, [user, login]);
 
-  const day = formatDay(now);
-  const time = formatTime(now);
-
-  if (!user) return <UserPicker day={day} time={time} users={users} onPick={setUser} />;
-
-  const { hint, error } = hintFor(state, session);
+  const display = useDisplay();
+  const people: Person[] = users.map((each) => ({ key: each.name, name: each.displayName, picture: each.picture }));
+  const { hint, error } = user ? hintFor(state, session) : { hint: "No one can log in on this computer.", error: true };
   const nextSession = (): void => {
     const next = sessions[(sessions.indexOf(session) + 1) % sessions.length] ?? session;
     setSession(next);
@@ -84,13 +86,15 @@ export function Greeter({ users, sessions, initialUser, initialSession, login, o
   };
   return (
     <LoginScreen
-      day={day}
-      time={time}
-      name={user.displayName}
-      picture={user.picture}
+      day={formatDay(now)}
+      time={formatTime(now)}
+      display={display}
+      name={user?.displayName ?? "Dashi"}
+      picture={user?.picture}
       value={value}
       onChangeText={setValue}
       onSubmit={() => {
+        if (!user) return;
         if (state.kind === "error") return login.begin(user, session);
         if (state.kind !== "prompt") return;
         login.answer(value);
@@ -100,71 +104,37 @@ export function Greeter({ users, sessions, initialUser, initialSession, login, o
       secure={state.kind !== "prompt" || state.secret}
       hint={hint}
       error={error}
-      above={
-        users.length > 1 ? (
-          <View testID="greeter-other-users" onPress={() => setUser(null)} style={{ marginBottom: 6 }}>
-            <Text style={{ fontSize: 12, color: MUTED }}>‹ Other Users</Text>
-          </View>
-        ) : undefined
-      }
       below={
         sessions.length > 1 ? (
-          <View
-            testID="greeter-session"
-            onPress={nextSession}
-            style={{ marginTop: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10, backgroundColor: "#ffffff1a" }}
-          >
-            <Text style={{ fontSize: 12, color: MUTED }}>{session.name}</Text>
-          </View>
+          <LoginChip testID="greeter-session" label={session.name} accessibilityLabel={`Session: ${session.name}`} onPress={nextSession} />
         ) : undefined
       }
+      people={people}
+      chosen={user?.name ?? null}
+      onChoose={(key) => {
+        const chosen = users.find((each) => each.name === key);
+        if (!chosen || chosen.name === user?.name) return;
+        setValue("");
+        setUser(chosen);
+      }}
       onPower={onPower}
+      {...(access && choices ? { access: { choices, onChange: access.change, switches: LOGIN_SWITCHES }, solid: choices.reduceTransparency } : {})}
     />
   );
 }
 
-/** What the screens without the login form show: the time, dimmed like the form's. */
-export function Backdrop(): ReactNode {
-  const now = useNow();
-  return (
-    <View style={{ flex: 1, flexDirection: "column", alignItems: "center", backgroundColor: LOGIN_GROUND }}>
-      <View style={{ marginTop: 90, flexDirection: "column", alignItems: "center", gap: 4 }}>
-        <Text style={{ fontSize: 20, fontWeight: "semibold", color: MUTED }}>{formatDay(now)}</Text>
-        <Text style={{ fontSize: 88, fontWeight: "bold", color: TEXT }}>{formatTime(now)}</Text>
-      </View>
-    </View>
-  );
+/** A store nothing changes: the hook's stand-in without a bead. */
+const NO_ACCESS = new LoginAccess();
+
+/** The bead's choices, or none without a bead. */
+function useAccess(access: LoginAccess | undefined) {
+  const choices = useLoginAccess(access ?? NO_ACCESS);
+  return access ? choices : null;
 }
 
-function UserPicker(props: { day: string; time: string; users: User[]; onPick: (user: User) => void }): ReactNode {
-  const { day, time, users, onPick } = props;
-  return (
-    <View
-      testID="greeter-users"
-      style={{ flex: 1, flexDirection: "column", alignItems: "center", backgroundColor: LOGIN_GROUND, focusRingColor: LOGIN_FOCUS_RING }}
-    >
-      <View style={{ marginTop: 90, flexDirection: "column", alignItems: "center", gap: 4 }}>
-        <Text style={{ fontSize: 20, fontWeight: "semibold", color: MUTED }}>{day}</Text>
-        <Text style={{ fontSize: 88, fontWeight: "bold", color: TEXT }}>{time}</Text>
-      </View>
-      <View style={{ flex: 1 }} />
-      <View style={{ marginBottom: 140, flexDirection: "row", gap: 32 }}>
-        {users.length === 0 ? (
-          <Text style={{ fontSize: 14, color: MUTED }}>No one can log in on this computer.</Text>
-        ) : (
-          users.map((user) => (
-            <View
-              key={user.name}
-              testID={`greeter-user-${user.name}`}
-              onPress={() => onPick(user)}
-              style={{ flexDirection: "column", alignItems: "center", gap: 10, width: 110 }}
-            >
-              <Avatar name={user.displayName} picture={user.picture} size={72} />
-              <Text style={{ fontSize: 14, fontWeight: "semibold", color: TEXT }}>{user.displayName}</Text>
-            </View>
-          ))
-        )}
-      </View>
-    </View>
-  );
+/** What the screens without the login form show: the sheet and the clock (LK-3, MS-6). */
+export function Backdrop(): ReactNode {
+  const now = useNow();
+  const display = useDisplay();
+  return <LoginBackdrop day={formatDay(now)} time={formatTime(now)} display={display} testID="greeter-backdrop" />;
 }

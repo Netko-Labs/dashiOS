@@ -41,8 +41,7 @@ impl Dashi {
     /// front of it declare, less their corners (Dashi rounds them). None while
     /// anything moves (the overview, a slide, a flight): then nothing is clipped.
     pub(crate) fn covered(&self, id: u64) -> Vec<Rectangle<i32, Logical>> {
-        if self.overview.is_some() || self.spaces.slide.is_some() || !self.motion.flights.is_empty()
-        {
+        if self.overview.is_some() || self.spaces.sliding() || !self.motion.flights.is_empty() {
             return Vec::new();
         }
         let Some(target) = self.windows.get(id).map(|entry| entry.window.clone()) else {

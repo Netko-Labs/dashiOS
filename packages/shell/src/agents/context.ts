@@ -3,12 +3,14 @@
 import type { BrowserLink } from "../browser/bridge.ts";
 import type { Compositor } from "../compositor/index.ts";
 import type { Arrange, Tile } from "../layout.ts";
+import type { AloneStatus } from "./alone/index.ts";
 import type { Atspi, Placed, Rect } from "./atspi/index.ts";
 import type { Question } from "./confirm.ts";
-import type { Desktop, Hands } from "./desktop/index.ts";
+import type { Desktop, Elsewhere, Hands } from "./desktop/index.ts";
 import type { AgentMask } from "./mask.ts";
-import type { AgentUi } from "./presence.ts";
+import type { AgentUi, PersonAnswer } from "./presence.ts";
 import type { Approval, LoginSource, SheetLogin, SignInAnswer, Vault } from "./secrets/index.ts";
+import type { TreesRun } from "./window-tree/index.ts";
 
 /** What the secrets tools need from the connection (desktop/secrets.ts). */
 export interface SecretsRun {
@@ -19,7 +21,7 @@ export interface SecretsRun {
   /** The enabled login sources, in order. */
   sources(): readonly LoginSource[];
   /** The accessibility bus (null where there is none). */
-  atspi(): Promise<(Pick<Atspi, "appFor" | "focusedIn"> & Partial<Pick<Atspi, "wake">>) | null>;
+  atspi(): Promise<(Pick<Atspi, "appFor" | "focusedIn"> & Partial<Pick<Atspi, "wake" | "watchChanges" | "changesOf">>) | null>;
   /** Ask the person which login, on the sheet. */
   ask(summary: string, logins: readonly SheetLogin[]): Promise<SignInAnswer>;
   /** A field Dashi typed a secret into (a code, a card): agents' pictures blank it for a while. */
@@ -44,6 +46,8 @@ export interface BrowserRun {
   mayUse(site: string): boolean;
   /** The tab this agent used last: the website tools' tab when none is named. */
   tab: number | null;
+  /** The tabs this agent opened (open_url, a link that opened a tab): list_tabs marks them. Absent: none known. */
+  opened?: Set<number>;
 }
 
 export interface ToolResult {
@@ -69,16 +73,28 @@ export interface RunContext {
   desktop: Desktop;
   /** The agent seat: pointer and keyboard input in one window (desktop/hands.ts). */
   hands: Hands;
+  /** The Space this agent works in when asked to work on another Desktop (desktop/elsewhere.ts). */
+  elsewhere: Elsewhere;
   /** What its pictures blank (mask.ts): updated before every capture. */
   mask: AgentMask;
   /** Signing in and handing over (desktop/secrets.ts). */
   secrets: SecretsRun;
   /** Websites, through Dashi's browser extension (desktop/browser.ts). */
   browser: BrowserRun;
+  /** Native windows as numbered elements (window-tree/); absent where there is no accessibility bus to read them. */
+  trees?: TreesRun;
   /** What the agent's cursor is called on screen: its process name. */
   agent: string;
+  /** Its connection's id (the agents' store's); absent for the person's own run. Keep Awake waits for it to end. */
+  agentId?: number;
   /** What the menu bar says the agent is doing. Nothing the agent could not read itself goes in it. */
   status(text: string): void;
+  /**
+   * Resolves once this agent's sign on screen (its words, its row in the launcher's Open now, the menu bar's mark)
+   * shows what it does now and the motion that started has ended; at once when it changed long enough ago. A
+   * picture of the screen waits for it (lib/session/session-sign.ts, D1223). Absent for the person's own run.
+   */
+  signDrawn?(): Promise<void>;
   /** Tile, fill, center, or give a window its own frame back (arrange.ts). */
   tile(window: number, to: Arrange): Promise<void>;
   /** How the shell arranged a window (a tile, Fill), or null at its own frame (arrange.ts). */
@@ -96,6 +112,14 @@ export interface RunContext {
    * locking all come back false. The answer is never kept.
    */
   confirm(question: Question): Promise<boolean>;
+  /**
+   * Ask the person a question in words, said out loud and shown, and wait at
+   * most `seconds` once it shows. Their own words, or that there are none:
+   * never an answer made up.
+   */
+  question(question: string, seconds: number): Promise<PersonAnswer>;
+  /** Whether agents work alone now, and for how long (alone/): what `get_work_alone` answers. */
+  alone(): AloneStatus;
   /** Aborted when the agent gives up on this call, or leaves: sheets come down, nothing more is typed. */
   signal: AbortSignal;
 }

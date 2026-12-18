@@ -9,7 +9,31 @@
  * broken extension might send. Pure, so tested.
  */
 
-export type BrowserMethod = "tabs" | "activate" | "open" | "read" | "click" | "fill" | "select" | "press" | "scroll" | "field" | "filled";
+import { isRecord } from "@dashi/shape";
+
+export type BrowserMethod =
+  | "tabs"
+  | "activate"
+  | "open"
+  | "read"
+  | "click"
+  | "fill"
+  | "select"
+  | "press"
+  | "scroll"
+  | "field"
+  | "filled"
+  | "wait"
+  | "outcome"
+  | "close"
+  | "reload"
+  | "back"
+  | "forward"
+  | "downloads"
+  | "attach"
+  | "box"
+  | "shot"
+  | "point";
 
 export interface BrowserRequest {
   id: number;
@@ -26,12 +50,20 @@ export interface HostHello {
   browserPid: number;
   /** The extension's id, from the origin the browser gave the host. */
   extension: string;
+  /** The host's own version. */
   version: string;
+  /** The extension's version, when it had said it before the host joined (else its own `hello` line follows). */
+  extensionVersion?: string;
 }
 
-export type FromBrowser = { kind: "reply"; reply: BrowserReply } | { kind: "hello"; hello: HostHello } | { kind: "invalid"; why: string };
+export type FromBrowser =
+  | { kind: "reply"; reply: BrowserReply }
+  | { kind: "hello"; hello: HostHello }
+  /** The extension's own first words, relayed by the host: the version the browser runs. */
+  | { kind: "extension"; version: string }
+  | { kind: "invalid"; why: string };
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+const VERSION = /^\d+(\.\d+){0,3}$/;
 
 /** One line from the host. */
 export function parseFromBrowser(line: string): FromBrowser {
@@ -46,7 +78,14 @@ export function parseFromBrowser(line: string): FromBrowser {
     const { browserPid, extension, version } = value;
     if (typeof browserPid !== "number" || !Number.isInteger(browserPid) || browserPid <= 1) return { kind: "invalid", why: "bad browserPid" };
     if (typeof extension !== "string" || typeof version !== "string") return { kind: "invalid", why: "bad host hello" };
-    return { kind: "hello", hello: { event: "host", browserPid, extension, version } };
+    const extensionVersion =
+      typeof value.extensionVersion === "string" && VERSION.test(value.extensionVersion) ? { extensionVersion: value.extensionVersion } : {};
+    return { kind: "hello", hello: { event: "host", browserPid, extension, version, ...extensionVersion } };
+  }
+  if (value.event === "hello") {
+    return typeof value.version === "string" && VERSION.test(value.version)
+      ? { kind: "extension", version: value.version }
+      : { kind: "invalid", why: "bad extension hello" };
   }
   const { id, ok } = value;
   if (typeof id !== "number" || !Number.isInteger(id)) return { kind: "invalid", why: "no id" };
@@ -99,16 +138,17 @@ export function parseField(value: Record<string, unknown>): FieldReport | null {
   const { kind, documents, focused, rect, viewport, frameId } = value;
   const tab = parseTab(value.tab);
   if (!tab || (kind !== "password" && kind !== "text" && kind !== "other")) return null;
-  if (!Array.isArray(documents) || !documents.every((url) => typeof url === "string")) return null;
-  const box = (input: unknown) =>
-    isRecord(input) && ["x", "y", "width", "height"].every((key) => typeof input[key] === "number")
-      ? (input as { x: number; y: number; width: number; height: number })
-      : null;
+  if (!Array.isArray(documents) || !documents.every((url): url is string => typeof url === "string")) return null;
+  const box = (input: unknown): FieldReport["rect"] => {
+    if (!isRecord(input)) return null;
+    const { x, y, width, height } = input;
+    return typeof x === "number" && typeof y === "number" && typeof width === "number" && typeof height === "number" ? { x, y, width, height } : null;
+  };
   const size = isRecord(viewport) && typeof viewport.width === "number" && typeof viewport.height === "number" ? viewport : { width: 0, height: 0 };
   return {
     frameId: typeof frameId === "number" && Number.isInteger(frameId) ? frameId : 0,
     kind,
-    documents: documents as string[],
+    documents,
     focused: focused === true,
     rect: box(rect),
     viewport: { width: Number(size.width), height: Number(size.height) },

@@ -1,16 +1,18 @@
 /**
  * The screens Settings lists, and the scale choice for each. The compositor
  * knows the screens (IPC `outputs`) and changes a scale at once (IPC `output`);
- * the choice is also written to settings.json so the next session starts with
- * it (displays.ts reads it back).
+ * the arrangement keeps the choice by monitor in displays.json so the next
+ * session, or the monitor plugged in again, starts with it
+ * (display-config/manager.ts `setScale`, scale.ts).
  */
 
+import { SCALES } from "@dashi/ui";
 import type { Compositor } from "../../compositor/index.ts";
 import type { ApplyResult, DisplayManager } from "../../display-config/manager.ts";
 import { mirrorRequests } from "../../display-config/mirror.ts";
-import { type Mode, type Monitor, monitorsOf, type Rotation, type VrrMode } from "../../display-config/monitors.ts";
+import { type Mode, type Monitor, monitorsOf, type Rotation, rateOf, ratesOf, type VrrMode } from "../../display-config/monitors.ts";
 import { toWire } from "../../display-config/plan.ts";
-import { SCALES, type ScreenInfo, screensOf } from "../../displays.ts";
+import { type ScreenInfo, screensOf } from "../../displays.ts";
 import type { SettingsStore } from "../store.ts";
 
 /** A scaled screen keeps at least this much room, so Settings never offers a scale that leaves nothing to click on. */
@@ -38,7 +40,7 @@ export function scaleChoices(screen: ScreenInfo): number[] {
 export const isCurrentScale = (screen: ScreenInfo, scale: number): boolean => Math.abs(screen.scale - scale) < 0.005;
 
 /** What the Displays pane asks of the arrangement service (display-config/manager.ts). */
-export type Arranger = Pick<DisplayManager, "setMode" | "setRotation" | "setPrimary" | "setEnabled" | "arrange" | "onPending" | "pending">;
+export type Arranger = Pick<DisplayManager, "setMode" | "setRotation" | "setPrimary" | "setEnabled" | "arrange" | "setScale" | "onPending" | "pending">;
 
 export interface ScreensState {
   screens: readonly ScreenInfo[];
@@ -59,7 +61,7 @@ export class ScreensStore {
   /** `compositor` null is a run without dashi-comp: no screens. */
   constructor(
     private readonly compositor: Pick<Compositor, "outputs" | "output" | "outputsConfig" | "mirror" | "on"> | null,
-    private readonly settings: Pick<SettingsStore, "setDisplayScale" | "setDisplayVrr" | "setDisplayRefresh">,
+    private readonly settings: Pick<SettingsStore, "setDisplayVrr" | "setDisplayRefresh">,
     /** Null without the arrangement service: the pane shows the screens and their scales only. */
     private readonly displays: Arranger | null = null,
   ) {}
@@ -96,12 +98,15 @@ export class ScreensStore {
   async setScale(name: string, scale: number): Promise<void> {
     if (!this.compositor) return;
     try {
-      await this.compositor.output({ name, scale });
+      // Through the arrangement when there is one, so the screens beside it move to keep touching (D553).
+      const result = this.displays
+        ? await this.displays.setScale(name, scale)
+        : await this.compositor.output({ name, scale }).then(() => ({ error: undefined }));
+      if (result.error !== undefined) throw new Error(result.error);
     } catch (error) {
       this.set({ ...this.snapshot, error: message(error) });
       return;
     }
-    this.settings.setDisplayScale(name, scale);
     this.set({ ...this.snapshot, error: null });
     await this.refresh();
   }
@@ -138,7 +143,7 @@ export class ScreensStore {
     const monitor = this.snapshot.monitors.find((candidate) => candidate.name === name);
     const mode = monitor?.mode;
     if (!mode) return;
-    if (Math.abs(mode.refreshMhz - rate) <= 600) {
+    if (rate === (rateOf(ratesOf(monitor.modes, mode), mode.refreshMhz) ?? mode.refreshMhz)) {
       this.settings.setDisplayRefresh(name, "fixed");
       return;
     }

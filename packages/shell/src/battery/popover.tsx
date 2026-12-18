@@ -19,7 +19,7 @@ export interface BatteryPopoverSources {
   chargeLimit: () => number | null;
   /** Read again what changes rarely as the panel opens (the graphics card's holders). */
   refresh?: () => void;
-  /** What the laptop adds (the charge, the graphics card's holders, what keeps it awake). */
+  /** What the laptop adds (the charge, the graphics card's holders). */
   extras: () => readonly MenuEntry<StatusMenuAction>[];
   onApp: (app: { key: string; name: string }) => void;
   onAction: (action: StatusMenuAction) => void;

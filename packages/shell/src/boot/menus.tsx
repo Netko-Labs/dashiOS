@@ -4,24 +4,26 @@
  * the menus, Control Center and the battery panel that show them.
  */
 
+import { setControlMotion } from "@dashi/ui";
 import type { Compositor } from "../compositor/index.ts";
 import { AutoRefresh, MirrorStore, rateOnPower } from "../display-config/index.ts";
-import { bottomInset } from "../dock/index.ts";
+import { bottomInset, dockSign } from "../dock/index.ts";
 import { startLostCardWatch } from "../graphics/index.ts";
-import { keepAwake, keepAwakeEntries } from "../inhibit/index.ts";
+import { KeepAwakePopover, type KeepAwakeSource } from "../keepawake/index.ts";
 import { type Laptop, laptopEntries, startLaptop } from "../laptop/index.ts";
 import { OverflowRow } from "../menubar/index.ts";
-import { extraEntries, type Menus, type StatusMenuAction, startMenus, useMenus } from "../menus/index.ts";
+import { extraEntries, type Menus, namePopoverFloor, type StatusMenuAction, startMenus, useMenus } from "../menus/index.ts";
 import type { Notifications } from "../notifications/index.ts";
 import { chargeTarget, powerOffReason } from "../power/index.ts";
 import type { App } from "../shared/apps/index.ts";
-import { setControlMotion } from "../shared/controls/index.ts";
 import { isPaneId } from "../shared/settings/index.ts";
 import { startAppMixer } from "../sound/index.ts";
-import { MENU_BAR_HEIGHT } from "../theme.ts";
+import { barHeightNow } from "../theme.ts";
+import { DEFAULT_WALLPAPER_MODE, inUse } from "../wallpaper/index.ts";
 import type { Catalog, Programs } from "./apps.ts";
 import type { Arranging, Desktops } from "./desktop.ts";
-import type { Look } from "./look.ts";
+import { agentsPanelWithTasks } from "./lib/bar-sources.ts";
+import { followBatterySaver, type Look } from "./look.ts";
 import type { Switches } from "./notices.ts";
 import type { LateParts } from "./parts.ts";
 import type { Late, Services } from "./services.ts";
@@ -81,10 +83,14 @@ export function startMachine(needs: MachineNeeds): Machine {
   });
   late.set("laptop", laptop);
   services.add("laptop", () => laptop.close());
+  // Battery saver keeps glass, the wallpaper only behind it, and every breath still (look.ts).
+  const followSaver = () => followBatterySaver(needs.look, laptop.modes.getSnapshot().effective?.mode === "low-power");
+  followSaver();
+  services.add("glass and breaths on battery saver", laptop.modes.subscribe(followSaver));
   // An applet's pick of the power mode is the same as one in Control Center.
   needs.programs.appletPower.connect(laptop.modes);
   const autoRefresh = late.set("autoRefresh", startAutoRefresh(needs));
-  // Control Center's tiles step their corners and pages only while Reduce Motion is off (shared/controls/motion.ts).
+  // Control Center's tiles step their corners and pages only while Reduce Motion is off (@dashi/ui panel/motion.ts).
   setControlMotion(() => needs.look.state.reduceMotion);
   const chargeLimit = (): number | null => {
     if (!laptop.store.getSnapshot().knobs.has("charge-limit")) return null;
@@ -137,23 +143,25 @@ function startAutoRefresh({ compositor, stores, desktops, look, system, guards, 
 
 interface MenusNeeds extends MachineNeeds {
   machine: Machine;
+  /** Keep Awake (boot/keep-awake.ts): its tile and page in Control Center, and its menu under the bean. */
+  keepAwake: KeepAwakeSource;
   arranging: Arranging;
   switches: Switches;
   settingsApps: SettingsApps;
   handoffPanel: Parameters<typeof startMenus>[0]["agentsPanel"];
 }
 
-/** The battery panel's stores, and the rows the laptop and what keeps it awake add to it. */
-function batteryPanel({ stores, system, catalog, programs, machine }: MenusNeeds): Parameters<typeof startMenus>[0]["battery"] {
+/** The battery panel's stores, and the rows the laptop adds to it (what keeps it awake is Keep Awake's menu: keepawake/). */
+function batteryPanel({ stores, system, programs, machine }: MenusNeeds): Parameters<typeof startMenus>[0]["battery"] {
   const { laptop } = machine;
   return {
     system: system.system.store,
     monitor: programs.batteryMonitor,
     // The graphics card's holders are read again as the panel opens.
     refresh: () => void laptop.graphics.refresh(),
-    // What the laptop adds (the charge, the card's holders: laptop/menu.ts) and what keeps it awake (inhibit/menu.ts).
-    extras: () => [
-      ...laptopEntries<StatusMenuAction>(
+    // What the laptop adds (the charge, the card's holders: laptop/menu.ts).
+    extras: () =>
+      laptopEntries<StatusMenuAction>(
         {
           laptop: laptop.store.getSnapshot(),
           modes: laptop.modes.getSnapshot(),
@@ -163,8 +171,6 @@ function batteryPanel({ stores, system, catalog, programs, machine }: MenusNeeds
         },
         (action) => ({ kind: "laptop", action }),
       ),
-      ...keepAwakeEntries(keepAwake().awake(), (id) => catalog.installedApp(id)?.name ?? id, { kind: "allow-sleep" as const }),
-    ],
   };
 }
 
@@ -200,6 +206,7 @@ export function startBarMenus(needs: MenusNeeds): BarMenus {
     ...(machine.mirror ? { mirror: machine.mirror } : {}),
     battery: batteryPanel(needs),
     openSettingsPane: (pane) => isPaneId(pane) && needs.settingsWindows.settingsApp.open(pane),
+    wallpaperPicture: (dark) => inUse(needs.look.state.wallpaperChoice ?? { mode: DEFAULT_WALLPAPER_MODE }, dark).image,
     appMenus: programs.appMenus.store,
     apps,
     catalog: catalog.catalog,
@@ -207,6 +214,7 @@ export function startBarMenus(needs: MenusNeeds): BarMenus {
     arranger: needs.arranging.arranger,
     ...(needs.desktops.spaces ? { desktops: needs.desktops.spaces.controller } : {}),
     system: system.system.store,
+    screens: system.system.monitors,
     brightnessChanged: system.system.brightnessChanged,
     notifications: needs.notifications.store,
     wifi: needs.radios.wifi,
@@ -219,9 +227,9 @@ export function startBarMenus(needs: MenusNeeds): BarMenus {
     // Search… in the Dashi menu (launcher.tsx).
     openSearch: () => late.get("launcher").show(),
     // Without a compositor the Dock cannot hear the pointer, so it never autohides (dock/presenter.ts).
-    // The Dock is on the primary screen only.
+    // The Dock is on one screen: the main display, or the one it followed the person to (D555).
     dockInset: (output) =>
-      output === undefined || output === late.get("menuBars").primaryName
+      output === undefined || output === (dockSign.place.getSnapshot()?.output ?? late.get("menuBars").primaryName)
         ? bottomInset({ ...dockPrefs.snapshot, autohide: dockPrefs.snapshot.autohide && compositor !== null })
         : 0,
     runDock: (action) => catalog.dock.run(action).catch((error) => console.error(`dashi-shell: Dock “${action.kind}” failed:`, error)),
@@ -230,12 +238,12 @@ export function startBarMenus(needs: MenusNeeds): BarMenus {
         ? programs.extras.choose(action.key, action.id)
         : action.kind === "laptop"
           ? laptop.run(action.action)
-          : action.kind === "allow-sleep"
-            ? keepAwake().ignoreAll()
-            : needs.settingsWindows.settingsApp.open("battery"),
+          : needs.settingsWindows.settingsApp.open("battery"),
     laptop,
     statusClosed: (key) => programs.extras.menuClosed(key),
-    agentsPanel: needs.handoffPanel,
+    agentsPanel: agentsPanelWithTasks(needs.handoffPanel, late),
+    keepAwake: needs.keepAwake,
+    keepAwakeMenu: ({ right, close, escape }) => <KeepAwakePopover source={needs.keepAwake} right={right} close={close} escape={escape} />,
     // "…": the status items the bar had no room for, each working as it does there (bar-overflow.tsx).
     overflowRow: ({ right, keys, close, escape }) => (
       <OverflowRowFor menus={late.get("menus")} programs={programs} system={system} right={right} keys={keys} close={close} escape={escape} />
@@ -246,6 +254,8 @@ export function startBarMenus(needs: MenusNeeds): BarMenus {
   });
   late.set("menus", menus);
   services.add("menus", () => menus.close());
+  // The popover names its colours to the glass floor as what it shows changes (GL-5, D1003).
+  services.add("the popover's floor", namePopoverFloor(menus.controller, needs.look.glass));
   return { mixer, menus };
 }
 
@@ -279,7 +289,7 @@ function OverflowRowFor({ menus, programs, system, right, keys, close, escape }:
             if (rows.length > 0) void menus.controller.toggleStatusMenu(extra.key, at, extraEntries(extra.key, rows), name, output);
           }),
         // The row's surface starts under the bar; the item is told where it is on the screen.
-        activate: (extra, x, y) => extras.activate(extra.key, x, y + MENU_BAR_HEIGHT, output),
+        activate: (extra, x, y) => extras.activate(extra.key, x, y + barHeightNow(), output),
         controlCenter: (page) => void menus.controller.toggleControlCenter(name, page, output),
       }}
     />

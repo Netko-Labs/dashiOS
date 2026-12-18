@@ -31,7 +31,7 @@
 import type { Compositor, CompositorEvent, CompositorWindow, Placing } from "../compositor/index.ts";
 import type { SpacesController } from "./lib/controller.ts";
 import { belongsTo, insertionPoint, nearestDesktop, originOf, slotOf } from "./lib/slots.ts";
-import { MAX_SPACES } from "./model.ts";
+import { MAX_SPACES, parseSpaces, showsSpace } from "./model.ts";
 
 /** A slide takes 250 ms (comp/src/wm/spaces.rs); a Desktop left is removed at the latest this long after. */
 const SLIDE_WAIT_MS = 1000;
@@ -41,7 +41,10 @@ const DRAW_WAIT_MS = 500;
 const DRAW_POLL_MS = 16;
 
 export type FullscreenCompositor = Pick<Compositor, "on" | "windows" | "fullscreen" | "spaceMove">;
-export type FullscreenSpaces = Pick<SpacesController, "fullscreenSlots" | "getSnapshot" | "insertFullscreen" | "removeFullscreen" | "switchTo">;
+export type FullscreenSpaces = Pick<
+  SpacesController,
+  "fullscreenSlots" | "getSnapshot" | "insertFullscreen" | "removeFullscreen" | "switchTo" | "shows" | "currentOf" | "withinRow" | "rowOf"
+>;
 
 export interface FullscreenDesktopsDeps {
   compositor: FullscreenCompositor;
@@ -81,8 +84,9 @@ export class FullscreenDesktops {
   /** The Space a new window opens on: the one a full-screen Desktop came from, unless it is that app's dialog; null for the one that shows. */
   async spaceFor(placing: Placing): Promise<number | null> {
     const { desktops } = this.deps;
-    const slots = desktops.fullscreenSlots;
     const current = desktops.getSnapshot().current;
+    // Within the row of the screen it opens on (each screen's own Desktops, D1640).
+    const slots = desktops.withinRow(current);
     const owner = slots[current] ?? null;
     if (owner === null) return null;
     if (placing.parent !== undefined) {
@@ -100,13 +104,15 @@ export class FullscreenDesktops {
 
   private async enter(window: CompositorWindow, toggle: () => Promise<void>): Promise<void> {
     const { desktops } = this.deps;
-    const slots = desktops.fullscreenSlots;
     const from = window.space ?? desktops.getSnapshot().current;
+    // Its own screen's row: the other screens' Desktops stay as they are (D1640).
+    const slots = desktops.withinRow(from);
     const origin = originOf(slots, from);
-    if (!this.enabled || slotOf(slots, window.id) !== null || slots.length >= MAX_SPACES || origin === null) return toggle();
+    const full = desktops.rowOf(from).spaces.length >= MAX_SPACES;
+    if (!this.enabled || slotOf(desktops.fullscreenSlots, window.id) !== null || full || origin === null) return toggle();
     const at = insertionPoint(slots, origin);
     if (!(await desktops.insertFullscreen(window.id, at))) return toggle();
-    const shows = from === desktops.getSnapshot().current;
+    const shows = desktops.shows(from);
     // Its dialogs come along (its sheets hang on it wherever it goes).
     const dialogs = (await this.windows()).filter((each) => each.parent === window.id && each.sheetOf === undefined && (each.space ?? from) === from);
     // Not on screen (an agent's): it waits on its Desktop, full screen there.
@@ -126,11 +132,11 @@ export class FullscreenDesktops {
   }
 
   private async leave(id: number, toggle: () => Promise<void>): Promise<void> {
-    const slots = this.deps.desktops.fullscreenSlots;
-    const index = slotOf(slots, id);
-    const origin = index === null ? null : nearestDesktop(slots, index);
+    const { desktops } = this.deps;
+    const index = slotOf(desktops.fullscreenSlots, id);
+    const origin = index === null ? null : nearestDesktop(desktops.withinRow(index), index);
     if (index === null || origin === null) return toggle();
-    if (this.deps.desktops.getSnapshot().current !== index) {
+    if (!desktops.shows(index)) {
       // Its Desktop is not the one that shows: back on its own, out of full screen there.
       await this.gather(index, origin);
       await toggle();
@@ -146,14 +152,14 @@ export class FullscreenDesktops {
 
   /** A full-screen window closed, minimized, or hidden: its Desktop goes as if it had left. */
   private async gone(id: number, closed: boolean): Promise<void> {
-    const slots = this.deps.desktops.fullscreenSlots;
-    const index = slotOf(slots, id);
-    const origin = index === null ? null : nearestDesktop(slots, index);
+    const { desktops } = this.deps;
+    const index = slotOf(desktops.fullscreenSlots, id);
+    const origin = index === null ? null : nearestDesktop(desktops.withinRow(index), index);
     if (index === null || origin === null) return;
     await this.gather(index, origin);
     // Off screen, it waits at its own frame where it comes back.
     if (!closed) await this.deps.compositor.fullscreen({ window: id, on: false }).catch(report("leaving full screen"));
-    if (this.deps.desktops.getSnapshot().current === index) await this.slideTo(origin);
+    if (desktops.shows(index)) await this.slideTo(origin);
     await this.deps.desktops.removeFullscreen(id);
     this.deps.changed?.();
   }
@@ -165,10 +171,10 @@ export class FullscreenDesktops {
     if (owner === null || owner === id) return;
     const window = (await this.windows()).find((each) => each.id === id);
     if (!window || (window.space ?? space) !== space || belongsTo(window, owner)) return;
-    const origin = nearestDesktop(slots, space);
+    const origin = nearestDesktop(this.deps.desktops.withinRow(space), space);
     if (origin === null) return;
     await this.move(id, origin);
-    if (this.deps.desktops.getSnapshot().current === space) await this.deps.desktops.switchTo(origin);
+    if (this.deps.desktops.shows(space)) await this.deps.desktops.switchTo(origin);
   }
 
   /** Everything on Space `index` to Space `into` (but `except`, carried there). */
@@ -191,13 +197,15 @@ export class FullscreenDesktops {
   /** Switch to `target` (carrying window `carry` along) and wait for the slide to end (or a while). */
   private async slideTo(target: number, carry?: number): Promise<void> {
     const { compositor, desktops } = this.deps;
-    if (desktops.getSnapshot().current === target) return;
+    if (desktops.shows(target)) return;
     let stop = (): void => {};
     let timer: ReturnType<typeof setTimeout> | undefined;
     const arrived = new Promise<void>((resolve) => {
       timer = setTimeout(resolve, this.deps.slideWaitMs ?? SLIDE_WAIT_MS);
       stop = compositor.on((event) => {
-        if (event.event === "space" && event.current === target) resolve();
+        // Its own row's: the event says every row (D1640), and an older compositor's `current`.
+        const state = event.event === "space" ? parseSpaces(event) : null;
+        if (state && showsSpace(state, target)) resolve();
       });
     });
     await desktops.switchTo(target, carry);

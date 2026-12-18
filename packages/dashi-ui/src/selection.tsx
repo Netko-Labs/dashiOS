@@ -1,43 +1,67 @@
 /**
- * One selection look (docs/design.html, CO-9): a selected row in a list, a
- * table or a sidebar sits on a kombu wash (`selectionWash`) with a 3 px kombu
- * bar at its left edge (`selectionBar`), and every word and glyph on it is ink
- * (`onSelection`), as the launcher's rows are. No solid kombu fill under white
- * text: muted words would fall under 4.5:1 there, and two looks for one job
- * read as two jobs. Selected text in a field is on the same kombu, washed
- * deeper since it has no bar (`textSelection`, `TextSelectionLook`).
+ * One selection look (docs/design.html, CO-9; decisions.md D834, D1105, D1220):
+ * a chosen row in a list, a table or a sidebar sits by day on a 20 % wash of
+ * the accent under the text, and by night on the accent's deep tone under
+ * white, never a dim wash (CO-14). A shape says it too, never the wash alone:
+ * by day a bar at the row's left edge (`ChosenBar`), and on a row that is a
+ * choice of one in a picker or the launcher (a pick row, the launcher's rows,
+ * Force Quit's list) a tick at its end (`ChosenTick`), by day and by night. A
+ * sidebar's row is a place, not a pick: the bar alone. Selected text in a field is the same accent, washed
+ * deeper by day under the field's own words, and by night the deep tone under
+ * white (`textSelection`, `TextSelectionLook`). In a window without focus the
+ * selection is neutral (theme/on-glass.ts), and so are its bar and tick.
  */
 
-import { TextInputDefaults, View } from "@mirinjs/metal";
-import type { ReactNode } from "react";
-import { useColors } from "./theme/index.ts";
+import { Svg, TextInputDefaults, useHostProtocol, View } from "@mirinjs/metal";
+import { type ReactNode, useContext } from "react";
+import { CHECK } from "./glyphs.ts";
+import { CLEAR, RADIUS, SPACE, useColors, useDark, WindowFocusContext } from "./theme/index.ts";
 import type { Palette } from "./theme/palette.ts";
 
-/** The bar: 3 wide, 20 tall on a 40 px launcher row, a little shorter on shorter rows. */
-export const SELECTION_BAR = { width: 3, height: 20, inset: 6 } as const;
-
-/** The bar's height on a row this tall: 20 at most, with at least 6 above and below it. */
-export function selectionBarHeight(rowHeight: number): number {
-  return Math.max(0, Math.min(SELECTION_BAR.height, rowHeight - 2 * SELECTION_BAR.inset));
-}
+/** The chosen row's bar (CO-9, D1105): 4 wide, 2 in from the row's left edge, 8 in from its top and foot. */
+export const CHOSEN_BAR = { width: 4, left: SPACE.xxs, inset: SPACE.m } as const;
+/** The chosen row's tick at its end (CO-9, D1105). */
+export const CHOSEN_TICK = 12;
 
 /**
- * The 3 px bar at a selected row's left edge, centered on it. Put it first in
- * the row. `rowHeight` for a row of fixed height; a row that grows with its
- * text (Notes' list) leaves it out, and the bar is centered on what it gets.
+ * By day, the bar at a chosen row's left edge, in the accent's ink (6:1 on the wash, where the wash is 1.45:1 on
+ * the rows round it); by night none, the deep tone says it. Without focus it is the sub: a shape, never "on". The
+ * row that draws it is its first child's box (`position: "relative"`); a short row passes a smaller `inset`, and a
+ * row whose first mark sits at its very edge (Settings' pills) a `left` outside it. A
+ * table's row keeps the wash alone: its first column starts 5 in, where the bar would sit on its words.
  */
-export function SelectionBar({ rowHeight }: { rowHeight?: number }) {
+export function ChosenBar({ testID, inset = CHOSEN_BAR.inset, left = CHOSEN_BAR.left }: { testID?: string; inset?: number; left?: number }) {
   const colors = useColors();
-  const bar = { width: SELECTION_BAR.width, borderRadius: SELECTION_BAR.width / 2, backgroundColor: colors.selectionBar };
-  if (rowHeight === undefined) {
-    return (
-      <View style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: SELECTION_BAR.width, flexDirection: "column", justifyContent: "center" }}>
-        <View style={{ ...bar, height: SELECTION_BAR.height }} />
-      </View>
-    );
-  }
-  const height = selectionBarHeight(rowHeight);
-  return <View style={{ ...bar, position: "absolute", left: 0, top: (rowHeight - height) / 2, height }} />;
+  const dark = useDark();
+  const focused = useContext(WindowFocusContext);
+  if (dark) return null;
+  return (
+    <View
+      {...(testID !== undefined ? { testID } : {})}
+      style={{
+        position: "absolute",
+        left,
+        top: inset,
+        bottom: inset,
+        width: CHOSEN_BAR.width,
+        borderRadius: RADIUS.thumb,
+        backgroundColor: focused ? colors.accentInk : colors.textMuted,
+      }}
+    />
+  );
+}
+
+/** A chosen row's tick at its end: the accent's ink by day, white on the deep tone by night, the sub without focus. */
+export function ChosenTick({ testID }: { testID?: string }) {
+  const colors = useColors();
+  const dark = useDark();
+  const focused = useContext(WindowFocusContext);
+  const ink = !focused ? colors.textMuted : dark ? colors.onSelection : colors.accentInk;
+  return (
+    <View {...(testID !== undefined ? { testID } : {})} style={{ flexShrink: 0 }}>
+      <Svg markup={CHECK} size={CHOSEN_TICK} color={ink} />
+    </View>
+  );
 }
 
 /** A row's colors, selected or not: its ground and hover, its words, its quiet words, its glyphs. */
@@ -49,9 +73,7 @@ export interface RowLook {
   glyph: string;
 }
 
-const CLEAR = "#00000000";
-
-/** How a list, table or sidebar row is colored: on the wash every word is ink; at rest, glyphs are muted (CO-2). */
+/** How a list, table or sidebar row is coloured: on the chosen row every word and glyph is `onSelection`; at rest, glyphs are muted (CO-2). */
 export function rowLook(colors: Palette, selected: boolean): RowLook {
   return selected
     ? { ground: colors.selectionWash, hover: colors.selectionWash, ink: colors.onSelection, quiet: colors.onSelection, glyph: colors.onSelection }
@@ -59,10 +81,15 @@ export function rowLook(colors: Palette, selected: boolean): RowLook {
 }
 
 /**
- * Every text field below it draws its selected text on `textSelection`, under its own
- * ink (CO-9), in the live palette. A surface's root puts it around its tree once.
+ * Every text field below it draws its selected text on `textSelection` (CO-9), in the live palette: by day under
+ * the field's own words, by night in white (`onSelection`, decisions.md D866), to a host that draws a selection's
+ * words (`selectedText`; an older one keeps the field's words). A surface's root puts it around its tree once.
  */
 export function TextSelectionLook({ children }: { children: ReactNode }) {
   const colors = useColors();
-  return <TextInputDefaults.Provider value={{ selectionColor: colors.textSelection }}>{children}</TextInputDefaults.Provider>;
+  const dark = useDark();
+  const host = useHostProtocol();
+  const white = dark && host?.selectedText === true;
+  const value = white ? { selectionColor: colors.textSelection, selectionTextColor: colors.onSelection } : { selectionColor: colors.textSelection };
+  return <TextInputDefaults.Provider value={value}>{children}</TextInputDefaults.Provider>;
 }

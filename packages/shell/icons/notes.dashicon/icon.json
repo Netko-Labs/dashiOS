@@ -1,0 +1,104 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.notes",
+  "name": "Notes",
+  "idea": "A notepad seen whole: a lavender header, ruled paper with a few lines written, and a ribbon to keep the place.",
+  "system": "v2",
+  "colour": "lavender",
+  "tile": "milk",
+  "shapes": [
+    {
+      "line": "M64 440H960M64 526H960M64 612H960M64 698H960M64 784H960M64 870H960M64 956H960",
+      "stroke": {
+        "light": "latte",
+        "dark": "grounds"
+      },
+      "weight": 8,
+      "cap": "butt"
+    },
+    {
+      "line": "M280 504H760M280 590H680M280 676H720M280 762H560",
+      "stroke": {
+        "light": "sand",
+        "dark": "steam"
+      },
+      "weight": 22
+    },
+    {
+      "rect": [0, 0, 1024, 314],
+      "fill": {
+        "light": ["lavender.tint/night", "lavender.night/day"],
+        "dark": ["lavender.night", "lavender.night/day"]
+      }
+    },
+    {
+      "line": "M0 312H1024",
+      "stroke": {
+        "light": "black@0.08",
+        "dark": "black@0.25"
+      },
+      "weight": 6,
+      "cap": "butt"
+    },
+    {
+      "poly": [[700, 0], [800, 0], [800, 420], [750, 380], [700, 420]],
+      "fill": "lavender.day",
+      "note": "the ribbon"
+    },
+    {
+      "line": "M712 0V400",
+      "stroke": "white@0.22",
+      "weight": 10,
+      "cap": "butt"
+    }
+  ],
+  "sizes": {
+    "32": {
+      "shapes": [
+        {
+          "line": "M9 16.5H23.5M9 19.5H21M9 22.5H22.5M9 25.5H17.5",
+          "stroke": {
+            "light": "sand",
+            "dark": "steam"
+          },
+          "weight": 1
+        },
+        {
+          "rect": [0, 0, 32, 10],
+          "fill": {
+            "light": ["lavender.tint/night", "lavender.night/day"],
+            "dark": ["lavender.night", "lavender.night/day"]
+          }
+        },
+        {
+          "poly": [[22, 0], [25, 0], [25, 13], [23.5, 11.75], [22, 13]],
+          "fill": "lavender.day"
+        }
+      ]
+    },
+    "16": {
+      "shapes": [
+        {
+          "line": "M4.5 8.5H12M4.5 10.5H11M4.5 12.5H9",
+          "stroke": {
+            "light": "sand",
+            "dark": "steam"
+          },
+          "weight": 1
+        },
+        {
+          "rect": [0, 0, 16, 5],
+          "fill": {
+            "light": ["lavender.tint/night", "lavender.night/day"],
+            "dark": ["lavender.night", "lavender.night/day"]
+          }
+        },
+        {
+          "poly": [[11, 0], [12.5, 0], [12.5, 6.75], [11.75, 6.25], [11, 6.75]],
+          "fill": "lavender.day"
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

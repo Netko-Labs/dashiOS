@@ -1,0 +1,69 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.terminal",
+  "name": "Terminal",
+  "idea": "A prompt on an espresso screen: the chevron and the cursor in rosewater, the lines it has written faint below.",
+  "system": "v2",
+  "colour": "rosewater",
+  "tile": {
+    "light": ["espresso", "espressoDeep"],
+    "dark": ["espressoDeep", "blackCoffee"]
+  },
+  "shapes": [
+    {
+      "line": [[210, 300], [320, 390], [210, 480]],
+      "stroke": "rosewater.night",
+      "weight": 54
+    },
+    {
+      "rect": [380, 450, 530, 506],
+      "corner": 12,
+      "fill": "rosewater.night"
+    },
+    {
+      "line": "M210 640H610M210 720H490M210 800H680",
+      "stroke": "rosewater.night@0.14",
+      "weight": 26
+    }
+  ],
+  "sizes": {
+    "32": {
+      "shapes": [
+        {
+          "line": [[6.5, 9.5], [10, 12.25], [6.5, 15]],
+          "stroke": "rosewater.night",
+          "weight": 1.75
+        },
+        {
+          "rect": [12, 14, 16.5, 15.75],
+          "corner": 0.4,
+          "fill": "rosewater.night"
+        },
+        {
+          "line": "M6.5 20.5H19M6.5 22.5H15.5M6.5 24.5H21",
+          "stroke": "rosewater.night@0.22",
+          "weight": 1
+        }
+      ]
+    },
+    "16": {
+      "shapes": [
+        {
+          "line": [[3.5, 4.5], [5.5, 6.5], [3.5, 8.5]],
+          "stroke": "rosewater.night",
+          "weight": 1.25
+        },
+        {
+          "rect": [7, 8, 10, 9],
+          "fill": "rosewater.night"
+        },
+        {
+          "line": "M3.5 11.5H10M3.5 13.5H8",
+          "stroke": "rosewater.night@0.3",
+          "weight": 1
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

@@ -1,21 +1,13 @@
 /** Small pieces the pages share: what a click asks the window for, and an app's or applet's icon. */
 
 import type { InstalledApplet, UnreadableApplet } from "@dashi/applet";
-import { tintFor } from "@dashi/ui";
-import { Image, Text, View } from "@mirinjs/metal";
+import { View } from "@mirinjs/metal";
 import { createContext, useContext } from "react";
 import type { StoreApplet } from "../../../src/shared/applet-store/index.ts";
-import type { Installation, InstalledApp } from "../../../src/shared/software/index.ts";
+import { AppIcon as SquircleIcon } from "../../../src/shared/apps/index.ts";
+import { PackageTile } from "../../../src/shared/icons/index.ts";
+import type { CatalogEntry, Installation, InstalledApp, Offer } from "../../../src/shared/software/index.ts";
 import { useImage } from "./hooks.ts";
-
-/**
- * One row geometry for every app and applet in a list (Installed, Updates,
- * the applets): the icon, the row's least height, and the inset of its
- * content from the card's outer edge (the card's 1 px edge and the row's 12
- * of padding). Section headings and the About text use the same inset, so
- * a heading's button ends where the rows' buttons do.
- */
-export const ROW = { icon: 44, minHeight: 60, inset: 13 } as const;
 
 /** What a click asks for; the window provides it (and the sheets that come first). */
 export interface Actions {
@@ -36,6 +28,16 @@ export interface Actions {
   /** Asks first; one installed that no longer reads goes the same way. */
   removeApplet(applet: InstalledApplet | UnreadableApplet): void;
   openUrl(url: string): void;
+  /** Opens an installed applet's popover or window, as its item in the menu bar does. */
+  openAppletItem(id: string): void;
+  /** Opens a catalog row's page, on one of its sources (its default when none is named). */
+  openEntry(key: string, source?: string): void;
+  /** Gets a package: its sheet first (not sandboxed, the password). */
+  getPackage(entry: CatalogEntry, offer: Offer): void;
+  /** Asks first, then removes a package (the password). */
+  removePackage(entry: CatalogEntry, offer: Offer): void;
+  /** Starts an app a package installed. */
+  openPackage(entry: CatalogEntry): void;
   /** Shows a screenshot's file at the window's full size. */
   showPicture(file: string): void;
 }
@@ -44,20 +46,23 @@ export const ActionsContext = createContext<Actions | null>(null);
 
 export function useActions(): Actions {
   const actions = useContext(ActionsContext);
-  if (!actions) throw new Error("Software's actions are not provided");
+  if (!actions) throw new Error("Packages' actions are not provided");
   return actions;
 }
 
-/** An app's (or applet's) icon from a file or a URL in its image cache; until it is here, its first letter on a tinted tile. */
+/**
+ * An app's (or applet's) icon from a file or a URL in its image cache, on the squircle as everywhere else (IC-8: on
+ * Dashi's milk, or its picture cut to the squircle); until it is here, or when it has none, the generic package.
+ */
 export function AppIcon({
   url,
   file,
-  name,
   size,
   source = "flathub",
 }: {
   url?: string | null | undefined;
   file?: string | null;
+  /** Its name: what the icon stands for (the tile never shows it). */
   name: string;
   size: number;
   source?: "flathub" | "applets";
@@ -68,22 +73,8 @@ export function AppIcon({
   if (path)
     return (
       <View style={{ width: size, height: size, flexShrink: 0 }}>
-        <Image source={path} style={{ width: size, height: size, borderRadius: size * 0.22 }} />
+        <SquircleIcon source={path} style={{ width: size, height: size }} />
       </View>
     );
-  return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        flexShrink: 0,
-        borderRadius: size * 0.22,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: tintFor(name),
-      }}
-    >
-      <Text style={{ fontSize: Math.round(size * 0.46), fontWeight: "semibold", color: "#ffffffee" }}>{([...name.trim()][0] ?? "?").toUpperCase()}</Text>
-    </View>
-  );
+  return <PackageTile size={size} />;
 }

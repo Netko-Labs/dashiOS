@@ -15,6 +15,7 @@ import {
   Notice,
   PopupMenu,
   ProgressBar,
+  SPACE,
   Spinner,
   useDark,
 } from "@dashi/ui";
@@ -38,7 +39,10 @@ export function ProgressPage() {
   const filling = useFilling();
   return (
     <PageBody>
-      <Exhibit title="Progress bar" note="Fills to how much is done; small in a row, regular on its own.">
+      <Exhibit
+        title="Progress bar"
+        note="Fills in the accent to how much is done (CO-2: its ink by day, its Dark tone by night; an agent's in mauve); small in a row, regular on its own."
+      >
         <Caption>Small, 40%</Caption>
         <ProgressBar testID="progress:small" value={0.4} width={240} />
         <Caption>Regular, filling</Caption>
@@ -49,7 +53,7 @@ export function ProgressPage() {
         <ProgressBar testID="progress:indeterminate-regular" value={null} size="regular" width={240} />
       </Exhibit>
       <Exhibit title="Spinner" note="A wait with nothing to measure: 16 beside a word, 24 or 32 on its own.">
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.page }}>
           <Spinner size={16} testID="spinner:16" />
           <Spinner size={24} testID="spinner:24" />
           <Spinner size={32} testID="spinner:32" />
@@ -72,7 +76,7 @@ const MENU_ITEMS: readonly MenuEntry[] = [
   { label: "View as List", checked: false, onPress: noop },
   MENU_SEPARATOR,
   { label: "Paste", keys: "❖V", disabled: true, onPress: noop },
-  { label: "Move to Trash", keys: "❖⌫", onPress: noop },
+  { label: "Move to Trash", keys: "❖⌫", onPress: noop, destructive: true },
 ];
 
 /** A button that opens the menu under itself, as a right-click or a toolbar's menu would. */
@@ -121,7 +125,7 @@ function OpenAlerts() {
   const wrap = (node: ReactNode): void => show(<Appearance dark={dark}>{node}</Appearance>);
   const id = dark ? "dark" : "light";
   return (
-    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACE.m }}>
       <Button
         testID={`alert:open:confirm:${id}`}
         label="Ask"
@@ -147,6 +151,24 @@ function OpenAlerts() {
               glyph={glyphs.WARNING}
               tone="warning"
               buttons={[{ label: "OK", testID: "alert:ok", onPress: close, kind: "primary" }]}
+            />,
+          )
+        }
+      />
+      <Button
+        testID={`alert:open:screen:${id}`}
+        label="Ask from the shell"
+        onPress={() =>
+          wrap(
+            <AlertSheet
+              place="screen"
+              question="Log out now?"
+              message="Apps will be asked to close first. One with unsaved changes asks you."
+              glyph={glyphs.LOGO}
+              buttons={[
+                { label: "Cancel", testID: "alert:screen:cancel", onPress: close, cancel: true },
+                { label: "Log out", testID: "alert:screen:go", onPress: close, kind: "primary" },
+              ]}
             />,
           )
         }
@@ -178,8 +200,27 @@ export function AlertsPage() {
           question="“Terminal” can’t be quit from here."
           message="It is part of the session."
           glyph={glyphs.INFO}
-          tone="accent"
+          tone="neutral"
           buttons={[{ label: "OK", testID: "alert:still:ok", onPress: noop, kind: "primary" }]}
+        />
+      </Exhibit>
+      <Exhibit
+        title="Tiles say the job"
+        note="Red destroys or failed, peach cautions, mauve is an agent's question, each a tile of its colour under a white glyph (CO-14); neutral is everything else; the accent never paints a tile."
+      >
+        <Alert
+          question="Let Claude use this computer?"
+          message="It can see the screen and use the pointer."
+          glyph={glyphs.INFO}
+          tone="agent"
+          buttons={[{ label: "Allow Once", testID: "alert:still:agent", onPress: noop, kind: "primary" }]}
+        />
+        <Alert
+          question="The disk is almost full."
+          message="Free some space to keep saving."
+          glyph={glyphs.WARNING}
+          tone="warning"
+          buttons={[{ label: "OK", testID: "alert:still:warning", onPress: noop, kind: "primary" }]}
         />
       </Exhibit>
       <Exhibit title="As sheets" note="Each opens over the window, in the mode of the column it was opened from.">

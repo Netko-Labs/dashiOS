@@ -1,12 +1,13 @@
-/** The rows of Appearance and Wallpaper. */
+/**
+ * The rows of Appearance and Accessibility (Wallpaper's are lib/wallpaper.ts). Accessibility's (D1164) keep their place in this list, so the
+ * agents' settings keep their order; a row's pane is its id's first part.
+ */
 
-import { DEFAULT_TEXT_SIZE, TEXT_SIZES } from "@dashi/ui";
+import { ACCENT_CHOICES, accentLabel, DEFAULT_ACCENT, DEFAULT_TEXT_SIZE, isAccentName, TEXT_SIZES } from "@dashi/ui";
 import { CORNER_NAMES, type CornerName, DEFAULT_CORNERS, DEFAULT_POINTER_SIZE, POINTER_SIZES } from "../../shared/appearance/index.ts";
-import { BATTERY, CONTRAST, CORNER, DISPLAY, IMAGE, MOON, MOTION, POINTER, RING, TEXT, VIDEO } from "../../shared/settings/index.ts";
-import { DEFAULT_WALLPAPER_MODE } from "../../wallpaper/catalog.ts";
-import { DEFAULT_FRAME_RATE, FRAME_RATES } from "../../wallpaper/live/choice.ts";
-import type { ChoiceOption, RowDef } from "./types.ts";
-import { flag, storedChoice, storedSwitch } from "./values.ts";
+import { CONTRAST, CORNER, DISPLAY, IMAGE, MOON, MOTION, POINTER, RING, SLIDERS, TEXT, TOGGLE } from "../../shared/settings/index.ts";
+import type { Binding, ChoiceOption, RowDef } from "./types.ts";
+import { choiceSchema, flag, storedChoice, storedSwitch } from "./values.ts";
 
 const CORNER_LABELS: Record<CornerName, string> = { none: "None", small: "Small", medium: "Medium", large: "Large" };
 export const CORNER_OPTIONS: readonly ChoiceOption[] = CORNER_NAMES.map((value) => ({ value, label: CORNER_LABELS[value] }));
@@ -15,12 +16,27 @@ const POINTER_OPTIONS: readonly ChoiceOption[] = POINTER_SIZES.map((value) => ({
 /** In TEXT_SIZES' order. */
 const TEXT_LABELS = ["Default", "Large", "Larger", "Largest"] as const;
 const TEXT_OPTIONS: readonly ChoiceOption[] = TEXT_SIZES.map((value, index) => ({ value, label: TEXT_LABELS[index] ?? `${value}×` }));
-const WALLPAPER_MODE_OPTIONS: readonly ChoiceOption[] = [
-  { value: "fill", label: "Fill" },
-  { value: "fit", label: "Fit" },
-  { value: "center", label: "Center" },
+/** The accent's ten, as agents and links name them (CO-10): Ristretto's names, mauve first. */
+export const ACCENT_OPTIONS: readonly ChoiceOption[] = ACCENT_CHOICES.map((name) => ({ value: name, label: accentLabel(name) }));
+
+/** `appearance.accent`: mauve, the default, is no setting. */
+const ACCENT: Binding = {
+  schema: choiceSchema(ACCENT_OPTIONS),
+  key: "appearance.accent",
+  fallback: DEFAULT_ACCENT,
+  get: (stores) => {
+    const accent: unknown = stores.settings.getSnapshot().data.appearance.accent;
+    return isAccentName(accent) ? accent : DEFAULT_ACCENT;
+  },
+  set: (stores, value) => {
+    stores.settings.patch("appearance", { accent: isAccentName(value) && value !== DEFAULT_ACCENT ? value : undefined });
+  },
+};
+/** Other apps' icons (IC-8): on glass (the default) or as they are. */
+const OTHER_ICON_OPTIONS: readonly ChoiceOption[] = [
+  { value: "glass", label: "On glass" },
+  { value: "as-is", label: "As they are" },
 ];
-const FRAME_RATE_OPTIONS: readonly ChoiceOption[] = FRAME_RATES.map((rate) => ({ value: rate, label: `${rate} fps` }));
 export const APPEARANCE_ROWS = [
   {
     id: "appearance/dark-mode",
@@ -31,6 +47,18 @@ export const APPEARANCE_ROWS = [
     kind: "switch",
     value: flag("dark"),
     agent: "dark_mode",
+  },
+  {
+    id: "appearance/accent",
+    glyph: CONTRAST,
+    title: "Accent colour",
+    detail: "Switches, the selection, chosen pills and counts.",
+    keywords: ["accent", "accent color", "accent colour", "color", "colour", "highlight color", "selection color", "theme color", ...ACCENT_CHOICES],
+    kind: "choice",
+    stack: true,
+    options: ACCENT_OPTIONS,
+    value: ACCENT,
+    agent: "accent_colour",
   },
   {
     id: "appearance/automatic",
@@ -57,7 +85,7 @@ export const APPEARANCE_ROWS = [
     id: "appearance/highlight-active-window",
     glyph: RING,
     title: "Highlight the active window",
-    detail: "A ring around the window you're typing in.",
+    detail: "A ring in the accent color around the window you're typing in.",
     keywords: ["active window", "focus ring", "highlight"],
     kind: "switch",
     value: storedSwitch("appearance", "highlightActiveWindow", false),
@@ -76,10 +104,10 @@ export const APPEARANCE_ROWS = [
     agent: "pointer_size",
   },
   {
-    id: "appearance/text-size",
+    id: "accessibility/text-size",
     glyph: TEXT,
     title: "Text size",
-    detail: "The launcher grows with it, and so do apps that follow GNOME's text size.",
+    detail: "The menu bar, windows, Settings and the launcher, and apps that follow GNOME's text size.",
     keywords: ["font size", "bigger text", "larger text", "smaller text"],
     kind: "choice",
     stack: true,
@@ -88,7 +116,7 @@ export const APPEARANCE_ROWS = [
     agent: "text_size",
   },
   {
-    id: "appearance/reduce-motion",
+    id: "accessibility/reduce-motion",
     glyph: MOTION,
     title: "Reduce motion",
     detail: "Windows open, close, minimize, and move without animation.",
@@ -97,56 +125,71 @@ export const APPEARANCE_ROWS = [
     value: storedSwitch("appearance", "reduceMotion", false),
     agent: "reduce_motion",
   },
-
   {
-    id: "wallpaper/add-photo",
-    glyph: IMAGE,
-    title: "Add Photo…",
-    detail: "A PNG or JPEG from your files; it stays where it is.",
-    keywords: ["photo", "picture"],
-    kind: "action",
-  },
-  { id: "wallpaper/photo-path", glyph: IMAGE, title: "Path of a photo", detail: "Press Return to use it.", kind: "value", stack: true },
-  {
-    id: "wallpaper/picture",
-    glyph: DISPLAY,
-    title: "Picture",
-    name: "Wallpaper fit",
-    detail: "Fill covers the screen and crops what does not fit; Fit shows all of the picture; Center leaves it at its size.",
-    keywords: ["fill", "fit", "center"],
-    kind: "choice",
-    stack: true,
-    options: WALLPAPER_MODE_OPTIONS,
-    value: storedChoice("wallpaper", "mode", DEFAULT_WALLPAPER_MODE, WALLPAPER_MODE_OPTIONS),
-  },
-  {
-    id: "wallpaper/add-video",
-    glyph: VIDEO,
-    title: "Add Video…",
-    detail: "An MP4, WebM, MKV, or MOV from your files; it plays muted, in a loop, and stays where it is.",
-    keywords: ["video wallpaper", "live wallpaper"],
-    kind: "action",
-  },
-  { id: "wallpaper/video-path", glyph: VIDEO, title: "Path of a video", detail: "Press Return to use it.", kind: "value", stack: true },
-  {
-    id: "wallpaper/pause-on-battery",
-    glyph: BATTERY,
-    title: "Pause on battery",
-    name: "Pause live wallpaper on battery",
-    detail: "Live wallpapers also stop while a window covers the screen, and while the screen is locked or off.",
+    id: "accessibility/blink-caret",
+    glyph: TEXT,
+    title: "Blink the caret",
+    detail: "It fades in and out while you pause, and rests after a few seconds. Off, it stays still.",
+    keywords: ["cursor blink", "caret", "text cursor", "insertion point", "blinking"],
     kind: "switch",
-    value: storedSwitch("wallpaper", "pauseOnBattery", true),
+    value: storedSwitch("appearance", "blinkCaret", true),
   },
   {
-    id: "wallpaper/frame-rate",
-    glyph: MOTION,
-    title: "Frame rate",
-    name: "Live wallpaper frame rate",
-    detail: "Higher is smoother and uses more power.",
-    keywords: ["fps"],
+    id: "accessibility/reduce-transparency",
+    glyph: SLIDERS,
+    title: "Reduce transparency",
+    detail: "Menus, the bar and the Dock turn solid.",
+    keywords: ["transparency", "glass", "blur", "frosted", "solid"],
+    kind: "switch",
+    value: storedSwitch("appearance", "reduceTransparency", false),
+    agent: "reduce_transparency",
+  },
+  {
+    id: "accessibility/increase-contrast",
+    glyph: CONTRAST,
+    title: "Increase contrast",
+    detail: "Glass, cards and controls keep an edge you can see.",
+    keywords: ["contrast", "high contrast", "edges", "borders", "outlines", "low vision", "accessibility"],
+    kind: "switch",
+    value: storedSwitch("appearance", "increaseContrast", false),
+  },
+  {
+    id: "accessibility/words-and-shapes",
+    glyph: TOGGLE,
+    title: "Add words and shapes",
+    detail: "Switches show a bar or a ring; tiles that are on, a tick.",
+    keywords: ["on off labels", "switch labels", "shapes", "tick", "colour blind", "color blind", "accessibility"],
+    kind: "switch",
+    value: storedSwitch("appearance", "wordsAndShapes", false),
+  },
+  {
+    id: "appearance/tint-glass",
+    glyph: IMAGE,
+    title: "Tint glass with the wallpaper",
+    detail: "Glass takes a little of the colour behind it.",
+    keywords: ["glass", "tint", "wallpaper color", "vibrancy"],
+    kind: "switch",
+    value: storedSwitch("appearance", "tintGlass", true),
+    agent: "tint_glass",
+  },
+  {
+    id: "appearance/other-icons",
+    glyph: DISPLAY,
+    title: "Other apps' icons",
+    detail: "On Dashi's milk glass, at one size with Dashi's own; or as their makers drew them.",
+    keywords: ["icons", "app icons", "other apps", "third-party", "squircle", "glass", "as they are"],
     kind: "choice",
-    stack: true,
-    options: FRAME_RATE_OPTIONS,
-    value: storedChoice("wallpaper", "fps", DEFAULT_FRAME_RATE, FRAME_RATE_OPTIONS),
+    options: OTHER_ICON_OPTIONS,
+    value: storedChoice("appearance", "otherIcons", "glass", OTHER_ICON_OPTIONS),
+  },
+  {
+    id: "appearance/glass-for-apps",
+    glyph: DISPLAY,
+    title: "Glass for other apps",
+    detail: "Apps that aren't Dashi's may blur what is behind them where they ask.",
+    keywords: ["glass", "blur", "apps", "transparency"],
+    kind: "switch",
+    value: storedSwitch("appearance", "glassForApps", true),
+    agent: "glass_for_apps",
   },
 ] as const satisfies readonly RowDef[];

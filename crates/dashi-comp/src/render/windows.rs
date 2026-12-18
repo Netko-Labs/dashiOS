@@ -13,12 +13,18 @@ use smithay::{
         },
     },
     desktop::{PopupManager, Window},
+    reexports::wayland_server::protocol::wl_surface::WlSurface,
     utils::{Logical, Physical, Point, Rectangle, Scale, Size},
 };
 
+mod glass;
+mod maximized;
 mod memory;
 mod rounding;
 
+use glass::push_glass;
+
+pub(crate) use maximized::hugged;
 pub(crate) use memory::push_memory;
 use rounding::rounding;
 
@@ -41,16 +47,20 @@ pub(crate) struct Spot {
     pub depth: bool,
 }
 
+/// A popup's surface, where it is drawn, and its elements.
+type Popup<R> = (
+    WlSurface,
+    Point<i32, Physical>,
+    Vec<WaylandSurfaceRenderElement<R>>,
+);
+
 /// A window's surfaces as two lists, front to back: its popups, then its own tree.
 fn surface_layers<R>(
     renderer: &mut R,
     window: &Window,
     at: Point<i32, Physical>,
     scale: Scale<f64>,
-) -> (
-    Vec<WaylandSurfaceRenderElement<R>>,
-    Vec<WaylandSurfaceRenderElement<R>>,
-)
+) -> (Vec<Popup<R>>, Vec<WaylandSurfaceRenderElement<R>>)
 where
     R: Renderer + ImportAll,
     R::TextureId: Clone + 'static,
@@ -63,17 +73,15 @@ where
     for (popup, offset) in PopupManager::popups_for_surface(surface) {
         let offset = (window.geometry().loc + offset - popup.geometry().loc)
             .to_physical_precise_round(scale);
-        popups.extend(render_elements_from_surface_tree::<
-            _,
-            WaylandSurfaceRenderElement<R>,
-        >(
+        let drawn = render_elements_from_surface_tree::<_, WaylandSurfaceRenderElement<R>>(
             renderer,
             popup.wl_surface(),
             at + offset,
             scale,
             1.0,
             Kind::Unspecified,
-        ));
+        );
+        popups.push((popup.wl_surface().clone(), at + offset, drawn));
     }
     let tree = render_elements_from_surface_tree::<_, WaylandSurfaceRenderElement<R>>(
         renderer,
@@ -137,31 +145,63 @@ pub(crate) fn framed_window<R>(
     };
     let surface_at = on_view(at - window.geometry().loc);
     let (popups, tree) = surface_layers(renderer, window, surface_at, scale);
-    elements.extend(popups.into_iter().map(DashiElement::Surface));
+    // Each popup, its glass behind it (render/glass/).
+    for (surface, popup_at, drawn) in popups {
+        elements.extend(drawn.into_iter().map(DashiElement::Surface));
+        push_glass(state, &surface, popup_at, scale, (None, None), elements);
+    }
     elements.extend(sides.front.map(DashiElement::Depth));
-    if let (Decor::Unified, Some(image)) = (decor, image) {
+    // A unified window's lights, unless its app hid them (fading as they go and come back).
+    let lights = state.lights_alpha(window);
+    let lights_at = at + state.lights_origin_of(window);
+    if let (Decor::Unified, Some(image), Some(alpha)) = (decor, image, lights) {
         push_memory(
             renderer,
-            on_view(at).to_f64(),
+            on_view(lights_at).to_f64(),
             &image.buffer,
             None,
+            (alpha < 1.0).then_some(alpha),
             elements,
         );
     }
     // Dashi's frame rounds the corners: the bottom ones under its bar, all four on a unified window
-    // (and on a maximized one that draws its own), on every surface that reaches them.
-    let rounding = rounding(state, renderer, window, on_view(at), scale, 1.0);
+    // (and on a maximized one that draws its own), on every surface that reaches them. Maximized
+    // at rest down to the screen's bottom edge, its bottom corners are black instead (D1460).
+    let black = maximized::at_rest(state, window, at, spot)
+        .is_some_and(|outer| maximized::black_bottom(outer, spot.area));
+    let rounding = rounding(state, renderer, window, on_view(at), scale, (1.0, None))
+        .map(|rounding| rounding.black_bottom(black));
     elements.extend(tree.into_iter().map(|element| match &rounding {
         Some(rounding) if rounding.reaches(&element) => {
             DashiElement::Rounded(rounding.element(element))
         }
         _ => DashiElement::Surface(element),
     }));
+    // Its glass, behind its surfaces and cut to its frame.
+    if let Some(toplevel) = window.toplevel() {
+        let frame = Rectangle::new(on_view(at), size.to_physical_precise_round(scale));
+        let clip = rounding.as_ref().map_or(
+            crate::render::glass::Clip {
+                rect: frame,
+                radii: (0.0, 0.0),
+            },
+            |rounding| rounding.glass_clip(),
+        );
+        push_glass(
+            state,
+            toplevel.wl_surface(),
+            surface_at,
+            scale,
+            (Some(clip), None),
+            elements,
+        );
+    }
     if let (Decor::Standard, Some(image)) = (decor, image) {
         push_memory(
             renderer,
             on_view(outer.loc).to_f64(),
             &image.buffer,
+            None,
             None,
             elements,
         );
@@ -169,12 +209,13 @@ pub(crate) fn framed_window<R>(
     elements.extend(sides.back.map(DashiElement::Depth));
 }
 
-/// A window drawn small where the overview puts it (`rect`: its outer frame there).
+/// A window drawn small where the overview puts it (`rect`: its outer frame there), its
+/// corners its own scaled with it, or `corner` (points, at that size: a rising window's).
 pub(crate) fn overview_window<R>(
     state: &mut Dashi,
     renderer: &mut R,
     window: &Window,
-    rect: Rectangle<f64, Logical>,
+    (rect, corner): (Rectangle<f64, Logical>, Option<f64>),
     spot: &Spot,
     elements: &mut Vec<DashiElement<R>>,
 ) where
@@ -204,13 +245,17 @@ pub(crate) fn overview_window<R>(
         .windows
         .by_window(window)
         .is_some_and(|entry| entry.decor == Decor::Unified);
-    let rounding = rounding(state, renderer, window, about, scale, s);
+    // Its lights as they show now (none while its app hides them).
+    let lights = state.lights_alpha(window);
+    let alpha = lights.filter(|alpha| *alpha < 1.0);
+    let rounding = rounding(state, renderer, window, about, scale, (s, corner));
     // Its title bar or lights, the whole image shrunk with it at the same spot.
     let title = state
         .windows
         .by_window(window)
         .and_then(|entry| entry.title_images.get(state.decor_scale))
         .filter(|image| image.shows(bar))
+        .filter(|_| !unified || lights.is_some())
         .map(|image| {
             let own = image.size().to_f64();
             let size = Size::from((
@@ -221,7 +266,10 @@ pub(crate) fn overview_window<R>(
         });
     let at = (rect.loc - origin).to_physical(scale);
     if let Some((buffer, own, size)) = title.as_ref().filter(|_| unified) {
-        push_memory(renderer, at, buffer, Some((*own, *size)), elements);
+        // Where its app placed them (set_controls_origin), shrunk with it.
+        let placed = state.lights_origin_of(window).to_f64().upscale(s);
+        let at = (rect.loc + placed - origin).to_physical(scale);
+        push_memory(renderer, at, buffer, Some((*own, *size)), alpha, elements);
     }
     elements.extend(
         window
@@ -234,8 +282,19 @@ pub(crate) fn overview_window<R>(
                 _ => DashiElement::Scaled(RescaleRenderElement::from_element(element, about, s)),
             }),
     );
+    // Its glass, shrunk with it about the same spot and cut to its frame there, as at full size (D1452).
+    let radii = rounding
+        .as_ref()
+        .map(|rounding| rounding.glass_clip().radii);
+    glass::push_small(
+        state,
+        window,
+        (surface_at, about, s),
+        (scale, radii),
+        elements,
+    );
     if let Some((buffer, own, size)) = title.as_ref().filter(|_| !unified) {
-        push_memory(renderer, at, buffer, Some((*own, *size)), elements);
+        push_memory(renderer, at, buffer, Some((*own, *size)), None, elements);
     }
     elements.extend(sides.back.map(DashiElement::Depth));
 }

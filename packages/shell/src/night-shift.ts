@@ -14,6 +14,8 @@
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { isRecord } from "@dashi/shape";
+import { MOTION } from "@dashi/ui";
 import type { Compositor } from "./compositor/index.ts";
 import type { FlagsStore } from "./shared/control-center/index.ts";
 
@@ -24,13 +26,16 @@ export interface Tint {
 }
 
 /** Daylight: the screen as it is. */
+/** How often Night Shift looks at the clock for its schedule. */
+const NIGHT_LOOK = { everyMs: 30_000 } as const;
+
 export const NEUTRAL_KELVIN = 6500;
 /** How warm Night Shift is unless the settings say otherwise. */
 export const DEFAULT_KELVIN = 3400;
 const MIN_KELVIN = 1900;
 
 const FADE_STEPS = 12;
-const FADE_MS = 1500;
+const FADE_MS = MOTION.nightShift;
 
 /** Approximate sRGB of a black body at `kelvin` (Tanner Helland's fit), 0 to 255 per channel. */
 function blackBody(kelvin: number): Tint {
@@ -43,7 +48,7 @@ function blackBody(kelvin: number): Tint {
 }
 
 /** Channel multipliers for `kelvin`, with daylight (6500 K) as no change; each at least 0.1. */
-export function tintFor(kelvin: number): Tint {
+export function gammaFor(kelvin: number): Tint {
   const k = Math.min(NEUTRAL_KELVIN, Math.max(MIN_KELVIN, kelvin));
   const white = blackBody(NEUTRAL_KELVIN);
   const color = blackBody(k);
@@ -77,9 +82,9 @@ export interface NightSettings {
 
 /** The `nightShift` part of settings.json, strictly read; anything off is the default. */
 export function parseNightSettings(value: unknown): NightSettings {
-  const section = typeof value === "object" && value !== null ? (value as Record<string, unknown>).nightShift : undefined;
-  if (typeof section !== "object" || section === null) return { kelvin: DEFAULT_KELVIN, schedule: null };
-  const { from, to, kelvin } = section as Record<string, unknown>;
+  const section = isRecord(value) ? value.nightShift : undefined;
+  if (!isRecord(section)) return { kelvin: DEFAULT_KELVIN, schedule: null };
+  const { from, to, kelvin } = section;
   const start = parseClock(from);
   const end = parseClock(to);
   const warmth = typeof kelvin === "number" && Number.isFinite(kelvin) ? Math.min(NEUTRAL_KELVIN, Math.max(MIN_KELVIN, kelvin)) : DEFAULT_KELVIN;
@@ -110,7 +115,7 @@ export function startNightShift(
   /** Whether the screens took it. */
   const send = async (kelvin: number): Promise<boolean> => {
     try {
-      await compositor.gamma(tintFor(kelvin));
+      await compositor.gamma(gammaFor(kelvin));
       quiet = false;
       return true;
     } catch (error) {
@@ -156,7 +161,7 @@ export function startNightShift(
   const stopFlags = flags.subscribe(() => void follow());
   tick();
   void follow();
-  const timer = setInterval(tick, 30_000);
+  const timer = setInterval(tick, NIGHT_LOOK.everyMs);
   return () => {
     clearInterval(timer);
     stopFlags();

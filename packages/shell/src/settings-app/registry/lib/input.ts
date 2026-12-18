@@ -2,10 +2,25 @@
 
 import { DEFAULT_INPUT_METHOD } from "../../../input-method.ts";
 import { SCROLL_SPEED_DEFAULT, SCROLL_SPEED_MAX, SCROLL_SPEED_MIN } from "../../../scroll-speed.ts";
-import { CLICK, CLIPBOARD, CURVE, HISTORY, KEYBOARD, MOUSE, POINTER, REPEAT, SCROLL, SHIELD, TAP, TERMINAL, TRACKPAD } from "../../../shared/settings/index.ts";
+import {
+  CLICK,
+  CLIPBOARD,
+  CURVE,
+  HISTORY,
+  IMAGE,
+  KEYBOARD,
+  MOUSE,
+  POINTER,
+  REPEAT,
+  SCROLL,
+  SHIELD,
+  TAP,
+  TERMINAL,
+  TRACKPAD,
+} from "../../../shared/settings/index.ts";
 import { DEFAULTS, REPEAT_DELAY, REPEAT_RATE, SPEED } from "../../lib/controls.ts";
 import type { ChoiceOption, RowDef } from "../types.ts";
-import { storedChoice, storedNumber, storedSwitch } from "../values.ts";
+import { storedChoice, storedNumber, storedOffSwitch, storedSwitch } from "../values.ts";
 
 const INPUT_METHOD_OPTIONS: readonly ChoiceOption[] = [
   { value: "none", label: "None" },
@@ -82,6 +97,23 @@ export const INPUT_ROWS = [
     stack: true,
   },
   {
+    id: "keyboard/capture-thumbnail",
+    glyph: IMAGE,
+    title: "Show the thumbnail after a capture",
+    detail: "A card in the corner to copy, move, drag out or delete it. Off, a capture is still saved and copied.",
+    keywords: ["screenshot", "screenshot thumbnail", "capture card", "floating thumbnail"],
+    kind: "switch",
+    value: storedSwitch("screenshots", "thumbnail", true, { unset: true }),
+  },
+  {
+    id: "keyboard/capture-folder",
+    glyph: IMAGE,
+    title: "Captures go to",
+    name: "Where screenshots are saved",
+    keywords: ["screenshot folder", "screenshots location", "save screenshots"],
+    kind: "action",
+  },
+  {
     id: "keyboard/snippets-in-terminals",
     glyph: TERMINAL,
     title: "Snippets in terminals",
@@ -91,6 +123,26 @@ export const INPUT_ROWS = [
     value: storedSwitch("clipboard", "snippetsInTerminals", false, { unset: false }),
   },
 
+  {
+    id: "trackpad/on",
+    glyph: TRACKPAD,
+    title: "Trackpad",
+    name: "Trackpad on",
+    detail: "Off, it ignores every touch. The laptop's trackpad key turns it off and on too.",
+    keywords: ["disable trackpad", "turn off touchpad", "touchpad toggle", "trackpad key"],
+    kind: "switch",
+    value: storedOffSwitch("touchpad", "off"),
+  },
+  {
+    id: "trackpad/ignore-with-mouse",
+    glyph: MOUSE,
+    title: "Ignore the pad while a mouse is connected",
+    detail: "Keeps a resting palm from moving the pointer or clicking while you use a mouse.",
+    keywords: ["palm rejection", "disable trackpad with mouse", "external mouse", "games"],
+    kind: "switch",
+    value: storedSwitch("touchpad", "offWithMouse", false),
+    agent: "trackpad_ignore_with_mouse",
+  },
   {
     id: "trackpad/tap-to-click",
     glyph: TAP,
@@ -196,5 +248,16 @@ export const INPUT_ROWS = [
     stack: true,
     options: PROFILE_OPTIONS,
     value: storedChoice("mouse", "accelProfile", "adaptive", PROFILE_OPTIONS),
+  },
+  {
+    id: "mouse/smooth-pointer",
+    glyph: POINTER,
+    title: "Smooth pointer",
+    name: "Smooth pointer",
+    detail: "Moves evenly when a mouse or trackpad reports slowly, up to 10 ms late.",
+    keywords: ["pointer smoothing", "cursor smoothing", "stutter", "choppy pointer", "uneven pointer", "trackpad"],
+    kind: "switch",
+    // On is no setting (the compositor's default); off is kept as false.
+    value: storedSwitch("mouse", "smoothing", true, { unset: true }),
   },
 ] as const satisfies readonly RowDef[];

@@ -137,13 +137,14 @@ describe("a link from outside", () => {
     expect(linkDecision(tool("create_note"), { title: "x" })).toBe("present");
     expect(linkDecision(tool("close_window"), { window: "w3" })).toBe("present");
     expect(linkDecision(tool("force_quit_app"), { pid: 4 })).toBe("run");
-    expect(linkDecision(tool("trash_file"), { path: "/home/alexk/a" })).toBe("run");
+    // Trash no longer asks every time (D260), so a link presents it first, as any destructive action.
+    expect(linkDecision(tool("trash_file"), { path: "/home/alexk/a" })).toBe("present");
   });
 
   test("a settings address opens Settings at its row; with a value it sets it", async () => {
     const row = action({ place: { pane: "appearance", row: "dark-mode" } });
     const opened = deps();
-    expect(await runAction(row, {}, "link", opened.given)).toEqual({ ok: true, text: "Thing is open in System Settings." });
+    expect(await runAction(row, {}, "link", opened.given)).toEqual({ ok: true, text: "Thing is open in Settings." });
     expect(opened.revealed).toEqual([{ pane: "appearance", row: "dark-mode" }]);
     expect(row.ran).toBe(0);
     expect(linkDecision(row, { value: true })).toBe("run");
@@ -195,10 +196,10 @@ describe("the links socket", () => {
       peer: () => peer,
       open: async (url) => {
         opened.push(url);
-        return { ok: true, text: "Sound is open in System Settings." };
+        return { ok: true, text: "Sound is open in Settings." };
       },
     });
-    expect(await ask(path, '{"open":"dashi://settings/sound"}\n')).toBe('{"ok":true,"text":"Sound is open in System Settings."}\n');
+    expect(await ask(path, '{"open":"dashi://settings/sound"}\n')).toBe('{"ok":true,"text":"Sound is open in Settings."}\n');
     expect(await ask(path, "garbage\n")).toBe('{"ok":false,"error":"The request is not JSON."}\n');
     expect(opened).toEqual(["dashi://settings/sound"]);
     peer = null;

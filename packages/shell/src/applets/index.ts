@@ -1,6 +1,11 @@
 export { AppletCommands } from "./commands.ts";
 export { AppletControls } from "./controls.ts";
-export { UNIT_LIMITS } from "./launcher.ts";
+export { DraftFiles, type Drafts, draftsInMemory } from "./drafts.ts";
+export { AppletLauncher } from "./launcher.ts";
+export { type AskAgain, type ExtensionKind, kindOf, ManagedExtensions, type ManagedOptions, placesOf } from "./manage.ts";
+export { connectVerdict, type Dial, dialer, type Link, type NetProxy, PROXY_PORT_ALLOWED, startNetProxy } from "./net-proxy.ts";
 export { AppletPopovers, joinShellMenus } from "./popovers.ts";
 export { AppletPower } from "./power.ts";
 export { popoverScreen, startApplets } from "./start.tsx";
+export { UNIT_LIMITS } from "./units.ts";
+export { ExtensionViews } from "./views.ts";

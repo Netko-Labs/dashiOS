@@ -15,7 +15,7 @@ use smithay::{
 };
 
 use crate::{
-    render::titlebar::{Decor, Part, part_at},
+    render::titlebar::{Part, part_at},
     state::Dashi,
     wm::{Shown, frame_of},
 };
@@ -58,11 +58,11 @@ impl Dashi {
             if !frame.to_f64().contains(pos) {
                 continue;
             }
-            if entry.decor == Decor::None {
-                return None;
-            }
-            let at = pos - frame.loc.to_f64();
-            return part_at(at.x, at.y, frame.size.w, entry.decor)
+            // Full screen, a title bar is gone, and so are lights the app hid: that strip is its own.
+            let decor = entry.pressed_decor();
+            let row = self.chrome_style.row;
+            let at = pos - frame.loc.to_f64() - entry.lights_origin(row).to_f64();
+            return part_at(at.x, at.y, frame.size.w, decor, row)
                 .map(|part| (entry.id, window.clone(), part));
         }
         None
@@ -143,10 +143,12 @@ impl Dashi {
         window: &Window,
         pos: Point<f64, Logical>,
     ) -> Option<Part> {
-        let decor = self.windows.get(id)?.decor;
+        let entry = self.windows.get(id)?;
+        let decor = entry.pressed_decor();
         let frame = frame_of(self, window)?;
-        let at = pos - frame.loc.to_f64();
-        part_at(at.x, at.y, frame.size.w, decor).filter(|part| *part != Part::Bar)
+        let row = self.chrome_style.row;
+        let at = pos - frame.loc.to_f64() - entry.lights_origin(row).to_f64();
+        part_at(at.x, at.y, frame.size.w, decor, row).filter(|part| *part != Part::Bar)
     }
 
     /// A press away from any decoration: the keyboard goes to what was pressed.

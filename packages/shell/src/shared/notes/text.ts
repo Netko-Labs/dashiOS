@@ -37,13 +37,29 @@ export function serializeNote(note: NoteText): string {
   return body === "" ? `${head}\n` : `${head}\n\n${body}\n`;
 }
 
-/** The list's second line: the body's first line with something in it, markers and all trimmed off. */
+/** The list's second line (and the Notes widget's): the body's first line with something in it, its markers and its inline marks taken off. */
 export function preview(body: string): string {
   for (const line of body.split("\n")) {
     const text = line.replace(/^\s*(?:[-*+]\s+\[[ xX]\]\s+|[-*+]\s+|>\s*|#{1,6}\s+|\d+\.\s+)/, "").trim();
-    if (text !== "" && !/^(?:[-*_]\s*){3,}$/.test(text) && !text.startsWith("```")) return text.length > 160 ? text.slice(0, 160) : text;
+    if (text !== "" && !/^(?:[-*_]\s*){3,}$/.test(text) && !text.startsWith("```")) {
+      const plain = plainInline(text);
+      return plain.length > 160 ? plain.slice(0, 160) : plain;
+    }
   }
   return "";
+}
+
+/**
+ * A line as it reads, its inline marks taken off (decisions.md D1106): `code`, **bold**, *em* and _em_, ~~struck~~,
+ * and a [link](…) or a picture's ![words](…) as its words. A mark inside a word (snake_case) stays.
+ */
+export function plainInline(text: string): string {
+  return text
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/(\*\*|__)(?=\S)(.+?)(?<=\S)\1/g, "$2")
+    .replace(/(^|[^\w*])([*_])(?=\S)(.+?)(?<=\S)\2(?=[^\w*]|$)/g, "$1$3")
+    .replace(/~~(?=\S)(.+?)(?<=\S)~~/g, "$1");
 }
 
 /** "1 note", "3 notes": the count after the list's name on the title line. */

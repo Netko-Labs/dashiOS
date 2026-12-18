@@ -71,7 +71,7 @@ export const inputTools: readonly ToolDef[] = [
     title: "Click in a window",
     description:
       "Click at a point in a window, with the agent's own pointer: the person's pointer and focus don't move, and the window doesn't come forward (focus_window does that). " +
-      "`count` 2 double-clicks, 3 triple-clicks. If the person is using that window, it answers so and does nothing; wait a moment or work elsewhere.",
+      "`count` 2 double-clicks, 3 triple-clicks. Says whether a text field has the keyboard there after, where the app tells accessibility. If the person is using that window, it answers so and does nothing; wait a moment or work elsewhere.",
     scope: "act",
     readOnly: false,
     destructive: false,
@@ -92,8 +92,7 @@ export const inputTools: readonly ToolDef[] = [
   tool({
     name: "scroll",
     title: "Scroll in a window",
-    description:
-      "Scroll with the mouse wheel at a point in a window. `dy` is in logical pixels, positive down; `dx` positive right. About 15 pixels is one wheel notch.",
+    description: "Scroll at a point in a window. `dy` is in logical pixels, positive down; `dx` positive right: what is under the point moves that far.",
     scope: "act",
     readOnly: false,
     destructive: false,

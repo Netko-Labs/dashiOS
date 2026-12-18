@@ -1,141 +1,162 @@
 /**
  * One notification banner: icon, summary, a short body, and a button for each
  * action beyond `default` (a click anywhere else runs `default`, or just
- * dismisses). Each banner is its own overlay surface, because a Metal host
- * can't resize or move its layer surface yet; `bannerHeight` says how tall to
- * make it so the stack (stack.ts) can place them.
+ * dismisses). Regular glass, 356 wide, radius 18, shadow xl (NO-5, NO-6,
+ * D766): its words and small Buttons read the glass (Ristretto's text and
+ * sub, the glass control edge: GL-1, D838). Each banner is its own overlay surface, because a
+ * Metal host can't resize or move its layer surface yet; `bannerHeight` says
+ * how tall to make it so the stack (stack.ts) can place them in their lane.
  */
 
-import { useColors } from "@dashi/ui";
-import { Image, Text, View } from "@mirinjs/metal";
+import { Button, CLOSE, Frosted, GLASS, GLYPH_BUTTON, GlyphButton, OffGlass, pill, SHADOW, SPACE, useSolidTwin } from "@dashi/ui";
+import { View } from "@mirinjs/metal";
+import { useState } from "react";
 import { type NotificationStore, useNotifications } from "../store.ts";
 import { ellipsize } from "../text.ts";
 import type { Notification, NotificationAction } from "../types.ts";
-import { notificationIcon } from "./icon.ts";
+import { NOTE_CARD, NOTE_PICTURE, NoteCard, NoteTime } from "./card.tsx";
+import { appLabel } from "./group.ts";
+import { notificationIcon, pictureOf } from "./icon.ts";
+import { offersReply, REPLY, Reply } from "./reply.tsx";
 
 export const BANNER = {
-  /** The panel's width. */
-  width: 344,
-  /** Transparent room around the panel for its shadow, on every side of the surface. */
-  shadow: 12,
-  radius: 14,
-  padding: 12,
-  icon: 36,
-  gap: 10,
-  summaryLine: 18,
+  /** The panel's width (NO-6). */
+  width: GLASS.banner.width,
+  radius: GLASS.banner.radius,
+  /** Between two banners in the lane. */
+  gap: GLASS.banner.gap,
+  /**
+   * Transparent room round the panel for its shadow: at its sides and top, and below it, where xl falls. Not its whole
+   * reach (`SHADOW_REACH`): the banners share one namespace at different heights, so no input region can follow each,
+   * and a deeper room would take the clicks meant for the banner under it (D1012).
+   */
+  shadow: SPACE.page,
+  shadowTop: SPACE.inset,
+  shadowBelow: SPACE.xl,
   bodyLines: 2,
-  bodyLine: 16,
-  actionRow: 26,
   /** What two lines of the body hold; a longer one is cut with an ellipsis. */
   bodyChars: 88,
   /** What the title's one line holds beside "now", in bold; a longer one is cut with an ellipsis (the host's own cut can clip instead). */
   summaryChars: 34,
 } as const;
 
-/** The buttons: every action but `default`, which is the click. */
+/** The buttons: every action but `default`, which is the click, and `inline-reply`, which is the reply field. */
 export function buttonsFor(notification: Pick<Notification, "actions">): NotificationAction[] {
-  return notification.actions.filter((action) => action.key !== "default").slice(0, 3);
+  return notification.actions.filter((action) => action.key !== "default" && action.key !== "inline-reply").slice(0, 3);
+}
+
+type Sized = Pick<Notification, "body" | "actions" | "imagePath">;
+
+/** What a banner shows of a notification: with previews hidden, only its app's name and its buttons. */
+export function shownOf<T extends Sized & Pick<Notification, "summary" | "appName" | "desktopEntry">>(notification: T, hidden: boolean): T {
+  return hidden
+    ? {
+        ...notification,
+        summary: appLabel(notification),
+        body: "",
+        imagePath: "",
+        actions: notification.actions.filter((action) => action.key !== "inline-reply"),
+      }
+    : notification;
 }
 
 /**
- * The panel's height. The body always reserves its full two lines: its
+ * The panel's height: the card's padding around its icon or its words,
+ * whichever is taller. The body always reserves its full two lines: its
  * wrapping isn't known before painting, and a banner that changed height
  * as it was read would have to be rebuilt.
  */
-export function bannerHeight(notification: Pick<Notification, "body" | "actions">): number {
-  const text = BANNER.summaryLine + (notification.body ? 4 + BANNER.bodyLines * BANNER.bodyLine : 0);
-  const buttons = buttonsFor(notification).length > 0 ? 8 + BANNER.actionRow : 0;
-  return BANNER.padding * 2 + Math.max(BANNER.icon, text) + buttons;
+export function bannerHeight(notification: Sized): number {
+  const body = notification.body ? NOTE_CARD.textGap + BANNER.bodyLines * NOTE_CARD.bodyLine : 0;
+  const words = Math.max(NOTE_CARD.summaryLine + body, pictureOf(notification) ? NOTE_PICTURE.height : 0);
+  const buttons = buttonsFor(notification).length > 0 ? NOTE_CARD.actionsGap + NOTE_CARD.actionRow : 0;
+  const reply = offersReply(notification) ? NOTE_CARD.actionsGap + REPLY.height : 0;
+  return NOTE_CARD.padding * 2 + Math.max(NOTE_CARD.icon, words + buttons + reply);
 }
 
 /** The surface's size: the panel with its shadow room. */
-export function bannerSurface(notification: Pick<Notification, "body" | "actions">): { width: number; height: number } {
-  return { width: BANNER.width + BANNER.shadow * 2, height: bannerHeight(notification) + BANNER.shadow * 2 };
-}
-
-function ActionButton({ label, testID, onPress }: { label: string; testID: string; onPress: () => void }) {
-  const colors = useColors();
-  return (
-    <View
-      testID={testID}
-      style={{
-        height: BANNER.actionRow,
-        paddingLeft: 10,
-        paddingRight: 10,
-        borderRadius: 7,
-        justifyContent: "center",
-        backgroundColor: colors.button,
-        hoverBackgroundColor: colors.separator,
-      }}
-      onPress={onPress}
-    >
-      <Text style={{ fontSize: 12, fontWeight: "semibold", color: colors.text }}>{label}</Text>
-    </View>
-  );
+export function bannerSurface(notification: Sized): { width: number; height: number } {
+  return { width: BANNER.width + BANNER.shadow * 2, height: BANNER.shadowTop + bannerHeight(notification) + BANNER.shadowBelow };
 }
 
 /** The banner for notification `id`, following the store while it lives. */
 export function Banner({ store, id }: { store: NotificationStore; id: number }) {
-  const colors = useColors();
-  const notification = useNotifications(store).live.find((candidate) => candidate.id === id);
-  if (!notification) return null;
+  const [hovered, setHovered] = useState(false);
+  const snapshot = useNotifications(store);
+  const found = snapshot.live.find((candidate) => candidate.id === id);
+  if (!found) return null;
+  const notification = shownOf(found, snapshot.hidePreviews);
+  const picture = pictureOf(notification);
   const buttons = buttonsFor(notification);
   const press = () => {
     if (!store.invoke(id, "default")) store.dismiss(id);
   };
 
   return (
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-      <View
+    <View style={{ flex: 1, alignItems: "center", paddingTop: BANNER.shadowTop }}>
+      <Frosted
+        level="regular"
         occlude
         testID="banner"
-        style={{
-          width: BANNER.width,
-          height: bannerHeight(notification),
-          flexDirection: "column",
-          gap: 8,
-          padding: BANNER.padding,
-          borderRadius: BANNER.radius,
-          backgroundColor: colors.launcher,
-          borderWidth: 1,
-          borderColor: colors.dockBorder,
-          shadow: "lg",
-        }}
+        style={{ width: BANNER.width, height: bannerHeight(notification), borderRadius: BANNER.radius, shadow: SHADOW.xl }}
         onPress={press}
-        onHoverChange={(hovered) => store.hold(id, hovered)}
+        onHoverChange={(over) => {
+          setHovered(over);
+          store.hold(id, over);
+        }}
       >
-        <View style={{ flexDirection: "row", gap: BANNER.gap, flex: 1 }}>
-          <Image source={notificationIcon(notification)} resizeMode="contain" style={{ width: BANNER.icon, height: BANNER.icon, borderRadius: 8 }} />
-          <View style={{ flex: 1, flexDirection: "column", gap: 4 }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 6, height: BANNER.summaryLine }}>
-              {notification.urgency === "critical" && <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.critical }} />}
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text numberOfLines={1} style={{ fontSize: 13, fontWeight: "bold", color: colors.text }}>
-                  {ellipsize(notification.summary || notification.appName, BANNER.summaryChars)}
-                </Text>
-              </View>
-              <Text style={{ fontSize: 11, color: colors.textMuted }}>now</Text>
-            </View>
-            {notification.body !== "" && (
-              <View style={{ height: BANNER.bodyLines * BANNER.bodyLine, overflow: "hidden" }}>
-                <Text style={{ fontSize: 12, lineHeight: BANNER.bodyLine, color: colors.textMuted }}>{ellipsize(notification.body, BANNER.bodyChars)}</Text>
-              </View>
-            )}
-          </View>
-        </View>
-        {buttons.length > 0 && (
-          <View style={{ flexDirection: "row", gap: 6, paddingLeft: BANNER.icon + BANNER.gap }}>
-            {buttons.map((action) => (
-              <ActionButton
-                key={action.key}
-                testID={`banner-action:${action.key}`}
-                label={action.label || action.key}
-                onPress={() => store.invoke(id, action.key)}
-              />
-            ))}
-          </View>
-        )}
-      </View>
+        <NoteCard
+          testID="banner-card"
+          icon={notificationIcon(notification)}
+          quiet={notification.quiet === true}
+          title={ellipsize(notification.summary || notification.appName, BANNER.summaryChars)}
+          body={ellipsize(notification.body, BANNER.bodyChars)}
+          bodyLines={BANNER.bodyLines}
+          critical={notification.urgency === "critical"}
+          aside={<NoteTime words="now" />}
+          picture={picture}
+          {...(offersReply(notification)
+            ? { reply: <Reply id={id} placeholder={notification.replyPlaceholder} onReply={(text) => store.reply(id, text)} /> }
+            : {})}
+          {...(buttons.length > 0
+            ? {
+                actions: buttons.map((action) => (
+                  <Button
+                    key={action.key}
+                    testID={`banner-action:${action.key}`}
+                    label={action.label || action.key}
+                    size="small"
+                    onPress={() => store.invoke(id, action.key)}
+                  />
+                )),
+              }
+            : {})}
+        />
+        {hovered ? <Dismiss onPress={() => store.dismiss(id)} /> : null}
+      </Frosted>
+    </View>
+  );
+}
+
+/** Where the hover ✕ sits: over the panel's top-left corner (frost-objects board 18). */
+const DISMISS = { at: -SPACE.s } as const;
+
+/** The ✕ under the pointer: a solid disc (regular's twin under the kit's filled ✕), never glass (GL-6, as a tooltip), that dismisses the banner. */
+function Dismiss({ onPress }: { onPress: () => void }) {
+  return (
+    <View
+      style={{
+        position: "absolute",
+        left: DISMISS.at,
+        top: DISMISS.at,
+        borderRadius: pill(GLYPH_BUTTON.small.target),
+        backgroundColor: useSolidTwin("regular"),
+        shadow: SHADOW.sm,
+      }}
+    >
+      <OffGlass>
+        <GlyphButton testID="banner-dismiss" glyph={CLOSE} label="Dismiss" size="small" filled onPress={onPress} />
+      </OffGlass>
     </View>
   );
 }

@@ -74,7 +74,7 @@
       <tr><td>Display server</td><td>Wayland only: <code>dashi-comp</code> (smithay), with Xwayland for X11 apps</td></tr>
       <tr><td>Login</td><td>greetd with Dashi's own greeter (<code>dashi-greeter</code>)</td></tr>
       <tr><td>Session runtime</td><td>Bun 1.4.4 at <code>/usr/libexec/dashi/bin/bun</code> (<code>dashi-bun</code>); no Node</td></tr>
-      <tr><td>UI toolkit</td><td>React through <code>@mirinjs/metal</code>, drawn by <code>mirin-metal-host</code> (GPUI, Vulkan)</td></tr>
+      <tr><td>UI toolkit</td><td>React through <code>@mirinjs/metal</code>, drawn by <code>mirin-metal-host</code> (sumi, mirin's engine, on Vulkan)</td></tr>
       <tr><td>Interface font</td><td>Inter (<code>rsms-inter-fonts</code>), with Noto Sans, Noto Sans Mono, and Noto Sans Symbols 2</td></tr>
       <tr><td>Default shell</td><td>zsh, for every new account (<code>dashi-release</code> sets <code>useradd</code>'s default)</td></tr>
       <tr><td>Browser</td><td>Helium (<code>helium-bin</code>), with Dashi's defaults (<code>dashi-helium</code>)</td></tr>
@@ -185,22 +185,25 @@
 const PACKAGES = [
   { n: "dashi", layer: "desktop", s: "The desktop: session, shell, and apps",
     carries: "dashi-session, dashi-mcp, the shell and every first-party app (/usr/share/dashi/shell), the vendored runtime packages, the session target, portal and mime config.",
-    needs: ["dashi-comp", "dashi-bun", "mirin-metal-host", "dashi-term"], ext: "polkit, xdg-desktop-portal (gtk, wlr), wl-clipboard, Inter and Noto fonts, Adwaita cursors" },
+    needs: ["dashi-comp", "dashi-bun", "mirin-metal-host", "dashi-term", "dashi-voice"], ext: "polkit, xdg-desktop-portal (gtk, wlr), wl-clipboard, Inter and Noto fonts, Adwaita cursors" },
   { n: "dashi-comp", layer: "desktop", s: "The Wayland compositor (Rust, smithay)",
     carries: "/usr/bin/dashi-comp: DRM/KMS, libinput, Xwayland, rendering, window mechanics, the IPC server.",
     needs: [], ext: "Mesa (DRI, GBM, EGL), xkeyboard-config; recommends Xwayland and GStreamer (video wallpapers)" },
   { n: "dashi-greeter", layer: "desktop", s: "The login screen, greetd's greeter",
     carries: "/usr/bin/dashi-greeter and /usr/share/dashi/greeter; greetd's config (replacing only the stock one).",
     needs: ["dashi"], ext: "greetd. Replaces the old dashi-sddm." },
-  { n: "mirin-metal-host", layer: "desktop", s: "mirin's native host: React drawn with GPUI",
+  { n: "mirin-metal-host", layer: "desktop", s: "mirin's native host: React drawn with sumi",
     carries: "/usr/libexec/dashi/mirin-metal-host, built from the mirin checkout it is versioned by.",
-    needs: [], ext: "vulkan-loader, mesa-vulkan-drivers, libwayland-client" },
+    needs: [], ext: "vulkan-loader, mesa-vulkan-drivers, libwayland-client; recommends libglvnd-egl and libwayland-egl (the GL fallback)" },
   { n: "dashi-bun", layer: "desktop", s: "The Bun runtime the session runs on",
     carries: "/usr/libexec/dashi/bin/bun (Bun 1.4.4, Oven's release build) and its license.",
     needs: [], ext: "none" },
   { n: "dashi-term", layer: "desktop", s: "The Terminal's engine, on Ghostty's core",
     carries: "/usr/libexec/dashi/dashi-term: the shell on a PTY and the terminal in libghostty-vt, streaming rows to the Terminal app (packages/shell/apps/terminal).",
     needs: ["libghostty-vt"], ext: "none beyond libghostty-vt" },
+  { n: "dashi-voice", layer: "desktop", s: "Dashi's voice: speech to text and text to speech on this machine",
+    carries: "/usr/libexec/dashi/dashi-voice and its user units (dashi-voice.socket, dashi-voice.service): Silero VAD, Parakeet and Whisper to hear, Kokoro to speak. No models: they are fetched when Voice is turned on (docs/voice.md).",
+    needs: [], ext: "onnxruntime, espeak-ng, pipewire-utils, curl" },
   { n: "libghostty-vt", layer: "desktop", s: "Ghostty's terminal core as a C library",
     carries: "libghostty-vt.so from Ghostty 1.4.0 (escape sequences, scrollback, reflow, key encoding, selection); -devel has the headers. Built with Zig 0.17, vendored in the SRPM.",
     needs: [], ext: "none (libc)" },

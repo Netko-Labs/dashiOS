@@ -8,41 +8,55 @@
  */
 
 import { isRecord } from "@dashi/shape";
-import { type Actor, actingAs } from "../../../acting.ts";
+import type { Actor } from "../../../acting.ts";
 import { logActivity, type Scope } from "../../consent.ts";
 import { type ToolResult, toolError } from "../../context.ts";
-import { LOCKED_WHILE_RUNNING } from "../../lock.ts";
-import { connectionHarness, watchingOf } from "../../mark.ts";
+import { Elsewhere } from "../../desktop/index.ts";
+import { connectionHarness } from "../../mark.ts";
+import { initializeResult } from "../../mcp-local.ts";
 import { grantKey, type Peer } from "../../peer.ts";
 import type { AgentInfo, Who } from "../../presence.ts";
 import { SessionSecrets } from "../../secrets/index.ts";
 import { SiteConsent } from "../../sites.ts";
-import { type Call, catalog, INSTRUCTIONS, locksScreen, parseCall } from "../../tools/index.ts";
+import { catalog, parseCall } from "../../tools/index.ts";
+import { TreeNumbers } from "../../window-tree/index.ts";
 import * as mcp from "../mcp.ts";
-import { runCall } from "../run/run.ts";
 import { SessionBrowser } from "./session-browser.ts";
+import { type CallHost, SessionCalls } from "./session-calls.ts";
+import { type QuietClock, SessionQuiet } from "./session-quiet.ts";
 import { type ScopeHost, Scopes } from "./session-scopes.ts";
+import { SessionSign, signOf } from "./session-sign.ts";
+import { SessionStatus } from "./session-status.ts";
 import type { Connection, SessionContext, SessionTask } from "./session-types.ts";
-import { SETTLE_MS, SessionWatch } from "./session-watch.ts";
+import { SessionWatch } from "./session-watch.ts";
 import { Wire } from "./session-wire.ts";
 
 export class Session {
   private claims: string | null = null;
   /** What this connection may do, and the calls waiting on the person's answer. */
   private readonly scopes: Scopes;
-  private status = "Connected";
-  private statusSerial = 0;
+  private readonly state: SessionStatus;
   private readonly wire: Wire;
   private closed = false;
   private readonly secrets: SessionSecrets;
-  /** Calls running now, each to be given up on when the agent cancels it (`notifications/cancelled`). */
-  private readonly inFlight = new Map<mcp.Id, AbortController>();
+  /** The calls running now (session-calls.ts). */
+  private readonly calls: SessionCalls;
   /** The websites this connection may use, asked one by one (sites.ts). */
   private readonly sites: SiteConsent;
   private readonly browser: SessionBrowser;
   /** When it connected. */
   private readonly since = Date.now();
   private readonly watch: SessionWatch;
+  /** The Space it works in, when the person asked it to work on another Desktop. */
+  private readonly elsewhere: Elsewhere;
+  /** This connection's element numbers in native windows. */
+  private readonly trees = new TreeNumbers();
+  /** Whether it is in sight: it called a tool a while ago at most, or holds something (session-quiet.ts). */
+  private readonly quiet: SessionQuiet;
+  /** It called a tool at least once: only then is it in the activity log. */
+  private called = false;
+  /** When its sign on screen last changed: a picture of the screen waits for it to settle (session-sign.ts). */
+  private readonly sign: SessionSign;
 
   constructor(
     readonly id: number,
@@ -54,7 +68,14 @@ export class Session {
     confined = false,
     /** A run started from the launcher: its card's grants, for this connection only, and nothing kept. */
     private readonly task: SessionTask | null = null,
+    clock: QuietClock = {},
   ) {
+    this.sign = new SessionSign(clock);
+    this.quiet = new SessionQuiet(() => !this.closed && this.published(), clock);
+    this.state = new SessionStatus(
+      () => this.published(),
+      () => this.closed || this.scopes.asking,
+    );
     const granted: Set<Scope> = peer.remote ? new Set() : task ? new Set(task.policy.granted) : ctx.grants.get(peer.key);
     this.wire = new Wire(
       connection,
@@ -70,20 +91,26 @@ export class Session {
       (site) => this.scopes.askSite(site),
       // A launcher run's sites hold for the whole task, through its follow-ups' connections.
       task?.policy.sites,
+      // The sites the person picked for Work alone, while it runs.
+      (site) => ctx.alone?.site(site) === true,
     );
     this.browser = new SessionBrowser(ctx.browser, this.sites);
     this.watch = new SessionWatch(
-      () => ctx.publish(),
+      () => this.published(),
       () => this.closed,
     );
+    this.elsewhere = new Elsewhere(ctx.places);
+    this.calls = new SessionCalls(this.callHost());
   }
 
   info(): AgentInfo {
+    const watching = this.watch.now();
     return {
       id: this.id,
       name: this.peer.name,
       key: grantKey(this.peer, this.claims),
-      status: this.status,
+      status: this.state.shown(this.elsewhere.label),
+      ...(this.elsewhere.away === null ? {} : { space: this.elsewhere.away }),
       scopes: [...this.scopes.granted],
       ...(this.task ? { task: this.task.id } : {}),
       detail: this.peer.detail,
@@ -92,8 +119,23 @@ export class Session {
       harness: connectionHarness(this.peer.name, this.claims),
       since: this.since,
       waiting: this.scopes.busy,
-      ...this.watch.now(),
+      ...watching,
+      quiet: this.quiet.quiet(this.holds(watching.watching ?? null)),
+      ...(this.quiet.acted === null ? {} : { acted: this.quiet.acted }),
     };
+  }
+
+  /** What keeps it in sight however long ago it called: a sheet up, a call running, the screen seen or recorded, a Desktop of its own, Work alone. */
+  /** What it shows changed: its sign is noted (a picture of the screen waits for it to settle), then the lists are made again. */
+  private published(): void {
+    this.sign.saw(signOf(this.info()));
+    this.ctx.publish();
+  }
+
+  private holds(watching: AgentInfo["watching"]): boolean {
+    if (this.scopes.busy || this.calls.running || watching !== null || this.elsewhere.space !== null) return true;
+    // Work alone: an agent that has called is acting without asking for as long as it lasts.
+    return this.quiet.acted !== null && this.ctx.alone?.status().on === true;
   }
 
   /** Who this agent is in what it changes: the name it shows with (a remote one's claimed name), and its grants' key. */
@@ -136,14 +178,7 @@ export class Session {
         this.claims = name ? name.replace(/\p{Cc}/gu, "").slice(0, 64) : null;
         // An agent over SSH is known by its name; its stored grants show up now. A launcher run has its card's only.
         if (!this.task) this.scopes.loadKept();
-        this.send(
-          mcp.result(id, {
-            protocolVersion: mcp.negotiate(params.protocolVersion),
-            capabilities: { tools: { listChanged: false } },
-            serverInfo: { name: "dashi", title: "Dashi", version: "0.1.0" },
-            instructions: INSTRUCTIONS,
-          }),
-        );
+        this.send(mcp.result(id, initializeResult(params)));
         this.ctx.publish();
         return;
       }
@@ -152,6 +187,10 @@ export class Session {
       case "tools/list":
         return this.send(mcp.result(id, { tools: catalog() }));
       case "tools/call": {
+        // Any call counts as doing something, a read too: it looks at the person's computer (D136).
+        this.called = true;
+        this.quiet.act();
+        this.published();
         const call = parseCall(params);
         if ("unknown" in call) return this.send(mcp.error(id, mcp.INVALID_PARAMS, `Unknown tool: ${call.unknown}`));
         if ("arguments" in call) return this.reply(id, String(params.name), toolError(call.arguments));
@@ -179,61 +218,33 @@ export class Session {
    * comes down and nothing it would still have typed is typed. No reply is sent.
    */
   private cancel(id: mcp.Id): void {
-    const running = this.inFlight.get(id);
-    if (running) {
-      running.abort();
-      return;
-    }
+    if (this.calls.cancel(id)) return;
     if (this.scopes.drop(id)) this.log(null, "cancelled");
   }
 
-  private async run(id: mcp.Id, call: Call): Promise<void> {
-    const controller = new AbortController();
-    this.inFlight.set(id, controller);
-    const { signal } = controller;
-    let result: ToolResult;
-    const task = this.task;
-    const undo = task ? (this.ctx.tasks?.before(task.id, call) ?? null) : null;
-    const watch = watchingOf(call.name);
-    this.watch.start(watch);
-    try {
-      // A sign-in runs alone; a hand-over holds the rest until Done (secrets/session-secrets.ts).
-      // What it changes is this agent's (Settings › Recently changed: acting.ts).
-      result = await this.secrets.around(call, () =>
-        actingAs(this.actor(), () =>
-          runCall(call, {
-            compositor: this.ctx.compositor,
-            ui: this.ctx.ui,
-            desktop: this.ctx.desktop,
-            hands: this.ctx.hands,
-            mask: this.ctx.mask,
-            secrets: this.secrets.run(this.id, () => this.who, signal),
-            agent: this.peer.name.replace(/\p{Cc}/gu, "").slice(0, 32) || "Agent",
-            status: (text) => this.setStatus(text),
-            tile: this.ctx.tile,
-            arrangement: this.ctx.arrangement,
-            mayName: () => this.scopes.granted.has("see"),
-            browser: this.browser.run(),
-            confirm: (question) => this.scopes.confirm(question, signal),
-            signal,
-          }),
-        ),
-      );
-    } catch (error) {
-      result = toolError(`${call.name} failed: ${error instanceof Error ? error.message : String(error)}`);
-    } finally {
-      this.inFlight.delete(id);
-      this.watch.end(watch);
-    }
-    if (signal.aborted) {
-      this.log(call.name, "cancelled");
-      this.settle();
-      return;
-    }
-    // Locked meanwhile: whatever it saw or did stays between it and the lock screen.
-    if (this.ctx.lock.isLocked && !locksScreen(call.name)) result = toolError(LOCKED_WHILE_RUNNING);
-    if (task) this.ctx.tasks?.after(task.id, undo, result.isError !== true);
-    this.reply(id, call.name, result);
+  /** What a running call uses of this connection. */
+  private callHost(): CallHost {
+    return {
+      id: this.id,
+      agent: this.peer.name.replace(/\p{Cc}/gu, "").slice(0, 32) || "Agent",
+      ctx: this.ctx,
+      task: this.task,
+      actor: () => this.actor(),
+      who: () => this.who,
+      secrets: this.secrets,
+      scopes: this.scopes,
+      browser: this.browser,
+      elsewhere: this.elsewhere,
+      trees: this.trees,
+      watch: this.watch,
+      setStatus: (text) => this.state.set(text),
+      signDrawn: () => this.sign.drawn(signOf(this.info())),
+      ended: (tool, outcome) => {
+        this.log(tool, outcome);
+        this.state.settle();
+      },
+      reply: (id, tool, result) => this.reply(id, tool, result),
+    };
   }
 
   /** What the scopes call on this connection. */
@@ -243,11 +254,9 @@ export class Session {
       who: () => this.who,
       grantKey: () => grantKey(this.peer, this.claims),
       closed: () => this.closed,
-      setStatus: (text) => this.setStatus(text),
-      resetStatus: () => {
-        this.status = "Connected";
-      },
-      run: (id, call) => void this.run(id, call),
+      setStatus: (text) => this.state.set(text),
+      resetStatus: () => this.state.reset(),
+      run: (id, call, free) => void this.calls.run(id, call, free),
       reply: (id, tool, result) => this.reply(id, tool, result),
     };
   }
@@ -256,23 +265,9 @@ export class Session {
     if (this.closed) return;
     this.log(tool, result.isError ? "error" : "ok");
     this.send(mcp.result(id, result));
-    this.settle();
-  }
-
-  private setStatus(text: string): void {
-    this.status = text;
-    this.statusSerial++;
-    this.ctx.publish();
-  }
-
-  /** An action finished: its words stay a moment, then the pill says "Idle". */
-  private settle(): void {
-    const serial = this.statusSerial;
-    setTimeout(() => {
-      if (this.closed || this.statusSerial !== serial || this.scopes.asking) return;
-      this.status = "Idle";
-      this.ctx.publish();
-    }, SETTLE_MS);
+    // The wait runs from the end of its last call, however long that one took.
+    this.quiet.act();
+    this.state.settle();
   }
 
   private log(tool: string | null, outcome: string): void {
@@ -283,9 +278,13 @@ export class Session {
   stop(why: "stopped" | "disconnected"): void {
     if (this.closed) return;
     this.closed = true;
-    this.log(null, why);
+    this.quiet.close();
+    // A connection that came and went without one call is not written down: it did nothing (D139).
+    if (this.called) this.log(null, why);
     // What it was doing stops (nothing more is typed), and its sheets, and a "Your turn" it left up, come down.
-    for (const running of this.inFlight.values()) running.abort();
+    this.calls.stop();
+    // A Space it added for itself goes with it, once nothing is left there.
+    void this.elsewhere.leave();
     this.ctx.ui.dismiss(this.id);
     this.connection.terminate();
     this.onGone(this);

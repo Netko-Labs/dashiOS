@@ -62,17 +62,18 @@ pub(super) fn cursor_elements<R>(
     let Some(pointer) = state.seat.get_pointer() else {
         return;
     };
-    let at = pointer.current_location();
+    let truth = pointer.current_location();
+    // Drawn evenly with a slow mouse, a report late (input/smoothing/); a
+    // drag's icon with it.
+    let at = state.drawn_pointer(truth);
     if !output_geo.to_f64().contains(at) {
         return;
     }
     // An agent acting on the person's seat moves its pointer too: one pointer
     // is drawn there, the agent's, not the app's cursor stacked on it.
-    let agent_there = state
-        .agent
-        .pointer
-        .as_ref()
-        .is_some_and(|(agent, _)| (agent.x - at.x).abs() < 1.0 && (agent.y - at.y).abs() < 1.0);
+    let agent_there = state.agent.pointer.as_ref().is_some_and(|(agent, _)| {
+        (agent.x - truth.x).abs() < 1.0 && (agent.y - truth.y).abs() < 1.0
+    });
     if agent_there {
         return;
     }

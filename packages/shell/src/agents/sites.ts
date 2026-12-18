@@ -14,6 +14,7 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { isRecord } from "@dashi/shape";
 import { stateDir } from "./consent.ts";
 
 /** A page's site: its host without "www.", for http and https pages; null for anything else (a browser page, a file). */
@@ -43,9 +44,9 @@ export function siteFromInput(text: string): string | null {
 
 /** sites.json's `person`: `{site: since}`; anything unreadable is left out. */
 export function parsePersonSites(value: unknown): Map<string, number> {
-  const person = typeof value === "object" && value !== null ? (value as Record<string, unknown>).person : null;
+  const person = isRecord(value) ? value.person : null;
   const out = new Map<string, number>();
-  if (typeof person !== "object" || person === null || Array.isArray(person)) return out;
+  if (!isRecord(person)) return out;
   for (const [site, since] of Object.entries(person)) {
     if (siteOf(`https://${site}/`) === site) out.set(site, typeof since === "number" ? since : 0);
   }
@@ -55,10 +56,10 @@ export function parsePersonSites(value: unknown): Map<string, number> {
 /** sites.json read: `{version: 1, agents: {key: {site: since}}}`; anything else is nothing kept. */
 export function parseSiteGrants(value: unknown): Map<string, Map<string, number>> {
   const out = new Map<string, Map<string, number>>();
-  const agents = typeof value === "object" && value !== null ? (value as Record<string, unknown>).agents : null;
-  if (typeof agents !== "object" || agents === null) return out;
+  const agents = isRecord(value) ? value.agents : null;
+  if (!isRecord(agents)) return out;
   for (const [key, sites] of Object.entries(agents)) {
-    if (typeof sites !== "object" || sites === null || Array.isArray(sites)) continue;
+    if (!isRecord(sites)) continue;
     const kept = new Map<string, number>();
     for (const [site, since] of Object.entries(sites)) {
       if (siteOf(`https://${site}/`) === site) kept.set(site, typeof since === "number" ? since : 0);
@@ -120,6 +121,11 @@ export class SiteGrants {
     for (const listener of this.listeners) listener();
   }
 
+  /** Every site some agent was always allowed, for Work alone's first picks (alone/rules.ts). */
+  everyAgents(): string[] {
+    return [...new Set([...this.byAgent.values()].flatMap((sites) => [...sites.keys()]))];
+  }
+
   sites(key: string): string[] {
     return [...(this.byAgent.get(key)?.keys() ?? [])];
   }
@@ -150,6 +156,18 @@ export class SiteGrants {
   }
 }
 
+/** Every site the person allowed: ahead of time for every agent, or always for one (sites.json); [] when there is none. */
+export function allowedSites(path: string = join(stateDir(), "sites.json")): string[] {
+  let read: unknown = null;
+  try {
+    read = JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    return [];
+  }
+  const agents = [...parseSiteGrants(read).values()].flatMap((sites) => [...sites.keys()]);
+  return [...new Set([...parsePersonSites(read).keys(), ...agents])];
+}
+
 export type SiteAnswer = "once" | "always" | "deny";
 
 /**
@@ -168,11 +186,13 @@ export class SiteConsent {
     private readonly ask: (site: string) => Promise<SiteAnswer | null>,
     /** The sites allowed for a while: this connection's, or a launcher run's for all its turns (shared). */
     private readonly allowed: Set<string> = new Set(),
+    /** Sites used without asking for a while, whoever the agent is (Work alone, alone/): nothing is kept. */
+    private readonly free: (site: string) => boolean = () => false,
   ) {}
 
   /** Whether the agent may use `site` without asking. */
   has(site: string): boolean {
-    return [...this.allowed].some((allowed) => covers(allowed, site)) || this.grants.has(this.key(), site);
+    return [...this.allowed].some((allowed) => covers(allowed, site)) || this.grants.has(this.key(), site) || this.free(site);
   }
 
   /** Whether the person refused `site` on this connection. */

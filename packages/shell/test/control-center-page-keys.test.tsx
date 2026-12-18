@@ -1,5 +1,5 @@
 /**
- * A tile's page by the keyboard (control-center/lib/page-keys.ts, page-parts.tsx
+ * A tile's page by the keyboard (control-center/lib/page-keys.ts, page-stops.ts
  * `usePageKeys`): ↑ ↓ move between the page's rows top to bottom as drawn,
  * the header's switch first; Space and Return press the row the ring is on;
  * the ring is the tiles' own.
@@ -9,7 +9,8 @@ import { describe, expect, test } from "bun:test";
 import { type NativeEvent, type NativeTransport, render, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { pageOrder, stepRow } from "../src/control-center/lib/page-keys.ts";
-import { PageBody, PageHeader, PageKeysContext, PageRow, usePageKeys } from "../src/control-center/page-parts.tsx";
+import { PageBody, PageHeader, PageRow } from "../src/control-center/page-parts.tsx";
+import { PageKeysContext, usePageKeys } from "../src/control-center/page-stops.ts";
 import { settle } from "./support/time.ts";
 
 describe("pageOrder", () => {
@@ -109,17 +110,17 @@ describe("a page's rows by the keyboard", () => {
     const holds = (node: Node, id: string): boolean => node.props?.id === id || (node.children ?? []).some((child) => holds(child, id));
     const byId = (node: Node, id: string): Node | null =>
       node.props?.id === id ? node : ((node.children ?? []).map((child) => byId(child, id)).find(Boolean) ?? null);
-    /** The row whose view holds the ring. */
+    /** Metal's ring, shown by the page's own keys (focusRingShown): no hand-drawn ring (KB-2). */
+    const shows = (node: Node): boolean => node.props?.focusRingShown === true || (node.children ?? []).some(shows);
+    /** The row whose view shows the ring. */
     const ringOn = (): string | undefined => {
-      const ring = root.nodeId("cc-page-focus-ring");
-      if (!ring) return undefined;
       const tree = JSON.parse(last) as Node;
       return rows.find((id) => {
         const row = byId(tree, root.nodeId(id) ?? "");
-        return row !== null && holds(row, ring);
+        return row !== null && shows(row);
       });
     };
-    expect(root.nodeId("cc-page-focus-ring")).toBeUndefined();
+    expect(shows(JSON.parse(last) as Node)).toBe(false);
     await key("down");
     expect(ringOn()).toBe("wifi-header-switch");
     await key("space");

@@ -1,0 +1,189 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.dashi.browser",
+  "name": "Browser",
+  "idea": "Helium, Dashi's browser: its own asterisk, six tapered arms with pointed ends about a round hub, in blue (Helium's), each arm light at its point and deeper at the hub, on milk. Third-party: its maker's mark in v2 style (D851, D1481).",
+  "system": "v2",
+  "colour": "blue",
+  "tile": "milk",
+  "shapes": [
+    {
+      "path": "M465.55 521L448.77 254.7L512 186.79L575.23 254.7L558.45 521Z",
+      "fill": {
+        "light": ["blue.night", "blue.night/day"],
+        "dark": "blue.night"
+      },
+      "rotate": [0, 512, 512],
+      "note": "an arm, light at its point and deeper at the hub (the board's gradient turns with each arm)"
+    },
+    {
+      "path": "M465.55 521L448.77 254.7L512 186.79L575.23 254.7L558.45 521Z",
+      "fill": {
+        "light": ["blue.night", "blue.night/day"],
+        "dark": "blue.night"
+      },
+      "rotate": [60, 512, 512]
+    },
+    {
+      "path": "M465.55 521L448.77 254.7L512 186.79L575.23 254.7L558.45 521Z",
+      "fill": {
+        "light": ["blue.night", "blue.night/day"],
+        "dark": "blue.night"
+      },
+      "rotate": [120, 512, 512]
+    },
+    {
+      "path": "M465.55 521L448.77 254.7L512 186.79L575.23 254.7L558.45 521Z",
+      "fill": {
+        "light": ["blue.night", "blue.night/day"],
+        "dark": "blue.night"
+      },
+      "rotate": [180, 512, 512]
+    },
+    {
+      "path": "M465.55 521L448.77 254.7L512 186.79L575.23 254.7L558.45 521Z",
+      "fill": {
+        "light": ["blue.night", "blue.night/day"],
+        "dark": "blue.night"
+      },
+      "rotate": [240, 512, 512]
+    },
+    {
+      "path": "M465.55 521L448.77 254.7L512 186.79L575.23 254.7L558.45 521Z",
+      "fill": {
+        "light": ["blue.night", "blue.night/day"],
+        "dark": "blue.night"
+      },
+      "rotate": [300, 512, 512]
+    },
+    {
+      "circle": [512, 512, 79],
+      "fill": {
+        "light": "blue.night/day",
+        "dark": "blue.night"
+      },
+      "note": "the hub"
+    }
+  ],
+  "sizes": {
+    "32": {
+      "shapes": [
+        {
+          "path": "M14.43 16.28L13.85 7.95L16 5.86L18.15 7.95L17.57 16.28Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [0, 16, 16]
+        },
+        {
+          "path": "M14.43 16.28L13.85 7.95L16 5.86L18.15 7.95L17.57 16.28Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [60, 16, 16]
+        },
+        {
+          "path": "M14.43 16.28L13.85 7.95L16 5.86L18.15 7.95L17.57 16.28Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [120, 16, 16]
+        },
+        {
+          "path": "M14.43 16.28L13.85 7.95L16 5.86L18.15 7.95L17.57 16.28Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [180, 16, 16]
+        },
+        {
+          "path": "M14.43 16.28L13.85 7.95L16 5.86L18.15 7.95L17.57 16.28Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [240, 16, 16]
+        },
+        {
+          "path": "M14.43 16.28L13.85 7.95L16 5.86L18.15 7.95L17.57 16.28Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [300, 16, 16]
+        },
+        {
+          "circle": [16, 16, 2.56],
+          "fill": {
+            "light": "blue.night/day",
+            "dark": "blue.night"
+          }
+        }
+      ]
+    },
+    "16": {
+      "shapes": [
+        {
+          "path": "M7.07 8.14L6.71 3.97L8 2.95L9.29 3.97L8.93 8.14Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [0, 8, 8]
+        },
+        {
+          "path": "M7.07 8.14L6.71 3.97L8 2.95L9.29 3.97L8.93 8.14Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [60, 8, 8]
+        },
+        {
+          "path": "M7.07 8.14L6.71 3.97L8 2.95L9.29 3.97L8.93 8.14Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [120, 8, 8]
+        },
+        {
+          "path": "M7.07 8.14L6.71 3.97L8 2.95L9.29 3.97L8.93 8.14Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [180, 8, 8]
+        },
+        {
+          "path": "M7.07 8.14L6.71 3.97L8 2.95L9.29 3.97L8.93 8.14Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [240, 8, 8]
+        },
+        {
+          "path": "M7.07 8.14L6.71 3.97L8 2.95L9.29 3.97L8.93 8.14Z",
+          "fill": {
+            "light": ["blue.night", "blue.night/day"],
+            "dark": "blue.night"
+          },
+          "rotate": [300, 8, 8]
+        },
+        {
+          "circle": [8, 8, 1.44],
+          "fill": {
+            "light": "blue.night/day",
+            "dark": "blue.night"
+          }
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}

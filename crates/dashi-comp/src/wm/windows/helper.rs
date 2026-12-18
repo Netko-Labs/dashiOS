@@ -40,7 +40,7 @@ pub(crate) fn window_for_copy(state: &Dashi, focus: &WlSurface) -> Option<Window
     if !helper {
         return own;
     }
-    let pid = focus.client()?.get_data::<ClientState>()?.pid?;
+    let pid = focus.client()?.get_data::<ClientState>()?.pid()?;
     let session = session_of(pid)?;
     let windows = state
         .windows
@@ -72,8 +72,7 @@ mod tests {
     use super::last_used_in;
 
     #[test]
-    fn a_copy_through_wl_copy_is_the_last_used_window_in_its_session_the_last_used_window_in_its_session()
-     {
+    fn a_copy_through_wl_copy_is_the_last_used_window_in_its_session() {
         let windows = [
             (1, Some(40), 3),
             (2, Some(50), 9),

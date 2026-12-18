@@ -9,16 +9,14 @@
  * comes back to it.
  */
 
-import { MenuHighlightContext, TooltipLayer } from "@dashi/ui";
+import { controlMenuHighlight, INK_SLIDER, MenuHighlightContext, TooltipLayer, useControlColors } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { waitingCount } from "../agents/presence.ts";
 import { Group, Note } from "../shared/cards/index.ts";
-import { INK_SLIDER } from "../shared/controls/ink-slider.tsx";
-import { controlMenuHighlight, useControlColors } from "../shared/controls/palette.ts";
 import type { Nav, PaneId } from "../shared/settings/index.ts";
 import { type AppMixer, useAppNames } from "../sound/index.ts";
-import { AppearancePane } from "./appearance.tsx";
+import { LookPane } from "./appearance.tsx";
 import type { PaneContext } from "./context.ts";
 import { ControlCenterPane } from "./control-center.tsx";
 import { useSettings } from "./hooks.ts";
@@ -31,6 +29,7 @@ import { BluetoothPane } from "./lib/panes/bluetooth.tsx";
 import { DateTimePane } from "./lib/panes/date-time.tsx";
 import { DesktopDockPane } from "./lib/panes/desktop-dock.tsx";
 import { DisplaysPane } from "./lib/panes/displays.tsx";
+import { ExtensionsPane } from "./lib/panes/extensions.tsx";
 import { GraphicsPane } from "./lib/panes/graphics.tsx";
 import { LanguageRegionPane } from "./lib/panes/language-region.tsx";
 import { LockScreenPane } from "./lib/panes/lock-screen.tsx";
@@ -38,11 +37,13 @@ import { MousePane } from "./lib/panes/mouse.tsx";
 import { NetworkPane } from "./lib/panes/network.tsx";
 import { NotificationsPane } from "./lib/panes/notifications.tsx";
 import { PasswordsPane } from "./lib/panes/passwords.tsx";
+import { YourDashiPane } from "./lib/panes/persona.tsx";
 import { PrivacyPane } from "./lib/panes/privacy.tsx";
 import { RecentPane } from "./lib/panes/recent.tsx";
 import { SoundPane } from "./lib/panes/sound.tsx";
 import { TrackpadPane } from "./lib/panes/trackpad.tsx";
 import { UsersPane } from "./lib/panes/users.tsx";
+import { VoicePane } from "./lib/panes/voice.tsx";
 import { WallpaperPane } from "./lib/panes/wallpaper.tsx";
 import { PAGE } from "./lib/row.tsx";
 import { PaneStoresContext } from "./lib/setting.tsx";
@@ -72,42 +73,72 @@ const WIDEST_ROW = 8 + PAGE.knob + 12 + PAGE.words + 12 + INK_SLIDER.width + 16;
 export const SETTINGS_WINDOW = {
   width: 920,
   height: 640,
-  minWidth: SIDEBAR.width + 2 * PAGE.margin + WIDEST_ROW,
+  minWidth: SIDEBAR.width + 2 * PAGE.sides + WIDEST_ROW,
   minHeight: 300,
 } as const;
+
+/** A pane whose part of the shell did not start in this session. */
+function NoService({ title, testID, note }: { title: string; testID: string; note: string }) {
+  return (
+    <Page title={title}>
+      <Group testID={testID}>
+        <Note>{note}</Note>
+      </Group>
+    </Page>
+  );
+}
+const AGAIN = "Log out and in again to start it.";
+
+function Displays({ ctx }: { ctx: PaneContext }) {
+  const { screens, settings, services } = ctx;
+  const { laptop, refresh, devices, screens: lights } = services;
+  return <DisplaysPane screens={screens} settings={settings} laptop={laptop} refresh={refresh} devices={devices} lights={lights ?? null} />;
+}
+
+function Keyboard({ ctx }: { ctx: PaneContext }) {
+  return (
+    <KeyboardPane
+      settings={ctx.settings}
+      layouts={ctx.layouts}
+      laptop={ctx.services.laptop}
+      clipboard={ctx.clipboard ?? null}
+      {...(ctx.installedApp ? { installed: ctx.installedApp } : {})}
+    />
+  );
+}
+
+function Privacy({ ctx }: { ctx: PaneContext }) {
+  return (
+    <PrivacyPane
+      grants={ctx.grants}
+      home={ctx.home}
+      settings={ctx.settings}
+      show={ctx.show}
+      {...(ctx.privacy ? { privacy: ctx.privacy } : {})}
+      {...(ctx.installedApp ? { installedApp: ctx.installedApp } : {})}
+    />
+  );
+}
 
 function Pane({ id, ctx }: { id: PaneId; ctx: PaneContext }) {
   switch (id) {
     case "appearance":
-      return <AppearancePane flags={ctx.flags} settings={ctx.settings} />;
+    case "accessibility":
+      return <LookPane id={id} flags={ctx.flags} settings={ctx.settings} />;
     case "wallpaper":
-      return <WallpaperPane settings={ctx.settings} chooser={ctx.chooser} />;
+      return <WallpaperPane settings={ctx.settings} chooser={ctx.chooser} showInFiles={ctx.showInFiles} />;
     case "displays":
-      return (
-        <DisplaysPane
-          screens={ctx.screens}
-          settings={ctx.settings}
-          laptop={ctx.services.laptop}
-          refresh={ctx.services.refresh}
-          devices={ctx.services.devices}
-        />
-      );
+      return <Displays ctx={ctx} />;
     case "control-center":
-      return <ControlCenterPane editor={ctx.controlCenter?.() ?? null} />;
+      return <ControlCenterPane editor={ctx.controlCenter?.() ?? null} show={ctx.show} />;
+    case "extensions":
+      return <ExtensionsPane source={ctx.extensions ?? null} controls={ctx.controlCenter?.() ?? null} />;
     case "desktop-dock":
-      return <DesktopDockPane />;
+      return <DesktopDockPane screens={ctx.screens} />;
     case "keyboard":
-      return (
-        <KeyboardPane
-          settings={ctx.settings}
-          layouts={ctx.layouts}
-          laptop={ctx.services.laptop}
-          clipboard={ctx.clipboard ?? null}
-          {...(ctx.installedApp ? { installed: ctx.installedApp } : {})}
-        />
-      );
+      return <Keyboard ctx={ctx} />;
     case "trackpad":
-      return <TrackpadPane settings={ctx.settings} />;
+      return <TrackpadPane settings={ctx.settings} pointers={ctx.pointers ?? null} />;
     case "mouse":
       return <MousePane settings={ctx.settings} />;
     case "date-time":
@@ -117,30 +148,34 @@ function Pane({ id, ctx }: { id: PaneId; ctx: PaneContext }) {
     case "lock-screen":
       return <LockScreenPane settings={ctx.settings} lock={ctx.lock} show={ctx.show} />;
     case "notifications":
-      return <NotificationsPane />;
+      return <NotificationsPane settings={ctx.settings} notifications={ctx.notifications} installedApp={ctx.installedApp} />;
     case "passwords":
       return ctx.passwords ? (
         <PasswordsPane passwords={ctx.passwords} />
       ) : (
-        <Page title="Passwords">
-          <Group testID="passwords-none">
-            <Note>Dashi's vault isn't running in this session, so there are no passwords to show. Log out and in again to start it.</Note>
-          </Group>
-        </Page>
+        <NoService
+          title="Passwords"
+          testID="passwords-none"
+          note={`Dashi's vault isn't running in this session, so there are no passwords to show. ${AGAIN}`}
+        />
       );
     case "agents":
       return <AgentsPane ctx={ctx} />;
-    case "privacy":
-      return (
-        <PrivacyPane
-          grants={ctx.grants}
-          home={ctx.home}
+    case "persona":
+      return <YourDashiPane ctx={ctx} />;
+    case "voice":
+      return ctx.voice ? (
+        <VoicePane
           settings={ctx.settings}
-          show={ctx.show}
-          {...(ctx.privacy ? { privacy: ctx.privacy } : {})}
-          {...(ctx.installedApp ? { installedApp: ctx.installedApp } : {})}
+          voice={ctx.voice}
+          {...(ctx.dictation ? { dictation: ctx.dictation } : {})}
+          {...(ctx.byPerson ? { byPerson: ctx.byPerson } : {})}
         />
+      ) : (
+        <NoService title="Voice" testID="voice-none" note={`Voice isn't running in this session. ${AGAIN}`} />
       );
+    case "privacy":
+      return <Privacy ctx={ctx} />;
     case "about":
       return <AboutPane about={ctx.about} openSetup={ctx.openSetup} />;
     case "network":
@@ -232,15 +267,15 @@ export function SettingsWindow({ ctx, nav, spots, find }: { ctx: PaneContext; na
       <MenuHighlightContext.Provider value={highlight}>
         <SpotContext.Provider value={spots ?? null}>
           <SaveError.Provider value={error !== null}>
-            {/* The focus ring is Control Center's purple in every control inside. Esc that no control took clears the search. */}
+            {/* The focus ring is Control Center's lavender in every control inside. Esc that no control took clears the search. */}
             <View
               testID="settings-window"
               onWindowKeyDown={(event) => {
                 if (event.key === "escape" && search.query !== "") search.onQuery("");
               }}
-              style={{ flex: 1, flexDirection: "row", position: "relative", backgroundColor: colors.window, focusRingColor: colors.focus }}
+              style={{ flex: 1, flexDirection: "row", position: "relative", focusRingColor: colors.focus }}
             >
-              {/* The window's top layer (as AppWindow's): a row's "More" menu draws there, over the cards (shared/controls/folded.tsx). */}
+              {/* The window's top layer (as AppWindow's): a row's "More" menu draws there, over the cards (@dashi/ui folded.tsx). */}
               <TooltipLayer>
                 <Sidebar
                   current={current}
@@ -250,7 +285,8 @@ export function SettingsWindow({ ctx, nav, spots, find }: { ctx: PaneContext; na
                   waiting={waitingCount(agents)}
                   {...(results ? { results } : {})}
                 />
-                <View style={{ flex: 1, flexDirection: "column", minWidth: 0 }}>
+                {/* The sidebar is glass, the pane opaque (GL-6): the window paints no ground under the sidebar. */}
+                <View style={{ flex: 1, flexDirection: "column", minWidth: 0, backgroundColor: colors.window }}>
                   {/* A pane's state is its own: switching panes starts the next one fresh. */}
                   <Pane key={current} id={current} ctx={ctx} />
                 </View>

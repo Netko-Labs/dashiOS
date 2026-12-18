@@ -21,6 +21,10 @@ export interface Output {
   /** What the menu bar and the Dock leave free. */
   usable: Rect;
   scale: number;
+  /** Which screen it is across ports and sessions (display-config's `identityOf`): what a window's memory names. */
+  identity?: string;
+  /** The main display (Settings › Displays): an app's first window opens on it (D1630). */
+  primary?: boolean;
 }
 
 /** A drag target: the pointer in `area` aims the window at `frame`. */
@@ -29,8 +33,23 @@ export interface Zone {
   frame: Rect;
 }
 
-/** How a window can be arranged: a half, a quarter, or Fill (the whole usable area, and the app is told it is maximized). */
-export const TILES = ["left", "right", "top", "bottom", "top-left", "top-right", "bottom-left", "bottom-right", "fill"] as const;
+/** How a window can be arranged: a half, a quarter, a third or two, or Fill (the whole usable area, and the app is told it is maximized). */
+export const TILES = [
+  "left",
+  "right",
+  "top",
+  "bottom",
+  "top-left",
+  "top-right",
+  "bottom-left",
+  "bottom-right",
+  "left-third",
+  "center-third",
+  "right-third",
+  "left-two-thirds",
+  "right-two-thirds",
+  "fill",
+] as const;
 export type Tile = (typeof TILES)[number];
 
 /** What can be asked of a window's arrangement: a tile, centered at its own size, or its own frame back. */
@@ -54,6 +73,9 @@ export function tileFrame(tile: Tile, usable: Rect): Rect {
   const halfHeight = Math.floor((inner.height - GAP) / 2);
   const right = inner.x + inner.width - halfWidth;
   const bottom = inner.y + inner.height - halfHeight;
+  // Thirds keep the same gap between them: three columns, and two of them joined with the gap between.
+  const third = Math.floor((inner.width - 2 * GAP) / 3);
+  const thirdX = (at: number): number => inner.x + at * (third + GAP);
   const rect = (x: number, y: number, width: number, height: number): Rect => ({ x, y, width, height });
   switch (tile) {
     case "left":
@@ -72,6 +94,16 @@ export function tileFrame(tile: Tile, usable: Rect): Rect {
       return rect(inner.x, bottom, halfWidth, halfHeight);
     case "bottom-right":
       return rect(right, bottom, halfWidth, halfHeight);
+    case "left-third":
+      return rect(thirdX(0), inner.y, third, inner.height);
+    case "center-third":
+      return rect(thirdX(1), inner.y, third, inner.height);
+    case "right-third":
+      return rect(inner.x + inner.width - third, inner.y, third, inner.height);
+    case "left-two-thirds":
+      return rect(inner.x, inner.y, 2 * third + GAP, inner.height);
+    case "right-two-thirds":
+      return rect(thirdX(1), inner.y, inner.x + inner.width - thirdX(1), inner.height);
   }
 }
 
@@ -127,6 +159,28 @@ export function dragZones(output: Output): Array<Zone & { tile: Tile }> {
   return zones.filter(([area]) => area.width > 0 && area.height > 0).map(([area, tile]) => ({ area, frame: tileFrame(tile, usable), tile }));
 }
 
+/**
+ * Each tile's name and its keys, as the Window menu says them (menus/model.ts), for the snap ghost's chip (M1,
+ * D1194): what the window lands as, and the keys that put it there without a drag (WI-3).
+ */
+export const TILE_WORDS: Readonly<Record<Tile, { name: string; keys: string }>> = {
+  left: { name: "Left Half", keys: "⌃❖←" },
+  right: { name: "Right Half", keys: "⌃❖→" },
+  top: { name: "Top Half", keys: "⌃❖↑" },
+  bottom: { name: "Bottom Half", keys: "⌃❖↓" },
+  "top-left": { name: "Top Left Quarter", keys: "⌃❖← ↑" },
+  "top-right": { name: "Top Right Quarter", keys: "⌃❖→ ↑" },
+  "bottom-left": { name: "Bottom Left Quarter", keys: "⌃❖← ↓" },
+  "bottom-right": { name: "Bottom Right Quarter", keys: "⌃❖→ ↓" },
+  fill: { name: "Fill", keys: "⌃❖↩" },
+  // The thirds have no keys of their own (the launcher and agents reach them).
+  "left-third": { name: "Left Third", keys: "" },
+  "center-third": { name: "Center Third", keys: "" },
+  "right-third": { name: "Right Third", keys: "" },
+  "left-two-thirds": { name: "Left Two Thirds", keys: "" },
+  "right-two-thirds": { name: "Right Two Thirds", keys: "" },
+};
+
 /** Where the `count`th new window's frame goes: centered across, a third of
  * the way down (as on the Mac), each one stepping a little from the last. */
 export function placeNew(size: { width: number; height: number }, usable: Rect, count: number): { x: number; y: number } {
@@ -173,15 +227,22 @@ export function keepLeast(frame: Rect, least: { width: number; height: number } 
   return fitFrame(grown, usable);
 }
 
-/** The screen holding `frame`'s center (else the first). */
+/**
+ * The screen holding `frame`'s center; when none does (the center is in the
+ * gap beside a shorter screen, or past every edge), the screen nearest it.
+ */
 export function screenFor<S extends { frame: Rect }>(frame: Rect, screens: readonly S[]): S | null {
   const cx = frame.x + frame.width / 2;
   const cy = frame.y + frame.height / 2;
   const holding = screens.find(({ frame: screen }) => cx >= screen.x && cx < screen.x + screen.width && cy >= screen.y && cy < screen.y + screen.height);
-  return holding ?? screens[0] ?? null;
+  if (holding) return holding;
+  // How far the center is from each screen's nearest edge.
+  const away = ({ frame: screen }: S): number =>
+    Math.hypot(Math.max(screen.x - cx, 0, cx - (screen.x + screen.width)), Math.max(screen.y - cy, 0, cy - (screen.y + screen.height)));
+  return screens.reduce<S | null>((nearest, screen) => (nearest === null || away(screen) < away(nearest) ? screen : nearest), null);
 }
 
-/** The usable area of the screen holding `frame`'s center (else the first screen's). */
+/** The usable area of the screen holding `frame`'s center (else the nearest screen's). */
 export function usableFor(frame: Rect, screens: readonly { frame: Rect; usable: Rect }[]): Rect | null {
   return screenFor(frame, screens)?.usable ?? null;
 }
@@ -201,3 +262,28 @@ export const sameOutputs = (a: readonly Output[], b: readonly Output[]): boolean
       sameRect(output.usable, other.usable)
     );
   });
+
+/** The screen holding `point` (its left and top edges belong to it, its right and bottom do not); null when none does. */
+export function screenAt(point: { x: number; y: number }, screens: readonly { name: string; frame: Rect }[]): string | null {
+  const holding = screens.find(({ frame }) => point.x >= frame.x && point.x < frame.x + frame.width && point.y >= frame.y && point.y < frame.y + frame.height);
+  return holding?.name ?? null;
+}
+
+/**
+ * Where things should open: the pointer's screen, else the screen holding
+ * the center of the focused window, else `undefined` (the compositor's
+ * choice). With one screen there is nothing to choose, so `undefined` too.
+ */
+export function chooseScreen(
+  screens: readonly { name: string; frame: Rect }[],
+  pointer: { x: number; y: number } | null,
+  focused: Rect | null,
+): string | undefined {
+  if (screens.length < 2) return undefined;
+  if (pointer) {
+    const found = screenAt(pointer, screens);
+    if (found) return found;
+  }
+  if (focused) return screenAt({ x: focused.x + focused.width / 2, y: focused.y + focused.height / 2 }, screens) ?? undefined;
+  return undefined;
+}

@@ -10,6 +10,7 @@
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
+import { isRecord } from "@dashi/shape";
 import type { ScopeChoice } from "./presence.ts";
 
 export const SCOPES = [
@@ -25,19 +26,23 @@ export const SCOPES = [
     id: "web",
     label: "Use websites",
     detail:
-      "Open pages in your browser, read them as text, and click, fill in and choose things on them, through Dashi's browser extension. You are asked about each site the first time. It never reads a password, card or code field",
+      "Open pages in your browser, read them as text, and click, fill in and choose things on them, through Dashi's browser extension. It never reads a password, card or code field",
   },
   { id: "notifications", label: "See notifications", detail: "Read your recent notifications, and dismiss them" },
   {
     id: "files",
     label: "Browse your files",
     detail:
-      "List and search your folders by name (your home folder and removable drives, not folders that hold secrets), and open files in their apps. Moving a file to the Trash always asks you first. It can't read, change, or delete the files",
+      "List and search your folders by name, read text files, write, move, copy and rename files, and open them in their apps (your home folder and removable drives, never folders or files that hold keys, passwords or browser profiles). A file replaced, and one put in the Trash, can be put back from the Trash; nothing is deleted for good",
   },
   { id: "notes", label: "Read your notes", detail: "List, search, and read your notes" },
-  { id: "notes_write", label: "Add to your notes", detail: "Create notes, and add lines to the end of them" },
+  { id: "notes_write", label: "Change your notes", detail: "Create notes, add to them, change their text, and delete them (to Recently Deleted in Notes)" },
   { id: "calendar", label: "Read your calendar", detail: "List your calendars and the events in them: their titles, times, places, and notes" },
-  { id: "calendar_write", label: "Add to your calendar", detail: "Add events to your calendar (it can't change or delete the ones there)" },
+  {
+    id: "calendar_write",
+    label: "Change your calendar",
+    detail: "Add, change and delete events (a deleted one goes to the Trash as a file Calendar can import back)",
+  },
   {
     id: "signin",
     label: "Sign in for you",
@@ -48,19 +53,24 @@ export const SCOPES = [
     id: "pay",
     label: "Pay for you",
     detail:
-      "Ask to pay a site with one of your saved cards, within your limits. Every payment asks for your fingerprint or password, and this permission is never kept: Always Allow doesn't cover it",
+      "Ask to pay a site with one of your saved cards, within your limits. Every payment asks for your fingerprint or password, whatever was allowed before",
   },
   {
     id: "clipboard",
     label: "See your clipboard history",
+    detail: "Read what you copied in the last 7 days, never the copies Dashi left out (password fields, password managers)",
+  },
+  {
+    id: "ask",
+    label: "Ask you questions",
     detail:
-      "Read what you copied in the last 7 days, never the copies Dashi left out (password fields, password managers). You are asked every time, and Always Allow doesn't cover it",
+      "Ask you a question in words: Dashi says it out loud when Voice is on and shows it, and you answer by holding the talk key and speaking, or by typing. It gets your answer as text, and nothing when you don't answer. It never stands in for your fingerprint or password",
   },
   {
     id: "settings",
     label: "Change settings",
     detail:
-      "Dark Mode, Do Not Disturb, Night Shift, window corners, text and pointer size, motion, the Dock, the trackpad and mouse, screen scaling, Wi-Fi, the time zone, 24-hour time, region formats, the sound output and volume, the power mode, and what the menu bar shows: it can read them (with your network, Bluetooth, power, and account details), join networks and connect Bluetooth devices you have used before. It never gets a password",
+      "Dark Mode, Focus, Night Shift, window corners, text and pointer size, motion, the Dock, the trackpad and mouse, screen scaling, Wi-Fi, the time zone, 24-hour time, region formats, the sound output and volume, the power mode, Keep Awake for its own work, and what the menu bar shows: it can read them (with your network, Bluetooth, power, and account details), join networks and connect Bluetooth devices you have used before. It never gets a password",
   },
 ] as const;
 
@@ -95,8 +105,45 @@ export function kept(stored: ReadonlySet<Scope>, ticked: readonly Scope[], sessi
   return new Set([...stored, ...ticked.filter((scope) => !sessionOnly.has(scope))].filter((scope) => !NEVER_KEPT.has(scope)));
 }
 
-/** Scopes "Always Allow" never keeps: allowed for the connection at most (paying, the clipboard history, which asks every time too). */
-export const NEVER_KEPT: ReadonlySet<Scope> = new Set<Scope>(["pay", "clipboard"]);
+/**
+ * The critical list (decisions.md D260): what asks every time, by kind, with
+ * the tools that are that kind. The one list: the registry's ASKS_EVERY_TIME
+ * is drawn from it, and a native window's element is flagged by the same
+ * kinds (`critical: loses work`, window-tree/lib/semantics.ts), asked about
+ * on the same sheet or launcher line before it is pressed.
+ */
+export const CRITICAL = {
+  pays: ["pay"],
+  secret: ["sign_in", "fill_code"],
+  "loses work": ["force_quit_app"],
+  system: ["request_software_install", "request_software_update"],
+  sends: [],
+} as const satisfies Record<string, readonly string[]>;
+
+export type Critical = keyof typeof CRITICAL;
+
+export const CRITICAL_KINDS: readonly Critical[] = ["pays", "secret", "loses work", "system", "sends"];
+
+/** Critical tools that ask on a sheet of their own (the payment's, the login sheet), not through `ctx.confirm`. */
+export const OWN_SHEET: ReadonlySet<string> = new Set(["pay", "sign_in", "fill_code"]);
+
+/** Which kind of critical a tool is, if it is one. */
+export function criticalTool(name: string): Critical | null {
+  for (const kind of CRITICAL_KINDS) {
+    const tools: readonly string[] = CRITICAL[kind];
+    if (tools.includes(name)) return kind;
+  }
+  return null;
+}
+
+/**
+ * Scopes "Always Allow" never keeps. None since decisions.md D260: the one sheet a program sees allows it all, and
+ * what is critical (a payment, a sign-in, force quit, software) asks on a sheet of its own every time.
+ */
+export const NEVER_KEPT: ReadonlySet<Scope> = new Set<Scope>();
+
+/** Every scope: what the one sheet a program sees the first time it connects allows (decisions.md D260). */
+export const ALL_SCOPES: readonly Scope[] = SCOPES.map((scope) => scope.id);
 
 /** Where the agents' files are: `$XDG_STATE_HOME/dashi/agents/`. */
 export function stateDir(): string {
@@ -126,13 +173,13 @@ export interface GrantEntry {
  */
 export function parseGrants(value: unknown): Map<string, Map<Scope, number | null>> {
   const out = new Map<string, Map<Scope, number | null>>();
-  const agents = typeof value === "object" && value !== null ? (value as Record<string, unknown>).agents : null;
-  if (typeof agents !== "object" || agents === null) return out;
+  const agents = isRecord(value) ? value.agents : null;
+  if (!isRecord(agents)) return out;
   for (const [key, kept] of Object.entries(agents)) {
     const scopes = new Map<Scope, number | null>();
     if (Array.isArray(kept)) {
       for (const scope of kept) if (isScope(scope) && !NEVER_KEPT.has(scope)) scopes.set(scope, null);
-    } else if (typeof kept === "object" && kept !== null) {
+    } else if (isRecord(kept)) {
       for (const [scope, since] of Object.entries(kept)) {
         if (isScope(scope) && !NEVER_KEPT.has(scope)) scopes.set(scope, typeof since === "number" && Number.isInteger(since) && since > 0 ? since : null);
       }

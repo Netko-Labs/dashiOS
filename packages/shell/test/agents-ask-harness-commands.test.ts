@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { HARNESS_PROMPT, HARNESSES, harnessEnv, turnPrompt } from "../src/agents/ask/harness/index.ts";
+import { atLimitWords, HARNESS_PROMPT, HARNESSES, harnessEnv, turnPrompt } from "../src/agents/ask/harness/index.ts";
 
 describe("command lines", () => {
   const turn = {
@@ -35,10 +35,12 @@ describe("command lines", () => {
     expect(codex.stdin.startsWith(HARNESS_PROMPT)).toBe(true);
     const opencode = HARNESSES.opencode.command(turn);
     const config = JSON.parse(opencode.env.OPENCODE_CONFIG_CONTENT ?? "{}");
-    expect(config.tools).toEqual({ "*": false, "dashi_*": true });
-    expect(config.permission).toEqual({ edit: "deny", bash: "deny", webfetch: "deny" });
+    expect(config.tools).toEqual({ "*": false, read: true, "dashi_*": true });
+    expect(config.permission).toEqual({ edit: "deny", bash: "deny", webfetch: "deny", external_directory: "deny" });
     expect(config.agent["dashi-plan"].prompt).toBe(HARNESS_PROMPT);
     expect(opencode.args.slice(-2)).toEqual(["--", "dark mode"]);
+    // Its own server inside the sandbox, never the person's background service.
+    expect(opencode.args).toEqual(expect.arrayContaining(["--standalone", "--archived"]));
   });
 
   test("their output is read for the session, the words and what went wrong", () => {
@@ -93,4 +95,11 @@ describe("command lines", () => {
       ].join("\n"),
     );
   });
+});
+
+test("a model at its limit is told apart from any other failure", () => {
+  expect(atLimitWords("Free usage limit reached")).toBe(true);
+  expect(atLimitWords("429 Too Many Requests")).toBe(true);
+  expect(atLimitWords("Location not found: /run/user/1000/dashi-assistant")).toBe(false);
+  expect(atLimitWords("Invalid API key · Please run /login")).toBe(false);
 });

@@ -3,19 +3,13 @@
 //! look at the screen). Only the session's own client may ask
 //! (ipc/table.rs); the file must be new, absolute, and end in `.png`.
 
-use smithay::{
-    backend::{
-        allocator::Fourcc,
-        renderer::{
-            Bind, ExportMem, ImportAll, ImportMem, Offscreen, Renderer, TextureMapping,
-            damage::OutputDamageTracker, gles::GlesTexture,
-        },
-    },
-    utils::{Rectangle, Transform},
+use smithay::backend::renderer::{
+    Bind, ExportMem, ImportAll, ImportMem, Offscreen, Renderer, gles::GlesTexture,
 };
 
 use super::{
     GlesAccess,
+    offscreen::render_offscreen,
     scene::{View, view_elements},
 };
 use crate::state::Dashi;
@@ -25,6 +19,32 @@ pub(crate) struct Picture {
     pub width: i32,
     pub height: i32,
     pub rgba: Vec<u8>,
+}
+
+impl Picture {
+    /// Its top-left `width` × `height` (no more than it has): a whole
+    /// screen's picture at the screen's own pixels, where its size in points
+    /// rounded up and scaled back came out a pixel over (1098 × 686 points at
+    /// 1.75 are 1922 × 1201 pixels of a 1920 × 1200 screen).
+    pub(crate) fn cropped(self, width: i32, height: i32) -> Picture {
+        let (w, h) = (width.min(self.width), height.min(self.height));
+        if w == self.width && h == self.height || w <= 0 || h <= 0 {
+            return self;
+        }
+        let (from, to) = (self.width as usize * 4, w as usize * 4);
+        let rgba = self
+            .rgba
+            .chunks_exact(from)
+            .take(h as usize)
+            .flat_map(|row| &row[..to])
+            .copied()
+            .collect();
+        Picture {
+            width: w,
+            height: h,
+            rgba,
+        }
+    }
 }
 
 /// Render `view` offscreen and read it back.
@@ -49,13 +69,13 @@ where
         .to_f64()
         .to_physical(view.scale)
         .to_i32_round();
-    let elements = view_elements(state, renderer, view);
+    let mut elements = view_elements(state, renderer, view);
     let clear = if view.only.is_some() {
         [0.0; 4]
     } else {
         crate::backend::BACKGROUND
     };
-    render_offscreen(renderer, size, view.scale, &elements, clear)
+    render_offscreen(renderer, size, view.scale, &mut elements, clear)
 }
 
 /// A screen that mirrors another, as it shows now (its source's picture and
@@ -77,94 +97,16 @@ where
     R::TextureId: Clone + Send + 'static,
 {
     let size = crate::outputs::drawn_size(output).ok_or("that screen has no mode")?;
-    let elements = super::output_elements(state, renderer, output, cursor);
+    let mut elements = super::output_elements(state, renderer, output, cursor);
     // Its scale is the picture's while it mirrors (render/mirror.rs).
     let scale = output.current_scale().fractional_scale();
     render_offscreen(
         renderer,
         size,
         scale.into(),
-        &elements,
+        &mut elements,
         crate::backend::BACKGROUND,
     )
-}
-
-/// Draw `elements` into a new texture `size` pixels across and read it back.
-fn render_offscreen<R>(
-    renderer: &mut R,
-    size: smithay::utils::Size<i32, smithay::utils::Physical>,
-    scale: smithay::utils::Scale<f64>,
-    elements: &[super::DashiElement<R>],
-    clear: [f32; 4],
-) -> Result<Picture, String>
-where
-    R: Renderer
-        + ImportAll
-        + ImportMem
-        + GlesAccess
-        + ExportMem
-        + Offscreen<GlesTexture>
-        + Bind<GlesTexture>,
-    R::TextureId: Clone + Send + 'static,
-{
-    if size.w <= 0 || size.h <= 0 || size.w > 16384 || size.h > 16384 {
-        return Err("nothing to capture there".into());
-    }
-    let buffer_size = size.to_logical(1).to_buffer(1, Transform::Normal);
-    let mut texture: GlesTexture = renderer
-        .create_buffer(Fourcc::Abgr8888, buffer_size)
-        .map_err(|error| format!("no offscreen buffer: {error:?}"))?;
-    let mut framebuffer = renderer
-        .bind(&mut texture)
-        .map_err(|error| format!("{error:?}"))?;
-    let mut damage = OutputDamageTracker::new(size, scale, Transform::Normal);
-    damage
-        .render_output(renderer, &mut framebuffer, 0, elements, clear)
-        .map_err(|error| format!("rendering the capture: {error:?}"))?;
-    let mapping = renderer
-        .copy_framebuffer(
-            &framebuffer,
-            Rectangle::from_size(buffer_size),
-            Fourcc::Abgr8888,
-        )
-        .map_err(|error| format!("reading the capture back: {error:?}"))?;
-    // GL stores an offscreen texture bottom-up; the mapping says when it is not.
-    let flipped = !mapping.flipped();
-    let bytes = renderer
-        .map_texture(&mapping)
-        .map_err(|error| format!("{error:?}"))?
-        .to_vec();
-    Ok(Picture {
-        width: size.w,
-        height: size.h,
-        rgba: straighten(&bytes, size.w as usize, flipped),
-    })
-}
-
-/// Premultiplied, maybe bottom-up rows to straight alpha, top-down.
-fn straighten(bytes: &[u8], width: usize, flipped: bool) -> Vec<u8> {
-    let stride = width * 4;
-    let rows: Vec<&[u8]> = bytes.chunks_exact(stride).collect();
-    let ordered: Box<dyn Iterator<Item = &&[u8]>> = if flipped {
-        Box::new(rows.iter().rev())
-    } else {
-        Box::new(rows.iter())
-    };
-    let mut out = Vec::with_capacity(bytes.len());
-    for row in ordered {
-        for px in row.as_chunks::<4>().0 {
-            let alpha = px[3];
-            if alpha == 0 || alpha == 255 {
-                out.extend_from_slice(px);
-            } else {
-                let un = |c: u8| {
-                    ((u16::from(c) * 255 + u16::from(alpha) / 2) / u16::from(alpha)).min(255) as u8
-                };
-                out.extend_from_slice(&[un(px[0]), un(px[1]), un(px[2]), alpha]);
-            }
-        }
-    }
-    out
 }
 
 /// Copy `picture` into a client's shm buffer (Xrgb8888 or Argb8888, which is
@@ -218,7 +160,10 @@ pub(crate) fn window_area(
     ),
     String,
 > {
-    let frame = crate::wm::frame_of(state, window).ok_or("that window is not on screen")?;
+    // On a Space that does not show, it is pictured where it waits there.
+    let frame = crate::wm::frame_of(state, window)
+        .or_else(|| crate::wm::away_frame(state, window))
+        .ok_or("that window is not on screen")?;
     let center = frame.loc.to_f64() + frame.size.to_f64().downscale(2.0).to_point();
     let output = state
         .space
@@ -231,17 +176,5 @@ pub(crate) fn window_area(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn rows_come_out_top_down_and_straight() {
-        // Two rows of one pixel: top red (opaque), bottom half-transparent white (premultiplied).
-        let bottom_up = [128, 128, 128, 128, 255, 0, 0, 255];
-        assert_eq!(
-            straighten(&bottom_up, 1, true),
-            vec![255, 0, 0, 255, 255, 255, 255, 128]
-        );
-        assert_eq!(straighten(&bottom_up, 1, false)[..4], [255, 255, 255, 128]);
-    }
-}
+#[path = "capture_tests.rs"]
+mod tests;

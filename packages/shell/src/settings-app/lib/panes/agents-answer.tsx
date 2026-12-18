@@ -6,24 +6,23 @@
  * Undo for settings changes.
  */
 
-import { CHEVRON_DOWN, CHEVRON_UP } from "@dashi/ui";
-import { Svg, Text, View } from "@mirinjs/metal";
+import { MoreButton, SPACE } from "@dashi/ui";
+import { View } from "@mirinjs/metal";
 import { useEffect, useState } from "react";
 import { ANSWERERS, type AnswererChoice, isHarnessId } from "../../../agents/ask/answerer.ts";
 import { ago, type HistoryEntry } from "../../../agents/ask/history.ts";
 import type { KeyPlace, Provider } from "../../../agents/ask/keys.ts";
 import type { AnswerStatus } from "../../../agents/ask/types.ts";
-import { harnessOrder } from "../../../agents/handoff/order.ts";
-import { Button, Caption, Group, Note } from "../../../shared/cards/index.ts";
+import { Caption, Group, Note } from "../../../shared/cards/index.ts";
 import { AnswererList, useHarnesses } from "../../answerer-list.tsx";
-import { useColors } from "../../colors.ts";
 import { useSettings } from "../../hooks.ts";
 import { Spot } from "../../spot.tsx";
 import type { SettingsStore } from "../../store.ts";
-import { Choices, Switch } from "../../ui.tsx";
+import type { ByPerson } from "../person-only.ts";
 import { Row as Item } from "../row.tsx";
 import { Setting } from "../setting.tsx";
-import { ListRow } from "./parts.tsx";
+import { ModelRows } from "./agents-models.tsx";
+import { ListRow, MiniButton } from "./parts.tsx";
 
 const KEY_NAMES: Readonly<Record<Provider, { who: string; variable: string; host: string }>> = {
   anthropic: { who: "Claude", variable: "ANTHROPIC_API_KEY", host: "api.anthropic.com" },
@@ -63,7 +62,7 @@ export function modelWords(models: readonly string[] | null | undefined, named: 
 }
 
 /** Most models offered as pills (UI-2); more are a hand-edit of settings.json. */
-const MODEL_PILLS = 6;
+const _MODEL_PILLS = 6;
 /** An opened row lists this many of its connections, newest first. */
 const PARTS_SHOWN = 20;
 
@@ -71,23 +70,22 @@ const now = (): number => Math.floor(Date.now() / 1000);
 
 /** One agent's connections in quick succession (agents/ask/lib/sessions.ts): one row, opened to list each. */
 function SessionsRow({ entry, parts }: { entry: HistoryEntry; parts: readonly HistoryEntry[] }) {
-  const colors = useColors();
   const [opened, setOpened] = useState(false);
   const shown = parts.slice(-PARTS_SHOWN).reverse();
   const earlier = parts.length - shown.length;
   return (
     <View testID={`agents-history:${entry.id}`} style={{ flexDirection: "column" }}>
-      <ListRow
-        testID={`agents-history-open:${entry.id}`}
-        name={entry.who}
-        detail={`${entry.summary} · ${ago(entry.time, now())}`}
-        onPress={() => setOpened((open) => !open)}
-      >
-        <Text style={{ fontSize: 11, color: colors.textMuted }}>{`${parts.length} connections`}</Text>
-        <Svg markup={opened ? CHEVRON_UP : CHEVRON_DOWN} size={12} color={colors.textMuted} />
+      <ListRow name={entry.who} detail={`${entry.summary} · ${ago(entry.time, now())}`}>
+        <MoreButton
+          testID={`agents-history-open:${entry.id}`}
+          open={opened}
+          more={`${parts.length} connections`}
+          less="Hide connections"
+          onPress={() => setOpened((open) => !open)}
+        />
       </ListRow>
       {opened && (
-        <View testID={`agents-history-parts:${entry.id}`} style={{ flexDirection: "column", paddingLeft: 24, paddingBottom: 6 }}>
+        <View testID={`agents-history-parts:${entry.id}`} style={{ flexDirection: "column", paddingLeft: SPACE.xl, paddingBottom: SPACE.s }}>
           {shown.map((part) => (
             <ListRow key={part.id} testID={`agents-history-part:${part.id}`} name={part.summary} detail={ago(part.time, now())} />
           ))}
@@ -110,9 +108,9 @@ export function HistoryRow({ entry, onUndo }: { entry: HistoryEntry; onUndo: (in
       detail={`${entry.summary} · ${ago(entry.time, now())}`}
     >
       {undos.length > 0 && (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACE.s }}>
           {undos.map((undo) => (
-            <Button key={undo.index} testID={`agents-undo:${entry.id}:${undo.index}`} label={`Undo: ${undo.title}`} onPress={() => onUndo(undo.index)} />
+            <MiniButton key={undo.index} testID={`agents-undo:${entry.id}:${undo.index}`} label={`Undo: ${undo.title}`} onPress={() => onUndo(undo.index)} />
           ))}
         </View>
       )}
@@ -120,45 +118,41 @@ export function HistoryRow({ entry, onUndo }: { entry: HistoryEntry; onUndo: (in
   );
 }
 
-export function AnswerSettings({ settings, answers }: { settings: SettingsStore; answers: AnswerStatus }) {
-  const { data } = useSettings(settings);
-  const choice = data.agents.answerer;
+/** Where the chosen answerer's key is (the model is its own rows: agents-models.tsx). */
+function AnswererDetail({ choice, answers }: { choice: AnswererChoice; answers: AnswerStatus }) {
   const [place, setPlace] = useState<KeyPlace | null>(null);
-  const [models, setModels] = useState<string[] | null | undefined>(undefined);
-  const [gptModels, setGptModels] = useState<string[] | null | undefined>(undefined);
-  const [entries, setEntries] = useState<readonly HistoryEntry[]>(() => answers.history());
-  const [notice, setNotice] = useState<string | null>(null);
-  const harnesses = useHarnesses(answers.harnesses);
-
   useEffect(() => {
     let current = true;
     setPlace(null);
     if (choice === "claude") void answers.keyPlace("anthropic").then((found) => current && setPlace(found));
-    if (choice === "gpt") void answers.keyPlace("openai").then((found) => current && setPlace(found));
-    if (choice === "gpt") void answers.gptModels().then((found) => current && setGptModels(found));
-    if (choice === "local") void answers.localModels().then((found) => current && setModels(found));
     return () => {
       current = false;
     };
   }, [choice, answers]);
+  if (choice !== "claude") return null;
+  return (
+    <Group testID="agents-answerer-detail">
+      <Setting id="agents/key" testID="agents-key" detail={keyWords(place, "anthropic")} />
+    </Group>
+  );
+}
+
+export function AnswerSettings({ settings, answers }: { settings: SettingsStore; answers: AnswerStatus; byPerson?: ByPerson }) {
+  const { data } = useSettings(settings);
+  const choice = data.agents.answerer;
+  const [entries, setEntries] = useState<readonly HistoryEntry[]>(() => answers.history());
+  const [notice, setNotice] = useState<string | null>(null);
+  const harnesses = useHarnesses(answers.harnesses);
+
   useEffect(() => answers.onHistory(() => setEntries(answers.history())), [answers]);
 
   const choose = (value: AnswererChoice) => settings.patch("agents", { answerer: value });
-  const gptPills = gptModels && gptModels.length > 1 ? gptModels.slice(0, MODEL_PILLS) : [];
   const undo = (entry: HistoryEntry, index: number) => {
     const step = entry.steps[index];
     if (!step?.undo) return;
     void answers.undo(entry.id, index, step.undo).then((outcome) => setNotice(outcome.ok ? `Undone: ${step.undo?.title}` : outcome.error));
   };
-  const pills = models && models.length > 1 ? models.slice(0, MODEL_PILLS) : [];
   const harnessName = isHarnessId(choice) ? ANSWERERS[choice].name : null;
-  // "Hand off to": the harnesses installed, the one named first (else the answerer, else the first).
-  const installed = harnessOrder(
-    (harnesses ?? []).filter((each) => each.installed).map((each) => each.id),
-    data.agents.handOff,
-    choice,
-  );
-  const handOff = installed[0] ?? "claude-code";
 
   return (
     <>
@@ -166,71 +160,21 @@ export function AnswerSettings({ settings, answers }: { settings: SettingsStore;
         <Setting id="agents/answer-with" />
         <AnswererList testID="agents-answerer-choice" chosen={choice} harnesses={harnesses} onChoose={choose} />
       </Group>
-      {(choice === "claude" || choice === "gpt" || choice === "local") && (
-        <Group testID="agents-answerer-detail">
-          {choice === "claude" && <Setting id="agents/key" testID="agents-key" detail={keyWords(place, "anthropic")} />}
-          {choice === "gpt" && <Setting id="agents/key" testID="agents-key" detail={keyWords(place, "openai")} />}
-          {choice === "gpt" && (
-            <Setting id="agents/model" testID="agents-gpt-model" detail={gptModelWords(gptModels, data.agents.gptModel)} stack={gptPills.length > 0}>
-              {gptPills.length > 0 && (
-                <Choices
-                  testID="agents-gpt-model-choice"
-                  options={gptPills.map((name) => ({ value: name, label: name }))}
-                  value={data.agents.gptModel ?? gptPills[0] ?? ""}
-                  onChange={(name) => settings.patch("agents", { gptModel: name })}
-                />
-              )}
-            </Setting>
-          )}
-          {choice === "local" && (
-            <Setting id="agents/model" testID="agents-model" detail={modelWords(models, data.agents.localModel)} stack={pills.length > 0}>
-              {pills.length > 0 && (
-                <Choices
-                  testID="agents-model-choice"
-                  options={pills.map((name) => ({ value: name, label: name }))}
-                  value={data.agents.localModel ?? pills[0] ?? ""}
-                  onChange={(name) => settings.patch("agents", { localModel: name })}
-                />
-              )}
-            </Setting>
-          )}
-        </Group>
-      )}
-      {installed.length > 0 && (
-        <Group testID="agents-hand-off">
-          <Setting id="agents/hand-off-to" testID="agents-hand-off-to" stack={installed.length > 1}>
-            {installed.length > 1 ? (
-              <Choices
-                testID="agents-hand-off-choice"
-                options={installed.map((id) => ({ value: id, label: ANSWERERS[id].name }))}
-                value={handOff}
-                onChange={(id) => settings.patch("agents", { handOff: id })}
-              />
-            ) : (
-              <Note>{ANSWERERS[handOff].name}</Note>
-            )}
-          </Setting>
-          <Setting id="agents/skip-grants">
-            <Switch
-              testID="agents-skip-grants"
-              on={data.agents.skipGrants === true}
-              onChange={(on) => settings.patch("agents", { skipGrants: on || undefined })}
-            />
-          </Setting>
-        </Group>
-      )}
+      <Caption>Not yet: needs Dashi's loop for GPT.</Caption>
+      {choice === "claude" && <AnswererDetail choice={choice} answers={answers} />}
+      <ModelRows settings={settings} answers={answers} />
       {harnessName !== null && (
-        <Caption>{`${harnessName} runs in Dashi's agent sandbox with only its own sign-in, and its own tools are off: it can only plan.`}</Caption>
+        <Caption>{`${harnessName} runs in Dashi's agent sandbox with only its own sign-in; its own tools are off and Dashi's are on.`}</Caption>
       )}
       <Caption>
-        Only what you type is sent, with the window or selection you leave beside it, and only when you ask. Ask runs nothing until you see the plan and press
-        Return.
+        What you say or type goes to it with what is in front (the window, its page, your selection). It does what you ask; only paying, signing in, losing work
+        for good, changing the system and speaking for you ask first.
       </Caption>
       <Spot id="agents/history" cards>
         <Caption above>History</Caption>
         <Group testID="agents-history">
           {entries.length === 0 ? (
-            <Note testID="agents-history-none">Nothing yet. What agents do for you is listed here.</Note>
+            <Note testID="agents-history-none">No agent work yet. What agents do for you is listed here.</Note>
           ) : (
             entries.map((entry) => <HistoryRow key={entry.id} entry={entry} onUndo={(index) => undo(entry, index)} />)
           )}

@@ -14,13 +14,21 @@ the same change.
   input; every decision (placement, shortcuts, permissions, power, network,
   accounts) is the shell's, sent over IPC.
 - **TypeScript defines the UI; mirin Metal draws it.** Surfaces are React
-  through `@mirinjs/metal`, drawn by `mirin-metal-host` (GPUI).
-- **Components:** `@mirinjs/metal-ui` (shadcn) for anything shadcn has;
-  `@dashi/ui` for Dashi's own; app-local otherwise. See `docs/conventions.md`,
-  "UI Components".
+  through `@mirinjs/metal`, drawn by `mirin-metal-host` (sumi, mirin's engine).
+- **Components:** metal-ui's parts for behavior, `@dashi/ui` for Dashi's
+  look. One kit, `@dashi/ui`, in two looks (window and panel) for every
+  control, built on `@mirinjs/metal-ui`'s parts and behaviors (behaviors
+  without a look: focus, keys, layers, placement, selection), which only
+  `@dashi/ui` imports; app-local only for what is not a control. Every
+  measure and colour is a token from its theme. See `docs/conventions.md`,
+  "UI Components", and `docs/design.html`.
 - Runtime and package manager: Bun. Compositor: smithay on calloop.
-- mirin is a sibling checkout at `../mirin`, on the branch that goes with
-  Dashi's (for a release branch, the one `.mirin-branch` names).
+- mirin is beside the checkout at `../mirin` (its own checkout, or a link to
+  one: the root `package.json` names `file:../mirin/…`, the packages
+  `file:../../../mirin/…`), on the branch that goes with Dashi's: the one
+  named like Dashi's (`/` as `-`) when mirin has it, else the one
+  `.mirin-branch` names (mirin's `main` since 0.9, decisions.md D51).
+  `@mirinjs/metal`, `@mirinjs/metal-ui` and the Metal host come from it.
 
 ## Source Of Truth
 
@@ -31,11 +39,20 @@ the same change.
   this doc change together.
 - `docs/applets.md` - the applets channel (programs' items in the menu bar,
   beside tray icons); the protocol, its limits, and examples.
+- `docs/launcher-extensions.md` - launcher extensions: views the launcher
+  draws from a tree an extension sends (version 6 of the applets channel),
+  the element set shared with widgets, the SDK, when they run, permissions.
 - `docs/actions.md` - the action registry (every command at a `dashi://`
   address, shared by the launcher, the keymap, links, and agents' MCP tools),
   the address scheme, and the links socket.
 - `docs/secrets.md` - the vault and secrets for agents: the socket protocol,
   sign-in, codes, passkeys, payments, the agent sandbox.
+- `docs/voice.md` - dashi-voice's contract (the socket, every method and
+  event, the states, the models and their sizes, what the shell does); the
+  service and the shell change with it.
+- `docs/dictation-rewrite.md` - the model that corrects dictation: the seam
+  dictation calls (request, reply, deadline), the checks on its answers, the
+  model and its server, the evaluation set and the scores.
 - `docs/hardware.md` - dashi-hardware's contract (the hardware helper's D-Bus
   interface, the model database, and cardwire's API); the service and its
   callers change with it.
@@ -50,7 +67,7 @@ the same change.
   mascot, tokens, type, spacing, chrome, window management, motion, icons,
   components, and the numbered rules apps follow). A change to a color, a
   measure, or a motion updates them in the same commit.
-- `tasks/todo.md` - the current plan and its checkpoints.
+- `tasks/todo.md` - historical (the 0.2–0.5 plan). The live roadmap and backlog are in Washi (DashiOS workspace); decisions are in `docs/decisions.md`.
 
 The shared code-style and structure rules live in `docs/conventions.md`. Read
 it before changing code (an agent that expands includes gets it here):
@@ -80,11 +97,19 @@ only shrink, so fix offenders, never add them, and trim the list
 - H13: every shell script passes `bash -n` and shellcheck.
 - H14: nothing generated is committed; no conflict markers; `CLAUDE.md` and `AGENTS.md` match; versions match.
 - H15: every dependency's licence is on the allowed list, or listed with its reason.
-- H16: heavy libraries (the AI SDKs) never load at shell start; the count of library modules at start has a ceiling (Dashi's own modules don't count: splitting files adds them).
+- H16: heavy libraries (the AI SDKs) never load at shell start; the count of library modules at start has a ceiling (Dashi's and mirin's own modules don't count: splitting files adds them).
 - H17: a system service scores 5.0 or better on `systemd-analyze security`.
 - H18: only a module's own files import its `lib/`; `lib/` is never in a package's `exports` and holds no entry point.
 - H19: from outside a module, import its `index.ts` (or a file its `index.ts` re-exports), never a file inside it; only an `index.ts` re-exports.
 - H20: `shared/` code is used by two sibling modules or more, in a folder named for its concern.
+- H21a: no hex outside `@dashi/ui`'s `theme/`; no font size, radius, weight or shadow off design.html's scales (TY-1, TY-2, RA-1, DE-1).
+- H21b: every measure in a style is a token (`TYPE`, `SPACE`, `RADIUS`, `OPACITY`, `MOTION`, …) or a named constant beside its component in `@dashi/ui`.
+- H22: controls come from `@dashi/ui`: no hand-drawn control, bare `TextInput` or control-named component outside it.
+- H23: Mochi's colour rules: every colour is Ristretto's (no retired colour: Kombu, the ingredients, Tints, Inks, the amber, the old purple), never black on colour by night, the focus colour only for the focus ring, no other platform's palette.
+- H24: design.html and the code agree: every measure or colour it binds with `data-token` holds that token's value.
+
+H21a to H24 are the design rules (`docs/design.html`); each runs from the commit that adds
+its `scripts/check-design-*.ts`, with one list per workstream (`scripts/lists/h21`, `h21b`, `h22`, `h23`, each `W1.txt` … `W7.txt`); `scripts/check.ts` runs all five checks.
 
 A module is a folder under `packages/shell/src/`, a concern under `src/shared/`, an app,
 or a folder under a package's `src/`: `index.ts` (re-exports only), `types.ts`, its public
@@ -108,9 +133,13 @@ the same change.
 
 - `crates/dashi-comp` - the Wayland compositor.
 - `crates/dashi-hardware` - the privileged hardware helper (`docs/hardware.md`):
-  firmware attributes, power profiles, the charge limit, fans, the SMU; the
-  model database is `data/models/`, a captured laptop `data/fixtures/`.
+  firmware attributes, power profiles, the charge limit, fans, the SMU, external
+  monitors (DDC/CI) and Logitech mice (HID++); the model database is
+  `data/models/`, captured hardware `data/fixtures/`.
 - `crates/dashi-secretd` - the vault (`docs/secrets.md`): secrets agents can use but never read, its PAM helper, and the Secret Service bridge.
+- `crates/dashi-voice` - Dashi's voice (`docs/voice.md`): speech to text and text to speech on this machine, a user service on a socket; its models are fetched, never packaged.
+- `crates/dashi-icons` - the build tool that bakes Dashi's icons (`packages/shell/icons/*.dashicon`) into the installed
+  icon theme, hicolor's PNGs, with resvg as the Metal host draws them; `spin/build-rpms` runs it, nothing ships it.
 - `crates/dashi-term` - the terminal engine on libghostty-vt; a Cargo workspace of its own
   (its own `Cargo.lock`), checked like the others.
 - `packages/shell` - `@dashi/shell`: session supervisor (`src/session.ts`), shell
@@ -157,10 +186,15 @@ the same change.
   (`launch_app`, `click`, `type_text`, `press_keys`, `record_screen`, …),
   `vm/agent batch -` for several calls; `vm/agent pointer X Y [right]` clicks the
   real pointer at a screenshot's pixels inside the session. A bare QMP click after
-  a screenshot lands one menu bar item off: the agents' mark is in the bar only
-  while an agent is connected. `.mcp.json` offers the same server to
+  a screenshot lands one menu bar item off: the agents' part of the mark is in the bar only
+  while an agent is in sight (it called a tool in the last five minutes). `.mcp.json` offers the same server to
   Claude Code as `dashi-vm`. The first call of each kind asks for consent on the
-  VM's screen; allow it there once ("Always Allow"). `vm/vm ipc METHOD JSON` sends one
+  VM's screen; allow it there once ("Always Allow"). The sheet is blank in
+  `vm/agent`'s own pictures and an agent's `click` never answers it: press its
+  button with `vm/agent pointer X Y` (a one-permission sheet on the 1922×1201
+  screen has Always Allow at 1020, 918 and Allow Once at 1218, 918), or see it
+  first with the person's screenshot key (`vm/qmp.py vm/images/qmp.sock key
+  shift-meta_l-3`, saved in the VM's `~/Pictures/Screenshots`). `vm/vm ipc METHOD JSON` sends one
   compositor request from outside the session: only the methods anyone may
   ask (`session`, `outputs`, `gpus`; docs/compositor-ipc.md, "Who may ask").
 - Start the VM as its own user unit, so it outlives the shell that started it:

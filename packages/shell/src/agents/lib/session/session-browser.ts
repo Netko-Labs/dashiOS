@@ -7,19 +7,27 @@ import type { SiteConsent } from "../../sites.ts";
 export class SessionBrowser {
   /** The browser tab the website tools use when none is named: the agent's last. */
   tab: number | null = null;
+  /** The tabs this connection opened: list_tabs marks them. */
+  readonly opened = new Set<number>();
 
   constructor(
     private readonly bridge: BrowserBridge,
     private readonly sites: SiteConsent,
   ) {}
 
-  run(): RunContext["browser"] {
+  /** `touched` hears each site the call was let use. */
+  run(touched: (site: string) => void = () => {}): RunContext["browser"] {
     const session = this;
     return {
       link: () => this.bridge.current(),
       whenConnected: (ms) => this.bridge.whenConnected(ms),
-      allowSite: (site) => this.sites.allow(site),
+      allowSite: async (site) => {
+        const allowed = await this.sites.allow(site);
+        if (allowed) touched(site);
+        return allowed;
+      },
       mayUse: (site) => this.sites.has(site),
+      opened: this.opened,
       get tab() {
         return session.tab;
       },

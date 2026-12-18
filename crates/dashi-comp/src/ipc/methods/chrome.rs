@@ -5,10 +5,15 @@ use serde::{Deserialize, Serialize};
 
 use super::{Ask, done};
 use crate::{
-    input::InputParams,
-    ipc::protocol::{Coord, Count, Done, Int, Millis, Rect},
-    keys::{KeyboardParams, Keymap, KeymapParams},
-    render::{self, depth::WindowStyle},
+    input::{InputParams, Pointers},
+    ipc::protocol::{Coord, Count, Done, Int, Millis, Nothing, Real, Rect},
+    keys::{HeldKeysParams, KeyboardParams, Keymap, KeymapParams},
+    render::{
+        self,
+        depth::{WindowRings, WindowStyle},
+        glass::{GlassClients, GlassParams, GlassReply, GlassStyleParams, Level},
+        titlebar::{UNIFIED_HEIGHT, UNIFIED_MAX},
+    },
     state::Dashi,
 };
 
@@ -20,6 +25,8 @@ pub(crate) struct Chrome {
     /// Corner radius, 0 to 32 (kept within).
     pub radius: Option<Coord>,
     pub reduce_motion: Option<bool>,
+    /// How high a unified window's toolbar strip is, its lights centered in it: 38 to 76 (kept within).
+    pub row: Option<Coord>,
 }
 
 /// The top-edge band for full-screen menu bars, and whether they show (on `output`).
@@ -45,19 +52,45 @@ pub(crate) struct Inside {
     pub inside: bool,
 }
 
-/// Drag-to-tile zones: resting `dwellMs` in `area` shows `frame`.
+/// Drag-to-tile zones: resting `dwellMs` in `area` shows `frame`, drawn as `preview` says.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct Layout {
     pub zones: Vec<Zone>,
     pub dwell_ms: Option<Count>,
+    pub preview: Option<TilePreview>,
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+/// How a tile's preview is drawn (design.html WI-10): a pane of the material `level`,
+/// `radius` round, `inset` in from the frame it shows, in logical pixels; with `ghost`,
+/// the dragged window's own picture in it (M1).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct TilePreview {
+    pub level: Level,
+    pub radius: Real<0, 64_000>,
+    pub inset: Real<0, 64_000>,
+    pub ghost: Option<Ghost>,
+}
+
+/// The snap ghost (M1): the window's picture in the slot under a `veil`, ringed in
+/// `rim` (`#rrggbb` or `#rrggbbaa`), with the zone's chip at its foot.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Ghost {
+    pub veil: String,
+    pub rim: String,
+}
+
+/// A zone: resting in `area` shows `frame`; its `label` and `keys` are its chip's
+/// words ("Left half", "⌃❖←"), the shell's, at most 64 characters each.
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Zone {
     pub area: Rect,
     pub frame: Rect,
+    pub label: Option<String>,
+    pub keys: Option<String>,
 }
 
 /// The finger counts the shell claims.
@@ -84,6 +117,41 @@ pub(crate) fn chrome(state: &mut Dashi, _: &Ask, params: Chrome) -> Result<Done,
     if let Some(reduce) = params.reduce_motion {
         state.chrome_style.reduce_motion = reduce;
     }
+    if let Some(row) = params.row {
+        state.set_chrome_row(row.i32().clamp(UNIFIED_HEIGHT, UNIFIED_MAX));
+    }
+    Ok(Done {})
+}
+
+/// The panes of frosted glass behind one of the shell's surfaces; whether this compositor frosts.
+pub(crate) fn glass(state: &mut Dashi, _: &Ask, params: GlassParams) -> Result<GlassReply, String> {
+    state.glass.set(&params)?;
+    Ok(GlassReply {
+        frosted: state.glass_frosts(),
+    })
+}
+
+/// How each material looks and how glass is drawn; whether this compositor frosts.
+pub(crate) fn glass_style(
+    state: &mut Dashi,
+    _: &Ask,
+    params: GlassStyleParams,
+) -> Result<GlassReply, String> {
+    state.glass.style = Some(render::glass::style::parse(&params)?);
+    state.announce_glass();
+    Ok(GlassReply {
+        frosted: state.glass_frosts(),
+    })
+}
+
+/// Which apps get glass.
+pub(crate) fn glass_clients(
+    state: &mut Dashi,
+    _: &Ask,
+    params: GlassClients,
+) -> Result<Done, String> {
+    state.glass.clients.set(&params)?;
+    state.announce_glass();
     Ok(Done {})
 }
 
@@ -96,9 +164,27 @@ pub(crate) fn window_style(
     Ok(Done {})
 }
 
+/// The windows ringed whatever has the keyboard (render/depth/rings.rs): the whole list each time.
+pub(crate) fn window_rings(
+    state: &mut Dashi,
+    _: &Ask,
+    params: WindowRings,
+) -> Result<Done, String> {
+    state.window_rings = render::depth::rings::parse(&params)?;
+    Ok(Done {})
+}
+
 pub(crate) fn keymap(state: &mut Dashi, _: &Ask, params: KeymapParams) -> Result<Done, String> {
     state.keys.keymap = Keymap::parse(&params)?;
     Ok(Done {})
+}
+
+pub(crate) fn held_keys(
+    state: &mut Dashi,
+    _: &Ask,
+    params: HeldKeysParams,
+) -> Result<Done, String> {
+    done(state.keys.held.set(&params))
 }
 
 pub(crate) fn bars(state: &mut Dashi, _: &Ask, params: Bars) -> Result<Done, String> {
@@ -134,4 +220,8 @@ pub(crate) fn keyboard(state: &mut Dashi, _: &Ask, params: KeyboardParams) -> Re
 
 pub(crate) fn input(state: &mut Dashi, _: &Ask, params: InputParams) -> Result<Done, String> {
     done(state.set_input(&params))
+}
+
+pub(crate) fn pointers(state: &mut Dashi, _: &Ask, _: Nothing) -> Result<Pointers, String> {
+    Ok(state.pointers())
 }

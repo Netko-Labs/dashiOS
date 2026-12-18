@@ -11,6 +11,7 @@
  * that says neither as destructive.
  */
 
+import { isRecord } from "@dashi/shape";
 import type { Scope } from "../consent.ts";
 import type { Call, CallError, ToolName } from "./types.ts";
 
@@ -23,12 +24,16 @@ export interface ToolDef {
   description: string;
   /** What the person must have allowed before it runs. */
   scope: Scope;
+  /** Where one call needs another scope than the tool's (a website tool given a native `window`: "act"). */
+  scopeFor?(call: Call): Scope;
   readOnly: boolean;
   destructive: boolean;
   /** Calling again with the same arguments changes nothing more; read-only tools are. */
   idempotent?: boolean;
   properties: Record<string, unknown>;
   required?: readonly string[];
+  /** What one call needs, where it depends on its arguments (wait_for: a page, a window, a file); else `scope`. */
+  scopeFor?(call: Call): Scope;
   /** `args` holds only names in `properties`; the values are still untrusted. */
   parse(args: Args): Call | CallError;
 }
@@ -48,8 +53,8 @@ export const stray = (args: Args, allowed: Record<string, unknown>): string | un
  * `parse`. The agents' `tools/call` and a person's command go through this one.
  */
 export function checkToolArgs(tool: ToolDef, given: unknown): Call | CallError {
-  if (given !== undefined && given !== null && (typeof given !== "object" || Array.isArray(given))) return fail("`arguments` must be an object.");
-  const args = (given ?? {}) as Args;
+  if (given !== undefined && given !== null && !isRecord(given)) return fail("`arguments` must be an object.");
+  const args: Args = isRecord(given) ? given : {};
   const extra = stray(args, tool.properties);
   if (extra !== undefined) {
     const takes = Object.keys(tool.properties);

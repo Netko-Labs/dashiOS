@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import { RISTRETTO, RISTRETTO_TERMINAL } from "@dashi/ui";
 import { closeCopy, stillRunning } from "../apps/terminal/lib/closing.ts";
 import { terminalMenus } from "../apps/terminal/lib/menus.ts";
-import { ANSI_NAMES, contrast, DARK_TERMINAL, groundSide, LIGHT_TERMINAL, terminalPalette } from "../apps/terminal/lib/palette.ts";
+import { ANSI_NAMES, contrast, DARK_TERMINAL, groundSide, LEGIBLE, LIGHT_TERMINAL, legibleOn, terminalPalette } from "../apps/terminal/lib/palette.ts";
 import { lookFor } from "../apps/terminal/lib/views/line.tsx";
 import { reservedBy } from "../src/app-menus/lib/reserved.ts";
 import { chordFromShortcut } from "../src/app-menus/shortcut.ts";
@@ -20,50 +21,93 @@ describe("the terminal palette", () => {
     const palette = terminalPalette(dark);
     const mode = dark ? "dark" : "light";
 
-    test(`${mode}: 16 colors, all #rrggbb`, () => {
+    test(`${mode}: 16 colors, all #RRGGBB, Ristretto's sixteen (D854)`, () => {
       expect(palette.ansi).toHaveLength(ANSI_NAMES.length);
-      for (const value of [palette.ground, palette.ink, ...palette.ansi]) expect(value).toMatch(/^#[0-9a-f]{6}$/);
+      for (const value of [palette.ground, palette.ink, palette.cursor, ...palette.ansi]) expect(value).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(palette.ansi).toEqual([...RISTRETTO_TERMINAL[mode].normal, ...RISTRETTO_TERMINAL[mode].bright]);
     });
 
-    test(`${mode}: the ink and every color programs write text in are AA on the ground`, () => {
+    test(`${mode}: the ink and every color programs write text in hold Ristretto's promise on the ground`, () => {
       expect(contrast(palette.ink, palette.ground)).toBeGreaterThanOrEqual(7);
       const exempt = new Set(groundSide(dark));
       palette.ansi.forEach((value, index) => {
         if (exempt.has(index)) return;
+        // By day the bright eight are the Light tones walked to 3:1, for emphasis; every other is AA (design.html "Terminal colours").
+        const least = !dark && index >= 8 ? 3 : AA;
         const ratio = contrast(value, palette.ground);
-        if (ratio < AA) throw new Error(`${mode} ${ANSI_NAMES[index]} ${value} is ${ratio.toFixed(2)}:1 on ${palette.ground}`);
+        if (ratio < least) throw new Error(`${mode} ${ANSI_NAMES[index]} ${value} is ${ratio.toFixed(2)}:1 on ${palette.ground}`);
       });
     });
 
-    test(`${mode}: the ground's own side stays near the ground (it is a background, not text)`, () => {
-      for (const index of groundSide(dark)) expect(contrast(palette.ansi[index] as string, palette.ground)).toBeLessThan(2);
+    test(`${mode}: the ground's own side falls short of AA (it is a background, not text)`, () => {
+      for (const index of groundSide(dark)) expect(contrast(palette.ansi[index] as string, palette.ground)).toBeLessThan(AA);
     });
   }
 
-  test("ls's colored backgrounds stay readable: white on red and blue in Light Mode, black on green and yellow in Dark Mode", () => {
-    const [, red, , , blue, , , white] = LIGHT_TERMINAL.ansi as string[];
-    expect(contrast(white as string, red as string)).toBeGreaterThanOrEqual(3);
-    expect(contrast(white as string, blue as string)).toBeGreaterThanOrEqual(3);
+  test("ls's colored backgrounds stay readable: bright white on red and blue in Light Mode, black on green and yellow in Dark Mode", () => {
+    // Ristretto's day white (7) is a grey kept for backgrounds: on red it is 2.5:1, so a program's white on red reads in bright white.
+    const [, red, , , blue] = LIGHT_TERMINAL.ansi as string[];
+    const brightWhite = LIGHT_TERMINAL.ansi[15] as string;
+    expect(contrast(brightWhite, red as string)).toBeGreaterThanOrEqual(3);
+    expect(contrast(brightWhite, blue as string)).toBeGreaterThanOrEqual(3);
     const [black, , green, yellow] = DARK_TERMINAL.ansi as string[];
     expect(contrast(black as string, green as string)).toBeGreaterThanOrEqual(3);
     expect(contrast(black as string, yellow as string)).toBeGreaterThanOrEqual(3);
   });
 });
 
-test("the grid paints with the palette until a program sets its own ink and ground; the cursor is kombu", () => {
-  expect(lookFor(LIGHT_TERMINAL, false, "#3E8A72", undefined, undefined)).toEqual({
-    ground: LIGHT_TERMINAL.ground,
-    ink: LIGHT_TERMINAL.ink,
-    selection: "#3E8A7240",
-    cursor: LIGHT_TERMINAL.cursor,
-  });
-  expect(lookFor(DARK_TERMINAL, true, "#3E8A72", "#ffffff", "#102030")).toMatchObject({ ground: "#102030", ink: "#ffffff", cursor: DARK_TERMINAL.cursor });
+test("a program's words on a background of its own hold 4.5:1: ls's 37;41 by day was 2.4:1 (D1066)", () => {
+  const day = LIGHT_TERMINAL.ansi as string[];
+  const night = DARK_TERMINAL.ansi as string[];
+  // White on red, white on blue, black on green and on yellow: ls's setuid, sticky, other-writable and setgid colours.
+  const pairs: [string, string][] = [
+    [day[7] as string, day[1] as string],
+    [day[7] as string, day[4] as string],
+    [day[0] as string, day[2] as string],
+    [day[0] as string, day[3] as string],
+    [night[7] as string, night[1] as string],
+    [night[0] as string, night[2] as string],
+    [night[0] as string, night[3] as string],
+  ];
+  expect(contrast(day[7] as string, day[1] as string)).toBeLessThan(2.6);
+  for (const [fg, bg] of pairs) expect(contrast(legibleOn(fg, bg), bg)).toBeGreaterThanOrEqual(LEGIBLE);
+  // Day white on red walks lighter, only as far as it must; a pair that already holds is left as the program set it.
+  const white = legibleOn(day[7] as string, day[1] as string);
+  expect(contrast(white, "#FFFFFF")).toBeLessThan(contrast(day[7] as string, "#FFFFFF"));
+  expect(contrast(white, day[1] as string)).toBeLessThan(LEGIBLE + 0.5);
+  expect(legibleOn(LIGHT_TERMINAL.ink, LIGHT_TERMINAL.ground)).toBe(LIGHT_TERMINAL.ink);
+  expect(legibleOn("fg", "#000000")).toBe("fg");
 });
 
-test("the letter under a block cursor (the ground's color on the cursor) is AA in both modes, and the cursor stands 3:1 on the ground", () => {
+test("the grid paints with the palette until a program sets its own ink and ground; the cursor rosewater, the selection the fields'", () => {
+  expect(lookFor(LIGHT_TERMINAL, "#8B00E74D", undefined, undefined)).toEqual({
+    ground: LIGHT_TERMINAL.ground,
+    ink: LIGHT_TERMINAL.ink,
+    selection: "#8B00E74D",
+    selectionInk: null,
+    cursor: LIGHT_TERMINAL.cursor,
+    block: { fill: RISTRETTO.rosewater.deep.words, letter: "#FFFFFF" },
+  });
+  // The engine echoes the palette every frame (lowercase): still the palette's, so still rosewater.
+  expect(lookFor(DARK_TERMINAL, "#AD33F8", DARK_TERMINAL.ink.toLowerCase(), DARK_TERMINAL.ground.toLowerCase(), "#FFFFFF")).toMatchObject({
+    cursor: DARK_TERMINAL.cursor,
+    selectionInk: "#FFFFFF",
+  });
+  expect(lookFor(DARK_TERMINAL, "#AD33F8", "#ffffff", "#102030")).toMatchObject({
+    ground: "#102030",
+    ink: "#ffffff",
+    cursor: "#ffffff",
+    block: { fill: "#ffffff", letter: null },
+  });
+});
+
+test("the cursor is rosewater: a thin one its tone, a block its fill under a white letter, AA and never black on colour (D875)", () => {
   for (const dark of [false, true]) {
     const palette = terminalPalette(dark);
-    expect(contrast(palette.ground, palette.cursor)).toBeGreaterThanOrEqual(AA);
+    expect(palette.cursor).toBe(RISTRETTO_TERMINAL[dark ? "dark" : "light"].cursor);
+    const look = lookFor(palette, "#8B00E74D", undefined, undefined);
+    expect(look.block.letter).toBe("#FFFFFF");
+    expect(contrast(look.block.letter ?? "", look.block.fill)).toBeGreaterThanOrEqual(AA);
   }
 });
 

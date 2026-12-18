@@ -2,14 +2,13 @@ import { afterAll, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Appearance } from "@dashi/ui";
+import { Appearance, DARK_CONTROLS, darkColors, GLASS, LIGHT_CONTROLS, lightColors, toneOf } from "@dashi/ui";
 import { type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
 import type { PaneContext } from "../src/settings-app/context.ts";
 import { SettingsStore } from "../src/settings-app/store.ts";
 import { SettingsWindow } from "../src/settings-app/view.tsx";
 import { FlagsStore } from "../src/shared/control-center/flags.ts";
-import { DARK_CONTROLS, LIGHT_CONTROLS } from "../src/shared/controls/palette.ts";
-import { Nav, PANES, SIDEBAR_PANES } from "../src/shared/settings/panes.ts";
+import { FIRST_PANE, Nav, PANES, paneColour, SIDEBAR_PANES } from "../src/shared/settings/panes.ts";
 import { settle } from "./support/time.ts";
 
 // The Settings window and the keyboard (KB-1, KB-2): its ring is Control
@@ -72,7 +71,9 @@ test("Settings rings every control in Control Center's purple, Light and Dark (K
     const view = await mount(dark);
     const window = find(view.tree(), view.id("settings-window"));
     expect(window?.props.focusRingColor).toBe(colors.focus);
-    expect(window?.props.background).toBe(colors.window);
+    // The window paints no ground: its sidebar is thick glass (here its twin, the host not saying glass) and its pane opaque (D813).
+    expect(window?.props.background).toBeUndefined();
+    expect(find(view.tree(), view.id("settings-sidebar"))?.props.background).toBe(GLASS.levels.thick[dark ? "dark" : "light"].solid);
     const all = stops(view.tree());
     expect(all.length).toBeGreaterThan(PANES.length - 1);
     expect(all.filter((stop) => stop.ring !== colors.focus)).toEqual([]);
@@ -92,4 +93,38 @@ test("the sidebar is one focus group that selects as the arrows move, holding ev
     (inside && node.props.focusGroup === true) || (node.children ?? []).some((child) => isNode(child) && nested(child, true));
   expect((group?.children ?? []).some((child) => isNode(child) && nested(child, true))).toBe(false);
   view.root.unmount();
+});
+
+test("the chosen pane is the chosen row: the accent's wash under the text by day, its deep tone under white by night (CO-9, SE-2)", async () => {
+  for (const [dark, colors] of [
+    [false, lightColors],
+    [true, darkColors],
+  ] as const) {
+    const view = await mount(dark);
+    const chosen = find(view.tree(), view.id(`sidebar:${FIRST_PANE}`));
+    expect(chosen?.props.background).toBe(colors.selectionWash);
+    const words = JSON.stringify(chosen);
+    expect(words).toContain(`"color":"${colors.onSelection}"`);
+    // Its tile stays as it is, its pane's colour (SE-18), not the "on" fill (SE-2); the chosen row's bar comes first.
+    const bar = view.id(`sidebar:${FIRST_PANE}:bar`);
+    const knob = (chosen?.children ?? []).filter(isNode).find((child) => child.props.id !== bar);
+    expect(knob?.props.background).toBe(toneOf(paneColour(FIRST_PANE), dark).tile);
+    view.root.unmount();
+  }
+  expect(darkColors.onSelection).toBe("#FFFFFF");
+});
+
+test("the chosen pane says so with a shape: a bar by day in the accent's ink, and no tick, a pane is a place (CO-9, D1105, D1220)", async () => {
+  for (const [dark, colors] of [
+    [false, lightColors],
+    [true, darkColors],
+  ] as const) {
+    const view = await mount(dark);
+    const bar = find(view.tree(), view.id(`sidebar:${FIRST_PANE}:bar`));
+    // By night the deep tone says it alone: no bar.
+    if (dark) expect(bar).toBeUndefined();
+    else expect(bar?.props.background).toBe(colors.accentInk);
+    expect(find(view.tree(), view.id(`sidebar:${FIRST_PANE}:tick`))).toBeUndefined();
+    view.root.unmount();
+  }
 });

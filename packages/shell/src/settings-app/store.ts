@@ -10,8 +10,8 @@
  *     "keyboard": { "layout": "de", "variant": "nodeadkeys", "repeatRate": 30, … },
  *     "idle": { "blankAfterSeconds": 300 },
  *     "appearance": { "cornerRadius": "medium", "reduceMotion": false,
- *                     "wallpaper": { "path": "aurora", "mode": "fill", "photos": ["/home/me/a.jpg"],
- *                                    "kind": "shader", "shader": "aurora", "fps": 30, "pauseOnBattery": true } },
+ *                     "wallpaper": { "path": "orchard", "mode": "fill", "photos": ["/home/me/a.jpg"], "follow": true,
+ *                                    "lockScreen": true, "daily": false, "pauseOnBattery": true } },
  *     "nightShift": { "from": "21:00", "to": "07:00", "kelvin": 3400 },
  *     "dock": { "style": "taskbar", "autohide": true, "visible": true },
  *     "clock": { "hour24": true, "showDate": false },
@@ -22,7 +22,8 @@
  *     "graphics": { "mode": "automatic" },
  *     "clipboard": { "history": true, "leftOut": ["org.keepassxc.KeePassXC"], "snippetsInTerminals": false },
  *     "screenSharing": { "clients": ["/usr/bin/grim"] },
- *     "applets": { "catalogs": [{ "name": "Team", "url": "https://example.com/index.json", "key": "RWQ…" }] }
+ *     "applets": { "catalogs": [{ "name": "Team", "url": "https://example.com/index.json", "key": "RWQ…" }] },
+ *     "voice": { "on": true, "key": "right-option", "voice": "bf_emma" }
  *   }
  *
  * Writes are read-modify-write on the file as it is now, so keys this module
@@ -40,7 +41,7 @@ import { basename, dirname } from "node:path";
 import { UndoStack } from "@dashi/ui";
 import { isVrrMode, type VrrMode } from "../display-config/monitors.ts";
 import { isRefreshChoice, type RefreshChoice } from "../display-config/refresh-policy.ts";
-import { type Check, ensure, isRaw, prune, type Raw, settingsPath, updateSettingsFile } from "../shared/settings/index.ts";
+import { ensure, type Fields, isRaw, prune, type Raw, settingsPath, updateSettingsFile } from "../shared/settings/index.ts";
 import { changesPath } from "./lib/changes/file.ts";
 import { ChangeLog, type Change as LoggedChange } from "./lib/changes/log.ts";
 import { describeChanges } from "./lib/changes/words.ts";
@@ -52,6 +53,9 @@ export interface SettingsSnapshot {
   data: SettingsData;
   error: string | null;
 }
+
+/** How long, in ms, the file is left to settle after a change before it is read again (an editor writes in steps). */
+const WATCH = { settle: 100 } as const;
 
 export class SettingsStore {
   private snapshot: SettingsSnapshot;
@@ -111,12 +115,12 @@ export class SettingsStore {
    */
   patch<S extends SectionName>(section: S, change: Change<S>): void {
     const spec = SECTIONS[section];
-    const fields: Record<string, Check> = spec.fields;
+    const fields: Fields = spec.fields;
     const entries = Object.entries(change);
     for (const [key, value] of entries) {
-      const check = fields[key];
-      if (!check) throw new TypeError(`unknown setting ${spec.path.join(".")}.${key}`);
-      if (value !== undefined && !check(value)) throw new TypeError(`bad value for ${spec.path.join(".")}.${key}: ${JSON.stringify(value)}`);
+      const field = fields[key];
+      if (!field) throw new TypeError(`unknown setting ${spec.path.join(".")}.${key}`);
+      if (value !== undefined && !field.parse(value).ok) throw new TypeError(`bad value for ${spec.path.join(".")}.${key}: ${JSON.stringify(value)}`);
     }
     // What each key held, as Settings read it (a value of the wrong kind in the file reads as not set).
     const held = this.snapshot.data[section] as Record<string, unknown>;
@@ -185,7 +189,7 @@ export class SettingsStore {
       const watcher = watch(dirname(this.path), (_event, name) => {
         if (name && name !== basename(this.path)) return;
         clearTimeout(timer);
-        timer = setTimeout(() => this.reload(), 100);
+        timer = setTimeout(() => this.reload(), WATCH.settle);
       });
       watcher.on("error", () => {});
       return () => {

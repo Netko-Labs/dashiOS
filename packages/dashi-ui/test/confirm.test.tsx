@@ -2,7 +2,9 @@ import { expect, test } from "bun:test";
 import { type NativeEvent, render, View } from "@mirinjs/metal";
 import { useEffect } from "react";
 import { type Confirm, ConfirmSheet, confirmKeyAction, useConfirm } from "../src/confirm.tsx";
-import { fakeHost, settle } from "./host.ts";
+import { lightColors } from "../src/theme/palette.ts";
+import { fakeHost } from "./host.ts";
+import { settle } from "./support/time.ts";
 
 /** A key the window got, as Metal hands it to a KeySink (`onWindowKeyDown`). */
 const windowKey = (nodeId: string, key: string): NativeEvent => ({
@@ -45,16 +47,16 @@ async function mount(danger: boolean) {
   return { host, answers, root, keys };
 }
 
-test("Enter on a destructive sheet cancels, and only the ume button deletes", async () => {
+test("Enter on a destructive sheet cancels, and only the red button deletes", async () => {
   const { host, answers, root, keys } = await mount(true);
   host.emit(windowKey(keys, "enter"));
   host.emit(windowKey(keys, "escape"));
   expect(answers).toEqual(["cancel", "cancel"]);
   host.emit({ type: "press", nodeId: root.nodeId("ask:ok") as string });
   expect(answers).toEqual(["cancel", "cancel", "confirm"]);
-  // The destructive button is ume's fill, and Cancel wears the default ring in kombu.
-  expect(host.last()).toContain("#B8475C");
-  expect(host.last()).toContain("#357A64");
+  // The destructive button is red under white (CO-7), and Cancel wears the default's 2 px edge in the text colour.
+  expect(host.last()).toContain(`"background":"${lightColors.danger}"`);
+  expect(host.last()).toContain(`"borderWidth":2,"borderColor":"${lightColors.text}"`);
   root.unmount();
 });
 

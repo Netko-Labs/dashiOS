@@ -32,13 +32,13 @@ import { useRegionPrefs } from "../prefs.ts";
 import { CalendarContent } from "./content.tsx";
 import { calendarOverlay } from "./overlay.tsx";
 import { SidebarPane } from "./sidebar-pane.tsx";
-import { CalendarToolbar, headingOf, ToolbarCenter } from "./toolbar.tsx";
+import { CalendarToolbar, FindSlot, headingOf } from "./toolbar.tsx";
 
 // Where the calendar's tests and other files looked for it.
 
 export const CALENDAR_SIZE = { width: 1120, height: 740 } as const;
 
-export function CalendarWindow({ model, chooser, scroll }: { model: CalendarModel; chooser: IcsChooser; scroll: (testID: string, dy: number) => void }) {
+export function CalendarWindow({ model, chooser }: { model: CalendarModel; chooser: IcsChooser }) {
   const { clock: prefs, firstDay } = useRegionPrefs();
   const [area, setArea] = useState<Bounds>({ x: 0, y: 0, width: CALENDAR_SIZE.width, height: CALENDAR_SIZE.height });
   // The content sits right of the sidebar, so together they are the window's width (Metal records no bounds for the root).
@@ -69,12 +69,13 @@ export function CalendarWindow({ model, chooser, scroll }: { model: CalendarMode
 
   return (
     <AppWindow
-      title={heading.title}
+      title={chrome.compact ? heading.short : heading.title}
       toolbar={<CalendarToolbar model={model} state={state} chrome={chrome} find={find} newEvent={grid.newEvent} />}
       overlay={calendarOverlay({ model, state, prefs, firstDay, area, windowWidth, colorOf, overlays, edits, files, find, grid })}
       notice={notice}
-      center={<ToolbarCenter heading={heading} chrome={chrome} find={find} />}
+      {...(find.search ? { titleSlot: <FindSlot find={find} /> } : {})}
       sidebarWidth={chrome.sidebarWidth}
+      rail={chrome.rail}
       sidebar={
         <SidebarPane
           model={model}
@@ -82,7 +83,6 @@ export function CalendarWindow({ model, chooser, scroll }: { model: CalendarMode
           chrome={chrome}
           prefs={prefs}
           firstDay={firstDay}
-          days={days}
           destination={destination}
           choose={choose}
           files={files}
@@ -103,7 +103,6 @@ export function CalendarWindow({ model, chooser, scroll }: { model: CalendarMode
         keysOpen={!overlays.modal && grid.popover === null && find.search === null && overlays.menu === null}
         onLayout={setArea}
         importPath={files.importPath}
-        scroll={scroll}
       />
     </AppWindow>
   );

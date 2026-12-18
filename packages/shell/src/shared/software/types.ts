@@ -1,4 +1,4 @@
-/** Software's public types: an app in the catalog (every field has been through parse), and what flatpak lists. */
+/** Packages' public types: an app in the catalog (every field has been through parse), and what flatpak lists. */
 
 import type { FlatpakPermissions } from "./flatpak-permissions.ts";
 import type { Installation } from "./ids.ts";

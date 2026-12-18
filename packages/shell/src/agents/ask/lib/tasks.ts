@@ -22,7 +22,7 @@ import type { Outcome } from "../../../actions/types.ts";
 import { realTimers } from "../../../shared/time/index.ts";
 import { AnswerError } from "../answerer.ts";
 import type { HistoryStep } from "../history.ts";
-import { oneLine, planTools, resultFor, runnable, type Step, settingWords, spokenWords, stepsFrom, type Undo } from "../plan.ts";
+import { oneLine, planTools, resultFor, runnable, type Step, settingWords, spokenWords, stepsFrom, type Undo, wholeWords } from "../plan.ts";
 import type { TaskView } from "../types.ts";
 import { FAILED_STAYS_MS, outcomeOf, type Task, type TaskDeps } from "./task-types.ts";
 
@@ -56,6 +56,7 @@ export class AskTasks {
       phase: task.phase,
       steps: task.steps.map((step) => ({ ...step })),
       said: task.said,
+      words: task.words,
       failure: task.failure,
       ...(task.leftNow ? { leftNow: true as const } : {}),
     }));
@@ -82,6 +83,7 @@ export class AskTasks {
       phase: "asking",
       steps: [],
       said: "",
+      words: "",
       failure: null,
       history: [],
       turn: { text: context?.trim() ? `${text}\n\n${context.trim()}` : text, results: [] },
@@ -120,6 +122,7 @@ export class AskTasks {
     task.phase = "asking";
     task.steps = [];
     task.said = "";
+    task.words = "";
     task.failure = null;
     this.publish();
     const { signal } = task.controller;
@@ -130,15 +133,16 @@ export class AskTasks {
       task.history = history;
       task.serial++;
       task.steps = stepsFrom(reply.calls, actions);
-      // What it says to the person, never its tools' chatter (plan.ts `spokenWords`).
+      // What it says to the person, never its tools' chatter: one line for the row, all of it for speech.
       task.said = spokenWords(reply.text);
+      task.words = wholeWords(reply.text);
       // Nothing to run (it said it can't): the plan view shows its words, and Now lets it go.
       task.phase = task.steps.length > 0 ? "planned" : "done";
     } catch (error) {
       if (signal.aborted) return;
       task.phase = "failed";
       task.failure =
-        error instanceof AnswerError ? { kind: error.failure, text: error.message } : { kind: "failed", text: `${task.answerer.info.name} didn't answer.` };
+        error instanceof AnswerError ? { kind: error.failure, text: error.message } : { kind: "failed", text: `${task.answerer.info.name} didn’t answer.` };
       // In the history as the plan it would have been (a Retry that answers replaces the line), and out of Now in a while.
       this.keep(task, task.serial + 1, task.failure.text);
       task.leaving = (this.deps.timers ?? realTimers).set(() => this.leaveNow(task), FAILED_STAYS_MS);
@@ -180,7 +184,7 @@ export class AskTasks {
     if (!task || task.phase !== "planned") return;
     const steps = runnable(task.steps);
     if (steps.length === 0) return;
-    if (!(await this.deps.personPressed())) {
+    if (!(await this.deps.personPressed(id))) {
       for (const step of steps) step.state = { kind: "not-allowed" };
       this.publish();
       return;
@@ -201,7 +205,7 @@ export class AskTasks {
     const task = this.find(id);
     const step = task?.steps[index];
     if (!task || !step || step.state.kind !== "not-allowed" || task.phase === "running" || task.phase === "asking") return;
-    if (!(await this.deps.personPressed())) return;
+    if (!(await this.deps.personPressed(id))) return;
     const before = task.phase;
     task.phase = "running";
     await this.runStep(task, step);

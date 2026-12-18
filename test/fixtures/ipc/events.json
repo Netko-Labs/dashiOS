@@ -4,6 +4,7 @@
     "window": {
       "appId": "dev.dashi.notes",
       "attention": false,
+      "away": null,
       "configuring": null,
       "focused": true,
       "frame": {
@@ -23,6 +24,7 @@
         "width": 300
       },
       "parent": null,
+      "parked": null,
       "pid": 4242,
       "sheetOf": null,
       "space": 0,
@@ -35,6 +37,13 @@
   },
   {
     "event": "window-closed",
+    "frame": {
+      "height": 600,
+      "width": 800,
+      "x": 100,
+      "y": 80
+    },
+    "fullscreen": false,
     "id": 7
   },
   {
@@ -43,6 +52,7 @@
       "appId": "dev.dashi.notes",
       "height": 638,
       "id": 7,
+      "pid": 4242,
       "position": {
         "x": 100,
         "y": 80
@@ -143,6 +153,11 @@
     "event": "gpus-changed"
   },
   {
+    "event": "pointers",
+    "mouse": true,
+    "touchpad": true
+  },
+  {
     "event": "session-changed"
   },
   {
@@ -150,8 +165,18 @@
     "locked": true
   },
   {
+    "event": "thawed",
+    "id": 3,
+    "reason": "timeout"
+  },
+  {
     "active": true,
     "event": "screen-capture"
+  },
+  {
+    "event": "glass-tone",
+    "namespace": "dashi.launcher",
+    "tone": "#7a8c9e"
   },
   {
     "event": "person-input",
@@ -185,7 +210,25 @@
     "count": 3,
     "current": 1,
     "event": "space",
-    "previous": 0
+    "previous": 0,
+    "rows": [
+      {
+        "current": 1,
+        "screen": "eDP-1",
+        "spaces": [
+          0,
+          1
+        ]
+      },
+      {
+        "current": 2,
+        "screen": "HDMI-A-1",
+        "spaces": [
+          2
+        ]
+      }
+    ],
+    "screen": "eDP-1"
   },
   {
     "count": 1,
@@ -225,7 +268,7 @@
     "error": "no such file",
     "event": "wallpaper",
     "ok": false,
-    "path": "/usr/share/dashi/wallpapers/dusk.png"
+    "path": "/home/alexk/Pictures/lake.jpg"
   },
   {
     "event": "window-icon",
@@ -248,5 +291,22 @@
     "event": "snippet",
     "keyword": ";sig",
     "window": 7
+  },
+  {
+    "down": true,
+    "event": "held-key",
+    "name": "talk"
+  },
+  {
+    "down": false,
+    "event": "held-key",
+    "name": "dashi",
+    "tap": true
+  },
+  {
+    "chord": true,
+    "down": false,
+    "event": "held-key",
+    "name": "dictation"
   }
 ]

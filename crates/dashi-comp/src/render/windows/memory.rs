@@ -19,6 +19,8 @@ pub(crate) fn push_memory<R>(
     buffer: &MemoryRenderBuffer,
     // Drawn at another size: (its own, the one to draw it at).
     fit: Option<(Size<f64, Logical>, Size<i32, Logical>)>,
+    // Drawn see-through: how much of it shows (a unified window's lights fading).
+    alpha: Option<f32>,
     elements: &mut Vec<DashiElement<R>>,
 ) where
     R: Renderer + ImportAll + ImportMem + GlesAccess,
@@ -28,7 +30,7 @@ pub(crate) fn push_memory<R>(
         renderer,
         at,
         buffer,
-        None,
+        alpha,
         fit.map(|(own, _)| Rectangle::from_size(own)),
         fit.map(|(_, size)| size),
         Kind::Unspecified,

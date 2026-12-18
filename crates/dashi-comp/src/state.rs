@@ -46,6 +46,8 @@ pub(crate) struct Dashi {
     pub wakes: crate::wakes::Wakes,
     /// The scale title bars are drawn at for the view being built (wm/decor.rs).
     pub decor_scale: i32,
+    /// A timer reads what is under unified windows' lights (wm/lights_ink.rs).
+    pub lights_reading: bool,
     pub socket_name: OsString,
     pub display_handle: DisplayHandle,
     pub loop_handle: LoopHandle<'static, Dashi>,
@@ -90,6 +92,8 @@ pub(crate) struct Dashi {
     pub mirrors: crate::outputs::Mirrors,
     /// Touchpad and mouse settings (input/settings.rs), for devices plugged in later too.
     pub input_settings: crate::input::settings::InputSettings,
+    /// A slow mouse's last reports, to draw the pointer evenly (input/smoothing/).
+    pub pointer_trail: crate::input::Trail,
     /// Variable refresh rate per screen name, as the shell chose (outputs/vrr.rs).
     pub vrr_modes: std::collections::HashMap<String, crate::outputs::VrrMode>,
     /// The primary screen's name, when one was chosen.
@@ -100,6 +104,8 @@ pub(crate) struct Dashi {
     pub spaces: crate::wm::Spaces,
     /// Live pictures the shell placed (`space-previews`, `window-thumbnails`).
     pub thumbnails: crate::render::thumbnails::Thumbnails,
+    /// The held screens and windows (`freeze`), while the shell selects over them.
+    pub frozen: crate::render::frozen::Holds,
     /// The window held in a move grab, which goes along when the Space changes.
     pub held: Option<crate::wm::WindowId>,
     /// A window the shell asked to carry across the next switch
@@ -121,6 +127,8 @@ pub(crate) struct Dashi {
     pub chrome_style: ChromeStyle,
     /// The depth between windows (`window-style`; render/depth/).
     pub window_style: crate::render::depth::Style,
+    /// The windows the shell rings whatever has the keyboard (`window-rings`; render/depth/rings.rs).
+    pub window_rings: Vec<(crate::wm::WindowId, crate::render::depth::style::Line)>,
     pub chrome_objects: Vec<(WlSurface, ChromeObject)>,
     pub cursor_status: CursorImageStatus,
     /// The icon a client gave the drag it started (wl_data_device.start_drag),
@@ -137,6 +145,8 @@ pub(crate) struct Dashi {
     /// Buttons whose press went to a window's sheet instead of the window; their release goes nowhere (wm/sheets.rs).
     pub swallowed_buttons: Vec<u32>,
     pub cursors: Cursors,
+    /// The shell's panes of frosted glass (IPC `glass`; render/glass/).
+    pub glass: crate::render::glass::Glass,
     /// Where the shell's layer surfaces take the pointer (IPC `input-region`).
     pub layer_regions: crate::handlers::layer_regions::LayerRegions,
     pub text: Text,
@@ -176,6 +186,8 @@ impl Dashi {
     pub(crate) fn after_dispatch(&mut self) {
         self.follow_sheets();
         self.space.refresh();
+        // Screens come and go, and windows cross between them: each Space's row follows (wm/spaces/screens.rs).
+        self.follow_screens();
         // A still pointer over a window that moved or went: the surface under it now (input/follow.rs).
         self.follow_pointers();
         self.popups.cleanup();
@@ -186,9 +198,10 @@ impl Dashi {
         }
         self.ipc.flush();
         // Anything but a screen's frame timer: sleeping screens look again (wakes.rs).
+        let aimed = self.wakes.take_aimed();
         let woke = self.wakes.turn_ended();
-        if woke != crate::wakes::Woke::Frames {
-            crate::backend::udev::wake_screens(self, woke);
+        if woke != crate::wakes::Woke::Frames || !aimed.is_empty() {
+            crate::backend::udev::wake_screens(self, woke, &aimed);
         }
     }
 }
@@ -196,10 +209,18 @@ impl Dashi {
 #[derive(Default)]
 pub(crate) struct ClientState {
     pub compositor_state: CompositorClientState,
-    /// The client's process (SO_PEERCRED), for protocols only the shell may bind.
-    pub pid: Option<i32>,
+    /// The client's process, held by a pidfd (session/process.rs), for protocols only the
+    /// shell may bind: asked about each time, long after it connected.
+    pub process: Option<crate::session::process::Held>,
     /// The sandbox it connected through (security-context), if any.
     pub sandbox: Option<smithay::wayland::security_context::SecurityContext>,
+}
+
+impl ClientState {
+    /// The pid of the process that connected, while that process lives.
+    pub(crate) fn pid(&self) -> Option<i32> {
+        self.process.as_ref().and_then(|process| process.pid())
+    }
 }
 
 impl ClientData for ClientState {

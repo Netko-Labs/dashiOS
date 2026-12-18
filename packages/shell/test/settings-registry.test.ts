@@ -37,8 +37,15 @@ const src = join(import.meta.dir, "../src/settings-app");
 /** Every pane's source, and the parts they are drawn from. */
 const paneSources = (): Map<string, string> => {
   const sources = new Map<string, string>();
-  // The panes are private, in lib/panes/, but for four that the Setup Assistant also draws from.
-  const files = [...new Bun.Glob("lib/panes/*.tsx").scanSync(src), "answerer-list.tsx", "appearance.tsx", "control-center.tsx", "keyboard.tsx"];
+  // The panes are private, in lib/panes/ (and Appearance's accent card, lib/accent/), but for four that the Setup Assistant also draws from.
+  const files = [
+    ...new Bun.Glob("lib/panes/*.tsx").scanSync(src),
+    ...new Bun.Glob("lib/accent/*.tsx").scanSync(src),
+    "answerer-list.tsx",
+    "appearance.tsx",
+    "control-center.tsx",
+    "keyboard.tsx",
+  ];
   for (const file of files) sources.set(file, readFileSync(join(src, file), "utf8"));
   return sources;
 };
@@ -151,6 +158,13 @@ describe("values", () => {
     expect(at.settings.getSnapshot().data.clipboard.history).toBe(false);
     history?.value?.set(at, true);
     expect(at.settings.getSnapshot().data.clipboard.history).toBeUndefined();
+    // The smooth pointer is on with no setting: off is kept as false, on drops it.
+    const smooth = findRow("mouse/smooth-pointer");
+    expect(smooth?.value?.get(at)).toBe(true);
+    smooth?.value?.set(at, false);
+    expect(at.settings.getSnapshot().data.mouse.smoothing).toBe(false);
+    smooth?.value?.set(at, true);
+    expect(at.settings.getSnapshot().data.mouse.smoothing).toBeUndefined();
     const week = findRow("language-region/first-day-of-week");
     week?.value?.set(at, "monday");
     week?.value?.set(at, "auto");
@@ -195,7 +209,7 @@ describe("values", () => {
 
 describe("agents", () => {
   test("set_setting takes every row named for agents, by the registry's checks", () => {
-    expect(agentRow("text_size")?.id).toBe("appearance/text-size");
+    expect(agentRow("text_size")?.id).toBe("accessibility/text-size");
     expect(parseCall({ name: "set_setting", arguments: { name: "text_size", value: 1.3 } })).toEqual({ name: "set_setting", setting: "text_size", value: 1.3 });
     expect(parseCall({ name: "set_setting", arguments: { name: "text_size", value: 2 } })).toEqual({ arguments: "`value` must be one of: 1, 1.15, 1.3, 1.5." });
     expect(parseCall({ name: "set_setting", arguments: { name: "trackpad_tap_to_click", value: true } })).toMatchObject({ setting: "trackpad_tap_to_click" });

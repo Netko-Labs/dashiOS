@@ -50,14 +50,21 @@ pub(crate) fn init(
                 event,
                 InputEvent::DeviceAdded { .. } | InputEvent::DeviceRemoved { .. }
             ) {
-                with_udev(state, |_, data| data.input_devices.device_event(&event));
+                // A touchpad or a mouse came or went: the shell hears which kinds are here now.
+                if let Some(Some(pointers)) =
+                    with_udev(state, |_, data| data.input_devices.device_event(&event))
+                {
+                    state
+                        .ipc
+                        .emit(crate::ipc::protocol::Event::Pointers { pointers });
+                }
             } else {
                 state.process_input_event(event);
             }
         },
     )?;
 
-    let gpus = GpuManager::new(GbmGlesBackend::default())?;
+    let gpus = GpuManager::new(renderer::backend())?;
     let probes = probe::probes(handle)?;
     state.backend = Backend::Udev(Box::new(UdevData {
         session,
@@ -136,6 +143,17 @@ pub(crate) fn init(
     }
     advertise_formats(state)?;
     offer_explicit_sync(state);
+    // What the drawing GPU's EGL opened on the others: nothing, unless a
+    // vendor library loaded for it opened its own card (fds.rs).
+    let asleep: Vec<String> = with_udev(state, |_, data| {
+        data.cards
+            .values()
+            .filter(|card| matches!(card.life.phase(), super::lifecycle::Phase::Asleep { .. }))
+            .map(|card| card.name.clone())
+            .collect()
+    })
+    .unwrap_or_default();
+    super::fds::report(state, asleep, "at start");
 
     handle.insert_source(udev, |event, _, state| match event {
         UdevEvent::Added { device_id, path } => {

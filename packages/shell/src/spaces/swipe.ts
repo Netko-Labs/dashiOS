@@ -39,6 +39,11 @@ export class SwipeTracker {
   private held = false;
   private active = false;
 
+  /** Whether the swipe has gone far enough to have a direction. */
+  get decided(): boolean {
+    return this.axis !== null;
+  }
+
   /** A swipe began, with the Spaces as they are. */
   begin(spaces: SpacesState): void {
     this.dx = 0;
@@ -50,6 +55,14 @@ export class SwipeTracker {
     this.held = false;
     this.active = true;
     this.count = spaces.count;
+  }
+
+  /** Until the swipe has a direction, the Spaces it goes between may still change (the row of the screen the pointer is on, read a moment after it began). */
+  rebase(spaces: SpacesState): boolean {
+    if (!this.active || this.axis !== null) return false;
+    this.origin = spaces.current;
+    this.count = spaces.count;
+    return true;
   }
 
   update(dx: number, dy: number): SwipeStep {

@@ -53,6 +53,20 @@ pub(super) fn locked_elements<R>(
             .into_iter()
             .map(DashiElement::Surface),
         );
+        // Its panes of glass, behind it and over the wallpaper: the lock's veil and Today (LK-4).
+        elements.extend(
+            state
+                .glass
+                .surface_elements(
+                    lock.wl_surface(),
+                    (at, output_geo.size),
+                    scale,
+                    (None, None),
+                    None,
+                )
+                .into_iter()
+                .map(DashiElement::Glass),
+        );
     }
     if let Some(wallpaper) = state
         .wallpaper
@@ -62,25 +76,53 @@ pub(super) fn locked_elements<R>(
     }
 }
 
-/// Where a dragged window would tile, over the windows.
+/// The wash an older shell's preview gets, which names no look: white at a quarter, premultiplied.
+const PLAIN_PREVIEW: [f32; 4] = [0.25, 0.25, 0.25, 0.25];
+
+/// Where a dragged window would tile, over the windows: the window's own ghost (M1, ghost.rs),
+/// else a pane of glass as the shell says (WI-10: thin, radius 10, inset 6), or a plain wash
+/// where glass can't be drawn.
 pub(super) fn tile_preview<R>(
-    state: &Dashi,
+    state: &mut Dashi,
+    renderer: &mut R,
     origin: Point<i32, Logical>,
     scale: Scale<f64>,
     elements: &mut Vec<DashiElement<R>>,
 ) where
     R: Renderer + ImportAll + ImportMem + GlesAccess,
+    R::TextureId: Clone + Send + 'static,
 {
     let Some(preview) = state.zones.preview else {
         return;
     };
-    let area = smithay::utils::Rectangle::new(
+    if super::ghost::ghost_elements(state, renderer, (origin, scale), elements) {
+        return;
+    }
+    let mut area = smithay::utils::Rectangle::new(
         (preview.loc - origin).to_physical_precise_round(scale),
         preview.size.to_physical_precise_round(scale),
     );
+    if let Some(look) = state.zones.look {
+        let inset = (look.inset * scale.x).round() as i32;
+        area = smithay::utils::Rectangle::new(
+            area.loc + Point::from((inset, inset)),
+            (
+                (area.size.w - 2 * inset).max(1),
+                (area.size.h - 2 * inset).max(1),
+            )
+                .into(),
+        );
+        if let Some(pane) = state
+            .glass
+            .preview_element(area, look.level, look.radius, scale)
+        {
+            elements.push(DashiElement::Glass(pane));
+            return;
+        }
+    }
     let shade = smithay::backend::renderer::element::solid::SolidColorBuffer::new(
         area.size.to_logical(1),
-        [0.30, 0.45, 0.95, 0.28],
+        PLAIN_PREVIEW,
     );
     elements.push(DashiElement::Solid(SolidColorRenderElement::from_buffer(
         &shade,
@@ -115,7 +157,14 @@ pub(super) fn flying_ghosts<R>(
         })
         .collect();
     for (window, flight) in ghosts {
-        overview_window(state, renderer, &window, flight.now().0, spot, elements);
+        overview_window(
+            state,
+            renderer,
+            &window,
+            (flight.now().0, None),
+            spot,
+            elements,
+        );
     }
 }
 

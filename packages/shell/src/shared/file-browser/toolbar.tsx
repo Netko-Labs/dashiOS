@@ -3,61 +3,59 @@
  * new folder, and the menu after it. In the Trash, Empty is a glyph in New
  * Folder's slot, so the toolbar keeps its shape in every place. A narrow
  * window (`compact`, chrome.ts) leaves both to the "…" menu, which has them.
- * (⇧-click and ❖-click select several: no select mode.)
+ * (⇧-click and ❖-click select several: no select mode.) Files names the keys
+ * that do the same (`ToolbarKeys`): while ❖ is held each control wears its key
+ * (design.html UI-20, D1134); the chooser has none.
  */
 
-import { MORE, ToolbarButton, useColors, useSurface } from "@dashi/ui";
-import { Svg, View } from "@mirinjs/metal";
+import { MORE, Segmented, SPACE, ToolbarButton } from "@dashi/ui";
+import { View } from "@mirinjs/metal";
 import { useFiles, useFilesOps, useFilesState } from "./context.ts";
 import { BACK, FOLDER_PLUS, FORWARD, GRID, LIST, sidebarGlyph } from "./glyphs.ts";
 
-export function Leading() {
+/** The keys that do what the toolbar's controls do (Files' menus' keys), worn over them while ❖ is held. */
+export interface ToolbarKeys {
+  back: string;
+  forward: string;
+  icons: string;
+  list: string;
+  newFolder: string;
+}
+
+export function Leading({ keys }: { keys?: ToolbarKeys }) {
   const { store } = useFiles();
   const state = useFilesState();
   return (
-    <View style={{ flexDirection: "row", gap: 2, flexShrink: 0 }}>
-      <ToolbarButton glyph={BACK} testID="back" disabled={!state.canBack} onPress={() => store.goBack()} />
-      <ToolbarButton glyph={FORWARD} testID="forward" disabled={!state.canForward} onPress={() => store.goForward()} />
+    <View style={{ flexDirection: "row", gap: SPACE.xxs, flexShrink: 0 }}>
+      <ToolbarButton
+        glyph={BACK}
+        tooltip="Back"
+        testID="back"
+        disabled={!state.canBack}
+        onPress={() => store.goBack()}
+        {...(keys ? { keys: keys.back } : {})}
+      />
+      <ToolbarButton
+        glyph={FORWARD}
+        tooltip="Forward"
+        testID="forward"
+        disabled={!state.canForward}
+        onPress={() => store.goForward()}
+        {...(keys ? { keys: keys.forward } : {})}
+      />
     </View>
   );
 }
 
-export function ViewSwitch() {
-  const colors = useColors();
-  const surface = useSurface();
+/** Icons or List: the kit's Segmented with glyph segments, each named (UI-2), each with its key when Files gives them. */
+export function ViewPicker({ keys }: { keys?: ToolbarKeys }) {
   const { store } = useFiles();
   const { view } = useFilesState();
-  const segment = (value: "icons" | "list", glyph: string) => (
-    <View
-      testID={`view:${value}`}
-      focusable
-      accessibilityRole="tab"
-      accessibilityLabel={value === "icons" ? "Icons" : "List"}
-      accessibilityState={{ selected: view === value }}
-      onPress={() => store.setView(value)}
-      style={{
-        width: 34,
-        borderRadius: 6,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: view === value ? surface.card : "#00000000",
-        ...(view === value ? { shadow: "xs" as const } : {}),
-      }}
-    >
-      <Svg markup={glyph} size={15} color={view === value ? colors.text : colors.textMuted} />
-    </View>
-  );
-  return (
-    <View
-      testID="view"
-      focusGroup
-      accessibilityRole="tablist"
-      style={{ flexDirection: "row", flexShrink: 0, height: 26, padding: 2, gap: 2, borderRadius: 8, backgroundColor: colors.button }}
-    >
-      {segment("icons", GRID)}
-      {segment("list", LIST)}
-    </View>
-  );
+  const options = [
+    { value: "icons" as const, label: "Icons", glyph: GRID, ...(keys ? { keys: keys.icons } : {}) },
+    { value: "list" as const, label: "List", glyph: LIST, ...(keys ? { keys: keys.list } : {}) },
+  ];
+  return <Segmented testID="view" options={options} value={view} onChange={(next) => store.setView(next)} />;
 }
 
 export function Controls({
@@ -65,6 +63,7 @@ export function Controls({
   onMenu,
   menuOpen = false,
   compact = false,
+  keys,
 }: {
   onNewFolder: () => void;
   /** "…" was pressed: where the menu's top right goes. */
@@ -73,13 +72,14 @@ export function Controls({
   menuOpen?: boolean;
   /** A narrow window: New Folder and Empty are in "…" only. */
   compact?: boolean;
+  keys?: ToolbarKeys;
 }) {
   const { actions } = useFiles();
   const ops = useFilesOps();
   const state = useFilesState();
   return (
     <>
-      <ViewSwitch />
+      <ViewPicker {...(keys ? { keys } : {})} />
       {compact ? null : state.location.kind === "trash" ? (
         <ToolbarButton
           glyph={sidebarGlyph("trash")}
@@ -89,7 +89,14 @@ export function Controls({
           onPress={actions.confirmEmptyTrash}
         />
       ) : (
-        <ToolbarButton glyph={FOLDER_PLUS} testID="new-folder" tooltip="New folder" disabled={!ops.writable} onPress={onNewFolder} />
+        <ToolbarButton
+          glyph={FOLDER_PLUS}
+          testID="new-folder"
+          tooltip="New folder"
+          disabled={!ops.writable}
+          onPress={onNewFolder}
+          {...(keys ? { keys: keys.newFolder } : {})}
+        />
       )}
       <ToolbarButton
         glyph={MORE}

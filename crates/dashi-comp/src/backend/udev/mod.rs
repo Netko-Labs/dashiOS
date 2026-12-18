@@ -6,11 +6,14 @@
 //! The GPU is `DASHI_DRM_DEVICE` when set (dashi-session picks the one that
 //! drives a screen, packages/shell/bin/dashi-gpu.ts), else the seat's primary.
 //! Every other GPU is open only while something needs it (sleep.rs), and
-//! probed off the event loop before each opening (probe.rs).
+//! probed off the event loop before each opening (probe.rs), which reads its
+//! connectors through DRM alone (look.rs).
 
 mod controls;
+mod copy_path;
 mod devices;
 mod edid;
+mod fds;
 mod feedback;
 mod flip;
 mod frame;
@@ -19,21 +22,30 @@ mod holds;
 mod imports;
 mod input_devices;
 mod lifecycle;
+mod look;
 mod pace;
+mod pacing;
+mod picture;
 mod planes;
 mod probe;
+mod queue;
+mod renderer;
+mod report;
 mod screens;
 mod sleep;
 mod start;
 mod state;
+mod stats;
 mod vrr;
 mod watchdog;
 
 pub(crate) use controls::power;
+pub(crate) use copy_path::layer as copy_path_layer;
 pub(crate) use frame::wake_screens;
 pub(crate) use holds::describe_gpus;
 pub(crate) use imports::import_dmabuf;
 pub(crate) use pace::agent_acted;
+pub(crate) use report::frame_stats;
 pub(crate) use sleep::keep_gpu;
 pub(crate) use start::init;
 pub(crate) use state::{Serial, UdevData};
@@ -69,11 +81,7 @@ use smithay::{
         egl::{EGLDevice, EGLDisplay},
         input::InputEvent,
         libinput::{LibinputInputBackend, LibinputSessionInterface},
-        renderer::{
-            ImportDma, ImportMemWl,
-            gles::GlesRenderer,
-            multigpu::{GpuManager, gbm::GbmGlesBackend},
-        },
+        renderer::{ImportDma, ImportMemWl, gles::GlesRenderer, multigpu::GpuManager},
         session::{Event as SessionEvent, Session, libseat::LibSeatSession},
         udev::{UdevBackend, UdevEvent, all_gpus, primary_gpu},
     },

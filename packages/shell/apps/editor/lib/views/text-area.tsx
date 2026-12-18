@@ -17,14 +17,16 @@
  * (main.tsx), never by remounting it.
  */
 
-import { useColors, useSurface } from "@dashi/ui";
-import { ScrollView, Text, type TextHighlight, TextInput, type TextSelection, View } from "@mirinjs/metal";
+import { EditableText, SPACE, useColors, useSurface } from "@dashi/ui";
+import { ScrollView, Text, type TextHighlight, type TextSelection, View } from "@mirinjs/metal";
 import { useEffect, useRef, useState } from "react";
 import type { EditorPrefs } from "../prefs.ts";
 
-const PADDING = 24;
+const PADDING = SPACE.xl;
 /** Left of the text with line numbers on: the gutter is room enough. */
-const GUTTER_PADDING = 8;
+const GUTTER_PADDING = SPACE.m;
+/** Timers, not motion: the scroll waits this long for the layout, and keeps following this long after an append. */
+const FOLLOW = { afterMs: 40, forMs: 400 } as const;
 
 /**
  * The gutter's width for a text of `lines` lines at `fontSize`: room for its
@@ -56,12 +58,10 @@ export interface TextAreaProps {
   reveal: { offset: number; seq: number } | null;
 }
 
-export function TextArea({ text, prefs, lines, session, selection, onSelectionChange, highlights, onChange, onEscape, scroll, reveal }: TextAreaProps) {
-  const colors = useColors();
-  const surface = useSurface();
-  const font = prefs.monospace ? ("monospace" as const) : ("default" as const);
-  const [height, setHeight] = useState(480);
-  const [measured, setMeasured] = useState(0);
+const FIELD = { width: "100%", padding: 0 } as const;
+
+/** Typing at the end keeps the end in view: the view follows it down for a moment after each new line is laid out. */
+function useFollowEnd(scroll: TextAreaProps["scroll"]): { following: { current: boolean }; followEnd: () => void } {
   const following = useRef(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const later = (fn: () => void, ms: number): void => {
@@ -75,23 +75,34 @@ export function TextArea({ text, prefs, lines, session, selection, onSelectionCh
   );
   const followEnd = (): void => {
     following.current = true;
-    later(() => scroll(10_000_000, false), 40);
+    later(() => scroll(10_000_000, false), FOLLOW.afterMs);
     later(() => {
       following.current = false;
-    }, 400);
+    }, FOLLOW.forMs);
   };
+  return { following, followEnd };
+}
+
+export function TextArea({ text, prefs, lines, session, selection, onSelectionChange, highlights, onChange, onEscape, scroll, reveal }: TextAreaProps) {
+  const colors = useColors();
+  const surface = useSurface();
+  const font = prefs.monospace ? ("monospace" as const) : ("default" as const);
+  const [height, setHeight] = useState(480);
+  const [measured, setMeasured] = useState(0);
+  const { following, followEnd } = useFollowEnd(scroll);
   // The place to scroll to: the text before it is measured once laid out.
   const [revealing, setRevealing] = useState<{ offset: number; seq: number } | null>(null);
   useEffect(() => {
     if (reveal) setRevealing(reveal);
   }, [reveal]);
 
-  const textStyle = { fontSize: prefs.fontSize, fontFamily: font };
+  // The mirrors wrap as the field does: its size, its font and its tab stops.
+  const textStyle = { fontSize: prefs.fontSize, fontFamily: font, tabSize: prefs.tabWidth };
   const gutter = prefs.lineNumbers ? gutterWidth(lines, prefs.fontSize) : 0;
   const left = prefs.lineNumbers ? GUTTER_PADDING : PADDING;
   return (
     <ScrollView testID="editor" onLayout={(bounds) => setHeight(bounds.height)} style={{ flex: 1, backgroundColor: surface.card }}>
-      <View style={{ padding: PADDING, paddingLeft: left, paddingTop: 16, flexDirection: "column", flexShrink: 0, minHeight: height }}>
+      <View style={{ padding: PADDING, paddingLeft: left, paddingTop: SPACE.page, flexDirection: "column", flexShrink: 0, minHeight: height }}>
         <View style={{ position: "relative", flexDirection: "column", flexShrink: 0, width: "100%" }}>
           <View
             testID="text-measure"
@@ -107,8 +118,8 @@ export function TextArea({ text, prefs, lines, session, selection, onSelectionCh
             <View
               key={`reveal:${revealing.seq}`}
               testID="reveal-measure"
+              // Up to the place's line, with a third of the view above it.
               onLayout={(bounds) => {
-                // Up to the place's line, with a third of the view above it.
                 scroll(Math.max(0, bounds.height - height / 3), true);
                 setRevealing(null);
               }}
@@ -117,10 +128,14 @@ export function TextArea({ text, prefs, lines, session, selection, onSelectionCh
               <Text style={textStyle}>{text.slice(0, revealing.offset)}</Text>
             </View>
           )}
-          <TextInput
+          <EditableText
             key={`text:${session}`}
             testID="text"
             multiline
+            // Tab types a tab here, as in any text editor; Shift+Tab still leaves for the toolbar.
+            tabBehavior="insert"
+            // What follows a tab starts at the next stop, so columns line up (View › Tab Width).
+            tabSize={prefs.tabWidth}
             value={text}
             placeholder="Start typing…"
             autoFocus
@@ -134,14 +149,9 @@ export function TextArea({ text, prefs, lines, session, selection, onSelectionCh
             onKeyPress={(key) => key === "Escape" && onEscape()}
             onSelectionChange={onSelectionChange}
             style={{
-              width: "100%",
-              height: Math.max(200, height - 40, Math.ceil(measured) + 4),
-              fontSize: prefs.fontSize,
-              fontFamily: font,
-              padding: 0,
-              color: colors.text,
-              placeholderColor: colors.textDisabled,
-              backgroundColor: "#00000000",
+              ...FIELD,
+              ...textStyle,
+              height: Math.max(200, height - 40, Math.ceil(measured) + SPACE.xs),
             }}
           />
         </View>

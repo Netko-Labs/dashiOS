@@ -12,20 +12,20 @@ test("the sidebar's groups: the look first with no label, then Connect, This lap
   expect(GROUP_LABELS.look).toBeNull();
 });
 
-test("the panes the design drew come first in their groups, in its order", () => {
+test("the panes the design drew come first in their groups, in its order; Accessibility second, one click from the top (D1164)", () => {
   const [look, connect, laptop, you] = paneGroups().map((group) => ids(group.panes));
-  expect(look?.slice(0, 5)).toEqual(["appearance", "wallpaper", "displays", "desktop-dock", "control-center"]);
+  expect(look?.slice(0, 7)).toEqual(["appearance", "accessibility", "wallpaper", "displays", "desktop-dock", "control-center", "extensions"]);
   expect(connect).toEqual(["network", "bluetooth", "sound"]);
   expect(laptop?.slice(0, 4)).toEqual(["battery", "graphics", "keyboard", "trackpad"]);
   expect(you?.slice(0, 4)).toEqual(["users", "passwords", "agents", "privacy"]);
 });
 
 test("every pane is in the sidebar once, Recently changed included, and named as drawn", () => {
-  expect(SIDEBAR_PANES.length).toBe(23);
+  expect(SIDEBAR_PANES.length).toBe(27);
   expect(new Set(ids(SIDEBAR_PANES)).size).toBe(SIDEBAR_PANES.length);
   expect(paneGroups().flatMap((group) => ids(group.panes))).toEqual(ids(PANES));
   const title = (id: string) => PANES.find((pane) => pane.id === id)?.title;
-  expect([title("network"), title("users"), title("privacy"), title("recent")]).toEqual(["Wi-Fi", "Users", "Privacy", "Recently changed"]);
+  expect([title("network"), title("users"), title("privacy"), title("recent")]).toEqual(["Network", "Users", "Privacy", "Recently changed"]);
 });
 
 test("without a graphics card, This laptop has no Graphics and the order holds", () => {
@@ -36,8 +36,10 @@ test("without a graphics card, This laptop has no Graphics and the order holds",
 test("the list's height: rows 30, 1 apart, a 22 label over each group but the first", () => {
   expect(sidebarListHeight([])).toBe(0);
   expect(sidebarListHeight([1])).toBe(30);
-  expect(sidebarListHeight([2])).toBe(61);
-  expect(sidebarListHeight([1, 1])).toBe(30 * 2 + 1 + SIDEBAR.label + 1);
+  expect(sidebarListHeight([2])).toBe(62);
+  // One sidebar (D1101): rows 32 apart.
+  expect(SIDEBAR.row + SIDEBAR.rowGap).toBe(32);
+  expect(sidebarListHeight([1, 1])).toBe(30 * 2 + 2 + SIDEBAR.label + 2);
 });
 
 test("the window is the design's height, so the sidebar scrolls; the chosen pane is kept in view instead", () => {
@@ -47,15 +49,15 @@ test("the window is the design's height, so the sidebar scrolls; the chosen pane
 });
 
 test("the search row is centred on the window lights; the band stays the design's height", () => {
-  expect(topBand(null)).toEqual({ row: SIDEBAR.bar - SIDEBAR.paddingTop, below: 0 });
+  expect(topBand(null)).toEqual({ row: SIDEBAR.bar - SIDEBAR.top, below: 0 });
   // dashi-comp's lights: a 12 row 13 down, centred at 19; the search's row centres there too.
   const band = topBand({ x: 14, y: 13, width: 56, height: 12 });
-  expect(SIDEBAR.paddingTop + band.row / 2).toBe(19);
-  expect(SIDEBAR.paddingTop + band.row + band.below).toBe(SIDEBAR.bar);
+  expect(SIDEBAR.top + band.row / 2).toBe(19);
+  expect(SIDEBAR.top + band.row + band.below).toBe(SIDEBAR.bar);
   // The pill fits its row, so it is centred on the lights, not pushed down.
   expect(band.row).toBeGreaterThanOrEqual(SIDEBAR.search);
   // Lights lower down: a taller row, still centred on them, and nothing below.
   const low = topBand({ x: 14, y: 30, width: 56, height: 12 });
-  expect(SIDEBAR.paddingTop + low.row / 2).toBe(36);
+  expect(SIDEBAR.top + low.row / 2).toBe(36);
   expect(low.below).toBe(0);
 });

@@ -5,32 +5,34 @@
  * what the pane controls), then cards (radius 24, the off tile's color) of
  * 56-tall rows, a row's glyph on a round knob, hairlines between them.
  * Choices are segmented pills, sliders the ink flat slider, switches show
- * their track when off, and a button that goes ahead is ink: green only ever
- * means "on". Everything paints with the live Dark Mode.
+ * their track when off, and a button that goes ahead is ink: the on colour
+ * only ever means "on". Everything paints with the live Dark Mode.
  */
 
-import { Tile, useColors } from "@dashi/ui";
+import { FoldedChoices, InkSlider, Switch as KitSwitch, type Look, SPACE, TYPE, useColors, useControlColors, useTextScale, WEIGHT } from "@dashi/ui";
 import { type Bounds, ScrollView, Text, useWindowChrome, View } from "@mirinjs/metal";
-import { createContext, type ReactNode, useContext, useMemo, useRef } from "react";
-import { FoldedChoices } from "../shared/controls/folded.tsx";
-import { InkSlider } from "../shared/controls/ink-slider.tsx";
-import { ControlSwitch } from "../shared/controls/inputs.tsx";
-import { useControlColors } from "../shared/controls/palette.ts";
+import { type ComponentType, createContext, type ReactNode, useContext, useMemo, useRef } from "react";
 import { PAGE } from "./lib/row.tsx";
 import { PAGE_GAP, PageContext } from "./spot.tsx";
-
-export { Tile };
 
 /** A page's content is at most this wide, centered in a wider window (LA-2). */
 export const PAGE_MAX_WIDTH = 720;
 
 /** A hero: a picture of what the pane controls (the themes, the display, the battery, the panel), on a card with rounder corners. */
-export function Hero({ children, testID, padding = 14 }: { children: ReactNode; testID?: string; padding?: number }) {
+export function Hero({ children, testID, padding = SPACE.button }: { children: ReactNode; testID?: string; padding?: number }) {
   const colors = useControlColors();
   return (
     <View
       {...(testID !== undefined ? { testID } : {})}
-      style={{ flexShrink: 0, flexDirection: "row", alignItems: "stretch", gap: 12, padding, borderRadius: PAGE.heroRadius, backgroundColor: colors.off }}
+      style={{
+        flexShrink: 0,
+        flexDirection: "row",
+        alignItems: "stretch",
+        gap: SPACE.inset,
+        padding,
+        borderRadius: PAGE.heroRadius,
+        backgroundColor: colors.card,
+      }}
     >
       {children}
     </View>
@@ -45,7 +47,7 @@ export interface Choice<T> {
 /**
  * Choices as segmented pills, the chosen one green with the tighter corner;
  * past five, the four commonest (`common`, else the first four) and "More"
- * for the rest, the one in use always among the pills (shared/controls/fold.ts).
+ * for the rest, the one in use always among the pills (@dashi/ui panel/fold.ts).
  */
 export function Choices<T extends string | number>(props: {
   options: ReadonlyArray<Choice<T>>;
@@ -58,25 +60,18 @@ export function Choices<T extends string | number>(props: {
   return <FoldedChoices {...props} />;
 }
 
-/** A setting's slider: Control Center's flat ink slider, its glyph on a chip and its value at the right. */
-export function Slider(props: {
-  value: number;
-  range?: { min: number; max: number; step: number };
-  width?: number;
-  testID: string;
-  onChange?: (value: number) => void;
-  onCommit?: (value: number) => void;
-  glyph?: string;
-  format?: (value: number) => string;
-  disabled?: boolean;
-}) {
-  return <InkSlider {...props} />;
+/** A setting's slider: the kit's flat ink slider (the panel look), its glyph on a chip and its value at the right. */
+export const Slider = InkSlider;
+
+/** The kit's control in the panel look, every prop but the look its own. */
+function inPanelLook<P extends { look?: Look | "inks" }>(Control: ComponentType<P>): ComponentType<Omit<P, "look">> {
+  return function InPanelLook(props: Omit<P, "look">) {
+    return <Control {...(props as P)} look="panel" />;
+  };
 }
 
-/** An on/off switch: its track shows when off, Dashi green when on. */
-export function Switch({ on, testID, onChange, disabled }: { on: boolean; testID: string; onChange?: (on: boolean) => void; disabled?: boolean }) {
-  return <ControlSwitch on={on} testID={testID} {...(onChange ? { onChange } : {})} {...(disabled ? { disabled } : {})} />;
-}
+/** An on/off switch: the kit's, in the panel look (its track shows when off, the one "on" when on). */
+export const Switch = inPanelLook(KitSwitch);
 
 /** The settings file couldn't be written just now (view.tsx provides it; the page says so at its top). */
 export const SaveError = createContext(false);
@@ -96,28 +91,31 @@ function TitleRow({ title, detail }: { title: string; detail?: string | undefine
   const colors = useControlColors();
   const { controls } = useWindowChrome();
   const line = titleLine(controls);
+  // Text size reaches the pane's title (TY-3): its row grows with it.
+  const { type, at } = useTextScale();
+  const height = at(PAGE.title);
   return (
     <View
       testID="settings-title"
       dragRegion
       style={{
-        height: PAGE.title,
+        height,
         flexShrink: 0,
         flexDirection: "row",
         alignItems: "center",
-        gap: 10,
-        paddingLeft: PAGE.margin,
-        paddingRight: PAGE.margin,
+        gap: SPACE.gap,
+        paddingLeft: PAGE.sides,
+        paddingRight: PAGE.sides,
         // Centred on `line`: the row's middle moved up by what is left below it.
-        paddingBottom: PAGE.title - 2 * line,
+        paddingBottom: height - 2 * line,
       }}
     >
       <View style={{ flexShrink: 0 }}>
-        <Text style={{ fontSize: 18, fontWeight: "semibold", color: colors.text }}>{title}</Text>
+        <Text style={{ fontSize: type.panel.title.size, fontWeight: WEIGHT.semibold, color: colors.text }}>{title}</Text>
       </View>
       {detail !== undefined && detail !== "" && (
         <View testID="settings-title-detail" style={{ flexShrink: 0 }}>
-          <Text style={{ fontSize: 12.5, color: colors.muted }}>{`· ${detail}`}</Text>
+          <Text style={{ fontSize: type.panel.body.size, color: colors.muted }}>{`· ${detail}`}</Text>
         </View>
       )}
       <View style={{ flex: 1 }} />
@@ -131,7 +129,7 @@ function TitleRow({ title, detail }: { title: string; detail?: string | undefine
  * change couldn't be saved, the page says so first, in plain words (PA-6).
  */
 export function Page({ title, detail, children }: { title: string; detail?: string; children: ReactNode }) {
-  const { critical } = useColors();
+  const { error } = useColors();
   const unsaved = useContext(SaveError);
   const testID = `pane:${title}`;
   // Where the page is, so a row asked for by its address can be scrolled to (spot.tsx).
@@ -146,7 +144,7 @@ export function Page({ title, detail, children }: { title: string; detail?: stri
           onLayout={(laid) => {
             bounds.current = laid;
           }}
-          style={{ flex: 1, flexDirection: "column", paddingLeft: PAGE.margin, paddingRight: PAGE.margin, paddingBottom: PAGE.margin }}
+          style={{ flex: 1, flexDirection: "column", paddingLeft: PAGE.sides, paddingRight: PAGE.sides, paddingBottom: PAGE.sides }}
         >
           {/* Never shorter than its content: the scroll range is this column's height, and in a narrow window
               mirin's layout guesses a row of wrapped pills shorter than it is, so a shrinking column lost its last lines. */}
@@ -155,8 +153,8 @@ export function Page({ title, detail, children }: { title: string; detail?: stri
             style={{ width: "100%", maxWidth: PAGE_MAX_WIDTH, alignSelf: "center", flexShrink: 0, flexDirection: "column", gap: PAGE_GAP }}
           >
             {unsaved && (
-              <View testID="settings-error" style={{ paddingLeft: 10, paddingRight: 10 }}>
-                <Text style={{ fontSize: 12, color: critical }}>
+              <View testID="settings-error" style={{ paddingLeft: PAGE.inset, paddingRight: PAGE.inset }}>
+                <Text style={{ fontSize: TYPE.panel.detail.size, color: error }}>
                   Your last change couldn't be saved. Check that your home folder has free space, then try again.
                 </Text>
               </View>

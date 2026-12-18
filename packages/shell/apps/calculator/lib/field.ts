@@ -4,15 +4,28 @@
  * then its caret); the line takes the edit and writes itself tidy, and the
  * field takes that text back. Between the two the field may have reported a
  * caret in its own, untidy text, and typed on it again before it took the
- * line's (fast typing): neither is the line's. Pure.
+ * line's (fast typing): neither is the line's.
+ *
+ * What was typed while the line changed another way (a keypad key, a paste)
+ * the Metal host types again on the line's new text, and reports as one edit
+ * (mirin's rebase; decisions.md D129): a click on 7 and "*6=" typed 5 ms
+ * later arrive as "*6=" put after the 7, several keys at once. Pure.
  */
 
 import type { TextSelection } from "@mirinjs/metal";
 import { isQuiet } from "./expression.ts";
-import { type Edited, type Line, paste, settle, typeChar } from "./line.ts";
+import { type Edited, type Line, paste, settle, typeChar, typedText } from "./line.ts";
 import type { NumberLocale } from "./locale.ts";
 
-export type FieldEdit = { kind: "line"; edited: Edited } | { kind: "equals" } | { kind: "negate" };
+export type FieldEdit =
+  | { kind: "line"; edited: Edited }
+  | { kind: "equals" }
+  | { kind: "negate" }
+  /** Several keys in one edit, typed in turn over `line`'s selection. */
+  | { kind: "keys"; line: Line; keys: string[] };
+
+/** A key the line answers: one it types, "=" or "n"; and a space, which types nothing. */
+const isKey = (char: string, locale: NumberLocale): boolean => char === " " || char === "=" || char === "n" || char === "N" || typedText(char, locale) !== "";
 
 /** One edit between two texts: `old.slice(start, end)` became `inserted`. */
 interface Splice {
@@ -71,8 +84,12 @@ export function fieldCaret(line: Line, raw: string, held: string | null): TextSe
  * The field's text after the person edited it there (typing, ⌫, a paste,
  * Cut): what changed, against the line as it was, done the line's way.
  * Typing "=" works it out and "n" negates; they never land in the text.
+ * `typedAgain`: the line has just refused a key and told the field to take
+ * its text back, so several characters at once are the keys typed after
+ * that one, which the host typed again: each is done as typed, a refused
+ * one among them too, and never read as a paste.
  */
-export function fromField(line: Line, raw: string, locale: NumberLocale, held: string | null = null): FieldEdit {
+export function fromField(line: Line, raw: string, locale: NumberLocale, held: string | null = null, typedAgain = false): FieldEdit {
   const old = line.text;
   const { start: from, end, inserted } = spliceInLine(line, raw, held, locale);
   const removed = old.slice(from, end);
@@ -89,7 +106,13 @@ export function fromField(line: Line, raw: string, locale: NumberLocale, held: s
       edited: { line: settle({ ...line, carry: start === 0 && end === old.length ? null : line.carry }, old.slice(0, start) + old.slice(end), start, locale) },
     };
   }
-  if ([...inserted].length > 1) return { kind: "line", edited: paste(replacing, inserted, locale) };
+  const chars = [...inserted];
+  if (chars.length > 1) {
+    // Every character a key: keys the host typed again in one edit ("=" among them), each done as typed.
+    // ❖V is the app's own paste, so the field puts several characters in at once only so, or from an input method.
+    if (typedAgain || chars.every((char) => isKey(char, locale))) return { kind: "keys", line: replacing, keys: chars };
+    return { kind: "line", edited: paste(replacing, inserted, locale) };
+  }
   if (inserted === "=") return { kind: "equals" };
   if (inserted === "n" || inserted === "N") return { kind: "negate" };
   return { kind: "line", edited: { line: typeChar(replacing, inserted, locale) } };

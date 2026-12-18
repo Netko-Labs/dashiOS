@@ -12,13 +12,16 @@ import { type KeyChord, resolveChord } from "../../keymap/keymap-match.ts";
 import { type RunContext, type ToolResult, text, toolError } from "../context.ts";
 import { named, noWindow, subject } from "../lib/subject.ts";
 import { type Call, keySteps } from "../tools/index.ts";
-import { borrowsPersonSeat, type Payload, PersonBusy } from "./hands.ts";
-import { describePerson, desktopChordRefusal, wheelFlicks } from "./lib/input-words.ts";
+import { type Patience, type Payload, PersonBusy } from "./hands.ts";
+import { keyboardIn, keyboardWords } from "./keyboard.ts";
+import { describeCutDrag, describeCutScroll, describePerson, desktopChordRefusal, wheelFlicks } from "./lib/input-words.ts";
 
 type InputCall = Extract<Call, { name: "click" | "scroll" | "drag" | "type_text" | "press_keys" }>;
 
 /** Pause between the clicks of a double click, and between a drag's steps. */
 const CLICK_GAP_MS = 60;
+/** How long after a click the app has to say where its keyboard focus went. */
+const FOCUS_SETTLE_MS = 150;
 const DRAG_STEPS = 8;
 const DRAG_STEP_MS = 30;
 /** A frame between flicks (the flicks themselves: lib/input-words.ts). */
@@ -30,10 +33,12 @@ const at = (x: number, y: number) => `(${Math.round(x)}, ${Math.round(y)})`;
 
 /** The size of a window's content, or why there is none to act in. */
 function content(window: CompositorWindow): { width: number; height: number } | ToolResult {
-  if (window.state !== "normal" || window.frame === null) {
+  // On a Space that does not show it is still there to act in, where it waits (`away`).
+  const frame = window.frame ?? window.away ?? null;
+  if (window.state !== "normal" || frame === null) {
     return toolError(`w${window.id} is ${window.state === "normal" ? "not on screen" : window.state}; focus_window brings it back.`);
   }
-  return { width: window.frame.width, height: window.frame.height - window.titleBar };
+  return { width: frame.width, height: frame.height - window.titleBar };
 }
 
 const isResult = (value: object): value is ToolResult => "content" in value;
@@ -62,13 +67,12 @@ export async function handsCall(call: InputCall, ctx: RunContext): Promise<ToolR
   const window = await named(ctx.compositor, call.window);
   if (!window) return noWindow(call.window);
   // The Setup Assistant is the person's: its pages change the whole computer's settings, one of them behind a password sheet.
-  if (window.appId === SETUP_APP_ID)
-    return toolError(`w${window.id} is the Setup Assistant, which is for the person to use; open_setup_assistant only shows it.`);
+  if (window.appId === SETUP_APP_ID) return toolError(`w${window.id} is Welcome, which is for the person to use; open_setup_assistant only shows it.`);
   const size = content(window);
   if (isResult(size)) return size;
   const where = subject(window, ctx);
   const say = (words: string) => ctx.status(words);
-  const send = (payload: Payload) => ctx.hands.send(window, payload, ctx.agent, say);
+  const send = (payload: Payload, patience?: Patience) => ctx.hands.send(window, payload, ctx.agent, say, patience);
   try {
     switch (call.name) {
       case "click": {
@@ -79,26 +83,22 @@ export async function handsCall(call: InputCall, ctx: RunContext): Promise<ToolR
           if (n > 0) await sleep(CLICK_GAP_MS);
           await send({ pointer: { x: call.x, y: call.y }, action: "click", button: call.button });
         }
-        return text(`Clicked ${call.count > 1 ? `${call.count} times ` : ""}in w${window.id} at ${at(call.x, call.y)}.`);
+        // The app says where its focus went a moment after the click (AT-SPI), where it says at all.
+        await sleep(FOCUS_SETTLE_MS);
+        const keyboard = call.button === "left" ? await keyboardIn(window.pid, ctx) : null;
+        return text(`Clicked ${call.count > 1 ? `${call.count} times ` : ""}in w${window.id} at ${at(call.x, call.y)}.${keyboardWords(keyboard)}`, {
+          ...(keyboard ? { keyboard } : {}),
+        });
       }
       case "scroll": {
         const problem = inside(window, size, [call]);
         if (problem) return problem;
         say(`Scrolling ${where}`);
-        for (const [n, flick] of wheelFlicks(call.dx, call.dy).entries()) {
-          if (n > 0) await sleep(WHEEL_FLICK_MS);
-          await send({ pointer: { x: call.x, y: call.y }, action: "scroll", scroll: flick });
-        }
-        return text(`Scrolled w${window.id} by (${call.dx}, ${call.dy}) at ${at(call.x, call.y)}.`);
+        return await scroll(call, window.id, send, ctx);
       }
       case "drag": {
         const problem = inside(window, size, [call.from, call.to]);
         if (problem) return problem;
-        if (borrowsPersonSeat(window)) {
-          return toolError(
-            `w${window.id} only listens to the person's pointer, so it can't be dragged without taking it over; use click, type_text, or press_keys there.`,
-          );
-        }
         say(`Dragging in ${where}`);
         return await drag(call, window.id, send, ctx);
       }
@@ -139,21 +139,58 @@ export async function handsCall(call: InputCall, ctx: RunContext): Promise<ToolR
   }
 }
 
-async function drag(call: Extract<InputCall, { name: "drag" }>, id: number, send: (payload: Payload) => Promise<void>, ctx: RunContext): Promise<ToolResult> {
-  const { from, to } = call;
-  const move = (x: number, y: number, action: "move" | "press" | "release") => send({ pointer: { x, y }, action });
+/**
+ * A scroll, as flicks a frame apart. The first waits for the person to pause, as a click does; if
+ * they come back before the last, the result says how far it got: the flicks sent stay scrolled.
+ */
+async function scroll(
+  call: Extract<InputCall, { name: "scroll" }>,
+  id: number,
+  send: (payload: Payload, patience?: Patience) => Promise<void>,
+  ctx: RunContext,
+): Promise<ToolResult> {
+  const flicks = wheelFlicks(call.dx, call.dy);
+  let sent = 0;
   try {
-    await move(from.x, from.y, "press");
+    for (const flick of flicks) {
+      if (sent > 0) await ctx.hands.pause(WHEEL_FLICK_MS);
+      await send({ pointer: { x: call.x, y: call.y }, action: "scroll", scroll: flick });
+      sent++;
+    }
+  } catch (error) {
+    if (!(error instanceof PersonBusy) || sent === 0) throw error;
+    const part = sent / flicks.length;
+    return describeCutScroll(error, { dx: Math.round(call.dx * part), dy: Math.round(call.dy * part) }, call);
+  }
+  return text(`Scrolled w${id} by (${call.dx}, ${call.dy}) at ${at(call.x, call.y)}.`);
+}
+
+/**
+ * Press at `from`, move to `to` in steps, let go. In a window that hears only the person's seat
+ * (Metal's, Chromium's) the seat is borrowed for the whole drag: the press waits for the person to
+ * pause, as a click does; after it, a step is tried once, and the person coming back ends the drag.
+ */
+async function drag(
+  call: Extract<InputCall, { name: "drag" }>,
+  id: number,
+  send: (payload: Payload, patience?: Patience) => Promise<void>,
+  ctx: RunContext,
+): Promise<ToolResult> {
+  const { from, to } = call;
+  await send({ pointer: from, action: "press" });
+  let reached = from;
+  try {
     for (let step = 1; step <= DRAG_STEPS; step++) {
-      await sleep(DRAG_STEP_MS);
+      await ctx.hands.pause(DRAG_STEP_MS);
       const t = step / DRAG_STEPS;
-      const x = from.x + (to.x - from.x) * t;
-      const y = from.y + (to.y - from.y) * t;
-      await (step === DRAG_STEPS ? move(x, y, "release") : move(x, y, "move"));
+      const point = { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
+      await send({ pointer: point, action: step === DRAG_STEPS ? "release" : "move" }, "once");
+      reached = point;
     }
   } catch (error) {
     // The person came back, or something refused: don't leave the button down.
     await ctx.hands.release();
+    if (error instanceof PersonBusy) return describeCutDrag(error, at(reached.x, reached.y));
     throw error;
   }
   return text(`Dragged in w${id} from ${at(from.x, from.y)} to ${at(to.x, to.y)}.`);

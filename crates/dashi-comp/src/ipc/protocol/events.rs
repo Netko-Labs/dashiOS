@@ -4,6 +4,7 @@
 use serde::Serialize;
 
 use super::window::{At, Frame, State, Window};
+use crate::input::Pointers;
 
 /// What a person did with a window's square (the only control the shell decides).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -79,6 +80,9 @@ pub(crate) struct Placing {
     pub position: Option<Position>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parent: Option<u64>,
+    /// Its app's process, when the compositor knows it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pid: Option<i32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -91,8 +95,12 @@ pub(crate) enum Event {
     WindowOpened {
         window: Window,
     },
+    /// `frame`: where it last was (on screen, waiting on another Space, or where it
+    /// would come back from the Dock; a full-screen window's frame from before).
     WindowClosed {
         id: u64,
+        frame: Option<Frame>,
+        fullscreen: bool,
     },
     WindowPlacing {
         window: Placing,
@@ -160,12 +168,28 @@ pub(crate) enum Event {
     },
     OutputsChanged,
     GpusChanged,
+    /// A touchpad or a mouse was connected or went away.
+    Pointers {
+        #[serde(flatten)]
+        pointers: Pointers,
+    },
     SessionChanged,
     Lock {
         locked: bool,
     },
+    /// A held screen (`freeze`) let go by itself: its time ran out, the screen locked, the screens
+    /// changed, or another hold took its place.
+    Thawed {
+        id: u64,
+        reason: crate::render::frozen::Ending,
+    },
     ScreenCapture {
         active: bool,
+    },
+    /// The backdrop's tone behind one of the shell's glass surfaces (`glass`), `#rrggbb`.
+    GlassTone {
+        namespace: String,
+        tone: String,
     },
     PersonInput {
         window: Option<u64>,
@@ -193,6 +217,11 @@ pub(crate) enum Event {
         current: usize,
         previous: usize,
         count: usize,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        rows: Option<Vec<super::SpaceRow>>,
+        /// The screen whose row changed (none: the shared row, or more than one).
+        #[serde(skip_serializing_if = "Option::is_none")]
+        screen: Option<String>,
     },
     EdgeHold {
         edge: ScreenEdge,
@@ -211,7 +240,7 @@ pub(crate) enum Event {
     },
     Active,
     Wallpaper {
-        path: Option<String>,
+        path: String,
         ok: bool,
         #[serde(skip_serializing_if = "Option::is_none")]
         error: Option<String>,
@@ -233,5 +262,15 @@ pub(crate) enum Event {
     Snippet {
         keyword: String,
         window: u64,
+    },
+    HeldKey {
+        name: String,
+        down: bool,
+        /// Up because another key went down under it (`alone`, `super`).
+        #[serde(skip_serializing_if = "Option::is_none")]
+        chord: Option<bool>,
+        /// Whether the press was a tap, for a key listed with `tapMs`.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        tap: Option<bool>,
     },
 }

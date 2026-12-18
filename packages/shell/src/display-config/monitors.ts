@@ -202,6 +202,16 @@ export function ratesOf(modes: readonly Mode[], size: { width: number; height: n
     .sort((a, b) => b - a);
 }
 
+/**
+ * Of `rates`, the one a screen running at `refreshMhz` runs: the nearest, within 0.6 Hz (a mode
+ * reports its rate a little off what it lists); null for none. Two rates that close (59.95 and
+ * 59.89) are told apart: the first within 0.6 Hz is not always the one.
+ */
+export function rateOf(rates: readonly number[], refreshMhz: number): number | null {
+  const near = [...rates].sort((a, b) => Math.abs(a - refreshMhz) - Math.abs(b - refreshMhz))[0];
+  return near !== undefined && Math.abs(near - refreshMhz) <= 600 ? near : null;
+}
+
 /** The mode of that size nearest `refreshMhz`, else the native one of that size, else the fastest. */
 export function modeFor(modes: readonly OfferedMode[], size: { width: number; height: number }, refreshMhz?: number): OfferedMode | undefined {
   const same = modes.filter((mode) => mode.width === size.width && mode.height === size.height);
@@ -210,4 +220,17 @@ export function modeFor(modes: readonly OfferedMode[], size: { width: number; he
     if (near && Math.abs(near.refreshMhz - refreshMhz) <= 600) return near;
   }
   return same.find((mode) => mode.preferred) ?? [...same].sort((a, b) => b.refreshMhz - a.refreshMhz)[0];
+}
+
+/**
+ * The mode a monitor runs when nobody chose one: its native size at the
+ * fastest rate it offers there (a TV that prefers 4K at 30 Hz but takes 60
+ * runs at 60; decisions.md D552). None when it has no native size to name:
+ * it keeps what it came up with.
+ */
+export function defaultMode(modes: readonly OfferedMode[]): OfferedMode | undefined {
+  const native = nativeSize(modes);
+  if (!native) return undefined;
+  const same = modes.filter((mode) => mode.width === native.width && mode.height === native.height);
+  return [...same].sort((a, b) => b.refreshMhz - a.refreshMhz || Number(b.preferred) - Number(a.preferred))[0];
 }

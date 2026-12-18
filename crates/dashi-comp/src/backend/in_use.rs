@@ -4,16 +4,20 @@
 use smithay::{backend::allocator::dmabuf::Dmabuf, wayland::dmabuf::ImportNotifier};
 
 use super::{udev, winit};
+use smithay::backend::renderer::gles::GlesTexture;
+
 use crate::{
     render::{
         View,
         capture::{Picture, render_mirror, render_view},
+        frozen::{HeldScreen, HeldWindow, Region, hold_screens, hold_windows},
+        offscreen::read_texture,
     },
     state::Dashi,
 };
 
-/// Dashi's evening purple behind the windows, until wallpapers (C2).
-pub(crate) const BACKGROUND: [f32; 4] = [0.106, 0.082, 0.188, 1.0];
+/// True black behind everything until the shell names a wallpaper (design.html, "Dark is true black").
+pub(crate) const BACKGROUND: [f32; 4] = [0.0, 0.0, 0.0, 1.0];
 
 /// The backend in use, owned by the compositor's state.
 #[derive(Default)]
@@ -72,6 +76,14 @@ impl Backend {
         }
     }
 
+    /// Which kinds of pointer device are connected; none outside a seat of dashi-comp's own.
+    pub(crate) fn pointers(&self) -> crate::input::Pointers {
+        match self {
+            Backend::Udev(data) => data.pointers(),
+            _ => crate::input::Pointers::default(),
+        }
+    }
+
     /// A screen on or off (Displays).
     pub(crate) fn set_enabled(&mut self, output: &smithay::output::Output, enabled: bool) {
         if let Backend::Udev(data) = self {
@@ -112,6 +124,45 @@ pub(crate) fn capture_mirror(
     };
     state.backend = backend;
     result
+}
+
+/// Hold every screen (less the layers in `without`) and every shown window, as textures
+/// (`freeze`, render/frozen/).
+pub(crate) fn hold(
+    state: &mut Dashi,
+    without: &[String],
+) -> Result<(Vec<HeldScreen>, Vec<HeldWindow>), String> {
+    let mut backend = std::mem::take(&mut state.backend);
+    let result = match &mut backend {
+        Backend::Winit(data) => {
+            let renderer = data.renderer();
+            hold_screens(state, renderer, without)
+                .map(|screens| (screens, hold_windows(state, renderer)))
+        }
+        Backend::Udev(data) => data.with_renderer(|renderer| {
+            let screens = hold_screens(state, renderer, without)?;
+            Ok((screens, hold_windows(state, renderer)))
+        }),
+        Backend::Headless | Backend::None => Err("nothing renders here (headless)".into()),
+    };
+    state.backend = backend;
+    result
+}
+
+/// Read `region` of a held picture back (`capture {frozen}`).
+pub(crate) fn read_held(
+    state: &mut Dashi,
+    texture: &GlesTexture,
+    region: Region,
+) -> Result<Picture, String> {
+    let mut texture = texture.clone();
+    match &mut state.backend {
+        Backend::Winit(data) => read_texture(data.renderer(), &mut texture, region),
+        Backend::Udev(data) => {
+            data.with_renderer(|renderer| read_texture(renderer, &mut texture, region))
+        }
+        Backend::Headless | Backend::None => Err("nothing renders here (headless)".into()),
+    }
 }
 
 /// Render `view` offscreen with the backend's renderer (`capture`).

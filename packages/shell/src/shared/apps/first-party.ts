@@ -2,18 +2,19 @@
  * Dashi's own apps that run as their own process (shell/apps/<dir>/main.tsx,
  * built on shell/apps/kit): they are in the launcher, can be kept in the
  * Dock, and their windows are named and drawn properly in the Dock and the
- * menu bar. Adding one is one entry here, its icon in shell/icons/, and its
+ * menu bar. Adding one is one entry here, its `.dashicon` in shell/icons/, and its
  * folder in shell/apps/ (README "First-party apps").
  */
 
 import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { type App, iconPath } from "./list.ts";
 
 export interface FirstPartySpec {
   /** `dev.dashi.<name>`: the app id its window reports (`runApp`'s `id`). */
   id: string;
   name: string;
-  /** shell/icons/<icon>.svg */
+  /** shell/icons/<icon>.dashicon (design.html IC-4) */
   icon: string;
   /** shell/apps/<dir>/main.tsx */
   dir: string;
@@ -108,11 +109,13 @@ export const FIRST_PARTY: readonly FirstPartySpec[] = [
   },
   {
     id: "dev.dashi.software",
-    name: "Software",
-    icon: "software",
+    // Packages (D1580): called Software until 0.9 and Store until 0.11, so the old names still find it.
+    name: "Packages",
+    icon: "store",
     dir: "software",
-    // Menu bar applets are a section of Software (the Applet Store folded in), so their words find it too.
+    // Add-ons (menu bar applets, launcher extensions) are shelves of Packages, so their words find it too.
     keywords: [
+      "software",
       "app store",
       "store",
       "apps",
@@ -159,7 +162,7 @@ export const FIRST_PARTY: readonly FirstPartySpec[] = [
 ];
 
 /** The shell's folder, with a trailing slash. */
-export const shellDir = new URL("../../../", import.meta.url).pathname;
+export const shellDir = fileURLToPath(new URL("../../../", import.meta.url));
 
 /** The command that starts `spec`: this Bun on its main.tsx, from the shell's folder (its tsconfig and node_modules). */
 export function firstPartyApp(spec: FirstPartySpec, bun: string = process.execPath, root: string = shellDir): App {

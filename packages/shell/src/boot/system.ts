@@ -4,10 +4,13 @@
  * screen sharing, the portal's grants, and polkit's password sheet.
  */
 
+import type { AccessChoices } from "@dashi/ui";
+import { activeScreen } from "../active-screen.ts";
 import { LockWatch } from "../agents/index.ts";
 import { type BluetoothSetup, chooseBluetooth } from "../bluetooth/index.ts";
 import type { Compositor } from "../compositor/index.ts";
-import { LockController } from "../lock/index.ts";
+import { monitorsClient, shadowMonitors } from "../hardware/index.ts";
+import { LockController, type LockNeeds } from "../lock/index.ts";
 import { holdingBar } from "../menubar/index.ts";
 import { openOverlay } from "../overlay.tsx";
 import { type Polkit, startPolkit } from "../polkit/index.ts";
@@ -17,7 +20,7 @@ import { type ScreenCapture, ScreenCaptureStore, startScreenCapture } from "../s
 import type { SettingsStore } from "../settings-app/index.ts";
 import { runPower } from "../shutdown.ts";
 import { type PipeWireWatch, pipewireWatch } from "../sound/index.ts";
-import { isDevelopmentRun, type System, startSystem } from "../system/index.ts";
+import { hardwareBus, isDevelopmentRun, type System, startSystem } from "../system/index.ts";
 import { chooseWifi, type WifiSetup, WifiStore } from "../wifi/index.ts";
 import { type Look, startLiveWallpaper } from "./look.ts";
 import type { LateParts } from "./parts.ts";
@@ -47,13 +50,23 @@ export interface SystemStores {
   wifiStore: WifiStore;
 }
 
-/** PipeWire, the battery, network and volume, the live wallpaper that pauses by them, and the Wi-Fi list. */
+/** PipeWire, the battery, network and volume, a video wallpaper that pauses by them, and the Wi-Fi list. */
 export function startSystemStores(compositor: Compositor | null, wifi: WifiSetup, look: Look, services: Services): SystemStores {
   // PipeWire's objects: one pw-dump --monitor for the session, which the mixer, the outputs, the
   // levels, Control Center's slider and the bar's speaker all follow (sound/apps/watch.ts). It only reads.
   const pipewire = pipewireWatch();
   // Battery, network, and volume for the menu bar; the volume and brightness keys.
-  const system = startSystem({ compositor, pipewire, ...(wifi.status ? { network: wifi.status, ...(wifi.monitor ? { monitor: wifi.monitor } : {}) } : {}) });
+  // On a development run the volume keys write nothing, as Control Center's slider and the mixer don't (the same switch).
+  const system = startSystem({
+    compositor,
+    pointers: compositor,
+    pipewire,
+    standIn: wifi.fake,
+    ...(compositor ? { screen: () => activeScreen(compositor) } : {}),
+    // External monitors over DDC/CI; a development run reads them and writes nothing (hardware/monitors.ts).
+    monitors: isDevelopmentRun(process.env) ? shadowMonitors(monitorsClient(hardwareBus())) : monitorsClient(hardwareBus()),
+    ...(wifi.status ? { network: wifi.status, ...(wifi.monitor ? { monitor: wifi.monitor } : {}) } : {}),
+  });
   services.add("system", () => system.close());
   startLiveWallpaper(look, compositor, system);
   // The Wi-Fi list and joins: the menu and Control Center read it, and so do agents.
@@ -70,6 +83,8 @@ export interface Guards {
   polkitLock: LockWatch | null;
   /** Whether the screen is locked: as the compositor says (lock events), or a lock screen is up or on its way. */
   screenLocked: () => boolean;
+  /** Hear the lock screen come and go (the notifications hide their words while locked, D1572). */
+  onLocked: (listener: (locked: boolean) => void) => () => void;
   polkit: Polkit;
 }
 
@@ -77,16 +92,42 @@ interface GuardsNeeds {
   compositor: Compositor | null;
   look: Look;
   settingsStore: SettingsStore;
+  /** The machine's state: the lock's status reads the network from it. */
+  systemStore?: LockNeeds["system"];
   developmentRun: boolean;
   services: Services;
   late: Late<LateParts>;
 }
 
+/** While locked, a pause this long makes the next input reach to sign in. */
+const LOCK_RETURN_SECONDS = 2;
+
 /** The lock screen, sleep and the power key, screen sharing, the portal's grants, and polkit. */
-export function startGuards({ compositor, look, settingsStore, developmentRun, services, late }: GuardsNeeds): Guards {
-  // The lock screen; a session left locked by an earlier shell gets it back.
-  const lockScreen = compositor ? new LockController(compositor) : null;
+export function startGuards({ compositor, look, settingsStore, systemStore, developmentRun, services, late }: GuardsNeeds): Guards {
+  // The lock screen; a session left locked by an earlier shell gets it back. While it's up it wears its own glass.
+  const lockListeners = new Set<(locked: boolean) => void>();
+  const onLocked = (listener: (locked: boolean) => void): (() => void) => {
+    lockListeners.add(listener);
+    return () => lockListeners.delete(listener);
+  };
+  const locked = (on: boolean): void => {
+    for (const listener of lockListeners) listener(on);
+    look.glass?.set({ locked: on });
+    // The pointer moving after a short pause reaches to sign in (LK-4): the idle clock says the person is back.
+    void look.idle?.watchReturn(on ? LOCK_RETURN_SECONDS : 0);
+  };
+  const lockNeeds = {
+    settings: settingsStore,
+    ...(systemStore ? { system: systemStore } : {}),
+    locked,
+    // The lock's Accessibility bead writes the person's own settings (D1164): everything follows them at once.
+    setAccess: (change: Partial<AccessChoices>) => settingsStore.patch("appearance", change),
+  };
+  const lockScreen = compositor ? new LockController(compositor, lockNeeds) : null;
   void lockScreen?.resume();
+  // Only a checkout's session can ask for it: the installed dashi-session clears the variable.
+  lockScreen?.devCapture();
+  lockScreen?.sharePreview();
 
   // Sleep, the lid, and the power key, through logind (power/): the screen locks
   // before the machine sleeps, `loginctl lock-session` locks it, and the power
@@ -116,7 +157,7 @@ export function startGuards({ compositor, look, settingsStore, developmentRun, s
     open: holdingBar(openOverlay),
   });
   services.add("polkit", () => polkit.close());
-  return { lockScreen, power, screenCapture, capture, privacy, polkitLock, screenLocked, polkit };
+  return { lockScreen, power, screenCapture, capture, privacy, polkitLock, screenLocked, onLocked, polkit };
 }
 
 /** Screen sharing for the programs on the list, and what apps were allowed through the portal. */

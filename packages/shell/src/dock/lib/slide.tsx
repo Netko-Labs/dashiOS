@@ -13,24 +13,24 @@
  * there, or gone.
  */
 
+import { CURVE, MOTION } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
 import { type ReactElement, useSyncExternalStore } from "react";
-import { springOut } from "../../shared/controls/motion.ts";
 
 const FRAME_MS = 16;
 
 /** The entrance and exit, in ms (docs/design.html, Motion). */
 export const DOCK_MOTION = {
   /** The panel rising into place. */
-  showMs: 420,
+  showMs: MOTION.dockPanel,
   /** The whole entrance, the last icon's settle included. */
-  entranceMs: 640,
+  entranceMs: MOTION.dockAll,
   /** The panel dropping away. */
-  hideMs: 180,
+  hideMs: MOTION.exit,
   /** Between one icon's start and the next's. */
   staggerMs: 22,
   /** One icon's rise. */
-  iconMs: 380,
+  iconMs: MOTION.dockIcon,
   /** How far below its place an icon starts, in px. */
   iconDrop: 14,
 } as const;
@@ -57,7 +57,7 @@ export function iconRise(rise: number, index: number): { offset: number; opacity
   // The icons start as the panel is a third of the way up.
   const start = showMs / 3 + Math.min(index, 12) * staggerMs;
   const t = Math.min(1, Math.max(0, (rise * entranceMs - start) / iconMs));
-  return { offset: (1 - springOut(t)) * iconDrop, opacity: Math.min(1, t * 2.5) };
+  return { offset: (1 - CURVE.spring(t)) * iconDrop, opacity: Math.min(1, t * 2.5) };
 }
 
 /** The panel's opacity during an entrance: it fades in over the first half of its rise. */

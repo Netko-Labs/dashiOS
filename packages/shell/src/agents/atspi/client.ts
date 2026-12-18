@@ -6,20 +6,23 @@
  */
 
 import { DBusConnection, unwrap, variant } from "../../shared/dbus/index.ts";
-import { type A11yNode, documents, limits, type Rect } from "./tree.ts";
+import { type A11yNode, type CaretText, documents, limits, type Rect } from "./tree.ts";
 
 const PROPERTIES = "org.freedesktop.DBus.Properties";
 const ACCESSIBLE = "org.a11y.atspi.Accessible";
+const TEXT = "org.a11y.atspi.Text";
 /** Each call's budget: a hung app must not hold an agent's screenshot. */
 const CALL_MS = 300;
 /** ATSPI_COORD_TYPE_WINDOW. */
 const WINDOW_COORDS = 1;
+/** The tree events window-tree/ counts (watchChanges). */
+const CHANGE_EVENTS = ["object:children-changed", "object:property-change", "object:state-changed", "object:text-changed"] as const;
 /** How long a woken app takes to publish its views (Chromium: measured well under this in the VM). */
 const WAKE_MS = 400;
 
 function rectOf(value: unknown): Rect | null {
-  if (!Array.isArray(value) || value.length !== 4 || !value.every((n) => typeof n === "number" && Number.isFinite(n))) return null;
-  const [x, y, width, height] = value as number[];
+  if (!Array.isArray(value) || value.length !== 4 || !value.every((n): n is number => typeof n === "number" && Number.isFinite(n))) return null;
+  const [x, y, width, height] = value;
   return width && height && width > 0 && height > 0 ? { x: x ?? 0, y: y ?? 0, width, height } : null;
 }
 
@@ -43,6 +46,16 @@ class Node implements A11yNode {
     return value;
   }
 
+  /** Any call on this object (window-tree/ reads names, actions, values and text, and acts). */
+  ask(iface: string, member: string, signature?: string, body?: unknown[]): Promise<unknown> {
+    return this.call(iface, member, signature, body);
+  }
+
+  /** The node at `path` in the same app (a relation's target, an action's result). */
+  at(path: string): A11yNode {
+    return new Node(this.bus, this.name, path);
+  }
+
   async role(): Promise<number> {
     const role = await this.call(ACCESSIBLE, "GetRole");
     return typeof role === "number" ? role : -1;
@@ -58,7 +71,7 @@ class Node implements A11yNode {
     if (!Array.isArray(children)) return [];
     return children.flatMap((child: unknown) => {
       if (!Array.isArray(child)) return [];
-      const [name, path] = child as unknown[];
+      const [name, path]: unknown[] = child;
       return typeof name === "string" && typeof path === "string" && path !== "/org/a11y/atspi/null" ? [new Node(this.bus, name, path)] : [];
     });
   }
@@ -70,13 +83,29 @@ class Node implements A11yNode {
   async parent(): Promise<A11yNode | null> {
     const value = unwrap(await this.call(PROPERTIES, "Get", "ss", [ACCESSIBLE, "Parent"]));
     if (!Array.isArray(value)) return null;
-    const [name, path] = value as unknown[];
+    const [name, path]: unknown[] = value;
     return typeof name === "string" && typeof path === "string" && path !== "/org/a11y/atspi/null" ? new Node(this.bus, name, path) : null;
   }
 
   /** Its attributes, asked only for the asking's sake (see Atspi.wake). */
   async attributes(): Promise<void> {
     await this.call(ACCESSIBLE, "GetAttributes");
+  }
+
+  async caretText(span: number): Promise<CaretText | null> {
+    const property = async (name: string): Promise<number | null> => {
+      const value = unwrap(await this.call(PROPERTIES, "Get", "ss", [TEXT, name]));
+      return typeof value === "number" ? value : null;
+    };
+    const [caret, count] = await Promise.all([property("CaretOffset"), property("CharacterCount")]);
+    if (caret === null || count === null || caret < 0 || caret > count) return null;
+    const range = async (from: number, to: number): Promise<string | null> => {
+      if (to <= from) return "";
+      const text = await this.call(TEXT, "GetText", "ii", [from, to]);
+      return typeof text === "string" ? text : null;
+    };
+    const [before, after] = await Promise.all([range(Math.max(0, caret - span), caret), range(caret, Math.min(count, caret + span))]);
+    return before === null || after === null ? null : { before, after };
   }
 
   async url(): Promise<string | null> {
@@ -94,6 +123,9 @@ export class Atspi {
   private readonly focus = new Map<string, string>();
   /** Apps asked to publish their whole tree already (wake). */
   private readonly woken = new Set<string>();
+  /** How many tree events each app (by its bus name) sent since `watchChanges`, and when the last came. */
+  private readonly changes = new Map<string, { count: number; at: number }>();
+  private watching: Promise<void> | null = null;
 
   private constructor(private readonly bus: DBusConnection) {}
 
@@ -115,6 +147,43 @@ export class Atspi {
       if (detail !== "focused" || gained !== 1 || typeof message.sender !== "string" || typeof message.path !== "string") return;
       this.focus.set(message.sender, message.path);
     });
+  }
+
+  /**
+   * Count each app's tree events (children added or gone, names, states,
+   * text): what tells a tree changed or settled (window-tree/wait.ts) without
+   * reading it again. Apps send them once someone registered for them, as a
+   * screen reader does; joined once, on the first read of a window.
+   */
+  watchChanges(): Promise<void> {
+    this.watching ??= (async () => {
+      const registry = {
+        destination: "org.a11y.atspi.Registry",
+        path: "/org/a11y/atspi/registry",
+        interface: "org.a11y.atspi.Registry",
+        member: "RegisterEvent",
+      };
+      for (const event of CHANGE_EVENTS) {
+        await this.bus
+          .call({ ...registry, signature: "sass", body: [event, [], ""] }, 1000)
+          .catch(() => this.bus.call({ ...registry, signature: "s", body: [event] }, 1000).catch(() => {}));
+      }
+      await this.bus.subscribe({ type: "signal", interface: "org.a11y.atspi.Event.Object" }, (message) => {
+        if (typeof message.sender !== "string") return;
+        const [detail] = message.body;
+        // Focus moving is not the tree changing.
+        if (message.member === "StateChanged" && detail === "focused") return;
+        const seen = this.changes.get(message.sender);
+        this.changes.set(message.sender, { count: (seen?.count ?? 0) + 1, at: Date.now() });
+      });
+    })().catch(() => {});
+    return this.watching;
+  }
+
+  /** The events counted for the app `node` is in (watchChanges): a count that moved means its tree did. */
+  changesOf(node: A11yNode): { count: number; at: number } {
+    const name = node instanceof Node ? node.name : "";
+    return this.changes.get(name) ?? { count: 0, at: 0 };
   }
 
   /** The node that last took the focus in the app that runs as `pid`, if one did. */

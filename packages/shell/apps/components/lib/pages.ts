@@ -5,6 +5,7 @@
 
 export type PageId =
   | "buttons"
+  | "checks"
   | "pickers"
   | "switches"
   | "fields"
@@ -14,11 +15,19 @@ export type PageId =
   | "rows"
   | "lists"
   | "notices"
+  | "states"
+  | "picks"
+  | "apps"
+  | "panel"
   | "shortcuts"
+  | "login"
   | "colors"
   | "grounds"
-  | "tints"
-  | "type";
+  | "tinted"
+  | "glass"
+  | "ristretto"
+  | "type"
+  | "measures";
 
 export interface Page {
   id: PageId;
@@ -29,6 +38,7 @@ export interface Page {
 export const PAGES: readonly Page[] = [
   { id: "buttons", label: "Buttons", section: "Controls" },
   { id: "pickers", label: "Pickers", section: "Controls" },
+  { id: "checks", label: "Checkboxes and chips", section: "Controls" },
   { id: "switches", label: "Switches and sliders", section: "Controls" },
   { id: "fields", label: "Fields", section: "Controls" },
   { id: "progress", label: "Progress", section: "Controls" },
@@ -37,10 +47,18 @@ export const PAGES: readonly Page[] = [
   { id: "rows", label: "Rows and groups", section: "Controls" },
   { id: "lists", label: "Sidebars and tables", section: "Controls" },
   { id: "notices", label: "Notices and empty states", section: "Controls" },
+  { id: "states", label: "Errors, empty and loading", section: "Controls" },
+  { id: "picks", label: "Picks, months and forms", section: "Controls" },
+  { id: "apps", label: "Tabs, keys and text", section: "Controls" },
+  { id: "panel", label: "The panel look", section: "Controls" },
+  { id: "tinted", label: "Tinted looks and the bar", section: "Controls" },
+  { id: "glass", label: "On glass", section: "Controls" },
   { id: "shortcuts", label: "Shortcuts and glyphs", section: "Controls" },
+  { id: "login", label: "Login and lock", section: "Controls" },
   { id: "colors", label: "Colors", section: "Tokens" },
   { id: "grounds", label: "Grounds", section: "Tokens" },
-  { id: "tints", label: "Tints", section: "Tokens" },
+  { id: "ristretto", label: "Ristretto", section: "Tokens" },
+  { id: "measures", label: "Measures", section: "Tokens" },
   { id: "type", label: "Type", section: "Tokens" },
 ];
 

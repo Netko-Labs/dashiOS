@@ -1,18 +1,16 @@
 /**
- * The taskbar: the Dock's other style, a bar across the bottom of the screen
- * as in Windows. One button per window (taskbar-model.ts), the apps kept in
- * the Dock first as launchers or with their windows; the focused window's
- * button is lit. A click brings the window forward, minimizes it when it is
- * the focused one, and restores it when it is minimized; a right-click (or a
- * held press) opens the same menu an icon has in the Dock. A kept app's
- * buttons move as one when dragged along the bar, and dragging them up out of
- * the bar unpins the app, as in the Dock (press.ts). The menu bar above keeps
- * the clock and the status icons, so the bar's right side is empty.
+ * The taskbar: the Dock's other style, a bar across the bottom of the screen in Windows' ergonomics (design.html AN-5,
+ * the Mochi set's `desk/src/bar.js`). Icons only, never titles: Start (the mark) and search at its left, which open the
+ * launcher, then one key per app (taskbar-model.ts), the bar's glass its tile: each glyph alone on it (IC-5), lit while
+ * its app runs, its marks under it (a dash per window, three at most; long for the window in front; pink for one that
+ * asks), no light behind it (D1390); a press is the kit's one press. A click is Windows' rule; a right-click (or a held
+ * press) opens the menu an icon has in the Dock; a kept app's key moves when dragged along the bar, and dragging it up
+ * out of the bar unpins it (press.ts). The menu bar above keeps the clock and the status icons, always (AN-5).
  */
 
-import { useColors } from "@dashi/ui";
-import { type Bounds, Image, type PointerInfo, Text, View } from "@mirinjs/metal";
-import { useRef } from "react";
+import { Frosted, LOGO, pressInset, SEARCH, useColors, usePressWeight } from "@dashi/ui";
+import { type Bounds, type PointerInfo, Svg, View } from "@mirinjs/metal";
+import { useEffect, useRef, useState } from "react";
 import { appFor } from "../../apps.ts";
 import type { MenuController } from "../../menus/index.ts";
 import type { Entry } from "../../shared/app-entries/index.ts";
@@ -20,20 +18,24 @@ import type { App } from "../../shared/apps/index.ts";
 import { TASKBAR } from "../../theme.ts";
 import { type ToplevelStore, useToplevels } from "../../toplevels.ts";
 import { type AttentionStore, useAttention } from "../attention.ts";
+import { type DockBadges, entryBadge, useBadges } from "../badges.ts";
 import { type DockController, useStarting } from "../controller.ts";
 import { dockLayout, matchEntry } from "../layout.ts";
 import { type PinStore, usePins } from "../pins.ts";
 import type { DockPrefs } from "../prefs.ts";
 import type { TileStore } from "../tiles.ts";
+import type { PictureHost } from "../types.ts";
 import type { Autohide } from "./autohide.ts";
 import { reorderByCenters, reorderIndex } from "./gesture.ts";
 import { buildDockMenu, buildDockOptionsMenu } from "./menu.ts";
 import { inPreviewOrder, type PressSetup, usePress } from "./press.ts";
-import { iconRise, Painted, panelOpacity, Slide, useSlide } from "./slide.tsx";
-import { type TaskbarButton, taskbarButtons, taskbarCenters } from "./taskbar-model.ts";
+import { iconRise, Painted, panelOpacity, Slide, type SlideState, useSlide } from "./slide.tsx";
+import { type TaskbarHover, useTaskbarHover } from "./taskbar-hover.tsx";
+import { TaskbarKeyView } from "./taskbar-key.tsx";
+import { type TaskbarKey, taskbarCenters, taskbarKeys } from "./taskbar-model.ts";
 
-/** The distance a drag must cover to pass a neighbor when the buttons have not been measured. */
-const UNMEASURED_SLOT = 100;
+/** The distance a drag must cover to pass a neighbor when the keys have not been measured. */
+const UNMEASURED_SLOT = TASKBAR.pitch;
 
 /** Only a press going down brings its setup; the phases after it use the one it made. */
 const NO_SETUP: PressSetup = { order: [], targetOf: (from) => from, onHold: () => {} };
@@ -41,20 +43,7 @@ const NO_SETUP: PressSetup = { order: [], targetOf: (from) => from, onHold: () =
 /** The slide of a bar that stays put. */
 const STILL = new Slide();
 
-export function Taskbar({
-  apps,
-  catalog,
-  pins,
-  toplevels,
-  controller,
-  menus,
-  output,
-  attention = null,
-  prefs = null,
-  autohide = null,
-  slide = null,
-  tiles = null,
-}: {
+interface TaskbarProps {
   /** The apps the menu bar names windows by (the Dock's first-run defaults). */
   apps: readonly App[];
   catalog: readonly Entry[];
@@ -66,185 +55,170 @@ export function Taskbar({
   output?: string;
   attention?: AttentionStore | null;
   prefs?: Pick<DockPrefs, "snapshot"> | null;
-  /** Told while a button is pressed (the bar then stays out). */
+  /** Told while a key is pressed (the bar then stays out). */
   autohide?: Autohide | null;
   slide?: Slide | null;
-  /** Told where each app's first button is, for the minimize animation (animation-targets.ts). */
+  /** Told where each app's key is, for the minimize animation (animation-targets.ts). */
   tiles?: Pick<TileStore, "set"> | null;
-}) {
+  /** Start and search: the launcher. */
+  openLauncher?: () => void;
+  /** What apps say on their keys (DK-3): a count, a progress. */
+  badges?: DockBadges | null;
+  /** The hover pictures' and peek's compositor (AN-5); none: no pictures. */
+  pictures?: PictureHost | null;
+  /** Told the rects of the surface that take the pointer: the bar, and the pictures while they show. */
+  onRegion?: (rects: readonly Bounds[]) => void;
+}
+
+/** What a press needs: the kept apps' order, where a drag drops, and the menu a hold opens. */
+function pressSetup(order: readonly string[], laid: ReadonlyMap<string, Bounds>, onHold: () => void): PressSetup {
+  const centers = taskbarCenters(order, laid);
+  return {
+    order,
+    targetOf: (from, dx) => (centers ? reorderByCenters(centers, from, dx) : reorderIndex(from, dx, UNMEASURED_SLOT, order.length)),
+    onHold,
+  };
+}
+
+/** The bar: thin glass the screen's width (its solid twin where glass is off), its keys in a row from the left, at the surface's foot. */
+function barStyle(slid: SlideState) {
+  return {
+    height: TASKBAR.height,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingLeft: TASKBAR.inset,
+    paddingRight: TASKBAR.inset,
+    position: "relative",
+    top: Math.round(slid.position * TASKBAR.height),
+    opacity: panelOpacity(slid),
+  } as const;
+}
+
+/** Start or search: a glyph on the bar, nothing under the pointer (D1390); held, the kit's one press, as an app's key. */
+function SystemKey({ markup, label, onPress, testID }: { markup: string; label: string; onPress?: (() => void) | undefined; testID: string }) {
   const colors = useColors();
-  const windows = useToplevels(toplevels);
-  const starting = useStarting(controller);
-  const wanting = useAttention(attention);
-  const layout = dockLayout(usePins(pins), catalog, windows);
-  const slid = useSlide(slide ?? STILL);
-  const { preview, pointer: press, swallows } = usePress(pins, autohide);
-  // While an app is dragged the others make room for it.
-  const buttons = taskbarButtons({ ...layout, pinned: [...inPreviewOrder(layout.pinned, preview)] });
-  // An app's windows aim at its first button.
-  const firstOfApp = new Map<string, string>();
-  for (const button of buttons) if (!firstOfApp.has(button.entry.key)) firstOfApp.set(button.entry.key, button.key);
-  /** Where each button was last laid out (window pixels); a drag measures the kept apps' groups from this. */
-  const laid = useRef(new Map<string, Bounds>());
-
-  const focused = windows.find((window) => window.activated);
-  const appName = focused ? appFor(apps, focused, (appId) => matchEntry(catalog, appId)).name : "Desktop";
-  const latest = useRef({ buttons, appName, layout });
-  latest.current = { buttons, appName, layout };
-
-  const above = TASKBAR.height + 6;
-  // A right-click on a button opens the button's menu only: Metal gives it to the innermost view.
-  const openMenu = (key: string, x: number) => {
-    const button = latest.current.buttons.find((each) => each.key === key);
-    if (button) void menus.openDockMenu(x, buildDockMenu(button.entry), latest.current.appName, output, above);
-  };
-
-  /** What a press on `button` needs: the kept apps' order, where a drag drops, and the menu a hold opens. */
-  const setupFor = (button: TaskbarButton, x: number): PressSetup => {
-    const order = latest.current.layout.pinned.map((entry) => entry.key);
-    const centers = taskbarCenters(order, latest.current.buttons, laid.current);
-    return {
-      order,
-      targetOf: (from, dx) => (centers ? reorderByCenters(centers, from, dx) : reorderIndex(from, dx, UNMEASURED_SLOT, order.length)),
-      onHold: () => openMenu(button.key, x),
-    };
-  };
-
-  const pointer = (button: TaskbarButton, event: PointerInfo) => {
-    const place = button.entry.pinned ? latest.current.layout.pinned.findIndex((entry) => entry.key === button.entry.key) : -1;
-    press(button.entry, place < 0 ? null : place, event, event.phase === "down" ? setupFor(button, event.x) : NO_SETUP);
-  };
-
+  const [held, setHeld] = useState(false);
+  const glyph = TASKBAR.glyph - 2 * pressInset(usePressWeight(held), TASKBAR.glyph);
   return (
     <View
-      testID="taskbar"
-      onContextMenu={(event) => {
-        if (prefs) void menus.openDockMenu(event.x, buildDockOptionsMenu(prefs.snapshot), appName, output, above);
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={() => onPress?.()}
+      onPointer={(event) => {
+        if (event.phase === "down") setHeld(true);
+        if (event.phase === "up") setHeld(false);
       }}
-      style={{
-        flex: 1,
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 4,
-        paddingLeft: 8,
-        paddingRight: 8,
-        backgroundColor: colors.dock,
-        borderTopWidth: 1,
-        borderColor: colors.dockBorder,
-        position: "relative",
-        top: Math.round(slid.position * TASKBAR.height),
-        opacity: panelOpacity(slid),
-      }}
+      // Past the key Metal reports no release: a press that leaves it is over.
+      onHoverChange={(inside) => !inside && setHeld(false)}
+      style={{ width: TASKBAR.pitch, height: TASKBAR.height, alignItems: "center", justifyContent: "center" }}
     >
-      <Painted slide={slide} />
-      {buttons.map((button, index) => (
-        <TaskbarItem
-          key={button.key}
-          button={button}
-          rise={iconRise(slid.rise, index)}
-          running={button.window !== null || starting.has(button.entry.key)}
-          lit={button.window?.activated === true}
-          attention={wanting.has(button.entry.key)}
-          dim={preview?.dragging === button.entry.key ? (preview.pulledOut ? 0.3 : 0.6) : 1}
-          onPress={() => {
-            if (!swallows(button.entry.key)) controller.pressButton(button);
-          }}
-          onPointer={(event) => pointer(button, event)}
-          onLayout={(bounds) => {
-            laid.current.set(button.key, bounds);
-            if (firstOfApp.get(button.entry.key) === button.key) tiles?.set(button.entry.key, bounds);
-          }}
-          onMenu={(x) => openMenu(button.key, x)}
-        />
-      ))}
+      <Svg markup={markup} size={glyph} color={colors.text} />
     </View>
   );
 }
 
-function TaskbarItem({
-  button,
-  running,
-  lit,
-  attention,
-  dim,
-  onPress,
-  onPointer,
-  onLayout,
-  onMenu,
-  rise,
-}: {
-  button: TaskbarButton;
-  running: boolean;
-  lit: boolean;
-  attention: boolean;
-  /** How faint it is drawn while its app is dragged. */
-  dim: number;
-  onPress: () => void;
-  onPointer: (event: PointerInfo) => void;
-  /** Where the button was laid out (window pixels): a drag measures from it, and the minimize animation aims at it. */
-  onLayout: (bounds: Bounds) => void;
-  /** A right-click, at that x. */
-  onMenu: (x: number) => void;
-  /** Its part of the bar's entrance (slide.tsx `iconRise`): below its place, and how opaque. */
-  rise: { offset: number; opacity: number };
-}) {
-  const colors = useColors();
-  const minimized = button.window?.minimized === true;
-  const name = button.entry.app.name;
+/** The keys' row: one key per app, each told whether its app asks, its badge, its press, its drag and its pictures. */
+function KeyRow(props: { bar: ReturnType<typeof useBar>; hover: TaskbarHover; tiles: Pick<TileStore, "set"> | null; controller: DockController }) {
+  const { bar, hover, tiles, controller } = props;
   return (
-    <View
-      testID={button.window ? `taskbar-${name}-${button.window.id}` : `taskbar-${name}`}
-      onPress={onPress}
-      onPointer={onPointer}
-      onLayout={onLayout}
-      onContextMenu={(event) => onMenu(event.x)}
-      style={{
-        flexDirection: "column",
-        alignItems: "stretch",
-        justifyContent: "center",
-        height: TASKBAR.buttonHeight,
-        maxWidth: TASKBAR.buttonMaxWidth,
-        paddingLeft: 8,
-        paddingRight: 8,
-        borderRadius: TASKBAR.radius,
-        backgroundColor: lit ? colors.switcherSelection : "#00000000",
-        hoverBackgroundColor: lit ? colors.switcherSelection : colors.hover,
-      }}
-    >
-      {/* The entrance moves the content, not the button's box: the minimize animation aims at the box. */}
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 8,
-          opacity: (minimized ? 0.6 : 1) * dim * rise.opacity,
-          position: "relative",
-          top: rise.offset,
+    <>
+      {bar.keys.map((key, index) => (
+        <TaskbarKeyView
+          key={key.key}
+          taskbarKey={key}
+          rise={iconRise(bar.slid.rise, index)}
+          starting={bar.starting.has(key.entry.key)}
+          attention={bar.wanting.has(key.entry.key)}
+          badge={entryBadge(bar.said, key.entry)}
+          dim={bar.preview?.dragging === key.entry.key ? (bar.preview.pulledOut ? 0.3 : 0.6) : 1}
+          onHover={(inside) => hover.keyHover(key.key, inside)}
+          onPress={() => {
+            hover.dismiss();
+            if (!bar.swallows(key.entry.key)) controller.pressKey(key.entry);
+          }}
+          onBringForward={() => controller.press(key.entry)}
+          onPointer={(event) => {
+            if (event.phase === "down") hover.dismiss();
+            bar.pointer(key, event);
+          }}
+          onLayout={(bounds) => {
+            bar.laid.current.set(key.key, bounds);
+            tiles?.set(key.entry.key, bounds);
+          }}
+          onMenu={(x) => {
+            hover.dismiss();
+            bar.openMenu(key.key, x);
+          }}
+        />
+      ))}
+    </>
+  );
+}
+
+/** The bar's state: its keys, what they say, where they were laid, and what a press or a right-click on one does. */
+function useBar(props: TaskbarProps) {
+  const { apps, catalog, pins, toplevels, controller, menus, output, attention = null, autohide = null, slide = null } = props;
+  const windows = useToplevels(toplevels);
+  const starting = useStarting(controller);
+  const wanting = useAttention(attention);
+  const said = useBadges(props.badges ?? null);
+  const layout = dockLayout(usePins(pins), catalog, windows);
+  const slid = useSlide(slide ?? STILL);
+  const { preview, pointer: press, swallows } = usePress(pins, autohide);
+  // While an app is dragged the others make room for it.
+  const keys = taskbarKeys({ ...layout, pinned: [...inPreviewOrder(layout.pinned, preview)] });
+  /** Where each key was last laid out (window pixels); a drag measures the kept apps' keys from this. */
+  const laid = useRef(new Map<string, Bounds>());
+
+  const focused = windows.find((window) => window.activated);
+  const appName = focused ? appFor(apps, focused, (appId) => matchEntry(catalog, appId)).name : "Desktop";
+  const latest = useRef({ keys, appName, layout });
+  latest.current = { keys, appName, layout };
+
+  const above = TASKBAR.height + TASKBAR.menuGap;
+  // A right-click on a key opens the key's menu only: Metal gives it to the innermost view.
+  const openMenu = (key: string, x: number) => {
+    const found = latest.current.keys.find((each) => each.key === key);
+    if (found) void menus.openDockMenu(x, buildDockMenu(found.entry), latest.current.appName, output, above);
+  };
+  const pointer = (key: TaskbarKey, event: PointerInfo) => {
+    const order = latest.current.layout.pinned.map((entry) => entry.key);
+    const place = order.indexOf(key.entry.key);
+    const setup = event.phase === "down" ? pressSetup(order, laid.current, () => openMenu(key.key, event.x)) : NO_SETUP;
+    press(key.entry, place < 0 ? null : place, event, setup);
+  };
+  return { keys, laid, slid, starting, wanting, said, preview, swallows, appName, above, openMenu, pointer };
+}
+
+export function Taskbar(props: TaskbarProps) {
+  const { menus, output, prefs = null, slide = null, tiles = null } = props;
+  const bar = useBar(props);
+  const [width, setWidth] = useState<number | null>(null);
+  const hover = useTaskbarHover({ host: props.pictures ?? null, keys: bar.keys, laid: bar.laid, width, output, onRegion: props.onRegion });
+  // The pictures go while the bar moves (autohide) or an app is dragged.
+  const moving = bar.slid.position > 0 || bar.preview?.dragging !== undefined;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: dismissed as the bar starts moving.
+  useEffect(() => {
+    if (moving) hover.dismiss();
+  }, [moving]);
+  return (
+    <View style={{ flex: 1, flexDirection: "column", justifyContent: "flex-end" }}>
+      {hover.panel}
+      <Frosted
+        level="thin"
+        testID="taskbar"
+        onLayout={(bounds) => setWidth(bounds.width)}
+        onContextMenu={(event) => {
+          if (prefs) void menus.openDockMenu(event.x, buildDockOptionsMenu(prefs.snapshot), bar.appName, output, bar.above);
         }}
+        style={barStyle(bar.slid)}
       >
-        <Image source={button.entry.app.icon} style={{ width: TASKBAR.icon, height: TASKBAR.icon }} />
-        {button.label !== "" && (
-          <View style={{ flexShrink: 1, minWidth: 0 }}>
-            <Text numberOfLines={1} style={{ fontSize: 12, color: colors.text, fontWeight: lit ? "semibold" : "normal" }}>
-              {button.label}
-            </Text>
-          </View>
-        )}
-        {attention && <View testID={`taskbar-${name}-attention`} style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.critical }} />}
-      </View>
-      {/* The mark under a running app, longer under the focused one. */}
-      <View
-        style={{
-          position: "absolute",
-          bottom: 2,
-          alignSelf: "center",
-          left: lit ? 10 : 18,
-          right: lit ? 10 : 18,
-          height: 2,
-          borderRadius: 1,
-          backgroundColor: running ? colors.dot : "#00000000",
-        }}
-      />
+        <Painted slide={slide} />
+        <SystemKey markup={LOGO} label="Start" onPress={props.openLauncher} testID="taskbar-start" />
+        <SystemKey markup={SEARCH} label="Search" onPress={props.openLauncher} testID="taskbar-search" />
+        <KeyRow bar={bar} hover={hover} tiles={tiles} controller={props.controller} />
+      </Frosted>
     </View>
   );
 }

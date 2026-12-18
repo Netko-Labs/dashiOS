@@ -30,6 +30,11 @@ pub(crate) struct CaptureParams {
     pub cursor: bool,
     /// A mask named but never set blanks nothing; one that is set, what it covers.
     pub mask: Option<String>,
+    /// Taken from hold `frozen` (`freeze`, ipc/methods/freeze.rs) instead of the live screen.
+    pub frozen: Option<u64>,
+    /// A held window with its shadow (only with `frozen`).
+    #[serde(default)]
+    pub shadow: bool,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
@@ -51,7 +56,31 @@ pub(crate) struct Captured {
 }
 
 pub(crate) fn capture(state: &mut Dashi, ask: &Ask, params: CaptureParams) -> Result<(), String> {
+    if params.frozen.is_some() {
+        return super::freeze::capture_held(state, ask, params);
+    }
+    if params.shadow {
+        return Err("`shadow` is for a held window (`frozen`)".into());
+    }
+    // A window the agent has just acted in is pictured once it has drawn that, or 250 ms after
+    // (session/agent_fresh.rs). One that is not there is refused now, as ever.
+    if let Some(id) = params.window.map(|id| id.0)
+        && state.windows.get(id).is_some_and(|entry| entry.announced)
+        && state.capture_when_fresh(id, ask, &params)
+    {
+        return Ok(());
+    }
+    capture_now(state, ask, params)
+}
+
+/// The picture, taken now.
+pub(crate) fn capture_now(
+    state: &mut Dashi,
+    ask: &Ask,
+    params: CaptureParams,
+) -> Result<(), String> {
     let mask = params.mask;
+    let whole = params.window.is_none() && params.rect.is_none();
     let path = render::capture_file::check_path(&params.path)?.to_owned();
     let (area, output, only) = if let Some(id) = params.window {
         let id = id.0;
@@ -62,6 +91,8 @@ pub(crate) fn capture(state: &mut Dashi, ask: &Ask, params: CaptureParams) -> Re
             .map(|entry| entry.window.clone())
             .ok_or_else(|| format!("no window {id}"))?;
         let (frame, output) = render::capture::window_area(state, &window)?;
+        // Off screen, it keeps drawing for a while: the next picture shows what changed.
+        state.agent.away.wake(id, std::time::Instant::now());
         (frame, output, Some(window))
     } else if let Some(rect) = params.rect {
         let rect = valid_frame(
@@ -124,16 +155,22 @@ pub(crate) fn capture(state: &mut Dashi, ask: &Ask, params: CaptureParams) -> Re
         cursor,
         only,
         decor_scale: None,
+        without: &[],
+        shadow: false,
     };
     let mut picture = backend::capture(state, &view)?;
     if let Some(name) = &mask {
         state.apply_mask(state.capture_masks.named(name), area, scale, &mut picture);
     }
+    // A whole screen is its own pixels, not its size in points scaled back (a pixel over).
+    if whole && let Some(size) = crate::outputs::drawn_size(&output) {
+        picture = picture.cropped(size.w, size.h);
+    }
     save_later(state, ask, path, picture, scale)
 }
 
 /// Save `picture` at `path` on a thread, then answer `ask` with its size.
-fn save_later(
+pub(super) fn save_later(
     state: &mut Dashi,
     ask: &Ask,
     path: PathBuf,

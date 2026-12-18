@@ -26,7 +26,8 @@ import { StoreSelection } from "./lib/store/store-selection.ts";
 import { StoreView } from "./lib/store/store-view.ts";
 import type { Location } from "./location.ts";
 import { DEFAULT_PREFS } from "./prefs.ts";
-import { type FilesState, initialState, NOTICE_FADE_MS, type SearchScope, type StoreHost, type StoreOptions, type ViewMode } from "./store-state.ts";
+import type { FilesState, SearchScope, StoreHost, StoreOptions, ViewMode } from "./store-state.ts";
+import { initialState, NOTICE_FADE_MS, VOLUMES_EVERY_MS } from "./store-state.ts";
 
 export class FilesStore implements StoreHost {
   private state: FilesState;
@@ -79,7 +80,7 @@ export class FilesStore implements StoreHost {
   start(): void {
     void this.loader.load();
     void this.refreshVolumes();
-    this.volumeTimer = setInterval(() => void this.refreshVolumes(), 4000);
+    this.volumeTimer = setInterval(() => void this.refreshVolumes(), VOLUMES_EVERY_MS);
   }
 
   stop(): void {
@@ -169,16 +170,18 @@ export class FilesStore implements StoreHost {
     return this.selection.selectedItems();
   }
 
-  /**
-   * A click on an item, with the keys held (selection.ts): select it, ⇧ a
-   * run to it, ❖ add or take it out; a plain second click on it opens it.
-   */
+  /** A click on an item, with the keys held; a plain second click opens it (store-selection.ts). */
   click(item: FileItem, held?: Modifiers): void {
     this.selection.click(item, held);
   }
 
   clickEmpty(): void {
     this.selection.clickEmpty();
+  }
+
+  /** A marquee's selection; the keyboard goes on from `last` once it ends (store-selection.ts). */
+  sweep(paths: readonly string[], last: string | null): void {
+    this.selection.sweep(paths, last);
   }
 
   contextOn(item: FileItem): void {
@@ -196,6 +199,11 @@ export class FilesStore implements StoreHost {
 
   typeAhead(text: string): void {
     this.selection.typeAhead(text);
+  }
+
+  /** The item the keyboard is on (the moving end of a ⇧ run), which the listing keeps in view; null for none. */
+  keyboardAt(): string | null {
+    return this.selection.keyboardAt();
   }
 
   // --- Renaming in place (store-rename.ts) ---------------------------------------------

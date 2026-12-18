@@ -1,17 +1,14 @@
-/**
- * Every control Control Center can show, and what each one looks like now
- * (docs/design.html, "Control Center"). Pure: the snapshot of the machine
- * comes in (the radios, the switches, the power mode, the keyboard light, the
- * battery), each tile's state goes out, and a tile for something the machine
- * lacks is not there at all. Applets' controls are the same shape
- * (applet-controls.ts) under ids `applet:<applet id>/<control id>`.
- */
+/** The system controls and their live presentation. A missing device leaves its saved placement intact. */
 
-import { ETHERNET, SUN, speakerGlyph, wifiGlyph } from "../glyphs.ts";
+import { type RistrettoName, STEAM_COLOUR } from "@dashi/ui";
+import { wifiGlyph } from "../glyphs.ts";
+import { bowlGlyph, LAPTOP } from "../keepawake/glyphs.ts";
 import { graphicsGlyph, keyboardLightGlyph, modeGlyph } from "../laptop/glyphs.ts";
 import { MODE_LABEL, MODE_SHORT, type Mode, type ModeChoice } from "../power/modes/types.ts";
+import { ETHERNET, GAUGE, KEYBOARD, MUTE, type PaneId, paneColour, SUN, VOLUME } from "../shared/settings/index.ts";
 import type { Bars } from "../system/network.ts";
-import { BATTERY, BLUETOOTH, BOLT, CONTRAST, HOTSPOT, MIRROR, MOON, PADLOCK, SUNSET } from "./glyphs.ts";
+import type { DimmableScreen } from "./devices.ts";
+import { BATTERY, BLUETOOTH, BOLT, CONTRAST, HOTSPOT, MIRROR, MOON, NOTE, PADLOCK, SUNSET } from "./glyphs.ts";
 import type { Layout, TileSize } from "./layout.ts";
 
 /**
@@ -19,13 +16,13 @@ import type { Layout, TileSize } from "./layout.ts";
  * does its one thing, a page only opens, a slider is dragged, and the battery
  * row opens the battery panel.
  */
-export type ControlKind = "toggle" | "button" | "page" | "slider" | "battery" | "status";
+export type ControlKind = "toggle" | "button" | "page" | "slider" | "battery" | "status" | "media";
 
 /** The laptop tiles' pages (laptop-pages.tsx). */
 export type LaptopPage = "laptop-mode" | "laptop-light" | "graphics";
 
 /** The pages a tile opens (panel.tsx draws them). */
-export type ControlPageId = "wifi" | "bluetooth" | "sound" | LaptopPage;
+export type ControlPageId = "wifi" | "bluetooth" | "sound" | "display" | "focus" | "keepawake" | LaptopPage;
 
 /** What the panel shows: the grid, or a tile's page (an applet's choice control's page is its tile's key). */
 export type ControlPage = "main" | ControlPageId | `applet:${string}`;
@@ -39,15 +36,50 @@ export interface ControlInfo {
   page?: ControlPageId;
 }
 
+/**
+ * The Settings pane each control's tile stands for (CC-1, D841): a tile that is on wears that pane's colour on its
+ * knob (SE-18): Wi-Fi, Ethernet and the hotspot Network's sapphire, Bluetooth blue, Display, Night Shift and
+ * Mirroring Displays' blue, Sound pink, Focus Notifications' red, Dark Appearance's lavender, Power and
+ * the battery green (Battery & power), Graphics green, the keyboard's light and Lock the overlay grey.
+ */
+const CONTROL_PANES: Readonly<Record<string, PaneId>> = {
+  wifi: "network",
+  ethernet: "network",
+  hotspot: "network",
+  bluetooth: "bluetooth",
+  brightness: "displays",
+  night: "displays",
+  mirror: "displays",
+  volume: "sound",
+  nowplaying: "sound",
+  focus: "notifications",
+  dark: "appearance",
+  power: "battery",
+  battery: "battery",
+  graphics: "graphics",
+  keyboard: "keyboard",
+  lock: "lock-screen",
+};
+
+/** Tiles with a colour of their own, not their pane's: Keep Awake the bowl's rosewater, at its deep tone (M6, D1191). */
+const OWN_COLOURS: Readonly<Record<string, RistrettoName>> = { keepawake: STEAM_COLOUR };
+
+/** The colour an on tile's knob wears (CC-1): its own, else its pane's; null for an applet's (it wears the accent). */
+export const controlColour = (id: string): RistrettoName | null => OWN_COLOURS[id] ?? (id in CONTROL_PANES ? paneColour(CONTROL_PANES[id] as PaneId) : null);
+
+/** Whether an on tile's knob wears its colour's deep tone by day too (a colour of its own, light by day). */
+export const knobDeep = (id: string): boolean => OWN_COLOURS[id] !== undefined;
+
 export const SYSTEM_CONTROLS: readonly ControlInfo[] = [
   { id: "wifi", title: "Wi-Fi", kind: "toggle", sizes: ["wide", "round"], page: "wifi" },
   { id: "ethernet", title: "Ethernet", kind: "status", sizes: ["wide", "round"] },
   { id: "bluetooth", title: "Bluetooth", kind: "toggle", sizes: ["wide", "round"], page: "bluetooth" },
-  { id: "brightness", title: "Display", kind: "slider", sizes: ["tall", "flat"] },
+  { id: "brightness", title: "Display", kind: "slider", sizes: ["tall", "flat"], page: "display" },
   { id: "volume", title: "Sound", kind: "slider", sizes: ["tall", "flat"], page: "sound" },
-  { id: "focus", title: "Focus", kind: "toggle", sizes: ["round", "wide"] },
+  { id: "focus", title: "Focus", kind: "toggle", sizes: ["round", "wide"], page: "focus" },
   { id: "dark", title: "Dark", kind: "toggle", sizes: ["round", "wide"] },
   { id: "power", title: "Power", kind: "toggle", sizes: ["wide", "round"], page: "laptop-mode" },
+  { id: "keepawake", title: "Keep Awake", kind: "toggle", sizes: ["wide", "round"], page: "keepawake" },
   { id: "keyboard", title: "Keyboard", kind: "toggle", sizes: ["wide", "round"], page: "laptop-light" },
   { id: "battery", title: "Battery", kind: "battery", sizes: ["flat"] },
   { id: "lock", title: "Lock", kind: "button", sizes: ["round", "wide"] },
@@ -55,24 +87,23 @@ export const SYSTEM_CONTROLS: readonly ControlInfo[] = [
   { id: "graphics", title: "Graphics", kind: "page", sizes: ["wide", "round"], page: "graphics" },
   { id: "hotspot", title: "Hotspot", kind: "toggle", sizes: ["round", "wide"] },
   { id: "mirror", title: "Mirroring", kind: "toggle", sizes: ["round", "wide"] },
+  { id: "nowplaying", title: "Now Playing", kind: "media", sizes: ["flat"] },
 ];
 
-/**
- * What a new machine shows (the approved design): Wi-Fi (Ethernet on a
- * machine without it), the two sliders, Bluetooth, Focus, Dark, Power,
- * Keyboard light and the battery. The rest waits in Add.
- */
+/** Yuzu's default grid. The two network controls are mutually exclusive. */
 export const DEFAULT_LAYOUT: Layout = [
   { id: "wifi", size: "wide" },
   { id: "ethernet", size: "wide" },
-  { id: "brightness", size: "tall" },
-  { id: "volume", size: "tall" },
-  { id: "bluetooth", size: "wide" },
   { id: "focus", size: "round" },
   { id: "dark", size: "round" },
   { id: "power", size: "wide" },
+  { id: "keepawake", size: "wide" },
+  { id: "bluetooth", size: "wide" },
   { id: "keyboard", size: "wide" },
+  { id: "brightness", size: "flat" },
+  { id: "volume", size: "flat" },
   { id: "battery", size: "flat" },
+  { id: "nowplaying", size: "flat" },
 ];
 
 /** The machine as Control Center sees it; null is "not on this machine". */
@@ -84,7 +115,11 @@ export interface ControlSnapshot {
   bluetooth: boolean | null;
   /** The first connected Bluetooth device's name. */
   bluetoothDevice: string | null;
+  /** The Display slider's level: the screen Control Center is on (CC-5); null when Dashi can't dim it. */
   brightness: number | null;
+  /** Every screen Dashi can dim, the one Control Center is on first: the Display page's sliders (absent: the built-in one alone). */
+  screens?: readonly DimmableScreen[];
+  output?: string;
   volume: { level: number; muted: boolean } | null;
   dnd: boolean;
   dark: boolean;
@@ -100,6 +135,16 @@ export interface ControlSnapshot {
   hotspot: boolean | null;
   /** The other screens show the built-in one (display-config/mirror.ts); null with one screen. */
   mirroring: boolean | null;
+  /** What a player plays (CC-7); null with no player, when the Now Playing tile isn't shown. */
+  playing: {
+    title: string;
+    detail: string;
+    playing: boolean;
+    cover: string | null;
+    timeline?: { length: number; position: number; positionAt: number };
+  } | null;
+  /** Keep Awake: on or off, its tile's line, whether the laptop leads it (the lid option); null without it. */
+  keepAwake: { on: boolean; detail: string; lid: boolean } | null;
 }
 
 /** What a tile shows. */
@@ -109,6 +154,8 @@ export interface TileState {
   detail: string | null;
   glyph: string;
   on: boolean;
+  /** A small glyph leading the second line (Keep Awake's laptop). */
+  detailGlyph?: string;
 }
 
 /** Whether the control is on this machine now. */
@@ -141,6 +188,10 @@ export function isThere(id: string, snap: ControlSnapshot): boolean {
       return snap.hotspot !== null;
     case "mirror":
       return snap.mirroring !== null;
+    case "nowplaying":
+      return snap.playing !== null;
+    case "keepawake":
+      return snap.keepAwake !== null;
     default:
       return false;
   }
@@ -158,7 +209,8 @@ export function tileState(id: string, snap: ControlSnapshot): TileState | null {
     case "wifi": {
       const on = snap.wifi === true;
       const ssid = snap.network?.kind === "wifi" ? snap.network.ssid : null;
-      const bars = snap.network?.kind === "wifi" ? snap.network.bars : 3;
+      // On with no network joined: no bar lit. The struck-through glyph is for Wi-Fi off.
+      const bars = snap.network?.kind === "wifi" ? snap.network.bars : 0;
       return { title, detail: on ? (ssid ?? "Not Connected") : "Off", glyph: wifiGlyph(on ? bars : "offline"), on };
     }
     case "ethernet":
@@ -171,7 +223,7 @@ export function tileState(id: string, snap: ControlSnapshot): TileState | null {
       return { title, detail: percentText(snap.brightness ?? 0), glyph: SUN, on: false };
     case "volume": {
       const volume = snap.volume ?? { level: 0, muted: true };
-      return { title, detail: volume.muted ? "Muted" : percentText(volume.level), glyph: speakerGlyph(volume.level, volume.muted), on: false };
+      return { title, detail: volume.muted ? "Muted" : percentText(volume.level), glyph: volume.muted || volume.level === 0 ? MUTE : VOLUME, on: false };
     }
     case "focus":
       return { title, detail: onOff(snap.dnd), glyph: MOON, on: snap.dnd };
@@ -180,7 +232,7 @@ export function tileState(id: string, snap: ControlSnapshot): TileState | null {
     case "night":
       return { title, detail: onOff(snap.night), glyph: SUNSET, on: snap.night };
     case "lock":
-      return { title, detail: "Lock Screen", glyph: PADLOCK, on: false };
+      return { title, detail: "Lock screen", glyph: PADLOCK, on: false };
     case "power": {
       const power = snap.power;
       if (!power) return null;
@@ -191,14 +243,14 @@ export function tileState(id: string, snap: ControlSnapshot): TileState | null {
       return {
         title,
         detail,
-        glyph: modeGlyph(mode ?? "balanced"),
+        glyph: !mode || mode === "balanced" ? GAUGE : modeGlyph(mode),
         on: automatic,
       };
     }
     case "keyboard": {
       const light = snap.light;
       if (!light) return null;
-      return { title, detail: light.name, glyph: keyboardLightGlyph(light.level > 0), on: light.level > 0 };
+      return { title, detail: light.name, glyph: light.level > 0 ? keyboardLightGlyph(true) : KEYBOARD, on: light.level > 0 };
     }
     case "graphics": {
       const graphics = snap.graphics;
@@ -214,6 +266,13 @@ export function tileState(id: string, snap: ControlSnapshot): TileState | null {
       return { title, detail: onOff(snap.hotspot === true), glyph: HOTSPOT, on: snap.hotspot === true };
     case "mirror":
       return { title, detail: onOff(snap.mirroring === true), glyph: MIRROR, on: snap.mirroring === true };
+    case "nowplaying":
+      return snap.playing ? { title: snap.playing.title, detail: snap.playing.detail, glyph: NOTE, on: false } : null;
+    case "keepawake": {
+      const awake = snap.keepAwake;
+      if (!awake) return null;
+      return { title, detail: awake.detail, glyph: bowlGlyph(awake.on), on: awake.on, ...(awake.lid ? { detailGlyph: LAPTOP } : {}) };
+    }
     default:
       return null;
   }
