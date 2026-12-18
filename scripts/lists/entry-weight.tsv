@@ -59,6 +59,7 @@ packages/shell/apps/calendar/main.tsx	packages/shell/src/shared/fs
 packages/shell/apps/calendar/main.tsx	packages/shell/src/shared/icons
 packages/shell/apps/calendar/main.tsx	packages/shell/src/shared/io
 packages/shell/apps/calendar/main.tsx	packages/shell/src/shared/locale
+packages/shell/apps/calendar/main.tsx	packages/shell/src/shared/machine
 packages/shell/apps/calendar/main.tsx	packages/shell/src/shared/metal
 packages/shell/apps/calendar/main.tsx	packages/shell/src/shared/portal
 packages/shell/apps/calendar/main.tsx	packages/shell/src/shared/portal-host

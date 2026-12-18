@@ -134,7 +134,7 @@ keys, Settings, a prompt) lies on the sheet's wash twice. None of Dashi's screen
 shows, and the compositor draws it under them in place of the apps they cover (`curtain`,
 `docs/compositor-ipc.md`).
 
-**Apps** (D1716 to D1718; built for Files and Packages, then Calendar, and photos and films). One of Dashi's apps
+**Apps** (D1716 to D1719; built for Files, Packages and Calendar, then photos and films). One of Dashi's apps
 has a page of its own on a TV: the same app and data as on a desktop, laid out for the remote and looking
 like the home and Settings. Another app is still its own window under a pointer.
 
@@ -170,6 +170,22 @@ like the home and Settings. Another app is still its own window under a pointer.
   TV's own prompt takes the PIN or password), and "Restart to finish". Search types a name and shows what Flathub
   finds. It is the desktop's store, queue and catalog; only Flathub's apps: no packages from Fedora or a COPR,
   no sources, no menu bar applets (a TV has no menu bar), and removing an app keeps its data.
+- **A month** (`TvMonth`, `monthStep`). Its weeks under the weekdays' letters, seven across from the region's first
+  day, each day a cell 60 points by 46: today on an ink disc, a dot under a day with something on it,
+  the days of the months before and after muted. The ring is on a day and goes a day sideways, a week up or
+  down; past the month's edge the next month is shown. Beside the month is what the app says of that day.
+- **A list** (`TvList`). Rows of a name over a line about it, each after a bar in its own colour. With the ring it
+  is walked, five rows showing; without, it is only read, and its last line says how many more there are.
+- **Calendar** (`apps/calendar/lib/tv/`, D1719). First the month, the ring on today, and beside it the chosen day's
+  events (when, and in which calendar, after that calendar's colour), so the page is read without a press. The
+  title is the month, and under it the day in words. Center opens the day: its events as a list, what lasts all
+  day first, and Left and Right change the day. Center on an event opens its page: its day and time, how it
+  repeats, its calendar, where, its alert and its notes, and Delete…, which asks first (a repeat asks which of
+  its times, as the desktop does). After a day's events is "New event…": its name is typed with the remote, and
+  it lasts that day, in the calendar the desktop would put it in. Back goes up a page; from another month it
+  goes to today first, then out. With no event anywhere the list says where calendars come from (`.ics` files
+  in `~/.local/share/dashi/calendars`). Nothing else is edited from a sofa: no times, repeats, alerts or
+  calendars, and a delete can't be taken back there.
 
 **Settings** (built). One list: up and down choose a line, left and right change it in place. The wallpaper and
 whether it moves (Wallpaper style: Live or Static), text

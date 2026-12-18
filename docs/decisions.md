@@ -15015,3 +15015,36 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   pictures of it. Search asks Flathub, so it finds nothing offline.
 - **Undo** `main.tsx` without its `isTelevision` branch, and
   `dev.dashi.software` out of `television/lib/apps.ts`'s `TV_NATIVE`.
+
+### D1719. [smart-display] Calendar on a TV is the month with the day's list beside it, and little is changed there
+
+- **Date** 2026-12-18, branch `spin/smart-display`.
+- **Choice** Calendar's first page on a TV is the month
+  (`apps/calendar/lib/tv/`, `@dashi/ui/tv`'s `TvMonth`): seven days across,
+  today on an ink disc, a dot under a day with something on it, the ring on
+  a day, and beside the month the chosen day's events (`TvList`). The ring
+  goes a day sideways and a week up or down, into the month before or after
+  at an edge. Center opens the day as a list, Center on an event its page
+  (`TvDetail`), and Back goes up; from another month Back goes to today
+  first, and only from today's month out to the home. Two things are changed
+  from a sofa: an event is deleted, after a question in the page (a repeat
+  asks which of its times, in the desktop's words), and one is added by its
+  name alone, typed on the remote's keys, lasting the chosen day, in the
+  calendar the desktop would choose. The model, the files and the watcher
+  are the desktop window's own. Play/Pause does nothing here: a page hears
+  directions, Center and Back, and that button is the player's.
+- **Why** From a sofa a calendar is read: what is on today, what the week
+  holds, when the lesson is. So the first page answers without a press, and
+  the ring walks days, not controls. Times, repeats and alerts need fields a
+  remote fills badly, and a wrong one is worse than none; a name is enough
+  to put "Dinner at Ana's" on a day, and the desktop or a phone can give it
+  a time. Back to today takes the place of a Today button, which a remote
+  has no key for.
+- **Cost** An event made on the TV is all day until it is edited elsewhere.
+  A delete can't be taken back there (the desktop's Edit › Undo has no key),
+  so it always asks, even for an event that happens once. Calendars can't be
+  made, hidden or imported from the TV: an `.ics` file is put in the folder
+  from another computer. Leaving Calendar from another month takes two
+  presses of Back.
+- **Undo** `main.tsx` without its `isTelevision` branch, and
+  `dev.dashi.calendar` out of `television/lib/apps.ts`'s `TV_NATIVE`.
