@@ -85,7 +85,7 @@ export function useNotesMenus({
         press("backspace");
       },
       restore: () => model.restoreSelected(),
-      purge: () => row && setSheet({ kind: "purge", title: row.title }),
+      purge: () => row && setSheet({ kind: "purge", id: row.id, title: row.title }),
       emptyTrash: () => setSheet({ kind: "empty-trash", count: state.deleted.length }),
       pin: () => model.togglePin(),
       moveTo: (folder) => model.moveTo(folder),

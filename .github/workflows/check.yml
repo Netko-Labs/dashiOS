@@ -53,7 +53,8 @@ jobs:
         run: |
           branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
           want="${branch//\//-}"
-          if git ls-remote --exit-code --heads https://github.com/Netko-Labs/mirin.git "$want" >/dev/null; then
+          # main is never its own pair: mirin's main is not the mirin Dashi is built with (.mirin-branch, D1693).
+          if [ "$want" != main ] && git ls-remote --exit-code --heads https://github.com/Netko-Labs/mirin.git "$want" >/dev/null; then
             ref="$want"
           else
             ref="$(cat .mirin-branch)"

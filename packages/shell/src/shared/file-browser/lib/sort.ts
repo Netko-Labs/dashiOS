@@ -14,6 +14,16 @@ export function columnMode(state: { found: unknown; location: { kind: string } }
   return state.location.kind === "trash" ? "trash" : state.location.kind === "recents" ? "locations" : "folder";
 }
 
+const MODIFIED: FileColumn = {
+  key: "modified",
+  title: "Date Modified",
+  width: 150,
+  text: (item) => formatDate(item.mtime),
+  sortValue: (item) => item.mtime,
+  descendingFirst: true,
+};
+const KIND: FileColumn = { key: "kind", title: "Kind", width: 180, text: (item) => kindText(item) };
+
 /** The list view's columns, without their cells (the view draws the name with its icon). */
 export function fileColumns(mode: ColumnMode | boolean): FileColumn[] {
   const kind = mode === true ? "locations" : mode === false ? "folder" : mode;
@@ -29,7 +39,7 @@ export function fileColumns(mode: ColumnMode | boolean): FileColumn[] {
           sortValue: (item) => item.deleted ?? item.mtime,
           descendingFirst: true,
         }
-      : { key: "modified", title: "Date Modified", width: 150, text: (item) => formatDate(item.mtime), sortValue: (item) => item.mtime, descendingFirst: true },
+      : MODIFIED,
     {
       key: "size",
       title: "Size",
@@ -39,10 +49,17 @@ export function fileColumns(mode: ColumnMode | boolean): FileColumn[] {
       sortValue: (item) => (item.kind === "folder" || item.broken ? -1 : item.size),
       descendingFirst: true,
     },
-    inLocations
-      ? { key: "where", title: "Where", width: 190, text: (item) => item.where ?? "" }
-      : { key: "kind", title: "Kind", width: 180, text: (item) => kindText(item) },
+    inLocations ? { key: "where", title: "Where", width: 190, text: (item) => item.where ?? "" } : KIND,
   ];
+}
+
+/**
+ * What a listing sorts by: its columns, and the menus' Date Modified and Kind where no column shows them (the
+ * Trash, Recents, a search's results), so every sort the menus offer sorts.
+ */
+export function sortColumns(mode: ColumnMode): FileColumn[] {
+  const shown = fileColumns(mode);
+  return [...shown, ...[MODIFIED, KIND].filter((column) => !shown.some((each) => each.key === column.key))];
 }
 
 /** The least room the Name column keeps; the other columns leave before it gets less. */

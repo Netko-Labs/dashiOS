@@ -48,7 +48,7 @@ export interface ActionDeps {
   /** Tells the app owning a window of `pid` that it quits, before the window's close request (kit/close.ts). */
   appQuitting?(pid: number | null): void;
   /** Puts a window on a Desktop, or on a new one (spaces/); a run without Desktops does nothing. */
-  moveToSpace?(window: number, space: number | "new"): Promise<void>;
+  moveToSpace?(window: number, space: number | "new", screen?: string): Promise<void>;
 }
 
 export type AboutTarget = { kind: "dashi" } | { kind: "app"; appId: string; name: string; pid: number | null };
@@ -110,7 +110,7 @@ export async function runMenuAction(action: MenuAction, deps: ActionDeps): Promi
       await deps.arranger?.toScreen?.(action.window, action.screen);
       return;
     case "move-to-space":
-      await deps.moveToSpace?.(action.window, action.space);
+      await deps.moveToSpace?.(action.window, action.space, action.screen);
       return;
     case "fullscreen":
       await deps.arranger?.toggleFullscreen?.(action.window);

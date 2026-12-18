@@ -46,7 +46,7 @@ test("running answers in order: null at the prompt, the program's name past it; 
   expect(await engine.running()).toBeNull();
 });
 
-test("an engine that does not answer in time counts as nothing running", async () => {
+test("an engine that does not answer in time counts as a program running: closing asks (D1711)", async () => {
   const heard: EngineMessage[] = [];
   const engine = startEngine(binary, { cols: 80, rows: 24 }, (message) => heard.push(message));
   engine.send({ t: "colors", fg: "#1d1d1f", bg: "#fbfaf7", palette: [] });
@@ -55,9 +55,9 @@ test("an engine that does not answer in time counts as nothing running", async (
   engine.send({ t: "paste", text: "mute" });
   const clock = fakeClock();
   const asked = engine.running();
-  // The engine never answers: the wait ends on its own, with the clock moved past it.
+  // The engine never answers: the wait ends on its own, with the clock moved past it, on a program with no name.
   await clock.advance(1000);
-  expect(await asked).toBeNull();
+  expect(await asked).toBe("");
   clock.restore();
   engine.stop();
 });

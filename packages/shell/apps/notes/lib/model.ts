@@ -158,10 +158,11 @@ export class NotesModel extends NotesSaving {
     this.drop(selected, () => this.store.restore(selected));
   }
 
-  purgeSelected(): void {
-    const { selected } = this.state;
-    if (!selected || !this.isDeleted()) return;
-    this.drop(selected, () => this.store.purge(selected));
+  /** Deletes for good the note the question named: gone already (expiry, another program), nothing else goes in its place. */
+  purge(id: string): void {
+    this.refresh();
+    if (!this.state.deleted.some((note) => note.id === id)) return;
+    this.drop(id, () => this.store.purge(id));
   }
 
   emptyTrash(): void {

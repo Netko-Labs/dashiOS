@@ -62,7 +62,7 @@ export function actionDeps({ options, appMenus, entryFor, dialogs, lastAppName }
     openSearch: () => options.openSearch?.(),
     selectAppItem: (pid, id) => void appMenus.select(pid, id),
     appQuitting: (pid) => void appMenus.quitting(ownerPids(pid)),
-    moveToSpace: (window, space) => options.desktops?.move(window, space) ?? Promise.resolve(),
+    moveToSpace: (window, space, screen) => options.desktops?.move(window, space, screen) ?? Promise.resolve(),
   };
 }
 
@@ -179,7 +179,14 @@ export function menuContexts(options: MenusOptions, appMenus: AppMenuStore, entr
   const desktopsNow = (): Pick<MenuContext, "desktops"> => {
     const desktops = options.desktops?.getSnapshot();
     return desktops
-      ? { desktops: { labels: desktops.labels, current: desktops.current, ...(desktops.fullscreen ? { fullscreen: desktops.fullscreen } : {}) } }
+      ? {
+          desktops: {
+            labels: desktops.labels,
+            current: desktops.current,
+            ...(desktops.fullscreen ? { fullscreen: desktops.fullscreen } : {}),
+            ...(desktops.rows ? { rows: desktops.rows } : {}),
+          },
+        }
       : {};
   };
 

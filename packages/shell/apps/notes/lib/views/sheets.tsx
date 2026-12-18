@@ -14,7 +14,7 @@ export type SheetState =
   | { kind: "new-folder" }
   | { kind: "rename-folder"; name: string }
   | { kind: "delete-folder"; name: string; count: number }
-  | { kind: "purge"; title: string }
+  | { kind: "purge"; id: string; title: string }
   | { kind: "empty-trash"; count: number };
 
 function NameSheet({
@@ -58,7 +58,7 @@ interface SheetActions {
   createFolder(name: string): void;
   renameFolder(from: string, to: string): void;
   deleteFolder(name: string): void;
-  purge(): void;
+  purge(id: string): void;
   emptyTrash(): void;
 }
 
@@ -117,7 +117,7 @@ export function NotesSheet({ sheet, onClose, actions }: { sheet: SheetState; onC
           message="It leaves Recently Deleted for good. You can’t undo this."
           confirmLabel="Delete"
           danger
-          onConfirm={done(actions.purge)}
+          onConfirm={done(() => actions.purge(sheet.id))}
           onCancel={onClose}
         />
       );

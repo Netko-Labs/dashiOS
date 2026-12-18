@@ -59,7 +59,7 @@ export function useNoteActions({
       items: target.deleted
         ? [
             { label: "Restore", onPress: () => model.restoreSelected() },
-            { label: "Delete Forever…", onPress: () => setSheet({ kind: "purge", title: target.title }), destructive: true },
+            { label: "Delete Forever…", onPress: () => setSheet({ kind: "purge", id: target.id, title: target.title }), destructive: true },
           ]
         : [
             { label: target.pinned ? "Unpin Note" : "Pin Note", onPress: () => model.togglePin(target.id) },
