@@ -9,7 +9,7 @@ use super::fakes::{Counter, FakeEngines, FakeSound, FedMicrophone, Played, Sleep
 use crate::hub::Sink;
 use crate::hub::tests::Kept;
 use crate::models::store::Store;
-use crate::protocol::Request;
+use crate::protocol::{Request, Source};
 use crate::service::{Parts, Service};
 
 pub(super) struct World {
@@ -21,6 +21,8 @@ pub(super) struct World {
     /// The microphone's frames: send to it; drop it and the sound ends.
     pub(super) microphone: Option<Sender<Vec<f32>>>,
     pub(super) microphone_closed: Arc<AtomicBool>,
+    /// The microphone each listen asked for.
+    pub(super) sources: Arc<Mutex<Vec<Source>>>,
     pub(super) folder: tempfile::TempDir,
 }
 
@@ -31,11 +33,14 @@ pub(super) fn world_with(here: bool, fetcher: &[&str]) -> World {
     let (feed, frames) = channel();
     let microphone_closed = Arc::new(AtomicBool::new(false));
     let played = Arc::new(Played::default());
+    let sources: Arc<Mutex<Vec<Source>>> = Arc::default();
     let sound = FakeSound {
         microphones: Mutex::new(vec![FedMicrophone {
             frames,
             closed: microphone_closed.clone(),
+            remote: false,
         }]),
+        sources: sources.clone(),
         played: played.clone(),
     };
     let engines = FakeEngines {
@@ -62,6 +67,7 @@ pub(super) fn world_with(here: bool, fetcher: &[&str]) -> World {
         played,
         microphone: Some(feed),
         microphone_closed,
+        sources,
         folder,
     }
 }

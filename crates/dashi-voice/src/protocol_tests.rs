@@ -35,8 +35,17 @@ fn params_are_read_strictly() {
             quiet_ms: Some(900),
             partials: None,
             model: Some("whisper".into()),
+            microphone: Source::Default,
         }))
     );
+    assert_eq!(
+        request(r#"{"id":3,"method":"listen","params":{"microphone":"remote"}}"#),
+        Ok(Request::Listen(Listen {
+            microphone: Source::Remote,
+            ..Listen::default()
+        }))
+    );
+    assert!(request(r#"{"id":3,"method":"listen","params":{"microphone":"usb"}}"#).is_err());
     let unknown = request(r#"{"id":2,"method":"listen","params":{"lang":"es"}}"#).unwrap_err();
     assert!(unknown.contains("unknown field `lang`"), "{unknown}");
     let extra = request(r#"{"id":2,"method":"status","params":{"x":1}}"#).unwrap_err();

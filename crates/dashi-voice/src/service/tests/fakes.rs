@@ -6,6 +6,7 @@ use std::time::Duration;
 use crate::audio::pipewire::{Closer, Microphone, Sound, Speaker};
 use crate::engine::vad::{FRAME, SpeechDetector};
 use crate::engine::{Recognizer, Spoken, Synthesizer, Word};
+use crate::protocol::Source;
 use crate::service::clock::Clock;
 use crate::service::engines::{Engines, Shared};
 
@@ -137,6 +138,8 @@ impl Engines for FakeEngines {
 pub(super) struct FedMicrophone {
     pub(super) frames: Receiver<Vec<f32>>,
     pub(super) closed: Arc<AtomicBool>,
+    /// The remote's: its end is Siri let go.
+    pub(super) remote: bool,
 }
 
 impl Microphone for FedMicrophone {
@@ -158,6 +161,9 @@ impl Microphone for FedMicrophone {
     fn closer(&self) -> Closer {
         let closed = self.closed.clone();
         Arc::new(move || closed.store(true, Ordering::SeqCst))
+    }
+    fn let_go(&self) -> bool {
+        self.remote
     }
 }
 
@@ -206,14 +212,20 @@ impl Speaker for KeptSpeaker {
 
 pub(super) struct FakeSound {
     pub(super) microphones: Mutex<Vec<FedMicrophone>>,
+    /// The microphone each listen asked for.
+    pub(super) sources: Arc<Mutex<Vec<Source>>>,
     pub(super) played: Arc<Played>,
 }
 
 impl Sound for FakeSound {
-    fn microphone(&self) -> Result<Box<dyn Microphone>, String> {
+    fn microphone(&self, from: Source) -> Result<Box<dyn Microphone>, String> {
+        self.sources.lock().unwrap().push(from);
         let microphone = self.microphones.lock().unwrap().pop();
         microphone
-            .map(|m| Box::new(m) as Box<dyn Microphone>)
+            .map(|mut m| {
+                m.remote = from == Source::Remote;
+                Box::new(m) as Box<dyn Microphone>
+            })
             .ok_or_else(|| "The microphone can't be opened.".into())
     }
     fn speaker(&self) -> Result<Box<dyn Speaker>, String> {

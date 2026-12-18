@@ -46,6 +46,8 @@ fn tail_ends(after: usize, hush: usize) -> bool {
 pub(crate) enum Ended {
     /// `listen.stop`, and this many ms read after it.
     KeyUp(u64),
+    /// The key the microphone is held by was let go: the remote's Siri.
+    Release,
     /// A quiet of this many ms after speech.
     Silence(u64),
     /// Five minutes.
@@ -60,6 +62,7 @@ impl fmt::Display for Ended {
     fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::KeyUp(ms) => write!(out, "key-up({ms})"),
+            Self::Release => out.write_str("release"),
             Self::Silence(ms) => write!(out, "silence({ms})"),
             Self::Max => out.write_str("max"),
             Self::Stopped => out.write_str("stopped"),
@@ -132,8 +135,11 @@ pub(super) fn capture(
     if run.mode.load(Ordering::SeqCst) == STOPPING && ended == Ended::Closed {
         ended = Ended::KeyUp(after as u64 * FRAME_MS);
     }
+    if ended == Ended::Closed && microphone.let_go() {
+        ended = Ended::Release;
+    }
     if frames == 0 && run.mode.load(Ordering::SeqCst) != CANCELLED {
-        return Err("The microphone gave no sound. Check the input in Sound settings.".into());
+        return Err(microphone.silent().into());
     }
     Ok((gate, ended))
 }
@@ -154,5 +160,6 @@ mod tests {
         assert!(tail_ends(12, 0));
         assert_eq!(Ended::KeyUp(224).to_string(), "key-up(224)");
         assert_eq!(Ended::Silence(1824).to_string(), "silence(1824)");
+        assert_eq!(Ended::Release.to_string(), "release");
     }
 }

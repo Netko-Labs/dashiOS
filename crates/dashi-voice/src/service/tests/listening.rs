@@ -3,7 +3,7 @@ use std::sync::atomic::Ordering;
 use serde_json::json;
 
 use super::world::{world, world_with};
-use crate::protocol::{Listen, Quiet, Request, Until};
+use crate::protocol::{Listen, Quiet, Request, Source, Until};
 
 #[test]
 fn a_held_key_is_heard_when_it_is_let_go() {
@@ -227,6 +227,27 @@ fn one_listen_at_a_time_and_only_with_models() {
         "Voice can't listen yet: its listening models are not on this computer."
     );
     assert!(bare.states().is_empty());
+}
+
+#[test]
+fn a_listen_on_the_remote_ends_when_siri_is_let_go() {
+    let mut world = world();
+    world
+        .ask(Request::Listen(Listen {
+            partials: Some(false),
+            microphone: Source::Remote,
+            ..Listen::default()
+        }))
+        .unwrap();
+    world.feed(12, true);
+    world.microphone = None;
+    world.until("it is heard", |world| {
+        !world.events_named("heard").is_empty()
+    });
+    let heard = &world.events_named("heard")[0];
+    assert_eq!(heard["text"], "12 frames");
+    assert_eq!(heard["ended"], "release");
+    assert_eq!(*world.sources.lock().unwrap(), [Source::Remote]);
 }
 
 #[test]

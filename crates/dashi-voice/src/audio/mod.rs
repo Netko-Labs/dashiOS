@@ -1,10 +1,12 @@
 //! Sound as numbers: WAV files for the command line and the tests, the rate
 //! change between what a file or a model has and what another wants, levels
-//! for a meter, and PipeWire's tools for the microphone and the speakers.
+//! for a meter, PipeWire's tools for the microphone and the speakers, and the
+//! Siri Remote's microphone.
 
 pub(crate) mod level;
 pub(crate) mod pipewire;
 pub(crate) mod pitch;
+pub(crate) mod remote;
 pub(crate) mod resample;
 pub(crate) mod wav;
 

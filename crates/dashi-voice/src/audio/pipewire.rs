@@ -10,7 +10,8 @@ use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use super::{LISTEN_RATE, SPEAK_RATE, from_s16le, to_s16le};
+use super::{LISTEN_RATE, SPEAK_RATE, from_s16le, remote, to_s16le};
+use crate::protocol::Source;
 
 /// Ends a microphone or a speaker from another thread.
 pub(crate) type Closer = Arc<dyn Fn() + Send + Sync>;
@@ -19,6 +20,14 @@ pub(crate) trait Microphone: Send {
     /// Fill `frame` with the next samples (16 kHz); false when the sound ended.
     fn read(&mut self, frame: &mut [f32]) -> Result<bool, String>;
     fn closer(&self) -> Closer;
+    /// Whether the sound ended because the person let go of the key they held (the remote's Siri).
+    fn let_go(&self) -> bool {
+        false
+    }
+    /// What to say when it gave no sound at all.
+    fn silent(&self) -> &'static str {
+        "The microphone gave no sound. Check the input in Sound settings."
+    }
 }
 
 pub(crate) trait Speaker: Send {
@@ -31,7 +40,7 @@ pub(crate) trait Speaker: Send {
 
 /// Where sound comes from and goes to.
 pub(crate) trait Sound: Send + Sync {
-    fn microphone(&self) -> Result<Box<dyn Microphone>, String>;
+    fn microphone(&self, from: Source) -> Result<Box<dyn Microphone>, String>;
     fn speaker(&self) -> Result<Box<dyn Speaker>, String>;
 }
 
@@ -135,7 +144,11 @@ impl Drop for Playing {
 }
 
 impl Sound for PipeWire {
-    fn microphone(&self) -> Result<Box<dyn Microphone>, String> {
+    fn microphone(&self, from: Source) -> Result<Box<dyn Microphone>, String> {
+        // The remote's is not PipeWire's: dashi-remote serves it on a socket (decisions.md D1731).
+        if from == Source::Remote {
+            return remote::open(&remote::socket());
+        }
         let mut child = tool(
             "pw-record",
             LISTEN_RATE,

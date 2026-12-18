@@ -44,6 +44,17 @@ pub(crate) enum Until {
     Silence,
 }
 
+/// Which microphone a listen hears.
+#[derive(Debug, Default, Clone, Copy, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "kebab-case")]
+pub(crate) enum Source {
+    /// PipeWire's default input.
+    #[default]
+    Default,
+    /// The Siri Remote's, while Siri is held (dashi-remote's socket).
+    Remote,
+}
+
 #[derive(Debug, Default, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Listen {
@@ -61,6 +72,9 @@ pub(crate) struct Listen {
     /// The model that hears: "parakeet" (the default) or "whisper" (when its set is here).
     #[serde(default)]
     pub(crate) model: Option<String>,
+    /// The microphone: "default" unless given; "remote" ends the listen when Siri is let go.
+    #[serde(default)]
+    pub(crate) microphone: Source,
 }
 
 /// `listen.quiet`: the listen under way ends by itself from now on.

@@ -70,7 +70,7 @@ impl Service {
         // The person talks: whatever was being said stops.
         self.speak_stop();
         let detector = self.engines.detector()?;
-        let microphone = self.sound.microphone()?;
+        let microphone = self.sound.microphone(params.microphone)?;
         let run = Arc::new(Run {
             owner: connection,
             mode: AtomicU8::new(RUNNING),
