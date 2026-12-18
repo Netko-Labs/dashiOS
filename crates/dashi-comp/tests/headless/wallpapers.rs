@@ -85,11 +85,24 @@ fn wallpapers_are_checked_then_shown() {
 
 #[test]
 fn a_video_plays_as_the_wallpaper() {
+    video_loads(false);
+}
+
+#[test]
+fn a_video_loaded_on_pause_shows_its_first_frame() {
+    video_loads(true);
+}
+
+fn video_loads(paused: bool) {
     let compositor = Compositor::start(&[]);
     // A clip made once and kept (tests/fixtures/README.md), so the test needs no encoder and never skips.
     let video = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/loop.webm");
     let mut ipc = compositor.connect();
     assert_eq!(ipc.request("subscribe", json!({}))["result"], json!({}));
+    assert_eq!(
+        ipc.request("wallpaper", json!({"paused":paused}))["result"],
+        json!({})
+    );
     assert_eq!(
         ipc.request("wallpaper", json!({ "video": video, "mode": "fill" }))["result"],
         json!({})

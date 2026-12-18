@@ -23,8 +23,8 @@ import type { DictationSettings } from "../shared/pill/index.ts";
 import type { ClockSettings, RegionSettings } from "../shared/time/index.ts";
 import type { SpaceNames } from "../spaces/types.ts";
 import type { VoiceSettings } from "../voice/types.ts";
-import type { Look, WallpaperMode } from "../wallpaper/catalog.ts";
-import type { WallpaperKind } from "../wallpaper/live/choice.ts";
+import type { WallpaperMode } from "../wallpaper/catalog.ts";
+import type { PrintStyle, WallpaperKind } from "../wallpaper/live/choice.ts";
 import type { X11Scaling } from "../xwayland-scale.ts";
 
 export interface IdleSettings {
@@ -96,11 +96,12 @@ export interface WallpaperSettings {
   /** The video playing, and the videos added in System Settings, most recent first. */
   video?: string;
   videos?: string[];
-  /** A video wallpaper stops on battery unless this is false. */
+  /** Dashi’s prints stay still unless Live is chosen. */
+  style?: PrintStyle;
+  /** A live wallpaper stops on battery unless this is false. */
   pauseOnBattery?: boolean;
-  /** Follow Light and Dark: on unless false; off, Dashi's wallpaper keeps `look` (Light unless set). */
+  /** Dim personal photos in Dark Mode unless false. */
   follow?: boolean;
-  look?: Look;
   /** Show on the lock screen: on unless false. */
   lockScreen?: boolean;
   /** Change every day: off unless true; `changedOn` is the day it last moved (wallpaper/daily.ts). */

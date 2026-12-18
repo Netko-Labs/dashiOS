@@ -1,6 +1,6 @@
 /**
  * Settings › Lock screen's picture of the lock (lock2/widgets' `settings.png`; decisions.md D993): the wallpaper
- * the lock shows (the person's, or Dashi's default with Show on the lock screen off, WP-3), in the mode's look,
+ * the lock shows (the person's, or Dashi's default with Show on the lock screen off, WP-3),
  * with the lock laid out on it as the lock lays it out, the date, the clock, the weather beside it,
  * the cards above you and you, at the size of a card's picture (PREVIEW). Words are the lock's (the text colour
  * by day, white by night); the clock is the lock's own, shrunk (D1163): its glass in the colour the lock reads from
@@ -35,7 +35,7 @@ export function LockPreview({
 }) {
   const dark = useDark();
   const mode = dark ? "dark" : "light";
-  const still = wallpaperSource(lockChoice(wallpaper), dark);
+  const still = wallpaperSource(lockChoice(wallpaper));
   const colors = loginColors(mode);
   const card = { width: rest.card.width * scale, height: rest.card.height * scale };
   // The cards' row as the lock puts it: above you (the face, the name, the line) and the foot.

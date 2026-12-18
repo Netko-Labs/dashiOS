@@ -16,7 +16,7 @@ function load(wallpaper: Record<string, unknown>) {
   return loadSettings(path);
 }
 
-test("a retired wallpaper, or a live shader, is Tidepool in the look Appearance is in", () => {
+test("a retired wallpaper, or a live shader, is Tidepool in either appearance", () => {
   for (const wallpaper of [
     { path: "dusk", mode: "fill" },
     { path: "mochi" },
@@ -28,7 +28,7 @@ test("a retired wallpaper, or a live shader, is Tidepool in the look Appearance 
   ]) {
     const { settings, problems } = load(wallpaper);
     expect(problems).toEqual([]);
-    expect(wallpaperRequest(settings.appearance.wallpaper, true)).toEqual({ path: expect.stringMatching(/\/tidepool-dark\.webp$/), mode: "fill" });
+    expect(wallpaperRequest(settings.appearance.wallpaper, true)).toEqual({ path: expect.stringMatching(/\/tidepool\.webp$/), mode: "fill" });
   }
 });
 
@@ -38,15 +38,23 @@ test("a person's photo and video stay; the rows Settings › Wallpaper writes ar
   expect(wallpaperRequest(photo.settings.appearance.wallpaper, false)).toEqual({ path: "/home/alexk/Pictures/lake.jpg", mode: "fit" });
   const video = load({ kind: "video", video: "/home/alexk/Videos/rain.mp4", pauseOnBattery: false });
   expect(wallpaperRequest(video.settings.appearance.wallpaper, false)).toEqual({ video: "/home/alexk/Videos/rain.mp4", mode: "fill" });
-  const rows = load({ path: "cloud-ferry", follow: false, look: "dark", lockScreen: false, daily: true, changedOn: "2026-12-02" });
-  expect(rows.problems).toEqual([]);
-  expect(rows.settings.appearance.wallpaper).toMatchObject({
-    path: "cloud-ferry",
-    follow: false,
-    look: "dark",
-    lockScreen: false,
-    daily: true,
-    changedOn: "2026-12-02",
-  });
-  expect(load({ look: "dusk", changedOn: "yesterday" }).problems).toHaveLength(2);
+});
+
+test("a retired look is ignored without disturbing a print, rotation or personal photo preferences", () => {
+  for (const look of ["dark", "light", "dusk"]) {
+    const rows = load({ path: "cloud-ferry", style: "live", follow: false, look, lockScreen: false, daily: true, changedOn: "2026-12-02" });
+    expect(rows.problems).toEqual([]);
+    const choice = rows.settings.appearance.wallpaper;
+    expect(choice).toEqual({
+      path: "cloud-ferry",
+      mode: "fill",
+      style: "live",
+      follow: false,
+      lockScreen: false,
+      daily: true,
+      changedOn: "2026-12-02",
+    });
+    for (const dark of [false, true]) expect(wallpaperRequest(choice, dark, "/p")).toEqual({ video: "/p/cloud-ferry.webm", mode: "fill" });
+  }
+  expect(load({ look: "dusk", changedOn: "yesterday" }).problems).toHaveLength(1);
 });

@@ -16,7 +16,6 @@
  * show comes back by itself.
  */
 
-import { useDark } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
 import { useCallback, useState, useSyncExternalStore } from "react";
 import { DeviceStore, useDevices } from "../../../control-center/devices.ts";
@@ -137,12 +136,11 @@ function MirrorRow({ monitors, store }: { monitors: readonly Monitor[]; store: S
   );
 }
 
-/** The picture the hero's screens show: the wallpaper in use, in the look showing now (a video's still picture under it). */
+/** The picture the hero's screens show: the wallpaper in use (a video's still picture under it). */
 function useWallpaperPicture(settings: SettingsStore): string {
   const { wallpaper } = useSettings(settings).data;
-  const dark = useDark();
-  const still = { path: wallpaper.path, mode: wallpaper.mode ?? DEFAULT_WALLPAPER_MODE, follow: wallpaper.follow, look: wallpaper.look };
-  return wallpaperStill(still, dark) ?? "";
+  const still = { path: wallpaper.path, mode: wallpaper.mode ?? DEFAULT_WALLPAPER_MODE };
+  return wallpaperStill(still) ?? "";
 }
 
 export function DisplaysPane({
