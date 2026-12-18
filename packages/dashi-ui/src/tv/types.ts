@@ -5,6 +5,7 @@ import type { AccessChoices, AccessSwitch } from "../sign-in/access.tsx";
 import type { Person } from "../sign-in/people.tsx";
 import type { PowerAction } from "../sign-in/power.tsx";
 import type { TvKey } from "./lib/types.ts";
+import type { TypingState } from "./lib/typing.ts";
 
 export type TvTileKind = "light" | "plug" | "scene" | "climate" | "weather" | "door" | "lock" | "motion" | "sensor";
 
@@ -161,6 +162,53 @@ export interface TvGridProps {
   /** The one with the ring; null while the ring is elsewhere. */
   at: number | null;
   onPress: (index: number) => void;
+}
+
+/** A button of a page or a question, by its words. */
+export interface TvChoice {
+  id: string;
+  words: string;
+}
+
+/** One thing on a page of its own (an app in Packages): its picture and what it is, what can be done with it, then the rest. */
+export interface TvDetailProps {
+  picture: (size: number) => ReactNode;
+  /** What it is, in a line or two. */
+  summary: string;
+  /** Under it: who made it. */
+  byline: string;
+  /** How it stands, or what is being done to it ("Installed for you", "Installing 42%"). */
+  status?: string | undefined;
+  /** How far along that is, 0 to 1, or null when nobody knows; without it no bar is drawn. */
+  progress?: number | null | undefined;
+  buttons: readonly TvChoice[];
+  /** The button with the ring. */
+  at: number;
+  onPress: (index: number) => void;
+  /** A few things about it, side by side ("Version", "3.0.21"). */
+  facts: readonly { label: string; value: string }[];
+  /** What is said about it at length; what doesn't fit is cut. */
+  body: readonly string[];
+}
+
+/** A question a page asks before it goes ahead, or something it has to say, in place of what it showed. */
+export interface TvQuestionProps {
+  question: string;
+  lines: readonly string[];
+  buttons: readonly TvChoice[];
+  at: number;
+  onPress: (index: number) => void;
+}
+
+/** Words typed with the remote on a page: what is typed, over the keys. */
+export interface TvTypingProps {
+  state: TypingState;
+  /** What the field says while nothing is typed. */
+  placeholder: string;
+  /** What the last key says ("Search"). */
+  submit: string;
+  /** A pointer on a key. */
+  onPress: (row: number, column: number) => void;
 }
 
 export interface TvPageProps {

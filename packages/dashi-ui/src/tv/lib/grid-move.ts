@@ -17,6 +17,13 @@ export function gridMove(at: number, direction: Direction, count: number, column
   return Math.floor(here / columns) < lastRow ? Math.min(here + columns, count - 1) : here;
 }
 
+/** One step of the ring along a row of `count` buttons: left and right, stopping at the ends. */
+export function rowMove(at: number, direction: Direction, count: number): number {
+  const here = Math.max(0, Math.min(at, count - 1));
+  if (direction === "left") return Math.max(0, here - 1);
+  return direction === "right" ? Math.min(Math.max(0, count - 1), here + 1) : here;
+}
+
 /**
  * The first row that shows, `shown` at once: `first` while the ring's row is among them, else moved the least that
  * brings it in, so the tiles stand still until the ring reaches an edge.

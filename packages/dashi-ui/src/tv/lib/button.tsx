@@ -1,4 +1,7 @@
-/** A button on the TV: a pill with a glyph and a word or two, as wide as a tile. A switch is one that is filled while on. */
+/**
+ * A button on the TV: a pill with a word or two, a glyph before them where it has one, as wide as a tile. A switch is
+ * one that is filled while on.
+ */
 
 import { Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
@@ -8,7 +11,7 @@ import { useTv } from "./unit.tsx";
 
 export interface TvButtonProps {
   testID: string;
-  glyph: string;
+  glyph?: string | undefined;
   words: string;
   /** A switch's state; undefined for what is not one. */
   on?: boolean | undefined;
@@ -42,7 +45,7 @@ export function TvButton({ testID, glyph, words, on, lit, colors, onPress }: TvB
         backgroundColor: on ? colors.ink : colors.button,
       }}
     >
-      <Svg markup={glyph} size={tv.system.glyph} color={ink} />
+      {glyph === undefined ? null : <Svg markup={glyph} size={tv.system.glyph} color={ink} />}
       <Text style={{ fontSize: type.body.size, fontWeight: WEIGHT.semibold, color: ink }}>{words}</Text>
       {lit ? <Ring radius={pill(height)} colors={colors} /> : null}
     </View>
