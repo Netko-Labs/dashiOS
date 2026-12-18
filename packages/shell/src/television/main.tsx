@@ -37,6 +37,7 @@ import { tvLock } from "./lib/lock.tsx";
 import { TV_PRINT_STYLE, TvMotion } from "./lib/motion.ts";
 import { chooseTvPin, type PromptPlace, tvSheet } from "./lib/prompts.tsx";
 import { tvScaleFor } from "./lib/scale.ts";
+import { preferScreenSound } from "./lib/sound-out.ts";
 import { TvSettings } from "./lib/settings.ts";
 import { Television } from "./lib/television.tsx";
 import { RemoteTouch } from "./lib/touch.ts";
@@ -126,6 +127,8 @@ installEntries(developmentRun);
 const sound = new SoundStore(soundBackendFor({ standIn: wifi.fake, watch: pipewire }));
 sound.open();
 services.add("sound outputs", () => sound.close());
+// A TV's sound comes out of the TV, not the computer's own speaker (D1733).
+services.add("sound from the screen", preferScreenSound(sound));
 const settings = new TvSettings({
   stores: { ...registryStores, settings: settingsStore },
   sound,
