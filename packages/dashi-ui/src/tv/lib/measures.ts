@@ -32,6 +32,10 @@ export const TV = {
   grid: { width: 164, picture: 96, pad: SPACE.m, gap: SPACE.inset, radius: RADIUS.inkCard },
   /** One thing's page (detail.tsx): its picture, how wide its progress is, and how wide a question's lines run. */
   detail: { picture: 112, bar: 240, question: 560 },
+  /** A month (month.tsx): a day's cell, today's disc, the dot under a day with something on it. Seven across. */
+  month: { cell: { width: 60, height: 46 }, gap: SPACE.m, disc: 32, dot: 5, radius: RADIUS.inkCardRow },
+  /** A list's row (list.tsx): two lines of words after a bar in the row's own colour. */
+  list: { pad: SPACE.s, gap: SPACE.m, bar: 4, radius: RADIUS.inkCardRow },
 } as const;
 
 /**
@@ -49,6 +53,9 @@ export const SHOWN = { tiles: 5, glances: 4, apps: 9, faces: 5 } as const;
 
 /** An app's grid: how many tiles across, the rows that show at once, and the lines a name may take. */
 export const GRID = { columns: 5, rows: 2, lines: 2 } as const;
+
+/** A list: the rows that show at once; the rest come as the ring reaches an edge. */
+export const LIST = { shown: 5 } as const;
 
 /** One thing's page: the lines its summary and what is said about it may take, and how many facts stand side by side. */
 export const DETAIL = { summary: 2, body: 4, facts: 4, lines: 5 } as const;

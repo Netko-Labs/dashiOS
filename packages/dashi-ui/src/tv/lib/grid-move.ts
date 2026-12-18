@@ -2,6 +2,9 @@
 
 import type { Direction } from "./types.ts";
 
+/** A week. */
+const DAYS_ACROSS = 7;
+
 /**
  * One step of the ring from tile `at` among `count`, `columns` across. It stops at the edges; Down from over the gap
  * a short last row leaves goes to that row's last tile.
@@ -23,6 +26,10 @@ export function rowMove(at: number, direction: Direction, count: number): number
   if (direction === "left") return Math.max(0, here - 1);
   return direction === "right" ? Math.min(Math.max(0, count - 1), here + 1) : here;
 }
+
+/** How many days a direction takes the ring on a month, seven across: a day sideways, a week up or down. */
+export const monthStep = (direction: Direction): number =>
+  direction === "left" ? -1 : direction === "right" ? 1 : direction === "up" ? -DAYS_ACROSS : DAYS_ACROSS;
 
 /**
  * The first row that shows, `shown` at once: `first` while the ring's row is among them, else moved the least that

@@ -1,6 +1,7 @@
 /** What the TV's screens are given (home.tsx, login.tsx, prompt.tsx, and an app's page.tsx and grid.tsx). They show and ask; what is done is the host's. */
 
 import type { ReactNode } from "react";
+import type { Day } from "../month-math.ts";
 import type { AccessChoices, AccessSwitch } from "../sign-in/access.tsx";
 import type { Person } from "../sign-in/people.tsx";
 import type { PowerAction } from "../sign-in/power.tsx";
@@ -197,6 +198,49 @@ export interface TvQuestionProps {
   lines: readonly string[];
   buttons: readonly TvChoice[];
   at: number;
+  onPress: (index: number) => void;
+}
+
+/** A month on a page (Calendar): its weeks, the ring on a day, and beside them what the app says about that day. */
+export interface TvMonthProps {
+  year: number;
+  /** 0 to 11. */
+  month: number;
+  /** Today, on an ink disc. */
+  today?: Day;
+  /** The day with the ring; null while the ring is elsewhere. */
+  chosen: Day | null;
+  /** 0 is Sunday, 1 Monday: the region's. */
+  firstWeekday?: number;
+  /** The region's locale, for the weekdays' letters and a day's spoken name. */
+  locale?: string;
+  /** Days with something on them (`dayKey`s), a dot under each. */
+  marked?: ReadonlySet<string>;
+  /** A pointer on a day. */
+  onPress: (day: Day) => void;
+  /** Beside the month: the chosen day's list. */
+  children?: ReactNode;
+}
+
+/** A row of a list: its name over a line about it, after a bar in its own colour (an event after its calendar's). */
+export interface TvListRow {
+  id: string;
+  name: string;
+  about: string;
+  /** The bar's colour; none without it. */
+  mark?: string;
+}
+
+export interface TvListProps {
+  /** Over the rows: what they are of. */
+  heading?: string;
+  rows: readonly TvListRow[];
+  /** The row with the ring; null for a list that is only read. */
+  at: number | null;
+  /** What it says with no rows, a line each. */
+  empty?: readonly string[];
+  /** A list that is only read keeps its last line for the rows that don't fit: what it says of them ("3 more"). */
+  more?: (count: number) => string;
   onPress: (index: number) => void;
 }
 
