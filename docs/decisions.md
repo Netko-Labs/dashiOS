@@ -15533,3 +15533,22 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   and leaves lit ones alone.
 - **Undo** `idle.wakeOnly = false` in `boot/look.ts`; drop `from` from
   `television.tsx`.
+
+### D1728. [smart-display] The media keys reach a player without playerctl
+
+- **Date** 2026-12-18, branch `spin/smart-display`. The remote's Play did
+  nothing to a film in Toasti. Chrome's own MPRIS player was on the session
+  bus (`org.mpris.MediaPlayer2.chromium.instance…`, `Playing`); the shell
+  sent media keys only through `playerctl`, which neither the TV's image nor
+  the Mac mini has.
+- **Choice** `system/lib/media.ts` keeps `playerctl` where it is installed,
+  and otherwise asks the bus itself with `busctl` (systemd's, always
+  there): the player that is playing, else the paused one, else the first,
+  gets `PlayPause`, `Play`, `Pause`, `Next` or `Previous`.
+- **Why** No new package to ship, and no second MPRIS client in the shell's
+  start: the keys service already runs tools, and a key is three short
+  calls.
+- **Cost** Without playerctl the "current" player is the one playing now,
+  not the one that played last.
+- **Undo** Make `pressMedia` return false without playerctl again, and have
+  `dashi` recommend `playerctl`.
