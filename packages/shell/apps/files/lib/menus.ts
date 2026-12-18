@@ -37,6 +37,7 @@ export function itemMenu({ store, ops, actions }: Deps, items: readonly FileItem
   }
   const writable = ops.writable;
   const fromList = state.found !== null || state.location.kind === "recents";
+  const into = only?.kind === "folder" ? only.path : null;
   return [
     { label: "Open", glyph: G.open, keys: KEYS.open, onPress: () => store.openSelection(), disabled: items.some((item) => !mayOpen(item).ok) },
     {
@@ -55,7 +56,10 @@ export function itemMenu({ store, ops, actions }: Deps, items: readonly FileItem
     MENU_SEPARATOR,
     { label: "Cut", glyph: G.cut, keys: KEYS.cut, onPress: () => ops.cut(items) },
     { label: "Copy", glyph: G.duplicate, keys: KEYS.copy, onPress: () => ops.copy(items) },
-    { label: "Paste", glyph: G.paste, keys: KEYS.paste, onPress: () => void ops.paste(), disabled: !writable },
+    // On one folder, Paste goes into it, as a drop on it does; on anything else, into the folder shown.
+    into
+      ? { label: "Paste", glyph: G.paste, keys: KEYS.paste, onPress: () => void ops.paste(into), disabled: !ops.writableInto(into) }
+      : { label: "Paste", glyph: G.paste, keys: KEYS.paste, onPress: () => void ops.paste(), disabled: !writable },
     MENU_SEPARATOR,
     { label: "Move to Trash", glyph: G.trash, keys: KEYS.trash, onPress: () => void ops.trash(items), destructive: true },
   ];
