@@ -9,6 +9,15 @@ use smithay::{
 
 use crate::state::Dashi;
 
+/// The primary button (the kernel's `BTN_LEFT`).
+const BTN_LEFT: u32 = 0x110;
+
+/// Whether `button` is the one that picks in the overview and works a window's lights and title
+/// bar: a right or middle press there does nothing (it never closes, minimizes or picks).
+pub(super) fn works_chrome(button: u32) -> bool {
+    button == BTN_LEFT
+}
+
 impl Dashi {
     pub(super) fn on_pointer_button<I: InputBackend>(&mut self, event: &I::PointerButtonEvent) {
         let Some(pointer) = self.seat.get_pointer() else {
@@ -29,6 +38,9 @@ impl Dashi {
         // A drag that started on the overview ends there, over the shell's row too.
         let overview_release = !pressed && self.overview_pressed();
         if self.overview_open() && (overview_release || !self.top_layer_at(at)) {
+            if !works_chrome(button) {
+                return;
+            }
             if pressed {
                 self.overview_press(at);
             } else {
@@ -42,6 +54,11 @@ impl Dashi {
         let free = pressed && !pointer.is_grabbed() && !self.pointer_locked();
         // A press on a title bar or a traffic light is the compositor's, not a client's.
         let on_decoration = free && self.decoration_at(at).is_some();
+        if on_decoration && !works_chrome(button) {
+            // Nor the client's: the lights and the bar are Dashi's. Its release goes too.
+            self.swallowed_buttons.push(button);
+            return;
+        }
         // So is a press on the resize border around a window Dashi frames.
         let on_border = free && !on_decoration && self.resize_edge_at(at).is_some();
         // A press in a window with a sheet on it brings the sheet forward and
@@ -120,5 +137,17 @@ impl Dashi {
             },
         );
         pointer.frame(self);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::works_chrome;
+
+    #[test]
+    fn only_the_primary_button_works_the_lights_and_the_overview() {
+        assert!(works_chrome(0x110), "left");
+        assert!(!works_chrome(0x111), "right");
+        assert!(!works_chrome(0x112), "middle");
     }
 }

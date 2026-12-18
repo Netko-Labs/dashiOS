@@ -14845,3 +14845,14 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   to main a no-op for these props.
 - **Cost** The branch drifts from main by one picked commit until Dashi moves.
 - **Undo** Revert the pick on `dashi-0.10`.
+
+### D1704. [app-clicks] Only the primary button works the lights, the title bar and Mission Control
+
+- **Date** 2026-12-17, branch `v10/app-clicks`.
+- **Choice** dashi-comp gives a window's lights and the bar it draws, and
+  Mission Control's picking, only `BTN_LEFT`; another button there (and its
+  release) is swallowed.
+- **Why** A right click on close must not close; in Mission Control it must
+  not pick a window. It is mechanism (which button presses a light), not policy.
+- **Cost** None known; a left-handed mouse is swapped by libinput before this.
+- **Undo** Remove `works_chrome` in `input/buttons.rs`.
