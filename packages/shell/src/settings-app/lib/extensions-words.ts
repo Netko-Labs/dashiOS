@@ -33,6 +33,7 @@ export const makerOf = (applet: Pick<InstalledApplet, "manifest" | "record">): s
 /** How it came: signed by its catalog, added by hand, or part of Dashi. */
 export function originWords(record: InstalledApplet["record"]): string {
   if (record.firstParty === true) return "part of Dashi";
+  if (record.source === "local" && record.authorKey) return "local update signed by its author";
   return record.source === "catalog" ? "signed by its catalog" : "added by hand";
 }
 

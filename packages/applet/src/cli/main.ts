@@ -9,6 +9,7 @@
  *                                  prepare the pull request to the catalog in a local checkout; never pushes
  *   dashi-applet keygen            a throwaway key pair for trying things (real keys: minisign -G)
  *   dashi-applet install FILE      install a package on this machine, unsigned, for testing
+ *   dashi-applet install --signed FILE   update a signed applet with the same author key
  *   dashi-applet check             validate applet.json
  */
 
@@ -21,9 +22,10 @@ import { sha256, unpack } from "../package.ts";
 import { generateKeys } from "../signing/minisign.ts";
 import { dev } from "./lib/dev.ts";
 import { packTo, publish, signatureNote } from "./lib/publish.ts";
+import { installSignedUpdate } from "./lib/signed-update.ts";
 import { templateFiles } from "./lib/templates.ts";
 
-const USAGE = "dashi-applet new NAME | dev [--vm] | pack [--sign KEY] | publish [--catalog DIR] [--sign KEY] | keygen | install FILE | check";
+const USAGE = "dashi-applet new NAME | dev [--vm] | pack [--sign KEY] | publish [--catalog DIR] [--sign KEY] | keygen | install [--signed] FILE | check";
 
 function create(name: string | undefined): number {
   if (!name || !/^[a-z][a-z0-9-]{0,40}$/.test(name)) {
@@ -72,12 +74,18 @@ function keygen(dir: string): number {
   return 0;
 }
 
-function install(file: string | undefined): number {
+function install(file: string | undefined, signed = false): number {
   if (!file || !existsSync(file)) {
     console.error("dashi-applet install: give a .dashi-applet file");
     return 1;
   }
   const bytes = new Uint8Array(readFileSync(file));
+  if (signed) {
+    const signature = readFileSync(`${file}.minisig`, "utf8");
+    const info = installSignedUpdate(appletsRoot(), bytes, signature);
+    console.log(`  ✓ ${info.id} ${info.version}, verified against the installed author key`);
+    return 0;
+  }
   const unpacked = unpack(bytes);
   if ("error" in unpacked) {
     console.error(`dashi-applet install: ${unpacked.error}`);
@@ -115,7 +123,7 @@ async function main(argv: readonly string[]): Promise<number> {
       case "keygen":
         return keygen(here);
       case "install":
-        return install(args[0]);
+        return args[0] === "--signed" ? install(args[1], true) : install(args[0]);
       case "check":
         return check(here);
       default:

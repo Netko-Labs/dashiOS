@@ -48,7 +48,7 @@ function askAgain(openOverlay: OpenOverlay) {
           manifest={applet.manifest}
           kind="again"
           granted={applet.record.consent.filter((name) => !names.includes(name))}
-          signed={applet.record.source === "catalog"}
+          signed={applet.record.source === "catalog" || !!applet.record.authorKey}
           icon={applet.manifest.icon ? join(applet.dir, applet.manifest.icon) : null}
           onAnswer={answer}
         />,

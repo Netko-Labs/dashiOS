@@ -18,6 +18,7 @@ import {
 } from "@dashi/applet";
 import { kindOf, ManagedExtensions } from "../src/applets/index.ts";
 import { bylineOf, reachRows, tilesWords } from "../src/settings-app/lib/extensions-words.ts";
+import { installedFrom } from "../src/shared/applet-store/merge.ts";
 
 const ASUS = {
   id: "dev.netko.asus-control",
@@ -134,6 +135,8 @@ test("the pane's words: kind and maker, where it came from, one row per permissi
   expect(kindOf(applet.manifest)).toBe("menu-bar");
   expect(bylineOf(applet, "menu-bar")).toContain("Alex Kim");
   expect(bylineOf(applet, "menu-bar")).toContain("signed by its catalog");
+  expect(bylineOf(installed({ source: "local", authorKey: "key" }), "menu-bar")).toContain("local update signed by its author");
+  expect(bylineOf(installed({ source: "local", authorKey: null }), "menu-bar")).toContain("added by hand");
   const rows = reachRows(applet);
   expect(rows.map((row) => [row.name, row.on])).toEqual([
     ["hardware.power", true],
@@ -145,4 +148,13 @@ test("the pane's words: kind and maker, where it came from, one row per permissi
   expect(rows.find((row) => row.name === "power.mode")?.detail).not.toContain("password");
   expect(tilesWords(["Lid light", "Fans", "CPU"], [true, false, true])).toEqual({ detail: "Lid light, CPU", count: "2 of 3" });
   expect(tilesWords(["Fans"], [])).toEqual({ detail: "None added", count: "0 of 1" });
+});
+
+test("local updates signed by the installed author stay pinned to the original catalog", () => {
+  const local = { source: "local", authorKey: "author", catalog: "https://original.invalid/index.json" } as const;
+  const first = "https://dashi.invalid/index.json";
+  expect(installedFrom(local, first)).toBe(local.catalog);
+  expect(installedFrom({ source: "local", authorKey: "author" }, first)).toBe(first);
+  expect(installedFrom({ ...local, authorKey: null }, first)).toBeNull();
+  expect(installedFrom({ source: "local" }, first)).toBeNull();
 });

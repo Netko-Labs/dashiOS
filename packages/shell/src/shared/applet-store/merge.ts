@@ -25,9 +25,11 @@ export interface CatalogLoad {
   problem: "offline" | "unsigned" | "invalid" | "no-key" | "other" | null;
 }
 
-/** The catalog an installed applet came from (its index address); null for one added by hand. Older records name none: Dashi's. */
-export function installedFrom(record: Pick<InstallRecord, "source" | "catalog">, dashiUrl: string): string | null {
-  return record.source === "local" ? null : (record.catalog ?? dashiUrl);
+/** A signed local upgrade keeps the previous catalog and key. An ordinary
+ * local install has neither. Older catalog installations default to Dashi. */
+export function installedFrom(record: Pick<InstallRecord, "source" | "catalog"> & Partial<Pick<InstallRecord, "authorKey">>, dashiUrl: string): string | null {
+  if (record.source === "local" && !record.authorKey) return null;
+  return record.catalog ?? dashiUrl;
 }
 
 /** One catalog's applets, as the store may show them; an applet left with no version it may serve is left out. */

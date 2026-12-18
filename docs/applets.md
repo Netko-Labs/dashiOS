@@ -545,6 +545,17 @@ so an applet without permissions that adds commands is asked too.
 
 ## The sandbox
 
+To install a local upgrade from the same author, use
+`dashi-applet install --signed FILE` with `FILE.minisig` next to it.
+The trusted comment must contain the package ID, version and SHA-256 as
+written by `pack --sign`. The CLI checks the installed author key and requires
+a newer version for this Dashi. It refuses a first install, an unsigned
+predecessor or a pulled package. The package file cannot supply a key, a
+catalog address or consent. The record marks a local update and retains
+the previous catalog for future updates and withdrawals. New permissions
+still require consent. The unsigned development command `install FILE`
+continues to start with no permissions or update catalog.
+
 Each installed applet lives in `~/.local/share/dashi/applets/<id>/` (the
 package's files and `install.json`) and keeps its own files in
 `~/.local/share/dashi/applet-data/<id>/`. The shell's launcher

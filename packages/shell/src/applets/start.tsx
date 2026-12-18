@@ -140,7 +140,7 @@ function consentAsker(openOverlay: OpenOverlay): (applet: InstalledApplet, updat
           manifest={applet.manifest}
           kind={update ? "update" : "allow"}
           granted={applet.record.consent}
-          signed={applet.record.source === "catalog"}
+          signed={applet.record.source === "catalog" || !!applet.record.authorKey}
           icon={applet.manifest.icon ? join(applet.dir, applet.manifest.icon) : null}
           onAnswer={answer}
         />,

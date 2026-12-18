@@ -29,10 +29,10 @@ import { permissionName } from "./permissions.ts";
 export interface InstallRecord {
   version: string;
   sha256: string;
-  /** The author key it was verified with; null for one installed from a local file (`dashi-applet install`). */
+  /** The author key it was verified with; null for an unsigned local file. */
   authorKey: string | null;
   source: "catalog" | "local";
-  /** The index.json address of the catalog it was installed from; absent means Dashi's own (or a local file). */
+  /** Its update catalog, retained across a locally supplied, author-signed upgrade. */
   catalog?: string;
   /** Permission names the person allowed. */
   consent: string[];
