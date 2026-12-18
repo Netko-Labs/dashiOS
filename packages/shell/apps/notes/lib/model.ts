@@ -27,18 +27,16 @@
 
 import type { NotesStore } from "../../../src/shared/notes/index.ts";
 import { plainError } from "./errors.ts";
+import { NotesFiling } from "./filing.ts";
 import { neighbor, type Source, step } from "./list.ts";
-import { NotesSaving } from "./saving.ts";
 import { fingerprint, SAVE_MS } from "./state.ts";
 
-export class NotesModel extends NotesSaving {
+export class NotesModel extends NotesFiling {
   constructor(store: NotesStore, saveMs: number = SAVE_MS) {
     super(store, saveMs);
     this.reload();
     this.select(this.rows()[0]?.id ?? null);
   }
-
-  // Looking
 
   // Looking
 
@@ -95,17 +93,23 @@ export class NotesModel extends NotesSaving {
 
   // Notes and folders
 
-  /** A new note in the open folder (the default folder from All Notes or a search). */
-  newNote(): void {
+  /** A new note in `into`, else the open folder (the default folder from All Notes or a search); a folder's New Note Here opens that folder unless All Notes shows it. */
+  newNote(into?: string): void {
     this.leave();
     // The note left is done with: an empty "Untitled" was just discarded, and the new note may take its very
     // name, which must open as a new note (its title taking the keyboard), not be taken for the one left (D310).
     this.set({ selected: null, draft: null });
     const { source } = this.state;
-    const folder = source.kind === "folder" ? source.name : "";
+    const folder = into ?? (source.kind === "folder" ? source.name : "");
+    const shows: Source =
+      source.kind === "all" || (source.kind === "folder" && source.name === folder)
+        ? source
+        : into !== undefined
+          ? { kind: "folder", name: folder }
+          : { kind: "all" };
     try {
       const note = this.store.create({ folder });
-      this.set({ source: source.kind === "trash" ? { kind: "all" } : source, query: "" });
+      this.set({ source: shows, query: "" });
       this.refresh();
       this.select(note.id, { focusTitle: true });
     } catch (error) {
@@ -165,48 +169,12 @@ export class NotesModel extends NotesSaving {
     this.drop(id, () => this.store.purge(id));
   }
 
-  emptyTrash(): void {
-    this.attempt(() => this.store.emptyTrash());
-    this.select(null);
-    this.refresh();
-  }
-
   togglePin(id: string | null = this.state.selected): void {
     const target = this.settle(id);
     const note = this.state.notes.find((each) => each.id === target);
     if (!target || !note) return;
     this.attempt(() => this.store.setPinned(target, !note.pinned));
     this.refresh();
-  }
-
-  moveTo(folder: string, id: string | null = this.state.selected): void {
-    const target = this.settle(id);
-    if (!target || this.isDeleted()) return;
-    const wasOpen = target === this.state.selected;
-    this.attempt(() => {
-      const next = this.store.move(target, folder);
-      this.refresh();
-      if (wasOpen) this.set({ selected: next });
-    });
-  }
-
-  createFolder(name: string): string | null {
-    return this.attempt(() => {
-      const made = this.store.createFolder(name);
-      this.refresh();
-      return made;
-    });
-  }
-
-  renameFolder(from: string, name: string): void {
-    this.flush();
-    this.attempt(() => {
-      const to = this.store.renameFolder(from, name);
-      const { source, selected } = this.state;
-      this.refresh();
-      const moved = selected?.startsWith(`${from}/`) ? `${to}/${selected.slice(from.length + 1)}` : selected;
-      this.set({ source: source.kind === "folder" && source.name === from ? { kind: "folder", name: to } : source, selected: moved });
-    });
   }
 
   deleteFolder(name: string): void {
@@ -245,16 +213,5 @@ export class NotesModel extends NotesSaving {
     this.flush();
     this.settleName();
     this.clearListeners();
-  }
-
-  /** Runs a store change that takes the open note out of the list, and moves on to its neighbor. */
-  protected drop(id: string, action: () => unknown): void {
-    const after = neighbor(this.rows(), id);
-    if (this.timer) clearTimeout(this.timer);
-    this.timer = null;
-    if (this.attempt(action) === null) return;
-    this.refresh();
-    this.set({ selected: null, draft: null });
-    this.select(after === id ? null : after);
   }
 }

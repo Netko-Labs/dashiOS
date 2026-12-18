@@ -3,7 +3,7 @@
  * and its title.
  */
 
-import { EditableText, type Palette, SPACE, useTextScale, useTextSize, WEIGHT } from "@dashi/ui";
+import { EditableText, type Palette, SPACE, useFieldMenu, useTextScale, useTextSize, WEIGHT } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { titleSize } from "../sizes.ts";
@@ -25,6 +25,7 @@ export function MetaLine({ text, colors }: { text: string; colors: Palette }) {
 
 /**
  * The title: it wraps as the body does (a hidden copy measures it), and Return hands the keyboard to the body. Its
+ * right click opens the kit's field menu (Cut, Copy, Paste, Select All, D1702). Its
  * words are SemiBold, as every title at 20 is (TY-2): a field has no weight of its own, so one run covers them (a
  * field's runs take no Inter Display yet, so the title is Inter SemiBold, as on a host without the display face).
  */
@@ -51,8 +52,9 @@ export function Title({
   // Text size reaches the title (TY-3, D1253).
   const size = titleSize(useTextSize());
   const height = Math.max(size + SPACE.inset, Math.ceil(measured) + SPACE.xs);
+  const edits = useFieldMenu("title", false);
   return (
-    <View style={{ position: "relative", flexShrink: 0, width: "100%", height }}>
+    <View style={{ position: "relative", flexShrink: 0, width: "100%", height }} onContextMenu={edits.onContextMenu}>
       <View
         testID="title-measure"
         onLayout={(bounds) => setMeasured(bounds.height)}
@@ -75,7 +77,11 @@ export function Title({
         autoFocus={autoFocus}
         onChangeText={(title) => (readOnly ? setRefused((n) => n + 1) : onChange(title.replace(/\n/g, " ")))}
         onKeyPress={(key) => key === "Escape" && onLeave()}
-        {...(onCaret ? { onSelectionChange: onCaret } : {})}
+        ref={edits.input}
+        onSelectionChange={(selection) => {
+          edits.onSelectionChange(selection);
+          onCaret?.();
+        }}
         style={{
           width: "100%",
           height,
@@ -83,6 +89,7 @@ export function Title({
           padding: 0,
         }}
       />
+      {edits.menu}
     </View>
   );
 }

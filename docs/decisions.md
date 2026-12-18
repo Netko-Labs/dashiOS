@@ -15004,6 +15004,110 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** None.
 - **Undo** `menuSpecs` in `packages/shell/apps/preview/lib/menus.ts`.
 
+### D1770. [notes-menus] Notes' right-click menus are the mockup's, a to g, with every place given one
+
+- **Date** 2026-12-18, branch `v10/notes-menus`.
+- **Choice** A note in the list, a deleted note, a folder, All Notes and the
+  list's empty space, Recently Deleted (its row and its list's empty space),
+  the note's text, a link and a checklist item each open the menu section 11
+  of the v10 menus mockup draws, rows, words, chords, lines and ticks as
+  drawn (`apps/notes/lib/context-menus.ts`). The default folder ("Notes")
+  gets the folder's menu with Rename Folder… and Delete Folder… dimmed, since
+  it can't be either. All Notes' New Note shows the note in All Notes; the
+  list's own makes it in the place the list shows. Sort By is dimmed in a
+  search (best match first). A right click on a row opens it, as the mockup
+  draws it chosen. The title's right click is the kit's field menu (D1702),
+  now exported from `@dashi/ui` as `useFieldMenu`.
+- **Why** The owner approved the drawing ("build notes as drawn", 18 Dec).
+- **Cost** A right click on another row leaves the note that was open (its
+  typing's Undo starts over), as a click does.
+- **Undo** `context-menus.ts`, `hooks/use-context-menus.ts`; the
+  `onContextMenu`s in `views/sidebar.tsx`, `views/rows.tsx`, `views/body.tsx`.
+
+### D1771. [notes-menus] Copy gives the words as they read; Copy as Markdown gives the source
+
+- **Date** 2026-12-18, branch `v10/notes-menus`.
+- **Choice** In the note, Copy and Cut (the text menu's rows, Edit's, ❖C and
+  ❖X) put the selected words on the clipboard as the page draws them: a
+  heading without its `#`, a link's words without its address, a box for a
+  checklist's `- [ ]`, a bullet's dot, a table's rows and a rule as typed
+  (`reading.ts` `asItReads`). Copy as Markdown gives the selection's source,
+  from its first line's marker, as D244 did for Copy; with nothing selected,
+  the whole note's file. On a note in the list it is the whole note; a
+  deleted note's Copy is its title and words as they read. Cut takes the
+  words out only once the clipboard says it has them, and only from where
+  they were. This replaces D244's Copy and Cut half; its Paste stands.
+- **Why** The mockup's caption, approved: "Copy as Markdown copies the
+  note's own text, marks and all, where Copy gives the words as they read",
+  and its Copy row shows ❖C, so the key and the row must do the same. Cut
+  before the write was the roast's third (`everyday.md`, Notes).
+- **Cost** Cut and Paste inside a note lose its marks; Copy as Markdown keeps
+  them.
+- **Undo** `lib/note-clipboard.ts` (`selected` back to `model.selectedSource`).
+
+### D1772. [notes-menus] Sort By is kept for each place in the notes' sidecar
+
+- **Date** 2026-12-18, branch `v10/notes-menus`.
+- **Choice** All Notes and each folder list their notes by Date Edited (the
+  default), Date Created or Title, pinned ones first in each; the choice is
+  kept in `.dashi-notes.json` beside the pinned notes (`orders`: `all`, and
+  `folders` by name), so another window, or the next start, lists them the
+  same. A renamed folder keeps its order. Title sorts as people read
+  numbers ("Note 2" before "Note 10"), ties by date edited.
+- **Why** The brief: remember it per folder the way Notes keeps its other
+  view state, which is the sidecar.
+- **Cost** A deleted folder's entry stays; a new folder of the same name
+  takes it.
+- **Undo** `src/shared/notes/order.ts`, `lib/sidecar.ts` (`orders`),
+  `list.ts` `visibleRows`.
+
+### D1773. [notes-menus] Moving a note and renaming a folder go on Undo; Delete All counts its notes by id
+
+- **Date** 2026-12-18, branch `v10/notes-menus`.
+- **Choice** Move to (the menus, the toolbar's Move, the Note menu) pushes
+  "Move Note" and Rename Folder… pushes "Rename Folder" on Notes' Undo, as
+  Delete Note does; Undo moves it back or gives the name back, Redo does it
+  again (`lib/filing.ts`). Delete All Recently Deleted… (the menu's, the
+  toolbar's, File's) asks with the count of the notes it names by id, and
+  deletes only those still there: one deleted after it asked stays, as Delete
+  Forever's fix did (PR #8).
+- **Why** The brief, and the roast's sixth.
+- **Cost** None.
+- **Undo** `lib/filing.ts`; `views/sheets.tsx` (`empty-trash` `ids`).
+
+### D1774. [notes-menus] A right click in a field says where in its text (mirin's `fieldMenus`)
+
+- **Date** 2026-12-18, branch `v10/notes-menus`; mirin `v10-notes-menus`.
+- **Choice** mirin's `TextInput` takes `onContextMenu`: a right press in the
+  field says the offset nearest the pointer (where a click would put the
+  caret, which stays), before any `onContextMenu` view around it. The host
+  says `fieldMenus` in its protocol line; an older one is not told of it,
+  and the right press goes to the page around the field, where Notes takes
+  the caret's place instead. Notes reads the offset to put a link's or a
+  checklist item's rows first.
+- **Why** The mockup's g: the rows depend on what is under the pointer, and
+  only the host knows which letter that is. A library gap is fixed in mirin
+  (Part A).
+- **Cost** None.
+- **Undo** mirin `crates/mirin-metal/src/selection.rs` `field_menu`,
+  `input.rs`; Dashi `views/body.tsx` `menuProps`.
+
+### D1775. [notes-menus] The text menu's small calls
+
+- **Date** 2026-12-18, branch `v10/notes-menus`.
+- **Choice** Undo and Redo say only "Undo" and "Redo", as drawn (Edit's rows
+  still name the step). Mark as Done is ticked on a done item and choosing it
+  takes the tick back, so no new words are needed. Edit Link selects the
+  address in the note, its source showing, to type over. Show in Files asks
+  Dashi's Files through `org.freedesktop.FileManager1` (`gdbus`): a note
+  chosen in its folder's window, a folder opened; without `gdbus`, the
+  folder opens with `gio`. Copy Path gives the folder's full path.
+- **Why** The mockup draws these rows without saying the rest; these keep its
+  words.
+- **Cost** None.
+- **Undo** `context-menus.ts`, `hooks/use-context-menus.ts`, `main.tsx`
+  `showInFiles`.
+
 ### D1733. [menu-kit] The compositor reports a right press on the bare desktop
 
 - **Date** 2026-12-18, branch `v10/menu-kit`.

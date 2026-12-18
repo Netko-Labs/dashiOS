@@ -37,5 +37,14 @@ export interface Snapshot {
   deleted: DeletedNote[];
 }
 
+/** How a place lists its notes, pinned ones first in each (Sort By). */
+export type NoteOrder = "edited" | "created" | "title";
+
+/** Each place's Sort By: All Notes', and each folder's by name ("" the default folder). */
+export interface Orders {
+  all?: NoteOrder;
+  folders: Record<string, NoteOrder>;
+}
+
 /** Why the store refused something the person or an agent asked for. */
 export class NotesError extends Error {}
