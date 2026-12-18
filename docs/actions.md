@@ -1384,7 +1384,7 @@ restarts"), `test/agents-mcp-relay.test.ts` (the bridge connecting again).
 
 ## The keymap
 
-For the G14, open Settings › Keyboard to choose what the ROG, lighting and
+For the G14, open Settings › Keyboard to choose what the ROG, lighting, volume and
 microphone keys open or restore their usual actions. To assign any launcher
 command, use Set shortcut on the command, press the key and review the
 existing binding before pressing Return. The allowlist includes the four

@@ -336,6 +336,7 @@ packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/glass
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/icons
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/inks
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/io
+packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/links
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/locale
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/logind
 packages/shell/bin/dashi-settings-preview.tsx	packages/shell/src/shared/machine

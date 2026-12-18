@@ -1,10 +1,12 @@
 /** Quick choices and reset share the launcher's keys. Only settings and the
  * launcher write them. Neither an applet nor a portable profile can do so. */
 import { PopUpButton } from "@dashi/ui";
-import { KERNEL_KEYSYMS, type Laptop, useLaptop } from "../../../laptop/index.ts";
+import { KERNEL_KEYSYMS } from "../../../laptop/keysyms.ts";
+import type { Laptop } from "../../../laptop/start.ts";
+import { useLaptop } from "../../../laptop/store.ts";
 import { SPECIAL_KEYS } from "../../../launcher/person-keys.ts";
 import { Caption, Group } from "../../../shared/cards/index.ts";
-import { openAppletLink } from "../../../shared/links/index.ts";
+import { openAppletLink } from "../../../shared/links/applet-link.ts";
 import { useSettings } from "../../hooks.ts";
 import type { SettingsStore } from "../../store.ts";
 import { Row as Item } from "../row.tsx";
@@ -25,13 +27,18 @@ const QUICK = [
 export function LaptopShortcuts({ laptop, settings }: { laptop: Laptop; settings: SettingsStore }) {
   const machine = useLaptop(laptop.store);
   const keys = useSettings(settings).data.launcher.keys ?? {};
-  const rows = KEYS.flatMap((row) => {
+  const rows: Array<{ label: string; role: string; standard: string; when: string }> = KEYS.flatMap((row) => {
     const key = machine.hotkeys?.[row.role];
     const when = key ? KERNEL_KEYSYMS[key] : undefined;
     if (!when || !Object.hasOwn(SPECIAL_KEYS, when)) return [];
     return [{ ...row, when }];
   });
   if (!rows.length) return null;
+  if (machine.model === "GA403WR")
+    rows.push(
+      { label: "Volume down key", role: "volumeDown", when: "XF86AudioLowerVolume", standard: "Turn volume down" },
+      { label: "Volume up key", role: "volumeUp", when: "XF86AudioRaiseVolume", standard: "Turn volume up" },
+    );
   const save = (when: string, address: string) => {
     const next = { ...keys };
     if (address) next[when] = address;
@@ -45,7 +52,7 @@ export function LaptopShortcuts({ laptop, settings }: { laptop: Laptop; settings
         {rows.map((row) => {
           const current = keys[row.when] ?? "";
           const custom = current && !QUICK.some((item) => item.value === current);
-          const choices = QUICK.filter((item) => !Object.entries(keys).some(([k, v]) => v === item.value && k !== row.when));
+          const choices = QUICK.filter((item) => item.value === current || !Object.entries(keys).some(([k, v]) => v === item.value && k !== row.when));
           const options = [{ value: "", label: row.standard }, ...choices, ...(custom ? [{ value: current, label: "Launcher shortcut" }] : [])];
           return (
             <Item label={row.label} key={row.role}>
