@@ -104,6 +104,9 @@ fn connector_connected(
             .single_renderer(&device.render_node.unwrap_or(primary_gpu))
             .ok()?;
         let planes = device.manager.device().planes(&crtc).ok();
+        let driver = smithay::reexports::drm::Device::get_driver(device.manager.device())
+            .map(|driver| driver.name)
+            .unwrap_or_default();
         let scanout = device
             .manager
             .initialize_output::<_, render::DashiElement<UdevRenderer<'_>>>(
@@ -131,7 +134,7 @@ fn connector_connected(
                 scanout,
                 global,
                 flip: flip::Flip::default(),
-                planes: Default::default(),
+                planes: super::planes::Planes::for_driver(&driver),
                 scheduled: None,
                 asleep: false,
                 quiet: Default::default(),

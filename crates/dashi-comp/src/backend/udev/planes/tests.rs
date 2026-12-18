@@ -163,3 +163,26 @@ fn a_reset_screen_tries_every_plane() {
     assert_eq!(planes.flags(ms(10), || 1), FrameFlags::DEFAULT);
     assert!(planes.taken(ms(10)).is_some());
 }
+
+#[test]
+fn apples_display_never_takes_a_client_buffer() {
+    let apple = std::ffi::OsStr::new("apple");
+    let mut planes = Planes::for_driver(apple);
+    assert_eq!(
+        planes.flags(ms(0), || 1),
+        FrameFlags::ALLOW_CURSOR_PLANE_SCANOUT
+    );
+    planes.clear();
+    assert_eq!(
+        planes.flags(ms(8), || 1),
+        FrameFlags::ALLOW_CURSOR_PLANE_SCANOUT
+    );
+    planes.refused(ms(16), CURSOR, 1);
+    assert_eq!(planes.flags(ms(24), || 1), FrameFlags::empty());
+    assert_eq!(
+        planes.flags(ms(60_000), || 2),
+        FrameFlags::ALLOW_CURSOR_PLANE_SCANOUT
+    );
+    let mut amd = Planes::for_driver(std::ffi::OsStr::new("amdgpu"));
+    assert_eq!(amd.flags(ms(0), || 1), FrameFlags::DEFAULT);
+}

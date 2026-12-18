@@ -15675,3 +15675,27 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Undo** Take `Says::Voice` out of `bluez.rs` (and `voice.rs`, `opus.rs`,
   `listeners.rs`); drop `microphone` from dashi-voice's `Listen` and
   `audio/remote.rs`.
+
+### D1750. [smart-display] On Apple's display, no window's buffer goes on a plane
+
+- **Date** 2026-12-18, branch `spin/smart-display`. On the Mac mini's TV
+  (HDMI, 1080p at 144 Hz), opening Packages showed the app and the picture
+  before it at once: the screen in vertical bands, each tinted (red, none,
+  blue), with torn lines of both frames interleaved. The display's state then
+  had two full-screen layers on the CRTC: dashi-comp's own picture (AR30) on
+  one plane and the app's buffer (AR24, linear) on another above it. On a TV
+  every app fills the screen, so smithay put each app's buffer on a plane of
+  its own. Nothing failed in the log; the commit was taken, and DCP mixed the
+  two badly. (D1750 leaves room for the voice work's D1732 onward.)
+- **Choice** A screen on the `apple` DRM driver never takes a client buffer
+  on a plane: `Planes::for_driver` caps its level at "the cursor plane only"
+  (Apple's display has none), so the GPU draws one picture and the display
+  shows one layer. Other drivers keep every plane.
+- **Why** One layer is what the display shows correctly; the cost of drawing
+  a 1080p picture on the M2 Pro's GPU is a few milliseconds a frame. A
+  quirk by driver keeps it a mechanism, not a policy.
+- **Cost** A film or an app no longer skips the GPU's copy on the Mac; a
+  little more power while one plays.
+- **Undo** Remove the cap in `crates/dashi-comp/src/backend/udev/planes.rs`
+  once apple-drm mixes planes correctly (try a full-screen app on a TV over
+  the home, and a film).

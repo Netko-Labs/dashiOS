@@ -50,6 +50,15 @@ impl Level {
         }
     }
 
+    /// This level, or `most` where `most` allows fewer planes.
+    fn at_most(self, most: Self) -> Self {
+        match (self, most) {
+            (Self::None, _) | (_, Self::None) => Self::None,
+            (Self::Cursor, _) | (_, Self::Cursor) => Self::Cursor,
+            (Self::All, Self::All) => Self::All,
+        }
+    }
+
     pub(super) fn describe(self) -> &'static str {
         match self {
             Self::All => "every plane",
@@ -157,9 +166,27 @@ pub(super) struct Recovered {
 pub(super) struct Planes {
     level: Level,
     episode: Option<Episode>,
+    /// The most this screen's display ever takes, whatever `level` says.
+    most: Level,
 }
 
 impl Planes {
+    /// A screen on a display driven by `driver`. Apple's display (apple-drm)
+    /// mixed a full-screen window's buffer on an overlay with the picture under
+    /// it, in tinted bands and torn lines, so there no client buffer goes on a
+    /// plane: the GPU draws one picture (decisions.md D1750).
+    pub(super) fn for_driver(driver: &std::ffi::OsStr) -> Self {
+        let most = if driver == "apple" {
+            Level::Cursor
+        } else {
+            Level::All
+        };
+        Self {
+            most,
+            ..Self::default()
+        }
+    }
+
     /// The planes the frame drawn `now` may use; `scene` is asked only during a fallback.
     pub(super) fn flags(&mut self, now: Duration, scene: impl FnOnce() -> u64) -> FrameFlags {
         if let Some(episode) = self.episode.as_mut()
@@ -171,7 +198,7 @@ impl Planes {
                 episode.retrying = true;
             }
         }
-        self.level.flags()
+        self.level.at_most(self.most).flags()
     }
 
     /// The frame drawn `now`, which used `used`, was refused; `scene` is the windows then.
