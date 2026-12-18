@@ -1,4 +1,5 @@
 export { NotificationArea, type NotificationAreaProps } from "./area.tsx";
+export { BannerMore } from "./banner-more.tsx";
 export { bannerNeeds } from "./floor.ts";
 export { focusWindow, keepFocusSchedule, windowEnd } from "./focus-schedule.ts";
 export { type Notifications, startNotifications } from "./service.ts";
@@ -21,7 +22,7 @@ export {
   type ShowAs,
   withAppChoice,
 } from "./settings.ts";
-export { BANNER_NAMESPACE, BannerStack } from "./stack.tsx";
+export { BANNER_NAMESPACE, type BannerMoreAt, BannerStack } from "./stack.tsx";
 export { NotificationStore, SHELL_SENDER } from "./store.ts";
 export { clean, plainBody } from "./text.ts";
 export {

@@ -54,7 +54,8 @@ test("Show Desktop hides each app on screen once, and leaves the minimized, hidd
   const compositor = { windows: async () => windows, hide: async ({ window: id }: { window: number }) => void hidden.push(id) };
   const needs = {
     compositor: compositor as never,
-    menus: () => ({ controller: { editWidgets: async (output?: string) => void opened.push(`widgets:${output}`) } }) as never,
+    menus: () =>
+      ({ controller: { openPopover: async (popover: { kind: string }, output?: string) => void opened.push(`${popover.kind}:${output}`) } }) as never,
     live: () => ({ isHeld: () => false, hold: (on: boolean) => void held.push(on) }) as never,
     openSettings: (pane: string) => void opened.push(pane),
   };
@@ -62,7 +63,7 @@ test("Show Desktop hides each app on screen once, and leaves the minimized, hidd
     await runDesktopAction(action, needs, "eDP-1");
   }
   expect(hidden).toEqual([1, 5]);
-  expect(opened).toEqual(["wallpaper", "displays", "widgets:eDP-1"]);
+  expect(opened).toEqual(["wallpaper", "displays", "notification-center:eDP-1"]);
   expect(held).toEqual([true]);
 });
 
@@ -75,10 +76,10 @@ test("a desktop press opens the menu on its screen, under the bar", () => {
     },
   };
   const opened: unknown[] = [];
-  const menus = { controller: { openDesktopMenu: async (...args: unknown[]) => void opened.push(args) } } as unknown as Menus;
+  const menus = { controller: { openPopover: async (...args: unknown[]) => void opened.push(args) } } as unknown as Menus;
   listenDesktopPress(compositor as never, menus, () => 30);
   heard[0]?.({ event: "desktop-press", output: "eDP-1", x: 640, y: 400 } as CompositorEvent);
-  expect(opened).toEqual([[640, 370, "eDP-1"]]);
+  expect(opened).toEqual([[{ kind: "desktop-menu", x: 640, y: 370 }, "eDP-1", "Desktop"]]);
 });
 
 test("the menu draws the approved rows at the point; a click on a row closes it, then runs", async () => {

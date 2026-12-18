@@ -122,6 +122,8 @@ export type Popover =
   | { kind: "notification-center"; editing?: true }
   /** The desktop's menu at `x`, `y` on the popover's surface (a right press on the bare wallpaper; desktop-menu.tsx), drawn by its owner. */
   | { kind: "desktop-menu"; x: number; y: number }
+  /** A banner's More menu (notifications/banner-more.tsx): its right edge `right` from the screen's, its top at `y`. */
+  | { kind: "banner-more"; id: number; right: number; y: number }
   /** Keep Awake's menu under its bean (keepawake/panel.tsx), its right edge at `right` (screen points). */
   | { kind: "keep-awake"; right: number }
   /** The agents' panel under their mark (agents-panel/agents-panel.tsx), its right edge at `right`; `focus` is the run it opened on. */

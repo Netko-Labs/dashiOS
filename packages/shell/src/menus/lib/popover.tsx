@@ -11,7 +11,7 @@ import { type AppMenuStore, useAppMenus } from "../../app-menus/index.ts";
 import { BatteryPopover, type BatteryPopoverSources } from "../../battery/index.ts";
 import { ControlCenterPanel, type ControlCenterProps } from "../../control-center/index.ts";
 import type { DockMenuAction } from "../../dock/types.ts";
-import { NotificationArea, type NotificationStore } from "../../notifications/index.ts";
+import { BannerMore, NotificationArea, type NotificationStore } from "../../notifications/index.ts";
 import { barHeightNow, DOCK, DOCK_HEIGHT, MENU_BAR_HEIGHT } from "../../theme.ts";
 import { openerOf, widgetHub } from "../../widgets/index.ts";
 import { type MenuController, useMenus } from "../controller.ts";
@@ -234,7 +234,6 @@ export function PopoverRoot({
   const close = () => controller.close();
   // Esc: back to the bar when the keyboard came from it (bar-keys.ts), else closed.
   const back = () => controller.back();
-  const fromBar = bar !== undefined;
   const area = { store: notifications, dockInset: dockInset(output), screenWidth: width, onClose: close, onEscape: back, hub: widgetHub(), openerOf };
   // The app took down the menu that is open (it quit, or changed its menus): close it.
   const vanished = popover?.kind === "menu" && popover.id.startsWith("app:") && entries.length === 0;
@@ -265,7 +264,7 @@ export function PopoverRoot({
           popover={popover}
           entries={entries}
           room={room}
-          fromKeys={fromBar}
+          fromKeys={bar !== undefined}
           controller={controller}
           onChoose={(action) => onChoose(action, appName ?? "Desktop")}
           onDockChoose={onDockChoose}
@@ -288,6 +287,7 @@ export function PopoverRoot({
       {popover?.kind === "battery" && battery && <BatteryPopover sources={battery} right={popover.right} screenWidth={width} close={close} onEscape={back} />}
       <OwnedPanel popover={popover} owned={owned} room={room} close={close} back={back} />
       {popover?.kind === "notification-center" && <NotificationArea {...area} startEditing={popover.editing === true} />}
+      {popover?.kind === "banner-more" && <BannerMore store={notifications} at={popover} width={room.width} onClose={close} />}
     </View>
   );
 }

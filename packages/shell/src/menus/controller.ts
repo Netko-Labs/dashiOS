@@ -248,11 +248,9 @@ export class MenuController extends PopoverHost {
     return this.show(popover, appName, output);
   }
 
-  /** A right press on the bare desktop of `output` (IPC `desktop-press`): its menu at `x`, `y` on the popover's surface. */
-  openDesktopMenu = (x: number, y: number, output?: string): Promise<void> => this.show({ kind: "desktop-menu", x, y }, "Desktop", output);
-
-  /** The desktop menu's Edit Widgets: the notification area, its widgets in edit. */
-  editWidgets = (output?: string): Promise<void> => this.show({ kind: "notification-center", editing: true }, "Desktop", output);
+  /** Opens `popover` on `output` (the desktop's menu, a banner's More, the area in edit); the bar keeps its app's name unless `appName` names one. */
+  openPopover = (popover: Popover, output?: string, appName = this.bars.get(output ?? "")?.appName ?? "Desktop"): Promise<void> =>
+    this.show(popover, appName, output);
 
   /** Control Center's battery row: the battery panel takes Control Center's place. */
   showBatteryFromControlCenter(): void {

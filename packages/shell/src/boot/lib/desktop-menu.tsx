@@ -57,7 +57,7 @@ export async function runDesktopAction(action: DesktopMenuAction, needs: Desktop
     case "displays":
       return needs.openSettings("displays");
     case "widgets":
-      return needs.menus().controller.editWidgets(output);
+      return needs.menus().controller.openPopover({ kind: "notification-center", editing: true }, output, "Desktop");
     case "pause-wallpaper": {
       const live = needs.live();
       return live?.hold(!live.isHeld());
@@ -93,6 +93,7 @@ export function desktopMenuPanel(needs: DesktopMenuNeeds) {
 export function listenDesktopPress(compositor: Compositor | null, menus: Menus, barHeight: () => number): () => void {
   if (!compositor) return () => {};
   return compositor.on((event) => {
-    if (event.event === "desktop-press") void menus.controller.openDesktopMenu(event.x, Math.max(0, event.y - barHeight()), event.output);
+    if (event.event === "desktop-press")
+      void menus.controller.openPopover({ kind: "desktop-menu", x: event.x, y: Math.max(0, event.y - barHeight()) }, event.output, "Desktop");
   });
 }

@@ -10,7 +10,7 @@
  */
 
 import { Button, CLOSE, GlyphButton, RADIUS, SPACE, useSolidTwin } from "@dashi/ui";
-import { View } from "@mirinjs/metal";
+import { type Bounds, View } from "@mirinjs/metal";
 import { useMemo, useState } from "react";
 import { Card, cardColours, Lab, Meta, Title, type WidgetEnv, Words } from "../../widgets/index.ts";
 import { ellipsize } from "../text.ts";
@@ -18,6 +18,7 @@ import type { HistoryEntry } from "../types.ts";
 import { NOTE_CARD, NOTE_PICTURE, NoteGlyph, NoteThumb } from "./card.tsx";
 import { appLabel, relativeTime } from "./group.ts";
 import { notificationIcon, pictureOf } from "./icon.ts";
+import { splitActions } from "./more.tsx";
 import { offersReply, Reply } from "./reply.tsx";
 
 /** The note's width in the area's column. */
@@ -35,11 +36,13 @@ export interface PaperNoteProps {
   onAction: (key: string) => void;
   onReply: (text: string) => void;
   onMore?: () => void;
+  /** More, past three actions (more.tsx): its menu hangs from the button at `button`. */
+  onActions?: (button: Bounds) => void;
   /** The ✕: this notification, or with `more` its whole group. */
   onDismiss: () => void;
 }
 
-export function PaperNote({ entry, env, more, now, hidden, onOpen, onAction, onReply, onMore, onDismiss }: PaperNoteProps) {
+export function PaperNote({ entry, env, more, now, hidden, onOpen, onAction, onActions, onReply, onMore, onDismiss }: PaperNoteProps) {
   const [hovered, setHovered] = useState(false);
   const icon = useMemo(
     () => notificationIcon({ imagePath: "", appIcon: entry.appIcon, desktopEntry: entry.desktopEntry }),
@@ -62,7 +65,7 @@ export function PaperNote({ entry, env, more, now, hidden, onOpen, onAction, onR
           <NoteGlyph source={icon} quiet={entry.quiet === true} />
           <View style={{ flex: 1, flexDirection: "column" }}>
             <NoteHead entry={entry} more={more} now={now} hovered={hovered} {...(onMore ? { onMore } : {})} onDismiss={onDismiss} />
-            <NoteWords entry={entry} hidden={hidden} onAction={onAction} onReply={onReply} />
+            <NoteWords entry={entry} hidden={hidden} onAction={onAction} {...(onActions ? { onActions } : {})} onReply={onReply} />
           </View>
         </View>
       </Card>
@@ -106,8 +109,8 @@ function NoteHead({
 }
 
 /** The title and body (beside its picture), its actions, and its reply field. */
-function NoteWords({ entry, hidden, onAction, onReply }: Pick<PaperNoteProps, "entry" | "hidden" | "onAction" | "onReply">) {
-  const actions = entry.closed ? [] : entry.actions.filter((action) => action.key !== "default" && action.key !== "inline-reply").slice(0, 3);
+function NoteWords({ entry, hidden, onAction, onActions, onReply }: Pick<PaperNoteProps, "entry" | "hidden" | "onAction" | "onActions" | "onReply">) {
+  const { buttons: actions, more } = entry.closed ? { buttons: [], more: [] } : splitActions(entry);
   const picture = hidden ? null : pictureOf(entry);
   const words = (
     <View style={{ flex: 1, flexDirection: "column" }}>
@@ -137,6 +140,9 @@ function NoteWords({ entry, hidden, onAction, onReply }: Pick<PaperNoteProps, "e
               testID={`nc-action:${entry.id}:${action.key}`}
             />
           ))}
+          {more.length > 0 && onActions ? (
+            <Button label="More" look="inks" menu onPress={(button) => button && onActions(button)} testID={`nc-more-actions:${entry.id}`} />
+          ) : null}
         </View>
       ) : null}
       {offersReply(entry) && !entry.closed && !hidden ? (

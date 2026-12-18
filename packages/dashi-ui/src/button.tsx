@@ -12,10 +12,11 @@
  * button is dimmed (UI-4, button-look.ts).
  */
 
-import { Text, View } from "@mirinjs/metal";
+import { Svg, Text, View } from "@mirinjs/metal";
 import { buttonLook } from "./button-look.ts";
 import { BUTTON, type ButtonProps } from "./button-measures.ts";
 import { useControlState } from "./control-state.tsx";
+import { CHEVRON_DOWN } from "./glyphs.ts";
 import { useControlColors } from "./panel/index.ts";
 import { Shortcut } from "./shortcut.tsx";
 import { CLEAR, pill, RADIUS, SPACE, useColors, useTextScale, WEIGHT } from "./theme/index.ts";
@@ -41,6 +42,7 @@ function WindowButton({
   focusable = true,
   accessibilityLabel,
   keys,
+  menu,
 }: ButtonProps) {
   const colors = useColors();
   const state = useControlState({ disabled, focused });
@@ -57,7 +59,7 @@ function WindowButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: disabled === true }}
-      onPress={disabled ? undefined : onPress}
+      onPress={disabled ? undefined : (event) => onPress(event.bounds)}
       onPointer={state.onPointer}
       style={{
         // Never narrower than its words: a short row (a toolbar at 1024 pt) gives way elsewhere, never "To…".
@@ -89,6 +91,7 @@ function WindowButton({
         {label}
       </Text>
       {keys && <Shortcut keys={keys} color={look.ink} size={type.caption.size} />}
+      {menu && <Svg markup={CHEVRON_DOWN} size={at(m.glyph)} color={look.ink} />}
     </View>
   );
 }
@@ -124,7 +127,7 @@ function PanelButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: disabled === true }}
-      onPress={disabled ? undefined : onPress}
+      onPress={disabled ? undefined : (event) => onPress(event.bounds)}
       onPointer={state.onPointer}
       style={{
         ...(fill ? { flex: 1 } : { minWidth: small ? 0 : m.least }),

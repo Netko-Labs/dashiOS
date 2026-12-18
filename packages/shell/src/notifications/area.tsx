@@ -5,7 +5,7 @@
  * then "9 more" with the apps it holds), how long they are kept, then the person's widgets, and "Edit widgets".
  */
 
-import { Button, Frosted, glyphs, SPACE } from "@dashi/ui";
+import { Button, Frosted, glyphs, moreMenuOrigin, SPACE } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
 import { useState } from "react";
 import { KeyCatcher } from "../overlay.tsx";
@@ -27,6 +27,7 @@ import {
 } from "../widgets/index.ts";
 import { AREA, AREA_GLOW, COLUMN_RIGHT } from "./lib/area.ts";
 import { AreaFoot, AreaHeader, AreaNotes } from "./lib/area-notes.tsx";
+import { ActionsMore } from "./lib/more.tsx";
 import { type AreaPlace, areaBottom, galleryPlace } from "./lib/place.ts";
 
 export interface NotificationAreaProps extends AreaPlace {
@@ -48,6 +49,8 @@ export function NotificationArea({
   startEditing = false,
 }: NotificationAreaProps) {
   const [editing, setEditing] = useState(startEditing);
+  // A note's More menu, open: drawn over the list, which would clip it.
+  const [more, setMore] = useState<{ id: number; x: number; y: number } | null>(null);
   const now = useMinuteClock().getTime();
   const placements = usePlacements(hub);
   const session = useEditSession(hub, placements, () => done());
@@ -65,7 +68,7 @@ export function NotificationArea({
   });
   return (
     <>
-      {editing ? <EditKeys session={session} /> : <KeyCatcher onKey={(key) => key === "Escape" && onEscape()} />}
+      {editing ? <EditKeys session={session} /> : <KeyCatcher onKey={(key) => key === "Escape" && (more ? setMore(null) : onEscape())} />}
       <WidgetEnvProvider value={env}>
         <View
           occlude
@@ -90,7 +93,7 @@ export function NotificationArea({
                 <>
                   <AreaHeader store={store} />
                   <LiveCards />
-                  <AreaNotes store={store} env={env} now={now} onClose={onClose} />
+                  <AreaNotes store={store} env={env} now={now} onClose={onClose} onActions={(id, button) => setMore({ id, ...moreMenuOrigin(button) })} />
                   <AreaFoot store={store} />
                   <WidgetColumn placements={placements} {...(openerOf ? { openerOf } : {})} />
                   <View style={{ alignItems: "center", paddingTop: SPACE.xxs }}>
@@ -103,6 +106,7 @@ export function NotificationArea({
             </View>
           </View>
         </View>
+        {more && !editing ? <ActionsMore store={store} {...more} banner={false} onClose={() => setMore(null)} /> : null}
         {editing && session.gallery.open ? <PlacedGallery placements={placements} session={session} screenWidth={screenWidth} /> : null}
       </WidgetEnvProvider>
     </>
