@@ -2,7 +2,8 @@
 
 import { expect, test } from "bun:test";
 import type { CompositorEvent } from "../src/compositor/index.ts";
-import { shellEntry, TV_FILE } from "../src/session/lib/shell-entry.ts";
+import { shellEntry } from "../src/session/lib/shell-entry.ts";
+import { TV_FILE } from "../src/shared/machine/television.ts";
 import { startTvKeys, TV_KEYMAP } from "../src/television/lib/keys.ts";
 import { tvScaleFor } from "../src/television/lib/scale.ts";
 import { mainScreen, TvWindows, type WindowsHost } from "../src/television/lib/windows.ts";
@@ -81,6 +82,18 @@ test("an app that minimizes itself leaves the home too: nothing else would bring
   await event({ event: "window-opened", window: window(1) });
   live.windows = [window(1, { state: "minimized" })];
   await event({ event: "window-state", window: 1, state: "minimized" });
+  expect(said).toEqual([["opened", 1], ["left"]]);
+});
+
+test("a window brought back from where it was put away is read again: it is the one in front", async () => {
+  const { tvWindows, live, said, event } = tv([window(1)]);
+  await event({ event: "window-opened", window: window(1) });
+  live.windows = [window(1, { state: "minimized" })];
+  await event({ event: "window-state", window: 1, state: "minimized" });
+  expect(tvWindows.getSnapshot().map((each) => each.state)).toEqual(["minimized"]);
+  live.windows = [window(1)];
+  await event({ event: "window-state", window: 1, state: "normal" });
+  expect(tvWindows.getSnapshot().map((each) => each.state)).toEqual(["normal"]);
   expect(said).toEqual([["opened", 1], ["left"]]);
 });
 

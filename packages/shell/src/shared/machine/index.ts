@@ -21,3 +21,4 @@ export {
   tidyCpuName,
   versionLine,
 } from "./about.ts";
+export { isTelevision, TV_FILE } from "./television.ts";

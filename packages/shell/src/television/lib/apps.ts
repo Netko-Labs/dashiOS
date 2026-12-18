@@ -1,4 +1,7 @@
-/** Which apps the TV's home lists, and in what order: the ones opened most first, then the rest by name. Pure. */
+/**
+ * Which apps the TV's home lists, and in what order: the ones opened most first, then the rest by name; and which of
+ * them the remote works without a pointer. Pure.
+ */
 
 import { SCREENSHOT_APP_ID, SETTINGS_APP_ID, SETUP_APP_ID } from "../../apps.ts";
 import type { Entry } from "../../shared/app-entries/index.ts";
@@ -25,3 +28,11 @@ export function appsForTv(entries: readonly Entry[], often: (id: string) => numb
   const listed = [...new Map(entries.filter(isForTv).map((entry) => [entry.id, entry])).values()];
   return listed.sort((a, b) => often(b.id) - often(a.id) || a.name.localeCompare(b.name));
 }
+
+/**
+ * Dashi's apps with a view of their own on a TV (docs/tv/design.md, "Apps"; decisions.md D1716), by their windows' app
+ * id: the remote steps a ring in them as it does on the home, and no pointer is drawn.
+ */
+const TV_NATIVE: ReadonlySet<string> = new Set(["dev.dashi.files"]);
+
+export const isTvNative = (appId: string | undefined): boolean => appId !== undefined && TV_NATIVE.has(appId);

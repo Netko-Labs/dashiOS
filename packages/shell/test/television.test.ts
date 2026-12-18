@@ -26,6 +26,15 @@ function television(windows: { id: number; appId: string; state: string }[] = []
   const motion: string[] = [];
   let lock: (locked: boolean) => void = () => {};
   const none = { subscribe: () => () => {}, getSnapshot: () => [] };
+  // The windows as the compositor lists them, front first; `shown` is what was last read of them.
+  const live = { windows };
+  let shown: typeof windows = [];
+  const hearing = new Set<() => void>();
+  const read = async (): Promise<typeof windows> => {
+    shown = live.windows;
+    for (const listener of hearing) listener();
+    return shown;
+  };
   const needs = {
     compositor: {
       outputs: async () => [{ name: "HDMI-A-1", primary: true, frame: FRAME }],
@@ -33,7 +42,15 @@ function television(windows: { id: number; appId: string; state: string }[] = []
       cursorShown: async ({ shown }: { shown: boolean }) => void said.push(shown ? "arrow" : "no arrow"),
       focus: async ({ window }: { window: number }) => void said.push(`focus ${window}`),
     },
-    windows: { ...none, read: async () => windows, closeAll: async (ids: number[]) => void said.push(`close ${ids}`) },
+    windows: {
+      subscribe: (listener: () => void) => {
+        hearing.add(listener);
+        return () => hearing.delete(listener);
+      },
+      getSnapshot: () => shown,
+      read,
+      closeAll: async (ids: number[]) => void said.push(`close ${ids}`),
+    },
     home: HOUSE,
     touch: { ask: (use: string) => void said.push(use), close: () => {} },
     settings: { ...none, step: () => {}, refresh: async () => {} },
@@ -52,7 +69,12 @@ function television(windows: { id: number; appId: string; state: string }[] = []
     },
   };
   running = new Television(needs as unknown as TelevisionNeeds);
-  return { tv: running, opened, said, motion, setLocked: (on: boolean) => lock(on) };
+  /** The windows changed, and the shell read them again (windows.ts). */
+  const put = (now: typeof windows): Promise<typeof windows> => {
+    live.windows = now;
+    return read();
+  };
+  return { tv: running, opened, said, motion, put, setLocked: (on: boolean) => lock(on) };
 }
 
 test("at sign-in it covers the whole screen, and the remote's touch steps its ring", async () => {
@@ -87,6 +109,34 @@ test("an app that has a window comes forward, and touch is a pointer again", asy
   opened[0]?.props.onApp(entry("film"));
   await settle();
   expect(said).toEqual(["steps", "no arrow", "pointer", "arrow", "closed", "focus 7"]);
+});
+
+test("one of Dashi's apps for a TV keeps the ring: no pointer over it, and the wallpaper rests all the same", async () => {
+  const { tv, opened, said, motion } = television([{ id: 5, appId: "dev.dashi.files", state: "normal" }]);
+  tv.show();
+  await settle();
+  opened[0]?.props.onApp(entry("dev.dashi.files"));
+  await settle();
+  expect(said).toEqual(["steps", "no arrow", "closed", "focus 5"]);
+  expect(motion).toEqual(["moves", "still"]);
+});
+
+test("the pointer goes by the app in front, as its windows come and go", async () => {
+  const files = { id: 5, appId: "dev.dashi.files", state: "normal" };
+  const { tv, said, put } = television([files]);
+  await tv.begin();
+  expect(said).toEqual(["steps", "no arrow"]);
+  // It opened a picture: another app's window is in front.
+  await put([{ id: 6, appId: "viewer", state: "normal" }, files]);
+  expect(said.slice(2)).toEqual(["pointer", "arrow"]);
+  await put([files]);
+  expect(said.slice(4)).toEqual(["steps", "no arrow"]);
+  // Put away, it is no longer in front of the one behind it.
+  await put([
+    { id: 6, appId: "viewer", state: "normal" },
+    { ...files, state: "minimized" },
+  ]);
+  expect(said.slice(6)).toEqual(["pointer", "arrow"]);
 });
 
 test("the home stays until the app it starts has a window", async () => {

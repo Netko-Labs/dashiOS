@@ -104,8 +104,8 @@ export class TvWindows {
       if (isAppWindow(event.window)) this.hear.opened(event.window);
       void this.read().catch(failed);
     } else if (event.event === "window-closed") void this.closed(event.id).catch(failed);
-    // There is no Dock to bring it back from: the home is what shows.
-    else if (event.event === "window-state" && event.state !== "normal") void this.closed(event.window).catch(failed);
+    // There is no Dock to bring it back from: the home is what shows, and brings it back (an app's Back puts it away).
+    else if (event.event === "window-state") void (event.state === "normal" ? this.read() : this.closed(event.window)).catch(failed);
     else if (event.event === "outputs-changed") void this.fillAll().catch(failed);
   }
 }

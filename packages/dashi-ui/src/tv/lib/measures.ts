@@ -28,6 +28,8 @@ export const TV = {
   person: 44,
   /** Every row of the home starts at one left edge and is this wide: five tiles. */
   row: 5 * 164 + 4 * SPACE.inset,
+  /** An app's page (page.tsx, grid.tsx): tiles as wide as the home's, a picture over a name of two lines. */
+  grid: { width: 164, picture: 96, pad: SPACE.m, gap: SPACE.inset, radius: RADIUS.inkCard },
 } as const;
 
 /**
@@ -42,6 +44,9 @@ export const tvPoint = (surface: { width: number; height: number }): number => M
 
 /** How many of a row show at once; the rest are a step away. */
 export const SHOWN = { tiles: 5, glances: 4, apps: 9, faces: 5 } as const;
+
+/** An app's grid: how many tiles across, the rows that show at once, and the lines a name may take. */
+export const GRID = { columns: 5, rows: 2, lines: 2 } as const;
 
 /** At rest the words move a little every minute, so a screen left on doesn't keep their shape. */
 const DRIFT: readonly { x: number; y: number }[] = [

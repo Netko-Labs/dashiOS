@@ -1,9 +1,10 @@
-/** What the TV's screens are given (home.tsx, login.tsx, prompt.tsx). They show and ask; what is done is the host's. */
+/** What the TV's screens are given (home.tsx, login.tsx, prompt.tsx, and an app's page.tsx and grid.tsx). They show and ask; what is done is the host's. */
 
 import type { ReactNode } from "react";
 import type { AccessChoices, AccessSwitch } from "../sign-in/access.tsx";
 import type { Person } from "../sign-in/people.tsx";
 import type { PowerAction } from "../sign-in/power.tsx";
+import type { TvKey } from "./lib/types.ts";
 
 export type TvTileKind = "light" | "plug" | "scene" | "climate" | "weather" | "door" | "lock" | "motion" | "sensor";
 
@@ -139,4 +140,38 @@ export interface TvPromptProps {
   error: boolean;
   /** Being checked: the keys wait. */
   busy: boolean;
+}
+
+/** A tile of an app's grid: a picture `size` points square (an icon, a photo), and its name under it. */
+export interface TvGridTile {
+  id: string;
+  name: string;
+  picture: (size: number) => ReactNode;
+  /**
+   * The name as it is drawn under the picture: broken into at most `lines` lines of `room` ems each, by whoever knows
+   * where such a name breaks (a file's keeps its extension). Without it the name wraps as words do.
+   */
+  fit?: (room: number, lines: number) => string;
+  /** Drawn half there: a hidden file. */
+  faint?: boolean;
+}
+
+export interface TvGridProps {
+  tiles: readonly TvGridTile[];
+  /** The one with the ring; null while the ring is elsewhere. */
+  at: number | null;
+  onPress: (index: number) => void;
+}
+
+export interface TvPageProps {
+  title: string;
+  /** Under the title: where in the app this is (a folder's path). */
+  where: string;
+  time: string;
+  /** The bottom line: what the remote's buttons do here. */
+  hint: string;
+  /** At that line's end: where the ring is among what there is ("3 of 24"). */
+  count?: string;
+  onKey: (key: TvKey) => void;
+  children?: ReactNode;
 }

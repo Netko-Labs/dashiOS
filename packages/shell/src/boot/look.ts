@@ -182,7 +182,8 @@ function applySettings(look: Applied, settings: Settings, desktops: Desktops, do
   }
   void idle?.blankAfter(settings.idle.blankAfterSeconds);
   void idle?.sleepAfter(settings.idle.sleepAfterSeconds);
-  chromeStyle?.setCorners(settings.appearance.cornerRadius);
+  // On a TV a window fills the screen, with no bar over it to round its top corners into: the wallpaper showed there.
+  chromeStyle?.setCorners(state.television ? "none" : settings.appearance.cornerRadius);
   gtkCorners.set(settings.appearance.cornerRadius);
   chromeStyle?.setReduceMotion(settings.appearance.reduceMotion);
   // Text size grows Dashi's windows' toolbars; the compositor keeps their lights on its middle (D1165).

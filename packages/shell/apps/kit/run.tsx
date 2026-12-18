@@ -66,6 +66,8 @@ export interface RunningApp {
   root: NativeRoot;
   /** Closes the window; the process exits, with `code` (0 by default). */
   quit(code?: number): void;
+  /** Puts the window away and keeps the app running: on a TV, Back from an app's first page (docs/tv/design.md, "Apps"). */
+  minimize(): void;
 }
 
 /**
@@ -179,6 +181,9 @@ export function runApp(options: AppOptions, element: ReactElement): RunningApp {
     quit(code = 0) {
       host.close();
       finish(code);
+    },
+    minimize() {
+      host.desktop.minimize().catch((error: unknown) => console.error(`${options.id}: the window couldn't be put away:`, error));
     },
   };
 }

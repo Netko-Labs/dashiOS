@@ -4,8 +4,9 @@
  * and goes only once an app has a window to show, so nothing is ever seen between them.
  *
  * Only an app has a pointer: over one the remote's touch surface is a trackpad. On the home, under the lock and while a
- * prompt asks for a PIN or a password it steps a ring, and no pointer is drawn (decisions.md D1713). Those are also the
- * screens the wallpaper shows on, so it moves on them and stands still under an app (motion.ts).
+ * prompt asks for a PIN or a password it steps a ring, and no pointer is drawn (decisions.md D1713); so it does in one
+ * of Dashi's apps with a view of its own for a TV (apps.ts, D1716), whose page has a ring too. The home, the lock and
+ * the prompts are also the screens the wallpaper shows on, so it moves on them and stands still under any app (motion.ts).
  */
 
 import type { Home } from "@dashi/home";
@@ -14,6 +15,7 @@ import { type OpenOverlay, type OverlayHandle, openOverlay } from "../../overlay
 import { accountPicture, displayName, sessionUser } from "../../shared/accounts/index.ts";
 import type { Entry } from "../../shared/app-entries/index.ts";
 import { runPower } from "../../shutdown.ts";
+import { isTvNative } from "./apps.ts";
 import { covering } from "./covering.ts";
 import type { TvMotion } from "./motion.ts";
 import { type MediaSource, TelevisionScreen } from "./screen.tsx";
@@ -56,15 +58,22 @@ export class Television {
   private asking = 0;
   /** As last told to the remote and the compositor; null before that. */
   private pointing: boolean | null = null;
+  /** As last told to the wallpaper: an app covers it. */
+  private covered: boolean | null = null;
+  /** The app brought forward a moment ago: the one in front, until the windows are read again. */
+  private coming: string | null = null;
   private opening: ReturnType<typeof setTimeout> | null = null;
   private readonly signals = new HomeSignals();
   private readonly person: { name: Promise<string>; picture?: string | undefined };
   private readonly stopLock: () => void;
+  private readonly stopWindows: () => void;
 
   constructor(private readonly needs: TelevisionNeeds) {
     const user = sessionUser();
     this.person = { name: displayName(user), picture: accountPicture(user) };
     this.stopLock = needs.onLocked((locked) => this.lockChanged(locked));
+    // Another app's window came in front, or the one in front went. Not before the first word: that is `begin`'s.
+    this.stopWindows = needs.windows.subscribe(() => this.pointing !== null && this.follow());
   }
 
   /** At sign-in: the home, unless the shell only restarted under an app. */
@@ -105,25 +114,35 @@ export class Television {
   };
 
   /** An app's window opened. One nobody here asked for waits behind the home, which says it runs. */
-  opened(window: Pick<CompositorWindow, "id">): void {
-    if (this.opening) this.bringForward(window.id);
+  opened(window: Pick<CompositorWindow, "id"> & { appId?: string }): void {
+    if (this.opening) this.bringForward(window);
   }
 
   close(): void {
     this.stopLock();
+    this.stopWindows();
     this.hide();
     this.needs.touch.close();
     this.needs.home.stop();
   }
 
-  /** The pointer is there for an app, and for nothing of the TV's own. */
+  /** The app in front: the first of the windows that show, as the compositor lists them. */
+  private front(): string | undefined {
+    return this.coming ?? this.needs.windows.getSnapshot().find((window) => window.state === "normal")?.appId;
+  }
+
+  /** The pointer is there for an app that needs one, and for nothing of the TV's own; the wallpaper rests under any app. */
   private follow(): void {
-    const pointing = !this.wanted && !this.locked && this.asking === 0;
-    if (pointing === this.pointing) return;
-    this.pointing = pointing;
-    this.needs.touch.ask(pointing ? "pointer" : "steps");
-    this.needs.motion.cover(pointing);
-    this.needs.compositor.cursorShown({ shown: pointing }).catch(complain);
+    const covered = !this.wanted && !this.locked && this.asking === 0;
+    const pointing = covered && !isTvNative(this.front());
+    if (pointing !== this.pointing) {
+      this.pointing = pointing;
+      this.needs.touch.ask(pointing ? "pointer" : "steps");
+      this.needs.compositor.cursorShown({ shown: pointing }).catch(complain);
+    }
+    if (covered === this.covered) return;
+    this.covered = covered;
+    this.needs.motion.cover(covered);
   }
 
   private hide(): void {
@@ -141,10 +160,16 @@ export class Television {
     this.signals.open(null);
   }
 
-  private bringForward(window: number): void {
+  private bringForward(window: Pick<CompositorWindow, "id"> & { appId?: string }): void {
     this.signals.open(null);
+    this.coming = window.appId ?? null;
     this.hide();
-    this.needs.compositor.focus({ window }).catch(complain);
+    // In front now, the compositor lists it first: read again, and go by that.
+    const read = this.needs.compositor.focus({ window: window.id }).then(() => this.needs.windows.read());
+    void read.catch(complain).then(() => {
+      this.coming = null;
+      this.follow();
+    });
   }
 
   private lockChanged(locked: boolean): void {
@@ -192,7 +217,7 @@ export class Television {
   /** The app's window comes forward if it has one, else it starts and the home waits for its window. */
   private async openApp(entry: Entry): Promise<void> {
     const [window] = await this.windowsOf(entry);
-    if (window) return this.bringForward(window.id);
+    if (window) return this.bringForward(window);
     this.forget();
     this.signals.open(entry.id);
     this.opening = setTimeout(() => this.forget(), OPENING_MS);

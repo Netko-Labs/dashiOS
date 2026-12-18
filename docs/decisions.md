@@ -14927,3 +14927,37 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   moves even for someone who chose Static.
 - **Undo** Pass `startLook` no style and drop `loginLoop`; the Settings line
   then only writes what a desktop would.
+
+### D1716. [smart-display] Dashi's apps get a view of their own for a TV, worked as the home is
+
+- **Date** 2026-12-18, branch `spin/smart-display`. The owner chose it over
+  enlarging the desktop's windows.
+- **Choice** On a television (`isTelevision`, `src/shared/machine/television.ts`:
+  the check the session already made) an app draws another view at start, in
+  its `main.tsx`: the same model and data, laid out with `@dashi/ui/tv`'s
+  `TvPage` (a title and where you are, the time, a line saying what the
+  buttons do; Dark's ground, the TV's points and text size) and `TvGrid`
+  (tiles five across, two rows, the ring; `gridMove` steps it). The shell
+  knows these apps by their windows' app id (`television/lib/apps.ts`,
+  `isTvNative`): while one is in front the remote's touch surface steps and
+  no pointer is drawn, as on the home; every other app keeps the pointer.
+  Back from an app's first page puts its window away (`runApp`'s
+  `minimize`), which is what brings the home back; the app stays as it was,
+  and the home's tile brings it forward again.
+  A TV's windows have square corners whatever Appearance says (`startLook`
+  sends `chrome` a radius of 0): one fills the screen with no bar over it,
+  and the wallpaper showed in its rounded top corners.
+- **Why** A desktop window at three metres is small targets under a pointer
+  moved by a thumb. One ring and four directions is what the remote is good
+  at, and it is what the home and Settings already do, so an app reads as
+  part of the same thing.
+- **Cost** A second view to keep for every app that has one, and a list of
+  app ids the shell must keep in step with them. The page measures its own
+  window (`onLayout`), so nothing is drawn on the first frame. The window's
+  size and lights are `TvPage`'s work, not the app kit's: the kit's index is
+  loaded by every app on the desktop too, and would bring the TV's kit with
+  it. An app that opens another's window (Files opening a picture) hands the
+  pointer back until that window goes, and then the home shows, not Files.
+  A dialog's corners are square on a TV too.
+- **Undo** Take the app's id out of `isTvNative`'s list and the branch out of
+  its `main.tsx`: it is the desktop's window under a pointer again.
