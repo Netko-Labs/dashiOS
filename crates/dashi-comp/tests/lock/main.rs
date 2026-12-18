@@ -128,3 +128,8 @@ fn a_hidden_sheet_only_takes_the_keyboard_when_shown_again_and_never_while_locke
 fn an_initially_hidden_overlay_never_intercepts_a_key_until_shown() {
     run("prepare-sheet");
 }
+
+#[test]
+fn a_floating_top_layer_can_hide_but_a_reserved_zone_must_stay_mapped() {
+    run("reuse-panel");
+}

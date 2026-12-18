@@ -19,7 +19,8 @@ const SETTLE_MS = 1000;
 const REQUEST_MS = 1000;
 // Fedora's rtkit shares 15 processes and 25 requests per 20 s among a user's
 // clients. Leave room for audio even if a series of popovers keeps opening.
-const MAX_HOSTS = 6;
+// Seven covers a single bar, the Dock and the resident and standby hosts.
+const MAX_HOSTS = 7;
 const HOST_BURST = 8;
 const BURST_MS = 20_000;
 

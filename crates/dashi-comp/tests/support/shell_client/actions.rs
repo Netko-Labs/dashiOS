@@ -81,20 +81,28 @@ impl Conn {
     }
 
     pub fn named_sheet(&mut self, namespace: &str, exclusive: bool) {
+        self.shell_layer(namespace, zwlr_layer_shell_v1::Layer::Overlay, exclusive, 0);
+    }
+
+    pub fn panel(&mut self, namespace: &str, zone: i32) {
+        self.shell_layer(namespace, zwlr_layer_shell_v1::Layer::Top, false, zone);
+    }
+
+    fn shell_layer(
+        &mut self,
+        namespace: &str,
+        level: zwlr_layer_shell_v1::Layer,
+        exclusive: bool,
+        zone: i32,
+    ) {
         let shell: zwlr_layer_shell_v1::ZwlrLayerShellV1 = self
             .globals
             .bind(&self.qh, 1..=4, ())
             .expect("zwlr_layer_shell_v1");
         let surface = self.compositor.create_surface(&self.qh, ());
-        let layer = shell.get_layer_surface(
-            &surface,
-            None,
-            zwlr_layer_shell_v1::Layer::Overlay,
-            namespace.into(),
-            &self.qh,
-            (),
-        );
+        let layer = shell.get_layer_surface(&surface, None, level, namespace.into(), &self.qh, ());
         layer.set_size(400, 200);
+        layer.set_exclusive_zone(zone);
         let keyboard = if exclusive {
             zwlr_layer_surface_v1::KeyboardInteractivity::Exclusive
         } else {

@@ -34,6 +34,11 @@ type EdgeListener = (event: CompositorEvent) => void;
 const listeners = new Set<EdgeListener>();
 // The compositor's part: it takes the Dock's requests and says where the pointer is.
 const compositor: NonNullable<Parameters<typeof startDock>[0]["compositor"]> = {
+  // This benchmark has no shell IPC peer to unmap a layer.
+  session: async () => ({ waylandDisplay: "bench", display: null, xwayland: "off", pointer: null, locked: false, hiddenLayers: false }),
+  layerVisibility: async () => {
+    throw new Error("no shell IPC");
+  },
   inputRegion: async () => ({}),
   edges: async () => false,
   on(listener: EdgeListener) {

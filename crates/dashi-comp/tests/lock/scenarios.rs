@@ -69,6 +69,7 @@ pub(super) fn play(name: &str) {
         }
         "reuse-sheet" => reuse_sheet(s),
         "prepare-sheet" => prepare_sheet(s),
+        "reuse-panel" => reuse_panel(s),
         "sheet" => {
             // A shell sheet that takes the keyboard (the launcher after a ❖ tap, a Wi-Fi password)
             // comes up while locked, then closes: the window under it is not handed the keyboard.
@@ -232,4 +233,32 @@ fn prepare_sheet(mut s: Locked) {
     s.typist.type_key(KEY_A);
     underneath.roundtrip();
     assert_eq!(underneath.state.keys, [KEY_A]);
+}
+
+fn reuse_panel(mut s: Locked) {
+    s.unlock();
+    wait_until(&mut [&mut s.settings], "focus returns to the app", |c| {
+        c[0].state.focused
+    });
+    let method = "layer-visibility";
+    let mut panel = s.conn();
+    panel.panel("hidden:dashi.panel", 0);
+    panel.repaint_sheet();
+    let show = json!({ "namespace": "dashi.panel", "visible": true });
+    let hide = json!({ "namespace": "dashi.panel", "visible": false });
+    assert_eq!(s.ipc.request(method, show.clone())["result"], json!({}));
+    assert_eq!(s.ipc.request(method, hide)["result"], json!({}));
+    s.ipc.refused(method, show.clone());
+    panel.repaint_sheet();
+    assert_eq!(s.ipc.request(method, show)["result"], json!({}));
+    s.typist.type_key(KEY_A);
+    s.settings.roundtrip();
+    assert_eq!(s.settings.state.keys, [KEY_A]);
+
+    let mut reserved = s.conn();
+    reserved.panel("dashi.reserved", 40);
+    s.ipc.refused(
+        method,
+        json!({ "namespace": "dashi.reserved", "visible": false }),
+    );
 }

@@ -74,7 +74,7 @@ systemd --user
   starts (`boot/services.ts`), so on SIGTERM, or when its compositor or its
   menu bar goes, the shell stops everything in the reverse order it started.
   On a display of its own, the shell asks RealtimeKit over the system bus for
-  nice −8 on the main threads of the compositor, shell and up to six of the
+  nice −8 on the main threads of the compositor, shell and up to seven of the
   shell's Metal hosts (`boot/lib/priority.ts`). These threads still share CPU
   time. Priority resets on fork, so apps and workers keep their normal share.
   Hosts are identified by executable, parent and process group after a batch
@@ -105,6 +105,11 @@ systemd --user
   The first bar gets one hidden sample row at eight seconds. Each click
   still reads the current desktop and mounts a new menu. Without hidden
   layer support these popovers use the ordinary spare overlay host.
+  An auto-hiding Dock or taskbar prepares a floating top layer during
+  the first rest at the screen edge (`dock/lib/renderer.tsx`). It leaves
+  the output map after the exit animation, so the bottom edge is free
+  for resizing windows. A fixed Dock keeps its ordinary reserved zone.
+  Turning off automatic hiding or the Dock itself releases the spare.
 - **Apps** (`apps/*`) are separate Bun processes on the app kit (`apps/kit`),
   each with a Metal window, a control socket, and menus served to the shell.
   A close from outside (the close control, ❖W, ❖Q, the Dock's Quit, logging

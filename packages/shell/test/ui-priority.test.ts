@@ -117,7 +117,7 @@ test("hosts leave room for audio even with many screens and windows opening in q
   state.pids = Array.from({ length: 20 }, (_, i) => i + 100);
   const close = prioritizeUi(above, deps);
   await settle(1000);
-  expect(calls).toHaveLength(2 + 6);
+  expect(calls).toHaveLength(2 + 7);
   state.pids = [201, 202, 203, 204];
   spawn();
   await settle(1000);

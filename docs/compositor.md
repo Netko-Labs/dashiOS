@@ -100,7 +100,7 @@ crates/dashi-comp/src/
                     with DASHI_HEADLESS_SCREENS=N)
   handlers/         one module per Wayland protocol (or family): compositor,
                     xdg_shell, layer_shell (layer_visibility unmaps and
-                    remaps a shell overlay, layer_keyboard orders exclusive
+                    remaps floating shell surfaces, layer_keyboard orders exclusive
                     surfaces), seat (clipboard, primary selection,
                     data-control, drag and drop: the drag icon rides under
                     the pointer), surface (viewporter, fractional scale, ...),

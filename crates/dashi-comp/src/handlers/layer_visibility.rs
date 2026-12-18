@@ -1,4 +1,4 @@
-//! IPC `layer-visibility`: take a shell overlay out of its output's layer
+//! IPC `layer-visibility`: take a shell surface out of its output's layer
 //! map and put it back. An unmapped layer isn't drawn, hit, captured or
 //! eligible for focus. Its client can still submit a replacement buffer.
 
@@ -62,8 +62,8 @@ impl HiddenLayers {
 /// its shell and hide a later surface with the same name.
 struct StartHidden;
 
-fn overlay(layer: &LayerSurface) -> bool {
-    layer.layer() == Layer::Overlay
+fn can_unmap(layer: &LayerSurface) -> bool {
+    matches!(layer.layer(), Layer::Overlay | Layer::Top)
         && !matches!(
             layer.cached_state().exclusive_zone,
             ExclusiveZone::Exclusive(_)
@@ -94,7 +94,7 @@ impl Dashi {
         if layer.user_data().get::<StartHidden>().is_none() {
             return false;
         }
-        if !overlay(layer)
+        if !can_unmap(layer)
             || !self.shell_surface(layer.wl_surface())
             || layer.namespace().len() > 64
             || self.hidden_layers.0.contains_key(layer.namespace())
@@ -125,12 +125,12 @@ impl Dashi {
             map.layers()
                 .find(|layer| {
                     layer.namespace() == name
-                        && overlay(layer)
+                        && can_unmap(layer)
                         && self.shell_surface(layer.wl_surface())
                 })
                 .map(|layer| (output.clone(), layer.clone()))
         }) else {
-            return Err("layer-visibility: no such shell overlay".into());
+            return Err("layer-visibility: no such shell surface".into());
         };
         self.hide_layer(layer, output);
         Ok(())
@@ -156,21 +156,21 @@ impl Dashi {
 
     fn show_layer(&mut self, name: &str) -> Result<(), String> {
         let Some(hidden) = self.hidden_layers.0.get(name) else {
-            return Err("layer-visibility: no such hidden overlay".into());
+            return Err("layer-visibility: no such hidden surface".into());
         };
         let layer = &hidden.layer;
         if !hidden.replaced
             || !layer.alive()
-            || !overlay(layer)
+            || !can_unmap(layer)
             || !with_renderer_surface_state(layer.wl_surface(), |state| state.buffer().is_some())
                 .unwrap_or(false)
             || !self.space.outputs().any(|output| output == &hidden.output)
         {
-            return Err("layer-visibility: overlay not ready on its screen".into());
+            return Err("layer-visibility: surface not ready on its screen".into());
         }
         layer_map_for_output(&hidden.output)
             .map_layer(layer)
-            .map_err(|_| "layer-visibility: overlay already mapped")?;
+            .map_err(|_| "layer-visibility: surface already mapped")?;
         let surface = layer.wl_surface().clone();
         self.hidden_layers.0.remove(name);
         self.layer_motion.made(surface.id(), name);

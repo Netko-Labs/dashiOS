@@ -14918,3 +14918,20 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   code was already on the launcher's startup path.
 - **Undo** Call `openOverlay` in `menus/start.tsx` again, removing
   `menus/lib/surface.tsx`. The launcher can use `resident/` on its own.
+
+### D1700. [dock] Keep an auto-hiding Dock ready off screen
+
+- **Date** 2026-12-17, branch `perf/system-ui-under-load`.
+- **Choice** Prepare a floating Dock or taskbar window during the rest
+  at the edge. Reuse it on the same screen and unmap it after the exit.
+  Ignore a screen answer overtaken by a pointer event. Sample the slide
+  from elapsed time so a late frame doesn't extend the animation.
+- **Why** The first visible change at 30 fps took a median of 10 frames
+  over 16 reveals with 32 busy processes on four guest CPUs. The same
+  test at the branch point took 26 frames. Both include the edge pause.
+- **Cost** An auto-hiding Dock keeps a renderer. Allow one more shell host
+  to request a scheduling boost, within the existing rate limit. The
+  compositor also permits trusted floating top layers to unmap. Layers
+  that reserve space remain ineligible.
+- **Undo** Use `openOnce` for all Docks, remove the preparation hook, drop
+  the extra renderer slot and restrict layer visibility to overlays again.
