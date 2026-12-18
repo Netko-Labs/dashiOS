@@ -57,6 +57,11 @@ export function appMenuItems(app: InstalledApp, state: AppState, actions: Action
   ];
 }
 
+/** Remove…; off for what comes with Dashi, which says so at the row's right (mockup 5, D1757). */
+function removeRow(remove: () => void, dashi: boolean): MenuEntry {
+  return dashi ? { label: "Remove…", onPress: remove, disabled: true, detail: "Part of Dashi" } : { label: "Remove…", onPress: remove, destructive: true };
+}
+
 export interface AddOnFacts {
   /** It has an item in the menu bar that is on: Open opens its popover or window. */
   opens: boolean;
@@ -83,7 +88,7 @@ export function addOnMenuItems(
     { label: "Show Details", onPress: () => actions.openApplet(id) },
     { label: "Copy ID", onPress: () => copy(id) },
     MENU_SEPARATOR,
-    { label: "Remove…", onPress: () => actions.removeApplet(applet), destructive: true, disabled: applet.record.firstParty === true },
+    removeRow(() => actions.removeApplet(applet), applet.record.firstParty === true),
   ];
 }
 
@@ -100,6 +105,6 @@ export function packageMenuItems(entry: CatalogEntry, offer: Offer, dashi: boole
     { label: "Show Details", onPress: () => actions.openEntry(entry.key, offer.source) },
     { label: "Copy App ID", onPress: () => id && copy(id), disabled: id === null },
     MENU_SEPARATOR,
-    { label: "Remove…", onPress: () => actions.removePackage(entry, offer), destructive: true, disabled: dashi },
+    removeRow(() => actions.removePackage(entry, offer), dashi),
   ];
 }

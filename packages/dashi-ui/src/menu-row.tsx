@@ -15,7 +15,7 @@
  */
 
 import { Image, Svg, Text, View } from "@mirinjs/metal";
-import { createContext, useContext } from "react";
+import { createContext, type ReactNode, useContext } from "react";
 import { CHECK, SUBMENU } from "./glyphs.ts";
 import type { RowKeys } from "./menu-keys.ts";
 import { MENU } from "./menu-place.ts";
@@ -36,6 +36,13 @@ export interface MenuHighlight {
  * CO-9). Portals keep it: a menu in the window's layer still reads it.
  */
 export const MenuHighlightContext = createContext<MenuHighlight | null>(null);
+
+/**
+ * How a row's `icon` is drawn at `size`: an app's icon as the Dock and the launcher draw it, squircle and all
+ * (the shell's `AppIcon`, which reads Dashi's `.dashicon` files). The kit can't read them, so a window gives its
+ * own (apps/kit/run.tsx); without one the row draws the file as a picture.
+ */
+export const MenuIcons = createContext<((path: string, size: number) => ReactNode) | null>(null);
 
 /** The lit row's look: the surface's (`MenuHighlightContext`), else the accent under its own words (`onAccent`). */
 export function menuHighlight(own: MenuHighlight | null, selection: string, onAccent = lightColors.onAccent): MenuHighlight {
@@ -175,11 +182,16 @@ function RowGlyph({
   icon: string | undefined;
   ink: string;
 }) {
+  const drawIcon = useContext(MenuIcons);
   if (glyph === undefined && icon === undefined) return null;
   return (
     <View testID={`${testID}:glyph`} style={{ width: MENU.glyph, flexShrink: 0, alignItems: "center" }}>
       {icon !== undefined ? (
-        <Image source={icon} resizeMode="contain" style={{ width: MENU.glyph, height: MENU.glyph }} />
+        drawIcon ? (
+          drawIcon(icon, MENU.glyph)
+        ) : (
+          <Image source={icon} resizeMode="contain" style={{ width: MENU.glyph, height: MENU.glyph }} />
+        )
       ) : (
         typeof glyph === "string" && <Svg markup={glyph} size={MENU.glyphSize} color={glyphColor ?? ink} />
       )}

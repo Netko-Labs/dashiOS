@@ -13,12 +13,15 @@ const clock = fakeClockEachTest();
 /** A store whose battery is `battery.now`, counting its network reads, with a monitor the test fires. */
 function machine() {
   const battery: { now: Battery | null } = { now: { percent: 80, state: "discharging" } };
-  const counts = { network: 0 };
+  const counts = { battery: 0, network: 0 };
   let networkChanged = () => {};
   let powerChanged = () => {};
   const store = new SystemStore(
     {
-      battery: async () => battery.now,
+      battery: async () => {
+        counts.battery++;
+        return battery.now;
+      },
       network: async () => {
         counts.network++;
         return null;
@@ -59,8 +62,12 @@ test("on battery the network is read once a minute, on the charger every 10 s", 
   const unplugged = counts.network;
   await clock.advance(NETWORK_ON_BATTERY_MS, INTERVALS.network);
   expect(counts.network).toBe(unplugged + 1);
+  // Stopped, nothing is read again. Not `clock.pending()`: that counts every fake timer in the process, and Bun runs
+  // every test file in one, so an earlier file's late work that sets a timer during this test was counted too (D1792).
   store.stop();
-  expect(clock.pending()).toBe(0);
+  const stopped = { ...counts };
+  await clock.advance(NETWORK_ON_BATTERY_MS * 2, INTERVALS.network);
+  expect(counts).toEqual(stopped);
 });
 
 test("on battery a change NetworkManager reports is read at once", async () => {

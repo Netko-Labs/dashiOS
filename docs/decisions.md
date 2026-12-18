@@ -15361,3 +15361,49 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Undo** `openWithRows` in `apps/files/lib/menus.ts` and
   `apps/preview/lib/content-menu.ts`; `moveToRows` in
   `apps/calendar/lib/event-menu.ts`.
+
+### D1790. [menu-polish] A menu row's app icon is drawn as the Dock draws it
+
+- **Date** 2026-12-18, branch `v10/menu-polish`.
+- **Choice** The kit's menu row asks the window how to draw a row's `icon`
+  (`MenuIcons`, a context in `menu-row.tsx`); every first-party window
+  (`apps/kit/run.tsx`) answers with the shell's `AppIcon` at the glyph's 16,
+  so Open With's rows wear each app's icon, squircle included, in the mode
+  in use. A window that gives none draws the file with `Image`, as before.
+- **Why** The kit can't read `.dashicon` folders (they live in the shell),
+  and `Image` can't draw them, so Files' and Preview's Open With rows were
+  blank (mockups 3 and 4).
+- **Cost** A menu drawn outside a first-party window (a test, the gallery
+  without the provider) shows plain pictures only.
+- **Undo** `MenuIcons` in `packages/dashi-ui/src/menu-row.tsx` and its
+  provider in `packages/shell/apps/kit/run.tsx`.
+
+### D1791. [menu-polish] A menu row may say a detail at its right; Remove… says "Part of Dashi"
+
+- **Date** 2026-12-18, branch `v10/menu-polish`.
+- **Choice** The kit's `MenuItem` gains `detail`, drawn where a key hint
+  goes, in its ink and the label's 13; the type takes `keys` or `detail`,
+  never both. Packages' Remove… on what comes with Dashi (an add-on, or an
+  app installed as one of Dashi's packages) is off and says "Part of Dashi"
+  there; it is no longer red, as the mockup draws it.
+- **Why** Mockup 5 (D1757): a greyed-out row with no reason reads as broken.
+- **Cost** None.
+- **Undo** `removeRow` in `packages/shell/apps/software/lib/row-menu.ts`.
+
+### D1792. [menu-polish] The battery poll test checks that a stopped store reads nothing
+
+- **Date** 2026-12-18, branch `v10/menu-polish`.
+- **Choice** "On battery the network is read once a minute…" no longer ends
+  on `clock.pending()` being 0: after `stop()` it moves the clock two
+  minutes and checks that nothing was read. The test was wrong, not the
+  store: `jest.getTimerCount()` counts every fake timer in the process, and
+  Bun runs every test file in one process, so a timer an earlier file's late
+  work sets while this test's clock is fake (its real timer fires during a
+  `flush()`, which turns the real event loop) was counted as the store's.
+  Shown in a scratch test: a real `setTimeout` set before
+  `jest.useFakeTimers()` fires during `setImmediate` turns, and the timer its
+  callback sets is counted.
+- **Why** It failed once in CI and passed on rerun.
+- **Cost** None: a timer the store left running would read the network or
+  the battery within the two minutes.
+- **Undo** The test's last lines, `packages/shell/test/system-store-poll.test.ts`.
