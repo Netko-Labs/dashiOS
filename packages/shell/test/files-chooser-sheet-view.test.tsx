@@ -29,7 +29,9 @@ async function tree(element: ReactElement): Promise<(testID: string) => { node: 
   const mounted = render(element, transport);
   await settle();
   const root = JSON.parse(trees.at(-1) ?? "{}") as Node;
-  const ids = new Map(["chooser", "chooser:name-box", "chooser:name", "chooser:footer", "content"].map((testID) => [testID, mounted.nodeId(testID)]));
+  const ids = new Map(
+    ["chooser", "chooser:name-box", "chooser:name", "chooser:name:area", "chooser:footer", "content"].map((testID) => [testID, mounted.nodeId(testID)]),
+  );
   mounted.unmount();
   return (testID: string) => {
     const found = walk(root, null, ids.get(testID));
@@ -56,7 +58,9 @@ test("the Save as field takes the row's room, at least 160 wide, and its label k
   const find = await sheet();
   const box = find("chooser:name-box");
   expect(box.node.props).toMatchObject({ flex: 1, minWidth: 160, direction: "row" });
-  expect(find("chooser:name").parent).toBe(box.node);
+  // The field, in its row that takes its right click (the editing menu, D1702), fills the box.
+  expect(find("chooser:name:area").parent).toBe(box.node);
+  expect(find("chooser:name").parent).toBe(find("chooser:name:area").node);
   // The label is the row's first part: a box that never shrinks, its text on one line.
   const label = box.parent?.children?.[0] as Node;
   expect(label.props).toMatchObject({ shrink: false });

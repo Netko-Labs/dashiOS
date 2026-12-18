@@ -14819,6 +14819,85 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** A window someone sized by hand to exactly a tile is taken as tiled.
 - **Undo** `adoptArranged` in `packages/shell/src/arrange/lib/adopt.ts`.
 
+### D1700. [app-clicks] A right click beside an open menu opens that place's menu
+
+- **Date** 2026-12-17, branch `v10/app-clicks`.
+- **Choice** `@dashi/ui`'s `PopupMenu` closes on a right press around it and
+  hands the press on (mirin's `passRightPress`), so one right click elsewhere
+  closes the menu and opens the menu of the place clicked; a right press on
+  the menu itself does nothing.
+- **Why** The owner: right clicking another place should close the menu and
+  open the other one. The menu's outside is `occlude`, so a right press there
+  reached nothing: the menu stayed open and no new one came.
+- **Cost** Needs a Metal host with `passRightPress` (mirin PR #111, taken
+  into `dashi-0.10`); an older host is not told of it and acts as before.
+- **Undo** `closesAround` and `keepsRightPress` in
+  `packages/dashi-ui/src/popup-menu.tsx`.
+
+### D1701. [app-clicks] mirin's `passRightPress` goes to `dashi-0.10` as it is on main
+
+- **Date** 2026-12-17, branch `v10/app-clicks`.
+- **Choice** mirin's commit a68a6c93 (`pressOnRelease`, `passRightPress`) is
+  cherry-picked onto `dashi-0.10`, with only the two capabilities its protocol
+  line and driver need, not main's other ones.
+- **Why** Dashi builds with `dashi-0.10` (D1693); moving it to main brings 71
+  commits Dashi isn't checked against. The same code as main keeps the move
+  to main a no-op for these props.
+- **Cost** The branch drifts from main by one picked commit until Dashi moves.
+- **Undo** Revert the pick on `dashi-0.10`.
+
+### D1702. [app-clicks] A text field's editing menu is the kit's, and acts as its keys
+
+- **Date** 2026-12-17, branch `v10/app-clicks`.
+- **Choice** `@dashi/ui`'s `TextField` opens Cut, Copy, Paste and Select All
+  (❖X, ❖C, ❖V, ❖A) in the kit's `PopupMenu` on a right click; each row asks
+  the host to do what the key does in the field (mirin's new
+  `TextInputHandle.edit`, which focuses the field and plays the key). Cut and
+  Copy are off with nothing selected and in a secure field. mirin's main fix
+  ec50bdc3 (`Document::find` before the first patch) is picked with it.
+- **Why** The host already edits by keyboard, secure fields included; playing
+  the same key keeps one path, so the menu can't do what the keys don't.
+- **Cost** A host before `fieldEdits` ignores the rows; no Undo row yet.
+- **Undo** Drop `field-menu.tsx` and its use in `text-field.tsx`.
+
+### D1703. [app-clicks] A right click on the shell's popover goes on to the Dock under it
+
+- **Date** 2026-12-17, branch `v10/app-clicks`.
+- **Choice** The popover's backdrop closes on a right click and hands it to
+  what registered under it on that screen (`MenuController.setBeneath`): the
+  Dock, whose host plays a right click at the same place
+  (mirin's `simulate({kind: "contextmenu", x, y})`), so the icon there opens
+  its menu in the same click. Windows of other apps under the backdrop only
+  see the menu close.
+- **Why** The popover and the Dock are separate surfaces, which mirin's
+  `passRightPress` can't cross; both are the shell's, so the shell passes it
+  on, with no new compositor request.
+- **Cost** Another app's window under the backdrop gets no menu from that
+  click (a compositor replay would be needed).
+- **Undo** Remove the backdrop's `onContextMenu` and `dock/lib/beneath.ts`.
+
+### D1704. [app-clicks] Only the primary button works the lights, the title bar and Mission Control
+
+- **Date** 2026-12-17, branch `v10/app-clicks`.
+- **Choice** dashi-comp gives a window's lights and the bar it draws, and
+  Mission Control's picking, only `BTN_LEFT`; another button there (and its
+  release) is swallowed.
+- **Why** A right click on close must not close; in Mission Control it must
+  not pick a window. It is mechanism (which button presses a light), not policy.
+- **Cost** None known; a left-handed mouse is swapped by libinput before this.
+- **Undo** Remove `works_chrome` in `input/buttons.rs`.
+
+### D1705. [app-clicks] Menus budget their rows at the text size
+
+- **Date** 2026-12-17, branch `v10/app-clicks`.
+- **Choice** `menuHeight` and `rowTop` take the text size and count a row at
+  `scaled(MENU.row, size)` (a separator stays 11); `PopupMenu`, the pop-up
+  button and the shell's dropdown pass `useTextSize()`.
+- **Why** Rows grow with the text size (TY-3), so at Largest ten rows drew
+  402 px while 272 were budgeted: menus skipped scrolling and flipped late.
+- **Cost** None.
+- **Undo** Drop the `size` argument.
+
 ### D1710. [app-safety] Open on more than eight items opens none, and says so
 
 - **Date** 2026-12-17, branch `v10/app-safety`.

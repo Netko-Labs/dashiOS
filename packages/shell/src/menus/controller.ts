@@ -22,9 +22,34 @@ import { PopoverHost } from "./lib/popover-host.ts";
 import type { StatusMenuAction } from "./status-menu.ts";
 import type { BarInfo, BarMenuId, MenuEntry, MenuState } from "./types.ts";
 
+/** How long a right click passed on (`passRightClick`) may take to open its menu and keep the bar's app name. */
+const PASSED_MS = 1000;
+
 export class MenuController extends PopoverHost {
   /** Each bar's stops and name, by its screen ("" for a bar placed by the compositor). */
   private readonly bars = new Map<string, BarInfo & { output: string | undefined }>();
+  /** What lies under the popover and takes a right click made on it (the Dock), by its screen (D1703). */
+  private readonly beneath = new Map<string | undefined, (x: number, fromBottom: number) => void>();
+  /** The app the bar named as a right click went on: the menu it opens keeps it (the Dock saw the popover's keyboard, no app's). */
+  private passed: { appName: string; at: number } | null = null;
+
+  /** `pass` takes the right clicks made on the popover over it on `output`, `fromBottom` px over the screen's foot; the call it returns stops it. */
+  setBeneath(output: string | undefined, pass: (x: number, fromBottom: number) => void): () => void {
+    this.beneath.set(output, pass);
+    return () => {
+      if (this.beneath.get(output) === pass) this.beneath.delete(output);
+    };
+  }
+
+  /** A right click on the popover's backdrop: it closes, and what lies under it on that screen takes the click, so its menu opens in one click. */
+  passRightClick(output: string | undefined, x: number, fromBottom: number): void {
+    const { appName } = this.getSnapshot();
+    this.passed = appName === null ? null : { appName, at: Date.now() };
+    this.close();
+    // A screen left to the compositor's choice is whichever the other side names.
+    const pass = [...this.beneath].find(([on]) => on === output || on === undefined || output === undefined)?.[1];
+    pass?.(x, fromBottom);
+  }
 
   /** A bar says what its stops are now (every time it draws). */
   setBar(output: string | undefined, info: BarInfo): void {
@@ -163,7 +188,9 @@ export class MenuController extends PopoverHost {
    * screen's bottom edge (popover.tsx's default clears the floating Dock).
    */
   openDockMenu(x: number, entries: readonly MenuEntry<DockMenuAction>[], appName: string, output?: string, above?: number): Promise<void> {
-    return this.show({ kind: "dock-menu", x, entries, ...(above === undefined ? {} : { above }) }, appName, output);
+    const passed = this.passed !== null && Date.now() - this.passed.at < PASSED_MS ? this.passed.appName : appName;
+    this.passed = null;
+    return this.show({ kind: "dock-menu", x, entries, ...(above === undefined ? {} : { above }) }, passed, output);
   }
 
   /**

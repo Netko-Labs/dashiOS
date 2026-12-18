@@ -10,7 +10,7 @@ import { createContext, type ReactNode, useContext, useState } from "react";
 import { type MenuKeys, useMenuKeys } from "./menu-keys.ts";
 import { hungHeight, MENU, type MenuRowKind, menuFits, menuHeight, menuMaxWidth, placeMenu, type Size } from "./menu-place.ts";
 import { MenuLine, MenuRowView } from "./menu-row.tsx";
-import { SHADOW, useColors, useSurface } from "./theme/index.ts";
+import { SHADOW, useColors, useSurface, useTextSize } from "./theme/index.ts";
 
 export interface MenuItem {
   type?: "item";
@@ -36,6 +36,9 @@ export interface MenuSeparator {
 }
 
 export const MENU_SEPARATOR: MenuSeparator = { type: "separator" };
+
+/** A right press on the menu itself stays there: it neither closes it nor opens another. */
+const keepsRightPress = (): void => {};
 
 /** A row of a menu: an item, or a separator. */
 export type MenuEntry = MenuItem | MenuSeparator;
@@ -144,6 +147,7 @@ function MenuCard({
     <View
       occlude
       testID={testID}
+      onContextMenu={keepsRightPress}
       // ↑ and ↓ move between its items, Return picks one.
       focusGroup
       accessibilityRole="menu"
@@ -193,8 +197,9 @@ function MenuCard({
  * toolbar's "…" at the window's right), at the width it is drawn, and it
  * keeps under the button, its rows scrolling, while four rows fit there.
  */
-/** A press around the menu closes it: a group named so, not a nameless button holding the menu. */
-const closesAround = (onClose: () => void) => ({ accessibilityRole: "group" as const, accessibilityLabel: "Close menu", onPress: onClose });
+/** A press around the menu closes it (a group named so, not a nameless button holding the menu); a right press goes on to what is under it, so one right click elsewhere opens that place's menu (mirin's passRightPress). */
+const closesAround = (onClose: () => void) =>
+  ({ accessibilityRole: "group", accessibilityLabel: "Close menu", onPress: onClose, onContextMenu: onClose, passRightPress: true }) as const;
 
 /** Where an open menu's window keys arrive: a view with no size (as a KeySink is). */
 const KEYS_VIEW = { position: "absolute", left: 0, top: 0, width: 0, height: 0 } as const;
@@ -255,7 +260,7 @@ export function OpenMenu({
   });
   const kinds = rows.map((entry): MenuRowKind => (isSeparator(entry) ? "separator" : "item"));
   // Taller than the window, it fits the window and its rows scroll.
-  const full = menuHeight(kinds);
+  const full = menuHeight(kinds, useTextSize());
   // Hung from a button, it keeps under the button and scrolls rather than slide up over it.
   const height = anchor === "end" ? hungHeight(full, y, room.height) : menuFits(full, room.height);
   const widest = menuMaxWidth(maxWidth, room.width);
