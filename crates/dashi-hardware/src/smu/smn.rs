@@ -4,6 +4,7 @@
 
 use std::fs::File;
 use std::io;
+use std::os::fd::AsRawFd;
 use std::os::unix::fs::{FileExt, MetadataExt};
 use std::path::Path;
 
@@ -56,12 +57,24 @@ fn read_word(file: &File, offset: u64) -> io::Result<u32> {
     Ok(u32::from_le_bytes(bytes))
 }
 
-fn same_device(reader: &File, target: &std::fs::Metadata) -> io::Result<()> {
+// PrivateNetwork remounts sysfs. The same kernel node keeps its inode but
+// gets a new st_dev. Require the same resolved root-complex path as well.
+fn same_sysfs_node(source: &Path, target: &Path) -> bool {
+    source.starts_with("/sys/devices")
+        && source.ends_with("0000:00:00.0/config")
+        && source == target
+}
+
+fn same_device(reader: &File, local: &File) -> io::Result<()> {
     let source = reader.metadata()?;
-    if source.dev() != target.dev() || source.ino() != target.ino() {
-        return Err(io::Error::other("unexpected PCI config descriptor"));
+    let target = local.metadata()?;
+    let node = |file: &File| std::fs::read_link(format!("/proc/self/fd/{}", file.as_raw_fd()));
+    if source.ino() == target.ino()
+        && (source.dev() == target.dev() || same_sysfs_node(&node(reader)?, &node(local)?))
+    {
+        return Ok(());
     }
-    Ok(())
+    Err(io::Error::other("unexpected PCI config descriptor"))
 }
 
 pub(crate) struct PciSmn {
@@ -73,13 +86,13 @@ impl PciSmn {
     /// Linux checks the opener's credentials and otherwise returns EOF
     /// past byte 63. Read just the index, without selecting any SMN address.
     pub(crate) fn reader(root: &Path, supplied: Option<&File>) -> io::Result<File> {
-        let path = root.join(ROOT_CONFIG);
+        let config = File::open(root.join(ROOT_CONFIG))?;
         let reader = match supplied {
             Some(fd) => {
-                same_device(fd, &path.metadata()?)?;
+                same_device(fd, &config)?;
                 fd.try_clone()?
             }
-            None => File::open(path)?,
+            None => config,
         };
         if read_word(&reader, 0)? & 0xFFFF != 0x1022 {
             return Err(io::Error::other("expected an AMD root complex"));
@@ -91,7 +104,7 @@ impl PciSmn {
     pub(crate) fn open(root: &Path, supplied: Option<&File>) -> io::Result<Self> {
         let reader = Self::reader(root, supplied)?;
         let writer = File::options().write(true).open(root.join(ROOT_CONFIG))?;
-        same_device(&reader, &writer.metadata()?)?;
+        same_device(&reader, &writer)?;
         Ok(Self { reader, writer })
     }
 

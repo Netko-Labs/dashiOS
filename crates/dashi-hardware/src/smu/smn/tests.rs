@@ -13,6 +13,17 @@ fn config(tree: &TempTree, size: usize) -> File {
 }
 
 #[test]
+fn private_sysfs_mounts_must_agree_on_the_physical_root_path() {
+    let root = Path::new("/sys/devices/pci0000:00/0000:00:00.0/config");
+    let other = Path::new("/sys/devices/pci0000:00/0000:00:01.0/config");
+    let copy = Path::new("/tmp/0000:00:00.0/config");
+    assert!(same_sysfs_node(root, root));
+    assert!(!same_sysfs_node(root, other));
+    assert!(!same_sysfs_node(other, other));
+    assert!(!same_sysfs_node(copy, copy));
+}
+
+#[test]
 fn a_restricted_config_cannot_reach_the_mailbox() {
     let tree = TempTree::empty();
     let file = config(&tree, 64);
