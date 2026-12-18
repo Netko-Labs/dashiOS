@@ -68,6 +68,14 @@ only to BlueZ's own word for it. It splits what it reads:
   libinput's. It holds for as long as the connection does. The remote sends its touches in clumps, so they are
   played 24 ms late by the remote's own clock (`glide.rs`).
 - **The pointer is drawn only in an app** (`cursor-shown`, `docs/compositor-ipc.md`; D1713).
+- **An app may say what touch is for** while it is in front (D1724). The shell listens on
+  `$XDG_RUNTIME_DIR/dashi-tv.sock` (the person's alone, 0600; `television/lib/app-touch.ts`). An app connects and
+  sends one line of JSON each time its screen changes kind, `{"app": "<its windows' app id>", "touch": "steps"}`
+  or `"pointer"`; the word holds while the connection does, and goes when the app closes it or ends. `steps`
+  gives the app arrow keys and Enter and no pointer; `pointer` the trackpad and a pointer drawn. A line that is
+  no such word ends the connection (512 bytes a line and 20 lines a second at most, 16 connections). The kernel
+  says who is on the connection (SO_PEERCRED), and a word counts only while that process, or one it started
+  (an app's Metal host), has a window with that app id: no program speaks for another's window.
 
 **Home and Power** are bindings the compositor takes before any app, full screen or not. Siri does nothing yet.
 
@@ -136,7 +144,9 @@ shows, and the compositor draws it under them in place of the apps they cover (`
 
 **Apps** (D1716 to D1723; built for Files, Packages, Calendar, Photos and films). One of Dashi's apps
 has a page of its own on a TV: the same app and data as on a desktop, laid out for the remote and looking
-like the home and Settings. Another app is still its own window under a pointer.
+like the home and Settings. Another app is still its own window under a pointer, unless it says otherwise:
+an app with screens of both kinds (a browser: its own screens take a ring, a web page a pointer) tells the
+shell which shows ("The remote", D1724), and the pointer comes and goes with it.
 
 - **The page** (`@dashi/ui/tv`: `TvPage`). The title and, under it, what this page is in; the time; what the app shows;
   and a bottom line saying what Center and Back do here, with where the ring is among what there is ("3 of
@@ -146,7 +156,7 @@ like the home and Settings. Another app is still its own window under a pointer.
   stop at the edges (`gridMove`).
 - **The remote.** Directions or a swipe step the ring, Center chooses, Back goes one level up, and held they
   say it once. No pointer is drawn (`television/lib/apps.ts`, `isTvNative`: the shell goes by the app whose
-  window is in front). Back from the first page leaves for the home with the app as it was; its tile there
+  window is in front, and by that app's own word when it has said one, D1724). Back from the first page leaves for the home with the app as it was; its tile there
   has the dot, and brings it back where it was left. The TV button does the same from anywhere. A window an
   app opens over itself (a picture Files opens in Photos) gives way to that app when it closes, not to the
   home (`Television.opened`, `left`).

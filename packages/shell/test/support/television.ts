@@ -15,7 +15,12 @@ let running: Television | null = null;
 /** After each test: the last television made is closed. */
 export const closeTelevision = (): void => running?.close();
 
-export function television(windows: { id: number; appId: string; state: string }[] = [], locked = false) {
+export function television(
+  windows: { id: number; appId: string; state: string; pid?: number | null }[] = [],
+  locked = false,
+  /** What an app said touch is for (television/lib/app-touch.ts); none by default. */
+  appTouch?: TelevisionNeeds["appTouch"],
+) {
   const opened: { options: NativeHostOptions; props: TelevisionScreenProps; die: () => void }[] = [];
   const said: string[] = [];
   const motion: string[] = [];
@@ -48,6 +53,7 @@ export function television(windows: { id: number; appId: string; state: string }
     },
     home: HOUSE,
     touch: { ask: (use: string) => void said.push(use), close: () => {} },
+    ...(appTouch ? { appTouch } : {}),
     settings: { ...none, step: () => {}, refresh: async () => {} },
     media: { subscribe: () => () => {}, getSnapshot: () => null, command: async () => {} },
     apps: () => [entry("files"), entry("film")],

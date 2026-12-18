@@ -8,6 +8,7 @@
  * src/main.tsx where the dashi-tv package is installed (session/lib/shell-entry.ts).
  */
 
+import { join } from "node:path";
 import { connectHome } from "@dashi/home";
 import { AppCatalog } from "../app-catalog.ts";
 // The boot files themselves: their index would load the whole desktop (docs/conventions.md, "Imports between modules").
@@ -28,6 +29,7 @@ import { dockDefaults, resolvePinned } from "../shared/apps/index.ts";
 import { controlFlags } from "../shared/control-center/index.ts";
 import { SoundStore, soundBackendFor } from "../sound/index.ts";
 import { setWidgetHub, WidgetHub } from "../widgets/index.ts";
+import { APP_TOUCH_SOCKET, AppTouch } from "./lib/app-touch.ts";
 import { appsForTv } from "./lib/apps.ts";
 import { ANY_SCREEN, CURTAINS } from "./lib/covering.ts";
 import { startTvKeys } from "./lib/keys.ts";
@@ -135,11 +137,17 @@ const settings = new TvSettings({
 });
 services.add("TV settings", () => settings.close());
 
+// An app with screens of both kinds says what touch is for while it is in front (D1724).
+const runtime = process.env.XDG_RUNTIME_DIR;
+const appTouch = new AppTouch({ path: runtime ? join(runtime, APP_TOUCH_SOCKET) : null, windows: windows.getSnapshot });
+services.add("apps' touch", () => appTouch.close());
+
 const television = new Television({
   compositor,
   windows,
   home,
   touch: new RemoteTouch(),
+  appTouch,
   settings,
   media: hub.media,
   apps: () => appsForTv(appCatalog.entries, (id) => recent.frecency(id)),

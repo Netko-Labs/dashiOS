@@ -6,7 +6,8 @@
  *
  * Only an app has a pointer: over one the remote's touch surface is a trackpad. On the home, under the lock and while a
  * prompt asks for a PIN or a password it steps a ring, and no pointer is drawn (decisions.md D1713); so it does in one
- * of Dashi's apps with a view of its own for a TV (apps.ts, D1716), whose page has a ring too. The home, the lock and
+ * of Dashi's apps with a view of its own for a TV (apps.ts, D1716), whose page has a ring too, and an app with screens
+ * of both kinds says which shows (app-touch.ts, D1724). The home, the lock and
  * the prompts are also the screens the wallpaper shows on, so it moves on them and stands still under any app (motion.ts).
  */
 
@@ -16,6 +17,7 @@ import { type OpenOverlay, type OverlayHandle, openOverlay } from "../../overlay
 import { accountPicture, displayName, sessionUser } from "../../shared/accounts/index.ts";
 import type { Entry } from "../../shared/app-entries/index.ts";
 import { runPower } from "../../shutdown.ts";
+import type { AppTouch } from "./app-touch.ts";
 import { isTvNative } from "./apps.ts";
 import { covering } from "./covering.ts";
 import type { TvMotion } from "./motion.ts";
@@ -33,6 +35,8 @@ export interface TelevisionNeeds {
   windows: Pick<TvWindows, "subscribe" | "getSnapshot" | "read" | "closeAll">;
   home: Home;
   touch: Pick<RemoteTouch, "ask" | "close">;
+  /** What an app said touch is for while it is in front; without it the app in front alone decides. */
+  appTouch?: Pick<AppTouch, "subscribe" | "wordOf">;
   settings: Pick<TvSettings, "subscribe" | "getSnapshot" | "step" | "refresh">;
   media: MediaSource;
   /** The apps to list, in order. */
@@ -70,6 +74,7 @@ export class Television {
   private readonly person: { name: Promise<string>; picture?: string | undefined };
   private readonly stopLock: () => void;
   private readonly stopWindows: () => void;
+  private readonly stopWords: () => void;
 
   constructor(private readonly needs: TelevisionNeeds) {
     const user = sessionUser();
@@ -77,6 +82,8 @@ export class Television {
     this.stopLock = needs.onLocked((locked) => this.lockChanged(locked));
     // Another app's window came in front, or the one in front went. Not before the first word: that is `begin`'s.
     this.stopWindows = needs.windows.subscribe(() => this.pointing !== null && this.follow());
+    // The app in front said its screen changed: one of its own, or a page a pointer works.
+    this.stopWords = needs.appTouch?.subscribe(() => this.pointing !== null && this.follow()) ?? (() => {});
   }
 
   /** At sign-in: the home, unless the shell only restarted under an app. */
@@ -138,6 +145,7 @@ export class Television {
   close(): void {
     this.stopLock();
     this.stopWindows();
+    this.stopWords();
     this.hide();
     this.needs.touch.close();
     this.needs.home.stop();
@@ -148,10 +156,15 @@ export class Television {
     return this.coming ?? this.needs.windows.getSnapshot().find((window) => window.state === "normal")?.appId;
   }
 
-  /** The pointer is there for an app that needs one, and for nothing of the TV's own; the wallpaper rests under any app. */
+  /**
+   * The pointer is there for an app that needs one, and for nothing of the TV's own; the wallpaper rests under any app.
+   * The app in front has the say when it has said one (app-touch.ts); else it is the app that decides it (apps.ts).
+   */
   private follow(): void {
     const covered = !this.wanted && !this.locked && this.asking === 0;
-    const pointing = covered && !isTvNative(this.front());
+    const front = this.front();
+    const said = this.needs.appTouch?.wordOf(front);
+    const pointing = covered && (said === undefined ? !isTvNative(front) : said === "pointer");
     if (pointing !== this.pointing) {
       this.pointing = pointing;
       this.needs.touch.ask(pointing ? "pointer" : "steps");

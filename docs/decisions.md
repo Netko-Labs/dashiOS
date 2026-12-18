@@ -15428,3 +15428,38 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Undo** Each is one place: what `Words` starts with in dashi-play's
   `player/words.rs`, a module beside `lib/play/` for MPRIS, the app's `MimeType` for a default
   handler, Files' thumbnails for frames.
+
+### D1724. [smart-display] An app may say what the remote's touch is for while it is in front
+
+- **Date** 2026-12-18, branch `spin/smart-display`. Toasti on a TV has
+  screens of both kinds in one window: its own take a ring, a web page a
+  pointer. The shell went by the app in front alone (D1716), so Toasti was
+  all pointer.
+- **Choice** The TV's shell serves `$XDG_RUNTIME_DIR/dashi-tv.sock` (0600).
+  An app connects and sends one line of JSON, `{"app", "touch": "pointer" |
+  "steps"}`, each time that changes; the word holds while the connection
+  does. `follow()` uses the front app's word when it has said one, else
+  `isTvNative` as before. The peer is the kernel's word (SO_PEERCRED): its
+  line counts only while that process, or one it started, has a window with
+  that app id (the compositor's window list gives each window's pid; an
+  app's window belongs to its Metal host, a child of the app). Shell only:
+  nothing in the compositor or the IPC changes.
+- **Why** The pointer's visibility is the shell's (`cursor-shown`), and so is
+  the remote's mode, so only the shell can switch them; and only the app
+  knows which of its screens shows. A socket of the shell's, shaped like
+  dashi-remote's own (`touch.sock`: the last word holds while connected),
+  is the smallest thing that carries it, and no app has to be a Wayland
+  client of a protocol of ours to use it. The check is cheap (one
+  `getsockopt`, and a few reads of `/proc/<pid>/stat` when the windows are
+  looked at), and without it any program could take the pointer away under
+  another app.
+- **Cost** A second way to say something about a window besides the Wayland
+  protocols. The check goes up the process tree at most six parents and
+  takes a window whose process the compositor doesn't know (`pid` null) as
+  nobody's, so such an app keeps the default. A program the app itself
+  starts can speak for it. It is no boundary against programs running as
+  the person, who can drive the pointer anyway.
+- **Undo** `appTouch` in `television/main.tsx` and `follow()`; the file
+  `television/lib/app-touch.ts`. The lasting form, if more apps want it, is
+  a request on `dashi-chrome-v1` kept per window and reported in the window
+  list, which mirin, dashi-comp and the shell change together.
