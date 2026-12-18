@@ -61,7 +61,8 @@ test("the screens message: read whole, a bad screen left out, the hertz people s
   expect(parseAppletShellMessage(line({ type: "screens", screens: [{ output: "DP-2" }, PANEL] }))).toEqual({ type: "screens", screens: [PANEL] });
   expect(parseAppletShellMessage(line({ type: "screens", screens: "DP-2" }))).toBeNull();
   expect(SCREENS.map(wholeHertz)).toEqual([75, 120]);
-  expect(PROTOCOL).toBe(SCREENS_PROTOCOL);
+  expect(SCREENS_PROTOCOL).toBe(7);
+  expect(PROTOCOL).toBeGreaterThanOrEqual(SCREENS_PROTOCOL);
 });
 
 function fakeShell() {

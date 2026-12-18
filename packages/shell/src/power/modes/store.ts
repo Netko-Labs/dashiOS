@@ -128,16 +128,14 @@ export class ModeStore {
   settingsChanged(): void {
     const choice = this.deps.settings().mode ?? "automatic";
     if (choice !== this.snapshot.choice) this.held = null;
-    this.publish({ choice });
-    this.sync();
+    this.sync(choice);
   }
 
   /** The person picked (menu, Control Center, Settings). */
   choose(choice: ModeChoice): void {
     this.held = null;
     this.deps.saveChoice(choice);
-    this.publish({ choice });
-    this.sync();
+    this.sync(choice);
   }
 
   /** The mode key arrived as a key (models whose firmware doesn't cycle the profile itself), or the tile's click: the next mode. */
@@ -202,10 +200,9 @@ export class ModeStore {
       this.held = mode;
     } else {
       this.deps.saveChoice(mode);
-      this.publish({ choice: mode });
     }
     this.deps.announce?.(mode);
-    this.sync();
+    this.sync(this.snapshot.choice === "automatic" ? "automatic" : mode);
   }
 
   private availableModes(): readonly Mode[] {
@@ -217,16 +214,23 @@ export class ModeStore {
     return this.profileModes;
   }
 
-  private sync(): void {
+  private key(effective: Effective): string {
+    return JSON.stringify([effective.mode, effective.column, this.recipeFor(effective)]);
+  }
+
+  private sync(choice: ModeChoice = this.snapshot.choice): void {
     const available = this.availableModes();
     if (available.length === 0 || this.source === null) {
-      this.publish({ available, effective: null });
+      this.applied = null;
+      this.publish({ choice, available, effective: null, recipeRevision: null });
       return;
     }
-    let effective = effectiveMode(this.snapshot.choice, this.held, this.source, this.deps.settings(), this.gaming);
+    let effective = effectiveMode(choice, this.held, this.source, this.deps.settings(), this.gaming);
     // A mode the machine lacks (High Performance without a platform profile driver) is the nearest one below.
     if (!available.includes(effective.mode)) effective = { ...effective, mode: available.includes("balanced") ? "balanced" : (available[0] as Mode) };
-    this.publish({ available, effective });
+    // Applets must never see a new mode with the previous write's revision.
+    const pending = this.key(effective) !== this.applied;
+    this.publish({ choice, available, effective, ...(pending ? { recipeRevision: null, failed: false } : {}) });
     void this.apply();
   }
 
@@ -253,7 +257,6 @@ export class ModeStore {
     const key = JSON.stringify([effective.mode, effective.column, recipe]);
     if (key === this.applied) return;
     this.applied = key;
-    this.publish({ recipeRevision: null });
     let ok = true;
     const profile = MODE_PROFILE[effective.mode];
     if (this.deps.profiles && this.profileModes.includes(effective.mode) && this.profileActive !== profile) {
@@ -276,7 +279,8 @@ export class ModeStore {
       }
     }
     if (!ok) this.applied = null;
-    this.publish({ failed: !ok, recipeRevision: ok ? ++this.revision : null });
+    const latest = this.snapshot.effective;
+    if (latest && this.key(latest) === key) this.publish({ failed: !ok, recipeRevision: ok ? ++this.revision : null });
   }
 
   private publish(change: Partial<ModeSnapshot>): void {

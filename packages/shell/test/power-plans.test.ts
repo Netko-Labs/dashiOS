@@ -134,3 +134,40 @@ test("an applet can save a plan, which survives restart and follows the last gam
     rmSync(dir, { force: true, recursive: true });
   }
 });
+
+test("a game closing during a power write never presents the superseded revision as ready", async () => {
+  const starts = Promise.withResolvers<boolean>();
+  const finishes = Promise.withResolvers<boolean>();
+  const store = new ModeStore({
+    hardware: null,
+    profiles: {
+      read: async () => null,
+      watch: () => () => {},
+      set: (profile) => (profile === "performance" ? starts.promise : finishes.promise),
+    },
+    settings: () => plan,
+    saveChoice: () => {},
+  });
+  store.setProfiles(["power-saver", "balanced", "performance"], "balanced");
+  store.setMachine(g14());
+  store.setPowerSource(ac);
+  await store.idle();
+  const old = store.getSnapshot().recipeRevision;
+  expect(typeof old).toBe("number");
+  const ready: string[] = [];
+  store.subscribe(() => {
+    const state = store.getSnapshot();
+    if (state.effective && state.recipeRevision != null) ready.push(state.effective.mode);
+  });
+  store.setGaming(true);
+  expect(store.getSnapshot()).toMatchObject({ effective: { mode: "performance" }, recipeRevision: null });
+  store.setGaming(false);
+  starts.resolve(true);
+  await starts.promise;
+  await Promise.resolve();
+  expect(ready).toEqual([]);
+  finishes.resolve(true);
+  await store.idle();
+  expect(ready).toEqual(["balanced"]);
+  expect(store.getSnapshot().recipeRevision).not.toBe(old);
+});

@@ -1,8 +1,10 @@
 import { expect, test } from "bun:test";
-import { ProfileFiles, parseAppletMessage, parseAppletShellMessage, profileJson } from "../src/index.ts";
+import { PROFILE_PROTOCOL, PROTOCOL, ProfileFiles, parseAppletMessage, parseAppletShellMessage, profileJson } from "../src/index.ts";
 
 test("only a file dialog can pick the path in protocol 8", () => {
-  const parse = (request: object, v = 8) => parseAppletMessage(JSON.stringify({ type: "profile-file", ...request }), undefined, v);
+  expect(PROFILE_PROTOCOL).toBe(8);
+  expect(PROTOCOL).toBeGreaterThanOrEqual(PROFILE_PROTOCOL);
+  const parse = (request: object, v = PROFILE_PROTOCOL) => parseAppletMessage(JSON.stringify({ type: "profile-file", ...request }), undefined, v);
   expect(parse({ action: "open" }, 7)).toHaveProperty("error");
   expect(parse({ action: "open", path: "secret.json" })).toHaveProperty("error");
   expect(parse({ action: "open" })).toEqual({ type: "profile-file", action: "open" });
