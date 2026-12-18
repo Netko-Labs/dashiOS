@@ -87,10 +87,7 @@ export function NameRow({ model, input }: { model: ChooserModel; input: ChooserI
           onKeyPress={input.fieldKeys}
         />
       </View>
-      <Text
-        numberOfLines={1}
-        style={{ fontSize: type.secondary.size, color: colors.textMuted }}
-      >{`in ${folderName(folder, model.home)}`}</Text>
+      <Text numberOfLines={1} style={{ fontSize: type.secondary.size, color: colors.textMuted }}>{`in ${folderName(folder, model.home)}`}</Text>
     </View>
   );
 }
