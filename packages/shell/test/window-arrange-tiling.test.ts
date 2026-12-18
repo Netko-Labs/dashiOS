@@ -48,6 +48,18 @@ describe("the square and Fill", () => {
     expect(frames()).toEqual([["frame", { window: 7, ...USABLE, maximized: true }]]);
   });
 
+  test("a window already filled when the shell starts goes back on the next double-click (D1694)", async () => {
+    const { emit, frames, arranger } = await started({ ...files(), frame: USABLE });
+    expect(arranger.arrangement(7)).toBe("fill");
+    await emit({ event: "window-control", window: 7, control: "zoom", alt: false, double: true });
+    expect(arranger.arrangement(7)).toBeNull();
+    const back = frames().at(-1)?.[1] as Rect;
+    expect(back.width).toBeLessThan(USABLE.width);
+    expect(back.height).toBeLessThan(USABLE.height);
+    // And one at its own size is left alone.
+    expect((await started()).arranger.arrangement(7)).toBeNull();
+  });
+
   test("an app's own maximize fills, and unmaximize goes back", async () => {
     const { emit, frames } = await started();
     await emit({ event: "zoom", window: 7, on: true });

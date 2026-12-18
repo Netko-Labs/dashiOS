@@ -14806,3 +14806,15 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** One more branch in mirin until Dashi moves to mirin's main.
 - **Undo** `main` in `.mirin-branch` once Dashi builds with mirin's main, and
   delete the branch.
+
+### D1694. [arrange] A window filled before the shell started still goes back
+
+- **Date** 2026-12-17, branch `v10/night-merge`.
+- **Choice** As the shell starts, a window whose frame is exactly a tile's
+  (or Fill's) on its screen is taken as arranged so; Back gives it a centred
+  frame of 70% by 80% of the usable area, since the one it had is not known.
+- **Why** The owner: "now maximize broke on helium". Which windows are
+  arranged lived only in the shell, and the shell was reloaded five times
+  that day for installs: a filled window's double-click filled it again.
+- **Cost** A window someone sized by hand to exactly a tile is taken as tiled.
+- **Undo** `adoptArranged` in `packages/shell/src/arrange/lib/adopt.ts`.

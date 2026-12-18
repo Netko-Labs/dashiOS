@@ -1,9 +1,7 @@
 /**
- * Arranging windows: layout.ts's geometry, applied through the compositor.
- * It sends the drag zones (again whenever the screens or the menu bar and
- * Dock change them), places each new window as the compositor asks, and
- * decides what the square, a title-bar double-click, the ⌃❖ keys, the
- * Window menu, agents, and full screen do. It remembers how each window is
+ * Arranging windows: layout.ts's geometry, applied through the compositor. It sends the drag zones (again whenever
+ * the screens or the menu bar and Dock change them), places each new window as the compositor asks, and decides what the
+ * square, a title-bar double-click, the ⌃❖ keys, the Window menu, agents, and full screen do. It remembers how each window is
  * arranged (a tile or Fill) and the frame it had before: what Back to
  * Previous Size gives back. A drag or a resize by the person ends the
  * arrangement: the compositor reports the grab, the shell decides. Where a
@@ -30,6 +28,7 @@ import {
   fullscreenWindow,
   screenPlan,
 } from "./lib/arrange-frames.ts";
+import { adoptArranged } from "./lib/adopt.ts";
 import { DragTiling } from "./lib/drags.ts";
 import { MemoryFile } from "./lib/memory-file.ts";
 import { placeWindow } from "./lib/placing.ts";
@@ -98,6 +97,7 @@ export class Arranger {
     this.ready = this.serial(() => this.refresh());
     try {
       await this.ready;
+      await adoptArranged(this.compositor, this.outputs, this.arranged);
     } catch (error) {
       stop();
       throw error;
