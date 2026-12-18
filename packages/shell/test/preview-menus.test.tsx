@@ -36,6 +36,8 @@ afterAll(() => {
 const rows = (items: MenuEntry[]): string[] => items.map((item) => (item.type === "separator" ? "-" : `${item.label}${item.keys ? ` ${item.keys}` : ""}`));
 const noActions = (ran: string[]): ContentMenuActions => ({
   copy: () => ran.push("copy"),
+  openWith: (handler) => ran.push(`open with ${handler.name}`),
+  openWithOther: () => ran.push("other"),
   showInFiles: () => ran.push("show"),
   exportFile: () => ran.push("export"),
   setWallpaper: () => ran.push("wallpaper"),
@@ -46,20 +48,33 @@ const noActions = (ran: string[]): ContentMenuActions => ({
   selectAll: () => ran.push("select all"),
   searchWeb: () => ran.push("search"),
 });
-const all = { canCopy: true, canExport: true, canTurn: true, canBeWallpaper: true };
+const HELIUM = { id: "helium.desktop", name: "Helium", file: "/usr/share/applications/helium.desktop", icon: "/i/helium.png", isDefault: false };
+const LOUPE = {
+  id: "org.gnome.Loupe.desktop",
+  name: "Image Viewer",
+  file: "/usr/share/applications/org.gnome.Loupe.desktop",
+  icon: "/i/loupe.png",
+  isDefault: true,
+};
+const all = { canCopy: true, canExport: true, canTurn: true, canBeWallpaper: true, apps: [HELIUM, LOUPE] };
 
 test("the three menus' rows, as approved, each running its command", () => {
   const ran: string[] = [];
   const actions = noActions(ran);
   const picture = contentMenuItems({ kind: "picture" }, actions, all);
-  expect(rows(picture)).toEqual(["Copy Image ❖C", "-", "Show in Files", "Export… ⇧❖E", "-", "Set as Wallpaper", "Details ❖I"]);
+  expect(rows(picture)).toEqual(["Copy Image ❖C", "-", "Open With", "Show in Files", "Export… ⇧❖E", "-", "Set as Wallpaper", "Details ❖I"]);
   const page = contentMenuItems({ kind: "page", page: 3 }, actions, all);
   expect(rows(page)).toEqual(["Copy Page", "-", "Rotate Left ❖L", "Rotate Right ❖R", "-", "Go to Page…"]);
   const text = contentMenuItems({ kind: "text" }, actions, all);
   expect(rows(text)).toEqual(["Copy ❖C", "Select All ❖A", "-", "Search the Web"]);
-  for (const item of [...picture, ...page, ...text]) if (item.type !== "separator") item.onPress();
+  for (const item of [...picture, ...page, ...text]) if (item.type !== "separator") item.onPress?.();
+  const openWith = picture[2];
+  const children = openWith && openWith.type !== "separator" ? (openWith.items ?? []) : [];
+  expect(rows([...children])).toEqual(["Image Viewer (default)", "Helium", "-", "Other…"]);
+  for (const child of children) if (child.type !== "separator") child.onPress();
+  expect(ran.splice(-3)).toEqual(["open with Image Viewer", "open with Helium", "other"]);
   expect(ran).toEqual(["copy", "show", "export", "wallpaper", "info", "copy page 3", "rotate -1", "rotate 1", "go to page", "copy", "select all", "search"]);
-  const none = contentMenuItems({ kind: "picture" }, actions, { canCopy: false, canExport: false, canTurn: false, canBeWallpaper: false });
+  const none = contentMenuItems({ kind: "picture" }, actions, { canCopy: false, canExport: false, canTurn: false, canBeWallpaper: false, apps: null });
   expect(none.filter((item) => item.type !== "separator" && item.disabled).map((item) => (item.type === "separator" ? "" : item.label))).toEqual([
     "Copy Image",
     "Export…",

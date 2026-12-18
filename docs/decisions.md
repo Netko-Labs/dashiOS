@@ -15157,3 +15157,22 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   warnings are; the menu only tells disks apart and gets the error out.
 - **Cost** Show in Files opens the folder, not the log selected in it.
 - **Undo** `packages/shell/apps/installer/lib/menus.tsx`.
+
+### D1759. [app-menus] The submenu rows: Move to ▸ and Open With ▸
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** With the kit's submenus (D1730) on main, Calendar's event menu
+  gets Move to ▸ (each calendar that shows, with its colour's dot, the
+  event's own ticked; off while only one shows), and Preview's picture and
+  Files' file get Open With ▸: the type's default app first, named
+  "Name (default)", then the others by name with their icons, a line, and
+  Other…, which opens today's Open With sheet. The apps are looked for as
+  the menu opens; until they come, the child holds only Other…. Files' app
+  lookup (`appsFor` in `src/shared/files`) now marks the default and puts
+  it first, so Files' sheet starts on it too.
+- **Why** The mockup draws them so; the default first is what a person
+  means most of the time.
+- **Cost** A slow `gio mime` shows Other… alone for a moment.
+- **Undo** `openWithRows` in `apps/files/lib/menus.ts` and
+  `apps/preview/lib/content-menu.ts`; `moveToRows` in
+  `apps/calendar/lib/event-menu.ts`.

@@ -105,6 +105,6 @@ test("the tab menu's rows, as approved: Close Other Tabs and Close Tabs to the R
   ]);
   expect(rows.find((row) => row.label === "Close Tabs to the Right")?.disabled).toBe(true);
   expect(rows.find((row) => row.label === "Close Other Tabs")?.disabled).toBe(false);
-  for (const row of rows) if (!row.disabled) row.onPress();
+  for (const row of rows) if (!row.disabled) row.onPress?.();
   expect(ran).toEqual(["new", "duplicate 3", "rename 3", "move 3", "close 3", "others 3"]);
 });

@@ -7,7 +7,7 @@
  * row says (use-event-menu.ts).
  */
 
-import { MENU_SEPARATOR, type MenuEntry } from "@dashi/ui";
+import { MENU_DOT, MENU_SEPARATOR, type MenuCommand, type MenuEntry } from "@dashi/ui";
 import type { Calendar, Occurrence } from "../../../src/shared/calendar/index.ts";
 import type { ClockPrefs } from "../../../src/shared/time/index.ts";
 import { shortDay, timeSpan, titleOf } from "./format.ts";
@@ -31,9 +31,11 @@ export interface MoveTarget {
 }
 
 /** Move to's rows: every calendar the event can go to, its own ticked (and choosing it changes nothing). */
-export function moveToRows(occurrence: Pick<Occurrence, "calendarId">, targets: readonly MoveTarget[], moveTo: (id: string) => void): MenuEntry[] {
-  return targets.map(({ calendar }) => ({
+export function moveToRows(occurrence: Pick<Occurrence, "calendarId">, targets: readonly MoveTarget[], moveTo: (id: string) => void): MenuCommand[] {
+  return targets.map(({ calendar, color }) => ({
     label: calendar.name,
+    glyph: MENU_DOT,
+    glyphColor: color,
     checked: calendar.id === occurrence.calendarId,
     onPress: () => {
       if (calendar.id !== occurrence.calendarId) moveTo(calendar.id);
@@ -41,13 +43,14 @@ export function moveToRows(occurrence: Pick<Occurrence, "calendarId">, targets: 
   }));
 }
 
-export function eventMenuItems(_occurrence: Occurrence, _targets: readonly MoveTarget[], actions: EventMenuActions): MenuEntry[] {
+export function eventMenuItems(occurrence: Occurrence, targets: readonly MoveTarget[], actions: EventMenuActions): MenuEntry[] {
   return [
     { label: "Open", onPress: actions.open },
     { label: "Edit Event…", keys: "❖E", onPress: actions.edit },
     MENU_SEPARATOR,
     { label: "Duplicate", keys: "❖D", onPress: actions.duplicate },
-    // Move to ▸ (moveToRows) waits for the kit's submenu rows (v10/menu-kit).
+    // Off with nowhere else to go (one calendar shows).
+    { label: "Move to", items: moveToRows(occurrence, targets, actions.moveTo), disabled: targets.length < 2 },
     { label: "Copy", keys: "❖C", disabled: !actions.canCopy, onPress: actions.copy },
     MENU_SEPARATOR,
     { label: "Delete", keys: "⌫", destructive: true, onPress: actions.delete },

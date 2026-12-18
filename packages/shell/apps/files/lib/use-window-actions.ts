@@ -12,7 +12,7 @@ import { editText } from "../../../src/shared/file-browser/omnibox-view.tsx";
 import type { Operations } from "../../../src/shared/file-browser/operations.ts";
 import type { FilesStore } from "../../../src/shared/file-browser/store.ts";
 import type { FilesState } from "../../../src/shared/file-browser/store-state.ts";
-import { type FileItem, itemAt } from "../../../src/shared/files/index.ts";
+import { type FileItem, itemAt, mayOpen } from "../../../src/shared/files/index.ts";
 import { type Clipboard, useAppMenus } from "../../kit/index.ts";
 import { chooseMenu, menuSpecs } from "./appmenus.ts";
 import type { Overlays } from "./use-overlays.ts";
@@ -64,7 +64,14 @@ export function useWindowActions({
       find: () => setEditing(store.getSnapshot().query),
       confirmEmptyTrash: () => setSheet({ kind: "empty-trash" }),
       confirmDelete: (paths) => setSheet({ kind: "delete", items: paths.flatMap((path) => find(path) ?? []) }),
-      menu: (point, kind) => setMenu({ ...point, kind }),
+      menu: (point, kind) => {
+        if (kind === "background") return setMenu({ ...point, kind });
+        // A file's Open With ▸ lists its apps: looked for as the menu opens.
+        setMenu({ ...point, kind, apps: null });
+        const [only, ...more] = store.selectedItems();
+        if (!only || more.length > 0 || only.kind !== "file" || !mayOpen(only).ok) return;
+        void ops.appsFor(only).then((apps) => setMenu((now) => (now?.kind === "item" && now.x === point.x && now.y === point.y ? { ...now, apps } : now)));
+      },
       volumeMenu: (point, id) => setMenu({ ...point, kind: "volume", id }),
       ...(newWindow ? { newWindow } : {}),
       ...(clipboard ? { copyText: (text: string) => void clipboard.writeText(text) } : {}),

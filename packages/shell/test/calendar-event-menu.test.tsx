@@ -109,16 +109,19 @@ test("the menu's rows, as approved, and Move to's rows tick the event's own cale
     "Edit Event… ❖E",
     "-",
     "Duplicate ❖D",
+    "Move to",
     "Copy ❖C",
     "-",
     "Delete ⌫",
   ]);
+  const moveTo = items[4];
+  expect(moveTo && moveTo.type !== "separator" ? moveTo.items?.length : 0).toBe(2);
   const rows = moveToRows(review, targets, actions.moveTo);
-  expect(rows.map((row) => (row.type === "separator" ? "-" : [row.label, row.checked]))).toEqual([
-    ["Home", false],
-    ["Work", true],
+  expect(rows.map((row) => [row.label, row.checked, row.glyphColor])).toEqual([
+    ["Home", false, "blue"],
+    ["Work", true, "teal"],
   ]);
-  for (const row of rows) if (row.type !== "separator") row.onPress();
+  for (const row of rows) row.onPress();
   expect(ran).toEqual(["move home"]);
   expect(eventText(review, prefs)).toBe("Design review\nTue, Dec 15, 10:00 AM – 11:30 AM\nRoom 4");
 });

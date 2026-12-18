@@ -79,7 +79,11 @@ export function filesOverlay({
       const volume = state.volumes.find((each) => each.id === shown.id);
       return volume ? volumeMenu(deps, volume) : [];
     }
-    return shown.kind === "item" ? itemMenu(deps, store.selectedItems()) : shown.kind === "background" ? backgroundMenu(deps) : actionMenu(deps);
+    return shown.kind === "item"
+      ? itemMenu(deps, store.selectedItems(), shown.apps ?? null)
+      : shown.kind === "background"
+        ? backgroundMenu(deps)
+        : actionMenu(deps);
   };
   if (sheet?.kind === "conflict") {
     const dest = sheet.conflict.dest;

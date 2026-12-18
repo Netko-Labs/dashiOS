@@ -7,7 +7,8 @@
  * does what each row says (use-actions.ts).
  */
 
-import { MENU_SEPARATOR, type MenuEntry } from "@dashi/ui";
+import { MENU_SEPARATOR, type MenuCommand, type MenuEntry, type MenuSeparator } from "@dashi/ui";
+import type { Handler } from "./handlers.ts";
 import { KEYS } from "./menus.ts";
 
 /** What was right-clicked, and where the menu opens: a picture, a PDF's page (its number), or the selected text. */
@@ -15,6 +16,9 @@ export type ContentTarget = { kind: "picture" } | { kind: "page"; page: number }
 
 export interface ContentMenuActions {
   copy(): void;
+  openWith(handler: Handler): void;
+  /** The Open With sheet, every app that opens it. */
+  openWithOther(): void;
   showInFiles(): void;
   exportFile(): void;
   setWallpaper(): void;
@@ -32,13 +36,22 @@ export interface ContentMenuState {
   canTurn: boolean;
   /** The picture can be a wallpaper (a PNG, JPEG or WebP on disk). */
   canBeWallpaper: boolean;
+  /** The apps that open the picture, the default first; null while they are looked for (Other… only). */
+  apps: readonly Handler[] | null;
+}
+
+/** Open With's rows: the default app, marked, then the others by name, and Other… for the sheet. */
+export function openWithRows(apps: readonly Handler[] | null, open: (handler: Handler) => void, other: () => void): (MenuCommand | MenuSeparator)[] {
+  const sorted = [...(apps ?? [])].sort((a, b) => Number(b.isDefault) - Number(a.isDefault) || a.name.localeCompare(b.name));
+  const rows: MenuCommand[] = sorted.map((app) => ({ label: app.isDefault ? `${app.name} (default)` : app.name, icon: app.icon, onPress: () => open(app) }));
+  return [...rows, ...(rows.length > 0 ? [MENU_SEPARATOR] : []), { label: "Other…", onPress: other }];
 }
 
 function pictureItems(actions: ContentMenuActions, can: ContentMenuState): MenuEntry[] {
   return [
     { label: "Copy Image", keys: KEYS.copy, disabled: !can.canCopy, onPress: actions.copy },
     MENU_SEPARATOR,
-    // Open With ▸ waits for the kit's submenu rows (v10/menu-kit).
+    { label: "Open With", items: openWithRows(can.apps, actions.openWith, actions.openWithOther) },
     { label: "Show in Files", onPress: actions.showInFiles },
     { label: "Export…", keys: KEYS.export, disabled: !can.canExport, onPress: actions.exportFile },
     MENU_SEPARATOR,
