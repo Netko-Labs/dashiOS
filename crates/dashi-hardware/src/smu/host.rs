@@ -25,10 +25,13 @@ pub(crate) fn core_count(sysfs: &Sysfs) -> u32 {
 
 /// The backend for this tree: the real SMU, or a simulated one for a fake
 /// tree (where the model says this is Strix Point-like).
-pub(crate) fn make_smn(sysfs: &Sysfs) -> Box<dyn Smn> {
+pub(crate) fn make_smn(
+    sysfs: &Sysfs,
+    reader: Option<&std::fs::File>,
+) -> std::io::Result<Box<dyn Smn>> {
     if sysfs.is_fake() {
-        Box::new(SimSmu::new())
+        Ok(Box::new(SimSmu::new()))
     } else {
-        Box::new(PciSmn::new(sysfs.root()))
+        Ok(Box::new(PciSmn::open(sysfs.root(), reader)?))
     }
 }

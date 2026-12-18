@@ -16,6 +16,7 @@ impl Machine {
         smu::describe(
             &self.sysfs,
             self.model.as_ref(),
+            self.pci_reader.as_ref(),
             tuning.curve_all_core.unwrap_or(0),
             &per_core,
         )
@@ -33,10 +34,15 @@ impl Machine {
         let (mut co, _) = smu::CurveOptimizer::probe(
             &self.sysfs,
             self.model.as_ref(),
-            smu::make_smn(&self.sysfs),
+            smu::make_smn(&self.sysfs, self.pci_reader.as_ref())
+                .map_err(|error| OpError::Io(format!("PCI config access failed: {error}")))?,
         )
         .map_err(|r| OpError::Unavailable(r.reason().to_owned()))?;
         if per_core.is_empty() {
+            // The probe has just sent and verified the stock command.
+            if all_core == 0 {
+                return Ok(());
+            }
             return co.set_all_core(all_core).map_err(OpError::Io);
         }
         for &(core, offset) in per_core {

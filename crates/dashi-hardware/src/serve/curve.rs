@@ -123,6 +123,18 @@ mod tests {
     }
 
     #[test]
+    fn an_expired_trial_cannot_be_saved_and_leaves_no_offsets_on_disk() {
+        let tree = TempTree::fixture("ga403wr");
+        let shared = setup(&tree);
+        let token = apply_pending(&shared, -1, &[], 20).unwrap();
+        countdown::expire(&shared, &token);
+        assert!(confirm(&shared, &token).is_err());
+        assert!(shared.pending.lock().unwrap().is_none());
+        let machine = shared.machine.lock().unwrap();
+        assert!(machine.state().saved_tuning().is_empty());
+    }
+
+    #[test]
     fn new_values_always_require_a_countdown() {
         let tree = TempTree::fixture("ga403wr");
         let shared = setup(&tree);

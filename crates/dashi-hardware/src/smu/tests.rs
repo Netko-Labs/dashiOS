@@ -23,12 +23,7 @@ fn available_on_the_simulated_g14_and_offsets_land() {
     let tree = TempTree::fixture("ga403wr");
     let sysfs = Sysfs::fake(&tree.path);
     let model = g14_model();
-    let (mut co, cap) = match CurveOptimizer::probe(&sysfs, Some(&model), sim()) {
-        Ok(result) => result,
-        // CPUID on the build host may not be Strix Point.
-        Err(Unavailable::UnsupportedCpu) => return,
-        Err(other) => panic!("unexpected: {other:?}"),
-    };
+    let (mut co, cap) = CurveOptimizer::probe(&sysfs, Some(&model), sim()).unwrap();
     assert_eq!(cap.range, (-40, 0));
     assert!(cap.per_core);
     assert!(co.set_all_core(-5).is_ok());
@@ -46,10 +41,17 @@ fn lockdown_blocks_it() {
     let sysfs = Sysfs::fake(&tree.path);
     assert!(kernel_lockdown(&sysfs));
     let result = CurveOptimizer::probe(&sysfs, Some(&g14_model()), sim());
-    assert!(matches!(
-        result,
-        Err(Unavailable::Lockdown) | Err(Unavailable::UnsupportedCpu)
-    ));
+    assert_eq!(result.err(), Some(Unavailable::Lockdown));
+}
+
+#[test]
+fn a_failed_pci_round_trip_does_not_report_kernel_lockdown() {
+    let tree = TempTree::fixture("ga403wr");
+    let sysfs = Sysfs::fake(&tree.path);
+    let mut smn = SimSmu::new();
+    smn.writable = false;
+    let result = CurveOptimizer::probe(&sysfs, Some(&g14_model()), Box::new(smn));
+    assert_eq!(result.err(), Some(Unavailable::PciAccess));
 }
 
 #[test]
@@ -67,7 +69,7 @@ fn a_model_without_undervolt_is_not_in_the_database() {
 fn describe_is_unavailable_without_a_model() {
     let tree = TempTree::fixture("ga403wr");
     let sysfs = Sysfs::fake(&tree.path);
-    let value = describe(&sysfs, None, 0, &[]);
+    let value = describe(&sysfs, None, None, 0, &[]);
     assert_eq!(value["available"], json!(false));
     assert_eq!(value["reason"], json!("not-in-database"));
 }
@@ -92,6 +94,12 @@ fn all_offsets_are_checked_before_any_write() {
     assert!(cap.validate(0, &[(0, -10), (11, -41)]).is_err());
     assert!(cap.validate(0, &[(0, -10), (12, 0)]).is_err());
     assert!(cap.validate(0, &[(0, 0); 13]).is_err());
+    let wide = super::Capability {
+        range: (-40000, 0),
+        ..cap.clone()
+    };
+    assert!(wide.validate(-40000, &[]).is_ok());
+    assert!(wide.validate(0, &[(11, -40000)]).is_err());
     let all_only = super::Capability {
         per_core: false,
         ..cap

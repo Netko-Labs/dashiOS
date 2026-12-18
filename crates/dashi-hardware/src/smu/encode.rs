@@ -6,7 +6,7 @@
 pub(crate) const MSG_SET_ALL_CORE: u32 = 0x4C;
 pub(crate) const MSG_SET_PER_CORE: u32 = 0x4B;
 
-/// The widths the SMU reads: a 20-bit offset, the core in the bits above it.
+/// All-core takes 20 bits. Per-core uses the low 16 bits and two selectors.
 const OFFSET_BITS: u32 = 20;
 const OFFSET_MASK: u32 = (1 << OFFSET_BITS) - 1; // 0xFFFFF
 const OFFSET_SIGN: i32 = 1 << (OFFSET_BITS - 1); // 0x80000, −0x80000 is the floor
@@ -22,14 +22,14 @@ pub(crate) fn all_core_arg(offset: i32) -> Result<u32, String> {
     Ok((offset as u32) & OFFSET_MASK)
 }
 
-/// A per-core offset: the core index in the bits above the 20-bit offset.
+/// Strix Point uses groups of eight. The group is in bits 28..31 and the
+/// index within that group in bits 20..22 (G-Helper seerge/g-helper#6407).
 pub(crate) fn per_core_arg(core: u32, offset: i32) -> Result<u32, String> {
-    in_range(offset)?;
-    // The core index rides in the 12 bits above the 20-bit offset.
-    if core > (u32::MAX >> OFFSET_BITS) {
+    let steps = i16::try_from(offset).map_err(|_| format!("invalid per-core offset {offset}"))?;
+    if core / 8 > 0xF {
         return Err(format!("core {core} is out of range"));
     }
-    Ok((core << OFFSET_BITS) | ((offset as u32) & OFFSET_MASK))
+    Ok(((core / 8) << 28) | ((core % 8) << 20) | u32::from(steps as u16))
 }
 
 /// The offset a 20-bit all-core argument carries (for the simulated SMU and
@@ -45,7 +45,8 @@ pub(crate) fn decode_all_core(arg: u32) -> i32 {
 
 /// The (core, offset) a per-core argument carries.
 pub(crate) fn decode_per_core(arg: u32) -> (u32, i32) {
-    (arg >> OFFSET_BITS, decode_all_core(arg))
+    let core = (arg >> 28) * 8 + ((arg >> 20) & 7);
+    (core, i32::from(arg as i16))
 }
 
 fn in_range(offset: i32) -> Result<(), String> {
@@ -80,10 +81,18 @@ mod tests {
     }
 
     #[test]
-    fn per_core_packs_the_core_above_the_offset() {
-        let arg = per_core_arg(3, -5).expect("in range");
-        assert_eq!(arg, (3 << 20) | 0xFFFFB);
-        assert_eq!(decode_per_core(arg), (3, -5));
-        assert_eq!(decode_per_core(per_core_arg(0, 0).unwrap()), (0, 0));
+    fn strix_point_selects_the_second_group_from_core_eight() {
+        for (core, offset, word) in [
+            (0, 0, 0),
+            (3, -5, 0x0030_FFFB),
+            (7, -1, 0x0070_FFFF),
+            (8, 0, 0x1000_0000),
+            (11, -40, 0x1030_FFD8),
+        ] {
+            assert_eq!(per_core_arg(core, offset), Ok(word));
+            assert_eq!(decode_per_core(word), (core, offset));
+        }
+        assert!(per_core_arg(128, 0).is_err());
+        assert!(per_core_arg(0, -32769).is_err());
     }
 }

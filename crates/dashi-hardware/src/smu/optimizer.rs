@@ -14,6 +14,7 @@ use crate::sysfs::Sysfs;
 pub(crate) enum Unavailable {
     UnsupportedCpu,
     Lockdown,
+    PciAccess,
     Rejected,
     NotInDatabase,
 }
@@ -23,6 +24,7 @@ impl Unavailable {
         match self {
             Unavailable::UnsupportedCpu => "unsupported-cpu",
             Unavailable::Lockdown => "lockdown",
+            Unavailable::PciAccess => "pci-access",
             Unavailable::Rejected => "rejected",
             Unavailable::NotInDatabase => "not-in-database",
         }
@@ -56,7 +58,13 @@ impl Capability {
         let undervolt = model
             .and_then(|m| m.undervolt.as_ref())
             .ok_or(Unavailable::NotInDatabase)?;
-        let family = cpuid::detect_family().ok_or(Unavailable::UnsupportedCpu)?;
+        // Fake trees drive SimSmu, whose mailbox is always Strix Point.
+        // This also exercises the checks on CI and non-AMD VM hosts.
+        let family = if sysfs.is_fake() {
+            mailbox::Family::StrixPoint
+        } else {
+            cpuid::detect_family().ok_or(Unavailable::UnsupportedCpu)?
+        };
         let mp1 = mailbox::for_family(family).ok_or(Unavailable::UnsupportedCpu)?;
         if kernel_lockdown(sysfs) {
             return Err(Unavailable::Lockdown);
@@ -84,7 +92,10 @@ impl Capability {
             return Err("unsupported number of per-core offsets".into());
         }
         for &(core, offset) in per_core {
-            if core >= self.cores || !valid(offset) {
+            if core >= self.cores
+                || !valid(offset)
+                || super::encode::per_core_arg(core, offset).is_err()
+            {
                 return Err(format!("invalid offset {offset} for core {core}"));
             }
         }
@@ -105,12 +116,16 @@ impl CurveOptimizer {
             mp1,
             cores: capability.cores,
         };
-        // The bus must take writes (Secure Boot's lockdown blocks them even
-        // when the lockdown file reads "none"), and a write of 0 must stick.
-        if !mailbox::writable(co.smn.as_mut(), &mp1).unwrap_or(false) {
-            return Err(Unavailable::Lockdown);
+        // An inaccessible PCI register is distinct from kernel lockdown,
+        // which inspect checks before any mailbox writes.
+        if !mailbox::writable(co.smn.as_mut(), &mp1).map_err(|err| {
+            eprintln!("Curve Optimizer PCI check failed: {err}");
+            Unavailable::PciAccess
+        })? {
+            return Err(Unavailable::PciAccess);
         }
-        if mailbox::set_all_core(co.smn.as_mut(), &mp1, 0).is_err() {
+        if let Err(err) = mailbox::set_all_core(co.smn.as_mut(), &mp1, 0) {
+            eprintln!("Curve Optimizer stock command failed: {err}");
             return Err(Unavailable::Rejected);
         }
         Ok((co, capability))

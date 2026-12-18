@@ -1,6 +1,6 @@
 //! The tuning countdown: a Curve Optimizer change set with `confirmWithin`
-//! seconds reverts to 0 unless `ConfirmTuning(token)` arrives in time, so a
-//! value that freezes the machine can't outlive a wedged session.
+//! seconds reverts to 0 unless `ConfirmTuning(token)` arrives in time.
+//! This works if the UI exits, provided the system and helper still run.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -34,6 +34,9 @@ pub(super) fn expire(shared: &Shared, token: &str) {
     let mut pending = shared.pending.lock().expect("trial lock");
     if pending.as_ref().is_some_and(|trial| trial.token == token) {
         *pending = None;
-        let _ = machine.apply_curve_optimizer(0, &[]);
+        match machine.apply_curve_optimizer(0, &[]) {
+            Ok(()) => eprintln!("Curve Optimizer trial expired. SMU acknowledged reset to 0."),
+            Err(error) => eprintln!("Curve Optimizer trial expired. Reset failed: {error}"),
+        }
     }
 }

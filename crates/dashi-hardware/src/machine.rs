@@ -32,6 +32,7 @@ const LAPTOP_CHASSIS: [&str; 6] = ["8", "9", "10", "14", "31", "32"];
 
 pub(crate) struct Machine {
     pub(crate) sysfs: Sysfs,
+    pub(crate) pci_reader: Option<std::fs::File>,
     model: Option<Model>,
     knobs: Vec<Found>,
     fans: Vec<Fan>,
@@ -49,6 +50,7 @@ impl Machine {
         let state = State::for_sysfs(&sysfs);
         Self {
             sysfs,
+            pci_reader: None,
             model,
             knobs,
             fans,

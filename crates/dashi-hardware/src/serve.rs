@@ -50,8 +50,10 @@ pub(crate) struct Shared {
 pub(crate) fn run(args: &Args) -> ExitCode {
     let sysfs = args.sysfs();
     let fake = sysfs.is_fake();
+    let reader = (!fake).then(crate::smu::service_reader).flatten();
     let sysfs_for_monitors = sysfs.clone();
-    let machine = Machine::open(sysfs, &args.models_dir());
+    let mut machine = Machine::open(sysfs, &args.models_dir());
+    machine.pci_reader = reader;
     // The Slash bar forgot at boot: send what was set last (the shell's
     // ApplySavedTuning at login and after waking sends it again too).
     machine.restore_slash();

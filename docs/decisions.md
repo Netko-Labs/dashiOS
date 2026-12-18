@@ -15656,3 +15656,19 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** None: a timer the store left running would read the network or
   the battery within the two minutes.
 - **Undo** The test's last lines, `packages/shell/test/system-store-poll.test.ts`.
+
+### D1793. Curve Optimizer can read the G14 root complex in the hardware sandbox
+
+- **Date** 2026-12-18, branch `fix/g14-desktop`.
+- **Choice** Ask systemd for one optional, read-only PCI config handle.
+  Keep the hardware helper's capabilities and the policy for writes.
+  Check for readable extended config space before advertising the feature.
+- **Why** On the G14 the service could select an SMN register but read
+  zero bytes at the index. Linux checks the opener's credentials past
+  the first 64 bytes. The read-only descriptor supplied the full word
+  under the same capability mask. Lockdown was off.
+- **Cost** The service holds the descriptor for its lifetime. The SMN
+  index can still be changed by a concurrent kernel client. Check the
+  selection and require a fresh response to each command.
+- **Undo** Remove the unit's `OpenFile=` and the reader handoff. Limited
+  config reads then disable Curve Optimizer on this machine.
