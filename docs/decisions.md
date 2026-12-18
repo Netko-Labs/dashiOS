@@ -14794,3 +14794,15 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** A sideways swipe's windows start moving 2.4 mm later. The
   trackpad is as it was.
 - **Undo** `move` in `packages/shell/src/mouse/lib/route.ts`.
+
+### D1693. [ci] The check uses the mirin Dashi is built with
+
+- **Date** 2026-12-17, branch `v10/night-merge`.
+- **Choice** `.mirin-branch` names mirin's `dashi-0.10`, a branch at 0d8ff3e2,
+  the commit the packages hold.
+- **Why** The check took mirin's main, 71 commits on, and failed on types and
+  boot weight that the installed build doesn't have; nothing could merge to
+  main.
+- **Cost** One more branch in mirin until Dashi moves to mirin's main.
+- **Undo** `main` in `.mirin-branch` once Dashi builds with mirin's main, and
+  delete the branch.
