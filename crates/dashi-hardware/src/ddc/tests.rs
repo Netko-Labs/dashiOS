@@ -177,7 +177,7 @@ fn writes_clamped_and_checked_values_and_reads_them_back() {
         .set("DP-2", &[("brightness".into(), 140)])
         .expect("test: a set");
     assert_eq!(shown["controls"]["brightness"]["value"], 100);
-    // Written before the next: two writes close together become one.
+    // Written before the next: two waiting at once would go as one, the newest.
     settle(&monitors);
     monitors
         .set("DP-2", &[("brightness".into(), 35), ("input".into(), 0x0F)])

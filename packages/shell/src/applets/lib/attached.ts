@@ -16,6 +16,8 @@ export class Attached {
   views: ReturnType<ExtensionViews["attach"]> | null = null;
   /** Stops telling it the power mode; set from a version 4 hello with `power.mode` on. */
   stopPower: (() => void) | null = null;
+  /** Stops telling it the screens' modes; set from a version 7 hello with `hardware.displays` on. */
+  stopScreens: (() => void) | null = null;
   /** Its controls in Control Center, from a version 5 hello with `controls` on. */
   controls: ReturnType<AppletControls["attach"]> | null = null;
   /** Stops following what was taken back in Settings (withheld.ts). */
@@ -26,6 +28,9 @@ export class Attached {
     if (name === "power.mode") {
       this.stopPower?.();
       this.stopPower = null;
+    } else if (name === "hardware.displays") {
+      this.stopScreens?.();
+      this.stopScreens = null;
     } else if (name === "controls") {
       this.controls?.detach();
       this.controls = null;
@@ -39,7 +44,7 @@ export class Attached {
 
   /** The connection closed. */
   detachAll(): void {
-    for (const name of ["power.mode", "controls", "launcher.commands"]) this.drop(name);
+    for (const name of ["power.mode", "hardware.displays", "controls", "launcher.commands"]) this.drop(name);
     this.stopWithheld?.();
     this.stopWithheld = null;
   }

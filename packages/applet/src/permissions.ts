@@ -17,6 +17,8 @@
  *   hardware.tuning           dashi-hardware: power limits, the Curve Optimizer, the graphics card's limits (`tune`)
  *   hardware.displays         dashi-hardware: external monitors over DDC/CI (Displays, SetDisplay,
  *                             DisplaysChanged) and nothing of the machine
+ *   hardware.mice             dashi-hardware: Logitech mice over HID++ (its Mice interface: List, Set,
+ *                             SetButton, SwitchHost, Changed; mice.ts) and nothing of the machine
  *   power.mode                Dashi's power mode on the applets channel: read the choice, ask for another (power.ts)
  *   controls                  its controls in Control Center (controls.ts); nothing else
  *   dbus.system:NAME          talk to NAME on the system bus
@@ -33,7 +35,7 @@ export const CONTROLS_PERMISSION = "controls";
 export const FOLDERS = ["downloads", "documents", "pictures", "music", "videos", "desktop"] as const;
 export type Folder = (typeof FOLDERS)[number];
 
-export const HARDWARE = ["sensors", "power", "lighting", "fans", "tuning", "displays"] as const;
+export const HARDWARE = ["sensors", "power", "lighting", "fans", "tuning", "displays", "mice"] as const;
 export type HardwareScope = (typeof HARDWARE)[number];
 
 export type Permission =
@@ -177,6 +179,7 @@ const HARDWARE_WORDS: Record<HardwareScope, string> = {
   fans: "Set fan curves · asks for your password each time",
   tuning: "Power limits and the Curve Optimizer · asks for your password",
   displays: "Change your monitor’s picture, input and sound",
+  mice: "Change your Logitech mouse’s speed, wheel and buttons",
 };
 
 const HARDWARE_TITLES: Record<HardwareScope, string> = {
@@ -186,6 +189,7 @@ const HARDWARE_TITLES: Record<HardwareScope, string> = {
   fans: "Fans",
   tuning: "Tuning",
   displays: "Displays",
+  mice: "Mouse",
 };
 
 /** One line on the consent sheet. */

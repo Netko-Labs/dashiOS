@@ -3,10 +3,7 @@
 //! activation sliding only its window's screen, a window that crosses joining the Space there,
 //! and a screen that goes (mirrored) lending its row until it is back.
 
-use std::{
-    thread::sleep,
-    time::{Duration, Instant},
-};
+use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
 
@@ -47,19 +44,6 @@ fn two_screens() -> (Compositor, Ipc, Vec<Client>, u64, u64) {
 fn split(ipc: &mut Ipc) -> Value {
     let spaces = json!([{ "from": [0], "screen": LEFT }, { "from": [0], "screen": RIGHT }]);
     ipc.request("space-layout", json!({ "spaces": spaces }))["result"].clone()
-}
-
-/// The rows once they are `wanted`: a screen that comes or goes moves them a turn of the loop after `mirror` answers.
-fn rows_become(ipc: &mut Ipc, wanted: &Value) {
-    let start = Instant::now();
-    loop {
-        let rows = ipc.request("spaces", json!({}))["result"]["rows"].clone();
-        if rows == *wanted {
-            return;
-        }
-        assert!(start.elapsed() < Duration::from_secs(5), "{rows}");
-        sleep(Duration::from_millis(5));
-    }
 }
 
 fn shown(ipc: &mut Ipc, id: u64) -> bool {
@@ -142,6 +126,22 @@ fn each_screen_switches_alone_and_the_rows_join_again() {
             .is_string(),
         "every Space goes somewhere"
     );
+}
+
+/// The rows follow the screens at the end of the compositor's turn, so a question on the heels
+/// of `mirror` may come first: ask until they do.
+fn rows_become(ipc: &mut Ipc, expected: &Value) {
+    let start = Instant::now();
+    loop {
+        let rows = ipc.request("spaces", json!({}))["result"]["rows"].clone();
+        if rows == *expected {
+            return;
+        }
+        assert!(
+            start.elapsed() < Duration::from_secs(5),
+            "rows stayed {rows}"
+        );
+    }
 }
 
 #[test]

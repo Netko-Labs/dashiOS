@@ -1,7 +1,7 @@
 /**
  * What each installed applet had taken back (Settings › Extensions; install.json's `withheld`),
  * as the launcher last read it. The applets channel asks it on every message, so a permission the
- * shell itself enforces (the power mode, controls, the launcher's commands, an account) is refused
+ * shell itself enforces (the power mode, the screens' modes, controls, the launcher's commands, an account) is refused
  * from the moment it is taken back, on the connection that is open (connection.ts).
  */
 
@@ -34,7 +34,7 @@ export class WithheldStore {
 export const TAKEN_BACK = "the person took this permission back in Settings › Extensions";
 
 /** The names the channel itself enforces: dropped from an open connection the moment they are taken back. */
-const CHANNEL_NAMES = ["power.mode", "controls", "launcher.commands"] as const;
+const CHANNEL_NAMES = ["power.mode", "hardware.displays", "controls", "launcher.commands"] as const;
 
 /** Calls `drop` for each of `id`'s channel names that is taken back, now and on every change; returns what stops it. */
 export function followWithheld(store: Pick<WithheldStore, "has" | "subscribe">, id: string, drop: (name: string) => void): () => void {

@@ -12,7 +12,8 @@
  *   notifications    the session bus, through xdg-dbus-proxy, talking only to org.freedesktop.Notifications
  *   hardware.*       the system bus, through xdg-dbus-proxy, calling only dashi-hardware's methods for that
  *                    scope (docs/hardware.md); dashi-hardware's polkit actions still decide; never /sys writes;
- *                    hardware.displays reaches the monitors alone (Displays, SetDisplay, DisplaysChanged)
+ *                    hardware.displays reaches the monitors alone (Displays, SetDisplay, DisplaysChanged);
+ *                    hardware.mice the mice alone (its Mice interface: List, Set, SetButton, SwitchHost, Changed)
  *   dbus.BUS:NAME    that bus, through the proxy, talking only to NAME
  *   files.DIR[:read] that folder, read-write (or read-only)
  *
@@ -34,10 +35,15 @@ export const HARDWARE_METHODS: Readonly<Record<HardwareScope, readonly string[]>
   fans: ["GetFanCurve", "SetFanCurve", "ResetFanCurves"],
   tuning: ["Set", "SetMany", "SetCurveOptimizer", "ConfirmTuning", "ClearSavedTuning"],
   displays: ["Displays", "SetDisplay"],
+  // dev.dashi.Hardware1.Mice: never Drive, which is the session's alone (who hears the buttons).
+  mice: ["Mice.List", "Mice.Set", "Mice.SetButton", "Mice.SwitchHost"],
 };
 
-/** Whether a scope reaches the machine (its sensors, its knobs, `Changed`); `displays` reaches only the monitors. */
-const ofMachine = (scope: HardwareScope): boolean => scope !== "displays";
+/** The signal each scope that reaches no machine hears; the machine's scopes hear `Changed`. */
+const OWN_SIGNAL: Partial<Record<HardwareScope, string>> = { displays: "DisplaysChanged", mice: "Mice.Changed" };
+
+/** Whether a scope reaches the machine (its sensors, its knobs, `Changed`); `displays` and `mice` reach only their own. */
+const ofMachine = (scope: HardwareScope): boolean => OWN_SIGNAL[scope] === undefined;
 
 /** Inside the sandbox. */
 export const INSIDE = {
@@ -128,7 +134,7 @@ export function busRules(granted: readonly Permission[], asked: readonly Permiss
     if (permission.kind === "hardware") {
       const machine = ofMachine(permission.scope);
       for (const method of [...(machine ? HARDWARE_METHODS.sensors : []), ...HARDWARE_METHODS[permission.scope]]) methods.add(method);
-      signals.add(machine ? "Changed" : "DisplaysChanged");
+      signals.add(OWN_SIGNAL[permission.scope] ?? "Changed");
     }
   }
   if (methods.size > 0) {

@@ -2,12 +2,14 @@
 //! activated, a polkit action per method (docs/hardware.md). It carries out
 //! what it is asked, clamped; it decides no policy. `Changed` is emitted from
 //! a thread that polls the sysfs files the knobs live in; `DisplaysChanged`
-//! from the monitors' own threads (DDC/CI, docs/hardware.md "Monitors").
+//! from the monitors' own threads (DDC/CI, docs/hardware.md "Monitors");
+//! the mice's on their own interface (docs/hardware.md "Mice").
 
 mod convert;
 mod countdown;
 mod curve;
 mod interface;
+mod mice;
 mod polkit;
 mod poll;
 
@@ -21,6 +23,7 @@ use zbus::blocking::connection;
 use crate::cli::Args;
 use crate::ddc::{self, Monitors};
 use crate::machine::Machine;
+use crate::mice::{self as logitech, Mice};
 
 pub(crate) const BUS_NAME: &str = "dev.dashi.Hardware1";
 pub(crate) const OBJECT_PATH: &str = "/dev/dashi/Hardware1";
@@ -40,6 +43,8 @@ pub(crate) struct Shared {
     pub(crate) pending: Mutex<HashMap<String, Pending>>,
     /// External monitors over DDC/CI: their own lock and threads, never the machine's.
     pub(crate) monitors: Monitors,
+    /// Logitech mice over HID++: their own lock and a thread per node.
+    pub(crate) mice: Mice,
 }
 
 pub(crate) fn run(args: &Args) -> ExitCode {
@@ -54,9 +59,11 @@ pub(crate) fn run(args: &Args) -> ExitCode {
         machine: Mutex::new(machine),
         pending: Mutex::new(HashMap::new()),
         monitors: ddc::monitors(&sysfs_for_monitors),
+        mice: logitech::mice(&sysfs_for_monitors),
     });
 
     let service = interface::Hardware1::new(Arc::clone(&shared));
+    let mice_service = mice::Mice1::new(Arc::clone(&shared), fake);
     let builder = if fake {
         // A fake tree can't own a system-bus name; use the session bus so the
         // VM and a developer can drive it without root.
@@ -67,6 +74,7 @@ pub(crate) fn run(args: &Args) -> ExitCode {
     let connection = match builder
         .and_then(|b| b.name(BUS_NAME))
         .and_then(|b| b.serve_at(OBJECT_PATH, service))
+        .and_then(|b| b.serve_at(OBJECT_PATH, mice_service))
         .and_then(connection::Builder::build)
     {
         Ok(connection) => connection,
@@ -88,6 +96,7 @@ pub(crate) fn run(args: &Args) -> ExitCode {
         );
     });
     shared.monitors.watch();
+    mice::wire(&connection, &shared);
     eprintln!("dashi-hardware: serving {BUS_NAME}");
     loop {
         std::thread::sleep(Duration::from_secs(3600));

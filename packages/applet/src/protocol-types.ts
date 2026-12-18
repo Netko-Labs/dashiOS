@@ -10,9 +10,10 @@ import type { ControlAction, ControlUpdate } from "./controls.ts";
 import type { Manifest } from "./manifest.ts";
 import type { AppletMenuRow } from "./menu.ts";
 import type { PowerChoice, PowerState } from "./power.ts";
+import type { ScreenMode } from "./screens.ts";
 import type { ViewMessage, ViewShellMessage } from "./view/wire.ts";
 
-export const PROTOCOL = 6;
+export const PROTOCOL = 7;
 export const APPLETS_SOCKET = "dashi-applets.sock";
 
 /** Where the shell listens; null without a runtime directory. `DASHI_APPLETS_SOCKET` puts it elsewhere (the sandbox's own). */
@@ -100,4 +101,6 @@ export type AppletShellMessage =
   /** Version 5: one of its controls was pressed. */
   | ({ type: "control-action"; id: string } & ControlAction)
   /** Version 6: a view opened, its events, its preferences (view/wire.ts). */
-  | ViewShellMessage;
+  | ViewShellMessage
+  /** Version 7: the screens' modes (`hardware.displays`; screens.ts). */
+  | { type: "screens"; screens: ScreenMode[] };

@@ -52,7 +52,7 @@ fn usage() -> String {
     "dashi-hardware [--sysfs-root DIR] [--models DIR] \
      <describe | get KNOB | set KNOB VALUE | co [--per-core a,b,…] VALUE | \
      fan-curve FAN [POINTS] | slash [set KEY=VALUE… | restore] | \
-     displays [set CONNECTOR KEY=NUMBER…] | boot-guard | serve | boot | clean | \
+     displays [set CONNECTOR KEY=NUMBER…] | mice [set ID KEY=VALUE… | button ID CONTROL ACTION | host ID N] | boot-guard | serve | boot | clean | \
      apply-card-switch>"
         .to_owned()
 }
@@ -88,6 +88,9 @@ pub(crate) fn run(args: &Args) -> ExitCode {
     // Monitors need nothing of the machine (and never its model).
     if let ["displays", rest @ ..] = command.as_slice() {
         return crate::ddc::cli(&sysfs, rest);
+    }
+    if let ["mice", rest @ ..] = command.as_slice() {
+        return crate::mice::cli(&sysfs, rest);
     }
     let machine = Machine::open(sysfs, &args.models_dir());
     match command.as_slice() {

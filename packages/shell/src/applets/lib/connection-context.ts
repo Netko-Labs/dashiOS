@@ -9,6 +9,7 @@ import type { AppletPower } from "../power.ts";
 import type { ExtensionViews } from "../views.ts";
 import type { AppletGrants } from "./grants.ts";
 import type { PopoverScreen } from "./placement.ts";
+import type { AppletScreens } from "./screens.ts";
 import type { WithheldStore } from "./withheld.ts";
 
 /** What a Bun socket offers a connection. */
@@ -35,6 +36,8 @@ export interface AppletContext {
   commands?: Pick<AppletCommands, "attach">;
   /** Dashi's power mode (power.ts): a version 4 connection with `power.mode` hears it and may ask for a choice. */
   power?: AppletPower;
+  /** The screens' modes (screens.ts): a version 7 connection with `hardware.displays` hears them. */
+  screens?: Pick<AppletScreens, "state" | "subscribe">;
   /** Control Center's applet controls (controls.ts): a version 5 connection whose manifest declares them says their state. */
   controls?: Pick<AppletControls, "attach">;
   /** The launcher's views (views.ts): a version 6 connection sends its commands' trees. */
