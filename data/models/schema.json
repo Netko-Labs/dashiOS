@@ -78,7 +78,7 @@
     "quirks": {
       "description": "Known problems, recorded as seen. d3cold-drops: the graphics card has fallen off the bus (GA403WR: three times, each in D0); whether D3cold is safe on it is unmeasured, since NVIDIA's runtime D3 has never been on there (docs/decisions.md D1404, D1405). Nothing changes for it: Integrated is cardwire's on every model, and dashi-comp probes every opening of a card off its loop.",
       "type": "array",
-      "items": { "type": "string", "enum": ["d3cold-drops"] },
+      "items": { "type": "string", "enum": ["d3cold-drops", "ppt-requires-fan-curve"] },
       "uniqueItems": true
     },
     "recipeSets": {

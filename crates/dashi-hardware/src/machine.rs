@@ -8,6 +8,7 @@ mod card_switch;
 #[cfg(test)]
 mod card_tests;
 mod error;
+mod ppt;
 mod slash;
 #[cfg(test)]
 mod tests;
@@ -135,9 +136,9 @@ impl Machine {
 
     pub(crate) fn set(&self, knob: &str, value: KnobValue) -> Result<KnobValue, OpError> {
         let found = self.knob(knob)?;
-        found.set(&self.sysfs, value).map_err(|e| match e {
+        self.write_knob(found, value).map_err(|e| match e {
             SetError::Invalid(s) => OpError::Invalid(s),
-            SetError::Io(e) => OpError::Io(e.to_string()),
+            SetError::Io(e) => OpError::Io(format!("{knob}: {e}")),
         })
     }
 
@@ -226,9 +227,17 @@ impl Machine {
     }
 
     pub(crate) fn reset_fan_curves(&self) -> Result<(), OpError> {
+        let limits = self.limits_across_fan_reset();
         for fan in &self.fans {
             fan.reset_curve(&self.sysfs)
                 .map_err(|e| OpError::Io(e.to_string()))?;
+        }
+        // asus-wmi uses a thermal mode write to reset fans. It can clear
+        // the mode's power limits even when their sysfs readout is unchanged.
+        if let Some(limits) = limits {
+            for (knob, value) in limits {
+                self.set(knob.name(), value)?;
+            }
         }
         Ok(())
     }

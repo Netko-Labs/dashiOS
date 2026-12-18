@@ -106,6 +106,17 @@ pub(super) fn discover(sysfs: &Sysfs, knob: Knob) -> Option<Found> {
 }
 
 impl Attr {
+    pub(crate) fn is_armoury(&self) -> bool {
+        self.device == "class/firmware-attributes/asus-armoury/attributes"
+    }
+
+    pub(crate) fn default_value(&self, sysfs: &Sysfs) -> Option<u32> {
+        sysfs
+            .read(&format!("{}/default_value", self.dir))?
+            .parse()
+            .ok()
+    }
+
     pub(crate) fn watched(&self) -> String {
         format!("{}/current_value", self.dir)
     }

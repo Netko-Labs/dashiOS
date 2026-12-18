@@ -165,6 +165,45 @@ impl Fan {
             None => Ok(()),
         }
     }
+
+    /// A controller with no curve cannot have an active override. A missing
+    /// or unexpected enable value on a controller with a curve is unknown.
+    pub(crate) fn curve_active(&self, sysfs: &Sysfs) -> Option<bool> {
+        let Some((dir, pwm)) = &self.curve else {
+            return Some(false);
+        };
+        match sysfs.read_u64(&format!("{HWMON}/{dir}/pwm{pwm}_enable"))? {
+            1 => Some(true),
+            2 => Some(false),
+            3 if sysfs.is_fake() => Some(false), // real hardware reads back 2 after a reset
+            _ => None,
+        }
+    }
+
+    /// Ask asus-wmi for this thermal mode's factory table. Never enable
+    /// whatever happens to be staged in the point files from a prior mode.
+    /// No point is rewritten or converted between percentages and PWM.
+    pub(crate) fn enable_factory_curve(&self, sysfs: &Sysfs) -> io::Result<()> {
+        let (dir, pwm) = self
+            .curve
+            .as_ref()
+            .ok_or_else(|| io::Error::other("no CPU curve"))?;
+        self.reset_curve(sysfs)?;
+        let points = self
+            .curve(sysfs)
+            .ok_or_else(|| io::Error::other("missing CPU fan table"))?;
+        validate(&points, 8).map_err(io::Error::other)?;
+        if self.curve_active(sysfs) != Some(false)
+            || points.last().is_none_or(|&(_, duty)| duty == 0)
+        {
+            return Err(io::Error::other("invalid factory CPU fan state"));
+        }
+        sysfs.write(&format!("{HWMON}/{dir}/pwm{pwm}_enable"), "1")?;
+        if self.curve_active(sysfs) != Some(true) {
+            return Err(io::Error::other("factory CPU fan curve did not activate"));
+        }
+        Ok(())
+    }
 }
 
 pub(crate) fn validate(points: &[(u8, u8)], expected: usize) -> Result<(), String> {

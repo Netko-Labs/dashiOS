@@ -78,6 +78,23 @@ pub(super) fn discover(sysfs: &Sysfs) -> Option<Found> {
 }
 
 impl Profile {
+    /// Unlike `read`, do not use one handler as a proxy for all of them.
+    pub(crate) fn matches(&self, sysfs: &Sysfs, value: &Value) -> bool {
+        let Value::Str(name) = value else {
+            return false;
+        };
+        let matches = |file: &str| {
+            sysfs
+                .read(file)
+                .is_some_and(|current| to_dashi(&current) == name)
+        };
+        (self.legacy.is_none() || matches(LEGACY))
+            && self
+                .handlers
+                .iter()
+                .all(|(dir, _)| matches(&format!("{CLASS}/{dir}/profile")))
+    }
+
     /// The files that notify (poll) when the profile changes.
     pub(crate) fn watched(&self) -> Vec<String> {
         let mut files: Vec<String> = self

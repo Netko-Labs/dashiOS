@@ -102,18 +102,26 @@ impl Hardware1 {
         let needed = self.machine().action_for_many(&parsed);
         self.authorize(connection, &header, needed).await?;
 
-        let mut applied = HashMap::new();
-        for (knob, value) in parsed {
-            let result = self.machine().set(knob.name(), value);
-            match result {
-                Ok(value) => {
-                    let _ = Self::changed(&emitter, knob.name(), value.variant().into()).await;
-                    applied.insert(knob.name().to_owned(), value.variant());
+        // A second request must not switch the thermal profile or reset a
+        // fan between the three power limits. Never hold the lock on D-Bus.
+        let mut written = Vec::new();
+        let result = {
+            let machine = self.machine();
+            parsed.into_iter().try_for_each(|(knob, value)| {
+                match machine.set(knob.name(), value) {
+                    Ok(value) => written.push((knob, value)),
+                    Err(OpError::NotFound(_)) => {} // the machine lacks it; skip
+                    Err(e) => return Err(to_fdo(e)),
                 }
-                Err(OpError::NotFound(_)) => {} // the machine lacks it; skip
-                Err(e) => return Err(to_fdo(e)),
-            }
+                Ok(())
+            })
+        };
+        let mut applied = HashMap::new();
+        for (knob, value) in written {
+            let _ = Self::changed(&emitter, knob.name(), value.variant().into()).await;
+            applied.insert(knob.name().to_owned(), value.variant());
         }
+        result?;
         Ok(applied)
     }
 

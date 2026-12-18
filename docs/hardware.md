@@ -110,7 +110,7 @@ battery never asks for the password. Any other value of a `tune` knob does.
   "fans": [{"id": "cpu", "label": "CPU fan", "rpm": 2300, "curve": true}],
   "lighting": {"keyboard": {"levels": 3, "rgb": true}, "slash": true, "aura": true, "auraSettings": null, "anime": false},
   "hotkeys": {"mode": "KEY_PROG3", "lighting": "KEY_KBDILLUMTOGGLE", "rog": "KEY_PROG1", "micMute": "KEY_MICMUTE"},
-  "quirks": ["d3cold-drops"],
+  "quirks": ["d3cold-drops", "ppt-requires-fan-curve"],
   "recipes": { /* the model's mode recipes, see below, or null for tuned's defaults */ }
 }
 ```
@@ -146,7 +146,7 @@ range). Example:
   "undervolt": {"cpu": [-40, 0], "perCore": true, "graphics": false},
   "hotkeys": {"mode": "KEY_PROG3", "lighting": "KEY_KBDILLUMTOGGLE", "rog": "KEY_PROG1", "micMute": "KEY_MICMUTE"},
   "lighting": {"slash": {"usb": "0b05:19b6"}, "keyboard": {"levels": 3}},
-  "quirks": ["d3cold-drops"],
+  "quirks": ["d3cold-drops", "ppt-requires-fan-curve"],
   "recipes": {
     "low-power": {
       "plugged": { "platform-profile": "low-power", "epp": "power", "boost": true, "ppt-spl": 30, "ppt-sppt": 80, "ppt-fppt": 80 },
@@ -171,7 +171,7 @@ defaults, any tuning values in one `SetMany` must match a single column of
 the installed model for an everyday switch. Applet files can never add
 trusted values.
 
-The GA403WR's opt-in `everyday` set keeps firmware fan control, graphics,
+The GA403WR's opt-in `everyday` set keeps ASUS's fan speeds, graphics,
 voltages and clock offsets intact. Its CPU limits are sustained, short and
 peak watts. Quiet on battery uses 15/25/35 with boost off. On AC, Balanced
 uses 35/40/50 and High Performance uses 50/65/80 with boost on. These are
@@ -183,6 +183,25 @@ modes restores both burst ceilings to the firmware's reported defaults of
 in Quiet on battery. Otherwise a previous profile's lower peak could
 survive a change to a higher sustained limit. Explicit processor preferences
 still apply on top.
+
+On a laptop marked `ppt-requires-fan-curve`, the
+[ASUS Armoury driver](https://github.com/torvalds/linux/blob/master/drivers/platform/x86/asus-armoury.c)
+can reject CPU power limits with `EBUSY` until a fan curve is active. Only
+that error on an Armoury CPU limit, with every curve known to be inactive,
+lets the helper ask [asus-wmi](https://github.com/torvalds/linux/blob/master/drivers/platform/x86/asus-wmi.c)
+to reload the current thermal mode's factory CPU table (`pwm1_enable=3`).
+It validates all eight points, enables that table (`1`) and retries once.
+It never supplies new points. A failed activation or retry restores automatic
+cooling. A working kernel write, an active curve or an unknown fan state
+leaves the fan controls alone. Custom points still require `tune`.
+
+Writing the platform profile can clear active curves even if the mode stays
+the same. The helper skips a redundant write when a curve is active and all
+handlers already agree. It holds the machine lock across the knob writes in
+`SetMany`, then emits the changes. A fan reset on this driver can also
+reset the limits. `ResetFanCurves` reapplies a complete, valid set of
+non-default limits from active cooling after restoring the factory tables.
+The captured G14 simulates the curve prerequisite and mode reset.
 
 A recipe column holds knobs only. The built-in screen's refresh rate is not a
 recipe's: it follows the power source by itself (Settings › Displays,
