@@ -9,7 +9,7 @@ Name:           dashi-hardware
 Version:        %{dashi_snapshot}
 Release:        1%{?dist}
 Summary:        Dashi's privileged hardware helper
-License:        MIT AND Unicode-3.0
+License:        ISC AND MIT AND Unicode-3.0
 URL:            https://github.com/Netko-Labs/dashiOS
 Source0:        %{dashi_source}.tar.gz
 ExclusiveArch:  x86_64 aarch64
@@ -19,6 +19,7 @@ BuildRequires:  rust >= 1.88
 BuildRequires:  systemd-rpm-macros
 
 Requires:       polkit
+Requires:       /usr/bin/pkexec
 # tuned-ppd serves the power-profiles D-Bus API the shell's mode row talks to.
 Requires:       tuned-ppd
 %{?systemd_requires}
@@ -29,7 +30,8 @@ exposes: firmware attributes, platform profiles, the charge limit, fan
 curves, the keyboard light, cpufreq boost and EPP, and AMD's SMU mailbox (the
 Curve Optimizer). It is a system-bus service (dev.dashi.Hardware1), D-Bus
 activated, with a polkit action per kind of change. It decides no policy; the
-shell does. See docs/hardware.md.
+shell does. Graphics settings use a separate, on-demand clock trial helper
+on supported NVIDIA cards. See docs/hardware.md.
 
 %prep
 %autosetup -n %{dashi_source}
@@ -47,6 +49,7 @@ cargo test --release --locked -p dashi-hardware
 %install
 export CARGO_TARGET_DIR=%{cargo_target}
 install -Dm0755 %{cargo_target}/release/dashi-hardware %{buildroot}%{_libexecdir}/dashi/dashi-hardware
+install -Dm0755 %{cargo_target}/release/dashi-gpu-clocks %{buildroot}%{_libexecdir}/dashi/dashi-gpu-clocks
 
 # The model database.
 install -d %{buildroot}%{_datadir}/dashi/models
@@ -123,6 +126,7 @@ fi
 %license LICENSE
 %license spin/dashi-hardware/usr/share/licenses/dashi-hardware/LICENSE.dependencies
 %{_libexecdir}/dashi/dashi-hardware
+%{_libexecdir}/dashi/dashi-gpu-clocks
 %dir %{_datadir}/dashi/models
 %{_datadir}/dashi/models/*.json
 %{_datadir}/dbus-1/system.d/dev.dashi.Hardware1.conf

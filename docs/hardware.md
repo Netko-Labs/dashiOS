@@ -231,6 +231,41 @@ A failed save leaves the reset timer armed. The SMU
 forgets the offset at reboot and sometimes on resume, so the shell calls
 `ApplySavedTuning` at login and after waking.
 
+## NVIDIA clock offsets
+
+**Settings → Graphics → Check clocks** inspects an awake NVIDIA card.
+ASUS Control opens this pane from **Advanced → Graphics**. The pane never
+queries the driver at startup. It checks the PCI device's kernel driver,
+vendor and runtime power state first, then opens the installed 64-bit
+[NVIDIA management library](https://docs.nvidia.com/deploy/nvml-api/620/api/group__nvmlDeviceQueries.html)
+without attaching other cards. Only P0 domains with a valid offset and
+range including zero are offered. A positive offset can overclock the
+GPU. An unstable change can crash applications or the whole machine.
+
+`/usr/libexec/dashi/dashi-gpu-clocks inspect CARD` runs as the desktop
+user. The JSON response has the card's `id` (GPU UUID) and `graphics` and
+`memory` entries, each null or `{min, max, current}` in MHz. This is a
+short-lived client. The system bus service retains its device restrictions
+and the applet never gets a GPU handle.
+
+An explicit review and administrator approval through pkexec
+(`dev.dashi.hardware.gpu-clocks`) authorize one
+`try CARD GPU-UUID graphics|memory FROM TO`. The helper serializes trials
+and checks the identity, previous offset and live range again before
+[asking the driver](https://docs.nvidia.com/deploy/nvml-api/620/api/group__nvmlDeviceCommands.html)
+to change one domain. Only after readback matches does it write `trial`
+on a line. A single `k` byte on its answer pipe within 30 seconds keeps
+the change. Closing the pane, a lost client, timeout or any other response
+requests restoration. The helper reports `kept` or `restored` after
+verification. A conflicting change by another tool or a failed restore
+is reported as an error.
+
+The timer cannot guarantee recovery from a crash, forced termination or
+driver failure. Save work before trying a change. Zero is the stock offset.
+Kept offsets last until the driver resets them. They are never included
+in profiles, imported, or replayed on login or resume. This control changes
+clock frequencies, leaving voltage and the GPU power budget alone.
+
 ## Keyboard effects
 
 The GA403WR has a single RGB zone. Brightness remains the keyboard LED's

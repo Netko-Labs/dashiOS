@@ -25,4 +25,14 @@
       <allow_active>auth_admin_keep</allow_active>
     </defaults>
   </action>
+  <action id="dev.dashi.hardware.gpu-clocks">
+    <description>Try a graphics card clock offset</description>
+    <message>Authenticate to try an NVIDIA clock offset. An unstable clock can crash apps or the computer.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/dashi/dashi-gpu-clocks</annotate>
+  </action>
 </policyconfig>
