@@ -6,10 +6,10 @@
  */
 
 import type { Format } from "../../../src/shared/files/kinds.ts";
-import { cacheFile, cacheKey, partialName, publish, type Stamp } from "./cache.ts";
-import { CONVERT_MEMORY_MIB, CONVERT_TIMEOUT_MS, magickArgs, REDUCED_PIXELS } from "./convert.ts";
-import { readSize, type Size } from "./dimensions.ts";
-import { runTool } from "./tools.ts";
+import { cacheFile, cacheKey, partialName, publish, type Stamp } from "../../../src/shared/pictures/cache.ts";
+import { CONVERT_MEMORY_MIB, CONVERT_TIMEOUT_MS, magickArgs, REDUCED_PIXELS } from "../../../src/shared/pictures/convert.ts";
+import { readSize, type Size } from "../../../src/shared/pictures/dimensions.ts";
+import { runTool } from "../../../src/shared/pictures/tools.ts";
 import { mod4 } from "./zoom.ts";
 
 export interface ReducedJob {

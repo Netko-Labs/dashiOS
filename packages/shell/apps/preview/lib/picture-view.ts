@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import type { Size } from "./dimensions.ts";
+import type { Size } from "../../../src/shared/pictures/dimensions.ts";
 import type { Picture } from "./snapshot.ts";
 import { clampPan, FIT, fitArea, fitScale, type Pan, panAfterZoom, scaled, scaleOf, type ZoomMode, zoomIn, zoomOut } from "./zoom.ts";
 

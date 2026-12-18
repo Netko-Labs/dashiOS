@@ -5,8 +5,8 @@
  */
 
 import { stat } from "node:fs/promises";
-import type { Stamp } from "./cache.ts";
-import { HEADER_BYTES } from "./dimensions.ts";
+import type { Stamp } from "../../../src/shared/pictures/cache.ts";
+import { HEADER_BYTES } from "../../../src/shared/pictures/dimensions.ts";
 import { MESSAGES } from "./messages.ts";
 
 /** Files over this are not opened at all. */

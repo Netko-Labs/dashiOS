@@ -1,6 +1,6 @@
 /**
  * Running the helper programs (poppler, ImageMagick, gio). Everything Preview
- * opens is untrusted, so each run gets structured arguments (never a shell),
+ * and Photos open is untrusted, so each run gets structured arguments (never a shell),
  * a time limit, a cap on what it may print, and, where `prlimit` exists, a
  * cap on its memory and CPU time.
  */

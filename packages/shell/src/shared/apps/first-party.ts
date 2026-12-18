@@ -8,6 +8,7 @@
 
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { isTelevision } from "../machine/television.ts";
 import { type App, iconPath } from "./list.ts";
 
 export interface FirstPartySpec {
@@ -31,6 +32,8 @@ export interface FirstPartySpec {
   defaultHandler?: true;
   /** Freedesktop menu categories for its desktop entry ("Graphics;Viewer;" as a list). */
   categories?: readonly string[];
+  /** It is only for a computer that is a TV's (docs/tv/design.md, "Apps"): elsewhere it is not listed, and gets no desktop entry. */
+  only?: "tv";
 }
 
 /** What Preview opens: the formats it draws itself or through ImageMagick, and PDF through poppler. */
@@ -70,6 +73,8 @@ export const EDITOR_MIME_TYPES = [
   "text/x-go",
   "text/css",
 ] as const;
+
+export const PHOTOS_APP_ID = "dev.dashi.photos";
 
 export const FIRST_PARTY: readonly FirstPartySpec[] = [
   { id: "dev.dashi.calculator", name: "Calculator", icon: "calculator", dir: "calculator", keywords: ["calc", "math", "arithmetic"] },
@@ -159,6 +164,16 @@ export const FIRST_PARTY: readonly FirstPartySpec[] = [
     defaultHandler: true,
     categories: ["Utility", "TextEditor"],
   },
+  {
+    // For a TV (decisions.md D1720): the Pictures folder's albums, and a picture on the whole screen, with the remote.
+    id: PHOTOS_APP_ID,
+    name: "Photos",
+    icon: "photos",
+    dir: "photos",
+    keywords: ["photos", "pictures", "albums", "slideshow", "gallery", "images"],
+    categories: ["Graphics", "Viewer"],
+    only: "tv",
+  },
 ];
 
 /** The shell's folder, with a trailing slash. */
@@ -171,9 +186,17 @@ export function firstPartyApp(spec: FirstPartySpec, bun: string = process.execPa
 
 let installed: App[] | null = null;
 
-/** The entries of `FIRST_PARTY` that are here (their main.tsx exists). */
-export function installedSpecs(root: string = shellDir): FirstPartySpec[] {
-  return FIRST_PARTY.filter((spec) => existsSync(`${root}apps/${spec.dir}/main.tsx`));
+/** The entries of `FIRST_PARTY` that are here (their main.tsx exists) and for this kind of computer (`tv`: it is a TV's). */
+export function installedSpecs(root: string = shellDir, tv: boolean = isTelevision()): FirstPartySpec[] {
+  return FIRST_PARTY.filter((spec) => (spec.only !== "tv" || tv) && existsSync(`${root}apps/${spec.dir}/main.tsx`));
+}
+
+/** The command that shows `path` in Photos, where Photos is (a TV); null elsewhere. Files on a TV opens a picture so. */
+export function photosCommand(path: string, tv: boolean = isTelevision()): { exec: readonly string[]; cwd: string } | null {
+  const spec = installedSpecs(shellDir, tv).find((each) => each.id === PHOTOS_APP_ID);
+  if (!spec) return null;
+  const { exec = [], cwd = shellDir } = firstPartyApp(spec);
+  return { exec: [...exec, path], cwd };
 }
 
 /** The first-party apps that are here (their main.tsx exists), in list order. Found once. */

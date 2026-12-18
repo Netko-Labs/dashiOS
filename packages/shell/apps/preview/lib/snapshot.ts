@@ -5,8 +5,8 @@
  */
 
 import type { Format, Kind } from "../../../src/shared/files/kinds.ts";
-import type { Stamp } from "./cache.ts";
-import type { Size } from "./dimensions.ts";
+import type { Stamp } from "../../../src/shared/pictures/cache.ts";
+import type { Size } from "../../../src/shared/pictures/dimensions.ts";
 import type { FileFacts } from "./info.ts";
 import type { Recent } from "./memory.ts";
 import type { PdfPagesState } from "./pdf/pdf-doc.ts";

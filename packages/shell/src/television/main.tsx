@@ -115,7 +115,7 @@ const windows = new TvWindows(compositor, {
     appCatalog.notice(window.appId);
     television.opened(window);
   },
-  left: () => television.show(),
+  left: (gone) => television.left(gone),
 });
 services.add("windows", () => windows.close());
 startHolds({ compositor, look, arranger: windows, guards, appCatalog, pins: new PinStore({ defaults: dockDefaults(resolvePinned()) }), services });

@@ -29,10 +29,12 @@ export interface FilesTvProps {
   inFolder: boolean;
   /** Back from the Places: out of Files, which keeps running. */
   onLeave: () => void;
+  /** A file chosen: whether something of the TV's own showed it (Photos, a picture), in place of its desktop app. */
+  onShow: (item: FileItem) => boolean;
 }
 
-export function FilesTv({ store, inFolder, onLeave }: FilesTvProps): ReactNode {
-  const [files] = useState(() => new TvFiles(store, onLeave, inFolder));
+export function FilesTv({ store, inFolder, onLeave, onShow }: FilesTvProps): ReactNode {
+  const [files] = useState(() => new TvFiles(store, onLeave, inFolder, onShow));
   useEffect(() => () => files.close(), [files]);
   const view = useSyncExternalStore(files.subscribe, files.getSnapshot);
   const time = formatTimeBare(useMinuteClock(), useClockPrefs());

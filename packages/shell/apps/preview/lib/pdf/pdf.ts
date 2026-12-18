@@ -6,7 +6,7 @@
  * time limit (tools.ts).
  */
 
-import type { Size } from "../dimensions.ts";
+import type { Size } from "../../../../src/shared/pictures/dimensions.ts";
 
 export interface PdfInfo {
   pages: number;

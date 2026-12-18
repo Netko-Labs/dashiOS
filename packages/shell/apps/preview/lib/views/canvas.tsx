@@ -8,7 +8,7 @@
 
 import { Image, View } from "@mirinjs/metal";
 import { useRef } from "react";
-import type { Size } from "../dimensions.ts";
+import type { Size } from "../../../../src/shared/pictures/dimensions.ts";
 import { LINE_PX } from "../document.ts";
 import { clampPan, type Pan, placement, scaled } from "../zoom.ts";
 

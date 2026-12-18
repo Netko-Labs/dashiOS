@@ -5,12 +5,12 @@
  * The viewer (viewer.ts) owns the file's state and says what the window shows.
  */
 
-import type { Stamp } from "../cache.ts";
-import type { Size } from "../dimensions.ts";
+import type { Stamp } from "../../../../src/shared/pictures/cache.ts";
+import type { Size } from "../../../../src/shared/pictures/dimensions.ts";
+import { runTool } from "../../../../src/shared/pictures/tools.ts";
 import { MESSAGES } from "../messages.ts";
 import type { PdfState } from "../snapshot.ts";
 import type { PageText } from "../text.ts";
-import { runTool } from "../tools.ts";
 import { turned } from "../zoom.ts";
 import { parsePdfInfo, pdfinfoArgs, plainTextArgs, wantsPassword } from "./pdf.ts";
 import { PdfPages } from "./pdf-doc.ts";

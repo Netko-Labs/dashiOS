@@ -10,7 +10,7 @@
  * by poppler (its own /Rotate applied); `turnBox` applies Preview's rotation.
  */
 
-import type { Size } from "./dimensions.ts";
+import type { Size } from "../../../src/shared/pictures/dimensions.ts";
 
 export interface Box {
   x0: number;

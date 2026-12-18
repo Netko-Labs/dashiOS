@@ -1,6 +1,6 @@
 /**
  * Preview's cache: rendered PDF pages, thumbnails, and converted or rotated
- * images, under `$XDG_CACHE_HOME/dashi/preview/`. A file's entries are named
+ * images, under `$XDG_CACHE_HOME/dashi/preview/`; Photos keeps its screen copies the same way, in a folder of its own. A file's entries are named
  * by a hash of its path, modification time, and size plus what was asked of
  * it (a page and a resolution, a rotation), so an edited file never shows a
  * stale picture, and the folder is pruned to a size and an age so it cannot
@@ -21,9 +21,9 @@ export interface Stamp {
   size: number;
 }
 
-/** `$XDG_CACHE_HOME/dashi/preview`; an empty variable counts as unset. */
-export function cacheRoot(env: Record<string, string | undefined> = process.env, home: string = homedir()): string {
-  return join(env.XDG_CACHE_HOME || join(home, ".cache"), "dashi", "preview");
+/** `$XDG_CACHE_HOME/dashi/preview`, or another app's folder beside it (`photos`); an empty variable counts as unset. */
+export function cacheRoot(env: Record<string, string | undefined> = process.env, home: string = homedir(), app = "preview"): string {
+  return join(env.XDG_CACHE_HOME || join(home, ".cache"), "dashi", app);
 }
 
 /** A name for what was asked of a file in this state: stable, and different when the file or the request is. */

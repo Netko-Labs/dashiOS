@@ -10,7 +10,7 @@
 import { copyFile, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { FORMATS, type Format, type Kind } from "../../../src/shared/files/kinds.ts";
-import { cacheFile, cacheKey, partialName, type Stamp } from "./cache.ts";
+import { cacheFile, cacheKey, partialName, type Stamp } from "../../../src/shared/pictures/cache.ts";
 import {
   CONVERT_MEMORY_MIB,
   CONVERT_TIMEOUT_MS,
@@ -20,9 +20,9 @@ import {
   type ExportFormat,
   exportImageArgs,
   turnPngArgs,
-} from "./convert.ts";
+} from "../../../src/shared/pictures/convert.ts";
+import { type RunOptions, type RunResult, runTool } from "../../../src/shared/pictures/tools.ts";
 import { pdftoppmArgs } from "./pdf/pdf.ts";
-import { type RunOptions, type RunResult, runTool } from "./tools.ts";
 import { mod4 } from "./zoom.ts";
 
 /** How long drawing one PDF page may take (ms): a timer, not motion. */

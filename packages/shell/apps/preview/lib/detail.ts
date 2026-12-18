@@ -8,7 +8,7 @@
  */
 
 import { placeOf, TYPE } from "@dashi/ui";
-import type { Size } from "./dimensions.ts";
+import type { Size } from "../../../src/shared/pictures/dimensions.ts";
 
 /** A few pixels kept free, so an estimate a little short still fits. */
 const SLACK = 4;

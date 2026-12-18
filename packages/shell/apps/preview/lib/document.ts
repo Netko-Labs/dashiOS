@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useState } from "react";
-import type { Size } from "./dimensions.ts";
+import type { Size } from "../../../src/shared/pictures/dimensions.ts";
 import { usePdfScroll } from "./hooks/use-pdf-scroll.ts";
 import { usePdfSelection } from "./hooks/use-pdf-selection.ts";
 import { type Layout, OVERSCAN, visiblePages } from "./layout.ts";

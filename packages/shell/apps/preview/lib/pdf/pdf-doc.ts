@@ -11,11 +11,11 @@
 
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { cacheFile, cacheKey, partialName, publish, type Stamp } from "../cache.ts";
-import { CONVERT_MEMORY_MIB, CONVERT_TIMEOUT_MS, turnPngArgs } from "../convert.ts";
-import type { Size } from "../dimensions.ts";
+import { cacheFile, cacheKey, partialName, publish, type Stamp } from "../../../../src/shared/pictures/cache.ts";
+import { CONVERT_MEMORY_MIB, CONVERT_TIMEOUT_MS, turnPngArgs } from "../../../../src/shared/pictures/convert.ts";
+import type { Size } from "../../../../src/shared/pictures/dimensions.ts";
+import { type RunOptions, type RunResult, runTool } from "../../../../src/shared/pictures/tools.ts";
 import { type PageText, parseBboxLayout } from "../text.ts";
-import { type RunOptions, type RunResult, runTool } from "../tools.ts";
 import { mod4 } from "../zoom.ts";
 import { chooseDpi, pdftoppmArgs, pdftotextArgs, thumbnailArgs } from "./pdf.ts";
 

@@ -1,6 +1,7 @@
 /**
  * The TV's shell at work (docs/tv/design.md, "The home screen"; decisions.md D1708): the home is what there is, and an
- * app covers it. It is up from sign-in, comes back on the TV button and when the last window of the app in front closes,
+ * app covers it. It is up from sign-in, comes back on the TV button and when the last window of the app in front closes
+ * (unless another app opened that window over itself: then that app is in front again),
  * and goes only once an app has a window to show, so nothing is ever seen between them.
  *
  * Only an app has a pointer: over one the remote's touch surface is a trackpad. On the home, under the lock and while a
@@ -63,6 +64,8 @@ export class Television {
   /** The app brought forward a moment ago: the one in front, until the windows are read again. */
   private coming: string | null = null;
   private opening: ReturnType<typeof setTimeout> | null = null;
+  /** The windows an app opened over itself, by id: the window that was in front then. */
+  private readonly over = new Map<number, number>();
   private readonly signals = new HomeSignals();
   private readonly person: { name: Promise<string>; picture?: string | undefined };
   private readonly stopLock: () => void;
@@ -113,9 +116,23 @@ export class Television {
     return (this.needs.open ?? openOverlay)(options, element, answered, onHost);
   };
 
-  /** An app's window opened. One nobody here asked for waits behind the home, which says it runs. */
+  /**
+   * An app's window opened. One nobody here asked for waits behind the home, which says it runs; one an app opened
+   * over itself (a picture Files opens in Photos) is remembered with that app's window, which comes back after it.
+   */
   opened(window: Pick<CompositorWindow, "id"> & { appId?: string }): void {
+    const under = this.needs.windows.getSnapshot().find((each) => each.state === "normal" && each.id !== window.id);
+    if (under && under.appId !== window.appId && !this.wanted && !this.locked) this.over.set(window.id, under.id);
     if (this.opening) this.bringForward(window);
+  }
+
+  /** An app's last window closed, or was put away: the app it was opened from is in front again, else the home. */
+  left(gone: Pick<CompositorWindow, "id">): void {
+    const under = this.over.get(gone.id);
+    this.over.delete(gone.id);
+    const back = under === undefined ? undefined : this.needs.windows.getSnapshot().find((each) => each.id === under && each.state === "normal");
+    if (back && !this.wanted) this.bringForward(back);
+    else this.show();
   }
 
   close(): void {

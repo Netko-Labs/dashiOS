@@ -31,6 +31,7 @@ packages/shell/apps/activity-monitor/main.tsx	packages/shell/src/shared/files
 packages/shell/apps/activity-monitor/main.tsx	packages/shell/src/shared/icons
 packages/shell/apps/activity-monitor/main.tsx	packages/shell/src/shared/io
 packages/shell/apps/activity-monitor/main.tsx	packages/shell/src/shared/locale
+packages/shell/apps/activity-monitor/main.tsx	packages/shell/src/shared/machine
 packages/shell/apps/activity-monitor/main.tsx	packages/shell/src/shared/metal
 packages/shell/apps/activity-monitor/main.tsx	packages/shell/src/shared/processes
 packages/shell/apps/calculator/main.tsx	packages/shell/apps/calculator
@@ -43,6 +44,7 @@ packages/shell/apps/calculator/main.tsx	packages/shell/src/shared/files
 packages/shell/apps/calculator/main.tsx	packages/shell/src/shared/icons
 packages/shell/apps/calculator/main.tsx	packages/shell/src/shared/io
 packages/shell/apps/calculator/main.tsx	packages/shell/src/shared/locale
+packages/shell/apps/calculator/main.tsx	packages/shell/src/shared/machine
 packages/shell/apps/calculator/main.tsx	packages/shell/src/shared/metal
 packages/shell/apps/calculator/main.tsx	packages/shell/src/shared/settings
 packages/shell/apps/calculator/main.tsx	packages/shell/src/shared/time
@@ -75,6 +77,7 @@ packages/shell/apps/components/main.tsx	packages/shell/src/shared/files
 packages/shell/apps/components/main.tsx	packages/shell/src/shared/icons
 packages/shell/apps/components/main.tsx	packages/shell/src/shared/io
 packages/shell/apps/components/main.tsx	packages/shell/src/shared/locale
+packages/shell/apps/components/main.tsx	packages/shell/src/shared/machine
 packages/shell/apps/components/main.tsx	packages/shell/src/shared/metal
 packages/shell/apps/dialog/main.tsx	packages/shell/apps/dialog
 packages/shell/apps/dialog/main.tsx	packages/shell/apps/kit
@@ -88,6 +91,7 @@ packages/shell/apps/dialog/main.tsx	packages/shell/src/shared/fs
 packages/shell/apps/dialog/main.tsx	packages/shell/src/shared/icons
 packages/shell/apps/dialog/main.tsx	packages/shell/src/shared/io
 packages/shell/apps/dialog/main.tsx	packages/shell/src/shared/locale
+packages/shell/apps/dialog/main.tsx	packages/shell/src/shared/machine
 packages/shell/apps/dialog/main.tsx	packages/shell/src/shared/metal
 packages/shell/apps/dialog/main.tsx	packages/shell/src/shared/settings
 packages/shell/apps/dialog/main.tsx	packages/shell/src/shared/time
@@ -103,6 +107,7 @@ packages/shell/apps/editor/main.tsx	packages/shell/src/shared/fs
 packages/shell/apps/editor/main.tsx	packages/shell/src/shared/icons
 packages/shell/apps/editor/main.tsx	packages/shell/src/shared/io
 packages/shell/apps/editor/main.tsx	packages/shell/src/shared/locale
+packages/shell/apps/editor/main.tsx	packages/shell/src/shared/machine
 packages/shell/apps/editor/main.tsx	packages/shell/src/shared/metal
 packages/shell/apps/files/main.tsx	packages/shell/apps/files
 packages/shell/apps/files/main.tsx	packages/shell/apps/kit
@@ -129,6 +134,7 @@ packages/shell/apps/installer/main.tsx	packages/shell/src/shared/files
 packages/shell/apps/installer/main.tsx	packages/shell/src/shared/icons
 packages/shell/apps/installer/main.tsx	packages/shell/src/shared/io
 packages/shell/apps/installer/main.tsx	packages/shell/src/shared/locale
+packages/shell/apps/installer/main.tsx	packages/shell/src/shared/machine
 packages/shell/apps/installer/main.tsx	packages/shell/src/shared/metal
 packages/shell/apps/notes/main.tsx	packages/shell/apps/kit
 packages/shell/apps/notes/main.tsx	packages/shell/apps/notes
@@ -141,9 +147,26 @@ packages/shell/apps/notes/main.tsx	packages/shell/src/shared/fs
 packages/shell/apps/notes/main.tsx	packages/shell/src/shared/icons
 packages/shell/apps/notes/main.tsx	packages/shell/src/shared/io
 packages/shell/apps/notes/main.tsx	packages/shell/src/shared/locale
+packages/shell/apps/notes/main.tsx	packages/shell/src/shared/machine
 packages/shell/apps/notes/main.tsx	packages/shell/src/shared/markdown
 packages/shell/apps/notes/main.tsx	packages/shell/src/shared/metal
 packages/shell/apps/notes/main.tsx	packages/shell/src/shared/notes
+packages/shell/apps/photos/main.tsx	packages/shell/apps/kit
+packages/shell/apps/photos/main.tsx	packages/shell/apps/photos
+packages/shell/apps/photos/main.tsx	packages/shell/src/shared/app-menus
+packages/shell/apps/photos/main.tsx	packages/shell/src/shared/apps
+packages/shell/apps/photos/main.tsx	packages/shell/src/shared/clipboard
+packages/shell/apps/photos/main.tsx	packages/shell/src/shared/control-center
+packages/shell/apps/photos/main.tsx	packages/shell/src/shared/file-browser
+packages/shell/apps/photos/main.tsx	packages/shell/src/shared/files
+packages/shell/apps/photos/main.tsx	packages/shell/src/shared/icons
+packages/shell/apps/photos/main.tsx	packages/shell/src/shared/io
+packages/shell/apps/photos/main.tsx	packages/shell/src/shared/locale
+packages/shell/apps/photos/main.tsx	packages/shell/src/shared/machine
+packages/shell/apps/photos/main.tsx	packages/shell/src/shared/metal
+packages/shell/apps/photos/main.tsx	packages/shell/src/shared/pictures
+packages/shell/apps/photos/main.tsx	packages/shell/src/shared/settings
+packages/shell/apps/photos/main.tsx	packages/shell/src/shared/time
 packages/shell/apps/portal/main.tsx	packages/shell/apps/kit
 packages/shell/apps/portal/main.tsx	packages/shell/apps/portal
 packages/shell/apps/portal/main.tsx	packages/shell/src/shared/accounts
@@ -158,6 +181,7 @@ packages/shell/apps/portal/main.tsx	packages/shell/src/shared/icons
 packages/shell/apps/portal/main.tsx	packages/shell/src/shared/io
 packages/shell/apps/portal/main.tsx	packages/shell/src/shared/links
 packages/shell/apps/portal/main.tsx	packages/shell/src/shared/locale
+packages/shell/apps/portal/main.tsx	packages/shell/src/shared/machine
 packages/shell/apps/portal/main.tsx	packages/shell/src/shared/metal
 packages/shell/apps/portal/main.tsx	packages/shell/src/shared/portal-host
 packages/shell/apps/portal/main.tsx	packages/shell/src/shared/settings
@@ -173,7 +197,9 @@ packages/shell/apps/preview/main.tsx	packages/shell/src/shared/files
 packages/shell/apps/preview/main.tsx	packages/shell/src/shared/icons
 packages/shell/apps/preview/main.tsx	packages/shell/src/shared/io
 packages/shell/apps/preview/main.tsx	packages/shell/src/shared/locale
+packages/shell/apps/preview/main.tsx	packages/shell/src/shared/machine
 packages/shell/apps/preview/main.tsx	packages/shell/src/shared/metal
+packages/shell/apps/preview/main.tsx	packages/shell/src/shared/pictures
 packages/shell/apps/preview/main.tsx	packages/shell/src/shared/portal
 packages/shell/apps/preview/main.tsx	packages/shell/src/shared/portal-host
 packages/shell/apps/software/main.tsx	packages/shell/apps/kit
@@ -207,6 +233,7 @@ packages/shell/apps/terminal/main.tsx	packages/shell/src/shared/files
 packages/shell/apps/terminal/main.tsx	packages/shell/src/shared/icons
 packages/shell/apps/terminal/main.tsx	packages/shell/src/shared/io
 packages/shell/apps/terminal/main.tsx	packages/shell/src/shared/locale
+packages/shell/apps/terminal/main.tsx	packages/shell/src/shared/machine
 packages/shell/apps/terminal/main.tsx	packages/shell/src/shared/metal
 packages/shell/bin/dashi-a11y-again.ts	packages/shell/bin/dashi-a11y-again.ts
 packages/shell/bin/dashi-a11y-again.ts	packages/shell/src/agents
@@ -222,6 +249,7 @@ packages/shell/bin/dashi-a11y-dump.ts	packages/shell/src/shared/files
 packages/shell/bin/dashi-a11y-dump.ts	packages/shell/src/shared/icons
 packages/shell/bin/dashi-a11y-dump.ts	packages/shell/src/shared/io
 packages/shell/bin/dashi-a11y-dump.ts	packages/shell/src/shared/locale
+packages/shell/bin/dashi-a11y-dump.ts	packages/shell/src/shared/machine
 packages/shell/bin/dashi-a11y-probe.ts	packages/shell/bin/dashi-a11y-probe.ts
 packages/shell/bin/dashi-a11y-probe.ts	packages/shell/src/agents
 packages/shell/bin/dashi-a11y-probe.ts	packages/shell/src/shared/dbus
@@ -249,6 +277,7 @@ packages/shell/bin/dashi-graphics-preview.tsx	packages/shell/src/shared/apps
 packages/shell/bin/dashi-graphics-preview.tsx	packages/shell/src/shared/files
 packages/shell/bin/dashi-graphics-preview.tsx	packages/shell/src/shared/icons
 packages/shell/bin/dashi-graphics-preview.tsx	packages/shell/src/shared/locale
+packages/shell/bin/dashi-graphics-preview.tsx	packages/shell/src/shared/machine
 packages/shell/bin/dashi-graphics-preview.tsx	packages/shell/src/shared/metal
 packages/shell/bin/dashi-graphics-preview.tsx	packages/shell/src/shared/settings
 packages/shell/bin/dashi-icons.ts	packages/shell/bin/dashi-icons.ts
@@ -277,6 +306,7 @@ packages/shell/bin/dashi-mcp.ts	packages/shell/src/shared/files
 packages/shell/bin/dashi-mcp.ts	packages/shell/src/shared/fs
 packages/shell/bin/dashi-mcp.ts	packages/shell/src/shared/icons
 packages/shell/bin/dashi-mcp.ts	packages/shell/src/shared/locale
+packages/shell/bin/dashi-mcp.ts	packages/shell/src/shared/machine
 packages/shell/bin/dashi-mcp.ts	packages/shell/src/shared/metal
 packages/shell/bin/dashi-mcp.ts	packages/shell/src/shared/notes
 packages/shell/bin/dashi-mcp.ts	packages/shell/src/shared/processes
@@ -377,6 +407,7 @@ packages/shell/bin/default-handlers.ts	packages/shell/src/shared/apps
 packages/shell/bin/default-handlers.ts	packages/shell/src/shared/files
 packages/shell/bin/default-handlers.ts	packages/shell/src/shared/icons
 packages/shell/bin/default-handlers.ts	packages/shell/src/shared/locale
+packages/shell/bin/default-handlers.ts	packages/shell/src/shared/machine
 packages/shell/src/main.tsx	packages/shell/src/accounts
 packages/shell/src/main.tsx	packages/shell/src/acting.ts
 packages/shell/src/main.tsx	packages/shell/src/actions

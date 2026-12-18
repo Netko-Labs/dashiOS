@@ -4,7 +4,7 @@ import { FormSheet, Group, PopUpButton, Row, Slider } from "@dashi/ui";
 import { useState } from "react";
 import type { InfoRow } from "../../../../src/shared/file-browser/file-sheets.tsx";
 import { formatDate, formatPlace, formatSize } from "../../../../src/shared/file-browser/format.ts";
-import { EXPORT_FORMATS, type ExportFormat } from "../convert.ts";
+import { EXPORT_FORMATS, type ExportFormat } from "../../../../src/shared/pictures/convert.ts";
 import { type FileFacts, formatCount, formatDimensions, megapixels } from "../info.ts";
 
 /** The facts about the open file, as rows, written as Files writes them (one formatter, PA-14). */

@@ -12,11 +12,11 @@ import { existsSync, type FSWatcher, watch } from "node:fs";
 import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { FORMATS, formatFromName } from "../../../src/shared/files/kinds.ts";
-import { cacheFile, cacheKey, partialName, publish } from "./cache.ts";
-import { CONVERT_MEMORY_MIB, thumbnailArgs } from "./convert.ts";
-import { HEADER_BYTES, jpegOrientation, readSize, swapsSides } from "./dimensions.ts";
+import { cacheFile, cacheKey, partialName, publish } from "../../../src/shared/pictures/cache.ts";
+import { CONVERT_MEMORY_MIB, thumbnailArgs } from "../../../src/shared/pictures/convert.ts";
+import { HEADER_BYTES, jpegOrientation, readSize, swapsSides } from "../../../src/shared/pictures/dimensions.ts";
+import { type RunOptions, type RunResult, runTool } from "../../../src/shared/pictures/tools.ts";
 import { orderSiblings } from "./siblings.ts";
-import { type RunOptions, type RunResult, runTool } from "./tools.ts";
 
 /** How long a burst of changes in the folder settles before it is listed again (ms): a timer, not a motion. */
 const RELIST_MS = 300;

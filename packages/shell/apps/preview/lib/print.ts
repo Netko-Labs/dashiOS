@@ -14,8 +14,8 @@
 import { randomBytes } from "node:crypto";
 import { closeSync, openSync } from "node:fs";
 import { FdConnection, MessageType, type Received, variant } from "../../../src/shared/dbus/index.ts";
+import { runTool } from "../../../src/shared/pictures/tools.ts";
 import { requestPath } from "../../../src/shared/portal/index.ts";
-import { runTool } from "./tools.ts";
 
 /** How long CUPS may take (ms): timers, not motion. */
 const TIMERS = { ask: 5000, submit: 30_000 } as const;

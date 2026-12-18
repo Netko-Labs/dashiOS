@@ -8,7 +8,7 @@
  * the zoom is logical pixels per point; the layout is in logical pixels.
  */
 
-import type { Size } from "./dimensions.ts";
+import type { Size } from "../../../src/shared/pictures/dimensions.ts";
 
 /**
  * Room around the column (a fitted picture keeps the same, zoom.ts FIT_MARGIN): 18, the toolbar's inset after

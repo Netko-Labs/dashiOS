@@ -30,7 +30,7 @@ function tv(windows: object[] = []) {
       return () => {};
     },
   };
-  const tvWindows = new TvWindows(host as unknown as WindowsHost, { opened: ({ id }) => said.push(["opened", id]), left: () => said.push(["left"]) });
+  const tvWindows = new TvWindows(host as unknown as WindowsHost, { opened: ({ id }) => said.push(["opened", id]), left: ({ id }) => said.push(["left", id]) });
   const event = async (what: object): Promise<void> => {
     hear(what as CompositorEvent);
     await settle();
@@ -74,7 +74,7 @@ test("the home is told when an app's last window goes, not before and not for a 
   expect(said).toEqual([]);
   live.windows = [];
   await event({ event: "window-closed", id: 2 });
-  expect(said).toEqual([["left"]]);
+  expect(said).toEqual([["left", 2]]);
 });
 
 test("an app that minimizes itself leaves the home too: nothing else would bring it back", async () => {
@@ -82,7 +82,10 @@ test("an app that minimizes itself leaves the home too: nothing else would bring
   await event({ event: "window-opened", window: window(1) });
   live.windows = [window(1, { state: "minimized" })];
   await event({ event: "window-state", window: 1, state: "minimized" });
-  expect(said).toEqual([["opened", 1], ["left"]]);
+  expect(said).toEqual([
+    ["opened", 1],
+    ["left", 1],
+  ]);
 });
 
 test("a window brought back from where it was put away is read again: it is the one in front", async () => {
@@ -94,7 +97,10 @@ test("a window brought back from where it was put away is read again: it is the 
   live.windows = [window(1)];
   await event({ event: "window-state", window: 1, state: "normal" });
   expect(tvWindows.getSnapshot().map((each) => each.state)).toEqual(["normal"]);
-  expect(said).toEqual([["opened", 1], ["left"]]);
+  expect(said).toEqual([
+    ["opened", 1],
+    ["left", 1],
+  ]);
 });
 
 test("windows fill a screen that changed size, but for a film that is full screen", async () => {

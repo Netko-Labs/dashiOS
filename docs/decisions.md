@@ -15048,3 +15048,55 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   presses of Back.
 - **Undo** `main.tsx` without its `isTelevision` branch, and
   `dev.dashi.calendar` out of `television/lib/apps.ts`'s `TV_NATIVE`.
+
+### D1720. [smart-display] Photos is an app of its own, on a TV only: albums are folders, and its copies are its own
+
+- **Date** 2026-12-18, branch `spin/smart-display`.
+- **Choice** Photos (`apps/photos/`, `dev.dashi.photos`) is a new first-party
+  app with a TV's pages and no desktop window. Its albums are folders: the
+  Pictures folder, and each folder under it that holds pictures, three deep,
+  hidden folders and links left out. An album is a grid of pictures that
+  fill their tiles (`@dashi/ui/tv`'s `TvPictures`), and a picture is the
+  whole screen (`TvPicture`): Left and Right step, Center plays the album
+  six seconds a picture with a fade, and the screen stays on while it plays,
+  by the portal's Inhibit that the shell already answers. Four calls come
+  with it:
+  1. **TV only.** A first-party app may say `only: "tv"`
+     (`shared/apps/first-party.ts`); `installedSpecs` leaves it out
+     elsewhere, so a desktop gets no entry, no icon in Launchpad and no
+     handler. Preview stays the desktop's picture viewer.
+  2. **Its own copies, not the thumbnail cache.** A tile is a 656 by 432
+     JPEG and a picture too large or turned for Metal a screen's worth
+     (3840 by 2160), made by ImageMagick as Preview's conversions are and
+     kept in `~/.cache/dashi/photos`, pruned as Preview's cache is. Files'
+     thumbnails come from the freedesktop cache, which is 256 pixels, is
+     filled by thumbnailers a TV's image may not have, and skips large
+     files: too small and too patchy for tiles that are the picture.
+  3. **Preview's picture helpers are shared.** Reading a picture's size and
+     turn, the ImageMagick arguments, the tools and the cache moved from
+     `apps/preview/lib/` to `src/shared/pictures/`, since two apps use them
+     now (H20) and an app never imports another (H4).
+  4. **A window opened over an app gives way to that app.** Files opens a
+     picture in Photos as a second process (`photosCommand`, the picture's
+     path as its argument); Back ends it, and the TV's shell brings Files
+     forward again, not the home: it remembers which window was in front
+     when another app's window opened (`Television.opened`, `left`).
+- **Why** A TV is where a household looks at its pictures, and a file
+  browser's tiles (a small thumbnail over a file name) are the wrong page
+  for it. Folders are the albums people already have: nothing is imported,
+  and a picture put in Pictures from another computer is simply there. A
+  desktop has Preview and Files for the same pictures, and a second viewer
+  there would need a window design nobody asked for. A separate process for
+  a picture from Files keeps Photos' own place (its album and ring) for the
+  person who left it there.
+- **Cost** No library: no dates from EXIF (a picture's day is its file's),
+  no faces, places, favourites or search, and an album can't be made,
+  renamed or emptied from the TV. The first look at a large album makes its
+  tiles a few at a time. A camera's raw file is named, not shown, and HEIC
+  needs ImageMagick's reader. Films in an album are left out until the
+  player is built. The copies take disk until pruned.
+  On a desktop the app is not offered even to someone who would want it.
+- **Undo** Drop `only: "tv"` to list Photos everywhere (it would need a
+  window first); `showOnTv` out of `apps/files/main.tsx` sends pictures back
+  to Preview; `Television.left` back to `show()` returns every closed window
+  to the home.

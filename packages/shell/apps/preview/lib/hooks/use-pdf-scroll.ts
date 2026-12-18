@@ -6,7 +6,7 @@
  */
 
 import { useMemo, useRef, useState } from "react";
-import type { Size } from "../dimensions.ts";
+import type { Size } from "../../../../src/shared/pictures/dimensions.ts";
 import { clampScroll, currentPage, type Layout, layoutPages, scrollToPage } from "../layout.ts";
 import { type DocZoom, type PagePoint, PDF_UNIT, pagePointAt, type Scroll, scaleFor, scrollAfterZoom } from "../pdf/pdf-view.ts";
 import type { PdfState } from "../snapshot.ts";

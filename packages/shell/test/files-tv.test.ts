@@ -159,3 +159,27 @@ test("opened on a folder it starts there, and Back from it is the Places", () =>
   press(BACK);
   expect([view().scene, view().at]).toEqual(["places", 0]);
 });
+
+test("a file something of the TV's own shows doesn't open in its desktop app; a folder is always gone into", () => {
+  const said: string[] = [];
+  const state = { location: folderAt(`${HOME}/Pictures`) as Location, listed: folderAt(`${HOME}/Pictures`) as Location, loading: false, error: null };
+  const store = {
+    env: { home: HOME, dirs: DIRS, trash: { files: `${HOME}/.local/share/Trash/files` } },
+    subscribe: () => () => {},
+    getSnapshot: () => ({ ...state, volumes: [], notice: null }),
+    visible: () => [item(`${HOME}/Pictures/Trip`, "folder"), item(`${HOME}/Pictures/sea.jpg`, "file"), item(`${HOME}/Pictures/notes.txt`, "file")],
+    go: () => void said.push("go"),
+    goUp: () => {},
+    activate: (which: FileItem) => void said.push(`open ${which.name}`),
+  };
+  const shows = (which: FileItem): boolean => {
+    if (!which.name.endsWith(".jpg")) return false;
+    said.push(`show ${which.name}`);
+    return true;
+  };
+  const tv = new TvFiles(store as unknown as TvFilesStore, () => {}, true, shows);
+  tv.choose(1);
+  tv.choose(2);
+  tv.choose(0);
+  expect(said).toEqual(["show sea.jpg", "open notes.txt", "open Trip"]);
+});

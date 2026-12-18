@@ -9,7 +9,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { dataDirs, entryIcon, parseDesktopEntry, resolvePinned } from "../../../src/shared/apps/index.ts";
-import { runTool } from "./tools.ts";
+import { runTool } from "../../../src/shared/pictures/tools.ts";
 
 /** How long each helper may take (ms): timers, not motion. */
 const TIMERS = { mime: 5000, launch: 10_000, trash: 15_000 } as const;

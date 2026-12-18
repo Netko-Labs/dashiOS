@@ -18,7 +18,9 @@ export {
   firstPartyApps,
   firstPartyKeywords,
   installedSpecs,
+  PHOTOS_APP_ID,
   PREVIEW_MIME_TYPES,
+  photosCommand,
   shellDir,
 } from "./first-party.ts";
 export { cachedIcon, dataDirs, entryIcon, fileIcon, iconRoots, resolveIcon, themeIcon } from "./icons.ts";

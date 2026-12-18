@@ -134,7 +134,7 @@ keys, Settings, a prompt) lies on the sheet's wash twice. None of Dashi's screen
 shows, and the compositor draws it under them in place of the apps they cover (`curtain`,
 `docs/compositor-ipc.md`).
 
-**Apps** (D1716 to D1719; built for Files, Packages and Calendar, then photos and films). One of Dashi's apps
+**Apps** (D1716 to D1720; built for Files, Packages, Calendar and Photos, then films). One of Dashi's apps
 has a page of its own on a TV: the same app and data as on a desktop, laid out for the remote and looking
 like the home and Settings. Another app is still its own window under a pointer.
 
@@ -147,10 +147,13 @@ like the home and Settings. Another app is still its own window under a pointer.
 - **The remote.** Directions or a swipe step the ring, Center chooses, Back goes one level up, and held they
   say it once. No pointer is drawn (`television/lib/apps.ts`, `isTvNative`: the shell goes by the app whose
   window is in front). Back from the first page leaves for the home with the app as it was; its tile there
-  has the dot, and brings it back where it was left. The TV button does the same from anywhere.
+  has the dot, and brings it back where it was left. The TV button does the same from anywhere. A window an
+  app opens over itself (a picture Files opens in Photos) gives way to that app when it closes, not to the
+  home (`Television.opened`, `left`).
 - **Files** (`apps/files/lib/tv/`). First the Places: Home, Documents, Downloads, Pictures, Music, Videos, then
   the drives that are in. A folder is a grid of what it holds, a picture or a film as its thumbnail; Center
-  goes into a folder or opens a file in its app; Back goes up, to the tile it left from. An empty folder
+  goes into a folder or opens a file in its app (a picture in Photos, among that folder's pictures, and Back
+  from it is Files again); Back goes up, to the tile it left from. An empty folder
   says "Nothing in this folder". It only finds and opens: nothing is moved, renamed or deleted from a sofa
   yet (D1717). Under a folder's name is what it is in ("Home  ›  Pictures"); a place itself says "Places".
 - **One thing's page** (`TvDetail`). Its picture beside what it is and who made it, and how it stands ("Installed
@@ -186,6 +189,23 @@ like the home and Settings. Another app is still its own window under a pointer.
   goes to today first, then out. With no event anywhere the list says where calendars come from (`.ics` files
   in `~/.local/share/dashi/calendars`). Nothing else is edited from a sofa: no times, repeats, alerts or
   calendars, and a delete can't be taken back there.
+- **A grid of pictures** (`TvPictures`). Tiles that are their picture: 164 points by 108, five across, the
+  picture cropped to fill and the ring round it. With names (an album: its name and "12 photos" under its
+  cover) two rows show; bare (an album's pictures) three. A tile with no picture wears its name instead.
+- **One picture** (`TvPicture`). The whole screen, black, the picture fitted whole. A line at the foot (its name; its day and what the buttons do; "3 of 24") shows on arrival and on
+  any press, and goes after three seconds. A new picture fades in over the old (`MOTION.long`); with Reduce
+  Motion it cuts.
+- **Photos** (`apps/photos/`, D1720; on a TV only). First the albums: the Pictures folder itself, then each
+  folder under it that holds pictures (three folders deep, hidden ones and links left out), newest picture
+  first, each under its newest picture. An album is its pictures, oldest first; the bottom line says the
+  ring's picture's name and day. Center shows the picture: Left and Right step and stop at the ends, Center
+  plays the album (six seconds each, round to the first, passing over what can't be shown) and pauses it, and
+  Back returns to the grid with the ring on the picture last shown. While it plays the screen stays on (the
+  portal's Inhibit); behind the home or put away it stops. With no pictures the page says where they go.
+  A tile is a small copy of the picture and a large or turned one is shown from a screen's copy, both made by
+  ImageMagick and kept in `~/.cache/dashi/photos`; what it can't read (a camera's raw file; HEIC without
+  ImageMagick's reader) is a tile with its name, and says "can't be shown on this TV". Nothing is moved,
+  deleted or edited, and films in an album are not shown yet.
 
 **Settings** (built). One list: up and down choose a line, left and right change it in place. The wallpaper and
 whether it moves (Wallpaper style: Live or Static), text
@@ -244,7 +264,8 @@ Motion keeps the ring and drops the rest.
 squircle, on milk by day and espresso by night, with its own drawings for 32 and 16 px. The picture
 never changes: an app that runs has a dot under its name, and those are the apps Switch apps lists. Cards lead
 with the app's symbolic glyph on a 34 disc, as notifications do; Control Center's knobs wear the Settings panes'
-glyphs. New here are five apps, written as `.dashicon` files in `docs/tv/icons/`, and the marks for
+glyphs. New here are five apps, written as `.dashicon` files in `docs/tv/icons/` (Photos', now built, is with
+the shell's own in `packages/shell/icons/`), and the marks for
 Captions and the 10-second skips.
 
 | App | Colour | Idea |

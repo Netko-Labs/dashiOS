@@ -14,9 +14,10 @@
 
 import { basename, dirname, resolve } from "node:path";
 import { FORMATS, type Format, formatFromName, otherMime, sniff } from "../../../src/shared/files/kinds.ts";
-import { cacheRoot, ensureCache, type Stamp } from "./cache.ts";
-import { convertible, MAX_NATIVE_PIXELS } from "./convert.ts";
-import { jpegOrientation, readSize, type Size, swapsSides } from "./dimensions.ts";
+import { cacheRoot, ensureCache, type Stamp } from "../../../src/shared/pictures/cache.ts";
+import { convertible, MAX_NATIVE_PIXELS } from "../../../src/shared/pictures/convert.ts";
+import { jpegOrientation, readSize, type Size, swapsSides } from "../../../src/shared/pictures/dimensions.ts";
+import { haveTool } from "../../../src/shared/pictures/tools.ts";
 import { readFileHead } from "./file-head.ts";
 import { Folder } from "./folder.ts";
 import { pngSize, reducedPng } from "./image-job.ts";
@@ -27,7 +28,6 @@ import { PdfSession, plainTextOf, probePdf } from "./pdf/pdf-session.ts";
 import { neighbours, siblingPath } from "./siblings.ts";
 import { CLOSED, EMPTY_FOLDER, type Snapshot } from "./snapshot.ts";
 import type { PageText } from "./text.ts";
-import { haveTool } from "./tools.ts";
 import { mod4, turned } from "./zoom.ts";
 
 export interface ViewerOptions {

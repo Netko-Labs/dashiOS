@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { runTool } from "../apps/preview/lib/tools.ts";
 import { type Exec, exec } from "../src/shared/files/exec.ts";
 import { OPEN_TIMEOUT_MS, openDefault, openWithDefault } from "../src/shared/files/open.ts";
+import { runTool } from "../src/shared/pictures/tools.ts";
 
 // `gio open` exits once the app has the file, but the app it started holds gio's
 // stdout and stderr: reading them to their end waited for the app to quit, so the

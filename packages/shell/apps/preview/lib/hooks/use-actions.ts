@@ -5,8 +5,8 @@
  * sheets all run these; the commands themselves are commands.ts's.
  */
 
+import { cacheRoot } from "../../../../src/shared/pictures/cache.ts";
 import type { Clipboard } from "../../../kit/index.ts";
-import { cacheRoot } from "../cache.ts";
 import * as commands from "../commands.ts";
 import type { DocumentView } from "../document.ts";
 import type { PreviewMenuContext } from "../menus.ts";

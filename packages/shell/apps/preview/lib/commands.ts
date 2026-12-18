@@ -10,8 +10,8 @@
 import { homedir } from "node:os";
 import { type ChooserRequest, chooserRequest, findTrashed, putBack, trashFilesDir, trashInfoDir } from "../../../src/shared/files/index.ts";
 import { FORMATS } from "../../../src/shared/files/kinds.ts";
+import { EXPORT_FORMATS, type ExportFormat } from "../../../src/shared/pictures/convert.ts";
 import type { Clipboard } from "../../kit/index.ts";
-import { EXPORT_FORMATS, type ExportFormat } from "./convert.ts";
 import { type Handler, handlersFor, moveToTrash, openWith, showInFiles } from "./handlers.ts";
 import { MESSAGES } from "./messages.ts";
 import { exportFile, exportName, type OutputTools, PAGE_DPI, pagePng, pictureMime, printablePdf, type Source } from "./output.ts";

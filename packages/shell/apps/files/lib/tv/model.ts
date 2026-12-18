@@ -37,11 +37,15 @@ export class TvFiles {
   private readonly listeners = new Set<() => void>();
   private readonly stop: () => void;
 
-  /** `inFolder`: Files was opened on a folder (a path on its command line), and starts there. */
+  /**
+   * `inFolder`: Files was opened on a folder (a path on its command line), and starts there. `show`: what shows a file
+   * in place of its desktop app, saying whether it took it (a picture goes to Photos, decisions.md D1720).
+   */
   constructor(
     private readonly store: TvFilesStore,
     private readonly leave: () => void,
     inFolder = false,
+    private readonly show: (item: FileItem) => boolean = () => false,
   ) {
     if (inFolder) this.trail = [0];
     this.shown = this.view();
@@ -81,7 +85,7 @@ export class TvFiles {
         this.trail.push(index);
         this.at = 0;
       } else this.at = index;
-      this.store.activate(item);
+      if (item.kind === "folder" || !this.show(item)) this.store.activate(item);
     }
     this.changed();
   }

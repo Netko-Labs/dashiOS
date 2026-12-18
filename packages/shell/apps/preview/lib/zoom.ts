@@ -6,7 +6,7 @@
  * than the area on that axis.
  */
 
-import type { Size } from "./dimensions.ts";
+import type { Size } from "../../../src/shared/pictures/dimensions.ts";
 import { MARGIN } from "./layout.ts";
 
 export type ZoomMode = { kind: "fit" } | { kind: "scale"; scale: number };

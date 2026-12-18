@@ -5,7 +5,7 @@
  * Pure; use-pdf-scroll.ts holds the state these run on.
  */
 
-import type { Size } from "../dimensions.ts";
+import type { Size } from "../../../../src/shared/pictures/dimensions.ts";
 import { anchorAt, anchorY, clampScroll, fitPageScale, fitWidthScale, type Layout, MARGIN } from "../layout.ts";
 import { unturnPoint } from "../text.ts";
 import { clampScale, turned } from "../zoom.ts";

@@ -8,9 +8,9 @@
 
 import { resolve } from "node:path";
 import { METAL_HOST } from "../../src/shared/apps/index.ts";
+import { cacheRoot, pruneCache } from "../../src/shared/pictures/cache.ts";
 import { menusClient, runApp } from "../kit/index.ts";
 import { parseArgs } from "./lib/args.ts";
-import { cacheRoot, pruneCache } from "./lib/cache.ts";
 import { handToEmpty, listenWhileEmpty } from "./lib/instance.ts";
 import { Viewer } from "./lib/viewer.ts";
 import { PREVIEW_MIN_SIZE, PREVIEW_SIZE, PreviewWindow } from "./lib/views/view.tsx";

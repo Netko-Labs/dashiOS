@@ -21,8 +21,8 @@ const isAppWindow = (window: CompositorWindow): boolean => window.parent === und
 export interface WindowsHear {
   /** An app's window opened. */
   opened: (window: CompositorWindow) => void;
-  /** An app's last window closed, or left the screen. */
-  left: () => void;
+  /** An app's last window closed, or left the screen: `gone`. */
+  left: (gone: CompositorWindow) => void;
 }
 
 const failed = (error: unknown): void => console.error("dashi-shell: the TV's windows:", error);
@@ -94,7 +94,7 @@ export class TvWindows {
   private async closed(id: number): Promise<void> {
     const gone = this.shown.find((window) => window.id === id);
     const rest = await this.read();
-    if (gone && !rest.some((window) => window.appId === gone.appId && window.state === "normal")) this.hear.left();
+    if (gone && !rest.some((window) => window.appId === gone.appId && window.state === "normal")) this.hear.left(gone);
   }
 
   private event(event: CompositorEvent): void {
