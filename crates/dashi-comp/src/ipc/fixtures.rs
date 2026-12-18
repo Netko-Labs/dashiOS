@@ -3,10 +3,9 @@
 //! and send (params' left-out fields absent). The shell's tests parse them with its shapes (packages/
 //! shell/test/compositor-contract.test.ts); `cargo test` rewrites them, failing until committed.
 
-use std::collections::BTreeMap;
-
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
+use std::collections::BTreeMap;
 
 use super::{
     methods::{agents::*, capture::*, chrome::*, freeze::*, screens::*, spaces::*, windows::*},
@@ -110,6 +109,7 @@ fn windows_and_screens(into: &mut BTreeMap<&'static str, Value>) {
     example!(into, "fullscreen", Switch, switch, Done, none.clone());
     example!(into, "send-keys", SendKeys, json!({ "window": 7, "chord": "ctrl+shift+z" }), Done, none.clone());
     example!(into, "animation-target", AnimationTargets, json!({ "targets": [{ "window": 7, "rect": { "x": 600, "y": 860, "width": 48, "height": 48 } }, { "window": 8, "rect": null }] }), Done, none.clone());
+    example!(into, "layer-visibility", crate::handlers::layer_visibility::LayerVisibility, json!({ "namespace": "dashi.launcher", "visible": false }), Done, none.clone());
     example!(into, "layer-motion", LayerMotionParams, json!({ "namespace": "dashi.launcher", "ms": 160, "scale": 0.96 }), Done, none.clone());
     example!(into, "window-for-handle", Handle, json!({ "handle": "wayland:ab12" }), MaybeWindow, json!({ "window": 7 }));
     example!(into, "attach", Attach, json!({ "window": 9, "parent": 7, "top": 52 }), Done, none.clone());

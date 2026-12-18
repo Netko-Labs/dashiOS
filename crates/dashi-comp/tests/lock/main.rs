@@ -118,3 +118,8 @@ fn spaces_and_minimizing_while_locked_move_no_keys() {
 fn a_lock_screen_that_dies_leaves_the_keys_with_nobody() {
     run("lock-screen-dies");
 }
+
+#[test]
+fn a_hidden_sheet_only_takes_the_keyboard_when_shown_again_and_never_while_locked() {
+    run("reuse-sheet");
+}

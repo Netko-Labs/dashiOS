@@ -67,6 +67,7 @@ pub(super) fn play(name: &str) {
             dialog.close_window();
             s.typed_on_lock_screen("the new window closed");
         }
+        "reuse-sheet" => reuse_sheet(s),
         "sheet" => {
             // A shell sheet that takes the keyboard (the launcher after a ❖ tap, a Wi-Fi password)
             // comes up while locked, then closes: the window under it is not handed the keyboard.
@@ -148,4 +149,50 @@ pub(super) fn play(name: &str) {
         }
         other => panic!("no scenario {other}"),
     }
+}
+
+/// A resident host keeps a Wayland surface even when its sheet is closed.
+/// Check the actual recipients of keystrokes on both sides of an unlock.
+fn reuse_sheet(mut s: Locked) {
+    let method = "layer-visibility";
+    let hide = json!({ "namespace": "dashi.test-sheet", "visible": false });
+    let show = json!({ "namespace": "dashi.test-sheet", "visible": true });
+    let mut sheet = s.conn();
+    sheet.sheet(true);
+    assert_eq!(s.ipc.request(method, hide.clone())["result"], json!({}));
+    s.ipc.refused(method, hide.clone());
+    // The old buffer may contain private text.
+    s.ipc.refused(method, show.clone());
+    sheet.repaint_sheet();
+    assert_eq!(s.ipc.request(method, show.clone())["result"], json!({}));
+    s.typed_on_lock_screen("a sheet reshown during the lock");
+    assert_eq!(s.ipc.request(method, hide.clone())["result"], json!({}));
+    sheet.repaint_sheet();
+    s.unlock();
+    wait_until(
+        &mut [&mut s.settings],
+        "focus passes the hidden sheet",
+        |c| c[0].state.focused,
+    );
+    s.typist.type_key(KEY_A);
+    s.settings.roundtrip();
+    sheet.roundtrip();
+    assert_eq!(s.settings.state.keys, [KEY_A]);
+    assert!(sheet.state.keys.is_empty());
+
+    assert_eq!(s.ipc.request(method, show.clone())["result"], json!({}));
+    s.typist.type_key(KEY_A);
+    sheet.roundtrip();
+    assert_eq!(sheet.state.keys, [KEY_A]);
+    assert_eq!(s.ipc.request(method, hide.clone())["result"], json!({}));
+    s.typist.type_key(KEY_A);
+    s.settings.roundtrip();
+    assert_eq!(s.settings.state.keys, [KEY_A, KEY_A]);
+
+    // A dead client leaves no mapping for the next one with the same name.
+    sheet.close_sheet();
+    s.ipc.refused(method, show);
+    let mut next = s.conn();
+    next.sheet(true);
+    assert_eq!(s.ipc.request(method, hide)["result"], json!({}));
 }

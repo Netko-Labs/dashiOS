@@ -36,6 +36,7 @@ impl Dashi {
         for layer in layer_map_for_output(output).layers() {
             layer.send_frame(output, elapsed, throttle, surface_primary_scanout_output);
         }
+        self.hidden_layers.send_frames(output, elapsed);
         if let Some(lock) = self.lock_surface_on(output) {
             smithay::desktop::utils::send_frames_surface_tree(
                 lock.wl_surface(),

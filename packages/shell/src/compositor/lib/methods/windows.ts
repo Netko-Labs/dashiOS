@@ -30,6 +30,7 @@ export const WINDOWS = {
   "send-keys": method("shell", obj({ window: WindowId, chord: str() }), Done),
   "type-text": method("shell", obj({ window: WindowId, text: str(), erase: optional(num({ min: 0 })), breaks: optional(str()) }), Done),
   "animation-target": method("shell", obj({ targets: list(obj({ window: WindowId, rect: optional(nullable(FrameShape)) })) }), Done),
+  "layer-visibility": method("shell", obj({ namespace: str(), visible: bool() }), Done),
   "layer-motion": method("shell", obj({ namespace: str(), ms: num({ min: 0, max: 300 }), scale: optional(num({ min: 0.5, max: 1 })) }), Done),
   "window-for-handle": method(
     "granted",

@@ -109,6 +109,17 @@ impl Conn {
         self.roundtrip();
     }
 
+    /// Draw another frame without making another layer.
+    pub fn repaint_sheet(&mut self) {
+        super::buffer::fill(
+            self.state.surface.as_ref().expect("a sheet first"),
+            self.state.shm.as_ref().expect("wl_shm"),
+            (400, 200),
+            &self.qh,
+        );
+        self.roundtrip();
+    }
+
     /// The sheet goes away (its client destroys it, as a Metal host hiding it does).
     pub fn close_sheet(&mut self) {
         if let Some(layer) = self.state.layer.take() {

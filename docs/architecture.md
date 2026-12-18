@@ -87,6 +87,13 @@ systemd --user
   for graphics. With neither a battery nor a second GPU it never starts.
   If a scan fails or times out the shell skips that reading. It never
   retries a scan on the UI thread.
+  The launcher's resident Metal host keeps its native window between
+  openings on the same screen at the same size (`launcher/resident.tsx`).
+  On close the shell unmounts the search, sends an empty tree and asks
+  the compositor to unmap the layer (`layer-visibility`). It remaps only
+  after the next tree paints, then hands over the keys typed ahead.
+  A changed placement, a missing paint or an older compositor sends it
+  back to opening a new native window on the same host.
 - **Apps** (`apps/*`) are separate Bun processes on the app kit (`apps/kit`),
   each with a Metal window, a control socket, and menus served to the shell.
   A close from outside (the close control, ❖W, ❖Q, the Dock's Quit, logging

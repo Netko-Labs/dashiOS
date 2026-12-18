@@ -99,7 +99,9 @@ crates/dashi-comp/src/
     headless.rs     no screens drawn: IPC and protocol tests (more than one
                     with DASHI_HEADLESS_SCREENS=N)
   handlers/         one module per Wayland protocol (or family): compositor,
-                    xdg_shell, layer_shell, seat (clipboard, primary selection,
+                    xdg_shell, layer_shell (layer_visibility unmaps and
+                    remaps a shell overlay, layer_keyboard orders exclusive
+                    surfaces), seat (clipboard, primary selection,
                     data-control, drag and drop: the drag icon rides under
                     the pointer), surface (viewporter, fractional scale, ...),
                     pointer (constraints, relative, gestures, cursor-shape),

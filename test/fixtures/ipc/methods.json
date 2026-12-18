@@ -601,6 +601,14 @@
     "reply": {},
     "who": "shell"
   },
+  "layer-visibility": {
+    "params": {
+      "namespace": "dashi.launcher",
+      "visible": false
+    },
+    "reply": {},
+    "who": "shell"
+  },
   "layout": {
     "params": {
       "dwellMs": 150,

@@ -1,25 +1,19 @@
 /**
- * The launcher's own Metal host, kept for the session and shown and hidden
- * (docs/betterments.html, Speed, B): a ❖ tap opens a window on a host whose
- * GPU context, fonts and React root are already there, so a second tap a
- * moment after the first is as quick as the first, and neither touches the
- * disk. It needs a host that can hide its window and open it again (mirin's
- * resident deferred hosts: the binary names `MIRIN_METAL_RESIDENT`); with an
- * older one `open` says no and the launcher opens as other overlays do
- * (overlay.tsx).
+ * Keep the launcher's Metal host, GPU context, fonts and React root for
+ * the session. With layer-visibility we can keep its renderer too. A ❖
+ * tap on the same screen need only paint a fresh tree in the old window.
  *
- * Each open mounts the launcher afresh (a new key: an empty field), waits for
- * that tree to be committed, and then opens the window, so its first frame is
- * that tree. Hiding unmounts it, so nothing of it runs while it is hidden. A
- * host that dies is replaced a moment later; one that dies while shown is a
- * close.
+ * Without that call, open a new window each time on the resident host.
+ * With a host too old to hide its window, use an ordinary overlay. A host
+ * that dies is replaced a moment later and closes the current opening.
  */
 
 import { MOTION, TextSelectionLook } from "@dashi/ui";
-import { type NativeHostOptions, type NativeHostTransport, type NativeRoot, type NativeWindowOptions, render, spawnNativeHost } from "@mirinjs/metal";
-import { type ReactElement, useEffect, useSyncExternalStore } from "react";
+import { type NativeHostOptions, type NativeHostTransport, type NativeRoot, type NativeWindowOptions, render, spawnNativeHost, View } from "@mirinjs/metal";
+import type { ReactElement } from "react";
 import type { OverlayHandle } from "../overlay.tsx";
 import { noteHost, shellHostOptions } from "../shared/metal/index.ts";
+import { Slot, SlotView } from "./lib/resident-slot.tsx";
 
 type Spawn = (binary: string, options: NativeHostOptions) => NativeHostTransport;
 
@@ -34,55 +28,13 @@ export const LAUNCHER_MOTION = { namespace: "dashi.launcher", openMs: MOTION.ope
 export const RESIDENT_MARKER = "MIRIN_METAL_RESIDENT";
 /** A host that died is replaced after this long. */
 const RESPAWN = { afterMs: 1500 } as const;
+/** Without a paint or an IPC answer, go back to opening native windows. */
+const REUSE_LIMIT_MS = 200;
 
 /** Whether the host binary keeps a deferred host resident: it names `MIRIN_METAL_RESIDENT`. */
 export async function hostIsResident(binary: string): Promise<boolean> {
   const grep = Bun.spawn(["grep", "-aqF", RESIDENT_MARKER, binary], { stdout: "ignore", stderr: "ignore" });
   return (await grep.exited) === 0;
-}
-
-/** The one element the resident root shows, and the commits that show it. */
-class Slot {
-  private element: { key: number; element: ReactElement } | null = null;
-  private readonly listeners = new Set<() => void>();
-  private committed: { key: number; resolve: () => void } | null = null;
-
-  readonly subscribe = (listener: () => void): (() => void) => {
-    this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
-  };
-
-  readonly snapshot = (): { key: number; element: ReactElement } | null => this.element;
-
-  /** Show `element` (null: nothing); resolves once the root has committed it. */
-  set(element: ReactElement | null, key: number): Promise<void> {
-    this.element = element ? { key, element } : null;
-    const done = new Promise<void>((resolve) => {
-      this.committed?.resolve();
-      this.committed = { key, resolve };
-    });
-    for (const listener of this.listeners) listener();
-    return done;
-  }
-
-  /** The root committed what `key` showed. */
-  commit(key: number): void {
-    if (this.committed?.key !== key) return;
-    this.committed.resolve();
-    this.committed = null;
-  }
-}
-
-function SlotView({ slot }: { slot: Slot }) {
-  const shown = useSyncExternalStore(slot.subscribe, slot.snapshot);
-  const key = shown?.key ?? 0;
-  useEffect(() => slot.commit(key), [slot, key]);
-  return shown ? <Wrapper key={shown.key}>{shown.element}</Wrapper> : null;
-}
-
-/** Keys the element, so each open starts from nothing. */
-function Wrapper({ children }: { children: ReactElement }): ReactElement {
-  return children;
 }
 
 /** The window part of an overlay's options. */
@@ -106,9 +58,20 @@ export interface ResidentOptions {
   /** Whether the binary keeps hosts resident (`hostIsResident`). */
   supports?: (binary: string) => Promise<boolean>;
   spawn?: Spawn;
+  /** Unmap or remap this overlay in place. An older compositor rejects the request. */
+  visibility?: ((visible: boolean) => Promise<unknown>) | undefined;
   /** Hears each open's first frame, ms after `open` was asked (the timing log). */
   onFrame?: (ms: number) => void;
 }
+
+type Opening = {
+  key: number;
+  onClosed: (() => void) | undefined;
+  openedAt: number;
+  window: NativeWindowOptions;
+  phase: "mount" | "paint" | "show" | "native" | "ready";
+  fallback?: ReturnType<typeof setTimeout>;
+};
 
 export class ResidentHost {
   private host: NativeHostTransport | null = null;
@@ -116,7 +79,8 @@ export class ResidentHost {
   private readonly slot = new Slot();
   private readonly supported: Promise<boolean>;
   private isSupported = false;
-  private shown: { key: number; onClosed: (() => void) | undefined; openedAt: number | null } | null = null;
+  private shown: Opening | null = null;
+  private hidden: { window: NativeWindowOptions; ready: Promise<boolean> } | null = null;
   private opens = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private stopped = false;
@@ -156,15 +120,67 @@ export class ResidentHost {
     const host = this.host;
     if (!this.isReady() || !host || this.shown) return null;
     const key = ++this.opens;
-    const shown = { key, onClosed, openedAt: this.options.onFrame ? performance.now() : null };
+    const shown: Opening = { key, onClosed, openedAt: performance.now(), window: windowOf(options), phase: "mount" };
     this.shown = shown;
-    void this.slot.set(element, key).then(() => {
-      // Closed before the tree was committed, or the host went: nothing to open.
-      if (this.shown !== shown || this.host !== host) return;
-      host.open(windowOf(options));
-    });
-    // No `exited`: the host stays up when the window hides, so there is no exit to wait for.
+    void this.show(host, shown, element);
     return { close: () => this.hide(key) };
+  }
+
+  private async show(host: NativeHostTransport, shown: Opening, element: ReactElement): Promise<void> {
+    const hidden = this.hidden;
+    if (hidden) {
+      // A rapid second tap waits for both the unmap and the empty tree.
+      const kept = await hidden.ready;
+      if (this.shown !== shown) return;
+      if (kept && JSON.stringify(hidden.window) === JSON.stringify(shown.window)) {
+        // The host only reports a first frame once per native window. A
+        // freshly mounted root reports its own bounds on its first paint.
+        shown.phase = "paint";
+        shown.fallback = setTimeout(() => this.replace(shown), REUSE_LIMIT_MS);
+        await this.slot.set(
+          <View style={{ flex: 1 }} onLayout={() => this.painted(shown)}>
+            {element}
+          </View>,
+          shown.key,
+        );
+        return;
+      }
+      if (kept) hideWindow(host);
+      this.hidden = null;
+    }
+    await this.slot.set(element, shown.key);
+    if (this.shown !== shown) return;
+    shown.phase = "native";
+    host.open(shown.window);
+  }
+
+  private painted(shown: Opening): void {
+    if (this.shown !== shown || shown.phase !== "paint" || !this.options.visibility) return;
+    shown.phase = "show";
+    this.hidden = null;
+    void this.options.visibility(true).then(
+      () => {
+        if (shown.phase === "show") this.readyFrame(shown);
+      },
+      () => this.replace(shown),
+    );
+  }
+
+  /** Lost output, no paint or failed remap: keep the new tree, reopen its native window. */
+  private replace(shown: Opening): void {
+    if (this.shown !== shown || !this.host || (shown.phase !== "paint" && shown.phase !== "show")) return;
+    clearTimeout(shown.fallback);
+    this.hidden = null;
+    shown.phase = "native";
+    hideWindow(this.host);
+    this.host.open(shown.window);
+  }
+
+  private readyFrame(shown: Opening): void {
+    if (this.shown !== shown || (shown.phase !== "native" && shown.phase !== "show")) return;
+    clearTimeout(shown.fallback);
+    shown.phase = "ready";
+    this.options.onFrame?.(performance.now() - shown.openedAt);
   }
 
   /** Hide the window that open `key` showed (a later open is left alone). */
@@ -172,9 +188,30 @@ export class ResidentHost {
     const shown = this.shown;
     if (!shown || shown.key !== key) return;
     this.shown = null;
-    void this.slot.set(null, 0);
-    if (this.host) hideWindow(this.host);
+    clearTimeout(shown.fallback);
+    const host = this.host;
+    const blank = this.slot.set(null, 0);
+    if (host && shown.phase === "ready" && this.options.visibility) {
+      this.hidden = { window: shown.window, ready: this.keep(host, this.options.visibility(false), blank) };
+    } else if (host && (shown.phase === "native" || shown.phase === "show" || shown.phase === "ready")) {
+      hideWindow(host);
+    }
     shown.onClosed?.();
+  }
+
+  private async keep(host: NativeHostTransport, unmap: Promise<unknown>, blank: Promise<void>): Promise<boolean> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<false>((resolve) => {
+      timer = setTimeout(() => resolve(false), REUSE_LIMIT_MS);
+    });
+    const ready = Promise.all([unmap, blank]).then(
+      () => true,
+      () => false,
+    );
+    const kept = await Promise.race([ready, timeout]);
+    clearTimeout(timer);
+    if (!kept && this.host === host) hideWindow(host);
+    return kept;
   }
 
   stop(): void {
@@ -182,6 +219,8 @@ export class ResidentHost {
     if (this.timer) clearTimeout(this.timer);
     const shown = this.shown;
     this.shown = null;
+    this.hidden = null;
+    clearTimeout(shown?.fallback);
     this.root?.unmount();
     this.root = null;
     this.host?.close();
@@ -202,10 +241,7 @@ export class ResidentHost {
     host.onEvent((event) => {
       const kind: string = event.type;
       const shown = this.shown;
-      if (kind === "frame" && shown?.openedAt != null) {
-        this.options.onFrame?.(performance.now() - shown.openedAt);
-        shown.openedAt = null;
-      }
+      if (kind === "frame" && this.host === host && shown?.phase === "native") this.readyFrame(shown);
     });
     host.onClose(() => {
       if (this.host !== host) return;
@@ -215,6 +251,8 @@ export class ResidentHost {
       // Shown when it went (a crash, the compositor closed it): that is a close.
       const shown = this.shown;
       this.shown = null;
+      this.hidden = null;
+      clearTimeout(shown?.fallback);
       void this.slot.set(null, 0);
       shown?.onClosed?.();
       if (!this.stopped) this.timer = setTimeout(() => this.restart(), RESPAWN.afterMs);

@@ -14857,3 +14857,24 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   in place. Automatic waits for a fresh reading before switching down.
 - **Undo** Return the reads to `battery/start.ts` and `graphics/holders.ts`,
   then remove the reader from `boot/apps.ts` and its callers.
+
+### D1697. [launcher] Keep the renderer between openings on the same screen
+
+- **Date** 2026-12-17, branch `perf/system-ui-under-load`.
+- **Choice** The shell can unmap a shell-owned overlay without destroying
+  its native window (`layer-visibility`). Closing the launcher replaces the
+  search with an empty tree. Each open mounts a fresh field. Wait for its
+  first paint before putting the layer back, with the same entrance and
+  keyboard rules. Reopen a native window on a changed placement, an IPC
+  error or 200 ms without a response or paint.
+- **Why** A resident Metal process still made a new GPU renderer on every
+  open. In a four-CPU VM with 32 busy processes, the second through
+  sixteenth opens took 13–30 ms in one run. Without these changes the
+  same shortcuts took 153–253 ms. The first open still makes a window.
+- **Cost** One launcher window and its GPU resources stay allocated.
+  While hidden its layer leaves the output map entirely, but can still
+  submit buffers and receive frame callbacks. Remapping requires a
+  replacement buffer on the original output. Destroying it forgets it.
+- **Undo** Stop passing `visibility` from `boot/launcher.tsx` to return
+  to opening a native window each time. Remove the IPC method, fixture
+  and hidden layers together.

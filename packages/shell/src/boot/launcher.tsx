@@ -131,8 +131,9 @@ function windowPictures(compositor: Compositor | null, where: () => { output: st
  * The launcher's own host, kept for the session and shown and hidden (launcher/resident.tsx); with a
  * host binary that can't, it opens on the warm host as other overlays do.
  */
-function residentSurface(keyboard: LauncherKeyboard): { resident: ResidentHost; open: OpenOverlay } {
+function residentSurface(keyboard: LauncherKeyboard, compositor: Compositor | null): { resident: ResidentHost; open: OpenOverlay } {
   const resident = new ResidentHost(METAL_HOST, {
+    visibility: compositor ? (visible) => compositor.layerVisibility({ namespace: LAUNCHER_MOTION.namespace, visible }) : undefined,
     onFrame: (ms) => {
       logTiming("open → first frame", sinceOpen() ?? ms, BUDGET.openMs, "resident host");
       keyboard.ready();
@@ -207,7 +208,8 @@ export function startLauncher(needs: LauncherNeeds): LauncherParts {
     const entry = appIndex.entries().find((each) => each.id === appId);
     return entry ? launchEntry({ ...entry, env: { ...entry.env, ...env } }) !== null : false;
   });
-  const surface = residentSurface(keyboard);
+  const surface = residentSurface(keyboard, compositor);
+  services.add("launcher host", () => surface.resident.stop());
   /** The list's height follows its rows on Dashi's curve (120 ms), on a host that can and without Reduce Motion. */
   const heightMs = (): number | undefined => (surface.resident.isReady() && !needs.look.state.reduceMotion ? LAUNCHER_MOTION.heightMs : undefined);
   const view: LauncherView = {

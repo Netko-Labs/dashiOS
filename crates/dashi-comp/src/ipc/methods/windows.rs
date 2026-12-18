@@ -232,6 +232,14 @@ pub(crate) fn animation_target(
     Ok(Done {})
 }
 
+pub(crate) fn layer_visibility(
+    state: &mut Dashi,
+    _: &Ask,
+    params: crate::handlers::layer_visibility::LayerVisibility,
+) -> Result<Done, String> {
+    done(state.layer_visibility(params))
+}
+
 pub(crate) fn layer_motion(
     state: &mut Dashi,
     _: &Ask,
