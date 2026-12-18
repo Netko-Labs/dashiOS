@@ -91,19 +91,6 @@ export function startLook(
   return look;
 }
 
-/**
- * The shell before this one may have left screens dark (it was reloaded, or it fell), and this one doesn't
- * know: it lights them, which also ends a dark TV's swallowed presses (D1727). Lit screens are left alone.
- */
-async function lightAtStart(compositor: Compositor | null): Promise<void> {
-  try {
-    const dark = (await compositor?.outputs())?.some((output) => output.enabled && !output.lit) ?? false;
-    if (dark) await compositor?.power({ on: true });
-  } catch (error) {
-    console.error(`dashi-shell: power: ${String(error)}`);
-  }
-}
-
 /** Only personal photos can dim with Dark Mode. The lock may show the default instead. */
 function followWallpaper(compositor: Compositor | null, wallpaper: WallpaperSync | null, services: Services): void {
   if (!compositor || !wallpaper) return;
@@ -133,7 +120,7 @@ function makeLook(compositor: Compositor | null, services: Services): Applied {
   const idleOff = idleOffReason();
   if (compositor && idleOff) console.error(`dashi-shell: idle: off (${idleOff}; DASHI_IDLE=1 turns it on)`);
   const idle = compositor && !idleOff ? new IdlePolicy(compositor) : null;
-  if (idle) void lightAtStart(compositor);
+  void idle?.lightAtStart();
   services.add("idle", () => idle?.stop());
   // How the compositor draws window chrome: Dark Mode's title bars and the
   // Appearance setting's corners, both over IPC `chrome` (appearance/chrome.ts).

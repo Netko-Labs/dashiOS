@@ -15529,9 +15529,11 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** `power` has one more field. On a TV the first press after the
   screen blanked does nothing but light it, the TV button's too. A shell
   reloaded while the screens are dark no longer knows they are, and their
-  presses would be swallowed for good: so a starting shell lights any
-  screen the compositor says is dark (`lightAtStart`, `outputs`' `lit`),
-  and leaves lit ones alone.
+  presses would be swallowed for good: so a starting shell lights the
+  screens whatever it is told (`IdlePolicy.lightAtStart`, one `power {on:
+  true}`). `outputs`' `lit` cannot be asked: it says a screen is on the
+  desktop, not that it has power, and a shell that went by it stayed dark
+  for good in the VM.
 - **Undo** `idle.wakeOnly = false` in `boot/look.ts`; drop `from` from
   `television.tsx`.
 

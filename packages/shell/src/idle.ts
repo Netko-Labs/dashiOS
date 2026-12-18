@@ -85,6 +85,19 @@ export class IdlePolicy {
     this.stopListening = host.on((event) => this.hear(event));
   }
 
+  /**
+   * The shell before this one may have left the screens dark (it was reloaded, or it fell), and nothing says so:
+   * the compositor's `lit` is whether a screen is on the desktop, not whether it has power. So a starting shell
+   * lights them whatever it is told, which also ends a dark TV's swallowed presses (D1727).
+   */
+  async lightAtStart(): Promise<void> {
+    try {
+      await this.host.power({ on: true });
+    } catch (error) {
+      console.error(`dashi-shell: power: ${messageOf(error)}`);
+    }
+  }
+
   /** Blank after this many idle seconds; 0 never. Safe to call again with a new value. */
   async blankAfter(seconds: number): Promise<void> {
     if (seconds === this.seconds) return;

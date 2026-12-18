@@ -59,3 +59,21 @@ test("on a TV the screens go dark asking that a press only wakes them, and are l
   await settle();
   expect(sent).toEqual([{ on: false, swallow: true }, { on: true }]);
 });
+
+test("a starting shell lights the screens without asking whether they are dark, and a refusal is only logged", async () => {
+  const { policy, power } = idle();
+  await policy.lightAtStart();
+  expect(power).toEqual([true]);
+  const failing = new IdlePolicy({
+    power: async () => Promise.reject(new Error("no screens")),
+    idle: async () => {},
+    on: () => () => {},
+  } as unknown as IdleHost);
+  const logged = console.error;
+  console.error = () => {};
+  try {
+    await failing.lightAtStart();
+  } finally {
+    console.error = logged;
+  }
+});
