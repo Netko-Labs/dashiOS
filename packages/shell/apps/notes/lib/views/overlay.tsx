@@ -25,7 +25,7 @@ export function notesOverlay(model: NotesModel, { sheet, menu, closeOverlay }: O
           },
           renameFolder: (from, to) => model.renameFolder(from, to),
           deleteFolder: (name) => model.deleteFolder(name),
-          purge: () => model.purgeSelected(),
+          purge: (id) => model.purge(id),
           emptyTrash: () => model.emptyTrash(),
         }}
       />
