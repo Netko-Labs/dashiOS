@@ -54,17 +54,33 @@ test("plugging in shows the HUD once; staying on power, unplugging, and the firs
   expect(pluggedIn({ percent: 54, state: "charging" }, { percent: 54, state: "discharging" })).toBeNull();
 });
 
-test("an extra's submenu shows as a heading with its rows indented under it", () => {
+test("an extra's submenu at the top is a row with its child; one deeper is a heading inside it, its rows indented", () => {
   const entries = extraEntries("tray:x", [
     { kind: "item", id: "1", label: "Open", enabled: true },
     { kind: "separator" },
-    { kind: "item", id: "2", label: "Status", enabled: false, heading: true },
-    { kind: "item", id: "3", label: "Online", enabled: true, checked: true, depth: 1 },
+    { kind: "item", id: "2", label: "Pause Syncing", enabled: false, heading: true },
+    { kind: "item", id: "3", label: "For 1 Hour", enabled: true, depth: 1 },
+    { kind: "separator" },
+    { kind: "item", id: "4", label: "Status", enabled: false, heading: true, depth: 1 },
+    { kind: "item", id: "5", label: "Online", enabled: true, checked: true, depth: 2 },
+    { kind: "separator" },
+    { kind: "item", id: "6", label: "Quit", enabled: true },
   ]);
   expect(entries).toEqual([
     { kind: "item", label: "Open", action: { kind: "extra", key: "tray:x", id: "1" } },
     { kind: "separator" },
-    { kind: "item", label: "Status", action: null },
-    { kind: "item", label: "    Online", checked: true, action: { kind: "extra", key: "tray:x", id: "3" } },
+    {
+      kind: "item",
+      label: "Pause Syncing",
+      action: null,
+      items: [
+        { kind: "item", label: "For 1 Hour", action: { kind: "extra", key: "tray:x", id: "3" } },
+        { kind: "separator" },
+        { kind: "item", label: "Status", action: null },
+        { kind: "item", label: "    Online", checked: true, action: { kind: "extra", key: "tray:x", id: "5" } },
+      ],
+    },
+    { kind: "separator" },
+    { kind: "item", label: "Quit", action: { kind: "extra", key: "tray:x", id: "6" } },
   ]);
 });

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { handToEmpty, listenWhileEmpty, parseHandoff } from "../apps/preview/lib/instance.ts";
 import { AppMenuStore } from "../src/app-menus/store.ts";
-import { parseClientMessage } from "../src/shared/app-menus/protocol.ts";
+import { parseClientMessage } from "../src/shared/app-menus/rows.ts";
 
 // Review 20, B5: a file opened while Preview has an empty window opens in that window, not a second one.
 

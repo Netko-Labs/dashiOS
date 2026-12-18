@@ -10,12 +10,13 @@
  * at least 24 from its label and sits on the row's right edge, muted, its
  * key in a 14 column so the modifiers above and below end on one edge; a
  * row may say a detail there instead, in the same muted ink ("until 11:05
- * AM", Keep Awake's); a separator is a hairline 9 in, with 5 above and below.
+ * AM", Keep Awake's); a submenu's row has ▸ there instead (12, in the
+ * shortcut's ink); a separator is a hairline 9 in, with 5 above and below.
  */
 
-import { Svg, Text, View } from "@mirinjs/metal";
+import { Image, Svg, Text, View } from "@mirinjs/metal";
 import { createContext, useContext } from "react";
-import { CHECK } from "./glyphs.ts";
+import { CHECK, SUBMENU } from "./glyphs.ts";
 import type { RowKeys } from "./menu-keys.ts";
 import { MENU } from "./menu-place.ts";
 import { Shortcut } from "./shortcut.tsx";
@@ -52,6 +53,12 @@ export interface MenuRowProps {
   ticks: boolean;
   /** A glyph before the label (a right-click menu's, D1005), in the sub; `null` keeps the column for a row without one. */
   glyph?: string | null;
+  /** The glyph's own colour, lit or not (a calendar's dot); without it, the sub, white when lit. */
+  glyphColor?: string;
+  /** A picture in the glyph's column, as it is, at 16 (an app's icon): a file's path. */
+  icon?: string;
+  /** It opens a child menu: ▸ at its right, in the shortcut's place. */
+  submenu?: boolean;
   checked?: boolean;
   disabled?: boolean;
   /** Under the pointer or the arrow keys: the accent under white (or the surface's `MenuHighlightContext`). */
@@ -88,6 +95,9 @@ export function MenuRowView({
   detail,
   ticks,
   glyph,
+  glyphColor,
+  icon,
+  submenu = false,
   checked,
   disabled = false,
   lit,
@@ -133,29 +143,84 @@ export function MenuRowView({
             {checked === true && <Svg markup={CHECK} size={MENU.tick} color={ink} />}
           </View>
         )}
-        {glyph !== undefined && (
-          <View testID={`${testID}:glyph`} style={{ width: MENU.glyph, flexShrink: 0, alignItems: "center" }}>
-            {glyph !== null && <Svg markup={glyph} size={MENU.glyphSize} color={disabled ? colors.textDisabled : shown ? look.ink : colors.textMuted} />}
-          </View>
-        )}
+        <RowGlyph
+          testID={testID}
+          glyph={glyph}
+          glyphColor={glyphColor}
+          icon={icon}
+          ink={disabled ? colors.textDisabled : shown ? look.ink : colors.textMuted}
+        />
         <View style={{ flexShrink: 1, minWidth: 0 }}>
           <Text numberOfLines={1} style={{ fontSize: type.body.size, color: ink }}>
             {label}
           </Text>
         </View>
       </View>
-      {keys !== undefined && (
-        <View style={{ flexShrink: 0 }}>
-          <Shortcut keys={keys} size={12} color={keysInk} keyColumn={MENU.keyColumn} />
-        </View>
+      <RowEnd testID={testID} submenu={submenu} keys={keys} detail={detail} ink={keysInk} size={type.body.size} />
+    </View>
+  );
+}
+
+/** The glyph's column: an app's icon, a glyph in its own colour or the row's (`ink`), or an empty column; none at all without either. */
+function RowGlyph({
+  testID,
+  glyph,
+  glyphColor,
+  icon,
+  ink,
+}: {
+  testID: string;
+  glyph: string | null | undefined;
+  glyphColor: string | undefined;
+  icon: string | undefined;
+  ink: string;
+}) {
+  if (glyph === undefined && icon === undefined) return null;
+  return (
+    <View testID={`${testID}:glyph`} style={{ width: MENU.glyph, flexShrink: 0, alignItems: "center" }}>
+      {icon !== undefined ? (
+        <Image source={icon} resizeMode="contain" style={{ width: MENU.glyph, height: MENU.glyph }} />
+      ) : (
+        typeof glyph === "string" && <Svg markup={glyph} size={MENU.glyphSize} color={glyphColor ?? ink} />
       )}
-      {keys === undefined && detail !== undefined && (
-        <View testID={`${testID}:detail`} style={{ flexShrink: 0 }}>
-          <Text numberOfLines={1} style={{ fontSize: type.body.size, color: keysInk }}>
-            {detail}
-          </Text>
-        </View>
-      )}
+    </View>
+  );
+}
+
+/** The row's right end: ▸ for a submenu, else the shortcut, else a detail, in `ink`. */
+function RowEnd({
+  testID,
+  submenu,
+  keys,
+  detail,
+  ink,
+  size,
+}: {
+  testID: string;
+  submenu: boolean;
+  keys: string | undefined;
+  detail: string | undefined;
+  ink: string;
+  size: number;
+}) {
+  if (submenu)
+    return (
+      <View testID={`${testID}:submenu`} style={{ flexShrink: 0 }}>
+        <Svg markup={SUBMENU} size={MENU.submenuMark} color={ink} />
+      </View>
+    );
+  if (keys !== undefined)
+    return (
+      <View style={{ flexShrink: 0 }}>
+        <Shortcut keys={keys} size={12} color={ink} keyColumn={MENU.keyColumn} />
+      </View>
+    );
+  if (detail === undefined) return null;
+  return (
+    <View testID={`${testID}:detail`} style={{ flexShrink: 0 }}>
+      <Text numberOfLines={1} style={{ fontSize: size, color: ink }}>
+        {detail}
+      </Text>
     </View>
   );
 }

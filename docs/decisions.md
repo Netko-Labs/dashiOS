@@ -14953,3 +14953,53 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   rows added or taken away) and every row does what it says.
 - **Cost** Sorted by Kind in a search, no column header shows the arrow.
 - **Undo** `sortColumns` in `packages/shell/src/shared/file-browser/lib/sort.ts`.
+
+### D1730. [menu-kit] A submenu is a row with `items`, one level, opened on a 200 ms rest
+
+- **Date** 2026-12-18, branch `v10/menu-kit`.
+- **Choice** `@dashi/ui`'s `MenuItem` is a command (`onPress` required) or a
+  submenu (`items`, no `onPress`: the type refuses either mix). Its row shows
+  ▸ (12, the shortcut's ink) and opens its child beside it, 3 over the
+  parent's edge, first row level with it, flipped left when the right has no
+  room: after a 200 ms rest on the row (a rest as long on another row closes
+  it, so crossing a row on the way to the child keeps it), at once on a
+  click, → or Return (its first row lit); ← or Esc closes it, the keys back on
+  its row, which stays lit meanwhile. A click in the child closes everything.
+  One level. Rows may carry `glyphColor` (a calendar's dot, `MENU_DOT`) and
+  `icon` (an app's picture at 16). The bar's dropdown shares the state
+  (`useSubmenu`) and the place (`placeSubmenu`).
+- **Why** The approved mockup (v10 menus, 7): Open Recent ▸, Pause Syncing ▸,
+  Move to ▸ and Open With ▸ need it; 200 ms and the overlap are the Mac's and
+  the mockup's.
+- **Cost** A child of a parent whose rows scroll is placed as if unscrolled;
+  no menu that scrolls has a submenu today.
+- **Undo** `packages/dashi-ui/src/submenu.tsx`, `open-menu.tsx`, `menu-place.ts`
+  `placeSubmenu`; `packages/shell/src/menus/lib/sub-dropdown.tsx`.
+
+### D1731. [menu-kit] Apps, tray apps and applets publish submenus the same way
+
+- **Date** 2026-12-18, branch `v10/menu-kit`.
+- **Choice** The app menus' row (`AppMenuItem`, `MenuItemSpec`) takes `items`:
+  a submenu's row, with an id but never selected itself; its rows share the
+  ids and the limits; one in a disabled submenu is disabled; a second level
+  refuses the whole message. A tray item's or an applet's submenu at the top
+  of its menu is nested again from the flattened rows (`extraEntries`) into a
+  row with ▸; one deeper stays a heading, indented, inside the child. Agents
+  see a submenu's items in `list_menus` and choose one as
+  "Open Recent › harbour.jpg".
+- **Why** One contract for every menu the bar draws (the brief's), without
+  changing the applets' wire (it already had submenus) or dbusmenu's parser.
+- **Cost** A tray app with submenus three deep shows the third as headings.
+- **Undo** `packages/shell/src/shared/app-menus/rows.ts` (`childRows`),
+  `menus/status-menu.ts`, `agents/desktop/menus.ts` (`nameable`).
+
+### D1732. [menu-kit] Preview's recents move into File › Open Recent
+
+- **Date** 2026-12-18, branch `v10/menu-kit`.
+- **Choice** Preview's File menu has Open Recent ▸ under Open… always: its
+  child the recent files, then a line and Clear Recents; with none, Clear
+  Recents is greyed and so the row is.
+- **Why** The mockup (7) as approved; a row that comes and goes moves Open
+  With and the rest under the pointer.
+- **Cost** None.
+- **Undo** `menuSpecs` in `packages/shell/apps/preview/lib/menus.ts`.

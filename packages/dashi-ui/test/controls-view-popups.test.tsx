@@ -1,8 +1,9 @@
 import { expect, test } from "bun:test";
 import { render, View } from "@mirinjs/metal";
 import { useState } from "react";
+import { PopupMenu } from "../src/open-menu.tsx";
 import { PopUpButton } from "../src/popup-button.tsx";
-import { MENU_SEPARATOR, PopupMenu } from "../src/popup-menu.tsx";
+import { MENU_SEPARATOR } from "../src/popup-menu.tsx";
 import { Slider } from "../src/slider.tsx";
 import { AppWindow } from "../src/window.tsx";
 import { fakeHost } from "./host.ts";

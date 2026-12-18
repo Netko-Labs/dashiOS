@@ -8,7 +8,7 @@
 
 import type { CompositorWindow } from "../compositor/index.ts";
 import { type Arrange, screenFor, type Tile } from "../layout.ts";
-import type { AppMenu, PublishedMenus } from "../shared/app-menus/index.ts";
+import type { AppMenu, AppMenuRow, PublishedMenus } from "../shared/app-menus/index.ts";
 import { sameApp } from "../shortcuts.ts";
 import type { AppMenuKey, BarMenuId, EditCommand, MenuAction, MenuContext, MenuEntry, MenuId, WindowMenu } from "./types.ts";
 
@@ -213,21 +213,24 @@ const helpMenu = (ctx: MenuContext): MenuEntry[] => [
 ];
 
 /** The rows of the app's menu `menuId`; empty when it has none. */
-function appRows(published: PublishedMenus, menuId: string): MenuEntry[] {
-  const menu = published.menus.find((each) => each.id === menuId);
-  return (menu?.items ?? []).map(
-    (row): MenuEntry =>
-      row.kind === "separator"
-        ? SEPARATOR
-        : {
-            kind: "item",
-            label: row.label,
-            ...(row.shortcut === undefined ? {} : { keys: row.shortcut }),
-            ...(row.checked === undefined ? {} : { checked: row.checked }),
-            ...(row.destructive ? { destructive: true as const } : {}),
-            action: row.enabled ? { kind: "app-item", pid: published.pid, id: row.id, ...(row.agents === false ? { personOnly: true as const } : {}) } : null,
-          },
-  );
+const appRows = (published: PublishedMenus, menuId: string): MenuEntry[] =>
+  publishedRows(published.pid, published.menus.find((each) => each.id === menuId)?.items ?? [], true);
+
+/** An app's rows as the bar's; a submenu's rows under its row, disabled with it (`usable` false). */
+function publishedRows(pid: number, rows: readonly AppMenuRow[], usable: boolean): MenuEntry[] {
+  return rows.map((row): MenuEntry => {
+    if (row.kind === "separator") return SEPARATOR;
+    const enabled = usable && row.enabled;
+    return {
+      kind: "item",
+      label: row.label,
+      ...(row.shortcut === undefined || row.items ? {} : { keys: row.shortcut }),
+      ...(row.checked === undefined ? {} : { checked: row.checked }),
+      ...(row.destructive ? { destructive: true as const } : {}),
+      action: enabled && !row.items ? { kind: "app-item", pid, id: row.id, ...(row.agents === false ? { personOnly: true as const } : {}) } : null,
+      ...(row.items ? { items: publishedRows(pid, row.items, enabled) } : {}),
+    };
+  });
 }
 
 const appKey = (menu: AppMenu): AppMenuKey => `app:${menu.id}`;
@@ -273,7 +276,9 @@ export function windowMenus(ctx: MenuContext): WindowMenu[] {
 }
 
 /** Whether a row can be chosen. */
-export const isEnabled = (entry: MenuEntry<unknown>): boolean => entry.kind === "item" && entry.action !== null;
+/** A row that can be lit: one with an action, or a submenu's with a row inside that can. */
+export const isEnabled = (entry: MenuEntry<unknown>): boolean =>
+  entry.kind === "item" && (entry.action !== null || (entry.items ?? []).some((row) => isEnabled(row)));
 
 /**
  * The row an arrow key moves to from `from` (null: nothing highlighted),
