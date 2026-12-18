@@ -75,6 +75,7 @@ export const EDITOR_MIME_TYPES = [
 ] as const;
 
 export const PHOTOS_APP_ID = "dev.dashi.photos";
+export const LIBRARY_APP_ID = "dev.dashi.library";
 
 export const FIRST_PARTY: readonly FirstPartySpec[] = [
   { id: "dev.dashi.calculator", name: "Calculator", icon: "calculator", dir: "calculator", keywords: ["calc", "math", "arithmetic"] },
@@ -174,6 +175,16 @@ export const FIRST_PARTY: readonly FirstPartySpec[] = [
     categories: ["Graphics", "Viewer"],
     only: "tv",
   },
+  {
+    // For a TV (decisions.md D1722): the Videos folder's films, and a film on the whole screen, with the remote.
+    id: LIBRARY_APP_ID,
+    name: "Library",
+    icon: "library",
+    dir: "library",
+    keywords: ["library", "films", "movies", "videos", "player", "watch"],
+    categories: ["AudioVideo", "Video", "Player"],
+    only: "tv",
+  },
 ];
 
 /** The shell's folder, with a trailing slash. */
@@ -191,9 +202,12 @@ export function installedSpecs(root: string = shellDir, tv: boolean = isTelevisi
   return FIRST_PARTY.filter((spec) => (spec.only !== "tv" || tv) && existsSync(`${root}apps/${spec.dir}/main.tsx`));
 }
 
-/** The command that shows `path` in Photos, where Photos is (a TV); null elsewhere. Files on a TV opens a picture so. */
-export function photosCommand(path: string, tv: boolean = isTelevision()): { exec: readonly string[]; cwd: string } | null {
-  const spec = installedSpecs(shellDir, tv).find((each) => each.id === PHOTOS_APP_ID);
+/**
+ * The command that shows `path` in the app `id` (Photos for a picture, Library for a film), where that app is (a TV);
+ * null elsewhere. Files on a TV opens a picture or a film so.
+ */
+export function showCommand(id: string, path: string, tv: boolean = isTelevision()): { exec: readonly string[]; cwd: string } | null {
+  const spec = installedSpecs(shellDir, tv).find((each) => each.id === id);
   if (!spec) return null;
   const { exec = [], cwd = shellDir } = firstPartyApp(spec);
   return { exec: [...exec, path], cwd };

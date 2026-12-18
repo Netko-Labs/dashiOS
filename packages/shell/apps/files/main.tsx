@@ -7,7 +7,7 @@
  */
 
 import { statSync } from "node:fs";
-import { METAL_HOST, photosCommand, spawnDetached } from "../../src/shared/apps/index.ts";
+import { LIBRARY_APP_ID, METAL_HOST, PHOTOS_APP_ID, showCommand, spawnDetached } from "../../src/shared/apps/index.ts";
 import { systemEnv } from "../../src/shared/file-browser/env.ts";
 import { locationTitle } from "../../src/shared/file-browser/location.ts";
 import { Operations } from "../../src/shared/file-browser/operations.ts";
@@ -43,11 +43,13 @@ if (import.meta.main) {
   // On a TV the remote works a view of its own (lib/tv; decisions.md D1717), loaded only there.
   const Tv = isTelevision() ? (await import("./lib/tv/view.tsx")).FilesTv : null;
   let running: RunningApp | null = null;
-  // A picture opens in Photos there, among its folder's pictures (D1720): started by its command, as any app is.
+  // A picture opens in Photos there, among its folder's pictures (D1720), and a film in Library, which plays it
+  // (D1722): each started by its command, as any app is.
   const showOnTv = (item: FileItem): boolean => {
-    const photos = item.mime.startsWith("image/") ? photosCommand(item.path) : null;
-    if (photos) spawnDetached(photos.exec, photos.cwd);
-    return photos !== null;
+    const app = item.mime.startsWith("image/") ? PHOTOS_APP_ID : item.mime.startsWith("video/") ? LIBRARY_APP_ID : null;
+    const shown = app ? showCommand(app, item.path) : null;
+    if (shown) spawnDetached(shown.exec, shown.cwd);
+    return shown !== null;
   };
   const app = runApp(
     { id: "dev.dashi.files", title: "Files", size: FILES_SIZE, minSize: FILES_LEAST, host: args.host ?? process.env.DASHI_METAL_HOST ?? METAL_HOST },

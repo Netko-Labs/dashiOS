@@ -14,8 +14,9 @@ const SET = [
   ...["activity-monitor", "agents", "browser", "calculator", "calendar", "claude-code", "codex", "components", "editor", "files", "generic"],
   ...["help", "installer", "notes", "opencode", "preview", "screenshot", "settings", "setup", "store", "terminal", "timer", "trash"],
   ...["trash-full", "voice", "keep-awake", "github", "emoji"],
-  // Photos, an app a TV has (docs/tv/design.md; D1720).
+  // Photos and Library, apps a TV has (docs/tv/design.md; D1720, D1722).
   "photos",
+  "library",
 ];
 
 const must = (key: string): Dashicon => {

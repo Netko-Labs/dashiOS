@@ -15146,3 +15146,80 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   another player, and drop the crate, its spec and `docs/play.md`. To move
   the controls to a socket, `serve.rs` reads lines from one instead of
   stdin; the messages stay.
+
+### D1722. [smart-display] Library is the films in Videos, on a TV only, and remembers where each was left
+
+- **Date** 2026-12-18, branch `spin/smart-display`.
+- **Choice** Library (`apps/library/`, `dev.dashi.library`) is a new
+  first-party app a TV has and a desktop does not (`only: "tv"`), with a page
+  of its own (`TV_NATIVE`). Six calls:
+  1. **A film is a video file under Videos**, three folders deep, hidden ones
+     and links left out: no database, no titles looked up, no posters
+     fetched. Its name is its file's, without the ending.
+  2. **Its tile is a frame of it**, a tenth of the way in, made by
+     `dashi-play still` (two at a time, the ring's first) and kept in
+     `~/.cache/dashi/library` under the file's path, size and date. The same
+     run says its length, and whether this TV can play it.
+  3. **Where a film was left is Library's own** (`~/.local/state/dashi/
+     library.json`, 300 films at most): kept once it is 20 s in, forgotten
+     within 30 s of its end, and taken up 5 s earlier. Begun films come
+     first, the latest first, with a bar; "Start from the beginning" is the
+     first line of the film's list.
+  4. **A film opened from Files plays in a Library of its own**, a second
+     process given the file: Back or the film's end closes it and Files is in
+     front again. `showCommand(app, path, tv)` in `shared/apps` is the one
+     place that says how (Photos' `photosCommand` became it).
+  5. **Keys are the remote's and few**: Center pauses, Left and Right are
+     ten seconds, Up or Down the list, Back stops. No faster speeds, no
+     scrubbing by swipe.
+  6. **The screen stays on only while a film plays**: the portal's Inhibit
+     is taken at play and given back at pause, stop, the film's end, and
+     when Library is behind another app or the home.
+- **Why** The films a household has on a small computer are files, and the
+  first thing a TV must do with them is play one and find the place again;
+  a library with posters and seasons is Jellyfin's part, step 5's. A still
+  from the film needs nothing fetched and is the film. A second process for
+  a film from Files keeps Library's own page where the person left it, as
+  Photos does (D1720). Places in Library's own file follow no desktop
+  convention because there is none two players share.
+- **Cost** A film renamed or moved loses its place and its frame. A frame a
+  tenth in is sometimes a dark one. Nothing groups a series or sorts by
+  date. Two Library processes can play at once (one from Files behind the
+  home, one opened from the home): the one behind pauses, but both hold
+  their place.
+- **Undo** Drop `LIBRARY_APP_ID` from `FIRST_PARTY` and `TV_NATIVE`, and the
+  `video/` line of Files' `showOnTv`; the app's folder, its icon and its
+  tests go with it. dashi-play stays usable by another app.
+
+### D1723. [smart-display] What films on a TV start with, and what they leave out
+
+- **Date** 2026-12-18, branch `spin/smart-display`.
+- **Choice** Defaults, and what is not built:
+  1. **Subtitles start Off**, and the sound is the film's first track. The
+     choice is for this film this time: it is not remembered.
+  2. **A track chosen mid-film comes late**: the sound after about a
+     second, the words with the next line (D1721).
+  3. **No MPRIS.** The film is not on the bus, so the home's Now playing
+     card and the remote's Play button outside Library do not know it.
+     Inside Library, Center is play and pause.
+  4. **A film the computer can't decode is shown, not hidden**: a tile with
+     its name that says "Can't be played here", and a page that names the
+     decoder. On Fedora's own FFmpeg that is every H.265 film.
+  5. **Library is not the handler for `video/*` on a desktop**, and Files on
+     a TV shows a film as its kind's icon, not a frame of it.
+  6. **What a film dropped is said once, to Library's log**, when the film
+     is left ("left at 0:22 of 1:30, 1 picture dropped"): nothing on screen.
+- **Why** Each is the smaller thing that is true today. Subtitles on by
+  default would draw words nobody asked for over most films; remembering a
+  choice needs a rule for which films share it. MPRIS is a service on the
+  bus with its own contract, and the TV's home has no card for it yet
+  (step 5). Hiding a film that can't be played would leave the person
+  wondering where it went.
+- **Cost** A household that always wants subtitles turns them on for every
+  film. Play on the remote does nothing for a film that is behind the home.
+  The log line is unseen when the shell starts Library (it gives apps no
+  log), so dropped pictures are only read by running Library by hand.
+- **Undo** Each is one place: what `Words` starts with in dashi-play's
+  `player/words.rs`, a module beside `lib/play/` for MPRIS, the app's `MimeType` for a default
+  handler, Files' thumbnails for frames.
+

@@ -5,7 +5,7 @@ import { parseArgs } from "../apps/photos/lib/args.ts";
 import type { CopyNeeds } from "../apps/photos/lib/copies.ts";
 import { MOST_AS_IT_IS, shownWith } from "../apps/photos/lib/shown.ts";
 import { TILES_AT_ONCE, Tiles } from "../apps/photos/lib/tiles.ts";
-import { FIRST_PARTY, installedSpecs, photosCommand } from "../src/shared/apps/index.ts";
+import { FIRST_PARTY, installedSpecs, showCommand } from "../src/shared/apps/index.ts";
 import { fittedJpegArgs, tileJpegArgs } from "../src/shared/pictures/index.ts";
 import { settle } from "./support/time.ts";
 
@@ -116,8 +116,8 @@ test("Photos is one of Dashi's apps on a TV only, and Files opens a picture in i
   expect(FIRST_PARTY.find((spec) => spec.id === "dev.dashi.photos")?.only).toBe("tv");
   expect(installedSpecs(undefined, false).some((spec) => spec.id === "dev.dashi.photos")).toBe(false);
   expect(installedSpecs(undefined, true).some((spec) => spec.id === "dev.dashi.photos")).toBe(true);
-  expect(photosCommand("/p/a.jpg", false)).toBeNull();
-  expect(photosCommand("/p/a.jpg", true)?.exec.slice(1)).toEqual([expect.stringMatching(/apps\/photos\/main\.tsx$/), "/p/a.jpg"]);
+  expect(showCommand("dev.dashi.photos", "/p/a.jpg", false)).toBeNull();
+  expect(showCommand("dev.dashi.photos", "/p/a.jpg", true)?.exec.slice(1)).toEqual([expect.stringMatching(/apps\/photos\/main\.tsx$/), "/p/a.jpg"]);
 });
 
 test("ImageMagick makes a copy upright, flat on black and a JPEG: a screen's never enlarged, a tile's filling its tile", () => {

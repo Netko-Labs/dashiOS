@@ -134,7 +134,7 @@ keys, Settings, a prompt) lies on the sheet's wash twice. None of Dashi's screen
 shows, and the compositor draws it under them in place of the apps they cover (`curtain`,
 `docs/compositor-ipc.md`).
 
-**Apps** (D1716 to D1720; built for Files, Packages, Calendar and Photos, then films). One of Dashi's apps
+**Apps** (D1716 to D1723; built for Files, Packages, Calendar, Photos and films). One of Dashi's apps
 has a page of its own on a TV: the same app and data as on a desktop, laid out for the remote and looking
 like the home and Settings. Another app is still its own window under a pointer.
 
@@ -152,8 +152,8 @@ like the home and Settings. Another app is still its own window under a pointer.
   home (`Television.opened`, `left`).
 - **Files** (`apps/files/lib/tv/`). First the Places: Home, Documents, Downloads, Pictures, Music, Videos, then
   the drives that are in. A folder is a grid of what it holds, a picture or a film as its thumbnail; Center
-  goes into a folder or opens a file in its app (a picture in Photos, among that folder's pictures, and Back
-  from it is Files again); Back goes up, to the tile it left from. An empty folder
+  goes into a folder or opens a file in its app (a picture in Photos, among that folder's pictures; a film in Library, playing
+  at once; Back from either is Files again); Back goes up, to the tile it left from. An empty folder
   says "Nothing in this folder". It only finds and opens: nothing is moved, renamed or deleted from a sofa
   yet (D1717). Under a folder's name is what it is in ("Home  ›  Pictures"); a place itself says "Places".
 - **One thing's page** (`TvDetail`). Its picture beside what it is and who made it, and how it stands ("Installed
@@ -214,6 +214,21 @@ like the home and Settings. Another app is still its own window under a pointer.
   ImageMagick and kept in `~/.cache/dashi/photos`; what it can't read (a camera's raw file; HEIC without
   ImageMagick's reader) is a tile with its name, and says "can't be shown on this TV". Nothing is moved,
   deleted or edited, and films in an album are not shown yet.
+- **Library** (`apps/library/`, D1722, D1723; on a TV only). The films in Videos and the folders under it
+  (three deep, hidden ones and links left out), each a wide tile: a frame from a tenth of the way in, its
+  name, and its length or, in a folder, the folder's name. A film begun comes first, the latest first, with
+  a bar of how far through it is and "1 h 12 min left"; the rest follow by name. With no films the page
+  says where they go. A film this TV can't decode is a tile with its name that says "Can't be played here",
+  and its page says which decoder is missing. Center plays the film on the whole screen (`TvFilm`), from
+  five seconds before where it was left, and the bottom line says how to start over. While it plays:
+  Center pauses and plays, Left and Right step ten seconds and keep stepping while held, Up or Down opens
+  the list (Start from the beginning; Subtitles: Off and each track; Sound, when the film has more than
+  one), Back stops and returns to the films with the ring on that one. Where a film was left is kept
+  (`~/.local/state/dashi/library.json`) once it is twenty seconds in, and forgotten within thirty seconds
+  of its end; a film that ends returns to the films too. The screen stays on while a film plays (the
+  portal's Inhibit) and may rest when it is paused, stopped or behind the home. The volume buttons are the
+  TV's, as everywhere. The film itself is `dashi-play`'s (docs/play.md): Library starts one a film and it
+  ends with the film or with Library.
 
 **Settings** (built). One list: up and down choose a line, left and right change it in place. The wallpaper and
 whether it moves (Wallpaper style: Live or Static), text
@@ -272,8 +287,8 @@ Motion keeps the ring and drops the rest.
 squircle, on milk by day and espresso by night, with its own drawings for 32 and 16 px. The picture
 never changes: an app that runs has a dot under its name, and those are the apps Switch apps lists. Cards lead
 with the app's symbolic glyph on a 34 disc, as notifications do; Control Center's knobs wear the Settings panes'
-glyphs. New here are five apps, written as `.dashicon` files in `docs/tv/icons/` (Photos', now built, is with
-the shell's own in `packages/shell/icons/`), and the marks for
+glyphs. New here are five apps, written as `.dashicon` files in `docs/tv/icons/` (Photos' and Library's, now
+built, are with the shell's own in `packages/shell/icons/`), and the marks for
 Captions and the 10-second skips.
 
 | App | Colour | Idea |
@@ -301,9 +316,12 @@ outside the middle 90 %.
   a group (`focus/keys.rs`, `move_in_group`), whatever is beside it on screen. A new opt-in
   mode picks by position, remembers each row's place and scrolls it into view. The TV's controls
   go in `@dashi/ui`.
-- **Video** is a separate GStreamer process that decodes and hands frames to a window through
-  mirin's `Embed`, which exists for this. Whether 4K stays smooth that way is *to prove*; the
-  fallback is a surface of its own for the video.
+- **Video** (built, D1721; docs/play.md) is a separate GStreamer process, `dashi-play`, that decodes and
+  hands frames to a window through mirin's `Embed`, which exists for this: software frames, fitted to the
+  screen before they are sent, dropped and counted when the window is behind. A 1080p film costs about
+  0.4 of a core on the M2 Pro. Whether 4K stays smooth that way is still *to prove* (not measured on a real
+  4K film, and no decoder hands over its own frames yet); the fallback is a surface of its own for the
+  video.
 - **Apps** fill the screen, one in front (D1708, built), at about 720 points tall (D1709); touch is the pointer,
   but in Dashi's own with a page for a TV, which lay themselves out in the TV's 540 points and step a ring (D1716).
 - **Packages:** a `dashi-tv` package over Aurora, which keeps its own kernel, firmware and Mesa.
@@ -323,9 +341,9 @@ Each step is shown on the TV before the next starts. The risky ones are first.
 | 0 | Bench the remote (`bench/remote.py`, then `notes/remote.md`, "Owner bench") | S | Buttons and touch arrive, and come back after an hour idle |
 | 1 | `dashi` installs and shows a picture on ARM; an ARM VM for tests (the VM is done) | L | The login screen is on the TV |
 | 2 | `dashi-remote` (its buttons are done), pairing in the login screen | L | Cold start to a test grid with only the remote |
-| 3 | Playback | L | A 4K film for an hour, with captions, dropped frames counted |
+| 3 | Playback (built for 1080p: `dashi-play`, with subtitles and dropped frames counted; 4K and an hour's run are left) | L | A 4K film for an hour, with captions, dropped frames counted |
 | 4 | The TV's shell (built): directional focus in mirin is left | L | Home, a long row, a sheet, and back to the same item |
-| 5 | Library, Now playing, Jellyfin, Control Center, search | L | Find and resume a film without a keyboard |
+| 5 | Library (built, for films in Videos), Now playing, Jellyfin, Control Center, search | L | Find and resume a film without a keyboard |
 | 6 | Other apps, pointer mode, voice, agents | L | Leave a game with Home; speak a search; refuse a request |
 
 **If step 0 fails** (no reports, or pairing again after every sleep), stop. The choices are then

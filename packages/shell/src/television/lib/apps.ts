@@ -33,6 +33,6 @@ export function appsForTv(entries: readonly Entry[], often: (id: string) => numb
  * Dashi's apps with a view of their own on a TV (docs/tv/design.md, "Apps"; decisions.md D1716), by their windows' app
  * id: the remote steps a ring in them as it does on the home, and no pointer is drawn.
  */
-const TV_NATIVE: ReadonlySet<string> = new Set(["dev.dashi.calendar", "dev.dashi.files", "dev.dashi.photos", "dev.dashi.software"]);
+const TV_NATIVE: ReadonlySet<string> = new Set(["dev.dashi.calendar", "dev.dashi.files", "dev.dashi.library", "dev.dashi.photos", "dev.dashi.software"]);
 
 export const isTvNative = (appId: string | undefined): boolean => appId !== undefined && TV_NATIVE.has(appId);
