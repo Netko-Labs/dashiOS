@@ -1,6 +1,7 @@
 export type { ProcessFds } from "../shared/processes/index.ts";
 export type { GraphicsCard } from "./card.ts";
 export { type CardwireGpu, type CardwireMode, cardwireClient, type GraphicsBackend, shadowGraphics } from "./cardwire.ts";
+export { type ClockDomain, type Clocks, type ClockTest, clockArguments, clockReply, clockTool, clockToolInstalled, parseClocks } from "./clock-offsets.ts";
 export { cardState, GraphicsController, type GraphicsSnapshot, shownMode, useGraphics } from "./controller.ts";
 export type { Holder } from "./holders.ts";
 export { LOST_NOTICE } from "./lost-card.ts";

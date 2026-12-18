@@ -8,17 +8,20 @@
 
 import { useMemo } from "react";
 import { chooseGpu, readCards } from "../../../gpu/index.ts";
+import { clockToolInstalled } from "../../../graphics/clock-offsets.ts";
 import { cardState, useGraphics } from "../../../graphics/controller.ts";
 import { LOST_NOTICE } from "../../../graphics/lost-card.ts";
 import { GRAPHICS_LABEL, GRAPHICS_MODES } from "../../../graphics/policy.ts";
 import type { Laptop } from "../../../laptop/start.ts";
 import { useLaptop } from "../../../laptop/store.ts";
 import type { GraphicsChoice } from "../../../power/modes/settings.ts";
+import { powerOffReason } from "../../../power/nested.ts";
 import { Button, Caption, Group, Note } from "../../../shared/cards/index.ts";
 import { GPU } from "../../../shared/settings/index.ts";
 import { Choices, Page, Switch } from "../../ui.tsx";
 import { Row as Item } from "../row.tsx";
 import { Setting } from "../setting.tsx";
+import { ClockPanel } from "./clock-panel.tsx";
 import { Value } from "./parts.tsx";
 
 const DRIVER_NAMES: Readonly<Record<string, string>> = { amdgpu: "AMD Radeon", i915: "Intel", xe: "Intel", nvidia: "NVIDIA", nouveau: "NVIDIA" };
@@ -42,7 +45,9 @@ function GraphicsPaneBody({ laptop }: { laptop: Laptop }) {
   const machine = useLaptop(laptop.store);
   const cards = useMemo(() => {
     const all = readCards().filter((card) => card.driver !== null && card.driver !== "simpledrm");
-    return { all, display: chooseGpu(all)?.card ?? null };
+    const nvidia = all.find((card) => card.driver === "nvidia");
+    const trial = nvidia && clockToolInstalled() && powerOffReason() === null ? nvidia.name : null;
+    return { all, display: chooseGpu(all)?.card ?? null, trial };
   }, []);
   // 0 is the graphics card only, 1 both (hybrid): docs/hardware.md.
   const mux = machine.knobs.get("gpu-mux");
@@ -88,6 +93,7 @@ function GraphicsPaneBody({ laptop }: { laptop: Laptop }) {
           </Setting>
         </Group>
       )}
+      {cards.trial && !graphics.lost && <ClockPanel key={cards.trial} card={cards.trial} />}
       {mux && (
         <>
           <Group testID="graphics-mux">

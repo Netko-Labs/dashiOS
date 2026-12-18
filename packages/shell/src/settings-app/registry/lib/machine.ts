@@ -281,4 +281,12 @@ export const MACHINE_ROWS = [
     kind: "switch",
   },
   { id: "graphics/restart", glyph: REFRESH, title: "Restart to apply", name: "Restart to apply the graphics change", kind: "action" },
+  {
+    id: "graphics/clocks",
+    title: "NVIDIA clock offsets",
+    detail: "Read supported core and memory offsets when the card is awake.",
+    glyph: GAUGE,
+    kind: "action",
+    keywords: ["nvidia", "gpu", "memory", "mhz", "offset", "performance", "overclock"],
+  },
 ] as const satisfies readonly RowDef[];
