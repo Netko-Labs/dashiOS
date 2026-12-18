@@ -1,172 +1,187 @@
 {
-  const animateDemos = window.observeDemos();
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  // Same order as Yuzu Settings. On phones the print fades into its ground colour.
+  const prints = [
+    { id: "tidepool", name: "Tidepool", ground: "var(--pond)" },
+    { id: "cloud-ferry", name: "Cloud Ferry", ground: "#182947" },
+    { id: "orchard", name: "Orchard", ground: "#242b18" },
+    { id: "starfisher", name: "Starfisher", ground: "#101831" },
+    { id: "maple-current", name: "Maple Current", ground: "#0b2a32" },
+    { id: "firefly-station", name: "Firefly Station", ground: "#071e21" },
+    { id: "saffron-bath", name: "Saffron Bath", ground: "#252a28" },
+  ];
+  const art = document.querySelector(".art");
+  const hero = art.querySelector("video");
+  const station = document.querySelector(".station-art video");
+  const gallery = document.querySelector("#gallery");
+  const label = document.querySelector("#wallpapers");
+  const save = document.querySelector("#save");
   const toggle = document.querySelector("#motion");
-  const tau = 2 * Math.PI;
-  let paused = reduce.matches;
-  const layers = [...document.querySelectorAll(".habitat")].map((canvas) => ({
-    canvas,
-    ctx: canvas.getContext("2d"),
-    hero: canvas.closest(".hero") !== null,
-    visible: false,
-  }));
-  const specks = Array.from({ length: 36 }, (_, n) => ({
-    x: ((n * 17.51) % 13) / 13,
-    y: ((n * 13.12) % 31) / 31,
-    offset: n * 9.2398,
-    pace: 0.34 + (n % 7) * 0.07,
-  }));
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const small = matchMedia("(max-width: 760px)");
+  const animateDemos = window.observeDemos();
+  const visible = new Set();
+  let current = 0;
+  let requested = 0;
+  let paused = false;
+  let demos = !reduce.matches;
+  let live = demos && !navigator.connection?.saveData;
 
-  function shine(ctx, x, y, size, alpha, color = "#ffd677") {
-    ctx.fillStyle = color;
-    for (const [radius, weight] of [
-      [6, 0.06],
-      [3, 0.15],
-      [1, 1],
-    ]) {
-      ctx.globalAlpha = alpha * weight;
-      ctx.beginPath();
-      ctx.arc(x, y, size * radius, 0, tau);
-      ctx.fill();
+  // Keep a still under each loop until the browser actually starts playing it.
+  // Discard the previous stream on a change so it stops fetching in the background.
+  function playback(video, id, active) {
+    const file = `art/${id}${small.matches ? "-small" : ""}.mp4`;
+    if (video.hasAttribute("src") && (!live || video.getAttribute("src") !== file)) {
+      video.classList.remove("playing");
+      video.removeAttribute("src");
+      video.load();
     }
-  }
-
-  function ripples(ctx, x, y, t, scale = 1) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(1, scale);
-    for (let i = 0; i < 4; i++) {
-      const wave = (t / 6.5 + i / 4) % 1;
-      const r = 4 + 116 * wave;
-      ctx.lineWidth = 0.82;
-      ctx.strokeStyle = "#e6d8a6";
-      ctx.globalAlpha = 0.34 * Math.sin(wave * Math.PI);
-      ctx.beginPath();
-      ctx.arc(0, 0, r, t * 0.24 + i, t * 0.24 + i + 3.3);
-      ctx.stroke();
-      ctx.globalAlpha *= 0.45;
-      ctx.beginPath();
-      ctx.arc(0, 0, r + 3, 0, tau);
-      ctx.stroke();
+    if (!live || !active || !visible.has(video)) {
+      video.pause();
+      return;
     }
-    ctx.restore();
-  }
-
-  function maple(ctx, t) {
-    // Follow the bend in the stream, with a small eddy near the bottom.
-    for (let i = 0; i < 5; i++) {
-      const v = (i * 0.2 + t * 0.048) % 1;
-      const x = 912 - v * 465 + Math.sin(v * 13) * 58;
-      ctx.save();
-      ctx.translate(x, 205 + 440 * v);
-      ctx.rotate(1.2 * Math.sin(t + i) + t * 0.22);
-      ctx.globalAlpha = Math.min(0.92, v * 7, (1 - v) * 7);
-      ctx.fillStyle = i % 2 ? "#bc321e" : "#ed6125";
-      ctx.beginPath();
-      for (let j = 0; j < 14; j++) {
-        const r = j % 2 ? 3 : 8;
-        ctx.lineTo(r * Math.cos((j * tau) / 14), r * Math.sin((j * tau) / 14));
-      }
-      ctx.fill();
-      ctx.restore();
+    if (!video.hasAttribute("src")) video.src = file;
+    if (video.paused) {
+      video.muted = true;
+      video.play().catch(() => {
+        // Autoplay can be blocked even when muted. Leave the matching print visible.
+        if (video.paused) video.classList.remove("playing");
+      });
     }
-  }
-
-  function paint(ctx, print, t) {
-    if (print === 0) {
-      ripples(ctx, 774, 303, t);
-      ripples(ctx, 455, 438, t + 3.4, 0.92);
-    }
-    if (print === 4) return maple(ctx, t);
-    if (print === 6) ripples(ctx, 656, 426, t, 0.11);
-    for (const { x, y, offset, pace } of specks) {
-      const phase = offset + t * pace;
-      const glow = (Math.cos(phase * 2) + 1) / 2;
-      if (print === 5) {
-        shine(ctx, 485 + x * 425 + 23 * Math.cos(phase), 155 + y * 345 + 18 * Math.sin(phase * 1.28), 1.3 + x, glow);
-      } else if (print === 3 || print === 1) {
-        const height = print === 1 ? 270 : 600;
-        const px = 45 + x * 920 + Math.sin(phase * 0.2) * 6;
-        const py = 14 + y * height;
-        shine(ctx, px, py, 1 + x * 0.7, glow * 0.8, "#fff6d7");
-      } else if (print === 2) {
-        shine(ctx, (x * 1000 + t * 10) % 1000, 560 - y * 480 + Math.cos(phase) * 24, x * 2 + 1, glow * 0.68, "#fffcd2");
-      } else if (print === 6) {
-        const drift = (y + t * 0.055) % 1;
-        ctx.globalAlpha = 0.1 * Math.sin(Math.PI * drift);
-        ctx.fillStyle = "#fffefd";
-        ctx.beginPath();
-        ctx.ellipse(476 + x * 154 + Math.sin(phase) * 28, 411 - drift * 313, 14, 38, 0.3, 0, tau);
-        ctx.fill();
-      } else {
-        shine(ctx, 350 + 635 * x + 12 * Math.sin(phase), y * 610 + 10 * Math.cos(phase), 1.2, glow * 0.54);
-      }
-    }
-  }
-
-  function size(layer) {
-    const { canvas, ctx, hero } = layer;
-    const image = hero ? art.lastElementChild : document.querySelector(".station-art");
-    const { width, height } = canvas.getBoundingClientRect();
-    const ratio = Math.min(window.devicePixelRatio, 1.5, 2300 / width);
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    const [x, y] = getComputedStyle(image)
-      .objectPosition.split(" ")
-      .map((p) => Number.parseFloat(p) / 100);
-    // The 400 × 250 thumbnails crop the original 1672 × 941 print about its center.
-    const fullWidth = (625 * 1672) / 941;
-    const margin = (fullWidth - 1000) / 2;
-    const scale = Math.max(width / fullWidth, height / 625);
-    ctx.setTransform(scale * ratio, 0, 0, scale * ratio, ((width - scale * fullWidth) * x + scale * margin) * ratio, (height - scale * 625) * y * ratio);
-  }
-
-  let frame;
-  let previous = 0;
-  let elapsed = 0;
-  function draw(time) {
-    if (time - previous >= 1000 / 24) {
-      elapsed += Math.min(65, time - previous);
-      previous = time;
-      for (const layer of layers) {
-        if (!layer.visible) continue;
-        layer.ctx.clearRect(-57, -1, 1114, 627);
-        paint(layer.ctx, layer.hero ? current.index : 5, elapsed / 1000);
-      }
-    }
-    frame = requestAnimationFrame(draw);
   }
 
   function update() {
-    toggle.setAttribute("aria-label", paused ? "Play animations" : "Pause animations");
-    toggle.querySelector("use").setAttribute("href", paused ? "#play" : "#pause");
-    cancelAnimationFrame(frame);
+    const stopped = paused || !(live || demos);
+    toggle.setAttribute("aria-label", stopped ? "Play animations" : "Pause animations");
+    toggle.querySelector("use").setAttribute("href", stopped ? "#play" : "#pause");
     const active = !paused && !document.hidden && !document.querySelector("dialog[open]");
-    animateDemos(active);
-    if (!active) return;
-    if (layers.some((l) => l.visible)) frame = requestAnimationFrame(draw);
+    animateDemos(demos && active);
+    playback(hero, prints[current].id, active);
+    playback(station, "firefly-station", active);
   }
 
-  const visible = new IntersectionObserver((entries) => {
-    for (const entry of entries) layers.find((l) => l.canvas === entry.target).visible = entry.isIntersecting;
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) visible.add(entry.target);
+      else visible.delete(entry.target);
+    }
     update();
   });
-  for (const layer of layers) {
-    visible.observe(layer.canvas);
-    new ResizeObserver(() => size(layer)).observe(layer.canvas);
+  for (const video of [hero, station]) {
+    observer.observe(video);
+    video.addEventListener("playing", () => {
+      if (!video.paused) video.classList.add("playing");
+    });
+    video.addEventListener("error", () => video.classList.remove("playing"));
   }
   for (const dialog of document.querySelectorAll("dialog")) {
     new MutationObserver(update).observe(dialog, { attributes: true, attributeFilter: ["open"] });
   }
   document.addEventListener("visibilitychange", update);
+  small.addEventListener("change", update);
   toggle.addEventListener("click", () => {
-    paused = !paused;
+    if (live || demos) paused = !paused;
+    else {
+      // The visitor explicitly started motion after a reduced-motion first load.
+      demos = true;
+      live = !navigator.connection?.saveData;
+      paused = false;
+    }
     update();
   });
   reduce.addEventListener("change", () => {
-    paused = reduce.matches;
+    paused = false;
+    demos = !reduce.matches;
+    live = demos && !navigator.connection?.saveData;
+    if (gallery.open) updatePicker();
     update();
   });
-  new MutationObserver(() => size(layers[0])).observe(art, { childList: true });
+
+  // File previews open the original alongside the page instead of downloading it.
+  if (local) {
+    save.removeAttribute("download");
+    save.target = "_blank";
+    save.querySelector("use").setAttribute("href", "#external");
+  }
+
+  function updatePicker() {
+    const { id, name } = prints[requested];
+    const moving = live && !paused;
+    for (const button of gallery.querySelectorAll("[data-mode]")) {
+      button.setAttribute("aria-pressed", String(button.dataset.mode === (moving ? "live" : "static")));
+    }
+    gallery.querySelectorAll(".prints button").forEach((button, index) => {
+      button.setAttribute("aria-pressed", String(index === requested));
+    });
+    save.href = moving ? `art/${id}.mp4` : `art/${id}-4k.webp`;
+    save.querySelector("span").textContent = `${local ? "Open" : "Download"} ${name} · ${moving ? "1080p MP4" : "4K WebP"}`;
+  }
+
+  function updateCaption() {
+    const { name, ground } = prints[current];
+    art.parentElement.style.setProperty("--ground", ground);
+    label.querySelector("span").textContent = name;
+    label.setAttribute("aria-label", `Choose wallpaper, currently ${name}`);
+  }
+
+  async function showPrint(index) {
+    const next = (index + prints.length) % prints.length;
+    requested = next;
+    updatePicker();
+    if (next === current) return updateCaption();
+    const image = new Image();
+    image.alt = "";
+    image.src = `art/${prints[next].id}.webp`;
+    try {
+      await image.decode();
+    } catch {
+      if (requested === next) {
+        requested = current;
+        updatePicker();
+        label.querySelector("span").textContent = "Couldn’t load wallpaper";
+      }
+      return;
+    }
+    if (requested !== next || current === next) return;
+    current = next;
+    if (current === 0) art.style.removeProperty("--shade");
+    else art.style.setProperty("--shade", "60%");
+    hero.before(image);
+    updateCaption();
+    update();
+    await Promise.allSettled(image.getAnimations().map((animation) => animation.finished));
+    while (image.previousElementSibling) image.previousElementSibling.remove();
+  }
+
+  function pickWallpaper() {
+    if (!gallery.querySelector(".prints button")) {
+      prints.forEach(({ id, name }, index) => {
+        const choice = document.createElement("button");
+        const preview = new Image();
+        preview.alt = "";
+        preview.src = `art/${id}-small.webp`;
+        choice.append(preview, name);
+        choice.addEventListener("click", () => {
+          gallery.close();
+          showPrint(index);
+        });
+        gallery.querySelector(".prints").append(choice);
+      });
+    }
+    updatePicker();
+    updateCaption();
+    gallery.showModal();
+  }
+
+  for (const button of gallery.querySelectorAll("[data-mode]")) {
+    button.addEventListener("click", () => {
+      live = button.dataset.mode === "live";
+      if (live) paused = false;
+      updatePicker();
+      update();
+    });
+  }
+  label.addEventListener("click", pickWallpaper);
+  document.querySelector("#previous").addEventListener("click", () => showPrint(requested - 1));
+  document.querySelector("#following").addEventListener("click", () => showPrint(requested + 1));
   update();
 }

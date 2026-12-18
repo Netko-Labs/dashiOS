@@ -6,7 +6,7 @@
     <title>DashiOs 1.0.0 “Yuzu” — Your desktop, at your command.</title>
     <meta name="description" content="Meet DashiOs, an open-source Linux desktop. Dictate offline and ask Dashi to work across native apps and the web. Join the wishlist.">
     <meta name="theme-color" content="#01282a">
-    <!-- Wallpapers, native icons and stills from the Yuzu development build at 60b15c1f. -->
+    <!-- Yuzu wallpapers from b5755608. Native icons and OS screenshots from 60b15c1f. -->
     <link rel="icon" type="image/svg+xml" href="icons/dashi.svg">
     <link rel="stylesheet" href="main.css"><link rel="stylesheet" href="hero.css">
     <link rel="stylesheet" href="tour.css"><link rel="stylesheet" href="screens.css">
@@ -32,8 +32,10 @@
     </svg>
     <main>
       <section id="overview" class="hero" aria-labelledby="title">
-        <div class="art" aria-hidden="true"><img src="art/tidepool.webp" fetchpriority="high" alt=""></div>
-        <canvas class="habitat" aria-hidden="true"></canvas>
+        <div class="art" aria-hidden="true">
+          <img src="art/tidepool.webp" fetchpriority="high" alt="">
+          <video class="live-wallpaper" muted loop playsinline preload="none"></video>
+        </div>
         <header class="frame">
           <a href="#overview" class="brand"><img src="icons/dashi.svg" alt="" width="36" height="36">DashiOs</a>
           <nav aria-label="Main" id="navigation">
@@ -64,16 +66,7 @@
           </div>
         </div>
         <div class="hero-foot frame">
-          <a class="screenshots" href="screens/tidepool-desktop.webp" aria-haspopup="dialog" aria-controls="viewer"><svg aria-hidden="true"><use href="#expand"/></svg>View screenshots</a>
-          <div class="dock" role="group" aria-label="Jump to a feature">
-            <a href="#browser"><img src="icons/toasti.svg" alt="Toasti preview"></a>
-            <a href="#apps"><img src="icons/notes.svg" alt="Notes"></a>
-            <a href="#features"><img src="icons/terminal.svg" alt="Shortcuts"></a>
-            <a href="#voice"><img src="icons/voice.svg" alt="Voice"></a>
-            <a href="#agents"><img src="icons/agents.svg" alt="AI agents"></a>
-            <a href="screens/tidepool-desktop.webp" aria-haspopup="dialog" aria-controls="viewer"><img src="icons/preview.svg" alt="Desktop screenshots"></a>
-            <button type="button" data-gallery aria-haspopup="dialog"><img src="icons/settings.svg" alt="Wallpapers"></button>
-          </div>
+          <a class="screenshots" href="screens/tidepool-desktop.webp" aria-haspopup="dialog" aria-controls="viewer" aria-label="View screenshots"><svg aria-hidden="true"><use href="#expand"/></svg><span>View screenshots</span></a>
           <div class="picker" role="group" aria-label="Desktop wallpapers">
             <button id="motion" class="round glass" aria-label="Pause animations"><svg aria-hidden="true"><use href="#pause"/></svg></button>
             <button id="wallpapers" aria-haspopup="dialog" aria-label="Choose wallpaper, currently Tidepool" aria-controls="gallery">
@@ -217,8 +210,10 @@
       </section>
     </main>
     <div class="station">
-      <canvas class="habitat" aria-hidden="true"></canvas>
-      <img class="station-art" src="art/firefly-station.webp" alt="" loading="lazy" decoding="async">
+      <div class="station-art" aria-hidden="true">
+        <img src="art/firefly-station.webp" alt="" loading="lazy" decoding="async">
+        <video class="live-wallpaper" muted loop playsinline preload="none"></video>
+      </div>
       <section class="invitation frame" id="join" aria-labelledby="join-title" data-signup>
         <h2 id="join-title">DashiOs is on the way.</h2>
         <p>Get an email when it’s ready to try.</p>
@@ -243,8 +238,8 @@
         <form method="dialog"><button class="round glass" aria-label="Close tour"><svg aria-hidden="true"><use href="#close"/></svg></button></form>
       </div>
       <div class="stage" id="stage">
-        <img loading="lazy" src="screens/tidepool-desktop.webp" data-title="Desktop" data-tip="Keep your favorite apps in the Dock and reach system controls from the menu bar." alt="The DashiOs menu bar and Dock frame two koi on the Tidepool wallpaper.">
-        <img hidden loading="lazy" src="screens/maple-current-settings.webp" data-title="Settings" data-tip="Choose a wallpaper that changes with light and dark mode." alt="Settings shows all seven wallpapers with Maple Current selected.">
+        <img loading="lazy" src="screens/tidepool-desktop.webp" data-title="Desktop" data-tip="Press Super to open Launcher from anywhere on the desktop." alt="Two koi circle below the DashiOs menu bar on the Tidepool desktop.">
+        <img hidden loading="lazy" src="screens/maple-current-settings.webp" data-title="Settings" data-tip="Choose a print for your desktop in Settings." alt="Settings shows all seven wallpapers with Maple Current selected.">
         <img hidden loading="lazy" src="screens/starfisher-control-center.webp" data-title="Quick controls" data-tip="Turn on Focus or keep your screen awake from the menu bar." alt="Quick controls in dark mode above the whale on the Starfisher wallpaper.">
         <img hidden loading="lazy" src="screens/orchard-notes.webp" data-title="Notes" data-tip="Pin a checklist to keep it at the top of your notes." alt="A Saturday sketch walk checklist open in Notes on the Orchard desktop.">
         <img hidden loading="lazy" src="screens/firefly-station-agents.webp" data-title="AI agents" data-tip="Choose actions and a time limit before switching on independent access." alt="Agent permissions with 15 minutes selected and independent access still off.">
@@ -269,12 +264,12 @@
     <dialog id="gallery" aria-labelledby="gallery-title">
       <form method="dialog"><button class="round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button></form>
       <h2 id="gallery-title">Desktop wallpapers</h2>
-      <div class="appearance" role="group" aria-label="Wallpaper appearance">
-        <button data-mode="light" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Light</button>
-        <button data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.5a9 9 0 1 0 11 11Z"/></svg>Dark</button>
+      <div class="appearance" role="group" aria-label="Wallpaper style">
+        <button data-mode="static" aria-pressed="true"><svg aria-hidden="true"><use href="#landscape"/></svg>Static</button>
+        <button data-mode="live" aria-pressed="false"><svg aria-hidden="true"><use href="#play"/></svg>Live</button>
       </div>
       <div class="prints"></div>
-      <a id="save" download href="art/tidepool.webp"><svg aria-hidden="true"><use href="#download"/></svg><span>Download Tidepool</span></a>
+      <a id="save" download href="art/tidepool-4k.webp"><svg aria-hidden="true"><use href="#download"/></svg><span>Download Tidepool · 4K WebP</span></a>
     </dialog>
   </body>
 </html>

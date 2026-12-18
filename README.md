@@ -19,10 +19,17 @@ A desktop OS on Fedora. **Rust displays; TypeScript decides.**
 Yuzu is the codename for DashiOs 1.0.0, currently in development.
 The tour in [site/index.html](site/index.html) uses [five desktop screenshots](site/screens/)
 from a VM running a Yuzu development build at 2560 × 1600. The VM used a customized
-Dock and sample notes. The wallpaper picker uses the [light and dark versions of all seven wallpapers](site/art/).
-Choose **View screenshots** or the Preview icon in the Dock to open the desktop tour.
+Dock and sample notes.
+Choose **View screenshots** at the bottom left of the hero to open the desktop tour.
 The Notes and Agents demos also open their captures directly. Use the arrow keys or
 swipe to change scenes, and select a detail to zoom in. Escape closes the viewer.
+
+The wallpaper picker uses [the seven rebuilt Yuzu scenes](https://github.com/Netko-Labs/dashiOS/tree/b5755608c3f7118397eea9dc25321406992bc44c/art/yuzu).
+The [art directory](site/art/) contains the original 4K WebP downloads and Settings
+thumbnails, 1080p still previews and silent MP4s encoded from Dashi’s WebM loops.
+Phones play smaller 540p copies. Live playback starts when the wallpaper is visible.
+Reduced motion and data saving default to a still. The OS screenshots and demo footage
+show the earlier artwork from the build in which they were captured.
 
 The hero dialog and the form below the FAQ both use `POST /api/wishlist`.
 The Bun server stores one row per email

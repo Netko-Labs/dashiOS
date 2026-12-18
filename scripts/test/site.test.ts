@@ -37,7 +37,7 @@ test("a storage error does not confirm a signup", async () => {
   expect((await submit('{"email":"reed@example.org"}')).status).toBe(503);
 });
 
-test("the hero, Dock and feature links open screenshots in the same viewer", async () => {
+test("the hero and feature links open screenshots in the same viewer", async () => {
   const pageUrl = new URL("/", url).href;
   const captures = new Set<string>();
   const links: string[] = [];
@@ -55,7 +55,7 @@ test("the hero, Dock and feature links open screenshots in the same viewer", asy
       },
     });
   await check.transform(await handle(new Request(pageUrl))).text();
-  expect(links).toHaveLength(4);
+  expect(links).toHaveLength(3);
   for (const link of links) expect(captures.has(link)).toBe(true);
   expect(captures.size).toBe(5);
   for (const path of captures) {
@@ -85,13 +85,20 @@ test("both signup forms point to the same wishlist and require an email", async 
   expect(emails).toEqual(["email", "email"]);
 });
 
-test("each desktop wallpaper has light and dark previews and downloads", async () => {
+test("each Yuzu scene has a preview, a thumbnail, a 4K download and two seekable live loops", async () => {
   const prints = ["tidepool", "cloud-ferry", "orchard", "starfisher", "maple-current", "firefly-station", "saffron-bath"];
   for (const print of prints) {
-    for (const suffix of ["", "-small", "-dark", "-dark-small"]) {
+    for (const suffix of ["", "-small", "-4k"]) {
       const response = await handle(new Request(new URL(`/art/${print}${suffix}.webp`, url).href));
       expect(response.status).toBe(200);
       expect(response.headers.get("content-type")).toBe("image/webp");
+    }
+    for (const suffix of ["", "-small"]) {
+      const file = new URL(`/art/${print}${suffix}.mp4`, url);
+      const response = await handle(new Request(file.href, { headers: { Range: "bytes=4-7" } }));
+      expect(response.status).toBe(206);
+      expect(response.headers.get("Content-Type")).toBe("video/mp4");
+      expect(await response.text()).toBe("ftyp");
     }
   }
 });
@@ -115,20 +122,27 @@ test("the public site offers the wishlist and never lists addresses", async () =
 
 test("inline demos loop silently, with stills and no player controls", async () => {
   const videos: string[] = [];
+  let wallpapers = 0;
   const page = await handle(new Request(new URL("/", url).href));
   const check = new HTMLRewriter().on("video", {
     element(element) {
-      const key = element.getAttribute("data-loop");
-      expect(key).toBeTruthy();
-      for (const attr of ["muted", "autoplay", "playsinline", "loop"]) expect(element.hasAttribute(attr)).toBe(true);
+      for (const attr of ["muted", "playsinline", "loop"]) expect(element.hasAttribute(attr)).toBe(true);
       expect(element.hasAttribute("controls")).toBe(false);
       expect(element.hasAttribute("src")).toBe(false);
+      if (element.getAttribute("class") === "live-wallpaper") {
+        wallpapers++;
+        expect(element.getAttribute("preload")).toBe("none");
+        return;
+      }
+      const key = element.getAttribute("data-loop");
+      expect(element.hasAttribute("autoplay")).toBe(true);
       expect(element.getAttribute("data-src")).toBe(`films/${key}.mp4`);
       expect(element.getAttribute("poster")).toBe(`films/${key}.webp`);
       if (key) videos.push(key);
     },
   });
   const html = await check.transform(page).text();
+  expect(wallpapers).toBe(2);
   expect(videos.sort()).toEqual(["browser", "notes"]);
   expect(html).toContain('data-loop="voice"');
   expect(html).toContain('data-loop="launcher"');

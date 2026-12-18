@@ -84,6 +84,9 @@ dialog a:hover {
 #gallery {
   width: min(790px, 100% - 32px);
 }
+#gallery-title {
+  margin-right: 36px;
+}
 .appearance {
   display: flex;
   width: fit-content;

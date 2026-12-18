@@ -16,7 +16,7 @@
 | Ask an agent to find Saturday’s print workshop and save it | Watch a page filter, open the right class and save it. The example uses a local gallery with fictional events. | [Browser tools][tools] |
 | Turn a one-off command into a personal shortcut | Find New Note with Notes running, open Actions and assign a chord or an alias. | [Actions][actions] |
 
-The web previews illustrate the Launcher conversation, background task and dictation with fictional examples. They send no requests to agents. The Toasti frame is a design preview around a recorded browser workflow. A native Toasti integration remains unverified. The separate Notes demo shows someone editing a checklist in a VM. Motion added to the seven prints belongs to the website.
+The web previews illustrate the Launcher conversation, background task and dictation with fictional examples. They send no requests to agents. The Toasti frame is a design preview around a recorded browser workflow. A native Toasti integration remains unverified. The separate Notes demo shows someone editing a checklist in a VM. The landing page uses the [rebuilt Yuzu wallpapers from b5755608](https://github.com/Netko-Labs/dashiOS/tree/b5755608c3f7118397eea9dc25321406992bc44c/art/yuzu). The screenshots and recordings show the earlier artwork.
 
 ## Launcher
 
@@ -82,7 +82,7 @@ The browser is a separate app. Dashi’s extension and native host provide the i
 | Notification area | Review or dismiss notifications, control previews and per-app behavior, schedule Focus, and see live timers, running agents and questions that need attention. |
 | Widgets | Choose the Rundown, Clock, World Clocks, Calendar, Weather, Battery, System, Music, Timer, Notes or Agents. Arrange supported sizes, pin live cards and choose lock-screen widgets. Extensions can supply more. |
 | Screenshots and recording | Capture a screen, window or area, select the save folder and use the capture card. Open the capture toolbar with Shift + Super + 5. Stop a recording from the menu bar. |
-| Wallpapers and appearance | Choose Tidepool, Cloud Ferry, Orchard, Maple Current, Starfisher, Firefly Station or Saffron Bath. Each has light and dark art. Select a personal picture, accent, corner style and active-window highlight. |
+| Wallpapers and appearance | Choose Tidepool, Cloud Ferry, Orchard, Maple Current, Starfisher, Firefly Station or Saffron Bath. In the newer Yuzu build, choose Static or Live for all seven. The artwork keeps its colors across light and dark modes. Select a personal picture, accent, corner style and active-window highlight. |
 | Accessibility and input | Adjust text and pointer size, caret blink, motion and transparency. Configure layouts, input methods, shortcuts, scrolling, mouse and trackpad behavior. |
 
 [Shell modules][shell] · [Window tiling][tiling] · [Control Center][control] · [Widget catalog][widgets] · [Settings panes][panes]

@@ -90,7 +90,7 @@ svg {
   background: var(--ground, var(--pond));
 }
 .art,
-.art img,
+.art :is(img, video),
 .art::after {
   position: absolute;
   inset: 0;
@@ -99,7 +99,7 @@ svg {
   overflow: hidden;
   z-index: -1;
 }
-.art img {
+.art :is(img, video) {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -107,9 +107,17 @@ svg {
 }
 .art::after {
   content: "";
-  background: linear-gradient(to bottom, #000a, transparent 22% 72%, #0009), linear-gradient(to right, rgb(0 0 0 / var(--shade, 18%)) 45%, transparent 78%);
+  background:
+    linear-gradient(to bottom, #000b, transparent 22% 72%, #000a 94%, #000b), linear-gradient(to right, rgb(0 0 0 / var(--shade, 18%)) 45%, transparent 78%);
 }
-.art img + img {
+.live-wallpaper {
+  opacity: 0;
+}
+.live-wallpaper.playing {
+  opacity: 1;
+  transition: opacity var(--fade);
+}
+.art :where(img + img) {
   animation: reveal var(--fade) ease both;
 }
 @keyframes reveal {
@@ -182,49 +190,4 @@ nav svg {
 }
 .glass:hover {
   background-color: rgb(255 255 255 / 20%);
-}
-
-.dock {
-  display: flex;
-  padding: 6px;
-  background: #ffffffba;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid #fff7;
-  border-radius: 21px;
-  box-shadow: 0 6px 24px #00111133;
-}
-.dock > * {
-  width: clamp(44px, 3.9vw, 65px);
-  position: relative;
-}
-.dock img {
-  width: 100%;
-  aspect-ratio: 1;
-}
-.dock > :is(:focus-visible, :hover) {
-  transform: translateY(-5px);
-}
-.dock > :is(:focus-visible, :hover)::before {
-  content: attr(aria-label);
-  position: absolute;
-  font-size: 14px;
-  font-weight: 520;
-  bottom: calc(100% + 11px);
-  padding: 6px 10px;
-  border-radius: 9px;
-  white-space: nowrap;
-  background: var(--pond);
-}
-@media (max-width: 760px), (max-aspect-ratio: 9 / 10) {
-  .dock {
-    max-width: 100%;
-    justify-self: center;
-    border-radius: 16px;
-    padding: 4px;
-  }
-  .dock > * {
-    width: clamp(36px, (100vw - 58px) / 7, 52px);
-    min-height: 40px;
-  }
 }
