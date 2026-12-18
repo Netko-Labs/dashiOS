@@ -18,6 +18,7 @@ import {
   type PictureRect,
   type Presented,
   type RankingMemory,
+  type ResidentHost,
 } from "../../launcher/index.ts";
 import type { OpenOverlay } from "../../overlay.tsx";
 import type { RecentApps } from "../../recents.ts";
@@ -45,6 +46,35 @@ export function surfaceOptions(output: string | undefined, place: LauncherPlace 
       namespace: "dashi.launcher",
       ...onScreen(output),
     },
+  };
+}
+
+/** Let the menu bar, Dock and login apps start before touching the GPU. */
+const PREPARE_AFTER_MS = 6000;
+
+/** Only a new compositor understands the layer-shell opt-in. Never show a blank overlay on an old one. */
+export function prepareLauncher(
+  compositor: Pick<Compositor, "session">,
+  host: Pick<ResidentHost, "isReady" | "isShown" | "prepare">,
+  rooms: ReturnType<typeof launcherRooms>,
+): () => void {
+  let stopped = false;
+  const prepare = async () => {
+    if (!host.isReady() || host.isShown()) return;
+    const session = await compositor.session();
+    if (!session.hiddenLayers || session.locked || stopped) return;
+    const output = await rooms.whereIsPerson();
+    if (stopped) return;
+    // Exercise the field's text and glass without keys, user data or
+    // connections to files, extensions or agents. An empty View leaves
+    // the first real open to build the renderer's text pipelines.
+    const place = rooms.placeOn(output);
+    host.prepare(surfaceOptions(output, place), <Launcher entries={[]} height={place.height} onOpen={() => false} onClose={() => {}} />);
+  };
+  const timer = setTimeout(() => void prepare().catch(() => {}), PREPARE_AFTER_MS);
+  return () => {
+    stopped = true;
+    clearTimeout(timer);
   };
 }
 

@@ -42,7 +42,7 @@ import { languagesOf, messageLocales } from "../shared/locale/index.ts";
 import type { Handoff } from "./agents.ts";
 import type { Catalog } from "./apps.ts";
 import { LauncherKeyboard, TYPE_AHEAD_LIMIT_MS } from "./keys.ts";
-import { type LauncherView, launcherElement, launcherRooms, type Opening, surfaceOptions } from "./lib/launcher-view.tsx";
+import { type LauncherView, launcherElement, launcherRooms, type Opening, prepareLauncher, surfaceOptions } from "./lib/launcher-view.tsx";
 import type { Look } from "./look.ts";
 import type { OverlayKind } from "./overlays.tsx";
 import type { LateParts } from "./parts.ts";
@@ -228,6 +228,7 @@ export function startLauncher(needs: LauncherNeeds): LauncherParts {
     access,
   };
   const rooms = launcherRooms(compositor, needs.screens.whereIsPerson);
+  if (compositor) services.add("prepare launcher", prepareLauncher(compositor, surface.resident, rooms));
   const opener = launcherOpener(needs, keyboard, appIndex, rooms.whereIsPerson, (opening) => (onClosed, output) => {
     const place = rooms.placeOn(output);
     where.output = output;

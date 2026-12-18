@@ -44,6 +44,7 @@ pub(crate) struct Session {
     pub xwayland: XState,
     pub pointer: Option<At>,
     pub locked: bool,
+    pub hidden_layers: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -135,6 +136,7 @@ pub(crate) fn session(state: &mut Dashi, _: &Ask, _: Nothing) -> Result<Session,
         xwayland: state.xwayland.state,
         pointer,
         locked: state.lock.locked,
+        hidden_layers: true,
     })
 }
 

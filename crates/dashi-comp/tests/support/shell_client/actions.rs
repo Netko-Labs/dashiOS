@@ -77,6 +77,10 @@ impl Conn {
 
     /// A shell sheet on the overlay layer that takes the keyboard (`exclusive`) or not.
     pub fn sheet(&mut self, exclusive: bool) {
+        self.named_sheet("dashi.test-sheet", exclusive);
+    }
+
+    pub fn named_sheet(&mut self, namespace: &str, exclusive: bool) {
         let shell: zwlr_layer_shell_v1::ZwlrLayerShellV1 = self
             .globals
             .bind(&self.qh, 1..=4, ())
@@ -86,7 +90,7 @@ impl Conn {
             &surface,
             None,
             zwlr_layer_shell_v1::Layer::Overlay,
-            "dashi.test-sheet".into(),
+            namespace.into(),
             &self.qh,
             (),
         );

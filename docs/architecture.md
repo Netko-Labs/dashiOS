@@ -89,6 +89,12 @@ systemd --user
   retries a scan on the UI thread.
   The launcher's resident Metal host keeps its native window between
   openings on the same screen at the same size (`launcher/resident.tsx`).
+  If the compositor advertises `session.hiddenLayers`, six seconds after
+  launcher startup the shell can paint the empty field once off screen.
+  It skips a locked session or a launcher already used. The sample has
+  no keys, data or services and is unmounted after painting. The compositor
+  keeps it out of the output map from the first configure, before it can
+  receive input.
   On close the shell unmounts the search, sends an empty tree and asks
   the compositor to unmap the layer (`layer-visibility`). It remaps only
   after the next tree paints, then hands over the keys typed ahead.

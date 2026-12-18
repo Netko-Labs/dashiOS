@@ -75,7 +75,7 @@ impl Dashi {
 }
 
 /// A surface draws for the screen it is mostly on (its primary scanout output), else `output`.
-fn prefer_scale(surface: &WlSurface, output: &Output) {
+pub(super) fn prefer_scale(surface: &WlSurface, output: &Output) {
     with_surface_tree_downward(
         surface,
         (),

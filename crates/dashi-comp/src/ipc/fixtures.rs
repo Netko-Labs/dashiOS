@@ -97,7 +97,7 @@ fn windows_and_screens(into: &mut BTreeMap<&'static str, Value>) {
     let one = json!({ "window": 7 });
     let switch = json!({ "window": 7, "on": true });
     example!(into, "subscribe", Nothing, none.clone(), Done, none.clone());
-    example!(into, "session", Nothing, none.clone(), Session, json!({ "waylandDisplay": "wayland-1", "display": ":1", "xwayland": "ready", "pointer": { "x": 640.5, "y": 400.0 }, "locked": false }));
+    example!(into, "session", Nothing, none.clone(), Session, json!({ "waylandDisplay": "wayland-1", "display": ":1", "xwayland": "ready", "pointer": { "x": 640.5, "y": 400.0 }, "locked": false, "hiddenLayers": true }));
     example!(into, "windows", Nothing, none.clone(), Windows, json!({ "windows": [window()] }));
     example!(into, "focus", Focus, json!({ "window": 7, "stay": true }), Done, none.clone());
     example!(into, "close", OneWindow, one.clone(), Done, none.clone());

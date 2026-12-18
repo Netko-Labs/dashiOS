@@ -14878,3 +14878,25 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Undo** Stop passing `visibility` from `boot/launcher.tsx` to return
   to opening a native window each time. Remove the IPC method, fixture
   and hidden layers together.
+
+### D1698. [launcher] Draw the first field off screen after login
+
+- **Date** 2026-12-17, branch `perf/system-ui-under-load`.
+- **Choice** When `session.hiddenLayers` is true the shell can ask for a
+  hidden overlay on its first layer-shell configure (`hidden:dashi.*`).
+  Six seconds after launcher startup, skip a locked session and any
+  launcher already opened. Paint a sample field with no data sources or
+  keys, unmount it and keep the renderer. A tap during preparation waits
+  for the frame for at most 200 ms before falling back to a new window.
+- **Why** A blank window still leaves text and glass pipelines to set up.
+  In two fresh sessions per build, a four-CPU VM running 32 busy processes
+  recorded the first open in 5 frames both times, down from 18 and 22
+  before this branch. Repeated opens took a median of 2 frames, down
+  from 11. The 30 fps measurement compares a pointer movement sent with
+  the shortcut to the first visible change in the panel.
+- **Cost** The launcher allocates its window even if never opened. The
+  hidden sample gets a configure and frame callbacks. It never gets
+  keyboard focus or appears in the output map with a buffer.
+- **Undo** Remove `prepareLauncher` and `ResidentHost.prepare`. Remove
+  the hidden prefix and session flag from both sides and the IPC fixture
+  together. Reuse after the first real open works independently.

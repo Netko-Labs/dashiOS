@@ -834,6 +834,7 @@
     "params": {},
     "reply": {
       "display": ":1",
+      "hiddenLayers": true,
       "locked": false,
       "pointer": {
         "x": 640.5,

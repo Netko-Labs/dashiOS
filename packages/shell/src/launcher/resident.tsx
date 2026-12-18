@@ -81,6 +81,7 @@ export class ResidentHost {
   private isSupported = false;
   private shown: Opening | null = null;
   private hidden: { window: NativeWindowOptions; ready: Promise<boolean> } | null = null;
+  private prepared: (() => void) | null = null;
   private opens = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private stopped = false;
@@ -104,6 +105,29 @@ export class ResidentHost {
   /** Whether `open` would show now: the host is resident and up. */
   isReady(): boolean {
     return this.isSupported && this.host !== null && !this.stopped;
+  }
+
+  /**
+   * Paint a sample once off screen, then unmount it. Only with
+   * session.hiddenLayers, so it cannot take the keyboard.
+   */
+  prepare(options: NativeHostOptions, sample: ReactElement): void {
+    const host = this.host;
+    const window = windowOf(options);
+    const surface = options.surface;
+    if (!host || !this.options.visibility || this.stopped || this.opens > 0 || this.hidden) return;
+    if (!surface || !("namespace" in surface) || surface.namespace !== LAUNCHER_MOTION.namespace) return;
+    const ready = this.slot.set(sample, -1).then(async () => {
+      if (this.host !== host) return false;
+      const frame = Promise.withResolvers<void>();
+      this.prepared = frame.resolve;
+      host.open({ ...window, surface: { ...surface, namespace: `hidden:${surface.namespace}` } });
+      const kept = await this.keep(host, frame.promise);
+      if (this.prepared === frame.resolve) this.prepared = null;
+      if (this.host === host) void this.slot.set(null, 0);
+      return kept;
+    });
+    this.hidden = { window, ready };
   }
 
   /** Whether the window is shown now. */
@@ -192,19 +216,19 @@ export class ResidentHost {
     const host = this.host;
     const blank = this.slot.set(null, 0);
     if (host && shown.phase === "ready" && this.options.visibility) {
-      this.hidden = { window: shown.window, ready: this.keep(host, this.options.visibility(false), blank) };
+      this.hidden = { window: shown.window, ready: this.keep(host, Promise.all([this.options.visibility(false), blank])) };
     } else if (host && (shown.phase === "native" || shown.phase === "show" || shown.phase === "ready")) {
       hideWindow(host);
     }
     shown.onClosed?.();
   }
 
-  private async keep(host: NativeHostTransport, unmap: Promise<unknown>, blank: Promise<void>): Promise<boolean> {
+  private async keep(host: NativeHostTransport, done: Promise<unknown>): Promise<boolean> {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = new Promise<false>((resolve) => {
       timer = setTimeout(() => resolve(false), REUSE_LIMIT_MS);
     });
-    const ready = Promise.all([unmap, blank]).then(
+    const ready = done.then(
       () => true,
       () => false,
     );
@@ -241,7 +265,9 @@ export class ResidentHost {
     host.onEvent((event) => {
       const kind: string = event.type;
       const shown = this.shown;
-      if (kind === "frame" && this.host === host && shown?.phase === "native") this.readyFrame(shown);
+      if (kind !== "frame" || this.host !== host) return;
+      this.prepared?.();
+      if (shown?.phase === "native") this.readyFrame(shown);
     });
     host.onClose(() => {
       if (this.host !== host) return;

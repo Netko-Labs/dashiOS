@@ -92,10 +92,11 @@ impl WlrLayerShellHandler for Dashi {
             surface.send_close();
             return;
         };
+        let layer = Self::new_layer(surface, namespace);
         self.layer_motion
-            .made(surface.wl_surface().id(), &namespace);
+            .made(layer.wl_surface().id(), layer.namespace());
         let mut map = layer_map_for_output(&output);
-        if let Err(error) = map.map_layer(&LayerSurface::new(surface, namespace)) {
+        if let Err(error) = map.map_layer(&layer) {
             tracing::warn!(?error, "a layer surface could not be mapped");
         }
     }
@@ -172,6 +173,9 @@ pub(crate) fn handle_commit(state: &mut Dashi, surface: &WlSurface) {
     let Some(layer) = layer else { return };
     if !initial_configure_sent {
         layer.layer_surface().send_configure();
+        if state.start_hidden(&layer, &output) {
+            return;
+        }
     }
     if zone_changed {
         state.ipc.emit(Event::OutputsChanged);

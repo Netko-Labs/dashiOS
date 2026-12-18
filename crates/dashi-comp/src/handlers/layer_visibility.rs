@@ -4,11 +4,12 @@
 
 use serde::{Deserialize, Serialize};
 use smithay::{
+    backend::renderer::utils::with_renderer_surface_state,
     desktop::{LayerSurface, layer_map_for_output},
     output::Output,
     reexports::wayland_server::{Resource, protocol::wl_surface::WlSurface},
     utils::IsAlive,
-    wayland::shell::wlr_layer::{ExclusiveZone, Layer},
+    wayland::shell::wlr_layer::{ExclusiveZone, Layer, LayerSurface as WlrLayerSurface},
 };
 use std::{collections::HashMap, time::Duration};
 
@@ -49,12 +50,17 @@ impl HiddenLayers {
     /// A hidden client drawing its next tree still needs its frame callback.
     pub(crate) fn send_frames(&self, output: &Output, elapsed: Duration) {
         for hidden in self.0.values().filter(|hidden| &hidden.output == output) {
+            super::surface::prefer_scale(hidden.layer.wl_surface(), output);
             hidden
                 .layer
                 .send_frame(output, elapsed, None, |_, _| Some(output.clone()));
         }
     }
 }
+
+/// An opt-in on the new surface itself. No pending request can outlive
+/// its shell and hide a later surface with the same name.
+struct StartHidden;
 
 fn overlay(layer: &LayerSurface) -> bool {
     layer.layer() == Layer::Overlay
@@ -65,6 +71,42 @@ fn overlay(layer: &LayerSurface) -> bool {
 }
 
 impl Dashi {
+    fn shell_surface(&self, surface: &WlSurface) -> bool {
+        surface
+            .client()
+            .is_some_and(|client| trust::is_shell_client(&client, &self.shell_pid))
+    }
+
+    pub(super) fn new_layer(surface: WlrLayerSurface, namespace: String) -> LayerSurface {
+        if let Some(name) = namespace.strip_prefix("hidden:")
+            && name.starts_with("dashi.")
+        {
+            let layer = LayerSurface::new(surface, name.to_owned());
+            layer.user_data().insert_if_missing(|| StartHidden);
+            return layer;
+        }
+        LayerSurface::new(surface, namespace)
+    }
+
+    /// After the initial configure but before the client can supply its
+    /// first buffer or take focus, take the layer out of the output map.
+    pub(super) fn start_hidden(&mut self, layer: &LayerSurface, output: &Output) -> bool {
+        if layer.user_data().get::<StartHidden>().is_none() {
+            return false;
+        }
+        if !overlay(layer)
+            || !self.shell_surface(layer.wl_surface())
+            || layer.namespace().len() > 64
+            || self.hidden_layers.0.contains_key(layer.namespace())
+        {
+            layer_map_for_output(output).unmap_layer(layer);
+            layer.layer_surface().send_close();
+        } else {
+            self.hide_layer(layer.clone(), output.clone());
+        }
+        true
+    }
+
     pub(crate) fn layer_visibility(&mut self, params: LayerVisibility) -> Result<(), String> {
         let name = params.namespace;
         if !name.starts_with("dashi.") || name.len() > 64 {
@@ -84,15 +126,17 @@ impl Dashi {
                 .find(|layer| {
                     layer.namespace() == name
                         && overlay(layer)
-                        && layer
-                            .wl_surface()
-                            .client()
-                            .is_some_and(|client| trust::is_shell_client(&client, &self.shell_pid))
+                        && self.shell_surface(layer.wl_surface())
                 })
                 .map(|layer| (output.clone(), layer.clone()))
         }) else {
             return Err("layer-visibility: no such shell overlay".into());
         };
+        self.hide_layer(layer, output);
+        Ok(())
+    }
+
+    fn hide_layer(&mut self, layer: LayerSurface, output: Output) {
         layer_map_for_output(&output).unmap_layer(&layer);
         let surface = layer.wl_surface();
         self.layer_motion.gone(&surface.id());
@@ -101,14 +145,13 @@ impl Dashi {
             self.return_layer_focus(surface);
         }
         self.hidden_layers.0.insert(
-            name,
+            layer.namespace().to_owned(),
             Hidden {
                 layer,
                 output,
                 replaced: false,
             },
         );
-        Ok(())
     }
 
     fn show_layer(&mut self, name: &str) -> Result<(), String> {
@@ -119,6 +162,8 @@ impl Dashi {
         if !hidden.replaced
             || !layer.alive()
             || !overlay(layer)
+            || !with_renderer_surface_state(layer.wl_surface(), |state| state.buffer().is_some())
+                .unwrap_or(false)
             || !self.space.outputs().any(|output| output == &hidden.output)
         {
             return Err("layer-visibility: overlay not ready on its screen".into());
