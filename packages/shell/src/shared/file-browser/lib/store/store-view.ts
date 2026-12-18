@@ -9,7 +9,7 @@ import type { SortState } from "@dashi/ui";
 import type { FileItem } from "../../../files/index.ts";
 import { sameLocation } from "../../location.ts";
 import type { FilesState, StoreHost, StoreOptions, ViewMode } from "../../store-state.ts";
-import { columnMode, DEFAULT_SORT, fileColumns, sortItems } from "../sort.ts";
+import { columnMode, DEFAULT_SORT, sortColumns, sortItems } from "../sort.ts";
 
 export class StoreView {
   private shown: { state: FilesState; items: FileItem[] } | null = null;
@@ -41,7 +41,7 @@ export class StoreView {
     const source = found ?? items;
     const { shows } = this;
     const kept = source.filter((item) => (showHidden || !item.hidden) && (!shows || shows(item)));
-    const sorted = sortItems(kept, fileColumns(columnMode(this.host.getSnapshot())), this.effectiveSort());
+    const sorted = sortItems(kept, sortColumns(columnMode(this.host.getSnapshot())), this.effectiveSort());
     this.shown = { state: this.host.getSnapshot(), items: sorted };
     return sorted;
   }

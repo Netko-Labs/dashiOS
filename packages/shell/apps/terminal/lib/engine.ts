@@ -49,8 +49,8 @@ export interface Engine {
   stop(): void;
   /**
    * What runs in front of the shell (a command, `ssh`, `vim`): its name, ""
-   * when it has none, or null at the prompt, and null too when the engine
-   * doesn't answer in time or is gone.
+   * when it has none or the engine doesn't answer in time (closing then asks:
+   * D1711), or null at the prompt, and null too when the engine is gone.
    */
   running(): Promise<string | null>;
 }
@@ -142,8 +142,8 @@ export function startEngine(
           clearTimeout(timer);
           resolve(program);
         };
-        // Too late: the answer, when it comes, still takes its place in the queue.
-        const timer = setTimeout(() => answer(null), RUNNING_WAIT);
+        // Too late: something may be running, so closing asks. The answer, when it comes, still takes its place in the queue.
+        const timer = setTimeout(() => answer(""), RUNNING_WAIT);
         asking.push(answer);
         engine.send({ t: "running" });
       });

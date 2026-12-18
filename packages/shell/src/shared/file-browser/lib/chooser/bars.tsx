@@ -67,7 +67,8 @@ export function ChooserOmnibox({ omnibox, refocus }: { omnibox: OmniboxState; re
 export function NameRow({ model, input }: { model: ChooserModel; input: ChooserInput }) {
   const colors = useColors();
   const { type } = useTextScale();
-  const folder = model.folder();
+  // The folder the file goes to, as Save will take it (a search or Recents shows no folder of its own).
+  const folder = model.saveFolder();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.m, flexShrink: 0 }}>
       <View style={{ flexShrink: 0 }}>
@@ -86,10 +87,7 @@ export function NameRow({ model, input }: { model: ChooserModel; input: ChooserI
           onKeyPress={input.fieldKeys}
         />
       </View>
-      <Text
-        numberOfLines={1}
-        style={{ fontSize: type.secondary.size, color: colors.textMuted }}
-      >{`in ${folderName(folder ?? model.store.env.home, model.home)}`}</Text>
+      <Text numberOfLines={1} style={{ fontSize: type.secondary.size, color: colors.textMuted }}>{`in ${folderName(folder, model.home)}`}</Text>
     </View>
   );
 }

@@ -10,6 +10,7 @@ import type { DockMenuAction } from "../dock/types.ts";
 import type { Arrange, Tile } from "../layout.ts";
 import type { OverlayHandle } from "../overlay.tsx";
 import type { PublishedMenus } from "../shared/app-menus/index.ts";
+import type { SpaceRow } from "../spaces/types.ts";
 import type { BarStop } from "./bar-keys.ts";
 import type { StatusMenuAction } from "./status-menu.ts";
 
@@ -51,8 +52,8 @@ export type MenuAction =
   | { kind: "tile"; window: number; tile: Arrange }
   /** Put the window on the screen named `screen`, at the same place there (arrange.ts `toScreen`). */
   | { kind: "move-to-screen"; window: number; screen: string }
-  /** Put the window on Desktop `space` (from 0), or on a new one. */
-  | { kind: "move-to-space"; window: number; space: number | "new" }
+  /** Put the window on Desktop `space` (from 0), or on a new one (at the end of `screen`'s row, when each screen has its own). */
+  | { kind: "move-to-space"; window: number; space: number | "new"; screen?: string }
   | { kind: "bring-to-front"; window: number }
   | { kind: "focus"; window: number }
   | { kind: "help" }
@@ -91,7 +92,7 @@ export interface MenuContext {
   /** The menus the focused app published (app-menus/); absent or null with none. */
   app?: PublishedMenus | null;
   /** The Desktops, by what each is called (spaces/names.ts), and the one that shows; absent without them. `fullscreen` says which are full-screen windows' own (spaces/lib/slots.ts). */
-  desktops?: { labels: readonly string[]; current: number; fullscreen?: readonly (number | null)[] };
+  desktops?: { labels: readonly string[]; current: number; fullscreen?: readonly (number | null)[]; rows?: readonly SpaceRow[] };
   /** The screens with a desktop of their own, named as Displays names them; absent or one, no "Move to" a screen. */
   screens?: readonly { name: string; label: string; frame: Frame }[];
   /** How the focused window is arranged (arrange.ts): a tile or Fill; absent or null at its own frame. */

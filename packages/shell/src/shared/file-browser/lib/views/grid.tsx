@@ -109,11 +109,13 @@ function Tile({
       store.click(item, event.modifiers);
       actions.refocus();
     },
-    onContextMenu: (point: { x: number; y: number }) => {
-      store.contextOn(item);
-      actions.menu(point, "item");
-    },
   };
+  const { menu } = actions;
+  if (menu)
+    grip.onContextMenu = (point: { x: number; y: number }) => {
+      store.contextOn(item);
+      menu(point, "item");
+    };
   // Under the pointer, and chosen, the icon's tile is washed neutral; a chosen name is the accent's pill (CO-9).
   const hover = colors.button;
   const tile = { width: PICTURE, height: PICTURE, borderRadius: RADIUS.row, backgroundColor: selected ? hover : CLEAR, hoverBackgroundColor: hover };

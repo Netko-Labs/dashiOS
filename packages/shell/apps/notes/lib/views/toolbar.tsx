@@ -50,7 +50,7 @@ function TrashButtons({ model, data, setSheet }: { model: NotesModel; data: Note
         glyph={TRASH}
         tooltip="Delete forever"
         disabled={!row}
-        onPress={() => row && setSheet({ kind: "purge", title: row.title })}
+        onPress={() => row && setSheet({ kind: "purge", id: row.id, title: row.title })}
       />
       <ToolbarButton
         testID="empty-trash"

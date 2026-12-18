@@ -137,8 +137,9 @@ function arrangeItems(ctx: MenuContext): { top: MenuEntry[]; tiles: MenuEntry[];
   };
 }
 
-/** Desktops a window can go to; as many as the compositor allows (comp/src/wm/spaces.rs). */
+/** Desktops a screen's row holds, and all screens' together; as many as the compositor allows (spaces/model.ts `MAX_SPACES`, `MAX_ALL_SPACES`). */
 const MOST_DESKTOPS = 16;
+const MOST_ALL_DESKTOPS = 64;
 
 /** "Move to" a Desktop by its name, for every Desktop but the window's own and full-screen ones, and a new one; none for a full-screen window on its own. */
 const moveToItems = (ctx: MenuContext): MenuEntry[] => {
@@ -150,7 +151,11 @@ const moveToItems = (ctx: MenuContext): MenuEntry[] => {
   const others = desktops.labels.flatMap((label, space) =>
     space === own || (fullscreen[space] ?? null) !== null ? [] : [item(`Move to ${label}`, { kind: "move-to-space", window: focused.id, space })],
   );
-  const fresh = desktops.labels.length < MOST_DESKTOPS ? [item("Move to New Desktop", { kind: "move-to-space", window: focused.id, space: "new" })] : [];
+  // A new Desktop goes at the end of the window's own screen's row (D1712): that row has to have room.
+  const row = desktops.rows?.find((each) => each.spaces.includes(own));
+  const room = (row?.spaces.length ?? desktops.labels.length) < MOST_DESKTOPS && desktops.labels.length < MOST_ALL_DESKTOPS;
+  const where = row?.screen ? { screen: row.screen } : {};
+  const fresh = room ? [item("Move to New Desktop", { kind: "move-to-space", window: focused.id, space: "new", ...where })] : [];
   return [SEPARATOR, ...others, ...fresh];
 };
 

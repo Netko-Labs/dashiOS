@@ -121,10 +121,18 @@ export class Operations implements JobHost {
     });
   }
 
-  /** Paste into the current folder: what the system clipboard holds (from any file manager), else what Files itself holds. */
-  async paste(): Promise<void> {
-    const dest = this.here;
-    if (dest === null || !this.writable) return;
+  /** Whether things may be pasted into `folder` (a folder's right-click): not the Trash. */
+  writableInto(folder: string): boolean {
+    return !isInside(this.store.env.trash.files, folder);
+  }
+
+  /**
+   * Paste into `into` (a folder right-clicked), else the current folder: what the system clipboard holds (from any
+   * file manager), else what Files itself holds.
+   */
+  async paste(into?: string): Promise<void> {
+    const dest = into ?? this.here;
+    if (dest === null || !(into === undefined ? this.writable : this.writableInto(into))) return;
     const own = this.store.getSnapshot().clipboard;
     const system = await this.store.env.clipboard.read();
     // Our own copy is on the system clipboard too (as copy, whatever it was): Files remembers if it was a cut.

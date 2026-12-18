@@ -14818,3 +14818,59 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   that day for installs: a filled window's double-click filled it again.
 - **Cost** A window someone sized by hand to exactly a tile is taken as tiled.
 - **Undo** `adoptArranged` in `packages/shell/src/arrange/lib/adopt.ts`.
+
+### D1710. [app-safety] Open on more than eight items opens none, and says so
+
+- **Date** 2026-12-17, branch `v10/app-safety`.
+- **Choice** Files' Open (Return, the item menu, File, Peek's Open) on more
+  than eight items opens nothing and puts up "That’s N items. Files opens up
+  to 8 at once: select fewer."; eight or fewer open as before.
+- **Why** It opened the first eight in the listing's order and dropped the
+  rest without a word, so the file Peek showed could be one it skipped
+  (review 06, files.md). Opening all of a large selection would start an
+  app window per file.
+- **Cost** Twelve photos take two Opens.
+- **Undo** `OPEN_AT_ONCE` and `openSelection` in
+  `packages/shell/src/shared/file-browser/lib/store/store-opening.ts`.
+
+### D1711. [app-safety] A terminal that doesn't say in time what runs counts as busy
+
+- **Date** 2026-12-17, branch `v10/app-safety`.
+- **Choice** When dashi-term doesn't answer "what runs?" within 400 ms, the
+  answer is a program with no name: closing the tab or the window asks
+  ("Closing it stops a running program."). An engine that is gone still
+  counts as idle.
+- **Why** The timeout counted as the prompt, so a busy or slow engine closed
+  without the warning and stopped what ran (review 06, everyday.md). Asking
+  once too often costs a click; not asking can lose work.
+- **Cost** A stalled engine's tab asks before it closes.
+- **Undo** `running` in `packages/shell/apps/terminal/lib/engine.ts`.
+
+### D1712. [app-safety] Move to New Desktop makes it on the window's own screen
+
+- **Date** 2026-12-17, branch `v10/app-safety`.
+- **Choice** When each screen has its own Desktops, the Window menu's Move to
+  New Desktop adds the Desktop at the end of the window's screen's row (it
+  was the pointer's), and is offered while that row has under 16 Desktops
+  and all screens under 64, as the compositor allows.
+- **Why** The menu counted every screen's Desktops against one screen's
+  limit of 16, so two screens of eight lost the row though either had room
+  (review 06, desktop.md); and which row has to have room is only known when
+  the row is the window's, not wherever the pointer is when the menu runs.
+- **Cost** From a menu opened on another screen, the new Desktop is still
+  made beside the window, not under the pointer.
+- **Undo** `moveToItems` in `packages/shell/src/menus/model.ts`.
+
+### D1713. [app-safety] Files' sorts sort everywhere they are offered
+
+- **Date** 2026-12-17, branch `v10/app-safety`.
+- **Choice** Sort by Date Modified and by Kind sort in the Trash, Recents and
+  a search's results too, by the items' own date and kind, though no column
+  there shows them; the menus' tick is on the sort in force, so none is
+  ticked in Recents' and the Trash's own order (newest first).
+- **Why** Those rows did nothing there: the sort fell back to name order
+  without a word, under a tick that said Name even in Recents' time order
+  (review 06, files.md). Making them work keeps the menus as they are (no
+  rows added or taken away) and every row does what it says.
+- **Cost** Sorted by Kind in a search, no column header shows the arrow.
+- **Undo** `sortColumns` in `packages/shell/src/shared/file-browser/lib/sort.ts`.

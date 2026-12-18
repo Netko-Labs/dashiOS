@@ -153,6 +153,11 @@ export class ChooserModel {
     return location.kind === "folder" && found === null ? location.path : null;
   }
 
+  /** Where a save goes: the folder shown, else (Recents, a search's results) the last folder shown. */
+  saveFolder(): string {
+    return this.folder() ?? this.lastFolder;
+  }
+
   /** Keeps up with the browser: the last folder shown, and a save takes the name of a file picked. */
   private follow(): void {
     const { location, selection, loading, listed } = this.store.getSnapshot();

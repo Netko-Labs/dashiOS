@@ -4,6 +4,7 @@
  * own buttons do (sheets first where they ask).
  */
 
+import type { InstalledApplet, UnreadableApplet } from "@dashi/applet";
 import { useEffect, useState } from "react";
 import { useAppletState } from "./applets/rows.tsx";
 import { useAppState } from "./hooks.ts";
@@ -41,6 +42,11 @@ function useAppFacts(id: string | null): { name: string; asks: boolean } | null 
   return facts?.id === id ? facts : { name: id, asks: false };
 }
 
+/** Whether Remove… is offered for an installed applet: never for Dashi's own, as in Settings. */
+export function appletRemovable(installed: InstalledApplet | UnreadableApplet | undefined): boolean {
+  return installed !== undefined && installed.record?.firstParty !== true;
+}
+
 export function useOpenThing(page: Page, actions: Actions): OpenThingHandle | null {
   const { applets } = useServices();
   const appId = page.kind === "app" ? page.id : null;
@@ -70,11 +76,11 @@ export function useOpenThing(page: Page, actions: Actions): OpenThingHandle | nu
     const canGet = status?.kind === "get" && status.version !== null;
     const canUpdate = status?.kind === "update" || ((status?.kind === "pulled" || status?.kind === "unreadable") && status.good !== null);
     return {
-      can: { canOpen: false, canGet, canUpdate, canRemove: installed !== undefined, asks: entry ? applets.needsConsent(entry) : false },
+      can: { canOpen: false, canGet, canUpdate, canRemove: appletRemovable(installed), asks: entry ? applets.needsConsent(entry) : false },
       open: () => {},
       get: () => entry && canGet && actions.getApplet(entry),
       update: () => entry && canUpdate && actions.getApplet(entry),
-      remove: () => installed && actions.removeApplet(installed),
+      remove: () => installed && appletRemovable(installed) && actions.removeApplet(installed),
     };
   }
   return null;

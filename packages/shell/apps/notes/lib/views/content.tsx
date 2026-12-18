@@ -51,7 +51,7 @@ function listKey(key: KeyInput, { model, data, focus, setSheet }: { model: Notes
   if (key.kind === "up" || key.kind === "down") return model.moveSelection(key.kind === "up" ? -1 : 1);
   if (key.kind === "backspace") {
     if (!inTrash) model.trashSelected();
-    else if (row) setSheet({ kind: "purge", title: row.title });
+    else if (row) setSheet({ kind: "purge", id: row.id, title: row.title });
     return;
   }
   if (key.kind === "enter") {
