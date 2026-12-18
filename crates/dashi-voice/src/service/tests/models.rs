@@ -25,7 +25,7 @@ fn status_and_models_say_what_is_here() {
     assert_eq!(sets[4]["id"], "rewrite-gemma");
     assert_eq!(sets[4]["basic"], false);
     assert_eq!(sets[0]["id"], "listen");
-    assert_eq!(sets[0]["bytes"], 672_862_728u64);
+    assert_eq!(sets[0]["bytes"], 668_907_993u64);
     assert_eq!(
         (
             sets[0]["have"].clone(),
@@ -46,7 +46,7 @@ fn a_fetch_tells_its_progress_and_its_end() {
     // The basic sets, whole: nothing of them is here yet.
     assert_eq!(
         started,
-        json!({ "bytes": 672_862_728u64 + 334_932_491, "fetching": true })
+        json!({ "bytes": 668_907_993u64 + 334_932_491, "fetching": true })
     );
     world.until("the fetch ends", |world| {
         !world.events_named("models").is_empty()

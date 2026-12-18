@@ -37,7 +37,7 @@ macro_rules! parakeet {
     ($file:literal) => {
         hf!(
             "istupakov/parakeet-tdt-0.6b-v3-onnx",
-            "8f23f0c03c8761650bdb5b40aaf3e40d2c15f1ce",
+            "12905fe4f1766394867ef901b8ef4673a1f4fe2b",
             $file
         )
     };
@@ -84,8 +84,8 @@ const LISTEN: &[File] = &[
     File {
         path: "parakeet/nemo128.onnx",
         url: parakeet!("nemo128.onnx"),
-        bytes: 139_764,
-        sha256: "a9fde1486ebfcc08f328d75ad4610c67835fea58c73ba57e3209a6f6cf019e9f",
+        bytes: 138_778,
+        sha256: "52a876971ab68a567d3654ae5790234601146ca2808381204e00fdc5b99a3c07",
     },
     File {
         path: "parakeet/vocab.txt",
@@ -96,14 +96,14 @@ const LISTEN: &[File] = &[
     File {
         path: "parakeet/decoder_joint-model.int8.onnx",
         url: parakeet!("decoder_joint-model.int8.onnx"),
-        bytes: 18_202_004,
-        sha256: "eea7483ee3d1a30375daedc8ed83e3960c91b098812127a0d99d1c8977667a70",
+        bytes: 30_045_854,
+        sha256: "f47653b884df8e3ff8fb8153140398c2e3cbc76ef90d1265e2051041e6822c2c",
     },
     File {
         path: "parakeet/encoder-model.int8.onnx",
         url: parakeet!("encoder-model.int8.onnx"),
-        bytes: 652_183_999,
-        sha256: "6139d2fa7e1b086097b277c7149725edbab89cc7c7ae64b23c741be4055aff09",
+        bytes: 636_386_400,
+        sha256: "e8d4ad9e39f32d3fa75d7b688bd125fb9e4e471f84ef633254d8407982c80642",
     },
 ];
 

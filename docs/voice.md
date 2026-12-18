@@ -617,7 +617,7 @@ computer. Voice can be used when `listen` and `speak` are true.
 {"id":3,"result":{"folder":"/home/alexk/.local/share/dashi/voice","fetching":false,"sets":[
   {"id":"listen","name":"Listening","about":"Hears what you say in 25 European languages.",
    "credit":"Parakeet TDT 0.6B v3 by NVIDIA (CC BY 4.0), ONNX export by Ilya Stupakov; Silero VAD by the Silero team (MIT).",
-   "basic":true,"bytes":672862728,"have":0,"installed":false},
+   "basic":true,"bytes":668907993,"have":0,"installed":false},
   {"id":"speak","name":"Speaking", "…":"…","basic":true,"bytes":334932491,"have":0,"installed":false},
   {"id":"whisper","name":"More languages","…":"…","basic":false,"bytes":1036613791,"have":0,"installed":false},
   {"id":"rewrite","name":"Corrections","…":"…","basic":false,"bytes":541903616,"have":0,"installed":false}]}}
@@ -632,7 +632,7 @@ set is offered: Parakeet's licence asks for it.
 
 ```json
 {"id":4,"method":"fetch"}
-{"id":4,"result":{"bytes":1007795219,"fetching":true}}
+{"id":4,"result":{"bytes":1003840484,"fetching":true}}
 {"id":5,"method":"fetch","params":{"sets":["whisper"]}}
 {"id":6,"method":"fetch.cancel"}
 {"id":6,"result":{}}
@@ -994,11 +994,11 @@ Nothing else is ever written to disk: no sound, no words, no log of either.
 
 | Set | File | Bytes | From | Licence |
 | --- | --- | --- | --- | --- |
-| `listen` (673 MB) | `silero-vad.onnx` | 2 243 022 | `onnx-community/silero-vad` | MIT |
-| | `parakeet/nemo128.onnx` | 139 764 | `istupakov/parakeet-tdt-0.6b-v3-onnx` | CC-BY-4.0 (NVIDIA's weights) |
+| `listen` (669 MB) | `silero-vad.onnx` | 2 243 022 | `onnx-community/silero-vad` | MIT |
+| | `parakeet/nemo128.onnx` | 138 778 | `istupakov/parakeet-tdt-0.6b-v3-onnx` | CC-BY-4.0 (NVIDIA's weights) |
 | | `parakeet/vocab.txt` | 93 939 | | |
-| | `parakeet/decoder_joint-model.int8.onnx` | 18 202 004 | | |
-| | `parakeet/encoder-model.int8.onnx` | 652 183 999 | | |
+| | `parakeet/decoder_joint-model.int8.onnx` | 30 045 854 | | |
+| | `parakeet/encoder-model.int8.onnx` | 636 386 400 | | |
 | `speak` (335 MB) | `kokoro.onnx` | 325 532 171 | `onnx-community/Kokoro-82M-v1.0-ONNX-timestamped` | Apache-2.0 |
 | | `voices/<id>.bin`, 18 of them | 522 240 each | | |
 | `whisper` (1037 MB) | `turbo-tokens.txt` | 816 730 | `csukuangfj/sherpa-onnx-whisper-turbo` | MIT (OpenAI's weights) |

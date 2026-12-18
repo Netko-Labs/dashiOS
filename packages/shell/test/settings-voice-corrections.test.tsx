@@ -128,7 +128,7 @@ test("the speed test's word: nothing when it is quick or not timed, a sentence w
 
 test("the models are the person's to choose: each says its size, licence and measures; the chosen one is the one fetched (D200)", async () => {
   const { voice, press, settings, tree } = await pane(541_903_616);
-  expect(tree()).toContain("Parakeet TDT 0.6B v3 by NVIDIA (CC BY 4.0), 673 MB");
+  expect(tree()).toContain("Parakeet TDT 0.6B v3 by NVIDIA (CC BY 4.0), 669 MB");
   expect(tree()).toContain("On this computer, 542 MB (Apache 2.0). Fixes about three self-corrections in four");
   settings.patch("dictation", { corrections: "gemma" });
   await settle();

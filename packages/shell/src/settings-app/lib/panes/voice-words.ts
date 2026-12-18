@@ -61,7 +61,7 @@ export function speedWords(speed: SpeedWord): string {
 export const RECOGNIZER_LABELS: Readonly<Record<Recognizer, string>> = { parakeet: "Parakeet v3", whisper: "Whisper turbo" };
 export const RECOGNIZER_LINES: Readonly<Record<Recognizer, string>> = {
   parakeet:
-    "Parakeet TDT 0.6B v3 by NVIDIA (CC BY 4.0), 673 MB: 25 European languages, the one Dashi is tuned on; 16 words in about a third of a second on the VM's processor.",
+    "Parakeet TDT 0.6B v3 by NVIDIA (CC BY 4.0), 669 MB: 25 European languages, the one Dashi is tuned on; 16 words in about a third of a second on the VM's processor.",
   whisper:
     "Whisper large-v3-turbo by OpenAI (MIT), 1.04 GB with More languages: 99 languages; larger and slower on the processor than Parakeet (not timed on Dashi's set yet).",
 };

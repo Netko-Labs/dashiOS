@@ -34,7 +34,7 @@ fn every_file_is_pinned_to_a_commit_and_a_hash() {
 
 #[test]
 fn the_sizes_are_what_settings_will_say() {
-    assert_eq!(set(LISTEN_SET).map(Set::bytes), Some(672_862_728));
+    assert_eq!(set(LISTEN_SET).map(Set::bytes), Some(668_907_993));
     assert_eq!(set(SPEAK_SET).map(Set::bytes), Some(334_932_491));
     assert_eq!(set(WHISPER_SET).map(Set::bytes), Some(1_036_613_791));
     assert_eq!(set(REWRITE_SET).map(Set::bytes), Some(541_903_616));
