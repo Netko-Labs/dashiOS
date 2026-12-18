@@ -22,7 +22,7 @@ use std::collections::HashMap;
 use std::io;
 use std::path::PathBuf;
 use std::process::ExitCode;
-use std::sync::mpsc::{Receiver, RecvTimeoutError, channel};
+use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 
 use zbus::blocking::Connection;
 
@@ -59,14 +59,14 @@ struct Remotes(HashMap<String, Remote>);
 
 impl Remotes {
     /// Read every remote that is ready and not read yet.
-    fn look(&mut self, connection: &Connection) -> zbus::Result<()> {
+    fn look(&mut self, connection: &Connection, signals: &Sender<Event>) -> zbus::Result<()> {
         let objects = bluez::objects(connection)?;
         for device in bluez::remotes(&objects) {
             if self.0.contains_key(&device) {
                 continue;
             }
             // One that goes while it is asked is found again when it comes back.
-            match bluez::subscribe(connection, &objects, &device) {
+            match bluez::subscribe(connection, &objects, &device, signals) {
                 Ok(reports) if reports.iter().any(|(_, says)| *says == Says::Buttons) => {
                     println!("a remote is ready");
                     let (buttons, voice) = (Buttons::default(), Voice::default());
@@ -129,6 +129,8 @@ struct Service<'a> {
     remotes: Remotes,
     owner: Option<String>,
     asked: Asked,
+    /// Where the voice's own socket sends its reports (bluez::subscribe).
+    signals: Sender<Event>,
     /// Who hears the voice; none when the service is run by hand without its folder.
     listeners: Option<Listeners>,
 }
@@ -136,7 +138,7 @@ struct Service<'a> {
 impl Service<'_> {
     fn look(&mut self) {
         // BlueZ may not be up yet; it says when it is.
-        if let Err(error) = self.remotes.look(self.connection) {
+        if let Err(error) = self.remotes.look(self.connection, &self.signals) {
             eprintln!("BlueZ did not answer: {error}");
         }
     }
@@ -172,7 +174,9 @@ impl Service<'_> {
             return Ok(());
         }
         match heard.signal {
-            Signal::Value { path, value } => self.report(&path, &value)?,
+            Signal::Value { path, value } | Signal::Acquired { path, value } => {
+                self.report(&path, &value)?;
+            }
             Signal::Gone { path } => {
                 let listeners = self.listeners.as_ref();
                 self.remotes
@@ -229,7 +233,7 @@ fn start() -> Result<(), Failure> {
     let mut listeners = None;
     if let Some(folder) = std::env::var_os("RUNTIME_DIRECTORY") {
         let folder = PathBuf::from(folder);
-        asked::listen(&folder.join(SOCKET), sender)?;
+        asked::listen(&folder.join(SOCKET), sender.clone())?;
         listeners = Some(listeners::listen(
             &folder.join(listeners::SOCKET),
             &connection,
@@ -241,6 +245,7 @@ fn start() -> Result<(), Failure> {
         hands,
         remotes: Remotes::default(),
         asked: Asked::default(),
+        signals: sender,
         listeners,
     };
     service.look();

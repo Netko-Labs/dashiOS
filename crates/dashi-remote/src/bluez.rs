@@ -35,6 +35,8 @@ pub(crate) type Objects = HashMap<OwnedObjectPath, HashMap<String, Properties>>;
 pub(crate) enum Signal {
     /// A characteristic's new value.
     Value { path: String, value: Vec<u8> },
+    /// A report that came on the socket BlueZ gave this service alone (`AcquireNotify`): the voice.
+    Acquired { path: String, value: Vec<u8> },
     /// A device's link went.
     Gone { path: String },
     /// Something came, went or was paired: look again.
@@ -59,7 +61,7 @@ impl Heard {
     pub(crate) fn is_true(&self, owner: Option<&str>) -> bool {
         match self.signal {
             Signal::Restarted => self.sender == BUS,
-            Signal::Closed => true,
+            Signal::Closed | Signal::Acquired { .. } => true,
             _ => owner == Some(self.sender.as_str()),
         }
     }
@@ -218,11 +220,13 @@ pub(crate) enum Says {
     Voice,
 }
 
-/// Start the reports of `device` that are read; the characteristics they come from, with what each says.
+/// Start the reports of `device` that are read; the characteristics they come from, with what each says. The voice
+/// comes on a socket of the service's own (`acquire`), the rest as the bus's signals.
 pub(crate) fn subscribe(
     connection: &Connection,
     objects: &Objects,
     device: &str,
+    signals: &Sender<Event>,
 ) -> zbus::Result<Vec<(String, Says)>> {
     let mut started = Vec::new();
     for (report, reference) in reports(objects, device) {
@@ -236,6 +240,13 @@ pub(crate) fn subscribe(
             [VOICE_REPORT, 1] => Says::Voice,
             _ => continue,
         };
+        if says == Says::Voice {
+            match acquire(connection, &report, signals.clone()) {
+                Ok(()) => started.push((report, says)),
+                Err(error) => eprintln!("the remote's voice is not heard: {error}"),
+            }
+            continue;
+        }
         let answer: zbus::Result<()> =
             Proxy::new(connection, BLUEZ, report.clone(), CHARACTERISTIC)?.call("StartNotify", &());
         // A bonded remote that came back may still be sending them.
@@ -247,6 +258,36 @@ pub(crate) fn subscribe(
         started.push((report, says));
     }
     Ok(started)
+}
+
+/// Take the voice's notifications for this service alone. A signal on the system bus may be heard by any process on
+/// it; a socket BlueZ hands over is this service's, and while it holds it BlueZ refuses everyone else's `StartNotify`
+/// (decisions.md D1731). Each read is one report; the thread ends when the link does.
+fn acquire(connection: &Connection, report: &str, signals: Sender<Event>) -> zbus::Result<()> {
+    let no_options: HashMap<&str, Value<'_>> = HashMap::new();
+    let (socket, _mtu): (zbus::zvariant::OwnedFd, u16) =
+        Proxy::new(connection, BLUEZ, report.to_owned(), CHARACTERISTIC)?
+            .call("AcquireNotify", &(no_options,))?;
+    let mut socket = std::fs::File::from(std::os::fd::OwnedFd::from(socket));
+    let path = report.to_owned();
+    std::thread::spawn(move || {
+        let mut buffer = [0; 512];
+        while let Ok(length @ 1..) = std::io::Read::read(&mut socket, &mut buffer) {
+            let value = buffer[..length].to_vec();
+            let signal = Signal::Acquired {
+                path: path.clone(),
+                value,
+            };
+            let heard = Heard {
+                sender: String::new(),
+                signal,
+            };
+            if signals.send(Event::Heard(heard)).is_err() {
+                return;
+            }
+        }
+    });
+    Ok(())
 }
 
 fn already_started(error: &zbus::Error) -> bool {

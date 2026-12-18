@@ -15640,7 +15640,11 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   `docs/tv/notes/remote.md` had planned a per-user PipeWire source.
 - **Choice** Three parts:
   1. **`dashi-remote` reads FA and decodes it** with the system's libopus
-     (BSD-3-Clause, a shared library; `src/opus.rs`, no crate). One hold is
+     (BSD-3-Clause, a shared library; `src/opus.rs`, no crate). FA is taken
+     with BlueZ's `AcquireNotify`, not `StartNotify`: its reports come on a
+     socket BlueZ hands this service alone, never as a signal on the system
+     bus (which any process there may hear), and while it is held BlueZ
+     refuses anyone else's `StartNotify` on it. One hold is
      one utterance: a packet or two lost are filled by the decoder's guess,
      more end it, and so do Siri let go, the remote's end reports, the
      remote going, or a packet that does not decode.
@@ -15663,8 +15667,11 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   carries the key-up with the sound, so a listen ends exactly when the hold
   does.
 - **Cost** Programs that only know PipeWire (a browser, a call) can't use the
-  remote's microphone. BlueZ lets a console user's process subscribe to FA
-  too, as the bench did: dashi-remote is not the only possible reader.
+  remote's microphone. BlueZ's policy (`bluetooth.conf`) lets any local
+  process call it, as the bench did as the owner: one that takes FA before
+  dashi-remote does (it starts at boot) keeps it, and dashi-remote logs "the
+  remote's voice is not heard". The buttons and touch are still bus signals
+  that any local process can hear (they were before this).
 - **Undo** Take `Says::Voice` out of `bluez.rs` (and `voice.rs`, `opus.rs`,
   `listeners.rs`); drop `microphone` from dashi-voice's `Listen` and
   `audio/remote.rs`.
