@@ -95,7 +95,7 @@ export { KEYPAD_KEY, KeypadKey, type KeypadKeyProps, type KeypadKeyTone } from "
 export { type KeyInput, keyName } from "./keys.ts";
 export { Avatar, LOGIN_PARTS, LoginBackLink, LoginChip, LoginPerson } from "./login-parts.tsx";
 export { MENU, type MenuRowKind, menuHeight, menuLabelLeft, placeMenu, placeSubmenu, rowTop, type Size } from "./menu-place.ts";
-export { type MenuHighlight, MenuHighlightContext, MenuLine, MenuRow, type MenuRowProps, menuHighlight } from "./menu-row.tsx";
+export { type MenuHighlight, MenuHighlightContext, MenuIcons, MenuLine, MenuRow, type MenuRowProps, menuHighlight } from "./menu-row.tsx";
 export { MONTH_GRID, MonthGrid, type MonthGridProps } from "./month-grid.tsx";
 export { addMonths, type Day, dayKey, type GridDay, monthWeeks, sameDay, weekdayLetters } from "./month-math.ts";
 export { MORE_BUTTON, MoreButton } from "./more.tsx";

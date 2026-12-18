@@ -11,7 +11,9 @@ import { settle } from "./support/time.ts";
 
 const rows = (entries: MenuEntry[]): MenuItem[] => entries.filter((entry): entry is MenuItem => "label" in entry);
 const shape = (entries: MenuEntry[]): string[] =>
-  entries.map((entry) => ("label" in entry ? `${entry.label}${entry.disabled ? " (off)" : ""}${entry.destructive ? " (red)" : ""}` : "-"));
+  entries.map((entry) =>
+    "label" in entry ? `${entry.label}${entry.disabled ? " (off)" : ""}${entry.destructive ? " (red)" : ""}${entry.detail ? ` [${entry.detail}]` : ""}` : "-",
+  );
 
 const app: InstalledApp = {
   id: "org.example.Tides",
@@ -64,7 +66,7 @@ test("an add-on that comes with Dashi can't be removed from its menu; one from a
     (id) => settings.push(id),
     (text) => copied.push(text),
   );
-  expect(shape(menu)).toEqual(["Open", "Settings", "-", "Show Details", "Copy ID", "-", "Remove… (off) (red)"]);
+  expect(shape(menu)).toEqual(["Open", "Settings", "-", "Show Details", "Copy ID", "-", "Remove… (off) [Part of Dashi]"]);
   for (const row of rows(menu)) if (!row.disabled) row.onPress?.();
   expect(calls).toEqual(["openAppletItem dev.dashi.battery", "openApplet dev.dashi.battery"]);
   expect(settings).toEqual(["dev.dashi.battery"]);
@@ -109,5 +111,5 @@ test("an app from a package has the same menu: its updates come with the system'
   for (const row of rows(menu)) if (!row.disabled) row.onPress?.();
   expect(calls).toEqual(["openPackage app:characters", "openEntry app:characters", "removePackage app:characters"]);
   expect(copied).toEqual(["org.gnome.Characters"]);
-  expect(shape(packageMenuItems(entry, offer, true, actions, () => {})).at(-1)).toBe("Remove… (off) (red)");
+  expect(shape(packageMenuItems(entry, offer, true, actions, () => {})).at(-1)).toBe("Remove… (off) [Part of Dashi]");
 });

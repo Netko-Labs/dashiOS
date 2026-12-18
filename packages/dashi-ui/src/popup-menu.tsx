@@ -12,13 +12,27 @@ import { MENU } from "./menu-place.ts";
 import { MenuLine, MenuRowView } from "./menu-row.tsx";
 import { SHADOW, useColors, useSurface } from "./theme/index.ts";
 
+/**
+ * What a row says at its right: a shortcut, or a detail in the shortcut's place and ink (a disabled Remove…'s
+ * "Part of Dashi", D1757), never both.
+ */
+type MenuRowEnd =
+  | {
+      /** The shortcut, only shown, drawn by the shell's Shortcut (never typed into text: fonts lack ❖): "⌃C". */
+      keys?: string;
+      detail?: undefined;
+    }
+  | {
+      /** Words at the row's right, in the shortcut's place and ink: why a row is off ("Part of Dashi"). */
+      detail?: string;
+      keys?: undefined;
+    };
+
 /** What every row of a menu may say, a command's or a submenu's. */
-interface MenuItemLook {
+type MenuItemLook = MenuRowEnd & {
   type?: "item";
   label: string;
   disabled?: boolean;
-  /** The shortcut, only shown, drawn by the shell's Shortcut (never typed into text: fonts lack ❖): "⌃C". */
-  keys?: string;
   /** A tick before it (a view option that is on); `false` keeps the room for one. */
   checked?: boolean;
   /** It destroys (Move to Trash): red's ink at rest, white on the accent when lit (design.html "What the frames paint"). */
@@ -27,25 +41,25 @@ interface MenuItemLook {
   glyph?: string;
   /** The glyph's own colour, lit or not (Calendar's dot for each calendar); without it, the sub, white when lit. */
   glyphColor?: string;
-  /** A picture in the glyph's column, drawn as it is at 16 (an app's icon, Open With's): a file's path. */
+  /** An app's icon in the glyph's column, as the Dock draws it, at 16 (Open With's, `MenuIcons`): its icon's path. */
   icon?: string;
-}
+};
 
 /** A row that does something when chosen. */
-export interface MenuCommand extends MenuItemLook {
+export type MenuCommand = MenuItemLook & {
   onPress: () => void;
   items?: undefined;
-}
+};
 
 /**
  * A submenu's row: ▸ at its right, no action of its own. Its child opens beside it on hover after
  * `SUBMENU_DELAY_MS`, on a click, → or Return, and closes on ← or Esc (submenu.tsx). One level: a child's
  * rows are commands.
  */
-export interface MenuSubmenu extends MenuItemLook {
+export type MenuSubmenu = MenuItemLook & {
   items: readonly (MenuCommand | MenuSeparator)[];
   onPress?: undefined;
-}
+};
 
 export type MenuItem = MenuCommand | MenuSubmenu;
 
@@ -168,6 +182,7 @@ export function MenuList({
         testID={`${testID}:${item.label}`}
         label={item.label}
         {...(item.keys !== undefined ? { keys: item.keys } : {})}
+        {...(item.detail !== undefined ? { detail: item.detail } : {})}
         ticks={ticks}
         {...rowLook(item, glyphs)}
         lit={index === hovered || index === open}
