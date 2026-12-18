@@ -15090,3 +15090,20 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   is grey, until the kit gets a row note.
 - **Undo** `packages/shell/apps/software/lib/row-menu.ts`; `onMenu` on
   `ItemRow`.
+
+### D1758. [app-menus] The Installer's menus never choose or erase a disk
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** A right click on a disk (one that can't be used too) opens Get
+  Info ❖I · Copy Device Path · Rescan Disks ❖R; it never chooses the disk.
+  Get Info is a sheet with the size, the device, the connection, the serial
+  number and a row for each partition, read from lsblk when it opens. ❖I
+  shows it for the chosen disk, ❖R reads the disks again (the chosen one
+  stays chosen while it is still there and free). A right click on the
+  failure's words opens Open Log · Show in Files · Copy Error · Copy Path;
+  Show in Files opens `/var/log` with `gio open`, as Preview's does. A
+  practice run writes no log, so its three log rows are off.
+- **Why** Choosing and erasing stay on the pages' buttons, where the
+  warnings are; the menu only tells disks apart and gets the error out.
+- **Cost** Show in Files opens the folder, not the log selected in it.
+- **Undo** `packages/shell/apps/installer/lib/menus.tsx`.

@@ -133,3 +133,34 @@ export async function probeMachine(): Promise<Machine> {
   const check = await capture(["/usr/libexec/dashi/default-kernel", "--check"]);
   return { disks, uefi: existsSync("/sys/firmware/efi"), nvidia: hasNvidia(), cachyos: check?.trim() === "cachyos" };
 }
+
+/** What Get Info shows of a disk, to tell two alike apart: its serial number and what is on it now. */
+export interface DiskInfo {
+  serial: string | null;
+  partitions: { path: string; bytes: number; fstype: string; label: string }[];
+}
+
+/** A disk's serial and partitions in `lsblk -J -b -o PATH,SIZE,FSTYPE,LABEL,SERIAL,TYPE <disk>` output. */
+export function parseDiskInfo(json: unknown): DiskInfo {
+  const devices = isRecord(json) && Array.isArray(json.blockdevices) ? json.blockdevices : [];
+  const disk = devices.find((device: unknown) => isRecord(device) && text(device.type) === "disk");
+  const children = isRecord(disk) && Array.isArray(disk.children) ? disk.children : [];
+  return {
+    serial: isRecord(disk) ? text(disk.serial) || null : null,
+    partitions: children.flatMap((child: unknown) =>
+      isRecord(child) && text(child.type) === "part"
+        ? [{ path: text(child.path), bytes: Number(child.size) || 0, fstype: text(child.fstype), label: text(child.label) }]
+        : [],
+    ),
+  };
+}
+
+/** `path`'s serial and partitions, asked of lsblk now; none when it can't say. */
+export async function diskInfo(path: string): Promise<DiskInfo> {
+  const listed = await capture(["lsblk", "-J", "-b", "-o", "PATH,SIZE,FSTYPE,LABEL,SERIAL,TYPE", path]);
+  try {
+    return parseDiskInfo(listed ? JSON.parse(listed) : null);
+  } catch {
+    return { serial: null, partitions: [] };
+  }
+}
