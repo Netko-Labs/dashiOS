@@ -1,13 +1,14 @@
 /**
  * The Terminal's overlay, one at a time: the question when a close would end
- * a running program (ConfirmSheet), else the grid's context menu, else the
- * tabs' menu under the strip's count. A question is answered before any menu.
+ * a running program (ConfirmSheet), else the grid's context menu, else a
+ * tab's own menu (tab-menu.ts), else the tabs' menu under the strip's count. A question is answered before any menu.
  */
 
 import { ConfirmSheet, MENU_SEPARATOR, PopupMenu } from "@dashi/ui";
 import type { ReactNode } from "react";
 import { closeCopy } from "../closing.ts";
 import type { Closing } from "../hooks/use-closing.ts";
+import type { TabMenu } from "../hooks/use-tab-menu.ts";
 import type { TerminalMenuActions } from "../hooks/use-terminal-menus.ts";
 import { tabLabel } from "../menus.ts";
 import type { Tabs } from "../tabs.ts";
@@ -28,6 +29,8 @@ export interface TerminalOverlayInput {
   tabsMenuAt: Point | null;
   tabs: Tabs;
   names: readonly string[];
+  /** A tab's right-click menu: open (where, its rows) or null, and what closes it. */
+  tabMenu: Pick<TabMenu, "open" | "hide">;
   onSelectTab(id: number): void;
   onCloseMenu(): void;
   onCloseTabsMenu(): void;
@@ -41,6 +44,7 @@ export function terminalOverlay({
   tabsMenuAt,
   tabs,
   names,
+  tabMenu,
   onSelectTab,
   onCloseMenu,
   onCloseTabsMenu,
@@ -76,6 +80,10 @@ export function terminalOverlay({
         ]}
       />
     );
+  }
+  if (tabMenu.open) {
+    const { at, items } = tabMenu.open;
+    return <PopupMenu testID="terminal-tab-menu" x={at.x} y={at.y} onClose={tabMenu.hide} items={items} />;
   }
   if (tabsMenuAt) {
     return (

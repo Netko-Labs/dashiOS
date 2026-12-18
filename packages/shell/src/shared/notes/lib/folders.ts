@@ -53,6 +53,10 @@ export function renameFolder(root: string, from: string, name: string): string {
   updateSidecar(root, (sidecar) => {
     sidecar.pinned = sidecar.pinned.map(rewrite);
     for (const entry of Object.values(sidecar.trash)) entry.from = rewrite(entry.from);
+    // The folder keeps its Sort By under its new name.
+    const order = sidecar.orders.folders[from];
+    delete sidecar.orders.folders[from];
+    if (order) sidecar.orders.folders[clean] = order;
   });
   return clean;
 }

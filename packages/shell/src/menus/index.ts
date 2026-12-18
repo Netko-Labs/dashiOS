@@ -1,5 +1,6 @@
 export { type BarCommand, type BarStop, barCommand, barOrder, MORE_STOP, type StopKind, sideStep, stepStop, stopOfPopover, titleStop } from "./bar-keys.ts";
 export { MenuController, useMenus } from "./controller.ts";
+export { DesktopDropdown, type DesktopVideo, desktopEntries } from "./desktop-menu.tsx";
 export { namePopoverFloor, POPOVER_NAMESPACE, popoverNeeds } from "./floor.ts";
 export { findEntry, helpCommand, openHelp, README } from "./launch.ts";
 export { appWindows, BAR_MENUS, barMenus, buildMenu, isEnabled, stepHighlight, windowMenus } from "./model.ts";
@@ -12,6 +13,7 @@ export type {
   BarInfo,
   BarMenuId,
   ControllerDeps,
+  DesktopMenuAction,
   EditCommand,
   MenuAction,
   MenuContext,

@@ -6,8 +6,8 @@
 import { type KeyInput, KeySink, Notice } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
 import type { ReactElement } from "react";
+import type { ContextMenus } from "../hooks/use-context-menus.ts";
 import type { Focus } from "../hooks/use-focus.ts";
-import type { NoteActions } from "../hooks/use-note-actions.ts";
 import { folderLabel, type NotesData } from "../hooks/use-notes-data.ts";
 import type { Overlays } from "../hooks/use-overlays.ts";
 import { type DateForm, noticeWidth } from "../layout.ts";
@@ -34,6 +34,8 @@ export interface NotesHost {
   openLink(url: string): void;
   /** Whether a field has the keyboard (the title, the body, the search): ❖⌫ is then the field's. */
   typing?: () => boolean;
+  /** Shows a note's file (`folder` false) or a folder in Files. */
+  showInFiles?(path: string, folder: boolean): void;
 }
 
 /** What the note's page says when there is no note to show; a search that found nothing is the kit's NoResults (PA-17). */
@@ -89,7 +91,7 @@ export function NotesContent({
   data,
   overlays,
   focus,
-  actions,
+  menus,
   listWidth,
   windowWidth,
   notice,
@@ -99,7 +101,7 @@ export function NotesContent({
   data: NotesData;
   overlays: Overlays;
   focus: Focus;
-  actions: NoteActions;
+  menus: ContextMenus;
   listWidth: number;
   windowWidth: number;
   notice: ReactElement | null;
@@ -121,7 +123,8 @@ export function NotesContent({
             model.setEditing(false);
             takeKeys();
           }}
-          onMenu={actions.openRowMenu}
+          onMenu={menus.openRow}
+          onListMenu={(x, y) => menus.openPlace(state.source, x, y)}
           showFolder={searchingNow || state.source.kind === "all"}
           folderLabel={folderLabel}
           now={now}
@@ -139,6 +142,8 @@ export function NotesContent({
             onSelection={(selection) => model.setSelection(selection)}
             onToggleCheck={(line) => model.toggleCheck(line)}
             onOpenLink={host.openLink}
+            onTextMenu={menus.openText}
+            bodyInput={focus.bodyInput}
             {...editingProps(model, state.editing, takeKeys)}
             follow={() => host.scroll("editor", 1_000_000)}
             onNew={() => model.newNote()}

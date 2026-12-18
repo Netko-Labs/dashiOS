@@ -84,7 +84,7 @@ export class NotificationStore {
       revision: existing ? existing.notification.revision + 1 : 0,
     };
     existing?.cancel?.();
-    this.live.set(id, { notification, cancel: null, held: false, seen: this.centerOpen || listOnly(input, this.settings) });
+    this.live.set(id, { notification, cancel: null, held: new Set(), seen: this.centerOpen || listOnly(input, this.settings) });
     this.history = recordInHistory(this.history, notification);
     this.apps = withSeen(this.apps, notification, input.appIcon);
     this.trim();
@@ -122,14 +122,14 @@ export class NotificationStore {
     return true;
   }
 
-  /** The pointer entered (`true`) or left a banner: hold its countdown, or give it a short one. */
-  hold(id: number, held: boolean): void {
+  /** The pointer entered (`true`) or left a banner, or its More menu opened or closed (`by`): hold its countdown, or once nothing holds it give it a short one. */
+  hold(id: number, held: boolean, by: "pointer" | "menu" = "pointer"): void {
     const entry = this.live.get(id);
     if (!entry) return;
-    entry.held = held;
+    entry.held = held ? new Set([...entry.held, by]) : new Set([...entry.held].filter((one) => one !== by));
     entry.cancel?.();
     entry.cancel = null;
-    if (!held && this.isCounting(entry, new Set(this.banners().map(({ id: shown }) => shown)))) {
+    if (entry.held.size === 0 && this.isCounting(entry, new Set(this.banners().map(({ id: shown }) => shown)))) {
       this.countdown(entry, HOVER_GRACE_MS);
     }
   }
@@ -174,7 +174,7 @@ export class NotificationStore {
       for (const entry of this.live.values()) {
         entry.seen = true;
         // Its banner is gone, so no pointer will ever leave it: let it count down.
-        entry.held = false;
+        entry.held = new Set();
       }
     }
     this.settle();
@@ -249,7 +249,7 @@ export class NotificationStore {
 
   /** A banner that shows, or that DND hides: either way its time is running. */
   private isCounting(entry: Live, banners: ReadonlySet<number>): boolean {
-    return !entry.held && displayTime(entry.notification) !== null && (!this.shown(entry) || banners.has(entry.notification.id));
+    return entry.held.size === 0 && displayTime(entry.notification) !== null && (!this.shown(entry) || banners.has(entry.notification.id));
   }
 
   private banners(): Notification[] {

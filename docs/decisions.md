@@ -15202,3 +15202,457 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** Per-source light timeouts follow the compositor's idle events.
   A failed card scan blocks Integrated until a scan succeeds.
 - **Undo** Clear the keyboard timeouts and choose Automatic in Graphics.
+
+### D1730. [menu-kit] A submenu is a row with `items`, one level, opened on a 200 ms rest
+
+- **Date** 2026-12-18, branch `v10/menu-kit`.
+- **Choice** `@dashi/ui`'s `MenuItem` is a command (`onPress` required) or a
+  submenu (`items`, no `onPress`: the type refuses either mix). Its row shows
+  ▸ (12, the shortcut's ink) and opens its child beside it, 3 over the
+  parent's edge, first row level with it, flipped left when the right has no
+  room: after a 200 ms rest on the row (a rest as long on another row closes
+  it, so crossing a row on the way to the child keeps it), at once on a
+  click, → or Return (its first row lit); ← or Esc closes it, the keys back on
+  its row, which stays lit meanwhile. A click in the child closes everything.
+  One level. Rows may carry `glyphColor` (a calendar's dot, `MENU_DOT`) and
+  `icon` (an app's picture at 16). The bar's dropdown shares the state
+  (`useSubmenu`) and the place (`placeSubmenu`).
+- **Why** The approved mockup (v10 menus, 7): Open Recent ▸, Pause Syncing ▸,
+  Move to ▸ and Open With ▸ need it; 200 ms and the overlap are the Mac's and
+  the mockup's.
+- **Cost** A child of a parent whose rows scroll is placed as if unscrolled;
+  no menu that scrolls has a submenu today.
+- **Undo** `packages/dashi-ui/src/submenu.tsx`, `open-menu.tsx`, `menu-place.ts`
+  `placeSubmenu`; `packages/shell/src/menus/lib/sub-dropdown.tsx`.
+
+### D1731. [menu-kit] Apps, tray apps and applets publish submenus the same way
+
+- **Date** 2026-12-18, branch `v10/menu-kit`.
+- **Choice** The app menus' row (`AppMenuItem`, `MenuItemSpec`) takes `items`:
+  a submenu's row, with an id but never selected itself; its rows share the
+  ids and the limits; one in a disabled submenu is disabled; a second level
+  refuses the whole message. A tray item's or an applet's submenu at the top
+  of its menu is nested again from the flattened rows (`extraEntries`) into a
+  row with ▸; one deeper stays a heading, indented, inside the child. Agents
+  see a submenu's items in `list_menus` and choose one as
+  "Open Recent › harbour.jpg".
+- **Why** One contract for every menu the bar draws (the brief's), without
+  changing the applets' wire (it already had submenus) or dbusmenu's parser.
+- **Cost** A tray app with submenus three deep shows the third as headings.
+- **Undo** `packages/shell/src/shared/app-menus/rows.ts` (`childRows`),
+  `menus/status-menu.ts`, `agents/desktop/menus.ts` (`nameable`).
+
+### D1732. [menu-kit] Preview's recents move into File › Open Recent
+
+- **Date** 2026-12-18, branch `v10/menu-kit`.
+- **Choice** Preview's File menu has Open Recent ▸ under Open… always: its
+  child the recent files, then a line and Clear Recents; with none, Clear
+  Recents is greyed and so the row is.
+- **Why** The mockup (7) as approved; a row that comes and goes moves Open
+  With and the rest under the pointer.
+- **Cost** None.
+- **Undo** `menuSpecs` in `packages/shell/apps/preview/lib/menus.ts`.
+
+### D1770. [notes-menus] Notes' right-click menus are the mockup's, a to g, with every place given one
+
+- **Date** 2026-12-18, branch `v10/notes-menus`.
+- **Choice** A note in the list, a deleted note, a folder, All Notes and the
+  list's empty space, Recently Deleted (its row and its list's empty space),
+  the note's text, a link and a checklist item each open the menu section 11
+  of the v10 menus mockup draws, rows, words, chords, lines and ticks as
+  drawn (`apps/notes/lib/context-menus.ts`). The default folder ("Notes")
+  gets the folder's menu with Rename Folder… and Delete Folder… dimmed, since
+  it can't be either. All Notes' New Note shows the note in All Notes; the
+  list's own makes it in the place the list shows. Sort By is dimmed in a
+  search (best match first). A right click on a row opens it, as the mockup
+  draws it chosen. The title's right click is the kit's field menu (D1702),
+  now exported from `@dashi/ui` as `useFieldMenu`.
+- **Why** The owner approved the drawing ("build notes as drawn", 18 Dec).
+- **Cost** A right click on another row leaves the note that was open (its
+  typing's Undo starts over), as a click does.
+- **Undo** `context-menus.ts`, `hooks/use-context-menus.ts`; the
+  `onContextMenu`s in `views/sidebar.tsx`, `views/rows.tsx`, `views/body.tsx`.
+
+### D1771. [notes-menus] Copy gives the words as they read; Copy as Markdown gives the source
+
+- **Date** 2026-12-18, branch `v10/notes-menus`.
+- **Choice** In the note, Copy and Cut (the text menu's rows, Edit's, ❖C and
+  ❖X) put the selected words on the clipboard as the page draws them: a
+  heading without its `#`, a link's words without its address, a box for a
+  checklist's `- [ ]`, a bullet's dot, a table's rows and a rule as typed
+  (`reading.ts` `asItReads`). Copy as Markdown gives the selection's source,
+  from its first line's marker, as D244 did for Copy; with nothing selected,
+  the whole note's file. On a note in the list it is the whole note; a
+  deleted note's Copy is its title and words as they read. Cut takes the
+  words out only once the clipboard says it has them, and only from where
+  they were. This replaces D244's Copy and Cut half; its Paste stands.
+- **Why** The mockup's caption, approved: "Copy as Markdown copies the
+  note's own text, marks and all, where Copy gives the words as they read",
+  and its Copy row shows ❖C, so the key and the row must do the same. Cut
+  before the write was the roast's third (`everyday.md`, Notes).
+- **Cost** Cut and Paste inside a note lose its marks; Copy as Markdown keeps
+  them.
+- **Undo** `lib/note-clipboard.ts` (`selected` back to `model.selectedSource`).
+
+### D1772. [notes-menus] Sort By is kept for each place in the notes' sidecar
+
+- **Date** 2026-12-18, branch `v10/notes-menus`.
+- **Choice** All Notes and each folder list their notes by Date Edited (the
+  default), Date Created or Title, pinned ones first in each; the choice is
+  kept in `.dashi-notes.json` beside the pinned notes (`orders`: `all`, and
+  `folders` by name), so another window, or the next start, lists them the
+  same. A renamed folder keeps its order. Title sorts as people read
+  numbers ("Note 2" before "Note 10"), ties by date edited.
+- **Why** The brief: remember it per folder the way Notes keeps its other
+  view state, which is the sidecar.
+- **Cost** A deleted folder's entry stays; a new folder of the same name
+  takes it.
+- **Undo** `src/shared/notes/order.ts`, `lib/sidecar.ts` (`orders`),
+  `list.ts` `visibleRows`.
+
+### D1773. [notes-menus] Moving a note and renaming a folder go on Undo; Delete All counts its notes by id
+
+- **Date** 2026-12-18, branch `v10/notes-menus`.
+- **Choice** Move to (the menus, the toolbar's Move, the Note menu) pushes
+  "Move Note" and Rename Folder… pushes "Rename Folder" on Notes' Undo, as
+  Delete Note does; Undo moves it back or gives the name back, Redo does it
+  again (`lib/filing.ts`). Delete All Recently Deleted… (the menu's, the
+  toolbar's, File's) asks with the count of the notes it names by id, and
+  deletes only those still there: one deleted after it asked stays, as Delete
+  Forever's fix did (PR #8).
+- **Why** The brief, and the roast's sixth.
+- **Cost** None.
+- **Undo** `lib/filing.ts`; `views/sheets.tsx` (`empty-trash` `ids`).
+
+### D1774. [notes-menus] A right click in a field says where in its text (mirin's `fieldMenus`)
+
+- **Date** 2026-12-18, branch `v10/notes-menus`; mirin `v10-notes-menus`.
+- **Choice** mirin's `TextInput` takes `onContextMenu`: a right press in the
+  field says the offset nearest the pointer (where a click would put the
+  caret, which stays), before any `onContextMenu` view around it. The host
+  says `fieldMenus` in its protocol line; an older one is not told of it,
+  and the right press goes to the page around the field, where Notes takes
+  the caret's place instead. Notes reads the offset to put a link's or a
+  checklist item's rows first.
+- **Why** The mockup's g: the rows depend on what is under the pointer, and
+  only the host knows which letter that is. A library gap is fixed in mirin
+  (Part A).
+- **Cost** None.
+- **Undo** mirin `crates/mirin-metal/src/selection.rs` `field_menu`,
+  `input.rs`; Dashi `views/body.tsx` `menuProps`.
+
+### D1775. [notes-menus] The text menu's small calls
+
+- **Date** 2026-12-18, branch `v10/notes-menus`.
+- **Choice** Undo and Redo say only "Undo" and "Redo", as drawn (Edit's rows
+  still name the step). Mark as Done is ticked on a done item and choosing it
+  takes the tick back, so no new words are needed. Edit Link selects the
+  address in the note, its source showing, to type over. Show in Files asks
+  Dashi's Files through `org.freedesktop.FileManager1` (`gdbus`): a note
+  chosen in its folder's window, a folder opened; without `gdbus`, the
+  folder opens with `gio`. Copy Path gives the folder's full path.
+- **Why** The mockup draws these rows without saying the rest; these keep its
+  words.
+- **Cost** None.
+- **Undo** `context-menus.ts`, `hooks/use-context-menus.ts`, `main.tsx`
+  `showInFiles`.
+
+### D1733. [menu-kit] The compositor reports a right press on the bare desktop
+
+- **Date** 2026-12-18, branch `v10/menu-kit`.
+- **Choice** A secondary press where nothing is under the pointer (no window,
+  no layer surface, no title bar or border) sends the event `desktop-press`
+  (`output`, `x`, `y`, output-local) and goes no further, its release
+  swallowed with it; the keyboard stays where it was. The shell opens the
+  desktop's menu there, on that screen's popover surface, placed at the
+  point and flipped left or up near an edge. Its rows are the mockup's (6):
+  Change Wallpaper, Edit Widgets, a line, Display Settings, a line, Show
+  Desktop, with Pause Wallpaper (Resume Wallpaper once paused) above Show
+  Desktop while the wallpaper is a video.
+- **Why** The wallpaper is the compositor's drawing and has no client, so
+  only the compositor knows the press landed on it; Rust reports, the shell
+  decides (CLAUDE.md).
+- **Cost** One event; a right press on the bare desktop no longer reaches
+  anything else (nothing took it before).
+- **Undo** `desktop_press` in `crates/dashi-comp/src/input/buttons.rs`,
+  `Event::DesktopPress`; `packages/shell/src/boot/lib/desktop-menu.tsx`.
+
+### D1734. [menu-kit] Show Desktop hides every app on screen; Edit Widgets opens the area in edit
+
+- **Date** 2026-12-18, branch `v10/menu-kit`.
+- **Choice** Dashi had no Show Desktop. The row hides each app with a window
+  on screen (`hide`, as ❖H does), and the Dock or an app's Show All brings it
+  back; it does not minimize, so nothing piles into the Dock's tray. Edit
+  Widgets opens the notification area (where the widgets live) on that
+  screen with its widgets already in edit. Pause Wallpaper holds the video
+  wallpaper on its frame until Resume, as the session's own pauses do (a
+  window over it, the lock), and is not saved: the next login plays it.
+- **Why** The smallest meaning that matches the row's words with what
+  Dashi has; hiding is undone from the Dock, which people already use.
+- **Cost** No single "put everything back" row; a second Show Desktop does
+  nothing more.
+- **Undo** `runDesktopAction` in `packages/shell/src/boot/lib/desktop-menu.tsx`;
+  `hold` in `wallpaper/live/controller.ts`.
+
+### D1735. [menu-kit] Past three actions, a notification shows two and More
+
+- **Date** 2026-12-18, branch `v10/menu-kit`.
+- **Choice** A notification with more than three action buttons (every
+  action but `default` and `inline-reply`) shows the first two and More ▾;
+  More's menu holds the rest, in the banner and in the notification area,
+  hung from the button with its right edge on the button's
+  (`moreMenuOrigin`). With three or fewer nothing changes. The menu draws a
+  line between a run of two or more actions that share their first word
+  and the actions beside it (Snooze 1 Hour, Snooze Until Tomorrow, a line,
+  Show in Calendar), since an app's actions carry no groups of their own. A
+  banner's menu is the menus' glass dropdown (230 at least), as the mockup
+  draws it: the notifications give its rows (`useMoreActions`), and the
+  menus draw it on their popover, where the stack says the button is (the
+  banner's surface is only as big as the banner); while it is open the
+  banner is held (the store's hold takes a reason: the pointer, the menu).
+  The area's is the kit's solid menu: it lies over the area's own cards in
+  the same surface, where glass blurs nothing and their words read through
+  (seen in the VM).
+  The kit's `Button` takes `menu` (a ▾ after its words) and gives a pointer
+  press's bounds to `onPress`.
+- **Why** The mockup (8) as approved: actions four to six were dropped.
+- **Cost** The line is a guess from the words: an app whose related actions
+  start differently gets no line.
+- **Undo** `packages/shell/src/notifications/lib/more.ts`,
+  `lib/area-more.tsx`, `more-actions.ts`; `menus/lib/note-more.tsx` and
+  the `banner-more` popover; `menu` in
+  `packages/dashi-ui/src/button.tsx`.
+
+### D1736. [menu-kit] The launcher's action list opens for one action too
+
+- **Date** 2026-12-18, branch `v10/menu-kit`.
+- **Choice** A right-click on a row, or ❖K, opens the row's action list in
+  place whenever it has an action, not only two or more: an answer's list
+  is Copy ↩. The field's hints still offer ❖K Actions only for two or more,
+  where the list shows more than ↩ already does.
+- **Why** The mockup (9) as approved: a right-click on an answer did
+  nothing. The hint is left alone to keep the field's room for words.
+- **Cost** None.
+- **Undo** `openActions` in `packages/shell/src/launcher/lib/use-acts.ts`.
+
+### D1750. [app-menus] A tab moved to a new window starts a new shell in its folder
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** The Terminal tab menu's Move Tab to New Window opens another
+  Terminal window whose shell starts in the tab's folder, then closes the tab
+  here. When a program runs in the tab it asks first ("Move this tab?",
+  "The new window starts a new shell, so moving it stops …").
+- **Why** Each Terminal window is its own process and a tab's dashi-term is
+  that process's child, so a live shell can't cross to another window. The
+  folder is what a tab carries that matters at a prompt; asking keeps a
+  running build from being stopped by a menu row.
+- **Cost** The scrollback stays behind with the tab that closed.
+- **Undo** `requestMoveTab` in `packages/shell/apps/terminal/lib/hooks/use-closing.ts`
+  and `moveToNewWindow` in `lib/hooks/use-tab-menu.ts`.
+
+### D1751. [app-menus] New Tab in a tab's menu is ❖T; Duplicate Tab opens beside its tab
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** The tab menu's New Tab does what ❖T does (after the tab in
+  front, in its folder), as its key hint says. Duplicate Tab starts a new
+  shell in the right-clicked tab's folder, right after that tab, and keeps the
+  name the person gave it, if any. Close Other Tabs and Close Tabs to the
+  Right are greyed when there are no such tabs and ask once, for all the tabs
+  they close, when programs run in them.
+- **Why** A row with a key hint has to be the same command as the key; the
+  difference between the two rows is then the tab the menu was opened on.
+- **Cost** On the tab in front, New Tab and Duplicate Tab start in the same
+  folder; only the place and the name differ.
+- **Undo** `packages/shell/apps/terminal/lib/tab-menu.ts`, `lib/hooks/use-tab-menu.ts`.
+
+### D1752. [app-menus] A tab's Rename is the kit's inline field in the tab's place
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** Rename turns the tab into `EditableText`'s inline look, as wide as
+  the tab, its name selected. Return names the tab (the name wins over the
+  folder or command until it is emptied: an empty name gives the tab back to
+  what runs in it); Esc keeps the name. The field's text starts at its left:
+  mirin's field aligns left or right, not centred. `TitleTab` takes an
+  `onContextMenu` for this.
+- **Why** The approved mockup has no sheet for Rename. A name typed by the
+  person should not be overwritten by the next prompt.
+- **Cost** While the field is open its text is not centred as the tab's name was.
+- **Undo** `RenameField` in `packages/shell/apps/terminal/lib/views/tab-strip.tsx`,
+  `renameTab` in `lib/tabs.ts`.
+
+### D1753. [app-menus] An event's Copy copies its words; Move to moves every time it happens
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** The event menu (day, week, month, all-day strip) picks the event
+  it opens on. Copy puts the event on the clipboard as words: its title, its
+  day and time, its place, one per line; Edit › Copy (❖C) in the menu bar does
+  the same for the picked event, so the row's key hint works. Open shows the
+  event's popover at the point the menu opened. Move to ▸ lists the calendars
+  that show (and the event's own, ticked) and moves the whole event, every
+  time it happens, with its times unchanged, as one Undo step ("Move Event").
+  Delete asks on a repeat, as the popover's Delete does.
+- **Why** Calendar has no Paste for events, so a copy is for another app (a
+  message, a note), where words are what lands. A calendar holds a whole
+  event, not one of its times, so a single occurrence can't change calendar
+  on its own (the sheet's Calendar field does the same).
+- **Cost** Copy then Paste in Calendar does not make an event; Duplicate does.
+- **Undo** `eventText` and `eventMenuItems` in
+  `packages/shell/apps/calendar/lib/event-menu.ts`; `moveEvent` in `lib/model.ts`.
+
+### D1754. [app-menus] Preview's Set as Wallpaper writes what Settings' Add a photo writes
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** A picture's Set as Wallpaper puts the file first in
+  `appearance.wallpaper.photos`, chooses it (`path`, `kind: "picture"`) in the
+  settings file, and says so in the notice; the shell's watcher changes the
+  desktop. It is greyed for what Settings refuses (not a PNG, JPEG or WebP).
+  The photo list's rule (`withPhoto`, `MAX_PHOTOS`) moved from
+  `src/wallpaper/tiles.ts` to `src/shared/settings/wallpaper-photo.ts`, which
+  both use.
+- **Why** One way to make a photo the wallpaper, so Settings › Wallpaper shows
+  it as its own afterwards; apps reach `src` only through `src/shared` (H4).
+- **Cost** A picture turned in Preview becomes the wallpaper as the file is,
+  unturned, as Settings would show it.
+- **Undo** `setPhotoWallpaper` in `packages/shell/src/shared/settings/wallpaper-photo.ts`,
+  `setWallpaper` in `packages/shell/apps/preview/lib/commands.ts`.
+
+### D1755. [app-menus] Preview's menus follow what is under the pointer
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** A right click on a PDF's pages opens the selected text's menu
+  while words are selected, else the menu of the page under the pointer (its
+  Copy Page copies that page as a picture, wherever the scroll is). Go to
+  Page… is a form sheet like Text Editor's Go to line. Search the Web opens the
+  selected words on DuckDuckGo, the launcher's own Search the Web. On a
+  picture the whole picture area (the ground around a small picture too)
+  opens the picture's menu.
+- **Why** One selection is all a PDF has, so a right click anywhere while it
+  is there means it, as in a reader; the page's menu needs no selection. The
+  launcher's search is the one search Dashi has.
+- **Cost** A person who changed the launcher's search quicklink still gets
+  DuckDuckGo here.
+- **Undo** `surfaceTarget` in `packages/shell/apps/preview/lib/views/surface.tsx`,
+  `searchUrl` in `lib/content-menu.ts`.
+
+### D1756. [app-menus] A drive's menu in Files' sidebar, the rail's too
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** A right click on a drive in Files' sidebar, full or rail, opens
+  Open · Open in New Window · Details ❖I · Copy Path · Eject. Open does what a
+  click does (mounting first). Open in New Window, Details and Copy Path are
+  off until the drive is mounted; Eject is off on a disk that can't be
+  ejected. Open in New Window runs Files again on the same host at the drive's
+  folder. Details reads the mount point from the disk when it is not in the
+  listing. A chooser's sidebar has no menu.
+- **Why** The rail hides the eject button, so the menu is the only way to eject
+  there (the roast's finding). Mounting from a menu row and then opening a
+  window is a second job for one row.
+- **Cost** Open in New Window on an unmounted drive needs a click on the drive
+  first.
+- **Undo** `volumeMenu` in `packages/shell/apps/files/lib/menus.ts`, `onMenu`
+  in `src/shared/file-browser/sidebar.tsx`.
+
+### D1757. [app-menus] Packages' rows on Installed have menus; Dashi's own add-ons can't be removed there
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** A right click on an installed app's row opens Open ❖O · Update ·
+  Show Details · Copy App ID · Remove…; on an add-on's row, Open · Settings ·
+  Show Details · Copy ID · Remove…. Update is off unless one waits. Open is
+  off for an add-on with no item in the menu bar (or one turned off),
+  Settings for one with none. Remove… is off for an add-on that comes with
+  Dashi. The mockup draws "Part of Dashi" beside that row, but the kit's menu
+  row has no field for a note, so the row only goes grey; the row's own
+  third line already says "Part of Dashi". An app installed as a package
+  has the app's menu too: its Update is off (its updates come with the
+  system's, on Updates), its ID is its desktop entry's, and Remove… is off
+  for one that is part of Dashi. One menu is open at a time, under any
+  sheet.
+- **Why** The row shows one button, so Open went missing while an update
+  waited, and Remove… was only on the page. An add-on that comes with Dashi
+  comes back with the next update, so removing it does nothing for long.
+- **Cost** Without the note, a person has to read the row to see why Remove…
+  is grey, until the kit gets a row note.
+- **Undo** `packages/shell/apps/software/lib/row-menu.ts`; `onMenu` on
+  `ItemRow`.
+
+### D1758. [app-menus] The Installer's menus never choose or erase a disk
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** A right click on a disk (one that can't be used too) opens Get
+  Info ❖I · Copy Device Path · Rescan Disks ❖R; it never chooses the disk.
+  Get Info is a sheet with the size, the device, the connection, the serial
+  number and a row for each partition, read from lsblk when it opens. ❖I
+  shows it for the chosen disk, ❖R reads the disks again (the chosen one
+  stays chosen while it is still there and free). A right click on the
+  failure's words opens Open Log · Show in Files · Copy Error · Copy Path;
+  Show in Files opens `/var/log` with `gio open`, as Preview's does. A
+  practice run writes no log, so its three log rows are off.
+- **Why** Choosing and erasing stay on the pages' buttons, where the
+  warnings are; the menu only tells disks apart and gets the error out.
+- **Cost** Show in Files opens the folder, not the log selected in it.
+- **Undo** `packages/shell/apps/installer/lib/menus.tsx`.
+
+### D1759. [app-menus] The submenu rows: Move to ▸ and Open With ▸
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** With the kit's submenus (D1730) on main, Calendar's event menu
+  gets Move to ▸ (each calendar that shows, with its colour's dot, the
+  event's own ticked; off while only one shows), and Preview's picture and
+  Files' file get Open With ▸: the type's default app first, named
+  "Name (default)", then the others by name with their icons, a line, and
+  Other…, which opens today's Open With sheet. The apps are looked for as
+  the menu opens; until they come, the child holds only Other…. Files' app
+  lookup (`appsFor` in `src/shared/files`) now marks the default and puts
+  it first, so Files' sheet starts on it too.
+- **Why** The mockup draws them so; the default first is what a person
+  means most of the time.
+- **Cost** A slow `gio mime` shows Other… alone for a moment.
+- **Undo** `openWithRows` in `apps/files/lib/menus.ts` and
+  `apps/preview/lib/content-menu.ts`; `moveToRows` in
+  `apps/calendar/lib/event-menu.ts`.
+
+### D1790. [menu-polish] A menu row's app icon is drawn as the Dock draws it
+
+- **Date** 2026-12-18, branch `v10/menu-polish`.
+- **Choice** The kit's menu row asks the window how to draw a row's `icon`
+  (`MenuIcons`, a context in `menu-row.tsx`); every first-party window
+  (`apps/kit/run.tsx`) answers with the shell's `AppIcon` at the glyph's 16,
+  so Open With's rows wear each app's icon, squircle included, in the mode
+  in use. A window that gives none draws the file with `Image`, as before.
+- **Why** The kit can't read `.dashicon` folders (they live in the shell),
+  and `Image` can't draw them, so Files' and Preview's Open With rows were
+  blank (mockups 3 and 4).
+- **Cost** A menu drawn outside a first-party window (a test, the gallery
+  without the provider) shows plain pictures only.
+- **Undo** `MenuIcons` in `packages/dashi-ui/src/menu-row.tsx` and its
+  provider in `packages/shell/apps/kit/run.tsx`.
+
+### D1791. [menu-polish] A menu row may say a detail at its right; Remove… says "Part of Dashi"
+
+- **Date** 2026-12-18, branch `v10/menu-polish`.
+- **Choice** The kit's `MenuItem` gains `detail`, drawn where a key hint
+  goes, in its ink and the label's 13; the type takes `keys` or `detail`,
+  never both. Packages' Remove… on what comes with Dashi (an add-on, or an
+  app installed as one of Dashi's packages) is off and says "Part of Dashi"
+  there; it is no longer red, as the mockup draws it.
+- **Why** Mockup 5 (D1757): a greyed-out row with no reason reads as broken.
+- **Cost** None.
+- **Undo** `removeRow` in `packages/shell/apps/software/lib/row-menu.ts`.
+
+### D1792. [menu-polish] The battery poll test checks that a stopped store reads nothing
+
+- **Date** 2026-12-18, branch `v10/menu-polish`.
+- **Choice** "On battery the network is read once a minute…" no longer ends
+  on `clock.pending()` being 0: after `stop()` it moves the clock two
+  minutes and checks that nothing was read. The test was wrong, not the
+  store: `jest.getTimerCount()` counts every fake timer in the process, and
+  Bun runs every test file in one process, so a timer an earlier file's late
+  work sets while this test's clock is fake (its real timer fires during a
+  `flush()`, which turns the real event loop) was counted as the store's.
+  Shown in a scratch test: a real `setTimeout` set before
+  `jest.useFakeTimers()` fires during `setImmediate` turns, and the timer its
+  callback sets is counted.
+- **Why** It failed once in CI and passed on rerun.
+- **Cost** None: a timer the store left running would read the network or
+  the battery within the two minutes.
+- **Undo** The test's last lines, `packages/shell/test/system-store-poll.test.ts`.

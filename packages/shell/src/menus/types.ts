@@ -63,6 +63,9 @@ export type MenuAction =
   /** An app's own row: the app is told (app-menus/). */
   | { kind: "app-item"; pid: number; id: string; personOnly?: true };
 
+/** A row of the desktop's menu (desktop-menu.tsx). */
+export type DesktopMenuAction = "wallpaper" | "widgets" | "displays" | "pause-wallpaper" | "show-desktop";
+
 /** A row; `A` is what choosing it does (the Dock's menu has its own actions). */
 export type MenuEntry<A = MenuAction> =
   | { kind: "separator" }
@@ -74,7 +77,9 @@ export type MenuEntry<A = MenuAction> =
       checked?: boolean;
       /** It destroys (an app's Move to Trash): red's ink at rest, white on the accent when lit (D1004). */
       destructive?: true;
+      /** No action: a submenu's row (Open Recent ▸), its child's rows; it can be lit while one of them can be chosen. */
       action: A | null;
+      items?: readonly MenuEntry<A>[];
     };
 
 /** What the menus are built from; read when one opens, kept while it is open. */
@@ -113,7 +118,12 @@ export type Popover =
   | { kind: "control-center"; page: ControlPage }
   /** The battery panel (battery/lib/panel.tsx), its right edge at `right` (screen pixels), or where Control Center is when null. */
   | { kind: "battery"; right: number | null }
-  | { kind: "notification-center" }
+  /** The notification area; `editing`: its widgets in edit, as Edit widgets leaves them (the desktop's menu). */
+  | { kind: "notification-center"; editing?: true }
+  /** The desktop's menu at `x`, `y` on the popover's surface (a right press on the bare wallpaper; desktop-menu.tsx), drawn by its owner. */
+  | { kind: "desktop-menu"; x: number; y: number }
+  /** A banner's More menu (notifications/banner-more.tsx): its right edge `right` from the screen's, its top at `y`. */
+  | { kind: "banner-more"; id: number; right: number; y: number }
   /** Keep Awake's menu under its bean (keepawake/panel.tsx), its right edge at `right` (screen points). */
   | { kind: "keep-awake"; right: number }
   /** The agents' panel under their mark (agents-panel/agents-panel.tsx), its right edge at `right`; `focus` is the run it opened on. */

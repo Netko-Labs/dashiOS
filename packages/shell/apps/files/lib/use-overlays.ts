@@ -10,6 +10,9 @@ import type { Answer, Conflict } from "../../../src/shared/file-browser/conflict
 import type { Operations } from "../../../src/shared/file-browser/operations.ts";
 import type { FileItem, OpenWithApp } from "../../../src/shared/files/index.ts";
 
+/** Open With's apps for the item a menu is on: null while they are looked for. */
+type Apps = { apps?: readonly OpenWithApp[] | null };
+
 export type Sheet =
   | { kind: "info"; item: FileItem }
   | { kind: "open-with"; item: FileItem; apps: OpenWithApp[] | null }
@@ -18,13 +21,13 @@ export type Sheet =
   | { kind: "conflict"; conflict: Conflict; answer: (answer: Answer) => void }
   | { kind: "peek" };
 
-export type MenuState = { x: number; y: number; kind: "item" | "background" | "actions" };
+export type MenuState = { x: number; y: number } & (({ kind: "item" } & Apps) | { kind: "background" | "actions" } | { kind: "volume"; id: string });
 
 export interface Overlays {
   sheet: Sheet | null;
   setSheet: (sheet: Sheet | null | ((now: Sheet | null) => Sheet | null)) => void;
   menu: MenuState | null;
-  setMenu: (menu: MenuState | null) => void;
+  setMenu: (menu: MenuState | null | ((now: MenuState | null) => MenuState | null)) => void;
   /** Changes each time the keyboard goes back to the listing. */
   focus: number;
   refocus: () => void;

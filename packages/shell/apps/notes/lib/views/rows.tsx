@@ -19,6 +19,8 @@ export interface NoteListProps {
   selected: string | null;
   onSelect: (id: string) => void;
   onMenu: (row: Row, x: number, y: number) => void;
+  /** A right click on the list's empty space (its gutters, its headings, below the last row). */
+  onListMenu: (x: number, y: number) => void;
   /** Show which folder each note is in (All Notes, search results). */
   showFolder: boolean;
   /** Folder names for the default folder. */
@@ -112,7 +114,7 @@ function NoteRow({
   );
 }
 
-export function NoteList({ rows, selected, onSelect, onMenu, showFolder, folderLabel, now, width }: NoteListProps) {
+export function NoteList({ rows, selected, onSelect, onMenu, onListMenu, showFolder, folderLabel, now, width }: NoteListProps) {
   const colors = useColors();
   const surface = useSurface();
   const pinned = rows.filter((row) => row.pinned);
@@ -131,6 +133,7 @@ export function NoteList({ rows, selected, onSelect, onMenu, showFolder, folderL
   return (
     <ScrollView
       testID="note-list"
+      onContextMenu={(event) => onListMenu(event.x, event.y)}
       style={{
         width,
         flexShrink: 0,

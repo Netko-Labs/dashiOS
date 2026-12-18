@@ -25,12 +25,32 @@ export function refusal(action: MenuAction | null): string | null {
   return null;
 }
 
-const listed = (entry: Item) => ({
+interface Listed {
+  label: string;
+  shortcut?: string;
+  enabled: boolean;
+  checked?: boolean;
+  /** A submenu: its rows, chosen as "Open Recent › harbour.jpg". */
+  items?: Listed[];
+}
+
+const listed = (entry: Item): Listed => ({
   label: entry.label,
-  ...(entry.keys ? { shortcut: entry.keys } : {}),
-  enabled: entry.action !== null && refusal(entry.action) === null,
+  ...(entry.keys && !entry.items ? { shortcut: entry.keys } : {}),
+  enabled: entry.items ? entry.items.some((row) => row.kind === "item" && listed(row).enabled) : entry.action !== null && refusal(entry.action) === null,
   ...(entry.checked === undefined ? {} : { checked: entry.checked }),
+  ...(entry.items ? { items: entry.items.flatMap((row) => (row.kind === "item" ? [listed(row)] : [])) } : {}),
 });
+
+/** A menu's rows an agent can name: each row, and a submenu's rows as "Submenu › Row". */
+const nameable = (entries: readonly MenuEntry[]): Item[] =>
+  entries.flatMap((entry) =>
+    entry.kind !== "item"
+      ? []
+      : entry.items
+        ? entry.items.flatMap((row) => (row.kind === "item" ? [{ ...row, label: `${entry.label} › ${row.label}` }] : []))
+        : [entry],
+  );
 
 async function target(id: number | null, ctx: RunContext): Promise<CompositorWindow | ToolResult> {
   if (id !== null) return (await named(ctx.compositor, id)) ?? noWindow(id);
@@ -66,7 +86,7 @@ export async function chooseMenuItem(id: number, menuTitle: string, label: strin
   const built = await menus.of(window);
   const menu = built.find((each) => each.title.toLowerCase() === menuTitle.toLowerCase());
   if (!menu) return toolError(`w${id} has no menu “${menuTitle}”; its menus are ${built.map((each) => `“${each.title}”`).join(", ")}.`);
-  const items = menu.entries.filter((entry): entry is Item => entry.kind === "item" && entry.label === label);
+  const items = nameable(menu.entries).filter((entry) => entry.label === label);
   if (items.length === 0) return toolError(`The ${menu.title} menu has no item “${label}”; list_menus shows its items.`);
   if (items.length > 1) return toolError(`The ${menu.title} menu has more than one “${label}”.`);
   const item = items[0] as Item;

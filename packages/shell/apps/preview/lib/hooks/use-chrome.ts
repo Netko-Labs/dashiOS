@@ -5,19 +5,22 @@
  */
 
 import { type Dispatch, type SetStateAction, useState } from "react";
+import type { ContentTarget } from "../content-menu.ts";
 import type { SheetState } from "../views/overlay.tsx";
 import { STRIP, stripWidth } from "../views/strip.tsx";
 
 export interface MenuPlace {
   x: number;
   y: number;
+  /** A right-click menu on what was clicked (content-menu.ts); none for the "…" menu. */
+  target?: ContentTarget;
 }
 
 export interface Chrome {
   sheet: SheetState;
   /** Opens a sheet, or closes it (null); a function of the sheet now up asks for a change only while it is that one. */
   setSheet: Dispatch<SetStateAction<SheetState>>;
-  /** The "…" menu, where it hangs; null when it is closed. */
+  /** The "…" menu, where it hangs, or a right-click menu at its point; null when it is closed. */
   menu: MenuPlace | null;
   setMenu(menu: MenuPlace | null): void;
   /** The page strip is showing. */

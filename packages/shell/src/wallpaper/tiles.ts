@@ -2,8 +2,7 @@
 
 import { statSync } from "node:fs";
 import { basename, extname } from "node:path";
-import { MAX_PHOTOS } from "../settings-app/sections.ts";
-import { isPhotoPath } from "../shared/settings/index.ts";
+import { isPhotoPath, withPhoto } from "../shared/settings/index.ts";
 import { BUNDLED, bundledPath, DEFAULT_WALLPAPER, loopPath, selectedRef, stillPath, WALLPAPER_DIR, type WallpaperChoice } from "./catalog.ts";
 import { isVideoPath, MAX_VIDEOS, resolveLive } from "./live/choice.ts";
 
@@ -64,11 +63,6 @@ export function inUse(choice: WallpaperChoice, dir: string = WALLPAPER_DIR): InU
     line: animated ? "Yuzu · Live" : "Yuzu · Static",
     file: animated ? loopPath(ref, dir) : bundledPath(ref, dir),
   };
-}
-
-/** `photos` with `path` first, once, and no more than the file keeps. */
-export function withPhoto(photos: readonly string[], path: string): string[] {
-  return [path, ...photos.filter((photo) => photo !== path)].slice(0, MAX_PHOTOS);
 }
 
 /** `videos` with `path` first, once, and no more than the file keeps. */

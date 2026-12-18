@@ -4,7 +4,7 @@
  * to the files that says why in the window when it fails.
  */
 
-import type { Note, NotesStore } from "../../../src/shared/notes/index.ts";
+import { type Note, type NotesStore, noteOrders } from "../../../src/shared/notes/index.ts";
 import { plainError } from "./errors.ts";
 import { type Row, visibleRows } from "./list.ts";
 import type { NotesState } from "./state.ts";
@@ -14,6 +14,7 @@ export abstract class NotesBase {
     notes: [],
     folders: [],
     deleted: [],
+    orders: { folders: {} },
     source: { kind: "all" },
     query: "",
     selected: null,
@@ -37,7 +38,7 @@ export abstract class NotesBase {
   getSnapshot = (): NotesState => this.state;
 
   rows(): Row[] {
-    return visibleRows(this.state.notes, this.state.deleted, this.state.source, this.state.query);
+    return visibleRows(this.state.notes, this.state.deleted, this.state.source, this.state.query, this.state.orders);
   }
 
   // Internals
@@ -68,7 +69,7 @@ export abstract class NotesBase {
   protected refresh(): void {
     try {
       const { notes, folders, deleted } = this.store.scan();
-      this.set({ notes, folders, deleted });
+      this.set({ notes, folders, deleted, orders: noteOrders(this.store.root) });
     } catch (error) {
       this.set({ error: plainError(error, "read") });
     }

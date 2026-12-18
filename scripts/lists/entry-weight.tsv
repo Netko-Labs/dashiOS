@@ -114,6 +114,7 @@ packages/shell/apps/installer/main.tsx	packages/shell/src/shared/apps
 packages/shell/apps/installer/main.tsx	packages/shell/src/shared/cards
 packages/shell/apps/installer/main.tsx	packages/shell/src/shared/clipboard
 packages/shell/apps/installer/main.tsx	packages/shell/src/shared/control-center
+packages/shell/apps/installer/main.tsx	packages/shell/src/shared/file-browser
 packages/shell/apps/installer/main.tsx	packages/shell/src/shared/files
 packages/shell/apps/installer/main.tsx	packages/shell/src/shared/icons
 packages/shell/apps/installer/main.tsx	packages/shell/src/shared/io
@@ -165,6 +166,7 @@ packages/shell/apps/preview/main.tsx	packages/shell/src/shared/locale
 packages/shell/apps/preview/main.tsx	packages/shell/src/shared/metal
 packages/shell/apps/preview/main.tsx	packages/shell/src/shared/portal
 packages/shell/apps/preview/main.tsx	packages/shell/src/shared/portal-host
+packages/shell/apps/preview/main.tsx	packages/shell/src/shared/settings
 packages/shell/apps/software/main.tsx	packages/shell/apps/kit
 packages/shell/apps/software/main.tsx	packages/shell/apps/software
 packages/shell/apps/software/main.tsx	packages/shell/src/shared/app-menus

@@ -18,8 +18,8 @@
  */
 
 import { Button, EmptyState, NoResults, SPACE, useColors, useSurface } from "@dashi/ui";
-import { ScrollView, View } from "@mirinjs/metal";
-import { useEffect, useRef, useState } from "react";
+import { ScrollView, type TextInputHandle, View } from "@mirinjs/metal";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { daysLeft, editedLine, KEEP_DAYS, untitled } from "../../../../src/shared/notes/index.ts";
 import type { Selection } from "../format.ts";
 import { NOTE } from "../glyphs.ts";
@@ -58,6 +58,10 @@ export interface EditorProps {
   onToggleCheck: (line: number) => void;
   /** ❖-click on a link. */
   onOpenLink: (url: string) => void;
+  /** A right click in the body's text: the source offset under the pointer (null when the host doesn't say). */
+  onTextMenu?: (at: number | null, x: number, y: number) => void;
+  /** Receives the body's field. */
+  bodyInput?: RefObject<TextInputHandle | null>;
   /** Esc in a field: give the keyboard back to the list. */
   onLeave: () => void;
   /** After text was added at the end: scroll the view to its end. */
@@ -239,6 +243,8 @@ export function Editor(props: EditorProps) {
           onMeasured={() => {
             if (following.current) followEnd();
           }}
+          {...(props.onTextMenu ? { onMenu: props.onTextMenu } : {})}
+          {...(props.bodyInput ? { inputRef: props.bodyInput } : {})}
         />
       </View>
     </ScrollView>

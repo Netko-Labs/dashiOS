@@ -36,7 +36,7 @@ test("every page title is sentence case, with curly apostrophes", () => {
 
 test("the disks are one list of options: the arrows choose, and a disk that can't be used isn't one", async () => {
   const chosen: string[] = [];
-  const view = await mount(<DiskList disks={DISKS} chosen="/dev/nvme0n1" onChoose={(path) => chosen.push(path)} />);
+  const view = await mount(<DiskList disks={DISKS} chosen="/dev/nvme0n1" onChoose={(path) => chosen.push(path)} onMenu={() => {}} />);
   const tree = view.tree();
   expect(tree).toContain('"role":"listbox"');
   expect(tree).toContain('"selectsOnFocus":true');

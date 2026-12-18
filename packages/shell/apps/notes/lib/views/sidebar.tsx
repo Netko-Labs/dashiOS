@@ -25,6 +25,7 @@ export function Sidebar({
   onSource,
   onNewFolder,
   onFolderMenu,
+  onPlaceMenu,
   rail = false,
 }: {
   folders: readonly string[];
@@ -33,11 +34,13 @@ export function Sidebar({
   onSource: (source: Source) => void;
   onNewFolder: () => void;
   onFolderMenu: (name: string, x: number, y: number) => void;
+  /** All Notes' menu, or Recently Deleted's. */
+  onPlaceMenu: (place: Source, x: number, y: number) => void;
   /** Only the glyphs, each named by its tooltip. */
   rail?: boolean;
 }) {
-  const folder = (name: string, label: string, menu: boolean) => (
-    <View key={`folder:${name}`} testID={`folder-row:${name || "default"}`} onContextMenu={menu ? (event) => onFolderMenu(name, event.x, event.y) : undefined}>
+  const folder = (name: string, label: string) => (
+    <View key={`folder:${name}`} testID={`folder-row:${name || "default"}`} onContextMenu={(event) => onFolderMenu(name, event.x, event.y)}>
       <SidebarItem
         testID={`folder:${name || "default"}`}
         label={label}
@@ -52,30 +55,34 @@ export function Sidebar({
   return (
     <>
       <SidebarSection>
-        <SidebarItem
-          testID="source:all"
-          label="All Notes"
-          glyph={NOTES}
-          badge={String(counts.all)}
-          selected={source.kind === "all"}
-          onPress={() => onSource({ kind: "all" })}
-          rail={rail}
-        />
+        <View testID="source-row:all" onContextMenu={(event) => onPlaceMenu({ kind: "all" }, event.x, event.y)}>
+          <SidebarItem
+            testID="source:all"
+            label="All Notes"
+            glyph={NOTES}
+            badge={String(counts.all)}
+            selected={source.kind === "all"}
+            onPress={() => onSource({ kind: "all" })}
+            rail={rail}
+          />
+        </View>
       </SidebarSection>
       <SidebarSection {...(rail ? {} : { title: "Folders" })}>
-        {folder("", DEFAULT_FOLDER_NAME, false)}
-        {folders.map((name) => folder(name, name, true))}
+        {folder("", DEFAULT_FOLDER_NAME)}
+        {folders.map((name) => folder(name, name))}
       </SidebarSection>
       <View style={{ flex: 1 }} />
-      <SidebarItem
-        testID="source:trash"
-        label="Recently Deleted"
-        glyph={TRASH}
-        badge={counts.deleted > 0 ? String(counts.deleted) : undefined}
-        selected={source.kind === "trash"}
-        onPress={() => onSource({ kind: "trash" })}
-        rail={rail}
-      />
+      <View testID="source-row:trash" onContextMenu={(event) => onPlaceMenu({ kind: "trash" }, event.x, event.y)}>
+        <SidebarItem
+          testID="source:trash"
+          label="Recently Deleted"
+          glyph={TRASH}
+          badge={counts.deleted > 0 ? String(counts.deleted) : undefined}
+          selected={source.kind === "trash"}
+          onPress={() => onSource({ kind: "trash" })}
+          rail={rail}
+        />
+      </View>
       {/* New folder is a place to go to make one: a row like the others, never chosen. */}
       <SidebarItem testID="new-folder" label="New folder" glyph={FOLDER_PLUS} selected={false} onPress={onNewFolder} rail={rail} />
     </>

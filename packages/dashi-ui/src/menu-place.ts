@@ -35,6 +35,9 @@ export const MENU = {
   /** A row's leading glyph (a right-click menu's, the frames'): its 16 column and the 15 glyph in it. */
   glyph: 16,
   glyphSize: 15,
+  /** A submenu row's ▸ (the mockup's 12), and how far a child menu overlaps its parent's edge (3). */
+  submenuMark: 12,
+  submenuOverlap: 3,
   /** The card's corners and a row's: the Mochi frames' 12 and 7 (D1005). */
   radius: RADIUS.menu,
   rowRadius: RADIUS.control,
@@ -113,6 +116,24 @@ export function placeMenu(at: { x: number; y: number }, size: Size, room: Size, 
   const from = (side: "right" | "bottom") =>
     place({ anchor: { x: at.x, y: at.y, width: 0, height: 0 }, size, room, side, align: "start", offset: 0, margin: MENU.margin, flip });
   return { x: from("right").x, y: from("bottom").y };
+}
+
+/**
+ * Where a submenu's child goes: beside its parent, `submenuOverlap` over the
+ * parent's edge, its first row level with the row that opened it (`rowY`, that
+ * row's top below the parent's: `rowTop`); on the left when it would run off
+ * the right of `room`, and slid back inside when it fits on neither side, or
+ * runs off the bottom (0 room: not known yet, as it is).
+ */
+export function placeSubmenu(parent: { x: number; y: number; width: number }, rowY: number, size: Size, room: Size): { x: number; y: number } {
+  const right = parent.x + parent.width - MENU.submenuOverlap;
+  const left = parent.x - size.width + MENU.submenuOverlap;
+  const top = parent.y + rowY - (MENU.padding + MENU.edge);
+  if (room.width <= 0 || room.height <= 0) return { x: right, y: top };
+  const fitsRight = right + size.width <= room.width - MENU.margin;
+  const x = fitsRight ? right : left >= MENU.margin ? left : Math.max(MENU.margin, room.width - MENU.margin - size.width);
+  const y = Math.max(MENU.margin, Math.min(top, room.height - MENU.margin - size.height));
+  return { x, y };
 }
 
 /**
