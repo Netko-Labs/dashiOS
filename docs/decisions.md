@@ -15463,3 +15463,29 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   `television/lib/app-touch.ts`. The lasting form, if more apps want it, is
   a request on `dashi-chrome-v1` kept per window and reported in the window
   list, which mirin, dashi-comp and the shell change together.
+
+### D1725. [smart-display] Toasti is on the TV's home from a checkout for now, not from a package
+
+- **Date** 2026-12-18, branch `spin/smart-display`. The owner asked for a
+  Toasti a remote works; its TV layout is on `feat/tv` of
+  `Netko-Labs/dashi-browser`, and its alpha runs from source.
+- **Choice** No RPM of Dashi's ships Toasti or its desktop entry yet. In the
+  VM a checkout was copied to `~/toasti` and an entry
+  `~/.local/share/applications/dev.netko.toasti.desktop` written by hand
+  (`Exec` runs the checkout's `bin/toasti --stub` with Dashi's Bun and Metal
+  host, `Icon` its own SVG under `~/.local/share/icons/hicolor`). The home
+  lists it like any app, and Toasti says what touch is for (D1724): no
+  pointer on its own screens, one on a page.
+- **Why** A package needs the arm64 Chromium, still building, and a place in
+  the spin that the owner has not chosen (in `dashi-tv`, or a package of
+  Toasti's own). The entry by hand shows the home, the ring and the socket
+  work with it today.
+- **Cost** Nothing to install on the Mac yet. The home reads the entries
+  when the shell starts, so one added by hand shows after the next start.
+  Seen with it in the VM and still open: a window Dashi frames keeps its
+  border for resizing when it fills a TV's screen, so the remote's pointer
+  finds a resize cursor at the screen's edges and a press there starts a
+  resize, not a click; and the TV's shell does not answer an app's request for
+  full screen (D1708 meant an app's own full screen to stay the app's).
+  Both want a call on what a TV does with them.
+- **Undo** Remove the entry, the icon and `~/toasti` from the VM.
