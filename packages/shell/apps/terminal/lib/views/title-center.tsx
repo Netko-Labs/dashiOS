@@ -16,17 +16,15 @@ export interface TitleCenterInput {
   onClose(id: number): void;
   /** The count's press: the strip's menu, under it. */
   onMore(at: Bounds): void;
+  /** A right click on tab `id`: its menu, there. */
+  onTabMenu(id: number, at: { x: number; y: number }): void;
+  /** The tab whose name is a field now, and what its field does. */
+  renaming: number | null;
+  onRename(id: number, name: string): void;
+  onRenameEnd(): void;
 }
 
-export function titleCenter({ tabs, names, onSelect, onClose, onMore }: TitleCenterInput): ReactNode {
+export function titleCenter({ tabs, names, ...strip }: TitleCenterInput): ReactNode {
   if (tabs.list.length <= 1) return undefined;
-  return (
-    <TabStrip
-      tabs={tabs.list.map((tab, index) => ({ id: tab.id, name: names[index] ?? "Terminal", rang: tab.rang }))}
-      active={tabs.active}
-      onSelect={onSelect}
-      onClose={onClose}
-      onMore={onMore}
-    />
-  );
+  return <TabStrip tabs={tabs.list.map((tab, index) => ({ id: tab.id, name: names[index] ?? "Terminal", rang: tab.rang }))} active={tabs.active} {...strip} />;
 }

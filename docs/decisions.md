@@ -14953,3 +14953,48 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   rows added or taken away) and every row does what it says.
 - **Cost** Sorted by Kind in a search, no column header shows the arrow.
 - **Undo** `sortColumns` in `packages/shell/src/shared/file-browser/lib/sort.ts`.
+
+### D1750. [app-menus] A tab moved to a new window starts a new shell in its folder
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** The Terminal tab menu's Move Tab to New Window opens another
+  Terminal window whose shell starts in the tab's folder, then closes the tab
+  here. When a program runs in the tab it asks first ("Move this tab?",
+  "The new window starts a new shell, so moving it stops …").
+- **Why** Each Terminal window is its own process and a tab's dashi-term is
+  that process's child, so a live shell can't cross to another window. The
+  folder is what a tab carries that matters at a prompt; asking keeps a
+  running build from being stopped by a menu row.
+- **Cost** The scrollback stays behind with the tab that closed.
+- **Undo** `requestMoveTab` in `packages/shell/apps/terminal/lib/hooks/use-closing.ts`
+  and `moveToNewWindow` in `lib/hooks/use-tab-menu.ts`.
+
+### D1751. [app-menus] New Tab in a tab's menu is ❖T; Duplicate Tab opens beside its tab
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** The tab menu's New Tab does what ❖T does (after the tab in
+  front, in its folder), as its key hint says. Duplicate Tab starts a new
+  shell in the right-clicked tab's folder, right after that tab, and keeps the
+  name the person gave it, if any. Close Other Tabs and Close Tabs to the
+  Right are greyed when there are no such tabs and ask once, for all the tabs
+  they close, when programs run in them.
+- **Why** A row with a key hint has to be the same command as the key; the
+  difference between the two rows is then the tab the menu was opened on.
+- **Cost** On the tab in front, New Tab and Duplicate Tab start in the same
+  folder; only the place and the name differ.
+- **Undo** `packages/shell/apps/terminal/lib/tab-menu.ts`, `lib/hooks/use-tab-menu.ts`.
+
+### D1752. [app-menus] A tab's Rename is the kit's inline field in the tab's place
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** Rename turns the tab into `EditableText`'s inline look, as wide as
+  the tab, its name selected. Return names the tab (the name wins over the
+  folder or command until it is emptied: an empty name gives the tab back to
+  what runs in it); Esc keeps the name. The field's text starts at its left:
+  mirin's field aligns left or right, not centred. `TitleTab` takes an
+  `onContextMenu` for this.
+- **Why** The approved mockup has no sheet for Rename. A name typed by the
+  person should not be overwritten by the next prompt.
+- **Cost** While the field is open its text is not centred as the tab's name was.
+- **Undo** `RenameField` in `packages/shell/apps/terminal/lib/views/tab-strip.tsx`,
+  `renameTab` in `lib/tabs.ts`.

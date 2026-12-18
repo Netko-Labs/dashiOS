@@ -1,5 +1,22 @@
 import { expect, test } from "bun:test";
-import { activeTab, addTab, closeTab, NO_TABS, newTab, ring, selectTab, showIndex, stepTab, type Tabs, updateTab } from "../apps/terminal/lib/tabs.ts";
+import type { MenuItem } from "@dashi/ui";
+import { tabMenuItems } from "../apps/terminal/lib/tab-menu.ts";
+import {
+  activeTab,
+  addTab,
+  closeTab,
+  NO_TABS,
+  newTab,
+  otherTabs,
+  renameTab,
+  ring,
+  selectTab,
+  showIndex,
+  stepTab,
+  type Tabs,
+  tabsRight,
+  updateTab,
+} from "../apps/terminal/lib/tabs.ts";
 
 const ids = (tabs: Tabs): number[] => tabs.list.map((tab) => tab.id);
 const three = (): Tabs => addTab(addTab(addTab(NO_TABS, newTab(1)), newTab(2)), newTab(3));
@@ -48,4 +65,46 @@ test("the bell marks a tab behind the front one, until it comes forward", () => 
   expect(ring(rang, 1)).toBe(rang);
   expect(selectTab(rang, 1).list[0]?.rang).toBe(false);
   expect(stepTab(rang, 1).list[0]?.rang).toBe(false);
+});
+
+test("a tab's menu: a duplicate opens beside its tab, Rename names it until emptied, and the closing rows count the right tabs", () => {
+  const tabs = selectTab(three(), 3);
+  expect(ids(addTab(tabs, newTab(4), 1))).toEqual([1, 4, 2, 3]);
+  const named = renameTab(tabs, 2, "  build  ");
+  expect(named.list[1]?.name).toBe("build");
+  expect(renameTab(named, 2, " ").list[1]?.name).toBeNull();
+  expect(otherTabs(tabs, 2)).toEqual([1, 3]);
+  expect(tabsRight(tabs, 2)).toEqual([3]);
+  expect(tabsRight(tabs, 3)).toEqual([]);
+  expect(otherTabs(tabs, 9)).toEqual([]);
+});
+
+test("the tab menu's rows, as approved: Close Other Tabs and Close Tabs to the Right only when there are such tabs", () => {
+  const ran: string[] = [];
+  const actions = {
+    newTab: () => ran.push("new"),
+    duplicate: (id: number) => ran.push(`duplicate ${id}`),
+    rename: (id: number) => ran.push(`rename ${id}`),
+    moveToNewWindow: (id: number) => ran.push(`move ${id}`),
+    close: (id: number) => ran.push(`close ${id}`),
+    closeOthers: (id: number) => ran.push(`others ${id}`),
+    closeRight: (id: number) => ran.push(`right ${id}`),
+  };
+  const items = tabMenuItems(three(), 3, actions);
+  const rows = items.filter((item): item is MenuItem => item.type !== "separator");
+  expect(items.map((item) => (item.type === "separator" ? "-" : item.label))).toEqual([
+    "New Tab",
+    "Duplicate Tab",
+    "Rename",
+    "-",
+    "Move Tab to New Window",
+    "-",
+    "Close Tab",
+    "Close Other Tabs",
+    "Close Tabs to the Right",
+  ]);
+  expect(rows.find((row) => row.label === "Close Tabs to the Right")?.disabled).toBe(true);
+  expect(rows.find((row) => row.label === "Close Other Tabs")?.disabled).toBe(false);
+  for (const row of rows) if (!row.disabled) row.onPress();
+  expect(ran).toEqual(["new", "duplicate 3", "rename 3", "move 3", "close 3", "others 3"]);
 });

@@ -6,10 +6,12 @@
  * tab behind. The group sits centred in the row; each tab keeps a least
  * width, and the ones that don't fit fold into a count after the last shown
  * ("+3", strip-fit.ts, `TitleTabMore`) whose menu lists every tab. The one
- * in front always shows, so a narrow window keeps its name.
+ * in front always shows, so a narrow window keeps its name. A right click
+ * on a tab opens its menu; its Rename turns the tab's name into a field in
+ * the same place (no sheet): Return names the tab, Esc keeps the name.
  */
 
-import { TitleTab, TitleTabMore } from "@dashi/ui";
+import { EditableText, TITLE_TAB, TitleTab, TitleTabMore } from "@dashi/ui";
 import { type Bounds, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { fitTabs, MORE_WIDTH, TAB_GAP, TAB_MAX } from "../strip-fit.ts";
@@ -28,9 +30,38 @@ export interface TabStripProps {
   onClose(id: number): void;
   /** The count was pressed: the menu of every tab, under it (`at`, its bounds in the window). */
   onMore(at: Bounds): void;
+  /** A right click on tab `id`, at that point in the window. */
+  onTabMenu(id: number, at: { x: number; y: number }): void;
+  /** The tab whose name is a field (Rename), or null. */
+  renaming: number | null;
+  onRename(id: number, name: string): void;
+  onRenameEnd(): void;
 }
 
-export function TabStrip({ tabs, active, onSelect, onClose, onMore }: TabStripProps) {
+/** A tab's name being edited where the tab is: the kit's inline field, as wide as the tab. */
+function RenameField({ tab, onRename, onRenameEnd }: { tab: StripTab } & Pick<TabStripProps, "onRename" | "onRenameEnd">) {
+  const [text, setText] = useState(tab.name);
+  return (
+    <View style={{ flex: 1, minWidth: 0, maxWidth: TAB_MAX, height: TITLE_TAB.height, justifyContent: "center" }}>
+      <EditableText
+        testID={`terminal-tab-rename:${tab.id}`}
+        look="inline"
+        value={text}
+        autoFocus
+        selection={{ start: 0, end: tab.name.length }}
+        accessibilityLabel={`Rename “${tab.name}”`}
+        onChangeText={setText}
+        onSubmitEditing={(typed) => onRename(tab.id, typed)}
+        onKeyPress={(key) => {
+          if (key === "Escape") onRenameEnd();
+        }}
+        style={{ width: "100%" }}
+      />
+    </View>
+  );
+}
+
+export function TabStrip({ tabs, active, onSelect, onClose, onMore, onTabMenu, renaming, onRename, onRenameEnd }: TabStripProps) {
   const [strip, setStrip] = useState<Bounds | null>(null);
   const fit = fitTabs(
     tabs.length,
@@ -47,18 +78,23 @@ export function TabStrip({ tabs, active, onSelect, onClose, onMore }: TabStripPr
       }
       style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: TAB_GAP }}
     >
-      {shown.map((tab, at) => (
-        <TitleTab
-          key={tab.id}
-          testID={`terminal-tab-${fit.start + at}`}
-          label={tab.name}
-          front={tab.id === active}
-          rang={tab.rang}
-          maxWidth={TAB_MAX}
-          onPress={() => onSelect(tab.id)}
-          onClose={() => onClose(tab.id)}
-        />
-      ))}
+      {shown.map((tab, at) =>
+        tab.id === renaming ? (
+          <RenameField key={tab.id} tab={tab} onRename={onRename} onRenameEnd={onRenameEnd} />
+        ) : (
+          <TitleTab
+            key={tab.id}
+            testID={`terminal-tab-${fit.start + at}`}
+            label={tab.name}
+            front={tab.id === active}
+            rang={tab.rang}
+            maxWidth={TAB_MAX}
+            onPress={() => onSelect(tab.id)}
+            onClose={() => onClose(tab.id)}
+            onContextMenu={(point) => onTabMenu(tab.id, point)}
+          />
+        ),
+      )}
       {fit.hidden > 0 && (
         <TitleTabMore
           testID="terminal-tabs-more"

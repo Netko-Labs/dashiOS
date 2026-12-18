@@ -20,8 +20,8 @@ export interface Sessions {
   store: ScreenStore;
   engine(id: number): Engine | undefined;
   engines(): Engine[];
-  /** A new tab after the one in front, its shell in `folder` (home when null), or `command` in place of the shell. */
-  open(folder: string | null, command?: readonly string[] | null): void;
+  /** A new tab after the one in front (or tab `after`), its shell in `folder` (home when null), or `command` in place of the shell; its id. */
+  open(folder: string | null, command?: readonly string[] | null, after?: number): number | null;
   /** Start tab `id`'s shell again after its engine went away. */
   restart(id: number, folder: string | null): void;
   /** Hang up tab `id` and close it. */
@@ -111,11 +111,12 @@ export function useSessions(options: SessionsOptions): Sessions {
     size,
     engine: (id) => engines.current.get(id),
     engines: () => [...engines.current.values()],
-    open(folder, command = null) {
+    open(folder, command, after) {
       const id = nextId.current;
-      if (!launch(id, folder, command)) return;
+      if (!launch(id, folder, command ?? null)) return null;
       nextId.current += 1;
-      latest.current.setTabs((tabs) => addTab(tabs, newTab(id)));
+      latest.current.setTabs((tabs) => addTab(tabs, newTab(id), after ?? tabs.active));
+      return id;
     },
     restart(id, folder) {
       if (engines.current.has(id) || !launch(id, folder)) return;

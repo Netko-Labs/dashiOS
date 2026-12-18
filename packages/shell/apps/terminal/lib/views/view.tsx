@@ -23,6 +23,7 @@ import type { Clipboard } from "../../../kit/index.ts";
 import type { Engine } from "../engine.ts";
 import { useClosing } from "../hooks/use-closing.ts";
 import { useGridSize } from "../hooks/use-grid-size.ts";
+import { useTabMenu } from "../hooks/use-tab-menu.ts";
 import { useTabSessions } from "../hooks/use-tab-sessions.ts";
 import { useTerminalMenus } from "../hooks/use-terminal-menus.ts";
 import { useWindowLifecycle } from "../hooks/use-window-lifecycle.ts";
@@ -120,9 +121,10 @@ function Terminal({
   const selected = useScreenPart(sessions.store, front?.id ?? -1, (screen) => screen.selected);
   const closing = useClosing({ sessions, onExit, refocus });
   const grid = useGridSize({ sessions, firstFolder, firstCommand, fontSize });
-  const names = tabs.list.map((tab) => tabName(tab.naming, home));
-  const windowTitle = front ? tabName(front.naming, home) : "Terminal";
+  const names = tabs.list.map((tab) => tabName(tab.naming, home, tab.name));
+  const windowTitle = front ? tabName(front.naming, home, front.name) : "Terminal";
   useWindowLifecycle({ sessions, palette, tabs, onExit, title: windowTitle, setWindowTitle });
+  const tabMenu = useTabMenu({ tabs, setTabs, sessions, closing, here, newWindow, refocus });
   const actions = useTerminalMenus({ clipboard, selected, tabs, names, front, fontSize, setFontSize, setTabs, engine, here, sessions, newWindow, closing });
 
   /** Return in a lost tab, or the notice's Restart: its shell again, where it was, and the grid takes the keyboard. */
@@ -144,6 +146,8 @@ function Terminal({
         tabsMenuAt,
         tabs,
         names,
+        tabMenu: tabMenu.open,
+        onCloseTabMenu: tabMenu.hide,
         onSelectTab: selectTabId,
         onCloseMenu: closeMenu,
         onCloseTabsMenu: closeTabsMenu,
@@ -154,6 +158,10 @@ function Terminal({
         onSelect: selectTabId,
         onClose: closing.requestCloseTab,
         onMore: (at) => setTabsMenuAt({ x: at.x, y: at.y + at.height + SPACE.xs }),
+        onTabMenu: tabMenu.show,
+        renaming: tabMenu.renaming,
+        onRename: tabMenu.rename,
+        onRenameEnd: tabMenu.endRename,
       })}
       toolbar={<ToolbarButton testID="terminal-tab-new" glyph={PLUS} tooltip="New tab" onPress={() => sessions.open(here())} />}
       notice={front?.lost ? <LostNotice onRestart={restart} /> : undefined}

@@ -15,6 +15,8 @@ export interface Tab {
   rang: boolean;
   /** Its engine went away without the shell exiting: the grid says so and Return starts another. */
   lost: boolean;
+  /** The name the person gave it (the tab's Rename); null while it is named by what runs in it. */
+  name: string | null;
 }
 
 export interface Tabs {
@@ -26,12 +28,12 @@ export interface Tabs {
 export const NO_TABS: Tabs = { list: [], active: -1 };
 
 export function newTab(id: number): Tab {
-  return { id, naming: UNNAMED, rang: false, lost: false };
+  return { id, naming: UNNAMED, rang: false, lost: false, name: null };
 }
 
-/** `tab` opened just after the one in front, and brought to the front. */
-export function addTab(tabs: Tabs, tab: Tab): Tabs {
-  const at = tabs.list.findIndex((each) => each.id === tabs.active);
+/** `tab` opened just after the one in front (or tab `after`, a duplicate's), and brought to the front. */
+export function addTab(tabs: Tabs, tab: Tab, after: number = tabs.active): Tabs {
+  const at = tabs.list.findIndex((each) => each.id === after);
   const list = [...tabs.list];
   list.splice(at < 0 ? list.length : at + 1, 0, tab);
   return { list, active: tab.id };
@@ -94,4 +96,21 @@ export function ring(tabs: Tabs, id: number): Tabs {
 
 export function activeTab(tabs: Tabs): Tab | undefined {
   return tabs.list.find((tab) => tab.id === tabs.active);
+}
+
+/** Tab `id` named `name` by the person; an empty name gives it back to what runs in it. */
+export function renameTab(tabs: Tabs, id: number, name: string): Tabs {
+  const given = name.trim() || null;
+  return updateTab(tabs, id, (tab) => (tab.name === given ? tab : { ...tab, name: given }));
+}
+
+/** The tabs a tab's Close Other Tabs closes: every one but `id`. */
+export function otherTabs(tabs: Tabs, id: number): number[] {
+  return tabs.list.some((tab) => tab.id === id) ? tabs.list.filter((tab) => tab.id !== id).map((tab) => tab.id) : [];
+}
+
+/** The tabs its Close Tabs to the Right closes: the ones after `id`. */
+export function tabsRight(tabs: Tabs, id: number): number[] {
+  const at = tabs.list.findIndex((tab) => tab.id === id);
+  return at < 0 ? [] : tabs.list.slice(at + 1).map((tab) => tab.id);
 }
