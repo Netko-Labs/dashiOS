@@ -15131,8 +15131,11 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   Settings for one with none. Remove… is off for an add-on that comes with
   Dashi. The mockup draws "Part of Dashi" beside that row, but the kit's menu
   row has no field for a note, so the row only goes grey; the row's own
-  third line already says "Part of Dashi". One menu is open at a time,
-  under any sheet.
+  third line already says "Part of Dashi". An app installed as a package
+  has the app's menu too: its Update is off (its updates come with the
+  system's, on Updates), its ID is its desktop entry's, and Remove… is off
+  for one that is part of Dashi. One menu is open at a time, under any
+  sheet.
 - **Why** The row shows one button, so Open went missing while an update
   waited, and Remove… was only on the page. An add-on that comes with Dashi
   comes back with the next update, so removing it does nothing for long.

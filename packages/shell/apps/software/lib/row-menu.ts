@@ -6,7 +6,7 @@
 import type { InstalledApplet } from "@dashi/applet";
 import { MENU_SEPARATOR, type MenuEntry } from "@dashi/ui";
 import { useSyncExternalStore } from "react";
-import type { InstalledApp } from "../../../src/shared/software/index.ts";
+import type { CatalogEntry, InstalledApp, Offer } from "../../../src/shared/software/index.ts";
 import type { AppState } from "./model.ts";
 import type { Actions } from "./parts.tsx";
 
@@ -84,5 +84,22 @@ export function addOnMenuItems(
     { label: "Copy ID", onPress: () => copy(id) },
     MENU_SEPARATOR,
     { label: "Remove…", onPress: () => actions.removeApplet(applet), destructive: true, disabled: applet.record.firstParty === true },
+  ];
+}
+
+/**
+ * An app installed as a package: the app's menu, from the package's side. Its updates come with the system's
+ * (Updates), so Update is off here; one that is part of Dashi can't be removed. Its ID is its desktop entry's.
+ */
+export function packageMenuItems(entry: CatalogEntry, offer: Offer, dashi: boolean, actions: Actions, copy: (text: string) => void): MenuEntry[] {
+  const id = entry.desktopId?.replace(/\.desktop$/, "") ?? null;
+  return [
+    { label: "Open", keys: "❖O", onPress: () => actions.openPackage(entry), disabled: entry.desktopId === null },
+    { label: "Update", onPress: () => {}, disabled: true },
+    MENU_SEPARATOR,
+    { label: "Show Details", onPress: () => actions.openEntry(entry.key, offer.source) },
+    { label: "Copy App ID", onPress: () => id && copy(id), disabled: id === null },
+    MENU_SEPARATOR,
+    { label: "Remove…", onPress: () => actions.removePackage(entry, offer), destructive: true, disabled: dashi },
   ];
 }

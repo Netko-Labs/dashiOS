@@ -4,8 +4,8 @@ import type { MenuEntry, MenuItem } from "@dashi/ui";
 import { ItemRow } from "../apps/software/lib/item-row.tsx";
 import type { AppState } from "../apps/software/lib/model.ts";
 import type { Actions } from "../apps/software/lib/parts.tsx";
-import { addOnMenuItems, appMenuItems, rowMenu } from "../apps/software/lib/row-menu.ts";
-import type { InstalledApp } from "../src/shared/software/index.ts";
+import { addOnMenuItems, appMenuItems, packageMenuItems, rowMenu } from "../apps/software/lib/row-menu.ts";
+import type { CatalogEntry, InstalledApp, Offer } from "../src/shared/software/index.ts";
 import { mount } from "./support/portal-sheets.ts";
 import { settle } from "./support/time.ts";
 
@@ -32,7 +32,7 @@ function fakeActions(): { calls: string[]; actions: Actions } {
     (...args: unknown[]): void => {
       const first = args[0];
       calls.push(
-        `${name} ${typeof first === "string" ? first : ((first as { id?: string; manifest?: { id: string } }).id ?? (first as { manifest: { id: string } }).manifest.id)}`,
+        `${name} ${typeof first === "string" ? first : ((first as { id?: string; key?: string }).id ?? (first as { key?: string }).key ?? (first as { manifest: { id: string } }).manifest.id)}`,
       );
     };
   const actions = new Proxy({}, { get: (_, name: string) => record(name) }) as unknown as Actions;
@@ -97,4 +97,17 @@ test("a right-click on a row asks for its menu, and the window holds one menu at
   expect(rowMenu.current()).toEqual({ x: 1, y: 2, items: [] });
   rowMenu.close();
   expect(rowMenu.current()).toBeNull();
+});
+
+test("an app from a package has the same menu: its updates come with the system's, and Dashi's own can't be removed", () => {
+  const { calls, actions } = fakeActions();
+  const copied: string[] = [];
+  const entry = { key: "app:characters", name: "Characters", desktopId: "org.gnome.Characters.desktop" } as unknown as CatalogEntry;
+  const offer = { ref: "gnome-characters", source: "fedora" } as unknown as Offer;
+  const menu = packageMenuItems(entry, offer, false, actions, (text) => copied.push(text));
+  expect(shape(menu)).toEqual(["Open", "Update (off)", "-", "Show Details", "Copy App ID", "-", "Remove… (red)"]);
+  for (const row of rows(menu)) if (!row.disabled) row.onPress?.();
+  expect(calls).toEqual(["openPackage app:characters", "openEntry app:characters", "removePackage app:characters"]);
+  expect(copied).toEqual(["org.gnome.Characters"]);
+  expect(shape(packageMenuItems(entry, offer, true, actions, () => {})).at(-1)).toBe("Remove… (off) (red)");
 });
