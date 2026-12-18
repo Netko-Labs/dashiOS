@@ -18,6 +18,7 @@
 import { Svg, Text, View } from "@mirinjs/metal";
 import { BUTTON, type ButtonInks, type ButtonProps } from "./button-measures.ts";
 import { useControlState } from "./control-state.tsx";
+import { CHEVRON_DOWN } from "./glyphs.ts";
 import { Shortcut } from "./shortcut.tsx";
 import { CLEAR, lightColors, pill, RISTRETTO_GLASS, SPACE, TYPE, useColors, useDark, WEIGHT } from "./theme/index.ts";
 import type { Palette } from "./theme/palette.ts";
@@ -60,6 +61,7 @@ function Tinted({
   accessibilityLabel,
   glyph,
   keys,
+  menu,
   inks,
   drawn,
 }: Omit<ButtonProps, "look"> & { drawn: (pressed: boolean) => Drawn }) {
@@ -74,7 +76,7 @@ function Tinted({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: disabled === true }}
-      onPress={disabled ? undefined : onPress}
+      onPress={disabled ? undefined : (event) => onPress(event.bounds)}
       onPointer={state.onPointer}
       style={{
         ...(fill ? { flex: 1 } : {}),
@@ -98,6 +100,7 @@ function Tinted({
         {label}
       </Text>
       {keys && <Shortcut keys={keys} color={inks?.soft ?? d.ink} size={d.words - 1} />}
+      {menu && <Svg markup={CHEVRON_DOWN} size={d.glyph} color={d.ink} />}
     </View>
   );
 }

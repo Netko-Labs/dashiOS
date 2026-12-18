@@ -143,6 +143,7 @@ export function popoverElement({ options, controller, appMenus, controlCenter, c
       {...(options.agentsPanel ? { agentsPanel: options.agentsPanel } : {})}
       {...(options.keepAwakeMenu ? { keepAwakeMenu: options.keepAwakeMenu } : {})}
       {...(options.overflowRow ? { overflowRow: options.overflowRow } : {})}
+      {...(options.desktopMenu ? { desktopMenu: options.desktopMenu } : {})}
       {...(options.accessible ? { accessible: options.accessible } : {})}
       {...(options.battery
         ? {

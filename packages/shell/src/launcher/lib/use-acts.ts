@@ -79,7 +79,7 @@ function modeSteps(props: LauncherProps, s: LauncherState, search: Search) {
     s.setAsking(null);
   };
   const openActions = (row: Row | undefined) => {
-    if (!row || search.verbsOf(row).length < 2) return;
+    if (!row || search.verbsOf(row).length === 0) return;
     s.setMode({ kind: "actions", row });
     s.setFilter("");
     s.setHeldVerb(null);

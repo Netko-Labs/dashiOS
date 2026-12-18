@@ -11,7 +11,7 @@ import { mayServeNotifications } from "../system/stand-in.ts";
 import { keepPath, keptText, loadKept, saveKept } from "./lib/keep.ts";
 import { prunePictures } from "./lib/picture.ts";
 import { serveNotifications } from "./lib/server.ts";
-import { BannerStack } from "./stack.tsx";
+import { type BannerMoreAt, BannerStack } from "./stack.tsx";
 import { NotificationStore } from "./store.ts";
 
 export interface Notifications {
@@ -26,6 +26,8 @@ export interface NotificationsOptions {
   screen?: () => Promise<string | undefined>;
   /** Where the list is kept across restarts (lib/keep.ts); null keeps it in memory only (a development run, tests). */
   keep?: string | null;
+  /** A banner's More was pressed: open its menu there (the menus' popover). */
+  openMore?: (at: BannerMoreAt) => void;
 }
 
 /** How long the list waits after a change before it is written, so a burst is one write. */
@@ -55,7 +57,7 @@ function keepList(store: NotificationStore, path: string): () => void {
 }
 
 export function startNotifications(store = new NotificationStore(), options: NotificationsOptions = {}): Notifications {
-  const stack = new BannerStack(store, (options) => spawnShellHost(options), undefined, options.screen);
+  const stack = new BannerStack(store, (options) => spawnShellHost(options), undefined, options.screen, undefined, options.openMore);
   const stopBanners = stack.start();
   const serve = options.serve ?? mayServeNotifications(process.env);
   // A development run keeps nothing: the file is the person's own session's.

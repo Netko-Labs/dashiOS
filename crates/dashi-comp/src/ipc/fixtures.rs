@@ -1,7 +1,6 @@
-//! The IPC's golden fixtures (H9): a request and a reply per method and one of each event, read into
-//! its Rust type and written back out, so test/fixtures/ipc/ holds what the compositor's types accept
-//! and send (params' left-out fields absent). The shell's tests parse them with its shapes (packages/
-//! shell/test/compositor-contract.test.ts); `cargo test` rewrites them, failing until committed.
+//! The IPC's golden fixtures (H9): a request and a reply per method and one of each event, read into its Rust type and written
+//! back out, so test/fixtures/ipc/ holds what the compositor's types accept and send (params' left-out fields absent). The shell's
+//! tests parse them with its shapes (packages/shell/test/ipc-contract.test.ts); `cargo test` rewrites them, failing until committed.
 
 use std::collections::BTreeMap;
 
@@ -239,6 +238,7 @@ fn events() -> Vec<Event> {
         Event::HeldKey { name: "talk".into(), down: true, chord: None, tap: None },
         Event::HeldKey { name: "dashi".into(), down: false, chord: None, tap: Some(true) },
         Event::HeldKey { name: "dictation".into(), down: false, chord: Some(true), tap: None },
+        Event::DesktopPress { output: "eDP-1".into(), x: 640.0, y: 400.5 },
     ]
 }
 

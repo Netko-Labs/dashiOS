@@ -114,7 +114,7 @@ function menuSpecs(context: PreviewMenuContext, recentRows: MenuItemSpec[]): Men
         {
           id: "open-recent",
           label: "Open Recent",
-          enabled: !blocked,
+          enabled: !blocked && recentRows.length > 0,
           items: [...recentRows, { type: "separator" }, { id: "clear-recents", label: "Clear Recents", enabled: recentRows.length > 0 }],
         },
         { type: "separator" },

@@ -9,7 +9,7 @@
  */
 
 import { Button, CLOSE, Frosted, GLASS, GLYPH_BUTTON, GlyphButton, OffGlass, pill, SHADOW, SPACE, useSolidTwin } from "@dashi/ui";
-import { View } from "@mirinjs/metal";
+import { type Bounds, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { type NotificationStore, useNotifications } from "../store.ts";
 import { ellipsize } from "../text.ts";
@@ -17,6 +17,7 @@ import type { Notification, NotificationAction } from "../types.ts";
 import { NOTE_CARD, NOTE_PICTURE, NoteCard, NoteTime } from "./card.tsx";
 import { appLabel } from "./group.ts";
 import { notificationIcon, pictureOf } from "./icon.ts";
+import { splitActions } from "./more.ts";
 import { offersReply, REPLY, Reply } from "./reply.tsx";
 
 export const BANNER = {
@@ -40,9 +41,9 @@ export const BANNER = {
   summaryChars: 34,
 } as const;
 
-/** The buttons: every action but `default`, which is the click, and `inline-reply`, which is the reply field. */
+/** The action buttons (more.tsx `splitActions`): every action but `default`, the click, and `inline-reply`, the reply field; past three, two and More. */
 export function buttonsFor(notification: Pick<Notification, "actions">): NotificationAction[] {
-  return notification.actions.filter((action) => action.key !== "default" && action.key !== "inline-reply").slice(0, 3);
+  return splitActions(notification).buttons;
 }
 
 type Sized = Pick<Notification, "body" | "actions" | "imagePath">;
@@ -80,14 +81,14 @@ export function bannerSurface(notification: Sized): { width: number; height: num
 }
 
 /** The banner for notification `id`, following the store while it lives. */
-export function Banner({ store, id }: { store: NotificationStore; id: number }) {
+export function Banner({ store, id, onMore }: { store: NotificationStore; id: number; onMore?: (button: Bounds) => void }) {
   const [hovered, setHovered] = useState(false);
   const snapshot = useNotifications(store);
   const found = snapshot.live.find((candidate) => candidate.id === id);
   if (!found) return null;
   const notification = shownOf(found, snapshot.hidePreviews);
   const picture = pictureOf(notification);
-  const buttons = buttonsFor(notification);
+  const { buttons, more } = splitActions(notification);
   const press = () => {
     if (!store.invoke(id, "default")) store.dismiss(id);
   };
@@ -120,15 +121,20 @@ export function Banner({ store, id }: { store: NotificationStore; id: number }) 
             : {})}
           {...(buttons.length > 0
             ? {
-                actions: buttons.map((action) => (
-                  <Button
-                    key={action.key}
-                    testID={`banner-action:${action.key}`}
-                    label={action.label || action.key}
-                    size="small"
-                    onPress={() => store.invoke(id, action.key)}
-                  />
-                )),
+                actions: [
+                  ...buttons.map((action) => (
+                    <Button
+                      key={action.key}
+                      testID={`banner-action:${action.key}`}
+                      label={action.label || action.key}
+                      size="small"
+                      onPress={() => store.invoke(id, action.key)}
+                    />
+                  )),
+                  ...(more.length > 0 && onMore
+                    ? [<Button key="more" testID="banner-more" label="More" size="small" menu onPress={(button) => button && onMore(button)} />]
+                    : []),
+                ],
               }
             : {})}
         />

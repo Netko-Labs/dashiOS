@@ -112,7 +112,7 @@ if (look.idle && guards.lockScreen) {
 
 // Agents' groundwork, notifications and what speaks through them, Control Center's switches.
 const basics = startAgentBasics(compositor, services, talking.voice);
-const notices = startNotices(compositor, services);
+const notices = startNotices(compositor, services, late);
 const { notifications } = notices;
 const screenshots = new Screenshots(compositor, { capture: guards.capture, notifications }, services, late);
 startSpoken({ notifications, toplevels: stores.toplevels, system: system.system, developmentRun: radios.developmentRun, services, late });
