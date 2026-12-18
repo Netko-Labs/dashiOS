@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { render } from "@mirinjs/metal";
-import { MENU_SEPARATOR, PopupMenu } from "../src/popup-menu.tsx";
+import { PopupMenu } from "../src/open-menu.tsx";
+import { MENU_SEPARATOR } from "../src/popup-menu.tsx";
 import { fakeHost } from "./host.ts";
 import { settle } from "./support/time.ts";
 

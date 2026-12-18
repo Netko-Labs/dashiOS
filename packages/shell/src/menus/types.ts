@@ -74,7 +74,9 @@ export type MenuEntry<A = MenuAction> =
       checked?: boolean;
       /** It destroys (an app's Move to Trash): red's ink at rest, white on the accent when lit (D1004). */
       destructive?: true;
+      /** No action: a submenu's row (Open Recent ▸), its child's rows; it can be lit while one of them can be chosen. */
       action: A | null;
+      items?: readonly MenuEntry<A>[];
     };
 
 /** What the menus are built from; read when one opens, kept while it is open. */

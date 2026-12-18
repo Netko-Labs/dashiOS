@@ -8,7 +8,8 @@
 
 import { createPortal, type FieldEditCommand, type TextInputHandle, type TextSelection } from "@mirinjs/metal";
 import { type ReactNode, type RefObject, useRef, useState } from "react";
-import { MENU_SEPARATOR, type MenuEntry, OpenMenu } from "./popup-menu.tsx";
+import { OpenMenu } from "./open-menu.tsx";
+import { MENU_SEPARATOR, type MenuEntry } from "./popup-menu.tsx";
 import { useWindowLayer } from "./tooltip.tsx";
 
 export interface FieldMenu {
