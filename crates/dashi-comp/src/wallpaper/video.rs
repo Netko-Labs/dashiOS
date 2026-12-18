@@ -222,7 +222,10 @@ mod tests {
                 .expect("timed out waiting for the video or its bus to close");
             events.dispatch(remaining, state).unwrap();
         };
-        dispatch(&mut state);
+        // One wake may come before the frame does: wait for it, then make sure it stays one.
+        while state.0 == 0 {
+            dispatch(&mut state);
+        }
         assert_eq!(state, (1, false), "one paused frame");
         player.set_paused(false);
         while state.0 < 12 {
