@@ -66,9 +66,11 @@ impl Machine {
     /// boot (docs/hardware.md). Returns `{applied, reason, slash}`.
     pub(crate) fn apply_saved_tuning(&self) -> Value {
         let slash = self.restore_slash();
+        let aura = self.restore_aura();
         let mut result = self.apply_saved_limits();
         if let Value::Object(map) = &mut result {
             map.insert("slash".into(), json!(slash));
+            map.insert("aura".into(), json!(aura));
         }
         result
     }

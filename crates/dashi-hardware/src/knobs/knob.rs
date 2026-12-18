@@ -20,6 +20,7 @@ pub(crate) enum Knob {
     ChargeLimit,
     KbdBacklight,
     PanelOverdrive,
+    BootSound,
     GpuMux,
     /// The firmware's switch that turns the graphics card off; written only
     /// at shutdown (next_boot.rs).
@@ -43,7 +44,7 @@ impl Action {
 }
 
 impl Knob {
-    pub(crate) const ALL: [Knob; 15] = [
+    pub(crate) const ALL: [Knob; 16] = [
         Knob::PlatformProfile,
         Knob::Epp,
         Knob::Boost,
@@ -57,6 +58,7 @@ impl Knob {
         Knob::ChargeLimit,
         Knob::KbdBacklight,
         Knob::PanelOverdrive,
+        Knob::BootSound,
         Knob::GpuMux,
         Knob::DgpuDisable,
     ];
@@ -76,6 +78,7 @@ impl Knob {
             Knob::ChargeLimit => "charge-limit",
             Knob::KbdBacklight => "kbd-backlight",
             Knob::PanelOverdrive => "panel-overdrive",
+            Knob::BootSound => "boot-sound",
             Knob::GpuMux => "gpu-mux",
             Knob::DgpuDisable => "dgpu-disable",
         }
@@ -88,7 +91,7 @@ impl Knob {
     pub(crate) fn kind(self) -> Kind {
         match self {
             Knob::PlatformProfile | Knob::Epp => Kind::Str,
-            Knob::Boost | Knob::PanelOverdrive | Knob::DgpuDisable => Kind::Bool,
+            Knob::Boost | Knob::PanelOverdrive | Knob::BootSound | Knob::DgpuDisable => Kind::Bool,
             _ => Kind::U32,
         }
     }

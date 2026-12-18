@@ -31,7 +31,7 @@ const HARDWARE_PATH = "/dev/dashi/Hardware1";
 export const HARDWARE_METHODS: Readonly<Record<HardwareScope, readonly string[]>> = {
   sensors: ["Describe", "Get", "GetFanCurve", "CurveOptimizer", "BootGuard", "Slash"],
   power: ["Set", "SetMany"],
-  lighting: ["Set", "SetSlash"],
+  lighting: ["Set", "SetSlash", "SetAura"],
   fans: ["GetFanCurve", "SetFanCurve", "ResetFanCurves"],
   tuning: ["Set", "SetMany", "SetCurveOptimizer", "ConfirmTuning", "ClearSavedTuning"],
   displays: ["Displays", "SetDisplay"],

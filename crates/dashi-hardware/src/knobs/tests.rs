@@ -165,6 +165,13 @@ fn cpufreq_knobs_reach_every_cpu() {
 #[test]
 fn booleans_and_the_mux() {
     let (tree, sysfs, found) = g14();
+    let sound = knob(&found, Knob::BootSound);
+    assert_eq!(sound.read(&sysfs), Some(Value::Bool(true)));
+    assert!(sound.set(&sysfs, Value::Bool(false)).is_ok());
+    assert_eq!(
+        tree.read("class/firmware-attributes/asus-armoury/attributes/boot_sound/current_value"),
+        "0"
+    );
     let overdrive = knob(&found, Knob::PanelOverdrive);
     assert_eq!(overdrive.read(&sysfs), Some(Value::Bool(true)));
     assert!(overdrive.set(&sysfs, Value::Bool(false)).is_ok());

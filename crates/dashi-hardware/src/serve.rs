@@ -55,6 +55,7 @@ pub(crate) fn run(args: &Args) -> ExitCode {
     // The Slash bar forgot at boot: send what was set last (the shell's
     // ApplySavedTuning at login and after waking sends it again too).
     machine.restore_slash();
+    machine.restore_aura();
     let shared = Arc::new(Shared {
         machine: Mutex::new(machine),
         pending: Mutex::new(HashMap::new()),

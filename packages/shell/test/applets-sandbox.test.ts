@@ -106,6 +106,8 @@ test("hardware: the system bus through the proxy, dashi-hardware's methods for t
   expect(sensors).not.toContain(call("SetSlash"));
   const lighting = busRules(manifest(["hardware.lighting"]).permissions).system;
   expect(lighting).toContain(call("SetSlash"));
+  expect(lighting).toContain(call("SetAura"));
+  expect(sensors).not.toContain(call("SetAura"));
   expect(lighting).not.toContain(call("SetMany"));
   expect(sensors).toContain(`--broadcast=${HARDWARE_BUS_NAME}=${HARDWARE_BUS_NAME}.Changed@/dev/dashi/Hardware1`);
   const power = busRules(manifest(["hardware.power"]).permissions).system;
@@ -113,6 +115,7 @@ test("hardware: the system bus through the proxy, dashi-hardware's methods for t
   expect(power).not.toContain(call("SetFanCurve"));
   expect(power).not.toContain(call("SetCurveOptimizer"));
   expect(power).not.toContain(call("SetSlash"));
+  expect(power).not.toContain(call("SetAura"));
   const fans = busRules(manifest(["hardware.fans"]).permissions).system;
   expect(fans).toContain(call("SetFanCurve"));
   expect(fans).not.toContain(call("Set"));

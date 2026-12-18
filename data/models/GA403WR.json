@@ -7,7 +7,7 @@
   "limits": { "charge-limit": [20, 100] },
   "undervolt": { "cpu": [-40, 0], "perCore": true, "graphics": false },
   "hotkeys": { "mode": "KEY_PROG3", "lighting": "KEY_KBDILLUMTOGGLE", "rog": "KEY_PROG1", "micMute": "KEY_MICMUTE" },
-  "lighting": { "slash": { "usb": "0b05:19b6" }, "keyboard": { "levels": 3 } },
+  "lighting": { "slash": { "usb": "0b05:19b6" }, "keyboard": { "levels": 3, "rgb": true }, "aura": { "usb": "0b05:19b6" } },
   "quirks": ["d3cold-drops"],
   "recipeSets": {
     "everyday": {

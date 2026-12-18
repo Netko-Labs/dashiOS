@@ -71,8 +71,7 @@ pub(crate) struct KeyboardLight {
 
 #[derive(Clone, Debug, Deserialize)]
 pub(crate) struct UsbLight {
-    /// The light's USB id (`0b05:19b6`): the Slash bar is found by it
-    /// (`slash/`); for AniMe and Aura the helper only reports that it exists.
+    /// The controller USB id for Slash, Aura or AniMe. Aura also needs a matching HID output report.
     pub(crate) usb: String,
 }
 

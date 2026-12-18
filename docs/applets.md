@@ -491,7 +491,7 @@ the authority; `packages/applet/manifest.schema.json` is the same for editors.
 | `notifications` | Show notifications | the session bus through `xdg-dbus-proxy`, talking only to `org.freedesktop.Notifications` |
 | `hardware.sensors` | Read temperatures, fan speeds and power draw | the system bus through the proxy, calling only dashi-hardware's `Describe`, `Get`, `GetFanCurve`, `CurveOptimizer`, `BootGuard`, `Slash`, and hearing `Changed` |
 | `hardware.power` | Power mode · Switch the power mode, the charge limit and processor boost | the above, and `Set`, `SetMany` |
-| `hardware.lighting` | Lights · The keyboard’s and the lid’s | the above, and `Set`, `SetSlash` |
+| `hardware.lighting` | Lights · The keyboard’s and the lid’s | the above, and `Set`, `SetSlash`, `SetAura` |
 | `hardware.fans` | Fans · Set fan curves · asks for your password each time | the above, and `SetFanCurve`, `ResetFanCurves` |
 | `hardware.tuning` | Tuning · Power limits and the Curve Optimizer · asks for your password | the above, and `Set`, `SetMany`, `SetCurveOptimizer`, `ConfirmTuning`, `ClearSavedTuning` |
 | `hardware.displays` | Displays · Change your monitor’s picture, input and sound | the system bus through the proxy, calling only dashi-hardware's `Displays` and `SetDisplay` and hearing `DisplaysChanged`: the external monitors' DDC/CI controls (docs/hardware.md, "Monitors"), and nothing of the machine (no sensors, no `Changed`); on the applets socket, the screens' modes ([Version 7](#version-7-the-screens)) |

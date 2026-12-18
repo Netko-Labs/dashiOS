@@ -140,6 +140,18 @@ impl Hardware1 {
             .map_err(to_fdo)
     }
 
+    /// An entire single-zone keyboard effect. No device names or raw packets come from a client.
+    async fn set_aura(
+        &self,
+        settings: String,
+        #[zbus(connection)] connection: &zbus::Connection,
+        #[zbus(header)] header: Header<'_>,
+    ) -> fdo::Result<String> {
+        self.authorize(connection, &header, Action::Everyday)
+            .await?;
+        self.machine().set_aura(&settings).map_err(to_fdo)
+    }
+
     /// The external monitors and their DDC/CI controls, as JSON
     /// (docs/hardware.md, "Monitors"): what is known, never a wait on a monitor.
     async fn displays(&self) -> String {

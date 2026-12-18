@@ -28,7 +28,7 @@ This file is the contract. The service and its callers change with it.
 | Interface | `dev.dashi.Hardware1` |
 | Binary | `/usr/libexec/dashi/dashi-hardware` (`serve` for the service, other subcommands for the CLI) |
 | Unit | `dashi-hardware.service` (system), `Type=dbus`, D-Bus activated; at boot and shutdown `dashi-hardware-boot.service`, `-clean.service` (the boot guard) and `-graphics.service` (the graphics card switch) |
-| State | `/var/lib/dashi-hardware/` (saved tuning, the boot guard, the Slash bar's settings) |
+| State | `/var/lib/dashi-hardware/` (saved tuning, the boot guard, Slash and Aura settings) |
 | Model database | `/usr/share/dashi/models/*.json` (source: `data/models/`) |
 
 ## Knobs
@@ -42,6 +42,7 @@ reported as zero.
 | `platform-profile` | `s` (`low-power`, `balanced`, `performance`) | `platform_profile_choices`; every profile handler (asus-wmi's `quiet` is `low-power`) | `dev.dashi.hardware.everyday` |
 | `charge-limit` | `u` percent | `charge_control_end_threshold` (BAT*) | everyday |
 | `kbd-backlight` | `u` level | `/sys/class/leds/*::kbd_backlight/max_brightness` | everyday |
+| `boot-sound` | `b` | firmware attribute `boot_sound`, when both choices are present | everyday |
 | `panel-overdrive` | `b` | firmware attribute `panel_overdrive` | everyday |
 | `boost` | `b` | `/sys/devices/system/cpu/cpufreq/boost` | everyday |
 | `epp` | `s` | `energy_performance_available_preferences` | everyday |
@@ -74,9 +75,10 @@ battery never asks for the password. Any other value of a `tune` knob does.
 | `CurveOptimizer` | | `s` JSON | `{"available": bool, "reason": s, "range": [min, max], "perCore": bool, "cores": u, "allCore": i, "perCoreValues": [i]}`; `reason` when unavailable: `unsupported-cpu`, `lockdown`, `rejected`, `not-in-database`. |
 | `SetCurveOptimizer` | `i allCore`, `ai perCore` (empty for all-core only), `u confirmWithin` (s) | `s token` | `tune`. Applied now; reverted to 0 unless `ConfirmTuning(token)` arrives within `confirmWithin` (0 means no countdown, only for re-applying saved values). |
 | `ConfirmTuning` | `s token` | | Keeps the values; saves them for the boot guard. |
-| `ApplySavedTuning` | | `s` JSON | Called by the shell at login and after waking. Sends the Slash bar's saved settings again (always), and applies saved tuning (power limits, the Curve Optimizer, GPU limits) only after a clean boot; returns `{"applied": bool, "reason": s, "slash": bool}` (`slash`: whether saved Slash settings were sent). |
+| `ApplySavedTuning` | | `s` JSON | Called by the shell at login and after waking. Replays saved Slash and keyboard effects when present, and applies saved tuning (power limits, the Curve Optimizer, GPU limits) only after a clean boot; returns `{"applied": bool, "reason": s, "slash": bool, "aura": bool}` (whether each light was restored). |
 | `ClearSavedTuning` | | | `tune`. |
 | `BootGuard` | | `s` JSON | `{"cleanBoot": bool, "failedBoots": u, "reset": bool}`; `reset` when two failed boots in a row cleared the saved tuning. |
+| `SetAura` | `s` JSON | `s` JSON | Complete keyboard effect, checked against the model and its HID interface. Requires `everyday`. |
 | `Slash` | | `s` JSON | The lid's Slash bar ("The Slash bar", below). |
 | `SetSlash` | `a{sv}` | `s` JSON | Any of the bar's keys; validated and clamped, sent, saved; returns `Slash()`'s JSON. `everyday`. `NotSupported` when the machine has no bar or its device isn't there; `InvalidArgs` for an unknown key, a wrong type or an unknown animation. |
 | `Displays` | | `s` JSON | The external monitors and their controls ("Monitors", below). Answers from what is known: never waits on a monitor. |
@@ -106,7 +108,7 @@ battery never asks for the password. Any other value of a `tune` knob does.
     "dgpu-disable": {"value": true, "pendingReboot": true}
   },
   "fans": [{"id": "cpu", "label": "CPU fan", "rpm": 2300, "curve": true}],
-  "lighting": {"keyboard": {"levels": 3, "rgb": false}, "slash": true, "aura": false, "anime": false},
+  "lighting": {"keyboard": {"levels": 3, "rgb": true}, "slash": true, "aura": true, "auraSettings": null, "anime": false},
   "hotkeys": {"mode": "KEY_PROG3", "lighting": "KEY_KBDILLUMTOGGLE", "rog": "KEY_PROG1", "micMute": "KEY_MICMUTE"},
   "quirks": ["d3cold-drops"],
   "recipes": { /* the model's mode recipes, see below, or null for tuned's defaults */ }
@@ -122,7 +124,8 @@ while a change waits) says what held the card at the last shutdown, which
 kept the change waiting. `lighting.keyboard` is the number of brightness steps (`levels`, from
 the model, else the kernel's `max_brightness`) and whether it's RGB;
 `slash` is true when the model names a Slash bar and its device is found;
-`aura` and `anime` say whether the model names those USB lights.
+`aura` requires the model and a matching keyboard output report.
+`anime` says whether the model names that USB light.
 
 ## The model database
 
@@ -184,6 +187,32 @@ known, kernel lockdown is off (it blocks the PCI writes with Secure Boot on),
 the model database gives a range, and a write of 0 is accepted. The SMU
 forgets the offset at reboot and sometimes on resume, so the shell calls
 `ApplySavedTuning` at login and after waking.
+
+## Keyboard effects
+
+The GA403WR has a single RGB zone. Brightness remains the keyboard LED's
+`kbd-backlight` knob. With `lighting.aura`, `SetAura` takes one JSON string
+up to 512 bytes and returns the effect it sent.
+
+```json
+{"mode":"breathe","primary":[64,128,192],"secondary":[0,0,0],"speed":"medium","direction":"right"}
+```
+
+Both colours contain three integers in 0–255, in RGB order. The effects are
+`static`, `breathe`, `rainbow-cycle`, `rainbow-wave` and `pulse`. Speeds are
+`slow`, `medium` and `fast`. Directions are `right`, `left`, `up` and `down`.
+Invalid or extra fields are refused. The helper accepts no device path or
+packet from an applet. The applet proxy requires `hardware.lighting`.
+
+The model must declare both RGB and the Aura controller (`0b05:19b6`). The
+helper checks its HID descriptor for report 0x5d with 127 output bytes and
+sends the effect, set and apply messages padded to the declared length.
+See the [model report](https://gitlab.com/asus-linux/asusctl/-/merge_requests/285)
+and the [output length investigation](https://gitlab.com/asus-linux/asusctl/-/merge_requests/282).
+The controller has no reliable colour readback. `lighting.auraSettings`
+is null until the first successful write. The last effect goes to
+`aura.json` in the helper's state directory. Only that effect is sent
+again at service start and on the shell's `ApplySavedTuning` request.
 
 ## The Slash bar
 
@@ -687,12 +716,9 @@ and sets `Mode` itself.
 
 ## asusd
 
-ASUS's USB lights other than the Slash bar have no kernel driver either:
-AniMe Matrix and Aura RGB are asusd's (asusctl, Open Gaming Collective,
-<https://github.com/OpenGamingCollective/asusctl>). The Slash bar is
-dashi-hardware's now ("The Slash bar", above), and everything else the G14
-has is a kernel interface dashi-hardware drives, so **the G14 needs no
-asusd**, and ASUS Control doesn't use it. On a model with AniMe or Aura RGB,
+Dashi drives the GA403WR's Slash bar and single-zone Aura keyboard
+directly. The G14 needs no asusd service. On a different model that needs
+AniMe Matrix or per-key RGB from [asusctl](https://github.com/OpenGamingCollective/asusctl),
 asusd may be installed for those lights only, configured to leave the
 platform profile, EPP and the charge limit to Dashi's recipe (one writer per
 knob); it would also drive a Slash bar at its start-up, so the two shouldn't
@@ -736,6 +762,6 @@ Interface `xyz.ljones.Aura` at `/xyz/ljones/Aura`. `Brightness` (read-write),
 read-only `DeviceType`, `SupportedBrightness`, `SupportedBasicModes`,
 `SupportedBasicZones`, `SupportedPowerZones`; `AllModeData()` returns every
 mode's effect, `DirectAddressingRaw(packets)` writes raw per-key colour. The
-G14's own keyboard backlight (white, 3 levels) is a kernel LED
-(`kbd-backlight` above); Aura is for RGB and per-key models. AniMe Matrix is a
+G14 uses a kernel LED for its three brightness steps and the Aura
+controller for its colour. AniMe Matrix is a
 third interface (`xyz.ljones.Anime`), absent on the G14.

@@ -2,6 +2,7 @@
 //! state, with the operations the service and the CLI share. It enforces
 //! ranges (every value is clamped) and knows nothing about policy or D-Bus.
 
+mod aura;
 mod card;
 mod card_switch;
 #[cfg(test)]
@@ -191,7 +192,7 @@ impl Machine {
             });
         let model_keyboard = light.and_then(|l| l.keyboard.as_ref());
         let model_levels = model_keyboard.and_then(|k| k.levels);
-        let rgb = model_keyboard.is_some_and(|k| k.rgb);
+        let rgb = self.aura_node().is_some();
         let keyboard = model_levels
             .or(kernel_max)
             .map(|levels| json!({"levels": levels, "rgb": rgb}));
@@ -199,7 +200,8 @@ impl Machine {
             "keyboard": keyboard,
             // The bar is there when the model names it and its device is found.
             "slash": self.slash.is_some_and(|bar| bar.node(&self.sysfs).is_some()),
-            "aura": light.map(|l| l.aura.is_some()).unwrap_or(false),
+            "aura": rgb,
+            "auraSettings": if rgb { self.saved_aura() } else { None },
             "anime": light.map(|l| l.anime.is_some()).unwrap_or(false),
         })
     }

@@ -4,7 +4,7 @@
 //! boot, so the helper keeps what it set and sends it again.
 
 mod bar;
-mod device;
+pub(crate) mod device;
 mod packet;
 mod settings;
 #[cfg(test)]

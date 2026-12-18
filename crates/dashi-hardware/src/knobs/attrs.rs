@@ -27,6 +27,7 @@ fn attribute(knob: Knob) -> Option<(&'static str, Option<&'static str>)> {
         Knob::NvDynamicBoost => ("nv_dynamic_boost", Some("W")),
         Knob::NvTempTarget => ("nv_temp_target", Some("°C")),
         Knob::PanelOverdrive => ("panel_overdrive", None),
+        Knob::BootSound => ("boot_sound", None),
         Knob::GpuMux => ("gpu_mux_mode", None),
         Knob::DgpuDisable => ("dgpu_disable", None),
         _ => return None,
