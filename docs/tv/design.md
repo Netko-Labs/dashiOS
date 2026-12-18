@@ -129,7 +129,8 @@ desktop behind it. One ring, moved by directions or a swipe; a pointer works too
 print moves unless the person chooses Static: on the login screen (Tidepool's loop, the picture first, which
 stays where the loop won't play), under the lock, on the home and at its rest, and behind a prompt. It stands
 still under an app and while the screen is off, and nothing is decoded then (`television/lib/motion.ts`).
-Reduce Motion keeps the picture. None of Dashi's screens draws the wallpaper itself: each is clear where it
+Reduce Motion keeps the picture. The prints keep their full colour (D1670), so what is read line by line (the
+keys, Settings, a prompt) lies on the sheet's wash twice. None of Dashi's screens draws the wallpaper itself: each is clear where it
 shows, and the compositor draws it under them in place of the apps they cover (`curtain`,
 `docs/compositor-ipc.md`).
 

@@ -21,7 +21,8 @@ export function TvPrompt(props: TvPromptProps): ReactNode {
   return (
     <Appearance dark>
       <TvPoints unit={tvPoint(props.size)} textSize={props.textSize}>
-        <View testID="tv-prompt" onWindowKeyDown={onKey} style={{ flex: 1 }}>
+        {/* The wash twice, as under the login's keys: a bright print gets between the words. */}
+        <View testID="tv-prompt" onWindowKeyDown={onKey} style={{ flex: 1, backgroundColor: COLORS.ground }}>
           <View style={{ flex: 1, backgroundColor: COLORS.ground }}>
             <EntryPanel
               head={<Question question={props.question} about={props.about} />}
