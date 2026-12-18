@@ -88,7 +88,7 @@ systemd --user
   If a scan fails or times out the shell skips that reading. It never
   retries a scan on the UI thread.
   The launcher's resident Metal host keeps its native window between
-  openings on the same screen at the same size (`launcher/resident.tsx`).
+  openings on the same screen at the same size (`resident/host.tsx`).
   If the compositor advertises `session.hiddenLayers`, six seconds after
   launcher startup the shell can paint the empty field once off screen.
   It skips a locked session or a launcher already used. The sample has
@@ -100,6 +100,11 @@ systemd --user
   after the next tree paints, then hands over the keys typed ahead.
   A changed placement, a missing paint or an older compositor sends it
   back to opening a new native window on the same host.
+  The menu bar's popovers, Control Center, notification center and Dock
+  menus use another instance of the same host (`menus/lib/surface.tsx`).
+  The first bar gets one hidden sample row at eight seconds. Each click
+  still reads the current desktop and mounts a new menu. Without hidden
+  layer support these popovers use the ordinary spare overlay host.
 - **Apps** (`apps/*`) are separate Bun processes on the app kit (`apps/kit`),
   each with a Metal window, a control socket, and menus served to the shell.
   A close from outside (the close control, ❖W, ❖Q, the Dock's Quit, logging

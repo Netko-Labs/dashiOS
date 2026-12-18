@@ -7,14 +7,13 @@
 import { AppMenuStore, ownerPids } from "../app-menus/index.ts";
 import type { Compositor } from "../compositor/index.ts";
 import { loadEntries } from "../entries.ts";
-import { openOverlay } from "../overlay.tsx";
 import type { Entry } from "../shared/app-entries/index.ts";
 import { MenuController } from "./controller.ts";
 import { findEntry } from "./launch.ts";
 import { runMenuAction } from "./lib/actions.ts";
 import { energyOpener } from "./lib/activity-monitor.ts";
-import { popoverSurface } from "./lib/popover.tsx";
 import { menuStores, powerDialogs } from "./lib/stores.ts";
+import { menuSurface } from "./lib/surface.tsx";
 import { actionDeps, controlCenterProps, menuContexts, popoverElement } from "./lib/wiring.tsx";
 import type { Menus, MenusOptions } from "./options.ts";
 import type { MenuAction, PowerKind } from "./types.ts";
@@ -75,25 +74,24 @@ export function startMenus(options: MenusOptions): Menus {
   const { context, menusOf } = menuContexts(options, appMenus, entryFor);
   const chargeLimit = options.chargeLimit ?? (() => null);
   const controlCenter = controlCenterProps(options, stores, closeMenus, chargeLimit);
+  const surface = menuSurface(compositor, () => controller.barOn());
   const controller: MenuController = new MenuController({
     context,
-    openSurface: (onClosed, output) =>
-      openOverlay(
-        { title: "Menu", width: 1, height: 1, surface: popoverSurface(output) },
-        popoverElement({
-          options,
-          controller,
-          appMenus,
-          controlCenter,
-          chargeLimit,
-          showEnergy,
-          onChoose: (action, appName) => {
-            lastAppName = appName;
-            run(action);
-          },
-        }),
-        onClosed,
-      ),
+    openSurface: (onClosed, output) => {
+      const element = popoverElement({
+        options,
+        controller,
+        appMenus,
+        controlCenter,
+        chargeLimit,
+        showEnergy,
+        onChoose: (action, appName) => {
+          lastAppName = appName;
+          run(action);
+        },
+      });
+      return surface.open(element, onClosed, output);
+    },
   });
 
   const confirmPower = (what: PowerKind) => dialogs.confirm(what);
@@ -134,6 +132,7 @@ export function startMenus(options: MenusOptions): Menus {
     },
     close() {
       controller.close();
+      surface.stop();
       stopSyncingCenter();
       dialogs.close();
       closeStores(options, stores);

@@ -18,11 +18,11 @@ import {
   type PictureRect,
   type Presented,
   type RankingMemory,
-  type ResidentHost,
 } from "../../launcher/index.ts";
 import type { OpenOverlay } from "../../overlay.tsx";
 import type { RecentApps } from "../../recents.ts";
 import { recentEntries } from "../../recents.ts";
+import { prepareAfter, type ResidentHost } from "../../resident/index.ts";
 import type { Entry } from "../../shared/app-entries/index.ts";
 import { DEFAULT_PERSONA } from "../../shared/pill/index.ts";
 import type { Handoff } from "../agents.ts";
@@ -58,24 +58,13 @@ export function prepareLauncher(
   host: Pick<ResidentHost, "isReady" | "isShown" | "prepare">,
   rooms: ReturnType<typeof launcherRooms>,
 ): () => void {
-  let stopped = false;
-  const prepare = async () => {
-    if (!host.isReady() || host.isShown()) return;
-    const session = await compositor.session();
-    if (!session.hiddenLayers || session.locked || stopped) return;
+  return prepareAfter(PREPARE_AFTER_MS, compositor, host, async () => {
     const output = await rooms.whereIsPerson();
-    if (stopped) return;
-    // Exercise the field's text and glass without keys, user data or
-    // connections to files, extensions or agents. An empty View leaves
-    // the first real open to build the renderer's text pipelines.
+    // Exercise text and glass without keys, user data or connections to files, extensions or agents.
     const place = rooms.placeOn(output);
-    host.prepare(surfaceOptions(output, place), <Launcher entries={[]} height={place.height} onOpen={() => false} onClose={() => {}} />);
-  };
-  const timer = setTimeout(() => void prepare().catch(() => {}), PREPARE_AFTER_MS);
-  return () => {
-    stopped = true;
-    clearTimeout(timer);
-  };
+    const element = <Launcher entries={[]} height={place.height} onOpen={() => false} onClose={() => {}} />;
+    return { window: surfaceOptions(output, place), element };
+  });
 }
 
 /**

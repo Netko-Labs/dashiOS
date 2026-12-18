@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import type { NativeHostOptions } from "@mirinjs/metal";
 import { Text } from "@mirinjs/metal";
 import { useState } from "react";
-import { ResidentHost } from "../src/launcher/resident.tsx";
+import { ResidentHost } from "../src/resident/index.ts";
 import { fakeHosts } from "./support/resident-host.ts";
 import { fakeClockEachTest, settle } from "./support/time.ts";
 

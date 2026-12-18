@@ -14900,3 +14900,21 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Undo** Remove `prepareLauncher` and `ResidentHost.prepare`. Remove
   the hidden prefix and session flag from both sides and the IPC fixture
   together. Reuse after the first real open works independently.
+
+### D1699. [menus] Share one renderer across the menu bar's popovers
+
+- **Date** 2026-12-17, branch `perf/system-ui-under-load`.
+- **Choice** Split the launcher's host and off-screen preparation into
+  `src/resident/`. Give the bar's menus, Control Center, notification
+  center and Dock menus one such host on a supporting compositor. Draw
+  an inert menu row on the first bar's screen at eight seconds. Leave
+  the spare for other overlays and for sessions without this support.
+- **Why** In the four-CPU VM with 32 busy processes, even a spare process
+  needed a new renderer for each popover. Ten Control Center clicks
+  recorded at 30 fps took a median of two frames to show on repeat opens,
+  down from fourteen. The first click took four frames after preparation.
+- **Cost** One more Metal process, with a window the size of the area
+  below the bar. Only the shell entry loads the new module, whose host
+  code was already on the launcher's startup path.
+- **Undo** Call `openOverlay` in `menus/start.tsx` again, removing
+  `menus/lib/surface.tsx`. The launcher can use `resident/` on its own.

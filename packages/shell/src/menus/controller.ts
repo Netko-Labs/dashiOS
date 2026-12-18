@@ -43,6 +43,11 @@ export class MenuController extends PopoverHost {
     return false;
   }
 
+  /** The named bar, falling back to the first when no screen or no matching bar is known. */
+  barOn(output?: string) {
+    return this.bars.get(output ?? "") ?? this.bars.values().next().value;
+  }
+
   /** A bar went (its screen left). */
   dropBar(output: string | undefined): void {
     this.bars.delete(output ?? "");
@@ -62,7 +67,7 @@ export class MenuController extends PopoverHost {
       if (key !== undefined) this.set({ ...this.state, bar: key });
       return;
     }
-    const bar = this.bars.get(output ?? "") ?? this.bars.values().next().value;
+    const bar = this.barOn(output);
     const first = bar?.stops[0]?.key;
     if (!bar || first === undefined) return;
     const generation = ++this.generation;
@@ -254,7 +259,7 @@ export class MenuController extends PopoverHost {
   /** Open the notification area (never closes it), with the bar's own app name: the lock screen's press, after the password. */
   openNotificationCenter(output?: string): Promise<void> {
     if (this.state.popover?.kind === "notification-center" && this.isOn(output)) return Promise.resolve();
-    const bar = this.bars.get(output ?? "") ?? this.bars.values().next().value;
+    const bar = this.barOn(output);
     return this.show({ kind: "notification-center" }, bar?.appName ?? "Desktop", output ?? bar?.output);
   }
 

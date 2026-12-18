@@ -13,7 +13,6 @@ import { launchEntry } from "../entries.ts";
 import type { LauncherFiles, PictureRect, Presented } from "../launcher/index.ts";
 import {
   AppIndex,
-  BUDGET,
   FILE_ROWS,
   hostIsAccessible,
   LAUNCHER,
@@ -22,15 +21,13 @@ import {
   LauncherPrefs,
   LaunchFailures,
   launcherOrigin,
-  logTiming,
   markOpen,
   picturesOnScreen,
-  ResidentHost,
-  sinceOpen,
+  residentSurface,
 } from "../launcher/index.ts";
 import { findFiles, hasLocalSearch, LocalSearchEndpoint } from "../local-search.ts";
 import type { Notifications } from "../notifications/index.ts";
-import { type OpenOverlay, openOverlay } from "../overlay.tsx";
+import type { OpenOverlay } from "../overlay.tsx";
 import type { OverlaySlots } from "../overlay-slots.ts";
 import { RecentApps } from "../recents.ts";
 import type { SettingsStore } from "../settings-app/index.ts";
@@ -125,35 +122,6 @@ function windowPictures(compositor: Compositor | null, where: () => { output: st
       })
       .catch((error) => console.error("dashi-shell: the launcher's window pictures:", error));
   };
-}
-
-/**
- * The launcher's own host, kept for the session and shown and hidden (launcher/resident.tsx); with a
- * host binary that can't, it opens on the warm host as other overlays do.
- */
-function residentSurface(keyboard: LauncherKeyboard, compositor: Compositor | null): { resident: ResidentHost; open: OpenOverlay } {
-  const resident = new ResidentHost(METAL_HOST, {
-    visibility: compositor ? (visible) => compositor.layerVisibility({ namespace: LAUNCHER_MOTION.namespace, visible }) : undefined,
-    onFrame: (ms) => {
-      logTiming("open → first frame", sinceOpen() ?? ms, BUDGET.openMs, "resident host");
-      keyboard.ready();
-    },
-  });
-  const open: OpenOverlay = (options, element, onClosed) => {
-    const shown = resident.open(options, element, onClosed);
-    if (shown) return shown;
-    const opened = sinceOpen();
-    if (opened !== null) logTiming("open → surface asked", opened, BUDGET.openMs, "no resident host: first frame not reported");
-    // An older host reports no first frame: its answer to a layout question says it is up.
-    return openOverlay(options, element, onClosed, (host) => {
-      host.onEvent((event) => {
-        const kind: string = event.type;
-        if (kind === "layout" || kind === "frame") keyboard.ready();
-      });
-      host.simulate({ kind: "layout" });
-    });
-  };
-  return { resident, open };
 }
 
 /** The launcher: its index, history, files, keyboard and surface; and how the rest of the shell opens it. */
