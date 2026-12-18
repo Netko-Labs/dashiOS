@@ -12,6 +12,7 @@ import type { ExtraActions, ExtraMenuRow, ExtrasStore } from "../../extras/index
 import { LineBuffer } from "../../shared/io/index.ts";
 import type { CommandMessage } from "../commands.ts";
 import { type AppletPower, attachPower, mayChoosePower } from "../power.ts";
+import { profileDialogs } from "../profile-files.ts";
 import { Attached } from "./attached.ts";
 import type { AppletContext, Wire } from "./connection-context.ts";
 import { appletExtra, appletRows, chosen, sameManifest } from "./extra.ts";
@@ -165,6 +166,9 @@ export class AppletConnection implements ExtraActions {
       case "view":
       case "dismiss-view":
         return this.command(message);
+      case "profile-file":
+        if (!this.manifest) return this.refuse("Say hello before asking for a file.");
+        return void profileDialogs.ask(this.manifest.id, message, () => this.closed).then((reply) => this.send(reply));
       case "power":
         return this.askPower(message.choice, message.plan);
       case "tree":

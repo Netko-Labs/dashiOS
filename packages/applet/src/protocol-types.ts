@@ -10,10 +10,11 @@ import type { ControlAction, ControlUpdate } from "./controls.ts";
 import type { Manifest } from "./manifest.ts";
 import type { AppletMenuRow } from "./menu.ts";
 import type { PowerChoice, PowerPlan, PowerState } from "./power.ts";
+import type { ProfileReply, ProfileRequest } from "./profile-files.ts";
 import type { ScreenMode } from "./screens.ts";
 import type { ViewMessage, ViewShellMessage } from "./view/wire.ts";
 
-export const PROTOCOL = 7;
+export const PROTOCOL = 8;
 export const APPLETS_SOCKET = "dashi-applets.sock";
 
 /** Where the shell listens; null without a runtime directory. `DASHI_APPLETS_SOCKET` puts it elsewhere (the sandbox's own). */
@@ -70,7 +71,8 @@ export type AppletMessage =
   /** Version 5: a control's state (`controls`). */
   | ({ type: "control" } & ControlUpdate)
   /** Version 6: a command's view, drawn by the launcher from a tree (view/wire.ts). */
-  | ViewMessage;
+  | ViewMessage
+  | ProfileRequest;
 
 /** A command run's number: the shell counts them up from 1. */
 export const MAX_SEQ = 2 ** 31;
@@ -103,4 +105,5 @@ export type AppletShellMessage =
   /** Version 6: a view opened, its events, its preferences (view/wire.ts). */
   | ViewShellMessage
   /** Version 7: the screens' modes (`hardware.displays`; screens.ts). */
-  | { type: "screens"; screens: ScreenMode[] };
+  | { type: "screens"; screens: ScreenMode[] }
+  | ProfileReply;

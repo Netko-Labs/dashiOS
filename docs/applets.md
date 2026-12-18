@@ -398,6 +398,26 @@ The monitors themselves are dashi-hardware's (docs/hardware.md,
 (`parseDisplays`, `parseMonitor`, `isRange`, `monitorName`, `DISPLAYS_BUS`),
 the same the shell uses.
 
+## Version 8 · Profile files
+
+An applet can exchange a small JSON document without access to a folder.
+On a button press, check `client.profileFiles.available` and use
+`await client.profileFiles.open()` (JSON text, or null on cancel) or
+`await client.profileFiles.save("My profile.json", text)` (true on save,
+false on cancel). A failure rejects the promise. Dashi names the requesting
+applet in the desktop dialog each time. Sharing a document gives the applet
+its contents. An import should show a review before changing settings.
+
+The request has `type: "profile-file"` and `action: "open"` or
+`action: "save"`. A save also carries a suggested leaf `name` (1–48
+letters, digits, spaces, underscores or hyphens, starting with a letter
+or digit, then `.json`) and `text`. The response has the same type and
+`result` equal to `opened` (with `text`), `saved`, `cancelled`, or `failed`
+(with `message`). Only a JSON object up to 30 KiB compacted fits. Dashi reads
+a regular file up to 256 KiB and writes a new owner-only file. Paths stay
+with the shell. Only one dialog runs at a time. A disconnected request is
+never repeated.
+
 ## applet.json
 
 The manifest says who an applet is, when it applies, and what it may touch.

@@ -1,13 +1,4 @@
-/**
- * The applet's end of the channel (protocol.ts, docs/applets.md): one
- * connection per process, each applet sent whole whenever it changes, the
- * shell's clicks, chosen rows, popover placements and views' events handed
- * back. With a manifest it says hello and speaks the newest version; without
- * one, version 1, as the app kit's client always has. A restarted shell is
- * connected to again, told hello and every applet again; an open popover is
- * dismissed (the shell that placed it is gone).
- * Example: docs/applets.md, "From TypeScript (Bun)".
- */
+/** The applets channel client (docs/applets.md). Reconnect and send the applets again, never a pending action. */
 
 import { ControlSender } from "./client-controls.ts";
 import type { AppletHandlers, AppletSpec, AppletsClientOptions, CommandHandlers, ControlHandlers } from "./client-types.ts";
@@ -16,6 +7,7 @@ import type { CommandResult, CommandRow } from "./commands.ts";
 import { CONTROLS_PROTOCOL, type ControlUpdate } from "./controls.ts";
 import { manifestJson } from "./manifest.ts";
 import { POWER_PROTOCOL, type PowerChoice, type PowerPlan, type PowerState } from "./power.ts";
+import { PROFILE_PROTOCOL, ProfileFiles } from "./profile-files.ts";
 import { type AppletShellMessage, PROTOCOL, parseApplet, parseAppletShellMessage } from "./protocol.ts";
 import { SCREENS_PROTOCOL, ScreenModes } from "./screens.ts";
 import type { ViewMessage, ViewShellMessage } from "./view/wire.ts";
@@ -35,7 +27,10 @@ export class AppletsClient {
   private power: PowerState | null = null;
   private readonly powerListeners = new Set<(state: PowerState | null) => void>();
   private readonly controls: ControlSender;
-  /** The screens' modes (protocol 7, `hardware.displays`): `current` is null when the shell doesn't say them. */
+  readonly profileFiles = new ProfileFiles(
+    () => this.wire.connected && this.shellProtocol >= PROFILE_PROTOCOL,
+    (line) => this.wire.write(line),
+  );
   readonly screenModes = new ScreenModes();
   private controlHandlers: ControlHandlers | null = null;
   private shown: readonly string[] = [];
@@ -204,6 +199,7 @@ export class AppletsClient {
   }
 
   close(): void {
+    this.profileFiles.disconnected();
     this.wire.close();
   }
 
@@ -220,6 +216,7 @@ export class AppletsClient {
     this.shellProtocol = 0;
     this.setPower(null);
     this.screenModes.set(null);
+    this.profileFiles.disconnected();
     this.controls.drop();
     for (const id of [...this.popovers]) {
       this.popovers.delete(id);
@@ -261,6 +258,8 @@ export class AppletsClient {
         this.setPower(state);
         return;
       }
+      case "profile-file":
+        return this.profileFiles.receive(message);
       case "screens":
         return this.screenModes.set(this.shellProtocol >= SCREENS_PROTOCOL ? message.screens : null);
       case "run": {

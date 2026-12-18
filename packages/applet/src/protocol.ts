@@ -42,6 +42,9 @@
  * Version 7 adds the screens' modes, for an applet with `hardware.displays`
  * (screens.ts):
  *   shell → applet  {"type":"screens","screens":[{"output","width","height","refreshHz","scale","builtIn"}]}  (after welcome, and on every change)
+ * Version 8 adds one user-selected JSON file (profile-files.ts):
+ *   applet → shell  {"type":"profile-file","action":"open"|"save","name"?,"text"?}
+ *   shell → applet  {"type":"profile-file","result":"opened"|"saved"|"cancelled"|"failed","text"?,"message"?}
  * A connection that starts with anything but `hello` is version 1, and
  * stays so. A hello's protocol is the newest the applet speaks; the
  * connection speaks the older of it and the shell's.

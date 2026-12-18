@@ -163,6 +163,7 @@ export {
   type Shows,
   showsOf,
 } from "./preferences.ts";
+export { PROFILE_BYTES, PROFILE_PROTOCOL, ProfileFiles, type ProfileReply, type ProfileRequest, profileJson } from "./profile-files.ts";
 export {
   APPLET_LIMITS,
   APPLETS_SOCKET,

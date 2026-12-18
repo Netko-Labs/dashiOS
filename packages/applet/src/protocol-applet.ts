@@ -8,6 +8,7 @@ import { parseControlUpdate } from "./controls.ts";
 import { parseManifest } from "./manifest.ts";
 import { parseMenu } from "./menu.ts";
 import { parsePowerAsk } from "./power.ts";
+import { parseProfileRequest } from "./profile-files.ts";
 import { APPLET_LIMITS, type Applet, type AppletMessage, MAX_SEQ } from "./protocol-types.ts";
 import { isViewType, parseViewMessage } from "./view/wire.ts";
 
@@ -127,6 +128,8 @@ export function parseAppletMessage(line: string, stat: Stat = fileStat, version 
     case "view":
       if (version < 3) return refuse(`“${type}” needs protocol 3: say hello with "protocol":3`);
       return parseCommandMessage(type, raw);
+    case "profile-file":
+      return version < 8 ? refuse("A file dialog needs protocol 8.") : parseProfileRequest(raw);
     case "power":
       if (version < 4) return refuse(`“power” needs protocol 4: say hello with "protocol":4`);
       return parsePowerAsk(raw);

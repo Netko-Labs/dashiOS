@@ -127,8 +127,8 @@ test("an applet in development shows its own commands, even when an older copy w
 
 test("a newer applet gets the shell's version; an older one stays at 2 and can't send version 3's messages", () => {
   const newer = harness();
-  newer.send({ type: "hello", protocol: 8, manifest: MANIFEST });
-  expect(newer.written[0]).toEqual({ type: "welcome", protocol: 7 });
+  newer.send({ type: "hello", protocol: 9, manifest: MANIFEST });
+  expect(newer.written[0]).toEqual({ type: "welcome", protocol: 8 });
   const older = harness();
   older.send({ type: "hello", protocol: 2, manifest: MANIFEST });
   expect(older.written[0]).toEqual({ type: "welcome", protocol: 2 });

@@ -6,6 +6,7 @@ export { type AskAgain, type ExtensionKind, kindOf, ManagedExtensions, type Mana
 export { connectVerdict, type Dial, dialer, type Link, type NetProxy, PROXY_PORT_ALLOWED, startNetProxy } from "./net-proxy.ts";
 export { AppletPopovers, joinShellMenus } from "./popovers.ts";
 export { AppletPower } from "./power.ts";
+export { ProfileDialogs } from "./profile-files.ts";
 export { popoverScreen, startApplets } from "./start.tsx";
 export { UNIT_LIMITS } from "./units.ts";
 export { ExtensionViews } from "./views.ts";

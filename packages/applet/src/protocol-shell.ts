@@ -4,6 +4,7 @@ import { isRecord, maybe, nullable, num, obj, str } from "@dashi/shape";
 import { isRefusal, typedObject } from "@dashi/shape/kit";
 import { parseControlAction, parseShown } from "./controls.ts";
 import { parsePowerState } from "./power.ts";
+import { parseProfileReply } from "./profile-files.ts";
 import type { AppletShellMessage } from "./protocol-types.ts";
 import { parseScreens } from "./screens.ts";
 import { parseViewShellMessage } from "./view/wire.ts";
@@ -20,6 +21,7 @@ export function parseAppletShellMessage(line: string): AppletShellMessage | null
   const { type, fields } = message;
   if (type === "error") return typeof fields.message === "string" ? { type: "error", message: fields.message } : null;
   if (type === "welcome") return isNumber(fields.protocol) ? { type: "welcome", protocol: fields.protocol } : null;
+  if (type === "profile-file") return parseProfileReply(fields);
   if (type === "power") {
     const state = parsePowerState(fields);
     return state ? { type: "power", ...state } : null;

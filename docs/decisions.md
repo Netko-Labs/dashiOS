@@ -15181,3 +15181,12 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** Game detection covers GameMode registrations and Steam game
   window IDs. A title with neither can use a manual mode.
 - **Undo** Clear the four optional power preferences and select Automatic.
+
+### D1716. [applets] An individual profile file chosen by the person
+
+- **Decision** A shell-owned Open or Save dialog identifies the applet.
+  Dashi transfers one size-limited JSON object, and never transfers a path.
+- **Why** Sharing settings should leave the rest of Downloads private.
+  A document has to be picked each time. Save creates a new file.
+- **Cost** One dialog at a time, and no unattended backups through this API.
+- **Undo** Applets can keep their private profiles on an older shell.
