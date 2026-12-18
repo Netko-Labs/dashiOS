@@ -174,7 +174,10 @@ test("a process that ends under its menu takes the menu with it, and the list's 
   const view = await mount();
   await view.emitContextMenu("processes:row:pid:20");
   expect(view.has("line-menu")).toBe(true);
-  view.processes.splice(view.processes.findIndex((each) => each.pid === 20), 1);
+  view.processes.splice(
+    view.processes.findIndex((each) => each.pid === 20),
+    1,
+  );
   await view.monitor.refresh();
   await settle();
   expect(view.has("line-menu")).toBe(false);
