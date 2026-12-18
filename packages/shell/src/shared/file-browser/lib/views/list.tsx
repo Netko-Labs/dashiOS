@@ -131,6 +131,7 @@ function useFileColumns(width: number): Column<FileItem>[] {
 
 export function ListView({ items, empty }: { items: readonly FileItem[]; empty: React.ReactNode }) {
   const { store, actions, ops } = useFiles();
+  const { menu } = actions;
   const state = useFilesState();
   const byPath = useMemo(() => new Map(items.map((item) => [item.path, item])), [items]);
   const marquee = marqueeOf(store);
@@ -172,11 +173,15 @@ export function ListView({ items, empty }: { items: readonly FileItem[]; empty: 
           if (item) store.click(item, held);
           actions.refocus();
         }}
-        onContextMenu={(path, point) => {
-          const item = byPath.get(path);
-          if (item) store.contextOn(item);
-          actions.menu(point, "item");
-        }}
+        {...(menu
+          ? {
+              onContextMenu: (path: string, point: { x: number; y: number }) => {
+                const item = byPath.get(path);
+                if (item) store.contextOn(item);
+                menu(point, "item");
+              },
+            }
+          : {})}
         sort={store.effectiveSort()}
         onSort={(next) => store.setSort(next)}
         muted={(item) => item.hidden}

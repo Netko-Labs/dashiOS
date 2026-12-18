@@ -25,7 +25,8 @@ export interface WindowActions {
   find(): void;
   confirmEmptyTrash(): void;
   confirmDelete(paths: readonly string[]): void;
-  menu(point: { x: number; y: number }, kind: "item" | "background"): void;
+  /** The window's menus; none in a chooser, where a right-click then does nothing (it picks nothing either). */
+  menu?: (point: { x: number; y: number }, kind: "item" | "background") => void;
   /** Give the keyboard back to the window's keys (after a click on an item, or a field let go). */
   refocus(): void;
 }
@@ -42,7 +43,6 @@ export function quietActions(refocus: () => void): WindowActions {
     find: nothing,
     confirmEmptyTrash: nothing,
     confirmDelete: nothing,
-    menu: nothing,
     refocus,
   };
 }
