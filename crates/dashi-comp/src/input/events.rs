@@ -21,6 +21,21 @@ impl Dashi {
         // An agent mid-drag on this seat, borrowed, lets go before the person's input lands.
         self.agent_yields_seat();
         self.note_input(deliberate);
+        // Dark screens the shell said a press only wakes: noted above, and given to nothing.
+        let woke = match &event {
+            InputEvent::Keyboard { event } => {
+                let pressed = event.state() == smithay::backend::input::KeyState::Pressed;
+                self.wake_press.takes_key(event.key_code().raw(), pressed)
+            }
+            InputEvent::PointerButton { event } => {
+                let pressed = event.state() == ButtonState::Pressed;
+                self.wake_press.takes_button(event.button_code(), pressed)
+            }
+            _ => false,
+        };
+        if woke {
+            return;
+        }
         // The person's own presses, against what gets them (session/origin.rs):
         // a pointer press goes to what the pointer is over; a key is noted where
         // it is given to what has the keyboard (keys/handler.rs), so a key the

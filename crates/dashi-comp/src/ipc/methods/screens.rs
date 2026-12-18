@@ -46,7 +46,8 @@ pub(crate) struct Curtain {
     pub namespaces: Vec<String>,
 }
 
-/// Screens on or off (DPMS); with `output`, just that one, held so.
+/// Screens on or off (DPMS); with `output`, just that one, held so. `swallow`: while every screen
+/// is dark, a key or a button pressed only wakes them (input/wake_press.rs).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Power {
@@ -54,6 +55,8 @@ pub(crate) struct Power {
     #[serde(default)]
     pub reset: bool,
     pub output: Option<String>,
+    #[serde(default)]
+    pub swallow: bool,
 }
 
 /// The Night Shift tint: each channel 0.1 to 1 (kept within).
@@ -129,6 +132,9 @@ pub(crate) fn input_region(
 
 pub(crate) fn power(state: &mut Dashi, _: &Ask, params: Power) -> Result<Done, String> {
     backend::udev::power(state, params.on, params.reset, params.output.as_deref())?;
+    if params.output.is_none() {
+        state.wake_press.arm(!params.on && params.swallow);
+    }
     Ok(Done {})
 }
 

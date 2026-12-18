@@ -149,6 +149,7 @@ impl Dashi {
             curtains: Vec::new(),
             dnd_icon: None,
             resize_cursor: None,
+            wake_press: Default::default(),
             last_bar_press: None,
             swallowed_buttons: Vec::new(),
             cursors: Cursors::default(),

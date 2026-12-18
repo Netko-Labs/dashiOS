@@ -61,3 +61,20 @@ test("a window opened over an app that has since gone leaves for the home", asyn
   await settle();
   expect(opened).toHaveLength(1);
 });
+
+test("the home's ring starts on the app that was left for it: the one in front, or the one whose window just closed", async () => {
+  const files = { id: 5, appId: "dev.dashi.files", state: "normal" };
+  const { tv, opened, put } = television([files]);
+  await tv.begin();
+  // The TV button over Files.
+  tv.show();
+  await settle();
+  expect(opened[0]?.props.from).toBe("dev.dashi.files");
+  // Files comes forward again from its tile, then its window closes: the snapshot no longer has it.
+  opened[0]?.props.onApp(entry("dev.dashi.files"));
+  await settle();
+  await put([]);
+  tv.left(files);
+  await settle();
+  expect(opened[1]?.props.from).toBe("dev.dashi.files");
+});

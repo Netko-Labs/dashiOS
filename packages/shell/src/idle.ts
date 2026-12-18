@@ -63,6 +63,8 @@ export class IdlePolicy {
   onBlanked: ((blanked: boolean) => void) | null = null;
   /** Told when the person has been away for the sleep threshold; the shell puts the computer to sleep (power/). */
   onSleep: (() => void) | null = null;
+  /** A press on dark screens only wakes them: the compositor gives it to nothing (a TV, where it would choose unseen; D1727). */
+  wakeOnly = false;
   /** Told on the person's first input after a pause (`watchReturn`): the lock reaches to sign in (LK-4). */
   onActive: (() => void) | null = null;
   /** While set, a pause this long (seconds) is one too, so the next input says the person is back (the lock's). */
@@ -217,7 +219,7 @@ export class IdlePolicy {
     this.blanked = !on;
     this.onBlanked?.(!on);
     try {
-      await this.host.power({ on });
+      await this.host.power(on || !this.wakeOnly ? { on } : { on, swallow: true });
     } catch (error) {
       // The screens didn't go off, whatever the reason.
       if (!on) {

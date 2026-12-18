@@ -68,6 +68,8 @@ export class Television {
   /** The app brought forward a moment ago: the one in front, until the windows are read again. */
   private coming: string | null = null;
   private opening: ReturnType<typeof setTimeout> | null = null;
+  /** The app in front when the home was asked for: its tile gets the ring. */
+  private from: string | undefined;
   /** The windows an app opened over itself, by id: the window that was in front then. */
   private readonly over = new Map<number, number>();
   private readonly signals = new HomeSignals();
@@ -95,14 +97,16 @@ export class Television {
     this.follow();
   }
 
-  /** The home; one that is up comes back from its rest. */
-  show(): void {
+  /** The home; one that is up comes back from its rest. `from`: the app left for it, when its window is gone already. */
+  show(from?: string): void {
     if (this.locked) {
       this.underLock = true;
       return;
     }
     this.forget();
     if (this.wanted) return this.signals.call();
+    // The ring starts on the app the person came from: the one in front until now.
+    this.from = from ?? this.front();
     this.wanted = true;
     this.follow();
     void this.open().catch((error) => {
@@ -134,12 +138,12 @@ export class Television {
   }
 
   /** An app's last window closed, or was put away: the app it was opened from is in front again, else the home. */
-  left(gone: Pick<CompositorWindow, "id">): void {
+  left(gone: Pick<CompositorWindow, "id"> & { appId?: string }): void {
     const under = this.over.get(gone.id);
     this.over.delete(gone.id);
     const back = under === undefined ? undefined : this.needs.windows.getSnapshot().find((each) => each.id === under && each.state === "normal");
     if (back && !this.wanted) this.bringForward(back);
-    else this.show();
+    else this.show(gone.appId);
   }
 
   close(): void {
@@ -227,6 +231,7 @@ export class Television {
         {...this.needs}
         size={{ width, height }}
         signals={this.signals}
+        from={this.from}
         person={this.person}
         onApp={(entry) => void this.openApp(entry).catch(complain)}
         onCloseApp={(entry) => void this.closeApp(entry).catch(complain)}

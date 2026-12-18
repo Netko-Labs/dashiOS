@@ -15,6 +15,7 @@ pub(crate) mod settings;
 mod smoothing;
 pub(crate) mod trackpad;
 mod under;
+pub(crate) mod wake_press;
 
 pub(crate) use claims::Claims;
 pub(crate) use settings::InputParams;

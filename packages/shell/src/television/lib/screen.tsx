@@ -19,6 +19,8 @@ export type MediaSource = Pick<WidgetHub["media"], "subscribe" | "getSnapshot" |
 export interface TelevisionScreenProps {
   size: { width: number; height: number };
   signals: Pick<HomeSignals, "subscribe" | "getSnapshot">;
+  /** The app the person left for the home, as its window names it. */
+  from?: string | undefined;
   person: { name: Promise<string>; picture?: string | undefined };
   home: Home;
   media: MediaSource;
@@ -83,6 +85,7 @@ export function TelevisionScreen(props: TelevisionScreenProps): ReactNode {
     <TvHome
       size={props.size}
       called={called}
+      from={props.from === undefined ? undefined : installedApp(props.from)?.id}
       textSize={Math.min(TV_TEXT_SIZE.most, Math.max(TV_TEXT_SIZE.least, useTextSize()))}
       day={formatLongDay(now, prefs)}
       time={lockTime(now.getTime(), usesHour24(prefs))}

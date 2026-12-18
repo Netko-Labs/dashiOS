@@ -48,9 +48,17 @@ export interface TvHomeControl {
   onLine: (line: number) => void;
 }
 
+/** Where the ring starts: on the app the person left, when it is one of the apps; else as the home wakes. */
+export function homeStart(props: Pick<TvHomeProps, "home" | "playing" | "apps" | "from">): { state: HomeState; app: number } {
+  const left = props.from === undefined ? -1 : props.apps.findIndex((each) => each.id === props.from);
+  if (left < 0) return { state: homeAwake(homeRows(props, 0)), app: 0 };
+  return { state: { scene: "home", at: { row: "apps", index: left } }, app: left };
+}
+
 export function useTvHome(props: TvHomeProps): TvHomeControl {
-  const [state, setState] = useState<HomeState>(() => homeAwake(homeRows(props, 0)));
-  const [app, setApp] = useState(0);
+  const [start] = useState(() => homeStart(props));
+  const [state, setState] = useState<HomeState>(start.state);
+  const [app, setApp] = useState(start.app);
   // Two keys in one frame both count: what is live is kept beside what is drawn.
   const live = useRef({ state, app });
   const [armed, setArmed] = useArmed<TvHomeButton>();

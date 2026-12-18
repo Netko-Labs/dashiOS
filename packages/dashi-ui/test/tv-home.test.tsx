@@ -4,7 +4,7 @@ import { beforeEach, expect, test } from "bun:test";
 import { render, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { TvHome, type TvHomeProps, type TvTile } from "../src/tv/index.ts";
-import { HOME_IDLE_MS, homeRows } from "../src/tv/lib/home-control.ts";
+import { HOME_IDLE_MS, homeRows, homeStart } from "../src/tv/lib/home-control.ts";
 import { homeAwake, homeStep } from "../src/tv/lib/home-scenes.ts";
 import { fakeHost } from "./host.ts";
 import { windowKey } from "./support/controls-view.ts";
@@ -152,4 +152,12 @@ test("the player going from under the ring leaves it somewhere", () => {
   const on = homeAwake(before);
   expect(on).toEqual({ scene: "home", at: { row: "player", index: 1 } });
   expect(homeStep(on, { kind: "other" }, after).state).toEqual({ scene: "home", at: { row: "apps", index: 0 } });
+});
+
+test("the ring starts on the app the person left, and where the home wakes when it is none of the apps", () => {
+  const board = { home: { tiles: [], onAct: () => {} }, playing: FILM, apps: APPS };
+  // The row of apps is centred on it too (`app`).
+  expect(homeStart({ ...board, from: "app7" })).toEqual({ state: { scene: "home", at: { row: "apps", index: 7 } }, app: 7 });
+  expect(homeStart({ ...board, from: "gone" })).toEqual({ state: homeAwake(homeRows(board, 0)), app: 0 });
+  expect(homeStart(board).state).toEqual({ scene: "home", at: { row: "player", index: 1 } });
 });

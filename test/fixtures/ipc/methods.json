@@ -817,7 +817,8 @@
     "params": {
       "on": false,
       "output": "eDP-1",
-      "reset": false
+      "reset": false,
+      "swallow": false
     },
     "reply": {},
     "who": "shell"

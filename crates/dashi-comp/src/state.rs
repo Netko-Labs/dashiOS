@@ -142,6 +142,8 @@ pub(crate) struct Dashi {
         WlSurface,
         smithay::utils::Point<i32, smithay::utils::Logical>,
     )>,
+    /// The press that wakes dark screens, when the shell says it only wakes them (input/wake_press.rs).
+    pub wake_press: crate::input::wake_press::WakePress,
     /// Over a window's resize border, or resizing it: that cursor, over the client's.
     pub resize_cursor: Option<smithay::input::pointer::CursorIcon>,
     /// The last press on a title bar, for double-clicks.

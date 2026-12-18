@@ -174,6 +174,16 @@ fn idle_is_told_and_the_claims_are_answered() {
         ipc.request("power", json!({ "on": false }))["result"],
         json!({})
     );
+    // A TV's shell: a press on the dark screens only wakes them (input/wake_press.rs).
+    assert_eq!(
+        ipc.request("power", json!({ "on": false, "swallow": true }))["result"],
+        json!({})
+    );
+    assert!(ipc.request("power", json!({ "on": false, "swallow": 1 }))["error"].is_string());
+    assert_eq!(
+        ipc.request("power", json!({ "on": true }))["result"],
+        json!({})
+    );
     assert_eq!(
         ipc.request("gamma", json!({ "red": 1.0, "green": 0.8, "blue": 0.6 }))["result"],
         json!({})

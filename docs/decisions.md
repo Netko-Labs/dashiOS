@@ -15507,3 +15507,29 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** One more field in `chrome`. An app that draws its own frame can
   still ask to resize itself; told it is maximized, GTK does not offer to.
 - **Undo** Drop `setResize` from `look.ts`: the border is back.
+
+### D1727. [smart-display] On a TV, leaving an app puts the ring on its tile, and a press on a dark screen only wakes it
+
+- **Date** 2026-12-18, branch `spin/smart-display`. Walking Toasti with the
+  remote: the home came back with its ring on the first tile whatever app
+  was left, and a press meant to wake the dark screen opened what the ring
+  was on, unseen.
+- **Choice** The home is told the app in front when it is asked for, or the
+  one whose last window just went (`television.tsx` `from`, `TvHome`'s
+  `from`): its ring starts on that tile, and the row of apps is centred on
+  it. And the TV's shell blanks with `power {on: false, swallow: true}`
+  (`IdlePolicy.wakeOnly`): while the screens are dark the compositor gives a
+  key or a button pressed, and its release, to nothing; the `active` event
+  lights the screens as before.
+- **Why** A remote has no pointer to show where a press would land, and the
+  person who wakes a TV has not seen the screen yet. Swallowing is the
+  compositor's mechanism, switched by the shell: the desktop keeps a press
+  that wakes and acts, as it was.
+- **Cost** `power` has one more field. On a TV the first press after the
+  screen blanked does nothing but light it, the TV button's too. A shell
+  reloaded while the screens are dark no longer knows they are, and their
+  presses would be swallowed for good: so a starting shell lights any
+  screen the compositor says is dark (`lightAtStart`, `outputs`' `lit`),
+  and leaves lit ones alone.
+- **Undo** `idle.wakeOnly = false` in `boot/look.ts`; drop `from` from
+  `television.tsx`.

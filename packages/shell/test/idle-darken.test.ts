@@ -41,3 +41,21 @@ test("the press that lights them doesn't turn them off again; a later one does",
   await policy.darken();
   expect(power).toEqual([false, true, false]);
 });
+
+test("on a TV the screens go dark asking that a press only wakes them, and are lit without it", async () => {
+  const sent: unknown[] = [];
+  let hear: (event: CompositorEvent) => void = () => {};
+  const policy = new IdlePolicy({
+    power: async (params: unknown) => void sent.push(params),
+    idle: async () => {},
+    on: (listener: typeof hear) => {
+      hear = listener;
+      return () => {};
+    },
+  } as unknown as IdleHost);
+  policy.wakeOnly = true;
+  await policy.darken();
+  hear({ event: "active" } as CompositorEvent);
+  await settle();
+  expect(sent).toEqual([{ on: false, swallow: true }, { on: true }]);
+});

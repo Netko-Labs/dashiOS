@@ -64,6 +64,8 @@ export interface TvHomeProps {
   textSize: number;
   /** Goes up when the home is asked for while it is up: it comes back from its rest. */
   called: number;
+  /** The app the person came from, by its id: the ring starts on its tile, not on the first thing to work. */
+  from?: string | undefined;
   day: string;
   time: string;
   display: boolean;
