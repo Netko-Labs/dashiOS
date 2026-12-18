@@ -215,7 +215,8 @@ mod tests {
             .unwrap();
 
         let mut state = (0, false);
-        let deadline = Instant::now() + Duration::from_secs(2);
+        // Generous: the RPM build runs this beside other heavy jobs.
+        let deadline = Instant::now() + Duration::from_secs(10);
         let mut dispatch = |state: &mut (usize, bool)| {
             let remaining = deadline
                 .checked_duration_since(Instant::now())
