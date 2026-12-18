@@ -8,6 +8,7 @@
 
 import { place } from "@mirinjs/metal-ui/behaviors";
 import { RADIUS } from "./theme/measures.ts";
+import { scaled } from "./theme/text-size.ts";
 
 /**
  * Every menu's measures, in a window or from the menu bar (docs/design.html,
@@ -45,14 +46,17 @@ export const menuLabelLeft = (ticks: boolean): number => MENU.edge + MENU.paddin
 /** A row of a menu: an item, or the line between two groups of them. */
 export type MenuRowKind = "item" | "separator";
 
-/** The menu's height for these rows, padding and edge included. */
-export function menuHeight(rows: readonly MenuRowKind[]): number {
-  return rows.reduce((sum, row) => sum + (row === "separator" ? MENU.separator : MENU.row), 2 * (MENU.padding + MENU.edge));
+/** A row's height at text size `size`: an item grows with its words (`MenuRow`'s `at`), a separator stays a hairline. */
+const rowHeight = (row: MenuRowKind, size: number): number => (row === "separator" ? MENU.separator : scaled(MENU.row, size));
+
+/** The menu's height for these rows at text size `size`, padding and edge included. */
+export function menuHeight(rows: readonly MenuRowKind[], size = 1): number {
+  return rows.reduce((sum, row) => sum + rowHeight(row, size), 2 * (MENU.padding + MENU.edge));
 }
 
-/** How far the top of row `index` is below the top of the menu. */
-export function rowTop(rows: readonly MenuRowKind[], index: number): number {
-  return rows.slice(0, Math.max(0, index)).reduce((sum, row) => sum + (row === "separator" ? MENU.separator : MENU.row), MENU.padding + MENU.edge);
+/** How far the top of row `index` is below the top of the menu at text size `size`. */
+export function rowTop(rows: readonly MenuRowKind[], index: number, size = 1): number {
+  return rows.slice(0, Math.max(0, index)).reduce((sum, row) => sum + rowHeight(row, size), MENU.padding + MENU.edge);
 }
 
 export interface Size {

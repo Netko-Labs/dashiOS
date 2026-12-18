@@ -14846,6 +14846,36 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** The branch drifts from main by one picked commit until Dashi moves.
 - **Undo** Revert the pick on `dashi-0.10`.
 
+### D1702. [app-clicks] A text field's editing menu is the kit's, and acts as its keys
+
+- **Date** 2026-12-17, branch `v10/app-clicks`.
+- **Choice** `@dashi/ui`'s `TextField` opens Cut, Copy, Paste and Select All
+  (❖X, ❖C, ❖V, ❖A) in the kit's `PopupMenu` on a right click; each row asks
+  the host to do what the key does in the field (mirin's new
+  `TextInputHandle.edit`, which focuses the field and plays the key). Cut and
+  Copy are off with nothing selected and in a secure field. mirin's main fix
+  ec50bdc3 (`Document::find` before the first patch) is picked with it.
+- **Why** The host already edits by keyboard, secure fields included; playing
+  the same key keeps one path, so the menu can't do what the keys don't.
+- **Cost** A host before `fieldEdits` ignores the rows; no Undo row yet.
+- **Undo** Drop `field-menu.tsx` and its use in `text-field.tsx`.
+
+### D1703. [app-clicks] A right click on the shell's popover goes on to the Dock under it
+
+- **Date** 2026-12-17, branch `v10/app-clicks`.
+- **Choice** The popover's backdrop closes on a right click and hands it to
+  what registered under it on that screen (`MenuController.setBeneath`): the
+  Dock, whose host plays a right click at the same place
+  (mirin's `simulate({kind: "contextmenu", x, y})`), so the icon there opens
+  its menu in the same click. Windows of other apps under the backdrop only
+  see the menu close.
+- **Why** The popover and the Dock are separate surfaces, which mirin's
+  `passRightPress` can't cross; both are the shell's, so the shell passes it
+  on, with no new compositor request.
+- **Cost** Another app's window under the backdrop gets no menu from that
+  click (a compositor replay would be needed).
+- **Undo** Remove the backdrop's `onContextMenu` and `dock/lib/beneath.ts`.
+
 ### D1704. [app-clicks] Only the primary button works the lights, the title bar and Mission Control
 
 - **Date** 2026-12-17, branch `v10/app-clicks`.
@@ -14856,3 +14886,14 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   not pick a window. It is mechanism (which button presses a light), not policy.
 - **Cost** None known; a left-handed mouse is swapped by libinput before this.
 - **Undo** Remove `works_chrome` in `input/buttons.rs`.
+
+### D1705. [app-clicks] Menus budget their rows at the text size
+
+- **Date** 2026-12-17, branch `v10/app-clicks`.
+- **Choice** `menuHeight` and `rowTop` take the text size and count a row at
+  `scaled(MENU.row, size)` (a separator stays 11); `PopupMenu`, the pop-up
+  button and the shell's dropdown pass `useTextSize()`.
+- **Why** Rows grow with the text size (TY-3), so at Largest ten rows drew
+  402 px while 272 were budgeted: menus skipped scrolling and flipped late.
+- **Cost** None.
+- **Undo** Drop the `size` argument.

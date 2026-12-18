@@ -6,7 +6,7 @@
  * the list outlives a hidden Dock.
  */
 
-import { type Bounds, type NativeHostOptions, render } from "@mirinjs/metal";
+import { type Bounds, type NativeHostOptions, type NativeHostTransport, render } from "@mirinjs/metal";
 import type { ReactElement } from "react";
 import type { Compositor } from "../compositor/index.ts";
 import type { MenuController } from "../menus/index.ts";
@@ -20,6 +20,7 @@ import type { DockBadges } from "./badges.ts";
 import type { DockController } from "./controller.ts";
 import { dockKeys } from "./keys.ts";
 import { Autohide } from "./lib/autohide.ts";
+import { passingRightClicks } from "./lib/beneath.ts";
 import { compositorEdges } from "./lib/edges.ts";
 import { PICTURES_HEADROOM } from "./lib/pictures-model.ts";
 import { Slide } from "./lib/slide.tsx";
@@ -81,7 +82,7 @@ const DOCK_NAMESPACE = "dashi.dock";
 type Layer = Exclude<NonNullable<NativeHostOptions["surface"]>, { role: "lock" }>;
 
 /** The layer surface of a Dock view: the floating Dock or the full-width bar, with or without a zone for windows to stop at. */
-export function viewSurface(variant: string, output: string | undefined): { height: number; surface: Layer } {
+export function viewSurface(variant: string, output: string | undefined): { height: number; margin: number; surface: Layer } {
   const { style, exclusive } = specOf(variant);
   const taskbar = style === "taskbar";
   const height = taskbar ? TASKBAR.height : DOCK_HEIGHT;
@@ -90,6 +91,7 @@ export function viewSurface(variant: string, output: string | undefined): { heig
     // The Dock's surface keeps room above its panel for a magnified icon and the label (DK-2, DK-6), the taskbar's for its
     // hover pictures (AN-5); each takes clicks only on its panel, and the taskbar on its pictures while they show.
     height: height + (taskbar ? PICTURES_HEADROOM : DOCK_HEADROOM),
+    margin,
     surface: {
       layer: "top",
       anchor: ["bottom", "left", "right"],
@@ -102,23 +104,30 @@ export function viewSurface(variant: string, output: string | undefined): { heig
   };
 }
 
-/** Opens `element` on a new host; `onClosed` runs once, however it ended. */
-function open(hostOptions: NativeHostOptions, element: ReactElement, onClosed: () => void): DockHandle {
+/**
+ * Opens `element` on a new host; `onClosed` runs once, however it ended. `beneath` is the host's for as long as it
+ * is up: it passes on what the popover over it hears (`passingRightClicks`).
+ */
+function open(hostOptions: NativeHostOptions, element: ReactElement, onClosed: () => void, beneath?: (host: NativeHostTransport) => () => void): DockHandle {
   const host = spawnShellHost({ appId: "dev.dashi.shell", ...hostOptions });
   sayFirstFrame(host, "Dock");
   const root = render(element, host);
+  const stopBeneath = beneath?.(host);
   let up = true;
+  const end = (): void => {
+    up = false;
+    stopBeneath?.();
+    root.unmount();
+  };
   host.onClose(() => {
     if (!up) return;
-    up = false;
-    root.unmount();
+    end();
     onClosed();
   });
   return {
     close() {
       if (!up) return;
-      up = false;
-      root.unmount();
+      end();
       host.close();
     },
   };
@@ -189,7 +198,7 @@ export function startDock(options: StartDockOptions): DockRuntime {
     open: (output, onClosed, variant) => {
       // A new view lays itself out and reports its tiles again.
       options.tiles?.clear();
-      const { height, surface } = viewSurface(variant, output);
+      const { height, margin, surface } = viewSurface(variant, output);
       const shared = {
         apps: options.apps,
         catalog: options.catalog,
@@ -226,7 +235,8 @@ export function startDock(options: StartDockOptions): DockRuntime {
           onPanel={(bounds) => clickable([bounds])}
         />
       );
-      return signed(taskbar ? "taskbar" : "dock", output, (closed) => open({ title: "Dock", width: 1, height, surface }, element, closed), onClosed);
+      const beneath = passingRightClicks(options.menus, output, height, margin);
+      return signed(taskbar ? "taskbar" : "dock", output, (closed) => open({ title: "Dock", width: 1, height, surface }, element, closed, beneath), onClosed);
     },
     onLost: options.onLost,
   });

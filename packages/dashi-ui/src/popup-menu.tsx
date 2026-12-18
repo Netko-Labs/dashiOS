@@ -10,7 +10,7 @@ import { createContext, type ReactNode, useContext, useState } from "react";
 import { type MenuKeys, useMenuKeys } from "./menu-keys.ts";
 import { hungHeight, MENU, type MenuRowKind, menuFits, menuHeight, menuMaxWidth, placeMenu, type Size } from "./menu-place.ts";
 import { MenuLine, MenuRowView } from "./menu-row.tsx";
-import { SHADOW, useColors, useSurface } from "./theme/index.ts";
+import { SHADOW, useColors, useSurface, useTextSize } from "./theme/index.ts";
 
 export interface MenuItem {
   type?: "item";
@@ -260,7 +260,7 @@ export function OpenMenu({
   });
   const kinds = rows.map((entry): MenuRowKind => (isSeparator(entry) ? "separator" : "item"));
   // Taller than the window, it fits the window and its rows scroll.
-  const full = menuHeight(kinds);
+  const full = menuHeight(kinds, useTextSize());
   // Hung from a button, it keeps under the button and scrolls rather than slide up over it.
   const height = anchor === "end" ? hungHeight(full, y, room.height) : menuFits(full, room.height);
   const widest = menuMaxWidth(maxWidth, room.width);

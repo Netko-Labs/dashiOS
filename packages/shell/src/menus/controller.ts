@@ -25,6 +25,24 @@ import type { BarInfo, BarMenuId, MenuEntry, MenuState } from "./types.ts";
 export class MenuController extends PopoverHost {
   /** Each bar's stops and name, by its screen ("" for a bar placed by the compositor). */
   private readonly bars = new Map<string, BarInfo & { output: string | undefined }>();
+  /** What lies under the popover and takes a right click made on it (the Dock), by its screen (D1703). */
+  private readonly beneath = new Map<string | undefined, (x: number, fromBottom: number) => void>();
+
+  /** `pass` takes the right clicks made on the popover over it on `output`, `fromBottom` px over the screen's foot; the call it returns stops it. */
+  setBeneath(output: string | undefined, pass: (x: number, fromBottom: number) => void): () => void {
+    this.beneath.set(output, pass);
+    return () => {
+      if (this.beneath.get(output) === pass) this.beneath.delete(output);
+    };
+  }
+
+  /** A right click on the popover's backdrop: it closes, and what lies under it on that screen takes the click, so its menu opens in one click. */
+  passRightClick(output: string | undefined, x: number, fromBottom: number): void {
+    this.close();
+    // A screen left to the compositor's choice is whichever the other side names.
+    const pass = [...this.beneath].find(([on]) => on === output || on === undefined || output === undefined)?.[1];
+    pass?.(x, fromBottom);
+  }
 
   /** A bar says what its stops are now (every time it draws). */
   setBar(output: string | undefined, info: BarInfo): void {

@@ -251,6 +251,8 @@ export function PopoverRoot({
         testID="popover-backdrop"
         style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
         onPress={close}
+        // A right click closes it too, and goes on to what it covers there (the Dock): that place's menu opens.
+        onContextMenu={(event) => controller.passRightClick(output, event.x, room.height - event.y)}
       />
       {popover === null && bar !== undefined && <BarAnnouncer label={controller.labelOf(bar)} accessible={accessible} />}
       {popover !== null && (

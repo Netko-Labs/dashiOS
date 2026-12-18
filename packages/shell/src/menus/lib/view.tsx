@@ -12,7 +12,7 @@
  * twin with the menu's edge.
  */
 
-import { CLEAR, Frosted, MENU, MenuLine, MenuRow, menuHeight, SHADOW, type Size, useColors } from "@dashi/ui";
+import { CLEAR, Frosted, MENU, MenuLine, MenuRow, menuHeight, SHADOW, type Size, useColors, useTextSize } from "@dashi/ui";
 import { ScrollView, useWindowGlass, View, type ViewStyle } from "@mirinjs/metal";
 import { useState } from "react";
 import { isEnabled, stepHighlight } from "../model.ts";
@@ -82,6 +82,9 @@ function panelStyle(place: ReturnType<typeof placeDropdown>, edge: string): View
   };
 }
 
+/** The rows as the menu's height counts them. */
+const rowKinds = <A,>(entries: readonly MenuEntry<A>[]) => entries.map((entry) => (entry.kind === "separator" ? ("separator" as const) : ("item" as const)));
+
 export function BarDropdown<A>({
   entries,
   x,
@@ -104,7 +107,7 @@ export function BarDropdown<A>({
     if (entry && isEnabled(entry) && entry.kind === "item" && entry.action) onChoose(entry.action);
   };
   const anchor: DropdownAnchor = above !== undefined ? { kind: "above", x, bottom: above } : alignRight ? { kind: "end", x } : { kind: "start", x };
-  const height = menuHeight(entries.map((entry) => (entry.kind === "separator" ? "separator" : "item")));
+  const height = menuHeight(rowKinds(entries), useTextSize()); // Rows grow with the text size.
   const place = placeDropdown(anchor, { width, height }, room);
 
   // Menus never reorder, so the index is the identity.

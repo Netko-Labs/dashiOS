@@ -6,11 +6,13 @@
  * start, its text clear of it; a line under it says what the field needs, or
  * what is wrong, in ume. Secure for a password. Disabled, it shows its value
  * dimmed and takes no keys. Named for screen readers by `label`, else its
- * placeholder.
+ * placeholder. A right click opens its editing menu (field-menu.tsx).
  */
 
-import { Svg, Text, TextInput, View } from "@mirinjs/metal";
+import { Svg, Text, TextInput, View, type ViewStyle } from "@mirinjs/metal";
+import type { ReactNode } from "react";
 import type { Look } from "./button-measures.ts";
+import { useFieldMenu } from "./field-menu.tsx";
 import { OPACITY, RADIUS, SPACE, useColors, useSurface, useTextScale } from "./theme/index.ts";
 
 /** The field's measures (design.html "Text field"). */
@@ -69,11 +71,13 @@ export function TextField({
   const lead = glyph === undefined ? m.padding : m.glyphInset + m.glyph + m.glyphGap;
   const plain = glyph === undefined && (message === undefined || message === "") && !disabled;
   const sizing = plain && width !== undefined ? { width } : { flex: 1 };
+  const edits = useFieldMenu(testID, secure === true);
   const box = { height: fieldHeight, borderRadius: RADIUS.control, backgroundColor: surface.field } as const;
   const field = disabled ? (
     <ShownValue testID={testID} value={value} placeholder={placeholder} label={label} secure={secure} box={box} lead={lead} size={size} edge={edge} />
   ) : (
     <TextInput
+      ref={edits.input}
       testID={testID}
       value={value}
       placeholder={placeholder}
@@ -84,6 +88,7 @@ export function TextField({
       onSubmitEditing={onSubmit}
       focusNextOnSubmit={focusNextOnSubmit === true}
       onKeyPress={onKeyPress}
+      onSelectionChange={edits.onSelectionChange}
       style={{
         ...box,
         ...sizing,
@@ -97,22 +102,49 @@ export function TextField({
       }}
     />
   );
-  // A plain field is the field alone, sized as its row asks: nothing hangs beside it.
-  if (plain) return field;
+  // The field's row, which takes its right click: its editing menu, and the glyph over its start.
+  const area = (style: ViewStyle, over?: ReactNode) => (
+    <View
+      testID={`${testID}:area`}
+      style={{ ...style, height: fieldHeight, flexDirection: "row" }}
+      {...(disabled ? {} : { onContextMenu: edits.onContextMenu })}
+    >
+      {field}
+      {edits.menu}
+      {over}
+    </View>
+  );
+  // A plain field is the field alone, sized as its row asks: nothing hangs beside it but its menu.
+  if (plain) return area(sizing);
+  return (
+    <Framed testID={testID} width={width} disabled={disabled} message={message} invalid={invalid}>
+      {area({ position: "relative" }, glyph !== undefined && <FieldGlyph glyph={glyph} />)}
+    </Framed>
+  );
+}
+
+/** A field with what hangs on it: dimmed when disabled, and the line under it. */
+function Framed({
+  testID,
+  width,
+  disabled,
+  message,
+  invalid,
+  children,
+}: Pick<TextFieldProps, "testID" | "width" | "disabled" | "message" | "invalid"> & { children: ReactNode }) {
+  const colors = useColors();
+  const { type } = useTextScale();
   return (
     <View
       testID={`${testID}:frame`}
       style={{
         ...(width !== undefined ? { width } : { flex: 1 }),
         flexDirection: "column",
-        gap: m.lineGap,
+        gap: TEXT_FIELD.lineGap,
         ...(disabled ? { opacity: OPACITY.disabled } : {}),
       }}
     >
-      <View style={{ height: fieldHeight, flexDirection: "row", position: "relative" }}>
-        {field}
-        {glyph !== undefined && <FieldGlyph glyph={glyph} />}
-      </View>
+      {children}
       {message !== undefined && message !== "" && (
         <View testID={`${testID}:message`}>
           <Text style={{ fontSize: type.caption.size, lineHeight: type.caption.line, color: invalid ? colors.error : colors.textMuted }}>{message}</Text>
