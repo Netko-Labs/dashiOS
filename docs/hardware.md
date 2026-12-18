@@ -229,13 +229,19 @@ then requires a fresh success response. A refused stock command returns
 apply establishes that the firmware acknowledged the request. It cannot
 measure the resulting voltage or establish stability.
 
+On a GA403WR with BIOS 312 and a Ryzen AI 9 HX 370, the installed service
+received success replies for the all-core command at zero and the twelve
+individual core commands at zero. After 20 seconds without confirmation,
+the SMU acknowledged the all-core reset. The saved tuning stayed empty.
+This check covers both command types and the timer. It leaves negative
+offsets and their stability untested.
+
 Only the latest trial can be confirmed or expire. A subsequent apply
 invalidates the previous token. A zero-second request can only reset to
 zero or restore offsets saved from a clean boot. It doesn't start a trial.
 A failed save leaves the reset timer armed. The service logs the outcome
 of the reset on expiry. A system freeze can prevent the timer from running.
-The SMU
-forgets the offset at reboot and sometimes on resume, so the shell calls
+The SMU forgets the offset at reboot and sometimes on resume, so the shell calls
 `ApplySavedTuning` at login and after waking.
 
 ## NVIDIA clock offsets
