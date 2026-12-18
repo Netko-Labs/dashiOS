@@ -141,8 +141,10 @@ A popover behaves as the shell's own menus do:
 
 A menu row may be `{"type":"submenu","label":"Units","items":[…]}`, up to
 three levels deep; the 40-row limit counts every level, and ids are unique
-across all of them. The bar shows a submenu as a heading with its rows
-indented under it, as it does a tray item's.
+across all of them. The bar shows a submenu at the top as a row with ▸
+whose rows open beside it, as it does a tray item's (one level, D1731); a
+submenu inside that one is a heading inside the child, its rows indented
+under it.
 
 ## Version 3: commands
 
@@ -893,8 +895,9 @@ author key pinned across updates, pulled versions refused.
 
 ## Limits today
 
-- Applet submenus and a tray item's show as a heading with their rows
-  indented under it (the bar's dropdown has one level).
+- The bar's dropdown opens one level of submenu: an applet's or a tray
+  item's submenu inside a submenu shows as a heading with its rows indented
+  under it, inside the child.
 - Tooltips are kept but not drawn yet (Metal has no tooltip).
 - A middle click on a tray icon (SecondaryActivate) is not sent yet.
 - XEmbed tray icons (old X11 apps) are not shown; StatusNotifierItem only.

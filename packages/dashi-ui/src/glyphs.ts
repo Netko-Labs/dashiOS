@@ -29,6 +29,10 @@ export const MORE = svg(
 );
 /** A chevron up over a chevron down: a pop-up button, whose menu opens over it. */
 export const CHEVRON_LEFT = svg(stroke("M10 4.5L6.5 8l3.5 3.5", 1.6));
+/** A submenu's row (menu-row.tsx): a small solid ▸ at the row's right. */
+export const SUBMENU = svg('<path d="M5 2.5L12 8L5 13.5Z" fill="#000"/>');
+/** A dot in a menu row's glyph column, in the row's `glyphColor` (a calendar's colour). */
+export const MENU_DOT = svg('<circle cx="8" cy="8" r="4.8" fill="#000"/>');
 export const CHEVRON_RIGHT = svg(stroke("M6 4.5L9.5 8 6 11.5", 1.6));
 /** An arrow ahead: the lock's go button (LK-4). */
 export const ARROW_RIGHT = svg(stroke("M3.4 8h9.2M9 4.4L12.6 8 9 11.6", 1.6));

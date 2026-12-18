@@ -1,2 +1,3 @@
-export type { AppMenu, MenuItemSpec, MenuSpec, PublishedMenus, ShellMessage } from "./protocol.ts";
-export { enabledItem, isOpenArgs, LIMITS, menusSocketPath, parseClientMessage, parseMenus, parseShellMessage } from "./protocol.ts";
+export type { AppMenu, AppMenuItem, AppMenuRow, MenuItemSpec, MenuSpec, PublishedMenus, ShellMessage } from "./protocol.ts";
+export { enabledItem, isOpenArgs, LIMITS, menusSocketPath, parseShellMessage } from "./protocol.ts";
+export { parseClientMessage, parseMenus } from "./rows.ts";

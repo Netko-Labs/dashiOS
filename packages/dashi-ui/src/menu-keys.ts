@@ -39,6 +39,10 @@ export interface RowKeys {
 export interface MenuKeys {
   /** The lit row, by its place among the drawn rows. */
   lit: number | null;
+  /** The lit row as the newest event left it (events reach Bun a round trip late). */
+  current(): number | null;
+  /** Light this row and put the keyboard on it (a submenu's row, as its child closes). */
+  light(index: number): void;
   row(index: number): RowKeys;
   /** The rows' container: one focus group. */
   group: { focusGroup: true; selectsOnFocus?: true };
@@ -102,6 +106,8 @@ export function useMenuKeys({ rows, ticked, onClose, onPick, returnFocusTo }: Me
   };
   return {
     lit,
+    current: () => latest.current,
+    light: (index) => light(index, true),
     row: (index) => {
       const own = roving.itemProps(String(index));
       return {

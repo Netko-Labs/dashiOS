@@ -116,13 +116,16 @@ describe("Preview's menus", () => {
     }
   });
 
-  test("Open Recent lists the newest files under Open…, and opens the one chosen", () => {
+  test("Open Recent ▸ holds the newest files and Clear Recents under a line, and opens the one chosen", () => {
     const opened: string[] = [];
     const recents = ["/home/alexk/b.pdf", "/home/alexk/Photos/a.png", "/home/alexk/Work/a.png", "/1", "/2", "/3", "/4"];
     const { menus, run } = previewMenus(context({ recents, actions: { ...NOTHING, openRecent: (path) => opened.push(path) } }));
     const file = menus.find((menu) => menu.id === "file");
-    const labels = file?.items.flatMap((row) => ("label" in row && row.id.startsWith("recent-") ? [row.label] : []));
-    expect(labels).toEqual(["b.pdf", "a.png — Photos", "a.png — Work", "1", "2"]);
+    const submenu = file?.items.find((row) => "label" in row && row.label === "Open Recent");
+    const child = submenu && "items" in submenu ? (submenu.items ?? []) : [];
+    const labels = child.map((row) => ("label" in row ? row.label : "-"));
+    expect(labels).toEqual(["b.pdf", "a.png — Photos", "a.png — Work", "1", "2", "-", "Clear Recents"]);
+    expect(enabledIds(menus).has("open-recent")).toBeFalse();
     run("recent-1");
     expect(opened).toEqual(["/home/alexk/Photos/a.png"]);
     expect(enabledIds(menus).has("clear-recents")).toBeTrue();

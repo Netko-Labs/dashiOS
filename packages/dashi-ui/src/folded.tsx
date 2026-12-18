@@ -10,8 +10,8 @@
 
 import { type Bounds, createPortal } from "@mirinjs/metal";
 import { useRef, useState } from "react";
+import { PopupMenu } from "./open-menu.tsx";
 import { foldChoices, moreMenuOrigin } from "./panel/index.ts";
-import { PopupMenu } from "./popup-menu.tsx";
 import { Segmented, type SegmentedProps } from "./segmented.tsx";
 import { useWindowLayer } from "./tooltip.tsx";
 

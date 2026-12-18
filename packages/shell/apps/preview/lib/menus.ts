@@ -110,14 +110,14 @@ function menuSpecs(context: PreviewMenuContext, recentRows: MenuItemSpec[]): Men
       id: "file",
       items: [
         { id: "open", label: "Open…", shortcut: KEYS.open, enabled: !blocked },
-        ...(recentRows.length > 0
-          ? ([
-              { type: "separator" },
-              ...recentRows,
-              { id: "clear-recents", label: "Clear Recents", enabled: !blocked },
-              { type: "separator" },
-            ] as MenuItemSpec[])
-          : []),
+        // The recent files in a submenu, Clear Recents under a line (v10 menus, mockup 7).
+        {
+          id: "open-recent",
+          label: "Open Recent",
+          enabled: !blocked,
+          items: [...recentRows, { type: "separator" }, { id: "clear-recents", label: "Clear Recents", enabled: recentRows.length > 0 }],
+        },
+        { type: "separator" },
         { id: "open-with", label: "Open With…", enabled: open },
         { id: "show-in-files", label: "Show in Files", enabled: open },
         { type: "separator" },

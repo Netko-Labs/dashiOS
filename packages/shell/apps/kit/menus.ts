@@ -16,7 +16,7 @@
 
 import { existsSync } from "node:fs";
 import { useEffect, useRef } from "react";
-import { type MenuSpec, menusSocketPath, parseMenus, parseShellMessage } from "../../src/shared/app-menus/index.ts";
+import { type MenuItemSpec, type MenuSpec, menusSocketPath, parseMenus, parseShellMessage } from "../../src/shared/app-menus/index.ts";
 import { LineBuffer } from "../../src/shared/io/index.ts";
 
 /** What the client needs of a socket. */
@@ -255,7 +255,10 @@ export class MenusClient {
 
 /** The ids of the rows that can be chosen now. An app checks a chosen id against this: the shell only sends enabled ones, but an id is still untrusted text, and the menus may have changed since. */
 export function enabledIds(menus: readonly MenuSpec[]): ReadonlySet<string> {
-  return new Set(menus.flatMap((menu) => menu.items.flatMap((row) => (row.type !== "separator" && row.enabled !== false ? [row.id] : []))));
+  // A submenu's row is never chosen; its rows are, unless it is disabled.
+  const ids = (rows: readonly MenuItemSpec[]): string[] =>
+    rows.flatMap((row) => (row.type === "separator" || row.enabled === false ? [] : row.items ? ids(row.items) : [row.id]));
+  return new Set(menus.flatMap((menu) => ids(menu.items)));
 }
 
 let shared: MenusClient | null = null;

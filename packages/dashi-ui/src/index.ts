@@ -70,6 +70,7 @@ export {
   INFO,
   LOCK,
   LOGO,
+  MENU_DOT,
   MORE,
   OFFLINE,
   PROBLEM,
@@ -81,6 +82,7 @@ export {
   SLEEP,
   SQUARE,
   STOP,
+  SUBMENU,
   WARNING,
   WIFI,
 } from "./glyphs.ts";
@@ -92,12 +94,13 @@ export { KeyedText, type KeyedTextStyle, keyGlyphSize, namesKeys } from "./keyed
 export { KEYPAD_KEY, KeypadKey, type KeypadKeyProps, type KeypadKeyTone } from "./keypad-key.tsx";
 export { type KeyInput, keyName } from "./keys.ts";
 export { Avatar, LOGIN_PARTS, LoginBackLink, LoginChip, LoginPerson } from "./login-parts.tsx";
-export { MENU, type MenuRowKind, menuHeight, menuLabelLeft, placeMenu, rowTop, type Size } from "./menu-place.ts";
+export { MENU, type MenuRowKind, menuHeight, menuLabelLeft, placeMenu, placeSubmenu, rowTop, type Size } from "./menu-place.ts";
 export { type MenuHighlight, MenuHighlightContext, MenuLine, MenuRow, type MenuRowProps, menuHighlight } from "./menu-row.tsx";
 export { MONTH_GRID, MonthGrid, type MonthGridProps } from "./month-grid.tsx";
 export { addMonths, type Day, dayKey, type GridDay, monthWeeks, sameDay, weekdayLetters } from "./month-math.ts";
 export { MORE_BUTTON, MoreButton } from "./more.tsx";
 export { Notice, type NoticeProps } from "./notice.tsx";
+export { PopupMenu } from "./open-menu.tsx";
 export {
   type BatteryLook,
   BatteryTile,
@@ -153,7 +156,18 @@ export { PICK_ROW, PickList, PickRow, type PickRowProps } from "./pick-row.tsx";
 export { Picture, type PictureProps } from "./picture.tsx";
 export { PICTURE_CHOICE, PictureChoice, type PictureChoiceProps, pictureRingRadius } from "./picture-choice.tsx";
 export { PopUpButton, type PopUpButtonProps, type PopUpOption, popUpMenuWidth, popUpOrigin } from "./popup-button.tsx";
-export { isSeparator, MENU_SEPARATOR, type MenuEntry, type MenuItem, MenuList, type MenuSeparator, PopupMenu, tidyEntries } from "./popup-menu.tsx";
+export {
+  isSeparator,
+  isSubmenu,
+  MENU_SEPARATOR,
+  type MenuCommand,
+  type MenuEntry,
+  type MenuItem,
+  MenuList,
+  type MenuSeparator,
+  type MenuSubmenu,
+  tidyEntries,
+} from "./popup-menu.tsx";
 export { LOADING_DELAY_MS, Loading, PROGRESS_BAR, ProgressBar, type ProgressBarProps, Spinner, useShownAfter } from "./progress.tsx";
 export { clampFraction, spinnerMarkup, spokeOpacities, sweepOffset } from "./progress-math.ts";
 export { RADIO_MARK, RadioMark } from "./radio-mark.tsx";
@@ -212,6 +226,7 @@ export {
 export { Slider, type SliderProps } from "./slider.tsx";
 export { type Direction, fillLength, keyValues, knobLeft, levelAt, type SliderBox, stepLevel, UNIT_RANGE } from "./slider-math.ts";
 export { StepKeys, type StepKeysProps } from "./step-keys.tsx";
+export { SUBMENU_DELAY_MS, type Submenu, useSubmenu } from "./submenu.tsx";
 export { INKS_SWITCH, PANEL_SWITCH, SWITCH, Switch, type SwitchProps } from "./switch.tsx";
 export { Table, type TableProps } from "./table.tsx";
 export { type Column, TABLE_HEAD } from "./table-parts.tsx";
