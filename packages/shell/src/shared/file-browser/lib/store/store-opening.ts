@@ -9,6 +9,9 @@ import { describeError, expandHome, type FileItem, mayOpen, normalizePath, openW
 import { folderAt } from "../../location.ts";
 import type { StoreHost } from "../../store-state.ts";
 
+/** The most items Open opens at once: each is an app's window. */
+const OPEN_AT_ONCE = 8;
+
 export class StoreOpening {
   /** The notice a typed path that led nowhere put up (`sayPathProblem`). */
   private pathProblem: number | null = null;
@@ -42,7 +45,12 @@ export class StoreOpening {
     const files = items.filter((item) => item.kind !== "folder");
     // A chooser takes its files at once (that is its answer); a folder is gone into.
     if (this.openFiles && files.length > 0) return this.openFiles(files);
-    for (const item of items.slice(0, 8)) this.activate(item);
+    // More than Files opens at once: none, and it says so, rather than an arbitrary few (D1710).
+    if (items.length > OPEN_AT_ONCE) {
+      this.host.say(`That’s ${items.length} items. Files opens up to ${OPEN_AT_ONCE} at once: select fewer.`, true);
+      return;
+    }
+    for (const item of items) this.activate(item);
   }
 
   /**

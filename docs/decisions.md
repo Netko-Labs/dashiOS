@@ -14818,3 +14818,17 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   that day for installs: a filled window's double-click filled it again.
 - **Cost** A window someone sized by hand to exactly a tile is taken as tiled.
 - **Undo** `adoptArranged` in `packages/shell/src/arrange/lib/adopt.ts`.
+
+### D1710. [app-safety] Open on more than eight items opens none, and says so
+
+- **Date** 2026-12-17, branch `v10/app-safety`.
+- **Choice** Files' Open (Return, the item menu, File, Peek's Open) on more
+  than eight items opens nothing and puts up "That’s N items. Files opens up
+  to 8 at once: select fewer."; eight or fewer open as before.
+- **Why** It opened the first eight in the listing's order and dropped the
+  rest without a word, so the file Peek showed could be one it skipped
+  (review 06, files.md). Opening all of a large selection would start an
+  app window per file.
+- **Cost** Twelve photos take two Opens.
+- **Undo** `OPEN_AT_ONCE` and `openSelection` in
+  `packages/shell/src/shared/file-browser/lib/store/store-opening.ts`.
