@@ -24,6 +24,7 @@ export const MESSAGES = {
   shownSmaller: "Shown smaller than it is, to save memory",
   notUpright: "Shown as stored: its camera rotation isn’t applied",
   clipboard: "Couldn’t copy. Try again.",
+  settings: "Your settings couldn’t be saved. Try again.",
   noPrinting: "No printer is set up. Add one in Settings, then try again.",
   printFailed: "The printer didn’t take it. Check the printer, then try again.",
   exportFailed: "The copy couldn’t be written. Check there’s room and that you can write there.",

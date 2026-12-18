@@ -66,6 +66,8 @@ export class LiveWallpaperController {
   private followUp: TimerHandle | null = null;
   private looks = 0;
   private stopListening: (() => void) | null = null;
+  /** The person paused it (the desktop's menu, Pause Wallpaper): it stands still until they resume it. */
+  private held = false;
 
   constructor(private readonly options: LiveOptions) {
     this.clock = options.clock ?? realClock;
@@ -164,6 +166,22 @@ export class LiveWallpaperController {
     this.armFollowUp();
   }
 
+  /** Whether the wallpaper is a video now (the desktop's menu offers Pause Wallpaper then). */
+  isVideo(): boolean {
+    return this.live?.wallpaper.kind === "video";
+  }
+
+  /** Whether the person paused it. */
+  isHeld(): boolean {
+    return this.held;
+  }
+
+  /** The person pauses the video (`true`) or lets it play again where nothing else stills it. */
+  hold(held: boolean): void {
+    this.held = held;
+    this.settle();
+  }
+
   /** A look, now (after a choice or screens changed), and the follow-up. */
   private settle(): void {
     this.cancelTimers();
@@ -188,7 +206,7 @@ export class LiveWallpaperController {
     for (const screen of this.screens) reasons[screen.name] = pauseReason({ ...base, covered: isCovered(screen, windows) });
     // One animation for every screen: it stands still when none shows it.
     const hidden = this.screens.length === 0 ? pauseReason({ ...base, covered: false }) !== null : Object.values(reasons).every((reason) => reason !== null);
-    this.options.sync.pause(hidden);
+    this.options.sync.pause(hidden || this.held);
     return reasons;
   }
 }

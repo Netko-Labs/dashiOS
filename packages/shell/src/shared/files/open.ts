@@ -73,6 +73,8 @@ export interface OpenWithApp {
   file: string;
   /** Its icon, as the Dock and the launcher draw it (`entryIcon`). */
   icon: string;
+  /** The type's default app (`gio mime`'s "Default application"). */
+  isDefault?: true;
 }
 
 /** The `.desktop` ids in `gio mime` output ("Registered applications:" and "Recommended applications:" lists), each once, recommended first. */
@@ -108,13 +110,23 @@ export async function appsFor(mime: string, run: Exec = exec, dirs: readonly str
   if (!outcome.ok) return [];
   const apps: OpenWithApp[] = [];
   const pinned = resolvePinned();
-  for (const id of parseGioMime(outcome.stdout).slice(0, 40)) {
+  const defaultId = /^Default application for [^:\n]*:\s*(\S+)\s*$/m.exec(outcome.stdout)?.[1];
+  const listed = parseGioMime(outcome.stdout);
+  // The default first, as the sheet and the menu show it.
+  const ids = defaultId && listed.includes(defaultId) ? [defaultId, ...listed.filter((id) => id !== defaultId)] : listed;
+  for (const id of ids.slice(0, 40)) {
     const found = await findDesktopFile(id, dirs);
     if (!found) continue;
     const fields = desktopFields(found.text);
     if (fields.get("NoDisplay")?.toLowerCase() === "true" || fields.get("Hidden")?.toLowerCase() === "true") continue;
     const bare = id.replace(/\.desktop$/, "");
-    apps.push({ id, name: fields.get("Name") ?? bare, file: found.file, icon: entryIcon(bare, fields.get("Icon") ?? "", pinned) });
+    apps.push({
+      id,
+      name: fields.get("Name") ?? bare,
+      file: found.file,
+      icon: entryIcon(bare, fields.get("Icon") ?? "", pinned),
+      ...(id === defaultId ? { isDefault: true as const } : {}),
+    });
   }
   return apps;
 }

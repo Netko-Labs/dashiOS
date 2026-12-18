@@ -28,6 +28,7 @@ function Row({
   glyph,
   current,
   onPress,
+  onMenu,
   action,
   dropInto = null,
   rail = false,
@@ -37,6 +38,8 @@ function Row({
   glyph: GlyphName;
   current: boolean;
   onPress: () => void;
+  /** A right-click on the row, in the rail too (a drive's menu, which has Eject where the rail has no button). */
+  onMenu?: (point: { x: number; y: number }) => void;
   action?: { glyph: string; id: string; label: string; onPress: () => void };
   /** The folder files dropped on the row go into, or the Trash. */
   dropInto?: string | "trash" | null;
@@ -46,7 +49,12 @@ function Row({
   const colors = useColors();
   const drop = useDropTarget(dropInto);
   return (
-    <View testID={`place:${id}:drop`} {...drop.props} style={{ flexShrink: 0, borderRadius: RADIUS.control, ...dropLook(colors, drop.over, RADIUS.control) }}>
+    <View
+      testID={`place:${id}:drop`}
+      {...drop.props}
+      {...(onMenu ? { onContextMenu: onMenu } : {})}
+      style={{ flexShrink: 0, borderRadius: RADIUS.control, ...dropLook(colors, drop.over, RADIUS.control) }}
+    >
       <SidebarItem
         testID={`place:${id}`}
         label={name}
@@ -68,7 +76,7 @@ const volumeGlyph = (volume: Volume): GlyphName =>
   volume.ejectable ? "usb" : volume.fstype?.startsWith("nfs") || volume.fstype?.startsWith("cifs") ? "network" : "drive";
 
 export function Sidebar({ recents = true, rail = false }: { recents?: boolean; rail?: boolean }) {
-  const { store, ops } = useFiles();
+  const { store, ops, actions } = useFiles();
   const state = useFilesState();
   const { location, volumes } = state;
   const go = (target: Location): void => store.go(target);
@@ -110,6 +118,7 @@ export function Sidebar({ recents = true, rail = false }: { recents?: boolean; r
             }}
             dropInto={volume.mountPoint}
             rail={rail}
+            {...(actions.volumeMenu ? { onMenu: (point: { x: number; y: number }) => actions.volumeMenu?.(point, volume.id) } : {})}
             {...(volume.ejectable && ops ? { action: { glyph: EJECT, id: "eject", label: "Eject", onPress: () => void ops.ejectVolume(volume) } } : {})}
           />
         ))}

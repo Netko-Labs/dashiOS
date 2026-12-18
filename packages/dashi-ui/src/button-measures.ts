@@ -1,10 +1,11 @@
 /** The push button's measures and props (UI-8); the looks are button.tsx and tinted-button.tsx. */
 
+import type { Bounds } from "@mirinjs/metal";
 import { SPACE } from "./theme/index.ts";
 
 /** The button's measures (UI-8, design.html "Button"): heights, insets and least widths by look and size. */
 export const BUTTON = {
-  window: { height: 28, smallHeight: 24, inset: SPACE.button, smallInset: SPACE.inset, least: 84 },
+  window: { height: 28, smallHeight: 24, inset: SPACE.button, smallInset: SPACE.inset, least: 84, glyph: 11 },
   panel: { height: 36, smallHeight: 28, inset: SPACE.button, smallInset: SPACE.inset, least: 72, edge: 1.5 },
   inks: { height: 28, smallHeight: 26, inset: SPACE.button, smallInset: SPACE.inset, edge: 1, glyph: 11 },
   /** pill-v2's: the card's 24 (12 in, 12 words), the capsule's line 22 (9 in, 11.5 words); a 1 px outline in the words' colour. */
@@ -31,7 +32,8 @@ export interface ButtonInks {
 
 export interface ButtonProps {
   label: string;
-  onPress: () => void;
+  /** A pointer's press gives the button's bounds in its surface (where a `menu` button's menu hangs); a key's gives none. */
+  onPress: (bounds?: Bounds) => void;
   testID: string;
   primary?: boolean;
   danger?: boolean;
@@ -49,6 +51,8 @@ export interface ButtonProps {
   glyph?: string;
   /** Keys that do the same, after the words (the capsule's "Done ⌃❖Space", a conversation's "Yes ↩"); the window and tinted looks. */
   keys?: string;
+  /** It opens a menu: a ▾ after the words (a notification's More), in the words' colour. The window and tinted looks. */
+  menu?: boolean;
   /** Keyboard focus is on it (`data-focused`, the gallery's state rows); real keyboard focus is Metal's ring (KB-2). */
   focused?: boolean;
   /** Tab reaches it (KB-1); `false` leaves it to the pointer. A disabled button never takes the keyboard. */

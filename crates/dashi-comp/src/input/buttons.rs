@@ -7,10 +7,12 @@ use smithay::{
     utils::{Logical, Point, SERIAL_COUNTER},
 };
 
-use crate::state::Dashi;
+use crate::{ipc::protocol::Event as IpcEvent, state::Dashi};
 
 /// The primary button (the kernel's `BTN_LEFT`).
 const BTN_LEFT: u32 = 0x110;
+/// The secondary button (`BTN_RIGHT`): on the bare desktop, the shell's (`desktop-press`).
+const BTN_RIGHT: u32 = 0x111;
 
 /// Whether `button` is the one that picks in the overview and works a window's lights and title
 /// bar: a right or middle press there does nothing (it never closes, minimizes or picks).
@@ -68,6 +70,11 @@ impl Dashi {
             self.swallowed_buttons.push(button);
             return;
         }
+        // A right press on the bare desktop: the shell hears where, and nothing else does.
+        if free && !on_decoration && !on_border && button == BTN_RIGHT && self.desktop_press(at) {
+            self.swallowed_buttons.push(button);
+            return;
+        }
         if !pressed && let Some(held) = self.swallowed_buttons.iter().position(|b| *b == button) {
             self.swallowed_buttons.remove(held);
             self.return_super(button);
@@ -110,6 +117,26 @@ impl Dashi {
             self.hover_resize_edges(at);
         }
         pointer.frame(self);
+    }
+
+    /// Tell the shell of a secondary press at `at` when nothing is under it
+    /// (the wallpaper the compositor draws); false when something is.
+    fn desktop_press(&mut self, at: Point<f64, Logical>) -> bool {
+        if self.surface_under(at).is_some() {
+            return false;
+        }
+        let Some(output) = self.space.output_under(at).next().cloned() else {
+            return false;
+        };
+        let Some(origin) = self.space.output_geometry(&output).map(|g| g.loc.to_f64()) else {
+            return false;
+        };
+        self.ipc.emit(IpcEvent::DesktopPress {
+            output: output.name(),
+            x: at.x - origin.x,
+            y: at.y - origin.y,
+        });
+        true
     }
 
     /// If the surface under the pointer is no longer the one it last entered

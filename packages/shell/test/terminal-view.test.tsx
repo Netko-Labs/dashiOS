@@ -19,6 +19,7 @@ for await (const line of console) {
   if (!line) continue;
   appendFileSync(log, line + "\\n");
   const input = JSON.parse(line);
+  if (input.t === "running") say({ t: "running", program: null });
   if (input.t === "resize" && !started) {
     started = true;
     say({ t: "cwd", path: "/home/alexk/Developer/dashiOS", host: "" });
@@ -120,6 +121,52 @@ test("one chrome row: the tab is named by its folder, the failed command is mark
   await until(() => root.nodeId("terminal-tabs-menu") !== undefined);
   // Both engines heard their size before the window goes.
   await until(() => readLog().split('"t":"resize"').length === 3);
+  root.unmount();
+});
+
+test("a tab's right-click menu: Rename edits the name in place, Duplicate Tab opens beside it, Close Other Tabs leaves it alone", async () => {
+  const host = fakeHost();
+  const root = render(<TerminalWindow binary={binary} onExit={() => {}} newWindow={() => {}} setTitle={() => {}} clipboard={clipboard} />, host.transport);
+  host.emit({ type: "chrome", nodeId: "root", titleBar: "unified", controls: { x: 8, y: 8, width: 60, height: 22 } });
+  await settle();
+  const node = (id: string): string => {
+    const found = root.nodeId(id);
+    if (!found) throw new Error(`no ${id}`);
+    return found;
+  };
+  host.emit({ type: "resize", nodeId: node("terminal-probe"), bounds: { x: 0, y: -200, width: 80, height: 18 } });
+  host.emit({ type: "resize", nodeId: node("terminal-starting"), bounds: { x: 0, y: 38, width: 812, height: 406 } });
+  await until(() => root.nodeId("terminal-tab-new") !== undefined && root.nodeId("terminal-cursor") !== undefined);
+  host.emit({ type: "press", nodeId: node("terminal-tab-new") });
+  await until(() => root.nodeId("terminal-tab-1") !== undefined);
+
+  const menuOn = async (tab: string): Promise<void> => {
+    host.emit({ type: "contextmenu", nodeId: node(tab), x: 200, y: 18 } as NativeEvent);
+    await until(() => root.nodeId("terminal-tab-menu") !== undefined);
+  };
+  const choose = async (label: string): Promise<void> => {
+    host.emit({ type: "press", nodeId: node(`terminal-tab-menu:${label}`) });
+    await until(() => root.nodeId("terminal-tab-menu") === undefined);
+  };
+  // Rename: the first tab's name becomes a field where the tab was; Return names it.
+  await menuOn("terminal-tab-0");
+  await choose("Rename");
+  await until(() => root.nodeId("terminal-tab-rename:1") !== undefined);
+  host.emit({ type: "submit", nodeId: node("terminal-tab-rename:1"), value: "builds" } as NativeEvent);
+  await until(() => root.nodeId("terminal-tab-rename:1") === undefined && (host.trees.at(-1) ?? "").includes("builds"));
+
+  // Duplicate Tab: a third tab, beside the first, with its name.
+  const named = (): number => (host.trees.at(-1) ?? "").split("builds").length;
+  const once = named();
+  await menuOn("terminal-tab-0");
+  await choose("Duplicate Tab");
+  await until(() => root.nodeId("terminal-tab-2") !== undefined);
+  await until(() => named() > once);
+
+  // Close Other Tabs: every shell is at its prompt, so they close at once; one tab leaves the strip.
+  await menuOn("terminal-tab-0");
+  await choose("Close Other Tabs");
+  await until(() => root.nodeId("terminal-tabs") === undefined);
   root.unmount();
 });
 

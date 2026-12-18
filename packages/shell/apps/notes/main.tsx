@@ -4,6 +4,8 @@
  * them. `DASHI_NOTES_DIR` points it somewhere else.
  */
 
+import { dirname } from "node:path";
+import { pathToFileURL } from "node:url";
 import { defaultRoot, NotesStore } from "../../src/shared/notes/index.ts";
 import { onWindowTyping, runApp } from "../kit/index.ts";
 import { NOTES_MIN_SIZE } from "./lib/layout.ts";
@@ -27,8 +29,38 @@ function openLink(url: string): void {
   }
 }
 
+/**
+ * Show in Files: Dashi's Files answers the file manager service (src/file-manager.ts), a folder's window with
+ * the note chosen in it, or the folder itself; without gdbus, the folder opens as any folder would.
+ */
+function showInFiles(path: string, folder: boolean): void {
+  const uri = pathToFileURL(path).href.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+  const gdbus = Bun.which("gdbus");
+  const method = `org.freedesktop.FileManager1.${folder ? "ShowFolders" : "ShowItems"}`;
+  const command = gdbus
+    ? [
+        gdbus,
+        "call",
+        "--session",
+        "--dest",
+        "org.freedesktop.FileManager1",
+        "--object-path",
+        "/org/freedesktop/FileManager1",
+        "--method",
+        method,
+        `['${uri}']`,
+        "",
+      ]
+    : ["gio", "open", folder ? path : dirname(path)];
+  try {
+    Bun.spawn(command, { stdout: "ignore", stderr: "ignore" });
+  } catch {
+    // Nothing to show it with.
+  }
+}
+
 // The view reaches the window through the app once it exists.
-const host: NotesHost = { scroll: () => {}, press: () => {}, openLink };
+const host: NotesHost = { scroll: () => {}, press: () => {}, openLink, showInFiles };
 
 const app = runApp(
   // Edit's rows act on the field with the keyboard themselves (Cut, Copy, Paste, Select All as its keys), and its Undo is the note's.

@@ -5,38 +5,17 @@
  */
 
 import { useUndo } from "@dashi/ui";
-import { systemClipboard, useAppMenus } from "../../../kit/index.ts";
-import { htmlToMarkdown } from "../html.ts";
+import { useAppMenus } from "../../../kit/index.ts";
 import { notesMenus } from "../menus.ts";
 import type { NotesModel } from "../model.ts";
+import { type FieldCommand, noteClipboard } from "../note-clipboard.ts";
 import type { Focus } from "./use-focus.ts";
 import type { NoteActions } from "./use-note-actions.ts";
 import type { NotesData } from "./use-notes-data.ts";
 import type { Overlays } from "./use-overlays.ts";
 
-const clipboard = systemClipboard();
-
-/**
- * Edit's Cut, Copy and Paste in the body being edited: the selection's
- * Markdown goes to the clipboard (the field would copy the drawn words), and
- * a browser's rich text comes in as Markdown. Elsewhere, and without
- * wl-clipboard, the key goes to the field with the keyboard.
- */
-function clipboardActions(model: NotesModel, editing: boolean, press: (keystroke: string) => void): { cut(): void; copy(): void; paste(): void } {
-  const take = (cut: boolean): void => {
-    const text = model.selectedSource();
-    if (!editing || text === "" || !clipboard.canWrite) return press(cut ? "ctrl-x" : "ctrl-c");
-    void clipboard.writeText(text);
-    if (cut) model.replaceSelection("", "Cut");
-  };
-  const paste = async (): Promise<void> => {
-    const html = editing && clipboard.readHtml ? await clipboard.readHtml() : null;
-    const markdown = html ? htmlToMarkdown(html) : "";
-    if (markdown === "") press("ctrl-v");
-    else model.replaceSelection(markdown, "Paste");
-  };
-  return { cut: () => take(true), copy: () => take(false), paste: () => void paste() };
-}
+/** Edit's rows typed into the field with the keyboard, as its own keys (D244). */
+const KEYSTROKES: Record<FieldCommand, string> = { cut: "ctrl-x", copy: "ctrl-c", paste: "ctrl-v", selectAll: "ctrl-a" };
 
 export function useNotesMenus({
   model,
@@ -86,14 +65,14 @@ export function useNotesMenus({
       },
       restore: () => model.restoreSelected(),
       purge: () => row && setSheet({ kind: "purge", id: row.id, title: row.title }),
-      emptyTrash: () => setSheet({ kind: "empty-trash", count: state.deleted.length }),
+      emptyTrash: () => setSheet({ kind: "empty-trash", ids: state.deleted.map((note) => note.id) }),
       pin: () => model.togglePin(),
       moveTo: (folder) => model.moveTo(folder),
       format: actions.format,
       show: (source) => model.setSource(source),
       undo: () => void model.undoStep("undo"),
       redo: () => void model.undoStep("redo"),
-      ...clipboardActions(model, state.editing, press),
+      ...noteClipboard(model, (command) => press(KEYSTROKES[command])),
       selectAll: () => press("ctrl-a"),
       find: () => {
         model.setEditing(false);

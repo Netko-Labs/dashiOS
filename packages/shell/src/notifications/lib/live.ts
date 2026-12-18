@@ -1,7 +1,7 @@
 /**
  * A live notification: the one on screen (or waiting for a banner), its
- * countdown, and the two things that stop it counting (the pointer on it, the
- * person having seen it in the center). The store (store.ts) changes these.
+ * countdown, and what stops it counting (the pointer on it or its More menu
+ * open, the person having seen it in the center). The store (store.ts) changes these.
  */
 
 import type { Notification } from "../types.ts";
@@ -9,8 +9,8 @@ import type { Notification } from "../types.ts";
 export interface Live {
   notification: Notification;
   cancel: (() => void) | null;
-  /** The pointer is on its banner: no countdown. */
-  held: boolean;
+  /** What holds its banner, counting nothing while any does: the pointer on it, its More menu open. */
+  held: Set<"pointer" | "menu">;
   /** The person has it in front of them in the center: it never shows as a banner. */
   seen: boolean;
 }

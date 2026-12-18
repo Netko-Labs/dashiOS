@@ -10,7 +10,8 @@
  * place: it follows the store itself (banner.tsx).
  */
 
-import { type NativeHostOptions, type NativeRoot, type NativeTransport, render } from "@mirinjs/metal";
+import { moreMenuOrigin } from "@dashi/ui";
+import { type Bounds, type NativeHostOptions, type NativeRoot, type NativeTransport, render } from "@mirinjs/metal";
 import { COLUMN_RIGHT } from "./lib/area.ts";
 import { BANNER, Banner, bannerHeight, bannerSurface, shownOf } from "./lib/banner.tsx";
 import { offersReply } from "./lib/reply.tsx";
@@ -29,6 +30,14 @@ interface Shown {
   /** The panel's distance below the first banner's top, and its height. */
   top: number;
   height: number;
+}
+
+/** Where a banner's More menu hangs (more.tsx): its right edge `right` from the screen's, its top `y` under the menu bar, on `output`. */
+export interface BannerMoreAt {
+  id: number;
+  right: number;
+  y: number;
+  output: string | undefined;
 }
 
 export interface Placement {
@@ -69,6 +78,8 @@ export class BannerStack {
      * so a banner takes the column's place at the edge.
      */
     private readonly lane: () => number = () => COLUMN_RIGHT,
+    /** A banner's More was pressed: its menu goes on the menus' popover, which has the room (the banner's surface has none). */
+    private readonly more?: (at: BannerMoreAt) => void,
   ) {}
 
   start(): () => void {
@@ -155,7 +166,15 @@ export class BannerStack {
       console.error("dashi-shell: could not open a notification banner:", error instanceof Error ? error.message : error);
       return null;
     }
-    const root = render(<Banner store={this.store} id={banner.id} />, host);
+    const more = this.more;
+    // The button's place in the banner's surface, made the screen's: the surface stands `lane − shadow` from its right edge.
+    const onMore =
+      more &&
+      ((button: Bounds) => {
+        const at = moreMenuOrigin(button);
+        more({ id: banner.id, right: this.lane() - BANNER.shadow + width - at.x, y: placement.top + at.y, output: this.output });
+      });
+    const root = render(<Banner store={this.store} id={banner.id} {...(onMore ? { onMore } : {})} />, host);
     const shown: Shown = { host, root, top: placement.top, height: placement.height };
     // A banner whose surface died is forgotten; the next change draws it again.
     host.onClose(() => {

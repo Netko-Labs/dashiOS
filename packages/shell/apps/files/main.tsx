@@ -7,13 +7,13 @@
  */
 
 import { statSync } from "node:fs";
-import { METAL_HOST } from "../../src/shared/apps/index.ts";
+import { METAL_HOST, spawnDetached } from "../../src/shared/apps/index.ts";
 import { systemEnv } from "../../src/shared/file-browser/env.ts";
 import { locationTitle } from "../../src/shared/file-browser/location.ts";
 import { Operations } from "../../src/shared/file-browser/operations.ts";
 import { readPrefs, writePrefs } from "../../src/shared/file-browser/prefs.ts";
 import { FilesStore } from "../../src/shared/file-browser/store.ts";
-import { runApp } from "../kit/index.ts";
+import { runApp, systemClipboard } from "../kit/index.ts";
 import { parseArgs } from "./lib/args.ts";
 import { startFrom } from "./lib/start-from.ts";
 import { FILES_LEAST, FILES_SIZE, FilesWindow } from "./lib/views/view.tsx";
@@ -38,9 +38,18 @@ if (import.meta.main) {
   // The launcher's "Search files for …": open on a search for those words.
   const searchFor = process.env.DASHI_FILES_SEARCH?.trim();
   if (searchFor) store.setQuery(searchFor);
+  const host = args.host ?? process.env.DASHI_METAL_HOST ?? METAL_HOST;
+  // A drive's Open in New Window: this program again, at that folder, on the same host.
+  const newWindow = (path: string): void => spawnDetached([process.execPath, Bun.main, "--host", host, path]);
   const app = runApp(
-    { id: "dev.dashi.files", title: "Files", size: FILES_SIZE, minSize: FILES_LEAST, host: args.host ?? process.env.DASHI_METAL_HOST ?? METAL_HOST },
-    <FilesWindow store={store} ops={ops} {...(args.info && start.select[0] ? { info: start.select[0] } : {})} />,
+    { id: "dev.dashi.files", title: "Files", size: FILES_SIZE, minSize: FILES_LEAST, host },
+    <FilesWindow
+      store={store}
+      ops={ops}
+      clipboard={systemClipboard()}
+      newWindow={newWindow}
+      {...(args.info && start.select[0] ? { info: start.select[0] } : {})}
+    />,
   );
   // The window is named by its place (decisions.md D1101): the taskbar's pictures, the Dock's menu and the switcher
   // tell two Files windows apart ("Files · Documents"), where both said "Files".

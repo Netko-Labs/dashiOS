@@ -32,7 +32,7 @@ export interface Notices {
 }
 
 /** "Show in folder", and the notifications themselves. */
-export function startNotices(compositor: Compositor | null, services: Services): Notices {
+export function startNotices(compositor: Compositor | null, services: Services, late: Late<LateParts>): Notices {
   // Notifications: org.freedesktop.Notifications on the session bus, with banners
   // at the top right. If the bus is missing or the name is taken, it logs and
   // the shell goes on without.
@@ -42,7 +42,11 @@ export function startNotices(compositor: Compositor | null, services: Services):
     if (files) launch(files);
   });
   services.add("file manager", () => void fileManager.then((service) => service?.close()));
-  const notifications = startNotifications(undefined, { screen: () => (compositor ? activeScreen(compositor) : Promise.resolve(undefined)) });
+  const notifications = startNotifications(undefined, {
+    screen: () => (compositor ? activeScreen(compositor) : Promise.resolve(undefined)),
+    // A banner's More: its menu on the menus' popover, once the menus are up.
+    openMore: ({ id, right, y, output }) => void late.peek("menus")?.controller.openPopover({ kind: "banner-more", id, right, y }, output),
+  });
   services.add("notifications", () => notifications.close());
   return { fileManager, notifications };
 }

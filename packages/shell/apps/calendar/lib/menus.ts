@@ -22,6 +22,8 @@ export interface MenuContext {
   modal: boolean;
   /** An event is picked. */
   picked: boolean;
+  /** The clipboard can be written: Edit › Copy copies the picked event's words. */
+  canCopy: boolean;
   /** The lit calendar in the sidebar (where new events go), and whether it shows. */
   calendar: { visible: boolean } | null;
   /** What Edit › Undo and Redo would take back. */
@@ -42,6 +44,7 @@ export interface MenuContext {
     deleteEvent(): void;
     editEvent(): void;
     duplicate(): void;
+    copy(): void;
     find(): void;
   };
 }
@@ -86,6 +89,8 @@ function runAction(id: string, actions: MenuContext["actions"]): void {
       return actions.editEvent();
     case "event:duplicate":
       return actions.duplicate();
+    case "copy":
+      return actions.copy();
     case "find":
       return actions.find();
   }
@@ -137,6 +142,7 @@ export function calendarMenus(context: MenuContext): { menus: MenuSpec[]; run: (
       { ...undoRow, enabled: canUndo },
       { ...redoRow, enabled: canRedo },
       { type: "separator" },
+      { id: "copy", label: "Copy", shortcut: "❖C", enabled: free && picked && context.canCopy },
       { id: "delete", label: "Delete", enabled: free && picked },
       { type: "separator" },
       { id: "find", label: "Find", shortcut: "❖F", enabled: free },

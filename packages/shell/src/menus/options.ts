@@ -81,6 +81,8 @@ export interface MenusOptions {
   keepAwakeMenu?: (props: { right: number; close: () => void; escape: () => void }) => ReactElement;
   /** "…"'s row of the status items that didn't fit (bar-overflow.tsx). */
   overflowRow?: (props: { right: number; keys: readonly string[]; close: () => void; escape: () => void }) => ReactElement;
+  /** The desktop's menu at a point (desktop-menu.tsx), drawn by its owner (boot/lib/desktop-menu.tsx). */
+  desktopMenu?: (props: { x: number; y: number; room: { width: number; height: number }; close: () => void; escape: () => void }) => ReactElement;
   /** The Metal host takes accessibility props (launcher/access.ts): the bar's ring is spoken. */
   accessible?: () => boolean;
   /** How much of that screen's bottom the Dock takes now (dock/presenter.ts `bottomInset`); the notification center stops above it. */

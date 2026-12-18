@@ -83,6 +83,11 @@ const FORMATS: ReadonlyArray<{ command: FormatCommand; label: string; shortcut?:
   { command: "outdent", label: "Outdent", shortcut: "❖[" },
 ];
 
+/** A format command's chord, from Format's table: the context menus show the same (UI-17). */
+export function formatShortcut(command: FormatCommand): string | undefined {
+  return FORMATS.find((row) => row?.command === command)?.shortcut;
+}
+
 /** The folder the open source is, when it is a folder of its own (not All Notes, not the default folder). */
 const openFolderOf = (source: Source): string | null => (source.kind === "folder" && source.name !== "" ? source.name : null);
 

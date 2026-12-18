@@ -1,6 +1,6 @@
 /** What the note list shows for a source (All Notes, a folder, Recently Deleted) and a search. */
 
-import { type DeletedNote, listOrder, type Note, searchNotes } from "../../../src/shared/notes/index.ts";
+import { type DeletedNote, type Note, type Orders, orderNotes, orderOf, searchNotes } from "../../../src/shared/notes/index.ts";
 
 export type Source = { kind: "all" } | { kind: "folder"; name: string } | { kind: "trash" };
 
@@ -10,6 +10,7 @@ export interface Row {
   title: string;
   body: string;
   modified: number;
+  created: number;
   pinned: boolean;
   /** "" is the default folder. */
   folder: string;
@@ -23,6 +24,7 @@ const live = (note: Note): Row => ({
   title: note.title,
   body: note.body,
   modified: note.modified,
+  created: note.created,
   pinned: note.pinned,
   folder: note.folder,
   deleted: false,
@@ -33,6 +35,7 @@ const gone = (note: DeletedNote): Row => ({
   title: note.title,
   body: note.body,
   modified: note.modified,
+  created: note.modified,
   pinned: false,
   folder: "",
   deleted: true,
@@ -40,10 +43,11 @@ const gone = (note: DeletedNote): Row => ({
 });
 
 /**
- * The rows to show. A search looks at every note, wherever the sidebar is
- * (Recently Deleted is searched only when it is the open source).
+ * The rows to show, in the order the place keeps (Sort By). A search looks at
+ * every note, wherever the sidebar is (Recently Deleted is searched only when
+ * it is the open source), best match first.
  */
-export function visibleRows(notes: readonly Note[], deleted: readonly DeletedNote[], source: Source, query: string): Row[] {
+export function visibleRows(notes: readonly Note[], deleted: readonly DeletedNote[], source: Source, query: string, orders: Orders = { folders: {} }): Row[] {
   if (source.kind === "trash") {
     const rows = deleted.map(gone);
     return query.trim() === "" ? rows : searchNotes(rows, query);
@@ -51,7 +55,7 @@ export function visibleRows(notes: readonly Note[], deleted: readonly DeletedNot
   const all = notes.map(live);
   if (query.trim() !== "") return searchNotes(all, query);
   const here = source.kind === "folder" ? all.filter((row) => row.folder === source.name) : all;
-  return listOrder(here);
+  return orderNotes(here, orderOf(orders, source));
 }
 
 /** The id to select after `id` leaves the list: the next row, else the one before. */

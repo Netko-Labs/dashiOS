@@ -11,10 +11,10 @@
  */
 
 import { existsSync } from "node:fs";
-import { hostTextAntialiasing, KeyLayer, TextSelectionLook } from "@dashi/ui";
+import { hostTextAntialiasing, KeyLayer, MenuIcons, TextSelectionLook } from "@dashi/ui";
 import { type NativeHostTransport, type NativeRoot, render, spawnNativeHost, type TitleBarStyle } from "@mirinjs/metal";
-import type { ReactElement } from "react";
-import { METAL_HOST } from "../../src/shared/apps/index.ts";
+import type { ReactElement, ReactNode } from "react";
+import { AppIcon, METAL_HOST } from "../../src/shared/apps/index.ts";
 import { connectDarkMode, connectTextSize } from "../../src/shared/control-center/index.ts";
 import { appNameEnv, hostAbilities, noteHost, onWindowTyping, Surface, windowSurface } from "../../src/shared/metal/index.ts";
 import { followDarkMode } from "./appearance.ts";
@@ -114,6 +114,9 @@ function spawnAppHost(binary: string, options: AppOptions): ReturnType<typeof sp
   );
 }
 
+/** A menu row's app icon (Open With's): as the Dock and the launcher draw it, squircle and all (D1790). */
+const menuIcon = (path: string, size: number): ReactNode => <AppIcon source={path} style={{ width: size, height: size }} />;
+
 export function runApp(options: AppOptions, element: ReactElement): RunningApp {
   const binary = options.host ?? hostBinary();
   if (!existsSync(binary)) {
@@ -133,7 +136,9 @@ export function runApp(options: AppOptions, element: ReactElement): RunningApp {
     <TextSelectionLook>
       {/* While ❖ is held over the window, its controls wear their keys (the shell says so over the menus channel; UI-20). */}
       <KeyLayer source={menusClient().keyLayer}>
-        <Surface.Provider value={surface}>{element}</Surface.Provider>
+        <Surface.Provider value={surface}>
+          <MenuIcons.Provider value={menuIcon}>{element}</MenuIcons.Provider>
+        </Surface.Provider>
       </KeyLayer>
     </TextSelectionLook>,
     host,

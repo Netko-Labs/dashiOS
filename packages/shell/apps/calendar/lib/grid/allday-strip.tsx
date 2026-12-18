@@ -57,6 +57,7 @@ function AllDayBar({
       accessibilityState={{ selected: selectedEvent === key }}
       accessibilityLabel={titleOf(occurrence.event)}
       onPress={(info) => handlers.open(occurrence, info.bounds)}
+      onContextMenu={(event) => handlers.menu(occurrence, { x: event.x, y: event.y })}
       onPointer={(info) =>
         info.phase === "down" ? handlers.begin({ kind: "move-days", x: info.x, y: info.y, day, occurrence }, geometry) : handlers.track(info)
       }

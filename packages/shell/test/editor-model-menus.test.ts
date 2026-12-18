@@ -3,7 +3,7 @@ import { editorMenus, type MenuContext } from "../apps/editor/lib/menus.ts";
 import type { EditorPrefs } from "../apps/editor/lib/prefs.ts";
 import { reservedBy } from "../src/app-menus/lib/reserved.ts";
 import { chordFromShortcut } from "../src/app-menus/shortcut.ts";
-import { parseMenus } from "../src/shared/app-menus/protocol.ts";
+import { parseMenus } from "../src/shared/app-menus/rows.ts";
 import { editorModel as model } from "./support/editor-model.ts";
 
 describe("view settings", () => {

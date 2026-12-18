@@ -9,31 +9,42 @@ import type { Overlays } from "../hooks/use-overlays.ts";
 import type { NotesModel } from "../model.ts";
 import { NotesSheet } from "./sheets.tsx";
 
-/** The widest a menu gets: a long folder's name ends in an ellipsis (PA-9). */
+/** The widest a menu gets at Default text: a long folder's name ends in an ellipsis (PA-9). It grows with the text. */
 const MENU_MAX_WIDTH = 280;
 
-export function notesOverlay(model: NotesModel, { sheet, menu, closeOverlay }: Overlays): ReactElement | undefined {
+/** `textSize` is the person's (useTextSize), read by the window. */
+export function notesOverlay(model: NotesModel, { sheet, menu, closeOverlay }: Overlays, textSize: number): ReactElement | undefined {
   if (sheet) {
     return (
       <NotesSheet
         sheet={sheet}
         onClose={closeOverlay}
         actions={{
-          createFolder: (name) => {
+          // Made from Move to ▸ New Folder…, the note goes into it and the list stays; else the new folder opens.
+          createFolder: (name, move) => {
             const made = model.createFolder(name);
-            if (made !== null) model.setSource({ kind: "folder", name: made });
+            if (made !== null && move !== undefined) model.moveTo(made, move);
+            else if (made !== null) model.setSource({ kind: "folder", name: made });
           },
           renameFolder: (from, to) => model.renameFolder(from, to),
           deleteFolder: (name) => model.deleteFolder(name),
           purge: (id) => model.purge(id),
-          emptyTrash: () => model.emptyTrash(),
+          emptyTrash: (ids) => model.emptyTrash(ids),
         }}
       />
     );
   }
   if (menu) {
     return (
-      <PopupMenu testID="menu" x={menu.x} y={menu.y} anchor={menu.anchor ?? "start"} maxWidth={MENU_MAX_WIDTH} items={menu.items} onClose={closeOverlay} />
+      <PopupMenu
+        testID="menu"
+        x={menu.x}
+        y={menu.y}
+        anchor={menu.anchor ?? "start"}
+        maxWidth={MENU_MAX_WIDTH * textSize}
+        items={menu.items}
+        onClose={closeOverlay}
+      />
     );
   }
   return undefined;

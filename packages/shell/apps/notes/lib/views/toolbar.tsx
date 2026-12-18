@@ -57,7 +57,7 @@ function TrashButtons({ model, data, setSheet }: { model: NotesModel; data: Note
         glyph={TRASH_ALL}
         tooltip="Delete all"
         disabled={state.deleted.length === 0}
-        onPress={() => setSheet({ kind: "empty-trash", count: state.deleted.length })}
+        onPress={() => setSheet({ kind: "empty-trash", ids: state.deleted.map((note) => note.id) })}
       />
     </>
   );

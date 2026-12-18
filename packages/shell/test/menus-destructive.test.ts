@@ -8,7 +8,7 @@ import { expect, test } from "bun:test";
 import { darkColors, lightColors } from "@dashi/ui";
 import { buildMenu } from "../src/menus/model.ts";
 import type { MenuContext } from "../src/menus/types.ts";
-import { parseMenus, parseRow } from "../src/shared/app-menus/protocol.ts";
+import { parseMenus, parseRow } from "../src/shared/app-menus/rows.ts";
 
 const files = {
   id: 7,
