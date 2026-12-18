@@ -5,6 +5,7 @@ import type { AppletHandlers, AppletSpec, AppletsClientOptions, CommandHandlers,
 import { Wire } from "./client-wire.ts";
 import type { CommandResult, CommandRow } from "./commands.ts";
 import { CONTROLS_PROTOCOL, type ControlUpdate } from "./controls.ts";
+import type { LaptopAsk } from "./laptop.ts";
 import { manifestJson } from "./manifest.ts";
 import { POWER_PROTOCOL, type PowerChoice, type PowerPlan, type PowerState } from "./power.ts";
 import { PROFILE_PROTOCOL, ProfileFiles } from "./profile-files.ts";
@@ -15,13 +16,10 @@ import type { ViewMessage, ViewShellMessage } from "./view/wire.ts";
 export class AppletsClient {
   private readonly lines = new Map<string, string>();
   private readonly handlers = new Map<string, AppletHandlers>();
-  /** Popovers asked for or open, by applet id. */
   private readonly popovers = new Set<string>();
   private commands: CommandHandlers | null = null;
   private viewHandler: ((message: ViewShellMessage) => void) | null = null;
-  /** The protocol the shell answered with; 0 before its welcome. */
   private shellProtocol = 0;
-  /** Views asked for or open, by run. */
   private readonly views = new Set<number>();
   /** Dashi's power mode as the shell last said it (protocol 4, `power.mode`); null when it doesn't. */
   private power: PowerState | null = null;
@@ -38,7 +36,6 @@ export class AppletsClient {
 
   constructor(private readonly options: AppletsClientOptions) {
     this.wire = new Wire(options, {
-      // An applet with only commands (the launcher's) connects too.
       wanted: () => this.lines.size > 0 || this.commands !== null,
       opened: () => this.opened(),
       line: (line) => this.receive(line),
@@ -58,7 +55,6 @@ export class AppletsClient {
     return this.wire.available;
   }
 
-  /** Whether this client speaks version 2 (it has a manifest). */
   get version(): number {
     return this.options.manifest ? PROTOCOL : 1;
   }
@@ -104,7 +100,6 @@ export class AppletsClient {
     return this.popovers.has(id);
   }
 
-  /** Answer the launcher's commands (the manifest's `commands`; protocol 3), and its views (protocol 6). */
   onCommands(handlers: CommandHandlers | null, views?: (message: ViewShellMessage) => void): void {
     this.commands = handlers;
     this.viewHandler = views ?? null;
@@ -116,7 +111,6 @@ export class AppletsClient {
     if (this.shellProtocol >= 6) this.answer(message);
   }
 
-  /** Whether the shell speaks protocol 3 (it runs commands). */
   get runsCommands(): boolean {
     return this.shellProtocol >= 3;
   }
@@ -162,6 +156,12 @@ export class AppletsClient {
     return true;
   }
 
+  requestLaptop(ask: LaptopAsk): boolean {
+    if (!this.wire.connected || this.shellProtocol < 8 || !this.power?.plan) return false;
+    this.wire.write(`${JSON.stringify(ask)}\n`);
+    return true;
+  }
+
   /** A control's state (protocol 5, `controls`): what is given replaces those parts; at most 4 a second per control, again on welcome. */
   updateControl(update: ControlUpdate): boolean {
     const declared = this.options.manifest?.controls.some((control) => control.id === update.id) ?? false;
@@ -178,7 +178,6 @@ export class AppletsClient {
     this.controlHandlers = handlers;
   }
 
-  /** Whether the shell speaks protocol 5 (it draws controls). */
   get drawsControls(): boolean {
     return this.shellProtocol >= CONTROLS_PROTOCOL;
   }
@@ -203,7 +202,6 @@ export class AppletsClient {
     this.wire.close();
   }
 
-  /** Connected: say hello (with a manifest), then send every applet again. */
   private opened(): void {
     const { manifest, dev } = this.options;
     if (manifest)
@@ -211,7 +209,6 @@ export class AppletsClient {
     for (const line of this.lines.values()) this.wire.write(line);
   }
 
-  /** The shell is gone: what it placed is dismissed. */
   private lost(): void {
     this.shellProtocol = 0;
     this.setPower(null);

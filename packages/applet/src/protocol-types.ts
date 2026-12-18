@@ -7,6 +7,7 @@
 import { join } from "node:path";
 import type { CommandResult, CommandRow } from "./commands.ts";
 import type { ControlAction, ControlUpdate } from "./controls.ts";
+import type { LaptopAsk } from "./laptop.ts";
 import type { Manifest } from "./manifest.ts";
 import type { AppletMenuRow } from "./menu.ts";
 import type { PowerChoice, PowerPlan, PowerState } from "./power.ts";
@@ -72,7 +73,8 @@ export type AppletMessage =
   | ({ type: "control" } & ControlUpdate)
   /** Version 6: a command's view, drawn by the launcher from a tree (view/wire.ts). */
   | ViewMessage
-  | ProfileRequest;
+  | ProfileRequest
+  | LaptopAsk;
 
 /** A command run's number: the shell counts them up from 1. */
 export const MAX_SEQ = 2 ** 31;

@@ -58,6 +58,8 @@ export class IdlePolicy {
   onActive: (() => void) | null = null;
   /** While set, a pause this long (seconds) is one too, so the next input says the person is back (the lock's). */
   private returnSeconds = 0;
+  private keyboardSeconds = 0;
+  private keyboard: ((idle: boolean) => void) | null = null;
   private holds: IdleHolds = { screen: () => false, sleep: () => false };
   /** Whether `holdWith` has said what holds; until then a threshold waits in `early`. */
   private wired = false;
@@ -97,9 +99,18 @@ export class IdlePolicy {
     await this.register();
   }
 
+  /** Independent of the lock and display. A disabled or changed timeout releases any dimming. */
+  async watchKeyboard(seconds: number, listener: ((idle: boolean) => void) | null): Promise<void> {
+    if (seconds === this.keyboardSeconds) return;
+    this.keyboard?.(false);
+    this.keyboardSeconds = seconds;
+    this.keyboard = seconds > 0 ? listener : null;
+    await this.register();
+  }
+
   /** The compositor replaces its thresholds as a set, so they are sent together. */
   private async register(): Promise<void> {
-    const timeouts = [...new Set([this.seconds, this.sleepSeconds, this.returnSeconds].filter((seconds) => seconds > 0))];
+    const timeouts = [...new Set([this.seconds, this.sleepSeconds, this.returnSeconds, this.keyboardSeconds].filter((seconds) => seconds > 0))];
     try {
       await this.host.idle({ timeouts });
     } catch (error) {
@@ -164,11 +175,13 @@ export class IdlePolicy {
 
   private hear(event: CompositorEvent): void {
     if (event.event === "idle") {
+      if (event.seconds === this.keyboardSeconds) this.keyboard?.(true);
       this.reached(event.seconds);
     } else if (event.event === "active") {
       this.forgetPassed();
       // Keep Awake's dark screens stay dark (the lid is shut); the lock still hears that someone is there.
       if (this.blanked && !this.heldDark) void this.power(true);
+      this.keyboard?.(false);
       this.onActive?.();
     }
   }

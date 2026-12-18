@@ -1,17 +1,12 @@
-/**
- * Each connection owns its applets. A hello must match the installed
- * manifest. The shell grants popovers, power, commands, screens and
- * controls by negotiated protocol and permissions (docs/applets.md).
- * A line too long, a flood of messages, or too many refused ones ends the
- * connection; a refused message otherwise leaves its applets as they were.
- */
+/** One socket and its applets. The hello must match the installed manifest.
+ * Repeated refusals, oversized lines and floods end the connection. */
 
-import { APPLET_LIMITS, type Applet, type AppletShellMessage, type Manifest, PROTOCOL, parseAppletMessage, wireMessage } from "@dashi/applet";
+import { APPLET_LIMITS, type Applet, type AppletShellMessage, type LaptopAsk, type Manifest, PROTOCOL, parseAppletMessage, wireMessage } from "@dashi/applet";
 import { nameApplet } from "../../apps.ts";
 import type { ExtraActions, ExtraMenuRow, ExtrasStore } from "../../extras/index.ts";
 import { LineBuffer } from "../../shared/io/index.ts";
 import type { CommandMessage } from "../commands.ts";
-import { type AppletPower, attachPower, mayChoosePower } from "../power.ts";
+import { askPower, attachPower, mayChoosePower } from "../power.ts";
 import { profileDialogs } from "../profile-files.ts";
 import { Attached } from "./attached.ts";
 import type { AppletContext, Wire } from "./connection-context.ts";
@@ -113,7 +108,6 @@ export class AppletConnection implements ExtraActions {
   activate(key: string, x: number, y: number, output?: string): void {
     const applet = this.appletOf(key);
     if (!applet) return;
-    // The item again while its popover is open closes it.
     if (this.popover.id === applet.id) return this.popover.dismiss(true);
     this.popover.clicked(applet.id, x, output ?? null);
     this.send({ type: "activate", id: applet.id, x: Math.round(x), y: Math.round(y) });
@@ -153,7 +147,6 @@ export class AppletConnection implements ExtraActions {
     if (this.recent.length > MAX_RATE) return this.end();
     const message = this.parse(line, undefined, this.version);
     if ("error" in message) {
-      // A sandboxed applet that doesn't say who it is first is not let in.
       if (this.context.installed && this.manifest === null) return this.end();
       return this.refuse(message.error);
     }
@@ -169,8 +162,16 @@ export class AppletConnection implements ExtraActions {
       case "profile-file":
         if (!this.manifest) return this.refuse("Say hello before asking for a file.");
         return void profileDialogs.ask(this.manifest.id, message, () => this.closed).then((reply) => this.send(reply));
+      case "laptop":
+        return this.askLaptop(message);
       case "power":
-        return this.askPower(message.choice, message.plan);
+        return askPower(this.context.power, message, {
+          manifest: this.context.installed ?? this.manifest,
+          taken: this.taken("power.mode"),
+          power: this.mayHardware("power"),
+          lighting: this.mayHardware("lighting"),
+          refuse: (error) => this.refuse(error),
+        });
       case "tree":
       case "patch":
       case "push":
@@ -215,19 +216,24 @@ export class AppletConnection implements ExtraActions {
     this.attached.commands.receive(message);
   }
 
-  /** An ask for Automatic or a mode: a pick, as in Control Center, when its manifest says `power.mode`. */
-  private askPower(choice: Parameters<AppletPower["choose"]>[0], plan?: Parameters<AppletPower["choose"]>[1]): void {
-    if (!mayChoosePower(this.context.installed ?? this.manifest)) return this.refuse("power: add “power.mode” to applet.json’s permissions");
-    if (this.taken("power.mode")) return this.refuse(`power: ${TAKEN_BACK}`);
-    const power = this.context.power;
-    if (!power) return this.refuse("power: this machine has no power modes");
-    if (plan && !this.mayPlan()) return this.refuse("power: a plan also requires hardware.power");
-    const refused = power.choose(choice, plan);
-    if (refused !== null) this.refuse(refused);
+  private askLaptop(message: LaptopAsk): void {
+    const allowed = () =>
+      !this.closed &&
+      mayChoosePower(this.context.installed ?? this.manifest) &&
+      !this.taken("power.mode") &&
+      this.mayHardware("power") &&
+      ("pane" in message || this.mayHardware("tuning"));
+    if (!this.context.power || !allowed()) return this.refuse("Laptop controls are unavailable.");
+    return void this.context.power.laptop
+      .act(message, allowed)
+      .then((error) => {
+        if (error) this.refuse(error);
+      })
+      .catch(() => this.refuse("Laptop action failed."));
   }
 
-  private mayPlan(): boolean {
-    return !this.taken("hardware.power") && !!(this.context.installed ?? this.manifest)?.permissions.some((p) => p.kind === "hardware" && p.scope === "power");
+  private mayHardware(scope: "power" | "lighting" | "tuning"): boolean {
+    return !this.taken(`hardware.${scope}`) && !!(this.context.installed ?? this.manifest)?.permissions.some((p) => p.kind === "hardware" && p.scope === scope);
   }
 
   private hello(manifest: Manifest, dev: boolean, protocol: number): void {
@@ -242,13 +248,10 @@ export class AppletConnection implements ExtraActions {
     }
     this.manifest = manifest;
     nameApplet(manifest.id, manifest.name);
-    // The older of what it speaks and what the shell does.
     this.version = Math.min(protocol, PROTOCOL);
-    // A sandboxed applet is never a developer's.
     this.dev = dev && !installed;
     void this.context.grants?.register(this.pid).catch((error) => console.error("dashi-shell: applet grants:", error));
     this.send({ type: "welcome", protocol: this.version });
-    // Its commands are carried out on this connection (commands.ts); an installed one's are as installed.
     if (this.version >= 3 && manifest.commands.length > 0 && this.context.commands) {
       this.attached.commands = this.context.commands.attach({
         manifest: installed ?? manifest,
@@ -257,26 +260,23 @@ export class AppletConnection implements ExtraActions {
         grant: (on) => this.context.grants?.set(this.pid, on) ?? Promise.resolve(),
       });
     }
-    // Its commands' views (an installed one's as installed), drawn by the launcher from their trees.
     if (this.version >= 6 && manifest.commands.length > 0 && this.context.views)
       this.attached.views = this.context.views.attach({ manifest: installed ?? manifest, send: (message) => this.send(message) });
-    // The power mode now, and on every change, for an applet that asked for it (an installed one as installed).
     if (this.version >= 4 && this.context.power && mayChoosePower(installed ?? manifest)) {
       this.attached.stopPower = attachPower(
         this.context.power,
         (state) => this.send({ type: "power", ...state }),
-        () => this.mayPlan(),
+        () => this.mayHardware("power"),
+        () => this.mayHardware("lighting"),
+        () => this.mayHardware("tuning"),
       );
     }
-    // The screens' modes, for an applet that reaches the monitors (version 7).
     if (this.version >= 7 && this.context.screens && mayHearScreens(installed ?? manifest))
       this.attached.stopScreens = attachScreens(this.context.screens, (screens) => this.send({ type: "screens", screens }));
-    // Its controls (an installed one's as installed): their state comes in, presses go out.
     const declared = installed ?? manifest;
     if (this.version >= 5 && this.context.controls && declared.controls.length > 0 && declared.permissions.some((each) => each.kind === "controls")) {
       this.attached.controls = this.context.controls.attach({ manifest: declared, send: (message) => this.send(message) });
     }
-    // What the person takes back from now on is let go of at once; what was taken back already, now.
     const drop = (name: string): void => this.attached.drop(name);
     this.attached.stopWithheld = this.context.withheld ? followWithheld(this.context.withheld, declared.id, drop) : null;
   }

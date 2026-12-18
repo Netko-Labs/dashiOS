@@ -17,6 +17,7 @@
 
 import { bool, type Infer, int, literal, maybe, nullable, obj, optional, str } from "@dashi/shape";
 import { isRefusal, type Refusal, record, refuse } from "@dashi/shape/kit";
+import { type GraphicsInfo, graphicsInfo } from "./laptop.ts";
 
 /** The protocol that brings it. */
 export const POWER_PROTOCOL = 4;
@@ -34,6 +35,8 @@ const Plan = obj({
   automaticPlugged: optional(mode),
   automaticBattery: optional(mode),
   boostGames: optional(bool()),
+  keyboardIdlePlugged: optional(int({ min: 0, max: 3600 })),
+  keyboardIdleBattery: optional(int({ min: 0, max: 3600 })),
   recipeSet: optional(nullable(str({ pattern: /^[a-z][a-z0-9-]{0,31}$/ }))),
   chargeLimit: optional(int({ min: 20, max: 100 })),
   fullChargeOnce: optional(bool()),
@@ -59,6 +62,9 @@ export interface PowerState {
   /** Present when both power.mode and hardware.power are available on a shell with plan support. */
   plan?: PowerPlan;
   column?: "plugged" | "battery";
+  /** Null until the current recipe settles, then a new number after each successful write. */
+  recipeRevision?: number | null;
+  graphics?: GraphicsInfo;
 }
 
 /** Characters in `why`. */
@@ -86,5 +92,9 @@ export function parsePowerState(fields: Record<string, unknown>): PowerState | n
   const plan = maybe(Plan, fields.plan);
   if (plan) state.plan = plan;
   if (fields.column === "plugged" || fields.column === "battery") state.column = fields.column;
+  const graphics = graphicsInfo(fields.graphics);
+  if (graphics) state.graphics = graphics;
+  const revision = fields.recipeRevision;
+  if (revision === null || (typeof revision === "number" && Number.isSafeInteger(revision) && revision > 0)) state.recipeRevision = revision;
   return state;
 }

@@ -45,6 +45,8 @@
  * Version 8 adds one user-selected JSON file (profile-files.ts):
  *   applet → shell  {"type":"profile-file","action":"open"|"save","name"?,"text"?}
  *   shell → applet  {"type":"profile-file","result":"opened"|"saved"|"cancelled"|"failed","text"?,"message"?}
+ * Version 8 also adds laptop settings and transient graphics requests (laptop.ts).
+ *   applet → shell  {"type":"laptop","pane"} or {"type":"laptop","graphics"}
  * A connection that starts with anything but `hello` is version 1, and
  * stays so. A hello's protocol is the newest the applet speaks; the
  * connection speaks the older of it and the shell's.

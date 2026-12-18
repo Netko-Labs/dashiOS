@@ -273,6 +273,11 @@ const stop = client.onPowerMode((power) => render(power)); // null: not offered 
 if (client.powerMode) client.choosePowerMode("automatic"); // false when not offered, or the machine lacks the mode
 ```
 
+When a plan is present, `recipeRevision` is null during a write and on
+failure. Each completed recipe gets a new number, even after wake. An
+applet layering custom edits waits for that number before writing the
+current column, so the two writers cannot race on an ordinary mode change.
+
 ## Version 5: Control Center
 
 A hello with `"protocol":5` from an applet whose manifest declares
@@ -417,6 +422,25 @@ or digit, then `.json`) and `text`. The response has the same type and
 a regular file up to 256 KiB and writes a new owner-only file. Paths stay
 with the shell. Only one dialog runs at a time. A disconnected request is
 never repeated.
+
+## Version 8 · Laptop controls
+
+A power applet with both `power.mode` and `hardware.power` can use
+`client.requestLaptop({type:"laptop",pane:"displays"})` to open a Settings
+page. The allowed pages are graphics, displays, keyboard, battery,
+trackpad, mouse, about and bluetooth. No arbitrary address is accepted.
+
+With `hardware.lighting` the plan also carries `keyboardIdlePlugged` and
+`keyboardIdleBattery` in seconds (0 disables, maximum 3600). The shell uses
+its existing idle clock and restores the previous brightness on input.
+
+With `hardware.tuning`, the power state may include `graphics` with the
+choice, current mode, status, switchability, a connected display flag and
+an in-use flag. App names and process IDs stay in Dashi. The separate
+`{type:"laptop",graphics:"automatic"|"integrated"|"hybrid"|"smart"}`
+message requests a direct choice through Dashi's graphics controller.
+Integrated requires a fresh scan with no display or app on the card.
+Firmware switches and graphics modes cannot ride along with a profile.
 
 ## applet.json
 

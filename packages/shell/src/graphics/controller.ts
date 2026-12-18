@@ -23,6 +23,8 @@ export const GRAPHICS_REFRESH = { every: 15_000, afterQuit: 1500 } as const;
 export interface GraphicsSnapshot {
   /** There is a graphics card (two GPUs). */
   hasCard: boolean;
+  /** Undefined until a successful scan of the dedicated card’s outputs. */
+  cardDisplay?: boolean;
   /** cardwire runs: the mode can be shown and set. */
   switchable: boolean;
   choice: GraphicsChoice;
@@ -185,8 +187,12 @@ export class GraphicsController {
           this.deps.power?.() ?? readCardPower(card.pci),
           this.deps.screens ? this.deps.screens() : readCardScreens(card),
         ]);
-        if (this.closed || this.again || !processes) continue;
-        this.publish({ holders: groupHolders(processes, this.nameOf, unseen, watts), power });
+        if (this.closed || this.again) continue;
+        if (!processes) {
+          this.publish({ cardDisplay: true });
+          continue;
+        }
+        this.publish({ holders: groupHolders(processes, this.nameOf, unseen, watts), power, cardDisplay: !screens || screens.length > 0 });
         if (screens && !this.again) await this.decide(screens);
       } while (this.again && !this.closed);
     } finally {

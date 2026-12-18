@@ -5,6 +5,7 @@ import { isAbsolute } from "node:path";
 import { id, integer, isRefusal, optionalBoolean, type Refusal, record, refuse, text, typedObject } from "@dashi/shape/kit";
 import { COMMAND_LIMITS, parseResult, parseRows } from "./commands.ts";
 import { parseControlUpdate } from "./controls.ts";
+import { parseLaptopAsk } from "./laptop.ts";
 import { parseManifest } from "./manifest.ts";
 import { parseMenu } from "./menu.ts";
 import { parsePowerAsk } from "./power.ts";
@@ -128,6 +129,8 @@ export function parseAppletMessage(line: string, stat: Stat = fileStat, version 
     case "view":
       if (version < 3) return refuse(`“${type}” needs protocol 3: say hello with "protocol":3`);
       return parseCommandMessage(type, raw);
+    case "laptop":
+      return version < 8 ? refuse("Laptop controls need protocol 8.") : parseLaptopAsk(raw);
     case "profile-file":
       return version < 8 ? refuse("A file dialog needs protocol 8.") : parseProfileRequest(raw);
     case "power":

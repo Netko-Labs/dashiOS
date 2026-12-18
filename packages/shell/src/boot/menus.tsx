@@ -65,6 +65,7 @@ export function startMachine(needs: MachineNeeds): Machine {
   services.add("lost card watch", () => lostCard.close());
   // The laptop: power modes in sync with the firmware, battery health, its keys, saved tuning, the graphics card (laptop/).
   const laptop = startLaptop({
+    idle: needs.look.idle,
     compositor,
     settings: settingsStore,
     system: system.system,
@@ -89,7 +90,7 @@ export function startMachine(needs: MachineNeeds): Machine {
   followSaver();
   services.add("glass and breaths on battery saver", laptop.modes.subscribe(followSaver));
   // An applet's pick of the power mode is the same as one in Control Center.
-  needs.programs.appletPower.connect(laptop.modes, settingsStore);
+  needs.programs.appletPower.connect(laptop.modes, settingsStore, { graphics: laptop.graphics, open: (pane) => needs.settingsWindows.settingsApp.open(pane) });
   const autoRefresh = late.set("autoRefresh", startAutoRefresh(needs));
   // Control Center's tiles step their corners and pages only while Reduce Motion is off (@dashi/ui panel/motion.ts).
   setControlMotion(() => needs.look.state.reduceMotion);

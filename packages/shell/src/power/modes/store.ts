@@ -38,6 +38,8 @@ export interface ModeSnapshot {
   choice: ModeChoice;
   /** Null until the power source is known. */
   effective: Effective | null;
+  /** Null while the mode's write is in flight. Advances on wake even for the same mode. */
+  recipeRevision?: number | null;
   /** The last apply failed. */
   failed: boolean;
 }
@@ -72,6 +74,7 @@ export class ModeStore {
   private held: Mode | null = null;
   private gaming = false;
   private applied: string | null = null;
+  private revision = 0;
   private applying: Promise<void> | null = null;
   private again = false;
 
@@ -250,6 +253,7 @@ export class ModeStore {
     const key = JSON.stringify([effective.mode, effective.column, recipe]);
     if (key === this.applied) return;
     this.applied = key;
+    this.publish({ recipeRevision: null });
     let ok = true;
     const profile = MODE_PROFILE[effective.mode];
     if (this.deps.profiles && this.profileModes.includes(effective.mode) && this.profileActive !== profile) {
@@ -272,7 +276,7 @@ export class ModeStore {
       }
     }
     if (!ok) this.applied = null;
-    this.publish({ failed: !ok });
+    this.publish({ failed: !ok, recipeRevision: ok ? ++this.revision : null });
   }
 
   private publish(change: Partial<ModeSnapshot>): void {

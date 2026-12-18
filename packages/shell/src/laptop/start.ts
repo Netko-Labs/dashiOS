@@ -12,6 +12,7 @@
 import type { Compositor, CompositorWindow } from "../compositor/index.ts";
 import { cardwireClient, type GraphicsBackend, GraphicsController, graphicsNoticePlace, type LostCardStart, shadowGraphics } from "../graphics/index.ts";
 import { detectLaptop, type HardwareApi, hardwareClient, shadowHardware } from "../hardware/index.ts";
+import type { IdlePolicy } from "../idle.ts";
 import { idleKeymap, setMachineRules } from "../keymap/keymap-state.ts";
 import type { NotificationStore } from "../notifications/store.ts";
 import { type GraphicsChoice, MODE_LABEL, ModeStore, type PowerSection, type PowerSource, parseRecipeSets, parseRecipes } from "../power/index.ts";
@@ -22,6 +23,7 @@ import type { OsdController } from "../system/osd-state.ts";
 import { powerProfiles, shadowProfiles } from "../system/profiles.ts";
 import type { SystemStore } from "../system/store.ts";
 import { hardwareBus, systemBus } from "../system/system-bus.ts";
+import { followKeyboardIdle } from "./keyboard-idle.ts";
 import { ChargeKeeper } from "./lib/charge.ts";
 import { followGames } from "./lib/games.ts";
 import { keyboardLights, laptopKeyRules, machineKeyHandler } from "./lib/hotkeys.ts";
@@ -30,6 +32,7 @@ import type { LaptopAction } from "./menu.ts";
 import { keyboardLight, LaptopStore } from "./store.ts";
 
 export interface LaptopOptions {
+  idle?: IdlePolicy | null;
   compositor: Compositor | null;
   settings: SettingsStore;
   system: { store: SystemStore; osd: OsdController; hardware: { setMachineKeys(run: ((name: string) => Promise<boolean>) | null): void } };
@@ -209,7 +212,6 @@ export function startLaptop(options: LaptopOptions): Laptop {
   const profiles = options.developmentRun ? shadowProfiles(profilesReal) : profilesReal;
   const power = (): PowerSection => settings.getSnapshot().data.power;
   const graphicsChoice = (): GraphicsChoice => settings.getSnapshot().data.graphics.mode ?? "automatic";
-
   const store = new LaptopStore(hardware);
   const modes = new ModeStore({
     profiles,
@@ -231,6 +233,7 @@ export function startLaptop(options: LaptopOptions): Laptop {
 
   const stopPower = followPower({ system, settings, modes, charge, graphics });
   const stopProfiles = followProfiles(profiles, modes);
+  const stopKeyboardIdle = followKeyboardIdle(options.idle, store, modes, settings);
   const stopGames = followGames(compositor, settings, modes);
 
   // dashi-hardware: describe, then follow its changes.
@@ -246,10 +249,8 @@ export function startLaptop(options: LaptopOptions): Laptop {
   });
   void describe();
   const stopCharge = charge.start();
-
   const { setLight, stepLight } = keyboardLights(store, system.osd);
   system.hardware.setMachineKeys(machineKeyHandler({ modes, stepLight, openSettings: options.openSettings }));
-
   const stopWake = followWake(options, { hardware, notifications, modes, graphics });
 
   void holders.refresh().then(() => graphics.start());
@@ -272,6 +273,7 @@ export function startLaptop(options: LaptopOptions): Laptop {
       stopPower();
       stopProfiles();
       stopGames();
+      stopKeyboardIdle();
       stopChanged();
       stopCharge();
       system.hardware.setMachineKeys(null);

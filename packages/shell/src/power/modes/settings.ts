@@ -38,6 +38,8 @@ export interface PowerSection {
   automaticPlugged?: Mode;
   automaticBattery?: Mode;
   boostGames?: boolean;
+  keyboardIdlePlugged?: number;
+  keyboardIdleBattery?: number;
   /** A set of mode recipes from this machine's installed model. */
   recipeSet?: string;
   chargeLimit?: number;
@@ -63,6 +65,8 @@ export const POWER_FIELDS = {
   automaticPlugged: literal("low-power", "balanced", "performance"),
   automaticBattery: literal("low-power", "balanced", "performance"),
   boostGames: bool(),
+  keyboardIdlePlugged: int({ min: 0, max: 3600 }),
+  keyboardIdleBattery: int({ min: 0, max: 3600 }),
   recipeSet: str({ pattern: /^[a-z][a-z0-9-]{0,31}$/ }),
   chargeLimit: int({ min: CHARGE_LIMIT_MIN, max: CHARGE_LIMIT_MAX }),
   fullChargeOnce: bool(),

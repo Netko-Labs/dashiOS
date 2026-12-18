@@ -245,3 +245,14 @@ test("a mode permission alone never permits power plan changes, including after 
   second.send(ask);
   expect(second.written.at(-1)?.message).toContain("hardware.power");
 });
+
+test("an applet cannot borrow missing lighting or tuning permission through its power connection", () => {
+  const power = new AppletPower();
+  power.connect(modes().store);
+  const app = harness({ power });
+  app.send({ type: "hello", protocol: 8, manifest: MANIFEST });
+  app.send({ type: "power", choice: "automatic", plan: { keyboardIdleBattery: 15 } });
+  expect(app.written.at(-1)).toMatchObject({ type: "error", message: expect.stringContaining("hardware.lighting") });
+  app.send({ type: "laptop", graphics: "integrated" });
+  expect(app.written.at(-1)).toMatchObject({ type: "error", message: expect.stringContaining("unavailable") });
+});

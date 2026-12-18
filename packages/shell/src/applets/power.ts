@@ -14,6 +14,8 @@
 import type { Manifest, PowerChoice, PowerPlan, PowerState } from "@dashi/applet";
 import { MODE_LABEL, type ModeChoice, type ModeSnapshot } from "../power/index.ts";
 import type { SettingsStore } from "../settings-app/store.ts";
+import { LaptopActions } from "./lib/laptop.ts";
+import { TAKEN_BACK } from "./lib/withheld.ts";
 
 /** What applets reach of the mode store: its snapshot, its changes, and a pick. */
 export interface ModeSource {
@@ -49,6 +51,7 @@ export function refusePowerChoice(state: PowerState | null, choice: PowerChoice)
 
 /** The applets' end of the mode store, connected when the laptop has started. */
 export class AppletPower {
+  readonly laptop = new LaptopActions();
   private source: ModeSource | null = null;
   private settings: SettingsStore | null = null;
   private stopSettings: (() => void) | null = null;
@@ -56,7 +59,8 @@ export class AppletPower {
   private readonly listeners = new Set<() => void>();
 
   /** The mode store (or none); everyone listening hears its state. */
-  connect(source: ModeSource | null, settings: SettingsStore | null = null): void {
+  connect(source: ModeSource | null, settings: SettingsStore | null = null, controls: Parameters<LaptopActions["connect"]>[0] = null): void {
+    this.laptop.connect(controls, () => this.tell());
     this.stopSettings?.();
     this.settings = settings;
     this.stopSettings = settings?.subscribe(() => this.tell()) ?? null;
@@ -67,7 +71,7 @@ export class AppletPower {
   }
 
   /** What the store says now; null before it is connected. */
-  state(includePlan = false): PowerState | null {
+  state(includePlan = false, lighting = false, tuning = false): PowerState | null {
     if (!this.source) return null;
     const snapshot = this.source.getSnapshot();
     const state = powerState(snapshot);
@@ -77,12 +81,16 @@ export class AppletPower {
         automaticPlugged: p.automaticPlugged ?? "performance",
         automaticBattery: p.automaticBattery ?? "balanced",
         boostGames: p.boostGames ?? false,
+        ...(lighting ? { keyboardIdlePlugged: p.keyboardIdlePlugged ?? 0, keyboardIdleBattery: p.keyboardIdleBattery ?? 0 } : {}),
         recipeSet: p.recipeSet ?? null,
         ...(p.chargeLimit !== undefined ? { chargeLimit: p.chargeLimit } : {}),
         fullChargeOnce: p.fullChargeOnce ?? false,
         fullBy: p.fullBy ?? null,
         fullByDays: p.fullByDays ?? "weekdays",
       };
+      const graphics = tuning ? this.laptop.info() : null;
+      if (graphics) state.graphics = graphics;
+      if (snapshot.recipeRevision !== undefined) state.recipeRevision = snapshot.recipeRevision;
       if (snapshot.effective) state.column = snapshot.effective.column;
     }
     return state;
@@ -126,12 +134,18 @@ export class AppletPower {
  * it changes. The store publishes a pick in two steps (the choice, then what
  * it puts in effect); changes in one turn are sent once, as they end up.
  */
-export function attachPower(power: AppletPower, send: (state: PowerState) => void, includePlan: () => boolean = () => false): () => void {
+export function attachPower(
+  power: AppletPower,
+  send: (state: PowerState) => void,
+  includePlan: () => boolean = () => false,
+  lighting: () => boolean = () => false,
+  tuning: () => boolean = () => false,
+): () => void {
   let last = "";
   let waiting = false;
   let stopped = false;
   const tell = (): void => {
-    const state = power.state(includePlan());
+    const state = power.state(includePlan(), lighting(), tuning());
     if (!state || stopped) return;
     const line = JSON.stringify(state);
     if (line === last) return;
@@ -151,4 +165,20 @@ export function attachPower(power: AppletPower, send: (state: PowerState) => voi
     stopped = true;
     stop();
   };
+}
+
+export function askPower(
+  power: AppletPower | undefined,
+  message: { choice: PowerChoice; plan?: PowerPlan },
+  access: { manifest: Manifest | null | undefined; taken: boolean; power: boolean; lighting: boolean; refuse: (error: string) => void },
+): void {
+  const { choice, plan } = message;
+  if (!mayChoosePower(access.manifest)) return access.refuse("power: add “power.mode” to applet.json’s permissions");
+  if (access.taken) return access.refuse(`power: ${TAKEN_BACK}`);
+  if (!power) return access.refuse("power: this machine has no power modes");
+  if (plan && !access.power) return access.refuse("power: a plan also requires hardware.power");
+  if ((plan?.keyboardIdleBattery !== undefined || plan?.keyboardIdlePlugged !== undefined) && !access.lighting)
+    return access.refuse("Keyboard timeouts require hardware.lighting");
+  const problem = power.choose(choice, plan);
+  if (problem !== null) access.refuse(problem);
 }

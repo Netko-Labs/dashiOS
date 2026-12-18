@@ -122,6 +122,12 @@ test("an applet can save a plan, which survives restart and follows the last gam
     expect(endpoint.state(true)?.plan).toMatchObject({ ...plan, chargeLimit: 80, fullChargeOnce: true });
     expect(endpoint.choose("automatic", { recipeSet: null })).toBeNull();
     expect(endpoint.state(true)?.plan?.recipeSet).toBeNull();
+    await store.idle();
+    const revision = endpoint.state(true)?.recipeRevision;
+    expect(typeof revision).toBe("number");
+    await store.reapply();
+    expect(endpoint.state(true)?.recipeRevision).not.toBe(revision);
+    expect(endpoint.state()?.recipeRevision).toBeUndefined();
     endpoint.connect(null);
     await store.idle();
   } finally {

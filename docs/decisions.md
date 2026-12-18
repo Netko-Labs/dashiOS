@@ -15190,3 +15190,15 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   A document has to be picked each time. Save creates a new file.
 - **Cost** One dialog at a time, and no unattended backups through this API.
 - **Undo** Applets can keep their private profiles on an older shell.
+
+### D1717. [power] Coordinate keyboard lighting, graphics and recipe edits
+
+- **Decision** The shell shares the idle clock with the keyboard light
+  and its graphics controller with laptop applets. Graphics requests
+  require tuning access. A mode's successful write gets a revision.
+- **Why** The first input can restore a light with no key logging.
+  An applet editing a mode can wait for the shell's write, including
+  after waking. Integrated checks the card's outputs and holders again.
+- **Cost** Per-source light timeouts follow the compositor's idle events.
+  A failed card scan blocks Integrated until a scan succeeds.
+- **Undo** Clear the keyboard timeouts and choose Automatic in Graphics.
