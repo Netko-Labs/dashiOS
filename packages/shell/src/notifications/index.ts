@@ -1,7 +1,7 @@
 export { NotificationArea, type NotificationAreaProps } from "./area.tsx";
-export { BannerMore } from "./banner-more.tsx";
 export { bannerNeeds } from "./floor.ts";
 export { focusWindow, keepFocusSchedule, windowEnd } from "./focus-schedule.ts";
+export { useMoreActions } from "./more-actions.ts";
 export { type Notifications, startNotifications } from "./service.ts";
 export {
   type AppChoice,
@@ -28,6 +28,7 @@ export { clean, plainBody } from "./text.ts";
 export {
   CloseReason,
   type HistoryEntry,
+  type MoreRow,
   type Notification,
   type NotifyInput,
   type SeenApp,

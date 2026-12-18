@@ -15052,16 +15052,22 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   line between a run of two or more actions that share their first word
   and the actions beside it (Snooze 1 Hour, Snooze Until Tomorrow, a line,
   Show in Calendar), since an app's actions carry no groups of their own. A
-  banner's surface is only as big as the banner, so its menu opens on the
-  menus' popover, where the stack says the button is; while it is open the
+  banner's menu is the menus' glass dropdown (230 at least), as the mockup
+  draws it: the notifications give its rows (`useMoreActions`), and the
+  menus draw it on their popover, where the stack says the button is (the
+  banner's surface is only as big as the banner); while it is open the
   banner is held (the store's hold takes a reason: the pointer, the menu).
+  The area's is the kit's solid menu: it lies over the area's own cards in
+  the same surface, where glass blurs nothing and their words read through
+  (seen in the VM).
   The kit's `Button` takes `menu` (a ▾ after its words) and gives a pointer
   press's bounds to `onPress`.
 - **Why** The mockup (8) as approved: actions four to six were dropped.
 - **Cost** The line is a guess from the words: an app whose related actions
   start differently gets no line.
-- **Undo** `packages/shell/src/notifications/lib/more.tsx`,
-  `banner-more.tsx`; the `banner-more` popover; `menu` in
+- **Undo** `packages/shell/src/notifications/lib/more.ts`,
+  `lib/area-more.tsx`, `more-actions.ts`; `menus/lib/note-more.tsx` and
+  the `banner-more` popover; `menu` in
   `packages/dashi-ui/src/button.tsx`.
 
 ### D1736. [menu-kit] The launcher's action list opens for one action too

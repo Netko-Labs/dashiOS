@@ -12,12 +12,12 @@ import { MENU, type Size } from "@dashi/ui";
 /** The dropdown's width when it hasn't been drawn yet, and at most. */
 export const DROPDOWN = { minWidth: 230, maxWidth: 360, top: 2 } as const;
 
-/** What the dropdown hangs from: `x` is its left edge (`start`), right edge (`end`), or center (`above`, `bottom` over the screen's foot); or a point it opens at (`point`: the desktop's menu). */
+/** What the dropdown hangs from: `x` is its left edge (`start`), right edge (`end`), or center (`above`, `bottom` over the screen's foot); or a point it opens at (`point`: the desktop's menu; with `end`, its top-right there: a notification's More). */
 export type DropdownAnchor =
   | { kind: "start"; x: number }
   | { kind: "end"; x: number }
   | { kind: "above"; x: number; bottom: number }
-  | { kind: "point"; x: number; y: number };
+  | { kind: "point"; x: number; y: number; end?: true };
 
 export interface DropdownPlace {
   left: number;
@@ -46,7 +46,8 @@ export function placeDropdown(anchor: DropdownAnchor, size: Size, room: Size): D
  * A menu at a point (PA-9): its top-left there, flipped to the left of the
  * point or above it when it would run off that side, kept 6 inside the room.
  */
-function atPoint(at: { x: number; y: number }, size: Size, room: Size): DropdownPlace {
+function atPoint(point: { x: number; y: number; end?: true }, size: Size, room: Size): DropdownPlace {
+  const at = { x: point.end ? point.x - size.width : point.x, y: point.y };
   if (room.width <= 0 || room.height <= 0) return { left: at.x, top: at.y };
   const side = (from: number, length: number, extent: number): number => {
     if (from + length <= extent - MENU.margin) return from;

@@ -18,7 +18,7 @@ import type { HistoryEntry } from "../types.ts";
 import { NOTE_CARD, NOTE_PICTURE, NoteGlyph, NoteThumb } from "./card.tsx";
 import { appLabel, relativeTime } from "./group.ts";
 import { notificationIcon, pictureOf } from "./icon.ts";
-import { splitActions } from "./more.tsx";
+import { splitActions } from "./more.ts";
 import { offersReply, Reply } from "./reply.tsx";
 
 /** The note's width in the area's column. */

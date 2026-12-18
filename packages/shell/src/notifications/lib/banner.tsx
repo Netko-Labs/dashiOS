@@ -17,7 +17,7 @@ import type { Notification, NotificationAction } from "../types.ts";
 import { NOTE_CARD, NOTE_PICTURE, NoteCard, NoteTime } from "./card.tsx";
 import { appLabel } from "./group.ts";
 import { notificationIcon, pictureOf } from "./icon.ts";
-import { splitActions } from "./more.tsx";
+import { splitActions } from "./more.ts";
 import { offersReply, REPLY, Reply } from "./reply.tsx";
 
 export const BANNER = {

@@ -11,7 +11,7 @@ import { type AppMenuStore, useAppMenus } from "../../app-menus/index.ts";
 import { BatteryPopover, type BatteryPopoverSources } from "../../battery/index.ts";
 import { ControlCenterPanel, type ControlCenterProps } from "../../control-center/index.ts";
 import type { DockMenuAction } from "../../dock/types.ts";
-import { BannerMore, NotificationArea, type NotificationStore } from "../../notifications/index.ts";
+import type { NotificationStore } from "../../notifications/index.ts";
 import { barHeightNow, DOCK, DOCK_HEIGHT, MENU_BAR_HEIGHT } from "../../theme.ts";
 import { openerOf, widgetHub } from "../../widgets/index.ts";
 import { type MenuController, useMenus } from "../controller.ts";
@@ -19,6 +19,7 @@ import { POPOVER_NAMESPACE } from "../floor.ts";
 import { buildMenu } from "../model.ts";
 import type { StatusMenuAction } from "../status-menu.ts";
 import type { MenuAction, MenuEntry } from "../types.ts";
+import { NotificationPopovers } from "./note-more.tsx";
 import { BarDropdown } from "./view.tsx";
 
 /** The live region's words: read by screen readers, never seen. */
@@ -286,8 +287,7 @@ export function PopoverRoot({
       )}
       {popover?.kind === "battery" && battery && <BatteryPopover sources={battery} right={popover.right} screenWidth={width} close={close} onEscape={back} />}
       <OwnedPanel popover={popover} owned={owned} room={room} close={close} back={back} />
-      {popover?.kind === "notification-center" && <NotificationArea {...area} startEditing={popover.editing === true} />}
-      {popover?.kind === "banner-more" && <BannerMore store={notifications} at={popover} width={room.width} onClose={close} />}
+      <NotificationPopovers popover={popover} area={area} room={room} close={close} />
     </View>
   );
 }

@@ -26,8 +26,8 @@ import {
   type WidgetHub,
 } from "../widgets/index.ts";
 import { AREA, AREA_GLOW, COLUMN_RIGHT } from "./lib/area.ts";
+import { AreaMore } from "./lib/area-more.tsx";
 import { AreaFoot, AreaHeader, AreaNotes } from "./lib/area-notes.tsx";
-import { ActionsMore } from "./lib/more.tsx";
 import { type AreaPlace, areaBottom, galleryPlace } from "./lib/place.ts";
 
 export interface NotificationAreaProps extends AreaPlace {
@@ -106,7 +106,7 @@ export function NotificationArea({
             </View>
           </View>
         </View>
-        {more && !editing ? <ActionsMore store={store} {...more} banner={false} onClose={() => setMore(null)} /> : null}
+        {more && !editing ? <AreaMore store={store} {...more} onClose={() => setMore(null)} /> : null}
         {editing && session.gallery.open ? <PlacedGallery placements={placements} session={session} screenWidth={screenWidth} /> : null}
       </WidgetEnvProvider>
     </>

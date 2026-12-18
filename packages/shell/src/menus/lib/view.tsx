@@ -58,7 +58,7 @@ interface BarDropdownProps<A> {
    * its bottom edge this far above the screen's bottom edge (the Dock's menus).
    */
   above?: number;
-  /** Opens at this point instead, its top-left there, flipped where it would run off (the desktop's menu). */
+  /** Opens at this point instead, its top-left there (top-right with `alignRight`), flipped where it would run off (the desktop's menu). */
   at?: { x: number; y: number };
   /** The popover surface's size (the screen under the bar), which the panel stays inside; 0 while not known. */
   room?: Size;
@@ -90,7 +90,7 @@ export function BarDropdown<A>({
   const submenu = useSubmenu();
   const anchor: DropdownAnchor =
     at !== undefined
-      ? { kind: "point", ...at }
+      ? { kind: "point", ...at, ...(alignRight ? { end: true as const } : {}) }
       : above !== undefined
         ? { kind: "above", x, bottom: above }
         : alignRight

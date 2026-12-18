@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
-import { isSeparator, type MenuEntry } from "@dashi/ui";
 import { type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
-import { BannerMore } from "../src/notifications/banner-more.tsx";
+import { NoteMoreDropdown } from "../src/menus/lib/note-more.tsx";
+import { placeDropdown } from "../src/menus/lib/place.ts";
 import { Banner } from "../src/notifications/lib/banner.tsx";
-import { moreEntries, splitActions } from "../src/notifications/lib/more.tsx";
+import { moreRows, splitActions } from "../src/notifications/lib/more.ts";
 import { NotificationStore } from "../src/notifications/store.ts";
-import type { NotifyInput, StoreEvent } from "../src/notifications/types.ts";
+import type { MoreRow, NotifyInput, StoreEvent } from "../src/notifications/types.ts";
 import { settle } from "./support/time.ts";
 
 // Notifications' More (v10 menus, 8; D1735): past three actions, two buttons and More, whose menu holds
@@ -34,7 +34,7 @@ const input = (actions: NotifyInput["actions"]): NotifyInput => ({
   resident: false,
 });
 
-const words = (entries: readonly MenuEntry[]) => entries.map((entry) => (isSeparator(entry) ? "-" : entry.label));
+const words = (rows: readonly MoreRow[]) => rows.map((row) => row?.label ?? "-");
 
 function posted(actions: NotifyInput["actions"]) {
   const timers: number[] = [];
@@ -65,19 +65,13 @@ test("three actions or fewer are all buttons; past three, two buttons and More w
 });
 
 test("More's rows are the mockup's: a line between the Snoozes and Show in Calendar, none among unrelated rows", () => {
-  expect(words(moreEntries(CALL.slice(2), () => {}))).toEqual(["Snooze 1 Hour", "Snooze Until Tomorrow", "-", "Show in Calendar"]);
-  expect(words(moreEntries([CALL[4], ...CALL.slice(2, 4)] as never, () => {}))).toEqual(["Show in Calendar", "-", "Snooze 1 Hour", "Snooze Until Tomorrow"]);
-  expect(
-    words(
-      moreEntries(
-        [
-          { key: "a", label: "Archive" },
-          { key: "r", label: "Mark Read" },
-        ],
-        () => {},
-      ),
-    ),
-  ).toEqual(["Archive", "Mark Read"]);
+  expect(words(moreRows(CALL.slice(2)))).toEqual(["Snooze 1 Hour", "Snooze Until Tomorrow", "-", "Show in Calendar"]);
+  expect(words(moreRows([CALL[4], ...CALL.slice(2, 4)] as never))).toEqual(["Show in Calendar", "-", "Snooze 1 Hour", "Snooze Until Tomorrow"]);
+  const unrelated = [
+    { key: "a", label: "Archive" },
+    { key: "r", label: "Mark Read" },
+  ];
+  expect(words(moreRows(unrelated))).toEqual(["Archive", "Mark Read"]);
 });
 
 test("the banner shows Join Call, Snooze and More; More gives where its button is", async () => {
@@ -98,17 +92,24 @@ test("the banner shows Join Call, Snooze and More; More gives where its button i
   plain.root.unmount();
 });
 
-test("the banner's More menu holds the banner, hangs where it is told, and runs a row", async () => {
+test("the banner's More menu hangs by its right edge, holds the banner, and runs a row", async () => {
+  // Its top-right at the point: 230 wide (the glass dropdown's least), so its left edge is 230 short of it.
+  expect(placeDropdown({ kind: "point", x: 1256, y: 150, end: true }, { width: 230, height: 120 }, { width: 1280, height: 800 })).toEqual({
+    left: 1026,
+    top: 150,
+  });
   const { store, id, events, timers } = posted(CALL);
   const closed: string[] = [];
-  const { root, press } = drawn(<BannerMore store={store} at={{ id, right: 24, y: 150 }} width={1280} onClose={() => closed.push("closed")} />);
+  const room = { width: 1280, height: 800 };
+  const { root, press } = drawn(<NoteMoreDropdown store={store} id={id} banner x={1256} y={150} room={room} close={() => closed.push("closed")} />);
   await settle();
-  expect(root.nodeId(`note-more:${id}`)).toBeTruthy();
+  expect(root.nodeId("menu-panel")).toBeTruthy();
+  for (const label of ["Snooze 1 Hour", "Snooze Until Tomorrow", "Show in Calendar"]) expect(root.nodeId(`menu-row:${label}`)).toBeTruthy();
   // The pointer leaving the banner for its menu starts no countdown while the menu is open.
   const before = timers.length;
   store.hold(id, false);
   expect(timers.length).toBe(before);
-  await press(`note-more:${id}:Snooze Until Tomorrow`);
+  await press("menu-row:Snooze Until Tomorrow");
   expect(events).toContainEqual({ type: "action", id, key: "snooze-tomorrow" });
   expect(closed).toContain("closed");
   root.unmount();
