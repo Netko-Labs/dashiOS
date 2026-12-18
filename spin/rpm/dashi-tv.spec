@@ -14,6 +14,8 @@ BuildRequires:  systemd-rpm-macros
 Requires:       dashi = %{version}-%{release}
 Requires:       dashi-greeter = %{version}-%{release}
 Requires:       dashi-remote = %{version}-%{release}
+# Films: Library's player.
+Requires:       dashi-play = %{version}-%{release}
 # Its PIN signs in here: the line in greetd's PAM file is dashi-signin's to write.
 Requires:       dashi-signin = %{version}-%{release}
 Requires(post): dashi-signin

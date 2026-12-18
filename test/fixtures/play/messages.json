@@ -1,0 +1,162 @@
+{
+  "events": [
+    {
+      "type": "ready",
+      "version": 1
+    },
+    {
+      "state": "loading",
+      "type": "state"
+    },
+    {
+      "state": "playing",
+      "type": "state"
+    },
+    {
+      "state": "paused",
+      "type": "state"
+    },
+    {
+      "state": "ended",
+      "type": "state"
+    },
+    {
+      "state": "stopped",
+      "type": "state"
+    },
+    {
+      "at": 12.48,
+      "dropped": 0,
+      "length": 5400.0,
+      "type": "position"
+    },
+    {
+      "at": 0.0,
+      "dropped": 3,
+      "length": null,
+      "type": "position"
+    },
+    {
+      "audio": [
+        {
+          "id": 0,
+          "language": "en",
+          "name": ""
+        },
+        {
+          "id": 1,
+          "language": "en",
+          "name": "Commentary"
+        }
+      ],
+      "audioAt": 0,
+      "subtitles": [
+        {
+          "id": 0,
+          "language": "es",
+          "name": ""
+        }
+      ],
+      "subtitlesAt": null,
+      "type": "tracks"
+    },
+    {
+      "audio": [],
+      "audioAt": null,
+      "subtitles": [
+        {
+          "id": 0,
+          "language": null,
+          "name": ""
+        }
+      ],
+      "subtitlesAt": 0,
+      "type": "tracks"
+    },
+    {
+      "kind": "unreadable",
+      "type": "error",
+      "words": "That film can't be read."
+    },
+    {
+      "kind": "unsupported",
+      "type": "error",
+      "words": "This film can't be played: this computer has no AV1 decoder."
+    },
+    {
+      "kind": "sound",
+      "type": "error",
+      "words": "This computer has no DTS decoder: the film plays without sound."
+    },
+    {
+      "kind": "failed",
+      "type": "error",
+      "words": "The film stopped: the stream ended early"
+    }
+  ],
+  "requests": [
+    {
+      "at": 0.0,
+      "path": "/home/dashi/Videos/Harbour.mp4",
+      "paused": false,
+      "type": "open"
+    },
+    {
+      "at": 754.5,
+      "path": "/home/dashi/Videos/Harbour.mp4",
+      "paused": true,
+      "type": "open"
+    },
+    {
+      "type": "play"
+    },
+    {
+      "type": "pause"
+    },
+    {
+      "to": 764.5,
+      "type": "seek"
+    },
+    {
+      "track": 1,
+      "type": "audio"
+    },
+    {
+      "track": 0,
+      "type": "subtitles"
+    },
+    {
+      "track": null,
+      "type": "subtitles"
+    },
+    {
+      "type": "stop"
+    }
+  ],
+  "stills": [
+    {
+      "height": 804,
+      "length": 5400.0,
+      "needs": null,
+      "playable": true,
+      "width": 1920,
+      "written": true
+    },
+    {
+      "height": null,
+      "length": 61.5,
+      "needs": "AV1 decoder",
+      "playable": false,
+      "width": null,
+      "written": false
+    },
+    {
+      "height": null,
+      "length": null,
+      "needs": null,
+      "playable": false,
+      "width": null,
+      "written": false
+    }
+  ]
+}

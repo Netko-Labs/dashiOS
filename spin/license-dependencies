@@ -50,6 +50,7 @@ const LICENSES = "usr/share/licenses";
 export const TARGETS: (RustTarget | JsTarget)[] = [
   { kind: "rust", manifest: "Cargo.toml", crate: "dashi-comp", out: `spin/dashi-comp/${LICENSES}/dashi-comp/LICENSE.dependencies`, spec: "spin/rpm/dashi-comp.spec" },
   { kind: "rust", manifest: "Cargo.toml", crate: "dashi-hardware", out: `spin/dashi-hardware/${LICENSES}/dashi-hardware/LICENSE.dependencies`, spec: "spin/rpm/dashi-hardware.spec" },
+  { kind: "rust", manifest: "Cargo.toml", crate: "dashi-play", out: `spin/dashi-play/${LICENSES}/dashi-play/LICENSE.dependencies`, spec: "spin/rpm/dashi-play.spec" },
   { kind: "rust", manifest: "Cargo.toml", crate: "dashi-remote", out: `spin/dashi-remote/${LICENSES}/dashi-remote/LICENSE.dependencies`, spec: "spin/rpm/dashi-remote.spec" },
   { kind: "rust", manifest: "Cargo.toml", crate: "dashi-secretd", out: `spin/dashi-secretd/${LICENSES}/dashi-secretd/LICENSE.dependencies`, spec: "spin/rpm/dashi-secretd.spec" },
   { kind: "rust", manifest: "Cargo.toml", crate: "dashi-signin", out: `spin/dashi-signin/${LICENSES}/dashi-signin/LICENSE.dependencies`, spec: "spin/rpm/dashi-signin.spec" },

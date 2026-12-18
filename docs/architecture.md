@@ -138,6 +138,11 @@ systemd --user
   with its own user: it alone holds the Home Assistant token, and gives the
   TV's home the few tiles `/etc/dashi/home.json` names, over
   `/run/dashi-home/home.sock` (D1703).
+- **dashi-play** (`crates/dashi-play`, `docs/play.md`) plays a film: no
+  service, a process Library (an app a TV has) starts for one film and ends
+  with it, as the person. It decodes with GStreamer, plays the sound, and
+  hands each picture to Library's window through mirin's `Embed`; a file
+  that breaks a decoder ends that process and nothing else (D1721).
 - **dashi-voice** (`crates/dashi-voice`, `docs/voice.md`) is Dashi's voice:
   a user service, socket-activated on `$XDG_RUNTIME_DIR/dashi-voice.sock`
   (`dashi-voice.socket`, wanted by `dashi-session.target`). It hears the
@@ -393,6 +398,7 @@ decisions.md D1520 to D1529.
 | the TV's shell ↔ the house | `/run/dashi-home/home.sock`, newline JSON: the whole picture out, a tile's id in; anyone on this computer | `packages/home/src/protocol.ts` |
 | dashi-remote → the compositor | a uinput keyboard, "Dashi Remote", and a trackpad, "Dashi Remote Trackpad", read by libinput as any other | `crates/dashi-remote/src/buttons.rs`, `pad.rs` |
 | the TV's shell → dashi-remote | `/run/dashi-remote/touch.sock`: a line, `pointer`, `steps` or `nothing`, that holds while the connection does | `crates/dashi-remote/src/asked.rs` |
+| Library ↔ dashi-play | dashi-play's stdin and stdout, newline JSON (requests in, events out); its pictures on a socket of its own in `$XDG_RUNTIME_DIR`, mirin's embed protocol, read by the Metal host | `docs/play.md` |
 | shell ↔ voice | `$XDG_RUNTIME_DIR/dashi-voice.sock`, newline JSON (requests, replies, events); callers checked by uid and cgroup | `docs/voice.md` |
 | app ↔ vault | D-Bus session bus: `org.freedesktop.secrets`, `org.freedesktop.impl.portal.Secret` (dashi-secret-bridge) | `docs/secrets.md` |
 | dashi-agent ↔ shell, token proxy | `$XDG_RUNTIME_DIR/dashi-tokens.sock`, one JSON line each way, held while the agent runs; then the sandbox's CONNECTs on its own `proxy.sock` | `docs/secrets.md` |
@@ -419,6 +425,7 @@ decisions.md D1520 to D1529.
 | `/usr/libexec/dashi/dashi-voice`, `/usr/lib/systemd/user/dashi-voice.socket`, `dashi-voice.service` | `crates/dashi-voice`, `spin/dashi-voice/` |
 | `/usr/libexec/dashi/dashi-signin`, `dashi-pin-pam`, `dashi-pam-wire`, `/var/lib/dashi-signin/` | `crates/dashi-signin`, `spin/dashi-signin/` |
 | `/usr/libexec/dashi/dashi-remote` | `crates/dashi-remote` |
+| `/usr/libexec/dashi/dashi-play` | `crates/dashi-play` |
 | `/usr/share/dashi/tv`, `/usr/lib/systemd/system/dashi-home.service` | `spin/rpm/dashi-tv.spec`, `spin/dashi-tv/` |
 | `/usr/share/dashi/greeter/` | `packages/greeter` (with its `node_modules`) |
 | `/etc/greetd/config.toml` | `spin/dashi-greeter/` |

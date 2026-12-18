@@ -148,6 +148,7 @@ crates/
   dashi-signin/     the PIN for admin prompts and automatic sign-in (docs/signin.md)
   dashi-voice/      Dashi's voice: speech to text and text to speech on this machine (docs/voice.md)
   dashi-remote/     a paired Siri Remote as a keyboard and a trackpad, for a TV (docs/tv/design.md)
+  dashi-play/       the film player: GStreamer in a process of its own, its pictures in a window's Embed (docs/play.md)
   dashi-icons/      the icons baked into the installed icon theme by resvg (spin/build-rpms; never shipped)
   dashi-term/       the terminal engine on libghostty-vt; a Cargo workspace of its own
 packages/

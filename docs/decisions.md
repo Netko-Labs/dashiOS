@@ -15100,3 +15100,49 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   window first); `showOnTv` out of `apps/files/main.tsx` sends pictures back
   to Preview; `Television.left` back to `show()` returns every closed window
   to the home.
+
+### D1721. [smart-display] A film is decoded by a process of its own, and its pictures are software frames in an Embed
+
+- **Date** 2026-12-18, branch `spin/smart-display`.
+- **Choice** `dashi-play` (`crates/dashi-play`, `docs/play.md`) plays one
+  film: GStreamer's playbin reads and decodes it and plays its sound, and
+  each picture goes to the app's window through mirin's `Embed` (protocol 1,
+  no change to mirin). The app starts one dashi-play a film, as the person,
+  and it ends with the app. Five calls come with it:
+  1. **Requests and events on its standard input and output**, a JSON object
+     a line, not a socket: only the process that started it can speak to it,
+     and a closed pipe is the app gone. One definition in both languages:
+     `protocol.rs`, Library's shapes, and `test/fixtures/play/messages.json`
+     written from the Rust types and parsed by the shapes.
+  2. **Software frames (`SHM1`), fitted before they are sent.** The picture
+     is scaled and converted to BGRA once, to the size it is shown at, into a
+     buffer of exactly the embed's box with black round it: the host never
+     stretches a frame. DMA-BUF frames wait for a decoder that gives them on
+     this hardware; the VM cannot import them at all.
+  3. **Nothing queues.** Three buffers at most; a picture due while none is
+     free is dropped and counted, and sound keeps the clock.
+  4. **It names no format.** What plays is what the computer's GStreamer
+     decodes; the package requires the base and good plugins and recommends
+     libav's and OpenH264's. A film without a decoder says which one is
+     missing, in words.
+  5. **Subtitles are drawn into the picture by GStreamer**, and start off.
+- **Why** A film is a file from anywhere, and decoders are where files break
+  programs: in a process with nothing but the person's own rights and no
+  window, a bad film ends one film. Bun holds state only, as the rule says,
+  and Metal draws every pixel on the screen. Software frames are the one
+  path that works on the Mac mini, in the VM and on a PC alike, and at 1080p
+  they cost little (`docs/play.md`, "Speed": a 1080p H.264 film takes about
+  0.4 of a core on the M2 Pro). Pipes spare a socket's question of who may
+  connect.
+- **Cost** Two copies of every frame (dashi-play's and the host's) and no
+  hardware decoding path of our own: a 4K film at 60 pictures a second will
+  not fit on this machine this way, and 4K was not measured. No HDR. A new
+  process for each film costs a quarter of a second at its start. Subtitles
+  drawn by GStreamer are at the film's size, not the screen's, and their
+  look is one face. A track chosen mid-film takes effect late (a second of
+  sound, the next line of words), because hurrying it with a seek hung
+  playbin.
+- **Undo** Library is the one caller: point `lib/play/producer.ts` at
+  another player, and drop the crate, its spec and `docs/play.md`. To move
+  the controls to a socket, `serve.rs` reads lines from one instead of
+  stdin; the messages stay.

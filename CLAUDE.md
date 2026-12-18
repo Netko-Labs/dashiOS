@@ -52,6 +52,9 @@ the same change.
 - `docs/voice.md` - dashi-voice's contract (the socket, every method and
   event, the states, the models and their sizes, what the shell does); the
   service and the shell change with it.
+- `docs/play.md` - dashi-play's contract (the film player: its requests and
+  events, the pictures it hands a window, `still`, what plays); dashi-play and
+  Library change with it.
 - `docs/dictation-rewrite.md` - the model that corrects dictation: the seam
   dictation calls (request, reply, deadline), the checks on its answers, the
   model and its server, the evaluation set and the scores.
@@ -142,6 +145,8 @@ the same change.
   polkit and its PAM helper.
 - `crates/dashi-voice` - Dashi's voice (`docs/voice.md`): speech to text and text to speech on this machine, a user service on a socket; its models are fetched, never packaged.
 - `crates/dashi-remote` - a paired Siri Remote as a keyboard and a trackpad (`docs/tv/design.md`, "The remote"): a system service, for Dashi on a TV.
+- `crates/dashi-play` - the film player (`docs/play.md`): a process a film that decodes with GStreamer and hands its
+  pictures to a Metal window's `Embed`; Library on a TV runs it.
 - `crates/dashi-icons` - the build tool that bakes Dashi's icons (`packages/shell/icons/*.dashicon`) into the installed
   icon theme, hicolor's PNGs, with resvg as the Metal host draws them; `spin/build-rpms` runs it, nothing ships it.
 - `crates/dashi-term` - the terminal engine on libghostty-vt; a Cargo workspace of its own

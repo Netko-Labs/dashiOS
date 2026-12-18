@@ -758,6 +758,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "dashi-play"
+version = "0.10.0"
+dependencies = [
+ "gstreamer",
+ "gstreamer-app",
+ "gstreamer-video",
+ "rustix 1.1.6",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dashi-remote"
 version = "0.10.0"
 dependencies = [

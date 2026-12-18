@@ -1,0 +1,18 @@
+[package]
+name = "dashi-play"
+version = "0.10.0"
+description = "Dashi's film player: decodes a film with GStreamer and hands its frames to a Metal window"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+gstreamer = "0.25"
+gstreamer-app = "0.25"
+gstreamer-video = "0.25"
+rustix = { version = "1", features = ["fs", "net"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
