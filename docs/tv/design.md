@@ -151,7 +151,7 @@ like the home and Settings. Another app is still its own window under a pointer.
   app opens over itself (a picture Files opens in Photos) gives way to that app when it closes, not to the
   home (`Television.opened`, `left`).
 - **Files** (`apps/files/lib/tv/`). First the Places: Home, Documents, Downloads, Pictures, Music, Videos, then
-  the drives that are in. A folder is a grid of what it holds, a picture or a film as its thumbnail; Center
+  the drives that are in. A folder is a grid of what it holds, a picture as its thumbnail (a film is its kind's icon, D1723); Center
   goes into a folder or opens a file in its app (a picture in Photos, among that folder's pictures; a film in Library, playing
   at once; Back from either is Files again); Back goes up, to the tile it left from. An empty folder
   says "Nothing in this folder". It only finds and opens: nothing is moved, renamed or deleted from a sofa
@@ -216,7 +216,7 @@ like the home and Settings. Another app is still its own window under a pointer.
   deleted or edited, and films in an album are not shown yet.
 - **Library** (`apps/library/`, D1722, D1723; on a TV only). The films in Videos and the folders under it
   (three deep, hidden ones and links left out), each a wide tile: a frame from a tenth of the way in, its
-  name, and its length or, in a folder, the folder's name. A film begun comes first, the latest first, with
+  name, and its length under it. A film begun comes first, the latest first, with
   a bar of how far through it is and "1 h 12 min left"; the rest follow by name. With no films the page
   says where they go. A film this TV can't decode is a tile with its name that says "Can't be played here",
   and its page says which decoder is missing. Center plays the film on the whole screen (`TvFilm`), from
