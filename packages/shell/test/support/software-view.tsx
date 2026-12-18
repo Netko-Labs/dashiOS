@@ -211,6 +211,7 @@ export function harness(options: HarnessOptions = {}): Harness {
     restart: () => {},
     openUrl: (url) => opened.push(url),
     openAppletItem: (id) => opened.push(`applet:${id}`),
+    copyText: (text) => opened.push(`copy:${text}`),
     followApplets: (onChange) => {
       following = onChange;
       return () => {

@@ -15,6 +15,7 @@ import { APPLETS } from "../glyphs.ts";
 import { useReportStale } from "../hooks.ts";
 import { ItemRow, ROW } from "../item-row.tsx";
 import { AppIcon, useActions } from "../parts.tsx";
+import { addOnMenuItems, rowMenu } from "../row-menu.ts";
 import { useServices } from "../services.ts";
 import { AppletGroup, useAppletState } from "./rows.tsx";
 import { settingsSheet } from "./settings-open.ts";
@@ -87,7 +88,7 @@ export function AppletsPage() {
 /** One installed applet on Installed, on the one row: its state, version and maker (or why it is off), and Open or Settings…; Remove… is on its page. */
 function InstalledAppletRow({ applet, entry }: { applet: InstalledApplet; entry: StoreApplet | undefined }) {
   const actions = useActions();
-  const { applets } = useServices();
+  const { applets, copyText } = useServices();
   const origin = applets.originOf(applet);
   const dashis = applet.record.firstParty === true;
   const from = dashis
@@ -123,6 +124,12 @@ function InstalledAppletRow({ applet, entry }: { applet: InstalledApplet; entry:
       line={state}
       lineTone={pulled ? "error" : off ? "muted" : "success"}
       action={action}
+      onMenu={(point) =>
+        rowMenu.open(
+          point,
+          addOnMenuItems(applet, { opens: inMenuBar(applet) && !pulled && !off, settings: hasSettings(applet) }, actions, settingsSheet.open, copyText),
+        )
+      }
     />
   );
 }

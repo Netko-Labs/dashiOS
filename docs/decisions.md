@@ -15070,3 +15070,23 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   first.
 - **Undo** `volumeMenu` in `packages/shell/apps/files/lib/menus.ts`, `onMenu`
   in `src/shared/file-browser/sidebar.tsx`.
+
+### D1757. [app-menus] Packages' rows on Installed have menus; Dashi's own add-ons can't be removed there
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** A right click on an installed app's row opens Open ❖O · Update ·
+  Show Details · Copy App ID · Remove…; on an add-on's row, Open · Settings ·
+  Show Details · Copy ID · Remove…. Update is off unless one waits. Open is
+  off for an add-on with no item in the menu bar (or one turned off),
+  Settings for one with none. Remove… is off for an add-on that comes with
+  Dashi. The mockup draws "Part of Dashi" beside that row, but the kit's menu
+  row has no field for a note, so the row only goes grey; the row's own
+  third line already says "Part of Dashi". One menu is open at a time,
+  under any sheet.
+- **Why** The row shows one button, so Open went missing while an update
+  waited, and Remove… was only on the page. An add-on that comes with Dashi
+  comes back with the next update, so removing it does nothing for long.
+- **Cost** Without the note, a person has to read the row to see why Remove…
+  is grey, until the kit gets a row note.
+- **Undo** `packages/shell/apps/software/lib/row-menu.ts`; `onMenu` on
+  `ItemRow`.

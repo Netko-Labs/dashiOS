@@ -21,10 +21,12 @@ import { InstalledPackages } from "./installed-packages.tsx";
 import { ItemRow, ROW } from "./item-row.tsx";
 import { type Chip, whereInstalled } from "./model.ts";
 import { AppIcon, useActions } from "./parts.tsx";
+import { appMenuItems, rowMenu } from "./row-menu.ts";
 import { useServices } from "./services.ts";
 
 export function InstalledRow({ app }: { app: InstalledApp }) {
   const actions = useActions();
+  const { copyText } = useServices();
   const status = useAppState(app.id);
   const icon = useInstalledIcon(app);
   const detail = [app.size === null ? null : formatBytes(app.size), whereInstalled(app)].filter((part): part is string => !!part).join(" · ");
@@ -41,6 +43,7 @@ export function InstalledRow({ app }: { app: InstalledApp }) {
       summary={detail}
       line={app.version ? `Installed · ${app.version}` : "Installed"}
       lineTone="success"
+      onMenu={(point) => rowMenu.open(point, appMenuItems(app, status, actions, copyText))}
       action={
         <StateChip
           chip={chip}
