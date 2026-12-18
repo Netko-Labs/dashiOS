@@ -11,15 +11,15 @@ use zbus::blocking::{Connection, MessageIterator, Proxy};
 use zbus::zvariant::{OwnedObjectPath, OwnedValue, Value};
 use zbus::{MatchRule, Message};
 
-use crate::Event;
 use crate::buttons::BUTTONS_REPORT;
 use crate::touch::TOUCH_REPORT;
 use crate::voice::VOICE_REPORT;
+use crate::{Event, acquired};
 
-const BLUEZ: &str = "org.bluez";
+pub(crate) const BLUEZ: &str = "org.bluez";
 const BUS: &str = "org.freedesktop.DBus";
 const DEVICE: &str = "org.bluez.Device1";
-const CHARACTERISTIC: &str = "org.bluez.GattCharacteristic1";
+pub(crate) const CHARACTERISTIC: &str = "org.bluez.GattCharacteristic1";
 const DESCRIPTOR: &str = "org.bluez.GattDescriptor1";
 /// A HID report, and the descriptor that says which one it is.
 const REPORT: &str = "00002a4d-0000-1000-8000-00805f9b34fb";
@@ -64,6 +64,15 @@ impl Heard {
             Signal::Closed | Signal::Acquired { .. } => true,
             _ => owner == Some(self.sender.as_str()),
         }
+    }
+}
+
+impl Heard {
+    /// A report from the socket BlueZ handed this service: only BlueZ could have written it.
+    pub(crate) fn acquired(path: String, value: Vec<u8>) -> Self {
+        let sender = String::new();
+        let signal = Signal::Acquired { path, value };
+        Self { sender, signal }
     }
 }
 
@@ -241,7 +250,7 @@ pub(crate) fn subscribe(
             _ => continue,
         };
         if says == Says::Voice {
-            match acquire(connection, &report, signals.clone()) {
+            match acquired::acquire(connection, &report, signals.clone()) {
                 Ok(()) => started.push((report, says)),
                 Err(error) => eprintln!("the remote's voice is not heard: {error}"),
             }
@@ -258,36 +267,6 @@ pub(crate) fn subscribe(
         started.push((report, says));
     }
     Ok(started)
-}
-
-/// Take the voice's notifications for this service alone. A signal on the system bus may be heard by any process on
-/// it; a socket BlueZ hands over is this service's, and while it holds it BlueZ refuses everyone else's `StartNotify`
-/// (decisions.md D1731). Each read is one report; the thread ends when the link does.
-fn acquire(connection: &Connection, report: &str, signals: Sender<Event>) -> zbus::Result<()> {
-    let no_options: HashMap<&str, Value<'_>> = HashMap::new();
-    let (socket, _mtu): (zbus::zvariant::OwnedFd, u16) =
-        Proxy::new(connection, BLUEZ, report.to_owned(), CHARACTERISTIC)?
-            .call("AcquireNotify", &(no_options,))?;
-    let mut socket = std::fs::File::from(std::os::fd::OwnedFd::from(socket));
-    let path = report.to_owned();
-    std::thread::spawn(move || {
-        let mut buffer = [0; 512];
-        while let Ok(length @ 1..) = std::io::Read::read(&mut socket, &mut buffer) {
-            let value = buffer[..length].to_vec();
-            let signal = Signal::Acquired {
-                path: path.clone(),
-                value,
-            };
-            let heard = Heard {
-                sender: String::new(),
-                signal,
-            };
-            if signals.send(Event::Heard(heard)).is_err() {
-                return;
-            }
-        }
-    });
-    Ok(())
 }
 
 fn already_started(error: &zbus::Error) -> bool {

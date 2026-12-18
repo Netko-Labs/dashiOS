@@ -4,6 +4,7 @@
 //! It never says which keys were pressed or where a thumb went, in its log or anywhere else: passwords are chosen
 //! with them.
 
+mod acquired;
 mod asked;
 mod bluez;
 mod buttons;
