@@ -17,17 +17,19 @@ function sync() {
 /** A request for one of Dashi's own, wherever the checkout is. */
 const file = (name: string) => expect.stringMatching(new RegExp(`/wallpapers/${name.replace(".", "\\.")}$`));
 
-test("Dark Mode changes the look; the same choice again sends nothing", () => {
+test("switching appearance never reloads a Yuzu print or restarts a loop", () => {
   const { wallpaper, sent } = sync();
-  wallpaper.setDark(false);
+  wallpaper.setDark(true);
   expect(sent).toEqual([]);
   wallpaper.apply({ mode: "fill" });
+  wallpaper.setDark(false);
   wallpaper.apply({ mode: "fill" });
+  wallpaper.apply({ mode: "fill", style: "live", path: "maple-current" });
   wallpaper.setDark(true);
-  wallpaper.setDark(true);
+  wallpaper.setDark(false);
   expect(sent).toEqual([
-    { path: file("tidepool-light.webp"), mode: "fill" },
-    { path: file("tidepool-dark.webp"), mode: "fill" },
+    { path: file("tidepool.webp"), mode: "fill" },
+    { video: file("maple-current.webm"), mode: "fill" },
   ]);
 });
 
@@ -50,7 +52,7 @@ test("locked, with Show on the lock screen off, the compositor draws Tidepool; u
   wallpaper.setLocked(false);
   expect(sent).toEqual([
     { path: "/home/alexk/Pictures/lake.jpg", mode: "fill" },
-    { path: file("tidepool-light.webp"), mode: "fill" },
+    { path: file("tidepool.webp"), mode: "fill" },
     { path: "/home/alexk/Pictures/lake.jpg", mode: "fill" },
   ]);
   // On the lock screen (the default), locking changes nothing.

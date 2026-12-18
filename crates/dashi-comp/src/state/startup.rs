@@ -122,6 +122,7 @@ impl Dashi {
             primary_output: None,
             vrr_modes: Default::default(),
             input_settings: Default::default(),
+            pointer_trail: Default::default(),
             idle: Default::default(),
             claims: Default::default(),
             overview: None,

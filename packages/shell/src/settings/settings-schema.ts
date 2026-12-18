@@ -15,8 +15,8 @@ import { CORNER_NAMES, POINTER_SIZE, REDUCE_MOTION } from "../shared/appearance/
 import { type Fields, isPhotoPath, type SectionOf } from "../shared/settings/index.ts";
 import { parseSpaceNames } from "../spaces/names.ts";
 import type { SpaceNames } from "../spaces/types.ts";
-import { isWallpaperRef, LOOKS, WALLPAPER_MODES } from "../wallpaper/catalog.ts";
-import { isVideoList, isVideoPath, WALLPAPER_KINDS } from "../wallpaper/live/choice.ts";
+import { isWallpaperRef, WALLPAPER_MODES } from "../wallpaper/catalog.ts";
+import { isVideoList, isVideoPath, PRINT_STYLES, WALLPAPER_KINDS } from "../wallpaper/live/choice.ts";
 import { X11_SCALINGS } from "../xwayland-scale.ts";
 
 /**
@@ -65,7 +65,14 @@ export const TOUCHPAD = {
   offWithMouse: bool(),
 };
 
-export const MOUSE = { naturalScroll: bool(), accelSpeed: speed, accelProfile: literal("flat", "adaptive"), scrollSpeed };
+export const MOUSE = {
+  naturalScroll: bool(),
+  accelSpeed: speed,
+  accelProfile: literal("flat", "adaptive"),
+  scrollSpeed,
+  /** A pointer that reports slowly drawn evenly, a report late (the compositor's input/smoothing/); on with none. */
+  smoothing: bool(),
+};
 
 export const KEYBOARD = {
   layout: xkb,
@@ -114,11 +121,11 @@ export const WALLPAPER = {
   mode: literal(...WALLPAPER_MODES),
   photos: guarded(isPhotoList, `a list of up to ${MAX_PHOTOS} photos`),
   kind: literal(...WALLPAPER_KINDS),
+  style: literal(...PRINT_STYLES),
   video: guarded(isVideoPath, "an absolute path to an MP4, WebM, MKV, or MOV file"),
   videos: guarded(isVideoList, "a list of videos"),
   pauseOnBattery: bool(),
   follow: bool(),
-  look: literal(...LOOKS),
   lockScreen: bool(),
   daily: bool(),
   changedOn: str({ pattern: /^\d{4}-\d{2}-\d{2}$/ }),

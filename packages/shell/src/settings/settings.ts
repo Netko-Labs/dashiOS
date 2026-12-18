@@ -12,7 +12,7 @@
  *                     "disableWhileTyping": true, "clickMethod": "clickfinger",
  *                     "scrollSpeed": 1.5 },
  *       "mouse": { "naturalScroll": false, "accelSpeed": 0, "accelProfile": "flat",
- *                  "scrollSpeed": 1 }
+ *                  "scrollSpeed": 1, "smoothing": true }
  *     },
  *     "keyboard": { "layout": "de", "variant": "nodeadkeys", "options": "ctrl:nocaps",
  *                   "repeatRate": 30, "repeatDelay": 250 },
@@ -56,10 +56,11 @@
  * how X11 apps meet a scaled screen (xwayland-scale.ts). `accent` is one of Ristretto's ten by name ("teal"; a choice
  * saved before Mochi is read as the nearest), the colour of what is on or chosen (appearance/accent.ts); none is mauve. `wallpaper.path` is a bundled wallpaper's id ("orchard") or an
  * absolute path to a photo (none, or a retired name, is Tidepool); `wallpaper.mode`
- * is "fill" (the default), "fit", or "center" for a photo; `follow`, `look`,
+ * is "fill" (the default), "fit", or "center" for a photo. `follow` dims photos in Dark Mode.
  * `lockScreen`, `daily` and `changedOn` are Settings › Wallpaper's rows
  * (wallpaper/catalog.ts, daily.ts). `wallpaper.kind` ("picture" or "video")
- * chooses a video, with `video` and `pauseOnBattery` (wallpaper/live/choice.ts);
+ * chooses a video. `style` ("static" or "live") applies to Yuzu prints.
+ * Both stop on battery unless `pauseOnBattery` is false (wallpaper/live/choice.ts);
  * an older file's "wallpaperengine" or "shader" reads as a picture.
  * `clock` (`hour24`, `showDate`) and `region` (`formats`, `firstWeekday`) are the person's
  * date and time habits (clock.ts, region/); the shell reads them through

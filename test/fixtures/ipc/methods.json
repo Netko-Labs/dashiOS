@@ -491,7 +491,8 @@
   "input": {
     "params": {
       "mouse": {
-        "accelProfile": "flat"
+        "accelProfile": "flat",
+        "smoothing": false
       },
       "touchpad": {
         "accelSpeed": 0.3,

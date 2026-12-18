@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PICKER, pickerLayout } from "../src/share-picker/lib/layout.ts";
+import { NOES, REPEAT_MS, REST_MS, Refusals } from "../src/share-picker/lib/refusals.ts";
 import { serveSharePicker } from "../src/share-picker/lib/server.ts";
 import { choiceLine, isPickRequest, parseAnswer, type ShareChoice, socketPath } from "../src/share-picker/protocol.ts";
 import { until } from "./support/time.ts";
@@ -51,6 +52,47 @@ describe("the picker's layout", () => {
   });
 });
 
+describe("an app that keeps asking after a no", () => {
+  const clocked = () => {
+    const clock = { at: 10_000 };
+    return { clock, refusals: new Refusals(() => clock.at) };
+  };
+
+  test("its repeats are refused until it pauses; the person may then ask again", () => {
+    const { clock, refusals } = clocked();
+    expect(refusals.refuses()).toBe(false);
+    refusals.answered(false);
+    for (let asked = 0; asked < 40; asked++) {
+      clock.at += 250;
+      expect(refusals.refuses()).toBe(true);
+    }
+    clock.at += REPEAT_MS;
+    expect(refusals.refuses()).toBe(false);
+  });
+
+  test("one that asks slowly is refused for a while after a few noes", () => {
+    const { clock, refusals } = clocked();
+    for (let no = 0; no < NOES; no++) {
+      expect(refusals.refuses()).toBe(false);
+      refusals.answered(false);
+      clock.at += REPEAT_MS;
+    }
+    expect(refusals.refuses()).toBe(true);
+    clock.at += REST_MS;
+    expect(refusals.refuses()).toBe(false);
+  });
+
+  test("a choice starts afresh", () => {
+    const { clock, refusals } = clocked();
+    for (let round = 0; round < NOES; round++) {
+      refusals.answered(false);
+      clock.at += REPEAT_MS;
+      refusals.answered(true);
+      expect(refusals.refuses()).toBe(false);
+    }
+  });
+});
+
 const dirs: string[] = [];
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -93,6 +135,28 @@ describe("asking the shell", () => {
       stop();
     }
     expect(await runPicker(path)).toEqual({ out: "", code: 1 });
+  });
+
+  test("after a no, an app's next request opens no picker", async () => {
+    const path = socket();
+    let asked = 0;
+    // A clock that stands still: every request comes right after the no.
+    const refusals = new Refusals(() => 10_000);
+    const stop = serveSharePicker(
+      path,
+      async () => {
+        asked++;
+        return null;
+      },
+      refusals,
+    );
+    try {
+      expect(await runPicker(path)).toEqual({ out: "", code: 1 });
+      expect(await runPicker(path)).toEqual({ out: "", code: 1 });
+      expect(asked).toBe(1);
+    } finally {
+      stop();
+    }
   });
 
   test("one picker at a time; a hang-up closes it", async () => {

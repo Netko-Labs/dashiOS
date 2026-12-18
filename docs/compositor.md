@@ -63,8 +63,10 @@ shell's client:
   window is minimized or hidden however that happened.
 - **Session:** `lock.rs`, `idle/` (`protocols`, `ipc`), `keys/` (keymap,
   bindings, ❖ phases, the snippets' keywords watched as the person types, Super told to the window a button is held down in: a ❖-click, ❖ during a drag), `agent_seat/` (a second seat an agent drives, drawn
-  with its own pointer), `capture.rs`, `wallpaper/` (`set`: a request,
-  a picture decoded and dimmed on a thread, a video; `layer`, `fit`, `video`), `outputs/` (`config`, `apply`, `place`, `report`, `chrome`).
+  with its own pointer), `capture.rs`, `wallpaper/` (`set`, `layer`, `fit`, `video`),
+  `outputs/` (`config`, `apply`, `place`, `report`, `chrome`). Pictures decode and dim
+  on a worker. GStreamer delivers the first frame even when paused, queues the
+  next loop before the last frame and reports errors through the player's bus.
 - **IPC (`ipc/`):** `server` (the socket and replies), `incoming` (each connection's requests, read and run), `frame`, `peer` (who connected), `table` (every method, who may ask it, what runs), `methods/` (what each does, by area, with its params and reply as serde types), `protocol/` (the IPC's one Rust definition: `Event`, `Window`, the `outputs` reply, ids and numbers that refuse what is out of range), `grants` (`ipc-clients`).
 - Text in the compositor (title bars) with cosmic-text.
 
@@ -135,7 +137,7 @@ crates/dashi-comp/src/
   wm/               windows, placement mechanics, frames, fullscreen, spaces, overview,
                     grabs (a move grab survives a Space change), edge holds (edge_hold.rs),
                     sheets (a window attached under another's title bar: IPC `attach`)
-  input/            keyboard and pointer routing, decorations, constraints, gestures; a still pointer follows windows moving under it (follow.rs)
+  input/            keyboard and pointer routing, decorations, constraints, gestures; a still pointer follows windows moving under it (follow.rs); a slow mouse drawn evenly (smoothing/)
   keys/             keymap, bindings, ❖ phases, snippet keywords (snippets.rs), ❖-click (super_click.rs),
                     keys while locked (locked.rs),
                     the keys the shell holds (held.rs: IPC `held-keys`, the talk key)
@@ -203,6 +205,30 @@ Each milestone ends with the shell running on it in the VM.
   hidden title bar takes no press (`input/constraints.rs`, `input/claims.rs`,
   decisions.md D95 to D98). Tearing control waits on async page flips in
   smithay's DRM compositor.
+- **An even pointer with a slow mouse (done, 0.10):** a mouse that reports
+  133 times a second puts one report in some 75 Hz frames and two in others,
+  so a fast swipe drawn at the last report stepped 53, 79, 48, 89 points.
+  `input/smoothing/` keeps the last few relative reports with their event
+  times and draws the pointer where it was one report gap ago (measured over
+  the last 16 gaps, 10 ms at most), between the two reports around that
+  time: never past the last one, so a stop or a turn is never overshot. A
+  steady swipe's frame-to-frame spread falls from 19–28 % to 1.4–2.9 % at
+  60, 75 and 120 Hz, 7.5 ms late. Devices that report 1.5 ms apart or closer
+  (a 1000 Hz mouse) are drawn as they come; a trackpad is measured like a
+  mouse. Only the drawing moves: clicks, hover, focus, grabs and what apps
+  hear keep the true place, and the window a move carries, a drag's icon and
+  a dragged window in Mission Control are drawn from the same place as the
+  pointer; while a window is resized the pointer is drawn at its true place,
+  as its edge is. A warp (anything that moves the pointer but a report: the
+  agent's hand, a lock's hint, a screen gone), a locked pointer, another
+  screen or device and an absolute device start afresh at the true place;
+  after a pause (25 ms without a report) a motion starts from where the
+  pointer rested, never a glide across. A pointer at rest is drawn at its
+  true place one gap after its last report, inside the frames a screen
+  already looks for after input (wakes.rs), so nothing more is drawn. The
+  cursor stays on its cursor plane as before. Settings › Mouse › Smooth
+  pointer turns it off live (`input` `mouse.smoothing`; decisions.md D1660
+  to D1665).
 - **Explicit sync (done):** linux-drm-syncobj when the drawing GPU can wait on
   syncobjs; otherwise commits wait for their dmabufs (implicit sync).
 - **Software rendering (done):** when the GPU chosen to draw has only a

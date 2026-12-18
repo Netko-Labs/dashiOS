@@ -14474,6 +14474,208 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   saved count. Names can shift if the rows had different lengths.
 - **Undo** Save a count per screen identity.
 
+### D1650. [share-picker] An app that keeps asking after a no is refused without a picker
+
+- **Date** 2026-12-16, branch `v10/share-limit`.
+- **Choice** A share request within 1.5 s of the person's no, or of a
+  request refused for it, opens no picker. Three noes within a minute refuse
+  every request for a minute. A choice starts afresh, and a picker its asker
+  closed does not count.
+- **Why** T3 Code asked up to four times a second after being refused, and
+  each ask could bring the picker back. The owner asked for a limit.
+- **Cost** The wlr portal does not tell its chooser which app asks, so the
+  limit holds for every app: after three noes in a minute, another app waits
+  up to a minute too. The log says when that happens.
+- **Undo** Drop `Refusals` from `serveSharePicker`.
+
+### D1660. [pointer-smoothing] A slow mouse's pointer is drawn a report late, between two reports
+
+- **Date** 2026-12-16, branch `v10/pointer-smoothing`.
+- **Choice** dashi-comp keeps the last 8 relative motion reports with their
+  event times (`input/smoothing/`). When a screen draws, the pointer is drawn
+  where it was at the draw's time less one report gap, on the line between
+  the two reports around that time. The gap is the mean of the last 16 gaps
+  of 25 ms or less, measured per device; the delay is that gap, never over
+  10 ms. Nothing is guessed past the last report. The draw's time is the
+  clock when the frame is composed, which the screen's pacing already holds
+  to the vblank (0.6 of a frame after it).
+- **Why** The owner's mouse reports every 7.5 ms, so a 75 Hz frame carries one
+  report or two and a steady swipe stepped 53, 79, 48, 89 points. In a
+  simulated swipe at 5300 points a second (the filmed one), the spread of the
+  steps (their deviation over their mean) falls from 23.6 % to 1.7 % at
+  75 Hz, 28.3 % to 2.9 % at 120 Hz and 18.6 % to 1.4 % at 60 Hz; with reports
+  jittered ±1.5 ms and draws ±0.7 ms, 25 % to 4.5 % and 32 % to 7 %. No
+  guess past the last report means a stop or a turn is never overshot, which
+  the tests check rather than argue.
+- **Cost** The pointer is drawn 7.5 ms later than the place it was last
+  reported at: 3.7 ms more, on average, than drawing it at the last report
+  (which is itself half a gap old). A slow, uneven motion (reports 15 ms
+  apart) can still step where the delay is shorter than a gap.
+- **Undo** Settings › Mouse › Smooth pointer off, or `drawn_pointer` returning
+  the true place.
+
+### D1661. [pointer-smoothing] Reports 1.5 ms apart or closer are drawn as they come
+
+- **Date** 2026-12-16, branch `v10/pointer-smoothing`.
+- **Choice** A device whose measured gap is 1.5 ms or less (a 1000 Hz mouse)
+  is drawn at its last report, exactly as before. 250 and 500 Hz mice and
+  trackpads are measured like any other and drawn with the trail.
+- **Why** From the same simulation: at 250 Hz the steps spread 9–25 % before
+  and 1.5–3.5 % after (4 ms late); at 500 Hz 5.7–14 % before and 1.4–3.5 %
+  after (2 ms late); at 1000 Hz 2.8–6.1 % before, and most of that is the
+  frames' own timing: the trail would buy about half of it for 1 ms. The
+  brief's "about 250 and up" was too high a line by these numbers. A
+  trackpad is not a special case: precision trackpads report at about
+  125 Hz, the same rate that made the mouse uneven, and it is the rate the
+  rule reads.
+- **Cost** A 500 Hz mouse is 2 ms later than before.
+- **Undo** Raise `FAST_GAP` in `input/smoothing/trail.rs`.
+
+### D1662. [pointer-smoothing] Only the drawing moves; what hangs from the pointer moves with it
+
+- **Date** 2026-12-16, branch `v10/pointer-smoothing`.
+- **Choice** Clicks, hover, focus, grabs, hit tests and what apps hear keep the
+  true place. The cursor, a drag's icon, the window a move carries (past its
+  slop) and the window dragged in Mission Control are drawn shifted by the
+  same amount as the pointer. While a window is resized the pointer is drawn
+  at its true place.
+- **Why** A dragged window that steps unevenly is as visible as the pointer,
+  and must not slide against it. A resize's edge is drawn by its app from the
+  size it was sent, from the true place; shifting the pointer alone would
+  make it slide against the edge.
+- **Cost** A resize keeps today's uneven pointer.
+- **Undo** Drop `carried_shift` and `overview_rect_drawn` (the pointer would
+  slide over what it carries), or `resizing()`.
+
+### D1663. [pointer-smoothing] Anything but a report starts afresh, never a glide
+
+- **Date** 2026-12-16, branch `v10/pointer-smoothing`.
+- **Choice** When the pointer's true place is not the last report's (a warp:
+  the agent's hand, a lock's hint, a screen gone, an IPC move), it is drawn
+  at the true place at once, and the next report starts the trail anew from
+  it. So do another screen, another device, an absolute device and a locked
+  pointer. After 25 ms without a report, a motion starts from where the
+  pointer rested, one gap before its first report. The agent's own pointer
+  is drawn where the agent says, as before.
+- **Why** The brief: never a glide across the screen. Comparing the true place
+  with the last report catches every warp without listing them.
+- **Cost** The first frame after a warp can step a little more than its
+  neighbours.
+- **Undo** `Trail::report`'s match.
+
+### D1664. [pointer-smoothing] It settles inside the frames input already wakes
+
+- **Date** 2026-12-16, branch `v10/pointer-smoothing`.
+- **Choice** No timer and no extra wake: the pointer reaches its true place one
+  gap (≤ 10 ms) after the last report, and a screen already looks 30 frames
+  after input (wakes.rs) and draws when the picture changed (picture.rs).
+  Once settled the picture is the same, so the screen sleeps as before. The
+  cursor element keeps its kind and its plane.
+- **Why** The brief: keep the hardware cursor path, add no redraws when
+  nothing moves.
+- **Cost** None found.
+- **Undo** —
+
+### D1665. [pointer-smoothing] One switch, `input.mouse.smoothing`, in Settings › Mouse
+
+- **Date** 2026-12-16, branch `v10/pointer-smoothing`.
+- **Choice** settings.json `input.mouse.smoothing`, on with no setting (off is
+  kept as `false`), sent in the `input` request as `mouse.smoothing` and
+  applied from the next frame. One switch row, "Smooth pointer", at the end
+  of Settings › Mouse, found by "smooth pointer", "pointer smoothing",
+  "stutter" and the like. It covers a trackpad too, which its detail says.
+- **Why** The brief asks for one row in the mouse pane; a second row in
+  Trackpad would be a second visible change for one behaviour.
+- **Cost** A trackpad's smoothing is switched from the Mouse pane.
+- **Undo** Drop the row and the key; the compositor's default stays on.
+
+### D1666. [yuzu] One Static or Live choice for the seven prints
+
+- **Date** 2026-12-16, branch `yuzu/static-and-live`.
+- **Choice** Keep D1620’s seven prints in the same order. Settings › Wallpaper
+  stores `appearance.wallpaper.style` as `live` for motion. Its absence means
+  Static. The shell picks the print, its look and when to pause. Reduce Motion
+  keeps the original picture visible without rewriting the preference. The
+  compositor draws the named scene on the print at 24 fps on the decoder
+  thread, using the same fit and buffer as the desktop picture. The thread
+  sleeps on pause and exits on replacement.
+- **Why** Each scene needs details that line up with its own illustration.
+  Drawing in the print’s coordinates keeps the crop and grain intact on every
+  screen, and both looks can share the motion without shipping fourteen videos.
+- **Cost** Live keeps an extra decoded print and updates a full frame while
+  playing. The scene coordinates depend on the approved 1672 × 941 masters.
+- **Undo** Remove the style row and key, the optional IPC field and the motion
+  worker. The original files and the order of the gallery stay the same.
+
+### D1667. [yuzu] Draw the print and the loop together
+
+- **Date** 2026-12-17, branch `yuzu/static-and-live`.
+- **Choice** Keep the names, order and controls from D1620 and D1666. Replace
+  their artwork and motion layers with seven illustrations in `dashi-yuzu`.
+  Each has a Light and a Dark palette. The press exports frame zero of each
+  24-second loop as a 1920 × 1080 lossless WebP. Live starts on that same file.
+  The shell sends both the scene and the look to the compositor.
+- **Why** Moving details felt disconnected from the fixed subjects. Drawing
+  the subjects lets fins bend through turns, the carriage swing from its
+  hanger and reflections follow their sources. Static and Live agree at rest.
+- **Cost** The worker keeps a background and paper grain in memory and draws
+  full frames at up to 24 fps during playback. It defers preparation until
+  the first unpaused frame. Static needs only the picture.
+- **Undo** Restore the earlier prints, generator, motion worker, IPC shape
+  and shell request together from `afff6ad8`. Preferences need no migration.
+
+### D1668. [yuzu] Render the seven scenes in Blender
+
+- **Date** 2026-12-17, branch `yuzu/static-and-live`.
+- **Choice** Build both looks of every scene with Cycles in `art/yuzu`.
+  Use frame 1 for the 4K lossless WebP and the beginning of the silent
+  1080p VP9 loop. Settings keeps the same choices and defaults. The shell
+  requests a picture or a movie through the existing wallpaper protocol.
+- **Why** The subjects, their shadows and their reflections move together.
+  The same camera and lighting work for both styles. A paused player shows
+  the first frame of a newly selected video. If a bundled loop fails to
+  play, the shell loads its still and keeps the Live preference.
+- **Cost** The packaged loops take disk space and require the GStreamer
+  VP9 and WebM plugins. Only the art build needs Blender. The desktop
+  decodes one movie while it is visible and playing.
+- **Undo** Restore the renderer, IPC, assets and requests together from
+  `ff8e0eb3`. The wallpaper names and preferences are unchanged.
+
+### D1669. [yuzu] Print both looks and the loop from the same drawing
+
+- **Date** 2026-12-17, branch `yuzu/static-and-live`.
+- **Choice** Draw the seven approved compositions in Blender with an
+  orthographic camera. Give the subjects shaped surfaces, separate ink
+  layers and pressure strokes. Fix the paper grain to the camera and let
+  the pigment move with the objects. Dark changes the density of the inks.
+  Sample the motion at 30 fps for 24 to 40 seconds. Close each track on the
+  frame after the last frame of the movie.
+- **Why** A still, a paused loop and the other look keep the subject in
+  place. The slower action leaves room for desktop text. Linear keys keep
+  the motion from easing to a stop at the loop boundary. The build checks
+  closure, stream format, duration and first-frame agreement.
+- **Cost** Longer loops cost more render time and disk space. The desktop
+  still decodes one 1080p stream. Editable scenes and optional H.264 exports
+  stay outside the OS image.
+- **Undo** Restore `art/yuzu`, the wallpaper assets and WP-1 and WP-5
+  together from `e9c079c4`. Preferences, IPC and the catalog stay the same.
+
+### D1670. [yuzu] One palette for each print
+
+- **Date** 2026-12-17, branch `yuzu/static-and-live`.
+- **Choice** Use the full-colour artwork in both desktop appearances. Ship
+  one 4K print, one loop and one shared preview for each scene. Use the
+  same Tidepool at login, in Setup and as the default lock background.
+  Ignore the retired `look` key. Keep `follow` for personal photo dimming.
+- **Why** The owner wants the print to keep its colours when the PC changes
+  modes. The shell sends the same request in either mode, so changing
+  appearance cannot restart playback. The interface still adapts to the
+  chosen mode and the lock samples the print behind it.
+- **Cost** A saved Dark selection now shows the full-colour print. Print
+  names, daily rotation, Static or Live and battery choices stay intact.
+- **Undo** Restore the print assets, renderer, shell, greeter and WP rules
+  together from `36c97294`. The compositor protocol is unchanged.
+
 ### D1700. [smart-display] A TV's login takes the account's password, chosen with the remote
 
 - **Date** 2026-12-17, branch `spin/smart-display`. The owner asked that a

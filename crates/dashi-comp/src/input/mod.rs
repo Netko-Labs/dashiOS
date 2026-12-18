@@ -12,9 +12,11 @@ mod gestures;
 mod pointer;
 mod resize_edges;
 pub(crate) mod settings;
+mod smoothing;
 pub(crate) mod trackpad;
 mod under;
 
 pub(crate) use claims::Claims;
 pub(crate) use settings::InputParams;
+pub(crate) use smoothing::Trail;
 pub(crate) use trackpad::Pointers;

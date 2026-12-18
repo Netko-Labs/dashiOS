@@ -1,6 +1,6 @@
 /**
- * A video wallpaper, as policy. Bun decides what shows and when it stands
- * still; dashi-comp plays the video and obeys (IPC `wallpaper`). It is
+ * A live wallpaper, as policy. Bun decides what shows and when it stands
+ * still; dashi-comp draws the frames and obeys (IPC `wallpaper`). It is
  * paused with `wallpaper {paused}` while no screen shows it: every screen
  * covered by windows, the session locked, the screens off, or (by default)
  * the machine on battery (pause.ts). The lock screen shows it standing still.
@@ -115,7 +115,7 @@ export class LiveWallpaperController {
     switch (event.event) {
       case "lock":
         this.locked = event.locked;
-        this.schedule();
+        this.settle();
         break;
       case "outputs-changed":
         void this.loadScreens().then(() => this.settle());
