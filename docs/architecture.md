@@ -73,6 +73,7 @@ systemd --user
   order: each piece starts in `src/boot/` and registers how it stops as it
   starts (`boot/services.ts`), so on SIGTERM, or when its compositor or its
   menu bar goes, the shell stops everything in the reverse order it started.
+
   On a display of its own, the shell asks RealtimeKit over the system bus for
   nice −8 on the main threads of the compositor, shell and up to seven of the
   shell's Metal hosts (`boot/lib/priority.ts`). These threads still share CPU
@@ -80,6 +81,7 @@ systemd --user
   Hosts are identified by executable, parent and process group after a batch
   starts. Login proceeds without waiting for any of these requests and works
   without the service.
+
   The battery and graphics monitors share one lazy Bun worker
   (`shared/processes/reader.ts`). It walks `/proc` at ordinary priority,
   keeping command lines and the identity cache off the shell thread. It
@@ -87,6 +89,7 @@ systemd --user
   for graphics. With neither a battery nor a second GPU it never starts.
   If a scan fails or times out the shell skips that reading. It never
   retries a scan on the UI thread.
+
   The launcher's resident Metal host keeps its native window between
   openings on the same screen at the same size (`resident/host.tsx`).
   If the compositor advertises `session.hiddenLayers`, six seconds after
@@ -100,16 +103,20 @@ systemd --user
   after the next tree paints, then hands over the keys typed ahead.
   A changed placement, a missing paint or an older compositor sends it
   back to opening a new native window on the same host.
+
   The menu bar's popovers, Control Center, notification center and Dock
   menus use another instance of the same host (`menus/lib/surface.tsx`).
   The first bar gets one hidden sample row at eight seconds. Each click
   still reads the current desktop and mounts a new menu. Without hidden
   layer support these popovers use the ordinary spare overlay host.
+
   An auto-hiding Dock or taskbar prepares a floating top layer during
   the first rest at the screen edge (`dock/lib/renderer.tsx`). It leaves
   the output map after the exit animation, so the bottom edge is free
   for resizing windows. A fixed Dock keeps its ordinary reserved zone.
   Turning off automatic hiding or the Dock itself releases the spare.
+  See [Desktop responsiveness under load](responsiveness.md) for the
+  VM measurements and how to repeat them.
 - **Apps** (`apps/*`) are separate Bun processes on the app kit (`apps/kit`),
   each with a Metal window, a control socket, and menus served to the shell.
   A close from outside (the close control, ❖W, ❖Q, the Dock's Quit, logging
