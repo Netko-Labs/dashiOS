@@ -79,3 +79,23 @@ fn the_core_count_is_read_from_topology() {
     // The G14's HX 370 has 12 physical cores (24 threads).
     assert_eq!(core_count(&sysfs), 12);
 }
+
+#[test]
+fn all_offsets_are_checked_before_any_write() {
+    let cap = super::Capability {
+        range: (-40, 0),
+        cores: 12,
+        per_core: true,
+    };
+    assert!(cap.validate(-41, &[]).is_err());
+    assert!(cap.validate(0, &[(0, -10), (11, -40)]).is_ok());
+    assert!(cap.validate(0, &[(0, -10), (11, -41)]).is_err());
+    assert!(cap.validate(0, &[(0, -10), (12, 0)]).is_err());
+    assert!(cap.validate(0, &[(0, 0); 13]).is_err());
+    let all_only = super::Capability {
+        per_core: false,
+        ..cap
+    };
+    assert!(all_only.validate(-40, &[]).is_ok());
+    assert!(all_only.validate(0, &[(0, -2)]).is_err());
+}

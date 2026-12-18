@@ -74,7 +74,7 @@ battery never asks for the password. Any other value of a `tune` knob does.
 | `ResetFanCurves` | | | Back to the firmware's curves. `tune`. |
 | `CurveOptimizer` | | `s` JSON | `{"available": bool, "reason": s, "range": [min, max], "perCore": bool, "cores": u, "allCore": i, "perCoreValues": [i]}`; `reason` when unavailable: `unsupported-cpu`, `lockdown`, `rejected`, `not-in-database`. |
 | `SetCurveOptimizer` | `i allCore`, `ai perCore` (empty for all-core only), `u confirmWithin` (s) | `s token` | `tune`. Applied now; reverted to 0 unless `ConfirmTuning(token)` arrives within `confirmWithin` (0 means no countdown, only for re-applying saved values). |
-| `ConfirmTuning` | `s token` | | Keeps the values; saves them for the boot guard. |
+| `ConfirmTuning` | `s token` | | `tune`. Saves the current unexpired trial for the boot guard. |
 | `ApplySavedTuning` | | `s` JSON | Called by the shell at login and after waking. Replays saved Slash and keyboard effects when present, and applies saved tuning (power limits, the Curve Optimizer, GPU limits) only after a clean boot; returns `{"applied": bool, "reason": s, "slash": bool, "aura": bool}` (whether each light was restored). |
 | `ClearSavedTuning` | | | `tune`. |
 | `BootGuard` | | `s` JSON | `{"cleanBoot": bool, "failedBoots": u, "reset": bool}`; `reset` when two failed boots in a row cleared the saved tuning. |
@@ -184,7 +184,16 @@ in the low 20 bits). Negative offsets are 20-bit two's complement:
 `0x100000 + offset` (−5 is `0xFFFFB`); a plain signed 32-bit value is rejected.
 Strix Point has no graphics offset. Available only when the CPU family is
 known, kernel lockdown is off (it blocks the PCI writes with Secure Boot on),
-the model database gives a range, and a write of 0 is accepted. The SMU
+the model database gives a range and a write of 0 is accepted. Capability
+queries use only the CPU, model, topology and lockdown state. Opening the
+editor never resets a running offset. Only an authorized apply probes the
+mailbox, after checking all supplied offsets and core numbers. Failed
+per-core writes attempt an all-core reset.
+
+Only the latest trial can be confirmed or expire. A subsequent apply
+invalidates the previous token. A zero-second request can only reset to
+zero or restore offsets saved from a clean boot. It doesn't start a trial.
+A failed save leaves the reset timer armed. The SMU
 forgets the offset at reboot and sometimes on resume, so the shell calls
 `ApplySavedTuning` at login and after waking.
 

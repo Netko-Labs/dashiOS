@@ -16,4 +16,4 @@ mod tests;
 
 pub(crate) use describe::describe;
 pub(crate) use host::{core_count, make_smn};
-pub(crate) use optimizer::CurveOptimizer;
+pub(crate) use optimizer::{Capability, CurveOptimizer};

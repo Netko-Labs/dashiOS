@@ -46,16 +46,13 @@ pub(crate) struct CurveOptimizer {
     cores: u32,
 }
 
-impl CurveOptimizer {
-    /// Decide what the machine allows, and open the SMU if it does. `smn` is
-    /// the backend to drive; it is only touched once every cheaper check has
-    /// passed, so on the real host nothing reaches PCI unless the CPU is
-    /// known, the database has a range, and lockdown is off.
-    pub(crate) fn probe(
+impl Capability {
+    /// Reading the UI must leave any active offsets intact. Opening the
+    /// mailbox and its zero-offset test are reserved for authorized writes.
+    pub(crate) fn inspect(
         sysfs: &Sysfs,
         model: Option<&Model>,
-        smn: Box<dyn Smn>,
-    ) -> Result<(CurveOptimizer, Capability), Unavailable> {
+    ) -> Result<(Self, Mp1), Unavailable> {
         let undervolt = model
             .and_then(|m| m.undervolt.as_ref())
             .ok_or(Unavailable::NotInDatabase)?;
@@ -64,10 +61,49 @@ impl CurveOptimizer {
         if kernel_lockdown(sysfs) {
             return Err(Unavailable::Lockdown);
         }
+        let range = (
+            undervolt.cpu[0].clamp(OFFSET_MIN, OFFSET_MAX),
+            undervolt.cpu[1].clamp(OFFSET_MIN, OFFSET_MAX),
+        );
+        let capability = Capability {
+            range,
+            per_core: undervolt.per_core,
+            cores: core_count(sysfs),
+        };
+        Ok((capability, mp1))
+    }
+
+    pub(crate) fn validate(&self, all: i32, per_core: &[(u32, i32)]) -> Result<(), String> {
+        let valid = |value| (self.range.0..=self.range.1).contains(&value);
+        if per_core.is_empty() {
+            return valid(all)
+                .then_some(())
+                .ok_or_else(|| format!("{all} is outside {}..{}", self.range.0, self.range.1));
+        }
+        if !self.per_core || per_core.len() > self.cores as usize {
+            return Err("unsupported number of per-core offsets".into());
+        }
+        for &(core, offset) in per_core {
+            if core >= self.cores || !valid(offset) {
+                return Err(format!("invalid offset {offset} for core {core}"));
+            }
+        }
+        Ok(())
+    }
+}
+
+impl CurveOptimizer {
+    /// Only reached by an authorized apply, with validated offsets.
+    pub(crate) fn probe(
+        sysfs: &Sysfs,
+        model: Option<&Model>,
+        smn: Box<dyn Smn>,
+    ) -> Result<(CurveOptimizer, Capability), Unavailable> {
+        let (capability, mp1) = Capability::inspect(sysfs, model)?;
         let mut co = CurveOptimizer {
             smn,
             mp1,
-            cores: core_count(sysfs),
+            cores: capability.cores,
         };
         // The bus must take writes (Secure Boot's lockdown blocks them even
         // when the lockdown file reads "none"), and a write of 0 must stick.
@@ -77,15 +113,6 @@ impl CurveOptimizer {
         if mailbox::set_all_core(co.smn.as_mut(), &mp1, 0).is_err() {
             return Err(Unavailable::Rejected);
         }
-        let range = (
-            undervolt.cpu[0].clamp(OFFSET_MIN, OFFSET_MAX),
-            undervolt.cpu[1].clamp(OFFSET_MIN, OFFSET_MAX),
-        );
-        let capability = Capability {
-            range,
-            per_core: undervolt.per_core,
-            cores: co.cores,
-        };
         Ok((co, capability))
     }
 

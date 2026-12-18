@@ -2,8 +2,7 @@
 
 use serde_json::{Value, json};
 
-use super::host::make_smn;
-use super::optimizer::CurveOptimizer;
+use super::optimizer::Capability;
 use crate::model::Model;
 use crate::sysfs::Sysfs;
 
@@ -14,8 +13,8 @@ pub(crate) fn describe(
     all_core: i32,
     per_core_values: &[i32],
 ) -> Value {
-    match CurveOptimizer::probe(sysfs, model, make_smn(sysfs)) {
-        Ok((_, cap)) => json!({
+    match Capability::inspect(sysfs, model) {
+        Ok((cap, _)) => json!({
             "available": true,
             "reason": "",
             "range": [cap.range.0, cap.range.1],
