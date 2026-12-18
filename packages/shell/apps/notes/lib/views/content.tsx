@@ -124,6 +124,7 @@ export function NotesContent({
             takeKeys();
           }}
           onMenu={menus.openRow}
+          target={menu?.target ?? null}
           onListMenu={(x, y) => menus.openPlace(state.source, x, y)}
           showFolder={searchingNow || state.source.kind === "all"}
           folderLabel={folderLabel}

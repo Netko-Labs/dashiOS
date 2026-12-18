@@ -12,7 +12,7 @@
 
 import { Svg, Text, View } from "@mirinjs/metal";
 import { type ReactNode, useContext } from "react";
-import { ChosenBar, rowLook } from "./selection.tsx";
+import { ChosenBar, rowLook, targetRing } from "./selection.tsx";
 import { RADIUS, SPACE, useColors, useTextScale, WEIGHT, WindowFocusContext } from "./theme/index.ts";
 import { TILE_SIZE, Tile } from "./tile.tsx";
 import { useTooltip } from "./tooltip.tsx";
@@ -40,6 +40,8 @@ export interface SidebarItemProps {
   rail?: boolean;
   /** The row's own action at its end, in the full sidebar only (a focusable control of its own). */
   accessory?: ReactNode;
+  /** Its right-click menu is open: it wears the menu's target ring (`targetRing`, D1795), chosen or not. */
+  target?: boolean;
 }
 
 /** A sidebar row's height (LA-1); a compact one is 28. Apps that draw their own rows (Files' places, Notes' New folder) take it too. */
@@ -54,9 +56,10 @@ export const SIDEBAR = { rail: 76, gap: 9, inset: SPACE.m, glyph: 16 } as const;
 /** A rail row's tooltip: its name, and its count after " — ". */
 export const railTip = (label: string, badge?: string): string => (badge ? `${label} — ${badge}` : label);
 
-export function SidebarItem({ label, selected, onPress, testID, tile, glyph, tileColumn, badge, compact, rail, accessory }: SidebarItemProps) {
+export function SidebarItem({ label, selected, onPress, testID, tile, glyph, tileColumn, badge, compact, rail, accessory, target = false }: SidebarItemProps) {
   const colors = useColors();
   const look = rowLook(colors, selected);
+  const ring = targetRing(colors, target);
   // The accent paints a focused window's sidebar glyphs (CO-2, the Files frames); without focus they are the sub.
   const focused = useContext(WindowFocusContext);
   const glyphInk = selected ? look.glyph : focused ? colors.accentInk : colors.textMuted;
@@ -88,6 +91,7 @@ export function SidebarItem({ label, selected, onPress, testID, tile, glyph, til
         onPress();
       }}
       onHoverChange={tip.onHoverChange}
+      focusRingShown={ring.shown}
       style={{
         height,
         flexShrink: 0,
@@ -100,7 +104,7 @@ export function SidebarItem({ label, selected, onPress, testID, tile, glyph, til
         borderRadius: RADIUS.control,
         backgroundColor: look.ground,
         hoverBackgroundColor: look.hover,
-        focusRingColor: colors.focusRing,
+        focusRingColor: ring.color,
       }}
     >
       {/* The chosen row is the selection look (CO-9); a glyph is onSelection on it, the accent's ink at rest (CO-2). */}
