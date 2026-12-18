@@ -15,6 +15,7 @@ import { type FlatpakUpdate, formatBytes, isDashiRepo, plainFailure } from "../.
 import { AppletGroup } from "./applets/rows.tsx";
 import { StateChip } from "./chip.tsx";
 import { DashiUpdate } from "./dashi-update.tsx";
+import { FirmwareUpdates } from "./firmware-updates.tsx";
 import { ago } from "./format.ts";
 import { UPDATES } from "./glyphs.ts";
 import { SectionHeader } from "./heading.tsx";
@@ -220,6 +221,7 @@ export function Updates({ onRestart, onUpdateSystem, onLogOut, onCheck }: Update
   return (
     <ScrollView testID="updates" style={{ flex: 1, flexDirection: "column", gap: SPACE.button, padding: SPACE.sheet }}>
       {state.restartNeeded === true && <RestartNote onRestart={onRestart} />}
+      <FirmwareUpdates />
       {nothing && (
         <View style={{ height: STATE_HEIGHT, flexShrink: 0 }}>
           {errors.length > 0 ? (
@@ -233,7 +235,7 @@ export function Updates({ onRestart, onUpdateSystem, onLogOut, onCheck }: Update
             <EmptyState
               testID="up-to-date"
               glyph={UPDATES}
-              title="Everything is up to date"
+              title="Apps and packages are up to date"
               message={`Checked ${ago(state.checkedAt, Date.now())}. Dashi looks once a day. Updates never install on their own.`}
             />
           )}

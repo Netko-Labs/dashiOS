@@ -28,7 +28,7 @@ import { registerPaneEntries } from "../settings-app/search.ts";
 import { createPaneServices, type PaneServices } from "../settings-app/services.ts";
 import { type SetupAssistant, startSetupAssistant } from "../setup/index.ts";
 import { systemClipboard } from "../shared/clipboard/index.ts";
-import type { SoftwareOpener } from "../software/index.ts";
+import { openSoftwareUpdates, type SoftwareOpener } from "../software/index.ts";
 import type { VoiceParts } from "../voice/index.ts";
 import type { Desktops } from "./desktop.ts";
 import { extensionsPane } from "./lib/extensions-pane.tsx";
@@ -112,6 +112,7 @@ function showAloneRecord(record: AloneRecord): void {
 export interface SettingsWindows {
   settingsApp: SettingsApp;
   setupAssistant: SetupAssistant;
+  openUpdates(): void;
 }
 
 /** Packages, for Settings › Extensions' "Get more in Packages": brought forward, or started on a page. */
@@ -205,5 +206,5 @@ export function startSettingsWindows(needs: SettingsWindowNeeds): SettingsWindow
     stopFollowingAuto();
     stopAutoAppearance();
   });
-  return { settingsApp, setupAssistant };
+  return { settingsApp, setupAssistant, openUpdates: () => openSoftwareUpdates(packagesOpener(needs)) };
 }

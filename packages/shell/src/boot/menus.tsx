@@ -93,7 +93,7 @@ export function startMachine(needs: MachineNeeds): Machine {
   needs.programs.appletPower.connect(laptop.modes, settingsStore, {
     graphics: laptop.graphics,
     panel: autoRefresh,
-    open: (pane) => needs.settingsWindows.settingsApp.open(pane),
+    open: (pane) => (pane === "updates" ? needs.settingsWindows.openUpdates() : needs.settingsWindows.settingsApp.open(pane)),
   });
   // Control Center's tiles step their corners and pages only while Reduce Motion is off (@dashi/ui panel/motion.ts).
   setControlMotion(() => needs.look.state.reduceMotion);

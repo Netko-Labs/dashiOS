@@ -428,7 +428,11 @@ never repeated.
 A power applet with both `power.mode` and `hardware.power` can use
 `client.requestLaptop({type:"laptop",pane:"displays"})` to open a Settings
 page. The allowed pages are graphics, displays, keyboard, battery,
-trackpad, mouse, about and bluetooth. No arbitrary address is accepted.
+trackpad, mouse, about and bluetooth. The additional page `updates` opens
+Packages on Updates or brings its existing window forward. Firmware checks
+and any installation are separate actions in Packages. An applet cannot ask
+for a scan, pass an update or device identifier, or choose a command. No
+arbitrary address is accepted.
 
 With `hardware.lighting` the plan also carries `keyboardIdlePlugged` and
 `keyboardIdleBattery` in seconds (0 disables, maximum 3600). The shell uses

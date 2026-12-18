@@ -4,6 +4,7 @@ export type { CatalogData, CatalogEntry, Offer, SearchResult } from "./catalog-t
 export { plainFailure } from "./failure-words.ts";
 export type { FetchLike } from "./fetch.ts";
 export { getBytes, NetworkError } from "./fetch.ts";
+export { type FirmwareCheck, type FirmwareDevice, firmwareInstaller, firmwareUpdates } from "./firmware.ts";
 export type { Answer, CategoryId, Collection } from "./flathub.ts";
 export { CATEGORIES, CatalogError, Flathub } from "./flathub.ts";
 export { cannotReach, describeReach } from "./flatpak-permissions.ts";

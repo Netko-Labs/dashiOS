@@ -774,3 +774,18 @@ mode's effect, `DirectAddressingRaw(packets)` writes raw per-key colour. The
 G14 uses a kernel LED for its three brightness steps and the Aura
 controller for its colour. AniMe Matrix is a
 third interface (`xyz.ljones.Anime`), absent on the G14.
+
+## Firmware and driver updates
+
+ASUS Control can bring Packages forward on Updates. Drivers use the usual
+Fedora repositories. On systems with fwupd, **Check now** in Device firmware
+asks fwupd to refresh its metadata, then checks supported devices. The check
+labels cached results when offline. Firmware distributed only on a vendor
+website does not appear here. An empty result makes no claim about it.
+
+Choose **Review** on a device, connect power and save work before choosing
+**Install in Terminal**. Packages passes just that device's 40-digit hex ID
+to the interactive `fwupdmgr update` through Dashi Terminal. It leaves
+power checks, warnings and authorisation to fwupd, asks for no automatic
+reboot and keeps this operation separate from installing software updates.
+It never opens the installer from an applet request or on a timer.

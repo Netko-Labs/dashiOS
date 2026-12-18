@@ -2,7 +2,7 @@
 import { bool, type Infer, int, literal, maybe, nullable, obj } from "@dashi/shape";
 import { type Refusal, refuse } from "@dashi/shape/kit";
 
-const panel = literal("graphics", "displays", "keyboard", "battery", "trackpad", "mouse", "about", "bluetooth");
+const panel = literal("graphics", "displays", "keyboard", "battery", "trackpad", "mouse", "about", "bluetooth", "updates");
 const choice = literal("automatic", "hybrid", "smart", "integrated");
 const select = obj({ type: literal("laptop"), graphics: choice });
 const show = obj({ type: literal("laptop"), pane: panel });

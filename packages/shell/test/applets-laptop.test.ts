@@ -43,7 +43,9 @@ test("the applet reports only graphics status, refreshes the blockers and checks
   permitted = true;
   expect(await ask()).toBeNull();
   expect(await endpoint.laptop.act({ type: "laptop", pane: "displays" }, () => true)).toBeNull();
-  expect(changes).toEqual(["integrated", "displays"]);
+  expect(await endpoint.laptop.act({ type: "laptop", pane: "updates" }, () => false)).toContain("unavailable");
+  expect(await endpoint.laptop.act({ type: "laptop", pane: "updates" }, () => true)).toBeNull();
+  expect(changes).toEqual(["integrated", "displays", "updates"]);
   state.switchable = false;
   expect(await ask()).toContain("unavailable");
   endpoint.connect(null);
