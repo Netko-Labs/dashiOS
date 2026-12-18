@@ -17,15 +17,20 @@ ExclusiveArch:  x86_64 aarch64
 BuildRequires:  cargo >= 1.88
 BuildRequires:  rust >= 1.88
 BuildRequires:  systemd-rpm-macros
+# libopus (BSD-3-Clause), the system's shared library: the remote's voice is Opus (src/opus.rs).
+BuildRequires:  opus-devel
 
 Requires:       bluez
+Requires:       opus
 %{?systemd_requires}
 
 %description
 dashi-remote reads a Siri Remote that is paired with this computer, through
 BlueZ, and presses keys for its buttons on a virtual keyboard that can send
 those thirteen keys and no other. Its touch surface is arrow keys, or a
-virtual trackpad while the TV's shell asks for one. It runs as its own user from boot, so the
+virtual trackpad while the TV's shell asks for one. While Siri is held, the
+remote's microphone is heard by the person at the TV's own programs, and by
+no one else. It runs as its own user from boot, so the
 remote works in the login screen and in every session. See docs/tv/design.md.
 
 %prep

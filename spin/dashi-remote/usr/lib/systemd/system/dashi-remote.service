@@ -10,7 +10,8 @@ ExecStart=/usr/libexec/dashi/dashi-remote
 # (udev/rules.d/70-dashi-remote.rules). Held at 5.0 or better by scripts/check-units.ts.
 User=dashi-remote
 Group=dashi-remote
-# The socket the session says what touch is for on (src/asked.rs): anyone here may.
+# The socket the session says what touch is for on (src/asked.rs): anyone here may. Beside it the
+# remote's voice (src/listeners.rs): only the user of seat0's active session, as logind says.
 RuntimeDirectory=dashi-remote
 RuntimeDirectoryMode=0755
 DevicePolicy=closed

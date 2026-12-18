@@ -7,6 +7,9 @@ pub(crate) const BUTTONS_REPORT: u8 = 0xFB;
 /// The center button's key: Enter, or the trackpad's click while touch is a pointer (hands.rs).
 pub(crate) const CENTER: u16 = 28;
 
+/// Siri's key, KEY_VOICECOMMAND: while it is held the remote sends its voice (voice.rs).
+pub(crate) const SIRI: u16 = 582;
+
 /// Linux's key codes (`linux/input-event-codes.h`), by the report's bits from 0.
 ///
 /// - Back is Escape: it closes the topmost thing in every app and in the login screen.
@@ -17,7 +20,7 @@ pub(crate) const KEYS: [u16; 13] = [
     114,    // Volume down: KEY_VOLUMEDOWN
     CENTER, // KEY_ENTER
     245,    // Power: KEY_DISPLAY_OFF
-    582,    // Siri: KEY_VOICECOMMAND
+    SIRI,   // Siri: KEY_VOICECOMMAND
     1,      // Back: KEY_ESC
     113,    // Mute: KEY_MUTE
     164,    // Play/Pause: KEY_PLAYPAUSE

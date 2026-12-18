@@ -14,6 +14,7 @@ use zbus::{MatchRule, Message};
 use crate::Event;
 use crate::buttons::BUTTONS_REPORT;
 use crate::touch::TOUCH_REPORT;
+use crate::voice::VOICE_REPORT;
 
 const BLUEZ: &str = "org.bluez";
 const BUS: &str = "org.freedesktop.DBus";
@@ -214,6 +215,7 @@ pub(crate) fn reports(objects: &Objects, device: &str) -> Vec<(String, String)> 
 pub(crate) enum Says {
     Buttons,
     Touch,
+    Voice,
 }
 
 /// Start the reports of `device` that are read; the characteristics they come from, with what each says.
@@ -231,6 +233,7 @@ pub(crate) fn subscribe(
         let says = match id[..] {
             [BUTTONS_REPORT, 1] => Says::Buttons,
             [TOUCH_REPORT, 1] => Says::Touch,
+            [VOICE_REPORT, 1] => Says::Voice,
             _ => continue,
         };
         let answer: zbus::Result<()> =

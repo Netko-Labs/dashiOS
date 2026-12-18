@@ -15630,3 +15630,41 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   a fraction of a second each. H.265 on a plain Fedora still does not play.
 - **Undo** Take the `Recommends` line out of `spin/rpm/dashi-play.spec`;
   write and read the verdict whatever it says in `stills.ts`.
+
+### D1731. [smart-display] The remote's microphone is dashi-remote's socket, not a PipeWire source
+
+- **Date** 2026-12-18, branch `spin/smart-display`. The A2854's voice was
+  read on the Mac mini: report FA, while Siri is held, one Opus packet
+  every 20 ms (CELT wideband, mono; docs/tv/notes/remote.md, "Voice").
+  Decoded at 16 kHz, Parakeet heard the words exactly.
+  `docs/tv/notes/remote.md` had planned a per-user PipeWire source.
+- **Choice** Three parts:
+  1. **`dashi-remote` reads FA and decodes it** with the system's libopus
+     (BSD-3-Clause, a shared library; `src/opus.rs`, no crate). One hold is
+     one utterance: a packet or two lost are filled by the decoder's guess,
+     more end it, and so do Siri let go, the remote's end reports, the
+     remote going, or a packet that does not decode.
+  2. **It serves the samples on `/run/dashi-remote/voice.sock`**, 16 kHz
+     s16le mono, in frames (`B` began, `S` sound, `E` ended with why;
+     `src/listeners.rs`, docs/voice.md "The remote"). Anyone may connect;
+     only the user of seat0's active session (logind, by the connection's
+     credentials) is kept, and a new utterance drops any other. One that
+     connects mid-utterance hears it from its press (its first minute at
+     most); nothing from before a press is kept, nothing after its end, and
+     nothing is written or logged.
+  3. **`dashi-voice`'s `listen` takes `microphone: "remote"`**: it reads the
+     socket instead of PipeWire, and the utterance's end ends the listen as
+     a key-up does (`ended: "release"`). The default microphone is unchanged.
+- **Why** The sound exists only while a key is held, belongs to the person
+  at the TV, and has one reader today (dashi-voice). A PipeWire source would
+  need the system service to reach into a user's session (or a per-user
+  helper), would be there for any program in the session to record, and
+  would hold silence between holds; a socket with a press's own begin and end
+  carries the key-up with the sound, so a listen ends exactly when the hold
+  does.
+- **Cost** Programs that only know PipeWire (a browser, a call) can't use the
+  remote's microphone. BlueZ lets a console user's process subscribe to FA
+  too, as the bench did: dashi-remote is not the only possible reader.
+- **Undo** Take `Says::Voice` out of `bluez.rs` (and `voice.rs`, `opus.rs`,
+  `listeners.rs`); drop `microphone` from dashi-voice's `Listen` and
+  `audio/remote.rs`.

@@ -10,10 +10,13 @@ mod buttons;
 mod glide;
 mod hands;
 mod keyboard;
+mod listeners;
+mod opus;
 mod pad;
 mod steps;
 mod touch;
 mod uinput;
+mod voice;
 
 use std::collections::HashMap;
 use std::io;
@@ -25,8 +28,10 @@ use zbus::blocking::Connection;
 
 use asked::{Ask, Asked};
 use bluez::{Heard, Says, Signal};
-use buttons::Buttons;
+use buttons::{Buttons, SIRI};
 use hands::Hands;
+use listeners::Listeners;
+use voice::{Voice, Why};
 
 type Failure = Box<dyn std::error::Error>;
 
@@ -43,6 +48,7 @@ const SOCKET: &str = "touch.sock";
 /// A remote being read.
 struct Remote {
     buttons: Buttons,
+    voice: Voice,
     /// The characteristics its reports come from.
     reports: Vec<(String, Says)>,
 }
@@ -63,8 +69,13 @@ impl Remotes {
             match bluez::subscribe(connection, &objects, &device) {
                 Ok(reports) if reports.iter().any(|(_, says)| *says == Says::Buttons) => {
                     println!("a remote is ready");
-                    let buttons = Buttons::default();
-                    self.0.insert(device, Remote { buttons, reports });
+                    let (buttons, voice) = (Buttons::default(), Voice::default());
+                    let remote = Remote {
+                        buttons,
+                        voice,
+                        reports,
+                    };
+                    self.0.insert(device, remote);
                 }
                 Ok(_) => eprintln!("a remote has no button reports"),
                 Err(error) => eprintln!("a remote did not answer: {error}"),
@@ -80,9 +91,15 @@ impl Remotes {
         })
     }
 
-    /// Stop reading the remotes `gone` picks, letting go of what they held.
-    fn drop_where(&mut self, hands: &mut Hands, gone: impl Fn(&str) -> bool) -> io::Result<()> {
+    /// Stop reading the remotes `gone` picks, letting go of what they held and ending what they said.
+    fn drop_where(
+        &mut self,
+        hands: &mut Hands,
+        listeners: Option<&Listeners>,
+        gone: impl Fn(&str) -> bool,
+    ) -> io::Result<()> {
         let mut released = Vec::new();
+        let mut ended = Vec::new();
         let mut went = false;
         self.0.retain(|device, remote| {
             let goes = gone(device);
@@ -90,11 +107,15 @@ impl Remotes {
                 println!("a remote went");
                 went = true;
                 released.extend(remote.buttons.release());
+                ended.extend(remote.voice.end(Why::Gone));
             }
             !goes
         });
         if !went {
             return Ok(());
+        }
+        if let Some(listeners) = listeners {
+            listeners.say(&ended);
         }
         hands.press(&released)?;
         hands.lift()
@@ -108,6 +129,8 @@ struct Service<'a> {
     remotes: Remotes,
     owner: Option<String>,
     asked: Asked,
+    /// Who hears the voice; none when the service is run by hand without its folder.
+    listeners: Option<Listeners>,
 }
 
 impl Service<'_> {
@@ -125,7 +148,17 @@ impl Service<'_> {
         match says {
             Says::Buttons => {
                 let presses = remote.buttons.report(value);
+                // Siri let go ends what it was saying, whether or not its end reports come.
+                if presses.iter().any(|press| press.key == SIRI && !press.down) {
+                    let said = remote.voice.end(Why::Released);
+                    tell(self.listeners.as_ref(), &said);
+                }
                 self.hands.press(&presses)
+            }
+            Says::Voice => {
+                let said = remote.voice.report(value);
+                tell(self.listeners.as_ref(), &said);
+                Ok(())
             }
             Says::Touch => match touch::touches(value) {
                 Some(touches) => self.hands.touch(&touches),
@@ -140,11 +173,15 @@ impl Service<'_> {
         }
         match heard.signal {
             Signal::Value { path, value } => self.report(&path, &value)?,
-            Signal::Gone { path } => self
-                .remotes
-                .drop_where(&mut self.hands, |device| device == path)?,
+            Signal::Gone { path } => {
+                let listeners = self.listeners.as_ref();
+                self.remotes
+                    .drop_where(&mut self.hands, listeners, |device| device == path)?;
+            }
             Signal::Restarted => {
-                self.remotes.drop_where(&mut self.hands, |_| true)?;
+                let listeners = self.listeners.as_ref();
+                self.remotes
+                    .drop_where(&mut self.hands, listeners, |_| true)?;
                 self.owner = bluez::owner(self.connection);
             }
             Signal::Look => self.look(),
@@ -176,14 +213,27 @@ impl Service<'_> {
     }
 }
 
+/// Tell whoever listens what a remote said; no one hears it otherwise.
+fn tell(listeners: Option<&Listeners>, said: &[voice::Said]) {
+    if let (Some(listeners), false) = (listeners, said.is_empty()) {
+        listeners.say(said);
+    }
+}
+
 fn start() -> Result<(), Failure> {
     let hands =
         Hands::open().map_err(|error| format!("no virtual devices (/dev/uinput): {error}"))?;
     let connection = Connection::system()?;
     let (sender, events) = channel();
     bluez::listen(&connection, sender.clone())?;
+    let mut listeners = None;
     if let Some(folder) = std::env::var_os("RUNTIME_DIRECTORY") {
-        asked::listen(&PathBuf::from(folder).join(SOCKET), sender)?;
+        let folder = PathBuf::from(folder);
+        asked::listen(&folder.join(SOCKET), sender)?;
+        listeners = Some(listeners::listen(
+            &folder.join(listeners::SOCKET),
+            &connection,
+        )?);
     }
     let mut service = Service {
         owner: bluez::owner(&connection),
@@ -191,6 +241,7 @@ fn start() -> Result<(), Failure> {
         hands,
         remotes: Remotes::default(),
         asked: Asked::default(),
+        listeners,
     };
     service.look();
     service.run(&events)
