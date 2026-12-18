@@ -15,6 +15,7 @@
  * `available` is empty on a machine without modes.
  */
 
+import { bool, type Infer, int, literal, maybe, nullable, obj, optional, str } from "@dashi/shape";
 import { isRefusal, type Refusal, record, refuse } from "@dashi/shape/kit";
 
 /** The protocol that brings it. */
@@ -26,6 +27,20 @@ export type PowerChoice = PowerMode | "automatic";
 
 export const isPowerMode = (value: unknown): value is PowerMode => POWER_MODES.some((mode) => mode === value);
 export const isPowerChoice = (value: unknown): value is PowerChoice => value === "automatic" || isPowerMode(value);
+
+/** A partial update. No arbitrary settings paths or hardware values cross this channel. */
+const mode = literal(...POWER_MODES);
+const Plan = obj({
+  automaticPlugged: optional(mode),
+  automaticBattery: optional(mode),
+  boostGames: optional(bool()),
+  recipeSet: optional(nullable(str({ pattern: /^[a-z][a-z0-9-]{0,31}$/ }))),
+  chargeLimit: optional(int({ min: 20, max: 100 })),
+  fullChargeOnce: optional(bool()),
+  fullBy: optional(nullable(str({ pattern: /^([01]?\d|2[0-3]):[0-5]\d$/ }))),
+  fullByDays: optional(literal("weekdays", "daily")),
+});
+export type PowerPlan = Infer<typeof Plan>;
 
 /** What the shell says about the power mode. */
 export interface PowerState {
@@ -41,17 +56,23 @@ export interface PowerState {
   why: string | null;
   /** The last switch didn't go through everywhere. */
   failed: boolean;
+  /** Present when both power.mode and hardware.power are available on a shell with plan support. */
+  plan?: PowerPlan;
+  column?: "plugged" | "battery";
 }
 
 /** Characters in `why`. */
 const WHY_LIMIT = 200;
 
 /** An applet's ask: `{"type":"power","choice"}`. */
-export function parsePowerAsk(raw: Record<string, unknown>): { type: "power"; choice: PowerChoice } | Refusal {
-  const fields = record(raw, "power", ["type", "choice"]);
+export function parsePowerAsk(raw: Record<string, unknown>): { type: "power"; choice: PowerChoice; plan?: PowerPlan } | Refusal {
+  const fields = record(raw, "power", ["type", "choice", "plan"]);
   if (isRefusal(fields)) return fields;
   if (!isPowerChoice(fields.choice)) return refuse(`power: choice must be "automatic", ${POWER_MODES.map((mode) => `"${mode}"`).join(", ")}`);
-  return { type: "power", choice: fields.choice };
+  if (fields.plan === undefined) return { type: "power", choice: fields.choice };
+  const plan = maybe(Plan, fields.plan);
+  if (!plan || Object.keys(plan).length === 0) return refuse("power: invalid plan");
+  return { type: "power", choice: fields.choice, plan };
 }
 
 /** The shell's state (the applet's side); null for anything it can't read, so a newer shell's fields are skipped, not trusted. */
@@ -61,5 +82,9 @@ export function parsePowerState(fields: Record<string, unknown>): PowerState | n
   if (mode !== null && !isPowerMode(mode)) return null;
   if (typeof automatic !== "boolean" || typeof failed !== "boolean") return null;
   if (why !== null && (typeof why !== "string" || why.length > WHY_LIMIT)) return null;
-  return { choice, available: POWER_MODES.filter((each) => available.includes(each)), mode, automatic, why, failed };
+  const state: PowerState = { choice, available: POWER_MODES.filter((each) => available.includes(each)), mode, automatic, why, failed };
+  const plan = maybe(Plan, fields.plan);
+  if (plan) state.plan = plan;
+  if (fields.column === "plugged" || fields.column === "battery") state.column = fields.column;
+  return state;
 }

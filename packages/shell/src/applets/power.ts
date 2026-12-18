@@ -11,14 +11,16 @@
  * makes an `AppletPower` first and connects the store to it once it exists.
  */
 
-import type { Manifest, PowerChoice, PowerState } from "@dashi/applet";
+import type { Manifest, PowerChoice, PowerPlan, PowerState } from "@dashi/applet";
 import { MODE_LABEL, type ModeChoice, type ModeSnapshot } from "../power/index.ts";
+import type { SettingsStore } from "../settings-app/store.ts";
 
 /** What applets reach of the mode store: its snapshot, its changes, and a pick. */
 export interface ModeSource {
   getSnapshot(): ModeSnapshot;
   subscribe(listener: () => void): () => void;
   choose(choice: ModeChoice): void;
+  hasRecipeSet?(name: string): boolean;
 }
 
 /** The store's snapshot as the wire carries it. */
@@ -48,11 +50,16 @@ export function refusePowerChoice(state: PowerState | null, choice: PowerChoice)
 /** The applets' end of the mode store, connected when the laptop has started. */
 export class AppletPower {
   private source: ModeSource | null = null;
+  private settings: SettingsStore | null = null;
+  private stopSettings: (() => void) | null = null;
   private stopSource: (() => void) | null = null;
   private readonly listeners = new Set<() => void>();
 
   /** The mode store (or none); everyone listening hears its state. */
-  connect(source: ModeSource | null): void {
+  connect(source: ModeSource | null, settings: SettingsStore | null = null): void {
+    this.stopSettings?.();
+    this.settings = settings;
+    this.stopSettings = settings?.subscribe(() => this.tell()) ?? null;
     this.stopSource?.();
     this.source = source;
     this.stopSource = source?.subscribe(() => this.tell()) ?? null;
@@ -60,8 +67,25 @@ export class AppletPower {
   }
 
   /** What the store says now; null before it is connected. */
-  state(): PowerState | null {
-    return this.source ? powerState(this.source.getSnapshot()) : null;
+  state(includePlan = false): PowerState | null {
+    if (!this.source) return null;
+    const snapshot = this.source.getSnapshot();
+    const state = powerState(snapshot);
+    if (includePlan && this.settings) {
+      const p = this.settings.getSnapshot().data.power;
+      state.plan = {
+        automaticPlugged: p.automaticPlugged ?? "performance",
+        automaticBattery: p.automaticBattery ?? "balanced",
+        boostGames: p.boostGames ?? false,
+        recipeSet: p.recipeSet ?? null,
+        ...(p.chargeLimit !== undefined ? { chargeLimit: p.chargeLimit } : {}),
+        fullChargeOnce: p.fullChargeOnce ?? false,
+        fullBy: p.fullBy ?? null,
+        fullByDays: p.fullByDays ?? "weekdays",
+      };
+      if (snapshot.effective) state.column = snapshot.effective.column;
+    }
+    return state;
   }
 
   subscribe(listener: () => void): () => void {
@@ -70,9 +94,24 @@ export class AppletPower {
   }
 
   /** An applet's ask, as a pick in Control Center; the reason when it can't be made. */
-  choose(choice: PowerChoice): string | null {
+  choose(choice: PowerChoice, plan?: PowerPlan): string | null {
     const refused = refusePowerChoice(this.state(), choice);
     if (refused !== null) return refused;
+    if (plan) {
+      if (!this.settings || !this.source) return "power: plans are unavailable";
+      if (plan.recipeSet && !this.source.hasRecipeSet?.(plan.recipeSet)) return "power: unknown recipe set";
+      for (const mode of [plan.automaticPlugged, plan.automaticBattery]) {
+        if (mode && !this.source.getSnapshot().available.includes(mode)) return "power: unavailable mode";
+      }
+      const { fullBy, recipeSet, ...fields } = plan;
+      this.settings.patch("power", {
+        ...fields,
+        ...(fullBy !== undefined ? { fullBy: fullBy ?? undefined } : {}),
+        ...(recipeSet !== undefined ? { recipeSet: recipeSet ?? undefined } : {}),
+        mode: choice === "automatic" ? undefined : choice,
+      });
+      return this.settings.getSnapshot().error;
+    }
     this.source?.choose(choice);
     return null;
   }
@@ -87,12 +126,12 @@ export class AppletPower {
  * it changes. The store publishes a pick in two steps (the choice, then what
  * it puts in effect); changes in one turn are sent once, as they end up.
  */
-export function attachPower(power: AppletPower, send: (state: PowerState) => void): () => void {
+export function attachPower(power: AppletPower, send: (state: PowerState) => void, includePlan: () => boolean = () => false): () => void {
   let last = "";
   let waiting = false;
   let stopped = false;
   const tell = (): void => {
-    const state = power.state();
+    const state = power.state(includePlan());
     if (!state || stopped) return;
     const line = JSON.stringify(state);
     if (line === last) return;

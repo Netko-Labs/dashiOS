@@ -65,6 +65,21 @@ export function parseRecipes(raw: unknown): Recipes {
   return out;
 }
 
+/** An incomplete alternative cannot replace the installed defaults. */
+export function parseRecipeSets(raw: unknown): ReadonlyMap<string, Recipes> {
+  const sets = new Map<string, Recipes>();
+  if (!isRecord(raw)) return sets;
+  for (const [name, value] of Object.entries(raw)) {
+    if (!/^[a-z][a-z0-9-]{0,31}$/.test(name) || !isRecord(value)) continue;
+    const complete = MODES.every((mode) => {
+      const entry = value[mode];
+      return isRecord(entry) && isRecord(entry.plugged) && isRecord(entry.battery);
+    });
+    if (complete) sets.set(name, parseRecipes(value));
+  }
+  return sets;
+}
+
 /** Whether `value` is one `knob` takes, as far as the shell can tell (the helper clamps the rest). */
 function fits(knob: Knob, value: KnobValue): boolean {
   if (knob.choices && knob.choices.length > 0) return typeof value === "string" && knob.choices.includes(value);

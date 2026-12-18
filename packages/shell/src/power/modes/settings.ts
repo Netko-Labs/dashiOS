@@ -19,7 +19,7 @@
  */
 
 import { bool, int, literal, type Shape, str } from "@dashi/shape";
-import type { ModeChoice } from "./types.ts";
+import type { Mode, ModeChoice } from "./types.ts";
 
 export const BOOST_CHOICES = ["always", "plugged", "off"] as const;
 export type BoostChoice = (typeof BOOST_CHOICES)[number];
@@ -35,6 +35,11 @@ export const CHARGE_LIMIT_MAX = 100;
 
 export interface PowerSection {
   mode?: ModeChoice;
+  automaticPlugged?: Mode;
+  automaticBattery?: Mode;
+  boostGames?: boolean;
+  /** A set of mode recipes from this machine's installed model. */
+  recipeSet?: string;
   chargeLimit?: number;
   fullChargeOnce?: boolean;
   /** "HH:MM". */
@@ -55,6 +60,10 @@ const clock = str({ pattern: /^([01]?\d|2[0-3]):[0-5]\d$/ });
 /** What each key may hold: settings-app/store.ts reads with these, and checks a value with them before it writes it. */
 export const POWER_FIELDS = {
   mode: literal("automatic", "low-power", "balanced", "performance"),
+  automaticPlugged: literal("low-power", "balanced", "performance"),
+  automaticBattery: literal("low-power", "balanced", "performance"),
+  boostGames: bool(),
+  recipeSet: str({ pattern: /^[a-z][a-z0-9-]{0,31}$/ }),
   chargeLimit: int({ min: CHARGE_LIMIT_MIN, max: CHARGE_LIMIT_MAX }),
   fullChargeOnce: bool(),
   fullBy: clock,

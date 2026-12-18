@@ -105,3 +105,26 @@ fn the_installed_tree_loads_and_finds_the_g14() {
     );
     assert_eq!(found.map(|m| m.id), Some("GA403WR".to_owned()));
 }
+
+#[test]
+fn alternate_limits_must_still_match_a_single_shipped_column() {
+    let model = ga403wr();
+    let limits = |spl: u32, sppt: u32, fppt: u32| {
+        [
+            ("ppt-spl", Value::from(spl)),
+            ("ppt-sppt", Value::from(sppt)),
+            ("ppt-fppt", Value::from(fppt)),
+        ]
+    };
+    assert!(model.recipe_gives(&limits(35, 40, 50)));
+    assert!(model.recipe_gives(&limits(15, 25, 35)));
+    assert!(model.recipe_gives(&limits(50, 65, 80)));
+    assert!(!model.recipe_gives(&limits(35, 65, 80)));
+    assert!(!model.recipe_gives(&limits(36, 40, 50)));
+    assert!(!model.recipe_gives(&[("gpu-mux", Value::from(0))]));
+    assert!(!model.recipe_gives(&[("nv-tgp", Value::from(95))]));
+    assert_eq!(
+        model.recipes.expect("default modes")["performance"]["plugged"]["ppt-spl"],
+        80
+    );
+}

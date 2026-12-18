@@ -14,7 +14,7 @@ import { cardwireClient, type GraphicsBackend, GraphicsController, graphicsNotic
 import { detectLaptop, type HardwareApi, hardwareClient, shadowHardware } from "../hardware/index.ts";
 import { idleKeymap, setMachineRules } from "../keymap/keymap-state.ts";
 import type { NotificationStore } from "../notifications/store.ts";
-import { type GraphicsChoice, MODE_LABEL, ModeStore, type PowerSection, type PowerSource, parseRecipes } from "../power/index.ts";
+import { type GraphicsChoice, MODE_LABEL, ModeStore, type PowerSection, type PowerSource, parseRecipeSets, parseRecipes } from "../power/index.ts";
 import type { SettingsStore } from "../settings-app/store.ts";
 import { type ProcessReader, sendSignal, stillHolding } from "../shared/processes/index.ts";
 import type { Battery } from "../system/battery.ts";
@@ -23,6 +23,7 @@ import { powerProfiles, shadowProfiles } from "../system/profiles.ts";
 import type { SystemStore } from "../system/store.ts";
 import { hardwareBus, systemBus } from "../system/system-bus.ts";
 import { ChargeKeeper } from "./lib/charge.ts";
+import { followGames } from "./lib/games.ts";
 import { keyboardLights, laptopKeyRules, machineKeyHandler } from "./lib/hotkeys.ts";
 import { followWake } from "./lib/tuning.ts";
 import type { LaptopAction } from "./menu.ts";
@@ -140,7 +141,7 @@ async function describeMachine(parts: {
   const { hardware, store, modes, charge, compositor } = parts;
   const machine = await hardware.describe().catch(() => null);
   store.setMachine(machine, detectLaptop());
-  modes.setMachine(machine ? { knobs: machine.knobs, recipes: parseRecipes(machine.recipes) } : null);
+  modes.setMachine(machine ? { knobs: machine.knobs, recipes: parseRecipes(machine.recipes), recipeSets: parseRecipeSets(machine.recipeSets) } : null);
   const light = keyboardLight(store.getSnapshot());
   const rules = laptopKeyRules(machine?.hotkeys ?? {}, light !== null);
   setMachineRules(rules);
@@ -230,6 +231,7 @@ export function startLaptop(options: LaptopOptions): Laptop {
 
   const stopPower = followPower({ system, settings, modes, charge, graphics });
   const stopProfiles = followProfiles(profiles, modes);
+  const stopGames = followGames(compositor, settings, modes);
 
   // dashi-hardware: describe, then follow its changes.
   const describe = () => describeMachine({ hardware, store, modes, charge, compositor });
@@ -269,6 +271,7 @@ export function startLaptop(options: LaptopOptions): Laptop {
       stopGpus();
       stopPower();
       stopProfiles();
+      stopGames();
       stopChanged();
       stopCharge();
       system.hardware.setMachineKeys(null);

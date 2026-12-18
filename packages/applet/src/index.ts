@@ -147,6 +147,7 @@ export {
   POWER_PROTOCOL,
   type PowerChoice,
   type PowerMode,
+  type PowerPlan,
   type PowerState,
   parsePowerAsk,
   parsePowerState,

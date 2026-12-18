@@ -81,6 +81,12 @@
       "items": { "type": "string", "enum": ["d3cold-drops"] },
       "uniqueItems": true
     },
+    "recipeSets": {
+      "description": "Optional alternative sets of all three modes. Only the shipped entries are eligible for an ordinary mode change.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]{0,31}$" },
+      "additionalProperties": { "$ref": "#/properties/recipes", "required": ["low-power", "balanced", "performance"] }
+    },
     "recipes": {
       "description": "Each power mode's knob values, plugged in and on battery. Knobs the machine lacks are skipped.",
       "type": "object",

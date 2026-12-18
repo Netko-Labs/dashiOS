@@ -15,7 +15,7 @@ import { Wire } from "./client-wire.ts";
 import type { CommandResult, CommandRow } from "./commands.ts";
 import { CONTROLS_PROTOCOL, type ControlUpdate } from "./controls.ts";
 import { manifestJson } from "./manifest.ts";
-import { POWER_PROTOCOL, type PowerChoice, type PowerState } from "./power.ts";
+import { POWER_PROTOCOL, type PowerChoice, type PowerPlan, type PowerState } from "./power.ts";
 import { type AppletShellMessage, PROTOCOL, parseApplet, parseAppletShellMessage } from "./protocol.ts";
 import { SCREENS_PROTOCOL, ScreenModes } from "./screens.ts";
 import type { ViewMessage, ViewShellMessage } from "./view/wire.ts";
@@ -159,11 +159,11 @@ export class AppletsClient {
   }
 
   /** Ask Dashi for Automatic or a mode, as a pick in Control Center; false when Dashi doesn't offer it here (`powerMode` is null) or lacks that mode. */
-  choosePowerMode(choice: PowerChoice): boolean {
+  choosePowerMode(choice: PowerChoice, plan?: PowerPlan): boolean {
     const power = this.power;
-    if (!this.wire.connected || this.shellProtocol < POWER_PROTOCOL || !power) return false;
+    if (!this.wire.connected || this.shellProtocol < POWER_PROTOCOL || !power || (plan && !power.plan)) return false;
     if (choice !== "automatic" && !power.available.includes(choice)) return false;
-    this.wire.write(`${JSON.stringify({ type: "power", choice })}\n`);
+    this.wire.write(`${JSON.stringify({ type: "power", choice, plan })}\n`);
     return true;
   }
 

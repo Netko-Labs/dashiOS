@@ -1,15 +1,7 @@
 /**
- * One applet process's connection (protocol.ts): its applets become menu bar
- * extras and go when it closes. Version 1 is as it always was. A `hello`
- * first makes it version 2: its manifest is checked against the installed
- * one (a sandboxed applet must say hello, and say what it was installed
- * as), and it may ask for popovers, which the shell places under the item,
- * grants the layer shell for (grants.ts), and closes on a click outside or
- * when another popover or a shell menu opens (popovers.ts).
- * Version 4 adds Dashi's power mode for an applet that asks for
- * `power.mode` (power.ts); version 5, its controls in Control Center
- * (controls.ts).
- *
+ * Each connection owns its applets. A hello must match the installed
+ * manifest. The shell grants popovers, power, commands, screens and
+ * controls by negotiated protocol and permissions (docs/applets.md).
  * A line too long, a flood of messages, or too many refused ones ends the
  * connection; a refused message otherwise leaves its applets as they were.
  */
@@ -174,7 +166,7 @@ export class AppletConnection implements ExtraActions {
       case "dismiss-view":
         return this.command(message);
       case "power":
-        return this.askPower(message.choice);
+        return this.askPower(message.choice, message.plan);
       case "tree":
       case "patch":
       case "push":
@@ -220,13 +212,18 @@ export class AppletConnection implements ExtraActions {
   }
 
   /** An ask for Automatic or a mode: a pick, as in Control Center, when its manifest says `power.mode`. */
-  private askPower(choice: Parameters<AppletPower["choose"]>[0]): void {
+  private askPower(choice: Parameters<AppletPower["choose"]>[0], plan?: Parameters<AppletPower["choose"]>[1]): void {
     if (!mayChoosePower(this.context.installed ?? this.manifest)) return this.refuse("power: add “power.mode” to applet.json’s permissions");
     if (this.taken("power.mode")) return this.refuse(`power: ${TAKEN_BACK}`);
     const power = this.context.power;
     if (!power) return this.refuse("power: this machine has no power modes");
-    const refused = power.choose(choice);
+    if (plan && !this.mayPlan()) return this.refuse("power: a plan also requires hardware.power");
+    const refused = power.choose(choice, plan);
     if (refused !== null) this.refuse(refused);
+  }
+
+  private mayPlan(): boolean {
+    return !this.taken("hardware.power") && !!(this.context.installed ?? this.manifest)?.permissions.some((p) => p.kind === "hardware" && p.scope === "power");
   }
 
   private hello(manifest: Manifest, dev: boolean, protocol: number): void {
@@ -261,7 +258,11 @@ export class AppletConnection implements ExtraActions {
       this.attached.views = this.context.views.attach({ manifest: installed ?? manifest, send: (message) => this.send(message) });
     // The power mode now, and on every change, for an applet that asked for it (an installed one as installed).
     if (this.version >= 4 && this.context.power && mayChoosePower(installed ?? manifest)) {
-      this.attached.stopPower = attachPower(this.context.power, (state) => this.send({ type: "power", ...state }));
+      this.attached.stopPower = attachPower(
+        this.context.power,
+        (state) => this.send({ type: "power", ...state }),
+        () => this.mayPlan(),
+      );
     }
     // The screens' modes, for an applet that reaches the monitors (version 7).
     if (this.version >= 7 && this.context.screens && mayHearScreens(installed ?? manifest))

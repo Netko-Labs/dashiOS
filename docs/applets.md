@@ -238,6 +238,24 @@ state changes (a pick anywhere, the cable, the battery, Fn F5):
 | `why` | What is in effect and why, one line, as Settings shows it, or null with `mode`. |
 | `failed` | The last switch didn't go through everywhere. |
 
+**Automatic and charging.** A shell that can save power plans includes a
+`plan` for an applet with both `power.mode` and `hardware.power`, plus
+`column` (`plugged` or `battery`) once known. Check for `powerMode?.plan`
+before passing a second argument to `choosePowerMode`. It is a partial
+update alongside the choice. Omitted fields stay as they were.
+
+```ts
+client.choosePowerMode("automatic", { automaticPlugged: "balanced", automaticBattery: "low-power", boostGames: true });
+```
+
+The two automatic defaults are power modes. `boostGames` promotes games
+to High Performance on AC. `recipeSet` selects an installed set by key
+or null for the model defaults. `chargeLimit` is 20–100 percent,
+`fullChargeOnce` a boolean, `fullBy` an HH:MM time or null to cancel the
+schedule, and `fullByDays` is `weekdays` or `daily`. Both permissions are
+checked at request time. These settings never carry arbitrary tuning,
+fan curves, graphics switches, or a filesystem path.
+
 An ask for a mode the machine lacks, from an applet without `power.mode`
 (an installed one: as installed), or before the machine's modes are known
 is refused with `error`. Setting `platform-profile` through dashi-hardware

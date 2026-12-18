@@ -1,6 +1,6 @@
 export { chargeTarget, fullChargeDone } from "./battery-health.ts";
 export type { PowerSource } from "./modes/automatic.ts";
-export { parseRecipes } from "./modes/recipes.ts";
+export { parseRecipeSets, parseRecipes } from "./modes/recipes.ts";
 export {
   type BoostChoice,
   CHARGE_LIMIT_MIN,

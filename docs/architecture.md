@@ -305,7 +305,15 @@ changes when the laptop is unplugged, is the shell's.
 - **The graphics card** (`src/graphics/policy.ts`): Automatic uses the
   built-in graphics on battery, so the card sleeps, and the card plugged in.
 - **The power mode** (`src/power/modes/`): one recipe per mode, a column for
-  plugged in and one for battery (`docs/hardware.md`).
+  plugged in and one for battery (`docs/hardware.md`). Optional
+  `power.automaticPlugged` and `power.automaticBattery` choose Automatic's
+  two modes. Below 20% on battery it still picks Low Power. On AC,
+  `power.boostGames` enables High Performance while a Steam game window
+  (`steam_app_<id>`) or a registered GameMode client is present. The
+  shell follows window events and GameMode's client count on the session
+  bus, with no timer or process scan. A manual mode or a keyboard hold
+  wins. `power.recipeSet` can select an alternative shipped by the model.
+  Missing settings and unknown sets retain the model defaults.
 
 Settings › Battery & Power's "On battery" group names what Dashi lowers when
 unplugged, the graphics card and the refresh rate, one row each, with a

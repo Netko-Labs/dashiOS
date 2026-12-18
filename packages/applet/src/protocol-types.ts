@@ -9,7 +9,7 @@ import type { CommandResult, CommandRow } from "./commands.ts";
 import type { ControlAction, ControlUpdate } from "./controls.ts";
 import type { Manifest } from "./manifest.ts";
 import type { AppletMenuRow } from "./menu.ts";
-import type { PowerChoice, PowerState } from "./power.ts";
+import type { PowerChoice, PowerPlan, PowerState } from "./power.ts";
 import type { ScreenMode } from "./screens.ts";
 import type { ViewMessage, ViewShellMessage } from "./view/wire.ts";
 
@@ -66,7 +66,7 @@ export type AppletMessage =
   /** `{"type":"dismiss","seq"}`: the view of run `seq` closed. */
   | { type: "dismiss-view"; seq: number }
   /** Version 4: Automatic or a mode, asked for (`power.mode`). */
-  | { type: "power"; choice: PowerChoice }
+  | { type: "power"; choice: PowerChoice; plan?: PowerPlan }
   /** Version 5: a control's state (`controls`). */
   | ({ type: "control" } & ControlUpdate)
   /** Version 6: a command's view, drawn by the launcher from a tree (view/wire.ts). */

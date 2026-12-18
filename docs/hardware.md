@@ -152,6 +152,20 @@ range). Example:
 }
 ```
 
+An optional `recipeSets` object offers more sets of the same three modes.
+Each key identifies a complete alternative to `recipes`. `Describe` returns
+the sets alongside the default recipes. Older helpers omit them. Like the
+defaults, any tuning values in one `SetMany` must match a single column of
+the installed model for an everyday switch. Applet files can never add
+trusted values.
+
+The GA403WR's opt-in `everyday` set keeps firmware fan control, graphics,
+voltages and clock offsets intact. Its CPU limits are sustained, short and
+peak watts. Quiet on battery uses 15/25/35 with boost off. On AC, Balanced
+uses 35/40/50 and High Performance uses 50/65/80 with boost on. These are
+starting points within the captured ranges. They make no throughput or
+temperature guarantee. The ordinary `recipes` remain the default.
+
 A recipe column holds knobs only. The built-in screen's refresh rate is not a
 recipe's: it follows the power source by itself (Settings › Displays,
 Automatic refresh rate; `docs/architecture.md`, "Screens and the power

@@ -9,6 +9,22 @@
   "hotkeys": { "mode": "KEY_PROG3", "lighting": "KEY_KBDILLUMTOGGLE", "rog": "KEY_PROG1", "micMute": "KEY_MICMUTE" },
   "lighting": { "slash": { "usb": "0b05:19b6" }, "keyboard": { "levels": 3 } },
   "quirks": ["d3cold-drops"],
+  "recipeSets": {
+    "everyday": {
+      "low-power": {
+        "plugged": { "platform-profile": "low-power", "epp": "power", "boost": false, "ppt-spl": 20, "ppt-sppt": 25, "ppt-fppt": 35 },
+        "battery": { "platform-profile": "low-power", "epp": "power", "boost": false, "ppt-spl": 15, "ppt-sppt": 25, "ppt-fppt": 35 }
+      },
+      "balanced": {
+        "plugged": { "platform-profile": "balanced", "epp": "balance_performance", "boost": true, "ppt-spl": 35, "ppt-sppt": 40, "ppt-fppt": 50 },
+        "battery": { "platform-profile": "balanced", "epp": "balance_power", "boost": true, "ppt-spl": 25, "ppt-sppt": 30, "ppt-fppt": 40 }
+      },
+      "performance": {
+        "plugged": { "platform-profile": "performance", "epp": "performance", "boost": true, "ppt-spl": 50, "ppt-sppt": 65, "ppt-fppt": 80 },
+        "battery": { "platform-profile": "balanced", "epp": "balance_performance", "boost": true, "ppt-spl": 35, "ppt-sppt": 40, "ppt-fppt": 50 }
+      }
+    }
+  },
   "recipes": {
     "low-power": {
       "plugged": { "platform-profile": "low-power", "epp": "power", "ppt-spl": 30 },

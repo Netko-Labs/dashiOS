@@ -89,7 +89,7 @@ export function startMachine(needs: MachineNeeds): Machine {
   followSaver();
   services.add("glass and breaths on battery saver", laptop.modes.subscribe(followSaver));
   // An applet's pick of the power mode is the same as one in Control Center.
-  needs.programs.appletPower.connect(laptop.modes);
+  needs.programs.appletPower.connect(laptop.modes, settingsStore);
   const autoRefresh = late.set("autoRefresh", startAutoRefresh(needs));
   // Control Center's tiles step their corners and pages only while Reduce Motion is off (@dashi/ui panel/motion.ts).
   setControlMotion(() => needs.look.state.reduceMotion);

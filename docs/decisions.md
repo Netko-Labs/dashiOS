@@ -15168,3 +15168,16 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   has its own origin and the keyboard can open a menu far from the pointer.
 - **Cost** A pass over the mapped outputs on creation and reposition.
 - **Undo** `unconstrain_popup` in `crates/dashi-comp/src/handlers/xdg_commit.rs`.
+
+### D1715. [power] One Automatic choice across the shell and control applets
+
+- **Decision** The mode store owns the AC, battery and gaming choices.
+  Applets with both power permissions can set these and select a named
+  recipe set. The model ships each alternative's six columns. The helper
+  checks tuning against a single root-owned column as for the original set.
+- **Why** An applet watching the cable and writing its own mode could
+  race the shell, override a keyboard hold or ask for approval at login.
+  A portable file cannot authorize arbitrary tuning.
+- **Cost** Game detection covers GameMode registrations and Steam game
+  window IDs. A title with neither can use a manual mode.
+- **Undo** Clear the four optional power preferences and select Automatic.

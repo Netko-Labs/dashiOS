@@ -38,6 +38,7 @@ export interface Machine {
   quirks: string[];
   /** The model's recipes as sent; power/modes/recipes.ts reads them. */
   recipes: unknown;
+  recipeSets?: unknown;
 }
 
 /** A knob's value: text, a switch or a finite number; anything else reads as no value. */
@@ -96,6 +97,7 @@ export function parseDescribe(json: string): Machine | null {
     keyboardLevels: keyboard !== undefined && keyboard > 0 ? Math.round(keyboard) : backlight?.max !== undefined && backlight.max > 0 ? backlight.max : null,
     quirks: Array.isArray(raw.quirks) ? raw.quirks.filter((quirk): quirk is string => typeof quirk === "string" && quirk.length <= 64) : [],
     recipes: raw.recipes ?? null,
+    ...(isRecord(raw.recipeSets) ? { recipeSets: raw.recipeSets } : {}),
   };
 }
 

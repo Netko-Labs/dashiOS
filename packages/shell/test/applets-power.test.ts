@@ -228,3 +228,20 @@ test("the power mode taken back in Settings › Extensions: refused on the open 
   withheld.set(MANIFEST.id, []);
   expect(withheld.has(MANIFEST.id, "power.mode")).toBe(false);
 });
+
+test("a mode permission alone never permits power plan changes, including after revocation", () => {
+  const { store } = modes();
+  const power = new AppletPower();
+  power.connect(store);
+  const ask = { type: "power", choice: "automatic", plan: { boostGames: true } };
+  const first = harness({ power });
+  first.send({ type: "hello", protocol: 7, manifest: { ...MANIFEST, permissions: ["power.mode"] } });
+  first.send(ask);
+  expect(first.written.at(-1)?.message).toContain("hardware.power");
+  const withheld = new WithheldStore();
+  const second = harness({ power, withheld });
+  second.send({ type: "hello", protocol: 7, manifest: MANIFEST });
+  withheld.set(MANIFEST.id, ["hardware.power"]);
+  second.send(ask);
+  expect(second.written.at(-1)?.message).toContain("hardware.power");
+});

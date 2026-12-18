@@ -30,6 +30,8 @@ pub(crate) struct Model {
     #[serde(default)]
     pub(crate) quirks: Vec<String>,
     pub(crate) recipes: Option<Value>,
+    #[serde(default)]
+    pub(crate) recipe_sets: BTreeMap<String, Value>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -102,11 +104,11 @@ impl Model {
     /// root-owned model database, so a mode switch that writes them writes
     /// only values Dashi chose for this machine.
     pub(crate) fn recipe_gives(&self, values: &[(&str, Value)]) -> bool {
-        let Some(Value::Object(modes)) = &self.recipes else {
-            return false;
-        };
-        modes
-            .values()
+        self.recipes
+            .iter()
+            .chain(self.recipe_sets.values())
+            .filter_map(Value::as_object)
+            .flat_map(|modes| modes.values())
             .filter_map(Value::as_object)
             .flat_map(|columns| columns.values().filter_map(Value::as_object))
             .any(|column| {

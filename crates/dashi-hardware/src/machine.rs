@@ -164,6 +164,7 @@ impl Machine {
             "hotkeys": self.hotkeys(),
             "quirks": self.model.as_ref().map(|m| m.quirks.clone()).unwrap_or_default(),
             "recipes": self.model.as_ref().and_then(|m| m.recipes.clone()),
+            "recipeSets": self.model.as_ref().map(|m| &m.recipe_sets),
         })
     }
 

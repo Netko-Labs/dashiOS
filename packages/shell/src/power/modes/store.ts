@@ -57,6 +57,7 @@ export interface ModeDeps {
 export interface MachineModes {
   knobs: ReadonlyMap<string, Knob>;
   recipes: Recipes;
+  recipeSets?: ReadonlyMap<string, Recipes>;
 }
 
 export class ModeStore {
@@ -69,6 +70,7 @@ export class ModeStore {
   private source: PowerSource | null = null;
   /** A key press holding a mode while Automatic is chosen. */
   private held: Mode | null = null;
+  private gaming = false;
   private applied: string | null = null;
   private applying: Promise<void> | null = null;
   private again = false;
@@ -105,6 +107,17 @@ export class ModeStore {
     this.source = source;
     // The cable switches columns; a key press's hold lasts until then.
     if (cable) this.held = null;
+    this.sync();
+  }
+
+  hasRecipeSet(name: string): boolean {
+    return this.machine?.recipeSets?.has(name) ?? false;
+  }
+
+  /** A Steam game window or a registered GameMode client. A manual choice still wins. */
+  setGaming(active: boolean): void {
+    if (this.gaming === active) return;
+    this.gaming = active;
     this.sync();
   }
 
@@ -175,7 +188,10 @@ export class ModeStore {
   }
 
   private recipeFor(effective: Effective) {
-    return this.machine ? resolveRecipe(this.machine.recipes, effective.mode, effective.column, this.machine.knobs, this.deps.settings()) : null;
+    if (!this.machine) return null;
+    const settings = this.deps.settings();
+    const set = settings.recipeSet ? this.machine.recipeSets?.get(settings.recipeSet) : undefined;
+    return resolveRecipe(set ?? this.machine.recipes, effective.mode, effective.column, this.machine.knobs, settings);
   }
 
   private pressed(mode: Mode): void {
@@ -204,7 +220,7 @@ export class ModeStore {
       this.publish({ available, effective: null });
       return;
     }
-    let effective = effectiveMode(this.snapshot.choice, this.held, this.source);
+    let effective = effectiveMode(this.snapshot.choice, this.held, this.source, this.deps.settings(), this.gaming);
     // A mode the machine lacks (High Performance without a platform profile driver) is the nearest one below.
     if (!available.includes(effective.mode)) effective = { ...effective, mode: available.includes("balanced") ? "balanced" : (available[0] as Mode) };
     this.publish({ available, effective });
