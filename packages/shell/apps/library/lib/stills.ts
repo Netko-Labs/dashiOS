@@ -1,8 +1,9 @@
 /**
  * What Library knows of each film before it is played: one frame for its tile and what it is (how long, whether it
  * can be played here), both from `dashi-play still` (docs/play.md), made the first time a tile asks and kept in
- * Library's cache by the file's path, time and size, so a changed film gets new ones. A page asks only for the tiles
- * it draws, the last asked made first, a few at a time: decoding a frame is work.
+ * Library's cache by the file's path, time and size, so a changed film gets new ones. A film that can't be played
+ * is not kept: that is asked again each time Library starts. A page asks only for the tiles it draws, the last asked
+ * made first, a few at a time: decoding a frame is work.
  */
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -91,7 +92,9 @@ export class Stills {
     if (known !== undefined) return known;
     const { picture, about } = this.files(key);
     const kept = this.needs.exists(about) ? stillOf(this.needs.read(about) ?? "") : null;
-    if (kept) {
+    // "Can't be played here" is true of this computer today, not of the film: a decoder installed since makes it
+    // false, so it is asked again each time Library starts, and never read from the cache.
+    if (kept?.playable) {
       const found = { picture: this.needs.exists(picture) ? picture : null, still: kept };
       this.known.set(key, found);
       return found;
@@ -128,7 +131,7 @@ export class Stills {
     const { picture, about } = this.files(key);
     const still = await this.needs.make(film.path, picture);
     if (!still) return null;
-    this.needs.write(about, `${JSON.stringify(still)}\n`);
+    if (still.playable) this.needs.write(about, `${JSON.stringify(still)}\n`);
     return { picture: still.written && this.needs.exists(picture) ? picture : null, still };
   }
 }

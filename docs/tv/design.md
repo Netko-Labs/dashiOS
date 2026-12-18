@@ -33,7 +33,7 @@ Checked on this Mac mini (j474s, Aurora Fedora Remix 45, kernel 7.3.0-58, 16K pa
 
 | Area | Today | Plan |
 | --- | --- | --- |
-| Video decoding | The decoder accepts H.264, HEVC and VP9, not AV1 | Transcode AV1 on the server, or decode it in software |
+| Video decoding | The hardware decoder accepts H.264, HEVC and VP9, not AV1. Library decodes in software today: H.264, HEVC and VP9 by FFmpeg, AV1 by dav1d (`docs/play.md`, D1730) | The hardware decoder for what it accepts; AV1 stays in software |
 | Picture | HDMI has lit a 1080p screen; 4K60 *to prove* | 4K60 SDR first. Dashi has no HDR path. 4K120 and VRR are experiments |
 | TV power over HDMI (CEC) | **Blocked:** the display firmware is 13.5; the driver turns CEC on at 27 for this port | USB CEC adapter, or a newer Aurora install. The remote's own infrared may be enough (*to prove*) |
 | Sound | HDMI card present; nothing played | Stereo, then 5.1/7.1 PCM once checked. No passthrough, no Atmos |

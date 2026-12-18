@@ -175,9 +175,15 @@ test("a film's frame is made once, a few at a time, and kept with what the film 
   const next = new Stills(needs);
   expect(next.peek(FILMS[0] as Film)).toBeNull();
   expect(next.get(FILMS[0] as Film)?.still.length).toBe(900);
-  expect(next.get(FILMS[1] as Film)?.still.playable).toBe(false);
   expect(made).toHaveLength(4);
+  // But a film that could not be played is asked about again: a decoder may have been installed since.
+  expect(next.get(FILMS[1] as Film)).toBeNull();
+  expect(made).toHaveLength(5);
+  waiting.shift()?.();
+  await settle();
+  expect(next.get(FILMS[1] as Film)?.still.playable).toBe(false);
+  expect(made).toHaveLength(5);
   // A film that changed is another film to it.
   expect(next.get({ ...(FILMS[0] as Film), size: 10 })).toBeNull();
-  expect(made).toHaveLength(5);
+  expect(made).toHaveLength(6);
 });

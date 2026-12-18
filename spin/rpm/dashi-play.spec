@@ -27,9 +27,11 @@ Requires:       gstreamer1-plugins-base
 Requires:       gstreamer1-plugins-good
 Requires:       pipewire-pulseaudio
 # AAC, AC-3 and what else the system's FFmpeg decodes (Fedora's own leaves H.264 and H.265 out); H.264 by
-# Cisco's OpenH264, a binary Fedora carries in its own repository. A film without a decoder says so.
+# Cisco's OpenH264, a binary Fedora carries in its own repository; AV1 by dav1d (the plugin MIT and Apache-2.0,
+# dav1d BSD-2-Clause), which libav's plugin does not give. A film without a decoder says so.
 Recommends:     gstreamer1-plugin-libav
 Recommends:     gstreamer1-plugin-openh264
+Recommends:     gstreamer1-plugin-dav1d
 
 %description
 dashi-play plays one film for the app that shows it (Library, on a TV): it

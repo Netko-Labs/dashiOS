@@ -143,15 +143,20 @@ how "Speed" below was measured.
 
 Whatever the computer's GStreamer decodes; dashi-play names no format. The
 package asks for GStreamer's base and good plugins (Matroska, WebM and MP4;
-VP8 and VP9; Vorbis, Opus, FLAC) and recommends two more:
+VP8 and VP9; Vorbis, Opus, FLAC) and recommends three more:
 `gstreamer1-plugin-libav` (AAC, AC-3, MPEG-4 and what else the system's
-FFmpeg decodes) and `gstreamer1-plugin-openh264` (H.264, by Cisco's binary,
-which Fedora carries in a repository of its own). Fedora's FFmpeg leaves
+FFmpeg decodes), `gstreamer1-plugin-openh264` (H.264, by Cisco's binary,
+which Fedora carries in a repository of its own) and
+`gstreamer1-plugin-dav1d` (AV1, by dav1d: GStreamer's libav plugin gives no
+AV1 decoder, whatever the FFmpeg). Fedora's FFmpeg leaves
 H.264 and H.265 out, so on a plain Fedora H.264 plays through OpenH264 and
 H.265 does not play; with an FFmpeg that has them (`libavcodec-freeworld`,
 which the Mac mini's Aurora carries), both do.
 A film whose picture has no decoder is `unsupported`, with the decoder's
-name; one whose sound has none plays silent, and says so.
+name; one whose sound has none plays silent, and says so. That is true of
+the computer on the day it is asked, so Library keeps a film's frame and
+length but never that it can't be played: it asks `still` again each time
+it starts, and a decoder installed since is found (D1730).
 
 - **Sound** goes to the default output through PulseAudio's protocol
   (`pipewire-pulseaudio`), at the film's own volume: the TV's volume keys are

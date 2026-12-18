@@ -15603,3 +15603,30 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Undo** Take `FilmOnBus` out of `apps/library/main.tsx` (and
   `lib/mpris.ts` with it) for part 1; drop `front` from `pressMedia` and
   `frontApp` from `startSystem` for part 2.
+
+### D1730. [smart-display] AV1 plays by dav1d, and "can't be played here" is asked again each time
+
+- **Date** 2026-12-18, branch `spin/smart-display`. On the Mac mini H.265
+  played (Aurora's FFmpeg has it) and AV1 did not: nothing installed
+  decoded it. And a film Library had once found unplayable would have
+  stayed so after a decoder was installed.
+- **Choice** Two parts:
+  1. **`dashi-play` recommends `gstreamer1-plugin-dav1d`** (Fedora's own
+     repository; the plugin is MIT and Apache-2.0, dav1d BSD-2-Clause), a
+     separate program's plugin like libav's and OpenH264's (D1721).
+  2. **Library does not keep that a film can't be played**
+     (`apps/library/lib/stills.ts`): a frame and a length are kept by the
+     file's path, time and size as before, but `playable: false` is never
+     written and never read from the cache. It is asked again each time
+     Library starts, once.
+- **Why** AV1 is free of the patents that keep H.265 out of Fedora, so the
+  only reason it did not play was a package nobody asked for; GStreamer's
+  libav plugin gives no AV1 decoder whatever the FFmpeg under it, and dav1d
+  is the fast one (720p at 210 pictures a second on the Mac mini's cores).
+  Whether a film plays is a fact about the computer today: kept beside the
+  film's frame it would have outlived the reason.
+- **Cost** One more weak dependency (550 KiB). Each start of Library runs
+  `dashi-play still` again for every unplayable film on the page in sight,
+  a fraction of a second each. H.265 on a plain Fedora still does not play.
+- **Undo** Take the `Recommends` line out of `spin/rpm/dashi-play.spec`;
+  write and read the verdict whatever it says in `stills.ts`.
