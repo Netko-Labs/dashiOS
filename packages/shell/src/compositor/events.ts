@@ -129,6 +129,7 @@ const EVENTS = {
   })),
   snippet: loose({ keyword: str(), window: num() }),
   "held-key": loose({ name: str(), down: bool(), chord: optional(bool()), tap: optional(bool()) }),
+  "desktop-press": loose({ output: str(), x: num(), y: num() }),
 };
 
 /** One event, by its name. */

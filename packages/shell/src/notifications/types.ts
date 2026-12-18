@@ -16,6 +16,9 @@ export interface NotificationAction {
   label: string;
 }
 
+/** A row of a notification's More menu (more-actions.ts): an action, or null for a line. */
+export type MoreRow = NotificationAction | null;
+
 /** What `Notify` carries, cleaned (see parse.ts). */
 export interface NotifyInput {
   appName: string;

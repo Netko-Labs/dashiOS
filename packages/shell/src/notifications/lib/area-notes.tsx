@@ -5,7 +5,7 @@
  */
 
 import { Button, CLOSE, Frosted, GlyphButton, RADIUS, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
-import { Text, View } from "@mirinjs/metal";
+import { type Bounds, Text, View } from "@mirinjs/metal";
 import { useMemo, useState } from "react";
 import { controlFlags, useFlags } from "../../shared/control-center/index.ts";
 import { Btn, Card, COLUMN_WIDTH, type WidgetEnv, Words } from "../../widgets/index.ts";
@@ -68,7 +68,20 @@ export function AreaFoot({ store }: { store: NotificationStore }) {
 }
 
 /** The notifications, by app: at most three groups, then "n more" with the apps it holds. */
-export function AreaNotes({ store, env, now, onClose }: { store: NotificationStore; env: WidgetEnv; now: number; onClose: () => void }) {
+export function AreaNotes({
+  store,
+  env,
+  now,
+  onClose,
+  onActions,
+}: {
+  store: NotificationStore;
+  env: WidgetEnv;
+  now: number;
+  onClose: () => void;
+  /** A note's More (more.tsx): its menu hangs from the button at `button`. */
+  onActions: (id: number, button: Bounds) => void;
+}) {
   const { history, hidePreviews } = useNotifications(store);
   const groups = useMemo(() => groupByApp(history), [history]);
   const [all, setAll] = useState(false);
@@ -97,6 +110,7 @@ export function AreaNotes({ store, env, now, onClose }: { store: NotificationSto
             more={expanded ? 0 : older.length}
             {...(entry.actions.some((action) => action.key === "default") ? { onOpen: () => activate(entry) } : {})}
             onAction={(key) => store.invoke(entry.id, key)}
+            onActions={(button) => onActions(entry.id, button)}
             onReply={(text) => store.reply(entry.id, text)}
             onMore={() => toggle(group.key, true)}
             onDismiss={() => (expanded || older.length === 0 ? store.remove([entry.id]) : clear(group))}
