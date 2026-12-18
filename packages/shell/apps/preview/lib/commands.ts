@@ -10,7 +10,9 @@
 import { homedir } from "node:os";
 import { type ChooserRequest, chooserRequest, findTrashed, putBack, trashFilesDir, trashInfoDir } from "../../../src/shared/files/index.ts";
 import { FORMATS } from "../../../src/shared/files/kinds.ts";
+import { canBeWallpaper, setPhotoWallpaper, settingsPath } from "../../../src/shared/settings/index.ts";
 import type { Clipboard } from "../../kit/index.ts";
+import { searchUrl } from "./content-menu.ts";
 import { EXPORT_FORMATS, type ExportFormat } from "./convert.ts";
 import { type Handler, handlersFor, moveToTrash, openWith, showInFiles } from "./handlers.ts";
 import { MESSAGES } from "./messages.ts";
@@ -198,4 +200,30 @@ export async function print(hooks: CommandHooks, snap: Snapshot, confirm: (print
 
 export function printOn(hooks: CommandHooks, printer: string, pdf: string, title: string): void {
   void printWithCups(pdf, title, printer).then((ok) => ok || hooks.say(`Not printed. ${MESSAGES.printFailed}`));
+}
+
+/** Set as Wallpaper: the open picture becomes the wallpaper, as Settings › Wallpaper's Add a photo makes it, and the notice says so. */
+export function setWallpaper(hooks: CommandHooks, snap: Snapshot, file: string = settingsPath()): void {
+  const { path, name } = snap;
+  if (!path || !canBeWallpaper(path)) return;
+  try {
+    setPhotoWallpaper(path, file);
+    hooks.say(`“${name}” is the wallpaper now.`, "info");
+  } catch {
+    hooks.say(`Couldn’t make “${name}” the wallpaper. ${MESSAGES.settings}`);
+  }
+}
+
+/** Search the Web: the selected words in the browser, on the launcher's own search. */
+export async function searchWeb(text: () => Promise<string>, open: (url: string) => void = openUrl): Promise<void> {
+  const words = (await text()).trim();
+  if (words !== "") open(searchUrl(words));
+}
+
+function openUrl(url: string): void {
+  try {
+    Bun.spawn(Bun.which("gio") ? ["gio", "open", url] : ["xdg-open", url], { stdout: "ignore", stderr: "ignore" });
+  } catch {
+    // Nothing to open it with: the browser isn't there.
+  }
 }

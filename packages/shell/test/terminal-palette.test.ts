@@ -142,6 +142,20 @@ describe("closing a tab that runs something", () => {
     });
     expect(closeCopy({ kind: "window", programs: ["vim", "ssh", "make"], quit: true }).message).toBe("Quitting stops 3 running programs.");
   });
+
+  test("a tab's menu asks before its closing rows or its move stop what runs", () => {
+    expect(closeCopy({ kind: "tabs", ids: [1, 2], programs: ["vim"], which: "others" })).toEqual({
+      title: "Close the other tabs?",
+      message: "Closing them stops “vim”.",
+      confirmLabel: "Close tabs",
+    });
+    expect(closeCopy({ kind: "tabs", ids: [3], programs: [""], which: "right" }).title).toBe("Close the tabs to the right?");
+    expect(closeCopy({ kind: "move", id: 2, program: "make" })).toEqual({
+      title: "Move this tab?",
+      message: "The new window starts a new shell, so moving it stops “make”.",
+      confirmLabel: "Move tab",
+    });
+  });
 });
 
 describe("the Terminal's menus", () => {

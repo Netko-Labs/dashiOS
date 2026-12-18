@@ -33,6 +33,8 @@ export interface GridHandlers {
   clickDay(day: Day, minutes: number | null): void;
   /** A press on an event: its popover. */
   open(occurrence: Occurrence, bounds: Bounds | undefined): void;
+  /** A right click on an event: it is picked, and its menu opens there. */
+  menu(occurrence: Occurrence, at: { x: number; y: number }): void;
   /** A day's name, or its "N more": that day on its own. */
   showDay(day: Day): void;
   pendingTitle(title: string): void;

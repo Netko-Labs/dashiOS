@@ -68,5 +68,6 @@ export {
 } from "./knob-glyphs.ts";
 export type { PaneId, PaneInfo } from "./panes.ts";
 export { isPaneId, Nav, PANES, paneColour, paneGroups, paneTitle, SIDEBAR_PANES } from "./panes.ts";
+export { canBeWallpaper, MAX_PHOTOS, setPhotoWallpaper, withPhoto } from "./wallpaper-photo.ts";
 export { watchSettings } from "./watch.ts";
 export { ensure, prune, updateSettingsFile, writeJsonAtomic } from "./write.ts";

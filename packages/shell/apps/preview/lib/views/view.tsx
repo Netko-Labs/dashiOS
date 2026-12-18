@@ -18,6 +18,7 @@ import { useDocument } from "../document.ts";
 import { useDropArea } from "../drop.ts";
 import { useActions } from "../hooks/use-actions.ts";
 import { useChrome } from "../hooks/use-chrome.ts";
+import { useContentMenu } from "../hooks/use-content-menu.ts";
 import { useKeys } from "../hooks/use-keys.ts";
 import { useNotices } from "../hooks/use-notice.ts";
 import { useToolbar } from "../hooks/use-toolbar.ts";
@@ -105,8 +106,8 @@ export function PreviewWindow({ viewer, clipboard, cacheDir }: { viewer: Viewer;
     actions: commands.actions,
   });
   useAppMenus(menus, run);
-
-  const overlay = windowOverlay({ chrome, snap, page: doc.page, hooks: commands.hooks, moreItems: toolbar.moreItems });
+  const contentMenu = useContentMenu({ snap, doc, chrome, commands, canCopy: board.canWrite });
+  const overlay = windowOverlay({ chrome, snap, page: doc.page, hooks: commands.hooks, moreItems: toolbar.moreItems, contentMenu, goToPage: doc.goToPage });
 
   const drop = useDropArea((path) => {
     chrome.setSheet(null);
@@ -142,6 +143,7 @@ export function PreviewWindow({ viewer, clipboard, cacheDir }: { viewer: Viewer;
           openWithSheet={commands.openWithSheet}
           open={commands.actions.open}
           openRecent={commands.actions.openRecent}
+          onMenu={contentMenu.open}
         />
         {drop.over && <DropTarget />}
       </View>

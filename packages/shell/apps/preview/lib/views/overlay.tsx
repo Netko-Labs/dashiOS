@@ -8,12 +8,14 @@ import type { ReactElement } from "react";
 import { InfoSheet, OpenWithSheet } from "../../../../src/shared/file-browser/file-sheets.tsx";
 import type { ChooserRequest } from "../../../../src/shared/files/index.ts";
 import * as commands from "../commands.ts";
+import type { ContentTarget } from "../content-menu.ts";
 import type { ExportFormat } from "../convert.ts";
 import * as glyphs from "../glyphs.ts";
 import type { Handler } from "../handlers.ts";
 import type { Snapshot } from "../snapshot.ts";
 import { turned } from "../zoom.ts";
 import { FileChooser } from "./chooser.tsx";
+import { GoToPageSheet } from "./go-to-page.tsx";
 import { type ExportChoice, ExportSheet, imageRows, infoRows, pdfRows } from "./sheets.tsx";
 
 /** The sheet up over the window: a question, a form, or Files' chooser (Open, and where an Export goes: R7). */
@@ -24,12 +26,13 @@ export type SheetState =
   | { kind: "export"; formats: ExportFormat[] }
   | { kind: "save"; request: ChooserRequest; choice: ExportChoice }
   | { kind: "print-cups"; printer: string; pdf: string }
+  | { kind: "go-to-page" }
   | null;
 
 /** The window's state the overlay shows (use-chrome.ts holds it; that file imports SheetState from here, so the type is named here). */
 export interface OverlayChrome {
   sheet: SheetState;
-  menu: { x: number; y: number } | null;
+  menu: { x: number; y: number; target?: ContentTarget } | null;
   setSheet(sheet: SheetState): void;
   setMenu(menu: null): void;
 }
@@ -41,6 +44,8 @@ export function windowOverlay({
   page,
   hooks,
   moreItems,
+  contentMenu,
+  goToPage,
 }: {
   chrome: OverlayChrome;
   snap: Snapshot;
@@ -48,9 +53,30 @@ export function windowOverlay({
   page: number;
   hooks: commands.CommandHooks;
   moreItems: MenuEntry[];
+  /** The right-click menus' rows, for what was clicked. */
+  contentMenu: { items: (target: ContentTarget) => MenuEntry[] };
+  goToPage: (page: number) => void;
 }): ReactElement | undefined {
   if (chrome.sheet !== null) {
-    return <PreviewSheet sheet={chrome.sheet} snap={snap} page={page} hooks={hooks} onSheet={chrome.setSheet} onClose={() => chrome.setSheet(null)} />;
+    const close = () => chrome.setSheet(null);
+    if (chrome.sheet.kind === "go-to-page") {
+      const pages = snap.pdf?.pages ?? 1;
+      return (
+        <GoToPageSheet
+          pages={pages}
+          onCancel={close}
+          onGo={(to) => {
+            close();
+            goToPage(to);
+          }}
+        />
+      );
+    }
+    return <PreviewSheet sheet={chrome.sheet} snap={snap} page={page} hooks={hooks} onSheet={chrome.setSheet} onClose={close} />;
+  }
+  if (chrome.menu?.target) {
+    const { x, y, target } = chrome.menu;
+    return <PopupMenu testID="content-menu" x={x} y={y} items={contentMenu.items(target)} onClose={() => chrome.setMenu(null)} />;
   }
   if (chrome.menu) {
     return <PopupMenu testID="more-menu" x={chrome.menu.x} y={chrome.menu.y} anchor="end" items={moreItems} onClose={() => chrome.setMenu(null)} />;
@@ -79,7 +105,7 @@ export function PreviewSheet({
   onSheet,
   onClose,
 }: {
-  sheet: Exclude<SheetState, null>;
+  sheet: Exclude<SheetState, { kind: "go-to-page" } | null>;
   snap: Snapshot;
   /** The PDF's page in view. */
   page: number;

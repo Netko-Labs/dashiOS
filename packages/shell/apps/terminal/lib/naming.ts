@@ -36,7 +36,8 @@ export function commandName(command: string): string {
   return line.length > COMMAND_CHARS ? `${line.slice(0, COMMAND_CHARS - 1)}…` : line;
 }
 
-export function tabName(naming: Naming, home: string | undefined): string {
+export function tabName(naming: Naming, home: string | undefined, given: string | null = null): string {
+  if (given !== null) return given;
   if (naming.command !== null) {
     if (naming.titledByCommand && naming.title) return naming.title;
     const command = commandName(naming.command);
