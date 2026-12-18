@@ -56,6 +56,9 @@ export async function startupModules(): Promise<string[]> {
       format: "esm",
       splitting: true,
       metafile: true,
+      // As the installed shell runs: without this the count follows the machine's NODE_ENV (the cloud's check has none, and counted React's development files).
+      define: { "process.env.NODE_ENV": '"production"' },
+      jsx: { development: false },
       outdir,
       throw: false,
     });
