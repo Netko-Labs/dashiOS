@@ -165,12 +165,12 @@ export class NotesStore {
     return name;
   }
 
-  /** Puts a deleted note back where it was (its folder is made again if it's gone); returns its id. */
-  restore(file: string): string {
+  /** Puts a deleted note back where it was (its folder is made again if it's gone), or in `into`; returns its id. */
+  restore(file: string, into?: string): string {
     const entry = readSidecar(this.root).trash[file];
     const source = this.trashPath(file);
     const from = entry && isNoteId(entry.from) ? splitId(entry.from) : { folder: "", file };
-    const folder = ensureFolder(this.root, from.folder);
+    const folder = ensureFolder(this.root, into ?? from.folder);
     const name = `${uniqueName(from.file.replace(/\.md$/i, ""), this.names(this.dir(folder)), ".md")}.md`;
     moveNoClobber(source, join(this.dir(folder), name));
     this.update((sidecar) => {

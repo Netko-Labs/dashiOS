@@ -3,7 +3,7 @@
  * use for it.
  */
 
-import { type DeletedNote, type Note, serializeNote } from "../../../src/shared/notes/index.ts";
+import { type DeletedNote, type Note, type Orders, serializeNote } from "../../../src/shared/notes/index.ts";
 import type { Selection } from "./format.ts";
 import type { Source } from "./list.ts";
 
@@ -24,6 +24,8 @@ export interface NotesState {
   notes: Note[];
   folders: string[];
   deleted: DeletedNote[];
+  /** Each place's Sort By (the sidecar's). */
+  orders: Orders;
   source: Source;
   query: string;
   /** A note id (or, in Recently Deleted, a file name). */

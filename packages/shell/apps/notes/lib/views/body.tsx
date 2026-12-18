@@ -11,7 +11,8 @@
  */
 
 import { EditableText, SPACE, useColors, useTextSize } from "@dashi/ui";
-import { View } from "@mirinjs/metal";
+import { type FieldMenuInfo, type TextInputHandle, View } from "@mirinjs/metal";
+import type { RefObject } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Lines, revealedLines } from "../blocks.ts";
 import { findMatches } from "../find.ts";
@@ -19,7 +20,7 @@ import type { Selection } from "../format.ts";
 import { formatted } from "../formats.ts";
 import { lookOf, type Pressable } from "../look.ts";
 import { displaySelection, sourceEdit, sourceSelection, sourceStart } from "../offsets.ts";
-import { project } from "../project.ts";
+import { type Projection, project } from "../project.ts";
 import { bodySize } from "../sizes.ts";
 import { PageUnder } from "./page-under.tsx";
 
@@ -38,6 +39,10 @@ export interface PageProps {
   onPress: (span: Pressable, offset: number, modified: boolean) => void;
   onLeave: () => void;
   onMeasured: () => void;
+  /** A right click in the text: the source offset under the pointer (null from a host that doesn't say), where. */
+  onMenu?: (at: number | null, x: number, y: number) => void;
+  /** Receives the field (the text menu's Select All acts on it). */
+  inputRef?: RefObject<TextInputHandle | null>;
 }
 
 /** How long the caret must stay put before its block shows its source: past a click's release, so no words move under a pressed pointer. */
@@ -102,6 +107,21 @@ function outdent(body: string, selection: Selection, onChange: (body: string) =>
   onSelection(edited.selection);
 }
 
+/**
+ * The right click's handlers: the field's says the place in the text (its source); an older host gives the
+ * field's right click to the page around it, without a place. And the field's handle, for the menu's rows.
+ */
+function menuProps({ onMenu, inputRef }: PageProps, pieces: Projection["pieces"]) {
+  if (!onMenu) return { around: {}, field: inputRef ? { ref: inputRef } : {} };
+  return {
+    around: { onContextMenu: (event: { x: number; y: number }) => onMenu(null, event.x, event.y) },
+    field: {
+      ...(inputRef ? { ref: inputRef } : {}),
+      onContextMenu: (event: FieldMenuInfo) => onMenu(sourceStart(pieces, event.offset), event.x, event.y),
+    },
+  };
+}
+
 export function Page(props: PageProps) {
   const { body, selection, query, readOnly, onChange, onSelection, onPress, onLeave, onMeasured } = props;
   const colors = useColors();
@@ -129,9 +149,9 @@ export function Page(props: PageProps) {
   fieldText.current = projection.display;
   const fieldSelection = useRef(shown);
   fieldSelection.current = shown;
-
+  const menus = menuProps(props, projection.pieces);
   return (
-    <View style={{ position: "relative", flexDirection: "column", flexShrink: 0, width: "100%" }}>
+    <View style={{ position: "relative", flexDirection: "column", flexShrink: 0, width: "100%" }} {...menus.around}>
       <PageUnder
         projection={projection}
         lineFactor={lineFactor}
@@ -145,6 +165,7 @@ export function Page(props: PageProps) {
       <EditableText
         key={props.fieldKey}
         testID="body"
+        {...menus.field}
         multiline
         // Tab types a tab in a note's words (a list item takes it as indenting); Shift+Tab outdents (onShiftTab).
         tabBehavior="insert"

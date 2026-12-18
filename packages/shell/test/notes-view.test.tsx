@@ -151,7 +151,7 @@ test("Return in the title hands the keyboard to the body in the host; the list r
 });
 
 test("only the open note's row takes what is typed; a deleted one never does", () => {
-  const row = (id: string, deleted = false): Row => ({ id, title: id, body: "", modified: 0, pinned: false, folder: "", deleted, deletedAt: 0 });
+  const row = (id: string, deleted = false): Row => ({ id, title: id, body: "", modified: 0, created: 0, pinned: false, folder: "", deleted, deletedAt: 0 });
   const rows = [row("a"), row("b"), row("c", true)];
   const draft = { title: "Typed", body: "first line" };
   expect(withDraft(rows, "b", draft).map((each) => each.title)).toEqual(["a", "Typed", "c"]);

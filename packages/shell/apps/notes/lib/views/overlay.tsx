@@ -19,14 +19,16 @@ export function notesOverlay(model: NotesModel, { sheet, menu, closeOverlay }: O
         sheet={sheet}
         onClose={closeOverlay}
         actions={{
-          createFolder: (name) => {
+          // Made from Move to ▸ New Folder…, the note goes into it and the list stays; else the new folder opens.
+          createFolder: (name, move) => {
             const made = model.createFolder(name);
-            if (made !== null) model.setSource({ kind: "folder", name: made });
+            if (made !== null && move !== undefined) model.moveTo(made, move);
+            else if (made !== null) model.setSource({ kind: "folder", name: made });
           },
           renameFolder: (from, to) => model.renameFolder(from, to),
           deleteFolder: (name) => model.deleteFolder(name),
           purge: (id) => model.purge(id),
-          emptyTrash: () => model.emptyTrash(),
+          emptyTrash: (ids) => model.emptyTrash(ids),
         }}
       />
     );

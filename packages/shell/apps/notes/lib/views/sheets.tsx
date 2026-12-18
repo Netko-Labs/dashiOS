@@ -11,11 +11,13 @@ import { untitled } from "../../../../src/shared/notes/index.ts";
 import { FOLDER, FOLDER_PLUS } from "../glyphs.ts";
 
 export type SheetState =
-  | { kind: "new-folder" }
+  /** `move`: the note Move to ▸ New Folder… moves into it once it is made. */
+  | { kind: "new-folder"; move?: string }
   | { kind: "rename-folder"; name: string }
   | { kind: "delete-folder"; name: string; count: number }
   | { kind: "purge"; id: string; title: string }
-  | { kind: "empty-trash"; count: number };
+  /** The notes the question counts, by id: one deleted after it was asked stays. */
+  | { kind: "empty-trash"; ids: readonly string[] };
 
 function NameSheet({
   title,
@@ -55,11 +57,11 @@ function NameSheet({
 }
 
 interface SheetActions {
-  createFolder(name: string): void;
+  createFolder(name: string, move?: string): void;
   renameFolder(from: string, to: string): void;
   deleteFolder(name: string): void;
   purge(id: string): void;
-  emptyTrash(): void;
+  emptyTrash(ids: readonly string[]): void;
 }
 
 /** What becomes of a deleted folder's notes. */
@@ -82,7 +84,7 @@ export function NotesSheet({ sheet, onClose, actions }: { sheet: SheetState; onC
           initial=""
           confirmLabel="Create"
           onCancel={onClose}
-          onSubmit={(name) => done(() => actions.createFolder(name))()}
+          onSubmit={(name) => done(() => actions.createFolder(name, sheet.move))()}
         />
       );
     case "rename-folder":
@@ -126,10 +128,10 @@ export function NotesSheet({ sheet, onClose, actions }: { sheet: SheetState; onC
         <ConfirmSheet
           testID="empty-trash"
           title="Delete all of Recently Deleted?"
-          message={`${sheet.count === 1 ? "1 note goes" : `${sheet.count} notes go`} for good. You can’t undo this.`}
+          message={`${sheet.ids.length === 1 ? "1 note goes" : `${sheet.ids.length} notes go`} for good. You can’t undo this.`}
           confirmLabel="Delete all"
           danger
-          onConfirm={done(actions.emptyTrash)}
+          onConfirm={done(() => actions.emptyTrash(sheet.ids))}
           onCancel={onClose}
         />
       );

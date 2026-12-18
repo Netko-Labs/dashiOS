@@ -4,12 +4,12 @@
  * that takes the keyboard back to the list when one closes.
  */
 
-import type { MenuItem } from "@dashi/ui";
+import type { MenuEntry } from "@dashi/ui";
 import { useState } from "react";
 import type { SheetState } from "../views/sheets.tsx";
 
 /** A menu at a point; "end" hangs it by its right edge (the toolbar's Move, under its button). */
-export type Menu = { x: number; y: number; items: MenuItem[]; anchor?: "start" | "end" };
+export type Menu = { x: number; y: number; items: MenuEntry[]; anchor?: "start" | "end" };
 
 export interface Overlays {
   sheet: SheetState | null;
