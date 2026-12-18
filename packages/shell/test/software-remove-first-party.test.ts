@@ -8,9 +8,8 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type InstalledApplet, isRefusal, readManifest, scanInstalled, writeRecord } from "@dashi/applet";
+import { consentNames, type InstalledApplet, type InstallRecord, isRefusal, readManifest, scanInstalled, writeRecord } from "@dashi/applet";
 import { appletRemovable } from "../apps/software/lib/open-thing.ts";
-import { FIRST_PARTY_SOURCE, firstPartyRecord } from "../src/applets/first-party.ts";
 import { AppletInstaller, InstallError } from "../src/shared/applet-store/installer.ts";
 
 let root = "";
@@ -21,15 +20,16 @@ afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 /** Dashi's Emoji extension, installed as the shell installs it, and the installer Packages uses. */
 function installed(firstParty: boolean): { installer: AppletInstaller; applet: InstalledApplet } {
-  const text = readFileSync(join(FIRST_PARTY_SOURCE, "emoji", "applet.json"), "utf8");
+  const text = readFileSync(join(import.meta.dir, "../extensions/emoji/applet.json"), "utf8");
   const manifest = readManifest(text);
   if (isRefusal(manifest)) throw new Error(manifest.error);
   const dir = join(root, "applets", manifest.id);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "applet.json"), text);
   writeFileSync(join(dir, "main.js"), "");
-  const { firstParty: _dashis, ...theirs } = firstPartyRecord(manifest, "0".repeat(64));
-  writeRecord(dir, firstParty ? firstPartyRecord(manifest, "0".repeat(64)) : theirs);
+  // As the shell records Dashi's own (src/applets/first-party.ts), or as one the person installed by hand.
+  const record: InstallRecord = { version: manifest.version, sha256: "0".repeat(64), authorKey: null, source: "local", consent: consentNames(manifest) };
+  writeRecord(dir, firstParty ? { ...record, firstParty: true } : record);
   const applet = scanInstalled(join(root, "applets")).applets[0];
   if (!applet) throw new Error("not installed");
   const installer = new AppletInstaller({
