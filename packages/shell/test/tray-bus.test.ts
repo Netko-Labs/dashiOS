@@ -6,7 +6,7 @@
  */
 
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ExtrasStore } from "../src/extras/store.ts";
@@ -14,43 +14,23 @@ import type { MenuBarExtra } from "../src/extras/types.ts";
 import { DBusConnection, getNameOwner, type InterfaceSpec, Variant } from "../src/shared/dbus/index.ts";
 import { WATCHER, WATCHER_PATH } from "../src/tray/lib/watcher.ts";
 import { startTray, type Tray } from "../src/tray/start.ts";
+import { type PrivateBus, startPrivateBus } from "./private-bus.ts";
 import { until as eventually, untilValue as until } from "./support/time.ts";
 
-const daemon = Bun.which("dbus-daemon");
 const dir = mkdtempSync(join(tmpdir(), "dashi-tray-bus-"));
-const socket = join(dir, "bus");
-const address = `unix:path=${socket}`;
-let bus: Bun.Subprocess | null = null;
+let bus: PrivateBus | null = null;
 
 beforeAll(async () => {
-  if (!daemon) return;
-  const config = join(dir, "bus.conf");
-  writeFileSync(
-    config,
-    `<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
-<busconfig>
-  <type>session</type>
-  <listen>${address}</listen>
-  <auth>EXTERNAL</auth>
-  <policy context="default">
-    <allow send_destination="*" eavesdrop="true"/>
-    <allow eavesdrop="true"/>
-    <allow own="*"/>
-  </policy>
-</busconfig>
-`,
-  );
-  bus = Bun.spawn([daemon, "--config-file", config, "--nofork", "--print-address"], { stdout: "pipe", stderr: "inherit" });
-  await until(() => existsSync(socket), "the bus socket");
+  bus = await startPrivateBus("dashi-tray");
 });
 
 afterAll(() => {
-  bus?.kill();
+  bus?.stop();
   rmSync(dir, { recursive: true, force: true });
 });
 
 /** A fake tray app: one item at /StatusNotifierItem with a menu at /MenuBar. */
-async function fakeApp() {
+async function fakeApp(address: string) {
   const connection = await DBusConnection.connect({ address });
   const state = { status: "Active", title: "Fake App", activated: [] as number[][], events: [] as [number, string][] };
   const side = 32;
@@ -117,7 +97,7 @@ const registered = async (connection: DBusConnection): Promise<unknown> => {
   return value instanceof Variant ? value.value : value;
 };
 
-describe.skipIf(!daemon)("the tray on a private bus", () => {
+describe.skipIf(!Bun.which("dbus-daemon"))("the tray on a private bus", () => {
   let tray: Tray | null = null;
   const extras = new ExtrasStore();
   const find = (key: string): MenuBarExtra | undefined => extras.getSnapshot().find((extra) => extra.key === key);
@@ -125,9 +105,11 @@ describe.skipIf(!daemon)("the tray on a private bus", () => {
   afterAll(() => tray?.close());
 
   test("serves the watcher and shows a registered item, its menu, and its clicks", async () => {
+    if (!bus) return;
+    const { address } = bus;
     tray = await startTray(extras, { bus: { address }, icons: { roots: [], cacheDir: join(dir, "icons") } });
     expect(tray).not.toBeNull();
-    const app = await fakeApp();
+    const app = await fakeApp(address);
     expect(await getNameOwner(app.connection, `org.kde.StatusNotifierHost-${process.pid}`)).toBeTruthy();
     await register(app.connection, "/StatusNotifierItem");
     expect(await registered(app.connection)).toEqual([`${app.connection.uniqueName}/StatusNotifierItem`]);
@@ -173,10 +155,12 @@ describe.skipIf(!daemon)("the tray on a private bus", () => {
   });
 
   test("a second tray follows the first one's watcher, and takes it over when it goes", async () => {
+    if (!bus) return;
+    const { address } = bus;
     const second = new ExtrasStore();
     const follower = await startTray(second, { bus: { address }, icons: { roots: [], cacheDir: join(dir, "icons-2") } });
     expect(follower).not.toBeNull();
-    const app = await fakeApp();
+    const app = await fakeApp(address);
     await register(app.connection, app.connection.uniqueName);
     await until(() => second.getSnapshot().some((extra) => extra.key === app.key), "the follower to show the item");
     await until(() => find(app.key), "the watcher's own host to show the item");

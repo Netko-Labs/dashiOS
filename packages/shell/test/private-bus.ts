@@ -5,10 +5,9 @@
  * then skips itself).
  */
 
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { until } from "./support/time.ts";
 
 export interface PrivateBus {
   address: string;
@@ -37,13 +36,21 @@ export async function startPrivateBus(prefix: string): Promise<PrivateBus | null
 </busconfig>
 `,
   );
-  const bus = Bun.spawn([daemon, "--config-file", config, "--nofork"], { stdout: "ignore", stderr: "inherit" });
-  await until(() => existsSync(socket), "the bus socket");
-  return {
-    address,
-    stop() {
-      bus.kill();
-      rmSync(dir, { recursive: true, force: true });
-    },
-  };
+  const bus = Bun.spawn([daemon, "--config-file", config, "--nofork", "--print-address"], { stdout: "pipe", stderr: "inherit" });
+  function stop() {
+    bus.kill();
+    rmSync(dir, { recursive: true, force: true });
+  }
+  // bind() creates the socket before listen() can accept clients. Wait for
+  // the daemon to announce its address so the first connection is safe.
+  const ready = bus.stdout.getReader();
+  try {
+    if ((await ready.read()).done) throw new Error("dbus-daemon exited before announcing its address");
+    return { address, stop };
+  } catch (error) {
+    stop();
+    throw error;
+  } finally {
+    ready.releaseLock();
+  }
 }
