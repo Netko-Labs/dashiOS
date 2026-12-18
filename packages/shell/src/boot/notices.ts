@@ -10,6 +10,7 @@ import { startAppearance } from "../appearance/index.ts";
 import { launch, ownApp } from "../apps.ts";
 import { type CalendarService, startCalendar } from "../calendar/index.ts";
 import type { Compositor } from "../compositor/index.ts";
+import { followSoftwareBrightness } from "../display-config/software-brightness.ts";
 import type { DockPrefs } from "../dock/index.ts";
 import { type FileManagerService, filesLaunch, serveFileManager } from "../file-manager.ts";
 import { startNightShift } from "../night-shift.ts";
@@ -134,6 +135,12 @@ export function startSwitches(
   );
   // Night Shift warms the screens when its switch is on (night-shift.ts).
   services.add("night shift", compositor ? startNightShift(compositor, flags) : () => {});
+  if (compositor) {
+    services.add(
+      "software brightness",
+      followSoftwareBrightness(compositor, () => settingsStore.getSnapshot().data.displays, settingsStore.subscribe),
+    );
+  }
   // Dark Mode repaints the shell by itself (theme.ts); apps are told here (appearance/).
   services.add("appearance", startAppearance(flags, { ...look.appearanceDeps, corners: look.gtkCorners }));
   // The compositor's title bars and the windows' depth follow Dark Mode too (the ring, the accent) (IPC `chrome`, `window-style`).

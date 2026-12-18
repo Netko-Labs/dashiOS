@@ -82,6 +82,26 @@ function machine() {
   return { compositor, arranger, displays, rate: () => refreshMhz };
 }
 
+test("Displays offers software brightness only on a built-in display with a usable gamma ramp", async () => {
+  const at = { settings: new SettingsStore(join(dir, "panel.json")), flags: new FlagsStore(null) };
+  for (const [name, gammaSupported, visible] of [
+    ["eDP-1", true, true],
+    ["eDP-1", false, false],
+    ["DP-2", true, false],
+  ] as const) {
+    const data = answer(120_000);
+    const compositor = fakeCompositor(async () => ({ outputs: data.outputs.map((output) => ({ ...output, name, gammaSupported })) }), { on: () => () => {} });
+    const screens = new ScreensStore(compositor, at.settings, machine().arranger);
+    await screens.refresh();
+    const view = await mount(
+      <PaneStoresContext.Provider value={at}>
+        <DisplaysPane screens={screens} settings={at.settings} />
+      </PaneStoresContext.Provider>,
+    );
+    expect(view.has(`software-brightness:${name}`)).toBe(visible);
+  }
+});
+
 test("Displays offers Automatic first on the built-in screen; a rate picked turns it off, Automatic turns it back on", async () => {
   const at = { settings: new SettingsStore(join(dir, "settings.json")), flags: new FlagsStore(null) };
   const pc = machine();

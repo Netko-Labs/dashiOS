@@ -68,7 +68,7 @@ export const SCREENS = {
   ),
   "outputs-config": method("granted", obj({ outputs: list(OutputConfig), primary: optional(str()) }), Done),
   power: method("shell", obj({ on: bool(), reset: optional(bool()), output: optional(str()) }), Done),
-  gamma: method("shell", obj({ red: num(), green: num(), blue: num() }), Done),
+  gamma: method("shell", obj({ red: num(), green: num(), blue: num(), output: optional(str({ min: 1, max: 64 })) }), Done),
   gpus: method(
     "anyone",
     Nothing,

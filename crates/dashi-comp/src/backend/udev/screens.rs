@@ -117,7 +117,9 @@ fn connector_connected(
             )
             .inspect_err(|error| tracing::warn!(name, %error, "the screen could not be set up"))
             .ok()?;
-        apply_gamma(device.manager.device(), crtc, data.gamma);
+        if gamma::apply(device.manager.device(), crtc, data.gamma, None).is_ok() {
+            output.user_data().insert_if_missing(|| GammaRamp);
+        }
         let vrr = scanout
             .with_compositor(|compositor| compositor.vrr_supported(connector.handle()))
             .unwrap_or(smithay::backend::drm::VrrSupport::NotSupported);
@@ -128,6 +130,7 @@ fn connector_connected(
             crtc,
             Screen {
                 output: output.clone(),
+                tint: None,
                 scanout,
                 global,
                 flip: flip::Flip::default(),
@@ -176,28 +179,6 @@ pub(super) fn connector_disconnected(state: &mut Dashi, node: DrmNode, crtc: crt
     state.mirror_output_gone(&screen.output);
     dh.remove_global::<Dashi>(screen.global);
     true
-}
-
-/// Write a CRTC's gamma ramps: linear, scaled per channel.
-pub(super) fn apply_gamma(device: &DrmDevice, crtc: crtc::Handle, tint: Option<[f64; 3]>) {
-    let Ok(info) = device.get_crtc(crtc) else {
-        return;
-    };
-    let length = info.gamma_length() as usize;
-    if length < 2 {
-        return;
-    }
-    let [r, g, b] = tint.unwrap_or([1.0, 1.0, 1.0]);
-    let ramp = |factor: f64| -> Vec<u16> {
-        (0..length)
-            .map(|i| {
-                ((i as f64 / (length - 1) as f64) * 65535.0 * factor.clamp(0.0, 1.0)).round() as u16
-            })
-            .collect()
-    };
-    if let Err(error) = device.set_gamma(crtc, &ramp(r), &ramp(g), &ramp(b)) {
-        tracing::warn!(%error, "setting a screen's gamma");
-    }
 }
 
 fn edid_of(device: &DrmDevice, connector: connector::Handle) -> Option<edid::Identity> {

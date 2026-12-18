@@ -17,6 +17,7 @@ mod fds;
 mod feedback;
 mod flip;
 mod frame;
+mod gamma;
 mod gone;
 mod holds;
 mod imports;
@@ -42,6 +43,7 @@ mod watchdog;
 pub(crate) use controls::power;
 pub(crate) use copy_path::layer as copy_path_layer;
 pub(crate) use frame::wake_screens;
+pub(crate) use gamma::GammaRamp;
 pub(crate) use holds::describe_gpus;
 pub(crate) use imports::import_dmabuf;
 pub(crate) use pace::agent_acted;
@@ -55,7 +57,7 @@ use devices::{
     advertise_formats, device_added, device_removed, is_drawing_gpu, offer_explicit_sync,
 };
 use frame::{frame_finished, render_device, render_screen};
-use screens::{apply_gamma, connector_disconnected, scan_connectors};
+use screens::{connector_disconnected, scan_connectors};
 use state::{Device, Gpus, SCANOUT_FORMATS, Screen, ScreenId, UdevRenderer, with_udev};
 
 // What the modules here share: each takes it with `use super::*`.

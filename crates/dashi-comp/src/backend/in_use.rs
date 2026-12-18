@@ -41,10 +41,16 @@ impl Backend {
         }
     }
 
-    /// `gamma`: the screens' tint (None: none).
-    pub(crate) fn set_gamma(&mut self, tint: Option<[f64; 3]>) {
-        if let Backend::Udev(data) = self {
-            data.set_gamma(tint);
+    /// `gamma`: a tint on all screens or one named output.
+    pub(crate) fn set_gamma(
+        &mut self,
+        name: Option<&str>,
+        tint: Option<[f64; 3]>,
+    ) -> Result<(), String> {
+        match self {
+            Backend::Udev(data) => data.set_gamma(name, tint),
+            _ if name.is_some() => Err("this backend has no gamma ramps".into()),
+            _ => Ok(()),
         }
     }
 

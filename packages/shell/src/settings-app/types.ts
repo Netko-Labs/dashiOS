@@ -188,6 +188,8 @@ export interface ScreenSharingSettings {
 }
 
 export interface DisplaySettings {
+  /** Laptop panel gain in percent. The default leaves the image unchanged. */
+  softwareBrightness?: number;
   /** The scale the person chose; it wins over the one picked from the pixel density. */
   scale?: number;
   /** Variable refresh rate as the person chose it (off when unset). */

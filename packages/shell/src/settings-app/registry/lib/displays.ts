@@ -26,6 +26,15 @@ export const DISPLAY_ROWS = [
     keywords: ["backlight", "dim", "screen brightness"],
     kind: "value",
   },
+  {
+    id: "displays/software-brightness",
+    glyph: SUN,
+    title: "Software brightness",
+    detail: "Dim the picture while keeping the panel brightness steady. Set to 100% to turn off.",
+    keywords: ["oled", "dimming", "flicker", "gamma", "laptop"],
+    kind: "value",
+    stack: true,
+  },
   { id: "displays/resolution", glyph: RESOLUTION, title: "Resolution", keywords: ["screen size", "pixels"], kind: "value", stack: true },
   { id: "displays/refresh-rate", glyph: DISPLAY, title: "Refresh rate", keywords: ["hz", "hertz", "automatic", "battery"], kind: "value", stack: true },
   {

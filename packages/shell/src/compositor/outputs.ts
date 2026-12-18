@@ -32,6 +32,7 @@ const OutputFields = obj(
     serial: withDefault(str(), ""),
     enabled: withDefault(bool(), true),
     lit: optional(bool()),
+    gammaSupported: optional(bool()),
     mirrorOf: map(optional(nullable(str())), (source) => source ?? null),
     primary: withDefault(bool(), false),
     physicalMm: withDefault(obj({ width: num(), height: num() }, LOOSE), { width: 0, height: 0 }),

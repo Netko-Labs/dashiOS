@@ -79,7 +79,7 @@ fn window() -> Value {
 fn output() -> Value {
     json!({
         "name": "eDP-1", "make": "BOE", "model": "NE160QDM", "serial": "", "enabled": true,
-        "lit": true, "mirrorOf": null, "primary": true,
+        "lit": true, "mirrorOf": null, "primary": true, "gammaSupported": true,
         "physicalMm": { "width": 340, "height": 220 }, "scale": 1.75,
         "transform": { "rotation": 0, "flipped": false },
         "mode": { "width": 2560, "height": 1600, "refreshMhz": 165000 },
@@ -120,7 +120,7 @@ fn windows_and_screens(into: &mut BTreeMap<&'static str, Value>) {
     example!(into, "input-region", InputRegion, json!({ "namespace": "dashi.dock", "rects": [{ "x": 400, "y": 0, "width": 660, "height": 72 }] }), Done, none.clone());
     example!(into, "outputs-config", OutputsConfig, json!({ "outputs": [{ "name": "eDP-1", "enabled": true, "position": { "x": 0, "y": 0 }, "mode": { "width": 2560, "height": 1600, "refreshMhz": 165000 }, "transform": { "rotation": 0, "flipped": false }, "scale": 1.75, "vrr": "fullscreen" }], "primary": "eDP-1" }), Done, none.clone());
     example!(into, "power", Power, json!({ "on": false, "output": "eDP-1" }), Done, none.clone());
-    example!(into, "gamma", Gamma, json!({ "red": 1, "green": 0.8, "blue": 0.6 }), Done, none.clone());
+    example!(into, "gamma", Gamma, json!({ "output": "eDP-1", "red": 1, "green": 0.8, "blue": 0.6 }), Done, none.clone());
     example!(into, "gpus", Nothing, none.clone(), Gpus, json!({ "gpus": [{ "card": "card1", "open": true, "draws": true, "kept": false, "screens": ["eDP-1"], "buffers": 0, "answering": true }] }));
     example!(into, "frame-stats", Nothing, none.clone(), FrameStats, json!({ "screens": [{ "output": "HDMI-A-1", "drawnBy": "card1", "shownBy": "card0", "path": "gpu-copy", "refreshMhz": 60000, "vrr": false, "seconds": 10.0, "frames": 598, "late": 2, "missedVblanks": 2, "idle": 3, "failed": 0, "waited": 0, "composeMs": { "mean": 1.25, "max": 4.5 }, "commitMs": { "mean": 0.25, "max": 0.5 }, "gpuMs": { "mean": 3.5, "max": 9.0 }, "flipMs": { "mean": 6.5, "max": 23.5 }, "startMs": 10.0 }] }));
     example!(into, "gpu-keep", GpuKeep, json!({ "card": "card0", "on": true }), Done, none.clone());

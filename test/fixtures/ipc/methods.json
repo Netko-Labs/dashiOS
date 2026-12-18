@@ -290,6 +290,7 @@
     "params": {
       "blue": 0.6,
       "green": 0.8,
+      "output": "eDP-1",
       "red": 1.0
     },
     "reply": {},
@@ -678,6 +679,7 @@
             "x": 0,
             "y": 0
           },
+          "gammaSupported": true,
           "lit": true,
           "make": "BOE",
           "mirrorOf": null,

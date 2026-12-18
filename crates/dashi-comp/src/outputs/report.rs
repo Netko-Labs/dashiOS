@@ -73,6 +73,10 @@ fn describe(state: &Dashi, output: &Output, primary: bool) -> Screen {
     });
     Screen {
         name: output.name(),
+        gamma_supported: output
+            .user_data()
+            .get::<crate::backend::udev::GammaRamp>()
+            .map(|_| true),
         make: properties.make,
         model: properties.model,
         serial: output

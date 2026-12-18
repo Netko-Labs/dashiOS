@@ -22,6 +22,7 @@ import { DeviceStore, useDevices } from "../../../control-center/devices.ts";
 import type { AutoRefresh, RefreshScreen } from "../../../display-config/auto-refresh.ts";
 import { mirrorSource } from "../../../display-config/mirror.ts";
 import { type Mode, type Monitor, rateOf, ratesOf, sizeLabel } from "../../../display-config/monitors.ts";
+import { SOFTWARE_BRIGHTNESS } from "../../../display-config/software-brightness.ts";
 import type { ScreenInfo } from "../../../displays.ts";
 import type { Laptop } from "../../../laptop/start.ts";
 import { Button, Caption, Group } from "../../../shared/cards/index.ts";
@@ -123,6 +124,22 @@ function NightShiftRow() {
   return <Setting id="displays/night-shift" control="night-switch" />;
 }
 
+function SoftwareBrightness({ name, settings }: { name: string; settings: SettingsStore }) {
+  const level = useSettings(settings).data.displays[name]?.softwareBrightness ?? SOFTWARE_BRIGHTNESS.max;
+  return (
+    <Setting id="displays/software-brightness">
+      <Slider
+        testID={`software-brightness:${name}`}
+        value={level}
+        range={SOFTWARE_BRIGHTNESS}
+        glyph={SUN}
+        format={(value) => `${value}%`}
+        onCommit={(value) => settings.setSoftwareBrightness(name, value)}
+      />
+    </Setting>
+  );
+}
+
 /** Mirroring: the other displays show the built-in one (the main one without it), as Control Center's tile does. */
 function MirrorRow({ monitors, store }: { monitors: readonly Monitor[]; store: ScreensStore }) {
   const mirrored = monitors.find((monitor) => monitor.mirrorOf !== undefined);
@@ -191,6 +208,7 @@ export function DisplaysPane({
       {monitor?.mode && (
         <Group testID={`display:${monitor.name}`}>
           {brightness && <Brightness level={brightness.level} onChange={brightness.onChange} />}
+          {monitor.builtIn && monitor.gammaSupported && <SoftwareBrightness name={monitor.name} settings={settings} />}
           {rates > 1 && <RefreshRate monitor={{ ...monitor, mode: monitor.mode }} store={screens} refresh={refresh ?? null} />}
           {screen && <Scale monitor={monitor} screen={screen} store={screens} />}
           <NightShiftRow />

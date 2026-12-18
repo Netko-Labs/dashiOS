@@ -38,9 +38,10 @@
 
 import { existsSync, readFileSync, watch } from "node:fs";
 import { basename, dirname } from "node:path";
-import { UndoStack } from "@dashi/ui";
+import { isBuiltIn, UndoStack } from "@dashi/ui";
 import { isVrrMode, type VrrMode } from "../display-config/monitors.ts";
 import { isRefreshChoice, type RefreshChoice } from "../display-config/refresh-policy.ts";
+import { isSoftwareBrightness, SOFTWARE_BRIGHTNESS } from "../display-config/software-brightness.ts";
 import { ensure, type Fields, isRaw, prune, type Raw, settingsPath, updateSettingsFile } from "../shared/settings/index.ts";
 import { changesPath } from "./lib/changes/file.ts";
 import { ChangeLog, type Change as LoggedChange } from "./lib/changes/log.ts";
@@ -95,6 +96,17 @@ export class SettingsStore {
   /** The scale saved for a screen, if the person chose one. */
   displayScale(name: string): number | undefined {
     return this.snapshot.data.displays[name]?.scale;
+  }
+
+  /** A panel's extra software dimming. 100% removes the override entirely. */
+  setSoftwareBrightness(name: string, level: number): void {
+    if (!isOutputName(name) || !isBuiltIn(name) || !isSoftwareBrightness(level)) throw new TypeError("Invalid built-in display or brightness.");
+    this.update((root) => {
+      const screen = ensure(ensure(root, ["displays"]), [name]);
+      if (level === SOFTWARE_BRIGHTNESS.max) delete screen.softwareBrightness;
+      else screen.softwareBrightness = level;
+      prune(root, ["displays", name]);
+    });
   }
 
   /** Read the file again (it may have been edited); listeners hear only a real change. */

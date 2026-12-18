@@ -42,10 +42,12 @@ pub(crate) struct Power {
     pub output: Option<String>,
 }
 
-/// The Night Shift tint: each channel 0.1 to 1 (kept within).
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+/// Global and per-output tints multiply, each channel between 0.1 and 1.
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Gamma {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub output: Option<String>,
     pub red: Finite,
     pub green: Finite,
     pub blue: Finite,
@@ -108,7 +110,9 @@ pub(crate) fn gamma(state: &mut Dashi, _: &Ask, params: Gamma) -> Result<Done, S
         channel(params.blue),
     ];
     let neutral = tint.iter().all(|c| *c >= 0.999);
-    state.backend.set_gamma((!neutral).then_some(tint));
+    state
+        .backend
+        .set_gamma(params.output.as_deref(), (!neutral).then_some(tint))?;
     Ok(Done {})
 }
 

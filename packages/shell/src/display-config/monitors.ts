@@ -33,6 +33,8 @@ export interface Monitor {
   model: string;
   serial: string;
   builtIn: boolean;
+  /** This connection accepted a gamma ramp. */
+  gammaSupported?: boolean;
   /** Turned on (false: plugged in but off, with no frame or mode). */
   enabled: boolean;
   /** Showing something now. */
@@ -86,6 +88,7 @@ export function monitorsOf(outputs: readonly Output[]): Monitor[] {
         model: output.model,
         serial: output.serial,
         builtIn: isBuiltIn(output.name),
+        ...(output.gammaSupported ? { gammaSupported: true } : {}),
         enabled: output.enabled,
         lit: output.lit,
         primary: output.primary,

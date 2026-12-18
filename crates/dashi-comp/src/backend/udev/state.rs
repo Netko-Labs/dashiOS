@@ -121,6 +121,8 @@ pub(super) struct Device {
 
 pub(super) struct Screen {
     pub(super) output: Output,
+    /// Per-output channel multipliers, independent of the global tint.
+    pub(super) tint: Option<[f64; 3]>,
     pub(super) scanout: Scanout,
     pub(super) global: GlobalId,
     /// A frame queued and its vblank, watched (flip.rs).

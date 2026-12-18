@@ -106,6 +106,7 @@ pub(crate) fn init(
                         screen.planes.clear();
                     });
                 }
+                data.restore_gamma();
                 data.devices.keys().copied().collect::<Vec<_>>()
             })
             .unwrap_or_default();

@@ -21,6 +21,8 @@ pub(crate) struct Output {
     pub serial: String,
     pub enabled: bool,
     pub lit: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gamma_supported: Option<bool>,
     pub mirror_of: Option<String>,
     pub primary: bool,
     pub physical_mm: Extent,

@@ -5,10 +5,12 @@
  */
 
 import { bool, int, list, str } from "@dashi/shape";
+import { isBuiltIn } from "@dashi/ui";
 import { isAnswererChoice, isHarnessId } from "../agents/ask/answerer.ts";
 import { isModelName } from "../agents/ask/local.ts";
 import { isModelChoices } from "../agents/assistant/models.ts";
 import { isVrrMode } from "../display-config/monitors.ts";
+import { isSoftwareBrightness, SOFTWARE_BRIGHTNESS } from "../display-config/software-brightness.ts";
 import { KEEP_AWAKE_FIELDS } from "../keepawake/settings.ts";
 import { isAliasMap, isKeyMap } from "../launcher/person-keys.ts";
 import { isFallbackList, isQuicklinkList } from "../launcher/quicklink-list.ts";
@@ -171,6 +173,9 @@ export function readSettings(raw: unknown): SettingsData {
   for (const [name, entry] of Object.entries(saved)) {
     if (!isOutputName(name) || !isRaw(entry)) continue;
     const display: DisplaySettings = {
+      ...(isBuiltIn(name) && isSoftwareBrightness(entry.softwareBrightness) && entry.softwareBrightness < SOFTWARE_BRIGHTNESS.max
+        ? { softwareBrightness: entry.softwareBrightness }
+        : {}),
       ...(typeof entry.scale === "number" && isScale(entry.scale) ? { scale: entry.scale } : {}),
       ...(isVrrMode(entry.vrr) ? { vrr: entry.vrr } : {}),
       ...(entry.refresh === "fixed" ? { refresh: "fixed" as const } : {}),

@@ -7,20 +7,10 @@ use smithay::{
     reexports::drm::control::crtc,
 };
 
-use super::{ScreenId, UdevData, UdevRenderer, apply_gamma, render_screen, with_udev};
+use super::{ScreenId, UdevData, UdevRenderer, gamma, render_screen, with_udev};
 use crate::{render, state::Dashi};
 
 impl UdevData {
-    /// `gamma`: each screen's ramps scaled by the tint (1, 1, 1 is none).
-    pub(crate) fn set_gamma(&mut self, tint: Option<[f64; 3]>) {
-        self.gamma = tint;
-        for device in self.devices.values() {
-            for crtc in device.screens.keys() {
-                apply_gamma(device.manager.device(), *crtc, tint);
-            }
-        }
-    }
-
     pub(crate) fn set_mode(&mut self, output: &Output, mode: WlMode) -> Result<(), String> {
         let id = *output
             .user_data()
@@ -55,6 +45,9 @@ impl UdevData {
             .map_err(|error| format!("the mode did not take: {error:?}"))?;
         screen.flip.clear();
         screen.planes.clear();
+        if self.gamma.is_some() || screen.tint.is_some() {
+            let _ = gamma::apply(device.manager.device(), id.crtc, self.gamma, screen.tint);
+        }
         Ok(())
     }
 
@@ -70,6 +63,9 @@ impl UdevData {
                 .with_compositor(|compositor| compositor.clear())
         {
             tracing::warn!(%error, "turning a screen off");
+        }
+        if screen.powered {
+            self.restore_gamma();
         }
     }
 
@@ -125,8 +121,8 @@ impl UdevData {
         {
             return Err(format!("no screen named {name}"));
         }
-        if on && let Some(tint) = self.gamma {
-            self.set_gamma(Some(tint));
+        if on {
+            self.restore_gamma();
         }
         Ok(lit)
     }
