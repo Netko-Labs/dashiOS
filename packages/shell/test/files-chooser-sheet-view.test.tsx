@@ -29,7 +29,9 @@ async function tree(element: ReactElement): Promise<(testID: string) => { node: 
   const mounted = render(element, transport);
   await settle();
   const root = JSON.parse(trees.at(-1) ?? "{}") as Node;
-  const ids = new Map(["chooser", "chooser:name-box", "chooser:name", "chooser:name:area", "chooser:footer", "content"].map((testID) => [testID, mounted.nodeId(testID)]));
+  const ids = new Map(
+    ["chooser", "chooser:name-box", "chooser:name", "chooser:name:area", "chooser:footer", "content"].map((testID) => [testID, mounted.nodeId(testID)]),
+  );
   mounted.unmount();
   return (testID: string) => {
     const found = walk(root, null, ids.get(testID));

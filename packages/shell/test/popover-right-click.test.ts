@@ -30,6 +30,9 @@ test("a right click on the popover over the Dock closes the menu and plays the c
   controller.passRightClick("DP-2", 400, 40);
   expect(surfaces.closed).toBe(1);
   expect(played).toEqual([{ x: 400, y: 88 }]);
+  // The Dock opens the next icon's menu: the bar keeps naming the app it named, though the Dock saw no app focused.
+  await controller.openDockMenu(500, [], "Desktop", "DP-2");
+  expect(controller.getSnapshot().appName).toBe("Files");
 });
 
 test("a right click above the Dock, on another screen, or once the Dock is gone only closes the menu", async () => {
