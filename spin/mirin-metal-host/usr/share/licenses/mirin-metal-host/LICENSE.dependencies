@@ -57,7 +57,7 @@ bytes-1.12.1: MIT
 calloop-0.14.3: MIT
 calloop-wayland-source-0.4.1: MIT
 cfg-if-1.0.4: MIT OR Apache-2.0
-chacha20-0.10.1: MIT OR Apache-2.0
+chacha20-0.10.2: MIT OR Apache-2.0
 chrono-0.4.42: MIT OR Apache-2.0
 codespan-reporting-0.13.0: Apache-2.0
 collections-0.1.0: Apache-2.0
@@ -127,7 +127,7 @@ fontdb-0.23.0: MIT
 foreign-types-0.5.0: MIT/Apache-2.0
 foreign-types-macros-0.2.3: MIT/Apache-2.0
 foreign-types-shared-0.3.1: MIT/Apache-2.0
-form_urlencoded-1.2.2: MIT OR Apache-2.0
+form_urlencoded-1.2.3: MIT OR Apache-2.0
 freetype-sys-0.20.1: MIT
 futures-0.3.34: MIT OR Apache-2.0
 futures-channel-0.3.34: MIT OR Apache-2.0
@@ -156,7 +156,7 @@ hashbrown-0.14.5: MIT OR Apache-2.0
 hashbrown-0.15.5: MIT OR Apache-2.0
 hashbrown-0.16.1: MIT OR Apache-2.0
 hashbrown-0.17.1: MIT OR Apache-2.0
-heapless-0.9.2: MIT OR Apache-2.0
+heapless-0.9.4: MIT OR Apache-2.0
 heck-0.5.0: MIT OR Apache-2.0
 hermit-abi-0.5.2: MIT OR Apache-2.0
 hex-0.4.3: MIT OR Apache-2.0
@@ -216,6 +216,7 @@ moxcms-0.8.1: BSD-3-Clause OR Apache-2.0
 naga-30.0.0: MIT OR Apache-2.0
 naga-types-30.0.0: MIT OR Apache-2.0
 ndk-sys-0.6.0+11769913: MIT OR Apache-2.0
+nom-8.0.0: MIT
 num-traits-0.2.19: MIT OR Apache-2.0
 num_cpus-1.17.0: MIT OR Apache-2.0
 objc-sys-0.3.5: MIT
@@ -227,6 +228,7 @@ objc2-core-data-0.2.2: MIT
 objc2-core-foundation-0.3.2: Zlib OR Apache-2.0 OR MIT
 objc2-core-graphics-0.3.2: Zlib OR Apache-2.0 OR MIT
 objc2-core-image-0.2.2: MIT
+objc2-core-text-0.3.2: Zlib OR Apache-2.0 OR MIT
 objc2-core-video-0.3.2: Zlib OR Apache-2.0 OR MIT
 objc2-encode-4.1.0: MIT
 objc2-foundation-0.2.2: MIT
@@ -245,6 +247,7 @@ open-5.3.2: MIT
 option-ext-0.2.0: MPL-2.0
 ordered-float-5.5.0: MIT
 ordered-stream-0.2.0: MIT OR Apache-2.0
+os_pipe-1.2.4: MIT
 parking-2.2.1: Apache-2.0 OR MIT
 parking_lot-0.12.5: MIT OR Apache-2.0
 parking_lot_core-0.9.12: MIT OR Apache-2.0
@@ -253,6 +256,7 @@ pathdiff-0.2.3: MIT/Apache-2.0
 pathfinder_geometry-0.5.1: MIT/Apache-2.0
 pathfinder_simd-0.5.6: MIT OR Apache-2.0
 percent-encoding-2.3.2: MIT OR Apache-2.0
+petgraph-0.8.3: MIT OR Apache-2.0
 phf-0.14.0: MIT
 phf_generator-0.14.0: MIT
 phf_macros-0.14.0: MIT
@@ -284,8 +288,7 @@ proptest-macro-0.6.0: MIT OR Apache-2.0
 pxfm-0.1.25: BSD-3-Clause OR Apache-2.0
 quick-error-1.2.3: MIT/Apache-2.0
 quick-error-2.0.1: MIT/Apache-2.0
-quick-xml-0.37.5: MIT
-quick-xml-0.39.3: MIT
+quick-xml-0.41.0: MIT
 quote-1.0.47: MIT OR Apache-2.0
 r-efi-5.3.0: MIT OR Apache-2.0 OR LGPL-2.1-or-later
 rand-0.10.2: MIT OR Apache-2.0
@@ -316,7 +319,7 @@ roxmltree-0.21.2: MIT OR Apache-2.0
 rustc-demangle-0.1.26: MIT/Apache-2.0
 rustc-hash-1.1.0: Apache-2.0/MIT
 rustc-hash-2.1.3: Apache-2.0 OR MIT
-rustix-1.1.4: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+rustix-1.1.6: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
 rustversion-1.0.22: MIT OR Apache-2.0
 rusty-fork-0.3.1: MIT/Apache-2.0
 rustybuzz-0.20.1: MIT
@@ -329,9 +332,9 @@ scopeguard-1.2.0: MIT OR Apache-2.0
 seahash-4.1.0: MIT
 self_cell-1.2.2: Apache-2.0 OR GPL-2.0-only
 semver-1.0.28: MIT OR Apache-2.0
-serde-1.0.229: MIT OR Apache-2.0
-serde_core-1.0.229: MIT OR Apache-2.0
-serde_derive-1.0.229: MIT OR Apache-2.0
+serde-1.0.230: MIT OR Apache-2.0
+serde_core-1.0.230: MIT OR Apache-2.0
+serde_derive-1.0.230: MIT OR Apache-2.0
 serde_derive_internals-0.29.1: MIT OR Apache-2.0
 serde_json-1.0.157: MIT OR Apache-2.0
 serde_repr-0.1.20: MIT OR Apache-2.0
@@ -347,8 +350,8 @@ slotmap-1.0.7: Zlib
 smallvec-1.16.1: MIT OR Apache-2.0
 smol-2.0.2: Apache-2.0 OR MIT
 smol_str-0.3.6: MIT OR Apache-2.0
-spin-0.10.0: MIT
-spin-0.9.8: MIT
+spin-0.10.1: MIT
+spin-0.9.9: MIT
 spirv-0.4.0+sdk-1.4.341.0: Apache-2.0
 stable_deref_trait-1.2.1: MIT OR Apache-2.0
 static_assertions-1.1.0: MIT OR Apache-2.0
@@ -393,6 +396,7 @@ toml_parser-1.0.4: MIT OR Apache-2.0
 tracing-0.1.44: MIT
 tracing-attributes-0.1.31: MIT
 tracing-core-0.1.36: MIT
+tree_magic_mini-3.2.2: MIT
 ttf-parser-0.25.1: MIT OR Apache-2.0
 uds_windows-1.1.0: MIT
 unarray-0.1.4: MIT OR Apache-2.0
@@ -407,7 +411,7 @@ unicode-segmentation-1.13.3: MIT OR Apache-2.0
 unicode-vo-0.1.0: MIT/Apache-2.0
 unicode-width-0.2.2: MIT OR Apache-2.0
 unicode-xid-0.2.6: MIT OR Apache-2.0
-url-2.5.8: MIT OR Apache-2.0
+url-2.5.9: MIT OR Apache-2.0
 usvg-0.46.0: Apache-2.0 OR MIT
 utf8_iter-1.0.4: Apache-2.0 OR MIT
 uuid-1.18.1: Apache-2.0 OR MIT
@@ -431,7 +435,7 @@ wayland-cursor-0.31.11: MIT
 wayland-protocols-0.32.9: MIT
 wayland-protocols-plasma-0.3.9: MIT
 wayland-protocols-wlr-0.3.9: MIT
-wayland-scanner-0.31.7: MIT
+wayland-scanner-0.31.11: MIT
 wayland-sys-0.31.11: MIT
 web-sys-0.3.106: MIT OR Apache-2.0
 weezl-0.1.10: MIT OR Apache-2.0
@@ -473,6 +477,7 @@ wit-bindgen-rust-0.51.0: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
 wit-bindgen-rust-macro-0.51.0: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
 wit-component-0.244.0: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
 wit-parser-0.244.0: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+wl-clipboard-rs-0.9.5: MIT OR Apache-2.0
 writeable-0.6.4: Unicode-3.0
 x11rb-0.13.2: MIT OR Apache-2.0
 x11rb-protocol-0.13.2: MIT OR Apache-2.0
@@ -491,7 +496,7 @@ zbus-lockstep-0.5.2: MIT
 zbus-lockstep-macros-0.5.2: MIT
 zbus_macros-5.19.0: MIT
 zbus_names-4.3.5: MIT
-zbus_xml-5.1.1: MIT
+zbus_xml-5.2.1: MIT
 zcheapstr-1.2.0: MIT
 zed-font-kit-0.14.1-zed: MIT OR Apache-2.0
 zed-xim-0.4.0-zed: MIT
@@ -512,10 +517,10 @@ zvariant_utils-4.2.0: MIT
 
 # Notices
 
-# These packages carry no license file in their sources; their license is the one named above: accesskit-0.24.1, accesskit-0.25.2, accesskit_consumer-0.38.0, accesskit_macos-0.26.3, accesskit_windows-0.34.0, block2-0.5.1, block2-0.6.2, dispatch2-0.3.1, dwrote-0.11.5, lyon_geom-1.0.19, lyon_path-1.0.19, ndk-sys-0.6.0+11769913, objc-sys-0.3.5, objc2-0.5.2, objc2-0.6.3, objc2-app-kit-0.2.2, objc2-app-kit-0.3.2, objc2-core-data-0.2.2, objc2-core-foundation-0.3.2, objc2-core-graphics-0.3.2, objc2-core-image-0.2.2, objc2-core-video-0.3.2, objc2-encode-4.1.0, objc2-foundation-0.2.2, objc2-foundation-0.3.2, objc2-io-surface-0.3.2, objc2-metal-0.2.2, objc2-metal-0.3.2, objc2-quartz-core-0.2.2, objc2-quartz-core-0.3.2, objc2-security-0.3.2, objc2-uniform-type-identifiers-0.3.2, objc2-user-notifications-0.3.2, pathfinder_geometry-0.5.1, pathfinder_simd-0.5.6, profiling-1.0.17, profiling-procmacros-1.0.17, r-efi-5.3.0, seahash-4.1.0, spirv-0.4.0+sdk-1.4.341.0, svg_fmt-0.4.5, wasip2-1.0.1+wasi-0.2.4, wasip3-0.4.0+wasi-0.3.0-rc-2026-01-06, wasm-encoder-0.244.0, wasm-metadata-0.244.0, wasmparser-0.244.0, winapi-i686-pc-windows-gnu-0.4.0, winapi-x86_64-pc-windows-gnu-0.4.0, wit-component-0.244.0, wit-parser-0.244.0
+# These packages carry no license file in their sources; their license is the one named above: accesskit-0.24.1, accesskit-0.25.2, accesskit_consumer-0.38.0, accesskit_macos-0.26.3, accesskit_windows-0.34.0, block2-0.5.1, block2-0.6.2, dispatch2-0.3.1, dwrote-0.11.5, lyon_geom-1.0.19, lyon_path-1.0.19, ndk-sys-0.6.0+11769913, objc-sys-0.3.5, objc2-0.5.2, objc2-0.6.3, objc2-app-kit-0.2.2, objc2-app-kit-0.3.2, objc2-core-data-0.2.2, objc2-core-foundation-0.3.2, objc2-core-graphics-0.3.2, objc2-core-image-0.2.2, objc2-core-text-0.3.2, objc2-core-video-0.3.2, objc2-encode-4.1.0, objc2-foundation-0.2.2, objc2-foundation-0.3.2, objc2-io-surface-0.3.2, objc2-metal-0.2.2, objc2-metal-0.3.2, objc2-quartz-core-0.2.2, objc2-quartz-core-0.3.2, objc2-security-0.3.2, objc2-uniform-type-identifiers-0.3.2, objc2-user-notifications-0.3.2, pathfinder_geometry-0.5.1, pathfinder_simd-0.5.6, profiling-1.0.17, profiling-procmacros-1.0.17, r-efi-5.3.0, seahash-4.1.0, spirv-0.4.0+sdk-1.4.341.0, svg_fmt-0.4.5, wasip2-1.0.1+wasi-0.2.4, wasip3-0.4.0+wasi-0.3.0-rc-2026-01-06, wasm-encoder-0.244.0, wasm-metadata-0.244.0, wasmparser-0.244.0, winapi-i686-pc-windows-gnu-0.4.0, winapi-x86_64-pc-windows-gnu-0.4.0, wit-component-0.244.0, wit-parser-0.244.0
 
 ==============================================================================
-LICENSE-APACHE: accesskit_atspi_common-0.21.1, accesskit_consumer-0.39.2, accesskit_unix-0.24.1, allocator-api2-0.2.21, anyhow-1.0.104, async-trait-0.1.89, dyn-clone-1.0.20, enumn-0.1.14, inventory-0.3.21, itoa-1.0.18, libc-0.2.186, litrs-1.0.0, mach2-0.6.0, pastey-0.2.3, prettyplease-0.2.37, proc-macro2-1.0.107, quote-1.0.47, ref-cast-1.0.25, ref-cast-impl-1.0.25, rustc-hash-2.1.3, rustversion-1.0.22, semver-1.0.28, serde-1.0.229, serde_core-1.0.229, serde_derive-1.0.229, serde_derive_internals-0.29.1, serde_json-1.0.157, serde_repr-0.1.20, syn-2.0.117, syn-3.0.3, thiserror-1.0.69, thiserror-2.0.21, thiserror-impl-1.0.69, thiserror-impl-2.0.21, unicode-ident-1.0.24
+LICENSE-APACHE: accesskit_atspi_common-0.21.1, accesskit_consumer-0.39.2, accesskit_unix-0.24.1, allocator-api2-0.2.21, anyhow-1.0.104, async-trait-0.1.89, dyn-clone-1.0.20, enumn-0.1.14, inventory-0.3.21, itoa-1.0.18, libc-0.2.186, litrs-1.0.0, mach2-0.6.0, pastey-0.2.3, prettyplease-0.2.37, proc-macro2-1.0.107, quote-1.0.47, ref-cast-1.0.25, ref-cast-impl-1.0.25, rustc-hash-2.1.3, rustversion-1.0.22, semver-1.0.28, serde-1.0.230, serde_core-1.0.230, serde_derive-1.0.230, serde_derive_internals-0.29.1, serde_json-1.0.157, serde_repr-0.1.20, syn-2.0.117, syn-3.0.3, thiserror-1.0.69, thiserror-2.0.21, thiserror-impl-1.0.69, thiserror-impl-2.0.21, unicode-ident-1.0.24
 ==============================================================================
 
                               Apache License
@@ -696,7 +701,7 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
 END OF TERMS AND CONDITIONS
 
 ==============================================================================
-LICENSE-MIT: accesskit_atspi_common-0.21.1, accesskit_consumer-0.39.2, accesskit_unix-0.24.1, adler2-2.0.1, allocator-api2-0.2.21, anyhow-1.0.104, async-channel-2.5.0, async-executor-1.13.3, async-fs-2.2.0, async-io-2.6.0, async-lock-3.4.2, async-net-2.0.0, async-process-2.5.0, async-recursion-1.1.1, async-signal-0.2.13, async-task-4.7.1, async-trait-0.1.89, atomic-waker-1.1.2, blocking-1.6.2, borsh-1.8.1, borsh-derive-1.8.1, concurrent-queue-2.5.0, displaydoc-0.2.5, dyn-clone-1.0.20, endi-1.1.0, enumn-0.1.14, event-listener-5.4.2, event-listener-strategy-0.5.4, fastrand-2.3.0, flume-0.12.0, futures-lite-2.6.1, glow-0.18.0, hermit-abi-0.5.2, inventory-0.3.21, itoa-1.0.18, khronos-egl-6.0.0, leb128fmt-0.1.0, linux-raw-sys-0.12.1, once_cell-1.21.4, ordered-stream-0.2.0, parking-2.2.1, pastey-0.2.3, pathdiff-0.2.3, pin-project-1.1.10, pin-project-internal-1.1.10, pin-project-lite-0.2.19, piper-0.2.4, polling-3.11.0, portable-atomic-1.11.1, portable-atomic-util-0.2.4, prettyplease-0.2.37, proc-macro-crate-3.4.0, proc-macro2-1.0.107, quote-1.0.47, ref-cast-1.0.25, ref-cast-impl-1.0.25, rustc-hash-1.1.0, rustc-hash-2.1.3, rustix-1.1.4, rustversion-1.0.22, semver-1.0.28, serde-1.0.229, serde_core-1.0.229, serde_derive-1.0.229, serde_derive_internals-0.29.1, serde_json-1.0.157, serde_repr-0.1.20, smol-2.0.2, smol_str-0.3.6, syn-2.0.117, syn-3.0.3, thiserror-1.0.69, thiserror-2.0.21, thiserror-impl-1.0.69, thiserror-impl-2.0.21, unicode-ident-1.0.24, waker-fn-1.2.0, wasi-0.11.1+wasi-snapshot-preview1, wit-bindgen-0.46.0, wit-bindgen-0.51.0, wit-bindgen-core-0.51.0, wit-bindgen-rust-0.51.0, wit-bindgen-rust-macro-0.51.0, zbus-lockstep-0.5.2, zbus-lockstep-macros-0.5.2, zed-font-kit-0.14.1-zed, zmij-1.0.23, zvariant_utils-4.2.0
+LICENSE-MIT: accesskit_atspi_common-0.21.1, accesskit_consumer-0.39.2, accesskit_unix-0.24.1, adler2-2.0.1, allocator-api2-0.2.21, anyhow-1.0.104, async-channel-2.5.0, async-executor-1.13.3, async-fs-2.2.0, async-io-2.6.0, async-lock-3.4.2, async-net-2.0.0, async-process-2.5.0, async-recursion-1.1.1, async-signal-0.2.13, async-task-4.7.1, async-trait-0.1.89, atomic-waker-1.1.2, blocking-1.6.2, borsh-1.8.1, borsh-derive-1.8.1, concurrent-queue-2.5.0, displaydoc-0.2.5, dyn-clone-1.0.20, endi-1.1.0, enumn-0.1.14, event-listener-5.4.2, event-listener-strategy-0.5.4, fastrand-2.3.0, flume-0.12.0, futures-lite-2.6.1, glow-0.18.0, hermit-abi-0.5.2, inventory-0.3.21, itoa-1.0.18, khronos-egl-6.0.0, leb128fmt-0.1.0, linux-raw-sys-0.12.1, once_cell-1.21.4, ordered-stream-0.2.0, parking-2.2.1, pastey-0.2.3, pathdiff-0.2.3, pin-project-1.1.10, pin-project-internal-1.1.10, pin-project-lite-0.2.19, piper-0.2.4, polling-3.11.0, portable-atomic-1.11.1, portable-atomic-util-0.2.4, prettyplease-0.2.37, proc-macro-crate-3.4.0, proc-macro2-1.0.107, quote-1.0.47, ref-cast-1.0.25, ref-cast-impl-1.0.25, rustc-hash-1.1.0, rustc-hash-2.1.3, rustix-1.1.6, rustversion-1.0.22, semver-1.0.28, serde-1.0.230, serde_core-1.0.230, serde_derive-1.0.230, serde_derive_internals-0.29.1, serde_json-1.0.157, serde_repr-0.1.20, smol-2.0.2, smol_str-0.3.6, syn-2.0.117, syn-3.0.3, thiserror-1.0.69, thiserror-2.0.21, thiserror-impl-1.0.69, thiserror-impl-2.0.21, unicode-ident-1.0.24, waker-fn-1.2.0, wasi-0.11.1+wasi-snapshot-preview1, wit-bindgen-0.46.0, wit-bindgen-0.51.0, wit-bindgen-core-0.51.0, wit-bindgen-rust-0.51.0, wit-bindgen-rust-macro-0.51.0, zbus-lockstep-0.5.2, zbus-lockstep-macros-0.5.2, zed-font-kit-0.14.1-zed, zmij-1.0.23, zvariant_utils-4.2.0
 ==============================================================================
 
 Permission is hereby granted, free of charge, to any
@@ -756,7 +761,7 @@ LICENSE.chromium: accesskit_atspi_common-0.21.1, accesskit_consumer-0.39.2
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-LICENSE-APACHE: addr2line-0.25.1, ahash-0.8.12, arrayvec-0.7.6, async-channel-2.5.0, async-executor-1.13.3, async-fs-2.2.0, async-io-2.6.0, async-lock-3.4.2, async-net-2.0.0, async-process-2.5.0, async-recursion-1.1.1, async-signal-0.2.13, async-task-4.7.1, atomic-0.5.3, atomic-waker-1.1.2, backtrace-0.3.76, base64-0.22.1, bitflags-1.3.2, bitflags-2.13.1, blocking-1.6.2, bumpalo-3.20.3, cfg-if-1.0.4, concurrent-queue-2.5.0, const-random-0.1.18, const-random-macro-0.1.16, core-foundation-0.10.0, core-foundation-sys-0.8.7, core-graphics-0.24.0, core-graphics-types-0.2.0, core-text-21.0.0, core_detect-1.0.0, crossbeam-deque-0.8.6, crossbeam-epoch-0.9.20, crossbeam-queue-0.3.12, crossbeam-utils-0.8.21, data-url-0.3.2, displaydoc-0.2.5, either-1.15.0, equivalent-1.0.2, errno-0.3.14, euclid-0.22.14, event-listener-5.4.2, event-listener-strategy-0.5.4, fastrand-2.3.0, fixedbitset-0.5.7, flate2-1.1.8, fnv-1.0.7, form_urlencoded-1.2.2, futures-lite-2.6.1, gethostname-1.1.0, gif-0.14.2, gimli-0.32.3, glow-0.18.0, hash32-0.3.1, hashbrown-0.14.5, hashbrown-0.15.5, hashbrown-0.16.1, hashbrown-0.17.1, heapless-0.9.2, heck-0.5.0, hermit-abi-0.5.2, id-arena-2.3.0, idna-1.1.0, idna_adapter-1.2.1, indexmap-2.14.2, itertools-0.14.0, js-sys-0.3.106, khronos-egl-6.0.0, lazy_static-1.5.0, leb128fmt-0.1.0, linux-raw-sys-0.12.1, lock_api-0.4.14, log-0.4.29, num-traits-0.2.19, num_cpus-1.17.0, object-0.37.3, once_cell-1.21.4, ordered-stream-0.2.0, parking-2.2.1, parking_lot-0.12.5, parking_lot_core-0.9.12, percent-encoding-2.3.2, piper-0.2.4, png-0.17.16, png-0.18.0, polling-3.11.0, pollster-0.2.5, pollster-0.4.0, proptest-1.12.0, proptest-macro-0.6.0, rayon-1.11.0, rayon-core-1.13.0, regex-syntax-0.8.11, renderdoc-sys-1.1.0, roxmltree-0.20.0, roxmltree-0.21.2, rustc-demangle-0.1.26, rustc-hash-1.1.0, rustix-1.1.4, rusty-fork-0.3.1, scoped-tls-1.0.1, scopeguard-1.2.0, signal-hook-registry-1.4.6, simplecss-0.2.2, smallvec-1.16.1, smol-2.0.2, smol_str-0.3.6, stable_deref_trait-1.2.1, svgtypes-0.16.1, swash-0.2.6, tempfile-3.27.0, ttf-parser-0.25.1, unicode-bidi-0.3.18, unicode-bidi-mirroring-0.4.0, unicode-ccc-0.4.0, unicode-properties-0.1.3, unicode-segmentation-1.13.3, unicode-vo-0.1.0, unicode-width-0.2.2, unicode-xid-0.2.6, url-2.5.8, uuid-1.18.1, wait-timeout-0.2.1, waker-fn-1.2.0, wasi-0.11.1+wasi-snapshot-preview1, wasm-bindgen-0.2.129, wasm-bindgen-futures-0.4.79, wasm-bindgen-macro-0.2.129, wasm-bindgen-macro-support-0.2.129, wasm-bindgen-shared-0.2.129, web-sys-0.3.106, weezl-0.1.10, wit-bindgen-0.46.0, wit-bindgen-0.51.0, wit-bindgen-core-0.51.0, wit-bindgen-rust-0.51.0, wit-bindgen-rust-macro-0.51.0, yazi-0.2.1, zed-font-kit-0.14.1-zed, zeno-0.3.3
+LICENSE-APACHE: addr2line-0.25.1, ahash-0.8.12, arrayvec-0.7.6, async-channel-2.5.0, async-executor-1.13.3, async-fs-2.2.0, async-io-2.6.0, async-lock-3.4.2, async-net-2.0.0, async-process-2.5.0, async-recursion-1.1.1, async-signal-0.2.13, async-task-4.7.1, atomic-0.5.3, atomic-waker-1.1.2, backtrace-0.3.76, base64-0.22.1, bitflags-1.3.2, bitflags-2.13.1, blocking-1.6.2, bumpalo-3.20.3, cfg-if-1.0.4, concurrent-queue-2.5.0, const-random-0.1.18, const-random-macro-0.1.16, core-foundation-0.10.0, core-foundation-sys-0.8.7, core-graphics-0.24.0, core-graphics-types-0.2.0, core-text-21.0.0, core_detect-1.0.0, crossbeam-deque-0.8.6, crossbeam-epoch-0.9.20, crossbeam-queue-0.3.12, crossbeam-utils-0.8.21, data-url-0.3.2, displaydoc-0.2.5, either-1.15.0, equivalent-1.0.2, errno-0.3.14, euclid-0.22.14, event-listener-5.4.2, event-listener-strategy-0.5.4, fastrand-2.3.0, fixedbitset-0.5.7, flate2-1.1.8, fnv-1.0.7, form_urlencoded-1.2.3, futures-lite-2.6.1, gethostname-1.1.0, gif-0.14.2, gimli-0.32.3, glow-0.18.0, hash32-0.3.1, hashbrown-0.14.5, hashbrown-0.15.5, hashbrown-0.16.1, hashbrown-0.17.1, heapless-0.9.4, heck-0.5.0, hermit-abi-0.5.2, id-arena-2.3.0, idna-1.1.0, idna_adapter-1.2.1, indexmap-2.14.2, itertools-0.14.0, js-sys-0.3.106, khronos-egl-6.0.0, lazy_static-1.5.0, leb128fmt-0.1.0, linux-raw-sys-0.12.1, lock_api-0.4.14, log-0.4.29, num-traits-0.2.19, num_cpus-1.17.0, object-0.37.3, once_cell-1.21.4, ordered-stream-0.2.0, parking-2.2.1, parking_lot-0.12.5, parking_lot_core-0.9.12, percent-encoding-2.3.2, petgraph-0.8.3, piper-0.2.4, png-0.17.16, png-0.18.0, polling-3.11.0, pollster-0.2.5, pollster-0.4.0, proptest-1.12.0, proptest-macro-0.6.0, rayon-1.11.0, rayon-core-1.13.0, regex-syntax-0.8.11, renderdoc-sys-1.1.0, roxmltree-0.20.0, roxmltree-0.21.2, rustc-demangle-0.1.26, rustc-hash-1.1.0, rustix-1.1.6, rusty-fork-0.3.1, scoped-tls-1.0.1, scopeguard-1.2.0, signal-hook-registry-1.4.6, simplecss-0.2.2, smallvec-1.16.1, smol-2.0.2, smol_str-0.3.6, stable_deref_trait-1.2.1, svgtypes-0.16.1, swash-0.2.6, tempfile-3.27.0, ttf-parser-0.25.1, unicode-bidi-0.3.18, unicode-bidi-mirroring-0.4.0, unicode-ccc-0.4.0, unicode-properties-0.1.3, unicode-segmentation-1.13.3, unicode-vo-0.1.0, unicode-width-0.2.2, unicode-xid-0.2.6, url-2.5.9, uuid-1.18.1, wait-timeout-0.2.1, waker-fn-1.2.0, wasi-0.11.1+wasi-snapshot-preview1, wasm-bindgen-0.2.129, wasm-bindgen-futures-0.4.79, wasm-bindgen-macro-0.2.129, wasm-bindgen-macro-support-0.2.129, wasm-bindgen-shared-0.2.129, web-sys-0.3.106, weezl-0.1.10, wit-bindgen-0.46.0, wit-bindgen-0.51.0, wit-bindgen-core-0.51.0, wit-bindgen-rust-0.51.0, wit-bindgen-rust-macro-0.51.0, wl-clipboard-rs-0.9.5, yazi-0.2.1, zed-font-kit-0.14.1-zed, zeno-0.3.3
 ==============================================================================
 
                               Apache License
@@ -3040,7 +3045,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-LICENSE-APACHE: chacha20-0.10.1, cpufeatures-0.3.0
+LICENSE-APACHE: chacha20-0.10.2, cpufeatures-0.3.0
 ==============================================================================
 
                               Apache License
@@ -3246,7 +3251,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==============================================================================
-LICENSE-MIT: chacha20-0.10.1
+LICENSE-MIT: chacha20-0.10.2
 ==============================================================================
 
 Copyright (c) 2019-2026 The RustCrypto Project Developers
@@ -4899,7 +4904,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENSE-MIT: data-url-0.3.2, idna-1.1.0, percent-encoding-2.3.2, url-2.5.8
+LICENSE-MIT: data-url-0.3.2, idna-1.1.0, percent-encoding-2.3.2, url-2.5.9
 ==============================================================================
 
 Copyright (c) 2013-2025 The rust-url developers
@@ -5440,7 +5445,7 @@ express Statement of Purpose.
     this CC0 or use of the Work.
 
 ==============================================================================
-LICENSE-MIT: either-1.15.0, itertools-0.14.0
+LICENSE-MIT: either-1.15.0, itertools-0.14.0, petgraph-0.8.3
 ==============================================================================
 
 Copyright (c) 2015
@@ -6646,7 +6651,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENSE-MIT: form_urlencoded-1.2.2
+LICENSE-MIT: form_urlencoded-1.2.3
 ==============================================================================
 
 Copyright (c) 2013-2016 The rust-url developers
@@ -8001,7 +8006,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENSE-MIT: heapless-0.9.2
+LICENSE-MIT: heapless-0.9.4
 ==============================================================================
 
 Copyright (c) 2017 Jorge Aparicio
@@ -8909,7 +8914,7 @@ is licensed under:
 at your option.
 
 ==============================================================================
-LICENSE-Apache-2.0_WITH_LLVM-exception: linux-raw-sys-0.12.1, rustix-1.1.4, wasi-0.11.1+wasi-snapshot-preview1, wit-bindgen-0.46.0, wit-bindgen-0.51.0, wit-bindgen-core-0.51.0, wit-bindgen-rust-0.51.0, wit-bindgen-rust-macro-0.51.0
+LICENSE-Apache-2.0_WITH_LLVM-exception: linux-raw-sys-0.12.1, rustix-1.1.6, wasi-0.11.1+wasi-snapshot-preview1, wit-bindgen-0.46.0, wit-bindgen-0.51.0, wit-bindgen-core-0.51.0, wit-bindgen-rust-0.51.0, wit-bindgen-rust-macro-0.51.0
 ==============================================================================
 
 
@@ -10079,6 +10084,31 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
+LICENSE: nom-8.0.0
+==============================================================================
+
+Copyright (c) 2014-2019 Geoffroy Couprie
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+==============================================================================
 LICENSE-MIT: num_cpus-1.17.0
 ==============================================================================
 
@@ -10569,6 +10599,30 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
+
+==============================================================================
+LICENSE: os_pipe-1.2.4
+==============================================================================
+
+The MIT License (MIT)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
 
 ==============================================================================
 LICENSE-THIRD-PARTY: parking-2.2.1
@@ -11246,7 +11300,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENSE-MIT.md: quick-xml-0.37.5, quick-xml-0.39.3
+LICENSE-MIT.md: quick-xml-0.41.0
 ==============================================================================
 
 The MIT License (MIT)
@@ -12202,7 +12256,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-COPYRIGHT: rustix-1.1.4
+COPYRIGHT: rustix-1.1.6
 ==============================================================================
 
 Short version for non-lawyers:
@@ -12905,7 +12959,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENSE: spin-0.10.0, spin-0.9.8
+LICENSE: spin-0.10.1, spin-0.9.9
 ==============================================================================
 
 The MIT License (MIT)
@@ -13557,6 +13611,32 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
+LICENSE: tree_magic_mini-3.2.2
+==============================================================================
+
+MIT License
+
+Copyright (c) 2017 Aaron Hancock
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==============================================================================
 LICENSE: uds_windows-1.1.0
 ==============================================================================
 
@@ -13994,7 +14074,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENSE.txt: wayland-backend-0.3.15, wayland-client-0.31.11, wayland-cursor-0.31.11, wayland-protocols-0.32.9, wayland-protocols-plasma-0.3.9, wayland-protocols-wlr-0.3.9, wayland-scanner-0.31.7, wayland-sys-0.31.11
+LICENSE.txt: wayland-backend-0.3.15, wayland-client-0.31.11, wayland-cursor-0.31.11, wayland-protocols-0.32.9, wayland-protocols-plasma-0.3.9, wayland-protocols-wlr-0.3.9, wayland-scanner-0.31.11, wayland-sys-0.31.11
 ==============================================================================
 
 Copyright (c) 2015 Elinor Berger
@@ -14395,6 +14475,36 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+==============================================================================
+LICENSE-MIT: wl-clipboard-rs-0.9.5
+==============================================================================
+
+Copyright (c) 2019 Ivan Molodetskikh
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
 LICENSE-MIT: x11rb-0.13.2, x11rb-protocol-0.13.2
@@ -14835,7 +14945,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENSE: zbus-5.19.0, zbus_macros-5.19.0, zbus_names-4.3.5, zbus_xml-5.1.1, zvariant-5.15.1, zvariant_derive-5.15.1
+LICENSE: zbus-5.19.0, zbus_macros-5.19.0, zbus_names-4.3.5, zbus_xml-5.2.1, zvariant-5.15.1, zvariant_derive-5.15.1
 ==============================================================================
 
 Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
