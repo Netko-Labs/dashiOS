@@ -8,10 +8,11 @@
 import { Embed, Text, useHideWindowControls, useHostProtocol, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import { PROGRESS_BAR, ProgressBar } from "../progress.tsx";
-import { Appearance, CLEAR, loginColors, MOTION, OPACITY, TRUE_BLACK, useTextSize, useType, WEIGHT } from "../theme/index.ts";
+import { Appearance, CLEAR, loginColors, MOTION, TRUE_BLACK, useTextSize, useType, WEIGHT } from "../theme/index.ts";
 import { tvKeyOf } from "./lib/key-of.ts";
 import { TV_TEXT_SIZE, tvPoint } from "./lib/measures.ts";
 import { Ring } from "./lib/ring.tsx";
+import { Shade } from "./lib/shade.tsx";
 import { TvPoints, useTv } from "./lib/unit.tsx";
 import type { TvFilmMenu, TvFilmProps } from "./media-types.ts";
 
@@ -105,18 +106,6 @@ function Shown({ socket, line, lineShown, menu, note, size }: TvFilmProps & { si
         </View>
       </View>
     </View>
-  );
-}
-
-/**
- * What the words over a film stand on: black, with a little of the film through it. A film is any picture, a white
- * one too, so the wallpaper's veil (`ground`) is too thin here.
- */
-function Shade({ radius = 0 }: { radius?: number }): ReactNode {
-  return (
-    <View
-      style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, borderRadius: radius, backgroundColor: TRUE_BLACK.ground, opacity: OPACITY.strong }}
-    />
   );
 }
 

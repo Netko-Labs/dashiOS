@@ -104,6 +104,8 @@ export const MOVEMENT = svg(
   `<circle cx="3.6" cy="8" r="1.7" fill="#000"/>${stroke("M7 5.2a4 4 0 0 1 0 5.6M9.6 3.4a6.6 6.6 0 0 1 0 9.2M12.2 1.8a9.4 9.4 0 0 1 0 12.4", 1.4)}`,
 );
 export const GAUGE = svg(`${stroke("M3.2 12.2a6 6 0 1 1 9.6 0", 1.5)}${stroke("M8 9.4l2.4-3", 1.5)}<circle cx="8" cy="9.4" r="1.2" fill="#000"/>`);
+/** A microphone: Dashi listens (the TV's voice band, tv/voice.tsx). */
+export const MIC = svg(`<rect x="5.7" y="1.6" width="4.6" height="7.8" rx="2.3" fill="#000"/>${stroke("M3.4 7.4a4.6 4.6 0 0 0 9.2 0M8 12v2.4", 1.5)}`);
 /** Two sizes of one letter: text size. */
 export const TEXT_SIZE = svg(`${stroke("M1.6 12.6L5.2 3.4l3.6 9.2M2.9 9.6h4.6", 1.5)}${stroke("M10 12.6l2.2-5.4 2.2 5.4M10.8 10.9h2.8", 1.3)}`);
 /** A disc half filled: contrast. */

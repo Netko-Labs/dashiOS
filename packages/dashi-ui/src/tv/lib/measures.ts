@@ -40,7 +40,15 @@ export const TV = {
   film: { menu: 280, mark: 6 },
   /** A list's row (list.tsx): two lines of words after a bar in the row's own colour. */
   list: { pad: SPACE.s, gap: SPACE.m, bar: 4, radius: RADIUS.inkCardRow },
+  /**
+   * Dashi listening (voice.tsx): the band low on the screen and its least height, the mark at its start and how far
+   * the loudness reaches round it, a working dot, the card over the band and a time's column in it, the home's chip.
+   */
+  voice: { band: 672, height: 64, mark: 40, glyph: 20, loud: 12, dot: 6, card: 460, when: 84, chip: 32 },
 } as const;
+
+/** Between the words of what Dashi says (voice.tsx), of the words' size: a space's width. */
+export const VOICE = { space: 0.28 } as const;
 
 /**
  * The words' size on a TV to begin with: the smallest is 15 points. A person's larger one is kept up to `most`, past

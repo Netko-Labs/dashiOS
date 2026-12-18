@@ -42,3 +42,5 @@ export type {
   TvTypingProps,
 } from "./types.ts";
 export { TvTyping } from "./typing.tsx";
+export { TvVoice } from "./voice.tsx";
+export type { TvVoiceAsk, TvVoiceCard, TvVoicePhase, TvVoiceProps } from "./voice-types.ts";
