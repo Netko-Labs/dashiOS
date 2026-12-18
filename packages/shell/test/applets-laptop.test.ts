@@ -54,9 +54,13 @@ test("laptop requests can only open named settings panes or pick an existing gra
   const parse = (body: object, version = 8) => parseAppletMessage(JSON.stringify({ type: "laptop", ...body }), undefined, version);
   expect(parse({ pane: "keyboard" })).toHaveProperty("pane");
   expect(parse({ graphics: "smart" })).toHaveProperty("graphics");
+  expect(parse({ refresh: "fast" })).toHaveProperty("refresh");
+  expect(parse({ refresh: "battery" }, 7)).toHaveProperty("error");
   expect(parse({ graphics: "smart" }, 7)).toHaveProperty("error");
   for (const body of [
     { pane: "secrets" },
+    { refresh: 165000 },
+    { refresh: "fast", output: "DP-2" },
     { graphics: "ultimate" },
     { graphics: "hybrid", pane: "mouse" },
     { graphics: "integrated", kill: true },

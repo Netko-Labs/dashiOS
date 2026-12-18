@@ -89,9 +89,12 @@ export function startMachine(needs: MachineNeeds): Machine {
   const followSaver = () => followBatterySaver(needs.look, laptop.modes.getSnapshot().effective?.mode === "low-power");
   followSaver();
   services.add("glass and breaths on battery saver", laptop.modes.subscribe(followSaver));
-  // An applet's pick of the power mode is the same as one in Control Center.
-  needs.programs.appletPower.connect(laptop.modes, settingsStore, { graphics: laptop.graphics, open: (pane) => needs.settingsWindows.settingsApp.open(pane) });
   const autoRefresh = late.set("autoRefresh", startAutoRefresh(needs));
+  needs.programs.appletPower.connect(laptop.modes, settingsStore, {
+    graphics: laptop.graphics,
+    panel: autoRefresh,
+    open: (pane) => needs.settingsWindows.settingsApp.open(pane),
+  });
   // Control Center's tiles step their corners and pages only while Reduce Motion is off (@dashi/ui panel/motion.ts).
   setControlMotion(() => needs.look.state.reduceMotion);
   const chargeLimit = (): number | null => {
@@ -106,10 +109,7 @@ export function startMachine(needs: MachineNeeds): Machine {
   return { laptop, autoRefresh, chargeLimit, mirror };
 }
 
-/**
- * Automatic refresh rate: the built-in screen at its top rate plugged in, about 60 Hz on battery
- * (display-config/auto-refresh.ts). Nothing is set while the screens are blanked or the session is locked.
- */
+/** The built-in screen follows power, waiting while the screens are blanked or locked. */
 function startAutoRefresh({ compositor, stores, desktops, look, system, guards, services }: MachineNeeds): AutoRefresh | null {
   const { displays } = desktops;
   const { idle } = look;
@@ -118,6 +118,7 @@ function startAutoRefresh({ compositor, stores, desktops, look, system, guards, 
     ? new AutoRefresh({
         displays,
         choice: (name) => stores.settingsStore.displayRefresh(name),
+        save: (name, choice) => stores.settingsStore.setDisplayRefresh(name, choice),
         ready: () => !screensBlanked && !guards.screenLocked(),
         watch: (listener) => compositor?.on((event) => event.event === "outputs-changed" && listener()) ?? (() => {}),
       })

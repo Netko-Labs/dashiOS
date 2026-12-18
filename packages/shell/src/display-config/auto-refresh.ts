@@ -28,6 +28,7 @@ export const POWER_STEADY_MS = 5000;
 export interface RefreshScreen {
   name: string;
   choice: RefreshChoice;
+  current?: number;
   /** The two rates Automatic moves between; null where it isn't offered. */
   rates: AutoRates | null;
   decision: RefreshDecision;
@@ -44,6 +45,7 @@ export interface AutoRefreshDeps {
   displays: Pick<DisplayManager, "monitors" | "setMode" | "onModeChange">;
   /** The choice saved for a screen (settings.json `displays.<name>.refresh`; absent is Automatic). */
   choice(name: string): RefreshChoice;
+  save?(name: string, choice: RefreshChoice): void;
   /** A mode can be set now: the screens aren't blanked and the session isn't locked. */
   ready(): boolean;
   /** Runs the listener when the screens change (the compositor's `outputs-changed`), so the snapshot stays current. */
@@ -119,6 +121,45 @@ export class AutoRefresh {
     }
   }
 
+  /** A laptop applet can choose only one of the built-in screen's existing
+   * modes at its present size. Manual changes keep the usual confirmation. */
+  panel() {
+    const ready = this.snapshot.screens.filter((screen) => screen.current && screen.rates);
+    const screen = ready.length === 1 ? ready[0] : undefined;
+    if (!screen?.current || !screen.rates || !this.deps.save) return;
+    return {
+      automatic: screen.choice === "automatic",
+      current: screen.current,
+      fast: screen.rates.plugged.refreshMhz,
+      battery: screen.rates.battery.refreshMhz,
+    };
+  }
+
+  async chooseRate(value: "automatic" | "fast" | "battery", allowed: () => boolean): Promise<string | null> {
+    const refused = "Built-in screen refresh is unavailable.";
+    const save = this.deps.save;
+    if (!save || !allowed() || !this.deps.ready()) return refused;
+    const targets = (await this.deps.displays.monitors()).filter((m) => m.builtIn && m.enabled && m.mode && autoRates(m));
+    const target = targets.length === 1 ? targets[0] : undefined;
+    const rates = target && autoRates(target);
+    if (!target?.mode || !rates || !allowed() || !this.deps.ready()) return refused;
+    if (value === "automatic") {
+      this.held.delete(target.name);
+      save(target.name, "automatic");
+      await this.run(true);
+      return null;
+    }
+    const requested = value === "fast" ? rates.plugged : rates.battery;
+    if (requested.refreshMhz !== target.mode.refreshMhz) {
+      const result = await this.deps.displays.setMode(target.name, requested, { confirm: true });
+      if (!result.kept) return result.error ?? null;
+    }
+    if (!allowed()) return refused;
+    save(target.name, "fixed");
+    await this.run(false);
+    return null;
+  }
+
   private powerSettled(plugged: boolean): void {
     // A new power source: whatever was set by hand for the session gives way.
     this.held.clear();
@@ -161,7 +202,13 @@ export class AutoRefresh {
   private screenOf(monitor: Monitor, plugged: boolean): RefreshScreen {
     const choice = this.deps.choice(monitor.name);
     const decision = decideRefresh({ choice, plugged, monitor, held: this.held.has(monitor.name) });
-    return { name: monitor.name, choice, rates: autoRates(monitor), decision };
+    return {
+      name: monitor.name,
+      choice,
+      rates: autoRates(monitor),
+      decision,
+      ...(monitor.enabled && monitor.mode ? { current: monitor.mode.refreshMhz } : {}),
+    };
   }
 
   private publish(screens: readonly RefreshScreen[]): void {

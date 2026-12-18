@@ -103,7 +103,7 @@ export {
   type UnreadableApplet,
   writeRecord,
 } from "./installed.ts";
-export type { GraphicsInfo, LaptopAsk, LaptopPane } from "./laptop.ts";
+export type { GraphicsInfo, LaptopAsk, LaptopPane, PanelInfo } from "./laptop.ts";
 export {
   type Author,
   CATEGORIES,

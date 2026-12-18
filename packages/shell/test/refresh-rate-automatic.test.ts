@@ -93,6 +93,7 @@ function setup(monitors: Monitor[] = [panel(120_000), panel(60_000, { name: "DP-
   const refresh = new AutoRefresh({
     displays,
     choice: (name) => choices.get(name) ?? "automatic",
+    save: (name, choice) => choices.set(name, choice),
     ready: () => ready,
     later: time.later,
   });
@@ -184,4 +185,28 @@ test("nothing is set while the screens are blanked or the session is locked; the
   run.refresh.readyChanged();
   await run.refresh.idle();
   expect(run.rate()).toBe(60_000);
+});
+
+test("laptop shortcuts select panel rates through confirmation without changing other screens", async () => {
+  const run = setup();
+  run.refresh.setPlugged(true);
+  await run.refresh.idle();
+  expect(run.refresh.panel()).toEqual({ automatic: true, current: 120000, fast: 120000, battery: 60000 });
+  expect(await run.refresh.chooseRate("battery", () => true)).toBeNull();
+  expect(run.rate()).toBe(60000);
+  expect(run.refresh.panel()?.automatic).toBe(false);
+  expect(run.displays.sets.map((row) => [row.name, row.by])).toEqual([["eDP-1", "manual"]]);
+  run.setReady(false);
+  expect(await run.refresh.chooseRate("fast", () => true)).toContain("unavailable");
+  run.setReady(true);
+  let allowed = true;
+  const pending = run.refresh.chooseRate("fast", () => allowed);
+  allowed = false;
+  expect(await pending).toContain("unavailable");
+  expect(run.displays.sets).toHaveLength(1);
+  expect(await run.refresh.chooseRate("automatic", () => true)).toBeNull();
+  expect(run.rate()).toBe(120000);
+  expect(run.rate("DP-1")).toBe(60000);
+  expect(run.refresh.panel()?.automatic).toBe(true);
+  run.refresh.close();
 });

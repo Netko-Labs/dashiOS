@@ -1,9 +1,11 @@
 /** The applet never gets process names, PIDs, card IDs or a way to quit apps. */
 import type { GraphicsInfo, LaptopAsk, LaptopPane } from "@dashi/applet";
+import type { AutoRefresh } from "../../display-config/index.ts";
 import type { GraphicsController } from "../../graphics/index.ts";
 
 interface Controls {
   graphics: Pick<GraphicsController, "getSnapshot" | "subscribe" | "choose" | "refresh">;
+  panel?: Pick<AutoRefresh, "chooseRate" | "panel" | "subscribe"> | null;
   open(pane: LaptopPane): void;
 }
 export class LaptopActions {
@@ -13,9 +15,17 @@ export class LaptopActions {
   connect(controls: Controls | null, tell: () => void): void {
     this.stop?.();
     this.controls = controls;
-    this.stop = controls?.graphics.subscribe(tell) ?? null;
+    const gpu = controls?.graphics.subscribe(tell);
+    const panel = controls?.panel?.subscribe(tell);
+    this.stop = () => {
+      gpu?.();
+      panel?.();
+    };
   }
 
+  panel() {
+    return this.controls?.panel?.panel();
+  }
   info(): GraphicsInfo | undefined {
     const state = this.controls?.graphics.getSnapshot();
     if (!state?.hasCard) return;
@@ -36,6 +46,8 @@ export class LaptopActions {
       controls.open(ask.pane);
       return null;
     }
+    if ("refresh" in ask)
+      return controls.panel?.chooseRate(ask.refresh, () => allowed() && this.controls === controls) ?? "Built-in screen refresh is unavailable.";
     if (ask.graphics === "integrated") await controls.graphics.refresh();
     const card = this.info();
     if (!allowed() || controls !== this.controls || !card?.switchable) return "Graphics switching is unavailable.";

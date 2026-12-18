@@ -17,7 +17,7 @@
 
 import { bool, type Infer, int, literal, maybe, nullable, obj, optional, str } from "@dashi/shape";
 import { isRefusal, type Refusal, record, refuse } from "@dashi/shape/kit";
-import { type GraphicsInfo, graphicsInfo } from "./laptop.ts";
+import { type GraphicsInfo, graphicsInfo, type PanelInfo, panelInfo } from "./laptop.ts";
 
 /** The protocol that brings it. */
 export const POWER_PROTOCOL = 4;
@@ -65,6 +65,7 @@ export interface PowerState {
   /** Null until the current recipe settles, then a new number after each successful write. */
   recipeRevision?: number | null;
   graphics?: GraphicsInfo;
+  panel?: PanelInfo;
 }
 
 /** Characters in `why`. */
@@ -94,6 +95,8 @@ export function parsePowerState(fields: Record<string, unknown>): PowerState | n
   if (fields.column === "plugged" || fields.column === "battery") state.column = fields.column;
   const graphics = graphicsInfo(fields.graphics);
   if (graphics) state.graphics = graphics;
+  const panel = panelInfo(fields.panel);
+  if (panel) state.panel = panel;
   const revision = fields.recipeRevision;
   if (revision === null || (typeof revision === "number" && Number.isSafeInteger(revision) && revision > 0)) state.recipeRevision = revision;
   return state;

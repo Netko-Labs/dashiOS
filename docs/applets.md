@@ -442,6 +442,13 @@ message requests a direct choice through Dashi's graphics controller.
 Integrated requires a fresh scan with no display or app on the card.
 Firmware switches and graphics modes cannot ride along with a profile.
 
+The same grants allow `{type:"laptop",refresh:"automatic"|"fast"|"battery"}`.
+The optional `panel` summary contains `automatic` and `current`, `fast` and
+`battery` in millihertz. This control needs a single enabled built-in
+screen offering both rates at its current size. Manual changes use the
+display manager's keep or revert confirmation and are saved only when
+kept. The message accepts no connector, resolution or arbitrary rate.
+
 ## applet.json
 
 The manifest says who an applet is, when it applies, and what it may touch.

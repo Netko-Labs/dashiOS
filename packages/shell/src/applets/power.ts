@@ -90,6 +90,8 @@ export class AppletPower {
       };
       const graphics = tuning ? this.laptop.info() : null;
       if (graphics) state.graphics = graphics;
+      const panel = tuning ? this.laptop.panel() : null;
+      if (panel) state.panel = panel;
       if (snapshot.recipeRevision !== undefined) state.recipeRevision = snapshot.recipeRevision;
       if (snapshot.effective) state.column = snapshot.effective.column;
     }
