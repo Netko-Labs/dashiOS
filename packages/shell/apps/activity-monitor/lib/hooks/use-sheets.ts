@@ -53,6 +53,13 @@ export function useSheets(input: SheetsInput): Sheets {
   const stillTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => () => void (stillTimer.current && clearTimeout(stillTimer.current)), []);
+  // A line's menu whose process ended: no menu is drawn for it, so it goes, and gives the keys back (it blocked them unseen).
+  const orphaned = menu?.kind === "context" && selectedLine === null;
+  useEffect(() => {
+    if (!orphaned) return;
+    setMenu(null);
+    giveBack();
+  }, [orphaned, giveBack]);
 
   const closeSheet = (): void => {
     setSheet(null);

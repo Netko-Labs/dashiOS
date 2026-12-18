@@ -84,6 +84,8 @@ async function mount() {
   return {
     root,
     node,
+    processes,
+    monitor,
     has: (testID: string): boolean => Boolean(root.nodeId(testID)),
     press: (testID: string) => emit({ type: "press", nodeId: node(testID) }),
     emitRaw: emit,
@@ -165,5 +167,20 @@ test("in a narrow, short window search is a glyph that opens the field in the ta
   await view.emitRaw({ type: "key", nodeId: view.node("search"), value: "Escape" });
   expect(view.has("search")).toBe(false);
   expect(view.has("tabs")).toBe(true);
+  view.root.unmount();
+});
+
+test("a process that ends under its menu takes the menu with it, and the list's keys work again", async () => {
+  const view = await mount();
+  await view.emitContextMenu("processes:row:pid:20");
+  expect(view.has("line-menu")).toBe(true);
+  view.processes.splice(view.processes.findIndex((each) => each.pid === 20), 1);
+  await view.monitor.refresh();
+  await settle();
+  expect(view.has("line-menu")).toBe(false);
+  // Nothing is left blocking the keys: ↓ picks a line, Return inspects it.
+  await view.key("list-keys", "down");
+  await view.key("list-keys", "enter");
+  expect(view.has("inspect-sheet")).toBe(true);
   view.root.unmount();
 });
