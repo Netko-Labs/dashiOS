@@ -1,8 +1,4 @@
-/**
- * The machine and the menu bar's menus (main.tsx): the laptop's power modes and
- * graphics card, the refresh rate on battery, mirroring, the apps' sound, and
- * the menus, Control Center and the battery panel that show them.
- */
+/** Connect laptop, display and audio services to the menu bar, Control Center and the battery panel. */
 
 import { setControlMotion } from "@dashi/ui";
 import type { Compositor } from "../compositor/index.ts";
@@ -103,7 +99,6 @@ export function startMachine(needs: MachineNeeds): Machine {
     const target = chargeTarget(settingsStore.getSnapshot().data.power, new Date()).percent;
     return target !== null && target < 100 ? target : null;
   };
-  // Mirroring the screens: Control Center's tile (display-config/mirror.ts).
   const mirror = compositor ? new MirrorStore(compositor) : null;
   const stopMirror = mirror?.start();
   services.add("mirroring", () => stopMirror?.());
@@ -188,7 +183,7 @@ export function startBarMenus(needs: MenusNeeds): BarMenus {
   const { compositor, apps, stores, system, catalog, programs, machine, services, late } = needs;
   const { dockPrefs } = stores;
   const { laptop } = machine;
-  // The apps' sound: one pw-dump --monitor for Control Center, Settings, the mic and agents (sound/apps/); a development run only reads.
+  // Control Center, Settings, the microphone indicator and agents share one audio monitor.
   const mixer = startAppMixer({
     compositor,
     apps,
