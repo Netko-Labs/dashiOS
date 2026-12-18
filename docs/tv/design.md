@@ -287,6 +287,7 @@ TV's `dashi-voice` (`listen` with `"microphone": "remote"`; D1731). The TV's she
 - **Every phase ends:** nothing heard is "I didn't catch that"; no listening models, no remote's microphone, or the
   service gone, a sentence on the band. Held more than a minute, it is let go of; no words 10 s after letting go, the
   band gives up.
+- **Not while locked:** Siri does nothing on the lock screen, so the lock keeps the calendar and the apps behind it.
 - **Dashi's voice** (the `speak` set) is fetched only when the person says so: the first answer of a session without
   it is shown, not said, and offers it ("Get Dashi's Voice", "Not Now") on a surface that takes the keys.
 

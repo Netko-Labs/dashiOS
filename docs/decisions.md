@@ -15697,7 +15697,9 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   band never hangs. The band is a surface that takes no key. Dashi's voice
   (the `speak` set, 335 MB) is fetched only when the person says so: the
   first answer of a session without it is shown, not said, and offers it on a
-  surface that takes the keys ("Get Dashi's Voice", "Not Now").
+  surface that takes the keys ("Get Dashi's Voice", "Not Now"). Siri does
+  nothing while the TV is locked: the lock keeps the calendar and the apps
+  behind it (unlocking is the PIN's, docs/signin.md).
 - **Why** One button, held, is how a remote talks; a band low on the screen
   leaves what is playing in sight. Rules first, because what a TV is asked
   most (open, play, pause, the time) needs no model and no network, and an

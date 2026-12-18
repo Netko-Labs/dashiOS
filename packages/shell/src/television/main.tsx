@@ -187,6 +187,7 @@ void import("./lib/voice/start.ts")
       installed: installedApp,
       key: (name) => system.hardware.run(name),
       media: hub.media,
+      locked: guards.screenLocked,
     });
     services.add("voice", stop);
   })

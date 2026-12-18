@@ -43,6 +43,8 @@ export interface TvVoiceNeeds {
   /** The remote's own keys (system/keys.ts). */
   key: (name: string) => Promise<boolean>;
   media: Pick<MediaSource, "getSnapshot">;
+  /** Whether the TV is locked: Siri does nothing then, so the lock keeps the calendar and the apps behind it. */
+  locked: () => boolean;
   /** What an agent makes of a wish Dashi can't do by rule (part 2). */
   agent?: (text: string) => Promise<Outcome>;
 }
@@ -96,14 +98,15 @@ export function startTvVoice(needs: TvVoiceNeeds): () => void {
     screen: needs.screen,
     installed: needs.installed,
     dim: () => !filmInFront(needs),
-    shown: needs.television.listening,
+    shown: (up) => needs.television.listening(up),
     ask: needs.television.ask,
   });
   needs.compositor.heldKeys({ keys: [{ name: SIRI, code: SIRI_CODE }] }).catch((error) => console.error("dashi-shell: dashi-comp refused Siri's key:", error));
   const stopKeys = needs.compositor.on((event) => {
     if (event.event !== "held-key" || event.name !== SIRI) return;
-    if (event.down) flow.press();
-    else flow.release();
+    if (event.down) {
+      if (!needs.locked()) flow.press();
+    } else flow.release();
   });
   return () => {
     stopKeys();
