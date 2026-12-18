@@ -38,6 +38,10 @@ export interface PowerSection {
   automaticPlugged?: Mode;
   automaticBattery?: Mode;
   boostGames?: boolean;
+  /** Only for games deliberately launched with dashi-game. */
+  gameOverlay?: "off" | "shown" | "hidden";
+  gameOverlayPosition?: "top-left" | "top-right" | "bottom-left" | "bottom-right";
+  gameFpsLimit?: number;
   keyboardIdlePlugged?: number;
   keyboardIdleBattery?: number;
   /** A set of mode recipes from this machine's installed model. */
@@ -65,6 +69,9 @@ export const POWER_FIELDS = {
   automaticPlugged: literal("low-power", "balanced", "performance"),
   automaticBattery: literal("low-power", "balanced", "performance"),
   boostGames: bool(),
+  gameOverlay: literal("off", "shown", "hidden"),
+  gameOverlayPosition: literal("top-left", "top-right", "bottom-left", "bottom-right"),
+  gameFpsLimit: int({ min: 0, max: 500 }),
   keyboardIdlePlugged: int({ min: 0, max: 3600 }),
   keyboardIdleBattery: int({ min: 0, max: 3600 }),
   recipeSet: str({ pattern: /^[a-z][a-z0-9-]{0,31}$/ }),

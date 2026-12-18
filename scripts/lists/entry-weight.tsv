@@ -222,6 +222,9 @@ packages/shell/bin/dashi-browser-host.ts	packages/shell/bin/dashi-browser-host.t
 packages/shell/bin/dashi-browser-host.ts	packages/shell/src/browser
 packages/shell/bin/dashi-browser-pack.ts	packages/shell/bin/dashi-browser-pack.ts
 packages/shell/bin/dashi-browser-pack.ts	packages/shell/src/browser
+packages/shell/bin/dashi-game.ts	packages/shell/bin/dashi-game.ts
+packages/shell/bin/dashi-game.ts	packages/shell/src/power
+packages/shell/bin/dashi-game.ts	packages/shell/src/shared/settings
 packages/shell/bin/dashi-gpu.ts	packages/shell/bin/dashi-gpu.ts
 packages/shell/bin/dashi-gpu.ts	packages/shell/src/gpu
 packages/shell/bin/dashi-graphics-preview.tsx	packages/shell/bin/dashi-graphics-preview.tsx

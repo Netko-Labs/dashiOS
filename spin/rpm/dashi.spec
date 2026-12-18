@@ -122,6 +122,7 @@ install -Dm0755 session/dashi-browser-host %{buildroot}%{_libexecdir}/dashi/dash
 # The applet SDK's CLI (@dashi/applet, in node_modules): new, dev, pack, publish.
 install -Dm0755 session/dashi-applet %{buildroot}%{_bindir}/dashi-applet
 # Dialogs for shell scripts, on Zenity's command line (apps/dialog).
+install -Dm0755 session/dashi-game %{buildroot}%{_bindir}/dashi-game
 install -Dm0755 session/dashi-dialog %{buildroot}%{_bindir}/dashi-dialog
 # dashi:// links into the session (src/actions/links.ts); the shell writes the x-scheme-handler/dashi entry.
 install -Dm0755 session/dashi-open %{buildroot}%{_bindir}/dashi-open
@@ -156,6 +157,7 @@ cp -a vendor/icons/hicolor %{buildroot}%{_datadir}/icons/hicolor
 %{_bindir}/dashi-mcp
 %{_bindir}/dashi-agent
 %{_bindir}/dashi-applet
+%{_bindir}/dashi-game
 %{_bindir}/dashi-dialog
 %{_bindir}/dashi-open
 %{_bindir}/dashi-share-picker

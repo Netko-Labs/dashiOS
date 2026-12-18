@@ -434,6 +434,17 @@ and any installation are separate actions in Packages. An applet cannot ask
 for a scan, pass an update or device identifier, or choose a command. No
 arbitrary address is accepted.
 
+A plan may set `gameOverlay` (`off`, `shown`, `hidden`),
+`gameOverlayPosition` (`top-left`, `top-right`, `bottom-left`, `bottom-right`)
+and `gameFpsLimit` (0 for unlimited or 1–500). These affect the next launch
+via `dashi-game` only. The default is off and the limit is ignored when off.
+Use `dashi-game %command%` for Steam launch options, or
+`dashi-game gamemoderun %command%` for games that also need to request
+GameMode. The wrapper takes an argument list, reads only these settings,
+and replaces itself with MangoHud or the original game. It passes the
+original arguments untouched and never modifies Steam or global settings.
+Right Shift + F12 toggles the overlay in a supported game.
+
 With `hardware.lighting` the plan also carries `keyboardIdlePlugged` and
 `keyboardIdleBattery` in seconds (0 disables, maximum 3600). The shell uses
 its existing idle clock and restores the previous brightness on input.

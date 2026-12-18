@@ -1,0 +1,25 @@
+#!/usr/bin/sh
+# Steam launch option: dashi-game %command%. Exit with the game, leaving
+# nothing running. Settings never supply an executable, path or argument.
+set -eu
+if [ "$#" -lt 1 ]; then
+  printf '%s\n' 'Usage: dashi-game COMMAND [ARGUMENT...]' >&2
+  exit 64
+fi
+if [ -x /usr/bin/mangohud ]; then
+  base=$(dirname -- "$(dirname -- "$(readlink -f -- "$0")")")
+  script=$base/share/dashi/shell/bin/dashi-game.ts
+  bun=$base/libexec/dashi/bin/bun
+  if [ ! -f "$script" ]; then
+    script=$base/packages/shell/bin/dashi-game.ts
+    bun=$(command -v bun || true)
+  fi
+  if [ -x "$bun" ] && [ -f "$script" ]; then
+    options=$("$bun" "$script" </dev/null || true)
+    if [ -n "$options" ]; then
+      export MANGOHUD_CONFIG="$options"
+      exec /usr/bin/mangohud "$@"
+    fi
+  fi
+fi
+exec "$@"
