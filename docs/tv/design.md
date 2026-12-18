@@ -195,6 +195,14 @@ like the home and Settings. Another app is still its own window under a pointer.
 - **One picture** (`TvPicture`). The whole screen, black, the picture fitted whole. A line at the foot (its name; its day and what the buttons do; "3 of 24") shows on arrival and on
   any press, and goes after three seconds. A new picture fades in over the old (`MOTION.long`); with Reduce
   Motion it cuts.
+- **A film** (`TvFilm`). The whole screen, black, the film's pictures in an `Embed` (docs/play.md). Bare
+  while it plays. A press shows a line at its foot for three seconds, and it stays while the film is
+  paused: its name, how it stands and what the buttons do, its times ("12:04 · −1:18:22") and a bar of how
+  far through it is. A short list sits over the film's right (280 points) for what to choose mid-film, a
+  mark before the one in use. Behind the line and the list the film is darkened (black at `OPACITY.strong`):
+  the wallpaper's veil is too thin over a bright picture. With no film to see, a sentence in its place says
+  why, and what the buttons do under it. A tile of `TvPictures` may wear a bar at its foot, how far through
+  it is.
 - **Photos** (`apps/photos/`, D1720; on a TV only). First the albums: the Pictures folder itself, then each
   folder under it that holds pictures (three folders deep, hidden ones and links left out), newest picture
   first, each under its newest picture. An album is its pictures, oldest first; the bottom line says the

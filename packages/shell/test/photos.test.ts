@@ -1,9 +1,8 @@
 /** Photos on a TV (D1720): the albums found under Pictures, the pages and the ring, a picture's file, and the slideshow. */
 
 import { expect, test } from "bun:test";
-import type { TvKey } from "@dashi/ui/tv";
+import { TV_FOOT_LINE_MS, type TvKey } from "@dashi/ui/tv";
 import { ALBUM_DEPTH, findAlbums, picturesOf } from "../apps/photos/lib/albums.ts";
-import { LINE_MS } from "../apps/photos/lib/foot-line.ts";
 import { SLIDE_MS, TvPhotos } from "../apps/photos/lib/model.ts";
 import type { PhotosStart } from "../apps/photos/lib/types.ts";
 import type { FileItem } from "../src/shared/files/index.ts";
@@ -129,11 +128,11 @@ test("the line at a picture's foot goes after a moment, and a press brings it ba
   await settle();
   await press(CENTER, CENTER);
   expect(view().lineShown).toBe(true);
-  await clock.advance(LINE_MS);
+  await clock.advance(TV_FOOT_LINE_MS);
   expect(view().lineShown).toBe(false);
   await press(MOVE("up"));
   expect(view().lineShown).toBe(true);
-  await clock.advance(LINE_MS / 2);
+  await clock.advance(TV_FOOT_LINE_MS / 2);
   expect(view().lineShown).toBe(true);
 });
 

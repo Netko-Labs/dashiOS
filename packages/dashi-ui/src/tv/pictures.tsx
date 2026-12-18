@@ -7,6 +7,7 @@
 
 import { Text, View } from "@mirinjs/metal";
 import { type ReactNode, useRef } from "react";
+import { ProgressBar } from "../progress.tsx";
 import { loginColors, useType, WEIGHT } from "../theme/index.ts";
 import { gridWindow } from "./lib/grid-move.ts";
 import { PICTURES } from "./lib/measures.ts";
@@ -53,6 +54,11 @@ function Tile({ tile, named, lit, onPress }: { tile: TvPictureTile; named: boole
     >
       <View style={{ width, height, borderRadius: radius, backgroundColor: COLORS.button }}>
         {tile.picture({ width, height, radius })}
+        {tile.progress === undefined ? null : (
+          <View testID={`tv-picture-progress-${tile.id}`} style={{ position: "absolute", left: pad, right: pad, bottom: pad, flexDirection: "row" }}>
+            <ProgressBar value={tile.progress} size="mark" />
+          </View>
+        )}
         {lit ? <Ring radius={radius} colors={COLORS} /> : null}
       </View>
       {named ? (

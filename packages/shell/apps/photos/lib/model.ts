@@ -5,10 +5,9 @@
  * `SLIDE_MS` round the album, the screen kept on while it plays.
  */
 
-import { gridMove, TV_PICTURES, type TvKey } from "@dashi/ui/tv";
+import { gridMove, TV_PICTURES, TvFootLine, type TvKey } from "@dashi/ui/tv";
 import type { FileItem } from "../../../src/shared/files/index.ts";
 import type { Album } from "./albums.ts";
-import { FootLine } from "./foot-line.ts";
 import type { PhotosNeeds, PhotosStart, PhotosView } from "./types.ts";
 
 /** A slideshow's picture stays this long. */
@@ -28,7 +27,7 @@ export class TvPhotos {
   /** What shows until the picture stepped to is ready. */
   private held: string | null = null;
   private playing = false;
-  private readonly line = new FootLine(() => this.changed());
+  private readonly line = new TvFootLine(() => this.changed());
   private slide: ReturnType<typeof setTimeout> | null = null;
   /** The pictures a slideshow passed over in a row. */
   private passed = 0;

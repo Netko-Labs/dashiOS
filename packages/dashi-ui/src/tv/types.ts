@@ -275,6 +275,8 @@ export interface TvPictureTile {
   note?: string;
   /** What fills the tile, `width` by `height` points with corners of `radius`: a picture cropped to it, or what stands for one. */
   picture: (size: { width: number; height: number; radius: number }) => ReactNode;
+  /** How far through it one got, 0 to 1 (a film begun): a bar along the tile's foot. None without it. */
+  progress?: number;
 }
 
 export interface TvPicturesProps {
@@ -295,6 +297,39 @@ export interface TvPictureProps {
   line: { name: string; about: string; hint: string; count: string };
   lineShown: boolean;
   /** In the picture's place: why there is none to see. */
+  note?: string | null;
+  onKey: (key: TvKey) => void;
+}
+
+/** A row of the list over a film: a subtitle or sound track, or something to do. */
+export interface TvFilmRow {
+  id: string;
+  name: string;
+  /** Over the row: what the rows from here on are ("Subtitles"). */
+  heading?: string;
+  /** It is the one in use: a mark before its name. */
+  chosen?: boolean;
+}
+
+export interface TvFilmMenu {
+  rows: readonly TvFilmRow[];
+  /** The row with the ring. */
+  at: number;
+}
+
+/** A film on the whole screen. */
+export interface TvFilmProps {
+  /** The socket the film's frames come on (an `Embed`'s, docs/play.md); null while there are none to show. */
+  socket: string | null;
+  /**
+   * At the film's foot while `lineShown`: its name, how it stands ("Paused"), what the buttons do, its times
+   * ("12:04 · −1:18:22"), and how far through it is, 0 to 1 (null while nobody knows; no bar without it).
+   */
+  line: { name: string; about: string; hint: string; times: string; progress?: number | null };
+  lineShown: boolean;
+  /** Over the film's right: what to choose from. */
+  menu?: TvFilmMenu | null;
+  /** In the film's place: why there is none to see, with what the buttons do (`line.hint`) under it. */
   note?: string | null;
   onKey: (key: TvKey) => void;
 }

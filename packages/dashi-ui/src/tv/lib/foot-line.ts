@@ -1,9 +1,12 @@
-/** The line at a picture's foot (model.ts): there when the picture comes and at a press, gone a moment after. */
+/**
+ * The line at the foot of a picture or a film on the whole screen (picture.tsx, film.tsx): there when it comes and at
+ * a press, gone a moment after. The app's model holds one and says `lineShown` from it.
+ */
 
-/** It stays this long after the picture came or a button was pressed. */
-export const LINE_MS = 3000;
+/** It stays this long after it was last shown. */
+export const FOOT_LINE_MS = 3000;
 
-export class FootLine {
+export class TvFootLine {
   shown = false;
   private timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -17,7 +20,7 @@ export class FootLine {
       this.timer = null;
       this.shown = false;
       this.changed();
-    }, LINE_MS);
+    }, FOOT_LINE_MS);
   }
 
   hide(): void {

@@ -36,6 +36,8 @@ export const TV = {
   month: { cell: { width: 60, height: 46 }, gap: SPACE.m, disc: 32, dot: 5, radius: RADIUS.inkCardRow },
   /** A picture's tile (pictures.tsx): three by two, as wide as the home's tiles, the words under a named one set in. */
   pictures: { width: 164, height: 108, gap: SPACE.inset, pad: SPACE.xs, radius: RADIUS.inkCardRow },
+  /** A film (film.tsx): how wide the list over it is, and the mark before the row in use. */
+  film: { menu: 280, mark: 6 },
   /** A list's row (list.tsx): two lines of words after a bar in the row's own colour. */
   list: { pad: SPACE.s, gap: SPACE.m, bar: 4, radius: RADIUS.inkCardRow },
 } as const;

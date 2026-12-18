@@ -1,6 +1,8 @@
 export { TvDetail, TvQuestion } from "./detail.tsx";
+export { TvFilm } from "./film.tsx";
 export { TvGrid } from "./grid.tsx";
 export { TvHome } from "./home.tsx";
+export { FOOT_LINE_MS as TV_FOOT_LINE_MS, TvFootLine } from "./lib/foot-line.ts";
 export { gridMove, gridWindow, monthStep, rowMove } from "./lib/grid-move.ts";
 export { GRID as TV_GRID, LIST as TV_LIST, PICTURES as TV_PICTURES, TV_TEXT_SIZE } from "./lib/measures.ts";
 export type { Direction as TvDirection, TvKey } from "./lib/types.ts";
@@ -18,6 +20,9 @@ export type {
   TvApp,
   TvChoice,
   TvDetailProps,
+  TvFilmMenu,
+  TvFilmProps,
+  TvFilmRow,
   TvGridProps,
   TvGridTile,
   TvHomeButton,
