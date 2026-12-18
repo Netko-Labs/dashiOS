@@ -4,8 +4,8 @@ import { gameOptions } from "../bin/dashi-game.ts";
 
 test("MangoHud options exist only for a deliberate game launch and preserve the initial visibility", () => {
   for (const raw of [null, {}, true, [], { power: {} }, { power: { gameOverlay: "off", gameFpsLimit: 75 } }]) expect(gameOptions(raw)).toBe("");
-  const power = { gameOverlay: "hidden", gameFpsLimit: 80, gameOverlayPosition: "bottom-right" };
-  const ask = { type: "power", choice: "automatic", plan: power };
+  const power = { gameOverlay: "hidden", gameFpsLimit: 80, gameOverlayPosition: "bottom-right" } as const;
+  const ask = { type: "power", choice: "automatic", plan: power } as const;
   expect(parsePowerAsk(ask)).toEqual(ask);
   expect(gameOptions({ power })).toBe("fps,cpu_temp,gpu_temp,gpu_fan,cpu_power,gpu_power,position=bottom-right,no_display,fps_limit=80,show_fps_limit");
   expect(gameOptions({ power: { gameOverlay: "shown", gameFpsLimit: 0 } })).toBe("fps,cpu_temp,gpu_temp,gpu_fan,cpu_power,gpu_power,position=top-left");
