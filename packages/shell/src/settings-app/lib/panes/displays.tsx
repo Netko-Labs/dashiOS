@@ -105,7 +105,8 @@ function Brightness({ level, onChange }: { level: number; onChange: (level: numb
   );
 }
 
-const NO_LIGHTS = { subscribe: () => () => {}, getSnapshot: () => [] } as const;
+const EMPTY_LIGHTS = [] as const;
+const NO_LIGHTS = { subscribe: () => () => {}, getSnapshot: () => EMPTY_LIGHTS } as const;
 
 /** The chosen screen's brightness row: the built-in backlight, or a monitor Dashi dims over DDC/CI; null for one it can't. */
 function useBrightnessRow(monitor: Monitor | null | undefined, devices: DeviceStore | null | undefined, lights: MonitorLights | null | undefined) {

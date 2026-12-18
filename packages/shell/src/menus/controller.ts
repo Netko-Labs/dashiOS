@@ -1,17 +1,10 @@
 /**
- * The one popover the menu bar can have open: a dropdown menu, Control
- * Center, the notification center, or a Dock icon's menu. All live on a single overlay surface,
- * so moving from one menu to the next only swaps what that surface shows;
- * the surface itself opens on the first and closes with the last.
+ * Each screen has a menu bar. The shell shares a single popover across
+ * menus, Control Center, notifications and the Dock. It moves when a bar
+ * on another screen is picked. On the same screen only its contents change.
  *
- * The surface takes the keyboard (that is how Esc and the arrows reach it),
- * and the compositor then shows every window as inactive. So what the menus
- * need to know about the desktop is read just before the surface opens and
- * kept until it closes, and the menu bar keeps showing that app's name.
- *
- * With several screens each has a menu bar, and the popover opens on the
- * screen of the bar that was clicked (`output`, the screen's name). Clicking
- * or hovering a bar on another screen while a popover is open moves it there.
+ * Opening the popover takes the keyboard. Read the active app and its
+ * desktop context before that happens and keep both until it closes.
  */
 
 import { useSyncExternalStore } from "react";
@@ -68,6 +61,11 @@ export class MenuController extends PopoverHost {
     return false;
   }
 
+  /** The named bar, falling back to the first when no screen or no matching bar is known. */
+  barOn(output?: string) {
+    return this.bars.get(output ?? "") ?? this.bars.values().next().value;
+  }
+
   /** A bar went (its screen left). */
   dropBar(output: string | undefined): void {
     this.bars.delete(output ?? "");
@@ -87,7 +85,7 @@ export class MenuController extends PopoverHost {
       if (key !== undefined) this.set({ ...this.state, bar: key });
       return;
     }
-    const bar = this.bars.get(output ?? "") ?? this.bars.values().next().value;
+    const bar = this.barOn(output);
     const first = bar?.stops[0]?.key;
     if (!bar || first === undefined) return;
     const generation = ++this.generation;
@@ -281,7 +279,7 @@ export class MenuController extends PopoverHost {
   /** Open the notification area (never closes it), with the bar's own app name: the lock screen's press, after the password. */
   openNotificationCenter(output?: string): Promise<void> {
     if (this.state.popover?.kind === "notification-center" && this.isOn(output)) return Promise.resolve();
-    const bar = this.bars.get(output ?? "") ?? this.bars.values().next().value;
+    const bar = this.barOn(output);
     return this.show({ kind: "notification-center" }, bar?.appName ?? "Desktop", output ?? bar?.output);
   }
 

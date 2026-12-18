@@ -3,7 +3,7 @@
 import { appFor } from "../apps.ts";
 import type { Compositor } from "../compositor/index.ts";
 import type { App } from "../shared/apps/index.ts";
-import { type catalogFrom, readerMemory, readSnapshot, sysconf } from "../shared/processes/index.ts";
+import type { catalogFrom, ProcessReader } from "../shared/processes/index.ts";
 import { readPowerSupplies } from "../system/battery.ts";
 import { readBatteryDetails } from "../system/battery-details.ts";
 import { powerProfiles } from "../system/profiles.ts";
@@ -14,6 +14,7 @@ import { BatteryMonitor } from "./monitor.ts";
 
 export interface BatteryMonitorOptions {
   compositor: Pick<Compositor, "windows"> | null;
+  reader: Pick<ProcessReader, "cpu">;
   apps: readonly App[];
   installed?: (appId: string) => App | undefined;
   /** The installed apps (app-catalog.ts's list), to name processes as Activity Monitor does; read when a look first needs them. */
@@ -21,20 +22,12 @@ export interface BatteryMonitorOptions {
 }
 
 export function startBatteryMonitor(options: BatteryMonitorOptions): BatteryMonitor {
-  const pageSize = sysconf("PAGESIZE", 4096);
   const uid = process.getuid?.() ?? -1;
   const profiles = powerProfiles(systemBus());
-  // Kept between looks, so a process's command line and app are read once.
-  const memory = readerMemory();
   const apps = catalogKeeper();
   const monitor = new BatteryMonitor({
     supplies: readPowerSupplies,
-    processes: () => {
-      // An app installed or removed meanwhile: processes are matched again.
-      const { catalog, changed } = apps(options.entries?.());
-      if (changed) memory.known.clear();
-      return readSnapshot({ io: false, sockets: false, ownUid: uid, pageSize, memory, ...(catalog ? { apps: catalog } : {}) }).processes;
-    },
+    processes: () => options.reader.cpu(apps(options.entries?.()).catalog),
     windows: async () => {
       const windows = options.compositor ? await options.compositor.windows().catch(() => []) : [];
       return windows.flatMap((window) =>
@@ -57,7 +50,6 @@ export function startBatteryMonitor(options: BatteryMonitorOptions): BatteryMoni
     },
     file: new HistoryFile(),
     uid,
-    hz: sysconf("CLK_TCK", 100),
     now: () => Date.now() / 1000,
   });
   void monitor.start().catch((error) => console.error("dashi-shell: battery monitor:", error instanceof Error ? error.message : error));

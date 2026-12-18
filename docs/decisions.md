@@ -14890,6 +14890,106 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** A window someone sized by hand to exactly a tile is taken as tiled.
 - **Undo** `adoptArranged` in `packages/shell/src/arrange/lib/adopt.ts`.
 
+### D1695. [shell] Give input and drawing a better turn on a busy CPU
+
+- **Date** 2026-12-17, branch `perf/system-ui-under-load`.
+- **Choice** In a login of its own the shell asks RealtimeKit for nice −8
+  on the compositor and shell main threads, then on up to six shell Metal
+  hosts. Fedora's rtkit (GPL-3.0-or-later AND MIT) runs separately. Its
+  `MakeThreadHighPriorityWithPID` call sets reset-on-fork. Apps, workers and
+  the build running in Terminal keep their own priority. No launch waits
+  on the bus, and a refusal leaves the desktop at ordinary priority.
+- **Why** With 32 runnable jobs on four virtual CPUs the compositor spent
+  97 ms per second waiting to run while the pointer swept the Dock. With
+  the UI threads at −8 that fell to 58–62 ms/s over three more runs. Moving
+  the work to an app scope alone didn't reduce the wait.
+- **Cost** The user shares rtkit's limits with audio. Cap host requests at
+  eight per 20 seconds per shell and look up only direct children after a
+  host starts. Short-lived hosts and those over budget may run at normal
+  priority. The transport has no pid, so identification needs Linux /proc.
+- **Undo** Remove `prioritizeUi` from `boot/session.ts`, `boot/lib/priority.ts`,
+  the host start subscription and the rtkit recommendation.
+
+### D1696. [shell] Let the battery and graphics monitors scan off the UI thread
+
+- **Date** 2026-12-17, branch `perf/system-ui-under-load`.
+- **Choice** Give the two monitors one lazy worker for the process list,
+  open descriptors and parent lookups. Send back the fields each needs.
+  Read the GPU's ports and power asynchronously. Skip overlapping battery
+  reads and coalesce competing graphics refreshes. Before Quit, scan
+  again and check the process identity and matching descriptor.
+- **Why** The same Bun thread that handles menus and shortcuts walked all
+  of `/proc` every 30 s for battery use and every 15 s on two-GPU laptops.
+  With 60 processes holding 1,024 extra files each in the VM, the largest
+  gap between ticks of a 2 ms timer during 16 GPU scans fell from 249 ms
+  to 2.7 ms. Both scans found the same nine holders.
+- **Cost** One worker and a copy of the app lookup tables on machines that
+  use it. A scan that fails or times out after 10 s leaves the last reading
+  in place. Automatic waits for a fresh reading before switching down.
+- **Undo** Return the reads to `battery/start.ts` and `graphics/holders.ts`,
+  then remove the reader from `boot/apps.ts` and its callers.
+
+### D1697. [launcher] Keep the renderer between openings on the same screen
+
+- **Date** 2026-12-17, branch `perf/system-ui-under-load`.
+- **Choice** The shell can unmap a shell-owned overlay without destroying
+  its native window (`layer-visibility`). Closing the launcher replaces the
+  search with an empty tree. Each open mounts a fresh field. Wait for its
+  first paint before putting the layer back, with the same entrance and
+  keyboard rules. Reopen a native window on a changed placement, an IPC
+  error or 200 ms without a response or paint.
+- **Why** A resident Metal process still made a new GPU renderer on every
+  open. In a four-CPU VM with 32 busy processes, the second through
+  sixteenth opens took 13–30 ms in one run. Without these changes the
+  same shortcuts took 153–253 ms. The first open still makes a window.
+- **Cost** One launcher window and its GPU resources stay allocated.
+  While hidden its layer leaves the output map entirely, but can still
+  submit buffers and receive frame callbacks. Remapping requires a
+  replacement buffer on the original output. Destroying it forgets it.
+- **Undo** Stop passing `visibility` from `boot/launcher.tsx` to return
+  to opening a native window each time. Remove the IPC method, fixture
+  and hidden layers together.
+
+### D1698. [launcher] Draw the first field off screen after login
+
+- **Date** 2026-12-17, branch `perf/system-ui-under-load`.
+- **Choice** When `session.hiddenLayers` is true the shell can ask for a
+  hidden overlay on its first layer-shell configure (`hidden:dashi.*`).
+  Six seconds after launcher startup, skip a locked session and any
+  launcher already opened. Paint a sample field with no data sources or
+  keys, unmount it and keep the renderer. A tap during preparation waits
+  for the frame for at most 200 ms before falling back to a new window.
+- **Why** A blank window still leaves text and glass pipelines to set up.
+  In two fresh sessions per build, a four-CPU VM running 32 busy processes
+  recorded the first open in 5 frames both times, down from 18 and 22
+  before this branch. Repeated opens took a median of 2 frames, down
+  from 11. The 30 fps measurement compares a pointer movement sent with
+  the shortcut to the first visible change in the panel.
+- **Cost** The launcher allocates its window even if never opened. The
+  hidden sample gets a configure and frame callbacks. It never gets
+  keyboard focus or appears in the output map with a buffer.
+- **Undo** Remove `prepareLauncher` and `ResidentHost.prepare`. Remove
+  the hidden prefix and session flag from both sides and the IPC fixture
+  together. Reuse after the first real open works independently.
+
+### D1699. [menus] Share one renderer across the menu bar's popovers
+
+- **Date** 2026-12-17, branch `perf/system-ui-under-load`.
+- **Choice** Split the launcher's host and off-screen preparation into
+  `src/resident/`. Give the bar's menus, Control Center, notification
+  center and Dock menus one such host on a supporting compositor. Draw
+  an inert menu row on the first bar's screen at eight seconds. Leave
+  the spare for other overlays and for sessions without this support.
+- **Why** In the four-CPU VM with 32 busy processes, even a spare process
+  needed a new renderer for each popover. Ten Control Center clicks
+  recorded at 30 fps took a median of two frames to show on repeat opens,
+  down from fourteen. The first click took four frames after preparation.
+- **Cost** One more Metal process, with a window the size of the area
+  below the bar. Only the shell entry loads the new module, whose host
+  code was already on the launcher's startup path.
+- **Undo** Call `openOverlay` in `menus/start.tsx` again, removing
+  `menus/lib/surface.tsx`. The launcher can use `resident/` on its own.
+
 ### D1700. [app-clicks] A right click beside an open menu opens that place's menu
 
 - **Date** 2026-12-17, branch `v10/app-clicks`.
@@ -14968,6 +15068,23 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   402 px while 272 were budgeted: menus skipped scrolling and flipped late.
 - **Cost** None.
 - **Undo** Drop the `size` argument.
+
+### D1706. [dock] Keep an auto-hiding Dock ready off screen
+
+- **Date** 2026-12-17, branch `perf/system-ui-under-load`.
+- **Choice** Prepare a floating Dock or taskbar window during the rest
+  at the edge. Reuse it on the same screen and unmap it after the exit.
+  Ignore a screen answer overtaken by a pointer event. Sample the slide
+  from elapsed time so a late frame doesn't extend the animation.
+- **Why** The first visible change at 30 fps took a median of 10 frames
+  over 16 reveals with 32 busy processes on four guest CPUs. The same
+  test at the branch point took 26 frames. Both include the edge pause.
+- **Cost** An auto-hiding Dock keeps a renderer. Allow one more shell host
+  to request a scheduling boost, within the existing rate limit. The
+  compositor also permits trusted floating top layers to unmap. Layers
+  that reserve space remain ineligible.
+- **Undo** Use `openOnce` for all Docks, remove the preparation hook, drop
+  the extra renderer slot and restrict layer visibility to overlays again.
 
 ### D1710. [app-safety] Open on more than eight items opens none, and says so
 

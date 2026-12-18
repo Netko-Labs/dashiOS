@@ -117,6 +117,7 @@ impl Dashi {
             zones: Default::default(),
             motion: Default::default(),
             layer_motion: Default::default(),
+            hidden_layers: Default::default(),
             disabled_outputs: Vec::new(),
             mirrors: Default::default(),
             primary_output: None,

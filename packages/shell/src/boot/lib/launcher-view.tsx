@@ -22,6 +22,7 @@ import {
 import type { OpenOverlay } from "../../overlay.tsx";
 import type { RecentApps } from "../../recents.ts";
 import { recentEntries } from "../../recents.ts";
+import { prepareAfter, type ResidentHost } from "../../resident/index.ts";
 import type { Entry } from "../../shared/app-entries/index.ts";
 import { DEFAULT_PERSONA } from "../../shared/pill/index.ts";
 import type { Handoff } from "../agents.ts";
@@ -46,6 +47,24 @@ export function surfaceOptions(output: string | undefined, place: LauncherPlace 
       ...onScreen(output),
     },
   };
+}
+
+/** Let the menu bar, Dock and login apps start before touching the GPU. */
+const PREPARE_AFTER_MS = 6000;
+
+/** Only a new compositor understands the layer-shell opt-in. Never show a blank overlay on an old one. */
+export function prepareLauncher(
+  compositor: Pick<Compositor, "session">,
+  host: Pick<ResidentHost, "isReady" | "isShown" | "prepare">,
+  rooms: ReturnType<typeof launcherRooms>,
+): () => void {
+  return prepareAfter(PREPARE_AFTER_MS, compositor, host, async () => {
+    const output = await rooms.whereIsPerson();
+    // Exercise text and glass without keys, user data or connections to files, extensions or agents.
+    const place = rooms.placeOn(output);
+    const element = <Launcher entries={[]} height={place.height} onOpen={() => false} onClose={() => {}} />;
+    return { window: surfaceOptions(output, place), element };
+  });
 }
 
 /**

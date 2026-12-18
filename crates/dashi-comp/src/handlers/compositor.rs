@@ -57,6 +57,9 @@ impl CompositorHandler for Dashi {
             )
         });
         on_commit_buffer_handler::<Self>(surface);
+        if drew {
+            self.hidden_layers.drew(surface);
+        }
         if let Some((icon, offset)) = self.dnd_icon.as_mut()
             && icon == surface
         {

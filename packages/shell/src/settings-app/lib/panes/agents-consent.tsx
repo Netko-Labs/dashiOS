@@ -33,7 +33,8 @@ import { placeOf, useUndoEntry } from "./recent.tsx";
 /** How many of an agent's changes it lists. */
 const LATELY = 3;
 
-const NO_AGENTS = { subscribe: () => () => {}, getSnapshot: (): readonly AgentInfo[] => [] };
+const EMPTY_AGENTS: readonly AgentInfo[] = [];
+const NO_AGENTS = { subscribe: () => () => {}, getSnapshot: () => EMPTY_AGENTS };
 
 /** The settings changes `agent` made, newest first. */
 export function changesBy(entries: readonly ChangeEntry[], agent: Pick<AgentCard, "key">): ChangeEntry[] {

@@ -651,6 +651,15 @@ connected to it, a client's buffer only the card can read is on screen, or
 the shell keeps it (`gpu-keep`, `docs/compositor-ipc.md`), and quitting it
 would end the session.
 
+The battery and graphics monitors share a worker. It stops at each
+process's first matching descriptor and includes the parent pids needed to
+name a helper by a window. Display status, power and draw are read
+asynchronously. A burst of refreshes during a scan asks for one more look
+and discards the outdated result. Automatic needs a fresh successful read
+of holders and external ports before putting the card to sleep. Quit asks
+for its own scan, then checks the process name, start time and matching
+descriptor again just before SIGTERM. A failed scan never authorizes Quit.
+
 ### What cardwire decides on its own
 
 `BatteryAutoSwitch` switches modes on UPower's `OnBattery` (to the configured

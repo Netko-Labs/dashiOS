@@ -125,6 +125,7 @@ export const SessionShape = obj(
     xwayland: literal("off", "starting", "ready", "failed"),
     pointer: map(optional(nullable(PointShape)), (pointer) => pointer ?? null),
     locked: bool(),
+    hiddenLayers: optional(bool()),
   },
   LOOSE,
 );

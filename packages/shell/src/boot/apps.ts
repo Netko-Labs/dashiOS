@@ -27,6 +27,7 @@ import type { Entry } from "../shared/app-entries/index.ts";
 import { type App, dockDefaults } from "../shared/apps/index.ts";
 import { ExtensionAccounts, PreferenceStore } from "../shared/extension-settings/index.ts";
 import { iconChoiceKey } from "../shared/icons/index.ts";
+import { ProcessReader } from "../shared/processes/index.ts";
 import { SessionFile, sessionFile } from "../shared/session-state/index.ts";
 import { mayServeTray } from "../system/index.ts";
 import type { ToplevelStore } from "../toplevels.ts";
@@ -174,6 +175,7 @@ export function startKeepingAwake({ compositor, look, arranging, guards, catalog
 }
 
 export interface Programs {
+  reader: ProcessReader;
   appMenus: AppMenus;
   extras: ExtrasStore;
   batteryMonitor: ReturnType<typeof startBatteryMonitor>;
@@ -206,7 +208,9 @@ export function startPrograms({ compositor, apps, catalog, toplevels, screens, s
   // ($XDG_RUNTIME_DIR/dashi-applets.sock, applets/) and the tray over D-Bus (tray/).
   const extras = new ExtrasStore();
   // The battery over time, its draw, the apps using energy, and what to make of it (battery/): the battery's menu and Settings show it.
-  const batteryMonitor = startBatteryMonitor({ compositor, apps, installed: catalog.installedApp, entries: () => catalog.catalog });
+  const reader = new ProcessReader();
+  services.add("process reader", () => reader.close());
+  const batteryMonitor = startBatteryMonitor({ compositor, reader, apps, installed: catalog.installedApp, entries: () => catalog.catalog });
   late.set("batteryMonitor", batteryMonitor);
   services.add("battery monitor", () => batteryMonitor.stop());
   // Applets' commands in the launcher (applets/commands.ts): answered on their connections, listed in the registry (extensions/).
@@ -259,7 +263,7 @@ export function startPrograms({ compositor, apps, catalog, toplevels, screens, s
     views,
   });
   services.add("applets", stopApplets);
-  return { appMenus, extras, batteryMonitor, appletCommands, appletPower, controlLayout, appletControls, appletPopovers };
+  return { reader, appMenus, extras, batteryMonitor, appletCommands, appletPower, controlLayout, appletControls, appletPopovers };
 }
 
 interface PickerNeeds {

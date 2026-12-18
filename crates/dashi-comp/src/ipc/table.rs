@@ -127,6 +127,7 @@ pub(crate) const METHODS: &[Method] = &[
     shell("type-text", typed!(windows::type_text)),
     shell("animation-target", typed!(windows::animation_target)),
     shell("layer-motion", typed!(windows::layer_motion)),
+    shell("layer-visibility", typed!(windows::layer_visibility)),
     granted("window-for-handle", typed!(windows::window_for_handle)),
     shell("attach", typed!(windows::attach)),
     // Screens
