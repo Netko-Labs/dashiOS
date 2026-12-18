@@ -53,9 +53,9 @@ describe("the square and Fill", () => {
     expect(arranger.arrangement(7)).toBe("fill");
     await emit({ event: "window-control", window: 7, control: "zoom", alt: false, double: true });
     expect(arranger.arrangement(7)).toBeNull();
-    const back = frames().at(-1)?.[1] as Rect;
-    expect(back.width).toBeLessThan(USABLE.width);
-    expect(back.height).toBeLessThan(USABLE.height);
+    const back = frames().at(-1)?.[1];
+    expect(Number(back?.width)).toBeLessThan(USABLE.width);
+    expect(Number(back?.height)).toBeLessThan(USABLE.height);
     // And one at its own size is left alone.
     expect((await started()).arranger.arrangement(7)).toBeNull();
   });

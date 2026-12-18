@@ -18,6 +18,7 @@
 
 import type { Compositor, Placing } from "../compositor/index.ts";
 import { type Arrange, centerFrame, fitFrame, type Output, type Rect, sameOutputs, type Tile, tileFrame, usableFor } from "../layout.ts";
+import { adoptArranged } from "./lib/adopt.ts";
 import {
   type Arranged,
   arrowPlan,
@@ -28,7 +29,6 @@ import {
   fullscreenWindow,
   screenPlan,
 } from "./lib/arrange-frames.ts";
-import { adoptArranged } from "./lib/adopt.ts";
 import { DragTiling } from "./lib/drags.ts";
 import { MemoryFile } from "./lib/memory-file.ts";
 import { placeWindow } from "./lib/placing.ts";
