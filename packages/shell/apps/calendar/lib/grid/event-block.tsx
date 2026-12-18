@@ -60,6 +60,8 @@ export interface BlockProps {
   resizable: boolean;
   onPointer: (kind: DragKind, info: PointerInfo) => void;
   onPress: (bounds: Bounds | undefined) => void;
+  /** A right click on it, at that point in the window: its menu. */
+  onMenu: (at: { x: number; y: number }) => void;
 }
 
 /** A one-line block shows its start after the title only from this width; the title comes first. */
@@ -78,7 +80,7 @@ export function blockParts(width: number, height: number): { oneLine: boolean; t
   };
 }
 
-export function EventBlock({ placed, color, width, prefs, selected, dragged, resizable, onPointer, onPress }: BlockProps) {
+export function EventBlock({ placed, color, width, prefs, selected, dragged, resizable, onPointer, onPress, onMenu }: BlockProps) {
   const colors = useColors();
   const surface = useSurface();
   const dark = useDark();
@@ -100,6 +102,7 @@ export function EventBlock({ placed, color, width, prefs, selected, dragged, res
       accessibilityState={{ selected }}
       accessibilityLabel={`${titleOf(event)}, ${clock(occurrence.start, prefs)}`}
       onPress={(info) => onPress(info.bounds)}
+      onContextMenu={(event) => onMenu({ x: event.x, y: event.y })}
       onPointer={(info) => onPointer("move", info)}
       style={{
         position: "absolute",

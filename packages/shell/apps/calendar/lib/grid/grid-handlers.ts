@@ -18,9 +18,11 @@ export interface HandlerContext {
   clickDay: (day: Day, minutes: number | null) => void;
   pick: (occurrence: Occurrence | null) => void;
   setPopover: (popover: { occurrence: Occurrence; bounds: Bounds | undefined } | null) => void;
+  /** An event's menu at a point (the window's overlay holds it). */
+  openMenu: (occurrence: Occurrence, at: { x: number; y: number }) => void;
 }
 
-export function gridHandlers({ model, gesture, named, clickDay, pick, setPopover }: HandlerContext): GridHandlers {
+export function gridHandlers({ model, gesture, named, clickDay, pick, setPopover, openMenu }: HandlerContext): GridHandlers {
   return {
     begin(start, geometry) {
       // A press elsewhere on the grid saves the event being named, as it is.
@@ -37,6 +39,14 @@ export function gridHandlers({ model, gesture, named, clickDay, pick, setPopover
       pick(occurrence);
       model.select(dayPart(occurrence.start));
       setPopover({ occurrence, bounds });
+    },
+    menu(occurrence, at) {
+      if (named.isNaming()) named.save();
+      model.dismissMessages();
+      setPopover(null);
+      pick(occurrence);
+      model.select(dayPart(occurrence.start));
+      openMenu(occurrence, at);
     },
     showDay: (day) => model.goTo(day, "day"),
     pendingTitle: (title) => named.set((now) => (now ? { ...now, title } : now)),

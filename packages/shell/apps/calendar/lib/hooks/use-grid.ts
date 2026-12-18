@@ -41,6 +41,8 @@ export interface GridOptions {
   deleted: (title: string) => void;
   /** The keyboard goes back to the window (a field or sheet had it). */
   takeKeys: () => void;
+  /** A right click on an event (it is picked): its menu at that point. */
+  openMenu: (occurrence: Occurrence, at: { x: number; y: number }) => void;
 }
 
 export interface Grid {
@@ -51,6 +53,8 @@ export interface Grid {
   /** The picked event, while the view shows it. */
   picked: Occurrence | null;
   pick: (occurrence: Occurrence | null) => void;
+  /** An event's popover, picked, beside `bounds` (its menu's Open: the point it was right-clicked). */
+  showPopover: (occurrence: Occurrence, bounds: Bounds) => void;
   newEvent: () => void;
   deleteOccurrence: (occurrence: Occurrence) => void;
   /** Keys the window got that nothing else took. */
@@ -115,7 +119,7 @@ export function useGrid(options: GridOptions): Grid {
     if (minutes !== null) setReveal((last) => ({ minutes, count: (last?.count ?? 0) + 1 }));
   };
 
-  const handlers = gridHandlers({ model, gesture, named, clickDay, pick, setPopover });
+  const handlers = gridHandlers({ model, gesture, named, clickDay, pick, setPopover, openMenu: options.openMenu });
 
   const onKey = (key: WindowKeyInfo): void =>
     runKey(key, {
@@ -141,6 +145,10 @@ export function useGrid(options: GridOptions): Grid {
     },
     picked,
     pick,
+    showPopover: (occurrence, bounds) => {
+      pick(occurrence);
+      setPopover({ occurrence, bounds });
+    },
     newEvent,
     deleteOccurrence,
     onKey,

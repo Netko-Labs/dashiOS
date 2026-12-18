@@ -125,6 +125,7 @@ export function DayColumn({ day, days, isToday, nowMinutes, prefs, occurrences, 
               info.phase === "down" ? handlers.begin({ kind, x: info.x, y: info.y, day, occurrence: each.occurrence }, geometry) : handlers.track(info)
             }
             onPress={(bounds) => handlers.open(each.occurrence, bounds)}
+            onMenu={(at) => handlers.menu(each.occurrence, at)}
           />
         );
       })}

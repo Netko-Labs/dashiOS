@@ -197,6 +197,12 @@ export class CalendarModel extends CalendarWindowState {
     return saved;
   }
 
+  /** The whole event, every time it happens, in another calendar (an event's Move to). */
+  moveEvent(occurrence: Pick<Occurrence, "calendarId" | "event">, to: string): boolean {
+    const ref = { calendarId: occurrence.calendarId, uid: occurrence.event.uid, recurrenceId: null };
+    return this.apply(ref, "Moving the event", { moveTo: to, name: "Move Event" }, (event) => ({ event, added: null }), "all");
+  }
+
   private apply(ref: OccurrenceRef, what: string, options: { moveTo?: string; name?: string }, edit: (event: CalEvent) => EditResult, scope: Scope): boolean {
     const before = this.held(ref.calendarId, ref.uid);
     if (!before) {

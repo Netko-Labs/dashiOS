@@ -2,12 +2,14 @@
  * The window's menu bar menus (menus.ts) and what each command does here.
  */
 
-import { useAppMenus } from "../../../kit/index.ts";
+import type { ClockPrefs } from "../../../../src/shared/time/index.ts";
+import { type Clipboard, useAppMenus } from "../../../kit/index.ts";
 import { calendarMenus } from "../menus.ts";
 import type { CalendarModel } from "../model.ts";
 import type { CalendarState } from "../state.ts";
 import type { Target } from "../target.ts";
 import type { CalendarFiles } from "./use-calendar-files.ts";
+import { copyEvent, duplicateEvent } from "./use-event-menu.ts";
 import type { Find } from "./use-find.ts";
 import type { Grid } from "./use-grid.ts";
 import type { Overlays } from "./use-overlays.ts";
@@ -24,6 +26,8 @@ export function useCalendarMenus({
   undo,
   destination,
   openSheet,
+  prefs,
+  clipboard,
 }: {
   model: CalendarModel;
   state: CalendarState;
@@ -34,6 +38,8 @@ export function useCalendarMenus({
   undo: Undo;
   destination: Target | null;
   openSheet: (occurrence: NonNullable<Grid["picked"]>) => void;
+  prefs: ClockPrefs;
+  clipboard: Clipboard | undefined;
 }): void {
   const { calendars, view } = state;
   // The lit calendar: the sidebar's menu acts on the row it opened on, the menu bar's on this one.
@@ -42,6 +48,7 @@ export function useCalendarMenus({
     view,
     modal: overlays.modal,
     picked: grid.picked !== null,
+    canCopy: clipboard?.canWrite === true,
     calendar: lit ? { visible: model.isVisible(lit.id) } : null,
     undo,
     actions: {
@@ -62,11 +69,8 @@ export function useCalendarMenus({
       redo: () => void model.undoStep("redo"),
       deleteEvent: () => grid.picked && grid.deleteOccurrence(grid.picked),
       editEvent: () => grid.picked && openSheet(grid.picked),
-      duplicate: () => {
-        if (!grid.picked) return;
-        const copy = model.duplicate(grid.picked);
-        if (copy) model.say(`Duplicated “${copy.title}”.`);
-      },
+      duplicate: () => grid.picked && duplicateEvent(model, grid.picked),
+      copy: () => grid.picked && copyEvent(clipboard, grid.picked, prefs),
       find: find.open,
     },
   });

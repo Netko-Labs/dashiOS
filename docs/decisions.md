@@ -14998,3 +14998,22 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** While the field is open its text is not centred as the tab's name was.
 - **Undo** `RenameField` in `packages/shell/apps/terminal/lib/views/tab-strip.tsx`,
   `renameTab` in `lib/tabs.ts`.
+
+### D1753. [app-menus] An event's Copy copies its words; Move to moves every time it happens
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** The event menu (day, week, month, all-day strip) picks the event
+  it opens on. Copy puts the event on the clipboard as words: its title, its
+  day and time, its place, one per line; Edit › Copy (❖C) in the menu bar does
+  the same for the picked event, so the row's key hint works. Open shows the
+  event's popover at the point the menu opened. Move to ▸ lists the calendars
+  that show (and the event's own, ticked) and moves the whole event, every
+  time it happens, with its times unchanged, as one Undo step ("Move Event").
+  Delete asks on a repeat, as the popover's Delete does.
+- **Why** Calendar has no Paste for events, so a copy is for another app (a
+  message, a note), where words are what lands. A calendar holds a whole
+  event, not one of its times, so a single occurrence can't change calendar
+  on its own (the sheet's Calendar field does the same).
+- **Cost** Copy then Paste in Calendar does not make an event; Duplicate does.
+- **Undo** `eventText` and `eventMenuItems` in
+  `packages/shell/apps/calendar/lib/event-menu.ts`; `moveEvent` in `lib/model.ts`.
