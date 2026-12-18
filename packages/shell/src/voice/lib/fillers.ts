@@ -4,10 +4,9 @@
  * languages the person has turned on (tongues.ts, D160) are ever chosen: "Um" was told as Portuguese (D197).
  */
 
+import { THINKING_SOUNDS as SOUNDS } from "../../shared/spoken/index.ts";
 import { tongueOf } from "../tongues.ts";
 
-/** Sounds made while thinking, in English and Spanish: never a word of their own. */
-const SOUNDS = new Set("um umm uhm uh uhh uh-uh eh ehm ah er erm hm hmm mm mmm mhm".split(" "));
 /** A nod: alone it keeps the floor, unless Dashi had just asked something, when it is the answer. */
 const NODS = new Set("ok okay vale".split(" "));
 /** Fewer real words than this tell no language: "OK.", "Sí, claro." keep the conversation's. */

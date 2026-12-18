@@ -1,26 +1,6 @@
 /** Words the assistant acts on by rule, before any model hears them: the ones that end the conversation, and "undo that". */
 
-const flat = (heard: string): string =>
-  heard
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .replace(/[^\p{L}\p{N}' ]/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-/** Said before or after the words themselves, and still the same wish. */
-const POLITE =
-  /^(?:ok(?:ay)?|thanks|thank you|gracias|vale|bueno|dashi|hey dashi|please|por favor|so|and|y)\s+|\s+(?:thanks|thank you|gracias|please|por favor|dashi|for now|por ahora)$/g;
-
-const stripped = (heard: string): string => {
-  let text = flat(heard);
-  for (let before = ""; before !== text; ) {
-    before = text;
-    text = text.replace(POLITE, "").trim();
-  }
-  return text;
-};
+import { flatWords as flat, withoutPolite as stripped } from "../../../shared/spoken/index.ts";
 
 const ENDS = new Set([
   "that's all",
