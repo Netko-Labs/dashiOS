@@ -14589,6 +14589,77 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** A trackpad's smoothing is switched from the Mouse pane.
 - **Undo** Drop the row and the key; the compositor's default stays on.
 
+### D1666. [yuzu] One Static or Live choice for the seven prints
+
+- **Date** 2026-12-16, branch `yuzu/static-and-live`.
+- **Choice** Keep D1620’s seven prints in the same order. Settings › Wallpaper
+  stores `appearance.wallpaper.style` as `live` for motion. Its absence means
+  Static. The shell picks the print, its look and when to pause. Reduce Motion
+  keeps the original picture visible without rewriting the preference. The
+  compositor draws the named scene on the print at 24 fps on the decoder
+  thread, using the same fit and buffer as the desktop picture. The thread
+  sleeps on pause and exits on replacement.
+- **Why** Each scene needs details that line up with its own illustration.
+  Drawing in the print’s coordinates keeps the crop and grain intact on every
+  screen, and both looks can share the motion without shipping fourteen videos.
+- **Cost** Live keeps an extra decoded print and updates a full frame while
+  playing. The scene coordinates depend on the approved 1672 × 941 masters.
+- **Undo** Remove the style row and key, the optional IPC field and the motion
+  worker. The original files and the order of the gallery stay the same.
+
+### D1667. [yuzu] Draw the print and the loop together
+
+- **Date** 2026-12-17, branch `yuzu/static-and-live`.
+- **Choice** Keep the names, order and controls from D1620 and D1666. Replace
+  their artwork and motion layers with seven illustrations in `dashi-yuzu`.
+  Each has a Light and a Dark palette. The press exports frame zero of each
+  24-second loop as a 1920 × 1080 lossless WebP. Live starts on that same file.
+  The shell sends both the scene and the look to the compositor.
+- **Why** Moving details felt disconnected from the fixed subjects. Drawing
+  the subjects lets fins bend through turns, the carriage swing from its
+  hanger and reflections follow their sources. Static and Live agree at rest.
+- **Cost** The worker keeps a background and paper grain in memory and draws
+  full frames at up to 24 fps during playback. It defers preparation until
+  the first unpaused frame. Static needs only the picture.
+- **Undo** Restore the earlier prints, generator, motion worker, IPC shape
+  and shell request together from `afff6ad8`. Preferences need no migration.
+
+### D1668. [yuzu] Render the seven scenes in Blender
+
+- **Date** 2026-12-17, branch `yuzu/static-and-live`.
+- **Choice** Build both looks of every scene with Cycles in `art/yuzu`.
+  Use frame 1 for the 4K lossless WebP and the beginning of the silent
+  1080p VP9 loop. Settings keeps the same choices and defaults. The shell
+  requests a picture or a movie through the existing wallpaper protocol.
+- **Why** The subjects, their shadows and their reflections move together.
+  The same camera and lighting work for both styles. A paused player shows
+  the first frame of a newly selected video. If a bundled loop fails to
+  play, the shell loads its still and keeps the Live preference.
+- **Cost** The packaged loops take disk space and require the GStreamer
+  VP9 and WebM plugins. Only the art build needs Blender. The desktop
+  decodes one movie while it is visible and playing.
+- **Undo** Restore the renderer, IPC, assets and requests together from
+  `ff8e0eb3`. The wallpaper names and preferences are unchanged.
+
+### D1669. [yuzu] Print both looks and the loop from the same drawing
+
+- **Date** 2026-12-17, branch `yuzu/static-and-live`.
+- **Choice** Draw the seven approved compositions in Blender with an
+  orthographic camera. Give the subjects shaped surfaces, separate ink
+  layers and pressure strokes. Fix the paper grain to the camera and let
+  the pigment move with the objects. Dark changes the density of the inks.
+  Sample the motion at 30 fps for 24 to 40 seconds. Close each track on the
+  frame after the last frame of the movie.
+- **Why** A still, a paused loop and the other look keep the subject in
+  place. The slower action leaves room for desktop text. Linear keys keep
+  the motion from easing to a stop at the loop boundary. The build checks
+  closure, stream format, duration and first-frame agreement.
+- **Cost** Longer loops cost more render time and disk space. The desktop
+  still decodes one 1080p stream. Editable scenes and optional H.264 exports
+  stay outside the OS image.
+- **Undo** Restore `art/yuzu`, the wallpaper assets and WP-1 and WP-5
+  together from `e9c079c4`. Preferences, IPC and the catalog stay the same.
+
 ### D1670. [logitech-engine] HID++ lives in dashi-hardware, behind an allowlist of features and functions
 
 - **Date** 2026-12-16, branch `v10/logitech-engine`.
@@ -14953,3 +15024,19 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   rows added or taken away) and every row does what it says.
 - **Cost** Sorted by Kind in a search, no column header shows the arrow.
 - **Undo** `sortColumns` in `packages/shell/src/shared/file-browser/lib/sort.ts`.
+
+### D1693. [yuzu] One palette for each print
+
+- **Date** 2026-12-17, branch `yuzu/static-and-live`.
+- **Choice** Use the full-colour artwork in both desktop appearances. Ship
+  one 4K print, one loop and one shared preview for each scene. Use the
+  same Tidepool at login, in Setup and as the default lock background.
+  Ignore the retired `look` key. Keep `follow` for personal photo dimming.
+- **Why** The owner wants the print to keep its colours when the PC changes
+  modes. The shell sends the same request in either mode, so changing
+  appearance cannot restart playback. The interface still adapts to the
+  chosen mode and the lock samples the print behind it.
+- **Cost** A saved Dark selection now shows the full-colour print. Print
+  names, daily rotation, Static or Live and battery choices stay intact.
+- **Undo** Restore the print assets, renderer, shell, greeter and WP rules
+  together from `36c97294`. The compositor protocol is unchanged.

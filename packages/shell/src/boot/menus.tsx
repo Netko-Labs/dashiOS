@@ -206,7 +206,7 @@ export function startBarMenus(needs: MenusNeeds): BarMenus {
     ...(machine.mirror ? { mirror: machine.mirror } : {}),
     battery: batteryPanel(needs),
     openSettingsPane: (pane) => isPaneId(pane) && needs.settingsWindows.settingsApp.open(pane),
-    wallpaperPicture: (dark) => inUse(needs.look.state.wallpaperChoice ?? { mode: DEFAULT_WALLPAPER_MODE }, dark).image,
+    wallpaperPicture: () => inUse(needs.look.state.wallpaperChoice ?? { mode: DEFAULT_WALLPAPER_MODE }).image,
     appMenus: programs.appMenus.store,
     apps,
     catalog: catalog.catalog,

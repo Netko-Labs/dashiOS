@@ -684,8 +684,9 @@ If a check cannot be run, state why and name the residual risk.
   behavior they describe.
 - Use `tasks/todo.md` for non-trivial work that needs a visible checklist, and
   `tasks/lessons.md` for failure modes after repeated corrections.
-- Work branches from the current release branch, `release/X.Y.0`, and merges
-  back into it; `main` gets releases only. Commit at logical checkpoints with
+- Branch from `main` and keep related work on the same branch. Target
+  pull requests at `main`. Merge each approved PR into `main` once its
+  required checks pass. Commit at logical checkpoints with
   a conventional subject (`feat`, `fix`, `docs`, `refactor`, `perf`, `test`,
   `chore`, `build`, `ci`, `security`). Push every branch: the 0.1.0 source was
   lost because it lived on one disk.

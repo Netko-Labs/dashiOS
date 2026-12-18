@@ -2,7 +2,7 @@
  * The clock's colours for each screen (LK-2; decisions.md D987): worked out when the wallpaper, the mode or the
  * screen's size changes, never as the minutes turn, and kept. Until a still is read (or when it can't be) the
  * clock is mauve's glass. A person's photo is dimmed a fifth by night (while it follows Light and Dark) before its
- * colour is read, as the lock shows it; Dashi's own are read in the mode's look. Whether the wallpaper is light
+ * colour is read, as the lock shows it; Yuzu always uses the same print. Whether the wallpaper is light
  * decides Reduce Transparency's solid clock (black on a light one). Over a photo that fills the screen and fails the
  * clock, the plate is the photo's frost (frost.ts, D1254): its SVG is written once (`frosts`) for the host to draw;
  * when it can't be, the plate is a wash.

@@ -219,8 +219,9 @@ the same change.
 
 ## Git Rules
 
-- Branch from the current release branch, `release/X.Y.0`, and merge back into
-  it; `main` gets releases only. Commit at logical checkpoints.
+- Branch from `main` and keep related work on the same branch.
+- Target pull requests at `main`. Merge each approved PR into `main` once
+  its required checks pass. Commit at logical checkpoints.
 - Push branches as you go. Open a PR when asked.
 - Never force-push, amend, rebase, squash, reset, or discard shared/user changes
   unless explicitly requested.

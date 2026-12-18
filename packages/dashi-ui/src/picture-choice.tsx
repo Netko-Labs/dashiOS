@@ -39,7 +39,7 @@ export interface PictureChoiceProps {
   /** Words under the ring; `small` for a swatch's 11. */
   caption?: string;
   small?: boolean;
-  /** A second line under the caption, muted (Settings › Wallpaper's "Default", "Light and Dark"). */
+  /** A second line under the caption, muted (Settings › Wallpaper's "Default", "Photo"). */
   note?: string;
   /** Where the caption and note sit: centred under the picture (the default), or from its left edge. */
   align?: "center" | "start";

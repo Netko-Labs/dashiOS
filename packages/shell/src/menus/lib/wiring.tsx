@@ -69,7 +69,7 @@ export function actionDeps({ options, appMenus, entryFor, dialogs, lastAppName }
 /** About This Computer: "DashiOS 0.10.0", the machine as Settings › About reads it, and the wallpaper in use. */
 export function computerInfo(options: Pick<MenusOptions, "wallpaperPicture">, about: AboutInfo | null = null): ComputerInfo {
   const machine = about ?? readAbout();
-  return { title: productName(pkg.version), lines: computerLines(machine), picture: (dark) => options.wallpaperPicture?.(dark) ?? null };
+  return { title: productName(pkg.version), lines: computerLines(machine), picture: () => options.wallpaperPicture?.() ?? null };
 }
 
 export function aboutInfo(target: Extract<AboutTarget, { kind: "app" }>, icon: string | undefined): AppAbout {
