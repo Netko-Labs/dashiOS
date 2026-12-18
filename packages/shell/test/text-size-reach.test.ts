@@ -49,3 +49,18 @@ test("a window's toolbar grows by the same factor, and the compositor hears it o
   await Promise.resolve();
   expect(asked).toEqual([{ row: 57 }, { row: TOOLBAR_HEIGHT }]);
 });
+
+test("the compositor hears once whether windows are resized by their edges: not on a TV", async () => {
+  const asked: unknown[] = [];
+  const chrome = new ChromeStyle({
+    chrome: async (params) => {
+      asked.push(params);
+      return {};
+    },
+  });
+  chrome.setResize(false);
+  chrome.setResize(false);
+  chrome.setResize(true);
+  await Promise.resolve();
+  expect(asked).toEqual([{ resize: false }, { resize: true }]);
+});

@@ -2,7 +2,9 @@
 //! edges: such a window draws no resize border of its own, so the compositor
 //! keeps an invisible one around its frame. The pointer over it shows the
 //! resize cursor for that edge or corner; a press there starts a resize grab.
-//! Windows that draw their own frame (GTK's) ask to resize themselves.
+//! Windows that draw their own frame (GTK's) ask to resize themselves. The shell may say there
+//! is no such border at all (`chrome {resize: false}`): on a TV a window fills the screen, and a
+//! press at the screen's edge is the app's.
 
 use smithay::{
     desktop::Window,
@@ -45,6 +47,12 @@ fn edges_at(frame: Rectangle<f64, Logical>, pos: Point<f64, Logical>) -> Option<
     (!edges.is_empty()).then_some(edges)
 }
 
+/// Whether a window keeps the border: the shell allows it, Dashi frames the window, and it is not
+/// full screen.
+fn bordered(allowed: bool, decor: Decor, fullscreen: bool) -> bool {
+    allowed && decor != Decor::None && !fullscreen
+}
+
 /// The cursor for resizing by `edges`.
 pub(crate) fn cursor_for(edges: ResizeEdge) -> CursorIcon {
     match edges {
@@ -72,7 +80,11 @@ impl Dashi {
             let Some(frame) = frame_of(self, window).map(|f| f.to_f64()) else {
                 continue;
             };
-            let framed = entry.decor != Decor::None && entry.fullscreen.is_none();
+            let framed = bordered(
+                self.chrome_style.resize,
+                entry.decor,
+                entry.fullscreen.is_some(),
+            );
             if framed && let Some(edges) = edges_at(frame, pos) {
                 return Some((window.clone(), edges));
             }
@@ -147,6 +159,16 @@ mod tests {
         assert_eq!(at(504.0, 404.0), Some(ResizeEdge::BOTTOM_RIGHT));
         assert_eq!(at(300.0, 250.0), None, "inside is the window's");
         assert_eq!(at(80.0, 250.0), None, "too far out");
+    }
+
+    #[test]
+    fn no_border_on_a_tv_nor_on_an_unframed_or_full_screen_window() {
+        assert!(bordered(true, Decor::Unified, false));
+        assert!(bordered(true, Decor::Standard, false));
+        assert!(!bordered(false, Decor::Unified, false), "a TV: no border");
+        assert!(!bordered(false, Decor::Standard, false));
+        assert!(!bordered(true, Decor::None, false), "it draws its own");
+        assert!(!bordered(true, Decor::Unified, true), "full screen");
     }
 
     #[test]

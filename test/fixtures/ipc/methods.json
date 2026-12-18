@@ -122,6 +122,7 @@
       "dark": true,
       "radius": 12,
       "reduceMotion": false,
+      "resize": true,
       "row": 57
     },
     "reply": {},

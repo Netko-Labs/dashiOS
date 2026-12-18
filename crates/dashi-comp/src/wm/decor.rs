@@ -46,13 +46,15 @@ pub(crate) fn controls_alpha(fade: &Focus, reduce_motion: bool, now: Instant) ->
 }
 
 /// What the shell sets with `chrome`: Dark Mode for the title bars, the corner radius, Reduce Motion,
-/// and how high a unified window's toolbar strip is (its lights centered in it; Text size grows it).
+/// how high a unified window's toolbar strip is (its lights centered in it; Text size grows it), and
+/// whether the windows Dashi frames keep the border they are resized by (not on a TV).
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct ChromeStyle {
     pub dark: bool,
     pub radius: i32,
     pub reduce_motion: bool,
     pub row: i32,
+    pub resize: bool,
 }
 
 impl Default for ChromeStyle {
@@ -62,6 +64,7 @@ impl Default for ChromeStyle {
             radius: 10,
             reduce_motion: false,
             row: UNIFIED_HEIGHT,
+            resize: true,
         }
     }
 }

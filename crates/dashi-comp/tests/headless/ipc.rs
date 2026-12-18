@@ -28,6 +28,25 @@ fn the_shell_can_ask() {
     );
 }
 
+/// A TV's shell: no window there keeps the border it is resized by (input/resize_edges.rs).
+#[test]
+fn the_shell_says_whether_windows_are_resized_by_their_edges() {
+    let compositor = Compositor::start(&[]);
+    let mut ipc = compositor.connect();
+    assert_eq!(
+        ipc.request("chrome", json!({ "resize": false }))["result"],
+        json!({})
+    );
+    assert_eq!(
+        ipc.request("chrome", json!({ "radius": 0, "resize": true }))["result"],
+        json!({})
+    );
+    assert!(
+        ipc.request("chrome", json!({ "resize": "no" }))["error"].is_string(),
+        "a yes or a no, nothing else"
+    );
+}
+
 #[test]
 fn mistakes_get_errors_not_a_dropped_connection() {
     let compositor = Compositor::start(&[]);

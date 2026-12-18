@@ -1,9 +1,10 @@
 /**
  * What dashi-comp draws round and dark (IPC `chrome {dark?, radius?,
- * reduceMotion?, row?}`): the title bars follow Dark Mode, every window's corners
+ * reduceMotion?, row?, resize?}`): the title bars follow Dark Mode, every window's corners
  * follow the Appearance setting, and so do the window animations (Reduce
  * motion); a unified window's lights sit on the center line of its toolbar,
- * which grows with Text size (`row`, @dashi/ui's `toolbarHeight`, D1165).
+ * which grows with Text size (`row`, @dashi/ui's `toolbarHeight`, D1165); and
+ * a window is resized by its edges, except on a TV (`resize`, D1726).
  * Each is sent when it first becomes known and again only
  * when it changes, so a settings file that is rewritten with the same
  * contents costs the compositor nothing.
@@ -17,6 +18,7 @@ export class ChromeStyle {
   private radius: number | null = null;
   private reduceMotion: boolean | null = null;
   private row: number | null = null;
+  private resize: boolean | null = null;
 
   constructor(private readonly compositor: Pick<Compositor, "chrome">) {}
 
@@ -46,7 +48,14 @@ export class ChromeStyle {
     this.send({ row }, "windows' lights stay where the toolbar's middle was");
   }
 
-  private send(params: { dark: boolean } | { radius: number } | { reduceMotion: boolean } | { row: number }, consequence: string): void {
+  /** Whether a window is resized by its edges: not on a TV, where a press at the screen's edge is the app's. */
+  setResize(resize: boolean): void {
+    if (resize === this.resize) return;
+    this.resize = resize;
+    this.send({ resize }, "windows keep their resize border");
+  }
+
+  private send(params: { dark: boolean } | { radius: number } | { reduceMotion: boolean } | { row: number } | { resize: boolean }, consequence: string): void {
     this.compositor.chrome(params).catch((error) => console.error(`dashi-shell: ${consequence}:`, error));
   }
 }

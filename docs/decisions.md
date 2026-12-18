@@ -15489,3 +15489,21 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   full screen (D1708 meant an app's own full screen to stay the app's).
   Both want a call on what a TV does with them.
 - **Undo** Remove the entry, the icon and `~/toasti` from the VM.
+
+### D1726. [smart-display] On a TV no window keeps the border it is resized by
+
+- **Date** 2026-12-18, branch `spin/smart-display`. Seen with Toasti (D1725):
+  the remote's pointer found a resize cursor at the screen's edges, and a
+  press at the top edge, where Toasti's menu is, began a resize.
+- **Choice** `chrome` takes `resize` (docs/compositor-ipc.md): whether the
+  windows Dashi frames keep the invisible border round their frame. The
+  compositor keeps it until told otherwise; the TV's shell says `false` at
+  start (`boot/look.ts`, beside the square corners), the desktop's `true`.
+- **Why** The border is a mechanism, and whether windows are the person's to
+  size is the shell's call: on a TV every app's window fills the screen
+  (D1708) and a dialog stays its own size. One switch for every window, not
+  a flag on each `frame`: a dialog is placed, never framed, and would have
+  kept its border.
+- **Cost** One more field in `chrome`. An app that draws its own frame can
+  still ask to resize itself; told it is maximized, GTK does not offer to.
+- **Undo** Drop `setResize` from `look.ts`: the border is back.

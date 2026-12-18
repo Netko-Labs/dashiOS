@@ -27,6 +27,8 @@ pub(crate) struct Chrome {
     pub reduce_motion: Option<bool>,
     /// How high a unified window's toolbar strip is, its lights centered in it: 38 to 76 (kept within).
     pub row: Option<Coord>,
+    /// Whether a window Dashi frames is resized by its edges (the invisible border around it).
+    pub resize: Option<bool>,
 }
 
 /// The top-edge band for full-screen menu bars, and whether they show (on `output`).
@@ -119,6 +121,13 @@ pub(crate) fn chrome(state: &mut Dashi, _: &Ask, params: Chrome) -> Result<Done,
     }
     if let Some(row) = params.row {
         state.set_chrome_row(row.i32().clamp(UNIFIED_HEIGHT, UNIFIED_MAX));
+    }
+    if let Some(resize) = params.resize {
+        state.chrome_style.resize = resize;
+        if !resize {
+            // The pointer may be resting on a border that is no longer there.
+            state.resize_cursor = None;
+        }
     }
     Ok(Done {})
 }
