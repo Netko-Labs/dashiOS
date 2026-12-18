@@ -118,7 +118,11 @@ export class AppletInstaller {
     return broken?.record ?? null;
   }
 
+  /** Takes it off this computer; `withData` deletes what it saved too. Dashi's own can't be removed (as in Settings). */
   remove(id: string, withData = false): void {
+    const { applets, unreadable } = this.scan();
+    const record = applets.find((each) => each.manifest.id === id)?.record ?? unreadable.find((each) => each.id === id)?.record;
+    if (record?.firstParty === true) throw new InstallError(`${id} is part of Dashi, so it can’t be removed`);
     removeInstalled(this.options.root, id, withData ? this.options.dataRoot : undefined);
   }
 
