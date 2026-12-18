@@ -9,7 +9,6 @@
  * tuned-ppd and cardwire are each wrapped so their writes stay in memory.
  */
 
-import { readFileSync } from "node:fs";
 import type { Compositor, CompositorWindow } from "../compositor/index.ts";
 import { cardwireClient, type GraphicsBackend, GraphicsController, graphicsNoticePlace, type LostCardStart, shadowGraphics } from "../graphics/index.ts";
 import { detectLaptop, type HardwareApi, hardwareClient, shadowHardware } from "../hardware/index.ts";
@@ -17,7 +16,7 @@ import { idleKeymap, setMachineRules } from "../keymap/keymap-state.ts";
 import type { NotificationStore } from "../notifications/store.ts";
 import { type GraphicsChoice, MODE_LABEL, ModeStore, type PowerSection, type PowerSource, parseRecipes } from "../power/index.ts";
 import type { SettingsStore } from "../settings-app/store.ts";
-import { statParent } from "../shared/processes/index.ts";
+import { type ProcessReader, sendSignal, stillHolding } from "../shared/processes/index.ts";
 import type { Battery } from "../system/battery.ts";
 import type { OsdController } from "../system/osd-state.ts";
 import { powerProfiles, shadowProfiles } from "../system/profiles.ts";
@@ -39,6 +38,7 @@ export interface LaptopOptions {
   /** Logind's sleep signal and the boot guard need the machine to be the session's own (power/nested.ts). */
   realSession: boolean;
   lostCard: LostCardStart;
+  reader: Pick<ProcessReader, "devices">;
   /** What the person calls a window's app (the Dock's names). */
   nameOf(window: CompositorWindow): string;
   /** Opens a Settings pane (the ROG key, a graphics notice's Graphics Settings…). */
@@ -79,23 +79,7 @@ function cardHolders(
     compositor?.on((event) => {
       if (event.event === "window-opened" || event.event === "window-closed") void refresh();
     }) ?? (() => {});
-  const appOf = (pid: number): string | null => {
-    let at = pid;
-    for (let depth = 0; depth < 8 && at > 1; depth++) {
-      const name = windowApps.get(at);
-      if (name) return name;
-      let stat: string;
-      try {
-        stat = readFileSync(`/proc/${at}/stat`, "utf8");
-      } catch {
-        return null;
-      }
-      const parsed = statParent(stat);
-      if (!parsed) return null;
-      at = parsed.ppid;
-    }
-    return null;
-  };
+  const appOf = (pid: number) => windowApps.get(pid) ?? null;
   return { refresh, follow, appOf };
 }
 
@@ -124,6 +108,10 @@ function startGraphics(
   });
   const graphics = new GraphicsController({
     card: options.lostCard.card,
+    processes: (nodes) => options.reader.devices(nodes),
+    signal: (holder) => {
+      if (stillHolding(holder)) sendSignal(holder.pid, "SIGTERM");
+    },
     backend,
     choice: parts.choice,
     saveChoice: (choice) => settings.patch("graphics", { mode: choice === "automatic" ? undefined : choice }),
@@ -204,7 +192,7 @@ function carryOut(action: LaptopAction, parts: { modes: ModeStore; settings: Set
       parts.settings.patch("power", { fullChargeOnce: true });
       return;
     case "quit-holder":
-      parts.graphics.quit(action.name);
+      void parts.graphics.quit(action.name);
       return;
     case "restart":
       parts.confirmRestart();

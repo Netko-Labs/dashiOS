@@ -14838,3 +14838,22 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   priority. The transport has no pid, so identification needs Linux /proc.
 - **Undo** Remove `prioritizeUi` from `boot/session.ts`, `boot/lib/priority.ts`,
   the host start subscription and the rtkit recommendation.
+
+### D1696. [shell] Let the battery and graphics monitors scan off the UI thread
+
+- **Date** 2026-12-17, branch `perf/system-ui-under-load`.
+- **Choice** Give the two monitors one lazy worker for the process list,
+  open descriptors and parent lookups. Send back the fields each needs.
+  Read the GPU's ports and power asynchronously. Skip overlapping battery
+  reads and coalesce competing graphics refreshes. Before Quit, scan
+  again and check the process identity and matching descriptor.
+- **Why** The same Bun thread that handles menus and shortcuts walked all
+  of `/proc` every 30 s for battery use and every 15 s on two-GPU laptops.
+  With 60 processes holding 1,024 extra files each in the VM, the largest
+  gap between ticks of a 2 ms timer during 16 GPU scans fell from 249 ms
+  to 2.7 ms. Both scans found the same nine holders.
+- **Cost** One worker and a copy of the app lookup tables on machines that
+  use it. A scan that fails or times out after 10 s leaves the last reading
+  in place. Automatic waits for a fresh reading before switching down.
+- **Undo** Return the reads to `battery/start.ts` and `graphics/holders.ts`,
+  then remove the reader from `boot/apps.ts` and its callers.

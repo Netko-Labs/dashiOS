@@ -8,7 +8,7 @@
  */
 
 import { useSyncExternalStore } from "react";
-import type { ProcessSample } from "../shared/processes/index.ts";
+import type { CpuLook } from "../shared/processes/index.ts";
 import { type Battery, type readPowerSupplies, summarizeBattery } from "../system/battery.ts";
 import { drawWatts, prune, type Sample } from "./history.ts";
 import { type AppUse, averageUse, ownerOf, significant, usageBetween, type WindowOwner } from "./lib/apps.ts";
@@ -52,7 +52,7 @@ const EMPTY: BatteryMonitorState = { available: false, battery: null, watts: nul
 export interface MonitorSources {
   supplies: typeof readPowerSupplies;
   /** The processes now, by pid. */
-  processes(): ReadonlyMap<number, ProcessSample>;
+  processes(): Promise<CpuLook>;
   /** The windows on screen with their processes and apps. */
   windows(): Promise<readonly WindowOwner[]>;
   /** Battery health in percent, null when unknown. */
@@ -61,7 +61,6 @@ export interface MonitorSources {
   lowPower(): Promise<boolean | null>;
   file: Pick<HistoryFile, "read" | "append">;
   uid: number;
-  hz: number;
   /** Seconds since the epoch. */
   now(): number;
 }
@@ -72,7 +71,8 @@ export class BatteryMonitor {
   private timers: Array<ReturnType<typeof setInterval>> = [];
   private samples: Sample[] = [];
   private measurements: AppUse[][] = [];
-  private last: { at: number; processes: ReadonlyMap<number, ProcessSample> } | null = null;
+  private last: { at: number; processes: CpuLook["processes"] } | null = null;
+  private looking = false;
   private health: number | null = null;
   private lowPower: boolean | null = null;
   private adapter: Adapter = NO_ADAPTER;
@@ -93,11 +93,13 @@ export class BatteryMonitor {
     if (!battery || this.stopped) return;
     this.samples = this.sources.file.read(this.sources.now());
     await this.refreshSlow();
+    if (this.stopped) return;
     await this.sample();
-    this.look();
+    if (this.stopped) return;
+    void this.look();
     this.timers.push(
       setInterval(() => void this.sample(), MONITOR.sampleMs),
-      setInterval(() => this.look(), MONITOR.appsMs),
+      setInterval(() => void this.look(), MONITOR.appsMs),
       setInterval(() => void this.refreshSlow(), MONITOR.slowMs),
     );
   }
@@ -111,9 +113,10 @@ export class BatteryMonitor {
 
   /** A history sample now (also when the battery changed state, so a plug-in shows at once). */
   async sample(): Promise<void> {
+    if (this.stopped) return;
     const supplies = await this.sources.supplies();
     const battery = summarizeBattery(supplies);
-    if (!battery) return;
+    if (this.stopped || !battery) return;
     const now = this.sources.now();
     const sample: Sample = { t: Math.round(now), percent: battery.percent, state: battery.state, watts: drawWatts(supplies) };
     this.samples = prune([...this.samples, sample], now);
@@ -122,26 +125,30 @@ export class BatteryMonitor {
     this.publish(battery, sample.watts);
   }
 
-  private look(): void {
-    let processes: ReadonlyMap<number, ProcessSample>;
+  private async look(): Promise<void> {
+    if (this.stopped || this.looking) return;
+    this.looking = true;
     try {
-      processes = this.sources.processes();
-    } catch {
-      return;
-    }
-    const at = this.sources.now();
-    const before = this.last;
-    this.last = { at, processes };
-    if (!before) return;
-    void this.sources.windows().then((windows) => {
+      const { processes, hz } = await this.sources.processes();
+      if (this.stopped) return;
+      const at = this.sources.now();
+      const before = this.last;
+      this.last = { at, processes };
+      if (!before) return;
+      const windows = await this.sources.windows();
+      if (this.stopped) return;
       const use = usageBetween(before.processes, processes, at - before.at, {
         uid: this.sources.uid,
-        hz: this.sources.hz,
+        hz,
         owner: ownerOf(processes, windows),
       });
       this.measurements = [...this.measurements, use].slice(-MONITOR.appWindow);
       if (this.state.battery) this.publish(this.state.battery, this.state.watts);
-    });
+    } catch {
+      // Skip a failed sample. The next interval tries the reader again.
+    } finally {
+      this.looking = false;
+    }
   }
 
   private async refreshSlow(): Promise<void> {

@@ -80,6 +80,13 @@ systemd --user
   Hosts are identified by executable, parent and process group after a batch
   starts. Login proceeds without waiting for any of these requests and works
   without the service.
+  The battery and graphics monitors share one lazy Bun worker
+  (`shared/processes/reader.ts`). It walks `/proc` at ordinary priority,
+  keeping command lines and the identity cache off the shell thread. It
+  returns CPU samples for battery accounting and only matching processes
+  for graphics. With neither a battery nor a second GPU it never starts.
+  If a scan fails or times out the shell skips that reading. It never
+  retries a scan on the UI thread.
 - **Apps** (`apps/*`) are separate Bun processes on the app kit (`apps/kit`),
   each with a Metal window, a control socket, and menus served to the shell.
   A close from outside (the close control, ❖W, ❖Q, the Dock's Quit, logging

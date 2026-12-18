@@ -10,9 +10,10 @@ import {
   parsePolicies,
 } from "../src/graphics/cardwire.ts";
 import { GraphicsController } from "../src/graphics/controller.ts";
-import { AWAKE_WATTS, groupHolders, holdingProcesses, type ProcessFds } from "../src/graphics/holders.ts";
+import { AWAKE_WATTS, groupHolders, holdingProcesses } from "../src/graphics/holders.ts";
 import { decideGraphics, type GraphicsInputs } from "../src/graphics/policy.ts";
 import type { GraphicsChoice } from "../src/power/modes/settings.ts";
+import type { ProcessFds } from "../src/shared/processes/index.ts";
 import { FakeBus } from "./fake-bus.ts";
 import { settle } from "./support/time.ts";
 
@@ -76,13 +77,13 @@ test("holders: the processes with the card's own nodes open, never the built-in 
   expect(holdingProcesses([{ pid: 1, comm: "x", links: ["/dev/nvidiactl"] }], CARD.nodes, 0)).toEqual([]);
   // The compositor holds it only for a screen, a client, or the shell: never a holder to quit.
   expect(holdingProcesses([{ pid: 2, comm: "dashi-comp", links: [...CARD.nodes] }], CARD.nodes, 0)).toEqual([]);
-  expect(groupHolders([], (_pid, comm) => comm, ["dashi-comp"], null)).toEqual([]);
+  expect(groupHolders([], ({ comm }) => comm, ["dashi-comp"], null)).toEqual([]);
 });
 
 test("holders by app, with the draw shared out; names only cardwire saw are listed without Quit", () => {
   const holding = holdingProcesses(procs, CARD.nodes, 4242);
   const appOf = (pid: number) => (pid === 5964 || pid === 5900 ? "Steam" : null);
-  const holders = groupHolders(holding, (pid, comm) => appOf(pid) ?? comm, ["steamwebhelper", "gamescope"], 38);
+  const holders = groupHolders(holding, ({ pid, comm }) => appOf(pid) ?? comm, ["steamwebhelper", "gamescope"], 38);
   expect(holders).toEqual([
     { name: "Steam", pids: [5964, 5900], watts: 12.7 },
     { name: "mpv", pids: [7100], watts: 12.7 },
@@ -231,7 +232,7 @@ test("the controller: quitting a holder signals only the pids that hold the card
     screens: () => [],
     power: () => "active",
     cardWatts: () => null,
-    signal: (pid) => void signalled.push(pid),
+    signal: ({ pid }) => void signalled.push(pid),
   });
   await controller.refresh();
   expect(controller.getSnapshot().holders.map((holder) => [holder.name, holder.pids])).toEqual([
@@ -244,13 +245,13 @@ test("the controller: quitting a holder signals only the pids that hold the card
     { pid: 6100, comm: "steam", links: ["/dev/nvidia0"] },
     { pid: 7100, comm: "mpv", links: ["/dev/dri/card0"] },
   ];
-  controller.quit("steam");
+  await controller.quit("steam");
   expect(signalled).toEqual([6100]);
   controller.close();
 });
 
 test("one GPU, or no cardwire: nothing to switch, nothing said", async () => {
-  const none = new GraphicsController({ card: null, backend: null, choice: () => "automatic", saveChoice: () => {} });
+  const none = new GraphicsController({ card: null, backend: null, processes: () => [], choice: () => "automatic", saveChoice: () => {} });
   await none.start();
   expect(none.getSnapshot()).toMatchObject({ hasCard: false, switchable: false, holders: [] });
   const said: string[][] = [];

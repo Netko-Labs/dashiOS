@@ -72,6 +72,7 @@ export function startMachine(needs: MachineNeeds): Machine {
     developmentRun: needs.radios.developmentRun,
     realSession: powerOffReason() === null,
     lostCard,
+    reader: needs.programs.reader,
     nameOf: (window) => catalog.nameApp(window),
     openSettings: (pane) => needs.settingsWindows.settingsApp.open(pane),
     confirmRestart: () => late.get("menus").confirmPower("restart"),

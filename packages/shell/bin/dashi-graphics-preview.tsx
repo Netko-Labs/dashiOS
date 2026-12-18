@@ -26,11 +26,11 @@ import { monitorsOf } from "../src/display-config/monitors.ts";
 import type { GraphicsCard } from "../src/graphics/card.ts";
 import type { CardwireGpu, CardwireMode, GraphicsBackend } from "../src/graphics/cardwire.ts";
 import { GraphicsController } from "../src/graphics/controller.ts";
-import type { ProcessFds } from "../src/graphics/holders.ts";
 import { graphicsNoticePlace } from "../src/graphics/notice-place.ts";
 import { BannerStack } from "../src/notifications/stack.tsx";
 import { NotificationStore } from "../src/notifications/store.ts";
 import { spawnShellHost } from "../src/shared/metal/index.ts";
+import type { ProcessFds } from "../src/shared/processes/index.ts";
 
 const args = process.argv.slice(2);
 const scene = args.find((arg) => !arg.startsWith("--") && Number.isNaN(Number(arg))) ?? "unplug";
