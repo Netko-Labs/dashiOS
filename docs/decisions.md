@@ -14845,3 +14845,18 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   once too often costs a click; not asking can lose work.
 - **Cost** A stalled engine's tab asks before it closes.
 - **Undo** `running` in `packages/shell/apps/terminal/lib/engine.ts`.
+
+### D1712. [app-safety] Move to New Desktop makes it on the window's own screen
+
+- **Date** 2026-12-17, branch `v10/app-safety`.
+- **Choice** When each screen has its own Desktops, the Window menu's Move to
+  New Desktop adds the Desktop at the end of the window's screen's row (it
+  was the pointer's), and is offered while that row has under 16 Desktops
+  and all screens under 64, as the compositor allows.
+- **Why** The menu counted every screen's Desktops against one screen's
+  limit of 16, so two screens of eight lost the row though either had room
+  (review 06, desktop.md); and which row has to have room is only known when
+  the row is the window's, not wherever the pointer is when the menu runs.
+- **Cost** From a menu opened on another screen, the new Desktop is still
+  made beside the window, not under the pointer.
+- **Undo** `moveToItems` in `packages/shell/src/menus/model.ts`.

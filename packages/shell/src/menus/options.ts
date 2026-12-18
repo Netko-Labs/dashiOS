@@ -16,6 +16,7 @@ import type { SharedStores } from "../settings-app/services.ts";
 import type { Entry } from "../shared/app-entries/index.ts";
 import type { App } from "../shared/apps/index.ts";
 import type { AppMixer, PipeWireWatch } from "../sound/index.ts";
+import type { SpaceRow } from "../spaces/types.ts";
 import type { MonitorLights } from "../system/monitor-lights.ts";
 import type { SystemStore } from "../system/store.ts";
 import type { WifiSetup, WifiStore } from "../wifi/index.ts";
@@ -37,8 +38,8 @@ export interface MenusOptions {
   arranger: Arranger | null;
   /** The Desktops, for the Window menu's "Move to" rows (spaces/). */
   desktops?: {
-    getSnapshot(): { labels: readonly string[]; current: number; fullscreen?: readonly (number | null)[] };
-    move(window: number, space: number | "new"): Promise<void>;
+    getSnapshot(): { labels: readonly string[]; current: number; fullscreen?: readonly (number | null)[]; rows?: readonly SpaceRow[] };
+    move(window: number, space: number | "new", screen?: string): Promise<void>;
   };
   system: SystemStore;
   /** The external screens Dashi dims over DDC/CI: Control Center's Display slider and page, Settings › Displays. */
