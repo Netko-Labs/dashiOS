@@ -22,6 +22,7 @@ export type { OmniboxProps, Suggestions } from "./omnibox-props.ts";
 export { editText, Omnibox, SuggestionList } from "./omnibox-view.tsx";
 export { Operations } from "./operations.ts";
 export { Peek } from "./peek.tsx";
+export { useFilePicture } from "./picture.ts";
 export { DEFAULT_PREFS, type FilesPrefs, parsePrefs, readPrefs, writePrefs } from "./prefs.ts";
 export { Sidebar } from "./sidebar.tsx";
 export { measure } from "./size.ts";

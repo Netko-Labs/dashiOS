@@ -76,9 +76,9 @@ Target: the highlight moves within 90 ms of a swipe crossing its threshold (*to 
 | Button | Press | Hold | Twice |
 | --- | --- | --- | --- |
 | Directions | One step; stops at the edge | Repeats | |
-| Swipe | On the home, up to three steps; in an app, the pointer | | |
+| Swipe | On the home, up to three steps; in an app, the pointer; in one of Dashi's own with a page for a TV ("Apps"), steps | | |
 | Center | Choose; in an app, click | | |
-| Back | One level up; from the home, to its rest. Where something is typed, takes a character away. In an app, Esc | Clears what is typed | |
+| Back | One level up; from the home, to its rest; from an app's first page, to the home. Where something is typed, takes a character away. In an app, Esc | Clears what is typed | |
 | TV/Home | The home, from anywhere | Control Center (plan) | Switch apps (plan) |
 | Play/Pause | Play or pause, from anywhere | | |
 | Siri | Opens voice search, not listening (plan) | Listens while held (plan) | |
@@ -133,6 +133,26 @@ Reduce Motion keeps the picture. The prints keep their full colour (D1670), so w
 keys, Settings, a prompt) lies on the sheet's wash twice. None of Dashi's screens draws the wallpaper itself: each is clear where it
 shows, and the compositor draws it under them in place of the apps they cover (`curtain`,
 `docs/compositor-ipc.md`).
+
+**Apps** (D1716, D1717; built for Files, then Packages, Calendar, and photos and films). One of Dashi's apps
+has a page of its own on a TV: the same app and data as on a desktop, laid out for the remote and looking
+like the home and Settings. Another app is still its own window under a pointer.
+
+- **The page** (`@dashi/ui/tv`: `TvPage`). The title and, under it, where you are; the time; what the app shows;
+  and a bottom line saying what Center and Back do here, with where the ring is among what there is ("3 of
+  24") at its end. Dark's ground, not the wallpaper: it is a window. No lights to close or zoom it by.
+- **The grid** (`TvGrid`). Tiles as wide as the home's, five across: a picture 96 points square over a name of
+  two lines. Two rows show; they stand still until the ring reaches an edge, then move one row. Directions
+  stop at the edges (`gridMove`).
+- **The remote.** Directions or a swipe step the ring, Center chooses, Back goes one level up, and held they
+  say it once. No pointer is drawn (`television/lib/apps.ts`, `isTvNative`: the shell goes by the app whose
+  window is in front). Back from the first page leaves for the home with the app as it was; its tile there
+  has the dot, and brings it back where it was left. The TV button does the same from anywhere.
+- **Files** (`apps/files/lib/tv/`). First the Places: Home, Documents, Downloads, Pictures, Music, Videos, then
+  the drives that are in. A folder is a grid of what it holds, a picture or a film as its thumbnail; Center
+  goes into a folder or opens a file in its app; Back goes up, to the tile it left from. An empty folder
+  says "Nothing in this folder". It only finds and opens: nothing is moved, renamed or deleted from a sofa
+  yet (D1717).
 
 **Settings** (built). One list: up and down choose a line, left and right change it in place. The wallpaper and
 whether it moves (Wallpaper style: Live or Static), text
@@ -222,7 +242,8 @@ outside the middle 90 %.
 - **Video** is a separate GStreamer process that decodes and hands frames to a window through
   mirin's `Embed`, which exists for this. Whether 4K stays smooth that way is *to prove*; the
   fallback is a surface of its own for the video.
-- **Apps** fill the screen, one in front (D1708, built), at about 720 points tall (D1709); touch is the pointer.
+- **Apps** fill the screen, one in front (D1708, built), at about 720 points tall (D1709); touch is the pointer,
+  but in Dashi's own with a page for a TV, which lay themselves out in the TV's 540 points and step a ring (D1716).
 - **Packages:** a `dashi-tv` package over Aurora, which keeps its own kernel, firmware and Mesa.
   Unattended updates wait for a tested way back.
 

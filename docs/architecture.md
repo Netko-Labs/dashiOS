@@ -78,8 +78,8 @@ systemd --user
   starts (`boot/services.ts`), so on SIGTERM, or when its compositor or its
   menu bar goes, the shell stops everything in the reverse order it started.
 - **The TV's shell** (`src/television/main.tsx`, `docs/tv/design.md`, D1708)
-  runs in its place where `dashi-tv` is installed (`src/session/lib/shell-entry.ts`;
-  `DASHI_TV=1` or `0` says otherwise): the home, apps that fill the screen, the
+  runs in its place where `dashi-tv` is installed (`src/session/lib/shell-entry.ts`,
+  by `src/shared/machine/television.ts`; `DASHI_TV=1` or `0` says otherwise): the home, apps that fill the screen, the
   remote's keys. It starts the pieces of `src/boot/` a session needs underneath
   and none of the desktop's. A shell changes from one to the other at the next
   login, not at a reload, when the supervisor is older than it.
@@ -92,7 +92,10 @@ systemd --user
   holds the window and asks. Log Out, Restart, and Shut Down from the menus
   ask every window to close first and wait for the answers
   (`src/closing-apps.ts`); a hung app is still ended by Force Quit, or by
-  going anyway.
+  going anyway. On a television (`src/shared/machine/television.ts`) an app
+  with a view for it draws that in place of its window's (`@dashi/ui/tv`'s
+  page and grid; Files, `apps/files/lib/tv/`), and the TV's shell lets the
+  remote step in it (`docs/tv/design.md`, "Apps"; D1716).
 - **Applets** (`docs/applets.md`) installed from Packages (its Menu bar applets, the Applet Store folded in) run each in
   bubblewrap with only what their manifest asks for, as systemd user units
   outside the shell's processes, so nothing the compositor trusts the shell

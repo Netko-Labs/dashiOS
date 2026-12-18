@@ -115,6 +115,7 @@ packages/shell/apps/files/main.tsx	packages/shell/src/shared/fs
 packages/shell/apps/files/main.tsx	packages/shell/src/shared/icons
 packages/shell/apps/files/main.tsx	packages/shell/src/shared/io
 packages/shell/apps/files/main.tsx	packages/shell/src/shared/locale
+packages/shell/apps/files/main.tsx	packages/shell/src/shared/machine
 packages/shell/apps/files/main.tsx	packages/shell/src/shared/metal
 packages/shell/apps/installer/main.tsx	packages/shell/apps/installer
 packages/shell/apps/installer/main.tsx	packages/shell/apps/kit

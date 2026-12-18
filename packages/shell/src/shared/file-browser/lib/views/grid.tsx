@@ -8,15 +8,16 @@
 
 import { CLEAR, OPACITY, pill, RADIUS, SPACE, TYPE, useColors, useDark, useTextScale, useTextSize, WindowFocusContext } from "@dashi/ui";
 import { Image, ScrollView, Svg, Text, View } from "@mirinjs/metal";
-import { useContext, useMemo, useState, useSyncExternalStore } from "react";
+import { useContext, useMemo, useState } from "react";
 import type { FileItem } from "../../../files/index.ts";
 import { useFiles, useFilesState } from "../../context.ts";
 import { dropLook, useDropTarget } from "../../drop.ts";
 import { FileIcon } from "../../file-icon.tsx";
 import { LINK_BADGE } from "../../glyphs.ts";
+import { useFilePicture } from "../../picture.ts";
 import { fitMiddle, tileName } from "../../tile-name.ts";
 import { dragPaths } from "../drag.ts";
-import { iconFor, previewFor, thumbnails } from "../icons.ts";
+import { iconFor } from "../icons.ts";
 import { marqueeOf } from "../marquee/of.ts";
 import {
   columnsFor,
@@ -95,10 +96,7 @@ function Tile({
   const colors = useColors();
   const dark = useDark();
   const { store, actions } = useFiles();
-  // A thumbnail made since (thumbnailer.ts) is found on the next look.
-  const made = useSyncExternalStore(thumbnails(store.env.cache).subscribe, thumbnails(store.env.cache).getVersion);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `made` says when to look in the cache again
-  const picture = useMemo(() => previewFor(item, 128, store.env.cache), [item, store.env.cache, made]);
+  const picture = useFilePicture(item, 128, store.env.cache);
   const drop = useDropTarget(item.kind === "folder" ? item.path : null);
   // The icon and the name are the item (D111): a press on either is the item's (it drags it, and the listing around
   // hears none of it, so no marquee starts there); a press on the rest of the cell is one on empty space.

@@ -13,7 +13,8 @@ import { locationTitle } from "../../src/shared/file-browser/location.ts";
 import { Operations } from "../../src/shared/file-browser/operations.ts";
 import { readPrefs, writePrefs } from "../../src/shared/file-browser/prefs.ts";
 import { FilesStore } from "../../src/shared/file-browser/store.ts";
-import { runApp } from "../kit/index.ts";
+import { isTelevision } from "../../src/shared/machine/television.ts";
+import { type RunningApp, runApp } from "../kit/index.ts";
 import { parseArgs } from "./lib/args.ts";
 import { startFrom } from "./lib/start-from.ts";
 import { FILES_LEAST, FILES_SIZE, FilesWindow } from "./lib/views/view.tsx";
@@ -38,10 +39,18 @@ if (import.meta.main) {
   // The launcher's "Search files for …": open on a search for those words.
   const searchFor = process.env.DASHI_FILES_SEARCH?.trim();
   if (searchFor) store.setQuery(searchFor);
+  // On a TV the remote works a view of its own (lib/tv; decisions.md D1717), loaded only there.
+  const Tv = isTelevision() ? (await import("./lib/tv/view.tsx")).FilesTv : null;
+  let running: RunningApp | null = null;
   const app = runApp(
     { id: "dev.dashi.files", title: "Files", size: FILES_SIZE, minSize: FILES_LEAST, host: args.host ?? process.env.DASHI_METAL_HOST ?? METAL_HOST },
-    <FilesWindow store={store} ops={ops} {...(args.info && start.select[0] ? { info: start.select[0] } : {})} />,
+    Tv ? (
+      <Tv store={store} inFolder={args.paths.length > 0} onLeave={() => running?.minimize()} />
+    ) : (
+      <FilesWindow store={store} ops={ops} {...(args.info && start.select[0] ? { info: start.select[0] } : {})} />
+    ),
   );
+  running = app;
   // The window is named by its place (decisions.md D1101): the taskbar's pictures, the Dock's menu and the switcher
   // tell two Files windows apart ("Files · Documents"), where both said "Files".
   let named = "";

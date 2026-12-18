@@ -14961,3 +14961,25 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   A dialog's corners are square on a TV too.
 - **Undo** Take the app's id out of `isTvNative`'s list and the branch out of
   its `main.tsx`: it is the desktop's window under a pointer again.
+
+### D1717. [smart-display] Files on a TV starts from places, and only opens things
+
+- **Date** 2026-12-18, branch `spin/smart-display`.
+- **Choice** Files' first page on a TV is the Places: Home, Documents,
+  Downloads, Pictures, Music, Videos, then the drives that are mounted
+  (`apps/files/lib/tv/`). Center goes into the one with the ring; a folder is
+  a grid of its folders and files, a picture or a film as its thumbnail,
+  names on two lines. Center opens a folder, or a file in its app. Back goes
+  up a folder, to the tile it left from, then to the Places, then to the
+  home. It lists what the desktop's Files would (the same store, sort and
+  Show Hidden). There is no Recents, Desktop, Trash or the computer's own
+  disk among the Places, no search, and nothing that moves, renames or
+  deletes: holding Center does nothing.
+- **Why** From a sofa Files is for finding a film or a photo and opening it.
+  Deleting needs a question to confirm it and a Trash to take things back
+  from, which is a second page and a way to choose among several actions;
+  that is worth doing once, for every app, not here first.
+- **Cost** A file put in the wrong place stays there until a keyboard or
+  another computer moves it. A path outside Home reads from the computer's
+  root ("Computer › run › media › …").
+- **Undo** `main.tsx` without its `isTelevision` branch.
