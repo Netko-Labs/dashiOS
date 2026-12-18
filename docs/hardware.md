@@ -229,12 +229,13 @@ then requires a fresh success response. A refused stock command returns
 apply establishes that the firmware acknowledged the request. It cannot
 measure the resulting voltage or establish stability.
 
-On a GA403WR with BIOS 312 and a Ryzen AI 9 HX 370, the installed service
-received success replies for the all-core command at zero and the twelve
-individual core commands at zero. After 20 seconds without confirmation,
-the SMU acknowledged the all-core reset. The saved tuning stayed empty.
-This check covers both command types and the timer. It leaves negative
-offsets and their stability untested.
+On a GA403WR with BIOS 312 and a Ryzen AI 9 HX 370, the SMU acknowledged
+the all-core command at zero and each of the twelve individual core
+commands at zero. In a separate 20-second trial it accepted an all-core
+offset of −1. Both trials expired without confirmation. The same service
+process received a fresh acknowledgement for each reset to zero, and
+the saved tuning stayed empty. Negative per-core offsets were tested
+only on the simulator.
 
 Only the latest trial can be confirmed or expire. A subsequent apply
 invalidates the previous token. A zero-second request can only reset to
