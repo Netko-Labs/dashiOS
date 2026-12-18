@@ -12,8 +12,8 @@ import { editText } from "../../../src/shared/file-browser/omnibox-view.tsx";
 import type { Operations } from "../../../src/shared/file-browser/operations.ts";
 import type { FilesStore } from "../../../src/shared/file-browser/store.ts";
 import type { FilesState } from "../../../src/shared/file-browser/store-state.ts";
-import type { FileItem } from "../../../src/shared/files/index.ts";
-import { useAppMenus } from "../../kit/index.ts";
+import { type FileItem, itemAt } from "../../../src/shared/files/index.ts";
+import { type Clipboard, useAppMenus } from "../../kit/index.ts";
 import { chooseMenu, menuSpecs } from "./appmenus.ts";
 import type { Overlays } from "./use-overlays.ts";
 
@@ -24,6 +24,8 @@ export function useWindowActions({
   overlays,
   setEditing,
   info,
+  clipboard,
+  newWindow,
 }: {
   store: FilesStore;
   ops: Operations;
@@ -33,6 +35,9 @@ export function useWindowActions({
   setEditing: (text: string | null) => void;
   /** `--info` (the file manager service's ShowItemProperties): the path to show Get Info for. */
   info?: string | undefined;
+  clipboard?: Clipboard | undefined;
+  /** Opens another Files window at a path (main.tsx: this program again). */
+  newWindow?: ((path: string) => void) | undefined;
 }): WindowActions {
   const { setSheet, setMenu, refocus } = overlays;
   const find = (path: string): FileItem | undefined => store.visible().find((item) => item.path === path);
@@ -41,9 +46,11 @@ export function useWindowActions({
     () => ({
       // Renaming happens on the name itself (rename-field.tsx).
       rename: (path) => store.startRename(path),
+      // An item not in the listing (a drive's mount point, from the sidebar) is read from the disk.
       info: (path) => {
         const item = find(path);
         if (item) setSheet({ kind: "info", item });
+        else void itemAt(path, store.env.mime).then((found) => found && setSheet({ kind: "info", item: found }));
       },
       openWith: (path) => {
         const item = find(path);
@@ -58,9 +65,12 @@ export function useWindowActions({
       confirmEmptyTrash: () => setSheet({ kind: "empty-trash" }),
       confirmDelete: (paths) => setSheet({ kind: "delete", items: paths.flatMap((path) => find(path) ?? []) }),
       menu: (point, kind) => setMenu({ ...point, kind }),
+      volumeMenu: (point, id) => setMenu({ ...point, kind: "volume", id }),
+      ...(newWindow ? { newWindow } : {}),
+      ...(clipboard ? { copyText: (text: string) => void clipboard.writeText(text) } : {}),
       refocus,
     }),
-    [store, ops, refocus],
+    [store, ops, refocus, clipboard, newWindow],
   );
 
   // Edit's Undo names the last write.

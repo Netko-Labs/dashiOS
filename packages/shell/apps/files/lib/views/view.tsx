@@ -20,6 +20,7 @@ import type { Operations } from "../../../../src/shared/file-browser/operations.
 import { Sidebar } from "../../../../src/shared/file-browser/sidebar.tsx";
 import type { FilesStore } from "../../../../src/shared/file-browser/store.ts";
 import { Controls, Leading } from "../../../../src/shared/file-browser/toolbar.tsx";
+import type { Clipboard } from "../../../kit/index.ts";
 import { chromeFor } from "../chrome.ts";
 import { KEYS } from "../shortcuts.ts";
 import { useOverlays } from "../use-overlays.ts";
@@ -39,7 +40,19 @@ export const FILES_SIZE = { width: 1000, height: 660 } as const;
  */
 export const FILES_LEAST = { width: 420, height: 300 } as const;
 
-export function FilesWindow({ store, ops, info }: { store: FilesStore; ops: Operations; info?: string }) {
+export function FilesWindow({
+  store,
+  ops,
+  info,
+  clipboard,
+  newWindow,
+}: {
+  store: FilesStore;
+  ops: Operations;
+  info?: string;
+  clipboard?: Clipboard;
+  newWindow?: (path: string) => void;
+}) {
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot);
   const overlays = useOverlays(ops);
   const { sheet, menu, setSheet, setMenu, refocus } = overlays;
@@ -54,7 +67,7 @@ export function FilesWindow({ store, ops, info }: { store: FilesStore; ops: Oper
     setEditingText(text);
   }, []);
   const [suggestions, setSuggestions] = useState<Suggestions | null>(null);
-  const actions = useWindowActions({ store, ops, state, overlays, setEditing, info });
+  const actions = useWindowActions({ store, ops, state, overlays, setEditing, info, clipboard, newWindow });
   const overlay = filesOverlay({ store, ops, actions, state, overlays, suggestions });
 
   const title = state.found !== null ? "Search results" : locationTitle(state.location, store.env.home);

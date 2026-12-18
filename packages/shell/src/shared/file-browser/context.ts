@@ -27,6 +27,12 @@ export interface WindowActions {
   confirmDelete(paths: readonly string[]): void;
   /** The window's menus; none in a chooser, where a right-click then does nothing (it picks nothing either). */
   menu?: (point: { x: number; y: number }, kind: "item" | "background") => void;
+  /** A drive's menu in the sidebar (its id, as `FilesState.volumes` has it); none in a chooser. */
+  volumeMenu?: (point: { x: number; y: number }, id: string) => void;
+  /** Another Files window, at `path`; none in a chooser. */
+  newWindow?: (path: string) => void;
+  /** Put text on the clipboard (a path); none in a chooser. */
+  copyText?: (text: string) => void;
   /** Give the keyboard back to the window's keys (after a click on an item, or a field let go). */
   refocus(): void;
 }

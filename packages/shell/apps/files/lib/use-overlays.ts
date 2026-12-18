@@ -18,7 +18,7 @@ export type Sheet =
   | { kind: "conflict"; conflict: Conflict; answer: (answer: Answer) => void }
   | { kind: "peek" };
 
-export type MenuState = { x: number; y: number; kind: "item" | "background" | "actions" };
+export type MenuState = { x: number; y: number } & ({ kind: "item" | "background" | "actions" } | { kind: "volume"; id: string });
 
 export interface Overlays {
   sheet: Sheet | null;

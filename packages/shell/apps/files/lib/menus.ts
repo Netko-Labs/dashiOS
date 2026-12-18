@@ -8,6 +8,7 @@ import { MENU_SEPARATOR, type MenuEntry } from "@dashi/ui";
 import type { WindowActions } from "../../../src/shared/file-browser/context.ts";
 import type { Operations } from "../../../src/shared/file-browser/operations.ts";
 import type { FilesStore } from "../../../src/shared/file-browser/store.ts";
+import type { FilesState } from "../../../src/shared/file-browser/store-state.ts";
 import { type FileItem, mayOpen } from "../../../src/shared/files/index.ts";
 import { MENU_GLYPHS as G } from "./menu-glyphs.ts";
 import { KEYS } from "./shortcuts.ts";
@@ -118,5 +119,24 @@ export function actionMenu({ store, ops, actions }: Deps): MenuEntry[] {
     ...(state.location.kind === "trash"
       ? [MENU_SEPARATOR, { label: "Empty Trash…", onPress: () => actions.confirmEmptyTrash(), disabled: state.items.length === 0, destructive: true }]
       : []),
+  ];
+}
+
+type Volume = FilesState["volumes"][number];
+
+/**
+ * A drive's right-click menu in the sidebar, the rail's too (D1756): Open (mounting it first, as a click does), Open in
+ * New Window, Details, Copy Path, and Eject, which the rail has no button for. What needs it mounted waits for that.
+ */
+export function volumeMenu({ store, ops, actions }: Deps, volume: Volume): MenuEntry[] {
+  const at = volume.mountPoint;
+  return [
+    { label: "Open", onPress: () => (at ? store.go({ kind: "folder", path: at }) : void ops.mountVolume(volume)) },
+    { label: "Open in New Window", onPress: () => at && actions.newWindow?.(at), disabled: at === null || !actions.newWindow },
+    MENU_SEPARATOR,
+    { label: "Details", keys: KEYS.info, onPress: () => at && actions.info(at), disabled: at === null },
+    { label: "Copy Path", onPress: () => at && actions.copyText?.(at), disabled: at === null || !actions.copyText },
+    MENU_SEPARATOR,
+    { label: "Eject", onPress: () => void ops.ejectVolume(volume), disabled: !volume.ejectable },
   ];
 }

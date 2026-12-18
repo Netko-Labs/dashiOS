@@ -15052,3 +15052,21 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   DuckDuckGo here.
 - **Undo** `surfaceTarget` in `packages/shell/apps/preview/lib/views/surface.tsx`,
   `searchUrl` in `lib/content-menu.ts`.
+
+### D1756. [app-menus] A drive's menu in Files' sidebar, the rail's too
+
+- **Date** 2026-12-18, branch `v10/app-menus`.
+- **Choice** A right click on a drive in Files' sidebar, full or rail, opens
+  Open · Open in New Window · Details ❖I · Copy Path · Eject. Open does what a
+  click does (mounting first). Open in New Window, Details and Copy Path are
+  off until the drive is mounted; Eject is off on a disk that can't be
+  ejected. Open in New Window runs Files again on the same host at the drive's
+  folder. Details reads the mount point from the disk when it is not in the
+  listing. A chooser's sidebar has no menu.
+- **Why** The rail hides the eject button, so the menu is the only way to eject
+  there (the roast's finding). Mounting from a menu row and then opening a
+  window is a second job for one row.
+- **Cost** Open in New Window on an unmounted drive needs a click on the drive
+  first.
+- **Undo** `volumeMenu` in `packages/shell/apps/files/lib/menus.ts`, `onMenu`
+  in `src/shared/file-browser/sidebar.tsx`.
