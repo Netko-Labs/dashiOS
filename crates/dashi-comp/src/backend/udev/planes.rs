@@ -30,8 +30,8 @@ const LONGEST_WAIT: Duration = Duration::from_secs(60);
 /// The least time between a refusal and a retry when the windows change.
 const LEAST_WAIT: Duration = Duration::from_secs(1);
 
-/// The planes a frame may use, all first.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+/// The planes a frame may use, all first (the order is fewer planes).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) enum Level {
     #[default]
     All,
@@ -52,11 +52,7 @@ impl Level {
 
     /// This level, or `most` where `most` allows fewer planes.
     fn at_most(self, most: Self) -> Self {
-        match (self, most) {
-            (Self::None, _) | (_, Self::None) => Self::None,
-            (Self::Cursor, _) | (_, Self::Cursor) => Self::Cursor,
-            (Self::All, Self::All) => Self::All,
-        }
+        self.max(most)
     }
 
     pub(super) fn describe(self) -> &'static str {
@@ -171,10 +167,8 @@ pub(super) struct Planes {
 }
 
 impl Planes {
-    /// A screen on a display driven by `driver`. Apple's display (apple-drm)
-    /// mixed a full-screen window's buffer on an overlay with the picture under
-    /// it, in tinted bands and torn lines, so there no client buffer goes on a
-    /// plane: the GPU draws one picture (decisions.md D1750).
+    /// A screen on `driver`'s display. Apple's mixes a window's buffer on a
+    /// plane with the picture under it: there the GPU draws one (D1750).
     pub(super) fn for_driver(driver: &std::ffi::OsStr) -> Self {
         let most = if driver == "apple" {
             Level::Cursor
