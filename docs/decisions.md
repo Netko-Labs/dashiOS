@@ -14806,3 +14806,30 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** One more branch in mirin until Dashi moves to mirin's main.
 - **Undo** `main` in `.mirin-branch` once Dashi builds with mirin's main, and
   delete the branch.
+
+### D1700. [app-clicks] A right click beside an open menu opens that place's menu
+
+- **Date** 2026-12-17, branch `v10/app-clicks`.
+- **Choice** `@dashi/ui`'s `PopupMenu` closes on a right press around it and
+  hands the press on (mirin's `passRightPress`), so one right click elsewhere
+  closes the menu and opens the menu of the place clicked; a right press on
+  the menu itself does nothing.
+- **Why** The owner: right clicking another place should close the menu and
+  open the other one. The menu's outside is `occlude`, so a right press there
+  reached nothing: the menu stayed open and no new one came.
+- **Cost** Needs a Metal host with `passRightPress` (mirin PR #111, taken
+  into `dashi-0.10`); an older host is not told of it and acts as before.
+- **Undo** `closesAround` and `keepsRightPress` in
+  `packages/dashi-ui/src/popup-menu.tsx`.
+
+### D1701. [app-clicks] mirin's `passRightPress` goes to `dashi-0.10` as it is on main
+
+- **Date** 2026-12-17, branch `v10/app-clicks`.
+- **Choice** mirin's commit a68a6c93 (`pressOnRelease`, `passRightPress`) is
+  cherry-picked onto `dashi-0.10`, with only the two capabilities its protocol
+  line and driver need, not main's other ones.
+- **Why** Dashi builds with `dashi-0.10` (D1693); moving it to main brings 71
+  commits Dashi isn't checked against. The same code as main keeps the move
+  to main a no-op for these props.
+- **Cost** The branch drifts from main by one picked commit until Dashi moves.
+- **Undo** Revert the pick on `dashi-0.10`.
