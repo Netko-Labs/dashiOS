@@ -15407,3 +15407,72 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** None: a timer the store left running would read the network or
   the battery within the two minutes.
 - **Undo** The test's last lines, `packages/shell/test/system-store-poll.test.ts`.
+
+### D1795. [notes-rclick] The row a right-click menu is open for wears a target ring, the kit's
+
+- **Date** 2026-12-18, branch `v10/notes-rclick`.
+- **Choice** `@dashi/ui` gains `targetRing(colors, target)` (`selection.tsx`)
+  and `SidebarItem`'s `target`: the row a menu is open for draws mirin's
+  `focusRingShown` ring (2 wide, 2 out, round with the row) in the accent's
+  `selection` (#8B00E7 by day, its deep #AD33F8 by night, the mockup's
+  `--sel`), chosen or not, and loses it when the menu closes. Notes keeps the
+  target in its open menu (`Menu.target`), so closing the menu clears it:
+  All Notes, each folder, Recently Deleted, New folder, the rail's glyphs and
+  the list's notes. Before, nothing marked the row: the owner could not tell
+  which folder a menu was for.
+- **Why** The approved mockup's `.tgt{outline:2px solid var(--sel);
+  outline-offset:2px}`. The focus ring's own geometry, so no row draws a ring
+  by hand (mirin's `focusRingShown` says so); the focus colour stays the
+  keyboard's (H23), the ring takes the accent only while it is a target.
+- **Cost** A ring 4 out of a row can be painted over by the row after it
+  where that row has a fill (as the focus ring can).
+- **Undo** `targetRing` and its callers (`sidebar.tsx`, Notes' `rows.tsx`,
+  `views/sidebar.tsx`).
+
+### D1796. [notes-rclick] Notes' sidebar: its empty space and New folder have a menu
+
+- **Date** 2026-12-18, branch `v10/notes-rclick`.
+- **Choice** A right click on the sidebar where no row has a menu (its empty
+  space, the Folders head, the gaps) and on New folder opens New Note ❖N ·
+  New Folder… ⇧❖N, the first two rows of the approved d. New Note makes it
+  where the menu bar's would (from Recently Deleted, All Notes shows it).
+  Found in the VM: every row's menu opened already (All Notes, the folders,
+  Recently Deleted, in the sidebar and the rail); the empty space and New
+  folder had no handler at all, so a right click there did nothing, which
+  is "the sidebar has no menu".
+- **Why** The owner: "the sidebar has no menu when right clicked"; the brief
+  names these rows (approved in d) for the undrawn empty space.
+- **Cost** None.
+- **Undo** `sidebarMenu` in `apps/notes/lib/context-menus.ts`, `openSidebar`.
+
+### D1797. [notes-rclick] AppWindow takes the sidebar's own menu
+
+- **Date** 2026-12-18, branch `v10/notes-rclick`.
+- **Choice** `AppWindow` gains `onSidebarMenu`: the window's sidebar (the
+  glass column, its padding and top strip included) opens it on a right
+  click no row inside took (mirin opens the innermost `onContextMenu`).
+- **Why** The empty space is the column's own, padding included; a view
+  inside it would leave its edges without a menu. Other apps' sidebars will
+  want it.
+- **Cost** None for apps that don't pass it.
+- **Undo** `onSidebarMenu` in `packages/dashi-ui/src/window.tsx`.
+
+### D1798. [notes-rclick] Selected words keep their selection through their menu (mirin)
+
+- **Date** 2026-12-18, branch `v10/notes-rclick`; mirin `v10-notes-rclick`.
+- **Choice** Fixed in mirin (`focus/covered.rs`): the field a menu's
+  `focusTrap` takes the keyboard from is covered; it keeps drawing its
+  selection (not its caret) while a trap hides it, and has the keyboard back
+  when nothing hides it, unless something else took it meanwhile. Notes and
+  the kit's `TextField` need no change of their own.
+- **Why** The cause: the right press itself moved nothing (mirin's field
+  places its caret on a left press only), but the menu is a modal layer, a
+  `focusTrap`, so the window took the keyboard as it appeared, and a field
+  without the keyboard draws no selection (`Field::display`); after the menu
+  Notes' KeySink took the keyboard to the list. The words looked unselected
+  though Cut and Copy still had them. The kit's `TextField` hid its
+  selection the same way while its menu was open. On the Mac a text view
+  keeps both through its menu.
+- **Cost** A sheet that opens in the menu's place keeps the field covered
+  (its selection drawn under the sheet) until the sheet goes.
+- **Undo** mirin's `focus/covered.rs` and `Field::display_with`.

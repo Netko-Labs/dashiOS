@@ -62,6 +62,7 @@ export function NotesWindow({ model, host }: { model: NotesModel; host: NotesHos
         toolbar={<NotesToolbar model={model} data={data} overlays={overlays} focus={focus} actions={actions} />}
         overlay={notesOverlay(model, overlays, textSize)}
         rail={layout.rail}
+        onSidebarMenu={({ x, y }) => menus.openSidebar(x, y)}
         sidebar={
           <Sidebar
             rail={layout.rail}
@@ -75,6 +76,8 @@ export function NotesWindow({ model, host }: { model: NotesModel; host: NotesHos
             onNewFolder={() => overlays.setSheet({ kind: "new-folder" })}
             onFolderMenu={menus.openFolder}
             onPlaceMenu={menus.openPlace}
+            onSidebarMenu={menus.openSidebar}
+            target={overlays.menu?.target ?? null}
           />
         }
       >

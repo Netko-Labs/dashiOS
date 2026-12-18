@@ -100,6 +100,8 @@ export interface AppWindowProps {
   sidebarWidth?: number;
   /** The sidebar folded to its rail (LA-5), as wide as the window controls: its rows draw `rail` too. */
   rail?: boolean;
+  /** A right click on the sidebar where no row has a menu of its own (its empty space, a section's head): the sidebar's menu (D1797). */
+  onSidebarMenu?: (at: { x: number; y: number }) => void;
   /**
    * Something happening, floating over the foot of the content (a `Notice`):
    * a job's progress, an error with its action. Only while it lasts.
@@ -123,6 +125,7 @@ export function AppWindow({
   sidebar,
   sidebarWidth: wide = SIDEBAR_WIDTH,
   rail,
+  onSidebarMenu,
   notice,
   overlay,
   seeThrough = false,
@@ -155,7 +158,7 @@ export function AppWindow({
       <WindowFocusContext.Provider value={focused}>
         <TooltipLayer>
           {sidebar !== undefined && (
-            <WindowSidebar width={sidebarWidth} top={inset.unified ? height : WINDOW_SIDEBAR_TOP} focused={focused}>
+            <WindowSidebar width={sidebarWidth} top={inset.unified ? height : WINDOW_SIDEBAR_TOP} focused={focused} onMenu={onSidebarMenu}>
               {sidebar}
             </WindowSidebar>
           )}
@@ -268,13 +271,16 @@ const WINDOW_SIDEBAR_TOP = 10;
  * The sidebar, its top strip a grab handle: thick glass while its window has focus, thick's solid twin
  * with neutral inks without it (GL-2, decisions.md D813). The twin comes at once, within MOTION.exit.
  */
-function WindowSidebar({ width, top, focused, children }: { width: number; top: number; focused: boolean; children: ReactNode }) {
+type OnMenu = AppWindowProps["onSidebarMenu"];
+function WindowSidebar({ width, top, focused, onMenu, children }: { width: number; top: number; focused: boolean; onMenu: OnMenu; children: ReactNode }) {
   const colors = useColors();
   return (
     <Frosted
       level="thick"
       solid={!focused}
       testID="window-sidebar"
+      // A row with a menu of its own takes its right click first, the innermost (D1797).
+      {...(onMenu ? { onContextMenu: (event: { x: number; y: number }) => onMenu({ x: event.x, y: event.y }) } : {})}
       style={{
         width,
         flexShrink: 0,

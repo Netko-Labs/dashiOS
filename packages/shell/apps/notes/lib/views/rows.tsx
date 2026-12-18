@@ -5,7 +5,7 @@
  * state (PA-7, one at a time).
  */
 
-import { ChosenBar, RADIUS, rowLook, SPACE, useColors, useSurface, useTextScale, WEIGHT } from "@dashi/ui";
+import { ChosenBar, RADIUS, rowLook, SPACE, targetRing, useColors, useSurface, useTextScale, WEIGHT } from "@dashi/ui";
 import { ScrollView, Svg, Text, View } from "@mirinjs/metal";
 import { daysLeft, KEEP_DAYS, listDate, preview, untitled } from "../../../../src/shared/notes/index.ts";
 import { FOLDER, PIN_FILLED } from "../glyphs.ts";
@@ -17,6 +17,8 @@ const CAPTION_INSET = SPACE.m + SPACE.gap;
 export interface NoteListProps {
   rows: readonly Row[];
   selected: string | null;
+  /** The row whose menu is open ("note:<id>"): it wears the kit's target ring (D1795). */
+  target: string | null;
   onSelect: (id: string) => void;
   onMenu: (row: Row, x: number, y: number) => void;
   /** A right click on the list's empty space (its gutters, its headings, below the last row). */
@@ -43,6 +45,7 @@ function Caption({ children }: { children: string }) {
 function NoteRow({
   row,
   chosen,
+  target,
   onSelect,
   onMenu,
   folder,
@@ -50,6 +53,8 @@ function NoteRow({
 }: {
   row: Row;
   chosen: boolean;
+  /** Its menu is open: the kit's target ring (D1795). */
+  target: boolean;
   onSelect: () => void;
   onMenu: (x: number, y: number) => void;
   folder: string | null;
@@ -58,6 +63,7 @@ function NoteRow({
   const colors = useColors();
   const { type } = useTextScale();
   const look = rowLook(colors, chosen);
+  const ring = targetRing(colors, target);
   const { ink, quiet } = look;
   const when = row.deleted ? `${daysLeft(row.deletedAt, now, KEEP_DAYS)} days left` : listDate(row.modified, now);
   return (
@@ -65,6 +71,7 @@ function NoteRow({
       testID={`note:${row.id}`}
       onPress={onSelect}
       onContextMenu={(event) => onMenu(event.x, event.y)}
+      focusRingShown={ring.shown}
       style={{
         flexShrink: 0,
         marginLeft: SPACE.m,
@@ -76,6 +83,7 @@ function NoteRow({
         borderRadius: RADIUS.control,
         backgroundColor: look.ground,
         hoverBackgroundColor: look.hover,
+        focusRingColor: ring.color,
       }}
     >
       {/* The chosen note: the bar by day (CO-9); no tick, which would read as done. */}
@@ -114,7 +122,7 @@ function NoteRow({
   );
 }
 
-export function NoteList({ rows, selected, onSelect, onMenu, onListMenu, showFolder, folderLabel, now, width }: NoteListProps) {
+export function NoteList({ rows, selected, target, onSelect, onMenu, onListMenu, showFolder, folderLabel, now, width }: NoteListProps) {
   const colors = useColors();
   const surface = useSurface();
   const pinned = rows.filter((row) => row.pinned);
@@ -124,6 +132,7 @@ export function NoteList({ rows, selected, onSelect, onMenu, onListMenu, showFol
       key={row.id}
       row={row}
       chosen={row.id === selected}
+      target={target === `note:${row.id}`}
       onSelect={() => onSelect(row.id)}
       onMenu={(x, y) => onMenu(row, x, y)}
       folder={showFolder && !row.deleted ? folderLabel(row.folder) : null}

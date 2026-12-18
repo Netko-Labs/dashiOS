@@ -9,7 +9,7 @@
 import { join } from "node:path";
 import { MENU_SEPARATOR, type MenuEntry } from "@dashi/ui";
 import { orderOf, untitled } from "../../../../src/shared/notes/index.ts";
-import { checkRows, deletedMenu, folderMenu, linkRows, noteMenu, placeMenu, textMenu, trashMenu } from "../context-menus.ts";
+import { checkRows, deletedMenu, folderMenu, linkRows, noteMenu, placeMenu, sidebarMenu, textMenu, trashMenu } from "../context-menus.ts";
 import { placeOf } from "../filing.ts";
 import type { Row, Source } from "../list.ts";
 import type { NotesModel } from "../model.ts";
@@ -24,8 +24,10 @@ import type { Overlays } from "./use-overlays.ts";
 export interface ContextMenus {
   openRow(row: Row, x: number, y: number): void;
   openFolder(name: string, x: number, y: number): void;
-  /** All Notes in the sidebar, or the list's empty space (`place` the open source). */
-  openPlace(place: Source, x: number, y: number): void;
+  /** All Notes or Recently Deleted in the sidebar (`target` its row), or the list's empty space (`place` the open source). */
+  openPlace(place: Source, x: number, y: number, target?: string): void;
+  /** The sidebar's empty space, or its New folder row (`target`). */
+  openSidebar(x: number, y: number, target?: string): void;
   /** The note's text: `at` is the source offset under the pointer (null: a host that doesn't say, so the caret's). */
   openText(at: number | null, x: number, y: number): void;
 }
@@ -111,7 +113,7 @@ export function useContextMenus(parts: Parts): ContextMenus {
           showInFiles: () => show(join(root, row.id), false),
           trash: () => model.trashSelected(),
         });
-    setMenu({ x, y, items });
+    setMenu({ x, y, items, target: `note:${row.id}` });
   };
 
   const openFolder = (name: string, x: number, y: number): void => {
@@ -123,14 +125,15 @@ export function useContextMenus(parts: Parts): ContextMenus {
       copyPath: () => clip.write(path),
       remove: () => setSheet({ kind: "delete-folder", name, count: data.counts.byFolder.get(name) ?? 0 }),
     });
-    setMenu({ x, y, items });
+    setMenu({ x, y, items, target: `folder:${name}` });
   };
 
-  const openPlace = (place: Source, x: number, y: number): void => {
+  const openPlace = (place: Source, x: number, y: number, target?: string): void => {
     const at = placeOf(place);
+    const aimed = target === undefined ? {} : { target };
     if (at === null) {
       const ids = state.deleted.map((note) => note.id);
-      return setMenu({ x, y, items: trashMenu(ids.length, { emptyTrash: () => setSheet({ kind: "empty-trash", ids }) }) });
+      return setMenu({ x, y, items: trashMenu(ids.length, { emptyTrash: () => setSheet({ kind: "empty-trash", ids }) }), ...aimed });
     }
     // A search lists its best matches first: Sort By has no say there.
     const order = data.searchingNow ? null : orderOf(state.orders, at);
@@ -143,7 +146,13 @@ export function useContextMenus(parts: Parts): ContextMenus {
       newFolder: () => setSheet({ kind: "new-folder" }),
       sortBy: (next) => model.setOrder(next, at),
     });
-    setMenu({ x, y, items });
+    setMenu({ x, y, items, ...aimed });
+  };
+
+  // New Note makes it where the menu bar's would; from Recently Deleted, All Notes shows it (model.newNote).
+  const openSidebar = (x: number, y: number, target?: string): void => {
+    const items = sidebarMenu({ newNote: () => model.newNote(), newFolder: () => setSheet({ kind: "new-folder" }) });
+    setMenu({ x, y, items, ...(target === undefined ? {} : { target }) });
   };
 
   const openText = (at: number | null, x: number, y: number): void => {
@@ -151,5 +160,5 @@ export function useContextMenus(parts: Parts): ContextMenus {
     setMenu({ x, y, items: textEntries(parts, clip, at) });
   };
 
-  return { openRow, openFolder, openPlace, openText };
+  return { openRow, openFolder, openPlace, openSidebar, openText };
 }

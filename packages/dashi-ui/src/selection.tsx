@@ -81,6 +81,22 @@ export function rowLook(colors: Palette, selected: boolean): RowLook {
 }
 
 /**
+ * A menu's target (decisions.md D1795, the approved menus' `.tgt`): the row a right click opened a menu for wears
+ * a ring while its menu is open, 2 of the accent (`selection`), 2 out, round with the row: the focus ring's own
+ * geometry (mirin's `focusRingShown`), so no row draws a ring by hand. The chosen row keeps its own fill; the ring
+ * says which row the menu acts on, chosen or not, and goes when the menu closes. A row spreads `shown` as
+ * `focusRingShown` and puts `color` in its style as `focusRingColor` (the focus ring's colour while it isn't one).
+ */
+export interface TargetRing {
+  shown: boolean;
+  color: string;
+}
+
+export function targetRing(colors: Palette, target: boolean): TargetRing {
+  return { shown: target, color: target ? colors.selection : colors.focusRing };
+}
+
+/**
  * Every text field below it draws its selected text on `textSelection` (CO-9), in the live palette: by day under
  * the field's own words, by night in white (`onSelection`, decisions.md D866), to a host that draws a selection's
  * words (`selectedText`; an older one keeps the field's words). A surface's root puts it around its tree once.

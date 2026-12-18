@@ -8,8 +8,12 @@ import type { MenuEntry } from "@dashi/ui";
 import { useState } from "react";
 import type { SheetState } from "../views/sheets.tsx";
 
-/** A menu at a point; "end" hangs it by its right edge (the toolbar's Move, under its button). */
-export type Menu = { x: number; y: number; items: MenuEntry[]; anchor?: "start" | "end" };
+/**
+ * A menu at a point; "end" hangs it by its right edge (the toolbar's Move, under its button). `target` names the
+ * row it was opened for ("note:<id>", "folder:<name>", "source:all", "source:trash", "new-folder"), which wears the
+ * kit's target ring while it is open (D1795).
+ */
+export type Menu = { x: number; y: number; items: MenuEntry[]; anchor?: "start" | "end"; target?: string };
 
 export interface Overlays {
   sheet: SheetState | null;
