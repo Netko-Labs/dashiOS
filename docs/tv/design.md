@@ -134,11 +134,11 @@ keys, Settings, a prompt) lies on the sheet's wash twice. None of Dashi's screen
 shows, and the compositor draws it under them in place of the apps they cover (`curtain`,
 `docs/compositor-ipc.md`).
 
-**Apps** (D1716, D1717; built for Files, then Packages, Calendar, and photos and films). One of Dashi's apps
+**Apps** (D1716 to D1718; built for Files and Packages, then Calendar, and photos and films). One of Dashi's apps
 has a page of its own on a TV: the same app and data as on a desktop, laid out for the remote and looking
 like the home and Settings. Another app is still its own window under a pointer.
 
-- **The page** (`@dashi/ui/tv`: `TvPage`). The title and, under it, where you are; the time; what the app shows;
+- **The page** (`@dashi/ui/tv`: `TvPage`). The title and, under it, what this page is in; the time; what the app shows;
   and a bottom line saying what Center and Back do here, with where the ring is among what there is ("3 of
   24") at its end. Dark's ground, not the wallpaper: it is a window. No lights to close or zoom it by.
 - **The grid** (`TvGrid`). Tiles as wide as the home's, five across: a picture 96 points square over a name of
@@ -152,7 +152,24 @@ like the home and Settings. Another app is still its own window under a pointer.
   the drives that are in. A folder is a grid of what it holds, a picture or a film as its thumbnail; Center
   goes into a folder or opens a file in its app; Back goes up, to the tile it left from. An empty folder
   says "Nothing in this folder". It only finds and opens: nothing is moved, renamed or deleted from a sofa
-  yet (D1717).
+  yet (D1717). Under a folder's name is what it is in ("Home  ›  Pictures"); a place itself says "Places".
+- **One thing's page** (`TvDetail`). Its picture beside what it is and who made it, and how it stands ("Installed
+  for you", "Installing 42%" with a bar). Under them a row of buttons, the ring on one (`rowMove`); then four
+  facts side by side, and what is said about it at length, four lines of it.
+- **A question** (`TvQuestion`). What a desktop asks in a sheet, a page asks in its own place: the question, its
+  lines, and the answers as buttons. Cancel is first, so the ring starts on it; Back cancels. What failed is said
+  the same way, with OK.
+- **Typing** (`TvTyping`, `typingStep`). What is typed, over the login screen's keys, the last saying what
+  typing is for ("Search"). Back takes a letter away, held it takes them all, and with nothing typed it goes up.
+- **Packages** (`apps/software/lib/tv/`, D1718). First the shelves: Recommended, Trending, Popular, New,
+  Categories, Installed, Updates (with how many wait) and Search. A shelf is a grid of apps, thirty at most, each
+  its icon and name; Categories is a grid of Flathub's ten. An app's page has Get, or Open and Remove…, with
+  Update first when one waits, and Stop while a change runs; the bottom line of a grid says what is running
+  ("Installing VLC 42%"). Remove… asks first, and so does Get… for an app that reaches far, saying why. Updates
+  lists "Update all apps" where several wait, each app, the system's packages as one tile that asks first (the
+  TV's own prompt takes the PIN or password), and "Restart to finish". Search types a name and shows what Flathub
+  finds. It is the desktop's store, queue and catalog; only Flathub's apps: no packages from Fedora or a COPR,
+  no sources, no menu bar applets (a TV has no menu bar), and removing an app keeps its data.
 
 **Settings** (built). One list: up and down choose a line, left and right change it in place. The wallpaper and
 whether it moves (Wallpaper style: Live or Static), text

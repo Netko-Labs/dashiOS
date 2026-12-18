@@ -11,6 +11,12 @@ export const BACK = svg(stroke("M10 3.2L5.2 8l4.8 4.8", 1.7));
 export const DISCOVER = svg(
   `${stroke("M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 1 0 8 1.8z", 1.3)}<path d="M10.6 5.4L9.1 9.1 5.4 10.6 6.9 6.9z" fill="#000" stroke="#000" stroke-width=".8" stroke-linejoin="round"/>`,
 );
+/** Trending: a line climbing to its arrow. */
+export const TRENDING = svg(`${stroke("M2 11.4l3.8-3.8 2.6 2.6L13.6 5", 1.6)}${stroke("M10 4.6h3.8v3.8", 1.6)}`);
+/** Popular: a heart. */
+export const POPULAR = svg(stroke("M8 13.4C3.2 10.4 1.8 7.8 1.8 5.8a3.2 3.2 0 0 1 6.2-1.2 3.2 3.2 0 0 1 6.2 1.2c0 2-1.4 4.6-6.2 7.6z", 1.4));
+/** New: a plus in a ring. */
+export const NEW = svg(`${stroke("M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 1 0 8 1.8z", 1.3)}${stroke("M8 5v6M5 8h6", 1.6)}`);
 /** Installed: a tray with a check. */
 export const INSTALLED = svg(`${stroke("M2.4 9.4V12a1 1 0 0 0 1 1h9.2a1 1 0 0 0 1-1V9.4", 1.4)}${stroke("M5.4 5.6L7.4 7.6 11 3.6", 1.6)}`);
 /** Updates: an arrow down into a line. */

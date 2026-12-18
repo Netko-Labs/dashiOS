@@ -9,11 +9,13 @@
  * on a search (the launcher's "Find … in Packages"), `DASHI_SOFTWARE_PAGE`
  * on a place (`updates`: the daily update notice's Show; `applets`).
  * Menu bar applets are a section of it: the Applet Store folded in here.
+ * On a TV it is a page of its own, worked with the remote (lib/tv; docs/tv/design.md, "Apps").
  */
 
 import { powerMachine } from "../../src/shared/logind/index.ts";
+import { isTelevision } from "../../src/shared/machine/television.ts";
 import { powerAction } from "../../src/shared/session-power/index.ts";
-import { runApp } from "../kit/index.ts";
+import { type RunningApp, runApp } from "../kit/index.ts";
 import { createServices, ServicesContext } from "./lib/services.ts";
 import { STORE_LEAST } from "./lib/toolbar-fit.ts";
 import { SOFTWARE_SIZE, SoftwareWindow } from "./lib/view.tsx";
@@ -23,9 +25,16 @@ const services = createServices(
   () => powerAction("logout", undefined, powerMachine),
 );
 
-runApp(
+// On a TV the remote works a view of its own (lib/tv; decisions.md D1718), loaded only there.
+const Tv = isTelevision() ? (await import("./lib/tv/view.tsx")).PackagesTv : null;
+let running: RunningApp | null = null;
+running = runApp(
   { id: "dev.dashi.software", title: "Packages", size: SOFTWARE_SIZE, minSize: STORE_LEAST },
   <ServicesContext.Provider value={services}>
-    <SoftwareWindow initialQuery={process.env.DASHI_SOFTWARE_SEARCH?.trim() ?? ""} initialPage={process.env.DASHI_SOFTWARE_PAGE} />
+    {Tv ? (
+      <Tv onLeave={() => running?.minimize()} />
+    ) : (
+      <SoftwareWindow initialQuery={process.env.DASHI_SOFTWARE_SEARCH?.trim() ?? ""} initialPage={process.env.DASHI_SOFTWARE_PAGE} />
+    )}
   </ServicesContext.Provider>,
 );

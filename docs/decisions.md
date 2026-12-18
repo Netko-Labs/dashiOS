@@ -14983,3 +14983,35 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   another computer moves it. A path outside Home reads from the computer's
   root ("Computer › run › media › …").
 - **Undo** `main.tsx` without its `isTelevision` branch.
+
+### D1718. [smart-display] Packages on a TV is Flathub's shelves, an app's page, and questions in the page
+
+- **Date** 2026-12-18, branch `spin/smart-display`.
+- **Choice** Packages' first page on a TV is its shelves (`apps/software/lib/tv/`):
+  Recommended, Trending, Popular, New, Categories, Installed, Updates and
+  Search. A shelf is a grid of apps (thirty at most), and an app has a page
+  of its own (`@dashi/ui/tv`'s `TvDetail`): icon, what it is, who made it,
+  how it stands here, four facts, four lines of its description, and its
+  buttons in a row with the ring on one: Get, or Open and Remove…, Update
+  first when one waits, Stop while a change runs. What the desktop asks in a
+  sheet is asked in the page's place (`TvQuestion`), Cancel first: Remove…,
+  Get… for an app that reaches far (with its reasons), the system's update,
+  the restart; a change that failed is said the same way. Updates lists
+  "Update all apps", each app, the system as one tile, and "Restart to
+  finish". Search types a name on the login screen's keys (`TvTyping`) and
+  shows what Flathub finds. The store, the queue and the catalog are the
+  desktop window's own. Only Flathub's apps are there: no packages from
+  Fedora, Terra or a COPR, no Sources, no menu bar applets, widgets or
+  launcher extensions, no screenshots, and removing keeps the app's data.
+- **Why** What a TV wants from a store is an app to watch or play with, and
+  those are Flatpaks, installed for the person with no password. A package
+  from Fedora changes the system and wants an administrator's password for
+  every one; a command-line tool has nothing to open from a sofa; an applet
+  has no menu bar to live in. A question in the page keeps one surface and
+  one ring: a sheet over the page would be a second thing to aim at.
+- **Cost** A package only Fedora has can't be got from the TV, nor an app's
+  data deleted with it, without a keyboard or another computer. The system's
+  packages update all at once, never one by one. An app's page shows no
+  pictures of it. Search asks Flathub, so it finds nothing offline.
+- **Undo** `main.tsx` without its `isTelevision` branch, and
+  `dev.dashi.software` out of `television/lib/apps.ts`'s `TV_NATIVE`.
