@@ -49,7 +49,7 @@ export function useContentMenu({ snap, doc, chrome, commands: window, canCopy }:
         rotate: actions.rotate,
         goToPage: () => chrome.setSheet({ kind: "go-to-page" }),
         selectAll: actions.selectAll,
-        searchWeb: () => void commands.searchWeb(hooks, doc.copyText),
+        searchWeb: () => void commands.searchWeb(doc.copyText),
       },
       {
         canCopy,

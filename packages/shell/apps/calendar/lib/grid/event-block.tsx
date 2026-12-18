@@ -7,7 +7,7 @@
  */
 
 import { deepen, OPACITY, RADIUS, SHADOW, SPACE, TYPE, useColors, useDark, useSurface, WEIGHT } from "@dashi/ui";
-import { type Bounds, type PointerInfo, Text, View } from "@mirinjs/metal";
+import { type PointerInfo, Text, View } from "@mirinjs/metal";
 import type { Occurrence } from "../../../../src/shared/calendar/index.ts";
 import type { ClockPrefs } from "../../../../src/shared/time/index.ts";
 import { deepOf, inkOn, markOf, over, tint } from "../colors.ts";

@@ -94,14 +94,12 @@ test("a right click on the pages opens the text's menu while words are selected,
 test("Search the Web opens the words on the launcher's search", async () => {
   const opened: string[] = [];
   await searchWeb(
-    {} as CommandHooks,
     async () => "  tide pools\n of the north ",
     (url) => opened.push(url),
   );
   expect(opened).toEqual([searchUrl("tide pools of the north")]);
   expect(opened[0]).toBe("https://duckduckgo.com/?q=tide%20pools%20of%20the%20north");
   await searchWeb(
-    {} as CommandHooks,
     async () => " ",
     (url) => opened.push(url),
   );

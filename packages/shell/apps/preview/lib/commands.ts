@@ -215,7 +215,7 @@ export function setWallpaper(hooks: CommandHooks, snap: Snapshot, file: string =
 }
 
 /** Search the Web: the selected words in the browser, on the launcher's own search. */
-export async function searchWeb(hooks: CommandHooks, text: () => Promise<string>, open: (url: string) => void = openUrl): Promise<void> {
+export async function searchWeb(text: () => Promise<string>, open: (url: string) => void = openUrl): Promise<void> {
   const words = (await text()).trim();
   if (words !== "") open(searchUrl(words));
 }
