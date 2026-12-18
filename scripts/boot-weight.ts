@@ -98,7 +98,9 @@ export async function checkBootWeight(): Promise<Outcome[]> {
   const problems: string[] = [];
   let kept = ceiling ?? 0;
   if (ceiling === undefined) problems.push(`scripts/lists/boot-weight.txt has no ${CEILING_KEY} line`);
-  else if (modules.length > ceiling) problems.push(`the shell loads ${modules.length} library modules at start, over the ceiling of ${ceiling}`);
+  else if (modules.length > ceiling)
+    // Named, so a machine that counts more (the check in the cloud) says which.
+    problems.push(`the shell loads ${modules.length} library modules at start, over the ceiling of ${ceiling}:\n    ${modules.join("\n    ")}`);
   else if (modules.length < ceiling - SLACK) {
     if (process.argv.includes("--shrink")) kept = modules.length;
     else
