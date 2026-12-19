@@ -7,6 +7,7 @@
  * model Ollama has, Dashi's Claude model for a key).
  */
 
+import { FIREWORKS_MODELS } from "../../ask/fireworks.ts";
 import { ANSWERERS, type AnswererChoice } from "../../ask/index.ts";
 import type { By } from "../transcript.ts";
 import type { ModelChoices } from "../types.ts";
@@ -24,5 +25,6 @@ export function modelFor(models: ModelChoices | undefined, answerer: AnswererCho
 /** What the launcher's header and the log say: "Claude Code · opus", "Local model · its default". */
 export function modelLabel(answerer: AnswererChoice | undefined, model: string | null): string {
   const name = answerer && answerer !== "none" ? ANSWERERS[answerer].name : "No answerer";
-  return `${name} · ${model ?? "its default"}`;
+  const label = answerer === "opencode" ? FIREWORKS_MODELS.find((item) => item.value === model)?.label : undefined;
+  return `${name} · ${label ?? model ?? "its default"}`;
 }

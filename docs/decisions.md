@@ -15636,3 +15636,16 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   handles byte ranges because the static asset binding returns whole videos.
 - **Undo** The Bun server can serve the same assets and forms. Migrate existing
   subscriptions separately before switching production storage.
+
+### D1814. Fireworks models use OpenCode's existing sandbox
+
+- **Date** 2026-12-19, branch `integrate/yuzu-nexus`.
+- **Choice** Offer Nexus Auto and the pinned DeepSeek V4.1 Flash 1017
+  Ultra-fast route for typed and spoken turns. Register the chosen ID in
+  OpenCode's per-turn config. Keep the direct speed test in a developer script.
+- **Why** OpenCode already handles provider login and Dashi's tools. Pinning
+  the speed test keeps automatic routing from changing the model being timed.
+- **Cost** The desktop needs OpenCode and the account needs access to the
+  selected route. The benchmark measures inference separately from agent work.
+- **Undo** Restore OpenCode's default for both channels and remove the two
+  presets, their per-turn registration and the benchmark.
