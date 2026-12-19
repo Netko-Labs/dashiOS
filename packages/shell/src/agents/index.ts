@@ -38,8 +38,10 @@ export type { AnswerStatus, TaskView } from "./ask/types.ts";
 export {
   type Assistant,
   type DashiTurn,
+  type Hears,
   type Moment,
   type PersonTurn,
+  type SpokenAnswer,
   startAssistant,
   type TranscriptView,
   type TurnStep,
@@ -55,7 +57,7 @@ export type { Question } from "./confirm.ts";
 export { criticalTool, type GrantEntry, Grants, label, logActivity, SCOPES, type Scope, stateDir } from "./consent.ts";
 export type { ToolResult } from "./context.ts";
 export { type SpokenLines, Teller } from "./desktop/tell.ts";
-export type { ClipboardCopy } from "./desktop/types.ts";
+export type { ClipboardCopy, Desktop } from "./desktop/types.ts";
 export { contextPrompt, NO_CONTEXT, type TaskContext, taskGrants, windowWords } from "./handoff/grants.ts";
 export { harnessGlyph } from "./handoff/harness-icons.ts";
 export { attentionNotice, endedNotice, FOLLOW_UP, logText, SHOW } from "./handoff/notices.ts";

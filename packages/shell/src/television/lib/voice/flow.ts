@@ -11,7 +11,7 @@ import { maybe } from "@dashi/shape";
 import { HeardReply } from "../../../voice/index.ts";
 import { plainWish } from "./commands.ts";
 import { Speaking } from "./speaking.ts";
-import type { BandPhase, BandState, Outcome, VoiceCalls } from "./types.ts";
+import type { BandAsk, BandPhase, BandState, Outcome, VoiceCalls } from "./types.ts";
 
 /** How long a result stays: an app opened, a film playing, something that couldn't be done. */
 export const RESULT_MS = 3000;
@@ -21,11 +21,16 @@ export const HEARD_WAIT_MS = 10_000;
 export const LISTEN_MAX_MS = 60_000;
 /** The offer of Dashi's voice, unanswered this long, goes with the band. */
 export const OFFER_MS = 30_000;
+/** An agent at work this long: the band goes and the chip at the top says so, until what came of it (D1753). */
+export const AGENT_BAND_MS = 8000;
+export const CHIP_WORDS = "Dashi is working on it";
 
 export interface FlowNeeds {
   voice: VoiceCalls;
-  /** Works out what was heard and does it. */
-  act: (heard: string) => Promise<Outcome>;
+  /** Works out what was heard and does it; an agent's work tells `progress` what it is doing. */
+  act: (heard: string, progress: (note: string) => void) => Promise<Outcome>;
+  /** Stops an agent at work: Siri was pressed again. */
+  stopAgent?: () => void;
   /** What plays, quieter while the band is up, and as it was after. */
   duck: { down(): Promise<void>; up(): Promise<void> };
   /** The remote's own (D1731), or the default one (a VM's test, `DASHI_TV_MICROPHONE=default`). */
@@ -34,7 +39,7 @@ export interface FlowNeeds {
   speech: () => Promise<{ here: boolean; bytes: number }>;
 }
 
-const EMPTY: BandState = { phase: null, card: null, offer: null };
+const EMPTY: BandState = { phase: null, card: null, offer: null, chip: null, ask: null };
 
 /** Words for what the service said went wrong, and what to try. */
 function failed(error: unknown): Outcome {
@@ -56,6 +61,8 @@ export class VoiceFlow {
   private ducked = false;
   /** Dashi's voice was offered this session. */
   private offered = false;
+  /** The words of the listen at work, kept while an agent works with the band gone. */
+  private asked = "";
   private timer: ReturnType<typeof setTimeout> | null = null;
   private readonly speaking: Speaking;
   private readonly stopEvents: () => void;
@@ -81,11 +88,12 @@ export class VoiceFlow {
   /** Siri went down: listen, whatever the band was doing. */
   press(): void {
     if (this.state.phase?.kind === "listening") return;
+    if (this.state.phase?.kind === "agent" || this.state.chip !== null) this.needs.stopAgent?.();
     const turn = ++this.turn;
     this.taken = false;
     this.later(null);
     this.speaking.stop();
-    this.put({ phase: { kind: "listening", words: "", level: 0 }, card: null, offer: null });
+    this.put({ phase: { kind: "listening", words: "", level: 0 }, card: null, offer: null, chip: null });
     this.duck(true);
     const params = { microphone: this.needs.microphone, partials: true, language: "en" };
     this.needs.voice.call("listen", params).catch((error) => this.show(failed(error), turn));
@@ -120,6 +128,11 @@ export class VoiceFlow {
     );
   }
 
+  /** An agent's question, or none now (agent/asks.ts). */
+  asking(ask: BandAsk | null): void {
+    if (ask !== this.state.ask) this.put({ ask });
+  }
+
   close(): void {
     this.stopEvents();
     this.end();
@@ -132,7 +145,7 @@ export class VoiceFlow {
 
   private words(): string {
     const phase = this.state.phase;
-    return phase && "words" in phase ? (phase.words ?? "") : "";
+    return phase && "words" in phase ? (phase.words ?? "") : this.asked;
   }
 
   private level(): number {
@@ -144,16 +157,35 @@ export class VoiceFlow {
     this.taken = true;
     this.later(null);
     if (plainWish(text) === "") return this.show({ kind: "missed" }, turn);
+    this.asked = text;
     this.put({ phase: { kind: "working", words: text } });
-    this.needs.act(text).then(
-      (outcome) => this.show(outcome, turn),
-      (error) => this.show(failed(error), turn),
-    );
+    this.needs
+      .act(text, (note) => this.working(note, turn))
+      .then(
+        (outcome) => this.show(outcome, turn),
+        (error) => this.show(failed(error), turn),
+      );
+  }
+
+  /** An agent at work: its note on the band, and the band gone after `AGENT_BAND_MS`, the chip in its place. */
+  private working(note: string, turn: number): void {
+    if (turn !== this.turn || this.state.chip !== null) return;
+    const first = this.state.phase?.kind !== "agent";
+    this.put({ phase: { kind: "agent", words: this.words(), note } });
+    if (!first) return;
+    this.later(AGENT_BAND_MS, () => {
+      this.put({ phase: null, card: null, chip: CHIP_WORDS });
+      this.duck(false);
+    });
   }
 
   private show(outcome: Outcome, turn: number): void {
     if (turn !== this.turn) return;
     this.taken = true;
+    if (this.state.chip !== null) {
+      this.put({ chip: null });
+      this.duck(true);
+    }
     const words = this.words();
     if (outcome.kind === "answer") return void this.answer(outcome, words, turn);
     const phase: BandPhase =
@@ -192,7 +224,8 @@ export class VoiceFlow {
   private end(): void {
     this.later(null);
     this.speaking.stop();
-    this.put(EMPTY);
+    // An agent's question outlives the band: it goes when it is answered.
+    this.put({ ...EMPTY, ask: this.state.ask });
     this.duck(false);
   }
 

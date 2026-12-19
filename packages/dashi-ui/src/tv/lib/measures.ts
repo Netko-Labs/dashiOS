@@ -91,3 +91,10 @@ export const centresOf = (count: number, pitch: number): number[] => Array.from(
 
 /** The first of the `shown` in a row of `count`, the ring's one kept in the middle when it can be. */
 export const windowStart = (count: number, at: number, shown: number): number => Math.max(0, Math.min(at - Math.floor(shown / 2), count - shown));
+
+/**
+ * How tall a surface at the top of the screen must be to hold the voice band's chip alone (voice.tsx), in the
+ * surface's own units: the safe area, the chip at the largest text size, and as much again below it.
+ */
+export const tvVoiceChipHeight = (screen: { width: number; height: number }): number =>
+  Math.ceil(tvPoint(screen) * (2 * TV.safe.y + TV.voice.chip * TV_TEXT_SIZE.most));

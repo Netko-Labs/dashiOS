@@ -1,8 +1,8 @@
 /**
  * Carrying out what was said to a TV (commands.ts; decisions.md D1735), and the words the band says of it. Apps open
  * the way the home opens them; a film plays in Library, given on its command line; a search or a site opens in Toasti;
- * the playing keys and the volume are the remote's own. Anything else is for an agent: until one is on the TV
- * (`agent`, part 2) that is "I can't do that yet".
+ * the playing keys and the volume are the remote's own. Anything else is for an agent (`agent`: Claude Code through
+ * Dashi's assistant, agent/start.ts, D1753); without one, "I can't do that yet".
  */
 
 import type { Entry } from "../../../shared/app-entries/index.ts";
@@ -31,8 +31,8 @@ export interface ActNeeds {
   calendars: () => readonly Calendar[];
   now: () => Date;
   prefs: () => ClockPrefs;
-  /** What an agent makes of a wish none of these is (part 2); without it, Dashi can't do that yet. */
-  agent?: (text: string) => Promise<Outcome>;
+  /** What an agent makes of a wish none of these is, telling `progress` what it does; without it, Dashi can't do that yet. */
+  agent?: (text: string, progress: (note: string) => void) => Promise<Outcome>;
 }
 
 export const CANT_YET: Outcome = { kind: "missed", why: "I can’t do that yet.", hint: "Try “open Library”, “play” and a film, or “what’s on today”" };
@@ -52,7 +52,7 @@ async function web(needs: ActNeeds, command: Extract<TvCommand<Entry, Film>, { k
   return { kind: "done", outcome: command.search ? `Searching for “${command.words}”` : `Opening ${command.url.replace(/^https:\/\//, "")}`, app: toasti.id };
 }
 
-async function carryOut(needs: ActNeeds, command: TvCommand<Entry, Film>): Promise<Outcome> {
+async function carryOut(needs: ActNeeds, command: TvCommand<Entry, Film>, progress: (note: string) => void): Promise<Outcome> {
   switch (command.kind) {
     case "open":
       needs.open(command.app);
@@ -79,17 +79,17 @@ async function carryOut(needs: ActNeeds, command: TvCommand<Entry, Film>): Promi
     case "today":
       return todayAnswer(needs.calendars(), needs.now(), needs.prefs());
     case "agent":
-      return needs.agent ? needs.agent(command.text) : CANT_YET;
+      return needs.agent ? needs.agent(command.text, progress) : CANT_YET;
     case "nothing":
       return { kind: "missed" };
   }
 }
 
 /** What was heard, worked out and done. */
-export function tvActor(needs: ActNeeds): (heard: string) => Promise<Outcome> {
-  return async (heard) => {
+export function tvActor(needs: ActNeeds): (heard: string, progress?: (note: string) => void) => Promise<Outcome> {
+  return async (heard, progress = () => {}) => {
     const films = await needs.films().catch((): readonly Film[] => []);
     const known = { apps: needs.apps(), appName: (app: Entry) => app.name, films, filmName: (film: Film) => film.name };
-    return carryOut(needs, matchCommand(heard, known));
+    return carryOut(needs, matchCommand(heard, known), progress);
   };
 }

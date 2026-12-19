@@ -283,7 +283,16 @@ TV's `dashi-voice` (`listen` with `"microphone": "remote"`; D1731). The TV's she
   started with its path); pause, resume; go home; search the web or open a site in Toasti; volume up, down, mute; the
   time, the date, and what is on today (the person's calendars). What was done stays about 3 s ("Playing Cloud
   Ferry"); an answer is said aloud, its words lit as they are said, and stays until Dashi stops speaking.
-- **Anything else** is an agent's: until agents come to the TV (part 2, `ActNeeds.agent`), "I can't do that yet."
+- **Anything else** is an agent's (D1753): Dashi's own assistant, as the desktop's (`agents/assistant/`), driven by
+  Claude Code headless in Dashi's agent sandbox with the person's own sign-in (or the harness Settings › Agents
+  names), on the agents' MCP server, which the TV starts the first time it is asked (`src/television/lib/agent/`).
+  The band says what it is doing ("Asking Claude", then its own lines and steps); after 8 s it goes and a chip at
+  the top, "Dashi is working on it", stays until what came of it brings the band back. The last thing it said is
+  the answer, said aloud. A tool that must ask first is a card over the band's place, Not now or the one that goes
+  ahead, its ring moved with Left and Right; a yes counts only if the person's own press chose it (`input-origin`).
+  Siri pressed again stops it; it stops itself after two minutes. Signed out, it says "Sign Claude in first"; with
+  no harness, "Claude Code isn't on this TV". On a TV the tools find no Dock, Spaces, menu bar, Helium or machine
+  panes, and words, a login chosen from several and "your turn" are answered no.
 - **Every phase ends:** nothing heard is "I didn't catch that"; no listening models, no remote's microphone, or the
   service gone, a sentence on the band. Held more than a minute, it is let go of; no words 10 s after letting go, the
   band gives up.

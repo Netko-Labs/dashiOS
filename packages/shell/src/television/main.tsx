@@ -76,7 +76,7 @@ services.add(
 );
 
 const { wifi, developmentRun } = chooseRadios();
-const { pipewire, system } = startSystemStores(compositor, wifi, look, services);
+const { pipewire, system, wifiStore } = startSystemStores(compositor, wifi, look, services);
 const promptPlace = (): PromptPlace => ({ screen: screen ?? ANY_SCREEN });
 const home = connectHome();
 const signIn = signInTool();
@@ -190,6 +190,22 @@ void import("./lib/voice/start.ts")
       key: (name) => system.hardware.run(name),
       media: hub.media,
       locked: guards.screenLocked,
+      // What can't be done by rule goes to Dashi's agent, started the first time (D1753).
+      agent: () => ({
+        compositor,
+        notifications: notices,
+        settings: settingsStore,
+        region: stores.region.store,
+        wifi: wifiStore,
+        lock: () => void guards.lockScreen?.lock(),
+        locked: guards.screenLocked,
+        front: () => {
+          const app = television.inFront();
+          const entry = app === undefined ? undefined : installedApp(app);
+          return entry ? { app: entry.name, title: "" } : null;
+        },
+        apps: () => appsForTv(appCatalog.entries, () => 0).map((entry) => entry.name),
+      }),
     });
     services.add("voice", stop);
   })

@@ -15844,3 +15844,45 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   dev.netko.toasti.svg` still wins there (the shell no longer reads it).
 - **Undo** Remove `toasti.dashicon` and its line in the tests; put back the
   `dev.dashi.` test in `keyOfThemeName`.
+
+### D1753. [smart-display] On a TV, what the rules don't do goes to Dashi's own assistant, by Claude Code
+
+- **Date** 2026-12-19, branch `spin/smart-display`. The owner: "start part 2,
+  the agent", to the TvVoice mockups they approved (the agent at work, its
+  chip at the top centre once the band has gone, its question with Not now
+  and Allow on the remote's ring).
+- **Choice** What `matchCommand` leaves (D1735) goes to the desktop's own
+  assistant (`agents/assistant/`, D147 to D149), not a TV copy of it. The
+  TV's shell starts it, and the agents' MCP server it drives, the first time
+  something is asked (`src/television/lib/agent/`, imported then): the
+  server's `Desktop` is the stores the TV runs (settings.json, region, Wi-Fi,
+  notifications, Control Center's flags, Force Quit, the lock), and the
+  machine panes' tools, which are desktop Settings', refuse in words. The way
+  is the first (D148): the harness Settings › Agents names, else Claude Code,
+  headless in `dashi-agent`'s sandbox. Its state is the person's own
+  `~/.claude` and `~/.claude.json` (the harness catalog binds them), so the
+  sign-in is theirs, made once with `claude` as that user; signed out, the
+  band says "Sign Claude in first". The agent is told it is on a TV (a
+  `device` line in the moment's context). The band shows "Asking Claude",
+  then each line the agent says before its last and each step; after 8 s
+  (`AGENT_BAND_MS`) the band goes, what plays is turned up again, and a chip
+  on a strip at the top that takes no input says "Dashi is working on it"; what came of it brings the band
+  back and turns what plays down. The last thing it said is the answer, said
+  with `speak` and lit word by word. Consent is the band's card (`TvAsks`,
+  the agents' `AgentUi`): one question at a time, the ring on the button that
+  goes ahead, Back for Not now, and a yes only when `input-origin` says the
+  person pressed on the card's surface (`dashi.voice-ask`) in the last 2 s.
+- **Why** One assistant, with one prompt, one policy and one set of tools, is
+  what the desktop already checks; a TV's agent written apart would drift.
+  The harness is what the owner has (a Claude subscription on the Mac) and
+  needs no key in a vault the TV doesn't run. Loading it on first use keeps
+  the TV's start as it was (H16).
+- **Cost** The tools are the desktop's: on a TV many find nothing (Dock,
+  Spaces, menu bar), the website tools need Helium and its extension, which a
+  TV doesn't have (Toasti isn't driven yet), and sound, network and power go
+  through the TV's Settings, not the agent. A question in words
+  (`ask_person`), a choice among several saved logins and "your turn" are
+  answered no. The chip's strip is a surface over the top of the screen: a
+  click there lands on it while an agent works. Only English is heard.
+- **Undo** Drop `agent:` from `startTvVoice`'s needs in
+  `src/television/main.tsx`: anything else is "I can't do that yet" again.

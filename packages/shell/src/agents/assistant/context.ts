@@ -30,6 +30,8 @@ export interface Moment {
   talk: string;
   /** What the person had Dashi remember ("What I know about you"); "" for nothing. */
   about: string;
+  /** What the computer is when it isn't a desktop (a TV's, television/lib/agent/), said first: what is at hand differs. */
+  device?: string | undefined;
 }
 
 /** How long a spoken answer is, as the person chose (Settings › Your Dashi). */
@@ -81,6 +83,7 @@ export function exchangesWords(exchanges: readonly Exchange[], last = 3): string
  */
 export function contextBlock(moment: Moment, options: { fresh: boolean; earlier?: readonly Exchange[]; spoke?: string | undefined } = { fresh: true }): string {
   const lines: string[] = ["(Not said by the person, from Dashi:"];
+  if (moment.device) lines.push(moment.device);
   const { window } = moment;
   if (window) {
     const page = window.url ? `, showing ${oneLine(window.url, 200)}` : "";

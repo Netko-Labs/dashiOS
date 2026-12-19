@@ -2,7 +2,7 @@
  * Dashi's voice on a TV, started after the home is up (main.tsx loads this file then, so the TV's start carries none of
  * it; docs/tv/design.md, "Voice"; decisions.md D1732): the remote's Siri is the shell's while it is held (`held-keys`,
  * KEY_VOICECOMMAND), dashi-voice hears the remote's microphone through the shell's own client, and what was heard is
- * done by rule (act.ts) or, in time, by an agent (`agent`, part 2).
+ * done by rule (act.ts) or by an agent (agent/start.ts, loaded the first time one is asked; D1753).
  */
 
 import { homedir } from "node:os";
@@ -15,6 +15,7 @@ import { findFilms } from "../../../shared/films/index.ts";
 import { clockPrefs } from "../../../shared/time/index.ts";
 import { run } from "../../../system/index.ts";
 import { connectVoice, ModelsShape, VoiceService } from "../../../voice/index.ts";
+import type { TvAgent, TvAgentNeeds } from "../agent/start.ts";
 import type { TvScreen } from "../covering.ts";
 import type { MediaSource } from "../screen.tsx";
 import { LIBRARY, tvActor } from "./act.ts";
@@ -22,7 +23,6 @@ import { readCalendars } from "./answers.ts";
 import { VoiceBand } from "./band.tsx";
 import { Duck } from "./duck.ts";
 import { VoiceFlow } from "./flow.ts";
-import type { Outcome } from "./types.ts";
 
 /** Siri's key as dashi-remote presses it: KEY_VOICECOMMAND (crates/dashi-remote/src/buttons.rs). */
 export const SIRI_CODE = 582;
@@ -45,8 +45,8 @@ export interface TvVoiceNeeds {
   media: Pick<MediaSource, "getSnapshot">;
   /** Whether the TV is locked: Siri does nothing then, so the lock keeps the calendar and the apps behind it. */
   locked: () => boolean;
-  /** What an agent makes of a wish Dashi can't do by rule (part 2). */
-  agent?: (text: string) => Promise<Outcome>;
+  /** What Dashi's agent needs, asked for the first time a wish isn't one of the rules'; none: Dashi can't do that yet. */
+  agent?: () => Omit<TvAgentNeeds, "askNamespace">;
 }
 
 /** Whether a film plays in front: no dim over it (D1732). */
@@ -69,9 +69,22 @@ async function speech(service: VoiceService): Promise<{ here: boolean; bytes: nu
   return set ? { here: set.installed, bytes: Math.max(0, set.bytes - set.have) } : { here: false, bytes: 0 };
 }
 
+/** The agent's surface for its questions: a yes is checked against the person's presses there (agent/asks.ts). */
+const ASK_NAMESPACE = "dashi.voice-ask";
+/** The band's note while the agent starts. */
+const ASKING = "Asking Claude";
+
 /** Returns the stop. */
 export function startTvVoice(needs: TvVoiceNeeds): () => void {
   const service = new VoiceService(() => connectVoice());
+  const agentNeeds = needs.agent;
+  let agent: Promise<TvAgent> | null = null;
+  const agentOf = (from: () => Omit<TvAgentNeeds, "askNamespace">): Promise<TvAgent> =>
+    (agent ??= import("../agent/start.ts").then(({ startTvAgent }) => {
+      const started = startTvAgent({ ...from(), askNamespace: ASK_NAMESPACE });
+      started.asks.subscribe(() => flow.asking(started.asks.getSnapshot()));
+      return started;
+    }));
   const duck = new Duck(run);
   const act = tvActor({
     apps: needs.apps,
@@ -83,7 +96,14 @@ export function startTvVoice(needs: TvVoiceNeeds): () => void {
     calendars: () => readCalendars(),
     now: () => new Date(),
     prefs: () => clockPrefs.getSnapshot(),
-    ...(needs.agent ? { agent: needs.agent } : {}),
+    ...(agentNeeds
+      ? {
+          agent: async (text: string, progress: (note: string) => void) => {
+            progress(ASKING);
+            return (await agentOf(agentNeeds)).ask(text, progress);
+          },
+        }
+      : {}),
   });
   const flow = new VoiceFlow({
     voice: service,
@@ -92,6 +112,7 @@ export function startTvVoice(needs: TvVoiceNeeds): () => void {
     // A VM has no remote's microphone: its tests speak into the default one (docs/tv/design.md, "Voice").
     microphone: process.env.DASHI_TV_MICROPHONE === "default" ? "default" : "remote",
     speech: () => speech(service),
+    stopAgent: () => void agent?.then((started) => started.stop()),
   });
   const band = new VoiceBand({
     flow,
@@ -100,6 +121,8 @@ export function startTvVoice(needs: TvVoiceNeeds): () => void {
     dim: () => !filmInFront(needs),
     shown: (up) => needs.television.listening(up),
     ask: needs.television.ask,
+    answerAsk: (index) => void agent?.then((started) => started.asks.answer(index)),
+    askNamespace: ASK_NAMESPACE,
   });
   needs.compositor.heldKeys({ keys: [{ name: SIRI, code: SIRI_CODE }] }).catch((error) => console.error("dashi-shell: dashi-comp refused Siri's key:", error));
   const stopKeys = needs.compositor.on((event) => {
@@ -112,6 +135,7 @@ export function startTvVoice(needs: TvVoiceNeeds): () => void {
     stopKeys();
     band.close();
     flow.close();
+    void agent?.then((started) => started.close());
     service.close();
     void needs.compositor.heldKeys({ keys: [] }).catch(() => {});
   };

@@ -211,6 +211,6 @@ describe("answers", () => {
     r.flow.press();
     r.flow.release();
     await clock.advance(OFFER_MS);
-    expect(r.flow.getSnapshot()).toEqual({ phase: null, card: null, offer: null });
+    expect(r.flow.getSnapshot()).toEqual({ phase: null, card: null, offer: null, chip: null, ask: null });
   });
 });
