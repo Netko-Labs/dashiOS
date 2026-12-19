@@ -15579,3 +15579,47 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** None known. An X11 app's menus are its own windows placed by the
   app (override-redirect), not this.
 - **Undo** `unconstrain_popup` in `handlers/popup_screen.rs`.
+
+### D1793. Curve Optimizer can read the G14 root complex in the hardware sandbox
+
+- **Date** 2026-12-18, branch `fix/g14-desktop`.
+- **Choice** Ask systemd for one optional, read-only PCI config handle.
+  Keep the hardware helper's capabilities and the policy for writes.
+  Check for readable extended config space before advertising the feature.
+- **Why** On the G14 the service could select an SMN register but read
+  zero bytes at the index. Linux checks the opener's credentials past
+  the first 64 bytes. The read-only descriptor supplied the full word
+  under the same capability mask. Lockdown was off.
+- **Cost** The service holds the descriptor for its lifetime. The SMN
+  index can still be changed by a concurrent kernel client. Check the
+  selection and require a fresh response to each command.
+- **Undo** Remove the unit's `OpenFile=` and the reader handoff. Limited
+  config reads then disable Curve Optimizer on this machine.
+
+### D1811. A saved CPU curve can be independent of the power profile
+
+- **Date** 2026-12-19, branch `fix/g14-curve-persistence`.
+- **Choice** `ConfirmCurveOptimizer` takes the pending trial token, requires
+  the same tuning authorization as `ConfirmTuning`, and updates only the
+  saved CPU offsets. The existing method keeps its full snapshot behavior.
+- **Why** Confirming on AC can otherwise save the active Performance limits
+  for a future battery session. The boot guard and the login and wake paths
+  can already restore a curve without any limits.
+- **Cost** Clients choose one of two methods. Both consume the same trial
+  under the same lock, and a failed save leaves the countdown armed.
+- **Undo** Remove the new method and its confirmation scope. The state
+  format and the existing full confirmation method remain compatible.
+
+### D1812. An expired curve stays eligible for reset only
+
+- **Date** 2026-12-19, branch `fix/g14-curve-persistence`.
+- **Choice** Confirmation checks the monotonic deadline. A failed reset
+  leaves the expired trial pending for retries with a bounded backoff.
+  A successful new curve, including one restored at wake, retires the old
+  timer under the machine lock.
+- **Why** A transient firmware error could previously leave an unconfirmed
+  curve active after its timer had given up.
+- **Cost** A persistent failure produces one reset attempt per minute once
+  the maximum delay is reached. No locks are held between attempts.
+- **Undo** Remove the retry loop but keep the confirmation deadline and
+  the check that a timer still belongs to the current trial.

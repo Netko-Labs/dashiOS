@@ -211,12 +211,29 @@ impl Hardware1 {
     }
 
     /// Keep a pending Curve Optimizer change, and save it for the boot guard.
-    async fn confirm_tuning(&self, token: String) -> fdo::Result<()> {
-        curve::confirm(&self.shared, &token)
+    async fn confirm_tuning(
+        &self,
+        token: String,
+        #[zbus(connection)] connection: &zbus::Connection,
+        #[zbus(header)] header: Header<'_>,
+    ) -> fdo::Result<()> {
+        self.authorize(connection, &header, Action::Tune).await?;
+        curve::confirm(&self.shared, &token, curve::Scope::FullTuning)
+    }
+
+    /// Save only the pending CPU curve, preserving any previously saved limits.
+    async fn confirm_curve_optimizer(
+        &self,
+        token: String,
+        #[zbus(connection)] connection: &zbus::Connection,
+        #[zbus(header)] header: Header<'_>,
+    ) -> fdo::Result<()> {
+        self.authorize(connection, &header, Action::Tune).await?;
+        curve::confirm(&self.shared, &token, curve::Scope::CurveOnly)
     }
 
     async fn apply_saved_tuning(&self) -> String {
-        self.machine().apply_saved_tuning().to_string()
+        curve::replay(&self.shared).to_string()
     }
 
     async fn clear_saved_tuning(
