@@ -77,9 +77,21 @@ export function devicesFrom(objects: readonly unknown[], side: Side = "output"):
     // A sink without a usable id or label cannot be shown or chosen, so it is not an output.
     if (typeof id !== "number" || !Number.isSafeInteger(id) || id < 0 || label === undefined) continue;
     const kind = outputKind({ name, formFactor: textProp(props, "device.form-factor"), label });
-    sinks.push({ name, output: { id, label, current: false, kind } });
+    const unplugged = isUnplugged(objects, props) ? { unplugged: true as const } : {};
+    sinks.push({ name, output: { id, label, current: false, kind, ...unplugged } });
   }
   return sinks.map(({ name, output }) => ({ ...output, current: name !== undefined && name === defaultNodeName }));
+}
+
+/** Whether the node's device says its route (the socket the node plays or records on) has nothing plugged in. */
+function isUnplugged(objects: readonly unknown[], props: Props): boolean {
+  const deviceId = props["device.id"];
+  const index = props["card.profile.device"];
+  if (typeof deviceId !== "number" || typeof index !== "number") return false;
+  const device = objects.find((object): object is Record<string, unknown> => isRecord(object) && object.id === deviceId);
+  const params = device && isRecord(device.info) && isRecord(device.info.params) ? device.info.params : {};
+  const routes: unknown[] = Array.isArray(params.EnumRoute) ? params.EnumRoute : [];
+  return routes.some((route) => isRecord(route) && Array.isArray(route.devices) && route.devices.includes(index) && route.available === "no");
 }
 
 function defaultOf(objects: readonly unknown[], key: string): string | undefined {

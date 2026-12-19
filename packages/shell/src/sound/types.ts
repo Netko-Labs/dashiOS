@@ -14,6 +14,8 @@ export interface Output {
   /** Whether it is the default output. */
   current: boolean;
   kind: OutputKind;
+  /** Its socket says nothing is plugged in (headphones not in): PipeWire's route reads "no". Absent when unknown. */
+  unplugged?: true;
 }
 
 /** Reads the outputs and makes one the default. A null list means PipeWire cannot be asked. */

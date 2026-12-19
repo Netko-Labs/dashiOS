@@ -28,6 +28,7 @@ import { pinState, sessionUser, signInTool } from "../shared/accounts/index.ts";
 import { dockDefaults, resolvePinned } from "../shared/apps/index.ts";
 import { controlFlags } from "../shared/control-center/index.ts";
 import { SoundStore, soundBackendFor } from "../sound/index.ts";
+import { run } from "../system/index.ts";
 import { setWidgetHub, WidgetHub } from "../widgets/index.ts";
 import { APP_TOUCH_SOCKET, AppTouch } from "./lib/app-touch.ts";
 import { appsForTv } from "./lib/apps.ts";
@@ -38,7 +39,7 @@ import { TV_PRINT_STYLE, TvMotion } from "./lib/motion.ts";
 import { chooseTvPin, type PromptPlace, tvSheet } from "./lib/prompts.tsx";
 import { tvScaleFor } from "./lib/scale.ts";
 import { TvSettings } from "./lib/settings.ts";
-import { preferScreenSound } from "./lib/sound-out.ts";
+import { preferScreenSound, tvOutputs } from "./lib/sound-out.ts";
 import { Television } from "./lib/television.tsx";
 import { RemoteTouch } from "./lib/touch.ts";
 import { mainScreen, TvWindows } from "./lib/windows.ts";
@@ -127,11 +128,12 @@ installEntries(developmentRun);
 const sound = new SoundStore(soundBackendFor({ standIn: wifi.fake, watch: pipewire }));
 sound.open();
 services.add("sound outputs", () => sound.close());
-// A TV's sound comes out of the TV, not the computer's own speaker (D1733).
-services.add("sound from the screen", preferScreenSound(sound));
+// A TV offers the outputs plugged in, and one chosen is heard (D1752); its sound comes out of the TV (D1733).
+const outputs = tvOutputs(sound, wifi.fake ? null : run);
+services.add("sound from the screen", preferScreenSound(outputs));
 const settings = new TvSettings({
   stores: { ...registryStores, settings: settingsStore },
-  sound,
+  sound: outputs,
   network: system.store,
   signIn,
   choosePin: (onChosen) => void chooseTvPin(television.ask, promptPlace(), onChosen),

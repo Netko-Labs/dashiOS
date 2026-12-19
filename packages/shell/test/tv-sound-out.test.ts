@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { SoundState } from "../src/sound/index.ts";
-import { preferScreenSound } from "../src/television/lib/sound-out.ts";
+import { preferScreenSound, tvOutputs } from "../src/television/lib/sound-out.ts";
 import { settle } from "./support/time.ts";
 
 describe("a TV's sound from the screen", () => {
@@ -80,5 +80,25 @@ describe("a TV's sound from the screen", () => {
     });
     preferScreenSound(sound.store);
     expect(sound.chosen).toEqual([]);
+  });
+  const headphones = { id: 9, label: "External Headphones", current: false, kind: "headphones" as const, unplugged: true as const };
+
+  test("a TV doesn't offer a socket with nothing in it", () => {
+    const sound = outputs({ available: true, outputs: [speaker, headphones, hdmi], failed: null });
+    const offered = tvOutputs(sound.store, null);
+    expect(offered.getSnapshot().outputs.map((output) => output.id)).toEqual([1, 8]);
+    expect(offered.getSnapshot()).toBe(offered.getSnapshot());
+  });
+
+  test("an output chosen on a TV is unmuted, and nothing is written on a development run", async () => {
+    const sound = outputs({ available: true, outputs: [speaker, hdmi], failed: null });
+    const ran: string[][] = [];
+    await tvOutputs(sound.store, async (command) => {
+      ran.push([...command]);
+      return "";
+    }).choose(8);
+    expect(ran).toEqual([["wpctl", "set-mute", "8", "0"]]);
+    await tvOutputs(sound.store, null).choose(1);
+    expect(sound.chosen).toEqual([8, 1]);
   });
 });

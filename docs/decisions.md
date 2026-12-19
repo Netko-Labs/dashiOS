@@ -15788,3 +15788,26 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Undo** Remove the cap in `crates/dashi-comp/src/backend/udev/planes.rs`
   once apple-drm mixes planes correctly (try a full-screen app on a TV over
   the home, and a film).
+
+### D1752. [smart-display] On a TV, an output chosen is heard, and an empty socket isn't offered
+
+- **Date** 2026-12-19, branch `spin/smart-display`. The owner: sound didn't
+  come out of the output Settings named. On the Mac mini, PipeWire had the
+  TV's HDMI output (LS32AG32x) muted at 4 %, and the mini's headphone sink
+  listed with nothing in its socket (its route `available: no`), so choosing
+  it played to nothing and PipeWire fell back to the built-in speaker.
+- **Choice** Each output says when its socket is empty (`Output.unplugged`,
+  from the device's route in `pw-dump`). The TV's shell wraps the sound store
+  (`tvOutputs`, `src/television/lib/sound-out.ts`): its Settings and D1733's
+  "sound from the screen" see only outputs plugged in, and an output chosen
+  there is unmuted (`wpctl set-mute ID 0`; nothing is written on a
+  development run). The level is left as it is: the remote's volume keys set
+  it.
+- **Why** A TV's Settings has a row that steps through outputs and no mute,
+  so a muted or empty output there is a silent trap. The desktop keeps its
+  lists as they were: its Control Center shows mute, and its mixer may want
+  an unplugged socket named.
+- **Cost** A sink whose route lies about being unplugged would be hidden on a
+  TV.
+- **Undo** Pass the `SoundStore` itself instead of `tvOutputs(…)` in
+  `src/television/main.tsx`.

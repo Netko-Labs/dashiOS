@@ -151,3 +151,31 @@ describe("a real dump (the VM, PipeWire 1.6.11)", () => {
     expect(lists).toEqual([(parseDump(text) ?? []).map((output) => output.label)]);
   });
 });
+
+describe("an output's socket", () => {
+  test("a sink whose device route reads available: no is unplugged; others say nothing", () => {
+    const node = (id: number, name: string, index: number) => ({
+      id,
+      type: "PipeWire:Interface:Node",
+      info: { props: { "media.class": "Audio/Sink", "node.name": name, "node.description": name, "device.id": 50, "card.profile.device": index } },
+    });
+    const device = {
+      id: 50,
+      type: "PipeWire:Interface:Device",
+      info: {
+        props: {},
+        params: {
+          EnumRoute: [
+            { direction: "Output", name: "[Out] Speaker", devices: [0], available: "unknown" },
+            { direction: "Output", name: "[Out] Headphones", devices: [1], available: "no" },
+          ],
+        },
+      },
+    };
+    const outputs = devicesFrom([device, node(68, "Speakers", 0), node(69, "Headphones", 1)]);
+    expect(outputs.map((output) => [output.label, output.unplugged])).toEqual([
+      ["Speakers", undefined],
+      ["Headphones", true],
+    ]);
+  });
+});
