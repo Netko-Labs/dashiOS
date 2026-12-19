@@ -5,7 +5,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use super::Shared;
 
@@ -15,28 +15,38 @@ pub(crate) fn new_token() -> String {
     format!("co-{}", NEXT_TOKEN.fetch_add(1, Ordering::Relaxed))
 }
 
-/// After `seconds`, if `token` is still pending (not confirmed or cleared),
-/// put the Curve Optimizer back to 0.
-pub(crate) fn arm(shared: Arc<Shared>, token: String, seconds: u32) {
-    if seconds == 0 {
-        return;
-    }
+/// Delay retries outside both locks so a caller can still apply stock or a
+/// replacement curve. Only the timer for the current trial can retry.
+pub(super) fn arm(shared: Arc<Shared>, token: String, until: Instant) {
     thread::spawn(move || {
-        thread::sleep(Duration::from_secs(u64::from(seconds)));
-        expire(&shared, &token);
+        thread::sleep(until.saturating_duration_since(Instant::now()));
+        let mut delay = Duration::from_secs(1);
+        while expire(&shared, &token) {
+            thread::sleep(delay);
+            delay = (delay * 2).min(Duration::from_secs(60));
+        }
     });
 }
 
 /// Serialize the token check and reset with applies and confirmations. A
 /// timer for a superseded trial must never undo its replacement.
-pub(super) fn expire(shared: &Shared, token: &str) {
+/// Return true only while this timer still owes a stock reset.
+pub(super) fn expire(shared: &Shared, token: &str) -> bool {
     let machine = shared.machine.lock().expect("machine lock");
     let mut pending = shared.pending.lock().expect("trial lock");
-    if pending.as_ref().is_some_and(|trial| trial.token == token) {
-        *pending = None;
-        match machine.apply_curve_optimizer(0, &[]) {
-            Ok(()) => eprintln!("Curve Optimizer trial expired. SMU acknowledged reset to 0."),
-            Err(error) => eprintln!("Curve Optimizer trial expired. Reset failed: {error}"),
+    let Some(trial) = pending.as_mut().filter(|trial| trial.token == token) else {
+        return false;
+    };
+    trial.confirm_before = None;
+    match machine.apply_curve_optimizer(0, &[]) {
+        Ok(()) => {
+            *pending = None;
+            eprintln!("Curve Optimizer trial expired. SMU acknowledged reset to 0.");
+            false
+        }
+        Err(error) => {
+            eprintln!("Curve Optimizer trial expired. Reset failed, retrying. {error}");
+            true
         }
     }
 }

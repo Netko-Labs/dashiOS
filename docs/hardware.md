@@ -195,8 +195,13 @@ of confirmation.
 Only the latest trial can be confirmed or expire. A subsequent apply
 invalidates the previous token. A zero-second request can only reset to
 zero or restore offsets saved from a clean boot. It doesn't start a trial.
-The service logs the outcome of the reset on expiry. A system freeze can
-prevent the timer from running.
+Confirmation closes at the deadline even when the timer thread runs late.
+If the stock reset fails, the service logs the error and retries after one
+second. The delay doubles up to a minute. Each retry checks that it still
+owns the expired trial. A successful new apply or a successful replay of
+a saved CPU curve cancels those retries. Restoring power limits alone leaves
+the reset pending. A system freeze or service exit can stop recovery.
+
 The SMU forgets the offset at reboot and sometimes on resume. The shell
 calls `ApplySavedTuning` at login and after waking.
 

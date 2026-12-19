@@ -15,7 +15,7 @@ mod poll;
 
 use std::process::ExitCode;
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use zbus::blocking::connection;
 
@@ -31,6 +31,8 @@ pub(crate) const INTERFACE: &str = "dev.dashi.Hardware1";
 /// A Curve Optimizer change awaiting confirmation until the countdown expires.
 pub(crate) struct Pending {
     pub(crate) token: String,
+    /// None after the deadline, while the helper is retrying a stock reset.
+    pub(crate) confirm_before: Option<Instant>,
     pub(crate) all_core: Option<i32>,
     pub(crate) per_core: Vec<(u32, i32)>,
 }

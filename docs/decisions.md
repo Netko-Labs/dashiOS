@@ -15609,3 +15609,17 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   under the same lock, and a failed save leaves the countdown armed.
 - **Undo** Remove the new method and its confirmation scope. The state
   format and the existing full confirmation method remain compatible.
+
+### D1812. An expired curve stays eligible for reset only
+
+- **Date** 2026-12-19, branch `fix/g14-curve-persistence`.
+- **Choice** Confirmation checks the monotonic deadline. A failed reset
+  leaves the expired trial pending for retries with a bounded backoff.
+  A successful new curve, including one restored at wake, retires the old
+  timer under the machine lock.
+- **Why** A transient firmware error could previously leave an unconfirmed
+  curve active after its timer had given up.
+- **Cost** A persistent failure produces one reset attempt per minute once
+  the maximum delay is reached. No locks are held between attempts.
+- **Undo** Remove the retry loop but keep the confirmation deadline and
+  the check that a timer still belongs to the current trial.

@@ -233,7 +233,7 @@ impl Hardware1 {
     }
 
     async fn apply_saved_tuning(&self) -> String {
-        self.machine().apply_saved_tuning().to_string()
+        curve::replay(&self.shared).to_string()
     }
 
     async fn clear_saved_tuning(

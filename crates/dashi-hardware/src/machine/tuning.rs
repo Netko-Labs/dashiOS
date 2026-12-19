@@ -61,21 +61,27 @@ impl Machine {
     /// saved power limits, GPU limits and Curve Optimizer only after a clean
     /// boot (docs/hardware.md). Returns `{applied, reason, slash}`.
     pub(crate) fn apply_saved_tuning(&self) -> Value {
+        self.replay_tuning().0
+    }
+
+    /// Tell the service whether this replay actually replaced the CPU curve.
+    /// A power-only replay cannot cancel a pending stock reset.
+    pub(crate) fn replay_tuning(&self) -> (Value, bool) {
         let slash = self.restore_slash();
-        let mut result = self.apply_saved_limits();
+        let (mut result, replaced_curve) = self.apply_saved_limits();
         if let Value::Object(map) = &mut result {
             map.insert("slash".into(), json!(slash));
         }
-        result
+        (result, replaced_curve)
     }
 
-    fn apply_saved_limits(&self) -> Value {
+    fn apply_saved_limits(&self) -> (Value, bool) {
         let tuning = self.state.saved_tuning();
         if tuning.is_empty() {
-            return json!({"applied": false, "reason": "nothing-saved"});
+            return (json!({"applied": false, "reason": "nothing-saved"}), false);
         }
         if !self.state.last_boot().clean_boot {
-            return json!({"applied": false, "reason": "unclean-boot"});
+            return (json!({"applied": false, "reason": "unclean-boot"}), false);
         }
         let mut applied = Vec::new();
         for (name, value) in &tuning.knobs {
@@ -91,13 +97,16 @@ impl Machine {
             .iter()
             .map(|(core, offset)| (*core, *offset))
             .collect();
-        let co_ok = if tuning.curve_all_core.is_some() || !per_core.is_empty() {
+        let has_curve = tuning.curve_all_core.is_some() || !per_core.is_empty();
+        let co_ok = if has_curve {
             self.apply_curve_optimizer(tuning.curve_all_core.unwrap_or(0), &per_core)
                 .is_ok()
         } else {
             true
         };
-        json!({"applied": true, "reason": "", "knobs": applied, "curveOptimizer": co_ok})
+        let report =
+            json!({"applied": true, "reason": "", "knobs": applied, "curveOptimizer": co_ok});
+        (report, has_curve && co_ok)
     }
 
     /// `BootGuard()`: the last boot's record (the boot/clean units set it).
