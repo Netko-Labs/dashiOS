@@ -15476,3 +15476,36 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** A sheet that opens in the menu's place keeps the field covered
   (its selection drawn under the sheet) until the sheet goes.
 - **Undo** mirin's `focus/covered.rs` and `Field::display_with`.
+
+### D1810. [bun-1.5] Dashi runs on Bun 1.5.0
+
+- **Date** 2026-12-18, branch `v10/bun-1.5`.
+- **Choice** `dashi-bun` ships Bun 1.5.0 (was 1.4.4); `packageManager`, CI's
+  `bun-version`, distro.html and `@types/bun` (now `^1.5.0`, locked at 1.5.0
+  with `bun-types` 1.5.0) follow. Three things 1.5 changed needed a fix, all
+  in tests or types: a top-level `await` that nothing can settle now exits
+  with code 13, so the fake harness CLI's `@hang` holds a timer
+  (`test/fixtures/fake-harness.ts`); `Bun.spawnSync().exitCode` is typed
+  `number | null` (`test/packaging.test.ts`); and Bun's types now take
+  `idleTimeout` beside `unix`, so the token proxy's `@ts-expect-error` went.
+  Read against 1.5's breaking list and found not to touch Dashi: production
+  by default for `Bun.serve` and `Bun.build` (every build already defines
+  `NODE_ENV` and sets or leaves `minify` off; an applet's bundle is the same
+  code printed a little differently), `bun:test`'s awaited assertions and
+  hook order (the suite passes), `Bun.connect`'s real error codes (nothing
+  retries on `ECONNREFUSED` but a D-Bus message match), `os.userInfo()` from
+  the user database, `Bun.Archive`, `bun:sqlite`, WebSocket servers and
+  macros (none used). mirin stays on its own pin (1.3.14): it was never in
+  step with Dashi's.
+- **Why** The owner: "bump bun to 1.5". 1.5's bundler uses about a fifth
+  less memory on the shell's graph (boot-weight's build: 247 MB peak to
+  194 MB, 0.11 s to 0.10 s); the boot weight is the same (10 library
+  modules of 1880); `bun run test` takes about the same (20.6–21.5 s on
+  1.4.4, 19.8–20.8 s on 1.5).
+- **Cost** First-party applets rebuild once at the first start on 1.5 (their
+  bundle's hash changes); the person's choices carry over as on any
+  rebuild. The applet catalog (`dashi-applets`) rebuilds a package with the
+  Bun its CI pins and wants the same bytes, so it moves to 1.5.0 when this
+  ships.
+- **Undo** The spec's `Version`, `packageManager`, CI's `bun-version`,
+  `@types/bun` back to 1.4.4; the three fixes work on 1.4.4 too.

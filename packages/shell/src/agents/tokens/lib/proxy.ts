@@ -194,8 +194,7 @@ export class SandboxProxy {
     const path = join(this.options.dir, `h${++this.serial}.sock`);
     if (existsSync(path)) unlinkSync(path);
     // A model's answer can stream slowly; the client decides when a connection is done. Bun
-    // applies its 10 s idle timeout to unix sockets too, though its types leave the option out there.
-    // @ts-expect-error Bun's types take no idleTimeout with `unix`; Bun applies it there all the same (comment above).
+    // applies its 10 s idle timeout to unix sockets too (since 1.5 also before the first request).
     const server = Bun.serve({
       unix: path,
       tls: { key: leaf.key, cert: leaf.cert },
