@@ -58,9 +58,12 @@ export function themeNameOf(key: string): string | null {
 
 let byThemeName: Map<string, string> | null = null;
 
-/** The key of the icon the installed theme names `name` (`dev.dashi.software` is Packages'), or null for any other. */
+/**
+ * The key of the icon the installed theme names `name` (`dev.dashi.software` is Packages'), or null for any other. A
+ * maker's app Dashi draws its own icon for is named by its app's id (`dev.netko.toasti` is Toasti's, IC-9): that wins
+ * over the picture the app installs, wherever it is.
+ */
 export function keyOfThemeName(name: string): string | null {
-  if (!name.startsWith("dev.dashi.")) return null;
   byThemeName ??= new Map(
     iconKeys().flatMap((key) => {
       const id = dashicon(key)?.id;

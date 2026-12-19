@@ -18,6 +18,8 @@ const V2 = [
   ...["files", "terminal", "editor", "notes", "calendar", "calculator", "preview", "store", "activity-monitor"],
   ...["settings", "setup", "screenshot", "components", "browser", "trash", "trash-full", "agents", "voice", "timer"],
   ...["keep-awake", "help", "installer", "generic", "claude-code", "codex", "opencode", "github", "emoji"],
+  // Toasti, Dashi's browser, in its maker's mark (IC-9, D1751).
+  "toasti",
 ];
 
 const must = (key: string): Dashicon => {
@@ -90,9 +92,12 @@ describe("icons v2: the files (IC2-8)", () => {
       opencode: "overlay",
       github: "overlay",
       emoji: "yellow",
+      toasti: "peach",
     });
     const spark = (key: string): string | undefined => (must(key) as V2Icon).spark;
     expect([spark("preview"), spark("editor"), spark("trash-full"), (must("setup") as V2Icon).brand]).toEqual(["yellow", "flamingo", "yellow", true]);
+    // Toasti's collar and its tag, Toasti blue.
+    expect(spark("toasti")).toBe("blue");
     for (const key of ["agents", "voice", "claude-code", "codex", "opencode"]) expect(must(key).category).toBe("agent");
   });
 

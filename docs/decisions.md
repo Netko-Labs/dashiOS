@@ -15811,3 +15811,36 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   TV.
 - **Undo** Pass the `SoundStore` itself instead of `tvOutputs(…)` in
   `src/television/main.tsx`.
+
+### D1751. [smart-display] Toasti wears Tostada in v2, found by its own app id
+
+- **Date** 2026-12-19, branch `spin/smart-display`. The owner: "toasti icon
+  should be a squirgle and dashi native". On the TV's home Toasti showed its
+  own picture (`dev.netko.toasti.svg`, Tostada on a blue square with a search
+  field), a raw square beside Dashi's tiles.
+- **Choice** `packages/shell/icons/toasti.dashicon`, id `dev.netko.toasti`:
+  Tostada sitting (Toasti's brand guide pairs that pose with the name; its
+  drawing is toasti-tv's `tostada-sit.svg`, Netko Labs, MIT), redrawn front-on
+  in v2 with no outlines on milk (espresso by night): peach, the toast's own
+  ramp (dark ears in its shadow, the crust day to mid, the crumb tint), the
+  blaze, paws and eyes in neutrals, and Toasti blue for the collar and its tag,
+  the spark. The 32 drops the paws and the smile, and the 16 the blaze, the
+  nose and the tag too.
+  `keyOfThemeName` now finds any `.dashicon` by its id, not only `dev.dashi.*`,
+  so an entry whose `Icon=` is `dev.netko.toasti` (the Dock, the launcher, the
+  TV's home) is drawn by the icon engine before any installed picture is looked
+  for. The bake puts it in the installed theme under that name too.
+- **Why** IC-9: a maker's mark in v2's style, in the ramp nearest its brand.
+  Toasti's mark is the dog, and the dog is toast, so peach; Toasti blue (its
+  actions' colour) is the collar the sitting pose already wears, so the brand's
+  blue stays without a second object. Blue as the colour was the other way: it
+  is Files' and Helium's already, and a blue toast is not Tostada.
+- **Cost** Peach is shared three ways now (Calculator, Claude Code, Toasti),
+  told apart by shape. The theme's PNGs named `dev.netko.toasti` are Dashi's
+  package's: a package of Toasti's that installs the same name in
+  `/usr/share/icons/hicolor` would conflict, so that package ships its icon
+  under another name or leaves it to Dashi's. GTK and Qt read the theme in
+  order, so a user-local `~/.local/share/icons/hicolor/scalable/apps/
+  dev.netko.toasti.svg` still wins there (the shell no longer reads it).
+- **Undo** Remove `toasti.dashicon` and its line in the tests; put back the
+  `dev.dashi.` test in `keyOfThemeName`.

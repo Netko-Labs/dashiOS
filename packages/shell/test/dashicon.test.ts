@@ -1,12 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { iconPath, resolveIcon } from "../src/shared/apps/index.ts";
 import { checkDashicon } from "../src/shared/icons/checks.ts";
 import { dashiconKey, dashiconPath, iconFile } from "../src/shared/icons/files.ts";
 import { parseDashicon } from "../src/shared/icons/format.ts";
 import { canvasRatio, drawingOf, frameOf, iconSvg } from "../src/shared/icons/pictures.ts";
-import { dashicon, iconKeys } from "../src/shared/icons/set.ts";
+import { dashicon, iconKeys, keyOfThemeName } from "../src/shared/icons/set.ts";
 import type { Dashicon } from "../src/shared/icons/types.ts";
 
 /** The twenty-five, and Keep Awake's bowl, the icon its guards' lines wear (design.html "The twenty-five, and Keep Awake's"; D919). */
@@ -17,6 +18,8 @@ const SET = [
   // Photos and Library, apps a TV has (docs/tv/design.md; D1720, D1722).
   "photos",
   "library",
+  // Toasti, Dashi's browser, in its maker's mark (IC-9, D1751).
+  "toasti",
 ];
 
 const must = (key: string): Dashicon => {
@@ -55,6 +58,19 @@ describe("the .dashicon files (IC-4)", () => {
         .map((each) => `${key} ${each.id} ${each.level}`),
     );
     expect(flagged).toEqual([]);
+  });
+
+  test("a maker's app Dashi draws is found by its app's id, over the picture the app installs (D1751)", () => {
+    expect([keyOfThemeName("dev.netko.toasti"), keyOfThemeName("dev.dashi.software"), keyOfThemeName("firefox")]).toEqual(["toasti", "store", null]);
+    const root = mkdtempSync(join(tmpdir(), "dashicon-own-"));
+    try {
+      const own = join(root, "hicolor", "scalable", "apps");
+      mkdirSync(own, { recursive: true });
+      writeFileSync(join(own, "dev.netko.toasti.svg"), "<svg/>");
+      expect(resolveIcon("dev.netko.toasti", [root])).toBe(iconPath("toasti"));
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   test("the files name Ristretto's colours: Trash (full) is overlay with a yellow spark, Keep Awake rosewater", () => {

@@ -1,0 +1,269 @@
+{
+  "format": "dashicon/1",
+  "id": "dev.netko.toasti",
+  "name": "Toasti",
+  "idea": "Toasti, Dashi's browser (Netko Labs, MIT): its mascot Tostada, the border collie made of toast, sitting as Toasti's brand guide pairs it with the name, redrawn front-on in v2's style with no outlines: a peach slice (crust and crumb) with dark ears, the white blaze, eyes and nose, its paws (at 1024), and Toasti blue for the collar and its tag (the spark), on milk. Third-party: its maker's mark in v2 style (IC-9, D1751).",
+  "system": "v2",
+  "colour": "peach",
+  "spark": "blue",
+  "tile": "milk",
+  "shapes": [
+    {
+      "path": "M242.2 345.15C206.7 302.55 185.4 252.85 185.4 210.25C171.2 203.15 149.9 210.25 135.7 224.45C142.8 181.85 171.2 153.45 213.8 153.45C277.7 160.55 341.6 210.25 391.3 259.95Z",
+      "fill": {
+        "light": "peach.shadow",
+        "dark": "peach.shadow/mid"
+      },
+      "note": "Tostada's ears, a border collie's (toasti-tv's tostada-sit.svg, 120 units → 1024 at 7.1)"
+    },
+    {
+      "path": "M781.8 345.15C817.3 302.55 838.6 252.85 838.6 210.25C852.8 203.15 874.1 210.25 888.3 224.45C881.2 181.85 852.8 153.45 810.2 153.45C746.3 160.55 682.4 210.25 632.7 259.95Z",
+      "fill": {
+        "light": "peach.shadow",
+        "dark": "peach.shadow/mid"
+      }
+    },
+    {
+      "path": "M249.3 309.65C228 281.25 220.9 245.75 228 217.35C263.5 217.35 306.1 238.65 341.6 267.05Z",
+      "fill": {
+        "light": "peach.shadow/mid",
+        "dark": "peach.mid"
+      },
+      "note": "inside the ears"
+    },
+    {
+      "path": "M774.7 309.65C796 281.25 803.1 245.75 796 217.35C760.5 217.35 717.9 238.65 682.4 267.05Z",
+      "fill": {
+        "light": "peach.shadow/mid",
+        "dark": "peach.mid"
+      }
+    },
+    {
+      "path": "M299 870.55Q242.2 870.55 242.2 813.75L242.2 501.35C157 458.75 171.2 288.35 327.4 274.15C384.2 217.35 639.8 217.35 696.6 274.15C852.8 288.35 867 458.75 781.8 501.35L781.8 813.75Q781.8 870.55 725 870.55Z",
+      "fill": {
+        "light": ["peach.day", "peach.mid"],
+        "dark": ["peach.night", "peach.day"]
+      },
+      "note": "the slice of toast that is the dog: its crust"
+    },
+    {
+      "path": "M333.08 822.84Q285.37 822.84 285.37 775.13L285.37 512.71C213.8 476.93 225.73 333.79 356.94 321.86C404.65 274.15 619.35 274.15 667.06 321.86C798.27 333.79 810.2 476.93 738.63 512.71L738.63 775.13Q738.63 822.84 690.92 822.84Z",
+      "fill": {
+        "light": ["peach.tint", "peach.tint/night"],
+        "dark": ["peach.tint", "peach.tint/night"]
+      },
+      "note": "the crumb, the slice drawn 0.84 as large"
+    },
+    {
+      "group": [
+        {
+          "rect": [157, 636.25, 867, 678.85],
+          "fill": {
+            "light": "blue.day",
+            "dark": "blue.night"
+          },
+          "note": "the collar, Toasti blue (the spark)"
+        }
+      ],
+      "clip": {
+        "path": "M299 870.55Q242.2 870.55 242.2 813.75L242.2 501.35C157 458.75 171.2 288.35 327.4 274.15C384.2 217.35 639.8 217.35 696.6 274.15C852.8 288.35 867 458.75 781.8 501.35L781.8 813.75Q781.8 870.55 725 870.55Z",
+        "fill": "white"
+      },
+      "note": "the collar, cut to the slice"
+    },
+    {
+      "circle": [512, 728.55, 45.44],
+      "fill": {
+        "light": "blue.night",
+        "dark": "blue.tint"
+      },
+      "note": "the collar's tag (the spark's second shape)"
+    },
+    {
+      "path": "M512 259.95C483.6 330.95 476.5 401.95 476.5 451.65C398.4 480.05 384.2 629.15 512 657.55C639.8 629.15 625.6 480.05 547.5 451.65C547.5 401.95 540.4 330.95 512 259.95Z",
+      "fill": {
+        "light": "white",
+        "dark": "foam"
+      },
+      "note": "the white blaze down the face"
+    },
+    {
+      "circle": [379.94, 462.3, 44.02],
+      "fill": "blackCoffee",
+      "note": "the eyes"
+    },
+    {
+      "circle": [644.06, 462.3, 44.02],
+      "fill": "blackCoffee"
+    },
+    {
+      "circle": [395.56, 446.68, 13.49],
+      "fill": "white",
+      "note": "their catch lights"
+    },
+    {
+      "circle": [659.68, 446.68, 13.49],
+      "fill": "white"
+    },
+    {
+      "path": "M473.66 519.81Q512 504.19 550.34 519.81Q544.66 555.31 512 560.99Q479.34 555.31 473.66 519.81Z",
+      "fill": "blackCoffee",
+      "note": "the nose"
+    },
+    {
+      "line": "M512 554.6V576.61M465.14 575.19Q488.57 599.33 512 576.61Q535.43 599.33 558.86 575.19",
+      "stroke": "blackCoffee",
+      "weight": 22,
+      "cap": "round",
+      "note": "the smile, 22 (detail); left out of the 32 and 16"
+    },
+    {
+      "rect": [299, 708.67, 431.06, 830.79],
+      "corner": 56.8,
+      "fill": {
+        "light": "white",
+        "dark": "foam"
+      },
+      "note": "the paws, resting where a search field would be"
+    },
+    {
+      "rect": [592.94, 708.67, 725, 830.79],
+      "corner": 56.8,
+      "fill": {
+        "light": "white",
+        "dark": "foam"
+      }
+    }
+  ],
+  "sizes": {
+    "16": {
+      "shapes": [
+        {
+          "path": "M4.2 5.65C3.7 5.05 3.4 4.35 3.4 3.75C3.2 3.65 2.9 3.75 2.7 3.95C2.8 3.35 3.2 2.95 3.8 2.95C4.7 3.05 5.6 3.75 6.3 4.45Z",
+          "fill": {
+            "light": "peach.shadow",
+            "dark": "peach.shadow/mid"
+          }
+        },
+        {
+          "path": "M11.8 5.65C12.3 5.05 12.6 4.35 12.6 3.75C12.8 3.65 13.1 3.75 13.3 3.95C13.2 3.35 12.8 2.95 12.2 2.95C11.3 3.05 10.4 3.75 9.7 4.45Z",
+          "fill": {
+            "light": "peach.shadow",
+            "dark": "peach.shadow/mid"
+          }
+        },
+        {
+          "path": "M5 13.05Q4.2 13.05 4.2 12.25L4.2 7.85C3 7.25 3.2 4.85 5.4 4.65C6.2 3.85 9.8 3.85 10.6 4.65C12.8 4.85 13 7.25 11.8 7.85L11.8 12.25Q11.8 13.05 11 13.05Z",
+          "fill": {
+            "light": ["peach.day", "peach.mid"],
+            "dark": ["peach.night", "peach.day"]
+          }
+        },
+        {
+          "path": "M5.48 12.38Q4.81 12.38 4.81 11.71L4.81 8.01C3.8 7.51 3.97 5.49 5.82 5.32C6.49 4.65 9.51 4.65 10.18 5.32C12.03 5.49 12.2 7.51 11.19 8.01L11.19 11.71Q11.19 12.38 10.52 12.38Z",
+          "fill": {
+            "light": ["peach.tint", "peach.tint/night"],
+            "dark": ["peach.tint", "peach.tint/night"]
+          }
+        },
+        {
+          "group": [
+            {
+              "rect": [1.5, 10, 14.5, 11],
+              "fill": {
+                "light": "blue.day",
+                "dark": "blue.night"
+              }
+            }
+          ],
+          "clip": {
+            "path": "M5 13.05Q4.2 13.05 4.2 12.25L4.2 7.85C3 7.25 3.2 4.85 5.4 4.65C6.2 3.85 9.8 3.85 10.6 4.65C12.8 4.85 13 7.25 11.8 7.85L11.8 12.25Q11.8 13.05 11 13.05Z",
+            "fill": "white"
+          }
+        },
+        {
+          "circle": [5.5, 7.5, 0.85],
+          "fill": "blackCoffee"
+        },
+        {
+          "circle": [10.5, 7.5, 0.85],
+          "fill": "blackCoffee"
+        }
+      ]
+    },
+    "32": {
+      "shapes": [
+        {
+          "path": "M7.64 10.83C6.54 9.51 5.88 7.97 5.88 6.65C5.44 6.43 4.78 6.65 4.34 7.09C4.56 5.77 5.44 4.89 6.76 4.89C8.74 5.11 10.72 6.65 12.26 8.19Z",
+          "fill": {
+            "light": "peach.shadow",
+            "dark": "peach.shadow/mid"
+          }
+        },
+        {
+          "path": "M24.36 10.83C25.46 9.51 26.12 7.97 26.12 6.65C26.56 6.43 27.22 6.65 27.66 7.09C27.44 5.77 26.56 4.89 25.24 4.89C23.26 5.11 21.28 6.65 19.74 8.19Z",
+          "fill": {
+            "light": "peach.shadow",
+            "dark": "peach.shadow/mid"
+          }
+        },
+        {
+          "path": "M9.4 27.11Q7.64 27.11 7.64 25.35L7.64 15.67C5 14.35 5.44 9.07 10.28 8.63C12.04 6.87 19.96 6.87 21.72 8.63C26.56 9.07 27 14.35 24.36 15.67L24.36 25.35Q24.36 27.11 22.6 27.11Z",
+          "fill": {
+            "light": ["peach.day", "peach.mid"],
+            "dark": ["peach.night", "peach.day"]
+          }
+        },
+        {
+          "path": "M10.46 25.63Q8.98 25.63 8.98 24.15L8.98 16.02C6.76 14.91 7.13 10.48 11.2 10.11C12.67 8.63 19.33 8.63 20.8 10.11C24.87 10.48 25.24 14.91 23.02 16.02L23.02 24.15Q23.02 25.63 21.54 25.63Z",
+          "fill": {
+            "light": ["peach.tint", "peach.tint/night"],
+            "dark": ["peach.tint", "peach.tint/night"]
+          }
+        },
+        {
+          "group": [
+            {
+              "rect": [3, 19.75, 29, 21.25],
+              "fill": {
+                "light": "blue.day",
+                "dark": "blue.night"
+              }
+            }
+          ],
+          "clip": {
+            "path": "M9.4 27.11Q7.64 27.11 7.64 25.35L7.64 15.67C5 14.35 5.44 9.07 10.28 8.63C12.04 6.87 19.96 6.87 21.72 8.63C26.56 9.07 27 14.35 24.36 15.67L24.36 25.35Q24.36 27.11 22.6 27.11Z",
+            "fill": "white"
+          }
+        },
+        {
+          "circle": [16, 22.71, 1.75],
+          "fill": {
+            "light": "blue.night",
+            "dark": "blue.tint"
+          }
+        },
+        {
+          "path": "M16 8.19C15.12 10.39 14.9 12.59 14.9 14.13C12.48 15.01 12.04 19.63 16 20.51C19.96 19.63 19.52 15.01 17.1 14.13C17.1 12.59 16.88 10.39 16 8.19Z",
+          "fill": {
+            "light": "white",
+            "dark": "foam"
+          }
+        },
+        {
+          "circle": [11.91, 14.46, 1.5],
+          "fill": "blackCoffee"
+        },
+        {
+          "circle": [20.09, 14.46, 1.5],
+          "fill": "blackCoffee"
+        },
+        {
+          "path": "M14.81 16.24Q16 15.76 17.19 16.24Q17.01 17.34 16 17.52Q14.99 17.34 14.81 16.24Z",
+          "fill": "blackCoffee"
+        }
+      ]
+    }
+  },
+  "symbolic": "symbolic.svg"
+}
