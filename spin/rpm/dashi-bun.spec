@@ -5,13 +5,15 @@
 
 Name:           dashi-bun
 Version:        1.5.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        The Bun JavaScript runtime, as Dashi's session uses it
 License:        MIT AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND Zlib AND Unicode-3.0 AND ISC AND OpenSSL
 URL:            https://bun.sh
-Source0:        https://github.com/oven-sh/bun/releases/download/bun-v%{version}/bun-linux-x64.zip
-Source1:        https://github.com/oven-sh/bun/releases/download/bun-v%{version}/bun-linux-aarch64.zip
-Source2:        https://raw.githubusercontent.com/oven-sh/bun/bun-v%{version}/LICENSE.md
+# Each download is named with its version, so a new Version never reuses the
+# previous release's zip already in SOURCES (spectool -g skips files it has).
+Source0:        https://github.com/oven-sh/bun/releases/download/bun-v%{version}/bun-linux-x64.zip#/bun-%{version}-linux-x64.zip
+Source1:        https://github.com/oven-sh/bun/releases/download/bun-v%{version}/bun-linux-aarch64.zip#/bun-%{version}-linux-aarch64.zip
+Source2:        https://raw.githubusercontent.com/oven-sh/bun/bun-v%{version}/LICENSE.md#/bun-%{version}-LICENSE.md
 ExclusiveArch:  x86_64 aarch64
 BuildRequires:  unzip
 
@@ -45,6 +47,9 @@ install -Dm0644 %{SOURCE2} %{buildroot}%{_datadir}/licenses/%{name}/LICENSE.md
 %license %{_datadir}/licenses/%{name}/LICENSE.md
 
 %changelog
+* Sat Dec 19 2026 PejeDev <hi@peje.dev> - 1.5.0-2
+- Name the downloads by version: 1.5.0-1 was built from 1.4.4's cached zip.
+
 * Fri Dec 18 2026 PejeDev <hi@peje.dev> - 1.5.0-1
 - Bun 1.5.0.
 
