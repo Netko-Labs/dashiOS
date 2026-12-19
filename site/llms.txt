@@ -1,0 +1,18 @@
+# DashiOs
+
+> DashiOs is an open-source Linux desktop operating system with a Wayland compositor, native apps, offline dictation and optional AI agents. Version 1.0.0, codenamed Yuzu, is in development.
+
+## Product
+
+- [DashiOs](https://dashios.dev/): Desktop tour, screenshots and live wallpapers.
+- [Voice mode](https://dashios.dev/#voice) demonstrates web navigation, a saved sign-in with Dashi’s password vault, form filling and a chess game against the computer. Interactive English and Spanish examples use scripted audio and sample data. The preview never accesses your microphone or credentials.
+- [Launcher and dictation](https://dashios.dev/#features): Find windows, run commands, ask questions and send tasks to a background agent.
+- [Native apps](https://dashios.dev/#apps): Work across Notes, Calendar, Files and Preview with permission.
+- [Agent permissions](https://dashios.dev/#agents): Control which actions are allowed and for how long.
+- [FAQ](https://dashios.dev/#faq): Availability, privacy, app compatibility and contributions.
+- [Wishlist](https://dashios.dev/#join): Sign up to hear when Yuzu is ready to try.
+
+## Development
+
+- [Source repository](https://github.com/Netko-Labs/dashiOS): Project source and MIT license.
+- [Architecture](https://github.com/Netko-Labs/dashiOS/blob/release/0.10.0/docs/architecture.md): Compositor, shell, applications and services.

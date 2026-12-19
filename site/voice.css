@@ -1,0 +1,211 @@
+.voice-demo {
+  display: grid;
+  grid-template-columns: 61% 34%;
+  align-items: center;
+  gap: 5%;
+}
+#voice .story-heading p {
+  width: min(51%, 36em);
+}
+#edge {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  min-height: clamp(595px, 45vw, 692px);
+  padding: 18px 22px 21px;
+  border-radius: clamp(18px, 2vw, 36px);
+  overflow: hidden;
+  color: white;
+  background:
+    linear-gradient(0deg, #08091bfa 0%, #0b102bdf 26%, transparent 67%),
+    #192858 url("art/starfisher.webp") center / cover;
+}
+.edge-glow {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  --east: #ffb990;
+  --west: #81f2ff;
+  --base: #f9d644;
+  --middle: #f5a1e9;
+  opacity: var(--beat, 0.88);
+  box-shadow:
+    inset 0 0 4px 2px #b2bdff,
+    inset 18px 0 34px -21px var(--west),
+    inset -18px 0 36px -21px var(--east),
+    inset 0 12px 30px -22px #b2bdff,
+    inset 0 -12px 24px -16px var(--base);
+  background:
+    radial-gradient(ellipse 32% 8% at 50% 101%, var(--middle), transparent), radial-gradient(ellipse 30% 9% at 12% 104%, var(--west), transparent),
+    radial-gradient(ellipse 34% 10% at 88% 105%, var(--east), transparent);
+  transition:
+    opacity 180ms,
+    box-shadow 240ms;
+}
+[data-phase="speak"] .edge-glow,
+[data-phase="done"] .edge-glow {
+  --east: #bc7def;
+  --base: #b2bdff;
+  --middle: #81f2ff;
+}
+[data-phase="think"] .edge-glow {
+  --west: #bc7def;
+  --east: #b2bdff;
+}
+.voice-work {
+  display: grid;
+  place-items: center;
+  padding-bottom: 14px;
+}
+.edge-line {
+  text-align: center;
+  width: min(98%, 23em);
+  margin: 0 auto;
+  font-size: clamp(22px, 3.7cqw, 30px);
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.edge-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: clamp(14px, 2.2cqw, 18px);
+  font-weight: 570;
+  letter-spacing: -0.01em;
+  margin-bottom: 12px;
+}
+.edge-state i {
+  width: 1.32em;
+  height: 1.32em;
+  background: #81f2ff;
+  mask: url("icons/dashi.svg") center / contain no-repeat;
+}
+[data-phase="listen"] .edge-state i,
+[data-phase="think"] .edge-state i {
+  width: 1.5em;
+  height: 1.1em;
+  background: #f9d644;
+  mask:
+    linear-gradient(black 0 0) center / 14% 100% no-repeat,
+    linear-gradient(black 0 0) 24% / 14% 68% no-repeat,
+    linear-gradient(black 0 0) 76% / 14% 68% no-repeat,
+    linear-gradient(black 0 0) left / 14% 40% no-repeat,
+    linear-gradient(black 0 0) right / 14% 40% no-repeat;
+}
+.edge-caption {
+  min-height: 3.54em;
+  display: block;
+}
+.edge-caption .later {
+  color: #c3c8db;
+}
+.edge-caption .current {
+  color: #81f2ff;
+}
+[data-phase="listen"] .current {
+  color: #f9d644;
+}
+.edge-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.edge-actions button {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #ffffff20;
+  border: 1px solid #ffffff24;
+}
+.edge-actions button:hover {
+  background: #ffffff40;
+}
+#listen {
+  background: white;
+  color: #0c1231;
+  outline-color: white;
+}
+#listen:hover {
+  background: #bceff6;
+}
+[data-silent] .volume-on,
+#edge:not([data-silent]) .volume-off {
+  display: none;
+}
+#voice-text {
+  line-height: 1.45;
+  background: #101731f5;
+  border-radius: 15px;
+  position: absolute;
+  inset: 5% 5% 98px;
+  padding: 24px;
+  overflow: auto;
+  font-size: clamp(15px, 2.3cqw, 20px);
+  color: #ccf4ff;
+}
+#voice-text strong {
+  margin-bottom: 0.25em;
+  display: block;
+  font-weight: 580;
+  color: #fff0aa;
+}
+#edge #voice-text p + p {
+  margin-top: 1em;
+}
+.voice-status:not(:empty) {
+  z-index: 2;
+  position: absolute;
+  top: 8px;
+  left: 5%;
+  right: 5%;
+  background: #111630;
+  padding: 10px;
+  border-radius: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .edge-glow {
+    opacity: 0.75;
+    transition: none;
+  }
+}
+@keyframes voice-entry {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+#edge [hidden] {
+  display: none;
+}
+#edge:has(#voice-text:not([hidden])) :is(.voice-work, .edge-line) {
+  visibility: hidden;
+}
+.speech-progress {
+  position: absolute;
+  height: 3px;
+  bottom: 8px;
+  width: 62%;
+  left: 19%;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #ffffff38;
+}
+.speech-progress span {
+  display: block;
+  height: 100%;
+  background: #cefcfb;
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: reduce) {
+  .speech-progress {
+    display: none;
+  }
+}

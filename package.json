@@ -9,6 +9,7 @@
     "fmt-lint:fix": "biome check --fix .",
     "typecheck": "tsc --noEmit -p packages/shape && tsc --noEmit -p packages/dashi-ui && tsc --noEmit -p packages/applet && tsc --noEmit -p packages/greeter && tsc --noEmit -p packages/shell && tsc --noEmit -p packages/shell/browser-extension && tsc --noEmit -p scripts",
     "test": "bun test packages/shape packages/dashi-ui packages/applet packages/greeter packages/shell ./scripts",
+    "site": "bun scripts/site.ts",
     "shell": "bun run --cwd packages/shell start",
     "check": "bun scripts/check.ts",
     "check:fast": "bun scripts/check.ts --fast"
