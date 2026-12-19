@@ -105,7 +105,7 @@ permissions and confirmations the command needs.
 ## Contributing
 
 Start with the [architecture](docs/architecture.md) and [coding conventions](docs/conventions.md).
-See the [work plan](tasks/todo.md) and [0.1.0 recovery notes](RECOVERY.md).
+See the [historical plans and design reviews](tasks/todo.md) and [0.1.0 recovery notes](RECOVERY.md).
 For desktop development, use a Linux environment with Rust, Bun and the native
 libraries listed in the [CI workflow](.github/workflows/check.yml). Keep the
 `mirin` checkout next to `dashiOS`. CI uses the corresponding mirin feature

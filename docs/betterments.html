@@ -204,7 +204,7 @@
     <h1>A launcher that beats Raycast</h1>
     <p class="lede">Tap ❖ today and you get a box that finds app names. Dashi owns the compositor, every window, every app's menus, every setting, the vault and an agent stack with typed tools, and the launcher uses none of it. This page is the plan to change that: not a copy of Raycast, but the launcher only an OS can build.</p>
 
-    <div class="callout open"><div>◆</div><p>Nothing here is <span class="pill done">picked</span> yet. Cards outlined in green are the recommendation; "Today" marks what Dashi does now. On 2026-11-05 five reviewers each roasted the launcher from one point of view, with the code (<code>release/0.4.0</code> at <code>7e49821</code>) and VM screenshots (light mode, 1646 × 937): a <b>keyboard-first power user</b>, a <b>visual and interaction designer</b>, a <b>platform and extension architect</b>, an <b>AI and agent-native product designer</b>, and a <b>newcomer, accessibility and copy</b> reviewer. Their reports are in <a href="launcher-roast/power-user.md"><code>docs/launcher-roast/</code></a>; every finding cites <code>path:line</code> under <code>packages/shell/src/</code> unless it says otherwise. Picks to make are at <a href="#what-i-need-from-you">the end</a>.</p></div>
+    <div class="callout open"><div>◆</div><p>Nothing here is <span class="pill done">picked</span> yet. Cards outlined in green are the recommendation; "Today" marks what Dashi does now. On 2026-11-05 five reviewers each roasted the launcher from one point of view, with the code (<code>release/0.4.0</code> at <code>7e49821</code>) and VM screenshots (light mode, 1646 × 937): a <b>keyboard-first power user</b>, a <b>visual and interaction designer</b>, a <b>platform and extension architect</b>, an <b>AI and agent-native product designer</b>, and a <b>newcomer, accessibility and copy</b> reviewer. Their reports are in <a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/launcher-roast/power-user.md">the archived launcher reviews</a>; every finding cites <code>path:line</code> under <code>packages/shell/src/</code> unless it says otherwise. Picks to make are at <a href="#what-i-need-from-you">the end</a>.</p></div>
     <div class="callout"><div>✓</div><p>In 0.4.0 all three waves are <span class="pill done">Done</span> (merges <code>2b92235</code>, <code>b47c0ba</code>, <code>1edf28f</code>, <code>23ec63c</code>, <code>fc27ed9</code>, then fixes up to <code>1f59d0b</code>). What was left out is marked <span class="pill wip">Deferred</span>.</p></div>
 
     <h2 class="notoc">What's here</h2>
@@ -229,27 +229,27 @@
     <p>Each reviewer wrote a roast, a findings table, where Raycast wins, betterments with sizes, one big move and mockup notes. The best lines first; the merged findings after.</p>
     <div class="voices">
       <div class="voice">
-        <h4>Keyboard-first power user <small>15 findings</small><a href="launcher-roast/power-user.md">power-user.md</a></h4>
+        <h4>Keyboard-first power user <small>15 findings</small><a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/launcher-roast/power-user.md">power-user.md</a></h4>
         <p class="roast">"I typed 'set' for Settings, the thing I open ten times a day, and got the Setup Assistant, which I ran once in my life."</p>
         <p class="roast">"Today the launcher only opens things. It doesn't do anything to them."</p>
       </div>
       <div class="voice">
-        <h4>Visual and interaction design <small>15 findings</small><a href="launcher-roast/visual.md">visual.md</a></h4>
+        <h4>Visual and interaction design <small>15 findings</small><a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/launcher-roast/visual.md">visual.md</a></h4>
         <p class="roast">"Settings has twenty hand-drawn pane glyphs, and the launcher stamps the same gray gear on every one of them."</p>
         <p class="roast">"The loudest thing on screen is the selection. It is loud and still fails contrast."</p>
       </div>
       <div class="voice">
-        <h4>Platform and extension architect <small>14 findings</small><a href="launcher-roast/platform.md">platform.md</a></h4>
+        <h4>Platform and extension architect <small>14 findings</small><a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/launcher-roast/platform.md">platform.md</a></h4>
         <p class="roast">"Dashi has four registries of things you can do, and none of them knows about the others. An agent can turn on Dark Mode through <code>set_setting</code>. You can't, from the launcher."</p>
         <p class="roast">"The shell already holds the menus of every running app. The launcher shows none of them."</p>
       </div>
       <div class="voice">
-        <h4>AI and agent-native product design <small>15 findings</small><a href="launcher-roast/agents.md">agents.md</a></h4>
+        <h4>AI and agent-native product design <small>15 findings</small><a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/launcher-roast/agents.md">agents.md</a></h4>
         <p class="roast">"The OS can switch Wi-Fi for Claude. It can't do it when you type 'wifi off'."</p>
         <p class="roast">"The best thing about the launcher: no model sits between 'ter' and Terminal. Keep that while adding everything above."</p>
       </div>
       <div class="voice">
-        <h4>Newcomer, accessibility and copy <small>15 findings</small><a href="launcher-roast/newcomer.md">newcomer.md</a></h4>
+        <h4>Newcomer, accessibility and copy <small>15 findings</small><a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/launcher-roast/newcomer.md">newcomer.md</a></h4>
         <p class="roast">"The launcher is a search box nobody tells you about."</p>
         <p class="roast">"A Windows switcher presses ❖ and gets a text field and no Start menu. Orca hears nothing."</p>
       </div>

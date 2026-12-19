@@ -138,7 +138,7 @@
     <h1>Windows, and a roast</h1>
     <p class="lede">Two things. First, the window fixes asked for on 2026-11-05: the green control fills the screen instead of going full screen, tiling gets top and bottom halves and a shortcut map that holds together, and windows get depth so one can be told from the next. Second, every Dashi app was roasted by its own reviewer this morning, and what they found is gathered here into themes, per-app fixes and an order of work.</p>
 
-    <div class="callout open"><div>◆</div><p>Nothing here is <span class="pill done">picked</span> yet. Cards outlined in green are the recommendation; "Today" marks what Dashi does now. Bugs cite <code>path:line</code> from <code>release/0.4.0</code> at <code>74d917d</code>; two were confirmed in the VM. The roast's full reports are in <a href="roast/files.md"><code>docs/roast/</code></a>. Picks to make are at <a href="#what-i-need-from-you">the end</a>.</p></div>
+    <div class="callout open"><div>◆</div><p>Nothing here is <span class="pill done">picked</span> yet. Cards outlined in green are the recommendation; "Today" marks what Dashi does now. Bugs cite <code>path:line</code> from <code>release/0.4.0</code> at <code>74d917d</code>; two were confirmed in the VM. The roast's full reports are in <a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/roast/files.md">the archived app reviews</a>. Picks to make are at <a href="#what-i-need-from-you">the end</a>.</p></div>
     <div class="callout"><div>✓</div><p>In 0.4.0 the window fixes, depth and the roast's first wave are <span class="pill done">Done</span> (merges <code>d0ea01d</code>, <code>96f97be</code>, <code>109b629</code>, <code>3f9004c</code>, <code>ac17b64</code>). The platform pieces and the big ideas are mostly <span class="pill wip">Deferred</span>; each item says which.</p></div>
 
     <h2>What's here</h2>
@@ -451,7 +451,7 @@
 
     <!-- ════════════════════════════════════════════════════════════ -->
     <h2>The roast</h2>
-    <p>On 2026-11-05 every first-party app was screenshotted in the VM (light mode, 1646 × 937) and handed, with its code, to its own reviewer, whose only job was to roast it and turn the roast into fixes. Thirteen reports came back, each with a findings table (P0 broken to P3 polish), improvements with sizes, one big idea, and notes for the design system. They are in <code>docs/roast/</code>. Every claim in them cites code or a screenshot. What follows is the merge.</p>
+    <p>On 2026-11-05 every first-party app was screenshotted in the VM (light mode, 1646 × 937) and handed, with its code, to its own reviewer, whose only job was to roast it and turn the roast into fixes. Thirteen reports came back, each with a findings table (P0 broken to P3 polish), improvements with sizes, one big idea, and notes for the design system. The links below open the original reports in Git history. Every claim in them cites code or a screenshot. What follows is the merge.</p>
     <p>Where the work lands: <span class="where mirin">mirin</span> Metal itself, <span class="where ui">@dashi/ui</span> or the app kit, <span class="where comp">compositor</span>, or <span class="where app">app</span> code alone.</p>
 
     <h3>Across every app</h3>
@@ -490,7 +490,7 @@
         <li>Search that doesn't turn into a path field when clicked; New Folder that picks a free name (<code>freeName()</code> exists and is never called). <span class="sz">S</span> <span class="pill wip">Deferred</span></li>
       </ol>
       <p class="big"><span class="pill wip">Deferred</span> <b>Big idea:</b> one file browser, used everywhere; the portal's Open and Save become Files in a sheet.</p>
-      <p class="src">Report: <a href="roast/files.md">roast/files.md</a> · 20 findings, seven P1.</p>
+      <p class="src">Report: <a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/roast/files.md">roast/files.md</a> · 20 findings, seven P1.</p>
     </div>
 
     <div class="app-card">
@@ -505,7 +505,7 @@
       </ol>
       <p>Setup Assistant: the Wi-Fi page shows both "Skip Setup" and "Skip"; Skip Setup ends setup with no confirmation; closing the window counts as skipping after 2 s. <span class="pill done">Done</span> <small><code>c52d897</code></small></p>
       <p class="big"><span class="pill wip">Deferred</span> <b>Big idea:</b> every setting an addressable entry, driving search, deep links, the launcher and agent tools, with a "Recently changed" list that names who changed what, agents in shiso, each with Undo.</p>
-      <p class="src">Report: <a href="roast/settings.md">roast/settings.md</a> · 20 findings, one P0.</p>
+      <p class="src">Report: <a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/roast/settings.md">roast/settings.md</a> · 20 findings, one P0.</p>
     </div>
 
     <div class="app-card">
@@ -519,7 +519,7 @@
         <li>Tabs in the title bar, not a second 28 px bar. <span class="sz">M</span> <span class="pill wip">Deferred</span></li>
       </ol>
       <p class="big"><span class="pill wip">Deferred</span> <b>Big idea:</b> shell integration on by default: tabs named by folder, new tabs where you are, ❖↑ and ❖↓ between prompts, failed commands marked in ume.</p>
-      <p class="src">Report: <a href="roast/terminal.md">roast/terminal.md</a></p>
+      <p class="src">Report: <a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/roast/terminal.md">roast/terminal.md</a></p>
     </div>
 
     <div class="app-card">
@@ -533,7 +533,7 @@
         <li>Revert asks first, or is undoable. <span class="sz">S</span> <span class="pill done">Done</span> <small><code>eb71d9d</code></small></li>
       </ol>
       <p class="big"><span class="pill wip">Deferred</span> <b>Big idea:</b> a document surface with continuous versioned autosave: "you never lose a word, and you never get asked."</p>
-      <p class="src">Report: <a href="roast/editor.md">roast/editor.md</a> · one P0.</p>
+      <p class="src">Report: <a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/roast/editor.md">roast/editor.md</a> · one P0.</p>
     </div>
 
     <div class="app-card">
@@ -547,7 +547,7 @@
         <li>Click-to-place caret and selection, from the same mirin work as Editor. <span class="sz">L</span> <span class="where mirin">mirin</span> <span class="pill wip">Deferred</span></li>
       </ol>
       <p class="big"><span class="pill wip">Deferred</span> <b>Big idea:</b> one live page that formats Markdown as you type, checkboxes tickable in place, the file still plain Markdown.</p>
-      <p class="src">Report: <a href="roast/notes.md">roast/notes.md</a> · one P0.</p>
+      <p class="src">Report: <a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/roast/notes.md">roast/notes.md</a> · one P0.</p>
     </div>
 
     <div class="app-card">
@@ -561,7 +561,7 @@
         <li>A palette from Dashi's ingredients, not the Mac's calendar colors. <span class="sz">S</span> <span class="pill done">Done</span> <small><code>dc2240c</code></small></li>
       </ol>
       <p class="big"><span class="pill wip">Deferred</span> <b>Big idea:</b> the grid is the editor: drag across hours, type the title in place, Enter; a small popover for details.</p>
-      <p class="src">Report: <a href="roast/calendar.md">roast/calendar.md</a></p>
+      <p class="src">Report: <a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/roast/calendar.md">roast/calendar.md</a></p>
     </div>
 
     <div class="app-card">
@@ -575,7 +575,7 @@
         <li>Copy, Export and Print. <span class="sz">M</span> <span class="pill wip">Deferred</span></li>
       </ol>
       <p class="big"><span class="pill wip">Deferred</span> <b>Big idea:</b> every file a strip of pages on one scrolling surface; edits a non-destructive layer remembered while you browse.</p>
-      <p class="src">Report: <a href="roast/preview.md">roast/preview.md</a> · one P0.</p>
+      <p class="src">Report: <a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/roast/preview.md">roast/preview.md</a> · one P0.</p>
     </div>
 
     <div class="app-card">
@@ -589,7 +589,7 @@
         <li>History as a tape in the empty band. <span class="sz">L</span> <span class="pill wip">Deferred</span></li>
       </ol>
       <p class="big"><span class="pill wip">Deferred</span> <b>Big idea:</b> an editable expression line with a live result and a remembered tape; it leaves the Mac's calculator behind without adding chrome.</p>
-      <p class="src">Report: <a href="roast/calculator.md">roast/calculator.md</a></p>
+      <p class="src">Report: <a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/roast/calculator.md">roast/calculator.md</a></p>
     </div>
 
     <div class="app-card">
@@ -603,7 +603,7 @@
         <li>One toolbar row and a labelled "Quit…" button. <span class="sz">S</span> <span class="pill done">Done</span> <small><code>a01b242</code>, <code>a4dbe9d</code></small></li>
       </ol>
       <p class="big"><span class="pill wip">Deferred</span> <b>Big idea:</b> answer "what is slowing, heating or draining my computer, and can I stop it?", sharing one model of an app's cost with the battery menu and Force Quit.</p>
-      <p class="src">Report: <a href="roast/activity-monitor.md">roast/activity-monitor.md</a></p>
+      <p class="src">Report: <a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/roast/activity-monitor.md">roast/activity-monitor.md</a></p>
     </div>
 
     <div class="app-card">
@@ -617,7 +617,7 @@
         <li>A busy pill with cancel, and one place that shows the queue. <span class="sz">M</span> <span class="pill wip">Deferred</span></li>
       </ol>
       <p class="big"><span class="pill wip">Deferred</span> <b>Big idea:</b> the app page as a trust card: who made it, what it can reach, what changed, how many use it.</p>
-      <p class="src">Report: <a href="roast/software.md">roast/software.md</a></p>
+      <p class="src">Report: <a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/roast/software.md">roast/software.md</a></p>
     </div>
 
     <div class="app-card">
@@ -630,7 +630,7 @@
         <li>Menus like Software's, so it has shortcuts at all. <span class="sz">S</span> <span class="pill done">Done</span> <small><code>cd182d4</code></small></li>
       </ol>
       <p class="big"><span class="pill wip">Deferred</span> <b>Big idea:</b> make applets a section of Software: one Updates page, one Installed page, one trust language.</p>
-      <p class="src">Report: <a href="roast/applet-store.md">roast/applet-store.md</a> · its first finding is that it can never load its catalog.</p>
+      <p class="src">Report: <a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/roast/applet-store.md">roast/applet-store.md</a> · its first finding is that it can never load its catalog.</p>
     </div>
 
     <div class="app-card">
@@ -644,7 +644,7 @@
         <li>No <code>subtitle</code> in <code>AppWindow</code>. <span class="sz">S</span> <span class="pill done">Done</span> <small><code>be702f7</code></small></li>
       </ol>
       <p class="big"><span class="pill wip">Deferred</span> <b>Big idea:</b> the gallery as a live spec: tokens generate <code>design.html</code>'s values, the VM screenshots every exhibit in CI, and a control must be in the gallery before an app may use it.</p>
-      <p class="src">Report: <a href="roast/dashi-ui.md">roast/dashi-ui.md</a> · its 17 proposed rules feed the consolidated design guidelines.</p>
+      <p class="src">Report: <a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/roast/dashi-ui.md">roast/dashi-ui.md</a> · its 17 proposed rules feed the consolidated design guidelines.</p>
     </div>
 
     <div class="app-card">
@@ -658,7 +658,7 @@
         <li><code>dashi-dialog --file-selection</code> through the same chooser. <span class="sz">M</span> <span class="pill wip">Deferred</span></li>
       </ol>
       <p class="big"><span class="pill wip">Deferred</span> <b>Big idea:</b> one chooser everywhere, Files in a sheet, used by Dashi's own apps first.</p>
-      <p class="src">Report: <a href="roast/portal-dialogs.md">roast/portal-dialogs.md</a> · one P0.</p>
+      <p class="src">Report: <a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/roast/portal-dialogs.md">roast/portal-dialogs.md</a> · one P0.</p>
     </div>
 
     <!-- ════════════════════════════════════════════════════════════ -->
