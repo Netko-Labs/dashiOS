@@ -15,7 +15,8 @@ const ROOT = join(import.meta.dir, "../../..");
 
 function run(command: string[]): { code: number; output: string } {
   const result = Bun.spawnSync(command, { cwd: ROOT, stdout: "pipe", stderr: "pipe" });
-  return { code: result.exitCode, output: `${result.stdout}${result.stderr}` };
+  // null when a signal ended it (typed so since Bun 1.5).
+  return { code: result.exitCode ?? -1, output: `${result.stdout}${result.stderr}` };
 }
 
 describe("systemd units", () => {

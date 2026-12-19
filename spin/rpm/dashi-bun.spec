@@ -4,7 +4,7 @@
 %global __strip /bin/true
 
 Name:           dashi-bun
-Version:        1.4.4
+Version:        1.5.0
 Release:        1%{?dist}
 Summary:        The Bun JavaScript runtime, as Dashi's session uses it
 License:        MIT AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND Zlib AND Unicode-3.0 AND ISC AND OpenSSL
@@ -45,5 +45,8 @@ install -Dm0644 %{SOURCE2} %{buildroot}%{_datadir}/licenses/%{name}/LICENSE.md
 %license %{_datadir}/licenses/%{name}/LICENSE.md
 
 %changelog
+* Fri Dec 18 2026 PejeDev <hi@peje.dev> - 1.5.0-1
+- Bun 1.5.0.
+
 * Sun Nov 01 2026 PejeDev <hi@peje.dev> - 1.4.4-1
 - Bun 1.4.4.
