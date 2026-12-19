@@ -1,46 +1,103 @@
-# dashiOS
+# DashiOs
 
-A desktop OS on Fedora. **Rust displays; TypeScript decides.**
+DashiOs is an open-source Linux operating system with its own Wayland desktop,
+native apps and a keyboard-driven Launcher. You can find a window, run a menu
+command or dictate a note offline. Turn on an AI agent when you want Dashi to
+carry a task across apps.
 
-- `crates/dashi-comp/`: the Wayland compositor (Rust, smithay).
-- `packages/shell/`: `@dashi/shell`, the session supervisor, shell, system
-  services, and first-party apps (TypeScript on Bun). TypeScript defines the
-  UI; mirin Metal (`../mirin`, `mirin-metal-host`) draws it.
-- `packages/dashi-ui/`: `@dashi/ui`, Dashi's own components. Anything shadcn
-  has comes from `@mirinjs/metal-ui`.
-- `session/`: the login entry point and session files.
-- `spin/`: packaging and image files.
-- `vm/`: the development VM.
-- [DashiOs landing page](site/index.html) — run `bun run site` to serve the page
-  and its wishlist at `http://127.0.0.1:3000`. Opening the HTML directly previews the page only.
+**DashiOs 1.0.0 “Yuzu” is in development.** [Join the wishlist](https://dashios.dev/#join)
+to hear when it’s ready to try.
 
-### Landing page
+[Desktop tour](https://dashios.dev/) · [Feature inventory](docs/desktop-features.md) · [Architecture](docs/architecture.md) · [Contributing](#contributing)
 
-Yuzu is the codename for DashiOs 1.0.0, currently in development.
-The tour in [site/index.html](site/index.html) uses [five desktop screenshots](site/screens/)
-from a VM running a Yuzu development build at 2560 × 1600. The VM used a customized
-Dock and sample notes.
-Choose **View screenshots** at the bottom left of the hero to open the desktop tour.
-The Notes and Agents demos also open their captures directly. Use the arrow keys or
-swipe to change scenes, and select a detail to zoom in. Escape closes the viewer.
+[![DashiOs Notes showing a sketch walk checklist on the Orchard desktop](site/screens/orchard-notes.webp)](https://dashios.dev/#apps)
 
-The wallpaper picker uses [the seven rebuilt Yuzu scenes](https://github.com/Netko-Labs/dashiOS/tree/b5755608c3f7118397eea9dc25321406992bc44c/art/yuzu).
-The [art directory](site/art/) contains the original 4K WebP downloads and Settings
-thumbnails, 1080p still previews and silent MP4s encoded from Dashi’s WebM loops.
-Phones play smaller 540p copies. Live playback starts when the wallpaper is visible.
-Reduced motion and data saving default to a still. The OS screenshots and demo footage
-show the earlier artwork from the build in which they were captured.
+*Notes on a Yuzu development build, captured in a VM with sample content.*
 
-The hero dialog and the form below the FAQ both use `POST /api/wishlist`.
-The Bun server stores one row per email
-address and its signup time in `$XDG_DATA_HOME/dashios-site/wishlist.sqlite`
-(default `~/.local/share/dashios-site/wishlist.sqlite`). Set `DASHI_SITE_DATA` to a
-private, persistent directory when hosting. The server collects signups only.
-Launch emails are a separate step. Run `bun test scripts/test/site.test.ts` to check the form handler.
+## A few things to try
 
-### Desktop development
+| What you want to do | How it works in DashiOs |
+| --- | --- |
+| Bring a window to you | Tap **Super**, type **Notes** and press **Alt + Enter** to bring the open window to this desktop. **Enter** takes you to the window instead. |
+| Find an app command | With a photo open in Preview, search for **Rotate Left** in Launcher. Open the actions menu with **Super + K** to assign a shortcut. |
+| Dictate a checklist | Download a speech model once. In Notes, hold your dictation key and say “First, sketch the moon. Second, mix the ink. Third, pull a print.” Dashi numbers the steps. |
+| Ask about your work | Type “What should I bring to Saturday’s print workshop?” and press **Tab**. With permission, Dashi can look up the answer in Notes. |
+| Hand off a task | Ask Dashi to add the workshop to Calendar with a reminder. Press **Super + Enter** while the agent works to continue in the background. Review progress from the menu bar. |
 
-Expects mirin checked out next to this repo (`../mirin`, `feat/metal-linux`).
+### Native apps and the desktop
 
-Start with `docs/architecture.md` and `docs/conventions.md`. The plan is
-`tasks/todo.md`; what survived 0.1.0 is in `RECOVERY.md`.
+Files, Notes, Calendar, Preview, Text Editor, Calculator, Terminal, Activity Monitor
+and Packages ship with the desktop. You can also run Wayland and X11 apps, and
+install software from Flathub.
+
+Search open windows, arrange them across desktops, paste earlier clipboard items
+or expand a saved snippet. Each of the seven illustrated Yuzu wallpapers has a
+static version and a live loop. [Explore the desktop](https://dashios.dev/#features)
+to see how the Launcher, dictation and window controls work together.
+
+### Voice, agents and privacy
+
+Speech recognition and text-to-speech run locally once you download the models.
+You can use the desktop with Voice and agents turned off. If you select a hosted
+provider for corrections or agent work, it receives the text needed for that request.
+
+An agent can use supported [native apps](https://dashios.dev/#apps) and a
+[connected browser](https://dashios.dev/#browser). Choose which actions to allow,
+limit access to a period such as 15 minutes and stop a task from the menu bar.
+The [feature inventory](docs/desktop-features.md) distinguishes recorded workflows
+from illustrative examples and lists the requirements for each integration.
+
+## How DashiOs works
+
+The Rust compositor renders frames and routes input. The TypeScript shell decides
+where windows go, which shortcuts run and when to ask for permission. Apps describe
+their interfaces in React, and [mirin Metal](https://github.com/Netko-Labs/mirin)
+draws the native surfaces.
+
+The [action registry](docs/actions.md) connects these pieces. An app command
+gets a `dashi://` address. Launcher can find that command, a keyboard shortcut
+can invoke it and an agent can request it through the Model Context Protocol
+(MCP) when the command is available to agents. The registry records which
+permissions and confirmations the command needs.
+
+| Area | Start here |
+| --- | --- |
+| Wayland compositor, input and Xwayland | [dashi-comp](crates/dashi-comp/) · [Compositor guide](docs/compositor.md) · [IPC protocol](docs/compositor-ipc.md) |
+| Session, desktop and apps | [Shell](packages/shell/) · [Native apps](packages/shell/apps/) · [Login](packages/greeter/) · [Session files](session/) |
+| Native UI and extensions | [UI kit](packages/dashi-ui/) · [Applets](docs/applets.md) · [Launcher extensions](docs/launcher-extensions.md) |
+| Local services | [Speech](docs/voice.md) · [Dictation](docs/dictation-rewrite.md) · [Secrets](docs/secrets.md) · [Hardware](docs/hardware.md) |
+| Building and running the OS | [Packaging](spin/) · [Development VM](vm/) · [CI build dependencies](.github/workflows/check.yml) |
+| Website and wishlist | [Landing page](site/) · [Cloudflare Worker](scripts/site-worker.ts) · [Deployment guide](docs/website.md) |
+
+## Contributing
+
+Start with the [architecture](docs/architecture.md) and [coding conventions](docs/conventions.md).
+For desktop development, use a Linux environment with Rust, Bun and the native
+libraries listed in the [CI workflow](.github/workflows/check.yml). Keep the
+`mirin` checkout next to `dashiOS`. CI uses the corresponding mirin feature
+branch when available and otherwise reads [the fallback branch](.mirin-branch).
+
+From the repository root, with the sibling checkout in place, run the quick checks
+and the tests for the area you are changing.
+
+```sh
+bun install
+bun run check:fast
+bun run test
+```
+
+Use `bun run check` for the full CI suite. With an installed development VM,
+`vm/vm desktop` boots the session, `vm/vm screenshot` captures it and
+`vm/vm stop` shuts it down. Include the build, steps to reproduce and relevant
+screenshots when [reporting an issue](https://github.com/Netko-Labs/dashiOS/issues).
+
+### Work on the website
+
+Run `bun run site` and open [localhost](http://127.0.0.1:3000/).
+The preview uses local SQLite. Production runs on Cloudflare Workers and D1.
+See the [website guide](docs/website.md) for local Worker tests, migrations and deployment.
+
+## License
+
+DashiOs is available under the [MIT license](LICENSE). See the
+[third-party notices](THIRD-PARTY-NOTICES.md) for bundled components.
