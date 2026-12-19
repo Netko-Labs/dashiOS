@@ -91,24 +91,22 @@
     width: 100%;
   }
 }
+@media (min-width: 681px) and (max-width: 960px) {
+  #edge {
+    min-height: 630px;
+  }
+}
 @media (max-width: 680px) {
   .samples {
     display: block;
   }
   #edge {
-    min-height: 405px;
-    padding: 25px 12px 22px;
+    min-height: 548px;
+    padding: 12px 12px 20px;
   }
   .edge-caption {
-    font-size: clamp(19px, 5.5vw, 24px);
+    font-size: clamp(17px, 4.7vw, 22px);
     min-height: 3.54em;
-  }
-  .voice-window {
-    width: min(96%, 312px);
-  }
-  .voice-event {
-    margin: 15px;
-    padding-left: 10px;
   }
   .samples [data-turn] {
     grid-template-columns: 44px 1fr;
@@ -120,5 +118,23 @@
   }
   .languages {
     margin-bottom: 4px;
+  }
+}
+
+@media (max-width: 400px) {
+  #edge {
+    min-height: 532px;
+  }
+  .edge-caption {
+    min-height: 4.72em;
+  }
+  .edge-state {
+    margin-bottom: 7px;
+  }
+  .edge-actions {
+    margin-top: 8px;
+  }
+  .voice-work {
+    padding-bottom: 10px;
   }
 }

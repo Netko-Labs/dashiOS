@@ -183,16 +183,21 @@ test("recordings can seek from a byte offset or from the end", async () => {
   expect(pastEnd.headers.get("Content-Range")).toBe(`bytes */${length}`);
 });
 
-test("Voice offers three examples in both languages without preloading speech", async () => {
+test("Voice serves all three examples and their interactive choices in both languages without preloading speech", async () => {
   const page = await (await handle(new Request(new URL("/", url).href))).text();
   expect(page).toContain('href="#voice"');
   expect(page).toContain('id="voice"');
   expect(page).not.toContain(".mp3");
   const turns = Array.from(page.matchAll(/data-turn="([a-z]+)"/g), (match) => match[1]);
-  expect(turns).toEqual(["class", "reminder", "list"]);
+  expect(turns).toEqual(["route", "signin", "chess"]);
+  const branches = ["passenger", "mate", "retreat"];
+  const examples = await Promise.all(["voice-rail", "voice-chess"].map(async (name) => (await handle(new Request(new URL(`/${name}.js`, url).href))).text()));
+  const scenes = examples.join("");
+  for (const choice of ["deny", ...branches]) expect(scenes).toContain(`data-choice="${choice}"`);
+  expect(scenes).not.toMatch(/<(input|form)\b/i);
   for (const lang of ["en", "es"]) {
     expect(page).toContain(`lang="${lang}"`);
-    for (const turn of turns) {
+    for (const turn of [...turns, ...branches]) {
       const clip = new URL(`/voice/${lang}-${turn}.mp3`, url).href;
       const info = await handle(new Request(clip, { method: "HEAD" }));
       expect(info.headers.get("Content-Type")).toBe("audio/mpeg");

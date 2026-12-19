@@ -89,7 +89,7 @@ test("the Worker serves audio and video probes across chunk boundaries with or w
       return new Response(stream, { headers });
     };
     const read = (range: string, path = "/art/sample.mp4") => worker.fetch(new Request(`${origin}${path}`, { headers: { Range: `bytes=${range}` } }), env);
-    const audio = await read("0-1", "/voice/en-class.mp3");
+    const audio = await read("0-1", "/voice/en-route.mp3");
     expect(audio.status).toBe(206);
     expect(await audio.text()).toBe("ab");
     const middle = await read("2-8");

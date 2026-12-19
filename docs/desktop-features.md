@@ -44,7 +44,7 @@ Tap **Super** or **Super + Space**. The top result determines what Enter does. *
 
 - **Talk to Dashi.** Enable Voice, then hold Super + Space to ask a question. Edge light highlights your words in gold and Dashi’s reply in blue. Your app stays usable. A hosted provider may process the text online.
 - **Continue a conversation.** Interrupt a spoken answer, type a follow-up or review up to 20 recent entries. With Listen again enabled, you have six seconds to start a follow-up. Pause closes the mic and discards an unfinished question. Resume listens again in the same conversation.
-- **Try the [Voice examples](https://dashios.dev/#voice).** The site plays scripted English and Spanish conversations with sample Calendar and Notes data. It never opens your microphone or changes your apps.
+- **Try the [Voice examples](https://dashios.dev/#voice).** Compare trains, approve or decline a saved login, fill a passenger form and pick a chess move. These interactive examples use scripted English and Spanish audio, a fictional site and two prerecorded chess continuations. They never access your microphone, password vault or accounts.
 - **Write in the current app.** Hold the dictation key to speak into a text field. The automatic binding is right Alt, or Caps Lock on layouts that use AltGr. Double-tap to dictate hands-free, or use the pencil during a spoken reply to pause it while you dictate. A change of window or missing text field can leave the transcript available to copy.
 - **Edit by voice.** Dictate punctuation, line breaks, bullet points or numbered lists. Say “scratch that” on its own to take back the previous dictation. Tidying can remove fillers, correct spacing, apply a change of mind or use a learned term.
 - **Adjust for context.** Writing, Chat, Email, Developer and Verbatim profiles adapt formatting to the app or site. Configure terms, correction, languages, shortcuts and history.
@@ -104,6 +104,12 @@ The browser is a separate app. Dashi’s extension and native host provide the i
 ## Dashi in native apps and the browser
 
 With permission, Dashi can work directly with your notes, events and files. It can also read a supported app’s window, press buttons, fill in fields, choose options and run enabled menu commands. The available controls depend on what each app exposes through its accessibility interface.
+
+### Browser tasks by voice
+
+- **Navigate and fill forms.** Ask the agent to open a site, filter a list, compare results and follow a link. It can type text and select options on supported pages. [Browser tools][web-tools]
+- **Sign in with a saved password.** Choose a login and allow it once or for the task. Dashi checks the site and the focused field, then fills the password. The agent receives the outcome and never gets the password. You can deny the request. [Sign-in controls][sign-in]
+- **Play a move.** An agent can inspect a picture of a browser board and click the source and destination squares. Results depend on the agent reading the board correctly and the site supporting clicks. The tour uses a scripted opponent. [Board controls][board-tools]
 
 ### Example requests for native apps
 
@@ -175,6 +181,9 @@ Dashi’s key design choice is a shared action registry. The Launcher, custom sh
 [dialogs]: https://github.com/Netko-Labs/dashiOS/tree/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/apps/dialog
 [portal]: https://github.com/Netko-Labs/dashiOS/tree/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/apps/portal
 [actions]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/docs/actions.md
+[web-tools]: https://github.com/Netko-Labs/dashiOS/blob/edaa1b20caa03f9e8879f29accc61da5a6f8c2c9/docs/actions.md#L525-L540
+[sign-in]: https://github.com/Netko-Labs/dashiOS/blob/edaa1b20caa03f9e8879f29accc61da5a6f8c2c9/docs/secrets.md#signing-in-codes-your-turn
+[board-tools]: https://github.com/Netko-Labs/dashiOS/blob/edaa1b20caa03f9e8879f29accc61da5a6f8c2c9/packages/shell/src/agents/tools/lib/canvas.ts
 [edge]: https://github.com/Netko-Labs/dashiOS/blob/4280c5d854f55760ff127ffa211252fc6745dd5d/docs/voice.md#edge-light-on-the-desktop
 [voice]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/docs/voice.md
 [packages]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/docs/store.md

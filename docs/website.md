@@ -76,7 +76,7 @@ in sync when product availability or links change.
 curl -I https://www.dashios.dev/
 curl -I https://dashios.dev/api/wishlist
 curl -sS -D - -o /dev/null -r 0-1 https://dashios.dev/art/tidepool-small.mp4
-curl -sS -D - -o /dev/null -r 0-1 https://dashios.dev/voice/en-class.mp3
+curl -sS -D - -o /dev/null -r 0-1 https://dashios.dev/voice/en-route.mp3
 ```
 
 Expect a permanent redirect, a 405 allowing only POST and two 206 responses with the
@@ -100,10 +100,18 @@ data saving default to the still artwork.
 ### Voice examples
 
 The [Voice preview](https://dashios.dev/#voice) recreates [Edge light](https://github.com/Netko-Labs/dashiOS/blob/4280c5d854f55760ff127ffa211252fc6745dd5d/docs/voice.md#edge-light-on-the-desktop)
-with scripted Calendar and Notes data. The checklist lives in page memory.
-The site blocks microphone access and makes no requests to an assistant.
+with scripted conversations and simulated browser actions. The site blocks
+microphone access and makes no requests to an assistant, a vault or a booking site.
 
-The [six MP3s](../site/voice/) use the timestamped [Kokoro 82M ONNX model](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/tree/dd4401a9add81ac692d20e240d22ec9dda82cc29)
+- [Sora Rail](../site/voice-rail.js) is fictional. The train search and ticket
+  use sample data. The sign-in sheet offers a one-time choice. Declining keeps
+  the form empty. Approving displays a row of dots and fills passenger details
+  for review. The preview never accepts or submits a password.
+- [The board](../site/voice-chess.js) starts after 1. e4 e5. The spoken moves
+  continue 2. Bc4 Nc6 3. Qh5 Nf6. Choose 4. Qxf7# or 4. Qh4 Bc5. The computer
+  replies are scripted. The silent loop shows the checkmate line.
+
+The [twelve MP3s](../site/voice/) use the timestamped [Kokoro 82M ONNX model](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/tree/dd4401a9add81ac692d20e240d22ec9dda82cc29)
 pinned in the [Dashi voice manifest](https://github.com/Netko-Labs/dashiOS/blob/4280c5d854f55760ff127ffa211252fc6745dd5d/crates/dashi-voice/src/models/manifest.rs).
 Kokoro by hexgrad provides both sides of each conversation. English uses
 `am_michael` and `af_heart`. Spanish uses `em_alex` and `ef_dora`.

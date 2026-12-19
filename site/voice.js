@@ -7,13 +7,8 @@
   audio.preload = "none";
   edge.innerHTML = `
     <div class="edge-glow"></div>
-    <div class="voice-work">
-      <div class="voice-window">
-        <div class="voice-bar"><img src="icons/calendar.svg" alt=""><span></span></div>
-        <div class="voice-event"><strong></strong><span></span><small></small></div>
-        <div class="voice-list" hidden></div>
-      </div>
-    </div>
+    <div class="voice-work"></div>
+    <div class="speech-progress" aria-hidden="true"><span></span></div>
     <div class="edge-line" aria-hidden="true">
       <div class="edge-state"><i></i><span></span></div>
       <div class="edge-caption"></div>
@@ -29,17 +24,20 @@
     <span class="voice-status" role="status"></span>`;
   const caption = edge.querySelector(".edge-caption");
   const status = edge.querySelector(".edge-state span");
-  const event = edge.querySelector(".voice-event");
-  const list = edge.querySelector(".voice-list");
+  const work = edge.querySelector(".voice-work");
+  const progress = edge.querySelector(".speech-progress span");
   const note = edge.querySelector(".voice-status");
   const listen = edge.querySelector("#listen");
   const history = edge.querySelector("#transcript");
   const speaker = edge.querySelector("#speaker");
   const transcript = edge.querySelector("#voice-text");
   let lang = "en";
-  let index = 0;
-  let turn = scripts.en[0];
-  let time = turn.end;
+  let scene = "route";
+  let clip = scene;
+  let turns;
+  let render;
+  let duration;
+  let time = 0;
   let visible = false;
   let automatic = true;
   let enabled = false;
@@ -48,7 +46,6 @@
   let start = 0;
   let version = 0;
   let held = false;
-  const packed = new Set();
 
   function describe(button, action) {
     button.title = action;
@@ -59,73 +56,57 @@
     edge.toggleAttribute("data-playing", running);
     edge.toggleAttribute("data-silent", automatic || audio.muted);
     listen.querySelector("use").setAttribute("href", running ? "#pause" : "#play");
-    describe(listen, running ? "Pause example" : time >= turn.end ? "Replay example" : "Play example");
+    describe(listen, running ? "Pause example" : time >= duration ? "Replay example" : "Play example");
     describe(speaker, !running || automatic ? "Play with sound" : audio.muted ? "Unmute example" : "Mute example");
-    edge.querySelector(".voice-work").inert = !transcript.hidden;
+    work.inert = !transcript.hidden;
+    for (const button of prompts) {
+      const playing = button.dataset.turn === scene && running && !automatic;
+      button.querySelector("use").setAttribute("href", playing ? "#pause" : "#play");
+    }
     history.setAttribute("aria-expanded", String(!transcript.hidden));
     describe(history, transcript.hidden ? "Show transcript" : "Hide transcript");
   }
 
-  function workspace() {
-    const es = lang === "es";
-    const notes = index === 2;
-    edge.querySelector(".voice-bar img").src = notes ? "icons/notes.svg" : "icons/calendar.svg";
-    const names = es ? ["Calendario", "Notas"] : ["Calendar", "Notes"];
-    edge.querySelector(".voice-bar span").textContent = names[notes ? 1 : 0];
-    event.hidden = notes;
-    list.hidden = !notes;
-    event.querySelector("strong").textContent = es ? "Clase de cerámica" : "Pottery class";
-    event.querySelector("span").textContent = es ? "Sábado · 2:00 p. m. · Estudio 3" : "Saturday · 2:00 PM · Studio 3";
-    event.querySelector("small").textContent = es ? "Aviso a la 1:30 p. m." : "Reminder at 1:30 PM";
-    const supply = es ? ["Arcilla", "Esponja", "Delantal"] : ["Clay", "Sponge", "Apron"];
-    list.replaceChildren();
-    for (const [i, item] of supply.entries()) {
-      const label = document.createElement("label");
-      const box = document.createElement("input");
-      box.type = "checkbox";
-      box.checked = packed.has(i);
-      box.addEventListener("change", () => {
-        if (box.checked) packed.add(i);
-        else packed.delete(i);
-      });
-      label.append(box, item);
-      list.append(label);
-    }
-  }
-
-  function hold() {
-    held = true;
-    pause();
-  }
-  list.addEventListener("focusin", () => automatic && hold());
-  list.addEventListener("change", () => automatic && hold());
-
-  function select(which) {
-    index = which;
-    turn = scripts[lang][index];
+  function select(which, track = which) {
+    scene = which;
+    clip = track;
+    turns = scripts[lang][clip];
+    duration = turns.at(-1).end;
     time = 0;
     note.textContent = "";
-    edge.dataset.example = prompts[index].dataset.turn;
-    for (const [i, button] of prompts.entries()) button.setAttribute("aria-pressed", String(i === index));
-    workspace();
+    edge.dataset.example = scene;
+    edge.dataset.clip = clip;
+    if (scene === clip || !render) render = (scene === "chess" ? window.chessScene : window.railScene)(work, lang);
+    for (const button of prompts) button.setAttribute("aria-pressed", String(button.dataset.turn === scene));
+    transcript.replaceChildren();
+    for (const turn of scene === clip ? turns : scripts[lang][scene].concat(turns)) {
+      const row = document.createElement("p");
+      const question = document.createElement("strong");
+      question.textContent = turn.ask;
+      row.lang = lang;
+      row.append(question, turn.reply);
+      transcript.append(row);
+    }
     paint();
   }
 
   function paint() {
+    const done = time >= duration;
+    render(clip, time, turns, done, automatic);
+    progress.style.transform = `scaleX(${Math.min(1, time / duration)})`;
+    const turn = turns.findLast((entry) => time >= entry.hear[0] - 480) ?? turns[0];
     const answering = time >= turn.say[0] - 140;
     const thinking = time >= turn.think && !answering;
-    const done = time >= turn.end;
-    const phase = done ? "done" : answering ? "speak" : thinking ? "think" : "listen";
-    const cue = answering ? turn.say : turn.hear;
+    const phase = time >= turn.end ? "done" : answering ? "speak" : thinking ? "think" : "listen";
+    const cues = answering ? turn.say : turn.hear;
     const at = Math.max(
       0,
-      cue.findLastIndex((ms) => ms <= time),
+      cues.findLastIndex((ms) => ms <= time),
     );
     if (phase !== edge.dataset.phase || caption.dataset.line !== turn.ask) {
-      edge.querySelector(".voice-window").hidden = !answering && index !== 1;
       edge.dataset.phase = phase;
       const labels = lang === "es" ? ["Escuchando", "Pensando", "Dashi habla", "Dashi"] : ["Listening", "Thinking", "Dashi speaking", "Dashi"];
-      status.textContent = labels[done ? 3 : answering ? 2 : thinking ? 1 : 0];
+      status.textContent = labels[phase === "done" ? 3 : answering ? 2 : thinking ? 1 : 0];
       caption.dataset.line = turn.ask;
       caption.replaceChildren();
       for (const word of (answering ? turn.reply : turn.ask).split(" ")) {
@@ -136,18 +117,14 @@
     } else if (caption.dataset.word === String(at)) return;
     caption.dataset.word = String(at);
     for (const [i, word] of Array.from(caption.children).entries()) {
-      word.classList.toggle("current", !thinking && !done && i === at);
-      word.classList.toggle("later", !thinking && !done && i > at);
-    }
-    if (index === 2 && answering) {
-      const entries = lang === "es" ? [1, 3, 6] : [2, 4, 7];
-      for (const [i, label] of Array.from(list.children).entries()) label.classList.toggle("pending", !done && at < entries[i]);
+      word.classList.toggle("current", !thinking && phase !== "done" && i === at);
+      word.classList.toggle("later", !thinking && phase !== "done" && i > at);
     }
     edge.style.setProperty("--beat", String([0.62, 0.94, 0.76][at % 3]));
   }
 
   function pause() {
-    if (automatic && running) time = Math.min(turn.end, performance.now() - start);
+    if (automatic && running) time = Math.min(duration, performance.now() - start);
     running = false;
     clearInterval(clock);
     audio.pause();
@@ -156,8 +133,9 @@
 
   function tick() {
     time = automatic ? performance.now() - start : audio.currentTime * 1000;
-    if (automatic && time > turn.end + 1800) {
-      select((index + 1) % prompts.length);
+    if (automatic && time > duration + (scene === "signin" ? 4300 : 1400)) {
+      if (clip === "chess") select("chess", "mate");
+      else select({ route: "signin", signin: "chess", chess: "route" }[scene]);
       start = performance.now();
     }
     paint();
@@ -174,19 +152,19 @@
     if (!automatic) return;
     if (!enabled || held || !visible || !transcript.hidden) return pause();
     if (running) return;
-    if (time >= turn.end) select(index);
+    if (time >= duration) select(scene);
     start = performance.now() - time;
     run();
   }
 
-  function spoken(which, from = 0, muted = false) {
+  function spoken(which, track = which, from = 0, muted = false) {
     pause();
     const request = ++version;
     held = false;
     automatic = false;
     transcript.hidden = true;
-    if (index !== which || !from) select(which);
-    const src = `voice/${lang}-${prompts[index].dataset.turn}.mp3`;
+    if (!from) select(which, track);
+    const src = `voice/${lang}-${clip}.mp3`;
     if (audio.getAttribute("src") !== src) audio.src = src;
     audio.muted = muted;
     audio.currentTime = from / 1000;
@@ -194,7 +172,7 @@
     audio.play().catch(() => {
       if (version !== request || !running) return;
       pause();
-      time = turn.end;
+      time = duration;
       paint();
       note.textContent = "Audio unavailable. Open the transcript or try again.";
     });
@@ -203,19 +181,14 @@
   function language(next) {
     lang = next;
     for (const button of languages) button.setAttribute("aria-pressed", String(lang === button.lang));
-    transcript.replaceChildren();
-    for (const [i, script] of scripts[lang].entries()) {
-      const text = prompts[i].querySelector("span");
+    for (const text of document.querySelectorAll(".samples [data-es]")) {
+      text.dataset.en ??= text.textContent;
       text.lang = lang;
-      text.textContent = script.ask;
-      const row = document.createElement("p");
-      const question = document.createElement("strong");
-      question.textContent = script.ask;
-      row.append(question, script.reply);
-      transcript.append(row);
+      text.textContent = text.dataset[lang];
     }
-    for (const node of edge.querySelectorAll(".voice-work, .edge-line, #voice-text p")) node.lang = next;
-    select(index);
+    work.lang = lang;
+    edge.querySelector(".edge-line").lang = lang;
+    select(scene);
   }
 
   for (const button of languages) {
@@ -224,26 +197,49 @@
       const replay = running && !automatic && !audio.muted;
       pause();
       language(button.lang);
-      if (replay) spoken(index);
+      if (replay) spoken(scene);
       else {
         automatic = true;
-        time = turn.end;
+        time = duration;
         paint();
         autoplay();
       }
     });
   }
-  for (const [i, button] of prompts.entries()) {
+  for (const button of prompts) {
     button.insertAdjacentHTML("afterbegin", '<svg aria-hidden="true" viewBox="0 0 24 24"><use href="#play"/></svg>');
-    button.addEventListener("click", () => {
+    button.addEventListener("click", (event) => {
+      if (!event.detail) edge.focus({ preventScroll: true });
       edge.scrollIntoView({ block: "nearest" });
-      spoken(i);
+      if (scene === button.dataset.turn && !automatic && time < duration && transcript.hidden) listen.click();
+      else spoken(button.dataset.turn);
     });
   }
-  document.querySelector("#hear").addEventListener("click", () => spoken(0));
+  work.addEventListener("focusin", () => {
+    if (automatic) {
+      held = true;
+      pause();
+    }
+  });
+  work.addEventListener("click", (event) => {
+    const choice = event.target.closest("[data-choice]")?.dataset.choice;
+    if (!choice) return;
+    listen.focus({ preventScroll: true });
+    if (choice !== "deny") return spoken(scene, choice, 0, automatic || audio.muted);
+    pause();
+    held = true;
+    time = duration;
+    render("deny", time, turns);
+    caption.textContent = lang === "es" ? "Se canceló el inicio de sesión." : "Sign-in canceled.";
+    caption.dataset.line = "";
+    edge.dataset.phase = "done";
+    status.textContent = "Dashi";
+    controls();
+  });
+  document.querySelector("#hear").addEventListener("click", () => spoken("route"));
   audio.addEventListener("ended", () => {
     if (automatic || !audio.ended) return;
-    time = turn.end;
+    time = duration;
     pause();
     paint();
   });
@@ -264,20 +260,24 @@
     }
   });
   listen.addEventListener("click", () => {
-    if (running) return hold();
-    if (automatic && enabled && time < turn.end && transcript.hidden) {
+    if (running) {
+      held = true;
+      return pause();
+    }
+    if (automatic && enabled && time < duration && transcript.hidden) {
       held = false;
       return autoplay();
     }
-    spoken(index, time < turn.end ? time : 0, !automatic && audio.muted);
+    if (time >= duration) return spoken(scene, scene, 0, !automatic && audio.muted);
+    spoken(scene, clip, time, !automatic && audio.muted);
   });
   speaker.addEventListener("click", () => {
-    if (automatic || !running) return spoken(index);
+    if (automatic || !running) return spoken(scene, clip);
     audio.muted = !audio.muted;
     controls();
   });
   language("en");
-  time = turn.end;
+  time = duration;
   paint();
   controls();
   new IntersectionObserver(([entry]) => {

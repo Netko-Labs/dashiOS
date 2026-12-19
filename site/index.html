@@ -31,9 +31,9 @@
     <link rel="stylesheet" href="tour.css"><link rel="stylesheet" href="screens.css">
     <link rel="stylesheet" href="dialogs.css"><link rel="stylesheet" href="station.css">
     <link rel="stylesheet" href="films.css"><link rel="stylesheet" href="workflows.css">
-    <link rel="stylesheet" href="voice.css"><link rel="stylesheet" href="voice-prompts.css"><link rel="stylesheet" href="shortcuts.css"><link rel="stylesheet" href="ask.css">
+    <link rel="stylesheet" href="voice.css"><link rel="stylesheet" href="voice-prompts.css"><link rel="stylesheet" href="voice-rail.css"><link rel="stylesheet" href="voice-chess.css"><link rel="stylesheet" href="shortcuts.css"><link rel="stylesheet" href="ask.css">
     <script src="main.js" defer></script><script src="screens.js" defer></script>
-    <script src="voice-lines.js" defer></script><script src="voice.js" defer></script><script src="films.js" defer></script><script src="wallpapers.js" defer></script>
+    <script src="voice-lines.js" defer></script><script src="voice-rail.js" defer></script><script src="voice-chess.js" defer></script><script src="voice.js" defer></script><script src="films.js" defer></script><script src="wallpapers.js" defer></script>
   </head>
   <body>
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -88,16 +88,16 @@
       <section id="voice" class="story frame" aria-labelledby="voice-title">
         <div class="story-heading">
           <div><span class="eyeline"><img src="icons/voice.svg" alt="">Voice mode</span><h2 id="voice-title">Talk to Dashi.</h2></div>
-          <p>Hold <b>Super + Space</b> to ask out loud. Edge light follows your words in gold and Dashi’s in blue. Keep working as you listen, then speak or type a follow-up.</p>
+          <p>Hold <b>Super + Space</b> and tell Dashi what you need. Ask it to compare trains, fill out a form or play your next move. Edge light follows your words in gold and Dashi’s in blue.</p>
         </div>
         <div class="voice-demo">
-          <div id="edge" role="group" aria-label="Edge light conversation preview"></div>
+          <div id="edge" tabindex="-1" role="group" aria-label="Edge light conversation preview"></div>
           <div class="samples">
             <div class="languages" role="group" aria-label="Example language"><button aria-pressed="true" lang="en">English</button><button aria-pressed="false" lang="es">Español</button></div>
-            <button data-turn="class"><strong>Ask a question</strong><span>When is my pottery class?</span></button>
-            <button data-turn="reminder"><strong>Follow up</strong><span>Remind me thirty minutes before.</span></button>
-            <button data-turn="list"><strong>Work across apps</strong><span>Make a checklist of the supplies.</span></button>
-            <p class="sample-note">Select a prompt to hear a scripted conversation. Your microphone stays off.</p>
+            <button aria-controls="edge" data-turn="route"><strong data-es="Navega por la web">Navigate the web</strong><span data-es="Compara trenes directos de Kioto a Tokio y abre el más barato.">Compare direct trains from Kyoto to Tokyo and open the cheaper fare.</span></button>
+            <button aria-controls="edge" data-turn="signin"><strong data-es="Inicia sesión y rellena un formulario">Sign in and fill a form</strong><span data-es="Autoriza el acceso con una contraseña guardada en Dashi. Pide ventanilla y revisa los datos antes de pagar.">Approve a login from Dashi’s password vault. Pick a window seat and stop before payment.</span></button>
+            <button aria-controls="edge" data-turn="chess"><strong data-es="Juega al ajedrez por voz">Play chess by voice</strong><span data-es="La computadora amenaza a tu dama. Elige una jugada. ¿Ves el mate en una?">The computer attacks your queen. Choose your next move. Can you spot mate in one?</span></button>
+            <p class="sample-note" data-es="Elige un ejemplo para escucharlo. Las voces y los datos son de muestra. El micrófono queda apagado.">Choose a scene to hear it. These demos use scripted audio and sample data. Your microphone stays off.</p>
           </div>
         </div>
       </section>
@@ -185,7 +185,7 @@
           </div>
         </div>
         <div class="uses">
-          <div><h3>Compare open tabs</h3><p>Leave two train timetables open. Ask which route gets you there before noon with the fewest changes.</p></div>
+          <div><h3>Use a saved login</h3><p>Choose a login from Dashi’s password vault and approve it for one sign-in. Dashi fills the password field. Your agent only sees dots.</p></div>
           <div><h3>Give it a desktop</h3><p>Ask your agent to open the browser on another desktop. It can follow links and fill out a form while you stay in your document.</p></div>
           <div><h3>Follow along</h3><p>Check the menu bar to see which site your agent is reading. Stop it there whenever you want.</p></div>
         </div>

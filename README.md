@@ -17,13 +17,17 @@ to hear when it’s ready to try.
 
 ## Talk to Dashi
 
-“When is my pottery class?” Dashi can check Calendar with your permission.
-Follow up with “Remind me thirty minutes before” or “Make a checklist of the
-supplies.” Dashi can use the same conversation to create a checklist in Notes.
+[Try the Voice examples in English or Spanish](https://dashios.dev/#voice).
+The demos use scripted audio and sample data. They leave your microphone,
+accounts and saved passwords alone.
 
-[Play the examples in English or Spanish](https://dashios.dev/#voice).
-The interactive preview uses scripted audio and sample app data. Your
-microphone stays off.
+- **Compare trains.** Ask for direct trains from Kyoto to Tokyo after five.
+  Follow up with “Open the cheaper one. When does it arrive?”
+- **Sign in and fill a form.** Approve or decline a saved login. In DashiOs,
+  Dashi checks the site and fills the [saved password][sign-in] without showing
+  it to the agent. Watch it select a window seat and stop before payment.
+- **Play chess against the computer.** Follow the opening on the board. When a
+  knight attacks your queen, choose a spoken move to retreat or deliver checkmate.
 
 On the desktop, **Edge light** highlights your words in gold and Dashi’s
 reply in blue. You can keep typing in your app while Dashi speaks.
@@ -40,6 +44,7 @@ reply in blue. You can keep typing in your app while Dashi speaks.
 
 See [Edge light controls][edge] for the full set of conversation controls.
 
+[sign-in]: https://github.com/Netko-Labs/dashiOS/blob/edaa1b20caa03f9e8879f29accc61da5a6f8c2c9/docs/secrets.md#signing-in-codes-your-turn
 [edge]: https://github.com/Netko-Labs/dashiOS/blob/4280c5d854f55760ff127ffa211252fc6745dd5d/docs/voice.md#edge-light-on-the-desktop
 
 ## A few things to try
