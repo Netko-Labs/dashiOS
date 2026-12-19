@@ -85,7 +85,9 @@ async function joinWishlist(event) {
       body: JSON.stringify({ email: form.elements.namedItem("email").value }),
     });
     if (response.status === 204) return confirmSignup();
-    result.textContent = response.status === 400 ? "Enter a valid email address." : "We couldn’t save your email. Please try again.";
+    if (response.status === 429) result.textContent = "Too many attempts. Wait a minute and try again.";
+    else if (response.status === 400) result.textContent = "Enter a valid email address.";
+    else result.textContent = "We couldn’t save your email. Please try again.";
   } catch {
     result.textContent = "Check your connection and try again.";
   } finally {

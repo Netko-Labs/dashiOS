@@ -11293,3 +11293,16 @@ short words, as the rulebook is written.
   day, white at 18 % by night) under a white knob with the small shadow; on glass (Control Center) it keeps the glass
   edge round its muted knob (CO-6).
 - **Undo:** `offEdge` for the panel look whatever the ground, and its muted knob, in `switch.tsx`.
+
+### D1077. The public wishlist runs on Cloudflare Workers and D1
+
+- **Date** 2026-12-19, `feat/landing-page`.
+- **Question** How can the two signup forms keep collecting addresses when the
+  website moves from a persistent Bun process to a serverless deployment?
+- **Choice** A Worker handles `POST /api/wishlist` on the website origin.
+  D1 stores one row per normalized address. The local Bun preview keeps its
+  own SQLite file. Both use the same input validation, schema and insert.
+- **Cost** Deployments need the D1 binding and rate limiter. The Worker also
+  handles byte ranges because the static asset binding returns whole videos.
+- **Undo** The Bun server can serve the same assets and forms. Migrate existing
+  subscriptions separately before switching production storage.

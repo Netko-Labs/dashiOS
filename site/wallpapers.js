@@ -67,7 +67,10 @@
     update();
   });
   for (const video of [hero, station]) {
-    observer.observe(video);
+    // Give the initial paint priority over the much larger live wallpaper.
+    const observe = () => observer.observe(video);
+    if (video === hero) video.previousElementSibling.decode().then(observe, observe);
+    else observe();
     video.addEventListener("playing", () => {
       if (!video.paused) video.classList.add("playing");
     });

@@ -1,0 +1,29 @@
+name = "dashios-site"
+main = "scripts/site-worker.ts"
+compatibility_date = "2026-12-16"
+workers_dev = false
+preview_urls = false
+routes = [
+  { pattern = "dashios.dev", custom_domain = true },
+  { pattern = "www.dashios.dev", custom_domain = true },
+]
+
+[dev]
+host = "127.0.0.1"
+
+[assets]
+directory = "./site"
+binding = "ASSETS"
+# The Worker handles the canonical homepage, signups and byte ranges for video.
+run_worker_first = ["/", "/index", "/index.html", "/robots.txt", "/sitemap.xml", "/llms.txt", "/api/*", "/art/*.mp4", "/films/*.mp4"]
+
+[[d1_databases]]
+binding = "WISHLIST"
+database_name = "dashios-wishlist"
+database_id = "1d5a43ae-abd8-4b6f-9f25-ba132f07c7c1"
+migrations_dir = "scripts/site-migrations"
+
+[[ratelimits]]
+name = "SIGNUP_LIMIT"
+namespace_id = "187402"
+simple = { limit = 10, period = 60 }

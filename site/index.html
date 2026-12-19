@@ -3,11 +3,34 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>DashiOs 1.0.0 “Yuzu” — Your desktop, at your command.</title>
-    <meta name="description" content="Meet DashiOs, an open-source Linux desktop. Dictate offline and ask Dashi to work across native apps and the web. Join the wishlist.">
+    <title>DashiOs — Open-source Linux desktop with optional AI agents</title>
+    <meta name="description" content="Explore DashiOs, an open-source Linux desktop with native apps, offline dictation and optional AI agents. Join the wishlist for DashiOs 1.0.0 “Yuzu”.">
+    <link rel="canonical" href="https://dashios.dev/">
+    <meta name="robots" content="max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="DashiOs">
+    <meta property="og:url" content="https://dashios.dev/">
+    <meta property="og:title" content="DashiOs — Your desktop, at your command.">
+    <meta property="og:description" content="Explore an open-source Linux desktop with native apps, offline dictation and optional AI agents. Join the Yuzu wishlist.">
+    <meta property="og:image" content="https://dashios.dev/share.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="DashiOs on Tidepool, an illustrated wallpaper with two koi circling in dark water.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://dashios.dev/share.jpg">
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@graph":[
+        {"@type":"WebSite","name":"DashiOs","url":"https://dashios.dev/","inLanguage":"en","about":{"@id":"https://dashios.dev/#software"}},
+        {"@type":"SoftwareApplication","@id":"https://dashios.dev/#software","name":"DashiOs","url":"https://dashios.dev/","applicationCategory":"Operating system",
+         "description":"An open-source Linux desktop with native apps, offline dictation and optional AI agents. DashiOs 1.0.0 (Yuzu) is in development.",
+         "screenshot":"https://dashios.dev/screens/tidepool-desktop.webp","sameAs":"https://github.com/Netko-Labs/dashiOS","license":"https://github.com/Netko-Labs/dashiOS/blob/main/LICENSE"}
+      ]}
+    </script>
     <meta name="theme-color" content="#01282a">
     <!-- Yuzu wallpapers from b5755608. Native icons and OS screenshots from 60b15c1f. -->
-    <link rel="icon" type="image/svg+xml" href="icons/dashi.svg">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preload" as="font" href="fonts/InterVariable.woff2" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="main.css"><link rel="stylesheet" href="hero.css">
     <link rel="stylesheet" href="tour.css"><link rel="stylesheet" href="screens.css">
     <link rel="stylesheet" href="dialogs.css"><link rel="stylesheet" href="station.css">
@@ -33,7 +56,7 @@
     <main>
       <section id="overview" class="hero" aria-labelledby="title">
         <div class="art" aria-hidden="true">
-          <img src="art/tidepool.webp" fetchpriority="high" alt="">
+          <img src="art/tidepool.webp" fetchpriority="high" alt="" width="1920" height="1080">
           <video class="live-wallpaper" muted loop playsinline preload="none"></video>
         </div>
         <header class="frame">
@@ -197,11 +220,13 @@
         </div>
       </section>
       <section class="faq frame" id="faq" aria-labelledby="faq-title">
-        <h2 id="faq-title">Questions</h2>
+        <h2 id="faq-title">DashiOs FAQ</h2>
         <div>
+          <details><summary>What is DashiOs?</summary><p>DashiOs is an open-source Linux operating system with its own Wayland desktop, Launcher and native apps. Use the keyboard to find a window, dictate a note offline or ask Dashi to complete a task across apps.</p></details>
           <details><summary>When can I try DashiOs?</summary><p>Yuzu is the codename for DashiOs 1.0.0, which is still in development. <button data-wishlist aria-haspopup="dialog" aria-controls="wishlist">Join the wishlist</button> to hear when it’s ready to try.</p></details>
           <details><summary>Can I use DashiOs without AI?</summary><p>Yes. Open apps, tile windows, and run commands directly from the keyboard. You can leave agents disconnected and Voice turned off.</p></details>
-          <details><summary id="privacy">What stays on my computer?</summary><p>Dashi recognizes speech, turns it into text, and reads answers aloud on your computer. If you send a request to an AI agent, the provider you choose may process that request online.</p></details>
+          <details><summary id="privacy">What stays on my computer?</summary><p>Dashi recognizes speech, turns it into text, and reads answers aloud on your computer. If you choose a hosted provider for an agent or a dictation correction, it receives the text it needs to process your request.</p></details>
+          <details><summary>What does the wishlist store?</summary><p>We save your email address and signup time to let you know when DashiOs is ready to try. Joining twice with the same address keeps one entry.</p></details>
           <details><summary>What does Dashi mean?</summary><p>Dashi is a Japanese stock that brings out the flavor of the ingredients in a dish. That’s what we want from a desktop, too. It should quietly support the work you came to do.</p></details>
           <details><summary>Which apps come with DashiOs?</summary><p>Files, Notes, Calendar, Preview, Text Editor, Calculator, Terminal and Activity Monitor come with the desktop. Open Packages to find more apps, manage add-ons and check for updates.</p></details>
           <details><summary>Which Linux apps can I run?</summary><p>DashiOs runs Wayland apps and supports older X11 apps through Xwayland. You can install apps from Flathub alongside native apps like Files, Notes, and Terminal.</p></details>
