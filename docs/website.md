@@ -95,3 +95,16 @@ arrived after those captures. The [wallpaper collection](../site/art/) includes
 original 4K WebP downloads, Settings thumbnails, 1080p previews and silent MP4s
 encoded from Dashi’s WebM loops. Phones play 540p copies. Reduced motion and
 data saving default to the still artwork.
+
+## Web font
+
+The initial page preloads a 70 KB Latin subset of [Inter](../site/fonts/Inter-LICENSE.txt).
+The full variable font remains available for other scripts. To rebuild the subset
+with FontTools and Brotli installed, run the following from the repository root.
+Keep the range in [main.css](../site/main.css) in sync.
+
+```sh
+pyftsubset site/fonts/InterVariable.woff2 --flavor=woff2 \
+  --unicodes='U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+21B5,U+2212,U+2215,U+FEFF,U+FFFD,U+2713,U+2726' \
+  --output-file=site/fonts/InterLatin.woff2
+```

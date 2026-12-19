@@ -97,6 +97,7 @@
 }
 .thread strong::before {
   content: "✦";
+  font-family: system-ui, sans-serif;
   color: white;
   background: #883fdf;
   border-radius: 50%;
