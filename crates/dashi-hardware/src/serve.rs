@@ -28,8 +28,7 @@ pub(crate) const BUS_NAME: &str = "dev.dashi.Hardware1";
 pub(crate) const OBJECT_PATH: &str = "/dev/dashi/Hardware1";
 pub(crate) const INTERFACE: &str = "dev.dashi.Hardware1";
 
-/// A Curve Optimizer change waiting for `ConfirmTuning`; reverted to 0 when
-/// the countdown runs out first.
+/// A Curve Optimizer change awaiting confirmation until the countdown expires.
 pub(crate) struct Pending {
     pub(crate) token: String,
     pub(crate) all_core: Option<i32>,

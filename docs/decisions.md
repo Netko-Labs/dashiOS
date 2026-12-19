@@ -15595,3 +15595,17 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   selection and require a fresh response to each command.
 - **Undo** Remove the unit's `OpenFile=` and the reader handoff. Limited
   config reads then disable Curve Optimizer on this machine.
+
+### D1811. A saved CPU curve can be independent of the power profile
+
+- **Date** 2026-12-19, branch `fix/g14-curve-persistence`.
+- **Choice** `ConfirmCurveOptimizer` takes the pending trial token, requires
+  the same tuning authorization as `ConfirmTuning`, and updates only the
+  saved CPU offsets. The existing method keeps its full snapshot behavior.
+- **Why** Confirming on AC can otherwise save the active Performance limits
+  for a future battery session. The boot guard and the login and wake paths
+  can already restore a curve without any limits.
+- **Cost** Clients choose one of two methods. Both consume the same trial
+  under the same lock, and a failed save leaves the countdown armed.
+- **Undo** Remove the new method and its confirmation scope. The state
+  format and the existing full confirmation method remain compatible.

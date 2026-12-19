@@ -1,5 +1,5 @@
 //! The tuning countdown: a Curve Optimizer change set with `confirmWithin`
-//! seconds reverts to 0 unless `ConfirmTuning(token)` arrives in time.
+//! seconds reverts to 0 unless the trial is confirmed in time.
 //! This works if the UI exits, provided the system and helper still run.
 
 use std::sync::Arc;

@@ -17,8 +17,8 @@ use crate::sysfs::Sysfs;
 pub(crate) const STATE_DIR: &str = "/var/lib/dashi-hardware";
 
 /// The tuning values that survive a reboot (the SMU and the firmware forget
-/// theirs). `Set`/`SetMany` of these knobs don't save on their own; the
-/// values are saved by `ConfirmTuning` once a countdown is survived.
+/// theirs). `Set` and `SetMany` leave the saved values alone. `ConfirmTuning`
+/// saves a snapshot and `ConfirmCurveOptimizer` saves only the offsets.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub(crate) struct SavedTuning {
@@ -112,7 +112,7 @@ impl State {
 
     fn write(&self, state: &StateFile) -> std::io::Result<()> {
         fs::create_dir_all(&self.dir)?;
-        let text = serde_json::to_string_pretty(state).unwrap_or_default();
+        let text = serde_json::to_string_pretty(state)?;
         let tmp = self.dir.join("state.json.tmp");
         fs::write(&tmp, text)?;
         fs::rename(&tmp, self.path())
@@ -123,15 +123,22 @@ impl State {
     }
 
     pub(crate) fn save_tuning(&self, tuning: &SavedTuning) -> std::io::Result<()> {
-        let mut state = self.read();
-        state.tuning = tuning.clone();
+        self.update_tuning(|saved| saved.clone_from(tuning))
+    }
+
+    /// Never replace unreadable settings with defaults while confirming a trial.
+    pub(crate) fn update_tuning(&self, edit: impl FnOnce(&mut SavedTuning)) -> std::io::Result<()> {
+        let mut state = match fs::read(self.path()) {
+            Ok(bytes) => serde_json::from_slice::<StateFile>(&bytes)?,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => StateFile::default(),
+            Err(e) => return Err(e),
+        };
+        edit(&mut state.tuning);
         self.write(&state)
     }
 
     pub(crate) fn clear_tuning(&self) -> std::io::Result<()> {
-        let mut state = self.read();
-        state.tuning = SavedTuning::default();
-        self.write(&state)
+        self.save_tuning(&SavedTuning::default())
     }
 
     pub(crate) fn saved_slash(&self) -> Option<SlashSettings> {

@@ -73,7 +73,8 @@ battery never asks for the password. Any other value of a `tune` knob does.
 | `ResetFanCurves` | | | Back to the firmware's curves. `tune`. |
 | `CurveOptimizer` | | `s` JSON | `{"available": bool, "reason": s, "range": [min, max], "perCore": bool, "cores": u, "allCore": i, "perCoreValues": [i]}`. Possible reasons are `unsupported-cpu`, `lockdown`, `pci-access` and `not-in-database`. Values reflect saved settings. |
 | `SetCurveOptimizer` | `i allCore`, `ai perCore` (empty for all-core only), `u confirmWithin` (s) | `s token` | `tune`. Applied now and reverted to 0 unless confirmed within `confirmWithin`. Zero seconds allows only reset or restoration of saved values. |
-| `ConfirmTuning` | `s token` | | `tune`. Saves the current unexpired trial for the boot guard. |
+| `ConfirmTuning` | `s token` | | `tune`. Saves the pending CPU curve and a snapshot of the active power and GPU limits. |
+| `ConfirmCurveOptimizer` | `s token` | | `tune`. Saves only the pending CPU curve, preserving previously saved limits. A stock curve clears the saved offsets. |
 | `ApplySavedTuning` | | `s` JSON | Called by the shell at login and after waking. Sends the Slash bar's saved settings again (always), and applies saved tuning (power limits, the Curve Optimizer, GPU limits) only after a clean boot; returns `{"applied": bool, "reason": s, "slash": bool}` (`slash`: whether saved Slash settings were sent). |
 | `ClearSavedTuning` | | | `tune`. |
 | `BootGuard` | | `s` JSON | `{"cleanBoot": bool, "failedBoots": u, "reset": bool}`; `reset` when two failed boots in a row cleared the saved tuning. |
@@ -178,11 +179,24 @@ then requires a fresh success response. A refused stock command returns
 apply establishes that the firmware acknowledged the request. It cannot
 measure the resulting voltage or establish stability.
 
+Choose `ConfirmCurveOptimizer` to keep a CPU offset independently of the
+current power profile. This matters when confirming on AC and waking on
+battery. It replaces the previous all-core or per-core curve and preserves
+the stored limits, including an empty set. `ConfirmTuning` still saves the
+complete snapshot. Either confirmation consumes the trial once. If the
+state file cannot be read or saved, confirmation fails and the timer stays
+armed. A missing state file is valid at first use.
+
+A successful restore returns `applied: true` and `curveOptimizer: true` from
+`ApplySavedTuning`. Check both fields because other saved limits can succeed
+even if the SMU refuses a curve. The boot guard still applies to both kinds
+of confirmation.
+
 Only the latest trial can be confirmed or expire. A subsequent apply
 invalidates the previous token. A zero-second request can only reset to
 zero or restore offsets saved from a clean boot. It doesn't start a trial.
-A failed save leaves the reset timer armed. The service logs the outcome
-of the reset on expiry. A system freeze can prevent the timer from running.
+The service logs the outcome of the reset on expiry. A system freeze can
+prevent the timer from running.
 The SMU forgets the offset at reboot and sometimes on resume. The shell
 calls `ApplySavedTuning` at login and after waking.
 

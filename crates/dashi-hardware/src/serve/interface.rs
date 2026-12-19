@@ -218,7 +218,18 @@ impl Hardware1 {
         #[zbus(header)] header: Header<'_>,
     ) -> fdo::Result<()> {
         self.authorize(connection, &header, Action::Tune).await?;
-        curve::confirm(&self.shared, &token)
+        curve::confirm(&self.shared, &token, curve::Scope::FullTuning)
+    }
+
+    /// Save only the pending CPU curve, preserving any previously saved limits.
+    async fn confirm_curve_optimizer(
+        &self,
+        token: String,
+        #[zbus(connection)] connection: &zbus::Connection,
+        #[zbus(header)] header: Header<'_>,
+    ) -> fdo::Result<()> {
+        self.authorize(connection, &header, Action::Tune).await?;
+        curve::confirm(&self.shared, &token, curve::Scope::CurveOnly)
     }
 
     async fn apply_saved_tuning(&self) -> String {
