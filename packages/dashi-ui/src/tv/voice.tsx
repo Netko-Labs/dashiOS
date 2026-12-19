@@ -107,16 +107,29 @@ function Band({ phase }: { phase: TvVoicePhase }): ReactNode {
   );
 }
 
-/** An agent asking before it acts: its mark, the question and why, then the answers with the ring on one. */
+/**
+ * An agent asking before it acts: its mark, the question and why, then the answers with the ring on one. A question
+ * takes the keys, so it stands on Ristretto's raised step, whole, with a hairline round it: over a black app a shade
+ * would be black on black, the app's words showing through.
+ */
 function Ask({ ask }: { ask: TvVoiceAsk }): ReactNode {
   const type = useType();
   const { tv, space } = useTv();
   return (
     <View
       testID="tv-voice-ask"
-      style={{ width: tv.detail.question, padding: space.xl, borderRadius: tv.tile.radius, flexDirection: "column", alignItems: "center", gap: space.inset }}
+      style={{
+        width: tv.detail.question,
+        padding: space.xl,
+        borderRadius: tv.tile.radius,
+        borderWidth: 1,
+        borderColor: TRUE_BLACK.hairline,
+        backgroundColor: TRUE_BLACK.raised,
+        flexDirection: "column",
+        alignItems: "center",
+        gap: space.inset,
+      }}
     >
-      <Shade radius={tv.tile.radius} />
       <VoiceDisc glyph={SCENE} mauve />
       <Text style={{ fontSize: type.title.size, lineHeight: type.title.line, fontWeight: WEIGHT.semibold, textAlign: "center", color: COLORS.ink }}>
         {ask.question}
