@@ -75,9 +75,9 @@ battery never asks for the password. Any other value of a `tune` knob does.
 | `SetCurveOptimizer` | `i allCore`, `ai perCore` (empty for all-core only), `u confirmWithin` (s) | `s token` | `tune`. Applied now and reverted to 0 unless confirmed within `confirmWithin`. Zero seconds allows only reset or restoration of saved values. |
 | `ConfirmTuning` | `s token` | | `tune`. Saves the pending CPU curve and a snapshot of the active power and GPU limits. |
 | `ConfirmCurveOptimizer` | `s token` | | `tune`. Saves only the pending CPU curve, preserving previously saved limits. A stock curve clears the saved offsets. |
-| `ApplySavedTuning` | | `s` JSON | Called by the shell at login and after waking. Sends the Slash bar's saved settings again (always), and applies saved tuning (power limits, the Curve Optimizer, GPU limits) only after a clean boot; returns `{"applied": bool, "reason": s, "slash": bool}` (`slash`: whether saved Slash settings were sent). |
-| `ClearSavedTuning` | | | `tune`. |
-| `BootGuard` | | `s` JSON | `{"cleanBoot": bool, "failedBoots": u, "reset": bool}`; `reset` when two failed boots in a row cleared the saved tuning. |
+| `ApplySavedTuning` | | `s` JSON | At login and wake, restores saved Slash settings and, after a clean boot, tuning. Returns `applied`, `reason` and `slash`. If tuning ran, `knobs` lists successful writes. `curveOptimizer` is true if the curve succeeded or no curve was saved. |
+| `ClearSavedTuning` | | | `tune`. Clears all saved power limits, GPU limits and offsets. Active hardware settings stay in effect. |
+| `BootGuard` | | `s` JSON | `{"cleanBoot": bool, "failedBoots": u, "reset": bool}`. The guard sets `reset` when it clears saved tuning after an unclean shutdown. |
 | `Slash` | | `s` JSON | The lid's Slash bar ("The Slash bar", below). |
 | `SetSlash` | `a{sv}` | `s` JSON | Any of the bar's keys; validated and clamped, sent, saved; returns `Slash()`'s JSON. `everyday`. `NotSupported` when the machine has no bar or its device isn't there; `InvalidArgs` for an unknown key, a wrong type or an unknown animation. |
 | `Displays` | | `s` JSON | The external monitors and their controls ("Monitors", below). Answers from what is known: never waits on a monitor. |
@@ -441,13 +441,17 @@ openlogi-agent.service`; within five seconds Dashi gives the mouse back.
 
 ## The boot guard
 
-`dashi-hardware-boot.service` runs early at boot and counts: a boot that
-never reaches `dashi-hardware-clean.service` (ordered at shutdown) counts as
-failed. Saved tuning is applied only after a clean boot; two failed boots in
-a row clear it (`reset: true`, which the shell shows once). Values that can
-freeze the machine are applied with a countdown (`confirmWithin`) first, and
-saved only once confirmed. A graphics card switch the last shutdown began and
-never finished is dropped at boot, not tried again (below).
+`dashi-hardware-boot.service` increments a counter at each start.
+`dashi-hardware-clean.service` clears it on orderly shutdown. If the previous
+session ended without that step, the next boot sees a nonzero counter,
+skips tuning and clears any saved tuning. In that case `failedBoots` counts
+the previous unfinished sessions and `reset` tells the shell to show a
+notice once. The current boot already contributes to the internal counter,
+so one missed shutdown is enough to trigger recovery at the next start.
+
+New CPU offsets require a countdown and explicit confirmation. The guard
+also drops a graphics card switch that began at the previous shutdown and
+never finished.
 
 ## The graphics card switch
 
