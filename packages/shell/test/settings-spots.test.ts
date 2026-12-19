@@ -47,6 +47,7 @@ test("“text size” lands on the Text size row, which opens Settings at it", a
     ["reduce motion", "Reduce motion", { pane: "accessibility", row: "reduce-motion" }],
     ["time zone", "Time zone", { pane: "date-time", row: "time-zone" }],
     ["tap to click", "Tap to click", { pane: "trackpad", row: "tap-to-click" }],
+    ["cursor trails", "Reduce pointer trails", { pane: "mouse", row: "reduce-pointer-trails" }],
     ["smooth pointer", "Smooth pointer", { pane: "mouse", row: "smooth-pointer" }],
     ["pointer smoothing", "Smooth pointer", { pane: "mouse", row: "smooth-pointer" }],
     // Rows the launcher found nothing for before the registry.

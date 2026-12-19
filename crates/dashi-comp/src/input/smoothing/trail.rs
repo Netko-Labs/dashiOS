@@ -50,6 +50,7 @@ pub(crate) struct Trail {
     reports: VecDeque<Report>,
     gaps: VecDeque<Duration>,
     source: Source,
+    shade: usize,
 }
 
 fn same(a: Point<f64, Logical>, b: Point<f64, Logical>) -> bool {
@@ -124,6 +125,63 @@ impl Trail {
         self.gap()
             .filter(|gap| *gap > FAST_GAP)
             .map(|gap| gap.min(MOST_DELAY))
+    }
+
+    /// Measure at the report rate, independent of how often a screen draws.
+    /// The speed needed to leave a shade is a little below the speed needed
+    /// to enter it, so small fluctuations near a threshold cannot flash it.
+    pub(super) fn measure_contrast(&mut self, enabled: bool) {
+        if !enabled {
+            self.shade = 0;
+            return;
+        }
+        let speed = self.speed();
+        let enter = [1200.0, 2200.0, 3200.0];
+        let leave = [1000.0, 1900.0, 2800.0];
+        self.shade = (0..enter.len())
+            .take_while(|&i| speed >= if i < self.shade { leave[i] } else { enter[i] })
+            .count();
+    }
+
+    fn speed(&self) -> f64 {
+        const WINDOW: Duration = Duration::from_millis(16);
+        let Some(last) = self.reports.back() else {
+            return 0.0;
+        };
+        if self.reports.len() < 3 {
+            return 0.0;
+        }
+        let mut first = last;
+        for report in self.reports.iter().rev().skip(1) {
+            first = report;
+            if last.at.saturating_sub(first.at) >= WINDOW {
+                break;
+            }
+        }
+        let elapsed = last.at.saturating_sub(first.at);
+        if elapsed < Duration::from_micros(500) {
+            return 0.0;
+        }
+        let delta = last.place - first.place;
+        delta.x.hypot(delta.y) / elapsed.as_secs_f64()
+    }
+
+    /// A warp or a stop restores full contrast. Let the next report arrive
+    /// before stepping back up, within the frames input already wakes.
+    pub(super) fn opacity(&self, now: Duration, truth: Point<f64, Logical>) -> f32 {
+        let Some(last) = self.reports.back() else {
+            return 1.0;
+        };
+        let age = now.saturating_sub(last.at);
+        if age >= PAUSE || !same(last.place, truth) {
+            return 1.0;
+        }
+        let remaining = match age.as_millis() {
+            0..=17 => 3,
+            18..=21 => 2,
+            _ => 1,
+        };
+        [1.0, 0.9, 0.8, 0.7][self.shade.min(remaining)]
     }
 
     /// Where the pointer is drawn at `now`, its true place being `truth`.

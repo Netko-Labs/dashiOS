@@ -6,7 +6,6 @@
 use smithay::{
     backend::{
         allocator::Fourcc,
-        egl::{EGLContext, EGLDevice, EGLDisplay},
         renderer::{
             Bind, ExportMem, Offscreen, TextureMapping,
             damage::OutputDamageTracker,
@@ -24,20 +23,6 @@ use super::{
 };
 
 const SIZE: i32 = 200;
-
-fn renderer() -> GlesRenderer {
-    // The first device EGL can open: a GPU, or Mesa's software one.
-    EGLDevice::enumerate()
-        .expect("EGL devices")
-        .find_map(|device| {
-            // SAFETY: the display is used on this thread only, for the test's life.
-            let display = unsafe { EGLDisplay::new(device) }.ok()?;
-            let context = EGLContext::new(&display).ok()?;
-            // SAFETY: the context is current on this thread only.
-            unsafe { GlesRenderer::new(context) }.ok()
-        })
-        .expect("an EGL device that renders")
-}
 
 /// Draw `shape` alone on a clear SIZE×SIZE picture; straight-ish RGBA rows, top down.
 fn draw(renderer: &mut GlesRenderer, shape: &Shape) -> Vec<[u8; 4]> {
@@ -76,7 +61,7 @@ fn frame() -> Rectangle<f64, smithay::utils::Physical> {
 #[test]
 #[ignore = "needs a GPU"]
 fn the_shadow_falls_outside_the_window_only() {
-    let mut renderer = renderer();
+    let mut renderer = crate::render::test_renderer();
     let shadow = [
         Layer {
             y: 10.0,
@@ -115,7 +100,7 @@ fn the_shadow_falls_outside_the_window_only() {
 #[test]
 #[ignore = "needs a GPU"]
 fn the_edge_and_ring_sit_on_either_side_of_the_frame() {
-    let mut renderer = renderer();
+    let mut renderer = crate::render::test_renderer();
     let white = Line {
         color: [1.0, 1.0, 1.0, 1.0],
         width: 1.0,

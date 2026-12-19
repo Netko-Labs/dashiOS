@@ -260,4 +260,13 @@ export const INPUT_ROWS = [
     // On is no setting (the compositor's default); off is kept as false.
     value: storedSwitch("mouse", "smoothing", true, { unset: true }),
   },
+  {
+    id: "mouse/reduce-pointer-trails",
+    glyph: POINTER,
+    title: "Reduce pointer trails",
+    detail: "Lower the pointer’s contrast during fast mouse or trackpad movements.",
+    keywords: ["ghosting", "cursor trails", "multiple pointers", "strobing", "trackpad"],
+    kind: "switch",
+    value: storedSwitch("mouse", "reducePointerTrails", false, { unset: false }),
+  },
 ] as const satisfies readonly RowDef[];

@@ -44,6 +44,8 @@ impl Dashi {
             screen: self.space.output_under(to).next().map(|o| o.name()),
         };
         self.pointer_trail.report(at, from, to, &source);
+        self.pointer_trail
+            .measure_contrast(self.input_settings.mouse.reduce_pointer_trails == Some(true));
     }
 
     /// The pointer starts afresh: an absolute device, a lock.
@@ -59,6 +61,17 @@ impl Dashi {
             return truth;
         }
         self.pointer_trail.place(now(), truth)
+    }
+
+    /// Only the visible pointer changes. Keep resize edges at full contrast.
+    pub(crate) fn pointer_opacity(&self, truth: Point<f64, Logical>) -> f32 {
+        if self.input_settings.mouse.reduce_pointer_trails != Some(true)
+            || self.resize_cursor.is_some()
+            || self.resizing()
+        {
+            return 1.0;
+        }
+        self.pointer_trail.opacity(now(), truth)
     }
 
     /// How far the pointer is drawn from its true place.

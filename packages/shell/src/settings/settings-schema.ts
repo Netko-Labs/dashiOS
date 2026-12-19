@@ -72,6 +72,8 @@ export const MOUSE = {
   scrollSpeed,
   /** A pointer that reports slowly drawn evenly, a report late (the compositor's input/smoothing/); on with none. */
   smoothing: bool(),
+  /** Lower pointer contrast on fast sweeps. Off unless enabled. */
+  reducePointerTrails: bool(),
 };
 
 export const KEYBOARD = {

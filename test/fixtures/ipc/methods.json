@@ -485,6 +485,7 @@
     "params": {
       "mouse": {
         "accelProfile": "flat",
+        "reducePointerTrails": true,
         "smoothing": false
       },
       "touchpad": {

@@ -227,6 +227,18 @@ Each milestone ends with the shell running on it in the VM.
   cursor stays on its cursor plane as before. Settings › Mouse › Smooth
   pointer turns it off live (`input` `mouse.smoothing`; decisions.md D1660
   to D1665).
+- **Reduce pointer trails** is off by default in Settings › Mouse. When
+  enabled, a fast mouse or trackpad sweep lowers the opacity of the one
+  pointer. Its position, hotspot, smoothing and input timing stay the same.
+  `input/smoothing/trail.rs` measures speed in logical points per second.
+  The pointer fades to 90%, 80% and 70% at 1200, 2200 and 3200 respectively.
+  On slowing, it steps back at 2800, 1900 and 1000 to avoid flicker. After
+  the last report, opacity returns to at least 80% at 18 ms, 90% at 22 ms
+  and 100% at 25 ms, on the next frame at each step. Resize edges, drag
+  icons and the agent's pointer keep their normal contrast.
+  `render/cursor/contrast.rs` gives each shade its own identity and caches
+  at most six premultiplied images for the cursor plane. The compositor
+  can always draw the original texture with the same opacity (D1807).
 - **Explicit sync (done):** linux-drm-syncobj when the drawing GPU can wait on
   syncobjs; otherwise commits wait for their dmabufs (implicit sync).
 - **Software rendering (done):** when the GPU chosen to draw has only a

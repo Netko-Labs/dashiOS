@@ -15579,3 +15579,24 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** None known. An X11 app's menus are its own windows placed by the
   app (override-redirect), not this.
 - **Undo** `unconstrain_popup` in `handlers/popup_screen.rs`.
+
+### D1807. [pointer-contrast] Lower the contrast of the pointer on a fast sweep
+
+- **Date** 2026-12-19, branch `v10/pointer-contrast`.
+- **Choice** Settings › Mouse › Reduce pointer trails (`input.mouse.reducePointerTrails`)
+  is optional and independent of Smooth pointer. The one cursor keeps its
+  shape and hotspot. Its opacity falls in three steps to 70% and returns
+  to full within 25 ms of the last report, as frames permit.
+- **Why** Individual arrows can stand out during fast sweeps even when
+  motion is even. At 5300 points a second, successive frames put the pointer
+  about 44 points apart at 120 Hz and 18 at 300 Hz. Lowering contrast can
+  make those positions less conspicuous. Drawing a blur would soften the
+  tip and require extra pixels beyond the cursor.
+- **Cost** A fainter pointer can be harder to find, so the setting starts
+  off. Smithay 0.7 can copy a cursor plane image directly and reuse it
+  across moves. Each shade needs a separate identity and premultiplied
+  pixels. Six cached images of at most 256 × 256 cost up to 1.5 MiB.
+  Unsupported images use the ordinary composited draw.
+- **Undo** Turn off the switch to restore the original rendering. To remove
+  it, drop the setting and its IPC field, the opacity calculation in
+  `input/smoothing/` and the moving cursor variants in `render/`.

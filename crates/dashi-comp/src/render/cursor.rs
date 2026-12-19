@@ -18,6 +18,11 @@ use xcursor::{CursorTheme, parser::parse_xcursor};
 use super::canvas::{Canvas, Rgba};
 
 mod agent;
+mod contrast;
+#[cfg(test)]
+mod gpu_tests;
+
+pub(crate) use contrast::MovingCursor;
 
 pub(crate) use agent::{AGENT_TIP, agent_pointer};
 
@@ -29,6 +34,7 @@ pub(crate) struct CursorImage {
 }
 
 pub(crate) struct Cursors {
+    pub(crate) contrast: contrast::Cache,
     theme: CursorTheme,
     size: u32,
     cache: HashMap<(String, i32), CursorImage>,
@@ -42,6 +48,7 @@ impl Default for Cursors {
             .and_then(|s| s.parse().ok())
             .unwrap_or(24);
         Self {
+            contrast: contrast::Cache::default(),
             theme: CursorTheme::load(&name),
             size,
             cache: HashMap::new(),

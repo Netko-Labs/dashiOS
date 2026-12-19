@@ -45,6 +45,8 @@ smithay::backend::renderer::element::render_elements! {
     /// A window's shadow, edge, or ring (depth/).
     Depth=depth::DepthElement,
     Memory=MemoryRenderBufferRenderElement<R>,
+    MovingIcon=cursor::MovingCursor<MemoryRenderBufferRenderElement<R>>,
+    MovingSurface=cursor::MovingCursor<WaylandSurfaceRenderElement<R>>,
     /// A window drawn small (the overview, a flight to the Dock).
     Scaled=RescaleRenderElement<WaylandSurfaceRenderElement<R>>,
     /// A window's main surface drawn small, its corners rounded.
@@ -59,4 +61,23 @@ smithay::backend::renderer::element::render_elements! {
     ThumbMemory=thumbnails::Thumb<MemoryRenderBufferRenderElement<R>>,
     /// A held screen's picture (`freeze`, frozen/).
     Held=frozen::HeldElement,
+}
+
+#[cfg(test)]
+fn test_renderer() -> smithay::backend::renderer::gles::GlesRenderer {
+    use smithay::backend::{
+        egl::{EGLContext, EGLDevice, EGLDisplay},
+        renderer::gles::GlesRenderer,
+    };
+    // The first device EGL can open: a GPU, or Mesa's software one.
+    EGLDevice::enumerate()
+        .expect("EGL devices")
+        .find_map(|device| {
+            // SAFETY: the display is used on this thread only, for the test's life.
+            let display = unsafe { EGLDisplay::new(device) }.ok()?;
+            let context = EGLContext::new(&display).ok()?;
+            // SAFETY: the context is current on this thread only.
+            unsafe { GlesRenderer::new(context) }.ok()
+        })
+        .expect("an EGL device that renders")
 }

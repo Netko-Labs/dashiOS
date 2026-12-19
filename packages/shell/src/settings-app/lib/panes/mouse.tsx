@@ -1,4 +1,4 @@
-/** Mouse: natural scrolling, tracking and scrolling speed, the acceleration curve, and the smooth pointer. Written to settings.json `input.mouse`. */
+/** Mouse: natural scrolling, tracking and scrolling speed, acceleration, pointer smoothing and contrast. Written to settings.json `input.mouse`. */
 
 import { Caption, Group } from "../../../shared/cards/index.ts";
 import { useSettings } from "../../hooks.ts";
@@ -28,6 +28,7 @@ export function MousePane({ settings }: { settings: SettingsStore }) {
         />
         <Setting id="mouse/acceleration" stack={false} control="mouse-profile" />
         <Setting id="mouse/smooth-pointer" control="mouse-smoothing" />
+        <Setting id="mouse/reduce-pointer-trails" control="mouse-reduce-trails" />
       </Group>
       <Caption>With no mouse connected, these apply when one is plugged in.</Caption>
     </Page>

@@ -165,6 +165,12 @@ describe("values", () => {
     expect(at.settings.getSnapshot().data.mouse.smoothing).toBe(false);
     smooth?.value?.set(at, true);
     expect(at.settings.getSnapshot().data.mouse.smoothing).toBeUndefined();
+    const trails = findRow("mouse/reduce-pointer-trails");
+    expect(trails?.value?.get(at)).toBe(false);
+    trails?.value?.set(at, true);
+    expect(at.settings.getSnapshot().data.mouse.reducePointerTrails).toBe(true);
+    trails?.value?.set(at, false);
+    expect(at.settings.getSnapshot().data.mouse.reducePointerTrails).toBeUndefined();
     const week = findRow("language-region/first-day-of-week");
     week?.value?.set(at, "monday");
     week?.value?.set(at, "auto");

@@ -210,3 +210,74 @@ fn not_yet_measured_is_drawn_as_it_comes() {
     assert_eq!(trail.delay(), None);
     assert_eq!(trail.place(ms(23.0), at(end)), at(end));
 }
+
+#[test]
+fn a_sweep_changes_contrast_only_until_the_mouse_stops() {
+    let mut trail = Trail::default();
+    let end = at(moving(&mut trail, 20));
+    trail.measure_contrast(true);
+    let last = ms(150.0);
+    for refresh in [80.0, 120.0, 300.0, 320.0] {
+        let next = last + ms(1000.0 / refresh);
+        let before = trail.place(next, end);
+        assert_eq!(trail.opacity(next, end), 0.7);
+        assert_eq!(trail.place(next, end), before);
+    }
+    assert_eq!(trail.opacity(last + ms(18.0), end), 0.8);
+    assert_eq!(trail.opacity(last + ms(22.0), end), 0.9);
+    assert_eq!(trail.opacity(last + ms(25.0), end), 1.0);
+    assert_eq!(trail.opacity(last, at(end.x + 1.0)), 1.0);
+    trail.measure_contrast(false);
+    assert_eq!(trail.opacity(last, end), 1.0);
+    trail.measure_contrast(true);
+    trail.report(ms(200.0), end, at(end.x + 60.0), &mouse());
+    trail.measure_contrast(true);
+    assert_eq!(trail.opacity(ms(200.0), at(end.x + 60.0)), 1.0);
+}
+
+#[test]
+fn contrast_follows_speed_across_report_rates_and_resets_between_devices() {
+    for gap in [1.0, 7.5, 8.0] {
+        for (speed, opacity) in [(700.0, 1.0), (1500.0, 0.9), (2500.0, 0.8), (4000.0, 0.7)] {
+            let mut trail = Trail::default();
+            let step = speed * gap / 1000.0;
+            for i in 1..=8 {
+                let i = f64::from(i);
+                trail.report(ms(i * gap), at((i - 1.0) * step), at(i * step), &mouse());
+            }
+            trail.measure_contrast(true);
+            let end = at(8.0 * step);
+            assert_eq!(trail.opacity(ms(8.0 * gap), end), opacity);
+            let next = at(9.0 * step);
+            trail.report(ms(9.0 * gap), end, next, &Source::default());
+            trail.measure_contrast(true);
+            assert_eq!(trail.opacity(ms(9.0 * gap), next), 1.0);
+            trail.afresh();
+            assert_eq!(trail.opacity(ms(9.0 * gap), next), 1.0);
+        }
+    }
+}
+
+#[test]
+fn a_fast_screen_still_gets_distinct_positions_between_reports() {
+    for hz in [120.0, 300.0, 320.0] {
+        let drawn = run(owners(hz), true);
+        assert!(drawn.min() > 0.0);
+        assert!((drawn.mean() - owners(hz).speed / hz).abs() < 0.1);
+    }
+}
+
+#[test]
+fn a_sweep_near_a_threshold_does_not_flicker() {
+    let mut trail = Trail::default();
+    let (mut t, mut x) = (0.0, 0.0);
+    for (step, opacity) in [(10.0, 0.9), (9.0, 0.9), (10.0, 0.9), (7.0, 1.0), (9.0, 1.0)] {
+        for _ in 0..6 {
+            t += 8.0;
+            trail.report(ms(t), at(x), at(x + step), &mouse());
+            trail.measure_contrast(true);
+            x += step;
+        }
+        assert_eq!(trail.opacity(ms(t), at(x)), opacity);
+    }
+}

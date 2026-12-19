@@ -44,6 +44,8 @@ pub(crate) struct PointerSettings {
     pub off_with_mouse: Option<bool>,
     /// The pointer drawn evenly when it reports slowly (input/smoothing/); on unless false.
     pub smoothing: Option<bool>,
+    /// Lower cursor contrast on fast sweeps only, independently of smoothing.
+    pub reduce_pointer_trails: Option<bool>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -92,6 +94,8 @@ pub(crate) struct MouseParams {
     pub scroll_speed: Option<ScrollSpeed>,
     /// Drawn evenly when it reports slowly; on unless false.
     pub smoothing: Option<bool>,
+    /// Lower cursor contrast on fast sweeps only, independently of smoothing.
+    pub reduce_pointer_trails: Option<bool>,
 }
 
 impl From<&InputParams> for InputSettings {
@@ -109,6 +113,7 @@ impl From<&InputParams> for InputSettings {
                 off: touchpad.off,
                 off_with_mouse: touchpad.off_with_mouse,
                 smoothing: None,
+                reduce_pointer_trails: None,
             },
             mouse: PointerSettings {
                 natural_scroll: mouse.natural_scroll,
@@ -116,6 +121,7 @@ impl From<&InputParams> for InputSettings {
                 accel_profile: mouse.accel_profile,
                 scroll_speed: mouse.scroll_speed.map(ScrollSpeed::get),
                 smoothing: mouse.smoothing,
+                reduce_pointer_trails: mouse.reduce_pointer_trails,
                 ..PointerSettings::default()
             },
         }
@@ -158,7 +164,7 @@ mod tests {
     fn the_shells_settings_read_as_they_are_written() {
         let settings = of(json!({
             "touchpad": { "tap": true, "naturalScroll": true, "accelSpeed": 0.3, "disableWhileTyping": true, "clickMethod": "clickfinger", "scrollSpeed": 1.5, "off": false, "offWithMouse": true },
-            "mouse": { "naturalScroll": false, "accelSpeed": 0, "accelProfile": "flat", "scrollSpeed": 1, "smoothing": false }
+            "mouse": { "naturalScroll": false, "accelSpeed": 0, "accelProfile": "flat", "scrollSpeed": 1, "smoothing": false, "reducePointerTrails": true }
         }))
         .expect("valid settings");
         assert_eq!(settings.touchpad.tap, Some(true));
@@ -169,6 +175,7 @@ mod tests {
         assert_eq!(settings.mouse.accel_profile, Some(AccelProfile::Flat));
         assert_eq!(settings.mouse.tap, None);
         assert_eq!(settings.mouse.smoothing, Some(false));
+        assert_eq!(settings.mouse.reduce_pointer_trails, Some(true));
         assert_eq!(settings.touchpad.off, Some(false));
         assert_eq!(settings.touchpad.off_with_mouse, Some(true));
         assert_eq!(
@@ -196,6 +203,8 @@ mod tests {
                 .contains("unknown field `off`")
         );
         assert!(of(json!({ "mouse": "fast" })).is_err());
+        assert!(of(json!({ "mouse": { "reducePointerTrails": 1 } })).is_err());
+        assert!(of(json!({ "touchpad": { "reducePointerTrails": true } })).is_err());
         assert!(
             of(json!({ "touchpad": { "smoothing": false } }))
                 .unwrap_err()

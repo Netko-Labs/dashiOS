@@ -146,7 +146,7 @@ fn chrome_and_spaces(into: &mut BTreeMap<&'static str, Value>) {
     example!(into, "gestures", Gestures, json!({ "swipe": [3] }), Done, none.clone());
     example!(into, "idle", Idle, json!({ "timeouts": [120, 300] }), Done, none.clone());
     example!(into, "keyboard", KeyboardParams, json!({ "layout": "us,de", "variant": "", "options": "", "repeatRate": 30, "repeatDelay": 400 }), Done, none.clone());
-    example!(into, "input", InputParams, json!({ "touchpad": { "tap": true, "naturalScroll": true, "accelSpeed": 0.3, "clickMethod": "clickfinger", "scrollSpeed": 1.5, "off": false, "offWithMouse": true }, "mouse": { "accelProfile": "flat", "smoothing": false } }), Done, none.clone());
+    example!(into, "input", InputParams, json!({ "touchpad": { "tap": true, "naturalScroll": true, "accelSpeed": 0.3, "clickMethod": "clickfinger", "scrollSpeed": 1.5, "off": false, "offWithMouse": true }, "mouse": { "accelProfile": "flat", "smoothing": false, "reducePointerTrails": true } }), Done, none.clone());
     example!(into, "pointers", Nothing, none.clone(), Pointers, json!({ "touchpad": true, "mouse": false }));
     example!(into, "spaces", SpacesParams, json!({ "count": 3, "follow": true, "quiet": [2] }), SpacesAnswer, spaces.clone());
     example!(into, "space-add", SpaceAdd, json!({ "at": 1, "screen": "eDP-1" }), SpacesAnswer, json!({ "count": 4, "current": 2, "space": 1 }));
