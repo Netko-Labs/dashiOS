@@ -5,7 +5,8 @@
 ## Product
 
 - [DashiOs](https://dashios.dev/): Desktop tour, screenshots and live wallpapers.
-- [Launcher and voice](https://dashios.dev/#features): Find windows, run commands, ask questions and send tasks to a background agent.
+- [Voice mode](https://dashios.dev/#voice) plays English and Spanish examples of asking about a class, setting a reminder and creating a checklist in Notes. The preview uses scripted audio and leaves your microphone off.
+- [Launcher and dictation](https://dashios.dev/#features): Find windows, run commands, ask questions and send tasks to a background agent.
 - [Native apps](https://dashios.dev/#apps): Work across Notes, Calendar, Files and Preview with permission.
 - [Agent permissions](https://dashios.dev/#agents): Control which actions are allowed and for how long.
 - [FAQ](https://dashios.dev/#faq): Availability, privacy, app compatibility and contributions.

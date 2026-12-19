@@ -55,6 +55,7 @@
     toggle.querySelector("use").setAttribute("href", stopped ? "#play" : "#pause");
     const active = !paused && !document.hidden && !document.querySelector("dialog[open]");
     animateDemos(demos && active);
+    window.updateVoice(demos && active, active);
     playback(hero, prints[current].id, active);
     playback(station, "firefly-station", active);
   }

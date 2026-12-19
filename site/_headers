@@ -14,3 +14,5 @@
   Cache-Control: public, max-age=86400
 /films/*
   Cache-Control: public, max-age=86400
+/voice/*
+  Cache-Control: public, max-age=86400

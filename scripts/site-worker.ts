@@ -26,7 +26,7 @@ async function excerpt(stream: ReadableStream<Uint8Array>, start: number, end: n
   let offset = 0;
   while (offset <= end) {
     const chunk = await reader.read();
-    if (chunk.done) throw new Error("Incomplete video");
+    if (chunk.done) throw new Error("Incomplete media stream");
     const value = chunk.value;
     if (offset + value.length > start) {
       bytes.set(value.subarray(Math.max(0, start - offset), end + 1 - offset), Math.max(0, offset - start));
@@ -37,7 +37,7 @@ async function excerpt(stream: ReadableStream<Uint8Array>, start: number, end: n
   return bytes;
 }
 
-async function movie(request: Request, file: Response): Promise<Response> {
+async function media(request: Request, file: Response): Promise<Response> {
   const headers = new Headers(file.headers);
   headers.set("Accept-Ranges", "bytes");
   const validator = request.headers.get("If-Range");
@@ -70,6 +70,6 @@ export default {
     if (url.pathname === wishlistPath) return subscribe(request, env);
     if (url.pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
     const file = await env.ASSETS.fetch(request);
-    return file.status === 200 && url.pathname.endsWith(".mp4") ? movie(request, file) : file;
+    return file.status === 200 && /\.(mp3|mp4)$/.test(url.pathname) ? media(request, file) : file;
   },
 };

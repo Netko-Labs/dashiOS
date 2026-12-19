@@ -66,7 +66,7 @@ npx wrangler@4.176.0 deploy
 ```
 
 Only [site](../site/) is public. The Worker handles signups, canonical redirects
-and MP4 byte ranges. Check the [crawler rules](https://dashios.dev/robots.txt),
+and byte ranges for MP3 and MP4 files. Check the [crawler rules](https://dashios.dev/robots.txt),
 [image sitemap](https://dashios.dev/sitemap.xml) and [share card](https://dashios.dev/share.jpg)
 after publishing. The sitemap lists the homepage once and references the five OS
 screenshots shown in the tour. Keep the [plain-text overview](../site/llms.txt)
@@ -76,10 +76,11 @@ in sync when product availability or links change.
 curl -I https://www.dashios.dev/
 curl -I https://dashios.dev/api/wishlist
 curl -sS -D - -o /dev/null -r 0-1 https://dashios.dev/art/tidepool-small.mp4
+curl -sS -D - -o /dev/null -r 0-1 https://dashios.dev/voice/en-class.mp3
 ```
 
-Expect a permanent redirect, a 405 allowing only POST and a 206 with the requested
-byte range. If a release needs reverting, use the previous deployment in Workers.
+Expect a permanent redirect, a 405 allowing only POST and two 206 responses with the
+requested byte ranges. If a release needs reverting, use the previous deployment in Workers.
 A Worker rollback leaves D1 migrations in place.
 
 ## Media provenance
@@ -95,6 +96,21 @@ arrived after those captures. The [wallpaper collection](../site/art/) includes
 original 4K WebP downloads, Settings thumbnails, 1080p previews and silent MP4s
 encoded from Dashi’s WebM loops. Phones play 540p copies. Reduced motion and
 data saving default to the still artwork.
+
+### Voice examples
+
+The [Voice preview](https://dashios.dev/#voice) recreates [Edge light](https://github.com/Netko-Labs/dashiOS/blob/4280c5d854f55760ff127ffa211252fc6745dd5d/docs/voice.md#edge-light-on-the-desktop)
+with scripted Calendar and Notes data. The checklist lives in page memory.
+The site blocks microphone access and makes no requests to an assistant.
+
+The [six MP3s](../site/voice/) use the timestamped [Kokoro 82M ONNX model](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/tree/dd4401a9add81ac692d20e240d22ec9dda82cc29)
+pinned in the [Dashi voice manifest](https://github.com/Netko-Labs/dashiOS/blob/4280c5d854f55760ff127ffa211252fc6745dd5d/crates/dashi-voice/src/models/manifest.rs).
+Kokoro by hexgrad provides both sides of each conversation. English uses
+`am_michael` and `af_heart`. Spanish uses `em_alex` and `ef_dora`.
+[Caption cues](../site/voice-lines.js) use the model’s word timings in
+milliseconds. Update each clip and its cues together. The silent preview
+uses a timer. Choosing an example loads the audio and synchronizes the
+highlight to playback time. Reduced motion starts on the completed answer.
 
 ## Web font
 

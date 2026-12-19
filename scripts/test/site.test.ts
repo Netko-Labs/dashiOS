@@ -182,3 +182,27 @@ test("recordings can seek from a byte offset or from the end", async () => {
   expect(pastEnd.status).toBe(416);
   expect(pastEnd.headers.get("Content-Range")).toBe(`bytes */${length}`);
 });
+
+test("Voice offers three examples in both languages without preloading speech", async () => {
+  const page = await (await handle(new Request(new URL("/", url).href))).text();
+  expect(page).toContain('href="#voice"');
+  expect(page).toContain('id="voice"');
+  expect(page).not.toContain(".mp3");
+  const turns = Array.from(page.matchAll(/data-turn="([a-z]+)"/g), (match) => match[1]);
+  expect(turns).toEqual(["class", "reminder", "list"]);
+  for (const lang of ["en", "es"]) {
+    expect(page).toContain(`lang="${lang}"`);
+    for (const turn of turns) {
+      const clip = new URL(`/voice/${lang}-${turn}.mp3`, url).href;
+      const info = await handle(new Request(clip, { method: "HEAD" }));
+      expect(info.headers.get("Content-Type")).toBe("audio/mpeg");
+      expect(info.body).toBeNull();
+      const size = Number(info.headers.get("Content-Length"));
+      expect(size).toBeGreaterThan(0);
+      const start = await handle(new Request(clip, { headers: { Range: "bytes=0-1" } }));
+      expect(start.status).toBe(206);
+      expect(start.headers.get("Content-Range")).toBe(`bytes 0-1/${size}`);
+      expect((await start.arrayBuffer()).byteLength).toBe(2);
+    }
+  }
+});

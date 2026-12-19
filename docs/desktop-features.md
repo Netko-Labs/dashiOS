@@ -1,6 +1,6 @@
 # What DashiOs can do
 
-**Yuzu is the codename for DashiOs 1.0.0.** This inventory covers [development build 60b15c1f](https://github.com/Netko-Labs/dashiOS/tree/60b15c1fd2bccec20061e25c665ed6628763c83f). It groups features by the job someone can do with them. DashiOs is still in development and the site takes wishlist signups only.
+**Yuzu is the codename for DashiOs 1.0.0.** This inventory covers [development build 60b15c1f](https://github.com/Netko-Labs/dashiOS/tree/60b15c1fd2bccec20061e25c665ed6628763c83f). The Voice section also covers [Edge light][edge] from a later development build. DashiOs is still in development and the site takes wishlist signups only.
 
 **Evidence.** The desktop captures show the Dock, menu bar, Control Center, wallpapers, Notes, Launcher, Voice setup and agent permissions. The VM recordings show a browser task and an edited checklist. The rest comes from the source, app menus, service contracts and tests at that revision. Hardware, enabled extensions, downloaded models and connected accounts affect what appears.
 
@@ -42,13 +42,15 @@ Tap **Super** or **Super + Space**. The top result determines what Enter does. *
 
 ## Voice and dictation
 
-- **Talk to Dashi.** Enable Voice, then hold Super + Space to ask a question. The voice indicator shows listening levels, words as they arrive, thinking and spoken captions. Stop the response or answer a follow-up. An answerer may process the request online.
-- **Write in the current app.** Hold the dictation key to speak into a text field. The automatic binding is right Alt, or Caps Lock on layouts that use AltGr. Hands-free dictation is also available. A change of window or missing text field can leave the transcript available to copy.
+- **Talk to Dashi.** Enable Voice, then hold Super + Space to ask a question. Edge light highlights your words in gold and Dashi’s reply in blue. Your app stays usable. A hosted provider may process the text online.
+- **Continue a conversation.** Interrupt a spoken answer, type a follow-up or review up to 20 recent entries. With Listen again enabled, you have six seconds to start a follow-up. Pause closes the mic and discards an unfinished question. Resume listens again in the same conversation.
+- **Try the [Voice examples](https://dashios.dev/#voice).** The site plays scripted English and Spanish conversations with sample Calendar and Notes data. It never opens your microphone or changes your apps.
+- **Write in the current app.** Hold the dictation key to speak into a text field. The automatic binding is right Alt, or Caps Lock on layouts that use AltGr. Double-tap to dictate hands-free, or use the pencil during a spoken reply to pause it while you dictate. A change of window or missing text field can leave the transcript available to copy.
 - **Edit by voice.** Dictate punctuation, line breaks, bullet points or numbered lists. Say “scratch that” on its own to take back the previous dictation. Tidying can remove fillers, correct spacing, apply a change of mind or use a learned term.
 - **Adjust for context.** Writing, Chat, Email, Developer and Verbatim profiles adapt formatting to the app or site. Configure terms, correction, languages, shortcuts and history.
 - **Local speech.** Download recognition and speech models on demand. The voice service uses Parakeet or Whisper for recognition and Kokoro for speech. Pick voices by language. Local dictation does not require a connected agent.
 
-[Voice service][voice] · [Dictation][dictation] · [Spoken list examples][lists] · [Keyboard choices][keys]
+[Edge light controls][edge] · [Voice service][voice] · [Dictation][dictation] · [Spoken list examples][lists] · [Keyboard choices][keys]
 
 ## First-party apps and utilities
 
@@ -173,6 +175,7 @@ Dashi’s key design choice is a shared action registry. The Launcher, custom sh
 [dialogs]: https://github.com/Netko-Labs/dashiOS/tree/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/apps/dialog
 [portal]: https://github.com/Netko-Labs/dashiOS/tree/60b15c1fd2bccec20061e25c665ed6628763c83f/packages/shell/apps/portal
 [actions]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/docs/actions.md
+[edge]: https://github.com/Netko-Labs/dashiOS/blob/4280c5d854f55760ff127ffa211252fc6745dd5d/docs/voice.md#edge-light-on-the-desktop
 [voice]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/docs/voice.md
 [packages]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/docs/store.md
 [architecture]: https://github.com/Netko-Labs/dashiOS/blob/60b15c1fd2bccec20061e25c665ed6628763c83f/docs/architecture.md

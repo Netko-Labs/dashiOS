@@ -73,7 +73,7 @@ test("homepage aliases permanently redirect to one HTTPS address without losing 
   }
 });
 
-test("the Worker serves video probes across chunk boundaries with or without a known length", async () => {
+test("the Worker serves audio and video probes across chunk boundaries with or without a known length", async () => {
   using db = new Database(":memory:");
   const env = bindings(db);
   for (const known of [true, false]) {
@@ -88,7 +88,10 @@ test("the Worker serves video probes across chunk boundaries with or without a k
       });
       return new Response(stream, { headers });
     };
-    const read = (range: string) => worker.fetch(new Request(`${origin}/art/sample.mp4`, { headers: { Range: `bytes=${range}` } }), env);
+    const read = (range: string, path = "/art/sample.mp4") => worker.fetch(new Request(`${origin}${path}`, { headers: { Range: `bytes=${range}` } }), env);
+    const audio = await read("0-1", "/voice/en-class.mp3");
+    expect(audio.status).toBe(206);
+    expect(await audio.text()).toBe("ab");
     const middle = await read("2-8");
     expect(middle.status).toBe(206);
     expect(middle.headers.get("Content-Range")).toBe("bytes 2-8/12");

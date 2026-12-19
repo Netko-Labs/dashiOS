@@ -4,69 +4,56 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>DashiOs — Open-source Linux desktop with optional AI agents</title>
-    <meta name="description" content="Explore DashiOs, an open-source Linux desktop with native apps, offline dictation and optional AI agents. Join the wishlist for DashiOs 1.0.0 “Yuzu”.">
+    <meta name="description" content="Explore DashiOs, an open-source Linux desktop with Voice mode, offline dictation and optional AI agents. Join the wishlist for DashiOs 1.0.0 “Yuzu”.">
     <link rel="canonical" href="https://dashios.dev/">
     <meta name="robots" content="max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="DashiOs">
+    <meta property="og:type" content="website"><meta property="og:site_name" content="DashiOs">
     <meta property="og:url" content="https://dashios.dev/">
     <meta property="og:title" content="DashiOs — Your desktop, at your command.">
-    <meta property="og:description" content="Explore an open-source Linux desktop with native apps, offline dictation and optional AI agents. Join the Yuzu wishlist.">
-    <meta property="og:image" content="https://dashios.dev/share.jpg">
-    <meta property="og:image:type" content="image/jpeg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
+    <meta property="og:description" content="Explore an open-source Linux desktop with Voice mode, native apps, offline dictation and optional AI agents. Join the Yuzu wishlist.">
+    <meta property="og:image" content="https://dashios.dev/share.jpg"><meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="DashiOs on Tidepool, an illustrated wallpaper with two koi circling in dark water.">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="https://dashios.dev/share.jpg">
+    <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://dashios.dev/share.jpg">
     <script type="application/ld+json">
       {"@context":"https://schema.org","@graph":[
         {"@type":"WebSite","name":"DashiOs","url":"https://dashios.dev/","inLanguage":"en","about":{"@id":"https://dashios.dev/#software"}},
         {"@type":"SoftwareApplication","@id":"https://dashios.dev/#software","name":"DashiOs","url":"https://dashios.dev/","applicationCategory":"Operating system",
-         "description":"An open-source Linux desktop with native apps, offline dictation and optional AI agents. DashiOs 1.0.0 (Yuzu) is in development.",
+         "description":"An open-source Linux desktop with Voice mode, native apps, offline dictation and optional AI agents. DashiOs 1.0.0 (Yuzu) is in development.",
          "screenshot":"https://dashios.dev/screens/tidepool-desktop.webp","sameAs":"https://github.com/Netko-Labs/dashiOS","license":"https://github.com/Netko-Labs/dashiOS/blob/main/LICENSE"}
       ]}
     </script>
     <meta name="theme-color" content="#01282a">
-    <!-- Yuzu wallpapers from b5755608. Native icons and OS screenshots from 60b15c1f. -->
+    <!-- Yuzu wallpapers from b5755608. Screenshots from 60b15c1f. -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="preload" as="font" href="fonts/InterLatin.woff2" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="main.css"><link rel="stylesheet" href="hero.css">
     <link rel="stylesheet" href="tour.css"><link rel="stylesheet" href="screens.css">
     <link rel="stylesheet" href="dialogs.css"><link rel="stylesheet" href="station.css">
     <link rel="stylesheet" href="films.css"><link rel="stylesheet" href="workflows.css">
-    <link rel="stylesheet" href="shortcuts.css"><link rel="stylesheet" href="ask.css">
+    <link rel="stylesheet" href="voice.css"><link rel="stylesheet" href="voice-prompts.css"><link rel="stylesheet" href="shortcuts.css"><link rel="stylesheet" href="ask.css">
     <script src="main.js" defer></script><script src="screens.js" defer></script>
-    <script src="films.js" defer></script><script src="wallpapers.js" defer></script>
+    <script src="voice-lines.js" defer></script><script src="voice.js" defer></script><script src="films.js" defer></script><script src="wallpapers.js" defer></script>
   </head>
   <body>
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-      <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
-      <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
-      <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
-      <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+      <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol><symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
       <symbol id="heart" viewBox="0 0 24 24"><path d="M20.5 4.8a5.5 5.5 0 0 0-7.8 0l-.7.8-.7-.8A5.52 5.52 0 0 0 3.5 13L12 21l8.5-8a5.6 5.6 0 0 0 0-8.2Z"/></symbol>
-      <symbol id="landscape" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><circle cx="8" cy="9.5" r="1.5"/><path d="m3.5 18.5 4.3-4.2a2 2 0 0 1 2.8 0l1.3 1.3m-2 2 6-6a2 2 0 0 1 2.8 0l2.8 2.8"/></symbol>
-      <symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
-      <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" stroke-width="2" fill="currentColor"/></symbol>
-      <symbol id="pause" viewBox="0 0 24 24"><path d="M8.5 5v14m7-14v14" stroke-width="4"/></symbol>
-      <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18M4 13l8 8 8-8"/></symbol>
+      <symbol id="landscape" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><circle cx="8" cy="9.5" r="1.5"/><path d="m3.5 18.5 4.3-4.2a2 2 0 0 1 2.8 0l1.3 1.3m-2 2 6-6a2 2 0 0 1 2.8 0l2.8 2.8"/></symbol><symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" stroke-width="2" fill="currentColor"/></symbol><symbol id="pause" viewBox="0 0 24 24"><path d="M8.5 5v14m7-14v14" stroke-width="4"/></symbol><symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18M4 13l8 8 8-8"/></symbol>
     </svg>
     <main>
       <section id="overview" class="hero" aria-labelledby="title">
-        <div class="art" aria-hidden="true">
-          <img src="art/tidepool.webp" fetchpriority="high" alt="" width="1920" height="1080">
-          <video class="live-wallpaper" muted loop playsinline preload="none"></video>
-        </div>
+        <div class="art" aria-hidden="true"><img src="art/tidepool.webp" fetchpriority="high" alt="" width="1920" height="1080">
+          <video class="live-wallpaper" muted loop playsinline preload="none"></video></div>
         <header class="frame">
           <a href="#overview" class="brand"><img src="icons/dashi.svg" alt="" width="36" height="36">DashiOs</a>
           <nav aria-label="Main" id="navigation">
-            <a href="#features">Launcher</a>
-            <a href="#browser">Browser</a>
-            <a href="#apps">Apps</a>
-            <a href="#agents">Agents</a>
-            <a href="#faq">FAQ</a>
+            <a href="#voice">Voice</a><a href="#features">Launcher</a>
+            <a href="#browser">Browser</a><a href="#apps">Apps</a>
+            <a href="#agents">Agents</a><a href="#faq">FAQ</a>
             <a href="https://github.com/Netko-Labs/dashiOS/tree/release/0.10.0/docs">Docs<svg aria-hidden="true"><use href="#external"/></svg></a>
           </nav>
           <a class="github glass" href="https://github.com/Netko-Labs/dashiOS">
@@ -76,18 +63,16 @@
           </a>
           <button class="menu-toggle round glass" aria-label="Menu" aria-controls="navigation" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
         </header>
-        <div class="intro frame">
-          <div class="pitch">
+        <div class="intro frame"><div class="pitch">
             <span class="status">DashiOs 1.0.0 “Yuzu” · In development</span>
             <h1 id="title">Your desktop, <span>at your command.</span></h1>
-            <p>DashiOs is an open-source Linux desktop. Bring windows to you, dictate offline, or ask Dashi to work across your apps and the web.</p>
+            <p>DashiOs is an open-source Linux desktop. Talk to Dashi as you work, dictate offline, or ask an agent to help across apps and the web.</p>
             <div class="actions">
               <button type="button" class="button primary" data-wishlist aria-haspopup="dialog" aria-controls="wishlist"><svg aria-hidden="true"><use href="#heart"/></svg><span>Join wishlist</span></button>
-              <a class="button glass" href="#features">See it in action<svg aria-hidden="true"><use href="#down"/></svg></a>
+              <a class="button glass" id="hear" href="#voice"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10m4.5-7v4" stroke-width="2.3"/></svg>Hear Dashi</a>
             </div>
             <small>Get an email when DashiOs is ready to try.</small>
-          </div>
-        </div>
+          </div></div>
         <div class="hero-foot frame">
           <a class="screenshots" href="screens/tidepool-desktop.webp" aria-haspopup="dialog" aria-controls="viewer" aria-label="View screenshots"><svg aria-hidden="true"><use href="#expand"/></svg><span>View screenshots</span></a>
           <div class="picker" role="group" aria-label="Desktop wallpapers">
@@ -100,11 +85,26 @@
           </div>
         </div>
       </section>
-      <section class="keys" id="features" aria-labelledby="keys-title">
-        <div class="frame">
+      <section id="voice" class="story frame" aria-labelledby="voice-title">
+        <div class="story-heading">
+          <div><span class="eyeline"><img src="icons/voice.svg" alt="">Voice mode</span><h2 id="voice-title">Talk to Dashi.</h2></div>
+          <p>Hold <b>Super + Space</b> to ask out loud. Edge light follows your words in gold and Dashi’s in blue. Keep working as you listen, then speak or type a follow-up.</p>
+        </div>
+        <div class="voice-demo">
+          <div id="edge" role="group" aria-label="Edge light conversation preview"></div>
+          <div class="samples">
+            <div class="languages" role="group" aria-label="Example language"><button aria-pressed="true" lang="en">English</button><button aria-pressed="false" lang="es">Español</button></div>
+            <button data-turn="class"><strong>Ask a question</strong><span>When is my pottery class?</span></button>
+            <button data-turn="reminder"><strong>Follow up</strong><span>Remind me thirty minutes before.</span></button>
+            <button data-turn="list"><strong>Work across apps</strong><span>Make a checklist of the supplies.</span></button>
+            <p class="sample-note">Select a prompt to hear a scripted conversation. Your microphone stays off.</p>
+          </div>
+        </div>
+      </section>
+      <section class="keys" id="features" aria-labelledby="keys-title"><div class="frame">
           <div class="key-top">
-            <div><h2 id="keys-title">Type a little. Say the rest.</h2>
-              <p>Tap Super + Space to open the Launcher. Hold it to talk to Dashi.</p></div>
+            <div><h2 id="keys-title">Start with the Launcher.</h2>
+              <p>Tap Super + Space to find windows, run commands or ask Dashi a question.</p></div>
             <div class="chord" aria-hidden="true"><kbd>Super</kbd> + <kbd>Space</kbd></div>
           </div>
           <article id="ask" aria-label="AI in the Launcher">
@@ -139,7 +139,7 @@
               <h3>Bring a window to you.</h3>
               <p>Left your checklist on another desktop? Type “Notes” in the Launcher. Press <b>Alt + Enter</b> to pull the open window into your workspace, right where you left off.</p>
             </article>
-            <article id="voice">
+            <article id="dictation">
               <div class="scene bath" data-loop="voice" role="img" aria-label="Dictation preview. Saying ‘First, sketch the moon. Second, mix the ink. Third, pull a print.’ creates a numbered list in Notes.">
                 <div class="sheet" aria-hidden="true">
                   <div class="bar"><i></i><i></i><i></i><img src="icons/notes.svg" alt="">Notes</div>
@@ -149,7 +149,7 @@
                 <div class="capsule" aria-hidden="true"><span class="sound"><i></i><i></i><i></i><i></i><i></i></span><span class="phrase">Typed. A list of 3.</span></div>
               </div>
               <h3>Turn speech into a list.</h3>
-              <p>Hold your dictation key and say “first,” “second” and “third” as you go. Dashi numbers the steps in Notes. Download the speech model once to dictate offline.</p>
+              <p>Double-tap your dictation key to go hands-free. Say “first,” “second” and “third” to number steps in Notes. After the speech model downloads, you can dictate offline.</p>
             </article>
           </div>
           <div class="uses">
@@ -224,6 +224,7 @@
         <div>
           <details><summary>What is DashiOs?</summary><p>DashiOs is an open-source Linux operating system with its own Wayland desktop, Launcher and native apps. Use the keyboard to find a window, dictate a note offline or ask Dashi to complete a task across apps.</p></details>
           <details><summary>When can I try DashiOs?</summary><p>Yuzu is the codename for DashiOs 1.0.0, which is still in development. <button data-wishlist aria-haspopup="dialog" aria-controls="wishlist">Join the wishlist</button> to hear when it’s ready to try.</p></details>
+          <details><summary>How does Voice mode work?</summary><p>Hold Super + Space to talk. Edge light marks your words in gold and Dashi’s reply in blue. Interrupt, type a follow-up or open the conversation history. With Listen again enabled, you have six seconds to start a follow-up hands-free.</p></details>
           <details><summary>Can I use DashiOs without AI?</summary><p>Yes. Open apps, tile windows, and run commands directly from the keyboard. You can leave agents disconnected and Voice turned off.</p></details>
           <details><summary id="privacy">What stays on my computer?</summary><p>Dashi recognizes speech, turns it into text, and reads answers aloud on your computer. If you choose a hosted provider for an agent or a dictation correction, it receives the text it needs to process your request.</p></details>
           <details><summary>What does the wishlist store?</summary><p>We save your email address and signup time to let you know when DashiOs is ready to try. Joining twice with the same address keeps one entry.</p></details>
@@ -235,10 +236,8 @@
       </section>
     </main>
     <div class="station">
-      <div class="station-art" aria-hidden="true">
-        <img src="art/firefly-station.webp" alt="" loading="lazy" decoding="async">
-        <video class="live-wallpaper" muted loop playsinline preload="none"></video>
-      </div>
+      <div class="station-art" aria-hidden="true"><img src="art/firefly-station.webp" alt="" loading="lazy" decoding="async">
+        <video class="live-wallpaper" muted loop playsinline preload="none"></video></div>
       <section class="invitation frame" id="join" aria-labelledby="join-title" data-signup>
         <h2 id="join-title">DashiOs is on the way.</h2>
         <p>Get an email when it’s ready to try.</p>

@@ -1,18 +1,46 @@
 # DashiOs
 
 DashiOs is an open-source Linux operating system with its own Wayland desktop,
-native apps and a keyboard-driven Launcher. You can find a window, run a menu
-command or dictate a note offline. Turn on an AI agent when you want Dashi to
-carry a task across apps.
+native apps and a keyboard-driven Launcher. Tap **Super + Space** to find a
+window or run a command. With Voice enabled, hold the same keys to talk to
+Dashi while you work. You can dictate offline or give an optional AI agent
+permission to work across your apps.
 
 **DashiOs 1.0.0 “Yuzu” is in development.** [Join the wishlist](https://dashios.dev/#join)
 to hear when it’s ready to try.
 
-[Desktop tour](https://dashios.dev/) · [Feature inventory](docs/desktop-features.md) · [Architecture](docs/architecture.md) · [Contributing](#contributing)
+[Desktop tour](https://dashios.dev/) · [Hear Dashi](https://dashios.dev/#voice) · [Feature inventory](docs/desktop-features.md) · [Architecture](docs/architecture.md) · [Contributing](#contributing)
 
 [![DashiOs Notes showing a sketch walk checklist on the Orchard desktop](site/screens/orchard-notes.webp)](https://dashios.dev/#apps)
 
 *Notes on a Yuzu development build, captured in a VM with sample content.*
+
+## Talk to Dashi
+
+“When is my pottery class?” Dashi can check Calendar with your permission.
+Follow up with “Remind me thirty minutes before” or “Make a checklist of the
+supplies.” Dashi can use the same conversation to create a checklist in Notes.
+
+[Play the examples in English or Spanish](https://dashios.dev/#voice).
+The interactive preview uses scripted audio and sample app data. Your
+microphone stays off.
+
+On the desktop, **Edge light** highlights your words in gold and Dashi’s
+reply in blue. You can keep typing in your app while Dashi speaks.
+
+- **Ask a follow-up.** Hold **Super + Space** to talk, then release to send.
+  With **Listen again** on, you have six seconds to start your next question
+  hands-free.
+- **Change direction.** Interrupt a reply to ask another question, type a
+  message or open history to revisit the last 20 entries. Pause closes the
+  microphone and drops an unfinished question. Resume keeps the conversation.
+- **Write in your app.** Double-tap the dictation key to dictate hands-free.
+  The pencil control lets you dictate during a reply. Dashi continues speaking
+  when you finish.
+
+See [Edge light controls][edge] for the full set of conversation controls.
+
+[edge]: https://github.com/Netko-Labs/dashiOS/blob/4280c5d854f55760ff127ffa211252fc6745dd5d/docs/voice.md#edge-light-on-the-desktop
 
 ## A few things to try
 
@@ -35,7 +63,7 @@ or expand a saved snippet. Each of the seven illustrated Yuzu wallpapers has a
 static version and a live loop. [Explore the desktop](https://dashios.dev/#features)
 to see how the Launcher, dictation and window controls work together.
 
-### Voice, agents and privacy
+### What stays on your device
 
 Speech recognition and text-to-speech run locally once you download the models.
 You can use the desktop with Voice and agents turned off. If you select a hosted
