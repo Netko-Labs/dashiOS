@@ -1,16 +1,13 @@
-//! xdg-shell's side of a commit: a new toplevel's or popup's first configure,
-//! and a popup kept inside the screen.
+//! xdg-shell's side of a commit: a new toplevel's or popup's first configure
+//! (where a popup goes and the scale it draws at: popup_screen.rs).
 
 use smithay::{
-    desktop::{PopupKind, PopupManager, find_popup_root_surface, get_popup_toplevel_coords},
+    desktop::{PopupKind, PopupManager},
     reexports::wayland_server::protocol::wl_surface::WlSurface,
-    wayland::{
-        compositor::with_states,
-        shell::xdg::{PopupSurface, XdgToplevelSurfaceData},
-    },
+    wayland::{compositor::with_states, shell::xdg::XdgToplevelSurfaceData},
 };
 
-use crate::{state::Dashi, wm::Windows};
+use crate::wm::Windows;
 
 /// Should be called on `WlSurface::commit`
 /// Should be called on `WlSurface::commit`. New windows are not in the space
@@ -46,43 +43,5 @@ pub(crate) fn handle_commit(popups: &mut PopupManager, windows: &Windows, surfac
             }
             PopupKind::InputMethod(ref _input_method) => {}
         }
-    }
-}
-
-impl Dashi {
-    /// Keep `popup` inside the screen its window is on.
-    pub(super) fn unconstrain_popup(&self, popup: &PopupSurface) {
-        let Ok(root) = find_popup_root_surface(&PopupKind::Xdg(popup.clone())) else {
-            return;
-        };
-        let Some(window) = self
-            .space
-            .elements()
-            .find(|w| w.toplevel().is_some_and(|t| t.wl_surface() == &root))
-        else {
-            return;
-        };
-
-        let Some(output_geo) = self
-            .space
-            .outputs()
-            .next()
-            .and_then(|output| self.space.output_geometry(output))
-        else {
-            return;
-        };
-        let Some(window_geo) = self.space.element_geometry(window) else {
-            return;
-        };
-
-        // The target geometry for the positioner should be relative to its parent's geometry, so
-        // we will compute that here.
-        let mut target = output_geo;
-        target.loc -= get_popup_toplevel_coords(&PopupKind::Xdg(popup.clone()));
-        target.loc -= window_geo.loc;
-
-        popup.with_pending_state(|state| {
-            state.geometry = state.positioner.get_unconstrained_geometry(target);
-        });
     }
 }

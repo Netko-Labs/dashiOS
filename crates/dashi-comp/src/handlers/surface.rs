@@ -6,7 +6,7 @@
 use smithay::{
     delegate_alpha_modifier, delegate_content_type, delegate_fractional_scale,
     delegate_single_pixel_buffer, delegate_viewporter,
-    desktop::{layer_map_for_output, utils::surface_primary_scanout_output},
+    desktop::{PopupManager, layer_map_for_output, utils::surface_primary_scanout_output},
     output::Output,
     reexports::wayland_server::{DisplayHandle, protocol::wl_surface::WlSurface},
     wayland::{
@@ -34,8 +34,14 @@ pub(crate) fn create_globals(dh: &DisplayHandle) {
 }
 
 impl FractionalScaleHandler for Dashi {
-    // A first guess; the frames that follow send the scale of the screen it is on.
+    // A popup's is its parent's (popup_screen.rs). For the rest a first guess;
+    // the frames that follow send the scale of the screen it is on.
     fn new_fractional_scale(&mut self, surface: WlSurface) {
+        if let Some(popup) = self.popups.find_popup(&surface)
+            && self.prefer_popup_scale(&popup)
+        {
+            return;
+        }
         if let Some(output) = self.space.outputs().next() {
             prefer_scale(&surface, output);
         }
@@ -53,16 +59,23 @@ impl Dashi {
             }
             if let Some(surface) = window.wl_surface() {
                 draw_at(&surface, output);
+                // Its menus and tooltips with it, wherever they lie (D1805).
+                for (popup, _) in PopupManager::popups_for_surface(&surface) {
+                    draw_at(popup.wl_surface(), output);
+                }
             }
         }
         for layer in layer_map_for_output(output).layers() {
             prefer_scale(layer.wl_surface(), output);
+            for (popup, _) in PopupManager::popups_for_surface(layer.wl_surface()) {
+                draw_at(popup.wl_surface(), output);
+            }
         }
     }
 }
 
-/// Every surface of a window's tree draws at `output`'s scale.
-fn draw_at(surface: &WlSurface, output: &Output) {
+/// Every surface of a window's (or a popup's) tree draws at `output`'s scale.
+pub(super) fn draw_at(surface: &WlSurface, output: &Output) {
     let scale = output.current_scale().fractional_scale();
     with_surface_tree_downward(
         surface,
