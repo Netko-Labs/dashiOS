@@ -443,7 +443,11 @@ Each milestone ends with the shell running on it in the VM.
   they are drawn and pressed at that spot of the window, kept inside it,
   until it places them again or goes standard.
 - **Modern protocols (done):** fractional scale (each surface hears the
-  scale of the screen it is mostly on) and viewporter, single-pixel buffers,
+  scale of the screen it is mostly on; a window across two keeps its screen
+  until another holds a tenth of it more, handlers/scale_screen.rs, D1800;
+  a popup draws at its window's or its panel's scale from before its first
+  configure and follows it, D1805)
+  and viewporter, single-pixel buffers,
   alpha modifier, content type, cursor-shape, pointer constraints and
   relative pointer, pointer gestures (pinch and hold go to clients; a swipe
   the shell claims goes to it), idle-inhibit (while its surface is on

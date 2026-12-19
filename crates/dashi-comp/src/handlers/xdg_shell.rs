@@ -42,8 +42,11 @@ impl XdgShellHandler for Dashi {
     }
 
     fn new_popup(&mut self, surface: PopupSurface, _positioner: PositionerState) {
+        // A layer surface's popup has no parent yet: layer_shell.rs places it.
         self.unconstrain_popup(&surface);
-        let _ = self.popups.track_popup(PopupKind::Xdg(surface));
+        let popup = PopupKind::Xdg(surface);
+        self.prefer_popup_scale(&popup);
+        let _ = self.popups.track_popup(popup);
     }
 
     fn reposition_request(

@@ -60,7 +60,8 @@ const resumed =
   kind === "claude-code" ? after("--resume") : kind === "opencode" ? after("--session") : argv.includes("resume") ? argv[argv.indexOf("resume") + 1] : null;
 const session = resumed ?? `session-${process.pid}`;
 
-if (prompt.includes("@hang")) await new Promise(() => {});
+// A timer keeps it running: since Bun 1.5 a top-level await that nothing can settle exits with code 13.
+if (prompt.includes("@hang")) await new Promise(() => setInterval(() => {}, 60_000));
 
 if (prompt.includes("@signed-out")) {
   if (kind === "claude-code")

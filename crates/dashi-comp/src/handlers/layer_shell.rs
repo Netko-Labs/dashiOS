@@ -11,7 +11,7 @@
 use crate::ipc::protocol::Event;
 use smithay::{
     delegate_layer_shell,
-    desktop::{LayerSurface, WindowSurfaceType, layer_map_for_output},
+    desktop::{LayerSurface, PopupKind, WindowSurfaceType, layer_map_for_output},
     output::Output,
     reexports::wayland_server::{
         Resource,
@@ -20,9 +20,12 @@ use smithay::{
     utils::SERIAL_COUNTER,
     wayland::{
         compositor::with_states,
-        shell::wlr_layer::{
-            Layer, LayerSurface as WlrLayerSurface, LayerSurfaceData, WlrLayerShellHandler,
-            WlrLayerShellState,
+        shell::{
+            wlr_layer::{
+                Layer, LayerSurface as WlrLayerSurface, LayerSurfaceData, WlrLayerShellHandler,
+                WlrLayerShellState,
+            },
+            xdg::PopupSurface,
         },
     },
 };
@@ -99,6 +102,12 @@ impl WlrLayerShellHandler for Dashi {
         if let Err(error) = map.map_layer(&layer) {
             tracing::warn!(?error, "a layer surface could not be mapped");
         }
+    }
+
+    // A panel's menu (the menu bar's, the Dock's): kept on its screen, at its scale.
+    fn new_popup(&mut self, _parent: WlrLayerSurface, popup: PopupSurface) {
+        self.unconstrain_popup(&popup);
+        self.prefer_popup_scale(&PopupKind::Xdg(popup));
     }
 
     fn layer_destroyed(&mut self, surface: WlrLayerSurface) {

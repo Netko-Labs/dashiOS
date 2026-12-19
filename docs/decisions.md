@@ -15680,3 +15680,106 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** A sheet that opens in the menu's place keeps the field covered
   (its selection drawn under the sheet) until the sheet goes.
 - **Undo** mirin's `focus/covered.rs` and `Field::display_with`.
+
+### D1810. [bun-1.5] Dashi runs on Bun 1.5.0
+
+- **Date** 2026-12-18, branch `v10/bun-1.5`.
+- **Choice** `dashi-bun` ships Bun 1.5.0 (was 1.4.4); `packageManager`, CI's
+  `bun-version`, distro.html and `@types/bun` (now `^1.5.0`, locked at 1.5.0
+  with `bun-types` 1.5.0) follow. Three things 1.5 changed needed a fix, all
+  in tests or types: a top-level `await` that nothing can settle now exits
+  with code 13, so the fake harness CLI's `@hang` holds a timer
+  (`test/fixtures/fake-harness.ts`); `Bun.spawnSync().exitCode` is typed
+  `number | null` (`test/packaging.test.ts`); and Bun's types now take
+  `idleTimeout` beside `unix`, so the token proxy's `@ts-expect-error` went.
+  Read against 1.5's breaking list and found not to touch Dashi: production
+  by default for `Bun.serve` and `Bun.build` (every build already defines
+  `NODE_ENV` and sets or leaves `minify` off; an applet's bundle is the same
+  code printed a little differently), `bun:test`'s awaited assertions and
+  hook order (the suite passes), `Bun.connect`'s real error codes (nothing
+  retries on `ECONNREFUSED` but a D-Bus message match), `os.userInfo()` from
+  the user database, `Bun.Archive`, `bun:sqlite`, WebSocket servers and
+  macros (none used). mirin stays on its own pin (1.3.14): it was never in
+  step with Dashi's.
+- **Why** The owner: "bump bun to 1.5". 1.5's bundler uses about a fifth
+  less memory on the shell's graph (boot-weight's build: 247 MB peak to
+  194 MB, 0.11 s to 0.10 s); the boot weight is the same (10 library
+  modules of 1880); `bun run test` takes about the same (20.6–21.5 s on
+  1.4.4, 19.8–20.8 s on 1.5).
+- **Cost** First-party applets rebuild once at the first start on 1.5 (their
+  bundle's hash changes); the person's choices carry over as on any
+  rebuild. The applet catalog (`dashi-applets`) rebuilds a package with the
+  Bun its CI pins and wants the same bytes, so it moves to 1.5.0 when this
+  ships.
+- **Undo** The spec's `Version`, `packageManager`, CI's `bun-version`,
+  `@types/bun` back to 1.4.4; the three fixes work on 1.4.4 too.
+
+### D1800. [helium-shake] A window across two screens keeps the scale of one
+
+- **Date** 2026-12-18, branch `v10/helium-shake`.
+- **Choice** A window's fractional scale is that of the screen most of its
+  frame is on, kept until another screen holds a tenth of the window's area
+  more (`handlers/scale_screen.rs`), and every surface of the window hears
+  the same scale. smithay's primary scan-out output no longer picks it; it
+  still paces frame callbacks, and picks a layer's scale (a layer is on one
+  screen).
+- **Why** The owner: Helium shook between the laptop's screen and the 5K
+  one. The primary output is chosen again after each screen's frame, and
+  smithay's rule prefers the screen with the higher refresh rate, unless
+  the other shows twice as much of the window: across the 120 Hz panel at
+  1.75 and the 60 Hz screen at 2, the window was told 1.75 after the
+  panel's frame and 2 after the other's. Each change made it draw itself
+  again at the new scale, its size off by a pixel, and the screens drew it
+  again: it shook and lagged while the pointer moved over it.
+- **Cost** A window half on each screen draws for one of them; the other
+  scales its picture. The margin means a window dragged across changes
+  scale a little past the middle, not at it.
+- **Undo** `send_preferred_scales` in `handlers/surface.rs` and
+  `handlers/scale_screen.rs`.
+
+### D1805. [popup-scale] A popup draws at its parent's scale, wherever it lies
+
+- **Date** 2026-12-18, branch `v10/popup-scale`.
+- **Choice** An xdg_popup (a menu, a tooltip, a browser's hover card, a
+  nested menu, an input method's candidates) and its subsurfaces are told
+  the fractional scale of the screen their window draws for (D1800), or of
+  their panel's screen for a layer surface's popup: before the popup's
+  first configure (`handlers/popup_screen.rs`), and again on each frame of
+  that screen as it changes (`send_preferred_scales`). A popup that lies
+  mostly on the other screen (a long menu dropping onto it) still draws at
+  its parent's scale; it never picks its own.
+- **Why** The owner: "fix the popup scale too". A popup was told the first
+  screen's scale once, when it asked, and never again: a menu of a window on
+  the second screen drew at the wrong scale for good. Following the parent
+  keeps one scale per window, as D1800 does for subsurfaces, so a menu's
+  text is the size of its window's; Chromium sizes its popups from the
+  parent's scale anyway; and it cannot flip, since the parent's own choice
+  already has D1800's margin. Since D1806 a menu also stays on the screen
+  it was asked on, so lying on the other screen is rare.
+- **Cost** A menu on the other screen than the one its window draws for is
+  scaled there by the compositor (1.75 to 2: a little soft), as the
+  window's own part on that screen is.
+- **Undo** `prefer_popup_scale` in `handlers/popup_screen.rs`, the popup
+  loops in `send_preferred_scales` (`handlers/surface.rs`); to follow the
+  popup's own position, give popups a `ScaleScreen` of their own
+  (`handlers/scale_screen.rs`'s `pick`, on the popup's rect).
+
+### D1806. [popup-scale] A menu stays on the screen it was asked on
+
+- **Date** 2026-12-18, branch `v10/popup-scale`.
+- **Choice** An xdg_popup is kept inside (its positioner's slide and flip)
+  the screen its anchor's middle is on: a right-click's point, a button.
+  When the anchor is on no screen, the screen its parent draws for, else
+  the first. Popups of layer surfaces (the menu bar's, the Dock's) are kept
+  inside their panel's screen the same way; they were not kept at all.
+- **Why** The owner: right-click menus in Helium, T3 Code, Slack and Discord
+  opened on the other screen. The compositor kept every popup inside the
+  first screen, whatever screen its window was on: a menu asked for on the
+  second screen was slid over onto the first (the headless test measured it
+  300 points left of the window, on the first screen). Helium, T3 Code
+  (its RPM) and Discord (its Flatpak) run on Wayland
+  (`--ozone-platform=wayland`), so their menus are xdg_popups, as Slack's
+  are on Wayland, and mirin's.
+- **Cost** None known. An X11 app's menus are its own windows placed by the
+  app (override-redirect), not this.
+- **Undo** `unconstrain_popup` in `handlers/popup_screen.rs`.

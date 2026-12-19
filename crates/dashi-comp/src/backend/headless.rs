@@ -64,6 +64,10 @@ pub(crate) fn init(
 
     let first = outputs[0].clone();
     handle.insert_source(Timer::from_duration(FRAME), move |_, _, state| {
+        // Each screen's turn tells its windows (and their popups) their scale, as a drawn one does.
+        for output in &outputs {
+            state.send_preferred_scales(output);
+        }
         let elapsed = state.start_time.elapsed();
         state.space.elements().for_each(|window| {
             window.send_frame(&first, elapsed, Some(FRAME), |_, _| Some(first.clone()));
