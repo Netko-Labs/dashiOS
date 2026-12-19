@@ -179,6 +179,7 @@ cp -a vendor/icons/hicolor %{buildroot}%{_datadir}/icons/hicolor
 %{_datadir}/dashi/MIRIN_COMMIT
 %{_datadir}/dashi/VERSION
 %{_datadir}/icons/hicolor/*/apps/dev.dashi.*
+%{_datadir}/icons/hicolor/*/apps/dev.netko.toasti*
 
 %changelog
 * Sun Nov 01 2026 PejeDev <hi@peje.dev> - 0.2.0
