@@ -1,12 +1,10 @@
-//! A minimal Wayland client for the tests: one xdg toplevel that draws a solid shm buffer once configured
-//! (again when asked: client/redraw.rs); a movable one asks to be moved when pressed, as apps with their own
-//! title bars do; a listening one notes what its pointer hears (client/pointer.rs), a locking one locks it
-//! (client/lock.rs), a KDE one asks for a frame as GTK does (client/decorations.rs); dialogs: toplevels it parents.
-
+//! A minimal Wayland client for the tests: an xdg toplevel drawn once configured (again when asked: client/redraw.rs),
+//! its dialogs and popups (client/popup.rs); movable, listening (client/pointer.rs), locking or KDE-framed ones.
 mod decorations;
 mod keyboard;
 mod lock;
 mod pointer;
+pub mod popup;
 mod redraw;
 
 use std::{io::Write, os::fd::AsFd, path::Path};
@@ -24,6 +22,7 @@ pub struct Client {
     pub state: State,
     compositor: wl_compositor::WlCompositor,
     wm_base: xdg_wm_base::XdgWmBase,
+    xdg: xdg_surface::XdgSurface,
     toplevel: xdg_toplevel::XdgToplevel,
 }
 
@@ -128,6 +127,7 @@ impl Client {
             state,
             compositor,
             wm_base,
+            xdg,
             toplevel,
         }
     }

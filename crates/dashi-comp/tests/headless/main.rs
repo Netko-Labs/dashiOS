@@ -18,6 +18,7 @@ mod glass;
 mod ipc;
 mod locks;
 mod pointer;
+mod popups;
 mod screen_spaces;
 mod screens;
 mod session;

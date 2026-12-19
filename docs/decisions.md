@@ -15499,3 +15499,50 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   scale a little past the middle, not at it.
 - **Undo** `send_preferred_scales` in `handlers/surface.rs` and
   `handlers/scale_screen.rs`.
+
+### D1805. [popup-scale] A popup draws at its parent's scale, wherever it lies
+
+- **Date** 2026-12-18, branch `v10/popup-scale`.
+- **Choice** An xdg_popup (a menu, a tooltip, a browser's hover card, a
+  nested menu, an input method's candidates) and its subsurfaces are told
+  the fractional scale of the screen their window draws for (D1800), or of
+  their panel's screen for a layer surface's popup: before the popup's
+  first configure (`handlers/popup_screen.rs`), and again on each frame of
+  that screen as it changes (`send_preferred_scales`). A popup that lies
+  mostly on the other screen (a long menu dropping onto it) still draws at
+  its parent's scale; it never picks its own.
+- **Why** The owner: "fix the popup scale too". A popup was told the first
+  screen's scale once, when it asked, and never again: a menu of a window on
+  the second screen drew at the wrong scale for good. Following the parent
+  keeps one scale per window, as D1800 does for subsurfaces, so a menu's
+  text is the size of its window's; Chromium sizes its popups from the
+  parent's scale anyway; and it cannot flip, since the parent's own choice
+  already has D1800's margin. Since D1806 a menu also stays on the screen
+  it was asked on, so lying on the other screen is rare.
+- **Cost** A menu on the other screen than the one its window draws for is
+  scaled there by the compositor (1.75 to 2: a little soft), as the
+  window's own part on that screen is.
+- **Undo** `prefer_popup_scale` in `handlers/popup_screen.rs`, the popup
+  loops in `send_preferred_scales` (`handlers/surface.rs`); to follow the
+  popup's own position, give popups a `ScaleScreen` of their own
+  (`handlers/scale_screen.rs`'s `pick`, on the popup's rect).
+
+### D1806. [popup-scale] A menu stays on the screen it was asked on
+
+- **Date** 2026-12-18, branch `v10/popup-scale`.
+- **Choice** An xdg_popup is kept inside (its positioner's slide and flip)
+  the screen its anchor's middle is on: a right-click's point, a button.
+  When the anchor is on no screen, the screen its parent draws for, else
+  the first. Popups of layer surfaces (the menu bar's, the Dock's) are kept
+  inside their panel's screen the same way; they were not kept at all.
+- **Why** The owner: right-click menus in Helium, T3 Code, Slack and Discord
+  opened on the other screen. The compositor kept every popup inside the
+  first screen, whatever screen its window was on: a menu asked for on the
+  second screen was slid over onto the first (the headless test measured it
+  300 points left of the window, on the first screen). Helium, T3 Code
+  (its RPM) and Discord (its Flatpak) run on Wayland
+  (`--ozone-platform=wayland`), so their menus are xdg_popups, as Slack's
+  are on Wayland, and mirin's.
+- **Cost** None known. An X11 app's menus are its own windows placed by the
+  app (override-redirect), not this.
+- **Undo** `unconstrain_popup` in `handlers/popup_screen.rs`.
