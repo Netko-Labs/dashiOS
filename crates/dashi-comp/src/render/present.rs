@@ -1,7 +1,7 @@
 //! After a frame is drawn: every surface learns which screen shows most of it
-//! (its primary scan-out output, which picks its frame callbacks and its
-//! fractional scale), and the frame's presentation-time feedback is gathered,
-//! to be told once the frame is on screen (backend/udev: at its vblank).
+//! (its primary scan-out output, which picks its frame callbacks, and a
+//! layer's fractional scale; a window's is handlers/scale_screen.rs's), and
+//! the frame's presentation-time feedback is gathered, to be told once the frame is on screen (backend/udev: at its vblank).
 //! With the screen's dmabuf feedback, each surface hears whether it was
 //! scanned out directly, and so which buffer formats suit it best.
 
