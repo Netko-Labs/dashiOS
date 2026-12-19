@@ -13,7 +13,6 @@ mod mice;
 mod polkit;
 mod poll;
 
-use std::collections::HashMap;
 use std::process::ExitCode;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -32,6 +31,7 @@ pub(crate) const INTERFACE: &str = "dev.dashi.Hardware1";
 /// A Curve Optimizer change waiting for `ConfirmTuning`; reverted to 0 when
 /// the countdown runs out first.
 pub(crate) struct Pending {
+    pub(crate) token: String,
     pub(crate) all_core: Option<i32>,
     pub(crate) per_core: Vec<(u32, i32)>,
 }
@@ -40,7 +40,7 @@ pub(crate) struct Pending {
 /// countdown threads.
 pub(crate) struct Shared {
     pub(crate) machine: Mutex<Machine>,
-    pub(crate) pending: Mutex<HashMap<String, Pending>>,
+    pub(crate) pending: Mutex<Option<Pending>>,
     /// External monitors over DDC/CI: their own lock and threads, never the machine's.
     pub(crate) monitors: Monitors,
     /// Logitech mice over HID++: their own lock and a thread per node.
@@ -50,14 +50,16 @@ pub(crate) struct Shared {
 pub(crate) fn run(args: &Args) -> ExitCode {
     let sysfs = args.sysfs();
     let fake = sysfs.is_fake();
+    let reader = (!fake).then(crate::smu::service_reader).flatten();
     let sysfs_for_monitors = sysfs.clone();
-    let machine = Machine::open(sysfs, &args.models_dir());
+    let mut machine = Machine::open(sysfs, &args.models_dir());
+    machine.pci_reader = reader;
     // The Slash bar forgot at boot: send what was set last (the shell's
     // ApplySavedTuning at login and after waking sends it again too).
     machine.restore_slash();
     let shared = Arc::new(Shared {
         machine: Mutex::new(machine),
-        pending: Mutex::new(HashMap::new()),
+        pending: Mutex::new(None),
         monitors: ddc::monitors(&sysfs_for_monitors),
         mice: logitech::mice(&sysfs_for_monitors),
     });

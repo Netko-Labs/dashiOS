@@ -16,6 +16,7 @@ impl Machine {
         smu::describe(
             &self.sysfs,
             self.model.as_ref(),
+            self.pci_reader.as_ref(),
             tuning.curve_all_core.unwrap_or(0),
             &per_core,
         )
@@ -27,36 +28,31 @@ impl Machine {
         all_core: i32,
         per_core: &[(u32, i32)],
     ) -> Result<(), OpError> {
-        let (mut co, cap) = smu::CurveOptimizer::probe(
+        let (cap, _) = smu::Capability::inspect(&self.sysfs, self.model.as_ref())
+            .map_err(|r| OpError::Unavailable(r.reason().to_owned()))?;
+        cap.validate(all_core, per_core).map_err(OpError::Invalid)?;
+        let (mut co, _) = smu::CurveOptimizer::probe(
             &self.sysfs,
             self.model.as_ref(),
-            smu::make_smn(&self.sysfs),
+            smu::make_smn(&self.sysfs, self.pci_reader.as_ref())
+                .map_err(|error| OpError::Io(format!("PCI config access failed: {error}")))?,
         )
         .map_err(|r| OpError::Unavailable(r.reason().to_owned()))?;
-        let in_range = |v: i32| (cap.range.0..=cap.range.1).contains(&v);
         if per_core.is_empty() {
-            if !in_range(all_core) {
-                return Err(OpError::Invalid(format!(
-                    "{all_core} is outside {}..{}",
-                    cap.range.0, cap.range.1
-                )));
+            // The probe has just sent and verified the stock command.
+            if all_core == 0 {
+                return Ok(());
             }
-            co.set_all_core(all_core).map_err(OpError::Io)
-        } else {
-            if !cap.per_core {
-                return Err(OpError::Invalid("this chip has no per-core offsets".into()));
-            }
-            for (core, offset) in per_core {
-                if !in_range(*offset) {
-                    return Err(OpError::Invalid(format!(
-                        "core {core}: {offset} is outside {}..{}",
-                        cap.range.0, cap.range.1
-                    )));
-                }
-                co.set_per_core(*core, *offset).map_err(OpError::Io)?;
-            }
-            Ok(())
+            return co.set_all_core(all_core).map_err(OpError::Io);
         }
+        for &(core, offset) in per_core {
+            if let Err(error) = co.set_per_core(core, offset) {
+                // Never leave the successful prefix active without a timer.
+                let _ = co.set_all_core(0);
+                return Err(OpError::Io(error));
+            }
+        }
+        Ok(())
     }
 
     // ---- Saved tuning and the boot guard ----

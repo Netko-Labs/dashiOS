@@ -2,8 +2,8 @@
 
 use serde_json::{Value, json};
 
-use super::host::make_smn;
-use super::optimizer::CurveOptimizer;
+use super::optimizer::{Capability, Unavailable};
+use super::smn::PciSmn;
 use crate::model::Model;
 use crate::sysfs::Sysfs;
 
@@ -11,11 +11,18 @@ use crate::sysfs::Sysfs;
 pub(crate) fn describe(
     sysfs: &Sysfs,
     model: Option<&Model>,
+    reader: Option<&std::fs::File>,
     all_core: i32,
     per_core_values: &[i32],
 ) -> Value {
-    match CurveOptimizer::probe(sysfs, model, make_smn(sysfs)) {
-        Ok((_, cap)) => json!({
+    let inspected = Capability::inspect(sysfs, model).and_then(|(cap, _)| {
+        if !sysfs.is_fake() {
+            PciSmn::reader(sysfs.root(), reader).map_err(|_| Unavailable::PciAccess)?;
+        }
+        Ok(cap)
+    });
+    match inspected {
+        Ok(cap) => json!({
             "available": true,
             "reason": "",
             "range": [cap.range.0, cap.range.1],

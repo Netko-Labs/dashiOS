@@ -211,7 +211,13 @@ impl Hardware1 {
     }
 
     /// Keep a pending Curve Optimizer change, and save it for the boot guard.
-    async fn confirm_tuning(&self, token: String) -> fdo::Result<()> {
+    async fn confirm_tuning(
+        &self,
+        token: String,
+        #[zbus(connection)] connection: &zbus::Connection,
+        #[zbus(header)] header: Header<'_>,
+    ) -> fdo::Result<()> {
+        self.authorize(connection, &header, Action::Tune).await?;
         curve::confirm(&self.shared, &token)
     }
 

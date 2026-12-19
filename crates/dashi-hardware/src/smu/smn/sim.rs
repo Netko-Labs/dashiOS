@@ -48,9 +48,16 @@ impl SimSmu {
             SMU_TEST_MSG => REP_MSG_OK,
             MSG_SET_ALL_CORE => {
                 self.all_core = decode_all_core(arg0);
+                self.per_core.clear();
                 REP_MSG_OK
             }
             MSG_SET_PER_CORE => {
+                // A flat selector for core 8 and above or a sign-extended
+                // 20-bit value has bits set in the reserved fields.
+                if arg0 & 0x0F8F_0000 != 0 {
+                    self.regs.insert(mp1.response, 0xFF);
+                    return;
+                }
                 let (core, offset) = decode_per_core(arg0);
                 self.per_core.insert(core, offset);
                 REP_MSG_OK

@@ -1,6 +1,6 @@
 //! The tuning countdown: a Curve Optimizer change set with `confirmWithin`
-//! seconds reverts to 0 unless `ConfirmTuning(token)` arrives in time, so a
-//! value that freezes the machine can't outlive a wedged session.
+//! seconds reverts to 0 unless `ConfirmTuning(token)` arrives in time.
+//! This works if the UI exits, provided the system and helper still run.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -23,15 +23,20 @@ pub(crate) fn arm(shared: Arc<Shared>, token: String, seconds: u32) {
     }
     thread::spawn(move || {
         thread::sleep(Duration::from_secs(u64::from(seconds)));
-        let still_pending = shared
-            .pending
-            .lock()
-            .map(|mut pending| pending.remove(&token).is_some())
-            .unwrap_or(false);
-        if still_pending && let Ok(machine) = shared.machine.lock() {
-            // Back to a safe offset; ignore the result (the machine may be
-            // on its way down, or the SMU may already have forgotten it).
-            let _ = machine.apply_curve_optimizer(0, &[]);
-        }
+        expire(&shared, &token);
     });
+}
+
+/// Serialize the token check and reset with applies and confirmations. A
+/// timer for a superseded trial must never undo its replacement.
+pub(super) fn expire(shared: &Shared, token: &str) {
+    let machine = shared.machine.lock().expect("machine lock");
+    let mut pending = shared.pending.lock().expect("trial lock");
+    if pending.as_ref().is_some_and(|trial| trial.token == token) {
+        *pending = None;
+        match machine.apply_curve_optimizer(0, &[]) {
+            Ok(()) => eprintln!("Curve Optimizer trial expired. SMU acknowledged reset to 0."),
+            Err(error) => eprintln!("Curve Optimizer trial expired. Reset failed: {error}"),
+        }
+    }
 }

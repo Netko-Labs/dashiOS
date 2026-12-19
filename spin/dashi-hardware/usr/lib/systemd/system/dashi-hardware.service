@@ -8,6 +8,10 @@ Wants=dashi-hardware-graphics.service
 Type=dbus
 BusName=dev.dashi.Hardware1
 ExecStart=/usr/libexec/dashi/dashi-hardware serve
+# Linux limits PCI config reads to 64 bytes without CAP_SYS_ADMIN at open.
+# Pass a read-only handle for just the root complex. Machines without this
+# device still get all other features. Writes stay subject to lockdown.
+OpenFile=/sys/bus/pci/devices/0000\x3a00\x3a00.0/config:smn-config:read-only,graceful
 # It writes firmware attributes, hwmon and the PCI root complex's config
 # space (the SMU), so it stays root; it is otherwise confined. Everything it
 # writes is under /sys (sysfs, the SMU's PCI config), plus /dev/hidraw* (the
