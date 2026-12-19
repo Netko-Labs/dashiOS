@@ -15476,3 +15476,26 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** A sheet that opens in the menu's place keeps the field covered
   (its selection drawn under the sheet) until the sheet goes.
 - **Undo** mirin's `focus/covered.rs` and `Field::display_with`.
+
+### D1800. [helium-shake] A window across two screens keeps the scale of one
+
+- **Date** 2026-12-18, branch `v10/helium-shake`.
+- **Choice** A window's fractional scale is that of the screen most of its
+  frame is on, kept until another screen holds a tenth of the window's area
+  more (`handlers/scale_screen.rs`), and every surface of the window hears
+  the same scale. smithay's primary scan-out output no longer picks it; it
+  still paces frame callbacks, and picks a layer's scale (a layer is on one
+  screen).
+- **Why** The owner: Helium shook between the laptop's screen and the 5K
+  one. The primary output is chosen again after each screen's frame, and
+  smithay's rule prefers the screen with the higher refresh rate, unless
+  the other shows twice as much of the window: across the 120 Hz panel at
+  1.75 and the 60 Hz screen at 2, the window was told 1.75 after the
+  panel's frame and 2 after the other's. Each change made it draw itself
+  again at the new scale, its size off by a pixel, and the screens drew it
+  again: it shook and lagged while the pointer moved over it.
+- **Cost** A window half on each screen draws for one of them; the other
+  scales its picture. The margin means a window dragged across changes
+  scale a little past the middle, not at it.
+- **Undo** `send_preferred_scales` in `handlers/surface.rs` and
+  `handlers/scale_screen.rs`.

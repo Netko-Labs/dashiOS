@@ -10,6 +10,7 @@ mod layer_keyboard;
 pub(crate) mod layer_regions;
 mod layer_shell;
 pub(crate) mod pointer;
+mod scale_screen;
 mod seat;
 pub(crate) mod security;
 pub(crate) mod surface;
