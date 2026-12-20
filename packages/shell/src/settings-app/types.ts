@@ -7,7 +7,7 @@ import type { AccentName } from "@dashi/ui";
  */
 
 import type { ModelChoices } from "../agents/assistant/index.ts";
-import type { AnswererChoice, HarnessId } from "../agents/index.ts";
+import type { AnswererChoice, HarnessId, TvAllows } from "../agents/index.ts";
 import type { RefreshChoice, VrrMode } from "../display-config/index.ts";
 import type { DockSettings } from "../dock/settings.ts";
 import type { InputMethodName } from "../input-method.ts";
@@ -156,6 +156,8 @@ export interface AgentsSettings {
   models?: ModelChoices;
   /** Typed answers are said out loud too; off unless true. */
   readTyped?: boolean;
+  /** What the agent may do on a TV, each yes, ask first or no (agents/allows.ts; Settings › Voice & Agent, D1758). */
+  tvAllows?: TvAllows;
 }
 
 /** `screenshots`: the card after a capture, where captures go, and the Save to menu's recent folders (screenshots/; Settings › Keyboard). */

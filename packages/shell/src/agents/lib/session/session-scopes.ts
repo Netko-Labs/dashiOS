@@ -108,7 +108,9 @@ export class Scopes {
     // Whether Work alone is on is no secret, and an agent left alone must be able to plan: it never asks.
     const asksAboutAlone = call.name === "get_work_alone";
     if (this.granted.has(scope) || handsOwnWindow || asksAboutAlone) {
-      this.host.run(id, call);
+      const first = this.task?.policy.assistant?.asksFirst?.(call) ?? null;
+      if (first) void this.askFirst(id, call, first);
+      else this.host.run(id, call);
     } else if (this.worksAlone(call.name, scope)) {
       this.host.run(id, call, true);
     } else if (this.refused.has(scope)) {
@@ -237,6 +239,14 @@ export class Scopes {
       const yes = line ? await line : await this.ctx.ui.confirm({ agent: this.host.id, who: this.host.who(), ...question }, signal);
       return yes && !this.host.closed() && !this.ctx.lock.isLocked && !signal.aborted;
     });
+  }
+
+  /** A call the person wants asked about first: it runs on a yes, and the agent hears a no as words. */
+  private async askFirst(id: mcp.Id, call: Call, question: Question): Promise<void> {
+    const yes = await this.confirm(question, new AbortController().signal);
+    if (this.host.closed()) return;
+    if (yes) this.host.run(id, call);
+    else this.host.reply(id, call.name, toolError("The person said no to this step: it wasn't done. Say so, and don't try it another way."));
   }
 
   /** A question in words (`ask_person`): the person's own, or that there is none (they said no, the time ran out, the agent left, the screen locked). */

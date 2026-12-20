@@ -1,4 +1,16 @@
 export {
+  ALLOW_CHOICES,
+  ALLOW_DEFAULTS,
+  ALLOW_KINDS,
+  ALLOW_WORDS,
+  type AllowChoice,
+  type AllowKind,
+  allowKindOf,
+  allowOf,
+  isTvAllows,
+  type TvAllows,
+} from "./allows.ts";
+export {
   ALONE_MAX_MINUTES,
   ALONE_MINUTES,
   ALONE_SCOPES,

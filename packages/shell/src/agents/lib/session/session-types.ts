@@ -67,6 +67,8 @@ export interface TaskPolicy {
 export interface AssistantGate {
   /** Why a call may not start now (the ask's cap, a stop), in words for the model; null when it may. */
   refuses(tool: string): string | null;
+  /** A call the person wants asked about first (a TV's Settings › Voice & Agent): its question; null runs it. */
+  asksFirst?(call: Call): Question | null;
   /** A site is used for the first time in this conversation: it is said in a line, and allowed for the conversation. */
   site(site: string): void;
   /** An agent's question in words, asked on the launcher's line while the turn at work was typed there; null to ask as usual. */

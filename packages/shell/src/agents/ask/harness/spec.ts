@@ -19,6 +19,8 @@ export interface HarnessTurn {
   mcp: { command: string; args: readonly string[]; env: Readonly<Record<string, string>> };
   /** The program's version, for a harness whose command line depends on it (`versioned`); unknown when unset or null. */
   version?: string | null;
+  /** It may search and read the web with its own tools (Claude Code's WebSearch and WebFetch); never when unset. */
+  web?: boolean;
 }
 
 /** A turn's command line: the arguments after the program, what goes on stdin, and variables to add. */

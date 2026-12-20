@@ -45,6 +45,9 @@ function tv(options: { signIn?: SignInState | null; answer?: ChangeResult } = {}
     choosePin: (chosen: (pin: string) => void) => chosen("4821"),
     user: "alexk",
     version: "0.10.0",
+    claude: async () => "signed-in",
+    forget: async () => {},
+    account: "dashi@tv",
   } as unknown as TvSettingsNeeds);
   const lines = () => tvSettings.getSnapshot().flatMap((section) => section.lines);
   const words = (id: string) => lines().find((line) => line.id === id)?.words;

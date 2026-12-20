@@ -36,6 +36,9 @@ import {
 import { eventsOf, lineObject, taskCommand } from "../../handoff/index.ts";
 import { taskSocket, unitName } from "../../sandbox.ts";
 
+/** Claude Code's own tools for the web, when the person lets the agent use it (HarnessTurn.web). */
+const WEB_TOOLS = "WebSearch,WebFetch";
+
 /** The command line for one spoken ask with Claude Code. */
 export function claudeCommand(turn: HarnessTurn): HarnessCommand {
   const config = { mcpServers: { [PLAN_SERVER]: { type: "stdio", command: turn.mcp.command, args: [...turn.mcp.args], env: { ...turn.mcp.env } } } };
@@ -49,12 +52,12 @@ export function claudeCommand(turn: HarnessTurn): HarnessCommand {
       "--system-prompt",
       turn.system,
       "--tools",
-      "",
+      turn.web ? WEB_TOOLS : "",
       "--strict-mcp-config",
       "--mcp-config",
       JSON.stringify(config),
       "--allowedTools",
-      `mcp__${PLAN_SERVER}`,
+      turn.web ? `mcp__${PLAN_SERVER},${WEB_TOOLS}` : `mcp__${PLAN_SERVER}`,
       "--permission-mode",
       "dontAsk",
       "--setting-sources",
@@ -131,6 +134,8 @@ export interface HarnessHost {
   probe?: Probe;
   /** For tests: run the harness itself, not through dashi-agent (no bubblewrap or systemd there). */
   direct?: boolean;
+  /** Whether the harness may search and read the web with its own tools (a TV's "Use the web", D1758); never when unset. */
+  web?: () => boolean;
 }
 
 export interface HarnessAsk {
@@ -222,6 +227,7 @@ export async function askHarness(host: HarnessHost, ask: HarnessAsk): Promise<Ha
     mcp,
     version: await turnVersion(spec, where, host.probe),
     ...(ask.model ? { model: ask.model } : {}),
+    ...(host.web?.() ? { web: true } : {}),
   });
   const profile = {
     socket: taskSocket(runtime),

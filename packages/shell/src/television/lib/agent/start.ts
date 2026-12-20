@@ -9,6 +9,7 @@
 import {
   AgentStore,
   type Assistant,
+  allowOf,
   hostFiles,
   isHarnessId,
   personAnswered,
@@ -21,6 +22,7 @@ import {
 import { readAbout } from "../../../persona/index.ts";
 import type { SettingsStore } from "../../../settings-app/index.ts";
 import type { Outcome } from "../voice/types.ts";
+import { tvPolicy } from "./allows.ts";
 import { TvAsks } from "./asks.ts";
 import { type TvDesktopNeeds, tvDesktop } from "./desktop.ts";
 import { answerOutcome, TvHears } from "./words.ts";
@@ -33,6 +35,10 @@ const HARNESS = "claude-code";
 /** What the agent is told of where it is, first, with every ask. */
 export const TV_DEVICE =
   "This computer is a TV, worked with a remote from across the room. An app fills the screen: there are no windows to arrange, no Dock, menu bar or Desktops. Helium and the website tools aren't on it; Toasti is the browser. Keep answers short: they are shown on the TV and said aloud.";
+
+/** Said too when the person lets the agent use the web (Settings › Voice & Agent): its own search answers. */
+export const TV_WEB =
+  "You may search the web and read pages with your own WebSearch and WebFetch tools, for what Dashi's tools don't know (the weather, the news, a fact).";
 
 export interface TvAgentNeeds extends TvDesktopNeeds {
   /** The surface the agent's card is on: a yes counts only if the person pressed there (agents/person.ts). */
@@ -59,6 +65,7 @@ export function startTvAgent(needs: TvAgentNeeds): TvAgent {
   const { compositor } = needs;
   const asks = new TvAsks(() => personAnswered((params) => compositor.inputOrigin(params), needs.askNamespace));
   const { desktop, close: closeDesktop } = tvDesktop(needs);
+  const allows = () => needs.settings.getSnapshot().data.agents.tvAllows;
   let assistant: Assistant | null = null;
   const agents = startAgents({
     compositor,
@@ -68,7 +75,7 @@ export function startTvAgent(needs: TvAgentNeeds): TvAgent {
     tile: async () => {},
     desktop,
     tasks: {
-      policy: (task) => assistant?.policy(task) ?? null,
+      policy: (task) => tvPolicy(assistant?.policy(task) ?? null, allows),
       before: (task, call) => assistant?.before(task, call) ?? null,
       after: (task, undo, ok) => assistant?.after(task, undo, ok),
     },
@@ -82,7 +89,7 @@ export function startTvAgent(needs: TvAgentNeeds): TvAgent {
     agents: () => agents,
     planner: { ask: async () => ({ say: "", failed: {} }) },
     keys: { anthropic: async () => null, openai: async () => null, place: async () => "none" },
-    harness: { env: process.env, shell: shellPaths(), files: hostFiles },
+    harness: { env: process.env, shell: shellPaths(), files: hostFiles, web: () => allowOf(allows(), "web") === "yes" },
     moment: async () => ({
       window: needs.front() ? { ...(needs.front() ?? { app: "", title: "" }), url: null } : null,
       selection: null,
@@ -93,7 +100,7 @@ export function startTvAgent(needs: TvAgentNeeds): TvAgent {
       names: USUAL_NAMES,
       talk: talkWords("less"),
       about: readAbout(),
-      device: TV_DEVICE,
+      device: allowOf(allows(), "web") === "yes" ? `${TV_DEVICE} ${TV_WEB}` : TV_DEVICE,
     }),
     name: () => "Dashi",
     locked: needs.locked,

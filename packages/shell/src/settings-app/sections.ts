@@ -5,6 +5,7 @@
  */
 
 import { bool, int, list, str } from "@dashi/shape";
+import { isTvAllows } from "../agents/allows.ts";
 import { isAnswererChoice, isHarnessId } from "../agents/ask/answerer.ts";
 import { isModelName } from "../agents/ask/local.ts";
 import { isModelChoices } from "../agents/assistant/models.ts";
@@ -103,6 +104,7 @@ export const SECTIONS = {
       readTyped: bool(),
       handOff: guarded(isHarnessId, "a harness"),
       skipGrants: bool(),
+      tvAllows: guarded(isTvAllows, "yes, ask or no for open, quit, settings and web"),
     },
   },
   clipboard: { path: ["clipboard"], fields: { history: bool(), leftOut: list(appName, { max: 64 }), snippetsInTerminals: bool() } },

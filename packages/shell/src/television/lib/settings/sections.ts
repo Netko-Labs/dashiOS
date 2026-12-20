@@ -19,7 +19,7 @@ export const SECTIONS: readonly (SectionLook & { id: SectionId })[] = [
   { id: "network", title: "Network", glyph: WIFI, colour: "sapphire" },
   { id: "bluetooth", title: "Bluetooth", glyph: BLUETOOTH, colour: "blue", empty: LATER },
   { id: "time", title: "Date & Time", glyph: CLOCK, colour: "peach" },
-  { id: "voice", title: "Voice & Agent", glyph: SPARK, colour: "mauve", empty: LATER },
+  { id: "voice", title: "Voice & Agent", glyph: SPARK, colour: "mauve" },
   { id: "home", title: "Home", glyph: glyphs.HOUSE, colour: "green", empty: LATER },
   { id: "look", title: "Wallpaper & Look", glyph: IMAGE, colour: "teal" },
   { id: "signin", title: "Sign-in & PIN", glyph: LOCK, colour: "overlay", empty: "Signing in is set on this computer's login screen" },

@@ -35,7 +35,7 @@ function assistantSession(answer: PersonAnswer = { text: "Yes.", by: "voice" }) 
   const confirms: Confirm[] = [];
   const sheets: string[] = [];
   const said: string[] = [];
-  const state = { refuses: null as string | null, locked: false, line: null as boolean | null };
+  const state = { refuses: null as string | null, locked: false, line: null as boolean | null, first: null as string | null };
   const lines: string[] = [];
   const requests: string[] = [];
   const ui = {
@@ -94,6 +94,7 @@ function assistantSession(answer: PersonAnswer = { text: "Yes.", by: "voice" }) 
     sites: new Set(),
     assistant: {
       refuses: () => state.refuses,
+      asksFirst: (call) => (state.first === call.name ? { summary: `Dashi wants to ${call.name}.`, detail: "", action: "Go Ahead" } : null),
       site: (site) => said.push(site),
       confirm: (question) => {
         if (state.line === null) return null;
@@ -174,4 +175,20 @@ test("at the cap a call is refused in the gate's words; locked, nothing runs and
   h.state.locked = true;
   expect((await h.call("close_window", { window: "w3" }))?.isError).toBe(true);
   expect(h.questions).toEqual([]);
+});
+
+test("a step the person asked to be asked about first (a TV's Ask first) waits on the yes, and a no stops it in words", async () => {
+  const h = assistantSession();
+  h.state.first = "close_window";
+  h.state.line = false;
+  const refused = await h.call("close_window", { window: "w3" });
+  expect(h.lines).toEqual(["Dashi wants to close_window."]);
+  expect(refused).toMatchObject({ isError: true });
+  expect(refused?.content[0]?.text).toContain("said no");
+  expect(h.requests).not.toContain("close");
+  h.state.line = true;
+  expect((await h.call("close_window", { window: "w3" }))?.isError).toBeUndefined();
+  expect(h.requests).toContain("close");
+  expect((await h.call("list_windows"))?.isError).toBeUndefined();
+  expect(h.lines).toHaveLength(2);
 });

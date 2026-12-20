@@ -15976,3 +15976,29 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   neighbours.
 - **Undo** `actingLine` returning `from`; drop `matches` from the time
   zone's ask.
+
+### D1758. [smart-display] What the TV's agent may do is chosen in Settings, each Yes, Ask first or No
+
+- **Date** 2026-12-20, branch `spin/smart-display`. The owner approved the
+  defaults: open apps and films Yes, quit apps Ask first, change settings
+  Ask first, use the web No.
+- **Choice** `agents/allows.ts` names four kinds and maps a tool onto one
+  (`allowKindOf`: closing and force quitting are quit, the `web` scope is
+  web, launching and opening are open, a `settings` tool that isn't a
+  `get_`/`list_` is settings; everything else is none of them and runs as
+  the assistant's policy says). The choices live in the person's settings
+  as `agents.tvAllows`. On the TV, `tvPolicy` wraps the assistant's gate: No
+  refuses in a sentence the agent repeats; Ask first is the gate's new
+  `asksFirst`, which the session asks with the same `confirm` the critical
+  steps use (the TV's Allow card) before it runs a granted call, and a no
+  is an error the agent says. The web Yes turns on Claude Code's own
+  WebSearch and WebFetch for the turn (`HarnessTurn.web`) and says so in the
+  device's words. Hold Siri to talk is `voice.on`. Forget what was asked
+  closes the agent, empties `conversations.jsonl` and removes the
+  assistant's Claude Code project folder.
+- **Why** On a TV nobody reads a sheet of scopes; four plain kinds, in the
+  words the person uses, are what they decide about.
+- **Cost** A tool outside the four kinds isn't chosen here; the desktop's
+  scopes still govern it.
+- **Undo** Drop `tvPolicy` from `television/lib/agent/start.ts`, and the
+  rows from `settings/voice.ts`.

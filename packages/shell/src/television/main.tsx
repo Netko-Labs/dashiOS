@@ -8,6 +8,7 @@
  * src/main.tsx where the dashi-tv package is installed (session/lib/shell-entry.ts).
  */
 
+import { hostname } from "node:os";
 import { join } from "node:path";
 import { connectHome } from "@dashi/home";
 import { AppCatalog } from "../app-catalog.ts";
@@ -133,6 +134,8 @@ services.add("sound outputs", () => sound.close());
 // A TV offers the outputs plugged in, and one chosen is heard (D1752); its sound comes out of the TV (D1733).
 const outputs = tvOutputs(sound, wifi.fake ? null : run);
 services.add("sound from the screen", preferScreenSound(outputs));
+// The agent's conversation in memory, ended when what was asked is forgotten; the voice sets it once it is up.
+let forgetAgent = (): void => {};
 const settings = new TvSettings({
   stores: { ...registryStores, settings: settingsStore },
   sound: outputs,
@@ -148,6 +151,13 @@ const settings = new TvSettings({
   choosePin: (onChosen) => void chooseTvPin(television.ask, promptPlace(), onChosen),
   user: sessionUser(),
   version: installedVersion(),
+  claude: () => import("./lib/settings/claude.ts").then(({ claudeState }) => claudeState()),
+  forget: async () => {
+    forgetAgent();
+    const { forgetAsked } = await import("./lib/agent/forget.ts");
+    await forgetAsked();
+  },
+  account: `${sessionUser()}@${hostname()}`,
 });
 services.add("TV settings", () => settings.close());
 
@@ -191,7 +201,7 @@ await television.begin();
 // Siri held is Dashi listening (D1732): loaded once the home is up, so the TV's start carries none of it.
 void import("./lib/voice/start.ts")
   .then(({ startTvVoice }) => {
-    const stop = startTvVoice({
+    const voice = startTvVoice({
       compositor,
       television,
       screen,
@@ -200,6 +210,7 @@ void import("./lib/voice/start.ts")
       key: (name) => system.hardware.run(name),
       media: hub.media,
       locked: guards.screenLocked,
+      listens: () => settingsStore.getSnapshot().data.voice.on !== false,
       // What can't be done by rule goes to Dashi's agent, started the first time (D1753).
       agent: () => ({
         compositor,
@@ -217,7 +228,8 @@ void import("./lib/voice/start.ts")
         apps: () => appsForTv(appCatalog.entries, () => 0).map((entry) => entry.name),
       }),
     });
-    services.add("voice", stop);
+    forgetAgent = voice.forget;
+    services.add("voice", voice.stop);
   })
   .catch((error) => console.error("dashi-shell: the TV's voice didn't start:", error));
 

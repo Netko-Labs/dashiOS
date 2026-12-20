@@ -13,8 +13,9 @@ import type { Part, Step } from "./part.ts";
 import { SECTIONS, type SectionId } from "./sections.ts";
 import { type SignInNeeds, SignInPart } from "./sign-in.ts";
 import { TimePart } from "./time.ts";
+import { type VoiceNeeds, VoicePart } from "./voice.ts";
 
-export interface TvSettingsNeeds extends SignInNeeds, Omit<DisplayNeeds, "stores">, Omit<NetworkNeeds, "askText"> {
+export interface TvSettingsNeeds extends SignInNeeds, Omit<DisplayNeeds, "stores">, Omit<NetworkNeeds, "askText">, Omit<VoiceNeeds, "stores"> {
   stores: Stores;
   sound: Parameters<typeof soundPart>[0];
   region: ConstructorParameters<typeof TimePart>[0]["region"];
@@ -36,6 +37,7 @@ export class TvSettings {
       sound: soundPart(needs.sound),
       network: new NetworkPart(needs),
       time: new TimePart({ stores, region: needs.region, askText }),
+      voice: new VoicePart({ ...needs, stores }),
       look: lookPart(stores),
       signin: new SignInPart(needs),
       about: aboutPart(needs.version),

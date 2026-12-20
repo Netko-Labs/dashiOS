@@ -45,6 +45,8 @@ export interface TvVoiceNeeds {
   media: Pick<MediaSource, "getSnapshot">;
   /** Whether the TV is locked: Siri does nothing then, so the lock keeps the calendar and the apps behind it. */
   locked: () => boolean;
+  /** Whether holding Siri talks to Dashi (Settings › Voice & Agent: the desktop's `voice.on`, on unless false). */
+  listens: () => boolean;
   /** What Dashi's agent needs, asked for the first time a wish isn't one of the rules'; none: Dashi can't do that yet. */
   agent?: () => Omit<TvAgentNeeds, "askNamespace">;
 }
@@ -75,7 +77,7 @@ const ASK_NAMESPACE = "dashi.voice-ask";
 const ASKING = "Asking Claude";
 
 /** Returns the stop. */
-export function startTvVoice(needs: TvVoiceNeeds): () => void {
+export function startTvVoice(needs: TvVoiceNeeds): { stop: () => void; forget: () => void } {
   const service = new VoiceService(() => connectVoice());
   const agentNeeds = needs.agent;
   let agent: Promise<TvAgent> | null = null;
@@ -128,10 +130,10 @@ export function startTvVoice(needs: TvVoiceNeeds): () => void {
   const stopKeys = needs.compositor.on((event) => {
     if (event.event !== "held-key" || event.name !== SIRI) return;
     if (event.down) {
-      if (!needs.locked()) flow.press();
+      if (!needs.locked() && needs.listens()) flow.press();
     } else flow.release();
   });
-  return () => {
+  const stop = () => {
     stopKeys();
     band.close();
     flow.close();
@@ -139,4 +141,10 @@ export function startTvVoice(needs: TvVoiceNeeds): () => void {
     service.close();
     void needs.compositor.heldKeys({ keys: [] }).catch(() => {});
   };
+  // The agent's conversation goes with what was asked (Settings › Voice & Agent): the next ask starts afresh.
+  const forget = () => {
+    void agent?.then((started) => started.close());
+    agent = null;
+  };
+  return { stop, forget };
 }
