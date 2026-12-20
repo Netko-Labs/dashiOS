@@ -16044,3 +16044,26 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   it takes a second remote, or a keyboard and `bluetoothctl`.
 - **Undo** Drop the `bluetooth` part from `settings/model.ts` and the empty
   section comes back.
+
+### D1761. [smart-display] Home Assistant is set up on the TV, through a helper polkit runs
+
+- **Date** 2026-12-20, branch `spin/smart-display`. The owner chose typing
+  the hub on the TV.
+- **Choice** `dashi-home-configure` (`packages/home/src/configure/main.ts`,
+  installed by dashi-tv in `/usr/libexec/dashi`) changes the owner's file
+  as root: `status` prints the address and tiles and whether a token is kept
+  (polkit: yes for whoever is at the screen), `set` takes a change on stdin,
+  merges it (the token kept when none is given), checks it with the
+  service's own parser, writes the file 0600 and restarts `dashi-home`, and
+  `entities` asks the hub for what a tile can be made of (both
+  `auth_admin_keep`, so the TV's PIN prompt, once for a few minutes). The
+  TV's Settings › Home types the address, then the token on hidden keys,
+  and lists the tiles to show or hide. The token goes down the tool's stdin
+  only; no status, line, error or log holds it.
+- **Why** The file is root's because it holds the token; a helper polkit
+  guards is how Dashi already changes root's things (dashi-signin), and the
+  PIN is what answers an administrator's prompt on a TV.
+- **Cost** Listing the house reaches the hub from a root process for a
+  moment; a tile's `control` is still the file's alone.
+- **Undo** Remove the helper and its policy from dashi-tv, and the part
+  from `settings/model.ts`.

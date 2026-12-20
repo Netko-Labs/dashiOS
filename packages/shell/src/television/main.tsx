@@ -28,7 +28,7 @@ import { launchEntry } from "../entries.ts";
 import { RankingMemory } from "../launcher/ranking/index.ts";
 import { fakeNetInfo, NetInfoStore, nmcliNetInfo } from "../network/index.ts";
 import { keepOverlayHostWarm } from "../overlay.tsx";
-import { pinState, sessionUser, signInTool } from "../shared/accounts/index.ts";
+import { pinState, sessionUser, signInTool, spawnTool } from "../shared/accounts/index.ts";
 import { dockDefaults, resolvePinned } from "../shared/apps/index.ts";
 import { controlFlags } from "../shared/control-center/index.ts";
 import { LevelsStore, SoundStore, shadowLevels, soundBackendFor, wpctlLevels } from "../sound/index.ts";
@@ -44,6 +44,7 @@ import { MainScreen } from "./lib/main-screen.ts";
 import { TV_PRINT_STYLE, TvMotion } from "./lib/motion.ts";
 import { askTvText, chooseTvPin, type PromptPlace, tvSheet } from "./lib/prompts.tsx";
 import { tvScaleFor } from "./lib/scale.ts";
+import { homeTool } from "./lib/settings/home-tool.ts";
 import { TvSettings } from "./lib/settings/model.ts";
 import { SpeechSlot } from "./lib/settings/sound.ts";
 import { preferScreenSound, tvOutputs } from "./lib/sound-out.ts";
@@ -156,6 +157,7 @@ const settings = new TvSettings({
   stores: { ...registryStores, settings: settingsStore },
   sound: { outputs, levels, speech },
   bluetooth: { bluetooth: bluetoothStore, power: (on) => bluetooth.backend.setPower(on) },
+  home: { tool: homeTool(spawnTool), home },
   displays: displays.displays,
   screen: screens,
   flags: controlFlags(),

@@ -1,0 +1,5 @@
+#!/bin/bash
+# dashi-home-configure: the home's file (/etc/dashi/home.json) changed from a TV's Settings, as root, through
+# polkit (dev.dashi.home.policy; docs/tv/design.md, "Settings"; decisions.md D1761). The work is @dashi/home's.
+set -euo pipefail
+exec /usr/libexec/dashi/bin/bun /usr/share/dashi/node_modules/@dashi/home/src/configure/main.ts "$@"

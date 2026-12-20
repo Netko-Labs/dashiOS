@@ -276,13 +276,18 @@ it while it is lit. The rows the desktop also has are its settings, in the same 
   type here). Nothing leaves the person without the remote they hold: the radio doesn't turn off while the remote is
   connected, and a remote is forgotten only while another is connected, on a second Center; a new one pairs from its
   own Back and Volume Up. A Siri Remote is known by BlueZ's Modalias, as dashi-remote knows it.
+- **Home** (D1761): the Home Assistant hub's address and token, typed with the TV's keys (the token on hidden keys,
+  and never shown again: the line says "Saved"), and the tiles, listed from the hub once asked, each Shown or Hidden.
+  `dashi-home-configure` writes `/etc/dashi/home.json` as root through polkit (`dev.dashi.home.policy`: reading
+  what it says without the token is anyone's at the screen; changing it or listing the house takes an
+  administrator, so the TV's PIN prompt), then restarts `dashi-home`.
 - **Wallpaper & Look**: the wallpaper, Live or Static, contrast, motion. **Sign-in &
   PIN**: automatic sign-in and the PIN. **About**: the version.
-- Not yet (part B): Home, Updates, a hidden network, fitting the picture to the
+- Not yet (part B): Updates, a hidden network, fitting the picture to the
   screen. Those sections say so.
 
-**The house** (D1703, built). `dashi-home` shows a few things from Home Assistant, and works some of them. `/etc/dashi/home.json`, root's alone (mode 0600), says which; restart the
-service after changing it:
+**The house** (D1703, built). `dashi-home` shows a few things from Home Assistant, and works some of them. `/etc/dashi/home.json`, root's alone (mode 0600), says which (Settings › Home writes it; by hand, restart the
+service after changing it):
 
 ```json
 {

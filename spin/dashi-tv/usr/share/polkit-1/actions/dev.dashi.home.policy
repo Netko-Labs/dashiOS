@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Dashi</vendor>
+  <vendor_url>https://github.com/Netko-Labs/dashiOS</vendor_url>
+
+  <!-- What the home's file says, without its token: Settings shows it to whoever is at the screen. -->
+  <action id="dev.dashi.home.status">
+    <description>See the home's hub and tiles</description>
+    <message>Dashi wants to read which hub and tiles the home shows.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/dashi/dashi-home-configure</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">status</annotate>
+  </action>
+
+  <!-- The hub's address and token, and the tiles: an administrator's, as the file is root's. -->
+  <action id="dev.dashi.home.configure">
+    <description>Change the home's hub and tiles</description>
+    <message>Dashi wants to change the home's hub and tiles.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/dashi/dashi-home-configure</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">set</annotate>
+  </action>
+
+  <!-- Everything in the house the hub knows, for choosing the tiles: as private as the file. -->
+  <action id="dev.dashi.home.entities">
+    <description>List what is in the house</description>
+    <message>Dashi wants to list the lights and things in the house, to choose the home's tiles.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/dashi/dashi-home-configure</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">entities</annotate>
+  </action>
+</policyconfig>

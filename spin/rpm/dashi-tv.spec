@@ -42,6 +42,9 @@ echo "This computer is a TV's: the login screen is laid out for a remote, and se
 install -Dm0644 spin/dashi-tv/usr/lib/systemd/system/dashi-home.service %{buildroot}%{_unitdir}/dashi-home.service
 install -Dm0644 spin/dashi-tv/usr/lib/sysusers.d/dashi-home.conf %{buildroot}%{_sysusersdir}/dashi-home.conf
 install -Dm0644 spin/dashi-tv/usr/share/selinux/packages/dashi-tv.cil %{buildroot}%{_datadir}/selinux/packages/dashi-tv.cil
+# Settings' Home: the file changed as root, through polkit.
+install -Dm0755 spin/dashi-tv/usr/libexec/dashi/dashi-home-configure %{buildroot}%{_libexecdir}/dashi/dashi-home-configure
+install -Dm0644 spin/dashi-tv/usr/share/polkit-1/actions/dev.dashi.home.policy %{buildroot}%{_datadir}/polkit-1/actions/dev.dashi.home.policy
 install -d %{buildroot}%{_presetdir}
 echo "enable dashi-home.service" > %{buildroot}%{_presetdir}/80-dashi-tv.preset
 
@@ -72,6 +75,8 @@ fi
 %{_sysusersdir}/dashi-home.conf
 %{_presetdir}/80-dashi-tv.preset
 %{_datadir}/selinux/packages/dashi-tv.cil
+%{_libexecdir}/dashi/dashi-home-configure
+%{_datadir}/polkit-1/actions/dev.dashi.home.policy
 
 %changelog
 * Thu Dec 17 2026 PejeDev <hi@peje.dev> - 0.10.0

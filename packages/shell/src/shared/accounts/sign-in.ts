@@ -47,7 +47,8 @@ export interface Ran {
 /** Runs a command with `input` on its stdin. */
 export type RunTool = (command: readonly string[], input: string) => Promise<Ran>;
 
-const spawnTool: RunTool = async (command, input) => {
+/** A tool run with `input` on its stdin, as `pkexec` runs one. */
+export const spawnTool: RunTool = async (command, input) => {
   const child = Bun.spawn([...command], { stdin: new TextEncoder().encode(input), stdout: "pipe", stderr: "pipe" });
   const [stdout, stderr, code] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited]);
   return { code, stdout, stderr };
