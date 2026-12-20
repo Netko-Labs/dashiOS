@@ -1,12 +1,11 @@
 /**
  * The lines the TV had before it had sections: the desktop's own settings read and changed through their registry (so
- * a TV and a desktop keep one file), the wallpaper, where sound plays, and Dashi's version.
+ * a TV and a desktop keep one file), the wallpaper, and Dashi's version.
  */
 
 import type { TvSetting } from "@dashi/ui/tv";
 import type { SettingsStore } from "../../../settings-app/index.ts";
 import { accepts, describeValue, type RegistryStores, type SettingId, type SettingValue, settingRow, valueOf } from "../../../settings-app/registry/index.ts";
-import type { SoundStore } from "../../../sound/index.ts";
 import { BUNDLED, chosenTile, DEFAULT_WALLPAPER_MODE, patchFor, wallpaperTiles } from "../../../wallpaper/index.ts";
 import { TV_PRINT_STYLE } from "../motion.ts";
 import { around, capital, type Part, type Step } from "./part.ts";
@@ -70,29 +69,6 @@ export function lookPart(stores: Stores): Part {
         if (!row) return false;
         stepRegistry(stores, row, step);
       }
-      return true;
-    },
-  };
-}
-
-/** Sound: where it plays, among the outputs plugged in. */
-export function soundPart(sound: Pick<SoundStore, "subscribe" | "getSnapshot" | "choose">): Part {
-  return {
-    subscribe: sound.subscribe,
-    lines: () => {
-      const { outputs } = sound.getSnapshot();
-      const output = outputs.find((each) => each.current);
-      return [{ id: "sound", name: "Sound plays on", words: output?.label ?? "Nothing", acts: outputs.length > 1 }];
-    },
-    step: (id, step) => {
-      if (id !== "sound") return false;
-      const { outputs } = sound.getSnapshot();
-      const next = around(
-        outputs,
-        outputs.findIndex((output) => output.current),
-        step,
-      );
-      if (next) void sound.choose(next.id);
       return true;
     },
   };

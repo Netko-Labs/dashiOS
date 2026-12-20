@@ -14,7 +14,7 @@ import { readFolder, systemMimeIndex, userDirs } from "../../../shared/files/ind
 import { findFilms } from "../../../shared/films/index.ts";
 import { clockPrefs } from "../../../shared/time/index.ts";
 import { run } from "../../../system/index.ts";
-import { connectVoice, ModelsShape, VoiceService } from "../../../voice/index.ts";
+import { connectVoice, ModelsShape, VoiceModels, VoiceService } from "../../../voice/index.ts";
 import type { TvAgent, TvAgentNeeds } from "../agent/start.ts";
 import type { TvScreen } from "../covering.ts";
 import type { MediaSource } from "../screen.tsx";
@@ -77,8 +77,10 @@ const ASK_NAMESPACE = "dashi.voice-ask";
 const ASKING = "Asking Claude";
 
 /** Returns the stop. */
-export function startTvVoice(needs: TvVoiceNeeds): { stop: () => void; forget: () => void } {
+export function startTvVoice(needs: TvVoiceNeeds): { stop: () => void; forget: () => void; models: VoiceModels } {
   const service = new VoiceService(() => connectVoice());
+  // What Settings › Sound shows of Dashi's voice, and gets or removes.
+  const models = new VoiceModels(service);
   const agentNeeds = needs.agent;
   let agent: Promise<TvAgent> | null = null;
   const agentOf = (from: () => Omit<TvAgentNeeds, "askNamespace">): Promise<TvAgent> =>
@@ -137,6 +139,7 @@ export function startTvVoice(needs: TvVoiceNeeds): { stop: () => void; forget: (
     stopKeys();
     band.close();
     flow.close();
+    models.close();
     void agent?.then((started) => started.close());
     service.close();
     void needs.compositor.heldKeys({ keys: [] }).catch(() => {});
@@ -146,5 +149,5 @@ export function startTvVoice(needs: TvVoiceNeeds): { stop: () => void; forget: (
     void agent?.then((started) => started.close());
     agent = null;
   };
-  return { stop, forget };
+  return { stop, forget, models };
 }

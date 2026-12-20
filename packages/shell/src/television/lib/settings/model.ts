@@ -6,18 +6,19 @@
  */
 
 import type { TvSettingsSection } from "@dashi/ui/tv";
-import { aboutPart, lookPart, type Stores, soundPart } from "./basics.ts";
+import { aboutPart, lookPart, type Stores } from "./basics.ts";
 import { type DisplayNeeds, DisplayPart } from "./display.ts";
 import { type NetworkNeeds, NetworkPart } from "./network.ts";
 import type { Part, Step } from "./part.ts";
 import { SECTIONS, type SectionId } from "./sections.ts";
 import { type SignInNeeds, SignInPart } from "./sign-in.ts";
+import { type SoundNeeds, SoundPart } from "./sound.ts";
 import { TimePart } from "./time.ts";
 import { type VoiceNeeds, VoicePart } from "./voice.ts";
 
 export interface TvSettingsNeeds extends SignInNeeds, Omit<DisplayNeeds, "stores">, Omit<NetworkNeeds, "askText">, Omit<VoiceNeeds, "stores"> {
   stores: Stores;
-  sound: Parameters<typeof soundPart>[0];
+  sound: SoundNeeds;
   region: ConstructorParameters<typeof TimePart>[0]["region"];
   /** A question typed with the TV's keys (prompts.tsx). */
   askText: NetworkNeeds["askText"];
@@ -34,7 +35,7 @@ export class TvSettings {
     const { stores, askText } = needs;
     this.parts = {
       display: new DisplayPart({ ...needs, stores }),
-      sound: soundPart(needs.sound),
+      sound: new SoundPart(needs.sound),
       network: new NetworkPart(needs),
       time: new TimePart({ stores, region: needs.region, askText }),
       voice: new VoicePart({ ...needs, stores }),

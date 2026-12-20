@@ -268,9 +268,11 @@ it while it is lit. The rows the desktop also has are its settings, in the same 
   settings Ask first, use the web No), and Forget what was asked. Yes runs a step with no Allow card, Ask first
   shows the card for it, No refuses it and the agent says so on the band; the web Yes hands the agent its own web
   search and reading. Forgetting empties the assistant's conversation and the words kept of what was asked.
-- **Sound**: where sound plays. **Wallpaper & Look**: the wallpaper, Live or Static, contrast, motion. **Sign-in &
+- **Sound** (D1759): the volume (Left and Right step it a tenth), Dashi's voice (the `speak` set, with its size: Center
+  gets it, Center stops a fetch that goes on from there later, and Center twice removes it), and where sound plays.
+- **Wallpaper & Look**: the wallpaper, Live or Static, contrast, motion. **Sign-in &
   PIN**: automatic sign-in and the PIN. **About**: the version.
-- Not yet (part B): Bluetooth, Home, Updates, the volume, a hidden network, fitting the picture to the
+- Not yet (part B): Bluetooth, Home, Updates, a hidden network, fitting the picture to the
   screen. Those sections say so.
 
 **The house** (D1703, built). `dashi-home` shows a few things from Home Assistant, and works some of them. `/etc/dashi/home.json`, root's alone (mode 0600), says which; restart the

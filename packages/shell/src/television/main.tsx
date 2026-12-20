@@ -30,7 +30,7 @@ import { keepOverlayHostWarm } from "../overlay.tsx";
 import { pinState, sessionUser, signInTool } from "../shared/accounts/index.ts";
 import { dockDefaults, resolvePinned } from "../shared/apps/index.ts";
 import { controlFlags } from "../shared/control-center/index.ts";
-import { SoundStore, soundBackendFor } from "../sound/index.ts";
+import { LevelsStore, SoundStore, shadowLevels, soundBackendFor, wpctlLevels } from "../sound/index.ts";
 import { run } from "../system/index.ts";
 import { setWidgetHub, WidgetHub } from "../widgets/index.ts";
 import { APP_TOUCH_SOCKET, AppTouch } from "./lib/app-touch.ts";
@@ -44,6 +44,7 @@ import { TV_PRINT_STYLE, TvMotion } from "./lib/motion.ts";
 import { askTvText, chooseTvPin, type PromptPlace, tvSheet } from "./lib/prompts.tsx";
 import { tvScaleFor } from "./lib/scale.ts";
 import { TvSettings } from "./lib/settings/model.ts";
+import { SpeechSlot } from "./lib/settings/sound.ts";
 import { preferScreenSound, tvOutputs } from "./lib/sound-out.ts";
 import { Television } from "./lib/television.tsx";
 import { RemoteTouch } from "./lib/touch.ts";
@@ -134,11 +135,18 @@ services.add("sound outputs", () => sound.close());
 // A TV offers the outputs plugged in, and one chosen is heard (D1752); its sound comes out of the TV (D1733).
 const outputs = tvOutputs(sound, wifi.fake ? null : run);
 services.add("sound from the screen", preferScreenSound(outputs));
+// The volume Settings steps, followed through PipeWire; a development run's is only remembered (sound/levels.ts).
+const levels = new LevelsStore(wifi.fake ? shadowLevels(wpctlLevels(run, pipewire)) : wpctlLevels(run, pipewire));
+levels.open();
+services.add("volume", () => levels.close());
+// Dashi's voice's models, once the voice is up.
+const speech = new SpeechSlot();
+services.add("voice's models", () => speech.close());
 // The agent's conversation in memory, ended when what was asked is forgotten; the voice sets it once it is up.
 let forgetAgent = (): void => {};
 const settings = new TvSettings({
   stores: { ...registryStores, settings: settingsStore },
-  sound: outputs,
+  sound: { outputs, levels, speech },
   displays: displays.displays,
   screen: screens,
   flags: controlFlags(),
@@ -229,6 +237,7 @@ void import("./lib/voice/start.ts")
       }),
     });
     forgetAgent = voice.forget;
+    speech.fill(voice.models);
     services.add("voice", voice.stop);
   })
   .catch((error) => console.error("dashi-shell: the TV's voice didn't start:", error));

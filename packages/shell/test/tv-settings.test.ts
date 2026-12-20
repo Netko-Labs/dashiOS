@@ -8,6 +8,7 @@ import { SettingsStore } from "../src/settings-app/index.ts";
 import type { ChangeResult, SignInState } from "../src/shared/accounts/index.ts";
 import { FlagsStore } from "../src/shared/control-center/index.ts";
 import { TvSettings, type TvSettingsNeeds } from "../src/television/lib/settings/model.ts";
+import { SpeechSlot } from "../src/television/lib/settings/sound.ts";
 import { settle } from "./support/time.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "tv-settings-"));
@@ -28,7 +29,11 @@ function tv(options: { signIn?: SignInState | null; answer?: ChangeResult } = {}
   const still = { subscribe: () => () => {} };
   const tvSettings = new TvSettings({
     stores: { settings, flags: new FlagsStore(null) },
-    sound: { ...still, getSnapshot: () => ({ outputs }), choose: async (id: string) => void asked.push(id) },
+    sound: {
+      outputs: { ...still, getSnapshot: () => ({ outputs }), choose: async (id: string) => void asked.push(id) },
+      levels: { ...still, getSnapshot: () => ({ output: null, input: null }), setLevel: async () => {} },
+      speech: new SpeechSlot(),
+    },
     displays: null,
     screen: { ...still, getSnapshot: () => null },
     flags: new FlagsStore(null),

@@ -16002,3 +16002,22 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   scopes still govern it.
 - **Undo** Drop `tvPolicy` from `television/lib/agent/start.ts`, and the
   rows from `settings/voice.ts`.
+
+### D1759. [smart-display] The TV's Sound has the volume and Dashi's voice
+
+- **Date** 2026-12-20, branch `spin/smart-display`.
+- **Choice** Settings › Sound shows the volume of the default output
+  (`LevelsStore` over `wpctl`, followed through PipeWire; a development
+  run's is only remembered), which Left and Right step a tenth at a time;
+  Dashi's voice, dashi-voice's `speak` set, with its size (Center gets it;
+  while it comes, Center stops it and a later Center goes on from what came;
+  once here, the first Center says "Center again removes 335 MB" and the
+  second removes it); and where sound plays. The voice's models reach
+  Settings through a `SpeechSlot` filled once the voice has started, so the
+  TV's start carries no more of it.
+- **Why** The volume is what a remote's person changes most; the voice is a
+  third of a gigabyte, so the person sees its size before getting it and
+  removes it only on purpose.
+- **Cost** Mute isn't a row of its own: the remote's mute key does it.
+- **Undo** `SoundPart` back to the one line it had (`basics.ts` before
+  this).
