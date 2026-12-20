@@ -12,14 +12,16 @@
 import { join } from "node:path";
 import { type BrowserBridge, startBrowserBridge } from "../browser/bridge.ts";
 import { staleExtensionWatch } from "../browser/stale.ts";
+import { type ToastiPlace, toastiPlace, toastiSocket } from "../browser/toasti.ts";
 import type { Compositor, Placing } from "../compositor/index.ts";
 import type { Arrange, Tile } from "../layout.ts";
 import { SHELL_SENDER } from "../notifications/index.ts";
+import { isTelevision } from "../shared/machine/television.ts";
 import { type AloneGate, NOT_ALONE } from "./alone/index.ts";
 import type { Question } from "./confirm.ts";
 import { Grants } from "./consent.ts";
 import type { ToolResult } from "./context.ts";
-import { type Desktop, frontPage, Hands, WorkPlaces } from "./desktop/index.ts";
+import { type Desktop, frontPage, Hands, startToasti, WorkPlaces } from "./desktop/index.ts";
 import { type LocalLink, localSession } from "./lib/server-local.ts";
 import { personRunner } from "./lib/server-person.ts";
 import { sharedSecrets } from "./lib/server-shared.ts";
@@ -110,6 +112,9 @@ export interface AgentsOptions {
   alone?: AloneGate & { screenLocked(): void; stop(): unknown; subscribe?(listener: () => void): () => void };
 }
 
+/** On a TV the browser is Toasti: each agent joins it as Dashi's, through the shell (desktop/toasti.ts, decisions.md D1765). */
+const onTelevision = (): { toasti?: ToastiPlace } => (isTelevision() ? { toasti: toastiPlace(toastiSocket(), startToasti) } : {});
+
 export function startAgents({
   compositor,
   ui,
@@ -136,7 +141,7 @@ export function startAgents({
   const { secrets, mask, close: closeAtspi } = sharedSecrets(compositor, sources, vault);
   // What every tool reaches, an agent's or the person's own run.
   const shared = { compositor, ui, desktop, hands, places, mask, secrets, lock, browser, tile, arrangement };
-  const context = { ...shared, grants, publish, sites, ...(tasks ? { tasks } : {}), ...(alone ? { alone } : {}) };
+  const context = { ...shared, grants, publish, sites, ...onTelevision(), ...(tasks ? { tasks } : {}), ...(alone ? { alone } : {}) };
   const runAsPerson = personRunner({ ...shared, alone: () => alone?.status() ?? NOT_ALONE });
 
   const stopSessions = (stopping: Session[]) => {

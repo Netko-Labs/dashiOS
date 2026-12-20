@@ -9,7 +9,7 @@
 
 import type { RunContext, ToolResult } from "../../context.ts";
 import * as desktop from "../../desktop/index.ts";
-import { browserCall, handOver, listLogins, payCall, signInCall } from "../../desktop/index.ts";
+import { browserCall, handOver, listLogins, payCall, signInCall, type ToastiCall, toastiCall } from "../../desktop/index.ts";
 import type { Call, ToolName } from "../../tools/index.ts";
 import { appHandlers } from "./run-apps.ts";
 import { desktopHandlers } from "./run-desktop.ts";
@@ -20,6 +20,15 @@ import type { Handlers } from "./run-types.ts";
 import { windowTreeCall } from "./run-window-tree.ts";
 import { windowHandlers } from "./run-windows.ts";
 
+/** A website tool: through Toasti on a TV (desktop/toasti.ts), else Dashi's extension in Helium. */
+function web<C extends ToastiCall>(
+  call: C,
+  ctx: RunContext,
+  helium: (call: C, ctx: RunContext) => Promise<ToolResult> | ToolResult,
+): Promise<ToolResult> | ToolResult {
+  return ctx.browser.toasti ? toastiCall(call, ctx) : helium(call, ctx);
+}
+
 /** Signing in and paying, the websites, and the agent's own pointer and keyboard. */
 const personalHandlers = {
   list_logins: listLogins,
@@ -29,24 +38,24 @@ const personalHandlers = {
   hand_over: handOver,
   read_window: windowTreeCall,
   act_on_element: windowTreeCall,
-  open_url: browserCall,
-  read_page: browserCall,
-  click_element: (call, ctx) => (call.window !== null ? windowTreeCall(call, ctx) : browserCall(call, ctx)),
-  fill_element: (call, ctx) => (call.window !== null ? windowTreeCall(call, ctx) : browserCall(call, ctx)),
-  select_option: (call, ctx) => (call.window !== null ? windowTreeCall(call, ctx) : browserCall(call, ctx)),
-  press: browserCall,
-  scroll_page: (call, ctx) => (call.window !== null ? windowTreeCall(call, ctx) : browserCall(call, ctx)),
-  list_tabs: desktop.tabsCall,
-  switch_tab: desktop.tabsCall,
-  close_tab: desktop.tabsCall,
-  reload_tab: desktop.tabsCall,
-  go_back: desktop.tabsCall,
-  go_forward: desktop.tabsCall,
-  wait_for: (call, ctx) => (call.window !== null ? windowTreeCall(call, ctx) : desktop.waitFor(call, ctx)),
-  attach_file: desktop.attachFile,
-  click_in_element: desktop.clickInElement,
-  screenshot_element: desktop.screenshotElement,
-  list_downloads: desktop.listDownloads,
+  open_url: (call, ctx) => web(call, ctx, browserCall),
+  read_page: (call, ctx) => web(call, ctx, browserCall),
+  click_element: (call, ctx) => (call.window !== null ? windowTreeCall(call, ctx) : web(call, ctx, browserCall)),
+  fill_element: (call, ctx) => (call.window !== null ? windowTreeCall(call, ctx) : web(call, ctx, browserCall)),
+  select_option: (call, ctx) => (call.window !== null ? windowTreeCall(call, ctx) : web(call, ctx, browserCall)),
+  press: (call, ctx) => web(call, ctx, browserCall),
+  scroll_page: (call, ctx) => (call.window !== null ? windowTreeCall(call, ctx) : web(call, ctx, browserCall)),
+  list_tabs: (call, ctx) => web(call, ctx, desktop.tabsCall),
+  switch_tab: (call, ctx) => web(call, ctx, desktop.tabsCall),
+  close_tab: (call, ctx) => web(call, ctx, desktop.tabsCall),
+  reload_tab: (call, ctx) => web(call, ctx, desktop.tabsCall),
+  go_back: (call, ctx) => web(call, ctx, desktop.tabsCall),
+  go_forward: (call, ctx) => web(call, ctx, desktop.tabsCall),
+  wait_for: (call, ctx) => (call.window !== null ? windowTreeCall(call, ctx) : web(call, ctx, desktop.waitFor)),
+  attach_file: (call, ctx) => web(call, ctx, desktop.attachFile),
+  click_in_element: (call, ctx) => web(call, ctx, desktop.clickInElement),
+  screenshot_element: (call, ctx) => web(call, ctx, desktop.screenshotElement),
+  list_downloads: (call, ctx) => web(call, ctx, desktop.listDownloads),
   click: desktop.handsCall,
   scroll: desktop.handsCall,
   drag: desktop.handsCall,

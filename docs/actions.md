@@ -575,6 +575,36 @@ Dashi)`. `fill_element` and typed characters (`press`) are refused there.
 When no extension is connected (another browser), these tools say so, and
 the screenshot tools work as before.
 
+**On a TV, Toasti** (decisions.md D1765). A TV's browser is Toasti
+(Netko-Labs/toasti-tv), which serves agents itself: MCP on
+`$XDG_RUNTIME_DIR/toasti/agents.sock`, with tools named and shaped as
+Dashi's. There the website tools go to it, not to an extension:
+
+```txt
+agent ──MCP──> shell ──toasti/agents.sock──> Toasti (one connection, one Space, per agent)
+                (src/browser/toasti.ts, src/agents/desktop/toasti.ts)
+```
+
+- The shell joins as each agent, named after it (`claude-code`; Toasti puts
+  `dashi:` before it), when the agent first uses a website tool; open_url
+  starts Toasti (its entry, `dev.netko.toasti`) when it isn't open, and the
+  connection closes when the agent leaves. Agents in the sandbox never see
+  the socket.
+- Dashi asks, Toasti doesn't: the agent's grant, the site for this agent
+  (the assistant's are allowed for the ask, D260), and the TV's "Use the
+  web" (Settings › Voice & Agent: Yes runs, Ask first shows the Allow card,
+  No refuses; D1758). Toasti knows the shell by the kernel's word (the
+  socket's peer, its command line, outside an agent's scope), gives its
+  connections reading and acting on pages without a sheet of its own, and
+  never DevTools (its decision of 2026-12-20).
+- What differs is carried in `desktop/toasti.ts`: `open_url` with no tab is
+  Toasti's `new_tab`, `wait_for`'s `seconds` is its `timeout`, a tab is
+  always named. A site the agent may not use is named only, its address and
+  title kept back, as with Helium. Not there yet: `attach_file`,
+  `click_in_element`, `screenshot_element`, `list_downloads`, and `wait_for`
+  on anything but text.
+- The desktop is unchanged: Helium and its extension, as above.
+
 ## Native windows
 
 Agents read an app's window as text with numbered elements, as `read_page`

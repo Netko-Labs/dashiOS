@@ -16133,3 +16133,34 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Undo** Remove `fireworks` from `ANSWERER_CHOICES` and `tvAnswerer`
   (`television/lib/agent/start.ts`), and the Agent row's steps; delete the key
   file.
+
+### D1765. [smart-display] On a TV the website tools are Toasti's, through the shell
+
+- **Date** 2026-12-20, branch `spin/smart-display`. The owner: "do we expose
+  the toasti mcp to the system, we should". Toasti, the TV's browser, serves
+  agents itself (MCP on `$XDG_RUNTIME_DIR/toasti/agents.sock`, its
+  `docs/agents.md`), but Dashi's website tools went only to Helium's
+  extension, which a TV hasn't got.
+- **Choice** The shell is Toasti's client, one connection for each of its
+  agents, named after it (`src/browser/toasti.ts`); on a TV
+  (`isTelevision()`) the website tools go there (`agents/desktop/toasti.ts`,
+  routed in `lib/run/run.ts`), after Dashi's own asks: the agent's grant,
+  its site (sites.ts), and the TV's "Use the web" (D1758). Toasti knows the
+  shell by `SO_PEERCRED`, gives those connections pages (read, act) without
+  its own sheet and never DevTools (toasti-tv `0eb0143`, its decision 7:
+  Dashi's consent on Dashi). dashi-mcp doesn't offer Toasti's tools beside
+  its own: they would be a second set with the same names, and the sandbox
+  would need Toasti's socket. The desktop keeps Helium.
+- **Why** Toasti's tools already have Dashi's names and contracts, so the
+  shell carries calls and changes few words; consent stays where the person
+  gives it, once, on Dashi's card. The other way (Toasti answering the
+  extension's 22 methods on `dashi-browser.sock`) is larger and duplicates
+  what Toasti's agents server does.
+- **Cost** Four tools aren't there yet (`attach_file`, `click_in_element`,
+  `screenshot_element`, `list_downloads`), nor `wait_for` on an element,
+  a load or a file; they say so. "Ask first" is a card for each web step,
+  as for every kind. Toasti trusts any process with a shell's command line
+  outside an agent's scope: the person's own programs could pass as Dashi
+  (they could drive Toasti through its CLI anyway).
+- **Undo** Drop `onTelevision()` in `agents/server.ts`: the tools go back to
+  Helium's path, which says no extension is connected.

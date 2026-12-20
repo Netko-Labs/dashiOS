@@ -1,6 +1,7 @@
 /** What running a tool needs, and the shape of what it answers. */
 
 import type { BrowserLink } from "../browser/bridge.ts";
+import type { ToastiLink } from "../browser/toasti.ts";
 import type { Compositor } from "../compositor/index.ts";
 import type { Arrange, Tile } from "../layout.ts";
 import type { AloneStatus } from "./alone/index.ts";
@@ -48,6 +49,8 @@ export interface BrowserRun {
   tab: number | null;
   /** The tabs this agent opened (open_url, a link that opened a tab): list_tabs marks them. Absent: none known. */
   opened?: Set<number>;
+  /** On a TV: this agent's connection to Toasti, which the website tools use instead of an extension; `start` opens Toasti when it isn't (open_url). Else why not. */
+  toasti?: (start: boolean) => Promise<ToastiLink | string>;
 }
 
 export interface ToolResult {

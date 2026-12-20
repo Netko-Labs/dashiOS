@@ -1,6 +1,7 @@
 /** What a connection is given and what it gives back: its context, a launcher run's policy and hooks, and the socket. */
 
 import type { BrowserBridge } from "../../../browser/bridge.ts";
+import type { ToastiPlace } from "../../../browser/toasti.ts";
 import type { Compositor } from "../../../compositor/index.ts";
 import type { Arrange, Tile } from "../../../layout.ts";
 import type { AloneGate } from "../../alone/index.ts";
@@ -35,6 +36,8 @@ export interface SessionContext {
   secrets: SecretsShared;
   /** Dashi's browser extension, when a browser has it (browser/bridge.ts). */
   browser: BrowserBridge;
+  /** On a TV, Toasti, the browser the website tools use there instead (browser/toasti.ts, decisions.md D1765). */
+  toasti?: ToastiPlace;
   /** The websites agents may always use (sites.ts). */
   sites: SiteGrants;
   /** Work alone: what agents use without asking for a set time (alone/). Absent, everything asks. */

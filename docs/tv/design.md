@@ -262,13 +262,14 @@ it while it is lit. The rows the desktop also has are its settings, in the same 
   it names are listed under the field, each with its country, offset and the time there; OK takes the first, Left
   from the keys goes to the list to choose another, D1757), 24-hour time, today. Both system ones ask on the TV's
   polkit prompt. A prompt that takes nothing secret (a city) has no lock over its question.
-- **Voice & Agent** (D1758, D1764): who answers, Claude Code or Fireworks (Left and Right), and whether it can:
+- **Voice & Agent** (D1758, D1764, D1765): who answers, Claude Code or Fireworks (Left and Right), and whether it can:
   Claude Code signed in (and, when it isn't, a row that says how: `ssh` in from a computer and run `claude auth
   login`), Fireworks' key there (and, when it isn't, where it goes), Hold Siri to talk (off, holding Siri does nothing), the language
   (English), what the agent may do, each Yes, Ask first or No (open apps and films Yes, quit apps Ask first, change
   settings Ask first, use the web No), and Forget what was asked. Yes runs a step with no Allow card, Ask first
   shows the card for it, No refuses it and the agent says so on the band; the web Yes hands Claude Code its own web
-  search and reading (Fireworks has only Dashi's tools). Forgetting empties the assistant's conversation and the words kept of what was asked.
+  search and reading (Fireworks has only Dashi's tools), and Yes or Ask first lets either use Toasti through
+  Dashi's website tools (D1765). Forgetting empties the assistant's conversation and the words kept of what was asked.
 - **Sound** (D1759): the volume (Left and Right step it a tenth), Dashi's voice (the `speak` set, with its size: Center
   gets it, Center stops a fetch that goes on from there later, and Center twice removes it), and where sound plays.
 - **Bluetooth** (D1760): the radio, the Siri Remote with its battery, the person's devices (Left and Right go

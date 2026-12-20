@@ -94,7 +94,7 @@ export class Session {
       // The sites the person picked for Work alone, while it runs.
       (site) => ctx.alone?.site(site) === true,
     );
-    this.browser = new SessionBrowser(ctx.browser, this.sites);
+    this.browser = new SessionBrowser(ctx.browser, this.sites, ctx.toasti && { place: ctx.toasti, agent: () => this.peer.name });
     this.watch = new SessionWatch(
       () => this.published(),
       () => this.closed,
@@ -283,6 +283,7 @@ export class Session {
     if (this.called) this.log(null, why);
     // What it was doing stops (nothing more is typed), and its sheets, and a "Your turn" it left up, come down.
     this.calls.stop();
+    this.browser.close();
     // A Space it added for itself goes with it, once nothing is left there.
     void this.elsewhere.leave();
     this.ctx.ui.dismiss(this.id);

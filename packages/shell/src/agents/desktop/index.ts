@@ -37,6 +37,7 @@ export { getSoftware, listInstalledSoftware, listSoftwareUpdates, requestInstall
 export { listSpaces, moveWindowToSpace, switchSpace } from "./spaces.ts";
 export { tabsCall } from "./tabs.ts";
 export { notifyPerson, type SpokenLines, Teller, type Told, tellPerson } from "./tell.ts";
+export { startToasti, type ToastiCall, toastiCall } from "./toasti.ts";
 export { attachFile, listDownloads } from "./transfer.ts";
 export type { ClipboardCopy, Desktop } from "./types.ts";
 export { waitAnswer, waitFor } from "./wait.ts";

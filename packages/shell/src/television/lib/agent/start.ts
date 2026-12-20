@@ -55,7 +55,7 @@ const hasFireworksKey = (): boolean => {
 
 /** What the agent is told of where it is, first, with every ask. */
 export const TV_DEVICE =
-  "This computer is a TV, worked with a remote from across the room. An app fills the screen: there are no windows to arrange, no Dock, menu bar or Desktops. Helium and the website tools aren't on it; Toasti is the browser. Keep answers short: they are shown on the TV and said aloud.";
+  "This computer is a TV, worked with a remote from across the room. An app fills the screen: there are no windows to arrange, no Dock, menu bar or Desktops. Its browser is Toasti, not Helium: the website tools (open_url, read_page, click_element, list_tabs…) work in it, in tabs of your own. Keep answers short: they are shown on the TV and said aloud.";
 
 /** Said too when the person lets the agent use the web (Settings › Voice & Agent): its own search answers. */
 export const TV_WEB =
