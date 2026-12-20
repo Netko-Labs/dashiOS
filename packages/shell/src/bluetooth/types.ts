@@ -7,7 +7,8 @@
  */
 
 /** What a device is, as far as its icon goes. */
-export type DeviceKind = "headphones" | "speaker" | "mouse" | "keyboard" | "phone" | "generic";
+/** `remote`: a Siri Remote dashi-remote reads (its Modalias); `controller`: a game controller. */
+export type DeviceKind = "headphones" | "speaker" | "mouse" | "keyboard" | "phone" | "controller" | "remote" | "generic";
 
 /** One device, as the backend read it. */
 export interface RawDevice {

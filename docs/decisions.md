@@ -16021,3 +16021,26 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** Mute isn't a row of its own: the remote's mute key does it.
 - **Undo** `SoundPart` back to the one line it had (`basics.ts` before
   this).
+
+### D1760. [smart-display] The TV's Bluetooth never leaves the person without the remote
+
+- **Date** 2026-12-20, branch `spin/smart-display`.
+- **Choice** Settings › Bluetooth runs the desktop's `BluetoothStore` (the
+  TV's shell is now the pairing agent too). A Siri Remote is its own kind,
+  `remote`, by BlueZ's Modalias (the models `dashi-remote` reads), and a game
+  controller is `controller` (`input-gaming`). The radio's switch tells, and
+  doesn't act, while a remote is connected; a remote is forgotten only while
+  another remote is connected, on a second Center. A device of the person's
+  steps Connected, Not connected, Forget with Left and Right, the second
+  Right forgetting. "Look for devices" searches for a minute (the desktop's
+  `open`); opening Settings only reads. Pairing's questions: a code to
+  compare or a yes are lines with Stop pairing beside them; a code to type
+  here is the TV's keys.
+- **Why** The remote is the TV's only keys for most people: turning the
+  radio off, or forgetting the remote in hand, would leave them with no way
+  back but a keyboard. A new remote pairs from its own buttons, so it needs
+  nothing here.
+- **Cost** Re-pairing the one remote there is isn't offered from the TV:
+  it takes a second remote, or a keyboard and `bluetoothctl`.
+- **Undo** Drop the `bluetooth` part from `settings/model.ts` and the empty
+  section comes back.

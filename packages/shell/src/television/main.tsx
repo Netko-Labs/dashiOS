@@ -12,6 +12,7 @@ import { hostname } from "node:os";
 import { join } from "node:path";
 import { connectHome } from "@dashi/home";
 import { AppCatalog } from "../app-catalog.ts";
+import { BluetoothStore } from "../bluetooth/index.ts";
 // The boot files themselves: their index would load the whole desktop (docs/conventions.md, "Imports between modules").
 import { startScreens } from "../boot/displays.ts";
 import { startHolds } from "../boot/holds.ts";
@@ -79,7 +80,7 @@ await screens.start();
 services.add("main screen", () => screens.close());
 const screen = (): TvScreen => screens.getSnapshot() ?? ANY_SCREEN;
 
-const { wifi, developmentRun } = chooseRadios();
+const { wifi, developmentRun, bluetooth } = chooseRadios();
 const { pipewire, system, wifiStore } = startSystemStores(compositor, wifi, look, services);
 const promptPlace = (): PromptPlace => ({ screen: screen() });
 const home = connectHome();
@@ -139,6 +140,13 @@ services.add("sound from the screen", preferScreenSound(outputs));
 const levels = new LevelsStore(wifi.fake ? shadowLevels(wpctlLevels(run, pipewire)) : wpctlLevels(run, pipewire));
 levels.open();
 services.add("volume", () => levels.close());
+// Bluetooth's devices, and the pairing agent's questions, for Settings.
+const bluetoothStore = new BluetoothStore(bluetooth.backend);
+bluetooth.backend.setPairingHandler(bluetoothStore);
+services.add("bluetooth", () => {
+  bluetoothStore.close();
+  bluetooth.backend.close();
+});
 // Dashi's voice's models, once the voice is up.
 const speech = new SpeechSlot();
 services.add("voice's models", () => speech.close());
@@ -147,6 +155,7 @@ let forgetAgent = (): void => {};
 const settings = new TvSettings({
   stores: { ...registryStores, settings: settingsStore },
   sound: { outputs, levels, speech },
+  bluetooth: { bluetooth: bluetoothStore, power: (on) => bluetooth.backend.setPower(on) },
   displays: displays.displays,
   screen: screens,
   flags: controlFlags(),

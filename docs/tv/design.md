@@ -270,9 +270,15 @@ it while it is lit. The rows the desktop also has are its settings, in the same 
   search and reading. Forgetting empties the assistant's conversation and the words kept of what was asked.
 - **Sound** (D1759): the volume (Left and Right step it a tenth), Dashi's voice (the `speak` set, with its size: Center
   gets it, Center stops a fetch that goes on from there later, and Center twice removes it), and where sound plays.
+- **Bluetooth** (D1760): the radio, the Siri Remote with its battery, the person's devices (Left and Right go
+  Connected, Not connected, Forget, and a second Right forgets), Look for devices, and those in range (Center pairs
+  one). A pairing's question is a line (a code to compare, a code to type on the device) or the TV's keys (a code to
+  type here). Nothing leaves the person without the remote they hold: the radio doesn't turn off while the remote is
+  connected, and a remote is forgotten only while another is connected, on a second Center; a new one pairs from its
+  own Back and Volume Up. A Siri Remote is known by BlueZ's Modalias, as dashi-remote knows it.
 - **Wallpaper & Look**: the wallpaper, Live or Static, contrast, motion. **Sign-in &
   PIN**: automatic sign-in and the PIN. **About**: the version.
-- Not yet (part B): Bluetooth, Home, Updates, a hidden network, fitting the picture to the
+- Not yet (part B): Home, Updates, a hidden network, fitting the picture to the
   screen. Those sections say so.
 
 **The house** (D1703, built). `dashi-home` shows a few things from Home Assistant, and works some of them. `/etc/dashi/home.json`, root's alone (mode 0600), says which; restart the

@@ -34,6 +34,14 @@ function tv(options: { signIn?: SignInState | null; answer?: ChangeResult } = {}
       levels: { ...still, getSnapshot: () => ({ output: null, input: null }), setLevel: async () => {} },
       speech: new SpeechSlot(),
     },
+    bluetooth: {
+      bluetooth: {
+        ...still,
+        getSnapshot: () => ({ available: false, powered: false, mine: [], nearby: [], busy: {}, failure: null, prompt: null }),
+        refresh: async () => {},
+      },
+      power: async () => {},
+    },
     displays: null,
     screen: { ...still, getSnapshot: () => null },
     flags: new FlagsStore(null),
@@ -75,8 +83,8 @@ test("every section is listed, in the mockup's order, and those still to come sa
     "updates",
     "about",
   ]);
-  expect(section("bluetooth")?.lines).toEqual([]);
-  expect(section("bluetooth")?.empty).toBeDefined();
+  expect(section("home")?.lines).toEqual([]);
+  expect(section("home")?.empty).toBeDefined();
   expect(section("look")?.lines.map((line) => line.id)).toContain("wallpaper");
   expect(section("display")?.lines.map((line) => line.id)).toEqual(["night", "accessibility/text-size", "battery/turn-display-off"]);
 });

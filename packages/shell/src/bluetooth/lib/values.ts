@@ -34,8 +34,12 @@ export const isPin = (value: string): boolean => /^[\x20-\x7e]{1,16}$/.test(valu
 /** The adapter a device path belongs to. */
 export const adapterOf = (devicePath: string): string => devicePath.slice(0, devicePath.lastIndexOf("/"));
 
-/** The freedesktop icon name BlueZ derives from the device class or appearance, as a kind of device. */
-export function kindOf(icon: string | null): DeviceKind {
+/** The Siri Remotes dashi-remote reads, by BlueZ's Modalias (crates/dashi-remote/src/bluez.rs, MODELS). */
+const SIRI_REMOTES = ["bluetooth:v004Cp0314", "bluetooth:v004Cp0315"];
+
+/** The freedesktop icon name BlueZ derives from the device class or appearance, as a kind of device; a Siri Remote by its Modalias. */
+export function kindOf(icon: string | null, modalias: string | null = null): DeviceKind {
+  if (modalias !== null && SIRI_REMOTES.some((model) => modalias.startsWith(model))) return "remote";
   switch (icon) {
     case "audio-headset":
     case "audio-headphones":
@@ -49,6 +53,8 @@ export function kindOf(icon: string | null): DeviceKind {
       return "keyboard";
     case "phone":
       return "phone";
+    case "input-gaming":
+      return "controller";
     default:
       return "generic";
   }
@@ -89,18 +95,19 @@ export function parseDevice(path: string, properties: ReadonlyMap<string, unknow
   const name = optional(properties, "Name", isString);
   const alias = optional(properties, "Alias", isString);
   const icon = optional(properties, "Icon", isString);
+  const modalias = optional(properties, "Modalias", isString);
   const rssi = properties.get("RSSI");
   if (typeof address !== "string" || !ADDRESS.test(address)) return null;
   if (typeof paired !== "boolean" || typeof connected !== "boolean") return null;
   if (adapter !== adapterOf(path)) return null;
-  if (name === undefined || alias === undefined || icon === undefined) return null;
+  if (name === undefined || alias === undefined || icon === undefined || modalias === undefined) return null;
   if (rssi !== undefined && (typeof rssi !== "number" || !Number.isInteger(rssi))) return null;
   return {
     path,
     address: address.toUpperCase(),
     name: name === null ? null : cleanName(name) || null,
     alias: alias === null ? null : cleanName(alias) || null,
-    kind: kindOf(icon),
+    kind: kindOf(icon, modalias),
     paired,
     connected,
     // BlueZ reports -127 to 20; the ends are "unknown", not a signal.
