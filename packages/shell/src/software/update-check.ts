@@ -203,6 +203,12 @@ export class UpdateCheck {
     this.stopEvents();
   }
 
+  /** When it last looked, and what waited then (a TV's Settings › Updates). */
+  get last(): { checkedAt: number | null; apps: number; system: number } {
+    const told = toldParts(this.state.told);
+    return { checkedAt: this.state.checkedAt, apps: told.apps.length, system: told.system };
+  }
+
   /** Looks now (when it may), tells what is new, and writes it down. */
   async look(): Promise<void> {
     if (this.options.canLook && !this.options.canLook()) return this.schedule(RETRY_MS);

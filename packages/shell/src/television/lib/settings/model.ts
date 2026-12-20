@@ -16,6 +16,7 @@ import { SECTIONS, type SectionId } from "./sections.ts";
 import { type SignInNeeds, SignInPart } from "./sign-in.ts";
 import { type SoundNeeds, SoundPart } from "./sound.ts";
 import { TimePart } from "./time.ts";
+import { type UpdatesNeeds, UpdatesPart } from "./updates.ts";
 import { type VoiceNeeds, VoicePart } from "./voice.ts";
 
 export interface TvSettingsNeeds extends SignInNeeds, Omit<DisplayNeeds, "stores">, Omit<NetworkNeeds, "askText">, Omit<VoiceNeeds, "stores"> {
@@ -23,6 +24,7 @@ export interface TvSettingsNeeds extends SignInNeeds, Omit<DisplayNeeds, "stores
   sound: SoundNeeds;
   bluetooth: Omit<BluetoothNeeds, "askText">;
   home: Omit<HomeNeeds, "askText">;
+  updates: UpdatesNeeds;
   region: ConstructorParameters<typeof TimePart>[0]["region"];
   /** A question typed with the TV's keys (prompts.tsx). */
   askText: NetworkNeeds["askText"];
@@ -47,6 +49,7 @@ export class TvSettings {
       home: new HomePart({ ...needs.home, askText }),
       look: lookPart(stores),
       signin: new SignInPart(needs),
+      updates: new UpdatesPart(needs.updates),
       about: aboutPart(needs.version),
     };
     this.stops = Object.values(this.parts).map((part) => part.subscribe(() => this.publish()));

@@ -281,9 +281,11 @@ it while it is lit. The rows the desktop also has are its settings, in the same 
   `dashi-home-configure` writes `/etc/dashi/home.json` as root through polkit (`dev.dashi.home.policy`: reading
   what it says without the token is anyone's at the screen; changing it or listing the house takes an
   administrator, so the TV's PIN prompt), then restarts `dashi-home`.
+- **Updates** (D1762): what the desktop's look for updates last found and how long ago, and Look now; nothing is
+  installed. The TV keeps the same record as the desktop, and doesn't look by itself.
 - **Wallpaper & Look**: the wallpaper, Live or Static, contrast, motion. **Sign-in &
   PIN**: automatic sign-in and the PIN. **About**: the version.
-- Not yet (part B): Updates, a hidden network, fitting the picture to the
+- Not yet: a hidden network, fitting the picture to the
   screen. Those sections say so.
 
 **The house** (D1703, built). `dashi-home` shows a few things from Home Assistant, and works some of them. `/etc/dashi/home.json`, root's alone (mode 0600), says which (Settings › Home writes it; by hand, restart the

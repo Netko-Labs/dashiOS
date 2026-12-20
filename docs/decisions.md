@@ -16067,3 +16067,17 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   moment; a tile's `control` is still the file's alone.
 - **Undo** Remove the helper and its policy from dashi-tv, and the part
   from `settings/model.ts`.
+
+### D1762. [smart-display] The TV's Updates say what waits, and look only when asked
+
+- **Date** 2026-12-20, branch `spin/smart-display`. The owner chose status
+  and Look now only.
+- **Choice** Settings › Updates reads the desktop's `UpdateCheck` record
+  (`software-check.json`, its new `last`): what waited at the last look and
+  how long ago. Look now is the check's `recount`: it asks flatpak and
+  PackageKit, tells nothing in a notification, and installs nothing. The TV
+  doesn't start the daily look.
+- **Why** A TV has no Packages to open from a notification; what to install
+  is a computer's business.
+- **Cost** A TV only learns of updates when someone looks.
+- **Undo** `check.start()` in the TV's main runs the daily look.

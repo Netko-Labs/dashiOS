@@ -42,6 +42,7 @@ function tv(options: { signIn?: SignInState | null; answer?: ChangeResult } = {}
       },
       power: async () => {},
     },
+    updates: { check: { last: { checkedAt: null, apps: 0, system: 0 }, recount: async () => {} } },
     home: {
       tool: { status: async () => null, set: async () => ({ ok: true }), entities: async () => [] },
       home: { ...still, get: () => ({ online: false, tiles: [] }) },
@@ -87,8 +88,6 @@ test("every section is listed, in the mockup's order, and those still to come sa
     "updates",
     "about",
   ]);
-  expect(section("updates")?.lines).toEqual([]);
-  expect(section("updates")?.empty).toBeDefined();
   expect(section("look")?.lines.map((line) => line.id)).toContain("wallpaper");
   expect(section("display")?.lines.map((line) => line.id)).toEqual(["night", "accessibility/text-size", "battery/turn-display-off"]);
 });

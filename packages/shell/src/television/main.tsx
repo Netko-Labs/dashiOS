@@ -31,6 +31,8 @@ import { keepOverlayHostWarm } from "../overlay.tsx";
 import { pinState, sessionUser, signInTool, spawnTool } from "../shared/accounts/index.ts";
 import { dockDefaults, resolvePinned } from "../shared/apps/index.ts";
 import { controlFlags } from "../shared/control-center/index.ts";
+import { Software, standIn } from "../shared/software/index.ts";
+import { checkPath, UpdateCheck } from "../software/index.ts";
 import { LevelsStore, SoundStore, shadowLevels, soundBackendFor, wpctlLevels } from "../sound/index.ts";
 import { run } from "../system/index.ts";
 import { setWidgetHub, WidgetHub } from "../widgets/index.ts";
@@ -158,6 +160,10 @@ const settings = new TvSettings({
   sound: { outputs, levels, speech },
   bluetooth: { bluetooth: bluetoothStore, power: (on) => bluetooth.backend.setPower(on) },
   home: { tool: homeTool(spawnTool), home },
+  // The desktop's look for updates and its record; a TV looks only when asked (Settings › Updates), and installs nothing.
+  updates: {
+    check: new UpdateCheck({ software: new Software(standIn() ?? {}), notifications: notices, open: () => {}, statePath: developmentRun ? null : checkPath() }),
+  },
   displays: displays.displays,
   screen: screens,
   flags: controlFlags(),

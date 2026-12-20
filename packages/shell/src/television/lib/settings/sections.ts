@@ -11,8 +11,6 @@ export type SectionId = "display" | "sound" | "network" | "bluetooth" | "time" |
 
 export type SectionLook = Omit<TvSettingsSection, "lines">;
 
-const LATER = "Coming to the TV soon";
-
 export const SECTIONS: readonly (SectionLook & { id: SectionId })[] = [
   { id: "display", title: "Display", glyph: DISPLAY, colour: "blue" },
   { id: "sound", title: "Sound", glyph: VOLUME, colour: "pink" },
@@ -23,6 +21,6 @@ export const SECTIONS: readonly (SectionLook & { id: SectionId })[] = [
   { id: "home", title: "Home", glyph: glyphs.HOUSE, colour: "green" },
   { id: "look", title: "Wallpaper & Look", glyph: IMAGE, colour: "teal" },
   { id: "signin", title: "Sign-in & PIN", glyph: LOCK, colour: "overlay", empty: "Signing in is set on this computer's login screen" },
-  { id: "updates", title: "Updates", glyph: HISTORY, colour: "sky", empty: LATER },
+  { id: "updates", title: "Updates", glyph: HISTORY, colour: "sky" },
   { id: "about", title: "About", glyph: INFO, colour: "overlay" },
 ];
