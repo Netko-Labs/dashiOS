@@ -8,7 +8,7 @@ import type { TvSetting } from "@dashi/ui/tv";
 import { describeFailure, type RegionStore, searchZones, type Zone } from "../../../region/index.ts";
 import { clockPrefsFrom, usesHour24 } from "../../../shared/time/index.ts";
 import type { Stores } from "./basics.ts";
-import type { AskText } from "./network.ts";
+import type { AskText, TextMatch } from "./network.ts";
 import { followAll, onOff, type Part, Said } from "./part.ts";
 
 export interface TimeNeeds {
@@ -31,14 +31,22 @@ const describeOffset = (zone: Zone): string => {
 };
 const placeOf = (zone: Zone): string => (zone.country ? `${zone.city}, ${zone.country}` : zone.city);
 
-/** What the hint says as a city is typed: the one OK takes, and the next few. */
+/** What the hint says as a city is typed: the one OK takes; the others are listed under it (zoneMatches). */
 export function zoneHint(zones: readonly Zone[], typed: string): string {
   if (typed.trim() === "") return "Type a city, then OK";
-  const [first, ...more] = searchZones(zones, typed);
-  if (!first) return "No city by that name";
-  const also = more.slice(0, HINTED - 1).map((zone) => zone.city);
-  return `OK sets ${placeOf(first)} (${describeOffset(first)})${also.length > 0 ? `; also ${also.join(", ")}` : ""}`;
+  const [first] = searchZones(zones, typed);
+  return first ? `OK sets ${placeOf(first)} · Left chooses another` : "No city by that name";
 }
+
+/** The cities typed so far names, each with its country, its offset and the time there: "GMT−5 · 11:24 PM". */
+export function zoneMatches(zones: readonly Zone[], typed: string, now: Date): TextMatch[] {
+  if (typed.trim() === "") return [];
+  return searchZones(zones, typed)
+    .slice(0, HINTED)
+    .map((zone) => ({ title: zone.city, detail: zone.country, trailing: `${describeOffset(zone)} · ${timeIn(zone.id, now)}` }));
+}
+
+const timeIn = (zone: string, now: Date): string => now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: zone });
 
 export class TimePart implements Part {
   private readonly said = new Said();
@@ -80,13 +88,20 @@ export class TimePart implements Part {
       placeholder: "A city",
       secure: false,
       hint: (typed) => zoneHint(zones(), typed),
-      answer: (typed) => {
-        const [zone] = searchZones(zones(), typed);
-        if (!zone) return typed.trim() === "" ? "Type a city first" : "No city by that name";
-        this.write("zone", this.needs.region.setTimezone(zone.id));
-        return null;
+      answer: (typed) => this.chooseZone(zones(), typed, 0),
+      matches: {
+        list: (typed) => zoneMatches(zones(), typed, this.needs.now?.() ?? new Date()),
+        choose: (index, typed) => this.chooseZone(zones(), typed, index),
       },
     });
+  }
+
+  /** The `index`th city the words name becomes the zone; words say why not. */
+  private chooseZone(zones: readonly Zone[], typed: string, index: number): string | null {
+    const zone = searchZones(zones, typed)[index];
+    if (!zone) return typed.trim() === "" ? "Type a city first" : "No city by that name";
+    this.write("zone", this.needs.region.setTimezone(zone.id));
+    return null;
   }
 
   /** A system change: it may ask for the password first. */

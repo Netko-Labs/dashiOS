@@ -10,7 +10,7 @@ import { FlagsStore } from "../src/shared/control-center/index.ts";
 import { keepStep } from "../src/television/lib/keep.tsx";
 import { DisplayPart, NIGHT_SCHEDULE, screenSizes } from "../src/television/lib/settings/display.ts";
 import { NetworkPart, type TextAsk } from "../src/television/lib/settings/network.ts";
-import { TimePart, zoneHint } from "../src/television/lib/settings/time.ts";
+import { TimePart, zoneHint, zoneMatches } from "../src/television/lib/settings/time.ts";
 import type { WifiNetwork } from "../src/wifi/index.ts";
 import { settle } from "./support/time.ts";
 
@@ -149,7 +149,11 @@ const ZONES = [BOGOTA, { id: "Asia/Jakarta", area: "Asia", city: "Bogor", countr
 test("a time zone is found by typing a city, and asks timedated", async () => {
   expect(zoneHint(ZONES, "")).toBe("Type a city, then OK");
   expect(zoneHint(ZONES, "zzz")).toBe("No city by that name");
-  expect(zoneHint(ZONES, "Bog")).toBe("OK sets Bogor, Indonesia (GMT+7); also Bogotá");
+  expect(zoneHint(ZONES, "Bog")).toBe("OK sets Bogor, Indonesia · Left chooses another");
+  expect(zoneMatches(ZONES, "Bog", new Date("2026-12-19T15:00:00Z"))).toEqual([
+    { title: "Bogor", detail: "Indonesia", trailing: "GMT+7 · 10:00 PM" },
+    { title: "Bogotá", detail: "Colombia", trailing: "GMT−5 · 10:00 AM" },
+  ]);
   const set: string[] = [];
   const asks: TextAsk[] = [];
   const part = new TimePart({
@@ -170,10 +174,12 @@ test("a time zone is found by typing a city, and asks timedated", async () => {
   expect([words("ntp"), words("zone"), words("today")]).toEqual(["On", "Bogotá (GMT−5)", "Saturday, December 19"]);
   part.step("zone");
   expect(asks[0]?.answer("bogot")).toBeNull();
+  // The second city the words name, chosen from the list.
+  expect(asks[0]?.matches?.choose(1, "Bog")).toBeNull();
   part.step("ntp");
   expect(words("ntp")).toBe("Waiting for the password");
   await settle();
-  expect(set).toEqual(["America/Bogota"]);
+  expect(set).toEqual(["America/Bogota", "America/Bogota"]);
   expect(words("ntp")).toContain("Not changed");
 });
 

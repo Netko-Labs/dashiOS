@@ -18,6 +18,8 @@ import { useTv } from "./unit.tsx";
 export interface EntryPanelProps {
   /** Over the field: a face, or an icon and a question. */
   head: ReactNode;
+  /** Under the hint: what is typed matches (matches.tsx). */
+  below?: ReactNode;
   entry: EntryState;
   ways: Ways;
   value: string;
@@ -46,6 +48,7 @@ export function EntryPanel(props: EntryPanelProps): ReactNode {
         {head}
         <TvField value={value} placeholder={byPin ? "PIN" : props.placeholder} secure={byPin || props.secure} wrong={error} colors={colors} />
         <Hint words={hint} error={error} colors={colors} />
+        {props.below}
       </View>
       {entry.by === "pin" ? (
         <View style={{ width: 10 * tv.key.width + 9 * tv.key.gap, alignItems: "center" }}>

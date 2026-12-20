@@ -247,8 +247,9 @@ shell which shows ("The remote", D1724), and the pointer comes and goes with it.
 & Time, Voice & Agent, Home, Wallpaper & Look, Sign-in & PIN, Updates, About), the lit one's rows on the right, six at
 a time, scrolling. Up and Down choose a section; Right (or Center) goes into it; there Up and Down choose a row, Left
 and Right change it in place, Center opens a row that opens (a network, the time zone), and Back (or Left on a row
-that doesn't change) goes back to the sections, then home. A row with a few choices shows them as steps under it
-while it is lit. The rows the desktop also has are its settings, in the same file.
+that doesn't change) goes back to the sections, then home. The ring passes over a row that only tells (a cable's
+address, today's date), and the foot says what the lit row does. A row with a few choices shows them as steps under
+it while it is lit. The rows the desktop also has are its settings, in the same file.
 
 - **Display**: Screen size (Larger, Default, Smaller, Smallest: the screen's scale, one up from the TV's own, about
   720 points tall, and one and two down; kept per monitor as the desktop keeps a chosen scale, and the home lays
@@ -257,8 +258,10 @@ while it is lit. The rows the desktop also has are its settings, in the same fil
   to 7 AM), text size, when the screen turns off.
 - **Network**: each cable and its address, Wi-Fi on or off, the network in use and those in range; Center joins one,
   asking for its password with the TV's keys when it takes one. The password goes to NetworkManager only.
-- **Date & Time**: setting the clock from the network, the time zone (typed as a city with the TV's keys; OK takes
-  the first match the hint names), 24-hour time, today. Both system ones ask on the TV's polkit prompt.
+- **Date & Time**: setting the clock from the network, the time zone (typed as a city with the TV's keys; the cities
+  it names are listed under the field, each with its country, offset and the time there; OK takes the first, Left
+  from the keys goes to the list to choose another, D1757), 24-hour time, today. Both system ones ask on the TV's
+  polkit prompt. A prompt that takes nothing secret (a city) has no lock over its question.
 - **Sound**: where sound plays. **Wallpaper & Look**: the wallpaper, Live or Static, contrast, motion. **Sign-in &
   PIN**: automatic sign-in and the PIN. **About**: the version.
 - Not yet (part B): Bluetooth, Voice & Agent, Home, Updates, the volume, a hidden network, fitting the picture to the

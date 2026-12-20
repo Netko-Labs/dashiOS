@@ -167,6 +167,8 @@ export interface TvPromptProps {
   error: boolean;
   /** Being checked: the keys wait. */
   busy: boolean;
+  /** What is typed matches (a city), under the field; Left from the keys goes to them (lib/matches.tsx). */
+  matches?: { items: readonly { title: string; detail: string; trailing: string }[]; onChoose: (index: number) => void } | undefined;
 }
 
 /** A tile of an app's grid: a picture `size` points square (an icon, a photo), and its name under it. */

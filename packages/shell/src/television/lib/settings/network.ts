@@ -21,6 +21,14 @@ export interface TextAsk {
   hint: (typed: string) => string;
   /** The answer typed: null puts the question away, words keep it up and say why. */
   answer: (typed: string) => string | null;
+  /** What is typed matches, listed under the field; choosing one answers as `answer` does. */
+  matches?: { list: (typed: string) => readonly TextMatch[]; choose: (index: number, typed: string) => string | null };
+}
+
+export interface TextMatch {
+  title: string;
+  detail: string;
+  trailing: string;
 }
 
 export interface NetworkNeeds {

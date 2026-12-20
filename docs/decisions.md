@@ -15953,3 +15953,26 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   whose city sorts behind another (Bogor before Bogotá) types more of it.
 - **Undo** Give `TvHome` a flat `TvSetting[]` again and restore
   `television/lib/settings.ts` from before this entry's commit.
+
+### D1757. [smart-display] The TV's Settings pass over what only tells, and a city is chosen from a list
+
+- **Date** 2026-12-20, branch `spin/smart-display`. Part A's pictures: the
+  ring stopped on rows that do nothing (a cable, today), the foot said
+  "Center opens it" on every row, the time zone took the first city the hint
+  named (Bogor before Bogotá), and a city's prompt wore a lock.
+- **Choice** `settingsKey` moves the ring only between rows that act
+  (`actingLine`), and goes into no section whose rows only tell; the foot
+  says what the lit row does (`footFor`). A prompt can list what is typed
+  matches under its field (`TvPromptProps.matches`, `lib/matches.tsx`): Left
+  from the keys' first column goes to the list, Up and Down choose, Center
+  takes one, Right or Back go back to the keys; the time zone lists three
+  cities with their country, offset and time there. The lock over a
+  prompt's question is drawn only when what it takes is secret. This
+  replaces D1756's "OK takes the first".
+- **Why** The approved mockup listed the cities; a ring that stops on a row
+  it can't change reads as broken.
+- **Cost** A row that only tells can't be reached with the ring, so a long
+  one (an address) can't be scrolled to by itself; it shows with its
+  neighbours.
+- **Undo** `actingLine` returning `from`; drop `matches` from the time
+  zone's ask.

@@ -7,7 +7,7 @@
 import { Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { type LoginColors, OPACITY, useType, WEIGHT } from "../../theme/index.ts";
-import type { TvSettingsSection } from "../types.ts";
+import type { TvSetting, TvSettingsSection } from "../types.ts";
 import { TV, windowStart } from "./measures.ts";
 import { SectionLine, SettingLine } from "./setting-line.tsx";
 import type { SettingsAt } from "./settings-scenes.ts";
@@ -22,10 +22,16 @@ export interface SettingsProps {
   onLine: (section: number, line: number) => void;
 }
 
-const FOOT = {
-  sections: "Up and Down choose a section · Right goes into it",
-  lines: "Left and Right change it · Center opens it · Back goes to the sections",
-} as const;
+const FOOT_SECTIONS = "Up and Down choose a section · Right goes into it";
+const FOOT_BACK = "Back goes to the sections";
+
+/** What the foot says the line with the ring does: only what it does. */
+export function footFor(line: TvSetting | undefined): string {
+  if (!line?.acts) return FOOT_BACK;
+  if (line.opens) return `Center opens it · ${FOOT_BACK}`;
+  if (line.asks) return `Center changes it · ${FOOT_BACK}`;
+  return `Left and Right change it · ${FOOT_BACK}`;
+}
 
 export function Settings({ sections, at, time, colors, onSection, onLine }: SettingsProps): ReactNode {
   const type = useType();
@@ -56,7 +62,9 @@ export function Settings({ sections, at, time, colors, onSection, onLine }: Sett
         </View>
         {shown ? <Lines section={shown} index={at.section} at={at} colors={colors} onLine={onLine} /> : null}
       </View>
-      <Text style={{ fontSize: type.caption.size, lineHeight: type.caption.line, color: colors.muted }}>{at.inLines ? FOOT.lines : FOOT.sections}</Text>
+      <Text style={{ fontSize: type.caption.size, lineHeight: type.caption.line, color: colors.muted }}>
+        {at.inLines ? footFor(shown?.lines[at.line]) : FOOT_SECTIONS}
+      </Text>
     </View>
   );
 }

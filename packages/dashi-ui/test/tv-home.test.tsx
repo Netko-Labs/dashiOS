@@ -139,16 +139,16 @@ test("the settings are sections, then their lines: Right goes in, Left and Right
   const { root, press, shows } = remote({ home: { tiles: [], onAct: () => {} } });
   await press("down", "enter");
   expect([shows("tv-settings"), shows("tv-lines-first"), shows("tv-setting-set11")]).toEqual([true, true, false]);
-  // Into the first section; the second line only tells.
+  // Into the first section; the second line only tells, so Down passes over it (D1757).
   await press("right", "right", "left", "down", "right", "down", "enter");
-  expect(seen).toEqual(["set0 1", "set0 -1", "set2 1"]);
+  expect(seen).toEqual(["set0 1", "set0 -1", "set2 1", "set3 1"]);
   await press(...Array.from({ length: 20 }, () => "down"));
   expect(shows("tv-setting-set11")).toBe(true);
   // Back to the sections; an empty one can't be gone into; a line that opens isn't stepped back by Left, which leaves it.
   await press("escape", "down", "right");
   expect(shows("tv-lines-empty")).toBe(true);
   await press("down", "right", "right", "left", "right", "enter");
-  expect(seen.slice(3)).toEqual(["zone 1", "zone 1"]);
+  expect(seen.slice(4)).toEqual(["zone 1", "zone 1"]);
   await press("escape", "escape");
   expect([shows("tv-settings"), shows("tv-board")]).toEqual([false, true]);
   // The ring is back on Settings.

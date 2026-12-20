@@ -122,6 +122,16 @@ export function TvAskText({ screen, ask, onDone }: PromptPlace & { ask: TextAsk;
       hint={() => problem ?? ask.hint(typed)}
       error={problem !== null}
       busy={false}
+      matches={
+        ask.matches && {
+          items: ask.matches.list(typed),
+          onChoose: (index) => {
+            const said = ask.matches?.choose(index, typed) ?? null;
+            if (said === null) onDone();
+            else setProblem(said);
+          },
+        }
+      }
     />
   );
 }
