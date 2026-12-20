@@ -196,6 +196,7 @@ export function harness(options: HarnessOptions = {}): Harness {
   const services: Services = {
     index: new Catalog({
       run: packageRun,
+      arch: "x86_64", // The stand-in returns Fedora x86_64 packages on every test host.
       root: join(tree.dir, "catalog"),
       swcatalog: join(tree.dir, "no-swcatalog"),
       fetch: () => Promise.reject(new Error("offline in tests")),

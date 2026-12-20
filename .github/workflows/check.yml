@@ -29,7 +29,7 @@ jobs:
       - name: Install the tools and the crates' libraries
         run: |
           dnf -y install --setopt=install_weak_deps=False \
-            git unzip jq diffutils ShellCheck systemd dnf-plugins-core flatpak \
+            git unzip jq diffutils ShellCheck systemd dnf-plugins-core flatpak python3 shared-mime-info \
             rust cargo clippy rustfmt gcc pkgconf-pkg-config \
             mesa-libEGL-devel mesa-libgbm-devel libinput-devel libseat-devel \
             systemd-devel libxkbcommon-devel \
