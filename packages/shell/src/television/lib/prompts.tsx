@@ -10,6 +10,7 @@ import { useNewPin } from "../../accounts/index.ts";
 import type { OpenOverlay, OverlayHandle } from "../../overlay.tsx";
 import { type DrawSheet, HINT, PIN_HINT, type SheetActions, type SheetStore, useSheet } from "../../polkit/index.ts";
 import { covering, type TvScreen } from "./covering.ts";
+import type { TextAsk } from "./settings/network.ts";
 
 export interface PromptPlace {
   screen: TvScreen;
@@ -91,5 +92,42 @@ export function chooseTvPin(open: OpenOverlay, { screen }: PromptPlace, onChosen
       }}
     />,
   );
+  return handle;
+}
+
+/** A question typed with the TV's keys (settings: a network's password, a city): the hint follows what is typed. */
+export function TvAskText({ screen, ask, onDone }: PromptPlace & { ask: TextAsk; onDone: () => void }): ReactNode {
+  const [typed, setTyped] = useState("");
+  const [problem, setProblem] = useState<string | null>(null);
+  return (
+    <TvPrompt
+      size={screen.frame}
+      textSize={useTvTextSize()}
+      question={ask.question}
+      about={ask.about}
+      ways={{ pin: false, password: true }}
+      value={typed}
+      onChangeText={(text) => {
+        setTyped(text);
+        setProblem(null);
+      }}
+      onSubmit={() => {
+        const said = ask.answer(typed);
+        if (said === null) onDone();
+        else setProblem(said);
+      }}
+      onCancel={onDone}
+      placeholder={ask.placeholder}
+      secure={ask.secure}
+      hint={() => problem ?? ask.hint(typed)}
+      error={problem !== null}
+      busy={false}
+    />
+  );
+}
+
+/** Asks a question typed with the TV's keys over the whole screen; what is typed goes only to its `answer`. */
+export function askTvText(open: OpenOverlay, { screen }: PromptPlace, ask: TextAsk): OverlayHandle {
+  const handle: OverlayHandle = open(covering(screen, ask.question, "dashi.ask"), <TvAskText screen={screen} ask={ask} onDone={() => handle.close()} />);
   return handle;
 }

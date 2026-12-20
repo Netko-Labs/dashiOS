@@ -46,7 +46,7 @@ export function TvHome(props: TvHomeProps): ReactNode {
           {state.scene === "settings" ? (
             // The wash twice, as under the login's keys: a list is read line by line, and a bright print gets between.
             <View style={{ flex: 1, backgroundColor: COLORS.ground }}>
-              <Settings settings={props.settings} at={state.line} time={props.time} colors={COLORS} onPress={control.onLine} />
+              <Settings sections={props.settings} at={state.at} time={props.time} colors={COLORS} onSection={control.onSection} onLine={control.onLine} />
             </View>
           ) : null}
         </View>

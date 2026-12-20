@@ -15923,3 +15923,33 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** A bug that depends on the wording needs the person to say what
   they asked.
 - **Undo** Log `JSON.stringify(words.slice(0, 80))` again in both lines.
+
+### D1756. [smart-display] The TV's Settings are sections, and a screen's size is its scale
+
+- **Date** 2026-12-19, branch `spin/smart-display`. The owner approved the
+  Settings mockups with every pick: sections on the left and rows on the
+  right; Display, Network and Date & Time first.
+- **Choice** `@dashi/ui/tv`'s Settings take `TvSettingsSection`s
+  (`lib/settings-scenes.ts` is their key model); the shell builds them from
+  parts (`television/lib/settings/`), one per section. Screen size is the
+  output's scale stepped from `tvScaleFor`'s (Larger one up, Smaller and
+  Smallest one and two down), set through `DisplayManager.setScale`, so it is
+  kept per monitor as the desktop keeps one. A resolution or rate is tried
+  through `setMode` with the desktop's 15 s trial, asked on the TV's own page
+  (`television/lib/keep.tsx`, passed to `startScreens` as `ask`), since the
+  desktop's sheet can't be answered with a remote. Night Shift's schedule on a
+  TV is 9 PM to 7 AM. Typed questions (a network's password, a city) use the
+  TV's keys (`prompts.tsx`'s `askTvText`).
+- **Why** One list of eighteen rows didn't fit a 1080p screen at 720 points,
+  and the system's settings (screen, network, time) belong beside the
+  person's. A scale, not a zoom, is what the screen already honours.
+- **Left as it is** "Set the time zone automatically" is "Set the time
+  automatically" (NTP): there is no service that finds the zone (no
+  GeoClue). The time zone is typed, without a list of matches to choose
+  from: OK takes the first the hint names. "Other network" and "Fit the
+  picture to the screen" are left out: Dashi joins no hidden network yet, and
+  the compositor has no overscan to set.
+- **Cost** Another settings surface to keep beside the desktop's; a person
+  whose city sorts behind another (Bogor before Bogotá) types more of it.
+- **Undo** Give `TvHome` a flat `TvSetting[]` again and restore
+  `television/lib/settings.ts` from before this entry's commit.

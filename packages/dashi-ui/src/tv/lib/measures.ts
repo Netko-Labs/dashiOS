@@ -24,6 +24,8 @@ export const TV = {
   app: { icon: 60, pitch: 96, dot: 4, close: 24 },
   /** A line of the settings, as many as show at once, and how wide they are. */
   line: { height: 40, shown: 8, width: 560, gap: SPACE.xs },
+  /** The settings (settings.tsx): the sections' column, a section's line and its knob, the lines of one that show at once. */
+  settings: { column: 232, section: 32, knob: 22, shown: 6 },
   player: { height: 76, art: 52, disc: 44, glyph: 18 },
   person: 44,
   /** Every row of the home starts at one left edge and is this wide: five tiles. */

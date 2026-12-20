@@ -37,6 +37,7 @@ export type {
   TvPromptProps,
   TvQuestionProps,
   TvSetting,
+  TvSettingsSection,
   TvTile,
   TvTileKind,
   TvTypingProps,

@@ -4,7 +4,17 @@
  */
 
 import type { Compositor } from "../compositor/index.ts";
-import { DisplayManager, DisplayStore, keepSheet, type LidSource, type ScaleFor, ScreenScales, scaleForMonitor, watchLid } from "../display-config/index.ts";
+import {
+  type AskToKeep,
+  DisplayManager,
+  DisplayStore,
+  keepSheet,
+  type LidSource,
+  type ScaleFor,
+  ScreenScales,
+  scaleForMonitor,
+  watchLid,
+} from "../display-config/index.ts";
 import { type SavedScale, startDisplays } from "../displays.ts";
 import { openOverlay } from "../overlay.tsx";
 import type { SettingsStore } from "../settings-app/index.ts";
@@ -29,6 +39,8 @@ interface ScreensNeeds {
   mainBar?: () => string | undefined;
   /** The scale a monitor gets: the one chosen for it, else by its density. */
   scaleFor?: (saved: SavedScale) => ScaleFor;
+  /** How a new resolution is asked about; none said: the desktop's sheet. */
+  ask?: AskToKeep;
 }
 
 /** The screens' scale and arrangement. */
@@ -38,6 +50,7 @@ export async function startScreens({
   services,
   mainBar = () => undefined,
   scaleFor = scaleForMonitor,
+  ask,
 }: ScreensNeeds): Promise<ScreenParts> {
   // displays.json: the arrangement per set of monitors and the scale per monitor (display-config/saved.ts).
   // Without a compositor (a test, a run outside a session) nothing is read or written.
@@ -57,7 +70,7 @@ export async function startScreens({
         scales,
         scaleFor: scaleFor(scales.of),
         lid: displayLid,
-        ask: keepSheet(openOverlay, mainBar),
+        ask: ask ?? keepSheet(openOverlay, mainBar),
       })
     : null;
   const stopArrangements = displays?.start() ?? (() => {});

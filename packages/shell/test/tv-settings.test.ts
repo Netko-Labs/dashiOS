@@ -1,4 +1,4 @@
-/** The TV's settings (docs/tv/design.md, "Settings"): each line is changed in place, in the same file as a desktop's. */
+/** The TV's settings (docs/tv/design.md, "Settings"): sections of lines, each changed in place, in the same file as a desktop's. */
 
 import { afterAll, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { SettingsStore } from "../src/settings-app/index.ts";
 import type { ChangeResult, SignInState } from "../src/shared/accounts/index.ts";
 import { FlagsStore } from "../src/shared/control-center/index.ts";
-import { TvSettings, type TvSettingsNeeds } from "../src/television/lib/settings.ts";
+import { TvSettings, type TvSettingsNeeds } from "../src/television/lib/settings/model.ts";
 import { settle } from "./support/time.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "tv-settings-"));
@@ -29,7 +29,14 @@ function tv(options: { signIn?: SignInState | null; answer?: ChangeResult } = {}
   const tvSettings = new TvSettings({
     stores: { settings, flags: new FlagsStore(null) },
     sound: { ...still, getSnapshot: () => ({ outputs }), choose: async (id: string) => void asked.push(id) },
-    network: { ...still, getSnapshot: () => ({ network: { kind: "wired" } }) },
+    displays: null,
+    screen: { ...still, getSnapshot: () => null },
+    flags: new FlagsStore(null),
+    region: { ...still, getSnapshot: () => ({ available: false, timezone: "UTC", ntp: true, canNtp: false, zones: [] }) },
+    wifi: { ...still, getSnapshot: () => ({ available: false, current: null, networks: [] }), open: () => {}, close: () => {} },
+    radio: { read: async () => null, set: async () => {} },
+    netinfo: { ...still, getSnapshot: () => ({ ethernet: [{ name: "end0", connected: true, address: "192.168.1.20" }] }), refresh: async () => {} },
+    askText: () => {},
     signIn: {
       read: async () => (options.signIn === undefined ? { pin: "none", automatic: null } : options.signIn),
       setPin: (pin: string | null) => answer({ pin }),
@@ -39,9 +46,32 @@ function tv(options: { signIn?: SignInState | null; answer?: ChangeResult } = {}
     user: "alexk",
     version: "0.10.0",
   } as unknown as TvSettingsNeeds);
-  const words = (id: string) => tvSettings.getSnapshot().find((line) => line.id === id)?.words;
-  return { tvSettings, settings, asked, words };
+  const lines = () => tvSettings.getSnapshot().flatMap((section) => section.lines);
+  const words = (id: string) => lines().find((line) => line.id === id)?.words;
+  const section = (id: string) => tvSettings.getSnapshot().find((each) => each.id === id);
+  return { tvSettings, settings, asked, words, section };
 }
+
+test("every section is listed, in the mockup's order, and those still to come say so", () => {
+  const { tvSettings, section } = tv();
+  expect(tvSettings.getSnapshot().map((each) => each.id)).toEqual([
+    "display",
+    "sound",
+    "network",
+    "bluetooth",
+    "time",
+    "voice",
+    "home",
+    "look",
+    "signin",
+    "updates",
+    "about",
+  ]);
+  expect(section("bluetooth")?.lines).toEqual([]);
+  expect(section("bluetooth")?.empty).toBeDefined();
+  expect(section("look")?.lines.map((line) => line.id)).toContain("wallpaper");
+  expect(section("display")?.lines.map((line) => line.id)).toEqual(["night", "accessibility/text-size", "battery/turn-display-off"]);
+});
 
 test("a switch turns over and a choice goes round, both ways, in settings.json", () => {
   const { tvSettings, settings, words } = tv();
@@ -94,8 +124,10 @@ test("the PIN and automatic sign-in are asked of dashi-signin, and say why when 
   expect(words("automatic")).toBe("Off");
 });
 
-test("without dashi-signin those lines aren't there", async () => {
-  const { tvSettings, words } = tv({ signIn: null });
+test("without dashi-signin those lines aren't there, and the cable says it is connected", async () => {
+  const { tvSettings, words, section } = tv({ signIn: null });
   await tvSettings.refresh();
-  expect([words("pin"), words("automatic"), words("version"), words("network")]).toEqual([undefined, undefined, "0.10.0", "Connected by cable"]);
+  expect([words("pin"), words("automatic"), words("version"), words("wired:end0")]).toEqual([undefined, undefined, "0.10.0", "Connected"]);
+  expect(section("network")?.lines[0]?.note).toBe("192.168.1.20");
+  expect(section("signin")?.empty).toBeDefined();
 });

@@ -20,9 +20,11 @@ import type { LateParts } from "../boot/parts.ts";
 import { Late, Services } from "../boot/services.ts";
 import { connectCompositor, guardProcess, installEntries, installedVersion, startStores } from "../boot/session.ts";
 import { chooseRadios, startGuards, startSystemStores } from "../boot/system.ts";
+import { radiosFor } from "../control-center/index.ts";
 import { matchEntry, PinStore } from "../dock/index.ts";
 import { launchEntry } from "../entries.ts";
 import { RankingMemory } from "../launcher/ranking/index.ts";
+import { fakeNetInfo, NetInfoStore, nmcliNetInfo } from "../network/index.ts";
 import { keepOverlayHostWarm } from "../overlay.tsx";
 import { pinState, sessionUser, signInTool } from "../shared/accounts/index.ts";
 import { dockDefaults, resolvePinned } from "../shared/apps/index.ts";
@@ -33,13 +35,14 @@ import { setWidgetHub, WidgetHub } from "../widgets/index.ts";
 import { APP_TOUCH_SOCKET, AppTouch } from "./lib/app-touch.ts";
 import { appsForTv } from "./lib/apps.ts";
 import { ANY_SCREEN, CURTAINS, type TvScreen } from "./lib/covering.ts";
+import { tvKeep } from "./lib/keep.tsx";
 import { startTvKeys } from "./lib/keys.ts";
 import { tvLock } from "./lib/lock.tsx";
 import { MainScreen } from "./lib/main-screen.ts";
 import { TV_PRINT_STYLE, TvMotion } from "./lib/motion.ts";
-import { chooseTvPin, type PromptPlace, tvSheet } from "./lib/prompts.tsx";
+import { askTvText, chooseTvPin, type PromptPlace, tvSheet } from "./lib/prompts.tsx";
 import { tvScaleFor } from "./lib/scale.ts";
-import { TvSettings } from "./lib/settings.ts";
+import { TvSettings } from "./lib/settings/model.ts";
 import { preferScreenSound, tvOutputs } from "./lib/sound-out.ts";
 import { Television } from "./lib/television.tsx";
 import { RemoteTouch } from "./lib/touch.ts";
@@ -59,7 +62,8 @@ if (!compositor) {
 // The same settings.json as the desktop's, the screens big enough for a sofa, and dark throughout.
 const stores = startStores(services);
 const { settingsStore } = stores;
-const displays = await startScreens({ compositor, settingsStore, services, scaleFor: tvScaleFor });
+// A new resolution is asked about on the TV's own screen, answered with the remote (D1756).
+const displays = await startScreens({ compositor, settingsStore, services, scaleFor: tvScaleFor, ask: (keep) => tvKeep(television.ask, screen)(keep) });
 controlFlags().set({ dark: true });
 // A TV's prints move unless the person said otherwise, and its own screens stand on the wallpaper (D1714, D1715).
 const look = startLook(compositor, { ...displays, spaces: null, fullscreenDesktops: null }, stores, services, { style: TV_PRINT_STYLE });
@@ -132,7 +136,14 @@ services.add("sound from the screen", preferScreenSound(outputs));
 const settings = new TvSettings({
   stores: { ...registryStores, settings: settingsStore },
   sound: outputs,
-  network: system.store,
+  displays: displays.displays,
+  screen: screens,
+  flags: controlFlags(),
+  region: stores.region.store,
+  wifi: wifiStore,
+  radio: radiosFor({ standIn: wifi.fake, run, wifi: wifi.radio }).wifi,
+  netinfo: new NetInfoStore(wifi.fake ? fakeNetInfo() : nmcliNetInfo(run)),
+  askText: (ask) => void askTvText(television.ask, promptPlace(), ask),
   signIn,
   choosePin: (onChosen) => void chooseTvPin(television.ask, promptPlace(), onChosen),
   user: sessionUser(),

@@ -3,7 +3,7 @@
 import { beforeEach, expect, test } from "bun:test";
 import { render, View } from "@mirinjs/metal";
 import { useState } from "react";
-import { TvHome, type TvHomeProps, type TvTile } from "../src/tv/index.ts";
+import { TvHome, type TvHomeProps, type TvSettingsSection, type TvTile } from "../src/tv/index.ts";
 import { HOME_IDLE_MS, homeRows, homeStart } from "../src/tv/lib/home-control.ts";
 import { homeAwake, homeStep } from "../src/tv/lib/home-scenes.ts";
 import { fakeHost } from "./host.ts";
@@ -16,7 +16,13 @@ const tile = (id: number, acts: boolean): TvTile => ({ id: `${id}`, kind: acts ?
 const TILES = [tile(0, true), tile(1, false), tile(2, true), tile(3, true), tile(4, false), tile(5, true)];
 const app = (id: string) => ({ id, name: id, running: false, icon: () => <View /> });
 const APPS = Array.from({ length: 12 }, (_, index) => app(`app${index}`));
-const SETTINGS = Array.from({ length: 12 }, (_, index) => ({ id: `set${index}`, name: `Set ${index}`, words: "On", acts: index !== 1 }));
+const LINES = Array.from({ length: 12 }, (_, index) => ({ id: `set${index}`, name: `Set ${index}`, words: "On", acts: index !== 1 }));
+const section = (id: string, lines: TvSettingsSection["lines"]): TvSettingsSection => ({ id, title: id, glyph: "<svg/>", colour: "blue", lines });
+const SETTINGS = [
+  section("first", LINES),
+  section("empty", []),
+  section("last", [{ id: "zone", name: "Time zone", words: "Bogotá", acts: true, opens: true }]),
+];
 const FILM = { title: "Film", by: "Player", playing: true };
 
 let seen: string[] = [];
@@ -129,16 +135,21 @@ test("an app that runs is closed from under its icon; one that doesn't has nothi
   root.unmount();
 });
 
-test("the settings are a list: up and down go along it, left and right change a line, Back goes home", async () => {
+test("the settings are sections, then their lines: Right goes in, Left and Right change a line, Back comes out and then goes home", async () => {
   const { root, press, shows } = remote({ home: { tiles: [], onAct: () => {} } });
   await press("down", "enter");
-  expect([shows("tv-settings"), shows("tv-setting-set11")]).toEqual([true, false]);
-  // The second line only tells.
-  await press("right", "left", "down", "right", "down", "enter");
+  expect([shows("tv-settings"), shows("tv-lines-first"), shows("tv-setting-set11")]).toEqual([true, true, false]);
+  // Into the first section; the second line only tells.
+  await press("right", "right", "left", "down", "right", "down", "enter");
   expect(seen).toEqual(["set0 1", "set0 -1", "set2 1"]);
   await press(...Array.from({ length: 20 }, () => "down"));
   expect(shows("tv-setting-set11")).toBe(true);
-  await press("escape");
+  // Back to the sections; an empty one can't be gone into; a line that opens isn't stepped back by Left, which leaves it.
+  await press("escape", "down", "right");
+  expect(shows("tv-lines-empty")).toBe(true);
+  await press("down", "right", "right", "left", "right", "enter");
+  expect(seen.slice(3)).toEqual(["zone 1", "zone 1"]);
+  await press("escape", "escape");
   expect([shows("tv-settings"), shows("tv-board")]).toEqual([false, true]);
   // The ring is back on Settings.
   await press("enter");

@@ -9,6 +9,7 @@ import { useIdle } from "./idle.ts";
 import { tvKeyOf } from "./key-of.ts";
 import { SHOWN, TV, windowStart } from "./measures.ts";
 import type { Stop } from "./rows.ts";
+import { SETTINGS_START, settingsSettled } from "./settings-scenes.ts";
 
 /** Left alone for this long the home is a picture and a clock again. */
 export const HOME_IDLE_MS = 180_000;
@@ -44,8 +45,10 @@ export interface TvHomeControl {
   onKey: (key: WindowKeyInfo) => void;
   /** A pointer on something: the ring goes there and it is chosen. */
   onPress: (at: HomePlace) => void;
-  /** A pointer on a line of the settings. */
-  onLine: (line: number) => void;
+  /** A pointer on a section of the settings. */
+  onSection: (section: number) => void;
+  /** A pointer on a line of the settings: the ring goes there and it changes as Right would. */
+  onLine: (section: number, line: number) => void;
 }
 
 /** Where the ring starts: on the app the person left, when it is one of the apps; else as the home wakes. */
@@ -79,7 +82,7 @@ export function useTvHome(props: TvHomeProps): TvHomeControl {
   }, [props.called]);
 
   const button = (what: TvHomeButton): void => {
-    if (what === "settings") return put({ scene: "settings", line: 0 });
+    if (what === "settings") return put({ scene: "settings", at: SETTINGS_START });
     if (armed !== what) return setArmed(what);
     setArmed(null);
     props.onPower(what);
@@ -90,8 +93,8 @@ export function useTvHome(props: TvHomeProps): TvHomeControl {
     const id = row === "apps" || row === "close" ? props.apps[index]?.id : props.home.tiles[index]?.id;
     if (id !== undefined) (row === "apps" ? props.onApp : row === "close" ? props.onCloseApp : props.home.onAct)(id);
   };
-  const change = (line: number, step: 1 | -1): void => {
-    const setting = props.settings[line];
+  const change = (section: number, line: number, step: 1 | -1): void => {
+    const setting = props.settings[section]?.lines[line];
     if (setting?.acts) props.onSetting(setting.id, step);
   };
   const onKey = (key: WindowKeyInfo): void => {
@@ -100,22 +103,29 @@ export function useTvHome(props: TvHomeProps): TvHomeControl {
     if (read.kind === "move" || read.kind === "back") setArmed(null);
     const now = live.current.state;
     const onApp = now.scene === "home" && (now.at.row === "apps" || now.at.row === "close");
-    const next = homeStep(now, read, homeRows(props, live.current.app, onApp), props.settings.length);
+    const next = homeStep(now, read, homeRows(props, live.current.app, onApp), props.settings);
     put(next.state);
     if (next.chosen) choose(next.chosen);
-    if (next.setting) change(next.setting.line, next.setting.step);
+    if (next.setting) change(next.setting.section, next.setting.line, next.setting.step);
   };
   const onPress = (at: HomePlace): void => {
     pressed();
     put({ scene: "home", at });
     choose(at);
   };
-  const onLine = (line: number): void => {
+  const onSection = (section: number): void => {
     pressed();
-    put({ scene: "settings", line });
-    change(line, 1);
+    put({ scene: "settings", at: { section, line: 0, inLines: false } });
+  };
+  const onLine = (section: number, line: number): void => {
+    pressed();
+    put({ scene: "settings", at: { section, line, inLines: true } });
+    change(section, line, 1);
   };
   // As it can be drawn: an app that was just closed has no Close to hold the ring.
-  const drawn = homeSettled(state, homeRows(props, app, state.scene === "home" && state.at.row === "close"));
-  return { state: drawn, onLine, firstApp: windowStart(props.apps.length, app, SHOWN.apps), armed, onKey, onPress };
+  const drawn =
+    state.scene === "settings"
+      ? { scene: "settings" as const, at: settingsSettled(state.at, props.settings) }
+      : homeSettled(state, homeRows(props, app, state.scene === "home" && state.at.row === "close"));
+  return { state: drawn, onSection, onLine, firstApp: windowStart(props.apps.length, app, SHOWN.apps), armed, onKey, onPress };
 }

@@ -11,7 +11,7 @@ import { formatLongDay, useClockPrefs, useMinuteClock, usesHour24 } from "../../
 import { lockTime, useClockDisplay, type WidgetHub } from "../../widgets/index.ts";
 import { greetingAt } from "./greeting.ts";
 import type { MainScreen } from "./main-screen.ts";
-import type { TvSettings } from "./settings.ts";
+import type { TvSettings } from "./settings/model.ts";
 import type { HomeSignals } from "./signals.ts";
 import type { TvWindows } from "./windows.ts";
 

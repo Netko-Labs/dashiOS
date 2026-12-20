@@ -243,11 +243,26 @@ shell which shows ("The remote", D1724), and the pointer comes and goes with it.
   Library stays paused. The volume buttons are the TV's, as everywhere. The film itself is `dashi-play`'s (docs/play.md): Library starts one a film and it
   ends with the film or with Library.
 
-**Settings** (built). One list: up and down choose a line, left and right change it in place. The wallpaper and
-whether it moves (Wallpaper style: Live or Static), text
-size, when the screen turns off, contrast, motion, 24-hour time, where sound plays, automatic sign-in and the
-PIN, and the network and version to read. They are the desktop's settings, in the same file. Joining a Wi-Fi
-network is not there yet.
+**Settings** (built, D1756). Sections down the left, a coloured knob each (Display, Sound, Network, Bluetooth, Date
+& Time, Voice & Agent, Home, Wallpaper & Look, Sign-in & PIN, Updates, About), the lit one's rows on the right, six at
+a time, scrolling. Up and Down choose a section; Right (or Center) goes into it; there Up and Down choose a row, Left
+and Right change it in place, Center opens a row that opens (a network, the time zone), and Back (or Left on a row
+that doesn't change) goes back to the sections, then home. A row with a few choices shows them as steps under it
+while it is lit. The rows the desktop also has are its settings, in the same file.
+
+- **Display**: Screen size (Larger, Default, Smaller, Smallest: the screen's scale, one up from the TV's own, about
+  720 points tall, and one and two down; kept per monitor as the desktop keeps a chosen scale, and the home lays
+  itself out again at once, D1754), Resolution and Refresh rate from the screen's modes (asked about on a "Keep this
+  change?" page the remote answers, and back by itself after 15 s, as on the desktop), Night Shift (Off, On, or 9 PM
+  to 7 AM), text size, when the screen turns off.
+- **Network**: each cable and its address, Wi-Fi on or off, the network in use and those in range; Center joins one,
+  asking for its password with the TV's keys when it takes one. The password goes to NetworkManager only.
+- **Date & Time**: setting the clock from the network, the time zone (typed as a city with the TV's keys; OK takes
+  the first match the hint names), 24-hour time, today. Both system ones ask on the TV's polkit prompt.
+- **Sound**: where sound plays. **Wallpaper & Look**: the wallpaper, Live or Static, contrast, motion. **Sign-in &
+  PIN**: automatic sign-in and the PIN. **About**: the version.
+- Not yet (part B): Bluetooth, Voice & Agent, Home, Updates, the volume, a hidden network, fitting the picture to the
+  screen. Those sections say so.
 
 **The house** (D1703, built). `dashi-home` shows a few things from Home Assistant, and works some of them. `/etc/dashi/home.json`, root's alone (mode 0600), says which; restart the
 service after changing it:

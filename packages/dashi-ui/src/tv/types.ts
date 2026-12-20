@@ -5,6 +5,7 @@ import type { Day } from "../month-math.ts";
 import type { AccessChoices, AccessSwitch } from "../sign-in/access.tsx";
 import type { Person } from "../sign-in/people.tsx";
 import type { PowerAction } from "../sign-in/power.tsx";
+import type { RistrettoName } from "../theme/index.ts";
 import type { TvKey } from "./lib/types.ts";
 import type { TypingState } from "./lib/typing.ts";
 
@@ -56,6 +57,26 @@ export interface TvSetting {
   acts: boolean;
   /** It asks something first (a PIN): there is no value before or after. */
   asks?: boolean;
+  /** A quieter line under its name. */
+  note?: string;
+  /** Its few choices, shown as steps under it while the ring is on it; `words` is the one chosen. */
+  steps?: readonly string[];
+  /** Center and Right open something (a network, a time zone): a chevron, and no value to step back to. */
+  opens?: boolean;
+  /** Before the name: a tick (what is in use) or a lock (it takes a password). */
+  mark?: "check" | "lock";
+}
+
+/** A section of the TV's settings: its knob (a glyph on its colour's tile), its title and its lines. */
+export interface TvSettingsSection {
+  id: string;
+  title: string;
+  /** SVG markup, drawn white on the tile. */
+  glyph: string;
+  colour: RistrettoName;
+  lines: readonly TvSetting[];
+  /** Said where it has no lines yet. */
+  empty?: string;
 }
 
 export interface TvHomeProps {
@@ -79,8 +100,8 @@ export interface TvHomeProps {
   onApp: (id: string) => void;
   /** Close an app that runs. */
   onCloseApp: (id: string) => void;
-  settings: readonly TvSetting[];
-  /** The setting's next value (1) or the one before (-1). */
+  settings: readonly TvSettingsSection[];
+  /** The setting's next value (1) or the one before (-1); a line that opens, opened. */
   onSetting: (id: string, step: 1 | -1) => void;
   onPower: (what: Exclude<TvHomeButton, "settings">) => void;
   /** Dashi's voice band is up: the screen's buttons slide away under it (decisions.md D1732). */

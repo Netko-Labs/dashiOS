@@ -25,6 +25,7 @@ export {
   GRID,
   HISTORY,
   IMAGE,
+  INFO,
   KEY,
   KEYBOARD,
   LANGUAGE,

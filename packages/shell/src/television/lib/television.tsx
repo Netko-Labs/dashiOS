@@ -23,7 +23,7 @@ import { covering } from "./covering.ts";
 import type { MainScreen } from "./main-screen.ts";
 import type { TvMotion } from "./motion.ts";
 import { type MediaSource, TelevisionScreen } from "./screen.tsx";
-import type { TvSettings } from "./settings.ts";
+import type { TvSettings } from "./settings/model.ts";
 import { HomeSignals } from "./signals.ts";
 import type { RemoteTouch } from "./touch.ts";
 import { mainScreen, type TvWindows, whenGone } from "./windows.ts";
