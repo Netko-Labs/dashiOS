@@ -22,8 +22,8 @@ import { FillPrompts } from "./lib/fill-prompts.ts";
 export const AGENT_MASK = "agent";
 /** Shell surfaces never in an agent's picture. */
 export const SHEET_LAYERS = ["dashi.agent-consent"] as const;
-/** polkit's sheet (polkit/lib/prompt.tsx) and the one that sets a PIN (accounts/prompt.tsx). */
-const PIN_LAYERS = ["dashi.polkit", "dashi.pin"] as const;
+/** polkit's sheet (polkit/lib/prompt.tsx), the one that sets a PIN (accounts/prompt.tsx), and the TV's typed questions, a Wi-Fi password among them (television/lib/prompts.tsx). */
+const PIN_LAYERS = ["dashi.polkit", "dashi.pin", "dashi.ask"] as const;
 /** Points added around a password field (window coordinates differ a little between toolkits). */
 export const FIELD_PAD = 8;
 /** The whole AT-SPI look before a picture: past this, what was found is used. */
