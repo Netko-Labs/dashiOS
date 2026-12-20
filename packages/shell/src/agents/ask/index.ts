@@ -38,6 +38,7 @@ export {
   turnVersion,
 } from "./harness/index.ts";
 export { ago, type HistoryEntry, HistoryLog } from "./history.ts";
+export { FIREWORKS_KEY_FILE, fireworksKey, fireworksKeyPath, type KeyRead, type KeyRefusal, readKeyFile } from "./key-file.ts";
 export { type KeyPlace, type ModelKeys, modelKeys, type Provider, vaultTokenSource } from "./keys.ts";
 export { ANTHROPIC_HOST, ANTHROPIC_VERSION, answerFailure, CLAUDE_MODEL, type ContentBlock, echoed, FALLBACK_BETA, readReply } from "./lib/claude.ts";
 export { type Fetch, HttpError } from "./lib/http.ts";

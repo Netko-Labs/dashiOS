@@ -15,6 +15,7 @@
 
 import type { VaultTokens } from "../secrets/index.ts";
 import { hostListed } from "../tokens/index.ts";
+import type { KeyRead } from "./key-file.ts";
 import { ANTHROPIC_HOST } from "./lib/claude.ts";
 import { OPENAI_HOST } from "./lib/gpt.ts";
 
@@ -70,6 +71,8 @@ export interface ModelKeys {
   openai(): Promise<Found>;
   /** Where a provider's key is (Claude's by default), without asking the vault for it. */
   place(provider?: Provider): Promise<KeyPlace>;
+  /** Fireworks' key, from the person's file (key-file.ts; a TV's, decisions.md D1764); that file when unset. */
+  fireworks?(): Promise<KeyRead>;
 }
 
 export function modelKeys(vault: TokenSource | null, env: Record<string, string | undefined> = process.env): ModelKeys {

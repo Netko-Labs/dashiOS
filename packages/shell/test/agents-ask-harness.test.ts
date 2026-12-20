@@ -75,7 +75,7 @@ describe("finding harnesses", () => {
 
 describe("the rows and their order", () => {
   test("harnesses first, then a local model, the APIs, then none", () => {
-    expect(ANSWERER_CHOICES).toEqual(["claude-code", "codex", "opencode", "local", "claude", "gpt", "none"]);
+    expect(ANSWERER_CHOICES).toEqual(["claude-code", "codex", "opencode", "local", "claude", "gpt", "fireworks", "none"]);
     const rows = answererRows([
       { id: "claude-code", installed: true, signedIn: true },
       { id: "codex", installed: true, signedIn: false },

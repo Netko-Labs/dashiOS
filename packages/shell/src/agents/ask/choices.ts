@@ -18,10 +18,11 @@ export interface AnswererRow {
   available: boolean;
 }
 
-const DETAILS: Readonly<Record<"local" | "claude" | "gpt" | "none", string>> = {
+const DETAILS: Readonly<Record<"local" | "claude" | "gpt" | "fireworks" | "none", string>> = {
   local: "A model on this computer. Nothing you ask leaves it.",
   claude: "Anthropic's API, with your key.",
   gpt: "OpenAI's API, with your key.",
+  fireworks: "Fireworks' API, with your key in ~/.config/dashi/keys/fireworks. A TV's agent.",
   none: "The launcher only searches.",
 };
 
@@ -40,8 +41,8 @@ function harnessDetail(status: HarnessStatus | null | undefined, uses: string, i
  * unless it is the one chosen (it stays where the person left it).
  */
 export function answererRows(harnesses: readonly HarnessStatus[] | null, chosen: AnswererChoice | undefined = undefined): AnswererRow[] {
-  // GPT is not offered until Dashi's loop drives it (decisions.md D261), unless it is the one chosen.
-  const rows = ANSWERER_CHOICES.filter((value) => value !== "gpt" || chosen === "gpt").map((value): AnswererRow => {
+  // GPT is not offered until Dashi's loop drives it (decisions.md D261), nor Fireworks, a TV's (D1764), unless it is the one chosen.
+  const rows = ANSWERER_CHOICES.filter((value) => (value !== "gpt" && value !== "fireworks") || chosen === value).map((value): AnswererRow => {
     if (value === "none") return { value, name: "None", detail: DETAILS.none, available: true };
     const name = ANSWERERS[value].name;
     if (!isHarnessId(value)) return { value, name, detail: DETAILS[value], available: true };

@@ -48,6 +48,8 @@ function answererFor(id: string | undefined, options: AskOptions, host: HarnessH
   if (isHarnessId(id)) return harnessFor(id, host);
   if (id === "local") return localAnswerer({ model: () => options.settings.getSnapshot().data.agents.localModel ?? null, ...fetching });
   if (id === "claude") return claudeAnswerer({ key: async () => (await options.keys.anthropic())?.key ?? null, ...fetching });
+  // Fireworks answers only in Dashi's loop (a TV's agent, decisions.md D1764): the launcher has no plan from it.
+  if (id === "fireworks") return null;
   return gptAnswerer({
     key: async () => (await options.keys.openai())?.key ?? null,
     model: () => options.settings.getSnapshot().data.agents.gptModel ?? null,

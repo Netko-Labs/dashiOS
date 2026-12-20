@@ -6,10 +6,14 @@
  * time something is asked of an agent, so a TV that is never asked carries none of it.
  */
 
+import { existsSync } from "node:fs";
 import {
   AgentStore,
+  type AnswererChoice,
   type Assistant,
   allowOf,
+  fireworksKey,
+  fireworksKeyPath,
   hostFiles,
   isHarnessId,
   personAnswered,
@@ -17,10 +21,12 @@ import {
   startAgents,
   startAssistant,
   talkWords,
+  tvAgentOf,
   USUAL_NAMES,
 } from "../../../agents/index.ts";
 import { readAbout } from "../../../persona/index.ts";
 import type { SettingsStore } from "../../../settings-app/index.ts";
+import type { AgentsSettings } from "../../../settings-app/types.ts";
 import type { Outcome } from "../voice/types.ts";
 import { tvPolicy } from "./allows.ts";
 import { TvAsks } from "./asks.ts";
@@ -31,6 +37,21 @@ import { answerOutcome, TvHears } from "./words.ts";
 export const AGENT_MAX_MS = 150_000;
 /** Claude Code when the person chose no harness (an answerer with a key needs the desktop's vault). */
 const HARNESS = "claude-code";
+
+/**
+ * Who answers on this TV (D1764): Fireworks when Settings › Voice & Agent says so, or nothing is chosen and its key
+ * is there; else the harness chosen on the desktop, else Claude Code.
+ */
+export function tvAnswerer(agents: AgentsSettings, hasKey: () => boolean = hasFireworksKey): AnswererChoice {
+  if (tvAgentOf(agents.tvAgent, agents.tvAgent === undefined && hasKey()) === "fireworks") return "fireworks";
+  return agents.answerer !== undefined && isHarnessId(agents.answerer) ? agents.answerer : HARNESS;
+}
+
+/** Whether Fireworks' key file is there (whether it is good is the request's to say). */
+const hasFireworksKey = (): boolean => {
+  const path = fireworksKeyPath();
+  return path !== null && existsSync(path);
+};
 
 /** What the agent is told of where it is, first, with every ask. */
 export const TV_DEVICE =
@@ -80,16 +101,15 @@ export function startTvAgent(needs: TvAgentNeeds): TvAgent {
       after: (task, undo, ok) => assistant?.after(task, undo, ok),
     },
   });
+  const agentsNow = () => needs.settings.getSnapshot().data.agents;
+  // Claude Code's web is its own WebSearch and WebFetch; Fireworks has only Dashi's tools.
+  const ownWeb = () => tvAnswerer(agentsNow()) !== "fireworks" && allowOf(allows(), "web") === "yes";
   const own = startAssistant({
-    settings: () => {
-      const agentsSettings = needs.settings.getSnapshot().data.agents;
-      const answerer = agentsSettings.answerer !== undefined && isHarnessId(agentsSettings.answerer) ? agentsSettings.answerer : HARNESS;
-      return { agents: { ...agentsSettings, answerer } };
-    },
+    settings: () => ({ agents: { ...agentsNow(), answerer: tvAnswerer(agentsNow()) } }),
     agents: () => agents,
     planner: { ask: async () => ({ say: "", failed: {} }) },
-    keys: { anthropic: async () => null, openai: async () => null, place: async () => "none" },
-    harness: { env: process.env, shell: shellPaths(), files: hostFiles, web: () => allowOf(allows(), "web") === "yes" },
+    keys: { anthropic: async () => null, openai: async () => null, place: async () => "none", fireworks: () => fireworksKey() },
+    harness: { env: process.env, shell: shellPaths(), files: hostFiles, web: ownWeb },
     moment: async () => ({
       window: needs.front() ? { ...(needs.front() ?? { app: "", title: "" }), url: null } : null,
       selection: null,
@@ -100,7 +120,7 @@ export function startTvAgent(needs: TvAgentNeeds): TvAgent {
       names: USUAL_NAMES,
       talk: talkWords("less"),
       about: readAbout(),
-      device: allowOf(allows(), "web") === "yes" ? `${TV_DEVICE} ${TV_WEB}` : TV_DEVICE,
+      device: ownWeb() ? `${TV_DEVICE} ${TV_WEB}` : TV_DEVICE,
     }),
     name: () => "Dashi",
     locked: needs.locked,

@@ -262,12 +262,13 @@ it while it is lit. The rows the desktop also has are its settings, in the same 
   it names are listed under the field, each with its country, offset and the time there; OK takes the first, Left
   from the keys goes to the list to choose another, D1757), 24-hour time, today. Both system ones ask on the TV's
   polkit prompt. A prompt that takes nothing secret (a city) has no lock over its question.
-- **Voice & Agent** (D1758): whether Claude Code is signed in (and, when it isn't, a row that says how: `ssh` in
-  from a computer and run `claude auth login`), Hold Siri to talk (off, holding Siri does nothing), the language
+- **Voice & Agent** (D1758, D1764): who answers, Claude Code or Fireworks (Left and Right), and whether it can:
+  Claude Code signed in (and, when it isn't, a row that says how: `ssh` in from a computer and run `claude auth
+  login`), Fireworks' key there (and, when it isn't, where it goes), Hold Siri to talk (off, holding Siri does nothing), the language
   (English), what the agent may do, each Yes, Ask first or No (open apps and films Yes, quit apps Ask first, change
   settings Ask first, use the web No), and Forget what was asked. Yes runs a step with no Allow card, Ask first
-  shows the card for it, No refuses it and the agent says so on the band; the web Yes hands the agent its own web
-  search and reading. Forgetting empties the assistant's conversation and the words kept of what was asked.
+  shows the card for it, No refuses it and the agent says so on the band; the web Yes hands Claude Code its own web
+  search and reading (Fireworks has only Dashi's tools). Forgetting empties the assistant's conversation and the words kept of what was asked.
 - **Sound** (D1759): the volume (Left and Right step it a tenth), Dashi's voice (the `speak` set, with its size: Center
   gets it, Center stops a fetch that goes on from there later, and Center twice removes it), and where sound plays.
 - **Bluetooth** (D1760): the radio, the Siri Remote with its battery, the person's devices (Left and Right go
@@ -326,13 +327,15 @@ TV's `dashi-voice` (`listen` with `"microphone": "remote"`; D1731). The TV's she
   Ferry"); an answer is said aloud, its words lit as they are said, and stays until Dashi stops speaking.
 - **Anything else** is an agent's (D1753): Dashi's own assistant, as the desktop's (`agents/assistant/`), driven by
   Claude Code headless in Dashi's agent sandbox with the person's own sign-in (or the harness Settings › Agents
-  names), on the agents' MCP server, which the TV starts the first time it is asked (`src/television/lib/agent/`).
+  names), or by Fireworks' DeepSeek V4.1 Flash in Dashi's own loop with the person's key in
+  `~/.config/dashi/keys/fireworks` (D1764; the one Settings › Voice & Agent names, Fireworks while none is named and
+  its key is there), on the agents' MCP server, which the TV starts the first time it is asked (`src/television/lib/agent/`).
   The band says what it is doing ("Asking Claude", then its own lines and steps); after 8 s it goes and a chip at
   the top, "Dashi is working on it", stays until what came of it brings the band back. The last thing it said is
   the answer, said aloud. A tool that must ask first is a card over the band's place, Not now or the one that goes
   ahead, its ring moved with Left and Right; a yes counts only if the person's own press chose it (`input-origin`).
   Siri pressed again stops it; it stops itself after two minutes. Signed out, it says "Sign Claude in first"; with
-  no harness, "Claude Code isn't on this TV". On a TV the tools find no Dock, Spaces, menu bar, Helium or machine
+  no harness, "Claude Code isn't on this TV"; Fireworks without its key, refusing it or not answering says that. On a TV the tools find no Dock, Spaces, menu bar, Helium or machine
   panes, and words, a login chosen from several and "your turn" are answered no.
 - **Every phase ends:** nothing heard is "I didn't catch that"; no listening models, no remote's microphone, or the
   service gone, a sentence on the band. Held more than a minute, it is let go of; no words 10 s after letting go, the

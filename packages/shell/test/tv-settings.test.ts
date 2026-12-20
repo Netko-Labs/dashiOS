@@ -68,6 +68,7 @@ function tv(options: { signIn?: SignInState | null; answer?: ChangeResult } = {}
       restart: () => void asked.push("restart"),
     },
     claude: async () => "signed-in",
+    fireworks: async () => "missing",
     forget: async () => {},
     account: "dashi@tv",
   } as unknown as TvSettingsNeeds);

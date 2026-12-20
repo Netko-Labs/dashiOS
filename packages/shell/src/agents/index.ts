@@ -41,6 +41,7 @@ export {
 export { type AnswererRow, answererRows } from "./ask/choices.ts";
 export { type HarnessStatus, hostFiles, shellPaths, signInCommand } from "./ask/harness/index.ts";
 export { ago, type HistoryEntry } from "./ask/history.ts";
+export { fireworksKey, fireworksKeyPath } from "./ask/key-file.ts";
 export { type KeyPlace, type ModelKeys, modelKeys, type Provider, vaultTokenSource } from "./ask/keys.ts";
 export { isModelName } from "./ask/local.ts";
 export { type NowItem, TurnWatch } from "./ask/now.ts";
@@ -138,4 +139,5 @@ export { DEFAULT_HEADER, placeholder } from "./tokens/swap.ts";
 export { checkToolArgs, isCallError, parseWindowId, type ToolDef } from "./tools/define.ts";
 export { parseCall, TOOL_ACTIONS, TOOLS } from "./tools/registry.ts";
 export type { Call, ToolName } from "./tools/types.ts";
+export { isTvAgentChoice, TV_AGENT_NAMES, TV_AGENTS, type TvAgentChoice, tvAgentOf } from "./tv-agent.ts";
 export { readWindow, TreeNumbers, type WindowUntil, type WindowWaited, waitOnWindow } from "./window-tree/index.ts";

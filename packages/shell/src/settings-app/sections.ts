@@ -9,6 +9,7 @@ import { isTvAllows } from "../agents/allows.ts";
 import { isAnswererChoice, isHarnessId } from "../agents/ask/answerer.ts";
 import { isModelName } from "../agents/ask/local.ts";
 import { isModelChoices } from "../agents/assistant/models.ts";
+import { isTvAgentChoice } from "../agents/tv-agent.ts";
 import { isVrrMode } from "../display-config/monitors.ts";
 import { KEEP_AWAKE_FIELDS } from "../keepawake/settings.ts";
 import { isAliasMap, isKeyMap } from "../launcher/person-keys.ts";
@@ -105,6 +106,7 @@ export const SECTIONS = {
       handOff: guarded(isHarnessId, "a harness"),
       skipGrants: bool(),
       tvAllows: guarded(isTvAllows, "yes, ask or no for open, quit, settings and web"),
+      tvAgent: guarded(isTvAgentChoice, "claude-code or fireworks"),
     },
   },
   clipboard: { path: ["clipboard"], fields: { history: bool(), leftOut: list(appName, { max: 64 }), snippetsInTerminals: bool() } },

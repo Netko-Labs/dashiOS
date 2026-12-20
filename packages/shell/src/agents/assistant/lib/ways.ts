@@ -6,16 +6,18 @@
  * throws what went wrong.
  */
 
-import { ANSWERERS, AnswerError, atLimitWords, HARNESSES, type HarnessId, promptStyle, styledPrompt } from "../../ask/index.ts";
+import { ANSWERERS, AnswerError, atLimitWords, fireworksKey, HARNESSES, type HarnessId, promptStyle, styledPrompt } from "../../ask/index.ts";
 import type { TaskPolicy } from "../../lib/session/session-types.ts";
 import { contextBlock, type Moment } from "../context.ts";
 import type { Conversation } from "../conversation.ts";
 import { assistantPrompt, SMALL_ASSISTANT_PROMPT } from "../prompt.ts";
 import type { AssistantOptions } from "../types.ts";
 import { claudeModel } from "./claude-model.ts";
+import { fireworksModel } from "./fireworks-model.ts";
 import { askHarness } from "./harness.ts";
 import { localModel } from "./local-model.ts";
 import { askModel } from "./model-loop.ts";
+import type { ChatModel } from "./models.ts";
 import type { Running } from "./running.ts";
 
 export interface WayAsk {
@@ -62,18 +64,29 @@ export async function viaHarness({ options, talk, task, words, moment, run, say,
   return end.said;
 }
 
-/** Way two: the shell's own loop, for a key (`local` false) or a model on this computer. */
+/** The models the shell's own loop drives: Claude with a key, Fireworks with a key in a file, or one on this computer. */
+export type ModelKind = "claude" | "fireworks" | "local";
+
+/** Which of them a choice the loop answers is. */
+export const modelKind = (choice: string | undefined): ModelKind => (choice === "local" || choice === "fireworks" ? choice : "claude");
+
+function modelOf(kind: ModelKind, options: AssistantOptions, chosen: string | null | undefined): ChatModel {
+  const fetching = options.fetch ? { fetch: options.fetch } : {};
+  if (kind === "local") return localModel({ model: () => chosen ?? null, ...fetching });
+  if (kind === "fireworks") return fireworksModel({ key: options.keys.fireworks ?? (() => fireworksKey()), model: chosen ?? null, ...fetching });
+  return claudeModel({ key: async () => (await options.keys.anthropic())?.key ?? null, ...(chosen ? { model: chosen } : {}), ...fetching });
+}
+
+/** Way two: the shell's own loop, for a key or a model on this computer. */
 export async function viaModel(
   { options, talk, task, words, moment, run, say, spoke, model: chosen }: WayAsk,
-  local: boolean,
+  kind: ModelKind,
   policy: TaskPolicy,
 ): Promise<string> {
   const agents = options.agents();
   if (!agents) throw new AnswerError("failed", "Dashi's tools aren't running in this session.");
-  const fetching = options.fetch ? { fetch: options.fetch } : {};
-  const model = local
-    ? localModel({ model: () => chosen ?? null, ...fetching })
-    : claudeModel({ key: async () => (await options.keys.anthropic())?.key ?? null, ...(chosen ? { model: chosen } : {}), ...fetching });
+  const local = kind === "local";
+  const model = modelOf(kind, options, chosen);
   const system = local ? styledPrompt(SMALL_ASSISTANT_PROMPT, promptStyle.get().small) : assistantPrompt();
   const before = talk.messages;
   const prompt = `${words}\n\n${contextBlock(moment, { fresh: before.length === 0, spoke })}`;

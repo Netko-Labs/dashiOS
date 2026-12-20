@@ -21,9 +21,9 @@ export const HARNESS_IDS: readonly HarnessId[] = ["claude-code", "codex", "openc
 export const isHarnessId = (value: unknown): value is HarnessId => HARNESS_IDS.some((id) => id === value);
 
 /** Settings' choice: `null` when the person hasn't picked yet. */
-export type AnswererChoice = HarnessId | "local" | "claude" | "gpt" | "none";
+export type AnswererChoice = HarnessId | "local" | "claude" | "gpt" | "fireworks" | "none";
 /** In the order Settings and Setup offer them: the harnesses, a local model, the APIs, none. */
-export const ANSWERER_CHOICES: readonly AnswererChoice[] = [...HARNESS_IDS, "local", "claude", "gpt", "none"];
+export const ANSWERER_CHOICES: readonly AnswererChoice[] = [...HARNESS_IDS, "local", "claude", "gpt", "fireworks", "none"];
 
 export const isAnswererChoice = (value: unknown): value is AnswererChoice => ANSWERER_CHOICES.some((choice) => choice === value);
 
@@ -45,6 +45,8 @@ export const ANSWERERS: Readonly<Record<AnswererId, AnswererInfo>> = {
   local: { id: "local", name: "Local model", where: "Local · stays on this computer" },
   claude: { id: "claude", name: "Claude", where: "Claude · Anthropic, your key" },
   gpt: { id: "gpt", name: "GPT", where: "GPT · OpenAI, your key" },
+  // A TV's agent for now (decisions.md D1764): Dashi's loop only, its key in a file of the person's, never the launcher's plans.
+  fireworks: { id: "fireworks", name: "Fireworks", where: "Fireworks · DeepSeek V4.1 Flash, your key" },
 };
 
 /** The answerer a choice names; null for none, or nothing picked yet. */

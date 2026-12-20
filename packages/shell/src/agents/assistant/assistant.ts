@@ -29,7 +29,7 @@ import { modelFor, modelLabel } from "./lib/channel.ts";
 import { type Ended, finishTurn } from "./lib/record.ts";
 import { Running, stoppedWords } from "./lib/running.ts";
 import { lastWords, Turn, typedGate } from "./lib/turn.ts";
-import { isAbort, viaHarness, viaModel } from "./lib/ways.ts";
+import { isAbort, modelKind, viaHarness, viaModel } from "./lib/ways.ts";
 import { asksRemember, asksUndo, endsTalk } from "./lib/words.ts";
 import { type By, Transcript } from "./transcript.ts";
 import type { Assistant, AssistantOptions, Hears, SpokenAnswer } from "./types.ts";
@@ -46,7 +46,7 @@ const GO: Partial<Record<AnswerFailure, "agents" | "launcher">> = {
 export function wayOf(choice: string | undefined): "harness" | "model" | "plan" | "none" {
   if (choice === undefined || choice === "none") return "none";
   if (isHarnessId(choice)) return "harness";
-  return choice === "claude" || choice === "local" ? "model" : "plan";
+  return choice === "claude" || choice === "local" || choice === "fireworks" ? "model" : "plan";
 }
 
 class Core {
@@ -158,7 +158,7 @@ class Core {
     let answer: SpokenAnswer;
     try {
       const ask = { options, talk, task: id, words, moment, run, say: both.say, spoke: hears.language, model };
-      said = way === "harness" && isHarnessId(choice) ? await viaHarness(ask, choice) : await viaModel(ask, choice === "local", this.allowedPolicy);
+      said = way === "harness" && isHarnessId(choice) ? await viaHarness(ask, choice) : await viaModel(ask, modelKind(choice), this.allowedPolicy);
       answer = { say: lastWords(run, said, by) };
     } catch (error) {
       // Stopped by the person: nothing more is said. Stopped by Dashi at a limit: where it is.

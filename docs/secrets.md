@@ -639,6 +639,12 @@ environment to start it with (`ANTHROPIC_API_KEY=dashi:anthropic`), never
 the key; null when the vault hasn't it or doesn't answer, so the agent
 falls back to its own configuration.
 
+A TV's Fireworks key (decisions.md D1764) is not a token item: a TV signs
+in with a PIN or by itself, so its vault stays locked. It is a file of the
+person's, `~/.config/dashi/keys/fireworks` (0600 in a 0700 folder; one others
+may read is refused), read by the shell for each request of Dashi's own loop
+(`agents/ask/key-file.ts`), never by an agent in a sandbox.
+
 The launcher's own answerer (docs/actions.md, "Agents in the launcher") is
 not an agent in a sandbox: the shell itself calls the Messages API, so it
 asks `token {name: "anthropic", host: "api.anthropic.com"}` like the proxy

@@ -1,7 +1,8 @@
 /**
  * The models the shell drives itself for Dashi's assistant (way two,
- * decisions.md D148): Claude with the person's key, and a model on this
- * computer through Ollama. One request a turn, streamed, so the words are
+ * decisions.md D148): Claude with the person's key, Fireworks with a key in
+ * the person's file (a TV's, D1764: fireworks-model.ts, Chat Completions
+ * streamed, every tool), and a model on this computer through Ollama. One request a turn, streamed, so the words are
  * spoken as they are written; the loop around them is model-loop.ts.
  *
  * - Claude (claude-model.ts): the Messages API as the launcher's answerer calls it

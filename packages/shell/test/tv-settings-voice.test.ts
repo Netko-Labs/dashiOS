@@ -9,7 +9,7 @@ import { SettingsStore } from "../src/settings-app/index.ts";
 import { FlagsStore } from "../src/shared/control-center/index.ts";
 import { questionFor, tvPolicy } from "../src/television/lib/agent/allows.ts";
 import { claudeProject, forgetAsked } from "../src/television/lib/agent/forget.ts";
-import { type ClaudeState, VoicePart } from "../src/television/lib/settings/voice.ts";
+import { type ClaudeState, type FireworksState, VoicePart } from "../src/television/lib/settings/voice.ts";
 import { settle } from "./support/time.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "tv-voice-settings-"));
@@ -17,9 +17,9 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 let files = 0;
 const stores = () => ({ settings: new SettingsStore(join(dir, `${files++}.json`)), flags: new FlagsStore(null) });
 
-function part(state: ClaudeState, forget = async () => {}) {
+function part(state: ClaudeState, forget = async () => {}, fireworks: FireworksState = "missing") {
   const made = stores();
-  return { made, voice: new VoicePart({ stores: made, claude: async () => state, forget, account: "pewe@mako" }) };
+  return { made, voice: new VoicePart({ stores: made, claude: async () => state, fireworks: async () => fireworks, forget, account: "pewe@mako" }) };
 }
 const words = (voice: VoicePart, id: string) => voice.lines().find((line) => line.id === id)?.words;
 
@@ -32,6 +32,26 @@ test("Claude Code's state is read when the settings open, with how to sign in wh
   const signed = part("signed-in").voice;
   await signed.refresh();
   expect(signed.lines().map((line) => line.id)).not.toContain("agent-help");
+});
+
+test("with Fireworks' key there it answers, until the person steps back to Claude Code (D1764)", async () => {
+  const { voice, made } = part("signed-in", async () => {}, "ok");
+  await voice.refresh();
+  expect(words(voice, "agent")).toBe("Fireworks · DeepSeek V4.1 Flash");
+  voice.step("agent", -1);
+  expect([made.settings.getSnapshot().data.agents.tvAgent, words(voice, "agent")]).toEqual(["claude-code", "Claude Code · signed in"]);
+  voice.step("agent", 1);
+  expect(made.settings.getSnapshot().data.agents.tvAgent).toBe("fireworks");
+});
+
+test("Fireworks chosen with its key file open to others says so, and where the key goes", async () => {
+  const { voice, made } = part("signed-in", async () => {}, "open");
+  made.settings.patch("agents", { tvAgent: "fireworks" });
+  await voice.refresh();
+  expect(words(voice, "agent")).toBe("Fireworks · its key file is open to others");
+  expect(voice.lines().find((line) => line.id === "agent-help")?.note).toBe(
+    "From a computer: ssh pewe@mako, then put it in ~/.config/dashi/keys/fireworks (chmod 600)",
+  );
 });
 
 test("the agent's defaults, stepped along Yes, Ask first and No, kept in settings.json", () => {

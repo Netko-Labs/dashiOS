@@ -192,6 +192,7 @@ const settings = new TvSettings({
   user: sessionUser(),
   about: { about: () => readAbout(), model: () => computerModel(), restart: () => runPower("restart") },
   claude: () => import("./lib/settings/claude.ts").then(({ claudeState }) => claudeState()),
+  fireworks: () => import("./lib/settings/claude.ts").then(({ fireworksState }) => fireworksState()),
   forget: async () => {
     forgetAgent();
     const { forgetAsked } = await import("./lib/agent/forget.ts");

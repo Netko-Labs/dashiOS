@@ -16099,3 +16099,37 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** The desktop doesn't read `lockAfterSeconds` yet.
 - **Undo** Drop the line from `settings/sign-in.ts` and `LockAfter` from the
   TV's main.
+
+### D1764. [smart-display] A TV's agent can be Fireworks' DeepSeek V4.1 Flash, its key in a file of the person's
+
+- **Date** 2026-12-20, branch `spin/smart-display`. The owner, to test: the TV's
+  agent on Fireworks with "the 1200 tps model" (DeepSeek V4.1 Flash), the key
+  kept in a private file rather than the vault (they chose it: the TV signs in
+  with a PIN or by itself, so the vault stays locked and its token items can't
+  be read).
+- **Choice** A new answerer, `fireworks`, for Dashi's own loop only (way two,
+  D148; `agents/assistant/lib/fireworks-model.ts`): one streamed Chat
+  Completions request a turn to `api.fireworks.ai` (a fixed address), every
+  tool offered, no reasoning, the model
+  `accounts/fireworks/routers/deepseek-v4p1-flash-1214-ultrafast`. Measured
+  on 2026-12-20: it called a tool correctly in about half a second and wrote
+  some 890 to 950 tokens a second (the plain `deepseek-v4p1-flash` and `-1214`
+  ids wrote 150 to 314); a real two-turn ask (open Calendar, then say so) took
+  1.2 s. The key is read for each turn from `~/.config/dashi/keys/fireworks`
+  (`agents/ask/key-file.ts`): a file others may read is refused, not used;
+  the key goes in that request's header and nowhere else (never logged, in an
+  error or in a sandbox). Settings › Voice & Agent's Agent row chooses Claude
+  Code or Fireworks (`agents.tvAgent`); until the person picks, Fireworks
+  when its key file is there. The desktop doesn't offer it (Settings ›
+  Agents, the launcher's plans), unless it is the one chosen.
+- **Why** The owner asked to test it; a model that answers in about a second
+  suits a remote held across the room, and Dashi's loop already drives an
+  API model with its tools and policy (the TV's Allow card and its Yes, Ask
+  first and No apply as they do for Claude Code).
+- **Cost** A key in a file is weaker than the vault: any program the person
+  runs can read it (agents can't: their home is empty). Fireworks has no web
+  of its own, so "Use the web" does nothing for it until the website tools
+  reach Toasti. Pictures a tool takes are named, not shown, to this model.
+- **Undo** Remove `fireworks` from `ANSWERER_CHOICES` and `tvAnswerer`
+  (`television/lib/agent/start.ts`), and the Agent row's steps; delete the key
+  file.
