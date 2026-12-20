@@ -51,8 +51,9 @@ Voice are the shell's.
    keeps the sentences that had not played to their end and says them once
    the dictation is over, with "Paused while you dictate." meanwhile. One
    line an utterance goes to the session's log: `dashi-shell: voice said
-   asked="…" handed=N played=M ended=done|stopped|failed|paused` (the
-   sentences handed to `speak`, and the ones the service said it played).
+   asked words=K handed=N played=M ended=done|stopped|failed|paused` (how
+   many words were asked, never which, decisions.md D1755; the sentences
+   handed to `speak`, and the ones the service said it played).
    With the voice each `speak` carries `voices` (the voice for each other
    language Dashi speaks, from Settings › Voice) and `hint`, and the
    service tells the sentence's language and says it in that language's

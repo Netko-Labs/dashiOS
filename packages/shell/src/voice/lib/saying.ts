@@ -70,8 +70,6 @@ interface Run {
   cutter: SentenceCutter;
 }
 
-const quoted = (text: string): string => JSON.stringify(text.length > 80 ? `${text.slice(0, 79)}…` : text);
-
 export class Saying {
   private run: Run | null = null;
   /** A notice that outlasts the speech said with it. */
@@ -238,7 +236,7 @@ export class Saying {
     this.early = [];
     this.lasting = null;
     this.host.captions.clear();
-    this.host.log?.(`said asked=${quoted(run.asked)} handed=${run.handed} played=${run.played} ended=${end}`);
+    this.host.log?.(`said asked words=${run.asked.split(/\s+/).filter(Boolean).length} handed=${run.handed} played=${run.played} ended=${end}`);
     return run;
   }
 

@@ -15907,3 +15907,19 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** None to speak of: one more `outputs` read per change.
 - **Undo** Read `mainScreen(await compositor.outputs())` once in
   `television/main.tsx` again (and lose the scale set at start).
+
+### D1755. [smart-display] The session's log says that something was asked, never what
+
+- **Date** 2026-12-19, branch `spin/smart-display`. The owner, seeing the
+  TV's log keep the first 80 characters of each thing asked of the agent:
+  it shouldn't.
+- **Choice** The assistant's line (`agents/assistant/lib/record.ts`) and the
+  voice's (`voice/lib/saying.ts`) log `asked words=N`, how many words, in
+  place of the words themselves; the rest of each line (the way, the model,
+  the calls, how it ended) stays. Desktop and TV alike.
+- **Why** The log is read to find what went wrong, which never needs the
+  person's words; what they asked stays in their own history, which they can
+  clear.
+- **Cost** A bug that depends on the wording needs the person to say what
+  they asked.
+- **Undo** Log `JSON.stringify(words.slice(0, 80))` again in both lines.

@@ -62,6 +62,11 @@ export function finishTurn(deps: RecordDeps, id: string, words: string, run: Run
   else if (turn.by === "typing" && all && options.settings().agents.readTyped === true) options.speak?.(all);
   const ended = interrupted ? "stopped" : (run.stopped ?? (answer.failed ? "failed" : "done"));
   options.log?.(
-    `assistant asked=${JSON.stringify(words.slice(0, 80))} by=${turn.by} way=${way} model=${JSON.stringify(label)} calls=${steps.length} ended=${ended}${turn.background ? " background" : ""}`,
+    `assistant asked words=${wordCount(words)} by=${turn.by} way=${way} model=${JSON.stringify(label)} calls=${steps.length} ended=${ended}${turn.background ? " background" : ""}`,
   );
+}
+
+/** How many words were asked: the log says that one was, never what (the person's words stay in their history). */
+function wordCount(words: string): number {
+  return words.split(/\s+/).filter(Boolean).length;
 }

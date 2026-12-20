@@ -55,7 +55,7 @@ test("a long answer is spoken whole: every sentence, far past 140 characters", a
   expect(spoke().join(" ")).toBe(LONG);
   expect(spoke()).toHaveLength(4);
   for (const id of [7, 8, 9, 10]) voice.emit({ event: "spoken", id, reason: "done" });
-  expect(log).toEqual(['said asked="What can you do?" handed=4 played=4 ended=done']);
+  expect(log).toEqual(["said asked words=4 handed=4 played=4 ended=done"]);
 });
 
 test("what a task keeps for speech is all the model said, both paragraphs; the launcher's row keeps its one short line", () => {
@@ -83,7 +83,7 @@ test("stopped half way, the log says how many sentences played", async () => {
   await hold();
   voice.emit({ event: "spoken", id: 7, reason: "done" });
   talk.stop();
-  expect(log).toEqual(['said asked="What can you do?" handed=4 played=1 ended=stopped']);
+  expect(log).toEqual(["said asked words=4 handed=4 played=1 ended=stopped"]);
 });
 
 test("a dictation that starts while Dashi speaks pauses it: the rest is said after, from the sentence it stopped in", async () => {
@@ -101,7 +101,7 @@ test("a dictation that starts while Dashi speaks pauses it: the rest is said aft
   await settle();
   expect(spoke().slice(before)).toEqual(sentencesOf(LONG).slice(1));
   for (const id of [11, 12, 13]) voice.emit({ event: "spoken", id, reason: "done" });
-  expect(log).toEqual(['said asked="What can you do?" handed=4 played=1 ended=paused', 'said asked="What can you do?" handed=3 played=3 ended=done']);
+  expect(log).toEqual(["said asked words=4 handed=4 played=1 ended=paused", "said asked words=4 handed=3 played=3 ended=done"]);
   expect(talk.getSnapshot()).toBeNull();
 });
 

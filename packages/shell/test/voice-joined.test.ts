@@ -83,7 +83,7 @@ test("an answer of four sentences, two English and two Spanish, is four speak ca
   ]);
   expect(sent.map((call) => TOLD[String(call.text)])).toEqual(["en", "es", "en", "es"]);
   for (const id of [1, 2, 3, 4]) voice.emit({ event: "spoken", id, reason: "done" });
-  expect(log).toEqual(['said asked="abre Helium y ve a YouTube" handed=4 played=4 ended=done']);
+  expect(log).toEqual(["said asked words=6 handed=4 played=4 ended=done"]);
 });
 
 test("a sentence whose words tell nothing keeps the language of the one before it, across speak calls", async () => {
@@ -121,7 +121,7 @@ test("what a dictation paused is said after in the same voices: the first senten
     ["Dime si quieres.", "en", true],
   ]);
   for (const id of [5, 6, 7]) voice.emit({ event: "spoken", id, reason: "done" });
-  expect(log.map((line) => line.replace(/^said asked="[^"]*" /, ""))).toEqual(["handed=4 played=1 ended=paused", "handed=3 played=3 ended=done"]);
+  expect(log.map((line) => line.replace(/^said asked words=\d+ /, ""))).toEqual(["handed=4 played=1 ended=paused", "handed=3 played=3 ended=done"]);
 });
 
 test("an agent's question is said the same way, and a listen that ended by itself carries its language to the ask", async () => {
