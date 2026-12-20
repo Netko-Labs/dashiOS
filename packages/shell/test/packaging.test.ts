@@ -7,9 +7,10 @@
  */
 
 import { describe, expect, test } from "bun:test";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import ui from "../../ui/package.json" with { type: "json" };
 
 const ROOT = join(import.meta.dir, "../../..");
 
@@ -101,9 +102,22 @@ describe("Dashi's own libraries", () => {
 
   test("the RPM vendors the same Metal releases that the shell and UI pin", () => {
     const script = readFileSync(join(ROOT, "spin/build-rpms"), "utf8");
-    expect(script).toContain("for package in metal metal-ui; do");
-    expect(script).not.toContain("file:../");
-    expect(script).not.toContain("workspace:");
+    const check = script.match(/for package in metal metal-ui; do\n([\s\S]*?) {2}mkdir -p "\$modules\/@mirinjs/)?.[1];
+    if (!check) throw new Error("missing Metal version check in build-rpms");
+    const stage = mkdtempSync(join(tmpdir(), "metal-versions-"));
+    try {
+      const verify = (): number => run(["bash", "-ec", `src=$PWD; stage=$1; for package in metal metal-ui; do\n${check}done`, "check", stage]).code;
+      for (const name of ["metal", "metal-ui"] as const) {
+        const dir = join(stage, "mirin/packages", name);
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, "package.json"), JSON.stringify({ version: ui.dependencies[`@mirinjs/${name}`] }));
+      }
+      expect(verify()).toBe(0);
+      writeFileSync(join(stage, "mirin/packages/metal/package.json"), JSON.stringify({ version: "0.0.0-mismatch" }));
+      expect(verify()).toBe(1);
+    } finally {
+      rmSync(stage, { recursive: true, force: true });
+    }
   });
 });
 

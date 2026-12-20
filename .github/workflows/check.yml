@@ -1,8 +1,8 @@
 # H1 (docs/conventions.md, "Hard rules"): every check on every push and pull
 # request. `bun run check` is the same command people run locally.
 #
-# mirin is checked out beside the repository (`../mirin`, where package.json's
-# `file:` dependency points). Its branch: the one named like this branch with
+# The sibling mirin checkout supplies the native host and RPM source. Its
+# library versions must match the npm pins. Pick the branch named like this one with
 # `/` turned into `-` (v09/store -> v09-store) when mirin has it, otherwise
 # the one in .mirin-branch (decisions.md D1693 and D1815).
 name: check

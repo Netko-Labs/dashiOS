@@ -27,7 +27,8 @@ the same change.
   one), on the branch that goes with Dashi's: the one
   named like Dashi's (`/` as `-`) when mirin has it, else the one
   `.mirin-branch` names (decisions.md D1693 and D1815).
-  `@mirinjs/metal`, `@mirinjs/metal-ui` and the Metal host come from it.
+  Bun installs exact Metal and Metal UI versions from npm. The RPM build
+  checks the paired checkout against those pins and vendors its sources.
 
 ## Source Of Truth
 
@@ -160,7 +161,7 @@ the same change.
 
 ## Commands
 
-- Install dependencies: `bun install` (at the root; `../mirin` must be checked out)
+- Install dependencies: `bun install` (at the root. Checks and RPM builds also need `../mirin`)
 - Every check: `bun run check` (what CI runs); the quick ones: `bun run check:fast`.
   Pre-push hook: `git config core.hooksPath .githooks` once per checkout.
 - Typecheck: `bun run typecheck`

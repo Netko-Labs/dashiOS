@@ -90,10 +90,6 @@
       },
     },
   },
-  "overrides": {
-    "@mirinjs/metal": "file:../mirin/packages/metal",
-    "@mirinjs/metal-ui": "file:../mirin/packages/metal-ui",
-  },
   "packages": {
     "@biomejs/biome": ["@biomejs/biome@2.2.4", "", { "optionalDependencies": { "@biomejs/cli-darwin-arm64": "2.2.4", "@biomejs/cli-darwin-x64": "2.2.4", "@biomejs/cli-linux-arm64": "2.2.4", "@biomejs/cli-linux-arm64-musl": "2.2.4", "@biomejs/cli-linux-x64": "2.2.4", "@biomejs/cli-linux-x64-musl": "2.2.4", "@biomejs/cli-win32-arm64": "2.2.4", "@biomejs/cli-win32-x64": "2.2.4" }, "bin": { "biome": "bin/biome" } }, "sha512-TBHU5bUy/Ok6m8c0y3pZiuO/BZoY/OcGxoLlrfQof5s8ISVwbVBdFINPQZyFfKwil8XibYWb7JMwnT8wT4WVPg=="],
 
@@ -123,7 +119,9 @@
 
     "@dashi/ui": ["@dashi/ui@workspace:packages/ui"],
 
-    "@mirinjs/metal": ["@mirinjs/metal@file:../mirin/packages/metal", { "dependencies": { "@types/react-reconciler": "^0.32.0", "react-reconciler": "^0.33.0" }, "devDependencies": { "@types/react": "^19.2.0", "react": "^19.2.0" }, "peerDependencies": { "react": "^19.0.0" }, "bin": { "mirin-metal": "./src/cli.ts" } }],
+    "@mirinjs/metal": ["@mirinjs/metal@0.1.0-alpha.2", "", { "dependencies": { "@types/react-reconciler": "^0.32.0", "react-reconciler": "^0.33.0" }, "peerDependencies": { "react": "^19.0.0" }, "bin": { "mirin-metal": "src/cli.ts" } }, "sha512-lxMpyimMPKF8j+fMcPrDM9m60YkPaREXiXPx7r0v7NmYkNHB2rdDtsHYPm/tW8Tg7BSdcqt8JWVLEQkNlBaETw=="],
+
+    "@mirinjs/metal-ui": ["@mirinjs/metal-ui@0.2.0-alpha.2", "", { "dependencies": { "@mirinjs/metal": "0.1.0-alpha.2", "lucide": "1.64.0" }, "peerDependencies": { "react": "^19.0.0" } }, "sha512-oD/5H4sPRm7aCHwIWDz6EW08av8FodYUJ1XsiqljRmoLJoZpRytJt9baBFBGp8r6VjYFwqsmPDSAfW73v2dMEA=="],
 
     "@types/bun": ["@types/bun@1.5.0", "", { "dependencies": { "bun-types": "1.5.0" } }, "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ=="],
 
@@ -148,15 +146,5 @@
     "typescript": ["typescript@5.9.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw=="],
 
     "undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
-
-    "@dashi/greeter/@mirinjs/metal": ["@mirinjs/metal@file:../mirin/packages/metal", { "dependencies": { "@types/react-reconciler": "^0.32.0", "react-reconciler": "^0.33.0" }, "devDependencies": { "@types/react": "^19.2.0", "react": "^19.2.0" }, "peerDependencies": { "react": "^19.0.0" }, "bin": { "mirin-metal": "./src/cli.ts" } }],
-
-    "@dashi/shell/@mirinjs/metal": ["@mirinjs/metal@file:../mirin/packages/metal", { "dependencies": { "@types/react-reconciler": "^0.32.0", "react-reconciler": "^0.33.0" }, "devDependencies": { "@types/react": "^19.2.0", "react": "^19.2.0" }, "peerDependencies": { "react": "^19.0.0" }, "bin": { "mirin-metal": "./src/cli.ts" } }],
-
-    "@dashi/ui/@mirinjs/metal": ["@mirinjs/metal@file:../mirin/packages/metal", { "dependencies": { "@types/react-reconciler": "^0.32.0", "react-reconciler": "^0.33.0" }, "devDependencies": { "@types/react": "^19.2.0", "react": "^19.2.0" }, "peerDependencies": { "react": "^19.0.0" }, "bin": { "mirin-metal": "./src/cli.ts" } }],
-
-    "@dashi/ui/@mirinjs/metal-ui": ["@mirinjs/metal-ui@file:../mirin/packages/metal-ui", { "dependencies": { "@mirinjs/metal": "0.1.0-alpha.2", "lucide": "1.64.0" }, "devDependencies": { "@types/react": "^19.2.0", "react": "^19.2.0" }, "peerDependencies": { "react": "^19.0.0" } }],
-
-    "@dashi/ui/@mirinjs/metal-ui/@mirinjs/metal": ["@mirinjs/metal@file:../mirin/packages/metal", { "dependencies": { "@types/react-reconciler": "^0.32.0", "react-reconciler": "^0.33.0" }, "devDependencies": { "@types/react": "^19.2.0", "react": "^19.2.0" }, "peerDependencies": { "react": "^19.0.0" }, "bin": { "mirin-metal": "./src/cli.ts" } }],
   }
 }

@@ -669,11 +669,12 @@ wire protocol and package format stay the same.
 
 ### Starting a project
 
-The published CLI creates projects with exact library versions. Run
-`bunx --package @dashi/sdk@next dashi-applet new weather` with Bun.
-To develop against a checkout or installed RPM, use
-`dashi-applet new weather --local` instead. It sets package overrides
-for those five folders. Remove the overrides before sharing a project.
+Use the checkout or RPM launcher. It creates projects with exact library
+versions. Until the three Dashi libraries are available from npm, this
+launcher selects `--local` for `new NAME`. That adds five overrides for
+the matching checkout or installed packages. Regenerate these paths if
+you move the project to another computer. The SDK CLI itself generates
+registry dependencies by default.
 
 ```sh
 dashi-applet new weather        # weather/: applet.json, package.json, src/main.tsx (a glyph, a menu, a popover, three launcher commands)

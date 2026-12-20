@@ -27,4 +27,6 @@ if [ -z "$bun" ]; then
 fi
 [ -n "$bun" ] || { echo "dashi-applet: no bun found" >&2; exit 1; }
 
+# The Dashi libraries are not on npm yet. A checkout or RPM has all five packages.
+if [ "${1-}" = new ] && [ "$#" -eq 2 ]; then set -- "$@" --local; fi
 exec "$bun" "$script" "$@"
