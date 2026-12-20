@@ -42,8 +42,20 @@ export function maybe<T>(of: Shape<T>, value: unknown): T | null {
   return parsed.ok ? parsed.value : null;
 }
 
-/** Characters as a person counts them (code points). */
-export const length = (text: string): number => [...text].length;
+/** Count code points without allocating an array. A surrogate pair occupies two UTF-16 units. */
+export function length(text: string): number {
+  let count = text.length;
+  for (let i = 0; i + 1 < text.length; i++) {
+    const high = text.charCodeAt(i);
+    if (high < 0xd800 || high > 0xdbff) continue;
+    const low = text.charCodeAt(i + 1);
+    if (low >= 0xdc00 && low <= 0xdfff) {
+      count--;
+      i++;
+    }
+  }
+  return count;
+}
 
 // Control characters, and the bidi overrides that could make a label read as another.
 const UNSAFE = /[\p{Cc}‪-‮⁦-⁩]/u;
@@ -64,7 +76,11 @@ export function str(options: StrOptions = {}): Shape<string> {
     (value, where) => {
       if (typeof value !== "string") return reject(`${where} must be a string`);
       const text = trim ? value.trim() : value;
-      const count = length(text);
+      // A code point takes one or two UTF-16 units. Only scan if a pair could change the verdict.
+      const units = text.length;
+      const checkMin = min !== undefined && units >= min && units < 2 * min;
+      const checkMax = max !== undefined && units > max && units <= 2 * max;
+      const count = checkMin || checkMax ? length(text) : units;
       if (min !== undefined && count < min) return reject(min === 1 ? `${where} is empty` : `${where} is shorter than ${min} characters`);
       if (max !== undefined && count > max) return reject(`${where} is longer than ${max} characters`);
       if (safe && UNSAFE.test(text)) return reject(`${where} has control characters`);
@@ -116,8 +132,8 @@ export function literal<const L extends readonly Literal[]>(...values: L): Shape
   const said = values.map((each) => JSON.stringify(each)).join(", ");
   return shape(
     (value, where) => {
-      const found = values.find((each) => each === value);
-      return found !== undefined ? accept(found) : reject(`${where} must be one of ${said}`);
+      for (const each of values) if (each === value) return accept(each);
+      return reject(`${where} must be one of ${said}`);
     },
     () => (values.length === 1 ? { const: values[0] } : { enum: [...values] }),
   );

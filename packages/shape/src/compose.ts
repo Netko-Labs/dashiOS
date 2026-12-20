@@ -30,7 +30,10 @@ const isOptional = (of: Shape<unknown>): boolean => "optional" in of && of.optio
 
 function readFields<F extends Fields>(fields: F, value: Record<string, unknown>, where: string): Parsed<Record<string, unknown>> {
   const out: Record<string, unknown> = {};
-  for (const [key, of] of Object.entries(fields)) {
+  // Walk just the declared fields in order, without allocating an entry pair per field on every parse.
+  for (const key in fields) {
+    if (!Object.hasOwn(fields, key)) continue;
+    const of = fields[key] as Shape<unknown>;
     const parsed = of.parse(value[key], `${where}.${key}`);
     if (!parsed.ok) return parsed;
     if (parsed.value !== undefined) out[key] = parsed.value;
@@ -44,8 +47,11 @@ export function obj<F extends Fields>(fields: F, options: ObjOptions = {}): Shap
   return shape(
     (value, where) => {
       if (!isRecord(value)) return reject(`${where} must be an object`);
-      const stray = strict ? Object.keys(value).find((key) => !(key in fields)) : undefined;
-      if (stray !== undefined) return reject(`${where} has an unknown field “${stray}”`);
+      if (strict) {
+        for (const key of Object.keys(value)) {
+          if (!(key in fields)) return reject(`${where} has an unknown field “${key}”`);
+        }
+      }
       return readFields(fields, value, where) as Parsed<ObjOf<F>>;
     },
     () => ({
@@ -107,8 +113,8 @@ export function list<T>(of: Shape<T>, { max }: ListOptions = {}): Shape<T[]> {
       if (!Array.isArray(value)) return reject(`${where} must be a list`);
       if (max !== undefined && value.length > max) return reject(`${where} has more than ${max} entries`);
       const out: T[] = [];
-      for (const [at, entry] of value.entries()) {
-        const parsed = of.parse(entry, `${where}[${at}]`);
+      for (let at = 0; at < value.length; at++) {
+        const parsed = of.parse(value[at], `${where}[${at}]`);
         if (!parsed.ok) return parsed;
         out.push(parsed.value);
       }
@@ -124,11 +130,11 @@ export function lenientList<T>(of: Shape<T>, { max }: ListOptions = {}): Shape<T
     (value, where) => {
       if (!Array.isArray(value)) return reject(`${where} must be a list`);
       const out: T[] = [];
-      for (const [at, entry] of value.entries()) {
-        const parsed = of.parse(entry, `${where}[${at}]`);
+      for (let at = 0; at < value.length; at++) {
+        const parsed = of.parse(value[at], `${where}[${at}]`);
         if (parsed.ok) out.push(parsed.value);
       }
-      return accept(max === undefined ? out : out.slice(0, max));
+      return accept(max === undefined || out.length <= max ? out : out.slice(0, max));
     },
     () => ({ type: "array", items: of.schema() }),
   );
@@ -144,13 +150,13 @@ export function record<T>(of: Shape<T>, { key, max }: RecordOptions = {}): Shape
   return shape(
     (value, where) => {
       if (!isRecord(value)) return reject(`${where} must be an object`);
-      const entries = Object.entries(value);
-      if (max !== undefined && entries.length > max) return reject(`${where} has more than ${max} entries`);
+      const names = Object.keys(value);
+      if (max !== undefined && names.length > max) return reject(`${where} has more than ${max} entries`);
       const out: Record<string, T> = {};
-      for (const [name, entry] of entries) {
+      for (const name of names) {
         const named = key ? key.parse(name, `${where} key “${name}”`) : accept(name);
         if (!named.ok) return named;
-        const parsed = of.parse(entry, `${where}.${name}`);
+        const parsed = of.parse(value[name], `${where}.${name}`);
         if (!parsed.ok) return parsed;
         out[named.value] = parsed.value;
       }

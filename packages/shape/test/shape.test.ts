@@ -3,6 +3,7 @@ import {
   bool,
   type Infer,
   int,
+  length,
   lenientList,
   list,
   literal,
@@ -49,10 +50,23 @@ describe("leaves", () => {
     expect(str({ safe: true }).parse("a\u0007").ok).toBe(false);
   });
 
+  test("string bounds count pairs once and unpaired surrogates separately", () => {
+    const exact = str({ min: 2, max: 2, trim: true });
+    for (const text of ["", "a", "abc", "🍡", "🍡🍡", "a🍡", "🍡ab", "🍡🍡🍡", "e\u0301", "\ud800a", "\udc00\ud800", "\ud800🍡"]) {
+      const points = [...text].length;
+      expect(length(text)).toBe(points);
+      expect(exact.parse(` ${text} `, "name").ok).toBe(points === 2);
+    }
+    expect(exact.parse("🍡", "name")).toEqual({ ok: false, error: "name is shorter than 2 characters" });
+    expect(exact.parse("🍡🍡a", "name")).toEqual({ ok: false, error: "name is longer than 2 characters" });
+  });
+
   test("booleans and literals", () => {
     expect(bool().parse(1).ok).toBe(false);
     expect(literal("a", null).parse(null)).toEqual({ ok: true, value: null });
     expect(literal("a", "b").parse("c", "kind")).toEqual({ ok: false, error: 'kind must be one of "a", "b"' });
+    expect(literal("a", false, 0).parse(false)).toEqual({ ok: true, value: false });
+    expect(literal("a", false, 0).parse("0").ok).toBe(false);
   });
 });
 
@@ -79,6 +93,16 @@ describe("objects", () => {
     expect(must(obj({ a: int() }, { strict: false }), { a: 1, b: 2 })).toEqual({ a: 1 });
   });
 
+  test("strict objects check own keys before parsing fields and report the first extra key", () => {
+    const fields = { id: int() };
+    Object.setPrototypeOf(fields, { inherited: str() });
+    const item = obj(fields);
+    const input = { id: 3 };
+    Object.setPrototypeOf(input, { other: true });
+    expect(must(item, input)).toEqual({ id: 3 });
+    expect(item.parse({ id: false, z: 1, a: 2 }, "row")).toEqual({ ok: false, error: "row has an unknown field “z”" });
+  });
+
   test("defaults are decided by the shape", () => {
     expect(must(obj({ on: withDefault(bool(), false) }), {})).toEqual({ on: false });
     // A settings file: one bad field falls back, the rest is kept.
@@ -101,6 +125,8 @@ describe("lists, records, unions", () => {
 
   test("a lenient list drops bad entries and cuts to its max", () => {
     expect(must(lenientList(str(), { max: 2 }), ["a", 1, "b", "c"])).toEqual(["a", "b"]);
+    expect(must(lenientList(str(), { max: 2 }), ["a", 1])).toEqual(["a"]);
+    expect(must(lenientList(str(), { max: 0 }), ["a"])).toEqual([]);
   });
 
   test("records check keys and values", () => {
@@ -108,6 +134,7 @@ describe("lists, records, unions", () => {
     expect(must(shape, { a: 1 })).toEqual({ a: 1 });
     expect(shape.parse({ A: 1 }).ok).toBe(false);
     expect(shape.parse({ a: "1" }, "r")).toEqual({ ok: false, error: "r.a must be a whole number" });
+    expect(record(int(), { max: 1 }).parse({ a: "1", b: 2 }, "r")).toEqual({ ok: false, error: "r has more than 1 entries" });
   });
 
   test("a union takes the first that parses", () => {
