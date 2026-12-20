@@ -10,6 +10,7 @@ import { AppIcon } from "../../shared/apps/index.ts";
 import { formatLongDay, useClockPrefs, useMinuteClock, usesHour24 } from "../../shared/time/index.ts";
 import { lockTime, useClockDisplay, type WidgetHub } from "../../widgets/index.ts";
 import { greetingAt } from "./greeting.ts";
+import type { MainScreen } from "./main-screen.ts";
 import type { TvSettings } from "./settings.ts";
 import type { HomeSignals } from "./signals.ts";
 import type { TvWindows } from "./windows.ts";
@@ -17,7 +18,10 @@ import type { TvWindows } from "./windows.ts";
 export type MediaSource = Pick<WidgetHub["media"], "subscribe" | "getSnapshot" | "command">;
 
 export interface TelevisionScreenProps {
+  /** The screen's size when the home came up. */
   size: { width: number; height: number };
+  /** The main screen as it changes; its size wins over `size`. */
+  screens?: Pick<MainScreen, "subscribe" | "getSnapshot"> | undefined;
   signals: Pick<HomeSignals, "subscribe" | "getSnapshot">;
   /** The app the person left for the home, as its window names it. */
   from?: string | undefined;
@@ -61,8 +65,17 @@ function useName({ name }: TelevisionScreenProps["person"]): string {
   return known;
 }
 
+const NO_SCREENS: Pick<MainScreen, "subscribe" | "getSnapshot"> = { subscribe: () => () => {}, getSnapshot: () => null };
+
+/** The size to lay the home out for: the main screen's now, once it is known. */
+function useScreenSize({ size, screens = NO_SCREENS }: TelevisionScreenProps): { width: number; height: number } {
+  const frame = useSyncExternalStore(screens.subscribe, screens.getSnapshot)?.frame;
+  return frame ? { width: frame.width, height: frame.height } : size;
+}
+
 export function TelevisionScreen(props: TelevisionScreenProps): ReactNode {
   const { home, media, installedApp, settings } = props;
+  const size = useScreenSize(props);
   const now = useMinuteClock();
   const prefs = useClockPrefs();
   const name = useName(props.person);
@@ -83,7 +96,7 @@ export function TelevisionScreen(props: TelevisionScreenProps): ReactNode {
   );
   return (
     <TvHome
-      size={props.size}
+      size={size}
       called={called}
       from={props.from === undefined ? undefined : installedApp(props.from)?.id}
       textSize={Math.min(TV_TEXT_SIZE.most, Math.max(TV_TEXT_SIZE.least, useTextSize()))}

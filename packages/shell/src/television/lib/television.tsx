@@ -1,8 +1,8 @@
 /**
  * The TV's shell at work (docs/tv/design.md, "The home screen"; decisions.md D1708): the home is what there is, and an
  * app covers it. It is up from sign-in, comes back on the TV button and when the last window of the app in front closes
- * (unless another app opened that window over itself: then that app is in front again),
- * and goes only once an app has a window to show, so nothing is ever seen between them.
+ * (unless another app opened that window over itself: then that app is in front again), and goes only once an app has
+ * a window to show, so nothing is ever seen between them.
  *
  * Only an app has a pointer: over one the remote's touch surface is a trackpad. On the home, under the lock and while a
  * prompt asks for a PIN or a password it steps a ring, and no pointer is drawn (decisions.md D1713); so it does in one
@@ -20,6 +20,7 @@ import { runPower } from "../../shutdown.ts";
 import type { AppTouch } from "./app-touch.ts";
 import { isTvNative } from "./apps.ts";
 import { covering } from "./covering.ts";
+import type { MainScreen } from "./main-screen.ts";
 import type { TvMotion } from "./motion.ts";
 import { type MediaSource, TelevisionScreen } from "./screen.tsx";
 import type { TvSettings } from "./settings.ts";
@@ -48,6 +49,7 @@ export interface TelevisionNeeds {
   /** Told whether an app covers the wallpaper: it stands still then. */
   motion: Pick<TvMotion, "cover">;
   onLocked: (listener: (locked: boolean) => void) => () => void;
+  screens?: Pick<MainScreen, "subscribe" | "getSnapshot">; // The main screen as it changes: the home follows its size.
   open?: OpenOverlay;
 }
 

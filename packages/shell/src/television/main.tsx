@@ -32,9 +32,10 @@ import { run } from "../system/index.ts";
 import { setWidgetHub, WidgetHub } from "../widgets/index.ts";
 import { APP_TOUCH_SOCKET, AppTouch } from "./lib/app-touch.ts";
 import { appsForTv } from "./lib/apps.ts";
-import { ANY_SCREEN, CURTAINS } from "./lib/covering.ts";
+import { ANY_SCREEN, CURTAINS, type TvScreen } from "./lib/covering.ts";
 import { startTvKeys } from "./lib/keys.ts";
 import { tvLock } from "./lib/lock.tsx";
+import { MainScreen } from "./lib/main-screen.ts";
 import { TV_PRINT_STYLE, TvMotion } from "./lib/motion.ts";
 import { chooseTvPin, type PromptPlace, tvSheet } from "./lib/prompts.tsx";
 import { tvScaleFor } from "./lib/scale.ts";
@@ -42,7 +43,7 @@ import { TvSettings } from "./lib/settings.ts";
 import { preferScreenSound, tvOutputs } from "./lib/sound-out.ts";
 import { Television } from "./lib/television.tsx";
 import { RemoteTouch } from "./lib/touch.ts";
-import { mainScreen, TvWindows } from "./lib/windows.ts";
+import { TvWindows } from "./lib/windows.ts";
 
 const services = new Services();
 const late = new Late<LateParts>();
@@ -66,18 +67,15 @@ compositor.curtain({ namespaces: [...CURTAINS] }).catch((error) => console.error
 const motion = new TvMotion({ pause: (paused) => look.wallpaper?.pause(paused) });
 if (look.idle) look.idle.onBlanked = (blanked) => motion.darken(blanked);
 
-// The main screen, for what covers it; kept as screens change.
-let screen = mainScreen(await compositor.outputs());
-services.add(
-  "main screen",
-  compositor.on((event) => {
-    if (event.event === "outputs-changed") void compositor.outputs().then((outputs) => (screen = mainScreen(outputs)));
-  }),
-);
+// The main screen, for what covers it; kept as screens change, its scale set just now included (D1754).
+const screens = new MainScreen(compositor);
+await screens.start();
+services.add("main screen", () => screens.close());
+const screen = (): TvScreen => screens.getSnapshot() ?? ANY_SCREEN;
 
 const { wifi, developmentRun } = chooseRadios();
 const { pipewire, system, wifiStore } = startSystemStores(compositor, wifi, look, services);
-const promptPlace = (): PromptPlace => ({ screen: screen ?? ANY_SCREEN });
+const promptPlace = (): PromptPlace => ({ screen: screen() });
 const home = connectHome();
 const signIn = signInTool();
 const guards = startGuards({
@@ -149,6 +147,7 @@ services.add("apps' touch", () => appTouch.close());
 
 const television = new Television({
   compositor,
+  screens,
   windows,
   home,
   touch: new RemoteTouch(),
@@ -184,7 +183,7 @@ void import("./lib/voice/start.ts")
     const stop = startTvVoice({
       compositor,
       television,
-      screen: () => screen ?? ANY_SCREEN,
+      screen,
       apps: () => appsForTv(appCatalog.entries, (id) => recent.frecency(id)),
       installed: installedApp,
       key: (name) => system.hardware.run(name),

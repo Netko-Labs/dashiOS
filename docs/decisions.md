@@ -15886,3 +15886,24 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   click there lands on it while an agent works. Only English is heard.
 - **Undo** Drop `agent:` from `startTvVoice`'s needs in
   `src/television/main.tsx`: anything else is "I can't do that yet" again.
+
+### D1754. [smart-display] The TV's main screen listens before it first asks
+
+- **Date** 2026-12-20, branch `spin/smart-display`. The owner, on the Mac
+  mini's 32-inch 1080p screen: "many errors with the size of the menu". The
+  shell sets the screen's scale as it starts (1.5: 1280 × 720 points), and
+  the compositor's `outputs-changed` for it came in the same read as the
+  answer to the TV's first `outputs`, so it was heard before the `await` on
+  that answer went on, before anyone listened. The TV kept the screen's
+  pixels (1920 × 1080) as its main screen for the whole session: the voice
+  band, its chip and every prompt were laid out half again too big and ran
+  off both edges. Seen in the VM, whose screen is the same.
+- **Choice** `MainScreen` (`src/television/lib/main-screen.ts`) listens for
+  `outputs-changed`, then reads the screens; each change reads again and the
+  latest answer wins. The home follows it while it is up (`screens`), so a
+  scale or a screen that changes later lays it out again too.
+- **Why** A listener added after the first answer can always miss the
+  change that answer raced; listening first can't.
+- **Cost** None to speak of: one more `outputs` read per change.
+- **Undo** Read `mainScreen(await compositor.outputs())` once in
+  `television/main.tsx` again (and lose the scale set at start).
