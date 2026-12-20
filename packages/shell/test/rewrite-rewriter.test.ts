@@ -162,13 +162,12 @@ test("the key going down starts the server once, primes it, and times it the fir
   rewriter.warm();
   rewriter.warm();
   expect(rewriter.state()).toBe("starting");
-  await until(() => calls.start === 1 && scripted.health >= 2);
+  // Wait for the health retry alongside the idle timer. Advancing on every socket
+  // turn also runs the priming deadline and can make a fast server look slow.
+  await until(() => calls.start === 1 && scripted.health >= 2 && hand.pending() === 2, "the health retry");
   scripted.up = true;
-  // The loop that waits for the model looks again every 100 ms.
-  await until(() => {
-    hand.advance(100);
-    return rewriter.state() === "ready";
-  });
+  hand.advance(100);
+  await until(() => rewriter.state() === "ready", "the primed model");
   expect(calls.start).toBe(1);
   // One priming request, then the test sentence three times, another sentence before each.
   expect(scripted.asked.length).toBe(7);
