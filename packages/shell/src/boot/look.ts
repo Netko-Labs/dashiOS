@@ -181,7 +181,7 @@ function applySettings(look: Applied, settings: Settings, desktops: Desktops, do
     state.xwaylandChoice = choice;
     state.xwaylandScaling?.refresh();
   }
-  if (idle) idle.wakeOnly = state.television;
+  if (idle) idle.wakeOnly = state.television !== undefined;
   void idle?.blankAfter(settings.idle.blankAfterSeconds);
   void idle?.sleepAfter(settings.idle.sleepAfterSeconds);
   // On a TV a window fills the screen, with no bar over it to round its top corners into: the wallpaper showed there.
