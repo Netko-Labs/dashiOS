@@ -4,7 +4,7 @@ import { expect, test } from "bun:test";
 import { SoundPart, SpeechSlot, steppedLevel, volumeWords } from "../src/television/lib/settings/sound.ts";
 import type { ModelsView } from "../src/voice/index.ts";
 
-const SPEAK = { id: "speak", name: "Speaking", basic: true, bytes: 334_932_491, have: 0, installed: false };
+const SPEAK = { id: "speak", name: "Speaking", about: "", credit: "", basic: true, bytes: 334_932_491, have: 0, installed: false };
 
 function sound(level: { level: number; muted: boolean } | null = { level: 0.43, muted: false }) {
   const told: string[] = [];
@@ -24,11 +24,11 @@ function sound(level: { level: number; muted: boolean } | null = { level: 0.43, 
   };
   const speech = new SpeechSlot();
   const outputs = [
-    { id: "hdmi", label: "The TV", current: true },
-    { id: "jack", label: "Headphones", current: false },
+    { id: 1, label: "The TV", current: true },
+    { id: 2, label: "Headphones", current: false },
   ];
   const part = new SoundPart({
-    outputs: { subscribe, getSnapshot: () => ({ outputs }) as never, choose: async (id: string) => void told.push(`choose ${id}`) },
+    outputs: { subscribe, getSnapshot: () => ({ outputs }) as never, choose: async (id: number) => void told.push(`choose ${id}`) },
     levels: { subscribe, getSnapshot: () => ({ output: level, input: null }), setLevel: async (_side, at) => void told.push(`level ${at}`) },
     speech,
   });
@@ -49,7 +49,7 @@ test("the volume says its percent, steps a tenth, and stops at either end", () =
   expect(line("volume")).toMatchObject({ words: "43%", acts: true });
   part.step("volume", 1);
   part.step("sound", 1);
-  expect(told).toEqual(["level 0.5", "choose jack"]);
+  expect(told).toEqual(["level 0.5", "choose 2"]);
   expect(sound(null).line("volume")?.acts).toBe(false);
 });
 

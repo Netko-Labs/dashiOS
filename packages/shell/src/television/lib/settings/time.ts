@@ -43,7 +43,7 @@ export function zoneMatches(zones: readonly Zone[], typed: string, now: Date): T
   if (typed.trim() === "") return [];
   return searchZones(zones, typed)
     .slice(0, HINTED)
-    .map((zone) => ({ title: zone.city, detail: zone.country, trailing: `${describeOffset(zone)} · ${timeIn(zone.id, now)}` }));
+    .map((zone) => ({ title: zone.city, detail: zone.country ?? "", trailing: `${describeOffset(zone)} · ${timeIn(zone.id, now)}` }));
 }
 
 const timeIn = (zone: string, now: Date): string => now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: zone });
