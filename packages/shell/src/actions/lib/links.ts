@@ -16,7 +16,7 @@
 
 import { chmodSync, existsSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import { peerPid, socketFd } from "../../agents/peer.ts";
 import { LINKS_SOCKET } from "../../shared/links/index.ts";
 import { MAX_ADDRESS } from "../address.ts";

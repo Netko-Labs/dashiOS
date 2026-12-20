@@ -9,7 +9,7 @@
 
 import { existsSync, mkdirSync, readFileSync, watch } from "node:fs";
 import { join } from "node:path";
-import { appletDataRoot, appletsRoot, type InstalledApplet, isRefusal, parseWidgetTree, readInstalled, shouldRun, type ViewNode } from "@dashi/applet";
+import { appletDataRoot, appletsRoot, type InstalledApplet, isRefusal, parseWidgetTree, readInstalled, shouldRun, type ViewNode } from "@dashi/sdk";
 import type { WidgetInfo, WidgetSize } from "../../types.ts";
 import { Source } from "./source.ts";
 

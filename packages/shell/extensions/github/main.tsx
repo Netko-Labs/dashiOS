@@ -8,8 +8,8 @@
  * over the channel). Create Issue is a form (frame L8).
  */
 
-import { defineApplet } from "@dashi/applet";
-import { Action, ActionPanel, List, useLauncher, usePreferences, useQuery } from "@dashi/applet/launcher";
+import { defineApplet } from "@dashi/sdk";
+import { Action, ActionPanel, List, useLauncher, usePreferences, useQuery } from "@dashi/sdk/launcher";
 import { useEffect, useState } from "react";
 import { ago, fit, isRepo, type PullRequest, pullRequests, type Repository, searchRepositories } from "./lib/api.ts";
 import { CreateIssue } from "./lib/create-issue.tsx";

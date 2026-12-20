@@ -10,7 +10,7 @@
  */
 
 import { join } from "node:path";
-import { type InstalledApplet, launcherOnly } from "@dashi/applet";
+import { type InstalledApplet, launcherOnly } from "@dashi/sdk";
 import { SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState, useSyncExternalStore } from "react";

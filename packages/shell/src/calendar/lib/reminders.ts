@@ -12,7 +12,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import { type NotificationStore, type NotifyInput, SHELL_SENDER } from "../../notifications/index.ts";
 import { iconPath } from "../../shared/apps/index.ts";
 import { type Alert, alertMessage, alertsBetween, dayPart, instantOf } from "../../shared/calendar/index.ts";

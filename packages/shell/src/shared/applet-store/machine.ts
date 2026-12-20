@@ -1,14 +1,14 @@
 /**
  * What Software knows about this machine, for "fits this machine"
- * (an applet's `when`, @dashi/applet's when.ts): DMI from /sys (readable by
+ * (an applet's `when`, @dashi/sdk's when.ts): DMI from /sys (readable by
  * anyone; nothing is written) and what dashi-hardware reports, if it runs:
  * the machine (`Describe`) and the monitors' makes (`Displays`).
  */
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Machine } from "@dashi/applet";
-import { lenientList, literal, map, maybe, obj, record, type Shape, str, unknown } from "@dashi/shape";
+import { lenientList, literal, map, maybe, obj, record, type Shape, str, unknown } from "@dashi/schema";
+import type { Machine } from "@dashi/sdk";
 
 /** How long a probe of the machine may run before it is stopped (ms). */
 const TIMERS = { probe: 3000 } as const;

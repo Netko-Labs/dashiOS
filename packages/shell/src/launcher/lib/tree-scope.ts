@@ -18,7 +18,7 @@
  *   (pass 42: the repository's name filtered its pull requests away).
  */
 
-import { findNode } from "@dashi/applet";
+import { findNode } from "@dashi/sdk";
 import type { TreeActed, TreeView } from "../../actions/index.ts";
 import type { Row, RowIcon } from "../row-model.ts";
 import type { Section } from "../sections.ts";

@@ -10,7 +10,7 @@
  * lines out (tested).
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 
 /** The error a request on its way when Dashi went gets (JSON-RPC's server error range). */
 export const LOST_CODE = -32000;

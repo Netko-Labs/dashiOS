@@ -9,7 +9,7 @@
  * so at its foot. In the launcher's own type and fields (CO-6).
  */
 
-import type { FieldValue, ViewNode } from "@dashi/applet";
+import type { FieldValue, ViewNode } from "@dashi/sdk";
 import { SPACE, TextArea, TextField, useColors } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";

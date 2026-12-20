@@ -7,7 +7,7 @@
  * simply answered, and its sheet comes down.
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import { LineBuffer } from "../../shared/io/index.ts";
 import { VAULT_SOCKET, vaultCall } from "./vault.ts";
 

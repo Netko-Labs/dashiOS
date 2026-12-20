@@ -11,7 +11,7 @@
  * The key goes in this request's headers and nowhere else: never logged, never in an error, never shown.
  */
 
-import { list, maybe, nullable, obj, optional, str } from "@dashi/shape";
+import { list, maybe, nullable, obj, optional, str } from "@dashi/schema";
 import { checkAnswer } from "../checks.ts";
 import { rewriteMessages } from "../prompt.ts";
 import type { RewriteFailure, RewriteReply, RewriteRequest, Rewriter } from "../types.ts";

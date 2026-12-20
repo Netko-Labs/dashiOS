@@ -9,7 +9,7 @@
  * model reads), so the model says where it got to.
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import type { LocalLink } from "../../lib/server-local.ts";
 import type { CallResult, ChatModel, ToolSpec, WantedCall } from "./models.ts";
 

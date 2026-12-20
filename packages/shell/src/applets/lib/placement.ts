@@ -1,4 +1,4 @@
-import type { Placement } from "@dashi/applet";
+import type { Placement } from "@dashi/sdk";
 import { SPACE } from "@dashi/ui";
 /**
  * Where an applet's popover goes: under the menu bar, centered on the item

@@ -5,7 +5,7 @@
  * field of the wrong kind is left out, never trusted.
  */
 
-import { bool, isRecord, maybe, num, str, union } from "@dashi/shape";
+import { bool, isRecord, maybe, num, str, union } from "@dashi/schema";
 
 export type KnobValue = string | number | boolean;
 

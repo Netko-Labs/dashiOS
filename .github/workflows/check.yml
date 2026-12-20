@@ -4,8 +4,7 @@
 # mirin is checked out beside the repository (`../mirin`, where package.json's
 # `file:` dependency points). Its branch: the one named like this branch with
 # `/` turned into `-` (v09/store -> v09-store) when mirin has it, otherwise
-# the one in .mirin-branch (the release's: mirin's main since 0.9, decisions.md
-# D51). mirin is public: no token needed.
+# the one in .mirin-branch (decisions.md D1693 and D1815).
 name: check
 on:
   push:

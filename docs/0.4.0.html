@@ -812,12 +812,12 @@ Set back to 0 afterwards (the SMU forgets the offset at reboot anyway).</div>
 }
 
 <span class="c">// src/main.tsx</span>
-<span class="k">import</span> { defineApplet } <span class="k">from</span> <span class="s">"@dashi/applet"</span>;
+<span class="k">import</span> { defineApplet } <span class="k">from</span> <span class="s">"@dashi/sdk"</span>;
 <span class="k">export default</span> defineApplet({
   glyph: FAN, label: (s) =&gt; s.mode,
   menu: (s) =&gt; [...], popover: Panel,
 });</pre></div>
-        <div class="cap"><h4><span class="k">A</span>A package and a manifest</h4><p><code>@dashi/applet</code> wraps the socket (reconnects, whole-state sends, typed messages); <code>applet.json</code> says who the applet is, when it applies, and what it may touch.</p>
+        <div class="cap"><h4><span class="k">A</span>A package and a manifest</h4><p><code>@dashi/sdk</code> wraps the socket (reconnects, whole-state sends, typed messages); <code>applet.json</code> says who the applet is, when it applies, and what it may touch.</p>
           <ul class="pc"><li class="y">Same protocol, nicer to use</li><li class="y">The manifest is what the store and sandbox read</li><li class="n">A package to version and keep stable</li><li class="n">Bun-only for the typed side</li></ul></div>
       </div>
       <div class="prop pick">
@@ -862,7 +862,7 @@ Set back to 0 afterwards (the SMU forgets the offset at reboot anyway).</div>
           <ul class="pc"><li class="y">Safe to install from a store</li><li class="y">Plain-language consent, once</li><li class="n">Permission names to design carefully</li><li class="n">Some applets need the network; say so</li></ul></div>
       </div>
       <div class="prop pick">
-        <div class="mk"><pre class="codemk" style="inset:12px">$ bunx @dashi/applet new weather
+        <div class="mk"><pre class="codemk" style="inset:12px">$ dashi-applet new weather
 <span class="c">  created weather/ (applet.json, src/main.tsx)</span>
 $ cd weather &amp;&amp; bun run dev
 <span class="s">  ✓ connected to dashi-applets.sock</span>
@@ -887,7 +887,7 @@ $ bun run publish
         <li>Nested menus (the one-level limit goes), tooltips once Metal has them.</li>
       </ul>
       <h5>Where it lives</h5>
-      <ul><li><code>packages/applet</code> (<code>@dashi/applet</code>), the client moved out of <code>apps/kit/applet.ts</code>; the sandbox launcher in <code>src/applets/</code>; installed applets in <code>~/.local/share/dashi/applets/&lt;id&gt;/</code>.</li></ul>
+      <ul><li><code>packages/sdk</code> (<code>@dashi/sdk</code>), the client moved out of <code>apps/kit/applet.ts</code>; the sandbox launcher in <code>src/applets/</code>; installed applets in <code>~/.local/share/dashi/applets/&lt;id&gt;/</code>.</li></ul>
     </div>
 
     <!-- ════════════════════════════════════════════════════════════ -->
@@ -1725,7 +1725,7 @@ $ bun run publish
       <tr><td>4</td><td>Desktop previews and names; moving windows; the switcher; the share picker</td><td>Independent of the rest; they share compositor work (thumbnails).</td></tr>
       <tr><td>5</td><td><code>xdg-desktop-portal-dashi</code>, every interface: keep-awake and Settings first, then the file picker, permissions, Open With, Account, web apps, printing; GTK's portal removed last</td><td>Keep-awake is broken today; the dialogs are the most visible GNOME leftovers.</td></tr>
       <tr><td>6</td><td><code>dashi-secretd</code> and blanked agent captures; sign-in and codes from either vault; hand-over; passkeys; payments; the token proxy</td><td>Replaces gnome-keyring once the portal is Dashi's; agents get safer before they get more powerful.</td></tr>
-      <tr><td>7</td><td><code>@dashi/applet</code>, protocol v2 with popovers, the sandbox</td><td>Needed by the store and ASUS Control.</td></tr>
+      <tr><td>7</td><td><code>@dashi/sdk</code>, protocol v2 with popovers, the sandbox</td><td>Needed by the store and ASUS Control.</td></tr>
       <tr><td>8</td><td>Applet Store and <code>Netko-Labs/dashi-applets</code>; ASUS Control as its first applet</td><td>Last: built on everything above.</td></tr>
     </table>
 

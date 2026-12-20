@@ -7,7 +7,7 @@
  */
 
 import { existsSync, readFileSync, rmSync } from "node:fs";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import { ensure, prune, updateSettingsFile } from "../settings/index.ts";
 import type { FetchLike } from "../software/index.ts";
 import { Catalog, CatalogError, catalogCacheDir } from "./catalog.ts";

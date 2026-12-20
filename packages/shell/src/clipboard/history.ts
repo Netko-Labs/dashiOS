@@ -12,7 +12,7 @@ import { createHash } from "node:crypto";
 import { chmodSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import { extensionFor, type Size } from "./lib/images.ts";
 import type { SkipReason } from "./lib/privacy.ts";
 

@@ -17,7 +17,7 @@ const offScale = (file: string, text: string): string[] =>
 describe("H21a values off the scales", () => {
   test("a hex anywhere outside the theme counts; the theme and a glyph's SVG template don't", () => {
     expect(offScale("packages/shell/src/a.tsx", 'const ink = "#1d1d1f";')).toEqual(["colour:#1d1d1f"]);
-    expect(offScale("packages/dashi-ui/src/theme/x.ts", 'const ink = "#1d1d1f";')).toEqual([]);
+    expect(offScale("packages/ui/src/theme/x.ts", 'const ink = "#1d1d1f";')).toEqual([]);
     expect(offScale("packages/shell/src/a.ts", "const G = '<svg><path stroke=\"#000\"/></svg>';")).toEqual([]);
     expect(offScale("packages/shell/src/a.tsx", 'const x = { color: "white" };')).toEqual(["colour:white"]);
   });
@@ -36,7 +36,7 @@ describe("H21a values off the scales", () => {
   test("reads production TypeScript under the four roots only", () => {
     expect(isScanned("packages/shell/src/menubar/view.tsx")).toBe(true);
     expect(isScanned("packages/shell/test/menubar.test.tsx")).toBe(false);
-    expect(isScanned("packages/applet/src/a.ts")).toBe(false);
+    expect(isScanned("packages/sdk/src/a.ts")).toBe(false);
     expect(isScanned("packages/greeter/src/view.tsx")).toBe(true);
   });
   test("counts per file", () => {
@@ -51,7 +51,7 @@ describe("H23 Mochi's colour rules", () => {
     expect(jobs("packages/shell/src/a.tsx", "  style={{ color: colors.ume }}")).toEqual(["retired-colour"]);
     expect(jobs("packages/shell/src/a.tsx", "const tile = TINTS.mizu;")).toEqual(["retired-colour"]);
     expect(jobs("packages/shell/src/a.tsx", "const seed = isKombu(accent) ? null : accent;")).toEqual(["retired-colour"]);
-    expect(jobs("packages/dashi-ui/src/theme/palette.ts", '  agent: "#6E56CF",')).toEqual(["retired-colour"]);
+    expect(jobs("packages/ui/src/theme/palette.ts", '  agent: "#6E56CF",')).toEqual(["retired-colour"]);
     expect(jobs("packages/shell/src/a.tsx", "// TINTS and ume, in a comment")).toEqual([]);
     expect(jobs("packages/shell/src/a.tsx", "const plume = volume;")).toEqual([]);
   });
@@ -67,9 +67,9 @@ describe("H23 Mochi's colour rules", () => {
   });
   test("a colour in the theme that is not Ristretto's, a wash of one included", () => {
     const allowed = new Set(["#8B00E7", "#FFFFFF"]);
-    expect(jobs("packages/dashi-ui/src/theme/palette.ts", '  selection: "#357A64",', allowed)).toEqual(["off-palette"]);
-    expect(jobs("packages/dashi-ui/src/theme/palette.ts", '  selection: "#8b00e7", wash: "#8B00E733", on: "#fff",', allowed)).toEqual([]);
-    expect(jobs("packages/dashi-ui/src/theme/ristretto.ts", '  x: "#123456",', allowed)).toEqual([]);
+    expect(jobs("packages/ui/src/theme/palette.ts", '  selection: "#357A64",', allowed)).toEqual(["off-palette"]);
+    expect(jobs("packages/ui/src/theme/palette.ts", '  selection: "#8b00e7", wash: "#8B00E733", on: "#fff",', allowed)).toEqual([]);
+    expect(jobs("packages/ui/src/theme/ristretto.ts", '  x: "#123456",', allowed)).toEqual([]);
     expect(jobs("packages/shell/src/a.ts", 'const X = "#123456";', allowed)).toEqual([]);
   });
   test("by night, words darker than the colour they sit on; white on the deep tone and ink on a grey pass", () => {
@@ -155,8 +155,8 @@ describe("H24 design.html in sync", () => {
 
 describe("the lists, one per workstream", () => {
   test("a file lands on the list of the workstream that owns it", () => {
-    expect(ownerOf("packages/dashi-ui/src/button.tsx")).toBe("W1");
-    expect(ownerOf("packages/dashi-ui/src/login-screen.tsx")).toBe("W7");
+    expect(ownerOf("packages/ui/src/button.tsx")).toBe("W1");
+    expect(ownerOf("packages/ui/src/login-screen.tsx")).toBe("W7");
     expect(ownerOf("packages/shell/src/consent.tsx")).toBe("W2");
     expect(ownerOf("packages/shell/src/menubar/view.tsx")).toBe("W3");
     expect(ownerOf("packages/shell/src/settings-app/view.tsx")).toBe("W4");

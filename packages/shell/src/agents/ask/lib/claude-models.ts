@@ -1,6 +1,6 @@
 /** The models an Anthropic key may use, from the provider's own list (`GET /v1/models`), newest first as it lists them; null when the key does not answer. */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import { ANTHROPIC_HOST, ANTHROPIC_VERSION } from "./claude.ts";
 import type { Fetch } from "./http.ts";
 

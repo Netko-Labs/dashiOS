@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type CatalogIndex, generateKeys, type IndexApplet, type KeyPair, sha256, sign, trustedComment, writeTar } from "@dashi/applet";
+import { type CatalogIndex, generateKeys, type IndexApplet, type KeyPair, sha256, sign, trustedComment, writeTar } from "@dashi/sdk";
 import type { CatalogSource } from "../../src/shared/applet-store/catalogs.ts";
 
 // Throwaway keys for this run only.

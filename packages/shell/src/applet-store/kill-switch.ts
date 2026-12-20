@@ -8,7 +8,7 @@
  * Nothing is installed or updated here; that is the person's, in Packages.
  */
 
-import { appletDataRoot, appletsRoot, SDK_VERSION } from "@dashi/applet";
+import { appletDataRoot, appletsRoot, SDK_VERSION } from "@dashi/sdk";
 import {
   AppletInstaller,
   type Catalog,

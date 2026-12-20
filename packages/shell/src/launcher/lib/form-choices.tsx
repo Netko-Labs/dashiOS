@@ -7,7 +7,7 @@
  * one surface, and the options open inside it.
  */
 
-import type { ViewNode } from "@dashi/applet";
+import type { ViewNode } from "@dashi/sdk";
 import { Button, Checkbox, PICK_ROW, PickRow, PopUpButton, RADIUS, SPACE, useColors, useSurface } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
 import { useState } from "react";

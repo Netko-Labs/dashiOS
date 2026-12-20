@@ -8,7 +8,7 @@
  */
 
 import { join } from "node:path";
-import { isRecord, maybe, must } from "@dashi/shape";
+import { isRecord, maybe, must } from "@dashi/schema";
 import { LineBuffer } from "../shared/io/index.ts";
 import { type CompositorEvent, EventShape } from "./events.ts";
 import { type Calls, camel, METHODS, type MethodName } from "./table.ts";

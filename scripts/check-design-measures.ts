@@ -23,7 +23,7 @@ export const HEADER = [
   "# the component in @dashi/ui, then `bun scripts/check-design-measures.ts --shrink`.",
 ];
 
-const KIT = "packages/dashi-ui/src/";
+const KIT = "packages/ui/src/";
 const MEASURES: ReadonlySet<Category> = new Set(["fontSize", "lineHeight", "spacing", "radius", "opacity", "weight", "shadow"]);
 
 /** H21b: a measure written as a literal where it should be a token or the kit's named constant. */

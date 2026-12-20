@@ -5,7 +5,7 @@
  * nothing sent (`issueRequest` is that request, whole).
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import { fit } from "./api.ts";
 
 export const API = "https://api.github.com";

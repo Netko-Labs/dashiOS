@@ -8,8 +8,8 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { type FieldValue, fieldValueOf } from "@dashi/applet";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
+import { type FieldValue, fieldValueOf } from "@dashi/sdk";
 
 export interface Drafts {
   read(extension: string, command: string): Record<string, FieldValue>;

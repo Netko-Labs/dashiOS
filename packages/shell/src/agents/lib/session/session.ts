@@ -7,7 +7,7 @@
  * was answered.
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import type { Actor } from "../../../acting.ts";
 import { logActivity, type Scope } from "../../consent.ts";
 import { type ToolResult, toolError } from "../../context.ts";

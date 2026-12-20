@@ -27,7 +27,7 @@ the same change.
   one: the root `package.json` names `file:../mirin/…`, the packages
   `file:../../../mirin/…`), on the branch that goes with Dashi's: the one
   named like Dashi's (`/` as `-`) when mirin has it, else the one
-  `.mirin-branch` names (mirin's `main` since 0.9, decisions.md D51).
+  `.mirin-branch` names (decisions.md D1693 and D1815).
   `@mirinjs/metal`, `@mirinjs/metal-ui` and the Metal host come from it.
 
 ## Source Of Truth
@@ -146,10 +146,10 @@ the same change.
   (`src/main.tsx`), system services, first-party apps (`apps/*`, on `apps/kit`),
   and Dashi's Helium extension (`browser-extension/`, docs/actions.md "Websites").
 - `packages/greeter` - `@dashi/greeter`: the login screen, greetd's greeter.
-- `packages/dashi-ui` - `@dashi/ui`: Dashi's own components and palettes.
-- `packages/applet` - `@dashi/applet`: the applet SDK (client, popovers, manifest,
+- `packages/ui` - `@dashi/ui`: Dashi's own components and palettes.
+- `packages/sdk` - `@dashi/sdk`: Dashi’s SDK (applets, launcher extensions, widgets,
   packages, signatures, the `dashi-applet` CLI; `docs/applets.md`).
-- `packages/shape` - `@dashi/shape`: the one parser for outside data (a shape is
+- `packages/schema` - `@dashi/schema`: the one parser for outside data (a shape is
   the parser, the type and a JSON Schema; `docs/conventions.md`, "TypeScript").
 - `session/` - `dashi-session`, `dashi-greeter`, `dashi-mcp`, `dashi-agent` (the agent sandbox), `dashi-browser-host`, `dashi-dialog`, `dashi-applet`, session target, portal/mime config.
 - `spin/` - packaging and image files, by package.

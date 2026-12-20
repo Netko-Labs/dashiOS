@@ -12,7 +12,7 @@
  * plain text, so `body-markup` is not claimed.
  */
 
-import { int, maybe } from "@dashi/shape";
+import { int, maybe } from "@dashi/schema";
 import { type ConnectOptions, DBusConnection, type InterfaceSpec, NameFlags, nameHasOwner, requestName } from "../../shared/dbus/index.ts";
 import type { NotificationStore } from "../store.ts";
 import { CloseReason } from "../types.ts";

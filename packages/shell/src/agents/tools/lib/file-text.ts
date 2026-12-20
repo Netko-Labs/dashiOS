@@ -6,7 +6,7 @@
  * the Trash first, which is the Undo (the critical-only consent rule).
  */
 
-import { bool, optional } from "@dashi/shape";
+import { bool, optional } from "@dashi/schema";
 import type { ToolDef } from "../define.ts";
 import { arg, custom, tool } from "./args.ts";
 

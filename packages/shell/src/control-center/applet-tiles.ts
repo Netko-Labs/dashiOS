@@ -6,7 +6,7 @@
  * its last state, dimmed, and a press starts it.
  */
 
-import type { ControlKind as AppletControlKind } from "@dashi/applet";
+import type { ControlKind as AppletControlKind } from "@dashi/sdk";
 import type { TileSize } from "./layout.ts";
 
 /** What a press on an applet's tile asks of it. */

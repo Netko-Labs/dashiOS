@@ -12,7 +12,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import { LineSplitter } from "../../../src/shared/io/index.ts";
 
 export const HELPER_PATH = "/usr/libexec/dashi/dashi-install";

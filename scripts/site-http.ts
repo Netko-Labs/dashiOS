@@ -1,5 +1,5 @@
 // Shared by the local Bun preview and the public Worker. Neither exports a list of subscribers.
-import { maybe, obj, str } from "../packages/shape/src/index.ts";
+import { maybe, obj, str } from "../packages/schema/src/index.ts";
 
 export const wishlistPath = "/api/wishlist";
 export const insertSignup = "INSERT INTO wishlist (email) VALUES (?) ON CONFLICT(email) DO NOTHING";

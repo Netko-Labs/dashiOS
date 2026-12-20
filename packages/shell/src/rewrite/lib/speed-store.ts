@@ -8,7 +8,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { maybe, num, obj, str } from "@dashi/shape";
+import { maybe, num, obj, str } from "@dashi/schema";
 import type { RewriteAdvice } from "../types.ts";
 import { type LocalModel, MODEL } from "./model.ts";
 

@@ -1,5 +1,5 @@
 /**
- * A tool's arguments written once. Each argument is a shape (`@dashi/shape`):
+ * A tool's arguments written once. Each argument is a shape (`@dashi/schema`):
  * the same value gives the JSON Schema `tools/list` shows agents and the check
  * that runs when one calls, so the listing can't promise what the check
  * refuses. `tool()` takes the arguments and a pure `build` from the parsed
@@ -11,7 +11,7 @@
  * generic text of a shape.
  */
 
-import { int, type JsonSchema, type ObjOf, obj, optional, reject, type Shape, shape } from "@dashi/shape";
+import { int, type JsonSchema, type ObjOf, obj, optional, reject, type Shape, shape } from "@dashi/schema";
 import { fail, parseWindowId, type ToolDef, windowProp } from "../define.ts";
 import type { Call, CallError } from "../types.ts";
 

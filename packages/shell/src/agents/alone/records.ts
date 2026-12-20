@@ -7,7 +7,7 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { bool, type Infer, int, lenientList, list, literal, maybe, obj, str } from "@dashi/shape";
+import { bool, type Infer, int, lenientList, list, literal, maybe, obj, str } from "@dashi/schema";
 import { isScope, stateDir } from "../consent.ts";
 import type { AloneRecord } from "./types.ts";
 

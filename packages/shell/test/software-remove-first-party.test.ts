@@ -8,7 +8,7 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { consentNames, type InstalledApplet, type InstallRecord, isRefusal, readManifest, scanInstalled, writeRecord } from "@dashi/applet";
+import { consentNames, type InstalledApplet, type InstallRecord, isRefusal, readManifest, scanInstalled, writeRecord } from "@dashi/sdk";
 import { appletRemovable } from "../apps/software/lib/open-thing.ts";
 import { AppletInstaller, InstallError } from "../src/shared/applet-store/installer.ts";
 

@@ -6,7 +6,7 @@
  * request is shown, nothing is sent, and Connect GitHub… is offered.
  */
 
-import { Action, ActionPanel, Detail, Form, type FormValues, useLauncher, useNavigation, usePreferences, useQuery } from "@dashi/applet/launcher";
+import { Action, ActionPanel, Detail, Form, type FormValues, useLauncher, useNavigation, usePreferences, useQuery } from "@dashi/sdk/launcher";
 import { useState } from "react";
 import { isRepo } from "./api.ts";
 import { SettingsActions, useGitHubToken } from "./detail.tsx";

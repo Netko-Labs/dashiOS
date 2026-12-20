@@ -15,7 +15,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type Manifest, parseManifest } from "@dashi/applet";
+import { type Manifest, parseManifest } from "@dashi/sdk";
 import { type SandboxPaths, sandboxPlan } from "../src/applets/lib/sandbox.ts";
 import { userFolders } from "../src/applets/lib/user-folders.ts";
 import { connectVerdict, dialer, type NetProxy, startNetProxy } from "../src/applets/net-proxy.ts";

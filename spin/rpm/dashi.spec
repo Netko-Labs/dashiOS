@@ -116,7 +116,7 @@ install -Dm0755 session/dashi-mcp %{buildroot}%{_bindir}/dashi-mcp
 install -Dm0755 session/dashi-agent %{buildroot}%{_bindir}/dashi-agent
 # The native messaging host of Dashi's browser extension (dashi-helium installs the extension and the host's manifest).
 install -Dm0755 session/dashi-browser-host %{buildroot}%{_libexecdir}/dashi/dashi-browser-host
-# The applet SDK's CLI (@dashi/applet, in node_modules): new, dev, pack, publish.
+# The applet SDK's CLI (@dashi/sdk, in node_modules): new, dev, pack, publish.
 install -Dm0755 session/dashi-applet %{buildroot}%{_bindir}/dashi-applet
 # Dialogs for shell scripts, on Zenity's command line (apps/dialog).
 install -Dm0755 session/dashi-dialog %{buildroot}%{_bindir}/dashi-dialog

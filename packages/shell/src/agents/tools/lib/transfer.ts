@@ -5,7 +5,7 @@
  * (click_element). Neither asks: attaching sends nothing until the form is.
  */
 
-import { optional } from "@dashi/shape";
+import { optional } from "@dashi/schema";
 import type { ToolDef } from "../define.ts";
 import { custom, tool, wholeArg } from "./args.ts";
 import { refArg, tabArg } from "./browser.ts";

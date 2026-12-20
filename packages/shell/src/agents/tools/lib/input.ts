@@ -5,7 +5,7 @@
  * window screenshot.
  */
 
-import { isRecord, obj, optional } from "@dashi/shape";
+import { isRecord, obj, optional } from "@dashi/schema";
 import { fail, type ToolDef } from "../define.ts";
 import { type Chord, parseKeys } from "../keys.ts";
 import type { Button } from "../types.ts";

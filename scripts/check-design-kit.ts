@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // H22, controls come from the kit (docs/design.html UI-1, UI-8 to UI-15; conventions.md "UI Components"):
-// outside packages/dashi-ui, in production .tsx files:
+// outside packages/ui, in production .tsx files:
 //   role:<r>     a View given accessibilityRole button, switch, checkbox, radio, tab, slider or link that
 //                draws its own look (a fill, an edge or a radius in its style): a control made by hand.
 //                Rows (menuitem, option) have their own rules (CO-9) and are left out.

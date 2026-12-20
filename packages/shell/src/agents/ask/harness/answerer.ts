@@ -16,7 +16,7 @@
  */
 
 import { join } from "node:path";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import { ANSWERERS, AnswerError, type Answerer, type PlanTool, promptStyle, SYSTEM_PROMPT, styledPrompt, type Turn } from "../answerer.ts";
 import { oneLine } from "../plan.ts";
 import type { FoundHarness, Probe } from "./detect.ts";

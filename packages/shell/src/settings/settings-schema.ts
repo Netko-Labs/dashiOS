@@ -6,7 +6,7 @@
  * whoever reads (the shell's in settings.ts `defaults`).
  */
 
-import { accept, bool, int, isRecord, literal, num, record, reject, type Shape, shape, str } from "@dashi/shape";
+import { accept, bool, int, isRecord, literal, num, record, reject, type Shape, shape, str } from "@dashi/schema";
 import { ACCENT_CHOICES, type AccentName, accentFromSetting, TEXT_SIZES } from "@dashi/ui";
 import { DOCK_STYLES } from "../dock/settings.ts";
 import { INPUT_METHODS } from "../input-method.ts";

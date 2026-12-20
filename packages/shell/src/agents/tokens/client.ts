@@ -7,7 +7,7 @@
  */
 
 import net from "node:net";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import { LineBuffer } from "../../shared/io/index.ts";
 import type { ProxyGrant } from "./server.ts";
 

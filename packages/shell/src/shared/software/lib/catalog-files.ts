@@ -10,7 +10,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import { type FetchLike, getBytes } from "../fetch.ts";
 import { type AppStreamApp, iconFile, originOf, parseAppStream } from "./appstream.ts";
 

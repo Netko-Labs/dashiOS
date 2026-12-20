@@ -5,7 +5,7 @@
  * function of `Output[]`, never a parser of its own (H7, Hickey F1).
  */
 
-import { bool, type Infer, lenientList, map, maybe, nullable, num, obj, optional, str, withDefault } from "@dashi/shape";
+import { bool, type Infer, lenientList, map, maybe, nullable, num, obj, optional, str, withDefault } from "@dashi/schema";
 import { type Frame, FrameShape } from "./wire.ts";
 
 const LOOSE = { strict: false } as const;

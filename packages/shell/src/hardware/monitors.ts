@@ -8,8 +8,8 @@
  * (`shadowMonitors`): what it sets is kept in memory.
  */
 
-// The one parser of what the service says is @dashi/applet's (displays.ts), which applets with `hardware.displays` use too.
-import { type Monitor, parseDisplays, parseMonitor } from "@dashi/applet";
+// The one parser of what the service says is @dashi/sdk's (displays.ts), which applets with `hardware.displays` use too.
+import { type Monitor, parseDisplays, parseMonitor } from "@dashi/sdk";
 import { type BusLike, variant } from "../shared/dbus/index.ts";
 import { HARDWARE, type HardwareBus } from "./client.ts";
 

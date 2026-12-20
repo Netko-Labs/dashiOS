@@ -3,7 +3,7 @@
  * the window (one at a time, as the sheets are; window-overlay.tsx draws it), and what each holds.
  */
 
-import type { InstalledApplet } from "@dashi/applet";
+import type { InstalledApplet } from "@dashi/sdk";
 import { MENU_SEPARATOR, type MenuEntry } from "@dashi/ui";
 import { useSyncExternalStore } from "react";
 import type { CatalogEntry, InstalledApp, Offer } from "../../../src/shared/software/index.ts";

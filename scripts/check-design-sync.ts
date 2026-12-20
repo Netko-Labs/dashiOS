@@ -88,7 +88,7 @@ function colourDisagreement(binding: Binding, value: string): string | null {
 }
 
 export async function checkSync(html: string): Promise<{ bound: number; wrong: Disagreement[] }> {
-  const tokens: unknown = await import(join(ROOT, "packages/dashi-ui/src/index.ts"));
+  const tokens: unknown = await import(join(ROOT, "packages/ui/src/index.ts"));
   const all = bindings(html);
   const wrong = all.flatMap((binding) => {
     const why = disagreement(binding, tokens);

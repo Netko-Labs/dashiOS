@@ -9,7 +9,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Infer, list, maybe, num, obj, optional, str } from "@dashi/shape";
+import { type Infer, list, maybe, num, obj, optional, str } from "@dashi/schema";
 import { Lexicon, wordsFrom } from "../src/dictation/index.ts";
 import { compose } from "../src/dictation/lib/compose.ts";
 import { PROFILES, pickProfile } from "../src/dictation/lib/profiles.ts";

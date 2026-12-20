@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { parseApplet, parseAppletMessage, parseAppletShellMessage } from "@dashi/applet";
+import { parseApplet, parseAppletMessage, parseAppletShellMessage } from "@dashi/sdk";
 import { AppletConnection } from "../src/applets/lib/connection.ts";
 import { appletExtra } from "../src/applets/lib/extra.ts";
 import { ExtrasStore } from "../src/extras/index.ts";

@@ -9,7 +9,7 @@
  * never reach this scope (it is the person's launcher).
  */
 
-import { showsOf } from "@dashi/applet";
+import { showsOf } from "@dashi/sdk";
 import { type ActionContext, type ActionDef, type ActionSource, ok, ready } from "../actions/index.ts";
 import { KEYS, type LauncherScope, type Row, type ScopeResult, type Section, type Verb } from "../launcher/index.ts";
 import { abilityLines, commandsLine, type StoreApplet } from "../shared/applet-store/index.ts";

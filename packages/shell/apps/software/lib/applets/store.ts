@@ -13,7 +13,7 @@
  * mended by an update from its own catalog or removed.
  */
 
-import { consentNames, fits, type InstalledApplet, type Machine, type UnreadableApplet, writeRecord } from "@dashi/applet";
+import { consentNames, fits, type InstalledApplet, type Machine, type UnreadableApplet, writeRecord } from "@dashi/sdk";
 import {
   type AppletInstaller,
   type AppletStatus,

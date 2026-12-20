@@ -8,7 +8,7 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { bool, type Infer, lenientList, literal, maybe, obj, optional, str } from "@dashi/shape";
+import { bool, type Infer, lenientList, literal, maybe, obj, optional, str } from "@dashi/schema";
 import { writeTextAtomic } from "../shared/fs/index.ts";
 import type { Placement, WidgetKind, WidgetSize } from "./types.ts";
 

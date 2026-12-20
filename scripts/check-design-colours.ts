@@ -89,7 +89,7 @@ export function blackOnColour(theme: unknown): ColorHit[] {
 }
 
 if (import.meta.main) {
-  const theme: unknown = await import(join(ROOT, "packages/dashi-ui/src/index.ts"));
+  const theme: unknown = await import(join(ROOT, "packages/ui/src/index.ts"));
   const hits = [...colorHits(repoFiles(), allowedColours(theme)), ...blackOnColour(theme)];
   if (process.argv.includes("--list")) {
     for (const each of hits) console.log(`${each.file}:${each.line}\t${each.job}\t${each.code}`);

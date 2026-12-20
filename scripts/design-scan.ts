@@ -1,6 +1,6 @@
 // What the design checks read (H21, docs/design.html TK-1): every design value written as a literal
 // in a style. The TypeScript parser walks each object literal and JSX attribute and reports:
-//   colour      a hex or rgb()/hsl() string anywhere outside packages/dashi-ui/src/theme/ (a glyph's
+//   colour      a hex or rgb()/hsl() string anywhere outside packages/ui/src/theme/ (a glyph's
 //               SVG template, drawn in #000 and tinted where it is used, is not one), and a colour
 //               property given a named colour ("white")
 //   fontSize, weight, lineHeight, radius, opacity   that property given a literal
@@ -13,8 +13,8 @@
 
 import ts from "typescript";
 
-export const SCANNED = ["packages/shell/src/", "packages/shell/apps/", "packages/greeter/src/", "packages/dashi-ui/src/"] as const;
-export const THEME = "packages/dashi-ui/src/theme/";
+export const SCANNED = ["packages/shell/src/", "packages/shell/apps/", "packages/greeter/src/", "packages/ui/src/"] as const;
+export const THEME = "packages/ui/src/theme/";
 
 export type Category = "colour" | "fontSize" | "weight" | "lineHeight" | "spacing" | "radius" | "shadow" | "opacity" | "duration";
 

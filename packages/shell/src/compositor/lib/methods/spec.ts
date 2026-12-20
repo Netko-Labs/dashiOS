@@ -4,7 +4,7 @@
  * named), the reply as it comes (H7).
  */
 
-import { type Infer, obj, type Shape } from "@dashi/shape";
+import { type Infer, obj, type Shape } from "@dashi/schema";
 
 export type Who = "shell" | "granted" | "anyone";
 

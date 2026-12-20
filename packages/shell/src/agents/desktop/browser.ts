@@ -6,7 +6,7 @@
  * the extension never sends one (browser-extension/src/page/).
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import type { BrowserLink } from "../../browser/bridge.ts";
 import { parseChanges, parseProbe, parseTab, type TabInfo } from "../../browser/index.ts";
 import { launchEntry, loadEntries } from "../../entries.ts";

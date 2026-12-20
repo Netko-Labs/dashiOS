@@ -1,6 +1,6 @@
 /** dashi-voice's replies and events as the shell reads them (docs/voice.md): parsed, never cast. */
 
-import { bool, type Infer, int, lenientList, literal, num, obj, optional, record, str, tagged } from "@dashi/shape";
+import { bool, type Infer, int, lenientList, literal, num, obj, optional, record, str, tagged } from "@dashi/schema";
 
 const LOOSE = { strict: false } as const;
 const loose = <F extends Parameters<typeof obj>[0]>(fields: F) => obj(fields, LOOSE);

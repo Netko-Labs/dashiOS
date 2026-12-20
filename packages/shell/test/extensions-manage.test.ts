@@ -6,16 +6,7 @@ import { expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  carriedChoices,
-  grantedManifest,
-  grantedNames,
-  type InstalledApplet,
-  type InstallRecord,
-  type Manifest,
-  parseManifest,
-  parseRecord,
-} from "@dashi/applet";
+import { carriedChoices, grantedManifest, grantedNames, type InstalledApplet, type InstallRecord, type Manifest, parseManifest, parseRecord } from "@dashi/sdk";
 import { kindOf, ManagedExtensions } from "../src/applets/index.ts";
 import { bylineOf, reachRows, tilesWords } from "../src/settings-app/lib/extensions-words.ts";
 

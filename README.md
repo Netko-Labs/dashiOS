@@ -97,7 +97,8 @@ permissions and confirmations the command needs.
 | --- | --- |
 | Wayland compositor, input and Xwayland | [dashi-comp](crates/dashi-comp/) · [Compositor guide](docs/compositor.md) · [IPC protocol](docs/compositor-ipc.md) |
 | Session, desktop and apps | [Shell](packages/shell/) · [Native apps](packages/shell/apps/) · [Login](packages/greeter/) · [Session files](session/) |
-| Native UI and extensions | [UI kit](packages/dashi-ui/) · [Applets](docs/applets.md) · [Launcher extensions](docs/launcher-extensions.md) |
+| Native UI and extensions | [UI kit](packages/ui/) · [SDK](packages/sdk/) · [Applets](docs/applets.md) · [Launcher extensions](docs/launcher-extensions.md) |
+| Data validation and JSON Schema | [Schema library](packages/schema/) |
 | Local services | [Speech](docs/voice.md) · [Dictation](docs/dictation-rewrite.md) · [Secrets](docs/secrets.md) · [Hardware](docs/hardware.md) |
 | Building and running the OS | [Packaging](spin/) · [Development VM](vm/) · [CI build dependencies](.github/workflows/check.yml) |
 | Website and wishlist | [Landing page](site/) · [Cloudflare Worker](scripts/site-worker.ts) · [Deployment guide](docs/website.md) |

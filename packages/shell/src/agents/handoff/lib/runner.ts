@@ -13,7 +13,7 @@
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import { lastErrors } from "./quiet.ts";
 import { isRunId, parseRecord, type RunRecord, runningUnits } from "./records.ts";
 

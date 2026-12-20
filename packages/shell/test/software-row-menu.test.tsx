@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { InstalledApplet } from "@dashi/applet";
+import type { InstalledApplet } from "@dashi/sdk";
 import type { MenuEntry, MenuItem } from "@dashi/ui";
 import { ItemRow } from "../apps/software/lib/item-row.tsx";
 import type { AppState } from "../apps/software/lib/model.ts";

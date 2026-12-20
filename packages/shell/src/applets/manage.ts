@@ -2,7 +2,7 @@
  * What Settings › Extensions manages: every installed applet, launcher
  * extension and widget, read from the applets folder and followed as it
  * changes, and the person's choices about each, written to its install.json
- * (installed.ts in @dashi/applet). The launcher follows the folder
+ * (installed.ts in @dashi/sdk). The launcher follows the folder
  * (launcher.ts): a permission taken back is refused from that moment (the
  * proxies start again with less, or the applet starts again without it), one
  * turned off stops, one removed goes. Giving a permission back asks first,
@@ -20,7 +20,7 @@ import {
   scanInstalled,
   showsOf,
   writeRecord,
-} from "@dashi/applet";
+} from "@dashi/sdk";
 
 /** Asks the person before a permission is given back; resolves with their answer. */
 export type AskAgain = (applet: InstalledApplet, names: readonly string[]) => Promise<boolean>;

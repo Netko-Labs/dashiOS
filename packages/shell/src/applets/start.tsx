@@ -8,7 +8,7 @@
 
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { appletDataRoot, appletsRoot, appletsSocketPath, type InstalledApplet, type Placement, SDK_VERSION } from "@dashi/applet";
+import { appletDataRoot, appletsRoot, appletsSocketPath, type InstalledApplet, type Placement, SDK_VERSION } from "@dashi/sdk";
 import { CLEAR, Frosted, SHADOW } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
 import { addOnsFor, watchKillSwitch, watchQuietUpdates } from "../applet-store/index.ts";

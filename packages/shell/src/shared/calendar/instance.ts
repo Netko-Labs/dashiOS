@@ -11,7 +11,7 @@
 import { existsSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import { type Day, isDay } from "./dates.ts";
 
 export function socketPath(env: Readonly<Record<string, string | undefined>> = process.env): string {

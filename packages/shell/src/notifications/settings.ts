@@ -11,7 +11,7 @@
  * allowed, as banners, with a sound and its count on the Dock. Pure.
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import type { Notification } from "./types.ts";
 
 /** "Show what a notification says": always, only while unlocked, or never. */

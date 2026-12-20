@@ -9,7 +9,7 @@
  * Nothing here logs, and no error carries a header or the request.
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 
 export type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 

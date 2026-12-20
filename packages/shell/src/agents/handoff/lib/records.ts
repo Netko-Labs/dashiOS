@@ -14,7 +14,7 @@
  * a stream when there is no record (a run an older shell started).
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import { HARNESS_IDS, type HarnessId, isHarnessId, type Undo } from "../../ask/index.ts";
 import type { RunMessage, RunView } from "../run-view.ts";
 import { streamEvents } from "./stream.ts";

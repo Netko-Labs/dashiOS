@@ -50,7 +50,7 @@
       <div><b>5 · Dashi portal</b><small>every interface GTK's served; GTK's portal removed</small></div>
       <div><b>6 · Secrets</b><small>dashi-secretd, blanked captures, sign-in, codes, passkeys, payments, the proxy</small></div>
       <div class="lane">Applets</div>
-      <div><b>7 · @dashi/applet</b><small>the SDK, protocol v2, popovers, the sandbox, the dev loop</small></div>
+      <div><b>7 · @dashi/sdk</b><small>the SDK, protocol v2, popovers, the sandbox, the dev loop</small></div>
       <div><b>8 · Store &amp; ASUS Control</b><small>the Applet Store app, Netko-Labs/dashi-applets, asus-control</small></div>
     </div>
     <table>
@@ -296,7 +296,7 @@
       <p class="goal">Anyone can write an applet with real UI in an afternoon, and installing one from a stranger is safe.</p>
       <h4>Work</h4>
       <ul class="todo">
-        <li><code>packages/applet</code> (<code>@dashi/applet</code>): the client moved out of <code>apps/kit/applet.ts</code>, with reconnects, whole-state sends and typed messages; <code>applet.json</code>, the manifest, with its schema. <span class="from">SDK A</span></li>
+        <li><code>packages/sdk</code> (<code>@dashi/sdk</code>): the client moved out of <code>apps/kit/applet.ts</code>, with reconnects, whole-state sends and typed messages; <code>applet.json</code>, the manifest, with its schema. <span class="from">SDK A</span></li>
         <li>Protocol v2 in <code>src/applets/protocol.ts</code> and <code>docs/applets.md</code>: <code>hello</code> with the manifest first; <code>popover</code> and <code>dismiss</code>; nested menus.</li>
         <li>Popovers drawn by the applet's own Metal host; the shell places them under the item and closes them. <span class="from">SDK B</span></li>
         <li>The sandbox: <code>src/applets/sandbox.ts</code> runs each applet in bubblewrap with only what its manifest asks for; hardware through <code>dashi-hardware</code>'s polkit actions, never raw sysfs; the consent sheet lists the permissions in plain words, once. Installed applets live in <code>~/.local/share/dashi/applets/&lt;id&gt;/</code>. <span class="from">SDK D</span></li>
@@ -354,7 +354,7 @@
       <tr><td><code>dashi-portal</code></td><td>The portal backend, in the shell package</td><td>you</td><td>5</td></tr>
       <tr><td><code>dashi-secretd</code></td><td>Rust vault service, and its session-bus bridge</td><td>its own user; the bridge as you</td><td>6</td></tr>
       <tr><td>1Password broker</td><td>One item per approval from the 1Password app</td><td>you, outside agent sandboxes</td><td>6</td></tr>
-      <tr><td><code>@dashi/applet</code></td><td>The SDK and the <code>dashi-applet</code> CLI</td><td>–</td><td>7</td></tr>
+      <tr><td><code>@dashi/sdk</code></td><td>The SDK and the <code>dashi-applet</code> CLI</td><td>–</td><td>7</td></tr>
       <tr><td>Applet Store</td><td>A first-party app</td><td>you</td><td>8</td></tr>
       <tr><td><code>Netko-Labs/dashi-applets</code>, <code>Netko-Labs/asus-control</code></td><td>The catalog, and the first applet</td><td>–</td><td>8</td></tr>
     </table>

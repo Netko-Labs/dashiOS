@@ -11,7 +11,7 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { type Infer, lenientList, list, maybe, nullable, num, obj, str } from "@dashi/shape";
+import { type Infer, lenientList, list, maybe, nullable, num, obj, str } from "@dashi/schema";
 import { hereZone, zoneCity } from "../../../shared/calendar/index.ts";
 import { writeTextAtomic } from "../../../shared/fs/index.ts";
 import type { GlyphName } from "../../../shared/inks/index.ts";

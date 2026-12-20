@@ -8,7 +8,7 @@
  * commands opens.
  */
 
-import { appletDataRoot, describePermission, type InstalledApplet, type Manifest, type Preference, type PreferenceValue } from "@dashi/applet";
+import { appletDataRoot, describePermission, type InstalledApplet, type Manifest, type Preference, type PreferenceValue } from "@dashi/sdk";
 import { Button, Choices, FormSheet, Group, Row, type SheetPlace, SPACE, Switch, TextField, TYPE, useColors } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useEffect, useMemo, useState } from "react";

@@ -23,7 +23,7 @@ describe("modules", () => {
     expect(topModule(`${S}/shared/loose.ts`)).toBeNull();
     expect(topModule(`${A}/calendar/main.tsx`)).toBe(`${A}/calendar`);
     expect(topModule(`${S}/apps.ts`)).toBeNull();
-    expect(topModule("packages/applet/src/signing/keys.ts")).toBe("packages/applet/src/signing");
+    expect(topModule("packages/sdk/src/signing/keys.ts")).toBe("packages/sdk/src/signing");
     expect(topModule("packages/shell/test/x.test.ts")).toBeNull();
   });
   test("a folder with its own index.ts is a nested module, never inside lib/", () => {

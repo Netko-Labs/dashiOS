@@ -199,7 +199,7 @@ Numbered in the order they were written down; a new one goes at the end.
 - **Cost:** the shutdown order changed. The smoke test ran it from the checkout
   and from the installed packages (`dashi-0.7.0-review/10-smoke-final`), and
   the packages caught what the checkout couldn't: the `dashi` RPM lacked the
-  new `@dashi/shape`, and the installed session did not start (7adb65d4). Hence
+  new `@dashi/schema`, and the installed session did not start (7adb65d4). Hence
   Part A's rule: a refactor is not done until the packages have run.
 - **Undo:** none wanted.
 
@@ -209,7 +209,7 @@ Numbered in the order they were written down; a new one goes at the end.
 - **Question:** the IPC was parsed by hand, with defaults for what was missing
   or wrong. Accept what can be read, or refuse what doesn't fit?
 - **Choice:** both sides parse strictly: serde types that refuse unknown
-  fields and out-of-range numbers in Rust, `@dashi/shape` in the shell, and a
+  fields and out-of-range numbers in Rust, `@dashi/schema` in the shell, and a
   refusal names the field. A list shown on screen is read leniently
   (`lenientList`): one bad entry is dropped, not the whole list.
 - **Why:** a bad frame is a bug to see, not to guess around; but losing one
@@ -220,12 +220,12 @@ Numbered in the order they were written down; a new one goes at the end.
 - **Undo:** make a field lenient where losing it is harmless, one at a time,
   in the shape.
 
-### D12. One parser for outside data, `@dashi/shape`, with no new dependency
+### D12. One parser for outside data, `@dashi/schema`, with no new dependency
 
 - **Date:** 2026-11-10 (a96e750c).
 - **Question:** take a schema library (zod) or grow our own from the applet
   package's parser?
-- **Choice:** `@dashi/shape`, grown from `applet/parse.ts`: one definition gives
+- **Choice:** `@dashi/schema`, grown from `applet/parse.ts`: one definition gives
   the parser, the type and a JSON Schema.
 - **Why:** Dashi used a sliver of what a schema library does, and a JSON
   Schema it needs for agents' tools; a small kit of our own does both.
@@ -637,7 +637,7 @@ Replaced by D51: 0.9 builds on mirin's `main`.
   that is what `isRecord` and a parser give, and also a type code builds for
   itself (a section of settings, a tool's arguments, spawn options), which the
   check cannot tell apart. Every offender was fixed, none listed: `isRecord`
-  from `@dashi/shape` in place of the private checks, a type predicate where
+  from `@dashi/schema` in place of the private checks, a type predicate where
   a list is checked entry by entry, and a shape where a file is read
   (`orElse` is new there, for a file where one bad field must not lose the
   rest).
@@ -696,7 +696,7 @@ Replaced by D51: 0.9 builds on mirin's `main`.
   less room it is not drawn at all; a longer one is still cut with an
   ellipsis, never below 120. The title keeps its own width, up to 128
   (`TITLE_KEEP`; at least 96 as before), before a field in the toolbar that
-  shrinks gives any (`dashi-ui/src/window-title.tsx`).
+  shrinks gives any (`ui/src/window-title.tsx`).
 - **Why:** a bare "…" says nothing, and a short title is worth more than the
   last 30 points of a search field.
 - **Cost:** a short detail disappears a little earlier than it would be cut;
@@ -717,7 +717,7 @@ Replaced by D51: 0.9 builds on mirin's `main`.
 - **Cost:** rows are fixed one at a time; a glyph has no baseline, so words
   that share one sit in a row of their own beside it. An older Metal host
   refuses a tree that asks for it.
-- **Undo:** `alignItems: "center"` in `dashi-ui/src/sidebar.tsx`.
+- **Undo:** `alignItems: "center"` in `ui/src/sidebar.tsx`.
 ### D36. The talk key is a key the compositor holds for the shell, named by its code
 
 - **Date:** 2026-11-11 (`crates/dashi-comp/src/keys/held.rs`,
@@ -2156,7 +2156,7 @@ short words, as the rulebook is written.
   drag and comes back when the button goes up. The fix is three lines in
   mirin: `modifiers` on the `pointer` event's `down`
   (`crates/mirin-metal/src/render.rs`, where `onPointer` hears the press,
-  `events.rs` `Pointer`, `PointerInfo` in `packages/mirin-metal/src/types.ts`).
+  `events.rs` `Pointer`, `PointerInfo` in `packages/metal/src/types.ts`).
 - **Undo:** nothing to undo once mirin sends them; `press` in `session.ts`
   then only keeps the click from clearing the selection.
 
@@ -5412,7 +5412,7 @@ short words, as the rulebook is written.
   widgets, else the one after"), and widgets are designed, not built.
 - **Decision:** version 6 is the launcher's views (`open`, `tree`, `patch`,
   `push`, `pop`, `toast`, `close`, `event`, `prefs`:
-  `packages/applet/src/view/wire.ts`). Widgets' messages
+  `packages/sdk/src/view/wire.ts`). Widgets' messages
   (`dashi-0.9.0-design/widgets/api.md` § 12) become version 7 when they are
   built. The pixel `view` mode stays as it was.
 - **Cost:** api.md's numbering moves by one.
@@ -5422,7 +5422,7 @@ short words, as the rulebook is written.
 
 - **Date:** 2026-11-16. `v09/launcher-ext`.
 - **Decision:** `Text`, `Image`, `Tag`, `Label`, `Link` and `Action` are
-  named once (`packages/applet/src/view/elements.ts`, marked `shared`) and
+  named once (`packages/sdk/src/view/elements.ts`, marked `shared`) and
   used by both the launcher's views and, when they are built, widgets; the
   launcher adds `List`, `Grid`, `Section`, `Item`, `Detail`, `Metadata`,
   `TagList`, `Separator`, `ActionPanel`, `ActionSection`, `EmptyView`. A
@@ -5567,7 +5567,7 @@ short words, as the rulebook is written.
   channel, the launcher module), and an extension that needs it says
   `>=0.9`. Every applet in the catalog says `>=0.4` or `>=0.5` and still
   runs; one that said `^0.5` would not (none does).
-- **Undo:** `SDK_VERSION` in `packages/applet/src/package.ts`.
+- **Undo:** `SDK_VERSION` in `packages/sdk/src/package.ts`.
 
 ### D330. A wheel user installs and removes packages without a password; the Store's sheet is the ask
 
@@ -5956,7 +5956,7 @@ short words, as the rulebook is written.
 - **Question:** where the widgets' inks live beside the accent colour being
   built at the same time (`v09/accent`), and the exact teal the owner chose
   for the timer on 16 Nov ("about H200").
-- **Decision:** the inks are in `packages/dashi-ui/src/theme/inks.ts`, not in
+- **Decision:** the inks are in `packages/ui/src/theme/inks.ts`, not in
   `palette.ts`: six fixed OKLCH inks (miso, mizu, matcha, wakame, shiso,
   album), the tally (one vermilion), the paper, the words on a flood, and the
   two transforms (house lights, the lock's shift), turned into hex once per
@@ -5968,7 +5968,7 @@ short words, as the rulebook is written.
   tally #D9471B; Dark: #B78D7F, #68BDE4, #B3D76D, #B0A4F8, #CF8AC1, #FD6A3A.
   Closest pairs: Light mizu/wakame ΔE 0.083, Dark shiso/album 0.096.
 - **Why:** a file of their own means the accent's commits to `palette.ts`
-  never collide with these, and the test (`dashi-ui/test/inks.test.ts`)
+  never collide with these, and the test (`ui/test/inks.test.ts`)
   checks the distance table, contrast, lightness order and dimming.
 - **Cost:** Light wakame sits ΔE 0.057 from kombu's selection green. Kombu
   (and the accent that replaces it) is never drawn inside a widget, so the
@@ -6041,7 +6041,7 @@ short words, as the rulebook is written.
   added to the protocol, and the file is as checked as a message would be.
 - **Cost:** no budgets and no press actions to the extension yet; a widget
   updates as often as its extension writes the file.
-- **Undo:** `packages/applet/src/widgets.ts`, the widget elements in
+- **Undo:** `packages/sdk/src/widgets.ts`, the widget elements in
   `view/elements.ts`, `shell/src/widgets/lib/sources/extensions.ts`.
 
 ### D405. One OKLCH for the inks and the accent; the lock keeps one look
@@ -6183,7 +6183,7 @@ short words, as the rulebook is written.
 - **Date:** 2026-11-17. `v09/launcher-forms` (launcher slice 4).
 - **Decision:** `account:` and `accounts` refuse claude.ai, anthropic.com,
   chatgpt.com and openai.com, and any host under them, when the manifest is
-  parsed (`refusedProvider` in `@dashi/applet` permissions.ts), and the
+  parsed (`refusedProvider` in `@dashi/sdk` permissions.ts), and the
   shell's `providerFor` knows none of them. The owner's rule: Dashi never
   signs anyone in to those subscriptions. An extension may still take an
   API key the person pastes into its own `secret` preference: that is the
@@ -6379,7 +6379,7 @@ short words, as the rulebook is written.
 - **Decision:** no second weather in the bar. The template's bar label says
   "21° sample", its popover "A sample reading, not the weather", so an
   example can never pass for a reading beside Dashi's own.
-- **Undo:** `label` in the template (`packages/applet/src/cli/lib/templates.ts`).
+- **Undo:** `label` in the template (`packages/sdk/src/cli/lib/templates.ts`).
 
 ### D483. A plan with a critical step is a critical ask
 
@@ -7254,7 +7254,7 @@ short words, as the rulebook is written.
 - **Date:** 2026-11-24. The `design-kit` agent's (W1a of the 0.10 design plan).
 - **Question:** the 0.10 audit found 3,526 design values written as numbers in 403 files: only
   colours were tokens. The plan's `tokens.md` names the sets; how are they written?
-- **Choice:** `packages/dashi-ui/src/theme/measures.ts` holds `TYPE` (each role a `{ size, line }`:
+- **Choice:** `packages/ui/src/theme/measures.ts` holds `TYPE` (each role a `{ size, line }`:
   the app row, the panel row, the named figure and clock, the Inks), `WEIGHT` (Metal's names, the
   display weights under `WEIGHT.display`), `SPACE`, `RADIUS` and `pill(h)`, `SHADOW` (sm, xl, lg),
   `OPACITY`, `MOTION`, `DELAY` and `CURVE` (the curves as functions of t, the Dock's spring among
@@ -7320,7 +7320,7 @@ short words, as the rulebook is written.
 - **Choice:** folded: `Switch`, `Button`, `Segmented`, `Checkbox`, `TextField`, `SearchField` and
   `TextLink` take `look="panel"`. What only the panel look has (its palette reader, the spring,
   the fold of pills, `InkSlider`, `Knob`, `InkFill`, `LimitBar`, and the slider's glyph disc, now
-  `GlyphDisc` because `Chip` is the status chip, UI-12) lives in `dashi-ui/src/panel/` and is
+  `GlyphDisc` because `Chip` is the status chip, UI-12) lives in `ui/src/panel/` and is
   exported by the kit. The slider math is one file. `PillButton`'s `tone` became Button's
   `primary` and `danger`; a module that wraps the kit under the same name imports it as
   `KitButton` or `KitSwitch`.
@@ -7483,7 +7483,7 @@ short words, as the rulebook is written.
   both modes, in Dark's inks (fewer lit pixels at rest).
 - **Why:** the frames' lighter wash (15% to 53% white) leaves dark words unreadable over a dark
   wallpaper in Light Mode; at 82% the ink reads 4.5:1, the error 4:1 and the ring 3:1 over a black
-  wallpaper, as Dark's 72% does over a white one (`dashi-ui/test/inks-clock.test.tsx`).
+  wallpaper, as Dark's 72% does over a white one (`ui/test/inks-clock.test.tsx`).
 - **Cost:** a milkier lock in Light than frame 5 shows.
 - **Undo:** lower `LOGIN_LIGHT.ground`'s alpha in `theme/colors.ts`.
 
@@ -7590,7 +7590,7 @@ short words, as the rulebook is written.
   row in design.html.
 - **Why:** UI-1: a second user moves it into the kit before a second copy ships.
 - **Cost:** five more names in the kit.
-- **Undo:** the files in `packages/dashi-ui/src/`.
+- **Undo:** the files in `packages/ui/src/`.
 
 ### D663. A window's own view is named for what it is, not as a control
 
@@ -8389,7 +8389,7 @@ short words, as the rulebook is written.
   blur behind it, the window under the launcher read through its field and rows ("Accent color ·
   Kombu", a Save button), in both modes. Raise the alpha, or make it solid?
 - **Choice:** solid: `launcher` and `menu` carry no alpha in either palette (the conversation's glass
-  was already solid, D261). DE-4 now says "opaque"; `dashi-ui/test/contrast.test.ts` holds it.
+  was already solid, D261). DE-4 now says "opaque"; `ui/test/contrast.test.ts` holds it.
 - **Why:** any alpha short of 1 shows ink through at some contrast; until a blur pass exists there is
   nothing translucency buys over a window but noise.
 - **Cost:** the launcher, the switcher, banners and menus no longer hint at the wallpaper under them.
@@ -8427,7 +8427,7 @@ short words, as the rulebook is written.
   half tile on a 1024-pt screen).
 - **Choice:** `@dashi/ui`'s window-look `Button` keeps `flexShrink: 0` unless it fills its row, as the
   panel look already did: a short toolbar gives way at its title, never inside a button's label
-  (`dashi-ui/src/button.tsx`; `kit-controls.test.tsx`).
+  (`ui/src/button.tsx`; `kit-controls.test.tsx`).
 - **Cost:** a row of buttons wider than its room now overflows instead of cutting labels; rows that can
   be that narrow wrap (the alert's) or have a title that gives way (a toolbar's).
 - **Undo:** drop `flexShrink: 0`.
@@ -9002,7 +9002,7 @@ short words, as the rulebook is written.
 
 - **Date:** 2026-11-26. `v10/glass-kit` (reversible; decided here).
 - **Question:** how does a Dashi surface wear Frost (DE-4): mirin's `material` directly, or through the kit?
-- **Choice:** `@dashi/ui`'s `<Frosted level="…">` (`packages/dashi-ui/src/frosted.tsx`): a view whose
+- **Choice:** `@dashi/ui`'s `<Frosted level="…">` (`packages/ui/src/frosted.tsx`): a view whose
   `backgroundColor` is the level's solid twin in the mode in use, and which sends `material` only to a
   host whose protocol line says `glass` (an older one refuses the tree), read through mirin's
   `useWindowGlass()`. Below it, `OnGlassContext` says the level and the backdrop's tone, and the kit's
@@ -9394,7 +9394,7 @@ short words, as the rulebook is written.
 - **Finding:** the floor (`glass-style`'s `floor`) holds one ink for every surface; nothing lets a surface
   name its coloured inks (a widget's category ink, the conversation's purple and moss, ume). GL-5's floor
   lists need the compositor and `material` to carry them. Meanwhile the five stepped inks keep their
-  contrast on the twins (`dashi-ui/test/glass.test.tsx`), and the area's widgets read them.
+  contrast on the twins (`ui/test/glass.test.tsx`), and the area's widgets read them.
 - **Undo:** nothing to undo.
 
 ### D800. The Dock magnifies by icon, and names it on its own surface
@@ -9630,7 +9630,7 @@ short words, as the rulebook is written.
   its ID with a "Changed 1 Dec (Mochi)" line saying what it was; a new rule says "New, 1 Dec (Mochi)"; every rule the
   code doesn't follow yet names its wave (z2 colours, z3 icons, z4 wallpapers, z5 the lock, z6 the sweep). Colour,
   the icons, Andon's glow (new), the wallpapers and the lock are rewritten from the frames. Ristretto's values are
-  `packages/dashi-ui/src/theme/ristretto.ts` (`RISTRETTO`, its modes, neutrals, glass faces and Terminal's sixteen),
+  `packages/ui/src/theme/ristretto.ts` (`RISTRETTO`, its modes, neutrals, glass faces and Terminal's sixteen),
   generated from `palette.json` byte for byte, values only (nothing reads it until z2), and `ristretto.test.ts` holds
   their contrasts. H24 learned colours: a `data-token` whose value is a colour is stated as its hex (the first hex in
   the element's text, any case), so the page's colour tables are bound like its measures (427 bindings).
@@ -10100,7 +10100,7 @@ short words, as the rulebook is written.
 
 - **Date:** 2026-12-02. `v10/mochi-colours` (reversible).
 - **Choice:** the launcher's tones are error, warning and success; an extension still says `ume`, `broth` and
-  `moss` on the wire (`@dashi/applet`'s protocol 6 names; renaming them is a protocol change), and the launcher maps
+  `moss` on the wire (`@dashi/sdk`'s protocol 6 names; renaming them is a protocol change), and the launcher maps
   them to those roles. A destructive row is red's ink at rest and the chosen row's words when chosen; a waiting row's
   detail is attention pink. The conversation's waiting and failed lines are the quiet fill with a pink or red dot
   before the words, not a deep block: by night a deep block would leave the kit's secondary button on it at about
@@ -11250,7 +11250,7 @@ short words, as the rulebook is written.
 
 ### D1071. A sidebar's glyphs are the accent's ink in a focused window
 
-- **Date:** 2026-12-02. `v10/sweep-apps` (z6c; reversible; CO-2; a kit change, `dashi-ui/src/sidebar.tsx`).
+- **Date:** 2026-12-02. `v10/sweep-apps` (z6c; reversible; CO-2; a kit change, `ui/src/sidebar.tsx`).
 - **Choice:** `SidebarItem`'s bare glyph at rest is the accent's ink (its Dark tone by night) while its window has
   focus and the sub without it, in every app's sidebar of glyphs (Files' places, the chooser's, Notes' folders, the
   Store's places); on the chosen row it is its words' colour.
@@ -11289,7 +11289,7 @@ short words, as the rulebook is written.
 
 ### D1076. The panel look's switch off is a filled track under a white knob, as the frames draw it
 
-- **Date:** 2026-12-02. `v10/sweep-apps` (z6c; reversible; a kit change, `dashi-ui/src/switch.tsx`). Found in the VM.
+- **Date:** 2026-12-02. `v10/sweep-apps` (z6c; reversible; a kit change, `ui/src/switch.tsx`). Found in the VM.
 - **Question:** Settings' off switches were a 2 px outline round a muted knob ("so off is visible", from before
   Mochi); the Settings frames and the frames table draw off as a light track (`#E4E4E4`, by night `#39393D`) under a
   white knob.
@@ -12117,7 +12117,7 @@ short words, as the rulebook is written.
   `@mirinjs/metal-ui/behaviors` (and `/kernel`), never its icons (lucide stays unloaded at shell start, H16). Its
   surface stays Dashi's: apps and shell modules never import metal-ui (D573). metal-ui names `@mirinjs/metal` as
   `workspace:*`, which no repository but mirin's can resolve, so the root `package.json` overrides it to the same
-  `file:../mirin/packages/mirin-metal`: one `@mirinjs/metal`, one React. `spin/build-rpms` ships metal-ui's sources
+  `file:../mirin/packages/metal`: one `@mirinjs/metal`, one React. `spin/build-rpms` ships metal-ui's sources
   from mirin's HEAD beside `@mirinjs/metal` in `/usr/share/dashi/node_modules`, its `workspace:*` pointed at the
   installed `@mirinjs/metal`, and points the libraries' `file:` names at both (the packaging test knows it).
 - **Why:** one copy of each behavior, fixed at the source (fix-mirin-at-the-source); the installed shell must find
@@ -14165,7 +14165,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 ### D1600. [extensions] A permission's words are the board's, the same in Settings and on the consent sheet
 
 - **Date:** 2026-12-11. `v10/extensions-settings`; the lead's call after review (the board the owner approved wins).
-- **Choice:** `@dashi/applet` holds both halves: `permissionTitle` (Power mode, Lights, Fans, Tuning, Quick controls,
+- **Choice:** `@dashi/sdk` holds both halves: `permissionTitle` (Power mode, Lights, Fans, Tuning, Quick controls,
   Notifications, …) and `describePermission`, now the board's lines: Lights "The keyboard’s and the lid’s", Fans
   "Set fan curves · asks for your password each time", Tuning "Power limits and the Curve Optimizer · asks for your
   password", controls "Adds its tiles". The password note is part of the words, so nothing appends its own. Settings ›
@@ -14696,7 +14696,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   `Mice.SetButton` and `Mice.SwitchHost` and hear `Mice.Changed`: no
   `Describe`, no sensors, no `Drive`, no `Button`. Its words: "Mouse ·
   Change your Logitech mouse’s speed, wheel and buttons". The SDK is
-  `@dashi/applet/mice` (names, actions, `parseMice`).
+  `@dashi/sdk/mice` (names, actions, `parseMice`).
 - **Why** As `hardware.displays` (D1632): an applet that sets a mouse needs
   nothing of the machine, and must not hear the buttons or take the mice.
 - **Cost** None.
@@ -14747,7 +14747,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 ### D1681. [asus-display] One parser for `Displays()`, in the SDK
 
 - **Date** 2026-12-16, branch `v10/asus-display`.
-- **Choice** `@dashi/applet`'s `displays.ts` holds the shapes for
+- **Choice** `@dashi/sdk`'s `displays.ts` holds the shapes for
   `Displays()` and `SetDisplay`'s answer, `isRange`, `monitorName` and the
   bus's name, path and interface. The shell's `hardware/monitors.ts` and
   `system/monitor-lights.ts` import them from there instead of keeping their
@@ -14774,13 +14774,13 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 
 - **Date** 2026-12-17, branch `v10/night-merge`.
 - **Choice** `SDK_VERSION` is 0.10.0, and a test holds it to
-  `packages/applet/package.json`. The launcher logs, once, an installed
+  `packages/sdk/package.json`. The launcher logs, once, an installed
   applet that needs another Dashi.
 - **Why** ASUS Display (`"dashi": ">=0.10"`) was installed and never asked
   about nor run, with no word anywhere: `SDK_VERSION` still said 0.9.0. The
   same happened at 0.9.
 - **Cost** An applet held to `^0.9` or `~0.9` stops on 0.10, as it asked.
-- **Undo** `SDK_VERSION` in `packages/applet/src/package.ts`.
+- **Undo** `SDK_VERSION` in `packages/sdk/src/package.ts`.
 
 ### D1692. [mouse] A press of the gesture button that moved under 3 mm is a click
 
@@ -14832,7 +14832,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** Needs a Metal host with `passRightPress` (mirin PR #111, taken
   into `dashi-0.10`); an older host is not told of it and acts as before.
 - **Undo** `closesAround` and `keepsRightPress` in
-  `packages/dashi-ui/src/popup-menu.tsx`.
+  `packages/ui/src/popup-menu.tsx`.
 
 ### D1701. [app-clicks] mirin's `passRightPress` goes to `dashi-0.10` as it is on main
 
@@ -14973,7 +14973,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   the mockup's.
 - **Cost** A child of a parent whose rows scroll is placed as if unscrolled;
   no menu that scrolls has a submenu today.
-- **Undo** `packages/dashi-ui/src/submenu.tsx`, `open-menu.tsx`, `menu-place.ts`
+- **Undo** `packages/ui/src/submenu.tsx`, `open-menu.tsx`, `menu-place.ts`
   `placeSubmenu`; `packages/shell/src/menus/lib/sub-dropdown.tsx`.
 
 ### D1731. [menu-kit] Apps, tray apps and applets publish submenus the same way
@@ -15172,7 +15172,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Undo** `packages/shell/src/notifications/lib/more.ts`,
   `lib/area-more.tsx`, `more-actions.ts`; `menus/lib/note-more.tsx` and
   the `banner-more` popover; `menu` in
-  `packages/dashi-ui/src/button.tsx`.
+  `packages/ui/src/button.tsx`.
 
 ### D1736. [menu-kit] The launcher's action list opens for one action too
 
@@ -15375,7 +15375,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   blank (mockups 3 and 4).
 - **Cost** A menu drawn outside a first-party window (a test, the gallery
   without the provider) shows plain pictures only.
-- **Undo** `MenuIcons` in `packages/dashi-ui/src/menu-row.tsx` and its
+- **Undo** `MenuIcons` in `packages/ui/src/menu-row.tsx` and its
   provider in `packages/shell/apps/kit/run.tsx`.
 
 ### D1791. [menu-polish] A menu row may say a detail at its right; Remove… says "Part of Dashi"
@@ -15455,7 +15455,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   inside it would leave its edges without a menu. Other apps' sidebars will
   want it.
 - **Cost** None for apps that don't pass it.
-- **Undo** `onSidebarMenu` in `packages/dashi-ui/src/window.tsx`.
+- **Undo** `onSidebarMenu` in `packages/ui/src/window.tsx`.
 
 ### D1798. [notes-rclick] Selected words keep their selection through their menu (mirin)
 
@@ -15649,3 +15649,19 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   selected route. The benchmark measures inference separately from agent work.
 - **Undo** Restore OpenCode's default for both channels and remove the two
   presets, their per-turn registration and the benchmark.
+
+### D1815. Workspace folders match the package name after the scope
+
+- **Date** 2026-12-20, branch `integrate/yuzu-nexus`.
+- **Choice** Use `packages/sdk`, `packages/schema` and `packages/ui` for the
+  corresponding `@dashi` packages. The SDK covers launcher extensions and
+  widgets as well as applets. The applet CLI and protocol keep their names.
+- **Why** The same names now work for local folders and installed packages.
+  The paired mirin branch `integrate-yuzu-nexus` moves its packages to
+  `packages/metal` and `packages/metal-ui` on top of `dashi-0.10`, keeping
+  the field editing APIs that Dashi needs. Use it as the fallback until a
+  release branch includes both the APIs and the new paths.
+- **Cost** Existing source projects need the import and path changes in
+  docs/applets.md. Reinstall dependencies after switching both checkouts.
+- **Undo** Revert the package moves together and restore the previous mirin
+  fallback in `.mirin-branch`.

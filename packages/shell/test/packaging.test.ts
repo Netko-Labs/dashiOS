@@ -88,12 +88,14 @@ describe("Dashi's own libraries", () => {
       const dir = join(ROOT, "packages", entry);
       if (!existsSync(join(dir, "package.json"))) continue;
       const manifest: unknown = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
-      if (typeof manifest === "object" && manifest && "name" in manifest && typeof manifest.name === "string") dirs.set(manifest.name, dir);
+      expect(manifest).toHaveProperty("name", `@dashi/${entry}`);
+      dirs.set(`@dashi/${entry}`, dir);
       const library = run(["sed", "-n", rule ?? "", join(dir, "package.json")]).output.trim();
       if (library && library !== "shell" && library !== "greeter") shipped.add(`@dashi/${library}`);
     }
     const wanted = needed(["@dashi/shell", "@dashi/greeter"], dirs);
-    expect(wanted.has("@dashi/shape")).toBe(true);
+    expect(wanted.has("@dashi/schema")).toBe(true);
+    expect(wanted.has("@dashi/sdk")).toBe(true);
     for (const name of wanted) expect([...shipped], name).toContain(name);
   });
 

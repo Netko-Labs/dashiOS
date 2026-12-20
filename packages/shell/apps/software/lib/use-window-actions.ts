@@ -5,7 +5,7 @@
  * consent sheet), so the ask goes through `enqueue`.
  */
 
-import type { InstalledApplet, UnreadableApplet } from "@dashi/applet";
+import type { InstalledApplet, UnreadableApplet } from "@dashi/sdk";
 import { useMemo } from "react";
 import type { StoreApplet } from "../../../src/shared/applet-store/index.ts";
 import type { InstalledApp } from "../../../src/shared/software/index.ts";

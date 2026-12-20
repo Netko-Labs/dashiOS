@@ -7,7 +7,7 @@
  * sheets, whatever was answered here.
  */
 
-import { optional } from "@dashi/shape";
+import { optional } from "@dashi/schema";
 import type { ToolDef } from "../define.ts";
 import { custom, tool, wholeArg } from "./args.ts";
 

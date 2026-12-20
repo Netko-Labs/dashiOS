@@ -62,7 +62,7 @@ z2 emptied them (D860): any hit fails.
 | H18 | Only a module's own files import its `lib/` (a test may, to test a private helper). `lib/` is never in a package's `exports` or `bin`, and holds no `main.ts`. | `scripts/check-modules.ts` (`lib-imports`) | `bun scripts/check-modules.ts` |
 | H19 | From outside a module, import its `index.ts`, or a file its `index.ts` re-exports; never another file inside it. A test may also import the module's `lib/`, and a nested module's public files. Only an `index.ts` (or a file a package's `exports` names) re-exports: no file keeps an old import path alive. | `scripts/check-modules.ts` (`deep-imports`, `re-exports`) | `bun scripts/check-modules.ts` |
 | H20 | A `shared/` concern is used by two sibling modules or more, and sits in a folder named for its concern: no loose files in `shared/`, no `utils/` or `helpers/`. | `scripts/check-modules.ts` (`shared-use`) | `bun scripts/check-modules.ts` |
-| H21a | Colours and scales: no hex outside `packages/dashi-ui/src/theme/`; no font size off TY-1's rows, radius off RA-1, weight off TY-2, shadow off DE-1 (design.html CO-5, TK-1). | `scripts/check-design-values.ts`, per workstream (`scripts/lists/h21/W1.txt` … `W7.txt`) | `bun scripts/check-design-values.ts` |
+| H21a | Colours and scales: no hex outside `packages/ui/src/theme/`; no font size off TY-1's rows, radius off RA-1, weight off TY-2, shadow off DE-1 (design.html CO-5, TK-1). | `scripts/check-design-values.ts`, per workstream (`scripts/lists/h21/W1.txt` … `W7.txt`) | `bun scripts/check-design-values.ts` |
 | H21b | Every measure is a token: no literal for a font size, line height, spacing, radius, opacity, weight or shadow in a style; a component's own measure is a named constant beside it in `@dashi/ui` (a SCREAMING_CASE `const` at its file's top level). 0, `"auto"`, a percentage, a 1 px hairline's offset and a negated token (`-SPACE.xs`) are no literal; timers (`…Ms`, a delay) are their module's named constants, not style measures (design.html TK-1, TY-3; decisions.md D680). | `scripts/check-design-measures.ts`, per workstream (`scripts/lists/h21b/W1.txt` … `W7.txt`, all empty) | `bun scripts/check-design-measures.ts` |
 | H22 | Controls come from the kit: no role-drawn control, bare `TextInput` or control-named component outside `@dashi/ui`; a component that renders a kit `Sheet`, `Button`, `Chip`, `BarItem`, `Checkbox` or `PopUpButton` is not one (design.html UI-1, UI-8 to UI-15, UI-18; decisions.md D609, D634, D638). | `scripts/check-design-kit.ts`, per workstream (`scripts/lists/h22/W1.txt` … `W7.txt`) | `bun scripts/check-design-kit.ts` |
 | H23 | Mochi's colour rules: every colour is Ristretto's (no retired colour named: Kombu, the ingredients, the Tints, the Inks and the tally, the amber, the agents' old purple; every colour in the theme one of `ristretto.ts`'s or Frost's materials), never black on colour by night (each fill the theme gives words, read in Dark), the focus ring's colour only for the ring, no palette from another platform (design.html CO-1, CO-4, CO-14, KB-2; decisions.md D831). z2 emptied its lists (D860): any hit fails. | `scripts/check-design-colours.ts`, `scripts/design-ristretto.ts`, per workstream (`scripts/lists/h23/W1.txt` … `W7.txt`) | `bun scripts/check-design-colours.ts` |
@@ -121,7 +121,7 @@ pair: `bun scripts/list-rename.ts OLD NEW`. It never adds an entry.
 | apps | `packages/shell/apps/*`: the first-party apps, one Bun process and one Metal window each, built on `apps/kit`. |
 | app kit | `packages/shell/apps/kit`: the runtime a first-party app runs on (window, menus, clipboard, control socket). Not components. |
 | greeter | `packages/greeter` (`@dashi/greeter`): the login screen, greetd's greeter. |
-| Dashi UI | `packages/dashi-ui` (`@dashi/ui`): Dashi's own components and palettes. |
+| Dashi UI | `packages/ui` (`@dashi/ui`): Dashi's own components and palettes. |
 | metal-ui | `@mirinjs/metal-ui` (mirin): behaviors without a look (focus, keys, layers, placement, selection, forms, accessibility), as unstyled parts and hooks; `@dashi/ui` paints them. |
 | Metal host | `mirin-metal-host`: mirin's native process that draws a React tree with sumi. |
 | session | `session/`: the login entry point (`dashi-session`), the systemd user target, session files. |
@@ -157,9 +157,9 @@ packages/
     bin/              the shell's helper programs (dashi-mcp, dashi-agent, …)
     browser-extension/ Dashi's Helium extension
   greeter/          @dashi/greeter: the login screen (greetd's greeter)
-  dashi-ui/         @dashi/ui: Dashi's own components and palettes
-  applet/           @dashi/applet: the applet SDK and the dashi-applet CLI (docs/applets.md)
-  shape/            @dashi/shape: the one parser for outside data (shapes: parser, type, JSON Schema)
+  ui/               @dashi/ui: Dashi's own components and palettes
+  sdk/              @dashi/sdk: APIs for applets, launcher extensions and widgets, and the dashi-applet CLI (docs/applets.md)
+  schema/           @dashi/schema: the one parser for outside data (shapes: parser, type, JSON Schema)
 data/
   models/           the hardware model database (data/models/*.json, schema.json)
   fixtures/         captured hardware for tests (a laptop's sysfs, the capture script)
@@ -211,7 +211,7 @@ packages/shell/
         sheets/
         views/
         hooks/
-packages/applet/src/  a library package: its `exports` are its public surface
+packages/sdk/src/  a library package: its `exports` are its public surface
   index.ts
   manifest.ts
   signing/            a folder module, as in the shell
@@ -223,8 +223,8 @@ packages/applet/src/  a library package: its `exports` are its public surface
 the root `package.json` names `file:../mirin/…`, the packages
 `file:../../../mirin/…`): `@mirinjs/metal`, `@mirinjs/metal-ui`, and
 `mirin-metal-host` come from it. Use the mirin branch that goes with Dashi's
-(for a release, the one `.mirin-branch` names: mirin's `main` since 0.9,
-decisions.md D51; CI picks it the same way, see "Verification").
+(for a release, the one `.mirin-branch` names, decisions.md D1693 and D1815).
+CI picks it the same way, as described under "Verification".
 
 New packages go under `packages/<name>` with a scoped name (`@dashi/<name>`);
 new Rust crates under `crates/<name>`, in the root Cargo workspace.
@@ -300,7 +300,7 @@ file. `scripts/modules.ts` says the same in code. A module looks like this:
   app (H4), so it has no `index.ts`, and its other files are in `lib/`.
 - No file re-exports another's names to keep an old import path alive (H19).
   When a name moves, its importers move with it; only `index.ts` re-exports,
-  and a file a package's `exports` names (`@dashi/applet/protocol`).
+  and a file a package's `exports` names (`@dashi/sdk/protocol`).
 
 Rules for `lib/` (H18):
 
@@ -428,7 +428,7 @@ packages/shell/src/menus/
 - Prefer `??`, `??=`, spread, `.map`/`.filter`, `Set`, and `Map` over sentinel
   logic and lookup loops. Prefer positive predicates (`isReady`, `hasWindow`).
 - Parse JSON, IPC frames, D-Bus replies, config, and subprocess output with
-  `@dashi/shape` (`packages/shape`), the one parser for outside data: a shape
+  `@dashi/schema` (`packages/schema`), the one parser for outside data: a shape
   gives the parser (a typed value, or a refusal naming the field), the type
   (`Infer<typeof S>`, never written by hand beside it) and a JSON Schema.
   Avoid ad hoc string manipulation, and private `isRecord`s: use the shape's
@@ -661,7 +661,7 @@ CI (`.github/workflows/check.yml`) runs `bun run check` on every push and pull
 request in a Fedora 44 container, with `Netko-Labs/mirin` checked out beside
 the repository. The mirin branch is the one named like Dashi's branch with
 `/` turned into `-` (`v09/store` → `v09-store`) when mirin has it, and
-otherwise the one in `.mirin-branch` (`main`). A fix Dashi needs in mirin goes
+otherwise the one in `.mirin-branch`. A fix Dashi needs in mirin goes
 to mirin's `main` by pull request, from a branch named that way, so CI runs
 on it before it lands.
 

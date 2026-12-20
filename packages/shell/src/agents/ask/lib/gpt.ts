@@ -20,7 +20,7 @@
  * project are never sent.
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import { ANSWERERS, AnswerError, type Answerer, type ModelCall, type PlanTool, systemPrompt, type Turn } from "../answerer.ts";
 import { rankGptModels } from "./gpt-models.ts";
 import { errorWords, type Fetch, HttpError, requestJson, UnreadableError } from "./http.ts";

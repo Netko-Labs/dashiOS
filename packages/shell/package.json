@@ -10,10 +10,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@dashi/applet": "workspace:*",
-    "@dashi/shape": "workspace:*",
+    "@dashi/sdk": "workspace:*",
+    "@dashi/schema": "workspace:*",
     "@dashi/ui": "workspace:*",
-    "@mirinjs/metal": "file:../../../mirin/packages/mirin-metal",
+    "@mirinjs/metal": "file:../../../mirin/packages/metal",
     "react": "^19.2.0"
   },
   "devDependencies": {

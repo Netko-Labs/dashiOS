@@ -10,7 +10,7 @@
  * (`shadowHardware`): what it sets is kept in memory.
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import { type BusLike, unwrap, type Variant, variant } from "../shared/dbus/index.ts";
 import { type KnobValue, type Machine, parseDescribe } from "./describe.ts";
 

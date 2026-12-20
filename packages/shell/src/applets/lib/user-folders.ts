@@ -1,7 +1,7 @@
 /** The person's folders, as an applet's `files.*` permission binds them (sandbox.ts). */
 
 import { join } from "node:path";
-import { FOLDERS, type Folder } from "@dashi/applet";
+import { FOLDERS, type Folder } from "@dashi/sdk";
 
 /** The person's folders from `~/.config/user-dirs.dirs`, else the usual names. */
 export function userFolders(home: string, text: string | null): Record<Folder, string> {

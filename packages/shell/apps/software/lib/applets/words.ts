@@ -1,7 +1,7 @@
 /** The applets in words: their categories (and the tile each wears, shared with Flathub's), and the chip a row shows. Pure. */
 
-import type { Category } from "@dashi/applet";
-import { showsOf } from "@dashi/applet";
+import type { Category } from "@dashi/sdk";
+import { showsOf } from "@dashi/sdk";
 import type { RistrettoName } from "@dashi/ui";
 import type { AppletStatus, StoreApplet } from "../../../../src/shared/applet-store/index.ts";
 import { CATEGORY_COLOURS, CATEGORY_GLYPHS, DISCOVER } from "../glyphs.ts";
@@ -53,7 +53,7 @@ export function appletChip(status: AppletStatus, operation: Operation | undefine
   }
 }
 
-/** An add-on that shows in the launcher (its manifest's `shows`, else having commands: @dashi/applet's `showsOf`). */
+/** An add-on that shows in the launcher (its manifest's `shows`, else having commands: @dashi/sdk's `showsOf`). */
 export const isExtension = (entry: Pick<StoreApplet, "manifest">): boolean => showsOf(entry.manifest).includes("launcher");
 
 /** An add-on that puts an item in the menu bar. */

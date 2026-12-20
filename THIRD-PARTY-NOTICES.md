@@ -150,7 +150,7 @@ SOFTWARE.
 
 ## Catppuccin (MIT)
 
-Ristretto, Dashi's palette (`packages/dashi-ui/src/theme/ristretto.ts`; `docs/design.html`, "Colour"), is derived
+Ristretto, Dashi's palette (`packages/ui/src/theme/ristretto.ts`; `docs/design.html`, "Colour"), is derived
 from Catppuccin's palette (<https://catppuccin.com>, <https://github.com/catppuccin/palette>, v1.8.0): its fourteen
 colours and its grey (overlay), by name and hue, made louder and given tones of Dashi's own (a Light and a Dark tone,
 an ink and two deep tones each). The notice travels with the palette, and Dashi never calls its palette Catppuccin.

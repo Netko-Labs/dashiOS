@@ -5,7 +5,7 @@
  * its site only. Closing a tab just closes it: nothing is lost for good (D274).
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import { parseTab, type TabInfo } from "../../browser/index.ts";
 import { json, type RunContext, type ToolResult, text, toolError } from "../context.ts";
 import type { Call } from "../tools/index.ts";

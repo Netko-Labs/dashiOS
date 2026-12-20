@@ -14,7 +14,7 @@
 
 import { chmodSync, existsSync, mkdirSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
-import type { Manifest } from "@dashi/applet";
+import type { Manifest } from "@dashi/sdk";
 import { peerPid, socketFd } from "../../agents/index.ts";
 import type { ExtrasStore } from "../../extras/index.ts";
 import { AppletConnection } from "./connection.ts";

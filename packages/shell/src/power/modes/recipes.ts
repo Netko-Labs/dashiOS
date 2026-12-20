@@ -8,7 +8,7 @@
  * are laid over it, so they too reach the hardware in the recipe's one write.
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import type { Knob, KnobValue } from "../../hardware/index.ts";
 import type { PowerSection } from "./settings.ts";
 import { type Column, isMode, MODES, type Mode, type Recipe, type Recipes } from "./types.ts";

@@ -7,7 +7,7 @@
  */
 
 import { existsSync, readFileSync } from "node:fs";
-import { bool, isRecord, literal } from "@dashi/shape";
+import { bool, isRecord, literal } from "@dashi/schema";
 import { CARET } from "@dashi/ui";
 import { settingsPath } from "../settings/index.ts";
 

@@ -159,7 +159,7 @@ export const DEFAULT_SORT: Record<Tab, SortState> = {
 
 /** The least room a name keeps: the chevron, the icon, about fifteen letters and the process count. */
 export const NAME_MIN = 180;
-/** The table's own padding either side of its cells (dashi-ui table.tsx `PAD`). */
+/** The table's own padding either side of its cells (@dashi/ui table.tsx `PAD`). */
 const TABLE_PAD = 10;
 
 /** Which columns give way first when the window is too narrow for them and a name, per tab: the name's neighbours stay longest. */

@@ -6,7 +6,7 @@
  * alerts their word over it in their ink. In the launcher's own type (CO-6).
  */
 
-import type { ViewNode } from "@dashi/applet";
+import type { ViewNode } from "@dashi/sdk";
 import { RADIUS, SPACE, useColors, WEIGHT } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";

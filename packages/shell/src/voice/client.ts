@@ -6,7 +6,7 @@
  */
 
 import { join } from "node:path";
-import { isRecord, maybe } from "@dashi/shape";
+import { isRecord, maybe } from "@dashi/schema";
 import { LineBuffer } from "../shared/io/index.ts";
 import { type VoiceEvent, VoiceEventShape } from "./lib/wire.ts";
 

@@ -7,7 +7,7 @@
  * point Dashi's at another catalog (a test one).
  */
 
-import { appletDataRoot, appletsRoot, SDK_VERSION } from "@dashi/applet";
+import { appletDataRoot, appletsRoot, SDK_VERSION } from "@dashi/sdk";
 import { createContext, useContext } from "react";
 import {
   AppletInstaller,

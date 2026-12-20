@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { AppletShellMessage } from "@dashi/applet";
+import type { AppletShellMessage } from "@dashi/sdk";
 import { type PopoverHost, PopoverSlot } from "../src/applets/lib/popover-slot.ts";
 import { flush } from "./support/time.ts";
 

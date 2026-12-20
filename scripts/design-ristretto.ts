@@ -2,19 +2,19 @@
 // allows (RISTRETTO and its modes, neutrals, glass faces and Terminal's sixteen, white and black, and Frost's
 // materials, which DE-4 keeps), and the pairs of a fill and the words or glyph drawn on it that the theme gives
 // by night, so `black-on-colour` can read each one. The theme comes in as an unknown module (the check imports
-// packages/dashi-ui/src/index.ts), so a token z2 renames or removes drops out of the table instead of breaking
+// packages/ui/src/index.ts), so a token z2 renames or removes drops out of the table instead of breaking
 // the check; `--list` prints how many pairs were read. Colours are compared as #RRGGBB: an alpha byte is a
 // wash of the same colour.
 
 export const THEME_FILES = {
-  palette: "packages/dashi-ui/src/theme/palette.ts",
-  colors: "packages/dashi-ui/src/theme/colors.ts",
-  controls: "packages/dashi-ui/src/theme/controls.ts",
-  gtk: "packages/dashi-ui/src/theme/gtk.ts",
-  sets: "packages/dashi-ui/src/theme/sets.ts",
-  accent: "packages/dashi-ui/src/theme/accent/accent.ts",
-  ristretto: "packages/dashi-ui/src/theme/ristretto.ts",
-  tones: "packages/dashi-ui/src/theme/tones.ts",
+  palette: "packages/ui/src/theme/palette.ts",
+  colors: "packages/ui/src/theme/colors.ts",
+  controls: "packages/ui/src/theme/controls.ts",
+  gtk: "packages/ui/src/theme/gtk.ts",
+  sets: "packages/ui/src/theme/sets.ts",
+  accent: "packages/ui/src/theme/accent/accent.ts",
+  ristretto: "packages/ui/src/theme/ristretto.ts",
+  tones: "packages/ui/src/theme/tones.ts",
 } as const;
 
 /** A fill and what is drawn on it, by night, with the file that holds them. */

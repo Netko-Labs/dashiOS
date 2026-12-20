@@ -31,7 +31,7 @@ import {
   isRefusal,
   isTreeMode,
   type Manifest,
-} from "@dashi/applet";
+} from "@dashi/sdk";
 import {
   type ActionDef,
   type ActionSource,

@@ -1,6 +1,6 @@
 /** The clipboard history (scope "clipboard"): not critical (decisions.md D260), so it runs without a sheet; Dashi's history already leaves password managers out. And putting text there for the person. */
 
-import { optional } from "@dashi/shape";
+import { optional } from "@dashi/schema";
 import type { ToolDef } from "../define.ts";
 import { custom, tool, wholeArg } from "./args.ts";
 

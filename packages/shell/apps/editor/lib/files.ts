@@ -10,7 +10,7 @@
 
 import { chmodSync, closeSync, fsyncSync, openSync, readFileSync, realpathSync, renameSync, statSync, unlinkSync, writeSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import { type Decoded, decodeText } from "./codec.ts";
 
 /** Larger files are refused: the input lays out its whole text on every change. */

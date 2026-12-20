@@ -5,7 +5,7 @@
  * sidebar shows this place only while there is a catalog to show.
  */
 
-import type { InstalledApplet, UnreadableApplet } from "@dashi/applet";
+import type { InstalledApplet, UnreadableApplet } from "@dashi/sdk";
 import { Button, EmptyState, ErrorState, Group, Loading, SPACE, TYPE, useColors } from "@dashi/ui";
 import { ScrollView, Text, View } from "@mirinjs/metal";
 import type { StoreApplet } from "../../../../src/shared/applet-store/index.ts";

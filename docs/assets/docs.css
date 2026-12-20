@@ -1,6 +1,6 @@
 /* Dashi's developer docs: one stylesheet for every page under docs/.
    No build step and nothing fetched: the pages open from disk. The tokens
-   below mirror packages/dashi-ui/src/theme/palette.ts, which is Ristretto
+   below mirror packages/ui/src/theme/palette.ts, which is Ristretto
    (ristretto.ts; design.html "Colour"); when the palette changes, change
    them here too. By night words on a colour are white on its deep tone,
    never a dim wash (CO-14). */

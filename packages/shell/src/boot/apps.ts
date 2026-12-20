@@ -5,7 +5,7 @@
  * screen sharing picker.
  */
 
-import { appletDataRoot } from "@dashi/applet";
+import { appletDataRoot } from "@dashi/sdk";
 import { AppCatalog } from "../app-catalog.ts";
 import { type AppMenus, ownerPids, startAppMenus } from "../app-menus/index.ts";
 import { AppletCommands, AppletControls, AppletPopovers, AppletPower, DraftFiles, ExtensionViews, popoverScreen, startApplets } from "../applets/index.ts";

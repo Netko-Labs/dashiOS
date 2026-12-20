@@ -4,7 +4,7 @@
  * went wrong comes back as a kind.
  */
 
-import { list, maybe, nullable, num, obj, optional, str } from "@dashi/shape";
+import { list, maybe, nullable, num, obj, optional, str } from "@dashi/schema";
 import { realTimers, type Timers } from "../../shared/time/index.ts";
 import type { Message } from "../prompt.ts";
 

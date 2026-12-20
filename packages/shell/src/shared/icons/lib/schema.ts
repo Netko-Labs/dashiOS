@@ -1,12 +1,12 @@
 /**
- * icon.json's shapes (design.html IC-4; the Mochi set's `desk/src/dashicon/format.js`, as @dashi/shape): format
+ * icon.json's shapes (design.html IC-4; the Mochi set's `desk/src/dashicon/format.js`, as @dashi/schema): format
  * `dashicon/1`, its names, the colours it wears by Ristretto's names, its layers back to front, its own 32 and 16
  * drawings and its symbolic. A shape has exactly one geometry (rect, circle, ellipse, poly, line, path) and may take
  * corner, weight, fill, opacity and rotate. What a layer's kind allows (a back's fills, a glyph's, a mark's none) is
  * checked by the layer.
  */
 
-import { type Infer, list, literal, num, obj, optional, refine, type Shape, str, union } from "@dashi/shape";
+import { type Infer, list, literal, num, obj, optional, refine, type Shape, str, union } from "@dashi/schema";
 import { RISTRETTO_NAMES } from "@dashi/ui";
 
 const GEOMETRIES = ["rect", "circle", "ellipse", "poly", "line", "path"] as const;

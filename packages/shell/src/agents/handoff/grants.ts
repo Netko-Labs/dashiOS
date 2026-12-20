@@ -20,7 +20,7 @@
 
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import type { Scope } from "../consent.ts";
 import { stateDir } from "../consent.ts";
 import { cut } from "./words.ts";

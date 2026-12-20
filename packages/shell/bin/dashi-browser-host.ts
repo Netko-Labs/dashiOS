@@ -14,7 +14,7 @@
  */
 
 import { join } from "node:path";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 import { callerExtension, encodeFrame, FrameReader } from "../src/browser/native.ts";
 
 const VERSION = "0.9.0";

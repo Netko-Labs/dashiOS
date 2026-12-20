@@ -8,7 +8,7 @@
  *     const [name, size] = await connection.read(spec, values(str(), int()));
  */
 
-import { accept, type Infer, reject, type Shape, shape } from "@dashi/shape";
+import { accept, type Infer, reject, type Shape, shape } from "@dashi/schema";
 import { ProtocolError } from "../errors.ts";
 import { Variant } from "../variant.ts";
 

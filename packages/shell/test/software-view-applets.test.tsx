@@ -5,7 +5,7 @@ import { expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { generateKeys, readInstalled } from "@dashi/applet";
+import { generateKeys, readInstalled } from "@dashi/sdk";
 import { followFolder, SETTLE_MS } from "../apps/software/lib/applets/follow.ts";
 import { harness, isolateRuntime } from "./support/software-view.tsx";
 import { settle } from "./support/time.ts";

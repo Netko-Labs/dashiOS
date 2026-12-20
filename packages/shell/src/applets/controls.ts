@@ -23,7 +23,7 @@ import {
   type InstalledApplet,
   type Manifest,
   parseGlyph,
-} from "@dashi/applet";
+} from "@dashi/sdk";
 import { type AppletTile, type AppletTileSource, appletTileKey, type Layout, PUZZLE, type TileAction } from "../control-center/index.ts";
 import { type ControlState, controlStatePath, parseStates } from "./lib/control-states.ts";
 

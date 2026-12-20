@@ -14,7 +14,7 @@
  * connection; a refused message otherwise leaves its applets as they were.
  */
 
-import { APPLET_LIMITS, type Applet, type AppletShellMessage, type Manifest, PROTOCOL, parseAppletMessage, wireMessage } from "@dashi/applet";
+import { APPLET_LIMITS, type Applet, type AppletShellMessage, type Manifest, PROTOCOL, parseAppletMessage, wireMessage } from "@dashi/sdk";
 import { nameApplet } from "../../apps.ts";
 import type { ExtraActions, ExtraMenuRow, ExtrasStore } from "../../extras/index.ts";
 import { LineBuffer } from "../../shared/io/index.ts";

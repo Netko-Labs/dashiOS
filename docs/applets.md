@@ -18,7 +18,7 @@ the same way (`packages/shell/src/extras/`):
 A Unix socket at `$XDG_RUNTIME_DIR/dashi-applets.sock` (mode 0600; only this
 user's processes can connect). Newline-delimited JSON, one message per line.
 One connection can show up to 8 applets; they go when it closes. The
-parsers are `@dashi/applet`'s (`packages/applet/src/protocol.ts`); the shell's
+parsers are `@dashi/sdk`'s (`packages/sdk/src/protocol.ts`); the shell's
 `src/applets/` serves them. What follows first is version 1, which every
 applet speaks; version 2 (below) adds a manifest, popovers, and submenus;
 version 3, the launcher's commands; version 4, Dashi's power mode; version 5,
@@ -99,7 +99,7 @@ got). `x` and `y` are the top-left corner in that screen's own points;
 
 The popover is drawn by the applet's own Metal host, never by the shell: a
 layer-shell surface anchored at the screen's top-left with margins `y` and
-`x`, on `output`, with `namespace` (`@dashi/applet`'s `popover.tsx` opens it
+`x`, on `output`, with `namespace` (`@dashi/sdk`'s `popover.tsx` opens it
 with mirin's `surface` option, which the Metal host supports), on the
 applet's warm host when one is ready (as a view is, under "Commands"). A
 screen reader calls it by the applet's name (`MIRIN_METAL_APP_NAME`). The
@@ -193,7 +193,7 @@ is given up.
   `applet-clients`). Esc, or the launcher closing, sends `dismiss`; the
   applet sends `dismiss` when it closes the view itself. The view draws on
   its first frame: an applet with a popover or a view keeps one Metal host
-  started with no window (`@dashi/applet`'s `warm-host.ts`, mirin's deferred
+  started with no window (`@dashi/sdk`'s `warm-host.ts`, mirin's deferred
   hosts), started 3 s after the applet and again 1.5 s after each use, and
   opens there. A new host spent a second or two on its GPU context and
   fonts, under the unit's CPU quota, while the launcher's room stayed empty.
@@ -220,7 +220,7 @@ Power Mode page and Settings › Battery make, kept in the same place
 and the shell's mode store (`src/power/modes/store.ts`) decides what is in
 effect and applies its recipe, exactly as for a pick in Control Center. The
 shell's side is `src/applets/power.ts`; the wire format,
-`packages/applet/src/power.ts`.
+`packages/sdk/src/power.ts`.
 
 ```
 shell → applet  {"type":"power","choice":"automatic","available":["low-power","balanced","performance"],
@@ -267,7 +267,7 @@ Center. They are declared in applet.json, so they are in Control Center's
 in the sizes they offer and in edit mode. Nothing of the applet's drawing
 appears there; it only says each control's state and hears what was
 pressed. The shell's side is `src/applets/controls.ts`; the wire format
-and the manifest's part, `packages/applet/src/controls.ts`.
+and the manifest's part, `packages/sdk/src/controls.ts`.
 
 ```json
 "permissions": ["hardware.lighting", "controls"],
@@ -347,8 +347,8 @@ preferences), the extension sends its view as a tree of data (`tree`, then
 own rows and keys; the shell sends back `event`s by node id and `prefs`
 when the person changes one. Open, Copy, Paste and Set run in the shell. The
 elements, the wire, the limits, when such an extension runs (started on use,
-stopped a minute after) and the SDK (`@dashi/applet/launcher`) are in
-docs/launcher-extensions.md; the parsers are `packages/applet/src/view/`,
+stopped a minute after) and the SDK (`@dashi/sdk/launcher`) are in
+docs/launcher-extensions.md; the parsers are `packages/sdk/src/view/`,
 the shell's side `src/applets/views.ts` and `src/launcher/lib/tree-scope.ts`.
 
 A manifest may also say `shows` (`menu-bar`, `launcher`, `widgets`: its
@@ -362,7 +362,7 @@ A hello with `"protocol":7` from an applet whose manifest asks for
 what the monitor runs at ("5120 × 2880 · 75 Hz") without asking the
 compositor, which no applet may. The connector is the one dashi-hardware's
 `Displays()` names. The shell's side is `src/applets/lib/screens.ts`; the wire
-format, `packages/applet/src/screens.ts`.
+format, `packages/sdk/src/screens.ts`.
 
 ```
 shell → applet  {"type":"screens","screens":[{"output":"DP-2","width":5120,"height":2880,
@@ -378,7 +378,7 @@ the permission, or while the shell is away; `client.screenModes.subscribe`
 hears it change. Taking `hardware.displays` back in Settings stops it.
 
 The monitors themselves are dashi-hardware's (docs/hardware.md,
-"Monitors"); `@dashi/applet` has the one parser for what it says
+"Monitors"); `@dashi/sdk` has the one parser for what it says
 (`parseDisplays`, `parseMonitor`, `isRange`, `monitorName`, `DISPLAYS_BUS`),
 the same the shell uses.
 
@@ -386,8 +386,8 @@ the same the shell uses.
 
 The manifest says who an applet is, when it applies, and what it may touch.
 The store lists it from this, the sandbox gives it exactly its permissions,
-and the shell checks `hello` against it. `packages/applet/src/manifest.ts` is
-the authority; `packages/applet/manifest.schema.json` is the same for editors.
+and the shell checks `hello` against it. `packages/sdk/src/manifest.ts` is
+the authority; `packages/sdk/manifest.schema.json` is the same for editors.
 
 ```json
 {
@@ -411,7 +411,7 @@ the authority; `packages/applet/manifest.schema.json` is the same for editors.
 | `id` | required | Reverse-DNS in lowercase, 64 characters at most. Also its folder's and its systemd unit's name. |
 | `name`, `summary` | required | 40 and 80 characters. |
 | `version` | required | A semantic version. |
-| `dashi` | required | The applet runtime versions it runs on: `>=0.4`, `^0.4`, `~0.4.1`, `0.4` (checked against `@dashi/applet`'s `SDK_VERSION`). |
+| `dashi` | required | The applet runtime versions it runs on: `>=0.4`, `^0.4`, `~0.4.1`, `0.4` (checked against `@dashi/sdk`'s `SDK_VERSION`). |
 | `entry` | required | The source file `main.js` is built from. |
 | `author` | required | `{name, url?, email?}`. |
 | `description`, `license`, `source`, `icon`, `screenshots` | | For the store; paths are inside the applet's folder, `source` is https. |
@@ -435,7 +435,7 @@ the authority; `packages/applet/manifest.schema.json` is the same for editors.
 | `hardware.fans` | Fans · Set fan curves · asks for your password each time | the above, and `SetFanCurve`, `ResetFanCurves` |
 | `hardware.tuning` | Tuning · Power limits and the Curve Optimizer · asks for your password | the above, and `Set`, `SetMany`, `SetCurveOptimizer`, `ConfirmTuning`, `ClearSavedTuning` |
 | `hardware.displays` | Displays · Change your monitor’s picture, input and sound | the system bus through the proxy, calling only dashi-hardware's `Displays` and `SetDisplay` and hearing `DisplaysChanged`: the external monitors' DDC/CI controls (docs/hardware.md, "Monitors"), and nothing of the machine (no sensors, no `Changed`); on the applets socket, the screens' modes ([Version 7](#version-7-the-screens)) |
-| `hardware.mice` | Mouse · Change your Logitech mouse’s speed, wheel and buttons | the system bus through the proxy, calling only dashi-hardware's `Mice.List`, `Mice.Set`, `Mice.SetButton` and `Mice.SwitchHost` and hearing `Mice.Changed`: a Logitech mouse's settings and button actions (docs/hardware.md, "Mice"; `@dashi/applet/mice`), never who drives the mice (`Drive`) nor its buttons' presses, and nothing of the machine |
+| `hardware.mice` | Mouse · Change your Logitech mouse’s speed, wheel and buttons | the system bus through the proxy, calling only dashi-hardware's `Mice.List`, `Mice.Set`, `Mice.SetButton` and `Mice.SwitchHost` and hearing `Mice.Changed`: a Logitech mouse's settings and button actions (docs/hardware.md, "Mice"; `@dashi/sdk/mice`), never who drives the mice (`Drive`) nor its buttons' presses, and nothing of the machine |
 | `power.mode` | See and choose the power mode, Automatic included | nothing more: the shell answers it on the applets socket ([Version 4](#version-4-the-power-mode)) |
 | `controls` | Quick controls · Adds its tiles | nothing more: Dashi draws the tiles the manifest declares ([Version 5](#version-5-control-center)) |
 | `dbus.system:NAME`, `dbus.session:NAME` | Talk to NAME (known services by their names) | that bus through the proxy, talking only to NAME; `org.freedesktop.DBus`, systemd, logind, polkit, portals, secrets, and `dev.dashi.*` can't be named |
@@ -549,14 +549,15 @@ asks for the password before any tuning knob changes), and only
 `SetCurveOptimizer`, `ConfirmTuning` and `ClearSavedTuning` go. Telling knobs
 apart needs dashi-hardware to know the caller's permissions, as above.
 
-## From TypeScript (Bun): @dashi/applet
+## From TypeScript (Bun): @dashi/sdk
 
-`packages/applet` is the SDK. `defineApplet` is an applet as state and what
-to show for it; the popover is a React component drawn with `@dashi/ui` and
-metal-ui in the applet's own Metal host:
+`@dashi/sdk` provides APIs for applets, launcher extensions and widgets.
+Use `defineApplet` for the applet's state and menu bar item. A popover is a
+React component drawn with `@dashi/ui` in the applet's own Metal host.
+Launcher extensions can also import from `@dashi/sdk/launcher`.
 
 ```tsx
-import { defineApplet, type PopoverProps } from "@dashi/applet";
+import { defineApplet, type PopoverProps } from "@dashi/sdk";
 import { useColors } from "@dashi/ui";
 import { Text, View } from "@mirinjs/metal";
 
@@ -656,7 +657,20 @@ for line in sock.makefile():
 
 ## The dev loop
 
-`dashi-applet` (`packages/applet/src/cli/main.ts`):
+### Updating an existing project
+
+Change `@dashi/applet` to `@dashi/sdk` and `@dashi/shape` to `@dashi/schema`
+in imports, dependencies and overrides. Keep subpaths such as `/launcher`
+and `/kit`. In a checkout, point `file:` dependencies at `packages/sdk`,
+`packages/schema`, `packages/ui` and mirin's `packages/metal`. For an
+installed SDK, use the same package names under `/usr/share/dashi/node_modules`.
+Update the editor's `$schema` in `applet.json` to the SDK's new
+`manifest.schema.json` path and run `bun install`. The CLI, applet IDs,
+wire protocol and package format stay the same.
+
+### Starting a project
+
+`dashi-applet` (`packages/sdk/src/cli/main.ts`):
 
 ```sh
 dashi-applet new weather        # weather/: applet.json, package.json, src/main.tsx (a glyph, a menu, a popover, three launcher commands)
@@ -775,7 +789,7 @@ Dashi's key, and publishes both on the `index` branch.
 ```
 
 `index.json.minisig` beside it is Dashi's signature. The checks before
-anything runs (`packages/applet/src/catalog.ts`): the index is signed by
+anything runs (`packages/sdk/src/catalog.ts`): the index is signed by
 its catalog's key (Dashi's for Dashi's); the package has the size and sha256 the index lists; it is
 signed by the author key the index lists; an update's author key is the one
 the installed version was verified with, and it comes from the catalog the
@@ -809,7 +823,7 @@ key may update it, so only Remove… is left.
 
 ### Keys
 
-Signatures are Ed25519 in minisign's format (`packages/applet/src/signing/`
+Signatures are Ed25519 in minisign's format (`packages/sdk/src/signing/`
 checks them; signing with real keys is the `minisign` tool's).
 
 - **Dashi's index key**: made once with `minisign -G` (encrypted with a

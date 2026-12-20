@@ -50,7 +50,7 @@
  */
 
 import { join } from "node:path";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashi/schema";
 
 export const MENUS_SOCKET = "dashi-menus.sock";
 

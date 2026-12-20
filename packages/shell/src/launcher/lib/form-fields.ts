@@ -3,7 +3,7 @@
  * name, and the choices of a Dropdown or a TagPicker.
  */
 
-import type { ViewNode } from "@dashi/applet";
+import type { ViewNode } from "@dashi/sdk";
 
 /** The key a field's value goes by: its `name`. */
 export const nameOf = (field: ViewNode): string => (typeof field.p.name === "string" ? field.p.name : field.i);

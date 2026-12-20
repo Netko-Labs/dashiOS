@@ -9,7 +9,7 @@
  * without leaving the launcher (launcher-store.ts).
  */
 
-import { appletDataRoot, appletsRoot, consentNames, type InstalledApplet, SDK_VERSION } from "@dashi/applet";
+import { appletDataRoot, appletsRoot, consentNames, type InstalledApplet, SDK_VERSION } from "@dashi/sdk";
 import {
   AppletInstaller,
   CatalogSet,

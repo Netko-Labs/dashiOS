@@ -1,5 +1,5 @@
 // One paid request, only when invoked explicitly. No desktop or agent context.
-import { int, isRecord, maybe, obj } from "../packages/shape/src/index.ts";
+import { int, isRecord, maybe, obj } from "../packages/schema/src/index.ts";
 import { FLASH_ULTRAFAST } from "../packages/shell/src/agents/ask/fireworks.ts";
 
 const endpoint = "https://api.fireworks.ai/inference/v1/chat/completions";

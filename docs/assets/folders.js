@@ -14,7 +14,7 @@ group(
   "",
   `
 crates Native Rust engines and services. The compositor draws and routes input. Shell policy lives in packages.
-packages Bun workspaces for desktop policy, native apps, login, the UI kit, applet SDK and input validation.
+packages Bun workspaces for desktop policy, native apps, login, the UI kit, SDK and input validation.
 session Installed launchers, session targets, MIME defaults and portal registration connect Fedora to Dashi.
 spin RPM recipes, live image and package payloads. The nested paths mirror the installed filesystem.
 data Hardware model definitions and captured devices let tests run without the original machine.
@@ -106,21 +106,21 @@ protocol Socket message definitions.|service Speech session lifecycle.|service/t
 group(
   "packages",
   `
-applet Public SDK and command-line tools for third-party applets.
-dashi-ui Dashi’s controls, tokens and interaction styles. Only this package imports metal-ui.
+sdk Public APIs for applets, launcher extensions and widgets, plus the applet CLI.
+ui Dashi’s controls, tokens and interaction styles. Only this package imports metal-ui.
 greeter Login screen that talks to greetd before the session starts.
-shape Shared parsers that turn external data into checked values and schemas.
+schema Shared parsers that turn external data into checked values and schemas.
 shell Session supervisor, desktop policy, native app surfaces and agent integration.
 `,
 );
-for (const name of "applet dashi-ui greeter shape shell".split(" "))
+for (const name of "greeter schema sdk shell ui".split(" "))
   group(`packages/${name}`, `src Source modules for ${name}.|test Unit and integration tests for ${name}.`);
 group(
-  "packages/applet",
+  "packages/sdk",
   "src/cli+ Applet development commands.|src/launcher+ Build extension views.|src/signing Package signatures.|src/view Applet view trees.|test/fixtures Example SDK input.|test/fixtures/example-github Sample GitHub extension.|test/support SDK test helpers.",
 );
 group(
-  "packages/dashi-ui",
+  "packages/ui",
   "src/panel Compact panel controls.|src/sign-in Shared login and lock UI.|src/theme+ Design tokens and palettes.|src/theme/accent Accent color roles.|test/support Headless UI test helpers.",
 );
 group("packages/greeter/src", "greetd+ Exchange authentication messages with the login daemon.");
