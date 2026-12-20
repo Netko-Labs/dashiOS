@@ -20,7 +20,7 @@ import { startLook } from "../boot/look.ts";
 import { startNotices, startSwitches } from "../boot/notices.ts";
 import type { LateParts } from "../boot/parts.ts";
 import { Late, Services } from "../boot/services.ts";
-import { connectCompositor, guardProcess, installEntries, installedVersion, startStores } from "../boot/session.ts";
+import { connectCompositor, guardProcess, installEntries, startStores } from "../boot/session.ts";
 import { chooseRadios, startGuards, startSystemStores } from "../boot/system.ts";
 import { radiosFor } from "../control-center/index.ts";
 import { matchEntry, PinStore } from "../dock/index.ts";
@@ -31,7 +31,9 @@ import { keepOverlayHostWarm } from "../overlay.tsx";
 import { pinState, sessionUser, signInTool, spawnTool } from "../shared/accounts/index.ts";
 import { dockDefaults, resolvePinned } from "../shared/apps/index.ts";
 import { controlFlags } from "../shared/control-center/index.ts";
+import { readAbout } from "../shared/machine/index.ts";
 import { Software, standIn } from "../shared/software/index.ts";
+import { runPower } from "../shutdown.ts";
 import { checkPath, UpdateCheck } from "../software/index.ts";
 import { LevelsStore, SoundStore, shadowLevels, soundBackendFor, wpctlLevels } from "../sound/index.ts";
 import { run } from "../system/index.ts";
@@ -42,10 +44,12 @@ import { ANY_SCREEN, CURTAINS, type TvScreen } from "./lib/covering.ts";
 import { tvKeep } from "./lib/keep.tsx";
 import { startTvKeys } from "./lib/keys.ts";
 import { tvLock } from "./lib/lock.tsx";
+import { LockAfter } from "./lib/lock-after.ts";
 import { MainScreen } from "./lib/main-screen.ts";
 import { TV_PRINT_STYLE, TvMotion } from "./lib/motion.ts";
 import { askTvText, chooseTvPin, type PromptPlace, tvSheet } from "./lib/prompts.tsx";
 import { tvScaleFor } from "./lib/scale.ts";
+import { computerModel } from "./lib/settings/about.ts";
 import { homeTool } from "./lib/settings/home-tool.ts";
 import { TvSettings } from "./lib/settings/model.ts";
 import { SpeechSlot } from "./lib/settings/sound.ts";
@@ -75,7 +79,6 @@ controlFlags().set({ dark: true });
 const look = startLook(compositor, { ...displays, spaces: null, fullscreenDesktops: null }, stores, services, { style: TV_PRINT_STYLE });
 compositor.curtain({ namespaces: [...CURTAINS] }).catch((error) => console.error("dashi-shell: the TV's screens show no wallpaper:", error));
 const motion = new TvMotion({ pause: (paused) => look.wallpaper?.pause(paused) });
-if (look.idle) look.idle.onBlanked = (blanked) => motion.darken(blanked);
 
 // The main screen, for what covers it; kept as screens change, its scale set just now included (D1754).
 const screens = new MainScreen(compositor);
@@ -104,6 +107,18 @@ const guards = startGuards({
   services,
   late,
 });
+// The screen going off darkens the prints, and locks the TV a while later if the person chose that (D1763).
+const lockAfter = new LockAfter({
+  after: () => settingsStore.getSnapshot().data.idle.lockAfterSeconds,
+  lock: () => void guards.lockScreen?.lock(),
+  locked: guards.screenLocked,
+});
+services.add("lock after", () => lockAfter.stop());
+if (look.idle)
+  look.idle.onBlanked = (blanked) => {
+    motion.darken(blanked);
+    lockAfter.blanked(blanked);
+  };
 
 // Notifications, and what plays and the weather for the home and the lock.
 const { notifications } = startNotices(compositor, services);
@@ -175,7 +190,7 @@ const settings = new TvSettings({
   signIn,
   choosePin: (onChosen) => void chooseTvPin(television.ask, promptPlace(), onChosen),
   user: sessionUser(),
-  version: installedVersion(),
+  about: { about: () => readAbout(), model: () => computerModel(), restart: () => runPower("restart") },
   claude: () => import("./lib/settings/claude.ts").then(({ claudeState }) => claudeState()),
   forget: async () => {
     forgetAgent();

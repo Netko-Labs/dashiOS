@@ -16081,3 +16081,21 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   is a computer's business.
 - **Cost** A TV only learns of updates when someone looks.
 - **Undo** `check.start()` in the TV's main runs the daily look.
+
+### D1763. [smart-display] The TV's About, and Lock after
+
+- **Date** 2026-12-20, branch `spin/smart-display`.
+- **Choice** Settings › About shows the TV's name, Dashi's version, the
+  computer (`/proc/device-tree/model`, else DMI's vendor and product),
+  memory and the storage free, read from `shared/machine` when Settings
+  opens, and Restart, which takes a second Center. Sign-in & PIN gains Lock
+  after: Never (the default), when the screen turns off, 15 minutes or an
+  hour later, kept as `idle.lockAfterSeconds` (no key: never). The TV's
+  shell starts the timer when the screen goes off (`LockAfter`, on the idle
+  policy's `onBlanked`) and drops it when the screen comes back; Lock after
+  is there whether or not dashi-signin is.
+- **Why** A TV is the household's: locking it is the person's choice, and
+  counts from the screen going dark, which is what they see.
+- **Cost** The desktop doesn't read `lockAfterSeconds` yet.
+- **Undo** Drop the line from `settings/sign-in.ts` and `LockAfter` from the
+  TV's main.

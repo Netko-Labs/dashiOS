@@ -284,7 +284,9 @@ it while it is lit. The rows the desktop also has are its settings, in the same 
 - **Updates** (D1762): what the desktop's look for updates last found and how long ago, and Look now; nothing is
   installed. The TV keeps the same record as the desktop, and doesn't look by itself.
 - **Wallpaper & Look**: the wallpaper, Live or Static, contrast, motion. **Sign-in &
-  PIN**: automatic sign-in and the PIN. **About**: the version.
+  PIN**: automatic sign-in, the PIN, and Lock after (D1763: Never, when the screen turns off, 15 minutes or an hour
+  later; `idle.lockAfterSeconds`). **About** (D1763): the TV's name, Dashi's version, the computer (its device tree's
+  model, else its firmware's), memory, storage free, and Restart on a second Center.
 - Not yet: a hidden network, fitting the picture to the
   screen. Those sections say so.
 

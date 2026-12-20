@@ -6,7 +6,8 @@
  */
 
 import type { TvSettingsSection } from "@dashi/ui/tv";
-import { aboutPart, lookPart, type Stores } from "./basics.ts";
+import { type AboutNeeds, AboutPart } from "./about.ts";
+import { lookPart, type Stores } from "./basics.ts";
 import { type BluetoothNeeds, BluetoothPart } from "./bluetooth.ts";
 import { type DisplayNeeds, DisplayPart } from "./display.ts";
 import { type HomeNeeds, HomePart } from "./home.ts";
@@ -28,7 +29,7 @@ export interface TvSettingsNeeds extends SignInNeeds, Omit<DisplayNeeds, "stores
   region: ConstructorParameters<typeof TimePart>[0]["region"];
   /** A question typed with the TV's keys (prompts.tsx). */
   askText: NetworkNeeds["askText"];
-  version: string;
+  about: AboutNeeds;
 }
 
 export class TvSettings {
@@ -50,7 +51,7 @@ export class TvSettings {
       look: lookPart(stores),
       signin: new SignInPart(needs),
       updates: new UpdatesPart(needs.updates),
-      about: aboutPart(needs.version),
+      about: new AboutPart(needs.about),
     };
     this.stops = Object.values(this.parts).map((part) => part.subscribe(() => this.publish()));
     this.shown = this.sections();

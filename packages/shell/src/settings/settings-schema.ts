@@ -82,7 +82,7 @@ export const KEYBOARD = {
   repeatDelay: int({ min: 0, max: 10_000 }),
 };
 
-export const IDLE = { blankAfterSeconds: seconds, sleepAfterSeconds: seconds };
+export const IDLE = { blankAfterSeconds: seconds, sleepAfterSeconds: seconds, lockAfterSeconds: seconds };
 
 export const MENU_BAR = { batteryPercent: bool(), sound: bool() };
 

@@ -1,6 +1,6 @@
 /**
  * The lines the TV had before it had sections: the desktop's own settings read and changed through their registry (so
- * a TV and a desktop keep one file), the wallpaper, and Dashi's version.
+ * a TV and a desktop keep one file), and the wallpaper.
  */
 
 import type { TvSetting } from "@dashi/ui/tv";
@@ -71,14 +71,5 @@ export function lookPart(stores: Stores): Part {
       }
       return true;
     },
-  };
-}
-
-/** About: Dashi's version. */
-export function aboutPart(version: string): Part {
-  return {
-    subscribe: () => () => {},
-    lines: () => [{ id: "version", name: "Dashi", words: version, acts: false }],
-    step: () => false,
   };
 }

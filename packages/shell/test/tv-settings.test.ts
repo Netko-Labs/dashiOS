@@ -62,7 +62,11 @@ function tv(options: { signIn?: SignInState | null; answer?: ChangeResult } = {}
     },
     choosePin: (chosen: (pin: string) => void) => chosen("4821"),
     user: "alexk",
-    version: "0.10.0",
+    about: {
+      about: () => ({ version: "0.10.0", os: null, hostname: "living-room", memory: 16 * 2 ** 30, disk: { total: 512e9, free: 301e9 } }),
+      model: () => "Apple Mac mini (M2, 2023)",
+      restart: () => void asked.push("restart"),
+    },
     claude: async () => "signed-in",
     forget: async () => {},
     account: "dashi@tv",
@@ -143,10 +147,42 @@ test("the PIN and automatic sign-in are asked of dashi-signin, and say why when 
   expect(words("automatic")).toBe("Off");
 });
 
-test("without dashi-signin those lines aren't there, and the cable says it is connected", async () => {
+test("without dashi-signin those lines aren't there but Lock after is, and the cable says it is connected", async () => {
   const { tvSettings, words, section } = tv({ signIn: null });
   await tvSettings.refresh();
   expect([words("pin"), words("automatic"), words("version"), words("wired:end0")]).toEqual([undefined, undefined, "0.10.0", "Connected"]);
   expect(section("network")?.lines[0]?.note).toBe("192.168.1.20");
-  expect(section("signin")?.empty).toBeDefined();
+  expect(section("signin")?.lines.map((line) => line.id)).toEqual(["lock-after"]);
+});
+
+test("About: the name, Dashi, the computer, memory and storage; Restart only on a second Center", async () => {
+  const { tvSettings, words, asked, section } = tv();
+  await tvSettings.refresh();
+  expect(section("about")?.lines.map((line) => `${line.name}: ${line.words}`)).toEqual([
+    "Name: living-room",
+    "Dashi: 0.10.0",
+    "Computer: Apple Mac mini (M2, 2023)",
+    "Memory: 16 GB",
+    "Storage: 301 GB free of 512 GB",
+    "Restart: ",
+  ]);
+  tvSettings.step("restart", 1);
+  expect([words("restart"), asked]).toEqual(["Center again restarts it", []]);
+  tvSettings.step("restart", 1);
+  expect(asked).toEqual(["restart"]);
+});
+
+test("Lock after steps Never, when the screen turns off, 15 minutes, an hour, into idle.lockAfterSeconds", () => {
+  const { tvSettings, settings, words } = tv();
+  expect(words("lock-after")).toBe("Never");
+  tvSettings.step("lock-after", 1);
+  expect([words("lock-after"), settings.getSnapshot().data.idle.lockAfterSeconds]).toEqual(["When the screen turns off", 0]);
+  tvSettings.step("lock-after", 1);
+  tvSettings.step("lock-after", 1);
+  tvSettings.step("lock-after", 1);
+  expect([words("lock-after"), settings.getSnapshot().data.idle.lockAfterSeconds]).toEqual(["1 hour later", 3600]);
+  tvSettings.step("lock-after", -1);
+  tvSettings.step("lock-after", -1);
+  tvSettings.step("lock-after", -1);
+  expect([words("lock-after"), settings.getSnapshot().data.idle.lockAfterSeconds]).toEqual(["Never", undefined]);
 });

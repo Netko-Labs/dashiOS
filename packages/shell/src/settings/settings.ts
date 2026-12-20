@@ -171,7 +171,11 @@ export function parseSettings(value: unknown): Loaded {
   settings.input.mouse = readSection("input.mouse", inputs.mouse, MOUSE, problems);
   settings.keyboard = readSection("keyboard", value.keyboard, KEYBOARD, problems);
   const idle = readSection("idle", value.idle, IDLE, problems);
-  settings.idle = { blankAfterSeconds: idle.blankAfterSeconds ?? DEFAULT_BLANK_AFTER, sleepAfterSeconds: idle.sleepAfterSeconds ?? 0 };
+  settings.idle = {
+    blankAfterSeconds: idle.blankAfterSeconds ?? DEFAULT_BLANK_AFTER,
+    sleepAfterSeconds: idle.sleepAfterSeconds ?? 0,
+    ...(idle.lockAfterSeconds === undefined ? {} : { lockAfterSeconds: idle.lockAfterSeconds }),
+  };
   const menuBar = readSection("menuBar", value.menuBar, MENU_BAR, problems);
   settings.menuBar = { batteryPercent: menuBar.batteryPercent ?? false, sound: menuBar.sound ?? true };
   settings.inputMethod = { engine: readSection("inputMethod", value.inputMethod, INPUT_METHOD, problems).engine ?? DEFAULT_INPUT_METHOD };

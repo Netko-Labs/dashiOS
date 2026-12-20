@@ -32,6 +32,8 @@ export interface IdleSettings {
   blankAfterSeconds?: number;
   /** 0 (or no key) never puts the computer to sleep by itself. */
   sleepAfterSeconds?: number;
+  /** A TV's: the screen locks this long after it turns off (0: as it does); no key never locks it by itself. */
+  lockAfterSeconds?: number;
 }
 
 /** `inputMethod`: the input method the session runs (input-method.ts); none when not set. */
