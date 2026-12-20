@@ -45,6 +45,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: dashiOS
+          fetch-depth: 0
 
       - name: Pick mirin's branch
         id: mirin
@@ -70,6 +71,12 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.5.0
+
+      - name: Check library versions and consumer pins
+        working-directory: dashiOS
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || (github.ref_name == 'main' && github.event.before) || '' }}
+        run: bun scripts/check-library-versions.ts "$BASE"
 
       - uses: actions/cache@v4
         with:

@@ -1,6 +1,6 @@
 {
   "name": "@dashi/sdk",
-  "version": "0.10.0",
+  "version": "0.10.1-next.0",
   "type": "module",
   "description": "Dashi SDK for applets, launcher extensions and widgets. Includes native popovers, manifests, package signing and the dashi-applet CLI.",
   "license": "MIT",
@@ -26,18 +26,31 @@
     "test": "bun test"
   },
   "peerDependencies": {
-    "@dashi/ui": "*",
-    "@mirinjs/metal": "*",
+    "@dashi/ui": "0.10.1-next.0",
+    "@mirinjs/metal": "0.1.0-alpha.2",
     "react": "^19.2.0"
   },
   "devDependencies": {
     "@types/bun": "latest",
     "@types/react": "^19.2.0",
-    "typescript": "^5.9.0",
-    "@types/react-reconciler": "^0.32.0"
+    "typescript": "^5.9.0"
   },
   "dependencies": {
-    "@dashi/schema": "workspace:*",
-    "react-reconciler": "^0.33.0"
-  }
+    "@dashi/schema": "0.10.1-next.0",
+    "react-reconciler": "^0.33.0",
+    "@types/react-reconciler": "^0.32.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "next"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Netko-Labs/dashiOS.git",
+    "directory": "packages/sdk"
+  },
+  "files": [
+    "src",
+    "manifest.schema.json"
+  ]
 }

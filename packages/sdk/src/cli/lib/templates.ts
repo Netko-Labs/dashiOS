@@ -1,26 +1,24 @@
 /**
  * What `dashi-applet new NAME` writes: an applet with a glyph, a label, a
- * menu with a submenu, and a popover, ready for `bun run dev`. The SDK and
- * the UI packages come from the folders this CLI runs from (a Dashi checkout
- * or /usr/share/dashi), by path, until they are published.
+ * menu with a submenu, and a popover, ready for `bun run dev`.
  */
 
 import { basename, dirname, join } from "node:path";
+import sdk from "../../../package.json" with { type: "json" };
 
-/** Where the SDK and the packages an applet builds on are. */
-export interface SdkPaths {
-  sdk: string;
-  ui: string;
-  metal: string;
-  /** @dashi/schema, which the SDK itself uses. */
-  schema: string;
-}
+export const sdkRoot = join(import.meta.dir, "../../..");
 
-/** Dashi packages are siblings in both layouts. Only mirin lives elsewhere in a checkout. */
-export function sdkPaths(sdk: string = join(import.meta.dir, "../../..")): SdkPaths {
-  const packages = dirname(sdk);
-  const metal = basename(packages) === "@dashi" ? join(dirname(packages), "@mirinjs/metal") : join(packages, "../../mirin/packages/metal");
-  return { sdk, ui: join(packages, "ui"), metal, schema: join(packages, "schema") };
+/** Explicit offline development with packages from a checkout or the installed RPM. */
+export function localOverrides(root: string): Record<string, string> {
+  const packages = dirname(root);
+  const mirin = basename(packages) === "@dashi" ? join(dirname(packages), "@mirinjs") : join(packages, "../../mirin/packages");
+  return {
+    "@dashi/sdk": `file:${root}`,
+    "@dashi/ui": `file:${join(packages, "ui")}`,
+    "@dashi/schema": `file:${join(packages, "schema")}`,
+    "@mirinjs/metal": `file:${join(mirin, "metal")}`,
+    "@mirinjs/metal-ui": `file:${join(mirin, "metal-ui")}`,
+  };
 }
 
 const title = (name: string): string =>
@@ -30,11 +28,11 @@ const title = (name: string): string =>
     .map((word) => word[0]?.toUpperCase() + word.slice(1))
     .join(" ");
 
-export function templateFiles(name: string, paths = sdkPaths()): Record<string, string> {
+export function templateFiles(name: string, localRoot?: string): Record<string, string> {
   const id = `dev.example.${name}`;
   const manifest = {
     // biome-ignore lint/style/useNamingConvention: JSON Schema's own key.
-    $schema: `${paths.sdk}/manifest.schema.json`,
+    $schema: "./node_modules/@dashi/sdk/manifest.schema.json",
     id,
     name: title(name),
     version: "0.1.0",
@@ -57,15 +55,11 @@ export function templateFiles(name: string, paths = sdkPaths()): Record<string, 
     type: "module",
     scripts: { dev: "dashi-applet dev", pack: "dashi-applet pack", publish: "dashi-applet publish" },
     dependencies: {
-      "@dashi/sdk": `file:${paths.sdk}`,
-      "@dashi/ui": `file:${paths.ui}`,
-      "@mirinjs/metal": `file:${paths.metal}`,
-      react: "^19.2.0",
+      "@dashi/sdk": sdk.version,
+      ...sdk.peerDependencies,
     },
     devDependencies: { "@types/bun": "latest", "@types/react": "^19.2.0", typescript: "^5.9.0" },
-    // The SDK names @dashi/schema as Dashi's workspace does (`workspace:*`), which nothing outside it
-    // resolves: the applet says where it is, by path.
-    overrides: { "@dashi/schema": `file:${paths.schema}` },
+    ...(localRoot ? { overrides: localOverrides(localRoot) } : {}),
   };
   const tsconfig = {
     compilerOptions: {

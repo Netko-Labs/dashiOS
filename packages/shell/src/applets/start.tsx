@@ -8,9 +8,10 @@
 
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { appletDataRoot, appletsRoot, appletsSocketPath, type InstalledApplet, type Placement, SDK_VERSION } from "@dashi/sdk";
+import { appletDataRoot, appletsRoot, appletsSocketPath, type InstalledApplet, type Placement } from "@dashi/sdk";
 import { CLEAR, Frosted, SHADOW } from "@dashi/ui";
 import { View } from "@mirinjs/metal";
+import shell from "../../package.json" with { type: "json" };
 import { addOnsFor, watchKillSwitch, watchQuietUpdates } from "../applet-store/index.ts";
 import type { Compositor } from "../compositor/index.ts";
 import { screensOf } from "../displays.ts";
@@ -177,7 +178,7 @@ export function startApplets({ compositor, extras, openOverlay, primary, command
         bun: process.execPath,
         metalHost: METAL_HOST,
         runScript: fileURLToPath(new URL("../../bin/dashi-applet-run.ts", import.meta.url)),
-        dashiVersion: SDK_VERSION,
+        dashiVersion: shell.version,
         askConsent,
         onInstalled: (applets: readonly InstalledApplet[]) => {
           commands?.setInstalled(applets);

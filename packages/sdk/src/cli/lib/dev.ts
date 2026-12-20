@@ -14,7 +14,7 @@ import { readManifest } from "../../manifest.ts";
 import { appletsSocketPath } from "../../protocol.ts";
 import { dedupeInstalled } from "../../singletons.ts";
 import { MessageLog } from "./log.ts";
-import { sdkPaths } from "./templates.ts";
+import { sdkRoot } from "./templates.ts";
 
 /** One argument for a POSIX shell, single-quoted. */
 export const shellQuote = (text: string): string => `'${text.replaceAll("'", `'\\''`)}'`;
@@ -96,7 +96,7 @@ export async function dev(dir: string, args: readonly string[]): Promise<number>
     return 1;
   }
   if (args.includes("--vm")) {
-    const { sdk } = sdkPaths();
+    const sdk = sdkRoot;
     const command = vmCommand(dir, sdk);
     const vm = join(sdk, "../../vm/vm");
     if (!command || !existsSync(vm)) {

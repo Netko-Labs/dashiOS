@@ -21,11 +21,11 @@ import { sha256, unpack } from "../package.ts";
 import { generateKeys } from "../signing/minisign.ts";
 import { dev } from "./lib/dev.ts";
 import { packTo, publish, signatureNote } from "./lib/publish.ts";
-import { templateFiles } from "./lib/templates.ts";
+import { sdkRoot, templateFiles } from "./lib/templates.ts";
 
-const USAGE = "dashi-applet new NAME | dev [--vm] | pack [--sign KEY] | publish [--catalog DIR] [--sign KEY] | keygen | install FILE | check";
+const USAGE = "dashi-applet new NAME [--local] | dev [--vm] | pack [--sign KEY] | publish [--catalog DIR] [--sign KEY] | keygen | install FILE | check";
 
-function create(name: string | undefined): number {
+function create(name: string | undefined, local: boolean): number {
   if (!name || !/^[a-z][a-z0-9-]{0,40}$/.test(name)) {
     console.error("dashi-applet new: give a name in lowercase letters, digits and dashes, such as weather");
     return 1;
@@ -35,7 +35,7 @@ function create(name: string | undefined): number {
     console.error(`dashi-applet new: ${dir} is there already`);
     return 1;
   }
-  for (const [path, text] of Object.entries(templateFiles(name))) {
+  for (const [path, text] of Object.entries(templateFiles(name, local ? sdkRoot : undefined))) {
     mkdirSync(dirname(join(dir, path)), { recursive: true });
     writeFileSync(join(dir, path), text);
   }
@@ -101,7 +101,7 @@ async function main(argv: readonly string[]): Promise<number> {
   try {
     switch (command) {
       case "new":
-        return create(args[0]);
+        return create(args[0], args.includes("--local"));
       case "dev":
         return await dev(here, args);
       case "pack": {

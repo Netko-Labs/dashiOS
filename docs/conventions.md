@@ -55,7 +55,7 @@ z2 emptied them (D860): any hit fails.
 | H11 | Tests never wait on real time: a fake clock, and 2 s per test at most (`bunfig.toml`). | `bunfig.toml` `timeout`; `scripts/check-structure.ts` (`test-sleeps`, `test-timeouts`) | `bun run test`, `bun scripts/check-structure.ts` |
 | H12 | Rust: no `unwrap()` outside tests; every `unsafe` block and `unsafe fn` documented; no blocking file or PNG work on dashi-comp's event loop. | `[workspace.lints]` in `Cargo.toml` (and `crates/dashi-term/Cargo.toml`), `clippy.toml`, `crates/dashi-comp/clippy.toml` | `cargo clippy --workspace --all-targets -- -D warnings` (and in `crates/dashi-term`) |
 | H13 | Every shell script passes `bash -n` and shellcheck (every severity). | `scripts/check-shell.ts` (`shell-parse`, `shellcheck`) | `bun scripts/check-shell.ts` |
-| H14 | Nothing generated is committed (bytecode, build output), and no file holds a merge's conflict markers; `CLAUDE.md` and `AGENTS.md` match; every version matches. | `tools/check-repo` | `tools/check-repo` |
+| H14 | Nothing generated is committed (bytecode, build output), and no file holds a merge's conflict markers; `CLAUDE.md` and `AGENTS.md` match; OS versions and library pins match. | `tools/check-repo` | `tools/check-repo` |
 | H15 | Every dependency's licence is on the allowed list ("Licenses"), or listed with its reason; each package's `LICENSE.dependencies` and its spec's `License:` tag are current. | `scripts/check-licenses.ts` (`license-exceptions`); `spin/license-dependencies --check` | `bun scripts/check-licenses.ts`, `bun spin/license-dependencies --check` |
 | H16 | Heavy libraries never load at shell start (the AI SDKs are banned there); the count of third-party library modules at start has a ceiling (Dashi's and mirin's own modules don't count: splitting files adds them; decisions.md D2, D865). | `scripts/boot-weight.ts` (`boot-weight`) | `bun scripts/boot-weight.ts` |
 | H17 | A system service Dashi ships scores 5.0 or better on `systemd-analyze security`. | `scripts/check-units.ts` (`unit-exposure`) | `bun scripts/check-units.ts` |
@@ -219,10 +219,8 @@ packages/sdk/src/  a library package: its `exports` are its public surface
     lib/
 ```
 
-`../mirin` is mirin beside the checkout (its own checkout, or a link to one:
-the root `package.json` names `file:../mirin/…`, the packages
-`file:../../../mirin/…`): `@mirinjs/metal`, `@mirinjs/metal-ui`, and
-`mirin-metal-host` come from it. Use the mirin branch that goes with Dashi's
+`../mirin` is the checkout for the Metal host and RPM sources.
+Consumer manifests pin Metal and Metal UI to exact releases. Use the mirin branch that goes with Dashi's
 (for a release, the one `.mirin-branch` names, decisions.md D1693 and D1815).
 CI picks it the same way, as described under "Verification".
 
@@ -607,8 +605,16 @@ earns its own file by having a concern of its own.
 - A spec ships its licence (`%license`) and lists what it bundles (H15's
   licences, in `LICENSE.dependencies` or the spec's `License:` line).
 - A spec that builds code runs its tests in `%check`.
-- Versions agree everywhere (H14): the crates, the packages, the browser
-  extension and `spin/build-rpms`.
+- H14 keeps the crates, shell, greeter, browser extension and `spin/build-rpms`
+  on one OS version. Schema, UI and SDK have independent versions.
+- Include a version bump in each merge that changes a library's shipped
+  source or manifest. Update exact pins in consumers, bump libraries whose
+  published pins changed, and run `bun install` to refresh the lockfile.
+  Check against the target with `bun scripts/check-library-versions.ts BASE`.
+  CI compares the merge with the target branch. Publishing still needs approval.
+- For a Fedora test checkout install Git, Python 3, Flatpak, jq, diffutils,
+  ShellCheck and shared-mime-info before `bun run test`. The script checks
+  read Git's index. A plain source archive has no index.
 
 ## Services
 

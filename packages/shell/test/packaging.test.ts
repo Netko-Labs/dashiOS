@@ -9,7 +9,7 @@
 import { describe, expect, test } from "bun:test";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 
 const ROOT = join(import.meta.dir, "../../..");
 
@@ -99,30 +99,11 @@ describe("Dashi's own libraries", () => {
     for (const name of wanted) expect([...shipped], name).toContain(name);
   });
 
-  test("installed, every file: dependency of a library is a package beside it", () => {
+  test("the RPM vendors the same Metal releases that the shell and UI pin", () => {
     const script = readFileSync(join(ROOT, "spin/build-rpms"), "utf8");
-    // The rewrite build-rpms makes in each library's package.json, run as it runs it.
-    const rewrite = /sed -i '([^']+)' "\$modules\/@dashi\/\$library\/package\.json"/.exec(script)?.[1];
-    expect(rewrite).toBeDefined();
-    const modules = "/usr/share/dashi/node_modules";
-    const libraries = readdirSync(join(ROOT, "packages")).filter((entry) => !["shell", "greeter"].includes(entry));
-    const shipped = new Set([`${modules}/@mirinjs/metal`, `${modules}/@mirinjs/metal-ui`]);
-    const names = new Map<string, string>();
-    for (const entry of libraries) {
-      const manifest: unknown = JSON.parse(readFileSync(join(ROOT, "packages", entry, "package.json"), "utf8"));
-      const name = typeof manifest === "object" && manifest && "name" in manifest ? String(manifest.name) : entry;
-      names.set(entry, name);
-      shipped.add(`${modules}/${name}`);
-    }
-    for (const entry of libraries) {
-      const text = run(["sed", rewrite ?? "", join(ROOT, "packages", entry, "package.json")]).output;
-      const manifest: unknown = JSON.parse(text);
-      const dependencies = typeof manifest === "object" && manifest && "dependencies" in manifest ? manifest.dependencies : {};
-      for (const [dependency, spec] of Object.entries(dependencies ?? {})) {
-        if (typeof spec !== "string" || !spec.startsWith("file:")) continue;
-        expect([...shipped], `${entry}: ${dependency}`).toContain(resolve(`${modules}/${names.get(entry)}`, spec.slice(5)));
-      }
-    }
+    expect(script).toContain("for package in metal metal-ui; do");
+    expect(script).not.toContain("file:../");
+    expect(script).not.toContain("workspace:");
   });
 });
 

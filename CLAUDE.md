@@ -24,8 +24,7 @@ the same change.
   "UI Components", and `docs/design.html`.
 - Runtime and package manager: Bun. Compositor: smithay on calloop.
 - mirin is beside the checkout at `../mirin` (its own checkout, or a link to
-  one: the root `package.json` names `file:../mirin/…`, the packages
-  `file:../../../mirin/…`), on the branch that goes with Dashi's: the one
+  one), on the branch that goes with Dashi's: the one
   named like Dashi's (`/` as `-`) when mirin has it, else the one
   `.mirin-branch` names (decisions.md D1693 and D1815).
   `@mirinjs/metal`, `@mirinjs/metal-ui` and the Metal host come from it.
@@ -95,7 +94,7 @@ only shrink, so fix offenders, never add them, and trim the list
 - H11: tests never wait on real time; 2 s per test.
 - H12: Rust: no `unwrap()` outside tests, every `unsafe` documented, no blocking file or PNG work on dashi-comp's loop.
 - H13: every shell script passes `bash -n` and shellcheck.
-- H14: nothing generated is committed; no conflict markers; `CLAUDE.md` and `AGENTS.md` match; versions match.
+- H14: nothing generated is committed; no conflict markers; `CLAUDE.md` and `AGENTS.md` match; OS versions and library pins match.
 - H15: every dependency's licence is on the allowed list, or listed with its reason.
 - H16: heavy libraries (the AI SDKs) never load at shell start; the count of library modules at start has a ceiling (Dashi's and mirin's own modules don't count: splitting files adds them).
 - H17: a system service scores 5.0 or better on `systemd-analyze security`.
@@ -218,6 +217,11 @@ the same change.
   handoff.
 
 ## Git Rules
+
+- Every merge that changes a library's shipped code or public manifest must
+  include a version bump for that library. Update exact consumer pins and
+  lockfiles together. Bump affected dependents when their shipped pins change.
+  Keep prereleases on their prerelease line. Publishing is a separate action.
 
 - Branch from the current release branch, `release/X.Y.0`, and merge back into
   it; `main` gets releases only. Commit at logical checkpoints.

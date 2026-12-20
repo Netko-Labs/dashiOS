@@ -17,8 +17,8 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.2.4",
-    "@dashi/ui": "workspace:*",
-    "@mirinjs/metal": "file:../mirin/packages/metal",
+    "@dashi/ui": "0.10.1-next.0",
+    "@mirinjs/metal": "0.1.0-alpha.2",
     "@types/bun": "^1.5.0",
     "@types/react": "^19.2.0",
     "react": "^19.2.0",
@@ -26,6 +26,7 @@
   },
   "packageManager": "bun@1.5.0",
   "overrides": {
-    "@mirinjs/metal": "file:../mirin/packages/metal"
+    "@mirinjs/metal": "file:../mirin/packages/metal",
+    "@mirinjs/metal-ui": "file:../mirin/packages/metal-ui"
   }
 }

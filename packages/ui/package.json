@@ -1,7 +1,6 @@
 {
   "name": "@dashi/ui",
-  "private": true,
-  "version": "0.10.0",
+  "version": "0.10.1-next.0",
   "type": "module",
   "description": "Dashi's Metal components: Dashi's look, painted with its palettes, on @mirinjs/metal-ui's behaviors.",
   "exports": {
@@ -11,13 +10,26 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
-    "@mirinjs/metal": "file:../../../mirin/packages/metal",
-    "@mirinjs/metal-ui": "file:../../../mirin/packages/metal-ui",
+    "@mirinjs/metal": "0.1.0-alpha.2",
+    "@mirinjs/metal-ui": "0.2.0-alpha.2",
     "react": "^19.2.0"
   },
   "devDependencies": {
     "@types/bun": "latest",
     "@types/react": "^19.2.0",
     "typescript": "^5.9.0"
-  }
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "tag": "next"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Netko-Labs/dashiOS.git",
+    "directory": "packages/ui"
+  },
+  "files": [
+    "src"
+  ]
 }

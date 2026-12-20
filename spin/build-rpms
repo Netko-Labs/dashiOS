@@ -77,9 +77,6 @@ for dir in "$src"/packages/*/; do
   case $library in "" | shell | greeter) continue ;; esac
   mkdir -p "$modules/@dashi/$library"
   cp -r "$dir/src" "$dir/package.json" "$modules/@dashi/$library/"
-  # A library names mirin by a checkout's path; installed, @mirinjs/metal and @mirinjs/metal-ui are beside it in
-  # node_modules (an applet that `dashi-applet new` made from /usr/share/dashi installs @dashi/ui with them).
-  sed -i 's|"file:\.\./\.\./\.\./mirin/packages/\([a-z-]*\)"|"file:../../@mirinjs/\1"|' "$modules/@dashi/$library/package.json"
   [ ! -f "$dir/manifest.schema.json" ] || cp "$dir/manifest.schema.json" "$modules/@dashi/$library/"
 done
 # mirin's @mirinjs/metal, and @mirinjs/metal-ui (the behaviors @dashi/ui is built on), from mirin's HEAD.
@@ -90,12 +87,16 @@ fi
 git -C "$mirin" archive --format=tar --prefix=mirin/ HEAD packages/metal/src packages/metal/package.json \
   packages/metal-ui/src packages/metal-ui/package.json LICENSE | tar -x -C "$stage"
 for package in metal metal-ui; do
+  expected=$(jq -er --arg name "@mirinjs/$package" '.dependencies[$name]' "$src/packages/ui/package.json")
+  actual=$(jq -er .version "$stage/mirin/packages/$package/package.json")
+  if [ "$actual" != "$expected" ]; then
+    echo "build-rpms: @mirinjs/$package is $actual at mirin HEAD, expected $expected" >&2
+    exit 1
+  fi
   mkdir -p "$modules/@mirinjs/$package"
   cp -r "$stage/mirin/packages/$package/src" "$stage/mirin/packages/$package/package.json" "$modules/@mirinjs/$package/"
   [ ! -f "$stage/mirin/LICENSE" ] || cp "$stage/mirin/LICENSE" "$modules/@mirinjs/$package/"
 done
-# metal-ui names @mirinjs/metal as mirin's own workspace does; installed, it is beside it.
-sed -i 's|"@mirinjs/metal": "workspace:\*"|"@mirinjs/metal": "file:../metal"|' "$modules/@mirinjs/metal-ui/package.json"
 rm -rf "$stage/mirin"
 echo "$mirin_sha" > "$src/vendor/MIRIN_COMMIT"
 # Dashi's browser extension, signed (dashi-helium installs it): the key never

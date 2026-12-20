@@ -17,13 +17,14 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { isInsidePath } from "@dashi/schema/kit";
+import sdk from "../package.json" with { type: "json" };
 import { type Manifest, readManifest } from "./manifest.ts";
 import { singletons } from "./singletons.ts";
 import { readTar, writeTar } from "./tar.ts";
 
 export const PACKAGE_EXTENSION = ".dashi-applet";
-/** The runtime an applet's `dashi` range is checked against: this package's version (a test holds them together, D1691). */
-export const SDK_VERSION = "0.10.0";
+/** The SDK that built the applet. The shell checks compatibility against its own version. */
+export const SDK_VERSION = sdk.version;
 
 export const packageName = (manifest: Pick<Manifest, "id" | "version">): string => `${manifest.id}-${manifest.version}${PACKAGE_EXTENSION}`;
 

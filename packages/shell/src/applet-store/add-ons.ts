@@ -9,7 +9,8 @@
  * without leaving the launcher (launcher-store.ts).
  */
 
-import { appletDataRoot, appletsRoot, consentNames, type InstalledApplet, SDK_VERSION } from "@dashi/sdk";
+import { appletDataRoot, appletsRoot, consentNames, type InstalledApplet } from "@dashi/sdk";
+import shell from "../../package.json" with { type: "json" };
 import {
   AppletInstaller,
   CatalogSet,
@@ -42,7 +43,7 @@ export class AddOns {
   constructor(
     private readonly catalogs: Catalogs,
     private readonly installer: Installer,
-    private readonly dashiVersion: string = SDK_VERSION,
+    private readonly dashiVersion: string = shell.version,
   ) {}
 
   subscribe = (listener: () => void): (() => void) => {
@@ -124,7 +125,7 @@ export function addOnsFor(env: Readonly<Record<string, string | undefined>> = pr
   const installer = new AppletInstaller({
     root: appletsRoot(),
     dataRoot: appletDataRoot(),
-    dashiVersion: SDK_VERSION,
+    dashiVersion: shell.version,
     dashiCatalog: dashi.url,
     download: (url, size, catalog) => set.download(url, size, catalog),
   });

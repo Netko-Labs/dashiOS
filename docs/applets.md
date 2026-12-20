@@ -411,7 +411,7 @@ the authority; `packages/sdk/manifest.schema.json` is the same for editors.
 | `id` | required | Reverse-DNS in lowercase, 64 characters at most. Also its folder's and its systemd unit's name. |
 | `name`, `summary` | required | 40 and 80 characters. |
 | `version` | required | A semantic version. |
-| `dashi` | required | The applet runtime versions it runs on: `>=0.4`, `^0.4`, `~0.4.1`, `0.4` (checked against `@dashi/sdk`'s `SDK_VERSION`). |
+| `dashi` | required | The applet runtime versions it runs on: `>=0.4`, `^0.4`, `~0.4.1`, `0.4` (checked against the installed shell's OS version). |
 | `entry` | required | The source file `main.js` is built from. |
 | `author` | required | `{name, url?, email?}`. |
 | `description`, `license`, `source`, `icon`, `screenshots` | | For the store; paths are inside the applet's folder, `source` is https. |
@@ -661,16 +661,19 @@ for line in sock.makefile():
 
 Change `@dashi/applet` to `@dashi/sdk` and `@dashi/shape` to `@dashi/schema`
 in imports, dependencies and overrides. Keep subpaths such as `/launcher`
-and `/kit`. In a checkout, point `file:` dependencies at `packages/sdk`,
-`packages/schema`, `packages/ui` and mirin's `packages/metal`. For an
-installed SDK, use the same package names under `/usr/share/dashi/node_modules`.
-Update the editor's `$schema` in `applet.json` to the SDK's new
-`manifest.schema.json` path and run `bun install`. The CLI, applet IDs,
+and `/kit`. Pin the SDK and its UI and Metal peers to the versions in a
+fresh project's `package.json`. The editor schema lives at
+`./node_modules/@dashi/sdk/manifest.schema.json` after `bun install`.
+`SDK_VERSION` records the build tool in `build.json`. The CLI, applet IDs,
 wire protocol and package format stay the same.
 
 ### Starting a project
 
-`dashi-applet` (`packages/sdk/src/cli/main.ts`):
+The published CLI creates projects with exact library versions. Run
+`bunx --package @dashi/sdk@next dashi-applet new weather` with Bun.
+To develop against a checkout or installed RPM, use
+`dashi-applet new weather --local` instead. It sets package overrides
+for those five folders. Remove the overrides before sharing a project.
 
 ```sh
 dashi-applet new weather        # weather/: applet.json, package.json, src/main.tsx (a glyph, a menu, a popover, three launcher commands)

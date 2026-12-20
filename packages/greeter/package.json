@@ -10,9 +10,9 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
-    "@dashi/schema": "workspace:*",
-    "@dashi/ui": "workspace:*",
-    "@mirinjs/metal": "file:../../../mirin/packages/metal",
+    "@dashi/schema": "0.10.1-next.0",
+    "@dashi/ui": "0.10.1-next.0",
+    "@mirinjs/metal": "0.1.0-alpha.2",
     "react": "^19.2.0"
   },
   "devDependencies": {

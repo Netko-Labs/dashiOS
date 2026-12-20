@@ -15665,3 +15665,17 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   docs/applets.md. Reinstall dependencies after switching both checkouts.
 - **Undo** Revert the package moves together and restore the previous mirin
   fallback in `.mirin-branch`.
+
+### D1816. Library versions follow the code consumers install
+
+- **Choice** Bump each changed library as part of its merge. Pin direct
+  first-party dependencies and peers exactly, including in generated applets.
+  Keep the shell and greeter on the OS version. The shell tests applet
+  compatibility against that version. The SDK records its own build version.
+- **Why** Independent package updates must leave applet eligibility intact
+  (D1691). A new project should install without the author's checkout.
+- **Cost** A changed pin may require a dependent library bump. CI checks
+  release versions against the merge target and pins against the manifests.
+  A checkout or RPM can still scaffold an applet with `new NAME --local`.
+- **Undo** Restore the common version and path dependencies together in the
+  manifests, template, RPM staging and H14. Existing npm releases remain.
