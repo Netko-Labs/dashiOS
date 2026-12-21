@@ -103,6 +103,12 @@ describe("objects", () => {
     expect(item.parse({ id: false, z: 1, a: 2 }, "row")).toEqual({ ok: false, error: "row has an unknown field “z”" });
   });
 
+  test("strict objects refuse extra keys that every object inherits", () => {
+    for (const key of ["constructor", "toString", "__proto__"]) {
+      expect(obj({ id: int() }).parse(JSON.parse(`{"id":1,"${key}":1}`), "row")).toEqual({ ok: false, error: `row has an unknown field “${key}”` });
+    }
+  });
+
   test("defaults are decided by the shape", () => {
     expect(must(obj({ on: withDefault(bool(), false) }), {})).toEqual({ on: false });
     // A settings file: one bad field falls back, the rest is kept.
@@ -135,6 +141,13 @@ describe("lists, records, unions", () => {
     expect(shape.parse({ A: 1 }).ok).toBe(false);
     expect(shape.parse({ a: "1" }, "r")).toEqual({ ok: false, error: "r.a must be a whole number" });
     expect(record(int(), { max: 1 }).parse({ a: "1", b: 2 }, "r")).toEqual({ ok: false, error: "r has more than 1 entries" });
+  });
+
+  test("a record keeps __proto__ as a key and never as its prototype", () => {
+    const parsed = must(record(obj({ admin: int() })), JSON.parse('{"__proto__":{"admin":1},"b":{"admin":2}}'));
+    expect(Object.keys(parsed)).toEqual(["__proto__", "b"]);
+    expect(Object.getPrototypeOf(parsed)).toBe(Object.prototype);
+    expect("admin" in parsed).toBe(false);
   });
 
   test("a union takes the first that parses", () => {

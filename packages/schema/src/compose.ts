@@ -49,7 +49,7 @@ export function obj<F extends Fields>(fields: F, options: ObjOptions = {}): Shap
       if (!isRecord(value)) return reject(`${where} must be an object`);
       if (strict) {
         for (const key of Object.keys(value)) {
-          if (!(key in fields)) return reject(`${where} has an unknown field “${key}”`);
+          if (!Object.hasOwn(fields, key)) return reject(`${where} has an unknown field “${key}”`);
         }
       }
       return readFields(fields, value, where) as Parsed<ObjOf<F>>;
@@ -140,6 +140,12 @@ export function lenientList<T>(of: Shape<T>, { max }: ListOptions = {}): Shape<T
   );
 }
 
+/** Assigning `__proto__` would replace the prototype instead of adding a key. */
+function setOwn<T>(out: Record<string, T>, name: string, value: T): void {
+  if (name === "__proto__") Object.defineProperty(out, name, { value, enumerable: true, configurable: true, writable: true });
+  else out[name] = value;
+}
+
 export interface RecordOptions {
   key?: Shape<string>;
   max?: number;
@@ -158,7 +164,7 @@ export function record<T>(of: Shape<T>, { key, max }: RecordOptions = {}): Shape
         if (!named.ok) return named;
         const parsed = of.parse(value[name], `${where}.${name}`);
         if (!parsed.ok) return parsed;
-        out[named.value] = parsed.value;
+        setOwn(out, named.value, parsed.value);
       }
       return accept(out);
     },
