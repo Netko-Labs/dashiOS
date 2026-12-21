@@ -222,7 +222,9 @@ the same change.
 - Every merge that changes a library's shipped code or public manifest must
   include a version bump for that library. Update exact consumer pins and
   lockfiles together. Bump affected dependents when their shipped pins change.
-  Keep prereleases on their prerelease line. Publishing is a separate action.
+  Keep prereleases on their prerelease line. After a merge into
+  `release/X.Y.0` or `main`, CI publishes changed Dashi libraries to npm
+  under `next` once checks pass. Stable releases need separate approval.
 
 - Branch from the current release branch, `release/X.Y.0`, and merge back into
   it; `main` gets releases only. Commit at logical checkpoints.

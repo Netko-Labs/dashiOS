@@ -15691,3 +15691,18 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   docs/applets.md. The CLI name and applet protocol stay the same.
 - **Undo** Coordinate any future scope change across consumers, packages
   and installed paths. Previously published versions remain on npm.
+
+### D1818. Publish library prereleases after a checked merge
+
+- **Choice** After a merge into `release/X.Y.0` or `main`, publish changed
+  Schema, UI and SDK prereleases to npm under `next` once checks pass.
+  Keep the version bumps and exact pins in the merge. Only the upload step
+  receives the repository's `NPM_TOKEN`. Stable releases need approval.
+- **Why** The owner requested automatic publishing. Preparing all packages
+  first lets CI check dependency availability before any upload. Reruns
+  skip identical versions and reject reused versions with different files.
+- **Cost** Merge mirin first when Dashi needs a new Metal version. A failed
+  upload may leave some versions public. Rerun the job after fixing access
+  or dependency availability. A newer `next` tag blocks older uploads.
+- **Undo** Remove the publish job and revoke its credential. Published
+  versions remain on npm.

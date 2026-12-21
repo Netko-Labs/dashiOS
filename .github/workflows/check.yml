@@ -13,8 +13,9 @@ on:
 permissions:
   contents: read
 
+# Keep every release push alive through CI. Only publishing is serialized.
 concurrency:
-  group: check-${{ github.ref }}
+  group: check-${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && github.run_id || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -40,7 +41,7 @@ jobs:
           # dashi-term links libghostty-vt, which Dashi's COPR builds.
           dnf -y copr enable pejedev/dashi
           dnf -y install libghostty-vt-devel
-          mkdir -m 700 -p "$XDG_RUNTIME_DIR"
+          install -d -m 700 "$XDG_RUNTIME_DIR"
 
       - uses: actions/checkout@v4
         with:
@@ -75,7 +76,7 @@ jobs:
       - name: Check library versions and consumer pins
         working-directory: dashiOS
         env:
-          BASE: ${{ github.event.pull_request.base.sha || (github.ref_name == 'main' && github.event.before) || '' }}
+          BASE: ${{ github.event.pull_request.base.sha || (github.event_name == 'push' && !github.event.created && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && github.event.before) || '' }}
         run: bun scripts/check-library-versions.ts "$BASE"
 
       - uses: actions/cache@v4
@@ -95,3 +96,70 @@ jobs:
       - name: bun run check
         working-directory: dashiOS
         run: bun run check
+
+  publish-libraries:
+    name: Publish changed libraries to npm next
+    needs: check
+    if: >-
+      github.repository == 'Netko-Labs/dashiOS' && github.event_name == 'push' &&
+      !github.event.created && !github.event.deleted && !github.event.forced &&
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    concurrency:
+      group: npm-library-releases
+      queue: max
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify merge into a release branch
+        id: merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^(main|release/[0-9]+\.[0-9]+\.0)$ ]] || exit 0
+          # Git merge commits have two parents. Squash and rebase merges need a merged PR.
+          if ! git rev-parse --verify --quiet HEAD^2 >/dev/null; then
+            gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" > "$RUNNER_TEMP/pulls.json"
+            jq -e --arg ref "$GITHUB_REF_NAME" --arg sha "$GITHUB_SHA" \
+              'any(.[]; .merged_at and .base.ref == $ref and .merge_commit_sha == $sha)' \
+              "$RUNNER_TEMP/pulls.json" >/dev/null || exit 0
+          fi
+          echo "merged=true" >> "$GITHUB_OUTPUT"
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        if: steps.merge.outputs.merged == 'true'
+        with:
+          bun-version: 1.5.0
+
+      - name: Prepare new versions in dependency order
+        if: steps.merge.outputs.merged == 'true'
+        id: prepare
+        env:
+          BASE: ${{ github.event.before }}
+        run: |
+          bun scripts/prepare-library-release.ts "$BASE" "$RUNNER_TEMP/archives"
+          if compgen -G "$RUNNER_TEMP/archives/*.tgz" >/dev/null; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish verified archives
+        if: steps.prepare.outputs.ready == 'true'
+        working-directory: ${{ runner.temp }}/archives
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          : "${NODE_AUTH_TOKEN:?Missing NPM_TOKEN for library publishing}"
+          export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/next.npmrc"
+          # npm expands the placeholder. Keep the token out of the file.
+          # shellcheck disable=SC2016
+          echo '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
+          for archive in ./*.tgz; do
+            npm publish "$archive" --ignore-scripts --access public --tag next --registry=https://registry.npmjs.org/
+          done

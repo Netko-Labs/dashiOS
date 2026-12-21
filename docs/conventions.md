@@ -612,7 +612,12 @@ earns its own file by having a concern of its own.
   source or manifest. Update exact pins in consumers, bump libraries whose
   published pins changed, and run `bun install` to refresh the lockfile.
   Check against the target with `bun scripts/check-library-versions.ts BASE`.
-  CI compares the merge with the target branch. Publishing still needs approval.
+  After a merge into `release/X.Y.0` or `main`, CI publishes changed Schema,
+  UI and SDK prereleases under `next` if all checks pass. Publish new Metal
+  pins in mirin first. For a read-only preview against the target, use
+  `bun scripts/prepare-library-release.ts "$(git rev-parse BASE)" "$(mktemp -d)/archives"`
+  with the target commit in place of BASE. Rerun a failed upload job to
+  resume. Stable releases still need approval.
 - For a Fedora test checkout install Git, Python 3, Flatpak, jq, diffutils,
   ShellCheck and shared-mime-info before `bun run test`. The script checks
   read Git's index. A plain source archive has no index.

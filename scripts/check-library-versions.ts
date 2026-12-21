@@ -1,7 +1,7 @@
 // Run from the repository root. CI passes the merge base so one bump covers all commits in a PR.
 import { readFileSync } from "node:fs";
+import { checkCandidate, libraries, libraryChanged } from "./prepare-library-release.ts";
 
-const libraries = ["schema", "ui", "sdk"];
 const consumers = ["package.json", "packages/shell/package.json", "packages/greeter/package.json"];
 const mirin = ["../mirin/packages/metal/package.json", "../mirin/packages/metal-ui/package.json"];
 const base = Bun.argv[2];
@@ -15,19 +15,21 @@ function git(...args: string[]): string {
 function checkBump(dir: string, version: string, ref: string): void {
   const file = `${dir}/package.json`;
   if (!git("ls-tree", ref, "--", file)) return; // New package.
-  const changed = git("diff", "--name-only", ref, "--", file, `${dir}/src`, `${dir}/manifest.schema.json`, `${dir}/LICENSE`);
-  if (!changed) return;
+  if (!libraryChanged(dir, ref)) return;
   const previous = JSON.parse(git("show", `${ref}:${file}`)).version;
   if (Bun.semver.order(version, previous) <= 0) throw new Error(`${dir} changed. Bump ${previous} and update consumer pins before merging.`);
 }
 
 const versions = new Map<string, string>();
 const files = libraries.map((name) => `packages/${name}/package.json`);
-for (const file of [...files, ...mirin]) {
-  const { name, version } = JSON.parse(readFileSync(file, "utf8"));
+for (const [index, file] of [...files, ...mirin].entries()) {
+  const manifest = readFileSync(file, "utf8");
+  const { name, version } = JSON.parse(manifest);
+  const library = libraries[index];
+  if (library) checkCandidate(library, manifest);
   if (!Bun.semver.satisfies(version, version)) throw new Error(`${file} has invalid version ${version}`);
   versions.set(name, version);
-  if (base && files.includes(file)) checkBump(file.slice(0, -"/package.json".length), version, base);
+  if (base && library) checkBump(`packages/${library}`, version, base);
 }
 
 for (const file of [...files, ...consumers, ...mirin]) {
