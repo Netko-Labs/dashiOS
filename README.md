@@ -103,6 +103,24 @@ permissions and confirmations the command needs.
 | Building and running the OS | [Packaging](spin/) · [Development VM](vm/) · [CI build dependencies](.github/workflows/check.yml) |
 | Website and wishlist | [Landing page](site/) · [Cloudflare Worker](scripts/site-worker.ts) · [Deployment guide](docs/website.md) |
 
+## Build an applet
+
+With Bun installed, start from the [Dashi SDK](https://www.npmjs.com/package/@dashios/sdk)
+and [UI kit](https://www.npmjs.com/package/@dashios/ui). The SDK also uses
+[Dashi Schema](https://www.npmjs.com/package/@dashios/schema), which you can
+install independently for data validation.
+
+```sh
+bunx --package @dashios/sdk@next dashi-applet new weather
+cd weather
+bun install
+bun run dashi-applet check
+bun run pack
+```
+
+Run `bun run dev` in a Dashi session to see the sample in the menu bar.
+See [the applet guide](docs/applets.md#the-dev-loop) for local library development.
+
 ## Contributing
 
 Start with the [architecture](docs/architecture.md) and [coding conventions](docs/conventions.md).

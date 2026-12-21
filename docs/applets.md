@@ -670,22 +670,26 @@ wire protocol and package format stay the same.
 
 ### Starting a project
 
-Use the checkout or RPM launcher. It creates projects with exact library
-versions. Until the three Dashi libraries are available from npm, this
-launcher selects `--local` for `new NAME`. That adds five overrides for
-the matching checkout or installed packages. Regenerate these paths if
-you move the project to another computer. The SDK CLI itself generates
-registry dependencies by default.
+With Bun installed, create an applet from the [SDK on npm](https://www.npmjs.com/package/@dashios/sdk).
+The template pins the SDK, UI kit and Metal. The shell and the native Metal
+host are needed to run the applet on the desktop. You can validate and pack
+it on a development machine without them.
 
 ```sh
-dashi-applet new weather        # weather/: applet.json, package.json, src/main.tsx (a glyph, a menu, a popover, three launcher commands)
+bunx --package @dashios/sdk@next dashi-applet new weather
 cd weather && bun install
+bun run dashi-applet check      # validate applet.json
 bun run dev                     # in the menu bar with a "dev" badge; the message log; reload on save
 bun run dev -- --vm             # the same in Dashi's VM (vm/vm ssh; the VM sees ~/Developer at /mnt/developer)
 bun run pack                    # dist/dev.example.weather-0.1.0.dashi-applet, its size and sha256
-dashi-applet install dist/…     # install it here, unsigned, to try it in the sandbox (Dashi asks first)
+bun run dashi-applet install dist/…     # install it here, unsigned, to try it in the sandbox (Dashi asks first)
 bun run publish                 # the pull request to the catalog, prepared in a local checkout; never pushed
 ```
+
+The checkout and RPM launchers also use registry packages by default.
+When working on the libraries themselves, run `dashi-applet new weather --local`
+from either launcher. That adds overrides for the five local packages.
+Remove those overrides before sharing the project.
 
 `dev` runs the applet from source, not sandboxed (it is the developer's own
 code). `--vm` draws its popover with the checkout's Metal host once it is
