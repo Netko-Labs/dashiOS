@@ -6,7 +6,6 @@ mod card;
 mod card_switch;
 #[cfg(test)]
 mod card_tests;
-mod error;
 mod slash;
 #[cfg(test)]
 mod tests;
@@ -22,7 +21,7 @@ use crate::state::State;
 use crate::sysfs::Sysfs;
 
 pub(crate) use crate::knobs::Value as KnobValue;
-pub(crate) use error::OpError;
+pub(crate) use dashi_device_kit::OpError;
 
 /// A laptop chassis, by DMI type (docs/0.4.0.html): laptop, notebook,
 /// hand-held, sub-notebook, convertible, detachable.

@@ -9,8 +9,6 @@ use std::collections::HashMap;
 use zbus::proxy;
 use zbus::zvariant::Value;
 
-use crate::knobs::Action;
-
 #[proxy(
     interface = "org.freedesktop.PolicyKit1.Authority",
     default_service = "org.freedesktop.PolicyKit1",
@@ -31,10 +29,10 @@ trait Authority {
 /// Allow a caller `sender` (its unique bus name) to perform `action`, asking
 /// polkit, letting it prompt for a password where the action needs one
 /// (AllowUserInteraction). `fake` skips the check.
-pub(crate) async fn allowed(
+pub async fn allowed(
     connection: &zbus::Connection,
     sender: Option<&str>,
-    action: Action,
+    action: &str,
     fake: bool,
 ) -> Result<bool, String> {
     if fake {
@@ -51,13 +49,7 @@ pub(crate) async fn allowed(
     let subject = ("system-bus-name", subject_details);
     const ALLOW_USER_INTERACTION: u32 = 0x1;
     let (authorized, _challenge, _details) = authority
-        .check_authorization(
-            &subject,
-            action.id(),
-            HashMap::new(),
-            ALLOW_USER_INTERACTION,
-            "",
-        )
+        .check_authorization(&subject, action, HashMap::new(), ALLOW_USER_INTERACTION, "")
         .await
         .map_err(|e| e.to_string())?;
     Ok(authorized)

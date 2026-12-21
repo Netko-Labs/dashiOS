@@ -232,3 +232,18 @@ fn saved_settings_come_back_without_anything_invalid() {
         (Some(1600), "launcher", "native")
     );
 }
+
+#[test]
+fn settings_saved_by_dashi_hardware_are_carried_over_and_left_alone() {
+    let tree = crate::sysfs::testing::TempTree::empty();
+    let before = r#"{"mice":{"046d:b034":{"dpi":1600}}}"#;
+    tree.file(".dashi-hardware/mice.json", before);
+    let store = store::Store::for_sysfs(&crate::sysfs::Sysfs::fake(&tree.path));
+    let mut mice = store.load();
+    assert_eq!(mice["046d:b034"].dpi, Some(1600));
+    mice.entry("046d:b034".into()).or_default().dpi = Some(800);
+    store.save(&mice).unwrap();
+    assert_eq!(store.load()["046d:b034"].dpi, Some(800));
+    let old = std::fs::read_to_string(tree.path.join(".dashi-hardware/mice.json")).unwrap();
+    assert_eq!(old.trim(), before);
+}

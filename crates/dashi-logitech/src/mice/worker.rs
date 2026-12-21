@@ -47,7 +47,7 @@ pub(crate) fn run(inner: &Arc<Inner>, node: &Node, queue: &Arc<Queue>) {
     let link = match (inner.open)(&node.name) {
         Ok(link) => link,
         Err(error) => {
-            eprintln!("dashi-hardware: {}: not opened: {error}", node.name);
+            eprintln!("dashi-logitech: {}: not opened: {error}", node.name);
             forget(inner, node);
             return;
         }
@@ -82,7 +82,7 @@ pub(crate) fn run(inner: &Arc<Inner>, node: &Node, queue: &Arc<Queue>) {
             Ok(Some(report)) => worker.event(&report),
             Ok(None) => {}
             Err(error) => {
-                eprintln!("dashi-hardware: {}: {error:?}", node.name);
+                eprintln!("dashi-logitech: {}: {error:?}", node.name);
                 forget(inner, node);
                 return;
             }

@@ -44,5 +44,5 @@ test("button actions: Dashi's names, or a shortcut", () => {
   expect(isMouseAction("shortcut:")).toBe(false);
   expect(isMouseAction("shortcut:ctrl+")).toBe(false);
   expect(isMouseAction("rm -rf")).toBe(false);
-  expect(MICE.interface).toBe("dev.dashi.Hardware1.Mice");
+  expect(MICE.interface).toBe("dev.dashi.Mice1");
 });

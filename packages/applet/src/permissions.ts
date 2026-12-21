@@ -17,8 +17,8 @@
  *   hardware.tuning           dashi-hardware: power limits, the Curve Optimizer, the graphics card's limits (`tune`)
  *   hardware.displays         dashi-hardware: external monitors over DDC/CI (Displays, SetDisplay,
  *                             DisplaysChanged) and nothing of the machine
- *   hardware.mice             dashi-hardware: Logitech mice over HID++ (its Mice interface: List, Set,
- *                             SetButton, SwitchHost, Changed; mice.ts) and nothing of the machine
+ *   hardware.mice             dashi-logitech: Logitech mice over HID++ (List, Set, SetButton,
+ *                             SwitchHost, Changed; mice.ts) and nothing of the machine
  *   power.mode                Dashi's power mode on the applets channel: read the choice, ask for another (power.ts)
  *   controls                  its controls in Control Center (controls.ts); nothing else
  *   dbus.system:NAME          talk to NAME on the system bus

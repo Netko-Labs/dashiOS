@@ -41,6 +41,15 @@ describe("systemd units", () => {
       expect(unit.split("\n")).toContain(line);
     }
   });
+
+  test("dashi-logitech.service has the hidraw nodes and no capability", () => {
+    const unit = readFileSync(join(ROOT, "spin/dashi-logitech/usr/lib/systemd/system/dashi-logitech.service"), "utf8").split("\n");
+    for (const line of ["NoNewPrivileges=yes", "ProtectSystem=strict", "PrivateNetwork=yes", "DevicePolicy=closed", "CapabilityBoundingSet="]) {
+      expect(unit).toContain(line);
+    }
+    expect(unit.filter((line) => line.startsWith("DeviceAllow="))).toEqual(["DeviceAllow=char-hidraw rw"]);
+    expect(unit.some((line) => line.startsWith("ReadWritePaths="))).toBe(false);
+  });
 });
 
 describe("licenses", () => {

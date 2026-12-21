@@ -1,6 +1,7 @@
 //! The service's side, end to end through the fake 3S: who drives, what a
 //! diverted button says and to whom, settings sent again when the mouse
-//! wakes, and every button given back when OpenLogi takes over.
+//! wakes, and every button given back when OpenLogi takes over or the
+//! service stops.
 
 use std::fs;
 use std::sync::{Arc, Mutex};
@@ -186,6 +187,20 @@ fn a_session_that_leaves_takes_the_mice_with_it() {
     rig.mice.gone(":1.42");
     assert_eq!(rig.mice.json()["driver"], "none");
     until(|| rig.fake.state().reporting.contains(&(0xC3, 0x22)));
+}
+
+#[test]
+fn a_service_that_stops_gives_the_buttons_back_first() {
+    let rig = rig(false);
+    rig.mice.drive(":1.42", "").unwrap();
+    until(|| online(&rig));
+    assert_eq!(rig.fake.state().reporting, vec![(0xC3, 0x33)]);
+    assert!(rig.mice.leave(Duration::from_secs(1)));
+    assert_eq!(rig.fake.state().reporting.last(), Some(&(0xC3, 0x22)));
+    // The session asks again before the process is gone: too late.
+    let asked = rig.fake.state().requests.len();
+    assert_eq!(rig.mice.drive(":1.42", "").unwrap()["driver"], "none");
+    assert_eq!(rig.fake.state().requests.len(), asked);
 }
 
 #[test]

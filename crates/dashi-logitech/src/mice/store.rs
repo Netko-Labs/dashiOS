@@ -1,15 +1,17 @@
 //! The saved mouse settings, by model (`046d:b034`): `mice.json` in the
-//! helper's state directory, beside `state.json`.
+//! service's state directory. Until it saves one of its own it reads the one
+//! dashi-hardware left, which had the mice before, and never writes that.
 
 use std::collections::BTreeMap;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
 use super::settings::MouseSettings;
-use crate::state::State;
 use crate::sysfs::Sysfs;
+
+const FILE: &str = "mice.json";
 
 #[derive(Default, Serialize, Deserialize)]
 #[serde(default)]
@@ -19,21 +21,26 @@ struct File {
 
 pub(crate) struct Store {
     dir: PathBuf,
+    /// dashi-hardware's state directory.
+    before: PathBuf,
 }
 
 impl Store {
     pub(crate) fn for_sysfs(sysfs: &Sysfs) -> Self {
+        let (state, hidden) = if sysfs.is_fake() {
+            (sysfs.root(), ".")
+        } else {
+            (Path::new("/var/lib"), "")
+        };
         Self {
-            dir: State::for_sysfs(sysfs).dir().to_path_buf(),
+            dir: state.join(format!("{hidden}dashi-logitech")),
+            before: state.join(format!("{hidden}dashi-hardware")),
         }
     }
 
-    fn path(&self) -> PathBuf {
-        self.dir.join("mice.json")
-    }
-
     pub(crate) fn load(&self) -> BTreeMap<String, MouseSettings> {
-        let file: File = fs::read_to_string(self.path())
+        let file: File = fs::read_to_string(self.dir.join(FILE))
+            .or_else(|_| fs::read_to_string(self.before.join(FILE)))
             .ok()
             .and_then(|text| serde_json::from_str(&text).ok())
             .unwrap_or_default();
@@ -49,7 +56,7 @@ impl Store {
         let text = serde_json::to_string_pretty(&File { mice: mice.clone() }).unwrap_or_default();
         let tmp = self.dir.join("mice.json.tmp");
         fs::write(&tmp, text)?;
-        fs::rename(&tmp, self.path())
+        fs::rename(&tmp, self.dir.join(FILE))
     }
 }
 

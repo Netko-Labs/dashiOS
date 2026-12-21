@@ -3,7 +3,7 @@
 /// The outcome of one request (the CLI prints it; the service maps it to a
 /// D-Bus reply or error).
 #[derive(Debug)]
-pub(crate) enum OpError {
+pub enum OpError {
     /// No such knob or fan on this machine.
     NotFound(String),
     /// The value was the wrong type or outside what the knob takes.

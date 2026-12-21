@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=dev.dashi.Mice1
+Exec=/usr/libexec/dashi/dashi-logitech serve
+User=root
+SystemdService=dashi-logitech.service

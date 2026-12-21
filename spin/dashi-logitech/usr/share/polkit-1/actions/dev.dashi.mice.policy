@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Dashi</vendor>
+  <vendor_url>https://github.com/Netko-Labs/dashiOS</vendor_url>
+
+  <action id="dev.dashi.mice.change">
+    <description>Change a mouse's settings</description>
+    <message>Authentication is required to change the mouse's speed, wheel or buttons.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+  </action>
+</policyconfig>

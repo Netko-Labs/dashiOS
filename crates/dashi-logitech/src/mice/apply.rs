@@ -22,7 +22,7 @@ pub(crate) struct Diverted {
 
 fn log(name: &str, what: &str, result: Result<[u8; 16], HidppError>) {
     if let Err(error) = result {
-        eprintln!("dashi-hardware: {name}: {what} not set: {error:?}");
+        eprintln!("dashi-logitech: {name}: {what} not set: {error:?}");
     }
 }
 

@@ -1,9 +1,10 @@
 /**
  * Logitech mice, for an applet with `hardware.mice` (docs/hardware.md,
- * "Mice"; docs/applets.md, "Permissions"): dashi-hardware's
- * `dev.dashi.Hardware1.Mice` interface on the system bus, reached through
- * the sandbox's proxy, which lets through `List`, `Set`, `SetButton`,
- * `SwitchHost` and the `Changed` signal, and nothing of the machine.
+ * "Mice"; docs/applets.md, "Permissions"): dashi-logitech's
+ * `dev.dashi.Mice1` on the system bus, reached through the sandbox's proxy,
+ * which lets through `List`, `Set`, `SetButton`, `SwitchHost` and the
+ * `Changed` signal. The service is a package of its own
+ * (`dashi-logitech`): without it a call fails as an unknown name.
  *
  *   List()                               → s  the JSON `parseMice` reads
  *   Set(s id, a{sv} values)              → s  the mouse's JSON, with the values on their way
@@ -21,7 +22,7 @@
 import { bool, type Infer, int, lenientList, literal, maybe, nullable, obj, str, union } from "@dashi/shape";
 
 /** Where the mice are on the system bus. */
-export const MICE = { destination: "dev.dashi.Hardware1", path: "/dev/dashi/Hardware1", interface: "dev.dashi.Hardware1.Mice" } as const;
+export const MICE = { destination: "dev.dashi.Mice1", path: "/dev/dashi/Mice1", interface: "dev.dashi.Mice1" } as const;
 
 /** What a button can do: its own thing, or one of Dashi's (`shortcut:<chord>` besides). */
 export const MOUSE_ACTIONS = [

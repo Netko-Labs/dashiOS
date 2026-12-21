@@ -89,7 +89,7 @@ impl State {
         Self { dir }
     }
 
-    /// The directory itself (the mice keep their own file in it).
+    #[cfg(test)]
     pub(crate) fn dir(&self) -> &std::path::Path {
         &self.dir
     }

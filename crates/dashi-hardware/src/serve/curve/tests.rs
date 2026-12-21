@@ -10,7 +10,6 @@ fn setup(tree: &TempTree) -> Arc<Shared> {
         machine: Mutex::new(Machine::open(sysfs.clone(), &path)),
         pending: Mutex::new(None),
         monitors: crate::ddc::monitors(&sysfs),
-        mice: crate::mice::mice(&sysfs),
     })
 }
 

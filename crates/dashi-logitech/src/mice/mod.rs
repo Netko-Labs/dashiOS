@@ -19,6 +19,7 @@ mod fake;
 mod features;
 mod json;
 mod known;
+mod leave;
 mod link;
 mod report;
 mod session;
