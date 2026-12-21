@@ -15694,8 +15694,10 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 
 ### D1818. Publish library prereleases after a checked merge
 
-- **Choice** After a merge into `release/X.Y.0` or `main`, publish changed
-  Schema, UI and SDK prereleases to npm under `next` once checks pass.
+- **Choice** After a merge into `release/X.Y.0` or `main`, publish the
+  Schema, UI and SDK prereleases npm lacks under `next` once checks pass.
+  Compare with npm, not with the previous push: a merge whose checks failed
+  leaves a version that the next merge must still publish.
   Keep the version bumps and exact pins in the merge. Only the upload step
   receives the repository's `NPM_TOKEN`. Stable releases need approval.
 - **Why** The owner requested automatic publishing. Preparing all packages
@@ -15704,5 +15706,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** Merge mirin first when Dashi needs a new Metal version. A failed
   upload may leave some versions public. Rerun the job after fixing access
   or dependency availability. A newer `next` tag blocks older uploads.
+  In mirin only `main` uses `next`; each `dashi-X.Y` has a tag of its own
+  name, because their APIs differ. The branches share version numbers.
 - **Undo** Remove the publish job and revoke its credential. Published
   versions remain on npm.

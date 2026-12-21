@@ -1,6 +1,6 @@
 // Run from the repository root. CI passes the merge base so one bump covers all commits in a PR.
 import { readFileSync } from "node:fs";
-import { checkCandidate, libraries, libraryChanged } from "./prepare-library-release.ts";
+import { checkCandidate, libraries } from "./prepare-library-release.ts";
 
 const consumers = ["package.json", "packages/shell/package.json", "packages/greeter/package.json"];
 const mirin = ["../mirin/packages/metal/package.json", "../mirin/packages/metal-ui/package.json"];
@@ -10,6 +10,12 @@ function git(...args: string[]): string {
   const result = Bun.spawnSync(["git", ...args]);
   if (result.exitCode !== 0) throw new Error(result.stderr.toString());
   return result.stdout.toString().trim();
+}
+
+function libraryChanged(dir: string, base: string): boolean {
+  const paths = ["src", "package.json", "LICENSE", "README.md"];
+  if (dir === "packages/sdk") paths.push("manifest.schema.json");
+  return git("diff", "--name-only", base, "--", ...paths.map((path) => `${dir}/${path}`)) !== "";
 }
 
 function checkBump(dir: string, version: string, ref: string): void {

@@ -141,10 +141,8 @@ jobs:
       - name: Prepare new versions in dependency order
         if: steps.merge.outputs.merged == 'true'
         id: prepare
-        env:
-          BASE: ${{ github.event.before }}
         run: |
-          bun scripts/prepare-library-release.ts "$BASE" "$RUNNER_TEMP/archives"
+          bun scripts/prepare-library-release.ts "$RUNNER_TEMP/archives"
           if compgen -G "$RUNNER_TEMP/archives/*.tgz" >/dev/null; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi

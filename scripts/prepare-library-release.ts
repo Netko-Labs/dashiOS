@@ -12,12 +12,6 @@ function run(...command: string[]): string {
   return result.stdout.toString().trim();
 }
 
-export function libraryChanged(dir: string, base: string): boolean {
-  const paths = ["src", "package.json", "LICENSE", "README.md"];
-  if (dir === "packages/sdk") paths.push("manifest.schema.json");
-  return run("git", "diff", "--name-only", base, "--", ...paths.map((path) => `${dir}/${path}`)) !== "";
-}
-
 export function checkCandidate(folder: string, manifest: string): string {
   const pkg = JSON.parse(manifest);
   if (!libraries.includes(folder) || pkg.name !== `${scope}/${folder}` || pkg.private) throw new Error(`Unexpected package in ${folder}`);
@@ -107,15 +101,14 @@ async function prepare(folder: string, output: string, temp: string, ready: Set<
 }
 
 if (import.meta.main) {
-  const [base, output] = Bun.argv.slice(2);
-  if (!base || !output || !/^[0-9a-f]{40}$/.test(base)) throw new Error("Expected a full base SHA and a new output directory");
+  const output = Bun.argv[2];
+  if (!output) throw new Error("Expected a new output directory");
   mkdirSync(output);
   const temp = mkdtempSync(join(output, ".packing-"));
   const ready = new Set<string>();
   try {
-    for (const folder of libraries) {
-      if (libraryChanged(`packages/${folder}`, base)) await prepare(folder, output, temp, ready);
-    }
+    // Every library, not just this merge's: an earlier merge may have failed before its upload.
+    for (const folder of libraries) await prepare(folder, output, temp, ready);
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }
