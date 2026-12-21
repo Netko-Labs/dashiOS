@@ -15661,6 +15661,8 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   `packages/metal` and `packages/metal-ui` on top of `dashi-0.10`, keeping
   the field editing APIs that Dashi needs. Use it as the fallback until a
   release branch includes both the APIs and the new paths.
+  Since 2026-12-21 `dashi-0.10` includes both (mirin #139), so
+  `.mirin-branch` names it again (D1693).
 - **Cost** Existing source projects need the import and path changes in
   docs/applets.md. Reinstall dependencies after switching both checkouts.
 - **Undo** Revert the package moves together and restore the previous mirin
