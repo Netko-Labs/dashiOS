@@ -52,6 +52,21 @@ describe("systemd units", () => {
   });
 });
 
+describe("the specs' shared target directory", () => {
+  test("a service on dashi-device-kit refreshes it too, or Cargo links the copy another package's build left", () => {
+    const crates = join(ROOT, "crates");
+    const on = readdirSync(crates).filter((name) => {
+      const manifest = join(crates, name, "Cargo.toml");
+      return existsSync(manifest) && /^dashi-device-kit = /m.test(readFileSync(manifest, "utf8"));
+    });
+    expect(on.sort()).toEqual(["dashi-hardware", "dashi-logitech"]);
+    for (const name of on) {
+      const spec = readFileSync(join(ROOT, `spin/rpm/${name}.spec`), "utf8");
+      expect(spec.split("\n")).toContain(`touch crates/${name}/src/main.rs crates/dashi-device-kit/src/lib.rs`);
+    }
+  });
+});
+
 describe("licenses", () => {
   test("every spec ships a %license", () => {
     const dir = join(ROOT, "spin/rpm");

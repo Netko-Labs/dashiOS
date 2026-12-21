@@ -34,8 +34,9 @@ as it came. See docs/hardware.md, "Mice".
 %build
 # Network is needed for the crates (no vendored sources); a local rpmbuild has it.
 export CARGO_TARGET_DIR=%{cargo_target}
-# Local RPM builds share a target directory, and a git archive can predate what is in it.
-touch crates/dashi-logitech/src/main.rs
+# Local RPM builds share a target directory, and a git archive can predate what
+# is in it: refresh this crate and the one it shares with dashi-hardware.
+touch crates/dashi-logitech/src/main.rs crates/dashi-device-kit/src/lib.rs
 cargo build --release --locked -p dashi-logitech
 
 %check

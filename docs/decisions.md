@@ -15697,5 +15697,6 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   dashi-logitech` takes it away and later upgrades leave it away. Installing
   it only where such a mouse is found needs the hardware matched first,
   which is a later change.
-- **Cost** Machines without a Logitech mouse still get about a megabyte.
+- **Cost** Machines without a Logitech mouse still get it: 1 MB to download,
+  3.4 MB installed.
 - **Undo** `Requires:`, as dashi-hardware is.

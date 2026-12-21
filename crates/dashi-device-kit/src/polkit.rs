@@ -1,8 +1,8 @@
 //! The polkit check: before a privileged method runs, ask
 //! `org.freedesktop.PolicyKit1` whether the calling session may perform the
-//! action (`dev.dashi.hardware.everyday`, allow_active; or
-//! `dev.dashi.hardware.tune`, auth_admin_keep). On a fake tree (the session
-//! bus) there is no system polkit, so everything is allowed.
+//! action, one of the service's own (`dev.dashi.hardware.tune`,
+//! `dev.dashi.mice.change`). On a fake tree (the session bus) there is no
+//! system polkit, so everything is allowed.
 
 use std::collections::HashMap;
 

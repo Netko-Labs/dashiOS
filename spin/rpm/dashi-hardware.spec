@@ -39,8 +39,10 @@ shell does. See docs/hardware.md.
 export CARGO_TARGET_DIR=%{cargo_target}
 # Local RPM builds share a target directory. A git archive can predate a
 # previously built helper, even when the snapshot changed. Refresh the crate
-# root in this build tree so Cargo pairs the service with its own executable.
-touch crates/dashi-hardware/src/main.rs
+# root in this build tree so Cargo pairs the service with its own executable,
+# and the root of the crate it shares with dashi-logitech, which that
+# package's build may have left there.
+touch crates/dashi-hardware/src/main.rs crates/dashi-device-kit/src/lib.rs
 cargo build --release --locked -p dashi-hardware
 
 %check
