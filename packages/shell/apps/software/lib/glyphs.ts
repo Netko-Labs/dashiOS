@@ -1,6 +1,6 @@
 /** Packages' glyphs, on a 16-unit grid and tinted by the Svg `color` (outlines only: the Svg tints every fill one color). */
 
-import { type RistrettoName, TONE_ORDER } from "@dashi/ui";
+import { type RistrettoName, TONE_ORDER } from "@dashios/ui";
 
 const svg = (body: string): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">${body}</svg>`;
 const stroke = (d: string, width = 1.4): string =>

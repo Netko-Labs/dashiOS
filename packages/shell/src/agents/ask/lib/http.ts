@@ -9,7 +9,7 @@
  * Nothing here logs, and no error carries a header or the request.
  */
 
-import { isRecord } from "@dashi/schema";
+import { isRecord } from "@dashios/schema";
 
 export type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 

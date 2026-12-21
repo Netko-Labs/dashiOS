@@ -9,8 +9,8 @@
  * chosen, the selection moved), and the extension keeps the callbacks.
  */
 
-import { isRecord } from "@dashi/schema";
-import { isRefusal, id as parseId, text as parseText, type Refusal, refuse } from "@dashi/schema/kit";
+import { isRecord } from "@dashios/schema";
+import { isRefusal, id as parseId, text as parseText, type Refusal, refuse } from "@dashios/schema/kit";
 import { ELEMENTS, type ElementType, isElementType, type PropSpec, ROOTS, TREE_LIMITS, WIDGET_ROOTS } from "./elements.ts";
 
 export type PropValue = string | number | boolean | readonly string[];

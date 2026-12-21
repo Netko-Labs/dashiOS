@@ -4,7 +4,7 @@
  * is typed is the `draft`; writing it to the file is saving.ts.
  */
 
-import { UndoStack, type UndoState } from "@dashi/ui";
+import { UndoStack, type UndoState } from "@dashios/ui";
 import { plainError } from "./errors.ts";
 import { currentMatch, findMatches, nextMatch } from "./find.ts";
 import { continueList, type Selection, toggleCheck } from "./format.ts";

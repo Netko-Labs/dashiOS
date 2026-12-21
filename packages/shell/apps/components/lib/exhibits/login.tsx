@@ -15,7 +15,7 @@ import {
   SPACE,
   TYPE,
   useDark,
-} from "@dashi/ui";
+} from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { Exhibit, PageBody } from "../specimen.tsx";

@@ -6,7 +6,7 @@
  * Signing in is the shell's, in Helium, with PKCE (shared/extension-settings).
  */
 
-import type { AccountGiven, Manifest } from "@dashi/sdk";
+import type { AccountGiven, Manifest } from "@dashios/sdk";
 import type { TreeActed } from "../../actions/index.ts";
 import { type AccountRow, canSignIn, type Provider } from "../../shared/extension-settings/index.ts";
 

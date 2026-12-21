@@ -4,7 +4,7 @@
  * the question a name collision asks.
  */
 
-import type { UndoStack } from "@dashi/ui";
+import type { UndoStack } from "@dashios/ui";
 import type { Answer, Conflict } from "../../conflicts.ts";
 import type { Jobs } from "../../jobs.ts";
 import type { FilesStore } from "../../store.ts";

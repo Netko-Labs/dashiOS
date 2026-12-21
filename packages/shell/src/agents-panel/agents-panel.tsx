@@ -14,7 +14,7 @@
  * as ⌃❖Esc does.
  */
 
-import { Frosted, RADIUS, SHADOW, SPACE } from "@dashi/ui";
+import { Frosted, RADIUS, SHADOW, SPACE } from "@dashios/ui";
 import { ScrollView, View } from "@mirinjs/metal";
 import { useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { type AgentInfo, type AgentRuns, idleConnections, isWorking, mergeAgents, type RunView, type TaskView, type Turn } from "../agents/index.ts";

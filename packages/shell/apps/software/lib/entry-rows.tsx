@@ -6,7 +6,7 @@
  * others.
  */
 
-import { Group, INK_TILE, ON_COLOUR, RADIUS, SPACE, useColors, useSurface } from "@dashi/ui";
+import { Group, INK_TILE, ON_COLOUR, RADIUS, SPACE, useColors, useSurface } from "@dashios/ui";
 import { Svg, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { SquircleTile } from "../../../src/shared/icons/index.ts";

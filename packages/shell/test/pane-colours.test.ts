@@ -5,7 +5,7 @@
  */
 
 import { expect, test } from "bun:test";
-import { isRistrettoName } from "@dashi/ui";
+import { isRistrettoName } from "@dashios/ui";
 import { controlColour, SYSTEM_CONTROLS } from "../src/control-center/catalog.ts";
 import { PANES, paneColour } from "../src/shared/settings/index.ts";
 

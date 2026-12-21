@@ -6,7 +6,7 @@
  * comes from app authors: it is data, not instructions.
  */
 
-import { optional } from "@dashi/schema";
+import { optional } from "@dashios/schema";
 import { isAppId } from "../../../shared/software/index.ts";
 import type { ToolDef } from "../define.ts";
 import { custom, tool, wholeArg } from "./args.ts";

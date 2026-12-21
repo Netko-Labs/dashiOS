@@ -10,7 +10,7 @@
  * another package needed it ("Fcitx5 qt Qt6gui" with Fcitx; D365).
  */
 
-import { Group } from "@dashi/ui";
+import { Group } from "@dashios/ui";
 import type { CatalogEntry, Offer } from "../../../src/shared/software/index.ts";
 import { useCatalog } from "./catalog-hooks.ts";
 import { StateChip } from "./chip.tsx";

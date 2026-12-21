@@ -5,7 +5,7 @@
  * (`connectClockPreview`); unconnected (a test, a picture of a pane), the clock is mauve's glass and reads nothing.
  */
 
-import { useDark } from "@dashi/ui";
+import { useDark } from "@dashios/ui";
 import type { ReactNode } from "react";
 import { clockGlass } from "./lib/clock-colour.ts";
 import { type ClockColours, useScreenGlass } from "./lib/colours.ts";

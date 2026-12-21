@@ -1,6 +1,6 @@
 /** A view that takes dropped files (a folder tile or row, a sidebar place, the folder's background): its `onDrop`, and whether files are over it. */
 
-import type { Palette } from "@dashi/ui";
+import type { Palette } from "@dashios/ui";
 import type { DropInfo, ViewStyle } from "@mirinjs/metal";
 import { useState } from "react";
 import { useFiles } from "./context.ts";

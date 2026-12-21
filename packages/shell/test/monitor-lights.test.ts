@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type Monitor, parseDisplays } from "@dashi/sdk";
+import { type Monitor, parseDisplays } from "@dashios/sdk";
 import { BUILT_IN } from "../src/control-center/devices.ts";
 import { setScreenLevel } from "../src/control-center/lib/control-actions.ts";
 import { type MonitorsApi, shadowMonitors } from "../src/hardware/index.ts";

@@ -1,6 +1,6 @@
 /** Agents (mauve, CO-3): what Dashi and your agents do, the step it is on of about how many. One that asks says "needs you" in pink, its card ringed pink (CO-11). */
 
-import { SPACE } from "@dashi/ui";
+import { SPACE } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { DotRow } from "../../../shared/inks/index.ts";
 import { useWidgetEnv } from "../../env.tsx";

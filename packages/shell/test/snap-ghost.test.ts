@@ -5,7 +5,7 @@
  */
 
 import { expect, test } from "bun:test";
-import { GLASS, paletteFor } from "@dashi/ui";
+import { GLASS, paletteFor } from "@dashios/ui";
 import { ghostColours } from "../src/arrange/index.ts";
 import { DragTiling } from "../src/arrange/lib/drags.ts";
 import { TILE_WORDS } from "../src/layout.ts";

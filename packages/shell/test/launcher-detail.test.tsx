@@ -7,7 +7,7 @@
  */
 
 import { afterEach, describe, expect, test } from "bun:test";
-import { parseTree, type ViewNode } from "@dashi/sdk";
+import { parseTree, type ViewNode } from "@dashios/sdk";
 import type { TreeActed, TreeSnapshot, TreeView } from "../src/actions/index.ts";
 import { inline, markdownBlocks } from "../src/launcher/lib/detail-markdown.ts";
 import { DetailScroll, detailScroll } from "../src/launcher/lib/detail-scroll.ts";

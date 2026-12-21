@@ -6,7 +6,7 @@
  * them in the field, Return or a click goes to the event, Esc ends the search.
  */
 
-import { MENU, menuHighlight, pill, SHADOW, SPACE, TYPE, useColors, useSurface } from "@dashi/ui";
+import { MENU, menuHighlight, pill, SHADOW, SPACE, TYPE, useColors, useSurface } from "@dashios/ui";
 import { type Bounds, ScrollView, Text, View } from "@mirinjs/metal";
 import { dayPart, type Occurrence } from "../../../../src/shared/calendar/index.ts";
 import type { ClockPrefs } from "../../../../src/shared/time/index.ts";

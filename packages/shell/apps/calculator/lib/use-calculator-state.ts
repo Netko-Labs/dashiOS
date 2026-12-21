@@ -6,7 +6,7 @@
  * is the shell's to remember (decisions.md D534).
  */
 
-import { currentTextSize } from "@dashi/ui";
+import { currentTextSize } from "@dashios/ui";
 import { type Dispatch, type SetStateAction, useEffect, useReducer, useRef, useState } from "react";
 import type { Size } from "../../kit/index.ts";
 import { leastSize } from "./layout.ts";

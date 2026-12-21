@@ -9,7 +9,7 @@ import { expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fillLength, levelAt, stepLevel } from "@dashi/ui";
+import { fillLength, levelAt, stepLevel } from "@dashios/ui";
 import { levelOf, nextChoice, valueAt } from "../src/control-center/applet-tiles.ts";
 import { type ControlSnapshot, DEFAULT_LAYOUT, isThere, lightToggle, powerToggle, SYSTEM_CONTROLS, tileState } from "../src/control-center/catalog.ts";
 import { LayoutStore, machineId, parseLayouts } from "../src/control-center/layout-store.ts";

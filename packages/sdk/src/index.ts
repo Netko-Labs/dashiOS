@@ -1,8 +1,8 @@
-// @dashi/sdk exposes Dashi's applet, widget and launcher APIs. The store and shell
+// @dashios/sdk exposes Dashi's applet, widget and launcher APIs. The store and shell
 // also use its manifest, permission, package, signature and catalog helpers.
 
-export { isRefusal, type Refusal } from "@dashi/schema";
-export { isInsidePath } from "@dashi/schema/kit";
+export { isRefusal, type Refusal } from "@dashios/schema";
+export { isInsidePath } from "@dashios/schema/kit";
 export { type AccountWanted, accountsOf, parseAccounts } from "./accounts.ts";
 export { type Appearance, appearance, appearancePath, darkFrom } from "./appearance.ts";
 export {

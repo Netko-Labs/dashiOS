@@ -7,7 +7,7 @@
  * the launcher). Its key in the panel (⌥1–9) at its title's end (D1131).
  */
 
-import { CHECK, CLOSE, Keycap, ON_COLOUR, OPACITY, RADIUS, SPACE, TYPE, toneOf, useColors, useDark, useSurface, WEIGHT } from "@dashi/ui";
+import { CHECK, CLOSE, Keycap, ON_COLOUR, OPACITY, RADIUS, SPACE, TYPE, toneOf, useColors, useDark, useSurface, WEIGHT } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { cut, type TaskView } from "../../agents/index.ts";
 import { SPARK } from "../../shared/settings/index.ts";

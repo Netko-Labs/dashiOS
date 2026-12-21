@@ -4,7 +4,7 @@
  * Send gives the words to `onReply`; an empty field sends nothing.
  */
 
-import { ARROW_UP, GlyphButton, SPACE, TEXT_FIELD, TextField } from "@dashi/ui";
+import { ARROW_UP, GlyphButton, SPACE, TEXT_FIELD, TextField } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useState } from "react";
 import type { Notification } from "../types.ts";

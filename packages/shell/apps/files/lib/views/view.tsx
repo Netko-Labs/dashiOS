@@ -8,7 +8,7 @@
  * the Trash, Space peeks, ⌫ goes back, and typing jumps to a name.
  */
 
-import { AppWindow } from "@dashi/ui";
+import { AppWindow } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useCallback, useState, useSyncExternalStore } from "react";
 import { BrowserKeys, Listing } from "../../../../src/shared/file-browser/browser.tsx";

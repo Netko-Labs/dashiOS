@@ -6,7 +6,7 @@
  * same (IC-5, D1410). The canvas reaches past the 1024 square so the shadow is never cut.
  */
 
-import { GLASS, TILE_GLASS } from "@dashi/ui";
+import { GLASS, TILE_GLASS } from "@dashios/ui";
 import type { NyuhakuIcon } from "../types.ts";
 import { contactFilter } from "./contact.ts";
 import { layersSvg } from "./draw.ts";

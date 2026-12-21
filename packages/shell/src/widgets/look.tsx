@@ -8,7 +8,7 @@
  * CO-15).
  */
 
-import { GLASS, ON_COLOUR, type RistrettoName, withAlpha } from "@dashi/ui";
+import { GLASS, ON_COLOUR, type RistrettoName, withAlpha } from "@dashios/ui";
 import { createContext, useContext } from "react";
 import { colourOf, type WidgetColours } from "../shared/inks/index.ts";
 

@@ -1,6 +1,6 @@
 /** Music (pink, CO-11): the album print, its disc in pink, title and artist, where it is, and play, pause, next, previous. */
 
-import { RADIUS, SPACE } from "@dashi/ui";
+import { RADIUS, SPACE } from "@dashios/ui";
 import { Dots, Svg, View } from "@mirinjs/metal";
 import { useEffect, useMemo, useState } from "react";
 import { DotRow, dotsInset } from "../../../shared/inks/index.ts";

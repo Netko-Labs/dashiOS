@@ -1,5 +1,5 @@
 /**
- * The gallery's pages: one per @dashi/ui control family, then the tokens,
+ * The gallery's pages: one per @dashios/ui control family, then the tokens,
  * in the sidebar's order; and which modes the exhibits are drawn in.
  */
 

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { CURVE } from "@dashi/ui";
+import { CURVE } from "@dashios/ui";
 import { DOCK_MOTION, iconRise, panelOpacity, Slide } from "../src/dock/lib/slide.tsx";
 
 const slides: Slide[] = [];

@@ -9,7 +9,7 @@
  * (TK-2): Settings' cards (src/shared/cards) and the kit's panel controls.
  */
 
-import { LOGO, ProgressBar, SPACE, Switch, TextField, TYPE, useColors, useControlColors, useTitleFace, WIZARD_PAGE } from "@dashi/ui";
+import { LOGO, ProgressBar, SPACE, Switch, TextField, TYPE, useColors, useControlColors, useTitleFace, WIZARD_PAGE } from "@dashios/ui";
 import { ScrollView, Svg, Text, useWindowChrome, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { Button, Caption, Group, Note, useSurface } from "../../../src/shared/cards/index.ts";

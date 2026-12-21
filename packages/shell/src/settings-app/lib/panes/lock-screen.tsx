@@ -7,7 +7,7 @@
  * the lock itself comes later.
  */
 
-import { GlyphButton, REMOVE, SPACE, TextLink, TYPE, useControlColors } from "@dashi/ui";
+import { GlyphButton, REMOVE, SPACE, TextLink, TYPE, useControlColors } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { DEFAULT_LOCK_WIDGETS, LOCK_WIDGET_NAMES, LOCK_WIDGETS, type LockWidget, lockWidgets, MOST_CARDS, withWidget } from "../../../lock/settings.ts";
 import { Button, Caption, Group } from "../../../shared/cards/index.ts";

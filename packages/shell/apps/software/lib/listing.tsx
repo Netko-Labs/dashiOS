@@ -4,7 +4,7 @@
  * applets that match come first (the catalog is local), then Flathub's apps.
  */
 
-import { Button, EmptyState, Loading, NoResults, SPACE } from "@dashi/ui";
+import { Button, EmptyState, Loading, NoResults, SPACE } from "@dashios/ui";
 import { ScrollView, View } from "@mirinjs/metal";
 import { useEffect, useRef, useState } from "react";
 import type { Answer, AppSummary, CategoryId, Collection, Flathub, Page } from "../../../src/shared/software/index.ts";

@@ -6,7 +6,7 @@
  * resting over it brings the app's window forward after 600 ms.
  */
 
-import { ProgressBar, pressInset, useColors, usePressWeight } from "@dashi/ui";
+import { ProgressBar, pressInset, useColors, usePressWeight } from "@dashios/ui";
 import { type Bounds, type DropInfo, type PointerInfo, View } from "@mirinjs/metal";
 import { useEffect, useRef, useState } from "react";
 import { AppIcon } from "../../shared/apps/index.ts";

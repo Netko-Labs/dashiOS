@@ -3,7 +3,7 @@
  * note itself as one live page with the notice about it floating at its foot.
  */
 
-import { type KeyInput, KeySink, Notice } from "@dashi/ui";
+import { type KeyInput, KeySink, Notice } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import type { ReactElement } from "react";
 import type { ContextMenus } from "../hooks/use-context-menus.ts";

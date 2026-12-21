@@ -14,7 +14,7 @@
  * `Displays()` reads it from the EDID ("ASUS").
  */
 
-import { isRefusal, list, optionalBoolean, type Refusal, record, refuse, text } from "@dashi/schema/kit";
+import { isRefusal, list, optionalBoolean, type Refusal, record, refuse, text } from "@dashios/schema/kit";
 
 export interface When {
   vendor?: string[];

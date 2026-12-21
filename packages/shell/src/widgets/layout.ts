@@ -5,7 +5,7 @@
  * smalls that come next to each other sit side by side.
  */
 
-import { SPACE } from "@dashi/ui";
+import { SPACE } from "@dashios/ui";
 import type { Placed, Placement, WidgetSize } from "./types.ts";
 
 export const GRID = { cell: 80, gap: SPACE.inset, columns: 4 } as const;

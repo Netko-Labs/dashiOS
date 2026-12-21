@@ -2,7 +2,7 @@
 // the app's symbolic glyph in the app's own colour on a quiet 34 disc (IC-7, CO-17, D1006), a quiet line's in the
 // text, another maker's app its picture; its actions the kit's small Buttons, named for screen readers.
 import { expect, test } from "bun:test";
-import { Appearance, DARK_CONTROLS, darkColors, GLASS, LIGHT_CONTROLS, lightColors, toneOf } from "@dashi/ui";
+import { Appearance, DARK_CONTROLS, darkColors, GLASS, LIGHT_CONTROLS, lightColors, toneOf } from "@dashios/ui";
 import { type NativeTransport, render, View } from "@mirinjs/metal";
 import { Banner } from "../src/notifications/lib/banner.tsx";
 import { NOTE_CARD, NoteGlyph } from "../src/notifications/lib/card.tsx";

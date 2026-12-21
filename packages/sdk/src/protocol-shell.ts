@@ -1,7 +1,7 @@
 /** The shell → applet direction of the applets channel (protocol.ts): each message the shell sends, and its commands. */
 
-import { isRecord, maybe, nullable, num, obj, str } from "@dashi/schema";
-import { isRefusal, typedObject } from "@dashi/schema/kit";
+import { isRecord, maybe, nullable, num, obj, str } from "@dashios/schema";
+import { isRefusal, typedObject } from "@dashios/schema/kit";
 import { parseControlAction, parseShown } from "./controls.ts";
 import { parsePowerState } from "./power.ts";
 import type { AppletShellMessage } from "./protocol-types.ts";

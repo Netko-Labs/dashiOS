@@ -14,7 +14,7 @@
  *   results: choices a(ss); response 0 granted, 1 denied
  */
 
-import { AlertWindow, alertWindowHeight, Button, CHECKBOX, Checkbox, glyphs, SPACE } from "@dashi/ui";
+import { AlertWindow, alertWindowHeight, Button, CHECKBOX, Checkbox, glyphs, SPACE } from "@dashios/ui";
 import { useState } from "react";
 import type { InterfaceSpec } from "../../../src/shared/dbus/index.ts";
 import type { Choice } from "../../../src/shared/files/index.ts";

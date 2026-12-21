@@ -1,7 +1,7 @@
 /**
  * One applet catalog (Packages' Menu bar applets): its index.json and the
  * catalog's signature on it, checked before anything in it is believed
- * (@dashi/sdk's catalog.ts). Dashi's is the catalog repository's `index`
+ * (@dashios/sdk's catalog.ts). Dashi's is the catalog repository's `index`
  * branch on raw.githubusercontent.com (no API, no token), checked with
  * Dashi's key; one the person added is checked with the key they gave
  * (catalogs.ts). The last index that checked is kept, so the store works
@@ -17,7 +17,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
-import { type CatalogIndex, verifyIndex } from "@dashi/sdk";
+import { type CatalogIndex, verifyIndex } from "@dashios/sdk";
 import { type FetchLike, getBytes, NetworkError } from "../software/fetch.ts";
 import { digest } from "../software/paths.ts";
 

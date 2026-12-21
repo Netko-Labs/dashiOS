@@ -6,7 +6,7 @@
  */
 
 import { join } from "node:path";
-import { type FieldValue, isRefusal, parseGlyph, TONES, type ViewNode } from "@dashi/sdk";
+import { type FieldValue, isRefusal, parseGlyph, TONES, type ViewNode } from "@dashios/sdk";
 import type { Row, RowIcon, RowPreview, Tone } from "../row-model.ts";
 import type { Section } from "../sections.ts";
 import { KEYS, type Verb } from "../verbs.ts";
@@ -18,7 +18,7 @@ const prop = (node: ViewNode, name: string): string | undefined => {
 };
 
 /**
- * The wire's tones (@dashi/sdk `TONES`, protocol 6) in their order, as Mochi's roles: the text at three
+ * The wire's tones (@dashios/sdk `TONES`, protocol 6) in their order, as Mochi's roles: the text at three
  * strengths, the accent, then the error, warning and success jobs (red, peach, green).
  */
 const ROLES: readonly Tone[] = ["primary", "secondary", "tertiary", "accent", "error", "warning", "success"];

@@ -1,4 +1,4 @@
-import { CHECK, Group, Note, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { CHECK, Group, Note, SPACE, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { useEffect } from "react";
 import { LOCK } from "../../../control-center/glyphs.ts";

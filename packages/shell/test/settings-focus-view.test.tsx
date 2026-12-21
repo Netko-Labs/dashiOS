@@ -2,7 +2,7 @@ import { afterAll, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Appearance, DARK_CONTROLS, darkColors, GLASS, LIGHT_CONTROLS, lightColors, toneOf } from "@dashi/ui";
+import { Appearance, DARK_CONTROLS, darkColors, GLASS, LIGHT_CONTROLS, lightColors, toneOf } from "@dashios/ui";
 import { type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
 import type { PaneContext } from "../src/settings-app/context.ts";
 import { SettingsStore } from "../src/settings-app/store.ts";

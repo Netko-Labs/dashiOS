@@ -7,7 +7,7 @@
  * stays small whatever happens. Pure: store.ts reads and writes it.
  */
 
-import { isRecord } from "@dashi/schema";
+import { isRecord } from "@dashios/schema";
 import { prepare } from "../fold.ts";
 
 /** A decayed count, as of `at` (ms since the epoch). */

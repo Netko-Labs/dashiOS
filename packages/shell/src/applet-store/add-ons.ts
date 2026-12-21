@@ -9,7 +9,7 @@
  * without leaving the launcher (launcher-store.ts).
  */
 
-import { appletDataRoot, appletsRoot, consentNames, type InstalledApplet } from "@dashi/sdk";
+import { appletDataRoot, appletsRoot, consentNames, type InstalledApplet } from "@dashios/sdk";
 import shell from "../../package.json" with { type: "json" };
 import {
   AppletInstaller,

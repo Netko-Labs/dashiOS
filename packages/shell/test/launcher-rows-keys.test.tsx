@@ -5,7 +5,7 @@
  */
 
 import { expect, test } from "bun:test";
-import { lightColors } from "@dashi/ui";
+import { lightColors } from "@dashios/ui";
 import { type NativeTransport, render } from "@mirinjs/metal";
 import type { LauncherWindow } from "../src/launcher/lib/items.ts";
 import { detailColumn, textWidth } from "../src/launcher/lib/row-column.ts";

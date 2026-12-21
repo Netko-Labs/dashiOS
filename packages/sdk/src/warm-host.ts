@@ -19,7 +19,7 @@
  */
 
 import { join } from "node:path";
-import { hostTextAntialiasing } from "@dashi/ui";
+import { hostTextAntialiasing } from "@dashios/ui";
 import { type NativeHostOptions, type NativeHostTransport, type NativeWindowOptions, spawnNativeHost } from "@mirinjs/metal";
 
 export type Spawn = (binary: string, options: NativeHostOptions) => NativeHostTransport;

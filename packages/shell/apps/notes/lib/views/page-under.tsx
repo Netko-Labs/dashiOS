@@ -9,7 +9,7 @@
  * height.
  */
 
-import { CLEAR, type Palette, RADIUS, SPACE, TYPE, useColors, useTextSize, WEIGHT } from "@dashi/ui";
+import { CLEAR, type Palette, RADIUS, SPACE, TYPE, useColors, useTextSize, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { type ReactElement, useMemo } from "react";
 import { TASK_BOX, type Table, TableView } from "../../../../src/shared/markdown/index.ts";

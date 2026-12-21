@@ -7,23 +7,23 @@ describe("a new applet's package.json", () => {
     const files = templateFiles("weather");
     const pkg: unknown = JSON.parse(files["package.json"] ?? "{}");
     const manifest: unknown = JSON.parse(files["applet.json"] ?? "{}");
-    expect(pkg).toHaveProperty("dependencies", { "@dashi/sdk": sdk.version, ...sdk.peerDependencies });
+    expect(pkg).toHaveProperty("dependencies", { "@dashios/sdk": sdk.version, ...sdk.peerDependencies });
     expect(pkg).not.toHaveProperty("overrides");
-    expect(manifest).toHaveProperty("$schema", "./node_modules/@dashi/sdk/manifest.schema.json");
+    expect(manifest).toHaveProperty("$schema", "./node_modules/@dashios/sdk/manifest.schema.json");
     expect(files["src/main.tsx"]).toContain(`from "${sdk.name}"`);
   });
 
   for (const [root, mirin] of [
     ["/dev/dashiOS/packages", "/dev/mirin/packages"],
-    ["/usr/share/dashi/node_modules/@dashi", "/usr/share/dashi/node_modules/@mirinjs"],
+    ["/usr/share/dashi/node_modules/@dashios", "/usr/share/dashi/node_modules/@mirinjs"],
   ]) {
     test(`--local overrides the whole library graph in ${root}`, () => {
       const files = templateFiles("weather", `${root}/sdk`);
       const pkg: unknown = JSON.parse(files["package.json"] ?? "{}");
       expect(pkg).toHaveProperty("overrides", {
-        "@dashi/sdk": `file:${root}/sdk`,
-        "@dashi/ui": `file:${root}/ui`,
-        "@dashi/schema": `file:${root}/schema`,
+        "@dashios/sdk": `file:${root}/sdk`,
+        "@dashios/ui": `file:${root}/ui`,
+        "@dashios/schema": `file:${root}/schema`,
         "@mirinjs/metal": `file:${mirin}/metal`,
         "@mirinjs/metal-ui": `file:${mirin}/metal-ui`,
       });

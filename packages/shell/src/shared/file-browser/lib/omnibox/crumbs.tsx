@@ -5,7 +5,7 @@
  * way when the field is narrow.
  */
 
-import { RADIUS, SEARCH, SEARCH_FIELD, SearchField, SPACE, TYPE, useColors, useTextScale, WEIGHT } from "@dashi/ui";
+import { RADIUS, SEARCH, SEARCH_FIELD, SearchField, SPACE, TYPE, useColors, useTextScale, WEIGHT } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { useFiles, useFilesState } from "../../context.ts";

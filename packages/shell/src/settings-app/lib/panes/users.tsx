@@ -9,7 +9,7 @@
  * login needs an administrator: polkit asks, on the shell's own sheet.
  */
 
-import { Loading, Picture, SPACE, TextField, TYPE, useControlColors, WEIGHT } from "@dashi/ui";
+import { Loading, Picture, SPACE, TextField, TYPE, useControlColors, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useEffect, useState } from "react";
 import { useAccount } from "../../../accounts/index.ts";

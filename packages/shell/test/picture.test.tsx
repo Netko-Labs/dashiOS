@@ -5,7 +5,7 @@
  */
 
 import { expect, test } from "bun:test";
-import { Avatar, Picture } from "@dashi/ui";
+import { Avatar, Picture } from "@dashios/ui";
 import { type NativeEvent, type NativeTransport, render, Text } from "@mirinjs/metal";
 import type { ReactElement } from "react";
 import { AppIcon, resolveIcon } from "../src/shared/apps/index.ts";

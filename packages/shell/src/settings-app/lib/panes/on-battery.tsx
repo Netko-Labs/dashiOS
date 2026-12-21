@@ -7,7 +7,7 @@
  * switch, a screen with a lower rate.
  */
 
-import { SPACE, TextLink, TYPE, useControlColors } from "@dashi/ui";
+import { SPACE, TextLink, TYPE, useControlColors } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useCallback, useSyncExternalStore } from "react";
 import { type AutoRefresh, builtInScreen, type RefreshScreen } from "../../../display-config/auto-refresh.ts";

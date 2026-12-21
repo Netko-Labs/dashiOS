@@ -5,8 +5,8 @@
  * emoji, ❖↩ pastes it into the window that was in front.
  */
 
-import { defineApplet } from "@dashi/sdk";
-import { Action, ActionPanel, Grid } from "@dashi/sdk/launcher";
+import { defineApplet } from "@dashios/sdk";
+import { Action, ActionPanel, Grid } from "@dashios/sdk/launcher";
 import { useMemo, useState } from "react";
 import { allEmoji, findEmoji } from "./lib/search.ts";
 

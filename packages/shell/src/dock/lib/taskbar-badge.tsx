@@ -4,7 +4,7 @@
  * stands off the glyph. Its progress is the kit's bar, a mark tall, in the marks' place (taskbar-key.tsx `KeyFoot`).
  */
 
-import { pill, TYPE, useColors, useSolidTwin, WEIGHT } from "@dashi/ui";
+import { pill, TYPE, useColors, useSolidTwin, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { TASKBAR } from "../../theme.ts";
 import { countWords } from "./icon.tsx";

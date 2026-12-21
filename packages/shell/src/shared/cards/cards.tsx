@@ -20,7 +20,7 @@ import {
   useIncreaseContrast,
   useTextScale,
   WEIGHT,
-} from "@dashi/ui";
+} from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { Children, createContext, Fragment, isValidElement, type ReactNode, useContext, useMemo } from "react";
 import { CardRowsContext, cardRows } from "./edge.ts";

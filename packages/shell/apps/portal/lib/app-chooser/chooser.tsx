@@ -12,7 +12,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { Checkbox, glyphs, MoreButton, PickList, PickRow, SPACE, useColors, useTextScale } from "@dashi/ui";
+import { Checkbox, glyphs, MoreButton, PickList, PickRow, SPACE, useColors, useTextScale } from "@dashios/ui";
 import { ScrollView, Text, View } from "@mirinjs/metal";
 import { useState, useSyncExternalStore } from "react";
 import type { InterfaceSpec } from "../../../../src/shared/dbus/index.ts";

@@ -7,7 +7,7 @@
  * widget already shows (#24).
  */
 
-import { CLEAR, RADIUS, SPACE } from "@dashi/ui";
+import { CLEAR, RADIUS, SPACE } from "@dashios/ui";
 import { Svg, View } from "@mirinjs/metal";
 import { colourOf, glyph } from "../../../shared/inks/index.ts";
 import { useWidgetEnv } from "../../env.tsx";

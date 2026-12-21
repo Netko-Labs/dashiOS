@@ -26,7 +26,7 @@ export type RowIcon = { image: string } | { glyph: string; tone?: Tone } | { tex
 
 /**
  * The ink an extension's tag or glyph is drawn in: the text at three strengths, the accent, and the error, warning
- * and success jobs (red, peach, green: CO-1), Dashi's tokens for the mode drawn. The wire's names are @dashi/sdk's
+ * and success jobs (red, peach, green: CO-1), Dashi's tokens for the mode drawn. The wire's names are @dashios/sdk's
  * (tree-rows.ts maps them).
  */
 export type Tone = "primary" | "secondary" | "tertiary" | "accent" | "error" | "warning" | "success";

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { CAPSULE, RISTRETTO } from "@dashi/ui";
+import { CAPSULE, RISTRETTO } from "@dashios/ui";
 import { type Bounds, type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
 import { cue } from "../src/capsule/lib/edge-caption.tsx";
 import { FakeVoice } from "../src/capsule/lib/fake.ts";

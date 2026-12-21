@@ -4,7 +4,7 @@
  * `prepare`; `finish` (bloom, a tone shoulder) runs once over the whole picture after the pass.
  */
 
-import { isRecord } from "@dashi/schema";
+import { isRecord } from "@dashios/schema";
 import type { Lin } from "./colour.ts";
 
 /** One sample at (x, y) in pixels, its colour written into `out` (linear light). */

@@ -9,7 +9,7 @@
  * keeps above the panel, and takes no clicks.
  */
 
-import { Frosted, GLASS, SHADOW, useColors, useTextScale, WEIGHT } from "@dashi/ui";
+import { Frosted, GLASS, SHADOW, useColors, useTextScale, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useEffect, useRef, useState } from "react";
 

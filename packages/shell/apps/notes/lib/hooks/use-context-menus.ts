@@ -7,7 +7,7 @@
  */
 
 import { join } from "node:path";
-import { MENU_SEPARATOR, type MenuEntry } from "@dashi/ui";
+import { MENU_SEPARATOR, type MenuEntry } from "@dashios/ui";
 import { orderOf, untitled } from "../../../../src/shared/notes/index.ts";
 import { checkRows, deletedMenu, folderMenu, linkRows, noteMenu, placeMenu, sidebarMenu, textMenu, trashMenu } from "../context-menus.ts";
 import { placeOf } from "../filing.ts";

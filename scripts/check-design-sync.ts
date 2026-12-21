@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // H24, design.html and the code agree (decisions.md D589): every element of docs/design.html that
 // carries `data-token="NAME"` states that token's value in its text, NAME being a path into
-// @dashi/ui's exports (`TYPE.body`, `RADIUS.card`, `MENU.padding`, `BUTTON.window.height`). The
+// @dashios/ui's exports (`TYPE.body`, `RADIUS.card`, `MENU.padding`, `BUTTON.window.height`). The
 // numbers in the text, in order, are the token's: a TYPE role is its size then its line (one or
 // both may be stated), a WEIGHT its number (Metal names them: normal 400, semibold 600, bold 700,
 // extralight 200, light 300, medium 500), a SHADOW its preset's name, a colour its hex (the first
@@ -66,7 +66,7 @@ export function stated(value: unknown): Array<number | string> | null {
 /** Why a binding disagrees with `tokens`, or null when the page says what the code holds. */
 export function disagreement(binding: Binding, tokens: unknown): string | null {
   const value = at(tokens, binding.token);
-  if (value === undefined) return `${binding.token} is no @dashi/ui export`;
+  if (value === undefined) return `${binding.token} is no @dashios/ui export`;
   if (typeof value === "string" && COLOUR.test(value)) return colourDisagreement(binding, value);
   const want = stated(value);
   if (want === null) return `${binding.token} is not a measure`;

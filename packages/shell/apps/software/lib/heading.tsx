@@ -6,7 +6,7 @@
  * centred on the words.
  */
 
-import { SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { SPACE, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { ROW } from "./item-row.tsx";

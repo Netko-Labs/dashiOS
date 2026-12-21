@@ -1,6 +1,6 @@
 /** A model on this computer through Ollama, for the shell's own loop: one streamed chat request a turn (models.ts says how and why). */
 
-import { isRecord } from "@dashi/schema";
+import { isRecord } from "@dashios/schema";
 import { AnswerError, type Fetch, LOCAL_URL, localModels, toolsForRequest } from "../../ask/index.ts";
 import { type ChatModel, linesOf, parsed, send, TIMEOUT_MS, type ToolSpec, type WantedCall } from "./models.ts";
 

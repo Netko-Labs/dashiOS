@@ -7,7 +7,7 @@
  * refuses the whole.
  */
 
-import { bool, type Infer, int, lenientList, literal, map, nullable, num, obj, optional, type Shape, str } from "@dashi/schema";
+import { bool, type Infer, int, lenientList, literal, map, nullable, num, obj, optional, type Shape, str } from "@dashios/schema";
 
 const LOOSE = { strict: false } as const;
 

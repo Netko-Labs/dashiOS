@@ -7,7 +7,7 @@ import { afterAll, beforeAll } from "bun:test";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { generateKeys, sha256, sign, trustedComment, writeTar } from "@dashi/sdk";
+import { generateKeys, sha256, sign, trustedComment, writeTar } from "@dashios/sdk";
 import { type NativeEvent, type NativeRoot, type NativeTransport, render } from "@mirinjs/metal";
 import { AppletStore } from "../../apps/software/lib/applets/store.ts";
 import { type Services, ServicesContext } from "../../apps/software/lib/services.ts";

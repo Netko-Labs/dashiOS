@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { REACH } from "@dashi/sdk";
+import { REACH } from "@dashios/sdk";
 import { appletChip } from "../apps/software/lib/applets/words.ts";
 import { appAsks, appChip, chipLabel, type Operation, queueLine } from "../apps/software/lib/model.ts";
 import { failureOf } from "../apps/software/lib/store.ts";

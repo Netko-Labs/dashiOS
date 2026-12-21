@@ -1,6 +1,6 @@
 /**
  * Monochrome menu bar glyphs (tinted by the Svg `color`); the logo is
- * @dashi/ui's `LOGO`. The status glyphs are drawn for their state: Wi-Fi
+ * @dashios/ui's `LOGO`. The status glyphs are drawn for their state: Wi-Fi
  * arcs, the speaker's waves, and the battery's fill change with the system.
  */
 

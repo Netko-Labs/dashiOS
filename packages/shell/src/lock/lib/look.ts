@@ -5,7 +5,7 @@
  * and the wallpaper the clock takes its colour from.
  */
 
-import { DEFAULT_TEXT_SIZE } from "@dashi/ui";
+import { DEFAULT_TEXT_SIZE } from "@dashios/ui";
 import { isPhotoPath } from "../../shared/settings/index.ts";
 import type { Network } from "../../system/index.ts";
 import { DEFAULT_WALLPAPER_MODE, lockChoice, type WallpaperChoice, wallpaperSource } from "../../wallpaper/index.ts";

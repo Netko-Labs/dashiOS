@@ -10,7 +10,7 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { type Infer, maybe, num, obj, optional, str } from "@dashi/schema";
+import { type Infer, maybe, num, obj, optional, str } from "@dashios/schema";
 import type { HistoryKeep } from "../shared/pill/index.ts";
 
 const Entry = obj(

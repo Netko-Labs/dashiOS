@@ -6,7 +6,7 @@
  * asks for the password and then opens it; the live card's buttons work without it.
  */
 
-import { type AccessChoices, LOCK_CLOCK, loginColors, type PowerAction, useDark } from "@dashi/ui";
+import { type AccessChoices, LOCK_CLOCK, loginColors, type PowerAction, useDark } from "@dashios/ui";
 import { View, type WindowKeyInfo } from "@mirinjs/metal";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { formatLongDay, useClockPrefs, useMinuteClock, usesHour24 } from "../../shared/time/index.ts";

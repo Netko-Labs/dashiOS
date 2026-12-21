@@ -1,12 +1,12 @@
 /**
  * The six colours Dashi's capsule, questions and jobs may wear (docs/decisions.md D59, D857):
  * Ristretto's mauve (Dashi's own, and the agents'), blue, teal, green, maroon and peach, each worn as
- * its deep words tone under white (@dashi/ui PERSONA_COLORS; CO-14). No free colour: the text is
+ * its deep words tone under white (@dashios/ui PERSONA_COLORS; CO-14). No free colour: the text is
  * dictation's, pink needs you, red records. settings.json `persona.colour` holds the colour's name;
  * a `#rrggbb` saved before Mochi is read as the six's nearest by hue (`colourOf`, D857).
  */
 
-import { hexToOklch, PERSONA_COLORS, PERSONA_COLOUR_IDS, type PersonaColor, type PersonaColourId, RISTRETTO } from "@dashi/ui";
+import { hexToOklch, PERSONA_COLORS, PERSONA_COLOUR_IDS, type PersonaColor, type PersonaColourId, RISTRETTO } from "@dashios/ui";
 
 export type Colour = PersonaColor;
 

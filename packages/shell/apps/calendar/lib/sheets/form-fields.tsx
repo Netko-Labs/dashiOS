@@ -5,7 +5,7 @@
  * zone (typed as a name or a city).
  */
 
-import { CHEVRON_LEFT, CHEVRON_RIGHT, RADIUS, SPACE, TextField, ToolbarButton, TYPE, useColors } from "@dashi/ui";
+import { CHEVRON_LEFT, CHEVRON_RIGHT, RADIUS, SPACE, TextField, ToolbarButton, TYPE, useColors } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import { addDays, type Day, hereZone, parseZone, zoneCity } from "../../../../src/shared/calendar/index.ts";

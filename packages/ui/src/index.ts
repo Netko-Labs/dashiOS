@@ -1,4 +1,4 @@
-// @dashi/ui: Dashi's components, Dashi's look on @mirinjs/metal-ui's behaviors (docs/conventions.md, "UI Components").
+// @dashios/ui: Dashi's components, Dashi's look on @mirinjs/metal-ui's behaviors (docs/conventions.md, "UI Components").
 
 // Behaviors that are metal-ui's, taken from Dashi's own, under the kit's names: Undo and Redo (design.html PA-2,
 // KB-4) and a slider's arithmetic (slider-math.ts keeps the arrows' notches).

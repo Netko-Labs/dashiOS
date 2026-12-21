@@ -16,7 +16,7 @@
  */
 
 import { unlinkSync } from "node:fs";
-import { bool, isRecord, literal, maybe, num, obj, optional, type Shape, str, union } from "@dashi/schema";
+import { bool, isRecord, literal, maybe, num, obj, optional, type Shape, str, union } from "@dashios/schema";
 import type { NativeHostTransport, NativeRoot, SimCommand } from "@mirinjs/metal";
 
 const id = str();

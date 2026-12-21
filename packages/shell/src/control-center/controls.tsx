@@ -5,7 +5,7 @@
  * and the keyboard agree; this file draws what they act on.
  */
 
-import { BatteryTile, NowPlayingTile, RoundTile, SliderTile, type TileLook, WideTile } from "@dashi/ui";
+import { BatteryTile, NowPlayingTile, RoundTile, SliderTile, type TileLook, WideTile } from "@dashios/ui";
 import type { ReactNode } from "react";
 import { useSyncExternalStore } from "react";
 import { glyph } from "../shared/inks/index.ts";

@@ -28,7 +28,7 @@ export function guardProcess(): void {
   // One failing feature (a scan, a D-Bus call, a timer) must not take the menu
   // bar and the Dock down with it: Bun exits on anything unhandled, so log it
   // and keep going. The session restarts the shell only when it really dies.
-  // @dashi/ui paints by Control Center's Dark Mode; connected before anything renders.
+  // @dashios/ui paints by Control Center's Dark Mode; connected before anything renders.
   connectDarkMode();
   // Which build starts, so the log shows what a reload (`dashi-session reload-shell`) loaded.
   console.error(`dashi-shell: starting (pid ${process.pid}, Dashi ${installedVersion()})`);

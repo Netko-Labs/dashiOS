@@ -8,7 +8,7 @@
  * on the alert frame.
  */
 
-import { AlertSheet, Button, FormSheet, Group, Row, SPACE, TextField, TYPE, useColors, WARNING } from "@dashi/ui";
+import { AlertSheet, Button, FormSheet, Group, Row, SPACE, TextField, TYPE, useColors, WARNING } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { type ReactNode, useRef, useState } from "react";
 import type { CatalogLoad, CatalogSource } from "../../../../src/shared/applet-store/index.ts";

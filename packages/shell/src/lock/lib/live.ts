@@ -5,7 +5,7 @@
  * A widget that says the same thing yields to it (`yields`). Pure, so the order is tested without sources.
  */
 
-import { LOCK_SCREEN } from "@dashi/ui";
+import { LOCK_SCREEN } from "@dashios/ui";
 import type { LockWidget } from "../settings.ts";
 
 export type LiveKind = "call" | "needs" | "timer-due" | "music" | "agent" | "timer" | "update";

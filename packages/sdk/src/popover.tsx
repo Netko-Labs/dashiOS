@@ -1,13 +1,13 @@
 /**
  * A popover drawn by the applet's own Metal host: a React tree (with
- * @dashi/ui and metal-ui) on a layer-shell surface at the place the shell
+ * @dashios/ui and metal-ui) on a layer-shell surface at the place the shell
  * gave (protocol.ts, `popover`). The shell grants this applet's processes
  * the layer shell while the popover is open and takes it back when it
  * closes; it never runs the applet's code. Dark Mode follows the shell's
  * switch (appearance.ts).
  */
 
-import { hostTextAntialiasing, setAppearanceSource } from "@dashi/ui";
+import { hostTextAntialiasing, setAppearanceSource } from "@dashios/ui";
 import { type NativeHostTransport, render, type SurfaceOptions, spawnNativeHost, View } from "@mirinjs/metal";
 import type { ReactElement, ReactNode } from "react";
 import { appearance } from "./appearance.ts";

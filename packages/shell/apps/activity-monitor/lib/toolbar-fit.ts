@@ -10,11 +10,11 @@
  * default text size); `TOOLBAR_MIN_WIDTH` is the window's least width.
  */
 
-import { SEARCH_FIELD, SPACE } from "@dashi/ui";
+import { SEARCH_FIELD, SPACE } from "@dashios/ui";
 import { TABS } from "./menus.ts";
 
 export const TOOLBAR = {
-  /** Between the toolbar's items (@dashi/ui window.tsx). */
+  /** Between the toolbar's items (@dashios/ui window.tsx). */
   gap: SPACE.gap,
   /** "Activity Monitor", bold 13. */
   title: 108,
@@ -34,7 +34,7 @@ export const TOOLBAR = {
   end: SPACE.inset,
 } as const;
 
-/** A SearchField's own room around its text (@dashi/ui fields.tsx): padding 12, the magnifier 13, two gaps 8, the clear button 18, the input's padding 4. */
+/** A SearchField's own room around its text (@dashios/ui fields.tsx): padding 12, the magnifier 13, two gaps 8, the clear button 18, the input's padding 4. */
 export const SEARCH_CHROME = 55;
 
 export interface ToolbarFit {

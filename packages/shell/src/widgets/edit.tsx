@@ -7,7 +7,7 @@
  * column (gallery.tsx).
  */
 
-import { Frosted, OPACITY, pill, RADIUS, SPACE, TYPE, useTextScale, WEIGHT } from "@dashi/ui";
+import { Frosted, OPACITY, pill, RADIUS, SPACE, TYPE, useTextScale, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { type ReactNode, useRef, useState } from "react";
 import { textWidth } from "../shared/file-browser/tile-name.ts";

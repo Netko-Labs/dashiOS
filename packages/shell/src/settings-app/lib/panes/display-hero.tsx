@@ -8,7 +8,7 @@
  * arranging, the hero is the arrangement to drag (arrangement.tsx).
  */
 
-import { PictureChoice, RADIUS, SPACE, TYPE, useControlColors, WEIGHT } from "@dashi/ui";
+import { PictureChoice, RADIUS, SPACE, TYPE, useControlColors, WEIGHT } from "@dashios/ui";
 import { Image, Text, View } from "@mirinjs/metal";
 import type { Monitor } from "../../../display-config/monitors.ts";
 import { displayHero, type HeroPlace } from "../heroes.ts";

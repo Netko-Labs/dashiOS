@@ -7,7 +7,7 @@
  * call.
  */
 
-import { moveSelection } from "@dashi/ui";
+import { moveSelection } from "@dashios/ui";
 import { useRef } from "react";
 import { useAppMenus } from "../../../kit/index.ts";
 import type { MonitorActions } from "../actions.ts";

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { parseManifest } from "@dashi/sdk";
+import { parseManifest } from "@dashios/sdk";
 import { AppletConnection } from "../src/applets/lib/connection.ts";
 import type { AppletContext } from "../src/applets/lib/connection-context.ts";
 import { AppletGrants } from "../src/applets/lib/grants.ts";

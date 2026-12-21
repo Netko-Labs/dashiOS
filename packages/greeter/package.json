@@ -3,15 +3,15 @@
   "private": true,
   "version": "0.10.0",
   "type": "module",
-  "description": "Dashi's login screen: greetd's greeter, drawn by mirin Metal with @dashi/ui.",
+  "description": "Dashi's login screen: greetd's greeter, drawn by mirin Metal with @dashios/ui.",
   "scripts": {
     "start": "bun src/main.tsx",
     "test": "bun test",
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
-    "@dashi/schema": "0.10.1-next.0",
-    "@dashi/ui": "0.10.1-next.0",
+    "@dashios/schema": "0.10.1-next.1",
+    "@dashios/ui": "0.10.1-next.1",
     "@mirinjs/metal": "0.1.0-alpha.2",
     "react": "^19.2.0"
   },

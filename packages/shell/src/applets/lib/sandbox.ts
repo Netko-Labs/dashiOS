@@ -1,6 +1,6 @@
 /**
  * The sandbox an installed applet runs in: bubblewrap with only what its
- * manifest asks for (permissions.ts in @dashi/sdk). Always: the system's
+ * manifest asks for (permissions.ts in @dashios/sdk). Always: the system's
  * read-only /usr, the GPU for its Metal host, its own read-only folder at
  * /app, a private home (its data folder), the Wayland socket, and its own
  * applets socket. Nothing else unless asked:
@@ -21,7 +21,7 @@
  * permission (test/applets-sandbox.test.ts). launcher.ts runs them.
  */
 
-import { type Folder, type HardwareScope, type Manifest, type Permission, proxiedHosts } from "@dashi/sdk";
+import { type Folder, type HardwareScope, type Manifest, type Permission, proxiedHosts } from "@dashios/sdk";
 
 /** dashi-hardware's name and object (docs/hardware.md). */
 export const HARDWARE_BUS_NAME = "dev.dashi.Hardware1";

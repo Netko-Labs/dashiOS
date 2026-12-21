@@ -1,6 +1,6 @@
 //! `glass-style`: how each material level looks and whether glass is frosted,
 //! shows only the wallpaper, or is drawn solid (docs/compositor-ipc.md). The
-//! shell sends it from `@dashi/ui`'s `theme/glass.ts` for the mode it is in,
+//! shell sends it from `@dashios/ui`'s `theme/glass.ts` for the mode it is in,
 //! and again when the mode, Reduce Transparency or battery saver change: every
 //! number is the shell's (TypeScript decides); this only range-checks them.
 

@@ -26,8 +26,8 @@
  * the launcher found every field filled as it says.
  */
 
-import { isRecord } from "@dashi/schema";
-import { id, integer, isRefusal, type Refusal, record, refuse, text } from "@dashi/schema/kit";
+import { isRecord } from "@dashios/schema";
+import { id, integer, isRefusal, type Refusal, record, refuse, text } from "@dashios/schema/kit";
 import { parseTree, type ViewNode } from "./tree.ts";
 
 export const VIEW_PROTOCOL = 6;

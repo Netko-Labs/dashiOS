@@ -17,7 +17,7 @@ test("dev --vm names the checkout's Metal host, so a popover isn't drawn by the 
 });
 
 test("an installed SDK has no checkout's host to name", () => {
-  expect(checkoutMetalHost("/usr/share/dashi/node_modules/@dashi/sdk")).toBeNull();
+  expect(checkoutMetalHost("/usr/share/dashi/node_modules/@dashios/sdk")).toBeNull();
 });
 
 test("the host is named only once it is built, and one already named is kept", () => {

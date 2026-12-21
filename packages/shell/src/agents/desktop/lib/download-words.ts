@@ -1,6 +1,6 @@
 /** What a click that started a download says (desktop/browser.ts). */
 
-import { isRecord } from "@dashi/schema";
+import { isRecord } from "@dashios/schema";
 
 /** A click's download, in words: where it landed and whether it is whole. */
 export function downloadWords(download: unknown): string {

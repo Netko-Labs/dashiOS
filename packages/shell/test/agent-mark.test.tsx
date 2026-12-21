@@ -7,7 +7,7 @@
  */
 
 import { describe, expect, test } from "bun:test";
-import { RISTRETTO } from "@dashi/ui";
+import { RISTRETTO } from "@dashios/ui";
 import { type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
 import { AgentMark } from "../src/agent-mark.tsx";
 import { AgentRuns } from "../src/agents/handoff/store.ts";

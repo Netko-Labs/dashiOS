@@ -7,7 +7,7 @@
  * or the icon opens the item's page; the action column is the row's one button (Get, Open, Update) or its progress.
  */
 
-import { BUTTON, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { BUTTON, SPACE, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 

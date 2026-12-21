@@ -6,7 +6,7 @@
  * the rules are tested without waiting.
  */
 
-import { LOCK_SCREEN } from "@dashi/ui";
+import { LOCK_SCREEN } from "@dashios/ui";
 
 export type Phase = "rest" | "reach";
 

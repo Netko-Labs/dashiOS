@@ -10,7 +10,7 @@
  * draws the frames, and boot/launcher.tsx puts the rects on the screen.
  */
 
-import { SPACE } from "@dashi/ui";
+import { SPACE } from "@dashios/ui";
 import type { LauncherWindow } from "./lib/items.ts";
 import { windowsOf } from "./lib/items.ts";
 import { keepInView } from "./lib/selection.ts";

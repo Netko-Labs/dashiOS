@@ -19,7 +19,7 @@
  *   }
  */
 
-import { isInsidePath, isRefusal, list, optionalText, type Refusal, record, refuse, text } from "@dashi/schema/kit";
+import { isInsidePath, isRefusal, list, optionalText, type Refusal, record, refuse, text } from "@dashios/schema/kit";
 import { type AccountWanted, parseAccounts } from "./accounts.ts";
 import { type AppletCommand, parseCommands } from "./commands.ts";
 import { type AppletControl, needsControlsPermission, parseControls } from "./controls.ts";

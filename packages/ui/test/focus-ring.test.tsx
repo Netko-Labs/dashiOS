@@ -49,7 +49,7 @@ async function ringsIn(element: ReactNode): Promise<(string | null)[]> {
 
 const noop = (): void => {};
 
-/** Every focusable control of @dashi/ui, under a root that names no ring. */
+/** Every focusable control of @dashios/ui, under a root that names no ring. */
 function Controls() {
   return (
     <View>
@@ -91,7 +91,7 @@ test("the ring is lavender, the keyboard's alone, in both modes: never the accen
   expect(LOGIN.focusRing).toBe(darkColors.focusRing);
 });
 
-test("the roots @dashi/ui draws name the ring too: a sheet, an alert window, the login screen", async () => {
+test("the roots @dashios/ui draws name the ring too: a sheet, an alert window, the login screen", async () => {
   for (const [dark, colors] of [
     [false, lightColors],
     [true, darkColors],

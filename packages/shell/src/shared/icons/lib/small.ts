@@ -4,7 +4,7 @@
  * light and a 1 px hairline (22 %, Dark 60 %); the soft parts survive only at 32.
  */
 
-import { TILE_GLASS } from "@dashi/ui";
+import { TILE_GLASS } from "@dashios/ui";
 import type { NyuhakuIcon } from "../types.ts";
 import { type Grid, layersSvg } from "./draw.ts";
 import { squircle } from "./shapes.ts";

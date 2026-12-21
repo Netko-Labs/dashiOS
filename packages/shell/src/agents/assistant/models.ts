@@ -1,6 +1,6 @@
 /** settings.json `agents.models`, read from the file (decisions.md D262): per answerer, a model's name when typed and when spoken. */
 
-import { isRecord } from "@dashi/schema";
+import { isRecord } from "@dashios/schema";
 import { isModelName } from "../ask/local.ts";
 import type { ModelChoices } from "./types.ts";
 

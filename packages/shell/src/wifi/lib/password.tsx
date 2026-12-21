@@ -6,7 +6,7 @@
  * so a typo is one fix away.
  */
 
-import { AlertSheet, Checkbox, TextField } from "@dashi/ui";
+import { AlertSheet, Checkbox, TextField } from "@dashios/ui";
 import { useState } from "react";
 import { wifiGlyph } from "../../glyphs.ts";
 import { joinMessage, passwordProblem } from "../networks.ts";

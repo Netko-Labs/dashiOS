@@ -19,7 +19,7 @@
  * changed by another app while there were changes here.
  */
 
-import { AppWindow, Notice } from "@dashi/ui";
+import { AppWindow, Notice } from "@dashios/ui";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { EditorModel } from "../model.ts";
 import { displayName, folderLabel } from "../names.ts";

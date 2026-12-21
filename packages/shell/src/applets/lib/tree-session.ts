@@ -2,7 +2,7 @@
  * One open view of an extension's command (protocol 6), as the launcher
  * reaches it (actions/types.ts `TreeView`): the trees it sent, a stack when
  * it pushed one over another, its last toast, and the events it is sent.
- * The shell checks every tree and patch (@dashi/sdk `parseTree`,
+ * The shell checks every tree and patch (@dashios/sdk `parseTree`,
  * `applyPatch`) before the launcher draws a node of it; a patch that would
  * break the tree is refused and the view stays as it was.
  *
@@ -23,7 +23,7 @@ import {
   type ViewMessage,
   type ViewNode,
   type ViewShellMessage,
-} from "@dashi/sdk";
+} from "@dashios/sdk";
 import type { Outcome, TreeActed, TreeSnapshot, TreeView } from "../../actions/index.ts";
 import type { Drafts } from "../drafts.ts";
 import { ACCOUNT_ASK, connectAsked, providerOf, type SessionAccounts, startSignIn } from "./tree-accounts.ts";

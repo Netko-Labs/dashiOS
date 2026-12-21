@@ -4,7 +4,7 @@
  * keeps. summary.tsx lays them out.
  */
 
-import type { RistrettoName } from "@dashi/ui";
+import type { RistrettoName } from "@dashios/ui";
 import { formatBytes, formatCount, formatPercent, formatRate } from "./format.ts";
 import { niceMax, stacked } from "./graph.ts";
 import type { Line } from "./lines.ts";

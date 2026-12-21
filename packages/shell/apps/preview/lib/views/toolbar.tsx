@@ -6,7 +6,7 @@
  * holds is planned to fit (fold.ts), never cut at the edge.
  */
 
-import { INFO, type MenuItem, MORE, Spinner, ToolbarButton, TYPE, useColors, WindowTitle } from "@dashi/ui";
+import { INFO, type MenuItem, MORE, Spinner, ToolbarButton, TYPE, useColors, WindowTitle } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { Fragment } from "react";
 import { DIVIDER, dividerBefore, MEASURES, SPINNER_SIZE, TOOLS, type ToolbarPlan, type ToolId } from "../fold.ts";

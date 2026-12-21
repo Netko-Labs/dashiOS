@@ -4,7 +4,7 @@
  * "Clipboard history and snippets").
  */
 
-import { bool, list, literal, nullable, num, obj, optional, str } from "@dashi/schema";
+import { bool, list, literal, nullable, num, obj, optional, str } from "@dashios/schema";
 import { FrameShape, WindowId } from "../../wire.ts";
 import { Done, method } from "./spec.ts";
 

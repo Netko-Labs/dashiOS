@@ -1,6 +1,6 @@
 /** Sleep, Restart, and Shut Down from the login screen, through logind (polkit allows the active seat). */
 
-import type { PowerAction } from "@dashi/ui";
+import type { PowerAction } from "@dashios/ui";
 
 const VERBS: Record<PowerAction, string> = { sleep: "suspend", restart: "reboot", shutdown: "poweroff" };
 

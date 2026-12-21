@@ -5,7 +5,7 @@
  * and whether snippets expand in terminals. settings.json `clipboard`.
  */
 
-import { SPACE, TextField } from "@dashi/ui";
+import { SPACE, TextField } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useState, useSyncExternalStore } from "react";
 import type { ClipboardHistory, HistorySnapshot } from "../../../clipboard/history.ts";

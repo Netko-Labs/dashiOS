@@ -4,7 +4,7 @@
  */
 
 import { expect, test } from "bun:test";
-import { lightColors } from "@dashi/ui";
+import { lightColors } from "@dashios/ui";
 import { type NativeTransport, render } from "@mirinjs/metal";
 import { widgetColours } from "../src/shared/inks/index.ts";
 import { Card, WidgetEnvProvider, type WidgetHub } from "../src/widgets/index.ts";

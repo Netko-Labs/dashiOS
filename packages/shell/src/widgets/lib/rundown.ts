@@ -5,7 +5,7 @@
  * view draws what this returns.
  */
 
-import type { RistrettoName } from "@dashi/ui";
+import type { RistrettoName } from "@dashios/ui";
 import type { GlyphName } from "../../shared/inks/index.ts";
 
 export type RundownSource = "calendar" | "timer" | "weather" | "agents" | "battery";

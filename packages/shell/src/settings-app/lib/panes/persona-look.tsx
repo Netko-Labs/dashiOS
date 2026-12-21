@@ -4,7 +4,7 @@
  * shape of the person's own (docs/decisions.md D59, D75).
  */
 
-import { PictureChoice, RADIUS, SPACE, toneOf, useDark } from "@dashi/ui";
+import { PictureChoice, RADIUS, SPACE, toneOf, useDark } from "@dashios/ui";
 import { Svg, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { useSyncExternalStore } from "react";

@@ -15,7 +15,7 @@
  * (person-only.ts): an agent's press changes nothing and the row says so.
  */
 
-import { FoldedChoices, Loading, SPACE } from "@dashi/ui";
+import { FoldedChoices, Loading, SPACE } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { speedWord } from "../../../rewrite/speed-word.ts";

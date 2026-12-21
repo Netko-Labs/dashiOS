@@ -2,7 +2,7 @@
  * The login screen's own controls, in its look (LOGIN's washes on the
  * darkened wallpaper): a person's picture, the way back to everyone
  * ("Other users", a drawn chevron: CP-4), the session as a chip, and one
- * person to pick. The greeter puts them round @dashi/ui's LoginScreen; each
+ * person to pick. The greeter puts them round @dashios/ui's LoginScreen; each
  * is a control, so it lives in the kit (H22, UI-1).
  */
 

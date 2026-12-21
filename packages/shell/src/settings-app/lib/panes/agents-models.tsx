@@ -9,7 +9,7 @@
  * Anthropic key lists, what Ollama has installed.
  */
 
-import { PopUpButton, type PopUpOption } from "@dashi/ui";
+import { PopUpButton, type PopUpOption } from "@dashios/ui";
 import { useEffect, useState } from "react";
 import { ANSWERERS, type AnswererChoice } from "../../../agents/ask/answerer.ts";
 import { FIREWORKS_MODELS } from "../../../agents/ask/fireworks.ts";

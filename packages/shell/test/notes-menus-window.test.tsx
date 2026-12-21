@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from "bun:te
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { setTextSizeSource } from "@dashi/ui";
+import { setTextSizeSource } from "@dashios/ui";
 import { type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
 import { NotesModel } from "../apps/notes/lib/model.ts";
 import { NotesWindow } from "../apps/notes/lib/views/view.tsx";

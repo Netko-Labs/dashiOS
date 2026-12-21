@@ -1,10 +1,10 @@
 /**
- * `--scale`: the prompt and @dashi/ui's slider, with the value beside it
+ * `--scale`: the prompt and @dashios/ui's slider, with the value beside it
  * (`--hide-value` leaves it out). The arrow keys step it. OK prints the value;
  * `--print-partial` prints each value as the slider settles on it too.
  */
 
-import { Slider, SPACE, TYPE, useColors } from "@dashi/ui";
+import { Slider, SPACE, TYPE, useColors } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { type Answer, DialogFrame, standardButtons } from "./frame.tsx";

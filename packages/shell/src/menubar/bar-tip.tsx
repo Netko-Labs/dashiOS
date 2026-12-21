@@ -3,10 +3,10 @@
  * "Claude Code · Cutting the demo video") after the pointer rests there.
  * The bar is one 28 px row and can't draw below itself, so the tip is a
  * small surface of its own under it, which never takes the keyboard. It
- * looks like @dashi/ui's tooltips (tooltip.tsx).
+ * looks like @dashios/ui's tooltips (tooltip.tsx).
  */
 
-import { RADIUS, SHADOW, SPACE, TOOLTIP_DELAY_MS, TYPE, useColors, useSolidTwin } from "@dashi/ui";
+import { RADIUS, SHADOW, SPACE, TOOLTIP_DELAY_MS, TYPE, useColors, useSolidTwin } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import type { OpenOverlay, OverlayHandle } from "../overlay.tsx";
 import { barHeightNow } from "../theme.ts";

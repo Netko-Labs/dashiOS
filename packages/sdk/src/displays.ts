@@ -10,7 +10,7 @@
  *                                  "input": {"value": 15, "choices": [17, 18, 15, 26]}}}]}
  */
 
-import { type Infer, int, lenientList, literal, maybe, nullable, obj, optional, record, str, union } from "@dashi/schema";
+import { type Infer, int, lenientList, literal, maybe, nullable, obj, optional, record, str, union } from "@dashios/schema";
 
 /** dashi-hardware's name, object and interface on the system bus. */
 export const DISPLAYS_BUS = { name: "dev.dashi.Hardware1", path: "/dev/dashi/Hardware1", interface: "dev.dashi.Hardware1" } as const;

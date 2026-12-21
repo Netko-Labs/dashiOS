@@ -5,7 +5,7 @@
  * errors carry dashi-secretd's words, which never hold one.
  */
 
-import { isRecord } from "@dashi/schema";
+import { isRecord } from "@dashios/schema";
 import { LineBuffer } from "../../shared/io/index.ts";
 import { headersField, headersOf, parseToken } from "./lib/vault-token-items.ts";
 import type { NewToken, TokenChange, TokenSummary } from "./types.ts";

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { int, list, str } from "@dashi/schema";
+import { int, list, str } from "@dashios/schema";
 import { ProtocolError, Variant } from "../src/shared/dbus/index.ts";
 import { readReply, value, values, variantOf } from "../src/shared/dbus/lib/reply.ts";
 

@@ -8,7 +8,7 @@
  * come from the same numbers.
  */
 
-import { SPACE } from "@dashi/ui";
+import { SPACE } from "@dashios/ui";
 import type { Rect } from "../layout.ts";
 
 export const ICON = 64;

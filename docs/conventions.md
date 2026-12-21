@@ -63,8 +63,8 @@ z2 emptied them (D860): any hit fails.
 | H19 | From outside a module, import its `index.ts`, or a file its `index.ts` re-exports; never another file inside it. A test may also import the module's `lib/`, and a nested module's public files. Only an `index.ts` (or a file a package's `exports` names) re-exports: no file keeps an old import path alive. | `scripts/check-modules.ts` (`deep-imports`, `re-exports`) | `bun scripts/check-modules.ts` |
 | H20 | A `shared/` concern is used by two sibling modules or more, and sits in a folder named for its concern: no loose files in `shared/`, no `utils/` or `helpers/`. | `scripts/check-modules.ts` (`shared-use`) | `bun scripts/check-modules.ts` |
 | H21a | Colours and scales: no hex outside `packages/ui/src/theme/`; no font size off TY-1's rows, radius off RA-1, weight off TY-2, shadow off DE-1 (design.html CO-5, TK-1). | `scripts/check-design-values.ts`, per workstream (`scripts/lists/h21/W1.txt` … `W7.txt`) | `bun scripts/check-design-values.ts` |
-| H21b | Every measure is a token: no literal for a font size, line height, spacing, radius, opacity, weight or shadow in a style; a component's own measure is a named constant beside it in `@dashi/ui` (a SCREAMING_CASE `const` at its file's top level). 0, `"auto"`, a percentage, a 1 px hairline's offset and a negated token (`-SPACE.xs`) are no literal; timers (`…Ms`, a delay) are their module's named constants, not style measures (design.html TK-1, TY-3; decisions.md D680). | `scripts/check-design-measures.ts`, per workstream (`scripts/lists/h21b/W1.txt` … `W7.txt`, all empty) | `bun scripts/check-design-measures.ts` |
-| H22 | Controls come from the kit: no role-drawn control, bare `TextInput` or control-named component outside `@dashi/ui`; a component that renders a kit `Sheet`, `Button`, `Chip`, `BarItem`, `Checkbox` or `PopUpButton` is not one (design.html UI-1, UI-8 to UI-15, UI-18; decisions.md D609, D634, D638). | `scripts/check-design-kit.ts`, per workstream (`scripts/lists/h22/W1.txt` … `W7.txt`) | `bun scripts/check-design-kit.ts` |
+| H21b | Every measure is a token: no literal for a font size, line height, spacing, radius, opacity, weight or shadow in a style; a component's own measure is a named constant beside it in `@dashios/ui` (a SCREAMING_CASE `const` at its file's top level). 0, `"auto"`, a percentage, a 1 px hairline's offset and a negated token (`-SPACE.xs`) are no literal; timers (`…Ms`, a delay) are their module's named constants, not style measures (design.html TK-1, TY-3; decisions.md D680). | `scripts/check-design-measures.ts`, per workstream (`scripts/lists/h21b/W1.txt` … `W7.txt`, all empty) | `bun scripts/check-design-measures.ts` |
+| H22 | Controls come from the kit: no role-drawn control, bare `TextInput` or control-named component outside `@dashios/ui`; a component that renders a kit `Sheet`, `Button`, `Chip`, `BarItem`, `Checkbox` or `PopUpButton` is not one (design.html UI-1, UI-8 to UI-15, UI-18; decisions.md D609, D634, D638). | `scripts/check-design-kit.ts`, per workstream (`scripts/lists/h22/W1.txt` … `W7.txt`) | `bun scripts/check-design-kit.ts` |
 | H23 | Mochi's colour rules: every colour is Ristretto's (no retired colour named: Kombu, the ingredients, the Tints, the Inks and the tally, the amber, the agents' old purple; every colour in the theme one of `ristretto.ts`'s or Frost's materials), never black on colour by night (each fill the theme gives words, read in Dark), the focus ring's colour only for the ring, no palette from another platform (design.html CO-1, CO-4, CO-14, KB-2; decisions.md D831). z2 emptied its lists (D860): any hit fails. | `scripts/check-design-colours.ts`, `scripts/design-ristretto.ts`, per workstream (`scripts/lists/h23/W1.txt` … `W7.txt`) | `bun scripts/check-design-colours.ts` |
 | H24 | design.html and the code agree: each measure or colour the page binds with `data-token` holds the value of that token or constant (a colour as its hex: `RISTRETTO.mauve.light` is `#8B00E7`; decisions.md D589, D830). | `scripts/check-design-sync.ts` | `bun scripts/check-design-sync.ts` |
 
@@ -121,8 +121,8 @@ pair: `bun scripts/list-rename.ts OLD NEW`. It never adds an entry.
 | apps | `packages/shell/apps/*`: the first-party apps, one Bun process and one Metal window each, built on `apps/kit`. |
 | app kit | `packages/shell/apps/kit`: the runtime a first-party app runs on (window, menus, clipboard, control socket). Not components. |
 | greeter | `packages/greeter` (`@dashi/greeter`): the login screen, greetd's greeter. |
-| Dashi UI | `packages/ui` (`@dashi/ui`): Dashi's own components and palettes. |
-| metal-ui | `@mirinjs/metal-ui` (mirin): behaviors without a look (focus, keys, layers, placement, selection, forms, accessibility), as unstyled parts and hooks; `@dashi/ui` paints them. |
+| Dashi UI | `packages/ui` (`@dashios/ui`): Dashi's own components and palettes. |
+| metal-ui | `@mirinjs/metal-ui` (mirin): behaviors without a look (focus, keys, layers, placement, selection, forms, accessibility), as unstyled parts and hooks; `@dashios/ui` paints them. |
 | Metal host | `mirin-metal-host`: mirin's native process that draws a React tree with sumi. |
 | session | `session/`: the login entry point (`dashi-session`), the systemd user target, session files. |
 | spin | `spin/`: packaging and image files, by package. |
@@ -157,9 +157,9 @@ packages/
     bin/              the shell's helper programs (dashi-mcp, dashi-agent, …)
     browser-extension/ Dashi's Helium extension
   greeter/          @dashi/greeter: the login screen (greetd's greeter)
-  ui/               @dashi/ui: Dashi's own components and palettes
-  sdk/              @dashi/sdk: APIs for applets, launcher extensions and widgets, and the dashi-applet CLI (docs/applets.md)
-  schema/           @dashi/schema: the one parser for outside data (shapes: parser, type, JSON Schema)
+  ui/               @dashios/ui: Dashi's own components and palettes
+  sdk/              @dashios/sdk: APIs for applets, launcher extensions and widgets, and the dashi-applet CLI (docs/applets.md)
+  schema/           @dashios/schema: the one parser for outside data (shapes: parser, type, JSON Schema)
 data/
   models/           the hardware model database (data/models/*.json, schema.json)
   fixtures/         captured hardware for tests (a laptop's sysfs, the capture script)
@@ -224,15 +224,16 @@ Consumer manifests pin Metal and Metal UI to exact releases. Use the mirin branc
 (for a release, the one `.mirin-branch` names, decisions.md D1693 and D1815).
 CI picks it the same way, as described under "Verification".
 
-New packages go under `packages/<name>` with a scoped name (`@dashi/<name>`);
-new Rust crates under `crates/<name>`, in the root Cargo workspace.
+Public libraries live under `packages/<name>` and publish as `@dashios/<name>`.
+The private shell and greeter keep their `@dashi` names.
+New Rust crates go under `crates/<name>` in the root Cargo workspace.
 
 ## UI Components
 
-There is one kit, `@dashi/ui`, with two looks (decisions.md D573; design.html
+There is one kit, `@dashios/ui`, with two looks (decisions.md D573; design.html
 TK-2, UI-1):
 
-1. **`@dashi/ui`** for every control (button, text field, search field,
+1. **`@dashios/ui`** for every control (button, text field, search field,
    switch, checkbox, slider, segmented, pop-up button, chip, sheet, form sheet,
    pick row, month grid, progress, error and empty states, …) and for what is
    Dashi's own: the grouped-row controls, the app window and its unified title
@@ -241,28 +242,28 @@ TK-2, UI-1):
    and the panel look (Settings, Control Center, the battery panel, the menu
    bar, the capsule, the launcher's conversation, the Installer). The shell's
    `shared/controls` is not a second kit: it is the panel look, and moves into
-   `@dashi/ui`.
-2. **metal-ui's parts for behavior, `@dashi/ui` for Dashi's look.**
+   `@dashios/ui`.
+2. **metal-ui's parts for behavior, `@dashios/ui` for Dashi's look.**
    `@mirinjs/metal-ui` is behaviors without a look: focus, keys, layers,
    placement, selection, forms and accessibility, as unstyled parts, the
    hooks they are made of (`/behaviors`) and the kernel to make more
-   (`/kernel`). `@dashi/ui` builds each control on its part, or on the
+   (`/kernel`). `@dashios/ui` builds each control on its part, or on the
    behaviors when no part fits, and paints it with Dashi's palettes
    (`useColors()`, `buttonLook`, the selection wash; decisions.md D1300 to
-   D1304). Only `@dashi/ui` imports it, behind `@dashi/ui`'s names; apps and
+   D1304). Only `@dashios/ui` imports it, behind `@dashios/ui`'s names; apps and
    shell modules never do. Where a part can't reproduce Dashi's behavior or
-   look, `@dashi/ui` keeps its own and the gap goes to mirin, which fixes it
+   look, `@dashios/ui` keeps its own and the gap goes to mirin, which fixes it
    at the source; never a copy of a behavior metal-ui has.
 3. **The app or shell module** for a component only one place uses that is not
-   a control. Promote it to `@dashi/ui` when a second app or shell module needs
+   a control. Promote it to `@dashios/ui` when a second app or shell module needs
    it, not before. A control is never drawn in a module (H22).
 
-Every measure and colour in a style is a token from `@dashi/ui`'s theme
+Every measure and colour in a style is a token from `@dashios/ui`'s theme
 (`theme/`: palette, surfaces, and `measures.ts`'s `TYPE`, `WEIGHT`, `SPACE`,
 `RADIUS`, `SHADOW`, `OPACITY`, `MOTION`, `DELAY`, `CURVE`), never a literal
 (H21a, H21b); design.html states each value and names its token (H24).
 
-`@dashi/ui` holds components and design tokens only: no D-Bus, no files, no
+`@dashios/ui` holds components and design tokens only: no D-Bus, no files, no
 processes, no shell state. What it needs from the host (Dark Mode) comes in
 through a small interface the host connects (`setAppearanceSource`).
 
@@ -298,7 +299,7 @@ file. `scripts/modules.ts` says the same in code. A module looks like this:
   app (H4), so it has no `index.ts`, and its other files are in `lib/`.
 - No file re-exports another's names to keep an old import path alive (H19).
   When a name moves, its importers move with it; only `index.ts` re-exports,
-  and a file a package's `exports` names (`@dashi/sdk/protocol`).
+  and a file a package's `exports` names (`@dashios/sdk/protocol`).
 
 Rules for `lib/` (H18):
 
@@ -426,7 +427,7 @@ packages/shell/src/menus/
 - Prefer `??`, `??=`, spread, `.map`/`.filter`, `Set`, and `Map` over sentinel
   logic and lookup loops. Prefer positive predicates (`isReady`, `hasWindow`).
 - Parse JSON, IPC frames, D-Bus replies, config, and subprocess output with
-  `@dashi/schema` (`packages/schema`), the one parser for outside data: a shape
+  `@dashios/schema` (`packages/schema`), the one parser for outside data: a shape
   gives the parser (a typed value, or a refusal naming the field), the type
   (`Infer<typeof S>`, never written by hand beside it) and a JSON Schema.
   Avoid ad hoc string manipulation, and private `isRecord`s: use the shape's
@@ -446,7 +447,7 @@ packages/shell/src/menus/
 
 - `src/` contains production code only; tests live in `test/`.
 - A package's public API is its `exports` map. Import other packages by name
-  (`@dashi/ui`), never by a relative path into them.
+  (`@dashios/ui`), never by a relative path into them.
 - One concern per file or folder.
 - `index.ts` barrels re-export only: no declarations, setup work, or side
   effects (H6). An entry point is `main.ts`. Only `index.ts` re-exports.

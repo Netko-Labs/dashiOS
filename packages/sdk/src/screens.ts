@@ -12,7 +12,7 @@
  * change (a monitor plugged in, a mode or scale changed).
  */
 
-import { bool, type Infer, lenientList, maybe, num, obj, str } from "@dashi/schema";
+import { bool, type Infer, lenientList, maybe, num, obj, str } from "@dashios/schema";
 
 /** The protocol that brings it. */
 export const SCREENS_PROTOCOL = 7;

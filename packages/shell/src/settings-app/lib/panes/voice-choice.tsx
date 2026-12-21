@@ -5,7 +5,7 @@
  * on this computer is fetched by the row under it (voice.tsx `Corrections`). Only the person's own press changes them.
  */
 
-import { FoldedChoices } from "@dashi/ui";
+import { FoldedChoices } from "@dashios/ui";
 import { CORRECTION_CHOICES, type CorrectionChoice, isCorrectionChoice } from "../../../rewrite/index.ts";
 import { Group, Note } from "../../../shared/cards/index.ts";
 import { isRecognizer, RECOGNIZERS, type Recognizer } from "../../../voice/index.ts";

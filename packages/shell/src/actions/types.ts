@@ -9,7 +9,7 @@
  * the person types.
  */
 
-import type { FieldValue, ToastStyle, ViewNode } from "@dashi/sdk";
+import type { FieldValue, ToastStyle, ViewNode } from "@dashios/sdk";
 import type { Scope } from "../agents/consent.ts";
 import type { ToolResult } from "../agents/context.ts";
 import type { Call, ToolName } from "../agents/tools/types.ts";

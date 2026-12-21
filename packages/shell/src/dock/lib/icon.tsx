@@ -8,7 +8,7 @@
  * GPU at every size in between, so growing never asks for another file (D1414).
  */
 
-import { CLEAR, GLASS, KEYCAP, Keycap, pill, pressInset, SPACE, TYPE, useColors, usePressWeight, useSolidTwin, WEIGHT } from "@dashi/ui";
+import { CLEAR, GLASS, KEYCAP, Keycap, pill, pressInset, SPACE, TYPE, useColors, usePressWeight, useSolidTwin, WEIGHT } from "@dashios/ui";
 
 import { type Bounds, type DropInfo, type PointerInfo, Text, useWindowGlass, View } from "@mirinjs/metal";
 import { useRef, useState } from "react";

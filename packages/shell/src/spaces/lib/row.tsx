@@ -14,7 +14,7 @@
  * screen, closed or open (DE-4; frost-objects board 13).
  */
 
-import { Frosted } from "@dashi/ui";
+import { Frosted } from "@dashios/ui";
 import { useState, useSyncExternalStore } from "react";
 import { KeyCatcher } from "../../overlay.tsx";
 import { ROW } from "./row-layout.ts";

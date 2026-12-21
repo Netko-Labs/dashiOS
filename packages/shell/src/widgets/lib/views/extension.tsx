@@ -1,7 +1,7 @@
 /** An outside extension's widget, drawn from its tree in Dashi's type and the text, no colour of its own (it cannot ask for one, #30); private nodes blank on the lock screen. */
 
-import type { ViewNode } from "@dashi/sdk";
-import { SPACE, useTextScale } from "@dashi/ui";
+import type { ViewNode } from "@dashios/sdk";
+import { SPACE, useTextScale } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { DotRow } from "../../../shared/inks/index.ts";
 import { useCard, useRedacted } from "../../look.tsx";

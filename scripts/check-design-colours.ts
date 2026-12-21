@@ -5,7 +5,7 @@
 //                    moss) and their washes, the Tints, the Inks and the tally, the amber, the agents' old
 //                    purple (#6E56CF, #8B76E8). Every file the design checks read (scripts/design-scan.ts),
 //                    outside comments, but theme/ristretto.ts.
-//   off-palette      a colour written in @dashi/ui's theme/ that is none of Ristretto's (RISTRETTO, its modes,
+//   off-palette      a colour written in @dashios/ui's theme/ that is none of Ristretto's (RISTRETTO, its modes,
 //                    neutrals, glass faces and Terminal's sixteen; white, black; any of them with an alpha
 //                    byte) nor one of Frost's materials (DE-4).
 //   black-on-colour  by night, words or a glyph darker than the colour they sit on, for each fill the theme

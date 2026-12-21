@@ -15679,3 +15679,15 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   A checkout or RPM can still scaffold an applet with `new NAME --local`.
 - **Undo** Restore the common version and path dependencies together in the
   manifests, template, RPM staging and H14. Existing npm releases remain.
+
+### D1817. Public packages use the dashios npm organization
+
+- **Choice** Use `@dashios/schema`, `@dashios/ui` and `@dashios/sdk` in
+  imports, generated projects and RPM layouts. The private shell and greeter
+  keep their internal names.
+- **Why** The owner created the `dashios` npm organization for these releases.
+  The original scope belongs to a different npm account.
+- **Cost** Existing projects need the import and dependency updates in
+  docs/applets.md. The CLI name and applet protocol stay the same.
+- **Undo** Coordinate any future scope change across consumers, packages
+  and installed paths. Previously published versions remain on npm.

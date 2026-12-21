@@ -8,8 +8,8 @@
 
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { appletDataRoot, appletsRoot, appletsSocketPath, type InstalledApplet, type Placement } from "@dashi/sdk";
-import { CLEAR, Frosted, SHADOW } from "@dashi/ui";
+import { appletDataRoot, appletsRoot, appletsSocketPath, type InstalledApplet, type Placement } from "@dashios/sdk";
+import { CLEAR, Frosted, SHADOW } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import shell from "../../package.json" with { type: "json" };
 import { addOnsFor, watchKillSwitch, watchQuietUpdates } from "../applet-store/index.ts";

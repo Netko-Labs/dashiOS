@@ -1,6 +1,6 @@
 /** Weather (sapphire, CO-11): the temperature large; rain's hour; stale and down say so, the value then in the text. */
 
-import { SPACE } from "@dashi/ui";
+import { SPACE } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useWidgetEnv } from "../../env.tsx";
 import { Glyph, Grow, Head, Lab, Meta, Num, Title, Words } from "../../parts.tsx";

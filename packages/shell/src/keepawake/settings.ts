@@ -6,7 +6,7 @@
  * settings store's check before it writes (settings-app/sections.ts).
  */
 
-import { bool, literal, type Shape } from "@dashi/schema";
+import { bool, literal, type Shape } from "@dashios/schema";
 import { BAR_SHOWS, KEEP_AWAKE_LENGTHS, type KeepAwakeLength, type KeepAwakeSection, type KeepAwakeSettings, LID_LIMITS, type LidLimit } from "./types.ts";
 
 export const KEEP_AWAKE_FIELDS = {

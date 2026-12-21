@@ -7,7 +7,7 @@
  * point Dashi's at another catalog (a test one).
  */
 
-import { appletDataRoot, appletsRoot } from "@dashi/sdk";
+import { appletDataRoot, appletsRoot } from "@dashios/sdk";
 import { createContext, useContext } from "react";
 import shell from "../../../package.json" with { type: "json" };
 import {

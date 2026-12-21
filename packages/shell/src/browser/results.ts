@@ -5,7 +5,7 @@
  * checked and every text is bounded before an agent reads it.
  */
 
-import { isRecord } from "@dashi/schema";
+import { isRecord } from "@dashios/schema";
 
 export interface PageChanges {
   changed: "near" | "elsewhere" | "none";

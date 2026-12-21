@@ -6,7 +6,7 @@
  * and a key reaches and types as it does at rest.
  */
 
-import { figureSize, LOCK_SCREEN, ON_COLOUR, TRUE_BLACK, TYPE, WEIGHT } from "@dashi/ui";
+import { figureSize, LOCK_SCREEN, ON_COLOUR, TRUE_BLACK, TYPE, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { clockLineTop, restPlaces } from "./layout.ts";
 

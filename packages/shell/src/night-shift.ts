@@ -14,8 +14,8 @@
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { isRecord } from "@dashi/schema";
-import { MOTION } from "@dashi/ui";
+import { isRecord } from "@dashios/schema";
+import { MOTION } from "@dashios/ui";
 import type { Compositor } from "./compositor/index.ts";
 import type { FlagsStore } from "./shared/control-center/index.ts";
 

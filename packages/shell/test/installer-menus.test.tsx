@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { MenuEntry, MenuItem } from "@dashi/ui";
+import type { MenuEntry, MenuItem } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { DiskKeys, diskInfoRows, diskMenuItems, failureMenuItems, type MenuSystem, usePageMenus } from "../apps/installer/lib/menus.tsx";
 import { type Disk, parseDiskInfo } from "../apps/installer/lib/probe.ts";

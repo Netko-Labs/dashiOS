@@ -10,7 +10,7 @@
  *   "accounts": [{ "provider": "github.com", "scopes": ["repo"] }]
  */
 
-import { isRefusal, list, type Refusal, record, refuse } from "@dashi/schema/kit";
+import { isRefusal, list, type Refusal, record, refuse } from "@dashios/schema/kit";
 import { type Permission, refusedProvider } from "./permissions.ts";
 
 export interface AccountWanted {

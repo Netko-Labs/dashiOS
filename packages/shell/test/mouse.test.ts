@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { MiceStatus } from "@dashi/sdk/mice";
+import type { MiceStatus } from "@dashios/sdk/mice";
 import { type GestureActions, swipeDriver } from "../src/gestures.ts";
 import { type MiceApi, type MouseButtonEvent, parseButton } from "../src/hardware/index.ts";
 import { startMouse } from "../src/mouse/index.ts";

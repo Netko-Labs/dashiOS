@@ -4,7 +4,7 @@
  * its state, and its action (Get, Open, Update).
  */
 
-import { Chip, Group, SPACE } from "@dashi/ui";
+import { Chip, Group, SPACE } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useSyncExternalStore } from "react";
 import type { StoreApplet } from "../../../../src/shared/applet-store/index.ts";

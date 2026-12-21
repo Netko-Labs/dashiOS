@@ -2,7 +2,7 @@
 
 import { existsSync, statSync } from "node:fs";
 import { isAbsolute } from "node:path";
-import { id, integer, isRefusal, optionalBoolean, type Refusal, record, refuse, text, typedObject } from "@dashi/schema/kit";
+import { id, integer, isRefusal, optionalBoolean, type Refusal, record, refuse, text, typedObject } from "@dashios/schema/kit";
 import { COMMAND_LIMITS, parseResult, parseRows } from "./commands.ts";
 import { parseControlUpdate } from "./controls.ts";
 import { parseManifest } from "./manifest.ts";

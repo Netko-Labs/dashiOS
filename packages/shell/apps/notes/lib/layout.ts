@@ -8,7 +8,7 @@
  * Pure.
  */
 
-import { SIDEBAR, SIDEBAR_WIDTH, SPACE } from "@dashi/ui";
+import { SIDEBAR, SIDEBAR_WIDTH, SPACE } from "@dashios/ui";
 
 /** The least window: at 540 the 76 rail, a 220 list and a 244 note fit; a tile at half a 1080 screen is wider. */
 export const NOTES_MIN_SIZE = { width: 540, height: 400 } as const;
@@ -34,7 +34,7 @@ export function notesLayout(width: number): NotesLayout {
   return { rail: width < RAIL_BELOW, listWidth: width < NARROW_BELOW ? LIST_NARROW : LIST_WIDTH };
 }
 
-/** A notice's own bounds (`@dashi/ui`'s Notice). */
+/** A notice's own bounds (`@dashios/ui`'s Notice). */
 const NOTICE = { min: 240, max: 560 } as const;
 
 /**

@@ -1,6 +1,20 @@
 /** The pieces every widget is printed from (round five's chrome.js): labels, words, the one number, buttons, rules and blanks. */
 
-import { BREATH, Button, type ButtonInks, CLEAR, GlyphButton, pill, RADIUS, SPACE, scaleType, useFigures, useTextScale, useTextSize, WEIGHT } from "@dashi/ui";
+import {
+  BREATH,
+  Button,
+  type ButtonInks,
+  CLEAR,
+  GlyphButton,
+  pill,
+  RADIUS,
+  SPACE,
+  scaleType,
+  useFigures,
+  useTextScale,
+  useTextSize,
+  WEIGHT,
+} from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { type GlyphName, glyph } from "../shared/inks/index.ts";

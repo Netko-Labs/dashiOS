@@ -5,7 +5,7 @@
  * rows. Pure: the overlay draws it, the view does what each row says.
  */
 
-import { MENU_SEPARATOR, type MenuEntry } from "@dashi/ui";
+import { MENU_SEPARATOR, type MenuEntry } from "@dashios/ui";
 import { otherTabs, type Tabs, tabsRight } from "./tabs.ts";
 
 export interface TabMenuActions {

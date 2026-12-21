@@ -1,5 +1,5 @@
-import type { Placement } from "@dashi/sdk";
-import { SPACE } from "@dashi/ui";
+import type { Placement } from "@dashios/sdk";
+import { SPACE } from "@dashios/ui";
 /**
  * Where an applet's popover goes: under the menu bar, centered on the item
  * that was clicked, kept inside the screen. A popover asked for wider or

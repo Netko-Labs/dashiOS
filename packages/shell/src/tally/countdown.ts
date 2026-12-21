@@ -1,6 +1,6 @@
 /** How what is on air is said and marked: its countdown's words, and the dot in its own colour (CO-12, D844). */
 
-import { RISTRETTO_NEUTRALS, type RistrettoName, toneOf } from "@dashi/ui";
+import { RISTRETTO_NEUTRALS, type RistrettoName, toneOf } from "@dashios/ui";
 
 /** A countdown's words: "3:12", "0:00", "1:02:05"; never below zero. */
 export function countdownText(until: number, now: number): string {

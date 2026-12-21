@@ -10,7 +10,7 @@
  * surface, so it outlives a bar that comes and goes.
  */
 
-import { pill, useColors, useSurface } from "@dashi/ui";
+import { pill, useColors, useSurface } from "@dashios/ui";
 import { Image, View } from "@mirinjs/metal";
 import { type MutableRefObject, useRef } from "react";
 import type { ContentTarget } from "../content-menu.ts";

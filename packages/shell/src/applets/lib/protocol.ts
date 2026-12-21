@@ -4,7 +4,7 @@
  * Newline-delimited JSON, one message per line.
  *
  * The protocol (both versions, the parsers, the limits) lives in
- * @dashi/sdk, so an applet's client refuses what the shell would; the
+ * @dashios/sdk, so an applet's client refuses what the shell would; the
  * shell imports it from there. This is what only the shell decides: how a
  * menu with submenus reads in the bar's one-level dropdown.
  *
@@ -16,7 +16,7 @@
  * (no images, links, entities, scripts, or styles).
  */
 
-import type { AppletMenuRow } from "@dashi/sdk";
+import type { AppletMenuRow } from "@dashios/sdk";
 import type { ExtraMenuRow } from "../../extras/index.ts";
 
 /**

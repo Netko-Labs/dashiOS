@@ -484,7 +484,7 @@ tr:hover td {
   color: var(--on-wash);
 }
 
-/* Segmented control and buttons, in @dashi/ui's measures. */
+/* Segmented control and buttons, in @dashios/ui's measures. */
 .segmented {
   display: inline-flex;
   gap: 2px;

@@ -5,7 +5,7 @@
  * notifications, the widget column) stay paper. Ported from the Mochi set's `walls/src/scenes/riso.js`.
  */
 
-import type { RistrettoName } from "@dashi/ui";
+import type { RistrettoName } from "@dashios/ui";
 import { clamp, rng, smooth } from "../noise.ts";
 
 export interface Layer {

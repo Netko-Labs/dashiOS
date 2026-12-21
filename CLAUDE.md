@@ -15,11 +15,11 @@ the same change.
   accounts) is the shell's, sent over IPC.
 - **TypeScript defines the UI; mirin Metal draws it.** Surfaces are React
   through `@mirinjs/metal`, drawn by `mirin-metal-host` (sumi, mirin's engine).
-- **Components:** metal-ui's parts for behavior, `@dashi/ui` for Dashi's
-  look. One kit, `@dashi/ui`, in two looks (window and panel) for every
+- **Components:** metal-ui's parts for behavior, `@dashios/ui` for Dashi's
+  look. One kit, `@dashios/ui`, in two looks (window and panel) for every
   control, built on `@mirinjs/metal-ui`'s parts and behaviors (behaviors
   without a look: focus, keys, layers, placement, selection), which only
-  `@dashi/ui` imports; app-local only for what is not a control. Every
+  `@dashios/ui` imports; app-local only for what is not a control. Every
   measure and colour is a token from its theme. See `docs/conventions.md`,
   "UI Components", and `docs/design.html`.
 - Runtime and package manager: Bun. Compositor: smithay on calloop.
@@ -102,9 +102,9 @@ only shrink, so fix offenders, never add them, and trim the list
 - H18: only a module's own files import its `lib/`; `lib/` is never in a package's `exports` and holds no entry point.
 - H19: from outside a module, import its `index.ts` (or a file its `index.ts` re-exports), never a file inside it; only an `index.ts` re-exports.
 - H20: `shared/` code is used by two sibling modules or more, in a folder named for its concern.
-- H21a: no hex outside `@dashi/ui`'s `theme/`; no font size, radius, weight or shadow off design.html's scales (TY-1, TY-2, RA-1, DE-1).
-- H21b: every measure in a style is a token (`TYPE`, `SPACE`, `RADIUS`, `OPACITY`, `MOTION`, …) or a named constant beside its component in `@dashi/ui`.
-- H22: controls come from `@dashi/ui`: no hand-drawn control, bare `TextInput` or control-named component outside it.
+- H21a: no hex outside `@dashios/ui`'s `theme/`; no font size, radius, weight or shadow off design.html's scales (TY-1, TY-2, RA-1, DE-1).
+- H21b: every measure in a style is a token (`TYPE`, `SPACE`, `RADIUS`, `OPACITY`, `MOTION`, …) or a named constant beside its component in `@dashios/ui`.
+- H22: controls come from `@dashios/ui`: no hand-drawn control, bare `TextInput` or control-named component outside it.
 - H23: Mochi's colour rules: every colour is Ristretto's (no retired colour: Kombu, the ingredients, Tints, Inks, the amber, the old purple), never black on colour by night, the focus colour only for the focus ring, no other platform's palette.
 - H24: design.html and the code agree: every measure or colour it binds with `data-token` holds that token's value.
 
@@ -146,10 +146,10 @@ the same change.
   (`src/main.tsx`), system services, first-party apps (`apps/*`, on `apps/kit`),
   and Dashi's Helium extension (`browser-extension/`, docs/actions.md "Websites").
 - `packages/greeter` - `@dashi/greeter`: the login screen, greetd's greeter.
-- `packages/ui` - `@dashi/ui`: Dashi's own components and palettes.
-- `packages/sdk` - `@dashi/sdk`: Dashi’s SDK (applets, launcher extensions, widgets,
+- `packages/ui` - `@dashios/ui`: Dashi's own components and palettes.
+- `packages/sdk` - `@dashios/sdk`: Dashi’s SDK (applets, launcher extensions, widgets,
   packages, signatures, the `dashi-applet` CLI; `docs/applets.md`).
-- `packages/schema` - `@dashi/schema`: the one parser for outside data (a shape is
+- `packages/schema` - `@dashios/schema`: the one parser for outside data (a shape is
   the parser, the type and a JSON Schema; `docs/conventions.md`, "TypeScript").
 - `session/` - `dashi-session`, `dashi-greeter`, `dashi-mcp`, `dashi-agent` (the agent sandbox), `dashi-browser-host`, `dashi-dialog`, `dashi-applet`, session target, portal/mime config.
 - `spin/` - packaging and image files, by package.
@@ -206,7 +206,7 @@ the same change.
 ## Verification
 
 - Start with the smallest relevant check, then broaden when shared contracts
-  (IPC, `@dashi/ui`'s surface) or platform behavior are affected. Before you
+  (IPC, `@dashios/ui`'s surface) or platform behavior are affected. Before you
   push: `bun run check` (or at least `bun run check:fast`).
 - Docs-only changes: `git diff --check`.
 - TypeScript: `bun run typecheck`, the relevant `bun run test`, `bun run fmt-lint`,

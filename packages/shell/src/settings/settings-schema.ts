@@ -6,8 +6,8 @@
  * whoever reads (the shell's in settings.ts `defaults`).
  */
 
-import { accept, bool, int, isRecord, literal, num, record, reject, type Shape, shape, str } from "@dashi/schema";
-import { ACCENT_CHOICES, type AccentName, accentFromSetting, TEXT_SIZES } from "@dashi/ui";
+import { accept, bool, int, isRecord, literal, num, record, reject, type Shape, shape, str } from "@dashios/schema";
+import { ACCENT_CHOICES, type AccentName, accentFromSetting, TEXT_SIZES } from "@dashios/ui";
 import { DOCK_STYLES } from "../dock/settings.ts";
 import { INPUT_METHODS } from "../input-method.ts";
 import { SCROLL_SPEED_MAX, SCROLL_SPEED_MIN } from "../scroll-speed.ts";
@@ -21,7 +21,7 @@ import { X11_SCALINGS } from "../xwayland-scale.ts";
 
 /**
  * The accent (CO-10): one of Ristretto's ten by name. A choice saved before Mochi (`{"preset": …}`,
- * `{"custom": "#RRGGBB"}`, `{"wallpaper": true}`) is read as the nearest of the ten (@dashi/ui
+ * `{"custom": "#RRGGBB"}`, `{"wallpaper": true}`) is read as the nearest of the ten (@dashios/ui
  * `accentFromSetting`, D862); anything else is refused.
  */
 const accentSetting: Shape<AccentName> = shape(
@@ -110,7 +110,7 @@ export const APPEARANCE = {
   pointerSize: POINTER_SIZE,
   textSize: literal(...TEXT_SIZES),
   x11Apps: literal(...X11_SCALINGS),
-  /** The accent (@dashi/ui theme/accent): one of Ristretto's ten by name; none is mauve. */
+  /** The accent (@dashios/ui theme/accent): one of Ristretto's ten by name; none is mauve. */
   accent: accentSetting,
 };
 

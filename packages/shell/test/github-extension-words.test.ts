@@ -6,7 +6,7 @@
  */
 
 import { afterEach, expect, test } from "bun:test";
-import { parseTree } from "@dashi/sdk";
+import { parseTree } from "@dashios/sdk";
 import { fit, pullRequests, searchRepositories } from "../extensions/github/lib/api.ts";
 
 const realFetch = globalThis.fetch;

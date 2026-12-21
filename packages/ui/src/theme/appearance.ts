@@ -1,6 +1,6 @@
 /**
  * Which palette to paint with. Dark Mode is the host's decision (the shell's
- * Control Center keeps it), so @dashi/ui only reads it through this store: a
+ * Control Center keeps it), so @dashios/ui only reads it through this store: a
  * process connects its source once, before it renders anything
  * (`setAppearanceSource`), and every component repaints when it changes.
  * Unconnected, everything paints light.

@@ -6,7 +6,7 @@
  * offering a second copy (D323).
  */
 
-import { PopUpButton, SPACE, TYPE, useColors } from "@dashi/ui";
+import { PopUpButton, SPACE, TYPE, useColors } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import type { CatalogEntry, Offer } from "../../../src/shared/software/index.ts";
 import { useCatalog } from "./catalog-hooks.ts";

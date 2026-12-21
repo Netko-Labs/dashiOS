@@ -7,7 +7,7 @@
  * split on separators no package field can hold.
  */
 
-import { isRecord } from "@dashi/schema";
+import { isRecord } from "@dashios/schema";
 import type { Repo } from "../sources.ts";
 
 /** Between fields, and after a record (dnf's own newlines sit inside `%{provides}`). */

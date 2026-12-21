@@ -6,7 +6,7 @@
  * and words sit on solid chips (frost-objects 26; decisions.md D815).
  */
 
-import { CAPTURE_AREA, RADIUS, SPACE, TYPE } from "@dashi/ui";
+import { CAPTURE_AREA, RADIUS, SPACE, TYPE } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { type Area, HANDLES, handlePoint, washAround } from "./geometry.ts";
 

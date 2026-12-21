@@ -7,8 +7,8 @@
  * off and what it can reach is taken back (D1565).
  */
 
-import { describeWhen, type InstalledApplet, type UnreadableApplet } from "@dashi/sdk";
-import { Button, CHIP, EmptyState, Group, glyphs, SPACE, TextLink, TYPE, useColors } from "@dashi/ui";
+import { describeWhen, type InstalledApplet, type UnreadableApplet } from "@dashios/sdk";
+import { Button, CHIP, EmptyState, Group, glyphs, SPACE, TextLink, TYPE, useColors } from "@dashios/ui";
 import { ScrollView, Svg, Text, View } from "@mirinjs/metal";
 import type { StoreApplet } from "../../../../src/shared/applet-store/index.ts";
 import { openLink } from "../../../../src/shared/links/index.ts";

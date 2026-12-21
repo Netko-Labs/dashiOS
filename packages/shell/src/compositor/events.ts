@@ -4,7 +4,7 @@
  * parse are dropped, never thrown.
  */
 
-import { bool, type Infer, int, lenientList, literal, map, maybe, nullable, num, obj, optional, str, tagged, union } from "@dashi/schema";
+import { bool, type Infer, int, lenientList, literal, map, maybe, nullable, num, obj, optional, str, tagged, union } from "@dashios/schema";
 import { FrameShape, IconShape, PointShape, WindowShape, WindowStateShape } from "./wire.ts";
 
 const LOOSE = { strict: false } as const;

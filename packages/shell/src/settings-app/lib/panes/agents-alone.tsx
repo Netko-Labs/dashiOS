@@ -9,7 +9,7 @@
  * it on or changes a pick (the shell asks the compositor whose press it was).
  */
 
-import { SPACE, TextField, TYPE } from "@dashi/ui";
+import { SPACE, TextField, TYPE } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState, useSyncExternalStore } from "react";
 import {

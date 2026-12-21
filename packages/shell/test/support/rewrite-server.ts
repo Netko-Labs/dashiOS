@@ -7,7 +7,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { bool, int, list, must, obj, str } from "@dashi/schema";
+import { bool, int, list, must, obj, str } from "@dashios/schema";
 import type { Timers } from "../../src/shared/time/index.ts";
 
 export type Step =

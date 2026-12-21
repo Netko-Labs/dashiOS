@@ -6,7 +6,7 @@
  * 16:10, 16:9 and portrait. Ported from the Mochi set's `walls/src/scenes/mochi.js` (vision20, in Ristretto).
  */
 
-import type { RistrettoName } from "@dashi/ui";
+import type { RistrettoName } from "@dashios/ui";
 import { bloom } from "../image.ts";
 import { clamp, smooth } from "../noise.ts";
 import { inkOf, type Pixel, parseInput, type SceneInput } from "../scene.ts";

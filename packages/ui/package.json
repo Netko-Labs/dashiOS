@@ -1,6 +1,6 @@
 {
-  "name": "@dashi/ui",
-  "version": "0.10.1-next.0",
+  "name": "@dashios/ui",
+  "version": "0.10.1-next.1",
   "type": "module",
   "description": "Dashi's Metal components: Dashi's look, painted with its palettes, on @mirinjs/metal-ui's behaviors.",
   "exports": {

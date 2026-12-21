@@ -8,7 +8,7 @@ import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Appearance } from "@dashi/ui";
+import { Appearance } from "@dashios/ui";
 import { type NativeEvent, type NativeRoot, type NativeTransport, render, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { NO_STYLE, promptStyle, STYLE_CLOSE, SYSTEM_PROMPT, systemPrompt } from "../src/agents/ask/answerer.ts";

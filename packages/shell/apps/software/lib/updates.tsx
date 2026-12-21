@@ -7,7 +7,7 @@
  * the core libraries, a note says to restart.
  */
 
-import { Button, Chip, type ChipTone, EmptyState, ErrorState, Group, Loading, MoreButton, Notice, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { Button, Chip, type ChipTone, EmptyState, ErrorState, Group, Loading, MoreButton, Notice, SPACE, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { ScrollView, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { useState, useSyncExternalStore } from "react";

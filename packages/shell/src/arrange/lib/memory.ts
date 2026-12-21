@@ -7,7 +7,7 @@
  * they are now. memory-file.ts keeps it on disk.
  */
 
-import { bool, int, literal, maybe, nullable, obj, record, str, unknown } from "@dashi/schema";
+import { bool, int, literal, maybe, nullable, obj, record, str, unknown } from "@dashios/schema";
 import { fitFrame, type Output, type Rect, screenFor, TILES, type Tile, tileFrame } from "../../layout.ts";
 
 /** What is kept of one app's last window. */

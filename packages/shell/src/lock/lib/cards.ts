@@ -7,7 +7,7 @@
  * to say is not drawn. Pure: the sources come in as data.
  */
 
-import type { RistrettoName } from "@dashi/ui";
+import type { RistrettoName } from "@dashios/ui";
 import { instantOf, type Occurrence } from "../../shared/calendar/index.ts";
 import type { GlyphName } from "../../shared/inks/index.ts";
 import { spanWords } from "../../shared/time/index.ts";

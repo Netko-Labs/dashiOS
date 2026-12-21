@@ -10,7 +10,7 @@
  * stays as it is. None while nobody records.
  */
 
-import { pill, SPACE, useControlColors, useColors as usePalette } from "@dashi/ui";
+import { pill, SPACE, useControlColors, useColors as usePalette } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { Group } from "../../../shared/cards/index.ts";
 import { type AppMixer, type AppRecording, type MixerOutput, type StreamMeters, useMixer } from "../../../sound/index.ts";

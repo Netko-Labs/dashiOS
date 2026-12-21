@@ -118,7 +118,7 @@ if (import.meta.main) {
   const found: Counts = new Map();
   for (const hit of hits) found.set(hit.file, (found.get(hit.file) ?? 0) + 1);
   const header = [
-    "# H22 (scripts/check-design-kit.ts): controls drawn outside @dashi/ui, per file. Shrink-only: move each",
+    "# H22 (scripts/check-design-kit.ts): controls drawn outside @dashios/ui, per file. Shrink-only: move each",
     "# onto the kit's control (UI-1, UI-8 to UI-15), then `bun scripts/check-design-kit.ts --shrink`.",
   ];
   const outcomes = byWorkstream("h22", found, "controls drawn outside the kit", header);

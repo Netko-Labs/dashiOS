@@ -12,7 +12,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type Manifest, parseManifest } from "@dashi/sdk";
+import { type Manifest, parseManifest } from "@dashios/sdk";
 import { type SandboxPaths, sandboxPlan } from "../src/applets/lib/sandbox.ts";
 import { userFolders } from "../src/applets/lib/user-folders.ts";
 

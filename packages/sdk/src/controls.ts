@@ -24,7 +24,7 @@
  * permissions allow.
  */
 
-import { id, integer, isInsidePath, isRefusal, list, optionalText, type Refusal, record, refuse, text } from "@dashi/schema/kit";
+import { id, integer, isInsidePath, isRefusal, list, optionalText, type Refusal, record, refuse, text } from "@dashios/schema/kit";
 
 /** The protocol that brings them. */
 export const CONTROLS_PROTOCOL = 5;

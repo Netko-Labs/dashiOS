@@ -7,7 +7,7 @@
  * root and boot filesystems are shown but never unmounted from here.
  */
 
-import { isRecord } from "@dashi/schema";
+import { isRecord } from "@dashios/schema";
 import { isInside } from "../../files/index.ts";
 
 export interface MountEntry {

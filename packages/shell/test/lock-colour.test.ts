@@ -1,7 +1,7 @@
 /** The clock's glass takes the wallpaper's colour (LK-2, D987), and the still it reads (still.ts). */
 
 import { describe, expect, test } from "bun:test";
-import { hexToOklch } from "@dashi/ui";
+import { hexToOklch } from "@dashios/ui";
 import { clockGlass, dimmed, floored, gaussian, glassColour, type Still } from "../src/lock/lib/clock-colour.ts";
 import { lockWallpaper } from "../src/lock/lib/look.ts";
 import { stillCommand, stillSize } from "../src/lock/lib/still.ts";

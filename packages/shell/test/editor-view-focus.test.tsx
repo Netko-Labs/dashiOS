@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { lightColors } from "@dashi/ui";
+import { lightColors } from "@dashios/ui";
 import { render } from "@mirinjs/metal";
 import { EditorModel } from "../apps/editor/lib/model.ts";
 import { DEFAULT_PREFS } from "../apps/editor/lib/prefs.ts";

@@ -2,13 +2,13 @@
  * Dark Mode in an applet: the shell keeps the switch in
  * `$XDG_STATE_HOME/dashi/control-center.json` (`{"dark": true, …}`), which
  * the sandbox shows read-only; this reads it once a second and tells
- * @dashi/ui's palette when it flips. Missing or unreadable is Light.
+ * @dashios/ui's palette when it flips. Missing or unreadable is Light.
  */
 
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { isRecord } from "@dashi/schema";
+import { isRecord } from "@dashios/schema";
 
 export function appearancePath(env: Record<string, string | undefined> = process.env): string {
   const state = env.XDG_STATE_HOME || join(env.HOME || homedir(), ".local", "state");

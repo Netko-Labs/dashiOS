@@ -9,7 +9,7 @@
  * unpairs.
  */
 
-import { Button, MORE, SPACE, ToolbarButton, TYPE, useControlColors } from "@dashi/ui";
+import { Button, MORE, SPACE, ToolbarButton, TYPE, useControlColors } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { useEffect, useRef, useState } from "react";
 import { PAGE_ROW, PageBody, PageHeader, PageNote, PageRow, PageSection } from "../control-center/page-parts.tsx";

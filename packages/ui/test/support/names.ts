@@ -3,7 +3,7 @@
  * with `onPress` is a button to a screen reader and to an agent's
  * read_window (mirin's `access/tree.rs`), named by its `accessibilityLabel`,
  * else by the text inside it. One with neither is a button nobody can name:
- * an icon that forgot its label. The test that renders every @dashi/ui
+ * an icon that forgot its label. The test that renders every @dashios/ui
  * pressable fails on one (pressable-names.test.tsx).
  */
 

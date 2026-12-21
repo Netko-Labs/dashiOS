@@ -7,7 +7,7 @@
  * picture is drawn for the side it rests at (`restSize`) on the window's scale, as its host says it (D1501).
  */
 
-import { useDark } from "@dashi/ui";
+import { useDark } from "@dashios/ui";
 import { Image, useWindowScale, View } from "@mirinjs/metal";
 import { useEffect, useState } from "react";
 import { iconFile } from "./files.ts";

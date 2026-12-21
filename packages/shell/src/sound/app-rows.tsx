@@ -13,7 +13,7 @@
  * a twentieth, Space or Return mutes it.
  */
 
-import { KnobButton, pill, SliderTile, SPACE, useColors, useControlColors } from "@dashi/ui";
+import { KnobButton, pill, SliderTile, SPACE, useColors, useControlColors } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { percentText } from "../control-center/catalog.ts";
 import { GRID } from "../control-center/layout.ts";

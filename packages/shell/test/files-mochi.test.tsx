@@ -2,7 +2,7 @@
 // words, and the path suggestions lit as a menu's row (LA-4: the accent under white), not a list's wash.
 
 import { expect, test } from "bun:test";
-import { Appearance, darkColors, lightColors } from "@dashi/ui";
+import { Appearance, darkColors, lightColors } from "@dashios/ui";
 import { type NativeTransport, render } from "@mirinjs/metal";
 import { formatSize, statusLine } from "../src/shared/file-browser/format.ts";
 import { SuggestionList } from "../src/shared/file-browser/omnibox-view.tsx";

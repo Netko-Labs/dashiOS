@@ -19,7 +19,7 @@ import {
   TextArea,
   TextField,
   ToolbarButton,
-} from "@dashi/ui";
+} from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useState } from "react";
 import { Exhibit, PageBody, States } from "../specimen.tsx";

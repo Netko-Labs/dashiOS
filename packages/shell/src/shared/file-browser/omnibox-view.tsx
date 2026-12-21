@@ -11,7 +11,7 @@
  * switch). Escape gives the crumbs back.
  */
 
-import { CLEAR, MENU, MenuHighlightContext, menuHighlight, SEARCH_FIELD, SHADOW, SPACE, useColors, useTextScale } from "@dashi/ui";
+import { CLEAR, MENU, MenuHighlightContext, menuHighlight, SEARCH_FIELD, SHADOW, SPACE, useColors, useTextScale } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { useContext } from "react";
 import { useFilesState } from "./context.ts";

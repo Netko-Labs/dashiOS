@@ -5,7 +5,7 @@
  */
 
 import { expect, test } from "bun:test";
-import { LIGHT_CONTROLS } from "@dashi/ui";
+import { LIGHT_CONTROLS } from "@dashios/ui";
 import { type NativeTransport, render } from "@mirinjs/metal";
 import { KEEP_AWAKE_DEFAULTS } from "../src/keepawake/settings.ts";
 import type { KeepAwakeSnapshot, KeepAwakeSource } from "../src/keepawake/types.ts";

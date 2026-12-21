@@ -1,7 +1,7 @@
 /** The screens: pictures of them, and their size and scale. */
 
-import { isRecord, obj, optional } from "@dashi/schema";
-import { SCALES } from "@dashi/ui";
+import { isRecord, obj, optional } from "@dashios/schema";
+import { SCALES } from "@dashios/ui";
 import { fail, type ToolDef, whole } from "../define.ts";
 import { arg, custom, tool, wholeArg, windowId } from "./args.ts";
 

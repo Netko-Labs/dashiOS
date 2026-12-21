@@ -1,6 +1,6 @@
 /** Preview's sheet of its own, Export (a form sheet, UI-15), and the rows its Info shows (the sheet is shared: file-sheets.tsx). */
 
-import { FormSheet, Group, PopUpButton, Row, Slider } from "@dashi/ui";
+import { FormSheet, Group, PopUpButton, Row, Slider } from "@dashios/ui";
 import { useState } from "react";
 import type { InfoRow } from "../../../../src/shared/file-browser/file-sheets.tsx";
 import { formatDate, formatPlace, formatSize } from "../../../../src/shared/file-browser/format.ts";

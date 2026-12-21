@@ -5,7 +5,7 @@
  * a save that would replace a file asks.
  */
 
-import { AlertSheet, Button, glyphs, PopUpButton, SPACE, Switch, TextField, ToolbarButton, useColors, useTextScale } from "@dashi/ui";
+import { AlertSheet, Button, glyphs, PopUpButton, SPACE, Switch, TextField, ToolbarButton, useColors, useTextScale } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { filterExtension, withExtension } from "../../../files/index.ts";
 import { type ChooserModel, folderName } from "../../chooser-model.ts";

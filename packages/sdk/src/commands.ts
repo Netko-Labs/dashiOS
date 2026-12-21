@@ -19,7 +19,7 @@
  *   view/wire.ts; docs/launcher-extensions.md), in Dashi's own rows and type.
  */
 
-import { id, isRefusal, list, type Refusal, record, refuse, text } from "@dashi/schema/kit";
+import { id, isRefusal, list, type Refusal, record, refuse, text } from "@dashios/schema/kit";
 
 export const COMMAND_MODES = ["instant", "pick", "view", "list", "grid", "detail", "form"] as const;
 export type CommandMode = (typeof COMMAND_MODES)[number];

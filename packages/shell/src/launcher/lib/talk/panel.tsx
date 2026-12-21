@@ -5,7 +5,7 @@
  * now, and a round button: Stop while a turn works, Send otherwise.
  */
 
-import { GlyphButton, SPACE, SQUARE, useColors } from "@dashi/ui";
+import { GlyphButton, SPACE, SQUARE, useColors } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { SPARKLE } from "../../../settings-app/glyphs.ts";
 import type { LauncherProps } from "../../props.ts";

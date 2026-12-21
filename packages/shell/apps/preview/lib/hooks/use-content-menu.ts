@@ -4,7 +4,7 @@
  * the work; this only points each row at the right one.
  */
 
-import type { MenuEntry } from "@dashi/ui";
+import type { MenuEntry } from "@dashios/ui";
 import { useState } from "react";
 import { canBeWallpaper } from "../../../../src/shared/settings/index.ts";
 import * as commands from "../commands.ts";

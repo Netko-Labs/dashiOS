@@ -6,7 +6,7 @@
  */
 
 import { join } from "node:path";
-import type { InstalledApplet } from "@dashi/sdk";
+import type { InstalledApplet } from "@dashios/sdk";
 import { ManagedExtensions } from "../../applets/index.ts";
 import { openFile } from "../../file-manager.ts";
 import { type OpenOverlay, openOverlay } from "../../overlay.tsx";

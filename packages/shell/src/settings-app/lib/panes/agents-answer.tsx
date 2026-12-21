@@ -6,7 +6,7 @@
  * Undo for settings changes.
  */
 
-import { MoreButton, SPACE } from "@dashi/ui";
+import { MoreButton, SPACE } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useEffect, useState } from "react";
 import { ANSWERERS, type AnswererChoice, isHarnessId } from "../../../agents/ask/answerer.ts";

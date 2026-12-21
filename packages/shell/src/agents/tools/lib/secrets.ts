@@ -6,7 +6,7 @@
  * Done, blanked in the agent's pictures meanwhile.
  */
 
-import { optional } from "@dashi/schema";
+import { optional } from "@dashios/schema";
 import { parseAmount } from "../../secrets/pay.ts";
 import { fail, type ToolDef } from "../define.ts";
 import type { CallError, SecretTarget } from "../types.ts";

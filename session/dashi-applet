@@ -2,14 +2,14 @@
 # dashi-applet: making an applet (docs/applets.md, "The dev loop"):
 # new NAME, dev [--vm], pack, publish, keygen, install FILE, check.
 #
-# Finds the SDK next to itself, installed (<prefix>/share/dashi/node_modules/@dashi/sdk)
+# Finds the SDK next to itself, installed (<prefix>/share/dashi/node_modules/@dashios/sdk)
 # or in a checkout (<repo>/packages/sdk), and bun as dashi-dialog does.
 set -eu
 
 self=$(readlink -f -- "$0")
 base=$(dirname -- "$(dirname -- "$self")")
-if [ -f "$base/share/dashi/node_modules/@dashi/sdk/src/cli/main.ts" ]; then
-  script=$base/share/dashi/node_modules/@dashi/sdk/src/cli/main.ts
+if [ -f "$base/share/dashi/node_modules/@dashios/sdk/src/cli/main.ts" ]; then
+  script=$base/share/dashi/node_modules/@dashios/sdk/src/cli/main.ts
 elif [ -f "$base/packages/sdk/src/cli/main.ts" ]; then
   script=$base/packages/sdk/src/cli/main.ts
 else

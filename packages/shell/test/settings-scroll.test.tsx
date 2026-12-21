@@ -2,7 +2,7 @@ import { afterAll, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { INK_SLIDER, Caption as UiCaption, Group as UiGroup, Row as UiRow } from "@dashi/ui";
+import { INK_SLIDER, Caption as UiCaption, Group as UiGroup, Row as UiRow } from "@dashios/ui";
 import { type NativeTransport, render, ScrollView } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { INITIAL_REGION, type RegionStore } from "../src/region/store.ts";
@@ -31,7 +31,7 @@ import { settle } from "./support/time.ts";
 // comes out shorter by the margin times that child's height, so a page whose
 // Caption sat 4 under a card lost almost all of its scroll range (the window
 // small, the end of Appearance, Displays or Battery & Power out of reach).
-// @dashi/ui's Caption did the same with 8. Until mirin's layout is fixed, no
+// @dashios/ui's Caption did the same with 8. Until mirin's layout is fixed, no
 // view on these pages combines the two.
 
 const dir = mkdtempSync(join(tmpdir(), "dashi-settings-scroll-"));
@@ -133,7 +133,7 @@ test("no pane keeps a view's size while pulling it up, so every page keeps its s
   }
 });
 
-test("@dashi/ui's caption under a group is pulled up the same way (Setup's pages and the apps)", async () => {
+test("@dashios/ui's caption under a group is pulled up the same way (Setup's pages and the apps)", async () => {
   const tree = await lastTree(
     <ScrollView testID="page">
       <UiCaption above>Over</UiCaption>

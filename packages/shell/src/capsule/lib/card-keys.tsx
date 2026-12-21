@@ -7,7 +7,7 @@
  * away for a second, and a Return pressed meanwhile was lost).
  */
 
-import { KeySink } from "@dashi/ui";
+import { KeySink } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useRef, useSyncExternalStore } from "react";
 import type { Cell } from "../../shared/pill/index.ts";
@@ -52,7 +52,7 @@ function Sink({ card, now, onAnswer }: { card: OpenCard; now(): number; onAnswer
 /**
  * What the key surface draws: nothing, and a key sink while a card has the
  * keyboard. The sink appears after the window opened: a new sink gives the
- * keyboard to its window (@dashi/ui `KeySink`), and one that appears before
+ * keyboard to its window (@dashios/ui `KeySink`), and one that appears before
  * there is a window hears nothing.
  */
 export function CardKeys({ card: cell, now, onAnswer }: CardKeysProps) {

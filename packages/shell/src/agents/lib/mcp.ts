@@ -4,7 +4,7 @@
  * can throw out of here.
  */
 
-import { isRecord } from "@dashi/schema";
+import { isRecord } from "@dashios/schema";
 
 /** MCP revisions spoken here, newest first. Clients on 2026-07-28 probe
  * `server/discover` first; "method not found" makes them fall back to

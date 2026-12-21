@@ -4,7 +4,7 @@
  * pill while the capture is the recorder's own (screen-capture.tsx).
  */
 
-import { BarItem, SQUARE, TYPE, useBarItemColors, useColors, useDark, WEIGHT } from "@dashi/ui";
+import { BarItem, SQUARE, TYPE, useBarItemColors, useColors, useDark, WEIGHT } from "@dashios/ui";
 import { Svg, Text } from "@mirinjs/metal";
 import { useEffect, useState } from "react";
 import { elapsedText } from "../shared/time/index.ts";

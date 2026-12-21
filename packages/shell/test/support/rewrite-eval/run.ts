@@ -11,7 +11,7 @@
 
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { list, maybe, obj, str } from "@dashi/schema";
+import { list, maybe, obj, str } from "@dashios/schema";
 import { tidy } from "../../../src/dictation/lib/tidy.ts";
 import { checkAnswer } from "../../../src/rewrite/checks.ts";
 import { type Message, rewriteMessages } from "../../../src/rewrite/prompt.ts";

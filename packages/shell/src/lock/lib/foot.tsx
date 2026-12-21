@@ -21,7 +21,7 @@ import {
   SPACE,
   TYPE,
   WEIGHT,
-} from "@dashi/ui";
+} from "@dashios/ui";
 import { Image, Svg, Text, View } from "@mirinjs/metal";
 import { glyph } from "../../shared/inks/index.ts";
 import type { CardWords, WeatherWords } from "./cards.ts";

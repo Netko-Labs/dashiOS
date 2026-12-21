@@ -7,7 +7,7 @@
  * is a video. No "…": each opens Settings or the widget editor, not a sheet.
  */
 
-import type { Size } from "@dashi/ui";
+import type { Size } from "@dashios/ui";
 import { BarDropdown } from "./lib/view.tsx";
 import type { DesktopMenuAction, MenuEntry } from "./types.ts";
 

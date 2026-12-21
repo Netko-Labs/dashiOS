@@ -14,7 +14,7 @@
  * and why it ended. voice.ts decides when; this keeps what is being said.
  */
 
-import { maybe } from "@dashi/schema";
+import { maybe } from "@dashios/schema";
 import type { Chip, ChipGo, SpeakExtras } from "../types.ts";
 import { SentenceCutter, sentencesOf } from "./sentences.ts";
 import type { VoiceService } from "./service.ts";

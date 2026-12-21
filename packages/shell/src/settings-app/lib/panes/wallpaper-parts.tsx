@@ -5,7 +5,7 @@
  * accent when chosen (CO-9), its name and a note under it.
  */
 
-import { PictureChoice, RADIUS, SPACE, TYPE, WEIGHT } from "@dashi/ui";
+import { PictureChoice, RADIUS, SPACE, TYPE, WEIGHT } from "@dashios/ui";
 import { Image, Svg, Text, View } from "@mirinjs/metal";
 import { type ReactNode, useMemo } from "react";
 import { Button, useSurface } from "../../../shared/cards/index.ts";

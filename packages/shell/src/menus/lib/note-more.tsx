@@ -7,7 +7,7 @@
  * (notifications/lib/area-more.tsx).
  */
 
-import type { Size } from "@dashi/ui";
+import type { Size } from "@dashios/ui";
 import { NotificationArea, type NotificationAreaProps, type NotificationStore, useMoreActions } from "../../notifications/index.ts";
 import type { MenuEntry, Popover } from "../types.ts";
 import { BarDropdown } from "./view.tsx";

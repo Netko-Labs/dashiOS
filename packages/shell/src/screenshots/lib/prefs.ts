@@ -8,7 +8,7 @@
 
 import { readFileSync } from "node:fs";
 import { isAbsolute } from "node:path";
-import { bool, list, str } from "@dashi/schema";
+import { bool, list, str } from "@dashios/schema";
 import { ensure, isRaw, prune, readFields, settingsPath, updateSettingsFile } from "../../shared/settings/index.ts";
 
 export const SCREENSHOTS = {

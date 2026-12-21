@@ -6,7 +6,7 @@
  * searched and scoped) come in, sorted lines go out.
  */
 
-import { type SortableColumn, type SortState, sortRows } from "@dashi/ui";
+import { type SortableColumn, type SortState, sortRows } from "@dashios/ui";
 import type { ProcessRow } from "./sample.ts";
 
 /** What a line adds up, for the columns. */

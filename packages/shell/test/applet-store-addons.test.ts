@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { CatalogIndex, InstalledApplet, Manifest } from "@dashi/sdk";
+import type { CatalogIndex, InstalledApplet, Manifest } from "@dashios/sdk";
 import { AddOns } from "../src/applet-store/add-ons.ts";
 import { getQuestion, storeScope, storeSections } from "../src/applet-store/launcher-store.ts";
 

@@ -11,7 +11,7 @@ import { expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type InstalledApplet, type Manifest, parseManifest } from "@dashi/sdk";
+import { type InstalledApplet, type Manifest, parseManifest } from "@dashios/sdk";
 import { AppletControls } from "../src/applets/controls.ts";
 import { AppletConnection } from "../src/applets/lib/connection.ts";
 import type { AppletContext } from "../src/applets/lib/connection-context.ts";

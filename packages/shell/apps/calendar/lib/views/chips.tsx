@@ -6,7 +6,7 @@
  * not a button or a status chip; "3 more" is grid/more-events.tsx.
  */
 
-import { CLEAR, OPACITY, pill, RADIUS, SPACE, TYPE, useColors, useDark, WEIGHT } from "@dashi/ui";
+import { CLEAR, OPACITY, pill, RADIUS, SPACE, TYPE, useColors, useDark, WEIGHT } from "@dashios/ui";
 import { type Bounds, type PointerInfo, Text, View } from "@mirinjs/metal";
 import { dayPart, type Occurrence } from "../../../../src/shared/calendar/index.ts";
 import type { ClockPrefs } from "../../../../src/shared/time/index.ts";

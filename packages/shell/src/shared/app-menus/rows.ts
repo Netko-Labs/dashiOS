@@ -3,8 +3,8 @@
  * at the first thing wrong, separators tidied, a submenu's rows one level deep.
  */
 
-import { isRecord, isRefusal, type Refusal, refuse } from "@dashi/schema";
-import { id as kitId, optionalBoolean, record, text } from "@dashi/schema/kit";
+import { isRecord, isRefusal, type Refusal, refuse } from "@dashios/schema";
+import { id as kitId, optionalBoolean, record, text } from "@dashios/schema/kit";
 import { type AppMenu, type AppMenuRow, type ClientMessage, LIMITS, RESERVED_MENUS, STANDARD_TITLES } from "./protocol.ts";
 
 const id = (value: unknown, what: string): string | Refusal => kitId(value, what, LIMITS.id);

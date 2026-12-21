@@ -2,7 +2,7 @@
 // proxies' rules, and whether the running applet keeps its sandbox (the proxies start again) or starts again.
 
 import { expect, test } from "bun:test";
-import { type Manifest, parseManifest } from "@dashi/sdk";
+import { type Manifest, parseManifest } from "@dashios/sdk";
 import { changeOf } from "../src/applets/launcher.ts";
 import { busRules, HARDWARE_BUS_NAME, type SandboxPaths, sandboxPlan } from "../src/applets/lib/sandbox.ts";
 import { userFolders } from "../src/applets/lib/user-folders.ts";

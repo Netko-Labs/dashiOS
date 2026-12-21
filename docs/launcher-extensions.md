@@ -45,8 +45,8 @@ Dashi's own Emoji and GitHub are written this way
 `main.tsx` (abridged; the whole file is the fixture):
 
 ```tsx
-import { defineApplet } from "@dashi/sdk";
-import { Action, ActionPanel, Detail, keepAnswers, List, usePreferences, useQuery } from "@dashi/sdk/launcher";
+import { defineApplet } from "@dashios/sdk";
+import { Action, ActionPanel, Detail, keepAnswers, List, usePreferences, useQuery } from "@dashios/sdk/launcher";
 
 function Row({ pr }: { pr: PullRequest }) {
   return (
@@ -126,7 +126,7 @@ the launcher with a DEV tag), `bun run pack`, `bun run publish`.
   and Disconnect. GitHub is the one provider so far; Claude's and ChatGPT's
   subscriptions are refused (decisions.md D460).
 
-### Components (`@dashi/sdk/launcher`)
+### Components (`@dashios/sdk/launcher`)
 
 Named as Raycast names them, on purpose.
 

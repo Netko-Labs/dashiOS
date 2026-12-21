@@ -15,7 +15,7 @@
 import { type FSWatcher, mkdirSync, readFileSync, renameSync, watch, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
-import { int, isRecord, lenientList, maybe, num, obj, refine, str } from "@dashi/schema";
+import { int, isRecord, lenientList, maybe, num, obj, refine, str } from "@dashios/schema";
 
 /** How many recent files are kept, and how many rotations. */
 export const MAX_RECENTS = 10;

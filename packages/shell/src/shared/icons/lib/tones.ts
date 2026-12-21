@@ -5,7 +5,7 @@
  * holds 3.3:1 on the glyph: Terminal's cursor).
  */
 
-import { contrastRatio, hexToOklch, maxChroma, oklchToHex, RISTRETTO, type RistrettoName } from "@dashi/ui";
+import { contrastRatio, hexToOklch, maxChroma, oklchToHex, RISTRETTO, type RistrettoName } from "@dashios/ui";
 
 export type IconMode = "light" | "dark";
 

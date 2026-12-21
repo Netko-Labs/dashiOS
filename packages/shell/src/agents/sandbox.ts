@@ -23,7 +23,7 @@
  */
 
 import { basename, dirname, join } from "node:path";
-import { isRecord } from "@dashi/schema";
+import { isRecord } from "@dashios/schema";
 import type { Exists, PlanProfile, SandboxEnv, SandboxOptions, TokenProxy } from "./sandbox-types.ts";
 
 /** What the filtered bus lets an agent reach: notifications and the portals. */

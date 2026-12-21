@@ -8,7 +8,7 @@
  * Nothing is installed or updated here; that is the person's, in Packages.
  */
 
-import { appletDataRoot, appletsRoot } from "@dashi/sdk";
+import { appletDataRoot, appletsRoot } from "@dashios/sdk";
 import shell from "../../package.json" with { type: "json" };
 import {
   AppletInstaller,

@@ -15,7 +15,7 @@
  * `available` is empty on a machine without modes.
  */
 
-import { isRefusal, type Refusal, record, refuse } from "@dashi/schema/kit";
+import { isRefusal, type Refusal, record, refuse } from "@dashios/schema/kit";
 
 /** The protocol that brings it. */
 export const POWER_PROTOCOL = 4;

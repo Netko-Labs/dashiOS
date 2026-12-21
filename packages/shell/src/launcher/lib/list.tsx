@@ -5,7 +5,7 @@
  * drawn by lib/talk/view.tsx.
  */
 
-import type { Palette } from "@dashi/ui";
+import type { Palette } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { listAccess, pictureAccess, rowAccess } from "../access.ts";

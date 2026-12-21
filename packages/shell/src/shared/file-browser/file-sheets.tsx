@@ -8,7 +8,7 @@
  * app opens this kind of file." when there is none.
  */
 
-import { FormSheet, Group, Loading, PICK_ROW, PickList, PickRow, Row, useColors, useTextScale } from "@dashi/ui";
+import { FormSheet, Group, Loading, PICK_ROW, PickList, PickRow, Row, useColors, useTextScale } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { AppIcon } from "../apps/index.ts";

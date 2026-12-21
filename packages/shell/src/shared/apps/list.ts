@@ -74,7 +74,7 @@ const PINNED: readonly PinnedSpec[] = [
     ],
   },
   {
-    // The @dashi/ui gallery (apps/components): a developer's tool, so it is in the launcher, not the Dock.
+    // The @dashios/ui gallery (apps/components): a developer's tool, so it is in the launcher, not the Dock.
     name: "Components",
     icon: "components",
     inDock: false,

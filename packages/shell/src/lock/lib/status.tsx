@@ -4,7 +4,7 @@
  * 10 %, which shows its glyph and number. The words are the lock's (the text colour by day, white by night).
  */
 
-import { LOCK_SCREEN, type LoginColors, SPACE, TYPE, WEIGHT, WIFI } from "@dashi/ui";
+import { LOCK_SCREEN, type LoginColors, SPACE, TYPE, WEIGHT, WIFI } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { glyph } from "../../shared/inks/index.ts";
 import type { Battery, Network } from "../../system/index.ts";

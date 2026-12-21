@@ -31,7 +31,7 @@ import {
   TextLink,
   useColors,
   WideTile,
-} from "@dashi/ui";
+} from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useState } from "react";
 import { Exhibit, PageBody, States, useOverlay } from "../specimen.tsx";

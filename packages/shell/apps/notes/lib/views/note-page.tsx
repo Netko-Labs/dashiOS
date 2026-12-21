@@ -3,7 +3,7 @@
  * and its title.
  */
 
-import { EditableText, type Palette, SPACE, useFieldMenu, useTextScale, useTextSize, WEIGHT } from "@dashi/ui";
+import { EditableText, type Palette, SPACE, useFieldMenu, useTextScale, useTextSize, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { titleSize } from "../sizes.ts";

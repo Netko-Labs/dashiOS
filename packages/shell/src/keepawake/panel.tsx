@@ -16,7 +16,7 @@
  * the text and the sub.
  */
 
-import { CLEAR, Frosted, MENU, MenuRow, ON_COLOUR, pill, SHADOW, SPACE, STEAM_COLOUR, toneOf, useColors, useControlColors, useDark } from "@dashi/ui";
+import { CLEAR, Frosted, MENU, MenuRow, ON_COLOUR, pill, SHADOW, SPACE, STEAM_COLOUR, toneOf, useColors, useControlColors, useDark } from "@dashios/ui";
 import { Svg, useWindowGlass, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import { formatTime, useClockPrefs } from "../shared/time/index.ts";

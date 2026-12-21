@@ -1,7 +1,7 @@
 /** The login screen's Accessibility bead keeps its own choices (D1164): Text size and Increase contrast reach the kit. */
 
 import { afterEach, expect, test } from "bun:test";
-import { setAppearanceSource, setTextSizeSource } from "@dashi/ui";
+import { setAppearanceSource, setTextSizeSource } from "@dashios/ui";
 import { LOGIN_SWITCHES, LoginAccess } from "../src/access.ts";
 
 afterEach(() => {

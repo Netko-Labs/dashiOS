@@ -4,7 +4,7 @@
  * window's Open and recent files. Which one is up follows the viewer's state.
  */
 
-import { Loading } from "@dashi/ui";
+import { Loading } from "@dashios/ui";
 import type { ContentTarget } from "../content-menu.ts";
 import type { DocumentView } from "../document.ts";
 import type { PictureView } from "../picture-view.ts";

@@ -7,7 +7,7 @@
  */
 
 import { readFileSync } from "node:fs";
-import { type Day, MonthGrid } from "@dashi/ui";
+import { type Day, MonthGrid } from "@dashios/ui";
 import { useState } from "react";
 import { settingsPath } from "../../../src/shared/settings/index.ts";
 import { clockPrefsFrom, firstDayIndex, readRegionSettings } from "../../../src/shared/time/index.ts";

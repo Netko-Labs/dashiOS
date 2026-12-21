@@ -9,7 +9,7 @@
  * microphone and doesn't light it.
  */
 
-import { KnobButton, useColors } from "@dashi/ui";
+import { KnobButton, useColors } from "@dashios/ui";
 import type { Bounds } from "@mirinjs/metal";
 import { useRef } from "react";
 import { MICROPHONE } from "../settings-app/glyphs-machine.ts";

@@ -2,7 +2,7 @@
  * Installing, updating, and removing applets from the catalog. Nothing is
  * written before the package checks against the index (size, sha256, the
  * author's signature, the installed version's key for an update, not
- * pulled: @dashi/sdk's verifyPackage), and nothing runs before that: the
+ * pulled: @dashios/sdk's verifyPackage), and nothing runs before that: the
  * shell's launcher starts what lands in the applets folder, in its sandbox.
  * Each install records the catalog it came from (its index address) beside
  * the author key it was verified with; an update comes only from that
@@ -31,7 +31,7 @@ import {
   unpack,
   verifyPackage,
   writeRecord,
-} from "@dashi/sdk";
+} from "@dashios/sdk";
 import { installedFrom, type StoreApplet } from "./merge.ts";
 
 export interface InstallerOptions {

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { Appearance } from "@dashi/ui";
+import { Appearance } from "@dashios/ui";
 import { type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
 import { ConfirmSheet } from "../src/menus/lib/power-sheets.tsx";
 import type { PowerKind } from "../src/menus/types.ts";

@@ -1,6 +1,6 @@
 /** Where the notification area sits, and what it is given. */
 
-import { SPACE } from "@dashi/ui";
+import { SPACE } from "@dashios/ui";
 import { COLUMN_WIDTH, galleryFit } from "../../widgets/index.ts";
 import type { NotificationStore } from "../store.ts";
 import { AREA, COLUMN_RIGHT } from "./area.ts";

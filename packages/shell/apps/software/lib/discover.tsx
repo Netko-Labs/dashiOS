@@ -6,7 +6,7 @@
  * reached, one quiet line stands in their place.
  */
 
-import { Button, SPACE, TextLink, TYPE, useColors } from "@dashi/ui";
+import { Button, SPACE, TextLink, TYPE, useColors } from "@dashios/ui";
 import { ScrollView, Text, View } from "@mirinjs/metal";
 import type { Answer, Collection, Flathub, Page } from "../../../src/shared/software/index.ts";
 import { AppletGroup, useAppletState } from "./applets/rows.tsx";

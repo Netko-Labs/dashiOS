@@ -10,7 +10,7 @@
  * to confirm: a stray Enter must not pair a device.
  */
 
-import { type AlertButton, AlertSheet, KeySink, SPACE, TextField, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { type AlertButton, AlertSheet, KeySink, SPACE, TextField, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import { BLUETOOTH } from "../../control-center/index.ts";

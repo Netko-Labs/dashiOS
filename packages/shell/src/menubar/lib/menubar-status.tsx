@@ -9,7 +9,7 @@
  * those wants attention.
  */
 
-import { CLEAR, RADIUS, useColors } from "@dashi/ui";
+import { CLEAR, RADIUS, useColors } from "@dashios/ui";
 import { type Bounds, View } from "@mirinjs/metal";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type BarStop, MORE_STOP, type StopKind } from "../../menus/index.ts";

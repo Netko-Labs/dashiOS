@@ -1,4 +1,4 @@
-import { CAPSULE, LOGO, RISTRETTO, SPACE, useType, WEIGHT } from "@dashi/ui";
+import { CAPSULE, LOGO, RISTRETTO, SPACE, useType, WEIGHT } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import type { VoiceModeState } from "../../shared/pill/index.ts";
 import { KEYBOARD, MIC_OFF } from "../../shared/settings/index.ts";

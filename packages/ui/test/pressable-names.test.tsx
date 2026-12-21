@@ -1,5 +1,5 @@
 /**
- * Every pressable of @dashi/ui has a name a screen reader and an agent's
+ * Every pressable of @dashios/ui has a name a screen reader and an agent's
  * read_window can say (support/names.ts): its label, or the words in it. An
  * icon-only control that forgot `accessibilityLabel` fails here.
  */
@@ -45,7 +45,7 @@ test("the check finds a pressable with no name, and passes one with a label or w
   expect(await unnamed(<View testID="x" onPress={noop} accessibilityLabel="Close" />)).toEqual([]);
 });
 
-test("every @dashi/ui pressable has a name", async () => {
+test("every @dashios/ui pressable has a name", async () => {
   const cases: Array<[string, ReactNode]> = [
     ["Button", <Button key="b" label="Save" testID="b" onPress={noop} />],
     ["Segmented", <Segmented key="s" options={OPTIONS} value="a" onChange={noop} testID="s" />],

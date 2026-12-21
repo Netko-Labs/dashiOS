@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { hostTextAntialiasing } from "@dashi/ui";
+import { hostTextAntialiasing } from "@dashios/ui";
 import { appNameEnv, SHELL_APP_NAME, shellHostOptions } from "../src/shared/metal/host.ts";
 
 // The session these tests run in may have opted in to subpixel text; the tests are about the default.

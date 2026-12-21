@@ -6,7 +6,7 @@
  * (arrange/lib/memory.ts, decisions.md D534).
  */
 
-import { currentTextSize } from "@dashi/ui";
+import { currentTextSize } from "@dashios/ui";
 import { connectTextSize } from "../../src/shared/control-center/index.ts";
 import { runApp, type Size } from "../kit/index.ts";
 import { leastSize } from "./lib/layout.ts";

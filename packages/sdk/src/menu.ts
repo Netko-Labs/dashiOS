@@ -5,8 +5,8 @@
  * the limits count every row at every level.
  */
 
-import { isRecord } from "@dashi/schema";
-import { id, isRefusal, optionalBoolean, type Refusal, record, refuse, text } from "@dashi/schema/kit";
+import { isRecord } from "@dashios/schema";
+import { id, isRefusal, optionalBoolean, type Refusal, record, refuse, text } from "@dashios/schema/kit";
 
 export const MENU_LIMITS = {
   /** Rows at every level together, separators included. */

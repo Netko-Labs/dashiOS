@@ -64,7 +64,7 @@ export interface ViewProps<S> {
 
 /**
  * One command, by its manifest mode: `run` for instant, `items` and `choose` for pick, `view` for the rest:
- * a component for `list`, `grid` and `detail` (the launcher draws what it renders: @dashi/sdk/launcher),
+ * a component for `list`, `grid` and `detail` (the launcher draws what it renders: @dashios/sdk/launcher),
  * or `{height, component}` for `view` (its own pixels, on a Metal host).
  */
 export interface CommandDefinition<S> {

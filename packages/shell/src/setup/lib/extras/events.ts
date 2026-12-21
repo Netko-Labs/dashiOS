@@ -5,7 +5,7 @@
  * dropped. Pure, so the window and its tests agree.
  */
 
-import { isRecord } from "@dashi/schema";
+import { isRecord } from "@dashios/schema";
 
 export const EXTRA_STEPS = ["codecs", "nvidia", "gaming", "flathub"] as const;
 export type ExtraStep = (typeof EXTRA_STEPS)[number];

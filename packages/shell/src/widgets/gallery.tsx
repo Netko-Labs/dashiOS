@@ -14,7 +14,7 @@
  * editing isn't choosing, D767).
  */
 
-import { CLEAR, Frosted, pill, RADIUS, SHADOW, SPACE, Switch, useColors, useTextScale, WEIGHT } from "@dashi/ui";
+import { CLEAR, Frosted, pill, RADIUS, SHADOW, SPACE, Switch, useColors, useTextScale, WEIGHT } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { glyph } from "../shared/inks/index.ts";
 import { wearsWords } from "./catalog.ts";

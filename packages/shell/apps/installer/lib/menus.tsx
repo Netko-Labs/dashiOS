@@ -5,7 +5,7 @@
  * apart. The page holds one menu or one sheet at a time, and the disk page's two keys.
  */
 
-import { MENU_SEPARATOR, type MenuEntry, PopupMenu } from "@dashi/ui";
+import { MENU_SEPARATOR, type MenuEntry, PopupMenu } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import { spawnDetached } from "../../../src/shared/apps/index.ts";

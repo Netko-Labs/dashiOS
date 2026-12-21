@@ -1,6 +1,6 @@
 /** The capsule's small parts: the five dots, a one-line text, a button, Dashi's disc. */
 
-import { type ButtonInks, CAPSULE as CAPSULE_INKS, KeyedText, Button as KitButton, MOTION, OPACITY, QUESTION, SPACE, SQUARE, WEIGHT } from "@dashi/ui";
+import { type ButtonInks, CAPSULE as CAPSULE_INKS, KeyedText, Button as KitButton, MOTION, OPACITY, QUESTION, SPACE, SQUARE, WEIGHT } from "@dashios/ui";
 import { Svg, View } from "@mirinjs/metal";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Cell } from "../../shared/pill/index.ts";

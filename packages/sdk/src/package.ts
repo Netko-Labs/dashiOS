@@ -16,7 +16,7 @@
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { isInsidePath } from "@dashi/schema/kit";
+import { isInsidePath } from "@dashios/schema/kit";
 import sdk from "../package.json" with { type: "json" };
 import { type Manifest, readManifest } from "./manifest.ts";
 import { singletons } from "./singletons.ts";

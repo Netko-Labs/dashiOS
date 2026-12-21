@@ -9,7 +9,7 @@
  * (keepawake/kept.ts).
  */
 
-import { bool, type Infer, int, lenientList, literal, num, obj, str } from "@dashi/schema";
+import { bool, type Infer, int, lenientList, literal, num, obj, str } from "@dashios/schema";
 import type { SessionFile } from "../shared/session-state/index.ts";
 import type { Hold, InhibitStore } from "./store.ts";
 

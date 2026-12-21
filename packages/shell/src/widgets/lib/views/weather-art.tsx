@@ -1,5 +1,5 @@
 /** Two masks for the partly cloudy illustration. Every other condition uses its own weather symbol. */
-import { ON_COLOUR, SPACE } from "@dashi/ui";
+import { ON_COLOUR, SPACE } from "@dashios/ui";
 import { Svg, View } from "@mirinjs/metal";
 import type { GlyphName } from "../../../shared/inks/index.ts";
 import { useWidgetEnv } from "../../env.tsx";

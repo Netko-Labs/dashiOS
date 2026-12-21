@@ -2,11 +2,11 @@
  * A submenu's child in the shell's dropdown (view.tsx): its own panel,
  * beside the row that opened it, first row level with it, on the left when
  * there is no room on the right (a status item's menu at the screen's
- * edge; @dashi/ui `placeSubmenu`). While it is open the keys move in it:
+ * edge; @dashios/ui `placeSubmenu`). While it is open the keys move in it:
  * ↑ ↓ light its rows, Return or Space chooses, ← or Esc closes it.
  */
 
-import { CLEAR, Frosted, menuHeight, placeSubmenu, rowTop, type Size, type Submenu, useColors, useTextSize } from "@dashi/ui";
+import { CLEAR, Frosted, menuHeight, placeSubmenu, rowTop, type Size, type Submenu, useColors, useTextSize } from "@dashios/ui";
 import { useWindowGlass } from "@mirinjs/metal";
 import { useState } from "react";
 import { stepHighlight } from "../model.ts";

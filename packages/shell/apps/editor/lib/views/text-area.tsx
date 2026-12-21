@@ -17,7 +17,7 @@
  * (main.tsx), never by remounting it.
  */
 
-import { EditableText, SPACE, useColors, useSurface } from "@dashi/ui";
+import { EditableText, SPACE, useColors, useSurface } from "@dashios/ui";
 import { ScrollView, Text, type TextHighlight, type TextSelection, View } from "@mirinjs/metal";
 import { useEffect, useRef, useState } from "react";
 import type { EditorPrefs } from "../prefs.ts";

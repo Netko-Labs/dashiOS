@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { accentTokens, controlPalette, DARK_CONTROLS, LIGHT_CONTROLS, RISTRETTO } from "@dashi/ui";
+import { accentTokens, controlPalette, DARK_CONTROLS, LIGHT_CONTROLS, RISTRETTO } from "@dashios/ui";
 import { AccentSync } from "../src/appearance/index.ts";
 import { parseSettings } from "../src/settings/settings.ts";
 import { gtk4Colors, gtkColors } from "../src/shared/appearance/gtk-colors.ts";

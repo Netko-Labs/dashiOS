@@ -9,7 +9,7 @@
  * with `dnf copr enable` shows up here by itself.
  */
 
-import { FormSheet, RADIUS, SPACE, Switch, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { FormSheet, RADIUS, SPACE, Switch, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { ScrollView, Svg, Text, View } from "@mirinjs/metal";
 import { useSyncExternalStore } from "react";
 import type { Source } from "../../../src/shared/software/index.ts";

@@ -4,7 +4,7 @@
  * own buttons do (sheets first where they ask).
  */
 
-import type { InstalledApplet, UnreadableApplet } from "@dashi/sdk";
+import type { InstalledApplet, UnreadableApplet } from "@dashios/sdk";
 import { useEffect, useState } from "react";
 import { useAppletState } from "./applets/rows.tsx";
 import { useAppState } from "./hooks.ts";

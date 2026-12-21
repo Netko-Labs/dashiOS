@@ -1,6 +1,6 @@
 /** Settings › Voice's pieces of a fetch (voice.tsx): its progress, and "Remove…" that confirms in place. */
 
-import { PROGRESS_BAR, ProgressBar, SPACE, TYPE } from "@dashi/ui";
+import { PROGRESS_BAR, ProgressBar, SPACE, TYPE } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { sizeWords } from "../../../voice/index.ts";
 import { useColors } from "../../colors.ts";

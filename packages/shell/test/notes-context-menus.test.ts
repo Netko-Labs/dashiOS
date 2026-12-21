@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { isSeparator, isSubmenu, type MenuEntry } from "@dashi/ui";
+import { isSeparator, isSubmenu, type MenuEntry } from "@dashios/ui";
 import { checkRows, deletedMenu, folderMenu, linkRows, noteMenu, placeMenu, textMenu, trashMenu } from "../apps/notes/lib/context-menus.ts";
 import { asItReads, targetAt } from "../apps/notes/lib/reading.ts";
 

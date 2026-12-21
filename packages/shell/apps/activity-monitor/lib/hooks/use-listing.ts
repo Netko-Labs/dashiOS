@@ -6,7 +6,7 @@
  * menu's app is selected once its line is there (`setWanted`).
  */
 
-import type { Column, SortState } from "@dashi/ui";
+import type { Column, SortState } from "@dashios/ui";
 import { type Dispatch, type SetStateAction, useCallback, useEffect, useMemo, useState } from "react";
 import type { OpenRequest } from "../args.ts";
 import { COLUMNS, DEFAULT_SORT } from "../columns.ts";

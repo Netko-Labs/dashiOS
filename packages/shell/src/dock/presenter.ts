@@ -25,7 +25,7 @@
  * Nothing here knows Metal; start.tsx hands in the surfaces.
  */
 
-import { GLASS } from "@dashi/ui";
+import { GLASS } from "@dashios/ui";
 import { DOCK, DOCK_HEIGHT, TASKBAR } from "../theme.ts";
 import type { Autohide } from "./lib/autohide.ts";
 import type { EdgeClaim } from "./lib/edges.ts";

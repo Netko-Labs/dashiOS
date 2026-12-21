@@ -18,7 +18,7 @@
  * Dashi carries it out with no applet running.
  */
 
-import { bool, type Infer, int, lenientList, literal, maybe, nullable, obj, str, union } from "@dashi/schema";
+import { bool, type Infer, int, lenientList, literal, maybe, nullable, obj, str, union } from "@dashios/schema";
 
 /** Where the mice are on the system bus. */
 export const MICE = { destination: "dev.dashi.Hardware1", path: "/dev/dashi/Hardware1", interface: "dev.dashi.Hardware1.Mice" } as const;

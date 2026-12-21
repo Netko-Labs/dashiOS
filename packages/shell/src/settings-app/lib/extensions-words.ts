@@ -1,11 +1,11 @@
 /**
  * Settings › Extensions in words (panes/extensions.tsx): each extension's
  * kind and maker, its byline, and what it can reach, one row per
- * permission, in plain words (permissions.ts in @dashi/sdk), saying
+ * permission, in plain words (permissions.ts in @dashios/sdk), saying
  * which ask for the password. Pure.
  */
 
-import { COMMANDS_CONSENT, consentNames, describePermission, type InstalledApplet, type Manifest, permissionName, permissionTitle } from "@dashi/sdk";
+import { COMMANDS_CONSENT, consentNames, describePermission, type InstalledApplet, type Manifest, permissionName, permissionTitle } from "@dashios/sdk";
 import type { ExtensionKind } from "../../applets/index.ts";
 
 /** The filter over the list, as the board draws it. */

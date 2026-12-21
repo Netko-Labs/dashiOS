@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { RISTRETTO, RISTRETTO_NEUTRALS } from "@dashi/ui";
+import { RISTRETTO, RISTRETTO_NEUTRALS } from "@dashios/ui";
 import { type OnAirItem, onAirDot, type TallyClock, TallyStore } from "../src/tally/index.ts";
 
 const MIN = 60_000;

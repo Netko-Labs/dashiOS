@@ -1,7 +1,7 @@
 /**
  * Choices as segmented pills that fold past five (fold.ts): the four
  * commonest, then a "More" pill with a chevron in the same track, on the
- * pills' line, which opens every choice in Dashi's menu (@dashi/ui
+ * pills' line, which opens every choice in Dashi's menu (@dashios/ui
  * `PopupMenu`), the one in use ticked, hung by its right edge under the
  * pill's. The pill is washed while the menu is open. A row of five or fewer
  * is plain `Segmented`. "More" is one treatment everywhere (docs/design.html,

@@ -6,7 +6,7 @@
  * at 20 % (frost-objects board 11, D781).
  */
 
-import { Frosted, pill, RADIUS, SHADOW, SPACE, TYPE, useColors, WEIGHT, withAlpha } from "@dashi/ui";
+import { Frosted, pill, RADIUS, SHADOW, SPACE, TYPE, useColors, WEIGHT, withAlpha } from "@dashios/ui";
 import { type NativeHostOptions, render, Svg, Text, View } from "@mirinjs/metal";
 import { type BottomStack, bottomStack } from "../../capsule/index.ts";
 import { batteryGlyph, micGlyph, SUN, speakerGlyph, trackpadGlyph } from "../../glyphs.ts";

@@ -1,6 +1,6 @@
 /**
  * What Files can take back (design.html PA-2): each write it did, as an
- * action for @dashi/ui's undo stack, named for Edit › Undo ("Undo Rename").
+ * action for @dashios/ui's undo stack, named for Edit › Undo ("Undo Rename").
  * Rename goes back to the old name; a new folder goes (removed when empty,
  * else moved to the Trash); Move to Trash puts back from the home Trash; a
  * move moves back; a copy or duplicate goes to the Trash; what a Replace
@@ -12,7 +12,7 @@
 
 import { readdir, readFile, rmdir } from "node:fs/promises";
 import { join } from "node:path";
-import type { UndoAction } from "@dashi/ui";
+import type { UndoAction } from "@dashios/ui";
 import {
   baseName,
   type Exec,

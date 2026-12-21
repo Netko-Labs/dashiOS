@@ -6,8 +6,8 @@
  * bottom gradient of two, or one of each for Light and Dark. A group lays shapes under one clip or one turn.
  */
 
-import { type Infer, list, literal, num, obj, optional, refine, type Shape, str, union } from "@dashi/schema";
-import { RISTRETTO_NAMES } from "@dashi/ui";
+import { type Infer, list, literal, num, obj, optional, refine, type Shape, str, union } from "@dashios/schema";
+import { RISTRETTO_NAMES } from "@dashios/ui";
 
 const GEOMETRIES = ["rect", "circle", "ellipse", "poly", "line", "path", "date"] as const;
 

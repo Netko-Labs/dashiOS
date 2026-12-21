@@ -9,7 +9,7 @@
  * the peeking edges are paper's solid twin, so a group is one glass layer (GL-2).
  */
 
-import { Button, CLOSE, GlyphButton, RADIUS, SPACE, useSolidTwin } from "@dashi/ui";
+import { Button, CLOSE, GlyphButton, RADIUS, SPACE, useSolidTwin } from "@dashios/ui";
 import { type Bounds, View } from "@mirinjs/metal";
 import { useMemo, useState } from "react";
 import { Card, cardColours, Lab, Meta, Title, type WidgetEnv, Words } from "../../widgets/index.ts";

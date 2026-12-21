@@ -1,7 +1,7 @@
 # @dashi/greeter
 
 Dashi's login screen. greetd runs it through `session/dashi-greeter`, inside
-`dashi-comp`; it draws `@dashi/ui`'s `LoginScreen` (the lock screen's too)
+`dashi-comp`; it draws `@dashios/ui`'s `LoginScreen` (the lock screen's too)
 with mirin Metal, on one layer-shell surface over the whole screen.
 
 - `src/greetd/`: greetd's IPC (`protocol.ts`), a connection (`client.ts`),

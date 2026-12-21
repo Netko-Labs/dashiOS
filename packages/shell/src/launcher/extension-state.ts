@@ -6,7 +6,7 @@
  * opened (its pick, its view, its words) and the steps in and out of it.
  */
 
-import { isRecord } from "@dashi/schema";
+import { isRecord } from "@dashios/schema";
 import type { ActionDef, Args, Outcome, PickRow, Shown, TreeView } from "../actions/index.ts";
 import { realTimers, type SlowSnapshot, type SlowSource, SlowSources, type Timers } from "./budget.ts";
 import { outsideIcon } from "./lib/extension-rows.ts";

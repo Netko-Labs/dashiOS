@@ -113,7 +113,7 @@ export async function dev(dir: string, args: readonly string[]): Promise<number>
   const socket = appletsSocketPath();
   if (!socket || !existsSync(socket)) console.error("  ! no Dashi session here (no dashi-applets.sock); waiting for one, or use --vm");
   console.log(`  ${manifest.name} ${manifest.version} · watching src/ · reload on save`);
-  // One React and one @mirinjs/metal, or @dashi/ui's components miss the window's context (singletons.ts).
+  // One React and one @mirinjs/metal, or @dashios/ui's components miss the window's context (singletons.ts).
   for (const gone of dedupeInstalled(dir)) console.log(`  · one copy: ${gone} (the applet's own)`);
   const log = new MessageLog();
   let child: ReturnType<typeof Bun.spawn> | null = null;

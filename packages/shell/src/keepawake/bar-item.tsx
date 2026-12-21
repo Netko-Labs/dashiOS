@@ -9,7 +9,7 @@
  * Hidden while off when Settings says "While on" (`barShown`).
  */
 
-import { Bowl, BREATH, FigureText, SPACE, TYPE, useColors } from "@dashi/ui";
+import { Bowl, BREATH, FigureText, SPACE, TYPE, useColors } from "@dashios/ui";
 import { Svg, View } from "@mirinjs/metal";
 import { useHostAbilities } from "../shared/metal/index.ts";
 import { useCountdownNow } from "./countdown.ts";

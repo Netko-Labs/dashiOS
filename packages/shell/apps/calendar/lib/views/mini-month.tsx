@@ -5,7 +5,7 @@
  * events. ‹ › page through months without moving the main view.
  */
 
-import { type Day as GridDay, MONTH_GRID, MonthGrid, SPACE, TYPE } from "@dashi/ui";
+import { type Day as GridDay, MONTH_GRID, MonthGrid, SPACE, TYPE } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useEffect, useState } from "react";
 import { addDays, addMonths, type Day, firstOfMonth, monthOf, startOfWeek } from "../../../../src/shared/calendar/index.ts";

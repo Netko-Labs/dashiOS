@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { Caption, Group, pillsWrapped, ROW_INSET, Row, SEGMENTED, Segmented, SidebarItem, TILE_SIZE } from "@dashi/ui";
+import { Caption, Group, pillsWrapped, ROW_INSET, Row, SEGMENTED, Segmented, SidebarItem, TILE_SIZE } from "@dashios/ui";
 import { type NativeEvent, type NativeTransport, render, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { PAGE, pillsUnder, roomBeside, Row as SettingsRow, wordsOnly } from "../src/settings-app/lib/row.tsx";

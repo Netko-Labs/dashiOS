@@ -13,7 +13,7 @@
  * knob the glass edge; embedded in Settings it is the window's card.
  */
 
-import { Button, Frosted, glyphs, pill, SHADOW, SPACE, useControlColors } from "@dashi/ui";
+import { Button, Frosted, glyphs, pill, SHADOW, SPACE, useControlColors } from "@dashios/ui";
 import { type KeyDownInfo, View, type ViewProps, type ViewStyle } from "@mirinjs/metal";
 import { useEffect, useState } from "react";
 import type { BluetoothStore } from "../bluetooth/store.ts";

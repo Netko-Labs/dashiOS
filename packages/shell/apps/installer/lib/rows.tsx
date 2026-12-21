@@ -6,7 +6,7 @@
  * the running one the kit's Spinner, never the accent: CO-2).
  */
 
-import { CHECK, ControlName, OPACITY, rowLook, SPACE, Spinner, TYPE, useColors, useControlColors, WARNING, WEIGHT } from "@dashi/ui";
+import { CHECK, ControlName, OPACITY, rowLook, SPACE, Spinner, TYPE, useColors, useControlColors, WARNING, WEIGHT } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { Group } from "../../../src/shared/cards/index.ts";

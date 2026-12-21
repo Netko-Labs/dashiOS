@@ -13,7 +13,7 @@
  * a boolean only where the schema says boolean.
  */
 
-import { isRecord } from "@dashi/schema";
+import { isRecord } from "@dashios/schema";
 import type { Args } from "./types.ts";
 
 export const SCHEME = "dashi://";

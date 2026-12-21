@@ -4,7 +4,7 @@
  * agents, the run to talk to).
  */
 
-import { isRistrettoName, RISTRETTO } from "@dashi/ui";
+import { isRistrettoName, RISTRETTO } from "@dashios/ui";
 import { placedOutputs } from "../../arrange/index.ts";
 import type { Compositor } from "../../compositor/index.ts";
 import { openFile } from "../../file-manager.ts";

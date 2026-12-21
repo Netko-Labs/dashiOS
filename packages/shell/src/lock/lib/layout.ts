@@ -1,11 +1,11 @@
 /**
- * Where the lock puts things on a screen `width` × `height` points (LK-1, LK-4, LK-6, LK-9; @dashi/ui's
+ * Where the lock puts things on a screen `width` × `height` points (LK-1, LK-4, LK-6, LK-9; @dashios/ui's
  * `LOCK_SCREEN`), at rest and reaching. Pure numbers, so the places are tested without a host. The laptop's
  * screen (1097 × 686) gives the frames': the clock's figures 161 tall at 64, the cards' row at 461, your
  * face at 569; reaching, the clock 40 tall at 58 and your face at 196.
  */
 
-import { figureInset, LOCK_SCREEN, TYPE } from "@dashi/ui";
+import { figureInset, LOCK_SCREEN, TYPE } from "@dashios/ui";
 
 const { rest, reach, live } = LOCK_SCREEN;
 

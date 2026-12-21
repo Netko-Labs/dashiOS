@@ -11,11 +11,11 @@ export const sdkRoot = join(import.meta.dir, "../../..");
 /** Explicit offline development with packages from a checkout or the installed RPM. */
 export function localOverrides(root: string): Record<string, string> {
   const packages = dirname(root);
-  const mirin = basename(packages) === "@dashi" ? join(dirname(packages), "@mirinjs") : join(packages, "../../mirin/packages");
+  const mirin = basename(packages) === "@dashios" ? join(dirname(packages), "@mirinjs") : join(packages, "../../mirin/packages");
   return {
-    "@dashi/sdk": `file:${root}`,
-    "@dashi/ui": `file:${join(packages, "ui")}`,
-    "@dashi/schema": `file:${join(packages, "schema")}`,
+    "@dashios/sdk": `file:${root}`,
+    "@dashios/ui": `file:${join(packages, "ui")}`,
+    "@dashios/schema": `file:${join(packages, "schema")}`,
     "@mirinjs/metal": `file:${join(mirin, "metal")}`,
     "@mirinjs/metal-ui": `file:${join(mirin, "metal-ui")}`,
   };
@@ -32,7 +32,7 @@ export function templateFiles(name: string, localRoot?: string): Record<string, 
   const id = `dev.example.${name}`;
   const manifest = {
     // biome-ignore lint/style/useNamingConvention: JSON Schema's own key.
-    $schema: "./node_modules/@dashi/sdk/manifest.schema.json",
+    $schema: "./node_modules/@dashios/sdk/manifest.schema.json",
     id,
     name: title(name),
     version: "0.1.0",
@@ -55,7 +55,7 @@ export function templateFiles(name: string, localRoot?: string): Record<string, 
     type: "module",
     scripts: { dev: "dashi-applet dev", pack: "dashi-applet pack", publish: "dashi-applet publish" },
     dependencies: {
-      "@dashi/sdk": sdk.version,
+      "@dashios/sdk": sdk.version,
       ...sdk.peerDependencies,
     },
     devDependencies: { "@types/bun": "latest", "@types/react": "^19.2.0", typescript: "^5.9.0" },
@@ -98,8 +98,8 @@ const MAIN = `/**
  * own source in \`refresh\` and drop the word.
  */
 
-import { defineApplet, type PopoverProps, type ViewProps } from "@dashi/sdk";
-import { useColors } from "@dashi/ui";
+import { defineApplet, type PopoverProps, type ViewProps } from "@dashios/sdk";
+import { useColors } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 
 const SUN = \`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" fill="none" stroke="#000" stroke-width="1.5"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8h1.5M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg>\`;

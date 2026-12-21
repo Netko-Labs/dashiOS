@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { MENU } from "@dashi/ui";
+import { MENU } from "@dashios/ui";
 import { type NativeEvent, render, View } from "@mirinjs/metal";
 import { listenDesktopPress, runDesktopAction, shownApps } from "../src/boot/lib/desktop-menu.tsx";
 import type { CompositorEvent, CompositorWindow } from "../src/compositor/index.ts";

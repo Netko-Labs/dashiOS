@@ -11,7 +11,7 @@
  * place (layout.ts gives them in the surface's), so they sit on its glass.
  */
 
-import { Chip, CLEAR, Frosted, OPACITY, pill, RADIUS, SHADOW, SPACE, TYPE, useColors, useSolidTwin, WEIGHT } from "@dashi/ui";
+import { Chip, CLEAR, Frosted, OPACITY, pill, RADIUS, SHADOW, SPACE, TYPE, useColors, useSolidTwin, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useSyncExternalStore } from "react";
 import type { Rect } from "../layout.ts";

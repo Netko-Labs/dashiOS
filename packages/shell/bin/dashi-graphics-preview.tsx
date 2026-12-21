@@ -18,7 +18,7 @@
  * up (90). Banners never expire here, so they can be looked at.
  */
 
-import { setAppearanceSource } from "@dashi/ui";
+import { setAppearanceSource } from "@dashios/ui";
 import { outputsOf } from "../src/compositor/outputs.ts";
 import { AutoRefresh, rateOnPower } from "../src/display-config/auto-refresh.ts";
 import type { ApplyResult } from "../src/display-config/manager.ts";

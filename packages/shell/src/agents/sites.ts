@@ -14,7 +14,7 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { isRecord } from "@dashi/schema";
+import { isRecord } from "@dashios/schema";
 import { stateDir } from "./consent.ts";
 
 /** A page's site: its host without "www.", for http and https pages; null for anything else (a browser page, a file). */

@@ -1,5 +1,5 @@
-import { defineApplet } from "@dashi/sdk";
-import { Action, ActionPanel, Detail, keepAnswers, List, usePreferences, useQuery } from "@dashi/sdk/launcher";
+import { defineApplet } from "@dashios/sdk";
+import { Action, ActionPanel, Detail, keepAnswers, List, usePreferences, useQuery } from "@dashios/sdk/launcher";
 
 export interface PullRequest {
   number: number;

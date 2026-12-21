@@ -5,7 +5,7 @@
  * plain labels; SE-18 and decisions.md D842 for the colours).
  */
 
-import type { RistrettoName } from "@dashi/ui";
+import type { RistrettoName } from "@dashios/ui";
 
 import {
   ACCESS,

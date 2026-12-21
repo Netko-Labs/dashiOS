@@ -1,4 +1,4 @@
-import { Button, CLEAR, RADIUS, SPACE, TYPE, useColors, useDark, useTitleFace, WEIGHT } from "@dashi/ui";
+import { Button, CLEAR, RADIUS, SPACE, TYPE, useColors, useDark, useTitleFace, WEIGHT } from "@dashios/ui";
 import { Image, Text, useWindowChrome, View } from "@mirinjs/metal";
 import { useMemo, useState } from "react";
 import pkg from "../../../../package.json" with { type: "json" };

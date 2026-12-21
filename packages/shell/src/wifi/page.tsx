@@ -7,7 +7,7 @@
  * fills; "Wi-Fi Settings…" is last.
  */
 
-import { SPACE, useControlColors } from "@dashi/ui";
+import { SPACE, useControlColors } from "@dashios/ui";
 import { Svg, View } from "@mirinjs/metal";
 import { type ReactNode, useEffect, useRef } from "react";
 import { PADLOCK } from "../control-center/glyphs.ts";

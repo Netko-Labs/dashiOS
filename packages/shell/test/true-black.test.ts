@@ -14,7 +14,7 @@ import {
   RISTRETTO_NEUTRALS,
   TRUE_BLACK,
   WINDOW_LIGHTS,
-} from "@dashi/ui";
+} from "@dashios/ui";
 import { DARK_TERMINAL } from "../apps/terminal/lib/palette.ts";
 import { BATTERY_PANEL } from "../src/battery/lib/panel.tsx";
 import { GRID } from "../src/control-center/layout.ts";

@@ -1,11 +1,11 @@
 /**
  * The login screen (LK-3, decisions.md D986): the lock's reach state with everyone in the people list, in Dark
- * (nobody has signed in to choose a mode): @dashi/ui's LoginScreen with what greetd asks, the person chosen (the
+ * (nobody has signed in to choose a mode): @dashios/ui's LoginScreen with what greetd asks, the person chosen (the
  * last one, else the first) in the middle, everyone at the bottom left, the session to start under the line.
  * The clock ticks every second; the other screens show the sheet and the clock (`Backdrop`).
  */
 
-import { LoginBackdrop, LoginChip, LoginScreen, type Person, type PowerAction } from "@dashi/ui";
+import { LoginBackdrop, LoginChip, LoginScreen, type Person, type PowerAction } from "@dashios/ui";
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import { LOGIN_SWITCHES, LoginAccess, useLoginAccess } from "./access.ts";
 import { formatDay, formatTime } from "./clock.ts";

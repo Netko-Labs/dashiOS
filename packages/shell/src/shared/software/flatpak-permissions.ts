@@ -3,7 +3,7 @@
  * (`summary/<id>`: `metadata.permissions`, the app's `[Context]` as lists:
  * shared, sockets, devices, filesystems, and the session and system buses),
  * read strictly and put in the plain lines applets and Settings' Privacy &
- * Security use (@dashi/sdk's REACH). What it can reach is Flathub's word,
+ * Security use (@dashios/sdk's REACH). What it can reach is Flathub's word,
  * untrusted like the rest of its answer: entries are checked and cut, and an
  * answer without permissions is "not known", never "nothing".
  *
@@ -11,7 +11,7 @@
  * what turns Get into Get…: the trust card is asked about as a sheet first.
  */
 
-import { folderLine, REACH } from "@dashi/sdk";
+import { folderLine, REACH } from "@dashios/sdk";
 import { isRecord } from "./parse-values.ts";
 import { tidy } from "./text.ts";
 

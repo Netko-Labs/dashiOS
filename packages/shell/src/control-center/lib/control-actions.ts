@@ -6,7 +6,7 @@
  * slider's drag do, so the pointer and the keyboard agree.
  */
 
-import type { RistrettoName, TileLook, TilePress } from "@dashi/ui";
+import type { RistrettoName, TileLook, TilePress } from "@dashios/ui";
 import type { AppletTile, AppletTileSource } from "../applet-tiles.ts";
 import { levelOf, nextChoice, valueAt } from "../applet-tiles.ts";
 import {

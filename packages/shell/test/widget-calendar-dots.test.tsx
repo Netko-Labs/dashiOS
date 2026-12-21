@@ -5,7 +5,7 @@
  */
 
 import { afterEach, expect, test } from "bun:test";
-import { darkColors, lightColors, RISTRETTO } from "@dashi/ui";
+import { darkColors, lightColors, RISTRETTO } from "@dashios/ui";
 import { type NativeTransport, render } from "@mirinjs/metal";
 import { setCalendarBridge } from "../src/calendar/bridge.ts";
 import type { Occurrence } from "../src/shared/calendar/index.ts";

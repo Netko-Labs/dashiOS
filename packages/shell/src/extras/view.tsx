@@ -6,7 +6,7 @@
  * that asks for attention gets a dot, as a Dock icon does.
  */
 
-import { CLEAR, Picture, pill, RADIUS, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { CLEAR, Picture, pill, RADIUS, SPACE, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { type Bounds, Svg, Text, View } from "@mirinjs/metal";
 import { useRef } from "react";
 import { barWashes } from "../shared/glass/index.ts";

@@ -6,7 +6,7 @@
  * backlight off: brightness.ts).
  */
 
-import { type Monitor, monitorName } from "@dashi/sdk";
+import { type Monitor, monitorName } from "@dashios/sdk";
 import type { MonitorsApi } from "../hardware/index.ts";
 import { steppedValue } from "./brightness.ts";
 

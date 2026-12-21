@@ -7,7 +7,7 @@
  * row says (use-event-menu.ts).
  */
 
-import { MENU_DOT, MENU_SEPARATOR, type MenuCommand, type MenuEntry } from "@dashi/ui";
+import { MENU_DOT, MENU_SEPARATOR, type MenuCommand, type MenuEntry } from "@dashios/ui";
 import type { Calendar, Occurrence } from "../../../src/shared/calendar/index.ts";
 import type { ClockPrefs } from "../../../src/shared/time/index.ts";
 import { shortDay, timeSpan, titleOf } from "./format.ts";

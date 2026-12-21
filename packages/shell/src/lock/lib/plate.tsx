@@ -10,7 +10,7 @@
  * Dashi's own wallpapers and calm photos get none.
  */
 
-import { LOCK_CLOCK, LOCK_SCREEN } from "@dashi/ui";
+import { LOCK_CLOCK, LOCK_SCREEN } from "@dashios/ui";
 import { Image, Svg, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { PLATE_REACH, plateBox } from "./frost.ts";

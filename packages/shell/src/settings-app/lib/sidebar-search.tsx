@@ -1,6 +1,6 @@
 /** The sidebar's search field: the kit's search field in the panel look, as wide as its row (SE-A11, UI-11). */
 
-import { SearchField } from "@dashi/ui";
+import { SearchField } from "@dashios/ui";
 
 export interface SearchProps {
   query: string;

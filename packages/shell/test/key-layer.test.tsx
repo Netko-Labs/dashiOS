@@ -6,7 +6,7 @@
  */
 
 import { expect, test } from "bun:test";
-import { KEY_OVER, KEYCAP, KeyLayer, type KeyLayerSource, keyPlace, SEGMENTED_WINDOW, Segmented, ToolbarButton, TooltipLayer } from "@dashi/ui";
+import { KEY_OVER, KEYCAP, KeyLayer, type KeyLayerSource, keyPlace, SEGMENTED_WINDOW, Segmented, ToolbarButton, TooltipLayer } from "@dashios/ui";
 import { type NativeEvent, type NativeTransport, render, View } from "@mirinjs/metal";
 import type { ReactElement } from "react";
 import { type MenuSocketHandlers, MenusClient } from "../apps/kit/menus.ts";

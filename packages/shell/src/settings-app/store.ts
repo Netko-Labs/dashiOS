@@ -38,7 +38,7 @@
 
 import { existsSync, readFileSync, watch } from "node:fs";
 import { basename, dirname } from "node:path";
-import { UndoStack } from "@dashi/ui";
+import { UndoStack } from "@dashios/ui";
 import { isVrrMode, type VrrMode } from "../display-config/monitors.ts";
 import { isRefreshChoice, type RefreshChoice } from "../display-config/refresh-policy.ts";
 import { ensure, type Fields, isRaw, prune, type Raw, settingsPath, updateSettingsFile } from "../shared/settings/index.ts";

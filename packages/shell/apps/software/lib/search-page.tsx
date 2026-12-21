@@ -6,7 +6,7 @@
  * command-line tools whose package name matches.
  */
 
-import { Loading, NoResults, SPACE } from "@dashi/ui";
+import { Loading, NoResults, SPACE } from "@dashios/ui";
 import { ScrollView } from "@mirinjs/metal";
 import { AppletGroup, useAppletState } from "./applets/rows.tsx";
 import { inMenuBar, isExtension } from "./applets/words.ts";

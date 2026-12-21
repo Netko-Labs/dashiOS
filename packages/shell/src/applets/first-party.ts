@@ -13,7 +13,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { carriedChoices, consentNames, type InstallRecord, isRefusal, type Manifest, parseRecord, readManifest, writeRecord } from "@dashi/sdk";
+import { carriedChoices, consentNames, type InstallRecord, isRefusal, type Manifest, parseRecord, readManifest, writeRecord } from "@dashios/sdk";
 
 /** Where Dashi's own extensions' source is, beside the shell's. */
 export const FIRST_PARTY_SOURCE = fileURLToPath(new URL("../../extensions/", import.meta.url));

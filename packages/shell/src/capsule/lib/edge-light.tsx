@@ -1,5 +1,5 @@
 /** A transparent full-output layer. Only the controls report pointer bounds. */
-import { SPACE } from "@dashi/ui";
+import { SPACE } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useState, useSyncExternalStore } from "react";
 import type { Shown } from "../types.ts";

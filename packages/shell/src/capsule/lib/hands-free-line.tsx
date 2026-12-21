@@ -1,5 +1,5 @@
 /** Dictation stays next to the work. Only the current sentence appears in this line. */
-import { CAPSULE, RISTRETTO } from "@dashi/ui";
+import { CAPSULE, RISTRETTO } from "@dashios/ui";
 import type { DictationCommand, DictationState } from "../../shared/pill/index.ts";
 import type { Common } from "./line.tsx";
 import { charsIn, tail } from "./model.ts";

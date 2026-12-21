@@ -6,7 +6,7 @@
  * (display-config/manager.ts `setScale`, scale.ts).
  */
 
-import { SCALES } from "@dashi/ui";
+import { SCALES } from "@dashios/ui";
 import type { Compositor } from "../../compositor/index.ts";
 import type { ApplyResult, DisplayManager } from "../../display-config/manager.ts";
 import { mirrorRequests } from "../../display-config/mirror.ts";

@@ -7,7 +7,7 @@
  * area; each row is centered, and so is the block.
  */
 
-import { SPACE } from "@dashi/ui";
+import { SPACE } from "@dashios/ui";
 import type { Rect } from "../../layout.ts";
 
 export interface OverviewWindow {

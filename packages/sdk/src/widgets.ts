@@ -14,7 +14,7 @@
  * without a new message on the channel.
  */
 
-import { id, isRefusal, list, type Refusal, record, refuse, text } from "@dashi/schema/kit";
+import { id, isRefusal, list, type Refusal, record, refuse, text } from "@dashios/schema/kit";
 
 export const WIDGET_SIZES = ["mini", "compact", "small", "strip", "wide", "tall", "large"] as const;
 export type AppletWidgetSize = (typeof WIDGET_SIZES)[number];

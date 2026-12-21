@@ -7,7 +7,7 @@
  * is exactly what an agent on `dashi-mcp` can do.
  */
 
-import { isRecord } from "@dashi/schema";
+import { isRecord } from "@dashios/schema";
 import type { Peer } from "../peer.ts";
 import { Session } from "./session/session.ts";
 import type { SessionContext, SessionTask } from "./session/session-types.ts";

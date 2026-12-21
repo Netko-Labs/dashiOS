@@ -11,7 +11,7 @@
  * reaches them never covers their words (D1254); Settings' picture draws it inside the clock.
  */
 
-import { figureSize, LOCK_CLOCK, LOCK_SCREEN, WEIGHT } from "@dashi/ui";
+import { figureSize, LOCK_CLOCK, LOCK_SCREEN, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import type { ClockGlass } from "./clock-colour.ts";

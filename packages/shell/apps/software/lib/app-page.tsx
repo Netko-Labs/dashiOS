@@ -7,7 +7,7 @@
  * when it becomes Get… and asks first.
  */
 
-import { Button, Group, Loading, SPACE, TextLink, TYPE, useColors } from "@dashi/ui";
+import { Button, Group, Loading, SPACE, TextLink, TYPE, useColors } from "@dashios/ui";
 import { ScrollView, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { type AppDetails, formatBytes } from "../../../src/shared/software/index.ts";

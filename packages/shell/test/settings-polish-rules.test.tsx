@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { FOLD_PAST, foldChoices, moreMenuOrigin } from "@dashi/ui";
+import { FOLD_PAST, foldChoices, moreMenuOrigin } from "@dashios/ui";
 import { type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
 import { layoutName, layoutWords, variantWords } from "../src/settings-app/layouts.ts";
 import { BLANK_CHOICES, BLANK_COMMON, blankChoice, SLEEP_CHOICES, SLEEP_COMMON, timePills } from "../src/settings-app/lib/controls.ts";
@@ -50,7 +50,7 @@ test("the timers show their four usual times; 20 minutes, set, stands fourth", (
 });
 
 test("More opens every choice in Dashi's menu, and a hidden one picked there takes the fourth pill", async () => {
-  const { FoldedChoices, TooltipLayer } = await import("@dashi/ui");
+  const { FoldedChoices, TooltipLayer } = await import("@dashios/ui");
   const { View } = await import("@mirinjs/metal");
   const listeners: ((event: NativeEvent) => void)[] = [];
   const transport: NativeTransport = { send() {}, onEvent: (listener) => listeners.push(listener), onClose() {}, simulate() {}, close() {} };

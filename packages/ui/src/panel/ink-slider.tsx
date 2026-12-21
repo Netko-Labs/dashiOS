@@ -6,7 +6,7 @@
  * or press and drag; `onChange` hears every move, `onCommit` the value it
  * settled on (the button lifted, or the pointer rested), so a drag is one
  * write to a settings file. Tab reaches it and the arrows step it, as
- * @dashi/ui's slider does (`StepKeys`).
+ * @dashios/ui's slider does (`StepKeys`).
  */
 
 import { type Bounds, Text, View } from "@mirinjs/metal";

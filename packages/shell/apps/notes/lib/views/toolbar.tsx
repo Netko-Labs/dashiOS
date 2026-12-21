@@ -4,7 +4,7 @@
  * Delete and Delete all instead. Every button is a glyph named by its tooltip.
  */
 
-import { SEARCH_FIELD, SearchField, SPACE, ToolbarButton } from "@dashi/ui";
+import { SEARCH_FIELD, SearchField, SPACE, ToolbarButton } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { CHECKLIST, COMPOSE, FOLDER_MOVE, PIN, PIN_FILLED, RESTORE, TRASH, TRASH_ALL } from "../glyphs.ts";
 import type { Focus } from "../hooks/use-focus.ts";

@@ -4,7 +4,7 @@
  * its bounds, which is all of it that takes the pointer.
  */
 
-import { useDark } from "@dashi/ui";
+import { useDark } from "@dashios/ui";
 import { type Bounds, View } from "@mirinjs/metal";
 import { type ReactNode, useSyncExternalStore } from "react";
 import { type Cell, type DictationCommand, goesToVoice, type Persona, type VoiceModeCommand } from "../../shared/pill/index.ts";

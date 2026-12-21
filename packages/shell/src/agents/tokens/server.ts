@@ -16,7 +16,7 @@
 
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { isRecord } from "@dashi/schema";
+import { isRecord } from "@dashios/schema";
 import { logActivity } from "../consent.ts";
 import { peerPid, socketFd } from "../peer.ts";
 import { inAgentScope } from "../sandbox.ts";

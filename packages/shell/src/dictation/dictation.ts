@@ -1,6 +1,6 @@
 /** A hold dictates once. Hands-free sentences and their pause, resume and finish controls live in lib/hands-free.ts. */
 
-import { maybe } from "@dashi/schema";
+import { maybe } from "@dashios/schema";
 import { DICTATION_LIMITS, type DictationCommand, type DictationState, type DictationTrouble, type KeyGesture } from "../shared/pill/index.ts";
 import { realTimers, type Timers } from "../shared/time/index.ts";
 import { runCommand } from "./lib/commands.ts";

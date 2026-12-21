@@ -19,8 +19,8 @@
  * fetching and files are the store's and the shell's.
  */
 
-import { isRecord } from "@dashi/schema";
-import { isRefusal, list, optionalBoolean, optionalText, type Refusal, record, refuse, text } from "@dashi/schema/kit";
+import { isRecord } from "@dashios/schema";
+import { isRefusal, list, optionalBoolean, optionalText, type Refusal, record, refuse, text } from "@dashios/schema/kit";
 import { compareVersions, dashiSatisfies, isAppletId, type Manifest, parseManifest } from "./manifest.ts";
 import { sha256 } from "./package.ts";
 import { parsePublicKey, verify } from "./signing/minisign.ts";

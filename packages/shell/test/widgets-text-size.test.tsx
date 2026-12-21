@@ -4,7 +4,7 @@
  */
 
 import { afterEach, expect, test } from "bun:test";
-import { lightColors, setTextSizeSource, TYPE } from "@dashi/ui";
+import { lightColors, setTextSizeSource, TYPE } from "@dashios/ui";
 import { type NativeTransport, render } from "@mirinjs/metal";
 import { widgetColours } from "../src/shared/inks/index.ts";
 import { Card, Lab, Meta, Title, Words } from "../src/widgets/index.ts";

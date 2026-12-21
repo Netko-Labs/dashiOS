@@ -5,7 +5,7 @@
  * room its shadow needs on each side.
  */
 
-import { SPACE } from "@dashi/ui";
+import { SPACE } from "@dashios/ui";
 
 /** The card's width, and the room around it for its `xl` shadow. */
 export const SHEET_SIZE = { width: 380, margin: SPACE.xl + SPACE.xs } as const;

@@ -3,7 +3,7 @@
  * `appearance.textSize`): 1, 1.15, 1.3 or 1.5 times the standard type. It
  * reaches:
  *
- * - the shell's own surfaces, through @dashi/ui's text-size source
+ * - the shell's own surfaces, through @dashios/ui's text-size source
  *   (`useTextSize`): the launcher's field and rows grow with it, and fewer
  *   rows fit (launcher/lib/measures.ts), so nothing is clipped;
  * - GTK apps: `org.gnome.desktop.interface text-scaling-factor`, only where
@@ -11,7 +11,7 @@
  *   pointer's size does (pointer.ts).
  */
 
-import { DEFAULT_TEXT_SIZE, setTextSizeSource } from "@dashi/ui";
+import { DEFAULT_TEXT_SIZE, setTextSizeSource } from "@dashios/ui";
 import type { AppCommand, Gate } from "./appearance/index.ts";
 import type { Run } from "./system/exec.ts";
 
@@ -43,7 +43,7 @@ export class TextSize {
 
   readonly textSize = (): number => this.size;
 
-  /** Make it the source @dashi/ui's `useTextSize` reads. */
+  /** Make it the source @dashios/ui's `useTextSize` reads. */
   connect(): this {
     setTextSizeSource(this);
     return this;

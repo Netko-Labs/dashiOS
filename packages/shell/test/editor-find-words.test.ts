@@ -2,7 +2,7 @@
 // host draws it (mirin's `highlightText`), white on yellow's deep tone; without one, the field's own words.
 
 import { expect, test } from "bun:test";
-import { darkColors } from "@dashi/ui";
+import { darkColors } from "@dashios/ui";
 import { findHighlights } from "../apps/editor/lib/status.ts";
 import { contrast } from "../apps/terminal/lib/palette.ts";
 

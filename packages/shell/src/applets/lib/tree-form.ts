@@ -6,7 +6,7 @@
  * characters, or the extension's own `invalid`). Pure, so the tests read it.
  */
 
-import { FIELDS, type FieldType, type FieldValue, type ViewNode } from "@dashi/sdk";
+import { FIELDS, type FieldType, type FieldValue, type ViewNode } from "@dashios/sdk";
 
 const isField = (node: ViewNode): node is ViewNode & { t: FieldType } => (FIELDS as readonly string[]).includes(node.t);
 

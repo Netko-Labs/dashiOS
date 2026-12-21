@@ -2,7 +2,7 @@ import { afterAll, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { MenuEntry, MenuItem } from "@dashi/ui";
+import type { MenuEntry, MenuItem } from "@dashios/ui";
 import { itemMenu, openWithRows } from "../apps/files/lib/menus.ts";
 import type { WindowActions } from "../src/shared/file-browser/context.ts";
 import type { Operations } from "../src/shared/file-browser/operations.ts";

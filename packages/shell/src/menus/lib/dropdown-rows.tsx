@@ -4,7 +4,7 @@
  * as `MenuRow`s, and the rows scrolling in a capped panel.
  */
 
-import { MENU, MenuLine, MenuRow, SHADOW, type Submenu } from "@dashi/ui";
+import { MENU, MenuLine, MenuRow, SHADOW, type Submenu } from "@dashios/ui";
 import { ScrollView, View, type ViewStyle } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { isEnabled } from "../model.ts";

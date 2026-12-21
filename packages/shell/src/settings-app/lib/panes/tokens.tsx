@@ -7,7 +7,7 @@
  * one confirms in place.
  */
 
-import { Loading, SPACE, TextField } from "@dashi/ui";
+import { Loading, SPACE, TextField } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useCallback, useEffect, useState } from "react";
 import type { TokenSummary } from "../../../agents/secrets/types.ts";

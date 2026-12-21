@@ -9,7 +9,7 @@
  * (hover.ts keeps which one).
  */
 
-import { Frosted, GLASS, useColors, useDark } from "@dashi/ui";
+import { Frosted, GLASS, useColors, useDark } from "@dashios/ui";
 import type { Bounds, PointerInfo } from "@mirinjs/metal";
 import { type ReactNode, useSyncExternalStore } from "react";
 import { iconPath } from "../../shared/apps/index.ts";

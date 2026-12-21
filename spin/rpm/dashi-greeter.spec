@@ -16,7 +16,7 @@ Obsoletes:      dashi-sddm < 0.2.0
 Provides:       dashi-sddm = %{version}-%{release}
 
 %description
-The login screen: TypeScript drawn by mirin Metal (@dashi/ui's LoginScreen,
+The login screen: TypeScript drawn by mirin Metal (@dashios/ui's LoginScreen,
 the same as the lock screen), run by greetd on dashi-comp in greeter mode.
 PAM and sessions are greetd's.
 

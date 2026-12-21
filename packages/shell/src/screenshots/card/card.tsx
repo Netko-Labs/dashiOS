@@ -8,7 +8,7 @@
  * card is never in a capture (its namespace is held out of every hold).
  */
 
-import { KeySink, type MenuEntry, MenuList, type MenuRowKind, tidyEntries } from "@dashi/ui";
+import { KeySink, type MenuEntry, MenuList, type MenuRowKind, tidyEntries } from "@dashios/ui";
 import { type PointerInfo, View } from "@mirinjs/metal";
 import { useEffect, useRef, useState } from "react";
 import type { Folder } from "./lib/folders.ts";

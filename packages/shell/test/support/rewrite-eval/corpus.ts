@@ -11,7 +11,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { list, maybe, num, obj, optional, str } from "@dashi/schema";
+import { list, maybe, num, obj, optional, str } from "@dashios/schema";
 import { Lexicon, systemWords } from "../../../src/dictation/index.ts";
 import { compose } from "../../../src/dictation/lib/compose.ts";
 import { withPauses } from "../../../src/dictation/lib/gate.ts";

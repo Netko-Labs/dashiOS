@@ -5,7 +5,7 @@
  * its newest version, and how many people use it (trust-words.ts says them).
  */
 
-import { MoreButton, RADIUS, SPACE, TYPE, useColors, useSurface, WEIGHT } from "@dashi/ui";
+import { MoreButton, RADIUS, SPACE, TYPE, useColors, useSurface, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import { ReviewedSeal, VerifiedMark } from "./marks.tsx";

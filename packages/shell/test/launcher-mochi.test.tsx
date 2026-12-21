@@ -5,7 +5,7 @@
  */
 
 import { afterEach, expect, test } from "bun:test";
-import { RADIUS, WEIGHT } from "@dashi/ui";
+import { RADIUS, WEIGHT } from "@dashios/ui";
 import { PANEL } from "../src/launcher/lib/measures.ts";
 import { app, mount, unmountLauncher } from "./launcher-harness.tsx";
 import { fakeClockEachTest } from "./support/time.ts";

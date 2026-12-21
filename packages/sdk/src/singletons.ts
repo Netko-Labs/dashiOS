@@ -1,8 +1,8 @@
 /**
  * One copy of the packages that hold React state: an applet depends on
- * @dashi/ui by path, and @dashi/ui brings its own @mirinjs/metal and React
+ * @dashios/ui by path, and @dashios/ui brings its own @mirinjs/metal and React
  * (in its node_modules). Two copies of @mirinjs/metal means two React
- * contexts, so @dashi/ui's components never hear what the window says (its
+ * contexts, so @dashios/ui's components never hear what the window says (its
  * title bar, its colors) and React itself refuses two copies of its hooks.
  * These always resolve from the applet's own folder: `pack` builds with the
  * plugin; `dev` runs from source, where a plugin doesn't reach imports inside

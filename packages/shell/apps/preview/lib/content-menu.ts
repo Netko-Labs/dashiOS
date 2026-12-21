@@ -7,7 +7,7 @@
  * does what each row says (use-actions.ts).
  */
 
-import { MENU_SEPARATOR, type MenuCommand, type MenuEntry, type MenuSeparator } from "@dashi/ui";
+import { MENU_SEPARATOR, type MenuCommand, type MenuEntry, type MenuSeparator } from "@dashios/ui";
 import type { Handler } from "./handlers.ts";
 import { KEYS } from "./menus.ts";
 

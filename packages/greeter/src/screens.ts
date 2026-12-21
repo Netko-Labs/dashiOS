@@ -7,8 +7,8 @@
  * HiDPI panel's login screen isn't tiny.
  */
 
-import { isRecord } from "@dashi/schema";
-import { defaultScale } from "@dashi/ui";
+import { isRecord } from "@dashios/schema";
+import { defaultScale } from "@dashios/ui";
 import { loginWallpaper } from "./wallpaper.ts";
 
 export interface Screen {

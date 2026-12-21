@@ -12,8 +12,8 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { isRecord } from "@dashi/schema";
-import { type AccountGiven, accountsOf, type Manifest } from "@dashi/sdk";
+import { isRecord } from "@dashios/schema";
+import { type AccountGiven, accountsOf, type Manifest } from "@dashios/sdk";
 import { type Provider, providerFor } from "./providers.ts";
 import { type Secrets, secretTool } from "./secrets.ts";
 import { loginOf, type SignedIn, type SignInNeeds, signIn } from "./sign-in.ts";

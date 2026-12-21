@@ -13,7 +13,7 @@
  *   ]
  */
 
-import { isRefusal, list, optionalText, type Refusal, record, refuse, text } from "@dashi/schema/kit";
+import { isRefusal, list, optionalText, type Refusal, record, refuse, text } from "@dashios/schema/kit";
 
 export const PREFERENCE_TYPES = ["text", "secret", "checkbox", "dropdown"] as const;
 export type PreferenceType = (typeof PREFERENCE_TYPES)[number];

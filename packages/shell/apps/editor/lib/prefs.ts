@@ -9,8 +9,8 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { isRecord } from "@dashi/schema";
-import { TYPE } from "@dashi/ui";
+import { isRecord } from "@dashios/schema";
+import { TYPE } from "@dashios/ui";
 import { writeTextAtomic } from "../../../src/shared/fs/index.ts";
 
 export interface EditorPrefs {

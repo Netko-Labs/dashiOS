@@ -15,7 +15,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { int, list, maybe, nullable, num, obj, orElse, str } from "@dashi/schema";
+import { int, list, maybe, nullable, num, obj, orElse, str } from "@dashios/schema";
 import { type NotificationStore, type NotifyInput, SHELL_SENDER } from "../notifications/index.ts";
 import { iconPath } from "../shared/apps/index.ts";
 import type { FlatpakUpdate, Software } from "../shared/software/index.ts";

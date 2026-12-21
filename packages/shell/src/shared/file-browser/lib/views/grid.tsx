@@ -6,7 +6,7 @@
  * measures, and what of a cell is the item, are grid-places.ts.
  */
 
-import { CLEAR, OPACITY, pill, RADIUS, SPACE, TYPE, useColors, useDark, useTextScale, useTextSize, WindowFocusContext } from "@dashi/ui";
+import { CLEAR, OPACITY, pill, RADIUS, SPACE, TYPE, useColors, useDark, useTextScale, useTextSize, WindowFocusContext } from "@dashios/ui";
 import { Image, ScrollView, Svg, Text, View } from "@mirinjs/metal";
 import { useContext, useMemo, useState, useSyncExternalStore } from "react";
 import type { FileItem } from "../../../files/index.ts";

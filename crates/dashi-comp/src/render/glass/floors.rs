@@ -1,7 +1,7 @@
 //! The floors the shell's surfaces name for themselves (`glass-style`'s `floors`; design.html GL-5, decisions.md
 //! D1003): a layer surface of the shell, by namespace, whose words and marks need more of the floor than the plain
 //! one (a tile's words on its fill, a menu's red row by night) gets its own ink and ratio. The shell works out the
-//! ink from what the surface shows (`@dashi/ui`'s `floorFor`); this only range-checks it.
+//! ink from what the surface shows (`@dashios/ui`'s `floorFor`); this only range-checks it.
 
 use std::collections::HashMap;
 

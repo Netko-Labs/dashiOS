@@ -31,7 +31,7 @@ import {
   isRefusal,
   isTreeMode,
   type Manifest,
-} from "@dashi/sdk";
+} from "@dashios/sdk";
 import {
   type ActionDef,
   type ActionSource,

@@ -1,5 +1,5 @@
 /**
- * The field-by-field kit (grown from @dashi/sdk's parse.ts, which the app
+ * The field-by-field kit (grown from @dashios/sdk's parse.ts, which the app
  * menus' protocol copied): each reads one value and answers it or a
  * `Refusal` whose words name the field. Messages and manifests from other
  * processes use it where their refusals are part of a protocol; new code

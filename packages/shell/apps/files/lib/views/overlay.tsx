@@ -3,7 +3,7 @@
  * omnibox's list of folders.
  */
 
-import { ConfirmSheet, type MenuEntry, PopupMenu } from "@dashi/ui";
+import { ConfirmSheet, type MenuEntry, PopupMenu } from "@dashios/ui";
 import type { ReactElement } from "react";
 import type { WindowActions } from "../../../../src/shared/file-browser/context.ts";
 import { OpenWithSheet } from "../../../../src/shared/file-browser/file-sheets.tsx";

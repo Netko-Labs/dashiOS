@@ -1,6 +1,6 @@
 /** What an applet looks like in the menu bar, and what its hello may claim. */
 
-import { type Applet, type Manifest, permissionName } from "@dashi/sdk";
+import { type Applet, type Manifest, permissionName } from "@dashios/sdk";
 import type { ExtraMenuRow, MenuBarExtra } from "../../extras/index.ts";
 import { flattenRows } from "./protocol.ts";
 

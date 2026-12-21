@@ -11,7 +11,7 @@
  * that must return a descriptor uses `FdConnection` (fds.ts) instead.
  */
 
-import type { Shape } from "@dashi/schema";
+import type { Shape } from "@dashios/schema";
 import { type BusKind, busAddress, socketPaths } from "./address.ts";
 import { BUS_NAME, BUS_PATH } from "./bus.ts";
 import { DBusError, ERRORS, ProtocolError } from "./errors.ts";

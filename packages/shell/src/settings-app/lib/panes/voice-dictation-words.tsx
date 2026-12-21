@@ -6,7 +6,7 @@
  * a button opens; what is changed here is written there.
  */
 
-import { MoreButton, SPACE, TextField, TYPE } from "@dashi/ui";
+import { MoreButton, SPACE, TextField, TYPE } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState, useSyncExternalStore } from "react";
 import type { Profile } from "../../../dictation/index.ts";

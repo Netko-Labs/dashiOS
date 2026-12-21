@@ -4,7 +4,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Appearance } from "@dashi/ui";
+import { Appearance } from "@dashios/ui";
 import { type NativeEvent, type NativeTransport, render, View } from "@mirinjs/metal";
 import { NO_STYLE, promptStyle, STYLE_CLOSE, systemPrompt } from "../src/agents/ask/answerer.ts";
 import { charactersDir, checkCharacterFile, startPersona } from "../src/persona/index.ts";

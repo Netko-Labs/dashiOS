@@ -5,8 +5,8 @@
  * (checked with the provider before it is kept). The token never shows.
  */
 
-import type { Manifest } from "@dashi/sdk";
-import { Button, SPACE, TextField, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import type { Manifest } from "@dashios/sdk";
+import { Button, SPACE, TextField, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import type { AccountRow, ExtensionAccounts } from "../accounts.ts";

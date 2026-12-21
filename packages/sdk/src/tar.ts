@@ -6,7 +6,7 @@
  * absolute path, or `..` refuses the whole archive.
  */
 
-import { isInsidePath } from "@dashi/schema/kit";
+import { isInsidePath } from "@dashios/schema/kit";
 
 const BLOCK = 512;
 

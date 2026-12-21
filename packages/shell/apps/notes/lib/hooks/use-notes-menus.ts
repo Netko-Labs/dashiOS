@@ -4,7 +4,7 @@
  * deleted note (model.undoState); both stacks are watched.
  */
 
-import { useUndo } from "@dashi/ui";
+import { useUndo } from "@dashios/ui";
 import { useAppMenus } from "../../../kit/index.ts";
 import { notesMenus } from "../menus.ts";
 import type { NotesModel } from "../model.ts";

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { sheetBodyRoom, sheetWidth } from "@dashi/ui";
+import { sheetBodyRoom, sheetWidth } from "@dashios/ui";
 import { CALENDAR_LEAST, CONTROLS_COMPACT, chromeFor, RAIL_WIDTH, SIDEBAR_FULL, toolbarRoom } from "../apps/calendar/lib/chrome.ts";
 import { over } from "../apps/calendar/lib/colors.ts";
 import { shortViewTitle, viewTitle } from "../apps/calendar/lib/format.ts";

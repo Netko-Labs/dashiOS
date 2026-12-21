@@ -5,7 +5,7 @@
  * which are kept (prefs.ts).
  */
 
-import type { SortState } from "@dashi/ui";
+import type { SortState } from "@dashios/ui";
 import type { FileItem } from "../../../files/index.ts";
 import { sameLocation } from "../../location.ts";
 import type { FilesState, StoreHost, StoreOptions, ViewMode } from "../../store-state.ts";

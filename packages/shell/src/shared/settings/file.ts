@@ -8,11 +8,11 @@
 
 import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
-import type { Infer, Shape } from "@dashi/schema";
+import type { Infer, Shape } from "@dashios/schema";
 
 export type Raw = Record<string, unknown>;
 
-/** What each key of a section may hold, as shapes (`@dashi/schema`). */
+/** What each key of a section may hold, as shapes (`@dashios/schema`). */
 // biome-ignore lint/suspicious/noExplicitAny: a section holds shapes of any type; each key is inferred from its own.
 export type Fields = Record<string, Shape<any>>;
 

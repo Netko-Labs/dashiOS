@@ -7,7 +7,7 @@
  * Pressing the words opens the setting's pane at its row.
  */
 
-import { SPACE, TYPE, WEIGHT } from "@dashi/ui";
+import { SPACE, TYPE, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import type { Actor } from "../../../acting.ts";
 import { ago } from "../../../agents/ask/history.ts";

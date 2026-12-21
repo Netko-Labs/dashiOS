@@ -3,7 +3,7 @@
  * and the defaults every key falls back to (settings.ts documents the file).
  */
 
-import { type AccentName, DEFAULT_TEXT_SIZE } from "@dashi/ui";
+import { type AccentName, DEFAULT_TEXT_SIZE } from "@dashios/ui";
 import { DOCK_DEFAULTS, type DockSettings } from "../dock/settings.ts";
 import { DEFAULT_INPUT_METHOD, type InputMethodName } from "../input-method.ts";
 import { type CornerName, DEFAULT_CORNERS, DEFAULT_POINTER_SIZE } from "../shared/appearance/index.ts";

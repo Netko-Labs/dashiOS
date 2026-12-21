@@ -1,6 +1,6 @@
 /**
  * The panel look's colours as the shell reads them: the theme's
- * (@dashi/ui ControlPalette, with the one "on") in the mode and accent in use,
+ * (@dashios/ui ControlPalette, with the one "on") in the mode and accent in use,
  * a menu's lit row in them, and a floating panel's edge.
  */
 

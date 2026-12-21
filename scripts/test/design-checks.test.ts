@@ -142,7 +142,7 @@ describe("H24 design.html in sync", () => {
     expect(disagreement({ token: "WEIGHT.bold", text: "700", line: 1 }, tokens)).toBeNull();
     expect(disagreement({ token: "SHADOW.lg", text: "lg", line: 1 }, tokens)).toBeNull();
     expect(disagreement({ token: "MENU.padding", text: "6", line: 1 }, tokens)).not.toBeNull();
-    expect(disagreement({ token: "MENU.gap", text: "6", line: 1 }, tokens)).toContain("no @dashi/ui export");
+    expect(disagreement({ token: "MENU.gap", text: "6", line: 1 }, tokens)).toContain("no @dashios/ui export");
   });
   test("a colour is its hex, in any case; another hex or none fails", () => {
     const colours = { RISTRETTO: { mauve: { light: "#8B00E7" } } };

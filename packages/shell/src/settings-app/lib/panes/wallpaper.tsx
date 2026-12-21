@@ -9,7 +9,7 @@
  * (wallpaper/sync.ts).
  */
 
-import { useDark } from "@dashi/ui";
+import { useDark } from "@dashios/ui";
 import { useState } from "react";
 import { Caption, Group } from "../../../shared/cards/index.ts";
 import { isPhotoPath } from "../../../shared/settings/index.ts";

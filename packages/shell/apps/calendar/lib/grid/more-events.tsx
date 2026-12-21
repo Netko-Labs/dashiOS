@@ -4,7 +4,7 @@
  * the line the next event would take.
  */
 
-import { TextLink } from "@dashi/ui";
+import { TextLink } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { MONTH_CHIP_HEIGHT } from "../layout.ts";
 

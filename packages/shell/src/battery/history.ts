@@ -5,7 +5,7 @@
  * pure functions here; file.ts keeps them on disk.
  */
 
-import { isRecord } from "@dashi/schema";
+import { isRecord } from "@dashios/schema";
 import { spanWords } from "../shared/time/index.ts";
 import type { BatteryState, PowerSupply } from "../system/battery.ts";
 

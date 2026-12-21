@@ -9,7 +9,7 @@ import { afterAll, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Appearance, DARK_CONTROLS, LIGHT_CONTROLS, ON_COLOUR, RISTRETTO_NEUTRALS, toneOf } from "@dashi/ui";
+import { Appearance, DARK_CONTROLS, LIGHT_CONTROLS, ON_COLOUR, RISTRETTO_NEUTRALS, toneOf } from "@dashios/ui";
 import { type NativeTransport, render, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import type { PaneContext } from "../src/settings-app/context.ts";

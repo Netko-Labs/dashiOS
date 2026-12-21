@@ -11,7 +11,7 @@
  * the same place (no sheet): Return names the tab, Esc keeps the name.
  */
 
-import { EditableText, TITLE_TAB, TitleTab, TitleTabMore } from "@dashi/ui";
+import { EditableText, TITLE_TAB, TitleTab, TitleTabMore } from "@dashios/ui";
 import { type Bounds, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { fitTabs, MORE_WIDTH, TAB_GAP, TAB_MAX } from "../strip-fit.ts";

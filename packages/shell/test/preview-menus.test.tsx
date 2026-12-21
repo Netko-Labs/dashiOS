@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { MenuEntry } from "@dashi/ui";
+import type { MenuEntry } from "@dashios/ui";
 import { type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
 import { type CommandHooks, searchWeb, setWallpaper } from "../apps/preview/lib/commands.ts";
 import { type ContentMenuActions, contentMenuItems, searchUrl } from "../apps/preview/lib/content-menu.ts";

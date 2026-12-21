@@ -5,7 +5,7 @@
  * facts, each a muted title over its value. In the launcher's own type.
  */
 
-import { RADIUS, SPACE, useColors, WEIGHT } from "@dashi/ui";
+import { RADIUS, SPACE, useColors, WEIGHT } from "@dashios/ui";
 import { Image, Text, View } from "@mirinjs/metal";
 import type { RowPreview } from "../row-model.ts";
 import { markdownBlocks } from "./detail-markdown.ts";

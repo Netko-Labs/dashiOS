@@ -18,7 +18,7 @@ import {
   SPACE,
   Spinner,
   useDark,
-} from "@dashi/ui";
+} from "@dashios/ui";
 import { type Bounds, View } from "@mirinjs/metal";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Caption, Exhibit, PageBody, useOverlay } from "../specimen.tsx";

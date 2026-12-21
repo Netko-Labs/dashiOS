@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, test } from "bun:test";
-import { LIGHT_CONTROLS } from "@dashi/ui";
+import { LIGHT_CONTROLS } from "@dashios/ui";
 import { type NativeTransport, render, View } from "@mirinjs/metal";
 import { appRows, appSpot, findSettings } from "../src/settings-app/lib/find.ts";
 import { AppsCard } from "../src/settings-app/lib/panes/sound-apps.tsx";

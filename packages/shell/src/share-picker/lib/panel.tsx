@@ -6,7 +6,7 @@
  * and Return shares the chosen one.
  */
 
-import { Button, Checkbox, isBuiltIn, RADIUS, SHADOW, TYPE, useColors, useSurface, WEIGHT } from "@dashi/ui";
+import { Button, Checkbox, isBuiltIn, RADIUS, SHADOW, TYPE, useColors, useSurface, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useRef, useSyncExternalStore } from "react";
 import type { Rect } from "../../layout.ts";

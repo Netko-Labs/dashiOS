@@ -1,4 +1,4 @@
-// What H23 needs from @dashi/ui's theme (docs/design.html "Colour"; decisions.md D831): the colours Ristretto
+// What H23 needs from @dashios/ui's theme (docs/design.html "Colour"; decisions.md D831): the colours Ristretto
 // allows (RISTRETTO and its modes, neutrals, glass faces and Terminal's sixteen, white and black, and Frost's
 // materials, which DE-4 keeps), and the pairs of a fill and the words or glyph drawn on it that the theme gives
 // by night, so `black-on-colour` can read each one. The theme comes in as an unknown module (the check imports

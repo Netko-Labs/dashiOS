@@ -10,7 +10,7 @@
  * A grant: only a click answers it, never the keyboard by itself.
  */
 
-import { type AlertButton, AlertSheet, TYPE, useColors } from "@dashi/ui";
+import { type AlertButton, AlertSheet, TYPE, useColors } from "@dashios/ui";
 import { Text } from "@mirinjs/metal";
 import type { Confirm } from "./agents/index.ts";
 import { AGENT_GLYPH, agentOrigin, agentSubject, goAheadKind, StopLine } from "./consent.tsx";

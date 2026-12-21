@@ -4,7 +4,7 @@
  * writes a calendar, and the events that couldn't be shown.
  */
 
-import { AlertSheet, FormSheet, PopUpButton, SPACE, TextField, TYPE, useColors, WARNING } from "@dashi/ui";
+import { AlertSheet, FormSheet, PopUpButton, SPACE, TextField, TYPE, useColors, WARNING } from "@dashios/ui";
 import { ScrollView, Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import type { Calendar } from "../../../../src/shared/calendar/index.ts";

@@ -21,7 +21,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { isRecord, isRefusal, refuse } from "@dashi/schema";
+import { isRecord, isRefusal, refuse } from "@dashios/schema";
 import { isAppletId, type Manifest, readManifest } from "./manifest.ts";
 import type { Unpacked } from "./package.ts";
 import { permissionName } from "./permissions.ts";

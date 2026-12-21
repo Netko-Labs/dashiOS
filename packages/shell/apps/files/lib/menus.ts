@@ -4,7 +4,7 @@
  * frames draw it (desktop-right-click-*, D1005).
  */
 
-import { MENU_SEPARATOR, type MenuCommand, type MenuEntry, type MenuSeparator } from "@dashi/ui";
+import { MENU_SEPARATOR, type MenuCommand, type MenuEntry, type MenuSeparator } from "@dashios/ui";
 import type { WindowActions } from "../../../src/shared/file-browser/context.ts";
 import type { Operations } from "../../../src/shared/file-browser/operations.ts";
 import type { FilesStore } from "../../../src/shared/file-browser/store.ts";

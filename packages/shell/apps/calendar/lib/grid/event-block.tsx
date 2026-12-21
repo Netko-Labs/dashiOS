@@ -6,7 +6,7 @@
  * it is dragged it stays faintly where it was.
  */
 
-import { deepen, OPACITY, RADIUS, SHADOW, SPACE, TYPE, useColors, useDark, useSurface, WEIGHT } from "@dashi/ui";
+import { deepen, OPACITY, RADIUS, SHADOW, SPACE, TYPE, useColors, useDark, useSurface, WEIGHT } from "@dashios/ui";
 import { type PointerInfo, Text, View } from "@mirinjs/metal";
 import type { Occurrence } from "../../../../src/shared/calendar/index.ts";
 import type { ClockPrefs } from "../../../../src/shared/time/index.ts";

@@ -4,7 +4,7 @@
  * bar and the count.
  */
 
-import { Button, Frosted, GlyphButton, pill, RADIUS, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { Button, Frosted, GlyphButton, pill, RADIUS, SPACE, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { Image, Text, View } from "@mirinjs/metal";
 import { savedLine } from "./folders.ts";
 import { BAR_HEIGHT, CARD_GAP, CARD_PAD, CARD_RADIUS, CARD_WIDTH, LINE_HEIGHT, PEEK_INSET, PEEK_STEP, PICTURE_WIDTH, ROW_HEIGHT } from "./layout.ts";

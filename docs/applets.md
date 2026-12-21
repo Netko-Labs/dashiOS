@@ -18,7 +18,7 @@ the same way (`packages/shell/src/extras/`):
 A Unix socket at `$XDG_RUNTIME_DIR/dashi-applets.sock` (mode 0600; only this
 user's processes can connect). Newline-delimited JSON, one message per line.
 One connection can show up to 8 applets; they go when it closes. The
-parsers are `@dashi/sdk`'s (`packages/sdk/src/protocol.ts`); the shell's
+parsers are `@dashios/sdk`'s (`packages/sdk/src/protocol.ts`); the shell's
 `src/applets/` serves them. What follows first is version 1, which every
 applet speaks; version 2 (below) adds a manifest, popovers, and submenus;
 version 3, the launcher's commands; version 4, Dashi's power mode; version 5,
@@ -99,7 +99,7 @@ got). `x` and `y` are the top-left corner in that screen's own points;
 
 The popover is drawn by the applet's own Metal host, never by the shell: a
 layer-shell surface anchored at the screen's top-left with margins `y` and
-`x`, on `output`, with `namespace` (`@dashi/sdk`'s `popover.tsx` opens it
+`x`, on `output`, with `namespace` (`@dashios/sdk`'s `popover.tsx` opens it
 with mirin's `surface` option, which the Metal host supports), on the
 applet's warm host when one is ready (as a view is, under "Commands"). A
 screen reader calls it by the applet's name (`MIRIN_METAL_APP_NAME`). The
@@ -193,7 +193,7 @@ is given up.
   `applet-clients`). Esc, or the launcher closing, sends `dismiss`; the
   applet sends `dismiss` when it closes the view itself. The view draws on
   its first frame: an applet with a popover or a view keeps one Metal host
-  started with no window (`@dashi/sdk`'s `warm-host.ts`, mirin's deferred
+  started with no window (`@dashios/sdk`'s `warm-host.ts`, mirin's deferred
   hosts), started 3 s after the applet and again 1.5 s after each use, and
   opens there. A new host spent a second or two on its GPU context and
   fonts, under the unit's CPU quota, while the launcher's room stayed empty.
@@ -347,7 +347,7 @@ preferences), the extension sends its view as a tree of data (`tree`, then
 own rows and keys; the shell sends back `event`s by node id and `prefs`
 when the person changes one. Open, Copy, Paste and Set run in the shell. The
 elements, the wire, the limits, when such an extension runs (started on use,
-stopped a minute after) and the SDK (`@dashi/sdk/launcher`) are in
+stopped a minute after) and the SDK (`@dashios/sdk/launcher`) are in
 docs/launcher-extensions.md; the parsers are `packages/sdk/src/view/`,
 the shell's side `src/applets/views.ts` and `src/launcher/lib/tree-scope.ts`.
 
@@ -378,7 +378,7 @@ the permission, or while the shell is away; `client.screenModes.subscribe`
 hears it change. Taking `hardware.displays` back in Settings stops it.
 
 The monitors themselves are dashi-hardware's (docs/hardware.md,
-"Monitors"); `@dashi/sdk` has the one parser for what it says
+"Monitors"); `@dashios/sdk` has the one parser for what it says
 (`parseDisplays`, `parseMonitor`, `isRange`, `monitorName`, `DISPLAYS_BUS`),
 the same the shell uses.
 
@@ -435,7 +435,7 @@ the authority; `packages/sdk/manifest.schema.json` is the same for editors.
 | `hardware.fans` | Fans · Set fan curves · asks for your password each time | the above, and `SetFanCurve`, `ResetFanCurves` |
 | `hardware.tuning` | Tuning · Power limits and the Curve Optimizer · asks for your password | the above, and `Set`, `SetMany`, `SetCurveOptimizer`, `ConfirmTuning`, `ClearSavedTuning` |
 | `hardware.displays` | Displays · Change your monitor’s picture, input and sound | the system bus through the proxy, calling only dashi-hardware's `Displays` and `SetDisplay` and hearing `DisplaysChanged`: the external monitors' DDC/CI controls (docs/hardware.md, "Monitors"), and nothing of the machine (no sensors, no `Changed`); on the applets socket, the screens' modes ([Version 7](#version-7-the-screens)) |
-| `hardware.mice` | Mouse · Change your Logitech mouse’s speed, wheel and buttons | the system bus through the proxy, calling only dashi-hardware's `Mice.List`, `Mice.Set`, `Mice.SetButton` and `Mice.SwitchHost` and hearing `Mice.Changed`: a Logitech mouse's settings and button actions (docs/hardware.md, "Mice"; `@dashi/sdk/mice`), never who drives the mice (`Drive`) nor its buttons' presses, and nothing of the machine |
+| `hardware.mice` | Mouse · Change your Logitech mouse’s speed, wheel and buttons | the system bus through the proxy, calling only dashi-hardware's `Mice.List`, `Mice.Set`, `Mice.SetButton` and `Mice.SwitchHost` and hearing `Mice.Changed`: a Logitech mouse's settings and button actions (docs/hardware.md, "Mice"; `@dashios/sdk/mice`), never who drives the mice (`Drive`) nor its buttons' presses, and nothing of the machine |
 | `power.mode` | See and choose the power mode, Automatic included | nothing more: the shell answers it on the applets socket ([Version 4](#version-4-the-power-mode)) |
 | `controls` | Quick controls · Adds its tiles | nothing more: Dashi draws the tiles the manifest declares ([Version 5](#version-5-control-center)) |
 | `dbus.system:NAME`, `dbus.session:NAME` | Talk to NAME (known services by their names) | that bus through the proxy, talking only to NAME; `org.freedesktop.DBus`, systemd, logind, polkit, portals, secrets, and `dev.dashi.*` can't be named |
@@ -455,7 +455,7 @@ more, Dashi lists its permissions in those words, each under its name (`permissi
 Lights, Quick controls), as Settings › Extensions lists them, what it adds to the
 launcher ("Adds 3 commands to the launcher"), and what it can't do ("It
 can't read your files or use the network."), once
-(`src/shared/applet-store/consent-sheet.tsx`, on `@dashi/ui`'s sheet with the applet's icon, who vouches for it, and for an update only what is new up front). Software asks as it gets one; the
+(`src/shared/applet-store/consent-sheet.tsx`, on `@dashios/ui`'s sheet with the applet's icon, who vouches for it, and for an update only what is new up front). Software asks as it gets one; the
 shell asks for one that arrived another way (`dashi-applet install`). The
 answer is kept in its `install.json`: the permissions' names, and
 `launcher.commands` for its commands (`consentNames`, `src/installed.ts`),
@@ -549,16 +549,16 @@ asks for the password before any tuning knob changes), and only
 `SetCurveOptimizer`, `ConfirmTuning` and `ClearSavedTuning` go. Telling knobs
 apart needs dashi-hardware to know the caller's permissions, as above.
 
-## From TypeScript (Bun): @dashi/sdk
+## From TypeScript (Bun): @dashios/sdk
 
-`@dashi/sdk` provides APIs for applets, launcher extensions and widgets.
+`@dashios/sdk` provides APIs for applets, launcher extensions and widgets.
 Use `defineApplet` for the applet's state and menu bar item. A popover is a
-React component drawn with `@dashi/ui` in the applet's own Metal host.
-Launcher extensions can also import from `@dashi/sdk/launcher`.
+React component drawn with `@dashios/ui` in the applet's own Metal host.
+Launcher extensions can also import from `@dashios/sdk/launcher`.
 
 ```tsx
-import { defineApplet, type PopoverProps } from "@dashi/sdk";
-import { useColors } from "@dashi/ui";
+import { defineApplet, type PopoverProps } from "@dashios/sdk";
+import { useColors } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 
 function Panel({ state }: PopoverProps<{ celsius: number }>) {
@@ -659,11 +659,12 @@ for line in sock.makefile():
 
 ### Updating an existing project
 
-Change `@dashi/applet` to `@dashi/sdk` and `@dashi/shape` to `@dashi/schema`
-in imports, dependencies and overrides. Keep subpaths such as `/launcher`
-and `/kit`. Pin the SDK and its UI and Metal peers to the versions in a
+Update imports, dependencies and overrides to use `@dashios/sdk`,
+`@dashios/schema` and `@dashios/ui`. The old names used the `@dashi` scope.
+Older projects may also call the SDK `applet` and the schema library `shape`.
+Keep subpaths such as `/launcher` and `/kit`. Pin the SDK and its UI and Metal peers to the versions in a
 fresh project's `package.json`. The editor schema lives at
-`./node_modules/@dashi/sdk/manifest.schema.json` after `bun install`.
+`./node_modules/@dashios/sdk/manifest.schema.json` after `bun install`.
 `SDK_VERSION` records the build tool in `build.json`. The CLI, applet IDs,
 wire protocol and package format stay the same.
 

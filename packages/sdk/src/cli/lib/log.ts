@@ -10,7 +10,7 @@
  *   18:40:12 #4 → 1 rows
  */
 
-import { isRecord } from "@dashi/schema";
+import { isRecord } from "@dashios/schema";
 
 const time = (now: Date): string => now.toTimeString().slice(0, 8);
 
