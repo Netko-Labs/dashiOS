@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@dashios/schema": "0.10.1-next.2",
-    "@dashios/ui": "0.10.1-next.1",
+    "@dashios/ui": "0.10.1-next.2",
     "@mirinjs/metal": "0.1.0-alpha.2",
     "react": "^19.2.0"
   },

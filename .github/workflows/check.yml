@@ -108,6 +108,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      id-token: write
       pull-requests: read
     concurrency:
       group: npm-library-releases
@@ -150,14 +151,9 @@ jobs:
       - name: Publish verified archives
         if: steps.prepare.outputs.ready == 'true'
         working-directory: ${{ runner.temp }}/archives
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        # npm trusts this file by name (trusted publishing, decisions.md D1826), so there is no token.
         run: |
-          : "${NODE_AUTH_TOKEN:?Missing NPM_TOKEN for library publishing}"
-          export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/next.npmrc"
-          # npm expands the placeholder. Keep the token out of the file.
-          # shellcheck disable=SC2016
-          echo '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
+          npm install --global --ignore-scripts npm@11.16.0
           for archive in ./*.tgz; do
             npm publish "$archive" --ignore-scripts --access public --tag next --registry=https://registry.npmjs.org/
           done
