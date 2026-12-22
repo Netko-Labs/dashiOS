@@ -15823,3 +15823,16 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   change. A new library's trust must name the environment too.
 - **Undo** Take `environment` off the job, bring `release/*` back to its `if`,
   and make each trust again without the environment.
+
+### D1831. One entry file for agents, and conventions are read by section
+
+- **Date** 2026-12-22, branch `docs/agent-instructions`. The owner's call.
+- **Choice** `CLAUDE.md` holds one line, `@AGENTS.md`, and H14 checks that
+  instead of comparing two copies. `AGENTS.md` no longer imports
+  `docs/conventions.md`: a table says which sections to read for which change.
+  The short H1 to H24 list stays in `AGENTS.md`.
+- **Why** Every session loaded the whole rulebook, 44K characters, whatever
+  the task. The hard rules are machine-checked, so a section nobody read still
+  fails the check.
+- **Cost** Guidance without a check is only followed when its section is read.
+- **Undo** Put `@docs/conventions.md` back in `AGENTS.md`.

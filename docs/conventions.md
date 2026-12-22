@@ -1,8 +1,8 @@
 # Conventions
 
-Shared code-style and structure rules for Dashi. `CLAUDE.md` and `AGENTS.md`
-are equivalent repository entrypoints; this file is the durable rulebook they
-both reference. It follows mirin's (`../mirin/docs/conventions.md`), adapted to
+Shared code-style and structure rules for Dashi. `AGENTS.md` is
+the repository entrypoint (`CLAUDE.md` only imports it) and says which sections of
+this rulebook to read for which change. It follows mirin's (`../mirin/docs/conventions.md`), adapted to
 an OS: where the two disagree for Dashi's code, this file wins; for mirin's
 code, mirin's does.
 
@@ -55,7 +55,7 @@ z2 emptied them (D860): any hit fails.
 | H11 | Tests never wait on real time: a fake clock, and 2 s per test at most (`bunfig.toml`). | `bunfig.toml` `timeout`; `scripts/check-structure.ts` (`test-sleeps`, `test-timeouts`) | `bun run test`, `bun scripts/check-structure.ts` |
 | H12 | Rust: no `unwrap()` outside tests; every `unsafe` block and `unsafe fn` documented; no blocking file or PNG work on dashi-comp's event loop. | `[workspace.lints]` in `Cargo.toml` (and `crates/dashi-term/Cargo.toml`), `clippy.toml`, `crates/dashi-comp/clippy.toml` | `cargo clippy --workspace --all-targets -- -D warnings` (and in `crates/dashi-term`) |
 | H13 | Every shell script passes `bash -n` and shellcheck (every severity). | `scripts/check-shell.ts` (`shell-parse`, `shellcheck`) | `bun scripts/check-shell.ts` |
-| H14 | Nothing generated is committed (bytecode, build output), and no file holds a merge's conflict markers; `CLAUDE.md` and `AGENTS.md` match; OS versions and library pins match. | `tools/check-repo` | `tools/check-repo` |
+| H14 | Nothing generated is committed (bytecode, build output), and no file holds a merge's conflict markers; `CLAUDE.md` only imports `AGENTS.md`; OS versions and library pins match. | `tools/check-repo` | `tools/check-repo` |
 | H15 | Every dependency's licence is on the allowed list ("Licenses"), or listed with its reason; each package's `LICENSE.dependencies` and its spec's `License:` tag are current. | `scripts/check-licenses.ts` (`license-exceptions`); `spin/license-dependencies --check` | `bun scripts/check-licenses.ts`, `bun spin/license-dependencies --check` |
 | H16 | Heavy libraries never load at shell start (the AI SDKs are banned there); the count of third-party library modules at start has a ceiling (Dashi's and mirin's own modules don't count: splitting files adds them; decisions.md D2, D865). | `scripts/boot-weight.ts` (`boot-weight`) | `bun scripts/boot-weight.ts` |
 | H17 | A system service Dashi ships scores 5.0 or better on `systemd-analyze security`. | `scripts/check-units.ts` (`unit-exposure`) | `bun scripts/check-units.ts` |
