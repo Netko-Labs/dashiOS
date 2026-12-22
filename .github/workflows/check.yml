@@ -103,9 +103,11 @@ jobs:
     if: >-
       github.repository == 'Netko-Labs/dashiOS' && github.event_name == 'push' &&
       !github.event.created && !github.event.deleted && !github.event.forced &&
-      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/'))
+      github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    # GitHub lets only main into it, and npm takes nothing from outside it (decisions.md D1828).
+    environment: npm
     permissions:
       contents: read
       id-token: write
@@ -119,12 +121,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Verify merge into a release branch
+      - name: Verify merge into main
         id: merge
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [[ "$GITHUB_REF_NAME" =~ ^(main|release/[0-9]+\.[0-9]+\.0)$ ]] || exit 0
           # Git merge commits have two parents. Squash and rebase merges need a merged PR.
           if ! git rev-parse --verify --quiet HEAD^2 >/dev/null; then
             gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" > "$RUNNER_TEMP/pulls.json"
