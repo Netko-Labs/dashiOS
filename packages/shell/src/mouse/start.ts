@@ -1,6 +1,6 @@
 /**
  * The mice in the session (docs/hardware.md, "Mice"; D1670–D1679): the
- * shell tells dashi-hardware who drives them (Dashi, or OpenLogi while its
+ * shell tells dashi-logitech who drives them (Dashi, or OpenLogi while its
  * agent runs), and carries out what a diverted button did: the gesture
  * button is the trackpad's three-finger swipe, the other actions keymap
  * bindings. A development run never drives the host's mice.
@@ -31,7 +31,7 @@ export function startMouse(needs: MouseNeeds): () => void {
   const stopButtons = needs.mice.onButton((event: MouseButtonEvent) => route(event));
   const openLogi = needs.openLogi ?? (() => openLogiRuns());
   let stopped = false;
-  // Each look reads who drives now, so a service that restarted, or a `dashi-hardware mice` run that
+  // Each look reads who drives now, so a service that restarted, or a `dashi-logitech` run by hand that
   // gave the mice back, is driven again within a look.
   const look = async (): Promise<void> => {
     const runs = await openLogi().catch(() => false);

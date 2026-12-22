@@ -1,0 +1,20 @@
+[package]
+name = "dashi-logitech"
+version = "0.10.0"
+description = "Logitech mice for Dashi, over HID++"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+dashi-device-kit = { path = "../dashi-device-kit" }
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+zbus = "5"
+
+[dev-dependencies]
+dashi-device-kit = { path = "../dashi-device-kit", features = ["testing"] }

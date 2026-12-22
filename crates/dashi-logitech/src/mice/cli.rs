@@ -1,4 +1,4 @@
-//! `dashi-hardware mice [set ID KEY=VALUE… | button ID CONTROL ACTION |
+//! `dashi-logitech [set ID KEY=VALUE… | button ID CONTROL ACTION |
 //! host ID N]`, as root, for trying a mouse by hand: it drives the mice
 //! once (never while OpenLogi or the session's service has them), prints
 //! `List()`'s JSON, and gives every button it diverted back as it leaves.
@@ -9,6 +9,7 @@ use std::time::{Duration, Instant};
 use super::Mice;
 use super::settings::Input;
 use crate::sysfs::Sysfs;
+use dashi_device_kit::OpError;
 
 fn parse_value(text: &str) -> Input {
     match text {
@@ -35,7 +36,7 @@ fn settle(mice: &Mice) {
 pub(crate) fn run(sysfs: &Sysfs, args: &[&str]) -> ExitCode {
     let mice = super::mice(sysfs);
     if let Err(error) = mice.drive("cli", "") {
-        eprintln!("dashi-hardware: {error}");
+        eprintln!("dashi-logitech: {error}");
         return ExitCode::FAILURE;
     }
     settle(&mice);
@@ -52,18 +53,15 @@ pub(crate) fn run(sysfs: &Sysfs, args: &[&str]) -> ExitCode {
         ["button", id, control, action] => mice.set_button(id, control, action),
         ["host", id, host] => match host.parse() {
             Ok(host) => mice.switch_host(id, host),
-            Err(_) => Err(crate::machine::OpError::Invalid(format!(
-                "“{host}” is not a host"
-            ))),
+            Err(_) => Err(OpError::Invalid(format!("“{host}” is not a host"))),
         },
-        _ => Err(crate::machine::OpError::Invalid(
-            "mice [set ID KEY=VALUE… | button ID CONTROL ACTION | host ID N]".into(),
+        _ => Err(OpError::Invalid(
+            "[set ID KEY=VALUE… | button ID CONTROL ACTION | host ID N]".into(),
         )),
     };
     // Let the node threads send it, then give the buttons back.
     std::thread::sleep(Duration::from_millis(300));
-    let _ = mice.drive("cli", "openlogi");
-    std::thread::sleep(Duration::from_millis(300));
+    mice.leave(Duration::from_secs(3));
     match result {
         Ok(json) => {
             println!(
@@ -73,7 +71,7 @@ pub(crate) fn run(sysfs: &Sysfs, args: &[&str]) -> ExitCode {
             ExitCode::SUCCESS
         }
         Err(error) => {
-            eprintln!("dashi-hardware: {error}");
+            eprintln!("dashi-logitech: {error}");
             ExitCode::FAILURE
         }
     }

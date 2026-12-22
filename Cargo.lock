@@ -741,9 +741,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "dashi-device-kit"
+version = "0.10.0"
+dependencies = [
+ "zbus",
+]
+
+[[package]]
 name = "dashi-hardware"
 version = "0.10.0"
 dependencies = [
+ "dashi-device-kit",
  "libc",
  "serde",
  "serde_json",
@@ -755,6 +763,17 @@ name = "dashi-icons"
 version = "0.10.0"
 dependencies = [
  "resvg",
+]
+
+[[package]]
+name = "dashi-logitech"
+version = "0.10.0"
+dependencies = [
+ "dashi-device-kit",
+ "libc",
+ "serde",
+ "serde_json",
+ "zbus",
 ]
 
 [[package]]

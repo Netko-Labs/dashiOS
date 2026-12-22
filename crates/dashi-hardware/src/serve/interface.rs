@@ -8,9 +8,10 @@ use zbus::zvariant::{OwnedValue, Value};
 use zbus::{fdo, interface, message::Header};
 
 use super::convert::{self, to_fdo};
-use super::{Shared, curve, polkit};
+use super::{Shared, curve};
 use crate::knobs::{Action, Knob, Value as KnobValue};
 use crate::machine::{Machine, OpError};
+use dashi_device_kit::polkit;
 
 pub(crate) struct Hardware1 {
     shared: Arc<Shared>,
@@ -41,7 +42,7 @@ impl Hardware1 {
         action: Action,
     ) -> fdo::Result<()> {
         let sender = header.sender().map(|s| s.as_str());
-        match polkit::allowed(connection, sender, action, self.fake).await {
+        match polkit::allowed(connection, sender, action.id(), self.fake).await {
             Ok(true) => Ok(()),
             Ok(false) => Err(fdo::Error::AccessDenied(format!(
                 "not authorized for {}",

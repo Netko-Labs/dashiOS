@@ -142,6 +142,12 @@ systemd --user
   shell (`src/power/`, `src/graphics/`) and ASUS Control call it. Its
   contract is `docs/hardware.md`. Graphics switching is cardwire's own
   daemon (`dashi-graphics`), which the shell talks to directly.
+- **dashi-logitech** (`crates/dashi-logitech`) sets up Logitech mice over
+  HID++: a Rust system-bus service (`dev.dashi.Mice1`), D-Bus activated,
+  root with no capability, in a package `dashi` recommends and doesn't
+  require. The shell says who drives the mice and carries out their buttons
+  (`src/mouse/`). It is the pattern for code that speaks one maker's own
+  protocol. Its contract is `docs/hardware.md`, "Mice".
 - **dashi-share-picker** (`session/dashi-share-picker`,
   `bin/dashi-share-picker.ts`) is xdg-desktop-portal-wlr's `chooser_cmd`
   (`session/xdg-desktop-portal-wlr.conf`, installed as
@@ -367,6 +373,7 @@ decisions.md D1520 to D1529.
 | dashi-agent ↔ shell, token proxy | `$XDG_RUNTIME_DIR/dashi-tokens.sock`, one JSON line each way, held while the agent runs; then the sandbox's CONNECTs on its own `proxy.sock` | `docs/secrets.md` |
 | shell ↔ system | D-Bus (NetworkManager, BlueZ, logind, UPower, polkit, portals) | `src/shared/dbus/` |
 | shell/applets ↔ dashi-hardware | D-Bus system bus: `dev.dashi.Hardware1` (polkit per method); the shell decides the mode, the helper writes | `docs/hardware.md`, `src/laptop/`, `src/power/modes/` |
+| shell/applets ↔ dashi-logitech | D-Bus system bus: `dev.dashi.Mice1` (polkit per method); optional, and the shell does without it | `docs/hardware.md` (Mice), `src/mouse/`, `src/hardware/mice.ts` |
 | shell ↔ cardwire | D-Bus system bus: `org.opengamingcollective.cardwire` (packaged as dashi-graphics); the shell decides the graphics policy | `docs/hardware.md` (cardwire), `src/graphics/` |
 | shell ↔ tuned-ppd | D-Bus system bus, the power-profiles API, on the shell's one kept system-bus connection (`src/system/system-bus.ts`) | `src/system/profiles.ts` |
 | kernel log → shell | `journalctl -k -b 0 -f -o json`, followed for a graphics card falling off the bus (Xid 79, pciehp Link Down on its port) | `src/graphics/lost-card.ts` |
@@ -390,6 +397,7 @@ decisions.md D1520 to D1529.
 | `/etc/greetd/config.toml` | `spin/dashi-greeter/` |
 | `/usr/bin/dashi-comp` | `crates/dashi-comp` |
 | `/usr/libexec/dashi/dashi-hardware`, `/usr/share/dashi/models/` | `crates/dashi-hardware`, `data/models/` |
+| `/usr/libexec/dashi/dashi-logitech` | `crates/dashi-logitech` |
 | `/usr/share/dashi/shell/` | `packages/shell` (with its `node_modules`, `@dashios/ui` included) |
 | `/usr/libexec/dashi/mirin-metal-host` | `../mirin/crates/mirin-metal` |
 | `/usr/libexec/dashi/bin/bun` | `dashi-bun` |

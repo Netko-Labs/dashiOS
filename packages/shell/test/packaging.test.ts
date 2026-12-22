@@ -42,6 +42,30 @@ describe("systemd units", () => {
       expect(unit.split("\n")).toContain(line);
     }
   });
+
+  test("dashi-logitech.service has the hidraw nodes and no capability", () => {
+    const unit = readFileSync(join(ROOT, "spin/dashi-logitech/usr/lib/systemd/system/dashi-logitech.service"), "utf8").split("\n");
+    for (const line of ["NoNewPrivileges=yes", "ProtectSystem=strict", "PrivateNetwork=yes", "DevicePolicy=closed", "CapabilityBoundingSet="]) {
+      expect(unit).toContain(line);
+    }
+    expect(unit.filter((line) => line.startsWith("DeviceAllow="))).toEqual(["DeviceAllow=char-hidraw rw"]);
+    expect(unit.some((line) => line.startsWith("ReadWritePaths="))).toBe(false);
+  });
+});
+
+describe("the specs' shared target directory", () => {
+  test("a service on dashi-device-kit refreshes it too, or Cargo links the copy another package's build left", () => {
+    const crates = join(ROOT, "crates");
+    const on = readdirSync(crates).filter((name) => {
+      const manifest = join(crates, name, "Cargo.toml");
+      return existsSync(manifest) && /^dashi-device-kit = /m.test(readFileSync(manifest, "utf8"));
+    });
+    expect(on.sort()).toEqual(["dashi-hardware", "dashi-logitech"]);
+    for (const name of on) {
+      const spec = readFileSync(join(ROOT, `spin/rpm/${name}.spec`), "utf8");
+      expect(spec.split("\n")).toContain(`touch crates/${name}/src/main.rs crates/dashi-device-kit/src/lib.rs`);
+    }
+  });
 });
 
 describe("licenses", () => {

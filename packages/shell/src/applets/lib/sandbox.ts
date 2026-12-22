@@ -13,7 +13,7 @@
  *   hardware.*       the system bus, through xdg-dbus-proxy, calling only dashi-hardware's methods for that
  *                    scope (docs/hardware.md); dashi-hardware's polkit actions still decide; never /sys writes;
  *                    hardware.displays reaches the monitors alone (Displays, SetDisplay, DisplaysChanged);
- *                    hardware.mice the mice alone (its Mice interface: List, Set, SetButton, SwitchHost, Changed)
+ *                    hardware.mice dashi-logitech alone (List, Set, SetButton, SwitchHost, Changed)
  *   dbus.BUS:NAME    that bus, through the proxy, talking only to NAME
  *   files.DIR[:read] that folder, read-write (or read-only)
  *
@@ -22,10 +22,14 @@
  */
 
 import { type Folder, type HardwareScope, type Manifest, type Permission, proxiedHosts } from "@dashios/sdk";
+import { MICE } from "@dashios/sdk/mice";
 
 /** dashi-hardware's name and object (docs/hardware.md). */
 export const HARDWARE_BUS_NAME = "dev.dashi.Hardware1";
-const HARDWARE_PATH = "/dev/dashi/Hardware1";
+const HARDWARE = { destination: HARDWARE_BUS_NAME, path: "/dev/dashi/Hardware1" } as const;
+
+/** The service a scope reaches, its interface named as its bus name: the mice have their own, dashi-logitech. */
+const serviceOf = (scope: HardwareScope): { destination: string; path: string } => (scope === "mice" ? MICE : HARDWARE);
 
 /** The methods each hardware scope may call; reading (sensors) comes with every scope but the monitors'. */
 export const HARDWARE_METHODS: Readonly<Record<HardwareScope, readonly string[]>> = {
@@ -35,12 +39,12 @@ export const HARDWARE_METHODS: Readonly<Record<HardwareScope, readonly string[]>
   fans: ["GetFanCurve", "SetFanCurve", "ResetFanCurves"],
   tuning: ["Set", "SetMany", "SetCurveOptimizer", "ConfirmTuning", "ClearSavedTuning"],
   displays: ["Displays", "SetDisplay"],
-  // dev.dashi.Hardware1.Mice: never Drive, which is the session's alone (who hears the buttons).
-  mice: ["Mice.List", "Mice.Set", "Mice.SetButton", "Mice.SwitchHost"],
+  // Never Drive, which is the session's alone (who hears the buttons).
+  mice: ["List", "Set", "SetButton", "SwitchHost"],
 };
 
 /** The signal each scope that reaches no machine hears; the machine's scopes hear `Changed`. */
-const OWN_SIGNAL: Partial<Record<HardwareScope, string>> = { displays: "DisplaysChanged", mice: "Mice.Changed" };
+const OWN_SIGNAL: Partial<Record<HardwareScope, string>> = { displays: "DisplaysChanged", mice: "Changed" };
 
 /** Whether a scope reaches the machine (its sensors, its knobs, `Changed`); `displays` and `mice` reach only their own. */
 const ofMachine = (scope: HardwareScope): boolean => OWN_SIGNAL[scope] === undefined;
@@ -126,22 +130,22 @@ const FOLDER_DIRS: Readonly<Record<Folder, string>> = {
 export function busRules(granted: readonly Permission[], asked: readonly Permission[] = granted): { session: string[]; system: string[] } {
   const session = new Set<string>();
   const system = new Set<string>();
-  const methods = new Set<string>();
+  const calls = new Set<string>();
   const signals = new Set<string>();
   for (const permission of granted) {
     if (permission.kind === "notifications") session.add("--talk=org.freedesktop.Notifications");
     if (permission.kind === "dbus") (permission.bus === "system" ? system : session).add(`--talk=${permission.name}`);
     if (permission.kind === "hardware") {
+      // Only these calls, on the service's one object; its signal for the scope comes through.
+      const { destination: name, path } = serviceOf(permission.scope);
       const machine = ofMachine(permission.scope);
-      for (const method of [...(machine ? HARDWARE_METHODS.sensors : []), ...HARDWARE_METHODS[permission.scope]]) methods.add(method);
-      signals.add(OWN_SIGNAL[permission.scope] ?? "Changed");
+      for (const method of [...(machine ? HARDWARE_METHODS.sensors : []), ...HARDWARE_METHODS[permission.scope]]) {
+        calls.add(`--call=${name}=${name}.${method}@${path}`);
+      }
+      signals.add(`--broadcast=${name}=${name}.${OWN_SIGNAL[permission.scope] ?? "Changed"}@${path}`);
     }
   }
-  if (methods.size > 0) {
-    // Only these calls, on dashi-hardware's one object; its signals for those scopes come through.
-    for (const method of [...methods].sort()) system.add(`--call=${HARDWARE_BUS_NAME}=${HARDWARE_BUS_NAME}.${method}@${HARDWARE_PATH}`);
-    for (const signal of [...signals].sort()) system.add(`--broadcast=${HARDWARE_BUS_NAME}=${HARDWARE_BUS_NAME}.${signal}@${HARDWARE_PATH}`);
-  }
+  for (const rule of [...[...calls].sort(), ...[...signals].sort()]) system.add(rule);
   const has = (rules: Set<string>, name: string): boolean => [...rules].some((rule) => rule.startsWith(`--talk=${name}`) || rule.startsWith(`--call=${name}=`));
   for (const permission of asked) {
     const seen = seenName(permission);
@@ -156,7 +160,7 @@ export function busRules(granted: readonly Permission[], asked: readonly Permiss
 function seenName(permission: Permission): { bus: "system" | "session"; name: string } | null {
   if (permission.kind === "notifications") return { bus: "session", name: "org.freedesktop.Notifications" };
   if (permission.kind === "dbus") return { bus: permission.bus, name: permission.name };
-  if (permission.kind === "hardware") return { bus: "system", name: HARDWARE_BUS_NAME };
+  if (permission.kind === "hardware") return { bus: "system", name: serviceOf(permission.scope).destination };
   return null;
 }
 

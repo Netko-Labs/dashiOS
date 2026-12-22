@@ -144,6 +144,8 @@ packaging files, a VM. Keep those areas distinct, in mirin's order: `crates/`,
 crates/
   dashi-comp/       the Wayland compositor (Rust, smithay)
   dashi-hardware/   the privileged hardware helper (docs/hardware.md)
+  dashi-logitech/   Logitech mice, a service and package of their own (docs/hardware.md, "Mice")
+  dashi-device-kit/ what those two share: the sysfs tree, a request's outcome, the polkit check
   dashi-secretd/    the vault, its PAM helper and the Secret Service bridge (docs/secrets.md)
   dashi-voice/      Dashi's voice: speech to text and text to speech on this machine (docs/voice.md)
   dashi-icons/      the icons baked into the installed icon theme by resvg (spin/build-rpms; never shipped)

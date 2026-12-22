@@ -3,22 +3,13 @@
 
 use std::collections::HashMap;
 
+pub(super) use dashi_device_kit::to_fdo;
+
 use zbus::fdo;
 use zbus::zvariant::{OwnedValue, Value};
 
 use crate::knobs::{Knob, Value as KnobValue};
-use crate::machine::OpError;
 use crate::slash::{Change, Input};
-
-pub(super) fn to_fdo(error: OpError) -> fdo::Error {
-    match error {
-        OpError::NotFound(s) => fdo::Error::InvalidArgs(format!("{s} is not on this machine")),
-        OpError::Invalid(s) => fdo::Error::InvalidArgs(s),
-        OpError::Io(s) => fdo::Error::Failed(s),
-        OpError::Unavailable(s) => fdo::Error::NotSupported(s),
-        OpError::NoDevice(s) => fdo::Error::NotSupported(s),
-    }
-}
 
 /// The knobs a `SetMany` names, parsed, in the fixed write order (profile
 /// first).

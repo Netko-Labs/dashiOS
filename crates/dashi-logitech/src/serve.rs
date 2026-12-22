@@ -1,31 +1,33 @@
-//! `dev.dashi.Hardware1.Mice` on dashi-hardware's object (docs/hardware.md,
-//! "Mice"): its own interface, so an applet allowed the mice
-//! (`hardware.mice`) reaches nothing of the machine. `Changed` is
-//! broadcast; `Button`, what a diverted button did, goes only to the
-//! session that drives the mice.
+//! `dev.dashi.Mice1`: the mice's methods and signals. `Changed` is broadcast;
+//! `Button`, what a diverted button did, goes only to the session that drives them.
 
 use std::collections::HashMap;
+use std::process::ExitCode;
 use std::sync::Arc;
+use std::time::Duration;
 
 use zbus::blocking::Connection;
 use zbus::zvariant::{OwnedValue, Value};
 use zbus::{fdo, interface, message::Header};
 
-use super::convert::to_fdo;
-use super::{OBJECT_PATH, Shared, polkit};
-use crate::knobs::Action;
-use crate::mice::Input;
+use crate::ending::Ending;
+use crate::mice::{self, Input, Mice};
+use crate::sysfs::Sysfs;
+use dashi_device_kit::{polkit, to_fdo};
 
-pub(crate) const MICE_INTERFACE: &str = "dev.dashi.Hardware1.Mice";
+const BUS_NAME: &str = "dev.dashi.Mice1";
+const OBJECT_PATH: &str = "/dev/dashi/Mice1";
+const MICE_INTERFACE: &str = "dev.dashi.Mice1";
+const ACTION: &str = "dev.dashi.mice.change";
 
 pub(crate) struct Mice1 {
-    shared: Arc<Shared>,
+    mice: Arc<Mice>,
     fake: bool,
 }
 
 impl Mice1 {
-    pub(crate) fn new(shared: Arc<Shared>, fake: bool) -> Self {
-        Self { shared, fake }
+    pub(crate) fn new(mice: Arc<Mice>, fake: bool) -> Self {
+        Self { mice, fake }
     }
 
     async fn everyday(
@@ -34,11 +36,11 @@ impl Mice1 {
         header: &Header<'_>,
     ) -> fdo::Result<()> {
         let sender = header.sender().map(|s| s.as_str());
-        match polkit::allowed(connection, sender, Action::Everyday, self.fake).await {
+        match polkit::allowed(connection, sender, ACTION, self.fake).await {
             Ok(true) => Ok(()),
             Ok(false) => Err(fdo::Error::AccessDenied(format!(
                 "not authorized for {}",
-                Action::Everyday.id()
+                ACTION
             ))),
             Err(e) => Err(fdo::Error::Failed(format!("polkit: {e}"))),
         }
@@ -64,11 +66,11 @@ fn input(value: &Value<'_>) -> Option<Input> {
     })
 }
 
-#[interface(name = "dev.dashi.Hardware1.Mice")]
+#[interface(name = "dev.dashi.Mice1")]
 impl Mice1 {
     /// Who drives the mice, and each connected one, as JSON.
     async fn list(&self) -> String {
-        self.shared.mice.json().to_string()
+        self.mice.json().to_string()
     }
 
     /// Settings of model `id` (`046d:b034`): checked against what it has, saved, sent.
@@ -92,8 +94,7 @@ impl Mice1 {
             })
             .collect::<fdo::Result<Vec<_>>>()?;
         self.everyday(connection, &header).await?;
-        self.shared
-            .mice
+        self.mice
             .set(&id, &parsed)
             .map(|j| j.to_string())
             .map_err(to_fdo)
@@ -109,8 +110,7 @@ impl Mice1 {
         #[zbus(header)] header: Header<'_>,
     ) -> fdo::Result<String> {
         self.everyday(connection, &header).await?;
-        self.shared
-            .mice
+        self.mice
             .set_button(&id, &control, &action)
             .map(|j| j.to_string())
             .map_err(to_fdo)
@@ -127,8 +127,7 @@ impl Mice1 {
         self.everyday(connection, &header).await?;
         let host =
             u8::try_from(host).map_err(|_| fdo::Error::InvalidArgs("no such host".into()))?;
-        self.shared
-            .mice
+        self.mice
             .switch_host(&id, host)
             .map(|j| j.to_string())
             .map_err(to_fdo)
@@ -147,8 +146,7 @@ impl Mice1 {
             .sender()
             .map(|s| s.as_str().to_owned())
             .unwrap_or_default();
-        self.shared
-            .mice
+        self.mice
             .drive(&sender, &other)
             .map(|j| j.to_string())
             .map_err(to_fdo)
@@ -157,9 +155,9 @@ impl Mice1 {
 
 /// Send `Changed` to everyone and `Button` to the driving session, and let
 /// go of the mice when that session leaves the bus.
-pub(crate) fn wire(connection: &Connection, shared: &Arc<Shared>) {
+fn wire(connection: &Connection, mice: &Arc<Mice>) {
     let signals = connection.clone();
-    shared.mice.on_change(move |json| {
+    mice.on_change(move |json| {
         let _ = signals.emit_signal(
             None::<&str>,
             OBJECT_PATH,
@@ -169,12 +167,12 @@ pub(crate) fn wire(connection: &Connection, shared: &Arc<Shared>) {
         );
     });
     let signals = connection.clone();
-    shared.mice.on_button(move |owner, json| {
+    mice.on_button(move |owner, json| {
         let _ = signals.emit_signal(Some(owner), OBJECT_PATH, MICE_INTERFACE, "Button", &(json,));
     });
-    shared.mice.watch();
+    mice.watch();
     let bus = connection.clone();
-    let shared = Arc::clone(shared);
+    let mice = Arc::clone(mice);
     std::thread::spawn(move || {
         let Ok(proxy) = zbus::blocking::fdo::DBusProxy::new(&bus) else {
             return;
@@ -186,8 +184,45 @@ pub(crate) fn wire(connection: &Connection, shared: &Arc<Shared>) {
             if let Ok(args) = change.args()
                 && args.new_owner().is_none()
             {
-                shared.mice.gone(args.name().as_str());
+                mice.gone(args.name().as_str());
             }
         }
     });
+}
+
+/// How long a stop waits for the mice: a call to one that doesn't answer takes 0.8 s.
+const LEAVE_WITHIN: Duration = Duration::from_secs(3);
+
+pub(crate) fn run(sysfs: &Sysfs) -> ExitCode {
+    use zbus::blocking::connection::Builder;
+    let ending = match Ending::hold() {
+        Ok(ending) => ending,
+        Err(error) => {
+            eprintln!("dashi-logitech: couldn't hold back SIGTERM: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let fake = sysfs.is_fake();
+    let mice = Arc::new(mice::mice(sysfs));
+    let connection = if fake {
+        Builder::session()
+    } else {
+        Builder::system()
+    }
+    .and_then(|b| b.name(BUS_NAME))
+    .and_then(|b| b.serve_at(OBJECT_PATH, Mice1::new(Arc::clone(&mice), fake)))
+    .and_then(Builder::build);
+    let connection = match connection {
+        Ok(connection) => connection,
+        Err(error) => {
+            eprintln!("dashi-logitech: couldn't take {BUS_NAME}: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    wire(&connection, &mice);
+    ending.wait();
+    if !mice.leave(LEAVE_WITHIN) {
+        eprintln!("dashi-logitech: a mouse didn't answer, and may keep its buttons diverted");
+    }
+    ExitCode::SUCCESS
 }

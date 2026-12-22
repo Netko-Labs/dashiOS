@@ -1,0 +1,47 @@
+[Unit]
+Description=Logitech mice for Dashi (dev.dashi.Mice1)
+Documentation=https://github.com/Netko-Labs/dashiOS/blob/main/docs/hardware.md
+
+[Service]
+Type=dbus
+BusName=dev.dashi.Mice1
+ExecStart=/usr/libexec/dashi/dashi-logitech serve
+# Stopped, it gives each mouse its buttons back before it exits (three
+# seconds at most), so SIGTERM is all it is sent.
+#
+# It opens /dev/hidraw*, which are root's, so it runs as root; with no
+# capability, no other device, and nothing to write but its state directory.
+# This unit scores 1.1 on `systemd-analyze security` (scripts/check-units.ts
+# holds it at 5.0 or better; docs/hardware.md, "The service's sandbox").
+StateDirectory=dashi-logitech
+StateDirectoryMode=0700
+UMask=0077
+LimitCORE=0
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectControlGroups=yes
+ProtectProc=invisible
+ProcSubset=pid
+# AF_UNIX only: the system bus.
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+CapabilityBoundingSet=
+DevicePolicy=closed
+DeviceAllow=char-hidraw rw
+Restart=on-failure
+RestartSec=2s

@@ -135,14 +135,13 @@ test("hardware: the system bus through the proxy, dashi-hardware's methods for t
     `--broadcast=${HARDWARE_BUS_NAME}=${HARDWARE_BUS_NAME}.DisplaysChanged@/dev/dashi/Hardware1`,
   ]);
   expect(binds(sandboxPlan(manifest(["hardware.displays"]), PATHS).bwrap, "--ro-bind-try")).not.toContainEqual(["/sys/class/hwmon", "/sys/class/hwmon"]);
-  // The mice alone, on their own interface: never Drive (the session's), never the machine.
+  // The mice alone, on their own service: never Drive (the session's), never the machine.
   expect(busRules(manifest(["hardware.mice"]).permissions).system).toEqual([
-    call("Mice.List"),
-    call("Mice.Set"),
-    call("Mice.SetButton"),
-    call("Mice.SwitchHost"),
-    `--broadcast=${HARDWARE_BUS_NAME}=${HARDWARE_BUS_NAME}.Mice.Changed@/dev/dashi/Hardware1`,
+    ...["List", "Set", "SetButton", "SwitchHost"].map((method) => `--call=dev.dashi.Mice1=dev.dashi.Mice1.${method}@/dev/dashi/Mice1`),
+    "--broadcast=dev.dashi.Mice1=dev.dashi.Mice1.Changed@/dev/dashi/Mice1",
   ]);
+  // Taken back: its own service stays seen, not dashi-hardware.
+  expect(busRules([], manifest(["hardware.mice"]).permissions).system).toEqual(["--see=dev.dashi.Mice1"]);
   expect(binds(sandboxPlan(manifest(["hardware.mice"]), PATHS).bwrap, "--ro-bind-try")).not.toContainEqual(["/sys/class/hwmon", "/sys/class/hwmon"]);
 });
 

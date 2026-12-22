@@ -16,7 +16,10 @@ the applets channel (`power.mode`, docs/applets.md "Version 4"); a
 It enforces ranges: every value is clamped to what the kernel reports and the
 model database allows for this machine, whatever the caller asked.
 
-This file is the contract. The service and its callers change with it.
+Logitech mice are not its work: they have a service and a package of their
+own, `dashi-logitech` ("Mice" below).
+
+This file is the contract. The services and their callers change with it.
 
 ## Names
 
@@ -334,11 +337,25 @@ monitor is the recording `DIR/dashi-ddc/i2c-N.txt` (no file: no answer).
 ## Mice
 
 Logitech mice that speak HID++ 2.0 (the MX line: an MX Master 3S, Dashi's
-owner's), on a Logi Bolt or Unifying receiver or straight over Bluetooth. Their
-methods and signals are on an interface of their own,
-`dev.dashi.Hardware1.Mice` on the same object, so an applet allowed the mice
-(`hardware.mice`) reaches nothing of the machine. The code is
-`src/mice/` (decisions.md D1670 to D1679).
+owner's), on a Logi Bolt or Unifying receiver or straight over Bluetooth. They
+have a service of their own, so an applet allowed the mice (`hardware.mice`)
+reaches nothing of the machine, and a person without such a mouse can remove
+it (decisions.md D1670 to D1679, D1820 to D1825).
+
+| | |
+| --- | --- |
+| Package | `dashi-logitech`, which `dashi` recommends and doesn't require |
+| Bus, name | system, `dev.dashi.Mice1` |
+| Object, interface | `/dev/dashi/Mice1`, `dev.dashi.Mice1` |
+| Binary | `/usr/libexec/dashi/dashi-logitech` (`serve` for the service, anything else is the CLI) |
+| Unit | `dashi-logitech.service` (system), `Type=dbus`, D-Bus activated |
+| Polkit | `dev.dashi.mice.change`: the active session without a password, no one else |
+| Code | `crates/dashi-logitech`; what it shares with dashi-hardware is `crates/dashi-device-kit` |
+
+**Without the package** the mouse is as it came: the shell's calls answer
+nothing, and nothing else in Dashi changes. **Stopped or removed,** the service
+first gives each mouse back the buttons it diverted. It waits three seconds at
+most: a mouse that doesn't answer gets them back when it next reconnects.
 
 **Who drives them.** Nobody, until the session's shell calls `Drive("")`:
 then the service opens the HID++ nodes, sends each mouse its saved settings,
@@ -354,16 +371,16 @@ calls `Drive` (a fake service on the session bus it does).
 
 | Method | In | Out | Notes |
 | --- | --- | --- | --- |
-| `Mice.List` | | `s` JSON | Below. Answers from what is known: never waits on a mouse. |
-| `Mice.Set` | `s id`, `a{sv}` | `s` JSON | `dpi` (u, the nearest the mouse offers), `smartShift` (u 0–254, 0 always free-spinning), `freeSpin` (b, the wheel free-spins and SmartShift is off), `hiResScroll`, `invertScroll`, `invertThumbWheel` (b); checked, saved, sent; returns the mouse's entry. `everyday`. `InvalidArgs` for an unknown key, a wrong type or a value the mouse lacks; `NotSupported` while Dashi doesn't drive the mice or no such mouse is there. |
-| `Mice.SetButton` | `s id`, `s control` (hex, `c3`), `s action` | `s` JSON | One of `native` (the mouse's own), `overview`, `desktop-next`, `desktop-previous`, `launcher`, `media-play-pause`, `media-next`, `media-previous`, `volume-up`, `volume-down`, `volume-mute`, or `shortcut:CHORD` (`shortcut:ctrl+shift+z`, sent to the focused window). Only a control the mouse can divert, never the left or right button. `everyday`. |
-| `Mice.SwitchHost` | `s id`, `u host` (0-based) | `s` JSON | Easy-Switch: the mouse goes to that paired computer, and leaves this one. `everyday`. |
-| `Mice.Drive` | `s other` | `s` JSON | The session's alone (an applet's proxy never lets it through): `""` Dashi drives the mice and this caller hears `Button`; `openlogi` OpenLogi does. `everyday`. |
+| `List` | | `s` JSON | Below. Answers from what is known: never waits on a mouse. |
+| `Set` | `s id`, `a{sv}` | `s` JSON | `dpi` (u, the nearest the mouse offers), `smartShift` (u 0–254, 0 always free-spinning), `freeSpin` (b, the wheel free-spins and SmartShift is off), `hiResScroll`, `invertScroll`, `invertThumbWheel` (b); checked, saved, sent; returns the mouse's entry. `InvalidArgs` for an unknown key, a wrong type or a value the mouse lacks; `NotSupported` while Dashi doesn't drive the mice or no such mouse is there. |
+| `SetButton` | `s id`, `s control` (hex, `c3`), `s action` | `s` JSON | One of `native` (the mouse's own), `overview`, `desktop-next`, `desktop-previous`, `launcher`, `media-play-pause`, `media-next`, `media-previous`, `volume-up`, `volume-down`, `volume-mute`, or `shortcut:CHORD` (`shortcut:ctrl+shift+z`, sent to the focused window). Only a control the mouse can divert, never the left or right button. |
+| `SwitchHost` | `s id`, `u host` (0-based) | `s` JSON | Easy-Switch: the mouse goes to that paired computer, and leaves this one. |
+| `Drive` | `s other` | `s` JSON | The session's alone (an applet's proxy never lets it through): `""` Dashi drives the mice and this caller hears `Button`; `openlogi` OpenLogi does. |
 
 | Signal | Args | When |
 | --- | --- | --- |
-| `Mice.Changed` | `s` JSON | `List()` changed: a mouse came, went, woke, its battery moved, a setting was written. |
-| `Mice.Button` | `s` JSON | Sent to the driving session only: `{"mouse": "046d:b034", "control": "c3", "action": "overview", "phase": "down"\|"move"\|"up", "dx": i, "dy": i, "dpi": u\|null}`. `move` comes only while a control whose action is `overview` is held: its movement, in the mouse's counts. |
+| `Changed` | `s` JSON | `List()` changed: a mouse came, went, woke, its battery moved, a setting was written. |
+| `Button` | `s` JSON | Sent to the driving session only: `{"mouse": "046d:b034", "control": "c3", "action": "overview", "phase": "down"\|"move"\|"up", "dx": i, "dy": i, "dpi": u\|null}`. `move` comes only while a control whose action is `overview` is held: its movement, in the mouse's counts. |
 
 `List()` returns, for the 3S (`data/fixtures/mx-master-3s/list.json`, written
 by the Rust tests and parsed by the applet SDK's):
@@ -381,8 +398,10 @@ by the Rust tests and parsed by the applet SDK's):
 
 `driver` is `none`, `dashi` or `other`. `id` is the model (`046d:` and its
 wireless product id), and the settings are kept per model in
-`/var/lib/dashi-hardware/mice.json`: one 3S's settings are another's, over
-Bolt or Bluetooth alike. A field the mouse lacks is null (`dpi` as a list of
+`/var/lib/dashi-logitech/mice.json`: one 3S's settings are another's, over
+Bolt or Bluetooth alike. Until something is saved there the service reads
+`/var/lib/dashi-hardware/mice.json`, where they were before it was a package,
+and never writes or removes that one. A field the mouse lacks is null (`dpi` as a list of
 `choices` when it has no range). `buttons` lists the controls that can be
 diverted, `movement` those that can send the hand's movement. By default the
 gesture button (`c3`) is `overview` and everything else is `native`: the mouse
@@ -434,7 +453,7 @@ supported. The kernel's `hid-logitech-hidpp` keeps driving the mice: it turns
 on hi-res scrolling itself, so `hiResScroll: false` may slow the wheel down.
 
 On a fake tree, `DIR/dashi-hidpp/hidrawN` (`bluetooth` or `bolt`) makes that
-node a recorded 3S (`src/mice/fake.rs`, from OpenLogi's recording), and hex
+node a recorded 3S (`crates/dashi-logitech/src/mice/fake.rs`, from OpenLogi's recording), and hex
 lines appended to `DIR/dashi-hidpp/hidrawN.events` are sent as its reports
 (`data/fixtures/mx-master-3s/README.md`).
 
@@ -523,7 +542,7 @@ setting, and what it leaves open:
 | Setting | Why it is safe here |
 | --- | --- |
 | `ProtectSystem=strict`, `ProtectKernelTunables=yes`, `ReadWritePaths=/sys/class /sys/devices /sys/firmware/acpi`, `StateDirectory=` | Everything is read-only except those sysfs subtrees (firmware attributes, platform profile, power supply, LEDs, hwmon, cpufreq, the PCI config file the SMU is reached through, and the legacy `firmware/acpi/platform_profile`) and `/var/lib/dashi-hardware`. The rest of `/sys` (`/sys/module`, `/sys/kernel`) and `/proc/sys` are read-only. |
-| `DevicePolicy=closed`, `DeviceAllow=char-hidraw rw`, `DeviceAllow=char-i2c rw` | The Slash bar's `/dev/hidrawN`, a Logitech receiver's or mouse's ("Mice"; opened only once the session drives them) and the I²C buses (`/dev/i2c-N`, external monitors' DDC/CI; the service opens only a connected external display's), and no other device. |
+| `DevicePolicy=closed`, `DeviceAllow=char-hidraw rw`, `DeviceAllow=char-i2c rw` | The Slash bar's `/dev/hidrawN` and the I²C buses (`/dev/i2c-N`, external monitors' DDC/CI; the service opens only a connected external display's), and no other device. |
 | `PrivateNetwork=yes`, `RestrictAddressFamilies=AF_UNIX` | The system bus is a path socket, which a private network still reaches. |
 | `NoNewPrivileges`, `CapabilityBoundingSet=CAP_SYS_RAWIO CAP_DAC_OVERRIDE`, `SystemCallFilter=@system-service` less `@privileged @resources`, `MemoryDenyWriteExecute`, `LockPersonality`, `RestrictSUIDSGID`, `SystemCallArchitectures=native` | No other capability, no privileged or resource-limit call, no new executable memory. |
 | `ProtectHome`, `PrivateTmp`, `ProtectProc=invisible`, `ProcSubset=pid`, `ProtectKernelModules`, `ProtectKernelLogs`, `ProtectClock`, `ProtectHostname`, `ProtectControlGroups`, `RestrictNamespaces`, `RestrictRealtime`, `UMask=0077`, `LimitCORE=0` | Nothing it needs. |
@@ -556,9 +575,14 @@ process's open files and mappings, so `/proc` is not hidden (`ProcSubset=pid`
 still is) and it keeps one capability, `CAP_SYS_PTRACE`, which reading
 another user's takes. No network, no devices, no other capability.
 
+`dashi-logitech.service` (1.1) has the same settings with less left open: no
+capability at all, no `/sys` to write, and `DeviceAllow=char-hidraw rw` as its
+only device. It runs as root because `/dev/hidraw*` is root's, and it opens
+one only once the session drives the mice.
+
 ## The CLI
 
-`dashi-hardware describe | get KNOB | set KNOB VALUE | co [--per-core a,b,…] VALUE | fan-curve FAN [POINTS] | slash [set KEY=VALUE… | restore] | displays [set CONNECTOR KEY=NUMBER…] | mice [set ID KEY=VALUE… | button ID CONTROL ACTION | host ID N] | boot-guard | apply-card-switch`,
+`dashi-hardware describe | get KNOB | set KNOB VALUE | co [--per-core a,b,…] VALUE | fan-curve FAN [POINTS] | slash [set KEY=VALUE… | restore] | displays [set CONNECTOR KEY=NUMBER…] | boot-guard | apply-card-switch`,
 for testing on real hardware as root (`slash set mode=flow brightness=200
 showOnSleep=off`; `slash restore` sends the saved settings again). `--sysfs-root DIR` reads and writes a
 fake tree instead of `/sys` (tests, the VM: `data/fixtures/ga403wr/` holds the
@@ -567,9 +591,11 @@ packets are written, one hex line each, to `DIR/.dashi-hardware/slash-hidrawN.lo
 `displays` asks every external monitor as `Displays()` does and prints it;
 `displays set DP-2 brightness=40` writes once, reads back and prints again
 (`--sysfs-root data/fixtures/xg27jceg` answers from the recording).
-`mice` drives the mice for a moment, prints `List()`, and with `set`, `button`
-or `host` changes one first (`mice set 046d:b034 dpi=1600`); it gives the
-buttons back as it ends, and the session takes them again within five seconds.
+
+`dashi-logitech [set ID KEY=VALUE… | button ID CONTROL ACTION | host ID N]`
+drives the mice for a moment and prints `List()`, changing one first when told
+to (`set 046d:b034 dpi=1600`); it gives the buttons back as it ends, and the
+session takes them again within five seconds.
 (`--sysfs-root data/fixtures/mx-master-3s` answers from the recording.)
 
 ## cardwire

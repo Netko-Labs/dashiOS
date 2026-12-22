@@ -1,6 +1,6 @@
 {
   "name": "@dashios/sdk",
-  "version": "0.10.1-next.2",
+  "version": "0.10.1-next.3",
   "type": "module",
   "description": "Dashi SDK for applets, launcher extensions and widgets. Includes native popovers, manifests, package signing and the dashi-applet CLI.",
   "license": "MIT",

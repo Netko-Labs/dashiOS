@@ -39,7 +39,7 @@
     },
     "packages/sdk": {
       "name": "@dashios/sdk",
-      "version": "0.10.1-next.2",
+      "version": "0.10.1-next.3",
       "bin": {
         "dashi-applet": "./src/cli/main.ts",
       },
@@ -64,7 +64,7 @@
       "version": "0.10.0",
       "dependencies": {
         "@dashios/schema": "0.10.1-next.2",
-        "@dashios/sdk": "0.10.1-next.2",
+        "@dashios/sdk": "0.10.1-next.3",
         "@dashios/ui": "0.10.1-next.1",
         "@mirinjs/metal": "0.1.0-alpha.2",
         "react": "^19.2.0",

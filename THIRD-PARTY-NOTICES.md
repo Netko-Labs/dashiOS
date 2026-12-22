@@ -14,6 +14,7 @@ notice texts those libraries ship. They are written from the lockfiles by
 | --- | --- | --- |
 | `dashi-comp` | `spin/dashi-comp/usr/share/licenses/dashi-comp/` | the compositor's crates |
 | `dashi-hardware` | `spin/dashi-hardware/usr/share/licenses/dashi-hardware/` | the hardware helper's crates |
+| `dashi-logitech` | `spin/dashi-logitech/usr/share/licenses/dashi-logitech/` | the mouse service's crates |
 | `dashi-secretd` | `spin/dashi-secretd/usr/share/licenses/dashi-secretd/` | the vault's crates |
 | `dashi-voice` | `spin/dashi-voice/usr/share/licenses/dashi-voice/` | Voice's crates |
 | `dashi-term` | `spin/dashi-term/usr/share/licenses/dashi-term/` | the terminal engine's crates |
@@ -116,8 +117,8 @@ inputs (`engine/whisper/mod.rs`) are those of sherpa-onnx's export
 
 ## OpenLogi (Apache-2.0 OR MIT, used under MIT)
 
-The fake MX Master 3S that dashi-hardware's tests and fake trees answer with
-(`crates/dashi-hardware/src/mice/fake.rs`, `tests.rs`; `data/fixtures/mx-master-3s/`)
+The fake MX Master 3S that dashi-logitech's tests and fake trees answer with
+(`crates/dashi-logitech/src/mice/fake.rs`, `tests.rs`; `data/fixtures/mx-master-3s/`)
 replies with bytes OpenLogi recorded from a real one
 (<https://github.com/AprilNEA/OpenLogi>, 0.9.0, `fixtures/devices/mx-master-3s-001`): its
 feature table, its controls' info, its DPI list and its battery, SmartShift and wheel replies.

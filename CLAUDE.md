@@ -133,9 +133,12 @@ the same change.
 
 - `crates/dashi-comp` - the Wayland compositor.
 - `crates/dashi-hardware` - the privileged hardware helper (`docs/hardware.md`):
-  firmware attributes, power profiles, the charge limit, fans, the SMU, external
-  monitors (DDC/CI) and Logitech mice (HID++); the model database is
-  `data/models/`, captured hardware `data/fixtures/`.
+  firmware attributes, power profiles, the charge limit, fans, the SMU and
+  external monitors (DDC/CI); the model database is `data/models/`, captured
+  hardware `data/fixtures/`.
+- `crates/dashi-logitech` - Logitech mice over HID++ (`docs/hardware.md`, "Mice"): a service and a package of their
+  own, which `dashi` recommends and doesn't require.
+- `crates/dashi-device-kit` - what those two share: the sysfs tree (real or a fixture), a request's outcome, the polkit check.
 - `crates/dashi-secretd` - the vault (`docs/secrets.md`): secrets agents can use but never read, its PAM helper, and the Secret Service bridge.
 - `crates/dashi-voice` - Dashi's voice (`docs/voice.md`): speech to text and text to speech on this machine, a user service on a socket; its models are fetched, never packaged.
 - `crates/dashi-icons` - the build tool that bakes Dashi's icons (`packages/shell/icons/*.dashicon`) into the installed

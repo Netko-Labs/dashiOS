@@ -2,7 +2,7 @@
  * The session's mice, wired to the shell's own actions (boot/keys.ts): the
  * gesture button swipes as three fingers do (gestures.ts), the other
  * actions run as the keymap's bindings do (shortcuts.ts), a shortcut goes to
- * the focused window. dashi-hardware is asked on its bus (system/), and a
+ * the focused window. dashi-logitech is asked on the system bus (system/), and a
  * development run leaves the host's mice alone (a fake
  * service on the session bus it drives).
  */

@@ -7,13 +7,12 @@ mod ddc;
 mod fans;
 mod knobs;
 mod machine;
-mod mice;
 mod model;
 mod serve;
 mod slash;
 mod smu;
 mod state;
-mod sysfs;
+use dashi_device_kit::sysfs;
 
 use std::process::ExitCode;
 

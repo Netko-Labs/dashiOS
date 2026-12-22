@@ -14606,6 +14606,8 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** A feature the allowlist lacks (a gesture's haptics, a newer
   SmartShift) needs a code change to reach.
 - **Undo** Drop `mice/` and `serve/mice.rs`; nothing else depends on them.
+- **Moved by D1820** (2026-12-21): the engine is in `crates/dashi-logitech`,
+  its allowlist as it was.
 
 ### D1671. [logitech-engine] The session says who drives the mice; nobody until it does
 
@@ -15712,3 +15714,79 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   name, because their APIs differ. The branches share version numbers.
 - **Undo** Remove the publish job and revoke its credential. Published
   versions remain on npm.
+
+### D1820. Logitech mice are a service and a package of their own
+
+- **Date** 2026-12-21, branch `feat/logitech-package`.
+- **Choice** `mice/` leaves dashi-hardware for `crates/dashi-logitech`, with
+  its own service, polkit action and RPM. What leaves dashi-hardware is code
+  that speaks one maker's own protocol; kernel interfaces, open standards
+  (DDC/CI) and plain data (`data/models/`) stay, whoever made the hardware.
+- **Why** Every Dashi carried a root HID++ engine for a mouse few have, in
+  the same process as the charge limit and the Curve Optimizer. The engine
+  already depended on nothing there (D1670's Undo), so it goes first.
+- **Cost** A second root service for people with such a mouse, 1.1 on
+  `systemd-analyze security` against 1.4: no capability and one device class.
+  dashi-hardware keeps its hidraw access, for the Slash bar.
+- **Undo** Move `mice/` back and serve it beside `Hardware1`.
+
+### D1821. The two services share a small crate, not a library to build on
+
+- **Date** 2026-12-21, branch `feat/logitech-package`.
+- **Choice** `crates/dashi-device-kit` holds the three things both had to
+  have: the sysfs tree (real or a fixture), a request's outcome and its D-Bus
+  error, and the polkit check. It is not published and promises nothing.
+- **Why** Copied, the polkit check would be two places to get wrong. A
+  driver interface designed from one example would be a guess.
+- **Cost** A change to it rebuilds both services.
+- **Undo** Copy the three files into each crate.
+
+### D1822. The mice's bus name is `dev.dashi.Mice1`, not the maker's
+
+- **Date** 2026-12-21, branch `feat/logitech-package`.
+- **Choice** The service takes `dev.dashi.Mice1` with one interface of that
+  name; `dev.dashi.Hardware1.Mice` goes, with no alias. The permission stays
+  `hardware.mice`, and its proxy lets through the new name only.
+- **Why** Callers ask about mice, not Logitech: another maker's package could
+  answer the same name. No published applet or pane calls the old interface,
+  so the rename costs nothing now and would later.
+- **Cost** One package at a time can have the name. `@dashios/sdk`
+  0.10.1-next.2 still names the old interface; next.3 is the first with this.
+- **Undo** Change the three constants (`serve.rs`, `mice.ts`, the unit files).
+
+### D1823. The mouse service gives the buttons back before it stops
+
+- **Date** 2026-12-21, branch `feat/logitech-package`.
+- **Choice** `dashi-logitech` waits for SIGTERM instead of dying of it, lets
+  go of every mouse (three seconds at most), then exits. The package stops it
+  before its files go, and again after, since the shell's five-second look
+  can start it in between. The CLI ends the same way.
+- **Why** A diverted button sends nothing until the mouse reconnects. In
+  dashi-hardware, which is never removed, that hardly showed; a package made
+  to be removable has to leave the mouse as it came.
+- **Cost** A few lines of documented `unsafe` for the signal mask.
+- **Undo** Drop `ending.rs` and `leave.rs`; the main thread sleeps again.
+
+### D1824. Saved mouse settings are read where dashi-hardware left them
+
+- **Date** 2026-12-21, branch `feat/logitech-package`.
+- **Choice** With no `/var/lib/dashi-logitech/mice.json` the service reads
+  `/var/lib/dashi-hardware/mice.json`. It never writes, moves or removes it.
+- **Why** An upgrade must not lose a DPI. The old dashi-hardware runs on
+  until the next restart and may still save there, which a copy made while
+  installing would miss; and a downgrade finds its file as it was.
+- **Cost** The old file stays behind. A change made after a downgrade isn't
+  seen on the next upgrade once the new file exists.
+- **Undo** Drop `Store::before`, once no 0.10 is upgraded from.
+
+### D1825. `dashi` recommends the mouse package, it doesn't require it
+
+- **Date** 2026-12-21, branch `feat/logitech-package`.
+- **Choice** `Recommends: dashi-logitech`, for every machine.
+- **Why** An upgrade brings it, so nobody's mouse changes; `dnf remove
+  dashi-logitech` takes it away and later upgrades leave it away. Installing
+  it only where such a mouse is found needs the hardware matched first,
+  which is a later change.
+- **Cost** Machines without a Logitech mouse still get it: 1 MB to download,
+  3.4 MB installed.
+- **Undo** `Requires:`, as dashi-hardware is.

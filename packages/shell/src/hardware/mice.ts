@@ -1,6 +1,7 @@
 /**
- * The shell's side of the mice (docs/hardware.md, "Mice"): dashi-hardware's
- * `dev.dashi.Hardware1.Mice` interface. The shell says who drives the mice
+ * The shell's side of the mice (docs/hardware.md, "Mice"): dashi-logitech's
+ * `dev.dashi.Mice1`, a package of its own, so a machine may lack it and
+ * every call here then answers null. The shell says who drives the mice
  * (`Drive`: Dashi, or OpenLogi when its agent runs) and hears `Button`,
  * what a diverted button did, sent to it alone. The settings are the
  * applets' and Settings' to change (`@dashios/sdk/mice`); this side reads
@@ -41,7 +42,7 @@ export function parseButton(raw: unknown): MouseButtonEvent | null {
 }
 
 export interface MiceApi {
-  /** Null without the helper. */
+  /** Null without dashi-logitech. */
   list(): Promise<MiceStatus | null>;
   /** `""`: Dashi drives the mice for this session; `openlogi`: OpenLogi does, and Dashi lets go. */
   drive(other: "" | "openlogi"): Promise<MiceStatus | null>;
@@ -50,7 +51,7 @@ export interface MiceApi {
   onButton(listener: (event: MouseButtonEvent) => void): () => void;
 }
 
-/** The mice through dashi-hardware on its bus. */
+/** The mice through dashi-logitech, on the connection dashi-hardware is called on. */
 export function miceClient(link: HardwareBus): MiceApi {
   const call = async (member: string, signature?: string, body?: unknown[]): Promise<unknown[] | null> => {
     try {

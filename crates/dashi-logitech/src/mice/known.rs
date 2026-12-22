@@ -59,4 +59,15 @@ pub(crate) struct Shared {
     pub(crate) settings: BTreeMap<String, MouseSettings>,
     /// Nodes whose mice have all been asked once.
     pub(crate) ready: BTreeSet<String>,
+    /// The service is stopping (leave.rs): nobody drives the mice from here on.
+    pub(crate) closing: bool,
+}
+
+impl Shared {
+    /// Leave word for every node's thread to let go.
+    pub(crate) fn stop_nodes(&self) {
+        for queue in self.nodes.values() {
+            queue.pending().stop = true;
+        }
+    }
 }

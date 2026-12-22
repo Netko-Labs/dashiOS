@@ -17,8 +17,8 @@ use super::link::Opener;
 use super::settings::{self, Input, MouseSettings};
 use super::store::Store;
 use super::{json, worker};
-use crate::machine::OpError;
 use crate::sysfs::Sysfs;
+use dashi_device_kit::OpError;
 
 const POLL: Duration = Duration::from_secs(2);
 
@@ -80,6 +80,7 @@ impl Mice {
                     mice: BTreeMap::new(),
                     settings,
                     ready: BTreeSet::new(),
+                    closing: false,
                 }),
                 notify: Mutex::new(None),
                 pressed: Mutex::new(None),
@@ -130,14 +131,14 @@ impl Mice {
     }
 
     fn set_driver(&self, driver: Driver) {
-        let stopping = !matches!(driver, Driver::Dashi(_));
         {
             let mut state = self.inner.state();
+            if state.closing {
+                return;
+            }
             state.driver = driver;
-            if stopping {
-                for queue in state.nodes.values() {
-                    queue.pending().stop = true;
-                }
+            if !matches!(state.driver, Driver::Dashi(_)) {
+                state.stop_nodes();
             }
         }
         self.rescan();
@@ -153,6 +154,10 @@ impl Mice {
         let mut started = Vec::new();
         {
             let mut state = self.inner.state();
+            // Let go while the tree was read: open nothing.
+            if !matches!(state.driver, Driver::Dashi(_)) {
+                return;
+            }
             state.nodes.retain(|name, queue| {
                 let keep = found.iter().any(|node| &node.name == name);
                 if !keep {
