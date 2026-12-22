@@ -119,7 +119,7 @@ export async function placingWorld(compositor: Pick<Compositor, "session" | "win
  * was given there. A window taller or wider than the usable area is shrunk
  * to fit once placed (not left under the Dock); one that asked for full
  * screen already opens over its whole screen instead, and that frame is what
- * it goes back to (D1826). Returns where it went, or null when there was no
+ * it goes back to (D1827). Returns where it went, or null when there was no
  * screen.
  */
 export async function placeWindow(context: ArrangeContext, window: Placing, memory: WindowMemory | null, next: () => number): Promise<Placement | null> {

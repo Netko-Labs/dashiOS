@@ -15702,8 +15702,8 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   Schema, UI and SDK prereleases npm lacks under `next` once checks pass.
   Compare with npm, not with the previous push: a merge whose checks failed
   leaves a version that the next merge must still publish.
-  Keep the version bumps and exact pins in the merge. Only the upload step
-  receives the repository's `NPM_TOKEN`. Stable releases need approval.
+  Keep the version bumps and exact pins in the merge. The publish job signs
+  in to npm as D1826 says. Stable releases need approval.
 - **Why** The owner requested automatic publishing. Preparing all packages
   first lets CI check dependency availability before any upload. Reruns
   skip identical versions and reject reused versions with different files.
@@ -15712,7 +15712,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   or dependency availability. A newer `next` tag blocks older uploads.
   In mirin only `main` uses `next`; each `dashi-X.Y` has a tag of its own
   name, because their APIs differ. The branches share version numbers.
-- **Undo** Remove the publish job and revoke its credential. Published
+- **Undo** Remove the publish job and npm's trust in it. Published
   versions remain on npm.
 
 ### D1820. Logitech mice are a service and a package of their own
@@ -15791,7 +15791,23 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   3.4 MB installed.
 - **Undo** `Requires:`, as dashi-hardware is.
 
-### D1826. A window that asked for full screen opens over the whole screen
+### D1826. npm trusts the publish workflow, not a token
+
+- **Date** 2026-12-21, branch `ci/npm-trusted-publishing`.
+- **Choice** npm's trusted publishing: `@dashios/schema`, `ui` and `sdk` each
+  trust `check.yml` in `Netko-Labs/dashiOS`, and the publish job signs in with
+  GitHub's OIDC token. The job installs a pinned npm, since the runner's 10 is
+  older than the 11.5.1 this needs.
+- **Why** The first automatic release stopped at `EOTP`: the token asked for a
+  2FA code. One that skips 2FA is a secret to leak, and npm is restricting
+  those.
+- **Cost** Renaming `check.yml` or the repository stops publishing until npm is
+  told. npm drops a new trust with no publish in two days, so `ui` 0.10.1-next.2
+  has no code change, and `sdk` goes to next.4 for its pin; next.3 is never on
+  npm. A new library is published once by hand first. mirin keeps its token.
+- **Undo** Put `NPM_TOKEN` back in the publish step; it must skip 2FA.
+
+### D1827. A window that asked for full screen opens over the whole screen
 
 - **Date** 2026-12-21, branch `fix/x11-borderless-fullscreen`.
 - **Choice** `window-placing` says `fullscreen: true` when an X11 app asked
