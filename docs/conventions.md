@@ -614,7 +614,7 @@ earns its own file by having a concern of its own.
   source or manifest. Update exact pins in consumers, bump libraries whose
   published pins changed, and run `bun install` to refresh the lockfile.
   Check against the target with `bun scripts/check-library-versions.ts BASE`.
-  After a merge into `release/X.Y.0` or `main`, CI publishes the Schema,
+  After a merge into `main` (only there, D1828), CI publishes the Schema,
   UI and SDK versions npm lacks under `next` if all checks pass, including
   any an earlier failed run missed. Publish new Metal pins in mirin first.
   For a read-only preview, use

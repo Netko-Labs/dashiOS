@@ -15698,7 +15698,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 
 ### D1818. Publish library prereleases after a checked merge
 
-- **Choice** After a merge into `release/X.Y.0` or `main`, publish the
+- **Choice** After a merge into `main` (D1828), publish the
   Schema, UI and SDK prereleases npm lacks under `next` once checks pass.
   Compare with npm, not with the previous push: a merge whose checks failed
   leaves a version that the next merge must still publish.
@@ -15823,3 +15823,20 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   nearly always, one with a sizing border now and then).
 - **Cost** One more field in the event.
 - **Undo** Drop the field; `placeWindow` shrinks every window again.
+
+### D1828. Only `main` publishes the libraries
+
+- **Date** 2026-12-22, branch `ci/npm-environment`.
+- **Choice** The publish job runs in a GitHub environment, `npm`, which lets
+  in `main` alone, administrators included. npm's trust in each library names
+  that environment. A merge into `release/X.Y.0` publishes nothing; its
+  versions go out when the release reaches `main`.
+- **Why** npm's trust names a workflow file, not a branch (D1826): anyone who
+  can push could edit `check.yml` on a branch and publish. Letting in
+  `release/*` too would leave that open, since those branches take direct
+  pushes and anyone can make one.
+- **Cost** npm can't edit a trust, so each was made again, and a new one must
+  publish within two days: schema and ui next.3 and sdk next.5 have no code
+  change. A new library's trust must name the environment too.
+- **Undo** Take `environment` off the job, bring `release/*` back to its `if`,
+  and make each trust again without the environment.

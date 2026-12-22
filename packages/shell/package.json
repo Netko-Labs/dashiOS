@@ -10,9 +10,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@dashios/sdk": "0.10.1-next.4",
-    "@dashios/schema": "0.10.1-next.2",
-    "@dashios/ui": "0.10.1-next.2",
+    "@dashios/sdk": "0.10.1-next.5",
+    "@dashios/schema": "0.10.1-next.3",
+    "@dashios/ui": "0.10.1-next.3",
     "@mirinjs/metal": "0.1.0-alpha.2",
     "react": "^19.2.0"
   },
