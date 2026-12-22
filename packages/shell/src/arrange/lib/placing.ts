@@ -117,22 +117,28 @@ export async function placingWorld(compositor: Pick<Compositor, "session" | "win
  * Place a new window (also a claimed one that could not be placed its own
  * way): where `placement` says, on the Space it belongs on, at the size it
  * was given there. A window taller or wider than the usable area is shrunk
- * to fit once placed (not left under the Dock). Returns where it went, or
- * null when there was no screen.
+ * to fit once placed (not left under the Dock); one that asked for full
+ * screen already opens over its whole screen instead, and that frame is what
+ * it goes back to (D1826). Returns where it went, or null when there was no
+ * screen.
  */
 export async function placeWindow(context: ArrangeContext, window: Placing, memory: WindowMemory | null, next: () => number): Promise<Placement | null> {
   const world = await placingWorld(context.compositor, context.outputs);
   const placed = placement(world, window, memory, next);
   if (!placed) return null;
   const { frame, tile } = placed;
+  // Never shrunk first: Wine takes a frame smaller than the screen as the end of full screen, and withdraws its request.
+  const cover = window.fullscreen ? (screenFor(frame, context.outputs)?.frame ?? null) : null;
+  if (cover) context.beforeFullscreen.set(window.id, frame);
+  const at = cover ?? frame;
   // While a full-screen Desktop shows, another app's window opens on the Desktop it came from.
   // An agent at work on another Desktop: its window opens there, and the screen stays where it is.
   const away = (await context.elsewhere?.(window).catch(() => null)) ?? null;
   const space = away ?? (await context.desktops?.spaceFor(window).catch(() => null)) ?? null;
   // On the Desktop that shows, it rises out of its app's Dock tile (M2, D1195).
   const rise = space === null ? (context.riseFrom?.(window) ?? null) : null;
-  await context.compositor.place({ window: window.id, x: frame.x, y: frame.y, ...(space === null ? {} : { space }), ...(rise ? { rise } : {}) });
-  if (tile || frame.width !== window.width || frame.height !== window.height) await context.frame(window.id, frame, tile);
+  await context.compositor.place({ window: window.id, x: at.x, y: at.y, ...(space === null ? {} : { space }), ...(rise ? { rise } : {}) });
+  if (!cover && (tile || frame.width !== window.width || frame.height !== window.height)) await context.frame(window.id, frame, tile);
   if (space !== null && away === null) await context.desktops?.opened(space);
   return placed;
 }

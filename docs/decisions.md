@@ -15790,3 +15790,20 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** Machines without a Logitech mouse still get it: 1 MB to download,
   3.4 MB installed.
 - **Undo** `Requires:`, as dashi-hardware is.
+
+### D1826. A window that asked for full screen opens over the whole screen
+
+- **Date** 2026-12-21, branch `fix/x11-borderless-fullscreen`.
+- **Choice** `window-placing` says `fullscreen: true` when an X11 app asked
+  for it before its window showed. The shell places such a window at its
+  screen's corner and doesn't shrink it to what the menu bar and Dock leave;
+  that smaller frame is kept as the one to go back to.
+- **Why** Age of Mythology: Retold (Proton) on a 2560 by 1440 screen at scale
+  1 opened borderless at the screen's size, was shrunk to 2560 by 1412, and
+  only then made full screen. Wine follows its window's frame: when it read
+  the smaller one first, it withdrew `_NET_WM_STATE_FULLSCREEN`, and the
+  window stayed under the menu bar. A race, so not every time; small test
+  programs under Proton's Wine lose it (a frameless window shown maximized
+  nearly always, one with a sizing border now and then).
+- **Cost** One more field in the event.
+- **Undo** Drop the field; `placeWindow` shrinks every window again.

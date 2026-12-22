@@ -77,6 +77,45 @@ describe("full screen and back", () => {
   });
 });
 
+describe("a window that asked for full screen before it showed", () => {
+  /** A borderless game born the size of the screen, as dashi-comp tells of it: placed, then its request. */
+  const opened = async (fullscreen: boolean) => {
+    const game = { ...files(), appId: "steam_app_1934680", frame: { ...SCREEN } };
+    const windows: Parameters<typeof fake>[0] = [];
+    const world = fake(windows);
+    const arranger = new Arranger(world.compositor);
+    await arranger.start();
+    windows.push(game);
+    world.requests.length = 0;
+    const { width, height } = SCREEN;
+    await world.emit({ event: "window-placing", window: { id: 7, appId: game.appId, title: "", width, height, ...(fullscreen ? { fullscreen } : {}) } });
+    await settle();
+    return { ...world, arranger };
+  };
+
+  test("it opens over the whole screen and is never shrunk first: Wine takes a smaller frame as the end of full screen", async () => {
+    const { requests, frames, emit } = await opened(true);
+    expect(requests.find(([method]) => method === "place")).toEqual(["place", { window: 7, x: 0, y: 0 }]);
+    expect(frames()).toEqual([]);
+    await emit({ event: "fullscreen", window: 7, on: true });
+    await settle();
+    expect(frames()).toEqual([["fullscreen", { window: 7, on: true }]]);
+  });
+
+  test("leaving, it goes to where it would have opened: inside what the menu bar and the Dock leave", async () => {
+    const { frames, emit } = await opened(true);
+    await emit({ event: "fullscreen", window: 7, on: true });
+    await emit({ event: "fullscreen", window: 7, on: false });
+    await settle();
+    expect(frames().at(-1)).toEqual(["frame", { window: 7, ...USABLE }]);
+  });
+
+  test("one as big that did not ask is still shrunk to fit", async () => {
+    const { frames } = await opened(false);
+    expect(frames()).toEqual([["frame", { window: 7, ...USABLE }]]);
+  });
+});
+
 describe("a slow app: the size asked for counts until it is drawn", () => {
   const lagging = () => started(files(), undefined, true);
   const centered = rect(423, 147, 800, 600);

@@ -104,7 +104,8 @@ function frameAfterFullscreen(context: ArrangeContext, id: number): { frame: Rec
 export async function fullscreenWindow(context: ArrangeContext, id: number, on: boolean): Promise<boolean> {
   const window = (await context.compositor.windows()).find((candidate) => candidate.id === id);
   if (!window || window.state !== "normal" || (window.fullscreen ?? false) === on) return false;
-  const before = on ? configuredFrame(window) : null;
+  // One that opened full screen goes back to the frame it was placed by (placing.ts).
+  const before = on ? (context.beforeFullscreen.get(id) ?? configuredFrame(window)) : null;
   if (before) context.beforeFullscreen.set(id, before);
   // Leaving: the frame it goes back to is asked for at once, so nothing
   // meanwhile takes the full-screen size for its own.
