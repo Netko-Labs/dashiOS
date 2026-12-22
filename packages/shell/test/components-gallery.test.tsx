@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { paletteFor } from "@dashi/ui";
+import { paletteFor } from "@dashios/ui";
 import { type NativeEvent, type NativeRoot, type NativeTransport, render } from "@mirinjs/metal";
 import { galleryMenus } from "../apps/components/lib/menus.ts";
 import { columnsFor, PAGES, stepPage } from "../apps/components/lib/pages.ts";
@@ -11,7 +11,7 @@ import { enabledIds } from "../apps/kit/index.ts";
 import { dockDefaults, resolvePinned } from "../src/shared/apps/index.ts";
 import { settle } from "./support/time.ts";
 
-// The @dashi/ui gallery on a stand-in for the Metal host: every page draws, in both modes, and the keys and the mode control work.
+// The @dashios/ui gallery on a stand-in for the Metal host: every page draws, in both modes, and the keys and the mode control work.
 let dir = "";
 let runtime: string | undefined;
 beforeAll(() => {

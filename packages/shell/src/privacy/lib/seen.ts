@@ -10,7 +10,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 
 export function seenPath(env: Record<string, string | undefined> = process.env): string {
   return join(env.XDG_STATE_HOME || join(homedir(), ".local/state"), "dashi", "privacy", "seen.json");

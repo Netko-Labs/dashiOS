@@ -136,10 +136,16 @@ export const YOU_ROWS = [
     id: "agents/model-typed",
     title: "When you type",
     name: "The model in the launcher",
-    keywords: ["model", "opus", "sonnet", "haiku", "launcher"],
+    keywords: ["model", "opus", "sonnet", "haiku", "launcher", "fireworks", "nexus", "deepseek"],
     kind: "choice",
   },
-  { id: "agents/model-spoken", title: "When you speak", name: "The model by voice", keywords: ["model", "voice", "fast model", "speak"], kind: "choice" },
+  {
+    id: "agents/model-spoken",
+    title: "When you speak",
+    name: "The model by voice",
+    keywords: ["model", "voice", "fast model", "speak", "fireworks", "nexus", "deepseek"],
+    kind: "choice",
+  },
   {
     id: "agents/read-typed",
     title: "Read typed answers aloud",

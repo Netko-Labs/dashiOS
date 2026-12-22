@@ -11,7 +11,7 @@
  *  - the guards' and Settings' rows: heat, an hourglass, a timer, a monitor.
  */
 
-import { BOWL, BOWL_STEAM } from "@dashi/ui";
+import { BOWL, BOWL_STEAM } from "@dashios/ui";
 
 const svg = (body: string): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">${body}</svg>`;
 const line = (d: string): string => `<path d="${d}" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`;

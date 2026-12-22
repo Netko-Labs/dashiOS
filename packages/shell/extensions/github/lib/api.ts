@@ -4,7 +4,7 @@
  * permission); links open on github.com in the browser, by the shell.
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 
 export interface PullRequest {
   number: number;

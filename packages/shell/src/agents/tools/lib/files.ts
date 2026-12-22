@@ -7,7 +7,7 @@
  * moving, copying and renaming are file-text.ts's; nothing deletes for good.
  */
 
-import { bool, optional } from "@dashi/shape";
+import { bool, optional } from "@dashios/schema";
 import { DEFAULT_LIMIT, MAX_LIMIT } from "../../../shared/files/index.ts";
 import type { ToolDef } from "../define.ts";
 import { arg, custom, tool, wholeArg } from "./args.ts";

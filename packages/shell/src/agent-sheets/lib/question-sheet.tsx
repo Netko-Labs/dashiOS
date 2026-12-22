@@ -8,7 +8,7 @@
  * frame (UI-5) with the agents' shiso tile; the field takes Enter and Esc.
  */
 
-import { AlertSheet, TextField, TYPE, useColors } from "@dashi/ui";
+import { AlertSheet, TextField, TYPE, useColors } from "@dashios/ui";
 import { Text } from "@mirinjs/metal";
 import { useState } from "react";
 import type { PersonAsk } from "../../agents/index.ts";

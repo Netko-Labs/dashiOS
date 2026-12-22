@@ -3,7 +3,7 @@
  * icon, or its name's first letter on a colour of its own (CO-16).
  */
 
-import { ON_COLOUR, pill, TYPE, toneFor, toneOf, useControlColors, useDark, WEIGHT } from "@dashi/ui";
+import { ON_COLOUR, pill, TYPE, toneFor, toneOf, useControlColors, useDark, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { AppIcon } from "../../../shared/apps/index.ts";
 import { PAGE } from "../row.tsx";

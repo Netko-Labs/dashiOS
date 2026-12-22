@@ -10,7 +10,7 @@
  * Revoked, and so does the agent's card: nothing moves under the pointer.
  */
 
-import { Chip, SPACE } from "@dashi/ui";
+import { Chip, SPACE } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ago, type HistoryEntry } from "../../../agents/ask/history.ts";

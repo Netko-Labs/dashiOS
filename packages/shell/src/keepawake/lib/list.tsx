@@ -8,7 +8,7 @@
  * keys, the page from Control Center's.
  */
 
-import { MENU, MenuLine, SPACE, Switch, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { MENU, MenuLine, SPACE, Switch, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { batteryGlyph } from "../../glyphs.ts";

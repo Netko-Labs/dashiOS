@@ -5,7 +5,7 @@
  * from a link, shown, never obeyed.
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 import type { ActionDef, Args } from "../../actions/index.ts";
 
 /** The longest a shown value is, in characters. */

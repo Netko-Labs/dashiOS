@@ -6,7 +6,7 @@
  * null and the clock takes mauve's hue. Read once per wallpaper, mode and screen size (lock/lib/colours.ts).
  */
 
-import { LOCK_SCREEN } from "@dashi/ui";
+import { LOCK_SCREEN } from "@dashios/ui";
 import type { WallpaperStill } from "../../wallpaper/index.ts";
 
 /** Packed RGB of `source` at `width` × `height`, or null. */

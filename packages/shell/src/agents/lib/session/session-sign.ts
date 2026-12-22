@@ -8,7 +8,7 @@
  * waits.
  */
 
-import { MOTION } from "@dashi/ui";
+import { MOTION } from "@dashios/ui";
 import { realTimers, type Timers } from "../../../shared/time/index.ts";
 
 /** The few frames the shell's hosts take to draw a change (React's commit, the host's patch, a frame, the compositor's). */

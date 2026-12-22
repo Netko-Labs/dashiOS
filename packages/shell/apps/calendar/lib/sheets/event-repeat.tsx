@@ -4,7 +4,7 @@
  * custom rule, which the form cannot change, shows none of it).
  */
 
-import { Checkbox, Choices, SPACE } from "@dashi/ui";
+import { Checkbox, Choices, SPACE } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { type ClockPrefs, weekdayNames } from "../../../../src/shared/time/index.ts";
 import { type Draft, type EndsChoice, type MonthlyBy, nthOf } from "../draft.ts";

@@ -8,7 +8,7 @@
  * which alone updates it.
  */
 
-import { type CatalogIndex, type IndexApplet, type InstallRecord, isPulled } from "@dashi/applet";
+import { type CatalogIndex, type IndexApplet, type InstallRecord, isPulled } from "@dashios/sdk";
 import { allowedFor, type CatalogRef, type CatalogSource } from "./catalogs.ts";
 
 /** An applet in the store: the index's entry and the catalog it came from. */

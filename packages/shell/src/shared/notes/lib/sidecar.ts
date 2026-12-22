@@ -8,7 +8,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { lenientList, literal, maybe, num, obj, record, refine, str, unknown } from "@dashi/shape";
+import { lenientList, literal, maybe, num, obj, record, refine, str, unknown } from "@dashios/schema";
 import { writeAtomic } from "../../fs/index.ts";
 import type { NoteOrder, Orders } from "../types.ts";
 

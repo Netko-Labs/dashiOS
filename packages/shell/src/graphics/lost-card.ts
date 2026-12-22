@@ -21,7 +21,7 @@
 
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 import { watchLines } from "../system/watch.ts";
 
 export interface KernelLine {

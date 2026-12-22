@@ -1,7 +1,7 @@
 // Text size reaches Notes (TY-3, D1253): the body, its headings and a code block's label are laid out at the person's
 // size, the field's runs and the page drawn under them alike, so what the page draws stays under its words.
 import { expect, test } from "bun:test";
-import { lightColors, TYPE, typeAt } from "@dashi/ui";
+import { lightColors, TYPE, typeAt } from "@dashios/ui";
 import { lookOf } from "../apps/notes/lib/look.ts";
 import { project } from "../apps/notes/lib/project.ts";
 import { bodySize, headingSize, titleSize } from "../apps/notes/lib/sizes.ts";

@@ -5,7 +5,7 @@
  * plain words, with the tool's own text behind Details.
  */
 
-import { AlertSheet, Checkbox, ConfirmSheet, MoreButton, SPACE, TYPE, useColors, WARNING, WEIGHT } from "@dashi/ui";
+import { AlertSheet, Checkbox, ConfirmSheet, MoreButton, SPACE, TYPE, useColors, WARNING, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import type { CatalogEntry, InstalledApp, Offer } from "../../../src/shared/software/index.ts";

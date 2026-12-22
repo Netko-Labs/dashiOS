@@ -15,7 +15,7 @@
  * glyph, an SVG inline (GTK 4 reads `data:` URLs).
  */
 
-import { WINDOW_LIGHTS, type WindowLights } from "@dashi/ui";
+import { WINDOW_LIGHTS, type WindowLights } from "@dashios/ui";
 import { CONTROLS, type Control, colorOf, glyphSvg, growth, SHAPES } from "./gtk-shapes.ts";
 
 /** A button's box around its shape: 14 wide, so centres fall 20 apart with the padding. */

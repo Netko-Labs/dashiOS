@@ -11,7 +11,7 @@
  * back beside them. Pure.
  */
 
-import { CLEAR, type Palette, WEIGHT } from "@dashi/ui";
+import { CLEAR, type Palette, WEIGHT } from "@dashios/ui";
 import type { TextRun } from "@mirinjs/metal";
 import type { Selection } from "./format.ts";
 import type { Span } from "./markup.ts";

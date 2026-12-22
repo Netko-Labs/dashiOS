@@ -10,7 +10,7 @@
  * key by key.
  */
 
-import type { AccentName } from "@dashi/ui";
+import type { AccentName } from "@dashios/ui";
 import {
   type AppLook,
   accentFill,

@@ -16,7 +16,7 @@
 
 import { existsSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { FILE_ICONS, type FileIconColors, ON_COLOUR, toneOf } from "@dashi/ui";
+import { FILE_ICONS, type FileIconColors, ON_COLOUR, toneOf } from "@dashios/ui";
 import { type Category, cacheHome, categoryOf, INODE_DIRECTORY } from "../../files/index.ts";
 import { sidebarGlyph } from "../glyphs.ts";
 import type { GlyphName } from "../location.ts";
@@ -29,14 +29,14 @@ export type PageMark = "pdf" | "sheet";
 
 export type IconKind = { folder: true; emblem?: Emblem } | { folder: false; category: Exclude<Category, "folder">; mark?: PageMark };
 
-/** Colors for one appearance (@dashi/ui FILE_ICONS). */
+/** Colors for one appearance (@dashios/ui FILE_ICONS). */
 export type IconInk = FileIconColors;
 
 export const LIGHT_INK: IconInk = FILE_ICONS.light;
 
 export const DARK_INK: IconInk = FILE_ICONS.dark;
 
-/** The 16-unit glyphs drawn on a page, stroked in the category's colour (@dashi/ui FILE_COLOURS, by mode: `glyphs`). */
+/** The 16-unit glyphs drawn on a page, stroked in the category's colour (@dashios/ui FILE_COLOURS, by mode: `glyphs`). */
 const PAGE_GLYPHS: Readonly<Record<Exclude<Category, "folder" | "other">, string>> = {
   image: '<rect x="2" y="3" width="12" height="10" rx="1.6"/><circle cx="5.6" cy="6.2" r="1.1"/><path d="M2.6 11.6l3.6-3.4 2.6 2.4 2-1.8 2.6 2.4"/>',
   audio: '<path d="M6.2 11.6V3.6l6.4-1.4v8"/><circle cx="4.6" cy="11.8" r="1.8"/><circle cx="11" cy="10.4" r="1.8"/>',

@@ -5,7 +5,7 @@
  * failure is still taken back by Undo.
  */
 
-import type { UndoStack } from "@dashi/ui";
+import type { UndoStack } from "@dashios/ui";
 import type { CalEvent, CalendarStore } from "../../../src/shared/calendar/index.ts";
 import type { EditResult, Scope } from "./edits.ts";
 import { type EventChange, eventStep } from "./history.ts";

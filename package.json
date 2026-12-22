@@ -7,23 +7,22 @@
   "scripts": {
     "fmt-lint": "biome check .",
     "fmt-lint:fix": "biome check --fix .",
-    "typecheck": "tsc --noEmit -p packages/shape && tsc --noEmit -p packages/dashi-ui && tsc --noEmit -p packages/applet && tsc --noEmit -p packages/greeter && tsc --noEmit -p packages/shell && tsc --noEmit -p packages/shell/browser-extension && tsc --noEmit -p scripts",
-    "test": "bun test packages/shape packages/dashi-ui packages/applet packages/greeter packages/shell ./scripts",
+    "typecheck": "tsc --noEmit -p packages/schema && tsc --noEmit -p packages/ui && tsc --noEmit -p packages/sdk && tsc --noEmit -p packages/greeter && tsc --noEmit -p packages/shell && tsc --noEmit -p packages/shell/browser-extension && tsc --noEmit -p scripts",
+    "test": "bun test packages/schema packages/ui packages/sdk packages/greeter packages/shell ./scripts",
+    "bench:flash": "bun scripts/bench-flash.ts",
+    "site": "bun scripts/site.ts",
     "shell": "bun run --cwd packages/shell start",
     "check": "bun scripts/check.ts",
     "check:fast": "bun scripts/check.ts --fast"
   },
   "devDependencies": {
     "@biomejs/biome": "2.2.4",
-    "@dashi/ui": "workspace:*",
-    "@mirinjs/metal": "file:../mirin/packages/mirin-metal",
+    "@dashios/ui": "0.10.1-next.1",
+    "@mirinjs/metal": "0.1.0-alpha.2",
     "@types/bun": "^1.5.0",
     "@types/react": "^19.2.0",
     "react": "^19.2.0",
     "typescript": "^5.9.0"
   },
-  "packageManager": "bun@1.5.0",
-  "overrides": {
-    "@mirinjs/metal": "file:../mirin/packages/mirin-metal"
-  }
+  "packageManager": "bun@1.5.0"
 }

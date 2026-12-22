@@ -16,7 +16,7 @@
  * show comes back by itself.
  */
 
-import { useDark } from "@dashi/ui";
+import { useDark } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useCallback, useState, useSyncExternalStore } from "react";
 import { DeviceStore, useDevices } from "../../../control-center/devices.ts";

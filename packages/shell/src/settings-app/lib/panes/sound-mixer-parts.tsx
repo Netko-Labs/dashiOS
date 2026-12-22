@@ -7,7 +7,7 @@
  * volume", "Mute Helium", "Play Helium on").
  */
 
-import { InkSlider, MoreButton, PopUpButton, type PopUpOption, pill, SPACE, TYPE, useControlColors, WEIGHT } from "@dashi/ui";
+import { InkSlider, MoreButton, PopUpButton, type PopUpOption, pill, SPACE, TYPE, useControlColors, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import { type MixerOutput, Mute, type StreamMeters, type StreamSound, useMeterLevel } from "../../../sound/index.ts";

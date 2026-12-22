@@ -6,7 +6,7 @@
  * centred on a surface of its own, so regular glass (UI-5, D810).
  */
 
-import { Button, CLEAR, RADIUS, Sheet, SPACE, TYPE, useColors, useDark, useTitleFace } from "@dashi/ui";
+import { Button, CLEAR, RADIUS, Sheet, SPACE, TYPE, useColors, useDark, useTitleFace } from "@dashios/ui";
 import { Image, Text, View } from "@mirinjs/metal";
 import { AppIcon, iconPath } from "../../shared/apps/index.ts";
 

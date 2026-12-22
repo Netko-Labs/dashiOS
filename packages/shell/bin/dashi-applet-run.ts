@@ -18,7 +18,7 @@
 
 import { existsSync, mkdirSync, readFileSync, rmSync, watch } from "node:fs";
 import { basename, dirname } from "node:path";
-import { list, maybe, nullable, obj, optional, str } from "@dashi/shape";
+import { list, maybe, nullable, obj, optional, str } from "@dashios/schema";
 import { startNetProxy } from "../src/applets/net-proxy.ts";
 
 interface Plan {

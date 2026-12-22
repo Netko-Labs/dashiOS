@@ -7,7 +7,7 @@
  * tooltip (chrome.ts).
  */
 
-import { GlyphButton, RADIUS, SidebarItem, SidebarSection, SPACE, useColors } from "@dashi/ui";
+import { GlyphButton, RADIUS, SidebarItem, SidebarSection, SPACE, useColors } from "@dashios/ui";
 import { ScrollView, View } from "@mirinjs/metal";
 import { isInside } from "../files/index.ts";
 import { useFiles, useFilesState } from "./context.ts";

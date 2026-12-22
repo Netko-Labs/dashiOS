@@ -4,7 +4,7 @@
  * input method and X11 scaling, all applied from settings.json.
  */
 
-import { DEFAULT_TEXT_SIZE, toolbarHeight } from "@dashi/ui";
+import { DEFAULT_TEXT_SIZE, toolbarHeight } from "@dashios/ui";
 import { AccentSync, type AppearanceDeps, CaretSync, ChromeStyle, CornerFeed, sessionDeps, WindowStyleSync } from "../appearance/index.ts";
 import type { Compositor } from "../compositor/index.ts";
 import type { DockPrefs } from "../dock/index.ts";
@@ -133,7 +133,7 @@ function makeLook(compositor: Compositor | null, services: Services): Applied {
   const appearanceDeps = sessionDeps();
   // The pointer's size: the compositor's, GTK's, and X11's (pointer.ts).
   const pointer = compositor ? new PointerSync({ compositor, gate: appearanceDeps.gate, has: appearanceDeps.has, run: appearanceDeps.run }) : null;
-  // Text size: the shell's surfaces (through @dashi/ui) and GTK's (text-size.ts).
+  // Text size: the shell's surfaces (through @dashios/ui) and GTK's (text-size.ts).
   const textSize = new TextSize(compositor ? { gate: appearanceDeps.gate, has: appearanceDeps.has, run: appearanceDeps.run } : null).connect();
   // The input method the person picked, run as the shell's own child (input-method.ts); only in a real
   // session, where the shell may change what apps read: a nested run would replace the host's.

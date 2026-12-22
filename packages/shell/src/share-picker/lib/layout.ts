@@ -6,7 +6,7 @@
  * `screen`, `window-thumbnails`); the panel draws their frames and names.
  */
 
-import { SPACE } from "@dashi/ui";
+import { SPACE } from "@dashios/ui";
 import type { Rect } from "../../layout.ts";
 
 export const PICKER = {

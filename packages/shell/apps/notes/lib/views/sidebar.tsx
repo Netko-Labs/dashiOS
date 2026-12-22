@@ -7,7 +7,7 @@
  * the sidebar's empty space has its own menu (the window's, D1796).
  */
 
-import { SidebarItem, SidebarSection } from "@dashi/ui";
+import { SidebarItem, SidebarSection } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { DEFAULT_FOLDER_NAME } from "../../../../src/shared/notes/index.ts";
 import { FOLDER, FOLDER_PLUS, NOTES, TRASH } from "../glyphs.ts";

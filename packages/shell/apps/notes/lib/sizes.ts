@@ -4,7 +4,7 @@
  * and the page drawn under it (page-under.tsx) are laid out alike.
  */
 
-import { TYPE, typeAt } from "@dashi/ui";
+import { TYPE, typeAt } from "@dashios/ui";
 
 export const BODY_SIZE = TYPE.body.size;
 export const TITLE_SIZE = TYPE.title.size;

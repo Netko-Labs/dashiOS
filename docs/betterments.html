@@ -204,7 +204,7 @@
     <h1>A launcher that beats Raycast</h1>
     <p class="lede">Tap ❖ today and you get a box that finds app names. Dashi owns the compositor, every window, every app's menus, every setting, the vault and an agent stack with typed tools, and the launcher uses none of it. This page is the plan to change that: not a copy of Raycast, but the launcher only an OS can build.</p>
 
-    <div class="callout open"><div>◆</div><p>Nothing here is <span class="pill done">picked</span> yet. Cards outlined in green are the recommendation; "Today" marks what Dashi does now. On 2026-11-05 five reviewers each roasted the launcher from one point of view, with the code (<code>release/0.4.0</code> at <code>7e49821</code>) and VM screenshots (light mode, 1646 × 937): a <b>keyboard-first power user</b>, a <b>visual and interaction designer</b>, a <b>platform and extension architect</b>, an <b>AI and agent-native product designer</b>, and a <b>newcomer, accessibility and copy</b> reviewer. Their reports are in <a href="launcher-roast/power-user.md"><code>docs/launcher-roast/</code></a>; every finding cites <code>path:line</code> under <code>packages/shell/src/</code> unless it says otherwise. Picks to make are at <a href="#what-i-need-from-you">the end</a>.</p></div>
+    <div class="callout open"><div>◆</div><p>Nothing here is <span class="pill done">picked</span> yet. Cards outlined in green are the recommendation; "Today" marks what Dashi does now. On 2026-11-05 five reviewers each roasted the launcher from one point of view, with the code (<code>release/0.4.0</code> at <code>7e49821</code>) and VM screenshots (light mode, 1646 × 937): a <b>keyboard-first power user</b>, a <b>visual and interaction designer</b>, a <b>platform and extension architect</b>, an <b>AI and agent-native product designer</b>, and a <b>newcomer, accessibility and copy</b> reviewer. Their reports are in <a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/launcher-roast/power-user.md">the archived launcher reviews</a>; every finding cites <code>path:line</code> under <code>packages/shell/src/</code> unless it says otherwise. Picks to make are at <a href="#what-i-need-from-you">the end</a>.</p></div>
     <div class="callout"><div>✓</div><p>In 0.4.0 all three waves are <span class="pill done">Done</span> (merges <code>2b92235</code>, <code>b47c0ba</code>, <code>1edf28f</code>, <code>23ec63c</code>, <code>fc27ed9</code>, then fixes up to <code>1f59d0b</code>). What was left out is marked <span class="pill wip">Deferred</span>.</p></div>
 
     <h2 class="notoc">What's here</h2>
@@ -229,27 +229,27 @@
     <p>Each reviewer wrote a roast, a findings table, where Raycast wins, betterments with sizes, one big move and mockup notes. The best lines first; the merged findings after.</p>
     <div class="voices">
       <div class="voice">
-        <h4>Keyboard-first power user <small>15 findings</small><a href="launcher-roast/power-user.md">power-user.md</a></h4>
+        <h4>Keyboard-first power user <small>15 findings</small><a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/launcher-roast/power-user.md">power-user.md</a></h4>
         <p class="roast">"I typed 'set' for Settings, the thing I open ten times a day, and got the Setup Assistant, which I ran once in my life."</p>
         <p class="roast">"Today the launcher only opens things. It doesn't do anything to them."</p>
       </div>
       <div class="voice">
-        <h4>Visual and interaction design <small>15 findings</small><a href="launcher-roast/visual.md">visual.md</a></h4>
+        <h4>Visual and interaction design <small>15 findings</small><a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/launcher-roast/visual.md">visual.md</a></h4>
         <p class="roast">"Settings has twenty hand-drawn pane glyphs, and the launcher stamps the same gray gear on every one of them."</p>
         <p class="roast">"The loudest thing on screen is the selection. It is loud and still fails contrast."</p>
       </div>
       <div class="voice">
-        <h4>Platform and extension architect <small>14 findings</small><a href="launcher-roast/platform.md">platform.md</a></h4>
+        <h4>Platform and extension architect <small>14 findings</small><a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/launcher-roast/platform.md">platform.md</a></h4>
         <p class="roast">"Dashi has four registries of things you can do, and none of them knows about the others. An agent can turn on Dark Mode through <code>set_setting</code>. You can't, from the launcher."</p>
         <p class="roast">"The shell already holds the menus of every running app. The launcher shows none of them."</p>
       </div>
       <div class="voice">
-        <h4>AI and agent-native product design <small>15 findings</small><a href="launcher-roast/agents.md">agents.md</a></h4>
+        <h4>AI and agent-native product design <small>15 findings</small><a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/launcher-roast/agents.md">agents.md</a></h4>
         <p class="roast">"The OS can switch Wi-Fi for Claude. It can't do it when you type 'wifi off'."</p>
         <p class="roast">"The best thing about the launcher: no model sits between 'ter' and Terminal. Keep that while adding everything above."</p>
       </div>
       <div class="voice">
-        <h4>Newcomer, accessibility and copy <small>15 findings</small><a href="launcher-roast/newcomer.md">newcomer.md</a></h4>
+        <h4>Newcomer, accessibility and copy <small>15 findings</small><a href="https://github.com/Netko-Labs/dashiOS/blob/480c79016ce905938e5edc3ad66f1bc001ab8e41/docs/launcher-roast/newcomer.md">newcomer.md</a></h4>
         <p class="roast">"The launcher is a search box nobody tells you about."</p>
         <p class="roast">"A Windows switcher presses ❖ and gets a text field and no Start menu. Orca hears nothing."</p>
       </div>
@@ -263,13 +263,13 @@
       <tr><td>2</td><td><span class="sev p1">P1</span></td><td><b>The math answer can't be used.</b> "= 4" isn't counted in the rows, can't be selected or copied, and Enter does nothing when it is the only row. "2+2" also starts a file search.</td><td><code>launcher.tsx:67-68</code>, <code>:114-118</code>; <code>math.png</code></td><td class="by">all five</td></tr>
       <tr><td>3</td><td><span class="sev p1">P1</span></td><td><b>No results is nothing at all.</b> The list disappears and the panel collapses to the field; no "nothing called…", no way forward.</td><td><code>launcher.tsx:112</code></td><td class="by">VI AG NC</td></tr>
       <tr><td>4</td><td><span class="sev p1">P1</span></td><td><b>One gear for every Settings pane.</b> Every pane entry gets <code>iconPath("settings")</code>, though Settings' sidebar has a glyph per pane; six of seven rows in <code>set.png</code> look the same, and nothing says "Settings pane".</td><td><code>settings-app/search.ts:33-35</code>; <code>settings-app/panes.ts:47-66</code>; <code>set.png</code></td><td class="by">VI PL NC AG</td></tr>
-      <tr><td>5</td><td><span class="sev p1">P1</span></td><td><b>The selection fill fails contrast.</b> White on kombu <code>#3E8A72</code> is 4.13:1, under CO-6's 4.5; the folder name on a selected row (<code>#ffffffb3</code>) is about 2.9:1. The hex is inline, with no token.</td><td><code>launcher.tsx:135</code>, <code>:140</code>, <code>:162</code>, <code>:168</code>, <code>:171</code>; <code>dashi-ui/src/theme/palette.ts:67,102</code></td><td class="by">VI NC</td></tr>
+      <tr><td>5</td><td><span class="sev p1">P1</span></td><td><b>The selection fill fails contrast.</b> White on kombu <code>#3E8A72</code> is 4.13:1, under CO-6's 4.5; the folder name on a selected row (<code>#ffffffb3</code>) is about 2.9:1. The hex is inline, with no token.</td><td><code>launcher.tsx:135</code>, <code>:140</code>, <code>:162</code>, <code>:168</code>, <code>:171</code>; <code>ui/src/theme/palette.ts:67,102</code></td><td class="by">VI NC</td></tr>
       <tr><td>6</td><td><span class="sev p1">P1</span></td><td><b>Every ❖ tap re-reads every <code>.desktop</code> file</b> and probes up to seven icon sizes per root, synchronously, on the shell's loop, before the panel draws; <code>recents.json</code> too. A second open inside 1.5 s can land on a cold Metal host (inferred).</td><td><code>main.tsx:760</code>; <code>entries.ts:141-157</code>, <code>:222-245</code>; <code>warm-host.ts:14</code></td><td class="by">PU PL AG</td></tr>
       <tr><td>7</td><td><span class="sev p1">P1</span></td><td><b>Ranking is six fixed tiers with alphabetical ties, and it never learns.</b> No fuzzy, acronym or typo matching; "set" puts Setup Assistant above System Settings; "settings" returns seven panes and no System Settings; "ter" finds Battery &amp; Power. Recents are 12 ids, shown only with an empty field.</td><td><code>entries.ts:254-273</code>, <code>:186</code>, <code>:215</code>; <code>settings-app/search.ts:39</code>; <code>recents.ts:16-17</code>; <code>set.png</code>, <code>ter.png</code></td><td class="by">PU VI NC</td></tr>
       <tr><td>8</td><td><span class="sev p0">P0</span></td><td><b>Four registries that don't know each other</b>: launcher entries, keymap <code>bind</code> names, menu actions and agent tools. Nothing outside the shell can add a row; <code>registerShellEntry</code> can only open something.</td><td><code>launcher.tsx:29-45</code>; <code>apps.ts:167</code>; <code>shortcuts.ts:66-84</code>; <code>menus/model.ts:33-62</code>; <code>agents/tools/registry.ts:48-64</code></td><td class="by">PL</td></tr>
       <tr><td>9</td><td><span class="sev p0">P0</span></td><td><b>Nouns, no verbs; a sentence goes nowhere.</b> "wif" offers the Network pane, not Wi-Fi; "dark mode" opens Appearance though <code>set_setting dark_mode</code> exists, parsed and checked, for agents. "turn on dark mode" matches nothing and Enter does nothing.</td><td><code>settings-app/search.ts:12,25</code>; <code>agents/tools/settings.ts:23-61</code>; <code>launcher.tsx:69-74</code>; <code>wifi.png</code></td><td class="by">AG PL PU NC</td></tr>
       <tr><td>10</td><td><span class="sev p1">P1</span></td><td><b>Enter is the only verb, and launching never switches.</b> No action list, no modifiers; <code>launch()</code> always spawns, so "files" ↩ with Files open asks for another instance. Windows are findable only in ❖Tab.</td><td><code>launcher.tsx:104-108</code>; <code>apps.ts:269-292</code>; <code>switcher/model.ts:54</code></td><td class="by">PU PL</td></tr>
-      <tr><td>11</td><td><span class="sev p1">P1</span></td><td><b>Menus, Desktop Actions and applets are left out.</b> <code>AppMenuStore</code> holds every process's menus and agents use them; <code>[Desktop Action]</code> groups are dropped by the parser; an applet manifest has no <code>commands</code>.</td><td><code>app-menus/store.ts:24-31</code>; <code>entries.ts:43</code>; <code>packages/applet/src/manifest.ts:35-56</code></td><td class="by">PL PU</td></tr>
+      <tr><td>11</td><td><span class="sev p1">P1</span></td><td><b>Menus, Desktop Actions and applets are left out.</b> <code>AppMenuStore</code> holds every process's menus and agents use them; <code>[Desktop Action]</code> groups are dropped by the parser; an applet manifest has no <code>commands</code>.</td><td><code>app-menus/store.ts:24-31</code>; <code>entries.ts:43</code>; <code>packages/sdk/src/manifest.ts:35-56</code></td><td class="by">PL PU</td></tr>
       <tr><td>12</td><td><span class="sev p1">P1</span></td><td><b>Nothing teaches it, and day one is a bare pill.</b> Setup Assistant never mentions ❖; the Dashi menu has no Search; ❖Space is only on the hold-❖ sheet. With no history the list doesn't render.</td><td><code>setup/pages/done.tsx:26-63</code>; <code>menus/model.ts:98-111</code>; <code>keymap.ts:62-64</code>; <code>launcher.tsx:112</code>; <code>empty.png</code></td><td class="by">NC VI</td></tr>
       <tr><td>13</td><td><span class="sev p0">P0</span></td><td><b>Screen readers get nothing</b>: no roles, no names, the selection is never announced. Text sizes are fixed (22/20/15/12/11) in a fixed 620 × 440 surface, and there is no text-size setting.</td><td><code>docs/design.html</code> UI-3; <code>launcher.tsx:93-178</code>; <code>main.tsx:763-764</code></td><td class="by">NC</td></tr>
       <tr><td>14</td><td><span class="sev p1">P1</span></td><td><b>English only, and literal.</b> <code>Name[de]</code> and <code>Keywords[xx]</code> are skipped on purpose; no accent folding ("ecran" misses "Écran"), no typo tolerance ("fierfox"), no match inside multi-word keywords.</td><td><code>entries.ts:33-50</code>, <code>:254-264</code></td><td class="by">NC</td></tr>
@@ -627,7 +627,7 @@
           <ul class="pc"><li class="y">Room for detail</li><li class="n">Twice as wide, every time</li><li class="n">Another launcher's layout</li></ul></div>
       </div>
     </div>
-    <p class="verdict"><b>Recommendation: B, with C as what Enter does.</b> <small>Done in 0.4.0 (<code>63628c2</code>, <code>ab303c6</code>, <code>3e18771</code>).</small> Space acts in the row; Enter goes to the place, at the exact row. The controls are <code>@dashi/ui</code>'s (Switch moves out of <code>wifi/switch.tsx</code>) and read the same stores as Control Center, so the two never disagree. Not D: it doubles the panel's width for detail that fits on one line.</p>
+    <p class="verdict"><b>Recommendation: B, with C as what Enter does.</b> <small>Done in 0.4.0 (<code>63628c2</code>, <code>ab303c6</code>, <code>3e18771</code>).</small> Space acts in the row; Enter goes to the place, at the exact row. The controls are <code>@dashios/ui</code>'s (Switch moves out of <code>wifi/switch.tsx</code>) and read the same stores as Control Center, so the two never disagree. Not D: it doubles the panel's width for detail that fits on one line.</p>
 
     <h3>Answers and windows</h3>
     <div class="props">
@@ -899,7 +899,7 @@
           <ul class="pc"><li class="y">Calm</li><li class="n">Reads as keyboard focus</li><li class="n">Weak on glass</li></ul></div>
       </div>
     </div>
-    <p class="verdict"><b>Recommendation: B</b>, as <code>selectionWash</code> and <code>onSelection</code> tokens in <code>@dashi/ui</code>'s palette, with the inline hex gone (CO-5). If the full fill is wanted for other lists, C's token is the fallback everywhere a slab stays. <small>Done in 0.4.0 (<code>1c3308e</code>; every list since <code>653d8aa</code>).</small></p>
+    <p class="verdict"><b>Recommendation: B</b>, as <code>selectionWash</code> and <code>onSelection</code> tokens in <code>@dashios/ui</code>'s palette, with the inline hex gone (CO-5). If the full fill is wanted for other lists, C's token is the fallback everywhere a slab stays. <small>Done in 0.4.0 (<code>1c3308e</code>; every list since <code>653d8aa</code>).</small></p>
 
     <h3>Rows that say what they are</h3>
     <div class="props">

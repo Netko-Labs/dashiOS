@@ -1,6 +1,6 @@
 /** The sidebar's measures (docs/design.html, "Settings") and the two sums the window's layout needs from them. */
 
-import { SPACE } from "@dashi/ui";
+import { SPACE } from "@dashios/ui";
 import type { Bounds } from "@mirinjs/metal";
 
 /** The sidebar's measures (docs/design.html, "Settings"). */

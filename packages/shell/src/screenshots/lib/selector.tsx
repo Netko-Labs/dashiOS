@@ -8,7 +8,7 @@
  * are select-state.ts's; this draws them.
  */
 
-import { CAPTURE_AREA, HIT_AREA, KeySink } from "@dashi/ui";
+import { CAPTURE_AREA, HIT_AREA, KeySink } from "@dashios/ui";
 import { type Bounds, View } from "@mirinjs/metal";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Area, Point } from "./geometry.ts";

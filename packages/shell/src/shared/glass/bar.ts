@@ -7,7 +7,7 @@
  * nothing in it is chosen or on.
  */
 
-import { withAlpha } from "@dashi/ui";
+import { withAlpha } from "@dashios/ui";
 
 /** How much of the text each neutral wash takes. */
 export const BAR_WASH = { hover: 0.08, open: 0.14, chip: 0.1, chipHover: 0.16 } as const;

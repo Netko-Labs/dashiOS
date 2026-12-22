@@ -3,11 +3,11 @@
  * content after it opens, so the size is worked out before, from the text's
  * length and what the dialog holds; `--width` and `--height` win, as in
  * Zenity. The measures here are frame.tsx's, which lays the dialog out; a
- * message is @dashi/ui's AlertWindow, which says how tall it is itself
+ * message is @dashios/ui's AlertWindow, which says how tall it is itself
  * (`alertWindowHeight`).
  */
 
-import { ALERT_WINDOW, alertWindowHeight, SPACE } from "@dashi/ui";
+import { ALERT_WINDOW, alertWindowHeight, SPACE } from "@dashios/ui";
 import { splitMessage } from "./markup.ts";
 import type { DialogSpec } from "./spec.ts";
 

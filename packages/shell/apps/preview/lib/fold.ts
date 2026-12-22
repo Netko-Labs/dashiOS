@@ -16,7 +16,7 @@
  * then does a tool fold.
  */
 
-import { SPACE, TITLE_KEEP, TYPE, titleRoom } from "@dashi/ui";
+import { SPACE, TITLE_KEEP, TYPE, titleRoom } from "@dashios/ui";
 import { fitDetail, textWidth } from "./detail.ts";
 
 /** The toolbar's labels are 12 px (toolbar.tsx). */
@@ -30,7 +30,7 @@ export const TOOLS: readonly ToolId[] = ["move", "zoom", "fit", "actual", "turn"
 /** The order they fold in, the least important first. */
 export const FOLD_ORDER: readonly ToolId[] = ["actual", "fit", "info", "turn", "zoom", "move"];
 
-/** The toolbar's measures (@dashi/ui window.tsx): a glyph button, the row's gap, a divider with its margins, the labels' least widths. */
+/** The toolbar's measures (@dashios/ui window.tsx): a glyph button, the row's gap, a divider with its margins, the labels' least widths. */
 /** A divider between groups: a hairline 18 tall, 2 each side. */
 export const DIVIDER = { width: 1, height: 18, margin: SPACE.xxs } as const;
 
@@ -98,10 +98,10 @@ export function dividerBefore(shown: readonly ToolId[], tool: ToolId): boolean {
   return previous !== undefined && GROUP[previous] !== GROUP[tool];
 }
 
-/** The title's type (@dashi/ui WindowTitle): 13 px bold. Bold runs a little wider than textWidth's estimate. */
+/** The title's type (@dashios/ui WindowTitle): 13 px bold. Bold runs a little wider than textWidth's estimate. */
 const TITLE_SIZE = TYPE.body.size;
 const BOLD = 1.06;
-/** The widest the name gets (@dashi/ui window-title.tsx TITLE_MAX), and the least it keeps before a tool folds (its TITLE_KEEP). */
+/** The widest the name gets (@dashios/ui window-title.tsx TITLE_MAX), and the least it keeps before a tool folds (its TITLE_KEEP). */
 export const TITLE_MAX = 320;
 export const TITLE_FLOOR = TITLE_KEEP;
 /** WindowTitle's room between the name's row and the tools after it. */

@@ -4,7 +4,7 @@
  * geometry (shapes.ts), turned by an SVG transform (no filter here to soften it), and a group under its clip.
  */
 
-import { paintColour } from "@dashi/ui";
+import { paintColour } from "@dashios/ui";
 import { type Grid, shapeD } from "./draw.ts";
 import { numeralPath } from "./numerals.ts";
 import type { IconShape } from "./schema.ts";

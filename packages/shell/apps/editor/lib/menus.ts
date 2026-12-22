@@ -12,7 +12,7 @@
  * ❖Q stays the shell's. Neither asks: the document saves on its own.
  */
 
-import { redoLabel, undoLabel } from "@dashi/ui";
+import { redoLabel, undoLabel } from "@dashios/ui";
 import { enabledIds, type MenuSpec } from "../../kit/index.ts";
 import { TAB_WIDTHS, type TabWidth } from "./prefs.ts";
 

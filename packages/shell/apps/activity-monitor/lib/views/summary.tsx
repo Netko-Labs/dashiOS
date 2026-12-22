@@ -12,7 +12,7 @@
  * with Text size (`at`), so a larger figure never outgrows its row.
  */
 
-import { CLEAR, RADIUS, SPACE, toneOf, useColors, useDark, useSurface, useTextScale, WEIGHT } from "@dashi/ui";
+import { CLEAR, RADIUS, SPACE, toneOf, useColors, useDark, useSurface, useTextScale, WEIGHT } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { sparkline } from "../graph.ts";
 import type { Line } from "../lines.ts";

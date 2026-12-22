@@ -81,8 +81,8 @@
  */
 
 import { existsSync, readFileSync } from "node:fs";
-import { isRecord } from "@dashi/shape";
-import { DEFAULT_TEXT_SIZE } from "@dashi/ui";
+import { isRecord } from "@dashios/schema";
+import { DEFAULT_TEXT_SIZE } from "@dashios/ui";
 import type { Compositor } from "../compositor/index.ts";
 import { resolveDock } from "../dock/settings.ts";
 import { DEFAULT_INPUT_METHOD } from "../input-method.ts";

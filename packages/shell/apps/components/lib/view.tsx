@@ -1,5 +1,5 @@
 /**
- * Components (dev.dashi.components), the @dashi/ui gallery (docs/design.html,
+ * Components (dev.dashi.components), the @dashios/ui gallery (docs/design.html,
  * UI-7): a page per control family and per token set in the sidebar, each
  * exhibit drawn in every state, in Light and Dark side by side. The window
  * itself follows Dark Mode (CO-8); the one control in its toolbar row says
@@ -7,7 +7,7 @@
  * walk the pages.
  */
 
-import { AppWindow, KeySink, Segmented, SidebarItem, SidebarSection } from "@dashi/ui";
+import { AppWindow, KeySink, Segmented, SidebarItem, SidebarSection } from "@dashios/ui";
 import { ScrollView } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import { useAppMenus } from "../../kit/index.ts";

@@ -1,6 +1,6 @@
 /** The glow is four shallow SVG masks and a few soft pools of light.
  * Only their tint and opacity change with speech. Never cache one SVG per level. */
-import { MOTION, RISTRETTO, RISTRETTO_NEUTRALS } from "@dashi/ui";
+import { MOTION, RISTRETTO, RISTRETTO_NEUTRALS } from "@dashios/ui";
 import { Svg, useHostProtocol, View } from "@mirinjs/metal";
 import { memo, useSyncExternalStore } from "react";
 import type { Cell } from "../../shared/pill/index.ts";

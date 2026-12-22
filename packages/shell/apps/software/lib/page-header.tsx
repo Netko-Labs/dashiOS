@@ -6,7 +6,7 @@
  * the right. The page's sections follow it.
  */
 
-import { SPACE, TYPE, useColors, useTitleFace } from "@dashi/ui";
+import { SPACE, TYPE, useColors, useTitleFace } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 

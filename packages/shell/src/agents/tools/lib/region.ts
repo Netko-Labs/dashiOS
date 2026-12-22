@@ -1,6 +1,6 @@
 /** Date, time, and region for agents, and the Setup Assistant. All under the "settings" permission. */
 
-import { accept, bool, optional, reject, shape } from "@dashi/shape";
+import { accept, bool, optional, reject, shape } from "@dashios/schema";
 import { isTimezoneName } from "../../../region/index.ts";
 import { PAGES } from "../../../setup/flow.ts";
 import { isFormatsLocale } from "../../../shared/locale/index.ts";

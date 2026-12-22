@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { TEXT_SIZES } from "@dashi/ui";
+import { TEXT_SIZES } from "@dashios/ui";
 import { KEYMAP } from "../src/keymap/keymap.ts";
 import { fieldAccess, rowAccess, spokenRow } from "../src/launcher/access.ts";
 import { LauncherKeys, withLauncher } from "../src/launcher/keys.ts";

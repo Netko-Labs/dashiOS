@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { paintColour } from "@dashi/ui";
+import { paintColour } from "@dashios/ui";
 import { checkDashicon } from "../src/shared/icons/checks.ts";
 import { iconFile } from "../src/shared/icons/files.ts";
 import { parseDashicon } from "../src/shared/icons/format.ts";

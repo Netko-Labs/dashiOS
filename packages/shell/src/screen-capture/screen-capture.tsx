@@ -4,7 +4,7 @@
  * it is Dashi's own recording, which shows its stop button instead.
  */
 
-import { Chip } from "@dashi/ui";
+import { Chip } from "@dashios/ui";
 import { useSyncExternalStore } from "react";
 import type { ScreenRecorder } from "../recorder/index.ts";
 import { type ScreenCaptureStore, useScreenCapture } from "./screen-capture.ts";

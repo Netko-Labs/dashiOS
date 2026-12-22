@@ -4,7 +4,7 @@
  * buttons under the form.
  */
 
-import { Button, PopUpButton, SPACE, TextArea } from "@dashi/ui";
+import { Button, PopUpButton, SPACE, TextArea } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import type { Calendar } from "../../../../src/shared/calendar/index.ts";
 import type { Draft } from "../draft.ts";

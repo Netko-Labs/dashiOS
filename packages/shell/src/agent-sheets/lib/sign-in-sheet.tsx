@@ -7,7 +7,7 @@
  * agents' shiso tile; the logins are pick rows (UI-13). A grant: only a click.
  */
 
-import { AlertSheet, PickList, PickRow } from "@dashi/ui";
+import { AlertSheet, PickList, PickRow } from "@dashios/ui";
 import { useState } from "react";
 import type { SignInAsk, SignInChoice } from "../../agents/index.ts";
 import { AGENT_GLYPH, agentSubject } from "../../consent.tsx";

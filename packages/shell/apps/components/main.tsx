@@ -1,6 +1,6 @@
 /**
  * Components (dev.dashi.components): `bun apps/components/main.tsx [host]`.
- * The @dashi/ui gallery, a developer's tool: in the launcher, not in a new
+ * The @dashios/ui gallery, a developer's tool: in the launcher, not in a new
  * Dock (src/shared/apps/list.ts). The pages are pages.ts, the exhibits exhibits/.
  */
 

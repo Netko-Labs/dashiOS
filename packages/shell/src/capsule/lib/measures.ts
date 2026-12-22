@@ -4,7 +4,7 @@
  * its 41 px being 28 points.
  */
 
-import { CAPSULE as CAPSULE_INKS, type PersonaColourId, RISTRETTO, SPACE, TYPE } from "@dashi/ui";
+import { CAPSULE as CAPSULE_INKS, type PersonaColourId, RISTRETTO, SPACE, TYPE } from "@dashios/ui";
 
 /** The one line. */
 export const CAPSULE = {

@@ -10,7 +10,7 @@
  * When the body is not being edited, every block is drawn.
  */
 
-import { EditableText, SPACE, useColors, useTextSize } from "@dashi/ui";
+import { EditableText, SPACE, useColors, useTextSize } from "@dashios/ui";
 import { type FieldMenuInfo, type TextInputHandle, View } from "@mirinjs/metal";
 import type { RefObject } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";

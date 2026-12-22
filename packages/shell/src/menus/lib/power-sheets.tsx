@@ -5,7 +5,7 @@
  * app that holds a log out while it asks its own question.
  */
 
-import { AlertSheet, Button, LOGO, Notice, RESTART, SHUT_DOWN, Sheet, SPACE, TYPE, useColors, useTitleFace } from "@dashi/ui";
+import { AlertSheet, Button, LOGO, Notice, RESTART, SHUT_DOWN, Sheet, SPACE, TYPE, useColors, useTitleFace } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { holdingCopy } from "../../closing-apps.ts";
 import { KeyCatcher } from "../../overlay.tsx";

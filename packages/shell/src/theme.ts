@@ -1,9 +1,9 @@
 /**
  * The shell's metrics: macOS proportions for the menu bar, the Dock, and the
- * taskbar. The palettes are @dashi/ui's (`useColors`).
+ * taskbar. The palettes are @dashios/ui's (`useColors`).
  */
 
-import { currentTextSize, RADIUS, SPACE, scaled } from "@dashi/ui";
+import { currentTextSize, RADIUS, SPACE, scaled } from "@dashios/ui";
 
 /** The menu bar's one row at the default text size (VS-1). */
 export const MENU_BAR_HEIGHT = 28;

@@ -5,7 +5,7 @@
  * undoes anything.
  */
 
-import { CHECK, ConfirmSheet, type RistrettoName, toneOf, useDark } from "@dashi/ui";
+import { CHECK, ConfirmSheet, type RistrettoName, toneOf, useDark } from "@dashios/ui";
 import { useState, useSyncExternalStore } from "react";
 import { CONTRAST } from "../../control-center/glyphs.ts";
 import { wifiGlyph } from "../../glyphs.ts";

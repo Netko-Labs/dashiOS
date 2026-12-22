@@ -15,7 +15,7 @@
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 import { isCharacterId, isPersonaDots, isPersonaMark, isPersonaMotion, isPersonaTalk, type PersonaTalk } from "../../shared/pill/index.ts";
 import { settingsPath } from "../../shared/settings/index.ts";
 import { type Character, DASHI, presetCharacter, type Words } from "./characters.ts";

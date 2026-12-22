@@ -7,7 +7,7 @@
  * shelf it contributes to (its manifest's `shows`, D352's `showsOf`). Themes stay hidden until the themes release (D326).
  */
 
-import { Choices, EmptyState, Loading, SPACE } from "@dashi/ui";
+import { Choices, EmptyState, Loading, SPACE } from "@dashios/ui";
 import { ScrollView, View } from "@mirinjs/metal";
 import type { StoreApplet } from "../../../src/shared/applet-store/index.ts";
 import { CATEGORIES, type CategoryId } from "../../../src/shared/software/index.ts";

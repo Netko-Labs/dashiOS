@@ -9,7 +9,7 @@
  * the person's own hands pressed it, never an agent's (`input-origin`).
  */
 
-import { RISTRETTO } from "@dashi/ui";
+import { RISTRETTO } from "@dashios/ui";
 import { personAnswered, type Turn } from "../../agents/index.ts";
 
 /**

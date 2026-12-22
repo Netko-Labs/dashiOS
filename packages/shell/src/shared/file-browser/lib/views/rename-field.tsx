@@ -6,7 +6,7 @@
  * ❖X, ❖V and ❖Z are the field's while it has the keyboard (KB-6).
  */
 
-import { EditableText } from "@dashi/ui";
+import { EditableText } from "@dashios/ui";
 import { useState } from "react";
 import { type FileItem, splitName } from "../../../files/index.ts";
 import { useFiles } from "../../context.ts";

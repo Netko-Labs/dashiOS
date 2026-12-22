@@ -5,7 +5,7 @@
  * under the window controls (`titleInset`).
  */
 
-import { EditableText, type EditableTextStyle, SPACE, useColors, useTextScale, useTextSize } from "@dashi/ui";
+import { EditableText, type EditableTextStyle, SPACE, useColors, useTextScale, useTextSize } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import type { Dispatch } from "react";
 import { type copyNumber, fitFontSize } from "./format.ts";

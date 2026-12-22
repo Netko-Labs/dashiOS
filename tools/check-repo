@@ -3,8 +3,8 @@
 #   - nothing generated is tracked (bytecode, build output, images);
 #   - CLAUDE.md and AGENTS.md are the same file but for their title line, and
 #     AGENTS.md names every hard rule (H1 to H20, H21a, H21b, H22 to H24);
-#   - every version agrees: the Rust crates, the packages, the browser
-#     extension and spin/build-rpms;
+#   - OS versions agree across the Rust crates, shell, greeter, browser
+#     extension and spin/build-rpms. Library pins agree with their manifests;
 #   - no tracked file holds a merge's conflict markers.
 # Run: tools/check-repo
 set -euo pipefail
@@ -39,7 +39,7 @@ for n in $(seq 1 20) 21a 21b 22 23 24; do
 	grep -q "\bH$n\b" AGENTS.md || fail "AGENTS.md does not name hard rule H$n"
 done
 
-# One version everywhere.
+# One version for the OS. Libraries have independent releases.
 # The first `version =` in a Cargo.toml is the package's.
 crate_version() { grep -m1 -E '^version = ' "$1" | sed -E 's/^version = "(.*)"/\1/'; }
 version=$(crate_version crates/dashi-comp/Cargo.toml)
@@ -49,9 +49,10 @@ check_version() { # FILE FOUND
 for crate in crates/*/Cargo.toml; do
 	check_version "$crate" "$(crate_version "$crate")"
 done
-for manifest in packages/*/package.json packages/shell/browser-extension/manifest.json; do
+for manifest in packages/shell/package.json packages/greeter/package.json packages/shell/browser-extension/manifest.json; do
 	check_version "$manifest" "$(jq -r .version "$manifest")"
 done
+bun scripts/check-library-versions.ts || fail "library versions or pins disagree"
 check_version spin/build-rpms "$(sed -nE 's/^version=([0-9.]+)$/\1/p' spin/build-rpms)"
 
 if [ "$failed" = 0 ]; then

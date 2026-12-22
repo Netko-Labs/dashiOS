@@ -13,7 +13,7 @@
 import { chmodSync, mkdirSync, readdirSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 
 /** Bytes one connection may send. */
 const MAX_LINE = 8192;

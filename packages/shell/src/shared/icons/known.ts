@@ -10,7 +10,7 @@
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type Infer, list, literal, nullable, num, obj, optional, refine, str } from "@dashi/shape";
+import { type Infer, list, literal, nullable, num, obj, optional, refine, str } from "@dashios/schema";
 
 /** The list as the shell ships it. */
 export const KNOWN_ICONS = fileURLToPath(new URL("../../../icons/known-icons.json", import.meta.url));

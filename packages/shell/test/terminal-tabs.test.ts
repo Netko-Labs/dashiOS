@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { MenuItem } from "@dashi/ui";
+import type { MenuItem } from "@dashios/ui";
 import { tabMenuItems } from "../apps/terminal/lib/tab-menu.ts";
 import {
   activeTab,

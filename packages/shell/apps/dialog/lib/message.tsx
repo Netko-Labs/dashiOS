@@ -5,7 +5,7 @@
  * buttons). OK and Yes exit 0, No and Esc 1.
  */
 
-import { type AlertTone, AlertWindow, glyphs } from "@dashi/ui";
+import { type AlertTone, AlertWindow, glyphs } from "@dashios/ui";
 import { type Answer, standardButtons } from "./frame.tsx";
 import { splitMessage } from "./markup.ts";
 import type { MessageKind, MessageSpec } from "./spec.ts";

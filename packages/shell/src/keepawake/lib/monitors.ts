@@ -7,7 +7,7 @@
  * development (a VM's are all "Virtual-N"), comma-separated.
  */
 
-import { isBuiltIn } from "@dashi/ui";
+import { isBuiltIn } from "@dashios/ui";
 
 /** The outputs `DASHI_LID_PANEL` names. */
 export function devPanels(value: string | undefined = process.env.DASHI_LID_PANEL): ReadonlySet<string> {

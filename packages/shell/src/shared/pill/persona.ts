@@ -6,7 +6,7 @@
  * Dashi sounds and looks, never what it may do.
  */
 
-import { PERSONA_COLOUR_IDS, type PersonaColourId } from "@dashi/ui";
+import { PERSONA_COLOUR_IDS, type PersonaColourId } from "@dashios/ui";
 
 /** The glyph in Dashi's white disc (look.ts draws each). */
 export const PERSONA_GLYPHS = ["spark", "bowl", "dot", "moon", "leaf", "drop", "flame", "paw"] as const;

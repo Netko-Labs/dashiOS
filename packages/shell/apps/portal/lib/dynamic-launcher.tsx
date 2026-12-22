@@ -12,7 +12,7 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { AlertWindow, SPACE, TextField, useColors, useTextScale } from "@dashi/ui";
+import { AlertWindow, SPACE, TextField, useColors, useTextScale } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { AppIcon, iconPath } from "../../../src/shared/apps/index.ts";

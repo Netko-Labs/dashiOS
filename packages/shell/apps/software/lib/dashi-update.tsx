@@ -6,7 +6,7 @@
  * No password: Dashi's source is already on (PackageKit's rule for updates).
  */
 
-import { Button, Group } from "@dashi/ui";
+import { Button, Group } from "@dashios/ui";
 import { useState, useSyncExternalStore } from "react";
 import { isDashiRepo } from "../../../src/shared/software/index.ts";
 import { StateChip } from "./chip.tsx";

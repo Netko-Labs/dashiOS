@@ -5,7 +5,7 @@
  * it, ⌫ removes it. On a tile's page the keys go to the page instead.
  */
 
-import { type Direction, stepLevel } from "@dashi/ui";
+import { type Direction, stepLevel } from "@dashios/ui";
 import type { KeyDownInfo } from "@mirinjs/metal";
 import type { ControlPage } from "../catalog.ts";
 import type { Controls } from "../controls.tsx";

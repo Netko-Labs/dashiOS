@@ -7,7 +7,7 @@
  * Choosing a length leaves the page open, on its new tick.
  */
 
-import { GlyphButton, MENU, MenuRow, pill, useControlColors } from "@dashi/ui";
+import { GlyphButton, MENU, MenuRow, pill, useControlColors } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import { CHEVRON_LEFT } from "../control-center/glyphs.ts";

@@ -7,7 +7,7 @@
  * long press, D403).
  */
 
-import { SPACE, useTextScale } from "@dashi/ui";
+import { SPACE, useTextScale } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { colourOf, glyph, isGlyphName } from "../shared/inks/index.ts";
 import { useSecondTick } from "../shared/time/index.ts";

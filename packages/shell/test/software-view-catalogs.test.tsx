@@ -2,7 +2,7 @@
 // (nothing is installed anywhere), and the applets from a test catalog signed with throwaway keys.
 
 import { expect, test } from "bun:test";
-import { generateKeys, readInstalled } from "@dashi/applet";
+import { generateKeys, readInstalled } from "@dashios/sdk";
 import { harness, isolateRuntime, testCatalog } from "./support/software-view.tsx";
 import { settle } from "./support/time.ts";
 

@@ -12,7 +12,7 @@
  * `revealed` says.
  */
 
-import { DELAY, GLASS } from "@dashi/ui";
+import { DELAY, GLASS } from "@dashios/ui";
 
 export const AUTOHIDE = {
   /** The pointer must rest at the edge this long before the Dock comes (a brush past the edge does nothing: DK-5). */

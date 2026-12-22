@@ -53,7 +53,7 @@ name=dashi-$snapshot
 git archive --format=tar --prefix="$name/" HEAD | tar -x -C "$stage"
 src=$stage/$name
 modules=$src/vendor/node_modules
-mkdir -p "$modules/@mirinjs" "$modules/@dashi"
+mkdir -p "$modules/@mirinjs" "$modules/@dashios"
 # copy_module <destination> <installed package dir>...: the first dir that
 # exists (the arguments are one glob, expanded by the caller).
 copy_module() {
@@ -69,33 +69,34 @@ while read -r module; do
   mkdir -p "$modules/$(dirname "$module")"
   copy_module "$modules/$module" "$bun_dir/${module//\//+}"@*/node_modules/"$module"
 done < "$src/spin/vendored-modules"
-# Dashi's own libraries, every @dashi/* in packages/ but the shell and the greeter (installed as
+# Dashi's own libraries, every @dashios/* in packages/ but the shell and the greeter (installed as
 # themselves), come from the archive above, never from the working tree. A new one ships without
-# a line here (0.7's @dashi/shape was missed by a list of names, and the installed shell would not start).
+# a line here (0.7's @dashios/schema was missed by a list of names, and the installed shell would not start).
 for dir in "$src"/packages/*/; do
-  library=$(sed -n 's|^  "name": "@dashi/\([a-z-]*\)",$|\1|p' "$dir/package.json")
-  case $library in "" | shell | greeter) continue ;; esac
-  mkdir -p "$modules/@dashi/$library"
-  cp -r "$dir/src" "$dir/package.json" "$modules/@dashi/$library/"
-  # A library names mirin by a checkout's path; installed, @mirinjs/metal and @mirinjs/metal-ui are beside it in
-  # node_modules (an applet that `dashi-applet new` made from /usr/share/dashi installs @dashi/ui with them).
-  sed -i 's|"file:\.\./\.\./\.\./mirin/packages/mirin-\([a-z-]*\)"|"file:../../@mirinjs/\1"|' "$modules/@dashi/$library/package.json"
-  [ ! -f "$dir/manifest.schema.json" ] || cp "$dir/manifest.schema.json" "$modules/@dashi/$library/"
+  library=$(sed -n 's|^  "name": "@dashios/\([a-z-]*\)",$|\1|p' "$dir/package.json")
+  [ -n "$library" ] || continue
+  mkdir -p "$modules/@dashios/$library"
+  cp -r "$dir/src" "$dir/package.json" "$modules/@dashios/$library/"
+  [ ! -f "$dir/manifest.schema.json" ] || cp "$dir/manifest.schema.json" "$modules/@dashios/$library/"
 done
-# mirin's @mirinjs/metal, and @mirinjs/metal-ui (the behaviors @dashi/ui is built on), from mirin's HEAD.
+# mirin's @mirinjs/metal, and @mirinjs/metal-ui (the behaviors @dashios/ui is built on), from mirin's HEAD.
 mirin_sha=$(git -C "$mirin" rev-parse --short=7 HEAD)
 if [ -n "$(git -C "$mirin" status --porcelain)" ]; then
   echo "build-rpms: warning: $mirin has uncommitted changes; they are not in the packages (mirin $mirin_sha is)" >&2
 fi
-git -C "$mirin" archive --format=tar --prefix=mirin/ HEAD packages/mirin-metal/src packages/mirin-metal/package.json \
-  packages/mirin-metal-ui/src packages/mirin-metal-ui/package.json LICENSE | tar -x -C "$stage"
+git -C "$mirin" archive --format=tar --prefix=mirin/ HEAD packages/metal/src packages/metal/package.json \
+  packages/metal-ui/src packages/metal-ui/package.json LICENSE | tar -x -C "$stage"
 for package in metal metal-ui; do
+  expected=$(jq -er --arg name "@mirinjs/$package" '.dependencies[$name]' "$src/packages/ui/package.json")
+  actual=$(jq -er .version "$stage/mirin/packages/$package/package.json")
+  if [ "$actual" != "$expected" ]; then
+    echo "build-rpms: @mirinjs/$package is $actual at mirin HEAD, expected $expected" >&2
+    exit 1
+  fi
   mkdir -p "$modules/@mirinjs/$package"
-  cp -r "$stage/mirin/packages/mirin-$package/src" "$stage/mirin/packages/mirin-$package/package.json" "$modules/@mirinjs/$package/"
+  cp -r "$stage/mirin/packages/$package/src" "$stage/mirin/packages/$package/package.json" "$modules/@mirinjs/$package/"
   [ ! -f "$stage/mirin/LICENSE" ] || cp "$stage/mirin/LICENSE" "$modules/@mirinjs/$package/"
 done
-# metal-ui names @mirinjs/metal as mirin's own workspace does; installed, it is beside it.
-sed -i 's|"@mirinjs/metal": "workspace:\*"|"@mirinjs/metal": "file:../metal"|' "$modules/@mirinjs/metal-ui/package.json"
 rm -rf "$stage/mirin"
 echo "$mirin_sha" > "$src/vendor/MIRIN_COMMIT"
 # Dashi's browser extension, signed (dashi-helium installs it): the key never

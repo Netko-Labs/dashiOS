@@ -41,7 +41,7 @@ import {
   WEIGHT,
   WideTile,
   WindowFocusContext,
-} from "@dashi/ui";
+} from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { type ReactNode, useContext, useState } from "react";
 import { columnsFor } from "../pages.ts";

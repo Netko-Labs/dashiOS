@@ -6,7 +6,7 @@
  * state chip, with its ×.
  */
 
-import { EmptyState, ErrorState, Group, Loading, NoResults, SPACE } from "@dashi/ui";
+import { EmptyState, ErrorState, Group, Loading, NoResults, SPACE } from "@dashios/ui";
 import { ScrollView, View } from "@mirinjs/metal";
 import { useSyncExternalStore } from "react";
 import { formatBytes, type InstalledApp } from "../../../src/shared/software/index.ts";

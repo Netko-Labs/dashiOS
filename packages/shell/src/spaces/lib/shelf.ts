@@ -6,7 +6,7 @@
  * pictures (start.tsx, `space-previews`), and what a drop lands on.
  */
 
-import { SPACE } from "@dashi/ui";
+import { SPACE } from "@dashios/ui";
 import { MAX_SPACES } from "../model.ts";
 import { type Rect, ROW, type RowLayout, rowLayout } from "./row-layout.ts";
 

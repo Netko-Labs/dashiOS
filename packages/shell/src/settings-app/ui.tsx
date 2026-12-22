@@ -9,7 +9,7 @@
  * only ever means "on". Everything paints with the live Dark Mode.
  */
 
-import { FoldedChoices, InkSlider, Switch as KitSwitch, type Look, SPACE, TYPE, useColors, useControlColors, useTextScale, WEIGHT } from "@dashi/ui";
+import { FoldedChoices, InkSlider, Switch as KitSwitch, type Look, SPACE, TYPE, useColors, useControlColors, useTextScale, WEIGHT } from "@dashios/ui";
 import { type Bounds, ScrollView, Text, useWindowChrome, View } from "@mirinjs/metal";
 import { type ComponentType, createContext, type ReactNode, useContext, useMemo, useRef } from "react";
 import { PAGE } from "./lib/row.tsx";
@@ -47,7 +47,7 @@ export interface Choice<T> {
 /**
  * Choices as segmented pills, the chosen one green with the tighter corner;
  * past five, the four commonest (`common`, else the first four) and "More"
- * for the rest, the one in use always among the pills (@dashi/ui panel/fold.ts).
+ * for the rest, the one in use always among the pills (@dashios/ui panel/fold.ts).
  */
 export function Choices<T extends string | number>(props: {
   options: ReadonlyArray<Choice<T>>;

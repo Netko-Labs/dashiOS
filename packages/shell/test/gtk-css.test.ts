@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { WINDOW_LIGHTS } from "@dashi/ui";
+import { WINDOW_LIGHTS } from "@dashios/ui";
 import { BEGIN, dashiBlock, END, syncGtkCss, withBlock } from "../src/appearance/lib/gtk-css.ts";
 import { glyphSvg, growth, SHAPES } from "../src/appearance/lib/gtk-shapes.ts";
 import { gtk3Pictures } from "../src/appearance/lib/gtk3-rules.ts";

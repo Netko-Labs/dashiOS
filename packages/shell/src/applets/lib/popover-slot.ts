@@ -5,7 +5,7 @@
  * shell menu opens (popovers.ts).
  */
 
-import type { AppletShellMessage } from "@dashi/applet";
+import type { AppletShellMessage } from "@dashios/sdk";
 import type { AppletContext } from "./connection-context.ts";
 import { placePopover } from "./placement.ts";
 

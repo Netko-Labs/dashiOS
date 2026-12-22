@@ -8,7 +8,7 @@
  * out of the bar unpins it (press.ts). The menu bar above keeps the clock and the status icons, always (AN-5).
  */
 
-import { Frosted, LOGO, pressInset, SEARCH, useColors, usePressWeight } from "@dashi/ui";
+import { Frosted, LOGO, pressInset, SEARCH, useColors, usePressWeight } from "@dashios/ui";
 import { type Bounds, type PointerInfo, Svg, View } from "@mirinjs/metal";
 import { useEffect, useRef, useState } from "react";
 import { appFor } from "../../apps.ts";

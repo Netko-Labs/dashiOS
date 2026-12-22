@@ -5,7 +5,7 @@
  * takes the keyboard back to the window when one closes.
  */
 
-import type { MenuEntry } from "@dashi/ui";
+import type { MenuEntry } from "@dashios/ui";
 import { useState } from "react";
 import type { Occurrence } from "../../../../src/shared/calendar/index.ts";
 import type { Draft } from "../draft.ts";

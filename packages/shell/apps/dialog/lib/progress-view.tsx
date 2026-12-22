@@ -5,7 +5,7 @@
  * the dialog, as Zenity does.
  */
 
-import { ProgressBar, TYPE, useColors } from "@dashi/ui";
+import { ProgressBar, TYPE, useColors } from "@dashios/ui";
 import { Text } from "@mirinjs/metal";
 import { useEffect, useRef, useState } from "react";
 import { type Answer, DialogFrame, standardButtons } from "./frame.tsx";

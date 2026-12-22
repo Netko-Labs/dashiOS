@@ -6,7 +6,7 @@
  * without anyone touching it; the first row is live.
  */
 
-import { Appearance, type Palette, RADIUS, ShowStates, SPACE, TYPE, useColors, useDark, useSurface, WEIGHT } from "@dashi/ui";
+import { Appearance, type Palette, RADIUS, ShowStates, SPACE, TYPE, useColors, useDark, useSurface, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { createContext, type ReactNode, useContext } from "react";
 import { columnsFor, type Mode } from "./pages.ts";

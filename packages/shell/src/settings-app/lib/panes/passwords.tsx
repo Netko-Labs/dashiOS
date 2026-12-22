@@ -6,7 +6,7 @@
  * field but for dashi-secretd.
  */
 
-import { Loading, SPACE, TextField } from "@dashi/ui";
+import { Loading, SPACE, TextField } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { Passwords } from "../../../agents/secrets/passwords.ts";

@@ -6,7 +6,7 @@
  * people use it. Pure, so the card, the Get… sheet and the tests agree.
  */
 
-import { cannotDo } from "@dashi/applet";
+import { cannotDo } from "@dashios/sdk";
 import { abilityLines, commandsLine, type StoreApplet } from "../../../src/shared/applet-store/index.ts";
 import { type AppDetails, cannotReach, describeReach } from "../../../src/shared/software/index.ts";
 

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { contrastRatio, ON_COLOUR, TONE_ORDER, toneFor, toneOf } from "@dashi/ui";
+import { contrastRatio, ON_COLOUR, TONE_ORDER, toneFor, toneOf } from "@dashios/ui";
 import { PANES } from "../src/shared/settings/panes.ts";
 
 // CO-16 (decisions.md D855): a letter tile standing in for an icon takes Ristretto's colours in one order, picked by

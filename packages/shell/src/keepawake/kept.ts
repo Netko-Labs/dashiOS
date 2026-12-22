@@ -12,7 +12,7 @@
  * restart (`restoredUntil`), and the log says so.
  */
 
-import { type Infer, int, list, literal, nullable, num, obj, str, tagged } from "@dashi/shape";
+import { type Infer, int, list, literal, nullable, num, obj, str, tagged } from "@dashios/schema";
 import { SessionFile, sessionFile } from "../shared/session-state/index.ts";
 import type { KeepAwakeBy, KeepAwakeUntil } from "./types.ts";
 

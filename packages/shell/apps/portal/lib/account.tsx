@@ -8,7 +8,7 @@
  *     → (u response, a{sv} results{id s, name s, image s})
  */
 
-import { AlertWindow, Avatar, alertWindowHeight, RADIUS, SPACE, useColors, useTextScale, WEIGHT } from "@dashi/ui";
+import { AlertWindow, Avatar, alertWindowHeight, RADIUS, SPACE, useColors, useTextScale, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import type { Account } from "../../../src/shared/accounts/index.ts";
 import type { InterfaceSpec } from "../../../src/shared/dbus/index.ts";

@@ -4,7 +4,7 @@
  * each group with one; and at the foot, how long the list keeps them.
  */
 
-import { Button, CLOSE, Frosted, GlyphButton, RADIUS, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { Button, CLOSE, Frosted, GlyphButton, RADIUS, SPACE, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { type Bounds, Text, View } from "@mirinjs/metal";
 import { useMemo, useState } from "react";
 import { controlFlags, useFlags } from "../../shared/control-center/index.ts";

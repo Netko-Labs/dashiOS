@@ -8,7 +8,7 @@
 
 import { existsSync, lstatSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 import { writeAtomic } from "../fs/index.ts";
 import { isCalendarId } from "./ids.ts";
 

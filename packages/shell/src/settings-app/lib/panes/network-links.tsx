@@ -6,7 +6,7 @@
  * each name quiet at the left and its value in ink beside it, left-aligned (`Fact`, D1106).
  */
 
-import { CHECK, Knob, type RistrettoName, SPACE, TYPE, WEIGHT } from "@dashi/ui";
+import { CHECK, Knob, type RistrettoName, SPACE, TYPE, WEIGHT } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import type { EthernetInfo, VpnConnection } from "../../../network/index.ts";
 import { Caption, Group } from "../../../shared/cards/index.ts";

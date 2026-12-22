@@ -1,10 +1,10 @@
 /**
  * Colour for the renderer: linear light, sRGB and OKLab/OKLCH, and the inks the scenes paint, taken from
- * Ristretto (`@dashi/ui`'s `RISTRETTO`, design.html CO-1): a scene names a colour, and gets that colour's Dark tone
+ * Ristretto (`@dashios/ui`'s `RISTRETTO`, design.html CO-1): a scene names a colour, and gets that colour's Dark tone
  * in linear sRGB, or the same hue at another lightness. Nothing here runs per pixel but `toSrgb`.
  */
 
-import { hexToOklch, RISTRETTO, type RistrettoName } from "@dashi/ui";
+import { hexToOklch, RISTRETTO, type RistrettoName } from "@dashios/ui";
 import { clamp } from "./noise.ts";
 
 /** A colour in linear sRGB, each channel 0..1. */

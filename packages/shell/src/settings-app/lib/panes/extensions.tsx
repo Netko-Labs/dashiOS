@@ -9,8 +9,8 @@
  * "Manage in Settings › Extensions") opens the pane on that one.
  */
 
-import type { InstalledApplet } from "@dashi/applet";
-import { RADIUS, rowLook, SPACE, TextLink, TYPE, useColors, useDark, WEIGHT } from "@dashi/ui";
+import type { InstalledApplet } from "@dashios/sdk";
+import { RADIUS, rowLook, SPACE, TextLink, TYPE, useColors, useDark, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { kindOf, type ManagedExtensions, placesOf } from "../../../applets/manage.ts";

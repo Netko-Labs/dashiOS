@@ -5,7 +5,7 @@
  * (settings-app/sections.ts); quicklinks.ts makes them actions.
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 
 export interface Quicklink {
   id: string;

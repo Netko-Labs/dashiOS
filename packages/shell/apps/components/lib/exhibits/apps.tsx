@@ -1,6 +1,6 @@
 /** The gallery's page for the pieces the apps edit and type with: words edited in place, title tabs, keypad keys (0.10). */
 
-import { EditableText, KeypadKey, SPACE, TitleTab, TitleTabMore, TYPE, useColors } from "@dashi/ui";
+import { EditableText, KeypadKey, SPACE, TitleTab, TitleTabMore, TYPE, useColors } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useState } from "react";
 import { Exhibit, PageBody } from "../specimen.tsx";

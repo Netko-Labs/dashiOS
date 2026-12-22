@@ -38,7 +38,7 @@ const LIGHT_REACH: f32 = 8.0;
 const HOVER_SCALE: f32 = 1.18;
 /// A unified window's toolbar strip at the standard text size: the controls
 /// are centered in it, and the app lays its toolbar and sidebar top to it
-/// (@dashi/ui's AppWindow toolbar is 38 px), so the title and the controls
+/// (@dashios/ui's AppWindow toolbar is 38 px), so the title and the controls
 /// share a center line. The shell makes it taller with Text size (`chrome
 /// {row}`, decisions.md D1165), up to `UNIFIED_MAX`.
 pub(crate) const UNIFIED_HEIGHT: i32 = 38;

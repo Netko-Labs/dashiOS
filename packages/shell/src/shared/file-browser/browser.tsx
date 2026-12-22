@@ -9,7 +9,7 @@
  * does beyond moving (`onKey`): Files opens and trashes, a chooser answers.
  */
 
-import { Button, EmptyState, ErrorState, Loading, NoResults, RADIUS, SPACE, useColors, useShownAfter } from "@dashi/ui";
+import { Button, EmptyState, ErrorState, Loading, NoResults, RADIUS, SPACE, useColors, useShownAfter } from "@dashios/ui";
 import { View, type WindowKeyInfo } from "@mirinjs/metal";
 import { useContext, useSyncExternalStore } from "react";
 import { Surface } from "../metal/index.ts";

@@ -5,7 +5,7 @@
  * SearchField (UI-11), the width of the column.
  */
 
-import { PickList as KitPickList, RADIUS, SPACE, TYPE } from "@dashi/ui";
+import { PickList as KitPickList, RADIUS, SPACE, TYPE } from "@dashios/ui";
 import { ScrollView, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { useColors } from "../../settings-app/colors.ts";

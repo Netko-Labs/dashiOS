@@ -1,6 +1,6 @@
 /** Notifications: reading what has come in, and taking it out of the notification center. */
 
-import { optional } from "@dashi/shape";
+import { optional } from "@dashios/schema";
 import { type ToolDef, whole } from "../define.ts";
 import { custom, tool, wholeArg } from "./args.ts";
 

@@ -8,7 +8,7 @@
  * asks, else a few to try.
  */
 
-import { ON_AGENT, pill, RADIUS, SPACE, useColors, WEIGHT } from "@dashi/ui";
+import { ON_AGENT, pill, RADIUS, SPACE, useColors, WEIGHT } from "@dashios/ui";
 import { ScrollView, Svg, Text, View, type ViewHandle } from "@mirinjs/metal";
 import { useEffect, useRef } from "react";
 import type { DashiTurn, TranscriptView } from "../../../agents/index.ts";

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { type Manifest, parseManifest } from "@dashi/applet";
+import { type Manifest, parseManifest } from "@dashios/sdk";
 import { AppletConnection } from "../src/applets/lib/connection.ts";
 import type { AppletContext } from "../src/applets/lib/connection-context.ts";
 import { TAKEN_BACK, WithheldStore } from "../src/applets/lib/withheld.ts";

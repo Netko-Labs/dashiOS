@@ -6,8 +6,8 @@
  * alerts their word over it in their ink. In the launcher's own type (CO-6).
  */
 
-import type { ViewNode } from "@dashi/applet";
-import { RADIUS, SPACE, useColors, WEIGHT } from "@dashi/ui";
+import type { ViewNode } from "@dashios/sdk";
+import { RADIUS, SPACE, useColors, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { leastWidth, TASK_BOX, type Table, TableView } from "../../shared/markdown/index.ts";

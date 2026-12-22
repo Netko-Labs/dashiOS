@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { MENU } from "@dashi/ui";
+import { MENU } from "@dashios/ui";
 import { DROPDOWN, placeDropdown } from "../src/menus/lib/place.ts";
 
 // 0.6 menus: the menu bar's dropdown was drawn at its title with nothing keeping it on the screen; near

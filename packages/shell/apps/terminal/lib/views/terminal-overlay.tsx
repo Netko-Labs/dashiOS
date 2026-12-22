@@ -4,7 +4,7 @@
  * tab's own menu (tab-menu.ts), else the tabs' menu under the strip's count. A question is answered before any menu.
  */
 
-import { ConfirmSheet, MENU_SEPARATOR, PopupMenu } from "@dashi/ui";
+import { ConfirmSheet, MENU_SEPARATOR, PopupMenu } from "@dashios/ui";
 import type { ReactNode } from "react";
 import { closeCopy } from "../closing.ts";
 import type { Closing } from "../hooks/use-closing.ts";

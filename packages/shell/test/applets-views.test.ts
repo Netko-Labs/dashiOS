@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { type AppletCommand, type Manifest, parseManifest, type ViewShellMessage } from "@dashi/applet";
+import { type AppletCommand, type Manifest, parseManifest, type ViewShellMessage } from "@dashios/sdk";
 import type { Shown, TreeView } from "../src/actions/index.ts";
 import { ExtensionViews, IDLE_STOP_MS, START_TIMEOUT_MS } from "../src/applets/views.ts";
 
@@ -110,7 +110,7 @@ describe("an extension's view", () => {
     const outcome = views.open(m, command, {}, null);
     const view = treeOf(outcome.ok ? outcome.show : undefined);
     await flush();
-    const parsed = await import("@dashi/applet").then(({ parseTree }) => parseTree(list("Fix the dock")));
+    const parsed = await import("@dashios/sdk").then(({ parseTree }) => parseTree(list("Fix the dock")));
     if ("error" in parsed) throw new Error(parsed.error);
     peer.receive({ type: "tree", seq: 1, root: parsed });
     expect(await view.act("copy")).toEqual({ kind: "done", notice: "Copied" });
@@ -153,7 +153,7 @@ describe("an extension's view", () => {
     const outcome = views.open(m, command, {}, null);
     const view = treeOf(outcome.ok ? outcome.show : undefined);
     await flush();
-    const { parseTree } = await import("@dashi/applet");
+    const { parseTree } = await import("@dashios/sdk");
     const root = parseTree({
       t: "Detail",
       i: "d",

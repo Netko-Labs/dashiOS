@@ -5,7 +5,7 @@
  * sound, Count on its Dock icon. And Focus's "Let through": the apps whose banners show in Focus.
  */
 
-import { CHEVRON_DOWN, CHEVRON_RIGHT, SPACE, TextLink, useControlColors } from "@dashi/ui";
+import { CHEVRON_DOWN, CHEVRON_RIGHT, SPACE, TextLink, useControlColors } from "@dashios/ui";
 import { Svg, View } from "@mirinjs/metal";
 import { useState } from "react";
 import {

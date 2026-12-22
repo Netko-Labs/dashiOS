@@ -8,7 +8,7 @@
  * they are data.
  */
 
-import { bool, num, optional } from "@dashi/shape";
+import { bool, num, optional } from "@dashios/schema";
 import { isProfileId, PROFILE_IDS } from "../../../system/profiles.ts";
 import { fail, type ToolDef } from "../define.ts";
 import { arg, custom, tool, wholeArg } from "./args.ts";

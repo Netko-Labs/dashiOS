@@ -7,7 +7,7 @@
  * window controls' strip, so a short window still reaches every category.
  */
 
-import { SidebarItem, SidebarSection, SPACE } from "@dashi/ui";
+import { SidebarItem, SidebarSection, SPACE } from "@dashios/ui";
 import { ScrollView } from "@mirinjs/metal";
 import { APPLETS, APPS, DISCOVER, EXTENSIONS, INSTALLED, UPDATES, WIDGETS } from "./glyphs.ts";
 import type { Nav, Page } from "./nav.ts";

@@ -6,7 +6,7 @@
  * accent's wash (frost-objects board 13, D781).
  */
 
-import { ADD, CLOSE as CLOSE_GLYPH, GLYPH_BUTTON, GlyphButton, pill, RADIUS, SHADOW, SPACE, TextField, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { ADD, CLOSE as CLOSE_GLYPH, GLYPH_BUTTON, GlyphButton, pill, RADIUS, SHADOW, SPACE, TextField, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useRef } from "react";
 import type { Rect } from "./row-layout.ts";

@@ -6,7 +6,7 @@
  * both while it has the keyboard, the sheet's keys otherwise).
  */
 
-import { ALERT_TILE, AlertSheet, LOCK, MoreButton, Segmented, SPACE, TextField, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { ALERT_TILE, AlertSheet, LOCK, MoreButton, Segmented, SPACE, TextField, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { sheetSurfaceWidth } from "../../menus/sheets.tsx";

@@ -4,7 +4,7 @@
  * and it goes away a moment after the last one.
  */
 
-import { SPACE } from "@dashi/ui";
+import { SPACE } from "@dashios/ui";
 import { useSyncExternalStore } from "react";
 
 export type OsdState =

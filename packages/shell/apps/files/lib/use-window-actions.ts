@@ -5,7 +5,7 @@
  * for the item `--info` names.
  */
 
-import { useUndo } from "@dashi/ui";
+import { useUndo } from "@dashios/ui";
 import { useEffect, useMemo, useRef } from "react";
 import type { WindowActions } from "../../../src/shared/file-browser/context.ts";
 import { editText } from "../../../src/shared/file-browser/omnibox-view.tsx";

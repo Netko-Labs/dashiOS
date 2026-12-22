@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { RISTRETTO, RISTRETTO_TERMINAL } from "@dashi/ui";
+import { RISTRETTO, RISTRETTO_TERMINAL } from "@dashios/ui";
 import { closeCopy, stillRunning } from "../apps/terminal/lib/closing.ts";
 import { terminalMenus } from "../apps/terminal/lib/menus.ts";
 import { ANSI_NAMES, contrast, DARK_TERMINAL, groundSide, LEGIBLE, LIGHT_TERMINAL, legibleOn, terminalPalette } from "../apps/terminal/lib/palette.ts";

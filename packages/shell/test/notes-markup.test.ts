@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { lightColors } from "@dashi/ui";
+import { lightColors } from "@dashios/ui";
 import { currentMatch, findMatches, nextMatch } from "../apps/notes/lib/find.ts";
 import { lookOf } from "../apps/notes/lib/look.ts";
 import { markup, type Span, spanAt } from "../apps/notes/lib/markup.ts";

@@ -8,7 +8,7 @@
  * when it can't be, the plate is a wash.
  */
 
-import { figureSize, LOCK_CLOCK, LOCK_SCREEN } from "@dashi/ui";
+import { figureSize, LOCK_CLOCK, LOCK_SCREEN } from "@dashios/ui";
 import { useSyncExternalStore } from "react";
 import { PHOTO_NIGHT_DIM, type WallpaperStill } from "../../wallpaper/index.ts";
 import { type ClockGlass, clockGlass, dimmed, type Still } from "./clock-colour.ts";

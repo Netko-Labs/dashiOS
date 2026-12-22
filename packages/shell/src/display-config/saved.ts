@@ -11,7 +11,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 import { type Mode, ROTATIONS, type Rotation } from "./monitors.ts";
 
 /** More arrangements than anyone has monitor sets; the oldest are dropped. */

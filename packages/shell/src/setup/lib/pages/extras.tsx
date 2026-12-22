@@ -1,4 +1,4 @@
-import { Caption, CHECKBOX, Checkbox, Group, Row, SPACE, Switch, TYPE, useColors } from "@dashi/ui";
+import { Caption, CHECKBOX, Checkbox, Group, Row, SPACE, Switch, TYPE, useColors } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useEffect, useSyncExternalStore } from "react";
 import { RECOMMENDED_APPS, type RecommendedApp } from "../../../shared/software/index.ts";

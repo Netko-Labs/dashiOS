@@ -7,7 +7,7 @@
  * here.
  */
 
-import { BareField, Chip, RADIUS, SEARCH, Shortcut, SPACE, useColors } from "@dashi/ui";
+import { BareField, Chip, RADIUS, SEARCH, Shortcut, SPACE, useColors } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { noticeAccess } from "../access.ts";

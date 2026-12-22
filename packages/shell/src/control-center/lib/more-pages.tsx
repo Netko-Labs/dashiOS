@@ -5,7 +5,7 @@
  * until when, the one in effect on; what Focus holds back; Notifications Settings….
  */
 
-import { SliderTile, Switch } from "@dashi/ui";
+import { SliderTile, Switch } from "@dashios/ui";
 import { SUN } from "../../glyphs.ts";
 import { useFlags } from "../../shared/control-center/index.ts";
 import { glyph } from "../../shared/inks/index.ts";

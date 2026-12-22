@@ -1,6 +1,6 @@
 /** The gallery's measures page: the theme's TYPE, SPACE, RADIUS, SHADOW and OPACITY (TK-1), as they draw. */
 
-import { OPACITY, type Palette, RADIUS, SHADOW, SPACE, TYPE, type TypeRole } from "@dashi/ui";
+import { OPACITY, type Palette, RADIUS, SHADOW, SPACE, TYPE, type TypeRole } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { Caption, Exhibit, Inked, PageBody } from "../specimen.tsx";

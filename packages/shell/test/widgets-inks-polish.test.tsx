@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, test } from "bun:test";
-import { darkColors, lightColors, RISTRETTO } from "@dashi/ui";
+import { darkColors, lightColors, RISTRETTO } from "@dashios/ui";
 import { type NativeTransport, render } from "@mirinjs/metal";
 import { tallySlots } from "../src/menubar/lib/menubar-tally-slots.tsx";
 import { textWidth } from "../src/shared/file-browser/tile-name.ts";

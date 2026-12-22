@@ -1,6 +1,6 @@
 /** What the menus are wired to: Control Center's props, what choosing a row does, the popover's content, and the context the bar's menus are built from. */
 
-import { isBuiltIn } from "@dashi/ui";
+import { isBuiltIn } from "@dashios/ui";
 import type { ReactElement } from "react";
 import pkg from "../../../package.json" with { type: "json" };
 import { type AppMenuStore, ownerPids } from "../../app-menus/index.ts";

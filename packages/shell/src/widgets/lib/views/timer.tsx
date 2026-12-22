@@ -1,6 +1,6 @@
 /** Timer (sky, CO-11): the time left large, thickening as it nears zero (#14); Pause, +1 min, and a quick start when none runs. */
 
-import { SPACE } from "@dashi/ui";
+import { SPACE } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { DotRow } from "../../../shared/inks/index.ts";
 import { useSecondTick } from "../../../shared/time/index.ts";

@@ -1,6 +1,6 @@
 /** The shell's chrome, its input claims, and its settings (docs/compositor-ipc.md, "Shell chrome and input claims"). */
 
-import { bool, int, list, literal, map, num, obj, optional, record, str } from "@dashi/shape";
+import { bool, int, list, literal, map, num, obj, optional, record, str } from "@dashios/schema";
 import { FrameShape, PointersShape, WindowId } from "../../wire.ts";
 import { Done, method } from "./spec.ts";
 

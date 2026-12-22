@@ -6,7 +6,7 @@
  */
 
 import { join } from "node:path";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 
 /** The links socket's name in the runtime folder. */
 export const LINKS_SOCKET = "dashi-links.sock";

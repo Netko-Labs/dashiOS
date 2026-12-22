@@ -1,4 +1,4 @@
-import { Group, Row, SPACE, TYPE, useColors } from "@dashi/ui";
+import { Group, Row, SPACE, TYPE, useColors } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { AppearancePreviews, CornerChoices } from "../../../settings-app/appearance.tsx";
 import type { SetupContext } from "../context.ts";

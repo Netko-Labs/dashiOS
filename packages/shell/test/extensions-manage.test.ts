@@ -15,7 +15,7 @@ import {
   type Manifest,
   parseManifest,
   parseRecord,
-} from "@dashi/applet";
+} from "@dashios/sdk";
 import { kindOf, ManagedExtensions } from "../src/applets/index.ts";
 import { bylineOf, reachRows, tilesWords } from "../src/settings-app/lib/extensions-words.ts";
 

@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DashiOs — Open-source Linux desktop with optional AI agents</title>
+    <meta name="description" content="Explore DashiOs, an open-source Linux desktop with Voice mode, offline dictation and optional AI agents. Join the wishlist for DashiOs 1.0.0 “Yuzu”.">
+    <link rel="canonical" href="https://dashios.dev/">
+    <meta name="robots" content="max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta property="og:type" content="website"><meta property="og:site_name" content="DashiOs">
+    <meta property="og:url" content="https://dashios.dev/">
+    <meta property="og:title" content="DashiOs — Your desktop, at your command.">
+    <meta property="og:description" content="Explore an open-source Linux desktop with Voice mode, native apps, offline dictation and optional AI agents. Join the Yuzu wishlist.">
+    <meta property="og:image" content="https://dashios.dev/share.jpg"><meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="DashiOs on Tidepool, an illustrated wallpaper with two koi circling in dark water.">
+    <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://dashios.dev/share.jpg">
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@graph":[
+        {"@type":"WebSite","name":"DashiOs","url":"https://dashios.dev/","inLanguage":"en","about":{"@id":"https://dashios.dev/#software"}},
+        {"@type":"SoftwareApplication","@id":"https://dashios.dev/#software","name":"DashiOs","url":"https://dashios.dev/","applicationCategory":"Operating system",
+         "description":"An open-source Linux desktop with Voice mode, native apps, offline dictation and optional AI agents. DashiOs 1.0.0 (Yuzu) is in development.",
+         "screenshot":"https://dashios.dev/screens/tidepool-desktop.webp","sameAs":"https://github.com/Netko-Labs/dashiOS","license":"https://github.com/Netko-Labs/dashiOS/blob/main/LICENSE"}
+      ]}
+    </script>
+    <meta name="theme-color" content="#01282a">
+    <!-- Yuzu wallpapers from b5755608. Screenshots from 60b15c1f. -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preload" as="font" href="fonts/InterLatin.woff2" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="main.css"><link rel="stylesheet" href="hero.css">
+    <link rel="stylesheet" href="tour.css"><link rel="stylesheet" href="screens.css">
+    <link rel="stylesheet" href="dialogs.css"><link rel="stylesheet" href="station.css">
+    <link rel="stylesheet" href="films.css"><link rel="stylesheet" href="workflows.css">
+    <link rel="stylesheet" href="voice.css"><link rel="stylesheet" href="voice-prompts.css"><link rel="stylesheet" href="voice-rail.css"><link rel="stylesheet" href="voice-chess.css"><link rel="stylesheet" href="shortcuts.css"><link rel="stylesheet" href="ask.css">
+    <script src="main.js" defer></script><script src="screens.js" defer></script>
+    <script src="voice-lines.js" defer></script><script src="voice-rail.js" defer></script><script src="voice-chess.js" defer></script><script src="voice.js" defer></script><script src="films.js" defer></script><script src="wallpapers.js" defer></script>
+  </head>
+  <body>
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+      <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol><symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+      <symbol id="heart" viewBox="0 0 24 24"><path d="M20.5 4.8a5.5 5.5 0 0 0-7.8 0l-.7.8-.7-.8A5.52 5.52 0 0 0 3.5 13L12 21l8.5-8a5.6 5.6 0 0 0 0-8.2Z"/></symbol>
+      <symbol id="landscape" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><circle cx="8" cy="9.5" r="1.5"/><path d="m3.5 18.5 4.3-4.2a2 2 0 0 1 2.8 0l1.3 1.3m-2 2 6-6a2 2 0 0 1 2.8 0l2.8 2.8"/></symbol><symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" stroke-width="2" fill="currentColor"/></symbol><symbol id="pause" viewBox="0 0 24 24"><path d="M8.5 5v14m7-14v14" stroke-width="4"/></symbol><symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18M4 13l8 8 8-8"/></symbol>
+    </svg>
+    <main>
+      <section id="overview" class="hero" aria-labelledby="title">
+        <div class="art" aria-hidden="true"><img src="art/tidepool.webp" fetchpriority="high" alt="" width="1920" height="1080">
+          <video class="live-wallpaper" muted loop playsinline preload="none"></video></div>
+        <header class="frame">
+          <a href="#overview" class="brand"><img src="icons/dashi.svg" alt="" width="36" height="36">DashiOs</a>
+          <nav aria-label="Main" id="navigation">
+            <a href="#voice">Voice</a><a href="#features">Launcher</a>
+            <a href="#browser">Browser</a><a href="#apps">Apps</a>
+            <a href="#agents">Agents</a><a href="#faq">FAQ</a>
+            <a href="https://github.com/Netko-Labs/dashiOS/tree/release/0.10.0/docs">Docs<svg aria-hidden="true"><use href="#external"/></svg></a>
+          </nav>
+          <a class="github glass" href="https://github.com/Netko-Labs/dashiOS">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" stroke="none" d="M12 .3a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.41-4.04-1.41-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.09-.73.09-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18a4.64 4.64 0 0 1 1.24 3.22c0 4.61-2.81 5.62-5.48 5.92.43.38.81 1.1.81 2.22v3.28c0 .32.22.69.83.58A12 12 0 0 0 12 .3Z"/>
+            </svg>GitHub
+          </a>
+          <button class="menu-toggle round glass" aria-label="Menu" aria-controls="navigation" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+        </header>
+        <div class="intro frame"><div class="pitch">
+            <span class="status">DashiOs 1.0.0 “Yuzu” · In development</span>
+            <h1 id="title">Your desktop, <span>at your command.</span></h1>
+            <p>DashiOs is an open-source Linux desktop. Talk to Dashi as you work, dictate offline, or ask an agent to help across apps and the web.</p>
+            <div class="actions">
+              <button type="button" class="button primary" data-wishlist aria-haspopup="dialog" aria-controls="wishlist"><svg aria-hidden="true"><use href="#heart"/></svg><span>Join wishlist</span></button>
+              <a class="button glass" id="hear" href="#voice"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10m4.5-7v4" stroke-width="2.3"/></svg>Hear Dashi</a>
+            </div>
+            <small>Get an email when DashiOs is ready to try.</small>
+          </div></div>
+        <div class="hero-foot frame">
+          <a class="screenshots" href="screens/tidepool-desktop.webp" aria-haspopup="dialog" aria-controls="viewer" aria-label="View screenshots"><svg aria-hidden="true"><use href="#expand"/></svg><span>View screenshots</span></a>
+          <div class="picker" role="group" aria-label="Desktop wallpapers">
+            <button id="motion" class="round glass" aria-label="Pause animations"><svg aria-hidden="true"><use href="#pause"/></svg></button>
+            <button id="wallpapers" aria-haspopup="dialog" aria-label="Choose wallpaper, currently Tidepool" aria-controls="gallery">
+              <svg aria-hidden="true"><use href="#landscape"/></svg><span aria-live="polite">Tidepool</span>
+            </button>
+            <button class="round glass" aria-label="Previous wallpaper" id="previous"><svg aria-hidden="true"><use href="#prev"/></svg></button>
+            <button class="round glass" aria-label="Next wallpaper" id="following"><svg aria-hidden="true"><use href="#next"/></svg></button>
+          </div>
+        </div>
+      </section>
+      <section id="voice" class="story frame" aria-labelledby="voice-title">
+        <div class="story-heading">
+          <div><span class="eyeline"><img src="icons/voice.svg" alt="">Voice mode</span><h2 id="voice-title">Talk to Dashi.</h2></div>
+          <p>Hold <b>Super + Space</b> and tell Dashi what you need. Ask it to compare trains, fill out a form or play your next move. Edge light follows your words in gold and Dashi’s in blue.</p>
+        </div>
+        <div class="voice-demo">
+          <div id="edge" tabindex="-1" role="group" aria-label="Edge light conversation preview"></div>
+          <div class="samples">
+            <div class="languages" role="group" aria-label="Example language"><button aria-pressed="true" lang="en">English</button><button aria-pressed="false" lang="es">Español</button></div>
+            <button aria-controls="edge" data-turn="route"><strong data-es="Navega por la web">Navigate the web</strong><span data-es="Compara trenes directos de Kioto a Tokio y abre el más barato.">Compare direct trains from Kyoto to Tokyo and open the cheaper fare.</span></button>
+            <button aria-controls="edge" data-turn="signin"><strong data-es="Inicia sesión y rellena un formulario">Sign in and fill a form</strong><span data-es="Autoriza el acceso con una contraseña guardada en Dashi. Pide ventanilla y revisa los datos antes de pagar.">Approve a login from Dashi’s password vault. Pick a window seat and stop before payment.</span></button>
+            <button aria-controls="edge" data-turn="chess"><strong data-es="Juega al ajedrez por voz">Play chess by voice</strong><span data-es="La computadora amenaza a tu dama. Elige una jugada. ¿Ves el mate en una?">The computer attacks your queen. Choose your next move. Can you spot mate in one?</span></button>
+            <p class="sample-note" data-es="Elige un ejemplo para escucharlo. Las voces y los datos son de muestra. El micrófono queda apagado.">Choose a scene to hear it. These demos use scripted audio and sample data. Your microphone stays off.</p>
+          </div>
+        </div>
+      </section>
+      <section class="keys" id="features" aria-labelledby="keys-title"><div class="frame">
+          <div class="key-top">
+            <div><h2 id="keys-title">Start with the Launcher.</h2>
+              <p>Tap Super + Space to find windows, run commands or ask Dashi a question.</p></div>
+            <div class="chord" aria-hidden="true"><kbd>Super</kbd> + <kbd>Space</kbd></div>
+          </div>
+          <article id="ask" aria-label="AI in the Launcher">
+            <div class="examples" role="group" aria-label="Choose a Launcher example">
+              <span class="eyeline"><img src="icons/agents.svg" alt="">Launcher AI preview</span>
+              <button type="button" aria-pressed="true" aria-controls="conversation"><strong>Ask Dashi a question</strong><span>Type a question and press <b>Tab</b>. With your permission, Dashi can check your notes and answer right in the Launcher.</span></button>
+              <button type="button" aria-pressed="false" aria-controls="conversation"><strong>Dispatch an agent</strong><span>Follow up with a task, like making a packing list. While Dashi works, press <b>Super + Enter</b> to let it finish in the background.</span></button>
+            </div>
+            <div class="scene" id="conversation" data-loop="ask" role="img" aria-label="You ask what to bring to Saturday’s print workshop. Dashi reads your note and suggests a cotton shirt and an apron.">
+              <div class="thread" aria-hidden="true">
+                <div class="prompt">What should I bring to Saturday’s print workshop?</div>
+                <strong>Dashi</strong><div class="answer">Bring a cotton shirt and an apron. The studio provides ink and screens.</div>
+                <div class="reply"><span>Reply to Dashi</span><small>Esc · Close</small></div>
+              </div>
+              <div class="sheet" aria-hidden="true">
+                <div class="bar"><i></i><i></i><i></i><img src="icons/notes.svg" alt="">Notes</div>
+                <strong>Print workshop</strong><span>Studio 2 · 18 River Street</span><ul><li>Cotton shirt</li><li>Apron</li></ul>
+              </div>
+              <div class="notice" aria-hidden="true"><img src="icons/agents.svg" alt=""><div><b>Dashi</b><br>Saved your packing list in Notes.</div></div>
+            </div>
+          </article>
+          <div class="pair">
+            <article id="launcher">
+              <div class="scene clouds" data-loop="launcher" role="img" aria-label="Launcher preview. Search for Notes, choose Bring here from Desktop 2, and the open sketch walk checklist slides into this desktop.">
+                <div class="palette" aria-hidden="true">
+                  <div class="query"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Notes</span><small>Actions</small><kbd>Super K</kbd></div>
+                  <div class="match"><img src="icons/notes.svg" alt="">Notes <small>Desktop 2</small><kbd>↵</kbd></div>
+                  <div class="bring"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M8 4v16m8-11-3 3 3 3"/></svg>Bring here from Desktop 2<kbd>Alt ↵</kbd></div>
+                </div>
+                <div class="brought"><img src="screens/orchard-notes.webp" loading="lazy" alt="" width="2560" height="1600"></div>
+              </div>
+              <h3>Bring a window to you.</h3>
+              <p>Left your checklist on another desktop? Type “Notes” in the Launcher. Press <b>Alt + Enter</b> to pull the open window into your workspace, right where you left off.</p>
+            </article>
+            <article id="dictation">
+              <div class="scene bath" data-loop="voice" role="img" aria-label="Dictation preview. Saying ‘First, sketch the moon. Second, mix the ink. Third, pull a print.’ creates a numbered list in Notes.">
+                <div class="sheet" aria-hidden="true">
+                  <div class="bar"><i></i><i></i><i></i><img src="icons/notes.svg" alt="">Notes</div>
+                  <strong>Night skies</strong><span>Saturday at 2 PM · Studio 2</span>
+                  <ol><li>Sketch the moon</li><li>Mix the ink</li><li>Pull a print</li></ol>
+                </div>
+                <div class="capsule" aria-hidden="true"><span class="sound"><i></i><i></i><i></i><i></i><i></i></span><span class="phrase">Typed. A list of 3.</span></div>
+              </div>
+              <h3>Turn speech into a list.</h3>
+              <p>Double-tap your dictation key to go hands-free. Say “first,” “second” and “third” to number steps in Notes. After the speech model downloads, you can dictate offline.</p>
+            </article>
+          </div>
+          <div class="uses">
+            <div><h3>Search the menus</h3><p>With a photo open in Preview, type “rotate left” in the Launcher. Run the command or give it a shortcut of your own.</p></div>
+            <div><h3>Paste an earlier copy</h3><p>Press Alt + Super + V to find the address you copied before lunch. Press Enter to paste it into the app in front.</p></div>
+            <div><h3>Work across time zones</h3><p>Type “3pm Lisbon in Tokyo” to see when a call lands. Copy the answer straight into your invitation.</p></div>
+          </div>
+        </div>
+      </section>
+      <section id="browser" class="story frame" aria-labelledby="browser-title">
+        <div class="story-heading">
+          <div><span class="eyeline"><img src="icons/toasti.svg" alt="">Toasti preview</span>
+            <h2 id="browser-title">Send Dashi browsing.</h2></div>
+          <p>Ask Dashi to find a class that fits your weekend. Your agent can filter listings, read the details and save the right one.</p>
+        </div>
+        <div class="browser-demo">
+          <div class="desktop-film">
+            <div class="toasti">
+              <div class="address" aria-hidden="true"><img src="icons/toasti.svg" alt="">Toasti<svg><use href="#prev"/></svg><svg><use href="#next"/></svg><span>prints.localhost</span></div>
+              <div class="tabs" aria-hidden="true"><strong>Weekend</strong><span>Paper Tide</span><span>City guide</span><span>Maps</span></div>
+              <div class="page">
+                <video data-loop="browser" data-src="films/browser.mp4" muted autoplay loop playsinline preload="none" poster="films/browser.webp" width="1344" height="644" aria-label="Dashi filters a sample gallery by Saturday, opens Night skies and saves the workshop."></video>
+                <svg class="pointer" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 2 21 13 13 14 8 21Z"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="request">
+            <span class="eyeline">You ask</span>
+            <blockquote>“Save Saturday’s screen printing workshop for me.”</blockquote>
+            <ol class="steps" aria-label="Steps in the gallery demo">
+              <li>Filter by Saturday</li><li>Open Night skies</li><li>Save the workshop</li>
+            </ol>
+          </div>
+        </div>
+        <div class="uses">
+          <div><h3>Use a saved login</h3><p>Choose a login from Dashi’s password vault and approve it for one sign-in. Dashi fills the password field. Your agent only sees dots.</p></div>
+          <div><h3>Give it a desktop</h3><p>Ask your agent to open the browser on another desktop. It can follow links and fill out a form while you stay in your document.</p></div>
+          <div><h3>Follow along</h3><p>Check the menu bar to see which site your agent is reading. Stop it there whenever you want.</p></div>
+        </div>
+      </section>
+      <section class="apps frame" id="apps" aria-labelledby="apps-title">
+        <div class="copy">
+          <span class="eyeline"><img src="icons/notes.svg" alt="">Native apps</span>
+          <h2 id="apps-title">Dashi can use your apps.</h2>
+          <p>Ask Dashi to add two oranges to your sketch walk checklist in Notes. With your permission, it can also fill in fields, press buttons and choose menu commands in supported apps.</p>
+        </div>
+        <a class="feature-shot" href="screens/orchard-notes.webp" aria-label="Expand the Notes screenshot" aria-haspopup="dialog" aria-controls="viewer">
+          <img src="screens/orchard-notes.webp" width="2560" height="1600" loading="lazy" alt="A Saturday sketch walk checklist open in Notes on the Orchard desktop.">
+          <video data-loop="notes" data-src="films/notes.mp4" autoplay muted playsinline loop preload="none" poster="films/notes.webp" width="1600" height="900" aria-label="Checking off sketching supplies and adding two oranges in Notes."></video>
+        </a>
+        <div class="uses" role="group" aria-label="Example requests for Dashi">
+          <div><img src="icons/notes.svg" alt=""><h3>Notes and Calendar</h3><p>“Find the print workshop in my notes and add it to Calendar. Remind me 30 minutes before it starts.”</p></div>
+          <div><img src="icons/files.svg" alt=""><h3>Files and Preview</h3><p>“Find the workshop handout in Downloads and open the PDF in Preview.”</p></div>
+          <div><img src="icons/preview.svg" alt=""><h3>App menus</h3><p>“Rotate the photo I have open in Preview to the left.”</p></div>
+        </div>
+      </section>
+      <section id="agents" class="limits" aria-labelledby="agent-title">
+        <div class="frame">
+          <div class="copy">
+            <span class="eyeline"><img src="icons/agents.svg" alt="">AI agents</span>
+            <h2 id="agent-title">Set limits on what agents can do.</h2>
+            <p>Give an agent 15 minutes to sort photos on another desktop. Choose whether it can browse files, use websites or move windows. End the session early from the menu bar.</p>
+            <p>Connect an agent you already use, choose a local model or leave agents off. Your shortcuts, native apps and offline dictation work independently.</p>
+            <a class="privacy-link" href="#privacy">What stays on my computer? <svg aria-hidden="true"><use href="#down"/></svg></a>
+          </div>
+          <a class="feature-shot" href="screens/firefly-station-agents.webp" aria-label="Expand the AI agents screenshot" aria-haspopup="dialog" aria-controls="viewer">
+            <img src="screens/firefly-station-agents.webp" width="2560" height="1600" loading="lazy" alt="Agent permissions with 15 minutes selected and independent access still off."></a>
+        </div>
+      </section>
+      <section class="faq frame" id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">DashiOs FAQ</h2>
+        <div>
+          <details><summary>What is DashiOs?</summary><p>DashiOs is an open-source Linux operating system with its own Wayland desktop, Launcher and native apps. Use the keyboard to find a window, dictate a note offline or ask Dashi to complete a task across apps.</p></details>
+          <details><summary>When can I try DashiOs?</summary><p>Yuzu is the codename for DashiOs 1.0.0, which is still in development. <button data-wishlist aria-haspopup="dialog" aria-controls="wishlist">Join the wishlist</button> to hear when it’s ready to try.</p></details>
+          <details><summary>How does Voice mode work?</summary><p>Hold Super + Space to talk. Edge light marks your words in gold and Dashi’s reply in blue. Interrupt, type a follow-up or open the conversation history. With Listen again enabled, you have six seconds to start a follow-up hands-free.</p></details>
+          <details><summary>Can I use DashiOs without AI?</summary><p>Yes. Open apps, tile windows, and run commands directly from the keyboard. You can leave agents disconnected and Voice turned off.</p></details>
+          <details><summary id="privacy">What stays on my computer?</summary><p>Dashi recognizes speech, turns it into text, and reads answers aloud on your computer. If you choose a hosted provider for an agent or a dictation correction, it receives the text it needs to process your request.</p></details>
+          <details><summary>What does the wishlist store?</summary><p>We save your email address and signup time to let you know when DashiOs is ready to try. Joining twice with the same address keeps one entry.</p></details>
+          <details><summary>What does Dashi mean?</summary><p>Dashi is a Japanese stock that brings out the flavor of the ingredients in a dish. That’s what we want from a desktop, too. It should quietly support the work you came to do.</p></details>
+          <details><summary>Which apps come with DashiOs?</summary><p>Files, Notes, Calendar, Preview, Text Editor, Calculator, Terminal and Activity Monitor come with the desktop. Open Packages to find more apps, manage add-ons and check for updates.</p></details>
+          <details><summary>Which Linux apps can I run?</summary><p>DashiOs runs Wayland apps and supports older X11 apps through Xwayland. You can install apps from Flathub alongside native apps like Files, Notes, and Terminal.</p></details>
+          <details><summary>How can I contribute?</summary><p>Start with the <a href="https://github.com/Netko-Labs/dashiOS/blob/release/0.10.0/docs/architecture.md">architecture guide</a> for the Rust compositor and TypeScript shell. You can also <a href="https://github.com/Netko-Labs/dashiOS/issues">report a bug on GitHub</a>.</p></details>
+        </div>
+      </section>
+    </main>
+    <div class="station">
+      <div class="station-art" aria-hidden="true"><img src="art/firefly-station.webp" alt="" loading="lazy" decoding="async">
+        <video class="live-wallpaper" muted loop playsinline preload="none"></video></div>
+      <section class="invitation frame" id="join" aria-labelledby="join-title" data-signup>
+        <h2 id="join-title">DashiOs is on the way.</h2>
+        <p>Get an email when it’s ready to try.</p>
+        <form class="signup" method="post" action="/api/wishlist">
+          <input name="email" type="email" placeholder="Email address" aria-label="Email address" maxlength="254" autocomplete="email" required>
+          <button class="button primary" type="submit"><svg aria-hidden="true"><use href="#heart"/></svg><span>Join wishlist</span></button>
+        </form>
+        <p role="status"></p>
+      </section>
+      <footer class="frame">
+        <a class="brand" href="#overview"><img src="icons/dashi.svg" width="32" height="32" alt="">DashiOs</a>
+        <a href="https://github.com/Netko-Labs/dashiOS">GitHub</a>
+        <a href="https://github.com/Netko-Labs/dashiOS/blob/main/LICENSE">MIT License</a>
+        <a href="#overview" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V3M4 11l8-8 8 8"/></svg></a>
+      </footer>
+    </div>
+    <dialog id="viewer" aria-label="DashiOs desktop tour">
+      <div class="viewer-bar">
+        <div class="viewer-title" aria-live="polite" aria-atomic="true"><strong></strong><span></span></div>
+        <a id="original" target="_blank" rel="noopener" aria-label="Open original screenshot in a new tab"><span>Open original</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+        <button class="round glass" id="zoom" aria-label="Zoom screenshot" aria-pressed="false" aria-controls="stage"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5M6.5 10h7"/><path d="M10 6.5v7"/></svg></button>
+        <form method="dialog"><button class="round glass" aria-label="Close tour"><svg aria-hidden="true"><use href="#close"/></svg></button></form>
+      </div>
+      <div class="stage" id="stage">
+        <img loading="lazy" src="screens/tidepool-desktop.webp" data-title="Desktop" data-tip="Press Super to open Launcher from anywhere on the desktop." alt="Two koi circle below the DashiOs menu bar on the Tidepool desktop.">
+        <img hidden loading="lazy" src="screens/maple-current-settings.webp" data-title="Settings" data-tip="Choose a print for your desktop in Settings." alt="Settings shows all seven wallpapers with Maple Current selected.">
+        <img hidden loading="lazy" src="screens/starfisher-control-center.webp" data-title="Quick controls" data-tip="Turn on Focus or keep your screen awake from the menu bar." alt="Quick controls in dark mode above the whale on the Starfisher wallpaper.">
+        <img hidden loading="lazy" src="screens/orchard-notes.webp" data-title="Notes" data-tip="Pin a checklist to keep it at the top of your notes." alt="A Saturday sketch walk checklist open in Notes on the Orchard desktop.">
+        <img hidden loading="lazy" src="screens/firefly-station-agents.webp" data-title="AI agents" data-tip="Choose actions and a time limit before switching on independent access." alt="Agent permissions with 15 minutes selected and independent access still off.">
+      </div>
+      <div class="viewer-bar">
+        <p id="tip" role="status"></p>
+        <button class="round glass" id="back" aria-label="Previous screenshot"><svg aria-hidden="true"><use href="#prev"/></svg></button>
+        <button class="round glass" id="forward" aria-label="Next screenshot"><svg aria-hidden="true"><use href="#next"/></svg></button>
+      </div>
+    </dialog>
+    <dialog id="wishlist" aria-labelledby="wishlist-title" data-signup>
+      <form method="dialog"><button class="round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button></form>
+      <h2 id="wishlist-title">Join the wishlist</h2>
+      <p>Get an email when DashiOs is ready to try.</p>
+      <form id="signup" class="signup" method="post" action="/api/wishlist">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" placeholder="you@example.com" maxlength="254" autocomplete="email" required autofocus>
+        <button class="button" type="submit"><span>Join wishlist</span></button>
+      </form>
+      <p id="signup-result" role="status"></p>
+    </dialog>
+    <dialog id="gallery" aria-labelledby="gallery-title">
+      <form method="dialog"><button class="round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button></form>
+      <h2 id="gallery-title">Desktop wallpapers</h2>
+      <div class="appearance" role="group" aria-label="Wallpaper style">
+        <button data-mode="static" aria-pressed="true"><svg aria-hidden="true"><use href="#landscape"/></svg>Static</button>
+        <button data-mode="live" aria-pressed="false"><svg aria-hidden="true"><use href="#play"/></svg>Live</button>
+      </div>
+      <div class="prints"></div>
+      <a id="save" download href="art/tidepool-4k.webp"><svg aria-hidden="true"><use href="#download"/></svg><span>Download Tidepool · 4K WebP</span></a>
+    </dialog>
+  </body>
+</html>

@@ -114,7 +114,7 @@ describe("H16 boot weight", () => {
       scheduler,
       `${store}/@mirinjs+metal@file+..+mirin+packages+mirin-metal/node_modules/@mirinjs/metal/src/render.ts`,
       "node_modules/@mirinjs/metal-ui/src/index.ts",
-      "node_modules/@dashi/ui/src/index.ts",
+      "node_modules/@dashios/ui/src/index.ts",
       openai,
     ];
     expect(libraryModules(modules)).toEqual([react, scheduler, openai]);

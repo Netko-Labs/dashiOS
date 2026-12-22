@@ -15,20 +15,20 @@ the same change.
   accounts) is the shell's, sent over IPC.
 - **TypeScript defines the UI; mirin Metal draws it.** Surfaces are React
   through `@mirinjs/metal`, drawn by `mirin-metal-host` (sumi, mirin's engine).
-- **Components:** metal-ui's parts for behavior, `@dashi/ui` for Dashi's
-  look. One kit, `@dashi/ui`, in two looks (window and panel) for every
+- **Components:** metal-ui's parts for behavior, `@dashios/ui` for Dashi's
+  look. One kit, `@dashios/ui`, in two looks (window and panel) for every
   control, built on `@mirinjs/metal-ui`'s parts and behaviors (behaviors
   without a look: focus, keys, layers, placement, selection), which only
-  `@dashi/ui` imports; app-local only for what is not a control. Every
+  `@dashios/ui` imports; app-local only for what is not a control. Every
   measure and colour is a token from its theme. See `docs/conventions.md`,
   "UI Components", and `docs/design.html`.
 - Runtime and package manager: Bun. Compositor: smithay on calloop.
 - mirin is beside the checkout at `../mirin` (its own checkout, or a link to
-  one: the root `package.json` names `file:../mirin/…`, the packages
-  `file:../../../mirin/…`), on the branch that goes with Dashi's: the one
+  one), on the branch that goes with Dashi's: the one
   named like Dashi's (`/` as `-`) when mirin has it, else the one
-  `.mirin-branch` names (mirin's `main` since 0.9, decisions.md D51).
-  `@mirinjs/metal`, `@mirinjs/metal-ui` and the Metal host come from it.
+  `.mirin-branch` names (decisions.md D1693 and D1815).
+  Bun installs exact Metal and Metal UI versions from npm. The RPM build
+  checks the paired checkout against those pins and vendors its sources.
 
 ## Source Of Truth
 
@@ -95,16 +95,16 @@ only shrink, so fix offenders, never add them, and trim the list
 - H11: tests never wait on real time; 2 s per test.
 - H12: Rust: no `unwrap()` outside tests, every `unsafe` documented, no blocking file or PNG work on dashi-comp's loop.
 - H13: every shell script passes `bash -n` and shellcheck.
-- H14: nothing generated is committed; no conflict markers; `CLAUDE.md` and `AGENTS.md` match; versions match.
+- H14: nothing generated is committed; no conflict markers; `CLAUDE.md` and `AGENTS.md` match; OS versions and library pins match.
 - H15: every dependency's licence is on the allowed list, or listed with its reason.
 - H16: heavy libraries (the AI SDKs) never load at shell start; the count of library modules at start has a ceiling (Dashi's and mirin's own modules don't count: splitting files adds them).
 - H17: a system service scores 5.0 or better on `systemd-analyze security`.
 - H18: only a module's own files import its `lib/`; `lib/` is never in a package's `exports` and holds no entry point.
 - H19: from outside a module, import its `index.ts` (or a file its `index.ts` re-exports), never a file inside it; only an `index.ts` re-exports.
 - H20: `shared/` code is used by two sibling modules or more, in a folder named for its concern.
-- H21a: no hex outside `@dashi/ui`'s `theme/`; no font size, radius, weight or shadow off design.html's scales (TY-1, TY-2, RA-1, DE-1).
-- H21b: every measure in a style is a token (`TYPE`, `SPACE`, `RADIUS`, `OPACITY`, `MOTION`, …) or a named constant beside its component in `@dashi/ui`.
-- H22: controls come from `@dashi/ui`: no hand-drawn control, bare `TextInput` or control-named component outside it.
+- H21a: no hex outside `@dashios/ui`'s `theme/`; no font size, radius, weight or shadow off design.html's scales (TY-1, TY-2, RA-1, DE-1).
+- H21b: every measure in a style is a token (`TYPE`, `SPACE`, `RADIUS`, `OPACITY`, `MOTION`, …) or a named constant beside its component in `@dashios/ui`.
+- H22: controls come from `@dashios/ui`: no hand-drawn control, bare `TextInput` or control-named component outside it.
 - H23: Mochi's colour rules: every colour is Ristretto's (no retired colour: Kombu, the ingredients, Tints, Inks, the amber, the old purple), never black on colour by night, the focus colour only for the focus ring, no other platform's palette.
 - H24: design.html and the code agree: every measure or colour it binds with `data-token` holds that token's value.
 
@@ -146,10 +146,10 @@ the same change.
   (`src/main.tsx`), system services, first-party apps (`apps/*`, on `apps/kit`),
   and Dashi's Helium extension (`browser-extension/`, docs/actions.md "Websites").
 - `packages/greeter` - `@dashi/greeter`: the login screen, greetd's greeter.
-- `packages/dashi-ui` - `@dashi/ui`: Dashi's own components and palettes.
-- `packages/applet` - `@dashi/applet`: the applet SDK (client, popovers, manifest,
+- `packages/ui` - `@dashios/ui`: Dashi's own components and palettes.
+- `packages/sdk` - `@dashios/sdk`: Dashi’s SDK (applets, launcher extensions, widgets,
   packages, signatures, the `dashi-applet` CLI; `docs/applets.md`).
-- `packages/shape` - `@dashi/shape`: the one parser for outside data (a shape is
+- `packages/schema` - `@dashios/schema`: the one parser for outside data (a shape is
   the parser, the type and a JSON Schema; `docs/conventions.md`, "TypeScript").
 - `session/` - `dashi-session`, `dashi-greeter`, `dashi-mcp`, `dashi-agent` (the agent sandbox), `dashi-browser-host`, `dashi-dialog`, `dashi-applet`, session target, portal/mime config.
 - `spin/` - packaging and image files, by package.
@@ -161,7 +161,7 @@ the same change.
 
 ## Commands
 
-- Install dependencies: `bun install` (at the root; `../mirin` must be checked out)
+- Install dependencies: `bun install` (at the root. Checks and RPM builds also need `../mirin`)
 - Every check: `bun run check` (what CI runs); the quick ones: `bun run check:fast`.
   Pre-push hook: `git config core.hooksPath .githooks` once per checkout.
 - Typecheck: `bun run typecheck`
@@ -206,7 +206,7 @@ the same change.
 ## Verification
 
 - Start with the smallest relevant check, then broaden when shared contracts
-  (IPC, `@dashi/ui`'s surface) or platform behavior are affected. Before you
+  (IPC, `@dashios/ui`'s surface) or platform behavior are affected. Before you
   push: `bun run check` (or at least `bun run check:fast`).
 - Docs-only changes: `git diff --check`.
 - TypeScript: `bun run typecheck`, the relevant `bun run test`, `bun run fmt-lint`,
@@ -218,6 +218,13 @@ the same change.
   handoff.
 
 ## Git Rules
+
+- Every merge that changes a library's shipped code or public manifest must
+  include a version bump for that library. Update exact consumer pins and
+  lockfiles together. Bump affected dependents when their shipped pins change.
+  Keep prereleases on their prerelease line. After a merge into
+  `release/X.Y.0` or `main`, CI publishes the library versions npm lacks
+  under `next` once checks pass. Stable releases need separate approval.
 
 - Branch from the current release branch, `release/X.Y.0`, and merge back into
   it; `main` gets releases only. Commit at logical checkpoints.

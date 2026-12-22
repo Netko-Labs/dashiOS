@@ -4,7 +4,7 @@
  * that takes the keyboard back to the list when one closes.
  */
 
-import type { MenuEntry } from "@dashi/ui";
+import type { MenuEntry } from "@dashios/ui";
 import { useState } from "react";
 import type { SheetState } from "../views/sheets.tsx";
 

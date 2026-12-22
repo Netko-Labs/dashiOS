@@ -12,7 +12,7 @@
  * (store.ts); the window's frame is the shell's to remember.
  */
 
-import { PopupMenu, useSurface, useTextSize, useTitleBarInset } from "@dashi/ui";
+import { PopupMenu, useSurface, useTextSize, useTitleBarInset } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useEffect, useRef, useState } from "react";
 import { type Clipboard, type Size, systemClipboard } from "../../kit/index.ts";

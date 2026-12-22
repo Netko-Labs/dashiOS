@@ -7,7 +7,7 @@
  * stretches one (drag.ts).
  */
 
-import { CLEAR, pill, SPACE, TYPE, useColors, useSurface, WEIGHT } from "@dashi/ui";
+import { CLEAR, pill, SPACE, TYPE, useColors, useSurface, WEIGHT } from "@dashios/ui";
 import { ScrollView, Text, View, type ViewHandle } from "@mirinjs/metal";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import type { Day, Occurrence } from "../../../../src/shared/calendar/index.ts";

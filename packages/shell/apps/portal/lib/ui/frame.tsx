@@ -10,7 +10,7 @@
  * under the app's title bar.
  */
 
-import { ALERT_WINDOW, AppWindow, Button, type KeyInput, KeySink, SPACE } from "@dashi/ui";
+import { ALERT_WINDOW, AppWindow, Button, type KeyInput, KeySink, SPACE } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 

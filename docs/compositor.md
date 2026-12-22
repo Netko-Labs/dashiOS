@@ -477,7 +477,7 @@ Each milestone ends with the shell running on it in the VM.
 - **greetd** runs the login: PAM, sessions, the user switch. Dashi does not
   write that part.
 - **The greeter** (`packages/greeter`, `@dashi/greeter`) is TypeScript drawn by
-  Metal: it talks to greetd's IPC (`$GREETD_SOCK`) and draws `@dashi/ui`'s
+  Metal: it talks to greetd's IPC (`$GREETD_SOCK`) and draws `@dashios/ui`'s
   `LoginScreen`, the same component as the lock screen. Done; it runs on
   0.1.0's dashi-comp.
 - **dashi-comp in greeter mode** (`dashi-comp --greeter`) shows it with less:

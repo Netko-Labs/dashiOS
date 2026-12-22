@@ -1,4 +1,4 @@
-import type { AccentName } from "@dashi/ui";
+import type { AccentName } from "@dashios/ui";
 /**
  * What Settings reads out of the settings file: one interface per section, and
  * `SettingsData`, the whole file as Settings understands it. The file's layout

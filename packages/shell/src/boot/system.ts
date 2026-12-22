@@ -4,7 +4,7 @@
  * screen sharing, the portal's grants, and polkit's password sheet.
  */
 
-import type { AccessChoices } from "@dashi/ui";
+import type { AccessChoices } from "@dashios/ui";
 import { activeScreen } from "../active-screen.ts";
 import { LockWatch } from "../agents/index.ts";
 import { type BluetoothSetup, chooseBluetooth } from "../bluetooth/index.ts";

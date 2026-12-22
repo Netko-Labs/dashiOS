@@ -7,8 +7,8 @@
  */
 
 import { describe, expect, test } from "bun:test";
-import type { ViewNode } from "@dashi/applet";
-import { contrastRatio, darkColors, GLASS, hexToOklch, lightColors, RISTRETTO, withAlpha } from "@dashi/ui";
+import type { ViewNode } from "@dashios/sdk";
+import { contrastRatio, darkColors, GLASS, hexToOklch, lightColors, RISTRETTO, withAlpha } from "@dashios/ui";
 import { type NativeTransport, render } from "@mirinjs/metal";
 import { houseLights, widgetColours } from "../src/shared/inks/index.ts";
 import { Card, type CardLook, Num, Private, Title } from "../src/widgets/index.ts";

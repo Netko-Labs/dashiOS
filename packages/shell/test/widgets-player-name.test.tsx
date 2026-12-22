@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { lightColors } from "@dashi/ui";
+import { lightColors } from "@dashios/ui";
 import { type NativeTransport, render } from "@mirinjs/metal";
 import { widgetColours } from "../src/shared/inks/index.ts";
 import { Card, Meta } from "../src/widgets/index.ts";

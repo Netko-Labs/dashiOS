@@ -14,7 +14,7 @@
  * Done, then the paused glyph and Done alone.
  */
 
-import { BAR_ITEM, Button, type ButtonInks, pill, RISTRETTO, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { BAR_ITEM, Button, type ButtonInks, pill, RISTRETTO, SPACE, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import type { Turn } from "../../agents/index.ts";
 import { opaque } from "../../consent.tsx";

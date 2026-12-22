@@ -9,7 +9,7 @@
  * one takes over, and a restarted shell does the same at startup.
  */
 
-import { type AccessChoices, TextSelectionLook } from "@dashi/ui";
+import { type AccessChoices, TextSelectionLook } from "@dashios/ui";
 import { type NativeHostTransport, type NativeRoot, render } from "@mirinjs/metal";
 import { activeScreen } from "../active-screen.ts";
 import type { Compositor } from "../compositor/index.ts";

@@ -8,7 +8,7 @@
  */
 
 import { afterEach, describe, expect, test } from "bun:test";
-import { type Manifest, parseManifest, parseTree, type ViewShellMessage } from "@dashi/applet";
+import { type Manifest, parseManifest, parseTree, type ViewShellMessage } from "@dashios/sdk";
 import { draftsInMemory } from "../src/applets/drafts.ts";
 import type { SessionAccounts } from "../src/applets/lib/tree-accounts.ts";
 import { problemsOf, valuesOf } from "../src/applets/lib/tree-form.ts";

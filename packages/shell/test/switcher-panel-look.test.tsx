@@ -1,7 +1,7 @@
 // The switcher's chosen app is a selection (CO-9, SH-12): the selection's wash on the whole tile, named for
 // screen readers; the panel is regular glass, 14 (RA-2, DE-4, D781): on its glass the wash is the accent at 22 %.
 import { expect, test } from "bun:test";
-import { GLASS, lightColors, paintedPalette } from "@dashi/ui";
+import { GLASS, lightColors, paintedPalette } from "@dashios/ui";
 import { type NativeTransport, render } from "@mirinjs/metal";
 import { SwitcherPanel, SwitcherStore } from "../src/switcher/panel.tsx";
 import { settle } from "./support/time.ts";

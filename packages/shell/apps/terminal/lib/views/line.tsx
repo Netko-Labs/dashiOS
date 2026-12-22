@@ -8,7 +8,7 @@
  * A row redraws only when its spans, the look or the cell change (`memo`).
  */
 
-import { ON_COLOUR, OPACITY, toneOf, WEIGHT } from "@dashi/ui";
+import { ON_COLOUR, OPACITY, toneOf, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { memo } from "react";
 import { legibleOn, type TerminalPalette } from "../palette.ts";

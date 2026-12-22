@@ -7,7 +7,7 @@
  * is checked the lock doesn't go back to rest.
  */
 
-import { LOCK_SCREEN } from "@dashi/ui";
+import { LOCK_SCREEN } from "@dashios/ui";
 import { useState } from "react";
 import type { Verdict } from "./attempts.ts";
 import { useFrames } from "./frames.ts";

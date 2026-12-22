@@ -6,7 +6,7 @@
  * held in `clockPrefs` so every surface of the shell repaints together.
  */
 
-import { bool, literal, refine, str } from "@dashi/shape";
+import { bool, literal, refine, str } from "@dashios/schema";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { isFormatsLocale, localeFromEnv, toBcp47 } from "../locale/index.ts";
 import { isRaw, readFields } from "../settings/index.ts";

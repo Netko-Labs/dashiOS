@@ -4,7 +4,7 @@
  * the following ones, or all of them. The file sheets are in file-sheets.tsx.
  */
 
-import { AlertSheet, alertButtonsWidth, ConfirmSheet, FormSheet, pill, SPACE, TextField, useColors, useDark, WARNING } from "@dashi/ui";
+import { AlertSheet, alertButtonsWidth, ConfirmSheet, FormSheet, pill, SPACE, TextField, useColors, useDark, WARNING } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useState } from "react";
 import { type EventInput, isColor, PALETTE } from "../../../../src/shared/calendar/index.ts";

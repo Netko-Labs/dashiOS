@@ -8,7 +8,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { type Infer, int, lenientList, literal, maybe, obj, optional, str } from "@dashi/shape";
+import { type Infer, int, lenientList, literal, maybe, obj, optional, str } from "@dashios/schema";
 import { CloseReason, type HistoryEntry, type SeenApp } from "../types.ts";
 import { MAX_HISTORY } from "./history.ts";
 

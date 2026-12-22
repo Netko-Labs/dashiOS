@@ -5,7 +5,7 @@
  * state (PA-7, one at a time).
  */
 
-import { ChosenBar, RADIUS, rowLook, SPACE, targetRing, useColors, useSurface, useTextScale, WEIGHT } from "@dashi/ui";
+import { ChosenBar, RADIUS, rowLook, SPACE, targetRing, useColors, useSurface, useTextScale, WEIGHT } from "@dashios/ui";
 import { ScrollView, Svg, Text, View } from "@mirinjs/metal";
 import { daysLeft, KEEP_DAYS, listDate, preview, untitled } from "../../../../src/shared/notes/index.ts";
 import { FOLDER, PIN_FILLED } from "../glyphs.ts";

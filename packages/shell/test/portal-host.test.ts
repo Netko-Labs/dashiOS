@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { TOOLBAR_HEIGHT, toolbarHeight } from "@dashi/ui";
+import { TOOLBAR_HEIGHT, toolbarHeight } from "@dashios/ui";
 import type { Placing } from "../src/compositor/events.ts";
 import { newLauncher } from "../src/portal-host/launchers.ts";
 import { ownWindowOf, PortalSheets, SHEET_TOPS, sheetTop } from "../src/portal-host/sheets.ts";

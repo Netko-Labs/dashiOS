@@ -1,4 +1,4 @@
-import { Caption, Group, Row, Shortcut, SPACE, TYPE, useColors } from "@dashi/ui";
+import { Caption, Group, Row, Shortcut, SPACE, TYPE, useColors } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { SCOPES } from "../../../agents/index.ts";
 import { AnswererList, useHarnesses } from "../../../settings-app/answerer-list.tsx";

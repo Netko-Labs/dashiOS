@@ -13,7 +13,7 @@
 
 import { randomBytes } from "node:crypto";
 import { isAbsolute } from "node:path";
-import { maybe, obj, unknown } from "@dashi/shape";
+import { maybe, obj, unknown } from "@dashios/schema";
 import { DBusConnection, type Variant, variant } from "../dbus/index.ts";
 import { ownWindow } from "../portal-host/index.ts";
 

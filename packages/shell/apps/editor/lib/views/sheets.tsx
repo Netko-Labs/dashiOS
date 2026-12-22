@@ -6,7 +6,7 @@
  * chooser (src/shared/file-browser/).
  */
 
-import { AlertSheet, FormSheet, PickList, PickRow, RESTART, SPACE, TextField, TYPE, useColors, WARNING } from "@dashi/ui";
+import { AlertSheet, FormSheet, PickList, PickRow, RESTART, SPACE, TextField, TYPE, useColors, WARNING } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import type { Conflict } from "../state.ts";

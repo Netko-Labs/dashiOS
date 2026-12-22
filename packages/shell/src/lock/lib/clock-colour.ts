@@ -13,7 +13,7 @@
  * blurs it; elsewhere a wash. Pure: the still comes in as bytes.
  */
 
-import { LOCK_CLOCK, LOCK_SCREEN, oklchToHex } from "@dashi/ui";
+import { LOCK_CLOCK, LOCK_SCREEN, oklchToHex } from "@dashios/ui";
 
 const CC = LOCK_SCREEN.clockColour;
 

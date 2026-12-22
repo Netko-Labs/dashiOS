@@ -9,7 +9,7 @@
  * filter on what shows and its own idea of opening a file.
  */
 
-import type { SortState } from "@dashi/ui";
+import type { SortState } from "@dashios/ui";
 import type { Modifiers } from "@mirinjs/metal";
 import type { FileItem } from "../files/index.ts";
 import type { Env } from "./env.ts";

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { MenuEntry, MenuItem } from "@dashi/ui";
+import type { MenuEntry, MenuItem } from "@dashios/ui";
 import { volumeMenu } from "../apps/files/lib/menus.ts";
 import { Files, type WindowActions } from "../src/shared/file-browser/context.ts";
 import type { Operations } from "../src/shared/file-browser/operations.ts";

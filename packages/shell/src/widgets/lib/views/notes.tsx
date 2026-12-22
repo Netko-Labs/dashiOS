@@ -1,5 +1,5 @@
 /** Read the newest pinned note. Editing preserves its title, location, and every undisplayed line. */
-import { Checkbox, GlyphButton, glyphs, RISTRETTO_NEUTRALS, SPACE, TextArea } from "@dashi/ui";
+import { Checkbox, GlyphButton, glyphs, RISTRETTO_NEUTRALS, SPACE, TextArea } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useMemo, useState } from "react";
 import type { Note } from "../../../shared/notes/index.ts";

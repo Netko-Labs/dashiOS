@@ -5,7 +5,7 @@
  * come in as data (widgets/lock.tsx `LockSources`).
  */
 
-import type { RistrettoName } from "@dashi/ui";
+import type { RistrettoName } from "@dashios/ui";
 import type { GlyphName } from "../../shared/inks/index.ts";
 import type { LockSources } from "../../widgets/index.ts";
 import type { LockWidget } from "../settings.ts";

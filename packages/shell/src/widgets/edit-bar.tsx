@@ -4,7 +4,7 @@
  * control edge, Done the primary, the accent under white (D841, SE-2).
  */
 
-import { Button, CLEAR, Frosted, pill, SPACE, useColors } from "@dashi/ui";
+import { Button, CLEAR, Frosted, pill, SPACE, useColors } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { glyph } from "../shared/inks/index.ts";
 import { useWidgetEnv } from "./env.tsx";

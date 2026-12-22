@@ -7,7 +7,7 @@
  * zoom; the bar is its own), drawn here as a small SVG.
  */
 
-import type { WindowLights } from "@dashi/ui";
+import type { WindowLights } from "@dashios/ui";
 
 /**
  * A circle closes, a bar minimizes, a rounded square zooms (paint.rs

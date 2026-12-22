@@ -12,8 +12,8 @@ applets' own.
 
 Dashi's own Emoji and GitHub are written this way
 (`packages/shell/extensions/`), and so is the example below
-(`packages/applet/test/fixtures/example-github/`, built and run by
-`packages/applet/test/launcher-example.test.tsx`).
+(`packages/sdk/test/fixtures/example-github/`, built and run by
+`packages/sdk/test/launcher-example.test.tsx`).
 
 ## The example
 
@@ -45,8 +45,8 @@ Dashi's own Emoji and GitHub are written this way
 `main.tsx` (abridged; the whole file is the fixture):
 
 ```tsx
-import { defineApplet } from "@dashi/applet";
-import { Action, ActionPanel, Detail, keepAnswers, List, usePreferences, useQuery } from "@dashi/applet/launcher";
+import { defineApplet } from "@dashios/sdk";
+import { Action, ActionPanel, Detail, keepAnswers, List, usePreferences, useQuery } from "@dashios/sdk/launcher";
 
 function Row({ pr }: { pr: PullRequest }) {
   return (
@@ -126,7 +126,7 @@ the launcher with a DEV tag), `bun run pack`, `bun run publish`.
   and Disconnect. GitHub is the one provider so far; Claude's and ChatGPT's
   subscriptions are refused (decisions.md D460).
 
-### Components (`@dashi/applet/launcher`)
+### Components (`@dashios/sdk/launcher`)
 
 Named as Raycast names them, on purpose.
 
@@ -193,7 +193,7 @@ you close the view after a send (`useLauncher().close()`); a failure keeps it.
 
 Components render the elements below; the tree on the wire is made of them,
 `{"t": type, "i": id, "p": props, "c": children}`. The authority is
-`packages/applet/src/view/elements.ts`; the shell checks every tree with it
+`packages/sdk/src/view/elements.ts`; the shell checks every tree with it
 before it draws a node.
 
 - **Shared with widgets**, named once: `Text` (`text`, `tone`), `Image`
@@ -273,7 +273,7 @@ extension: **cold 73 to 204 ms** (nine opens), **warm 11 to 24 ms**. So it is no
 
 The consent sheet (`src/shared/applet-store/consent-sheet.tsx`, the store's)
 lists what an extension reaches, in the words of
-`packages/applet/src/permissions.ts`, before anything runs, and nothing asks
+`packages/sdk/src/permissions.ts`, before anything runs, and nothing asks
 again at run time (decisions.md D260: only critical operations ask; an
 extension's view reaching its declared host is not one).
 
@@ -294,7 +294,7 @@ sandboxes. Agreed through the existing package format:
 
 - An extension is an applet package (`.dashi-applet`, `applet.json`,
   signed, from the catalog), with `shows`, `preferences` and modes `list`,
-  `grid`, `detail` added to the manifest (`packages/applet/src/manifest.ts`
+  `grid`, `detail` added to the manifest (`packages/sdk/src/manifest.ts`
   parses them; `manifest.schema.json` says the same). Its shelves come from
   `shows` (`showsOf`: an applet without it is a menu bar applet, and a
   launcher one too when it has commands).

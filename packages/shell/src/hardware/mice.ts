@@ -3,14 +3,14 @@
  * `dev.dashi.Hardware1.Mice` interface. The shell says who drives the mice
  * (`Drive`: Dashi, or OpenLogi when its agent runs) and hears `Button`,
  * what a diverted button did, sent to it alone. The settings are the
- * applets' and Settings' to change (`@dashi/applet/mice`); this side reads
+ * applets' and Settings' to change (`@dashios/sdk/mice`); this side reads
  * them and carries out the buttons (mouse/).
  *
  * A development run never calls `Drive`: the host's own mouse is left alone.
  */
 
-import { MICE, type MiceStatus, parseMice } from "@dashi/applet/mice";
-import { type Infer, int, literal, maybe, nullable, obj, str } from "@dashi/shape";
+import { type Infer, int, literal, maybe, nullable, obj, str } from "@dashios/schema";
+import { MICE, type MiceStatus, parseMice } from "@dashios/sdk/mice";
 import type { BusLike } from "../shared/dbus/index.ts";
 import type { HardwareBus } from "./client.ts";
 

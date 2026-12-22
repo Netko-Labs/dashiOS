@@ -1,6 +1,6 @@
 /** A pull request's detail (store-v2 frame L7): its description, and a facts column with its checks, branch and link. */
 
-import { Action, ActionPanel, Detail, useAccount, usePreferences, useQuery } from "@dashi/applet/launcher";
+import { Action, ActionPanel, Detail, useAccount, usePreferences, useQuery } from "@dashios/sdk/launcher";
 import { ago, type Checks, checksOf, type PullRequest } from "./api.ts";
 
 const CHECKS: Record<Checks, { text: string; tone: "moss" | "ume" | "secondary" }> = {

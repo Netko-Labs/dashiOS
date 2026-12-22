@@ -4,7 +4,7 @@
  * not be shown.
  */
 
-import { Button, Notice, type useUndo } from "@dashi/ui";
+import { Button, Notice, type useUndo } from "@dashios/ui";
 import { type ReactElement, useState } from "react";
 import type { CalendarModel } from "../model.ts";
 import type { CalendarState } from "../state.ts";

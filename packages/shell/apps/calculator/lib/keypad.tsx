@@ -9,7 +9,7 @@
  * into the expression line as the keyboard does.
  */
 
-import { KeypadKey, useTextSize } from "@dashi/ui";
+import { KeypadKey, useTextSize } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import type { KeyId } from "./keys.ts";
 import { COLUMNS, GAP, type KeypadLayout, keyFontSize, ROWS } from "./layout.ts";

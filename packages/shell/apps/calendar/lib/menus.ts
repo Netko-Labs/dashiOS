@@ -12,7 +12,7 @@
  * ⌫ on the grid deletes.
  */
 
-import { type UndoState, undoMenuItems } from "@dashi/ui";
+import { type UndoState, undoMenuItems } from "@dashios/ui";
 import type { MenuSpec } from "../../kit/index.ts";
 import type { View } from "./layout.ts";
 

@@ -5,7 +5,7 @@
  * the apps using the most processor time over the last minutes.
  */
 
-import { INFO, pill, RADIUS, SPACE, TYPE, toneOf, useDark, WARNING } from "@dashi/ui";
+import { INFO, pill, RADIUS, SPACE, TYPE, toneOf, useDark, WARNING } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { chargingBand, drawChart, drawMax, levelChart } from "../../../battery/chart.ts";

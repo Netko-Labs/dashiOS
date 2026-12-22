@@ -9,7 +9,7 @@
  * repeat is written as edits.ts says.
  */
 
-import { UndoStack } from "@dashi/ui";
+import { UndoStack } from "@dashios/ui";
 
 import {
   busyDays,

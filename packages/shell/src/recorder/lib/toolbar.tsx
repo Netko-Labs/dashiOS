@@ -12,7 +12,7 @@
  * glass, but the toolbar is never in the picture (decisions.md D815).
  */
 
-import { Button, type Choice, Frosted, GlyphButton, Segmented, SHEET_RADIUS, SPACE, TYPE, useColors } from "@dashi/ui";
+import { Button, type Choice, Frosted, GlyphButton, Segmented, SHEET_RADIUS, SPACE, TYPE, useColors } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { KeyCatcher, type OpenOverlay, type OverlayHandle } from "../../overlay.tsx";

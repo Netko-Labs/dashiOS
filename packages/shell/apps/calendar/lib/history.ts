@@ -1,12 +1,12 @@
 /**
- * What Calendar can take back (Edit › Undo, @dashi/ui's stack): a new event,
+ * What Calendar can take back (Edit › Undo, @dashios/ui's stack): a new event,
  * an edit (a "Move Event" when only its time or calendar changed), a deleted
  * event, and one deleted occurrence of a repeat. Each step puts the event
  * back exactly as it was (its uid, alerts, and the properties Calendar does
  * not edit), and Redo puts the later version back.
  */
 
-import type { UndoAction } from "@dashi/ui";
+import type { UndoAction } from "@dashios/ui";
 import type { CalEvent, CalendarStore } from "../../../src/shared/calendar/index.ts";
 
 /** Where an event was and is, and how it looked each time; null where it did not exist. */

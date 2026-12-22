@@ -6,7 +6,7 @@
  * still filtering the list always shows.
  */
 
-import { glyphs, SearchField, Segmented, ToolbarButton } from "@dashi/ui";
+import { glyphs, SearchField, Segmented, ToolbarButton } from "@dashios/ui";
 import type { MonitorModel } from "../hooks/use-monitor-window.ts";
 import { submitSelection } from "../lines.ts";
 import type { ViewChoices } from "../menus.ts";

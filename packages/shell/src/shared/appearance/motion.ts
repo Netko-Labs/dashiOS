@@ -7,8 +7,8 @@
  */
 
 import { existsSync, readFileSync } from "node:fs";
-import { bool, isRecord, literal } from "@dashi/shape";
-import { CARET } from "@dashi/ui";
+import { bool, isRecord, literal } from "@dashios/schema";
+import { CARET } from "@dashios/ui";
 import { settingsPath } from "../settings/index.ts";
 
 export const POINTER_SIZES = [24, 32, 40, 48] as const;

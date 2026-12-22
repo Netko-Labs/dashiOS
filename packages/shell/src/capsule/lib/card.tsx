@@ -12,7 +12,7 @@
  * line under it (line.tsx) stays solid.
  */
 
-import { Frosted, KeyedText, Button as KitButton, type Palette, RADIUS, SHADOW, SPACE, useColors, WEIGHT } from "@dashi/ui";
+import { Frosted, KeyedText, Button as KitButton, type Palette, RADIUS, SHADOW, SPACE, useColors, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useEffect, useState } from "react";
 import { type Cell, STOP_KEYS } from "../../shared/pill/index.ts";

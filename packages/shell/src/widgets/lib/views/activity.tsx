@@ -1,5 +1,5 @@
 /** One minute of real CPU samples, taken by SystemLoad only while visible. */
-import { SPACE } from "@dashi/ui";
+import { SPACE } from "@dashios/ui";
 import { Svg, View } from "@mirinjs/metal";
 import { span } from "../../layout.ts";
 import { useCard } from "../../look.tsx";

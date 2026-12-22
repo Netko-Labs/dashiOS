@@ -7,7 +7,7 @@
  * units wide (one device pixel where it is shown: pictures.ts works it out).
  */
 
-import { ICON_EDGE } from "@dashi/ui";
+import { ICON_EDGE } from "@dashios/ui";
 
 import type { V2Icon } from "../types.ts";
 import { BARE_MARGIN, BARE_SHARE } from "./bare.ts";

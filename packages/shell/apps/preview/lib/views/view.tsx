@@ -10,7 +10,7 @@
  * open, the window offers only that, Open… and the recent files.
  */
 
-import { AppWindow, useColors, useSurface } from "@dashi/ui";
+import { AppWindow, useColors, useSurface } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useState, useSyncExternalStore } from "react";
 import { type Clipboard, systemClipboard, useAppMenus } from "../../../kit/index.ts";

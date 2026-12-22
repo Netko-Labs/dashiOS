@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // H22, controls come from the kit (docs/design.html UI-1, UI-8 to UI-15; conventions.md "UI Components"):
-// outside packages/dashi-ui, in production .tsx files:
+// outside packages/ui, in production .tsx files:
 //   role:<r>     a View given accessibilityRole button, switch, checkbox, radio, tab, slider or link that
 //                draws its own look (a fill, an edge or a radius in its style): a control made by hand.
 //                Rows (menuitem, option) have their own rules (CO-9) and are left out.
@@ -118,7 +118,7 @@ if (import.meta.main) {
   const found: Counts = new Map();
   for (const hit of hits) found.set(hit.file, (found.get(hit.file) ?? 0) + 1);
   const header = [
-    "# H22 (scripts/check-design-kit.ts): controls drawn outside @dashi/ui, per file. Shrink-only: move each",
+    "# H22 (scripts/check-design-kit.ts): controls drawn outside @dashios/ui, per file. Shrink-only: move each",
     "# onto the kit's control (UI-1, UI-8 to UI-15), then `bun scripts/check-design-kit.ts --shrink`.",
   ];
   const outcomes = byWorkstream("h22", found, "controls drawn outside the kit", header);

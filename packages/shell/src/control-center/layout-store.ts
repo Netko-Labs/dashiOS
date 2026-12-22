@@ -11,7 +11,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 import { useSyncExternalStore } from "react";
 import { DEFAULT_LAYOUT } from "./catalog.ts";
 import { KNOWN_BEFORE_0_10, type Layout, parseLayout, withNewTiles } from "./layout.ts";

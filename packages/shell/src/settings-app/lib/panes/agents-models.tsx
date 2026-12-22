@@ -9,9 +9,10 @@
  * Anthropic key lists, what Ollama has installed.
  */
 
-import { PopUpButton, type PopUpOption } from "@dashi/ui";
+import { PopUpButton, type PopUpOption } from "@dashios/ui";
 import { useEffect, useState } from "react";
 import { ANSWERERS, type AnswererChoice } from "../../../agents/ask/answerer.ts";
+import { FIREWORKS_MODELS } from "../../../agents/ask/fireworks.ts";
 import type { AnswerStatus } from "../../../agents/ask/types.ts";
 import { Group } from "../../../shared/cards/index.ts";
 import { useSettings } from "../../hooks.ts";
@@ -32,6 +33,7 @@ const NAMED: Partial<Record<AnswererChoice, ReadonlyArray<{ value: string; label
     { value: "haiku", label: "Haiku" },
     { value: "fable", label: "Fable" },
   ],
+  opencode: FIREWORKS_MODELS,
   codex: [
     { value: "gpt-5-codex", label: "gpt-5-codex" },
     { value: "gpt-5", label: "gpt-5" },

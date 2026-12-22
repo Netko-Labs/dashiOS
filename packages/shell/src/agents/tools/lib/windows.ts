@@ -1,6 +1,6 @@
 /** Windows and apps: what is open, opening and arranging it, ending it, and locking the screen. */
 
-import { optional } from "@dashi/shape";
+import { optional } from "@dashios/schema";
 import { ARRANGE } from "../../../layout.ts";
 import { fail, type ToolDef, whole } from "../define.ts";
 import { custom, tool, windowId } from "./args.ts";

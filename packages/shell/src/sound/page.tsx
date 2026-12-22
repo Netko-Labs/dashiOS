@@ -9,7 +9,7 @@
  * last: the full mixer is there.
  */
 
-import { SliderTile, TILE } from "@dashi/ui";
+import { SliderTile, TILE } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { type ReactNode, useEffect } from "react";
 import { percentText } from "../control-center/catalog.ts";

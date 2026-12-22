@@ -3,7 +3,7 @@
  * asking who owns them.
  */
 
-import { list, str } from "@dashi/shape";
+import { list, str } from "@dashios/schema";
 import type { DBusConnection } from "./connection.ts";
 import { DBusError, ERRORS } from "./errors.ts";
 import { value } from "./lib/reply.ts";

@@ -7,8 +7,8 @@
  * one surface, and the options open inside it.
  */
 
-import type { ViewNode } from "@dashi/applet";
-import { Button, Checkbox, PICK_ROW, PickRow, PopUpButton, RADIUS, SPACE, useColors, useSurface } from "@dashi/ui";
+import type { ViewNode } from "@dashios/sdk";
+import { Button, Checkbox, PICK_ROW, PickRow, PopUpButton, RADIUS, SPACE, useColors, useSurface } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useState } from "react";
 import { nameOf, optionsOf } from "./form-fields.ts";

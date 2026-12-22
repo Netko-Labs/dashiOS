@@ -19,7 +19,7 @@ import {
   useDark,
   useTextScale,
   WEIGHT,
-} from "@dashi/ui";
+} from "@dashios/ui";
 import { type Bounds, Text, View } from "@mirinjs/metal";
 import { SIDEBAR } from "./sidebar-measures.ts";
 

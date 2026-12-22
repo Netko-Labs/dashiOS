@@ -9,7 +9,7 @@
  * to set, so the scroll is ours, as on the document surface.
  */
 
-import { CLEAR, Picture, RADIUS, SPACE, TYPE, useColors, useSurface, WEIGHT } from "@dashi/ui";
+import { CLEAR, Picture, RADIUS, SPACE, TYPE, useColors, useSurface, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LINE_PX } from "../document.ts";

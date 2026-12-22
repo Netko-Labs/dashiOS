@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { WINDOW_LIGHTS } from "@dashi/ui";
+import { WINDOW_LIGHTS } from "@dashios/ui";
 import { ARROW_NUDGE, glyphSvg, growth, HOVER_SCALE, paint, SHAPES } from "../src/appearance/lib/gtk-shapes.ts";
 
 // M4, D1192: GTK's shapes are the compositor's. The glyph a reached shape wears is drawn as comp draws it

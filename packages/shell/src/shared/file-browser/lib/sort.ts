@@ -1,6 +1,6 @@
 /** Sorting a listing: folders stay on top, whatever the column, as in most file managers. */
 
-import { type Column, type SortState, sortRows } from "@dashi/ui";
+import { type Column, type SortState, sortRows } from "@dashios/ui";
 import { type FileItem, kindText } from "../../files/index.ts";
 import { formatDate, formatSize } from "../format.ts";
 

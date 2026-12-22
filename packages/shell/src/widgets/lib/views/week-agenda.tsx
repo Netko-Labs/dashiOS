@@ -1,5 +1,5 @@
 /** The wide calendar follows the local week. The unselected view tracks midnight. */
-import { Button, GlyphButton, glyphs, SPACE, WeekStrip } from "@dashi/ui";
+import { Button, GlyphButton, glyphs, SPACE, WeekStrip } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useState, useSyncExternalStore } from "react";
 import { calendarBridge } from "../../../calendar/bridge.ts";

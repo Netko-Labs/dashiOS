@@ -11,7 +11,7 @@
  * that says neither as destructive.
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 import type { Scope } from "../consent.ts";
 import type { Call, CallError, ToolName } from "./types.ts";
 

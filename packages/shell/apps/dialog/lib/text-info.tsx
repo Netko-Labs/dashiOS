@@ -4,7 +4,7 @@
  * `--checkbox` adds a box to tick before OK is enabled (a license to accept).
  */
 
-import { Checkbox, RADIUS, SPACE, TextArea, TYPE, useColors, useSurface } from "@dashi/ui";
+import { Checkbox, RADIUS, SPACE, TextArea, TYPE, useColors, useSurface } from "@dashios/ui";
 import { ScrollView, Text } from "@mirinjs/metal";
 import { useEffect, useState } from "react";
 import { type Answer, DialogFrame, standardButtons } from "./frame.tsx";

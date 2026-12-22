@@ -4,7 +4,7 @@
  * that moves the now line.
  */
 
-import { useColors, useUndo } from "@dashi/ui";
+import { useColors, useUndo } from "@dashios/ui";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { Occurrence } from "../../../../src/shared/calendar/index.ts";
 import { viewDays } from "../layout.ts";

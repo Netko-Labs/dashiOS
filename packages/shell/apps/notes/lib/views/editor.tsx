@@ -17,7 +17,7 @@
  * line over it says it is deleted, and the toolbar has Restore.
  */
 
-import { Button, EmptyState, NoResults, SPACE, useColors, useSurface } from "@dashi/ui";
+import { Button, EmptyState, NoResults, SPACE, useColors, useSurface } from "@dashios/ui";
 import { ScrollView, type TextInputHandle, View } from "@mirinjs/metal";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { daysLeft, editedLine, KEEP_DAYS, untitled } from "../../../../src/shared/notes/index.ts";

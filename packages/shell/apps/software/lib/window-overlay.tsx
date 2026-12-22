@@ -4,7 +4,7 @@
  * the failure of a change. One at a time; the page is under it.
  */
 
-import { PopupMenu } from "@dashi/ui";
+import { PopupMenu } from "@dashios/ui";
 import type { ReactNode } from "react";
 import { AppletConsentSheet, type StoreImages } from "../../../src/shared/applet-store/index.ts";
 import { ExtensionSettingsSheet } from "../../../src/shared/extension-settings/settings-sheet.tsx";

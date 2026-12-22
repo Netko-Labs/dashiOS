@@ -8,7 +8,7 @@
  * floats on regular glass, the area's notes are paper.
  */
 
-import { GLASS, Picture, pill, RADIUS, SPACE, TYPE, toneOf, useColors, useControlColors, useDark, WEIGHT } from "@dashi/ui";
+import { GLASS, Picture, pill, RADIUS, SPACE, TYPE, toneOf, useColors, useControlColors, useDark, WEIGHT } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { type ReactNode, useMemo } from "react";
 import { AppIcon } from "../../shared/apps/index.ts";

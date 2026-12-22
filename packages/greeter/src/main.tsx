@@ -8,7 +8,7 @@
  *   GREETD_SOCK=… WAYLAND_DISPLAY=… bun src/main.tsx
  */
 
-import { hostTextAntialiasing, TextSelectionLook } from "@dashi/ui";
+import { hostTextAntialiasing, TextSelectionLook } from "@dashios/ui";
 import { type NativeHostTransport, render, spawnNativeHost } from "@mirinjs/metal";
 import type { ReactElement } from "react";
 import { LoginAccess } from "./access.ts";

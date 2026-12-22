@@ -14,7 +14,7 @@ import {
   useColors,
   useDark,
   WEIGHT,
-} from "@dashi/ui";
+} from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { Exhibit, PageBody } from "../specimen.tsx";
 

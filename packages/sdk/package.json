@@ -1,0 +1,56 @@
+{
+  "name": "@dashios/sdk",
+  "version": "0.10.1-next.2",
+  "type": "module",
+  "description": "Dashi SDK for applets, launcher extensions and widgets. Includes native popovers, manifests, package signing and the dashi-applet CLI.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./manifest": "./src/manifest.ts",
+    "./permissions": "./src/permissions.ts",
+    "./protocol": "./src/protocol.ts",
+    "./power": "./src/power.ts",
+    "./mice": "./src/mice.ts",
+    "./package": "./src/package.ts",
+    "./signing": "./src/signing/index.ts",
+    "./catalog": "./src/catalog.ts",
+    "./popover": "./src/popover.tsx",
+    "./manifest.schema.json": "./manifest.schema.json",
+    "./launcher": "./src/launcher/index.ts"
+  },
+  "bin": {
+    "dashi-applet": "./src/cli/main.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "bun test"
+  },
+  "peerDependencies": {
+    "@dashios/ui": "0.10.1-next.1",
+    "@mirinjs/metal": "0.1.0-alpha.2",
+    "react": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/react": "^19.2.0",
+    "typescript": "^5.9.0"
+  },
+  "dependencies": {
+    "@dashios/schema": "0.10.1-next.2",
+    "react-reconciler": "^0.33.0",
+    "@types/react-reconciler": "^0.32.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "next"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Netko-Labs/dashiOS.git",
+    "directory": "packages/sdk"
+  },
+  "files": [
+    "src",
+    "manifest.schema.json"
+  ]
+}

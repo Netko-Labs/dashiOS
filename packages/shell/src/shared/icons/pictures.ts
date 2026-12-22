@@ -6,7 +6,7 @@
  * tile's box.
  */
 
-import { ICON_EDGE } from "@dashi/ui";
+import { ICON_EDGE } from "@dashios/ui";
 import { BARE_MARGIN, BARE_SHARE, bareSvg } from "./lib/bare.ts";
 import { smallSvg } from "./lib/small.ts";
 import { MARGIN, tileSvg } from "./lib/tile.ts";

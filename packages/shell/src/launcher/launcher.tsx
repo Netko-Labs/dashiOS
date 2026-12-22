@@ -27,7 +27,7 @@
  *   narrows the panel to its rows behind a chip; Esc leaves it.
  */
 
-import { Frosted, SHADOW, useColors } from "@dashi/ui";
+import { Frosted, SHADOW, useColors } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { fieldAccess } from "./access.ts";
 import { useCommands, useExtraKeys } from "./lib/commands.ts";

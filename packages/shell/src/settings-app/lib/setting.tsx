@@ -7,7 +7,7 @@
  * registry's would not do (a slider, a picker, a live reading).
  */
 
-import { FoldedChoices, type RistrettoName, Switch } from "@dashi/ui";
+import { FoldedChoices, type RistrettoName, Switch } from "@dashios/ui";
 import { createContext, type ReactNode, useCallback, useContext, useSyncExternalStore } from "react";
 import type { FlagsStore } from "../../shared/control-center/index.ts";
 import { type RowDef, type SettingId, type SettingValue, settingRow, valueOf } from "../registry/index.ts";

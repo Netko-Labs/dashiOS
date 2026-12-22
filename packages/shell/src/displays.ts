@@ -2,7 +2,7 @@
  * Each screen's scale when nobody chose one: a sharp laptop panel or a 4K
  * monitor shouldn't come up with everything tiny. Bun picks it from the
  * screen's pixel density and how far away it is seen (`defaultScale`,
- * @dashi/ui: the login screen uses it too); the arrangement asks dashi-comp
+ * @dashios/ui: the login screen uses it too); the arrangement asks dashi-comp
  * for it whenever a set of screens is restored (display-config/manager.ts).
  * A screen that reports no physical size (a projector, a VM) stays at 1.
  *
@@ -12,7 +12,7 @@
  * port gets its own; display-config/scale.ts).
  */
 
-import { defaultScale, SCALES } from "@dashi/ui";
+import { defaultScale, SCALES } from "@dashios/ui";
 import type { Compositor, Frame, Output } from "./compositor/index.ts";
 import { seenSize } from "./compositor/outputs.ts";
 import { monitorsOf, type VrrMode } from "./display-config/monitors.ts";

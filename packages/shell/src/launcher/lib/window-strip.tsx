@@ -5,7 +5,7 @@
  * where the frames are (`onLayout`).
  */
 
-import { RADIUS, useColors } from "@dashi/ui";
+import { RADIUS, useColors } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import type { ReactElement } from "react";
 import { STRIP } from "../pictures.ts";

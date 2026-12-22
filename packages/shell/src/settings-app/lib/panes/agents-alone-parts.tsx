@@ -1,6 +1,6 @@
 /** Settings › Agents, Work alone's smaller parts (agents-alone.tsx): several choices as the kit's checkboxes, and the field that adds a site. */
 
-import { Checkbox, SPACE, TextField, TYPE } from "@dashi/ui";
+import { Checkbox, SPACE, TextField, TYPE } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { useColors } from "../../colors.ts";

@@ -7,7 +7,7 @@
  * ring (lib/turns.ts).
  */
 
-import { TextSelectionLook } from "@dashi/ui";
+import { TextSelectionLook } from "@dashios/ui";
 import { render } from "@mirinjs/metal";
 import type { PersonQuestion } from "../actions/index.ts";
 import { type AgentUi, type Answer, DENY, type PersonAnswer, type PersonAsk, personAnswered, SHEET_LAYERS, SheetQueue } from "../agents/index.ts";

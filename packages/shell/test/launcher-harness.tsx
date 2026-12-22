@@ -4,7 +4,7 @@
  * Shared by the launcher's view tests; each calls `unmountLauncher` after each test.
  */
 
-import { lightColors, paintedPalette } from "@dashi/ui";
+import { lightColors, paintedPalette } from "@dashios/ui";
 import { type NativeEvent, type NativeRoot, type NativeTransport, render } from "@mirinjs/metal";
 import { Launcher } from "../src/launcher/launcher.tsx";
 import type { LauncherFiles, LauncherProps } from "../src/launcher/props.ts";

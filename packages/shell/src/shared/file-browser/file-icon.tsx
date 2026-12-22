@@ -5,7 +5,7 @@
  * Ristretto's grey for "none" (CO-16, CO-14).
  */
 
-import { ON_COLOUR, RADIUS, SPACE, toneOf, useDark, WEIGHT } from "@dashi/ui";
+import { ON_COLOUR, RADIUS, SPACE, toneOf, useDark, WEIGHT } from "@dashios/ui";
 import { Image, Text, View } from "@mirinjs/metal";
 import { type FileItem, splitName } from "../files/index.ts";
 import { iconKind } from "./lib/file-icons.ts";

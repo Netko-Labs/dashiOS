@@ -7,7 +7,7 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { bool, type Infer, int, list, must, obj, optional, str } from "@dashi/shape";
+import { bool, type Infer, int, list, must, obj, optional, str } from "@dashios/schema";
 
 const Pair = obj({
   id: str(),

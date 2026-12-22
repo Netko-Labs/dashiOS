@@ -3,7 +3,7 @@
  * (every n-th row from its id), `spp` samples a pixel on a stratified grid, and writes into the shared picture.
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 import type { PassJob } from "./run.ts";
 import type { Pixel, Scene } from "./scene.ts";
 

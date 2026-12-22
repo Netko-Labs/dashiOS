@@ -4,7 +4,7 @@
  * file is dragged over the window.
  */
 
-import { RADIUS, SPACE, useColors } from "@dashi/ui";
+import { RADIUS, SPACE, useColors } from "@dashios/ui";
 import { type Bounds, type DropInfo, View } from "@mirinjs/metal";
 import { useState } from "react";
 import type { Day, Occurrence } from "../../../../src/shared/calendar/index.ts";

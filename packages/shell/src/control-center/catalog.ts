@@ -1,6 +1,6 @@
 /** The system controls and their live presentation. A missing device leaves its saved placement intact. */
 
-import { type RistrettoName, STEAM_COLOUR } from "@dashi/ui";
+import { type RistrettoName, STEAM_COLOUR } from "@dashios/ui";
 import { wifiGlyph } from "../glyphs.ts";
 import { bowlGlyph, LAPTOP } from "../keepawake/glyphs.ts";
 import { graphicsGlyph, keyboardLightGlyph, modeGlyph } from "../laptop/glyphs.ts";

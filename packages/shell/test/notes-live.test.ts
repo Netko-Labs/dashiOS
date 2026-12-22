@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { UndoStack } from "@dashi/ui";
+import { UndoStack } from "@dashios/ui";
 import { plainError } from "../apps/notes/lib/errors.ts";
 import { type MenuContext, notesMenus } from "../apps/notes/lib/menus.ts";
 import { NotesModel } from "../apps/notes/lib/model.ts";

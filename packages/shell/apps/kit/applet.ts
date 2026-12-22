@@ -1,12 +1,12 @@
 /**
  * A program's own items in Dashi's menu bar: the client lives in
- * @dashi/applet now (packages/applet/src/client.ts, docs/applets.md), with
+ * @dashios/sdk now (packages/sdk/src/client.ts, docs/applets.md), with
  * popovers, submenus, and the manifest; the kit's index names it for
  * apps. `appletsClient()` is the process's one connection, version 1
  * (no manifest), as it always was.
  */
 
-import { AppletsClient, appletsSocketPath } from "@dashi/applet";
+import { AppletsClient, appletsSocketPath } from "@dashios/sdk";
 
 let shared: AppletsClient | null = null;
 

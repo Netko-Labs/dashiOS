@@ -8,7 +8,7 @@
  * and an agent's changes nothing. Choosing a character is one change and one Undo.
  */
 
-import { type Confirm, FoldedChoices, useConfirm } from "@dashi/ui";
+import { type Confirm, FoldedChoices, useConfirm } from "@dashios/ui";
 import { useState, useSyncExternalStore } from "react";
 import {
   CHARACTERS,

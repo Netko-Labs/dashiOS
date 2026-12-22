@@ -5,7 +5,7 @@
  * (boot/dictation.ts). Only the person's own press changes them.
  */
 
-import { FoldedChoices } from "@dashi/ui";
+import { FoldedChoices } from "@dashios/ui";
 import { DICTATION_KEY_LABELS } from "../../../dictation/index.ts";
 import { Group } from "../../../shared/cards/index.ts";
 import { DICTATION_KEYS, isDictationKeyId } from "../../../shared/pill/index.ts";

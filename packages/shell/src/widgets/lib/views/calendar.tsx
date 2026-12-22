@@ -1,6 +1,6 @@
 /** Calendar (red, CO-11): today's date large and what is next; on the lock screen, the events are blanks and the month has no busy marks (#27). */
 
-import { pill, type RistrettoName, SPACE, useTextScale, WEIGHT, weekdayLetters } from "@dashi/ui";
+import { pill, type RistrettoName, SPACE, useTextScale, WEIGHT, weekdayLetters } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { calendarBridge } from "../../../calendar/bridge.ts";
 import { instantOf, type Occurrence } from "../../../shared/calendar/index.ts";

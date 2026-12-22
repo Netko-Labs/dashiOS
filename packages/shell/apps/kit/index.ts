@@ -1,7 +1,7 @@
 // Dashi's app kit: the runtime a first-party Metal app runs on (README "First-party apps").
-// Its components are @dashi/ui's.
+// Its components are @dashios/ui's.
 
-export { type AppletHandlers, type AppletSpec, AppletsClient } from "@dashi/applet";
+export { type AppletHandlers, type AppletSpec, AppletsClient } from "@dashios/sdk";
 export type { MenuItemSpec, MenuSpec } from "../../src/shared/app-menus/index.ts";
 export { type Clipboard, systemClipboard } from "../../src/shared/clipboard/index.ts";
 export { onWindowTyping, typingOf } from "../../src/shared/metal/index.ts";

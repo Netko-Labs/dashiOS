@@ -7,7 +7,7 @@
  * press changes them.
  */
 
-import { FoldedChoices, SPACE } from "@dashi/ui";
+import { FoldedChoices, SPACE } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { type ModelsView, type SpokenTongue, spokenTongues, type TongueCode, type VoiceParts, withTongue } from "../../../voice/index.ts";
 import { useSettings } from "../../hooks.ts";

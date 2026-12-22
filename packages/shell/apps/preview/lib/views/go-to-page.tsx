@@ -1,6 +1,6 @@
 /** Go to Page…, from a PDF page's right-click menu: a page number, the document's last page at most. A form sheet (UI-15), as Text Editor's Go to line. */
 
-import { FormSheet, TextField, TYPE, useColors } from "@dashi/ui";
+import { FormSheet, TextField, TYPE, useColors } from "@dashios/ui";
 import { Text } from "@mirinjs/metal";
 import { useState } from "react";
 

@@ -940,6 +940,33 @@ Tests: `test/launcher-talk.test.tsx`, `test/assistant-talk.test.ts`,
   Claude Code `--model`, Codex `--model`, OpenCode `--model`, a key's
   model, Ollama's model; the log line says `by=typing model="…"`.
 
+### Fireworks Nexus and DeepSeek Flash
+
+1. Connect Fireworks in OpenCode with `/connect` and select **fireworks.ai**.
+   For an existing Nexus setup, follow the
+   [OpenCode instructions](https://docs.fireworks.ai/nexus/harnesses/opencode).
+   Dashi uses OpenCode's credentials and leaves its global model alone.
+2. In **Settings › Agents**, choose **OpenCode**. Under **When you type**
+   or **When you speak**, pick **Fireworks Nexus Auto** for routing or
+   **DeepSeek Flash Ultra-fast** to pin DeepSeek V4.1 Flash 1017. The latter
+   requires access to the paid Fireworks route. A Nexus subscription and
+   a Fireworks Platform account have separate access.
+3. Start a fresh Launcher conversation and check the model in its header.
+   The normal assistant context and tool results go to the selected provider.
+   Choose **OpenCode’s own default** to go back.
+
+To test the [Ultra-fast route](https://fireworks.ai/blog/ultra-fast-now-generally-available)
+directly, set `FIREWORKS_API_KEY` in the benchmark process environment
+and run `bun run bench:flash` from the repo root. Each run sends one paid
+request with a fixed programming prompt and a 4,096-token output cap.
+It reads no OpenCode credentials or desktop content.
+
+The estimate uses [Fireworks server timings](https://docs.fireworks.ai/api-reference/post-chatcompletions)
+and completion tokens. It divides the tokens after the first by the server
+time after the first token. The end-to-end rate includes the entire HTTP
+round trip. Compare several runs against the 1,400 tokens/s target. Neither
+number includes OpenCode startup, tool execution or speech synthesis.
+
 ## Agents in the launcher
 
 Local first (docs/betterments.html, "Agents in the launcher",

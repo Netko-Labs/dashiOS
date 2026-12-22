@@ -4,7 +4,7 @@
  * in held slots, found), and the section each state draws.
  */
 
-import { INFO } from "@dashi/ui";
+import { INFO } from "@dashios/ui";
 import { MIN_QUERY } from "../shared/files/index.ts";
 import { answerFor } from "./lib/answers/index.ts";
 import type { DetailPart, FormPart } from "./lib/tree-rows.ts";

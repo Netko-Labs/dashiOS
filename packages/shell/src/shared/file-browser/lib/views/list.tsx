@@ -1,6 +1,6 @@
 /** The list view: the kit's Table with Name, Date Modified, Size, and Kind (Where while searching), sortable. */
 
-import { type Column, OPACITY, SPACE, Table, useColors, useDark, useTextScale, useTextSize } from "@dashi/ui";
+import { type Column, OPACITY, SPACE, Table, useColors, useDark, useTextScale, useTextSize } from "@dashios/ui";
 import { type DragFiles, type PointerInfo, Text, View } from "@mirinjs/metal";
 import { useMemo, useState } from "react";
 import type { FileItem } from "../../../files/index.ts";
@@ -16,7 +16,7 @@ import { RenameInPlace } from "./rename-field.tsx";
 
 /** A row at the default text size; it grows with the name it holds (the kit's Table grows it alike, TY-3, D1253). */
 const ROW = 26;
-/** The table's rows start this far in from its sides, and it keeps this much under the last (`@dashi/ui`'s `Table`). */
+/** The table's rows start this far in from its sides, and it keeps this much under the last (`@dashios/ui`'s `Table`). */
 const ROW_INSET = 5;
 const LIST_END = 8;
 /** The Name cell's icon and the gap after it. */

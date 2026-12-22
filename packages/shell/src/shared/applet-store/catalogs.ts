@@ -11,8 +11,8 @@
  * screenshots come from CATALOG_HOSTS or the index's own host, https only.
  */
 
-import { isCatalogAddress, parsePublicKey, publicKeyLine } from "@dashi/applet";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
+import { isCatalogAddress, parsePublicKey, publicKeyLine } from "@dashios/sdk";
 import { httpsUrl } from "../software/parse-values.ts";
 import { DEFAULT_INDEX, hostsFor } from "./catalog.ts";
 import { DASHI_INDEX_KEY } from "./keys.ts";

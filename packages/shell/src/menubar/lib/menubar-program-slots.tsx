@@ -6,7 +6,7 @@
  * side (menubar-status.tsx) lays them out.
  */
 
-import { useColors } from "@dashi/ui";
+import { useColors } from "@dashios/ui";
 import type { Bounds } from "@mirinjs/metal";
 import { useSyncExternalStore } from "react";
 import {

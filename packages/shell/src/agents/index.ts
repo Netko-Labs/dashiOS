@@ -27,6 +27,7 @@ export {
   promptStyle,
 } from "./ask/answerer.ts";
 export { type AnswererRow, answererRows } from "./ask/choices.ts";
+export { FIREWORKS_MODELS, FLASH_ULTRAFAST } from "./ask/fireworks.ts";
 export { type HarnessStatus, hostFiles, shellPaths, signInCommand } from "./ask/harness/index.ts";
 export { ago, type HistoryEntry } from "./ask/history.ts";
 export { type KeyPlace, type ModelKeys, modelKeys, type Provider, vaultTokenSource } from "./ask/keys.ts";

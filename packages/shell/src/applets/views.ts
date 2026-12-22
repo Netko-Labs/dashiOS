@@ -12,7 +12,7 @@
  * not kept warm (store-v2 spec § 6: only past ~250 ms).
  */
 
-import { type AppletCommand, launcherOnly, type Manifest, type PreferenceValue, type ViewMessage, type ViewShellMessage } from "@dashi/applet";
+import { type AppletCommand, launcherOnly, type Manifest, type PreferenceValue, type ViewMessage, type ViewShellMessage } from "@dashios/sdk";
 import type { Outcome, Shown } from "../actions/index.ts";
 import { realTimers, type Timers } from "../shared/time/index.ts";
 import type { Drafts } from "./drafts.ts";

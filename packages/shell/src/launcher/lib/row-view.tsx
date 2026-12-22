@@ -19,7 +19,7 @@
  * says that (D1133).
  */
 
-import { CHEVRON_RIGHT, ChosenBar, ChosenTick, Keycap, type Palette, RADIUS, Shortcut, SPACE, Switch, useColors, WEIGHT } from "@dashi/ui";
+import { CHEVRON_RIGHT, ChosenBar, ChosenTick, Keycap, type Palette, RADIUS, Shortcut, SPACE, Switch, useColors, WEIGHT } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { AppIcon } from "../../shared/apps/index.ts";
 import type { Row, RowIcon, Tone } from "../row-model.ts";

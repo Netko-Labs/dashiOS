@@ -3,7 +3,7 @@
  * tested without a compositor.
  */
 
-import { SPACE } from "@dashi/ui";
+import { SPACE } from "@dashios/ui";
 import { MAX_SPACES } from "../model.ts";
 
 /** A rectangle in the row's own pixels, or the screen's. */

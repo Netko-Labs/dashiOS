@@ -10,7 +10,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { isRecord, must } from "@dashi/shape";
+import { isRecord, must } from "@dashios/schema";
 import { EVENT_NAMES, EventShape } from "../src/compositor/events.ts";
 import { METHODS } from "../src/compositor/table.ts";
 

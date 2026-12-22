@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { lightColors } from "@dashi/ui";
+import { lightColors } from "@dashios/ui";
 import { blocksOf, revealedLines } from "../apps/notes/lib/blocks.ts";
 import { lookOf } from "../apps/notes/lib/look.ts";
 import { displaySelection, sourceEdit, sourceSelection, toDisplay } from "../apps/notes/lib/offsets.ts";

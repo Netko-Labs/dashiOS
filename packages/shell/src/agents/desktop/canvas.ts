@@ -8,7 +8,7 @@
  * cropped to the element by the extension; never one with a secret field in it.
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 import type { BrowserLink } from "../../browser/bridge.ts";
 import { parseTab, type TabInfo } from "../../browser/index.ts";
 import { type RunContext, type ToolResult, text, toolError } from "../context.ts";

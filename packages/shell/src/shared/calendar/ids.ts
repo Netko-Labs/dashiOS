@@ -4,7 +4,7 @@
  * path, whoever sent it) and the color it takes.
  */
 
-import { deltaE, RISTRETTO, type RistrettoName, TONE_ORDER } from "@dashi/ui";
+import { deltaE, RISTRETTO, type RistrettoName, TONE_ORDER } from "@dashios/ui";
 import { cleanName } from "./lib/ics-write.ts";
 
 export const EXTENSION = ".ics";

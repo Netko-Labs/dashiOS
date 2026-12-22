@@ -7,7 +7,7 @@
  * Read from `outputs`, as Settings › Displays reads them.
  */
 
-import type { Manifest, ScreenMode } from "@dashi/applet";
+import type { Manifest, ScreenMode } from "@dashios/sdk";
 import type { Compositor, Output } from "../../compositor/index.ts";
 
 /** Panels that are the laptop's own: never DDC/CI, never another applet's monitor. */

@@ -15,7 +15,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { isRecord, must, obj, str } from "@dashi/shape";
+import { isRecord, must, obj, str } from "@dashios/schema";
 import { crx3, extensionId, idFromManifestKey, publicDer, updateManifest, zip } from "../src/browser/crx.ts";
 
 const { values } = parseArgs({

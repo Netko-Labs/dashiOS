@@ -1,4 +1,4 @@
-import { Group, Note, TextField } from "@dashi/ui";
+import { Group, Note, TextField } from "@dashios/ui";
 import { useState } from "react";
 import { LayoutPicker } from "../../../settings-app/keyboard.tsx";
 import type { SetupContext } from "../context.ts";

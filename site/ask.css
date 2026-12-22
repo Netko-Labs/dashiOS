@@ -1,0 +1,223 @@
+#ask {
+  display: grid;
+  grid-template-columns: 36% 59%;
+  align-items: center;
+  gap: 5%;
+  scroll-margin-top: clamp(32px, 6vw, 108px);
+  margin-block-end: clamp(44px, 5vw, 96px);
+}
+.examples button {
+  color: var(--pond);
+  display: block;
+  text-align: left;
+  width: 100%;
+  padding: 0.8em 0.3em 0.8em 1.3em;
+  border-left: 3px solid #01282a21;
+  font-size: clamp(17px, 1.3vw, 23px);
+  line-height: 1.5;
+}
+.examples button[aria-pressed="true"] {
+  border-color: #007759;
+}
+.examples button:hover {
+  background: #01282a08;
+}
+.examples strong {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.32em;
+  font-size: clamp(22px, 1.95vw, 36px);
+  font-weight: 570;
+  letter-spacing: -0.035em;
+}
+.examples strong::after {
+  content: "";
+  width: 0.35em;
+  height: 0.35em;
+  transform: rotate(45deg);
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  margin-left: auto;
+  opacity: 0.36;
+}
+.examples [aria-pressed="true"] strong::after {
+  color: #007759;
+  opacity: 1;
+}
+.examples button > :last-child {
+  color: var(--quiet);
+  display: block;
+  text-wrap: pretty;
+}
+.examples b {
+  font-weight: 600;
+  color: var(--pond);
+  white-space: nowrap;
+}
+#conversation {
+  margin: 0;
+  background-image: url("art/maple-current.webp");
+}
+.thread,
+.notice {
+  position: absolute;
+  background: #fbfbfff0;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid #fffc;
+  border-radius: 2.7cqw;
+  box-shadow:
+    0 1.5cqw 5cqw -1cqw #00151986,
+    0 0 0 1px #10142622;
+  line-height: 1.36;
+  font-size: 2.85cqw;
+}
+.thread {
+  width: 80%;
+  top: 50%;
+  left: 10%;
+  padding: 3.2cqw 3.5cqw 0;
+  transform: translateY(-50%);
+}
+.prompt {
+  margin-left: auto;
+  width: fit-content;
+  max-width: 86%;
+  border-radius: 2cqw;
+  background: #37315c10;
+  padding: 1.2cqw 2cqw;
+  text-wrap: pretty;
+}
+.thread strong {
+  display: flex;
+  align-items: center;
+  gap: 1.15cqw;
+  margin: 2.4cqw 0 0.75cqw;
+  font-weight: 630;
+}
+.thread strong::before {
+  content: "✦";
+  font-family: system-ui, sans-serif;
+  color: white;
+  background: #883fdf;
+  border-radius: 50%;
+  text-align: center;
+  width: 4cqw;
+  line-height: 4cqw;
+}
+.answer {
+  margin-left: 5.15cqw;
+  min-height: 2.72em;
+  text-wrap: pretty;
+}
+.reply {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 2.8cqw -3.5cqw 0;
+  border-top: 1px solid #2016331e;
+  color: #5d5a6d;
+  padding: 2.25cqw 3.5cqw;
+}
+.reply span {
+  border-left: 2px solid #883fdf;
+  padding-left: 0.9cqw;
+}
+#conversation .sheet {
+  width: 62%;
+  top: 57%;
+  left: 45%;
+}
+#conversation ul {
+  list-style: none;
+  margin: 2cqw 4.7cqw;
+  padding: 0;
+}
+#conversation li::before {
+  content: "";
+  display: inline-block;
+  width: 0.78em;
+  height: 0.78em;
+  margin-right: 0.5em;
+  vertical-align: -0.03em;
+  border: 1.5px solid #797984;
+  border-radius: 50%;
+}
+.notice {
+  right: 5%;
+  top: 7%;
+  padding: 1.65cqw 3cqw 1.65cqw 1.8cqw;
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+  font-size: 2.5cqw;
+}
+.notice img {
+  width: 6.6cqw;
+}
+#conversation:not([data-stage="done"]) :is(.sheet, .notice),
+#conversation[data-stage="done"] .thread {
+  visibility: hidden;
+}
+#conversation[data-stage="work"] small {
+  color: #6422af;
+  font-weight: 560;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #conversation[data-running][data-stage="done"] :is(.notice, .sheet) {
+    animation: arrive 360ms cubic-bezier(0.22, 0.7, 0.32, 1) both;
+  }
+  #conversation[data-running][data-stage="done"] .notice {
+    animation-delay: 230ms;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 -2.2cqw;
+  }
+}
+@media (max-width: 900px) {
+  #ask {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .examples strong::after {
+    transform: rotate(135deg);
+  }
+}
+@media (max-width: 570px) {
+  #conversation {
+    aspect-ratio: 1.22;
+  }
+  .thread {
+    width: 90%;
+    left: 5%;
+    font-size: 3.9cqw;
+    padding-top: 4cqw;
+  }
+  .reply {
+    margin-top: 4cqw;
+    padding-block: 3.25cqw;
+  }
+  .thread strong {
+    margin: 3.5cqw 0 1.4cqw;
+  }
+  .answer {
+    min-height: 4.08em;
+  }
+  .notice {
+    font-size: 3.45cqw;
+  }
+  #conversation .sheet {
+    width: 74%;
+    height: 58%;
+    font-size: 4.3cqw;
+  }
+  #conversation .sheet strong {
+    font-size: 4.8cqw;
+  }
+  #conversation .sheet span {
+    font-size: 3.5cqw;
+  }
+}

@@ -6,7 +6,7 @@
  * while it is open and stops when it closes.
  */
 
-import { Loading, TYPE } from "@dashi/ui";
+import { Loading, TYPE } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { useEffect, useState } from "react";
 import { failureLine } from "../../../bluetooth/failures.ts";

@@ -7,7 +7,7 @@
  * tile under a white check.
  */
 
-import { ON_COLOUR, useColors } from "@dashi/ui";
+import { ON_COLOUR, useColors } from "@dashios/ui";
 import { Svg, View } from "@mirinjs/metal";
 import { REVIEWED, VERIFIED, VERIFIED_CHECK } from "./glyphs.ts";
 

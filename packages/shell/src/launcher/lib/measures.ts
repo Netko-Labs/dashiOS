@@ -12,7 +12,7 @@
  * panel row's (13.5, 12.5, 10.5) and its greeting a heading (15).
  */
 
-import { RADIUS, SPACE, scaled, typeAt, useTextSize } from "@dashi/ui";
+import { RADIUS, SPACE, scaled, typeAt, useTextSize } from "@dashios/ui";
 import { createContext, useContext } from "react";
 
 /** The launcher's surface: the panel's width, and as tall as its most rows at any text size. */

@@ -3,7 +3,7 @@
  * agents' settings keep their order; a row's pane is its id's first part.
  */
 
-import { ACCENT_CHOICES, accentLabel, DEFAULT_ACCENT, DEFAULT_TEXT_SIZE, isAccentName, TEXT_SIZES } from "@dashi/ui";
+import { ACCENT_CHOICES, accentLabel, DEFAULT_ACCENT, DEFAULT_TEXT_SIZE, isAccentName, TEXT_SIZES } from "@dashios/ui";
 import { CORNER_NAMES, type CornerName, DEFAULT_CORNERS, DEFAULT_POINTER_SIZE, POINTER_SIZES } from "../../shared/appearance/index.ts";
 import { CONTRAST, CORNER, DISPLAY, IMAGE, MOON, MOTION, POINTER, RING, SLIDERS, TEXT, TOGGLE } from "../../shared/settings/index.ts";
 import type { Binding, ChoiceOption, RowDef } from "./types.ts";

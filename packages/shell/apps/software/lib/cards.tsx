@@ -9,7 +9,7 @@
  * state, so a progress tick redraws one card, not the grid.
  */
 
-import { RADIUS, SPACE, useColors, useSurface } from "@dashi/ui";
+import { RADIUS, SPACE, useColors, useSurface } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useState } from "react";
 import type { AppSummary } from "../../../src/shared/software/index.ts";

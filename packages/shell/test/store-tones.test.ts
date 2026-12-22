@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { contrastRatio, ON_COLOUR, TONE_ORDER, toneOf } from "@dashi/ui";
+import { contrastRatio, ON_COLOUR, TONE_ORDER, toneOf } from "@dashios/ui";
 import { tileOf } from "../apps/software/lib/applets/words.ts";
 import { CATEGORY_COLOURS } from "../apps/software/lib/glyphs.ts";
 

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { parseTree, type ViewNode } from "@dashi/applet";
+import { parseTree, type ViewNode } from "@dashios/sdk";
 import type { TreeActed, TreeSnapshot, TreeView } from "../src/actions/index.ts";
 import { markdownBlocks } from "../src/launcher/lib/detail-markdown.ts";
 import { treeScope } from "../src/launcher/lib/tree-scope.ts";

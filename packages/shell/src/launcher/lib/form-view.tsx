@@ -9,8 +9,8 @@
  * so at its foot. In the launcher's own type and fields (CO-6).
  */
 
-import type { FieldValue, ViewNode } from "@dashi/applet";
-import { SPACE, TextArea, TextField, useColors } from "@dashi/ui";
+import type { FieldValue, ViewNode } from "@dashios/sdk";
+import { SPACE, TextArea, TextField, useColors } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { CheckboxField, DropdownField, TagPickerField } from "./form-choices.tsx";
