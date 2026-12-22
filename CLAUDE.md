@@ -226,7 +226,7 @@ the same change.
   include a version bump for that library. Update exact consumer pins and
   lockfiles together. Bump affected dependents when their shipped pins change.
   Keep prereleases on their prerelease line. After a merge into
-  `release/X.Y.0` or `main`, CI publishes the library versions npm lacks
+  `main` (only there, D1828), CI publishes the library versions npm lacks
   under `next` once checks pass. Stable releases need separate approval.
 
 - Branch from the current release branch, `release/X.Y.0`, and merge back into

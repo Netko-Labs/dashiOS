@@ -1,6 +1,6 @@
 {
   "name": "@dashios/schema",
-  "version": "0.10.1-next.2",
+  "version": "0.10.1-next.3",
   "type": "module",
   "description": "Dashi's one parser for outside data: a shape gives the parser (unknown in, a typed value or a refusal that names the path out), the TypeScript type, and a JSON Schema. No dependencies.",
   "license": "MIT",
