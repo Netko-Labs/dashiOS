@@ -67,23 +67,11 @@ impl Player {
         let pipeline = gst::ElementFactory::make("playbin")
             .property("uri", uri.as_str())
             .property("video-sink", &video_sink)
-            .property(
-                "audio-sink",
-                gst::ElementFactory::make("fakesink")
-                    .build()
-                    .map_err(|error| error.to_string())?,
-            )
-            .property("mute", true)
+            // Only the picture: sound and subtitles are never decoded.
+            .property_from_str("flags", "video+deinterlace")
             .build()
             .map_err(|error| format!("GStreamer's playbin is missing: {error}"))?;
 
-        // Queue the same movie while the last frames are still playing. Seeking
-        // only after EOS leaves a gap while the decoder loads frame one.
-        pipeline.connect("about-to-finish", false, move |values| {
-            let playbin = values.first()?.get::<gst::Element>().ok()?;
-            playbin.set_property("uri", uri.as_str());
-            None
-        });
         watch_playback(&pipeline, errors)?;
         let player = Self { pipeline };
         player
@@ -98,28 +86,39 @@ impl Player {
     }
 }
 
+/// Loops the movie and reports its errors. The first round plays to its end;
+/// the seek back asks for a segment, so every later round ends in `SegmentDone`
+/// and goes on from frame one in the same decoder, without a flush or a gap.
+/// Queueing the movie in `about-to-finish` built a decoder for each round, and
+/// some stalled for ten seconds (D1830).
+///
 /// Keep the handler's lifetime tied to the player. A thread waiting on an
 /// empty bus can stay blocked after GStreamer has flushed it on shutdown.
 fn watch_playback(pipeline: &gst::Element, errors: Sender<String>) -> Result<(), String> {
     let looping = pipeline.downgrade();
     let bus = pipeline.bus().ok_or("no bus")?;
     bus.set_sync_handler(move |_, message| {
-        match message.view() {
+        let flags = match message.view() {
             gst::MessageView::Error(error) => {
                 let _ = errors.send(error.error().to_string());
+                None
             }
-            // Some files still reach EOS. Seek outside the streaming callback.
-            gst::MessageView::Eos(_) => {
-                if let Some(pipeline) = looping.upgrade() {
-                    pipeline.call_async(|pipeline| {
-                        let _ = pipeline.seek_simple(
-                            gst::SeekFlags::FLUSH | gst::SeekFlags::KEY_UNIT,
-                            gst::ClockTime::ZERO,
-                        );
-                    });
-                }
-            }
-            _ => {}
+            gst::MessageView::Eos(_) => Some(gst::SeekFlags::FLUSH | gst::SeekFlags::SEGMENT),
+            gst::MessageView::SegmentDone(_) => Some(gst::SeekFlags::SEGMENT),
+            _ => None,
+        };
+        // Seek outside the streaming callback.
+        if let Some((pipeline, flags)) = looping.upgrade().zip(flags) {
+            pipeline.call_async(move |pipeline| {
+                let _ = pipeline.seek(
+                    1.0,
+                    flags,
+                    gst::SeekType::Set,
+                    gst::ClockTime::ZERO,
+                    gst::SeekType::None,
+                    gst::ClockTime::NONE,
+                );
+            });
         }
         gst::BusSyncReply::Drop
     });
@@ -153,6 +152,10 @@ fn deliver(
 
 impl Drop for Player {
     fn drop(&mut self) {
+        // Nobody hears a player that goes: stopping mid-read, a demuxer now and then reports an error.
+        if let Some(bus) = self.pipeline.bus() {
+            bus.unset_sync_handler();
+        }
         let _ = self.pipeline.set_state(gst::State::Null);
     }
 }
@@ -188,9 +191,20 @@ mod tests {
 
     use super::Player;
 
+    /// The names of the decoders at work: a new one gets a new number.
+    fn decoders(pipeline: &gst::Pipeline) -> Vec<String> {
+        let kind = gst::ElementFactoryType::DECODER;
+        pipeline
+            .iterate_recurse()
+            .into_iter()
+            .filter_map(Result::ok)
+            .filter(|element| element.factory().is_some_and(|made| made.has_type(kind)))
+            .map(|element| element.name().to_string())
+            .collect()
+    }
+
     #[test]
-    #[ignore = "hangs now and then under the RPM build (even with 10 s); the yuzu work must fix it before main"]
-    fn the_video_repeats_and_releases_its_bus_when_replaced() {
+    fn the_video_repeats_in_one_decoder_and_releases_its_bus_when_replaced() {
         let video = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/loop.webm");
         let (frames, pictures) = channel::sync_channel(1);
         let (errors, reports) = channel::channel();
@@ -218,25 +232,34 @@ mod tests {
         let mut state = (0, false);
         // Generous: the RPM build runs this beside other heavy jobs.
         let deadline = Instant::now() + Duration::from_secs(10);
-        let mut dispatch = |state: &mut (usize, bool)| {
-            let remaining = deadline
-                .checked_duration_since(Instant::now())
-                .expect("timed out waiting for the video or its bus to close");
+        let mut dispatch = |state: &mut (usize, bool), until: Instant| {
+            let remaining = until.saturating_duration_since(Instant::now());
             events.dispatch(remaining, state).unwrap();
+            assert!(
+                Instant::now() < deadline,
+                "timed out waiting for the video or its bus to close"
+            );
         };
-        // One wake may come before the frame does: wait for it, then make sure it stays one.
         while state.0 == 0 {
-            dispatch(&mut state);
+            dispatch(&mut state, deadline);
+        }
+        // Paused, it stays on that frame.
+        let still = Instant::now() + Duration::from_millis(200);
+        while Instant::now() < still {
+            dispatch(&mut state, still);
         }
         assert_eq!(state, (1, false), "one paused frame");
+        let first = decoders(pipeline);
+        assert!(!first.is_empty());
         player.set_paused(false);
-        while state.0 < 12 {
-            dispatch(&mut state);
+        while state.0 < 40 {
+            dispatch(&mut state, deadline);
         }
+        assert_eq!(decoders(pipeline), first, "every round in the same decoder");
         // A blocked bus reader used to retain the last error sender forever.
         drop(player);
         while !state.1 {
-            dispatch(&mut state);
+            dispatch(&mut state, deadline);
         }
     }
 }

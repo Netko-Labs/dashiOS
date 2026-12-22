@@ -16044,3 +16044,21 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   names, daily rotation, Static or Live and battery choices stay intact.
 - **Undo** Restore the print assets, renderer, shell, greeter and WP rules
   together from `36c97294`. The compositor protocol is unchanged.
+
+### D1830. A video wallpaper loops inside one decoder
+
+- **Date** 2026-12-22, branch `integrate/night-into-main`.
+- **Choice** The first round plays to its end. The seek back asks for a
+  segment, so later rounds go on from frame one in the same decoder, without
+  a flush. Only the picture is decoded: no sound, no subtitles. A player that
+  goes stops listening to its pipeline before it shuts down.
+- **Why** Queueing the movie in `about-to-finish` built a new decoder for
+  every round. In the player's test some stalled for about ten seconds, one
+  thread busy the whole time agreeing on a format (7 of 182 runs, all on
+  nvvp8dec; it could not be made to happen again later). The same test also
+  failed on an error a demuxer reports while it shuts down (7 of 1008), which
+  the compositor already ignored. The test was skipped for both; it runs
+  again, and passed 2520 times in a row under load.
+- **Cost** The first round's last frame stays about 20 ms longer, once. Later
+  rounds of the Yuzu loops keep the usual 33 ms between frames.
+- **Undo** Set the same `uri` again in `about-to-finish`.
