@@ -280,7 +280,7 @@ it again before it is sent (`keys/locked.rs`).
 | --- | --- |
 | `window-opened` | `window: Window` |
 | `window-closed` | `id, frame: Frame\|null, fullscreen`: `frame` is where it last was (on screen, where it waits on another Space, or where it comes back from the Dock; a full-screen window's frame from before, and `fullscreen` true); the shell keeps it as its app's memory (`src/arrange/lib/memory.ts`) |
-| `window-placing` | `window: {id, appId, title, width, height, position?: {x, y}, parent?, pid?}`; answer with `place` or `frame`. `parent` as in `Window` (a dialog's own window); `pid` is its app's process when known (the shell puts an agent's launch on the Space it works in by it, `src/agents/desktop/elsewhere.ts`) |
+| `window-placing` | `window: {id, appId, title, width, height, position?: {x, y}, parent?, pid?, fullscreen?: true}`; answer with `place` or `frame`. `fullscreen`: an X11 app asked for full screen before its window showed (the `fullscreen` event follows `window-opened`); it is the screen's size already, and the shell opens it over the whole screen, never smaller first (Wine would withdraw the request). `parent` as in `Window` (a dialog's own window); `pid` is its app's process when known (the shell puts an agent's launch on the Space it works in by it, `src/agents/desktop/elsewhere.ts`) |
 | `window-attention` | `window` |
 | `window-space` | `window, space` |
 | `window-state` | `window, state: "normal"\|"minimized"\|"hidden"`: a window was minimized, hidden, or shown again, whoever asked (the shell, the person at a title bar, the app itself, a taskbar) |

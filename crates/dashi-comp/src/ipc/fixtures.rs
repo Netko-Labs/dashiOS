@@ -195,7 +195,7 @@ fn events() -> Vec<Event> {
     vec![
         Event::WindowOpened { window },
         Event::WindowClosed { id: 7, frame: Some(Frame { x: 100, y: 80, width: 800, height: 600 }), fullscreen: false },
-        Event::WindowPlacing { window: Placing { id: 7, app_id: "dev.dashi.notes".into(), title: "Notes".into(), width: 800, height: 638, position: Some(Position { x: 100, y: 80 }), parent: None, pid: Some(4242) } },
+        Event::WindowPlacing { window: Placing { id: 7, app_id: "dev.dashi.notes".into(), title: "Notes".into(), width: 800, height: 638, position: Some(Position { x: 100, y: 80 }), parent: None, pid: Some(4242), fullscreen: true } },
         Event::WindowAttention { window: 7 },
         Event::window_space(7, 1),
         Event::state(7, State::Minimized),

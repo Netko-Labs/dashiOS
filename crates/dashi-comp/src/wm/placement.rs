@@ -53,6 +53,7 @@ impl Dashi {
             return self.place_fallback(id);
         }
         entry.placing = true;
+        let fullscreen = entry.wants_fullscreen;
         let window = entry.window.clone();
         let (app_id, title) = names(&window);
         let asked = window
@@ -76,6 +77,7 @@ impl Dashi {
                 position: asked.map(|at| Position { x: at.x, y: at.y }),
                 parent,
                 pid,
+                fullscreen,
             },
         });
         let waited = self.loop_handle.insert_source(
