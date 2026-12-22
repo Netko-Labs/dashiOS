@@ -37,6 +37,10 @@ shell does. See docs/hardware.md.
 %build
 # Network is needed for the crates (no vendored sources); a local rpmbuild has it.
 export CARGO_TARGET_DIR=%{cargo_target}
+# Local RPM builds share a target directory. A git archive can predate a
+# previously built helper, even when the snapshot changed. Refresh the crate
+# root in this build tree so Cargo pairs the service with its own executable.
+touch crates/dashi-hardware/src/main.rs
 cargo build --release --locked -p dashi-hardware
 
 %check

@@ -77,6 +77,11 @@ pub(crate) fn request(smn: &mut dyn Smn, mp1: &Mp1, id: u32, arg0: u32) -> io::R
     for index in 0..6 {
         smn.write(arg_addr(mp1, index), if index == 0 { arg0 } else { 0 })?;
     }
+    // Never mistake the previous request's success for this one, or send a
+    // command after losing the argument to another mailbox user.
+    if smn.read(mp1.response)? != 0 || smn.read(mp1.arg_base)? != arg0 {
+        return Err(io::Error::other("SMU mailbox changed before submission"));
+    }
     smn.write(mp1.message, id)?;
     let deadline = Instant::now() + RESPONSE_TIMEOUT;
     loop {
@@ -95,9 +100,8 @@ pub(crate) fn request(smn: &mut dyn Smn, mp1: &Mp1, id: u32, arg0: u32) -> io::R
     }
 }
 
-/// Whether the PCI bus takes writes at all: write a token to arg0 and read it
-/// back. Under kernel lockdown (Secure Boot) the write is dropped and this is
-/// `false`, so the Curve Optimizer reports `lockdown`.
+/// Validate the argument register without issuing a command. A failed
+/// round trip by itself cannot tell us whether lockdown is enabled.
 pub(crate) fn writable(smn: &mut dyn Smn, mp1: &Mp1) -> io::Result<bool> {
     const TOKEN: u32 = 0x47;
     smn.write(arg_addr(mp1, 0), TOKEN)?;
@@ -154,6 +158,17 @@ mod tests {
     }
 
     #[test]
+    fn an_old_success_is_not_an_acknowledgement() {
+        let mp1 = strix_point();
+        let mut smu = SimSmu::new();
+        set_all_core(&mut smu, &mp1, 0).unwrap();
+        smu.writable = false;
+        assert!(set_all_core(&mut smu, &mp1, 0).is_err());
+        assert!(set_all_core(&mut smu, &mp1, -1).is_err());
+        assert_eq!(smu.all_core, 0);
+    }
+
+    #[test]
     fn an_all_core_request_reaches_the_simulated_smu() {
         let mp1 = strix_point();
         let mut smu = SimSmu::new();
@@ -167,10 +182,18 @@ mod tests {
     fn per_core_requests_land_on_the_right_cores() {
         let mp1 = strix_point();
         let mut smu = SimSmu::new();
-        set_per_core(&mut smu, &mp1, 0, -10).unwrap();
-        set_per_core(&mut smu, &mp1, 7, -3).unwrap();
-        assert_eq!(smu.per_core.get(&0), Some(&-10));
-        assert_eq!(smu.per_core.get(&7), Some(&-3));
+        for core in 0..12 {
+            set_per_core(&mut smu, &mp1, core, -(core as i32 + 1)).unwrap();
+        }
+        for core in 0..12 {
+            assert_eq!(smu.per_core.get(&core), Some(&-(core as i32 + 1)));
+        }
+        assert_eq!(
+            request(&mut smu, &mp1, MSG_SET_PER_CORE, 8 << 20).unwrap(),
+            Response::Rejected(0xFF)
+        );
+        set_all_core(&mut smu, &mp1, 0).unwrap();
+        assert!(smu.per_core.is_empty());
     }
 
     #[test]

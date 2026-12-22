@@ -71,12 +71,13 @@ battery never asks for the password. Any other value of a `tune` knob does.
 | `GetFanCurve` | `s fan` | `a(yy)` | Points (°C, PWM 0–255), 8 per fan on ASUS. |
 | `SetFanCurve` | `s fan`, `a(yy)` | | Validated: temperatures rising, PWM not falling. `tune`. |
 | `ResetFanCurves` | | | Back to the firmware's curves. `tune`. |
-| `CurveOptimizer` | | `s` JSON | `{"available": bool, "reason": s, "range": [min, max], "perCore": bool, "cores": u, "allCore": i, "perCoreValues": [i]}`; `reason` when unavailable: `unsupported-cpu`, `lockdown`, `rejected`, `not-in-database`. |
-| `SetCurveOptimizer` | `i allCore`, `ai perCore` (empty for all-core only), `u confirmWithin` (s) | `s token` | `tune`. Applied now; reverted to 0 unless `ConfirmTuning(token)` arrives within `confirmWithin` (0 means no countdown, only for re-applying saved values). |
-| `ConfirmTuning` | `s token` | | Keeps the values; saves them for the boot guard. |
-| `ApplySavedTuning` | | `s` JSON | Called by the shell at login and after waking. Sends the Slash bar's saved settings again (always), and applies saved tuning (power limits, the Curve Optimizer, GPU limits) only after a clean boot; returns `{"applied": bool, "reason": s, "slash": bool}` (`slash`: whether saved Slash settings were sent). |
-| `ClearSavedTuning` | | | `tune`. |
-| `BootGuard` | | `s` JSON | `{"cleanBoot": bool, "failedBoots": u, "reset": bool}`; `reset` when two failed boots in a row cleared the saved tuning. |
+| `CurveOptimizer` | | `s` JSON | `{"available": bool, "reason": s, "range": [min, max], "perCore": bool, "cores": u, "allCore": i, "perCoreValues": [i]}`. Possible reasons are `unsupported-cpu`, `lockdown`, `pci-access` and `not-in-database`. Values reflect saved settings. |
+| `SetCurveOptimizer` | `i allCore`, `ai perCore` (empty for all-core only), `u confirmWithin` (s) | `s token` | `tune`. Applied now and reverted to 0 unless confirmed within `confirmWithin`. Zero seconds allows only reset or restoration of saved values. |
+| `ConfirmTuning` | `s token` | | `tune`. Saves the pending CPU curve and a snapshot of the active power and GPU limits. |
+| `ConfirmCurveOptimizer` | `s token` | | `tune`. Saves only the pending CPU curve, preserving previously saved limits. A stock curve clears the saved offsets. |
+| `ApplySavedTuning` | | `s` JSON | At login and wake, restores saved Slash settings and, after a clean boot, tuning. Returns `applied`, `reason` and `slash`. If tuning ran, `knobs` lists successful writes. `curveOptimizer` is true if the curve succeeded or no curve was saved. |
+| `ClearSavedTuning` | | | `tune`. Clears all saved power limits, GPU limits and offsets. Active hardware settings stay in effect. |
+| `BootGuard` | | `s` JSON | `{"cleanBoot": bool, "failedBoots": u, "reset": bool}`. The guard sets `reset` when it clears saved tuning after an unclean shutdown. |
 | `Slash` | | `s` JSON | The lid's Slash bar ("The Slash bar", below). |
 | `SetSlash` | `a{sv}` | `s` JSON | Any of the bar's keys; validated and clamped, sent, saved; returns `Slash()`'s JSON. `everyday`. `NotSupported` when the machine has no bar or its device isn't there; `InvalidArgs` for an unknown key, a wrong type or an unknown animation. |
 | `Displays` | | `s` JSON | The external monitors and their controls ("Monitors", below). Answers from what is known: never waits on a monitor. |
@@ -160,16 +161,49 @@ never sent as a knob.
 
 ## The Curve Optimizer
 
-Sent to the SMU's MP1 mailbox through the PCI root complex's SMN index/data
-registers (the way RyzenAdj reaches it, without `/dev/mem` or a kernel
-module). All-core is message `0x4C`, per-core `0x4B` (core in bits 20+, value
-in the low 20 bits). Negative offsets are 20-bit two's complement:
-`0x100000 + offset` (−5 is `0xFFFFB`); a plain signed 32-bit value is rejected.
-Strix Point has no graphics offset. Available only when the CPU family is
-known, kernel lockdown is off (it blocks the PCI writes with Secure Boot on),
-the model database gives a range, and a write of 0 is accepted. The SMU
-forgets the offset at reboot and sometimes on resume, so the shell calls
-`ApplySavedTuning` at login and after waking.
+On Strix Point, Dashi uses the SMU's MP1 mailbox through the PCI root
+complex's SMN index and data registers, as [RyzenAdj](https://github.com/FlyGoat/RyzenAdj/blob/master/lib/nb_smu_ops.c)
+does. All-core message `0x4C` takes a 20-bit two's complement value
+(−5 is `0xFFFFB`). [Per-core addressing on the HX 370](https://github.com/seerge/g-helper/commit/05ea4f5a3e87f9c71602e5921fe2fa6edacde31f)
+uses message `0x4B`, a signed 16-bit value, the index within a group of
+eight in bits 20–22 and the group in bits 28–31. Core 8 at zero is
+`0x10000000`. The G14 exposes no graphics offset through this interface.
+
+`CurveOptimizer` checks the CPU, model, topology, kernel lockdown and
+whether the PCI index can be read. It never writes a register. Its
+offsets are saved settings. Only an authorized apply checks firmware
+acceptance, after validating all offsets and core numbers. The helper
+checks the argument and the cleared response before sending a message,
+then requires a fresh success response. A refused stock command returns
+`rejected`. Failed per-core writes attempt an all-core reset. A successful
+apply establishes that the firmware acknowledged the request. It cannot
+measure the resulting voltage or establish stability.
+
+Choose `ConfirmCurveOptimizer` to keep a CPU offset independently of the
+current power profile. This matters when confirming on AC and waking on
+battery. It replaces the previous all-core or per-core curve and preserves
+the stored limits, including an empty set. `ConfirmTuning` still saves the
+complete snapshot. Either confirmation consumes the trial once. If the
+state file cannot be read or saved, confirmation fails and the timer stays
+armed. A missing state file is valid at first use.
+
+A successful restore returns `applied: true` and `curveOptimizer: true` from
+`ApplySavedTuning`. Check both fields because other saved limits can succeed
+even if the SMU refuses a curve. The boot guard still applies to both kinds
+of confirmation.
+
+Only the latest trial can be confirmed or expire. A subsequent apply
+invalidates the previous token. A zero-second request can only reset to
+zero or restore offsets saved from a clean boot. It doesn't start a trial.
+Confirmation closes at the deadline even when the timer thread runs late.
+If the stock reset fails, the service logs the error and retries after one
+second. The delay doubles up to a minute. Each retry checks that it still
+owns the expired trial. A successful new apply or a successful replay of
+a saved CPU curve cancels those retries. Restoring power limits alone leaves
+the reset pending. A system freeze or service exit can stop recovery.
+
+The SMU forgets the offset at reboot and sometimes on resume. The shell
+calls `ApplySavedTuning` at login and after waking.
 
 ## The Slash bar
 
@@ -412,13 +446,17 @@ openlogi-agent.service`; within five seconds Dashi gives the mouse back.
 
 ## The boot guard
 
-`dashi-hardware-boot.service` runs early at boot and counts: a boot that
-never reaches `dashi-hardware-clean.service` (ordered at shutdown) counts as
-failed. Saved tuning is applied only after a clean boot; two failed boots in
-a row clear it (`reset: true`, which the shell shows once). Values that can
-freeze the machine are applied with a countdown (`confirmWithin`) first, and
-saved only once confirmed. A graphics card switch the last shutdown began and
-never finished is dropped at boot, not tried again (below).
+`dashi-hardware-boot.service` increments a counter at each start.
+`dashi-hardware-clean.service` clears it on orderly shutdown. If the previous
+session ended without that step, the next boot sees a nonzero counter,
+skips tuning and clears any saved tuning. In that case `failedBoots` counts
+the previous unfinished sessions and `reset` tells the shell to show a
+notice once. The current boot already contributes to the internal counter,
+so one missed shutdown is enough to trigger recovery at the next start.
+
+New CPU offsets require a countdown and explicit confirmation. The guard
+also drops a graphics card switch that began at the previous shutdown and
+never finished.
 
 ## The graphics card switch
 
@@ -496,14 +534,19 @@ the unit starts, takes the bus name and answers `Describe`, `BootGuard`,
 write to a PCI config file and an open of a hidraw node work, a write to
 `/sys/module` or `/etc` and an open of a disk do not.
 
-What only the real laptop can settle: the two capabilities. The VM's kernel
-runs the same sysfs code, and there those writes work with an empty bounding
-set, so neither should be needed (a sysfs attribute is root's, mode 0644).
-But the G14's firmware attributes, fan curves and the SMU's PCI config were
-not written under this sandbox (the fixtures are read-only and the helper is
-never run against the laptop), so they stay until someone tries
-`CapabilityBoundingSet=` there and runs `set`, `fan-curve` and `co` once each.
-Dropping both takes the score to 1.0.
+The G14 keeps the unit’s existing capability set. Its firmware accepted
+the stock command and timed offsets with the additional read-only handle.
+
+On the G14, [Linux PCI sysfs](https://github.com/torvalds/linux/blob/master/drivers/pci/pci-sysfs.c)
+limits a config file opened without `CAP_SYS_ADMIN` to 64 readable bytes.
+The SMN registers are at `0xB8` and `0xBC`. The unit uses
+[`OpenFile=`](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html#OpenFile=)
+to pass a read-only handle for just `0000:00:00.0/config`. The helper
+checks its identity and AMD vendor, and opens the writer under the existing
+sandbox. The handle is optional so other hardware still works without it.
+The kernel may warn about access to its SMN index. Userspace cannot take
+the kernel's SMN lock. Avoid running another SMN tuning tool at the same
+time. A changed index aborts the transaction.
 
 `dashi-hardware-boot.service` and `-clean.service` read sysfs and write the
 state file, so they have no capabilities, no devices, and a read-only `/sys`
