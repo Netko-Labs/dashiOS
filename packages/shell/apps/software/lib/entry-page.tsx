@@ -1,6 +1,6 @@
 /** A catalog row's page, on the source asked for or its default: Flathub's page for a Flatpak, the package page otherwise. */
 
-import { EmptyState, glyphs, Loading } from "@dashi/ui";
+import { EmptyState, glyphs, Loading } from "@dashios/ui";
 import { AppPage } from "./app-page.tsx";
 import { useCatalog } from "./catalog-hooks.ts";
 import { PackagePage } from "./package-page.tsx";

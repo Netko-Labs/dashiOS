@@ -5,7 +5,7 @@
  * are changing and deleting one (edits.ts: deleted notes go to Recently Deleted).
  */
 
-import { optional } from "@dashi/shape";
+import { optional } from "@dashios/schema";
 import { isNoteId } from "../../../shared/notes/index.ts";
 import type { ToolDef } from "../define.ts";
 import { custom, tool, wholeArg } from "./args.ts";

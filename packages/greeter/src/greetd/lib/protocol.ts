@@ -4,7 +4,7 @@
  * The greeter asks; greetd answers each request with one response.
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 
 export type Request =
   | { type: "create_session"; username: string }

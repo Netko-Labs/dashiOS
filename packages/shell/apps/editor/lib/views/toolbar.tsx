@@ -3,7 +3,7 @@
  * place in it ("2 of 4"). It shares the row with the title.
  */
 
-import { SEARCH_FIELD, SearchField, ToolbarButton } from "@dashi/ui";
+import { SEARCH_FIELD, SearchField, ToolbarButton } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { NEW, OPEN, SAVE } from "../glyphs.ts";
 import type { EditorModel } from "../model.ts";

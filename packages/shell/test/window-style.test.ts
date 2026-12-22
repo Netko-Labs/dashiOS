@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { darkColors, lightColors } from "@dashi/ui";
+import { darkColors, lightColors } from "@dashios/ui";
 import { DARK_ALPHA, SHADOWS, WindowStyleSync, windowStyle } from "../src/appearance/window-style.ts";
 import { parseSettings } from "../src/settings/settings.ts";
 import { fakeCompositor } from "./support/compositor.ts";

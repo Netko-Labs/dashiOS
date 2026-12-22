@@ -6,7 +6,7 @@
  * own. One Tab stop: the arrows move along it (KB-1).
  */
 
-import { ACCENT_CHOICES, type AccentName, accentLabel, PictureChoice, RISTRETTO } from "@dashi/ui";
+import { ACCENT_CHOICES, type AccentName, accentLabel, PictureChoice, RISTRETTO } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 
 /** A disc, and the cell it sits in with its ring. */

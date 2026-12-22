@@ -5,7 +5,7 @@
  */
 
 import { expect, test } from "bun:test";
-import { Appearance } from "@dashi/ui";
+import { Appearance } from "@dashios/ui";
 import { type NativeEvent, type NativeRoot, type NativeTransport, render, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { AloneRecords } from "../src/agents/alone/records.ts";

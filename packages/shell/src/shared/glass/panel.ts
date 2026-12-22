@@ -4,7 +4,7 @@
  * stays for a host that draws none.
  */
 
-import { type PanelEdge, panelEdge, useDark } from "@dashi/ui";
+import { type PanelEdge, panelEdge, useDark } from "@dashios/ui";
 import { useWindowGlass } from "@mirinjs/metal";
 
 /** The panel's edge and padding: padding only under glass, else the kit's true-black edge. */

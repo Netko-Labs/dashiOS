@@ -11,7 +11,7 @@
  * socket in the runtime folder.
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 import { authorizeUrl, callbackOf, exchangeBody, pkcePair, randomState, type Tokens, tokensOf } from "./lib/pkce.ts";
 import type { Provider } from "./providers.ts";
 

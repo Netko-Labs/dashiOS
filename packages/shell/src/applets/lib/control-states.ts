@@ -6,8 +6,8 @@
 
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { CONTROL_LIMITS } from "@dashi/applet";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
+import { CONTROL_LIMITS } from "@dashios/sdk";
 
 /** What a control last said. */
 export interface ControlState {

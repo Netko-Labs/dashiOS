@@ -1,6 +1,6 @@
 /** Session and windows (docs/compositor-ipc.md, "Session and windows"). */
 
-import { bool, lenientList, list, map, nullable, num, obj, optional, str } from "@dashi/shape";
+import { bool, lenientList, list, map, nullable, num, obj, optional, str } from "@dashios/schema";
 import { FrameShape, SessionShape, WindowId, WindowShape } from "../../wire.ts";
 import { Done, method, Nothing } from "./spec.ts";
 

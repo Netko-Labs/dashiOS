@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import type { InstalledApplet } from "@dashi/applet";
-import type { MenuEntry, MenuItem } from "@dashi/ui";
+import type { InstalledApplet } from "@dashios/sdk";
+import type { MenuEntry, MenuItem } from "@dashios/ui";
 import { ItemRow } from "../apps/software/lib/item-row.tsx";
 import type { AppState } from "../apps/software/lib/model.ts";
 import type { Actions } from "../apps/software/lib/parts.tsx";

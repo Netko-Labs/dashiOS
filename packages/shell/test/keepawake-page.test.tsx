@@ -5,7 +5,7 @@
  */
 
 import { expect, test } from "bun:test";
-import { Appearance, CHECK, lightColors } from "@dashi/ui";
+import { Appearance, CHECK, lightColors } from "@dashios/ui";
 import { type NativeTransport, render, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { KEEP_AWAKE_PAGE, KeepAwakePage } from "../src/keepawake/page.tsx";

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { BUTTON, SEARCH_FIELD, SIDEBAR_WIDTH } from "@dashi/ui";
+import { BUTTON, SEARCH_FIELD, SIDEBAR_WIDTH } from "@dashios/ui";
 import { columnsFor } from "../apps/software/lib/cards.tsx";
 import { ROW } from "../apps/software/lib/item-row.tsx";
 import { COMPACT_BELOW, isCompact, STORE_LEAST } from "../apps/software/lib/toolbar-fit.ts";

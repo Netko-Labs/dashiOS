@@ -8,7 +8,7 @@ use crate::render::canvas::Rgba;
 /// text or sub, Ristretto's line under it, and the three shapes (M4, D1192):
 /// asleep in ink (the sub) straight on the bar (no pebble since D1450),
 /// faint without focus; the one reached lit in error, warning or success under a white
-/// glyph. They are @dashi/ui's `RISTRETTO_NEUTRALS` and `WINDOW_LIGHTS`,
+/// glyph. They are @dashios/ui's `RISTRETTO_NEUTRALS` and `WINDOW_LIGHTS`,
 /// read by the shell's packages/shell/test/true-black.test.ts, so the two
 /// can't drift.
 pub(super) struct Palette {

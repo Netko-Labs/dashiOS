@@ -7,7 +7,7 @@
  * dashed (battery/chart.ts `chargeLine`), left out with no history yet.
  */
 
-import { LimitBar, SPACE, TYPE, useControlColors, WEIGHT } from "@dashi/ui";
+import { LimitBar, SPACE, TYPE, useControlColors, WEIGHT } from "@dashios/ui";
 import { type Bounds, Svg, Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { chargeLine } from "../../../battery/chart.ts";

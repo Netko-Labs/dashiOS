@@ -4,7 +4,7 @@
  * done. Led by its disc, or by five dots for a persona that chose them.
  */
 
-import { CHECK } from "@dashi/ui";
+import { CHECK } from "@dashios/ui";
 import { Svg } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { type PersonaMark, STOP_KEYS, type VoiceModeCommand, type VoiceModeState } from "../../shared/pill/index.ts";

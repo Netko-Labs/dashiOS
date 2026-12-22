@@ -5,7 +5,7 @@
  */
 
 import { afterEach, expect, test } from "bun:test";
-import { loginColors } from "@dashi/ui";
+import { loginColors } from "@dashios/ui";
 import type { NativeEvent } from "@mirinjs/metal";
 import { GLANCE_AFTER_MS } from "../src/lock/lib/rest.ts";
 import { lockTime } from "../src/widgets/index.ts";

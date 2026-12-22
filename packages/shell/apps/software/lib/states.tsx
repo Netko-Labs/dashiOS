@@ -3,10 +3,10 @@
  * status chips in the toolbar that say what state the window is in without a
  * second bar (VS-5): saved results shown while Flathub can't be reached, and
  * the queue's activity ("Installing VLC 42% · 2 waiting"). A page that is
- * loading shows @dashi/ui's `Loading`.
+ * loading shows @dashios/ui's `Loading`.
  */
 
-import { Button, Chip, ErrorState } from "@dashi/ui";
+import { Button, Chip, ErrorState } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { OFFLINE } from "./glyphs.ts";
 import type { Load } from "./hooks.ts";

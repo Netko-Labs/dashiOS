@@ -17,6 +17,7 @@ export {
   systemPrompt,
 } from "./answerer.ts";
 export { type AnswererRow, answererRows } from "./choices.ts";
+export { FIREWORKS_MODELS, FLASH_ULTRAFAST } from "./fireworks.ts";
 export {
   atLimitWords,
   type Files,

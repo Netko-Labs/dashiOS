@@ -5,7 +5,7 @@
  * → and Return act on the selected line, unless a sheet or a menu has them.
  */
 
-import { EmptyState, Loading, NoResults, Table } from "@dashi/ui";
+import { EmptyState, Loading, NoResults, Table } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { fitColumns } from "../columns.ts";
 import type { MonitorModel } from "../hooks/use-monitor-window.ts";

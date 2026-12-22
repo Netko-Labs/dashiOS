@@ -14,7 +14,7 @@
  * transparency and Increase contrast are Accessibility's (D1164).
  */
 
-import { CLEAR, DARK_CONTROLS, DEFAULT_ACCENT, LIGHT_CONTROLS, PictureChoice, RADIUS, SHADOW, SPACE, toneOf, useAccent, useDark } from "@dashi/ui";
+import { CLEAR, DARK_CONTROLS, DEFAULT_ACCENT, LIGHT_CONTROLS, PictureChoice, RADIUS, SHADOW, SPACE, toneOf, useAccent, useDark } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { AUTO_DARK_FROM, AUTO_DARK_TO } from "../appearance/auto.ts";

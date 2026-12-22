@@ -6,7 +6,7 @@
  * in the shell's own environment, which apps and terminals inherit.
  */
 
-import { hostTextAntialiasing } from "@dashi/ui";
+import { hostTextAntialiasing } from "@dashios/ui";
 import { type NativeHostOptions, type NativeHostTransport, type NativeWindowOptions, spawnNativeHost } from "@mirinjs/metal";
 import { METAL_HOST } from "../apps/list.ts";
 import { hostAbilities, noteHost } from "./abilities.ts";

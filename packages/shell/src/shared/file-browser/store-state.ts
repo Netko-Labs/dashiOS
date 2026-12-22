@@ -3,7 +3,7 @@
  * (StoreOptions) and what the store's parts (store-*.ts) ask of it.
  */
 
-import type { SortState } from "@dashi/ui";
+import type { SortState } from "@dashios/ui";
 import type { FileItem } from "../files/index.ts";
 import type { Env } from "./env.ts";
 import type { Volume } from "./lib/mounts.ts";

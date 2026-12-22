@@ -5,7 +5,7 @@
  * opens the sheet, ⌫ deletes, Esc closes; pressing elsewhere closes it too.
  */
 
-import { Button, MENU, pill, RADIUS, SHADOW, SPACE, TYPE, useColors, useDark, useSurface, WEIGHT } from "@dashi/ui";
+import { Button, MENU, pill, RADIUS, SHADOW, SPACE, TYPE, useColors, useDark, useSurface, WEIGHT } from "@dashios/ui";
 import { type Bounds, Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { type Calendar, fromHere, hereZone, isZone, type Occurrence, zoneCity } from "../../../../src/shared/calendar/index.ts";

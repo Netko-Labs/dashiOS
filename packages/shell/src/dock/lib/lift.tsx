@@ -6,7 +6,7 @@
  * tone is near black, and the host eases it in and out (`transitionMs`). Still dark glass: never grey, never milky.
  */
 
-import { GLASS, withAlpha } from "@dashi/ui";
+import { GLASS, withAlpha } from "@dashios/ui";
 import { useHostProtocol, useWindowGlass, useWindowScale, View } from "@mirinjs/metal";
 
 const LIFT = GLASS.dock.lift;

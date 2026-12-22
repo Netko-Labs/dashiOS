@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { MENU } from "@dashi/ui";
+import { MENU } from "@dashios/ui";
 import { type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
 import { Viewer } from "../apps/preview/lib/viewer.ts";
 import { EmptyView, RECENTS, shortFolder } from "../apps/preview/lib/views/states.tsx";

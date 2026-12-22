@@ -7,7 +7,7 @@
  * pointer; a drop in a zone tiles it, going back to where the drag began.
  */
 
-import { GLASS } from "@dashi/ui";
+import { GLASS } from "@dashios/ui";
 import type { Compositor } from "../../compositor/index.ts";
 import { dragZones, frameUnderPointer, type Output, type Rect, sameRect, TILE_WORDS, type Tile } from "../../layout.ts";
 import type { GhostColours } from "../ghost.ts";

@@ -15,7 +15,7 @@
  * or the arrows).
  */
 
-import { Frosted, noResultsMessage, SPACE, TYPE, useControlColors, WindowFocusContext } from "@dashi/ui";
+import { Frosted, noResultsMessage, SPACE, TYPE, useControlColors, WindowFocusContext } from "@dashios/ui";
 import { type Bounds, ScrollView, Text, useWindowActive, useWindowChrome, View } from "@mirinjs/metal";
 import { useContext, useEffect, useRef } from "react";
 import { type PaneId, paneColour, paneGroups, SIDEBAR_PANES } from "../../shared/settings/index.ts";

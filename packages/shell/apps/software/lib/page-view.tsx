@@ -1,6 +1,6 @@
 /** The page for where the window is: a sidebar place, a list, an app's or an applet's page. */
 
-import { ErrorState } from "@dashi/ui";
+import { ErrorState } from "@dashios/ui";
 import { useSyncExternalStore } from "react";
 import { CATEGORIES, type Collection } from "../../../src/shared/software/index.ts";
 import { AppPage } from "./app-page.tsx";

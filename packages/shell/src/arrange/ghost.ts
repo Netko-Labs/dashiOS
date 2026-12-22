@@ -4,7 +4,7 @@
  * and the accent are the shell's to say; the arranger sends them with the zones (lib/drags.ts).
  */
 
-import { type AccentName, paletteFor } from "@dashi/ui";
+import { type AccentName, paletteFor } from "@dashios/ui";
 
 /** The ghost's veil and rim. */
 export interface GhostColours {

@@ -9,7 +9,7 @@
  * centred on the screen when it doesn't.
  */
 
-import { ALERT_WINDOW, FormSheet, RADIUS, TextField, TYPE, useColors } from "@dashi/ui";
+import { ALERT_WINDOW, FormSheet, RADIUS, TextField, TYPE, useColors } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import type { PasswordChanger, PasswordFailure } from "../../shared/accounts/index.ts";

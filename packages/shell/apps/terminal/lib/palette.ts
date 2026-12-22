@@ -13,9 +13,9 @@
  * black) and the bright eight a step lighter.
  */
 
-import { hexToOklch, oklchToHex, TERMINAL, type TerminalColors } from "@dashi/ui";
+import { hexToOklch, oklchToHex, TERMINAL, type TerminalColors } from "@dashios/ui";
 
-/** The colours one appearance draws with (@dashi/ui's TERMINAL set). */
+/** The colours one appearance draws with (@dashios/ui's TERMINAL set). */
 export type TerminalPalette = TerminalColors;
 
 export const ANSI_NAMES = [

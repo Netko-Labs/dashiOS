@@ -6,7 +6,7 @@
  * days that have events from it.
  */
 
-import type { RistrettoName } from "@dashi/ui";
+import type { RistrettoName } from "@dashios/ui";
 import {
   busyDays,
   type Calendar,

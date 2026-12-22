@@ -1,5 +1,5 @@
 /** A system app's v2 tile on Paper, rendered at the current scale and appearance. */
-import { SPACE } from "@dashi/ui";
+import { SPACE } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { DashiIcon } from "../../../shared/icons/index.ts";

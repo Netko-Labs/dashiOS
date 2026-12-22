@@ -1,5 +1,5 @@
 /** The small timer keeps transport controls in reach. Its menu also starts another timer. */
-import { GlyphButton, glyphs, SPACE } from "@dashi/ui";
+import { GlyphButton, glyphs, SPACE } from "@dashios/ui";
 import { Svg, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { REFRESH } from "../../../shared/settings/index.ts";

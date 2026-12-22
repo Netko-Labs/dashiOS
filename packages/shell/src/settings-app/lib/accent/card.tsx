@@ -8,7 +8,7 @@
  * left the row with Mochi (D835).
  */
 
-import { accentLabel, DEFAULT_ACCENT } from "@dashi/ui";
+import { accentLabel, DEFAULT_ACCENT } from "@dashios/ui";
 import { Group } from "../../../shared/cards/index.ts";
 import { type FlagsStore, useFlags } from "../../../shared/control-center/index.ts";
 import { useSettings } from "../../hooks.ts";

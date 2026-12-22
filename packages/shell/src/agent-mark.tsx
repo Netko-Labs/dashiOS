@@ -15,7 +15,7 @@
  * tooltip under the bar.
  */
 
-import { CAPSULE, ON_AGENT, ON_COLOUR, QUESTION, RISTRETTO, SPACE, TYPE, useBarItemColors, useColors, useDark, WEIGHT, withAlpha } from "@dashi/ui";
+import { CAPSULE, ON_AGENT, ON_COLOUR, QUESTION, RISTRETTO, SPACE, TYPE, useBarItemColors, useColors, useDark, WEIGHT, withAlpha } from "@dashios/ui";
 import { type Bounds, Svg, Text, View } from "@mirinjs/metal";
 import { useEffect, useRef } from "react";
 import { discGlyph } from "./agents/index.ts";

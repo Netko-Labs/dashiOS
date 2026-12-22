@@ -14,7 +14,7 @@
  * (toolbar-fit.ts).
  */
 
-import { AppWindow, ToolbarButton } from "@dashi/ui";
+import { AppWindow, ToolbarButton } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useAppletState } from "./applets/rows.tsx";

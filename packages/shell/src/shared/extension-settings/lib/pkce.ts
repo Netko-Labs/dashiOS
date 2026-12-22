@@ -6,7 +6,7 @@
  * client secret anywhere (providers.ts).
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 import type { Provider } from "../providers.ts";
 
 const base64url = (bytes: Uint8Array): string => Buffer.from(bytes).toString("base64url");

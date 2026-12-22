@@ -7,7 +7,7 @@
  * outlined.
  */
 
-import { BUTTON, Button, CLEAR, Knob, KnobButton, SPACE, TILE, TYPE, useControlColors, WEIGHT } from "@dashi/ui";
+import { BUTTON, Button, CLEAR, Knob, KnobButton, SPACE, TILE, TYPE, useControlColors, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { DEFAULT_LAYOUT } from "../catalog.ts";
 import { PLUS } from "../glyphs.ts";

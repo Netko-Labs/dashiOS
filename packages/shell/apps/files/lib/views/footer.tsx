@@ -1,6 +1,6 @@
 /** The notice over the content's foot, only while it has something: running jobs with Cancel, and the last message. The path and the status line are the omnibox's. */
 
-import { Button, GlyphButton, Notice, ProgressBar, SPACE, useColors, useTextScale, useUndo } from "@dashi/ui";
+import { Button, GlyphButton, Notice, ProgressBar, SPACE, useColors, useTextScale, useUndo } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useFiles, useFilesOps, useFilesState, useJobs } from "../../../../src/shared/file-browser/context.ts";
 import { formatSize } from "../../../../src/shared/file-browser/format.ts";

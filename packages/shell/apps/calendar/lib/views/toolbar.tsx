@@ -4,7 +4,7 @@
  * place: the period shown, or Find's field.
  */
 
-import { Button, CHEVRON_LEFT, CHEVRON_RIGHT, PopUpButton, SEARCH, SEARCH_FIELD, SearchField, Segmented, ToolbarButton } from "@dashi/ui";
+import { Button, CHEVRON_LEFT, CHEVRON_RIGHT, PopUpButton, SEARCH, SEARCH_FIELD, SearchField, Segmented, ToolbarButton } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import type { Day } from "../../../../src/shared/calendar/index.ts";
 import type { ClockPrefs } from "../../../../src/shared/time/index.ts";

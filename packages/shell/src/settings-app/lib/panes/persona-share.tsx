@@ -6,7 +6,7 @@
  */
 
 import { writeFileSync } from "node:fs";
-import { type Confirm, SPACE } from "@dashi/ui";
+import { type Confirm, SPACE } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useState, useSyncExternalStore } from "react";
 import { addCharacterFile, type Character, type PersonaSource, readCharacterFile, shareFileText } from "../../../persona/index.ts";

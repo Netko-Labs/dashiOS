@@ -6,7 +6,7 @@
  * on where the last change ended, or Backspace after Backspace, joins that
  * change while it comes within `JOIN_MS`, so Undo takes back a run of typing
  * rather than one character. Each step has a name for Edit's rows, as every
- * app's Undo has (@dashi/ui's `undoLabel`): "Typing", or what made it
+ * app's Undo has (@dashios/ui's `undoLabel`): "Typing", or what made it
  * ("Replace All", "Revert").
  */
 

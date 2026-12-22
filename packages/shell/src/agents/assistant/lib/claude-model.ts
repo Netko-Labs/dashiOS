@@ -1,6 +1,6 @@
 /** Claude with the person's key, for the shell's own loop: one streamed Messages request a turn (models.ts says how and why). */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 import {
   ANTHROPIC_HOST,
   ANTHROPIC_VERSION,

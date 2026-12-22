@@ -5,7 +5,7 @@
  * the event there (the days it would cover are washed in its color).
  */
 
-import { SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { SPACE, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { type Bounds, Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { type Day, monthOf, type Occurrence } from "../../../../src/shared/calendar/index.ts";

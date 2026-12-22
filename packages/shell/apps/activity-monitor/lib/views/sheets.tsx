@@ -8,7 +8,7 @@
  * too short for them, its Done always in reach.
  */
 
-import { ALERT_WINDOW, AlertSheet, alertWordsWidth, glyphs, SPACE, useColors, useTextScale } from "@dashi/ui";
+import { ALERT_WINDOW, AlertSheet, alertWordsWidth, glyphs, SPACE, useColors, useTextScale } from "@dashios/ui";
 import { ScrollView, Text, View } from "@mirinjs/metal";
 import { formatBytes, formatCpuTime, formatPercent, formatState, middleCut } from "../format.ts";
 import type { Line } from "../lines.ts";

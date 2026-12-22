@@ -8,7 +8,7 @@
  * colour comp's render/titlebar.rs paints a title bar (Ristretto's card when
  * active, the window's ground when not: D840), the accent is the person's (one
  * of Ristretto's ten, its fill in each mode under white; mauve by default), and
- * destructive is red (@dashi/ui theme/gtk.ts).
+ * destructive is red (@dashios/ui theme/gtk.ts).
  *
  * Two spellings, because versions differ: `@define-color window_bg_color`
  * (every libadwaita, and GTK 3) and the custom property `--window-bg-color`
@@ -16,7 +16,7 @@
  * there; both are written so a version that reads only one still follows).
  */
 
-import { type AccentName, accentTokens, DEFAULT_ACCENT, GNOME_ACCENT, GTK_DARK, GTK_LIGHT, type GtkNamedColors, ON_COLOUR } from "@dashi/ui";
+import { type AccentName, accentTokens, DEFAULT_ACCENT, GNOME_ACCENT, GTK_DARK, GTK_LIGHT, type GtkNamedColors, ON_COLOUR } from "@dashios/ui";
 import { CORNER_RADIUS, DEFAULT_CORNERS } from "./corners.ts";
 
 /** What the block depends on: Dark Mode, the Appearance setting's window corners, and the accent. */
@@ -35,7 +35,7 @@ type NamedColors = GtkNamedColors;
 /** The accent's fill as Light draws it, the one colour toolkits that take a single accent get; mauve with none. */
 export const accentFill = (accent: AccentName | null): string => accentTokens(accent ?? DEFAULT_ACCENT, false).selection;
 
-/** The libadwaita accent the portal's and gsettings' `accent-color` names for the accent (@dashi/ui GNOME_ACCENT, D858). */
+/** The libadwaita accent the portal's and gsettings' `accent-color` names for the accent (@dashios/ui GNOME_ACCENT, D858). */
 export const gnomeAccent = (accent: AccentName | null): string => GNOME_ACCENT[accent ?? DEFAULT_ACCENT];
 
 /** The named colours in a mode, with the accent's fill under white words (CO-14). */

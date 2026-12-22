@@ -6,7 +6,7 @@
  */
 
 import { closeSync, openSync, readSync } from "node:fs";
-import { Button, RADIUS, SCRIM, SHADOW, SPACE, useColors, useDark, useSurface, useTextScale, WEIGHT } from "@dashi/ui";
+import { Button, RADIUS, SCRIM, SHADOW, SPACE, useColors, useDark, useSurface, useTextScale, WEIGHT } from "@dashios/ui";
 import { Image, ScrollView, Text, View } from "@mirinjs/metal";
 import { useMemo } from "react";
 import { categoryOf, type FileItem, kindText, looksLikeText } from "../files/index.ts";

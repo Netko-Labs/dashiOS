@@ -4,7 +4,7 @@
  * scene changed (motion.ts). Nothing ticks at rest.
  */
 
-import { LOCK_SCREEN } from "@dashi/ui";
+import { LOCK_SCREEN } from "@dashios/ui";
 import { useEffect, useState } from "react";
 import { AT_REST, BACK_MS, backFrame, REACH_MS, type ReachFrame, reachFrame } from "./motion.ts";
 import type { SceneState } from "./scene.ts";

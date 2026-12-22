@@ -9,7 +9,7 @@
  * ("name 2"), or Skip, for one item or all of them.
  */
 
-import { UndoStack } from "@dashi/ui";
+import { UndoStack } from "@dashios/ui";
 import {
   appsFor,
   baseName,

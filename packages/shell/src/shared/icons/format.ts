@@ -7,8 +7,8 @@
  * every colour it names must be one the palette resolves.
  */
 
-import { isRecord, type Parsed, reject } from "@dashi/shape";
-import { isRistrettoName, RISTRETTO_NAMES } from "@dashi/ui";
+import { isRecord, type Parsed, reject } from "@dashios/schema";
+import { isRistrettoName, RISTRETTO_NAMES } from "@dashios/ui";
 import { DASHICON, type DashiconSource } from "./lib/schema.ts";
 import { DASHICON_V2, type V2Source } from "./lib/schema-v2.ts";
 import { v2PaletteFault } from "./lib/v2-palette.ts";

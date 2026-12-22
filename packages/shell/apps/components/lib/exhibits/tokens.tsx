@@ -1,7 +1,7 @@
 /**
  * The gallery's token pages: every color of the palette, the grounds,
  * Ristretto's fifteen by the job each does, and the type, each drawn from
- * @dashi/ui's own values in the mode of its column, with its name and its
+ * @dashios/ui's own values in the mode of its column, with its name and its
  * value.
  */
 
@@ -20,7 +20,7 @@ import {
   useDark,
   useSurface,
   WEIGHT,
-} from "@dashi/ui";
+} from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { Exhibit, Inked, PageBody } from "../specimen.tsx";
 

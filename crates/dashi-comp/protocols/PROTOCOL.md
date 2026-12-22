@@ -37,7 +37,7 @@ then `commit` removes them.
 | veil | 4 | the lock screen's wallpaper |
 
 What a level looks like (blur, saturation, tint per mode, grain, rim, keel, the contrast floor)
-is the shell's: it sends the numbers to dashi-comp over IPC (`glass-style`), from `@dashi/ui`'s
+is the shell's: it sends the numbers to dashi-comp over IPC (`glass-style`), from `@dashios/ui`'s
 `theme/glass.ts`. A client never sends a colour.
 
 Events:

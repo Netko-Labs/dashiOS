@@ -6,7 +6,7 @@
  * a download is left out.
  */
 
-import { int, lenientList, num, obj, optional, str } from "@dashi/shape";
+import { int, lenientList, num, obj, optional, str } from "@dashios/schema";
 import type { DownloadRef } from "../types.ts";
 
 /** While waiting for a download, look this often. */

@@ -6,7 +6,7 @@
  * command line, or from stdin one cell a line as they arrive.
  */
 
-import { CheckMark, type Column, type KeyInput, moveSelection, RADIUS, type SortState, sortRows, Table, useColors } from "@dashi/ui";
+import { CheckMark, type Column, type KeyInput, moveSelection, RADIUS, type SortState, sortRows, Table, useColors } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useEffect, useMemo, useState } from "react";
 import { type Answer, DialogFrame, standardButtons } from "./frame.tsx";

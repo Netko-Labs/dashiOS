@@ -267,7 +267,7 @@
     <h2>Not in 0.4.0</h2>
     <p>Checked against the code on 2026-11-06. Each is planned in <a href="0.5.0.html">0.5.0</a>.</p>
     <ul>
-      <li><b>Platform pieces.</b> mirin's text selection and caret model (fields know only Select All), modifiers on <code>onPress</code>, a focus model, and asking before a window closes: ❖Q or the close control on a busy Terminal doesn't ask. In <code>@dashi/ui</code>: an undo stack, a visibility signal (Activity Monitor samples while hidden), a registry of settings, a Privacy &amp; Security pane, and Components as a gallery.</li>
+      <li><b>Platform pieces.</b> mirin's text selection and caret model (fields know only Select All), modifiers on <code>onPress</code>, a focus model, and asking before a window closes: ❖Q or the close control on a busy Terminal doesn't ask. In <code>@dashios/ui</code>: an undo stack, a visibility signal (Activity Monitor samples while hidden), a registry of settings, a Privacy &amp; Security pane, and Components as a gallery.</li>
       <li><b>The apps' big ideas.</b> One file browser everywhere, Settings entries with Undo, Software as a trust card with applets folded in, Activity Monitor app-first, Calendar's grid as the editor, Notes as a live page, Editor's document surface, Terminal's shell integration, Preview's page strip, Calculator's expression line.</li>
       <li><b>Launcher.</b> Agent tools that take arguments as rows, context chips, the close fade, KDE runners, and Tab, Home and End reaching the input method mid-composition (the keymap keeps them).</li>
       <li><b>Design rules still open.</b> 3:1 control edges (<a href="design.html#co-6">CO-6</a>), Enter on a bare Sheet (<a href="design.html#ui-6">UI-6</a>), the chooser's drives and real icons (<a href="design.html#pa-12">PA-12</a>), text size beyond the launcher, and <a href="design.html#vo-7">CP-7</a>.</li>
@@ -286,7 +286,7 @@
 
     <!-- ════════════════════════════════════════════════════════════ -->
     <h2 id="the-0-4-0-spec">The 0.4.0 spec</h2>
-    <div class="callout open"><div>◆</div><p>Each topic has at least five options with a mockup, what each costs, and one recommendation. Every recommendation was <span class="pill done">picked</span> on 2026-11-04 and built (<a href="plan.html">plan</a>); what still needs the laptop is in <code>tasks/todo.md</code>. Mockups are drawn in HTML at a small scale; measures follow the <a href="design.html">design guidelines</a>, and the final ones come from <code>@dashi/ui</code>. Cards outlined in green are the recommendation.</p></div>
+    <div class="callout open"><div>◆</div><p>Each topic has at least five options with a mockup, what each costs, and one recommendation. Every recommendation was <span class="pill done">picked</span> on 2026-11-04 and built (<a href="plan.html">plan</a>); what still needs the laptop is in <code>tasks/todo.md</code>. Mockups are drawn in HTML at a small scale; measures follow the <a href="design.html">design guidelines</a>, and the final ones come from <code>@dashios/ui</code>. Cards outlined in green are the recommendation.</p></div>
 
     <h3 class="notoc">What it holds</h3>
     <table>
@@ -812,12 +812,12 @@ Set back to 0 afterwards (the SMU forgets the offset at reboot anyway).</div>
 }
 
 <span class="c">// src/main.tsx</span>
-<span class="k">import</span> { defineApplet } <span class="k">from</span> <span class="s">"@dashi/applet"</span>;
+<span class="k">import</span> { defineApplet } <span class="k">from</span> <span class="s">"@dashios/sdk"</span>;
 <span class="k">export default</span> defineApplet({
   glyph: FAN, label: (s) =&gt; s.mode,
   menu: (s) =&gt; [...], popover: Panel,
 });</pre></div>
-        <div class="cap"><h4><span class="k">A</span>A package and a manifest</h4><p><code>@dashi/applet</code> wraps the socket (reconnects, whole-state sends, typed messages); <code>applet.json</code> says who the applet is, when it applies, and what it may touch.</p>
+        <div class="cap"><h4><span class="k">A</span>A package and a manifest</h4><p><code>@dashios/sdk</code> wraps the socket (reconnects, whole-state sends, typed messages); <code>applet.json</code> says who the applet is, when it applies, and what it may touch.</p>
           <ul class="pc"><li class="y">Same protocol, nicer to use</li><li class="y">The manifest is what the store and sandbox read</li><li class="n">A package to version and keep stable</li><li class="n">Bun-only for the typed side</li></ul></div>
       </div>
       <div class="prop pick">
@@ -831,7 +831,7 @@ Set back to 0 afterwards (the SMU forgets the offset at reboot anyway).</div>
           </div>
           <div class="note" style="left:12px;bottom:12px">Drawn by the applet's own Metal host, placed by the shell</div>
         </div>
-        <div class="cap"><h4><span class="k">B</span>Popovers drawn with Metal</h4><p>An applet can open a popover under its item: a React tree with <code>@dashi/ui</code> and metal-ui components, in the applet's own process and Metal host. The shell only places it and closes it.</p>
+        <div class="cap"><h4><span class="k">B</span>Popovers drawn with Metal</h4><p>An applet can open a popover under its item: a React tree with <code>@dashios/ui</code> and metal-ui components, in the applet's own process and Metal host. The shell only places it and closes it.</p>
           <ul class="pc"><li class="y">Real UI, not just menus</li><li class="y">Third-party code never runs in the shell</li><li class="n">A Metal host per open popover (warm-host helps)</li><li class="n">New protocol: popover, placement, dismiss</li></ul></div>
       </div>
       <div class="prop">
@@ -862,7 +862,7 @@ Set back to 0 afterwards (the SMU forgets the offset at reboot anyway).</div>
           <ul class="pc"><li class="y">Safe to install from a store</li><li class="y">Plain-language consent, once</li><li class="n">Permission names to design carefully</li><li class="n">Some applets need the network; say so</li></ul></div>
       </div>
       <div class="prop pick">
-        <div class="mk"><pre class="codemk" style="inset:12px">$ bunx @dashi/applet new weather
+        <div class="mk"><pre class="codemk" style="inset:12px">$ dashi-applet new weather
 <span class="c">  created weather/ (applet.json, src/main.tsx)</span>
 $ cd weather &amp;&amp; bun run dev
 <span class="s">  ✓ connected to dashi-applets.sock</span>
@@ -887,7 +887,7 @@ $ bun run publish
         <li>Nested menus (the one-level limit goes), tooltips once Metal has them.</li>
       </ul>
       <h5>Where it lives</h5>
-      <ul><li><code>packages/applet</code> (<code>@dashi/applet</code>), the client moved out of <code>apps/kit/applet.ts</code>; the sandbox launcher in <code>src/applets/</code>; installed applets in <code>~/.local/share/dashi/applets/&lt;id&gt;/</code>.</li></ul>
+      <ul><li><code>packages/sdk</code> (<code>@dashios/sdk</code>), the client moved out of <code>apps/kit/applet.ts</code>; the sandbox launcher in <code>src/applets/</code>; installed applets in <code>~/.local/share/dashi/applets/&lt;id&gt;/</code>.</li></ul>
     </div>
 
     <!-- ════════════════════════════════════════════════════════════ -->
@@ -1725,7 +1725,7 @@ $ bun run publish
       <tr><td>4</td><td>Desktop previews and names; moving windows; the switcher; the share picker</td><td>Independent of the rest; they share compositor work (thumbnails).</td></tr>
       <tr><td>5</td><td><code>xdg-desktop-portal-dashi</code>, every interface: keep-awake and Settings first, then the file picker, permissions, Open With, Account, web apps, printing; GTK's portal removed last</td><td>Keep-awake is broken today; the dialogs are the most visible GNOME leftovers.</td></tr>
       <tr><td>6</td><td><code>dashi-secretd</code> and blanked agent captures; sign-in and codes from either vault; hand-over; passkeys; payments; the token proxy</td><td>Replaces gnome-keyring once the portal is Dashi's; agents get safer before they get more powerful.</td></tr>
-      <tr><td>7</td><td><code>@dashi/applet</code>, protocol v2 with popovers, the sandbox</td><td>Needed by the store and ASUS Control.</td></tr>
+      <tr><td>7</td><td><code>@dashios/sdk</code>, protocol v2 with popovers, the sandbox</td><td>Needed by the store and ASUS Control.</td></tr>
       <tr><td>8</td><td>Applet Store and <code>Netko-Labs/dashi-applets</code>; ASUS Control as its first applet</td><td>Last: built on everything above.</td></tr>
     </table>
 

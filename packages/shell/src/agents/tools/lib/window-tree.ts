@@ -5,7 +5,7 @@
  * page has no word for (expand, step a value, focus).
  */
 
-import { optional } from "@dashi/shape";
+import { optional } from "@dashios/schema";
 import type { ToolDef } from "../define.ts";
 import type { Call } from "../types.ts";
 import { custom, tool, wholeArg, windowId, windowIdArg } from "./args.ts";

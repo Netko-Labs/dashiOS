@@ -4,7 +4,7 @@
  * indented; a process no app started on its own, by its name.
  */
 
-import { CHEVRON_DOWN, CHEVRON_RIGHT, type Column, SPACE, useColors, useTextScale } from "@dashi/ui";
+import { CHEVRON_DOWN, CHEVRON_RIGHT, type Column, SPACE, useColors, useTextScale } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { AppIcon } from "../../../../src/shared/apps/index.ts";
 import type { Line } from "../lines.ts";

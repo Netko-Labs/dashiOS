@@ -23,7 +23,7 @@ import {
   useControlColors,
   useGrow,
   WEIGHT,
-} from "@dashi/ui";
+} from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { createContext, type ReactNode, useContext } from "react";
 import { AppIcon } from "../shared/apps/index.ts";

@@ -6,7 +6,7 @@
  * the version. A tool says how to use it ("Type ripgrep in Terminal").
  */
 
-import { Button, Group, INK_TILE, ON_COLOUR, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { Button, Group, INK_TILE, ON_COLOUR, SPACE, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { ScrollView, Svg, Text, View } from "@mirinjs/metal";
 import { SquircleTile } from "../../../src/shared/icons/index.ts";
 import type { CatalogEntry, Offer } from "../../../src/shared/software/index.ts";

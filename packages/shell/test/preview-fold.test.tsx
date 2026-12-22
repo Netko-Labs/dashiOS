@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { titleRoom } from "@dashi/ui";
+import { titleRoom } from "@dashios/ui";
 import { type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
 import {
   FOLD_ORDER,

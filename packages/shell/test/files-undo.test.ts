@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { UndoStack } from "@dashi/ui";
+import { UndoStack } from "@dashios/ui";
 import { copyAction, moveAction, newFolderAction, renameAction, trashAction, type UndoEnv } from "../src/shared/file-browser/lib/operations/undoable.ts";
 import type { Exec } from "../src/shared/files/exec.ts";
 import { findTrashed } from "../src/shared/files/trashops.ts";

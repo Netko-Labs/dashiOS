@@ -15,7 +15,7 @@
  * (voice/chip.tsx).
  */
 
-import { CLEAR, Frosted, LOGO, SPACE, useColors, useTextScale, WEIGHT } from "@dashi/ui";
+import { CLEAR, Frosted, LOGO, SPACE, useColors, useTextScale, WEIGHT } from "@dashios/ui";
 import { Svg, Text, useWindowGlass, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import { type AppMenuStore, useAppMenus } from "../app-menus/index.ts";

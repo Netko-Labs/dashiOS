@@ -1,6 +1,6 @@
 /** One placed widget: its card (glows when it holds the tally, ringed pink when its agent asks), and its kind's view inside. */
 
-import { SPACE } from "@dashi/ui";
+import { SPACE } from "@dashios/ui";
 import { Card } from "../../card.tsx";
 import { widgetInfo } from "../../catalog.ts";
 import { useWidgetEnv } from "../../env.tsx";

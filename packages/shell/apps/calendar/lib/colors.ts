@@ -1,4 +1,4 @@
-import { ON_COLOUR, toneOf } from "@dashi/ui";
+import { ON_COLOUR, toneOf } from "@dashios/ui";
 import { calendarTone } from "../../../src/shared/calendar/index.ts";
 
 /**

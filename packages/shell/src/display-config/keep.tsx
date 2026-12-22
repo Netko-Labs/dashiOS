@@ -6,7 +6,7 @@
  * agent input never reaches it (agents drive windows, not layer surfaces).
  */
 
-import { AlertSheet, INFO, KeySink, TYPE, useColors } from "@dashi/ui";
+import { AlertSheet, INFO, KeySink, TYPE, useColors } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useEffect, useState } from "react";
 import type { OpenOverlay } from "../overlay.tsx";

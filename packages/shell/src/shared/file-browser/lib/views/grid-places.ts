@@ -8,7 +8,7 @@
  * into it. Pure.
  */
 
-import { scaled, TYPE, typeAt } from "@dashi/ui";
+import { scaled, TYPE, typeAt } from "@dashios/ui";
 import { textWidth, tileName } from "../../tile-name.ts";
 import type { Rect } from "../marquee/geometry.ts";
 

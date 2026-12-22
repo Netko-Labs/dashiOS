@@ -6,7 +6,7 @@
  * it (`peek`): that window alone, the others glass.
  */
 
-import { CLOSE, Frosted, GlyphButton, RADIUS, SHADOW, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { CLOSE, Frosted, GlyphButton, RADIUS, SHADOW, SPACE, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { type Bounds, Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { AppIcon } from "../../shared/apps/index.ts";

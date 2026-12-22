@@ -12,7 +12,7 @@
  * Reduce Motion (MO-3), and while a drag or a menu is open.
  */
 
-import { CURVE, GLASS, MOTION } from "@dashi/ui";
+import { CURVE, GLASS, MOTION } from "@dashios/ui";
 
 const { peak, neighbour, lift } = GLASS.dock.magnify;
 

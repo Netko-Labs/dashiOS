@@ -4,7 +4,7 @@
  * the page, and the row of buttons with the progress dots.
  */
 
-import { Button, RADIUS, SPACE, Tile, TYPE, useColors, useSurface, useTitleFace, WIZARD_PAGE } from "@dashi/ui";
+import { Button, RADIUS, SPACE, Tile, TYPE, useColors, useSurface, useTitleFace, WIZARD_PAGE } from "@dashios/ui";
 import { ScrollView, Text, useWindowChrome, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import type { FlowView, PageInfo } from "../flow.ts";

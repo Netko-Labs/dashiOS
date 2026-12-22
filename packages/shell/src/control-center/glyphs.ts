@@ -1,6 +1,6 @@
 /** Control Center's tile glyphs (the Wi-Fi, speaker, and sun glyphs are glyphs.ts's). */
 
-import { glyphs } from "@dashi/ui";
+import { glyphs } from "@dashios/ui";
 import { glyph } from "../shared/inks/index.ts";
 import * as knobs from "../shared/settings/index.ts";
 

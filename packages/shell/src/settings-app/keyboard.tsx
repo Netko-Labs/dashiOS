@@ -13,7 +13,7 @@
 
 import { homedir } from "node:os";
 import { join, relative } from "node:path";
-import { Button, PickList, PickRow, RADIUS, SEARCH_FIELD, SearchField, SPACE } from "@dashi/ui";
+import { Button, PickList, PickRow, RADIUS, SEARCH_FIELD, SearchField, SPACE } from "@dashios/ui";
 import { ScrollView, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import type { Laptop } from "../laptop/start.ts";

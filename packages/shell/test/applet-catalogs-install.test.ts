@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { generateKeys, type IndexApplet, type KeyPair, readInstalled, sign } from "@dashi/applet";
+import { generateKeys, type IndexApplet, type KeyPair, readInstalled, sign } from "@dashios/sdk";
 import { applyKillSwitch } from "../src/applet-store/kill-switch.ts";
 import { CatalogSet } from "../src/shared/applet-store/catalog-set.ts";
 import type { CatalogSetting, CatalogSource } from "../src/shared/applet-store/catalogs.ts";

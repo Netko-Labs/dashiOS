@@ -13,7 +13,7 @@
  * With none: "No apps are playing sound."
  */
 
-import { useControlColors } from "@dashi/ui";
+import { useControlColors } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { Caption, Group, Note } from "../../../shared/cards/index.ts";

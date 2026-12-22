@@ -9,8 +9,8 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { isRecord } from "@dashi/shape";
-import type { SortState } from "@dashi/ui";
+import { isRecord } from "@dashios/schema";
+import type { SortState } from "@dashios/ui";
 import { writeTextAtomic } from "../fs/index.ts";
 
 export interface FilesPrefs {

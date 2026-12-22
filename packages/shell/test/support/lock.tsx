@@ -1,6 +1,6 @@
 /** The lock on one screen, rendered on a fake host, for the lock's tests. */
 
-import { Appearance } from "@dashi/ui";
+import { Appearance } from "@dashios/ui";
 import { type NativeEvent, type NativeRoot, type NativeTransport, render } from "@mirinjs/metal";
 import { ClockColours } from "../../src/lock/lib/colours.ts";
 import { LockScene } from "../../src/lock/lib/scene.ts";

@@ -12,7 +12,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type Manifest, parseManifest, parsePermission } from "@dashi/applet";
+import { type Manifest, parseManifest, parsePermission } from "@dashios/sdk";
 import { ExtensionAccounts, type Provider, providerFor, secretsInMemory, signIn } from "../src/shared/extension-settings/index.ts";
 import { authorizeUrl, callbackOf, challengeOf, exchangeBody, pkcePair, tokensOf } from "../src/shared/extension-settings/lib/pkce.ts";
 

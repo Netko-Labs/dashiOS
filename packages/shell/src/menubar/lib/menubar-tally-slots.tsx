@@ -7,7 +7,7 @@
  * (D500). A click opens the notification area, where the item's card is.
  */
 
-import { SPACE, TYPE, useBarItemColors, useColors, WEIGHT } from "@dashi/ui";
+import { SPACE, TYPE, useBarItemColors, useColors, WEIGHT } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { colourOf, glyph, isGlyphName, useWidgetColours } from "../../shared/inks/index.ts";
 import { useSecondTick } from "../../shared/time/index.ts";

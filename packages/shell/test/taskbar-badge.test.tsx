@@ -5,7 +5,7 @@
  */
 
 import { afterEach, expect, test } from "bun:test";
-import { lightColors, TYPE } from "@dashi/ui";
+import { lightColors, TYPE } from "@dashios/ui";
 import { type NativeRoot, render, type Toplevel } from "@mirinjs/metal";
 import { TaskbarKeyView } from "../src/dock/lib/taskbar-key.tsx";
 import type { TaskbarKey } from "../src/dock/lib/taskbar-model.ts";

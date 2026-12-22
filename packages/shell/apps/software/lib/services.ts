@@ -7,8 +7,9 @@
  * point Dashi's at another catalog (a test one).
  */
 
-import { appletDataRoot, appletsRoot, SDK_VERSION } from "@dashi/applet";
+import { appletDataRoot, appletsRoot } from "@dashios/sdk";
 import { createContext, useContext } from "react";
+import shell from "../../../package.json" with { type: "json" };
 import {
   AppletInstaller,
   CatalogSet,
@@ -83,7 +84,7 @@ export function createServices(restart: () => void, logOut: () => void, env: Rea
   const installer = new AppletInstaller({
     root: appletsRoot(),
     dataRoot: appletDataRoot(),
-    dashiVersion: SDK_VERSION,
+    dashiVersion: shell.version,
     dashiCatalog: dashi.url,
     download: (url, size, catalog) => appletCatalogs.download(url, size, catalog),
   });
@@ -98,7 +99,7 @@ export function createServices(restart: () => void, logOut: () => void, env: Rea
     packages,
     images: new Images(new ImageCache(root)),
     store,
-    applets: new AppletStore(appletCatalogs, installer, () => readMachine(), SDK_VERSION, store),
+    applets: new AppletStore(appletCatalogs, installer, () => readMachine(), shell.version, store),
     appletImages: new StoreImages(`${appletCache}/images`, undefined, () => [...new Set(appletCatalogs.sources().flatMap((source) => hostsFor(source.url)))]),
     restart,
     logOut,

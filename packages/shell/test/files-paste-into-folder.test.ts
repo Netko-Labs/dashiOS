@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { MenuEntry } from "@dashi/ui";
+import type { MenuEntry } from "@dashios/ui";
 import { itemMenu } from "../apps/files/lib/menus.ts";
 import type { WindowActions } from "../src/shared/file-browser/context.ts";
 import type { Env } from "../src/shared/file-browser/env.ts";

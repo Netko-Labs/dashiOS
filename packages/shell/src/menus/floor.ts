@@ -7,7 +7,7 @@
  * the widgets placed, which `namePopoverFloor` does.
  */
 
-import { type AccentName, DEFAULT_ACCENT, type FloorNeed, type RistrettoName } from "@dashi/ui";
+import { type AccentName, DEFAULT_ACCENT, type FloorNeed, type RistrettoName } from "@dashios/ui";
 import { controlFlags } from "../shared/control-center/index.ts";
 import { widgetHub, widgetInfo } from "../widgets/index.ts";
 import { buildMenu } from "./model.ts";

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { lightColors } from "@dashi/ui";
+import { lightColors } from "@dashios/ui";
 import { type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
 import { fitFontSize, textEms } from "../apps/calculator/lib/format.ts";
 import { MIN_SIZE, PAD } from "../apps/calculator/lib/layout.ts";

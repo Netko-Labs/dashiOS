@@ -1,6 +1,6 @@
 /** The talk key, conversation, and Edge light controls. See docs/voice.md. */
 
-import { maybe } from "@dashi/shape";
+import { maybe } from "@dashios/schema";
 import { realTimers } from "../shared/time/index.ts";
 import { heldKeys, STOP, TALK_TAP, TAP_MS, talks } from "./keys.ts";
 import { Asking } from "./lib/asking.ts";

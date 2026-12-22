@@ -1,7 +1,7 @@
 /** Text size reaches every window (TY-3, D1165): the bar's one row grows with it, and apps follow the shell's size. */
 
 import { afterEach, expect, test } from "bun:test";
-import { currentTextSize, setTextSizeSource, TOOLBAR_HEIGHT, toolbarHeight } from "@dashi/ui";
+import { currentTextSize, setTextSizeSource, TOOLBAR_HEIGHT, toolbarHeight } from "@dashios/ui";
 import { ChromeStyle } from "../src/appearance/index.ts";
 import { connectTextSize, controlFlags, FlagsStore, parseFlags } from "../src/shared/control-center/index.ts";
 import { MENU_BAR_HEIGHT, menuBarHeight } from "../src/theme.ts";

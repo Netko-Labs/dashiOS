@@ -6,7 +6,7 @@
  * Copies keeps what is typed, and Print waits until it reads as a count.
  */
 
-import { Button, Checkbox, Choices, Group, MoreButton, PopUpButton, Row, SPACE, TextField, useColors, useTextScale } from "@dashi/ui";
+import { Button, Checkbox, Choices, Group, MoreButton, PopUpButton, Row, SPACE, TextField, useColors, useTextScale } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { variant } from "../../../../src/shared/dbus/index.ts";

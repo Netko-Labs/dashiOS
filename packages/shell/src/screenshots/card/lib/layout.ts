@@ -5,7 +5,7 @@
  * corner; its parts are placed from that corner.
  */
 
-import { MENU, type MenuRowKind, menuHeight, RADIUS } from "@dashi/ui";
+import { MENU, type MenuRowKind, menuHeight, RADIUS } from "@dashios/ui";
 
 /** The card's width and its corner (board 2: radius 14). */
 export const CARD_WIDTH = 280;

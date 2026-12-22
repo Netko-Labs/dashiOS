@@ -11,7 +11,7 @@
  */
 
 import { existsSync } from "node:fs";
-import { hostTextAntialiasing, KeyLayer, MenuIcons, TextSelectionLook } from "@dashi/ui";
+import { hostTextAntialiasing, KeyLayer, MenuIcons, TextSelectionLook } from "@dashios/ui";
 import { type NativeHostTransport, type NativeRoot, render, spawnNativeHost, type TitleBarStyle } from "@mirinjs/metal";
 import type { ReactElement, ReactNode } from "react";
 import { AppIcon, METAL_HOST } from "../../src/shared/apps/index.ts";

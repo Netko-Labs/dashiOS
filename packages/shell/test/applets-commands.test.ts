@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { type Manifest, parseManifest } from "@dashi/applet";
+import { type Manifest, parseManifest } from "@dashios/sdk";
 import type { Outcome, Shown } from "../src/actions/types.ts";
 import { AppletCommands, type CommandTimers, commandAddress } from "../src/applets/commands.ts";
 import { AppletConnection } from "../src/applets/lib/connection.ts";

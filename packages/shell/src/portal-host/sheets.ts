@@ -18,7 +18,7 @@
  * toolbar.
  */
 
-import { currentTextSize, toolbarHeight } from "@dashi/ui";
+import { currentTextSize, toolbarHeight } from "@dashios/ui";
 import type { Compositor, CompositorWindow, Placing } from "../compositor/index.ts";
 import { ownWindowPid, PORTAL_APP_ID, parseParentWindow } from "../shared/portal-host/index.ts";
 

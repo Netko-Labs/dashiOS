@@ -4,15 +4,15 @@
  * another way and is about to run for the first time (the shell asks then).
  * Its real icon, who made it and who vouches for it ("Reviewed by Dashi",
  * "Signed by its author"), and what it will be able to do in the plain lines
- * Packages' trust card and Settings use (@dashi/applet's permissions.ts).
+ * Packages' trust card and Settings use (@dashios/sdk's permissions.ts).
  * For an update, what is new comes first and what was already allowed folds
  * away. The alert frame (UI-5) with the applet's icon as its tile:
  * `AlertSheet` hung in Packages' window, centred on the shell's own surface.
  * A grant: Enter never says yes, only a click does (UI-6).
  */
 
-import { COMMANDS_CONSENT, cannotDo, describePermission, type Manifest, permissionName, permissionTitle } from "@dashi/applet";
-import { ALERT_TILE, type AlertButton, AlertSheet, type AlertSheetProps, MoreButton, RADIUS, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { COMMANDS_CONSENT, cannotDo, describePermission, type Manifest, permissionName, permissionTitle } from "@dashios/sdk";
+import { ALERT_TILE, type AlertButton, AlertSheet, type AlertSheetProps, MoreButton, RADIUS, SPACE, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { Image, Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { PackageTile } from "../icons/index.ts";

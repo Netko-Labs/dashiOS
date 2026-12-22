@@ -7,7 +7,7 @@
  * need it: they are drawn, named, moved, and stretched on the grid.
  */
 
-import { BUTTON, Choices, Sheet, SPACE, Switch, sheetBodyRoom, TextField, TYPE, useColors, useTitleBarInset } from "@dashi/ui";
+import { BUTTON, Choices, Sheet, SPACE, Switch, sheetBodyRoom, TextField, TYPE, useColors, useTitleBarInset } from "@dashios/ui";
 import { ScrollView, Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import type { Calendar } from "../../../../src/shared/calendar/index.ts";

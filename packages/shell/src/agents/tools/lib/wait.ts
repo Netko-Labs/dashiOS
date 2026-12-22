@@ -6,7 +6,7 @@
  * is waited for; the answer says whether it happened and how long it took.
  */
 
-import { optional } from "@dashi/shape";
+import { optional } from "@dashios/schema";
 import type { Scope } from "../../consent.ts";
 import { fail, type ToolDef } from "../define.ts";
 import type { Call, WaitUntil } from "../types.ts";

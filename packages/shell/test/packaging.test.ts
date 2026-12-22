@@ -7,9 +7,10 @@
  */
 
 import { describe, expect, test } from "bun:test";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
+import ui from "../../ui/package.json" with { type: "json" };
 
 const ROOT = join(import.meta.dir, "../../..");
 
@@ -84,7 +85,7 @@ describe("licenses", () => {
 });
 
 describe("Dashi's own libraries", () => {
-  /** The `@dashi/*` packages `names` depend on, and theirs, by the packages' own package.json. */
+  /** The `@dashios/*` packages `names` depend on, and theirs, by the packages' own package.json. */
   function needed(names: string[], dirs: Map<string, string>): Set<string> {
     const found = new Set<string>();
     const queue = [...names];
@@ -93,7 +94,7 @@ describe("Dashi's own libraries", () => {
       if (!dir) throw new Error(`no package is named ${name}`);
       const manifest: unknown = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
       const dependencies = typeof manifest === "object" && manifest && "dependencies" in manifest ? manifest.dependencies : {};
-      for (const each of Object.keys(dependencies ?? {}).filter((key) => key.startsWith("@dashi/"))) {
+      for (const each of Object.keys(dependencies ?? {}).filter((key) => key.startsWith("@dashios/"))) {
         if (!found.has(each)) queue.push(each);
         found.add(each);
       }
@@ -101,7 +102,7 @@ describe("Dashi's own libraries", () => {
     return found;
   }
 
-  test("spin/build-rpms ships every @dashi/* the shell and the greeter import", () => {
+  test("spin/build-rpms ships every @dashios/* the shell and the greeter import", () => {
     const script = readFileSync(join(ROOT, "spin/build-rpms"), "utf8");
     // The rule build-rpms names its libraries by, run as it runs it.
     const rule = /library=\$\(sed -n '([^']+)' "\$dir\/package\.json"\)/.exec(script)?.[1];
@@ -112,38 +113,35 @@ describe("Dashi's own libraries", () => {
       const dir = join(ROOT, "packages", entry);
       if (!existsSync(join(dir, "package.json"))) continue;
       const manifest: unknown = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
-      if (typeof manifest === "object" && manifest && "name" in manifest && typeof manifest.name === "string") dirs.set(manifest.name, dir);
+      const name = entry === "shell" || entry === "greeter" ? `@dashi/${entry}` : `@dashios/${entry}`;
+      expect(manifest).toHaveProperty("name", name);
+      dirs.set(name, dir);
       const library = run(["sed", "-n", rule ?? "", join(dir, "package.json")]).output.trim();
-      if (library && library !== "shell" && library !== "greeter") shipped.add(`@dashi/${library}`);
+      if (library) shipped.add(`@dashios/${library}`);
     }
     const wanted = needed(["@dashi/shell", "@dashi/greeter"], dirs);
-    expect(wanted.has("@dashi/shape")).toBe(true);
+    expect(wanted.has("@dashios/schema")).toBe(true);
+    expect(wanted.has("@dashios/sdk")).toBe(true);
     for (const name of wanted) expect([...shipped], name).toContain(name);
   });
 
-  test("installed, every file: dependency of a library is a package beside it", () => {
+  test("the RPM vendors the same Metal releases that the shell and UI pin", () => {
     const script = readFileSync(join(ROOT, "spin/build-rpms"), "utf8");
-    // The rewrite build-rpms makes in each library's package.json, run as it runs it.
-    const rewrite = /sed -i '([^']+)' "\$modules\/@dashi\/\$library\/package\.json"/.exec(script)?.[1];
-    expect(rewrite).toBeDefined();
-    const modules = "/usr/share/dashi/node_modules";
-    const libraries = readdirSync(join(ROOT, "packages")).filter((entry) => !["shell", "greeter"].includes(entry));
-    const shipped = new Set([`${modules}/@mirinjs/metal`, `${modules}/@mirinjs/metal-ui`]);
-    const names = new Map<string, string>();
-    for (const entry of libraries) {
-      const manifest: unknown = JSON.parse(readFileSync(join(ROOT, "packages", entry, "package.json"), "utf8"));
-      const name = typeof manifest === "object" && manifest && "name" in manifest ? String(manifest.name) : entry;
-      names.set(entry, name);
-      shipped.add(`${modules}/${name}`);
-    }
-    for (const entry of libraries) {
-      const text = run(["sed", rewrite ?? "", join(ROOT, "packages", entry, "package.json")]).output;
-      const manifest: unknown = JSON.parse(text);
-      const dependencies = typeof manifest === "object" && manifest && "dependencies" in manifest ? manifest.dependencies : {};
-      for (const [dependency, spec] of Object.entries(dependencies ?? {})) {
-        if (typeof spec !== "string" || !spec.startsWith("file:")) continue;
-        expect([...shipped], `${entry}: ${dependency}`).toContain(resolve(`${modules}/${names.get(entry)}`, spec.slice(5)));
+    const check = script.match(/for package in metal metal-ui; do\n([\s\S]*?) {2}mkdir -p "\$modules\/@mirinjs/)?.[1];
+    if (!check) throw new Error("missing Metal version check in build-rpms");
+    const stage = mkdtempSync(join(tmpdir(), "metal-versions-"));
+    try {
+      const verify = (): number => run(["bash", "-ec", `src=$PWD; stage=$1; for package in metal metal-ui; do\n${check}done`, "check", stage]).code;
+      for (const name of ["metal", "metal-ui"] as const) {
+        const dir = join(stage, "mirin/packages", name);
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, "package.json"), JSON.stringify({ version: ui.dependencies[`@mirinjs/${name}`] }));
       }
+      expect(verify()).toBe(0);
+      writeFileSync(join(stage, "mirin/packages/metal/package.json"), JSON.stringify({ version: "0.0.0-mismatch" }));
+      expect(verify()).toBe(1);
+    } finally {
+      rmSync(stage, { recursive: true, force: true });
     }
   });
 });

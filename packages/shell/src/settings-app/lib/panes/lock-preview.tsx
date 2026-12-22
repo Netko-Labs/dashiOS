@@ -7,7 +7,7 @@
  * the wallpaper, and the plate behind it where the lock shows one (lock/preview.tsx).
  */
 
-import { LOCK_SCREEN, loginColors, RADIUS, SPACE, TYPE, useDark } from "@dashi/ui";
+import { LOCK_SCREEN, loginColors, RADIUS, SPACE, TYPE, useDark } from "@dashios/ui";
 import { Image, Text, View } from "@mirinjs/metal";
 import { LockClockPreview } from "../../../lock/preview.tsx";
 import { LOCK_WIDGET_NAMES, type LockWidget } from "../../../lock/settings.ts";

@@ -10,8 +10,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { isRecord } from "@dashi/shape";
-import { type AccentName, DEFAULT_TEXT_SIZE, isAccentName, isTextSize, setAppearanceSource, setTextSizeSource } from "@dashi/ui";
+import { isRecord } from "@dashios/schema";
+import { type AccentName, DEFAULT_TEXT_SIZE, isAccentName, isTextSize, setAppearanceSource, setTextSizeSource } from "@dashios/ui";
 import { useSyncExternalStore } from "react";
 
 export interface Flags {
@@ -188,7 +188,7 @@ export function useFlags(store: FlagsStore): Flags {
 }
 
 /**
- * Control Center's Dark Mode switch (and the accent the shell resolved) is what @dashi/ui paints by: each process
+ * Control Center's Dark Mode switch (and the accent the shell resolved) is what @dashios/ui paints by: each process
  * that renders (the shell, every first-party app) connects it once, before
  * its first render.
  */

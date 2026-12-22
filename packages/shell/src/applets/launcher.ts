@@ -25,7 +25,7 @@ import {
   readInstalled,
   shouldRun,
   writeRecord,
-} from "@dashi/applet";
+} from "@dashios/sdk";
 import type { AppletContext } from "./lib/connection-context.ts";
 import { type SandboxPaths, type SandboxPlan, sandboxPlan, unitName } from "./lib/sandbox.ts";
 import { appletSocketDir, ensureSocketDir, serveApplets } from "./lib/server.ts";

@@ -1,4 +1,4 @@
-import { Button, Group, Row, Shortcut, SPACE, TYPE, useColors } from "@dashi/ui";
+import { Button, Group, Row, Shortcut, SPACE, TYPE, useColors } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useSyncExternalStore } from "react";
 import { useRegion } from "../../../region/index.ts";

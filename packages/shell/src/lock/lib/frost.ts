@@ -10,7 +10,7 @@
  * frost will show it, read for the clock's colour. Pure.
  */
 
-import { LOCK_CLOCK, LOCK_SCREEN } from "@dashi/ui";
+import { LOCK_CLOCK, LOCK_SCREEN } from "@dashios/ui";
 import { gaussian, type Still } from "./clock-colour.ts";
 
 const { plate } = LOCK_SCREEN.clockColour;

@@ -4,7 +4,7 @@
  * menubar.tsx lays out the titles, menubar-status.tsx the status side.
  */
 
-import { CLEAR, MORE, pill, RADIUS, SPACE, useColors, useControlColors } from "@dashi/ui";
+import { CLEAR, MORE, pill, RADIUS, SPACE, useColors, useControlColors } from "@dashios/ui";
 import { type Bounds, Svg, View } from "@mirinjs/metal";
 import { type ReactNode, useRef } from "react";
 import type { BarMenuId } from "../../menus/index.ts";

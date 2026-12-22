@@ -1,6 +1,6 @@
 /** Small pieces the pages share: what a click asks the window for, and an app's or applet's icon. */
 
-import type { InstalledApplet, UnreadableApplet } from "@dashi/applet";
+import type { InstalledApplet, UnreadableApplet } from "@dashios/sdk";
 import { View } from "@mirinjs/metal";
 import { createContext, useContext } from "react";
 import type { StoreApplet } from "../../../src/shared/applet-store/index.ts";

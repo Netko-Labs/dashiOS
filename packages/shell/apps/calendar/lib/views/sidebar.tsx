@@ -10,7 +10,7 @@
  * glyphs.
  */
 
-import { Checkbox, MORE, SidebarItem, SidebarSection, SPACE, ToolbarButton, useDark } from "@dashi/ui";
+import { Checkbox, MORE, SidebarItem, SidebarSection, SPACE, ToolbarButton, useDark } from "@dashios/ui";
 import { ScrollView, View } from "@mirinjs/metal";
 import type { Calendar } from "../../../../src/shared/calendar/index.ts";
 import { tileOf } from "../colors.ts";

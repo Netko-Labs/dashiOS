@@ -7,7 +7,7 @@
  * the popover surface: the screen under the menu bar.
  */
 
-import { MENU, type Size } from "@dashi/ui";
+import { MENU, type Size } from "@dashios/ui";
 
 /** The dropdown's width when it hasn't been drawn yet, and at most. */
 export const DROPDOWN = { minWidth: 230, maxWidth: 360, top: 2 } as const;

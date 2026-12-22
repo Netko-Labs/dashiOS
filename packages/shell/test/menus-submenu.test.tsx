@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { MENU, SUBMENU_DELAY_MS } from "@dashi/ui";
+import { MENU, SUBMENU_DELAY_MS } from "@dashios/ui";
 import { type NativeEvent, render, View } from "@mirinjs/metal";
 import { enabledIds } from "../apps/kit/index.ts";
 import { BarDropdown } from "../src/menus/lib/view.tsx";

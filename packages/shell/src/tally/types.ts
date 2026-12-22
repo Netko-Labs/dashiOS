@@ -1,6 +1,6 @@
 /** The tally's data: what may go on air, and who holds it now. */
 
-import type { RistrettoName } from "@dashi/ui";
+import type { RistrettoName } from "@dashios/ui";
 
 /**
  * Why an item may go on air, strongest first. Only something critical may

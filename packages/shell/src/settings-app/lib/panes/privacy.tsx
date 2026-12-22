@@ -10,7 +10,7 @@
  * again the next time it is needed.
  */
 
-import { TextLink } from "@dashi/ui";
+import { TextLink } from "@dashios/ui";
 import { useState, useSyncExternalStore } from "react";
 import { byApp } from "../../../privacy/portal-grants.ts";
 import type { AppGrant, AppGrants } from "../../../privacy/store.ts";

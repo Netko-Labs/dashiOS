@@ -8,7 +8,8 @@
  * Nothing is installed or updated here; that is the person's, in Packages.
  */
 
-import { appletDataRoot, appletsRoot, SDK_VERSION } from "@dashi/applet";
+import { appletDataRoot, appletsRoot } from "@dashios/sdk";
+import shell from "../../package.json" with { type: "json" };
 import {
   AppletInstaller,
   type Catalog,
@@ -55,7 +56,7 @@ export function watchKillSwitch(env: Readonly<Record<string, string | undefined>
   const installer = new AppletInstaller({
     root: appletsRoot(),
     dataRoot: appletDataRoot(),
-    dashiVersion: SDK_VERSION,
+    dashiVersion: shell.version,
     dashiCatalog: dashi.url,
     download: () => Promise.reject(new Error("the kill switch downloads nothing")),
   });

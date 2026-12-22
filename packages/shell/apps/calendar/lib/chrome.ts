@@ -1,4 +1,4 @@
-import { SIDEBAR, SIDEBAR_WIDTH } from "@dashi/ui";
+import { SIDEBAR, SIDEBAR_WIDTH } from "@dashios/ui";
 
 /**
  * How Calendar's window gives way as it narrows (review 54): the sidebar

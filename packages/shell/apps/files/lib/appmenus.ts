@@ -7,7 +7,7 @@
  * Trash because the keymap offers it to the app's rows first (`app-erase`).
  */
 
-import { type UndoState, undoMenuItems } from "@dashi/ui";
+import { type UndoState, undoMenuItems } from "@dashios/ui";
 import type { WindowActions } from "../../../src/shared/file-browser/context.ts";
 import { favorites } from "../../../src/shared/file-browser/location.ts";
 import type { Operations } from "../../../src/shared/file-browser/operations.ts";

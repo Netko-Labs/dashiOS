@@ -4,7 +4,7 @@
  * popover.
  */
 
-import { PopupMenu } from "@dashi/ui";
+import { PopupMenu } from "@dashios/ui";
 import type { Bounds } from "@mirinjs/metal";
 import type { ReactElement } from "react";
 import type { ClockPrefs } from "../../../../src/shared/time/index.ts";

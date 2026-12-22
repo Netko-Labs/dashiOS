@@ -10,7 +10,7 @@
  * field's, as ❖A ❖C ❖X ❖V are (KB-6).
  */
 
-import { type UndoStack, undoMenuItems } from "@dashi/ui";
+import { type UndoStack, undoMenuItems } from "@dashios/ui";
 import type { MenuOwner } from "../../app-menus/index.ts";
 import { type AppMenu, parseMenus } from "../../shared/app-menus/index.ts";
 

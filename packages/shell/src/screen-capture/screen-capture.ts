@@ -20,7 +20,7 @@
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 import { useSyncExternalStore } from "react";
 import type { Compositor } from "../compositor/index.ts";
 

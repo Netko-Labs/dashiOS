@@ -11,7 +11,7 @@ import {
   SPACE,
   TextField,
   useType,
-} from "@dashi/ui";
+} from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { HISTORY, KEYBOARD, MIC } from "../../shared/settings/index.ts";

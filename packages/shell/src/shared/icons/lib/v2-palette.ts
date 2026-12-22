@@ -3,7 +3,7 @@
  * both modes. The reader refuses a name the palette doesn't resolve; the checks count which colours a drawing uses.
  */
 
-import { paintColour, type RistrettoName } from "@dashi/ui";
+import { paintColour, type RistrettoName } from "@dashios/ui";
 import { isGroup, type Paint, type V2Item, type V2Shape, type V2Source } from "./schema-v2.ts";
 import { tilePaint } from "./v2-draw.ts";
 

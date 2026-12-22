@@ -8,7 +8,7 @@
  * shown. The tiles' own presses are off meanwhile.
  */
 
-import { KnobButton, TILE } from "@dashi/ui";
+import { KnobButton, TILE } from "@dashios/ui";
 import { type Bounds, View } from "@mirinjs/metal";
 import { type ReactNode, useRef } from "react";
 import { MINUS } from "../glyphs.ts";

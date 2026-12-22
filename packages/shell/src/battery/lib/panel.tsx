@@ -12,7 +12,7 @@
  * (frost-objects board 03, D781).
  */
 
-import { Button, Frosted, LimitBar, RADIUS, SHADOW, SPACE, TYPE, toneFor, toneOf, useControlColors, useDark, WEIGHT } from "@dashi/ui";
+import { Button, Frosted, LimitBar, RADIUS, SHADOW, SPACE, TYPE, toneFor, toneOf, useControlColors, useDark, WEIGHT } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import type { MenuEntry, StatusMenuAction } from "../../menus/index.ts";

@@ -134,6 +134,7 @@
       "!**/node_modules",
       "!**/.git",
       "!**/.mirin",
+      "!.wrangler",
       "!.claude/worktrees",
       "!**/target",
       "!**/vendor",

@@ -13,11 +13,11 @@
  * `DASHI_GITHUB_CLIENT_ID` overrides it for a test run. Until then Connect
  * says so, and a token can still be pasted.
  *
- * Claude's and ChatGPT's subscriptions are never providers (@dashi/applet
+ * Claude's and ChatGPT's subscriptions are never providers (@dashios/sdk
  * `refusedProvider`, D460).
  */
 
-import { refusedProvider } from "@dashi/applet";
+import { refusedProvider } from "@dashios/sdk";
 
 /** Dashi's own GitHub OAuth app's client id (public; not a secret). Empty until the owner registers the app. */
 export const GITHUB_CLIENT_ID = "";

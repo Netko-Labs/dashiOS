@@ -5,7 +5,7 @@
  * so Enter and Esc come from them rather than the frame's KeySink.
  */
 
-import { SPACE, TextField, TYPE, useColors } from "@dashi/ui";
+import { SPACE, TextField, TYPE, useColors } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { type Answer, DialogFrame, standardButtons } from "./frame.tsx";

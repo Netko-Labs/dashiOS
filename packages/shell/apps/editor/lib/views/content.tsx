@@ -6,7 +6,7 @@
  */
 
 import { statSync } from "node:fs";
-import { pill, SPACE, TYPE, useColors, useSurface } from "@dashi/ui";
+import { pill, SPACE, TYPE, useColors, useSurface } from "@dashios/ui";
 import { Text, useHostProtocol, View } from "@mirinjs/metal";
 import { useEffect, useMemo, useState } from "react";
 import { lineCount } from "../find.ts";

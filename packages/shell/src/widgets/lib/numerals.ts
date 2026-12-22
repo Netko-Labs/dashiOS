@@ -8,7 +8,7 @@
  * the number is Regular, and Medium when big and near its end, as before.
  */
 
-import { WEIGHT } from "@dashi/ui";
+import { WEIGHT } from "@dashios/ui";
 import type { TextStyle } from "@mirinjs/metal";
 import type { HostAbilities } from "../../shared/metal/index.ts";
 

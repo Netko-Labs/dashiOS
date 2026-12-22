@@ -1,5 +1,5 @@
 /**
- * Every dialog's frame but a message's (a message is @dashi/ui's
+ * Every dialog's frame but a message's (a message is @dashios/ui's
  * `AlertWindow`, message.tsx): the title in the window's one toolbar row,
  * then the content, and the buttons at the bottom right, the default one
  * ink (primary). There is no footer bar: the buttons sit on the window's ground. Esc is Cancel
@@ -7,7 +7,7 @@
  * the dialog takes the keyboard (a text field does that itself).
  */
 
-import { AppWindow, Button, type KeyInput, KeySink, SPACE } from "@dashi/ui";
+import { AppWindow, Button, type KeyInput, KeySink, SPACE } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { LAYOUT } from "./size.ts";

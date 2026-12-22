@@ -15,7 +15,7 @@
  * of its inputs changes it.
  */
 
-import { type AccentName, paletteFor } from "@dashi/ui";
+import { type AccentName, paletteFor } from "@dashios/ui";
 import type { Compositor } from "../compositor/index.ts";
 
 /** One shadow, in logical pixels, as CSS `box-shadow` has it: black at `alpha`. */

@@ -5,7 +5,7 @@
  */
 
 import { afterEach, describe, expect, test } from "bun:test";
-import { GLASS } from "@dashi/ui";
+import { GLASS } from "@dashios/ui";
 import { type NativeRoot, render } from "@mirinjs/metal";
 import { type Hovered, hoverKey, hoverPanel, NO_HOVER, shownHover } from "../src/dock/lib/hover.ts";
 import { DockIcon } from "../src/dock/lib/icon.tsx";

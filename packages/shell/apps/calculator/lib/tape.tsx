@@ -24,7 +24,7 @@ import {
   useTextScale,
   useTextSize,
   WEIGHT,
-} from "@dashi/ui";
+} from "@dashios/ui";
 import { ScrollView, Text, View } from "@mirinjs/metal";
 import { formatResult } from "./format.ts";
 import { tapeWidthAt } from "./layout.ts";

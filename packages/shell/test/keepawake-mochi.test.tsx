@@ -6,7 +6,7 @@
  */
 
 import { expect, test } from "bun:test";
-import { Appearance, DARK_CONTROLS, LIGHT_CONTROLS, lightColors, ON_COLOUR, TYPE, toneOf } from "@dashi/ui";
+import { Appearance, DARK_CONTROLS, LIGHT_CONTROLS, lightColors, ON_COLOUR, TYPE, toneOf } from "@dashios/ui";
 import { type NativeTransport, render } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { bowlGlyph } from "../src/keepawake/glyphs.ts";

@@ -5,7 +5,7 @@ import { rawMeasures } from "../check-design-measures.ts";
 
 const raw = (file: string, text: string): string[] => rawMeasures([file], () => text).map((hit) => `${hit.category}:${hit.value}`);
 const APP = "packages/shell/apps/notes/lib/view.tsx";
-const KIT = "packages/dashi-ui/src/chip.tsx";
+const KIT = "packages/ui/src/chip.tsx";
 
 describe("H21b measures are tokens", () => {
   test("a literal size, line, spacing, radius, opacity, weight or shadow in a style counts", () => {

@@ -19,8 +19,8 @@ import { until } from "./support/time.ts";
 let root = "";
 let docs = "";
 let trash = { files: "", info: "" };
-// By name: a, b, c. By kind: “PDF document”, “Plain text document”, “PNG image”: c, a, b.
-const NAMES = ["a.txt", "b.png", "c.pdf"];
+// By name: a, b, c. By kind: PDF, PNG, WebM (also in that order with generic MIME labels): c, a, b.
+const NAMES = ["a.png", "b.webm", "c.pdf"];
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "files-sort-"));
@@ -45,7 +45,7 @@ async function files(location: Location): Promise<FilesStore> {
     run: async () => ({ ok: false, code: 1, stdout: "", stderr: "" }),
     mime: {
       extensions: new Map([
-        ["txt", "text/plain"],
+        ["webm", "video/webm"],
         ["png", "image/png"],
         ["pdf", "application/pdf"],
       ]),
@@ -73,7 +73,7 @@ test("Recents sorts by Kind, and ticks no sort while in its own order", async ()
   const store = await files({ kind: "recents" });
   expect(ticked(store)).toEqual([]);
   store.setSort({ key: "kind", ascending: true });
-  expect(names(store)).toEqual(["c.pdf", "a.txt", "b.png"]);
+  expect(names(store)).toEqual(["c.pdf", "a.png", "b.webm"]);
   expect(ticked(store)).toEqual(["sort-kind"]);
   store.stop();
 });
@@ -83,7 +83,7 @@ test("a search's results sort by Kind", async () => {
   store.setQuery(".");
   await until(() => store.getSnapshot().found?.length === NAMES.length && !store.getSnapshot().searching, "the results");
   store.setSort({ key: "kind", ascending: true });
-  expect(names(store)).toEqual(["c.pdf", "a.txt", "b.png"]);
+  expect(names(store)).toEqual(["c.pdf", "a.png", "b.webm"]);
   store.stop();
 });
 
@@ -91,8 +91,8 @@ test("the Trash sorts by Date Modified and by Kind", async () => {
   const store = await files({ kind: "trash" });
   expect(ticked(store)).toEqual([]);
   store.setSort({ key: "modified", ascending: true });
-  expect(names(store)).toEqual(["b.png", "c.pdf", "a.txt"]);
+  expect(names(store)).toEqual(["b.webm", "c.pdf", "a.png"]);
   store.setSort({ key: "kind", ascending: true });
-  expect(names(store)).toEqual(["c.pdf", "a.txt", "b.png"]);
+  expect(names(store)).toEqual(["c.pdf", "a.png", "b.webm"]);
   store.stop();
 });

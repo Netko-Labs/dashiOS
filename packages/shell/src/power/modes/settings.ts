@@ -18,7 +18,7 @@
  * "integrated", "hybrid" or "smart" (graphics/policy.ts).
  */
 
-import { bool, int, literal, type Shape, str } from "@dashi/shape";
+import { bool, int, literal, type Shape, str } from "@dashios/schema";
 import type { ModeChoice } from "./types.ts";
 
 export const BOOST_CHOICES = ["always", "plugged", "off"] as const;

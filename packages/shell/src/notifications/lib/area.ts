@@ -3,7 +3,7 @@
  * stack reads it too, and must not load the widgets to know where the column stands.
  */
 
-import { GLASS, SPACE } from "@dashi/ui";
+import { GLASS, SPACE } from "@dashios/ui";
 
 /** The area's place: from the screen's right edge and the bar, and the room between its cards. */
 export const AREA = { right: 12, top: 8, gap: SPACE.gap } as const;

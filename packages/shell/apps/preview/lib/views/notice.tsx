@@ -1,6 +1,6 @@
 /** The notice over the content's foot, while there is one (use-notice.ts): the kit's Notice, Undo after the words when it can take the step back. */
 
-import { Button, Notice } from "@dashi/ui";
+import { Button, Notice } from "@dashios/ui";
 import type { ReactElement } from "react";
 import type { Notices } from "../hooks/use-notice.ts";
 

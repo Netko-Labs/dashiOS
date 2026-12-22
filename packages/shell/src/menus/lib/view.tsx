@@ -2,19 +2,19 @@
  * A dropdown, the way macOS draws one: a panel, rows with the label on the
  * left and the shortcut on the right, thin separators, disabled rows
  * greyed, a check in the gutter for the chosen one. Its rows and measures
- * are every menu's (@dashi/ui `MenuRow`, `MENU`), so the menu bar's, the
+ * are every menu's (@dashios/ui `MenuRow`, `MENU`), so the menu bar's, the
  * Dock's and a window's menus look alike. The pointer or the arrow keys
  * highlight a row; a click, Return or Space chooses it, and from the menu
  * bar ← → go to the next menu (bar-keys.ts). It stays on its screen
  * (place.ts). A submenu's row (▸) opens its child beside it, as a
- * window's menu does (@dashi/ui `useSubmenu`): on a rest, a click, → or
+ * window's menu does (@dashios/ui `useSubmenu`): on a rest, a click, → or
  * Return; ← or Esc closes it. It is regular glass, radius 10 (DE-4, RA-1; D782): the
  * compositor draws its rim and hairline, its rows the vibrant inks, the lit
  * one the solid accent under onAccent words; where glass is off, the solid
  * twin with the menu's edge.
  */
 
-import { CLEAR, Frosted, menuHeight, type Size, useColors, useSubmenu, useTextSize } from "@dashi/ui";
+import { CLEAR, Frosted, menuHeight, type Size, useColors, useSubmenu, useTextSize } from "@dashios/ui";
 import { useWindowGlass } from "@mirinjs/metal";
 import { useState } from "react";
 import { isEnabled, stepHighlight } from "../model.ts";

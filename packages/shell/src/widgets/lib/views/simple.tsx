@@ -1,6 +1,6 @@
 /** Clock and World Clocks (no colour), Battery (green) and System (green: the machine's activity, CO-11). */
 
-import { LimitBar, SPACE } from "@dashi/ui";
+import { LimitBar, SPACE } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useEffect } from "react";
 import { hereZone, zoneCity } from "../../../shared/calendar/index.ts";

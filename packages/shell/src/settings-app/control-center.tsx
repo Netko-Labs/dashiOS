@@ -14,7 +14,7 @@
  * at once.
  */
 
-import { Button, InkFill, OPACITY, RADIUS, SPACE, TextLink, TYPE, useControlColors, WEIGHT } from "@dashi/ui";
+import { Button, InkFill, OPACITY, RADIUS, SPACE, TextLink, TYPE, useControlColors, WEIGHT } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { useState, useSyncExternalStore } from "react";
 import { type AppletTile, isAppletTile } from "../control-center/applet-tiles.ts";

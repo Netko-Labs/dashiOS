@@ -6,7 +6,7 @@
  * spare height going to the display. Pure.
  */
 
-import { SPACE, scaled } from "@dashi/ui";
+import { SPACE, scaled } from "@dashios/ui";
 import type { Size } from "../../kit/index.ts";
 
 /** A key's side at the smallest. */

@@ -4,7 +4,7 @@
  * deletion, Go to Line and Replace.
  */
 
-import { ConfirmSheet } from "@dashi/ui";
+import { ConfirmSheet } from "@dashios/ui";
 import type { ReactElement } from "react";
 import type { EditorModel } from "../model.ts";
 import type { EditorState } from "../state.ts";

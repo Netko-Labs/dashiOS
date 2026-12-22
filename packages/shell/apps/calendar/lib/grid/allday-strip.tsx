@@ -5,7 +5,7 @@
  * part picks the day; a double click makes an event there.
  */
 
-import { CLEAR, OPACITY, RADIUS, SPACE, TYPE, useColors, useDark, WEIGHT } from "@dashi/ui";
+import { CLEAR, OPACITY, RADIUS, SPACE, TYPE, useColors, useDark, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { type Day, dayPart, type Occurrence } from "../../../../src/shared/calendar/index.ts";
 import { barFill, inkOn, markOf, tint } from "../colors.ts";

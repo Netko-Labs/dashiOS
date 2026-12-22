@@ -8,7 +8,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Appearance } from "@dashi/ui";
+import { Appearance } from "@dashios/ui";
 import { type NativeEvent, type NativeRoot, type NativeTransport, render, View } from "@mirinjs/metal";
 import { MODEL } from "../src/rewrite/lib/model.ts";
 import { speedWord } from "../src/rewrite/speed-word.ts";

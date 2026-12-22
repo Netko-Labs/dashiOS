@@ -8,7 +8,7 @@
  * (design.html UI-20, D1134); the chooser has none.
  */
 
-import { MORE, Segmented, SPACE, ToolbarButton } from "@dashi/ui";
+import { MORE, Segmented, SPACE, ToolbarButton } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useFiles, useFilesOps, useFilesState } from "./context.ts";
 import { BACK, FOLDER_PLUS, FORWARD, GRID, LIST, sidebarGlyph } from "./glyphs.ts";

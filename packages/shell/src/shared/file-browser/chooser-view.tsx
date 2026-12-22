@@ -13,7 +13,7 @@
  */
 
 import { existsSync } from "node:fs";
-import { AppWindow, SHEET_MARGIN, Sheet, SPACE, useColors, useSurface } from "@dashi/ui";
+import { AppWindow, SHEET_MARGIN, Sheet, SPACE, useColors, useSurface } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { type ReactNode, useEffect, useMemo } from "react";
 import type { ChooserRequest } from "../files/index.ts";

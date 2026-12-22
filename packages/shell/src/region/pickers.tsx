@@ -5,7 +5,7 @@
  * caller decides what a pick does.
  */
 
-import { type Look, PickRow, SearchField, SPACE, TYPE, WEIGHT } from "@dashi/ui";
+import { type Look, PickRow, SearchField, SPACE, TYPE, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { useColors } from "../settings-app/colors.ts";

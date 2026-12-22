@@ -6,7 +6,7 @@
  * known is left out, never made up.
  */
 
-import { SPACE } from "@dashi/ui";
+import { SPACE } from "@dashios/ui";
 import { formatWatts, statusLine } from "../../battery/panel-numbers.ts";
 import type { Placed } from "../../control-center/layout.ts";
 import { type Monitor, monitorLabel, refreshLabel, sizeLabel, uprightSize } from "../../display-config/monitors.ts";

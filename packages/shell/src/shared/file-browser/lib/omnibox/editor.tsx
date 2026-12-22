@@ -5,7 +5,7 @@
  * this folder or everywhere (a two-way switch). Escape gives the crumbs back.
  */
 
-import { SEARCH, SEARCH_FIELD, SearchField, Segmented, useColors, useTextScale } from "@dashi/ui";
+import { SEARCH, SEARCH_FIELD, SearchField, Segmented, useColors, useTextScale } from "@dashios/ui";
 import { type Bounds, Text } from "@mirinjs/metal";
 import { useEffect, useMemo, useState } from "react";
 import { useFiles, useFilesState } from "../../context.ts";

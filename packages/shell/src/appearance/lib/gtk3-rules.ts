@@ -8,7 +8,7 @@
  * against the file that names it.
  */
 
-import { WINDOW_LIGHTS } from "@dashi/ui";
+import { WINDOW_LIGHTS } from "@dashios/ui";
 import { CONTROLS, type Control, colorOf, glyphSvg, SHAPES } from "./gtk-shapes.ts";
 
 type Mode = "light" | "dark";

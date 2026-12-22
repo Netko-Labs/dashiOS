@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { SEARCH_FIELD, TEXT_SIZES, textScaleAt } from "@dashi/ui";
+import { SEARCH_FIELD, TEXT_SIZES, textScaleAt } from "@dashios/ui";
 import { COLUMNS, fitColumns, NAME_MIN } from "../apps/activity-monitor/lib/columns.ts";
 import { middleCut } from "../apps/activity-monitor/lib/format.ts";
 import { MONITOR_SIZE } from "../apps/activity-monitor/lib/sizes.ts";

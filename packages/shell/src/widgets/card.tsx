@@ -8,7 +8,7 @@
  * the lock screen, it shows a lock in the corner.
  */
 
-import { Frosted, RADIUS, SPACE } from "@dashi/ui";
+import { Frosted, RADIUS, SPACE } from "@dashios/ui";
 import { type SpelledShadow, Svg, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { glyph } from "../shared/inks/index.ts";

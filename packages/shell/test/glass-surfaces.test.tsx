@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, test } from "bun:test";
-import { barItemColors, contrastRatio, darkColors, GLASS, lightColors, paintedPalette, panelEdge, TRUE_BLACK, withAlpha } from "@dashi/ui";
+import { barItemColors, contrastRatio, darkColors, GLASS, lightColors, paintedPalette, panelEdge, TRUE_BLACK, withAlpha } from "@dashios/ui";
 import { type NativeEvent, type NativeTransport, render, View } from "@mirinjs/metal";
 import type { ReactElement } from "react";
 import { DisplayPage, FocusPage } from "../src/control-center/lib/more-pages.tsx";

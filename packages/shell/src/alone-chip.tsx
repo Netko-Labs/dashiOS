@@ -7,7 +7,7 @@
  * beside the agent mark in the bar's one row: no second bar, no banner.
  */
 
-import { BAR_ITEM, BarItem, SQUARE, TYPE, useBarItemColors, useColors, WEIGHT } from "@dashi/ui";
+import { BAR_ITEM, BarItem, SQUARE, TYPE, useBarItemColors, useColors, WEIGHT } from "@dashios/ui";
 import { type Bounds, Svg, Text } from "@mirinjs/metal";
 import { useEffect, useRef, useState } from "react";
 import type { AloneState } from "./agents/index.ts";

@@ -12,7 +12,7 @@ import type { Size } from "./dimensions.ts";
 
 /**
  * Room around the column (a fitted picture keeps the same, zoom.ts FIT_MARGIN): 18, the toolbar's inset after
- * the strip (@dashi/ui toolbarInset), so a page that fills the width starts under the title's first letter.
+ * the strip (@dashios/ui toolbarInset), so a page that fills the width starts under the title's first letter.
  */
 export const MARGIN = 18;
 export const PAGE_GAP = 12;

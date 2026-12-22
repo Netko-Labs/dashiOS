@@ -5,7 +5,7 @@
  * (never glass, GL-6). The pixels come from the hold (`frozen-pixels`).
  */
 
-import { CAPTURE_AREA, RADIUS, SPACE, TYPE } from "@dashi/ui";
+import { CAPTURE_AREA, RADIUS, SPACE, TYPE } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useEffect, useRef, useState } from "react";
 import type { Point } from "./geometry.ts";

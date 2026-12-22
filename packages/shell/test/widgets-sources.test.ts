@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { parseWidgetTree } from "@dashi/applet";
+import { parseWidgetTree } from "@dashios/sdk";
 import { extensionWidgets } from "../src/widgets/lib/sources/extensions.ts";
 import { cpuTimes, memory, SystemLoad } from "../src/widgets/lib/sources/system.ts";
 import { type TimerClock, Timers, timeLeft } from "../src/widgets/lib/sources/timer.ts";

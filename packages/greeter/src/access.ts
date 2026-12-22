@@ -1,11 +1,11 @@
 /**
  * The login screen's Accessibility bead (LK-4, decisions.md D1164): nobody has signed in, so there are no settings
  * to change; what the bead turns on is the login screen's own, for as long as it shows: Text size grows its words
- * (@dashi/ui's text-size source), Increase contrast gives the field its 3:1 edge (the appearance source), and Reduce
+ * (@dashios/ui's text-size source), Increase contrast gives the field its 3:1 edge (the appearance source), and Reduce
  * transparency makes the sheet solid. Reduce motion has nothing to reduce here, so the bead leaves it out.
  */
 
-import { type AccessChoices, type AccessSwitch, DEFAULT_TEXT_SIZE, setAppearanceSource, setTextSizeSource } from "@dashi/ui";
+import { type AccessChoices, type AccessSwitch, DEFAULT_TEXT_SIZE, setAppearanceSource, setTextSizeSource } from "@dashios/ui";
 import { useSyncExternalStore } from "react";
 
 /** The switches that act on the login screen. */
@@ -28,7 +28,7 @@ export class LoginAccess {
     for (const listener of this.listeners) listener();
   };
 
-  /** Make it what @dashi/ui reads for Text size and Increase contrast; the login screen is always dark. */
+  /** Make it what @dashios/ui reads for Text size and Increase contrast; the login screen is always dark. */
   connect(): this {
     setTextSizeSource({ subscribe: this.subscribe, textSize: () => this.choices.textSize });
     setAppearanceSource({ subscribe: this.subscribe, isDark: () => true, increaseContrast: () => this.choices.increaseContrast });

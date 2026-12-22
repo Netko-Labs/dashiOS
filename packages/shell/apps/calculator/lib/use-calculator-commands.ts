@@ -4,7 +4,7 @@
  * (`Clipboard`); copying shows "Copied" under the line for a moment.
  */
 
-import { useTextSize } from "@dashi/ui";
+import { useTextSize } from "@dashios/ui";
 import { type Clipboard, type Size, useAppMenus } from "../../kit/index.ts";
 import { copyNumber } from "./format.ts";
 import { leastSize, sizeWithTape } from "./layout.ts";

@@ -6,7 +6,7 @@
  * window's name (toolbar-fit.ts).
  */
 
-import { SEARCH_FIELD, SearchField, ToolbarButton } from "@dashi/ui";
+import { SEARCH_FIELD, SearchField, ToolbarButton } from "@dashios/ui";
 import type { Dispatch, SetStateAction } from "react";
 import { APPLETS, REFRESH, SOURCES } from "./glyphs.ts";
 import { queueLine } from "./model.ts";

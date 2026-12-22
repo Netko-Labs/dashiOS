@@ -4,7 +4,7 @@
  * (the right-click menus are use-context-menus.ts).
  */
 
-import type { MenuItem } from "@dashi/ui";
+import type { MenuItem } from "@dashios/ui";
 import { DEFAULT_FOLDER_NAME } from "../../../../src/shared/notes/index.ts";
 import type { FormatCommand } from "../formats.ts";
 import type { NotesModel } from "../model.ts";

@@ -9,7 +9,7 @@
  * content.tsx, overlay.tsx).
  */
 
-import { useTitleBarInset } from "@dashi/ui";
+import { useTitleBarInset } from "@dashios/ui";
 import { type Dispatch, type SetStateAction, useEffect, useState, useSyncExternalStore } from "react";
 import type { MonitorActions } from "../actions.ts";
 import type { OpenRequest } from "../args.ts";

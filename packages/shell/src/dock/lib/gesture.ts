@@ -11,7 +11,7 @@
  * ends when the button lifts, wherever the pointer is.
  */
 
-import { DELAY } from "@dashi/ui";
+import { DELAY } from "@dashios/ui";
 
 export const GESTURE = {
   /** Holding still this long opens the menu. */

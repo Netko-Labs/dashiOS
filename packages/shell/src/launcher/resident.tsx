@@ -15,7 +15,7 @@
  * close.
  */
 
-import { MOTION, TextSelectionLook } from "@dashi/ui";
+import { MOTION, TextSelectionLook } from "@dashios/ui";
 import { type NativeHostOptions, type NativeHostTransport, type NativeRoot, type NativeWindowOptions, render, spawnNativeHost } from "@mirinjs/metal";
 import { type ReactElement, useEffect, useSyncExternalStore } from "react";
 import type { OverlayHandle } from "../overlay.tsx";

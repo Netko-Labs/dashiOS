@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, test } from "bun:test";
-import { darkColors, Frosted, GLASS, lightColors } from "@dashi/ui";
+import { darkColors, Frosted, GLASS, lightColors } from "@dashios/ui";
 import { type NativeEvent, render, View } from "@mirinjs/metal";
 import type { ReactElement } from "react";
 import { Card as CapsuleCard, cardRim, glassCardColours } from "../src/capsule/lib/card.tsx";

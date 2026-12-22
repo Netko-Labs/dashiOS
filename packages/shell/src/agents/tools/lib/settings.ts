@@ -5,7 +5,7 @@
  * moment it is in the registry.
  */
 
-import { accept, shape } from "@dashi/shape";
+import { accept, shape } from "@dashios/schema";
 import { AGENT_ROWS, accepts, agentRow, rowName, type ValueSchema, wrongValue } from "../../../settings-app/registry/index.ts";
 import { fail, type ToolDef } from "../define.ts";
 import { custom, tool } from "./args.ts";

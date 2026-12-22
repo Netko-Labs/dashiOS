@@ -7,7 +7,7 @@
  * (hooks/use-context-menus.ts). Pure.
  */
 
-import { MENU_SEPARATOR, type MenuCommand, type MenuEntry, type MenuSeparator } from "@dashi/ui";
+import { MENU_SEPARATOR, type MenuCommand, type MenuEntry, type MenuSeparator } from "@dashios/ui";
 import { DEFAULT_FOLDER_NAME, type NoteOrder } from "../../../src/shared/notes/index.ts";
 import type { FormatCommand } from "./formats.ts";
 import { formatShortcut, NOTE_KEYS } from "./menus.ts";

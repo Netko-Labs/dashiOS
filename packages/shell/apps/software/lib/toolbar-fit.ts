@@ -9,7 +9,7 @@
  * window goes no smaller (LA-3).
  */
 
-import { SEARCH_FIELD, SIDEBAR_WIDTH, SPACE } from "@dashi/ui";
+import { SEARCH_FIELD, SIDEBAR_WIDTH, SPACE } from "@dashios/ui";
 
 /** Room for the page, in points, under which the toolbar is compact. */
 export const COMPACT_BELOW = 600;

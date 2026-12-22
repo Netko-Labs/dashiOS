@@ -4,7 +4,7 @@
  * calls stay in vault.ts.
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 import type { TokenSummary } from "../types.ts";
 
 const DEFAULT_TOKEN_HEADER = "Authorization: Bearer {}";

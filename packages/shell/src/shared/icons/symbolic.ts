@@ -5,7 +5,7 @@
  * it shows as it is.
  */
 
-import type { RistrettoName } from "@dashi/ui";
+import type { RistrettoName } from "@dashios/ui";
 import { dashiconKey } from "./files.ts";
 import { dashicon, keyOfThemeName } from "./set.ts";
 

@@ -1,7 +1,7 @@
 /** The capsule's pure parts (src/capsule/lib): what shows, the words that fit, a card's limit, the colours, the spoken yes. */
 
 import { expect, test } from "bun:test";
-import { contrastRatio, PERSONA_COLOUR_IDS, RISTRETTO } from "@dashi/ui";
+import { contrastRatio, PERSONA_COLOUR_IDS, RISTRETTO } from "@dashios/ui";
 import { footOf } from "../src/capsule/lib/card.tsx";
 import { dashiColours, dashiFill, inkColours } from "../src/capsule/lib/measures.ts";
 import { cardContent, head, shownOf, tail } from "../src/capsule/lib/model.ts";

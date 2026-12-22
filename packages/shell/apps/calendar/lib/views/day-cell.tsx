@@ -3,7 +3,7 @@
  * and the name being typed, shared by all of them.
  */
 
-import { CLEAR, pill, SPACE, TRUE_BLACK, TYPE, useColors, useDark, useSurface, WEIGHT } from "@dashi/ui";
+import { CLEAR, pill, SPACE, TRUE_BLACK, TYPE, useColors, useDark, useSurface, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { addMinutes, type Day, dayPart, monthOf, type Occurrence } from "../../../../src/shared/calendar/index.ts";
 import type { ClockPrefs } from "../../../../src/shared/time/index.ts";

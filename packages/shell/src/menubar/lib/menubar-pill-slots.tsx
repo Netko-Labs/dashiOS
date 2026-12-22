@@ -8,7 +8,7 @@
  * the agents' panel, where each one has its row and Stop.
  */
 
-import { isRistrettoName, RISTRETTO } from "@dashi/ui";
+import { isRistrettoName, RISTRETTO } from "@dashios/ui";
 import { useSyncExternalStore } from "react";
 import { AgentMark } from "../../agent-mark.tsx";
 import type { Turn } from "../../agents/index.ts";

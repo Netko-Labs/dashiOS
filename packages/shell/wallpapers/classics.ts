@@ -13,7 +13,7 @@
  */
 
 import { join } from "node:path";
-import type { RistrettoName } from "@dashi/ui";
+import type { RistrettoName } from "@dashios/ui";
 import { ink, shade } from "./src/colour.ts";
 import { STILL, splitTile, type TileCut, writeWebp } from "./src/encode.ts";
 import { quantize, shrink } from "./src/image.ts";

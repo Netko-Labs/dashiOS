@@ -6,7 +6,7 @@
  * says what was there before.
  */
 
-import { optional } from "@dashi/shape";
+import { optional } from "@dashios/schema";
 import { isNoteId } from "../../../shared/notes/index.ts";
 import { fail, type ToolDef } from "../define.ts";
 import { custom, tool, wholeArg } from "./args.ts";

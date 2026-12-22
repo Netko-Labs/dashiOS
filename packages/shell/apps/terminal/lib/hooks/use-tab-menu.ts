@@ -6,7 +6,7 @@
  */
 
 import { hostname } from "node:os";
-import type { MenuEntry } from "@dashi/ui";
+import type { MenuEntry } from "@dashios/ui";
 import { useRef, useState } from "react";
 import { localFolder } from "../naming.ts";
 import type { Sessions } from "../sessions.ts";

@@ -4,7 +4,7 @@
  * disc (IC-7) and, critical, red's dot: marks, 3:1. Named as the banners shown change. Pure.
  */
 
-import type { FloorNeed } from "@dashi/ui";
+import type { FloorNeed } from "@dashios/ui";
 import { symbolicOf } from "../shared/icons/index.ts";
 import { notificationIcon } from "./lib/icon.ts";
 import type { Notification } from "./types.ts";

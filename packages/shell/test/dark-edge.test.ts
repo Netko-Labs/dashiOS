@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ICON_EDGE } from "@dashi/ui";
+import { ICON_EDGE } from "@dashios/ui";
 import { liftOf, toneLuminance } from "../src/dock/lib/lift.tsx";
 import { iconFile } from "../src/shared/icons/files.ts";
 import { edgeUnits, iconSvg } from "../src/shared/icons/pictures.ts";

@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { IndexApplet } from "@dashi/applet";
+import type { IndexApplet } from "@dashios/sdk";
 import { CATALOG_HOSTS, Catalog, hostsFor } from "../src/shared/applet-store/catalog.ts";
 import { allowedFor, type CatalogSource } from "../src/shared/applet-store/catalogs.ts";
 import { type CatalogLoad, entryFromItsCatalog, mergeCatalogs, storeEntries } from "../src/shared/applet-store/merge.ts";

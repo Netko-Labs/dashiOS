@@ -6,7 +6,7 @@
  * Undo for settings changes.
  */
 
-import { MoreButton, SPACE } from "@dashi/ui";
+import { MoreButton, SPACE } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useEffect, useState } from "react";
 import { ANSWERERS, type AnswererChoice, isHarnessId } from "../../../agents/ask/answerer.ts";
@@ -163,6 +163,11 @@ export function AnswerSettings({ settings, answers }: { settings: SettingsStore;
       <Caption>Not yet: needs Dashi's loop for GPT.</Caption>
       {choice === "claude" && <AnswererDetail choice={choice} answers={answers} />}
       <ModelRows settings={settings} answers={answers} />
+      {choice === "opencode" && (
+        <Caption>
+          For Fireworks, connect your account in OpenCode. Nexus Auto chooses a model for each turn. DeepSeek Flash Ultra-fast uses a paid Fireworks route.
+        </Caption>
+      )}
       {harnessName !== null && (
         <Caption>{`${harnessName} runs in Dashi's agent sandbox with only its own sign-in; its own tools are off and Dashi's are on.`}</Caption>
       )}

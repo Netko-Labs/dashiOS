@@ -13,7 +13,7 @@
  * folders are named by their place in the list.
  */
 
-import { type UndoState, undoMenuItems } from "@dashi/ui";
+import { type UndoState, undoMenuItems } from "@dashios/ui";
 import { DEFAULT_FOLDER_NAME } from "../../../src/shared/notes/index.ts";
 import { enabledIds, type MenuSpec } from "../../kit/index.ts";
 import type { FormatCommand } from "./formats.ts";

@@ -8,7 +8,7 @@
  * command of Dashi's falls back to the gear.
  */
 
-import { LOGO } from "@dashi/ui";
+import { LOGO } from "@dashios/ui";
 import { CLIPBOARD, SNIPPET } from "../../clipboard/glyphs.ts";
 import { LOCK, MOON } from "../../control-center/index.ts";
 import { CAPTURE_GLYPHS } from "../../recorder/index.ts";

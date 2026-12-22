@@ -1,6 +1,6 @@
 /** What the terminal says about its grid: its size while the window is resized, and that the shell stopped. */
 
-import { Button, Notice, pill, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { Button, Notice, pill, SPACE, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 
 /** The size pill's measures: a chip's height, so it is a pill (half its height). */

@@ -12,7 +12,7 @@
  * are on no colour in either mode (CO-14).
  */
 
-import { Button, ON_AGENT, OPACITY, pill, RADIUS, SPACE, useColors, WEIGHT } from "@dashi/ui";
+import { Button, ON_AGENT, OPACITY, pill, RADIUS, SPACE, useColors, WEIGHT } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import type { DashiTurn, PersonTurn, TurnStep, Waiting } from "../../../agents/index.ts";

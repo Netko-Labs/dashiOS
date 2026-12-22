@@ -3,7 +3,7 @@
  * and the window's overlay: a sheet, or the "…" menu hung from its button.
  */
 
-import { ConfirmSheet, type MenuEntry, PopupMenu } from "@dashi/ui";
+import { ConfirmSheet, type MenuEntry, PopupMenu } from "@dashios/ui";
 import type { ReactElement } from "react";
 import { InfoSheet, OpenWithSheet } from "../../../../src/shared/file-browser/file-sheets.tsx";
 import type { ChooserRequest } from "../../../../src/shared/files/index.ts";

@@ -12,7 +12,7 @@
  */
 
 import { join } from "node:path";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 
 /** What can be shared: a screen by its output name, or a window by its ext-foreign-toplevel-list identifier. */
 export type ShareChoice = { kind: "screen"; output: string } | { kind: "window"; toplevel: string };

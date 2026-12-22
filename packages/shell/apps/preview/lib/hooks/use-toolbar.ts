@@ -5,7 +5,7 @@
  * itself is toolbar.tsx's ToolbarRow.
  */
 
-import { LOADING_DELAY_MS, MENU_SEPARATOR, type MenuEntry, placeOf, useShownAfter, useTitleBarInset } from "@dashi/ui";
+import { LOADING_DELAY_MS, MENU_SEPARATOR, type MenuEntry, placeOf, useShownAfter, useTitleBarInset } from "@dashios/ui";
 import { useMemo, useState } from "react";
 import { detailChoices } from "../detail.ts";
 import { planToolbar, type ToolbarPlan, type ToolId, toolWidths } from "../fold.ts";

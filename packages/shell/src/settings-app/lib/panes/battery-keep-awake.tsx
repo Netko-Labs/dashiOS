@@ -10,7 +10,7 @@
  * are while it is on; the switches and the chosen pills are the accent.
  */
 
-import { Switch } from "@dashi/ui";
+import { Switch } from "@dashios/ui";
 import { useSyncExternalStore } from "react";
 import { bowlGlyph } from "../../../keepawake/glyphs.ts";
 import type { KeepAwakeSource } from "../../../keepawake/index.ts";

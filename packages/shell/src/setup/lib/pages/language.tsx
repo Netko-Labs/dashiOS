@@ -1,4 +1,4 @@
-import { TYPE, useColors } from "@dashi/ui";
+import { TYPE, useColors } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { describeFailure, LocalePickers, useRegion } from "../../../region/index.ts";
 import { useSettings } from "../../../settings-app/hooks.ts";

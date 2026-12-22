@@ -6,7 +6,7 @@
  * waits, its progress with a × that stops it (the queue can take back any change, from anywhere).
  */
 
-import { Button, CLOSE, ProgressBar, SPACE, ToolbarButton, TYPE, useColors } from "@dashi/ui";
+import { Button, CLOSE, ProgressBar, SPACE, ToolbarButton, TYPE, useColors } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { ROW } from "./item-row.tsx";
 import { type Chip, chipLabel } from "./model.ts";

@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, test } from "bun:test";
-import { LOCK_CLOCK, LOCK_SCREEN } from "@dashi/ui";
+import { LOCK_CLOCK, LOCK_SCREEN } from "@dashios/ui";
 import { type NativeTransport, render } from "@mirinjs/metal";
 import { connectClockPreview, LockClockPreview } from "../src/lock/index.ts";
 import { clockGlass, type Still } from "../src/lock/lib/clock-colour.ts";

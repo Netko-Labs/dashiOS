@@ -8,8 +8,8 @@
  * the battery, Control Center and the clock never do.
  */
 
-import type { Palette, TextScale } from "@dashi/ui";
-import { BAR_ITEM, CLEAR, currentTextSize, FigureText, RADIUS, SPACE, textScaleAt } from "@dashi/ui";
+import type { Palette, TextScale } from "@dashios/ui";
+import { BAR_ITEM, CLEAR, currentTextSize, FigureText, RADIUS, SPACE, textScaleAt } from "@dashios/ui";
 import { type Bounds, Svg, View } from "@mirinjs/metal";
 import { MOON } from "../../control-center/index.ts";
 import { batteryGlyph, CONTROL_CENTER, networkGlyph, speakerGlyph } from "../../glyphs.ts";

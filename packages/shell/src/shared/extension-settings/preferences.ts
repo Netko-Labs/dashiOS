@@ -1,6 +1,6 @@
 /**
  * An extension's preferences as the person set them (applet.json
- * `preferences`, @dashi/applet preferences.ts): words and switches in
+ * `preferences`, @dashios/sdk preferences.ts): words and switches in
  * `applet-data/<id>.prefs.json`, beside its data folder and outside its
  * sandbox (it can't write them itself), and a `secret` in the Secret Service
  * under the extension's id (`secret-tool`, libsecret's), never on disk.
@@ -10,8 +10,8 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { Manifest, PreferenceValue } from "@dashi/applet";
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
+import type { Manifest, PreferenceValue } from "@dashios/sdk";
 
 import { type Secrets, secretTool } from "./secrets.ts";
 

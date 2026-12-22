@@ -14,8 +14,8 @@
  * order but isn't packed, so it leaves no gap and comes back where it was.
  */
 
-import { isRecord } from "@dashi/shape";
-import { type Direction, RADIUS, SPACE, TILE } from "@dashi/ui";
+import { isRecord } from "@dashios/schema";
+import { type Direction, RADIUS, SPACE, TILE } from "@dashios/ui";
 
 export const TILE_SIZES = ["round", "wide", "tall", "flat"] as const;
 export type TileSize = (typeof TILE_SIZES)[number];

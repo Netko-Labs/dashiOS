@@ -14,7 +14,7 @@
  * so. A change on disk is never written over without a word.
  *
  * Deleting a note can be taken back: Edit › Undo Delete Note puts it back
- * from Recently Deleted and opens it (`undo`, @dashi/ui's stack). What is
+ * from Recently Deleted and opens it (`undo`, @dashios/ui's stack). What is
  * typed in the open note can be taken back too (`textUndo`, a stack of its
  * own that starts over with each note): a run of typing is one step, and a
  * format command (Bold, Checklist) is its own, named for it. Edit › Undo

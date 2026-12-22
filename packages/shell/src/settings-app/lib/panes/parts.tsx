@@ -4,7 +4,7 @@
  * destructive action that confirms in place, and a failure's sentence.
  */
 
-import { Button, CLEAR, Knob, SPACE, TYPE, useFigures, WEIGHT } from "@dashi/ui";
+import { Button, CLEAR, Knob, SPACE, TYPE, useFigures, WEIGHT } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import { useColors } from "../../colors.ts";

@@ -7,7 +7,7 @@
  * the person's own press answers yes: the sheet never takes the keyboard.
  */
 
-import { AlertSheet, INFO, WARNING } from "@dashi/ui";
+import { AlertSheet, INFO, WARNING } from "@dashios/ui";
 import type { ReactElement } from "react";
 
 export interface PersonQuestion {

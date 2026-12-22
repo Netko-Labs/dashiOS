@@ -8,7 +8,7 @@
  * as every sheet's (CD-2), its column heads captions (600, sentence case).
  */
 
-import { SheetCard, Shortcut, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { SheetCard, Shortcut, SPACE, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { KeyCatcher } from "./overlay.tsx";
 import type { PublishedMenus } from "./shared/app-menus/index.ts";

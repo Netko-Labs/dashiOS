@@ -14,7 +14,7 @@
  * and the rows that changed, nothing else.
  */
 
-import { OPACITY, pill, SPACE, useColors, useDark, WEIGHT } from "@dashi/ui";
+import { OPACITY, pill, SPACE, useColors, useDark, WEIGHT } from "@dashios/ui";
 import { type Bounds, type KeyDownInfo, type PointerInfo, Text, View } from "@mirinjs/metal";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { contrast, type TerminalPalette } from "../palette.ts";

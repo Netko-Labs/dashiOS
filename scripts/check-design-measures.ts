@@ -1,8 +1,8 @@
 #!/usr/bin/env bun
 // H21b, every measure is a token (docs/design.html TK-1, TY-3; docs/conventions.md "Hard rules"):
 // no literal size, line height, spacing, radius, opacity, weight or shadow in a style. A measure is a
-// token from `@dashi/ui`'s theme (`TYPE`, `WEIGHT`, `SPACE`, `RADIUS`, `SHADOW`, `OPACITY`), or a
-// component's own measure, a named constant beside it in `@dashi/ui` (a SCREAMING_CASE `const` at the
+// token from `@dashios/ui`'s theme (`TYPE`, `WEIGHT`, `SPACE`, `RADIUS`, `SHADOW`, `OPACITY`), or a
+// component's own measure, a named constant beside it in `@dashios/ui` (a SCREAMING_CASE `const` at the
 // file's top level: `MENU.padding`, `ROW_HEIGHT`). Outside the kit a named constant is still a literal.
 // Fine everywhere (decisions.md D680): 0 and "auto" (no measure), a percentage (a share, not a
 // measure), a 1 px hairline's offset (spacing ±1), a negated token or constant (`-SPACE.xs`), and
@@ -20,10 +20,10 @@ import { read, repoFiles, report } from "./ratchet.ts";
 export const HEADER = [
   "# H21b (scripts/check-design-measures.ts): literal measures in a style (size, line height, spacing,",
   "# radius, opacity, weight, shadow), per file. Shrink-only: use the token, or a named constant beside",
-  "# the component in @dashi/ui, then `bun scripts/check-design-measures.ts --shrink`.",
+  "# the component in @dashios/ui, then `bun scripts/check-design-measures.ts --shrink`.",
 ];
 
-const KIT = "packages/dashi-ui/src/";
+const KIT = "packages/ui/src/";
 const MEASURES: ReadonlySet<Category> = new Set(["fontSize", "lineHeight", "spacing", "radius", "opacity", "weight", "shadow"]);
 
 /** H21b: a measure written as a literal where it should be a token or the kit's named constant. */

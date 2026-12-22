@@ -3,7 +3,7 @@
  * or a menu at a point, which ends in an ellipsis past a width (PA-9).
  */
 
-import { PopupMenu } from "@dashi/ui";
+import { PopupMenu } from "@dashios/ui";
 import type { ReactElement } from "react";
 import type { Overlays } from "../hooks/use-overlays.ts";
 import type { NotesModel } from "../model.ts";

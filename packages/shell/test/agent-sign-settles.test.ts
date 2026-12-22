@@ -10,7 +10,7 @@ import { afterEach, expect, test } from "bun:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { MOTION } from "@dashi/ui";
+import { MOTION } from "@dashios/ui";
 import type { RunContext } from "../src/agents/context.ts";
 import { screenHandlers } from "../src/agents/lib/run/run-screen.ts";
 import { SessionSign, SIGN_SETTLES_MS, signOf } from "../src/agents/lib/session/session-sign.ts";

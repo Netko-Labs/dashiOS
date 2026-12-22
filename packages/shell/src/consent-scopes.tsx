@@ -1,6 +1,6 @@
 /** The consent sheet's permissions (consent.tsx): what this call needs, in full, and the rest as a grid of one-line check boxes (UI-10). */
 
-import { CHECKBOX, Checkbox, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { CHECKBOX, Checkbox, SPACE, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import type { Ask } from "./agents/index.ts";
 

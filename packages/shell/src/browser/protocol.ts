@@ -9,7 +9,7 @@
  * broken extension might send. Pure, so tested.
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 
 export type BrowserMethod =
   | "tabs"

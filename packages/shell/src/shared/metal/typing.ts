@@ -7,7 +7,7 @@
  * event never sends it: the app's rows keep the chords, as before.
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 import type { NativeTransport } from "@mirinjs/metal";
 
 /** `typing` from one of the host's events, or null for any other event. */

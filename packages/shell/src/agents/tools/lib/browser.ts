@@ -6,7 +6,7 @@
  * only whether they are filled. Each site is asked about the first time.
  */
 
-import { accept, type OptionalShape, optional, reject, type Shape, shape } from "@dashi/shape";
+import { accept, type OptionalShape, optional, reject, type Shape, shape } from "@dashios/schema";
 import type { Scope } from "../../consent.ts";
 import { fail, type ToolDef } from "../define.ts";
 import { type Chord, parseKeys } from "../keys.ts";

@@ -9,7 +9,7 @@
 
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import type { AccentName } from "@dashi/ui";
+import type { AccentName } from "@dashios/ui";
 import { type AppLook, DEFAULT_STYLE, detectLook, type GtkStyle, gnomeAccent, realProbes } from "../shared/appearance/index.ts";
 import type { FlagsStore } from "../shared/control-center/index.ts";
 import { hasProgram, type Run, run } from "../system/exec.ts";

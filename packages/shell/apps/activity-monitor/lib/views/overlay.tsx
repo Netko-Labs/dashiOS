@@ -5,7 +5,7 @@
  * overlay at all, so the window draws nothing over its content.
  */
 
-import { PopupMenu } from "@dashi/ui";
+import { PopupMenu } from "@dashios/ui";
 import type { ReactNode } from "react";
 import type { MonitorModel } from "../hooks/use-monitor-window.ts";
 import { factsRoom, InspectSheet, QuitSheet, RefusedSheet, StillRunningSheet } from "./sheets.tsx";

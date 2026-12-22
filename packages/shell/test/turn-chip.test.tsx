@@ -8,7 +8,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { Appearance, darkColors, lightColors, RISTRETTO } from "@dashi/ui";
+import { Appearance, darkColors, lightColors, RISTRETTO } from "@dashios/ui";
 import { type NativeTransport, render } from "@mirinjs/metal";
 import { createTurns, ringsFor, TURN_RING } from "../src/agent-sheets/lib/turns.ts";
 import type { Turn } from "../src/agents/index.ts";

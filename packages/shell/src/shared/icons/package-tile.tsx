@@ -4,7 +4,7 @@
  * letter. Packages' rows, the applet consent sheet and Settings › Extensions draw this one (decisions.md D1601).
  */
 
-import { ICON_NEUTRALS, useDark } from "@dashi/ui";
+import { ICON_NEUTRALS, useDark } from "@dashios/ui";
 import { Svg, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { SQUIRCLE_SVG } from "./squircle.ts";

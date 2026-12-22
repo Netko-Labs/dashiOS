@@ -13,7 +13,7 @@
  * there, or gone.
  */
 
-import { CURVE, MOTION } from "@dashi/ui";
+import { CURVE, MOTION } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { type ReactElement, useSyncExternalStore } from "react";
 

@@ -1,10 +1,10 @@
 /**
  * A Control Center tile in place in the grid (grid.tsx): absolutely at its
  * frame, Metal's ring on it when the keyboard is there. The tiles themselves
- * are the kit's (@dashi/ui's WideTile, RoundTile, SliderTile, BatteryTile).
+ * are the kit's (@dashios/ui's WideTile, RoundTile, SliderTile, BatteryTile).
  */
 
-import { useControlColors } from "@dashi/ui";
+import { useControlColors } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 

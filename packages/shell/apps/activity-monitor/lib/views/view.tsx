@@ -22,7 +22,7 @@
  * opens it at Energy with an app selected (args.ts, `onOpen`).
  */
 
-import { AppWindow } from "@dashi/ui";
+import { AppWindow } from "@dashios/ui";
 import type { MonitorActions } from "../actions.ts";
 import type { OpenRequest } from "../args.ts";
 import { useMonitorWindow } from "../hooks/use-monitor-window.ts";

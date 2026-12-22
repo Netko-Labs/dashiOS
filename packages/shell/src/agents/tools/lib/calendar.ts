@@ -6,7 +6,7 @@
  * deletes an event, so whatever an agent adds can be undone only by the person.
  */
 
-import { type ObjOf, optional } from "@dashi/shape";
+import { type ObjOf, optional } from "@dashios/schema";
 import { type Day, FREQUENCIES, isDay, isLocal, type Local } from "../../../shared/calendar/index.ts";
 import { fail, type ToolDef } from "../define.ts";
 import type { Call, CallError } from "../types.ts";

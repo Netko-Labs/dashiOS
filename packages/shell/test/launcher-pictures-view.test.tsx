@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { setTextSizeSource } from "@dashi/ui";
+import { setTextSizeSource } from "@dashios/ui";
 import { KEYMAP } from "../src/keymap/keymap.ts";
 import type { LauncherHost, LauncherWorldStore } from "../src/launcher/host.ts";
 import { LauncherKeys } from "../src/launcher/keys.ts";

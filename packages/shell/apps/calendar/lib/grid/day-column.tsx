@@ -5,7 +5,7 @@
  * the half hour, a second click on it makes an hour-long event there.
  */
 
-import { pill, useColors } from "@dashi/ui";
+import { pill, useColors } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { addDays, type Day, dayPart, type Local, minuteOfDay, type Occurrence } from "../../../../src/shared/calendar/index.ts";
 import type { ClockPrefs } from "../../../../src/shared/time/index.ts";

@@ -1,6 +1,6 @@
 /** The screens, through the compositor's `outputs` and `output` (displays.ts has the rules). */
 
-import { isBuiltIn } from "@dashi/ui";
+import { isBuiltIn } from "@dashios/ui";
 import type { ApplyResult } from "../../display-config/manager.ts";
 import { type Monitor, monitorsOf, type Rotation, refreshLabel } from "../../display-config/monitors.ts";
 import { leavesRoom, type ScreenInfo, scalesFor, screensOf } from "../../displays.ts";

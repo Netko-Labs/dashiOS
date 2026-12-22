@@ -12,7 +12,7 @@
  * looks (magnify-motion.ts).
  */
 
-import { GLASS, scaled, TEXT_SIZES } from "@dashi/ui";
+import { GLASS, scaled, TEXT_SIZES } from "@dashios/ui";
 import { type Bounds, type PointerInfo, View } from "@mirinjs/metal";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { appFor } from "../../apps.ts";

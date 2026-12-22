@@ -6,7 +6,7 @@
  * keeps its name, never a lone ×.
  */
 
-import { SPACE } from "@dashi/ui";
+import { SPACE } from "@dashios/ui";
 
 /** A tab's least width: the ×, about eight letters of its name, and the dot's room. */
 export const TAB_MIN = 96;

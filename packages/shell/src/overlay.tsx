@@ -5,7 +5,7 @@
  * host that dies by itself is the same close.
  */
 
-import { KeySink, TextSelectionLook } from "@dashi/ui";
+import { KeySink, TextSelectionLook } from "@dashios/ui";
 import { type NativeHostOptions, type NativeHostTransport, render } from "@mirinjs/metal";
 import type { ReactElement } from "react";
 import { METAL_HOST } from "./shared/apps/index.ts";

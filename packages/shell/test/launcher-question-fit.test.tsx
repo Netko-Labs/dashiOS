@@ -2,7 +2,7 @@
 // the panel. It wraps now, and the row grows with it; the key keeps its place at the right end.
 
 import { expect, test } from "bun:test";
-import { CHECK } from "@dashi/ui";
+import { CHECK } from "@dashios/ui";
 import { type NativeTransport, render } from "@mirinjs/metal";
 import { ResultRow } from "../src/launcher/lib/row-view.tsx";
 import { KEYS, type Verb, verbRow } from "../src/launcher/verbs.ts";

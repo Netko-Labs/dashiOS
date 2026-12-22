@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { alertButtonsWidth } from "@dashi/ui";
+import { alertButtonsWidth } from "@dashios/ui";
 import { scopeSheetWidth } from "../apps/calendar/lib/sheets/sheets.tsx";
 
 test("the repeat question is wide enough for its buttons on one row", () => {

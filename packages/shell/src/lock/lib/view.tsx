@@ -24,7 +24,7 @@ import {
   SignInSheet,
   TYPE,
   WEIGHT,
-} from "@dashi/ui";
+} from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import type { LockWidget } from "../settings.ts";

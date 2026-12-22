@@ -23,6 +23,7 @@
  */
 
 import { join } from "node:path";
+import { fireworksConfig } from "../fireworks.ts";
 import { isRaw, jsonLines, str } from "./lib/harness-text.ts";
 import { type HarnessCommand, type HarnessSpec, type HarnessTurn, PLAN_SERVER, signedOutWords } from "./spec.ts";
 import { majorVersion } from "./version.ts";
@@ -45,6 +46,7 @@ export function opencodeFlags(version: string | null | undefined): string[] {
 export function opencodeCommand(turn: HarnessTurn, agent: OpenCodeAgent): HarnessCommand {
   const tools = { "*": false, read: true, [`${PLAN_SERVER}_*`]: true };
   const config = {
+    ...fireworksConfig(turn.model),
     mcp: { [PLAN_SERVER]: { type: "local", command: [turn.mcp.command, ...turn.mcp.args], environment: { ...turn.mcp.env }, enabled: true } },
     tools,
     permission: { edit: "deny", bash: "deny", webfetch: "deny", external_directory: "deny" },

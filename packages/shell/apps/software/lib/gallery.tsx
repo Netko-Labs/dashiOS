@@ -8,7 +8,7 @@
  * not a word.
  */
 
-import { MEDIA_SCRIM, RADIUS, SPACE, Spinner, TYPE, useColors, useSurface } from "@dashi/ui";
+import { MEDIA_SCRIM, RADIUS, SPACE, Spinner, TYPE, useColors, useSurface } from "@dashios/ui";
 import { Image, Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { useImage } from "./hooks.ts";

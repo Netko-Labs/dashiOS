@@ -5,7 +5,7 @@
  * until the person says so here.
  */
 
-import { maybe } from "@dashi/shape";
+import { maybe } from "@dashios/schema";
 import type { VoiceService } from "./lib/service.ts";
 import type { FolderWatch } from "./lib/watch-folder.ts";
 import { FetchReply, ModelsShape, VoicesShape } from "./lib/wire.ts";

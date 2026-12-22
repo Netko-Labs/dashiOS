@@ -1,4 +1,4 @@
-import { TYPE, useColors } from "@dashi/ui";
+import { TYPE, useColors } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { describeFailure, TimezonePicker, useRegion } from "../../../region/index.ts";
 import type { SetupContext } from "../context.ts";

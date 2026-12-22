@@ -7,7 +7,7 @@
  * one is known by its connector.
  */
 
-import { isBuiltIn } from "@dashi/ui";
+import { isBuiltIn } from "@dashios/ui";
 import type { Frame, Output } from "../compositor/index.ts";
 
 export type Rotation = 0 | 90 | 180 | 270;

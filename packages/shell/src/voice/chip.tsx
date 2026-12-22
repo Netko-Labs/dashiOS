@@ -9,7 +9,7 @@
  * Dashi, or goes where a notice points.
  */
 
-import { BarItem, KeyedText, MOTION, OPACITY, pill, SPACE, TYPE, useBarItemColors, useColors, useOnGlass, useSolidTwin, WEIGHT } from "@dashi/ui";
+import { BarItem, KeyedText, MOTION, OPACITY, pill, SPACE, TYPE, useBarItemColors, useColors, useOnGlass, useSolidTwin, WEIGHT } from "@dashios/ui";
 import { Svg, View } from "@mirinjs/metal";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { MIC, SPARK, VOLUME } from "../shared/settings/index.ts";

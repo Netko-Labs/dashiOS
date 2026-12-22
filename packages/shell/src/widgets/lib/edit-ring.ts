@@ -4,7 +4,7 @@
  * never the accent: editing isn't choosing (CO-9, D767); lavender stays the keyboard's (KB-2).
  */
 
-import { RADIUS } from "@dashi/ui";
+import { RADIUS } from "@dashios/ui";
 
 /** How far outside the card the ring stands. */
 const OUT = 3;

@@ -3,8 +3,8 @@
 // start, and the libraries' module count at start has a ceiling.
 //
 // Only third-party libraries count: modules from node_modules that are neither
-// Dashi's own packages (@dashi/*) nor mirin's (@mirinjs/*, the sibling
-// checkout Dashi draws with). Both split long files (H2 here, mirin's own
+// Dashi's packages (@dashi/* and @dashios/*) nor mirin's (@mirinjs/*).
+// Both split long files (H2 here, mirin's own
 // 300-line rule there), which adds modules without adding code, so a ceiling
 // on them fought the rule beside it, and mirin's splits moved Dashi's ceiling
 // (decisions.md D2, D865). A heavy library pulled in by either still counts.
@@ -34,7 +34,7 @@ const CEILING_KEY = "library-modules";
 export const SLACK = 10;
 
 /** Dashi's and mirin's own packages, as Bun resolves them (a workspace link or `.bun`'s store): not libraries. */
-const FIRST_PARTY = /node_modules\/(?:\.bun\/[^/]+\/node_modules\/)?@(?:dashi|mirinjs)\//;
+const FIRST_PARTY = /node_modules\/(?:\.bun\/[^/]+\/node_modules\/)?@(?:dashi|dashios|mirinjs)\//;
 
 /** The start-up modules that come from a third-party library, not from Dashi's or mirin's own source. */
 export const libraryModules = (modules: string[]): string[] => modules.filter((module) => module.includes("node_modules/") && !FIRST_PARTY.test(module));

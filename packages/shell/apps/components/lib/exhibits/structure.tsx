@@ -19,7 +19,7 @@ import {
   TYPE,
   toneOf,
   useDark,
-} from "@dashi/ui";
+} from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { Caption, Exhibit, Inked, PageBody, States } from "../specimen.tsx";
@@ -162,7 +162,7 @@ export function ShortcutsPage() {
           ))}
         </View>
       </Exhibit>
-      <Exhibit title="Glyphs" note="@dashi/ui's own, on a 16-unit grid, tinted by the ink they are drawn in.">
+      <Exhibit title="Glyphs" note="@dashios/ui's own, on a 16-unit grid, tinted by the ink they are drawn in.">
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACE.inset }}>
           {Object.entries(glyphs).map(([name, markup]) => (
             // As wide as the longest name (CHEVRON_UP_DOWN), so no name runs past its cell into the card's edge.

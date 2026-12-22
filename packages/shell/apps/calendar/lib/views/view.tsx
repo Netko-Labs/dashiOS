@@ -14,7 +14,7 @@
  * its parts are toolbar.tsx, sidebar-pane.tsx, overlay.tsx and content.tsx.
  */
 
-import { AppWindow } from "@dashi/ui";
+import { AppWindow } from "@dashios/ui";
 import type { Bounds } from "@mirinjs/metal";
 import { useState } from "react";
 import type { Clipboard } from "../../../kit/index.ts";

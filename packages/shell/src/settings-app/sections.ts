@@ -4,7 +4,7 @@
  * (store.ts) uses the same checks to refuse a bad value before it writes it.
  */
 
-import { bool, int, list, str } from "@dashi/shape";
+import { bool, int, list, str } from "@dashios/schema";
 import { isAnswererChoice, isHarnessId } from "../agents/ask/answerer.ts";
 import { isModelName } from "../agents/ask/local.ts";
 import { isModelChoices } from "../agents/assistant/models.ts";

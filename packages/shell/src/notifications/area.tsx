@@ -5,7 +5,7 @@
  * then "9 more" with the apps it holds), how long they are kept, then the person's widgets, and "Edit widgets".
  */
 
-import { Button, Frosted, glyphs, moreMenuOrigin, SPACE } from "@dashi/ui";
+import { Button, Frosted, glyphs, moreMenuOrigin, SPACE } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useState } from "react";
 import { KeyCatcher } from "../overlay.tsx";

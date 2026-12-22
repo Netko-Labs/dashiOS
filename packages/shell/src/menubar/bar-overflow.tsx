@@ -8,7 +8,7 @@
  * regular glass, radius 14 (RA-2), its tiles fills (frost-objects board 02).
  */
 
-import { CLEAR, Frosted, RADIUS, SHADOW, SPACE, useColors } from "@dashi/ui";
+import { CLEAR, Frosted, RADIUS, SHADOW, SPACE, useColors } from "@dashios/ui";
 import { Svg, useWindowGlass, View } from "@mirinjs/metal";
 import { MOON } from "../control-center/index.ts";
 import { ExtraItem, type ExtrasStore, type MenuBarExtra, TILE, useExtras } from "../extras/index.ts";

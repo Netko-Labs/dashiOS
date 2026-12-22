@@ -5,7 +5,7 @@
  * and glass there would let their words read through.
  */
 
-import { type MenuEntry, PopupMenu } from "@dashi/ui";
+import { type MenuEntry, PopupMenu } from "@dashios/ui";
 import { useMoreActions } from "../more-actions.ts";
 import type { NotificationStore } from "../store.ts";
 

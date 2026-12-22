@@ -17,7 +17,7 @@
  * its parts are toolbar.tsx, overlay.tsx, content.tsx and sidebar.tsx.
  */
 
-import { AppWindow, useTextSize } from "@dashi/ui";
+import { AppWindow, useTextSize } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useState } from "react";
 import { noteCount } from "../../../../src/shared/notes/index.ts";

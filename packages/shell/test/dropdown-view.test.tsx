@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { GLASS, lightColors, MENU } from "@dashi/ui";
+import { GLASS, lightColors, MENU } from "@dashios/ui";
 import { type NativeTransport, render } from "@mirinjs/metal";
 import { BarDropdown } from "../src/menus/lib/view.tsx";
 import type { MenuEntry } from "../src/menus/types.ts";

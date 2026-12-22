@@ -6,7 +6,7 @@
  * elsewhere on the grid saves it as it is.
  */
 
-import { InlineField, RADIUS, SPACE, TYPE, useColors, useDark } from "@dashi/ui";
+import { InlineField, RADIUS, SPACE, TYPE, useColors, useDark } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { markOf, tint } from "../colors.ts";
 import { EVENT_EDGE } from "./event-block.tsx";

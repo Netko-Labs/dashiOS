@@ -5,7 +5,7 @@
  * selection (CO-6).
  */
 
-import { RADIUS, SPACE, useColors } from "@dashi/ui";
+import { RADIUS, SPACE, useColors } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import type { Row } from "../row-model.ts";
 import { type Measures, PANEL, SURFACE } from "./measures.ts";

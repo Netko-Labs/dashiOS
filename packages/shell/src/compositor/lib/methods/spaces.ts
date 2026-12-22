@@ -1,6 +1,6 @@
 /** Spaces, the overview, and live pictures (docs/compositor-ipc.md, "Spaces and overview", "Live pictures"). */
 
-import { bool, int, list, nullable, num, obj, optional, str } from "@dashi/shape";
+import { bool, int, list, nullable, num, obj, optional, str } from "@dashios/schema";
 import { FrameShape, WindowId } from "../../wire.ts";
 import { GlassLevel } from "./chrome.ts";
 import { Done, method } from "./spec.ts";

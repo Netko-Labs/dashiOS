@@ -9,7 +9,7 @@
  * passwords): the password is asked on its own sheet.
  */
 
-import { Loading, TYPE } from "@dashi/ui";
+import { Loading, TYPE } from "@dashios/ui";
 import { Svg, Text } from "@mirinjs/metal";
 import { useEffect, useState } from "react";
 import { LOCK } from "../../../control-center/glyphs.ts";

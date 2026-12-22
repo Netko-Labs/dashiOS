@@ -5,7 +5,7 @@
  * detail (a pull request's body).
  */
 
-import { CLEAR, RADIUS, SPACE, useColors, WEIGHT } from "@dashi/ui";
+import { CLEAR, RADIUS, SPACE, useColors, WEIGHT } from "@dashios/ui";
 import { type Bounds, Text, View } from "@mirinjs/metal";
 import { type Column, columnsOf, type Table } from "./table.ts";
 

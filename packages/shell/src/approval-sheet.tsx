@@ -6,7 +6,7 @@
  * layer, so agents' pictures blank it.
  */
 
-import { AlertSheet, LOCK, TextField, TextSelectionLook } from "@dashi/ui";
+import { AlertSheet, LOCK, TextField, TextSelectionLook } from "@dashios/ui";
 import { type NativeHostTransport, type NativeRoot, render } from "@mirinjs/metal";
 import { useState } from "react";
 import { SHEET_LAYERS } from "./agents/index.ts";

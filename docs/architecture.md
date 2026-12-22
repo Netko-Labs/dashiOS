@@ -398,7 +398,7 @@ decisions.md D1520 to D1529.
 | `/usr/bin/dashi-comp` | `crates/dashi-comp` |
 | `/usr/libexec/dashi/dashi-hardware`, `/usr/share/dashi/models/` | `crates/dashi-hardware`, `data/models/` |
 | `/usr/libexec/dashi/dashi-logitech` | `crates/dashi-logitech` |
-| `/usr/share/dashi/shell/` | `packages/shell` (with its `node_modules`, `@dashi/ui` included) |
+| `/usr/share/dashi/shell/` | `packages/shell` (with its `node_modules`, `@dashios/ui` included) |
 | `/usr/libexec/dashi/mirin-metal-host` | `../mirin/crates/mirin-metal` |
 | `/usr/libexec/dashi/bin/bun` | `dashi-bun` |
 | everything else | `spin/<package>/` |

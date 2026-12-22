@@ -1,5 +1,5 @@
 /**
- * Reaching to sign in, frame by frame (LK-4's table, LK-12; @dashi/ui `LOCK_SCREEN.motion`): `ms` after the
+ * Reaching to sign in, frame by frame (LK-4's table, LK-12; @dashios/ui `LOCK_SCREEN.motion`): `ms` after the
  * person reached, how far each part has got. The frost and the clock's step 0–240 (ease-out cubic), the
  * clock's glass turning to ink 66–137 (linear), the rest leaving 0–100, you rising 0–260, the field fading and
  * growing in 120–280, the line, the status and power arriving 160–300. Back to rest is the same motion
@@ -7,7 +7,7 @@
  * frost is there at once, and the sign-in fades in 80–200. Pure, so the table is tested without a clock.
  */
 
-import { CURVE, LOCK_SCREEN } from "@dashi/ui";
+import { CURVE, LOCK_SCREEN } from "@dashios/ui";
 
 const M = LOCK_SCREEN.motion;
 

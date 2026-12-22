@@ -7,7 +7,7 @@
  * answers them all the same way.
  */
 
-import { AlertSheet, SPACE, Switch, useColors, useTextScale } from "@dashi/ui";
+import { AlertSheet, SPACE, Switch, useColors, useTextScale } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import type { Answer, Conflict, Side } from "../../../../src/shared/file-browser/conflicts.ts";

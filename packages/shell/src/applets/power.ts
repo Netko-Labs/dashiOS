@@ -11,7 +11,7 @@
  * makes an `AppletPower` first and connects the store to it once it exists.
  */
 
-import type { Manifest, PowerChoice, PowerState } from "@dashi/applet";
+import type { Manifest, PowerChoice, PowerState } from "@dashios/sdk";
 import { MODE_LABEL, type ModeChoice, type ModeSnapshot } from "../power/index.ts";
 
 /** What applets reach of the mode store: its snapshot, its changes, and a pick. */

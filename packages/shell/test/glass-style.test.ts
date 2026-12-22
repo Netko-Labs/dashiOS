@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { contrastRatio, GLASS, RISTRETTO_NEUTRALS } from "@dashi/ui";
+import { contrastRatio, GLASS, RISTRETTO_NEUTRALS } from "@dashios/ui";
 import { CONTRAST_HAIRLINE, GlassSync, glassMode, glassStyle, hairlineOf, withAlpha } from "../src/glass-style.ts";
 import { settle } from "./support/time.ts";
 

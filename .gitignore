@@ -10,3 +10,8 @@ vm/images/
 # Python bytecode (H14: nothing generated is committed)
 __pycache__/
 *.pyc
+
+# Local Cloudflare bindings, development data and secrets
+.wrangler/
+.dev.vars
+.dev.vars.*

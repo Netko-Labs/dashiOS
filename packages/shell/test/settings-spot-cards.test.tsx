@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { LIGHT_CONTROLS } from "@dashi/ui";
+import { LIGHT_CONTROLS } from "@dashios/ui";
 import { type NativeRoot, type NativeTransport, render } from "@mirinjs/metal";
 import { RowFocus, Spot, SpotContext } from "../src/settings-app/spot.tsx";
 import { Caption, Group, Note } from "../src/shared/cards/index.ts";

@@ -8,7 +8,7 @@
  * how tall to make it so the stack (stack.ts) can place them in their lane.
  */
 
-import { Button, CLOSE, Frosted, GLASS, GLYPH_BUTTON, GlyphButton, OffGlass, pill, SHADOW, SPACE, useSolidTwin } from "@dashi/ui";
+import { Button, CLOSE, Frosted, GLASS, GLYPH_BUTTON, GlyphButton, OffGlass, pill, SHADOW, SPACE, useSolidTwin } from "@dashios/ui";
 import { type Bounds, View } from "@mirinjs/metal";
 import { useState } from "react";
 import { type NotificationStore, useNotifications } from "../store.ts";

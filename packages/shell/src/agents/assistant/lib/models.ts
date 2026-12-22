@@ -15,7 +15,7 @@
  *   ones the words name.
  */
 
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 import type { Fetch } from "../../ask/index.ts";
 
 export interface ToolSpec {

@@ -13,7 +13,7 @@
  * lavender stays the keyboard ring's), gone after `LIT_MS`.
  */
 
-import { CLEAR, SPACE, useControlColors } from "@dashi/ui";
+import { CLEAR, SPACE, useControlColors } from "@dashios/ui";
 import { type Bounds, View } from "@mirinjs/metal";
 import { createContext, type ReactNode, useContext, useEffect, useRef, useSyncExternalStore } from "react";
 import { CardLit } from "../shared/cards/index.ts";

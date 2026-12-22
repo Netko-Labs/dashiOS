@@ -17,7 +17,7 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { setAppearanceSource } from "@dashi/ui";
+import { setAppearanceSource } from "@dashios/ui";
 import { SETTINGS_APP_ID } from "../src/apps.ts";
 import { startBatteryMonitor } from "../src/battery/start.ts";
 import type { GraphicsController, GraphicsSnapshot } from "../src/graphics/controller.ts";

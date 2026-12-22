@@ -5,7 +5,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { BREATH, lightColors, RISTRETTO, RISTRETTO_NEUTRALS, WEIGHT } from "@dashi/ui";
+import { BREATH, lightColors, RISTRETTO, RISTRETTO_NEUTRALS, WEIGHT } from "@dashios/ui";
 import { type NativeEvent, type NativeTransport, render } from "@mirinjs/metal";
 import { followHostLook } from "../apps/kit/index.ts";
 import { FlagsStore } from "../src/shared/control-center/index.ts";

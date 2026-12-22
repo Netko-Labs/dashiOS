@@ -1,4 +1,4 @@
-import { Button, CHECK, Group, ProgressBar, RADIUS, SPACE, TYPE, useColors, WARNING } from "@dashi/ui";
+import { Button, CHECK, Group, ProgressBar, RADIUS, SPACE, TYPE, useColors, WARNING } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { useSyncExternalStore } from "react";
 import type { SetupContext } from "../context.ts";

@@ -19,7 +19,7 @@ import {
   toneOf,
   useAccent,
   useDark,
-} from "@dashi/ui";
+} from "@dashios/ui";
 
 type Shades = Readonly<Record<RistrettoName, string>>;
 

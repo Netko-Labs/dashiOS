@@ -7,7 +7,7 @@
  * picks the longest choice that fits.
  */
 
-import { placeOf, TYPE } from "@dashi/ui";
+import { placeOf, TYPE } from "@dashios/ui";
 import type { Size } from "./dimensions.ts";
 
 /** A few pixels kept free, so an estimate a little short still fits. */

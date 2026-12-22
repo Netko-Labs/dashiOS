@@ -3,7 +3,7 @@
  * reduceMotion?, row?}`): the title bars follow Dark Mode, every window's corners
  * follow the Appearance setting, and so do the window animations (Reduce
  * motion); a unified window's lights sit on the center line of its toolbar,
- * which grows with Text size (`row`, @dashi/ui's `toolbarHeight`, D1165).
+ * which grows with Text size (`row`, @dashios/ui's `toolbarHeight`, D1165).
  * Each is sent when it first becomes known and again only
  * when it changes, so a settings file that is rewritten with the same
  * contents costs the compositor nothing.

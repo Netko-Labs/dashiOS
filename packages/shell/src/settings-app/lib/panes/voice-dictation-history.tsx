@@ -7,7 +7,7 @@
  * or deletes.
  */
 
-import { FoldedChoices, MoreButton, SPACE, TYPE, WEIGHT } from "@dashi/ui";
+import { FoldedChoices, MoreButton, SPACE, TYPE, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { HistoryEntry } from "../../../dictation/index.ts";

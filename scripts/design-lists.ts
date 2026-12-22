@@ -17,11 +17,8 @@ const APPS = "packages/shell/apps/";
 
 /** Which workstream owns a path, first match wins (the plan's tools/owners.py). */
 const OWNERS: ReadonlyArray<[Workstream, readonly string[]]> = [
-  [
-    "W7",
-    ["packages/greeter/", "packages/dashi-ui/src/login-screen", `${SHELL}lock/`, `${SHELL}widgets/lock`, `${SHELL}widgets/glance`, `${SHELL}shared/time/`],
-  ],
-  ["W1", ["packages/dashi-ui/", `${SHELL}shared/controls/`, `${APPS}components/`, `${SHELL}shared/appearance/`, `${SHELL}theme.ts`, `${SHELL}shared/inks/`]],
+  ["W7", ["packages/greeter/", "packages/ui/src/login-screen", `${SHELL}lock/`, `${SHELL}widgets/lock`, `${SHELL}widgets/glance`, `${SHELL}shared/time/`]],
+  ["W1", ["packages/ui/", `${SHELL}shared/controls/`, `${APPS}components/`, `${SHELL}shared/appearance/`, `${SHELL}theme.ts`, `${SHELL}shared/inks/`]],
   [
     "W2",
     [

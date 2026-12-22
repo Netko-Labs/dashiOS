@@ -7,7 +7,7 @@
  * and the StoppedNote says so (consent.tsx).
  */
 
-import { Button, Chip, type ChipTone, Keycap, ON_AGENT, pill, RADIUS, SPACE, TYPE, useColors, useSolidTwin, useSurface, WEIGHT } from "@dashi/ui";
+import { Button, Chip, type ChipTone, Keycap, ON_AGENT, pill, RADIUS, SPACE, TYPE, useColors, useSolidTwin, useSurface, WEIGHT } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { useEffect, useState } from "react";
 import { type AgentEntry, accessWords, discGlyph, watchTime } from "../../agents/index.ts";

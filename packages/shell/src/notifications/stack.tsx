@@ -10,7 +10,7 @@
  * place: it follows the store itself (banner.tsx).
  */
 
-import { moreMenuOrigin } from "@dashi/ui";
+import { moreMenuOrigin } from "@dashios/ui";
 import { type Bounds, type NativeHostOptions, type NativeRoot, type NativeTransport, render } from "@mirinjs/metal";
 import { COLUMN_RIGHT } from "./lib/area.ts";
 import { BANNER, Banner, bannerHeight, bannerSurface, shownOf } from "./lib/banner.tsx";

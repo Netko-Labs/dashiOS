@@ -22,7 +22,7 @@ import {
   TYPE,
   useColors,
   useSurface,
-} from "@dashi/ui";
+} from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { useSyncExternalStore } from "react";
 import { AppIcon } from "../../shared/apps/index.ts";

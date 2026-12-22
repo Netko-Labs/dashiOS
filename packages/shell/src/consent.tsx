@@ -8,7 +8,7 @@
  * person types elsewhere must not answer it.
  */
 
-import { Alert, type AlertButton, MoreButton, Notice, SheetCard, Shortcut, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { Alert, type AlertButton, MoreButton, Notice, SheetCard, Shortcut, SPACE, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { ScrollView, Text, View } from "@mirinjs/metal";
 import { useState } from "react";
 import type { Allow, Ask } from "./agents/index.ts";

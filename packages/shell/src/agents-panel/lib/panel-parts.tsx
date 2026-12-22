@@ -5,7 +5,7 @@
  * and the keys every row answers to, at the foot beside Stop all.
  */
 
-import { Button, type ButtonInks, Keycap, ON_AGENT, RADIUS, RISTRETTO, SPACE, TYPE, useColors, useSurface, WEIGHT } from "@dashi/ui";
+import { Button, type ButtonInks, Keycap, ON_AGENT, RADIUS, RISTRETTO, SPACE, TYPE, useColors, useSurface, WEIGHT } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { type AgentEntry, discGlyph, type Turn } from "../../agents/index.ts";
 import { opaque } from "../../consent.tsx";

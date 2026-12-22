@@ -1,6 +1,6 @@
 /**
  * How glass looks and where it gives way (design.html "Glass", GL-1 to GL-3; decisions.md D730 to
- * D749): the shell decides, the compositor draws. Frost's numbers come from `@dashi/ui`'s `GLASS` for
+ * D749): the shell decides, the compositor draws. Frost's numbers come from `@dashios/ui`'s `GLASS` for
  * the mode the person is in, and go to dashi-comp as `glass-style` whenever the mode or a fallback
  * changes:
  * - Reduce Transparency (Settings › Appearance, `appearance.reduceTransparency`): every level is its
@@ -19,7 +19,7 @@
  * shell's own processes always do (`glass-clients`).
  */
 
-import { type FloorNeed, floorFor, GLASS, glassEdge, glassWords, oklchToHex } from "@dashi/ui";
+import { type FloorNeed, floorFor, GLASS, glassEdge, glassWords, oklchToHex } from "@dashios/ui";
 import type { Compositor } from "./compositor/index.ts";
 
 export type GlassMode = "frosted" | "xray" | "solid";

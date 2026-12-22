@@ -2,10 +2,10 @@
  * An app's icon as a picture (design.html IC-1, IC-8). Dashi's own (a `.dashicon`, `iconPath`) is drawn by the
  * icon engine in the mode in use, one still picture whether its app runs or not (IC-5, D1410); another app's is the file its entry names, or the generic
  * icon when the host cannot draw that file (an XPM, a TIFF, a path that is gone). The host says so itself (`Picture`,
- * @dashi/ui), so nothing reads the file first (decisions.md D133). `style.width` is the tile's side.
+ * @dashios/ui), so nothing reads the file first (decisions.md D133). `style.width` is the tile's side.
  */
 
-import { Picture, type PictureProps, useDark } from "@dashi/ui";
+import { Picture, type PictureProps, useDark } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { DashiIcon, dashiconKey, frameOf, GENERIC, type IconLook, otherIconFile, useOtherLook } from "../icons/index.ts";

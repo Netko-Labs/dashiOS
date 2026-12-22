@@ -1,4 +1,4 @@
-import { isRecord } from "@dashi/shape";
+import { isRecord } from "@dashios/schema";
 import type { SpaceRow, SpacesState } from "./types.ts";
 /**
  * Spaces as plain data: what the compositor says about them, and what the keys

@@ -3,7 +3,7 @@
  * dots, saying the preview's line; the six swatches; and a one-line field that keeps what was typed on Return.
  */
 
-import { CAPSULE as CAPSULE_INKS, OPACITY, PictureChoice, SPACE, TextField, TYPE, WEIGHT } from "@dashi/ui";
+import { CAPSULE as CAPSULE_INKS, OPACITY, PictureChoice, SPACE, TextField, TYPE, WEIGHT } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { COLOURS, type Colour, type ColourId, type PersonaSource, type PersonaView } from "../../../persona/index.ts";

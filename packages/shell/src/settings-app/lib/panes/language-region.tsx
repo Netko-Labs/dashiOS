@@ -6,7 +6,7 @@
  * `region`).
  */
 
-import { SPACE, TYPE } from "@dashi/ui";
+import { SPACE, TYPE } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import { LocalePickers } from "../../../region/pickers.tsx";
 import { describeFailure, type RegionStore, useRegion } from "../../../region/store.ts";

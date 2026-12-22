@@ -1,6 +1,6 @@
 /** What an applet connection (connection.ts) is given: its socket and the shell's side. */
 
-import type { Manifest, Placement, parseAppletMessage } from "@dashi/applet";
+import type { Manifest, Placement, parseAppletMessage } from "@dashios/sdk";
 import type { ExtrasStore } from "../../extras/index.ts";
 import type { AppletCommands } from "../commands.ts";
 import type { AppletControls } from "../controls.ts";

@@ -119,7 +119,7 @@ install -Dm0755 session/dashi-mcp %{buildroot}%{_bindir}/dashi-mcp
 install -Dm0755 session/dashi-agent %{buildroot}%{_bindir}/dashi-agent
 # The native messaging host of Dashi's browser extension (dashi-helium installs the extension and the host's manifest).
 install -Dm0755 session/dashi-browser-host %{buildroot}%{_libexecdir}/dashi/dashi-browser-host
-# The applet SDK's CLI (@dashi/applet, in node_modules): new, dev, pack, publish.
+# The applet SDK's CLI (@dashios/sdk, in node_modules): new, dev, pack, publish.
 install -Dm0755 session/dashi-applet %{buildroot}%{_bindir}/dashi-applet
 # Dialogs for shell scripts, on Zenity's command line (apps/dialog).
 install -Dm0755 session/dashi-dialog %{buildroot}%{_bindir}/dashi-dialog
@@ -183,4 +183,4 @@ cp -a vendor/icons/hicolor %{buildroot}%{_datadir}/icons/hicolor
 %changelog
 * Sun Nov 01 2026 PejeDev <hi@peje.dev> - 0.2.0
 - 0.2.0: the rewritten compositor, Dashi's own login screen, native video
-  wallpapers, @dashi/ui.
+  wallpapers, @dashios/ui.

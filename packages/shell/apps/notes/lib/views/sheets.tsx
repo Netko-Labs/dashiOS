@@ -5,7 +5,7 @@
  * buttons, so a name and a confirmation share their width, title and insets.
  */
 
-import { AlertSheet, ConfirmSheet, TextField } from "@dashi/ui";
+import { AlertSheet, ConfirmSheet, TextField } from "@dashios/ui";
 import { useState } from "react";
 import { untitled } from "../../../../src/shared/notes/index.ts";
 import { FOLDER, FOLDER_PLUS } from "../glyphs.ts";

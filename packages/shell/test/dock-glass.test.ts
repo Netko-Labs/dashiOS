@@ -5,7 +5,7 @@
  */
 
 import { expect, test } from "bun:test";
-import { GLASS } from "@dashi/ui";
+import { GLASS } from "@dashios/ui";
 import { appIdOfUri, badgeFor, DockBadges, readUpdate, showsBadge } from "../src/dock/badges.ts";
 import { DockController } from "../src/dock/controller.ts";
 import { countWords } from "../src/dock/lib/icon.tsx";

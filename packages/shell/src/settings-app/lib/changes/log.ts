@@ -3,7 +3,7 @@
  * what changed, from what to what, who changed it (you, or an agent by
  * name: acting.ts) and when. System Settings lists the entries in Recently
  * changed, each with Undo, and ❖Z there undoes the newest (Edit › Undo,
- * through `undo`, the settings store's @dashi/ui stack).
+ * through `undo`, the settings store's @dashios/ui stack).
  *
  * The settings store records each change it saves (store.ts `patch`), and
  * the registry records the switches that live outside settings.json
@@ -23,7 +23,7 @@
 
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import { UNDO_JOIN_MS as JOIN_MS, type UndoStack } from "@dashi/ui";
+import { UNDO_JOIN_MS as JOIN_MS, type UndoStack } from "@dashios/ui";
 import { type Actor, actor } from "../../../acting.ts";
 import { readEntries } from "./file.ts";
 import { sameValue } from "./words.ts";

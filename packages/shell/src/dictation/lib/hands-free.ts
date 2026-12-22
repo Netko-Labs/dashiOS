@@ -6,7 +6,7 @@
  * limit, and never silently: a short sound, and a line that stays.
  */
 
-import { maybe } from "@dashi/shape";
+import { maybe } from "@dashios/schema";
 import { DICTATION_LIMITS, type DictationPhase, type DictationState, type DictationTrouble } from "../../shared/pill/index.ts";
 import type { Timers } from "../../shared/time/index.ts";
 import type { DictationDeps, Front, HearingEvent } from "../types.ts";

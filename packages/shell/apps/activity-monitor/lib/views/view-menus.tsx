@@ -6,7 +6,7 @@
  * The menus are the kit's PopupMenu; these are only their rows.
  */
 
-import { MENU_SEPARATOR, type MenuEntry, PopUpButton, ToolbarButton } from "@dashi/ui";
+import { MENU_SEPARATOR, type MenuEntry, PopUpButton, ToolbarButton } from "@dashios/ui";
 import type { PressInfo } from "@mirinjs/metal";
 import type { Line } from "../lines.ts";
 import type { ViewChoices } from "../menus.ts";

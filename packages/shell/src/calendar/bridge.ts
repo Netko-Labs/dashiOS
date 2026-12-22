@@ -5,7 +5,7 @@
  * test, a development run that starts nothing) the month is plain.
  */
 
-import type { RistrettoName } from "@dashi/ui";
+import type { RistrettoName } from "@dashios/ui";
 import { useMemo, useSyncExternalStore } from "react";
 import type { Day, Occurrence } from "../shared/calendar/index.ts";
 

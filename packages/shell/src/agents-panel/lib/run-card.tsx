@@ -5,7 +5,7 @@
  * the panel at its title's end (D1131).
  */
 
-import { CHECK, CLOSE, Keycap, ON_AGENT, OPACITY, RADIUS, SPACE, TYPE, useColors, useSolidTwin, useSurface, WEIGHT } from "@dashi/ui";
+import { CHECK, CLOSE, Keycap, ON_AGENT, OPACITY, RADIUS, SPACE, TYPE, useColors, useSolidTwin, useSurface, WEIGHT } from "@dashios/ui";
 import { Svg, Text, View } from "@mirinjs/metal";
 import { type AgentEntry, CARD_STEPS, cut, harnessGlyph, isWorking, progressWords, type RunQuestion, type RunView } from "../../agents/index.ts";
 import type { PanelActions } from "../agents-panel.tsx";

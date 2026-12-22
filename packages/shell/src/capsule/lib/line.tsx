@@ -5,7 +5,7 @@
  * this only draws them. Dashi's line is voice-line.tsx.
  */
 
-import { CHECK, CLOSE, pill, SHADOW, SPACE } from "@dashi/ui";
+import { CHECK, CLOSE, pill, SHADOW, SPACE } from "@dashios/ui";
 import { Svg, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import type { Cell, DictationCommand, DictationState } from "../../shared/pill/index.ts";

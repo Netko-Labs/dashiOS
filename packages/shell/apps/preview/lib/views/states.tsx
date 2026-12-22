@@ -6,7 +6,7 @@
  */
 
 import { basename, dirname } from "node:path";
-import { Button, EmptyState, ErrorState, PickRow, SPACE, TYPE, useColors, WEIGHT } from "@dashi/ui";
+import { Button, EmptyState, ErrorState, PickRow, SPACE, TYPE, useColors, WEIGHT } from "@dashios/ui";
 import { Text, View } from "@mirinjs/metal";
 import * as glyphs from "../glyphs.ts";
 import type { Recent } from "../memory.ts";
