@@ -77,7 +77,7 @@ const late = new Late<LateParts>();
 // The night build's pieces meet here (docs/night-0.9-contract.md); each reaches it with `late.peek("pill")`.
 late.set("pill", createPillHub());
 
-guardProcess();
+guardProcess(services);
 // The overlays' slots, and a spare Metal host so the first menu or sheet shows at once (boot/overlays.tsx).
 const overlays = startOverlays(services, late);
 const apps = resolvePinned();

@@ -13,7 +13,6 @@ import { launchEntry } from "../entries.ts";
 import type { LauncherFiles, PictureRect, Presented } from "../launcher/index.ts";
 import {
   AppIndex,
-  BUDGET,
   FILE_ROWS,
   hostIsAccessible,
   LAUNCHER,
@@ -22,15 +21,13 @@ import {
   LauncherPrefs,
   LaunchFailures,
   launcherOrigin,
-  logTiming,
   markOpen,
   picturesOnScreen,
-  ResidentHost,
-  sinceOpen,
+  residentSurface,
 } from "../launcher/index.ts";
 import { findFiles, hasLocalSearch, LocalSearchEndpoint } from "../local-search.ts";
 import type { Notifications } from "../notifications/index.ts";
-import { type OpenOverlay, openOverlay } from "../overlay.tsx";
+import type { OpenOverlay } from "../overlay.tsx";
 import type { OverlaySlots } from "../overlay-slots.ts";
 import { RecentApps } from "../recents.ts";
 import type { SettingsStore } from "../settings-app/index.ts";
@@ -42,7 +39,7 @@ import { languagesOf, messageLocales } from "../shared/locale/index.ts";
 import type { Handoff } from "./agents.ts";
 import type { Catalog } from "./apps.ts";
 import { LauncherKeyboard, TYPE_AHEAD_LIMIT_MS } from "./keys.ts";
-import { type LauncherView, launcherElement, launcherRooms, type Opening, surfaceOptions } from "./lib/launcher-view.tsx";
+import { type LauncherView, launcherElement, launcherRooms, type Opening, prepareLauncher, surfaceOptions } from "./lib/launcher-view.tsx";
 import type { Look } from "./look.ts";
 import type { OverlayKind } from "./overlays.tsx";
 import type { LateParts } from "./parts.ts";
@@ -127,34 +124,6 @@ function windowPictures(compositor: Compositor | null, where: () => { output: st
   };
 }
 
-/**
- * The launcher's own host, kept for the session and shown and hidden (launcher/resident.tsx); with a
- * host binary that can't, it opens on the warm host as other overlays do.
- */
-function residentSurface(keyboard: LauncherKeyboard): { resident: ResidentHost; open: OpenOverlay } {
-  const resident = new ResidentHost(METAL_HOST, {
-    onFrame: (ms) => {
-      logTiming("open → first frame", sinceOpen() ?? ms, BUDGET.openMs, "resident host");
-      keyboard.ready();
-    },
-  });
-  const open: OpenOverlay = (options, element, onClosed) => {
-    const shown = resident.open(options, element, onClosed);
-    if (shown) return shown;
-    const opened = sinceOpen();
-    if (opened !== null) logTiming("open → surface asked", opened, BUDGET.openMs, "no resident host: first frame not reported");
-    // An older host reports no first frame: its answer to a layout question says it is up.
-    return openOverlay(options, element, onClosed, (host) => {
-      host.onEvent((event) => {
-        const kind: string = event.type;
-        if (kind === "layout" || kind === "frame") keyboard.ready();
-      });
-      host.simulate({ kind: "layout" });
-    });
-  };
-  return { resident, open };
-}
-
 /** The launcher: its index, history, files, keyboard and surface; and how the rest of the shell opens it. */
 export function startLauncher(needs: LauncherNeeds): LauncherParts {
   const { compositor, overlays, settingsStore, notifications, services, late } = needs;
@@ -207,7 +176,8 @@ export function startLauncher(needs: LauncherNeeds): LauncherParts {
     const entry = appIndex.entries().find((each) => each.id === appId);
     return entry ? launchEntry({ ...entry, env: { ...entry.env, ...env } }) !== null : false;
   });
-  const surface = residentSurface(keyboard);
+  const surface = residentSurface(keyboard, compositor);
+  services.add("launcher host", () => surface.resident.stop());
   /** The list's height follows its rows on Dashi's curve (120 ms), on a host that can and without Reduce Motion. */
   const heightMs = (): number | undefined => (surface.resident.isReady() && !needs.look.state.reduceMotion ? LAUNCHER_MOTION.heightMs : undefined);
   const view: LauncherView = {
@@ -226,6 +196,7 @@ export function startLauncher(needs: LauncherNeeds): LauncherParts {
     access,
   };
   const rooms = launcherRooms(compositor, needs.screens.whereIsPerson);
+  if (compositor) services.add("prepare launcher", prepareLauncher(compositor, surface.resident, rooms));
   const opener = launcherOpener(needs, keyboard, appIndex, rooms.whereIsPerson, (opening) => (onClosed, output) => {
     const place = rooms.placeOn(output);
     where.output = output;

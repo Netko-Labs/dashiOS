@@ -1,20 +1,20 @@
 /**
- * About This Computer, as the Mochi set draws it (about-light.png, about-dark.png): the wallpaper in use in the look
- * showing now as its picture, a hairline round it, and Dashi's bowl on its squircle sitting on the picture's lower
+ * About This Computer, as the Mochi set draws it (about-light.png, about-dark.png): the wallpaper in use
+ * as its picture, a hairline round it, and Dashi's bowl on its squircle sitting on the picture's lower
  * edge (the bowl meets the pillow: M6, D1191); "DashiOS 0.10.0" as a page's title (D832); the machine in plain lines
  * under it (computer.ts); More in Settings… (Settings › About) and OK, the one that goes ahead. On the sheet card,
  * centred on a surface of its own, so regular glass (UI-5, D810).
  */
 
-import { Button, CLEAR, RADIUS, Sheet, SPACE, TYPE, useColors, useDark, useTitleFace } from "@dashios/ui";
+import { Button, CLEAR, RADIUS, Sheet, SPACE, TYPE, useColors, useTitleFace } from "@dashios/ui";
 import { Image, Text, View } from "@mirinjs/metal";
 import { AppIcon, iconPath } from "../../shared/apps/index.ts";
 
 export interface ComputerInfo {
   title: string;
   lines: readonly string[];
-  /** The wallpaper in use as a picture, in a mode; null for none (a video, a development run). */
-  picture: (dark: boolean) => string | null;
+  /** The wallpaper in use as a picture; null for none (a video, a development run). */
+  picture: () => string | null;
 }
 
 /** The bowl's tile on the picture: 64, half on it (M6). */
@@ -44,7 +44,7 @@ function WallpaperPicture({ source }: { source: string }) {
 export function ComputerSheet({ info, onMore, onClose }: { info: ComputerInfo; onMore: () => void; onClose: () => void }) {
   const colors = useColors();
   const titleFace = useTitleFace();
-  const picture = info.picture(useDark());
+  const picture = info.picture();
   return (
     <Sheet testID="about" place="screen" width={COMPUTER_SHEET.width} onCancel={onClose} onConfirm={onClose}>
       <View style={{ flexDirection: "column", alignItems: "center", gap: SPACE.gap }}>

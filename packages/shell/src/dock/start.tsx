@@ -1,18 +1,16 @@
 /**
  * Starts the Dock: its settings, the pointer policy for autohiding, and its
- * surface on the primary screen (presenter.ts says when it exists). The
+ * surface on the primary screen (presenter.ts says when it is mapped). The
  * surface is a Metal host on a layer-shell surface of its own. The windows
  * are not its to report: the primary menu bar's host does (menubars.ts), so
  * the list outlives a hidden Dock.
  */
 
-import { type Bounds, type NativeHostOptions, type NativeHostTransport, render } from "@mirinjs/metal";
-import type { ReactElement } from "react";
+import type { Bounds, NativeHostOptions } from "@mirinjs/metal";
 import type { Compositor } from "../compositor/index.ts";
 import type { MenuController } from "../menus/index.ts";
 import type { Entry } from "../shared/app-entries/index.ts";
 import type { App } from "../shared/apps/index.ts";
-import { sayFirstFrame, spawnShellHost } from "../shared/metal/index.ts";
 import { DOCK, DOCK_HEIGHT, TASKBAR } from "../theme.ts";
 import type { ToplevelStore } from "../toplevels.ts";
 import type { AttentionStore } from "./attention.ts";
@@ -23,6 +21,7 @@ import { Autohide } from "./lib/autohide.ts";
 import { passingRightClicks } from "./lib/beneath.ts";
 import { compositorEdges } from "./lib/edges.ts";
 import { PICTURES_HEADROOM } from "./lib/pictures-model.ts";
+import { DOCK_NAMESPACE, dockRenderer } from "./lib/renderer.tsx";
 import { Slide } from "./lib/slide.tsx";
 import { type DockHandle, DockSurface } from "./lib/surface.ts";
 import { Taskbar } from "./lib/taskbar.tsx";
@@ -48,7 +47,7 @@ export interface StartDockOptions {
   /** Told where the icons are, for the compositor's minimize animation (animation-targets.ts); optional. */
   tiles?: TileStore;
   /** Null without dashi-comp: the Dock then cannot hide itself, it has no way to know where the pointer is. */
-  compositor: Pick<Compositor, "inputRegion" | "edges" | "on"> | null;
+  compositor: Pick<Compositor, "inputRegion" | "edges" | "on" | "session" | "layerVisibility"> | null;
   /** A Dock surface's host died by itself (on `output`): the shell decides whether the screen went with it. */
   onLost(output: string | undefined): void;
   /** Reduce Motion is on: the Dock appears and leaves without its entrance and exit. */
@@ -76,9 +75,6 @@ export interface DockRuntime {
   close(): void;
 }
 
-/** The Dock's layer-shell namespace, which `input-region` names it by. */
-const DOCK_NAMESPACE = "dashi.dock";
-
 type Layer = Exclude<NonNullable<NativeHostOptions["surface"]>, { role: "lock" }>;
 
 /** The layer surface of a Dock view: the floating Dock or the full-width bar, with or without a zone for windows to stop at. */
@@ -100,35 +96,6 @@ export function viewSurface(variant: string, output: string | undefined): { heig
       margin: { bottom: margin },
       namespace: DOCK_NAMESPACE,
       ...(output === undefined ? {} : { output }),
-    },
-  };
-}
-
-/**
- * Opens `element` on a new host; `onClosed` runs once, however it ended. `beneath` is the host's for as long as it
- * is up: it passes on what the popover over it hears (`passingRightClicks`).
- */
-function open(hostOptions: NativeHostOptions, element: ReactElement, onClosed: () => void, beneath?: (host: NativeHostTransport) => () => void): DockHandle {
-  const host = spawnShellHost({ appId: "dev.dashi.shell", ...hostOptions });
-  sayFirstFrame(host, "Dock");
-  const root = render(element, host);
-  const stopBeneath = beneath?.(host);
-  let up = true;
-  const end = (): void => {
-    up = false;
-    stopBeneath?.();
-    root.unmount();
-  };
-  host.onClose(() => {
-    if (!up) return;
-    end();
-    onClosed();
-  });
-  return {
-    close() {
-      if (!up) return;
-      end();
-      host.close();
     },
   };
 }
@@ -187,18 +154,15 @@ function regionSender(compositor: StartDockOptions["compositor"]): (rects: reado
   };
 }
 
-export function startDock(options: StartDockOptions): DockRuntime {
+const dockWindow = (variant: string, output?: string) => ({ title: "Dock", width: 1, ...viewSurface(variant, output) });
+
+function dockSurface(options: StartDockOptions, renderer: ReturnType<typeof dockRenderer>, slide: Slide, autohide: Autohide): DockSurface {
   const { prefs, toplevels } = options;
-  const autohide = new Autohide();
-  const slide = new Slide(0, () => options.reduceMotion?.() ?? false);
-
   const clickable = regionSender(options.compositor);
-
-  const view = new DockSurface({
+  return new DockSurface({
     open: (output, onClosed, variant) => {
       // A new view lays itself out and reports its tiles again.
       options.tiles?.clear();
-      const { height, margin, surface } = viewSurface(variant, output);
       const shared = {
         apps: options.apps,
         catalog: options.catalog,
@@ -235,15 +199,33 @@ export function startDock(options: StartDockOptions): DockRuntime {
           onPanel={(bounds) => clickable([bounds])}
         />
       );
-      const beneath = passingRightClicks(options.menus, output, height, margin);
-      return signed(taskbar ? "taskbar" : "dock", output, (closed) => open({ title: "Dock", width: 1, height, surface }, element, closed, beneath), onClosed);
+      const { margin, ...window } = dockWindow(variant, output);
+      const beneath = passingRightClicks(options.menus, output, window.height, margin);
+      return signed(taskbar ? "taskbar" : "dock", output, (closed) => renderer.open(window, element, closed, beneath), onClosed);
     },
     onLost: options.onLost,
   });
+}
 
+export function startDock(options: StartDockOptions): DockRuntime {
+  const { prefs } = options;
+  const autohide = new Autohide();
+  const slide = new Slide(0, () => options.reduceMotion?.() ?? false);
+  const renderer = dockRenderer(options.compositor);
+  const view = dockSurface(options, renderer, slide, autohide);
   const edges = options.compositor && compositorEdges(options.compositor);
-  const presenter = new DockPresenter({ prefs, autohide, slide, view, edges, ...(options.pointerScreen ? { pointerScreen: options.pointerScreen } : {}) });
+  const presenter = new DockPresenter({
+    prefs,
+    autohide,
+    slide,
+    view,
+    edges,
+    prepare: (output, variant) => renderer.prepare(dockWindow(variant, output)),
+    ...(options.pointerScreen ? { pointerScreen: options.pointerScreen } : {}),
+  });
   presenter.start();
+  // Retire the previous view before ending a host no longer needed.
+  const stopFollowing = prefs.subscribe(renderer.follow);
   // The pointer entering or leaving the band the presenter claims along the bottom edge.
   const stopEdges = options.compositor?.on((event) => event.event === "edge" && presenter.edge(event.inside));
   // An icon's menu opens on a surface of its own, so the pointer leaves the Dock: it stays out while the menu is up.
@@ -260,7 +242,9 @@ export function startDock(options: StartDockOptions): DockRuntime {
       stopHolds();
       stopMenus();
       stopEdges?.();
+      stopFollowing();
       presenter.close();
+      renderer.stop();
       autohide.close();
       slide.close();
     },

@@ -95,10 +95,11 @@ impl WlrLayerShellHandler for Dashi {
             surface.send_close();
             return;
         };
+        let layer = Self::new_layer(surface, namespace);
         self.layer_motion
-            .made(surface.wl_surface().id(), &namespace);
+            .made(layer.wl_surface().id(), layer.namespace());
         let mut map = layer_map_for_output(&output);
-        if let Err(error) = map.map_layer(&LayerSurface::new(surface, namespace)) {
+        if let Err(error) = map.map_layer(&layer) {
             tracing::warn!(?error, "a layer surface could not be mapped");
         }
     }
@@ -111,6 +112,7 @@ impl WlrLayerShellHandler for Dashi {
 
     fn layer_destroyed(&mut self, surface: WlrLayerSurface) {
         self.layer_motion.gone(&surface.wl_surface().id());
+        self.hidden_layers.gone(surface.wl_surface());
         let mut had_focus = false;
         let outputs: Vec<Output> = self.space.outputs().cloned().collect();
         for output in &outputs {
@@ -130,16 +132,21 @@ impl WlrLayerShellHandler for Dashi {
                 }
             }
         }
-        // The keyboard goes back to the exclusive surface shown before it (Control Center under
-        // the launcher), else to the window in front.
         if had_focus {
-            match self.newest_exclusive(surface.wl_surface()) {
-                Some(sheet) if !self.lock.locked => {
-                    self.set_keyboard_focus(Some(sheet), SERIAL_COUNTER.next_serial());
-                    self.configure_all();
-                }
-                _ => self.focus_topmost(),
+            self.return_layer_focus(surface.wl_surface());
+        }
+    }
+}
+
+impl Dashi {
+    /// Back to the previous exclusive surface, or to the front window.
+    pub(super) fn return_layer_focus(&mut self, surface: &WlSurface) {
+        match self.newest_exclusive(surface) {
+            Some(sheet) if !self.lock.locked => {
+                self.set_keyboard_focus(Some(sheet), SERIAL_COUNTER.next_serial());
+                self.configure_all();
             }
+            _ => self.focus_topmost(),
         }
     }
 }
@@ -175,6 +182,9 @@ pub(crate) fn handle_commit(state: &mut Dashi, surface: &WlSurface) {
     let Some(layer) = layer else { return };
     if !initial_configure_sent {
         layer.layer_surface().send_configure();
+        if state.start_hidden(&layer, &output) {
+            return;
+        }
     }
     if zone_changed {
         state.ipc.emit(Event::OutputsChanged);

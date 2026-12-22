@@ -1,4 +1,4 @@
-import { Button, CLEAR, RADIUS, SPACE, TYPE, useColors, useDark, useTitleFace, WEIGHT } from "@dashios/ui";
+import { Button, CLEAR, RADIUS, SPACE, TYPE, useColors, useTitleFace, WEIGHT } from "@dashios/ui";
 import { Image, Text, useWindowChrome, View } from "@mirinjs/metal";
 import { useMemo, useState } from "react";
 import pkg from "../../../../package.json" with { type: "json" };
@@ -11,16 +11,15 @@ import { startInstaller, systemLiveInstaller } from "../live.ts";
 /** The welcome's icon: Setup Assistant's own, on its squircle (IC-1). */
 const WELCOME_ICON = 80;
 
-/** The pillows the bowl sits on (M6, D1191): Mochi's still, as wide as the page, 236 tall, the sheet's corners. */
+/** The pillows the bowl sits on (M6, D1191): Tidepool, as wide as the page, 236 tall, the sheet's corners. */
 const WELCOME_HERO = { height: 236, radius: RADIUS.sheet } as const;
 
 /**
- * The bowl on its pillow (M6, decisions.md D1191; the brand's mock-welcome): Mochi's own still in the look showing
- * now, across the page, and Setup's icon (the bowl on its squircle) sitting on its lower edge, half on it.
+ * The bowl on its pillow (M6, decisions.md D1191; the brand's mock-welcome): Tidepool
+ * across the page, and Setup's icon (the bowl on its squircle) sitting on its lower edge, half on it.
  */
 function BowlOnPillow() {
   const colors = useColors();
-  const look = useDark() ? "dark" : "light";
   const [width, setWidth] = useState(0);
   return (
     <View testID="setup-pillow" style={{ alignSelf: "stretch", flexDirection: "column", alignItems: "center" }}>
@@ -36,7 +35,7 @@ function BowlOnPillow() {
           backgroundColor: CLEAR,
         }}
       >
-        {width > 0 && <Image source={stillPath(DEFAULT_WALLPAPER, look)} resizeMode="cover" style={{ width, height: WELCOME_HERO.height }} />}
+        {width > 0 && <Image source={stillPath(DEFAULT_WALLPAPER)} resizeMode="cover" style={{ width, height: WELCOME_HERO.height }} />}
       </View>
       <View style={{ marginTop: -WELCOME_ICON / 2 }}>
         <AppIcon source={iconPath("setup")} style={{ width: WELCOME_ICON, height: WELCOME_ICON }} />
@@ -47,7 +46,7 @@ function BowlOnPillow() {
 
 /**
  * The first page, as the Mochi set's setup-*.png draws its head, on its pillow (M6): Setup Assistant's icon (Dashi's
- * bowl in rosewater on the squircle, CO-17) on Mochi's pillows, "Welcome to DashiOS", the version in the accent's ink
+ * bowl in rosewater on the squircle, CO-17) on Tidepool, "Welcome to DashiOS", the version in the accent's ink
  * under it where the frame says its own (D832: "0.10.0", never v1 or Mochi), and what is coming. Laid out by hand, so
  * the frame draws no heading for it.
  */

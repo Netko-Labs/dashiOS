@@ -1,11 +1,11 @@
 /**
- * Whether the Dock's surface exists, as a function of the Dock's settings
+ * Whether the Dock's surface is mapped, as a function of the Dock's settings
  * and, when it autohides, whether it is out. It is one surface on the primary
  * screen, the Dock or the taskbar, and it is there when the Dock is visible
  * and either does not autohide (with an exclusive zone, so windows stop above
  * it) or is out (without one, over the windows, sliding in and out). A layer
  * surface's options are fixed once it opens, so a new style or zone is a new
- * host. When the Dock is away nothing of the Dock is on the screen: the
+ * window. When the Dock is away nothing of the Dock is on the screen: the
  * windows are reported by the menu bar's host (menubars.ts), not by a strip
  * kept here, which would sit over a window's bottom resize edge.
  *
@@ -86,6 +86,8 @@ export interface PresenterDeps {
   autohide: Autohide;
   slide: Slide;
   view: Pick<DockSurface, "show" | "hide" | "close" | "shown" | "variant" | "output">;
+  /** Optionally prepare a floating layer while the pointer rests at the edge. */
+  prepare?(output: string | undefined, variant: string): void;
   /** Where the pointer is along the bottom edge; null without a compositor, where autohide cannot work and the Dock stays. */
   edges: EdgeClaim | null;
   /** The screen under the pointer, asked when it reaches a bottom edge; without it the Dock stays on the main display. */
@@ -104,6 +106,8 @@ export class DockPresenter {
   private home: string | undefined;
   /** Where it is now: home, or the screen it followed the person to. */
   private output: string | undefined;
+  /** Ignore a screen lookup or initial edge answer overtaken by a pointer event. */
+  private edgeVersion = 0;
   private cancelFollow: (() => void) | null = null;
   private placed = false;
   private slideTarget: 0 | 1 = 0;
@@ -148,28 +152,29 @@ export class DockPresenter {
 
   /** The pointer entered or left the claimed band (IPC `edge`): on another screen's edge, the Dock follows it there first. */
   edge(inside: boolean): void {
-    const { autohide, pointerScreen } = this.deps;
+    const { autohide, pointerScreen, prefs, prepare } = this.deps;
+    const version = ++this.edgeVersion;
     this.cancelFollow?.();
     this.cancelFollow = null;
-    if (!inside || !pointerScreen) {
-      autohide.edge(inside);
-      return;
-    }
-    void pointerScreen().then((screen) => {
-      if (screen === undefined || screen === this.output) {
-        autohide.edge(true);
-        return;
-      }
+    if (!inside || !prefs.snapshot.visible) return autohide.edge(false);
+    const arrive = (screen: string | undefined) => {
+      if (version !== this.edgeVersion) return;
+      const { visible, autohide: hides, style } = prefs.snapshot;
+      if (visible && hides && !autohide.revealed) prepare?.(screen ?? this.output, variantOf({ style, exclusive: false }));
+      if (screen === undefined || screen === this.output) return autohide.edge(true);
       this.cancelFollow = this.later(() => {
         this.cancelFollow = null;
         this.output = screen;
         this.update();
         autohide.edge(true);
       }, FOLLOW_MS);
-    });
+    };
+    if (pointerScreen) void pointerScreen().then(arrive, () => arrive(undefined));
+    else arrive(undefined);
   }
 
   close(): void {
+    this.edgeVersion++;
     for (const stop of this.stops) stop();
     this.stops = [];
     this.cancelHide?.();
@@ -180,15 +185,16 @@ export class DockPresenter {
     this.deps.view.close();
   }
 
-  /** Tell the compositor which band to watch, when that changed: every screen's edge for the one-pixel band when the Dock can follow. */
+  /** Tell the compositor which band to watch, when that changed: every screen's edge for the narrow band when the Dock can follow. */
   private claim(band: number): void {
     const { edges } = this.deps;
     const output = band === EDGE_BAND && this.deps.pointerScreen ? undefined : this.output;
     if (!edges || (this.claimed.band === band && (band === 0 || this.claimed.output === output))) return;
-    this.claimed = { band, output };
+    const claim = { band, output };
+    this.claimed = claim;
+    const version = this.edgeVersion;
     void edges.claim(band, output).then((inside) => {
-      // The answer is where the pointer is now; a newer claim has its own.
-      if (this.claimed.band === band && this.claimed.output === output) this.edge(inside);
+      if (band > 0 && this.claimed === claim && this.edgeVersion === version) this.edge(inside);
     });
   }
 
@@ -197,7 +203,8 @@ export class DockPresenter {
     const { prefs, autohide, slide, view } = this.deps;
     // Without a way to hear the pointer leave, a Dock that hides could never come back.
     const settings = { ...prefs.snapshot, autohide: prefs.snapshot.autohide && this.deps.edges !== null };
-    autohide.setEnabled(settings.autohide);
+    if (!settings.visible && this.claimed.band > 0) this.edge(false);
+    autohide.setEnabled(settings.visible && settings.autohide);
     // A Dock that stays shown still hears another screen's edge, to follow the person there.
     const band = bandFor(settings, autohide.revealed);
     this.claim(band === 0 && settings.visible && this.deps.pointerScreen ? EDGE_BAND : band);
@@ -206,7 +213,7 @@ export class DockPresenter {
       this.cancelHide?.();
       this.cancelHide = null;
       const variant = variantOf(spec);
-      // A new host (at login, turned on, another style, another screen, an autohidden Dock coming
+      // A new view (at login, turned on, another style, another screen, an autohidden Dock coming
       // out) makes its entrance once it has painted (the view calls `slide.ready()`); one already
       // there that was going out turns around.
       const fresh = !view.shown || view.variant !== variant || view.output !== this.output;
@@ -218,7 +225,7 @@ export class DockPresenter {
     }
     if (!view.shown) return;
     if (settings.visible && settings.autohide) {
-      // Drop out of view, then end the host (it was kept to show the motion).
+      // Drop out of view, then unmap the surface so it takes no input.
       if (this.cancelHide) return;
       this.slideTarget = 1;
       slide.hide();

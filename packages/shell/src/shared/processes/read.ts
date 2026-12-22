@@ -61,6 +61,13 @@ export interface ProcessSample {
   gpu: GpuCounters | null;
 }
 
+/** Only the fields the battery monitor needs, without command lines. */
+export type CpuSample = Pick<ProcessSample, "pid" | "ppid" | "uid" | "name" | "cpuTicks" | "starttime" | "app" | "kernel">;
+export interface CpuLook {
+  processes: ReadonlyMap<number, CpuSample>;
+  hz: number;
+}
+
 export interface Snapshot {
   /** Milliseconds, monotonic. */
   at: number;
@@ -176,7 +183,8 @@ function readProcess(pid: number, options: ReadOptions): ProcessSample | null {
   };
 }
 
-export function readSnapshot(options: ReadOptions): Snapshot {
+/** The battery monitor only needs processes, so skip the system, memory, disk and network counters there. */
+export function readProcesses(options: ReadOptions): Map<number, ProcessSample> {
   const processes = new Map<number, ProcessSample>();
   let entries: string[] = [];
   try {
@@ -193,6 +201,11 @@ export function readSnapshot(options: ReadOptions): Snapshot {
   // What was known about processes that are gone is forgotten.
   const live = new Set([...processes.values()].map((p) => `${p.pid}:${p.starttime}`));
   for (const key of options.memory.known.keys()) if (!live.has(key.split(":", 2).join(":"))) options.memory.known.delete(key);
+  return processes;
+}
+
+export function readSnapshot(options: ReadOptions): Snapshot {
+  const processes = readProcesses(options);
   return {
     at: performance.now(),
     processes,

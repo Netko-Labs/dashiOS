@@ -146,48 +146,49 @@ impl Dashi {
     fn play_video(&mut self, path: PathBuf, mode: Mode) -> Result<(), String> {
         let generation = self.replace_wallpaper();
         let (frames, frame_source) = channel::sync_channel::<video::Frame>(1);
-        let (status, status_source) = channel::channel::<video::Status>();
-        let player = video::Player::start(&path, frames, status)?;
-        if self.wallpaper.paused {
-            player.set_paused(true);
-        }
+        let (errors, error_source) = channel::channel();
+        let player = video::Player::start(&path, frames, errors, self.wallpaper.paused)?;
         self.wallpaper.player = Some(player);
+        let shown = path.clone();
+        let mut first = true;
         let frame_token = self
             .loop_handle
             .insert_source(frame_source, move |event, _, state| {
                 let channel::Event::Msg(frame) = event else {
                     return;
                 };
-                if state.wallpaper.generation != generation {
+                if state.wallpaper.generation != generation
+                    || state.wallpaper.player.is_none()
+                    || (state.wallpaper.paused && !first)
+                {
                     return;
                 }
                 state.wallpaper.mode = mode;
                 show_frame(&mut state.wallpaper.shown, frame);
-            });
-        let shown = path.clone();
-        let status_token = self
-            .loop_handle
-            .insert_source(status_source, move |event, _, state| {
-                let channel::Event::Msg(status) = event else {
-                    return;
-                };
-                if state.wallpaper.generation != generation {
-                    return;
-                }
-                match status {
-                    video::Status::Playing => state.ipc.emit(Event::Wallpaper {
+                if first {
+                    first = false;
+                    state.ipc.emit(Event::Wallpaper {
                         path: shown.to_string_lossy().into_owned(),
                         ok: true,
                         error: None,
-                    }),
-                    video::Status::Failed(error) => {
-                        state.wallpaper.player = None;
-                        state.wallpaper_failed(&shown, &error);
-                    }
+                    });
+                }
+            });
+        let error_token = self
+            .loop_handle
+            .insert_source(error_source, move |event, _, state| {
+                let channel::Event::Msg(error) = event else {
+                    return;
+                };
+                // Several pipeline elements can report the same failure.
+                if state.wallpaper.generation == generation
+                    && state.wallpaper.player.take().is_some()
+                {
+                    state.wallpaper_failed(&path, &error);
                 }
             });
         self.wallpaper.sources.extend(frame_token.ok());
-        self.wallpaper.sources.extend(status_token.ok());
+        self.wallpaper.sources.extend(error_token.ok());
         Ok(())
     }
 

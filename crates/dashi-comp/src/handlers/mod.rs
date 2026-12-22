@@ -9,6 +9,7 @@ pub(crate) mod inhibit;
 mod layer_keyboard;
 pub(crate) mod layer_regions;
 mod layer_shell;
+pub(crate) mod layer_visibility;
 pub(crate) mod pointer;
 mod popup_screen;
 mod scale_screen;

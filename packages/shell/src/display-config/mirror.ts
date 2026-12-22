@@ -94,7 +94,8 @@ export class MirrorStore {
   }
 }
 
-const NONE = { subscribe: () => () => {}, getSnapshot: (): MirrorState => ({ screens: 0, on: false }) };
+const NO_MONITORS = mirrorStateOf([]);
+const NONE = { subscribe: () => () => {}, getSnapshot: () => NO_MONITORS };
 
 export function useMirror(store: MirrorStore | null | undefined): MirrorState {
   const source = store ?? NONE;

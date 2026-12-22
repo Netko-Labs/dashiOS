@@ -73,6 +73,7 @@ export function startMachine(needs: MachineNeeds): Machine {
     developmentRun: needs.radios.developmentRun,
     realSession: powerOffReason() === null,
     lostCard,
+    reader: needs.programs.reader,
     nameOf: (window) => catalog.nameApp(window),
     openSettings: (pane) => needs.settingsWindows.settingsApp.open(pane),
     confirmRestart: () => late.get("menus").confirmPower("restart"),
@@ -185,8 +186,7 @@ export function startBarMenus(needs: MenusNeeds): BarMenus {
   const { compositor, apps, stores, system, catalog, programs, machine, services, late } = needs;
   const { dockPrefs } = stores;
   const { laptop } = machine;
-  // The apps' sound: one pw-dump --monitor for the session, for Control Center, Settings, the
-  // microphone indicator and agents (sound/apps/). A development run reads the host, never writes.
+  // The apps' sound: one pw-dump --monitor for Control Center, Settings, the mic and agents (sound/apps/); a development run only reads.
   const mixer = startAppMixer({
     compositor,
     apps,
@@ -207,7 +207,7 @@ export function startBarMenus(needs: MenusNeeds): BarMenus {
     ...(machine.mirror ? { mirror: machine.mirror } : {}),
     battery: batteryPanel(needs),
     openSettingsPane: (pane) => isPaneId(pane) && needs.settingsWindows.settingsApp.open(pane),
-    wallpaperPicture: (dark) => inUse(needs.look.state.wallpaperChoice ?? { mode: DEFAULT_WALLPAPER_MODE }, dark).image,
+    wallpaperPicture: () => inUse(needs.look.state.wallpaperChoice ?? { mode: DEFAULT_WALLPAPER_MODE }).image,
     appMenus: programs.appMenus.store,
     apps,
     catalog: catalog.catalog,

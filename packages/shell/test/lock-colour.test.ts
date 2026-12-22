@@ -101,13 +101,14 @@ describe("the still", () => {
     expect(stillCommand({ video: "/v/sea.mp4" }, 96, 54)[0]).toBe("ffmpeg");
   });
 
-  test("it is read from what the lock shows, in the mode's look; a photo is dimmed by night while it follows Light and Dark", () => {
+  test("the lock samples one print in both appearances and accounts for personal photo dimming", () => {
     const image = (data: Parameters<typeof lockWallpaper>[0], dark: boolean): string | null => {
       const { still } = lockWallpaper(data, dark);
       return "image" in still ? still.image : null;
     };
-    expect(image({}, true)).toEndWith("/tidepool-dark.still.webp");
-    expect(image({ wallpaper: { path: "cloud-ferry" } }, false)).toEndWith("/cloud-ferry-light.still.webp");
+    expect(lockWallpaper({}, true)).toEqual(lockWallpaper({}, false));
+    expect(image({}, true)).toEndWith("/tidepool.still.webp");
+    expect(image({ wallpaper: { path: "cloud-ferry" } }, false)).toEndWith("/cloud-ferry.still.webp");
     // Show on the lock screen off: the lock shows Tidepool, never the person's photo.
     expect(lockWallpaper({ wallpaper: { path: "/home/alexk/Pictures/sea.jpg", lockScreen: false } }, true)).toMatchObject({ photo: false, dim: false });
     expect(lockWallpaper({ wallpaper: { path: "/home/alexk/Pictures/sea.jpg" } }, true)).toEqual({
