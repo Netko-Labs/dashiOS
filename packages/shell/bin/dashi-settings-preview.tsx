@@ -34,6 +34,7 @@ import { RowFocus } from "../src/settings-app/spot.tsx";
 import { SettingsStore } from "../src/settings-app/store.ts";
 import { SETTINGS_WINDOW, SettingsWindow } from "../src/settings-app/view.tsx";
 import { FlagsStore } from "../src/shared/control-center/index.ts";
+import { ProcessReader } from "../src/shared/processes/index.ts";
 import { isPaneId, Nav } from "../src/shared/settings/index.ts";
 import { readBatteryDetails } from "../src/system/battery-details.ts";
 import { EnergyStore } from "../src/system/energy.ts";
@@ -79,7 +80,8 @@ const NO_CARD = stub<GraphicsSnapshot>({ hasCard: false, switchable: false, lost
 const graphics = stub<GraphicsController>({ subscribe: () => () => {}, getSnapshot: () => NO_CARD });
 const laptop: Laptop = { store, modes, graphics, run() {}, setLight: (level) => void store.set("kbd-backlight", level), close() {} };
 
-const battery = startBatteryMonitor({ compositor: null, apps: [] });
+const reader = new ProcessReader();
+const battery = startBatteryMonitor({ compositor: null, reader, apps: [] });
 battery.subscribe(() => {
   const now = battery.getSnapshot().battery;
   if (now) modes.setPowerSource({ plugged: now.state !== "discharging", percent: now.percent });
@@ -105,6 +107,7 @@ handle = openOverlay(
   <SettingsWindow ctx={ctx} nav={nav} spots={{ focus, scroll: (testID, dy) => handle?.scroll?.(testID, dy) }} />,
   () => {
     battery.stop();
+    reader.close();
     process.exit(0);
   },
 );

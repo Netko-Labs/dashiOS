@@ -1,11 +1,7 @@
-/**
- * The way out of the generator: sRGB bytes written as lossless WebP (the dither and true black kept exactly) through
- * ImageMagick, the only tool it needs besides Bun; the pictures Settings shows (a still of each look, and Dashi's tile:
- * its Light look on the left, its Dark look on the right).
- */
+/** Lossless WebP output for print previews. Only the retired Mochi and Riso generator uses split tiles. */
 
 import { spawnSync } from "node:child_process";
-import { rmSync, writeFileSync } from "node:fs";
+import { renameSync, rmSync, writeFileSync } from "node:fs";
 import { shrink, type Window } from "./image.ts";
 
 /** Writes `rgb` (`width` × `height` sRGB bytes) to `path` as a lossless WebP. */
@@ -14,13 +10,20 @@ export function writeWebp(rgb: Uint8Array, width: number, height: number, path: 
   const ppm = new Uint8Array(header.length + rgb.length);
   ppm.set(header);
   ppm.set(rgb, header.length);
-  const temporary = `${path}.ppm`;
-  writeFileSync(temporary, ppm);
-  const args = [temporary, "-strip", "-define", "webp:lossless=true", "-define", "webp:method=6", "-define", "webp:exact=true", "-quality", "100", path];
-  const result = spawnSync("magick", args);
-  rmSync(temporary, { force: true });
-  if (result.error) throw new Error(`ImageMagick is needed to write ${path} (magick): ${result.error.message}`);
-  if (result.status !== 0) throw new Error(`magick could not write ${path}: ${result.stderr.toString()}`);
+  // An interrupted encoder must never truncate a master or leave half a print installed.
+  const temporary = `${path}.${process.pid}.ppm`;
+  const output = `${temporary}.webp`;
+  try {
+    writeFileSync(temporary, ppm);
+    const args = [temporary, "-strip", "-define", "webp:lossless=true", "-define", "webp:method=4", "-define", "webp:exact=true", "-quality", "100", output];
+    const result = spawnSync("magick", args);
+    if (result.error) throw new Error(`ImageMagick is needed to write ${path} (magick): ${result.error.message}`);
+    if (result.status !== 0) throw new Error(`magick could not write ${path}: ${result.stderr.toString()}`);
+    renameSync(output, path);
+  } finally {
+    rmSync(temporary, { force: true });
+    rmSync(output, { force: true });
+  }
 }
 
 /** A still for Settings' hero and the Displays pane: the whole picture, 400 × 250 (200 × 125 points at 2×). */

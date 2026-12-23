@@ -18,8 +18,13 @@ export function sayFirstFrame(
 ): void {
   if (said.has(name)) return;
   host.onEvent((event) => {
-    if (event.type !== "frame" || said.has(name)) return;
-    said.add(name);
-    log(`dashi-shell: the ${name} drew its first frame ${Math.round(now())} ms after the shell started`);
+    if (event.type === "frame") firstFrame(name, now, log);
   });
+}
+
+/** A resident host also calls this on its first visible frame, after any preparation. */
+export function firstFrame(name: string, now: () => number = () => performance.now(), log: (line: string) => void = console.error): void {
+  if (said.has(name)) return;
+  said.add(name);
+  log(`dashi-shell: the ${name} drew its first frame ${Math.round(now())} ms after the shell started`);
 }

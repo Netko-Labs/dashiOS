@@ -50,6 +50,7 @@
     "event": "window-placing",
     "window": {
       "appId": "dev.dashi.notes",
+      "fullscreen": true,
       "height": 638,
       "id": 7,
       "pid": 4242,

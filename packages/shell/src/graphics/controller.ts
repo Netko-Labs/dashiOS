@@ -1,27 +1,18 @@
 /**
- * The graphics card, as the shell runs it: the mode cardwire is in and the
- * one the policy wants (policy.ts), who holds the card (holders.ts), whether
- * it is awake, and whether it was lost (lost-card.ts). Automatic switching
- * runs here; the menu, Control Center and Settings read the snapshot and
- * call `choose`, `keepHybrid` and `quit`.
- *
- * Without cardwire there is no mode to show or set, but on a two-GPU machine
- * the holders still are (the card stays awake for them in any mode). On a
- * one-GPU machine there is nothing at all, and every surface leaves its
- * graphics part out.
- *
- * A switch Dashi makes on its own is said once (notice.ts, teller.ts): the
- * controller knows why the mode moved (the cable, a screen on the card's
- * port, the apps it waited for, or the person's pick) and tells the teller.
+ * The graphics card's mode, holders, power and notices. The controller
+ * follows the cable, settings, connected screens and cardwire. Automatic
+ * switching waits for apps on the card. Without cardwire we still show
+ * those apps. On a one-GPU machine there is nothing to monitor.
  */
 
 import { useSyncExternalStore } from "react";
-import type { Later } from "../display-config/steady.ts";
 import type { GraphicsChoice } from "../power/modes/settings.ts";
+import type { ProcessFds } from "../shared/processes/index.ts";
 import { type CardPower, type GraphicsCard, readCardPower, readCardScreens } from "./card.ts";
-import type { AppPolicy, CardwireGpu, CardwireMode, GraphicsBackend } from "./cardwire.ts";
-import { groupHolders, type Holder, holdingProcesses, type ProcessFds, readCardWatts, readProcessFds } from "./holders.ts";
-import type { GraphicsNotice, GraphicsWhy } from "./lib/notice.ts";
+import type { AppPolicy, CardwireGpu, CardwireMode } from "./cardwire.ts";
+import { groupHolders, type Holder, holdingProcesses, readCardWatts } from "./holders.ts";
+import type { GraphicsDeps } from "./lib/deps.ts";
+import type { GraphicsWhy } from "./lib/notice.ts";
 import { GraphicsTeller } from "./lib/teller.ts";
 import type { Loss } from "./lost-card.ts";
 import { decideGraphics, type GraphicsDecision, type GraphicsMode, listNames } from "./policy.ts";
@@ -44,31 +35,6 @@ export interface GraphicsSnapshot {
   allowed: readonly AppPolicy[];
 }
 
-export interface GraphicsDeps {
-  card: GraphicsCard | null;
-  backend: GraphicsBackend | null;
-  choice(): GraphicsChoice;
-  saveChoice(choice: GraphicsChoice): void;
-  /** The app a process belongs to, by its windows (and its parents'); null when it has none. */
-  appOf?(pid: number): string | null;
-  /** Says once that switching waits for apps: their names, and how to quit them. */
-  sayWaiting?(names: readonly string[], quit: () => void, keepHybrid: () => void): void;
-  /** Says a switch Dashi made on its own, in the same place as the waiting notice (it replaces it). */
-  sayChanged?(notice: GraphicsNotice): void;
-  /** Takes the waiting notice down: the wait ended without a switch. */
-  withdrawWaiting?(): void;
-  /** The built-in screen's rate for this power source, when Automatic moves it with the cable ("60 Hz"); else null. */
-  rate?(plugged: boolean): string | null;
-  /** For tests. */
-  processes?(): ProcessFds[];
-  screens?(): string[];
-  power?(): CardPower;
-  cardWatts?(): number | null;
-  signal?(pid: number): void;
-  now?(): number;
-  later?: Later;
-}
-
 export class GraphicsController {
   private snapshot: GraphicsSnapshot;
   private readonly listeners = new Set<() => void>();
@@ -79,11 +45,15 @@ export class GraphicsController {
   /** What moved the mode last, for its notice: the cable, a screen on the card, or the person. */
   private cause: GraphicsWhy = "chosen";
   /** The card's screens at the last decision; null before the first. */
-  private lastScreens: string | null = null;
+  private lastScreens: readonly string[] | null = null;
   /** The apps the last decision waited for. */
   private waitedFor: readonly string[] = [];
   private readonly teller: GraphicsTeller;
   private timer: ReturnType<typeof setInterval> | undefined;
+  private closed = false;
+  private pending: Promise<void> | null = null;
+  private again = false;
+  private afterQuit: ReturnType<typeof setTimeout> | undefined;
   private stopMode: (() => void) | null = null;
 
   constructor(private readonly deps: GraphicsDeps) {
@@ -116,7 +86,7 @@ export class GraphicsController {
   getSnapshot = (): GraphicsSnapshot => this.snapshot;
 
   async start(): Promise<void> {
-    if (!this.deps.card) return;
+    if (this.closed || !this.deps.card) return;
     const backend = this.deps.backend;
     if (backend) {
       void backend.takeOver();
@@ -125,15 +95,18 @@ export class GraphicsController {
         void this.decide();
       });
       const [mode, cards, allowed] = await Promise.all([backend.mode(), backend.gpus(), backend.allowed()]);
+      if (this.closed) return;
       this.publish({ switchable: mode !== null, mode, cards, allowed });
     }
     this.timer = setInterval(() => void this.refresh(), GRAPHICS_REFRESH.every);
     await this.refresh();
-    this.teller.started(dashiMode(this.snapshot.mode));
+    if (!this.closed) this.teller.started(dashiMode(this.snapshot.mode));
   }
 
   close(): void {
+    this.closed = true;
     clearInterval(this.timer);
+    clearTimeout(this.afterQuit);
     this.teller.close();
     this.stopMode?.();
   }
@@ -176,44 +149,68 @@ export class GraphicsController {
     void this.decide();
   }
 
-  /**
-   * Quits one holder (its pids, exactly), or all of them. Who holds the card
-   * is read again first: a pid from the last look may be another process's now.
-   */
-  quit(name?: string): void {
+  /** A new scan for every quit. Never signal a pid from the menu's last snapshot. */
+  async quit(name?: string): Promise<void> {
     const card = this.deps.card;
-    if (!card) return;
-    const signal =
-      this.deps.signal ??
-      ((pid: number) => {
-        try {
-          process.kill(pid, "SIGTERM");
-        } catch {
-          // Gone already.
-        }
-      });
-    const now = groupHolders(this.holdingNow(card), this.nameOf, [], null);
-    for (const holder of now) if (name === undefined || holder.name === name) for (const pid of holder.pids) signal(pid);
-    setTimeout(() => void this.refresh(), GRAPHICS_REFRESH.afterQuit);
+    if (!card || this.closed) return;
+    const processes = await this.holdingNow(card);
+    if (!processes || this.closed) return;
+    for (const holder of processes) {
+      if (name === undefined || this.nameOf(holder) === name) this.deps.signal?.(holder);
+    }
+    clearTimeout(this.afterQuit);
+    this.afterQuit = setTimeout(() => void this.refresh(), GRAPHICS_REFRESH.afterQuit);
   }
 
-  /** Reads the holders, the card's screens and its power state again (the battery menu asks before it opens). */
-  async refresh(): Promise<void> {
+  /** Menu opens, GPU events and the timer share a scan. A change mid-scan needs one fresh look. */
+  refresh(): Promise<void> {
     const card = this.deps.card;
-    if (!card) return;
-    const processes = this.holdingNow(card);
-    const unseen = this.deps.backend && this.snapshot.cards.length > 0 ? await this.unseenHolders() : [];
-    const holders = groupHolders(processes, this.nameOf, unseen, this.deps.cardWatts ? this.deps.cardWatts() : readCardWatts(card.pci));
-    this.publish({ holders, power: this.deps.power?.() ?? readCardPower(card.pci) });
-    await this.decide();
+    if (!card || this.closed) return Promise.resolve();
+    if (this.pending) {
+      this.again = true;
+      return this.pending;
+    }
+    this.pending = this.scan(card);
+    return this.pending;
   }
 
-  private holdingNow(card: GraphicsCard): ProcessFds[] {
-    return holdingProcesses(this.deps.processes?.() ?? readProcessFds(), card.nodes);
+  private async scan(card: GraphicsCard): Promise<void> {
+    try {
+      do {
+        this.again = false;
+        const [processes, unseen, watts, power, screens] = await Promise.all([
+          this.holdingNow(card),
+          this.unseenHolders(),
+          this.deps.cardWatts ? this.deps.cardWatts() : readCardWatts(card.pci),
+          this.deps.power?.() ?? readCardPower(card.pci),
+          this.deps.screens ? this.deps.screens() : readCardScreens(card),
+        ]);
+        if (this.closed || this.again || !processes) continue;
+        this.publish({ holders: groupHolders(processes, this.nameOf, unseen, watts), power });
+        if (screens && !this.again) await this.decide(screens);
+      } while (this.again && !this.closed);
+    } finally {
+      this.pending = null;
+    }
+  }
+
+  private async holdingNow(card: GraphicsCard): Promise<ProcessFds[] | null> {
+    try {
+      return holdingProcesses(await this.deps.processes(card.nodes), card.nodes);
+    } catch {
+      // A failed scan says nothing about whether the card is free.
+      return null;
+    }
   }
 
   /** A holder's name: its app's, from its windows; else the process name. */
-  private readonly nameOf = (pid: number, comm: string): string => this.deps.appOf?.(pid) ?? comm;
+  private readonly nameOf = (holder: ProcessFds): string => {
+    for (const pid of [holder.pid, ...(holder.parents ?? [])]) {
+      const name = this.deps.appOf?.(pid);
+      if (name) return name;
+    }
+    return holder.comm;
+  };
 
   private async unseenHolders(): Promise<string[]> {
     const backend = this.deps.backend;
@@ -221,14 +218,15 @@ export class GraphicsController {
     return backend && gpu ? backend.holders(gpu).catch(() => []) : [];
   }
 
-  private async decide(): Promise<void> {
-    if (!this.deps.card) return;
+  private async decide(fresh?: readonly string[]): Promise<void> {
+    if (this.closed || !this.deps.card) return;
     const choice: GraphicsChoice = this.keep && this.snapshot.choice === "automatic" ? "hybrid" : this.snapshot.choice;
     const current = this.snapshot.mode;
-    const cardScreens = this.deps.screens?.() ?? readCardScreens(this.deps.card);
-    const screens = cardScreens.join("\n");
-    if (this.lastScreens !== null && screens !== this.lastScreens) this.cause = cardScreens.length > 0 ? "screen" : "screen-gone";
-    this.lastScreens = screens;
+    // Unplugging can race an open or a failed scan. Only a fresh reading can put the card to sleep automatically.
+    if (!fresh && choice === "automatic" && !this.plugged && !this.snapshot.lost) return this.refresh();
+    const cardScreens = fresh ?? this.lastScreens ?? this.deps.card.screens;
+    if (this.lastScreens && cardScreens.join("\n") !== this.lastScreens.join("\n")) this.cause = cardScreens.length > 0 ? "screen" : "screen-gone";
+    this.lastScreens = cardScreens;
     const decision = decideGraphics({
       choice,
       plugged: this.plugged,
@@ -245,7 +243,7 @@ export class GraphicsController {
       this.teller.waitingSaid(decision.waitingFor);
       this.deps.sayWaiting?.(
         decision.waitingFor,
-        () => this.quit(),
+        () => void this.quit(),
         () => this.keepHybrid(),
       );
     }
@@ -253,6 +251,7 @@ export class GraphicsController {
     const why: GraphicsWhy = choice !== "automatic" ? "chosen" : waitedFor.length > 0 ? "waited" : this.cause;
     if (decision.set && this.snapshot.switchable && this.deps.backend) {
       const ok = await this.deps.backend.setMode(decision.set);
+      if (this.closed) return;
       if (ok) this.publish({ mode: decision.set });
       this.teller.changed(ok ? decision.set : null, ok ? why : "failed", why === "waited" ? waitedFor : []);
     } else if (waitedFor.length > 0 && decision.waitingFor.length === 0) {
@@ -262,6 +261,7 @@ export class GraphicsController {
   }
 
   private publish(change: Partial<GraphicsSnapshot>): void {
+    if (this.closed) return;
     const next = { ...this.snapshot, ...change };
     if (JSON.stringify(next) === JSON.stringify(this.snapshot)) return;
     this.snapshot = next;

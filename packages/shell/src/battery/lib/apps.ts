@@ -11,7 +11,7 @@
  * could quit.
  */
 
-import { type AppIdentity, ownerOf as ownerOfProcess, type ProcessSample } from "../../shared/processes/index.ts";
+import { type AppIdentity, type CpuSample, ownerOf as ownerOfProcess } from "../../shared/processes/index.ts";
 
 export interface AppUse {
   /** The app's id when a window owns it, else `process:<name>`. */
@@ -37,7 +37,7 @@ export const SIGNIFICANT_CORES = 0.15;
  * app by itself (the reader's `app`) or owns a window; else the process's own
  * name.
  */
-export function ownerOf(processes: ReadonlyMap<number, ProcessSample>, windows: readonly WindowOwner[]): (pid: number) => { key: string; name: string } {
+export function ownerOf(processes: ReadonlyMap<number, CpuSample>, windows: readonly WindowOwner[]): (pid: number) => { key: string; name: string } {
   const byPid = new Map(windows.map((window): [number, AppIdentity] => [window.pid, { key: window.key, name: window.name, icon: "" }]));
   const walk = ownerOfProcess(processes, (sample) => sample.app ?? byPid.get(sample.pid) ?? null);
   return (pid) => {
@@ -54,8 +54,8 @@ export function ownerOf(processes: ReadonlyMap<number, ProcessSample>, windows: 
  * pids are reused), for the person's own (`uid`), in clock ticks of `hz`.
  */
 export function usageBetween(
-  before: ReadonlyMap<number, ProcessSample>,
-  after: ReadonlyMap<number, ProcessSample>,
+  before: ReadonlyMap<number, CpuSample>,
+  after: ReadonlyMap<number, CpuSample>,
   seconds: number,
   options: { uid: number; hz: number; owner: (pid: number) => { key: string; name: string } },
 ): AppUse[] {

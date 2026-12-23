@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+# Render and install each selected print and its matching loop. See README.md.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+out=${YUZU_OUTPUT:-"$PWD/target/yuzu"}
+blender=${BLENDER:-blender}
+install_dir=packages/shell/wallpapers
+fps=30
+mode=both
+case ${1:-} in
+    --check|--install|--render|--export) mode=$1; shift ;;
+    --help|-h) echo 'Usage: art/yuzu/build [--render|--install|--check|--export] [scene ...]'; exit ;;
+esac
+
+declare -A durations
+catalog=()
+while read -r scene seconds; do
+    catalog+=("$scene")
+    durations[$scene]=$seconds
+done < art/yuzu/timing
+if (($# == 0)); then set -- "${catalog[@]}"; fi
+for scene in "$@"; do
+    if [[ ! $scene =~ ^[a-z-]+$ || -z ${durations[$scene]:-} ]]; then
+        echo "Unknown Yuzu scene $scene" >&2
+        exit 1
+    fi
+done
+
+# An interrupted job must never append to an older sequence or leave stale tail frames.
+if [[ $mode == both || $mode == --render || $mode == --export ]]; then
+    mkdir -p "$out"/{Masters,Scenes,Static,WebM}
+    if [[ $mode == --export ]]; then mkdir -p "$out"/{Live,Live-4K}; fi
+    scratch=$(mktemp -d "$out/.yuzu.XXXXXXXX")
+    trap 'rm -rf -- "$scratch"' EXIT
+fi
+
+# Set the frame labels after scaling. Some encoders inherit the untagged BMP
+# primaries and transfer curve even when the output stream requests Rec. 709.
+colour='format=yuv420p,setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709'
+
+verify_movie() {
+    local movie=$1 codec=$2 width=$3 height=$4 frames=$5 stream fields
+    fields=codec_name,width,height,pix_fmt,color_range,color_space,color_transfer,color_primaries,r_frame_rate,nb_read_packets
+    # Probe all streams. An extra audio track fails this check too.
+    stream=$(ffprobe -v error -count_packets -show_entries "stream=$fields" -of csv=p=0 "$movie")
+    if [[ $stream != "$codec,$width,$height,yuv420p,tv,bt709,bt709,bt709,$fps/1,$frames" ]]; then
+        echo "Expected $frames silent ${width}x$height $codec frames in Rec. 709 at $movie, got $stream" >&2
+        exit 1
+    fi
+}
+
+# Both external editions come straight from the 4K frame sequence.
+export_movie() {
+    local name=$1 dir=$2 width=$3 height=$4 frames=$5
+    local movie="$scratch/$dir-$name.mp4" zones="0,0,q=5" start qp
+    # A new keyframe redraws the grain on otherwise stationary paper.
+    # Use one per loop. Gradually restore its detail over the last 32
+    # frames so even the thin amber reflections survive the join.
+    for ((start=frames-32, qp=19; start<frames; start+=4, qp-=2)); do
+        zones+="/$start,$((start+3)),q=$qp"
+    done
+    ffmpeg -nostdin -y -v error -xerror -filter_threads 3 -threads 3 -framerate "$fps" -start_number 1 \
+        -i "$scratch/raw/$name/frame-%04d.bmp" -an \
+        -vf "scale=$width:$height:flags=lanczos:out_color_matrix=bt709,$colour" \
+        -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
+        -c:v libx264 -crf 15 -preset medium -g 1500 -sc_threshold 0 -x264-params "zones=$zones" \
+        -movflags +faststart -threads 8 "$movie"
+    verify_movie "$movie" h264 "$width" "$height" "$frames"
+    mv "$movie" "$out/$dir/$name.mp4"
+}
+
+render_pair() {
+    local name=$1 crf=24 speed=3
+    # Preserve the one-pixel fireflies and the subpixel changes in the pale steam.
+    case "$name" in
+        firefly-station) crf=14 ;;
+        saffron-bath) speed=2; crf=8 ;;
+    esac
+    "$blender" --background --factory-startup --python-exit-code 1 \
+        -P art/yuzu/render.py -- "$name" master "$scratch"
+    magick "$scratch/Masters/$name.png" -depth 8 -strip -define webp:lossless=true \
+        -define webp:method=3 -quality 100 "$scratch/$name.webp"
+    "$blender" --background --factory-startup --python-exit-code 1 \
+        -P art/yuzu/render.py -- "$name" animation "$scratch"
+    ffmpeg -nostdin -y -v error -xerror -framerate "$fps" -start_number 1 \
+        -i "$scratch/raw/$name/frame-%04d.bmp" -an \
+        -vf "scale=1920:1080:flags=lanczos:out_color_matrix=bt709,$colour" \
+        -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
+        -c:v libvpx-vp9 -b:v 0 -crf "$crf" -row-mt 1 -tile-columns 2 -threads 6 -cpu-used "$speed" -g 1500 \
+        "$scratch/$name.webm"
+    verify_pair "$scratch/$name.webp" "$scratch/$name.webm" "$name"
+    if [[ $mode == --export ]]; then
+        export_movie "$name" Live 1920 1080 "$((durations[$name] * fps))"
+        export_movie "$name" Live-4K 3840 2160 "$((durations[$name] * fps))"
+    fi
+    mv "$scratch/Masters/$name.png" "$out/Masters/"
+    mv "$scratch/Scenes/$name.blend" "$out/Scenes/"
+    mv "$scratch/$name.webp" "$out/Static/"
+    mv "$scratch/$name.webm" "$out/WebM/"
+    rm -rf -- "$scratch/raw/$name"
+}
+
+verify_pair() {
+    local still=$1 movie=$2 scene=$3 score
+    local count=$((durations[$scene] * fps))
+    if [[ $(dd if="$still" bs=1 skip=8 count=8 status=none) != WEBPVP8L ||
+          $(magick identify -format '%wx%h' "$still") != 3840x2160 ]]; then
+        echo "Expected a lossless 4K print at $still" >&2
+        exit 1
+    fi
+    verify_movie "$movie" vp9 1920 1080 "$count"
+    # Compare the opening pose after the same downsampling and colour conversion as the movie.
+    score=$(ffmpeg -v error -nostdin -xerror -framerate "$fps" -i "$still" -i "$movie" \
+        -filter_complex '[0:v]scale=1920:1080:flags=lanczos:out_color_matrix=bt709,format=yuv420p[print];[print][1:v]psnr=shortest=1:stats_file=-' \
+        -frames:v 1 -f null -)
+    if ! awk -F '[ :]' '$3 == "mse_avg" && $4 <= 13 { ok=1 } END { exit !ok }' <<< "$score"; then
+        echo "The opening frame of $movie does not match $still ($score)" >&2
+        exit 1
+    fi
+    echo "Verified $scene, $count frames, $still"
+}
+
+for scene in "$@"; do
+    case "$mode" in
+        --check) verify_pair "$install_dir/$scene.webp" "$install_dir/$scene.webm" "$scene" ;;
+        --install) verify_pair "$out/Static/$scene.webp" "$out/WebM/$scene.webm" "$scene" ;;
+        *) render_pair "$scene" ;;
+    esac
+done
+
+# Only replace desktop assets once every requested pair has passed.
+if [[ $mode == both || $mode == --install ]]; then
+    for scene in "$@"; do
+        cp "$out/Static/$scene.webp" "$out/WebM/$scene.webm" "$install_dir/"
+    done
+    bun packages/shell/wallpapers/generate.ts
+fi

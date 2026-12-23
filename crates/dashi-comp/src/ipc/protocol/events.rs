@@ -83,6 +83,9 @@ pub(crate) struct Placing {
     /// Its app's process, when the compositor knows it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pid: Option<i32>,
+    /// It asked for full screen already: a `fullscreen` event follows `window-opened`.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub fullscreen: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]

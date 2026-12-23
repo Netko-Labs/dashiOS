@@ -125,3 +125,35 @@ test("it goes home when its screen goes or the main display changes, and stays w
   run.presenter.place("HDMI-A-1", ["eDP-1", "HDMI-A-1"]);
   expect(run.view.output).toBe("HDMI-A-1");
 });
+
+test("a screen answer delayed past an edge leave cannot reveal or move the Dock", async () => {
+  const run = harness({ ...shown, autohide: true }, { screen: "HDMI-A-1" });
+  run.presenter.place("eDP-1", ["eDP-1", "HDMI-A-1"]);
+  await settle();
+  run.presenter.edge(true);
+  run.presenter.edge(false);
+  await settle();
+  run.advance(FOLLOW_MS);
+  run.advance(100);
+  expect(run.presenter.screen).toBe("eDP-1");
+  expect(run.shownOn).toBeEmpty();
+  run.presenter.close();
+});
+
+test("turning off the Dock while at the edge clears the pending reveal even if the leave never arrives", async () => {
+  const settings = { ...shown, autohide: true };
+  const run = harness(settings, { screen: "eDP-1" });
+  run.presenter.place("eDP-1");
+  await settle();
+  run.presenter.edge(true);
+  await settle();
+  settings.visible = false;
+  run.presenter.place("eDP-1");
+  run.advance(150);
+  settings.visible = true;
+  run.presenter.place("eDP-1");
+  await settle();
+  run.advance(150);
+  expect(run.shownOn).toBeEmpty();
+  run.presenter.close();
+});

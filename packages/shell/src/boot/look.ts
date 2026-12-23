@@ -32,7 +32,7 @@ export interface LookState {
   /** Settings → Appearance → Reduce Motion, for what the shell itself animates (the Dock's entrance). */
   reduceMotion: boolean;
   wallpaperChoice: WallpaperChoice | null;
-  // A video wallpaper pauses by the system store, so its controller starts after it; until
+  // A live wallpaper pauses by the system store, so its controller starts after it; until
   // then a choice goes to the plain sync (wallpaper/live/).
   liveWallpaper: LiveWallpaperController | null;
   /** What X11 apps hear (xwayland-scale.ts): the settings say it, X11 scaling follows. */
@@ -82,18 +82,20 @@ export function startLook(compositor: Compositor | null, desktops: Desktops, sto
   return look;
 }
 
-/** Dashi's wallpapers take Dark Mode's look and a photo dims by night (controlFlags); the lock may show the default instead (sync.ts). */
+/** Only personal photos can dim with Dark Mode. The lock may show the default instead. */
 function followWallpaper(compositor: Compositor | null, wallpaper: WallpaperSync | null, services: Services): void {
   if (!compositor || !wallpaper) return;
   const flags = controlFlags();
   wallpaper.setDark(flags.getSnapshot().dark);
   services.add(
-    "wallpaper look",
+    "photo dimming",
     flags.subscribe(() => wallpaper.setDark(flags.getSnapshot().dark)),
   );
   const stopEvents = compositor.on((event) => {
-    if (event.event === "wallpaper") reportWallpaper(event);
-    else if (event.event === "lock") wallpaper.setLocked(event.locked);
+    if (event.event === "wallpaper") {
+      if (!event.ok && wallpaper.fallback(event.path)) return;
+      reportWallpaper(event);
+    } else if (event.event === "lock") wallpaper.setLocked(event.locked);
   });
   services.add("wallpaper events", stopEvents);
   void compositor
@@ -128,7 +130,7 @@ function makeLook(compositor: Compositor | null, services: Services): Applied {
     xwaylandChoice: { scaling: DEFAULT_X11_SCALING, pointerSize: DEFAULT_POINTER_SIZE },
     xwaylandScaling: null,
   };
-  services.add("video wallpaper", () => state.liveWallpaper?.stop());
+  services.add("live wallpaper", () => state.liveWallpaper?.stop());
   // What other apps read about Dark Mode, the font, and the pointer (appearance/, pointer.ts).
   const appearanceDeps = sessionDeps();
   // The pointer's size: the compositor's, GTK's, and X11's (pointer.ts).
@@ -192,7 +194,8 @@ function applySettings(look: Applied, settings: Settings, desktops: Desktops, do
   });
   look.glass?.setApps(settings.appearance.glassForApps);
   setOtherIconsChoice(settings.appearance.otherIcons, settings.appearance.otherIconsApps);
-  state.wallpaperChoice = settings.appearance.wallpaper;
+  const print = settings.appearance.wallpaper;
+  state.wallpaperChoice = state.reduceMotion && print.style === "live" ? { ...print, style: "static" } : print;
   if (state.liveWallpaper) state.liveWallpaper.apply(state.wallpaperChoice);
   else wallpaper?.apply(state.wallpaperChoice);
   dockPrefs.apply(settings.dock);
@@ -218,7 +221,7 @@ function sayHostLook(): void {
   });
 }
 
-/** A video wallpaper's pausing, once the system store it pauses by is up. */
+/** A live wallpaper's pausing, once the system store it pauses by is up. */
 export function startLiveWallpaper(look: Look, compositor: Compositor | null, system: System): void {
   const { wallpaper, idle, state } = look;
   if (!compositor || !wallpaper) return;
@@ -231,5 +234,5 @@ export function startLiveWallpaper(look: Look, compositor: Compositor | null, sy
   if (idle) idle.onBlanked = (blanked) => controller.screensBlanked(blanked);
   system.store.subscribe(() => controller.powerChanged());
   if (state.wallpaperChoice) controller.apply(state.wallpaperChoice);
-  void controller.start().catch((error) => console.error("dashi-shell: the video wallpaper's pausing did not start:", error));
+  void controller.start().catch((error) => console.error("dashi-shell: the live wallpaper's pausing did not start:", error));
 }

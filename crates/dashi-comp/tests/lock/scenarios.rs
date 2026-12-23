@@ -67,6 +67,9 @@ pub(super) fn play(name: &str) {
             dialog.close_window();
             s.typed_on_lock_screen("the new window closed");
         }
+        "reuse-sheet" => reuse_sheet(s),
+        "prepare-sheet" => prepare_sheet(s),
+        "reuse-panel" => reuse_panel(s),
         "sheet" => {
             // A shell sheet that takes the keyboard (the launcher after a ❖ tap, a Wi-Fi password)
             // comes up while locked, then closes: the window under it is not handed the keyboard.
@@ -148,4 +151,114 @@ pub(super) fn play(name: &str) {
         }
         other => panic!("no scenario {other}"),
     }
+}
+
+/// A resident host keeps a Wayland surface even when its sheet is closed.
+/// Check the actual recipients of keystrokes on both sides of an unlock.
+fn reuse_sheet(mut s: Locked) {
+    let method = "layer-visibility";
+    let hide = json!({ "namespace": "dashi.test-sheet", "visible": false });
+    let show = json!({ "namespace": "dashi.test-sheet", "visible": true });
+    let mut sheet = s.conn();
+    sheet.sheet(true);
+    assert_eq!(s.ipc.request(method, hide.clone())["result"], json!({}));
+    s.ipc.refused(method, hide.clone());
+    // The old buffer may contain private text.
+    s.ipc.refused(method, show.clone());
+    sheet.repaint_sheet();
+    assert_eq!(s.ipc.request(method, show.clone())["result"], json!({}));
+    s.typed_on_lock_screen("a sheet reshown during the lock");
+    assert_eq!(s.ipc.request(method, hide.clone())["result"], json!({}));
+    sheet.repaint_sheet();
+    s.unlock();
+    wait_until(
+        &mut [&mut s.settings],
+        "focus passes the hidden sheet",
+        |c| c[0].state.focused,
+    );
+    s.typist.type_key(KEY_A);
+    s.settings.roundtrip();
+    sheet.roundtrip();
+    assert_eq!(s.settings.state.keys, [KEY_A]);
+    assert!(sheet.state.keys.is_empty());
+
+    assert_eq!(s.ipc.request(method, show.clone())["result"], json!({}));
+    s.typist.type_key(KEY_A);
+    sheet.roundtrip();
+    assert_eq!(sheet.state.keys, [KEY_A]);
+    assert_eq!(s.ipc.request(method, hide.clone())["result"], json!({}));
+    s.typist.type_key(KEY_A);
+    s.settings.roundtrip();
+    assert_eq!(s.settings.state.keys, [KEY_A, KEY_A]);
+
+    // A dead client leaves no mapping for the next one with the same name.
+    sheet.close_sheet();
+    s.ipc.refused(method, show);
+    let mut next = s.conn();
+    next.sheet(true);
+    assert_eq!(s.ipc.request(method, hide)["result"], json!({}));
+}
+
+fn prepare_sheet(mut s: Locked) {
+    s.unlock();
+    wait_until(&mut [&mut s.settings], "focus returns to the app", |c| {
+        c[0].state.focused
+    });
+    let enters = s.settings.state.enters;
+    let mut sheet = s.conn();
+    sheet.named_sheet("hidden:dashi.test-sheet", true);
+    assert!(sheet.state.layer_shown, "the hidden sheet was configured");
+    sheet.repaint_sheet();
+    s.typist.type_key(KEY_A);
+    sheet.roundtrip();
+    s.settings.roundtrip();
+    assert_eq!(s.settings.state.keys, [KEY_A]);
+    assert_eq!(s.settings.state.enters, enters, "the keyboard never left");
+    assert_eq!(sheet.state.enters, 0);
+    assert!(sheet.state.keys.is_empty());
+
+    // An existing exclusive sheet stays underneath and gets the keyboard
+    // back when the newly revealed one closes.
+    let mut underneath = s.conn();
+    underneath.named_sheet("dashi.other", true);
+    assert!(underneath.state.focused);
+    let method = "layer-visibility";
+    let show = json!({ "namespace": "dashi.test-sheet", "visible": true });
+    assert_eq!(s.ipc.request(method, show)["result"], json!({}));
+    s.typist.type_key(KEY_A);
+    sheet.roundtrip();
+    assert_eq!(sheet.state.keys, [KEY_A]);
+    let hide = json!({ "namespace": "dashi.test-sheet", "visible": false });
+    assert_eq!(s.ipc.request(method, hide)["result"], json!({}));
+    s.typist.type_key(KEY_A);
+    underneath.roundtrip();
+    assert_eq!(underneath.state.keys, [KEY_A]);
+}
+
+fn reuse_panel(mut s: Locked) {
+    s.unlock();
+    wait_until(&mut [&mut s.settings], "focus returns to the app", |c| {
+        c[0].state.focused
+    });
+    let method = "layer-visibility";
+    let mut panel = s.conn();
+    panel.panel("hidden:dashi.panel", 0);
+    panel.repaint_sheet();
+    let show = json!({ "namespace": "dashi.panel", "visible": true });
+    let hide = json!({ "namespace": "dashi.panel", "visible": false });
+    assert_eq!(s.ipc.request(method, show.clone())["result"], json!({}));
+    assert_eq!(s.ipc.request(method, hide)["result"], json!({}));
+    s.ipc.refused(method, show.clone());
+    panel.repaint_sheet();
+    assert_eq!(s.ipc.request(method, show)["result"], json!({}));
+    s.typist.type_key(KEY_A);
+    s.settings.roundtrip();
+    assert_eq!(s.settings.state.keys, [KEY_A]);
+
+    let mut reserved = s.conn();
+    reserved.panel("dashi.reserved", 40);
+    s.ipc.refused(
+        method,
+        json!({ "namespace": "dashi.reserved", "visible": false }),
+    );
 }

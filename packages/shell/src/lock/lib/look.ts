@@ -36,14 +36,14 @@ export interface LookSources {
 const choiceOf = (data: LockSettingsData): WallpaperChoice => lockChoice({ ...data.wallpaper, mode: data.wallpaper?.mode ?? DEFAULT_WALLPAPER_MODE });
 
 /**
- * The lock's wallpaper in a mode: the still its colour is read from (Dashi's own in the mode's look), whether it is a
+ * The lock's wallpaper in a mode: the still its colour is read from, whether it is a
  * person's photo, and whether the night dims it a fifth, as the compositor shows it (wallpaper/catalog.ts).
  */
 export function lockWallpaper(data: LockSettingsData, dark: boolean): LockWallpaper {
   const choice = choiceOf(data);
   const photo = isPhotoPath(choice.path);
   // A photo that fills the screen can be frosted where it lies (D1254); fitted or centred, the clock's plate is a wash.
-  return { still: wallpaperSource(choice, dark), photo, dim: photo && dark && choice.follow !== false, fills: photo && choice.mode === "fill" };
+  return { still: wallpaperSource(choice), photo, dim: photo && dark && choice.follow !== false, fills: photo && choice.mode === "fill" };
 }
 
 /** The snapshot for settings `data` and the `network`. */

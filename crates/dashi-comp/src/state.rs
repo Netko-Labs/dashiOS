@@ -86,6 +86,7 @@ pub(crate) struct Dashi {
     pub motion: crate::wm::Motion,
     /// Shell surfaces that come in with motion (`layer-motion`).
     pub layer_motion: crate::wm::LayerMotion,
+    pub hidden_layers: crate::handlers::layer_visibility::HiddenLayers,
     /// Screens turned off in Displays (not in the space).
     pub disabled_outputs: Vec<smithay::output::Output>,
     /// Screens showing another's picture (`mirror`; not in the space).

@@ -83,7 +83,8 @@ export interface StatusSources {
 
 const IDLE: Recording = { kind: "idle" };
 const NEVER = () => () => {};
-const NO_RUNS = { subscribe: NEVER, getSnapshot: () => [] } as const;
+const EMPTY_RUNS = [] as const;
+const NO_RUNS = { subscribe: NEVER, getSnapshot: () => EMPTY_RUNS } as const;
 const NOT_ALONE: AloneState = { on: false };
 const NO_TURNS: readonly Turn[] = [];
 

@@ -18,10 +18,12 @@ import {
 import { averageUse, ownerOf, significant, usageBetween } from "../src/battery/lib/apps.ts";
 import { HistoryFile } from "../src/battery/lib/file.ts";
 import { insights } from "../src/battery/lib/insights.ts";
-import { BatteryMonitor } from "../src/battery/monitor.ts";
-import type { ProcessSample } from "../src/shared/processes/read.ts";
+import { BatteryMonitor, MONITOR } from "../src/battery/monitor.ts";
+import type { CpuLook, ProcessSample } from "../src/shared/processes/read.ts";
 import type { PowerSupply } from "../src/system/battery.ts";
-import { flush } from "./support/time.ts";
+import { fakeClockEachTest, flush, settle } from "./support/time.ts";
+
+const time = fakeClockEachTest();
 
 const NOW = 1_800_000_000;
 const minute = (minutesAgo: number, fields: Partial<Sample> = {}): Sample => ({
@@ -196,20 +198,17 @@ test("the monitor samples the battery, measures the apps, and publishes insights
   let clock = NOW;
   const monitor = new BatteryMonitor({
     supplies: async () => [supply({ capacity: "40", powerNow: "11000000", energyNow: "20000000", energyFull: "50000000" })],
-    processes: () => new Map([[10, proc(10, 1, "helium", (ticks += 900))]]),
+    processes: async () => ({ processes: new Map([[10, proc(10, 1, "helium", (ticks += 900))]]), hz: 100 }),
     windows: async () => [{ pid: 10, key: "helium", name: "Helium" }],
     health: async () => 91,
     lowPower: async () => false,
     file: { read: () => [minute(5)], append: (sample) => appended.push(sample) },
     uid: 1000,
-    hz: 100,
     now: () => clock,
   });
   await monitor.start();
   clock += 30;
-  // The second look at the apps is a timer's; drive it by hand.
-  (monitor as unknown as { look(): void }).look();
-  await flush();
+  await settle(MONITOR.appsMs);
   const state = monitor.getSnapshot();
   monitor.stop();
   expect(state.available).toBe(true);
@@ -218,4 +217,71 @@ test("the monitor samples the battery, measures the apps, and publishes insights
   expect(state.samples).toHaveLength(2);
   expect(state.significant.map((app) => app.name)).toEqual(["Helium"]);
   expect(state.insights.map((insight) => insight.id)).toContain("apps");
+});
+
+test("the monitor skips overlapping reads, retries failures and ignores results after stop", async () => {
+  let scans = 0;
+  let windows = 0;
+  const first = Promise.withResolvers<CpuLook>();
+  const last = Promise.withResolvers<CpuLook>();
+  const look = { hz: 100, processes: new Map() };
+  const monitor = new BatteryMonitor({
+    supplies: async () => [supply({})],
+    processes: async () => {
+      scans++;
+      if (scans === 1) return first.promise;
+      if (scans === 2) throw new Error("reader unavailable");
+      if (scans === 3) return look;
+      return last.promise;
+    },
+    windows: async () => {
+      windows++;
+      return [];
+    },
+    health: async () => null,
+    lowPower: async () => null,
+    file: { read: () => [], append() {} },
+    uid: 1000,
+    now: () => time.now() / 1000,
+  });
+  await monitor.start();
+  await settle(MONITOR.appsMs);
+  expect(scans).toBe(1);
+  first.resolve(look);
+  await time.advance(3 * MONITOR.appsMs, MONITOR.appsMs);
+  expect(scans).toBe(4);
+  expect(windows).toBe(1);
+  const before = monitor.getSnapshot();
+  monitor.stop();
+  last.resolve(look);
+  await flush();
+  expect(windows).toBe(1);
+  expect(monitor.getSnapshot()).toBe(before);
+  expect(time.pending()).toBe(0);
+});
+
+test("stopping during startup cannot leave a background timer or start the reader", async () => {
+  const ready = Promise.withResolvers<number | null>();
+  let scans = 0;
+  const monitor = new BatteryMonitor({
+    supplies: async () => [supply({})],
+    processes: async () => {
+      scans++;
+      return { hz: 100, processes: new Map() };
+    },
+    windows: async () => [],
+    health: () => ready.promise,
+    lowPower: async () => false,
+    file: { read: () => [], append() {} },
+    uid: 1000,
+    now: () => NOW,
+  });
+  const starting = monitor.start();
+  await flush();
+  monitor.stop();
+  ready.resolve(98);
+  await starting;
+  expect(scans).toBe(0);
+  expect(time.pending()).toBe(0);
+  expect(monitor.getSnapshot().available).toBe(false);
 });
