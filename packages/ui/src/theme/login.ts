@@ -57,11 +57,14 @@ const SIGN_IN = {
   beadGap: 1.6,
 } as const;
 
+/** How dim the next person is, and the one after. */
+const DIMMED = { opacity: { next: 0.82, after: 0.64 } } as const;
+
 /** The chosen person in the middle, then their neighbours outward; anyone further waits at `HIDDEN`, unseen. */
 const PLACES: readonly PickerPlace[] = [
   { x: 0, size: 1, words: 1, lift: 0, opacity: 1 },
-  { x: 20, size: 0.62, words: 0.6, lift: 3.9, opacity: 0.82 },
-  { x: 36.5, size: 0.5, words: 0.55, lift: 4.9, opacity: 0.64 },
+  { x: 20, size: 0.62, words: 0.6, lift: 3.9, opacity: DIMMED.opacity.next },
+  { x: 36.5, size: 0.5, words: 0.55, lift: 4.9, opacity: DIMMED.opacity.after },
 ];
 const HIDDEN: PickerPlace = { x: 47, size: 0.4, words: 0.5, lift: 5, opacity: 0 };
 
