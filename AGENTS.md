@@ -5,8 +5,7 @@ TypeScript shell and first-party apps on Bun, and UI defined in React and
 drawn natively by mirin Metal. This file applies to the whole repository
 unless a deeper entry file overrides it.
 
-Keep `CLAUDE.md` and `AGENTS.md` equivalent. If one changes, update the other in
-the same change.
+`CLAUDE.md` only imports this file. Edit this one.
 
 ## Project Overview
 
@@ -69,10 +68,24 @@ the same change.
   measure, or a motion updates them in the same commit.
 - `tasks/todo.md` - historical (the 0.2–0.5 plan). The live roadmap and backlog are in Washi (DashiOS workspace); decisions are in `docs/decisions.md`.
 
-The shared code-style and structure rules live in `docs/conventions.md`. Read
-it before changing code (an agent that expands includes gets it here):
+The shared code-style and structure rules live in `docs/conventions.md`. It is
+long, so it is not loaded for you: before changing code, read the sections that
+cover the change.
 
-@docs/conventions.md
+| Changing | Read in `docs/conventions.md` |
+| --- | --- |
+| any code | "The Rule", "File Size And Splitting", "Workflow" |
+| a hard-rule offender, or a list in `scripts/lists/` | "Hard Rules" |
+| a new file or folder, or an import across modules | "`lib/` And `shared/`", "Project Folder Structure" |
+| anything drawn on screen | "UI Components" |
+| TypeScript | "TypeScript", "TypeScript Modules" |
+| Rust | "Rust", "Rust Safety", "State And Threading" |
+| what clients, IPC, D-Bus, devices or files send in | "Security Boundaries" |
+| a dependency, or code adapted from elsewhere | "Licenses" |
+| tests | "Tests" |
+| a spec, a systemd unit or a library version | "Packaging", "Services" |
+
+"Verification" has every check and how to run it alone; "Vocabulary" has the terms.
 
 ## Hard Rules
 
@@ -95,7 +108,7 @@ only shrink, so fix offenders, never add them, and trim the list
 - H11: tests never wait on real time; 2 s per test.
 - H12: Rust: no `unwrap()` outside tests, every `unsafe` documented, no blocking file or PNG work on dashi-comp's loop.
 - H13: every shell script passes `bash -n` and shellcheck.
-- H14: nothing generated is committed; no conflict markers; `CLAUDE.md` and `AGENTS.md` match; OS versions and library pins match.
+- H14: nothing generated is committed; no conflict markers; `CLAUDE.md` only imports `AGENTS.md`; OS versions and library pins match.
 - H15: every dependency's licence is on the allowed list, or listed with its reason.
 - H16: heavy libraries (the AI SDKs) never load at shell start; the count of library modules at start has a ceiling (Dashi's and mirin's own modules don't count: splitting files adds them).
 - H17: a system service scores 5.0 or better on `systemd-analyze security`.
@@ -114,9 +127,6 @@ its `scripts/check-design-*.ts`, with one list per workstream (`scripts/lists/h2
 A module is a folder under `packages/shell/src/`, a concern under `src/shared/`, an app,
 or a folder under a package's `src/`: `index.ts` (re-exports only), `types.ts`, its public
 pieces, and `lib/` for everything private (`docs/conventions.md`, "`lib/` And `shared/`").
-
-Keep `CLAUDE.md` and `AGENTS.md` equivalent. If one changes, update the other in
-the same change.
 
 ## Hard Constraints
 
