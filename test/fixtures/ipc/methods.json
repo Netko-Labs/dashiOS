@@ -601,6 +601,14 @@
     "reply": {},
     "who": "shell"
   },
+  "layer-visibility": {
+    "params": {
+      "namespace": "dashi.launcher",
+      "visible": false
+    },
+    "reply": {},
+    "who": "shell"
+  },
   "layout": {
     "params": {
       "dwellMs": 150,
@@ -826,6 +834,7 @@
     "params": {},
     "reply": {
       "display": ":1",
+      "hiddenLayers": true,
       "locked": false,
       "pointer": {
         "x": 640.5,

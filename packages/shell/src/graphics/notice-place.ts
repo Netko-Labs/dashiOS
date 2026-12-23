@@ -9,7 +9,7 @@
 import type { NotificationStore } from "../notifications/store.ts";
 import { CloseReason, type NotifyInput } from "../notifications/types.ts";
 import { iconPath } from "../shared/apps/index.ts";
-import type { GraphicsDeps } from "./controller.ts";
+import type { GraphicsDeps } from "./lib/deps.ts";
 import { listNames } from "./policy.ts";
 
 export interface GraphicsNoticeActions {

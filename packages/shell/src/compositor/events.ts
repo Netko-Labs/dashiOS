@@ -23,8 +23,9 @@ const Placing = map(
     position: optional(nullable(PointShape)),
     parent: optional(nullable(num())),
     pid: optional(nullable(num())),
+    fullscreen: optional(nullable(bool())),
   }),
-  ({ id, appId, title, width, height, position, parent, pid }) => ({
+  ({ id, appId, title, width, height, position, parent, pid, fullscreen }) => ({
     id,
     appId: appId ?? "",
     title: title ?? "",
@@ -33,6 +34,7 @@ const Placing = map(
     ...(position ? { position: { x: position.x, y: position.y } } : {}),
     ...(parent !== undefined && parent !== null && Number.isInteger(parent) && parent > 0 ? { parent } : {}),
     ...(pid !== undefined && pid !== null && Number.isInteger(pid) && pid > 0 ? { pid } : {}),
+    ...(fullscreen ? { fullscreen: true as const } : {}),
   }),
 );
 export type Placing = Infer<typeof Placing>;

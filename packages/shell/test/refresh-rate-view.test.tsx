@@ -1,4 +1,4 @@
-import { afterAll, expect, test } from "bun:test";
+import { afterAll, expect, spyOn, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { outputsOf } from "../src/compositor/outputs.ts";
 import { AutoRefresh } from "../src/display-config/auto-refresh.ts";
 import type { ApplyResult } from "../src/display-config/manager.ts";
+import { useMirror } from "../src/display-config/mirror.ts";
 import { monitorsOf } from "../src/display-config/monitors.ts";
 import { DisplaysPane } from "../src/settings-app/lib/panes/displays.tsx";
 import { OnBatteryRow } from "../src/settings-app/lib/panes/on-battery.tsx";
@@ -27,8 +28,16 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 async function mount(tree: ReactNode) {
   const listeners: ((event: NativeEvent) => void)[] = [];
   const transport: NativeTransport = { send() {}, onEvent: (listener) => listeners.push(listener), onClose() {}, simulate() {}, close() {} };
-  const root: NativeRoot = render(tree, transport);
-  await settle();
+  // The reconciler can log an update loop after drawing a usable tree.
+  const errors = spyOn(console, "error");
+  let root: NativeRoot;
+  try {
+    root = render(tree, transport);
+    await settle();
+    expect(errors).not.toHaveBeenCalled();
+  } finally {
+    errors.mockRestore();
+  }
   const has = (testID: string): boolean => root.nodeId(testID) !== null && root.nodeId(testID) !== undefined;
   return {
     has,
@@ -115,4 +124,15 @@ test("Battery & Power's On battery names the refresh rate and goes to its row in
   // Without a built-in screen to lower, or a card to switch, there is no row.
   const none = await mount(<OnBatteryRow laptop={null} refresh={null} show={() => {}} />);
   expect(none.has("on-battery")).toBe(false);
+});
+
+test("without a mirroring service the Control Center tile settles after the first render", async () => {
+  const states: ReturnType<typeof useMirror>[] = [];
+  function Tile() {
+    const state = useMirror(null);
+    states.push(state);
+    return null;
+  }
+  await mount(<Tile />);
+  expect(states).toEqual([{ screens: 0, on: false }]);
 });

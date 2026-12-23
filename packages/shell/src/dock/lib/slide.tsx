@@ -1,8 +1,8 @@
 /**
  * How the Dock (or the taskbar) comes and goes. A layer surface cannot move
  * after it opens, so the motion is the Dock's content moving inside its
- * surface, driven from here; the surface is opened when an entrance starts
- * and ended when an exit finishes (presenter.ts).
+ * surface, driven from here. The surface is mapped for the entrance
+ * and leaves the screen after the exit (presenter.ts).
  *
  * One clock, two readings: `position`, how far the panel is slid out of view
  * (0 in place, 1 all the way down), and `rise`, how far the entrance has got
@@ -79,6 +79,7 @@ export class Slide {
   constructor(
     position = 0,
     private readonly reduceMotion: () => boolean = () => false,
+    private readonly now: () => number = () => performance.now(),
   ) {
     this.state = { position, rise: 1 };
   }
@@ -166,7 +167,13 @@ export class Slide {
 
   private run(motion: Motion): void {
     this.motion = motion;
-    this.timer = setInterval(() => this.step(FRAME_MS), FRAME_MS);
+    // A delayed tick skips missed frames instead of lengthening the motion.
+    let last = this.now();
+    this.timer = setInterval(() => {
+      const at = this.now();
+      this.step(at - last);
+      last = at;
+    }, FRAME_MS);
   }
 
   /** Whatever is under way or waiting ends where it is. */

@@ -1,56 +1,12 @@
 import { expect, test } from "bun:test";
-import type { NativeEvent, NativeHostOptions, NativeHostTransport, NativeWindowOptions } from "@mirinjs/metal";
+import type { NativeHostOptions } from "@mirinjs/metal";
 import { Text } from "@mirinjs/metal";
 import { useState } from "react";
-import { ResidentHost } from "../src/launcher/resident.tsx";
+import { ResidentHost } from "../src/resident/index.ts";
+import { fakeHosts } from "./support/resident-host.ts";
 import { fakeClockEachTest, settle } from "./support/time.ts";
 
 fakeClockEachTest();
-
-/** Hosts that record what the shell asks of them, in order. */
-function fakeHosts() {
-  const hosts: {
-    options: NativeHostOptions;
-    lines: string[];
-    emit(event: { type: string; nodeId: string }): void;
-    die(): void;
-  }[] = [];
-  const spawn = (_binary: string, options: NativeHostOptions): NativeHostTransport => {
-    const lines: string[] = [];
-    const listeners: ((event: NativeEvent) => void)[] = [];
-    const closers: (() => void)[] = [];
-    hosts.push({
-      options,
-      lines,
-      emit: (event) => {
-        for (const listener of listeners) listener(event as NativeEvent);
-      },
-      die: () => {
-        for (const closer of closers) closer();
-      },
-    });
-    const host = {
-      send: (tree: string) => lines.push(tree.startsWith('{"hide"') ? "hide" : `tree ${tree}`),
-      hide: () => lines.push("hide"),
-      onEvent: (listener: (event: NativeEvent) => void) => listeners.push(listener),
-      onClose: (listener: () => void) => closers.push(listener),
-      simulate() {},
-      close: () => lines.push("close"),
-      onToplevel() {},
-      toplevel() {},
-      unlock() {},
-      setTitle() {},
-      setSize() {},
-      setMinSize() {},
-      setExclusiveZone() {},
-      setReduceMotion() {},
-      setCaretBlink() {},
-      open: (window: NativeWindowOptions) => lines.push(`open ${window.title}`),
-    };
-    return host as NativeHostTransport;
-  };
-  return { hosts, spawn };
-}
 
 const OPTIONS: NativeHostOptions = { title: "Launcher", width: 620, height: 520, surface: { layer: "overlay", namespace: "dashi.launcher" } };
 
@@ -156,4 +112,163 @@ test("an older host binary is never resident: the launcher opens as other overla
   expect(await resident.ready()).toBe(false);
   expect(hosts).toHaveLength(0);
   expect(resident.open(OPTIONS, <Text>x</Text>)).toBeNull();
+});
+
+/** Show once, then close. Further opens can reuse that window. */
+async function once(visibility: (visible: boolean) => Promise<unknown>) {
+  const { hosts, spawn } = fakeHosts();
+  const frames: number[] = [];
+  const resident = new ResidentHost("/host", { supports: async () => true, spawn, visibility, onFrame: (ms) => frames.push(ms) });
+  await resident.ready();
+  const host = hosts[0];
+  if (!host) throw new Error("no host");
+  const first = resident.open(OPTIONS, <Text>private search</Text>);
+  await settle();
+  host.emit({ type: "frame", nodeId: "root" });
+  first?.close();
+  const windowCalls = () => host.lines.filter((line) => !line.startsWith("tree"));
+  return { host, resident, paint: host.paint, frames, windowCalls };
+}
+
+test("a kept launcher discards the last search and only returns focus after the next paint and remap", async () => {
+  const requests: boolean[] = [];
+  const show = Promise.withResolvers<void>();
+  const { host, resident, paint, frames, windowCalls } = await once(async (visible) => {
+    requests.push(visible);
+    if (visible) await show.promise;
+  });
+  await settle();
+  expect(host.lines.at(-1)).toContain('"children":[]');
+  expect(host.lines.at(-1)).not.toContain("private search");
+  const second = resident.open(OPTIONS, <Text>fresh</Text>);
+  await settle();
+  expect(requests).toEqual([false]);
+  expect(host.lines.at(-1)).toContain("fresh");
+  paint();
+  paint();
+  host.emit({ type: "frame", nodeId: "root" });
+  expect(requests).toEqual([false, true]);
+  expect(frames).toHaveLength(1);
+  show.resolve();
+  await settle(500);
+  expect(frames).toHaveLength(2);
+  expect(windowCalls()).toEqual(["open Launcher"]);
+  second?.close();
+  expect(requests).toEqual([false, true, false]);
+  resident.stop();
+});
+
+test("a quick tap while hiding cannot reveal an abandoned opening", async () => {
+  const requests: boolean[] = [];
+  const unmap = Promise.withResolvers<void>();
+  const { host, resident, paint, frames, windowCalls } = await once(async (visible) => {
+    requests.push(visible);
+    if (!visible) await unmap.promise;
+  });
+  const skipped = resident.open(OPTIONS, <Text>skipped</Text>);
+  await settle();
+  skipped?.close();
+  resident.open(OPTIONS, <Text>current</Text>);
+  unmap.resolve();
+  await settle();
+  expect(host.lines.join()).not.toContain("skipped");
+  expect(requests).toEqual([false]);
+  paint();
+  await settle();
+  expect(requests).toEqual([false, true]);
+  expect(frames).toHaveLength(2);
+  expect(windowCalls()).toEqual(["open Launcher"]);
+  resident.stop();
+});
+
+test("a changed placement or unavailable compositor falls back to a new native window", async () => {
+  for (const reason of ["screen", "old", "silent", "paint", "remap"]) {
+    const { resident, host, frames, windowCalls, paint } = await once(async (visible) => {
+      if (reason === "old" || (reason === "remap" && visible)) throw new Error("unavailable");
+      if (reason === "silent") await new Promise<void>(() => {});
+    });
+    const options = reason === "screen" ? { ...OPTIONS, surface: { ...OPTIONS.surface, output: "DP-2" } } : OPTIONS;
+    resident.open(options, <Text>new field</Text>);
+    await settle();
+    if (reason === "remap") paint();
+    await settle(500);
+    expect(windowCalls()).toEqual(["open Launcher", "hide", "open Launcher"]);
+    expect(frames).toHaveLength(1);
+    host.emit({ type: "frame", nodeId: "root" });
+    expect(frames).toHaveLength(2);
+    resident.stop();
+  }
+});
+
+test("a late remap cannot hand the keyboard to a closed launcher or its replacement", async () => {
+  const pending = Promise.withResolvers<void>();
+  const { resident, host, frames, windowCalls, paint } = await once(async (visible) => {
+    if (visible) await pending.promise;
+  });
+  const second = resident.open(OPTIONS, <Text>second</Text>);
+  await settle();
+  paint();
+  second?.close();
+  resident.open(OPTIONS, <Text>third</Text>);
+  await settle();
+  pending.resolve();
+  await settle(500);
+  expect(frames).toHaveLength(1);
+  expect(windowCalls()).toEqual(["open Launcher", "hide", "open Launcher"]);
+  host.emit({ type: "frame", nodeId: "root" });
+  expect(frames).toHaveLength(2);
+  resident.stop();
+});
+
+test("a tap during preparation waits for a real search tree before showing or taking keys", async () => {
+  const { hosts, spawn } = fakeHosts();
+  const requests: boolean[] = [];
+  const frames: number[] = [];
+  const resident = new ResidentHost("/host", {
+    supports: async () => true,
+    spawn,
+    visibility: async (visible) => requests.push(visible),
+    onFrame: (ms) => frames.push(ms),
+  });
+  await resident.ready();
+  await settle();
+  const host = hosts[0];
+  if (!host) throw new Error("no host");
+  resident.prepare(OPTIONS, <Text>sample</Text>);
+  await settle();
+  expect(host.lines.at(-2)).toContain("sample");
+  expect(host.windows[0]?.surface).toMatchObject({ namespace: "hidden:dashi.launcher" });
+  expect(resident.isShown()).toBe(false);
+  resident.open(OPTIONS, <Text>first tap</Text>);
+  host.emit({ type: "frame", nodeId: "root" });
+  await settle();
+  expect(frames).toBeEmpty();
+  expect(requests).toBeEmpty();
+  host.paint();
+  await settle();
+  expect(requests).toEqual([true]);
+  expect(host.windows).toHaveLength(1);
+  expect(frames).toHaveLength(1);
+  resident.stop();
+});
+
+test("a late preparation cannot replace a showing. A missed frame releases a waiting tap", async () => {
+  const { hosts, spawn } = fakeHosts();
+  const requests: boolean[] = [];
+  const resident = new ResidentHost("/host", { supports: async () => true, spawn, visibility: async (visible) => requests.push(visible) });
+  await resident.ready();
+  const host = hosts[0];
+  if (!host) throw new Error("no host");
+  resident.prepare(OPTIONS, <Text>sample</Text>);
+  await settle();
+  resident.open(OPTIONS, <Text>real</Text>);
+  await settle(300);
+  expect(host.windows.map((window) => window.surface)).toEqual([{ layer: "overlay", namespace: "hidden:dashi.launcher" }, OPTIONS.surface]);
+  expect(host.lines.at(-2)).toContain("real");
+  host.emit({ type: "frame", nodeId: "root" });
+  resident.prepare(OPTIONS, <Text>late sample</Text>);
+  await settle();
+  expect(host.lines.join("")).not.toContain("late sample");
+  expect(requests).toBeEmpty();
+  resident.stop();
 });

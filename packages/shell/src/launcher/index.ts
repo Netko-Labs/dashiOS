@@ -14,7 +14,7 @@ export type { LauncherFiles } from "./props.ts";
 export { isFallbackList, isQuicklinkList } from "./quicklink-list.ts";
 export { QuicklinkSource } from "./quicklinks.ts";
 export { RankingMemory } from "./ranking/index.ts";
-export { LAUNCHER_MOTION, ResidentHost } from "./resident.tsx";
+export { LAUNCHER_MOTION, residentSurface } from "./resident.tsx";
 export type { Row, RowPreview } from "./row-model.ts";
 export { FILE_ROWS, type Section } from "./sections.ts";
 export { shellLauncherHost } from "./shell-host.ts";

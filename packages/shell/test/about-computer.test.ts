@@ -40,8 +40,8 @@ test("a fact that isn't known leaves its line out, never made up (SE-3)", () => 
   expect(computerLines({ hostname: "dashi", processor: null, memory: 8 * 2 ** 30, gpus: [], disk: null, base: null })).toEqual(["dashi", "8 GB memory"]);
 });
 
-test("the picture is the wallpaper in use, in the mode showing", () => {
-  const info = computerInfo({ wallpaperPicture: (dark) => (dark ? "/dark.webp" : "/light.webp") }, { ...laptop, version: "0.10.0", os: null, kernel: "6.18" });
-  expect([info.picture(false), info.picture(true)]).toEqual(["/light.webp", "/dark.webp"]);
-  expect(computerInfo({}, { ...laptop, version: "0.10.0", os: null, kernel: "6.18" }).picture(true)).toBeNull();
+test("the picture is the wallpaper in use", () => {
+  const info = computerInfo({ wallpaperPicture: () => "/tidepool.still.webp" }, { ...laptop, version: "0.10.0", os: null, kernel: "6.18" });
+  expect(info.picture()).toBe("/tidepool.still.webp");
+  expect(computerInfo({}, { ...laptop, version: "0.10.0", os: null, kernel: "6.18" }).picture()).toBeNull();
 });

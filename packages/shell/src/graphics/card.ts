@@ -6,7 +6,8 @@
  * they are the PCI core's files, not the driver's.
  */
 
-import { readdirSync, readFileSync, realpathSync } from "node:fs";
+import { readdirSync, realpathSync } from "node:fs";
+import { readdir, readFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { type Card, chooseGpu, readCards } from "../gpu/index.ts";
 
@@ -83,18 +84,31 @@ export function readGraphicsCard(roots: CardRoots = {}, env: Record<string, stri
   };
 }
 
-/** The card's screens now (they come and go). */
-export function readCardScreens(card: GraphicsCard, drm = "/sys/class/drm"): string[] {
-  const found = readCards(drm).find((each) => each.name === card.name);
-  return found ? screensOn(found) : [];
+/** Check just this card's external ports off the UI thread. A failed read doesn't mean disconnected. */
+export async function readCardScreens(card: GraphicsCard, drm = "/sys/class/drm"): Promise<string[] | null> {
+  try {
+    const entries = await readdir(drm);
+    if (!entries.includes(card.name)) return null;
+    const screens: string[] = [];
+    for (const entry of entries) {
+      if (!entry.startsWith(`${card.name}-`)) continue;
+      const name = entry.slice(card.name.length + 1);
+      if (INTERNAL.test(name)) continue;
+      const status = await readFile(join(drm, entry, "status"), "utf8");
+      if (status.trim() === "connected") screens.push(name);
+    }
+    return screens;
+  } catch {
+    return null;
+  }
 }
 
 export type CardPower = "active" | "suspended" | "unknown";
 
 /** Whether the card is awake: the PCI core's runtime PM status. */
-export function readCardPower(pci: string, root = "/sys/bus/pci/devices"): CardPower {
+export async function readCardPower(pci: string, root = "/sys/bus/pci/devices"): Promise<CardPower> {
   try {
-    const status = readFileSync(join(root, pci, "power", "runtime_status"), "utf8").trim();
+    const status = (await readFile(join(root, pci, "power", "runtime_status"), "utf8")).trim();
     return status === "active" ? "active" : status === "suspended" ? "suspended" : "unknown";
   } catch {
     return "unknown";

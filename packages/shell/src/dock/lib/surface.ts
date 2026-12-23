@@ -11,12 +11,12 @@
  *
  * A host's layer-shell options are fixed when it opens, so a surface that
  * must look different (the Dock or the taskbar, with or without an exclusive
- * zone) is a new host: `variant` names the look, and a change of it opens
- * again. `hide` ends the host and keeps the surface ready to `show` again.
+ * zone) needs a new window. `variant` names the look. `hide` retires the
+ * current view. The renderer can keep its unmapped window for next time.
  */
 
 export interface DockHandle {
-  /** Unmounts and ends the host. */
+  /** Unmounts and takes the layer off screen. */
   close(): void;
 }
 
@@ -58,12 +58,12 @@ export class DockSurface {
     return this.current?.output;
   }
 
-  /** The look of the Dock host that is up; undefined when none is. */
+  /** The look of the Dock view that is up, undefined when none is. */
   get variant(): string | undefined {
     return this.current?.alive ? this.current.variant : undefined;
   }
 
-  /** Whether a Dock host is up. */
+  /** Whether a Dock view is up. */
   get shown(): boolean {
     return this.current?.alive === true;
   }
