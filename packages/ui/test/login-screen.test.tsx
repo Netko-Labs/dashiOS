@@ -77,6 +77,34 @@ test("nothing typed: the field only looks like one, so the arrows stay the windo
   root.unmount();
 });
 
+test("one ring: the field's goes while another control shows it, comes back when that one lets go or is gone, and stays while red", async () => {
+  const { host, root, show } = await screen({ session: { name: "GNOME", onNext: () => {} }, onPower: () => {} });
+  const ringed = () => root.nodeId("login-ring") !== undefined;
+  const focus = async (id: string, focused: boolean, visible = focused): Promise<void> => {
+    host.emit({ type: "focus", nodeId: root.nodeId(id) ?? "", focused, visible });
+    await settle();
+  };
+  for (const id of ["login-back", "login-power", "login-session", "login-person-sam"]) {
+    await focus(id, true);
+    expect([id, ringed()]).toEqual([id, false]);
+    await focus(id, false);
+    expect([id, ringed()]).toEqual([id, true]);
+  }
+  // A press gives it the keyboard, not the ring.
+  await focus("login-back", true, false);
+  expect(ringed()).toBe(true);
+  await show({ value: "h" });
+  await focus("login-reveal", true);
+  expect(ringed()).toBe(false);
+  // A wrong password empties the field: the eye goes, the ring with it.
+  await show({ value: "" });
+  expect(ringed()).toBe(true);
+  await focus("login-power", true);
+  await show({ error: true });
+  expect(ringed()).toBe(true);
+  root.unmount();
+});
+
 test("Tab goes from the field to its reveal, power, Back, then the people; power opens Sleep, Restart… and Shut Down…, the last two asking first", async () => {
   const asked: PowerAction[] = [];
   const { host, root, press, tree } = await screen({ value: "hunter2", onPower: (what) => asked.push(what) });

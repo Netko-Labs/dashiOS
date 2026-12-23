@@ -16,6 +16,7 @@ import { Svg, Text, TextInput, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import { ARROW_RIGHT, CHECK, EYE, EYE_OFF } from "../glyphs.ts";
 import { CLEAR, LOCK_SCREEN, type LoginColors, pill, SPACE, TYPE, useIncreaseContrast, useType } from "../theme/index.ts";
+import { useRingReport } from "./lib/ring.ts";
 
 export interface SignInFieldProps {
   value: string;
@@ -37,6 +38,8 @@ export interface SignInFieldProps {
   width?: number;
   /** Nothing typed yet, and the keyboard is the window's: it only looks like a field. */
   waiting?: boolean;
+  /** Another control shows the focus ring: this one's is put away, unless it is red. */
+  ringElsewhere?: boolean;
   /** Its measures: the lock's by default, the login screen's its own (LK-13). */
   size?: FieldSize;
   /** What the go button does, for a screen reader. */
@@ -60,7 +63,7 @@ export interface FieldSize {
   go: number;
   arrow: number;
   eye: number;
-  /** A ring this wide around the field for as long as it shows, since what is typed always goes to it; none: its edge is the ring while it has the keyboard. */
+  /** A ring this wide around the field while no other control shows one, since what is typed goes to it; none: its edge is the ring while it has the keyboard. */
   ring?: number;
 }
 
@@ -82,7 +85,8 @@ export function SignInField(props: SignInFieldProps): ReactNode {
   const inset = (size.height - size.go) / 2;
   // Increase contrast (D1162): the field's edge in the sub, which holds 3:1 and more on the sheet.
   const edge = useIncreaseContrast() ? colors.muted : colors.edge;
-  const around = size.ring === undefined ? null : <Ring width={size.ring} radius={size.radius} color={ring} />;
+  const isRinged = wrong || !props.ringElsewhere;
+  const around = size.ring !== undefined && isRinged ? <Ring width={size.ring} radius={size.radius} color={ring} /> : null;
   const box = { flex: 1, height: size.height, paddingLeft: size.padding, borderRadius: size.radius, backgroundColor: colors.field } as const;
   if (waiting) {
     return (
@@ -91,7 +95,7 @@ export function SignInField(props: SignInFieldProps): ReactNode {
         <View
           testID={testID}
           accessibilityLabel={props.placeholder}
-          style={{ ...box, borderWidth: 1, borderColor: around ? CLEAR : ring, justifyContent: "center" }}
+          style={{ ...box, borderWidth: 1, borderColor: around ? CLEAR : isRinged ? ring : edge, justifyContent: "center" }}
         >
           <Text style={{ fontSize: size.words, color: colors.muted }}>{props.placeholder}</Text>
         </View>
@@ -153,10 +157,12 @@ function Ring({ width, radius, color }: { width: number; radius: number; color: 
 
 /** The eye before the go button. */
 function Reveal({ shown, onPress, colors, size, inset }: { shown: boolean; onPress: () => void; colors: LoginColors; size: FieldSize; inset: number }) {
+  const ring = useRingReport("login-reveal");
   return (
     <View
       testID="login-reveal"
       focusable
+      {...ring}
       accessibilityRole="button"
       accessibilityLabel={shown ? "Hide password" : "Show password"}
       accessibilityState={{ checked: shown }}

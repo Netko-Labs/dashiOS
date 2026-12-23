@@ -12,6 +12,7 @@ import { LOGIN_SCREEN, type LoginColors, pill, WEIGHT } from "../theme/index.ts"
 import { AccessBead } from "./access.tsx";
 import { type BeadMenu, GlassBead } from "./bead.tsx";
 import { SignInField } from "./field.tsx";
+import { RingContext, useRingHolder, useRingReport } from "./lib/ring.ts";
 import type { LoginUnit } from "./lib/unit.ts";
 import { UserPicker } from "./picker.tsx";
 import { PowerBead } from "./power.tsx";
@@ -41,30 +42,33 @@ function blockTops(unit: LoginUnit, height: number): { picker: number; field: nu
 export function LoginAsk(props: AskProps): ReactNode {
   const { colors, unit, screen } = props;
   const tops = blockTops(unit, screen.height);
+  const { holder, heard } = useRingHolder();
   return (
-    <View testID="login-ask" style={{ position: "absolute", left: 0, top: 0, width: screen.width, height: screen.height, opacity: props.opacity }}>
-      <Corners {...props} />
-      <Middle {...props} top={tops.field} />
-      {props.menu ? (
-        <View
-          testID="login-menu-away"
-          onPress={() => props.onMenu(null)}
-          style={{ position: "absolute", left: 0, top: 0, width: screen.width, height: screen.height }}
+    <RingContext value={heard}>
+      <View testID="login-ask" style={{ position: "absolute", left: 0, top: 0, width: screen.width, height: screen.height, opacity: props.opacity }}>
+        <Corners {...props} />
+        <Middle {...props} top={tops.field} ringElsewhere={holder !== null || props.menu !== null} />
+        {props.menu ? (
+          <View
+            testID="login-menu-away"
+            onPress={() => props.onMenu(null)}
+            style={{ position: "absolute", left: 0, top: 0, width: screen.width, height: screen.height }}
+          />
+        ) : null}
+        <Beads {...props} />
+        <UserPicker
+          people={props.people}
+          chosen={props.chosen}
+          onChoose={props.onChoose}
+          colors={colors}
+          display={props.display}
+          unit={unit}
+          width={screen.width}
+          top={tops.picker}
+          still={props.still ?? false}
         />
-      ) : null}
-      <Beads {...props} />
-      <UserPicker
-        people={props.people}
-        chosen={props.chosen}
-        onChoose={props.onChoose}
-        colors={colors}
-        display={props.display}
-        unit={unit}
-        width={screen.width}
-        top={tops.picker}
-        still={props.still ?? false}
-      />
-    </View>
+      </View>
+    </RingContext>
   );
 }
 
@@ -88,7 +92,7 @@ function Corners({ day, time, colors, unit }: AskProps) {
 }
 
 /** The field, the line under it, and under that the session to start. */
-function Middle({ colors, unit, top, ...props }: AskProps & { top: number }) {
+function Middle({ colors, unit, top, ringElsewhere, ...props }: AskProps & { top: number; ringElsewhere: boolean }) {
   const { field } = signIn;
   const error = props.error ?? false;
   return (
@@ -104,6 +108,7 @@ function Middle({ colors, unit, top, ...props }: AskProps & { top: number }) {
         wrong={error}
         checking={props.checking ?? false}
         waiting={props.value === ""}
+        ringElsewhere={ringElsewhere}
         action="Log in"
         width={unit.at(field.width)}
         size={{
@@ -131,10 +136,12 @@ function Middle({ colors, unit, top, ...props }: AskProps & { top: number }) {
 
 function SessionChip({ name, onNext, colors, unit }: { name: string; onNext: () => void; colors: LoginColors; unit: LoginUnit }) {
   const { height, padding, words } = signIn.chip;
+  const ring = useRingReport("login-session");
   return (
     <View style={{ marginTop: unit.at(signIn.chipAbove) }}>
       <LoginChip
         testID="login-session"
+        {...ring}
         label={name}
         accessibilityLabel={`Session: ${name}`}
         onPress={onNext}

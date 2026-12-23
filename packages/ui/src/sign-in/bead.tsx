@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import { Frosted } from "../frosted.tsx";
 import { MENU } from "../menu-place.ts";
 import { LOCK_SCREEN, type LoginColors, pill } from "../theme/index.ts";
+import { useRingReport } from "./lib/ring.ts";
 
 /** A bead's size and its glyph's. */
 export interface BeadSize {
@@ -33,7 +34,9 @@ export interface GlassBeadProps {
 }
 
 export function GlassBead({ glyph, label, onPress, colors, testID, size = LOCK_BEAD, expanded }: GlassBeadProps): ReactNode {
+  const ring = useRingReport(testID);
   const role = {
+    ...ring,
     testID,
     focusable: true,
     accessibilityRole: "button",

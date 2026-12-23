@@ -1,7 +1,7 @@
 /**
  * Who signs in (LK-13, decisions.md D1832): the chosen person in the middle, large, right over the field, the others
- * smaller and dimmer to both sides with their names, at most five faces at once; choosing another slides the row. No
- * face wears a ring: the field has the only one, so what is typed plainly goes to who is over it. The arrows are the
+ * smaller and dimmer to both sides with their names, at most five faces at once; choosing another slides the row. The
+ * chosen face wears no ring: the field has it, so what is typed plainly goes to who is over it. The arrows are the
  * host's.
  */
 
@@ -11,6 +11,7 @@ import { faceGround, LOGIN_SCREEN, type LoginColors, type PickerPlace, pill, WEI
 import { FaceBead } from "./face.tsx";
 import { useGlide } from "./lib/glide.ts";
 import { between, placesOf } from "./lib/places.ts";
+import { useRingReport } from "./lib/ring.ts";
 import type { LoginUnit } from "./lib/unit.ts";
 import type { Person } from "./types.ts";
 
@@ -79,6 +80,7 @@ function Face({ person, place, isChosen, colors, display, unit, middle, onPress 
   const name = unit.words(signIn.name);
   const room = unit.at(isChosen ? nameRoom.chosen : nameRoom.neighbour);
   const press = isChosen ? {} : { onPress };
+  const ring = useRingReport(`login-person-${person.key}`);
   return (
     <View
       style={{ position: "absolute", left: middle + unit.at(place.x) - box / 2, top: 0, width: box, height: unit.at(signIn.picker), opacity: place.opacity }}
@@ -86,6 +88,7 @@ function Face({ person, place, isChosen, colors, display, unit, middle, onPress 
       <View
         testID={`login-person-${person.key}`}
         focusable={!isChosen}
+        {...ring}
         accessibilityRole="button"
         accessibilityLabel={person.name}
         accessibilityState={{ selected: isChosen }}

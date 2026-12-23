@@ -6,7 +6,7 @@
  * is a control, so it lives in the kit (H22, UI-1).
  */
 
-import { Svg, Text, View } from "@mirinjs/metal";
+import { type FocusChangeInfo, Svg, Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { Frosted } from "./frosted.tsx";
 import { CHEVRON_LEFT } from "./glyphs.ts";
@@ -97,6 +97,7 @@ export function LoginChip({
   colors = LOGIN,
   glass = false,
   size = CHIP,
+  onFocusChange,
 }: {
   label: string;
   accessibilityLabel: string;
@@ -107,6 +108,7 @@ export function LoginChip({
   glass?: boolean;
   /** The login screen's own, by the screen's size (LK-13). */
   size?: ChipSize;
+  onFocusChange?: (event: FocusChangeInfo) => void;
 }): ReactNode {
   const look = {
     height: size.height,
@@ -117,7 +119,7 @@ export function LoginChip({
   } as const;
   const { fontSize, lineHeight } = size;
   const words = <Text style={{ fontSize, ...(lineHeight === undefined ? {} : { lineHeight }), color: colors.muted }}>{label}</Text>;
-  const role = { testID, focusable: true, accessibilityRole: "button", accessibilityLabel, onPress } as const;
+  const role = { testID, focusable: true, accessibilityRole: "button", accessibilityLabel, onPress, ...(onFocusChange ? { onFocusChange } : {}) } as const;
   // On glass (the login screen's sheet) the chip is thin glass; elsewhere its wash.
   return glass ? (
     <Frosted level="thin" {...role} style={look}>
