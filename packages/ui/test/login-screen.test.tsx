@@ -66,7 +66,10 @@ test("nothing typed: the field only looks like one, so the arrows stay the windo
   const { root, show, tree } = await screen();
   expect(nodeOf(tree(), root.nodeId("login-field"))?.type).not.toBe("input");
   expect(stops(tree()).some((stop) => stop.type === "input")).toBe(false);
+  // The ring is there either way: what is typed always goes to the field.
+  expect(root.nodeId("login-ring")).toBeDefined();
   await show({ value: "h" });
+  expect(root.nodeId("login-ring")).toBeDefined();
   const field = nodeOf(tree(), root.nodeId("login-field"));
   expect(field?.type).toBe("input");
   expect(field?.props.secure).toBe(true);
@@ -99,6 +102,16 @@ test("the one signing in is marked and isn't pressed; choosing another is the ho
   expect(one?.props.focusable).not.toBe(true);
   await press("login-person-sam");
   expect(chosen).toEqual(["sam"]);
+  root.unmount();
+});
+
+test("the session to start is under the line where there are several; a press asks for the next", async () => {
+  let next = 0;
+  const { root, press, show } = await screen({ session: { name: "GNOME", onNext: () => next++ } });
+  await press("login-session");
+  expect(next).toBe(1);
+  await show({ session: undefined });
+  expect(root.nodeId("login-session")).toBeUndefined();
   root.unmount();
 });
 

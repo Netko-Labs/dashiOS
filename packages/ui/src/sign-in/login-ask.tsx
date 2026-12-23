@@ -7,6 +7,7 @@
 import { Text, View } from "@mirinjs/metal";
 import type { ReactNode } from "react";
 import { CHEVRON_LEFT } from "../glyphs.ts";
+import { LoginChip } from "../login-parts.tsx";
 import { LOGIN_SCREEN, type LoginColors, pill, WEIGHT } from "../theme/index.ts";
 import { AccessBead } from "./access.tsx";
 import { GlassBead } from "./bead.tsx";
@@ -73,7 +74,7 @@ function Corners({ day, time, colors, unit }: AskProps) {
   );
 }
 
-/** The field, the line under it, and what the host puts under that (the session to start). */
+/** The field, the line under it, and under that the session to start. */
 function Middle({ colors, unit, top, ...props }: AskProps & { top: number }) {
   const { field } = signIn;
   const error = props.error ?? false;
@@ -100,6 +101,7 @@ function Middle({ colors, unit, top, ...props }: AskProps & { top: number }) {
           go: unit.grown(field.go),
           arrow: unit.grown(field.glyph),
           eye: unit.grown(field.glyph),
+          ring: unit.at(field.ring),
         }}
       />
       <View
@@ -108,8 +110,24 @@ function Middle({ colors, unit, top, ...props }: AskProps & { top: number }) {
         style={{ marginTop: unit.at(signIn.hintAbove), flexDirection: "column", alignItems: "center" }}
       >
         <Text style={{ ...unit.words(signIn.hint), color: error ? colors.wrong : colors.muted }}>{props.hint}</Text>
-        {props.below}
+        {props.session ? <SessionChip {...props.session} colors={colors} unit={unit} /> : null}
       </View>
+    </View>
+  );
+}
+
+function SessionChip({ name, onNext, colors, unit }: { name: string; onNext: () => void; colors: LoginColors; unit: LoginUnit }) {
+  const { height, padding, words } = signIn.chip;
+  return (
+    <View style={{ marginTop: unit.at(signIn.chipAbove) }}>
+      <LoginChip
+        testID="login-session"
+        label={name}
+        accessibilityLabel={`Session: ${name}`}
+        onPress={onNext}
+        colors={colors}
+        size={{ height: unit.grown(height), padding: unit.grown(padding), above: 0, ...unit.words(words) }}
+      />
     </View>
   );
 }
@@ -121,15 +139,7 @@ function Beads({ colors, unit, access, onPower, onBack }: AskProps) {
   return (
     <>
       <View style={{ position: "absolute", right: side, bottom, flexDirection: "row", alignItems: "flex-end", gap: unit.at(signIn.beadGap) }}>
-        {access ? (
-          <AccessBead
-            choices={access.choices}
-            onChange={access.onChange}
-            colors={colors}
-            size={size}
-            {...(access.switches ? { switches: access.switches } : {})}
-          />
-        ) : null}
+        {access ? <AccessBead choices={access.choices} onChange={access.onChange} colors={colors} size={size} /> : null}
         {onPower ? <PowerBead onPower={onPower} colors={colors} size={size} /> : null}
       </View>
       <View style={{ position: "absolute", left: side, bottom }}>

@@ -50,8 +50,6 @@ export interface AccessBeadProps {
   choices: AccessChoices;
   onChange: (change: Partial<AccessChoices>) => void;
   colors: LoginColors;
-  /** The switches that act where it is (the login screen has no motion to reduce); all by default. */
-  switches?: readonly AccessSwitch[];
   /** It may show: the rest of the reach arriving fades it in (LK-4). */
   opacity?: number;
   /** The bead's size: the lock's by default, the login screen's its own (LK-13). */
@@ -59,9 +57,8 @@ export interface AccessBeadProps {
 }
 
 /** The bead and, open, its menu over it; the host places it (bottom right, before power). */
-export function AccessBead({ choices, onChange, colors, switches, opacity = 1, size }: AccessBeadProps): ReactNode {
+export function AccessBead({ choices, onChange, colors, opacity = 1, size }: AccessBeadProps): ReactNode {
   const [open, setOpen] = useState(false);
-  const shown = ACCESS_SWITCHES.filter((row) => switches?.includes(row.key) ?? true);
   const type = useType();
   const words = TEXT_SIZE_WORDS[(TEXT_SIZES as readonly number[]).indexOf(choices.textSize)] ?? TEXT_SIZE_WORDS[0];
   return (
@@ -71,7 +68,7 @@ export function AccessBead({ choices, onChange, colors, switches, opacity = 1, s
           <AccessRow label="Text size" colors={colors} testID="login-access-text-size" onPress={() => onChange({ textSize: nextTextSize(choices.textSize) })}>
             <Text style={{ fontSize: type.body.size, color: colors.muted }}>{words}</Text>
           </AccessRow>
-          {shown.map((row) => (
+          {ACCESS_SWITCHES.map((row) => (
             <AccessRow
               key={row.key}
               label={row.label}

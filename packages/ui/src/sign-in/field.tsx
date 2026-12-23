@@ -60,6 +60,8 @@ export interface FieldSize {
   go: number;
   arrow: number;
   eye: number;
+  /** A ring this wide around the field for as long as it shows, since what is typed always goes to it; none: its edge is the ring while it has the keyboard. */
+  ring?: number;
 }
 
 const LOCK_FIELD: Omit<FieldSize, "words"> = {
@@ -80,11 +82,17 @@ export function SignInField(props: SignInFieldProps): ReactNode {
   const inset = (size.height - size.go) / 2;
   // Increase contrast (D1162): the field's edge in the sub, which holds 3:1 and more on the sheet.
   const edge = useIncreaseContrast() ? colors.muted : colors.edge;
+  const around = size.ring === undefined ? null : <Ring width={size.ring} radius={size.radius} color={ring} />;
   const box = { flex: 1, height: size.height, paddingLeft: size.padding, borderRadius: size.radius, backgroundColor: colors.field } as const;
   if (waiting) {
     return (
       <View style={{ width, height: size.height, flexDirection: "row", alignItems: "center" }}>
-        <View testID={testID} accessibilityLabel={props.placeholder} style={{ ...box, borderWidth: 1, borderColor: ring, justifyContent: "center" }}>
+        {around}
+        <View
+          testID={testID}
+          accessibilityLabel={props.placeholder}
+          style={{ ...box, borderWidth: 1, borderColor: around ? CLEAR : ring, justifyContent: "center" }}
+        >
           <Text style={{ fontSize: size.words, color: colors.muted }}>{props.placeholder}</Text>
         </View>
         <GoButton {...props} size={size} inset={inset} />
@@ -93,6 +101,7 @@ export function SignInField(props: SignInFieldProps): ReactNode {
   }
   return (
     <View style={{ width, height: size.height, flexDirection: "row", alignItems: "center" }}>
+      {around}
       <TextInput
         testID={testID}
         value={props.value}
@@ -108,8 +117,8 @@ export function SignInField(props: SignInFieldProps): ReactNode {
         style={{
           ...box,
           paddingRight: size.go * (props.secure ? 2 : 1) + SPACE.s,
-          borderColor: wrong ? colors.wrong : edge,
-          focusBorderColor: ring,
+          borderColor: around ? CLEAR : wrong ? colors.wrong : edge,
+          focusBorderColor: around ? CLEAR : ring,
           fontSize: size.words,
           color: colors.ink,
           placeholderColor: colors.muted,
@@ -118,6 +127,27 @@ export function SignInField(props: SignInFieldProps): ReactNode {
       {props.secure ? <Reveal shown={shown} onPress={() => setShown(!shown)} colors={colors} size={size} inset={inset} /> : null}
       <GoButton {...props} size={size} inset={inset} />
     </View>
+  );
+}
+
+/** The ring outside the field's edge. */
+function Ring({ width, radius, color }: { width: number; radius: number; color: string }) {
+  // The host draws `borderWidth` 2 wide at most, but each edge's own width as it is.
+  const widths = { borderTopWidth: width, borderBottomWidth: width, borderLeftWidth: width, borderRightWidth: width };
+  return (
+    <View
+      testID="login-ring"
+      style={{
+        position: "absolute",
+        left: -width,
+        right: -width,
+        top: -width,
+        bottom: -width,
+        borderRadius: radius + width,
+        ...widths,
+        borderColor: color,
+      }}
+    />
   );
 }
 

@@ -77,6 +77,17 @@ export function LoginBackLink({
   );
 }
 
+/** What a chip is drawn with, in points; `above` keeps it off what is over it. */
+export interface ChipSize {
+  height: number;
+  padding: number;
+  above: number;
+  fontSize: number;
+  lineHeight?: number;
+}
+
+const CHIP: ChipSize = { height: LOGIN_PARTS.chip, padding: SPACE.gap, above: SPACE.xs, fontSize: TYPE.secondary.size };
+
 /** The session to start, as a chip that steps to the next on a press. */
 export function LoginChip({
   label,
@@ -85,6 +96,7 @@ export function LoginChip({
   testID,
   colors = LOGIN,
   glass = false,
+  size = CHIP,
 }: {
   label: string;
   accessibilityLabel: string;
@@ -93,15 +105,18 @@ export function LoginChip({
   colors?: LoginColors;
   /** On glass: thin glass instead of its wash. */
   glass?: boolean;
+  /** The login screen's own, by the screen's size (LK-13). */
+  size?: ChipSize;
 }): ReactNode {
   const look = {
-    height: LOGIN_PARTS.chip,
-    marginTop: SPACE.xs,
-    paddingHorizontal: SPACE.gap,
+    height: size.height,
+    marginTop: size.above,
+    paddingHorizontal: size.padding,
     justifyContent: "center",
-    borderRadius: pill(LOGIN_PARTS.chip),
+    borderRadius: pill(size.height),
   } as const;
-  const words = <Text style={{ fontSize: TYPE.secondary.size, color: colors.muted }}>{label}</Text>;
+  const { fontSize, lineHeight } = size;
+  const words = <Text style={{ fontSize, ...(lineHeight === undefined ? {} : { lineHeight }), color: colors.muted }}>{label}</Text>;
   const role = { testID, focusable: true, accessibilityRole: "button", accessibilityLabel, onPress } as const;
   // On glass (the login screen's sheet) the chip is thin glass; elsewhere its wash.
   return glass ? (

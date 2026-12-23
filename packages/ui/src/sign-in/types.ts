@@ -1,9 +1,8 @@
 /** The login screen's public types: who can sign in, what a card says, and what the greeter gives the screen. */
 
 import type { WindowKeyInfo } from "@mirinjs/metal";
-import type { ReactNode } from "react";
 import type { RistrettoName } from "../theme/index.ts";
-import type { AccessChoices, AccessSwitch } from "./access.tsx";
+import type { AccessChoices } from "./access.tsx";
 import type { PowerAction } from "./power.tsx";
 
 export interface Person {
@@ -53,16 +52,16 @@ export interface LoginScreenProps {
   /** The line under the field; `error` paints it in red's ink. */
   hint: string;
   error?: boolean;
-  /** Under the line: the session to start. */
-  below?: ReactNode;
+  /** Under the line, where there are several: the session to start, and a press for the next. */
+  session?: { name: string; onNext: () => void } | undefined;
   /** A press at rest: on to who and the password. */
   onWake: () => void;
   onBack: () => void;
   /** Every key while the field is empty or isn't there: what wakes it, what is typed first, ← and →. */
   onKey: (key: WindowKeyInfo) => void;
   onPower?: (what: PowerAction) => void;
-  /** Accessibility's bead (D1164): what it holds now, a change to it, and the switches that act here; the host decides what a change does. */
-  access?: { choices: AccessChoices; onChange: (change: Partial<AccessChoices>) => void; switches?: readonly AccessSwitch[] };
+  /** Accessibility's bead (D1164): what it holds now and a change to it; the host decides what a change does. */
+  access?: { choices: AccessChoices; onChange: (change: Partial<AccessChoices>) => void };
   /** Reduce Transparency: the sheet solid (LK-12). */
   solid?: boolean;
   /** Reduce Motion: the steps and the row change at once. */
