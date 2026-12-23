@@ -1,9 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { parseWidgetTree } from "@dashios/sdk";
+import { skyOf } from "@dashios/ui";
 import { extensionWidgets } from "../src/widgets/lib/sources/extensions.ts";
 import { cpuTimes, memory, SystemLoad } from "../src/widgets/lib/sources/system.ts";
 import { type TimerClock, Timers, timeLeft } from "../src/widgets/lib/sources/timer.ts";
-import { firstRain, roundCoordinate, Weather, weatherLook } from "../src/widgets/lib/sources/weather.ts";
+import { firstRain, roundCoordinate, Weather } from "../src/widgets/lib/sources/weather.ts";
 
 function clock() {
   let now = 1_000_000;
@@ -72,8 +73,8 @@ describe("weather", () => {
   });
 
   test("codes read as glyphs and words", () => {
-    expect(weatherLook(0).glyph).toBe("sun");
-    expect(weatherLook(63)).toEqual({ glyph: "rain", words: "Rain" });
+    expect(skyOf(0).glyph).toBe("sun");
+    expect(skyOf(63)).toEqual({ glyph: "rain", words: "Rain" });
   });
 
   test("the URLs carry the place's name once and rounded coordinates; a failure with nothing kept is down", async () => {

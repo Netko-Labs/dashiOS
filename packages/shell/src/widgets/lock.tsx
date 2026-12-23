@@ -6,6 +6,7 @@
  * here knows it is locked. The clock's time is the widgets' way of writing it.
  */
 
+import { skyOf } from "@dashios/ui";
 import { useMemo, useSyncExternalStore } from "react";
 import type { Occurrence } from "../shared/calendar/index.ts";
 import type { GlyphName } from "../shared/inks/index.ts";
@@ -16,7 +17,6 @@ import { type WidgetHub, widgetHub } from "./hub.ts";
 import { clockText, shownNote } from "./lib/data.ts";
 import { printsDisplay } from "./lib/numerals.ts";
 import { timeLeft } from "./lib/sources/timer.ts";
-import { weatherLook } from "./lib/sources/weather.ts";
 import type { HubRun } from "./types.ts";
 
 /** The time on the lock's clock: the hours two digits in 24-hour time ("09:05"), as the widgets draw it. */
@@ -75,7 +75,7 @@ export function useLockSources(now: number, hub: WidgetHub | null = widgetHub())
   const tally = useTally(hub?.tally);
   const asks = [tally.item, ...tally.standby].filter((item) => item !== null && (item.reason === "asks" || item.key.startsWith("ask:")));
   return {
-    weather: weather.now && (weather.status === "ok" || weather.status === "stale") ? { ...weather.now, ...weatherLook(weather.now.code) } : null,
+    weather: weather.now && (weather.status === "ok" || weather.status === "stale") ? { ...weather.now, ...skyOf(weather.now.code) } : null,
     occurrences,
     battery: system.battery,
     timers: timers.map((timer) => ({ id: timer.id, label: timer.label, left: timeLeft(timer, now), endsAt: timer.endsAt, since: timer.since })),

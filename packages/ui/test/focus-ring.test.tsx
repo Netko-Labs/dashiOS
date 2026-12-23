@@ -16,6 +16,7 @@ import { contrastRatio } from "../src/theme/contrast.ts";
 import { darkColors, lightColors } from "../src/theme/palette.ts";
 import { ToolbarButton } from "../src/toolbar-button.tsx";
 import { fakeHost } from "./host.ts";
+import { loginProps } from "./support/login.ts";
 import { settle } from "./support/time.ts";
 
 // The focus ring is purple (KB-2) in every Dashi window, whatever root it is
@@ -121,10 +122,7 @@ test("the roots @dashios/ui draws name the ring too: a sheet, an alert window, t
     root.unmount();
   }
   const login = fakeHost();
-  const screen = render(
-    <LoginScreen day="Friday" time="9:41" display={false} name="Alex Kim" value="" hint="Type your password" onChangeText={noop} onSubmit={noop} />,
-    login.transport,
-  );
+  const screen = render(<LoginScreen {...loginProps({ value: "hunter2" })} />, login.transport);
   await settle();
   const sheet = screen.nodeId("lock-sheet");
   const find = (node: Node): Node | undefined =>

@@ -16075,3 +16075,31 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   fails the check.
 - **Cost** Guidance without a check is only followed when its section is read.
 - **Undo** Put `@docs/conventions.md` back in `AGENTS.md`.
+
+### D1832. The login screen is two steps, on the connected screen
+
+- **Date** 2026-12-22, branch `feat/login-two-steps`. The owner's call, from
+  four rounds of mockups. Replaces D986.
+- **Choice** At rest: the wallpaper, the date, a large clock, the weather and
+  the battery. Any key or a click goes on to signing in: the person chosen in
+  the middle, the field under them, the others at either side. Both are on one
+  screen, a connected one before the laptop's own; the rest show the wallpaper
+  alone (LK-13). The lock stays as it is. With it:
+  - PAM is asked about a person once a character is typed or Return is pressed,
+    not when they are chosen. Looking through the people with the arrows would
+    otherwise log in an account that has no password.
+  - The greeter sends `glass-style` (the lock's materials by night), so the
+    frost is the compositor's own. The beads are a white wash: glass over a
+    frosted sheet can't be seen.
+  - The greeter reads the weather itself, for the city of the time zone, sent
+    as coordinates rounded to 0.1°. The shell's weather belongs to someone who
+    hasn't signed in, and its place could be their home.
+- **Why** One screen asked for everything at once, with the people as a small
+  list in a corner, and it opened on the laptop while the person faced the
+  monitor.
+- **Cost** One more key press to log in. A fingerprint reader starts only after
+  Return, since nothing is asked before. Before anyone signs in, Open-Meteo
+  sees a request with a city's coordinates; no time zone with a city, no
+  request. `PeopleList` is gone from the kit.
+- **Undo** The one-step screen is in git history before this branch: the kit's
+  `sign-in/login.tsx` and `people.tsx`, the greeter's `view.tsx`.

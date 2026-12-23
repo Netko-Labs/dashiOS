@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { Greetd } from "../src/greetd/client.ts";
 import { encode, FrameReader, parseResponse, type Request, type Response } from "../src/greetd/lib/protocol.ts";
 import { Login, type LoginState, promptText } from "../src/greetd/login.ts";
+import { flush } from "./support/time.ts";
 
 describe("framing", () => {
   test("a frame is its length then its JSON, and reads back across chunk boundaries", () => {
@@ -90,6 +91,46 @@ describe("Login", () => {
     const login = new Login(greetd, () => {});
     await login.begin("dashi", SESSION);
     expect(login.current).toEqual({ kind: "error", message: "no such file" });
+  });
+
+  test("someone else chosen while PAM still works on the first: the first's late yes starts nothing", async () => {
+    const answers = new Map<string, (response: Response) => void>();
+    const sent: string[] = [];
+    const greetd: Greetd = {
+      send: (request) => {
+        sent.push(request.type === "create_session" ? `create ${request.username}` : request.type);
+        if (request.type !== "create_session") return Promise.resolve({ type: "success" });
+        return new Promise((resolve) => answers.set(request.username, resolve));
+      },
+      close: () => {},
+    };
+    const login = new Login(greetd, () => {});
+    const first = login.begin("guest", SESSION);
+    await flush();
+    const second = login.begin("alexk", SESSION);
+    await flush();
+    expect(login.current).toEqual({ kind: "opening", notice: null });
+    answers.get("guest")?.({ type: "success" });
+    await first;
+    expect(login.current.kind).toBe("opening");
+    answers.get("alexk")?.(PASSWORD);
+    await second;
+    expect(login.current).toMatchObject({ kind: "prompt", message: "Password" });
+    expect(sent).toEqual(["create guest", "cancel_session", "create alexk"]);
+  });
+
+  test("cancelled: idle at once, greetd's session closed, and its answer dropped", async () => {
+    const greetd = fakeGreetd((r) => (r.type === "create_session" ? PASSWORD : { type: "success" }));
+    const login = new Login(greetd, () => {});
+    await login.begin("dashi", SESSION);
+    const answer = login.answer("hunter2");
+    await login.cancel();
+    await answer;
+    expect(login.current).toEqual({ kind: "idle" });
+    expect(greetd.sent.map((r) => r.type)).toEqual(["create_session", "post_auth_message_response", "cancel_session"]);
+    // Nothing is open any more, so there is nothing to cancel.
+    await login.cancel();
+    expect(greetd.sent).toHaveLength(3);
   });
 
   test("prompt text loses PAM's colon", () => {

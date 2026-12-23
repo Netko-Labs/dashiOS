@@ -1,123 +1,58 @@
 /**
- * The login screen (LK-3, decisions.md D986): the lock's reach state with everyone in the people list, in Dark
- * (nobody has signed in to choose a mode), over the wallpaper. The ink clock and the date at the top, the person
- * signing in and the field in the middle, the people at the bottom left, power at the bottom right; the other
- * screens show the sheet and the clock alone (`LoginBackdrop`). It only shows: greetd's questions and power
- * are the greeter's.
+ * The login screen (LK-3, LK-13; decisions.md D1832): two steps over the default wallpaper's Dark, since nobody has
+ * chosen a mode. At rest the wallpaper is whole, with the clock and the cards (`LoginRest`); any key or a press frosts
+ * it and asks who and their password (`LoginAsk`). Every other screen shows the wallpaper alone and frosts with it
+ * (`LoginBackdrop`). It only shows: the step, the keys, greetd's questions and power are the greeter's.
  */
 
 import { View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
-import { Appearance, LOCK_SCREEN, loginColors } from "../theme/index.ts";
-import { AccessBead, type AccessChoices, type AccessSwitch } from "./access.tsx";
-import { InkClock, inkClockTop } from "./clock.tsx";
-import { SignInMiddle } from "./middle.tsx";
-import { PeopleList, type Person } from "./people.tsx";
-import { type PowerAction, PowerBead } from "./power.tsx";
+import { Appearance, LOGIN_SCREEN, loginColors, useTextSize } from "../theme/index.ts";
+import { useGlide } from "./lib/glide.ts";
+import { loginUnit } from "./lib/unit.ts";
+import { LoginAsk, type LoginMenu } from "./login-ask.tsx";
+import { LoginRest } from "./login-rest.tsx";
 import { SignInSheet } from "./sheet.tsx";
+import type { LoginBackdropProps, LoginScreenProps } from "./types.ts";
 
-export interface LoginScreenProps {
-  /** The clock, formatted by the host ("Tuesday, December 1", "9:41"). */
-  day: string;
-  time: string;
-  /** The host draws Inter Display. */
-  display: boolean;
-  /** Who is signing in. */
-  name: string;
-  picture?: string | undefined;
-  value: string;
-  onChangeText: (text: string) => void;
-  onSubmit: () => void;
-  placeholder?: string;
-  /** Hide what is typed (a password); default true. */
-  secure?: boolean;
-  /** The line under the field; `error` paints it in red's ink. */
-  hint: string;
-  error?: boolean;
-  /** Under the line: the session to start. */
-  below?: ReactNode;
-  /** Everyone who can sign in, at the bottom left (shown with two or more). */
-  people?: readonly Person[];
-  chosen?: string | null;
-  onChoose?: (key: string) => void;
-  onPower?: (what: PowerAction) => void;
-  /** Accessibility's bead (D1164): what it holds now, a change to it, and the switches that act here; the host decides what a change does. */
-  access?: { choices: AccessChoices; onChange: (change: Partial<AccessChoices>) => void; switches?: readonly AccessSwitch[] };
-  /** Reduce Transparency: the sheet solid (LK-12). */
-  solid?: boolean;
-  mode?: "light" | "dark";
+interface Size {
+  width: number;
+  height: number;
 }
 
-const { reach } = LOCK_SCREEN;
-
-/** The screen's size, measured: where everything goes. */
-function useMeasured(): [{ width: number; height: number }, (bounds: { width: number; height: number }) => void] {
-  const [size, setSize] = useState({ width: 0, height: 0 });
-  return [size, (bounds) => setSize({ width: bounds.width, height: bounds.height })];
-}
+const mix = (from: number, to: number, t: number): number => from + (to - from) * t;
 
 export function LoginScreen(props: LoginScreenProps): ReactNode {
-  const mode = props.mode ?? "dark";
-  const colors = loginColors(mode);
-  const [size, measure] = useMeasured();
-  const field = {
-    value: props.value,
-    onChangeText: props.onChangeText,
-    onSubmit: props.onSubmit,
-    placeholder: props.placeholder ?? "Password",
-    secure: props.secure ?? true,
-    wrong: props.error ?? false,
+  const colors = loginColors("dark");
+  const [screen, setScreen] = useState<Size | null>(null);
+  const isResting = props.step === "rest";
+  const asked = useGlide({ target: isResting ? 0 : 1, id: props.step, between: mix, ms: LOGIN_SCREEN.motion.stepMs, still: props.still ?? false });
+  const textSize = useTextSize();
+  const unit = screen ? loginUnit(screen, textSize) : null;
+  const [menu, setMenu] = useState<LoginMenu | null>(null);
+  /** Esc closes an open menu first; going back closes it too. */
+  const back = (): void => {
+    setMenu(null);
+    props.onBack();
   };
+  const escape = menu ? () => setMenu(null) : back;
+  // The rest is gone halfway through, before what comes over it can be read.
+  const rest = Math.max(0, 1 - 2 * asked);
   return (
-    <Appearance dark={mode === "dark"}>
-      <View testID="login-screen" onLayout={measure} style={{ flex: 1 }}>
-        <SignInSheet mode={mode} colors={colors} frosted solid={props.solid === true}>
-          {size.height > 0 ? (
-            <>
-              <View style={{ position: "absolute", left: 0, right: 0, top: inkClockTop(reach.clockTop * size.height), alignItems: "center" }}>
-                <InkClock day={props.day} time={props.time} height={reach.clock} color={colors.ink} display={props.display} />
-              </View>
-              <View style={{ position: "absolute", left: 0, right: 0, top: reach.faceTop * size.height, alignItems: "center" }}>
-                <SignInMiddle
-                  name={props.name}
-                  picture={props.picture}
-                  display={props.display}
-                  colors={colors}
-                  field={field}
-                  hint={props.hint}
-                  error={props.error ?? false}
-                  below={props.below}
-                />
-              </View>
-              {/* Tab goes from the field to Accessibility, power, then the people (LK-5): the tree is in that order. */}
-              {props.onPower || props.access ? (
-                <View
-                  style={{
-                    position: "absolute",
-                    right: reach.beadInset,
-                    bottom: reach.beadInset,
-                    flexDirection: "row",
-                    alignItems: "flex-end",
-                    gap: reach.beadGap,
-                  }}
-                >
-                  {props.access ? (
-                    <AccessBead
-                      choices={props.access.choices}
-                      onChange={props.access.onChange}
-                      colors={colors}
-                      {...(props.access.switches ? { switches: props.access.switches } : {})}
-                    />
-                  ) : null}
-                  {props.onPower ? <PowerBead onPower={props.onPower} colors={colors} /> : null}
-                </View>
-              ) : null}
-              {props.people && props.onChoose ? (
-                <View style={{ position: "absolute", left: reach.beadInset, bottom: reach.beadInset }}>
-                  <PeopleList people={props.people} chosen={props.chosen ?? null} onChoose={props.onChoose} colors={colors} display={props.display} />
-                </View>
-              ) : null}
-            </>
+    <Appearance dark>
+      <View
+        testID="login-screen"
+        onLayout={(bounds) => setScreen({ width: bounds.width, height: bounds.height })}
+        onWindowKeyDown={(key) => (menu && key.key === "escape" ? escape() : props.onKey(key))}
+        {...(isResting ? { onPress: props.onWake, accessibilityLabel: `${props.time}, ${props.day}. Press any key to log in.` } : {})}
+        style={{ flex: 1 }}
+      >
+        <SignInSheet mode="dark" colors={colors} frosted={!isResting} solid={props.solid === true}>
+          {unit && rest > 0 ? (
+            <LoginRest day={props.day} time={props.time} display={props.display} cards={props.cards} colors={colors} unit={unit} opacity={rest} />
+          ) : null}
+          {unit && screen && !isResting ? (
+            <LoginAsk {...props} colors={colors} unit={unit} screen={screen} opacity={asked} menu={menu} onMenu={setMenu} onBack={back} onEscape={escape} />
           ) : null}
         </SignInSheet>
       </View>
@@ -125,20 +60,12 @@ export function LoginScreen(props: LoginScreenProps): ReactNode {
   );
 }
 
-/** Every other screen of the login screen: the sheet and the ink clock, at the same place (LK-3, MS-6). */
-export function LoginBackdrop({ day, time, display, testID = "login-backdrop" }: { day: string; time: string; display: boolean; testID?: string }): ReactNode {
-  const colors = loginColors("dark");
-  const [size, measure] = useMeasured();
+/** Every other screen of the login screen: its wallpaper alone, frosted with the one that asks (LK-3, MS-6). */
+export function LoginBackdrop({ frosted, solid = false, onWake, testID = "login-backdrop" }: LoginBackdropProps): ReactNode {
   return (
     <Appearance dark>
-      <View testID={testID} onLayout={measure} style={{ flex: 1 }}>
-        <SignInSheet mode="dark" colors={colors} frosted>
-          {size.height > 0 ? (
-            <View style={{ position: "absolute", left: 0, right: 0, top: inkClockTop(reach.clockTop * size.height), alignItems: "center" }}>
-              <InkClock day={day} time={time} height={reach.clock} color={colors.ink} display={display} />
-            </View>
-          ) : null}
-        </SignInSheet>
+      <View testID={testID} {...(frosted ? {} : { onPress: onWake })} style={{ flex: 1 }}>
+        <SignInSheet mode="dark" colors={loginColors("dark")} frosted={frosted} solid={solid} />
       </View>
     </Appearance>
   );

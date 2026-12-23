@@ -1,7 +1,7 @@
 /**
  * The sheet (LK-4, decisions.md D981): the whole screen frosted when the person reaches to sign in, the
  * compositor's veil (`GLASS.veil`: the wallpaper blurred σ 30, saturation 2.0, under milk or true black,
- * floored for its words), and where no glass is drawn (the login screen's compositor, a host without glass)
+ * floored for its words), and where no glass is drawn (a nested compositor, a host without glass)
  * its wash over the wallpaper (`LoginColors.ground`): the host paints a glass view's own fill whenever the
  * compositor draws none. The compositor draws glass in the session's mode, so a sheet in the other one keeps
  * the wash, as `Frosted` keeps its twin. Reduce Transparency's sheet is solid, milk by day and black by night

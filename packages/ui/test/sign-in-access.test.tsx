@@ -7,24 +7,20 @@ import { expect, test } from "bun:test";
 import { render } from "@mirinjs/metal";
 import { type AccessChoices, LoginScreen, nextTextSize } from "../src/sign-in/index.ts";
 import { fakeHost, layOut } from "./host.ts";
+import { loginProps } from "./support/login.ts";
 import { settle } from "./support/time.ts";
 
 const CHOICES: AccessChoices = { textSize: 1, increaseContrast: false, reduceTransparency: false, reduceMotion: false };
 
-function screen(changes: Partial<AccessChoices>[], switches?: readonly ("increaseContrast" | "reduceTransparency" | "reduceMotion")[]) {
+function screen(changes: Partial<AccessChoices>[]) {
   const host = fakeHost();
   const root = render(
     <LoginScreen
-      day="Tuesday, December 1"
-      time="9:41"
-      display={false}
-      name="Alex Kim"
-      value="hunter2"
-      onChangeText={() => {}}
-      onSubmit={() => {}}
-      hint=""
-      onPower={() => {}}
-      access={{ choices: CHOICES, onChange: (change) => changes.push(change), ...(switches ? { switches } : {}) }}
+      {...loginProps({
+        value: "hunter2",
+        onPower: () => {},
+        access: { choices: CHOICES, onChange: (change) => changes.push(change) },
+      })}
     />,
     host.transport,
   );
@@ -78,17 +74,6 @@ test("the bead sits before power in Tab's order, and its rows step Text size and
   host.emit({ type: "press", nodeId: root.nodeId("login-access-increaseContrast") ?? "" });
   await settle();
   expect(changes).toEqual([{ textSize: 1.15 }, { increaseContrast: true }]);
-  root.unmount();
-});
-
-test("the login screen's bead shows only the switches that act there", async () => {
-  const { host, root } = screen([], ["increaseContrast", "reduceTransparency"]);
-  await settle();
-  layOut(host, root.nodeId("login-screen"), 1097, 686);
-  await settle();
-  host.emit({ type: "press", nodeId: root.nodeId("login-access") ?? "" });
-  await settle();
-  expect([root.nodeId("login-access-reduceTransparency") !== undefined, root.nodeId("login-access-reduceMotion")]).toEqual([true, undefined]);
   root.unmount();
 });
 

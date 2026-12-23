@@ -1,58 +1,48 @@
 /**
- * The login screen (LK-3, decisions.md D986): the lock's reach state with everyone in the people list, in Dark
- * (nobody has signed in to choose a mode): @dashios/ui's LoginScreen with what greetd asks, the person chosen (the
- * last one, else the first) in the middle, everyone at the bottom left, the session to start under the line.
- * The clock ticks every second; the other screens show the sheet and the clock (`Backdrop`).
+ * The login screen (LK-3, LK-13; decisions.md D1832): @dashios/ui's `LoginScreen` with who can log in, what greetd
+ * asks, the cards and the clock; and the `Backdrop` every other screen shows. What is chosen and typed is the store's
+ * (`sign-in.ts`), so either can close and open again without losing it.
  */
 
-import { LoginBackdrop, LoginChip, LoginScreen, type Person, type PowerAction } from "@dashios/ui";
-import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
-import { LOGIN_SWITCHES, LoginAccess, useLoginAccess } from "./access.ts";
-import { formatDay, formatTime } from "./clock.ts";
+import { LoginBackdrop, LoginScreen, type Person, type PowerAction } from "@dashios/ui";
+import type { ReactNode } from "react";
+import type { LoginAccess } from "./access.ts";
+import type { BatteryNow } from "./battery.ts";
+import { cardsOf } from "./cards.ts";
+import { formatDay, formatTime, useNow } from "./clock.ts";
 import { useDisplay } from "./display.ts";
 import type { LoginState } from "./greetd/index.ts";
 import type { Session } from "./sessions.ts";
+import type { SignIn } from "./sign-in.ts";
+import { type Store, useStore } from "./store.ts";
 import type { User } from "./users.ts";
-
-export interface LoginStore {
-  subscribe(listener: () => void): () => void;
-  get(): LoginState;
-  begin(user: User, session: Session): void;
-  choose(session: Session): void;
-  answer(text: string): void;
-}
+import type { WeatherNow } from "./weather.ts";
 
 export interface GreeterProps {
-  users: User[];
-  sessions: Session[];
-  initialUser: User | null;
-  initialSession: Session;
-  login: LoginStore;
+  users: readonly User[];
+  sessions: readonly Session[];
+  signIn: SignIn;
+  /** The Accessibility bead's choices for the login screen itself (D1164). */
+  access: LoginAccess;
+  weather: Store<WeatherNow | null>;
+  battery: Store<BatteryNow | null>;
   onPower: (what: PowerAction) => void;
-  /** The Accessibility bead's choices for the login screen itself (D1164); none: no bead. */
-  access?: LoginAccess;
 }
 
-/** The clock reads the time this often. */
-const TICK_MS = 1000;
+const NO_ONE = { hint: "No one can log in on this computer.", error: true };
+/** The first account's number: from there on, everyone's colour is theirs by their number, whoever else comes or goes. */
+const FIRST_UID = 1000;
 
-function useNow(): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), TICK_MS);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
-}
-
-/** The line under the field for each moment of a login. */
+/** The line under the field for each moment of a login; the field itself says what it wants. */
 export function hintFor(state: LoginState, session: Session): { hint: string; error: boolean } {
   switch (state.kind) {
     case "idle":
       return { hint: "", error: false };
+    case "opening":
+      return { hint: state.notice ?? "", error: false };
     case "prompt":
       if (state.wrong) return { hint: state.secret ? "Wrong password. Try again." : "That didn't work. Try again.", error: true };
-      return { hint: state.notice ?? (state.secret ? "Enter your password" : state.message), error: false };
+      return { hint: state.notice ?? "", error: false };
     case "checking":
       return { hint: "Checking…", error: false };
     case "started":
@@ -62,79 +52,48 @@ export function hintFor(state: LoginState, session: Session): { hint: string; er
   }
 }
 
-export function Greeter({ users, sessions, initialUser, initialSession, login, onPower, access }: GreeterProps): ReactNode {
+const personOf = ({ name, displayName, picture, uid }: User): Person => ({ key: name, name: displayName, picture, colour: uid - FIRST_UID });
+
+export function Greeter({ users, sessions, signIn, access, weather, battery, onPower }: GreeterProps): ReactNode {
   const now = useNow();
-  const choices = useAccess(access);
-  const state = useSyncExternalStore(login.subscribe, login.get);
-  const [user, setUser] = useState<User | null>(initialUser ?? users[0] ?? null);
-  const [session, setSession] = useState<Session>(initialSession);
-  const [value, setValue] = useState("");
-
-  // A new person starts a new login; a new session is only `choose`n, so `session` is not a dependency.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: see above
-  useEffect(() => {
-    if (user) login.begin(user, session);
-  }, [user, login]);
-
   const display = useDisplay();
-  const people: Person[] = users.map((each) => ({ key: each.name, name: each.displayName, picture: each.picture }));
-  const { hint, error } = user ? hintFor(state, session) : { hint: "No one can log in on this computer.", error: true };
-  const nextSession = (): void => {
-    const next = sessions[(sessions.indexOf(session) + 1) % sessions.length] ?? session;
-    setSession(next);
-    login.choose(next);
-  };
+  const choices = useStore(access);
+  const { step, user, session, value, login } = useStore(signIn);
+  const cards = cardsOf(useStore(weather), useStore(battery), now.getTime());
+  const { hint, error } = user ? hintFor(login, session) : NO_ONE;
   return (
     <LoginScreen
+      step={step}
       day={formatDay(now)}
       time={formatTime(now)}
       display={display}
-      name={user?.displayName ?? "Dashi"}
-      picture={user?.picture}
+      cards={cards}
+      people={users.map(personOf)}
+      chosen={user?.name ?? null}
+      onChoose={signIn.choose}
       value={value}
-      onChangeText={setValue}
-      onSubmit={() => {
-        if (!user) return;
-        if (state.kind === "error") return login.begin(user, session);
-        if (state.kind !== "prompt") return;
-        login.answer(value);
-        setValue("");
-      }}
-      placeholder={state.kind === "prompt" ? state.message : "Password"}
-      secure={state.kind !== "prompt" || state.secret}
+      onChangeText={signIn.type}
+      onSubmit={signIn.submit}
+      placeholder={login.kind === "prompt" ? login.message : "Password"}
+      secure={login.kind !== "prompt" || login.secret}
+      checking={login.kind === "checking" || login.kind === "started"}
       hint={hint}
       error={error}
-      below={
-        sessions.length > 1 ? (
-          <LoginChip testID="greeter-session" label={session.name} accessibilityLabel={`Session: ${session.name}`} onPress={nextSession} />
-        ) : undefined
-      }
-      people={people}
-      chosen={user?.name ?? null}
-      onChoose={(key) => {
-        const chosen = users.find((each) => each.name === key);
-        if (!chosen || chosen.name === user?.name) return;
-        setValue("");
-        setUser(chosen);
-      }}
+      {...(sessions.length > 1 ? { session: { name: session.name, onNext: signIn.nextSession } } : {})}
+      onWake={signIn.wake}
+      onBack={signIn.back}
+      onKey={signIn.key}
       onPower={onPower}
-      {...(access && choices ? { access: { choices, onChange: access.change, switches: LOGIN_SWITCHES }, solid: choices.reduceTransparency } : {})}
+      access={{ choices, onChange: access.change }}
+      solid={choices.reduceTransparency}
+      still={choices.reduceMotion}
     />
   );
 }
 
-/** A store nothing changes: the hook's stand-in without a bead. */
-const NO_ACCESS = new LoginAccess();
-
-/** The bead's choices, or none without a bead. */
-function useAccess(access: LoginAccess | undefined) {
-  const choices = useLoginAccess(access ?? NO_ACCESS);
-  return access ? choices : null;
-}
-
-/** What the screens without the login form show: the sheet and the clock (LK-3, MS-6). */
-export function Backdrop(): ReactNode {
-  const now = useNow();
-  const display = useDisplay();
-  return <LoginBackdrop day={formatDay(now)} time={formatTime(now)} display={display} testID="greeter-backdrop" />;
+/** What every other screen shows: the wallpaper, frosted with the one that asks (LK-3, MS-6). */
+export function Backdrop({ signIn, access }: Pick<GreeterProps, "signIn" | "access">): ReactNode {
+  const { step } = useStore(signIn);
+  const { reduceTransparency } = useStore(access);
+  return <LoginBackdrop frosted={step === "sign-in"} solid={reduceTransparency} onWake={signIn.wake} testID="greeter-backdrop" />;
 }

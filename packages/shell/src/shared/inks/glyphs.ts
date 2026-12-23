@@ -3,20 +3,16 @@
  * strokes, round caps), each a whole `<svg>` for Metal's `Svg`, which draws
  * it as a mask in one colour. The glyph carries a category wherever colour
  * alone would have to (the Rundown, the bar's capsules, Glance).
+ * The sky's and the laptop are the kit's (`sky.ts`), which the login screen draws too.
  */
 
+import { inkGlyph, LAPTOP_PATH, SKY_PATHS } from "@dashios/ui";
+
 const PATHS = {
-  sun: '<circle cx="8" cy="8" r="3.2"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1"/>',
-  cloud: '<path d="M4.6 12.5h6.9a2.9 2.9 0 0 0 .3-5.8 4 4 0 0 0-7.6 1A2.4 2.4 0 0 0 4.6 12.5z"/>',
-  partly:
-    '<path d="M6.2 3.6a2.6 2.6 0 0 1 3.9 1.6M4 2.4l.6.7M7.6 1v1M1.6 5.3h1"/><path d="M5.2 13.5h6.2a2.6 2.6 0 0 0 .3-5.2 3.6 3.6 0 0 0-6.8.9 2.2 2.2 0 0 0 .3 4.3z"/>',
-  rain: '<path d="M4.6 9.8h6.9a2.6 2.6 0 0 0 .3-5.2 4 4 0 0 0-7.6 1A2.2 2.2 0 0 0 4.6 9.8z"/><path d="M5.5 12l-.7 1.8M8.3 12l-.7 1.8M11.1 12l-.7 1.8"/>',
-  snow: '<path d="M4.6 9.8h6.9a2.6 2.6 0 0 0 .3-5.2 4 4 0 0 0-7.6 1A2.2 2.2 0 0 0 4.6 9.8z"/><path d="M5.5 12.6h.01M8.3 13.4h.01M11.1 12.6h.01" stroke-width="2"/>',
-  storm: '<path d="M4.6 9.3h6.9a2.6 2.6 0 0 0 .3-5.2 4 4 0 0 0-7.6 1A2.2 2.2 0 0 0 4.6 9.3z"/><path d="M8.6 10.2 7 12.6h2.2l-1.4 2.2"/>',
-  fog: '<path d="M2.5 6.5h11M3.5 9.5h9M2.5 12.5h11"/>',
+  ...SKY_PATHS,
+  laptop: LAPTOP_PATH,
   moon: '<path d="M12.8 10.2A5.4 5.4 0 0 1 5.8 3.2a5.4 5.4 0 1 0 7 7z"/>',
   bolt: '<path d="M9 1.5 3.8 9h4l-1 5.5L12.2 7h-4z"/>',
-  laptop: '<rect x="3" y="3.5" width="10" height="7" rx="1.2"/><path d="M1.5 12.5h13"/>',
   battery:
     '<rect x="1.5" y="5" width="11.5" height="6" rx="1.6"/><path d="M14.4 7.2v1.6"/><rect x="3.2" y="6.7" width="7.6" height="2.6" rx=".5" fill="#000" stroke="none"/>',
   play: '<path d="M5 3.2v9.6L12.6 8z" fill="#000"/>',
@@ -54,7 +50,7 @@ const cache = new Map<GlyphName, string>();
 export function glyph(name: GlyphName): string {
   const hit = cache.get(name);
   if (hit) return hit;
-  const markup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${PATHS[name]}</svg>`;
+  const markup = inkGlyph(PATHS[name]);
   cache.set(name, markup);
   return markup;
 }

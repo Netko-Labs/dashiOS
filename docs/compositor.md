@@ -482,7 +482,8 @@ Each milestone ends with the shell running on it in the VM.
   write that part.
 - **The greeter** (`packages/greeter`, `@dashi/greeter`) is TypeScript drawn by
   Metal: it talks to greetd's IPC (`$GREETD_SOCK`) and draws `@dashios/ui`'s
-  `LoginScreen`, the same component as the lock screen. Done; it runs on
-  0.1.0's dashi-comp.
+  `LoginScreen`, two steps built from the lock screen's parts (decisions.md
+  D1832), on one screen, with the wallpaper alone on the others. It sends
+  `glass-style` as the shell does, so its sheet is frosted.
 - **dashi-comp in greeter mode** (`dashi-comp --greeter`) shows it with less:
   no Xwayland, no wlr-foreign-toplevel, no screencopy, no data-control.

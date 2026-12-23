@@ -4,13 +4,13 @@
  * agent works for the person, so it is told what the area shows them.
  */
 
+import { skyOf } from "@dashios/ui";
 import { countdownText } from "../tally/index.ts";
 import { widgetInfo } from "./catalog.ts";
 import type { WidgetHub } from "./hub.ts";
 import { clockText } from "./lib/data.ts";
 import { positionAt } from "./lib/sources/media.ts";
 import { timeLeft } from "./lib/sources/timer.ts";
-import { weatherLook } from "./lib/sources/weather.ts";
 import type { Placement } from "./types.ts";
 
 export interface WidgetFacts {
@@ -29,7 +29,7 @@ function says(hub: WidgetHub, placement: Placement, now: number): string {
       if (state.status === "loading") return "looking";
       if (state.status === "down") return "Weather isn't answering";
       const { now: w } = state;
-      return `${w.place}: ${w.temperature}°, ${weatherLook(w.code).words.toLowerCase()}, high ${w.high}°, low ${w.low}°${w.rainFrom ? `, rain from ${clockText(w.rainFrom, true)}` : ""}${state.status === "stale" ? " (stale)" : ""}`;
+      return `${w.place}: ${w.temperature}°, ${skyOf(w.code).words.toLowerCase()}, high ${w.high}°, low ${w.low}°${w.rainFrom ? `, rain from ${clockText(w.rainFrom, true)}` : ""}${state.status === "stale" ? " (stale)" : ""}`;
     }
     case "battery": {
       const battery = hub.system?.getSnapshot().battery;

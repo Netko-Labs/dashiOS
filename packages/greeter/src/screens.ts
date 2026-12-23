@@ -1,14 +1,15 @@
 /**
  * The screens, from dashi-comp's IPC ($DASHI_COMP_SOCKET, which the
- * compositor gives its session client): which there are, and which is the
- * main one (where the login form goes; the others show a backdrop). Follows
+ * compositor gives its session client): which there are, and which one the
+ * login form goes on (the others show a backdrop). Follows
  * screens plugged in or out while the login screen shows. Each screen gets
  * the scale its density wants (`defaultScale`, as the desktop picks it), so a
- * HiDPI panel's login screen isn't tiny.
+ * HiDPI panel's login screen isn't tiny. The wallpaper and how glass is drawn
+ * go the same way: nobody else tells this compositor.
  */
 
 import { isRecord } from "@dashios/schema";
-import { defaultScale } from "@dashios/ui";
+import { defaultScale, type GlassStyle, isBuiltIn } from "@dashios/ui";
 import { loginWallpaper } from "./wallpaper.ts";
 
 export interface Screen {
@@ -48,25 +49,43 @@ export function scalesToSet(answer: unknown): { name: string; scale: number }[] 
   });
 }
 
-/** Where the login form goes: the main screen, else the first. */
+/**
+ * Where the login form goes (MS-6, decisions.md D1832): a connected screen before the computer's own panel, since that
+ * is the one looked at; of several, the main one, else the first.
+ */
 export function mainScreen(screens: readonly Screen[]): string | undefined {
-  return (screens.find((screen) => screen.primary) ?? screens[0])?.name;
+  const connected = screens.filter((screen) => !isBuiltIn(screen.name));
+  const from = connected.length > 0 ? connected : screens;
+  return (from.find((screen) => screen.primary) ?? from[0])?.name;
+}
+
+export interface ScreenWatch {
+  /** Say again how glass is drawn. */
+  glass(style: GlassStyle): void;
+  stop(): void;
+}
+
+export interface ScreenWatchOptions {
+  onScreens: (screens: Screen[]) => void;
+  glass: GlassStyle;
+  path?: string | undefined;
+  wallpaper?: { path: string; mode: "fill" } | null;
 }
 
 /**
- * Calls `onScreens` with the screens now and whenever they change; resolves to
- * a stop function. Without the socket (an older compositor, a test) it never calls.
- * The login screen's wallpaper (wallpaper.ts) goes with the first requests.
+ * Calls `onScreens` with the screens now and whenever they change. Without the
+ * socket (an older compositor, a test) it never calls.
  */
-export async function watchScreens(
-  onScreens: (screens: Screen[]) => void,
+export async function watchScreens({
+  onScreens,
+  glass,
   path = process.env.DASHI_COMP_SOCKET,
-  wallpaper: { path: string; mode: "fill" } | null = loginWallpaper(),
-): Promise<() => void> {
-  if (!path) return () => {};
+  wallpaper = loginWallpaper(),
+}: ScreenWatchOptions): Promise<ScreenWatch> {
+  if (!path) return { glass: () => {}, stop: () => {} };
   let buffered = "";
   let next = 1;
-  const ask = (method: string, params: Record<string, unknown> = {}): string => `${JSON.stringify({ id: next++, method, params })}\n`;
+  const ask = (method: string, params: object = {}): string => `${JSON.stringify({ id: next++, method, params })}\n`;
   const socket = await Bun.connect({
     unix: path,
     socket: {
@@ -75,16 +94,11 @@ export async function watchScreens(
         const lines = buffered.split("\n");
         buffered = lines.pop() ?? "";
         for (const line of lines) {
-          let frame: unknown;
-          try {
-            frame = JSON.parse(line);
-          } catch {
-            continue;
-          }
-          if (!isRecord(frame)) continue;
+          const frame = parseFrame(line);
+          if (!frame) continue;
           const { result, event } = frame;
           if (event === "outputs-changed") socket.write(ask("outputs"));
-          else if (result !== undefined && isRecord(result) && "outputs" in result) {
+          else if (isRecord(result) && "outputs" in result) {
             // A new scale changes the outputs, and the screens are read again then.
             for (const change of scalesToSet(result)) socket.write(ask("output", change));
             onScreens(parseScreens(result));
@@ -93,6 +107,16 @@ export async function watchScreens(
       },
     },
   });
-  socket.write(ask("subscribe") + ask("outputs") + (wallpaper ? ask("wallpaper", wallpaper) : ""));
-  return () => socket.end();
+  socket.write(ask("glass-style", glass) + ask("subscribe") + ask("outputs") + (wallpaper ? ask("wallpaper", wallpaper) : ""));
+  return { glass: (style) => void socket.write(ask("glass-style", style)), stop: () => void socket.end() };
+}
+
+/** One line of the compositor's, or null for one that isn't a message. */
+function parseFrame(line: string): Record<string, unknown> | null {
+  try {
+    const frame: unknown = JSON.parse(line);
+    return isRecord(frame) ? frame : null;
+  } catch {
+    return null;
+  }
 }
