@@ -7,6 +7,7 @@ import { expect, test } from "bun:test";
 import { render } from "@mirinjs/metal";
 import { type AccessChoices, LoginScreen, nextTextSize } from "../src/sign-in/index.ts";
 import { fakeHost, layOut } from "./host.ts";
+import { loginProps } from "./support/login.ts";
 import { settle } from "./support/time.ts";
 
 const CHOICES: AccessChoices = { textSize: 1, increaseContrast: false, reduceTransparency: false, reduceMotion: false };
@@ -15,16 +16,11 @@ function screen(changes: Partial<AccessChoices>[], switches?: readonly ("increas
   const host = fakeHost();
   const root = render(
     <LoginScreen
-      day="Tuesday, December 1"
-      time="9:41"
-      display={false}
-      name="Alex Kim"
-      value="hunter2"
-      onChangeText={() => {}}
-      onSubmit={() => {}}
-      hint=""
-      onPower={() => {}}
-      access={{ choices: CHOICES, onChange: (change) => changes.push(change), ...(switches ? { switches } : {}) }}
+      {...loginProps({
+        value: "hunter2",
+        onPower: () => {},
+        access: { choices: CHOICES, onChange: (change) => changes.push(change), ...(switches ? { switches } : {}) },
+      })}
     />,
     host.transport,
   );

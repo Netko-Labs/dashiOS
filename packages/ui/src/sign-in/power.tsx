@@ -11,7 +11,8 @@ import { type ReactNode, useEffect, useState } from "react";
 import { Frosted } from "../frosted.tsx";
 import { RESTART, SHUT_DOWN, SLEEP } from "../glyphs.ts";
 import { MENU } from "../menu-place.ts";
-import { CLEAR, LOCK_SCREEN, type LoginColors, pill, SPACE, scaled, useTextSize, useType } from "../theme/index.ts";
+import { CLEAR, LOCK_SCREEN, type LoginColors, SPACE, scaled, useTextSize, useType } from "../theme/index.ts";
+import { type BeadSize, GlassBead } from "./bead.tsx";
 
 export type PowerAction = "sleep" | "restart" | "shutdown";
 
@@ -24,7 +25,7 @@ const ROWS: readonly { what: PowerAction; label: string; armed: string; glyph: s
   { what: "shutdown", label: "Shut Down…", armed: "Click again to Shut Down", glyph: SHUT_DOWN },
 ];
 
-const { bead, beadGlyph, menuWidth, beadGap } = LOCK_SCREEN.reach;
+const { menuWidth, beadGap } = LOCK_SCREEN.reach;
 
 /** Which row waits for its second press, and a press: Sleep goes at once, the others on their second. */
 function useArming(onPower: (what: PowerAction) => void): [PowerAction | null, (what: PowerAction) => void] {
@@ -47,10 +48,12 @@ export interface PowerBeadProps {
   colors: LoginColors;
   /** It may show: the rest of the reach arriving fades it in (LK-4). */
   opacity?: number;
+  /** The bead's size: the lock's by default, the login screen's its own (LK-13). */
+  size?: BeadSize | undefined;
 }
 
 /** The bead and, open, its menu over it; the host places it (bottom right, `beadInset` in). */
-export function PowerBead({ onPower, colors, opacity = 1 }: PowerBeadProps): ReactNode {
+export function PowerBead({ onPower, colors, opacity = 1, size }: PowerBeadProps): ReactNode {
   const [open, setOpen] = useState(false);
   const [armed, press] = useArming(onPower);
   return (
@@ -69,18 +72,7 @@ export function PowerBead({ onPower, colors, opacity = 1 }: PowerBeadProps): Rea
           ))}
         </Frosted>
       ) : null}
-      <Frosted
-        level="thin"
-        testID="login-power"
-        focusable
-        accessibilityRole="button"
-        accessibilityLabel="Power"
-        accessibilityState={{ expanded: open }}
-        onPress={() => setOpen(!open)}
-        style={{ width: bead, height: bead, borderRadius: pill(bead), alignItems: "center", justifyContent: "center" }}
-      >
-        <Svg markup={SHUT_DOWN} size={beadGlyph} color={colors.ink} />
-      </Frosted>
+      <GlassBead testID="login-power" glyph={SHUT_DOWN} label="Power" expanded={open} onPress={() => setOpen(!open)} colors={colors} size={size} />
     </View>
   );
 }

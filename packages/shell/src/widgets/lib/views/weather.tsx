@@ -1,12 +1,11 @@
 /** Weather (sapphire, CO-11): the temperature large; rain's hour; stale and down say so, the value then in the text. */
 
-import { SPACE } from "@dashios/ui";
+import { SPACE, skyOf } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { useWidgetEnv } from "../../env.tsx";
 import { Glyph, Grow, Head, Lab, Meta, Num, Title, Words } from "../../parts.tsx";
 import type { WidgetSize } from "../../types.ts";
 import { ago, clockText, useSource } from "../data.ts";
-import { weatherLook } from "../sources/weather.ts";
 import { WidgetHeading } from "./heading.tsx";
 import { Foothills, WeatherArt } from "./weather-art.tsx";
 
@@ -23,7 +22,7 @@ export function WeatherWidget({ size }: { size: WidgetSize }) {
     );
   const { now: w } = state;
   const stale = state.status === "stale";
-  const look = weatherLook(w.code);
+  const look = skyOf(w.code);
   const rain = w.rainFrom === null ? "No rain soon" : `Rain from ${clockText(w.rainFrom, hour24)}`;
   const range = `H ${w.high}° · L ${w.low}°`;
   if (size === "small")

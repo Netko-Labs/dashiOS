@@ -6,13 +6,14 @@
  * lock writes the person's settings, the login screen keeps them for itself.
  */
 
-import { Svg, Text, View } from "@mirinjs/metal";
+import { Text, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import { Frosted } from "../frosted.tsx";
 import { ACCESS } from "../glyphs.ts";
 import { MENU } from "../menu-place.ts";
 import { Switch } from "../switch.tsx";
-import { CLEAR, LOCK_SCREEN, type LoginColors, pill, SPACE, scaled, TEXT_SIZES, useTextSize, useType } from "../theme/index.ts";
+import { CLEAR, LOCK_SCREEN, type LoginColors, SPACE, scaled, TEXT_SIZES, useTextSize, useType } from "../theme/index.ts";
+import { type BeadSize, GlassBead } from "./bead.tsx";
 
 /** What the bead's rows hold. */
 export interface AccessChoices {
@@ -43,7 +44,7 @@ export function nextTextSize(size: number): number {
 /** The menu's width: room for "Reduce transparency" and a switch. */
 export const ACCESS_MENU = { width: 248, row: 32 } as const;
 
-const { bead, beadGlyph, beadGap } = LOCK_SCREEN.reach;
+const { beadGap } = LOCK_SCREEN.reach;
 
 export interface AccessBeadProps {
   choices: AccessChoices;
@@ -53,10 +54,12 @@ export interface AccessBeadProps {
   switches?: readonly AccessSwitch[];
   /** It may show: the rest of the reach arriving fades it in (LK-4). */
   opacity?: number;
+  /** The bead's size: the lock's by default, the login screen's its own (LK-13). */
+  size?: BeadSize | undefined;
 }
 
 /** The bead and, open, its menu over it; the host places it (bottom right, before power). */
-export function AccessBead({ choices, onChange, colors, switches, opacity = 1 }: AccessBeadProps): ReactNode {
+export function AccessBead({ choices, onChange, colors, switches, opacity = 1, size }: AccessBeadProps): ReactNode {
   const [open, setOpen] = useState(false);
   const shown = ACCESS_SWITCHES.filter((row) => switches?.includes(row.key) ?? true);
   const type = useType();
@@ -81,18 +84,7 @@ export function AccessBead({ choices, onChange, colors, switches, opacity = 1 }:
           ))}
         </Frosted>
       ) : null}
-      <Frosted
-        level="thin"
-        testID="login-access"
-        focusable
-        accessibilityRole="button"
-        accessibilityLabel="Accessibility"
-        accessibilityState={{ expanded: open }}
-        onPress={() => setOpen(!open)}
-        style={{ width: bead, height: bead, borderRadius: pill(bead), alignItems: "center", justifyContent: "center" }}
-      >
-        <Svg markup={ACCESS} size={beadGlyph} color={colors.ink} />
-      </Frosted>
+      <GlassBead testID="login-access" glyph={ACCESS} label="Accessibility" expanded={open} onPress={() => setOpen(!open)} colors={colors} size={size} />
     </View>
   );
 }

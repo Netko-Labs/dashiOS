@@ -205,11 +205,12 @@ export {
   LockCardFrame,
   type LockCardFrameProps,
   LoginBackdrop,
+  type LoginBackdropProps,
+  type LoginCard,
   LoginScreen,
   type LoginScreenProps,
+  type LoginStep,
   nextTextSize,
-  PeopleList,
-  type PeopleListProps,
   type Person,
   POWER_CONFIRM_MS,
   type PowerAction,
@@ -224,6 +225,7 @@ export {
   type SignInSheetProps,
   TEXT_SIZE_WORDS,
 } from "./sign-in/index.ts";
+export { inkGlyph, LAPTOP_PATH, SKY_PATHS, type SkyGlyph, skyOf } from "./sky.ts";
 export { Slider, type SliderProps } from "./slider.tsx";
 export { type Direction, fillLength, keyValues, knobLeft, levelAt, type SliderBox, stepLevel, UNIT_RANGE } from "./slider-math.ts";
 export { StepKeys, type StepKeysProps } from "./step-keys.tsx";

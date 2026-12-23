@@ -14,7 +14,6 @@ import { dirname, join } from "node:path";
 import { type Infer, lenientList, list, maybe, nullable, num, obj, str } from "@dashios/schema";
 import { hereZone, zoneCity } from "../../../shared/calendar/index.ts";
 import { writeTextAtomic } from "../../../shared/fs/index.ts";
-import type { GlyphName } from "../../../shared/inks/index.ts";
 import { Source } from "./source.ts";
 
 export const WEATHER_EVERY_MS = 30 * 60_000;
@@ -48,17 +47,6 @@ const FORECAST = obj(
   { strict: false },
 );
 const CACHE = obj({ place: str(), temperature: num(), code: num(), high: num(), low: num(), rainFrom: nullable(num()), at: num() });
-
-/** The glyph and word for a WMO weather code. */
-export function weatherLook(code: number): { glyph: GlyphName; words: string } {
-  if (code === 0) return { glyph: "sun", words: "Clear" };
-  if (code <= 2) return { glyph: "partly", words: "Partly cloudy" };
-  if (code === 3) return { glyph: "cloud", words: "Cloudy" };
-  if (code === 45 || code === 48) return { glyph: "fog", words: "Fog" };
-  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { glyph: "snow", words: "Snow" };
-  if (code >= 95) return { glyph: "storm", words: "Thunder" };
-  return { glyph: "rain", words: "Rain" };
-}
 
 /** The first hour from `now` in the next 12 with a 50 % chance of rain or more. */
 export function firstRain(times: readonly string[], chances: readonly (number | null)[], now: number): number | null {

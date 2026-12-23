@@ -35,16 +35,25 @@ export interface FaceBeadProps {
   colors: LoginColors;
   /** The host draws Inter Display (`displayFont`). */
   display: boolean;
+  /** A colour of their own behind the initials (`faceGround`, the login screen's) in place of glass. */
+  ground?: string;
   testID?: string;
 }
 
-export function FaceBead({ name, picture, size, colors, display, testID = "lock-face" }: FaceBeadProps): ReactNode {
+export function FaceBead({ name, picture, size, colors, display, ground, testID = "lock-face" }: FaceBeadProps): ReactNode {
   const round = { width: size, height: size, borderRadius: pill(size), alignItems: "center", justifyContent: "center" } as const;
-  const initials = (
+  const letters = (
+    <Text style={{ fontSize: size * INITIALS, fontWeight: WEIGHT.semibold, color: colors.ink, ...(display ? { fontFamily: "display" } : {}) }}>
+      {initialsOf(name)}
+    </Text>
+  );
+  const initials = ground ? (
+    <View testID={testID} style={{ ...round, backgroundColor: ground }}>
+      {letters}
+    </View>
+  ) : (
     <Frosted level="thin" testID={testID} style={round}>
-      <Text style={{ fontSize: size * INITIALS, fontWeight: WEIGHT.semibold, color: colors.ink, ...(display ? { fontFamily: "display" } : {}) }}>
-        {initialsOf(name)}
-      </Text>
+      {letters}
     </Frosted>
   );
   if (!picture) return initials;

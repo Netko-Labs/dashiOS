@@ -6,9 +6,13 @@
  * and hides it again (D1164): for a person who can't see the dots or isn't sure of the keys. It hides again
  * whenever the field goes (back to rest, signed in). Esc is the host's (back to rest). It only shows: what the
  * password means is the host's.
+ *
+ * `waiting` (the login screen, D1832) is the field with nothing typed and the keyboard still the window's: a text field
+ * keeps ← and → for its caret, and there they choose who signs in. It looks as it does with the keyboard, and the first
+ * character the host puts in `value` makes it a text field that has it.
  */
 
-import { Svg, TextInput, View } from "@mirinjs/metal";
+import { Svg, Text, TextInput, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
 import { ARROW_RIGHT, CHECK, EYE, EYE_OFF } from "../glyphs.ts";
 import { CLEAR, LOCK_SCREEN, type LoginColors, pill, SPACE, TYPE, useIncreaseContrast, useType } from "../theme/index.ts";
@@ -31,24 +35,64 @@ export interface SignInFieldProps {
   autoFocus?: boolean;
   /** Its width while it grows in (LK-4: from 96 %); the field's own otherwise. */
   width?: number;
+  /** Nothing typed yet, and the keyboard is the window's: it only looks like a field. */
+  waiting?: boolean;
+  /** Its measures: the lock's by default, the login screen's its own (LK-13). */
+  size?: FieldSize;
+  /** What the go button does, for a screen reader. */
+  action?: string;
   testID?: string;
 }
 
-const { field, fieldRadius, go } = LOCK_SCREEN.reach;
+const { field, fieldRadius, go: lockGo } = LOCK_SCREEN.reach;
 
 /** The reveal: an eye `go` wide before the go button, its glyph the size of the field's secondary words. */
-export const REVEAL = { width: go, glyph: TYPE.body.size } as const;
+export const REVEAL = { width: lockGo, glyph: TYPE.body.size } as const;
+
+/** What the field is drawn with, in points. */
+export interface FieldSize {
+  height: number;
+  radius: number;
+  padding: number;
+  /** The typed words' size. */
+  words: number;
+  /** The go button's disc and its arrow; the eye is as wide as the disc. */
+  go: number;
+  arrow: number;
+  eye: number;
+}
+
+const LOCK_FIELD: Omit<FieldSize, "words"> = {
+  height: field.height,
+  radius: fieldRadius,
+  padding: SPACE.button,
+  go: lockGo,
+  arrow: TYPE.secondary.size,
+  eye: REVEAL.glyph,
+};
 
 export function SignInField(props: SignInFieldProps): ReactNode {
-  const { colors, wrong, width = field.width, testID = "login-field" } = props;
+  const { colors, wrong, waiting = false, width = field.width, testID = "login-field" } = props;
   const ring = wrong ? colors.wrong : colors.focusRing;
   const [shown, setShown] = useState(false);
-  const inset = (field.height - go) / 2;
   const type = useType();
+  const size = props.size ?? { ...LOCK_FIELD, words: type.body.size };
+  const inset = (size.height - size.go) / 2;
   // Increase contrast (D1162): the field's edge in the sub, which holds 3:1 and more on the sheet.
   const edge = useIncreaseContrast() ? colors.muted : colors.edge;
+  const box = { flex: 1, height: size.height, paddingLeft: size.padding, borderRadius: size.radius, backgroundColor: colors.field } as const;
+  if (waiting) {
+    return (
+      <View style={{ width, height: size.height, flexDirection: "row", alignItems: "center" }}>
+        <View testID={testID} accessibilityLabel={props.placeholder} style={{ ...box, borderWidth: 1, borderColor: ring, justifyContent: "center" }}>
+          <Text style={{ fontSize: size.words, color: colors.muted }}>{props.placeholder}</Text>
+        </View>
+        <GoButton {...props} size={size} inset={inset} />
+      </View>
+    );
+  }
   return (
-    <View style={{ width, height: field.height, flexDirection: "row", alignItems: "center" }}>
+    <View style={{ width, height: size.height, flexDirection: "row", alignItems: "center" }}>
       <TextInput
         testID={testID}
         value={props.value}
@@ -62,60 +106,69 @@ export function SignInField(props: SignInFieldProps): ReactNode {
           if (key === "Escape") props.onEscape?.();
         }}
         style={{
-          flex: 1,
-          height: field.height,
-          paddingLeft: SPACE.button,
-          paddingRight: go + (props.secure ? REVEAL.width : 0) + SPACE.s,
-          borderRadius: fieldRadius,
-          backgroundColor: colors.field,
+          ...box,
+          paddingRight: size.go * (props.secure ? 2 : 1) + SPACE.s,
           borderColor: wrong ? colors.wrong : edge,
           focusBorderColor: ring,
-          fontSize: type.body.size,
+          fontSize: size.words,
           color: colors.ink,
           placeholderColor: colors.muted,
         }}
       />
-      {props.secure ? (
-        <View
-          testID="login-reveal"
-          focusable
-          accessibilityRole="button"
-          accessibilityLabel={shown ? "Hide password" : "Show password"}
-          accessibilityState={{ checked: shown }}
-          onPress={() => setShown(!shown)}
-          style={{
-            position: "absolute",
-            right: inset + go,
-            width: REVEAL.width,
-            height: go,
-            borderRadius: pill(go),
-            alignItems: "center",
-            justifyContent: "center",
-            focusRingColor: colors.focusRing,
-          }}
-        >
-          <Svg markup={shown ? EYE_OFF : EYE} size={REVEAL.glyph} color={colors.muted} />
-        </View>
-      ) : null}
-      <View
-        testID="login-go"
-        accessibilityRole="button"
-        accessibilityLabel={props.checking ? "Checking" : "Unlock"}
-        onPress={props.onSubmit}
-        style={{
-          position: "absolute",
-          right: inset,
-          width: go,
-          height: go,
-          borderRadius: pill(go),
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: colors.ink,
-          borderColor: CLEAR,
-        }}
-      >
-        <Svg markup={props.checking ? CHECK : ARROW_RIGHT} size={TYPE.secondary.size} color={colors.onInk} />
-      </View>
+      {props.secure ? <Reveal shown={shown} onPress={() => setShown(!shown)} colors={colors} size={size} inset={inset} /> : null}
+      <GoButton {...props} size={size} inset={inset} />
+    </View>
+  );
+}
+
+/** The eye before the go button. */
+function Reveal({ shown, onPress, colors, size, inset }: { shown: boolean; onPress: () => void; colors: LoginColors; size: FieldSize; inset: number }) {
+  return (
+    <View
+      testID="login-reveal"
+      focusable
+      accessibilityRole="button"
+      accessibilityLabel={shown ? "Hide password" : "Show password"}
+      accessibilityState={{ checked: shown }}
+      onPress={onPress}
+      style={{
+        position: "absolute",
+        right: inset + size.go,
+        width: size.go,
+        height: size.go,
+        borderRadius: pill(size.go),
+        alignItems: "center",
+        justifyContent: "center",
+        focusRingColor: colors.focusRing,
+      }}
+    >
+      <Svg markup={shown ? EYE_OFF : EYE} size={size.eye} color={colors.muted} />
+    </View>
+  );
+}
+
+type GoButtonProps = Pick<SignInFieldProps, "onSubmit" | "colors" | "checking" | "action"> & { size: FieldSize; inset: number };
+
+function GoButton({ onSubmit, colors, checking, action = "Unlock", size, inset }: GoButtonProps) {
+  return (
+    <View
+      testID="login-go"
+      accessibilityRole="button"
+      accessibilityLabel={checking ? "Checking" : action}
+      onPress={onSubmit}
+      style={{
+        position: "absolute",
+        right: inset,
+        width: size.go,
+        height: size.go,
+        borderRadius: pill(size.go),
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: colors.ink,
+        borderColor: CLEAR,
+      }}
+    >
+      <Svg markup={checking ? CHECK : ARROW_RIGHT} size={size.arrow} color={colors.onInk} />
     </View>
   );
 }

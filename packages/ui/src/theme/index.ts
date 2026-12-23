@@ -40,8 +40,10 @@ export {
 } from "./colors.ts";
 export { contrastRatio, parseHex } from "./contrast.ts";
 export { type ControlPalette, contrastControls, controlPalette, DARK_CONTROLS, LIGHT_CONTROLS } from "./controls.ts";
+export { FACE_COLOURS, FACE_TONE, faceGround } from "./faces.ts";
 export { FLOOR_RATIO, type Floor, type FloorNeed, floorFor, PLAIN_NEED } from "./floor.ts";
 export { GLASS, type GlassLevel, type GlassMaterial, type GlassTone } from "./glass.ts";
+export { CONTRAST_HAIRLINE, type GlassInputs, type GlassMode, type GlassStyle, glassMode, glassStyle, hairlineOf, type NamedNeeds } from "./glass-style.ts";
 export { GNOME_ACCENT, GTK_DARK, GTK_LIGHT, type GtkNamedColors, type GtkStatusColors, WINDOW_LIGHTS, type WindowLights } from "./gtk.ts";
 export {
   ICON_NEUTRALS,
@@ -55,6 +57,7 @@ export {
 } from "./icon-palette.ts";
 export { deepen, deltaE, hexToOklch, maxChroma, type Oklch, oklchToHex } from "./lib/oklch.ts";
 export { LOCK_SCREEN } from "./lock.ts";
+export { LOGIN_SCREEN, type PickerPlace } from "./login.ts";
 export {
   BREATH,
   CARET,
