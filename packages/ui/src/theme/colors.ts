@@ -49,8 +49,8 @@ export const CAPTURE_AREA = { outside: "#00000059", edge: "#ffffffd9", labelGrou
  * colour by day and white by night, never coloured; the line in sub; the field a wash of white (`GLASS.fill`)
  * with the glass edge, its ring lavender while it has the keyboard and red's ink when the password was
  * wrong; the go button a disc of the words' colour under white by day and black by night; a bead's and a
- * held button's washes; `ground`, the sheet where no glass is drawn (the login screen's compositor draws
- * none): the wallpaper under milk or black.
+ * held button's washes; `ground`, the sheet where no glass is drawn (a nested compositor, a host
+ * without glass): the wallpaper under milk or black.
  */
 export interface LoginColors {
   ground: string;
