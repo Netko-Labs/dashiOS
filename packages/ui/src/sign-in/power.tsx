@@ -2,17 +2,16 @@
  * Power, tucked away (LK-4, lock2's `power.png`; decisions.md D985): a `bead` of glass at the bottom right that
  * opens Sleep, Restart… and Shut Down… over it. The last two ask first: the row says "Click again to
  * Restart" and only a second press within `CONFIRM_MS` does it, so a stray click can't turn the machine off.
- * The rows are a menu's (a glyph, the words, the pointer's wash); Esc and a press elsewhere close it. Where
+ * The rows are a menu's (a glyph, the words, the pointer's wash); the bead closes it again. Where
  * power goes is the host's.
  */
 
 import { Svg, Text, View } from "@mirinjs/metal";
 import { type ReactNode, useEffect, useState } from "react";
-import { Frosted } from "../frosted.tsx";
 import { RESTART, SHUT_DOWN, SLEEP } from "../glyphs.ts";
 import { MENU } from "../menu-place.ts";
 import { CLEAR, LOCK_SCREEN, type LoginColors, SPACE, scaled, useTextSize, useType } from "../theme/index.ts";
-import { type BeadSize, GlassBead } from "./bead.tsx";
+import { type BeadMenu, type BeadSize, MenuBead } from "./bead.tsx";
 
 export type PowerAction = "sleep" | "restart" | "shutdown";
 
@@ -25,7 +24,7 @@ const ROWS: readonly { what: PowerAction; label: string; armed: string; glyph: s
   { what: "shutdown", label: "Shut Down…", armed: "Click again to Shut Down", glyph: SHUT_DOWN },
 ];
 
-const { menuWidth, beadGap } = LOCK_SCREEN.reach;
+const { menuWidth } = LOCK_SCREEN.reach;
 
 /** Which row waits for its second press, and a press: Sleep goes at once, the others on their second. */
 function useArming(onPower: (what: PowerAction) => void): [PowerAction | null, (what: PowerAction) => void] {
@@ -50,30 +49,38 @@ export interface PowerBeadProps {
   opacity?: number;
   /** The bead's size: the lock's by default, the login screen's its own (LK-13). */
   size?: BeadSize | undefined;
+  /** Opened and closed by the host, and floating over the bead; its own by default. */
+  menu?: BeadMenu;
 }
 
 /** The bead and, open, its menu over it; the host places it (bottom right, `beadInset` in). */
-export function PowerBead({ onPower, colors, opacity = 1, size }: PowerBeadProps): ReactNode {
-  const [open, setOpen] = useState(false);
+export function PowerBead({ onPower, colors, opacity = 1, size, menu }: PowerBeadProps): ReactNode {
+  const [isOpen, setOpen] = useState(false);
   const [armed, press] = useArming(onPower);
   return (
-    <View style={{ flexDirection: "column", alignItems: "flex-end", gap: beadGap, opacity }}>
-      {open ? (
-        <Frosted level="regular" testID="login-power-menu" style={{ width: menuWidth, padding: MENU.padding, borderRadius: MENU.radius }}>
-          {ROWS.map((row) => (
-            <PowerRow
-              key={row.what}
-              label={armed === row.what ? row.armed : row.label}
-              glyph={row.glyph}
-              colors={colors}
-              onPress={() => press(row.what)}
-              testID={`login-${row.what}`}
-            />
-          ))}
-        </Frosted>
-      ) : null}
-      <GlassBead testID="login-power" glyph={SHUT_DOWN} label="Power" expanded={open} onPress={() => setOpen(!open)} colors={colors} size={size} />
-    </View>
+    <MenuBead
+      testID="login-power"
+      glyph={SHUT_DOWN}
+      label="Power"
+      colors={colors}
+      size={size}
+      menu={menu ?? { isOpen, onToggle: () => setOpen(!isOpen) }}
+      floats={menu !== undefined}
+      menuID="login-power-menu"
+      width={menuWidth}
+      opacity={opacity}
+    >
+      {ROWS.map((row) => (
+        <PowerRow
+          key={row.what}
+          label={armed === row.what ? row.armed : row.label}
+          glyph={row.glyph}
+          colors={colors}
+          onPress={() => press(row.what)}
+          testID={`login-${row.what}`}
+        />
+      ))}
+    </MenuBead>
   );
 }
 

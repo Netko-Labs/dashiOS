@@ -10,7 +10,7 @@ import { type ReactNode, useState } from "react";
 import { Appearance, LOGIN_SCREEN, loginColors, useTextSize } from "../theme/index.ts";
 import { useGlide } from "./lib/glide.ts";
 import { loginUnit } from "./lib/unit.ts";
-import { LoginAsk } from "./login-ask.tsx";
+import { LoginAsk, type LoginMenu } from "./login-ask.tsx";
 import { LoginRest } from "./login-rest.tsx";
 import { SignInSheet } from "./sheet.tsx";
 import type { LoginBackdropProps, LoginScreenProps } from "./types.ts";
@@ -29,6 +29,13 @@ export function LoginScreen(props: LoginScreenProps): ReactNode {
   const asked = useGlide({ target: isResting ? 0 : 1, id: props.step, between: mix, ms: LOGIN_SCREEN.motion.stepMs, still: props.still ?? false });
   const textSize = useTextSize();
   const unit = screen ? loginUnit(screen, textSize) : null;
+  const [menu, setMenu] = useState<LoginMenu | null>(null);
+  /** Esc closes an open menu first; going back closes it too. */
+  const back = (): void => {
+    setMenu(null);
+    props.onBack();
+  };
+  const escape = menu ? () => setMenu(null) : back;
   // The rest is gone halfway through, before what comes over it can be read.
   const rest = Math.max(0, 1 - 2 * asked);
   return (
@@ -36,7 +43,7 @@ export function LoginScreen(props: LoginScreenProps): ReactNode {
       <View
         testID="login-screen"
         onLayout={(bounds) => setScreen({ width: bounds.width, height: bounds.height })}
-        onWindowKeyDown={props.onKey}
+        onWindowKeyDown={(key) => (menu && key.key === "escape" ? escape() : props.onKey(key))}
         {...(isResting ? { onPress: props.onWake, accessibilityLabel: `${props.time}, ${props.day}. Press any key to log in.` } : {})}
         style={{ flex: 1 }}
       >
@@ -44,7 +51,9 @@ export function LoginScreen(props: LoginScreenProps): ReactNode {
           {unit && rest > 0 ? (
             <LoginRest day={props.day} time={props.time} display={props.display} cards={props.cards} colors={colors} unit={unit} opacity={rest} />
           ) : null}
-          {unit && screen && !isResting ? <LoginAsk {...props} colors={colors} unit={unit} screen={screen} opacity={asked} /> : null}
+          {unit && screen && !isResting ? (
+            <LoginAsk {...props} colors={colors} unit={unit} screen={screen} opacity={asked} menu={menu} onMenu={setMenu} onBack={back} onEscape={escape} />
+          ) : null}
         </SignInSheet>
       </View>
     </Appearance>

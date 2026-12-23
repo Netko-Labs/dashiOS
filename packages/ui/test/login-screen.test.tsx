@@ -94,6 +94,46 @@ test("Tab goes from the field to its reveal, power, Back, then the people; power
   root.unmount();
 });
 
+test("one menu at a time, over its bead; a press elsewhere closes it, and Esc closes it before it goes back", async () => {
+  let back = 0;
+  const heard: string[] = [];
+  const { host, root, press } = await screen({
+    onPower: () => {},
+    access: { choices: { textSize: 1, increaseContrast: false, reduceTransparency: false, reduceMotion: false }, onChange: () => {} },
+    onBack: () => back++,
+    onKey: ({ key }) => heard.push(key),
+  });
+  const open = () => ["access", "power"].filter((menu) => root.nodeId(`login-${menu}-menu`) !== undefined);
+  await press("login-access");
+  expect(open()).toEqual(["access"]);
+  await press("login-power");
+  expect(open()).toEqual(["power"]);
+  await press("login-menu-away");
+  expect(open()).toEqual([]);
+  const escape = async (): Promise<void> => {
+    host.emit({
+      type: "windowkey",
+      nodeId: root.nodeId("login-screen") ?? "",
+      key: "escape",
+      ctrl: false,
+      alt: false,
+      shift: false,
+      meta: false,
+      repeat: false,
+    });
+    await settle();
+  };
+  await press("login-power");
+  await escape();
+  expect([open(), heard]).toEqual([[], []]);
+  await escape();
+  expect(heard).toEqual(["escape"]);
+  await press("login-power");
+  await press("login-back");
+  expect([open(), back]).toEqual([[], 1]);
+  root.unmount();
+});
+
 test("the one signing in is marked and isn't pressed; choosing another is the host's", async () => {
   const chosen: string[] = [];
   const { root, press, tree } = await screen({ onChoose: (key) => chosen.push(key) });

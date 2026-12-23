@@ -10,7 +10,7 @@ import { CHEVRON_LEFT } from "../glyphs.ts";
 import { LoginChip } from "../login-parts.tsx";
 import { LOGIN_SCREEN, type LoginColors, pill, WEIGHT } from "../theme/index.ts";
 import { AccessBead } from "./access.tsx";
-import { GlassBead } from "./bead.tsx";
+import { type BeadMenu, GlassBead } from "./bead.tsx";
 import { SignInField } from "./field.tsx";
 import type { LoginUnit } from "./lib/unit.ts";
 import { UserPicker } from "./picker.tsx";
@@ -19,11 +19,17 @@ import type { LoginScreenProps } from "./types.ts";
 
 const { signIn } = LOGIN_SCREEN;
 
+export type LoginMenu = "access" | "power";
+
 interface AskProps extends LoginScreenProps {
   colors: LoginColors;
   unit: LoginUnit;
   screen: { width: number; height: number };
   opacity: number;
+  /** Which bead's menu is open: one at a time. */
+  menu: LoginMenu | null;
+  onMenu: (menu: LoginMenu | null) => void;
+  onEscape: () => void;
 }
 
 /** The middle block's parts, from its top (it stands in the screen's middle). */
@@ -39,6 +45,13 @@ export function LoginAsk(props: AskProps): ReactNode {
     <View testID="login-ask" style={{ position: "absolute", left: 0, top: 0, width: screen.width, height: screen.height, opacity: props.opacity }}>
       <Corners {...props} />
       <Middle {...props} top={tops.field} />
+      {props.menu ? (
+        <View
+          testID="login-menu-away"
+          onPress={() => props.onMenu(null)}
+          style={{ position: "absolute", left: 0, top: 0, width: screen.width, height: screen.height }}
+        />
+      ) : null}
       <Beads {...props} />
       <UserPicker
         people={props.people}
@@ -84,7 +97,7 @@ function Middle({ colors, unit, top, ...props }: AskProps & { top: number }) {
         value={props.value}
         onChangeText={props.onChangeText}
         onSubmit={props.onSubmit}
-        onEscape={props.onBack}
+        onEscape={props.onEscape}
         colors={colors}
         placeholder={props.placeholder ?? "Password"}
         secure={props.secure ?? true}
@@ -132,15 +145,16 @@ function SessionChip({ name, onNext, colors, unit }: { name: string; onNext: () 
   );
 }
 
-function Beads({ colors, unit, access, onPower, onBack }: AskProps) {
-  const size = { bead: unit.at(signIn.bead), glyph: unit.at(signIn.beadGlyph) };
+function Beads({ colors, unit, access, onPower, onBack, menu, onMenu }: AskProps) {
+  const opened = (which: LoginMenu): BeadMenu => ({ isOpen: menu === which, onToggle: () => onMenu(menu === which ? null : which) });
+  const size = { bead: unit.at(signIn.bead), glyph: unit.at(signIn.beadGlyph), ground: colors.button };
   const side = unit.at(signIn.side);
   const bottom = unit.at(signIn.edge);
   return (
     <>
       <View style={{ position: "absolute", right: side, bottom, flexDirection: "row", alignItems: "flex-end", gap: unit.at(signIn.beadGap) }}>
-        {access ? <AccessBead choices={access.choices} onChange={access.onChange} colors={colors} size={size} /> : null}
-        {onPower ? <PowerBead onPower={onPower} colors={colors} size={size} /> : null}
+        {access ? <AccessBead choices={access.choices} onChange={access.onChange} colors={colors} size={size} menu={opened("access")} /> : null}
+        {onPower ? <PowerBead onPower={onPower} colors={colors} size={size} menu={opened("power")} /> : null}
       </View>
       <View style={{ position: "absolute", left: side, bottom }}>
         <GlassBead testID="login-back" glyph={CHEVRON_LEFT} label="Back" onPress={onBack} colors={colors} size={size} />

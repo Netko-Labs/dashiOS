@@ -2,18 +2,17 @@
  * Accessibility, before anyone signs in (LK-4, LK-5; decisions.md D985, D1164): a bead of glass at the bottom right,
  * beside power, that opens the switches a person may need to read the screen at all: Text size (a press steps it:
  * Default, Large, Larger, Largest), Increase contrast, Reduce transparency and Reduce motion, the same as Settings ›
- * Accessibility. The rows are a menu's; Esc and a press elsewhere close it. What a change does is the host's: the
+ * Accessibility. The rows are a menu's; the bead closes it again. What a change does is the host's: the
  * lock writes the person's settings, the login screen keeps them for itself.
  */
 
 import { Text, View } from "@mirinjs/metal";
 import { type ReactNode, useState } from "react";
-import { Frosted } from "../frosted.tsx";
 import { ACCESS } from "../glyphs.ts";
 import { MENU } from "../menu-place.ts";
 import { Switch } from "../switch.tsx";
-import { CLEAR, LOCK_SCREEN, type LoginColors, SPACE, scaled, TEXT_SIZES, useTextSize, useType } from "../theme/index.ts";
-import { type BeadSize, GlassBead } from "./bead.tsx";
+import { CLEAR, type LoginColors, SPACE, scaled, TEXT_SIZES, useTextSize, useType } from "../theme/index.ts";
+import { type BeadMenu, type BeadSize, MenuBead } from "./bead.tsx";
 
 /** What the bead's rows hold. */
 export interface AccessChoices {
@@ -44,8 +43,6 @@ export function nextTextSize(size: number): number {
 /** The menu's width: room for "Reduce transparency" and a switch. */
 export const ACCESS_MENU = { width: 248, row: 32 } as const;
 
-const { beadGap } = LOCK_SCREEN.reach;
-
 export interface AccessBeadProps {
   choices: AccessChoices;
   onChange: (change: Partial<AccessChoices>) => void;
@@ -54,35 +51,44 @@ export interface AccessBeadProps {
   opacity?: number;
   /** The bead's size: the lock's by default, the login screen's its own (LK-13). */
   size?: BeadSize | undefined;
+  /** Opened and closed by the host, and floating over the bead; its own by default. */
+  menu?: BeadMenu;
 }
 
 /** The bead and, open, its menu over it; the host places it (bottom right, before power). */
-export function AccessBead({ choices, onChange, colors, opacity = 1, size }: AccessBeadProps): ReactNode {
-  const [open, setOpen] = useState(false);
+export function AccessBead({ choices, onChange, colors, opacity = 1, size, menu }: AccessBeadProps): ReactNode {
+  const [isOpen, setOpen] = useState(false);
   const type = useType();
+  const textSize = useTextSize();
   const words = TEXT_SIZE_WORDS[(TEXT_SIZES as readonly number[]).indexOf(choices.textSize)] ?? TEXT_SIZE_WORDS[0];
   return (
-    <View style={{ flexDirection: "column", alignItems: "flex-end", gap: beadGap, opacity }}>
-      {open ? (
-        <Frosted level="regular" testID="login-access-menu" style={{ width: ACCESS_MENU.width, padding: MENU.padding, borderRadius: MENU.radius }}>
-          <AccessRow label="Text size" colors={colors} testID="login-access-text-size" onPress={() => onChange({ textSize: nextTextSize(choices.textSize) })}>
-            <Text style={{ fontSize: type.body.size, color: colors.muted }}>{words}</Text>
-          </AccessRow>
-          {ACCESS_SWITCHES.map((row) => (
-            <AccessRow
-              key={row.key}
-              label={row.label}
-              colors={colors}
-              testID={`login-access-${row.key}`}
-              onPress={() => onChange({ [row.key]: !choices[row.key] })}
-            >
-              <Switch testID={`login-access-${row.key}-switch`} on={choices[row.key]} focusable={false} label={row.label} />
-            </AccessRow>
-          ))}
-        </Frosted>
-      ) : null}
-      <GlassBead testID="login-access" glyph={ACCESS} label="Accessibility" expanded={open} onPress={() => setOpen(!open)} colors={colors} size={size} />
-    </View>
+    <MenuBead
+      testID="login-access"
+      glyph={ACCESS}
+      label="Accessibility"
+      colors={colors}
+      size={size}
+      menu={menu ?? { isOpen, onToggle: () => setOpen(!isOpen) }}
+      floats={menu !== undefined}
+      menuID="login-access-menu"
+      width={scaled(ACCESS_MENU.width, textSize)}
+      opacity={opacity}
+    >
+      <AccessRow label="Text size" colors={colors} testID="login-access-text-size" onPress={() => onChange({ textSize: nextTextSize(choices.textSize) })}>
+        <Text style={{ fontSize: type.body.size, color: colors.muted }}>{words}</Text>
+      </AccessRow>
+      {ACCESS_SWITCHES.map((row) => (
+        <AccessRow
+          key={row.key}
+          label={row.label}
+          colors={colors}
+          testID={`login-access-${row.key}`}
+          onPress={() => onChange({ [row.key]: !choices[row.key] })}
+        >
+          <Switch testID={`login-access-${row.key}-switch`} on={choices[row.key]} focusable={false} label={row.label} />
+        </AccessRow>
+      ))}
+    </MenuBead>
   );
 }
 
