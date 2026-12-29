@@ -5,6 +5,8 @@
 mod cli;
 mod ddc;
 mod fans;
+#[cfg(test)]
+mod fixture;
 mod knobs;
 mod machine;
 mod model;

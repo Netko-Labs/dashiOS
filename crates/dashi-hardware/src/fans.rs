@@ -194,11 +194,11 @@ pub(crate) fn validate(points: &[(u8, u8)], expected: usize) -> Result<(), Strin
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sysfs::testing::TempTree;
+    use crate::fixture::fixture;
 
     #[test]
     fn the_g14_has_two_fans_with_curves() {
-        let tree = TempTree::fixture("ga403wr");
+        let tree = fixture("ga403wr");
         let sysfs = Sysfs::fake(&tree.path);
         let fans = discover(&sysfs);
         let ids: Vec<&str> = fans.iter().map(|f| f.id.as_str()).collect();
@@ -212,7 +212,7 @@ mod tests {
 
     #[test]
     fn a_curve_is_checked_then_written_and_enabled() {
-        let tree = TempTree::fixture("ga403wr");
+        let tree = fixture("ga403wr");
         let sysfs = Sysfs::fake(&tree.path);
         let gpu = discover(&sysfs)
             .into_iter()

@@ -6,9 +6,9 @@ use super::describe::describe;
 use super::host::{core_count, kernel_lockdown};
 use super::optimizer::{CurveOptimizer, Unavailable};
 use super::smn::{SimSmu, Smn};
+use crate::fixture::fixture;
 use crate::model::Model;
 use crate::sysfs::Sysfs;
-use crate::sysfs::testing::TempTree;
 
 fn g14_model() -> Model {
     Model::parse(include_str!("../../../../data/models/GA403WR.json")).expect("parses")
@@ -20,7 +20,7 @@ fn sim() -> Box<dyn Smn> {
 
 #[test]
 fn available_on_the_simulated_g14_and_offsets_land() {
-    let tree = TempTree::fixture("ga403wr");
+    let tree = fixture("ga403wr");
     let sysfs = Sysfs::fake(&tree.path);
     let model = g14_model();
     let (mut co, cap) = CurveOptimizer::probe(&sysfs, Some(&model), sim()).unwrap();
@@ -33,7 +33,7 @@ fn available_on_the_simulated_g14_and_offsets_land() {
 
 #[test]
 fn lockdown_blocks_it() {
-    let tree = TempTree::fixture("ga403wr");
+    let tree = fixture("ga403wr");
     tree.file(
         "kernel/security/lockdown",
         "none [integrity] confidentiality",
@@ -46,7 +46,7 @@ fn lockdown_blocks_it() {
 
 #[test]
 fn a_failed_pci_round_trip_does_not_report_kernel_lockdown() {
-    let tree = TempTree::fixture("ga403wr");
+    let tree = fixture("ga403wr");
     let sysfs = Sysfs::fake(&tree.path);
     let mut smn = SimSmu::new();
     smn.writable = false;
@@ -56,7 +56,7 @@ fn a_failed_pci_round_trip_does_not_report_kernel_lockdown() {
 
 #[test]
 fn a_model_without_undervolt_is_not_in_the_database() {
-    let tree = TempTree::fixture("ga403wr");
+    let tree = fixture("ga403wr");
     let sysfs = Sysfs::fake(&tree.path);
     let model = Model::parse(r#"{"id":"X","name":"X","match":{"board_name":"GA403WR"}}"#).unwrap();
     assert_eq!(
@@ -67,7 +67,7 @@ fn a_model_without_undervolt_is_not_in_the_database() {
 
 #[test]
 fn describe_is_unavailable_without_a_model() {
-    let tree = TempTree::fixture("ga403wr");
+    let tree = fixture("ga403wr");
     let sysfs = Sysfs::fake(&tree.path);
     let value = describe(&sysfs, None, None, 0, &[]);
     assert_eq!(value["available"], json!(false));
@@ -76,7 +76,7 @@ fn describe_is_unavailable_without_a_model() {
 
 #[test]
 fn the_core_count_is_read_from_topology() {
-    let tree = TempTree::fixture("ga403wr");
+    let tree = fixture("ga403wr");
     let sysfs = Sysfs::fake(&tree.path);
     // The G14's HX 370 has 12 physical cores (24 threads).
     assert_eq!(core_count(&sysfs), 12);

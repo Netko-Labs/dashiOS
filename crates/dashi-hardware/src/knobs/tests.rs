@@ -3,12 +3,13 @@
 use serde_json::json;
 
 use super::*;
+use crate::fixture::fixture;
 use crate::model::Model;
 use crate::sysfs::Sysfs;
 use crate::sysfs::testing::TempTree;
 
 fn g14() -> (TempTree, Sysfs, Vec<Found>) {
-    let tree = TempTree::fixture("ga403wr");
+    let tree = fixture("ga403wr");
     let sysfs = Sysfs::fake(&tree.path);
     let model = Model::parse(include_str!("../../../../data/models/GA403WR.json")).expect("parses");
     let found = discover(&sysfs, Some(&model));
@@ -66,7 +67,7 @@ fn values_are_clamped_to_the_range_and_written() {
 
 #[test]
 fn the_model_narrows_a_range_but_never_widens_it() {
-    let tree = TempTree::fixture("ga403wr");
+    let tree = fixture("ga403wr");
     let sysfs = Sysfs::fake(&tree.path);
     let model = Model::parse(
         r#"{"id": "T", "name": "T", "match": {"board_name": "GA403WR"},

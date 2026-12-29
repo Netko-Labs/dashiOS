@@ -1,6 +1,7 @@
 //! What a `SetMany` needs of polkit, on the captured G14.
 
 use super::Machine;
+use crate::fixture::fixture;
 use crate::knobs::{Action, Knob, Value};
 use crate::sysfs::Sysfs;
 use crate::sysfs::testing::TempTree;
@@ -12,7 +13,7 @@ fn g14(tree: &TempTree) -> Machine {
 
 #[test]
 fn a_set_of_many_needs_the_strongest_action_any_knob_needs() {
-    let tree = TempTree::fixture("ga403wr");
+    let tree = fixture("ga403wr");
     let machine = g14(&tree);
     let epp = (Knob::Epp, Value::Str("performance".into()));
     let charge = (Knob::ChargeLimit, Value::U32(80));

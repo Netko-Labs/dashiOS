@@ -10,11 +10,11 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
-dashi-device-kit = { path = "../dashi-device-kit" }
+dashi-device-kit = { git = "https://github.com/Netko-Labs/dashi-devices", rev = "bde71fde7fb724cbe7b2e215448e9b4651211047" }
 libc = "0.2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 zbus = "5"
 
 [dev-dependencies]
-dashi-device-kit = { path = "../dashi-device-kit", features = ["testing"] }
+dashi-device-kit = { git = "https://github.com/Netko-Labs/dashi-devices", rev = "bde71fde7fb724cbe7b2e215448e9b4651211047", features = ["testing"] }

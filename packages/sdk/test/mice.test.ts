@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { isMouseAction, MICE, MOUSE_ACTIONS, parseMice, parseMouse } from "../src/mice.ts";
 import { consentLines, parsePermission, permissionTitle } from "../src/permissions.ts";
 
-/** `List()` for the fake 3S, as dashi-hardware's own test writes it (data/fixtures/mx-master-3s). */
-const LIST = readFileSync(join(import.meta.dir, "../../../data/fixtures/mx-master-3s/list.json"), "utf8");
+/** What a mouse service answers: dashi-logitech's `List()` for a recorded MX Master 3S. */
+const LIST = readFileSync(join(import.meta.dir, "fixtures/mice-list.json"), "utf8");
 
 test("hardware.mice is a permission, in words on the consent sheet", () => {
   const permission = parsePermission("hardware.mice");
