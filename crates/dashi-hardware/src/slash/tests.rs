@@ -8,6 +8,7 @@ use super::bar::{self, Bar};
 use super::device::Device;
 use super::settings::{Change, Input, Settings};
 use super::vectors::{START_UP, hex};
+use crate::fixture::fixture;
 use crate::model::Model;
 use crate::state::State;
 use crate::sysfs::Sysfs;
@@ -49,7 +50,7 @@ fn without_the_device_it_is_unavailable() {
 
 #[test]
 fn the_captured_g14_has_its_bar() {
-    let tree = TempTree::fixture("ga403wr");
+    let tree = fixture("ga403wr");
     let models = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/models");
     let machine = crate::machine::Machine::open(Sysfs::fake(&tree.path), &models);
     assert_eq!(machine.describe()["lighting"]["slash"], true);
@@ -186,7 +187,7 @@ fn a_change_sends_only_what_differs() {
 
 #[test]
 fn a_restore_sends_the_full_set() {
-    let tree = TempTree::fixture("ga403wr");
+    let tree = fixture("ga403wr");
     let sysfs = Sysfs::fake(&tree.path);
     let bar = Bar::from_model(Some(&Model::parse(G14).unwrap())).unwrap();
     let state = State::for_sysfs(&sysfs);

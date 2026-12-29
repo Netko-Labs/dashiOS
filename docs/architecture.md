@@ -186,7 +186,7 @@ systemd --user
   shell (`src/power/`, `src/graphics/`) and ASUS Control call it. Its
   contract is `docs/hardware.md`. Graphics switching is cardwire's own
   daemon (`dashi-graphics`), which the shell talks to directly.
-- **dashi-logitech** (`crates/dashi-logitech`) sets up Logitech mice over
+- **dashi-logitech** ([dashi-devices](https://github.com/Netko-Labs/dashi-devices), `logitech/`) sets up Logitech mice over
   HID++: a Rust system-bus service (`dev.dashi.Mice1`), D-Bus activated,
   root with no capability, in a package `dashi` recommends and doesn't
   require. The shell says who drives the mice and carries out their buttons
@@ -441,7 +441,7 @@ decisions.md D1520 to D1529.
 | `/etc/greetd/config.toml` | `spin/dashi-greeter/` |
 | `/usr/bin/dashi-comp` | `crates/dashi-comp` |
 | `/usr/libexec/dashi/dashi-hardware`, `/usr/share/dashi/models/` | `crates/dashi-hardware`, `data/models/` |
-| `/usr/libexec/dashi/dashi-logitech` | `crates/dashi-logitech` |
+| `/usr/libexec/dashi/dashi-logitech` | dashi-devices, `logitech/` |
 | `/usr/share/dashi/shell/` | `packages/shell` (with its `node_modules`, `@dashios/ui` included) |
 | `/usr/libexec/dashi/mirin-metal-host` | `../mirin/crates/mirin-metal` |
 | `/usr/libexec/dashi/bin/bun` | `dashi-bun` |

@@ -15917,6 +15917,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   `systemd-analyze security` against 1.4: no capability and one device class.
   dashi-hardware keeps its hidraw access, for the Slash bar.
 - **Undo** Move `mice/` back and serve it beside `Hardware1`.
+- **Moved by D1833** (2026-12-28): the crate is in dashi-devices.
 
 ### D1821. The two services share a small crate, not a library to build on
 
@@ -15928,6 +15929,7 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   driver interface designed from one example would be a guess.
 - **Cost** A change to it rebuilds both services.
 - **Undo** Copy the three files into each crate.
+- **Moved by D1834** (2026-12-28): the crate is dashi-devices' `kit/`.
 
 ### D1822. The mice's bus name is `dev.dashi.Mice1`, not the maker's
 
@@ -16103,3 +16105,46 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   request. `PeopleList` is gone from the kit.
 - **Undo** The one-step screen is in git history before this branch: the kit's
   `sign-in/login.tsx` and `people.tsx`, the greeter's `view.tsx`.
+
+### D1833. Drivers live in their own repository, dashi-devices
+
+- **Date** 2026-12-28, branch `feat/devices-repo`. The owner's go-ahead, from
+  the driver split plan.
+- **Choice** `dashi-logitech` moves to Netko-Labs/dashi-devices with its four
+  commits, its fixture and its spec. Its package keeps its name, files, bus
+  name and settings, and still installs through `dashi`'s `Recommends`.
+- **Why** A driver changes with its hardware, not with Dashi. Someone with a
+  mouse to support shouldn't need the compositor, mirin and their checks.
+- **Cost** Two repositories to build before an image or a COPR release:
+  `scripts/build-rpms` there leaves its RPM where `spin/build-image` looks, and
+  `spin/copr-publish` sends this repository's packages only.
+- **Undo** Bring `logitech/` back as `crates/dashi-logitech`.
+
+### D1834. The crate the services share goes with the drivers
+
+- **Date** 2026-12-28, branch `feat/devices-repo`. Replaces the plan's word
+  that it stays here.
+- **Choice** `dashi-device-kit` is dashi-devices' `kit/`, and dashi-hardware
+  takes it by commit. The captured machines stay here, so the crate copies a
+  tree from a path and `dashi-hardware` names its own (`fixture.rs`).
+- **Why** Cargo can't fetch one commit alone. Pinned from here, each driver's
+  first build would clone 708 MB for 276 lines; from there it is 140 KB. A copy
+  in each repository would be two polkit checks to get wrong (D1821).
+- **Cost** Dashi's root service takes its polkit check from another repository.
+  The commit in `Cargo.toml` and `Cargo.lock` is what makes that safe: a change
+  there reaches Dashi only through a pull request here that moves it.
+- **Undo** Copy `kit/` back into `crates/` and use it by path.
+
+### D1835. The mice's interface stays Dashi's
+
+- **Date** 2026-12-28, branch `feat/devices-repo`.
+- **Choice** `docs/hardware.md` and `@dashios/sdk` keep `dev.dashi.Mice1`: its
+  methods, signals and JSON. The HID++ allowlist, the nodes, the sandbox and
+  the CLI are the driver's README. The driver's tests run its reply through the
+  published parser and fail if a field is lost.
+- **Why** The shell and the applets call it, and another maker's driver could
+  answer it (D1822). The parser drops what it doesn't know without a word, so
+  the driver has to be the one that notices.
+- **Cost** A change to the interface is an SDK release here, then a version
+  bump there. `Button`'s JSON is parsed in the shell, so no test there sees it.
+- **Undo** Move the "Mice" section to the driver.

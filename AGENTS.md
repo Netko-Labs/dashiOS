@@ -146,9 +146,9 @@ pieces, and `lib/` for everything private (`docs/conventions.md`, "`lib/` And `s
   firmware attributes, power profiles, the charge limit, fans, the SMU and
   external monitors (DDC/CI); the model database is `data/models/`, captured
   hardware `data/fixtures/`.
-- `crates/dashi-logitech` - Logitech mice over HID++ (`docs/hardware.md`, "Mice"): a service and a package of their
-  own, which `dashi` recommends and doesn't require.
-- `crates/dashi-device-kit` - what those two share: the sysfs tree (real or a fixture), a request's outcome, the polkit check.
+- Logitech mice are [dashi-devices](https://github.com/Netko-Labs/dashi-devices)' (`docs/hardware.md`, "Mice"): one
+  package per driver, which `dashi` recommends and doesn't require. `dashi-hardware` takes the polkit check and the
+  sysfs tree from its `kit/`, pinned to a commit.
 - `crates/dashi-secretd` - the vault (`docs/secrets.md`): secrets agents can use but never read, its PAM helper, and the Secret Service bridge.
 - `crates/dashi-voice` - Dashi's voice (`docs/voice.md`): speech to text and text to speech on this machine, a user service on a socket; its models are fetched, never packaged.
 - `crates/dashi-icons` - the build tool that bakes Dashi's icons (`packages/shell/icons/*.dashicon`) into the installed

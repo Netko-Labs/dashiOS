@@ -8,6 +8,7 @@ use serde_json::json;
 use super::Machine;
 use super::card;
 use super::card_switch::Outcome;
+use crate::fixture::fixture;
 use crate::knobs::Value;
 use crate::sysfs::Sysfs;
 use crate::sysfs::testing::TempTree;
@@ -19,7 +20,7 @@ const AUDIO: &str = "bus/pci/devices/0000:64:00.1";
 /// The G14 with its card on the bus: the GPU (card1, renderD129) and its
 /// HDMI audio (sound card 1), each with a `remove` file.
 fn g14() -> TempTree {
-    let tree = TempTree::fixture("ga403wr");
+    let tree = fixture("ga403wr");
     tree.file(&format!("{GPU}/remove"), "");
     tree.file(&format!("{GPU}/drm/card1/dev"), "226:1");
     tree.file(&format!("{GPU}/drm/renderD129/dev"), "226:129");

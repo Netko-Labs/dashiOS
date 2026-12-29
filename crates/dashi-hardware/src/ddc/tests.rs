@@ -13,6 +13,7 @@ use super::super::fake::{FakeMonitor, parse_recording};
 use super::super::link::Link;
 use super::super::packet::SET_VCP;
 use super::Monitors;
+use crate::fixture::fixture;
 use crate::sysfs::Sysfs;
 use crate::sysfs::testing::TempTree;
 
@@ -118,7 +119,7 @@ fn sets(opened: &Opened, bus: u32) -> Vec<(u8, u16)> {
 
 #[test]
 fn reads_the_recorded_monitor_and_never_the_panel() {
-    let tree = TempTree::fixture("xg27jceg");
+    let tree = fixture("xg27jceg");
     std::fs::copy(
         tree.path.join("dashi-ddc/i2c-15.txt"),
         tree.path.join("dashi-ddc/i2c-3.txt"),
@@ -168,7 +169,7 @@ fn reads_the_recorded_monitor_and_never_the_panel() {
 
 #[test]
 fn writes_clamped_and_checked_values_and_reads_them_back() {
-    let tree = TempTree::fixture("xg27jceg");
+    let tree = fixture("xg27jceg");
     let opened = Opened::default();
     let monitors = monitors(&tree, &opened);
     monitors.rescan();
@@ -207,7 +208,7 @@ fn writes_clamped_and_checked_values_and_reads_them_back() {
 
 #[test]
 fn a_dragged_slider_leaves_only_its_newest_value_waiting() {
-    let tree = TempTree::fixture("xg27jceg");
+    let tree = fixture("xg27jceg");
     let gate = Gate::default();
     let opened = Opened {
         gate: Some(gate.clone()),
@@ -234,7 +235,7 @@ fn a_dragged_slider_leaves_only_its_newest_value_waiting() {
 
 #[test]
 fn a_silent_monitor_is_asked_once_per_plug_in() {
-    let tree = TempTree::fixture("xg27jceg");
+    let tree = fixture("xg27jceg");
     std::fs::remove_file(tree.path.join("dashi-ddc/i2c-15.txt")).expect("test: no recording");
     let opened = Opened::default();
     let monitors = monitors(&tree, &opened);

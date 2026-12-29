@@ -1,4 +1,5 @@
 use super::*;
+use crate::fixture::fixture;
 use crate::machine::Machine;
 use crate::sysfs::{Sysfs, testing::TempTree};
 use std::sync::Mutex;
@@ -15,7 +16,7 @@ fn setup(tree: &TempTree) -> Arc<Shared> {
 
 #[test]
 fn a_stale_timer_cannot_revert_or_confirm_the_current_trial() {
-    let tree = TempTree::fixture("ga403wr");
+    let tree = fixture("ga403wr");
     let shared = setup(&tree);
     *shared.pending.lock().unwrap() = Some(Pending {
         token: "current".into(),
@@ -38,7 +39,7 @@ fn a_stale_timer_cannot_revert_or_confirm_the_current_trial() {
 
 #[test]
 fn an_expired_trial_cannot_be_saved_and_leaves_no_offsets_on_disk() {
-    let tree = TempTree::fixture("ga403wr");
+    let tree = fixture("ga403wr");
     let shared = setup(&tree);
     let token = apply_pending(&shared, -1, &[], 20).unwrap();
     countdown::expire(&shared, &token);
@@ -51,7 +52,7 @@ fn an_expired_trial_cannot_be_saved_and_leaves_no_offsets_on_disk() {
 
 #[test]
 fn curve_only_survives_clean_login_and_wake_and_respects_boot_guard() {
-    let tree = TempTree::fixture("ga403wr");
+    let tree = fixture("ga403wr");
     let shared = setup(&tree);
     let token = apply_pending(&shared, -15, &[], 30).unwrap();
     confirm(&shared, &token, Scope::CurveOnly).unwrap();
@@ -83,7 +84,7 @@ fn curve_only_survives_clean_login_and_wake_and_respects_boot_guard() {
 
 #[test]
 fn curve_only_preserves_saved_limits_and_replaces_the_previous_curve() {
-    let tree = TempTree::fixture("ga403wr");
+    let tree = fixture("ga403wr");
     let shared = setup(&tree);
     let mut original = crate::state::SavedTuning::default();
     original.knobs.insert("ppt-spl".into(), 27.into());
@@ -117,7 +118,7 @@ fn curve_only_preserves_saved_limits_and_replaces_the_previous_curve() {
 
 #[test]
 fn unreadable_settings_preserve_the_file_and_the_reset_timer() {
-    let tree = TempTree::fixture("ga403wr");
+    let tree = fixture("ga403wr");
     let shared = setup(&tree);
     let state = shared
         .machine
@@ -138,7 +139,7 @@ fn unreadable_settings_preserve_the_file_and_the_reset_timer() {
 
 #[test]
 fn new_values_always_require_a_countdown() {
-    let tree = TempTree::fixture("ga403wr");
+    let tree = fixture("ga403wr");
     let shared = setup(&tree);
     assert!(apply_pending(&shared, -3, &[], 0).is_err());
     assert!(apply_pending(&shared, 0, &[-3; 12], 0).is_err());
@@ -149,7 +150,7 @@ fn new_values_always_require_a_countdown() {
 
 #[test]
 fn confirmation_checks_the_deadline_even_if_the_timer_has_not_run() {
-    let tree = TempTree::fixture("ga403wr");
+    let tree = fixture("ga403wr");
     let shared = setup(&tree);
     let token = apply_pending(&shared, -1, &[], 30).unwrap();
     shared
@@ -167,7 +168,7 @@ fn confirmation_checks_the_deadline_even_if_the_timer_has_not_run() {
 
 #[test]
 fn a_failed_reset_can_retry_but_cannot_be_confirmed() {
-    let tree = TempTree::fixture("ga403wr");
+    let tree = fixture("ga403wr");
     let shared = setup(&tree);
     let token = apply_pending(&shared, -1, &[], 30).unwrap();
     tree.file(
@@ -197,7 +198,7 @@ fn a_failed_reset_can_retry_but_cannot_be_confirmed() {
 
 #[test]
 fn an_old_retry_cannot_reset_a_new_trial() {
-    let tree = TempTree::fixture("ga403wr");
+    let tree = fixture("ga403wr");
     let shared = setup(&tree);
     let old = apply_pending(&shared, -1, &[], 30).unwrap();
     tree.file(
@@ -226,7 +227,7 @@ fn an_old_retry_cannot_reset_a_new_trial() {
 
 #[test]
 fn only_a_successful_curve_replay_supersedes_a_reset() {
-    let tree = TempTree::fixture("ga403wr");
+    let tree = fixture("ga403wr");
     let shared = setup(&tree);
     let state = crate::state::State::for_sysfs(&Sysfs::fake(&tree.path));
     state.on_boot().unwrap();

@@ -1,3 +1,2 @@
-# Where dashi-hardware and dashi-logitech --sysfs-root keep their state and the simulated SMU
+# Where dashi-hardware --sysfs-root keeps its state and the simulated SMU
 */.dashi-hardware/
-*/.dashi-logitech/

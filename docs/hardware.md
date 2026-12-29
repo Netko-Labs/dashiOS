@@ -16,8 +16,9 @@ the applets channel (`power.mode`, docs/applets.md "Version 4"); a
 It enforces ranges: every value is clamped to what the kernel reports and the
 model database allows for this machine, whatever the caller asked.
 
-Logitech mice are not its work: they have a service and a package of their
-own, `dashi-logitech` ("Mice" below).
+Logitech mice are not its work: they have a service, a package and a
+repository of their own, `dashi-logitech` in
+[dashi-devices](https://github.com/Netko-Labs/dashi-devices) ("Mice" below).
 
 This file is the contract. The services and their callers change with it.
 
@@ -340,17 +341,21 @@ Logitech mice that speak HID++ 2.0 (the MX line: an MX Master 3S, Dashi's
 owner's), on a Logi Bolt or Unifying receiver or straight over Bluetooth. They
 have a service of their own, so an applet allowed the mice (`hardware.mice`)
 reaches nothing of the machine, and a person without such a mouse can remove
-it (decisions.md D1670 to D1679, D1820 to D1825).
+it (decisions.md D1670 to D1679, D1820 to D1825, D1833 to D1835).
+
+This is what the shell and `@dashios/sdk` call. How the service keeps it (the
+mice it finds, the HID++ calls it may make, what it reads, its sandbox, trying
+one by hand) is
+[its own README](https://github.com/Netko-Labs/dashi-devices/blob/main/logitech/README.md).
 
 | | |
 | --- | --- |
 | Package | `dashi-logitech`, which `dashi` recommends and doesn't require |
 | Bus, name | system, `dev.dashi.Mice1` |
 | Object, interface | `/dev/dashi/Mice1`, `dev.dashi.Mice1` |
-| Binary | `/usr/libexec/dashi/dashi-logitech` (`serve` for the service, anything else is the CLI) |
 | Unit | `dashi-logitech.service` (system), `Type=dbus`, D-Bus activated |
 | Polkit | `dev.dashi.mice.change`: the active session without a password, no one else |
-| Code | `crates/dashi-logitech`; what it shares with dashi-hardware is `crates/dashi-device-kit` |
+| Code | dashi-devices, `logitech/`; what it shares with dashi-hardware is `kit/` there |
 
 **Without the package** the mouse is as it came: the shell's calls answer
 nothing, and nothing else in Dashi changes. **Stopped or removed,** the service
@@ -382,8 +387,8 @@ calls `Drive` (a fake service on the session bus it does).
 | `Changed` | `s` JSON | `List()` changed: a mouse came, went, woke, its battery moved, a setting was written. |
 | `Button` | `s` JSON | Sent to the driving session only: `{"mouse": "046d:b034", "control": "c3", "action": "overview", "phase": "down"\|"move"\|"up", "dx": i, "dy": i, "dpi": u\|null}`. `move` comes only while a control whose action is `overview` is held: its movement, in the mouse's counts. |
 
-`List()` returns, for the 3S (`data/fixtures/mx-master-3s/list.json`, written
-by the Rust tests and parsed by the applet SDK's):
+`List()` returns, for the 3S (`packages/sdk/test/fixtures/mice-list.json`; the
+service's own tests run its reply through the SDK's parser):
 
 ```json
 {"driver": "dashi", "drivenBy": null,
@@ -399,9 +404,7 @@ by the Rust tests and parsed by the applet SDK's):
 `driver` is `none`, `dashi` or `other`. `id` is the model (`046d:` and its
 wireless product id), and the settings are kept per model in
 `/var/lib/dashi-logitech/mice.json`: one 3S's settings are another's, over
-Bolt or Bluetooth alike. Until something is saved there the service reads
-`/var/lib/dashi-hardware/mice.json`, where they were before it was a package,
-and never writes or removes that one. A field the mouse lacks is null (`dpi` as a list of
+Bolt or Bluetooth alike. A field the mouse lacks is null (`dpi` as a list of
 `choices` when it has no range). `buttons` lists the controls that can be
 diverted, `movement` those that can send the hand's movement. By default the
 gesture button (`c3`) is `overview` and everything else is `native`: the mouse
@@ -415,47 +418,6 @@ moves between the Desktops of the pointer's screen, following the hand; a
 press and release that went nowhere opens or closes it. The other actions run
 the keymap's bindings (`space-right`, `launcher`, `volume-up`, …), so they work
 with no applet open.
-
-**The allowlist.** HID++ features and, of each, the functions the service may
-call; the request builder refuses anything else, and `mice::wire_tests` holds
-it:
-
-| Feature | Functions |
-| --- | --- |
-| 0x0000 Root | getFeature (only of the features below), ping |
-| 0x0005 Device name and type | count, name, type |
-| 0x1000 Battery, 0x1004 Unified battery | status, capabilities |
-| 0x1814 Change host, 0x1815 Hosts info | info, set current host; info, host info |
-| 0x1B04 Reprogrammable controls | count, control info, get and set reporting (divert and raw XY only: never persistent, never a remap) |
-| 0x1D4B Wireless status | its event (the mouse woke or reconnected) |
-| 0x2110, 0x2111 SmartShift | get and set the ratchet |
-| 0x2121 Hi-res wheel | capabilities, get and set the mode (never the wheel to HID++) |
-| 0x2150 Thumb wheel | info, get and set (inverted only, never diverted) |
-| 0x2201 Adjustable DPI | sensors, the DPI list, get and set |
-
-The receiver is asked only its pairing register's entries (0xB5, slots 1 to
-6), read-only. **Never**, by construction: firmware and its updates
-(0x0003, 0x00C2, 0x00C3, 0x00D0), pairing or unpairing (no receiver register
-is written), onboard profiles and memory (0x8100), the report rate (0x8060),
-the factory and test features (0x1602, 0x18xx, 0x1E00, 0x1E02, 0x1EB0), and a
-control's persistent divert or remap. A setting is sent again when a mouse
-wakes or reconnects (the receiver's connection notice, `0x1D4B`).
-
-**Privacy.** Only what a diverted button did leaves the service, and only to
-the driving session. Ordinary clicks, movement and scrolling are never read
-as such: a receiver's DJ input reports (report ids 0x20 and 0x21, keystrokes
-included) on the same node are dropped unread, and nothing is logged.
-
-**Which nodes.** A hidraw node whose device is a Bolt (`046d:c548`) or Unifying
-(`046d:c52b`, `046d:c532`) receiver, or a Bluetooth Logitech device, and whose
-report descriptor declares HID++'s long report. Wired USB mice are not
-supported. The kernel's `hid-logitech-hidpp` keeps driving the mice: it turns
-on hi-res scrolling itself, so `hiResScroll: false` may slow the wheel down.
-
-On a fake tree, `DIR/dashi-hidpp/hidrawN` (`bluetooth` or `bolt`) makes that
-node a recorded 3S (`crates/dashi-logitech/src/mice/fake.rs`, from OpenLogi's recording), and hex
-lines appended to `DIR/dashi-hidpp/hidrawN.events` are sent as its reports
-(`data/fixtures/mx-master-3s/README.md`).
 
 **Switching from OpenLogi and back.** The person does it; Dashi never touches
 OpenLogi. To let Dashi drive: `systemctl --user disable --now
@@ -575,11 +537,6 @@ process's open files and mappings, so `/proc` is not hidden (`ProcSubset=pid`
 still is) and it keeps one capability, `CAP_SYS_PTRACE`, which reading
 another user's takes. No network, no devices, no other capability.
 
-`dashi-logitech.service` (1.1) has the same settings with less left open: no
-capability at all, no `/sys` to write, and `DeviceAllow=char-hidraw rw` as its
-only device. It runs as root because `/dev/hidraw*` is root's, and it opens
-one only once the session drives the mice.
-
 ## The CLI
 
 `dashi-hardware describe | get KNOB | set KNOB VALUE | co [--per-core a,b,…] VALUE | fan-curve FAN [POINTS] | slash [set KEY=VALUE… | restore] | displays [set CONNECTOR KEY=NUMBER…] | boot-guard | apply-card-switch`,
@@ -591,12 +548,6 @@ packets are written, one hex line each, to `DIR/.dashi-hardware/slash-hidrawN.lo
 `displays` asks every external monitor as `Displays()` does and prints it;
 `displays set DP-2 brightness=40` writes once, reads back and prints again
 (`--sysfs-root data/fixtures/xg27jceg` answers from the recording).
-
-`dashi-logitech [set ID KEY=VALUE… | button ID CONTROL ACTION | host ID N]`
-drives the mice for a moment and prints `List()`, changing one first when told
-to (`set 046d:b034 dpi=1600`); it gives the buttons back as it ends, and the
-session takes them again within five seconds.
-(`--sysfs-root data/fixtures/mx-master-3s` answers from the recording.)
 
 ## cardwire
 
