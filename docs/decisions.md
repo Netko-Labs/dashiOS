@@ -16024,8 +16024,8 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   `release/*` too would leave that open, since those branches take direct
   pushes and anyone can make one.
 - **Cost** npm can't edit a trust, so each was made again, and a new one must
-  publish within two days: schema and ui next.3 and sdk next.5 have no code
-  change. A new library's trust must name the environment too.
+  publish within two days: schema next.4, ui next.5 and sdk next.7 (28 Dec)
+  have no code change. A new library's trust must name the environment too.
 - **Undo** Take `environment` off the job, bring `release/*` back to its `if`,
   and make each trust again without the environment.
 
