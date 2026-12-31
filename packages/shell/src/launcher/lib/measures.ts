@@ -15,7 +15,7 @@
 import { RADIUS, SPACE, scaled, typeAt, useTextSize } from "@dashios/ui";
 import { createContext, useContext } from "react";
 
-/** The launcher's surface: the panel's width, and as tall as its most rows at any text size. */
+/** The launcher's panel: its width, and its surface as tall as its most rows at any text size (its width: launcher.tsx `LAUNCHER`). */
 export const SURFACE = { width: 620, height: 600 } as const;
 
 /** The panel's frame: a 1 px line over the list, 4 px padding inside it, the guide's 14 corners for a panel that lists (RA-2, D720), rows 9 inside. */

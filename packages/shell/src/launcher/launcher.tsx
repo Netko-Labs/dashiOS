@@ -27,7 +27,7 @@
  *   narrows the panel to its rows behind a chip; Esc leaves it.
  */
 
-import { Frosted, SHADOW, useColors } from "@dashios/ui";
+import { Frosted, SHADOW, SHADOW_REACH, useColors } from "@dashios/ui";
 import { View } from "@mirinjs/metal";
 import { fieldAccess } from "./access.ts";
 import { useCommands, useExtraKeys } from "./lib/commands.ts";
@@ -41,8 +41,19 @@ import { useLauncherState, useSearch } from "./lib/use-search.ts";
 import { LAUNCHER_TOP } from "./place.ts";
 import type { LauncherProps } from "./props.ts";
 
-/** The surface, and the measures of the panel on it at text size 1 (docs/design.html LA-1, TY-1, RA-1: the launcher's row; launcher/lib/measures.ts). */
-export const LAUNCHER = { ...SURFACE, top: LAUNCHER_TOP, field: 48, fieldText: 17, radius: PANEL.radius, padding: PANEL.padding } as const;
+/**
+ * The panel's measures at text size 1 (docs/design.html LA-1, TY-1, RA-1: the launcher's row; launcher/lib/measures.ts), and
+ * its surface's width: the panel with its xl shadow's reach at each side, or the surface's edge cuts it in a line (DE-1).
+ */
+export const LAUNCHER = {
+  ...SURFACE,
+  surfaceWidth: SURFACE.width + 2 * SHADOW_REACH.xl.side,
+  top: LAUNCHER_TOP,
+  field: 48,
+  fieldText: 17,
+  radius: PANEL.radius,
+  padding: PANEL.padding,
+} as const;
 
 /**
  * The launcher: its state and search (launcher/lib/use-search.ts), what each mode lists and shows in the field

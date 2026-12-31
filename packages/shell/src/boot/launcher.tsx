@@ -118,7 +118,7 @@ function windowPictures(compositor: Compositor | null, where: () => { output: st
         const { output, top } = where();
         const screen = outputs.find((each) => each.name === output) ?? outputs[0];
         if (!screen) return;
-        await compositor.windowThumbnails({ rects: picturesOnScreen(rects, launcherOrigin(screen.usable, LAUNCHER.width, top)) });
+        await compositor.windowThumbnails({ rects: picturesOnScreen(rects, launcherOrigin(screen.usable, LAUNCHER.surfaceWidth, top)) });
       })
       .catch((error) => console.error("dashi-shell: the launcher's window pictures:", error));
   };

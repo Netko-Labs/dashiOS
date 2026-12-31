@@ -110,7 +110,7 @@ export interface TreeView {
 
 /** Where a view goes: the launcher's list area, in its screen's own points. */
 export interface ViewFrame {
-  /** From the launcher surface's top-left corner. */
+  /** From the launcher panel's top-left corner. */
   x: number;
   y: number;
   width: number;
