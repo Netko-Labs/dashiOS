@@ -17,8 +17,8 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.2.4",
-    "@dashios/ui": "0.10.1-next.5",
-    "@mirinjs/metal": "0.1.0-alpha.2",
+    "@dashios/ui": "0.10.1-next.6",
+    "@mirinjs/metal": "0.1.0-alpha.14",
     "@types/bun": "^1.5.0",
     "@types/react": "^19.2.0",
     "react": "^19.2.0",

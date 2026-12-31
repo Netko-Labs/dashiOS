@@ -16187,3 +16187,15 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** Not reproduced in a second VM (0 of 16 rounds before, 0 of 8 after), so the fix is
   reasoned from the picture, not seen to cure it. One more field on every `View`.
 - **Undo** Pass `beneath: None` in `wm/lights_ink.rs`.
+
+### D1840. Dashi builds with mirin's main, on a branch of its own
+
+- **Date** 2026-12-30, branch `build/mirin-main`. Changes D1693.
+- **Choice** Dashi pins `@mirinjs/metal` 0.1.0-alpha.14 and `@mirinjs/metal-ui` 0.2.0-alpha.14, mirin's main,
+  and `.mirin-branch` names `dashi-0.10-next`, a branch from that main. `@dashios/ui` and `@dashios/sdk` take
+  a bump for the new pins. `dashi-0.10`'s two picks (vite, semver, parse5) are already on main, newer or equal.
+- **Why** The owner: "lets work in the performance wins". mirin #171 (redraw only what changed) and #172
+  (paint on the CPU without a GPU) are on main, 402 commits past `dashi-0.10`; they reach nobody until Dashi
+  moves. A branch and not `main`, because the pins are exact: every mirin release on main would fail H14.
+- **Cost** One more mirin branch to keep in step; each move along main is a pin bump here.
+- **Undo** `dashi-0.10` in `.mirin-branch`, the alpha.2 pins and the lockfile from before.

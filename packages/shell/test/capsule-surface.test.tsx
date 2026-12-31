@@ -20,6 +20,7 @@ function hosts() {
       send() {},
       onEvent() {},
       onClose: (listener) => void closers.push(listener),
+      onExit() {},
       simulate() {},
       onToplevel() {},
       toplevel() {},

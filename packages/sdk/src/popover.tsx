@@ -12,7 +12,7 @@ import { type NativeHostTransport, render, type SurfaceOptions, spawnNativeHost,
 import type { ReactElement, ReactNode } from "react";
 import { appearance } from "./appearance.ts";
 import type { PopoverPlacement } from "./client-types.ts";
-import type { WarmHost } from "./warm-host.ts";
+import type { Spawn, WarmHost } from "./warm-host.ts";
 
 /** The Metal host: the session's (`DASHI_METAL_HOST`, which the sandbox sets), else the installed one. */
 export const metalHost = (env: Record<string, string | undefined> = process.env): string => env.DASHI_METAL_HOST ?? "/usr/libexec/dashi/mirin-metal-host";
@@ -73,7 +73,7 @@ export interface PopoverWindowOptions {
   placement: PopoverPlacement;
   element: ReactElement;
   onClosed(): void;
-  spawn?: typeof spawnNativeHost;
+  spawn?: Spawn;
   /** The applet's warm host, taken when one is ready (warm-host.ts). */
   warm?: WarmHost | null;
   /** A popover takes the keyboard and closes on Esc (the default); a launcher view leaves both to the launcher. */

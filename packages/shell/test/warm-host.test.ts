@@ -24,6 +24,7 @@ function fakeHosts() {
       hide() {},
       onEvent() {},
       onClose: (listener) => closers.push(listener),
+      onExit() {},
       simulate() {},
       close() {},
       onToplevel() {},

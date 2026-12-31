@@ -155,8 +155,9 @@ async function capsule(shown: Shown, persona: Persona, place: Place = HOME) {
   );
   await settle();
   const tree = trees.at(-1) ?? "";
+  const mounted = new Set(["capsule-disc", "capsule-dots", "capsule-face"].filter((testID) => root.nodeId(testID) !== undefined));
   root.unmount?.();
-  return { has: (testID: string): boolean => root.nodeId(testID) !== undefined, tree };
+  return { has: (testID: string): boolean => mounted.has(testID), tree };
 }
 
 test("Dashi's capsule wears the persona's mark in its disc and its dots after it; dictation's never does", async () => {
