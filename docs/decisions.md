@@ -16148,3 +16148,19 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** A change to the interface is an SDK release here, then a version
   bump there. `Button`'s JSON is parsed in the shell, so no test there sees it.
 - **Undo** Move the "Mice" section to the driver.
+
+### D1837. A harness's sign-in is asked once for each program and login
+
+- **Date** 2026-12-30, branch `perf/launcher-open`.
+- **Choice** The "Hand it off" rows ask `claude auth status` and `codex login
+  status` only when the key of the answer changed: the program found (path,
+  inode, modified time, size) and its login's files (`.credentials.json`,
+  `auth.json`). The ask waits a second after the launcher opened. An answer
+  that didn't come (no start, 3 s) is asked again next open.
+- **Why** Each open started both programs, ~375 ms of CPU in a cloud desktop
+  (`reports/vm-truth.md`), as much as the compositor spends drawing the open.
+- **Cost** A sign-in that changes only `~/.claude.json` (an API key login) or
+  a token that lapses on its own is seen at the next change, a turn's quiet
+  check, or a restart, not at the next open. Settings › Agents and the quiet
+  check still ask each time.
+- **Undo** Drop `signInKey` from `harness-list.ts` `refresh`.

@@ -21,6 +21,7 @@ export { FIREWORKS_MODELS, FLASH_ULTRAFAST } from "./fireworks.ts";
 export {
   atLimitWords,
   type Files,
+  type FoundHarness,
   findHarness,
   HARNESSES,
   type HarnessCommand,
@@ -28,6 +29,7 @@ export {
   type HarnessTurn,
   harnessEnv,
   hostFiles,
+  hostProbe,
   type OpenCodeAgent,
   opencodeCommand,
   PLAN_SERVER,
@@ -36,6 +38,7 @@ export {
   shellPaths,
   signedIn,
   signInCommand,
+  signInKey,
   turnVersion,
 } from "./harness/index.ts";
 export { ago, type HistoryEntry, HistoryLog } from "./history.ts";

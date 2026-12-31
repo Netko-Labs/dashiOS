@@ -63,6 +63,8 @@ export interface HandoffOptions {
   signIn?(harness: HarnessId): void;
   /** How long a turn may print nothing before its card asks (quiet.ts `QUIET_MS`). */
   quietMs?: number;
+  /** When a harness's sign-in is asked after the launcher opened (harness-list.ts `askLater`); tests ask at once. */
+  askLater?(ask: () => void): void;
   /** For tests: the clock and the ids. */
   now?: () => number;
   newId?: () => string;
