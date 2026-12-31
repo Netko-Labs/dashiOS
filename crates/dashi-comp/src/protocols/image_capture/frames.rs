@@ -107,6 +107,7 @@ impl Dashi {
             decor_scale: None,
             without: &[],
             shadow: false,
+            beneath: None,
         };
         let mut picture = match backend::capture(self, &view) {
             Ok(picture) => picture,

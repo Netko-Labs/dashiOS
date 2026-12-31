@@ -36,7 +36,7 @@ import { launcherDashi } from "./launcher-dashi.ts";
 export function surfaceOptions(output: string | undefined, place: LauncherPlace = { top: LAUNCHER.top, height: LAUNCHER.height }): Parameters<OpenOverlay>[0] {
   return {
     title: "Launcher",
-    width: LAUNCHER.width,
+    width: LAUNCHER.surfaceWidth,
     height: place.height,
     surface: {
       layer: "overlay",

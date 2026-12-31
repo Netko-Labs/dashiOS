@@ -63,7 +63,13 @@ export interface HarnessSpec {
   passEnv?: RegExp;
   /** Whether it is signed in, without a model call; null when that can't be told cheaply. */
   signedIn:
-    | { kind: "command"; args: readonly string[]; read(stdout: string, code: number | null): boolean | null }
+    | {
+        kind: "command";
+        args: readonly string[];
+        read(stdout: string, code: number | null): boolean | null;
+        /** The files its answer comes from (its login): the answer is kept until one changes (sign-in-key.ts). */
+        login?(home: string, env: Readonly<Record<string, string | undefined>>): string[];
+      }
     | { kind: "file"; path(home: string, env: Readonly<Record<string, string | undefined>>): string; read(text: string): boolean | null };
   command(turn: HarnessTurn): HarnessCommand;
   read(stdout: string, code: number | null): HarnessOutput;

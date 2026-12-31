@@ -17,7 +17,7 @@ import type { HarnessSpec } from "./spec.ts";
 /** What a program's file is now, to tell an update; null when it can't be read (nothing is kept then). */
 export type FileIdentity = (path: string) => string | null;
 
-const hostIdentity: FileIdentity = (path) => {
+export const hostIdentity: FileIdentity = (path) => {
   try {
     const stat = statSync(path);
     return `${stat.mtimeMs}:${stat.size}:${stat.ino}`;

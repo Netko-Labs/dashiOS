@@ -1228,7 +1228,10 @@ restarts"), `test/agents-mcp-relay.test.ts` (the bridge connecting again).
   SF next week and add it to my calendar" is still a task. Space never
   flips a switch found so ("turn on dark" then Space types on, and "turn on
   dark mode" may go on "and email alexk the report"); Return does. A harness that isn't installed has no row; one that
-  isn't signed in says so and Return opens Terminal. Keys on a hand-off
+  isn't signed in says so and Return opens Terminal. Whether it is, its own
+  status command says (`claude auth status`, `codex login status`), asked a
+  second after an open and again only once the program's file or its login's
+  changed (D1837). Keys on a hand-off
   row: ↩ Start, ⌥↩ Start and watch (the panel opens on its card), ⇥ Ask
   instead.
 - **Context chips.** Under the field, once the words read as a request

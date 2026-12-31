@@ -68,6 +68,7 @@ where
         decor_scale: Some(source.current_scale().fractional_scale().ceil() as i32),
         without: &[],
         shadow: false,
+        beneath: None,
     };
     let mut elements = view_elements(state, renderer, &view);
     let picture: Rectangle<i32, Physical> = Rectangle::new(

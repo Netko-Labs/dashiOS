@@ -16148,3 +16148,42 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** A change to the interface is an SDK release here, then a version
   bump there. `Button`'s JSON is parsed in the shell, so no test there sees it.
 - **Undo** Move the "Mice" section to the driver.
+
+### D1837. A harness's sign-in is asked once for each program and login
+
+- **Date** 2026-12-30, branch `perf/launcher-open`.
+- **Choice** The "Hand it off" rows ask `claude auth status` and `codex login
+  status` only when the key of the answer changed: the program found (path,
+  inode, modified time, size) and its login's files (`.credentials.json`,
+  `auth.json`). The ask waits a second after the launcher opened. A program
+  that gave no answer (no start, 3 s, unreadable) is asked again next open.
+- **Why** Each open started both programs, ~190 ms of CPU in a cloud desktop,
+  a quarter of all an open cost there.
+- **Cost** A sign-in that changes only `~/.claude.json` (an API key login) or
+  a token that lapses on its own is seen at the next change, a turn's quiet
+  check, or a restart, not at the next open. Settings › Agents and the quiet
+  check still ask each time.
+- **Undo** Drop `signInKey` from `harness-list.ts` `refresh`.
+
+### D1838. The menu bar stops polling the network when it is wired or offline
+
+- **Date** 2026-12-30, branch `perf/launcher-open`.
+- **Choice** The 10 s (60 s on battery) read of D1345 runs only while the network is Wi-Fi or unknown (a
+  read failed). Wired or offline, it is read when `nmcli monitor` reports a change, as every network is already.
+- **Why** Only a Wi-Fi signal's bars change between reads. A cloud desktop (wired, no Wi-Fi) ran `nmcli dev status`
+  every 10 s for nothing, about 20 ms of CPU each.
+- **Cost** If `nmcli monitor` dies while wired or offline, a change shows only once it runs again.
+- **Undo** In `store.ts` `pollNetwork`, drop `settled`.
+
+### D1839. The lights read what is under them, not what covers them
+
+- **Date** 2026-12-30, branch `perf/launcher-open`. Changes D1546's "as the screen shows it".
+- **Choice** The lights' area is rendered with their window and what is beneath it: no window above it (nor
+  its shadow), no top or overlay layer (`render::View::beneath`).
+- **Why** A window behind sometimes slept in smoke at 55 % (flat grey) instead of its mode's faint
+  (2 of 4 rounds in one VM): a second window opened 28 px down and
+  right puts its edge and shadow over the back lights' strip, the reading came while it was opening, and
+  nothing reads again when a window above settles. What covers the lights hides them; it isn't their ground.
+- **Cost** Not reproduced in a second VM (0 of 16 rounds before, 0 of 8 after), so the fix is
+  reasoned from the picture, not seen to cure it. One more field on every `View`.
+- **Undo** Pass `beneath: None` in `wm/lights_ink.rs`.

@@ -49,6 +49,7 @@ where
             decor_scale: None,
             without,
             shadow: false,
+            beneath: None,
         };
         let texture = texture_of(state, renderer, &view, crate::backend::BACKGROUND)?;
         held.push(HeldScreen {
@@ -101,6 +102,7 @@ where
             decor_scale: None,
             without: &[],
             shadow: true,
+            beneath: None,
         };
         match texture_of(state, renderer, &view, [0.0; 4]) {
             Ok(texture) => held.push(HeldWindow {

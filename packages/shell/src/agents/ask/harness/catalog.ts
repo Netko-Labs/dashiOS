@@ -45,6 +45,8 @@ const claudeCode: HarnessSpec = {
   signedIn: {
     kind: "command",
     args: ["auth", "status", "--json"],
+    // Its tokens; ~/.claude.json, written by every session, would ask again after each.
+    login: (home, env) => [join(env.CLAUDE_CONFIG_DIR || join(home, ".claude"), ".credentials.json")],
     read(stdout) {
       const status = lastJson(stdout);
       return typeof status?.loggedIn === "boolean" ? status.loggedIn : null;
@@ -100,7 +102,12 @@ const codex: HarnessSpec = {
   install: "npm install -g @openai/codex",
   signIn: ["login"],
   state: (home, env) => [env.CODEX_HOME || join(home, ".codex")],
-  signedIn: { kind: "command", args: ["login", "status"], read: (_stdout, code) => (code === null ? null : code === 0) },
+  signedIn: {
+    kind: "command",
+    args: ["login", "status"],
+    read: (_stdout, code) => (code === null ? null : code === 0),
+    login: (home, env) => [join(env.CODEX_HOME || join(home, ".codex"), "auth.json")],
+  },
   command(turn) {
     const server = `mcp_servers.${PLAN_SERVER}`;
     const env = Object.entries(turn.mcp.env)

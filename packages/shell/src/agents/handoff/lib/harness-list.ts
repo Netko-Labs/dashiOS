@@ -1,6 +1,12 @@
-/** The installed harnesses on the "Hand it off" rows: which come first (Settings › Agents), and whether each is signed in. */
+/**
+ * The installed harnesses on the "Hand it off" rows: which come first
+ * (Settings › Agents), and whether each is signed in. Each launcher open
+ * looks again (a few stats); whether a harness is signed in is asked only
+ * when its key changed (sign-in-key.ts), and a second after the open, off
+ * its frames: asking starts the program.
+ */
 
-import { ANSWERERS, findHarness, HARNESS_IDS, HARNESSES, type HarnessId, signedIn } from "../../ask/index.ts";
+import { ANSWERERS, type FoundHarness, findHarness, HARNESS_IDS, HARNESSES, type HarnessId, signedIn, signInKey } from "../../ask/index.ts";
 import { harnessOrder } from "../order.ts";
 import type { HandoffDeps, HandoffHarness } from "../types.ts";
 
@@ -10,8 +16,20 @@ export function usesWords(id: HarnessId): string {
   return /^(?:Your|A|An|The)\b/.test(uses) ? uses.charAt(0).toLowerCase() + uses.slice(1) : uses;
 }
 
+const ASK_AFTER_OPEN_MS = 1_000;
+
+const askLater = (ask: () => void): void => void setTimeout(ask, ASK_AFTER_OPEN_MS);
+
+interface Due {
+  id: HarnessId;
+  where: FoundHarness;
+  key: string | null;
+}
+
 export class HarnessList {
-  private signed = new Map<HarnessId, boolean | null>();
+  private readonly signed = new Map<HarnessId, boolean | null>();
+  /** The key each answer in `signed` was asked for. */
+  private readonly asked = new Map<HarnessId, string>();
   private found: HandoffHarness[] = [];
   private readonly listeners = new Set<() => void>();
   private readonly offSettings: () => void;
@@ -30,24 +48,44 @@ export class HarnessList {
     return () => this.listeners.delete(listener);
   }
 
-  /** Look again for harnesses (the launcher opened), and whether they're signed in. */
+  /** Look again for harnesses (the launcher opened), and ask whether they're signed in where that may have changed. */
   refresh(): void {
-    const { home, env, files, options } = this.deps;
+    const { home, env, files } = this.deps;
+    const due: Due[] = [];
+    for (const id of HARNESS_IDS) {
+      const where = home ? findHarness(HARNESSES[id], home, env.PATH, files) : null;
+      const key = where ? signInKey(HARNESSES[id], where, home, env) : null;
+      if (!where) this.forget(id);
+      else if (key === null || this.asked.get(id) !== key) {
+        if (key !== null) this.asked.set(id, key);
+        due.push({ id, where, key });
+      }
+    }
     this.look();
-    void Promise.all(
-      this.found.map(async (harness) => {
-        const where = findHarness(HARNESSES[harness.id], home, env.PATH, files);
-        const yes = where ? await signedIn(HARNESSES[harness.id], where, home, env, options.probe).catch(() => null) : null;
-        return [harness.id, yes] as const;
-      }),
-    ).then((answers) => {
-      this.signed = new Map(answers);
-      this.look();
-    });
+    if (due.length > 0) (this.deps.options.askLater ?? askLater)(() => void this.ask(due));
   }
 
   close(): void {
     this.offSettings();
+  }
+
+  private forget(id: HarnessId): void {
+    this.asked.delete(id);
+    this.signed.delete(id);
+  }
+
+  private async ask(due: readonly Due[]): Promise<void> {
+    const { home, env, options } = this.deps;
+    await Promise.all(
+      due.map(async ({ id, where, key }) => {
+        const yes = await signedIn(HARNESSES[id], where, home, env, options.probe).catch(() => null);
+        if (key !== null && this.asked.get(id) !== key) return;
+        this.signed.set(id, yes);
+        // The program gave no answer (didn't start, too slow, unreadable): asked again next open. A login file's null is its answer.
+        if (yes === null && HARNESSES[id].signedIn.kind === "command") this.asked.delete(id);
+      }),
+    );
+    this.look();
   }
 
   private look(): void {
