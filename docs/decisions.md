@@ -16157,8 +16157,8 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   inode, modified time, size) and its login's files (`.credentials.json`,
   `auth.json`). The ask waits a second after the launcher opened. An answer
   that didn't come (no start, 3 s) is asked again next open.
-- **Why** Each open started both programs, ~375 ms of CPU in a cloud desktop
-  (`reports/vm-truth.md`), as much as the compositor spends drawing the open.
+- **Why** Each open started both programs, ~190 ms of CPU in a cloud desktop,
+  a quarter of all an open cost there.
 - **Cost** A sign-in that changes only `~/.claude.json` (an API key login) or
   a token that lapses on its own is seen at the next change, a turn's quiet
   check, or a restart, not at the next open. Settings › Agents and the quiet
@@ -16181,9 +16181,9 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Choice** The lights' area is rendered with their window and what is beneath it: no window above it (nor
   its shadow), no top or overlay layer (`render::View::beneath`).
 - **Why** A window behind sometimes slept in smoke at 55 % (flat grey) instead of its mode's faint
-  (`vm-final/lights.py`, 2 of 4 rounds; `out/lights-old-1.png`): a second window opened 28 px down and
+  (2 of 4 rounds in one VM): a second window opened 28 px down and
   right puts its edge and shadow over the back lights' strip, the reading came while it was opening, and
   nothing reads again when a window above settles. What covers the lights hides them; it isn't their ground.
-- **Cost** Not reproduced in `cloud/vm/launcher` (0 of 8 rounds before, with either host), so the fix is
+- **Cost** Not reproduced in a second VM (0 of 16 rounds before, 0 of 8 after), so the fix is
   reasoned from the picture, not seen to cure it. One more field on every `View`.
 - **Undo** Pass `beneath: None` in `wm/lights_ink.rs`.
