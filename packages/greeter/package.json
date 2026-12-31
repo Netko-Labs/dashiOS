@@ -12,7 +12,7 @@
   "dependencies": {
     "@dashios/schema": "0.10.1-next.4",
     "@dashios/ui": "0.10.1-next.6",
-    "@mirinjs/metal": "0.1.0-alpha.14",
+    "@mirinjs/metal": "0.1.0-alpha.15",
     "react": "^19.2.0"
   },
   "devDependencies": {
