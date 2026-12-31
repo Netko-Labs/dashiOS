@@ -1,17 +1,21 @@
 /**
  * The menu bar's network on battery: read once a minute instead of every 10 s, back to every 10 s on the
- * charger, and `nmcli monitor` still says at once when it changes (D1345).
+ * charger, and `nmcli monitor` still says at once when it changes (D1345). Wired or offline it isn't
+ * polled at all: only a Wi-Fi signal changes between reads (D1838).
  */
 
 import { expect, test } from "bun:test";
 import type { Battery } from "../src/system/battery.ts";
+import type { Network } from "../src/system/network.ts";
 import { INTERVALS, NETWORK_ON_BATTERY_MS, SystemStore } from "../src/system/store.ts";
 import { fakeClockEachTest } from "./support/time.ts";
 
 const clock = fakeClockEachTest();
 
-/** A store whose battery is `battery.now`, counting its network reads, with a monitor the test fires. */
-function machine() {
+const WIFI: Network = { kind: "wifi", ssid: "Casa", signal: 70, bars: 3 };
+
+/** A store whose battery is `battery.now` and network `network.now`, counting its network reads, with monitors the test fires. */
+function machine(network: { now: Network | null } = { now: WIFI }) {
   const battery: { now: Battery | null } = { now: { percent: 80, state: "discharging" } };
   const counts = { battery: 0, network: 0 };
   let networkChanged = () => {};
@@ -24,7 +28,7 @@ function machine() {
       },
       network: async () => {
         counts.network++;
-        return null;
+        return network.now;
       },
       volume: async () => null,
     },
@@ -37,7 +41,7 @@ function machine() {
       return () => {};
     },
   );
-  return { store, battery, counts, networkChanged: () => networkChanged(), powerChanged: () => powerChanged() };
+  return { store, battery, network, counts, networkChanged: () => networkChanged(), powerChanged: () => powerChanged() };
 }
 
 test("on battery the network is read once a minute, on the charger every 10 s", async () => {
@@ -78,5 +82,27 @@ test("on battery a change NetworkManager reports is read at once", async () => {
   networkChanged();
   await clock.advance(500);
   expect(counts.network).toBe(before + 1);
+  store.stop();
+});
+
+test("wired or offline the network is read only when NetworkManager says it changed; on Wi-Fi the poll comes back", async () => {
+  const { store, network, counts, networkChanged, powerChanged } = machine({ now: { kind: "wired" } });
+  store.start();
+  await clock.advance(0);
+  powerChanged();
+  await clock.advance(INTERVALS.network * 6, INTERVALS.network);
+  expect(counts.network).toBe(1);
+  network.now = WIFI;
+  networkChanged();
+  await clock.advance(500);
+  expect(counts.network).toBe(2);
+  await clock.advance(NETWORK_ON_BATTERY_MS, INTERVALS.network);
+  expect(counts.network).toBe(3);
+  network.now = { kind: "offline" };
+  networkChanged();
+  await clock.advance(500);
+  const offline = counts.network;
+  await clock.advance(NETWORK_ON_BATTERY_MS * 2, INTERVALS.network);
+  expect(counts.network).toBe(offline);
   store.stop();
 });

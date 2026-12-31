@@ -16164,3 +16164,13 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   check, or a restart, not at the next open. Settings › Agents and the quiet
   check still ask each time.
 - **Undo** Drop `signInKey` from `harness-list.ts` `refresh`.
+
+### D1838. The menu bar polls the network only on Wi-Fi
+
+- **Date** 2026-12-30, branch `perf/launcher-open`.
+- **Choice** The 10 s (60 s on battery) read of D1345 runs only while the network is Wi-Fi. Wired, offline or
+  unknown, it is read when `nmcli monitor` reports a change, as every network is already.
+- **Why** Only a Wi-Fi signal's bars change between reads. A cloud desktop (wired, no Wi-Fi) ran `nmcli dev status`
+  every 10 s for nothing, about 20 ms of CPU each.
+- **Cost** If `nmcli monitor` can't run (no NetworkManager), nothing reads the network again until it can.
+- **Undo** In `store.ts` `pollNetwork`, drop the Wi-Fi condition.

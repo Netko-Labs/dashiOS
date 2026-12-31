@@ -56,8 +56,9 @@ export class SystemStore {
   private snapshot: SystemSnapshot = { battery: null, network: null, volume: null };
   private readonly listeners = new Set<() => void>();
   private stops: Array<() => void> = [];
-  /** The network's poll and its pace now (`pollNetwork`). */
+  /** The network's poll and its pace now (`pollNetwork`); null while it isn't polled. */
   private networkPoll: { timer: ReturnType<typeof setInterval>; every: number } | null = null;
+  private started = false;
   /** Counts reads per value so a slow, older read cannot overwrite a newer one. */
   private readonly reads: Record<keyof SystemSnapshot, number> = { battery: 0, network: 0, volume: 0 };
 
@@ -84,9 +85,10 @@ export class SystemStore {
       this.stops.push(() => clearInterval(timer));
     };
     every(INTERVALS.battery, () => this.refresh("battery"));
+    this.started = true;
     void this.refresh("network");
-    this.pollNetwork();
     this.stops.push(() => {
+      this.started = false;
       clearInterval(this.networkPoll?.timer);
       this.networkPoll = null;
     });
@@ -142,16 +144,20 @@ export class SystemStore {
     // re-renders on every new object.
     if (JSON.stringify(this.snapshot[key]) === JSON.stringify(value)) return;
     this.snapshot = { ...this.snapshot, [key]: value };
-    if (key === "battery" && this.networkPoll) this.pollNetwork();
+    if ((key === "battery" || key === "network") && this.started) this.pollNetwork();
     for (const listener of this.listeners) listener();
   }
 
-  /** Poll the network at the pace for the power source now: seldom on battery (`NETWORK_ON_BATTERY_MS`). */
+  /**
+   * Poll the network only on Wi-Fi, whose signal's bars change between reads, at the pace for the power source now:
+   * seldom on battery (`NETWORK_ON_BATTERY_MS`). Wired, offline or unknown, `nmcli monitor` alone says when it changes (D1838).
+   */
   private pollNetwork(): void {
-    const every = this.snapshot.battery?.state === "discharging" ? NETWORK_ON_BATTERY_MS : INTERVALS.network;
-    if (this.networkPoll?.every === every) return;
+    const discharging = this.snapshot.battery?.state === "discharging";
+    const every = this.snapshot.network?.kind !== "wifi" ? null : discharging ? NETWORK_ON_BATTERY_MS : INTERVALS.network;
+    if ((this.networkPoll?.every ?? null) === every) return;
     clearInterval(this.networkPoll?.timer);
-    this.networkPoll = { timer: setInterval(() => void this.refresh("network"), every), every };
+    this.networkPoll = every === null ? null : { timer: setInterval(() => void this.refresh("network"), every), every };
   }
 }
 
