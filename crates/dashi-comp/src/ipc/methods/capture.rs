@@ -157,6 +157,7 @@ pub(crate) fn capture_now(
         decor_scale: None,
         without: &[],
         shadow: false,
+        beneath: None,
     };
     let mut picture = backend::capture(state, &view)?;
     if let Some(name) = &mask {

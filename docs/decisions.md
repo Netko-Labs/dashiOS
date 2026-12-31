@@ -16174,3 +16174,16 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   every 10 s for nothing, about 20 ms of CPU each.
 - **Cost** If `nmcli monitor` can't run (no NetworkManager), nothing reads the network again until it can.
 - **Undo** In `store.ts` `pollNetwork`, drop the Wi-Fi condition.
+
+### D1839. The lights read what is under them, not what covers them
+
+- **Date** 2026-12-30, branch `perf/launcher-open`. Changes D1546's "as the screen shows it".
+- **Choice** The lights' area is rendered with their window and what is beneath it: no window above it (nor
+  its shadow), no top or overlay layer (`render::View::beneath`).
+- **Why** A window behind sometimes slept in smoke at 55 % (flat grey) instead of its mode's faint
+  (`vm-final/lights.py`, 2 of 4 rounds; `out/lights-old-1.png`): a second window opened 28 px down and
+  right puts its edge and shadow over the back lights' strip, the reading came while it was opening, and
+  nothing reads again when a window above settles. What covers the lights hides them; it isn't their ground.
+- **Cost** Not reproduced in `cloud/vm/launcher` (0 of 8 rounds before, with either host), so the fix is
+  reasoned from the picture, not seen to cure it. One more field on every `View`.
+- **Undo** Pass `beneath: None` in `wm/lights_ink.rs`.

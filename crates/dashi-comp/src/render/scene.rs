@@ -40,6 +40,8 @@ pub(crate) struct View<'a> {
     pub without: &'a [String],
     /// A window's picture with its shadow and edge, as it is on screen (a held window).
     pub shadow: bool,
+    /// This window and what is under it: no window above it, nor the top and overlay layers.
+    pub beneath: Option<Window>,
 }
 
 /// A whole screen, as it is shown.
@@ -77,6 +79,7 @@ where
             decor_scale: None,
             without: &[],
             shadow: false,
+            beneath: None,
         },
     )
 }
@@ -132,7 +135,7 @@ where
         overview_window(state, renderer, window, (*rect, None), &spot, &mut elements);
     }
     let layers = layer_map_for_output(output);
-    if view.only.is_none() {
+    if view.only.is_none() && view.beneath.is_none() {
         // The shell's live pictures, over its panels (super::thumbnails).
         elements.extend(super::thumbnails::thumbnail_elements(
             state, renderer, output, view.area, scale,
@@ -230,6 +233,7 @@ fn window_elements<R>(
     // A window peeked at from the taskbar's pictures: it alone, the others glass (AN-5); only while
     // the shell that asked is there, so a shell that died mid-peek leaves no window hidden.
     if view.only.is_none()
+        && view.beneath.is_none()
         && state.overview.is_none()
         && state.ipc.has_subscribers()
         && let Some(peeked) = state.thumbnails.peek
@@ -238,9 +242,11 @@ fn window_elements<R>(
         return;
     }
     let shown: Vec<Window> = state.space.elements().rev().cloned().collect();
+    let under = |b: &Window| shown.iter().position(|w| w == b);
+    let from = view.beneath.as_ref().and_then(under).unwrap_or(0);
     // A window a move carries is drawn from where the pointer is drawn (input/smoothing/).
     let carried = state.carried_shift();
-    for window in &shown {
+    for window in &shown[from..] {
         if view.only.as_ref().is_some_and(|only| only != window) {
             continue;
         }

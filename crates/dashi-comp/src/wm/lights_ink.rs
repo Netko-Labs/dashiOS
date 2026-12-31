@@ -140,6 +140,8 @@ impl Dashi {
             decor_scale: Some(self.decor_scale.max(1)),
             without: &[],
             shadow: false,
+            // What is under the lights: not a window over them, nor its shadow, mid-opening or not.
+            beneath: Some(window.clone()),
         };
         let picture = match crate::backend::capture(self, &view) {
             Ok(picture) => picture,
