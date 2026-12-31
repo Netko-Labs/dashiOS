@@ -28,12 +28,12 @@ interface Node {
   children?: Node[];
 }
 
-async function tree(element: ReactElement): Promise<{ root: Node; nodeId: (testID: string) => string | undefined }> {
+async function tree(element: ReactElement, testID: string): Promise<{ root: Node; id: string | undefined }> {
   const trees: string[] = [];
   const transport: NativeTransport = { send: (sent) => void trees.push(sent), onEvent() {}, onClose() {}, simulate() {}, close() {} };
   const mounted = render(element, transport);
   await settle();
-  const found = { root: JSON.parse(trees.at(-1) ?? "{}") as Node, nodeId: (testID: string) => mounted.nodeId(testID) };
+  const found = { root: JSON.parse(trees.at(-1) ?? "{}") as Node, id: mounted.nodeId(testID) };
   mounted.unmount();
   return found;
 }
@@ -86,8 +86,8 @@ const SHEETS: Array<[string, ReactElement, string]> = [
 
 for (const [name, element, field] of SHEETS) {
   test(`${name}: its field, and only it, asks for the keyboard, inside the sheet`, async () => {
-    const { root, nodeId } = await tree(element);
+    const { root, id } = await tree(element, field);
     const asking = inputs(root).filter((input) => input.autofocus);
-    expect(asking).toEqual([{ id: nodeId(field) as string, autofocus: true, trapped: true }]);
+    expect(asking).toEqual([{ id: id as string, autofocus: true, trapped: true }]);
   });
 }

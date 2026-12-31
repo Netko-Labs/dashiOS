@@ -40,6 +40,7 @@ export function fakeHosts() {
       hide: () => lines.push("hide"),
       onEvent: (listener: (event: NativeEvent) => void) => listeners.push(listener),
       onClose: (listener: () => void) => closers.push(listener),
+      onExit() {},
       simulate(input: unknown) {
         simulated.push(input);
       },
