@@ -16155,8 +16155,8 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Choice** The "Hand it off" rows ask `claude auth status` and `codex login
   status` only when the key of the answer changed: the program found (path,
   inode, modified time, size) and its login's files (`.credentials.json`,
-  `auth.json`). The ask waits a second after the launcher opened. An answer
-  that didn't come (no start, 3 s) is asked again next open.
+  `auth.json`). The ask waits a second after the launcher opened. A program
+  that gave no answer (no start, 3 s, unreadable) is asked again next open.
 - **Why** Each open started both programs, ~190 ms of CPU in a cloud desktop,
   a quarter of all an open cost there.
 - **Cost** A sign-in that changes only `~/.claude.json` (an API key login) or
@@ -16165,15 +16165,15 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   check still ask each time.
 - **Undo** Drop `signInKey` from `harness-list.ts` `refresh`.
 
-### D1838. The menu bar polls the network only on Wi-Fi
+### D1838. The menu bar stops polling the network when it is wired or offline
 
 - **Date** 2026-12-30, branch `perf/launcher-open`.
-- **Choice** The 10 s (60 s on battery) read of D1345 runs only while the network is Wi-Fi. Wired, offline or
-  unknown, it is read when `nmcli monitor` reports a change, as every network is already.
+- **Choice** The 10 s (60 s on battery) read of D1345 runs only while the network is Wi-Fi or unknown (a
+  read failed). Wired or offline, it is read when `nmcli monitor` reports a change, as every network is already.
 - **Why** Only a Wi-Fi signal's bars change between reads. A cloud desktop (wired, no Wi-Fi) ran `nmcli dev status`
   every 10 s for nothing, about 20 ms of CPU each.
-- **Cost** If `nmcli monitor` can't run (no NetworkManager), nothing reads the network again until it can.
-- **Undo** In `store.ts` `pollNetwork`, drop the Wi-Fi condition.
+- **Cost** If `nmcli monitor` dies while wired or offline, a change shows only once it runs again.
+- **Undo** In `store.ts` `pollNetwork`, drop `settled`.
 
 ### D1839. The lights read what is under them, not what covers them
 

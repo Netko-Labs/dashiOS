@@ -47,7 +47,7 @@ function desk() {
     askLater: (ask) => ask(),
   });
   const signed = (id: string) => handoff.harnesses().find((row) => row.id === id)?.signedIn;
-  return { home, bin, runs, codex, claude, handoff, signed };
+  return { home, bin, runs, install, codex, claude, handoff, signed };
 }
 
 test("an open asks a harness once; the next opens keep its answer", async () => {
@@ -89,5 +89,18 @@ test("signing in, updating and removing are noticed on the next open", async () 
   codex("2.0.0");
   handoff.refresh();
   await until(() => runs("codex") === 4, "installed again: asked again");
+  handoff.close();
+});
+
+test("an answer that can't be read is asked for again on the next open", async () => {
+  const { home, install, runs, handoff, signed } = desk();
+  // Its first run prints nothing.
+  install("claude", `test "$(cat '${join(home, "claude.runs")}')" = x && exit 1; echo '{"loggedIn":true}'`);
+  await until(() => {
+    handoff.refresh();
+    return signed("claude-code") === true;
+  }, "asked again");
+  handoff.refresh();
+  expect(runs("claude")).toBe(2);
   handoff.close();
 });

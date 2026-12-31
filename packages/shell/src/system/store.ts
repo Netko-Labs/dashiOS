@@ -86,6 +86,7 @@ export class SystemStore {
     };
     every(INTERVALS.battery, () => this.refresh("battery"));
     this.started = true;
+    this.pollNetwork();
     void this.refresh("network");
     this.stops.push(() => {
       this.started = false;
@@ -149,12 +150,15 @@ export class SystemStore {
   }
 
   /**
-   * Poll the network only on Wi-Fi, whose signal's bars change between reads, at the pace for the power source now:
-   * seldom on battery (`NETWORK_ON_BATTERY_MS`). Wired, offline or unknown, `nmcli monitor` alone says when it changes (D1838).
+   * Poll the network on Wi-Fi, whose signal's bars change between reads, and while it is unknown (a read that failed is
+   * tried again), at the pace for the power source now: seldom on battery (`NETWORK_ON_BATTERY_MS`). Wired or offline,
+   * `nmcli monitor` alone says when it changes (D1838).
    */
   private pollNetwork(): void {
     const discharging = this.snapshot.battery?.state === "discharging";
-    const every = this.snapshot.network?.kind !== "wifi" ? null : discharging ? NETWORK_ON_BATTERY_MS : INTERVALS.network;
+    const kind = this.snapshot.network?.kind;
+    const settled = kind === "wired" || kind === "offline";
+    const every = settled ? null : discharging ? NETWORK_ON_BATTERY_MS : INTERVALS.network;
     if ((this.networkPoll?.every ?? null) === every) return;
     clearInterval(this.networkPoll?.timer);
     this.networkPoll = every === null ? null : { timer: setInterval(() => void this.refresh("network"), every), every };

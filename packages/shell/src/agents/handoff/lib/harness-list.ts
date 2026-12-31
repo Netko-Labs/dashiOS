@@ -6,18 +6,7 @@
  * its frames: asking starts the program.
  */
 
-import {
-  ANSWERERS,
-  type FoundHarness,
-  findHarness,
-  HARNESS_IDS,
-  HARNESSES,
-  type HarnessId,
-  hostProbe,
-  type Probe,
-  signedIn,
-  signInKey,
-} from "../../ask/index.ts";
+import { ANSWERERS, type FoundHarness, findHarness, HARNESS_IDS, HARNESSES, type HarnessId, signedIn, signInKey } from "../../ask/index.ts";
 import { harnessOrder } from "../order.ts";
 import type { HandoffDeps, HandoffHarness } from "../types.ts";
 
@@ -89,17 +78,11 @@ export class HarnessList {
     const { home, env, options } = this.deps;
     await Promise.all(
       due.map(async ({ id, where, key }) => {
-        let ran = true;
-        const probe: Probe = async (argv) => {
-          const out = await (options.probe ?? hostProbe)(argv);
-          if (out.code === null) ran = false;
-          return out;
-        };
-        const yes = await signedIn(HARNESSES[id], where, home, env, probe).catch(() => null);
+        const yes = await signedIn(HARNESSES[id], where, home, env, options.probe).catch(() => null);
         if (key !== null && this.asked.get(id) !== key) return;
         this.signed.set(id, yes);
-        // It didn't run, or not in time: asked again next open.
-        if (!ran) this.asked.delete(id);
+        // The program gave no answer (didn't start, too slow, unreadable): asked again next open. A login file's null is its answer.
+        if (yes === null && HARNESSES[id].signedIn.kind === "command") this.asked.delete(id);
       }),
     );
     this.look();

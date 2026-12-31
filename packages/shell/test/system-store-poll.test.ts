@@ -106,3 +106,20 @@ test("wired or offline the network is read only when NetworkManager says it chan
   expect(counts.network).toBe(offline);
   store.stop();
 });
+
+test("a network read that failed is tried again without an event, at the start and on Wi-Fi", async () => {
+  const { store, network, battery } = machine({ now: null });
+  battery.now = null;
+  store.start();
+  await clock.advance(0);
+  network.now = WIFI;
+  await clock.advance(INTERVALS.network);
+  expect(store.getSnapshot().network).toEqual(WIFI);
+  network.now = null;
+  await clock.advance(INTERVALS.network);
+  expect(store.getSnapshot().network).toBeNull();
+  network.now = WIFI;
+  await clock.advance(INTERVALS.network);
+  expect(store.getSnapshot().network).toEqual(WIFI);
+  store.stop();
+});
