@@ -44,5 +44,17 @@ test("button actions: Dashi's names, or a shortcut", () => {
   expect(isMouseAction("shortcut:")).toBe(false);
   expect(isMouseAction("shortcut:ctrl+")).toBe(false);
   expect(isMouseAction("rm -rf")).toBe(false);
+  expect(isMouseAction("speed-next:400,1000,2400")).toBe(true);
+  expect(isMouseAction("speed-next:400")).toBe(false);
+  expect(isMouseAction("speed-next:400,")).toBe(false);
+  expect(isMouseAction("speed-next:0,400")).toBe(false);
   expect(MICE.interface).toBe("dev.dashi.Mice1");
+});
+
+test("the thumb wheel: what it does, null without one or from a service that doesn't say", () => {
+  expect(parseMice(LIST)?.mice[0]?.thumbWheel).toBe("scroll");
+  const { thumbWheel: _, ...older } = JSON.parse(LIST).mice[0];
+  expect(parseMouse(JSON.stringify(older))?.thumbWheel).toBeNull();
+  expect(parseMouse(JSON.stringify({ ...older, thumbWheel: "volume" }))?.thumbWheel).toBe("volume");
+  expect(parseMouse(JSON.stringify({ ...older, thumbWheel: "reboot" }))).toBeNull();
 });

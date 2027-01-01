@@ -377,8 +377,8 @@ calls `Drive` (a fake service on the session bus it does).
 | Method | In | Out | Notes |
 | --- | --- | --- | --- |
 | `List` | | `s` JSON | Below. Answers from what is known: never waits on a mouse. |
-| `Set` | `s id`, `a{sv}` | `s` JSON | `dpi` (u, the nearest the mouse offers), `smartShift` (u 0–254, 0 always free-spinning), `freeSpin` (b, the wheel free-spins and SmartShift is off), `hiResScroll`, `invertScroll`, `invertThumbWheel` (b); checked, saved, sent; returns the mouse's entry. `InvalidArgs` for an unknown key, a wrong type or a value the mouse lacks; `NotSupported` while Dashi doesn't drive the mice or no such mouse is there. |
-| `SetButton` | `s id`, `s control` (hex, `c3`), `s action` | `s` JSON | One of `native` (the mouse's own), `overview`, `desktop-next`, `desktop-previous`, `launcher`, `media-play-pause`, `media-next`, `media-previous`, `volume-up`, `volume-down`, `volume-mute`, or `shortcut:CHORD` (`shortcut:ctrl+shift+z`, sent to the focused window). Only a control the mouse can divert, never the left or right button. |
+| `Set` | `s id`, `a{sv}` | `s` JSON | `dpi` (u, the nearest the mouse offers), `smartShift` (u 0–254, how fast a flick lets the wheel go; 0 never, it always clicks), `freeSpin` (b, the wheel free-spins and SmartShift is off), `hiResScroll`, `invertScroll`, `invertThumbWheel` (b), `thumbWheel` (s, below); checked, saved, sent; returns the mouse's entry. `InvalidArgs` for an unknown key, a wrong type or a value the mouse lacks; `NotSupported` while Dashi doesn't drive the mice or no such mouse is there. |
+| `SetButton` | `s id`, `s control` (hex, `c3`), `s action` | `s` JSON | One of `native` (the mouse's own), `overview`, `desktop-next`, `desktop-previous`, `launcher`, `media-play-pause`, `media-next`, `media-previous`, `volume-up`, `volume-down`, `volume-mute`, `shortcut:CHORD` (`shortcut:ctrl+shift+z`, sent to the focused window), or `speed-next:DPI,DPI…` (two to eight; the service steps the speed itself). Only a control the mouse can divert, never the left or right button. |
 | `SwitchHost` | `s id`, `u host` (0-based) | `s` JSON | Easy-Switch: the mouse goes to that paired computer, and leaves this one. |
 | `Drive` | `s other` | `s` JSON | The session's alone (an applet's proxy never lets it through): `""` Dashi drives the mice and this caller hears `Button`; `openlogi` OpenLogi does. |
 
@@ -396,7 +396,7 @@ service's own tests run its reply through the SDK's parser):
    "battery": {"percent": 45, "charging": false},
    "dpi": {"value": 1000, "min": 200, "max": 8000, "step": 50},
    "smartShift": {"value": 10, "min": 0, "max": 254, "freeSpin": false},
-   "hiResScroll": false, "invertScroll": false, "invertThumbWheel": false,
+   "hiResScroll": false, "invertScroll": false, "invertThumbWheel": false, "thumbWheel": "scroll",
    "hosts": {"count": 3, "current": 0, "paired": [true, false, false]},
    "buttons": [{"control": "c3", "action": "overview", "movement": true}]}]}
 ```
@@ -409,6 +409,18 @@ Bolt or Bluetooth alike. A field the mouse lacks is null (`dpi` as a list of
 diverted, `movement` those that can send the hand's movement. By default the
 gesture button (`c3`) is `overview` and everything else is `native`: the mouse
 as it came.
+
+**The thumb wheel** scrolls sideways (`scroll`, as it came) until it is given
+something else: `desktops`, `volume`, `zoom` or `tabs`. Then the mouse stops
+scrolling with it, and the service counts its rotation and sends one `Button`
+for each step, `phase` `down` and `control` `2150` (the wheel's HID++ feature; it
+is no button), with the action of that direction: forward is
+`desktop-next`, `volume-up`, `shortcut:ctrl+equal`, `shortcut:ctrl+Tab`. The
+shell runs it as any button's. `thumbWheel` is null on a mouse without one.
+
+**Next speed.** A button whose action is `speed-next:400,1000,2400` sets the
+next DPI in the list above the present one, else the lowest, and saves it. The
+service does it alone: no `Button` is sent, and `Changed` says the new speed.
 
 **The gesture button.** Held, the mouse sends its movement over HID++ instead
 of moving the pointer ("raw XY" divert), so the pointer stays put. The shell

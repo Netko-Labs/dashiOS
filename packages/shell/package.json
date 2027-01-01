@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@dashios/sdk": "0.10.1-next.8",
+    "@dashios/sdk": "0.10.1-next.9",
     "@dashios/schema": "0.10.1-next.4",
     "@dashios/ui": "0.10.1-next.6",
     "@mirinjs/metal": "0.1.0-alpha.15",
