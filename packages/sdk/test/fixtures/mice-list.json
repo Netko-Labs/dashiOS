@@ -66,7 +66,8 @@
         "max": 254,
         "min": 0,
         "value": 10
-      }
+      },
+      "thumbWheel": "scroll"
     }
   ]
 }

@@ -16199,3 +16199,16 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
   moves. A branch and not `main`, because the pins are exact: every mirin release on main would fail H14.
 - **Cost** One more mirin branch to keep in step; each move along main is a pin bump here.
 - **Undo** `dashi-0.10` in `.mirin-branch`, the alpha.2 pins and the lockfile from before.
+
+### D1841. The thumb wheel's steps are button presses, and the speed steps in the service
+
+- **Date** 2027-01-01, branch `feat/mice-thumb-wheel`. The owner approved the Logitech Control mockup.
+- **Choice** `Set` takes `thumbWheel`: `scroll` (as it came), `desktops`, `volume`, `zoom` or `tabs`. For any but
+  the first the service takes the wheel's rotation from the mouse, as it does a diverted button, and sends the
+  session `Button` events with an action the shell already runs. A button's action may be `speed-next:` and its DPIs.
+- **Why** Nothing changes in the shell, so the driver and its applet can ship without a Dashi release. An applet
+  can't step the speed itself: it never hears the buttons (D1677). The DPIs ride in the action, as a shortcut's
+  chord does, so there is no second setting to keep in step.
+- **Cost** Changes D1670: the allowlist now lets the thumb wheel be diverted. The rotation leaves the service only as
+  steps, and only once the person gave the wheel something to do. An SDK before next.9 drops `thumbWheel` in silence.
+- **Undo** Drop the field and the action; a saved one is discarded when the service reads its settings.
