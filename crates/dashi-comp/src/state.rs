@@ -202,7 +202,7 @@ impl Dashi {
         let aimed = self.wakes.take_aimed();
         let woke = self.wakes.turn_ended();
         if woke != crate::wakes::Woke::Frames || !aimed.is_empty() {
-            crate::backend::udev::wake_screens(self, woke, &aimed);
+            crate::backend::wake_screens(self, woke, &aimed);
         }
     }
 }

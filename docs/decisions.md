@@ -16212,3 +16212,18 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** Changes D1670: the allowlist now lets the thumb wheel be diverted. The rotation leaves the service only as
   steps, and only once the person gave the wheel something to do. An SDK before next.9 drops `thumbWheel` in silence.
 - **Undo** Drop the field and the action; a saved one is discarded when the service reads its settings.
+
+### D1842. A session without a screen paints only the pictures someone asks for
+
+- **Date** 2027-01-01, branch `feat/headless-draws`.
+- **Choice** A third kind of session, `dashi-comp --backend virtual` (`DASHI_BACKEND=virtual` for `dashi-session`):
+  its screens are in memory, rendered by llvmpipe. Turns follow a real screen's sleep and wake rules, and work out
+  the damage without drawing it; pixels are painted for `capture`, `freeze` and screen copying alone. `headless`
+  stays as it is, for tests.
+- **Why** The owner: "go, start on the idle cpu fix". In a container Dashi ran nested in Xvfb, which has no vsync, so
+  it drew without rest: about four cores with nothing on screen. Nobody watches a virtual screen between two
+  pictures, so a frame painted for each change would be thrown away. Always software: a session behaves the same on
+  every machine.
+- **Cost** A picture costs a full paint on the CPU each time. A live view that watches all the time pays for each
+  frame it takes. No dmabuf and no frosted glass.
+- **Undo** Drop `backend/virtual_screen/` and the `virtual` names in `cli.rs` and `dashi-session`.

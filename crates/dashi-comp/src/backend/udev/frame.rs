@@ -290,7 +290,7 @@ fn vblank_time(metadata: Option<DrmEventMetadata>) -> (Duration, u64) {
     }
 }
 
-pub(super) fn frame_time(output: &Output) -> Duration {
+pub(in crate::backend) fn frame_time(output: &Output) -> Duration {
     let refresh = output
         .current_mode()
         .map(|mode| mode.refresh)

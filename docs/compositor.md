@@ -98,6 +98,9 @@ crates/dashi-comp/src/
     winit.rs        nested in another compositor's window (a second, virtual
                     screen beside it with DASHI_NESTED_SCREEN=WxH; a window
                     of another size with DASHI_NESTED_SIZE=WxH)
+    virtual_screen/ screens in memory for a session with no GPU (an agent's
+                    machine, a container): turn.rs says what changed without
+                    drawing it, sizes.rs reads DASHI_VIRTUAL_SCREENS
     headless.rs     no screens drawn: IPC and protocol tests (more than one
                     with DASHI_HEADLESS_SCREENS=N)
   handlers/         one module per Wayland protocol (or family): compositor,
@@ -382,6 +385,14 @@ Each milestone ends with the shell running on it in the VM.
   (`udev/picture.rs`, D1341). What moves by itself draws something new each
   frame, so its screen stays awake while it runs. The nested (winit) backend
   is unchanged.
+- **Virtual screens (`--backend virtual`, D1842):** a whole session with no GPU,
+  seat or window: `DASHI_BACKEND=virtual` for `dashi-session`, and
+  `DASHI_VIRTUAL_SCREENS=1920x1080@60,1280x1024` (four at most; one of
+  1920 × 1080 at 60 Hz by default). A turn follows the rules above, but only
+  works out the damage, for frame callbacks and presentation times: no frame is
+  painted. `capture`, `freeze` and screen copying paint theirs when asked, on
+  the CPU (llvmpipe, never a GPU). Clients are offered no dmabuf, so they draw
+  into shared memory, and glass is not frosted.
 - **Screens on another GPU (0.10.0):** a screen connected to a card that
   does not draw (the G14's HDMI-A-1 on its NVIDIA card) is composed on the
   drawing GPU into a LINEAR buffer the other card imports, and that card
@@ -471,7 +482,7 @@ Each milestone ends with the shell running on it in the VM.
   privileged protocol even though it runs under the shell, nor screencopy
   even if granted to its executable path.
 - **Tests:** the headless backend runs IPC and protocol tests in CI without a
-  GPU.
+  GPU; the virtual one, what a picture shows.
 - **A greeter mode** for Dashi's own login screen (below).
 
 ## Login Screen

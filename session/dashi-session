@@ -86,7 +86,12 @@ fi
 # --- The session's environment ----------------------------------------------
 # Nested inside another desktop (the way comp picks its winit backend), this
 # session does not own the display and must not publish it to systemd/D-Bus.
-if [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ] && [ "${DASHI_BACKEND:-}" != drm ]; then
+# DASHI_BACKEND=virtual: a session of its own on a machine with no screen or GPU
+# (an agent's), its screens in memory (DASHI_VIRTUAL_SCREENS=1920x1080@60,...).
+if [ "${DASHI_BACKEND:-}" = virtual ]; then
+  nested=0
+  unset WAYLAND_DISPLAY DISPLAY
+elif [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ] && [ "${DASHI_BACKEND:-}" != drm ]; then
   nested=1
 else
   nested=0
@@ -191,6 +196,7 @@ if [ "$print_only" = 1 ]; then
   echo "client (-c): $client"
   echo "metal host:  ${DASHI_METAL_HOST:-(the shell default)}"
   echo "nested:      $nested"
+  echo "backend:     ${DASHI_BACKEND:-auto}"
   echo "log:         ${XDG_STATE_HOME:-${HOME:-/tmp}/.local/state}/dashi/dashi.log (linked from $XDG_RUNTIME_DIR/dashi.log)"
   env | grep -E '^(XDG_CURRENT_DESKTOP|XDG_SESSION_DESKTOP|XDG_SESSION_TYPE|DESKTOP_SESSION|MOZ_ENABLE_WAYLAND|QT_QPA_PLATFORM|QT_QPA_PLATFORMTHEME|GTK_USE_PORTAL|GDK_DEBUG|SDL_VIDEODRIVER|_JAVA_AWT_WM_NONREPARENTING|ELECTRON_OZONE_PLATFORM_HINT|GDK_BACKEND|DASHI_[A-Z_]*)=' | sort | sed 's/^/env:         /'
   exit 0
@@ -220,7 +226,7 @@ echo "client:     $client"
 # The GPU to run on: on a laptop with two, the one that drives the panel, not
 # whichever the kernel lists first (shell/src/gpu.ts). A nested session draws
 # in a window and opens no GPU. DASHI_DRM_DEVICE set by hand wins.
-if [ "$nested" != 1 ] && [ -z "${DASHI_DRM_DEVICE:-}" ]; then
+if [ "$nested" != 1 ] && [ "${DASHI_BACKEND:-}" != virtual ] && [ -z "${DASHI_DRM_DEVICE:-}" ]; then
   gpu=$("$bun" "$shell_dir/bin/dashi-gpu.ts" || true)
   if [ -n "$gpu" ]; then
     DASHI_DRM_DEVICE=$gpu
@@ -229,4 +235,5 @@ if [ "$nested" != 1 ] && [ -z "${DASHI_DRM_DEVICE:-}" ]; then
 fi
 echo "gpu:        ${DASHI_DRM_DEVICE:-(chosen by the compositor)}"
 
+[ "${DASHI_BACKEND:-}" != virtual ] || exec "$comp" --backend virtual -c "$client"
 exec "$comp" -c "$client"

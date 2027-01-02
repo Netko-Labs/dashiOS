@@ -190,7 +190,9 @@ fn redraw(state: &mut Dashi) {
 
 /// `DASHI_NESTED_SCREEN=1920x1080`: a size for the nested session's second screen
 /// (and `DASHI_NESTED_SIZE`, the nested window's own).
-fn virtual_size(text: &str) -> Option<smithay::utils::Size<i32, smithay::utils::Physical>> {
+pub(super) fn virtual_size(
+    text: &str,
+) -> Option<smithay::utils::Size<i32, smithay::utils::Physical>> {
     let (w, h) = text.trim().split_once('x')?;
     let (w, h) = (w.parse::<i32>().ok()?, h.parse::<i32>().ok()?);
     ((320..=7680).contains(&w) && (240..=4320).contains(&h)).then(|| (w, h).into())

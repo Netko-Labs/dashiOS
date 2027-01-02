@@ -81,6 +81,7 @@ fn run(args: cli::Args) -> Result<(), Box<dyn std::error::Error>> {
     match backend {
         BackendChoice::Udev => backend::udev::init(&handle, &mut state)?,
         BackendChoice::Winit => backend::winit::init(&handle, &mut state)?,
+        BackendChoice::Virtual => backend::virtual_screen::init(&mut state)?,
         BackendChoice::Headless => backend::headless::init(&handle, &mut state)?,
         BackendChoice::Auto => unreachable!("backend_for resolves Auto"),
     }
