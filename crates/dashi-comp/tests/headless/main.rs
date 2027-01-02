@@ -24,5 +24,6 @@ mod screens;
 mod session;
 mod spaces;
 mod switching;
+mod virtual_screen;
 mod wallpapers;
 mod windows;
