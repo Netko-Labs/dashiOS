@@ -72,9 +72,11 @@ export class Scopes {
     return this.sheet || this.confirming > 0;
   }
 
-  /** The grants kept for this agent, now that its name is known. */
+  /** What was allowed this agent before now, by the person or ahead of time (approved.ts), now that its name is known. */
   loadKept(): void {
-    for (const scope of this.ctx.grants.get(this.host.grantKey())) this.granted.add(scope);
+    const key = this.host.grantKey();
+    for (const scope of this.ctx.grants.get(key)) this.granted.add(scope);
+    for (const scope of this.ctx.approved?.get(key) ?? []) this.granted.add(scope);
   }
 
   /**

@@ -634,6 +634,27 @@ a window's answer adds the changed lines with their numbers.
 What each toolkit gives, measured in the VM, and what mirin Metal must add,
 are in `dashi-0.9.0-review/29-windowtree/` (`for-mirin.md`).
 
+## Approved ahead
+
+A machine with nobody at its screen (a cloud image, docs/compositor.md "Virtual
+screens") has no one to answer the sheet an agent's first call puts up. Whoever
+runs it can answer ahead, in `/etc/dashi/agents.json` (`src/agents/lib/approved.ts`,
+decisions.md D1843):
+
+```json
+{ "version": 1, "agents": { "/usr/bin/claude": "all", "ssh:codex": ["see", "screen"], "*": ["see"] } }
+```
+
+- The keys are grant keys: an executable's path (an interpreter's, a space and
+  its script's), `ssh:` and the name a remote agent gives, or `*` for every
+  agent. The values are `"all"` or scopes (`SCOPES` in `consent.ts`).
+- The file counts only when root owns it and nobody else can write it. Else,
+  or with a mistake in it, it approves nobody and the log says so.
+- It is read when the shell starts, and Settings does not list it or change it.
+- Critical tools still ask every time. With nobody there, they are refused when
+  their sheet's two minutes run out.
+- A run from the launcher keeps its own card's answers.
+
 ## Working alone
 
 Agents stall on consent sheets when nobody is at the screen. **Let agents

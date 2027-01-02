@@ -20,6 +20,7 @@ import type { Question } from "./confirm.ts";
 import { Grants } from "./consent.ts";
 import type { ToolResult } from "./context.ts";
 import { type Desktop, frontPage, Hands, WorkPlaces } from "./desktop/index.ts";
+import { approvedAhead } from "./lib/approved.ts";
 import { type LocalLink, localSession } from "./lib/server-local.ts";
 import { personRunner } from "./lib/server-person.ts";
 import { sharedSecrets } from "./lib/server-shared.ts";
@@ -136,7 +137,7 @@ export function startAgents({
   const { secrets, mask, close: closeAtspi } = sharedSecrets(compositor, sources, vault);
   // What every tool reaches, an agent's or the person's own run.
   const shared = { compositor, ui, desktop, hands, places, mask, secrets, lock, browser, tile, arrangement };
-  const context = { ...shared, grants, publish, sites, ...(tasks ? { tasks } : {}), ...(alone ? { alone } : {}) };
+  const context = { ...shared, grants, approved: approvedAhead(), publish, sites, ...(tasks ? { tasks } : {}), ...(alone ? { alone } : {}) };
   const runAsPerson = personRunner({ ...shared, alone: () => alone?.status() ?? NOT_ALONE });
 
   const stopSessions = (stopping: Session[]) => {

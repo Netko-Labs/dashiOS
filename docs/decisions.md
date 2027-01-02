@@ -16227,3 +16227,16 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** A picture costs a full paint on the CPU each time. A live view that watches all the time pays for each
   frame it takes. No dmabuf and no frosted glass.
 - **Undo** Drop `backend/virtual_screen/` and the `virtual` names in `cli.rs` and `dashi-session`.
+
+### D1843. A machine's owner approves its agents ahead, in a file only root can write
+
+- **Date** 2027-01-01, branch `feat/agents-approved-ahead`.
+- **Choice** `/etc/dashi/agents.json` names the agents (or `*`) that use the computer without the first sheet, with
+  every scope or some. It counts only when root owns it and no one else can write it; anything wrong in it approves
+  nobody. Critical tools (`CRITICAL` in `consent.ts`) still ask every time.
+- **Why** The owner: "then do agent pre-approval". A cloud machine has no one to press Allow, so an agent's first
+  call waited two minutes and was refused. Not the person's `grants.json`, which any program of theirs can write, and
+  not an environment variable, which would let whatever starts the session approve itself.
+- **Cost** One more place that allows an agent, which Settings does not show. A remote agent is known by the name it
+  claims, as for its kept answers. Payments, sign-ins, force quit and software installs still need a person.
+- **Undo** Drop `agents/lib/approved.ts` and its two uses, in `server.ts` and `session-scopes.ts`.
