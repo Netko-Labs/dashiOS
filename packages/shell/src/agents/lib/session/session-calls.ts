@@ -108,7 +108,7 @@ export class SessionCalls {
               personOnly: (window) => personOnly(window, ctx.secrets.handedOver),
               yes: (question) => host.scopes.criticalYes(question, signal),
             },
-            ...host.scopes.asks(signal),
+            ...host.scopes.asks(signal, call.name),
             signal,
           }),
         ),

@@ -16212,3 +16212,32 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Cost** Changes D1670: the allowlist now lets the thumb wheel be diverted. The rotation leaves the service only as
   steps, and only once the person gave the wheel something to do. An SDK before next.9 drops `thumbWheel` in silence.
 - **Undo** Drop the field and the action; a saved one is discarded when the service reads its settings.
+
+### D1842. A session without a screen paints only the pictures someone asks for
+
+- **Date** 2027-01-01, branch `feat/headless-draws`.
+- **Choice** A third kind of session, `dashi-comp --backend virtual` (`DASHI_BACKEND=virtual` for `dashi-session`):
+  its screens are in memory, rendered by llvmpipe. Turns follow a real screen's sleep and wake rules, and work out
+  the damage without drawing it; pixels are painted for `capture`, `freeze` and screen copying alone. `headless`
+  stays as it is, for tests.
+- **Why** The owner: "go, start on the idle cpu fix". In a container Dashi ran nested in Xvfb, which has no vsync, so
+  it drew without rest: about four cores with nothing on screen. Nobody watches a virtual screen between two
+  pictures, so a frame painted for each change would be thrown away. Always software: a session behaves the same on
+  every machine.
+- **Cost** A picture costs a full paint on the CPU each time. A live view that watches all the time pays for each
+  frame it takes. No dmabuf and no frosted glass.
+- **Undo** Drop `backend/virtual_screen/` and the `virtual` names in `cli.rs` and `dashi-session`.
+
+### D1843. A machine's owner approves its agents ahead, in a file only root can write
+
+- **Date** 2027-01-01, branch `feat/agents-approved-ahead`.
+- **Choice** `/etc/dashi/agents.json` names the agents (or `*`) that use the computer without the first sheet, with
+  every scope or some. It counts only when root owns it and no one else can write it; anything wrong in it approves
+  nobody. It can also let force quit and software changes run without the sheet they put up every time (`force_quit`,
+  `software`, both in `all`). Payments, sign-ins and one-time codes always ask. Changes D260 on such a machine only.
+- **Why** The owner: "then do agent pre-approval", and then "yes, cover force quit and software installs too". A cloud machine has no one to press Allow, so an agent's first
+  call waited two minutes and was refused. Not the person's `grants.json`, which any program of theirs can write, and
+  not an environment variable, which would let whatever starts the session approve itself.
+- **Cost** One more place that allows an agent, which Settings does not show. A remote agent is known by the name it
+  claims, as for its kept answers. An agent approved with `all` can lose unsaved work and install software unseen.
+- **Undo** Drop `agents/lib/approved.ts` and its two uses, in `server.ts` and `session-scopes.ts`.

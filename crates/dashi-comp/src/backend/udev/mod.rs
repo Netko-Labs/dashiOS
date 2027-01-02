@@ -41,6 +41,7 @@ mod watchdog;
 
 pub(crate) use controls::power;
 pub(crate) use copy_path::layer as copy_path_layer;
+pub(in crate::backend) use frame::frame_time;
 pub(crate) use frame::wake_screens;
 pub(crate) use holds::describe_gpus;
 pub(crate) use imports::import_dmabuf;

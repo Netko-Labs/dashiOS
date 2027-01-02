@@ -72,9 +72,11 @@ export class Scopes {
     return this.sheet || this.confirming > 0;
   }
 
-  /** The grants kept for this agent, now that its name is known. */
+  /** What was allowed this agent before now, by the person or ahead of time (approved.ts), now that its name is known. */
   loadKept(): void {
-    for (const scope of this.ctx.grants.get(this.host.grantKey())) this.granted.add(scope);
+    const key = this.host.grantKey();
+    for (const scope of this.ctx.grants.get(key)) this.granted.add(scope);
+    for (const scope of this.ctx.approved?.get(key) ?? []) this.granted.add(scope);
   }
 
   /**
@@ -228,10 +230,12 @@ export class Scopes {
    * Ask about this one action. Unlike a scope, the answer is not kept and
    * "Always Allow" doesn't apply, so the next call asks again. Anything but a
    * yes is a no: Don't Allow, two minutes of silence, the agent leaving, or
-   * the screen locking.
+   * the screen locking. `tool` is the call that asks: the machine's owner may
+   * have answered for it ahead (approved.ts), except for a launcher run.
    */
-  async confirm(question: Question, signal: AbortSignal): Promise<boolean> {
+  async confirm(question: Question, signal: AbortSignal, tool: string | null = null): Promise<boolean> {
     if (this.host.closed() || this.ctx.lock.isLocked || signal.aborted) return false;
+    if (tool !== null && !this.task && this.ctx.approved?.runsUnasked(this.host.grantKey(), tool)) return true;
     return this.whileConfirming(async () => {
       const line = this.task?.policy.assistant?.confirm?.(question, signal) ?? null;
       const yes = line ? await line : await this.ctx.ui.confirm({ agent: this.host.id, who: this.host.who(), ...question }, signal);
@@ -250,9 +254,12 @@ export class Scopes {
     });
   }
 
-  /** What a running call asks the person through. */
-  asks(signal: AbortSignal): { confirm(question: Question): Promise<boolean>; question(question: string, seconds: number): Promise<PersonAnswer> } {
-    return { confirm: (question) => this.confirm(question, signal), question: (question, seconds) => this.question(question, seconds, signal) };
+  /** What a running call of `tool` asks the person through. */
+  asks(
+    signal: AbortSignal,
+    tool: string,
+  ): { confirm(question: Question): Promise<boolean>; question(question: string, seconds: number): Promise<PersonAnswer> } {
+    return { confirm: (question) => this.confirm(question, signal, tool), question: (question, seconds) => this.question(question, seconds, signal) };
   }
 
   /**

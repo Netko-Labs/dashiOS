@@ -39,6 +39,8 @@ systemd --user
 - **dashi-session** (`session/dashi-session`) sets the environment (toolkits,
   locale, Flatpak exports, the user bus) and replaces itself with the
   compositor. Paths come from where it lives: an install prefix or a checkout.
+  `DASHI_BACKEND=virtual` runs it with no screen or GPU, its screens in memory
+  (docs/compositor.md, "Virtual screens").
 - **dashi-comp** owns the screens and input and runs the supervisor as its
   Wayland client (`-c`). When it exits, the session is over.
 - **The supervisor** (`src/session.ts`, `src/session/`) tells systemd and D-Bus

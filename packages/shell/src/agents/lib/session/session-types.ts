@@ -13,6 +13,7 @@ import type { AgentUi, PersonAnswer } from "../../presence.ts";
 import type { SecretsShared } from "../../secrets/index.ts";
 import type { SiteGrants } from "../../sites.ts";
 import type { Call } from "../../tools/index.ts";
+import type { Approved } from "../approved.ts";
 
 export interface SessionContext {
   compositor: Compositor;
@@ -25,6 +26,8 @@ export interface SessionContext {
   /** Where agents' windows open when one works on another Desktop, shared by every connection (desktop/elsewhere.ts). */
   places: WorkPlaces;
   grants: Grants;
+  /** Agents the machine's owner approved ahead (approved.ts). */
+  approved?: Approved;
   /** Whether the screen is locked: agents are refused and nobody is asked then. */
   lock: { readonly isLocked: boolean };
   /** The menu bar's list changed. */

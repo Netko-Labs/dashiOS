@@ -169,7 +169,7 @@ function scopes(options: { locked?: boolean; closed?: boolean; answer?: PersonAn
 test("the question names who asks, the agent waits on the person meanwhile, and a locked screen or a gone agent gets no answer", async () => {
   const open = scopes({});
   const signal = new AbortController().signal;
-  expect(await open.scopes.asks(signal).question("Which calendar?", 30)).toEqual({ text: "Work", by: "typing" });
+  expect(await open.scopes.asks(signal, "ask_person").question("Which calendar?", 30)).toEqual({ text: "Work", by: "typing" });
   expect(open.asked).toEqual([{ agent: 4, who: WHO, question: "Which calendar?", seconds: 30 }]);
   expect(open.statuses).toEqual(["Waiting for you", "Connected"]);
 
