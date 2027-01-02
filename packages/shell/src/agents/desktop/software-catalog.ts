@@ -131,7 +131,7 @@ export async function requestPackage(b: Partial<CatalogBackend>, id: NonNullable
   busy.working = true;
   ctx.status(`Installing ${name}`);
   const result = await bounded(b.packages.install(found.offer, () => ctx.status(`Installing ${name}`)).finally(() => (busy.working = false)));
-  if (!result.done) return text(`The person said yes and “${name}” is still installing; list_installed_software shows when it is done.`);
+  if (!result.done) return text(`“${name}” is still installing; list_installed_software shows when it is done.`);
   if (result.value.ok) return text(`“${name}” is installed from ${describeEntry(found.sources, { ...found.entry, offers: [found.offer] }).source}.`);
   return toolError(
     result.value.cancelled

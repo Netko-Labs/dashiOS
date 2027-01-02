@@ -16233,10 +16233,11 @@ The owner, 8 Dec, asking for fixes that smooth development: after the lead insta
 - **Date** 2027-01-01, branch `feat/agents-approved-ahead`.
 - **Choice** `/etc/dashi/agents.json` names the agents (or `*`) that use the computer without the first sheet, with
   every scope or some. It counts only when root owns it and no one else can write it; anything wrong in it approves
-  nobody. Critical tools (`CRITICAL` in `consent.ts`) still ask every time.
-- **Why** The owner: "then do agent pre-approval". A cloud machine has no one to press Allow, so an agent's first
+  nobody. It can also let force quit and software changes run without the sheet they put up every time (`force_quit`,
+  `software`, both in `all`). Payments, sign-ins and one-time codes always ask. Changes D260 on such a machine only.
+- **Why** The owner: "then do agent pre-approval", and then "yes, cover force quit and software installs too". A cloud machine has no one to press Allow, so an agent's first
   call waited two minutes and was refused. Not the person's `grants.json`, which any program of theirs can write, and
   not an environment variable, which would let whatever starts the session approve itself.
 - **Cost** One more place that allows an agent, which Settings does not show. A remote agent is known by the name it
-  claims, as for its kept answers. Payments, sign-ins, force quit and software installs still need a person.
+  claims, as for its kept answers. An agent approved with `all` can lose unsaved work and install software unseen.
 - **Undo** Drop `agents/lib/approved.ts` and its two uses, in `server.ts` and `session-scopes.ts`.

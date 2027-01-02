@@ -151,7 +151,7 @@ export async function requestInstall(call: Extract<Call, { name: "request_softwa
   });
   try {
     const result = await bounded(finished);
-    if (!result.done) return text(`The person said yes and “${name}” is still installing; list_installed_software shows when it is done.`);
+    if (!result.done) return text(`“${name}” is still installing; list_installed_software shows when it is done.`);
     return result.value.ok ? text(`“${name}” is installed.`) : toolError(`“${name}” could not be installed: ${tidy(result.value.message, 300)}`);
   } catch (error) {
     return unavailable(error);
@@ -191,7 +191,7 @@ export async function requestUpdate(call: Extract<Call, { name: "request_softwar
       return failures;
     };
     const result = await bounded(run().finally(() => (busy.working = false)));
-    if (!result.done) return text("The person said yes and the updates are still going; list_software_updates shows what is left.");
+    if (!result.done) return text("The updates are still going; list_software_updates shows what is left.");
     return result.value.length === 0
       ? text(`${chosen.length === 1 ? "The app is" : "The apps are"} updated.`)
       : toolError(`Some updates failed: ${result.value.join(" ")}`);
@@ -220,7 +220,7 @@ async function updateSystem(b: SoftwareBackend, ctx: RunContext): Promise<ToolRe
   busy.working = true;
   ctx.status("Updating the system");
   const result = await bounded(b.manager.updateSystem(() => {}).finally(() => (busy.working = false)));
-  if (!result.done) return text("The person said yes and the system update is still going; list_software_updates shows what is left.");
+  if (!result.done) return text("The system update is still going; list_software_updates shows what is left.");
   if (!result.value.ok) return toolError(`The system update did not finish: ${tidy(result.value.message, 300)}`);
   const needs = await b.manager.needsRestart();
   return text(needs ? "The system is updated. A restart is needed to finish; the person restarts when they choose." : "The system is updated.");

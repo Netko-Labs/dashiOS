@@ -1,8 +1,8 @@
 /**
  * Agents approved ahead by whoever runs the machine: `/etc/dashi/agents.json`,
  * for a machine with nobody at its screen to answer the consent sheet (a
- * cloud image). It answers that first sheet only: what is critical still asks
- * every time (consent.ts, `CRITICAL`).
+ * cloud image). It answers that first sheet, and the one before a force quit
+ * or a software change. Payments and sign-ins ask every time, whatever it says.
  *
  * Only root's word counts: a file an ordinary program could have written is
  * ignored, or any agent could approve itself.
@@ -16,13 +16,26 @@ export const APPROVED_PATH = "/etc/dashi/agents.json";
 
 /** The key that stands for every agent. */
 const EVERYONE = "*";
+/**
+ * Critical tools (consent.ts, `CRITICAL`) it can let run without their sheet. Named one by one: a tool made critical
+ * later asks until it is put here.
+ */
+const UNASKED = {
+  force_quit: ["force_quit_app"],
+  software: ["request_software_install", "request_software_update"],
+} as const satisfies Record<string, readonly string[]>;
+
+type Unasked = keyof typeof UNASKED;
+
+const isUnasked = (value: string): value is Unasked => Object.hasOwn(UNASKED, value);
+
 /** Write bits of group and others. */
 const WRITABLE_BY_OTHERS = 0o022;
 
 const File = obj({
   version: literal(1),
   /** By grant key (../peer.ts, `grantKey`): an executable's path, or `ssh:` and the name a remote agent gives. */
-  agents: record(union(literal("all"), list(str({ max: 32 }), { max: ALL_SCOPES.length }))),
+  agents: record(union(literal("all"), list(str({ max: 32 }), { max: ALL_SCOPES.length + Object.keys(UNASKED).length }))),
 });
 
 export interface Trust {
@@ -40,16 +53,26 @@ export class Approved {
 
   /** What `key` may do without the sheet. */
   get(key: string): Set<Scope> {
-    return new Set([...this.named(EVERYONE), ...(key === EVERYONE ? [] : this.named(key))]);
+    return new Set(this.named(key).filter(isScope));
   }
 
-  private named(key: string): readonly Scope[] {
-    const scopes = Object.hasOwn(this.agents, key) ? this.agents[key] : undefined;
-    return scopes === "all" ? ALL_SCOPES : (scopes ?? []).filter(isScope);
+  /** Whether `key` may run the critical tool `tool` without the sheet it puts up every time. */
+  runsUnasked(key: string, tool: string): boolean {
+    return this.named(key)
+      .filter(isUnasked)
+      .some((name) => UNASKED[name].some((each) => each === tool));
+  }
+
+  /** What `key` was given, by its own name and as one of everyone. */
+  private named(key: string): readonly string[] {
+    return [...new Set([EVERYONE, key])].flatMap((name) => {
+      const given = Object.hasOwn(this.agents, name) ? this.agents[name] : undefined;
+      return given === "all" ? [...ALL_SCOPES, ...Object.keys(UNASKED)] : (given ?? []);
+    });
   }
 }
 
-/** The file's words, or null when they are not a list of approved agents (a scope Dashi doesn't know included). */
+/** The file's words, or null when they are not a list of approved agents (a name Dashi doesn't know included). */
 export function parseApproved(text: string): Approved | null {
   let read: unknown;
   try {
@@ -59,7 +82,7 @@ export function parseApproved(text: string): Approved | null {
   }
   const agents = maybe(File, read)?.agents;
   if (!agents) return null;
-  const known = Object.values(agents).every((scopes) => scopes === "all" || scopes.every(isScope));
+  const known = Object.values(agents).every((scopes) => scopes === "all" || scopes.every((name) => isScope(name) || isUnasked(name)));
   return known ? new Approved(agents) : null;
 }
 

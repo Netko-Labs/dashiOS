@@ -647,12 +647,17 @@ decisions.md D1843):
 
 - The keys are grant keys: an executable's path (an interpreter's, a space and
   its script's), `ssh:` and the name a remote agent gives, or `*` for every
-  agent. The values are `"all"` or scopes (`SCOPES` in `consent.ts`).
+  agent. The values are `"all"`, or a list of scopes (`SCOPES` in `consent.ts`),
+  `"force_quit"` and `"software"`.
+- `force_quit` and `software` (installs and updates) let those tools run without
+  the sheet they put up every time. They need the scope too. A system package
+  still goes through polkit, so the image needs a rule for it.
 - The file counts only when root owns it and nobody else can write it. Else,
   or with a mistake in it, it approves nobody and the log says so.
 - It is read when the shell starts, and Settings does not list it or change it.
-- Critical tools still ask every time. With nobody there, they are refused when
-  their sheet's two minutes run out.
+- Payments, sign-ins and one-time codes ask every time, `"all"` included, as does
+  a critical button pressed in a native window. With nobody there, they are
+  refused when their sheet's two minutes run out.
 - A run from the launcher keeps its own card's answers.
 
 ## Working alone
